@@ -17,6 +17,31 @@
 6-leitfaeden -shotStage 2 -seedDemo YES -startTab discover -shotGuides YES
 6-profil -shotStage 2 -seedDemo YES -startTab profile
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# Store-Bilder je Sprache (16.12.2026): App-Texte über -fundwert.language, Beispieldaten je Sprache; Kern-Seiten nicht dabei.
+9s-de-1-start -shotStage 2 -seedDemo YES -startTab discover -fundwert.language de
+9s-de-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -fundwert.language de
+9s-de-3-sammlung -shotStage 2 -seedDemo YES -startTab collection -fundwert.language de
+9s-en-1-start -shotStage 2 -seedDemo YES -startTab discover -fundwert.language en
+9s-en-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -fundwert.language en
+9s-en-3-sammlung -shotStage 2 -seedDemo YES -startTab collection -fundwert.language en
+9s-fr-1-start -shotStage 2 -seedDemo YES -startTab discover -fundwert.language fr
+9s-fr-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -fundwert.language fr
+9s-fr-3-sammlung -shotStage 2 -seedDemo YES -startTab collection -fundwert.language fr
+9s-es-1-start -shotStage 2 -seedDemo YES -startTab discover -fundwert.language es
+9s-es-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -fundwert.language es
+9s-es-3-sammlung -shotStage 2 -seedDemo YES -startTab collection -fundwert.language es
+9s-it-1-start -shotStage 2 -seedDemo YES -startTab discover -fundwert.language it
+9s-it-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -fundwert.language it
+9s-it-3-sammlung -shotStage 2 -seedDemo YES -startTab collection -fundwert.language it
+9s-pt-1-start -shotStage 2 -seedDemo YES -startTab discover -fundwert.language pt
+9s-pt-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -fundwert.language pt
+9s-pt-3-sammlung -shotStage 2 -seedDemo YES -startTab collection -fundwert.language pt
+9s-nl-1-start -shotStage 2 -seedDemo YES -startTab discover -fundwert.language nl
+9s-nl-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -fundwert.language nl
+9s-nl-3-sammlung -shotStage 2 -seedDemo YES -startTab collection -fundwert.language nl
+9s-pl-1-start -shotStage 2 -seedDemo YES -startTab discover -fundwert.language pl
+9s-pl-2-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -fundwert.language pl
+9s-pl-3-sammlung -shotStage 2 -seedDemo YES -startTab collection -fundwert.language pl
 dark
 8-start-dunkel -shotStage 2 -seedDemo YES -startTab discover
 8-sammlung-dunkel -shotStage 2 -seedDemo YES -startTab collection
