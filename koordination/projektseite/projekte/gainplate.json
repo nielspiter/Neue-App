@@ -8,10 +8,10 @@
  "ziel": "Veröffentlichung im App Store (DE zuerst, 8 Sprachen).",
  "ampel": "gruen",
  "fortschritt": 72,
- "stand": "Testversion 194 auf TestFlight: Design-Nachbesserungen nach DESIGN_STANDARD (Foto-Knopf Kobalt, Diagramm, Datum), dazu alles aus 143.",
+ "stand": "Testversion 207 auf TestFlight: neues App-Symbol (Panorama-K), Auswahl-Felder hell-kobalt, dazu alles aus 194.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Funktionen nah an Cal AI mit eigenem Aussehen (Kreide und Kobalt); fehlt: 8 Sprachen fertig, Store-Texte je Sprache, Abnahme der Testversion.",
- "naechstes": "Testversion 194 auf dem iPhone ansehen; Ihre Rückmeldung per Video oder Auswahl.",
+ "naechstes": "Testversion 207 auf dem iPhone ansehen; Ihre Rückmeldung per Video oder Auswahl.",
  "niels_muss": "",
  "meilensteine": [
   {
@@ -323,6 +323,10 @@
  ],
  "ergebnisse": [
   {
+   "datum": "2026-12-17",
+   "text": "Testversion 207 auf TestFlight (neues App-Symbol, Auswahl-Felder)."
+  },
+  {
    "datum": "2026-12-16",
    "text": "Neues App-Symbol: K über dem Sollband in Kobalt",
    "repo_pfad": "Apps/GainPlate/marke/kalorama-symbol.svg",
@@ -379,6 +383,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-17",
+   "text": "Testversion 207 hochgeladen."
+  },
+  {
    "datum": "2026-12-16",
    "text": "Testversion 194 hochgeladen."
   },
@@ -426,7 +434,7 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-16T20:40:00Z",
+ "aktualisiert": "2026-12-17T00:00:00Z",
  "von": "1 App-Programmierung › GainPlate (Kalorama)",
  "besitzer": "Konto 1"
 }
