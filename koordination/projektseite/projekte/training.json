@@ -797,6 +797,17 @@
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49919342193",
    "stunden": 1,
    "stunden_ist": 0.5
+  },
+  {
+   "nr": 64,
+   "phase": "Bau",
+   "titel": "Anleitungen für alle 61 Übungen in 8 Sprachen (gegengelesen)",
+   "status": "erledigt",
+   "datum": "2026-12-17",
+   "ergebnis": "Prüflauf 49932182115 grün; kommt mit der nächsten Testversion.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49932182115",
+   "stunden": 4,
+   "stunden_ist": 2
   }
  ],
  "ergebnisse": [
@@ -930,6 +941,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-17",
+   "text": "Übungsanleitungen in 8 Sprachen; Prüflauf grün."
+  },
+  {
    "datum": "2026-12-16",
    "text": "Testversion 8 hochgeladen; Store-Texte ergänzt."
   },
@@ -1016,7 +1031,7 @@
    "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
   }
  ],
- "aktualisiert": "2026-12-16 23:40",
+ "aktualisiert": "2026-12-17 01:30",
  "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)",
  "besitzer": {
   "konto": "Konto 1",
