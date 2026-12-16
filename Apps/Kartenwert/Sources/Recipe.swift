@@ -58,7 +58,13 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
+        showsMedicalDisclaimer: false,
+        // Kern-Texte in der in der App gewählten Sprache (der Kern hat bisher nur de/en; wirkt ab dem Start).
+        texts: [
+            "trust.confidence.high": T("core.trust.confidence.high"),
+            "trust.confidence.medium": T("core.trust.confidence.medium"),
+            "trust.confidence.low": T("core.trust.confidence.low")
+        ]
     )
 
     static let paywall = PaywallContent(

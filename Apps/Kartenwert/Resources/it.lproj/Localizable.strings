@@ -516,3 +516,7 @@
 "history.subset" = "%d carte con prezzo di mercato, senza stime – quindi meno del valore sopra";
 "start.condition.sub" = "Controlla angoli, bordi e superficie";
 "profile.app" = "App";
+/* Kern-Texte, die die App in ihrer Sprache zeigt (16.12.2026) */
+"core.trust.confidence.high" = "Abbastanza sicuro";
+"core.trust.confidence.medium" = "Mediamente sicuro";
+"core.trust.confidence.low" = "Incerto";

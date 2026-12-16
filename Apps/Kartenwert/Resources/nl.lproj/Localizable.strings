@@ -516,3 +516,7 @@
 "history.subset" = "%d kaarten met marktprijs, zonder schattingen – daarom minder dan de waarde hierboven";
 "start.condition.sub" = "Hoeken, randen en oppervlak controleren";
 "profile.app" = "App";
+/* Kern-Texte, die die App in ihrer Sprache zeigt (16.12.2026) */
+"core.trust.confidence.high" = "Vrij zeker";
+"core.trust.confidence.medium" = "Redelijk zeker";
+"core.trust.confidence.low" = "Onzeker";

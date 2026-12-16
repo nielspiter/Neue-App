@@ -516,3 +516,7 @@
 "history.subset" = "%d Karten mit Marktpreis, ohne Schätzungen – darum weniger als der Wert oben";
 "start.condition.sub" = "Ecken, Kanten und Oberfläche prüfen";
 "profile.app" = "App";
+/* Kern-Texte, die die App in ihrer Sprache zeigt (16.12.2026) */
+"core.trust.confidence.high" = "Recht sicher";
+"core.trust.confidence.medium" = "Mittel sicher";
+"core.trust.confidence.low" = "Unsicher";

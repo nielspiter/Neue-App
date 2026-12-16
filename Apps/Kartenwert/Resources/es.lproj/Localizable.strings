@@ -516,3 +516,7 @@
 "history.subset" = "%d cartas con precio de mercado, sin estimaciones; por eso, menos que el valor de arriba";
 "start.condition.sub" = "Revisar esquinas, bordes y superficie";
 "profile.app" = "App";
+/* Kern-Texte, die die App in ihrer Sprache zeigt (16.12.2026) */
+"core.trust.confidence.high" = "Bastante seguro";
+"core.trust.confidence.medium" = "Algo seguro";
+"core.trust.confidence.low" = "Inseguro";

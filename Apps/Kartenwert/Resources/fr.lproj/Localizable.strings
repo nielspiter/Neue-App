@@ -516,3 +516,7 @@
 "history.subset" = "%d cartes avec prix du marché, sans estimations – donc moins que la valeur ci-dessus";
 "start.condition.sub" = "Vérifier coins, bords et surface";
 "profile.app" = "Application";
+/* Kern-Texte, die die App in ihrer Sprache zeigt (16.12.2026) */
+"core.trust.confidence.high" = "Assez sûr";
+"core.trust.confidence.medium" = "Moyennement sûr";
+"core.trust.confidence.low" = "Incertain";

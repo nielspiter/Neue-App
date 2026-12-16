@@ -516,3 +516,7 @@
 "history.subset" = "Karty z ceną rynkową: %d, bez szacunków – dlatego mniej niż wartość powyżej";
 "start.condition.sub" = "Sprawdź rogi, krawędzie i powierzchnię";
 "profile.app" = "Aplikacja";
+/* Kern-Texte, die die App in ihrer Sprache zeigt (16.12.2026) */
+"core.trust.confidence.high" = "Dość pewne";
+"core.trust.confidence.medium" = "Średnio pewne";
+"core.trust.confidence.low" = "Niepewne";
