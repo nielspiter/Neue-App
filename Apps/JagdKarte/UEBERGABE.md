@@ -134,10 +134,13 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   Prüflauf 49836043692 (d0f0da92) ohne Ergebnis: 52 Min. kein macOS-Rechner (kein App-Fehler) → neu gestartet: **Prüflauf 49849391261 (c737444f) vollständig grün**. Offen aus dem Plan: Höhenlinien/
   eigene Kanzel-Symbole (Nr. 4), Plus-Hintergrund unscharf (Nr. 2), Nachzeichnung (Nr. 6), dann v5-Bilder + Blindtest Runde 2 (Claude; Astra ohne Guthaben).
 
+- 16.12. ~20:00 Wien (Konto 1): Plus-Menü auf Material (Nr. 2); Entwürfe **v5** (Nachbau des aktuellen Codes, `entwuerfe/v5/`); **Blindtest Runde 2
+  nicht bestanden (7/10, „KI“ knapp)**, Plan Runde 3 in `entwuerfe/v5/blindtest.md`. Strecke: Altersklasse nicht doppelt, Teilen-Leiste frei vom Plus.
+
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
    der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
-0. **Blindtest Runde 2:** Plan in `entwuerfe/v4/blindtest.md` umsetzen (v5-Bilder + App), Astra-Ergebnis `frage-design-jagdkarte-v4-1.md` einarbeiten, erneut blind prüfen.
+0. **Blindtest Runde 3:** Plan in `entwuerfe/v5/blindtest.md` umsetzen (App), dann v6-Bilder (`v5/screens.js` anpassen) und erneut blind prüfen. (Alt: Plan in `entwuerfe/v4/blindtest.md` umsetzen (v5-Bilder + App), Astra-Ergebnis `frage-design-jagdkarte-v4-1.md` einarbeiten, erneut blind prüfen.
 0a. **Design-Standard 23:25 fertig umsetzen:** Karte (Wind-Kopf + Sitz-Ampel-Reihe als feine Karten), Abschuss, Strecke, Ich; App-Symbol = Hochsitz
    (Einigung) in Gelb/Schwarz (`icon_motif.py`); Entwurfs-Frage `fragen/jagdkarte-entwuerfe-v2.json` (vorab freigegeben) mit Bildern; Blindtest Standard §4
    (Unter-Agent + Astra); Abstand Aufbau-Variante (`capsule, solid`) mit `docs/VARIANTEN.md` prüfen; Umbenennen auf VentoMap.

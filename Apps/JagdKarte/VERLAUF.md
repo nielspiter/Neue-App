@@ -34,3 +34,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 16.12.2026 ~15:45 · Konto 1 (Besitzer) · Plan Blindtest Runde 2 Nr. 4 · Karte: Sitz-Reihe läuft an den Rändern weich aus.
 - 16.12.2026 ~18:00 · Konto 1 (Besitzer) · Prüflauf 49849391261 grün (Wahlfelder, Jahresbilanz, Sitz-Reihe).
 - 16.12.2026 ~18:45 · Konto 1 (Besitzer) · Plan Blindtest Runde 2 Nr. 2 · Plus-Menü auf hellem, leicht unscharfem Grund (Material) statt grauer Fläche.
+- 16.12.2026 ~20:00 · Konto 1 (Besitzer) · Blindtest Runde 2 · v5-Bilder; nicht bestanden (7/10, KI knapp); Plan Runde 3 festgehalten.
