@@ -742,6 +742,17 @@
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49863159061",
    "stunden": 1,
    "stunden_ist": 1
+  },
+  {
+   "nr": 59,
+   "phase": "Bau",
+   "titel": "Pausenzeit je Übung (Training und Routinen)",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "Prüflauf 49871069366 grün; kommt mit der nächsten Testversion.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49871069366",
+   "stunden": 2,
+   "stunden_ist": 1
   }
  ],
  "ergebnisse": [
@@ -876,6 +887,10 @@
  "verlauf": [
   {
    "datum": "2026-12-16",
+   "text": "Pausenzeit je Übung gebaut, Prüflauf grün."
+  },
+  {
+   "datum": "2026-12-16",
    "text": "Testversion 6 hochgeladen; Store-Fotos vollständig aktuell."
   },
   {
@@ -945,7 +960,7 @@
    "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
   }
  ],
- "aktualisiert": "2026-12-16 19:15",
+ "aktualisiert": "2026-12-16 20:10",
  "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)",
  "besitzer": {
   "konto": "Konto 1",
