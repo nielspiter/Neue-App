@@ -26,7 +26,8 @@ struct PriceBlock: View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    BasisLabel(basis: basis)
+                    // Ohne Beleg sagt der große Titel darunter schon „Kein belegter Preis“ (sonst doppelt, Bildschirmfoto 16.12.).
+                    if basis != .unverified { BasisLabel(basis: basis) }
                     if isLoading {
                         ProgressView()
                     } else if supportsLive, basis != .open, let onRefresh {
