@@ -16,11 +16,11 @@
  },
  "zustaendig": "Konto 1 (Hauptarbeit ab 16.12. 11:00), Konto 2 unterstützt",
  "ampel": "gruen",
- "fortschritt": 62,
+ "fortschritt": 66,
  "stand": "App im Design-Standard, drei Bildschirme nach Blindtest neu, Prüflauf grün. Testversion wartet auf den App-Eintrag bei Apple; Astra-Nachprüfung wartet auf Guthaben.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut und vom Compiler bestätigt; Bibeltext in 6 Sprachen noch Englisch.",
- "naechstes": "Astra-Urteil nachholen, sobald Guthaben da ist; Testversion, sobald der App-Eintrag steht; App-Store-Texte in 8 Sprachen.",
+ "naechstes": "Bildschirmfotos je Sprache vorbereiten; Astra-Nachprüfung, sobald Guthaben da ist; Testversion nach App-Eintrag.",
  "niels_muss": "App-Eintrag bei Apple anlegen (Anleitung unter Fragen); OpenAI-Guthaben für Astra (Hürde).",
  "meilensteine": [
   {
@@ -398,11 +398,12 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 8
+   "status": "laeuft",
+   "datum": "2026-12-16",
+   "ergebnis": "Texte in 8 Sprachen fertig und gegengelesen (STORE.md); offen: Bildschirmfotos je Sprache, Datenschutzangaben, Muttersprachler PL/NL/PT.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/STORE.md",
+   "stunden": 8,
+   "stunden_ist": 1.5
   },
   {
    "nr": 27,
@@ -480,11 +481,12 @@
    "nr": 34,
    "phase": "Bau",
    "titel": "Empfohlenen Grundstil als eigenes Theme in die App bauen, Empfehlungs-Varianten umsetzen, Prüflauf",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "",
+   "ergebnis": "Design-Standard umgesetzt, drei Bildschirme nach Blindtest v2; Prüflauf grün (Astra-Nachprüfung offen).",
    "link": "",
-   "stunden": 6
+   "stunden": 6,
+   "stunden_ist": 4
   },
   {
    "nr": 35,
@@ -582,6 +584,14 @@
  ],
  "ergebnisse": [
   {
+   "titel": "App-Store-Texte 8 Sprachen",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/STORE.md",
+   "beschreibung": "Name, Untertitel, Beschreibung, Schlüsselwörter, Foto-Überschriften; gegengelesen"
+  },
+  {
    "titel": "Prüflauf grün (Heute, Pläne, Tag geschafft neu)",
    "art": "Bericht",
    "version": "1.0 (1)",
@@ -674,6 +684,10 @@
  "verlauf": [
   {
    "datum": "2026-12-16",
+   "text": "App-Store-Texte in 8 Sprachen geschrieben und gegengelesen."
+  },
+  {
+   "datum": "2026-12-16",
    "text": "Heute, Pläne und Tag geschafft nach Blindtest umgebaut; Prüflauf grün."
   },
   {
@@ -735,7 +749,7 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-16 13:10",
+ "aktualisiert": "2026-12-16 14:20",
  "von": "Konto 2 · Bibel & Glaube (Teil 2)",
  "besitzer": "Konto 1"
 }
