@@ -601,43 +601,56 @@ struct ShareCard: View {
         let reading = check.reading
         let results = reading.map { Rules.results(for: $0, overrides: check.overrides, profile: profile) } ?? []
         let status = Rules.status(check, profile: profile)
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 12) {
+        // Grundstil „Leicht“ (16.12.2026): weiße Karte auf kühlem Hellgrau, Systemschrift, Urteil als Pille, Zutaten mit Farbpunkt.
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 14) {
                 ProductThumb(data: check.photo, status: status, size: 64)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(check.displayName).font(theme.font(.headline, weight: .bold)).lineLimit(2)
-                    StatusMark(status: status)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(check.displayName).font(ZKStyle.text(18, weight: .semibold)).foregroundStyle(ZKStyle.ink).lineLimit(2)
+                    StatusPill(status: status)
                 }
                 Spacer(minLength: 0)
             }
             if let reading {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 8) {
                     ForEach(profile.diets) { diet in
                         let product = Rules.product(diet, results: results, reading: reading)
+                        let incomplete = product.incomplete && product.verdict != .conflicts
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Image(systemName: product.incomplete && product.verdict != .conflicts ? CheckStatus.incomplete.symbol : product.verdict.symbol)
-                                .foregroundStyle(product.incomplete && product.verdict != .conflicts ? CheckStatus.incomplete.color : product.verdict.color)
-                            Text("\(diet.title): \(product.headline)").font(theme.font(.subheadline, weight: .semibold))
+                            Image(systemName: incomplete ? CheckStatus.incomplete.symbol : product.verdict.symbol)
+                                .foregroundStyle(incomplete ? CheckStatus.incomplete.color : product.verdict.color)
+                            Text(diet.title).font(ZKStyle.text(15, weight: .semibold)).foregroundStyle(ZKStyle.ink)
+                            Text(product.headline).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute)
                         }
                     }
                 }
             }
             let flagged = results.filter { $0.worst != .fits }.sorted { $0.worst > $1.worst }.prefix(5)
             if !flagged.isEmpty {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 6) {
                     ForEach(Array(flagged)) { item in
-                        Text("• \(item.listLabel)").font(theme.font(.footnote))
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Circle().fill(item.worst.color).frame(width: 7, height: 7)
+                            Text(item.listLabel).font(ZKStyle.text(14)).foregroundStyle(ZKStyle.ink)
+                        }
                     }
                 }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(ZKStyle.paper, in: RoundedRectangle(cornerRadius: ZKStyle.smallCorner, style: .continuous))
             }
-            Divider()
-            Text(T("share.card.meta", check.date.formatted(.dateTime.day().month().year()), Lexicon.shared.version))
-                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-            Text(T("shelf.export.foot")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("share.card.meta", check.date.formatted(.dateTime.day().month().year()), Lexicon.shared.version))
+                    .font(ZKStyle.text(12, weight: .semibold)).foregroundStyle(ZKStyle.mute)
+                Text(T("shelf.export.foot")).font(ZKStyle.text(11)).foregroundStyle(ZKStyle.mute)
+            }
         }
         .padding(20)
-        .frame(width: 360, alignment: .leading)
-        .background(Color(uiColor: .systemBackground))
+        .background(ZKStyle.card, in: RoundedRectangle(cornerRadius: ZKStyle.corner, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: ZKStyle.corner, style: .continuous).strokeBorder(ZKStyle.line, lineWidth: 1))
+        .padding(16)
+        .frame(width: 392, alignment: .leading)
+        .background(ZKStyle.paper)
         .environment(\.colorScheme, .light)
     }
 }
