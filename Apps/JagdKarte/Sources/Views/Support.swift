@@ -90,13 +90,16 @@ struct SelectChip: View {
 
     var body: some View {
         Button(action: action) {
-            Text(title)
-                .jkRole(.bodyStrong)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 44)
-                .foregroundStyle(selected ? theme.onAccent : Color.primary)
-                .background(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color(uiColor: .tertiarySystemFill)),
-                            in: RoundedRectangle(cornerRadius: PremiumMetrics.tagRadius, style: .continuous))
+            HStack(spacing: 6) {
+                if selected { Image(systemName: "checkmark").font(.footnote.weight(.bold)) }
+                Text(title).jkRole(.bodyStrong)
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 44)
+            .foregroundStyle(Color.primary)
+            // Design-Standard (Blindtest Runde 2): unausgewählt nur feine Linie, ausgewählt zarte Akzent-Tönung mit Haken – keine Vollfarb-Kacheln.
+            .background(selected ? AnyShapeStyle(theme.accent.opacity(0.22)) : AnyShapeStyle(Color.clear), in: Capsule())
+            .overlay(Capsule().strokeBorder(selected ? theme.accent : Color(uiColor: .separator), lineWidth: selected ? 1.5 : 0.75))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
