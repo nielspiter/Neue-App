@@ -326,10 +326,6 @@
 "basis.homeWork" = "le trajet relie domicile et travail";
 "basis.homeWork.short" = "domicile ↔ travail";
 "more.rule.odo" = "Me rappeler de relever le compteur %@";
-"more.rule.report" = "Me rappeler le rapport mensuel %@";
-"more.rule.report.when" = "le premier jour ouvré";
-"reminder.report.title" = "Rapport mensuel prêt";
-"reminder.report.text" = "%@ est terminé : vérifiez les trajets en attente et créez le rapport.";
 "more.rule.odo.when" = "en fin de mois";
 "reminder.odo.title" = "Relevez le compteur";
 "reminder.odo.text" = "Fin du mois : saisissez le relevé du compteur pour garder la chaîne complète.";
@@ -376,6 +372,7 @@
 "setup.first.title" = "Le premier véhicule";
 "setup.first.intro" = "La plaque et le relevé du compteur forment le début de votre carnet.";
 "setup.odo.now" = "Relevé actuel du compteur";
+"setup.odo.prompt" = "Saisir le relevé";
 "setup.odo.hint" = "Reportez les kilomètres entiers du compteur.";
 "setup.readAt" = "Relevé le";
 "setup.name" = "Nom du véhicule (facultatif)";
@@ -410,3 +407,7 @@
 "shortcut.inbox.none" = "Aucun trajet à trier.";
 "shortcut.inbox.one" = "1 trajet à trier.";
 "shortcut.inbox.count" = "%ld trajets à trier.";
+"more.rule.report" = "Me rappeler le rapport mensuel %@";
+"more.rule.report.when" = "le premier jour ouvré";
+"reminder.report.title" = "Rapport mensuel prêt";
+"reminder.report.text" = "%@ est terminé : vérifiez les trajets en attente et créez le rapport.";

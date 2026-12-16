@@ -326,10 +326,6 @@
 "basis.homeWork" = "przejazd łączy dom i pracę";
 "basis.homeWork.short" = "dom ↔ praca";
 "more.rule.odo" = "Przypominaj o stanie licznika %@";
-"more.rule.report" = "Przypominaj o raporcie miesięcznym %@";
-"more.rule.report.when" = "w pierwszy dzień roboczy";
-"reminder.report.title" = "Raport miesięczny gotowy";
-"reminder.report.text" = "%@ się zakończył: sprawdź otwarte przejazdy i utwórz raport.";
 "more.rule.odo.when" = "na koniec miesiąca";
 "reminder.odo.title" = "Odczytaj licznik";
 "reminder.odo.text" = "Koniec miesiąca: wpisz stan licznika, aby ciąg był kompletny.";
@@ -376,6 +372,7 @@
 "setup.first.title" = "Pierwszy pojazd";
 "setup.first.intro" = "Numer rejestracyjny i stan licznika to początek Twojej ewidencji.";
 "setup.odo.now" = "Aktualny stan licznika";
+"setup.odo.prompt" = "Wpisz stan";
 "setup.odo.hint" = "Przepisz pełne kilometry z licznika.";
 "setup.readAt" = "Odczytano";
 "setup.name" = "Nazwa pojazdu (opcjonalnie)";
@@ -410,3 +407,7 @@
 "shortcut.inbox.none" = "Brak przejazdów do sprawdzenia.";
 "shortcut.inbox.one" = "1 przejazd do sprawdzenia.";
 "shortcut.inbox.count" = "Przejazdy do sprawdzenia: %ld.";
+"more.rule.report" = "Przypominaj o raporcie miesięcznym %@";
+"more.rule.report.when" = "w pierwszy dzień roboczy";
+"reminder.report.title" = "Raport miesięczny gotowy";
+"reminder.report.text" = "%@ się zakończył: sprawdź otwarte przejazdy i utwórz raport.";

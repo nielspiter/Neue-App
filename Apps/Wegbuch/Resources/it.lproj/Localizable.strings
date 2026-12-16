@@ -326,10 +326,6 @@
 "basis.homeWork" = "il viaggio collega casa e lavoro";
 "basis.homeWork.short" = "casa ↔ lavoro";
 "more.rule.odo" = "Ricordami di leggere il contachilometri %@";
-"more.rule.report" = "Ricordami il rapporto mensile %@";
-"more.rule.report.when" = "il primo giorno lavorativo";
-"reminder.report.title" = "Rapporto mensile pronto";
-"reminder.report.text" = "%@ è concluso: controlla i viaggi aperti e crea il rapporto.";
 "more.rule.odo.when" = "a fine mese";
 "reminder.odo.title" = "Leggi il contachilometri";
 "reminder.odo.text" = "Fine mese: inserisci la lettura per mantenere la catena completa.";
@@ -376,6 +372,7 @@
 "setup.first.title" = "Il primo veicolo";
 "setup.first.intro" = "Targa e chilometraggio sono l'inizio del tuo registro.";
 "setup.odo.now" = "Chilometraggio attuale";
+"setup.odo.prompt" = "Inserisci i km";
 "setup.odo.hint" = "Riporta i chilometri interi dal contachilometri.";
 "setup.readAt" = "Letto il";
 "setup.name" = "Nome del veicolo (facoltativo)";
@@ -410,3 +407,7 @@
 "shortcut.inbox.none" = "Nessun viaggio da ordinare.";
 "shortcut.inbox.one" = "1 viaggio da ordinare.";
 "shortcut.inbox.count" = "%ld viaggi da ordinare.";
+"more.rule.report" = "Ricordami il rapporto mensile %@";
+"more.rule.report.when" = "il primo giorno lavorativo";
+"reminder.report.title" = "Rapporto mensile pronto";
+"reminder.report.text" = "%@ è concluso: controlla i viaggi aperti e crea il rapporto.";
