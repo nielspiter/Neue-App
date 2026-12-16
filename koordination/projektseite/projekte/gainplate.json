@@ -8,7 +8,7 @@
  "ziel": "Veröffentlichung im App Store (DE zuerst, 8 Sprachen).",
  "ampel": "gruen",
  "fortschritt": 72,
- "stand": "Design-Prüfung nach Standard: erste Nachbesserungen gebaut (Foto-Knopf Kobalt, Fortschritt-Diagramm, Datum); Prüfung und neue Fotos laufen.",
+ "stand": "Design-Nachbesserungen (GP-0360) gebaut und auf Fotos bestätigt; Testversion 144 wird hochgeladen.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Funktionen nah an Cal AI mit eigenem Aussehen (Kreide und Kobalt); fehlt: 8 Sprachen fertig, Store-Texte je Sprache, Abnahme der Testversion.",
  "naechstes": "Testversion 143 auf dem iPhone ansehen (TestFlight); Ihre Rückmeldung per Video oder Auswahl.",
@@ -306,9 +306,9 @@
    "titel": "Nachbesserungen aus dem Blindtest einbauen, Prüflauf + Testversion",
    "status": "laeuft",
    "datum": "2026-12-17",
-   "ergebnis": "GP-0360 gebaut, Tests 2.743 grün (CI 49828911382); neue Fotos zur Sichtprüfung laufen, danach Testversion 144",
+   "ergebnis": "GP-0360 gebaut, Tests grün, Fotos bestätigen: Foto-Knopf Kobalt, Diagramm mit Tagen und Zahlen, Datum einzeilig. Testversion 144 läuft.",
    "stunden": 4,
-   "stunden_ist": 1.5
+   "stunden_ist": 2
   }
  ],
  "ergebnisse": [
@@ -359,6 +359,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-16",
+   "text": "Design-Prüfung: Foto-Knopf Kobalt, Fortschritt-Diagramm beschriftet, Datum einzeilig; Testversion 144 gestartet."
+  },
+  {
    "datum": "2026-12-14",
    "text": "Namensprüfung mit Astra: Kalorama bleibt (mit Vorsicht)."
   },
@@ -398,7 +402,7 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-16T16:05:00Z",
+ "aktualisiert": "2026-12-16T17:00:00Z",
  "von": "1 App-Programmierung › GainPlate (Kalorama)",
  "besitzer": "Konto 1"
 }
