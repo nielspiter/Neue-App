@@ -80,10 +80,13 @@ struct StylePickerView: View {
         VStack(alignment: .leading, spacing: 0) {
             SectionLabel(T("pick.style"))
                 .padding(.bottom, PremiumMetrics.row)
-            VStack(spacing: -1) {
+            // Große Bildkacheln im Raster statt Formularzeilen (Blindtest 16.12.).
+            VStack(spacing: 10) {
                 inspirationRow
-                materialRow(nil)
-                ForEach(visibleStyles) { materialRow($0) }
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                    styleTile(nil)
+                    ForEach(visibleStyles) { styleTile($0) }
+                }
             }
             if !showsAllStyles {
                 let hidden = Style.allCases.count - visibleStyles.count
@@ -143,7 +146,49 @@ struct StylePickerView: View {
         .accessibilityIdentifier("pick.style.photo")
     }
 
-    /// Materialtafel-Zeile; die gewählte mit 2-pt-Akzentrand und hellem Akzentgrund.
+    /// Stil-Kachel: gezeichneter Raum in den Farben des Stils, darunter Name und Materialien; die gewählte mit Akzentrand.
+    private func styleTile(_ item: Style?) -> some View {
+        let selected = !fromPhoto && item == style
+        let colors = item?.materialColors ?? Style.autoColors
+        let name = item?.title ?? T("style.auto")
+        let materials = item?.materials ?? T("style.auto.m")
+        return Button { style = item; fromPhoto = false } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                Group {
+                    if let item {
+                        RoomArt(style: item)
+                    } else {
+                        HStack(spacing: 0) { ForEach(0..<colors.count, id: \.self) { colors[$0] } }
+                    }
+                }
+                .frame(maxWidth: .infinity).frame(height: 96)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(alignment: .topTrailing) {
+                    if selected {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.title3)
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(Grundriss.onAccent, Grundriss.accentFill)
+                            .padding(6)
+                    }
+                }
+                Text(name).font(Grundriss.rowTitle).foregroundStyle(Grundriss.ink).lineLimit(1).minimumScaleFactor(0.8)
+                Text(materials).font(Grundriss.note).foregroundStyle(Grundriss.mute).lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(8)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).fill(Grundriss.bg))
+            .overlay(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous)
+                .strokeBorder(selected ? Grundriss.accent : Grundriss.line, lineWidth: selected ? 2 : Grundriss.hairline))
+            .contentShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(name + ", " + materials)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// Materialtafel-Zeile (früher; ersetzt durch styleTile); die gewählte mit Akzentrand und hellem Akzentgrund.
     private func materialRow(_ item: Style?) -> some View {
         let selected = !fromPhoto && item == style
         let colors = item?.materialColors ?? Style.autoColors
