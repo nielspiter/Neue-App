@@ -92,14 +92,8 @@ struct ReportView: View {
                     if let target {
                         RuleMark(y: .value("mmHg", target.systolicBelow))
                             .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4])).foregroundStyle(Praxis.ink)
-                            .annotation(position: .top, alignment: .leading) {
-                                Text(T("report.target.top", target.systolicBelow)).font(Praxis.text(15, .semibold)).foregroundStyle(Praxis.ink)
-                            }
                         RuleMark(y: .value("mmHg", target.diastolicBelow))
                             .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 4])).foregroundStyle(Praxis.ink)
-                            .annotation(position: .bottom, alignment: .leading) {
-                                Text(T("report.target.bottom", target.diastolicBelow)).font(Praxis.text(15, .semibold)).foregroundStyle(Praxis.ink)
-                            }
                     }
                 }
                 .chartYScale(domain: 50...max(170, (values.map(\.systolic).max() ?? 160) + 10))
@@ -112,6 +106,13 @@ struct ReportView: View {
                 .chartYAxisLabel("mmHg", position: .topLeading)
                 .frame(height: 260)
                 .accessibilityLabel(T("report.chart.title"))
+                if let target {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("- - -  " + T("report.target.top", target.systolicBelow))
+                        Text("- - -  " + T("report.target.bottom", target.diastolicBelow))
+                    }
+                    .font(Praxis.text(15, .semibold)).foregroundStyle(Praxis.ink)
+                }
             }
         }
     }
