@@ -100,7 +100,18 @@ struct LogView: View {
                         }
                         .frame(height: 8)
                         .accessibilityHidden(true)
-                        Text(breakdown(item.species)).jkRole(.note).foregroundStyle(.secondary)
+                        // Runde 3, Nr. 3: Aufschlüsselung als kleine Zählfelder (weidmännischer Name + Zahl) statt grauem Fließtext.
+                        FlowLayout(spacing: 6) {
+                            ForEach(tally.filter { $0.species == item.species }) { line in
+                                HStack(spacing: 6) {
+                                    Text(GameName.name(line.species, line.sex, line.age)).jkRole(.note)
+                                    Text("\(line.count)").jkRole(.note).fontWeight(.semibold).monospacedDigit()
+                                }
+                                .padding(.horizontal, 10).padding(.vertical, 5)
+                                .overlay(Capsule().strokeBorder(Color(uiColor: .separator), lineWidth: 0.75))
+                            }
+                        }
+                        .accessibilityLabel(breakdown(item.species))
                     }
                     .accessibilityElement(children: .combine)
                 }
