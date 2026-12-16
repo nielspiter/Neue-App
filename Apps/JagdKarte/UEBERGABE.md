@@ -130,6 +130,10 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   stürzte ab (ModelContainer wurde freigegeben, nur `.mainContext` gehalten) → behoben (361c5ceb), **Prüflauf 49788520189 vollständig grün** (Bau, 8 Tests, Kern-Tests).
   Astra weiter ohne Guthaben (Lauf 49783731176 heute 11:15: HTTP 429 insufficient_quota) → Blindtest Runde 2 vorerst nur mit Claude-Prüfer.
 
+- 16.12. ~16:45 Wien (Konto 1): Plan Runde 2 umgesetzt (nicht kompiliert): Wahlfelder leicht (Nr. 3), Ich-Jahresbilanz (Nr. 5), Sitz-Reihe weich (Nr. 4).
+  Prüflauf 49836043692 (d0f0da92) ohne Ergebnis: 52 Min. kein macOS-Rechner (kein App-Fehler) → nächste Runde neu starten. Offen aus dem Plan: Höhenlinien/
+  eigene Kanzel-Symbole (Nr. 4), Plus-Hintergrund unscharf (Nr. 2), Nachzeichnung (Nr. 6), dann v5-Bilder + Blindtest Runde 2 (Claude; Astra ohne Guthaben).
+
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
    der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
