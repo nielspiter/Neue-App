@@ -266,6 +266,98 @@ final class TrainingLogTests: XCTestCase {
         XCTAssertNil(decoded.restTotal)
     }
 
+    /// Soll 6b „Pausen-Uhr je Übung“: Ältere Trainings und Routinen (ohne Pause je Übung) bleiben lesbar.
+    func testOldEntriesAndRoutineItemsWithoutRestDecode() throws {
+        let oldEntry = #"""
+        [{"id":"8C0B5B9E-7C55-4B7A-9B0A-1D2E3F405162","liftID":"squat","note":"",
+          "sets":[{"id":"1C0B5B9E-7C55-4B7A-9B0A-1D2E3F405162","kind":"normal","kg":60,"reps":5,"done":true}],
+          "targetReps":5}]
+        """#
+        let entries = try JSONDecoder().decode([LoggedExercise].self, from: Data(oldEntry.utf8))
+        XCTAssertEqual(entries.first?.liftID, "squat")
+        XCTAssertNil(entries.first?.restSeconds)
+        XCTAssertNil(entries.first?.restChanged)
+        XCTAssertNil(entries.first?.linkedNext)
+
+        let oldItems = #"[{"id":"2C0B5B9E-7C55-4B7A-9B0A-1D2E3F405162","liftID":"bench_press","sets":3,"reps":8}]"#
+        let items = try JSONDecoder().decode([RoutineItem].self, from: Data(oldItems.utf8))
+        XCTAssertEqual(items.first?.reps, 8)
+        XCTAssertNil(items.first?.restSeconds)
+
+        // Gespeicherte Routine mit altem JSON liest sich über `items`, neue Werte überstehen Speichern und Lesen.
+        let routine = Routine(name: "R", items: [])
+        routine.itemsData = Data(oldItems.utf8)
+        XCTAssertEqual(routine.items.count, 1)
+        var changed = routine.items
+        changed[0].restSeconds = 150
+        routine.items = changed
+        XCTAssertEqual(routine.items.first?.restSeconds, 150)
+    }
+
+    /// Pause nach einem Satz: eigener Wert der Übung, sonst Standard; im Supersatz gilt die letzte Übung der Runde.
+    func testRestSelectionPerExercise() {
+        var a = LoggedExercise(liftID: "bench", sets: [LoggedSet()])
+        var b = LoggedExercise(liftID: "row", sets: [LoggedSet()])
+        var c = LoggedExercise(liftID: "squat", sets: [LoggedSet()])
+        let d = LoggedExercise(liftID: "plank", sets: [LoggedSet()])
+        c.restSeconds = 180
+        XCTAssertEqual(LogMath.restSeconds([a, b, c, d], at: 2, fallback: 90), 180)
+        XCTAssertEqual(LogMath.restSeconds([a, b, c, d], at: 3, fallback: 90), 90)
+        XCTAssertEqual(LogMath.restSeconds([a, b, c, d], at: 3, fallback: 0), 0)
+        // Supersatz a+b: Wert von b gilt für beide, a's eigener Wert zählt nicht.
+        a.linkedNext = true
+        a.restSeconds = 30
+        b.restSeconds = 120
+        XCTAssertEqual(LogMath.restSeconds([a, b, c, d], at: 0, fallback: 90), 120)
+        XCTAssertEqual(LogMath.restSeconds([a, b, c, d], at: 1, fallback: 90), 120)
+        // Letzte Übung der Runde ohne eigenen Wert: Standard.
+        b.restSeconds = nil
+        XCTAssertEqual(LogMath.restSeconds([a, b, c, d], at: 0, fallback: 75), 75)
+        // Ungültiger Index: Standard, nie negativ.
+        XCTAssertEqual(LogMath.restSeconds([a], at: 5, fallback: 60), 60)
+        XCTAssertEqual(LogMath.restSeconds([a], at: 5, fallback: -1), 0)
+    }
+
+    /// Routine → Training übernimmt die Pause; der Haken startet die Pause der Übung.
+    func testSessionUsesExerciseRest() {
+        let session = WorkoutSession()
+        session.discard()
+        var item = RoutineItem(liftID: "squat", sets: 2, reps: 5)
+        item.restSeconds = 45
+        session.start(title: "R", routineID: nil, items: [item]) { _ in [] }
+        guard let entry = session.current?.entries.first, let first = entry.sets.first else { return XCTFail("kein Eintrag") }
+        XCTAssertEqual(entry.restSeconds, 45)
+        XCTAssertNil(entry.restChanged)
+        session.toggleDone(first, in: entry.id)
+        XCTAssertEqual(session.restTotal, 45)
+        session.setRest(150, for: entry.id)
+        XCTAssertEqual(session.current?.entries.first?.restSeconds, 150)
+        XCTAssertEqual(session.current?.entries.first?.restChanged, true)
+        XCTAssertEqual(session.restSeconds(for: entry.id), 150)
+        session.setRest(nil, for: entry.id)
+        XCTAssertEqual(session.restSeconds(for: entry.id), session.restDefault)
+        session.discard()
+    }
+
+    /// Beim Speichern gehen nur im Training geänderte Pausen in die Routine (erste passende Übung je Eintrag).
+    func testApplyChangedRestToRoutine() {
+        var items = [RoutineItem(liftID: "squat"), RoutineItem(liftID: "bench"), RoutineItem(liftID: "squat")]
+        items[1].restSeconds = 60
+        items[2].restSeconds = 240
+        var squat1 = LoggedExercise(liftID: "squat", sets: [LoggedSet()])
+        squat1.restSeconds = 120
+        squat1.restChanged = true
+        let bench = LoggedExercise(liftID: "bench", sets: [LoggedSet()]) // unverändert: bleibt 60
+        var squat2 = LoggedExercise(liftID: "squat", sets: [LoggedSet()])
+        squat2.restChanged = true // auf Standard zurückgesetzt
+        let extra = LoggedExercise(liftID: "plank", sets: [LoggedSet()]) // nicht in der Routine
+        let result = LogMath.applyChangedRest(from: [squat1, bench, squat2, extra], to: items)
+        XCTAssertEqual(result.map(\.restSeconds), [120, 60, nil])
+        XCTAssertEqual(result.map(\.liftID), ["squat", "bench", "squat"])
+        // Ohne Änderung bleibt alles gleich.
+        XCTAssertEqual(LogMath.applyChangedRest(from: [bench], to: items), items)
+    }
+
     func testRoutineFromFreeWorkout() {
         let entries = [
             LoggedExercise(liftID: "squat", sets: [set(40, 10, kind: .warmup), set(80, 5), set(85, 5), set(90, 4, done: false)]),

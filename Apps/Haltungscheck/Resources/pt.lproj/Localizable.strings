@@ -791,3 +791,5 @@
 "fault.conf.estimate" = "Estimado a partir do vídeo";
 "liftpage.tech.conf.video" = "Estimado a partir do vídeo";
 "fault.estimate.label" = "%@ (estimado a partir do vídeo)";
+"rest.exercise" = "Descanso para este exercício";
+"rest.exercise.standard" = "Padrão (%@)";

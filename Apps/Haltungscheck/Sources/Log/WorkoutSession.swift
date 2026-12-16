@@ -93,7 +93,9 @@ final class WorkoutSession {
                 let before = LogMath.previousSet(at: index, in: blank, previous: last, fallbackToLast: true)
                 return LoggedSet(kind: .normal, kg: before?.kg ?? item.kg, reps: nil)
             }
-            return LoggedExercise(liftID: item.liftID, sets: sets, targetReps: item.reps)
+            var entry = LoggedExercise(liftID: item.liftID, sets: sets, targetReps: item.reps)
+            entry.restSeconds = item.restSeconds
+            return entry
         }
         current = ActiveWorkout(title: title, routineID: routineID, entries: entries)
         isPresented = true
@@ -129,6 +131,21 @@ final class WorkoutSession {
         let sets = old.sets.map { LoggedSet(kind: $0.kind) }
         current?.entries[e] = LoggedExercise(liftID: liftID, sets: sets.isEmpty ? [LoggedSet()] : sets, targetReps: old.targetReps)
         current?.entries[e].linkedNext = old.linkedNext
+        current?.entries[e].restSeconds = old.restSeconds
+        current?.entries[e].restChanged = old.restChanged
+    }
+
+    /// Eigene Pause für eine Übung setzen (`nil` = Standard-Pause).
+    func setRest(_ seconds: Int?, for entry: UUID) {
+        guard let e = index(of: entry) else { return }
+        current?.entries[e].restSeconds = seconds
+        current?.entries[e].restChanged = true
+    }
+
+    /// Pause nach einem Satz dieser Übung (eigener Wert, im Supersatz der Wert der letzten Übung der Runde, sonst Standard).
+    func restSeconds(for entry: UUID) -> Int {
+        guard let entries = current?.entries, let e = index(of: entry) else { return max(restDefault, 0) }
+        return LogMath.restSeconds(entries, at: e, fallback: restDefault)
     }
 
     /// Supersatz mit der nächsten Übung verbinden oder lösen.
@@ -192,12 +209,14 @@ final class WorkoutSession {
         current?.entries[e].note = note
     }
 
-    /// Haken setzen oder entfernen. Ein gesetzter Haken startet die Pausen-Uhr.
+    /// Haken setzen oder entfernen. Ein gesetzter Haken startet die Pausen-Uhr (Pause der Übung, sonst Standard-Pause).
     func toggleDone(_ set: LoggedSet, in entry: UUID, rest: Bool = true) {
         var changed = set
         changed.done.toggle()
         update(changed, in: entry)
-        if changed.done, rest, restDefault > 0 { startRest(seconds: restDefault) }
+        guard changed.done, rest else { return }
+        let seconds = restSeconds(for: entry)
+        if seconds > 0 { startRest(seconds: seconds) }
     }
 
     private func index(of entry: UUID) -> Int? {

@@ -791,3 +791,5 @@
 "fault.conf.estimate" = "Oszacowane z filmu";
 "liftpage.tech.conf.video" = "Oszacowane z filmu";
 "fault.estimate.label" = "%@ (oszacowane z filmu)";
+"rest.exercise" = "Przerwa dla tego ćwiczenia";
+"rest.exercise.standard" = "Domyślna (%@)";

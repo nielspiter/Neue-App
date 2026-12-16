@@ -12,6 +12,7 @@ struct ActiveWorkoutView: View {
     @Environment(TechniqueLauncher.self) private var launcher
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
     @Query private var custom: [CustomLift]
+    @Query private var routines: [Routine]
 
     let onSaved: (Workout) -> Void
 
@@ -362,6 +363,7 @@ struct ActiveWorkoutView: View {
                         } label: { Label(T("warmup.add"), systemImage: "flame") }
                     }
                 }
+                restMenu(entry)
                 if let entries = session.current?.entries, let index = entries.firstIndex(where: { $0.id == entry.id }), index < entries.count - 1 {
                     Button { session.toggleSuperset(entry: entry.id) } label: {
                         Label(entry.linkedNext == true ? T("superset.unlink") : T("superset.link"), systemImage: "link")
@@ -375,6 +377,24 @@ struct ActiveWorkoutView: View {
                     .frame(minWidth: 44, minHeight: 32)
             }
             .accessibilityLabel(T("routine.more"))
+        }
+    }
+
+    /// „Pause für diese Übung“: Standard (Wert aus den Einstellungen) oder eine feste Pause nur für diese Übung.
+    private func restMenu(_ entry: LoggedExercise) -> some View {
+        Menu {
+            Picker(T("rest.exercise"), selection: Binding<Int>(
+                get: { entry.restSeconds ?? -1 },
+                set: { session.setRest($0 < 0 ? nil : $0, for: entry.id) }
+            )) {
+                Text(T("rest.exercise.standard", session.restDefault > 0 ? LogMath.clock(TimeInterval(session.restDefault)) : T("rest.off")))
+                    .tag(-1)
+                ForEach(LogMath.restChoices, id: \.self) { value in
+                    Text(LogMath.clock(TimeInterval(value))).tag(value)
+                }
+            }
+        } label: {
+            Label(T("rest.exercise"), systemImage: "timer")
         }
     }
 
@@ -480,6 +500,12 @@ struct ActiveWorkoutView: View {
             e.sets = entry.sets.filter(\.done)
             return e.sets.isEmpty ? nil : e
         }
+        // Im Training geänderte Pausen gehen in die Routine, aus der das Training gestartet wurde (nur geänderte Übungen).
+        if let routineID = current.routineID, let routine = routines.first(where: { $0.id == routineID }),
+           let all = session.current?.entries, all.contains(where: { $0.restChanged == true }) {
+            routine.items = LogMath.applyChangedRest(from: all, to: routine.items)
+        }
+        for index in current.entries.indices { current.entries[index].restChanged = nil }
         let workout = Workout(start: current.start, end: .now, title: title, note: note, feeling: feeling,
                               routineID: current.routineID, entries: current.entries)
         context.insert(workout)

@@ -111,7 +111,7 @@ schriftlichem Einverständnis) oder Clips mit Nutzungsrecht; keine Videos aus de
 | Über 400 Übungen, Anleitung je Übung | später | 61 Grundübungen plus eigene reichen für Einsteiger; Anleitungen brauchen geprüfte Texte in 8 Sprachen |
 | Filter nach Gerät | gebaut | Zweite Chip-Reihe „Gerät“ in der Übungs-Auswahl, wirkt zusammen mit Muskel und Suche (`LiftLibrary.filtered`, Test `testPickerFilterCombinesMuscleEquipmentAndSearch`) |
 | RPE je Satz (einschaltbar) | später | Für die Zielgruppe ohne Trainer kein Kernnutzen; Satz-Zeile und Export müssten wachsen |
-| Pausen-Uhr je Übung einstellbar | später | Ein Standard plus ±15 s deckt den Alltag; je Übung kommt mit den Routinen-Einstellungen |
+| Pausen-Uhr je Übung einstellbar | gebaut | Im Training „…“ → „Pause für diese Übung“ (Standard, 0:30 bis 5:00), im Routinen-Editor je Übung; ohne eigenen Wert gilt die Standard-Pause, im Supersatz der Wert der letzten Übung der Runde. Im Training geänderte Pausen gehen beim Speichern in die Routine, aus der es gestartet wurde (nur geänderte Übungen, erste passende Übung). Alte Daten bleiben lesbar (`LogMath.restSeconds`, `applyChangedRest`, Tests `testRestSelectionPerExercise`, `testApplyChangedRestToRoutine`, `testOldEntriesAndRoutineItemsWithoutRestDecode`) |
 | Pausen-Uhr auf dem Sperrbildschirm (Anzeige, Abhaken) | später | Braucht eine eigene Erweiterung (Live-Aktivität) mit neuem Ziel im Projekt; die Mitteilung am Ende reicht für 1.0 |
 | Mehrere Körpermaße | später | Körpergewicht reicht für den Start; weitere Maße sind wenig Arbeit, aber kein Grund zum Wechseln |
 | Statistik für Dauer und Wiederholungen | später | Volumen, Sätze je Muskel und Rekorde zeigen den Fortschritt schon; Zusatz-Diagramme sind Feinschliff |

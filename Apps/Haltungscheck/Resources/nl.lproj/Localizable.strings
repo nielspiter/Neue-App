@@ -791,3 +791,5 @@
 "fault.conf.estimate" = "Geschat uit de video";
 "liftpage.tech.conf.video" = "Geschat uit de video";
 "fault.estimate.label" = "%@ (geschat uit de video)";
+"rest.exercise" = "Rust voor deze oefening";
+"rest.exercise.standard" = "Standaard (%@)";

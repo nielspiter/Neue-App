@@ -791,3 +791,5 @@
 "fault.conf.estimate" = "Stimato dal video";
 "liftpage.tech.conf.video" = "Stimato dal video";
 "fault.estimate.label" = "%@ (stimato dal video)";
+"rest.exercise" = "Recupero per questo esercizio";
+"rest.exercise.standard" = "Predefinito (%@)";

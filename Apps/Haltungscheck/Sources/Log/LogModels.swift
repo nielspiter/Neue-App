@@ -40,6 +40,10 @@ struct LoggedExercise: Codable, Equatable, Identifiable {
     var targetReps: Int?
     /// Supersatz: mit der nächsten Übung verbunden (`nil` bei älteren Daten = nicht verbunden).
     var linkedNext: Bool?
+    /// Eigene Pause nach einem Satz dieser Übung in Sekunden (`nil` = Standard-Pause; bei älteren Daten fehlt das Feld).
+    var restSeconds: Int?
+    /// Pause wurde im laufenden Training geändert (wird beim Speichern in die Routine übernommen), sonst `nil`.
+    var restChanged: Bool?
 
     var doneSets: [LoggedSet] { sets.filter(\.done) }
     var volume: Double { sets.reduce(0) { $0 + $1.volume } }
@@ -85,6 +89,8 @@ struct RoutineItem: Codable, Equatable, Identifiable {
     var sets: Int = 3
     var reps: Int = 10
     var kg: Double?
+    /// Eigene Pause nach einem Satz in Sekunden (`nil` = Standard-Pause). Optional, damit ältere Routinen lesbar bleiben.
+    var restSeconds: Int?
 }
 
 /// Eigene Routine (Vorlage für ein Training), optional in einem Ordner.

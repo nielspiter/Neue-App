@@ -333,6 +333,7 @@ struct RoutineDraft: Identifiable {
 /// Routine anlegen oder ändern: Name, Ordner, Übungen mit Sätzen und Ziel-Wiederholungen.
 struct RoutineEditor: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(WorkoutSession.self) private var session
     @Environment(\.modelContext) private var context
     @Query private var custom: [CustomLift]
     @Query private var routines: [Routine]
@@ -365,6 +366,13 @@ struct RoutineEditor: View {
                             Stepper(lift.measure == .time ? T("routine.seconds", item.reps) : T("routine.reps", item.reps),
                                     value: $item.reps, in: 1...(lift.measure == .time ? 600 : 100),
                                     step: lift.measure == .time ? 5 : 1)
+                            Picker(T("rest.title"), selection: restBinding($item.restSeconds)) {
+                                Text(T("rest.exercise.standard", restDefaultText)).tag(-1)
+                                ForEach(LogMath.restChoices, id: \.self) { value in
+                                    Text(LogMath.clock(TimeInterval(value))).tag(value)
+                                }
+                            }
+                            .pickerStyle(.menu)
                         }
                     }
                     .onDelete { items.remove(atOffsets: $0) }
@@ -405,6 +413,15 @@ struct RoutineEditor: View {
                 }
             }
         }
+    }
+
+    /// Pause je Übung im Picker: -1 steht für „Standard“ (`nil`).
+    private func restBinding(_ value: Binding<Int?>) -> Binding<Int> {
+        Binding<Int>(get: { value.wrappedValue ?? -1 }, set: { value.wrappedValue = $0 < 0 ? nil : $0 })
+    }
+
+    private var restDefaultText: String {
+        session.restDefault > 0 ? LogMath.clock(TimeInterval(session.restDefault)) : T("rest.off")
     }
 
     private func save() {

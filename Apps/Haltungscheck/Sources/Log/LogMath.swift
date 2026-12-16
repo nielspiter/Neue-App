@@ -274,6 +274,32 @@ enum LogMath {
         return nil
     }
 
+    // MARK: Pause je Übung
+
+    /// Auswahl für „Pause für diese Übung“ (Sekunden); dazu kommt „Standard“ (`nil`).
+    static let restChoices = [30, 60, 90, 120, 150, 180, 240, 300]
+
+    /// Pause nach einem Satz der Übung an `index`: eigener Wert der Übung, sonst `fallback` (Standard-Pause).
+    /// Im Supersatz läuft die Pause erst nach der Runde, darum gilt der Wert der letzten Übung der Runde.
+    static func restSeconds(_ entries: [LoggedExercise], at index: Int, fallback: Int) -> Int {
+        let group = supersetGroup(entries, at: index)
+        guard let last = group.last else { return max(fallback, 0) }
+        return max(entries[last].restSeconds ?? fallback, 0)
+    }
+
+    /// Im Training geänderte Pausen in die Routine übernehmen: je geänderter Übung die erste noch nicht vergebene
+    /// Routinen-Übung mit derselben Übungs-ID. Alles andere bleibt, wie es ist.
+    static func applyChangedRest(from entries: [LoggedExercise], to items: [RoutineItem]) -> [RoutineItem] {
+        var result = items
+        var used = Set<Int>()
+        for entry in entries {
+            guard let match = result.indices.first(where: { !used.contains($0) && result[$0].liftID == entry.liftID }) else { continue }
+            used.insert(match)
+            if entry.restChanged == true { result[match].restSeconds = entry.restSeconds }
+        }
+        return result
+    }
+
     // MARK: Aufwärmsätze
 
     /// Aufwärmsätze vor einem Arbeitsgewicht (wie Strongs Aufwärm-Rechner): leere Stange × 10, dann 40 % × 5, 60 % × 3, 80 % × 2,
@@ -297,7 +323,8 @@ enum LogMath {
         entries.compactMap { entry in
             let working = entry.doneSets.filter { $0.kind.isWorking }
             guard let last = working.last ?? entry.doneSets.last else { return nil }
-            return RoutineItem(liftID: entry.liftID, sets: max(working.count, 1), reps: last.reps ?? 10, kg: last.kg)
+            return RoutineItem(liftID: entry.liftID, sets: max(working.count, 1), reps: last.reps ?? 10, kg: last.kg,
+                               restSeconds: entry.restSeconds)
         }
     }
 }
