@@ -10,7 +10,12 @@
   (Commit 914451be: ein Vorbehalt je Bildschirm `KWCaveat`, Urteil nur einmal `VerdictLine`, Preis 44 pt unter dem Namen, runder schwarzer Kamera-Knopf
   56 pt in `KWShell`, Hauptknöpfe #111317, Akzent **#3B4CF5** sparsam, Wertband-Balken weg, Diagramm-Achse ab 0, Gewinne grün #12A150).
   Prüflauf 49793040008 **grün** (nach zwei Abbrüchen mangels Mac-Rechner). TestFlight gestartet.
-- Nächste Schritte: (1) Nachbau `ist4` + Blindtest Runde 4 (offen aus Runde 3: echte Kartenbilder in Listen, Ausgabe-Frage, Profil, Ordner-Kacheln),
+- 16.12. abends: TestFlight 49819951905 grün (Stand 914451be). Nachbau `ist4`, Blindtest Runde 4 (`blindtest-claude-4.md`, 69/100, 1/8: Münze besteht).
+  Verbesserungen Runde 4 eingebaut (Commit d884da70: Links schwarz/Zeilen mit ›, Vorschaubilder, Zahlen einheitlich + Beschriftung Karten/Münzen,
+  Kamera auf jedem Reiter, Diagramm grau + aktueller Balken Akzent, Start-Aktionskarte). **Prüflauf 49832644764 viermal ohne Start abgebrochen**
+  (macOS-Aufträge werden repo-weit nach 20–80 min abgebrochen, gemeldet). Nächste Runde: erneut `rerun-failed-jobs`, bei Grün TestFlight.
+  Entwurfs-Frage `kartenwert-entwuerfe-v2.json` (Bilder ist4) liegt auf cznay1. Offen: Ausgabe-Frage neu (Blindtest 4 Nr. 2), Astra.
+- Frühere nächste Schritte: (1) Nachbau `ist4` + Blindtest Runde 4 (offen aus Runde 3: echte Kartenbilder in Listen, Ausgabe-Frage, Profil, Ordner-Kacheln),
   (2) Entwurfs-Frage `koordination/projektseite/fragen/kartenwert-entwuerfe-v2.json`, (3) Astra nachholen, sobald Guthaben da ist.
 
 **Konto 1, 14.12. ca. 20:15 Wien (Wecker, Konto 2 seit > 2 h ohne Commit):** Prüflauf 49327906086 (neues Aussehen Grading-Etikett) ist **grün**;
