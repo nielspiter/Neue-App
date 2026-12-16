@@ -447,7 +447,7 @@
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
       "status": "laeuft",
       "datum": "2026-12-16",
-      "ergebnis": "Texte 8 Sprachen fertig; 40 Store-Fotos (8 Sprachen × 5) erstellt, 4 Kleinigkeiten korrigiert, letzte Aufnahme läuft.",
+      "ergebnis": "Texte 8 Sprachen fertig; 40 Store-Fotos (8 Sprachen × 5) Fassung 2 fertig und geprüft (Sprache, Datum, Suche korrekt). Offen: Name, Preise, Betreiberangaben.",
       "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/docs/store-texte.md",
       "stunden": 6
     },
@@ -572,6 +572,14 @@
       "repo_pfad": "docs/screenshots/Wortlaut-store-de-1-start.jpg",
       "zweig": "claude/mitschrift-leitbild",
       "beschreibung": "40 Fotos: je Sprache Start, Aufnahme, Abschrift, Suche, Ich (docs/screenshots/Wortlaut-store-*.jpg)"
+    },
+    {
+      "titel": "App-Store-Fotos 8 Sprachen (Fassung 2, 17.12.)",
+      "fassung": "2",
+      "datum": "2026-12-17",
+      "repo_pfad": "docs/screenshots/Wortlaut-store-de-1-start.jpg",
+      "zweig": "claude/mitschrift-leitbild",
+      "beschreibung": "40 Fotos, alle Texte und Datumsangaben in der jeweiligen Sprache (docs/screenshots/Wortlaut-store-*.jpg)"
     }
   ],
   "festlegungen": [
