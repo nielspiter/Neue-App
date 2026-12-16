@@ -13,7 +13,7 @@ enum FurnitureRecipe {
     static func makeCore() -> CoreServices {
         var config = AppRecipe.config
         config.id = recipeID
-        let demo = Bundle.main.url(forResource: "DemoPiece", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        let demo = FundLanguage.resource("DemoPiece", "json").flatMap { try? Data(contentsOf: $0) }
         return CoreServices(config: config, paywall: AppRecipe.paywall, demoResult: demo)
     }
 

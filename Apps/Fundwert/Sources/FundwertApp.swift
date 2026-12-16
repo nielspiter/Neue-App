@@ -10,7 +10,7 @@ struct FundwertApp: App {
     @AppStorage(FundLanguage.key) private var language = ""
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoFind", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        let demo = FundLanguage.resource("DemoFind", "json").flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }
 

@@ -184,7 +184,7 @@ enum ScreenshotSupport {
     static func seedPieces(context: ModelContext) {
         guard UserDefaults.standard.bool(forKey: "seedDemo"),
               ((try? context.fetchCount(FetchDescriptor<Piece>())) ?? 0) == 0,
-              let url = Bundle.main.url(forResource: "DemoPiece", withExtension: "json"),
+              let url = FundLanguage.resource("DemoPiece", "json"),
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(FurnitureAppraisal.self, from: data) else { return }
         // Nur Stücke mit echtem freiem Foto (keine leeren Flächen in Bildschirmfotos).
@@ -201,7 +201,7 @@ enum ScreenshotSupport {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "seedDemo"),
               ((try? context.fetchCount(FetchDescriptor<Find>())) ?? 0) == 0,
-              let url = Bundle.main.url(forResource: "DemoFind", withExtension: "json"),
+              let url = FundLanguage.resource("DemoFind", "json"),
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(AntiqueAnalysis.self, from: data) else { return }
         for (index, sample) in Sample.all.enumerated() {

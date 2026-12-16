@@ -40,6 +40,12 @@ enum FundLanguage {
 
     /// Bundle der gezeigten Sprache; fehlt es, das Haupt-Bundle.
     static var bundle: Bundle { BundleCache.shared.bundle(for: effective) }
+
+    /// Datei in der gezeigten Sprache (`<sprache>.lproj/<name>.<ext>`), sonst die allgemeine aus Resources.
+    /// Für die Beispieldaten der Bildschirmfotos, damit z. B. ein französisches Bild keinen deutschen Ergebnistext zeigt.
+    static func resource(_ name: String, _ ext: String) -> URL? {
+        bundle.url(forResource: name, withExtension: ext) ?? Bundle.main.url(forResource: name, withExtension: ext)
+    }
 }
 
 /// Merkt sich die geladenen Sprach-Bundles (T() wird sehr oft aufgerufen).
