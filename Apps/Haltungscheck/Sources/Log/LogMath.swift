@@ -211,9 +211,9 @@ enum LogMath {
         return T("time.minutes", max(minutes, 1))
     }
 
-    /// Volumen kurz: „4.250 kg“ oder „12,3 t“.
-    static func volume(_ kg: Double) -> String {
-        kg >= 10_000 ? T("volume.t", (kg / 1000).oneDecimal) : T("volume.kg", kg.whole)
+    /// Volumen kurz in der gewählten Einheit: „4.250 kg“ oder „12,3 t“ (lb: „9.370 lb“ oder „27,1k lb“).
+    static func volume(_ kg: Double, unit: WeightUnit = WeightUnit.current) -> String {
+        unit.volume(kg)
     }
 
     // MARK: Scheibenrechner

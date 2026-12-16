@@ -5,15 +5,22 @@ import PhotoCore
 /// Video-Katalog docs/leitbild/videos/Haltungscheck/ZUSAMMENFASSUNG.md, „Gratis-Grenzen“). Rechnet nur, speichert nichts.
 struct PlateCalculatorSheet: View {
     @Environment(\.dismiss) private var dismiss
+    /// Einheit des Rechners: alle Werte hier (Ziel, Stange, Scheiben) stehen in dieser Einheit, nicht in kg.
+    private let unit: WeightUnit
     @State private var target: Double
-    @State private var bar: Double = 20
+    @State private var bar: Double
 
-    init(start: Double) {
-        _target = State(initialValue: max(20, start))
+    /// `start` in kg (wie gespeichert); in lb auf 5 lb gerundet, Stange 45 lb und Scheiben 45/35/25/10/5/2,5 lb.
+    init(start: Double, unit: WeightUnit = WeightUnit.current) {
+        self.unit = unit
+        let firstBar = unit.bars.first ?? 20
+        let value = unit == .kg ? start : (unit.value(start) / unit.plateStep).rounded() * unit.plateStep
+        _target = State(initialValue: max(firstBar, value))
+        _bar = State(initialValue: firstBar)
     }
 
     private var result: (plates: [Double], rest: Double) {
-        LogMath.platesPerSide(target: target, bar: bar)
+        LogMath.platesPerSide(target: target, bar: bar, plates: unit.plates)
     }
 
     var body: some View {
@@ -24,21 +31,21 @@ struct PlateCalculatorSheet: View {
                         Text(Self.format(target))
                             .font(Brand.number(.largeTitle))
                             .monospacedDigit()
-                        Text("kg").font(Brand.font(.headline)).foregroundStyle(.secondary)
+                        Text(unit.symbol).font(Brand.font(.headline)).foregroundStyle(.secondary)
                         Spacer()
-                        Stepper("", value: $target, in: 0...400, step: 2.5)
+                        Stepper("", value: $target, in: 0...unit.plateMax, step: unit.plateStep)
                             .labelsHidden()
                             .accessibilityLabel(T("plates.target"))
                     }
                     Picker(T("plates.bar"), selection: $bar) {
-                        ForEach([20.0, 15, 10], id: \.self) { Text(T("plates.bar.kg", Self.format($0))).tag($0) }
+                        ForEach(unit.bars, id: \.self) { Text(T("plates.bar.kg", unit.label(Self.format($0)))).tag($0) }
                     }
                     .pickerStyle(.segmented)
 
-                    PlateBarView(plates: result.plates)
+                    PlateBarView(plates: result.plates.map(unit.kgLookalike))
                         .frame(height: 110)
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(T("plates.a11y", result.plates.map(Self.format).joined(separator: ", ")))
+                        .accessibilityLabel(T("plates.a11y", result.plates.map { unit.label(Self.format($0)) }.joined(separator: ", ")))
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text(T("plates.perside").uppercased())
@@ -50,13 +57,13 @@ struct PlateCalculatorSheet: View {
                             ForEach(Self.grouped(result.plates), id: \.plate) { row in
                                 HStack {
                                     Text("\(row.count) ×").font(Brand.number(.title3)).monospacedDigit()
-                                    Text(T("plates.plate.kg", Self.format(row.plate))).font(Brand.font(.body, weight: .semibold))
+                                    Text(T("plates.plate.kg", unit.label(Self.format(row.plate)))).font(Brand.font(.body, weight: .semibold))
                                     Spacer()
                                 }
                             }
                         }
                         if result.rest > 0 {
-                            Text(T("plates.rest", Self.format(result.rest)))
+                            Text(T("plates.rest", unit.label(Self.format(result.rest))))
                                 .font(Brand.font(.footnote))
                                 .foregroundStyle(Brand.plateRed)
                         }

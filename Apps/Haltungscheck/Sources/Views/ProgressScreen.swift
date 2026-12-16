@@ -348,7 +348,7 @@ struct DiaryEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(T("diary.load.placeholder"), text: $check.load)
+                    TextField(WeightUnit.current == .lb ? T("diary.load.placeholder.lb") : T("diary.load.placeholder"), text: $check.load)
                 } header: {
                     Text(T("diary.load"))
                 }

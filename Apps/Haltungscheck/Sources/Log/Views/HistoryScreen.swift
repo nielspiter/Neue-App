@@ -326,7 +326,7 @@ struct WorkoutCard: View {
     }
 }
 
-/// Text für einen Satz: „60 kg × 8“, „12 Wdh.“, „45 s“.
+/// Text für einen Satz in der gewählten Einheit: „60 kg × 8“ / „135 lb × 8“, „12 Wdh.“, „45 s“.
 enum SetText {
     static func short(_ set: LoggedSet, measure: Measure) -> String {
         let reps = set.reps ?? 0
@@ -336,7 +336,7 @@ enum SetText {
         case .reps where (set.kg ?? 0) == 0:
             return T("set.text.reps", reps)
         default:
-            return T("set.text.kgreps", LogMath.kg(set.kg ?? 0), reps)
+            return T("set.text.kgreps", WeightUnit.current.format(set.kg ?? 0), reps)
         }
     }
 }

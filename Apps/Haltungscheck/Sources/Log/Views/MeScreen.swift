@@ -16,6 +16,8 @@ struct MeScreen: View {
     @Query(sort: \BodyMeasure.date, order: .reverse) private var measures: [BodyMeasure]
     @Query(sort: \TechniqueCheck.date, order: .reverse) private var checks: [TechniqueCheck]
     @AppStorage(WeeklyGoal.storageKey) private var storedGoal = 3
+    /// Gewichts-Einheit für Anzeige und Eingabe; die Daten bleiben in kg gespeichert.
+    @AppStorage(WeightUnit.storageKey) private var unitRaw = WeightUnit.defaultUnit.rawValue
 
     enum Sheet: String, Identifiable {
         case faults, techniqueProgress, settings
@@ -157,7 +159,7 @@ struct MeScreen: View {
             Divider().overlay(Brand.line)
             NavigationLink { MeasuresScreen() } label: {
                 RegisterRow(title: T("me.measures.short"),
-                            value: measures.first.map { T("volume.kg", LogMath.kg($0.weightKg)) } ?? "–")
+                            value: measures.first.map { WeightUnit.current.format($0.weightKg) } ?? "–")
             }
             Divider().overlay(Brand.line)
             NavigationLink { CalendarScreen() } label: {
@@ -187,6 +189,8 @@ struct MeScreen: View {
             Divider().padding(.leading, 52)
             NavigationLink { LanguageScreen() } label: { row(T("me.language"), "globe") }
                 .buttonStyle(.plain)
+            Divider().padding(.leading, 52)
+            unitRow
             if let exportURL {
                 Divider().padding(.leading, 52)
                 ShareLink(item: exportURL) { row(T("me.export"), "tablecells") }
@@ -215,6 +219,30 @@ struct MeScreen: View {
         .padding(.horizontal, 12)
         .frame(minHeight: 50)
         .contentShape(Rectangle())
+    }
+
+    /// „Einheit: kg / lb“ mit zwei Feldern zum Antippen; wirkt sofort auf alle Gewichte (gespeichert bleibt kg).
+    private var unitRow: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "scalemass")
+                .font(.body.weight(.bold))
+                .foregroundStyle(Brand.accentText)
+                .frame(width: 28)
+                .accessibilityHidden(true)
+            Text(T("me.unit"))
+                .font(Brand.font(.body))
+                .foregroundStyle(.primary)
+            Spacer(minLength: 4)
+            Picker(T("me.unit"), selection: $unitRaw) {
+                ForEach(WeightUnit.allCases) { unit in
+                    Text(unit.symbol).tag(unit.rawValue)
+                }
+            }
+            .pickerStyle(.segmented)
+            .frame(width: 120)
+        }
+        .padding(.horizontal, 12)
+        .frame(minHeight: 50)
     }
 
     /// Kleine Abo-Zeile am Ende statt eines auffälligen Kastens.
@@ -357,17 +385,20 @@ struct VolumeCard: View {
     let weeks: Int
     let comparable: Bool
 
+    private var unit: WeightUnit { WeightUnit.current }
+    private var title: String { unit == .kg ? T("stats.volume.t") : T("stats.volume.klb") }
+
     var body: some View {
         let all = LogMath.weeklyVolume(workouts, weeks: comparable ? weeks * 2 : weeks)
         let shown = Array(all.suffix(weeks))
         let points: [VolumePoint] = shown.enumerated().map { index, item in
-            VolumePoint(week: item.week, tonnes: item.volume / 1000, current: index == shown.count - 1)
+            VolumePoint(week: item.week, tonnes: unit.thousands(item.volume), current: index == shown.count - 1)
         }
         let change = comparable ? percentChange(all, weeks: weeks) : nil
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(T("stats.volume.t")).font(Brand.font(.headline))
+                    Text(title).font(Brand.font(.headline))
                     Spacer(minLength: 4)
                     if let change {
                         SmallChip(text: T("stats.change", change), highlighted: !change.hasPrefix("-") && !change.hasPrefix("−"))
@@ -375,7 +406,7 @@ struct VolumeCard: View {
                 }
                 Chart(points) { point in
                     BarMark(x: .value(T("stats.week"), point.week, unit: .weekOfYear),
-                            y: .value(T("stats.volume.t"), point.tonnes))
+                            y: .value(title, point.tonnes))
                         .foregroundStyle(point.current ? Brand.accentText : Color.gray.opacity(0.55))
                 }
                 .chartYAxis {
@@ -499,7 +530,7 @@ struct RecordsCard: View {
                 }
             }
             Spacer(minLength: 4)
-            Text(T("volume.kg", LogMath.kg(kg)))
+            Text(WeightUnit.current.format(kg))
                 .font(theme.number(.title3))
                 .monospacedDigit()
                 .foregroundStyle(Brand.accentText)
@@ -628,13 +659,18 @@ struct MeasuresScreen: View {
     @Query(sort: \BodyMeasure.date, order: .reverse) private var measures: [BodyMeasure]
     @State private var input = ""
 
+    private var unit: WeightUnit { WeightUnit.current }
+
     var body: some View {
         List {
             Section {
                 HStack {
-                    TextField(T("measures.weight"), text: $input).keyboardType(.decimalPad)
+                    TextField(T("measures.weight", unit.symbol), text: $input).keyboardType(.decimalPad)
                     Button(T("measures.add")) {
-                        guard let value = NumberCell.parse(input), value > 20, value < 400 else { return }
+                        // Eingabe in der gewählten Einheit, gespeichert in kg.
+                        guard let typed = NumberCell.parse(input) else { return }
+                        let value = unit.kilograms(from: typed)
+                        guard value > 20, value < 400 else { return }
                         context.insert(BodyMeasure(weightKg: value))
                         try? context.save()
                         input = ""
@@ -647,7 +683,7 @@ struct MeasuresScreen: View {
             if measures.count > 1 {
                 Section {
                     Chart(measures) { m in
-                        LineMark(x: .value(T("detail.date"), m.date), y: .value(T("measures.weight"), m.weightKg))
+                        LineMark(x: .value(T("detail.date"), m.date), y: .value(T("measures.weight", unit.symbol), unit.value(m.weightKg)))
                             .foregroundStyle(Brand.accentText)
                     }
                     .chartYScale(domain: .automatic(includesZero: false))
@@ -656,7 +692,7 @@ struct MeasuresScreen: View {
             }
             Section {
                 ForEach(measures) { m in
-                    LabeledContent(m.date.formatted(date: .abbreviated, time: .omitted), value: T("volume.kg", LogMath.kg(m.weightKg)))
+                    LabeledContent(m.date.formatted(date: .abbreviated, time: .omitted), value: unit.format(m.weightKg))
                 }
                 .onDelete { offsets in
                     for index in offsets { context.delete(measures[index]) }

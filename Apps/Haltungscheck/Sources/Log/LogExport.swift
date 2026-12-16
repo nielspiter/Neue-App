@@ -2,9 +2,10 @@ import Foundation
 
 /// Tagebuch als Tabelle (CSV, Semikolon getrennt): eine Zeile je Satz. Auch ohne Abo (Messlatte A17).
 enum LogExport {
-    static func csv(_ workouts: [Workout], custom: [CustomLift]) -> String {
+    /// Gewichte stehen in der gewählten Einheit (Spaltenkopf „kg“ oder „lb“); lb mit bis zu zwei Nachkommastellen.
+    static func csv(_ workouts: [Workout], custom: [CustomLift], unit: WeightUnit = WeightUnit.current) -> String {
         var lines = [[T("export.date"), T("finish.title"), T("export.exercise"), T("set.col.set"), T("export.kind"),
-                      T("set.col.kg"), T("set.col.reps"), T("export.note")].joined(separator: ";")]
+                      unit.symbol, T("set.col.reps"), T("export.note")].joined(separator: ";")]
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime]
         for workout in workouts.sorted(by: { $0.start < $1.start }) {
@@ -12,7 +13,7 @@ enum LogExport {
                 let lift = LiftLibrary.lift(entry.liftID, custom: custom)
                 for (index, set) in entry.sets.enumerated() where set.done {
                     lines.append([formatter.string(from: workout.start), workout.title, lift.name, "\(index + 1)", set.kind.title,
-                                  set.kg.map(LogMath.kg) ?? "", set.reps.map { "\($0)" } ?? "", entry.note]
+                                  set.kg.map { LogMath.kg(unit.value($0)) } ?? "", set.reps.map { "\($0)" } ?? "", entry.note]
                         .map(escape).joined(separator: ";"))
                 }
             }

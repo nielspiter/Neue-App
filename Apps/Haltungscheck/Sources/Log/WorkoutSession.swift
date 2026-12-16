@@ -14,6 +14,11 @@ struct ActiveWorkout: Codable, Equatable {
     /// Sätze mit eingetragenen Wiederholungen, aber ohne Haken (Nachfrage beim Beenden, wie im Video-Katalog bei Strong).
     var openFilledCount: Int { entries.reduce(0) { $0 + $1.sets.filter { !$0.done && ($0.reps ?? 0) > 0 }.count } }
     var volume: Double { entries.reduce(0) { $0 + $1.volume } }
+
+    /// Sehr kurzes Training (Frage vor dem Speichern): unter 2 Minuten oder noch kein erledigter Satz.
+    func isVeryShort(now: Date = .now) -> Bool {
+        now.timeIntervalSince(start) < 120 || doneSetCount < 1
+    }
 }
 
 @Observable
@@ -116,9 +121,13 @@ final class WorkoutSession {
 
     /// Aufwärmsätze vor die Arbeitssätze setzen (nur, wenn die Übung noch keine hat).
     func addWarmups(to entry: UUID, workKg: Double, bar: Double, step: Double) {
+        addWarmups(to: entry, sets: LogMath.warmupSets(workKg: workKg, bar: bar, step: step))
+    }
+
+    /// Fertig gerechnete Aufwärmsätze (z. B. in lb gerechnet, siehe `WeightUnit.warmupSets`) vor die Arbeitssätze setzen.
+    func addWarmups(to entry: UUID, sets warmups: [LoggedSet]) {
         guard let e = index(of: entry), let sets = current?.entries[e].sets,
               !sets.contains(where: { $0.kind == .warmup }) else { return }
-        let warmups = LogMath.warmupSets(workKg: workKg, bar: bar, step: step)
         guard !warmups.isEmpty else { return }
         current?.entries[e].sets.insert(contentsOf: warmups, at: 0)
     }

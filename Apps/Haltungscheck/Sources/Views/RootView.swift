@@ -14,6 +14,8 @@ struct RootView: View {
     @Query private var workouts: [Workout]
     /// Bezahlseite einmal nach dem ersten gespeicherten Training (Soll V4, Messlatte A1).
     @AppStorage("satzbuch.paywallAfterFirst") private var paywallShown = false
+    /// Gewichts-Einheit (Ich → Einheit): ein Wechsel zeichnet Verlauf und Ich neu, damit jedes Gewicht in der neuen Einheit steht.
+    @AppStorage(WeightUnit.storageKey) private var unitRaw = WeightUnit.defaultUnit.rawValue
 
     @State private var tab = "training"
     @State private var summaryID: SummaryRoute?
@@ -33,12 +35,14 @@ struct RootView: View {
             tabs: [
                 ShellTab(id: "history", title: T("tab.history"), systemImage: "clock.arrow.circlepath") {
                     HistoryScreen(onStart: { tab = "training" })
+                        .id(unitRaw)
                 },
                 ShellTab(id: "training", title: T("tab.training"), systemImage: "dumbbell.fill") {
                     TrainingScreen(onTechnique: { startCheck(nil) })
                 },
                 ShellTab(id: "me", title: T("tab.me"), systemImage: "person.crop.circle") {
                     MeScreen()
+                        .id(unitRaw)
                 }
             ],
             selection: $tab,

@@ -67,6 +67,7 @@ struct LiftDetailView: View {
     @ViewBuilder
     private var overview: some View {
         let points = LogMath.bestPerWorkout(liftID: liftID, in: workouts)
+        let unit = WeightUnit.current
         HStack(spacing: 8) {
             Chip(lift.muscle.title, systemImage: "figure.arms.open")
             Chip(lift.equipment.title, systemImage: "dumbbell")
@@ -81,16 +82,16 @@ struct LiftDetailView: View {
                     Text(lift.measure == .weightReps ? T("liftpage.chart.kg") : T("liftpage.chart.reps"))
                         .font(Brand.font(.headline))
                     Chart(Array(points.enumerated()), id: \.offset) { _, point in
-                        let y = lift.measure == .weightReps ? point.kg : Double(point.reps)
-                        LineMark(x: .value(T("detail.date"), point.date), y: .value(T("set.col.kg"), y))
+                        let y = lift.measure == .weightReps ? unit.value(point.kg) : Double(point.reps)
+                        LineMark(x: .value(T("detail.date"), point.date), y: .value(unit.symbol, y))
                             .foregroundStyle(Brand.accentText)
-                        PointMark(x: .value(T("detail.date"), point.date), y: .value(T("set.col.kg"), y))
+                        PointMark(x: .value(T("detail.date"), point.date), y: .value(unit.symbol, y))
                             .foregroundStyle(Brand.accentText)
                     }
                     .frame(height: 180)
                     .accessibilityLabel(T("liftpage.chart.a11y", points.count))
                     if let last = points.last {
-                        Text(T("liftpage.last", last.date.formatted(date: .abbreviated, time: .omitted), LogMath.kg(last.kg), last.reps))
+                        Text(T("liftpage.last", last.date.formatted(date: .abbreviated, time: .omitted), unit.format(last.kg), last.reps))
                             .font(Brand.font(.footnote))
                             .foregroundStyle(.secondary)
                     }
@@ -128,7 +129,7 @@ struct LiftDetailView: View {
                                 Text(SetText.short(set, measure: lift.measure)).monospacedDigit()
                                 Spacer()
                                 if set.kind.isWorking, (set.kg ?? 0) > 0, (set.reps ?? 0) > 1 {
-                                    Text(T("liftpage.orm", LogMath.kg(LogMath.oneRepMax(kg: set.kg ?? 0, reps: set.reps ?? 0).rounded())))
+                                    Text(T("liftpage.orm", WeightUnit.current.formatWhole(LogMath.oneRepMax(kg: set.kg ?? 0, reps: set.reps ?? 0))))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                             }
@@ -302,9 +303,9 @@ struct LiftDetailView: View {
             Card {
                 VStack(spacing: 0) {
                     if lift.measure == .weightReps || r.heaviest > 0 {
-                        recordRow(T("record.kind.heaviest"), T("volume.kg", LogMath.kg(r.heaviest)), r.heaviestDate)
+                        recordRow(T("record.kind.heaviest"), WeightUnit.current.format(r.heaviest), r.heaviestDate)
                         Divider()
-                        recordRow(T("record.kind.orm"), T("volume.kg", LogMath.kg(r.bestOneRepMax.rounded())), r.bestOneRepMaxDate)
+                        recordRow(T("record.kind.orm"), WeightUnit.current.formatWhole(r.bestOneRepMax), r.bestOneRepMaxDate)
                         Divider()
                     }
                     recordRow(lift.measure == .time ? T("record.kind.time") : T("record.kind.reps"),

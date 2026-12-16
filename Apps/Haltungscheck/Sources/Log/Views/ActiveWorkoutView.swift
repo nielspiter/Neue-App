@@ -19,6 +19,8 @@ struct ActiveWorkoutView: View {
     @State private var finishing = false
     @State private var confirmDiscard = false
     @State private var confirmOpenSets = false
+    /// Frage „Sehr kurzes Training – trotzdem speichern?“ (unter 2 Minuten oder kein erledigter Satz).
+    @State private var confirmShort = false
     @State private var noteFor: LoggedExercise?
     @State private var replacing: LoggedExercise?
     @State private var platesFor: LoggedExercise?
@@ -77,7 +79,11 @@ struct ActiveWorkoutView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("workout.finish")) {
                         focused = false
-                        if (session.current?.openFilledCount ?? 0) > 0 {
+                        // Nur eine Frage: bei sehr kurzem Training die Kurz-Frage (sie zählt eingetragene Sätze mit),
+                        // sonst wie bisher die Frage nach Sätzen ohne Haken.
+                        if session.current?.isVeryShort() == true {
+                            confirmShort = true
+                        } else if (session.current?.openFilledCount ?? 0) > 0 {
                             confirmOpenSets = true
                         } else {
                             finishing = true
@@ -133,6 +139,16 @@ struct ActiveWorkoutView: View {
                 Button(T("common.cancel"), role: .cancel) {}
             } message: {
                 Text(T("workout.open.msg"))
+            }
+            .confirmationDialog(T("workout.short.q"), isPresented: $confirmShort, titleVisibility: .visible) {
+                Button(T("workout.short.save")) {
+                    session.completeFilledSets()
+                    finishing = true
+                }
+                Button(T("workout.short.discard"), role: .destructive) { session.discard() }
+                Button(T("workout.short.continue"), role: .cancel) {}
+            } message: {
+                Text((session.current?.openFilledCount ?? 0) > 0 ? T("workout.short.msg.open") : T("workout.short.msg"))
             }
             .confirmationDialog(T("workout.discard.q"), isPresented: $confirmDiscard, titleVisibility: .visible) {
                 Button(T("workout.discard"), role: .destructive) { session.discard() }
@@ -245,7 +261,7 @@ struct ActiveWorkoutView: View {
         if done > 0 { return T("focus.progress", done, entry.sets.count) }
         var text = T("routine.sets", entry.sets.count)
         if let kg = entry.sets.first(where: { ($0.kg ?? 0) > 0 })?.kg {
-            text += " · " + T("volume.kg", LogMath.kg(kg))
+            text += " · " + WeightUnit.current.format(kg)
         }
         return text
     }
@@ -341,7 +357,8 @@ struct ActiveWorkoutView: View {
                     if let work = entry.sets.filter({ $0.kind.isWorking }).compactMap(\.kg).max(),
                        !entry.sets.contains(where: { $0.kind == .warmup }) {
                         Button {
-                            session.addWarmups(to: entry.id, workKg: work, bar: lift.equipment == .ezBar ? 10 : 20, step: lift.increment)
+                            let sets = WeightUnit.current.warmupSets(workKg: work, ezBar: lift.equipment == .ezBar, kgIncrement: lift.increment)
+                            session.addWarmups(to: entry.id, sets: sets)
                         } label: { Label(T("warmup.add"), systemImage: "flame") }
                     }
                 }
@@ -368,7 +385,7 @@ struct ActiveWorkoutView: View {
                 Text(T("set.col.set")).frame(width: 34, alignment: .leading)
                 Text(T("set.col.prev")).frame(maxWidth: .infinity, alignment: .leading)
                 if lift.measure != .time {
-                    Text(T("set.col.kg")).frame(width: 64)
+                    Text(WeightUnit.current.symbol).frame(width: 64)
                 }
                 Text(lift.measure == .time ? T("set.col.sec") : T("set.col.reps")).frame(width: 56)
                 Image(systemName: "checkmark").frame(width: 40)
@@ -557,10 +574,13 @@ struct FocusSetPanel: View {
                 lastTimeRow(previous)
             }
             if lift.measure != .time {
-                StepCounter(title: T("set.col.kg"), value: set.kg, placeholder: previous?.kg,
-                            step: lift.increment, decimals: true, focused: focused) { value in
+                // Anzeige und Eingabe in der gewählten Einheit, gespeichert in kg.
+                let unit = WeightUnit.current
+                StepCounter(title: unit.symbol, value: set.kg.map(unit.value), placeholder: previous?.kg.map(unit.value),
+                            step: unit.step(kgIncrement: lift.increment), decimals: true, focused: focused,
+                            snap: unit == .lb) { value in
                     var changed = set
-                    changed.kg = value
+                    changed.kg = value.map { unit.kilograms(from: $0) }
                     onChange(changed)
                 }
             }
@@ -624,6 +644,8 @@ struct StepCounter: View {
     let step: Double
     let decimals: Bool
     var focused: FocusState<Bool>.Binding
+    /// Auf das Raster von `step` springen (lb: 132,3 → 135 bzw. 130), damit krumme umgerechnete Werte glatt werden.
+    var snap = false
     let onCommit: (Double?) -> Void
 
     var body: some View {
@@ -644,7 +666,11 @@ struct StepCounter: View {
 
     private func change(by delta: Double) {
         let base = value ?? placeholder ?? 0
-        let next = max(0, base + delta)
+        var next = max(0, base + delta)
+        if snap, step > 0 {
+            let grid = delta > 0 ? (base / step).rounded(.down) * step + step : (base / step).rounded(.up) * step - step
+            next = max(0, grid)
+        }
         onCommit(decimals ? next : next.rounded())
         Haptics.tick()
     }
@@ -717,13 +743,15 @@ struct SetRow: View {
             .accessibilityLabel(previous.map { T("set.prev.use", SetText.short($0, measure: measure)) } ?? T("set.prev.none"))
 
             if measure != .time {
-                NumberCell(value: set.kg, decimals: true, placeholder: previous?.kg.map(LogMath.kg) ?? T("set.col.kg"), focused: focused) { value in
+                let unit = WeightUnit.current
+                NumberCell(value: set.kg.map(unit.value), decimals: true,
+                           placeholder: previous?.kg.map(unit.number) ?? unit.symbol, focused: focused) { value in
                     var changed = set
-                    changed.kg = value
+                    changed.kg = value.map { unit.kilograms(from: $0) }
                     onChange(changed)
                 }
                 .frame(width: 64)
-                .accessibilityLabel(T("set.col.kg"))
+                .accessibilityLabel(unit.symbol)
             }
             NumberCell(value: set.reps.map { Double($0) }, decimals: false,
                        placeholder: previous?.reps.map { "\($0)" } ?? (measure == .time ? T("set.col.sec") : T("set.col.reps")),
@@ -815,7 +843,9 @@ struct AdviceLine: View {
     private var content: (String, String, Bool) {
         switch advice {
         case let .increase(from, step, sets, reps):
-            return (T("advice.increase", sets, reps, LogMath.kg(from), LogMath.kg(from + step)), "arrow.up.circle.fill", true)
+            let unit = WeightUnit.current
+            return (T("advice.increase", sets, reps, unit.format(from), unit.format(unit.increased(from, kgIncrement: step))),
+                    "arrow.up.circle.fill", true)
         case let .moreReps(reps):
             return (T("advice.reps", reps), "arrow.up.circle.fill", true)
         case let .moreTime(seconds):
@@ -826,7 +856,8 @@ struct AdviceLine: View {
     }
 }
 
-/// Pausen-Leiste unten (Entwurf Training-3): Fortschrittsbalken, Zeit groß, −15, +15, Weiter. Ende mit Vibration.
+/// Pausen-Leiste unten (Entwurf Training-3, Zweitbewertung: dünner Ring statt Balken): dünner Ring im Akzent mit der
+/// verbleibenden Zeit daneben, −15, +15, Weiter. Ende mit Vibration.
 struct RestBar: View {
     @Environment(\.theme) private var theme
     @Environment(WorkoutSession.self) private var session
@@ -836,16 +867,10 @@ struct RestBar: View {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 let left = session.restRemaining(at: context.date) ?? 0
                 VStack(spacing: 0) {
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Rectangle().fill(Color.secondary.opacity(0.2))
-                            Rectangle()
-                                .fill(theme.accent)
-                                .frame(width: geo.size.width * share(left))
-                        }
-                    }
-                    .frame(height: 4)
                     HStack(spacing: 8) {
+                        RestRing(share: share(left))
+                            .frame(width: 40, height: 40)
+                            .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(T("rest.title"))
                                 .font(Brand.font(.caption, weight: .bold))
@@ -902,6 +927,25 @@ struct RestBar: View {
                 .background(Color.secondary.opacity(0.16), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// Dünner Ring der Pausen-Uhr: graue Spur, darüber der Rest der Pause im Akzent (2,5 pt, runde Enden), oben beginnend.
+struct RestRing: View {
+    @Environment(\.theme) private var theme
+    let share: CGFloat
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(Color.secondary.opacity(0.2), lineWidth: 2.5)
+            Circle()
+                .trim(from: 0, to: share)
+                .stroke(theme.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .animation(.linear(duration: 1), value: share)
+        }
+        .padding(1.25)
     }
 }
 
