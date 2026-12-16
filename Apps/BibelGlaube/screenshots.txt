@@ -8,5 +8,34 @@
 6-entdecken -shotStage 2 -seedDemo YES -startTab discover
 7-ich -shotStage 2 -seedDemo YES -startTab me
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# Sprachen (App-Store-Fotos je Sprache): -app.language setzt die Sprachwahl der App, -AppleLanguages die der Kern-Bildschirme
+sen-3-heute -shotStage 2 -seedDemo YES -startTab today -app.language en -AppleLanguages (en)
+sen-4-lesen -shotStage 2 -seedDemo YES -startTab bible -app.language en -AppleLanguages (en)
+sen-5-plaene -shotStage 2 -seedDemo YES -startTab plans -app.language en -AppleLanguages (en)
+sen-7-ich -shotStage 2 -seedDemo YES -startTab me -app.language en -AppleLanguages (en)
+sfr-3-heute -shotStage 2 -seedDemo YES -startTab today -app.language fr -AppleLanguages (fr)
+sfr-4-lesen -shotStage 2 -seedDemo YES -startTab bible -app.language fr -AppleLanguages (fr)
+sfr-5-plaene -shotStage 2 -seedDemo YES -startTab plans -app.language fr -AppleLanguages (fr)
+sfr-7-ich -shotStage 2 -seedDemo YES -startTab me -app.language fr -AppleLanguages (fr)
+ses-3-heute -shotStage 2 -seedDemo YES -startTab today -app.language es -AppleLanguages (es)
+ses-4-lesen -shotStage 2 -seedDemo YES -startTab bible -app.language es -AppleLanguages (es)
+ses-5-plaene -shotStage 2 -seedDemo YES -startTab plans -app.language es -AppleLanguages (es)
+ses-7-ich -shotStage 2 -seedDemo YES -startTab me -app.language es -AppleLanguages (es)
+sit-3-heute -shotStage 2 -seedDemo YES -startTab today -app.language it -AppleLanguages (it)
+sit-4-lesen -shotStage 2 -seedDemo YES -startTab bible -app.language it -AppleLanguages (it)
+sit-5-plaene -shotStage 2 -seedDemo YES -startTab plans -app.language it -AppleLanguages (it)
+sit-7-ich -shotStage 2 -seedDemo YES -startTab me -app.language it -AppleLanguages (it)
+spt-3-heute -shotStage 2 -seedDemo YES -startTab today -app.language pt -AppleLanguages (pt)
+spt-4-lesen -shotStage 2 -seedDemo YES -startTab bible -app.language pt -AppleLanguages (pt)
+spt-5-plaene -shotStage 2 -seedDemo YES -startTab plans -app.language pt -AppleLanguages (pt)
+spt-7-ich -shotStage 2 -seedDemo YES -startTab me -app.language pt -AppleLanguages (pt)
+snl-3-heute -shotStage 2 -seedDemo YES -startTab today -app.language nl -AppleLanguages (nl)
+snl-4-lesen -shotStage 2 -seedDemo YES -startTab bible -app.language nl -AppleLanguages (nl)
+snl-5-plaene -shotStage 2 -seedDemo YES -startTab plans -app.language nl -AppleLanguages (nl)
+snl-7-ich -shotStage 2 -seedDemo YES -startTab me -app.language nl -AppleLanguages (nl)
+spl-3-heute -shotStage 2 -seedDemo YES -startTab today -app.language pl -AppleLanguages (pl)
+spl-4-lesen -shotStage 2 -seedDemo YES -startTab bible -app.language pl -AppleLanguages (pl)
+spl-5-plaene -shotStage 2 -seedDemo YES -startTab plans -app.language pl -AppleLanguages (pl)
+spl-7-ich -shotStage 2 -seedDemo YES -startTab me -app.language pl -AppleLanguages (pl)
 dark
 9-lesen-dunkel -shotStage 2 -seedDemo YES -startTab bible
