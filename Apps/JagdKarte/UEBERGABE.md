@@ -137,6 +137,9 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 - 16.12. ~20:00 Wien (Konto 1): Plus-Menü auf Material (Nr. 2); Entwürfe **v5** (Nachbau des aktuellen Codes, `entwuerfe/v5/`); **Blindtest Runde 2
   nicht bestanden (7/10, „KI“ knapp)**, Plan Runde 3 in `entwuerfe/v5/blindtest.md`. Strecke: Altersklasse nicht doppelt, Teilen-Leiste frei vom Plus.
 
+- 16.12. ~22:30 Wien (Konto 1): Runde 3 Nr. 5 (Texte) und Nr. 3 (Strecke-Zählfelder) umgesetzt, nicht kompiliert; Prüflauf 49900013121 (f983a5c3):
+  App-Bau abgebrochen (kein macOS-Rechner), Kern-Tests grün → morgen neu starten. Offen aus Runde 3: Nr. 1 Wind-Scheibe groß, 2 Abschuss-Kopf, 4 Ich, 6 Kleinfehler.
+
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
    der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
