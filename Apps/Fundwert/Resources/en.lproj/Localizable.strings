@@ -983,3 +983,11 @@
 "inv.value.to" = "to %@";
 "inv.value.a11y" = "Estimated value: %1$@ to %2$@";
 "inv.start.title.book" = "Your find book";
+
+/* Rückfrage zur Spanne (16.12.2026) */
+"plaus.question" = "Does the range match what you know about the piece?";
+"plaus.yes" = "Yes";
+"plaus.no" = "No";
+"plaus.yes.done" = "Thanks. Your answer stays on this iPhone.";
+"plaus.no.done" = "Noted: the range doesn't fit. Compare sold pieces or ask an expert; under “Add details” you can get a new estimate.";
+"plaus.compare" = "See comparable pieces";

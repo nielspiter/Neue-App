@@ -35,4 +35,15 @@ final class LeitbildTests: XCTestCase {
             }
         }
     }
+
+    /// Rückfrage zur Spanne: Texte in allen Sprachen; die Antwort ist ein lokales Feld ohne Vorgabe.
+    func testPlausibilityTextsInAllLanguages() {
+        for option in FundLanguage.options {
+            UserDefaults.standard.set(option.id, forKey: FundLanguage.key)
+            for key in ["plaus.question", "plaus.yes", "plaus.no", "plaus.yes.done", "plaus.no.done", "plaus.compare"] {
+                let text = FundLanguage.bundle.localizedString(forKey: key, value: "__fehlt__", table: nil)
+                XCTAssertNotEqual(text, "__fehlt__", "\(option.id): \(key)")
+            }
+        }
+    }
 }

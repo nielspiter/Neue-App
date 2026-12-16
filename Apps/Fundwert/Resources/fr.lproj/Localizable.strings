@@ -983,3 +983,11 @@
 "inv.value.to" = "à %@";
 "inv.value.a11y" = "Valeur estimée : de %1$@ à %2$@";
 "inv.start.title.book" = "Ton carnet de trouvailles";
+
+/* Rückfrage zur Spanne (16.12.2026) */
+"plaus.question" = "La fourchette correspond-elle à ce que tu sais de l’objet ?";
+"plaus.yes" = "Oui";
+"plaus.no" = "Non";
+"plaus.yes.done" = "Merci. Ta réponse reste sur cet iPhone.";
+"plaus.no.done" = "Noté : la fourchette ne convient pas. Compare avec des objets vendus ou demande à un expert ; avec « Ajoute des détails », tu peux obtenir une nouvelle estimation.";
+"plaus.compare" = "Voir des objets comparables";

@@ -983,3 +983,11 @@
 "inv.value.to" = "até %@";
 "inv.value.a11y" = "Valor estimado: de %1$@ a %2$@";
 "inv.start.title.book" = "O teu livro de achados";
+
+/* Rückfrage zur Spanne (16.12.2026) */
+"plaus.question" = "O intervalo corresponde ao que sabes sobre a peça?";
+"plaus.yes" = "Sim";
+"plaus.no" = "Não";
+"plaus.yes.done" = "Obrigado. A tua resposta fica neste iPhone.";
+"plaus.no.done" = "Anotado: o intervalo não corresponde. Compara com peças vendidas ou pergunta a um especialista; em «Acrescenta detalhes» podes pedir uma nova avaliação.";
+"plaus.compare" = "Ver peças comparáveis";

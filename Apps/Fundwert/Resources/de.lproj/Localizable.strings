@@ -983,3 +983,11 @@
 "inv.value.to" = "bis %@";
 "inv.value.a11y" = "Geschätzter Wert: %1$@ bis %2$@";
 "inv.start.title.book" = "Dein Fundbuch";
+
+/* Rückfrage zur Spanne (16.12.2026) */
+"plaus.question" = "Passt die Spanne zu dem, was du über das Stück weißt?";
+"plaus.yes" = "Ja";
+"plaus.no" = "Nein";
+"plaus.yes.done" = "Danke. Deine Antwort bleibt auf diesem iPhone.";
+"plaus.no.done" = "Notiert: Die Spanne passt nicht. Vergleiche verkaufte Stücke oder frag einen Fachmann; unter „Angaben ergänzen“ kannst du neu einschätzen lassen.";
+"plaus.compare" = "Vergleichsstücke ansehen";

@@ -275,6 +275,8 @@ final class Find {
     var appraisedValue: Double = 0
     /// Selbst nachgesehener Wert (z. B. bei verkauften Stücken auf eBay), ersetzt die Schätzung (0 = keiner).
     var checkedValue: Double = 0
+    /// Eigene Rückmeldung zur Spanne („yes“ = passt, „no“ = passt nicht, leer = keine). Bleibt nur auf dem iPhone.
+    var valueFeedback: String = ""
     /// Eigenes Regal (Ort oder Thema), leer = kein Regal.
     var shelf: String = ""
     var notes: String = ""

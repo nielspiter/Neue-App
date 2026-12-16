@@ -983,3 +983,11 @@
 "inv.value.to" = "do %@";
 "inv.value.a11y" = "Szacowana wartość: od %1$@ do %2$@";
 "inv.start.title.book" = "Twój zeszyt znalezisk";
+
+/* Rückfrage zur Spanne (16.12.2026) */
+"plaus.question" = "Czy przedział pasuje do tego, co wiesz o przedmiocie?";
+"plaus.yes" = "Tak";
+"plaus.no" = "Nie";
+"plaus.yes.done" = "Dziękujemy. Odpowiedź zostaje na tym iPhonie.";
+"plaus.no.done" = "Zapisano: przedział nie pasuje. Porównaj ze sprzedanymi przedmiotami lub zapytaj eksperta; w „Dodaj szczegóły” możesz uzyskać nową wycenę.";
+"plaus.compare" = "Zobacz podobne przedmioty";

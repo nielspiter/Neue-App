@@ -32,6 +32,11 @@ struct FindDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     header
+                    if let analysis = find.analysis, find.appraisedValue <= 0, find.checkedValue <= 0, !Valuation.isUndetermined(analysis) {
+                        PlausibilityRow(feedback: $find.valueFeedback, onChange: save) {
+                            withAnimation { proxy.scrollTo("cards", anchor: .top) }
+                        }
+                    }
                     RoadmapView(steps: steps(proxy: proxy))
                     if let analysis = find.analysis {
                         checklist(analysis).id("checklist")
@@ -468,5 +473,42 @@ struct CatalogSheet: View {
         .screenBackground()
         .navigationTitle(T("detail.catalog"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+
+/// Leitbild-Abgleich 16.12.2026: Rückfrage „Passt die Spanne?“ wie beim Marktführer, aber nur für den Besitzer selbst:
+/// die Antwort bleibt auf dem iPhone und wird nirgends hingeschickt. Bei „Nein“ führt sie zu den verkauften Vergleichsstücken.
+struct PlausibilityRow: View {
+    @Environment(\.theme) private var theme
+    @Binding var feedback: String
+    let onChange: () -> Void
+    let onCompare: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            switch feedback {
+            case "yes":
+                Label(T("plaus.yes.done"), systemImage: "checkmark.circle")
+                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+            case "no":
+                Text(T("plaus.no.done")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(T("plaus.compare"), action: onCompare).font(theme.font(.footnote, weight: .semibold))
+            default:
+                Text(T("plaus.question")).font(theme.font(.subheadline, weight: .semibold))
+                HStack(spacing: 10) {
+                    Button(T("plaus.yes")) { set("yes") }.buttonStyle(.bordered)
+                    Button(T("plaus.no")) { set("no") }.buttonStyle(.bordered)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+    }
+
+    private func set(_ value: String) {
+        feedback = value
+        onChange()
     }
 }

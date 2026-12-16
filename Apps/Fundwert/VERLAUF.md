@@ -2,6 +2,7 @@
 
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 
+- 2026-12-16 12:55 Wien · Konto 1 (wieder Besitzer, Auftrag 16.12. 11:00) · Wecker-Runde · Ergebnis: TestFlight (Lauf 49477200528, 15.12.) auf der Projektseite erledigt; Leitbild mit 31 Video-Auswertungen abgeglichen (`LEITBILD.md` Abschnitt 5); neu: lokale Rückfrage „Passt die Spanne?“ im gespeicherten Stück (`PlausibilityRow`, Feld `Find.valueFeedback`, bleibt auf dem iPhone, 8 Sprachen, Test); Prüflauf.
 - 2026-12-15 07:15 Wien · Konto 2 (Teil 4) · Wecker „Stündliche Runde“ · Ergebnis: Prüflauf grün; erste Testversion von Estimaro (Wertklammer) zu TestFlight geschickt (Lauf 49477200528).
 - 2026-12-15 04:10 Wien · Konto 2 (Teil 4) · Wecker „Stündliche Runde“ · Ergebnis: Prüflauf grün; Startseite „Dein Fundbuch“, sobald Stücke da sind; KI-Antworten ohne pauschale Preisgrenzen (Astra-Hinweis).
 - 2026-12-15 03:30 Wien · Konto 2 (Teil 4) · Wecker „Stündliche Runde“ · Ergebnis: Prüflauf grün; Astra Runde 2 „einig“ auf Wertklammer Orange – Design entschieden; Wertklammer passt sich jetzt an (nie abgeschnitten, sonst zweizeilig), Vorlesetext in 8 Sprachen, Losnummern entfernt.

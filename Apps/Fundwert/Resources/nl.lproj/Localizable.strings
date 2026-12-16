@@ -983,3 +983,11 @@
 "inv.value.to" = "tot %@";
 "inv.value.a11y" = "Geschatte waarde: %1$@ tot %2$@";
 "inv.start.title.book" = "Je vondstenboek";
+
+/* Rückfrage zur Spanne (16.12.2026) */
+"plaus.question" = "Past de bandbreedte bij wat je over het stuk weet?";
+"plaus.yes" = "Ja";
+"plaus.no" = "Nee";
+"plaus.yes.done" = "Bedankt. Je antwoord blijft op deze iPhone.";
+"plaus.no.done" = "Genoteerd: de bandbreedte klopt niet. Vergelijk met verkochte stukken of vraag een expert; via ‘Voeg details toe’ laat je opnieuw schatten.";
+"plaus.compare" = "Vergelijkbare stukken bekijken";
