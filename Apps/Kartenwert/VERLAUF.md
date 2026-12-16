@@ -2,6 +2,7 @@
 
 Format: `JJJJ-MM-TT HH:MM Wien · Konto 1|2 · Anweisung (wörtlich) · Ergebnis`. Gültig ist immer die jüngste Anweisung des Inhabers.
 
+- 2026-12-16 16:00 Wien · Konto 1 · Ergebnis: Blindtest Runde 3 (61/100) ausgewertet, Verbesserungen eingebaut (ein Vorbehalt je Bildschirm, Preis oben, runder Kamera-Knopf, schwarze Hauptknöpfe, Akzent #3B4CF5); Prüflauf grün, TestFlight gestartet.
 - 2026-12-16 13:00 Wien · Konto 1 (Besitzer) · Steuerung: „PAUSE BEENDET … zuerst Design-Überarbeitung nach DESIGN_STANDARD.md“ · Ergebnis: Akzent Kobaltblau statt Rot, App-Symbol blau; TestFlight (alter Stand) grün; Prüflauf neu gestartet; Astra ohne Guthaben.
 - 2026-12-15 07:50 Wien · Konto 2 Teil 7 · Startauftrag Teil 7 · Ergebnis: Nachbau ist2, Claude-Blindtest Runde 2 (76/100, 0/8), Verbesserungen eingebaut (92ee1eb1), Prüflauf 49482885938 läuft; Akzentfarbe wartet auf Astra.
 - 2026-12-15 07:40 Wien · Konto 2 Teil 6 · Wecker (3 zusammengefasst) · Ergebnis: Astra ohne Guthaben (429), gemeldet; Übergabe an Teil 7 (Claude-Blindtest Runde 2, Astra nachholen, Entwurfs-Frage v2).

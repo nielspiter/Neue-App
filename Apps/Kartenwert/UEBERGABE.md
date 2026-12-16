@@ -6,7 +6,12 @@
   (`marke/astra/logo-a-valtago-kobalt.svg` → `AppIcon/icon.png`), Commit 54e2bdf7. Prüflauf 49783708498: App-Bau bekam 33 min keinen Mac-Rechner
   und wurde abgebrochen → neu gestartet (rerun). Bei Grün: TestFlight.
 - Astra weiter **ohne Guthaben** (HTTP 429, Lauf 49783731176, 16.12.). Astra-Runde für Design/Akzent nachholen, sobald Guthaben da ist.
-- Danach: Bildschirme mit Blau nachbauen (`entwuerfe/v2/ist3/`), Claude-Blindtest Runde 3, Entwurfs-Frage `kartenwert-entwuerfe-v2.json`.
+- Erledigt: Nachbau `entwuerfe/v2/ist3/` (Kobalt), Claude-Blindtest Runde 3 (`blindtest-claude-3.md`, 61/100, 0/8). Verbesserungen eingebaut
+  (Commit 914451be: ein Vorbehalt je Bildschirm `KWCaveat`, Urteil nur einmal `VerdictLine`, Preis 44 pt unter dem Namen, runder schwarzer Kamera-Knopf
+  56 pt in `KWShell`, Hauptknöpfe #111317, Akzent **#3B4CF5** sparsam, Wertband-Balken weg, Diagramm-Achse ab 0, Gewinne grün #12A150).
+  Prüflauf 49793040008 **grün** (nach zwei Abbrüchen mangels Mac-Rechner). TestFlight gestartet.
+- Nächste Schritte: (1) Nachbau `ist4` + Blindtest Runde 4 (offen aus Runde 3: echte Kartenbilder in Listen, Ausgabe-Frage, Profil, Ordner-Kacheln),
+  (2) Entwurfs-Frage `koordination/projektseite/fragen/kartenwert-entwuerfe-v2.json`, (3) Astra nachholen, sobald Guthaben da ist.
 
 **Konto 1, 14.12. ca. 20:15 Wien (Wecker, Konto 2 seit > 2 h ohne Commit):** Prüflauf 49327906086 (neues Aussehen Grading-Etikett) ist **grün**;
 TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nichts geändert.
