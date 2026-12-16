@@ -1,5 +1,8 @@
 # Übergabe: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck)
 
+## Stand 16.12.2026 ca. 23:40 Wien (Konto 1)
+- **TestFlight 8** (49919342193): Statistik-Schalter, Körpermaße; Store-Texte ergänzt.
+
 ## Stand 16.12.2026 ca. 21:55 Wien (Konto 1)
 - Statistik-Schalter Volumen/Dauer/Wdh./Trainings, Körpermaße (BodyMeasure.kind optional). Prüflauf 49896537386 grün. Noch nicht auf TestFlight (mit nächster Fassung bündeln). Store-Texte erwähnen nur Körpergewicht (store/*.md Zeile ~48) – nachziehen.
 
