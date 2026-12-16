@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis.
 
+- 17.12. 00:05 · Konto 1 · Wecker Steuerung · Store-Fotos Fassung 2 (40 Bilder) fertig und geprüft.
 - 16.12. 22:45 · Konto 1 · Wecker Steuerung · 40 Store-Fotos fertig und geprüft; Datum jetzt in App-Sprache (c3bb84e8), Fotos werden noch einmal aufgenommen.
 - 16.12. 19:40 · Konto 1 · Wecker Steuerung · Store-Fotos geprüft, 4 Kleinigkeiten behoben (Commit 2177405b), neue Aufnahme folgt.
 - 16.12. 17:25 · Konto 1 · Wecker Steuerung · Store-Fotos: erster Lauf an Zeitgrenze (1 Mac, 41 Bilder) gescheitert, neu auf 3 Macs (Lauf 49844786119).
