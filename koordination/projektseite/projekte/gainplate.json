@@ -284,11 +284,11 @@
    "nr": 21,
    "phase": "Freigabe",
    "titel": "Markenrecherche „Kalorama“ (EUIPO/DPMA, App Store, Domain calorama/kalorama) vor dem Einreichen",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "2026-12-20",
-   "ergebnis": "",
+   "ergebnis": "Websuche: keine App Kalorama/Calorama; US-Marken nur in fremden Klassen; viele ähnliche Kalor*-Apps. Offen: TMview/EUIPO-Abfrage (Apps/GainPlate/marke/LIESMICH.md)",
    "stunden": 1.5,
-   "stunden_ist": 0
+   "stunden_ist": 0.5
   },
   {
    "nr": 22,
@@ -420,7 +420,7 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-16T18:45:00Z",
+ "aktualisiert": "2026-12-16T19:20:00Z",
  "von": "1 App-Programmierung › GainPlate (Kalorama)",
  "besitzer": "Konto 1"
 }
