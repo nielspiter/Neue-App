@@ -120,7 +120,7 @@ struct ConversationsView: View {
             let title: String
             if calendar.isDateInToday(day) { title = T("day.today") }
             else if calendar.isDateInYesterday(day) { title = T("day.yesterday") }
-            else { title = day.formatted(.dateTime.weekday(.wide).day().month(.wide)) }
+            else { title = day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.locale)) }
             return DayGroup(day: day, title: title, items: grouped[day] ?? [])
         }
     }
@@ -150,7 +150,7 @@ struct ConversationRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            Text(conversation.createdAt.formatted(date: .omitted, time: .shortened))
+            Text(conversation.createdAt.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguageChoice.locale)))
                 .font(.subheadline.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(P.ink)
                 .frame(width: 58, alignment: .trailing)

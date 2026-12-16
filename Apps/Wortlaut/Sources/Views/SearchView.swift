@@ -172,7 +172,7 @@ struct SearchView: View {
     /// „Heute“ oder „3. Feb.“.
     private func day(for id: UUID) -> String {
         guard let date = conversations.first(where: { $0.id == id })?.createdAt else { return "" }
-        return Calendar.current.isDateInToday(date) ? T("day.today") : date.formatted(.dateTime.day().month(.abbreviated))
+        return Calendar.current.isDateInToday(date) ? T("day.today") : date.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguageChoice.locale))
     }
 }
 

@@ -79,7 +79,7 @@ enum Exporter {
 
     /// Schreibt die Datei in den temporären Ordner und gibt die Adresse für das Teilen-Fenster zurück.
     static func file(_ format: ExportFormat, conversation: Conversation, options: ExportOptions) -> URL? {
-        let date = conversation.createdAt.formatted(date: .long, time: .shortened)
+        let date = conversation.createdAt.formatted(Date.FormatStyle(date: .long, time: .shortened, locale: AppLanguageChoice.locale))
         let safe = fileName(conversation.title)
         let folder = FileManager.default.temporaryDirectory
         switch format {

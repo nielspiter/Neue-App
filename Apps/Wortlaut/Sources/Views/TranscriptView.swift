@@ -110,8 +110,8 @@ struct TranscriptView: View {
     private var metaLine: String {
         let date = conversation.createdAt
         var parts = [
-            date.formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits)),
-            date.formatted(date: .omitted, time: .shortened),
+            date.formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits).locale(AppLanguageChoice.locale)),
+            date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguageChoice.locale)),
             T("folders.minutes", max(1, Int((conversation.duration / 60).rounded())))
         ]
         let segments = conversation.segments

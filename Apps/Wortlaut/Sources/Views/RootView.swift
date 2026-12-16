@@ -80,7 +80,7 @@ struct RootView: View {
 
     private func save(_ result: RecordingResult) {
         let date = Date.now
-        let fallback = T("conversation.untitled", date.formatted(date: .abbreviated, time: .shortened))
+        let fallback = T("conversation.untitled", date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguageChoice.locale)))
         let conversation = Conversation(
             title: TitleSuggestion.make(from: result.segments, date: date, fallback: fallback),
             createdAt: date, duration: result.duration, audioFile: result.fileName,
