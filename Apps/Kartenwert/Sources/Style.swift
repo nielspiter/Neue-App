@@ -23,16 +23,16 @@ enum KWStyle {
     static let mute = dynamic(0x6B7280, 0x9CA3AF)
     /// Rahmen 1,5 pt und Trennlinien 1 pt.
     static let line = dynamic(0xECEDF0, 0x2A2C33)
-    /// Handlung: Sucher, Hauptknopf, aktiver Reiter, Wertband-Füllung (Signalrot).
-    static let ac = dynamic(0xD7263D, 0xFF5A6E)
+    /// Handlung: Sucher, Hauptknopf, aktiver Reiter, Wertband-Füllung (Kobaltblau, Design-Standard: kein Rot).
+    static let ac = dynamic(0x2F5BEA, 0x7C9BFF)
     /// Helle Tönung des Akzents (Sucher-Feld, gewählte Zeilen).
-    static let acTint = dynamic(0xFDECEE, 0x2A1418)
+    static let acTint = dynamic(0xEEF2FE, 0x151C33)
     /// Schrift auf `ac`.
     static let onAc = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Zweitfarbe nur für den Kern (`AppRecipe.theme`); in den eigenen Ansichten nicht mehr benutzt (eine Akzentfarbe).
-    static let ac2 = dynamic(0x1E40AF, 0x93B4FF)
+    static let ac2 = dynamic(0x111317, 0xF2F3F5)
     /// Schrift auf `ac2`.
-    static let onAc2 = dynamic(0xFFFFFF, 0x121418)
+    static let onAc2 = dynamic(0xFFFFFF, 0x111317)
     /// Urteil „Wertvoll“ und Karten-Platzhalter.
     static let v1 = dynamic(0xF5B700, 0xF5C431)
     /// Schrift auf `v1` (hell und dunkel gleich).
