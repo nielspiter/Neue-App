@@ -217,7 +217,7 @@ enum Typo {
     /// Zeitraum der Vorausschau („18.–20. Dez.“), gerundet und normal (nicht zu dünn, Astra N2).
     static var rangeDisplay: Font { .system(size: scaled(40, .largeTitle), weight: .regular, design: .rounded) }
     /// Zeitraum unter dem Zyklus-Bogen („20.–22. Dez.“), etwas kleiner, weil der Bogen das Bild trägt.
-    static var rangeCompact: Font { .system(size: scaled(30, .title), weight: .regular, design: .rounded) }
+    static var rangeCompact: Font { .system(size: scaled(30, .title1), weight: .regular, design: .rounded) }
     /// Zahl in der Mitte des Zyklus-Bogens („24“).
     static var arcNumber: Font { .system(size: scaled(52, .largeTitle), weight: .light, design: .rounded) }
     /// Titel eines Bildschirms („Heute“, „Verlauf“, „Ich“).
