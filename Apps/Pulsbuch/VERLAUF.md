@@ -3,6 +3,7 @@
 Regel (Steuerung, SOLL.md Nachtrag 14.12. 02:20 Wien): neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis.
 Bei jeder neuen Nachricht des Inhabers zuerst diese Datei lesen. Die jüngste Anweisung zum Projekt gilt.
 
+- 16.12. 12:45 Wien · Konto 1 · Steuerung 11:00: „Ab jetzt macht KONTO 1 die Hauptarbeit … ihr seid besitzer“ · Besitz übernommen, Entwurfs-Frage v2, Bildschirmfotos gestartet, Astra (Guthaben leer) gemeldet, Namensbewertung Claude blind.
 - 14.12. 16:20 Wien · Konto 2 · Wecker/Startauftrag koordination/start-konto2/blutdruck.md: „übernimm sofort alle Apps bis Mittwoch 9 Uhr“ · Konto 2 übernimmt Blutdruck-Tagebuch (Hauptarbeit bis Mi 16.12. 9:00 Wien). Zweiter Prüflauf 49306666074 wurde abgebrochen (kein Mac frei) → neu über GitHub. Wegen vollem Verlauf startet dieser Chat einen Nachfolger (Teil 2) und gibt ihm den Wecker.
 - 14.12. 15:30 Wien · Konto 1 · Auftrag Steuerung 14:50/15:00: „Entwurfsseiten NEU … Grunddesign wählen … danach mit beiden Empfehlungen bauen“ · Seite https://claude.ai/artifact/RbjmzETh5vV4jhbRGyWHDr, App auf Pflaume & Honig umgestellt, Symbol neu; erster Prüflauf grün, zweiter (mit 8 Sprachen) gestartet.
 - 14.12. 14:15 Wien · Konto 1 · Startauftrag Steuerung: „weiter bis zur Veröffentlichungsreife; mehrsprachig mit Sprachauswahl in der App“ · Prüflauf gestartet (49290794979), Sprachauswahl + Texte in 8 Sprachen (gegengelesen, 5 Korrekturen), Annahmen und Projektseiten-Datei auf cznay1.

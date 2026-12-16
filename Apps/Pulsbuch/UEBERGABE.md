@@ -107,7 +107,13 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   bewerten (Claude-Unter-Agent + Astra Runde 2), dann Name/Markenidee/Symbol übernehmen, `SOLL.md` Abschnitt „Marke und Gestaltung“, App-Name
   (`CFBundleDisplayName`, Texte, STORE.md) und App-Symbol (`icon_motif.py`/AppIcon) umstellen.
 
-## Nächster Schritt
+- 16.12. ~12:45 Wien (Konto 1, wieder **Besitzer**, Auftrag 16.12. 11:00): Besitz in `blutdruck.json` gesetzt; Entwurfs-Frage
+  `fragen/blutdruck-entwuerfe-v2.json` (vorab freigegeben, Bilder `c3/himbeere`) angelegt. **Astra gesperrt**: alle Gegenlese-Läufe
+  15.12./16.12. scheitern an `insufficient_quota` (HTTP 429) – `frage-name-pulsbuch-1` steht weiter in `anfrage.txt`; Steuerung gemeldet.
+  Annahme: Arbeitsname „Pulsbuch“ bleibt, bis Astra wieder läuft; Claude-Blindbewertung der Namen/Symbole → `marke/blind-claude-1.md`.
+  „Apple einrichten“ erneut: App-Eintrag in App Store Connect fehlt weiter (Frage `blutdruck-appstore-eintrag` offen).
+  Bildschirmfotos aus der App gestartet (screenshots.yml, Lauf 49784194206, 1 Mac).
+
 0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, nächsten Schritt, UEBERGABE.md, VERLAUF.md,
    `koordination/projektseite/projekte/blutdruck.json` (cznay1) nachziehen, pushen. Vorrang laut Startauftrag: SOLL-Nachträge
    16:30–18:15 (eigene Grundstile, `koordination/STILREGISTER.md`, Mindestabstand/Aufbau-Abstand zum Marktführer, feste Bewertung
