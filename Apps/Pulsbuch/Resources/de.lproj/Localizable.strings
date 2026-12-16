@@ -101,7 +101,7 @@
 "q.welcome.b3" = "Bericht für den Arzt als PDF, gratis";
 "q.welcome.b4" = "Kein Konto, keine Werbung. Ihre Messungen bleiben auf Ihrem iPhone.";
 "q.welcome.sub" = "Pulsbuch misst nicht und ersetzt keinen Arzt. Es hält Ihre Werte ordentlich fest.";
-"q.welcome.title" = "Ihr Blutdruck-Tagebuch";
+"q.welcome.title" = "Ihr Tagebuch für den Blutdruck";
 "reminder.evening" = "Zeit für die Abendmessung.";
 "reminder.morning" = "Zeit für die Morgenmessung.";
 "reminder.title" = "Pulsbuch";
