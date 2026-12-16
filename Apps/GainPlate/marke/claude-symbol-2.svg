@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Kalorama – Panorama-K: ein K aus zwei Strichen, darunter das Band (Kalorien + Panorama)</title>
+  <rect width="1024" height="1024" fill="#2447D6"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="128" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 330 220 V 640"/>
+    <path d="M 690 220 L 400 450 L 690 640"/>
+  </g>
+  <rect x="230" y="740" width="564" height="72" rx="36" fill="#FFFFFF" opacity="0.45"/>
+  <rect x="380" y="740" width="250" height="72" rx="36" fill="#FFFFFF"/>
+</svg>

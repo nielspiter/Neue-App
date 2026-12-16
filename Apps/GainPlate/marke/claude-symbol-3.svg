@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Kalorama – Sucher mit Band: Kamera-Sucherecken um ein waagrechtes Sollband</title>
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+  <g fill="none" stroke="#2447D6" stroke-width="72" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 220 380 V 220 H 380"/><path d="M 644 220 H 804 V 380"/>
+    <path d="M 804 644 V 804 H 644"/><path d="M 380 804 H 220 V 644"/>
+  </g>
+  <rect x="300" y="452" width="424" height="120" rx="60" fill="#DCE4FB"/>
+  <rect x="300" y="476" width="300" height="72" rx="36" fill="#2447D6"/>
+</svg>
