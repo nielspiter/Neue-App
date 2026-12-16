@@ -804,8 +804,16 @@
   "en": "%d %% lit"
  },
  "map.fitShort": {
-  "de": "Sitze passend: %d",
-  "en": "Stands that fit: %d"
+  "de": "%d Sitze passen heute",
+  "en": "%d stands fit today"
+ },
+ "map.fitOne": {
+  "de": "1 Sitz passt heute",
+  "en": "1 stand fits today"
+ },
+ "map.fitNone": {
+  "de": "Heute passt kein Sitz",
+  "en": "No stand fits today"
  },
  "sit.windNow": {
   "de": "Wind jetzt",
@@ -916,8 +924,8 @@
   "en": "%d fac."
  },
  "me.hectares": {
-  "de": "etwa %@ ha",
-  "en": "about %@ ha"
+  "de": "%@ ha",
+  "en": "%@ ha"
  },
  "me.noReviere": {
   "de": "Noch kein Revier. Zeichne es auf der Karte.",

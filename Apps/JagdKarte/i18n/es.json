@@ -224,7 +224,7 @@
  "me.entries": "Entradas",
  "me.section.reviere": "Mis cotos",
  "me.facilityCount": "%d inst.",
- "me.hectares": "unas %@ ha",
+ "me.hectares": "%@ ha",
  "me.noReviere": "Aún no hay coto. Dibújalo en el mapa.",
  "me.rename": "Renombrar coto",
  "me.section.hunt": "Caza",
@@ -293,9 +293,11 @@
  "sit.windNow": "Viento ahora",
  "sit.lightUntil": "Luz de tiro hasta",
  "sit.remaining": "quedan %@",
- "map.fitShort": "Puestos adecuados: %d",
+ "map.fitShort": "Hoy encajan %d puestos",
  "me.season": "Capturas en la temporada %@",
  "me.season.sightings": "Avistamientos: %d",
+ "map.fitOne": "Hoy encaja 1 puesto",
+ "map.fitNone": "Hoy no encaja ningún puesto",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap muestra tu ubicación en el mapa y la usa para nuevas entradas. Solo se guarda en tu iPhone.",
  "plist.NSPhotoLibraryUsageDescription": "Para fotos de una captura (solo en tu iPhone)."
 }

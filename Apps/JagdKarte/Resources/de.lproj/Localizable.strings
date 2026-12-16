@@ -200,7 +200,9 @@
 "sit.wind" = "Wind %@";
 "sit.wind.manual" = "Tippen zum Wählen";
 "sit.moonLit" = "%d %% beleuchtet";
-"map.fitShort" = "Sitze passend: %d";
+"map.fitShort" = "%d Sitze passen heute";
+"map.fitOne" = "1 Sitz passt heute";
+"map.fitNone" = "Heute passt kein Sitz";
 "sit.windNow" = "Wind jetzt";
 "sit.lightUntil" = "Büchsenlicht bis";
 "sit.remaining" = "noch %@";
@@ -228,7 +230,7 @@
 "me.entries" = "Einträge";
 "me.section.reviere" = "Meine Reviere";
 "me.facilityCount" = "%d Einr.";
-"me.hectares" = "etwa %@ ha";
+"me.hectares" = "%@ ha";
 "me.noReviere" = "Noch kein Revier. Zeichne es auf der Karte.";
 "me.rename" = "Revier umbenennen";
 "me.section.hunt" = "Jagd";

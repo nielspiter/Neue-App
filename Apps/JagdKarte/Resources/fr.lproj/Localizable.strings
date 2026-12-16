@@ -200,7 +200,9 @@
 "sit.wind" = "Vent %@";
 "sit.wind.manual" = "Touche pour choisir";
 "sit.moonLit" = "%d %% éclairée";
-"map.fitShort" = "Postes adaptés : %d";
+"map.fitShort" = "%d postes conviennent aujourd’hui";
+"map.fitOne" = "1 poste convient aujourd’hui";
+"map.fitNone" = "Aucun poste ne convient aujourd’hui";
 "sit.windNow" = "Vent actuel";
 "sit.lightUntil" = "Lumière de tir jusqu’à";
 "sit.remaining" = "encore %@";
@@ -228,7 +230,7 @@
 "me.entries" = "Entrées";
 "me.section.reviere" = "Mes territoires";
 "me.facilityCount" = "%d inst.";
-"me.hectares" = "environ %@ ha";
+"me.hectares" = "%@ ha";
 "me.noReviere" = "Pas encore de territoire. Dessine-le sur la carte.";
 "me.rename" = "Renommer le territoire";
 "me.section.hunt" = "Chasse";

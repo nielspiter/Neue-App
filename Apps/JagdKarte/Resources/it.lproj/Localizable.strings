@@ -200,7 +200,9 @@
 "sit.wind" = "Vento %@";
 "sit.wind.manual" = "Tocca per scegliere";
 "sit.moonLit" = "%d %% illuminata";
-"map.fitShort" = "Postazioni adatte: %d";
+"map.fitShort" = "Oggi vanno bene %d postazioni";
+"map.fitOne" = "Oggi va bene 1 postazione";
+"map.fitNone" = "Oggi nessuna postazione va bene";
 "sit.windNow" = "Vento ora";
 "sit.lightUntil" = "Luce di tiro fino alle";
 "sit.remaining" = "ancora %@";
@@ -228,7 +230,7 @@
 "me.entries" = "Voci";
 "me.section.reviere" = "Le mie riserve";
 "me.facilityCount" = "%d strutt.";
-"me.hectares" = "circa %@ ha";
+"me.hectares" = "%@ ha";
 "me.noReviere" = "Ancora nessuna riserva. Disegnala sulla mappa.";
 "me.rename" = "Rinomina riserva";
 "me.section.hunt" = "Caccia";

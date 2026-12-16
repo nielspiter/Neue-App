@@ -200,7 +200,9 @@
 "sit.wind" = "Vento %@";
 "sit.wind.manual" = "Toca para escolher";
 "sit.moonLit" = "%d %% iluminada";
-"map.fitShort" = "Postos adequados: %d";
+"map.fitShort" = "Hoje servem %d postos";
+"map.fitOne" = "Hoje serve 1 posto";
+"map.fitNone" = "Hoje nenhum posto serve";
 "sit.windNow" = "Vento agora";
 "sit.lightUntil" = "Luz de tiro até";
 "sit.remaining" = "faltam %@";
@@ -228,7 +230,7 @@
 "me.entries" = "Registos";
 "me.section.reviere" = "As minhas zonas de caça";
 "me.facilityCount" = "%d inst.";
-"me.hectares" = "cerca de %@ ha";
+"me.hectares" = "%@ ha";
 "me.noReviere" = "Ainda sem zona de caça. Desenha-a no mapa.";
 "me.rename" = "Mudar nome da zona de caça";
 "me.section.hunt" = "Caça";

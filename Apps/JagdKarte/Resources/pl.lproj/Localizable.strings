@@ -200,7 +200,9 @@
 "sit.wind" = "Wiatr %@";
 "sit.wind.manual" = "Dotknij, aby wybrać";
 "sit.moonLit" = "%d %% oświetlenia";
-"map.fitShort" = "Pasujące ambony: %d";
+"map.fitShort" = "Pasujące dziś ambony: %d";
+"map.fitOne" = "Dziś pasuje 1 ambona";
+"map.fitNone" = "Dziś nie pasuje żadna ambona";
 "sit.windNow" = "Wiatr teraz";
 "sit.lightUntil" = "Światło strzeleckie do";
 "sit.remaining" = "jeszcze %@";
@@ -228,7 +230,7 @@
 "me.entries" = "Wpisy";
 "me.section.reviere" = "Moje łowiska";
 "me.facilityCount" = "Urz.: %d";
-"me.hectares" = "około %@ ha";
+"me.hectares" = "%@ ha";
 "me.noReviere" = "Brak łowiska. Narysuj je na mapie.";
 "me.rename" = "Zmień nazwę łowiska";
 "me.section.hunt" = "Łowiectwo";

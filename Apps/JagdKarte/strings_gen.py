@@ -100,7 +100,8 @@ S = {
  "sit.noLight": ("Heute keine Dämmerung berechenbar", "No twilight can be calculated today"),
  "sit.sunrise": ("Aufgang", "Sunrise"), "sit.sunset": ("Untergang", "Sunset"), "sit.night": ("Nachtzeit ab", "Night from"),
  "sit.wind": ("Wind %@", "Wind %@"), "sit.wind.manual": ("Tippen zum Wählen", "Tap to set"), "sit.moonLit": ("%d %% beleuchtet", "%d %% lit"),
- "map.fitShort": ("Sitze passend: %d", "Stands that fit: %d"),
+ "map.fitShort": ("%d Sitze passen heute", "%d stands fit today"),
+ "map.fitOne": ("1 Sitz passt heute", "1 stand fits today"), "map.fitNone": ("Heute passt kein Sitz", "No stand fits today"),
  "sit.windNow": ("Wind jetzt", "Wind now"), "sit.lightUntil": ("Büchsenlicht bis", "Shooting light until"), "sit.remaining": ("noch %@", "%@ left"),
  "sit.which": ("Welcher Sitz passt heute?", "Which stand fits today?"),
  "sit.noSeats.title": ("Noch keine Sitze", "No stands yet"), "sit.noSeats.message": ("Setze Hochsitze über das Plus oder mit langem Druck auf die Karte.", "Add high seats with the plus or by long-pressing the map."),
@@ -116,7 +117,7 @@ S = {
  "moon.lastQuarter": ("letztes Viertel", "Last quarter"), "moon.waningCrescent": ("abnehmende Sichel", "Waning crescent"),
  # Ich
  "me.reviere": ("Reviere", "Grounds"), "me.facilities": ("Einrichtungen", "Facilities"), "me.entries": ("Einträge", "Entries"),
- "me.section.reviere": ("Meine Reviere", "My hunting grounds"), "me.facilityCount": ("%d Einr.", "%d fac."), "me.hectares": ("etwa %@ ha", "about %@ ha"),
+ "me.section.reviere": ("Meine Reviere", "My hunting grounds"), "me.facilityCount": ("%d Einr.", "%d fac."), "me.hectares": ("%@ ha", "%@ ha"),
  "me.noReviere": ("Noch kein Revier. Zeichne es auf der Karte.", "No hunting ground yet. Draw it on the map."),
  "me.rename": ("Revier umbenennen", "Rename hunting ground"),
  "me.section.hunt": ("Jagd", "Hunting"), "me.region": ("Bundesland/Land", "State/country"),

@@ -243,7 +243,7 @@ struct MapScreen: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     if let w = wind.direction {
-                        Text("\(w.title) \(wind.strength) · \(T("map.fitShort", seatsGood))")
+                        Text("\(w.title) \(wind.strength) · \(seatsGood == 0 ? T("map.fitNone") : seatsGood == 1 ? T("map.fitOne") : T("map.fitShort", seatsGood))")
                             .font(JKFont.heading(20)).foregroundStyle(.primary).lineLimit(1).minimumScaleFactor(0.7)
                     } else {
                         Text(T("wind.choose")).font(JKFont.heading(20)).foregroundStyle(.primary)

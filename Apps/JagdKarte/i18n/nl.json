@@ -224,7 +224,7 @@
  "me.entries": "Invoer",
  "me.section.reviere": "Mijn jachtvelden",
  "me.facilityCount": "%d voorz.",
- "me.hectares": "circa %@ ha",
+ "me.hectares": "%@ ha",
  "me.noReviere": "Nog geen jachtveld. Teken het op de kaart.",
  "me.rename": "Jachtveld hernoemen",
  "me.section.hunt": "Jacht",
@@ -293,9 +293,11 @@
  "sit.windNow": "Wind nu",
  "sit.lightUntil": "Schietlicht tot",
  "sit.remaining": "nog %@",
- "map.fitShort": "Passende zitplaatsen: %d",
+ "map.fitShort": "Vandaag passen %d zitplaatsen",
  "me.season": "Afschot in jachtjaar %@",
  "me.season.sightings": "Waarnemingen: %d",
+ "map.fitOne": "Vandaag past 1 zitplaats",
+ "map.fitNone": "Vandaag past geen zitplaats",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap toont je locatie op de kaart en neemt die over voor nieuwe invoer. Hij wordt alleen op je iPhone bewaard.",
  "plist.NSPhotoLibraryUsageDescription": "Voor foto's bij een afschot (alleen op je iPhone)."
 }

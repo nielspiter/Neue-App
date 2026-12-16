@@ -200,7 +200,9 @@
 "sit.wind" = "Wind %@";
 "sit.wind.manual" = "Tap to set";
 "sit.moonLit" = "%d %% lit";
-"map.fitShort" = "Stands that fit: %d";
+"map.fitShort" = "%d stands fit today";
+"map.fitOne" = "1 stand fits today";
+"map.fitNone" = "No stand fits today";
 "sit.windNow" = "Wind now";
 "sit.lightUntil" = "Shooting light until";
 "sit.remaining" = "%@ left";
@@ -228,7 +230,7 @@
 "me.entries" = "Entries";
 "me.section.reviere" = "My hunting grounds";
 "me.facilityCount" = "%d fac.";
-"me.hectares" = "about %@ ha";
+"me.hectares" = "%@ ha";
 "me.noReviere" = "No hunting ground yet. Draw it on the map.";
 "me.rename" = "Rename hunting ground";
 "me.section.hunt" = "Hunting";

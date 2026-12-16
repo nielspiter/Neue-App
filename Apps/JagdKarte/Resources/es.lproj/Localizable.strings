@@ -200,7 +200,9 @@
 "sit.wind" = "Viento %@";
 "sit.wind.manual" = "Toca para elegir";
 "sit.moonLit" = "%d %% iluminada";
-"map.fitShort" = "Puestos adecuados: %d";
+"map.fitShort" = "Hoy encajan %d puestos";
+"map.fitOne" = "Hoy encaja 1 puesto";
+"map.fitNone" = "Hoy no encaja ningún puesto";
 "sit.windNow" = "Viento ahora";
 "sit.lightUntil" = "Luz de tiro hasta";
 "sit.remaining" = "quedan %@";
@@ -228,7 +230,7 @@
 "me.entries" = "Entradas";
 "me.section.reviere" = "Mis cotos";
 "me.facilityCount" = "%d inst.";
-"me.hectares" = "unas %@ ha";
+"me.hectares" = "%@ ha";
 "me.noReviere" = "Aún no hay coto. Dibújalo en el mapa.";
 "me.rename" = "Renombrar coto";
 "me.section.hunt" = "Caza";

@@ -224,7 +224,7 @@
  "me.entries": "Voci",
  "me.section.reviere": "Le mie riserve",
  "me.facilityCount": "%d strutt.",
- "me.hectares": "circa %@ ha",
+ "me.hectares": "%@ ha",
  "me.noReviere": "Ancora nessuna riserva. Disegnala sulla mappa.",
  "me.rename": "Rinomina riserva",
  "me.section.hunt": "Caccia",
@@ -293,9 +293,11 @@
  "sit.windNow": "Vento ora",
  "sit.lightUntil": "Luce di tiro fino alle",
  "sit.remaining": "ancora %@",
- "map.fitShort": "Postazioni adatte: %d",
+ "map.fitShort": "Oggi vanno bene %d postazioni",
  "me.season": "Capi abbattuti nella stagione %@",
  "me.season.sightings": "Avvistamenti: %d",
+ "map.fitOne": "Oggi va bene 1 postazione",
+ "map.fitNone": "Oggi nessuna postazione va bene",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap mostra la tua posizione sulla mappa e la usa per le nuove voci. Viene salvata solo sul tuo iPhone.",
  "plist.NSPhotoLibraryUsageDescription": "Per le foto di un abbattimento (solo sul tuo iPhone)."
 }
