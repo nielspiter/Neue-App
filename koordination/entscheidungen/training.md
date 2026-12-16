@@ -2,6 +2,7 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-16 13:30 Wien · Annahme: Version 1.0 erscheint ohne KI-Foto-Prüfung (der bezahlte Freigabetest mit Probefotos fehlt, 0 Fälle in qa/testfotos); Video-Prüfung auf dem iPhone bleibt. Foto-Prüfung kommt mit 1.1. Frage training-veroeffentlichung. · Projekt-Chat Konto 1 (FREIGABE.md)
 - 2026-12-15 03:50 Wien · Entscheidung (Abstimmung Claude + Astra, Vorab-Zusage 18:15): Grundstil „Bogen“ (Astra-Entwurf; #F3F6FA/#FFFFFF, Akzent Orange #BE450F, Petrol #087467 für Rekorde, Plus Jakarta Sans + Outfit, Bögen als Markenzeichen) ersetzt „Limette“; Symbol: drei Satz-Bögen statt Lesezeichen. Blind: Astra 88,0, Claude 82,5. · Teil 6, docs/qualitaet/gegenlesen/frage-design-satzbuch-3.md
 - 2026-12-15 00:15 Wien · Entscheidung (Abstimmung Claude + Astra, vorab freigegeben 19:40/18:15): Name „Setfolio“ (Set + Portfolio; Astra Runde 1 und blinde Runde 2 Platz 1, 23/25), Symbol Motiv C (Hantelscheiben als Buchrücken, Lesezeichen in Limette). Ersetzt „Satzbuch“. Bundle-ID bleibt. Marken-/Domainprüfung als Hürde vor Einreichung. · Teil 6, docs/qualitaet/gegenlesen/frage-name-satzbuch-2.md
 - 2026-12-14 23:50 Wien · Entscheidung: Grundstil „Limette“ (v2, leicht und modern; #FFFFFF, #111315, Akzent #B9E82F, Outfit/Figtree) ersetzt „Wettkampfscheibe“/„Nachtstudio“; blinder Zweitbewerter Platz 1 (83,5). Astra-Gegenrunde offen. · Teil 6, Apps/Haltungscheck/entwuerfe/bewertung.md
