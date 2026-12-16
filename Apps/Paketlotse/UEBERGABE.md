@@ -84,7 +84,7 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
   (5) fragen/paket-entwuerfe-v2.json (vorab freigegeben) schreiben.
 
 ## Stand 16.12.2026 12:45 Wien (Konto 1, Besitzer) – HIER WEITERMACHEN
-- Bau-Liste Punkt 3 (Detail) gebaut; Prüflauf 49785083669 grün. Punkt 6 (Ich) gebaut; Prüflauf 49795503238 grün. Punkt 6 Ich 13:25 gebaut. Bau-Liste 1–9 erledigt; Erinnerungen einzeln abschaltbar (14:25, Prüflauf 49806734334 grün). Runde-2-Wunsch „mehr Luft oben“ gebaut (16:25).
+- Bau-Liste Punkt 3 (Detail) gebaut; Prüflauf 49785083669 grün. Punkt 6 (Ich) gebaut; Prüflauf 49795503238 grün. Punkt 6 Ich 13:25 gebaut. Bau-Liste 1–9 erledigt; Erinnerungen einzeln abschaltbar (14:25, Prüflauf 49806734334 grün). Runde-2-Wunsch „mehr Luft oben“ gebaut (16:25). Prüflauf 49831650012 (neues Symbol + Abstand) zweimal von GitHub abgebrochen (kein freier Mac-Rechner, Kapazitätsengpass) – beim nächsten Wecker erneut starten (`rerun-failed-jobs`), wenn die Schlange kürzer ist.
 - Astra Runde 3 `frage-design-paket-leicht-3` wartet in der Schlange (cznay1 anfrage.txt Zeile 485) → Ergebnis einarbeiten, `fragen/paket-entwuerfe-v2.json`. App-Symbol Pakuno erledigt (15:25, `marke/symbol.svg`).
 - TestFlight wartet weiter auf den App-Eintrag (Frage `paket-appstore-eintrag`).
 
