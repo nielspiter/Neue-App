@@ -4,6 +4,13 @@ Zweig: `claude/wandklar-leitbild` (von `claude/project-thread-hebc7k`). Chat: �
 Startauftrag `koordination/start/wandklar.md` auf `cznay1`). Startsatz für einen Nachfolger:
 „Lies Apps/Wandklar/UEBERGABE.md auf deinem Zweig claude/wandklar-leitbild und mach weiter.“
 
+## Stand 16.12.2026 ca. 13:15 Wien (Konto 1, Besitzer)
+
+- Besitzer Konto 1 (projekte/wandklar.json). Nächster Schritt nach Design-Standard Nr. 4: Blindtest (Claude-Unter-Agent + Astra) mit echten
+  Bildschirmfotos der Testversion 3 (TestFlight 170).
+- Bildschirmfotos (screenshots.yml, apps=Wandklar, auswahl 2-,3-,4-,6-,7-): Lauf 49783005360 und automatische Wiederholung 49790531272
+  ohne Mac-Rechner abgebrochen („not acquired by Runner“, GitHub-Engpass). Nächster Wecker: einmal neu starten, sonst später.
+
 ## Design-Standard + Murento (15.12.2026, Konto 2)
 
 Ersetzt den Kreidekreis-Stil nach `koordination/DESIGN_STANDARD.md` (cznay1, Inhaber 14.12. 23:25). Commit 1b9a5ad8, CI-Lauf 3355
