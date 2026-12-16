@@ -94,4 +94,44 @@ final class LeitbildTests: XCTestCase {
         XCTAssertNil(cards.recipeID)
         XCTAssertEqual(Set(cards.context().keys), Set(AppRecipe.scanConfig(answers: answers).context().keys))
     }
+
+    /// Ausgabe Frage für Frage (Blindtest Claude Runde 4): Ja entscheidet, Nein schließt aus, Weiß nicht überspringt.
+    func testEditionQuizFollowsTheAnswers() {
+        let ids = [0, 1, 2]
+        // Eine einzige Ausgabe steht sofort fest (nur noch „Diese Ausgabe nehmen“).
+        XCTAssertEqual(EditionQuiz.evaluate(optionIDs: [0], askableIDs: [0], answers: []).decided, 0)
+        // Ohne Antwort: erste Frage.
+        XCTAssertEqual(EditionQuiz.evaluate(optionIDs: ids, askableIDs: ids, answers: []).question, 0)
+        // Ja nimmt die erfragte Ausgabe.
+        let yes = EditionQuiz.evaluate(optionIDs: ids, askableIDs: ids, answers: [.unsure, .yes])
+        XCTAssertEqual(yes.decided, 1)
+        XCTAssertNil(yes.question)
+        // Weiß nicht schließt nichts aus, Nein schon.
+        let skipped = EditionQuiz.evaluate(optionIDs: ids, askableIDs: ids, answers: [.unsure, .no])
+        XCTAssertEqual(skipped.question, 2)
+        XCTAssertEqual(skipped.remaining, [0, 2])
+        // Bleibt nach Nein nur eine Ausgabe, steht sie fest.
+        XCTAssertEqual(EditionQuiz.evaluate(optionIDs: ids, askableIDs: ids, answers: [.no, .no]).decided, 2)
+        // Nach der letzten Frage ohne Ergebnis: Liste der übrigen Ausgaben, nichts vorausgewählt.
+        let open = EditionQuiz.evaluate(optionIDs: ids, askableIDs: ids, answers: [.unsure, .unsure, .unsure])
+        XCTAssertNil(open.question)
+        XCTAssertNil(open.decided)
+        XCTAssertEqual(open.remaining, ids)
+        // Ausgaben ohne Merkmal werden nicht erfragt, bleiben aber in der Liste.
+        let partial = EditionQuiz.evaluate(optionIDs: ids, askableIDs: [0], answers: [.no])
+        XCTAssertNil(partial.question)
+        XCTAssertEqual(partial.remaining, [1, 2])
+    }
+
+    /// Eine konkrete Frage je Merkmal statt „Siehst du das: …?“.
+    func testEditionQuestionNamesOneVisibleThing() {
+        XCTAssertEqual(EditionQuestion.of("1st Edition · Rare Holo"), .firstEdition)
+        XCTAssertEqual(EditionQuestion.of("1. Auflage"), .firstEdition)
+        XCTAssertEqual(EditionQuestion.of("Unlimited"), .unlimited)
+        XCTAssertEqual(EditionQuestion.of("Reverse Holo"), .reverseHolo)
+        XCTAssertEqual(EditionQuestion.of("Holo"), .holo)
+        XCTAssertEqual(EditionQuestion.of("Spiegelglanz"), .other("Spiegelglanz"))
+        XCTAssertFalse(EditionQuestion.holo.text(coin: false).isEmpty)
+        XCTAssertNotEqual(EditionQuestion.other("PP").text(coin: true), EditionQuestion.other("PP").text(coin: false))
+    }
 }

@@ -43,6 +43,9 @@ struct CardResultView: View {
                 }
             }
             .kwScreen()
+            // Echter Titel, solange die Ausgabe offen ist (Blindtest Claude Runde 4, Ausgabe Nr. 2).
+            .navigationTitle(analysis.isUsable && !isConfirmed ? T("choose.navTitle") : "")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(saved != nil) }
@@ -87,75 +90,87 @@ struct CardResultView: View {
     private var content: some View {
         ScrollView {
             VStack(spacing: 16) {
-                // Ergebnis (Blindtest Claude Runde 3 Nr. 2 und 5): Etikett mit Bild, Name, Ausgabe, Sprache → gleich darunter
-                // der Preis (44 pt leicht) mit einem Urteil-Satz und einem Hinweis → Seltenheit → Rest. Keine Urteil-Kapsel mehr.
-                header
                 if !isConfirmed {
+                    // Ausgabe-Schritt (Blindtest Claude Runde 4, Ausgabe): nur Überschrift, dein Foto und Frage für Frage.
+                    // Seltenheit, Zustand, Preis und „In die Sammlung“ erst nach der Bestätigung (Messlatte Nr. 37).
                     IdentityConfirmCard(
                         analysis: analysis,
                         onConfirm: { withAnimation(.spring) { confirmed = true } },
                         onChoose: chooseAction,
-                        onFix: fixAction
+                        onFix: fixAction,
+                        photo: image
                     )
+                    if isDemo {
+                        DemoPill().frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 } else {
-                    // Preiskarte erst nach Bestätigung: bei offener Erkennung kein Preis (Messlatte Nr. 37) und keine
-                    // Karte „Noch offen“, die nur die Frage darüber wiederholt (Blindtest Claude Runde 3, Ausgabe Nr. 6).
-                    PriceBlock(basis: basis, analysis: analysis, quantity: quantity, isLoading: loadingLive, supportsLive: supportsLive,
-                               onRefresh: { Task { await loadLive() } }, showsConditionCells: true,
-                               tier: Valuation.tier(of: basis, analysis: analysis))
+                    confirmedContent
                 }
-                if !rarityText.isEmpty {
-                    KWLabel {
-                        RarityMeter(fraction: Valuation.rarityFraction(rarity: analysis.card.rarity, variant: analysis.card.variant),
-                                    caption: rarityText)
-                            .foregroundStyle(KWStyle.fg)
-                    }
-                }
-                if isConfirmed && canReanalyze { alternativesAndFix }
-                let others = Valuation.otherCards(analysis)
-                if !others.isEmpty {
-                    OtherCardsCard(others: others, mainBasis: basis, currency: currency)
-                }
-                ConditionCard(condition: analysis.condition)
-                if isConfirmed { GradingCard(analysis: analysis, live: live, basis: basis) }
-                if analysis.authenticity.concerns { AuthenticityCard(authenticity: analysis.authenticity) }
-                if isConfirmed {
-                    VStack(alignment: .leading, spacing: 10) {
-                        KWSectionTitle(T("result.markets"))
-                        if basis.isEstimate {
-                            MarketComparison(
-                                quotes: orderedMarkets,
-                                currency: currency,
-                                searchQuery: analysis.bestSearchQuery,
-                                recommended: analysis.bestMarket
-                            )
-                        } else {
-                            MarketLinks(analysis: analysis)
-                        }
-                    }
-                }
-                if !analysis.careTips.isEmpty { CareTipsCard(tips: analysis.careTips) }
-                VStack(alignment: .leading, spacing: 8) {
-                    if !analysis.note.isEmpty {
-                        Label(analysis.note, systemImage: "info.circle")
-                            .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
-                    }
-                    if isDemo { DemoPill() }
-                    // Höchstens ein Hinweis je Bildschirm: bei Schätzungen steht er schon in der Preiskarte.
-                    if !basis.isEstimate {
-                        KWCaveat(text: T("caveat.short"), details: [
-                            T("result.disclaimer"),
-                            isConfirmed && soldURL != nil ? T("sold.footnote") : ""
-                        ])
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
-        .safeAreaInset(edge: .bottom) { actionBar }
+        .safeAreaInset(edge: .bottom) {
+            if isConfirmed { actionBar }
+        }
+    }
+
+    /// Ergebnis nach der Bestätigung (Blindtest Claude Runde 3 Nr. 2 und 5): Etikett mit Bild, Name, Ausgabe, Sprache → gleich
+    /// darunter der Preis (44 pt leicht) mit einem Urteil-Satz und einem Hinweis → Seltenheit → Rest. Keine Urteil-Kapsel.
+    @ViewBuilder
+    private var confirmedContent: some View {
+        header
+        PriceBlock(basis: basis, analysis: analysis, quantity: quantity, isLoading: loadingLive, supportsLive: supportsLive,
+                   onRefresh: { Task { await loadLive() } }, showsConditionCells: true,
+                   tier: Valuation.tier(of: basis, analysis: analysis))
+        if !rarityText.isEmpty {
+            KWLabel {
+                RarityMeter(fraction: Valuation.rarityFraction(rarity: analysis.card.rarity, variant: analysis.card.variant),
+                            caption: rarityText)
+                    .foregroundStyle(KWStyle.fg)
+            }
+        }
+        if canReanalyze { alternativesAndFix }
+        let others = Valuation.otherCards(analysis)
+        if !others.isEmpty {
+            OtherCardsCard(others: others, mainBasis: basis, currency: currency)
+        }
+        ConditionCard(condition: analysis.condition)
+        GradingCard(analysis: analysis, live: live, basis: basis)
+        if analysis.authenticity.concerns { AuthenticityCard(authenticity: analysis.authenticity) }
+        // Gruppe: höchstens zehn Bausteine je Ebene.
+        Group {
+            VStack(alignment: .leading, spacing: 10) {
+                KWSectionTitle(T("result.markets"))
+                if basis.isEstimate {
+                    MarketComparison(
+                        quotes: orderedMarkets,
+                        currency: currency,
+                        searchQuery: analysis.bestSearchQuery,
+                        recommended: analysis.bestMarket
+                    )
+                } else {
+                    MarketLinks(analysis: analysis)
+                }
+            }
+            if !analysis.careTips.isEmpty { CareTipsCard(tips: analysis.careTips) }
+            VStack(alignment: .leading, spacing: 8) {
+                if !analysis.note.isEmpty {
+                    Label(analysis.note, systemImage: "info.circle")
+                        .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                }
+                if isDemo { DemoPill() }
+                // Höchstens ein Hinweis je Bildschirm: bei Schätzungen steht er schon in der Preiskarte.
+                if !basis.isEstimate {
+                    KWCaveat(text: T("caveat.short"), details: [
+                        T("result.disclaimer"),
+                        soldURL != nil ? T("sold.footnote") : ""
+                    ])
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     private var soldURL: URL? { Valuation.soldItemsURL(analysis) }

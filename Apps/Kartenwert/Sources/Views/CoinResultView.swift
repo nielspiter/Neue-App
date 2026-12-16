@@ -29,6 +29,9 @@ struct CoinResultView: View {
                 if analysis.isUsable { content } else { notRecognised }
             }
             .kwScreen()
+            // Echter Titel, solange die Münze offen ist (Blindtest Claude Runde 4, Ausgabe Nr. 2).
+            .navigationTitle(analysis.isUsable && !isConfirmed ? T("coin.choose.navTitle") : "")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(saved != nil) }
@@ -64,40 +67,43 @@ struct CoinResultView: View {
     private var content: some View {
         ScrollView {
             VStack(spacing: 16) {
-                // Münz-Fassung des Ergebnisses (Blindtest Claude Runde 3): Etikett (Land/Jahr/Zeichen) → gleich darunter die
-                // Wert-Karte mit Spanne, einem Urteil-Satz und einem Hinweis → Seltenheit → Zustand. Keine Urteil-Kapsel mehr.
-                header
                 if isConfirmed {
+                    // Münz-Fassung des Ergebnisses (Blindtest Claude Runde 3): Etikett (Land/Jahr/Zeichen) → gleich darunter die
+                    // Wert-Karte mit Spanne, einem Urteil-Satz und einem Hinweis → Seltenheit → Zustand. Keine Urteil-Kapsel mehr.
+                    header
                     valueCard
+                    KWLabel {
+                        // Beschriftung ist schon ein Wort wie „häufig“: keine zweite Skala darunter (sonst steht „häufig“ doppelt).
+                        RarityMeter(fraction: analysis.rarityFraction, caption: Valuation.rarityWord(analysis.rarityFraction), showsScale: false)
+                            .foregroundStyle(KWStyle.fg)
+                    }
+                    conditionCard
+                    if !analysis.coin.metalLine.isEmpty { metalCard }
+                    if analysis.authenticity.concerns { AuthenticityCard(authenticity: analysis.authenticity) }
+                    VStack(alignment: .leading, spacing: 8) {
+                        if !analysis.note.isEmpty {
+                            Label(analysis.note, systemImage: "info.circle")
+                                .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                        }
+                        if isDemo { DemoPill() }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
+                    // Münz-Schritt wie bei Karten (Blindtest Claude Runde 4, Ausgabe): nur Überschrift, dein Foto und
+                    // Frage für Frage; Wert, Seltenheit, Zustand und „In die Sammlung“ erst nach der Bestätigung.
                     editionChoice
-                }
-                KWLabel {
-                    // Beschriftung ist schon ein Wort wie „häufig“: keine zweite Skala darunter (sonst steht „häufig“ doppelt).
-                    RarityMeter(fraction: analysis.rarityFraction, caption: Valuation.rarityWord(analysis.rarityFraction), showsScale: false)
-                        .foregroundStyle(KWStyle.fg)
-                }
-                conditionCard
-                if !analysis.coin.metalLine.isEmpty { metalCard }
-                if analysis.authenticity.concerns { AuthenticityCard(authenticity: analysis.authenticity) }
-                VStack(alignment: .leading, spacing: 8) {
-                    if !analysis.note.isEmpty {
-                        Label(analysis.note, systemImage: "info.circle")
-                            .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
-                    }
-                    if isDemo { DemoPill() }
-                    // Höchstens ein Hinweis je Bildschirm: mit Wert steht er in der Wert-Karte, sonst hier.
-                    if !isConfirmed {
-                        KWCaveat(text: T("caveat.short"), details: [T("coin.disclaimer")])
+                    if isDemo {
+                        DemoPill().frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
-        .safeAreaInset(edge: .bottom) { actionBar }
+        .safeAreaInset(edge: .bottom) {
+            if isConfirmed { actionBar }
+        }
     }
 
     private var soldURL: URL? { CoinValuation.soldItemsURL(analysis) }
@@ -137,22 +143,23 @@ struct CoinResultView: View {
         }
     }
 
-    /// Bei Unsicherheit Auswahl statt Raten (Kernablauf B3, Münz-Fassung): Münzen als Etiketten, breiter Knopf, kein Preis.
+    /// Bei Unsicherheit Auswahl statt Raten (Kernablauf B3, Münz-Fassung): Überschrift, rundes Foto mit dem Erkannten in
+    /// Grau, dann Frage für Frage mit Ja / Nein / Weiß nicht; kein Preis, solange die Münze offen ist.
     private var editionChoice: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            StepBar(current: 2)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(T("coin.choose.title"))
-                    .font(KWStyle.head(22, relativeTo: .title2))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(T("coin.choose.body"))
-                    .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            EditionPicker(options: coinOptions, onFix: fixAction)
+        VStack(alignment: .leading, spacing: 20) {
+            Text(T("coin.choose.title"))
+                .font(.system(size: KWStyle.scaled(26, .title), weight: .bold))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            EditionPhoto(image: image, round: true, caption: recognisedLine)
+            EditionPicker(options: coinOptions, isCoin: true, onFix: fixAction)
         }
         .foregroundStyle(KWStyle.fg)
+    }
+
+    /// „5 Mark · Deutschland · 1975 · Prägezeichen D“ unter dem Foto.
+    private var recognisedLine: String {
+        [analysis.coin.name, analysis.coin.issueLine].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private var fixAction: (() -> Void)? {

@@ -271,28 +271,20 @@ struct IdentityConfirmCard: View {
     /// `nil`: Alternativen werden nicht angeboten.
     var onChoose: ((CardCandidate) -> Void)?
     var onFix: (() -> Void)?
+    /// Dein Foto (Ergebnis direkt nach der Aufnahme); `nil` zeigt kein Bild (z. B. in der Karten-Ansicht mit eigenem Bild).
+    var photo: UIImage? = nil
 
-    /// Kernablauf B3 im Grundstil „Grading-Etikett“: Schrittleiste, „Erkannt“, Frage in Titelschrift mit Strichcode-Kante,
-    /// jede Ausgabe als Etikett mit Sprach-Kürzel und „Erkennst du an:“, breiter Knopf „Diese Ausgabe nehmen“.
-    /// Kein Preis je Zeile, solange die Ausgabe offen ist (Messlatte Nr. 37).
+    /// Kernablauf B3, neu nach Blindtest Claude Runde 4 (Ausgabe Nr. 1–7): eine große Überschrift, darunter dein Foto mit
+    /// dem Erkannten in Grau, dann Frage für Frage (`EditionPicker`). Kein Warnsatz, keine Schrittleiste, kein Preis je
+    /// Zeile, solange die Ausgabe offen ist (Messlatte Nr. 37).
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            StepBar(current: 2)
-            VStack(alignment: .leading, spacing: 2) {
-                KWLabelHead(text: T("choose.recognised"))
-                Text(recognisedLine)
-                    .font(KWStyle.body(17, weight: .bold, relativeTo: .headline))
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(T("confirm.body"))
-                    .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                Text(T("choose.question"))
-                    .font(KWStyle.head(22, relativeTo: .title2))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .minimumScaleFactor(0.8)
-                    .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 20) {
+            Text(T("choose.question"))
+                .font(.system(size: KWStyle.scaled(26, .title), weight: .bold))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if let photo {
+                EditionPhoto(image: photo, caption: recognisedLine)
             }
             EditionPicker(options: options, onFix: onFix)
         }
