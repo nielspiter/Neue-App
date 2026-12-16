@@ -44,8 +44,8 @@ RUTYNY I ĆWICZENIA
 
 POSTĘPY
 • Historia wszystkich treningów z serią tygodni i kalendarzem.
-• Statystyki: objętość na tydzień, serie na grupę mięśni, rekordy osobiste z datą.
-• Zapisywanie masy ciała.
+• Statystyki: objętość, czas, powtórzenia i treningi na tydzień, serie na grupę mięśni, rekordy osobiste z datą.
+• Zapisywanie masy ciała, tkanki tłuszczowej i obwodów (talia, klatka, biodra, ramię, udo).
 • Eksport wszystkich treningów jako tabela (CSV).
 
 SPRAWDŹ TECHNIKĘ
@@ -77,4 +77,4 @@ Pierwsza wersja Setfolio: szybkie zapisywanie treningów z wynikiem z ostatniego
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 29/30 · Untertitel 24/30 · Werbetext 164/170 · Schlüsselwörter 89/100 Zeichen (96 Bytes UTF-8) · Beschreibung 2632/4000 · Neu in 1.0 238/4000
+Name 29/30 · Untertitel 24/30 · Werbetext 164/170 · Schlüsselwörter 89/100 Zeichen (96 Bytes UTF-8) · Beschreibung 2728/4000 · Neu in 1.0 238/4000

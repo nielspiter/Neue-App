@@ -44,8 +44,8 @@ ROUTINES ET EXERCICES
 
 PROGRÈS
 • Historique de toutes les séances avec série de semaines et calendrier.
-• Statistiques : volume par semaine, séries par groupe musculaire, records personnels avec date.
-• Suivi du poids corporel.
+• Statistiques : volume, durée, répétitions et séances par semaine, séries par groupe musculaire, records personnels avec date.
+• Suivi du poids, de la masse grasse et des mensurations (taille, poitrine, hanches, bras, cuisse).
 • Export de toutes les séances sous forme de tableau (CSV).
 
 VÉRIFIER TA TECHNIQUE
@@ -77,4 +77,4 @@ Première version de Setfolio : noter ses séances rapidement avec valeurs préc
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 26/30 · Untertitel 24/30 · Werbetext 159/170 · Schlüsselwörter 95/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2872/4000 · Neu in 1.0 243/4000
+Name 26/30 · Untertitel 24/30 · Werbetext 159/170 · Schlüsselwörter 95/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2976/4000 · Neu in 1.0 243/4000

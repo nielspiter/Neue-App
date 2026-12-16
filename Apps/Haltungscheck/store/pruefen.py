@@ -34,8 +34,8 @@ ROUTINEN UND ÜBUNGEN
 
 FORTSCHRITT
 • Verlauf aller Trainings mit Wochen-Serie und Kalender.
-• Statistik: Volumen je Woche, Sätze je Muskelgruppe, persönliche Rekorde mit Datum.
-• Körpergewicht notieren.
+• Statistik: Volumen, Dauer, Wiederholungen und Trainings je Woche, Sätze je Muskelgruppe, persönliche Rekorde mit Datum.
+• Körpergewicht, Körperfett und Umfänge (Taille, Brust, Hüfte, Arm, Bein) mit Verlauf.
 • Alle Trainings als Tabelle (CSV) exportieren.
 
 TECHNIK PRÜFEN
@@ -81,8 +81,8 @@ ROUTINES AND EXERCISES
 
 PROGRESS
 • History of all workouts with weekly streak and calendar.
-• Statistics: volume per week, sets per muscle group, personal records with dates.
-• Track your body weight.
+• Statistics: volume, duration, reps and workouts per week, sets per muscle group, personal records with dates.
+• Track body weight, body fat and measurements (waist, chest, hips, arm, thigh).
 • Export all workouts as a table (CSV).
 
 CHECK YOUR TECHNIQUE
@@ -128,8 +128,8 @@ ROUTINES ET EXERCICES
 
 PROGRÈS
 • Historique de toutes les séances avec série de semaines et calendrier.
-• Statistiques : volume par semaine, séries par groupe musculaire, records personnels avec date.
-• Suivi du poids corporel.
+• Statistiques : volume, durée, répétitions et séances par semaine, séries par groupe musculaire, records personnels avec date.
+• Suivi du poids, de la masse grasse et des mensurations (taille, poitrine, hanches, bras, cuisse).
 • Export de toutes les séances sous forme de tableau (CSV).
 
 VÉRIFIER TA TECHNIQUE
@@ -175,8 +175,8 @@ RUTINAS Y EJERCICIOS
 
 PROGRESO
 • Historial de todos los entrenos con racha semanal y calendario.
-• Estadísticas: volumen por semana, series por grupo muscular, récords personales con fecha.
-• Registro del peso corporal.
+• Estadísticas: volumen, duración, repeticiones y sesiones por semana, series por grupo muscular, récords personales con fecha.
+• Registro de peso, grasa corporal y medidas (cintura, pecho, cadera, brazo, muslo).
 • Exporta todos los entrenos como tabla (CSV).
 
 REVISA TU TÉCNICA
@@ -222,8 +222,8 @@ ROUTINE ED ESERCIZI
 
 PROGRESSI
 • Cronologia di tutti gli allenamenti con serie di settimane e calendario.
-• Statistiche: volume a settimana, serie per gruppo muscolare, record personali con data.
-• Annota il peso corporeo.
+• Statistiche: volume, durata, ripetizioni e allenamenti a settimana, serie per gruppo muscolare, record personali con data.
+• Annota peso, massa grassa e circonferenze (vita, petto, fianchi, braccio, coscia).
 • Esporta tutti gli allenamenti come tabella (CSV).
 
 CONTROLLA LA TECNICA
@@ -269,8 +269,8 @@ ROTINAS E EXERCÍCIOS
 
 PROGRESSO
 • Histórico de todos os treinos com sequência semanal e calendário.
-• Estatísticas: volume por semana, séries por grupo muscular, recordes pessoais com data.
-• Registo do peso corporal.
+• Estatísticas: volume, duração, repetições e treinos por semana, séries por grupo muscular, recordes pessoais com data.
+• Registo de peso, gordura corporal e medidas (cintura, peito, anca, braço, coxa).
 • Exporta todos os treinos como tabela (CSV).
 
 VERIFICA A TUA TÉCNICA
@@ -316,8 +316,8 @@ ROUTINES EN OEFENINGEN
 
 VOORTGANG
 • Geschiedenis van alle workouts met weekreeks en kalender.
-• Statistieken: volume per week, sets per spiergroep, persoonlijke records met datum.
-• Lichaamsgewicht bijhouden.
+• Statistieken: volume, duur, herhalingen en trainingen per week, sets per spiergroep, persoonlijke records met datum.
+• Gewicht, vetpercentage en omtrekken bijhouden (taille, borst, heupen, arm, dijbeen).
 • Alle workouts exporteren als tabel (CSV).
 
 JE TECHNIEK CONTROLEREN
@@ -363,8 +363,8 @@ RUTYNY I ĆWICZENIA
 
 POSTĘPY
 • Historia wszystkich treningów z serią tygodni i kalendarzem.
-• Statystyki: objętość na tydzień, serie na grupę mięśni, rekordy osobiste z datą.
-• Zapisywanie masy ciała.
+• Statystyki: objętość, czas, powtórzenia i treningi na tydzień, serie na grupę mięśni, rekordy osobiste z datą.
+• Zapisywanie masy ciała, tkanki tłuszczowej i obwodów (talia, klatka, biodra, ramię, udo).
 • Eksport wszystkich treningów jako tabela (CSV).
 
 SPRAWDŹ TECHNIKĘ

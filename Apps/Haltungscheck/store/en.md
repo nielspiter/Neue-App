@@ -44,8 +44,8 @@ ROUTINES AND EXERCISES
 
 PROGRESS
 • History of all workouts with weekly streak and calendar.
-• Statistics: volume per week, sets per muscle group, personal records with dates.
-• Track your body weight.
+• Statistics: volume, duration, reps and workouts per week, sets per muscle group, personal records with dates.
+• Track body weight, body fat and measurements (waist, chest, hips, arm, thigh).
 • Export all workouts as a table (CSV).
 
 CHECK YOUR TECHNIQUE
@@ -77,4 +77,4 @@ The first version of Setfolio: fast workout logging with last time's numbers and
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 22/30 · Untertitel 29/30 · Werbetext 133/170 · Schlüsselwörter 98/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2447/4000 · Neu in 1.0 214/4000
+Name 22/30 · Untertitel 29/30 · Werbetext 133/170 · Schlüsselwörter 98/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2531/4000 · Neu in 1.0 214/4000

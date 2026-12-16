@@ -44,8 +44,8 @@ RUTINAS Y EJERCICIOS
 
 PROGRESO
 • Historial de todos los entrenos con racha semanal y calendario.
-• Estadísticas: volumen por semana, series por grupo muscular, récords personales con fecha.
-• Registro del peso corporal.
+• Estadísticas: volumen, duración, repeticiones y sesiones por semana, series por grupo muscular, récords personales con fecha.
+• Registro de peso, grasa corporal y medidas (cintura, pecho, cadera, brazo, muslo).
 • Exporta todos los entrenos como tabla (CSV).
 
 REVISA TU TÉCNICA
@@ -77,4 +77,4 @@ Primera versión de Setfolio: apunta tus entrenos rápido con los valores anteri
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 24/30 · Untertitel 28/30 · Werbetext 165/170 · Schlüsselwörter 96/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2671/4000 · Neu in 1.0 254/4000
+Name 24/30 · Untertitel 28/30 · Werbetext 165/170 · Schlüsselwörter 96/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2761/4000 · Neu in 1.0 254/4000
