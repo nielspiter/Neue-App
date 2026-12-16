@@ -42,7 +42,7 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
   → `XRechnung.swift` setzt Steuernummer als Verkäufer-Kennung, jetzt gültig. Ergebnisse: `ergebnisse/xrechnung/` (PRUEFUNG.md + XML).
 - Build 4: Prüflauf 49798251397 grün (40 Tests); TestFlight 1.0.0 (4) hochgeladen (Run 49812115775). Nächste Testversion: Build 5.
 - Bildschirmfotos v2: alle 16 neu (`docs/screenshots/Handfest-*.jpg`, Lauf 49860449324; erster Lauf scheiterte teils an fehlenden Mac-Rechnern).
-- Name „Metriva“ und Symbol sind schon mit Astra abgestimmt (Konto 2, `marke/`). Nachbesserung nach 46 Videos: Analyse `entwuerfe/nachbesserung-46-videos.md`, 3 Punkte gebaut (Nummern nie doppelt, Bezahlt mit einem Tipp, XRechnung je Kunde), Build 5 im Prüflauf. Nächster Punkt: direkt per Mail senden (Punkt 1 der Liste); Astra-Gegenprüfung offen.
+- Name „Metriva“ und Symbol sind schon mit Astra abgestimmt (Konto 2, `marke/`). Nachbesserung nach 46 Videos: Analyse `entwuerfe/nachbesserung-46-videos.md`, 3 Punkte gebaut (Nummern nie doppelt, Bezahlt mit einem Tipp, XRechnung je Kunde), Build 5 grün (Lauf 49877061025, 43 Tests), **TestFlight 1.0.0 (5) hochgeladen** (Lauf 49878745132). Nächste Testversion: Build 6. Nächster Punkt: direkt per Mail senden (Punkt 1 der Liste); Astra-Gegenprüfung offen.
 
 ## Stand Teil 6 (Konto 2, 15.12.2026 ca. 04:30 Wien) – NEUESTER STAND
 - Besitzer: Teil 6, Sitzung session_017o49zATEegrG3oKcr4Barw, Wecker trig_01VfgtW8Wd16d9aXB5BpZ7Q3 (Teil-5-Wecker abgeschaltet).
