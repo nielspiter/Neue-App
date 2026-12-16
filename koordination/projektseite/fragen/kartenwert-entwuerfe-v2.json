@@ -1,0 +1,142 @@
+{
+ "id": "kartenwert-entwuerfe-v2",
+ "projekt": "kartenwert",
+ "art": "entscheidung",
+ "titel": "Valtago (Kartenwert): neues leichtes Design v2",
+ "text": "Nach vier blinden Runden mit einem Claude-Prüfer (Runde 4: 69/100, Münz-Ergebnis bestanden) ist das leichte Design eingebaut: heller Grund, weiße Karten, schwarze Hauptknöpfe, runder Kamera-Knopf, sparsames Blau #3B4CF5 (Rot war nach dem Standard nicht erlaubt). Astra konnte mangels Guthaben noch nicht mitbewerten; das wird nachgeholt. Weitere Verbesserungen (Vorschaubilder, einheitliche Zahlen, neue Ausgabe-Frage) sind in Arbeit.",
+ "frage": "Zum Ansehen (vorab freigegeben): Passt die Richtung – leicht, schwarz-weiß mit sparsamem Blau?",
+ "optionen": [
+  "Passt, weiter so (Empfehlung)",
+  "Andere Akzentfarbe gewünscht (bitte im Feld nennen)"
+ ],
+ "empfehlung": 0,
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Apps/Kartenwert/entwuerfe/v2/blindtest-claude-4.md",
+ "erstellt": "2026-12-16T16:20:00Z",
+ "zweig": "claude/kartenwert-leitbild",
+ "bildschirme": [
+  {
+   "titel": "Valtago leicht – Stand ist4 (16.12., gebaut)",
+   "varianten": [
+    {
+     "name": "Startseite",
+     "bild_repo": "Apps/Kartenwert/entwuerfe/v2/ist4/1-start.jpg",
+     "zweig": "claude/kartenwert-leitbild",
+     "text": "Weißer/hellgrauer Grund, feine Karten, SF Pro, Hauptknöpfe fast schwarz, Akzent #3B4CF5 nur für Daten und Auswahl.",
+     "marke": "empfehlung"
+    },
+    {
+     "name": "Welche Ausgabe ist es?",
+     "bild_repo": "Apps/Kartenwert/entwuerfe/v2/ist4/2-ausgabe.jpg",
+     "zweig": "claude/kartenwert-leitbild",
+     "text": "Weißer/hellgrauer Grund, feine Karten, SF Pro, Hauptknöpfe fast schwarz, Akzent #3B4CF5 nur für Daten und Auswahl.",
+     "marke": ""
+    },
+    {
+     "name": "Sammlung als Seiten",
+     "bild_repo": "Apps/Kartenwert/entwuerfe/v2/ist4/3-menue.jpg",
+     "zweig": "claude/kartenwert-leitbild",
+     "text": "Weißer/hellgrauer Grund, feine Karten, SF Pro, Hauptknöpfe fast schwarz, Akzent #3B4CF5 nur für Daten und Auswahl.",
+     "marke": ""
+    },
+    {
+     "name": "Mein Ordner",
+     "bild_repo": "Apps/Kartenwert/entwuerfe/v2/ist4/4-sammlung.jpg",
+     "zweig": "claude/kartenwert-leitbild",
+     "text": "Weißer/hellgrauer Grund, feine Karten, SF Pro, Hauptknöpfe fast schwarz, Akzent #3B4CF5 nur für Daten und Auswahl.",
+     "marke": ""
+    },
+    {
+     "name": "Ergebnis Karte",
+     "bild_repo": "Apps/Kartenwert/entwuerfe/v2/ist4/5-ergebnis.jpg",
+     "zweig": "claude/kartenwert-leitbild",
+     "text": "Weißer/hellgrauer Grund, feine Karten, SF Pro, Hauptknöpfe fast schwarz, Akzent #3B4CF5 nur für Daten und Auswahl.",
+     "marke": ""
+    },
+    {
+     "name": "Profil",
+     "bild_repo": "Apps/Kartenwert/entwuerfe/v2/ist4/6-profil.jpg",
+     "zweig": "claude/kartenwert-leitbild",
+     "text": "Weißer/hellgrauer Grund, feine Karten, SF Pro, Hauptknöpfe fast schwarz, Akzent #3B4CF5 nur für Daten und Auswahl.",
+     "marke": ""
+    },
+    {
+     "name": "Wert",
+     "bild_repo": "Apps/Kartenwert/entwuerfe/v2/ist4/7-wert.jpg",
+     "zweig": "claude/kartenwert-leitbild",
+     "text": "Weißer/hellgrauer Grund, feine Karten, SF Pro, Hauptknöpfe fast schwarz, Akzent #3B4CF5 nur für Daten und Auswahl.",
+     "marke": ""
+    },
+    {
+     "name": "Ergebnis Münze",
+     "bild_repo": "Apps/Kartenwert/entwuerfe/v2/ist4/8-muenze.jpg",
+     "zweig": "claude/kartenwert-leitbild",
+     "text": "Weißer/hellgrauer Grund, feine Karten, SF Pro, Hauptknöpfe fast schwarz, Akzent #3B4CF5 nur für Daten und Auswahl.",
+     "marke": ""
+    }
+   ]
+  },
+  {
+   "titel": "Zum Vergleich: früherer Stand ist2 (rot)",
+   "varianten": [
+    {
+     "name": "Startseite",
+     "bild_repo": "Apps/Kartenwert/entwuerfe/v2/ist2/1-start.jpg",
+     "zweig": "claude/kartenwert-leitbild",
+     "text": "Stand 15.12. mit Signalrot – wegen Design-Standard (kein Rot) ersetzt.",
+     "marke": ""
+    },
+    {
+     "name": "Welche Ausgabe ist es?",
+     "bild_repo": "Apps/Kartenwert/entwuerfe/v2/ist2/2-ausgabe.jpg",
+     "zweig": "claude/kartenwert-leitbild",
+     "text": "Stand 15.12. mit Signalrot – wegen Design-Standard (kein Rot) ersetzt.",
+     "marke": ""
+    },
+    {
+     "name": "Sammlung als Seiten",
+     "bild_repo": "Apps/Kartenwert/entwuerfe/v2/ist2/3-menue.jpg",
+     "zweig": "claude/kartenwert-leitbild",
+     "text": "Stand 15.12. mit Signalrot – wegen Design-Standard (kein Rot) ersetzt.",
+     "marke": ""
+    },
+    {
+     "name": "Mein Ordner",
+     "bild_repo": "Apps/Kartenwert/entwuerfe/v2/ist2/4-sammlung.jpg",
+     "zweig": "claude/kartenwert-leitbild",
+     "text": "Stand 15.12. mit Signalrot – wegen Design-Standard (kein Rot) ersetzt.",
+     "marke": ""
+    },
+    {
+     "name": "Ergebnis Karte",
+     "bild_repo": "Apps/Kartenwert/entwuerfe/v2/ist2/5-ergebnis.jpg",
+     "zweig": "claude/kartenwert-leitbild",
+     "text": "Stand 15.12. mit Signalrot – wegen Design-Standard (kein Rot) ersetzt.",
+     "marke": ""
+    },
+    {
+     "name": "Profil",
+     "bild_repo": "Apps/Kartenwert/entwuerfe/v2/ist2/6-profil.jpg",
+     "zweig": "claude/kartenwert-leitbild",
+     "text": "Stand 15.12. mit Signalrot – wegen Design-Standard (kein Rot) ersetzt.",
+     "marke": ""
+    },
+    {
+     "name": "Wert",
+     "bild_repo": "Apps/Kartenwert/entwuerfe/v2/ist2/7-wert.jpg",
+     "zweig": "claude/kartenwert-leitbild",
+     "text": "Stand 15.12. mit Signalrot – wegen Design-Standard (kein Rot) ersetzt.",
+     "marke": ""
+    },
+    {
+     "name": "Ergebnis Münze",
+     "bild_repo": "Apps/Kartenwert/entwuerfe/v2/ist2/8-muenze.jpg",
+     "zweig": "claude/kartenwert-leitbild",
+     "text": "Stand 15.12. mit Signalrot – wegen Design-Standard (kein Rot) ersetzt.",
+     "marke": ""
+    }
+   ]
+  }
+ ]
+}
