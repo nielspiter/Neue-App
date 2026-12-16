@@ -62,6 +62,17 @@
    "stunden_ist": 0.3
   },
   {
+   "nr": 4.1,
+   "phase": "Leitbild",
+   "titel": "Bewertungen der Konkurrenz (≥ 40, Recherche-Mindestumfang)",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "Sammler-Auswertung 575 Bewertungen AntiqSnap + Einzelauszüge Curio: Abo-Ärger und unzuverlässige Werte am häufigsten; Abgleich mit Estimaro.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/BEWERTUNGEN.md",
+   "stunden": 1,
+   "stunden_ist": 0.4
+  },
+  {
    "nr": 5,
    "phase": "Leitbild",
    "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
@@ -491,6 +502,17 @@
    "stunden": 1.5
   },
   {
+   "nr": 26.1,
+   "phase": "Veröffentlichung",
+   "titel": "Beispieldaten in 8 Sprachen für die Store-Bildschirmfotos",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "Je Sprache eigene Beispieldaten, Laden nach gewählter Sprache; Prüflauf 49833883398 grün (62 Tests).",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49833883398",
+   "stunden": 1.5,
+   "stunden_ist": 0.7
+  },
+  {
    "nr": 27,
    "phase": "Veröffentlichung",
    "titel": "Freigabe nach der Messlatte und Ihr Ja",
@@ -521,7 +543,7 @@
    "stunden": 1.5
   }
  ],
- "aktualisiert": "2026-12-16T15:00:00Z",
+ "aktualisiert": "2026-12-16T17:00:00Z",
  "von": "1 App-Programmierung › Fundwert (Antiquitäten), Konto 1",
  "links": [
   {
