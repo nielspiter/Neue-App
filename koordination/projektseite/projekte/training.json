@@ -16,11 +16,11 @@
  },
  "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
  "ampel": "gruen",
- "fortschritt": 70,
- "stand": "Neues Aussehen „Bogen“ fertig und geprüft (Prüflauf grün), dazu Aufwärm-Rechner und Supersätze. Testversion 3 und neue Store-Fotos laufen.",
- "stand_datum": "2026-12-15",
+ "fortschritt": 79,
+ "stand": "Testversion 3 (Aussehen „Bogen“, Name Setfolio) auf TestFlight; Store-Fotos in 8 Sprachen. Konto 1 arbeitet wieder als Besitzer: letzte fehlende Funktionen.",
+ "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
- "naechstes": "Prüflauf auswerten, Bildschirmfotos und Testversion 3; Entwurfsseite auf Bogen umstellen.",
+ "naechstes": "Einheit lbs, Warnung bei sehr kurzem Training, Pausen-Ring; dann Prüflauf und Testversion 4.",
  "niels_muss": "Nichts. Wenn Sie mögen: Testversion „Satzbuch“ in der TestFlight-App ansehen und Rückmeldung geben; Name und Preis bestätigen oder ändern.",
  "meilensteine": [
   {
@@ -453,21 +453,23 @@
    "nr": 32,
    "phase": "Test",
    "titel": "Zweiter Prüflauf + Testversion 2 mit neuem Aussehen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Prüflauf grün; Testversion 2 wird hochgeladen.",
+   "ergebnis": "Testversion 2 hochgeladen (14.12.).",
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49316308757",
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 2
   },
   {
    "nr": 33,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Bildschirmfotos in 8 Sprachen (Simulator)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Fotos im neuen Aussehen laufen.",
+   "ergebnis": "Store-Fotos in 8 Sprachen im Aussehen „Bogen“ (Lauf 49482169113).",
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49316313873",
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 2
   },
   {
    "nr": 34,
@@ -527,31 +529,34 @@
    "nr": 39,
    "phase": "Bau",
    "titel": "Platz 1 nach Abstimmung in die App: Grundstil Wettkampfscheibe, Schriften Teko/Archivo einbetten, Hantel-Wochenziel, Prüflauf",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Gebaut (Schriften, Farben, Hantel-Wochenziel, Zahlenregister Ich); Prüflauf läuft.",
+   "ergebnis": "Ersetzt: Grundstil „Bogen“ statt Wettkampfscheibe (Abstimmung Claude + Astra 15.12.).",
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49386343522",
-   "stunden": 5
+   "stunden": 5,
+   "stunden_ist": 5
   },
   {
    "nr": 40,
    "phase": "Marke",
    "titel": "Internationaler Name mit Astra (je ≥ 8 Vorschläge, blinde Abstimmung, bis 3 Runden)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Claude: 8 Namen, Platz 1 Platelog (marke/namen-claude.md); Astra angefragt (frage-name-satzbuch-1).",
+   "ergebnis": "Name „Setfolio“ (Claude + Astra, 15.12.).",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/marke/namen-claude.md",
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 2
   },
   {
    "nr": 41,
    "phase": "Marke",
    "titel": "Markenidee + App-Symbol mit Astra (je ≥ 3 SVG, Probebild Startbildschirm)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Claude: 3 Symbole (Platelog, Pondo, Barlo) als SVG mit 60-px-Probe; Astra folgt.",
+   "ergebnis": "Symbol: drei Satz-Bögen (Grundstil Bogen).",
    "link": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck/marke/symbole-claude",
-   "stunden": 3
+   "stunden": 3,
+   "stunden_ist": 3
   },
   {
    "nr": 42,
@@ -579,7 +584,7 @@
    "titel": "Nachbesserung nach Video-Katalog (46 Videos): fehlende Funktionen",
    "status": "laeuft",
    "datum": "2026-12-14",
-   "ergebnis": "Übung tauschen, Scheibenrechner (gratis, bei Strong nur im Abo), Nachfrage bei offenen Sätzen beim Beenden, freies Training als Routine speichern; 8 Sprachen, 4 Tests. Prüfung durch den Compiler wartet auf einen Rechner. Als Nächstes: Supersätze, Aufwärm-Rechner.",
+   "ergebnis": "Übung tauschen, Scheibenrechner (gratis, bei Strong nur im Abo), Nachfrage bei offenen Sätzen beim Beenden, freies Training als Routine speichern; 8 Sprachen, 4 Tests. Prüfung durch den Compiler wartet auf einen Rechner. Als Nächstes: Supersätze, Aufwärm-Rechner. 16.12.: Supersätze und Aufwärm-Rechner fertig; jetzt Einheit lbs, Warnung bei sehr kurzem Training, Pausen-Ring.",
    "link": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck/Sources/Log",
    "stunden": 4
   },
@@ -653,11 +658,12 @@
    "nr": 51,
    "phase": "Test",
    "titel": "TestFlight 3 und neue Store-Fotos (Bogen)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-15",
-   "ergebnis": "Prüflauf grün; Hochladen und Fotos laufen.",
+   "ergebnis": "TestFlight 3 (Lauf 49482165818) und Store-Fotos (49482169113) erfolgreich.",
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49482165818",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 1
   }
  ],
  "ergebnisse": [
@@ -778,6 +784,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-16",
+   "text": "Konto 1 übernimmt wieder als Besitzer; Aufgabenstand bereinigt (TestFlight 3 und Store-Fotos erfolgreich)."
+  },
+  {
    "datum": "2026-12-14",
    "text": "Grundstil Wettkampfscheibe in die App eingebaut (Schriften, Farben, Hantel-Wochenziel)."
   },
@@ -824,12 +834,12 @@
    "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
   }
  ],
- "aktualisiert": "2026-12-15T06:50:00Z",
- "von": "Konto 2 · Trainings-Tagebuch (Teil 5)",
+ "aktualisiert": "2026-12-16 12:30",
+ "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)",
  "besitzer": {
-  "konto": "Konto 2",
-  "chat": "1 App-Programmierung › Trainings-Tagebuch (Teil 7)",
-  "sitzung": "session_017o49zDVMyeg5B9PWq6YEjr",
-  "zeit": "2026-12-15T06:50:00Z"
+  "konto": "Konto 1",
+  "chat": "1 App-Programmierung › Trainings-Tagebuch",
+  "sitzung": "session_01MbRKuEynPWRkdf62tbBaLp",
+  "zeit": "2026-12-16T11:30:00Z"
  }
 }
