@@ -1,5 +1,11 @@
 # Übergabe: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck)
 
+## Stand 16.12.2026 ca. 14:45 Wien (Konto 1)
+- Prüflauf 49786322216 grün (64 Tests): kg/lb, Kurz-Warnung, Pausen-Ring. **TestFlight 4** (49788868335) hochgeladen.
+- `FREIGABE.md`: Selbstprüfung nach Messlatte 3.2 → **noch nicht freigabereif** (75,6 mit alten Fotos / 56,7 streng; nötig 85). Blocker (a) behoben (Commit 58efea90): Letztes Mal nach Satz-Art, Bezahlseiten-Titel, Schätzungen, Datenschutz-Satz, Pausen-Uhr nach Neustart, PrivacyInfo OtherUserContent, keine Verläufe.
+- **Annahme: 1.0 ohne KI-Foto-Prüfung** (`Sources/Features.swift`, `aiPhotoCheckRelease = false`; Fotos mit `-featureAIPhoto YES`). Für 1.1 zurück: Schalter, Store-Texte, privacy.html, Kamera-Text, freeScans. Frage an den Inhaber: fragen/training-veroeffentlichung.json.
+- Prüflauf 49798952916 (6a918a2f, mit [fotos]) läuft. Danach: FREIGABE.md neu bewerten (A1, A9–A12, B3 entfallen teils), TestFlight 5.
+
 ## Stand 16.12.2026 ca. 12:35 Wien (Konto 1 wieder Besitzer, session_01MbRKuEynPWRkdf62tbBaLp)
 - Pause beendet (auftraege.md 16.12. 11:00): Konto 1 = Besitzer (training.json `besitzer`). Konto 2 nur unterstützend, keine Pushes auf diesen Zweig.
 - TestFlight 3 (49482165818) und Store-Fotos (49482169113) erfolgreich. Design „Bogen“ erfüllt DESIGN_STANDARD.md (geprüft Teil 6).
