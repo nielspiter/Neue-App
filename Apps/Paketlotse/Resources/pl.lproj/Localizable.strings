@@ -200,3 +200,7 @@
 "detail.expected.unknown" = "Termin nieznany";
 "detail.source.carrier" = "Według %@ · sprawdzono %@";
 "detail.source.user" = "Wpisane przez ciebie · %@";
+"me.plan.count" = "Aktywne przesyłki: %d z %d (za darmo)";
+"me.plan.free" = "Miejsce zwolni się, gdy przesyłka zostanie doręczona lub usunięta.";
+"me.plan.full" = "Wszystkie miejsca zajęte. Jedno zwolni się po doręczeniu przesyłki – albo bez limitu z Plus.";
+"me.plan.see" = "Zobacz Plus";

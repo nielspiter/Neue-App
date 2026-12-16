@@ -3,6 +3,7 @@
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 Zeiten: Uhr des Containers (die Steuerung schreibt teils etwa eine Stunde später).
 
+- 2026-12-16 13:25 Wien · Konto 1 · (Schritt) Bau-Liste Punkt 6 Ich · Ergebnis: Gratis-Stand „4 von 5 aktiven Sendungen“ mit Balken, wann ein Platz frei wird, „Plus ansehen“ (Abo verwalten im Kern-Block); „Datenschutz“ war schon umbenannt. Prüflauf gestartet.
 - 2026-12-16 12:30 Wien · Konto 1 (Besitzer ab 16.12. 11:00) · Steuerung: „PAUSE BEENDET. Ab jetzt macht KONTO 1 die Hauptarbeit … Ihr seid ab sofort `besitzer`“ · Ergebnis: Bau-Liste Punkt 3 Detail (Quelle + Abrufzeit, „Termin unbekannt“/„Heute erwartet“ ohne Uhrzeit, „Als erhalten markieren“, „Sendungsverlauf“, Stationen nur wenn passend, neue Stände Zustellversuch/Verzögert); Prüflauf gestartet.
 - 2026-12-15 07:35 Wien · Konto 2 · (Schritt) Einstieg + Astra Runde 3 · Ergebnis: Prüflauf Plus-Aktionsblatt grün (Lauf 49454962426); Einstieg nennt die Gratisgrenze (8 Sprachen); Entwurfsbilder „Leicht“ aktualisiert (Einstieg, Plus-Blatt, Farbpunkte, ein Akzent); Astra Runde 3 (letzte) gestellt.
 - 2026-12-15 04:35 Wien · Konto 2 · (Schritt) Astra-Runde-2-Punkt Plus · Ergebnis: ＋ öffnet ein helles Aktionsblatt (Paket hinzufügen / Rücksendung eintragen) mit feinen Symbolen, 8 Sprachen; Kamera-Schnellstart bleibt direkt.

@@ -200,3 +200,7 @@
 "detail.expected.unknown" = "Data desconhecida";
 "detail.source.carrier" = "Segundo %@ · consultado %@";
 "detail.source.user" = "Registado por si · %@";
+"me.plan.count" = "%d de %d envios ativos (grátis)";
+"me.plan.free" = "Liberta-se um lugar assim que um envio é entregue ou apagado.";
+"me.plan.full" = "Todos os lugares ocupados. Um liberta-se quando um envio é entregue – ou ilimitado com Plus.";
+"me.plan.see" = "Ver Plus";

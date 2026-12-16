@@ -200,3 +200,7 @@
 "detail.expected.unknown" = "Fecha desconocida";
 "detail.source.carrier" = "Según %@ · consultado %@";
 "detail.source.user" = "Introducido por ti · %@";
+"me.plan.count" = "%d de %d envíos activos (gratis)";
+"me.plan.free" = "Se libera un hueco en cuanto un envío se entrega o se borra.";
+"me.plan.full" = "Todos los huecos ocupados. Uno se libera al entregarse un envío, o ilimitado con Plus.";
+"me.plan.see" = "Ver Plus";
