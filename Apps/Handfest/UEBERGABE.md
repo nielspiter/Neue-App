@@ -40,7 +40,7 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
 - **E-Rechnung geprüft** mit Mustang-CLI 2.27.0 (EN 16931 + XRechnung 3.0 Schematron): Test `ZZXRechnungExportTests` schreibt drei
   Beispiel-Rechnungen ins CI-Protokoll; Standard und Rabatt/Teilzahlung gültig; Kleinunternehmer ohne USt-IdNr. war ungültig (BR-CO-26)
   → `XRechnung.swift` setzt Steuernummer als Verkäufer-Kennung, jetzt gültig. Ergebnisse: `ergebnisse/xrechnung/` (PRUEFUNG.md + XML).
-- Build 4: Prüflauf 49798251397 grün (40 Tests); TestFlight 1.0.0 (4) gestartet (Ergebnis in VERLAUF.md). Nächste Testversion: Build 5.
+- Build 4: Prüflauf 49798251397 grün (40 Tests); TestFlight 1.0.0 (4) hochgeladen (Run 49812115775). Nächste Testversion: Build 5.
 - Offen: Bildschirmfotos v2 (screenshots.txt), Marke/Name-Abstimmung mit Astra (Aufträge 19:40/19:50), Nachbesserung nach Videos (23:40).
 
 ## Stand Teil 6 (Konto 2, 15.12.2026 ca. 04:30 Wien) – NEUESTER STAND
