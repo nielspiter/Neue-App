@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>Münze</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F6F7F9;--card:#FFFFFF;--fg:#111317;--onFg:#FFFFFF;--mute:#6B7280;--line:#ECEDF0;--ac:#3B4CF5;--acTint:#EEF0FE;--gain:#12A150;
+--ac2:#111317;--v1:#F5B700;--v3:#9CA3AF;--warn:#9A6400;--empty:#E5E7EB;--barEmpty:#E9EBEF;--track:#ECEEF1;--soft:#F1F2F4;--onSoft:#5B5F66;
+--dotEmpty:#D1D5DB;--grid:#E6E8EC;--axis:#9AA0A6;--chipLine:#E3E5E8;--sec:rgba(60,60,67,.6);--grouped:#F2F2F7}
+html,body{width:390px;height:844px;overflow:hidden;background:#fff}
+body{font-family:-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;color:var(--fg);-webkit-font-smoothing:antialiased;letter-spacing:-0.022em;line-height:1.22}
+.rd{font-family:"SF Pro Rounded",ui-rounded,Inter,system-ui,sans-serif}
+.tn{font-variant-numeric:tabular-nums}
+.screen{position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg)}
+.layer{position:absolute;left:0;right:0}
+.status{position:absolute;top:0;left:0;right:0;height:47px;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 52px;font-weight:600;font-size:17px;letter-spacing:-.02em}
+.status .ic{display:flex;gap:6px;align-items:center}
+.home{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#111;z-index:60}
+.nav{position:absolute;top:47px;left:0;right:0;height:44px;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:17px;color:var(--ac)}
+.nav.solid{background:rgba(246,247,249,.985);backdrop-filter:blur(20px);border-bottom:.5px solid rgba(0,0,0,.22);top:0;height:91px;padding-top:47px}
+.lt{position:absolute;left:16px;font-size:34px;font-weight:700;letter-spacing:.01em}
+.ptitle{font-size:34px;font-weight:700;letter-spacing:.01em;line-height:1.2;white-space:nowrap}
+.col{display:flex;flex-direction:column}
+.row{display:flex;align-items:center}
+.sp{flex:1}
+.kwcard{background:var(--card);border-radius:20px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.lhead{font-size:12px;font-weight:600;color:var(--mute);letter-spacing:0}
+.sect{font-size:17px;font-weight:600;color:var(--fg);padding-top:12px}
+.btnF{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;border-radius:26px;background:var(--fg);color:#fff;font-size:16px;font-weight:600;padding:10px 14px;text-align:center}
+.btnO{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;border-radius:26px;background:#fff;border:1px solid var(--line);color:var(--fg);font-size:16px;font-weight:600;padding:10px 14px;text-align:center}
+.btnS{white-space:nowrap;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:24px;background:var(--soft);color:var(--fg);font-size:17px;font-weight:500;padding:6px 14px;text-align:center}
+.btnA{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:26px;background:var(--soft);color:var(--fg);font-size:17px;font-weight:600;padding:6px 12px;text-align:center}
+.seg{display:flex;padding:3px;border-radius:99px;background:rgba(229,231,235,.6)}
+.seg div{flex:1;min-width:64px;min-height:36px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--mute);border-radius:99px;padding:0 12px}
+.seg div.on{background:#fff;color:var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.band{position:relative;height:6px;margin-top:4px}
+.band .base{position:absolute;left:0;right:0;top:0;height:6px;border-radius:3px;background:var(--track)}
+.band .span{position:absolute;top:0;height:6px;border-radius:3px;background:var(--ac)}
+.hair{height:1px;background:var(--line)}
+.chip{display:inline-flex;align-items:center;min-height:24px;font-size:13px;font-weight:500;padding:0 10px;border-radius:99px;white-space:nowrap;line-height:1.15;background:rgba(229,231,235,.7);color:var(--fg)}
+.grade{font-family:"SF Pro Rounded",ui-rounded,Inter,system-ui,sans-serif;font-size:11px;font-weight:500;color:var(--onSoft);background:var(--soft);border-radius:6px;padding:3px 6px;line-height:1.15;flex:none}
+.thumb{background:linear-gradient(160deg,#D4D6DB,#BFC2C8);}
+.fit{white-space:nowrap;overflow:hidden}
+/* Menüleiste */
+.shell{position:absolute;left:0;right:0;bottom:0;background:var(--bg);z-index:30;padding-bottom:34px}
+.shell:before{content:"";position:absolute;left:0;right:0;top:-24px;height:24px;background:linear-gradient(to bottom,rgba(246,247,249,0),var(--bg));pointer-events:none}
+.tabs{display:flex;align-items:center;padding:6px 8px 0}
+.cam{flex:none;width:72px;height:56px;display:flex;align-items:center;justify-content:center}
+.cam div{width:56px;height:56px;border-radius:50%;background:var(--fg);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 16px rgba(0,0,0,.12)}
+.tab{flex:1;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mute);font-size:11px;font-weight:500;letter-spacing:0}
+.tab.on{color:var(--fg);font-weight:600}
+/* Listen (Profil) */
+.lsec{margin:0 16px}
+.lhd{font-size:13px;color:var(--sec);text-transform:uppercase;padding:0 16px 7px;letter-spacing:-.005em}
+.lft{font-size:13px;color:var(--sec);padding:7px 16px 0;line-height:1.3}
+.lcell{background:#fff;border-radius:10px;overflow:hidden}
+.lrow{min-height:44px;display:flex;align-items:center;padding:0 16px;font-size:17px;position:relative}
+.lrow+.lrow:before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:rgba(60,60,67,.29)}
+.stepper{display:flex;width:94px;height:32px;border-radius:8px;background:rgba(118,118,128,.12);align-items:center;color:var(--fg)}
+.stepper div{flex:1;text-align:center;font-size:22px;font-weight:300;line-height:32px}
+.stepper i{width:1px;height:18px;background:rgba(60,60,67,.29)}
+</style></head><body><div class="screen"><div class="status"><span>9:41</span><span class="ic">
+<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#111"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#111"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#111"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#111"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5l2.3-2.6a3.3 3.3 0 0 0-4.6 0zM3.8 6.9a6 6 0 0 1 8.4 0l1.4-1.5a8 8 0 0 0-11.2 0zM1 4.1a10 10 0 0 1 14 0L16 3A11.5 11.5 0 0 0 0 3z" fill="#111"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#111" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#111"/><rect x="25" y="4.5" width="1.5" height="4" rx=".7" fill="#111" opacity=".4"/></svg>
+</span></div>
+<div class="nav"><span>Schließen</span></div>
+<div class="layer col" style="top:99px;padding:0 16px 24px;gap:16px">
+  <div class="kwcard" style="padding:20px">
+    <div class="row" style="align-items:flex-start;gap:14px"><div style="flex:none;width:74px;height:74px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px var(--line)"><svg viewBox="0 0 100 100" style="display:block;width:100%;height:100%"><defs>
+    <radialGradient id="c23r" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#F3F4F6"/><stop offset=".7" stop-color="#BFC3C9"/><stop offset="1" stop-color="#8C9199"/></radialGradient>
+    <radialGradient id="c23g" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#F6E2A0"/><stop offset=".7" stop-color="#CFA94E"/><stop offset="1" stop-color="#9C7A2C"/></radialGradient></defs>
+    <rect width="100" height="100" fill="#8C9199"/><circle cx="50" cy="50" r="50" fill="url(#c23r)"/><circle cx="50.00" cy="9.00" r="1.7" fill="#8B9098"/><circle cx="70.50" cy="14.49" r="1.7" fill="#8B9098"/><circle cx="85.51" cy="29.50" r="1.7" fill="#8B9098"/><circle cx="91.00" cy="50.00" r="1.7" fill="#8B9098"/><circle cx="85.51" cy="70.50" r="1.7" fill="#8B9098"/><circle cx="70.50" cy="85.51" r="1.7" fill="#8B9098"/><circle cx="50.00" cy="91.00" r="1.7" fill="#8B9098"/><circle cx="29.50" cy="85.51" r="1.7" fill="#8B9098"/><circle cx="14.49" cy="70.50" r="1.7" fill="#8B9098"/><circle cx="9.00" cy="50.00" r="1.7" fill="#8B9098"/><circle cx="14.49" cy="29.50" r="1.7" fill="#8B9098"/><circle cx="29.50" cy="14.49" r="1.7" fill="#8B9098"/>
+    <circle cx="50" cy="50" r="33" fill="url(#c23g)" stroke="#A88A3E" stroke-width=".8"/>
+    <g fill="#A4822F" opacity=".95"><rect x="34" y="40" width="10" height="22"/><rect x="56" y="40" width="10" height="22"/><rect x="42" y="46" width="16" height="16"/>
+    <path d="M33 40 L39 27 L45 40z M55 40 L61 27 L67 40z M41 46 L50 39 L59 46z"/></g>
+    <path d="M46 62 v-7 a4 4 0 0 1 8 0 v7z" fill="#E9CF80"/>
+    <text x="50" y="72" text-anchor="middle" font-family="Inter,sans-serif" font-size="4.6" font-weight="700" fill="#8A6B22" letter-spacing=".4">SCHLESWIG-HOLSTEIN</text>
+    <text x="50" y="78" text-anchor="middle" font-family="Inter,sans-serif" font-size="4.4" font-weight="700" fill="#8A6B22">2006 A</text></svg></div>
+      <div class="col" style="gap:4px;flex:1;min-width:0"><div class="row" style="align-items:baseline"><span class="lhead">Münze</span><span class="sp"></span></div>
+        <span class="rd" style="font-size:22px;font-weight:600;line-height:1.2">2 Euro Gedenkmünze</span>
+        <span style="font-size:14px;font-weight:500">Deutschland · 2006 · Prägezeichen&nbsp;A</span>
+        <span style="font-size:14px">2 Euro · Bundesländer</span>
+        <div class="row" style="gap:8px"><div class="row" style="gap:4px"><span style="width:6px;height:6px;border-radius:50%;background:var(--fg)"></span><span style="width:6px;height:6px;border-radius:50%;background:var(--fg)"></span><span style="width:6px;height:6px;border-radius:50%;background:var(--fg)"></span></div><span style="font-size:13px;font-weight:600">Recht sicher</span></div></div></div>
+  </div>
+  <div class="kwcard" style="padding:20px"><div class="col" style="gap:10px">
+    <div class="row" style="align-items:baseline"><span class="lhead">Wert</span><span class="sp"></span></div>
+    <div class="rd tn fit" style="font-size:44px;font-weight:300;line-height:1.15">3–5 €</div>
+    <span style="font-size:15px;line-height:1.3">Mit ähnlichen Münzen zusammen verkauft es sich leichter.</span>
+    <div class="col" style="gap:6px"><div class="row" style="font-size:15px;font-weight:400"><span>Schön</span><span class="sp"></span><span class="tn">2–3 €</span></div><div class="row" style="font-size:15px;font-weight:600"><span>Sehr schön</span><span style="margin-left:8px;font-size:12px;font-weight:500;padding:2px 8px;border-radius:99px;background:var(--soft)">deine</span><span class="sp"></span><span class="tn">3–5 €</span></div><div class="row" style="font-size:15px;font-weight:400"><span>Vorzüglich</span><span class="sp"></span><span class="tn">4–6 €</span></div><div class="row" style="font-size:15px;font-weight:400"><span>Stempelglanz</span><span class="sp"></span><span class="tn">6–9 €</span></div></div>
+    <div class="row" style="gap:5px;min-height:32px;font-size:13px;color:var(--mute)"><span>KI-Schätzung aus dem Foto</span><span style="display:flex"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 11v6"/><circle cx="12" cy="7.3" r=".8" fill="currentColor"/></svg></span></div>
+    <div class="row" style="gap:4px;min-height:44px;font-size:15px;font-weight:600;color:var(--fg)"><span>Echte Verkäufe ansehen</span><span style="display:flex"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18L18 6M8 6h10v10"/></svg></span></div>
+  </div></div>
+  <div class="kwcard" style="padding:20px"><div class="col" style="gap:5px">
+<div class="row" style="align-items:baseline"><span class="lhead">Seltenheit</span><span class="sp"></span><span style="font-size:12px;font-weight:500;color:var(--mute)">häufig</span></div>
+<div class="row" style="gap:3px"><div style="flex:1;height:4px;border-radius:2px;background:var(--ac)"></div><div style="flex:1;height:4px;border-radius:2px;background:var(--barEmpty)"></div><div style="flex:1;height:4px;border-radius:2px;background:var(--barEmpty)"></div><div style="flex:1;height:4px;border-radius:2px;background:var(--barEmpty)"></div><div style="flex:1;height:4px;border-radius:2px;background:var(--barEmpty)"></div></div></div></div>
+  <div class="kwcard" style="padding:20px"><div class="col" style="gap:8px">
+    <div class="row" style="align-items:baseline"><span class="lhead">Zustand</span><span class="sp"></span><span style="font-size:15px;font-weight:600">Sehr schön</span></div>
+    <span style="font-size:12px;color:var(--mute)">Nach Foto geschätzt. Kleine Kratzer sieht man auf Fotos oft nicht.</span>
+  </div></div>
+</div><div style="position:absolute;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px 44px">
+
+<div class="btnF"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg><span>In die Sammlung</span></div></div></div><div class="home"></div><script>(function(){function run(){document.querySelectorAll('.fit').forEach(function(e){var s=parseFloat(getComputedStyle(e).fontSize),min=s*parseFloat(e.dataset.min||'0.5');while(e.scrollWidth>e.clientWidth+0.5&&s>min){s-=0.5;e.style.fontSize=s+'px';}});}
+if(document.fonts&&document.fonts.ready){document.fonts.ready.then(run);}else{run();}})();</script></body></html>
