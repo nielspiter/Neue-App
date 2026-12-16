@@ -1,7 +1,7 @@
 {
  "id": "zutatenklar",
  "leitbild": "Yuka",
- "stand": "Listinta (Zutatenklar) im leichten Grundstil: neue Testversion am 16.12. auf TestFlight (Zählleiste, Lexikon). Astra-Blindtest wartet auf Guthaben.",
+ "stand": "Listinta (Zutatenklar) im leichten Grundstil: zweite Testversion am 16.12. auf TestFlight (Zählleiste, Lexikon, Bildkarte, Blatt-Ansichten). Astra-Blindtest wartet auf Guthaben.",
  "stand_datum": "2026-12-16",
  "ampel": "gruen",
  "fortschritt": 68,
@@ -647,6 +647,16 @@
    "repo_pfad": "Apps/Zutatenklar",
    "zweig": "claude/zutatenklar-leitbild",
    "beschreibung": "In der TestFlight-App auf dem iPhone; Zählleiste behoben, Lexikon im leichten Stil"
+  },
+  {
+   "titel": "Testversion Listinta (TestFlight, Abend)",
+   "art": "Testversion",
+   "version": "16.12.2026 b",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49898768757",
+   "repo_pfad": "Apps/Zutatenklar",
+   "zweig": "claude/zutatenklar-leitbild",
+   "beschreibung": "Bildkarte zum Teilen und Blatt-Ansichten im leichten Stil"
   }
  ],
  "festlegungen": [
