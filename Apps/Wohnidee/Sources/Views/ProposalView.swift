@@ -107,7 +107,7 @@ struct ProposalContent: View {
                 SectionLabel(T("result.demo"), color: Grundriss.accent)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 3)
-                    .overlay(Rectangle().strokeBorder(Grundriss.accent, lineWidth: Grundriss.hairline))
+                    .background(Capsule().fill(Grundriss.tint))
             }
             GrundrissTitle(title: proposal.styleTitle,
                            label: T("result.kicker", T("room.kind.\(proposal.room.kind)")),
@@ -194,7 +194,7 @@ struct ProposalContent: View {
                 Text(T("result.sum")).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
                 Spacer(minLength: 8)
                 Text(proposal.totalMax <= 0 ? proposal.totalText : T("result.approx", proposal.totalText))
-                    .font(.system(.callout, design: .monospaced, weight: .semibold))
+                    .font(.system(.callout, design: .rounded, weight: .semibold))
                     .foregroundStyle(Grundriss.ink)
                     .multilineTextAlignment(.trailing)
             }
@@ -246,8 +246,8 @@ struct ProposalContent: View {
             if let onToggle {
                 Button { onToggle(index) } label: {
                     ZStack {
-                        Rectangle().fill(isDone ? Grundriss.accentFill : Color.clear)
-                        Rectangle().strokeBorder(isDone ? Grundriss.accentFill : Grundriss.line, lineWidth: 1.5)
+                        RoundedRectangle(cornerRadius: 7, style: .continuous).fill(isDone ? Grundriss.accentFill : Color.clear)
+                        RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(isDone ? Grundriss.accentFill : Grundriss.line, lineWidth: 1.5)
                         if isDone {
                             Image(systemName: "checkmark")
                                 .font(.system(size: 13, weight: .bold))

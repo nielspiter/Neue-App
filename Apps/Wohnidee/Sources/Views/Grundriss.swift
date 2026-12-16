@@ -2,30 +2,30 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Grundstil „Grundriss“ (Entwürfe Fassung 4, `entwuerfe/v4/`, je Bildschirm Variante P1):
-/// Tusche-Schwarz auf kühlem Pauspapier-Grau, ein Fineliner-Ultramarin für Handlungen, Haarlinien statt Karten,
-/// keine Rundung, Zahlen und Etiketten in Schreibmaschinenschrift, Maßketten für Fortschritt und Budget.
+/// Grundstil „Etapio leicht“ (koordination/DESIGN_STANDARD.md, 16.12.2026; Aufbau aus Fassung 4 bleibt):
+/// Weiß und kühles Hellgrau, Systemschrift, feine Linien, Radius 20, ein Ultramarin-Akzent für Handlungen,
+/// Pillen-Knöpfe, keine Versalien-Etiketten, keine Schreibmaschinenschrift. Name „Grundriss“ bleibt als Bezeichner.
 /// Alle Stilwerte stehen nur hier, damit ein späterer Stilwechsel an einer Stelle passiert.
 enum Grundriss {
     // MARK: Farben (hell wie im Entwurf, dunkel passend abgeleitet)
 
     /// Akzent als feste Farbe (Theme des Kerns, Knopf-Flächen mit weißer Schrift, Kontrast etwa 6,6:1).
     static let accentHex: UInt32 = 0x2B3BE8
-    static let inkHex: UInt32 = 0x14161A
+    static let inkHex: UInt32 = 0x111318
     static let accentFill = Color(hex: accentHex)
 
-    /// Pauspapier-Grau (Hintergrund).
-    static let bg = dynamic(light: 0xECEEEF, dark: 0x111315)
+    /// Hintergrund: Weiß, im Dunkeln echtes Dunkel.
+    static let bg = dynamic(light: 0xFFFFFF, dark: 0x0B0B0F)
     /// Tusche (Text, Linien).
-    static let ink = dynamic(light: inkHex, dark: 0xECEEEF)
+    static let ink = dynamic(light: inkHex, dark: 0xF2F3F5)
     /// Grau für Nebentexte (auf dem Hintergrund mindestens 4,5:1).
-    static let mute = dynamic(light: 0x5C6168, dark: 0xA4AAB2)
-    /// Haarlinien.
-    static let line = ink
+    static let mute = dynamic(light: 0x6B7280, dark: 0x9CA3AF)
+    /// Feine Linien.
+    static let line = dynamic(light: 0xECEDF0, dark: 0x2A2C33)
     /// Helle Fläche für Kästen.
-    static let card = dynamic(light: 0xF7F8F8, dark: 0x1B1E22)
+    static let card = dynamic(light: 0xF6F7F9, dark: 0x16171C)
     /// Heller Akzentgrund (ausgewählte Zeile).
-    static let tint = dynamic(light: 0xDCE0FA, dark: 0x232A5C)
+    static let tint = dynamic(light: 0xECEEFD, dark: 0x1E2350)
     /// Akzent für Schrift und Linien (im Dunkeln aufgehellt, damit lesbar).
     static let accent = dynamic(light: accentHex, dark: 0x8F99FF)
     /// Schrift auf der Akzentfläche.
@@ -37,25 +37,27 @@ enum Grundriss {
     static let gutter: CGFloat = 16
     /// Abstand der Teilstriche in der Maßleiste.
     static let tickSpacing: CGFloat = 24
+    /// Rundung von Karten und Kästen.
+    static let radius: CGFloat = 20
 
     // MARK: Schriften (alle wachsen mit der eingestellten Schriftgröße)
 
-    static let title = Font.system(.largeTitle, design: .default, weight: .heavy)
-    static let title2 = Font.system(.title, design: .default, weight: .heavy)
-    static let heading = Font.system(.title3, design: .default, weight: .heavy)
+    static let title = Font.system(.largeTitle, design: .default, weight: .bold)
+    static let title2 = Font.system(.title, design: .default, weight: .semibold)
+    static let heading = Font.system(.title3, design: .default, weight: .semibold)
     static let rowTitle = Font.system(.body, design: .default, weight: .semibold)
-    static let strong = Font.system(.body, design: .default, weight: .heavy)
+    static let strong = Font.system(.body, design: .default, weight: .semibold)
     static let note = Font.system(.footnote, design: .default)
-    /// Etiketten und Maßzahlen (12 pt, Schreibmaschinenschrift).
-    static let label = Font.system(.caption, design: .monospaced)
+    /// Etiketten und Maßzahlen (Systemschrift, grau).
+    static let label = Font.system(.footnote, design: .default)
     /// Nummern und Preise in Zeilen.
-    static let figure = Font.system(.footnote, design: .monospaced, weight: .semibold)
+    static let figure = Font.system(.footnote, design: .rounded, weight: .semibold)
     /// Große Nummer (nächster Schritt).
-    static let bigFigure = Font.system(.title, design: .monospaced, weight: .semibold)
+    static let bigFigure = Font.system(.title, design: .rounded, weight: .regular)
 
-    /// Zweistellige Nummer wie im Plan: 1 → „01“.
+    /// Nummer eines Schritts (schlicht, ohne führende Null).
     static func number(_ value: Int) -> String {
-        String(format: "%02d", value)
+        String(value)
     }
 
     private static func dynamic(light: UInt32, dark: UInt32) -> Color {
@@ -77,11 +79,12 @@ extension View {
             .background(Grundriss.bg.ignoresSafeArea())
     }
 
-    /// Kasten: helle Fläche mit Haarlinie (oder Akzentrand), ohne Rundung und ohne Schatten.
+    /// Karte: hellgraue Fläche, Radius 20, feine Linie (oder Akzentrand für das Wichtigste).
     func grundrissBox(accented: Bool = false) -> some View {
-        background(Grundriss.card)
-            .overlay(Rectangle().strokeBorder(accented ? Grundriss.accent : Grundriss.line,
-                                              lineWidth: accented ? 2 : Grundriss.hairline))
+        background(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).fill(accented ? Grundriss.tint : Grundriss.card))
+            .overlay(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous)
+                .strokeBorder(accented ? Grundriss.accent : Grundriss.line, lineWidth: accented ? 1.5 : Grundriss.hairline))
+            .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
     }
 }
 
@@ -115,36 +118,15 @@ struct SectionLabel: View {
     }
 
     var body: some View {
-        Text(text.uppercased(with: AppLanguage.locale))
-            .font(Grundriss.label)
-            .tracking(1)
+        Text(text)
+            .font(Grundriss.label.weight(.medium))
             .foregroundStyle(color)
     }
 }
 
-/// Maßleiste unter großen Titeln: Grundlinie mit Teilstrichen.
+/// Früher Maßleiste unter großen Titeln; im leichten Stil bewusst leer (Weißraum statt Teilstriche).
 struct Massleiste: View {
-    var body: some View {
-        GeometryReader { geo in
-            let width = geo.size.width
-            let height = geo.size.height
-            Path { path in
-                path.move(to: CGPoint(x: 0, y: height - 0.5))
-                path.addLine(to: CGPoint(x: width, y: height - 0.5))
-                var x: CGFloat = 0.5
-                while x < width {
-                    path.move(to: CGPoint(x: x, y: 0))
-                    path.addLine(to: CGPoint(x: x, y: height))
-                    x += Grundriss.tickSpacing
-                }
-                path.move(to: CGPoint(x: width - 0.5, y: 0))
-                path.addLine(to: CGPoint(x: width - 0.5, y: height))
-            }
-            .stroke(Grundriss.line, lineWidth: Grundriss.hairline)
-        }
-        .frame(height: 8)
-        .accessibilityHidden(true)
-    }
+    var body: some View { Color.clear.frame(height: 0).accessibilityHidden(true) }
 }
 
 /// Fortschritt als bemaßte Strecke: Grundlinie, Endstriche, gefüllter Akzentteil, darüber links und rechts Maße.
@@ -160,10 +142,10 @@ struct Masskette: View {
         VStack(alignment: .leading, spacing: 4) {
             if !leading.isEmpty || !trailing.isEmpty {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(leading.uppercased(with: AppLanguage.locale))
+                    Text(leading)
                         .foregroundStyle(Grundriss.ink)
                     Spacer(minLength: 8)
-                    Text(trailing.uppercased(with: AppLanguage.locale))
+                    Text(trailing)
                         .foregroundStyle(Grundriss.mute)
                         .multilineTextAlignment(.trailing)
                 }
@@ -182,36 +164,16 @@ private struct MasskettenLinie: View {
 
     var body: some View {
         GeometryReader { geo in
-            let width = geo.size.width
-            let height = geo.size.height
-            let mid = height / 2
-            let x = width * CGFloat(progress)
-            ZStack(alignment: .topLeading) {
-                Path { path in
-                    path.move(to: CGPoint(x: 0, y: mid))
-                    path.addLine(to: CGPoint(x: width, y: mid))
-                    path.move(to: CGPoint(x: 0.5, y: 0))
-                    path.addLine(to: CGPoint(x: 0.5, y: height))
-                    path.move(to: CGPoint(x: width - 0.5, y: 0))
-                    path.addLine(to: CGPoint(x: width - 0.5, y: height))
-                }
-                .stroke(Grundriss.line, lineWidth: Grundriss.hairline)
-                if x > 0 {
-                    Path { path in
-                        path.move(to: CGPoint(x: 0, y: mid))
-                        path.addLine(to: CGPoint(x: x, y: mid))
-                    }
-                    .stroke(Grundriss.accent, lineWidth: 5)
-                    Path { path in
-                        let end = min(max(x, 1), width - 1)
-                        path.move(to: CGPoint(x: end, y: 0))
-                        path.addLine(to: CGPoint(x: end, y: height))
-                    }
-                    .stroke(Grundriss.accent, lineWidth: 2)
+            ZStack(alignment: .leading) {
+                Capsule().fill(Grundriss.card)
+                    .overlay(Capsule().strokeBorder(Grundriss.line, lineWidth: Grundriss.hairline))
+                if progress > 0 {
+                    Capsule().fill(Grundriss.accentFill)
+                        .frame(width: max(8, geo.size.width * CGFloat(progress)))
                 }
             }
         }
-        .frame(height: 16)
+        .frame(height: 8)
         .accessibilityHidden(true)
     }
 }
@@ -261,7 +223,7 @@ struct IndexRow: View {
                     Text(trailing).font(Grundriss.figure).foregroundStyle(Grundriss.ink)
                 }
                 if showsArrow {
-                    Text("→").font(Grundriss.figure).foregroundStyle(Grundriss.ink).accessibilityHidden(true)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Grundriss.mute).accessibilityHidden(true)
                 }
             }
             .padding(.vertical, 11)
@@ -272,7 +234,7 @@ struct IndexRow: View {
     }
 }
 
-/// Breiter eckiger Knopf in Fineliner-Ultramarin, rechts ein Pfeil.
+/// Breiter Pillen-Knopf in Ultramarin.
 struct GrundrissButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -281,19 +243,17 @@ struct GrundrissButtonStyle: ButtonStyle {
             configuration.label
                 .font(.system(.body, design: .default, weight: .bold))
                 .multilineTextAlignment(.leading)
-            Spacer(minLength: 8)
-            Text("→").font(.system(.body, design: .monospaced, weight: .semibold)).accessibilityHidden(true)
         }
         .foregroundStyle(Grundriss.onAccent)
-        .padding(.horizontal, 18)
+        .padding(.horizontal, 22)
         .frame(maxWidth: .infinity, minHeight: 54)
-        .background(Grundriss.accentFill.opacity(isEnabled ? 1 : 0.4))
-        .contentShape(Rectangle())
+        .background(Capsule().fill(Grundriss.accentFill.opacity(isEnabled ? 1 : 0.4)))
+        .contentShape(Capsule())
         .opacity(configuration.isPressed ? 0.82 : 1)
     }
 }
 
-/// Zweiter Knopf: Haarlinie, Tusche-Schrift, keine Fläche.
+/// Zweiter Knopf: Pille mit feiner Linie, dunkle Schrift, keine Fläche.
 struct GrundrissOutlineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -302,8 +262,8 @@ struct GrundrissOutlineButtonStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 48)
-            .overlay(Rectangle().strokeBorder(Grundriss.line, lineWidth: Grundriss.hairline))
-            .contentShape(Rectangle())
+            .overlay(Capsule().strokeBorder(Grundriss.line, lineWidth: 1.5))
+            .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }

@@ -114,6 +114,7 @@ struct StylePickerView: View {
                     .font(.system(.title3, weight: .semibold))
                     .foregroundStyle(Grundriss.accent)
                     .frame(width: 66, height: 38)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .background(Grundriss.tint)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("style.photo")).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
@@ -130,9 +131,9 @@ struct StylePickerView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 9)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(fromPhoto ? Grundriss.tint : Grundriss.card)
-            .overlay(Rectangle().strokeBorder(fromPhoto ? Grundriss.accent : Grundriss.line,
-                                              lineWidth: fromPhoto ? 2 : Grundriss.hairline))
+            .background(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).fill(fromPhoto ? Grundriss.tint : Grundriss.card))
+            .overlay(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).strokeBorder(fromPhoto ? Grundriss.accent : Grundriss.line,
+                                              lineWidth: fromPhoto ? 1.5 : Grundriss.hairline))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -154,6 +155,7 @@ struct StylePickerView: View {
                     ForEach(0..<colors.count, id: \.self) { colors[$0] }
                 }
                 .frame(width: 66, height: 38)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
                     Text(materials).font(Grundriss.note).foregroundStyle(Grundriss.mute)
@@ -169,9 +171,9 @@ struct StylePickerView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 9)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(selected ? Grundriss.tint : Grundriss.card)
-            .overlay(Rectangle().strokeBorder(selected ? Grundriss.accent : Grundriss.line,
-                                              lineWidth: selected ? 2 : Grundriss.hairline))
+            .background(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).fill(selected ? Grundriss.tint : Grundriss.card))
+            .overlay(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).strokeBorder(selected ? Grundriss.accent : Grundriss.line,
+                                              lineWidth: selected ? 1.5 : Grundriss.hairline))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -192,7 +194,7 @@ struct StylePickerView: View {
                 stepButton("minus", enabled: index > 0) { budget = all[index - 1] }
                     .accessibilityLabel(T("pick.budget.less"))
                 Text(budget.title)
-                    .font(.system(size: 44, weight: .heavy, design: .default))
+                    .font(.system(size: 48, weight: .regular, design: .rounded))
                     .monospacedDigit()
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
@@ -215,9 +217,10 @@ struct StylePickerView: View {
             Image(systemName: symbol)
                 .font(.system(.title3, weight: .semibold))
                 .foregroundStyle(enabled ? Grundriss.ink : Grundriss.mute.opacity(0.5))
-                .frame(width: 60, height: 52)
-                .overlay(Rectangle().strokeBorder(Grundriss.line, lineWidth: Grundriss.hairline))
-                .contentShape(Rectangle())
+                .frame(width: 52, height: 52)
+                .background(Circle().fill(Grundriss.card))
+                .overlay(Circle().strokeBorder(Grundriss.line, lineWidth: Grundriss.hairline))
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .disabled(!enabled)

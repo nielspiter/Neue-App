@@ -131,13 +131,12 @@ struct ProfileScreen: View {
         let left = core.gate.freeScansLeft
         return HStack(spacing: 8) {
             ForEach(0..<total, id: \.self) { index in
-                Rectangle()
-                    .fill(index < total - left ? Grundriss.ink : Color.clear)
-                    .overlay(Rectangle().strokeBorder(Grundriss.ink, lineWidth: 2))
-                    .frame(width: 28, height: 28)
+                Capsule()
+                    .fill(index < total - left ? Grundriss.accentFill : Grundriss.card)
+                    .overlay(Capsule().strokeBorder(index < total - left ? Grundriss.accentFill : Grundriss.line, lineWidth: 1))
+                    .frame(height: 8)
             }
             // Keine eigene Beschriftung: die Kopfzeile nennt die Zahl schon (Bildschirmfoto 15.12.).
-            Spacer(minLength: 0)
         }
         .padding(.vertical, 4)
         .listRowBackground(Grundriss.card)

@@ -1,0 +1,2 @@
+{"key":"leicht","name":"Etapio leicht (DESIGN_STANDARD 23:25)","fonts":"Inter:wght@300;400;600;700",
+ "vars":{"--bg":"#FFFFFF","--fg":"#111318","--mute":"#6B7280","--ac":"#2B3BE8","--ac2":"#111318","--card":"#F6F7F9","--line":"#ECEDF0","--tint":"#ECEEFD","--onac":"#FFFFFF","--radius":"20px","--font":"'Inter',-apple-system,system-ui,sans-serif","--font-head":"'Inter',-apple-system,system-ui,sans-serif","--mono":"'Inter',-apple-system,system-ui,sans-serif","--hw":"650","--tt":"none","--bw":"1px","--sh":"0 4px 16px rgba(0,0,0,.05)","--deco":"none"}}

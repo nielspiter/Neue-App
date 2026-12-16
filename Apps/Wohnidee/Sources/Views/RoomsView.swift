@@ -77,8 +77,8 @@ struct EtappenSegmente: View {
         let filled = total <= 10 ? done : Int((Double(done) / Double(max(total, 1)) * 10).rounded())
         HStack(spacing: 3) {
             ForEach(0..<count, id: \.self) { index in
-                Rectangle()
-                    .fill(index < filled ? Grundriss.accent : Grundriss.ink.opacity(0.75))
+                Capsule()
+                    .fill(index < filled ? Grundriss.accent : Grundriss.line)
                     .frame(width: 14, height: 6)
             }
         }

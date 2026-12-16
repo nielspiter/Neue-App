@@ -5,21 +5,21 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "interior"
 
-    /// Grundstil „Grundriss“ (Entwürfe Fassung 4, `entwuerfe/v4/`, je Bildschirm Variante P1): Pauspapier-Grau,
-    /// Tusche-Schwarz, ein Fineliner-Ultramarin, keine Rundung, Haarlinien, schwere Titel. Farben und Maße der
+    /// Grundstil „Etapio leicht“ (DESIGN_STANDARD, 16.12.2026): Weiß/kühles Grau, Systemschrift, Radius 20, feine Linien,
+    /// ein Ultramarin-Akzent, Pillen-Knöpfe. Aufbau der Bildschirme aus Fassung 4 bleibt. Farben und Maße der
     /// app-eigenen Bausteine stehen in `Views/Grundriss.swift`.
     static let theme = Theme(
         accent: Grundriss.accentFill,
         accentSecondary: Color(hex: Grundriss.inkHex),
         onAccent: Grundriss.onAccent,
         fontDesign: .default,
-        cornerRadius: 0,
+        cornerRadius: 20,
         scanSymbol: "camera.fill",
-        surface: .outlined,
-        buttonShape: .block,
+        surface: .filled,
+        buttonShape: .capsule,
         buttonFill: .solid,
         backdrop: .grouped,
-        headingWeight: .heavy,
+        headingWeight: .semibold,
         layout: LayoutVariants(
             // Klassische Leiste: Wörter unten, Kamera als beschrifteter eckiger Knopf rechts (Menüleiste P1).
             shell: .classic,
