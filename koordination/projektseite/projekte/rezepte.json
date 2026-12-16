@@ -13,7 +13,7 @@
   "folge": "2. Schritt nach der Veröffentlichung: Webversion + Anmeldung mit Apple-ID + Abgleich über die eigene iCloud des Nutzers.",
   "stand": "2026-12-14"
  },
- "zustaendig": "Konto 2 (bis Mi 16.12. 9:00 Wien)",
+ "zustaendig": "Konto 1",
  "ampel": "gruen",
  "fortschritt": 72,
  "stand": "CookTab: helles Design mit gezeichneten Gerichten eingebaut, Prüflauf grün. Astra wartet auf Guthaben; Wochenplan-Feinschliff läuft. Testversion braucht den App-Eintrag bei Apple.",
@@ -565,6 +565,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-16",
+   "text": "Konto 1 ist wieder Besitzer (Pause beendet): Astra-Runde 2 und Symbol nachholen, dann Testversion."
+  },
+  {
    "datum": "2026-12-14",
    "text": "Entwurfsseite veröffentlicht, Bau mit Platz 1 begonnen; Frage KI-Import per Annahme entschieden (nein)."
   },
@@ -596,6 +600,7 @@
   "Apps/Rezeptheft/SOLL.md",
   "koordination/entscheidungen/rezepte.md"
  ],
- "aktualisiert": "2026-12-15T06:25:00Z",
- "von": "1 App-Programmierung › Rezepte & Wochenplan (Konto 2)"
+ "aktualisiert": "2026-12-16T11:34:00Z",
+ "von": "1 App-Programmierung › Rezepte & Wochenplan (Konto 1)",
+ "besitzer": "Konto 1"
 }
