@@ -531,6 +531,7 @@
 "measures.weight" = "Weight in %@";
 "picker.add" = "Add %d";
 "picker.all" = "All";
+"picker.equipment.all" = "All equipment";
 "picker.hastechnique" = "technique check";
 "picker.search" = "Search exercises";
 "record.kind.heaviest" = "Heaviest weight";

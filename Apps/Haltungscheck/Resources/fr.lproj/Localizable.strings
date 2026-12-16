@@ -531,6 +531,7 @@
 "measures.weight" = "Poids en %@";
 "picker.add" = "Ajouter %d";
 "picker.all" = "Tous";
+"picker.equipment.all" = "Tout l’équipement";
 "picker.hastechnique" = "vérification technique";
 "picker.search" = "Rechercher des exercices";
 "record.kind.heaviest" = "Charge la plus lourde";

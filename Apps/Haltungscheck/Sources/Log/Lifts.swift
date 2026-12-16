@@ -86,4 +86,19 @@ enum LiftLibrary {
     static func allLifts(custom: [CustomLift]) -> [Lift] {
         custom.map(\.lift) + all
     }
+
+    /// Übungs-Auswahl: eigene Übungen zuerst, dann die Bibliothek; Suche, Muskel und Gerät wirken zusammen.
+    /// Bibliothek sucht über deutschen und englischen Namen (`ExerciseLibrary.search`), eigene Übungen über ihren Namen,
+    /// beides ohne Groß/klein und Akzente; jedes Suchwort muss vorkommen.
+    static func filtered(own: [Lift], query: String, muscle: MuscleGroup?, equipment: Equipment?) -> [Lift] {
+        let words = ExerciseLibrary.normalize(query).split(separator: " ").map(String.init)
+        let ownMatches = own.filter { lift in
+            if let muscle, !lift.muscles.contains(muscle) { return false }
+            if let equipment, lift.equipment != equipment { return false }
+            guard !words.isEmpty else { return true }
+            let hay = ExerciseLibrary.normalize(lift.name)
+            return words.allSatisfy { hay.contains($0) }
+        }
+        return ownMatches + ExerciseLibrary.search(query, muscle: muscle, equipment: equipment).map(Lift.init)
+    }
 }

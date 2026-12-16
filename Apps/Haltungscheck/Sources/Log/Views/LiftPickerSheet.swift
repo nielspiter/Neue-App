@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Übung wählen: Suche, Filter nach Muskel, Mehrfachauswahl, eigene Übung anlegen (gratis bis 7).
+/// Übung wählen: Suche, Filter nach Muskel und Gerät, Mehrfachauswahl, eigene Übung anlegen (gratis bis 7).
 struct LiftPickerSheet: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
@@ -14,16 +14,13 @@ struct LiftPickerSheet: View {
 
     @State private var search = ""
     @State private var muscle: MuscleGroup?
+    @State private var equipment: Equipment?
     @State private var selected: [String] = []
     @State private var creating = false
 
     private var lifts: [Lift] {
-        // Bibliothek: Suche über deutschen und englischen Namen, ohne Akzente (ExerciseLibrary.search).
-        let own = custom.map(\.lift).filter { lift in
-            (muscle.map { lift.muscles.contains($0) } ?? true) &&
-            (search.isEmpty || ExerciseLibrary.normalize(lift.name).contains(ExerciseLibrary.normalize(search)))
-        }
-        return own + ExerciseLibrary.search(search, muscle: muscle).map(Lift.init)
+        // Suche, Muskel und Gerät wirken zusammen (LiftLibrary.filtered, getestet).
+        LiftLibrary.filtered(own: custom.map(\.lift), query: search, muscle: muscle, equipment: equipment)
     }
 
     var body: some View {
@@ -32,12 +29,26 @@ struct LiftPickerSheet: View {
                 Section {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
-                            filterChip(nil, T("picker.all"))
-                            ForEach(MuscleGroup.allCases, id: \.self) { m in filterChip(m, m.title) }
+                            filterChip(T("picker.all"), active: muscle == nil) { muscle = nil }
+                            ForEach(MuscleGroup.allCases, id: \.self) { m in
+                                filterChip(m.title, active: muscle == m) { muscle = m }
+                            }
                         }
                         .padding(.vertical, 4)
                     }
                     .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            filterChip(T("picker.equipment.all"), active: equipment == nil) { equipment = nil }
+                            ForEach(Equipment.allCases, id: \.self) { e in
+                                filterChip(e.title, active: equipment == e) { equipment = e }
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                    .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 4, trailing: 12))
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(T("lift.custom.equipment"))
                 }
                 Section {
                     Button {
@@ -112,10 +123,9 @@ struct LiftPickerSheet: View {
         }
     }
 
-    private func filterChip(_ value: MuscleGroup?, _ title: String) -> some View {
-        let active = muscle == value
-        return Button {
-            muscle = value
+    private func filterChip(_ title: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            action()
         } label: {
             Text(title)
                 .font(Brand.font(.subheadline, weight: active ? .semibold : .regular))

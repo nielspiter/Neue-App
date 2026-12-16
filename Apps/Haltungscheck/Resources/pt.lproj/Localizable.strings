@@ -531,6 +531,7 @@
 "measures.weight" = "Peso em %@";
 "picker.add" = "Adicionar %d";
 "picker.all" = "Todos";
+"picker.equipment.all" = "Todo o equipamento";
 "picker.hastechnique" = "verificação de técnica";
 "picker.search" = "Procurar exercícios";
 "record.kind.heaviest" = "Peso máximo";

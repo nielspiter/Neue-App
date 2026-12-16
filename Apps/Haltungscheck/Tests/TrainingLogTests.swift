@@ -278,4 +278,47 @@ final class TrainingLogTests: XCTestCase {
         XCTAssertEqual(items.first?.reps, 5)
         XCTAssertEqual(items.first?.kg, 85)
     }
+
+    /// Übungs-Auswahl: Suche, Muskel und Gerät wirken zusammen, eigene Übungen inklusive (Soll 6b, Filter nach Gerät).
+    func testPickerFilterCombinesMuscleEquipmentAndSearch() {
+        let ownCable = Lift(id: "custom.a", name: "Kabel-Crossover eng", muscle: .chest, equipment: .cable, measure: .weightReps, technique: nil)
+        let ownBarbell = Lift(id: "custom.b", name: "Schrägbank breit", muscle: .chest, equipment: .barbell, measure: .weightReps, technique: nil)
+        let own = [ownCable, ownBarbell]
+
+        // Ohne Filter: alle eigenen zuerst, dann die ganze Bibliothek.
+        let all = LiftLibrary.filtered(own: own, query: "", muscle: nil, equipment: nil)
+        XCTAssertEqual(all.count, own.count + ExerciseLibrary.all.count)
+        XCTAssertEqual(all.first?.id, "custom.a")
+
+        // Nur Gerät: jede Übung hat genau dieses Gerät.
+        let barbell = LiftLibrary.filtered(own: own, query: "", muscle: nil, equipment: .barbell)
+        XCTAssertFalse(barbell.isEmpty)
+        XCTAssertTrue(barbell.allSatisfy { $0.equipment == .barbell })
+        XCTAssertTrue(barbell.contains { $0.id == "custom.b" })
+        XCTAssertFalse(barbell.contains { $0.id == "custom.a" })
+        XCTAssertTrue(barbell.contains { $0.id == "squat" })
+
+        // Muskel und Gerät zusammen.
+        let chestBarbell = LiftLibrary.filtered(own: own, query: "", muscle: .chest, equipment: .barbell)
+        XCTAssertTrue(chestBarbell.allSatisfy { $0.equipment == .barbell && $0.muscles.contains(.chest) })
+        XCTAssertTrue(chestBarbell.contains { $0.id == "bench_press" })
+        XCTAssertFalse(chestBarbell.contains { $0.id == "push_up" })
+        XCTAssertFalse(chestBarbell.contains { $0.id == "squat" })
+
+        let chestBodyweight = LiftLibrary.filtered(own: own, query: "", muscle: .chest, equipment: .bodyweight)
+        XCTAssertTrue(chestBodyweight.contains { $0.id == "push_up" })
+        XCTAssertFalse(chestBodyweight.contains { $0.id == "bench_press" })
+
+        // Suche dazu: deutscher und englischer Name, ohne Groß/klein und Akzente.
+        let benchBarbell = LiftLibrary.filtered(own: own, query: "bench", muscle: .chest, equipment: .barbell).map(\.id)
+        XCTAssertTrue(benchBarbell.contains("bench_press"))
+        XCTAssertFalse(benchBarbell.contains("db_bench_press"))
+        XCTAssertFalse(benchBarbell.contains("custom.b"))
+        let benchDE = LiftLibrary.filtered(own: own, query: "Bankdrucken", muscle: .chest, equipment: .dumbbell).map(\.id)
+        XCTAssertTrue(benchDE.contains("db_bench_press"))
+        XCTAssertFalse(benchDE.contains("bench_press"))
+        XCTAssertTrue(LiftLibrary.filtered(own: own, query: "bench", muscle: .chest, equipment: .bodyweight).isEmpty)
+        XCTAssertEqual(LiftLibrary.filtered(own: own, query: "crossover", muscle: .chest, equipment: .cable).first?.id, "custom.a")
+        XCTAssertFalse(LiftLibrary.filtered(own: own, query: "crossover", muscle: .back, equipment: nil).contains { $0.id == "custom.a" })
+    }
 }

@@ -109,7 +109,7 @@ schriftlichem Einverständnis) oder Clips mit Nutzungsrecht; keine Videos aus de
 | Lücke | Entscheidung | Grund (eine Zeile) |
 | --- | --- | --- |
 | Über 400 Übungen, Anleitung je Übung | später | 61 Grundübungen plus eigene reichen für Einsteiger; Anleitungen brauchen geprüfte Texte in 8 Sprachen |
-| Filter nach Gerät | jetzt | Gerät steht schon in jeder Übung (`ExerciseLibrary.search(equipment:)`), es fehlt nur die Auswahl in der Liste |
+| Filter nach Gerät | gebaut | Zweite Chip-Reihe „Gerät“ in der Übungs-Auswahl, wirkt zusammen mit Muskel und Suche (`LiftLibrary.filtered`, Test `testPickerFilterCombinesMuscleEquipmentAndSearch`) |
 | RPE je Satz (einschaltbar) | später | Für die Zielgruppe ohne Trainer kein Kernnutzen; Satz-Zeile und Export müssten wachsen |
 | Pausen-Uhr je Übung einstellbar | später | Ein Standard plus ±15 s deckt den Alltag; je Übung kommt mit den Routinen-Einstellungen |
 | Pausen-Uhr auf dem Sperrbildschirm (Anzeige, Abhaken) | später | Braucht eine eigene Erweiterung (Live-Aktivität) mit neuem Ziel im Projekt; die Mitteilung am Ende reicht für 1.0 |

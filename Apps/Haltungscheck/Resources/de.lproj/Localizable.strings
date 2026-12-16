@@ -531,6 +531,7 @@
 "measures.weight" = "Gewicht in %@";
 "picker.add" = "%d hinzufügen";
 "picker.all" = "Alle";
+"picker.equipment.all" = "Alle Geräte";
 "picker.hastechnique" = "Technik-Prüfung";
 "picker.search" = "Übung suchen";
 "record.kind.heaviest" = "Schwerstes Gewicht";
