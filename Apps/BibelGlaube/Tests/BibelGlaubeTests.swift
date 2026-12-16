@@ -14,6 +14,8 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertEqual(try text(.rv1909).verseCount, 30954)
         XCTAssertEqual(try text(.riveduta1927).verseCount, 30966)
         XCTAssertEqual(try text(.bpm).verseCount, 30959)
+        XCTAssertEqual(try text(.statenvertaling).verseCount, 31100)
+        XCTAssertEqual(try text(.gdanska1881).verseCount, 31073)
         XCTAssertEqual(Bible.books.count, 66)
         for book in Bible.books {
             XCTAssertEqual(try text(.luther1912).chapterCount(book.code), book.chapters, book.code)

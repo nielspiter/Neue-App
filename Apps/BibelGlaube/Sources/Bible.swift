@@ -55,6 +55,8 @@ enum Translation: String, CaseIterable, Identifiable, Sendable {
     case rv1909
     case riveduta1927
     case bpm
+    case statenvertaling
+    case gdanska1881
 
     var id: String { rawValue }
     var file: String { rawValue }
@@ -66,6 +68,8 @@ enum Translation: String, CaseIterable, Identifiable, Sendable {
         case .rv1909: return "RV1909"
         case .riveduta1927: return "RIV"
         case .bpm: return "BPM"
+        case .statenvertaling: return "SV"
+        case .gdanska1881: return "BG"
         }
     }
     var title: String {
@@ -76,6 +80,8 @@ enum Translation: String, CaseIterable, Identifiable, Sendable {
         case .rv1909: return "Reina-Valera 1909"
         case .riveduta1927: return "Riveduta 1927"
         case .bpm: return "Bíblia Portuguesa Mundial"
+        case .statenvertaling: return "Statenvertaling"
+        case .gdanska1881: return "Biblia Gdańska (1881)"
         }
     }
     var source: String {
@@ -86,10 +92,12 @@ enum Translation: String, CaseIterable, Identifiable, Sendable {
         case .rv1909: return "Reina-Valera 1909 – dominio público, texto: eBible.org"
         case .riveduta1927: return "Riveduta 1927 (Luzzi) – pubblico dominio, testo: eBible.org"
         case .bpm: return "Bíblia Portuguesa Mundial – domínio público, texto: eBible.org"
+        case .statenvertaling: return "Statenvertaling (spelling 1888) – publiek domein, tekst: CrossWire"
+        case .gdanska1881: return "Biblia Gdańska (wyd. 1881) – domena publiczna, tekst: CrossWire"
         }
     }
 
-    /// Voreinstellung nach gewählter Sprache (Niederländisch und Polnisch: noch kein gemeinfreier Text → Englisch).
+    /// Voreinstellung nach gewählter Sprache.
     static var standard: Translation {
         switch AppLang.current {
         case "de": return .luther1912
@@ -97,6 +105,8 @@ enum Translation: String, CaseIterable, Identifiable, Sendable {
         case "es": return .rv1909
         case "it": return .riveduta1927
         case "pt": return .bpm
+        case "nl": return .statenvertaling
+        case "pl": return .gdanska1881
         default: return .bsb
         }
     }

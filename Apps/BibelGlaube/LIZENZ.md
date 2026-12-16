@@ -32,10 +32,22 @@ Quelle wie oben: raw.githubusercontent.com/BibleNLP/ebible/main/corpus/<datei>.t
 | **Riveduta 1927** (`ita1927`, Giovanni Luzzi) | ita-ita1927.txt (`0bfeaf66910875630b5952f57b8c9f253f9fe7bc14b60bb0ad98783799372364`) | `Resources/Bibel/riveduta1927.txt` (30.966 Verse) | Luzzi † 1948 → seit 1.1.2019 gemeinfrei |
 | **Bíblia Portuguesa Mundial** (`porbrbsl`) | por-porbrbsl.txt (`fa897649da4ead430f6c5f905bf58e965863b6c73c08420ddb85370b1fa08ecf`) | `Resources/Bibel/bpm.txt` (30.959 Verse) | vom Herausgeber als gemeinfrei veröffentlicht (eBible). Brasilianisches Portugiesisch. Name nur mit unverändertem Wortlaut verwenden. |
 
-Noch ohne eigenen Text (Voreinstellung dort: Berean Standard Bible):
+Stand 14.12. (überholt 16.12., siehe unten: NL und PL haben jetzt eigene Texte):
 - **Niederländisch:** „De Heilige Schrift 1917“ (`nld`, Leidse Vertaling, gemeinfrei) steht in den Metadaten, die Datei fehlt im Spiegel.
 - **Polnisch:** im Spiegel nur geschützte Texte (Uwspółcześniona Biblia Gdańska © 2018 Fundacja Wrota Nadziei, Słowo Życia © Biblica).
   Gemeinfreie Kandidaten (Biblia Gdańska 1632, Biblia Warszawska ist geschützt!) später aus anderer Quelle mit Beleg.
+
+## Ergänzt 16.12.2026 (Konto 1): Texte für NL und PL
+
+Quelle: github.com/scrollmapper/bible_databases (Sammlung von CrossWire-/eBible-Modulen, Code unter MIT), Dateien `formats/json/<Modul>.json`,
+umgewandelt mit einem einmaligen Skript (66 Bücher, Spätschriften weggelassen, Leerraum vereinheitlicht, Wortlaut unverändert;
+Maleachi 4,1–6 auf 3,19–24 umgezählt wie bei Luther 1912 und den übrigen Texten).
+
+| Text | Datei der Quelle (SHA-256) | Datei in der App | Begründung gemeinfrei |
+| --- | --- | --- | --- |
+| **Statenvertaling** (CrossWire `DutSVV`, Rechtschreibung 1888) | DutSVV.json (`3e26f268bfceb22ac99863f369351fc6c9c5fec3132a5d456fc005f705e73f4f`) | `Resources/Bibel/statenvertaling.txt` (31.100 Verse) | Übersetzung 1637, Textfassung 1888; alle Beteiligten seit weit über 70 Jahren tot; CrossWire führt das Modul als Public Domain. Nicht verwechseln mit der geschützten Jongbloed-Ausgabe 2018 oder der Herziene Statenvertaling (2010). |
+| **Biblia Gdańska** (CrossWire `PolGdanska`, Ausgabe 1881) | PolGdanska.json (`fd5e97a1cdb856944bffff1a31fc755b124e7bc7c23a2a31bac36831cf5577b6`) | `Resources/Bibel/gdanska1881.txt` (31.073 Verse) | Übersetzung 1632, Ausgabe 1881; gemeinfrei. Nicht verwechseln mit der geschützten Uwspółcześniona Biblia Gdańska (2017/2018). |
+Offen: CrossWire-Lizenzseiten der beiden Module einmal direkt lesen (crosswire.org ist in der Arbeitsumgebung gesperrt).
 
 ## Nicht verwenden
 
