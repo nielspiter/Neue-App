@@ -10,6 +10,7 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
 - Faire Obergrenze `Sources/FairCap.swift` (Abo 25/Tag, 150/Monat; Testwoche 10/Tag, 30 gesamt; Hinweis ab 20/8), Bezahlseite ehrlich
   („bis 25/Tag“, Ampel „✓“ / „ohne Grenze“), Grenze erreicht → ruhiges Blatt mit „Ohne Foto eintragen“. Tests `Tests/FairCapTests.swift`.
   Prüflauf grün 49784187674; Testversion 6 TestFlight-Lauf 49790099241.
+- Fotolauf 49799332116 (16.12., Testversion 6): Bezahlseite zeigt die Grenze richtig („bis zu 25 Fänge am Tag und 150 im Monat“). `1-begruessung` zeigt nur den Home-Bildschirm (erstes Foto des Laufs, Kaltstart des Simulators; im Lauf davor und bei `1-fragebogen-region` mit gleichem Start in Ordnung) → beim nächsten Fotolauf nur prüfen.
 - Nächste Schritte: Messlatte-Prüfung (docs/MESSLATTE.md auf cznay1, Freigaberegel Nr. 11) als Liste in `FREIGABE.md`; Store-Bilder je Sprache
   aus dem nächsten Fotolauf; Prüfhinweise für Apple um die Grenze ergänzen (STORE.md). Offen beim Inhaber: Name Finmetra (Markenprüfung HUERDEN.md), Preis.
 
