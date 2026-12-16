@@ -251,6 +251,37 @@
    "stunden": 2.0
   },
   {
+   "nr": "14.10",
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Wertangaben ohne Gutachten rechtlich prüfen lassen",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": "14.11",
+   "phase": "Entwurf",
+   "titel": "Projektstandard Design (23:25): Grundstil umstellen, Entwürfe v2, Blindtest Claude + Astra",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Claude + Astra einig (Runde 2): Grundstil „Wertklammer“ in Orange #CC3F0B – die geschätzte Spanne steht in offenen Klammern; eingebaut, Prüfläufe grün.",
+   "link": "Apps/Fundwert/entwuerfe/v3/jpg2/tafel-klammer-orange.jpg",
+   "stunden": 3
+  },
+  {
+   "nr": 14.12,
+   "phase": "Bau",
+   "titel": "Rückfrage „Passt die Spanne?“ im gespeicherten Stück (nur lokal, aus dem Video-Abgleich)",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "Gebaut, 8 Sprachen, Test; Prüflauf 49786621592 grün (61 Tests).",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49786621592",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
    "nr": 14.2,
    "phase": "Design",
    "titel": "Zweitprüfer blind (Claude-Unter-Agent): Punkte A–F, Graustufen-Gegenprobe, KI-Look",
@@ -330,26 +361,6 @@
    "ergebnis": "",
    "link": "",
    "stunden": 1
-  },
-  {
-   "nr": "14.10",
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Wertangaben ohne Gutachten rechtlich prüfen lassen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": "14.11",
-   "phase": "Entwurf",
-   "titel": "Projektstandard Design (23:25): Grundstil umstellen, Entwürfe v2, Blindtest Claude + Astra",
-   "status": "erledigt",
-   "datum": "2026-12-15",
-   "ergebnis": "Claude + Astra einig (Runde 2): Grundstil „Wertklammer“ in Orange #CC3F0B – die geschätzte Spanne steht in offenen Klammern; eingebaut, Prüfläufe grün.",
-   "link": "Apps/Fundwert/entwuerfe/v3/jpg2/tafel-klammer-orange.jpg",
-   "stunden": 3
   },
   {
    "nr": 15,
@@ -510,7 +521,7 @@
    "stunden": 1.5
   }
  ],
- "aktualisiert": "2026-12-16T11:50:00Z",
+ "aktualisiert": "2026-12-16T12:40:00Z",
  "von": "1 App-Programmierung › Fundwert (Antiquitäten), Konto 1",
  "links": [
   {
