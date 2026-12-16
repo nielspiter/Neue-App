@@ -1,7 +1,7 @@
 {
  "id": "zutatenklar",
  "leitbild": "Yuka",
- "stand": "Listinta im leichten Grundstil. 16.12.: Zählleisten-Fehler behoben (grün, Fotos neu), Lexikon umgestellt; TestFlight-Upload läuft (zwei Versuche in der Mac-Warteschlange abgebrochen). Astra ohne Guthaben.",
+ "stand": "Listinta (Zutatenklar) im leichten Grundstil: neue Testversion am 16.12. auf TestFlight (Zählleiste, Lexikon). Astra-Blindtest wartet auf Guthaben.",
  "stand_datum": "2026-12-16",
  "ampel": "gruen",
  "fortschritt": 68,
@@ -480,11 +480,12 @@
    "nr": 25.8,
    "phase": "Test",
    "titel": "Lexikon im Grundstil „Leicht“",
-   "status": "läuft",
+   "status": "erledigt",
    "datum": "2026-12-16",
-   "ergebnis": "Code geändert; wird mit dem TestFlight-Lauf übersetzt",
+   "ergebnis": "Mit TestFlight-Lauf 49847992779 übersetzt (Archiv und Upload erfolgreich).",
    "link": "",
-   "stunden": 0.3
+   "stunden": 0.3,
+   "stunden_ist": 0.3
   },
   {
    "nr": 26,
@@ -614,6 +615,16 @@
    "zweig": "claude/zutatenklar-leitbild",
    "fassung": "2",
    "datum": "2026-12-14"
+  },
+  {
+   "titel": "Testversion Listinta (TestFlight)",
+   "art": "Testversion",
+   "version": "16.12.2026",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49847992779",
+   "repo_pfad": "Apps/Zutatenklar",
+   "zweig": "claude/zutatenklar-leitbild",
+   "beschreibung": "In der TestFlight-App auf dem iPhone; Zählleiste behoben, Lexikon im leichten Stil"
   }
  ],
  "festlegungen": [
