@@ -137,6 +137,7 @@ struct Z2KcalBandWeekCard: View {
                 .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 .fixedSize()
                 .frame(minWidth: valueColumn, alignment: .trailing)
         }
