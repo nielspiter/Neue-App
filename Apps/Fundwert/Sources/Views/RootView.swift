@@ -62,6 +62,7 @@ struct RootView: View {
             if let start = ScreenshotSupport.startTab {
                 if start == "flea" { showFlea = true } else { tab = start }
             }
+            ScreenshotSupport.resetSeedIfLanguageChanged(context: context)
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             ScreenshotSupport.seedPieces(context: context)
         }
@@ -179,6 +180,19 @@ enum ScreenshotSupport {
         let url = Bundle.main.url(forResource: name, withExtension: "jpg")
             ?? Bundle.main.url(forResource: name, withExtension: "jpg", subdirectory: "DemoPhotos")
         return url.flatMap { try? Data(contentsOf: $0) }
+    }
+
+    /// Nur im Foto-Modus: Der Simulator behält die Daten zwischen den Bildern. Wechselt die Sprache, werden die Beispiele
+    /// gelöscht und in der neuen Sprache neu angelegt (sonst zeigen z. B. französische Bilder deutsche Stücke).
+    static func resetSeedIfLanguageChanged(context: ModelContext) {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: "seedDemo") else { return }
+        let key = "fundwert.seedLanguage"
+        guard defaults.string(forKey: key) != FundLanguage.effective else { return }
+        try? context.delete(model: Find.self)
+        try? context.delete(model: Piece.self)
+        try? context.save()
+        defaults.set(FundLanguage.effective, forKey: key)
     }
 
     static func seedPieces(context: ModelContext) {
