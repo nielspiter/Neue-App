@@ -1,5 +1,8 @@
 # Übergabe: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck)
 
+## Stand 16.12.2026 ca. 21:55 Wien (Konto 1)
+- Statistik-Schalter Volumen/Dauer/Wdh./Trainings, Körpermaße (BodyMeasure.kind optional). Prüflauf 49896537386 grün. Noch nicht auf TestFlight (mit nächster Fassung bündeln). Store-Texte erwähnen nur Körpergewicht (store/*.md Zeile ~48) – nachziehen.
+
 ## Stand 16.12.2026 ca. 21:10 Wien (Konto 1)
 - RPE je Satz (Einstellung `setfolio.rpe`, Standard aus). Prüflauf 49883624603 grün (86 Tests). **TestFlight 7** (49885399506) mit Pausenzeit je Übung + RPE.
 - Nächste „später“-Lücken: Diagramme für Dauer/Wdh., weitere Körpermaße, Übungsanleitungen.
