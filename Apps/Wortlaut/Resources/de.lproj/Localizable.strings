@@ -24,10 +24,6 @@
 "home.left.one" = "Diese Woche noch 1 Gespräch gratis";
 "home.empty.title" = "Noch kein Gespräch";
 "home.empty.body" = "Tippen Sie auf „Aufnahme starten“. Die Abschrift läuft sofort mit.";
-"rec.status.paused" = "PAUSE";
-"rec.status.preparing" = "WIRD VORBEREITET";
-"rec.status.done" = "FERTIG";
-"rec.status.failed" = "KEINE AUFNAHME";
 "rec.discard" = "Verwerfen";
 "rec.discard.title" = "Aufnahme verwerfen?";
 "rec.discard.confirm" = "Verwerfen und löschen";
@@ -41,7 +37,6 @@
 "rec.noTranscript" = "Ihr iPhone kann diese Sprache nicht ohne Internet abschreiben. Der Ton wird trotzdem aufgenommen. Andere Sprache unter Ich.";
 "rec.error.mic" = "Ohne Zugriff auf das Mikrofon kann Wortlaut nicht aufnehmen. Bitte in den Einstellungen erlauben.";
 "rec.error.start" = "Die Aufnahme ließ sich nicht starten. Bitte noch einmal versuchen.";
-"rec.consentLine" = "Nur auf diesem iPhone · Alle einverstanden?";
 "transcript.tab.text" = "Abschrift";
 "transcript.tab.summary" = "Zusammenfassung";
 "transcript.tab.marked" = "Markiert";
@@ -188,10 +183,6 @@
 "demo.4.lines" = "Frau Lindner#Lena arbeitet im Unterricht sehr konzentriert. Beim lauten Lesen würde ich sie gern mehr ermutigen.|Ich#Zu Hause lesen wir jeden Abend zehn Minuten. Gibt es dafür Übungsblätter?|Frau Lindner#Ja, die gebe ich Ihnen am Freitag mit.";
 /* Graphit (Entwurfs-Empfehlung) */
 "badge.here" = "Nur hier";
-"rec.title" = "Neues Gespräch";
-"rec.ring.running" = "LÄUFT";
-"rec.live" = "Live-Abschrift";
-"rec.close" = "Beenden und sichern";
 "folders.hours" = "%d Std.";
 "folders.minutes" = "%d Min.";
 "search.recent" = "Zuletzt gesucht";
@@ -209,3 +200,21 @@
 "me.export.speakersOff" = "Sprecher aus";
 "paywall.all" = "alle";
 "paywall.any" = "beliebig";
+"rec.state.running" = "Läuft";
+"rec.state.paused" = "Pausiert";
+"rec.state.preparing" = "Wird vorbereitet";
+"rec.state.done" = "Fertig";
+"rec.state.failed" = "Keine Aufnahme";
+"rec.lang.onDevice" = "%@ · auf dem Gerät";
+"rec.lang.audioOnly" = "%@ · nur Ton";
+"rec.level" = "Lautstärke";
+"rec.marks.one" = "1 Stelle markiert";
+"rec.marks.n" = "%d Stellen markiert";
+"rec.consentAsk" = "Alle Beteiligten einverstanden?";
+"transcript.who" = "Wer?";
+"transcript.meta.speakers" = "%d Sprecher";
+"transcript.meta.speakersPlus" = "%d Sprecher + unbekannt";
+"folders.edit" = "Bearbeiten";
+"folders.done" = "Fertig";
+"folders.hoursMinutes" = "%d Std. %d Min.";
+"folders.rename" = "Ordner umbenennen";

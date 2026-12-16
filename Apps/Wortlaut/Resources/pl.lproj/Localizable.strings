@@ -24,10 +24,6 @@
 "home.left.one" = "W tym tygodniu jeszcze 1 darmowa rozmowa";
 "home.empty.title" = "Brak rozmów";
 "home.empty.body" = "Dotknij „Rozpocznij nagrywanie”. Tekst pojawia się od razu.";
-"rec.status.paused" = "PAUZA";
-"rec.status.preparing" = "PRZYGOTOWANIE";
-"rec.status.done" = "GOTOWE";
-"rec.status.failed" = "BRAK NAGRANIA";
 "rec.discard" = "Odrzuć";
 "rec.discard.title" = "Odrzucić nagranie?";
 "rec.discard.confirm" = "Odrzuć i usuń";
@@ -41,7 +37,6 @@
 "rec.noTranscript" = "Ten iPhone nie potrafi zapisać tego języka bez internetu. Dźwięk jest jednak nagrywany. Inny język wybierzesz w zakładce Ja.";
 "rec.error.mic" = "Bez dostępu do mikrofonu Wortlaut nie może nagrywać. Zezwól na dostęp w Ustawieniach.";
 "rec.error.start" = "Nie udało się rozpocząć nagrywania. Spróbuj ponownie.";
-"rec.consentLine" = "Tylko na tym iPhonie · Wszyscy się zgadzają?";
 "transcript.tab.text" = "Transkrypcja";
 "transcript.tab.summary" = "Podsumowanie";
 "transcript.tab.marked" = "Oznaczone";
@@ -188,10 +183,6 @@
 "demo.4.lines" = "Pani Lindner#Lena pracuje na lekcjach bardzo skupiona. Przy czytaniu na głos chciałabym ją bardziej zachęcać.|Ja#W domu czytamy codziennie wieczorem przez dziesięć minut. Czy są do tego karty ćwiczeń?|Pani Lindner#Tak, przekażę je w piątek.";
 /* Graphit (Entwurfs-Empfehlung) */
 "badge.here" = "Tylko tutaj";
-"rec.title" = "Nowa rozmowa";
-"rec.ring.running" = "NAGRYWA";
-"rec.live" = "Transkrypcja na żywo";
-"rec.close" = "Zakończ i zapisz";
 "folders.hours" = "%d godz.";
 "folders.minutes" = "%d min";
 "search.recent" = "Ostatnio wyszukiwane";
@@ -209,3 +200,21 @@
 "me.export.speakersOff" = "Mówcy wyłączeni";
 "paywall.all" = "bez limitu";
 "paywall.any" = "dowolna";
+"rec.state.running" = "Nagrywanie";
+"rec.state.paused" = "Wstrzymano";
+"rec.state.preparing" = "Przygotowanie";
+"rec.state.done" = "Gotowe";
+"rec.state.failed" = "Brak nagrania";
+"rec.lang.onDevice" = "%@ · na urządzeniu";
+"rec.lang.audioOnly" = "%@ · tylko dźwięk";
+"rec.level" = "Poziom dźwięku";
+"rec.marks.one" = "Oznaczono 1 miejsce";
+"rec.marks.n" = "Oznaczone miejsca: %d";
+"rec.consentAsk" = "Czy wszyscy uczestnicy wyrazili zgodę?";
+"transcript.who" = "Kto?";
+"transcript.meta.speakers" = "Mówcy: %d";
+"transcript.meta.speakersPlus" = "Mówcy: %d + nieznany";
+"folders.edit" = "Edytuj";
+"folders.done" = "Gotowe";
+"folders.hoursMinutes" = "%d godz. %d min";
+"folders.rename" = "Zmień nazwę folderu";

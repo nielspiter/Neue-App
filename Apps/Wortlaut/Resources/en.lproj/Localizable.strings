@@ -24,10 +24,6 @@
 "home.left.one" = "1 free conversation left this week";
 "home.empty.title" = "No conversations yet";
 "home.empty.body" = "Tap “Start recording”. The transcript appears as you talk.";
-"rec.status.paused" = "PAUSED";
-"rec.status.preparing" = "GETTING READY";
-"rec.status.done" = "DONE";
-"rec.status.failed" = "NOT RECORDING";
 "rec.discard" = "Discard";
 "rec.discard.title" = "Discard recording?";
 "rec.discard.confirm" = "Discard and delete";
@@ -41,7 +37,6 @@
 "rec.noTranscript" = "Your iPhone can’t transcribe this language offline. Audio is still recorded. Choose another language under Me.";
 "rec.error.mic" = "Wortlaut needs microphone access to record. Please allow it in Settings.";
 "rec.error.start" = "The recording couldn’t start. Please try again.";
-"rec.consentLine" = "Only on this iPhone · Is everyone okay with it?";
 "transcript.tab.text" = "Transcript";
 "transcript.tab.summary" = "Summary";
 "transcript.tab.marked" = "Marked";
@@ -188,10 +183,6 @@
 "demo.4.lines" = "Ms Lindner#Lena concentrates very well in class. I’d like to encourage her more with reading aloud.|Me#At home we read for ten minutes every evening. Are there worksheets for that?|Ms Lindner#Yes, I’ll send them home on Friday.";
 /* Graphit (Entwurfs-Empfehlung) */
 "badge.here" = "Only here";
-"rec.title" = "New conversation";
-"rec.ring.running" = "RECORDING";
-"rec.live" = "Live transcript";
-"rec.close" = "Stop and save";
 "folders.hours" = "%d h";
 "folders.minutes" = "%d min";
 "search.recent" = "Recent searches";
@@ -209,3 +200,21 @@
 "me.export.speakersOff" = "Speakers off";
 "paywall.all" = "unlimited";
 "paywall.any" = "any";
+"rec.state.running" = "Recording";
+"rec.state.paused" = "Paused";
+"rec.state.preparing" = "Preparing";
+"rec.state.done" = "Done";
+"rec.state.failed" = "Not recording";
+"rec.lang.onDevice" = "%@ · on device";
+"rec.lang.audioOnly" = "%@ · audio only";
+"rec.level" = "Sound level";
+"rec.marks.one" = "1 moment marked";
+"rec.marks.n" = "%d moments marked";
+"rec.consentAsk" = "Has everyone involved agreed?";
+"transcript.who" = "Who?";
+"transcript.meta.speakers" = "Speakers: %d";
+"transcript.meta.speakersPlus" = "Speakers: %d + unknown";
+"folders.edit" = "Edit";
+"folders.done" = "Done";
+"folders.hoursMinutes" = "%d h %d min";
+"folders.rename" = "Rename folder";

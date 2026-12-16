@@ -24,10 +24,6 @@
 "home.left.one" = "Le queda 1 conversación gratis esta semana";
 "home.empty.title" = "Aún no hay conversaciones";
 "home.empty.body" = "Toque “Empezar a grabar”. La transcripción aparece al momento.";
-"rec.status.paused" = "EN PAUSA";
-"rec.status.preparing" = "PREPARANDO";
-"rec.status.done" = "LISTO";
-"rec.status.failed" = "SIN GRABACIÓN";
 "rec.discard" = "Descartar";
 "rec.discard.title" = "¿Descartar la grabación?";
 "rec.discard.confirm" = "Descartar y eliminar";
@@ -41,7 +37,6 @@
 "rec.noTranscript" = "Su iPhone no puede transcribir este idioma sin Internet. El audio se graba de todos modos. Otro idioma en Yo.";
 "rec.error.mic" = "Sin acceso al micrófono, Wortlaut no puede grabar. Permítalo en Ajustes.";
 "rec.error.start" = "No se pudo iniciar la grabación. Inténtelo de nuevo.";
-"rec.consentLine" = "Solo en este iPhone · ¿Están todos de acuerdo?";
 "transcript.tab.text" = "Transcripción";
 "transcript.tab.summary" = "Resumen";
 "transcript.tab.marked" = "Marcados";
@@ -188,10 +183,6 @@
 "demo.4.lines" = "Sra. Lindner#Lena trabaja muy concentrada en clase. Me gustaría animarla más a leer en voz alta.|Yo#En casa leemos diez minutos cada noche. ¿Hay fichas de ejercicios para eso?|Sra. Lindner#Sí, se las doy el viernes.";
 /* Graphit (Entwurfs-Empfehlung) */
 "badge.here" = "Solo aquí";
-"rec.title" = "Nueva conversación";
-"rec.ring.running" = "GRABANDO";
-"rec.live" = "Transcripción en directo";
-"rec.close" = "Detener y guardar";
 "folders.hours" = "%d h";
 "folders.minutes" = "%d min";
 "search.recent" = "Búsquedas recientes";
@@ -209,3 +200,21 @@
 "me.export.speakersOff" = "Hablantes desactivados";
 "paywall.all" = "sin límite";
 "paywall.any" = "libre";
+"rec.state.running" = "Grabando";
+"rec.state.paused" = "En pausa";
+"rec.state.preparing" = "Preparando";
+"rec.state.done" = "Listo";
+"rec.state.failed" = "Sin grabación";
+"rec.lang.onDevice" = "%@ · en el dispositivo";
+"rec.lang.audioOnly" = "%@ · solo audio";
+"rec.level" = "Nivel de sonido";
+"rec.marks.one" = "1 momento marcado";
+"rec.marks.n" = "%d momentos marcados";
+"rec.consentAsk" = "¿Están de acuerdo todas las personas presentes?";
+"transcript.who" = "¿Quién?";
+"transcript.meta.speakers" = "Hablantes: %d";
+"transcript.meta.speakersPlus" = "Hablantes: %d + desconocido";
+"folders.edit" = "Editar";
+"folders.done" = "Listo";
+"folders.hoursMinutes" = "%d h %d min";
+"folders.rename" = "Cambiar nombre de la carpeta";

@@ -24,10 +24,6 @@
 "home.left.one" = "Encore 1 conversation gratuite cette semaine";
 "home.empty.title" = "Aucune conversation";
 "home.empty.body" = "Touchez « Démarrer l’enregistrement ». La transcription s’affiche en direct.";
-"rec.status.paused" = "PAUSE";
-"rec.status.preparing" = "PRÉPARATION";
-"rec.status.done" = "TERMINÉ";
-"rec.status.failed" = "PAS D’ENREGISTREMENT";
 "rec.discard" = "Abandonner";
 "rec.discard.title" = "Abandonner l’enregistrement ?";
 "rec.discard.confirm" = "Abandonner et supprimer";
@@ -41,7 +37,6 @@
 "rec.noTranscript" = "Votre iPhone ne peut pas transcrire cette langue sans Internet. Le son est tout de même enregistré. Autre langue sous Moi.";
 "rec.error.mic" = "Sans accès au micro, Wortlaut ne peut pas enregistrer. Autorisez-le dans Réglages.";
 "rec.error.start" = "L’enregistrement n’a pas pu démarrer. Veuillez réessayer.";
-"rec.consentLine" = "Uniquement sur cet iPhone · Tout le monde est d’accord ?";
 "transcript.tab.text" = "Transcription";
 "transcript.tab.summary" = "Résumé";
 "transcript.tab.marked" = "Marqués";
@@ -188,10 +183,6 @@
 "demo.4.lines" = "Mme Lindner#Lena travaille de façon très concentrée en classe. J’aimerais l’encourager davantage à lire à voix haute.|Moi#À la maison, nous lisons dix minutes chaque soir. Y a-t-il des fiches d’exercices pour ça ?|Mme Lindner#Oui, je vous les donne vendredi.";
 /* Graphit (Entwurfs-Empfehlung) */
 "badge.here" = "Ici seulement";
-"rec.title" = "Nouvelle conversation";
-"rec.ring.running" = "EN COURS";
-"rec.live" = "Transcription en direct";
-"rec.close" = "Arrêter et enregistrer";
 "folders.hours" = "%d h";
 "folders.minutes" = "%d min";
 "search.recent" = "Recherches récentes";
@@ -209,3 +200,21 @@
 "me.export.speakersOff" = "Intervenants désactivés";
 "paywall.all" = "illimité";
 "paywall.any" = "libre";
+"rec.state.running" = "Enregistrement";
+"rec.state.paused" = "En pause";
+"rec.state.preparing" = "Préparation";
+"rec.state.done" = "Terminé";
+"rec.state.failed" = "Aucun enregistrement";
+"rec.lang.onDevice" = "%@ · sur l’appareil";
+"rec.lang.audioOnly" = "%@ · son uniquement";
+"rec.level" = "Niveau sonore";
+"rec.marks.one" = "1 passage marqué";
+"rec.marks.n" = "%d passages marqués";
+"rec.consentAsk" = "Toutes les personnes présentes sont-elles d’accord ?";
+"transcript.who" = "Qui ?";
+"transcript.meta.speakers" = "Intervenants : %d";
+"transcript.meta.speakersPlus" = "Intervenants : %d + inconnu";
+"folders.edit" = "Modifier";
+"folders.done" = "OK";
+"folders.hoursMinutes" = "%d h %d min";
+"folders.rename" = "Renommer le dossier";

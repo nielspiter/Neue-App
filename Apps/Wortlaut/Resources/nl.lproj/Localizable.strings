@@ -24,10 +24,6 @@
 "home.left.one" = "Deze week nog 1 gratis gesprek";
 "home.empty.title" = "Nog geen gesprek";
 "home.empty.body" = "Tik op “Opname starten”. De tekst wordt meteen meegeschreven.";
-"rec.status.paused" = "PAUZE";
-"rec.status.preparing" = "WORDT VOORBEREID";
-"rec.status.done" = "KLAAR";
-"rec.status.failed" = "GEEN OPNAME";
 "rec.discard" = "Weggooien";
 "rec.discard.title" = "Opname weggooien?";
 "rec.discard.confirm" = "Weggooien en verwijderen";
@@ -41,7 +37,6 @@
 "rec.noTranscript" = "Uw iPhone kan deze taal niet zonder internet uitschrijven. Het geluid wordt wel opgenomen. Een andere taal kiest u onder Ik.";
 "rec.error.mic" = "Zonder toegang tot de microfoon kan Wortlaut niet opnemen. Sta dit toe in Instellingen.";
 "rec.error.start" = "De opname kon niet worden gestart. Probeer het opnieuw.";
-"rec.consentLine" = "Alleen op deze iPhone · Iedereen akkoord?";
 "transcript.tab.text" = "Transcript";
 "transcript.tab.summary" = "Samenvatting";
 "transcript.tab.marked" = "Gemarkeerd";
@@ -188,10 +183,6 @@
 "demo.4.lines" = "Mevr. Lindner#Lena werkt in de les heel geconcentreerd. Bij hardop lezen zou ik haar graag meer aanmoedigen.|Ik#Thuis lezen we elke avond tien minuten. Zijn daar oefenbladen voor?|Mevr. Lindner#Ja, die geef ik u vrijdag mee.";
 /* Graphit (Entwurfs-Empfehlung) */
 "badge.here" = "Alleen hier";
-"rec.title" = "Nieuw gesprek";
-"rec.ring.running" = "LOOPT";
-"rec.live" = "Live-transcript";
-"rec.close" = "Stoppen en bewaren";
 "folders.hours" = "%d uur";
 "folders.minutes" = "%d min";
 "search.recent" = "Recent gezocht";
@@ -209,3 +200,21 @@
 "me.export.speakersOff" = "Sprekers uit";
 "paywall.all" = "alle";
 "paywall.any" = "onbeperkt";
+"rec.state.running" = "Neemt op";
+"rec.state.paused" = "Gepauzeerd";
+"rec.state.preparing" = "Voorbereiden";
+"rec.state.done" = "Klaar";
+"rec.state.failed" = "Geen opname";
+"rec.lang.onDevice" = "%@ · op het apparaat";
+"rec.lang.audioOnly" = "%@ · alleen geluid";
+"rec.level" = "Geluidsniveau";
+"rec.marks.one" = "1 moment gemarkeerd";
+"rec.marks.n" = "%d momenten gemarkeerd";
+"rec.consentAsk" = "Gaat iedereen die meedoet akkoord?";
+"transcript.who" = "Wie?";
+"transcript.meta.speakers" = "Sprekers: %d";
+"transcript.meta.speakersPlus" = "Sprekers: %d + onbekend";
+"folders.edit" = "Wijzig";
+"folders.done" = "Gereed";
+"folders.hoursMinutes" = "%d uur %d min";
+"folders.rename" = "Naam van map wijzigen";
