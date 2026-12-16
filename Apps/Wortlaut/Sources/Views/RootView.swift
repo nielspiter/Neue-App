@@ -119,8 +119,17 @@ struct RootView: View {
         let defaults = UserDefaults.standard
         if let start = defaults.string(forKey: "startTab") { tab = start }
         if defaults.bool(forKey: "shotRecord") { showRecorder = true }
-        guard defaults.bool(forKey: "seedDemo"), !Self.didSeed, conversations.isEmpty else { return }
+        guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
+        // Store-Fotos je Sprache: Beispieldaten in der Sprache der App neu anlegen, wenn sie in einer anderen Sprache vorliegen.
+        let language = AppLanguageChoice.effective
+        if !conversations.isEmpty {
+            guard defaults.string(forKey: "wortlaut.demoLanguage") != language else { return }
+            try? context.delete(model: Conversation.self)
+            try? context.delete(model: Folder.self)
+            try? context.save()
+        }
         Self.didSeed = true
+        defaults.set(language, forKey: "wortlaut.demoLanguage")
         let first = DemoData.seed(into: context)
         if defaults.bool(forKey: "openFirst"), let first { homePath = [first] }
     }
