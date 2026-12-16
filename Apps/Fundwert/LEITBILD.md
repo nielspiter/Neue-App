@@ -106,3 +106,24 @@ Flohmarkt-Urteil zum Standpreis, Bereich Möbel mit Herrichten-Rechnung, Mappe f
 - https://apps.apple.com/us/app/6520380757 (Curio) · https://chrome-stats.com/d/id6520380757 · https://appgoblin.info/apps/6520380757
 - https://screensdesign.com/discover/apps/curio-antique-identifier/
 - Konkurrenz-Erfassung 4.12.2026 (cznay1) und `docs/branche/funktionen/Fundwert.md`
+
+## 5. Abgleich mit den Video-Auswertungen (16.12.2026, Konto 1)
+
+Grundlage: `docs/leitbild/videos/Fundwert/` (cznay1): 31 Einzel-Auswertungen + `ZUSAMMENFASSUNG.md` (maschinell, Gemini; Stichproben gegen die
+Einzeldateien geprüft). Was sich gegenüber Abschnitt 2 ändert oder bestätigt:
+
+- **Bestätigt (AntiqSnap, Video 2):** Kernablauf 2 Tipps (Foto, „Zur Sammlung“); Auswertung mit 4 sichtbaren Schritten (ca. 15–20 s);
+  Ergebnis mit Wertspanne in Euro, Zustandsnote, „Ähnliche Antiquitäten“ mit Quelle (eBay/Etsy) und Link; Helfer-Chat mit Vorschlagsfragen und
+  Eingabezeile mit Kamera.
+- **Neu (AntiqSnap):** Rückfrage im Ergebnis „Ist der Referenzpreis plausibel? Ja/Nein“. Für uns brauchbar als rein lokale Rückmeldung
+  (nichts verlässt das iPhone), um falsche Spannen sichtbar zu machen.
+- **Nicht belegt:** Die Menüleiste mit schwebendem Kamera-Knopf ist in keinem Video zu sehen (nur in der Bildschirm-Sammlung, Abschnitt 2).
+  Curio (neuere Fassung, Video 4) hat gar keine Leiste: Startseite mit Kamera-Modul und Sammlungen, Zahnrad oben rechts. Unser Menü bleibt, weil es
+  die Bedienung trägt (Messlatte: Hauptaufgabe in wenigen Tipps), nicht weil das Leitbild es so hat.
+- **Bezahlseite (Curio, Videos 3/4):** direkt nach der Einführung vor dem ersten Scan, 3 Gratis-Scans, Jahr 39,99 $ oder Woche 4,99 $, kein Probezeitraum.
+  WorthPoint (Web): 29,99 $/Monat oder 305,90 $/Jahr, 7 Tage Test mit höchstens 7 Abfragen. Unsere Entscheidung bleibt: keine Bezahlseite vor dem
+  ersten Ergebnis, kein Wochenabo.
+- **Genauigkeit (Testerurteile):** Stil und Herkunft meist richtig; bei seltenen, wertvollen Stücken setzen die Apps Standardpreise an (z. B. unter
+  140 $ für ein Stück, das vergleichbar über 1.000 $ erzielt). Für uns bestätigt: bei hoher Seltenheit oder geringer Sicherheit Hinweis auf Fachleute
+  („Ein Gutachter lohnt sich“, schon gebaut) und nie eine scheinbar genaue Zahl.
+- **Einstellungen:** Sprache/Währung in keinem Video bei den Foto-Apps zu sehen; unsere Sprachauswahl (8 Sprachen) ist damit ein Vorsprung.
