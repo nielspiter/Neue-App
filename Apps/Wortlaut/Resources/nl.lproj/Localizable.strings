@@ -98,6 +98,7 @@
 "search.placeholder" = "Woord of naam";
 "search.clear" = "Zoekopdracht wissen";
 "search.places" = "%d plekken in %d gesprekken";
+"search.places.one" = "1 plek in 1 gesprek";
 "search.hits" = "%d resultaten";
 "search.none" = "Niets gevonden.";
 "search.hint" = "Doorzoekt alle transcripten op deze iPhone.";

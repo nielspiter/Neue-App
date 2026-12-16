@@ -52,7 +52,7 @@ final class Recorder {
 
     /// Nur für Bildschirmfotos (`-shotRecord YES`): zeigt eine laufende Beispiel-Aufnahme ohne Mikrofon.
     static func demo() -> Recorder {
-        let recorder = Recorder(languageCode: "de-DE")
+        let recorder = Recorder()
         let lines = T("demo.1.lines").split(separator: "|").map { line in
             String(line.split(separator: "#", maxSplits: 1).last ?? "")
         }

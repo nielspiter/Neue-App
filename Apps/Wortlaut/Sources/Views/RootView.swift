@@ -123,7 +123,11 @@ struct RootView: View {
         // Store-Fotos je Sprache: Beispieldaten in der Sprache der App neu anlegen, wenn sie in einer anderen Sprache vorliegen.
         let language = AppLanguageChoice.effective
         if !conversations.isEmpty {
-            guard defaults.string(forKey: "wortlaut.demoLanguage") != language else { return }
+            guard defaults.string(forKey: "wortlaut.demoLanguage") != language else {
+                // Beispieldaten passen schon: nur noch das neueste Gespräch öffnen.
+                if defaults.bool(forKey: "openFirst"), let first = conversations.first { homePath = [first] }
+                return
+            }
             // Einzeln löschen (Sammel-Löschen erreicht die schon geladenen Objekte nicht zuverlässig).
             for item in (try? context.fetch(FetchDescriptor<Conversation>())) ?? [] { context.delete(item) }
             for item in (try? context.fetch(FetchDescriptor<Folder>())) ?? [] { context.delete(item) }

@@ -97,7 +97,7 @@ struct SearchView: View {
     @ViewBuilder
     private var statusLine: some View {
         if !hits.isEmpty {
-            Text(T("search.places", hits.count, groups.count))
+            Text(hits.count == 1 ? T("search.places.one") : T("search.places", hits.count, groups.count))
                 .font(AppRecipe.Typo.gantari(22, .semibold, relativeTo: .title2))
                 .foregroundStyle(P.ink)
                 .padding(.top, 4)

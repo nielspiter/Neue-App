@@ -98,6 +98,7 @@
 "search.placeholder" = "Słowo lub imię";
 "search.clear" = "Wyczyść wyszukiwanie";
 "search.places" = "Miejsca: %d w rozmowach: %d";
+"search.places.one" = "1 miejsce w 1 rozmowie";
 "search.hits" = "Wyniki: %d";
 "search.none" = "Nic nie znaleziono.";
 "search.hint" = "Przeszukuje wszystkie transkrypcje na tym iPhonie.";

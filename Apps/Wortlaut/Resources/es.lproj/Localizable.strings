@@ -1,5 +1,5 @@
 /* Textos de la app Wortlaut. */
-"tab.home" = "Conversaciones";
+"tab.home" = "Charlas";
 "tab.folders" = "Carpetas";
 "tab.record" = "Grabar";
 "tab.search" = "Buscar";
@@ -98,6 +98,7 @@
 "search.placeholder" = "Palabra o nombre";
 "search.clear" = "Borrar búsqueda";
 "search.places" = "%d pasajes en %d conversaciones";
+"search.places.one" = "1 pasaje en 1 conversación";
 "search.hits" = "%d resultados";
 "search.none" = "No se encontró nada.";
 "search.hint" = "Busca en todas las transcripciones de este iPhone.";

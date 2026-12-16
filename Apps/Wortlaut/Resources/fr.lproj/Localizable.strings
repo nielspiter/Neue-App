@@ -98,6 +98,7 @@
 "search.placeholder" = "Mot ou nom";
 "search.clear" = "Effacer la recherche";
 "search.places" = "%d passages dans %d conversations";
+"search.places.one" = "1 passage dans 1 conversation";
 "search.hits" = "%d résultats";
 "search.none" = "Aucun résultat.";
 "search.hint" = "Recherche dans toutes les transcriptions de cet iPhone.";
