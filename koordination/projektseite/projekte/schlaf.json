@@ -16,7 +16,7 @@
  },
  "zustaendig": "Konto 1 (Besitzer ab 16.12. 11:00), Konto 2 unterstützt",
  "ampel": "gruen",
- "fortschritt": 70,
+ "fortschritt": 72,
  "stand": "Design nach Projektstandard (hell, Bernstein) gebaut und auf Bildschirmfotos geprüft; Name Tintono. TestFlight wartet nur auf den App-Eintrag bei Apple (Frage schlaf-appstore-eintrag).",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen nach Leitbild (ohne Messung) gebaut; Compiler-Prüfung läuft.",
@@ -130,9 +130,9 @@
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "App-Store-Seite aus Suchauszügen ausgewertet (Seite hier gesperrt, Teile „vermutet“).",
+   "status": "laeuft",
+   "datum": "2026-12-16",
+   "ergebnis": "Store-Texte in 8 Sprachen fertig (STORE.md); Bildschirmfotos je Sprache folgen.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/LEITBILD.md",
    "stunden": 1,
    "stunden_ist": 1
@@ -389,9 +389,9 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-16",
+   "ergebnis": "Store-Texte in 8 Sprachen fertig (STORE.md); Bildschirmfotos je Sprache folgen.",
    "link": "",
    "stunden": 6
   },
@@ -419,9 +419,9 @@
    "nr": 29,
    "phase": "Veröffentlichung",
    "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-16",
+   "ergebnis": "Store-Texte in 8 Sprachen fertig (STORE.md); Bildschirmfotos je Sprache folgen.",
    "link": "",
    "stunden": 0
   },
@@ -509,8 +509,10 @@
   },
   {
    "titel": "Hürde: Wecker-Zuverlässigkeit im Store-Text, AlarmKit prüfen",
-   "status": "offen",
-   "phase": "Veröffentlichung"
+   "status": "laeuft",
+   "phase": "Veröffentlichung",
+   "datum": "2026-12-16",
+   "ergebnis": "Store-Texte in 8 Sprachen fertig (STORE.md); Bildschirmfotos je Sprache folgen."
   },
   {
    "titel": "Design-Abstimmung mit Astra (Runde 1 blind + Astra-Entwürfe), Platz 1 einbauen",
@@ -535,6 +537,14 @@
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "App-Store-Texte Tintono (8 Sprachen)",
+   "art": "Texte",
+   "version": "1.0",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/STORE.md",
+   "beschreibung": "Name, Untertitel, Werbetext, Beschreibung, Stichwörter, Kategorie, Datenschutz"
+  },
   {
    "titel": "Bildschirmfotos Tintono (Bernstein, 8 Sprachen)",
    "art": "Bildschirme",
@@ -609,6 +619,10 @@
  "verlauf": [
   {
    "datum": "2026-12-16",
+   "text": "App-Store-Texte in 8 Sprachen geschrieben."
+  },
+  {
+   "datum": "2026-12-16",
    "text": "Bildschirmfotos der Bernstein-Fassung geprüft; kleine Korrektur (Systemmeldung auf Fotos)."
   },
   {
@@ -642,7 +656,7 @@
    "url": "https://github.com/nielspiter/Neue-App/tree/claude/schlaf-leitbild"
   }
  ],
- "aktualisiert": "2026-12-16 13:30",
+ "aktualisiert": "2026-12-16 14:40",
  "von": "1 App-Programmierung › Schlaf-Tagebuch (Konto 1)",
  "besitzer": "Konto 1"
 }
