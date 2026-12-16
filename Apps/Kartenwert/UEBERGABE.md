@@ -1,5 +1,13 @@
 # Kartenwert – Übergabe (Stand 14.12.2026 ca. 17:50 Wien, Konto 2 Teil 3, Übernahme bis Mi 16.12. 9:00 Wien)
 
+**Konto 1 = Besitzer ab 16.12. 11:00 Wien (Auftrag „PAUSE BEENDET“), Stand 16.12. ca. 13:00 Wien – START HIER:**
+- TestFlight 49783483259 grün (Stand 92ee1eb1, noch rot).
+- **Akzent Kobaltblau #2F5BEA** statt Rot (Design-Standard; Annahme in entscheidungen/kartenwert.md, Stilregister), App-Symbol blau
+  (`marke/astra/logo-a-valtago-kobalt.svg` → `AppIcon/icon.png`), Commit 54e2bdf7. Prüflauf 49783708498: App-Bau bekam 33 min keinen Mac-Rechner
+  und wurde abgebrochen → neu gestartet (rerun). Bei Grün: TestFlight.
+- Astra weiter **ohne Guthaben** (HTTP 429, Lauf 49783731176, 16.12.). Astra-Runde für Design/Akzent nachholen, sobald Guthaben da ist.
+- Danach: Bildschirme mit Blau nachbauen (`entwuerfe/v2/ist3/`), Claude-Blindtest Runde 3, Entwurfs-Frage `kartenwert-entwuerfe-v2.json`.
+
 **Konto 1, 14.12. ca. 20:15 Wien (Wecker, Konto 2 seit > 2 h ohne Commit):** Prüflauf 49327906086 (neues Aussehen Grading-Etikett) ist **grün**;
 TestFlight-Lauf 49369943594 **grün** (neue Testversion hochgeladen). Sonst nichts geändert.
 
