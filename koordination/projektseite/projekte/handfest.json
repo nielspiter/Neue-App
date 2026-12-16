@@ -296,7 +296,7 @@
    "titel": "Nachbesserung bei 30/45/75 Videos: Funktionen, Bedienwege, Designvorlagen, Platz 1 erneut prüfen (Claude + Astra, bis 3 Runden)",
    "status": "laeuft",
    "datum": "2026-12-16",
-   "ergebnis": "Bei 46 Videos: Abgleich fertig, 6 von 10 Verbesserungen gebaut (Mail, Bezahlt, XRechnung je Kunde, Nummernschutz, Zahlcode, Kontakte); Astra-Gegenprüfung offen.",
+   "ergebnis": "Bei 46 Videos: Abgleich fertig, 7 von 10 Verbesserungen gebaut; offen Storno, CSV, ZUGFeRD und Astra-Gegenprüfung.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/nachbesserung-46-videos.md",
    "stunden": 4
   },
@@ -633,6 +633,14 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Testversion 1.0.0 (8) auf TestFlight",
+   "art": "Testversion",
+   "version": "1.0.0 (8)",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49916261209",
+   "beschreibung": "Neu: Mitteilung am Fälligkeitstag (in „Mehr“ einschaltbar)."
+  },
+  {
    "titel": "Testversion 1.0.0 (7) auf TestFlight",
    "art": "Testversion",
    "version": "1.0.0 (7)",
@@ -792,6 +800,10 @@
  "verlauf": [
   {
    "datum": "2026-12-16",
+   "text": "Mitteilung bei Fälligkeit; Testversion 1.0.0 (8)."
+  },
+  {
+   "datum": "2026-12-16",
    "text": "Zahlcode auf der Rechnung, Kunden aus Kontakten; Testversion 1.0.0 (7)."
   },
   {
@@ -863,7 +875,7 @@
   "Apps/Handfest/UEBERGABE.md",
   "koordination/entscheidungen/handfest.md"
  ],
- "aktualisiert": "2026-12-16T21:35:00Z",
+ "aktualisiert": "2026-12-16T22:25:00Z",
  "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
  "besitzer": {
   "konto": "Konto 2",
