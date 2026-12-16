@@ -2,6 +2,7 @@
 
 Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben. Nur Information, nie ein Grund zu warten.
 
+- 2026-12-16 20:40 · Konto 1 · Stündlicher Wecker (Dauerregel 23:40: Nachbesserung bei 45 Videos) · Abgleich mit 46 Videos, 3 Verbesserungen gebaut, Build 5 im Prüflauf.
 - 2026-12-16 19:15 · Konto 1 · Stündlicher Wecker · Bildschirmfotos v2 (16 Stück) erstellt und im Repo (Lauf 49860449324).
 - 2026-12-16 14:50 · Konto 1 · Wecker nach der Pause („Ab Mi 11:00 Hauptarbeit Konto 1“) · Store-Texte gegengelesen; E-Rechnung mit Prüfprogramm geprüft, Fehler BR-CO-26 behoben; Build 4 grün; TestFlight 1.0.0 (4) hochgeladen (Run 49812115775).
 - 2026-12-14 23:50 · Konto 2 · Wecker-Runde, Aufträge 23:25/23:35 (Projektstandard Design) · Name Metriva nach blinder Abstimmung übernommen; Akzent Limette reserviert; App auf leichten Standard umgestellt (Theme, Bildschirme, Name).

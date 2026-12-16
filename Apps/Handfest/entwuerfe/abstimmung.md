@@ -92,3 +92,13 @@ Offen für den Bau: Leiste Farben einheitlich (Schwarz = im Ziel, Rot = überfä
 Claude-Prüfer C 21 · A 16 · B 10 → **C gewinnt (42 : 38)**. Beide wollten Skalenstriche/größere Gelenke → C2 (`c2-faltmass-linie.svg`) eingebaut
 in `Resources/Assets.xcassets/AppIcon.appiconset/icon.png`. A2 (Astras Verbesserungen an A) bleibt als Ersatz.
 Hinweis: Limette ist im Stilregister auch bei Satzbuch (21:53) eingetragen → an Steuerung gemeldet; Annahme: Metriva bleibt Limette.
+
+## Nachbesserung bei 46 Videos (16.12.2026, Konto 1, SOLL.md Nachtrag 23:40 Nr. 2)
+Abgleich App ↔ Bildschirm-Katalog (docs/leitbild/videos/Handfest/BILDSCHIRME.md, 46 Videos): `nachbesserung-46-videos.md` (63 Zeilen, Tipp-Zählung, 10 Verbesserungen).
+Umgesetzt (Build 5):
+1. Gesendete Rechnungsnummern werden nie wieder vergeben, auch nach Löschen (Klage über das Leitbild, V20) – `BillingData.usedNumbers`.
+2. „Als bezahlt markieren“ oben in der Rechnung und per langem Druck in der Liste (Zahlung 3 Tipps + Scrollen → 2 Tipps).
+3. XRechnung je Rechnung, Vorschlag nach Kunde (Firma/Behörde an, Privatkunde aus) statt eines Schalters für alle – Privatkunden werden nicht mehr nach der Käuferreferenz gefragt.
+Als Nächstes: direkt per Mail senden mit Kundenadresse und automatisch „gesendet“ (Rechnung 12 → 9 Tipps), bekannte Kunden zuerst.
+Bestätigt mit 46 Videos (unverändert, Begründung in nachbesserung-46-videos.md Abschnitt 4): Menüleiste, Angebot → Rechnung mit einem Knopf, Abschlag, Prüfliste, Daten nur auf dem iPhone.
+Astra-Gegenprüfung dieser Nachbesserung: noch offen (nächste Runde, docs/qualitaet/gegenlesen).
