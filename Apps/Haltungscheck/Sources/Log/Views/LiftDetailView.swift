@@ -98,12 +98,59 @@ struct LiftDetailView: View {
                 }
             }
         }
+        if !lift.isCustom, let howTo = ExerciseHowTo.forLift(liftID) {
+            howToCard(howTo)
+        }
         if lift.technique != nil {
             Button { page = .technique } label: {
                 Label(T("liftpage.technique.hint"), systemImage: "figure.strengthtraining.functional")
             }
             .buttonStyle(.secondary)
         }
+    }
+
+    /// Karte „So geht's“: nummerierte Schritte, häufiger Fehler, Sicherheitshinweis nur wo vorhanden (SOLL.md 6b).
+    private func howToCard(_ howTo: ExerciseHowTo) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                Label(T("liftpage.howto.title"), systemImage: "list.number")
+                    .font(Brand.font(.headline))
+                ForEach(Array(howTo.steps.enumerated()), id: \.offset) { index, step in
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(verbatim: "\(index + 1).")
+                            .font(Brand.font(.subheadline, weight: .bold))
+                            .monospacedDigit()
+                            .foregroundStyle(Brand.accentText)
+                        Text(step)
+                            .font(Brand.font(.subheadline))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                if let mistake = howTo.mistake {
+                    howToNote(title: T("liftpage.howto.mistake"), text: mistake, systemImage: "xmark.circle", tint: .orange)
+                }
+                if let safety = howTo.safety {
+                    howToNote(title: T("liftpage.howto.safety"), text: safety, systemImage: "exclamationmark.triangle", tint: .red)
+                }
+            }
+        }
+    }
+
+    private func howToNote(title: String, text: String, systemImage: String, tint: Color) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: systemImage)
+                .foregroundStyle(tint)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(Brand.font(.subheadline, weight: .bold))
+                Text(text)
+                    .font(Brand.font(.subheadline))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Verlauf

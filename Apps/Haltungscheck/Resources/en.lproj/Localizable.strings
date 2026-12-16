@@ -506,6 +506,9 @@
 "liftpage.tech.unavailable" = "No technique check for this exercise yet";
 "liftpage.tech.video" = "Videos are analysed only on your iPhone and are always free.";
 "liftpage.technique.hint" = "Check technique for this exercise";
+"liftpage.howto.title" = "How to do it";
+"liftpage.howto.mistake" = "Common mistake";
+"liftpage.howto.safety" = "Caution";
 "liftpage.title" = "Section";
 "lifts.used" = "already trained";
 "limit.lifts.msg" = "You can create %d custom exercises for free. More come with a subscription (under Me). All library exercises stay free.";

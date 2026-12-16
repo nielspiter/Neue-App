@@ -506,6 +506,9 @@
 "liftpage.tech.unavailable" = "Nog geen techniekcheck voor deze oefening";
 "liftpage.tech.video" = "Video’s worden alleen op je iPhone geanalyseerd en zijn altijd gratis.";
 "liftpage.technique.hint" = "Techniek checken voor deze oefening";
+"liftpage.howto.title" = "Zo doe je het";
+"liftpage.howto.mistake" = "Veelgemaakte fout";
+"liftpage.howto.safety" = "Let op";
 "liftpage.title" = "Onderdeel";
 "lifts.used" = "al getraind";
 "limit.lifts.msg" = "Je kunt gratis %d eigen oefeningen maken. Meer krijg je met een abonnement (onder Ik). Alle oefeningen uit de bibliotheek blijven gratis.";

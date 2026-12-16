@@ -506,6 +506,9 @@
 "liftpage.tech.unavailable" = "Pas encore de vérification technique pour cet exercice";
 "liftpage.tech.video" = "Les vidéos sont analysées uniquement sur ton iPhone et sont toujours gratuites.";
 "liftpage.technique.hint" = "Vérifier la technique de cet exercice";
+"liftpage.howto.title" = "Comment faire";
+"liftpage.howto.mistake" = "Erreur fréquente";
+"liftpage.howto.safety" = "Attention";
 "liftpage.title" = "Section";
 "lifts.used" = "déjà pratiqués";
 "limit.lifts.msg" = "Tu peux créer %d exercices personnalisés gratuitement. Davantage avec un abonnement (sous Moi). Tous les exercices de la bibliothèque restent gratuits.";

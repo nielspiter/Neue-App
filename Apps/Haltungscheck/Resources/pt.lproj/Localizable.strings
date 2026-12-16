@@ -506,6 +506,9 @@
 "liftpage.tech.unavailable" = "Ainda não há verificação de técnica para este exercício";
 "liftpage.tech.video" = "Os vídeos só são analisados no teu iPhone e são sempre grátis.";
 "liftpage.technique.hint" = "Verificar a técnica deste exercício";
+"liftpage.howto.title" = "Como fazer";
+"liftpage.howto.mistake" = "Erro comum";
+"liftpage.howto.safety" = "Atenção";
 "liftpage.title" = "Secção";
 "lifts.used" = "já treinado";
 "limit.lifts.msg" = "Podes criar %d exercícios personalizados grátis. Mais com uma subscrição (em Eu). Todos os exercícios da biblioteca continuam grátis.";

@@ -506,6 +506,9 @@
 "liftpage.tech.unavailable" = "Dla tego ćwiczenia nie ma jeszcze sprawdzania techniki";
 "liftpage.tech.video" = "Filmy są analizowane tylko na twoim iPhonie i zawsze za darmo.";
 "liftpage.technique.hint" = "Sprawdź technikę w tym ćwiczeniu";
+"liftpage.howto.title" = "Jak to zrobić";
+"liftpage.howto.mistake" = "Częsty błąd";
+"liftpage.howto.safety" = "Uwaga";
 "liftpage.title" = "Sekcja";
 "lifts.used" = "już trenowane";
 "limit.lifts.msg" = "Limit darmowych własnych ćwiczeń: %d. Więcej w subskrypcji (w zakładce Ja). Wszystkie ćwiczenia z biblioteki pozostają za darmo.";

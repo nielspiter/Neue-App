@@ -506,6 +506,9 @@
 "liftpage.tech.unavailable" = "Per questo esercizio non c'è ancora un controllo della tecnica";
 "liftpage.tech.video" = "I video vengono analizzati solo sul tuo iPhone e sono sempre gratis.";
 "liftpage.technique.hint" = "Controlla la tecnica di questo esercizio";
+"liftpage.howto.title" = "Come si fa";
+"liftpage.howto.mistake" = "Errore comune";
+"liftpage.howto.safety" = "Attenzione";
 "liftpage.title" = "Sezione";
 "lifts.used" = "già allenato";
 "limit.lifts.msg" = "Puoi creare gratis %d esercizi personalizzati. Altri sono inclusi nell'abbonamento (in Io). Tutti gli esercizi della libreria restano gratis.";

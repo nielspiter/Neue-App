@@ -506,6 +506,9 @@
 "liftpage.tech.unavailable" = "Für diese Übung noch keine Technik-Prüfung";
 "liftpage.tech.video" = "Videos werden nur auf dem iPhone ausgewertet und sind immer gratis.";
 "liftpage.technique.hint" = "Technik dieser Übung prüfen";
+"liftpage.howto.title" = "So geht's";
+"liftpage.howto.mistake" = "Häufiger Fehler";
+"liftpage.howto.safety" = "Achtung";
 "liftpage.title" = "Bereich";
 "lifts.used" = "schon trainiert";
 "limit.lifts.msg" = "Gratis kannst du %d eigene Übungen anlegen. Mehr gibt es mit dem Abo (unter Ich). Alle Grundübungen bleiben gratis.";
