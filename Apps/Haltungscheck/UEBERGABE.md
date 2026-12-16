@@ -1,5 +1,8 @@
 # Übergabe: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck)
 
+## Stand 17.12.2026 ca. 01:30 Wien (Konto 1)
+- Übungsanleitungen (Resources/*/Instructions.strings, Quelle tools/howto/, ExerciseHowTo.swift), gegengelesen. Prüflauf 49932182115 grün. Noch nicht auf TestFlight.
+
 ## Stand 16.12.2026 ca. 23:40 Wien (Konto 1)
 - **TestFlight 8** (49919342193): Statistik-Schalter, Körpermaße; Store-Texte ergänzt.
 
