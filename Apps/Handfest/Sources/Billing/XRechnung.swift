@@ -62,6 +62,10 @@ enum XRechnungCII {
         x.open("ram:ApplicableHeaderTradeAgreement")
         x.leaf("ram:BuyerReference", doc.buyerReference)
         x.open("ram:SellerTradeParty")
+        // BR-CO-26: Ohne USt-IdNr. (z. B. Kleinunternehmer) braucht der Verkäufer eine Kennung (BT-29); genommen wird die Steuernummer.
+        if seller.vatID.isEmpty {
+            x.leaf("ram:ID", seller.taxNumber.isEmpty ? seller.name : seller.taxNumber)
+        }
         x.leaf("ram:Name", seller.name)
         x.open("ram:DefinedTradeContact")
         x.leaf("ram:PersonName", seller.contactPerson)
