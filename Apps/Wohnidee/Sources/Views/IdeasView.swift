@@ -61,13 +61,14 @@ struct IdeasView: View {
     /// Hervorgehobener Kasten des aktiven Raums; tippen öffnet den Raum.
     private func activeBox(_ room: SavedRoom, _ proposal: InteriorProposal) -> some View {
         Button { onOpen(room) } label: {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
+                // Großes Raumbild oben (Blindtest 16.12.: Hero-Bild statt kleinem Vorschaubild).
+                Color.clear
+                    .frame(maxWidth: .infinity).frame(height: 190)
+                    .overlay { RoomThumb(room: room) }
+                    .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius - 6, style: .continuous))
+                    .accessibilityHidden(true)
                 HStack(alignment: .top, spacing: 12) {
-                    Color.clear
-                        .frame(width: 112, height: 84)
-                        .overlay { RoomThumb(room: room) }
-                        .clipped()
-                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         SectionLabel(T("ideas.active.label", room.style?.title ?? proposal.styleTitle))
                         Text(room.name)
@@ -127,8 +128,8 @@ struct IdeasView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(change.priceText)
-                    .font(Grundriss.figure)
-                    .foregroundStyle(Grundriss.ink)
+                    .font(Grundriss.note)
+                    .foregroundStyle(Grundriss.mute)
             } else {
                 Text(Grundriss.number(room.stepCount))
                     .font(Grundriss.bigFigure)
