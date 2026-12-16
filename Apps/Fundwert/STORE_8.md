@@ -487,3 +487,12 @@ PREMIUM
 • Subskrypcja odnawia się automatycznie, jeśli nie anulujesz jej co najmniej 24 godziny przed końcem okresu. Anulowanie: Ustawienia iPhone’a, twoje imię i nazwisko, Subskrypcje. Płatność jest pobierana z twojego konta Apple.
 • Warunki użytkowania: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 • Polityka prywatności: https://nielspiter.github.io/Neue-App/fundwert/privacy.html
+
+## Bildschirmfotos je Sprache: Plan (Konto 1, 16.12.2026)
+
+- Technik: `scripts/screenshots.sh` startet immer mit `-AppleLanguages (de)`; die App-Texte lassen sich je Bild über das eigene Startargument
+  `-fundwert.language <fr|es|…>` umschalten (UserDefaults-Argument, `FundLanguage`). Kern-Seiten (Bezahlseite, Zustimmung) bleiben dabei deutsch → für den
+  Store nur App-eigene Bildschirme nehmen (Start, Ergebnis, Sammlung, Fragen, Profil-Karte ist Kern → weglassen).
+- Hürde: Die Beispieldaten (`Resources/DemoFind.json`, `DemoPiece.json`, Sammlungs-Demo) sind deutsch. Ein französisches Store-Bild mit deutschem
+  Ergebnistext geht nicht. Nötig: Beispieldaten je Sprache (z. B. `DemoFind.<lang>.json`), Auswahl nach `FundLanguage.effective`.
+- Lauf erst, wenn die Mac-Warteschlange frei ist (Stau-Regel), dann eine Zeile je Sprache in `screenshots.txt` und Commit mit `[fotos:…]`.
