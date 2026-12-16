@@ -1,1 +1,2 @@
 "CFBundleDisplayName" = "Tintono";
+"NSAlarmKitUsageDescription" = "Tintono règle votre réveil comme réveil système pour qu’il sonne même si l’app est fermée.";

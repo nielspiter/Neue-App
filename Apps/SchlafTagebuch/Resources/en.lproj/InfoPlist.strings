@@ -1,1 +1,2 @@
 "CFBundleDisplayName" = "Tintono";
+"NSAlarmKitUsageDescription" = "Tintono sets your alarm as a system alarm so it rings even when the app is closed.";

@@ -1,1 +1,2 @@
 "CFBundleDisplayName" = "Tintono";
+"NSAlarmKitUsageDescription" = "Tintono zet je wekker als systeemwekker, zodat hij ook gaat als de app gesloten is.";

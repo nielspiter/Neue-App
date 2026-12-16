@@ -1,1 +1,2 @@
 "CFBundleDisplayName" = "Tintono";
+"NSAlarmKitUsageDescription" = "Tintono programa tu alarma como alarma del sistema para que suene aunque la app esté cerrada.";

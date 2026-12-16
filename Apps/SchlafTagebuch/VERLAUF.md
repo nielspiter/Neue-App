@@ -24,3 +24,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste unten
 - 16.12.2026 15:00 · Konto 1 · (Fortsetzung) · Verlauf-Foto neu (korrekt); abgeschnittene Achsen-Beschriftung „0…“ im Verlauf behoben; Prüflauf.
 - 16.12.2026 15:30 · Konto 1 · (Fortsetzung) · Prüflauf 49815488412 grün (Achsen-Fix); Übergabe nachgezogen.
 - 16.12.2026 16:35 · Konto 1 · (Wecker) · „Ich“ zeigt beim laufenden Abo Plan und Verlängerungs-/Enddatum (StoreKit), 4 Texte in 8 Sprachen; Prüflauf.
+- 16.12.2026 18:35 · Konto 1 · (Wecker) · System-Wecker (AlarmKit, ab iOS 26) als Sicherung 1 Min. nach der Weckzeit, wird bei Aufstehen/Schlummern gelöscht; Freigabetext in 8 Sprachen; Prüflauf.

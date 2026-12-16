@@ -1,1 +1,2 @@
 "CFBundleDisplayName" = "Tintono";
+"NSAlarmKitUsageDescription" = "O Tintono define o alarme como alarme do sistema para que toque mesmo com a app fechada.";

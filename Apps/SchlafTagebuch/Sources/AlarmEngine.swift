@@ -20,7 +20,7 @@ enum AlarmSettings {
 
 /// Der Wecker. Solange die Nacht läuft, bleibt die App mit einem stillen Ton wach (Hintergrund-Audio); im Fenster
 /// beginnt der eigene Glockenton leise und wird bis zur Weckzeit voll laut. Als Sicherung plant die App zusätzlich
-/// Mitteilungen mit Ton zur Weckzeit, falls die App beendet wurde.
+/// Mitteilungen mit Ton zur Weckzeit und ab iOS 26 einen System-Wecker (SystemAlarm), falls die App beendet wurde.
 @MainActor
 @Observable
 final class AlarmEngine {
@@ -156,11 +156,19 @@ final class AlarmEngine {
                                                 trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
             center.add(request)
         }
+        #if canImport(AlarmKit)
+        if #available(iOS 26.0, *) {
+            Task { await SystemAlarm.schedule(at: alarm.addingTimeInterval(60)) }
+        }
+        #endif
     }
 
     static func cancelBackup() {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: backupIDs)
         center.removeDeliveredNotifications(withIdentifiers: backupIDs)
+        #if canImport(AlarmKit)
+        if #available(iOS 26.0, *) { SystemAlarm.cancel() }
+        #endif
     }
 }

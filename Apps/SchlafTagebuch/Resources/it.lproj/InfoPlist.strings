@@ -1,1 +1,2 @@
 "CFBundleDisplayName" = "Tintono";
+"NSAlarmKitUsageDescription" = "Tintono imposta la sveglia come sveglia di sistema, così suona anche ad app chiusa.";
