@@ -29,7 +29,7 @@ struct InboxView: View {
                             .listRowInsets(EdgeInsets(top: 8, leading: edge, bottom: 0, trailing: edge))
                     }
                     sign(open)
-                        .listRowInsets(EdgeInsets(top: 16, leading: edge, bottom: 8, trailing: edge))
+                        .listRowInsets(EdgeInsets(top: 24, leading: edge, bottom: 8, trailing: edge))
                 }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -41,8 +41,8 @@ struct InboxView: View {
                         .listRowSeparator(.hidden)
                 } else {
                     WegRule()
-                        .padding(.top, 16)
-                        .padding(.bottom, 20)
+                        .padding(.top, 24)
+                        .padding(.bottom, 32)
                         .listRowInsets(EdgeInsets(top: 0, leading: edge, bottom: 0, trailing: edge))
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
@@ -62,6 +62,12 @@ struct InboxView: View {
                                 Button { classify(trip, .business) } label: { Text(T("purpose.business")) }
                                     .tint(W.ac)
                             }
+                    }
+                    if !swipeHintSeen {
+                        swipeHint
+                            .listRowInsets(EdgeInsets(top: 0, leading: edge, bottom: 0, trailing: edge))
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
                     }
                 }
                 if let error = store.lastError {
@@ -151,11 +157,27 @@ struct InboxView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.top, 24)
-            autoStatus
-                .padding(.top, 8)
+            .padding(.top, 32)
+            // Ruhiger Kopf: die Automatik-Zeile nur, wenn nichts offen ist oder sie Aufmerksamkeit braucht.
+            if showsAutoStatus(openCount: open.count) {
+                autoStatus
+                    .padding(.top, 16)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var autoState: AutoLine {
+        Rules.autoLine(enabled: tracker.enabled, isOn: tracker.isOn, driving: tracker.isDriving, trips: store.trips)
+    }
+
+    /// Automatik-Zeile: bei leerem Eingang immer, sonst nur bei fehlendem Standort oder laufender Erkennung.
+    private func showsAutoStatus(openCount: Int) -> Bool {
+        if openCount == 0 { return true }
+        switch autoState {
+        case .blocked, .driving: return true
+        default: return false
+        }
     }
 
     /// Fristzeile in der Randspalte: Tag der nächsten Frist links, Doppelfalz, rechts Frist in Worten.
@@ -194,8 +216,7 @@ struct InboxView: View {
 
     /// Kleine Statuszeile „Automatik an · zuletzt 08:41“ bzw. „aus · einschalten“; Tippen führt zu Mehr.
     private var autoStatus: some View {
-        let state: AutoLine = Rules.autoLine(enabled: tracker.enabled, isOn: tracker.isOn,
-                                             driving: tracker.isDriving, trips: store.trips)
+        let state: AutoLine = autoState
         let text: String
         let dot: Color
         switch state {
@@ -261,24 +282,22 @@ struct InboxView: View {
         let basis = store.suggestionBasis(for: trip)
         let question = T("inbox.ask", T(suggestion.purpose.titleKey))
         return Button { sheet = .edit(trip) } label: {
-            MarginRow(bottom: last ? 8 : 24) {
-                VStack(alignment: .leading, spacing: 2) {
+            MarginRow(bottom: last ? 8 : 32) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(trip.start.dayMonth).weg(.body).monospacedDigit().foregroundStyle(W.fg)
                     Text(trip.distance > 0 ? trip.distance.kmShort + " " + T("unit.km") : "–")
                         .weg(.body).monospacedDigit().foregroundStyle(W.mute)
                 }
             } content: {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(TripText.destination(trip)).weg(.bodyStrong).foregroundStyle(W.fg)
-                        .lineLimit(2)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
                     Text(question + " · " + BasisText.short(basis)).weg(.body).foregroundStyle(W.mute)
                         .lineLimit(2)
-                    if trip.origin == .automatic {
-                        Text(trip.start.timeShort + " · " + T("trip.origin.auto")).weg(.note).foregroundStyle(W.mute)
-                    }
                     if highlighted {
                         HStack(spacing: 6) {
-                            Circle().fill(W.ac2).frame(width: 9, height: 9)
+                            Circle().fill(W.ac2).frame(width: 8, height: 8)
                             Text(DueText.cell(days)).weg(.body).foregroundStyle(W.fg)
                         }
                         .padding(.top, 4)
@@ -289,7 +308,19 @@ struct InboxView: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .accessibilityValue(trip.origin == .automatic ? trip.start.timeShort + " · " + T("trip.origin.auto") : "")
         .accessibilityHint(T("inbox.row.hint"))
+    }
+
+    /// Wisch-Hinweis als eine ruhige Zeile unter der Liste, nur bis zum ersten Wischen.
+    private var swipeHint: some View {
+        Text(T("inbox.swipe.right") + "   " + T("inbox.swipe.left"))
+            .weg(.note)
+            .foregroundStyle(W.mute)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 8)
+            .padding(.bottom, 16)
     }
 
     private var emptyRow: some View {
@@ -310,15 +341,7 @@ struct InboxView: View {
     /// Unten: schwarzer Hauptknopf „4 Fahrten prüfen“ (öffnet das Einordnen, das Fahrt für Fahrt weitergeht),
     /// darunter „Alle … bestätigen“ als heller Nebenknopf (mit Rückgängig).
     private func bottomBar(_ open: [Trip], edge: CGFloat) -> some View {
-        VStack(spacing: 8) {
-            if !swipeHintSeen {
-                HStack {
-                    Text(T("inbox.swipe.right")).weg(.note)
-                    Spacer(minLength: 8)
-                    Text(T("inbox.swipe.left")).weg(.note).multilineTextAlignment(.trailing)
-                }
-                .foregroundStyle(W.mute)
-            }
+        VStack(spacing: 4) {
             let split = store.confirmable
             let ready = split.ready.count
             let waiting = split.incomplete.count
@@ -336,27 +359,26 @@ struct InboxView: View {
                 confirmedCount = result.staged
                 if result.staged > 0 { Haptics.success() }
             } label: {
+                // Nebenaktion leicht: nur Text in der Akzentfarbe, ohne Fläche und Rahmen.
                 HStack(spacing: 8) {
                     WegIcon(kind: .check, size: 16)
                     Text(confirmTitle(ready: ready, open: open.count))
                         .weg(.bodyStrong)
                         .multilineTextAlignment(.center)
                 }
+                .foregroundStyle(ready == 0 ? W.mute : W.ac)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
             }
-            .buttonStyle(WegButtonStyle(kind: .frame, compact: true))
+            .buttonStyle(.plain)
             .disabled(ready == 0)
-            .opacity(ready == 0 ? 0.45 : 1)
-            if waiting > 0 {
-                Text(waiting == 1 ? T("inbox.needsInfo.one") : T("inbox.needsInfo.many", waiting))
-                    .weg(.note)
-                    .foregroundStyle(W.mute)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-            }
+            .opacity(ready == 0 ? 0.6 : 1)
+            // Früher eigene Fußnote („1 Fahrt braucht noch Angaben …“); jetzt als Hinweis am Knopf.
+            .accessibilityHint(waiting == 0 ? "" : (waiting == 1 ? T("inbox.needsInfo.one") : T("inbox.needsInfo.many", waiting)))
         }
         .padding(.horizontal, edge)
-        .padding(.top, 8)
-        .padding(.bottom, 8)
+        .padding(.top, 12)
+        .padding(.bottom, 12)
         .background(W.bg)
     }
 

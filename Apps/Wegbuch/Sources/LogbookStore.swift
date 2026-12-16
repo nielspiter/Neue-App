@@ -53,9 +53,24 @@ final class LogbookStore {
             vehicles = [Vehicle(name: T("vehicle.default"), plate: "")]
             save(vehicles, Keys.vehicles)
         }
+        localizeDefaultNames()
         if !vehicles.contains(where: { $0.id == activeVehicleID }) { activeVehicleID = vehicles[0].id }
         reload()
     }
+
+    /// Voreingestellte Fahrzeugnamen („Mein Auto“, „My car“ …) folgen der aktuellen Sprache; selbst vergebene Namen bleiben.
+    private func localizeDefaultNames() {
+        let current = T("vehicle.default")
+        var changed = false
+        for i in vehicles.indices where Self.defaultVehicleNames.contains(vehicles[i].name) && vehicles[i].name != current {
+            vehicles[i].name = current
+            changed = true
+        }
+        if changed { save(vehicles, Keys.vehicles) }
+    }
+
+    /// Wert von „vehicle.default“ in allen 8 Sprachen (werkzeuge/texte.py).
+    static let defaultVehicleNames: Set<String> = ["Mein Auto", "My car", "Ma voiture", "Mi coche", "La mia auto", "O meu carro", "Mijn auto", "Mój samochód"]
 
     func selectVehicle(_ id: String) {
         activeVehicleID = id

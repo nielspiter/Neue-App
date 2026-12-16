@@ -27,8 +27,8 @@ struct TripsView: View {
                     monthTabs(months, selected: selected)
                         .padding(.top, 12)
                     header(selected, list: list, gaps: shownGaps.count)
-                        .padding(.top, 16)
-                        .padding(.bottom, 20)
+                        .padding(.top, 24)
+                        .padding(.bottom, 32)
                     if let problem = store.chainProblem {
                         Text(chainText(problem))
                             .weg(.bodyStrong)
@@ -58,11 +58,12 @@ struct TripsView: View {
                         Text(footer(list, gaps: shownGaps))
                             .weg(.note)
                             .foregroundStyle(W.mute)
-                            .padding(.top, 16)
+                            .padding(.top, 24)
                     }
                 }
                 .wegMargin()
-                .padding(.bottom, 24)
+                // Luft über der Menüleiste, damit die letzte Zeile ganz frei steht.
+                .padding(.bottom, 48)
             }
             .wegScreen()
             .toolbar(.hidden, for: .navigationBar)
@@ -179,20 +180,21 @@ struct TripsView: View {
         let change = lastChange(trip)
         let large = typeSize.isAccessibilitySize
         return Button { path.append(trip.id) } label: {
-            MarginRow(capStart: first, muted: trip.deleted) {
+            MarginRow(capStart: first, muted: trip.deleted, bottom: 28) {
                 Text((trip.odoEnd ?? trip.odoStart)?.odo ?? "–")
                     .weg(.body)
                     .monospacedDigit()
                     .foregroundStyle(trip.deleted ? W.mute : W.fg)
             } content: {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        // Ortsnamen einzeilig mit Kürzung (bei Bedienungshilfen-Größen zweizeilig).
                         Text(TripText.route(trip))
                             .weg(.bodyStrong)
                             .strikethrough(trip.deleted)
                             .foregroundStyle(trip.deleted ? W.mute : W.fg)
-                            .lineLimit(large ? nil : 2)
-                            .fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(large ? 2 : 1)
+                            .truncationMode(.tail)
                         Spacer(minLength: 8)
                         Text(trip.distance > 0 ? trip.distance.kmShort + " " + T("unit.km") : "–")
                             .weg(.body)
@@ -203,7 +205,8 @@ struct TripsView: View {
                     Text(verbatim: "\(trip.start.dayMonth) · \(purposeLine(trip))")
                         .weg(.body)
                         .foregroundStyle(W.mute)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .lineLimit(large ? 3 : 1)
+                        .truncationMode(.tail)
                     if !trip.deleted && (Rules.classifiedLate(trip) || (!Rules.missing(trip).isEmpty && trip.purpose != nil)) {
                         HStack(spacing: 6) { TripFlags(trip: trip) }
                     }

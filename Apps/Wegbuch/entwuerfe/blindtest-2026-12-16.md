@@ -1,0 +1,19 @@
+# Blindtest Design (DESIGN_STANDARD Nr. 4) – echte Bildschirmfotos, 16.12.2026
+
+Grundlage: Lauf 49792177934 (`docs/screenshots/Wegbuch-*` auf `claude/fahrtenbuch-leitbild-lauf`), Prüfer: Claude-Unter-Agent ohne Vorwissen. Astra: offen.
+
+| Frage | Antwort |
+|---|---|
+| (a) leicht, modern, hochwertig wie Cal AI? | **nein** – sauber und weiß, aber dicht, textlastig, nüchtern |
+| (b) menschlich oder KI-Standard? | **KI** – austauschbares Standard-Layout, generisches Blau, viele Mikro-Texte |
+| (c) ähnelt einer anderen App? | nein, eigenständig, aber wenig markant |
+
+**Ergebnis: nicht bestanden → Überarbeitung.** Befunde je Bildschirm:
+1. Eingang: zu viele kleine graue Texte (Fußnoten, „Automatik aus“, Wisch-Hinweise), unruhig.
+2. Fahrten: sehr dicht, lange Ortsnamen brechen um, gelbe Lücken-Karten stören den Rhythmus, letzte Zeile unter der Leiste.
+3. Bericht: Legende mit % und km verschachtelt, Hinweiszeilen mit Punkten schwer erfassbar, CSV-Knopf angeschnitten.
+4. Bezahlseite (Kern): dritte Karte unter dem Knopf angeschnitten, Fußlinks klein (Kern – nur als Wunsch).
+5. Erstes Fahrzeug: senkrechte Linie verwirrt, „0“ wirkt deaktiviert, „My car“ englisch (behoben 16.12.), Felder blass.
+
+Plan: weniger Text je Bildschirm (Hinweise in Hilfe/erstes Mal), mehr Luft (8er-Raster, 24 pt Ränder), eine große Zahl je Bildschirm als Markenzeichen,
+Lücken als schlanke Zeile statt Karte, Ortsnamen einzeilig mit Kürzung, Legende als einfache Zeilen, Hinweise gesammelt in einer ruhigen Zeile.

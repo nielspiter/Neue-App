@@ -326,10 +326,6 @@
 "basis.homeWork" = "the trip connects home and work";
 "basis.homeWork.short" = "home ↔ work";
 "more.rule.odo" = "Remind me to read the odometer %@";
-"more.rule.report" = "Remind me about the monthly report %@";
-"more.rule.report.when" = "on the first workday";
-"reminder.report.title" = "Monthly report ready";
-"reminder.report.text" = "%@ is complete: check open trips and create your report.";
 "more.rule.odo.when" = "at the end of each month";
 "reminder.odo.title" = "Read your odometer";
 "reminder.odo.text" = "End of the month: enter your odometer reading to keep the chain complete.";
@@ -376,6 +372,7 @@
 "setup.first.title" = "Your first vehicle";
 "setup.first.intro" = "The number plate and odometer reading are the start of your logbook.";
 "setup.odo.now" = "Current odometer reading";
+"setup.odo.prompt" = "Enter reading";
 "setup.odo.hint" = "Copy whole kilometres from the dashboard.";
 "setup.readAt" = "Read on";
 "setup.name" = "Vehicle name (optional)";
@@ -410,3 +407,7 @@
 "shortcut.inbox.none" = "No open trips.";
 "shortcut.inbox.one" = "1 open trip.";
 "shortcut.inbox.count" = "%ld open trips.";
+"more.rule.report" = "Remind me about the monthly report %@";
+"more.rule.report.when" = "on the first workday";
+"reminder.report.title" = "Monthly report ready";
+"reminder.report.text" = "%@ is complete: check open trips and create your report.";

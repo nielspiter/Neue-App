@@ -180,6 +180,8 @@ struct WegStyle: Sendable {
     var shadowColor: Color { Color.clear }
     /// Helles Gelb hinter Lücken-Karten (Frist/offen mit Text, nie als Aktionsfarbe).
     var ac2Tint: Color { isLight ? WegHex(0xFFF7DF, 0x3A3115).color : ac2.opacity(0.18) }
+    /// Gefüllte Eingabefelder und ruhige Hinweiszeilen: sehr helles kühles Grau (Design-Standard #F6F7F9), dunkel abgesetzt.
+    var fieldFill: Color { isLight ? WegHex(0xF6F7F9, 0x1C1D23).color : card }
     /// Hauptknopf: im Stil Leicht schwarz (dunkel: weiß mit dunkler Schrift), sonst die Akzentfarbe.
     var primaryFill: Color { isLight ? fg : ac }
     var onPrimary: Color { isLight ? bg : onAc }

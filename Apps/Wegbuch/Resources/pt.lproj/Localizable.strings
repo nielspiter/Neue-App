@@ -326,10 +326,6 @@
 "basis.homeWork" = "a viagem liga casa e trabalho";
 "basis.homeWork.short" = "casa ↔ trabalho";
 "more.rule.odo" = "Lembrar-me de ler o conta-quilómetros %@";
-"more.rule.report" = "Lembrar-me do relatório mensal %@";
-"more.rule.report.when" = "no primeiro dia útil";
-"reminder.report.title" = "Relatório mensal pronto";
-"reminder.report.text" = "%@ terminou: verifique as viagens em aberto e crie o relatório.";
 "more.rule.odo.when" = "no fim do mês";
 "reminder.odo.title" = "Leia o conta-quilómetros";
 "reminder.odo.text" = "Fim do mês: registe a leitura para manter a cadeia completa.";
@@ -376,6 +372,7 @@
 "setup.first.title" = "O primeiro veículo";
 "setup.first.intro" = "A matrícula e os quilómetros são o início do seu livro.";
 "setup.odo.now" = "Quilómetros atuais";
+"setup.odo.prompt" = "Introduza os km";
 "setup.odo.hint" = "Copie os quilómetros inteiros do conta-quilómetros.";
 "setup.readAt" = "Lido em";
 "setup.name" = "Nome do veículo (opcional)";
@@ -410,3 +407,7 @@
 "shortcut.inbox.none" = "Sem viagens pendentes.";
 "shortcut.inbox.one" = "1 viagem pendente.";
 "shortcut.inbox.count" = "%ld viagens pendentes.";
+"more.rule.report" = "Lembrar-me do relatório mensal %@";
+"more.rule.report.when" = "no primeiro dia útil";
+"reminder.report.title" = "Relatório mensal pronto";
+"reminder.report.text" = "%@ terminou: verifique as viagens em aberto e crie o relatório.";

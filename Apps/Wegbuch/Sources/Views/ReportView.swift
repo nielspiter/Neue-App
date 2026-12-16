@@ -45,22 +45,26 @@ struct ReportView: View {
         let readingDone = store.readings.contains { $0.vehicleID == vehicle.id && period.interval.contains(Date(timeIntervalSince1970: $0.time)) }
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    WegHeader(title: T("tab.report"))
-                    periodBar(all.map { $0.label }, selected: index)
-                    summary(period: period, sorted: sorted, totals: totals, sum: sum, isYear: index == 4)
-                    seal
-                    VStack(spacing: 0) {
-                        checkLine(done: readingDone, text: T("report.check.reading", period.title))
-                        checkLine(done: open == 0, text: open == 0 ? T("report.check.allSorted") : T("report.openWarning", open))
+                VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        WegHeader(title: T("tab.report"))
+                        periodBar(all.map { $0.label }, selected: index)
                     }
-                    Text(T("report.disclaimer")).weg(.note).foregroundStyle(W.mute)
-                        .padding(.top, 6)
+                    summary(period: period, sorted: sorted, totals: totals, sum: sum, isYear: index == 4)
+                    // Hinweise gesammelt in einer ruhigen Zeile statt einzelner Punkt-Zeilen.
+                    notice([
+                        (done: readingDone, text: T("report.check.reading", period.title)),
+                        (done: open == 0, text: open == 0 ? T("report.check.allSorted") : T("report.openWarning", open))
+                    ])
                     shareButtons(vehicle: vehicle)
+                    seal
+                    Text(T("report.disclaimer")).weg(.note).foregroundStyle(W.mute)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .wegMargin()
-                .padding(.top, 8)
-                .padding(.bottom, 24)
+                .padding(.top, 16)
+                // Luft über der Menüleiste, damit die Knöpfe und der Hinweis ganz sichtbar sind.
+                .padding(.bottom, 48)
             }
             .wegScreen()
             .toolbar(.hidden, for: .navigationBar)
@@ -138,8 +142,8 @@ struct ReportView: View {
         }
     }
 
-    /// Summe groß (46 pt), darunter das Streckenband und in der Randspalte die Kilometer je Zweck
-    /// (links die Zahl, Doppelfalz, rechts Zweck mit Anteil).
+    /// Summe groß (46 pt), darunter das Streckenband und die Kilometer je Zweck als drei schlichte Zeilen
+    /// (Marke · Zweck · km; der Anteil in Prozent nur für VoiceOver).
     private func summary(period: ReportBuilder.Period, sorted: Int, totals: [Purpose: Double], sum: Double, isYear: Bool) -> some View {
         let purposes: [Purpose] = [.business, .commute, .privat]
         return VStack(alignment: .leading, spacing: 0) {
@@ -154,23 +158,33 @@ struct ReportView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 2)
             SplitBar(totals: totals, sum: sum)
-                .padding(.top, 14)
-                .padding(.bottom, 22)
-            ForEach(Array(purposes.enumerated()), id: \.offset) { i, purpose in
-                let km = totals[purpose, default: 0]
-                MarginRow(capStart: i == 0, capEnd: i == purposes.count - 1, bottom: i == purposes.count - 1 ? 2 : 14) {
-                    Text(T("report.km", km.kmShort)).weg(purpose == .business ? .bodyStrong : .body)
-                        .monospacedDigit().foregroundStyle(W.fg)
-                } content: {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        PurposeMark(purpose: purpose)
-                        Spacer(minLength: 8)
-                        Text(shareText(km, of: sum)).weg(.note).monospacedDigit().foregroundStyle(W.mute)
-                    }
+                .padding(.top, 20)
+                .padding(.bottom, 16)
+            // Legende als drei schlichte Zeilen: Marke · Zweck · km.
+            VStack(spacing: 0) {
+                ForEach(purposes, id: \.self) { purpose in
+                    legendRow(purpose, km: totals[purpose, default: 0], sum: sum)
                 }
-                .accessibilityElement(children: .combine)
             }
         }
+    }
+
+    private func legendRow(_ purpose: Purpose, km: Double, sum: Double) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            PurposeFill(purpose: purpose)
+                .frame(width: 10, height: 10)
+                .clipShape(Circle())
+                .accessibilityHidden(true)
+            Text(T(purpose.titleKey)).weg(.body).foregroundStyle(W.fg)
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            Text(T("report.km", km.kmShort)).weg(purpose == .business ? .bodyStrong : .body)
+                .monospacedDigit().foregroundStyle(W.fg)
+                .lineLimit(1)
+        }
+        .frame(minHeight: 40)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(shareText(km, of: sum))
     }
 
     private func shareText(_ km: Double, of sum: Double) -> String {
@@ -203,30 +217,38 @@ struct ReportView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func checkLine(done: Bool, text: String) -> some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                ZStack {
-                    Circle().fill(done ? W.ac : W.ac2)
-                    if done {
-                        Image(systemName: "checkmark").font(.system(size: 9, weight: .semibold)).foregroundStyle(W.onAc)
-                    }
+    /// Eine ruhige Hinweiszeile auf hellgrauer Fläche: ein Statuspunkt (Kobalt mit Haken, wenn alles erledigt ist,
+    /// sonst gelb) und die Punkte darunter; erledigte grau, offene in Grundfarbe.
+    private func notice(_ items: [(done: Bool, text: String)]) -> some View {
+        let allDone = items.allSatisfy { $0.done }
+        let label = items.map { ($0.done ? T("a11y.done") : T("a11y.open")) + ": " + $0.text }.joined(separator: ". ")
+        return HStack(alignment: .top, spacing: 12) {
+            ZStack {
+                Circle().fill(allDone ? W.ac : W.ac2)
+                if allDone {
+                    Image(systemName: "checkmark").font(.system(size: 9, weight: .semibold)).foregroundStyle(W.onAc)
                 }
-                .frame(width: 18, height: 18)
-                .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 4 }
-                Text(text).weg(.body).foregroundStyle(W.fg)
-                Spacer(minLength: 0)
             }
-            .padding(.vertical, 8)
-            WegRule()
+            .frame(width: 18, height: 18)
+            .padding(.top, 1)
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                    Text(item.text).weg(.body).foregroundStyle(item.done ? W.mute : W.fg)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel((done ? T("a11y.done") : T("a11y.open")) + ": " + text)
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(W.fieldFill, in: RoundedRectangle(cornerRadius: W.radius, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
     }
 
     @ViewBuilder
     private func shareButtons(vehicle: Vehicle) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 12) {
             if let pdfURL {
                 ShareLink(item: pdfURL) {
                     shareLabel(T("report.share.pdf.tax"), symbol: "square.and.arrow.up", style: .button)
@@ -244,6 +266,8 @@ struct ReportView: View {
                 .buttonStyle(WegButtonStyle(kind: .frame, compact: true))
             }
             Text(T("report.pdf.detail", vehicle.name)).weg(.note).foregroundStyle(W.mute)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

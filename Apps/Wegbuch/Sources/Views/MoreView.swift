@@ -627,8 +627,8 @@ struct WorkHoursView: View {
     private var weekdayOrder: [Int] { [2, 3, 4, 5, 6, 7, 1] }
 }
 
-/// Erste Einrichtung nach dem Fragebogen (Astra „Erster Eintrag“, Design A1 `a1-7-ersteinrichtung`): Karte mit Randspalte,
-/// Kennzeichen als schlichte Eingabezeile und Tachostand als Kilometer-Komponente (`KmField`), „Abgelesen am“, optionalem Fahrzeugnamen und dem Start direkt ins Buch (A7).
+/// Erste Einrichtung nach dem Fragebogen (Astra „Erster Eintrag“): Kennzeichen und Tachostand als gefüllte Felder auf
+/// hellgrauer Fläche (Blindtest 16.12.: ohne Randspalte), „Abgelesen am“, optionalem Fahrzeugnamen und dem Start direkt ins Buch (A7).
 /// Der Knopf nennt den Anfangsstand („Mit 35.186 km beginnen“, aus Astra „Kilometer null“).
 struct FirstSetupView: View {
     @Environment(LogbookStore.self) private var store
@@ -665,56 +665,48 @@ struct FirstSetupView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
 
-                // Karte mit Randspalte (A1 Buchfalz, `a1-7-ersteinrichtung`): links „Fahrzeug“ bzw. der Ablesetag,
-                // rechts Kennzeichen als schlichte Eingabezeile und der Tachostand als Kilometer-Komponente.
-                VStack(alignment: .leading, spacing: 0) {
-                    MarginRow(capStart: true, bottom: 20) {
-                        Text(T("setup.vehicle")).weg(.note).foregroundStyle(W.mute)
-                    } content: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(T("vehicle.plate")).weg(.note).foregroundStyle(W.mute)
-                            TextField("", text: $plate, prompt: Text(verbatim: "B AB 123"))
-                                .font(.system(.title2, design: .default, weight: .semibold))
-                                .textInputAutocapitalization(.characters)
-                                .autocorrectionDisabled()
-                                .focused($focus, equals: .plate)
-                                .submitLabel(.next)
-                                .onSubmit { odoFocus = true }
-                                .foregroundStyle(W.fg)
-                                .accessibilityLabel(T("vehicle.plate"))
-                        }
-                    }
-                    MarginRow(capEnd: true, bottom: 4) {
-                        Text(readAt.formatted(.dateTime.day().month(.abbreviated).year().locale(WegLanguage.locale)))
-                            .weg(.note).monospacedDigit().foregroundStyle(W.mute)
-                    } content: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            KmField(input: $odo, caption: T("setup.odo.now"), note: T("setup.odo.hint"), fold: false,
-                                    focus: $odoFocus)
-                            OdoScanRow(value: $odo, hint: nil)
-                        }
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 20)
-                .wegFrame()
-                .padding(.top, 28)
+                // Ohne Randspalte und senkrechte Linie: schlichte Felder auf hellgrauer Fläche, damit klar ist, was einzutragen ist.
+                fieldCaption(T("vehicle.plate")).padding(.top, 32)
+                TextField("", text: $plate, prompt: Text(verbatim: "B AB 123"))
+                    .font(.system(.title2, design: .default, weight: .semibold))
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                    .focused($focus, equals: .plate)
+                    .submitLabel(.next)
+                    .onSubmit { odoFocus = true }
+                    .foregroundStyle(W.fg)
+                    .accessibilityLabel(T("vehicle.plate"))
+                    .filledField()
 
-                WegRule().padding(.top, 16)
+                fieldCaption(T("setup.odo.now")).padding(.top, 24)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    TextField("", value: $odo, format: .number.precision(.fractionLength(0)),
+                              prompt: Text(T("setup.odo.prompt")))
+                        .font(.system(.title2, design: .default, weight: .semibold).monospacedDigit())
+                        .keyboardType(.numberPad)
+                        .focused($odoFocus)
+                        .foregroundStyle(W.fg)
+                        .accessibilityLabel(T("setup.odo.now"))
+                    Text(T("unit.km")).weg(.body).foregroundStyle(W.mute)
+                        .accessibilityHidden(true)
+                }
+                .filledField()
+                OdoScanRow(value: $odo, hint: nil)
+                    .padding(.top, 8)
+
                 DatePicker(selection: $readAt, in: ...Date(), displayedComponents: .date) {
                     Text(T("setup.readAt")).weg(.body).foregroundStyle(W.fg)
                 }
                 .tint(W.ac)
-                .padding(.vertical, 8)
-                WegRule()
+                .padding(.top, 16)
 
                 if showsName {
-                    fieldTitle(T("setup.name")).padding(.top, 16)
+                    fieldCaption(T("setup.name")).padding(.top, 24)
                     TextField("", text: $name, prompt: Text(T("vehicle.name")))
                         .font(W.font(.rowTitle))
                         .focused($focus, equals: .name)
                         .foregroundStyle(W.fg)
-                        .bigField()
+                        .filledField()
                 } else {
                     Button {
                         showsName = true
@@ -740,7 +732,7 @@ struct FirstSetupView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 20)
+                .padding(.top, 32)
 
                 Button { finish() } label: {
                     HStack(spacing: 10) {
@@ -750,10 +742,7 @@ struct FirstSetupView: View {
                     }
                 }
                 .buttonStyle(WegButtonStyle(kind: .block))
-                .padding(.top, 24)
-                Text(T("more.local")).weg(.note).foregroundStyle(W.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 10)
+                .padding(.top, 16)
             }
             .wegMargin()
             .padding(.top, 24)
@@ -779,20 +768,27 @@ struct FirstSetupView: View {
         Text(text).weg(.bodyStrong).foregroundStyle(W.fg).padding(.bottom, 6)
     }
 
+    /// Beschriftung über einem gefüllten Feld (Nebentext, ruhig).
+    private func fieldCaption(_ text: String) -> some View {
+        Text(text).weg(.label).foregroundStyle(W.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.bottom, 8)
+    }
+
     /// „Zuhause“ und „Büro“ gleich im Einstieg (Driversnote-Ablauf, VIDEO_AUSWERTUNG Prio 2), beides freiwillig.
     private var placesBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
-            fieldTitle(T("setup.places.title")).padding(.top, 22)
+            fieldTitle(T("setup.places.title")).padding(.top, 32)
             Text(T("setup.places.hint")).weg(.note).foregroundStyle(W.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 8)
             VStack(spacing: 0) {
                 placeField(T("setup.home"), text: $home, field: .home, next: .work)
-                WegRule()
+                WegRule(color: W.bg)
                 placeField(T("setup.work"), text: $work, field: .work, next: nil)
             }
             .padding(.horizontal, 16)
-            .wegFrame()
+            .background(W.fieldFill, in: RoundedRectangle(cornerRadius: W.radius, style: .continuous))
         }
     }
 
@@ -837,5 +833,13 @@ private extension View {
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .wegFrame()
+    }
+
+    /// Gefülltes Eingabefeld: hellgraue Fläche (Design-Standard #F6F7F9) ohne Rahmen, abgerundet.
+    func filledField() -> some View {
+        padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(W.fieldFill, in: RoundedRectangle(cornerRadius: W.radius, style: .continuous))
     }
 }

@@ -821,4 +821,15 @@ final class WegbuchTests: XCTestCase {
         XCTAssertEqual(router.take(), .stopTrip)
         XCTAssertNil(router.take())
     }
+
+    @MainActor
+    func testDefaultVehicleNameFollowsLanguage() throws {
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        let stored = [Vehicle(name: "Mój samochód", plate: ""), Vehicle(name: "Firmenwagen", plate: "BI-X 1")]
+        defaults.set(try JSONEncoder().encode(stored), forKey: "wb.vehicles")
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = LogbookStore(bookName: "lang", directory: dir, defaults: defaults)
+        XCTAssertEqual(store.vehicles[0].name, T("vehicle.default"))
+        XCTAssertEqual(store.vehicles[1].name, "Firmenwagen")
+    }
 }
