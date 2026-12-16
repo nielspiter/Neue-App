@@ -702,8 +702,9 @@ struct NewTodayView: View {
         return Text(line)
             .font(.title3.weight(.bold))
             .foregroundColor(style.primaryText.color)
-            .lineLimit(2)
-            .minimumScaleFactor(0.8)
+            // GP-0360 (Design-Prüfung 16.12.): einzeilig, ruhiger Kopf; bei großer Schrift darf es umbrechen.
+            .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+            .minimumScaleFactor(0.7)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityLabel(isToday ? T("gp298.dayLine.today", line) : line)
             .accessibilityAddTraits(.isHeader)

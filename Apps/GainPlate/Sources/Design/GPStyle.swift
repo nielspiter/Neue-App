@@ -108,6 +108,8 @@ enum GPData {
 enum GPColor {
     /// Akzentfarbe der App (Orange) als Hex-Wert. Weiße Schrift darauf hat mindestens 4,5:1 Kontrast.
     static let accentHex: UInt32 = 0xD2430C
+    /// GP-0360: Kobaltblau aus „Kreide und Kobalt“ (`SurfaceStyle.stage2Chalk.primaryButtonFill`), Akzent des Kerns in diesem Aussehen.
+    static let cobaltHex: UInt32 = 0x2447D6
 
     static func uiColor(hex: UInt32) -> UIColor {
         let red = CGFloat((hex >> 16) & 0xFF) / 255

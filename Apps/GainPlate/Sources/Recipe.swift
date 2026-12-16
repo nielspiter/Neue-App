@@ -10,8 +10,19 @@ enum Recipe {
     /// ruhige Taste in der Mitte), ruhiger Analyse-Moment und ruhige Bezahlseite (Preis, Abbuchungstag, was gratis bleibt).
     /// Das Orange ist dunkler als früher (0xFF5A1F), damit weiße Schrift darauf 4,5:1 Kontrast hat. Weitere Regeln der
     /// App (Nährwert-Farben, vier Textrollen, Raster): `Sources/Design/GPStyle.swift`.
-    static let theme = Theme.premium(
-        accent: Color(hex: GPColor.accentHex),
+    /// GP-0360 (Design-Prüfung 16.12., DESIGN_STANDARD „eine Akzentfarbe“): Mit „Kreide und Kobalt“ (neue Oberfläche, Stufe 2)
+    /// trägt auch der Kern (Foto-Knopf, Hauptknöpfe des Kerns) das Kobaltblau statt Orange. Gelesen einmal beim Start
+    /// (`config`); ein Wechsel des Aussehens in der Vorschau wirkt auf den Kern ab dem nächsten Start.
+    static var accentHex: UInt32 {
+        chalkCobaltActive() ? GPColor.cobaltHex : GPColor.accentHex
+    }
+
+    static func chalkCobaltActive(defaults: UserDefaults = .standard) -> Bool {
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults) && Z2Look.current(defaults: defaults) == .chalkCobalt
+    }
+
+    static var theme: Theme { Theme.premium(
+        accent: Color(hex: accentHex),
         onAccent: .white,
         scanSymbol: "camera.fill",
         layout: LayoutVariants(
@@ -26,7 +37,7 @@ enum Recipe {
             consent: .cards,
             privacyLine: .belowShutter
         )
-    )
+    ) }
 
     static let config = AppConfig(
         id: appID,

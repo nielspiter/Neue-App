@@ -1,4 +1,6 @@
 import XCTest
+import SwiftUI
+import PhotoCore
 @testable import GainPlate
 
 /// GP-0357 (Inhaber 14.12.2026): Sprache in der App wählen.
@@ -78,5 +80,20 @@ final class Gp0358RangeFactoryTests: XCTestCase {
         d.set(false, forKey: Z2TargetRange.switchKey)
         Z2TargetRange.seedFactoryOn(defaults: d, testHost: false)
         XCTAssertFalse(d.bool(forKey: Z2TargetRange.switchKey), "eigene Wahl bleibt")
+    }
+}
+
+/// GP-0360 (Design-Prüfung 16.12.): „Kreide und Kobalt“ färbt auch den Kern (Foto-Knopf) kobaltblau, sonst bleibt Orange.
+final class Gp0360CobaltAccentTests: XCTestCase {
+    func testCobaltReadableAndOnlyWithChalk() {
+        XCTAssertGreaterThanOrEqual(Theme.contrast(Color(hex: GPColor.cobaltHex), .white), 4.5)
+        let suite = "gp360-\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: suite)!
+        defer { d.removePersistentDomain(forName: suite) }
+        d.set(true, forKey: NewSurface.defaultsKey)
+        d.set(true, forKey: SurfaceStyle.stage2DefaultsKey)
+        XCTAssertTrue(Recipe.chalkCobaltActive(defaults: d), "ab Werk Kreide und Kobalt")
+        d.set(Z2Look.standard.rawValue, forKey: Z2Look.key)
+        XCTAssertFalse(Recipe.chalkCobaltActive(defaults: d))
     }
 }

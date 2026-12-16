@@ -78,6 +78,8 @@ struct Z2KcalBandWeekCard: View {
     /// Wertung, alte Tage mit dem damaligen Bereich). `nil` = wie bisher.
     var rated: Z2ProgressBoard.RatedWeek? = nil
     @ScaledMetric(relativeTo: .body) private var track: CGFloat = 10
+    @ScaledMetric(relativeTo: .caption) private var nameColumn: CGFloat = 44
+    @ScaledMetric(relativeTo: .caption) private var valueColumn: CGFloat = 72
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var scaleMax: Double { max(range.high * 1.25, week.map(\.shownEaten).max() ?? 0, 1) }
 
@@ -101,11 +103,14 @@ struct Z2KcalBandWeekCard: View {
     private func row(_ day: NewProgressSummary.DayBar, position: Z2TargetRange.Position?) -> some View {
         let name: String = day.isToday ? T("today.today") : NewTodayWeek.weekdayLabel(day.date)
         return HStack(spacing: style.spacing.s) {
+            // GP-0360 (Design-Prüfung 16.12.): feste Spalte statt Breite 0 – sonst brach der Name Buchstabe für Buchstabe
+            // um, die Zeilen wurden hoch und Tag und Zahl waren unsichtbar.
             Text(name)
                 .font(.caption.weight(day.isToday ? .bold : .regular))
                 .foregroundColor(style.secondaryText.color)
-                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-                .layoutPriority(1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: nameColumn, alignment: .leading)
             GeometryReader { geo in
                 let w: CGFloat = geo.size.width
                 let x: (Double) -> CGFloat = { CGFloat(min(max($0 / scaleMax, 0), 1)) * w }
@@ -131,8 +136,9 @@ struct Z2KcalBandWeekCard: View {
                 .font(.caption)
                 .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
-                .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
-                .layoutPriority(1)
+                .lineLimit(1)
+                .fixedSize()
+                .frame(minWidth: valueColumn, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(day.hasEntries

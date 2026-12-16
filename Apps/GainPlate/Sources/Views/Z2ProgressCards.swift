@@ -152,6 +152,8 @@ struct Z2KcalWeekCard: View {
     /// Tage und Schutztage nie). `nil` = wie bisher.
     var counted: Z2ProgressBoard.TargetWeek? = nil
     @ScaledMetric(relativeTo: .body) private var track: CGFloat = 10
+    @ScaledMetric(relativeTo: .caption) private var nameColumn: CGFloat = 44
+    @ScaledMetric(relativeTo: .caption) private var valueColumn: CGFloat = 72
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     /// Zeilen mit der Wertung aus `counted` (sonst je Tag mit Eintrag, wie bisher).
@@ -213,11 +215,13 @@ struct Z2KcalWeekCard: View {
         // GP-0313: Zeichen neben der Zahl, damit „im Ziel“ und „darüber“ nicht nur an der Farbe hängen.
         let value: String = row.hasEntries ? Z2Balance.energy(row.eaten) + " " + Z2Signs.sign(row.state) : "–"
         return HStack(spacing: style.spacing.s) {
+            // GP-0360: feste Spalte statt Breite 0 (Name und Zahl waren sonst unsichtbar).
             Text(name)
                 .font(.caption.weight(row.isToday ? .bold : .regular))
                 .foregroundColor(style.secondaryText.color)
-                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-                .layoutPriority(1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: nameColumn, alignment: .leading)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(style.cardBorder.color)
@@ -235,8 +239,9 @@ struct Z2KcalWeekCard: View {
                 .font(.caption)
                 .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
-                .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
-                .layoutPriority(1)
+                .lineLimit(1)
+                .fixedSize()
+                .frame(minWidth: valueColumn, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.hasEntries
