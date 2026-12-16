@@ -497,8 +497,8 @@
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
    "status": "laeuft",
    "datum": "2026-12-16",
-   "ergebnis": "Texte in 8 Sprachen fertig (Name, Untertitel, Werbetext, Stichwörter, Beschreibung; Längen geprüft). Bildschirmfotos je Sprache folgen.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/STORE_8.md",
+   "ergebnis": "Texte in 8 Sprachen fertig; Store-Bilder (Start, Ergebnis, Sammlung) in 8 Sprachen erstellt und geprüft (24 Bilder, Fundwert-9s-*). Datenschutzangaben in App Store Connect folgen beim Einreichen.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fundwert-leitbild/docs/screenshots",
    "stunden": 1.5
   },
   {
@@ -543,7 +543,7 @@
    "stunden": 1.5
   }
  ],
- "aktualisiert": "2026-12-16T17:00:00Z",
+ "aktualisiert": "2026-12-16T23:00:00Z",
  "von": "1 App-Programmierung › Fundwert (Antiquitäten), Konto 1",
  "links": [
   {
@@ -716,6 +716,16 @@
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Store-Bildschirmfotos in 8 Sprachen",
+   "art": "Bildschirme",
+   "version": "1",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/fundwert-leitbild/docs/screenshots",
+   "beschreibung": "24 Bilder: Start, Ergebnis, Sammlung je Sprache (Dateien Fundwert-9s-<sprache>-*.jpg)",
+   "repo_pfad": "docs/screenshots/",
+   "zweig": "claude/fundwert-leitbild"
+  },
   {
    "titel": "Testversion 2 (TestFlight)",
    "art": "Testversion",
