@@ -14,14 +14,14 @@
   "folge": "2. Schritt: Webversion + Anmeldung mit Apple-ID + Abgleich über die eigene iCloud des Nutzers (kein Teilen mit anderen; Inhaber 13.12.).",
   "stand": "2026-12-14"
  },
- "zustaendig": "Konto 2 (Übernahme bis Mi 16.12. 9:00 Wien), Zweig claude/bibel-leitbild",
+ "zustaendig": "Konto 1 (Hauptarbeit ab 16.12. 11:00), Konto 2 unterstützt",
  "ampel": "gruen",
  "fortschritt": 62,
- "stand": "Erste Fassung in 8 Sprachen mit Sprachauswahl; Bibeltext in 6 Sprachen; zwei Prüfläufe grün. Testversion wartet nur auf den App-Eintrag bei Apple.",
- "stand_datum": "2026-12-14",
+ "stand": "App im neuen Design-Standard (weiß, Indigo), Prüflauf grün. Drei Bildschirme werden nach dem Blindtest umgebaut; Astra-Urteil fehlt (Guthaben leer).",
+ "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut und vom Compiler bestätigt; Bibeltext in 6 Sprachen noch Englisch.",
- "naechstes": "Entwürfe v2 im neuen Design-Standard + Astras eigene Entwürfe bewerten (Blindtest), dann Prüflauf.",
- "niels_muss": "Wenn Sie mögen: Grundstil und Varianten wählen (Frage auf dieser Seite). App-Eintrag bei Apple anlegen.",
+ "naechstes": "Heute, Pläne und Tag geschafft umbauen, Prüflauf; Astra-Urteil nachholen, sobald Guthaben da ist.",
+ "niels_muss": "App-Eintrag bei Apple anlegen (Anleitung unter Fragen); OpenAI-Guthaben für Astra (Hürde).",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -582,6 +582,14 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Prüflauf grün (Design-Standard, Stiller Abschluss, Stellenwahl mit Eingabe)",
+   "art": "Bericht",
+   "version": "1.0 (1)",
+   "datum": "2026-12-15",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49482890931",
+   "beschreibung": "Bau und Tests ohne Fehler"
+  },
+  {
    "titel": "Entwurfs-Auswahl neu (5 Stile × 7 Bildschirme × 5 Varianten)",
    "art": "Entwürfe",
    "version": "2",
@@ -657,6 +665,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-16",
+   "text": "Konto 1 übernimmt wieder. Prüflauf vom 15.12. grün. Astra derzeit ohne Guthaben; drei Bildschirme werden vorläufig nach dem Claude-Urteil umgebaut."
+  },
+  {
    "datum": "2026-12-15",
    "text": "Design nach neuem Projektstandard umgestellt: weiß, leicht, Systemschrift; Bibeltext bleibt in Lese-Schrift."
   },
@@ -711,6 +723,7 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-15T02:05:00Z",
- "von": "Konto 2 · Bibel & Glaube (Teil 2)"
+ "aktualisiert": "2026-12-16 12:00",
+ "von": "Konto 2 · Bibel & Glaube (Teil 2)",
+ "besitzer": "Konto 1"
 }
