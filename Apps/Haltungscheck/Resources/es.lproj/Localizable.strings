@@ -763,3 +763,23 @@
 "workout.short.discard" = "Descartar";
 "workout.short.continue" = "Seguir entrenando";
 "workout.short.msg.open" = "El entrenamiento duró menos de 2 minutos o aún no tiene ninguna serie completada. Las series con repeticiones anotadas contarán al guardar.";
+
+/* Version 1.0 ohne KI-Foto-Prüfung (Features.aiPhotoCheck aus): Texte nur für den Video-Weg und das Abo ohne KI-Checks. */
+"picker.sub.video" = "Elige el ejercicio. Luego grábalo de perfil; tu iPhone analiza el vídeo por sí mismo.";
+"picker.primary.video" = "Grabar o elegir un vídeo";
+"setup.3.video" = "Graba una o dos repeticiones completas. El iPhone encuentra solo el momento clave.";
+"setup.timer.video" = "¿Estás solo? Vídeo con temporizador: 10 segundos para colocarte y luego 12 segundos de grabación.";
+"liftpage.tech.d.video" = "Un vídeo corto de perfil. Tu iPhone estima los ángulos de las articulaciones durante todo el movimiento y cuenta las repeticiones.";
+"train.tile.technique.d.video" = "Vídeo, ángulos en el iPhone";
+"q.welcome.b3.video" = "Revisión de técnica por vídeo, directamente en tu iPhone. Los vídeos y el historial no salen de tu iPhone";
+"paywall.headline.diary" = "Más rutinas y ejercicios propios";
+"paywall.sub.diary" = "Apuntar entrenos, todo tu historial y la revisión por vídeo son siempre gratis. La suscripción desbloquea rutinas propias y ejercicios propios ilimitados.";
+"paywall.b.private.diary" = "Sin cuenta: diario, vídeos e historial se quedan en tu iPhone";
+"me.footer.video" = "Entrenos, rutinas, vídeos e historial se quedan en tu iPhone, sin cuenta. La app no envía fotos ni vídeos.";
+"me.plus.line.diary" = "Setfolio Plus · más rutinas y ejercicios propios";
+"profile.safety.3.video" = "Los vídeos se analizan solo en tu iPhone y no se envían a ningún sitio. Vídeos, fotos e historial se quedan en tu iPhone.";
+"road.1.d.video" = "Grabar una vez cada uno de tus ejercicios de perfil.";
+"faults.empty.body.video" = "Tras tu primer vídeo guardado, aquí verás los ángulos que quedaron fuera de la zona objetivo.";
+"kern.price.nofree" = "Apuntar entrenos y el historial siguen siendo gratis. Más rutinas y ejercicios propios con Premium: %1$@ por %2$@, cancelable cuando quieras. Verás el precio antes de cualquier cargo.";
+"kern.price.nofree.trial" = "Apuntar entrenos y el historial siguen siendo gratis. Más rutinas y ejercicios propios con Premium: %3$d días gratis, luego %1$@ por %2$@, cancelable cuando quieras. No se cobra nada antes.";
+"kern.price.nofree.unknown" = "Apuntar entrenos y el historial siguen siendo gratis. Más rutinas y ejercicios propios con Premium; verás el precio antes de cualquier cargo.";

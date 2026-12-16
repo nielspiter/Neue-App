@@ -291,6 +291,8 @@ struct PainLine: View {
 struct SetupGuide: View {
     @Environment(\.theme) private var theme
     let exercise: Exercise?
+    /// Video statt Foto (Version 1.0 ohne KI-Foto-Prüfung, `Features`): Schritte fürs Filmen.
+    var videoMode = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -309,8 +311,13 @@ struct SetupGuide: View {
             .frame(maxWidth: .infinity)
             step("1.circle.fill", T("setup.1"))
             step("2.circle.fill", T("setup.2"))
-            step("3.circle.fill", exercise?.checkpoint ?? T("setup.3"))
-            step("timer", T("setup.timer"))
+            if videoMode {
+                step("3.circle.fill", T("setup.3.video"))
+                step("timer", T("setup.timer.video"))
+            } else {
+                step("3.circle.fill", exercise?.checkpoint ?? T("setup.3"))
+                step("timer", T("setup.timer"))
+            }
         }
     }
 

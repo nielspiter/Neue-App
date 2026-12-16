@@ -81,7 +81,7 @@ struct ProgressScreen: View {
         let missing = plan.exercises.first { ex in !checks.contains { $0.exercise == ex.rawValue } }
         let recheck = ProgressMath.latestPerExercise(checks).last?.exercise
         let titles: [(String, String, String?, (() -> Void)?)] = [
-            (T("road.1"), T("road.1.d"), T("road.1.cta"), { onCheck(missing) }),
+            (T("road.1"), Features.aiPhotoCheck ? T("road.1.d") : T("road.1.d.video"), T("road.1.cta"), { onCheck(missing) }),
             (T("road.2"), T("road.2.d", plan.drillGoal), nil, nil),
             (T("road.3"), T("road.3.d"), T("road.3.cta"), { onCheck(recheck.flatMap(Exercise.init(rawValue:))) }),
             (T("road.4"), T("road.4.d"), nil, nil),
@@ -249,7 +249,8 @@ struct ExerciseDetailView: View {
                     }
                 } else {
                     Card {
-                        EmptyStateView(systemImage: exercise.symbol, title: T("detail.empty.title"), message: exercise.checkpoint,
+                        EmptyStateView(systemImage: exercise.symbol, title: T("detail.empty.title"),
+                                       message: Features.aiPhotoCheck ? exercise.checkpoint : T("setup.3.video"),
                                        actionTitle: T("detail.empty.cta"), action: { onCheck(exercise) })
                     }
                 }
@@ -264,7 +265,7 @@ struct ExerciseDetailView: View {
         }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button { onCheck(exercise) } label: { Image(systemName: "camera.fill") }
+                Button { onCheck(exercise) } label: { Image(systemName: Features.aiPhotoCheck ? "camera.fill" : "video.fill") }
                     .accessibilityLabel(T("detail.empty.cta"))
             }
         }

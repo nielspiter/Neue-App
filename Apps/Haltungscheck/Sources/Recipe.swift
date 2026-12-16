@@ -37,7 +37,9 @@ enum AppRecipe {
         id: appID,
         displayName: "Setfolio",
         theme: theme,
-        freeScans: 3,
+        // Gratis-KI-Checks gibt es nur mit Foto-Prüfung. Version 1.0 (`Features`): 0, damit der Kern keinen
+        // Zähler „Gratis-Auswertungen“ zeigt. Abo-Inhalt dann: mehr Routinen und eigene Übungen.
+        freeScans: Features.aiPhotoCheck ? 3 : 0,
         subscriptions: SubscriptionConfig(
             yearlyID: "haltungscheck.premium.yearly",
             monthlyID: "haltungscheck.premium.monthly",
@@ -50,25 +52,48 @@ enum AppRecipe {
         ),
         minimumAge: 16,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: true
+        showsMedicalDisclaimer: true,
+        texts: kernTexts
     )
+
+    /// Preis-Hinweis des Kerns im Fragebogen: Ohne Gratis-Auswertungen (`freeScans` 0) sagt der Kern sonst
+    /// „Auswertungen gehören zu Premium“. In Version 1.0 verkauft das Abo aber keine Auswertungen, sondern mehr
+    /// Routinen und eigene Übungen. Schlüssel und Platzhalter wie im Kern (`OnboardingFlow.priceHint`).
+    static var kernTexts: [String: String] {
+        guard !Features.aiPhotoCheck else { return [:] }
+        return [
+            "onboarding.price.nofree": T("kern.price.nofree"),
+            "onboarding.price.nofree.trial": T("kern.price.nofree.trial"),
+            "onboarding.price.nofree.unknown": T("kern.price.nofree.unknown")
+        ]
+    }
 
     /// Bezahlseite des Tagebuchs. Die Überschrift nennt genau, was das Abo freischaltet (keine Übungszahl aus dem
     /// alten Technikplan, kein „unbegrenzt“).
+    /// Version 1.0 ohne KI-Foto-Prüfung (`Features`): kein KI-Check in Überschrift und Liste; das Abo schaltet nur
+    /// mehr Routinen und eigene Übungen frei.
     static func paywall() -> PaywallContent {
         PaywallContent(
-            headline: T("paywall.headline"),
-            subheadline: T("paywall.sub"),
-            benefits: [
-                PaywallBenefit(systemImage: "clock.arrow.circlepath", text: T("paywall.b.history"), freeValue: "✓"),
-                PaywallBenefit(systemImage: "list.bullet.rectangle.fill", text: T("paywall.b.faults"), freeValue: "\(FreeLimits.routines)"),
-                PaywallBenefit(systemImage: "dumbbell.fill", text: T("paywall.b.progress"), freeValue: "\(FreeLimits.customLifts)"),
-                PaywallBenefit(systemImage: "angle", text: T("paywall.b.angles"), freeValue: "3×"),
-                PaywallBenefit(systemImage: "video.fill", text: T("paywall.b.video"), freeValue: "✓"),
-                PaywallBenefit(systemImage: "lock.shield.fill", text: T("paywall.b.private"))
-            ],
+            headline: Features.aiPhotoCheck ? T("paywall.headline") : T("paywall.headline.diary"),
+            subheadline: Features.aiPhotoCheck ? T("paywall.sub") : T("paywall.sub.diary"),
+            benefits: paywallBenefits(aiPhotoCheck: Features.aiPhotoCheck),
             symbol: "dumbbell.fill"
         )
+    }
+
+    static func paywallBenefits(aiPhotoCheck: Bool) -> [PaywallBenefit] {
+        var list = [
+            PaywallBenefit(systemImage: "clock.arrow.circlepath", text: T("paywall.b.history"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "list.bullet.rectangle.fill", text: T("paywall.b.faults"), freeValue: "\(FreeLimits.routines)"),
+            PaywallBenefit(systemImage: "dumbbell.fill", text: T("paywall.b.progress"), freeValue: "\(FreeLimits.customLifts)")
+        ]
+        if aiPhotoCheck {
+            list.append(PaywallBenefit(systemImage: "angle", text: T("paywall.b.angles"), freeValue: "3×"))
+        }
+        list.append(PaywallBenefit(systemImage: "video.fill", text: T("paywall.b.video"), freeValue: "✓"))
+        list.append(PaywallBenefit(systemImage: "lock.shield.fill",
+                                   text: aiPhotoCheck ? T("paywall.b.private") : T("paywall.b.private.diary")))
+        return list
     }
 
     /// Analyse-Ablauf für eine Übung: Foto von der Seite, optional von vorn.
@@ -118,7 +143,11 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "dumbbell.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .info(systemImage: "dumbbell.fill", bullets: [
+                    T("q.welcome.b1"), T("q.welcome.b2"),
+                    // Version 1.0 ohne KI-Foto-Prüfung (`Features`): nur die Video-Prüfung auf dem iPhone.
+                    Features.aiPhotoCheck ? T("q.welcome.b3") : T("q.welcome.b3.video")
+                ])
             ),
             OnboardingQuestion(id: "birthYear", title: T("q.birth.title"), subtitle: T("q.birth.sub"), kind: .birthYear),
             OnboardingQuestion(

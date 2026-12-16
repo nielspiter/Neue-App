@@ -1,2 +1,2 @@
-"NSCameraUsageDescription" = "Setfolio usa la cámara para hacer fotos y vídeos de tu ejercicio. Los vídeos se analizan solo en tu iPhone; una foto se envía para el análisis y no la guardamos.";
+"NSCameraUsageDescription" = "Setfolio usa la cámara para grabar vídeos de tu ejercicio. Los vídeos se analizan solo en tu iPhone y no se envían.";
 "NSMicrophoneUsageDescription" = "Cuando grabas un vídeo, iOS también graba el sonido. Setfolio no analiza el sonido, y el vídeo nunca sale de tu iPhone.";

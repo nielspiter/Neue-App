@@ -763,3 +763,23 @@
 "workout.short.discard" = "Supprimer";
 "workout.short.continue" = "Continuer la séance";
 "workout.short.msg.open" = "La séance a duré moins de 2 minutes ou n’a encore aucune série terminée. Les séries avec des répétitions saisies compteront à l’enregistrement.";
+
+/* Version 1.0 ohne KI-Foto-Prüfung (Features.aiPhotoCheck aus): Texte nur für den Video-Weg und das Abo ohne KI-Checks. */
+"picker.sub.video" = "Choisis l’exercice. Ensuite, filme-le de profil ; ton iPhone analyse la vidéo lui-même.";
+"picker.primary.video" = "Filmer ou choisir une vidéo";
+"setup.3.video" = "Filme une ou deux répétitions complètes. L’iPhone trouve lui-même le moment décisif.";
+"setup.timer.video" = "Seul·e ? Vidéo avec retardateur : 10 secondes pour te placer, puis 12 secondes d’enregistrement.";
+"liftpage.tech.d.video" = "Une courte vidéo de profil. Ton iPhone estime les angles des articulations sur tout le mouvement et compte les répétitions.";
+"train.tile.technique.d.video" = "Vidéo, angles sur l’iPhone";
+"q.welcome.b3.video" = "Vérification technique par vidéo, directement sur ton iPhone. Vidéos et historique ne quittent pas ton iPhone";
+"paywall.headline.diary" = "Plus de routines et tes propres exercices";
+"paywall.sub.diary" = "Noter tes séances, tout ton historique et le contrôle vidéo restent toujours gratuits. L’abonnement débloque routines perso et exercices perso illimités.";
+"paywall.b.private.diary" = "Sans compte : carnet, vidéos et historique restent sur ton iPhone";
+"me.footer.video" = "Séances, routines, vidéos et historique restent sur ton iPhone, sans compte. L’app n’envoie aucune photo ni vidéo.";
+"me.plus.line.diary" = "Setfolio Plus · plus de routines et tes propres exercices";
+"profile.safety.3.video" = "Les vidéos sont analysées uniquement sur ton iPhone et ne sont envoyées nulle part. Vidéos, photos et historique restent sur ton iPhone.";
+"road.1.d.video" = "Filmer une fois chacun de tes exercices de profil.";
+"faults.empty.body.video" = "Après ta première vidéo enregistrée, tu verras ici les angles qui étaient hors de la zone cible.";
+"kern.price.nofree" = "Noter tes séances et l’historique restent gratuits. Plus de routines et tes propres exercices avec Premium : %1$@ par %2$@, résiliable à tout moment. Tu vois le prix avant tout prélèvement.";
+"kern.price.nofree.trial" = "Noter tes séances et l’historique restent gratuits. Plus de routines et tes propres exercices avec Premium : %3$d jours gratuits, puis %1$@ par %2$@, résiliable à tout moment. Rien n’est prélevé avant.";
+"kern.price.nofree.unknown" = "Noter tes séances et l’historique restent gratuits. Plus de routines et tes propres exercices avec Premium ; tu vois le prix avant tout prélèvement.";

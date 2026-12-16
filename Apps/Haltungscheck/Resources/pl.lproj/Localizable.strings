@@ -763,3 +763,23 @@
 "workout.short.discard" = "Odrzuć";
 "workout.short.continue" = "Trenuj dalej";
 "workout.short.msg.open" = "Trening trwał krócej niż 2 minuty albo nie ma jeszcze żadnej ukończonej serii. Serie z wpisanymi powtórzeniami zostaną policzone przy zapisie.";
+
+/* Version 1.0 ohne KI-Foto-Prüfung (Features.aiPhotoCheck aus): Texte nur für den Video-Weg und das Abo ohne KI-Checks. */
+"picker.sub.video" = "Wybierz ćwiczenie. Potem nagraj je z boku; iPhone sam przeanalizuje film.";
+"picker.primary.video" = "Nagraj lub wybierz film";
+"setup.3.video" = "Nagraj jedno lub dwa pełne powtórzenia. Kluczowy moment iPhone znajdzie sam.";
+"setup.timer.video" = "Sam? Film z samowyzwalaczem: 10 sekund na ustawienie się, potem 12 sekund nagrania.";
+"liftpage.tech.d.video" = "Krótki film z boku. Twój iPhone szacuje kąty w stawach w trakcie całego ruchu i liczy powtórzenia.";
+"train.tile.technique.d.video" = "Film, kąty na iPhonie";
+"q.welcome.b3.video" = "Sprawdzanie techniki z filmu, bezpośrednio na twoim iPhonie. Filmy i historia nie opuszczają twojego iPhone’a";
+"paywall.headline.diary" = "Więcej rutyn i własne ćwiczenia";
+"paywall.sub.diary" = "Zapisywanie, cała historia i sprawdzanie z filmu są zawsze za darmo. Subskrypcja odblokowuje nieograniczone własne rutyny i własne ćwiczenia.";
+"paywall.b.private.diary" = "Bez konta: dziennik, filmy i historia zostają na twoim iPhonie";
+"me.footer.video" = "Treningi, rutyny, filmy i historia zostają na twoim iPhonie, bez konta. Aplikacja nie wysyła zdjęć ani filmów.";
+"me.plus.line.diary" = "Setfolio Plus · więcej rutyn i własne ćwiczenia";
+"profile.safety.3.video" = "Filmy są analizowane tylko na twoim iPhonie i nigdzie nie są wysyłane. Filmy, zdjęcia i historia zostają na twoim iPhonie.";
+"road.1.d.video" = "Nagraj każde ze swoich ćwiczeń raz z boku.";
+"faults.empty.body.video" = "Po pierwszym zapisanym filmie zobaczysz tu kąty, które były poza zakresem docelowym.";
+"kern.price.nofree" = "Zapisywanie i historia zostają za darmo. Więcej rutyn i własne ćwiczenia z Premium: %1$@ za %2$@, anulujesz w każdej chwili. Cenę zobaczysz, zanim cokolwiek zostanie pobrane.";
+"kern.price.nofree.trial" = "Zapisywanie i historia zostają za darmo. Więcej rutyn i własne ćwiczenia z Premium: %3$d dni za darmo, potem %1$@ za %2$@, anulujesz w każdej chwili. Wcześniej nic nie zostanie pobrane.";
+"kern.price.nofree.unknown" = "Zapisywanie i historia zostają za darmo. Więcej rutyn i własne ćwiczenia z Premium; cenę zobaczysz, zanim cokolwiek zostanie pobrane.";

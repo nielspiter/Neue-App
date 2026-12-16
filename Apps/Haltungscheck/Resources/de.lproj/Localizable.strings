@@ -763,3 +763,23 @@
 "workout.short.discard" = "Verwerfen";
 "workout.short.continue" = "Weiter trainieren";
 "workout.short.msg.open" = "Das Training lief weniger als 2 Minuten oder hat noch keinen erledigten Satz. Sätze mit eingetragenen Wiederholungen zählen beim Speichern mit.";
+
+/* Version 1.0 ohne KI-Foto-Prüfung (Features.aiPhotoCheck aus): Texte nur für den Video-Weg und das Abo ohne KI-Checks. */
+"picker.sub.video" = "Wähle die Übung. Dann filmst du sie von der Seite; das iPhone wertet das Video selbst aus.";
+"picker.primary.video" = "Video aufnehmen oder wählen";
+"setup.3.video" = "Filme ein bis zwei ganze Wiederholungen. Den entscheidenden Moment sucht das iPhone selbst.";
+"setup.timer.video" = "Allein? Video mit Selbstauslöser: 10 Sekunden Vorlauf, dann 12 Sekunden Aufnahme.";
+"liftpage.tech.d.video" = "Kurzes Video von der Seite. Dein iPhone schätzt die Gelenkwinkel über die ganze Bewegung und zählt die Wiederholungen.";
+"train.tile.technique.d.video" = "Video, Winkel auf dem iPhone";
+"q.welcome.b3.video" = "Technik-Prüfung per Video direkt auf dem iPhone. Videos und Verlauf verlassen dein iPhone nicht";
+"paywall.headline.diary" = "Mehr Routinen und eigene Übungen";
+"paywall.sub.diary" = "Eintragen, dein ganzer Verlauf und die Video-Prüfung bleiben immer gratis. Das Abo schaltet unbegrenzt eigene Routinen und eigene Übungen frei.";
+"paywall.b.private.diary" = "Ohne Konto: Tagebuch, Videos und Verlauf bleiben auf deinem iPhone";
+"me.footer.video" = "Trainings, Routinen, Videos und Verlauf bleiben auf deinem iPhone, ohne Konto. Die App überträgt keine Fotos oder Videos.";
+"me.plus.line.diary" = "Setfolio Plus · mehr Routinen und eigene Übungen";
+"profile.safety.3.video" = "Videos werden nur auf deinem iPhone ausgewertet und nirgends hingeschickt. Videos, Fotos und Verlauf bleiben auf deinem iPhone.";
+"road.1.d.video" = "Jede deiner Übungen einmal von der Seite filmen.";
+"faults.empty.body.video" = "Nach deinem ersten gespeicherten Video stehen hier die Winkel, die außerhalb des Zielbereichs lagen.";
+"kern.price.nofree" = "Eintragen und Verlauf bleiben gratis. Mehr Routinen und eigene Übungen mit Premium: %1$@ pro %2$@, jederzeit kündbar. Den Preis siehst du, bevor etwas abgebucht wird.";
+"kern.price.nofree.trial" = "Eintragen und Verlauf bleiben gratis. Mehr Routinen und eigene Übungen mit Premium: %3$d Tage gratis testen, danach %1$@ pro %2$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
+"kern.price.nofree.unknown" = "Eintragen und Verlauf bleiben gratis. Mehr Routinen und eigene Übungen gibt es mit Premium; den Preis siehst du, bevor etwas abgebucht wird.";

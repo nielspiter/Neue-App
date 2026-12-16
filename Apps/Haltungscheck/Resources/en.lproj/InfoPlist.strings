@@ -1,2 +1,2 @@
-"NSCameraUsageDescription" = "Setfolio uses the camera for photos and videos of your exercise. Videos are analysed only on your iPhone; a photo is sent for analysis and not stored by us.";
+"NSCameraUsageDescription" = "Setfolio uses the camera for videos of your exercise. The videos are analysed only on your iPhone and are not sent anywhere.";
 "NSMicrophoneUsageDescription" = "When you record a video, iOS records sound too. Setfolio does not analyse the sound, and the video never leaves your iPhone.";

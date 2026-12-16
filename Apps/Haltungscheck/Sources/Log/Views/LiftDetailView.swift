@@ -159,12 +159,14 @@ struct LiftDetailView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Label(T("liftpage.tech.title"), systemImage: "figure.strengthtraining.functional")
                             .font(Brand.font(.headline))
-                        Text(T("liftpage.tech.d", exercise.checkpoint)).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
+                        // Version 1.0 ohne KI-Foto-Prüfung (`Features`): nur der Video-Weg wird beschrieben.
+                        Text(Features.aiPhotoCheck ? T("liftpage.tech.d", exercise.checkpoint) : T("liftpage.tech.d.video"))
+                            .font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                         Label(T("liftpage.tech.video"), systemImage: "video.fill").font(Brand.font(.footnote)).foregroundStyle(.secondary)
                         Button {
                             checkAgain(exercise)
                         } label: {
-                            Label(T("liftpage.tech.cta"), systemImage: "camera.fill")
+                            Label(T("liftpage.tech.cta"), systemImage: Features.aiPhotoCheck ? "camera.fill" : "video.fill")
                         }
                         .buttonStyle(.primary)
                     }
@@ -243,7 +245,7 @@ struct LiftDetailView: View {
             Button {
                 checkAgain(exercise)
             } label: {
-                Label(T("liftpage.tech.again"), systemImage: "camera.fill")
+                Label(T("liftpage.tech.again"), systemImage: Features.aiPhotoCheck ? "camera.fill" : "video.fill")
             }
             .buttonStyle(.primary)
             Button {

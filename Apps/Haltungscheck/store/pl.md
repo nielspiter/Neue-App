@@ -1,6 +1,6 @@
 # Setfolio: App-Store-Texte, Polski (pl-PL)
 
-Entwurf vom 14.12.2026 für Version 1.0 (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
+Entwurf vom 14.12.2026 für Version 1.0, Stand 16.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
@@ -51,14 +51,14 @@ POSTĘPY
 SPRAWDŹ TECHNIKĘ
 Strona ćwiczenia ma kartę „Technika” dla przysiadu, martwego ciągu, pompki, deski na przedramionach, wykroku i wyciskania nad głowę:
 • Sprawdzenie z wideo: iPhone szacuje kąty w stawach w trakcie ruchu i liczy powtórzenia. Wideo jest analizowane tylko na Twoim iPhonie. Zawsze za darmo.
-• Sprawdzenie ze zdjęcia: zdjęcie z boku jest wysyłane do analizy do usługi AI. Dostajesz najwyżej trzy wskazówki, każdą z hasłem na kolejną serię. Nie przechowujemy zdjęcia. Przed pierwszym zdjęciem aplikacja prosi o Twoją zgodę.
+• Widzisz, które szacowane kąty są poza zakresem docelowym, i zapisujesz wynik w historii techniki.
 
 PRYWATNOŚĆ
-Bez konta. Dziennik, historia i filmy zostają na Twoim iPhonie. Tylko sprawdzenie ze zdjęcia wysyła zdjęcie, którego nie przechowujemy. Bez reklam, bez śledzenia. Wszystkie dane usuniesz w Ja → Ustawienia.
+Bez konta. Dziennik, historia i filmy zostają na Twoim iPhonie. Aplikacja nie wysyła zdjęć ani filmów. Bez reklam, bez śledzenia. Wszystkie dane usuniesz w Ja → Ustawienia.
 
 ZA DARMO I SUBSKRYPCJA
-Zawsze za darmo: zapisywanie treningów, cała historia i wszystkie wykresy, wszystkie plany dla początkujących, 3 własne rutyny, 7 własnych ćwiczeń, 3 sprawdzenia ze zdjęcia przez AI i sprawdzenie z wideo.
-Subskrypcja odblokowuje nieograniczone własne rutyny i ćwiczenia oraz kolejne sprawdzenia ze zdjęcia przez AI: 2,99 € miesięcznie lub 21,99 € rocznie z 7 dniami za darmo. W innych krajach, także w Polsce, App Store pokazuje cenę w Twojej walucie.
+Zawsze za darmo: zapisywanie treningów, cała historia i wszystkie wykresy, wszystkie plany dla początkujących, 3 własne rutyny, 7 własnych ćwiczeń i sprawdzenie z wideo.
+Subskrypcja odblokowuje nieograniczone własne rutyny i ćwiczenia: 2,99 € miesięcznie lub 21,99 € rocznie z 7 dniami za darmo. W innych krajach, także w Polsce, App Store pokazuje cenę w Twojej walucie.
 Płatność jest pobierana z Twojego Apple ID. Subskrypcja odnawia się automatycznie, jeśli nie anulujesz jej co najmniej 24 godziny przed końcem bieżącego okresu. Anulować możesz w każdej chwili w Ustawieniach iPhone’a → Twoje imię i nazwisko → Subskrypcje.
 
 Warunki korzystania (standardowa umowa EULA Apple): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -70,11 +70,11 @@ Setfolio jest dla osób od 16 lat. Daje wskazówki dotyczące techniki i nie zas
 ## Neu in 1.0 / What's New in 1.0
 
 ```text
-Pierwsza wersja Setfolio: szybkie zapisywanie treningów z wynikiem z ostatniego razu i minutnikiem przerwy, rutyny i plany dla początkujących, statystyki, kalendarz i rekordy, a także sprawdzanie techniki ze zdjęcia lub wideo.
+Pierwsza wersja Setfolio: szybkie zapisywanie treningów z wynikiem z ostatniego razu i minutnikiem przerwy, rutyny i plany dla początkujących, statystyki, kalendarz i rekordy, a także sprawdzanie techniki z wideo, bezpośrednio na iPhonie.
 ```
 
 ## Zeichenzahlen / Character counts
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 29/30 · Untertitel 24/30 · Werbetext 164/170 · Schlüsselwörter 89/100 Zeichen (96 Bytes UTF-8) · Beschreibung 2876/4000 · Neu in 1.0 226/4000
+Name 29/30 · Untertitel 24/30 · Werbetext 164/170 · Schlüsselwörter 89/100 Zeichen (96 Bytes UTF-8) · Beschreibung 2632/4000 · Neu in 1.0 238/4000

@@ -1,6 +1,6 @@
 # Setfolio: App-Store-Texte, Español (es-ES)
 
-Entwurf vom 14.12.2026 für Version 1.0 (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
+Entwurf vom 14.12.2026 für Version 1.0, Stand 16.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
@@ -51,14 +51,14 @@ PROGRESO
 REVISA TU TÉCNICA
 La página de cada ejercicio tiene la pestaña «Técnica» para sentadilla, peso muerto, flexión, plancha de antebrazos, zancada y press militar:
 • Revisión por vídeo: el iPhone estima los ángulos de las articulaciones durante el movimiento y cuenta las repeticiones. El vídeo se analiza solo en tu iPhone. Siempre gratis.
-• Revisión por foto: una foto de perfil se envía a un servicio de IA para su análisis. Recibes como máximo tres indicaciones, cada una con una consigna para tu próxima serie. No guardamos la foto. Antes de la primera foto, la app te pide tu consentimiento.
+• Ves qué ángulos estimados quedan fuera de la zona objetivo y guardas el resultado en tu historial de técnica.
 
 PRIVACIDAD
-Sin cuenta. Tu diario, tu historial y tus vídeos se quedan en tu iPhone. Solo la revisión por foto envía una foto, y no la guardamos. Sin anuncios, sin rastreo. Borras todos tus datos en Yo → Ajustes.
+Sin cuenta. Tu diario, tu historial y tus vídeos se quedan en tu iPhone. La app no envía fotos ni vídeos. Sin anuncios, sin rastreo. Borras todos tus datos en Yo → Ajustes.
 
 GRATIS Y SUSCRIPCIÓN
-Siempre gratis: apuntar entrenos, todo el historial y todos los gráficos, todos los planes para principiantes, 3 rutinas propias, 7 ejercicios propios, 3 revisiones por foto con IA y la revisión por vídeo.
-La suscripción desbloquea rutinas y ejercicios propios ilimitados y más revisiones por foto con IA: 2,99 € al mes o 21,99 € al año con 7 días gratis. En otros países, el App Store muestra el precio en tu moneda.
+Siempre gratis: apuntar entrenos, todo el historial y todos los gráficos, todos los planes para principiantes, 3 rutinas propias, 7 ejercicios propios y la revisión por vídeo.
+La suscripción desbloquea rutinas y ejercicios propios ilimitados: 2,99 € al mes o 21,99 € al año con 7 días gratis. En otros países, el App Store muestra el precio en tu moneda.
 El pago se carga a tu Apple ID. La suscripción se renueva automáticamente salvo que la canceles al menos 24 horas antes del final del periodo actual. Cancela cuando quieras en Ajustes del iPhone → tu nombre → Suscripciones.
 
 Condiciones de uso (EULA estándar de Apple): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -70,11 +70,11 @@ Setfolio es para mayores de 16 años. Da indicaciones sobre la técnica y no sus
 ## Neu in 1.0 / What's New in 1.0
 
 ```text
-Primera versión de Setfolio: apunta tus entrenos rápido con los valores anteriores y temporizador de descanso, rutinas y planes para principiantes, estadísticas, calendario y récords, además de la revisión de técnica por foto o vídeo.
+Primera versión de Setfolio: apunta tus entrenos rápido con los valores anteriores y temporizador de descanso, rutinas y planes para principiantes, estadísticas, calendario y récords, además de la revisión de técnica por vídeo, directamente en el iPhone.
 ```
 
 ## Zeichenzahlen / Character counts
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 24/30 · Untertitel 28/30 · Werbetext 165/170 · Schlüsselwörter 96/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2907/4000 · Neu in 1.0 234/4000
+Name 24/30 · Untertitel 28/30 · Werbetext 165/170 · Schlüsselwörter 96/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2671/4000 · Neu in 1.0 254/4000

@@ -31,7 +31,7 @@ struct FaultsView: View {
                     if checks.isEmpty {
                         Card {
                             EmptyStateView(systemImage: "list.bullet.clipboard", title: T("faults.empty.title"),
-                                           message: T("faults.empty.body"), actionTitle: T("train.first.cta"),
+                                           message: Features.aiPhotoCheck ? T("faults.empty.body") : T("faults.empty.body.video"), actionTitle: T("train.first.cta"),
                                            action: { onCheck(nil) })
                         }
                     } else {

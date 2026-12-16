@@ -102,7 +102,7 @@ struct ProfileScreen: View {
         Section {
             Label(T("profile.safety.1"), systemImage: "hand.raised.fill")
             Label(T("profile.safety.2"), systemImage: "cross.case.fill")
-            Label(T("profile.safety.3"), systemImage: "lock.shield.fill")
+            Label(Features.aiPhotoCheck ? T("profile.safety.3") : T("profile.safety.3.video"), systemImage: "lock.shield.fill")
         } header: {
             Text(T("profile.safety"))
         }

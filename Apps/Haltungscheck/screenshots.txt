@@ -1,4 +1,5 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+# Fotos des KI-Foto-Ablaufs brauchen `-featureAIPhoto YES` (Version 1.0 ohne KI-Foto-Prüfung, Sources/Features.swift).
 # Das Ergebnis-Foto kommt zuletzt: es öffnet die Kamera, und die Kamera-Frage von iOS bliebe sonst auf allen folgenden Fotos.
 1-fragebogen -shotStage 0 -shotQuestion 3
 1b-uebungen -shotStage 0 -shotQuestion 2
@@ -9,12 +10,12 @@
 6-ich -shotStage 2 -seedDemo YES -startTab me
 7-uebung-waehlen -shotStage 2 -seedDemo YES -showPicker YES
 9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-4b-nicht-beurteilbar -shotStage 2 -seedDemo YES -shotView notjudge
-4c-nur-figur -shotStage 2 -seedDemo YES -shotView figure
-4d-schmerz-hinweis -shotStage 2 -seedDemo YES -shotView pain
-4e-selbstausloeser -shotStage 2 -seedDemo YES -shotView timer
+4b-nicht-beurteilbar -shotStage 2 -seedDemo YES -shotView notjudge -featureAIPhoto YES
+4c-nur-figur -shotStage 2 -seedDemo YES -shotView figure -featureAIPhoto YES
+4d-schmerz-hinweis -shotStage 2 -seedDemo YES -shotView pain -featureAIPhoto YES
+4e-selbstausloeser -shotStage 2 -seedDemo YES -shotView timer -featureAIPhoto YES
 3c-training-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-4f-ergebnis-groesste-schrift -shotStage 2 -seedDemo YES -shotView result -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+4f-ergebnis-groesste-schrift -shotStage 2 -seedDemo YES -shotView result -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -featureAIPhoto YES
 6b-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # App-Store-Fotos je Sprache (Sprachauswahl der App per Startargument -app.language)
 s-de-1-verlauf -shotStage 2 -seedDemo YES -startTab history -app.language de -AppleLanguages (de)
@@ -60,5 +61,5 @@ s-pl-5-training -shotStage 2 -seedDemo YES -app.language pl -AppleLanguages (pl)
 dark
 10-training-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES
 light
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -featureAIPhoto YES
+4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -featureAIPhoto YES

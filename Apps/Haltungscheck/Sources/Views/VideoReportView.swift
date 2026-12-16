@@ -76,8 +76,13 @@ struct VideoReportView: View {
             Text(failure == .tooFewFrames ? T("video.fail.pose") : T("video.fail.read")).font(Brand.heading(.title3))
                 .multilineTextAlignment(.center)
             Text(T("video.fail.tip")).font(Brand.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Button(T("video.photoInstead")) { onPhoto(exercise) }.buttonStyle(.primary)
-            Button(T("common.close"), action: close).buttonStyle(.secondary)
+            if Features.aiPhotoCheck {
+                Button(T("video.photoInstead")) { onPhoto(exercise) }.buttonStyle(.primary)
+                Button(T("common.close"), action: close).buttonStyle(.secondary)
+            } else {
+                // Version 1.0 ohne KI-Foto-Prüfung: kein Foto als Ausweg, nur neu filmen (über Schließen).
+                Button(T("common.close"), action: close).buttonStyle(.primary)
+            }
         }
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -181,15 +186,18 @@ struct VideoReportView: View {
                 }
 
                 // Die Fehlerliste mit Merksätzen kommt von der KI und braucht ein Foto.
-                Card {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Label(T("video.ai.title"), systemImage: "list.bullet.clipboard").font(Brand.heading(.headline))
-                        Text(T("video.ai.body", exercise.checkpoint)).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
-                        if let onAnalyzeStill {
-                            Button(T("video.analyzeStill")) { onAnalyzeStill(exercise, output.keyImage) }.buttonStyle(.primary)
-                            Text(T("privacy.photo")).font(.caption).foregroundStyle(.secondary)
+                // Version 1.0 ohne KI-Foto-Prüfung (`Features`): Karte samt Knöpfen ausgeblendet.
+                if Features.aiPhotoCheck {
+                    Card {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Label(T("video.ai.title"), systemImage: "list.bullet.clipboard").font(Brand.heading(.headline))
+                            Text(T("video.ai.body", exercise.checkpoint)).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
+                            if let onAnalyzeStill {
+                                Button(T("video.analyzeStill")) { onAnalyzeStill(exercise, output.keyImage) }.buttonStyle(.primary)
+                                Text(T("privacy.photo")).font(.caption).foregroundStyle(.secondary)
+                            }
+                            Button(T("video.photoInstead")) { onPhoto(exercise) }.buttonStyle(.secondary)
                         }
-                        Button(T("video.photoInstead")) { onPhoto(exercise) }.buttonStyle(.secondary)
                     }
                 }
                 Text(T("video.privacy")).font(Brand.font(.footnote)).foregroundStyle(.secondary)

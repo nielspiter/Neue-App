@@ -55,7 +55,10 @@ struct TrainingScreen: View {
                         .disabled(session.current != nil)
                         .opacity(session.current != nil ? 0.5 : 1)
                         Button(action: onTechnique) {
-                            actionTile(T("train.technique"), T("train.tile.technique.d"), "figure.strengthtraining.functional")
+                            // Version 1.0 ohne KI-Foto-Prüfung (`Features`): die Kachel öffnet die Auswahl im Video-Modus.
+                            actionTile(T("train.technique"),
+                                       Features.aiPhotoCheck ? T("train.tile.technique.d") : T("train.tile.technique.d.video"),
+                                       "figure.strengthtraining.functional")
                         }
                         .buttonStyle(.plain)
                     }

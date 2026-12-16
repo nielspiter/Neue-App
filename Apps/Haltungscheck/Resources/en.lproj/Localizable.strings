@@ -763,3 +763,23 @@
 "workout.short.discard" = "Discard";
 "workout.short.continue" = "Keep training";
 "workout.short.msg.open" = "This workout lasted less than 2 minutes or has no completed set yet. Sets with reps filled in will count when you save.";
+
+/* Version 1.0 ohne KI-Foto-Prüfung (Features.aiPhotoCheck aus): Texte nur für den Video-Weg und das Abo ohne KI-Checks. */
+"picker.sub.video" = "Choose the exercise. Then film it from the side; your iPhone analyses the video itself.";
+"picker.primary.video" = "Record or choose a video";
+"setup.3.video" = "Film one or two full reps. Your iPhone finds the key moment itself.";
+"setup.timer.video" = "On your own? Video with self-timer: 10 seconds to get ready, then 12 seconds of recording.";
+"liftpage.tech.d.video" = "A short video from the side. Your iPhone estimates the joint angles across the whole movement and counts the reps.";
+"train.tile.technique.d.video" = "Video, angles on your iPhone";
+"q.welcome.b3.video" = "Technique check by video, right on your iPhone. Videos and history never leave your iPhone";
+"paywall.headline.diary" = "More routines and custom exercises";
+"paywall.sub.diary" = "Logging, your full history and the video check are always free. The subscription unlocks unlimited own routines and custom exercises.";
+"paywall.b.private.diary" = "No account: log, videos and history stay on your iPhone";
+"me.footer.video" = "Workouts, routines, videos and history stay on your iPhone, with no account. The app does not send any photos or videos.";
+"me.plus.line.diary" = "Setfolio Plus · more routines and custom exercises";
+"profile.safety.3.video" = "Videos are analysed only on your iPhone and are never sent anywhere. Videos, photos and history stay on your iPhone.";
+"road.1.d.video" = "Film each of your exercises once from the side.";
+"faults.empty.body.video" = "After your first saved video, the angles that were outside the target range appear here.";
+"kern.price.nofree" = "Logging and history stay free. More routines and custom exercises with Premium: %1$@ per %2$@, cancel anytime. You will see the price before anything is charged.";
+"kern.price.nofree.trial" = "Logging and history stay free. More routines and custom exercises with Premium: %3$d days free, then %1$@ per %2$@, cancel anytime. Nothing is charged before that.";
+"kern.price.nofree.unknown" = "Logging and history stay free. More routines and custom exercises come with Premium; you will see the price before anything is charged.";

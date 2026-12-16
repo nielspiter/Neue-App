@@ -37,7 +37,8 @@ targets:
         UILaunchScreen: {}
         UIAppFonts: [PlusJakartaSans-SemiBold.ttf, Outfit-Light.ttf, Outfit-Regular.ttf, Outfit-Medium.ttf, Outfit-SemiBold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Setfolio nutzt die Kamera für Fotos und Videos deiner Übung. Videos werden nur auf deinem iPhone ausgewertet; ein Foto wird zur Auswertung übertragen und von uns nicht gespeichert."
+        # Version 1.0 ohne KI-Foto-Prüfung (Sources/Features.swift): nur Videos. Mit 1.1 wieder Fotos erwähnen.
+        NSCameraUsageDescription: "Setfolio nutzt die Kamera für Videos deiner Übung. Die Videos werden nur auf deinem iPhone ausgewertet und nicht übertragen."
         NSMicrophoneUsageDescription: "Beim Aufnehmen eines Videos zeichnet iOS den Ton mit auf. Setfolio wertet den Ton nicht aus, und das Video verlässt dein iPhone nicht."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)

@@ -36,7 +36,7 @@ struct MeScreen: View {
                     goalCard
                     tileGrid
                     moreRows
-                    Text(T("me.footer"))
+                    Text(Features.aiPhotoCheck ? T("me.footer") : T("me.footer.video"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     if !core.purchases.hasAccess {
@@ -252,7 +252,7 @@ struct MeScreen: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "sparkles").foregroundStyle(Brand.accentText)
-                Text(T("me.plus.line"))
+                Text(Features.aiPhotoCheck ? T("me.plus.line") : T("me.plus.line.diary"))
                     .font(Brand.font(.footnote, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.leading)

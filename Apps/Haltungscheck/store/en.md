@@ -1,6 +1,6 @@
 # Setfolio: App-Store-Texte, English (en-US / en-GB)
 
-Entwurf vom 14.12.2026 für Version 1.0 (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
+Entwurf vom 14.12.2026 für Version 1.0, Stand 16.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
@@ -51,14 +51,14 @@ PROGRESS
 CHECK YOUR TECHNIQUE
 The exercise page has a "Technique" tab for squat, deadlift, push-up, forearm plank, lunge and overhead press:
 • Video check: your iPhone estimates joint angles across the movement and counts reps. The video is analysed only on your iPhone. Always free.
-• Photo check: a side-view photo is sent to an AI service for analysis. You get up to three pointers, each with a cue for your next set. We do not store the photo. The app asks for your consent before the first photo.
+• See which estimated angles fall outside the target range and save the result to your technique history.
 
 PRIVACY
-No account. Your log, history and videos stay on your iPhone. Only the photo check sends a photo; we do not store it. No ads, no tracking. Delete all data under Me → Settings.
+No account. Your log, history and videos stay on your iPhone. The app does not send any photos or videos. No ads, no tracking. Delete all data under Me → Settings.
 
 FREE AND SUBSCRIPTION
-Always free: logging workouts, your full history and all charts, all beginner plans, 3 own routines, 7 own exercises, 3 AI photo checks and the video check.
-The subscription unlocks unlimited own routines and exercises plus more AI photo checks: €2.99 a month or €21.99 a year with a 7-day free trial. In other countries the App Store shows the price in your currency.
+Always free: logging workouts, your full history and all charts, all beginner plans, 3 own routines, 7 own exercises and the video check.
+The subscription unlocks unlimited own routines and exercises: €2.99 a month or €21.99 a year with a 7-day free trial. In other countries the App Store shows the price in your currency.
 Payment is charged to your Apple ID. The subscription renews automatically unless you cancel at least 24 hours before the end of the current period. Cancel anytime in iPhone Settings → your name → Subscriptions.
 
 Terms of use (Apple standard EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -70,11 +70,11 @@ Setfolio is for ages 16 and up. It gives pointers on technique and does not repl
 ## Neu in 1.0 / What's New in 1.0
 
 ```text
-The first version of Setfolio: fast workout logging with last time's numbers and a rest timer, routines and beginner plans, statistics, calendar and records, plus the technique check by photo or video.
+The first version of Setfolio: fast workout logging with last time's numbers and a rest timer, routines and beginner plans, statistics, calendar and records, plus the technique check by video, right on your iPhone.
 ```
 
 ## Zeichenzahlen / Character counts
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 22/30 · Untertitel 29/30 · Werbetext 133/170 · Schlüsselwörter 98/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2616/4000 · Neu in 1.0 201/4000
+Name 22/30 · Untertitel 29/30 · Werbetext 133/170 · Schlüsselwörter 98/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2447/4000 · Neu in 1.0 214/4000

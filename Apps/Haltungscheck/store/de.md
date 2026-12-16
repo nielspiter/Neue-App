@@ -1,6 +1,6 @@
 # Setfolio: App-Store-Texte, Deutsch (de-DE)
 
-Entwurf vom 14.12.2026 für Version 1.0 (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
+Entwurf vom 14.12.2026 für Version 1.0, Stand 16.12.2026: ohne KI-Foto-Prüfung, nur Video-Prüfung auf dem iPhone (App-Ordner `Apps/Haltungscheck`, Bundle `com.nielspiter.haltungscheck`). Noch nicht in App Store Connect eingetragen. Texte unverändert aus den Kästen kopieren.
 
 ## Name
 
@@ -51,14 +51,14 @@ FORTSCHRITT
 TECHNIK PRÜFEN
 Auf der Übungs-Seite gibt es den Reiter „Technik“ für Kniebeuge, Kreuzheben, Liegestütz, Unterarmstütz, Ausfallschritt und Schulterdrücken:
 • Video-Check: Das iPhone schätzt die Gelenkwinkel über die Bewegung und zählt Wiederholungen. Das Video wird nur auf dem iPhone ausgewertet. Immer gratis.
-• Foto-Check: Ein Foto von der Seite wird zur Auswertung an einen KI-Dienst geschickt. Du bekommst höchstens drei Hinweise mit Merksatz für den nächsten Satz. Wir speichern das Foto nicht. Vor dem ersten Foto fragt die App nach deiner Zustimmung.
+• Du siehst, welche geschätzten Winkel außerhalb des Zielbereichs liegen, und speicherst das Ergebnis in deinem Technik-Verlauf.
 
 DATENSCHUTZ
-Kein Konto. Tagebuch, Verlauf und Videos bleiben auf deinem iPhone. Nur für den Foto-Check wird ein Foto übertragen; es wird von uns nicht gespeichert. Keine Werbung, kein Tracking. Alle Daten löschst du unter Ich → Einstellungen.
+Kein Konto. Tagebuch, Verlauf und Videos bleiben auf deinem iPhone. Die App überträgt keine Fotos oder Videos. Keine Werbung, kein Tracking. Alle Daten löschst du unter Ich → Einstellungen.
 
 GRATIS UND ABO
-Immer gratis: Trainings eintragen, der ganze Verlauf und alle Diagramme, alle Einsteiger-Pläne, 3 eigene Routinen, 7 eigene Übungen, 3 KI-Foto-Checks und der Video-Check.
-Das Abo schaltet unbegrenzt eigene Routinen und Übungen sowie weitere KI-Foto-Checks frei: 2,99 € im Monat oder 21,99 € im Jahr mit 7 Tagen gratis. In anderen Ländern zeigt der App Store den Preis in deiner Währung.
+Immer gratis: Trainings eintragen, der ganze Verlauf und alle Diagramme, alle Einsteiger-Pläne, 3 eigene Routinen, 7 eigene Übungen und der Video-Check.
+Das Abo schaltet unbegrenzt eigene Routinen und Übungen frei: 2,99 € im Monat oder 21,99 € im Jahr mit 7 Tagen gratis. In anderen Ländern zeigt der App Store den Preis in deiner Währung.
 Die Zahlung läuft über deine Apple-ID. Das Abo verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor Ende des Zeitraums kündigst. Kündigen kannst du jederzeit in den iPhone-Einstellungen unter deinem Namen → Abonnements.
 
 Nutzungsbedingungen (Apple-Standard-EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -70,11 +70,11 @@ Setfolio ist ab 16 Jahren. Die App gibt Hinweise zur Technik und ersetzt keine T
 ## Neu in 1.0 / What's New in 1.0
 
 ```text
-Die erste Version von Setfolio: Training schnell eintragen mit Vorwert und Pausen-Uhr, Routinen und Einsteiger-Pläne, Statistik, Kalender und Rekorde, dazu der Technik-Check per Foto oder Video.
+Die erste Version von Setfolio: Training schnell eintragen mit Vorwert und Pausen-Uhr, Routinen und Einsteiger-Pläne, Statistik, Kalender und Rekorde, dazu der Technik-Check per Video direkt auf dem iPhone.
 ```
 
 ## Zeichenzahlen / Character counts
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 28/30 · Untertitel 24/30 · Werbetext 155/170 · Schlüsselwörter 96/100 Zeichen (97 Bytes UTF-8) · Beschreibung 2867/4000 · Neu in 1.0 194/4000
+Name 28/30 · Untertitel 24/30 · Werbetext 155/170 · Schlüsselwörter 96/100 Zeichen (97 Bytes UTF-8) · Beschreibung 2661/4000 · Neu in 1.0 206/4000

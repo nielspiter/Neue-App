@@ -763,3 +763,23 @@
 "workout.short.discard" = "Elimina";
 "workout.short.continue" = "Continua ad allenarti";
 "workout.short.msg.open" = "L’allenamento è durato meno di 2 minuti o non ha ancora nessuna serie completata. Le serie con ripetizioni inserite verranno contate al salvataggio.";
+
+/* Version 1.0 ohne KI-Foto-Prüfung (Features.aiPhotoCheck aus): Texte nur für den Video-Weg und das Abo ohne KI-Checks. */
+"picker.sub.video" = "Scegli l’esercizio. Poi filmalo di lato; il tuo iPhone analizza il video da solo.";
+"picker.primary.video" = "Registra o scegli un video";
+"setup.3.video" = "Filma una o due ripetizioni complete. Il momento decisivo lo trova l’iPhone da solo.";
+"setup.timer.video" = "Da solo? Video con autoscatto: 10 secondi per prepararti, poi 12 secondi di registrazione.";
+"liftpage.tech.d.video" = "Un breve video di lato. Il tuo iPhone stima gli angoli delle articolazioni durante tutto il movimento e conta le ripetizioni.";
+"train.tile.technique.d.video" = "Video, angoli sull’iPhone";
+"q.welcome.b3.video" = "Controllo della tecnica da video, direttamente sul tuo iPhone. Video e cronologia non lasciano il tuo iPhone";
+"paywall.headline.diary" = "Più schede ed esercizi personalizzati";
+"paywall.sub.diary" = "Segnare gli allenamenti, tutta la cronologia e il controllo video restano sempre gratis. L’abbonamento sblocca routine ed esercizi personali illimitati.";
+"paywall.b.private.diary" = "Senza account: diario, video e cronologia restano sul tuo iPhone";
+"me.footer.video" = "Allenamenti, routine, video e cronologia restano sul tuo iPhone, senza account. L’app non invia foto né video.";
+"me.plus.line.diary" = "Setfolio Plus · più routine ed esercizi personali";
+"profile.safety.3.video" = "I video vengono analizzati solo sul tuo iPhone e non vengono inviati da nessuna parte. Video, foto e cronologia restano sul tuo iPhone.";
+"road.1.d.video" = "Filmare una volta di lato ciascuno dei tuoi esercizi.";
+"faults.empty.body.video" = "Dopo il tuo primo video salvato, qui trovi gli angoli che erano fuori dalla zona obiettivo.";
+"kern.price.nofree" = "Segnare gli allenamenti e la cronologia restano gratis. Più routine ed esercizi personali con Premium: %1$@ al %2$@, disdici quando vuoi. Vedi il prezzo prima di qualsiasi addebito.";
+"kern.price.nofree.trial" = "Segnare gli allenamenti e la cronologia restano gratis. Più routine ed esercizi personali con Premium: %3$d giorni gratis, poi %1$@ al %2$@, disdici quando vuoi. Prima non viene addebitato nulla.";
+"kern.price.nofree.unknown" = "Segnare gli allenamenti e la cronologia restano gratis. Più routine ed esercizi personali con Premium; vedi il prezzo prima di qualsiasi addebito.";

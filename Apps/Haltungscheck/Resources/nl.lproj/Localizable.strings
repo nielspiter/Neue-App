@@ -763,3 +763,23 @@
 "workout.short.discard" = "Verwijderen";
 "workout.short.continue" = "Verder trainen";
 "workout.short.msg.open" = "De training duurde korter dan 2 minuten of heeft nog geen afgeronde set. Sets met ingevulde herhalingen tellen mee bij het opslaan.";
+
+/* Version 1.0 ohne KI-Foto-Prüfung (Features.aiPhotoCheck aus): Texte nur für den Video-Weg und das Abo ohne KI-Checks. */
+"picker.sub.video" = "Kies de oefening. Film haar daarna van opzij; je iPhone analyseert de video zelf.";
+"picker.primary.video" = "Video opnemen of kiezen";
+"setup.3.video" = "Film een of twee volledige herhalingen. Het beslissende moment zoekt de iPhone zelf.";
+"setup.timer.video" = "Alleen? Video met zelfontspanner: 10 seconden om klaar te gaan staan, dan 12 seconden opname.";
+"liftpage.tech.d.video" = "Een korte video van opzij. Je iPhone schat de gewrichtshoeken over de hele beweging en telt de herhalingen.";
+"train.tile.technique.d.video" = "Video, hoeken op je iPhone";
+"q.welcome.b3.video" = "Techniekcheck via video, direct op je iPhone. Video’s en geschiedenis verlaten je iPhone niet";
+"paywall.headline.diary" = "Meer routines en eigen oefeningen";
+"paywall.sub.diary" = "Noteren, je volledige geschiedenis en de videocheck blijven altijd gratis. Het abonnement ontgrendelt onbeperkt eigen routines en eigen oefeningen.";
+"paywall.b.private.diary" = "Zonder account: logboek, video’s en geschiedenis blijven op je iPhone";
+"me.footer.video" = "Workouts, routines, video’s en geschiedenis blijven op je iPhone, zonder account. De app verstuurt geen foto’s of video’s.";
+"me.plus.line.diary" = "Setfolio Plus · meer routines en eigen oefeningen";
+"profile.safety.3.video" = "Video’s worden alleen op je iPhone geanalyseerd en nergens naartoe gestuurd. Video’s, foto’s en geschiedenis blijven op je iPhone.";
+"road.1.d.video" = "Elke oefening één keer van opzij filmen.";
+"faults.empty.body.video" = "Na je eerste opgeslagen video zie je hier de hoeken die buiten het doelbereik lagen.";
+"kern.price.nofree" = "Noteren en je geschiedenis blijven gratis. Meer routines en eigen oefeningen met Premium: %1$@ per %2$@, altijd opzegbaar. Je ziet de prijs voordat er iets wordt afgeschreven.";
+"kern.price.nofree.trial" = "Noteren en je geschiedenis blijven gratis. Meer routines en eigen oefeningen met Premium: %3$d dagen gratis, daarna %1$@ per %2$@, altijd opzegbaar. Daarvoor wordt niets afgeschreven.";
+"kern.price.nofree.unknown" = "Noteren en je geschiedenis blijven gratis. Meer routines en eigen oefeningen met Premium; je ziet de prijs voordat er iets wordt afgeschreven.";

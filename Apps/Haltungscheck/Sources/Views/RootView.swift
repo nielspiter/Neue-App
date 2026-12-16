@@ -155,6 +155,8 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
+            // 1.0 ohne KI-Foto-Prüfung: nur mit `-featureAIPhoto YES` (Bildschirmfotos des Foto-Ablaufs).
+            guard Features.aiPhotoCheck else { return }
             exercise = planStore.plan?.exercises.first ?? .squat
             showScan = true
         }
@@ -189,10 +191,13 @@ struct RootView: View {
         }
     }
 
-    /// Mit bekannter Übung direkt zur Kamera, sonst erst die Auswahl.
+    /// Mit bekannter Übung direkt zur Kamera, sonst erst die Auswahl. Ohne KI-Foto-Prüfung (Version 1.0, `Features`)
+    /// führt jeder Weg zur Auswahl im Video-Modus, mit der gewünschten Übung vorgewählt.
     private func startCheck(_ chosen: Exercise?) {
         if let chosen {
             exercise = chosen
+        }
+        if chosen != nil, Features.aiPhotoCheck {
             showScan = true
         } else {
             showPicker = true
@@ -224,6 +229,8 @@ struct ExercisePickerSheet: View {
     @State private var timerMode: TimerCamera.Mode?
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+    /// Version 1.0 ohne KI-Foto-Prüfung: nur Video (Aufnahme mit Selbstauslöser oder aus Fotos), ausgewertet auf dem iPhone.
+    private var videoOnly: Bool { !Features.aiPhotoCheck }
 
     private var ordered: [Exercise] {
         let mine = planStore.plan?.exercises ?? []
@@ -234,17 +241,19 @@ struct ExercisePickerSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(T("picker.sub")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(videoOnly ? T("picker.sub.video") : T("picker.sub")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                     LazyVGrid(columns: columns, spacing: 12) {
                         ForEach(ordered) { exercise in
                             tile(exercise)
                         }
                     }
                     SectionHeader(T("picker.setup"))
-                    Card { SetupGuide(exercise: selected) }
-                    Label(T("privacy.photo"), systemImage: "lock.shield")
-                        .font(Brand.font(.footnote))
-                        .foregroundStyle(.secondary)
+                    Card { SetupGuide(exercise: selected, videoMode: videoOnly) }
+                    if !videoOnly {
+                        Label(T("privacy.photo"), systemImage: "lock.shield")
+                            .font(Brand.font(.footnote))
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
@@ -259,40 +268,29 @@ struct ExercisePickerSheet: View {
             }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 8) {
-                    Button {
-                        if let selected { onStart(selected) }
-                    } label: {
-                        Label(T("picker.start"), systemImage: "camera.fill")
-                    }
-                    .buttonStyle(.primary)
-                    HStack(spacing: 10) {
-                        if TimerCamera.isAvailable {
-                            Button {
-                                timerMode = .photo
-                            } label: {
-                                Label(T("picker.timer"), systemImage: "timer")
-                            }
-                            .buttonStyle(.secondary)
+                    if videoOnly {
+                        // Ohne KI-Foto-Prüfung ist das Video der Hauptweg (Aufnahme oder Auswahl aus Fotos).
+                        videoMenu(T("picker.primary.video"))
+                            .buttonStyle(.primary)
+                    } else {
+                        Button {
+                            if let selected { onStart(selected) }
+                        } label: {
+                            Label(T("picker.start"), systemImage: "camera.fill")
                         }
-                        Menu {
+                        .buttonStyle(.primary)
+                        HStack(spacing: 10) {
                             if TimerCamera.isAvailable {
                                 Button {
-                                    timerMode = .video
+                                    timerMode = .photo
                                 } label: {
-                                    Label(T("picker.record"), systemImage: "record.circle")
+                                    Label(T("picker.timer"), systemImage: "timer")
                                 }
+                                .buttonStyle(.secondary)
                             }
-                            Button {
-                                showVideoLibrary = true
-                            } label: {
-                                Label(T("picker.video.library"), systemImage: "photo.on.rectangle")
-                            }
-                        } label: {
-                            Label(loadingVideo ? T("picker.video.loading") : T("picker.video"), systemImage: "video.fill")
+                            videoMenu(T("picker.video"))
+                                .buttonStyle(.secondary)
                         }
-                        .menuStyle(.button)
-                        .buttonStyle(.secondary)
-                        .disabled(loadingVideo)
                     }
                     Text(T("picker.video.d")).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
@@ -329,6 +327,28 @@ struct ExercisePickerSheet: View {
             }
         }
         .onAppear { if selected == nil { selected = initial } }
+    }
+
+    /// Video aufnehmen (Selbstauslöser, falls eine Kamera da ist) oder aus Fotos wählen.
+    private func videoMenu(_ title: String) -> some View {
+        Menu {
+            if TimerCamera.isAvailable {
+                Button {
+                    timerMode = .video
+                } label: {
+                    Label(T("picker.record"), systemImage: "record.circle")
+                }
+            }
+            Button {
+                showVideoLibrary = true
+            } label: {
+                Label(T("picker.video.library"), systemImage: "photo.on.rectangle")
+            }
+        } label: {
+            Label(loadingVideo ? T("picker.video.loading") : title, systemImage: "video.fill")
+        }
+        .menuStyle(.button)
+        .disabled(loadingVideo)
     }
 
     private func tile(_ exercise: Exercise) -> some View {
