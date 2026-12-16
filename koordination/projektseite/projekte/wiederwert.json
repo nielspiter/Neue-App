@@ -14,7 +14,7 @@
   "folge": "Inhaber 7.12. (E8): keine Webfassung jetzt. Reihenfolge DE iPhone → iPad/Mac über iCloud des Nutzers → AT → CH (E7).",
   "stand": "2026-12-14"
  },
- "zustaendig": "Konto 2 · 1 App-Programmierung › Wiederwert",
+ "zustaendig": "Konto 1",
  "ampel": "gruen",
  "fortschritt": 72,
  "stand": "Name Etikami in der App umgesetzt (alle 8 Sprachen), neues App-Symbol. Neuer heller Stil nach dem Projektstandard eingebaut: Akzent Orchidee (Smaragd war an Zapuno vergeben; Grün fiel im Blindtest durch). Prüflauf läuft, danach Testversion. Astras Stimme zum Stil läuft.",
@@ -451,6 +451,14 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/actions/runs/49369296632",
    "beschreibung": "In TestFlight: „Im App-Fenster bei willhaben/Kleinanzeigen einstellen (Test)“ auf „Veröffentlichen“."
+  },
+  {
+   "titel": "Testversion 175 (Etikami, Orchidee, neues Symbol)",
+   "art": "Testversion",
+   "version": "175",
+   "datum": "2026-12-15",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49453427262",
+   "beschreibung": "In TestFlight: Name Etikami, Grundstil Orchidee nach Projektstandard, Fenster der Börse."
   }
  ],
  "festlegungen": [
@@ -481,6 +489,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-16",
+   "text": "Pause beendet; Konto 1 ist wieder Besitzer. Testversion 175 (Etikami) auf TestFlight."
+  },
   {
    "datum": "2026-12-15",
    "text": "Name Etikami und App-Symbol eingebaut; heller Stil Orchidee nach Projektstandard aktiv; Prüflauf gestartet."
@@ -520,6 +532,7 @@
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-e4wcma/Apps/Wiederwert/VERLAUF.md"
   }
  ],
- "aktualisiert": "2026-12-15T03:10:00Z",
- "von": "Konto 2"
+ "aktualisiert": "2026-12-16T11:50:00Z",
+ "von": "1 App-Programmierung › Wiederwert (Konto 1)",
+ "besitzer": "Konto 1"
 }
