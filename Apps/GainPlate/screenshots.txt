@@ -808,3 +808,13 @@ privat-s2-beleg-xxl-3-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfa
 privat-s2-beleg-xxl-4-korrigieren -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCorrect YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-s2-beleg-xxl-5-abo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow subscription -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-s2-beleg-xxl-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# GP-0359 (16.12.): öffentliche Fotos der neuen Oberfläche (Stufe 2, Kreide und Kobalt) für die Design-Prüfung nach koordination/DESIGN_STANDARD.md
+s2pub-1-heute -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+s2pub-2-eintragen -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
+s2pub-3-foto-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES
+s2pub-4-mahlzeiten -shotStage 2 -seedDemo YES -newSurface YES -startTab diary -surfaceStage2 YES
+s2pub-5-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES
+s2pub-6-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
+dark
+s2pub-7-heute-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+light
