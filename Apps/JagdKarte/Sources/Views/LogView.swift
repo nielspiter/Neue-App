@@ -126,7 +126,9 @@ struct LogView: View {
                 ForEach(yearHarvests.filter { Calendar.current.isDate($0.date, equalTo: month, toGranularity: .month) }) { h in
                     Button { editingHarvest = h } label: {
                         row(date: h.date, title: h.displayName,
-                            detail: [h.age == .unknown ? nil : h.age.title(for: h.species),
+                            // Altersklasse nur, wenn der weidmännische Name sie nicht schon nennt (v5-Nachbau: „Überläufer“ stand doppelt).
+                            detail: [h.age == .unknown || h.displayName.localizedCaseInsensitiveContains(h.age.title(for: h.species))
+                                        ? nil : h.age.title(for: h.species),
                                      h.weightKg.map { T("form.kg", $0.oneDecimal) },
                                      seatName(h.facilityID)].compactMap { $0 }.joined(separator: " · "),
                             tag: h.hunt.title)
@@ -208,19 +210,23 @@ struct LogView: View {
     private var shareBar: some View {
         HStack(spacing: PremiumMetrics.tight) {
             ShareLink(item: shareText) {
-                Label(T("log.share"), systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
+                Label(T("log.share"), systemImage: "square.and.arrow.up").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
             }
             .buttonStyle(.primary)
             if core.purchases.hasAccess {
-                ShareLink(item: Tally.csv(title: listTitle, lines: tally)) { Text(T("log.csv")) }
+                ShareLink(item: Tally.csv(title: listTitle, lines: tally)) { Text(T("log.csv")).lineLimit(1) }
                     .buttonStyle(.secondary)
+                    .fixedSize()
             } else {
-                Button { core.isPaywallPresented = true } label: { Label(T("log.csv"), systemImage: "lock") }
+                Button { core.isPaywallPresented = true } label: { Label(T("log.csv"), systemImage: "lock").lineLimit(1) }
                     .buttonStyle(.secondary)
+                    .fixedSize()
             }
         }
         .padding(.horizontal, PremiumMetrics.outer)
-        .padding(.vertical, PremiumMetrics.tight)
+        .padding(.top, PremiumMetrics.tight)
+        // Abstand nach unten, damit der runde Plus-Knopf der Menüleiste die Knöpfe nicht überdeckt (v5-Nachbau).
+        .padding(.bottom, PremiumMetrics.tight + 22)
         .background(.bar)
     }
 }
