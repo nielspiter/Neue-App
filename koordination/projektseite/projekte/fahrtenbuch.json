@@ -819,7 +819,7 @@
  "zustaendig": "Konto 1",
  "name": "Fahrtenbuch",
  "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
- "stand": "Design: 3 Blindtest-Runden, Runde 3 (Cal-AI-Aufbau) als Platz 1 eingebaut, Prüflauf 3 grün (62 Tests); Prüflauf 4 wartet auf freien Mac-Rechner. Testversion wartet auf Anlage der App in App Store Connect.",
+ "stand": "Prüflauf 4 grün (Design Runde 3 als Platz 1 inkl. Blindtest-Korrekturen, 62 Tests). Testversion wartet nur noch auf die Anlage der App in App Store Connect.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Soll steht, noch nichts gebaut.",
  "naechstes": "Bildschirmfotos prüfen (Blindtest Design), Testversion hochladen sobald die App angelegt ist.",
@@ -842,6 +842,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-16",
+   "text": "Prüflauf 4 grün, App bereit für die Testversion."
+  },
   {
    "datum": "2026-12-16",
    "text": "Design Runde 3 als Platz 1 festgelegt; Blindtest-Punkte behoben."
@@ -877,10 +881,6 @@
   {
    "datum": "2026-12-15",
    "text": "Siri-Kurzbefehle: „Fahrt starten“, „Fahrt beenden“ und „Offene Fahrten zeigen“."
-  },
-  {
-   "datum": "2026-12-15",
-   "text": "Tacho-Foto: Kilometerstand abfotografieren, die Zahl wird direkt auf dem iPhone gelesen – das Foto wird weder gespeichert noch verschickt."
   }
  ],
  "links": [
@@ -907,7 +907,7 @@
   "Apps/Wegbuch/ANNAHMEN.md",
   "koordination/entscheidungen/fahrtenbuch.md"
  ],
- "aktualisiert": "2026-12-16T18:05:00Z",
+ "aktualisiert": "2026-12-16T18:10:00Z",
  "von": "1 App-Programmierung › Fahrtenbuch (Konto 1)",
  "ergebnisse": [
   {
