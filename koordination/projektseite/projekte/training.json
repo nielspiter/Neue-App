@@ -17,7 +17,7 @@
  "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
  "ampel": "gruen",
  "fortschritt": 89,
- "stand": "Prüflauf grün (86 Tests): Pausenzeit je Übung und Anstrengung (RPE) je Satz dazu; Testversion 7 wird hochgeladen. Für das Einreichen fehlen nur Ihre Angaben und der iPhone-Rundgang.",
+ "stand": "Testversion 7 auf TestFlight (Pausenzeit je Übung, RPE je Satz). Für das Einreichen fehlen nur Ihre Angaben und der iPhone-Rundgang.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
  "naechstes": "Ihre Angaben (Frage training-veroeffentlichung), Rundgang mit Testversion 6, echte Testvideos für den Video-Freigabetest; danach Einreichen nur mit Ihrem Ja.",
@@ -769,11 +769,12 @@
    "nr": 61,
    "phase": "Test",
    "titel": "Testversion 7 (Pausenzeit je Übung, RPE)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-16",
-   "ergebnis": "TestFlight 49885399506",
+   "ergebnis": "TestFlight 7 hochgeladen (49885399506).",
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49885399506",
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 0.5
   }
  ],
  "ergebnisse": [
@@ -985,7 +986,7 @@
    "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
   }
  ],
- "aktualisiert": "2026-12-16 20:45",
+ "aktualisiert": "2026-12-16 21:10",
  "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)",
  "besitzer": {
   "konto": "Konto 1",
