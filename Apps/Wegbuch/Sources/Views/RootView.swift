@@ -179,8 +179,8 @@ struct RootView: View {
     }
 }
 
-/// Eigene Menüleiste (Design A1 Buchfalz): hell, oben eine feine Linie; aktiver Reiter mit Symbol und Wort in Kobalt
-/// und einem Doppelfalz als Unterstrich, inaktive Reiter grau; „Neu“ nur getönt (Kobalt auf hellblauem Kreis, 44 pt).
+/// Eigene Menüleiste (Runde 3): weiß, oben eine feine Linie; Symbole 24 pt, Wörter 11 pt halbfett; aktiver Reiter in
+/// Kobalt, inaktive grau. „Neu“ als gefüllter Kobalt-Kreis (48 pt) mit weißem Plus, auf gleicher Höhe wie die Reiter.
 /// Zähler offener Fahrten als kleine gelbe Marke mit Zahl am Eingang.
 struct WegDock: View {
     @Binding var selection: String
@@ -199,7 +199,7 @@ struct WegDock: View {
                 newButton
             }
             .padding(.horizontal, 8)
-            .padding(.top, 4)
+            .padding(.top, 6)
             .padding(.bottom, 2)
         }
         .background(W.card.ignoresSafeArea(edges: .bottom))
@@ -214,35 +214,30 @@ struct WegDock: View {
             selection = id
         } label: {
             VStack(spacing: 4) {
-                WegIcon(kind: glyph, size: 22)
+                WegIcon(kind: glyph, size: 24)
                     .overlay(alignment: .topTrailing) {
                         if badge > 0 {
                             Text(verbatim: badge > 99 ? "99+" : String(badge))
-                                .weg(.noteStrong)
+                                .font(.system(.caption2, design: .rounded, weight: .bold))
                                 .monospacedDigit()
                                 .padding(.horizontal, 5)
+                                .padding(.vertical, 1)
                                 .foregroundStyle(W.onAc2)
                                 .background(W.ac2, in: Capsule(style: .continuous))
                                 .fixedSize()
                                 .offset(x: 10, y: -6)
                         }
                     }
-                    .padding(.top, 4)
                 if showsLabels {
                     Text(title)
                         .weg(.tab)
-                        .fontWeight(active ? .semibold : .regular)
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
                         .multilineTextAlignment(.center)
                 }
-                DoubleFold(axis: .horizontal)
-                    .fill(active ? W.ac : Color.clear)
-                    .frame(width: 30, height: 4)
-                    .accessibilityHidden(true)
             }
             .foregroundStyle(active ? W.ac : W.mute)
-            .frame(maxWidth: .infinity, minHeight: 50, alignment: .top)
+            .frame(maxWidth: .infinity, minHeight: 52)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -250,20 +245,20 @@ struct WegDock: View {
         .accessibilityAddTraits(active ? [.isSelected] : [])
     }
 
-    /// „Neu“: nur getönt – Kobalt-Plus auf hellblauem Kreis (44 pt), kein gefüllter schwerer Knopf.
+    /// „Neu“: gefüllter Kobalt-Kreis (48 pt) mit weißem Plus, mittig auf Höhe der Reiter.
     private var newButton: some View {
         Button(action: {
             Haptics.tap()
             onNew()
         }) {
-            WegIcon(kind: .plus, size: 20)
-                .foregroundStyle(W.ac)
-                .frame(width: 44, height: 44)
-                .background(W.acTint, in: Circle())
+            WegIcon(kind: .plus, size: 22)
+                .foregroundStyle(W.onAc)
+                .frame(width: 48, height: 48)
+                .background(W.ac, in: Circle())
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .frame(minWidth: 56)
+        .frame(maxWidth: .infinity, minHeight: 52)
         .accessibilityLabel(T("plus.title"))
     }
 }

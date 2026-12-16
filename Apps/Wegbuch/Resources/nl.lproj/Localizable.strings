@@ -389,6 +389,7 @@
 "notify.status.denied" = "Meldingen staan uit voor Kilovia in de iOS-instellingen.";
 "undo.sorted" = "%ld ingedeeld";
 "undo.action" = "Ongedaan maken";
+"inbox.week.a11y" = "Laatste 7 dagen: open ritten op %ld dagen";
 "inbox.next" = "Volgende termijn";
 "due.word.today" = "Vandaag";
 "due.word.tomorrow" = "Morgen";

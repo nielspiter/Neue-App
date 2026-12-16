@@ -296,30 +296,28 @@ struct ChainAxis: View {
     }
 }
 
-/// Lücke in der Kilometerfolge (A6) als eigenes Glied der Tachokette: links der Stand, der Falz gelb gestrichelt,
-/// rechts eine schlanke Zeile „51 km fehlen“ · „prüfen“ (ohne Karte; Tacho von–bis für VoiceOver).
+/// Lücke in der Kilometerfolge (A6) als ruhige Zeile in der Monatskarte (Runde 3): kleiner gelber Punkt,
+/// „13 km fehlen“ und rechts „Lücke prüfen“ als Textknopf in Kobalt (Tacho von–bis für VoiceOver).
 struct GapRow: View {
     let gap: OdometerGap
-    /// Früher: Stand über der Karte bei großer Schrift. Heute entscheidet die Randspalte selbst.
+    /// Früher: Stand über der Karte bei großer Schrift. Heute ohne Wirkung.
     var axisOnTop = false
 
     var body: some View {
-        MarginRow(fold: .gap, bottom: 28) {
-            Text(gap.toKm.odo).weg(.body).monospacedDigit().foregroundStyle(W.mute)
-        } content: {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    missingText
-                    Spacer(minLength: 8)
-                    checkText
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    missingText
-                    checkText
-                }
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                missingText
+                Spacer(minLength: 8)
+                checkText
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 4) {
+                missingText
+                checkText
+            }
         }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityValue(T("gap.range", gap.fromKm.odo, gap.toKm.odo))
@@ -327,15 +325,15 @@ struct GapRow: View {
 
     private var missingText: some View {
         HStack(spacing: 8) {
-            Circle().fill(W.ac2).frame(width: 8, height: 8)
+            Circle().fill(W.signal).frame(width: 7, height: 7)
                 .accessibilityHidden(true)
-            Text(T("gap.missing", gap.km.kmShort)).weg(.bodyStrong).monospacedDigit().foregroundStyle(W.fg)
+            Text(T("gap.missing", gap.km.kmShort)).weg(.note).monospacedDigit().foregroundStyle(W.mute)
                 .lineLimit(1)
         }
     }
 
     private var checkText: some View {
-        Text(T("gap.check")).weg(.body).foregroundStyle(W.ac).lineLimit(1)
+        Text(T("gap.check")).weg(.noteStrong).foregroundStyle(W.ac).lineLimit(1)
     }
 }
 

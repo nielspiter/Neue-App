@@ -176,12 +176,28 @@ struct WegStyle: Sendable {
     var glyphStroke: CGFloat { isLight ? 1.7 : 2.2 }
     /// Helle Tönung der Akzentfarbe (gewählter Monat, Hinweisflächen).
     var acTint: Color { isLight ? WegHex(0xEAF0FD, 0x1A2547).color : card }
-    /// Schatten unter Karten: im Design „A1 Buchfalz“ keiner (Karten nur mit feiner Linie); in älteren Stilen auch keiner.
-    var shadowColor: Color { Color.clear }
+    /// Schatten unter Karten (Runde 3, Cal-AI-Leichtigkeit): hell sehr weich (0 4 16, Schwarz 5 %), dunkel keiner.
+    var shadowColor: Color {
+        guard isLight else { return Color.clear }
+        return Color(UIColor { traits in
+            traits.userInterfaceStyle == .dark ? UIColor.clear : UIColor(white: 0, alpha: 0.05)
+        })
+    }
     /// Helles Gelb hinter Lücken-Karten (Frist/offen mit Text, nie als Aktionsfarbe).
     var ac2Tint: Color { isLight ? WegHex(0xFFF7DF, 0x3A3115).color : ac2.opacity(0.18) }
-    /// Gefüllte Eingabefelder und ruhige Hinweiszeilen: sehr helles kühles Grau (Design-Standard #F6F7F9), dunkel abgesetzt.
-    var fieldFill: Color { isLight ? WegHex(0xF6F7F9, 0x1C1D23).color : card }
+    /// Gefüllte Eingabefelder: weiß auf dem hellgrauen Grund (mit feiner Linie), dunkel leicht abgesetzt.
+    var fieldFill: Color { isLight ? WegHex(0xFFFFFF, 0x1C1D23).color : card }
+    /// Gelb nur für die eine Frist, die bald endet (Kilometerstein-Streifen, Lücken-Punkt).
+    var signal: Color { ac2 }
+    /// Abstand zwischen Karten (16 pt) und Innenabstand einer Karte (20 pt).
+    var cardGap: CGFloat { 16 }
+    var cardPadding: CGFloat { 20 }
+    /// Große gerundete Zahl (SF Pro Rounded, gleich breite Ziffern), mit Dynamic Type skaliert.
+    func number(_ size: CGFloat, weight: Font.Weight = .light, relativeTo style: UIFont.TextStyle = .largeTitle) -> Font {
+        let scaled: CGFloat = UIFontMetrics(forTextStyle: style).scaledValue(for: size)
+        return Font.system(size: scaled, weight: weight, design: .rounded).monospacedDigit()
+    }
+
     /// Hauptknopf: im Stil Leicht schwarz (dunkel: weiß mit dunkler Schrift), sonst die Akzentfarbe.
     var primaryFill: Color { isLight ? fg : ac }
     var onPrimary: Color { isLight ? bg : onAc }
@@ -234,29 +250,32 @@ struct WegStyle: Sendable {
         case .hero:
             return Font.system(.largeTitle, design: .default, weight: .semibold)
         case .display:
-            // Messwerte 44–48 pt Regular mit gleich breiten Ziffern.
-            let size: CGFloat = UIFontMetrics(forTextStyle: .largeTitle).scaledValue(for: 46)
-            return Font.system(size: size, weight: .regular, design: .default).monospacedDigit()
+            // Runde 3: große Zahlen in SF Pro Rounded, leicht, 52 pt, gleich breite Ziffern.
+            let size: CGFloat = UIFontMetrics(forTextStyle: .largeTitle).scaledValue(for: 52)
+            return Font.system(size: size, weight: .light, design: .rounded).monospacedDigit()
         case .figure:
-            return Font.system(.title, design: .default, weight: .regular).monospacedDigit()
+            return Font.system(.title, design: .rounded, weight: .regular).monospacedDigit()
         case .cellFigure:
-            return Font.system(.headline, design: .default, weight: .medium).monospacedDigit()
+            return Font.system(.headline, design: .rounded, weight: .medium).monospacedDigit()
         case .rowTitle:
             return Font.system(.headline, design: .default, weight: .semibold)
         case .body:
-            return Font.system(.subheadline, design: .default, weight: .regular)
+            // Runde 3: Grundtext 17 pt (Blindtest: zu viel kleiner grauer Text).
+            return Font.system(.body, design: .default, weight: .regular)
         case .bodyStrong:
-            return Font.system(.subheadline, design: .default, weight: .semibold)
+            return Font.system(.body, design: .default, weight: .semibold)
         case .note:
-            return Font.system(.footnote, design: .default, weight: .regular)
+            // Nebentext 15 pt (vorher 13 pt).
+            return Font.system(.subheadline, design: .default, weight: .regular)
         case .noteStrong:
-            return Font.system(.footnote, design: .default, weight: .semibold)
+            return Font.system(.subheadline, design: .default, weight: .semibold)
         case .label:
             return Font.system(.subheadline, design: .default, weight: .medium)
         case .button:
             return Font.system(.headline, design: .default, weight: .semibold)
         case .tab:
-            return Font.system(.caption2, design: .default, weight: .medium)
+            // Menüleiste: 11 pt halbfett.
+            return Font.system(.caption2, design: .default, weight: .semibold)
         }
     }
 
@@ -276,17 +295,18 @@ struct WegStyle: Sendable {
     static func make(_ stil: WegStil) -> WegStyle {
         switch stil {
         case .leicht:
-            // Design „A1 Buchfalz“ (entwuerfe/v2/abstimmung-v2.md): Grund weiß, Text #111318/#626B79, Akzent Kobalt #1F4FD8,
-            // Gelb #FFC72C nur für Frist/offen mit Text, Karten weiß mit Linie #ECEDF0, Radius 18, ohne Schatten.
+            // Runde 3 (Blindtest 16.12.2026, Cal-AI-Richtung mit eigenem Markenzeichen „Kilometerstein“): Grund sehr helles
+            // kühles Grau #F6F7F9 (dunkel echtes Dunkel #0B0B0F), weiße Karten (dunkel #16171C) mit Radius 22, feiner Linie
+            // #ECEDF0 und sehr weichem Schatten; Text #111318/#626B79, Akzent Kobalt #1F4FD8, Gelb #FFC72C nur für knappe Frist.
             return WegStyle(
                 stil: stil,
-                bgHex: WegHex(0xFFFFFF, 0x101116), fgHex: WegHex(0x111318, 0xF2F3F5), muteHex: WegHex(0x626B79, 0x9CA3AF),
+                bgHex: WegHex(0xF6F7F9, 0x0B0B0F), fgHex: WegHex(0x111318, 0xF2F3F5), muteHex: WegHex(0x626B79, 0x9CA3AF),
                 acHex: WegHex(0x1F4FD8, 0x5B82F0), onAcHex: WegHex(0xFFFFFF, 0xFFFFFF), frameHex: WegHex(0x1F4FD8, 0x5B82F0),
                 ac2Hex: WegHex(0xFFC72C, 0xFFC72C), onAc2Hex: WegHex(0x111318, 0x111318), cardHex: WegHex(0xFFFFFF, 0x16171C),
-                lineHex: WegHex(0xECEDF0, 0x2A2C33), pvHex: WegHex(0xD5D9E0, 0x3A3D46), awHex: WegHex(0x8A93A3, 0x7C8594),
+                lineHex: WegHex(0xECEDF0, 0x24262D), pvHex: WegHex(0xD5D9E0, 0x3A3D46), awHex: WegHex(0x8A93A3, 0x7C8594),
                 dangerHex: WegHex(0xD92D20, 0xFF6B60),
                 bodyFont: nil, headFont: nil, caps: false, trackingEm: 0,
-                radius: 18, border: 1
+                radius: 22, border: 1
             )
         case .wegweiser:
             return WegStyle(
@@ -396,12 +416,91 @@ extension View {
     func wegFrame(fill: Color? = nil, dashed: Bool = false, color: Color? = nil) -> some View {
         let shape = RoundedRectangle(cornerRadius: W.radius, style: .continuous)
         let surface: Color = fill ?? W.card
+        // Schatten 0 4 16 (CSS) ≈ Radius 8, Versatz 4.
         return background {
                 shape.fill(surface).shadow(color: W.shadowColor, radius: 8, x: 0, y: 4)
             }
             .overlay {
                 shape.strokeBorder(color ?? W.line, style: StrokeStyle(lineWidth: W.border, dash: dashed ? [6, 4] : []))
             }
+    }
+}
+
+extension View {
+    /// Weiße Inhaltskarte (Runde 3): Innenabstand, volle Breite, Radius 22, feine Linie, weicher Schatten.
+    func wegCard(padding: CGFloat = W.cardPadding) -> some View {
+        self.padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .wegFrame()
+    }
+}
+
+/// Markenzeichen „Kilometerstein“ (Runde 3): eine Reihe schlanker, gerundeter Kapseln. Kobalt = erledigt bzw. Tag mit
+/// offener Fahrt, Gelb nur für die eine knappe Frist, hell = leer. Eingang (7 Tage), Fahrten und Bericht (Fortschritt).
+struct WegCapsuleStrip: View {
+    enum Segment: Hashable { case empty, filled, signal }
+
+    let segments: [Segment]
+    var height: CGFloat = 8
+    var spacing: CGFloat = 5
+
+    var body: some View {
+        HStack(spacing: spacing) {
+            ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
+                Capsule(style: .continuous)
+                    .fill(color(segment))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: height)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func color(_ segment: Segment) -> Color {
+        switch segment {
+        case .empty: return W.line
+        case .filled: return W.ac
+        case .signal: return W.signal
+        }
+    }
+
+    /// Fortschritt „eingeordnet von gesamt“: bis 24 Fahrten eine Kapsel je Fahrt, darüber anteilig 24; ohne Fahrt 7 leere.
+    static func progress(done: Int, total: Int) -> [Segment] {
+        guard total > 0 else { return Array(repeating: .empty, count: 7) }
+        let count: Int = min(total, 24)
+        let filled: Int = total <= 24 ? min(done, total) : Int((Double(done) / Double(total) * 24).rounded())
+        return (0..<count).map { index -> Segment in index < filled ? Segment.filled : Segment.empty }
+    }
+}
+
+/// SF Symbol in einem 30 × 30 pt Quadrat mit gerundeten Ecken, Kobalt auf heller Kobalt-Tönung (Mehr, Einstellungen).
+struct WegIconTile: View {
+    let symbol: String
+    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 30
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 15, weight: .medium))
+            .foregroundStyle(W.ac)
+            .frame(width: side, height: side)
+            .background(W.acTint, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Kleine Marke in Kobalt auf heller Tönung (z. B. Vorschlag „Geschäftlich?“).
+struct WegChip: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.system(.subheadline, design: .default, weight: .semibold))
+            .foregroundStyle(W.ac)
+            .lineLimit(1)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(W.acTint, in: Capsule(style: .continuous))
+            .fixedSize()
     }
 }
 

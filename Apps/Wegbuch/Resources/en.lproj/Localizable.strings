@@ -389,6 +389,7 @@
 "notify.status.denied" = "Notifications are turned off for Kilovia in iOS Settings.";
 "undo.sorted" = "%ld sorted";
 "undo.action" = "Undo";
+"inbox.week.a11y" = "Last 7 days: open trips on %ld days";
 "inbox.next" = "Next deadline";
 "due.word.today" = "Today";
 "due.word.tomorrow" = "Tomorrow";
