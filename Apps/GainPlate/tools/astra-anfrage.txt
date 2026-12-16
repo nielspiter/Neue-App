@@ -1,2 +1,3 @@
 # GainPlate: Astra-Anfragen (letzte Zeile wird ausgeführt, .github/workflows/gp-astra.yml)
 frage-name-kalorama-1: docs/qualitaet/gegenlesen/eingabe/name-kalorama-auftrag.md
+frage-design-kalorama-1: ../app/Apps/GainPlate/docs/design-pruefung-auftrag.md ../app/docs/screenshots/GainPlate-s2pub-1-heute.jpg ../app/docs/screenshots/GainPlate-s2pub-2-eintragen.jpg ../app/docs/screenshots/GainPlate-s2pub-3-foto-ergebnis.jpg ../app/docs/screenshots/GainPlate-s2pub-4-mahlzeiten.jpg ../app/docs/screenshots/GainPlate-s2pub-5-fortschritt.jpg ../app/docs/screenshots/GainPlate-s2pub-6-profil.jpg ../app/docs/screenshots/GainPlate-s2pub-7-heute-dunkel.jpg 
