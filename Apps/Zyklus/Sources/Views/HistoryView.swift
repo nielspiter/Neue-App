@@ -30,7 +30,6 @@ struct HistoryView: View {
                         emptyBlock
                     } else {
                         HistorySummaryLine(rows: rows)
-                            .padding(.horizontal, 4)
                         cyclesCard(rows)
                         tableToggle(rows)
                         if core.purchases.hasAccess { tallyBlock } else { patternsLocked }
@@ -210,8 +209,9 @@ struct HistoryView: View {
 
 // MARK: Zusammenfassung
 
-/// „Ø 28 Tage“ groß, darunter Spanne und Ø Periode in einem Satz (keine Kacheln, kein Mini-Diagramm). Nur
-/// abgeschlossene Zyklen; ehrliche Sätze für 0, 1 und wenige Zyklen und bei großen Schwankungen.
+/// Ein Block (Blindtest 15.12.2026): links „Ø 29 Tage“ groß, rechts „Spanne 28–30“, darunter Zahl der Zyklen und
+/// Ø Periode in einer kurzen Zeile. Nur abgeschlossene Zyklen; ehrliche Sätze für 0, 1 und wenige Zyklen und bei großen
+/// Schwankungen. Dass der laufende Zyklus nicht mitzählt, zeigt die Zeile „läuft · 24“ darunter.
 struct HistorySummaryLine: View {
     let rows: [CycleReport.Row]
 
@@ -220,15 +220,22 @@ struct HistorySummaryLine: View {
         let summary = CycleSummary.make(completed: done.compactMap(\.cycleLength))
         let periods = done.map(\.periodLength)
         let avgPeriod = periods.isEmpty ? nil : Int((Double(periods.reduce(0, +)) / Double(periods.count)).rounded())
-        return VStack(alignment: .leading, spacing: 6) {
+        return Card(spacing: 8) {
             if let summary {
-                (Text(verbatim: "Ø ").font(Typo.emphasis).foregroundColor(Palette.mute)
-                 + Text(verbatim: "\(summary.average)").font(Typo.stampNumber).foregroundColor(Palette.ink)
-                 + Text(verbatim: " " + T("unit.days")).font(Typo.emphasis).foregroundColor(Palette.ink))
-                    .fixedSize(horizontal: false, vertical: true)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .lastTextBaseline, spacing: 16) {
+                        average(summary)
+                        Spacer(minLength: 8)
+                        if summary.count > 1 { range(summary, alignment: .trailing) }
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        average(summary)
+                        if summary.count > 1 { range(summary, alignment: .leading) }
+                    }
+                }
                 Text(line(summary, avgPeriod: avgPeriod))
-                    .font(Typo.body)
-                    .foregroundStyle(Palette.ink)
+                    .font(Typo.label)
+                    .foregroundStyle(Palette.mute)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text(T("hist.summary.none"))
@@ -243,28 +250,48 @@ struct HistorySummaryLine: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
+    private func average(_ s: CycleSummary) -> some View {
+        (Text(verbatim: "Ø ").font(Typo.emphasis).foregroundColor(Palette.mute)
+         + Text(verbatim: "\(s.average)").font(Typo.stampNumber).foregroundColor(Palette.ink)
+         + Text(verbatim: " " + T("unit.days")).font(Typo.emphasis).foregroundColor(Palette.ink))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+
+    private func range(_ s: CycleSummary, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 2) {
+            Text(T("hist.range.label"))
+                .font(Typo.label)
+                .foregroundStyle(Palette.mute)
+            Text(verbatim: "\(s.shortest)–\(s.longest)")
+                .font(Typo.figure)
+                .foregroundStyle(Palette.ink)
+                .monospacedDigit()
+        }
+    }
+
     private func line(_ s: CycleSummary, avgPeriod: Int?) -> String {
-        let base = s.count == 1 ? T("hist.summary.one", s.average) : T("hist.summary.range", s.shortest, s.longest, s.count)
+        let base = s.count == 1 ? T("hist.summary.one", s.average) : T("hist.summary.count", s.count)
         guard let avgPeriod else { return base }
         return base + " · " + T("hist.summary.period", avgPeriod)
     }
 
     private func note(_ s: CycleSummary?) -> String? {
         guard let s else { return nil }
-        var parts: [String] = [T("hist.summary.base")]
+        var parts: [String] = []
         if s.count < 3 { parts.append(T("hist.summary.few")) }
         if s.longest - s.shortest > 7 { parts.append(T("hist.varying.note")) }
-        return parts.joined(separator: " ")
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 }
 
 // MARK: Ein Zyklus als Balken
 
-/// „24. Okt. ▬▬▬━━━━━━━━━ 28“: gefüllt = Periode, getönt = übrige Zyklustage, feiner Strich = Durchschnitt.
+/// „24. Okt. ▬▬▬━━━━━━━━━ 28“: Balkenlänge = Zykluslänge, darin gefüllt = Periode, deutlich getönt = übrige Zyklustage,
+/// feiner Strich = Durchschnitt.
 /// Alle Balken auf derselben Skala (Länge vergleichbar). Laufender Zyklus grau („läuft · 24“), Lücke mit Hinweis.
 /// Bei sehr großer Schrift steht der Balken unter Datum und Länge.
 struct CycleBarRow: View {
@@ -331,7 +358,7 @@ struct CycleBarRow: View {
             let y = (size.height - h) / 2
             let w = min(size.width, unit * CGFloat(length))
             let rest = Path(roundedRect: CGRect(x: 0, y: y, width: w, height: h), cornerRadius: h / 2)
-            context.fill(rest, with: .color(running ? Palette.track : Palette.coralTint))
+            context.fill(rest, with: .color(running ? Palette.track : Palette.barRest))
             let pw = min(w, unit * CGFloat(period))
             if pw > 0 {
                 context.fill(Path(roundedRect: CGRect(x: 0, y: y, width: pw, height: h), cornerRadius: h / 2),

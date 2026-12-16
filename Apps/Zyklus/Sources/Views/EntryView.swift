@@ -61,10 +61,12 @@ struct EntryDraft: Equatable {
     }
 }
 
-/// Eintragen (Entwürfe v3, Eintragen-a): Tag mit runden Pfeilen vor/zurück, je Frage runde Auswahlfelder (44 pt),
-/// Kinderwunsch mit Temperatur und LH-Test in einer eigenen hellen Karte, unten ein schwebender Knopf
-/// „Speichern · n Angaben“ (schwarz). Sichtbares „Abbrechen“ fragt bei Änderungen, ob sie verworfen werden sollen.
-/// Nichts gewählt heißt „nicht erfasst“, „keine“/„nichts davon“ heißt bewusst nein (Hinweis nur für VoiceOver).
+/// Eintragen (Entwürfe v3, Eintragen-a, Blindtest 15.12.2026): eine Datumszeile (antippen = Tag wählen), je Frage
+/// ein Gruppen-Symbol auf eigener Tönung und runde Auswahlfelder (44 pt, gewählt voll gefüllt im Ton der Gruppe),
+/// „keine Blutung“/„nichts davon“ jeweils am Ende. Kinderwunsch mit Temperatur und LH-Test in einer eigenen hellen
+/// Karte, unten ein schwebender Knopf „Speichern (n)“ (schwarz). Sichtbares „Abbrechen“ fragt bei Änderungen, ob sie
+/// verworfen werden sollen. Nichts gewählt heißt „nicht erfasst“, „keine“/„nichts davon“ heißt bewusst nein (Hinweis
+/// nur für VoiceOver).
 struct EntryView: View {
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
@@ -147,79 +149,88 @@ struct EntryView: View {
         }
     }
 
-    // MARK: Kopf: Tag vor/zurück
+    // MARK: Kopf: eine Datumszeile
 
     private var dayHeader: some View {
-        let next = CycleMath.add(1, to: selectedDay)
-        return HStack(alignment: .center, spacing: 8) {
-            RoundIconButton(systemImage: "chevron.left", label: T("entry.prevDay"), fill: Palette.inset) { shiftDay(-1) }
-            Spacer(minLength: 4)
-            Button { pickDay = true } label: {
-                VStack(spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(selectedDay.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.locale)))
-                            .font(Typo.sheetTitle)
-                            .foregroundStyle(Palette.ink)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 12, weight: .regular))
-                            .foregroundStyle(Palette.mute)
-                            .accessibilityHidden(true)
-                    }
-                    Text(cycleDay.map { T("today.cycleDay", $0) } ?? T("entry.changeDay"))
-                        .font(Typo.label)
+        Button { pickDay = true } label: {
+            VStack(spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(selectedDay.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.locale)))
+                        .font(Typo.sheetTitle)
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 12, weight: .regular))
                         .foregroundStyle(Palette.mute)
+                        .accessibilityHidden(true)
                 }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                Text(cycleDay.map { T("today.cycleDay", $0) } ?? T("entry.changeDay"))
+                    .font(Typo.label)
+                    .foregroundStyle(Palette.mute)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(selectedDay.longDay + (cycleDay.map { ", " + T("today.cycleDay", $0) } ?? "") + ", " + T("entry.changeDay"))
-            Spacer(minLength: 4)
-            RoundIconButton(systemImage: "chevron.right", label: T("entry.nextDay"), fill: Palette.inset) { shiftDay(1) }
-                .disabled(next > today)
-                .opacity(next > today ? 0.3 : 1)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(selectedDay.longDay + (cycleDay.map { ", " + T("today.cycleDay", $0) } ?? "") + ", " + T("entry.changeDay"))
         .padding(.top, 8)
-    }
-
-    private func shortDay(_ d: Date) -> String {
-        d.formatted(.dateTime.weekday(.abbreviated).day().locale(AppLanguageChoice.locale))
-    }
-
-    private func shiftDay(_ by: Int) {
-        let d = CycleMath.add(by, to: selectedDay)
-        guard d <= today else { return }
-        loadIfNeeded(for: d, force: true)
-        Haptics.tick()
     }
 
     // MARK: Fragen
 
-    /// Frage als Überschrift, darunter die Auswahlfelder.
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    /// Frage als Überschrift mit Gruppen-Symbol (eine Symbolfamilie, Ton der Gruppe), darunter die Auswahlfelder.
+    private func section<Content: View>(_ title: String, systemImage: String? = nil, tone: GroupTone = .neutral,
+                                        @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title)
-                .font(Typo.sheetTitle)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 10) {
+                if let systemImage { ToneIcon(systemImage: systemImage, tone: tone) }
+                Text(title)
+                    .font(Typo.sheetTitle)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Symbol je Gruppe (SF Symbols, gleiche Strichstärke).
+    private func symbol(_ g: SymptomGroup) -> String {
+        switch g {
+        case .mood: return "face.smiling"
+        case .body: return "figure.stand"
+        case .discharge: return "humidity"
+        case .sleep: return "moon.zzz"
+        case .digestion: return "fork.knife"
+        case .sex: return "heart"
+        case .fertility: return "leaf"
+        case .pill: return "pills"
+        }
+    }
+
+    /// Ton je Gruppe: Koralle (Blutung, Körper, Sex), Ringelblume (Stimmung, Schlaf), Türkis (Ausfluss,
+    /// Kinderwunsch), Tinte (Verdauung, Pille).
+    private func tone(_ g: SymptomGroup) -> GroupTone {
+        switch g {
+        case .body, .sex: return .coral
+        case .mood, .sleep: return .marigold
+        case .discharge, .fertility: return .teal
+        case .digestion, .pill: return .neutral
+        }
+    }
+
     private var flowRow: some View {
-        section(T("group.flow")) {
+        section(T("group.flow"), systemImage: "drop", tone: .coral) {
             FlowRows(spacing: 10) {
-                noBox(.flow, title: T("entry.no.flow"))
                 ForEach(Flow.allCases) { f in
-                    ChoiceChip(title: f.title, isOn: draft.flow == f) {
+                    ChoiceChip(title: f.title, isOn: draft.flow == f, tone: .coral) {
                         draft.toggle(f)
                         Haptics.tick()
                     }
                 }
+                noBox(.flow, title: T("entry.no.flow"), tone: .coral)
             }
         }
         .accessibilityValue(answerText(draft.answer(.flow)))
@@ -227,7 +238,7 @@ struct EntryView: View {
     }
 
     private func groupRow(_ g: SymptomGroup) -> some View {
-        section(g.title) {
+        section(g.title, systemImage: symbol(g), tone: tone(g)) {
             if g == .fertility {
                 Text(T("entry.lh.note"))
                     .font(Typo.note)
@@ -235,14 +246,14 @@ struct EntryView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             FlowRows(spacing: 10) {
-                if g.noneSymptom == nil {
-                    noBox(.group(g), title: T("entry.no.group"))
+                // Eigenes „nein“-Merkmal (z. B. „kein Ausfluss“) ans Ende, wie „nichts davon“.
+                ForEach(g.symptoms.filter { $0 != g.noneSymptom }) { s in
+                    chip(s, tone: tone(g))
                 }
-                ForEach(g.symptoms) { s in
-                    ChoiceChip(title: s.title, isOn: draft.symptoms.contains(s)) {
-                        draft.toggle(s)
-                        Haptics.tick()
-                    }
+                if let none = g.noneSymptom {
+                    chip(none, tone: tone(g))
+                } else {
+                    noBox(.group(g), title: T("entry.no.group"), tone: tone(g))
                 }
             }
         }
@@ -261,9 +272,16 @@ struct EntryView: View {
         .background(Palette.inset, in: RoundedRectangle(cornerRadius: Leicht.radius, style: .continuous))
     }
 
-    /// Auswahlfeld „nein“ einer Frage („keine Blutung“, „nichts davon“).
-    private func noBox(_ q: EntryQuestion, title: String) -> some View {
-        ChoiceChip(title: title, isOn: draft.declined.contains(q)) {
+    private func chip(_ s: Symptom, tone: GroupTone) -> some View {
+        ChoiceChip(title: s.title, isOn: draft.symptoms.contains(s), tone: tone) {
+            draft.toggle(s)
+            Haptics.tick()
+        }
+    }
+
+    /// Auswahlfeld „nein“ einer Frage („keine Blutung“, „nichts davon“), steht am Ende der Gruppe.
+    private func noBox(_ q: EntryQuestion, title: String, tone: GroupTone) -> some View {
+        ChoiceChip(title: title, isOn: draft.declined.contains(q), tone: tone) {
             draft.toggleNo(q)
             Haptics.tick()
         }
@@ -312,26 +330,15 @@ struct EntryView: View {
         }
     }
 
-    private var countText: String {
-        switch draft.count {
-        case 0: return T("entry.count.none")
-        case 1: return T("entry.count.one")
-        default: return T("entry.count", draft.count)
-        }
-    }
-
+    /// Nur „Speichern“, mit der Zahl der Angaben, sobald etwas gewählt ist (eine Zeile, kein Hinweis).
     private var saveBar: some View {
         Button(action: save) {
-            HStack(spacing: 8) {
-                Image(systemName: "checkmark")
-                    .font(.system(size: 16, weight: .regular))
-                    .accessibilityHidden(true)
-                Text(T("entry.saveEntry") + " · " + countText)
-            }
+            Text(draft.count > 0 ? T("entry.save.count", draft.count) : T("entry.save"))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
         .buttonStyle(PillButtonStyle())
         .disabled(saving || draft.count == 0)
-        .accessibilityLabel(T("entry.saveEntry") + ", " + countText)
         .padding(.horizontal, 20)
         .padding(.top, 10)
         .padding(.bottom, 8)

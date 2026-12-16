@@ -2,10 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite „Heute“ (Entwürfe v3, Heute-a, Design v3.1): Datum, Titel und Zyklustag, eine Karte mit der Vorausschau
-/// (Zeitraum zuerst: „Beginn voraussichtlich 18.–20. Dez.“, „in etwa 4 Tagen“ kleiner) und dem Zykluslineal, darunter
-/// die eine Hauptaktion (schwarz): heute eintragen. „Periode hat begonnen“ ist nur um den erwarteten Beginn (±3 Tage)
-/// hervorgehoben, sonst eine ruhige Zeile. Alles geschätzt, nicht zur Verhütung.
+/// Startseite „Heute“ (Design v3.1, Blindtest 15.12.2026): Datum, Titel und Zyklustag, eine Karte mit dem Zyklus-Bogen
+/// (Tag 24 von ca. 29, Periode/fruchtbar/Eisprung direkt beschriftet) und darunter die Vorausschau in einer Schreibweise
+/// (Spanne „20.–22. Dez.“, „in etwa 6 Tagen“). Worauf die Schätzung beruht, steht hinter „Wie berechnet?“. Eintragen
+/// geht über den runden Knopf der Menüleiste (kein zweiter großer Knopf). „Periode hat begonnen“ ist nur um den
+/// erwarteten Beginn (±3 Tage) hervorgehoben, sonst eine ruhige Zeile. Alles geschätzt, nicht zur Verhütung.
 struct TodayView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -15,6 +16,7 @@ struct TodayView: View {
     @State private var pickFirst = false
     @State private var endedTick = 0
     @State private var updatedNote = false
+    @State private var showReason = false
     /// Letzter Tipp auf „Periode hat heute begonnen“, solange „Rückgängig“ angeboten wird.
     @State private var startUndo: Diary.StartUndo?
     let onAdd: () -> Void
@@ -47,7 +49,10 @@ struct TodayView: View {
                                 .padding(.horizontal, 4)
                                 .transition(.opacity)
                         }
-                        actions
+                        if startEmphasized {
+                            Button { startPeriodTapped() } label: { dropLabel(T("today.start")) }
+                                .buttonStyle(PillButtonStyle(kind: .quiet))
+                        }
                     }
                     if startUndo != nil { undoRow }
                     entriesBlock
@@ -103,56 +108,118 @@ struct TodayView: View {
         if !settings.paused, let day = forecast.cycleDay {
             Text(T("today.cycleDay", day))
                 .font(Typo.bodyStrong)
-                .foregroundStyle(Palette.coralText)
+                .foregroundStyle(Palette.badgeText)
                 .fixedSize()
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
-                .background(Palette.coralTint, in: Capsule())
+                .background(Palette.badgeFill, in: Capsule())
                 .padding(.bottom, 4)
         }
     }
 
-    // MARK: Vorausschau (Zeitraum zuerst) mit Zykluslineal
+    // MARK: Zyklus-Bogen und Vorausschau (eine Schreibweise: Spanne)
 
     private var forecastCard: some View {
         let f = forecast
         let text = ForecastText(f, today: today, showFertile: showFertile, conceive: settings.goal == .conceive)
-        return Card(spacing: 10) {
-            VStack(alignment: .leading, spacing: 6) {
+        return Card(spacing: 0) {
+            arcBlock(f)
+                .padding(.bottom, 8)
+            VStack(spacing: 4) {
                 if let lead = text.lead {
                     Text(lead)
-                        .font(Typo.lead)
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .font(Typo.body)
+                        .foregroundStyle(Palette.mute)
                 }
                 Text(text.main)
-                    .font(Typo.rangeDisplay)
+                    .font(Typo.rangeCompact)
                     .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
                 if let secondary = text.secondary {
                     Text(secondary)
                         .font(Typo.body)
                         .foregroundStyle(Palette.mute)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(text.details.enumerated()), id: \.offset) { _, line in
-                    Text(line)
-                        .font(Typo.body)
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+            if !text.details.isEmpty {
+                VStack(spacing: 4) {
+                    ForEach(Array(text.details.enumerated()), id: \.offset) { _, line in
+                        Text(line)
+                            .font(Typo.body)
+                            .foregroundStyle(Palette.ink)
+                    }
                 }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 12)
+            }
+            reasonToggle(f)
+                .padding(.top, 6)
+        }
+    }
+
+    /// Zyklus-Bogen des laufenden Zyklus (eine Datenquelle mit Kalender und Vorausschau: `Forecast`).
+    @ViewBuilder private func arcBlock(_ f: Forecast) -> some View {
+        if let model = RulerModel.current(spans: spans, forecast: f, showFertile: showFertile) {
+            let next = arcNext(model, f)
+            let day = f.cycleDay ?? model.marker ?? 1
+            CycleArc(days: model.days, periodDays: model.periodDays, today: model.marker, fertile: model.fertile,
+                     ovulation: model.ovulation, nextPeriod: next,
+                     periodLabel: T("legend.period"),
+                     fertileLabel: model.fertile == nil ? nil : T("arc.fertile"),
+                     ovulationLabel: model.ovulation == nil ? nil : T("arc.ovulation"),
+                     nextLabel: next == nil ? nil : T("arc.next"),
+                     centerTop: T("arc.day"), centerNumber: "\(day)", centerBottom: T("arc.of", f.cycleLength))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("arc.a11y", day, f.cycleLength))
+        }
+    }
+
+    /// Erwartete Periode auf dem Bogen: ab dem frühesten möglichen Beginn der Spanne (wie im Kalender).
+    private func arcNext(_ model: RulerModel, _ f: Forecast) -> ClosedRange<Int>? {
+        guard let next = model.next else { return nil }
+        guard let window = f.startWindow else { return next }
+        let lo = max(1, CycleMath.days(from: model.start, to: window.lowerBound) + 1)
+        let hi = max(next.upperBound, min(model.days, CycleMath.days(from: model.start, to: window.upperBound) + 1))
+        return min(lo, next.lowerBound)...hi
+    }
+
+    /// Kleine Zeile „Wie berechnet?“: klappt den Satz auf, worauf die Schätzung beruht.
+    private func reasonToggle(_ f: Forecast) -> some View {
+        VStack(spacing: 4) {
+            Button {
+                withAnimation(Motion.selectAnimation) { showReason.toggle() }
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "info.circle")
+                        .font(.system(size: 14, weight: .regular))
+                        .accessibilityHidden(true)
+                    Text(T("today.how"))
+                        .font(Typo.label)
+                    Image(systemName: showReason ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 12, weight: .regular))
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(Palette.mute)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(showReason ? T("hist.tally.open") : T("hist.tally.closed"))
+            if showReason {
                 Text(reasonLine(f))
                     .font(Typo.label)
                     .foregroundStyle(Palette.mute)
+                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                    .transition(.opacity)
             }
-            .padding(.top, 6)
-            ribbonBlock
-                .padding(.top, 14)
         }
+        .frame(maxWidth: .infinity)
     }
 
     /// Worauf die Schätzung beruht, ehrlich für 0, 1 und wenige Zyklen und bei großen Schwankungen.
@@ -166,54 +233,6 @@ struct TodayView: View {
         if lengths.count < 3 { reason += " " + T("today.reason.few") }
         if hi - lo > 7 { reason += " " + T("today.reason.irregular") }
         return reason
-    }
-
-    // MARK: Zykluslineal
-
-    private var ribbonBlock: some View {
-        let f = forecast
-        let model = RulerModel.current(spans: spans, forecast: f, showFertile: showFertile)
-        return VStack(alignment: .leading, spacing: 12) {
-            if let model {
-                CycleRibbon(days: model.days, periodDays: model.periodDays, today: model.marker, fertile: model.fertile,
-                            ovulation: model.ovulation, nextPeriod: model.next, startLabel: model.start.dayMonth,
-                            ovulationLabel: model.fertile == nil ? nil : T("legend.fertile"),
-                            endLabel: model.next == nil ? nil : model.nextStart.map { T("today.ribbon.next", $0.dayMonth) },
-                            todayLabel: T("tab.today").lowercased(with: AppLanguageChoice.locale),
-                            todayDateLabel: today.dayMonth)
-                    .accessibilityRepresentation {
-                        Text(T("ruler.a11y.current", model.marker ?? 1, model.days))
-                    }
-            }
-            FlowRows(spacing: 14) {
-                LegendItem(kind: .period, title: T("legend.measured"))
-                LegendItem(kind: .forecast, title: T("legend.forecast"))
-                if showFertile {
-                    LegendItem(kind: .fertile, title: T("legend.fertile"))
-                    LegendItem(kind: .ovulation, title: T("legend.ovulation"))
-                }
-            }
-        }
-    }
-
-    // MARK: Aktionen: heute eintragen (Hauptaktion), Periodenbeginn nur um den erwarteten Beginn hervorgehoben
-
-    private var actions: some View {
-        VStack(spacing: 10) {
-            Button(action: onAdd) {
-                HStack(spacing: 10) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 17, weight: .regular))
-                        .accessibilityHidden(true)
-                    Text(T("today.logToday"))
-                }
-            }
-            .buttonStyle(PillButtonStyle())
-            if startEmphasized {
-                Button { startPeriodTapped() } label: { dropLabel(T("today.start")) }
-                    .buttonStyle(PillButtonStyle(kind: .quiet))
-            }
-        }
     }
 
     /// Ruhige Zeile: „Periode hat heute begonnen“ außerhalb von ±3 Tagen, „Periode ist vorbei“ während der Periode.
@@ -414,8 +433,7 @@ struct TodayView: View {
                 .font(Typo.body)
                 .foregroundStyle(Palette.mute)
                 .fixedSize(horizontal: false, vertical: true)
-            CycleRibbon(days: settings.usualCycle, periodDays: 0, today: nil, fertile: nil, ovulation: nil, nextPeriod: nil,
-                        startLabel: "", ovulationLabel: nil, endLabel: nil, todayLabel: "")
+            CycleArc(days: settings.usualCycle, periodDays: 0, today: nil, fertile: nil, ovulation: nil, nextPeriod: nil)
             Button { pickFirst = true } label: { Text(T("today.first.button")) }
                 .buttonStyle(PillButtonStyle())
             Button { startPeriodToday() } label: { dropLabel(T("today.start")) }
