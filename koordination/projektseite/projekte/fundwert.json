@@ -521,7 +521,7 @@
    "stunden": 1.5
   }
  ],
- "aktualisiert": "2026-12-16T13:45:00Z",
+ "aktualisiert": "2026-12-16T15:00:00Z",
  "von": "1 App-Programmierung › Fundwert (Antiquitäten), Konto 1",
  "links": [
   {
@@ -545,10 +545,10 @@
  ],
  "ampel": "gruen",
  "fortschritt": 60,
- "stand": "Erste Testversion bei TestFlight hochgeladen (15.12.). Aussehen „Wertklammer“ in Orange (Claude und Astra einig) eingebaut, 8 Sprachen. Konto 1 arbeitet wieder als Besitzer.",
+ "stand": "Zweite Testversion bei TestFlight (16.12.): alle Bildschirme im Aussehen „Wertklammer“, 8 Sprachen, Rückfrage zur Spanne. App-Store-Texte in 8 Sprachen fertig.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Soll steht; App gebaut mit altem Menü, nur DE/EN.",
- "naechstes": "Zweite Testversion (läuft), Bildschirmfotos in 8 Sprachen für den App Store, danach Ihre Rückmeldung zur Testversion.",
+ "naechstes": "Beispieldaten je Sprache für die Store-Bildschirmfotos, dann Fotos in 8 Sprachen; Ihre Rückmeldung zur Testversion einarbeiten.",
  "niels_muss": "Nichts nötig. Vor der Einreichung: Ihr Ja, Name „Fundwert“ prüfen, Abos in App Store Connect.",
  "meilensteine": [
   {
@@ -658,6 +658,10 @@
  "verlauf": [
   {
    "datum": "2026-12-16",
+   "text": "Zweite Testversion zu TestFlight hochgeladen; Store-Texte in 8 Sprachen."
+  },
+  {
+   "datum": "2026-12-16",
    "text": "Konto 1 wieder Besitzer; TestFlight (15.12.) eingetragen; Leitbild mit 31 Video-Auswertungen abgeglichen."
   },
   {
@@ -690,6 +694,14 @@
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Testversion 2 (TestFlight)",
+   "art": "Testversion",
+   "version": "2",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49803727192",
+   "beschreibung": "Mit Rückfrage „Passt die Spanne?“ und Profil-Karte; erscheint nach Apples Verarbeitung in der TestFlight-App."
+  },
   {
    "titel": "Entwürfe Runde 2 „Wertklammer“ (Orange, Kobalt, Galerie) mit Handyfotos",
    "fassung": "v3 R2",
