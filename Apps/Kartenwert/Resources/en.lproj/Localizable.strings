@@ -178,8 +178,7 @@
 "paywall.b.live" = "Market prices from card databases, with source and date";
 "paywall.b.grading" = "Condition and grading calculator";
 "paywall.b.binder" = "Binder with total value";
-"profile.collection" = "Collection";
-"profile.gradingCost" = "What grading costs you";
+"profile.gradingCost" = "Grading cost";
 "profile.gradingCost.footer" = "The app uses this to work out whether grading pays off. Includes fee, shipping and insurance.";
 "profile.redo" = "Answer the questions again";
 "profile.sources" = "Where prices come from";
@@ -285,7 +284,7 @@
 "confirm.title" = "Is this your card?";
 "confirm.yes" = "Yes, it is %@";
 "confirm.other" = "Or is it one of these prints?";
-"history.title" = "Value history from market prices";
+"history.title" = "History · cards with market price";
 "history.month" = "Month";
 "history.value" = "Value";
 "history.a11y" = "Value history over %ld months";
@@ -462,7 +461,6 @@
 "folder.fill.short" = "last page %d of 9";
 "folder.cards" = "%d cards";
 "folder.coins" = "%d coins";
-"folder.top" = "Top: %@";
 "receipt.head" = "Your subscription";
 "receipt.noWeekly" = "no weekly plan";
 "receipt.yearly" = "Yearly plan";
@@ -514,4 +512,7 @@
 
 /* Blindtest Claude Runde 5 */
 "approx.short" = "approx. %@";
-"history.basis" = "%1$d cards with a market price · today %2$@";
+"history.today" = "today %@";
+"history.subset" = "%d cards with a market price, estimates not included – so less than the value above";
+"start.condition.sub" = "Check corners, edges and surface";
+"profile.app" = "App";

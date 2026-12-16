@@ -145,21 +145,27 @@ enum Valuation {
         }
     }
 
-    /// Preis für Listen und Fächer (Blindtest Claude Runde 5 Nr. 5): wie `priceText`, aber Schätzungen mit kurzem „ca.“
-    /// statt „etwa“; alle Preise gleich dunkel, die Unsicherheit zeigt nur das „ca.“. VoiceOver und Inserate nutzen weiter
-    /// `priceText` mit „etwa“.
+    /// Preis für Listen und Fächer, eine Regel überall (Blindtest Claude Runde 6, Start Nr. 4): eine Spanne steht ohne „ca.“
+    /// (sie zeigt die Unsicherheit selbst, wie die großen Zahlen), eine Schätzung mit nur einem Wert bekommt „ca.“ davor,
+    /// ein belegter Einzelwert steht ohne Zusatz. VoiceOver und Inserate nutzen weiter `priceText` mit „etwa“.
     static func listPriceText(_ basis: PriceBasis, currency: String, quantity: Int = 1) -> String {
         let count = Double(max(quantity, 1))
         switch basis {
-        case .estimate(let low, let high): return T("approx.short", rangeText(low * count, high * count, currency: currency))
+        case .estimate(let low, let high):
+            let lower = low * count, upper = high * count
+            let text = rangeText(lower, upper, currency: currency)
+            return text == valueText(upper, currency: currency) ? T("approx.short", text) : text
         default: return priceText(basis, currency: currency, quantity: quantity)
         }
     }
 
-    /// Summe in Listen (Ordner-Zeilen, Seiten, Wert je Art): genau „186 €“, sonst „ca. 180–196 €“ (Blindtest Claude Runde 5 Nr. 5).
+    /// Summe in Listen (Ordner-Zeilen, Seiten, Wert je Art), gleiche Regel wie `listPriceText`: genau „186 €“, eine Spanne
+    /// „180–196 €“ ohne „ca.“, eine geschätzte Summe, die auf einen Wert zusammenfällt, „ca. 186 €“.
     static func listSumText(low: Double, high: Double, currency: String = "EUR") -> String {
         if abs(high - low) < 0.005 { return valueText(low, currency: currency) }
-        return T("approx.short", coarseRangeText(low, high, currency: currency))
+        let text = coarseRangeText(low, high, currency: currency)
+        let single = Money.format(max(high.rounded(), max(low.rounded(), 1)), currency: currency, cents: false)
+        return text == single ? T("approx.short", text) : text
     }
 
     /// Summe für große Zahlen (Blindtest Claude Runde 4 Nr. 4): „186 €“ oder „180–196 €“, ohne „etwa“ vor der Spanne.

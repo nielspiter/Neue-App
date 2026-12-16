@@ -24,11 +24,12 @@ enum KWStyle {
     static let mute = dynamic(0x6B7280, 0x9CA3AF)
     /// Rahmen 1,5 pt und Trennlinien 1 pt.
     static let line = dynamic(0xECEDF0, 0x2A2C33)
-    /// Akzent nur für Daten, Auswahl und Fortschritt (Ultramarin, Blindtest Claude Runde 3); Links sind seit Runde 4 fast
-    /// schwarz mit Pfeil, Hauptknöpfe fast schwarz (`fg`).
-    static let ac = dynamic(0x3B4CF5, 0x8B97FF)
-    /// Helle Tönung des Akzents (gewählte Zeilen).
-    static let acTint = dynamic(0xEEF0FE, 0x171A33)
+    /// Akzent für alles, was Wert und Sicherheit zeigt (Sicherheitspunkte, Verlauf, eigene Stufe, Auswahl, Fortschritt,
+    /// Akzent-Links); etwas wärmeres Indigo nach Blindtest Claude Runde 6 („Meinung zum Akzent“). Schwarz (`fg`) nur für die
+    /// eine Haupthandlung, Grün (`gain`) nur für Gewinn.
+    static let ac = dynamic(0x4F5BFF, 0x8F98FF)
+    /// Helle Tönung des Akzents (gewählte Zeilen, Chips, Fläche unter der Verlaufslinie).
+    static let acTint = dynamic(0xEEF0FF, 0x1A1D3A)
     /// Zuwachs (nur die Zahl, z. B. „+38 €“), Blindtest Claude Runde 3 Nr. 8; Verluste bleiben neutral grau (`mute`).
     static let gain = dynamic(0x12A150, 0x3CCB7F)
     /// Schrift auf `ac`.
@@ -82,9 +83,21 @@ enum KWStyle {
     // MARK: Schriften (Systemschrift SF Pro / SF Pro Rounded)
 
     /// Titel- und Zahlenschrift; wächst mit der eingestellten Schriftgröße (`relativeTo`).
-    /// Projektstandard Design 23:25: Systemschrift SF Pro, Zahlen und Titel in SF Pro Rounded; große Zahlen leicht, Titel halbfett.
+    /// Feste Schrift-Treppe mit ruhigen Gewichten (Blindtest Claude Runde 6 Nr. 1): große Zahlen (ab 36 pt) mittel statt leicht
+    /// und mit gleichbreiten Ziffern, Titel halbfett. Keine Sprünge mehr zwischen dünn und fett.
     static func head(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
-        .system(size: scaled(size, style), weight: size >= 36 ? .light : .semibold, design: .rounded)
+        if size >= 36 { return number(size, relativeTo: style) }
+        return .system(size: scaled(size, style), weight: .semibold, design: .rounded)
+    }
+
+    /// Große Wertzahl (Start, Wert, Ergebnis): mittel, gleichbreite Ziffern (Blindtest Claude Runde 6 Nr. 1).
+    static func number(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
+        Font.system(size: scaled(size, style), weight: .medium, design: .rounded).monospacedDigit()
+    }
+
+    /// Preise in Listen und Zeilen: halbfett, gleichbreite Ziffern (Blindtest Claude Runde 6 Nr. 1: Semibold statt Bold).
+    static func price(_ size: CGFloat, relativeTo style: Font.TextStyle = .subheadline) -> Font {
+        Font.system(size: scaled(size, style), weight: .semibold).monospacedDigit()
     }
 
     /// Etwas leichtere Titelschrift (Knöpfe in Titelschrift, Stempel klein).
@@ -256,14 +269,14 @@ struct KWSectionTitle: View {
     }
 }
 
-/// Großer Seitentitel („Valtago“, „Sammlung“): 34 pt fett wie der große iOS-Titel (Blindtest 2 Nr. 4).
+/// Großer Seitentitel („Valtago“, „Sammlung“): 34 pt halbfett, eine Stufe leichter als zuvor (Blindtest Claude Runde 6 Nr. 1).
 struct KWPageTitle: View {
     let text: String
     private var scaledSize: CGFloat { KWStyle.scaled(34, .largeTitle) }
 
     var body: some View {
         Text(text)
-            .font(.system(size: scaledSize, weight: .bold))
+            .font(.system(size: scaledSize, weight: .semibold))
             .foregroundStyle(KWStyle.fg)
             .lineLimit(2)
             .minimumScaleFactor(0.8)
@@ -537,7 +550,7 @@ struct KWCaveat: View {
     }
 }
 
-/// Sicherheit der Erkennung als drei 6-pt-Punkte, neutral dunkel statt rot (Blindtest 2 Nr. 3); ersetzt in der App
+/// Sicherheit der Erkennung als drei 6-pt-Punkte im Akzent, Text grau (Blindtest Claude Runde 6, Ergebnis Nr. 4); ersetzt in der App
 /// `ConfidenceBadge(style: .dots)` des Kerns, der die Akzentfarbe nimmt. Gleiche Angaben und gleicher VoiceOver-Text.
 struct KWConfidenceDots: View {
     let confidence: Confidence
@@ -549,12 +562,13 @@ struct KWConfidenceDots: View {
                 HStack(spacing: 4) {
                     ForEach(1...3, id: \.self) { step in
                         Circle()
-                            .fill(step <= confidence.level ? KWStyle.fg : KWStyle.dotEmpty)
+                            .fill(step <= confidence.level ? KWStyle.ac : KWStyle.dotEmpty)
                             .frame(width: 6, height: 6)
                     }
                 }
                 Text(confidence.title)
-                    .font(KWStyle.body(13, weight: .semibold, relativeTo: .footnote))
+                    .font(KWStyle.body(13, weight: .medium, relativeTo: .footnote))
+                    .foregroundStyle(KWStyle.mute)
             }
             if let reason, !reason.isEmpty {
                 Text(reason)
@@ -565,6 +579,123 @@ struct KWConfidenceDots: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([confidence.title, reason].compactMap { $0 }.joined(separator: ". "))
+    }
+}
+
+// MARK: - Abzeichen-Zeile
+
+/// Kleines Abzeichen unter dem Namen im Ergebnis (Blindtest Claude Runde 6 Nr. 2): „Holo“, „Rare“, „Deutsch ▾“. Neutral
+/// auf `soft`, mit `accent` helle Akzent-Fläche und Akzent-Schrift. 13 pt mittel, einzeilig.
+struct KWChip: View {
+    let text: String
+    var accent = false
+    /// SF-Symbol hinter dem Text (z. B. „chevron.down“ für „ändern“).
+    var trailingSymbol: String?
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            if let trailingSymbol {
+                Image(systemName: trailingSymbol)
+                    .font(.caption2.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+        }
+        .font(KWStyle.body(13, weight: .medium, relativeTo: .footnote))
+        .foregroundStyle(accent ? KWStyle.ac : KWStyle.onSoft)
+        .padding(.horizontal, 10)
+        .frame(minHeight: 28)
+        .background(accent ? KWStyle.acTint : KWStyle.soft, in: Capsule())
+    }
+}
+
+/// Sicherheit als Abzeichen: drei 6-pt-Punkte im Akzent und das Wort („Recht sicher“) grau (Blindtest Claude Runde 6 Nr. 2, 4).
+struct KWConfidenceChip: View {
+    let confidence: Confidence
+
+    var body: some View {
+        HStack(spacing: 6) {
+            HStack(spacing: 3) {
+                ForEach(1...3, id: \.self) { step in
+                    Circle()
+                        .fill(step <= confidence.level ? KWStyle.ac : KWStyle.dotEmpty)
+                        .frame(width: 6, height: 6)
+                }
+            }
+            Text(confidence.title)
+                .font(KWStyle.body(13, weight: .medium, relativeTo: .footnote))
+                .foregroundStyle(KWStyle.onSoft)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .padding(.horizontal, 10)
+        .frame(minHeight: 28)
+        .background(KWStyle.soft, in: Capsule())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(confidence.title)
+    }
+}
+
+/// Zeilen mit Umbruch für Abzeichen: so viele nebeneinander wie passen, dann die nächste Zeile (nie abgeschnitten).
+struct KWFlowLayout: Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = arrange(maxWidth: proposal.width ?? .infinity, subviews: subviews)
+        let width = rows.map { $0.width }.max() ?? 0
+        let height = rows.reduce(0) { $0 + $1.height } + spacing * CGFloat(max(rows.count - 1, 0))
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let rows = arrange(maxWidth: bounds.width, subviews: subviews)
+        var y = bounds.minY
+        for row in rows {
+            var x = bounds.minX
+            for item in row.items {
+                subviews[item.index].place(
+                    at: CGPoint(x: x, y: y + (row.height - item.size.height) / 2),
+                    proposal: ProposedViewSize(width: item.size.width, height: item.size.height)
+                )
+                x += item.size.width + spacing
+            }
+            y += row.height + spacing
+        }
+    }
+
+    private struct Item {
+        let index: Int
+        let size: CGSize
+    }
+
+    private struct Row {
+        var items: [Item] = []
+        var width: CGFloat = 0
+        var height: CGFloat = 0
+    }
+
+    private func arrange(maxWidth: CGFloat, subviews: Subviews) -> [Row] {
+        var rows: [Row] = []
+        var current = Row()
+        for index in subviews.indices {
+            let ideal = subviews[index].sizeThatFits(.unspecified)
+            let width = min(ideal.width, maxWidth)
+            let size = width < ideal.width
+                ? subviews[index].sizeThatFits(ProposedViewSize(width: width, height: nil))
+                : ideal
+            let needed = current.items.isEmpty ? size.width : current.width + spacing + size.width
+            if !current.items.isEmpty, needed > maxWidth {
+                rows.append(current)
+                current = Row()
+            }
+            current.width = current.items.isEmpty ? size.width : current.width + spacing + size.width
+            current.height = max(current.height, size.height)
+            current.items.append(Item(index: index, size: size))
+        }
+        if !current.items.isEmpty { rows.append(current) }
+        return rows
     }
 }
 

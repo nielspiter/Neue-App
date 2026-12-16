@@ -57,8 +57,7 @@ struct StartView: View {
                     KWLabelHead(text: coins.isEmpty ? T("start.label.head", pieces, folders) : T("start.label.head.both", pieces, folders))
                     if pieces > 0 {
                         Text(Valuation.coarseRangeText(totalLow, totalHigh))
-                            .font(KWStyle.head(44, relativeTo: .largeTitle))
-                            .monospacedDigit()
+                            .font(KWStyle.number(44))
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
                     } else {
@@ -95,12 +94,20 @@ struct StartView: View {
                 onScan(kind.wrappedValue, false)
             } label: {
                 HStack(alignment: .center, spacing: 14) {
-                    Image(systemName: "camera.fill")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(KWStyle.onFg)
-                        .frame(width: 44, height: 44)
-                        .background(KWStyle.fg, in: Circle())
-                        .accessibilityHidden(true)
+                    // Kein zweiter schwarzer Kamera-Kreis neben dem Kamera-Knopf der Menüleiste (Blindtest Claude Runde 6,
+                    // Start Nr. 1): ein kleiner Umriss der Karte bzw. Münze im Akzent auf heller Akzent-Fläche.
+                    Group {
+                        if isCard {
+                            Image(systemName: "rectangle.portrait")
+                                .font(.system(size: 20, weight: .medium))
+                                .foregroundStyle(KWStyle.ac)
+                        } else {
+                            CoinSymbol(size: 22, color: KWStyle.ac)
+                        }
+                    }
+                    .frame(width: 44, height: 44)
+                    .background(KWStyle.acTint, in: Circle())
+                    .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(isCard ? T("start.action.card") : T("start.action.coin"))
                             .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
@@ -130,9 +137,16 @@ struct StartView: View {
                 Haptics.tap()
                 onScan(kind.wrappedValue, true)
             } label: {
+                // Zweite Zeile mit Unterzeile statt verwaistem Text (Blindtest Claude Runde 6, Start Nr. 3).
                 HStack(spacing: 8) {
-                    Text(T("start.condition"))
-                        .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("start.condition"))
+                            .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+                        Text(T("start.condition.sub"))
+                            .font(KWStyle.body(13, relativeTo: .footnote))
+                            .foregroundStyle(KWStyle.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Spacer(minLength: 8)
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
@@ -141,6 +155,7 @@ struct StartView: View {
                 }
                 .padding(.leading, 74)
                 .padding(.trailing, 16)
+                .padding(.vertical, 10)
                 .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
                 .contentShape(Rectangle())
             }
@@ -250,7 +265,7 @@ struct StartView: View {
             recentThumb(item)
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.title)
-                    .font(KWStyle.body(16, weight: .bold, relativeTo: .headline))
+                    .font(KWStyle.body(16, weight: .semibold, relativeTo: .headline))
                     .lineLimit(2)
                 if !item.detail.isEmpty {
                     Text(item.detail)
@@ -263,9 +278,8 @@ struct StartView: View {
             // Nur der Preis, ohne Urteil-Kapsel daneben (Blindtest Claude Runde 3 Nr. 2: sie wiederholte den Preis).
             // Alle Preise gleich dunkel; Schätzungen tragen „ca.“ (Blindtest Claude Runde 5 Nr. 5).
             Text(item.price)
-                .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
+                .font(KWStyle.price(16, relativeTo: .headline))
                 .foregroundStyle(item.hasPrice ? KWStyle.fg : KWStyle.mute)
-                .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }

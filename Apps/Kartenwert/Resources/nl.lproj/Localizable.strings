@@ -178,8 +178,7 @@
 "paywall.b.live" = "Marktprijzen uit kaartdatabases, met bron en datum";
 "paywall.b.grading" = "Staat en gradingcalculator";
 "paywall.b.binder" = "Map met totale waarde";
-"profile.collection" = "Collectie";
-"profile.gradingCost" = "Wat grading je kost";
+"profile.gradingCost" = "Gradingkosten";
 "profile.gradingCost.footer" = "Hiermee berekent de app of graden loont. Inclusief kosten, verzending en verzekering.";
 "profile.redo" = "Vragen opnieuw beantwoorden";
 "profile.sources" = "Waar de prijzen vandaan komen";
@@ -285,7 +284,7 @@
 "confirm.title" = "Is dit jouw kaart?";
 "confirm.yes" = "Ja, het is %@";
 "confirm.other" = "Of is het een van deze drukken?";
-"history.title" = "Waardeverloop uit marktprijzen";
+"history.title" = "Verloop · kaarten met marktprijs";
 "history.month" = "Maand";
 "history.value" = "Waarde";
 "history.a11y" = "Waardeverloop over %ld maanden";
@@ -462,7 +461,6 @@
 "folder.fill.short" = "laatste pagina %d van 9";
 "folder.cards" = "%d kaarten";
 "folder.coins" = "%d munten";
-"folder.top" = "Top: %@";
 "receipt.head" = "Je abonnement";
 "receipt.noWeekly" = "geen weekabonnement";
 "receipt.yearly" = "Jaarabonnement";
@@ -514,4 +512,7 @@
 
 /* Blindtest Claude Runde 5 */
 "approx.short" = "ca. %@";
-"history.basis" = "%1$d kaarten met marktprijs · vandaag %2$@";
+"history.today" = "vandaag %@";
+"history.subset" = "%d kaarten met marktprijs, zonder schattingen – daarom minder dan de waarde hierboven";
+"start.condition.sub" = "Hoeken, randen en oppervlak controleren";
+"profile.app" = "App";

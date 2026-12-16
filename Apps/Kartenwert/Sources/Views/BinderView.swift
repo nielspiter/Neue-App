@@ -199,8 +199,7 @@ struct BinderView: View {
                     if !cards.isEmpty {
                         Spacer(minLength: 8)
                         Text(Valuation.listSumText(low: summary.low, high: summary.high))
-                            .font(KWStyle.headBold(19, relativeTo: .headline))
-                            .monospacedDigit()
+                            .font(KWStyle.price(19, relativeTo: .headline))
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
@@ -518,8 +517,14 @@ struct BinderSlot: View {
                     }
             }
             .aspectRatio(cardAspect, contentMode: .fit)
-            // Name und Preis je einzeilig (Blindtest Claude Runde 3 Nr. 6): Name gekürzt, Preis schrumpft höchstens auf 80 %.
-            Text(card.name).font(theme.font(.caption, weight: .semibold)).lineLimit(1)
+            // Name bis zu zwei Zeilen statt gekürzt (Blindtest Claude Runde 6 Nr. 4); Preis einzeilig, schrumpft höchstens auf 80 %.
+            Text(card.name)
+                .font(KWStyle.body(13, weight: .semibold, relativeTo: .caption))
+                .foregroundStyle(KWStyle.fg)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
             PriceTag(basis: Valuation.basis(of: card), currency: Valuation.currency(of: card), font: .subheadline, minimumScale: 0.8)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -590,10 +595,10 @@ struct FolderGrid: View {
         return cards.first(where: { $0.photo != nil })?.photo
     }
 
+    /// Unterzeile nur „120 Karten“ (Blindtest Claude Runde 6 Nr. 4): das Top-Stück zeigt das Vorschaubild, nicht mehr ein
+    /// gekürzter Text „Top: …“. `top` wird nicht mehr gezeigt; der Parameter bleibt für die Aufrufer.
     static func subtitle(count: Int, top: String?, coins: Bool) -> String {
-        let amount = coins ? T("folder.coins", count) : T("folder.cards", count)
-        guard let top, !top.isEmpty else { return amount }
-        return amount + " · " + T("folder.top", top)
+        coins ? T("folder.coins", count) : T("folder.cards", count)
     }
 
     /// Füllstand der letzten Ordnerseite (neun Fächer), 0…1.
@@ -633,15 +638,16 @@ struct FolderRow: View {
         HStack(alignment: .center, spacing: 12) {
             thumb
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(KWStyle.body(17, weight: .bold, relativeTo: .headline)).lineLimit(1).minimumScaleFactor(0.8)
+                Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline)).lineLimit(2).minimumScaleFactor(0.8)
                 Text(subtitle).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).lineLimit(1)
             }
             Spacer(minLength: 8)
+            // Preis Semibold 16 statt größer und fetter als der Ordnername (Blindtest Claude Runde 6, Sammlung Nr. 1).
             Text(value)
-                .font(KWStyle.headBold(19, relativeTo: .headline))
-                .monospacedDigit()
+                .font(KWStyle.price(16, relativeTo: .headline))
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.8)
+                .layoutPriority(1)
         }
         .foregroundStyle(KWStyle.fg)
         .padding(.vertical, 10)

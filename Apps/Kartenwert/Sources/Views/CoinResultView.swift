@@ -115,28 +115,30 @@ struct CoinResultView: View {
 
     private var soldURL: URL? { CoinValuation.soldItemsURL(analysis) }
 
-    /// Ergebnis-Moment wie bei Karten (Blindtest Claude Runde 5 Nr. 1): dein Münzfoto groß oben (volle Breite, höchstens
-    /// 260 pt hoch, Ecken 20), darunter Name und Angaben ohne eigene Kopfkarte; gleich danach die Wert-Karte als Held.
+    /// Ergebnis-Moment wie bei Karten (Blindtest Claude Runde 5 Nr. 1, Runde 6 Nr. 2 und Münze Nr. 1): dein Münzfoto oben
+    /// (höchstens 200 pt hoch), darunter Name, eine graue Unterzeile (Münze · Land · Jahr) und eine Zeile kleiner Abzeichen
+    /// (Nennwert, Serie, Variante, Sicherheit); gleich danach die Wert-Karte als Held, ohne Scrollen sichtbar.
     private var header: some View {
         VStack(alignment: .leading, spacing: 14) {
             ResultHeroPhoto(image: image)
-            VStack(alignment: .leading, spacing: 4) {
-                KWLabelHead(text: T("kind.coin"))
+            VStack(alignment: .leading, spacing: 6) {
                 Text(analysis.coin.name)
                     .font(KWStyle.head(28, relativeTo: .title))
                     .lineLimit(3)
                     .minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                if !analysis.coin.issueLine.isEmpty {
-                    Text(analysis.coin.issueLine).font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
+                Text([T("kind.coin"), analysis.coin.issueLine].filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(KWStyle.body(15, relativeTo: .subheadline))
+                    .foregroundStyle(KWStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                KWFlowLayout(spacing: 6) {
+                    ForEach(coinChips, id: \.self) { text in
+                        KWChip(text: text)
+                    }
+                    KWConfidenceChip(confidence: Confidence(analysis.identificationConfidence))
                 }
-                let extra = [analysis.coin.denomination, analysis.coin.series, analysis.coin.variant].filter { !$0.isEmpty }
-                if !extra.isEmpty {
-                    Text(extra.joined(separator: " · ")).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
-                }
-                KWConfidenceDots(confidence: Confidence(analysis.identificationConfidence))
-                    .padding(.top, 2)
+                .padding(.top, 4)
             }
             .padding(.horizontal, 4)
         }
@@ -156,6 +158,14 @@ struct CoinResultView: View {
         }
         .foregroundStyle(KWStyle.fg)
         .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    /// Abzeichen aus Nennwert, Serie und Variante („2 Euro“, „Bundesländer“), ohne doppelte Einträge.
+    private var coinChips: [String] {
+        var seen = Set<String>()
+        return [analysis.coin.denomination, analysis.coin.series, analysis.coin.variant]
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
     }
 
     /// „5 Mark · Deutschland · 1975 · Prägezeichen D“ unter dem Foto.
@@ -199,7 +209,7 @@ struct CoinResultView: View {
             VStack(alignment: .leading, spacing: 10) {
                 KWLabelHead(text: T("coin.value"))
                 Text(Valuation.coarseRangeText(price.low, price.high, currency: price.currency))
-                    .font(KWStyle.head(44, relativeTo: .largeTitle)).monospacedDigit()
+                    .font(KWStyle.number(44))
                     .lineLimit(1).minimumScaleFactor(0.5)
                 VerdictLine(tier: tier, sentence: T("coin.tier.\(tier.rawValue).tip"), presumed: true)
                 let grades = analysis.gradePrices ?? []
@@ -207,20 +217,20 @@ struct CoinResultView: View {
                     VStack(spacing: 2) {
                         ForEach(grades, id: \.self) { row in
                             let isCurrent = row.grade == analysis.condition.grade
-                            // „deine“-Zeile mit heller Akzent-Fläche über die volle Breite und Pille im Akzent
-                            // (Blindtest Claude Runde 5, Münze Nr. 2).
+                            // „deine“-Zeile leicht getönt, Pille mit Akzent-Schrift auf Weiß statt satter Akzent-Fläche
+                            // (Blindtest Claude Runde 6, Münze Nr. 3: der Preis bleibt das Stärkste).
                             HStack {
-                                Text(row.title).font(KWStyle.body(15, weight: isCurrent ? .bold : .regular, relativeTo: .subheadline))
+                                Text(row.title).font(KWStyle.body(15, weight: isCurrent ? .semibold : .regular, relativeTo: .subheadline))
                                 if isCurrent {
                                     Text(T("coin.grade.yours"))
                                         .font(KWStyle.body(12, weight: .semibold, relativeTo: .caption2))
-                                        .foregroundStyle(KWStyle.onAc)
+                                        .foregroundStyle(KWStyle.ac)
                                         .padding(.horizontal, 8).padding(.vertical, 2)
-                                        .background(KWStyle.ac, in: Capsule())
+                                        .background(KWStyle.card, in: Capsule())
                                 }
                                 Spacer()
                                 Text(Valuation.coarseRangeText(row.low, row.high, currency: price.currency))
-                                    .font(KWStyle.body(15, weight: isCurrent ? .bold : .regular, relativeTo: .subheadline)).monospacedDigit()
+                                    .font(isCurrent ? KWStyle.price(15) : KWStyle.body(15, relativeTo: .subheadline).monospacedDigit())
                             }
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)

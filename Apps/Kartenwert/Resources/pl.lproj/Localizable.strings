@@ -178,8 +178,7 @@
 "paywall.b.live" = "Ceny rynkowe z baz danych kart, ze źródłem i datą";
 "paywall.b.grading" = "Stan i kalkulator gradingu";
 "paywall.b.binder" = "Album z wartością łączną";
-"profile.collection" = "Kolekcja";
-"profile.gradingCost" = "Ile kosztuje cię grading";
+"profile.gradingCost" = "Koszt gradingu";
 "profile.gradingCost.footer" = "Na tej podstawie aplikacja liczy, czy grading się opłaca. Obejmuje opłatę, wysyłkę i ubezpieczenie.";
 "profile.redo" = "Odpowiedz ponownie na pytania";
 "profile.sources" = "Skąd pochodzą ceny";
@@ -285,7 +284,7 @@
 "confirm.title" = "Czy to twoja karta?";
 "confirm.yes" = "Tak, to %@";
 "confirm.other" = "A może to jedno z tych wydań?";
-"history.title" = "Historia wartości z cen rynkowych";
+"history.title" = "Historia · karty z ceną rynkową";
 "history.month" = "Miesiąc";
 "history.value" = "Wartość";
 "history.a11y" = "Historia wartości, liczba miesięcy: %ld";
@@ -462,7 +461,6 @@
 "folder.fill.short" = "ostatnia strona %d z 9";
 "folder.cards" = "Karty: %d";
 "folder.coins" = "Monety: %d";
-"folder.top" = "Najcenniejsza: %@";
 "receipt.head" = "Twoja subskrypcja";
 "receipt.noWeekly" = "bez planu tygodniowego";
 "receipt.yearly" = "Plan roczny";
@@ -514,4 +512,7 @@
 
 /* Blindtest Claude Runde 5 */
 "approx.short" = "ok. %@";
-"history.basis" = "Karty z ceną rynkową: %1$d · dziś %2$@";
+"history.today" = "dziś %@";
+"history.subset" = "Karty z ceną rynkową: %d, bez szacunków – dlatego mniej niż wartość powyżej";
+"start.condition.sub" = "Sprawdź rogi, krawędzie i powierzchnię";
+"profile.app" = "Aplikacja";

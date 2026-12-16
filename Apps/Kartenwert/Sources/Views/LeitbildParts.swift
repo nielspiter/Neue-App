@@ -245,8 +245,8 @@ struct EditionPhoto: View {
     }
 }
 
-/// Großes Foto oben im Ergebnis (Blindtest Claude Runde 5 Nr. 1): dein Foto über die volle Breite, ganz sichtbar
-/// (eingepasst), höchstens 260 pt hoch, Ecken 20, weicher Schatten. Für Karte und Münze gleich.
+/// Foto oben im Ergebnis (Blindtest Claude Runde 5 Nr. 1, Runde 6 Nr. 2): dein Foto ganz sichtbar (eingepasst), höchstens
+/// 200 pt hoch, damit Preis und Begründung ohne Scrollen zu sehen sind; Ecken 20, weicher Schatten. Für Karte und Münze gleich.
 struct ResultHeroPhoto: View {
     let image: UIImage
 
@@ -259,26 +259,31 @@ struct ResultHeroPhoto: View {
             .overlay { shape.strokeBorder(KWStyle.line, lineWidth: KWStyle.border) }
             .shadow(color: .black.opacity(0.10), radius: 12, x: 0, y: 6)
             .frame(maxWidth: .infinity)
-            .frame(height: 260)
+            .frame(height: 200)
             .accessibilityLabel(T("choose.photo"))
     }
 }
 
-/// Große Antwort-Taste (Ja / Nein / Weiß nicht): 52 pt hoch, 17 pt halbfett, neutrale graue Fläche
-/// (Blindtest Claude Runde 4, Ausgabe Nr. 8). Alle drei gleich gewichtet.
+/// Antwort-Karte Ja / Nein (Blindtest Claude Runde 6, Ausgabe Nr. 3): weiße Karte mit feinem Rand, Ecken 16, 56 pt hoch,
+/// 17 pt halbfett; gedrückt mit Akzent-Rand und heller Akzent-Fläche. „Weiß nicht“ ist ein schlichter Textknopf.
 struct KWAnswerButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        return configuration.label
             .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
             .foregroundStyle(KWStyle.fg)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(KWStyle.soft, in: Capsule())
-            .opacity(configuration.isPressed ? 0.7 : (isEnabled ? 1 : 0.5))
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(configuration.isPressed ? KWStyle.acTint : KWStyle.card, in: shape)
+            .overlay {
+                shape.strokeBorder(configuration.isPressed ? KWStyle.ac : KWStyle.line, lineWidth: configuration.isPressed ? 1.5 : KWStyle.border)
+            }
+            .shadow(color: .black.opacity(0.04), radius: 1.5, x: 0, y: 1)
+            .opacity(isEnabled ? 1 : 0.5)
     }
 }
 
@@ -360,16 +365,10 @@ struct EditionPicker: View {
     }
 
     /// Schlanke Fortschrittsleiste 4 pt im Akzent statt „Frage 1 von 3“ (Blindtest Claude Runde 5, Ausgabe Nr. 2; VoiceOver
-    /// liest weiter „Frage 1 von 3“); rechts „Zurück“, sobald eine Antwort gegeben ist. Ohne Fragen keine Leiste.
+    /// liest weiter „Frage 1 von 3“). Sobald eine Antwort gegeben ist, steht links davor ein deutlicher Zurück-Pfeil
+    /// (Blindtest Claude Runde 6, Ausgabe Nr. 5). Ohne Fragen keine Leiste.
     private func progressRow(_ state: EditionQuiz) -> some View {
         HStack(alignment: .center, spacing: 12) {
-            if !askable.isEmpty {
-                KWStepBar(total: askable.count, done: doneSteps(state))
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(progressText(state))
-            } else {
-                Spacer(minLength: 0)
-            }
             if !answers.isEmpty {
                 Button {
                     Haptics.tick()
@@ -378,48 +377,75 @@ struct EditionPicker: View {
                         selected = nil
                     }
                 } label: {
-                    HStack(spacing: 3) {
-                        Image(systemName: "chevron.left")
-                            .font(.footnote.weight(.semibold))
-                            .accessibilityHidden(true)
-                        Text(T("choose.back"))
-                    }
-                    .font(KWStyle.body(13, weight: .medium, relativeTo: .footnote))
-                    .foregroundStyle(KWStyle.mute)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(KWStyle.fg)
+                        .frame(width: 36, height: 36)
+                        .background(KWStyle.card, in: Circle())
+                        .overlay { Circle().strokeBorder(KWStyle.line, lineWidth: KWStyle.border) }
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(T("choose.back"))
+            }
+            if !askable.isEmpty {
+                KWStepBar(total: askable.count, done: doneSteps(state))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(progressText(state))
+            } else {
+                Spacer(minLength: 0)
             }
         }
         .frame(minHeight: 44)
     }
 
-    /// Eine konkrete Frage als große Überschrift, darunter (unten in der Daumenzone) Ja und Nein nebeneinander und
-    /// „Weiß nicht“ in voller Breite, alle gleich groß (Blindtest Claude Runde 5, Ausgabe Nr. 3).
+    /// Eine konkrete Frage als große Überschrift, darunter (unten in der Daumenzone) Ja und Nein als feine Karten mit
+    /// Symbol nebeneinander und „Weiß nicht“ als schlichter Textknopf (Blindtest Claude Runde 6, Ausgabe Nr. 3).
     private func question(_ option: EditionOption) -> some View {
         VStack(alignment: .leading, spacing: 18) {
             heading(EditionQuestion.of(option.hint).text(coin: isCoin))
             Spacer(minLength: 6)
             VStack(spacing: 10) {
                 KWButtonPair(spacing: 10) {
-                    answerButton(T("choose.yes"), answer: .yes)
+                    answerButton(T("choose.yes"), symbol: "checkmark", answer: .yes)
                 } second: {
-                    answerButton(T("choose.no"), answer: .no)
+                    answerButton(T("choose.no"), symbol: "xmark", answer: .no)
                 }
-                answerButton(T("choose.unsure"), answer: .unsure)
+                unsureButton
             }
         }
     }
 
-    private func answerButton(_ title: String, answer: EditionAnswer) -> some View {
+    private func answerButton(_ title: String, symbol: String, answer: EditionAnswer) -> some View {
         Button {
             if answer == .yes { Haptics.success() } else { Haptics.tick() }
             withAnimation(.easeOut(duration: 0.2)) { answers.append(answer) }
         } label: {
-            Text(title)
+            HStack(spacing: 8) {
+                Image(systemName: symbol)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(KWStyle.ac)
+                    .accessibilityHidden(true)
+                Text(title)
+            }
         }
         .buttonStyle(KWAnswerButtonStyle())
+    }
+
+    /// „Weiß nicht“: schlichter Textknopf, 44 pt Tippfläche, überspringt die Frage.
+    private var unsureButton: some View {
+        Button {
+            Haptics.tick()
+            withAnimation(.easeOut(duration: 0.2)) { answers.append(.unsure) }
+        } label: {
+            Text(T("choose.unsure"))
+                .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
+                .foregroundStyle(KWStyle.mute)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func takeButton(_ option: EditionOption?) -> some View {
@@ -434,16 +460,22 @@ struct EditionPicker: View {
         .disabled(option == nil)
     }
 
-    /// „Keine passt? Selbst eintragen“: leise, fast schwarz, 44 pt Tippfläche (einziger Textknopf des Schritts).
+    /// „Keine passt? Selbst eintragen“: zentriert, in Akzentfarbe mit Stift-Symbol, 44 pt Tippfläche (Blindtest Claude
+    /// Runde 6, Ausgabe Nr. 4: Akzent-Link statt vergessen wirkender Zeile).
     private func fixButton(_ onFix: @escaping () -> Void) -> some View {
         Button(action: onFix) {
-            Text(T("choose.none"))
-                .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
-                .foregroundStyle(KWStyle.fg)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
+            HStack(spacing: 6) {
+                Image(systemName: "pencil")
+                    .font(.footnote.weight(.semibold))
+                    .accessibilityHidden(true)
+                Text(T("choose.none"))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+            .foregroundStyle(KWStyle.ac)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

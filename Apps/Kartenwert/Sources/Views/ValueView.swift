@@ -54,8 +54,7 @@ struct ValueView: View {
                 KWLabelHead(text: coins.isEmpty ? T("value.total") : T("value.total.cardsOnly"))
                 // Spanne ohne „etwa“ davor (Blindtest Claude Runde 4 Nr. 4).
                 Text(Valuation.sumRangeText(low: summary.low, high: summary.high))
-                    .font(KWStyle.head(44, relativeTo: .largeTitle))
-                    .monospacedDigit()
+                    .font(KWStyle.number(44))
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -123,7 +122,7 @@ struct ValueView: View {
                         Text(group.game.title).font(theme.font(.subheadline, weight: .semibold))
                         Text(T("value.count", group.count)).font(theme.font(.caption)).foregroundStyle(.secondary)
                         Spacer()
-                        Text(Valuation.listSumText(low: group.low, high: group.high)).font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
+                        Text(Valuation.listSumText(low: group.low, high: group.high)).font(KWStyle.price(15))
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -209,25 +208,30 @@ struct ProfileScreen: View {
                         .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
                         .listRowBackground(Color.clear)
                 }
+                // Eine gemeinsame Gruppe „App“ mit feinen Trennlinien statt einzelner Karten (Blindtest Claude Runde 6, Profil
+                // Nr. 1–3): Grading-Kosten als normale Zeile mit Wert und Auswahl (10–200 € in 5-€-Schritten) statt Plus/Minus,
+                // Sprache, „Fragen neu beantworten“.
                 Section {
-                    Stepper(value: $gradingCost, in: 10...200, step: 5) {
-                        HStack {
-                            Text(T("profile.gradingCost"))
-                            Spacer()
-                            Text(Money.format(gradingCost))
-                                .font(KWStyle.body(17, relativeTo: .body))
-                                .foregroundStyle(KWStyle.fg)
-                                .monospacedDigit()
+                    Picker(selection: $gradingCost) {
+                        ForEach(gradingOptions, id: \.self) { value in
+                            Text(Money.format(value)).tag(value)
+                        }
+                    } label: {
+                        Text(T("profile.gradingCost"))
+                    }
+                    .pickerStyle(.menu)
+                    .tint(KWStyle.mute)
+                    Picker(T("profile.language"), selection: Binding(
+                        get: { languageRaw },
+                        set: { AppLang.set($0.isEmpty ? nil : $0); languageRaw = $0 }
+                    )) {
+                        Text(T("profile.language.system")).tag("")
+                        ForEach(AppLang.codes, id: \.self) { code in
+                            Text(AppLang.names[code] ?? code).tag(code)
                         }
                     }
-                } header: {
-                    sectionHeader(T("profile.collection"))
-                } footer: {
-                    Text(T("profile.gradingCost.footer"))
-                }
-                // „Fragen neu beantworten“ als eigene Zeile mit Pfeil statt Akzent-Link in der Sammlungs-Gruppe
-                // (Blindtest Claude Runde 4 Nr. 1).
-                Section {
+                    .pickerStyle(.menu)
+                    .tint(KWStyle.mute)
                     Button { OnboardingStore.reset() } label: {
                         HStack {
                             Text(T("profile.redo"))
@@ -241,18 +245,10 @@ struct ProfileScreen: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                }
-                // Sprachauswahl in der App (SOLL.md 14.12.2026 04:40): „Wie das iPhone“ + acht Sprachen, sofort wirksam.
-                Section {
-                    Picker(T("profile.language"), selection: Binding(
-                        get: { languageRaw },
-                        set: { AppLang.set($0.isEmpty ? nil : $0); languageRaw = $0 }
-                    )) {
-                        Text(T("profile.language.system")).tag("")
-                        ForEach(AppLang.codes, id: \.self) { code in
-                            Text(AppLang.names[code] ?? code).tag(code)
-                        }
-                    }
+                } header: {
+                    sectionHeader(T("profile.app"))
+                } footer: {
+                    Text(T("profile.gradingCost.footer"))
                 }
                 Section {
                     Text(T("profile.sources.body")).font(.footnote).foregroundStyle(.secondary)
@@ -268,6 +264,14 @@ struct ProfileScreen: View {
             .kwScreen()
             .navigationTitle(T("tab.profile"))
         }
+    }
+
+    /// Auswahl der Grading-Kosten: 10 bis 200 € in 5-€-Schritten (wie der frühere Plus/Minus-Regler). Ein gespeicherter
+    /// Wert außerhalb der Schritte wird mit angeboten, damit die Auswahl ihn zeigt.
+    static let gradingSteps: [Double] = Array(stride(from: 10.0, through: 200.0, by: 5.0))
+
+    private var gradingOptions: [Double] {
+        Self.gradingSteps.contains(gradingCost) ? Self.gradingSteps : (Self.gradingSteps + [gradingCost]).sorted()
     }
 
     /// Abschnittstitel in normaler Schreibweise (keine Großbuchstaben), 13 pt halbfett grau.

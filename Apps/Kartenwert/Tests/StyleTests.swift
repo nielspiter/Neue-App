@@ -26,6 +26,26 @@ final class StyleTests: XCTestCase {
         XCTAssertGreaterThan(ValueHistoryCard.yDomain([]).upperBound, 0)
     }
 
+    /// Monatsnamen im Verlauf einheitlich: höchstens drei Buchstaben, ohne Punkt (Blindtest Claude Runde 6, Wert Nr. 4).
+    func testHistoryMonthLabelsAreShortWithoutDot() {
+        for month in 1...12 {
+            let date = Valuation.MonthValue(month: String(format: "2026-%02d", month), value: 0).date
+            let label = ValueHistoryCard.monthShort(date)
+            XCTAssertFalse(label.contains("."))
+            XCTAssertLessThanOrEqual(label.count, 3)
+            XCTAssertFalse(label.isEmpty)
+        }
+    }
+
+    /// Grading-Kosten im Profil als Auswahl (Blindtest Claude Runde 6, Profil Nr. 2): 10 bis 200 € in 5-€-Schritten, der
+    /// Richtwert ist dabei.
+    func testGradingCostSteps() {
+        XCTAssertEqual(ProfileScreen.gradingSteps.first, 10)
+        XCTAssertEqual(ProfileScreen.gradingSteps.last, 200)
+        XCTAssertEqual(ProfileScreen.gradingSteps.count, 39)
+        XCTAssertTrue(ProfileScreen.gradingSteps.contains(Valuation.gradingCost))
+    }
+
     func testRarityUsesOneToFiveCells() {
         XCTAssertEqual(RarityMeter.filledCells(0), 1)
         XCTAssertEqual(RarityMeter.filledCells(0.1), 1)

@@ -182,28 +182,31 @@ struct CardResultView: View {
 
     private var soldURL: URL? { Valuation.soldItemsURL(analysis) }
 
-    /// Ergebnis-Moment (Blindtest Claude Runde 5 Nr. 1): dein Foto groß oben (volle Breite, höchstens 260 pt hoch, Ecken 20),
-    /// darunter Name und Angaben ohne eigene Kopfkarte; gleich danach folgt der Wert als Held (`PriceBlock`).
+    /// Ergebnis-Moment (Blindtest Claude Runde 5 Nr. 1, Runde 6 Nr. 2): dein Foto oben (höchstens 200 pt hoch), darunter
+    /// Name, eine Unterzeile (Set · Nummer · Jahr) und eine Zeile kleiner Abzeichen (Variante, Seltenheit, „Deutsch ▾“,
+    /// Sicherheit) statt vieler Textzeilen; gleich danach der Wert als Held (`PriceBlock`), ohne Scrollen sichtbar.
     private var header: some View {
         VStack(alignment: .leading, spacing: 14) {
             ResultHeroPhoto(image: image)
-            VStack(alignment: .leading, spacing: 4) {
-                KWLabelHead(text: T("result.kind.card", analysis.card.gameKind.title))
+            VStack(alignment: .leading, spacing: 6) {
                 Text(analysis.card.name)
                     .font(KWStyle.head(28, relativeTo: .title))
                     .lineLimit(3)
                     .minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                if !setLine.isEmpty {
-                    Text(setLine).font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
+                Text(subLine)
+                    .font(KWStyle.body(15, relativeTo: .subheadline))
+                    .foregroundStyle(KWStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                KWFlowLayout(spacing: 6) {
+                    ForEach(chipTexts, id: \.self) { text in
+                        KWChip(text: text)
+                    }
+                    languageChip
+                    KWConfidenceChip(confidence: Confidence(analysis.identificationConfidence))
                 }
-                if !editionLine.isEmpty {
-                    Text(editionLine).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
-                }
-                KWConfidenceDots(confidence: Confidence(analysis.identificationConfidence))
-                    .padding(.top, 2)
-                languageLine
+                .padding(.top, 4)
             }
             .padding(.horizontal, 4)
         }
@@ -211,22 +214,38 @@ struct CardResultView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// „Deutsch · ändern“: Sprache der Ausgabe sichtbar und wählbar (größte Lücke der Nische, LEITBILD.md Abschnitt 3).
+    /// „Pokémon-Karte · Glutflammen · 125/197 · 2023“: Art der Karte und Ausgabe in einer grauen Zeile.
+    private var subLine: String {
+        ([T("result.kind.card", analysis.card.gameKind.title)] + [setLine]).filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    /// Abzeichen aus Variante und Seltenheit („Holo“, „Rare“), ohne doppelte Einträge.
+    private var chipTexts: [String] {
+        var seen = Set<String>()
+        return [analysis.card.variant, analysis.card.rarity]
+            .flatMap { $0.components(separatedBy: " · ") }
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+    }
+
+    /// Sprache als Abzeichen „Deutsch ▾“: Antippen öffnet wie bisher die Korrektur (Sprache der Ausgabe sichtbar und wählbar,
+    /// LEITBILD.md Abschnitt 3); ohne Neuauswertung nur Anzeige.
     @ViewBuilder
-    private var languageLine: some View {
+    private var languageChip: some View {
         let language = analysis.card.language.trimmingCharacters(in: .whitespaces)
-        HStack(spacing: 8) {
-            Text(language.isEmpty ? T("result.language.unknown") : language)
-                .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
-            Spacer(minLength: 8)
-            if canReanalyze {
-                // Fast schwarz statt Akzent (Blindtest Claude Runde 4 Nr. 1: höchstens ein Akzent-Link, Links ohne Blau).
-                Button(T("result.language.change")) { showCorrection = true }
-                    .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
-                    .tint(KWStyle.fg)
+        let text = language.isEmpty ? T("result.language.unknown") : language
+        if canReanalyze {
+            Button {
+                showCorrection = true
+            } label: {
+                KWChip(text: text, accent: true, trailingSymbol: "chevron.down")
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(text)
+            .accessibilityHint(T("result.language.change"))
+        } else {
+            KWChip(text: text)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Beschriftung des Seltenheits-Reglers: gedruckte Seltenheit, sonst leer (dann kein Regler).
@@ -250,11 +269,6 @@ struct CardResultView: View {
     private var setLine: String {
         [analysis.card.setName, analysis.card.number, analysis.card.year]
             .filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-
-    /// Auflage bzw. Variante („1. Auflage · Holo“).
-    private var editionLine: String {
-        [analysis.card.variant, analysis.card.rarity].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private var orderedMarkets: [MarketQuote] {

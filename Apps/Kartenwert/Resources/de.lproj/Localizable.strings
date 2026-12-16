@@ -178,8 +178,7 @@
 "paywall.b.live" = "Marktpreise aus Karten-Datenbanken, mit Quelle und Datum";
 "paywall.b.grading" = "Zustand und Grading-Rechner";
 "paywall.b.binder" = "Sammelordner mit Gesamtwert";
-"profile.collection" = "Sammlung";
-"profile.gradingCost" = "Was dich Grading kostet";
+"profile.gradingCost" = "Grading-Kosten";
 "profile.gradingCost.footer" = "Damit rechnet die App, ob sich Grading lohnt. Enthält Gebühr, Versand und Versicherung.";
 "profile.redo" = "Fragen neu beantworten";
 "profile.sources" = "Herkunft der Preise";
@@ -285,7 +284,7 @@
 "confirm.title" = "Ist das deine Karte?";
 "confirm.yes" = "Ja, es ist %@";
 "confirm.other" = "Oder ist es eine dieser Ausgaben?";
-"history.title" = "Wertverlauf aus Marktpreisen";
+"history.title" = "Verlauf · Karten mit Marktpreis";
 "history.month" = "Monat";
 "history.value" = "Wert";
 "history.a11y" = "Wertverlauf über %ld Monate";
@@ -462,7 +461,6 @@
 "folder.fill.short" = "letzte Seite %d von 9";
 "folder.cards" = "%d Karten";
 "folder.coins" = "%d Münzen";
-"folder.top" = "Top: %@";
 "receipt.head" = "Dein Abo";
 "receipt.noWeekly" = "kein Wochenabo";
 "receipt.yearly" = "Jahresabo";
@@ -485,7 +483,7 @@
 "choose.ask.step" = "Frage %1$d von %2$d";
 "choose.yes" = "Ja";
 "choose.no" = "Nein";
-"choose.q.first" = "Ist auf der Karte das Zeichen „1. Auflage“ (1st Edition) zu sehen?";
+"choose.q.first" = "Ist auf der Karte das Zeichen „1. Auflage“ (1st Edition) zu sehen?";
 "choose.q.unlimited" = "Fehlt auf der Karte das Zeichen „1. Auflage“ (1st Edition)?";
 "choose.q.reverse" = "Glänzt die Karte rund um das Bild (Reverse Holo)?";
 "choose.q.holo" = "Hat das Bild einen Holo-Glanz?";
@@ -514,4 +512,7 @@
 
 /* Blindtest Claude Runde 5 */
 "approx.short" = "ca. %@";
-"history.basis" = "%1$d Karten mit Marktpreis · heute %2$@";
+"history.today" = "heute %@";
+"history.subset" = "%d Karten mit Marktpreis, ohne Schätzungen – darum weniger als der Wert oben";
+"start.condition.sub" = "Ecken, Kanten und Oberfläche prüfen";
+"profile.app" = "App";
