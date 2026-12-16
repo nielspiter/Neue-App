@@ -101,4 +101,4 @@ Umgesetzt (Build 5):
 3. XRechnung je Rechnung, Vorschlag nach Kunde (Firma/Behörde an, Privatkunde aus) statt eines Schalters für alle – Privatkunden werden nicht mehr nach der Käuferreferenz gefragt.
 Als Nächstes: direkt per Mail senden mit Kundenadresse und automatisch „gesendet“ (Rechnung 12 → 9 Tipps), bekannte Kunden zuerst.
 Bestätigt mit 46 Videos (unverändert, Begründung in nachbesserung-46-videos.md Abschnitt 4): Menüleiste, Angebot → Rechnung mit einem Knopf, Abschlag, Prüfliste, Daten nur auf dem iPhone.
-Astra-Gegenprüfung dieser Nachbesserung: noch offen (nächste Runde, docs/qualitaet/gegenlesen).
+Astra-Gegenprüfung dieser Nachbesserung: NACHHOLEN – OpenAI-Guthaben leer (HTTP 429 insufficient_quota seit 15.12., Frage astra-guthaben-1512 auf der Projektseite). Gebaute Punkte gelten bis dahin als vorläufig (SOLL.md 23:40 Nr. 4).
