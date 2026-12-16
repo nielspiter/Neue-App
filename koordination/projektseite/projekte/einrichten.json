@@ -659,7 +659,7 @@
    "titel": "Markenidee, Logo (je ≥ 3 Symbole Claude + Astra), Grundstil gegen Namen prüfen",
    "status": "erledigt",
    "datum": "2026-12-15",
-   "ergebnis": "Leichter Stil gebaut (2 Bau-Läufe grün). Blindtest Claude: Vorschau und erste echte Fotos noch nicht bestanden (grau, ohne Bilder); 2. Nachbesserung gebaut, Fotos laufen; Astra-Prüfung eingereiht.",
+   "ergebnis": "Leichter Stil gebaut (3 Läufe grün). Blindtest Claude 3: leicht/modern ja, KI-Look/Ähnlichkeit noch nein; Nachbesserung läuft, Astra-Prüfung eingereiht.",
    "link": "Apps/Wohnidee/marke/logo.md",
    "stunden": 2.0,
    "stunden_ist": 1.2
@@ -858,7 +858,7 @@
   "Apps/Wohnidee/APP.md",
   "koordination/entscheidungen/einrichten.md"
  ],
- "aktualisiert": "2026-12-16T15:05:00Z",
+ "aktualisiert": "2026-12-16T17:05:00Z",
  "von": "1 App-Programmierung › Einrichten mit KI (Konto 1)",
  "besitzer": "Konto 1"
 }
