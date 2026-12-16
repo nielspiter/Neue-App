@@ -695,14 +695,6 @@ struct CustomerPicker: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section(T("customer.new")) {
-                    PartyFields(party: $newParty, showsTax: true)
-                    Button(T("customer.use")) {
-                        onPick(newParty)
-                        dismiss()
-                    }
-                    .disabled(newParty.name.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
                 let list = store.customers.filter { search.isEmpty || $0.party.name.localizedCaseInsensitiveContains(search) }
                 if !list.isEmpty {
                     Section(T("customer.existing")) {
@@ -720,6 +712,16 @@ struct CustomerPicker: View {
                             }
                         }
                     }
+                }
+                // Abgleich mit 46 Videos: bekannte Kunden zuerst, neuer Kunde auch aus den Kontakten.
+                Section(T("customer.new")) {
+                    ContactImportButton { newParty = $0 }
+                    PartyFields(party: $newParty, showsTax: true)
+                    Button(T("customer.use")) {
+                        onPick(newParty)
+                        dismiss()
+                    }
+                    .disabled(newParty.name.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
             .searchable(text: $search, prompt: T("customer.search"))

@@ -526,3 +526,5 @@
 "mail.reminder" = "Przypomnienie e-mailem";
 "mail.body" = "Dzień dobry,\n\nw załączniku: %1$@ %2$@.\n\nZ poważaniem\n%3$@";
 "send.share.other" = "Udostępnij inaczej";
+"pdf.payCode" = "Zeskanuj w aplikacji banku, aby zapłacić";
+"customer.fromContacts" = "Pobierz z kontaktów";

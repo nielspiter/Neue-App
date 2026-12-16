@@ -526,3 +526,5 @@
 "mail.reminder" = "Send reminder by email";
 "mail.body" = "Hello,\n\nattached: %1$@ %2$@.\n\nKind regards\n%3$@";
 "send.share.other" = "Share another way";
+"pdf.payCode" = "Scan with your banking app to pay";
+"customer.fromContacts" = "Import from Contacts";

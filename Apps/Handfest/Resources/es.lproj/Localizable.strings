@@ -526,3 +526,5 @@
 "mail.reminder" = "Recordatorio por correo";
 "mail.body" = "Buenos días:\n\nadjunto: %1$@ %2$@.\n\nAtentamente\n%3$@";
 "send.share.other" = "Compartir de otra forma";
+"pdf.payCode" = "Escanee con su app bancaria para pagar";
+"customer.fromContacts" = "Importar de Contactos";

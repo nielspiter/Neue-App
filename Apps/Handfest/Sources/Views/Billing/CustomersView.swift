@@ -168,6 +168,15 @@ struct CustomerForm: View {
 
     var body: some View {
         Form {
+            if isNew {
+                Section {
+                    ContactImportButton { picked in
+                        let taxNumber = customer.party.taxNumber
+                        customer.party = picked
+                        customer.party.taxNumber = taxNumber
+                    }
+                }
+            }
             PartyFields(party: $customer.party, showsTax: true)
             Section {
                 TextField(T("party.taxNumber"), text: $customer.party.taxNumber)

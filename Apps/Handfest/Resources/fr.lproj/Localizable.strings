@@ -526,3 +526,5 @@
 "mail.reminder" = "Relancer par e-mail";
 "mail.body" = "Bonjour,\n\nen pièce jointe : %1$@ %2$@.\n\nCordialement\n%3$@";
 "send.share.other" = "Partager autrement";
+"pdf.payCode" = "Scannez avec votre appli bancaire pour payer";
+"customer.fromContacts" = "Importer depuis Contacts";

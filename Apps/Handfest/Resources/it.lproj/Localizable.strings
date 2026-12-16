@@ -526,3 +526,5 @@
 "mail.reminder" = "Sollecito via e-mail";
 "mail.body" = "Buongiorno,\n\nin allegato: %1$@ %2$@.\n\nCordiali saluti\n%3$@";
 "send.share.other" = "Condividi in altro modo";
+"pdf.payCode" = "Scansioni con l'app della banca per pagare";
+"customer.fromContacts" = "Importa da Contatti";

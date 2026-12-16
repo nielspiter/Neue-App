@@ -84,13 +84,15 @@ enum DocumentPDF {
         let logo = ImageStore.load(company.logoFileName)
         let photos = doc.photoFileNames.compactMap(ImageStore.load)
         let signature = doc.hasSignature ? ImageStore.load(ImageStore.signatureName(for: doc.id)) : nil
-        guard logo != nil || !photos.isEmpty || signature != nil else { return base }
-        return decorate(base, logo: logo, photos: photos, signature: signature, doc: doc)
+        let payCode = GiroCode.payload(for: doc, company: company).flatMap { GiroCode.image($0) }
+        guard logo != nil || !photos.isEmpty || signature != nil || payCode != nil else { return base }
+        return decorate(base, logo: logo, photos: photos, signature: signature, doc: doc, payCode: payCode)
     }
 
     /// Legt das Logo oben rechts auf die erste Seite und hängt Fotos und Unterschrift als eigene Seiten an
     /// (der Bericht-Baustein des Kerns kennt keine Bilder; der Kern bleibt unverändert).
-    static func decorate(_ base: Data, logo: UIImage?, photos: [UIImage], signature: UIImage?, doc: BillingDocument) -> Data {
+    static func decorate(_ base: Data, logo: UIImage?, photos: [UIImage], signature: UIImage?, doc: BillingDocument,
+                         payCode: UIImage? = nil) -> Data {
         guard let provider = CGDataProvider(data: base as CFData), let pdf = CGPDFDocument(provider) else { return base }
         let size = ReportPDF.pageSize
         let margin: CGFloat = 40
@@ -109,6 +111,14 @@ enum DocumentPDF {
                 cg.scaleBy(x: 1, y: -1)
                 cg.drawPDFPage(page)
                 cg.restoreGState()
+                // Zahlcode oben links auf der ersten Seite (über dem Titel, freie Fläche), Beschriftung daneben.
+                if index == 0, let payCode {
+                    let side: CGFloat = 50
+                    payCode.draw(in: CGRect(x: margin, y: 8, width: side, height: side))
+                    let style: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 8), .foregroundColor: UIColor.darkGray]
+                    NSAttributedString(string: T("pdf.payCode"), attributes: style)
+                        .draw(in: CGRect(x: margin + side + 6, y: 22, width: 150, height: 24))
+                }
                 if index == 0, let logo {
                     let box = CGRect(x: size.width - margin - 150, y: 12, width: 150, height: 46)
                     logo.draw(in: fit(logo.size, in: box, alignRight: true))

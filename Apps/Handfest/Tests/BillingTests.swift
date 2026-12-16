@@ -137,5 +137,14 @@ final class BillingTests: XCTestCase {
         d.wantsEInvoice = false
         XCTAssertEqual(d.wantsEInvoice ?? EInvoiceDefault.suggested(for: d), false)
     }
+
+    func testGiroCodePayloadFollowsEPC() {
+        let text = GiroCode.payload(name: "Malerbetrieb Kraus", iban: "DE02 1203 0000 0000 2020 51", bic: "",
+                                    amountCents: 123_405, reference: "RE-2026-014")
+        XCTAssertEqual(text, "BCD\n002\n1\nSCT\n\nMalerbetrieb Kraus\nDE02120300000000202051\nEUR1234.05\n\n\nRE-2026-014")
+        XCTAssertNil(GiroCode.payload(name: "X", iban: "", bic: "", amountCents: 100, reference: "R"))
+        XCTAssertNil(GiroCode.payload(name: "X", iban: "DE02", bic: "", amountCents: 0, reference: "R"))
+        XCTAssertNotNil(GiroCode.payload(for: invoice(), company: company()))
+    }
 }
 

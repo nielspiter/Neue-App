@@ -526,3 +526,5 @@
 "mail.reminder" = "Herinnering per e-mail";
 "mail.body" = "Goedendag,\n\nin de bijlage: %1$@ %2$@.\n\nMet vriendelijke groet\n%3$@";
 "send.share.other" = "Op een andere manier delen";
+"pdf.payCode" = "Scan met uw bankapp om te betalen";
+"customer.fromContacts" = "Uit contacten overnemen";

@@ -526,3 +526,5 @@
 "mail.reminder" = "Erinnerung per E-Mail";
 "mail.body" = "Guten Tag,\n\nim Anhang: %1$@ %2$@.\n\nMit freundlichen Grüßen\n%3$@";
 "send.share.other" = "Anders teilen";
+"pdf.payCode" = "Mit der Banking-App scannen und bezahlen";
+"customer.fromContacts" = "Aus Kontakten übernehmen";
