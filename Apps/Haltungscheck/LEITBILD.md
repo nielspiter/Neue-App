@@ -73,10 +73,13 @@ Strom stört, fehlende Erklärung, wann man steigern soll, Pausen-Uhr unzuverlä
 
 ## 3. Soll für das Trainings-Tagebuch (Schritt 3)
 
-Kernfunktionen und Menüführung wie Hevy, im ersten Schritt unverändert; eigenes Aussehen (Fuchsia `#C026D3`,
-Violett `#6D28D9`, Aufbau-Zeile „Haltungscheck“ in `docs/VARIANTEN.md`: Menü klassisch mit Wörtern, Kacheln,
-linksbündig, Karten mit Schatten, Kapsel-Knöpfe einfarbig, gruppierter Hintergrund), eigener Name und eigene Texte.
-Die bisherige Technik-Prüfung (Foto und Video, Gelenkwinkel, Fehlerliste) wird Baustein auf der Übungs-Seite.
+Kernfunktionen und Menüführung wie Hevy, im ersten Schritt unverändert; eigenes Aussehen (Grundstil „Bogen“, gebaut
+in `Sources/Log/Brand.swift`: Grundfläche kühles Hellgrau `#F3F6FA`, weiße Karten, ein Akzent Orange `#BE450F`,
+Rekorde in Petrol `#087467`, Schriften Plus Jakarta Sans und Outfit, ein Bogen je Satz bzw. Training als Markenzeichen;
+Aufbau-Zeile „Haltungscheck“ in `docs/VARIANTEN.md`: Menü klassisch mit Wörtern, Kacheln, linksbündig, Karten mit Schatten,
+Kapsel-Knöpfe einfarbig, gruppierter Hintergrund), eigener Name **Setfolio** und eigene Texte.
+Die bisherige Technik-Prüfung (Gelenkwinkel, Fehlerliste) wird Baustein auf der Übungs-Seite; Version 1.0 enthält nur
+die Video-Prüfung auf dem iPhone, die KI-Foto-Prüfung kommt mit 1.1 (`Sources/Features.swift`).
 
 | Leitbild | Trainings-Tagebuch (Soll) | Warum so |
 | --- | --- | --- |
@@ -86,12 +89,12 @@ Die bisherige Technik-Prüfung (Foto und Video, Gelenkwinkel, Fehlerliste) wird 
 | Satz-Zeilen mit Vorwert, Haken, Pausen-Uhr | gleich; dazu Hinweis „Steigern?“ mit Begründung, wenn alle Sätze erreicht wurden | erklärt, wann man steigert (Klage beim Leitbild) |
 | Speichern: Titel, Fotos, Sichtbarkeit | Titel, Notiz, Gefühl (1–5); keine Sichtbarkeit | privat |
 | Zusammenfassung mit Teilen-Karten | n-tes Training, Wochen-Serie, Rekorde; Teilen als Bild optional | gleiche Stelle |
-| Übungs-Seite: Übersicht, Verlauf, Anleitung, Rekorde | dazu Reiter **Technik**: Foto- oder Video-Prüfung mit Gelenkwinkeln (bisheriger Haltungscheck) | eigener Nutzen (Apple 4.3) |
+| Übungs-Seite: Übersicht, Verlauf, Anleitung, Rekorde | dazu Reiter **Technik**: Video-Prüfung mit Gelenkwinkeln auf dem iPhone (bisheriger Haltungscheck; Foto-Prüfung mit KI erst ab 1.1) | eigener Nutzen (Apple 4.3) |
 | Profil: Statistik, Übungen, Maße, Kalender | Ich: Statistik, Übungen, Maße, Kalender, **Technik-Korrekturen**, Einstellungen | gleiche Stelle |
 | Pflicht-Konto, Bezahlseite vor dem ersten Training | kein Konto; Bezahlseite erst nach dem ersten gespeicherten Training (Messlatte A1); ganzer Verlauf immer gratis | ehrliche Bezahlseite |
 
-Gratis (Vorschlag): unbegrenzt Trainings und Verlauf, 3 Routinen, 7 eigene Übungen, 3 KI-Technik-Checks, Video-Prüfung
-auf dem iPhone. Abo: unbegrenzt Routinen und eigene Übungen, alle Diagramme, KI-Technik-Checks.
+Gratis (gebaut): unbegrenzt Trainings, Verlauf und alle Diagramme, 3 Routinen, 7 eigene Übungen, Video-Prüfung auf dem
+iPhone. Abo: unbegrenzt Routinen und eigene Übungen (ab 1.1 dazu KI-Technik-Checks, dann 3 davon gratis).
 Preise: bis zur Entscheidung des Inhabers wie in `APP.md`; das Leitbild ist deutlich billiger (FRAGE an die Steuerung).
 
 Tipps im Soll (geplant): Training mit einem Satz 6 (Leeres Training, + Übung, Übung wählen, Vorwert, Haken, Beenden+Speichern),
