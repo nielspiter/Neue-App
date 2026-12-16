@@ -488,6 +488,17 @@
    "stunden_ist": 0.3
   },
   {
+   "nr": 25.9,
+   "phase": "Test",
+   "titel": "Bildkarte zum Teilen im Grundstil „Leicht“",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "Prüflauf grün (49861175063).",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49861175063",
+   "stunden": 0.3,
+   "stunden_ist": 0.3
+  },
+  {
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
