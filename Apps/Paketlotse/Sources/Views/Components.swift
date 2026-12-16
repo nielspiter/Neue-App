@@ -28,7 +28,7 @@ struct StatusChip: View {
     var color: Color {
         switch status {
         case .delivered: return Palette.good
-        case .problem: return Palette.bad
+        case .problem, .attempted, .delayed: return Palette.bad
         case .pickupReady, .outForDelivery: return Palette.signal
         default: return Palette.accent
         }

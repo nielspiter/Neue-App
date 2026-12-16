@@ -62,7 +62,7 @@
 "detail.setStatus" = "Ustaw status";
 "detail.expected" = "Oczekiwana dnia";
 "detail.addExpected" = "Wpisz oczekiwany dzień";
-"detail.timeline" = "Przebieg";
+"detail.timeline" = "Historia przesyłki";
 "detail.carrier" = "Przewoźnik";
 "detail.note" = "Notatka";
 
@@ -193,3 +193,10 @@
 "plus.shipment.sub" = "Zeskanuj etykietę lub wklej numer";
 "plus.return" = "Dodaj zwrot";
 "plus.return.sub" = "Pilnuj terminu i kwoty";
+"status.attempted" = "Próba doręczenia";
+"status.delayed" = "Opóźniona";
+"detail.markReceived" = "Oznacz jako odebraną";
+"detail.expected.today" = "Oczekiwana dziś";
+"detail.expected.unknown" = "Termin nieznany";
+"detail.source.carrier" = "Według %@ · sprawdzono %@";
+"detail.source.user" = "Wpisane przez ciebie · %@";

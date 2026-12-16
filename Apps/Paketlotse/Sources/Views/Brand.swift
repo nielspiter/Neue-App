@@ -200,7 +200,8 @@ struct StationStrip: View {
     static func stage(_ s: ShipmentStatus) -> Int {
         switch s {
         case .added: return 1
-        case .inTransit, .problem: return 2
+        case .inTransit, .problem, .delayed: return 2
+        case .attempted: return 4
         case .outForDelivery, .pickupReady: return 4
         case .delivered: return 5
         }
@@ -210,7 +211,7 @@ struct StationStrip: View {
         let n = Self.stage(status)
         HStack(spacing: 3) {
             ForEach(0..<5, id: \.self) { i in
-                Rectangle().fill(i < n ? (status == .problem ? Palette.bad : Palette.accent) : Palette.line).frame(height: 5)
+                Rectangle().fill(i < n ? (status.isException ? Palette.bad : Palette.accent) : Palette.line).frame(height: 5)
             }
         }
         .accessibilityHidden(true)

@@ -62,7 +62,7 @@
 "detail.setStatus" = "Indiquer l’état";
 "detail.expected" = "Attendu le";
 "detail.addExpected" = "Indiquer le jour attendu";
-"detail.timeline" = "Historique";
+"detail.timeline" = "Historique de l’envoi";
 "detail.carrier" = "Transporteur";
 "detail.note" = "Note";
 
@@ -193,3 +193,10 @@
 "plus.shipment.sub" = "Scanner l’étiquette ou coller le numéro";
 "plus.return" = "Ajouter un retour";
 "plus.return.sub" = "Suivre le délai et le montant";
+"status.attempted" = "Tentative de livraison";
+"status.delayed" = "Retardé";
+"detail.markReceived" = "Marquer comme reçu";
+"detail.expected.today" = "Attendu aujourd’hui";
+"detail.expected.unknown" = "Date inconnue";
+"detail.source.carrier" = "Selon %@ · consulté %@";
+"detail.source.user" = "Saisi par toi · %@";

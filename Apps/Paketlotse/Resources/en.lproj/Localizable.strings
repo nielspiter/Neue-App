@@ -62,7 +62,7 @@
 "detail.setStatus" = "Set status";
 "detail.expected" = "Expected on";
 "detail.addExpected" = "Add expected day";
-"detail.timeline" = "History";
+"detail.timeline" = "Shipment history";
 "detail.carrier" = "Carrier";
 "detail.note" = "Note";
 
@@ -193,3 +193,10 @@
 "plus.shipment.sub" = "Scan the label or paste the number";
 "plus.return" = "Add return";
 "plus.return.sub" = "Keep track of deadline and amount";
+"status.attempted" = "Delivery attempted";
+"status.delayed" = "Delayed";
+"detail.markReceived" = "Mark as received";
+"detail.expected.today" = "Expected today";
+"detail.expected.unknown" = "Date unknown";
+"detail.source.carrier" = "According to %@ · checked %@";
+"detail.source.user" = "Entered by you · %@";
