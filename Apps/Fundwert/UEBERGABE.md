@@ -140,6 +140,14 @@ Der Wecker von Teil 3 (trig_01FuxN6Ln8bcNAbzMeThnXe2) weckt noch Teil 3; Lösche
 - Prüflauf 49453099492 grün (a33a168a). **TestFlight gestartet:** Lauf 49477200528 (`testflight.yml`, app=Fundwert, Zweig claude/fundwert-leitbild).
 - Geprüft: „Original oder Nachbau?“ ist schon als immer sichtbare `AuthenticityCard` mit Risikostufe im Ergebnis → kein „Offen“-Zusatz nötig.
 
+## Konto 1 (ab 16.12.2026 11:00 Wien, Besitzer)
+- Erledigt: Testversion 2 bei TestFlight (Lauf 49803727192); Rückfrage „Passt die Spanne?“ (`PlausibilityRow`, `Find.valueFeedback`); Profil `profile: .card`;
+  Leitbild-Abgleich mit 31 Videos (`LEITBILD.md` 5); `BEWERTUNGEN.md`; Store-Texte 8 Sprachen (`STORE_8.md`); Beispieldaten je Sprache
+  (`Resources/<sprache>.lproj/Demo*.json`, `FundLanguage.resource`); Store-Bilder 8 Sprachen (`screenshots.txt` Zeilen `9s-…`, Auswahl `[fotos:9s]`).
+- Offen: Rückmeldung des Inhabers zur Testversion; Datenschutzangaben in App Store Connect; Hürden 14.9 (Name/Marke) und 14.10 (Wertangaben rechtlich);
+  Freigabetest mit verdeckten Fotos (Messlatte); Proxy kennt nl/pl nicht (gemeldet).
+- Mac-Engpass: abgebrochene Läufe („not acquired by Runner“) mit `rerun-failed-jobs` wiederholen; große Foto-Läufe nur bei kurzer Warteschlange.
+
 ## Nächster Schritt (Bauplan, Swift nur in der CI prüfbar)
 1. Neuesten Prüflauf des Zweigs prüfen („App bauen (Fundwert)“ muss laufen; „cancelled“ ohne Rechner = Warteschlange → `rerun-failed-jobs`). Fehler beheben.
 2. TestFlight-Lauf 49477200528 prüfen (bei „cancelled“ ohne Rechner: rerun-failed-jobs; bei Fehler Log lesen). Erfolg → Projektseite Aufgabe 24 „Testversion“

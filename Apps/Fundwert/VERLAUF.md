@@ -2,6 +2,7 @@
 
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 
+- 2026-12-16 23:40 Wien · Konto 1 · Wecker-Runden · Ergebnis: Store-Bilder in 8 Sprachen (24, `docs/screenshots/Fundwert-9s-*`), Foto-Modus legt Beispiele je Sprache neu an; Prüflauf 49915045858 grün (Executed 62 tests, with 0 failures); Bewertungs-Recherche `BEWERTUNGEN.md`; Beispieldaten je Sprache.
 - 2026-12-16 16:50 Wien · Konto 1 · Wecker-Runde · Ergebnis: zweite Testversion bei TestFlight (Lauf 49803727192 nach Wiederholung wegen Mac-Engpass); Beispieldaten je Sprache (`Resources/<sprache>.lproj/DemoFind.json`, `DemoPiece.json`, Aufbau per Skript gegen Deutsch geprüft), Laden über `FundLanguage.resource` mit Rückfall Deutsch, Test; Prüflauf.
 - 2026-12-16 14:40 Wien · Konto 1 · Wecker-Runde · Ergebnis: Profil-Karte Prüflauf 49796928578 grün; zweite Testversion zu TestFlight gestartet (Lauf 49803727192, wartet auf Mac); App-Store-Texte für Estimaro in 8 Sprachen (`STORE_8.md`, Längen per Skript gezählt, nur im Code belegte Funktionen; Datenschutz-Absatz vor Einreichung gegen APP.md A17 prüfen).
 - 2026-12-16 13:40 Wien · Konto 1 · Wecker-Runde · Ergebnis: Prüflauf 49786621592 grün (61 Tests, Rückfrage zur Spanne); Profil nach Entwurf v3 (Kern-Variante `profile: .card`: freie Schätzungen als Zahl + Balken + Abo-Knopf oben); Aufgabe 14.6 damit abgeschlossen (Zusatzfoto-Hinweise je Objektart lagen schon vor).
