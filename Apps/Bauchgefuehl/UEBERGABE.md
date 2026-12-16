@@ -1,4 +1,9 @@
-# Übergabe Schwangerschaft (Bauchgefühl) · Stand 14.12.2026 ca. 20:30 Wien (Konto 2)
+# Übergabe Schwangerschaft (Trinota, Ordner Bauchgefuehl) · Stand 16.12.2026 12:55 Wien (Konto 1, wieder Besitzer)
+
+## Stand 16.12. · Konto 1 wieder Besitzer (auftraege.md 16.12. 11:00)
+- Design nach DESIGN_STANDARD.md ist gebaut („Trinota leicht“, Malve #B43E7C) und auf TestFlight. Offen: Astra-Blindtest `frage-design-trinota-v2-1`
+  (eingereicht, scheitert an insufficient_quota → gemeldet). Sobald Astra Guthaben hat: Ergebnis aus docs/qualitaet/gegenlesen/ abholen, Einwände einbauen.
+- Danach: Bildschirmfotos je Sprache über `screenshots.txt` mit `-app.language <code>` (scripts/ nicht ändern; Kern-Bildschirme bleiben de), neue Testversion.
 
 ## Stand 15.12. ca. 04:15 Wien · DESIGN NEU nach Projektstandard 23:25 (koordination/DESIGN_STANDARD.md, Vorrang)
 - „Trinota leicht“: Weiß/#F6F7F9, feine Karten, SF Pro (Zahlen Rounded leicht), Akzent Malve #B43E7C; Mutterpass (Stempel/Papier) abgelöst.

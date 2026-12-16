@@ -28,3 +28,4 @@ Zeit · Konto · Anweisung (wörtlich) · Ergebnis
 - 2026-12-15 04:23 Wien · Konto 2 · Wecker-Runde · Astra wieder ohne Guthaben (gemeldet von Rezepte); Bildschirmfotos der echten App gestartet (Lauf 49454522064) für den nächsten Blindtest.
 - 2026-12-15 07:23 Wien · Konto 2 · Wecker-Runden (3 nachgeholt) · Echte Bildschirmfotos (grün) → Blindtest 74/100 (a ja, b eher KI) → 5 Punkte umgesetzt; Astra weiter ohne Guthaben.
 - 2026-12-15 07:36 Wien · Konto 2 · Prüflauf 49478909850 grün; TestFlight Trinota leicht (verbessert) Lauf 49479845673 grün.
+- 2026-12-16 12:55 Wien · Konto 1 · auftraege.md 16.12. 11:00 (Konto 1 wieder Besitzer) · Besitzer gesetzt; Design-Stand geprüft (Standard erfüllt); Astra ohne Guthaben gemeldet.
