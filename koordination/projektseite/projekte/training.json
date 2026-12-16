@@ -17,7 +17,7 @@
  "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
  "ampel": "gruen",
  "fortschritt": 89,
- "stand": "Testversion 6 auf TestFlight: ehrliche Video-Prüfung, Filter nach Gerät, kg/lb, 1.0 ohne Datenerfassung; Store-Fotos in 8 Sprachen aktuell. Was jetzt noch fehlt, braucht Sie oder ein echtes iPhone.",
+ "stand": "Prüflauf grün (86 Tests): Pausenzeit je Übung und Anstrengung (RPE) je Satz dazu; Testversion 7 wird hochgeladen. Für das Einreichen fehlen nur Ihre Angaben und der iPhone-Rundgang.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
  "naechstes": "Ihre Angaben (Frage training-veroeffentlichung), Rundgang mit Testversion 6, echte Testvideos für den Video-Freigabetest; danach Einreichen nur mit Ihrem Ja.",
@@ -753,6 +753,27 @@
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49871069366",
    "stunden": 2,
    "stunden_ist": 1
+  },
+  {
+   "nr": 60,
+   "phase": "Bau",
+   "titel": "Anstrengung (RPE) je Satz, wahlweise",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "Prüflauf 49883624603 grün (86 Tests).",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49883624603",
+   "stunden": 2,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 61,
+   "phase": "Test",
+   "titel": "Testversion 7 (Pausenzeit je Übung, RPE)",
+   "status": "laeuft",
+   "datum": "2026-12-16",
+   "ergebnis": "TestFlight 49885399506",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49885399506",
+   "stunden": 1
   }
  ],
  "ergebnisse": [
@@ -887,6 +908,10 @@
  "verlauf": [
   {
    "datum": "2026-12-16",
+   "text": "RPE je Satz; Prüflauf grün (86 Tests); Testversion 7 gestartet."
+  },
+  {
+   "datum": "2026-12-16",
    "text": "Pausenzeit je Übung gebaut, Prüflauf grün."
   },
   {
@@ -960,7 +985,7 @@
    "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
   }
  ],
- "aktualisiert": "2026-12-16 20:10",
+ "aktualisiert": "2026-12-16 20:45",
  "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)",
  "besitzer": {
   "konto": "Konto 1",
