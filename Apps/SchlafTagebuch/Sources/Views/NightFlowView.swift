@@ -58,7 +58,10 @@ struct NightFlowView: View {
     }
 
     private func begin() {
-        Task { _ = await Reminders.requestPermission() }
+        // Bei automatischen Bildschirmfotos (CI, `-seedDemo YES`) keine Rückfrage: die Systemmeldung bliebe sonst auf allen Fotos stehen.
+        if !UserDefaults.standard.bool(forKey: "seedDemo") {
+            Task { _ = await Reminders.requestPermission() }
+        }
         let alarm = enabled ? AlarmPlan.nextAlarm(hour: hour, minute: minute) : nil
         let night = Night(bedtime: .now, alarmTime: alarm, windowMinutes: enabled ? window : 0,
                           notes: EveningNote.allCases.filter { notes.contains($0) })
