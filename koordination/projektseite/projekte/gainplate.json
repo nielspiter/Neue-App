@@ -8,7 +8,7 @@
  "ziel": "Veröffentlichung im App Store (DE zuerst, 8 Sprachen).",
  "ampel": "gruen",
  "fortschritt": 72,
- "stand": "Testversion 143 auf TestFlight, alle 2.742 Tests grün (Auswahl 13.12., 8 Sprachen mit Sprachauswahl, Sollbereich ab Werk an). Entwurfsseite neu im Repo.",
+ "stand": "Design-Prüfung nach Standard: erste Nachbesserungen gebaut (Foto-Knopf Kobalt, Fortschritt-Diagramm, Datum); Prüfung und neue Fotos laufen.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Funktionen nah an Cal AI mit eigenem Aussehen (Kreide und Kobalt); fehlt: 8 Sprachen fertig, Store-Texte je Sprache, Abnahme der Testversion.",
  "naechstes": "Testversion 143 auf dem iPhone ansehen (TestFlight); Ihre Rückmeldung per Video oder Auswahl.",
@@ -294,21 +294,21 @@
    "nr": 22,
    "phase": "Design",
    "titel": "Design-Prüfung nach DESIGN_STANDARD.md: Bildschirmfotos der Testversion, Blindtest Claude-Unter-Agent + Astra (leicht/modern, menschlich, keine Ähnlichkeit)",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-16",
-   "ergebnis": "Bildschirmfotos-Lauf 49782703182",
+   "ergebnis": "Claude-Blindprüfung: „noch keine Spitzen-App, wirkt KI-Standard“ (Foto-Knopf orange, Fortschritt-Diagramm leer, Datum zweizeilig, Foto-Ergebnis textlastig, Makro-Farben). Astra: OpenAI-Guthaben leer.",
    "stunden": 2,
-   "stunden_ist": 0
+   "stunden_ist": 1.5
   },
   {
    "nr": 23,
    "phase": "Design",
    "titel": "Nachbesserungen aus dem Blindtest einbauen, Prüflauf + Testversion",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "2026-12-17",
-   "ergebnis": "",
+   "ergebnis": "GP-0360: Foto-Knopf Kobalt, Diagramm beschriftet, Datum einzeilig; CI 49813256804 + Fotos 49813260076 laufen",
    "stunden": 4,
-   "stunden_ist": 0
+   "stunden_ist": 1
   }
  ],
  "ergebnisse": [
@@ -398,7 +398,7 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-16T11:25:00Z",
+ "aktualisiert": "2026-12-16T14:20:00Z",
  "von": "1 App-Programmierung › GainPlate (Kalorama)",
  "besitzer": "Konto 1"
 }
