@@ -1,5 +1,5 @@
 {
- "stand": "Calendula: Blindtest-Korrekturen eingebaut (Zyklus-Bogen, Eintragen mit Symbolen, ehrliche Bezahlseite). Prüflauf 6 läuft. TestFlight wartet auf App-Eintrag bei Apple.",
+ "stand": "Calendula: Blindtest-Korrekturen gebaut, Prüflauf grün (Bau + Tests). Bildschirmfotos laufen, danach neuer Blindtest. TestFlight wartet auf App-Eintrag bei Apple.",
  "stand_datum": "2026-12-16",
  "ampel": "gruen",
  "fortschritt": 70,
@@ -606,6 +606,10 @@
  "verlauf": [
   {
    "datum": "2026-12-16",
+   "text": "Prüflauf 7 grün (ein Baufehler behoben; zwei Abbrüche wegen Mac-Stau)."
+  },
+  {
+   "datum": "2026-12-16",
    "text": "Blindtest-Korrekturen eingebaut, Bezahlseite ehrlich gemacht, Prüflauf 6 gestartet."
   },
   {
@@ -665,7 +669,7 @@
    "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-16T11:42:00Z",
+ "aktualisiert": "2026-12-16T16:28:00Z",
  "von": "1 App-Programmierung › Zyklus & Baby (Konto 1)",
  "besitzer": "Konto 1",
  "zustaendig": "Konto 1"
