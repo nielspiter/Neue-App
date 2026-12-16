@@ -1,4 +1,4 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Stand v2 Metriva, 16.12.2026.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Stand v2 Metriva, 16.12.2026 (2. Lauf).
 1-fragebogen -shotStage 0
 1-fragebogen-auswahl -shotStage 0 -shotQuestion 1
 2-betrieb -shotStage 1 -seedDemo YES
