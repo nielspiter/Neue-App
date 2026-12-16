@@ -1,0 +1,29 @@
+{
+ "id": "fahrtenbuch-appstoreconnect",
+ "projekt": "fahrtenbuch",
+ "art": "aufgabe",
+ "frage": "Damit die Fahrtenbuch-App (Kilovia) als Testversion auf Ihr iPhone kann, muss sie einmal in App Store Connect angelegt werden. Das kann nur Ihr Apple-Konto. Dauert etwa 3 Minuten.",
+ "warum": "Die App ist fertig gebaut und alle 61 Prüfungen sind bestanden. Ohne diesen Eintrag lehnt Apple das Hochladen der Testversion ab.",
+ "optionen": [
+  "Erledigt",
+  "Geht nicht – ich brauche Hilfe",
+  "Später"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Am Computer im Browser https://appstoreconnect.apple.com/apps öffnen und mit Ihrer Apple-ID anmelden.",
+  "Oben links neben der Überschrift „Apps“ auf das blaue Plus (+) klicken, dann im kleinen Menü auf „Neue App“.",
+  "Bei „Plattformen“ das Häkchen bei „iOS“ setzen.",
+  "Bei „Name“ eintragen: Kilovia – Fahrtenbuch",
+  "Bei „Primäre Sprache“ auswählen: Deutsch.",
+  "Bei „Bundle-ID“ die Liste aufklappen und „com.nielspiter.wegbuch“ wählen. (Steht sie noch nicht drin: 10 Minuten warten und die Seite neu laden – sie wird gerade automatisch angelegt.)",
+  "Bei „SKU“ eintragen: wegbuch",
+  "Bei „Benutzerzugriff“ „Vollständiger Zugriff“ lassen und unten rechts auf „Erstellen“ klicken.",
+  "Meldet Apple, der Name sei vergeben: stattdessen „Kilovia: Fahrtenbuch & km“ eintragen und erneut „Erstellen“ klicken.",
+  "Fertig – hier „Erledigt“ antippen. Die Testversion lädt danach automatisch hoch."
+ ],
+ "prio": 1,
+ "status": "offen",
+ "quelle": "docs/EINRICHTUNG.md Abschnitt 1d",
+ "erstellt": "2026-12-16T12:20:00Z"
+}
