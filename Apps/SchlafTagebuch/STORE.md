@@ -1,0 +1,540 @@
+# Tintono (Ordner `SchlafTagebuch`): Store-Angaben in 8 Sprachen (Entwurf, Stand 16.12.2026)
+
+Alles, was App Store Connect beim Einreichen abfragt, fertig zum Einfügen. Tintono ist ein Schlaf-Tagebuch mit sanftem
+Wecker: abends „Gute Nacht“, morgens ein Glockenton, der im gewählten Fenster langsam lauter wird, danach ein Eintrag in
+wenigen Sekunden. Die App misst nichts.
+
+Regeln für diesen Text:
+- nur Funktionen, die es im Code gibt (am 16.12.2026 in `Sources` und `Sources/Views` nachgesehen): Gute Nacht mit
+  Abend-Notizen, sanfter Wecker mit Fenster 10/20/30 Min oder ohne Anlauf, Schlummern 5–15 Min, Sicherung über
+  Mitteilungen, Erinnerung zur Schlafenszeit, Morgen-Eintrag, Nacht nachtragen, Tagebuch, Verlauf 7/30 Tage,
+  Abend-Notizen im Vergleich, Schlafprotokoll als PDF (14 Nächte), Sprachwahl (8 Sprachen), Alle Daten löschen
+- Tintono misst nichts: kein Mikrofon, keine Bewegungssensoren, keine Schlafphasen, kein Schlafwert, kein Apple Health
+- keine Gesundheits- oder Heilversprechen: kein „besser schlafen“, kein „garantiert“, keine Diagnose, kein Medizinprodukt;
+  der Vergleich heißt immer „Zusammenhang, keine Ursache“; Hinweis auf ärztliche Abklärung steht in jeder Sprache
+- keine erfundenen Nutzerzahlen, Bewertungen oder Auszeichnungen
+- keine fremden Marken, auch nicht in den Stichwörtern (Richtlinie 2.3.7); der Marktführer wird nirgends genannt
+- Bezahlmodell nur so, wie es in `Sources/Recipe.swift` und `APP.md` steht; kein Wochenabo
+- Datenschutz nur so, wie es in `APP.md` (Datenblatt) und `Resources/PrivacyInfo.xcprivacy` steht: nichts verlässt das iPhone
+- Wecker ehrlich beschreiben: sanfter Anlauf nur, wenn Tintono offen bleibt (Bildschirm darf gesperrt sein) und das iPhone
+  am Ladekabel hängt; sonst wecken die Sicherungs-Mitteilungen zur Weckzeit
+- Stichwörter wiederholen kein Wort aus Name oder Untertitel derselben Sprache, keine Leerzeichen nach Kommas
+
+Apples Grenzen: Name 30, Untertitel 30, Werbetext 170, Beschreibung 4000 Zeichen, Stichwörter 100 Bytes (Buchstaben mit
+Akzent oder Umlaut wie ä, é, ñ, ł zählen doppelt). Die Zahlen in Klammern sind nachgezählt (Zeichen; bei Stichwörtern Bytes).
+
+Preise: Abos `nachtbuch.premium.yearly` (35,99 €/Jahr, 7 Tage gratis testen) und `nachtbuch.premium.monthly`
+(8,99 €/Monat), kein Wochenabo (`Sources/Recipe.swift`, dort als Beispielpreise; der echte Preis wird in App Store Connect
+festgelegt). Die Euro-Preise stehen in den Texten für Länder mit Euro. Englisch (Großbritannien) und Polnisch nennen keinen
+Betrag, weil dort in Pfund und Złoty abgerechnet wird. Ändert sich der Preis, müssen alle Texte mit.
+
+## Deutsch (de-DE)
+
+**Name (24):** Tintono: Schlaf-Tagebuch
+
+**Untertitel (28):** Sanft wecken, kurz eintragen
+
+**Werbetext (143):** Abends „Gute Nacht“, morgens ein Glockenton, der langsam lauter wird. Danach in Sekunden eintragen, wie die Nacht war. Ohne Messen, ohne Konto.
+
+**Beschreibung (3479):**
+
+Tintono ist ein Schlaf-Tagebuch mit sanftem Wecker. Abends tippst du auf „Gute Nacht“, morgens weckt dich ein Glockenton, der langsam lauter wird. Danach trägst du in wenigen Sekunden ein, wie du geschlafen hast. Tintono misst nichts, es zeigt nur, was du selbst einträgst. Alles bleibt auf deinem iPhone.
+
+ABENDS
+• „Gute Nacht“ mit einem Tipp, direkt aus der Mitte der Menüleiste.
+• Auf Wunsch kurz festhalten, wie der Abend war: Kaffee, Alkohol, Sport, Stress, spät gegessen, Bildschirm. Überspringen geht immer.
+• Eine Erinnerung zur Schlafenszeit, passend zu deinem Schlafplan aus wenigen Fragen.
+• Lieber ohne Wecker? Dann einfach „Ohne Wecker, nur Tagebuch“.
+
+SANFTER WECKER
+• Du wählst die späteste Weckzeit und ein Fenster von 10, 20 oder 30 Minuten. Im Fenster beginnt der Ton „Morgenglocken“ leise und wird bis zur Weckzeit voll laut. Oder ganz ohne Anlauf, genau zur Weckzeit.
+• Schlummern zwischen 5 und 15 Minuten.
+• So klappt es: Tintono offen lassen und das iPhone ans Ladekabel. Sperren darfst du es. Falls Tintono doch geschlossen wurde, kommen zur Weckzeit zur Sicherung Mitteilungen mit Ton.
+
+MORGENS
+• Wie hast du geschlafen? Gefühl von 1 bis 5, wie lange das Einschlafen gedauert hat, wie oft du nachts wach warst und eine Notiz. In wenigen Sekunden erledigt.
+• Die Zeiten fürs Zubettgehen und Aufstehen kommen von „Gute Nacht“ und „Aufstehen“. Du kannst sie ändern.
+• Eine Nacht vergessen? Einfach nachtragen.
+
+TAGEBUCH UND VERLAUF
+• Das Tagebuch zeigt jede Nacht mit Zeit im Bett, Gefühl und Abend-Notizen.
+• Der Verlauf zeigt deine Bettzeiten als Linien, die durchschnittliche Zeit im Bett, dein Gefühl im Schnitt und wie gleichmäßig du ins Bett gehst.
+• Abend-Notizen im Vergleich (Plus), zum Beispiel: „Nächte mit Kaffee: Gefühl 2,9 statt 3,8“. Das ist ein Zusammenhang in deinen Einträgen, keine Ursache.
+
+FÜR DEN ARZTTERMIN
+• Schlafprotokoll der letzten 14 Nächte als PDF (Plus): Zubett- und Aufstehzeiten, Einschlafdauer, nächtliches Wachsein, Gefühl am Morgen und Abend-Notizen, mit Durchschnitten.
+• Du teilst es selbst über das Teilen-Menü des iPhones, zum Beispiel zum Ausdrucken.
+
+GRATIS UND TINTONO PLUS
+• Für immer gratis: sanfter Wecker, Schlaf-Tagebuch, Morgen-Eintrag und der Verlauf der letzten 7 Tage.
+• Tintono Plus: Verlauf über 30 Tage, Abend-Notizen im Vergleich und das Schlafprotokoll als PDF.
+• 35,99 € im Jahr mit 7 Tagen gratis zum Testen oder 8,99 € im Monat. Kein Wochenabo.
+• Das Abo verlängert sich automatisch, wenn du es nicht spätestens 24 Stunden vor Ende des Zeitraums kündigst. Kündigen geht jederzeit in den iPhone-Einstellungen unter deinem Namen › Abonnements.
+• Endet der Test oder das Abo, bleiben alle deine Einträge im Tagebuch.
+
+GUT ZU WISSEN
+• Tintono misst deinen Schlaf nicht: kein Mikrofon, keine Bewegungssensoren, keine Schlafphasen, kein Schlafwert.
+• Tintono ist kein Medizinprodukt und stellt keine Diagnose. Bei anhaltenden Schlafproblemen bitte ärztlich abklären.
+• Deine Einträge bleiben auf deinem iPhone. Kein Konto, kein Tracking, keine Werbung. Das PDF verlässt das iPhone nur, wenn du es teilst. Unter „Ich“ löschst du auf Wunsch alle Daten.
+• In 8 Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch und Polnisch. Die Sprache wählst du in der App unter „Ich“ › „Sprache“.
+
+Datenschutz: https://nielspiter.github.io/Neue-App/nachtbuch/privacy.html
+Nutzungsbedingungen (Apple-Standard): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
+**Stichwörter (94 Bytes):** wecker,schlafprotokoll,einschlafen,aufwachen,schlummern,schlafenszeit,arzttermin,schichtarbeit
+
+**Neu in dieser Version (168):** Die erste Version von Tintono: „Gute Nacht“ mit Abend-Notizen, sanfter Wecker, Morgen-Eintrag in Sekunden, Tagebuch, Verlauf und Schlafprotokoll als PDF. In 8 Sprachen.
+
+## English (en-GB)
+
+**Name (20):** Tintono: Sleep Diary
+
+**Untertitel (28):** Gentle alarm & morning notes
+
+**Werbetext (146):** Tap “Good night” in the evening, wake to bells that slowly get louder, then note how you slept in seconds. Nothing is measured, no account needed.
+
+**Beschreibung (3301):**
+
+Tintono is a sleep diary with a gentle alarm. In the evening you tap “Good night”; in the morning a bell sound wakes you, slowly getting louder. Then you note how you slept in a few seconds. Tintono measures nothing – it only shows what you enter yourself. Everything stays on your iPhone.
+
+IN THE EVENING
+• “Good night” with one tap, right from the middle of the tab bar.
+• If you like, note how your evening was: coffee, alcohol, exercise, stress, a late meal, screen time. You can always skip it.
+• A bedtime reminder that fits the sleep plan you set up with a few questions.
+• Rather go without an alarm? Choose “No alarm, diary only”.
+
+GENTLE ALARM
+• Pick your latest wake-up time and a window of 10, 20 or 30 minutes. Within the window, the “Morning bells” sound starts quietly and reaches full volume at your alarm time. Or skip the window and wake exactly on time.
+• Snooze for 5 to 15 minutes.
+• How it works: keep Tintono open and your iPhone on the charger. Locking it is fine. If Tintono was closed after all, backup notifications with sound arrive at your alarm time.
+
+IN THE MORNING
+• How did you sleep? Rate it from 1 to 5, note how long it took to fall asleep, how often you woke up, and add a note. Done in seconds.
+• Bedtime and wake-up time come from “Good night” and “Get up”. You can change them.
+• Forgot a night? Simply add it later.
+
+DIARY AND HISTORY
+• The diary shows every night with time in bed, how you felt and your evening notes.
+• History shows your bedtimes as lines, your average time in bed, your average rating and how regular your bedtime is.
+• Evening notes compared (Plus), for example: “Nights with coffee: 2.9 instead of 3.8”. This is a pattern in your entries, not a cause.
+
+FOR YOUR DOCTOR’S APPOINTMENT
+• A sleep log of the last 14 nights as a PDF (Plus): bedtimes and wake-up times, time to fall asleep, waking at night, how you felt in the morning and your evening notes, with averages.
+• You share it yourself via the iPhone share menu, for example to print it.
+
+FREE AND TINTONO PLUS
+• Free forever: gentle alarm, sleep diary, morning entry and the history of the last 7 days.
+• Tintono Plus: 30-day history, evening notes compared and the sleep log as a PDF.
+• Yearly with a 7-day free trial, or monthly. No weekly plan. The price in your currency is shown before you subscribe.
+• The subscription renews automatically unless you cancel at least 24 hours before the end of the current period. Cancel any time in your iPhone Settings under your name › Subscriptions.
+• When the trial or subscription ends, all your entries stay in your diary.
+
+GOOD TO KNOW
+• Tintono does not measure your sleep: no microphone, no motion sensors, no sleep stages, no sleep score.
+• Tintono is not a medical device and does not diagnose anything. If sleep problems persist, please see a doctor.
+• Your entries stay on your iPhone. No account, no tracking, no ads. The PDF only leaves your iPhone if you share it. You can delete all data under “Me”.
+• In 8 languages: English, German, French, Spanish, Italian, Portuguese, Dutch and Polish. Choose your language in the app under “Me” › “Language”.
+
+Privacy policy: https://nielspiter.github.io/Neue-App/nachtbuch/privacy.html
+Terms of use (Apple standard): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
+**Stichwörter (99 Bytes):** bedtime,wake up,snooze,clock,log,doctor,shift work,routine,wind down,night,rest,habits,caffeine,pdf
+
+**Neu in dieser Version (158):** The first version of Tintono: “Good night” with evening notes, a gentle alarm, a morning entry in seconds, diary, history and a PDF sleep log. In 8 languages.
+
+## Français (fr-FR)
+
+**Name (28):** Tintono : journal du sommeil
+
+**Untertitel (27):** Réveil doux, notes du matin
+
+**Werbetext (151):** Le soir, « Bonne nuit ». Le matin, des cloches dont le son monte doucement. Puis notez votre nuit en quelques secondes. Rien n’est mesuré, sans compte.
+
+**Beschreibung (3698):**
+
+Tintono est un journal du sommeil avec un réveil en douceur. Le soir, vous touchez « Bonne nuit » ; le matin, un son de cloches vous réveille en montant doucement. Ensuite, vous notez en quelques secondes comment vous avez dormi. Tintono ne mesure rien : il affiche seulement ce que vous saisissez. Tout reste sur votre iPhone.
+
+LE SOIR
+• « Bonne nuit » d’un seul geste, au centre de la barre d’onglets.
+• Si vous le souhaitez, notez votre soirée : café, alcool, sport, stress, repas tardif, écrans. Vous pouvez toujours passer cette étape.
+• Un rappel du coucher, adapté au plan de sommeil établi en quelques questions.
+• Envie de vous passer de réveil ? Choisissez « Sans réveil, journal seulement ».
+
+RÉVEIL EN DOUCEUR
+• Choisissez l’heure de réveil au plus tard et une fenêtre de 10, 20 ou 30 minutes. Dans cette fenêtre, le son « Cloches du matin » démarre tout bas et atteint son plein volume à l’heure du réveil. Ou sans montée progressive, pile à l’heure.
+• Répétition de 5 à 15 minutes.
+• Pour que cela fonctionne : laissez Tintono ouvert et l’iPhone en charge. Vous pouvez le verrouiller. Si Tintono a quand même été fermé, des notifications sonores de secours arrivent à l’heure du réveil.
+
+LE MATIN
+• Comment avez-vous dormi ? Une note de 1 à 5, le temps d’endormissement, le nombre de réveils dans la nuit et une remarque. C’est fait en quelques secondes.
+• Les heures de coucher et de lever viennent de « Bonne nuit » et « Se lever ». Vous pouvez les modifier.
+• Une nuit oubliée ? Ajoutez-la après coup.
+
+JOURNAL ET HISTORIQUE
+• Le journal affiche chaque nuit avec le temps passé au lit, votre ressenti et vos notes du soir.
+• L’historique montre vos heures au lit sous forme de lignes, le temps moyen au lit, votre ressenti moyen et la régularité de votre heure de coucher.
+• Notes du soir comparées (Plus), par exemple : « Nuits avec café : 2,9 au lieu de 3,8 ». C’est une tendance dans vos saisies, pas une cause.
+
+POUR VOTRE RENDEZ-VOUS MÉDICAL
+• Un relevé du sommeil des 14 dernières nuits en PDF (Plus) : heures de coucher et de lever, temps d’endormissement, réveils nocturnes, ressenti au réveil et notes du soir, avec des moyennes.
+• Vous le partagez vous-même via le menu de partage de l’iPhone, par exemple pour l’imprimer.
+
+GRATUIT ET TINTONO PLUS
+• Gratuit pour toujours : réveil en douceur, journal du sommeil, saisie du matin et historique des 7 derniers jours.
+• Tintono Plus : historique sur 30 jours, notes du soir comparées et relevé du sommeil en PDF.
+• 35,99 € par an avec 7 jours d’essai gratuit, ou 8,99 € par mois. Pas d’abonnement hebdomadaire.
+• L’abonnement se renouvelle automatiquement, sauf résiliation au moins 24 heures avant la fin de la période en cours. Résiliable à tout moment dans les Réglages de l’iPhone, sous votre nom › Abonnements.
+• À la fin de l’essai ou de l’abonnement, toutes vos saisies restent dans votre journal.
+
+BON À SAVOIR
+• Tintono ne mesure pas votre sommeil : pas de micro, pas de capteurs de mouvement, pas de phases de sommeil, pas de score.
+• Tintono n’est pas un dispositif médical et ne pose aucun diagnostic. Si vos difficultés de sommeil persistent, parlez-en à un médecin.
+• Vos saisies restent sur votre iPhone. Pas de compte, pas de pistage, pas de publicité. Le PDF ne quitte l’iPhone que si vous le partagez. Sous « Moi », vous pouvez effacer toutes les données.
+• En 8 langues : français, allemand, anglais, espagnol, italien, portugais, néerlandais et polonais. Choisissez la langue dans l’app, sous « Moi » › « Langue ».
+
+Confidentialité : https://nielspiter.github.io/Neue-App/nachtbuch/privacy.html
+Conditions d’utilisation (standard Apple) : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
+**Stichwörter (95 Bytes):** dormir,coucher,endormissement,alarme,relevé,médecin,nuit,routine,travail posté,habitudes,pdf
+
+**Neu in dieser Version (187):** La première version de Tintono : « Bonne nuit » avec notes du soir, réveil en douceur, saisie du matin en quelques secondes, journal, historique et relevé du sommeil en PDF. En 8 langues.
+
+## Español (es-ES)
+
+**Name (24):** Tintono: diario de sueño
+
+**Untertitel (29):** Alarma suave, notas matinales
+
+**Werbetext (152):** Por la noche, «Buenas noches». Por la mañana, unas campanas que suben poco a poco. Luego anota en segundos qué tal dormiste. Sin mediciones, sin cuenta.
+
+**Beschreibung (3448):**
+
+Tintono es un diario de sueño con una alarma suave. Por la noche tocas «Buenas noches»; por la mañana te despierta un sonido de campanas que sube poco a poco. Después anotas en pocos segundos qué tal has dormido. Tintono no mide nada: solo muestra lo que tú anotas. Todo se queda en tu iPhone.
+
+POR LA NOCHE
+• «Buenas noches» con un toque, desde el centro de la barra de pestañas.
+• Si quieres, anota cómo fue la tarde: café, alcohol, ejercicio, estrés, cenar tarde, pantallas. Siempre puedes saltártelo.
+• Un recordatorio para acostarte, según el plan de sueño que creas con unas pocas preguntas.
+• ¿Prefieres sin alarma? Elige «Sin alarma, solo diario».
+
+ALARMA SUAVE
+• Elige la hora máxima para despertarte y una ventana de 10, 20 o 30 minutos. Dentro de la ventana, el sonido «Campanas matinales» empieza muy bajo y llega al volumen máximo a la hora de la alarma. O sin subida, justo a la hora.
+• Posponer de 5 a 15 minutos.
+• Para que funcione: deja Tintono abierto y el iPhone cargando. Puedes bloquearlo. Si Tintono se cerró de todos modos, a la hora de la alarma llegan notificaciones de respaldo con sonido.
+
+POR LA MAÑANA
+• ¿Qué tal has dormido? Valóralo del 1 al 5, indica cuánto tardaste en dormirte, cuántas veces te despertaste y añade una nota. Listo en segundos.
+• Las horas de acostarte y levantarte salen de «Buenas noches» y «Levantarse». Puedes cambiarlas.
+• ¿Se te olvidó una noche? Añádela después.
+
+DIARIO E HISTORIAL
+• El diario muestra cada noche con el tiempo en la cama, cómo te sentiste y tus notas de la noche.
+• El historial muestra tus horas en la cama como líneas, el tiempo medio en la cama, tu valoración media y lo regular que es tu hora de acostarte.
+• Notas de la noche comparadas (Plus), por ejemplo: «Noches con café: 2,9 en vez de 3,8». Es un patrón en tus entradas, no una causa.
+
+PARA TU CITA MÉDICA
+• Un registro de sueño de las últimas 14 noches en PDF (Plus): horas de acostarte y levantarte, tiempo hasta dormirte, despertares, cómo te sentiste por la mañana y notas de la noche, con medias.
+• Lo compartes tú mismo desde el menú Compartir del iPhone, por ejemplo para imprimirlo.
+
+GRATIS Y TINTONO PLUS
+• Gratis para siempre: alarma suave, diario de sueño, registro de la mañana e historial de los últimos 7 días.
+• Tintono Plus: historial de 30 días, notas de la noche comparadas y registro de sueño en PDF.
+• 35,99 € al año con 7 días de prueba gratis, o 8,99 € al mes. Sin plan semanal.
+• La suscripción se renueva automáticamente salvo que la canceles al menos 24 horas antes de que termine el periodo. Puedes cancelarla cuando quieras en Ajustes del iPhone, en tu nombre › Suscripciones.
+• Cuando termina la prueba o la suscripción, todas tus entradas se quedan en el diario.
+
+BUENO SABER
+• Tintono no mide tu sueño: ni micrófono, ni sensores de movimiento, ni fases de sueño, ni puntuación.
+• Tintono no es un producto sanitario y no hace diagnósticos. Si los problemas de sueño continúan, consulta a un médico.
+• Tus entradas se quedan en tu iPhone. Sin cuenta, sin rastreo, sin anuncios. El PDF solo sale del iPhone si tú lo compartes. En «Yo» puedes borrar todos los datos.
+• En 8 idiomas: español, alemán, inglés, francés, italiano, portugués, neerlandés y polaco. Elige el idioma en la app, en «Yo» › «Idioma».
+
+Privacidad: https://nielspiter.github.io/Neue-App/nachtbuch/privacy.html
+Condiciones de uso (estándar de Apple): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
+**Stichwörter (97 Bytes):** dormir,despertador,acostarse,despertar,descanso,registro,médico,noche,rutina,turnos,hábitos,pdf
+
+**Neu in dieser Version (178):** La primera versión de Tintono: «Buenas noches» con notas de la noche, alarma suave, registro de la mañana en segundos, diario, historial y registro de sueño en PDF. En 8 idiomas.
+
+## Italiano (it)
+
+**Name (25):** Tintono: diario del sonno
+
+**Untertitel (29):** Sveglia dolce, note mattutine
+
+**Werbetext (153):** La sera «Buonanotte», al mattino campane che salgono piano piano. Poi annoti in pochi secondi com’è andata la notte. Nessuna misurazione, nessun account.
+
+**Beschreibung (3452):**
+
+Tintono è un diario del sonno con una sveglia dolce. La sera tocchi «Buonanotte»; al mattino ti sveglia un suono di campane che sale piano piano. Poi annoti in pochi secondi come hai dormito. Tintono non misura nulla: mostra solo ciò che inserisci tu. Tutto resta sul tuo iPhone.
+
+LA SERA
+• «Buonanotte» con un tocco, dal centro della barra dei pannelli.
+• Se vuoi, annota com’è andata la serata: caffè, alcol, sport, stress, pasto tardivo, schermi. Puoi sempre saltare.
+• Un promemoria per andare a letto, in linea con il piano del sonno creato con poche domande.
+• Preferisci senza sveglia? Scegli «Senza sveglia, solo diario».
+
+SVEGLIA DOLCE
+• Scegli l’orario di sveglia più tardo e una finestra di 10, 20 o 30 minuti. Nella finestra il suono «Campane del mattino» parte piano e arriva al volume pieno all’ora della sveglia. Oppure senza crescendo, esattamente all’ora.
+• Posticipa da 5 a 15 minuti.
+• Perché funzioni: lascia Tintono aperto e l’iPhone in carica. Puoi bloccarlo. Se Tintono viene chiuso comunque, all’ora della sveglia arrivano notifiche di riserva con suono.
+
+AL MATTINO
+• Come hai dormito? Un voto da 1 a 5, quanto ci hai messo ad addormentarti, quante volte ti sei svegliato e una nota. Fatto in pochi secondi.
+• Gli orari in cui sei andato a letto e ti sei alzato arrivano da «Buonanotte» e «Alzarsi». Puoi modificarli.
+• Hai dimenticato una notte? Aggiungila dopo.
+
+DIARIO E STORICO
+• Il diario mostra ogni notte con il tempo a letto, come ti sei sentito e le note della sera.
+• Lo storico mostra i tuoi orari a letto come linee, il tempo medio a letto, il voto medio e quanto è regolare l’ora in cui vai a dormire.
+• Serate a confronto (Plus), per esempio: «Notti con caffè: 2,9 invece di 3,8». È una tendenza nelle tue annotazioni, non una causa.
+
+PER LA VISITA DAL MEDICO
+• Un registro del sonno delle ultime 14 notti in PDF (Plus): orari di andata a letto e di risveglio, tempo per addormentarti, risvegli notturni, come ti sei sentito al mattino e note della sera, con le medie.
+• Lo condividi tu dal menu Condividi dell’iPhone, per esempio per stamparlo.
+
+GRATIS E TINTONO PLUS
+• Gratis per sempre: sveglia dolce, diario del sonno, annotazione del mattino e storico degli ultimi 7 giorni.
+• Tintono Plus: storico di 30 giorni, serate a confronto e registro del sonno in PDF.
+• 35,99 € all’anno con 7 giorni di prova gratuita, oppure 8,99 € al mese. Nessun abbonamento settimanale.
+• L’abbonamento si rinnova automaticamente se non lo disdici almeno 24 ore prima della fine del periodo. Puoi disdirlo quando vuoi nelle Impostazioni dell’iPhone, sotto il tuo nome › Abbonamenti.
+• Alla fine della prova o dell’abbonamento, tutte le tue annotazioni restano nel diario.
+
+BUONO A SAPERSI
+• Tintono non misura il tuo sonno: niente microfono, niente sensori di movimento, niente fasi del sonno, nessun punteggio.
+• Tintono non è un dispositivo medico e non fa diagnosi. Se i problemi di sonno persistono, rivolgiti a un medico.
+• Le tue annotazioni restano sul tuo iPhone. Nessun account, nessun tracciamento, nessuna pubblicità. Il PDF lascia l’iPhone solo se lo condividi tu. In «Io» puoi cancellare tutti i dati.
+• In 8 lingue: italiano, tedesco, inglese, francese, spagnolo, portoghese, olandese e polacco. Scegli la lingua nell’app, in «Io» › «Lingua».
+
+Privacy: https://nielspiter.github.io/Neue-App/nachtbuch/privacy.html
+Condizioni d’uso (standard Apple): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
+**Stichwörter (96 Bytes):** dormire,addormentarsi,risveglio,allarme,registro,medico,notte,riposo,routine,turni,abitudini,pdf
+
+**Neu in dieser Version (178):** La prima versione di Tintono: «Buonanotte» con note della sera, sveglia dolce, annotazione del mattino in pochi secondi, diario, storico e registro del sonno in PDF. In 8 lingue.
+
+## Português (pt-PT)
+
+**Name (23):** Tintono: diário do sono
+
+**Untertitel (29):** Alarme suave e notas da manhã
+
+**Werbetext (121):** À noite, «Boa noite». De manhã, sinos que sobem devagar. Depois registe em segundos como dormiu. Sem medições, sem conta.
+
+**Beschreibung (3265):**
+
+O Tintono é um diário do sono com um alarme suave. À noite toca em «Boa noite»; de manhã acorda com um som de sinos que vai subindo devagar. Depois regista em poucos segundos como dormiu. O Tintono não mede nada: mostra apenas o que regista. Tudo fica no seu iPhone.
+
+À NOITE
+• «Boa noite» com um toque, a partir do centro da barra de separadores.
+• Se quiser, registe como foi o fim do dia: café, álcool, exercício, stress, refeição tardia, ecrãs. Pode sempre saltar este passo.
+• Um lembrete para deitar, de acordo com o plano de sono criado com poucas perguntas.
+• Prefere sem alarme? Escolha «Sem alarme, só diário».
+
+ALARME SUAVE
+• Escolha a hora limite para acordar e uma janela de 10, 20 ou 30 minutos. Dentro da janela, o som «Sinos da manhã» começa baixinho e chega ao volume máximo à hora do alarme. Ou sem subida, exatamente à hora.
+• Adiar de 5 a 15 minutos.
+• Para funcionar: deixe o Tintono aberto e o iPhone a carregar. Pode bloqueá-lo. Se o Tintono tiver sido fechado, chegam à hora do alarme notificações de reserva com som.
+
+DE MANHÃ
+• Como dormiu? Uma nota de 1 a 5, quanto tempo demorou a adormecer, quantas vezes acordou e uma nota escrita. Fica feito em segundos.
+• As horas de deitar e de levantar vêm de «Boa noite» e «Levantar». Pode alterá-las.
+• Esqueceu-se de uma noite? Adicione-a depois.
+
+DIÁRIO E HISTÓRICO
+• O diário mostra cada noite com o tempo na cama, como se sentiu e as notas do fim do dia.
+• O histórico mostra as suas horas na cama como linhas, o tempo médio na cama, a nota média e a regularidade da sua hora de deitar.
+• Noites comparadas (Plus), por exemplo: «Noites com café: 2,9 em vez de 3,8». É um padrão nos seus registos, não uma causa.
+
+PARA A CONSULTA MÉDICA
+• Um registo do sono das últimas 14 noites em PDF (Plus): horas de deitar e de levantar, tempo para adormecer, despertares, como se sentiu de manhã e notas do fim do dia, com médias.
+• Partilha-o quando quiser, através do menu Partilhar do iPhone, por exemplo para o imprimir.
+
+GRÁTIS E TINTONO PLUS
+• Grátis para sempre: alarme suave, diário do sono, registo da manhã e histórico dos últimos 7 dias.
+• Tintono Plus: histórico de 30 dias, noites comparadas e registo do sono em PDF.
+• 35,99 € por ano com 7 dias de teste grátis, ou 8,99 € por mês. Sem plano semanal.
+• A assinatura renova-se automaticamente, a menos que a cancele pelo menos 24 horas antes do fim do período. Pode cancelar a qualquer momento nas Definições do iPhone, no seu nome › Assinaturas.
+• Quando o teste ou a assinatura terminam, todos os seus registos ficam no diário.
+
+BOM SABER
+• O Tintono não mede o seu sono: sem microfone, sem sensores de movimento, sem fases do sono, sem pontuação.
+• O Tintono não é um dispositivo médico e não faz diagnósticos. Se os problemas de sono persistirem, consulte um médico.
+• Os seus registos ficam no seu iPhone. Sem conta, sem rastreio, sem anúncios. O PDF só sai do iPhone se o partilhar. Em «Eu» pode apagar todos os dados.
+• Em 8 idiomas: português, alemão, inglês, francês, espanhol, italiano, neerlandês e polaco. Escolha o idioma na app, em «Eu» › «Idioma».
+
+Privacidade: https://nielspiter.github.io/Neue-App/nachtbuch/privacy.html
+Termos de utilização (padrão Apple): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
+**Stichwörter (94 Bytes):** dormir,despertador,adormecer,acordar,registo,médico,noite,descanso,rotina,turnos,hábitos,pdf
+
+**Neu in dieser Version (168):** A primeira versão do Tintono: «Boa noite» com notas do fim do dia, alarme suave, registo da manhã em segundos, diário, histórico e registo do sono em PDF. Em 8 idiomas.
+
+## Nederlands (nl-NL)
+
+**Name (21):** Tintono: slaapdagboek
+
+**Untertitel (29):** Zachte wekker, ochtendnotitie
+
+**Werbetext (153):** ’s Avonds „Welterusten”, ’s ochtends klokjes die langzaam luider worden. Daarna noteer je in een paar seconden hoe je sliep. Niets gemeten, geen account.
+
+**Beschreibung (3310):**
+
+Tintono is een slaapdagboek met een zachte wekker. ’s Avonds tik je op „Welterusten”, ’s ochtends word je gewekt door klokjes die langzaam luider worden. Daarna noteer je in een paar seconden hoe je hebt geslapen. Tintono meet niets: het laat alleen zien wat je zelf invult. Alles blijft op je iPhone.
+
+’S AVONDS
+• „Welterusten” met één tik, midden in de tabbalk.
+• Als je wilt, noteer je hoe je avond was: koffie, alcohol, sport, stress, laat gegeten, scherm. Overslaan kan altijd.
+• Een bedtijdherinnering die past bij het slaapplan dat je met een paar vragen maakt.
+• Liever zonder wekker? Kies „Zonder wekker, alleen dagboek”.
+
+ZACHTE WEKKER
+• Kies je uiterste wektijd en een venster van 10, 20 of 30 minuten. In dat venster begint het geluid „Ochtendklokjes” zacht en is het op je wektijd op vol volume. Of zonder aanloop, precies op tijd.
+• Sluimeren van 5 tot 15 minuten.
+• Zo werkt het: laat Tintono open en je iPhone aan de oplader. Vergrendelen mag. Is Tintono toch gesloten, dan krijg je op je wektijd reservemeldingen met geluid.
+
+’S OCHTENDS
+• Hoe heb je geslapen? Een cijfer van 1 tot 5, hoe lang het inslapen duurde, hoe vaak je wakker werd en een notitie. Klaar in een paar seconden.
+• Je bedtijd en opstatijd komen van „Welterusten” en „Opstaan”. Je kunt ze aanpassen.
+• Een nacht vergeten? Voeg hem later toe.
+
+DAGBOEK EN VERLOOP
+• Het dagboek toont elke nacht met tijd in bed, hoe je je voelde en je avondnotities.
+• Het verloop toont je tijden in bed als lijnen, je gemiddelde tijd in bed, je gemiddelde cijfer en hoe regelmatig je naar bed gaat.
+• Avondnotities vergeleken (Plus), bijvoorbeeld: „Nachten met koffie: 2,9 in plaats van 3,8”. Dat is een patroon in je invoer, geen oorzaak.
+
+VOOR JE AFSPRAAK MET DE ARTS
+• Een slaaplog van de laatste 14 nachten als pdf (Plus): bedtijden en opstatijden, inslaaptijd, wakker worden in de nacht, hoe je je ’s ochtends voelde en avondnotities, met gemiddelden.
+• Je deelt het zelf via het deelmenu van je iPhone, bijvoorbeeld om het te printen.
+
+GRATIS EN TINTONO PLUS
+• Altijd gratis: zachte wekker, slaapdagboek, ochtendinvoer en het verloop van de laatste 7 dagen.
+• Tintono Plus: verloop over 30 dagen, avondnotities vergeleken en de slaaplog als pdf.
+• € 35,99 per jaar met 7 dagen gratis proberen, of € 8,99 per maand. Geen weekabonnement.
+• Het abonnement wordt automatisch verlengd, tenzij je het uiterlijk 24 uur voor het einde van de periode opzegt. Opzeggen kan altijd in de iPhone-instellingen onder je naam › Abonnementen.
+• Als de proefperiode of het abonnement afloopt, blijven al je invoeren in je dagboek.
+
+GOED OM TE WETEN
+• Tintono meet je slaap niet: geen microfoon, geen bewegingssensoren, geen slaapfasen, geen slaapscore.
+• Tintono is geen medisch hulpmiddel en stelt geen diagnose. Houden slaapproblemen aan, praat er dan over met een arts.
+• Je invoer blijft op je iPhone. Geen account, geen tracking, geen advertenties. De pdf verlaat je iPhone alleen als je hem deelt. Onder „Ik” kun je alle gegevens wissen.
+• In 8 talen: Nederlands, Duits, Engels, Frans, Spaans, Italiaans, Portugees en Pools. Kies je taal in de app onder „Ik” › „Taal”.
+
+Privacy: https://nielspiter.github.io/Neue-App/nachtbuch/privacy.html
+Gebruiksvoorwaarden (standaard van Apple): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
+**Stichwörter (98 Bytes):** slapen,slaap,inslapen,opstaan,wakker,bedtijd,slaaplog,dagboek,huisarts,ploegendienst,sluimeren,pdf
+
+**Neu in dieser Version (158):** De eerste versie van Tintono: „Welterusten” met avondnotities, een zachte wekker, ochtendinvoer in seconden, dagboek, verloop en slaaplog als pdf. In 8 talen.
+
+## Polski (pl)
+
+**Name (21):** Tintono: dziennik snu
+
+**Untertitel (28):** Łagodny budzik, notatki rano
+
+**Werbetext (145):** Wieczorem „Dobranoc”, rano dzwonki, które powoli stają się głośniejsze. Potem w kilka sekund zapisujesz, jak minęła noc. Bez pomiarów, bez konta.
+
+**Beschreibung (3361):**
+
+Tintono to dziennik snu z łagodnym budzikiem. Wieczorem stukasz „Dobranoc”, a rano budzi cię dźwięk dzwonków, który powoli staje się głośniejszy. Potem w kilka sekund zapisujesz, jak spałeś. Tintono niczego nie mierzy: pokazuje tylko to, co sam wpiszesz. Wszystko zostaje na twoim iPhonie.
+
+WIECZOREM
+• „Dobranoc” jednym stuknięciem, ze środka paska kart.
+• Jeśli chcesz, zapisz, jak minął wieczór: kawa, alkohol, sport, stres, późny posiłek, ekrany. Zawsze możesz to pominąć.
+• Przypomnienie o pójściu spać, dopasowane do planu snu ustalonego w kilku pytaniach.
+• Wolisz bez budzika? Wybierz „Bez budzika, tylko dziennik”.
+
+ŁAGODNY BUDZIK
+• Wybierz najpóźniejszą godzinę pobudki i okno 10, 20 lub 30 minut. W tym oknie dźwięk „Poranne dzwonki” zaczyna się cicho i o godzinie budzika osiąga pełną głośność. Albo bez narastania, dokładnie o czasie.
+• Drzemka od 5 do 15 minut.
+• Żeby to działało: zostaw Tintono otwarte, a iPhone’a na ładowarce. Możesz go zablokować. Jeśli Tintono zostało jednak zamknięte, o godzinie budzika przyjdą zapasowe powiadomienia z dźwiękiem.
+
+RANO
+• Jak spałeś? Ocena od 1 do 5, ile trwało zasypianie, ile razy się budziłeś i notatka. Gotowe w kilka sekund.
+• Godziny pójścia spać i wstania biorą się z „Dobranoc” i „Wstaję”. Możesz je zmienić.
+• Zapomniałeś o jakiejś nocy? Dodaj ją później.
+
+DZIENNIK I HISTORIA
+• Dziennik pokazuje każdą noc z czasem w łóżku, samopoczuciem i notatkami z wieczoru.
+• Historia pokazuje twoje godziny w łóżku jako linie, średni czas w łóżku, średnią ocenę i to, jak regularnie kładziesz się spać.
+• Porównanie wieczorów (Plus), na przykład: „Noce z kawą: 2,9 zamiast 3,8”. To zależność w twoich wpisach, nie przyczyna.
+
+NA WIZYTĘ U LEKARZA
+• Zapis snu z ostatnich 14 nocy jako PDF (Plus): godziny pójścia spać i wstania, czas zasypiania, nocne przebudzenia, samopoczucie rano i notatki z wieczoru, ze średnimi.
+• Udostępniasz go sam przez menu udostępniania iPhone’a, na przykład żeby go wydrukować.
+
+ZA DARMO I TINTONO PLUS
+• Zawsze za darmo: łagodny budzik, dziennik snu, poranny wpis i historia z ostatnich 7 dni.
+• Tintono Plus: historia z 30 dni, porównanie wieczorów i zapis snu jako PDF.
+• Subskrypcja roczna z 7-dniowym bezpłatnym okresem próbnym albo miesięczna. Bez planu tygodniowego. Cenę w twojej walucie zobaczysz przed zakupem.
+• Subskrypcja odnawia się automatycznie, jeśli nie anulujesz jej co najmniej 24 godziny przed końcem okresu. Anulować możesz w każdej chwili w Ustawieniach iPhone’a, pod swoim imieniem › Subskrypcje.
+• Po zakończeniu okresu próbnego lub subskrypcji wszystkie twoje wpisy zostają w dzienniku.
+
+DOBRZE WIEDZIEĆ
+• Tintono nie mierzy twojego snu: bez mikrofonu, bez czujników ruchu, bez faz snu, bez wyniku snu.
+• Tintono nie jest wyrobem medycznym i nie stawia diagnozy. Jeśli problemy ze snem się utrzymują, skonsultuj się z lekarzem.
+• Twoje wpisy zostają na twoim iPhonie. Bez konta, bez śledzenia, bez reklam. PDF opuszcza iPhone’a tylko wtedy, gdy go udostępnisz. W zakładce „Ja” możesz usunąć wszystkie dane.
+• W 8 językach: polskim, niemieckim, angielskim, francuskim, hiszpańskim, włoskim, portugalskim i niderlandzkim. Język wybierasz w aplikacji w zakładce „Ja” › „Język”.
+
+Prywatność: https://nielspiter.github.io/Neue-App/nachtbuch/privacy.html
+Warunki korzystania (standard Apple): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
+**Stichwörter (93 Bytes):** sen,spanie,zasypianie,pobudka,drzemka,lekarz,noc,dzienniczek,zapis,wieczór,nawyki,zmiany,pdf
+
+**Neu in dieser Version (159):** Pierwsza wersja Tintono: „Dobranoc” z notatkami z wieczoru, łagodny budzik, poranny wpis w kilka sekund, dziennik, historia i zapis snu jako PDF. W 8 językach.
+
+## Einmal für alle Sprachen
+
+### Kategorie
+
+- **Hauptkategorie: Gesundheit und Fitness.** Dort suchen Menschen nach Schlaf-Apps, dort stehen die Wettbewerber, und die
+  Abend-Notizen und das Protokoll für den Arzttermin passen zum Thema Wohlbefinden. Die Texte machen trotzdem keine
+  Gesundheitsaussage.
+- **Zweite Kategorie: Lifestyle** (Tagebuch, Abendroutine).
+- **Nicht „Medizin“:** Tintono misst nichts, stellt nichts fest und ist kein Medizinprodukt. „Medizin“ würde eine
+  medizinische Aufgabe nahelegen und strengere Prüfung auslösen.
+
+### Altersfreigabe: Antworten für App Store Connect
+
+Der Inhaber füllt den Fragebogen selbst aus (App-Informationen › Altersfreigabe). Die Bezeichnungen können leicht anders lauten.
+
+| Frage | Antwort | Grund |
+| --- | --- | --- |
+| Medizinische oder Behandlungsinformationen | Keine | Keine Diagnose, keine Behandlung; nur der Satz „bei anhaltenden Schlafproblemen ärztlich abklären“ |
+| Gesundheits- oder Wellness-Themen (falls gefragt) | Ja | Schlaf-Tagebuch; ehrlich angeben |
+| Alkohol, Tabak, Drogen | Keine | „Alkohol“ ist nur eine Abend-Notiz zum Ankreuzen, keine Darstellung und keine Werbung |
+| Gewalt, Horror, Sexualität, Nacktheit, Glücksspiel, Wettbewerbe, grobe Sprache | Keine | nicht in der App |
+| Von Nutzern erstellte Inhalte, Chat, Nachrichten | Nein | kein Konto, kein Austausch; Teilen nur über das Teilen-Menü des iPhones |
+| Werbung | Nein | keine Werbung |
+| Uneingeschränkter Internetzugang (Browser) | Nein | nur Links zu Datenschutz, Hilfe und Nutzungsbedingungen |
+| Alterskontrolle in der App | Nein | nicht nötig |
+
+Erwartetes Ergebnis: 4+. Stuft App Store Connect wegen der Gesundheits-Frage höher ein, das Ergebnis so übernehmen.
+
+### App-Datenschutz („Datenschutzangaben“)
+
+**Daten werden nicht erfasst** („Data Not Collected“). Grund: Tagebuch, Abend-Notizen und Einstellungen liegen nur auf dem
+iPhone (SwiftData). Es gibt kein Konto, keinen Server, keine Analyse-Werkzeuge, keine Werbung und kein Tracking. Wecker und
+Erinnerungen werden nur lokal geplant. Das PDF verlässt das iPhone nur, wenn der Nutzer es selbst teilt. Abos laufen ganz
+über Apple; wir sehen keine Kaufdaten. Passt zu `Resources/PrivacyInfo.xcprivacy` (kein Tracking, keine erfassten Datentypen)
+und zum Datenblatt in `APP.md`.
+
+### Links (aus `Sources/Recipe.swift`)
+
+- Datenschutz-URL: https://nielspiter.github.io/Neue-App/nachtbuch/privacy.html
+- Support-URL: https://nielspiter.github.io/Neue-App/nachtbuch/support.html
+- Nutzungsbedingungen: Apples Standard-Lizenzvertrag (EULA), https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+  (steht auch am Ende jeder Beschreibung, weil Apple bei Abos einen Link zu den Nutzungsbedingungen verlangt)
+
+### Hinweise für Apples Prüfer
+
+Text zum Einfügen unter „App-Prüfinformationen › Hinweise“: siehe `APPREVIEW.md` (Englisch; erklärt den Hintergrund-Ton
+für den Wecker, die Sicherungs-Mitteilungen und den Prüfweg). Ein Testkonto ist nicht nötig.
+
+## Offen vor dem Einreichen (nicht in diesem Text lösbar)
+
+- Marken-, App-Store- und Domainprüfung des Namens „Tintono“ (Inhaber, siehe `SOLL.md` Abschnitt 13).
+- Preise in App Store Connect anlegen; stimmen sie nicht mit 35,99 € und 8,99 € überein, Texte anpassen.
+- Datenschutz- und Hilfeseite unter den Links oben veröffentlichen.
+- Bildschirmfotos je Sprache aufnehmen (`screenshots.txt`).
