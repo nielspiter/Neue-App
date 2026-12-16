@@ -14,6 +14,16 @@ final class WW0083MarketWindowTests: XCTestCase {
         XCTAssertEqual(MarketWindow.startURL(.kleinanzeigen)?.host, "www.kleinanzeigen.de")
     }
 
+    func testKleinanzeigenFixedFieldIDs() {
+        XCTAssertEqual(MarketWindow.fieldIDs(.kleinanzeigen)["title"], "ad-title")
+        XCTAssertEqual(MarketWindow.fieldIDs(.kleinanzeigen)["description"], "ad-description")
+        XCTAssertEqual(MarketWindow.fieldIDs(.kleinanzeigen)["price"], "ad-price-amount")
+        XCTAssertTrue(MarketWindow.fieldIDs(.willhaben).isEmpty, "willhaben erst nach dem Gerätetest")
+        let payload = MarketWindow.payload(steps: [], photos: [], boerse: .kleinanzeigen)
+        XCTAssertTrue(MarketWindow.script(payload).contains("ad-price-amount"))
+        XCTAssertEqual(MarketWindow.startURL(.kleinanzeigen)?.path, "/p-anzeige-aufgeben-schritt2.html")
+    }
+
     func testPriceDigits() {
         XCTAssertEqual(MarketWindow.priceDigits("28 €"), "28")
         XCTAssertEqual(MarketWindow.priceDigits("12,50 € VB"), "12,50")

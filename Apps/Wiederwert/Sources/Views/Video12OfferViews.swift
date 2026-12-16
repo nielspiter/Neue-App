@@ -425,7 +425,7 @@ struct OfferPublishSheet: View {
                         Button {
                             window = MarketWindowRequest(
                                 boerse: boerse,
-                                payload: MarketWindow.payload(steps: steps, photos: item.boersePhotos(fresh: [])))
+                                payload: MarketWindow.payload(steps: steps, photos: item.boersePhotos(fresh: []), boerse: boerse.id))
                         } label: {
                             Text(T("ww.window.open", boerse.name)).frame(maxWidth: .infinity)
                         }

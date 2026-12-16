@@ -20,7 +20,7 @@ enum MarketWindow {
     static func startURL(_ id: Boerse.ID) -> URL? {
         switch id {
         case .willhaben: return URL(string: "https://www.willhaben.at/iad/anzeigenaufgabe")
-        case .kleinanzeigen: return URL(string: "https://www.kleinanzeigen.de/p-anzeige-aufgeben.html")
+        case .kleinanzeigen: return URL(string: "https://www.kleinanzeigen.de/p-anzeige-aufgeben-schritt2.html")
         default: return nil
         }
     }
@@ -33,15 +33,28 @@ enum MarketWindow {
         var price: String
         /// JPEG, Base64.
         var photos: [String]
+        /// Feste Feld-Kennungen der Börse (Feld → HTML-id); leer = nur Suche nach Beschriftung.
+        var ids: [String: String] = [:]
+    }
+
+    /// Feste Feld-Kennungen je Börse. Kleinanzeigen: aus dem offenen Projekt „kleinanzeigen-bot“
+    /// (github.com/Second-Hand-Friends/kleinanzeigen-bot, publishing_form.py, gelesen 16.12.2026). willhaben: noch unbekannt
+    /// (nach dem Gerätetest des Inhabers eintragen).
+    static func fieldIDs(_ id: Boerse.ID) -> [String: String] {
+        switch id {
+        case .kleinanzeigen: return ["title": "ad-title", "description": "ad-description", "price": "ad-price-amount"]
+        default: return [:]
+        }
     }
 
     /// Höchstens so viele Fotos (Speicher im Fenster).
     static let maxPhotos = 6
 
-    static func payload(steps: [BoerseStep], photos: [Data]) -> Payload {
+    static func payload(steps: [BoerseStep], photos: [Data], boerse: Boerse.ID? = nil) -> Payload {
         func value(_ field: BoerseField) -> String { steps.first(where: { $0.field == field })?.value ?? "" }
         return Payload(title: value(.title), description: value(.description), price: priceDigits(value(.price)),
-                       photos: photos.prefix(maxPhotos).map { $0.base64EncodedString() })
+                       photos: photos.prefix(maxPhotos).map { $0.base64EncodedString() },
+                       ids: boerse.map(fieldIDs) ?? [:])
     }
 
     /// "28 €" → "28", "12,50 €" → "12,50"; ohne Ziffer leer.
@@ -76,6 +89,8 @@ enum MarketWindow {
             .filter(function(e){ return !e.disabled && !e.readOnly; });
           function fill(name, keys, value, tag){
             if (!value) return;
+            var fixed = p.ids && p.ids[name] ? document.getElementById(p.ids[name]) : null;
+            if (fixed) { setVal(fixed, value); done.push(name); return; }
             var el = fields.find(function(e){
               return (!tag || e.tagName === tag) && keys.some(function(k){ return words(e).indexOf(k) >= 0; });
             });
