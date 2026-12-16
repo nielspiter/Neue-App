@@ -157,7 +157,7 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
    Zeile in `docs/qualitaet/gegenlesen/anfrage.txt`; Antwort rendern nach `entwuerfe/astra/`, dann gemeinsame Bewertung aller Entwürfe.
    Kostenrahmen 60 $ gesamt (docs/qualitaet/kosten.md). Vorbilder anderer Apps: `docs/qualitaet/gegenlesen/eingabe/design-*-entwurf-auftrag.md` (cznay1). Danach Aufträge 19:30 (Recherche-Mindestumfang), 19:40/19:50 (Name, Logo, Marke mit Astra) lesen und einplanen.
 4. Offene Punkte aus der Zweitprüfung: App-Symbol mit Textmarker-Motiv (`icon_motif.py`), Textmarker-Bewegung beim Auswerten, leere untere Hälften,
-   dunkle Ansicht und große Schrift prüfen; Bildkarte zum Teilen (`ShareCard`) am 16.12. auf „Leicht“ umgestellt; Blatt-Ansichten (Sheets.swift) noch im alten Stil; Lexikon am 16.12. auf „Leicht“ umgestellt (noch nicht kompiliert).
+   dunkle Ansicht und große Schrift prüfen; Bildkarte zum Teilen (`ShareCard`) am 16.12. auf „Leicht“ umgestellt; Blatt-Ansichten (Sheets.swift) am 16.12. mit hellem Grund; Lexikon am 16.12. auf „Leicht“ umgestellt (noch nicht kompiliert).
 5. (Konto 1, 19:45 UTC) Video-Auswertung eingearbeitet: `LEITBILD.md` Abschnitt 4a. Offen daraus: halboffenes Ergebnis-Blatt nach dem Foto prüfen.
 6. Danach Prüflauf grün → TestFlight (testflight.yml, App „Zutatenklar“). Video-Auswertung einarbeiten, sobald da.
 

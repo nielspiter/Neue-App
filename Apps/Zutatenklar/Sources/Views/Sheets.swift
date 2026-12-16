@@ -47,6 +47,8 @@ struct OverrideSheet: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(ZKStyle.paper)
             .navigationTitle(T("result.knowmore"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -144,7 +146,8 @@ struct AskMakerSheet: View {
                     }
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .cardSurface()
+                    .background(ZKStyle.card, in: RoundedRectangle(cornerRadius: ZKStyle.corner, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: ZKStyle.corner, style: .continuous).strokeBorder(ZKStyle.line, lineWidth: 1))
                     Button {
                         UIPasteboard.general.string = "\(subject)\n\n\(body_)"
                         copied = true
@@ -163,7 +166,7 @@ struct AskMakerSheet: View {
                 }
                 .padding(20)
             }
-            .screenBackground()
+            .background(ZKStyle.paper)
             .navigationTitle(T("ask.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -219,6 +222,8 @@ struct ReportSheet: View {
                         .font(theme.font(.footnote))
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(ZKStyle.paper)
             .navigationTitle(T("report.button"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -294,6 +299,8 @@ struct AskIngredientSheet: View {
                     }
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(ZKStyle.paper)
             .navigationTitle(T("followup.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
