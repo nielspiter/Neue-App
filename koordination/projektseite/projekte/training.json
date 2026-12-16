@@ -16,12 +16,12 @@
  },
  "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
  "ampel": "gruen",
- "fortschritt": 82,
- "stand": "Letzte fehlende Funktionen gebaut (kg/lb, Kurz-Warnung, Pausen-Ring), Prüflauf grün mit 64 Tests; Testversion 4 und Store-Fotos laufen.",
+ "fortschritt": 83,
+ "stand": "Freigabe-Funde behoben, 1.0 ohne KI-Foto-Prüfung (Annahme), Prüflauf grün (72 Tests); Testversion 5 und Store-Fotos laufen.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
- "naechstes": "Testversion 4 prüfen, Fotos ansehen; dann Freigabe nach der Messlatte vorbereiten.",
- "niels_muss": "Nichts. Wenn Sie mögen: Testversion „Satzbuch“ in der TestFlight-App ansehen und Rückmeldung geben; Name und Preis bestätigen oder ändern.",
+ "naechstes": "Fotos prüfen, Freigabe-Selbstprüfung neu bewerten; dann warten nur noch Ihre Angaben fürs Einreichen.",
+ "niels_muss": "Nur fürs Einreichen (Frage training-veroeffentlichung): Name/Anschrift und Kontakt-E-Mail, Ja zur Namensprüfung, Preis, 1.0 ohne Foto-Prüfung.",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -401,10 +401,10 @@
    "nr": 27,
    "phase": "Veröffentlichung",
    "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "laeuft",
+   "datum": "2026-12-16",
+   "ergebnis": "Selbstprüfung: noch nicht freigabereif (75,6 / streng 56,7 von 85). Code-Funde behoben; offen: Inhaber-Angaben, iPhone-Rundgang, Markenprüfung.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/FREIGABE.md",
    "stunden": 2
   },
   {
@@ -670,10 +670,43 @@
    "nr": 52,
    "phase": "Test",
    "titel": "Testversion 4 (kg/lb, Kurz-Warnung, Pausen-Ring) und neue Store-Fotos",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "TestFlight 4 hochgeladen (49788868335).",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49788868335",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 53,
+   "phase": "Bau",
+   "titel": "Freigabe-Funde behoben (Letztes Mal nach Satz-Art, Datenschutz-Satz, Pausen-Uhr nach Neustart u. a.)",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "Prüflauf 49798952916 grün (72 Tests).",
+   "link": "",
+   "stunden": 3,
+   "stunden_ist": 3
+  },
+  {
+   "nr": 54,
+   "phase": "Bau",
+   "titel": "Version 1.0 ohne KI-Foto-Prüfung (Schalter), Store- und Datenschutztexte angepasst",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "Prüflauf 49798952916 grün (72 Tests).",
+   "link": "",
+   "stunden": 3,
+   "stunden_ist": 3
+  },
+  {
+   "nr": 55,
+   "phase": "Test",
+   "titel": "Testversion 5 und neue Store-Fotos",
    "status": "laeuft",
    "datum": "2026-12-16",
-   "ergebnis": "TestFlight 49788868335, Fotos 49788871887",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49788868335",
+   "ergebnis": "TestFlight 49808263144, Fotos 49801444570",
+   "link": "",
    "stunden": 1
   }
  ],
@@ -759,9 +792,22 @@
    "repo_pfad": "Apps/Haltungscheck/entwuerfe/auswahl.html",
    "zweig": "claude/training-leitbild",
    "beschreibung": "3 leichte Grundstile, 7 Bildschirme × 5 Varianten, Empfehlung Limette"
+  },
+  {
+   "titel": "Selbstprüfung nach der Messlatte",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/FREIGABE.md",
+   "beschreibung": "noch nicht freigabereif; Blockerliste"
   }
  ],
  "festlegungen": [
+  {
+   "text": "Annahme 16.12.: Version 1.0 ohne KI-Foto-Prüfung; Video-Prüfung auf dem iPhone bleibt.",
+   "datum": "2026-12-16",
+   "quelle": "koordination/entscheidungen/training.md"
+  },
   {
    "text": "Annahme 14.12.: Grunddesign „Nachtstudio“ und je Bildschirm die Empfehlung, bis Sie wählen.",
    "datum": "2026-12-14",
@@ -794,6 +840,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-16",
+   "text": "Selbstprüfung nach Messlatte; Funde behoben; 1.0 ohne KI-Foto-Prüfung; Prüflauf grün (72 Tests); Testversion 5 gestartet."
+  },
   {
    "datum": "2026-12-16",
    "text": "Einheit kg/lb, Warnung bei sehr kurzem Training, Pausen-Ring; Prüflauf grün (64 Tests); Testversion 4 gestartet."
@@ -849,7 +899,7 @@
    "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
   }
  ],
- "aktualisiert": "2026-12-16 12:50",
+ "aktualisiert": "2026-12-16 14:40",
  "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)",
  "besitzer": {
   "konto": "Konto 1",
