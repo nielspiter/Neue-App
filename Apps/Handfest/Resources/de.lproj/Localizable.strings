@@ -522,3 +522,7 @@
 "job.reminder" = "Erinnerung – noch nicht gesendet";
 "job.sendReminder" = "Erinnerung senden";
 "job.list" = "Aufträge";
+"mail.send" = "Per E-Mail senden";
+"mail.reminder" = "Erinnerung per E-Mail";
+"mail.body" = "Guten Tag,\n\nim Anhang: %1$@ %2$@.\n\nMit freundlichen Grüßen\n%3$@";
+"send.share.other" = "Anders teilen";

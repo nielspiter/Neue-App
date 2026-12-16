@@ -522,3 +522,7 @@
 "job.reminder" = "Reminder – not sent yet";
 "job.sendReminder" = "Send reminder";
 "job.list" = "Jobs";
+"mail.send" = "Send by email";
+"mail.reminder" = "Send reminder by email";
+"mail.body" = "Hello,\n\nattached: %1$@ %2$@.\n\nKind regards\n%3$@";
+"send.share.other" = "Share another way";

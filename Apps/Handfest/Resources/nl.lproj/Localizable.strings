@@ -522,3 +522,7 @@
 "job.reminder" = "Herinnering – nog niet verstuurd";
 "job.sendReminder" = "Herinnering versturen";
 "job.list" = "Opdrachten";
+"mail.send" = "Per e-mail versturen";
+"mail.reminder" = "Herinnering per e-mail";
+"mail.body" = "Goedendag,\n\nin de bijlage: %1$@ %2$@.\n\nMet vriendelijke groet\n%3$@";
+"send.share.other" = "Op een andere manier delen";

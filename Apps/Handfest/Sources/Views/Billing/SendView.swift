@@ -27,6 +27,7 @@ struct SendView: View {
     @State private var showPreview = false
     @State private var showCompany = false
     @State private var showAllChecks = false
+    @State private var mailDraft: MailDraft?
     @State private var buyerReference = ""
     @FocusState private var buyerReferenceFocused: Bool
     @Environment(\.dismiss) private var dismiss
@@ -112,6 +113,9 @@ struct SendView: View {
                     if !pdfOnly.isEmpty {
                         ShareLink(items: pdfOnly) { Label(T("send.share.pdfOnly"), systemImage: "doc") }
                     }
+                    if !overdue, MailComposer.canSend, !files.isEmpty {
+                        ShareLink(items: files) { Label(T("send.share.other"), systemImage: "square.and.arrow.up") }
+                    }
                     if overdue, !files.isEmpty {
                         ShareLink(items: files) { Label(shareXML ? T("send.share.both") : T("send.share.pdf"), systemImage: "square.and.arrow.up") }
                     }
@@ -128,6 +132,13 @@ struct SendView: View {
         }
         .sheet(isPresented: $showPreview) {
             PDFPreviewSheet(doc: doc, company: company)
+        }
+        .sheet(item: $mailDraft) { draft in
+            MailComposer(draft: draft) { sent in
+                if sent, doc.sentAt == nil { store.markSent(doc.id) }
+                mailDraft = nil
+            }
+            .ignoresSafeArea()
         }
         .sheet(isPresented: $showCompany) {
             NavigationStack { CompanyForm() }
@@ -254,10 +265,27 @@ struct SendView: View {
             Button(first.key == .buyerReference ? T("send.fixBuyerRef") : T("send.fixMissing")) { fix(first.key) }
                 .buttonStyle(InkPillStyle())
         } else if overdue {
-            ShareLink(items: files,
-                      subject: Text(T("reminder.subject", doc.number)),
-                      message: Text(reminderText(doc, company: company))) {
-                Text(T("reminder.share"))
+            if MailComposer.canSend {
+                Button(T("mail.reminder")) {
+                    mailDraft = MailDraft(recipient: doc.customer.email, subject: T("reminder.subject", doc.number),
+                                          body: reminderText(doc, company: company), attachments: files)
+                }
+                .buttonStyle(InkPillStyle())
+            } else {
+                ShareLink(items: files,
+                          subject: Text(T("reminder.subject", doc.number)),
+                          message: Text(reminderText(doc, company: company))) {
+                    Text(T("reminder.share"))
+                }
+                .buttonStyle(InkPillStyle())
+            }
+        } else if MailComposer.canSend {
+            // Abgleich mit 46 Videos: direkt per Mail, Kundenadresse vorbelegt, danach automatisch „gesendet“.
+            Button(T("mail.send")) {
+                mailDraft = MailDraft(recipient: doc.customer.email,
+                                      subject: DocumentPDF.title(doc) + " " + doc.number,
+                                      body: T("mail.body", DocumentPDF.title(doc), doc.number, company.party.name),
+                                      attachments: files)
             }
             .buttonStyle(InkPillStyle())
         } else {

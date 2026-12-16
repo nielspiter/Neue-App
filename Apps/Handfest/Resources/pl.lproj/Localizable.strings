@@ -522,3 +522,7 @@
 "job.reminder" = "Przypomnienie – jeszcze nie wysłane";
 "job.sendReminder" = "Wyślij przypomnienie";
 "job.list" = "Zlecenia";
+"mail.send" = "Wyślij e-mailem";
+"mail.reminder" = "Przypomnienie e-mailem";
+"mail.body" = "Dzień dobry,\n\nw załączniku: %1$@ %2$@.\n\nZ poważaniem\n%3$@";
+"send.share.other" = "Udostępnij inaczej";

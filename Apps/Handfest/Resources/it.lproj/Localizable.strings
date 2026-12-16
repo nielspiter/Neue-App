@@ -522,3 +522,7 @@
 "job.reminder" = "Sollecito – non ancora inviato";
 "job.sendReminder" = "Invia sollecito";
 "job.list" = "Commesse";
+"mail.send" = "Invia via e-mail";
+"mail.reminder" = "Sollecito via e-mail";
+"mail.body" = "Buongiorno,\n\nin allegato: %1$@ %2$@.\n\nCordiali saluti\n%3$@";
+"send.share.other" = "Condividi in altro modo";

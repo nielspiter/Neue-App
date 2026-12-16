@@ -522,3 +522,7 @@
 "job.reminder" = "Lembrete – ainda não enviado";
 "job.sendReminder" = "Enviar lembrete";
 "job.list" = "Encomendas";
+"mail.send" = "Enviar por e-mail";
+"mail.reminder" = "Lembrete por e-mail";
+"mail.body" = "Bom dia,\n\nem anexo: %1$@ %2$@.\n\nCom os melhores cumprimentos\n%3$@";
+"send.share.other" = "Partilhar de outra forma";

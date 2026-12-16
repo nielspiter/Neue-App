@@ -522,3 +522,7 @@
 "job.reminder" = "Relance – pas encore envoyée";
 "job.sendReminder" = "Envoyer une relance";
 "job.list" = "Commandes";
+"mail.send" = "Envoyer par e-mail";
+"mail.reminder" = "Relancer par e-mail";
+"mail.body" = "Bonjour,\n\nen pièce jointe : %1$@ %2$@.\n\nCordialement\n%3$@";
+"send.share.other" = "Partager autrement";
