@@ -23,7 +23,7 @@ struct RoomsView: View {
                                     .font(.system(.title3, weight: .bold))
                                     .foregroundStyle(Grundriss.onAccent)
                                     .frame(width: 44, height: 44)
-                                    .background(Grundriss.accentFill)
+                                    .background(Circle().fill(Grundriss.accentFill))
                             }
                             .accessibilityLabel(T("rooms.add"))
                         }

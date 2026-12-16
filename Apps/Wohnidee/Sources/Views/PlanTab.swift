@@ -121,9 +121,9 @@ struct PlanTab: View {
         Button { toggle(room, index) } label: {
             VStack(spacing: 0) {
                 HStack(alignment: .center, spacing: 12) {
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    Circle()
                         .strokeBorder(isDone ? Grundriss.accentFill : Grundriss.line, lineWidth: 1.5)
-                        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(isDone ? Grundriss.accentFill : Color.clear))
+                        .background(Circle().fill(isDone ? Grundriss.accentFill : Color.clear))
                         .overlay {
                             if isDone {
                                 Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Grundriss.onAccent)

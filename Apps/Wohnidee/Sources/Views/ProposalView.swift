@@ -246,8 +246,8 @@ struct ProposalContent: View {
             if let onToggle {
                 Button { onToggle(index) } label: {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 7, style: .continuous).fill(isDone ? Grundriss.accentFill : Color.clear)
-                        RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(isDone ? Grundriss.accentFill : Grundriss.line, lineWidth: 1.5)
+                        Circle().fill(isDone ? Grundriss.accentFill : Color.clear)
+                        Circle().strokeBorder(isDone ? Grundriss.accentFill : Grundriss.line, lineWidth: 1.5)
                         if isDone {
                             Image(systemName: "checkmark")
                                 .font(.system(size: 13, weight: .bold))
@@ -281,8 +281,8 @@ struct ProposalContent: View {
             }
             Spacer(minLength: 8)
             Text(change.priceText)
-                .font(Grundriss.figure)
-                .foregroundStyle(Grundriss.ink)
+                .font(Grundriss.note)
+                .foregroundStyle(Grundriss.mute)
                 .multilineTextAlignment(.trailing)
         }
         .padding(.vertical, 10)

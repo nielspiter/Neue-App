@@ -21,8 +21,8 @@ enum AppRecipe {
         backdrop: .grouped,
         headingWeight: .semibold,
         layout: LayoutVariants(
-            // Klassische Leiste: Wörter unten, Kamera als beschrifteter eckiger Knopf rechts (Menüleiste P1).
-            shell: .classic,
+            // Schwebende Pille mit Symbolen und rundem Kamera-Knopf (Design-Standard, Blindtest 16.12.).
+            shell: .floating,
             onboardingProgress: .bar,
             onboardingOptions: .tiles,
             onboardingCentered: true,

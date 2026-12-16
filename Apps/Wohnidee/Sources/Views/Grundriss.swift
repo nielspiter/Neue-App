@@ -42,7 +42,7 @@ enum Grundriss {
 
     // MARK: Schriften (alle wachsen mit der eingestellten Schriftgröße)
 
-    static let title = Font.system(.largeTitle, design: .default, weight: .bold)
+    static let title = Font.system(.largeTitle, design: .default, weight: .semibold)
     static let title2 = Font.system(.title, design: .default, weight: .semibold)
     static let heading = Font.system(.title3, design: .default, weight: .semibold)
     static let rowTitle = Font.system(.body, design: .default, weight: .semibold)
@@ -83,7 +83,7 @@ extension View {
     func grundrissBox(accented: Bool = false) -> some View {
         background(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).fill(accented ? Grundriss.tint : Grundriss.card))
             .overlay(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous)
-                .strokeBorder(accented ? Grundriss.accent : Grundriss.line, lineWidth: accented ? 1.5 : Grundriss.hairline))
+                .strokeBorder(accented ? Color.clear : Grundriss.line, lineWidth: Grundriss.hairline))
             .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
     }
 }
@@ -220,7 +220,7 @@ struct IndexRow: View {
                 }
                 Spacer(minLength: 8)
                 if let trailing {
-                    Text(trailing).font(Grundriss.figure).foregroundStyle(Grundriss.ink)
+                    Text(trailing).font(Grundriss.note).foregroundStyle(Grundriss.mute)
                 }
                 if showsArrow {
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Grundriss.mute).accessibilityHidden(true)
