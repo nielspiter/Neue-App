@@ -15,7 +15,11 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-wiederwert (Fr
 - Blindtest (1) Linie #E6E8EC gesetzt (noch ohne Lauf; mit dem nächsten Bündel bauen). (2) Ringe → Balken und (3) ein gefüllter Knopf je
   Bildschirm: nach Astras Stimme. Hinweis zu (3): `accentTint` (rosa) ist die einzige Markierung der gewählten Zeitspanne in
   `EarningsPeriodCard`; neutral färben nur zusammen mit einer anderen Markierung (Häkchen/Unterstrich).
-- Wartet auf den Inhaber: Rückmeldung zum Fenster der Börse (WW-0083) in 157/175.
+- **Testversion 188** (16.12., Prüflauf 49799060783, Upload 49809034669): Kleinanzeigen-Fenster mit festen Feldkennungen
+  `ad-title`, `ad-description`, `ad-price-amount` und Seite `p-anzeige-aufgeben-schritt2.html` (aus github.com/Second-Hand-Friends/kleinanzeigen-bot,
+  dort auch: PLZ `ad-zip-code`, Preisart `ad-price-type` + `ad-price-type-menu-option-{0 Fest,1 VB,2 verschenken}`, Zustand-Dialog
+  `button[data-kab-condition-trigger]`, Kategorie `a[aria-describedby="ad-category-path"]`). willhaben: Kennungen unbekannt.
+- Wartet auf den Inhaber: Rückmeldung zum Fenster der Börse (WW-0083) in 188. Nächster Ausbau: PLZ, Preisart, Zustand bei Kleinanzeigen.
 
 ## JETZT (Teil 3, Konto 2, session_017o49zCLGG3AUvgyF7hnx31) – zuerst lesen
 Stand 15.12.2026 ca. 02:20 UTC.
