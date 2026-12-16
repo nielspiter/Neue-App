@@ -39,6 +39,16 @@ struct HarvestForm: View {
     var body: some View {
         NavigationStack {
             Form {
+                // Runde 3, Nr. 2: der weidmännische Name groß oben – er wächst mit jeder Wahl (Wildart, Geschlecht, Alter).
+                Section {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(GameName.name(species, sex, age)).font(JKFont.display(34)).lineLimit(2).minimumScaleFactor(0.7)
+                        Text(placeText).jkRole(.note).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    .padding(.vertical, 4)
+                    .listRowBackground(Color.clear)
+                    .accessibilityElement(children: .combine)
+                }
                 Section(T("form.species")) {
                     FlowLayout(spacing: 8) {
                         ForEach(Species.quick) { s in
@@ -58,7 +68,6 @@ struct HarvestForm: View {
                         ForEach(AgeClass.allCases) { Text($0.title(for: species)).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    Text(GameName.name(species, sex, age)).jkRole(.bodyStrong)
                 }
                 Section {
                     Stepper(value: $weight, in: 0...250, step: 0.5) {
