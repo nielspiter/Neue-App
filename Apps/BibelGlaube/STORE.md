@@ -23,6 +23,20 @@ EN und PL nennen keinen Euro-Preis (Pfund bzw. Złoty setzt Apple je Land).
 
 ---
 
+
+## App-Datenschutz in App Store Connect („App Privacy“) – Stand 16.12.2026
+
+Antwort auf „Erfassen Sie oder Drittanbieter Daten von dieser App?“: **Nein – „Keine Daten erfasst“ (Data Not Collected).**
+Begründung, im Code geprüft:
+- Kein Netzwerkzugriff in `Sources/` (kein `URLSession`, kein Proxy, keine KI, keine Analyse- oder Werbe-Bausteine).
+- Notizen, Markierungen, Lesezeichen, Pläne, Gebete: SwiftData nur auf dem Gerät; Einstellungen in UserDefaults (Grund im
+  `Resources/PrivacyInfo.xcprivacy`: CA92.1 eigene App-Daten). `NSPrivacyTracking` = false, `NSPrivacyCollectedDataTypes` leer.
+- Käufe laufen über StoreKit/Apple; Apple zählt das nicht als Datenerfassung durch die App.
+- Teilen eines Verses oder der Notizen nur über das Teilen-Menü von iOS, ausgelöst vom Nutzer (keine Übertragung an uns).
+- Erinnerungen: lokale Mitteilungen auf dem Gerät.
+Datenschutz-URL: https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html (bisher nur Deutsch; Englisch ergänzen, bevor
+außerhalb DACH eingereicht wird). Alterseinstufung: 4+ (keine anstößigen Inhalte, keine offenen Nutzerinhalte für andere).
+
 ## DE · Deutsch (Deutschland, Österreich, Schweiz)
 
 **App-Name** (25/30 Zeichen)
