@@ -1,5 +1,10 @@
 # Übergabe: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck)
 
+## Stand 16.12.2026 ca. 16:40 Wien (Konto 1)
+- Prüflauf 49798952916 grün (72 Tests). **TestFlight 5** (49830987265) hochgeladen; erster Versuch fiel an GitHub-Mac-Engpass. Fotos vom 15:17 (554df277) zeigen den Stand mit Schalter und behobenem „Letztes Mal“.
+- Namens-Vorprüfung Setfolio in FREIGABE.md (kein Treffer; Setio ähnlich).
+- Offen: Inhaber-Angaben (fragen/training-veroeffentlichung.json), iPhone-Rundgang, EU/DE-Markensuche, FREIGABE.md neu bewerten mit Schalter; Kern-Übersetzungen (zentral).
+
 ## Stand 16.12.2026 ca. 14:45 Wien (Konto 1)
 - Prüflauf 49786322216 grün (64 Tests): kg/lb, Kurz-Warnung, Pausen-Ring. **TestFlight 4** (49788868335) hochgeladen.
 - `FREIGABE.md`: Selbstprüfung nach Messlatte 3.2 → **noch nicht freigabereif** (75,6 mit alten Fotos / 56,7 streng; nötig 85). Blocker (a) behoben (Commit 58efea90): Letztes Mal nach Satz-Art, Bezahlseiten-Titel, Schätzungen, Datenschutz-Satz, Pausen-Uhr nach Neustart, PrivacyInfo OtherUserContent, keine Verläufe.
