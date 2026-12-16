@@ -138,6 +138,13 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
   unbekannte/mehrdeutige Herkunft (auch Regel `.unclear`) zu „passt nicht“, Grund + „why.precaution“ bleibt sichtbar. Test
   `testUnknownOriginPrecautionKeepsUncertaintyVisible`. Texte 8 Sprachen (q.strict.*, strict.*, profile.strict, why.precaution).
 
+## Stand 16.12.2026 ca. 12:45 Wien (Konto 1 ist wieder Besitzer, Auftrag 11:00)
+- Pause vorbei; Konto 1 führt Zutatenklar/Listinta (Feld `besitzer` in projekte/zutatenklar.json). Konto 2 nur unterstützend.
+- Astra weiter ohne Guthaben (Lauf 49783731176 heute 12:15 Wien: HTTP 429 insufficient_quota) → Astra-Blindtest v2 offen, an Steuerung gemeldet.
+- Fehler aus den Bildschirmfotos behoben: Zählleiste im Verlauf brach Wörter mitten im Wort um („unvollstä-ndig“) → `ShelfView.tally`: Punkt neben der Zahl,
+  Wort einzeilig, notfalls verkleinert (`ViewThatFits`). Prüflauf gestartet.
+- Ansichts-Frage v2 mit den aktuellen Bildschirmfotos: `koordination/projektseite/fragen/zutatenklar-entwuerfe-v2.json` (DESIGN_STANDARD Nr. 5).
+
 ## Nächste Schritte
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
 2. (gebaut 15.12. Teil 4, siehe oben) Strenge-Einstellung als „Bei unbekannter Herkunft: als ungeklärt anzeigen / vorsorglich

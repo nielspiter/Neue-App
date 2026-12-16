@@ -142,7 +142,7 @@ struct ShelfView: View {
             .filter { $0.worst == .unclear }.map(\.displayName).joined(separator: ", ")
     }
 
-    /// Zählleiste in einer weißen Karte: je Urteil Zahl, farbiger Punkt und kurzes Wort (darf zweizeilig sein, nie abgeschnitten);
+    /// Zählleiste in einer weißen Karte: je Urteil Zahl, farbiger Punkt und kurzes Wort (eine Zeile, notfalls verkleinert, nie mitten im Wort umbrochen);
     /// Tippen filtert die Liste (noch einmal tippen: alle). Blindtest v2 Nr. 1.
     private func tally(_ counts: [CheckStatus: Int]) -> some View {
         let shown = CheckStatus.allCases.reversed().filter { (counts[$0] ?? 0) > 0 }
@@ -151,15 +151,20 @@ struct ShelfView: View {
                 let n = counts[s] ?? 0
                 Button { filter = filter == s ? nil : s } label: {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(n)").font(ZKStyle.number(28))
-                        HStack(alignment: .firstTextBaseline, spacing: 5) {
-                            Circle().fill(s.color).frame(width: 8, height: 8).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
-                            Text(s.shortWord).font(ZKStyle.text(13, weight: .semibold)).foregroundStyle(ZKStyle.ink)
-                                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        HStack(alignment: .center, spacing: 6) {
+                            Text("\(n)").font(ZKStyle.number(28))
+                            Circle().fill(s.color).frame(width: 8, height: 8)
                         }
+                        // Nie mitten im Wort umbrechen („unvollstä-ndig“, Bildschirmfoto 15.12.): erst eine Zeile in voller Größe,
+                        // sonst eine Zeile etwas kleiner. Das Wort hat die ganze Spaltenbreite (Punkt steht neben der Zahl).
+                        ViewThatFits(in: .horizontal) {
+                            Text(s.shortWord).fixedSize()
+                            Text(s.shortWord).lineLimit(1).minimumScaleFactor(0.6)
+                        }
+                        .font(ZKStyle.text(13, weight: .semibold)).foregroundStyle(ZKStyle.ink)
                     }
                     .foregroundStyle(ZKStyle.ink)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, 6)
                     .padding(.vertical, 8)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .background(filter == s ? ZKStyle.marker : Color.clear, in: RoundedRectangle(cornerRadius: ZKStyle.smallCorner, style: .continuous))
