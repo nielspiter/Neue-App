@@ -11,3 +11,27 @@
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark
 9-heute-dunkel -shotStage 2 -seedDemo YES -startTab home
+
+light
+# Store-Bilder je Sprache (App-Texte in der Sprache; Kern-Bildschirme bleiben deutsch, bis der Kern übersetzt ist)
+en-3-heute -shotStage 2 -seedDemo YES -startTab home -app.language en
+en-5-woche -shotStage 2 -seedDemo YES -startTab week -app.language en
+en-6-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language en
+fr-3-heute -shotStage 2 -seedDemo YES -startTab home -app.language fr
+fr-5-woche -shotStage 2 -seedDemo YES -startTab week -app.language fr
+fr-6-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language fr
+es-3-heute -shotStage 2 -seedDemo YES -startTab home -app.language es
+es-5-woche -shotStage 2 -seedDemo YES -startTab week -app.language es
+es-6-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language es
+it-3-heute -shotStage 2 -seedDemo YES -startTab home -app.language it
+it-5-woche -shotStage 2 -seedDemo YES -startTab week -app.language it
+it-6-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language it
+pt-3-heute -shotStage 2 -seedDemo YES -startTab home -app.language pt
+pt-5-woche -shotStage 2 -seedDemo YES -startTab week -app.language pt
+pt-6-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language pt
+nl-3-heute -shotStage 2 -seedDemo YES -startTab home -app.language nl
+nl-5-woche -shotStage 2 -seedDemo YES -startTab week -app.language nl
+nl-6-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language nl
+pl-3-heute -shotStage 2 -seedDemo YES -startTab home -app.language pl
+pl-5-woche -shotStage 2 -seedDemo YES -startTab week -app.language pl
+pl-6-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language pl
