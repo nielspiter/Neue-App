@@ -289,6 +289,26 @@
    "ergebnis": "",
    "stunden": 1.5,
    "stunden_ist": 0
+  },
+  {
+   "nr": 22,
+   "phase": "Design",
+   "titel": "Design-Prüfung nach DESIGN_STANDARD.md: Bildschirmfotos der Testversion, Blindtest Claude-Unter-Agent + Astra (leicht/modern, menschlich, keine Ähnlichkeit)",
+   "status": "laeuft",
+   "datum": "2026-12-16",
+   "ergebnis": "Bildschirmfotos-Lauf 49782703182",
+   "stunden": 2,
+   "stunden_ist": 0
+  },
+  {
+   "nr": 23,
+   "phase": "Design",
+   "titel": "Nachbesserungen aus dem Blindtest einbauen, Prüflauf + Testversion",
+   "status": "offen",
+   "datum": "2026-12-17",
+   "ergebnis": "",
+   "stunden": 4,
+   "stunden_ist": 0
   }
  ],
  "ergebnisse": [
@@ -378,6 +398,7 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-14T20:20:00Z",
- "von": "1 App-Programmierung › GainPlate (Kalorama)"
+ "aktualisiert": "2026-12-16T11:25:00Z",
+ "von": "1 App-Programmierung › GainPlate (Kalorama)",
+ "besitzer": "Konto 1"
 }
