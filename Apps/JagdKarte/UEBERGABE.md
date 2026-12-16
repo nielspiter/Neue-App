@@ -126,6 +126,10 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   „fernbedienung: Astra-Guthaben leer“) → unser `frage-design-jagdkarte-v4-1` (Platz 26 von 30 offen) wartet. Runde 2 ohne Astra begonnen: **`WindCompass`** (Support.swift,
   Sektoren der guten Windrichtungen + Witterungspfeil) ersetzt auf „Ansitz“ Randstreifen + Etikett (nur noch farbiges Wort) und den Ampelpunkt in der Sitz-Reihe der Karte.
 
+- 16.12. ~12:45 Wien (Konto 1, **Besitzer ab 16.12. 11:00**): Prüflauf 49482561789 (Stand b0deb287) hatte **gebaut**; nur `testBackupRoundTrip`
+  stürzte ab (ModelContainer wurde freigegeben, nur `.mainContext` gehalten) → behoben (361c5ceb), neuer Prüflauf 49788520189 läuft.
+  Astra weiter ohne Guthaben (Lauf 49783731176 heute 11:15: HTTP 429 insufficient_quota) → Blindtest Runde 2 vorerst nur mit Claude-Prüfer.
+
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
    der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
