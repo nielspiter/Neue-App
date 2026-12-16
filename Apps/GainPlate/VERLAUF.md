@@ -5,6 +5,7 @@ sofort pushen. Bei jeder neuen Nachricht des Inhabers zuerst diese Datei lesen. 
 Format: `Zeit Wien · Konto · Anweisung (wörtlich bzw. Quelle) · Ergebnis`
 
 ## Einträge (neueste zuerst)
+- 17.12. 00:30 · Konto 1 · (laufend) · GP-0361 Auswahl-Felder hell-kobalt; GP-0362 App-Symbol Panorama-K (Blindvergleich Platz 1); Markenrecherche Websuche; Testversion 207 auf TestFlight.
 - 16.12. 19:00 · Konto 1 · Steuerung 11:00 (Besitzer, Design nach DESIGN_STANDARD) · Claude-Blindprüfung (Astra: Guthaben leer); GP-0360 Foto-Knopf Kobalt, Fortschritt-Diagramm beschriftet, Datum einzeilig; Tests 2.743 grün; Testversion 194 auf TestFlight.
 - 14.12. 15:55 · Konto 1 · (laufend) · Testversion 143 auf TestFlight (Lauf Nr. 2), Tests 2.742/0 Fehler; Entwurfsseite neu (entwuerfe/auswahl.html, Empfehlung = Wahl 13.12.).
 - 14.12. 14:45 · Konto 1 · (laufend, Startauftrag) · Übersetzungen 6 Sprachen vollständig, Store-Texte 6 Sprachen, Stichprobe gegengelesen; Lauf Nr. 1: ein Testfehler (APP.md) behoben; Testversion jetzt aus claude/gp-0356-auswahl-lauf2 mit allem.
