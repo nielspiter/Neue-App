@@ -10,6 +10,11 @@
   (Commit 914451be: ein Vorbehalt je Bildschirm `KWCaveat`, Urteil nur einmal `VerdictLine`, Preis 44 pt unter dem Namen, runder schwarzer Kamera-Knopf
   56 pt in `KWShell`, Hauptknöpfe #111317, Akzent **#3B4CF5** sparsam, Wertband-Balken weg, Diagramm-Achse ab 0, Gewinne grün #12A150).
   Prüflauf 49793040008 **grün** (nach zwei Abbrüchen mangels Mac-Rechner). TestFlight gestartet.
+- **16.12. ca. 22:00 Wien – neuester Stand:** Blindtests R5 (73) und R6 (74) eingearbeitet (Commits 7c63ac03, c4854776: Foto als Held, Abzeichen,
+  Linien-Verlauf „Karten mit Marktpreis“, Akzent **#4F5BFF**, Schriftstufen). Prüfläufe grün, **TestFlight 49896527713 grün**. Echte App-Bildschirmfotos
+  in 8 Sprachen (`screenshots.txt` Zeilen `L-<sprache>-…`, Ergebnis `docs/screenshots/Kartenwert-L-*.jpg`). Münz-Beispielfoto `DemoPhotos/demo-coin.jpg`
+  (`-qaPhoto demo-coin`), Sicherheits-Stufen des Kerns per `AppConfig(texts:)` in 8 Sprachen (Commit 73e4afeb). Offen: „Kein belegter Preis“ steht im
+  Ergebnis doppelt (kleiner Kopf + großer Titel), Store-Bildschirmfotos mit Rahmen/Überschrift (STORE.md), Astra-Runde, Frage Einreichen.
 - 16.12. abends: TestFlight 49819951905 grün (Stand 914451be). Nachbau `ist4`, Blindtest Runde 4 (`blindtest-claude-4.md`, 69/100, 1/8: Münze besteht).
   Verbesserungen Runde 4 eingebaut (Commit d884da70: Links schwarz/Zeilen mit ›, Vorschaubilder, Zahlen einheitlich + Beschriftung Karten/Münzen,
   Kamera auf jedem Reiter, Diagramm grau + aktueller Balken Akzent, Start-Aktionskarte). **Prüflauf 49832644764 viermal ohne Start abgebrochen**
