@@ -1,5 +1,9 @@
 # Übergabe: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck)
 
+## Stand 16.12.2026 ca. 20:10 Wien (Konto 1)
+- Pausenzeit je Übung (LogMath.restSeconds/applyChangedRest; geänderte Pausen gehen still in die Routine zurück). Prüflauf 49871069366 grün (83 Tests). Noch nicht auf TestFlight – mit der nächsten Testversion bündeln.
+- Nächste Lücken („später“ in SOLL.md 6b): RPE je Satz, Diagramme für Dauer/Wdh., weitere Körpermaße.
+
 ## Stand 16.12.2026 ca. 19:15 Wien (Konto 1)
 - FREIGABE.md neu bewertet (76,0 / streng 66,7). Danach behoben: Video-Prüfung ohne falsche Entwarnung (`VideoHonesty.swift`), PrivacyInfo 1.0 ohne erfasste Daten, Filter nach Gerät; Freigabetest Video und Hevy-Lücken in SOLL.md.
 - Prüflauf 49857914593 grün (79 Tests); **TestFlight 6** (49863159061). Store-Fotos 173d30f8: alle veralteten neu (Bezahlseite zeigt Beispielpreis 29,99 € nur im Foto-Modus).
