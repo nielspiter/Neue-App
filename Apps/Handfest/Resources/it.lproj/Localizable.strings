@@ -532,3 +532,8 @@
 "due.notice" = "%@ scade oggi – inviare un sollecito?";
 "due.toggle" = "Avvisami alla scadenza";
 "due.footer" = "Una notifica alle 9 il giorno della scadenza, senza importo né nome del cliente.";
+"csv.header" = "Numero;Tipo;Data;Data prestazione;Scadenza;Cliente;Partita IVA cliente;Imponibile;IVA;Totale;Pagato;Da incassare;Stato;Inviata il;Pagata il";
+"csv.title" = "Per il commercialista";
+"csv.year" = "Anno";
+"csv.share" = "Condividi le fatture %@ come tabella (CSV)";
+"csv.footer" = "Tutte le fatture dell'anno con importi e pagamenti. Si apre in Excel o Numbers.";

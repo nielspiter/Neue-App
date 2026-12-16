@@ -323,6 +323,7 @@ struct OverviewView: View {
                     LabeledContent(T("overview.acceptRate"), value: "\(accepted * 100 / decided) %")
                 }
             }
+            CSVExportSection()
         }
         .navigationTitle(T("overview.title"))
     }
@@ -415,6 +416,37 @@ struct DueReminderToggle: View {
             }
         })) {
             Label(T("due.toggle"), systemImage: "bell")
+        }
+    }
+}
+
+/// Rechnungen eines Jahres als CSV-Datei für den Steuerberater teilen.
+struct CSVExportSection: View {
+    @Environment(BillingStore.self) private var store
+    @State private var year = Calendar.current.component(.year, from: .now)
+    @State private var file: URL?
+
+    var body: some View {
+        let years = CSVExport.years(store.data.documents)
+        Section {
+            if years.count > 1 {
+                Picker(T("csv.year"), selection: $year) {
+                    ForEach(years, id: \.self) { Text(String($0)).tag($0) }
+                }
+            }
+            if let file {
+                ShareLink(item: file) {
+                    Label(T("csv.share", String(year)), systemImage: "tablecells")
+                }
+            }
+        } header: {
+            Text(T("csv.title"))
+        } footer: {
+            Text(T("csv.footer"))
+        }
+        .task(id: "\(year)-\(store.data.documents.count)") {
+            if let first = years.first, !years.contains(year) { year = first }
+            file = CSVExport.write(CSVExport.invoices(store.data.documents, year: year), year: year)
         }
     }
 }

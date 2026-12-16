@@ -532,3 +532,8 @@
 "due.notice" = "%@ vence hoje – enviar lembrete?";
 "due.toggle" = "Avisar no vencimento";
 "due.footer" = "Uma notificação às 9h no dia do vencimento, sem valor nem nome do cliente.";
+"csv.header" = "Número;Tipo;Data;Data do serviço;Vencimento;Cliente;NIF-IVA cliente;Líquido;IVA;Total;Pago;Em dívida;Estado;Enviada em;Paga em";
+"csv.title" = "Para o contabilista";
+"csv.year" = "Ano";
+"csv.share" = "Partilhar faturas de %@ como tabela (CSV)";
+"csv.footer" = "Todas as faturas do ano com valores e pagamentos. Abre no Excel ou Numbers.";

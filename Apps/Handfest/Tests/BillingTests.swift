@@ -147,5 +147,17 @@ final class BillingTests: XCTestCase {
         XCTAssertNotNil(GiroCode.payload(for: invoice(), company: company()))
     }
 
+
+    func testCSVExportListsInvoicesOfYear() {
+        var d = invoice(); d.customer.name = "Berg; Söhne"
+        var other = invoice(); other.number = "RE-2025-001"; other.issueDate = date(2025, 3, 1)
+        let csv = CSVExport.invoices([d, other], year: 2026)
+        let lines = csv.components(separatedBy: "\r\n").filter { !$0.isEmpty }
+        XCTAssertEqual(lines.count, 2)                       // Kopfzeile + eine Rechnung
+        XCTAssertTrue(lines[1].hasPrefix("RE-2026-014;"))
+        XCTAssertTrue(lines[1].contains("\"Berg; Söhne\""))
+        XCTAssertEqual(lines[0].components(separatedBy: ";").count, lines[1].replacingOccurrences(of: "\"Berg; Söhne\"", with: "X").components(separatedBy: ";").count)
+        XCTAssertEqual(CSVExport.years([d, other]), [2026, 2025])
+    }
 }
 

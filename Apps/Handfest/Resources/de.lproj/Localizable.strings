@@ -532,3 +532,8 @@
 "due.notice" = "%@ ist heute fällig – erinnern?";
 "due.toggle" = "Bei Fälligkeit erinnern";
 "due.footer" = "Am Fälligkeitstag um 9 Uhr eine Mitteilung, ohne Betrag und Kundenname.";
+"csv.header" = "Nummer;Art;Datum;Leistungsdatum;Fällig am;Kunde;USt-IdNr. Kunde;Netto;Umsatzsteuer;Brutto;Bezahlt;Offen;Status;Gesendet am;Bezahlt am";
+"csv.title" = "Für den Steuerberater";
+"csv.year" = "Jahr";
+"csv.share" = "Rechnungen %@ als Tabelle (CSV) teilen";
+"csv.footer" = "Alle Rechnungen des Jahres mit Beträgen und Zahlungen. Öffnet in Excel oder Numbers.";

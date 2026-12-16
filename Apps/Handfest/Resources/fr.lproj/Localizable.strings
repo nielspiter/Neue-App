@@ -532,3 +532,8 @@
 "due.notice" = "%@ arrive à échéance aujourd'hui – relancer ?";
 "due.toggle" = "Me prévenir à l'échéance";
 "due.footer" = "Une notification à 9 h le jour de l'échéance, sans montant ni nom du client.";
+"csv.header" = "Numéro;Type;Date;Date de prestation;Échéance;Client;N° TVA client;HT;TVA;TTC;Payé;Reste dû;Statut;Envoyée le;Payée le";
+"csv.title" = "Pour votre expert-comptable";
+"csv.year" = "Année";
+"csv.share" = "Partager les factures %@ en tableau (CSV)";
+"csv.footer" = "Toutes les factures de l'année avec montants et paiements. S'ouvre dans Excel ou Numbers.";

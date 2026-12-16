@@ -532,3 +532,8 @@
 "due.notice" = "Termin płatności %@ mija dziś – wysłać przypomnienie?";
 "due.toggle" = "Przypominaj o terminie";
 "due.footer" = "Powiadomienie o 9:00 w dniu terminu, bez kwoty i nazwy klienta.";
+"csv.header" = "Numer;Rodzaj;Data;Data usługi;Termin;Klient;NIP UE klienta;Netto;VAT;Brutto;Zapłacono;Do zapłaty;Status;Wysłano;Zapłacono dnia";
+"csv.title" = "Dla księgowego";
+"csv.year" = "Rok";
+"csv.share" = "Udostępnij faktury z %@ jako tabelę (CSV)";
+"csv.footer" = "Wszystkie faktury z roku z kwotami i płatnościami. Otwiera się w Excelu lub Numbers.";

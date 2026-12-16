@@ -532,3 +532,8 @@
 "due.notice" = "%@ is due today – send a reminder?";
 "due.toggle" = "Remind me when due";
 "due.footer" = "A notification at 9 am on the due date, without amount or client name.";
+"csv.header" = "Number;Type;Date;Service date;Due;Client;Client VAT ID;Net;VAT;Gross;Paid;Outstanding;Status;Sent on;Paid on";
+"csv.title" = "For your accountant";
+"csv.year" = "Year";
+"csv.share" = "Share %@ invoices as spreadsheet (CSV)";
+"csv.footer" = "All invoices of the year with amounts and payments. Opens in Excel or Numbers.";

@@ -532,3 +532,8 @@
 "due.notice" = "%@ vervalt vandaag – herinnering sturen?";
 "due.toggle" = "Herinneren bij vervaldatum";
 "due.footer" = "Een melding om 9 uur op de vervaldag, zonder bedrag of klantnaam.";
+"csv.header" = "Nummer;Soort;Datum;Leverdatum;Vervaldatum;Klant;Btw-nummer klant;Netto;Btw;Bruto;Betaald;Openstaand;Status;Verstuurd op;Betaald op";
+"csv.title" = "Voor je boekhouder";
+"csv.year" = "Jaar";
+"csv.share" = "Facturen %@ als tabel (CSV) delen";
+"csv.footer" = "Alle facturen van het jaar met bedragen en betalingen. Opent in Excel of Numbers.";
