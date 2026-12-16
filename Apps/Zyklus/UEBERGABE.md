@@ -96,6 +96,6 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
   „Muster rund um die Periode“). Durchsicht zweites Modell: keine Baufehler. Prüflauf 6: Lauf 49788435814 auf claude/zyklus-lauf (9d84a301d).
 
 ## Nächster Schritt
-1. Prüflauf 6 auswerten (gh api runs/49788435814; Versuch 1 abgebrochen ohne Mac-Rechner – Warteschlange 16 Läufe, kein Codefehler; Versuch 2 neu angestoßen 16.12. 13:30 UTC); bei Rot einmal reparieren. Danach Bildschirmfotos (Workflow „Bildschirmfotos“ läuft nach CI) holen.
+1. Prüflauf 6 auswerten (gh api runs/49788435814; Versuch 1 abgebrochen ohne Mac-Rechner – Warteschlange 16 Läufe, kein Codefehler; Versuch 2 rot: 1 Baufehler UIFont.TextStyle .title → .title1 behoben 874726fab; Reparaturlauf = Prüflauf 7, Lauf 49819906814 (1fc2f0abe)); bei Rot einmal reparieren. Danach Bildschirmfotos (Workflow „Bildschirmfotos“ läuft nach CI) holen.
 2. Neuer Blindtest der echten Bildschirme (Unter-Agent + Astra, DESIGN_STANDARD 4) → entwuerfe/app-fotos/blindtest-2.md.
 3. App-Store-Texte (Name Calendula) prüfen, TestFlight wartet auf App-Eintrag bei Apple (Hürde Steuerung/Inhaber).
