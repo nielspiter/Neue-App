@@ -21,7 +21,7 @@ struct StylePickerView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                    GrundrissTitle(title: T("pick.title"), label: tool.title)
+                    GrundrissTitle(title: T("pick.title"))
                     if tool == .swap { swapField }
                     styleSection
                     budgetSection

@@ -57,7 +57,7 @@ struct RoomsView: View {
                 }
                 .padding(.horizontal, Grundriss.gutter)
                 .padding(.top, PremiumMetrics.tight)
-                .padding(.bottom, PremiumMetrics.section)
+                .padding(.bottom, 110)
             }
             .navigationTitle(T("tab.rooms"))
             .toolbar(.hidden, for: .navigationBar)
@@ -73,14 +73,17 @@ struct EtappenSegmente: View {
     let total: Int
 
     var body: some View {
-        let count = max(1, min(total, 10))
-        let filled = total <= 10 ? done : Int((Double(done) / Double(max(total, 1)) * 10).rounded())
-        HStack(spacing: 3) {
-            ForEach(0..<count, id: \.self) { index in
-                Capsule()
-                    .fill(index < filled ? Grundriss.accent : Grundriss.line)
-                    .frame(width: 14, height: 6)
+        // Dünner Balken mit Prozent statt einzelner Striche (Blindtest 16.12.).
+        let share = total > 0 ? Double(done) / Double(total) : 0
+        HStack(spacing: 10) {
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Grundriss.line)
+                    Capsule().fill(Grundriss.accentFill).frame(width: max(share > 0 ? 6 : 0, geo.size.width * CGFloat(share)))
+                }
             }
+            .frame(height: 6)
+            Text("\(Int((share * 100).rounded())) %").font(Grundriss.figure).foregroundStyle(Grundriss.mute)
         }
         .accessibilityHidden(true)
     }
@@ -104,21 +107,17 @@ struct FeaturedRoomCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(room.name).font(Grundriss.title2).foregroundStyle(Grundriss.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if !room.subtitle.isEmpty {
-                        Text(room.subtitle).font(Grundriss.note).foregroundStyle(Grundriss.mute)
-                    }
-                }
-                Spacer(minLength: 8)
-                if let data = room.photo, let image = UIImage(data: data) {
-                    Color.clear
-                        .frame(width: 88, height: 88)
-                        .overlay { Image(uiImage: image).resizable().scaledToFill() }
-                        .clipped()
-                        .accessibilityHidden(true)
+            // Raumbild groß oben (eigenes Foto, sonst gezeichneter Raum im Stil): Atmosphäre statt reiner Liste.
+            Color.clear
+                .frame(maxWidth: .infinity).frame(height: 150)
+                .overlay { RoomThumb(room: room) }
+                .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius - 6, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(room.name).font(Grundriss.title2).foregroundStyle(Grundriss.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !room.subtitle.isEmpty {
+                    Text(room.subtitle).font(Grundriss.note).foregroundStyle(Grundriss.mute)
                 }
             }
             HStack(alignment: .firstTextBaseline) {
@@ -134,7 +133,7 @@ struct FeaturedRoomCard: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .grundrissBox(accented: true)
+        .grundrissBox()
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -199,7 +198,7 @@ struct RoomDetailView: View {
                         .padding(.horizontal, Grundriss.gutter)
                 }
                 .padding(.top, PremiumMetrics.tight)
-                .padding(.bottom, PremiumMetrics.section)
+                .padding(.bottom, 110)
             }
         }
         .navigationTitle(room.name)

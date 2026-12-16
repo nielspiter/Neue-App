@@ -30,7 +30,7 @@ struct IdeasView: View {
                 }
                 .padding(.horizontal, Grundriss.gutter)
                 .padding(.top, PremiumMetrics.tight)
-                .padding(.bottom, PremiumMetrics.section)
+                .padding(.bottom, 110)
             }
             .navigationTitle(T("tab.ideas"))
             .toolbar(.hidden, for: .navigationBar)

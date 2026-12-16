@@ -32,7 +32,7 @@ struct PlanTab: View {
                 }
                 .padding(.horizontal, Grundriss.gutter)
                 .padding(.top, PremiumMetrics.tight)
-                .padding(.bottom, PremiumMetrics.section)
+                .padding(.bottom, 110)
             }
             .navigationTitle(T("tab.plan"))
             .toolbar(.hidden, for: .navigationBar)

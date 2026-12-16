@@ -19,7 +19,7 @@ struct ProposalView: View {
                 ScrollView {
                     ProposalContent(photo: photo, proposal: proposal, isDemo: isDemo, budget: request.budget.rawValue, done: [])
                         .padding(.vertical, PremiumMetrics.tight)
-                        .padding(.bottom, PremiumMetrics.section)
+                        .padding(.bottom, 110)
                 }
                 .safeAreaInset(edge: .bottom) {
                     Button(T("result.save")) { save() }

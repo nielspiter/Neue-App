@@ -18,7 +18,7 @@ enum AppRecipe {
         surface: .filled,
         buttonShape: .capsule,
         buttonFill: .solid,
-        backdrop: .grouped,
+        backdrop: .plain,
         headingWeight: .semibold,
         layout: LayoutVariants(
             // Schwebende Pille mit Symbolen und rundem Kamera-Knopf (Design-Standard, Blindtest 16.12.).
