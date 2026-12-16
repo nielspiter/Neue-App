@@ -16,8 +16,8 @@
  },
  "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
  "ampel": "gruen",
- "fortschritt": 89,
- "stand": "Testversion 5 auf TestFlight (alle Freigabe-Funde behoben, 1.0 ohne KI-Foto-Prüfung, kg/lb). Store-Texte und -Fotos in 8 Sprachen fertig. Namens-Vorprüfung: kein Treffer für „Setfolio“.",
+ "fortschritt": 88,
+ "stand": "Prüflauf grün (79 Tests): Video-Prüfung ehrlich, Filter nach Gerät, 1.0 ohne Datenerfassung. Testversion 6 und vollständige Store-Fotos laufen.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
  "naechstes": "Ihre Angaben fürs Einreichen (Frage training-veroeffentlichung); Rundgang auf dem iPhone; Markensuche EU/DE.",
@@ -403,7 +403,7 @@
    "titel": "Freigabe nach der Messlatte und Ihr Ja",
    "status": "laeuft",
    "datum": "2026-12-16",
-   "ergebnis": "Selbstprüfung: noch nicht freigabereif (75,6 / streng 56,7 von 85). Code-Funde behoben; offen: Inhaber-Angaben, iPhone-Rundgang, Markenprüfung.",
+   "ergebnis": "Selbstprüfung neu: 76,0 (streng 66,7) von 85; seither Video-Entwarnung behoben. Rest braucht Inhaber-Angaben, iPhone-Rundgang, echte Testvideos.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/FREIGABE.md",
    "stunden": 2
   },
@@ -709,6 +709,38 @@
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49830987265",
    "stunden": 1,
    "stunden_ist": 1
+  },
+  {
+   "nr": 56,
+   "phase": "Bau",
+   "titel": "Video-Prüfung ohne falsche Entwarnung, Datenschutz-Datei 1.0, Freigabetest Video, Hevy-Lücken bewertet",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "Prüflauf 49857914593 grün (79 Tests).",
+   "link": "",
+   "stunden": 3,
+   "stunden_ist": 3
+  },
+  {
+   "nr": 57,
+   "phase": "Bau",
+   "titel": "Filter nach Gerät in der Übungsauswahl",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "Prüflauf 49857914593 grün.",
+   "link": "",
+   "stunden": 1,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 58,
+   "phase": "Test",
+   "titel": "Testversion 6 und vollständige Store-Fotos",
+   "status": "laeuft",
+   "datum": "2026-12-16",
+   "ergebnis": "TestFlight 49863159061, Fotos 49861154452",
+   "link": "",
+   "stunden": 1
   }
  ],
  "ergebnisse": [
@@ -843,6 +875,10 @@
  "verlauf": [
   {
    "datum": "2026-12-16",
+   "text": "Freigabe neu bewertet (76,0); Video-Prüfung ohne falsche Entwarnung; Filter nach Gerät; Prüflauf grün (79 Tests); Testversion 6 gestartet."
+  },
+  {
+   "datum": "2026-12-16",
    "text": "Testversion 5 hochgeladen; Fotos mit allen Korrekturen; Namens-Vorprüfung Setfolio ohne Treffer."
   },
   {
@@ -904,7 +940,7 @@
    "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
   }
  ],
- "aktualisiert": "2026-12-16 16:40",
+ "aktualisiert": "2026-12-16 19:00",
  "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)",
  "besitzer": {
   "konto": "Konto 1",
