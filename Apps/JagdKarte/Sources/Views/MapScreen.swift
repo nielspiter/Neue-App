@@ -286,7 +286,14 @@ struct MapScreen: View {
                 }
             }
             .padding(.vertical, 4)
+            .padding(.horizontal, 12)
         }
+        // Weiches Ausblenden an den Rändern (Blindtest Runde 2, Nr. 4): zeigt, dass die Reihe weitergeht, ohne harte Kante.
+        .mask(
+            LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.04),
+                                   .init(color: .black, location: 0.96), .init(color: .clear, location: 1)],
+                           startPoint: .leading, endPoint: .trailing)
+        )
         .opacity(seats.isEmpty ? 0 : 1)
     }
 

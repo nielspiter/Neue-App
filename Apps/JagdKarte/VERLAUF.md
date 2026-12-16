@@ -31,3 +31,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 15.12.2026 07:40 · Konto 2 · Wecker (nach Neustarts) · Astra wieder ohne Guthaben; Wind-Kompass je Sitz als Markenzeichen in Ansitz und Karte eingebaut (Blindtest-Runde 2).
 - 16.12.2026 ~13:45 · Konto 1 (Besitzer) · Plan Blindtest Runde 2 Nr. 3 · Wahlfelder (SelectChip): unausgewählt feine Linie, ausgewählt zarte Akzent-Tönung mit Haken (statt Vollfarb-Kacheln). Prüflauf 49788520189: App-Bau und Tests grün.
 - 16.12.2026 ~14:45 · Konto 1 (Besitzer) · Plan Blindtest Runde 2 Nr. 5 · Ich: Jahresbilanz oben (Strecke des Jagdjahres groß, Sichtungen klein), Texte in 8 Sprachen.
+- 16.12.2026 ~15:45 · Konto 1 (Besitzer) · Plan Blindtest Runde 2 Nr. 4 · Karte: Sitz-Reihe läuft an den Rändern weich aus.
