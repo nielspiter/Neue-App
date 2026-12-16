@@ -41,7 +41,8 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
   Beispiel-Rechnungen ins CI-Protokoll; Standard und Rabatt/Teilzahlung gültig; Kleinunternehmer ohne USt-IdNr. war ungültig (BR-CO-26)
   → `XRechnung.swift` setzt Steuernummer als Verkäufer-Kennung, jetzt gültig. Ergebnisse: `ergebnisse/xrechnung/` (PRUEFUNG.md + XML).
 - Build 4: Prüflauf 49798251397 grün (40 Tests); TestFlight 1.0.0 (4) hochgeladen (Run 49812115775). Nächste Testversion: Build 5.
-- Offen: Bildschirmfotos v2 (screenshots.txt), Marke/Name-Abstimmung mit Astra (Aufträge 19:40/19:50), Nachbesserung nach Videos (23:40).
+- Bildschirmfotos v2: alle 16 neu (`docs/screenshots/Handfest-*.jpg`, Lauf 49860449324; erster Lauf scheiterte teils an fehlenden Mac-Rechnern).
+- Offen: Marke/Name-Abstimmung mit Astra (Aufträge 19:40/19:50), Nachbesserung nach Videos (23:40).
 
 ## Stand Teil 6 (Konto 2, 15.12.2026 ca. 04:30 Wien) – NEUESTER STAND
 - Besitzer: Teil 6, Sitzung session_017o49zATEegrG3oKcr4Barw, Wecker trig_01VfgtW8Wd16d9aXB5BpZ7Q3 (Teil-5-Wecker abgeschaltet).
