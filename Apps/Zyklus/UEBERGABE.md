@@ -89,8 +89,13 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 - Prüflauf 5 auf claude/zyklus-lauf gestartet (Läufe 3 und 4 abgebrochen, weil durch neuere Stände überholt). Letzter grüner Lauf: 49327815107 (Taschenkalender-Stand).
 - Offen bei Astra: frage-design-zyklus-entwurf-1 (Astras eigene Entwürfe, alter Standard → nur noch Ideen).
 
+## Stand 16.12. ca. 13:00 Wien (Konto 1 wieder Besitzer, Auftrag 16.12. 11:00)
+- Prüflauf 5 war grün (49450015359), Bildschirmfotos 49452986564. Blindtest (entwuerfe/app-fotos/blindtest.md): „eher KI-Standard“.
+- Blindtest-Korrekturen eingebaut (7fb881501): Zyklus-Bogen auf Heute (CycleArc in Leicht.swift), Eintragen mit Symbolen/Tönen, Kalender fruchtbar türkis,
+  Verlauf-Balken = Zykluslänge, Ich-Kopfkarte, Name auf Begrüßung (.showcase), Texte gekürzt, Bezahlseite ehrlich („Kinderwunsch-Auswertung“ gestrichen,
+  „Muster rund um die Periode“). Durchsicht zweites Modell: keine Baufehler. Prüflauf 6: Lauf 49788435814 auf claude/zyklus-lauf (9d84a301d).
+
 ## Nächster Schritt
-1. Prüflauf 5 auswerten, Baufehler beheben (Unsicher: accessibilityRepresentation am Lineal, DateIntervalFormatter, LabelColumn-Layout, ShareLink).
-2. Danach Blindtest v3.1 (Bildschirmfotos aus der CI, falls vorhanden, sonst v3-Bilder neu rendern) mit Unter-Agent + Astra (frage-design-zyklus-4).
-3. App-Store-Texte 8 Sprachen (Name Calendula, Untertitel je Sprache), Datenschutz-Seite.
-4. TestFlight wartet auf App-ID + App-Eintrag (Inhaber/Steuerung).
+1. Prüflauf 6 auswerten (gh api runs/49788435814); bei Rot einmal reparieren. Danach Bildschirmfotos (Workflow „Bildschirmfotos“ läuft nach CI) holen.
+2. Neuer Blindtest der echten Bildschirme (Unter-Agent + Astra, DESIGN_STANDARD 4) → entwuerfe/app-fotos/blindtest-2.md.
+3. App-Store-Texte (Name Calendula) prüfen, TestFlight wartet auf App-Eintrag bei Apple (Hürde Steuerung/Inhaber).
