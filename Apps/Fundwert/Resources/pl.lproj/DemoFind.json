@@ -1,0 +1,117 @@
+{
+  "is_antique_or_art": true,
+  "object": {
+    "title": "Waza z pokrywą w stylu XVIII wieku, porcelana",
+    "category": "porcelain_ceramics",
+    "material": "Porcelana, malowanie na szkliwie ze złoceniem",
+    "maker": "",
+    "style": "Styl Ludwika XVI",
+    "origin": ""
+  },
+  "period": {
+    "label": "około 1870 do 1900",
+    "year_from": 1870,
+    "year_to": 1900,
+    "confidence": "medium"
+  },
+  "reproduction_risk": "medium",
+  "authenticity_signals": [
+    "Malowidło w polu obrazowym wygląda na malowane ręcznie, cienkie pociągnięcia pędzla",
+    "Złocenie na stopie lekko otarte, pasuje do użytkowania",
+    "Bez znaku na spodzie nie da się ustalić, czy to wyrób manufaktury, czy późniejsze naśladownictwo"
+  ],
+  "marks": [],
+  "checklist": [
+    {
+      "id": "maker_mark",
+      "title": "Sfotografuj znak na spodzie",
+      "where": "Spód stopy, pod szkliwem lub malowany",
+      "why": "Dopiero znak pokazuje, czy to wyrób manufaktury, czy późniejsze naśladownictwo. To mocno zmienia wartość.",
+      "status": "not_visible"
+    },
+    {
+      "id": "hallmark",
+      "title": "Poszukaj wytłoczonego numeru lub znaku malarza",
+      "where": "Spód obok znaku, wytłoczony lub małe malowanie",
+      "why": "Numery i znaki pomagają zawęzić warsztat i dekadę.",
+      "status": "not_visible"
+    },
+    {
+      "id": "damage",
+      "title": "Sprawdź brzeg pokrywy i uchwyty pod kątem odprysków",
+      "where": "Brzeg pokrywy, ażurowe uchwyty, brzeg stopy",
+      "why": "Małe odpryski lub renowacje często obniżają wartość o jedną trzecią.",
+      "status": "not_visible"
+    },
+    {
+      "id": "wear",
+      "title": "Sprawdź otarcia na stopie i złoceniu",
+      "where": "Dolny brzeg i złocone krawędzie",
+      "why": "Równomierne otarcia świadczą o wieku, ostre złocone krawędzie raczej o nowszym wyrobie.",
+      "status": "found"
+    }
+  ],
+  "condition": {
+    "grade": "good",
+    "damages": [
+      "Lekkie otarcie złocenia na stopie"
+    ],
+    "summary": "Dobrze zachowana, kolory intensywne, ślady użytkowania pasujące do wieku."
+  },
+  "value": {
+    "low": 150,
+    "typical": 250,
+    "high": 400,
+    "currency": "EUR"
+  },
+  "appraisal": {
+    "recommended": false,
+    "reason": "Bez znaku nie da się udowodnić wyrobu manufaktury. Jeśli spód pokazuje starą markę manufaktury, warto zajrzeć do domu aukcyjnego.",
+    "expert": "auction_house"
+  },
+  "selling": {
+    "best_channel": "online_auction",
+    "note": "Wazy tego rodzaju znajdują nabywców na aukcjach internetowych, z czytelnym znakiem wyraźnie więcej."
+  },
+  "care_tips": [
+    "Nie wkładaj do zmywarki, to niszczy malowanie i złoto.",
+    "Niczego nie klej ani nie złoć sam: to obniża wartość bardziej niż uszkodzenie."
+  ],
+  "search_query": "porcelana waza z pokrywą malowidło putta turkus złoto",
+  "note": "",
+  "identification": {
+    "confidence": "medium",
+    "reason": "Turkusowoniebieskie tło, złota ramka wokół malowanej sceny z puttami i ażurowe uchwyty. Takie wazy często naśladowano w XIX wieku, a znaku nie widać, dlatego tylko prawdopodobne."
+  },
+  "value_confidence": "medium",
+  "value_basis": "Waza dekoracyjna w stylu XVIII wieku bez widocznego znaku, dobrze zachowana; na podstawie typowych sprzedaży aukcyjnych i prywatnych w Niemczech.",
+  "dealer_price": {
+    "low": 400,
+    "high": 800
+  },
+  "period_reason": "Forma, intensywne tło i sposób malowania pasują do licznych naśladownictw historyzmu około 1870 do 1900.",
+  "value_by_condition": {
+    "very_good": {
+      "low": 300,
+      "high": 600
+    },
+    "used": {
+      "low": 150,
+      "high": 400
+    },
+    "damaged": {
+      "low": 40,
+      "high": 100
+    }
+  },
+  "alternatives": [
+    {
+      "title": "Wyrób manufaktury z XVIII wieku",
+      "why": "Tło, malowanie i złocenie są bardzo cienkie i staranne; poprzeć to może tylko stary znak na spodzie."
+    },
+    {
+      "title": "Nowoczesna waza dekoracyjna w dawnym stylu",
+      "why": "Takie formy kopiuje się do dziś; przemawiałyby za tym ostre złocone krawędzie."
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "is_furniture": true,
+  "photo_quality": "good",
+  "piece": {
+    "title": "Credenza in teak, stile danese, anni Sessanta",
+    "kind": "Credenza",
+    "maker": "",
+    "designer": "",
+    "model": "",
+    "era": "anni Sessanta",
+    "decade_from": 1960,
+    "decade_to": 1969,
+    "era_confidence": "medium",
+    "era_reason": "incastri a coda di rondine fresati a macchina, viti a croce e sottile impiallacciatura di teak su truciolare corrispondono a questa epoca",
+    "style": "Design scandinavo",
+    "style_confidence": "high",
+    "origin": "probabilmente Danimarca o Germania",
+    "materials": [
+      "Impiallacciatura di teak",
+      "Truciolare",
+      "Ferramenta in ottone"
+    ]
+  },
+  "attribution": "in_the_style_of",
+  "attribution_confidence": "medium",
+  "attribution_reason": "Forma e maniglie sono tipicamente danesi, ma non si vede né etichetta né marchio a fuoco.",
+  "clues": [
+    {
+      "clue": "Incastri a coda di rondine regolari e stretti sul cassetto",
+      "place": "joints",
+      "points_to": "lavorazione a macchina, dopo il 1900 circa",
+      "strength": "strong"
+    },
+    {
+      "clue": "Viti a croce sulle cerniere",
+      "place": "hardware",
+      "points_to": "piuttosto dopo il 1950",
+      "strength": "medium"
+    },
+    {
+      "clue": "Pannello posteriore in fibra dura, nessun timbro visibile",
+      "place": "underside",
+      "points_to": "mobile di serie, produttore sconosciuto",
+      "strength": "medium"
+    },
+    {
+      "clue": "Listelli maniglia incassati in teak",
+      "place": "overall",
+      "points_to": "tipico del design scandinavo degli anni Sessanta",
+      "strength": "weak"
+    }
+  ],
+  "missing_checks": [
+    {
+      "check": "Fotografare l'interno del cassetto superiore",
+      "why": "Lì si trovano spesso marchi a fuoco o contrassegni di controllo di produttori danesi."
+    },
+    {
+      "check": "Guardare i piedini da sotto",
+      "why": "Piedini originali e piastre con viti aiutano a riconoscere le imitazioni."
+    }
+  ],
+  "condition": {
+    "grade": "worn",
+    "issues": [
+      "Aloni d'acqua sul piano",
+      "Graffi sull'anta sinistra",
+      "Impiallacciatura leggermente sbeccata a un angolo"
+    ],
+    "original_finish": "intact",
+    "summary": "Usato con segni evidenti, ma stabile; la superficie è la finitura originale a olio."
+  },
+  "value": {
+    "as_is": {
+      "low": 180,
+      "typical": 260,
+      "high": 340,
+      "currency": "EUR"
+    },
+    "refreshed": {
+      "low": 300,
+      "typical": 400,
+      "high": 520,
+      "currency": "EUR"
+    },
+    "restored": {
+      "low": 360,
+      "typical": 480,
+      "high": 620,
+      "currency": "EUR"
+    },
+    "dealer_asking": {
+      "low": 690,
+      "typical": 890,
+      "high": 1190,
+      "currency": "EUR"
+    }
+  },
+  "value_confidence": "medium",
+  "value_reason": "Credenze in teak comparabili senza produttore si vendono di solito tra privati a 200-450 euro, a seconda delle condizioni.",
+  "work": [
+    {
+      "task": "Pulire e rinfrescare con olio di teak",
+      "level": "refresh",
+      "diy_cost_low": 15,
+      "diy_cost_high": 30,
+      "pro_cost_low": 80,
+      "pro_cost_high": 150,
+      "diy_hours": 3,
+      "skill": "easy"
+    },
+    {
+      "task": "Trattare gli aloni d'acqua con un tampone fine",
+      "level": "refresh",
+      "diy_cost_low": 5,
+      "diy_cost_high": 15,
+      "pro_cost_low": 50,
+      "pro_cost_high": 100,
+      "diy_hours": 1,
+      "skill": "medium"
+    },
+    {
+      "task": "Integrare l'angolo di impiallacciatura sbeccato",
+      "level": "restore",
+      "diy_cost_low": 20,
+      "diy_cost_high": 40,
+      "pro_cost_low": 90,
+      "pro_cost_high": 180,
+      "diy_hours": 2,
+      "skill": "hard"
+    }
+  ],
+  "keep_original_finish": false,
+  "work_warning": "L'impiallacciatura di teak è sottile: non carteggiare a macchina.",
+  "channels": [
+    {
+      "channel": "kleinanzeigen",
+      "low": 200,
+      "typical": 280,
+      "high": 360,
+      "sell_days": 14,
+      "note": "Qui la maggior parte degli acquirenti cerca mobili vintage da ritirare di persona."
+    },
+    {
+      "channel": "ebay",
+      "low": 180,
+      "typical": 260,
+      "high": 380,
+      "sell_days": 21,
+      "note": "Ha senso solo con ritiro o spedizione con corriere."
+    },
+    {
+      "channel": "auction",
+      "low": 150,
+      "typical": 250,
+      "high": 350,
+      "sell_days": 60,
+      "note": "Senza produttore una casa d'aste non vale quasi la pena."
+    },
+    {
+      "channel": "dealer",
+      "low": 100,
+      "typical": 150,
+      "high": 200,
+      "sell_days": 2,
+      "note": "Veloce e senza fatica, ma decisamente meno."
+    }
+  ],
+  "best_channel": "kleinanzeigen",
+  "transport": "pickup_only",
+  "listing": {
+    "title": "Credenza in teak anni 60, stile scandinavo",
+    "description": "Credenza in teak impiallacciato in stile scandinavo, probabilmente anni Sessanta. Due ante, tre cassetti, maniglie incassate. Segni d'uso: aloni d'acqua sul piano, graffi sull'anta sinistra, un angolo di impiallacciatura leggermente sbeccato. Stabile, tutti i cassetti scorrono bene.",
+    "keywords": [
+      "Teak",
+      "Credenza",
+      "Mid Century",
+      "Vintage",
+      "anni 60"
+    ]
+  },
+  "search_query": "credenza teak anni 60",
+  "appraiser_advised": false,
+  "note": "",
+  "wood": {
+    "name": "Teak, impiallacciato",
+    "confidence": "medium",
+    "reason": "Venatura calda marrone dorato con pori fini; sul bordo si vede un sottile strato di impiallacciatura."
+  }
+}

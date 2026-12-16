@@ -1,0 +1,117 @@
+{
+  "is_antique_or_art": true,
+  "object": {
+    "title": "Deckelvase im Stil des 18. Jahrhunderts, Porzellan",
+    "category": "porcelain_ceramics",
+    "material": "Porzellan, Aufglasurmalerei mit Gold",
+    "maker": "",
+    "style": "Louis-seize-Stil",
+    "origin": ""
+  },
+  "period": {
+    "label": "um 1870 bis 1900",
+    "year_from": 1870,
+    "year_to": 1900,
+    "confidence": "medium"
+  },
+  "reproduction_risk": "medium",
+  "authenticity_signals": [
+    "Malerei im Bildfeld wirkt von Hand gemalt, feine Pinselstriche",
+    "Vergoldung am Fuß leicht berieben, passt zu Gebrauch",
+    "Ohne Marke auf dem Boden nicht zu klären, ob Manufakturarbeit oder spätere Nachschöpfung"
+  ],
+  "marks": [],
+  "checklist": [
+    {
+      "id": "maker_mark",
+      "title": "Marke auf dem Boden fotografieren",
+      "where": "Unterseite des Fußes, unter der Glasur oder aufgemalt",
+      "why": "Erst die Marke zeigt, ob es eine Manufakturarbeit oder eine spätere Nachschöpfung ist. Das ändert den Wert stark.",
+      "status": "not_visible"
+    },
+    {
+      "id": "hallmark",
+      "title": "Pressnummer oder Malerzeichen suchen",
+      "where": "Boden neben der Marke, eingeprägt oder klein gemalt",
+      "why": "Nummern und Zeichen grenzen Werkstatt und Jahrzehnt ein.",
+      "status": "not_visible"
+    },
+    {
+      "id": "damage",
+      "title": "Deckelrand und Henkel auf Chips prüfen",
+      "where": "Deckelrand, durchbrochene Henkel, Fußrand",
+      "why": "Kleine Chips oder Restaurierungen senken den Wert oft um ein Drittel.",
+      "status": "not_visible"
+    },
+    {
+      "id": "wear",
+      "title": "Abrieb am Standring und an der Vergoldung prüfen",
+      "where": "Unterer Rand und Goldkanten",
+      "why": "Gleichmäßiger Abrieb spricht für Alter, scharfe Goldkanten eher für neuere Ware.",
+      "status": "found"
+    }
+  ],
+  "condition": {
+    "grade": "good",
+    "damages": [
+      "Leichter Abrieb der Vergoldung am Fuß"
+    ],
+    "summary": "Gut erhalten, Farben kräftig, Gebrauchsspuren passend zum Alter."
+  },
+  "value": {
+    "low": 150,
+    "typical": 250,
+    "high": 400,
+    "currency": "EUR"
+  },
+  "appraisal": {
+    "recommended": false,
+    "reason": "Ohne Marke ist eine Manufakturarbeit nicht zu belegen. Zeigt der Boden eine alte Manufakturmarke, lohnt ein Auktionshaus.",
+    "expert": "auction_house"
+  },
+  "selling": {
+    "best_channel": "online_auction",
+    "note": "Vasen dieser Art finden in Online-Auktionen Käufer, mit lesbarer Marke deutlich mehr."
+  },
+  "care_tips": [
+    "Nicht in die Spülmaschine geben, das greift Malerei und Gold an.",
+    "Nichts selbst kleben oder nachvergolden: das senkt den Wert mehr als der Schaden."
+  ],
+  "search_query": "Porzellan Deckelvase Puttenmalerei türkis Gold",
+  "note": "",
+  "identification": {
+    "confidence": "medium",
+    "reason": "Türkisblauer Fond, Goldrahmen um ein gemaltes Puttenbild und durchbrochene Henkel. Solche Vasen wurden im 19. Jahrhundert oft nachgeschaffen, eine Marke ist nicht zu sehen, deshalb nur wahrscheinlich."
+  },
+  "value_confidence": "medium",
+  "value_basis": "Dekorvase im Stil des 18. Jahrhunderts ohne sichtbare Marke, gut erhalten; nach typischen Auktions- und Privatverkäufen in Deutschland.",
+  "dealer_price": {
+    "low": 400,
+    "high": 800
+  },
+  "period_reason": "Form, kräftiger Fond und Malweise passen zu den vielen Nachschöpfungen des Historismus um 1870 bis 1900.",
+  "value_by_condition": {
+    "very_good": {
+      "low": 300,
+      "high": 600
+    },
+    "used": {
+      "low": 150,
+      "high": 400
+    },
+    "damaged": {
+      "low": 40,
+      "high": 100
+    }
+  },
+  "alternatives": [
+    {
+      "title": "Manufakturarbeit des 18. Jahrhunderts",
+      "why": "Fond, Malerei und Vergoldung sind sehr fein; das kann nur eine alte Marke auf dem Boden stützen."
+    },
+    {
+      "title": "Moderne Dekorvase in altem Stil",
+      "why": "Solche Formen werden bis heute nachgemacht; scharfe Goldkanten sprächen dafür."
+    }
+  ]
+}

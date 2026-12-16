@@ -1,0 +1,117 @@
+{
+  "is_antique_or_art": true,
+  "object": {
+    "title": "Jarra com tampa ao estilo do século XVIII, porcelana",
+    "category": "porcelain_ceramics",
+    "material": "Porcelana, pintura sobre vidrado com dourado",
+    "maker": "",
+    "style": "Estilo Luís XVI",
+    "origin": ""
+  },
+  "period": {
+    "label": "por volta de 1870 a 1900",
+    "year_from": 1870,
+    "year_to": 1900,
+    "confidence": "medium"
+  },
+  "reproduction_risk": "medium",
+  "authenticity_signals": [
+    "A pintura no medalhão parece feita à mão, pinceladas finas",
+    "Dourado do pé ligeiramente roçado, compatível com o uso",
+    "Sem marca na base, não é possível esclarecer se é obra de manufatura ou uma reprodução posterior"
+  ],
+  "marks": [],
+  "checklist": [
+    {
+      "id": "maker_mark",
+      "title": "Fotografar a marca na base",
+      "where": "Parte inferior do pé, sob o vidrado ou pintada",
+      "why": "Só a marca mostra se é obra de manufatura ou uma reprodução posterior. Isso altera muito o valor.",
+      "status": "not_visible"
+    },
+    {
+      "id": "hallmark",
+      "title": "Procurar um número em relevo ou uma marca de pintor",
+      "where": "Base junto à marca, em relevo ou pintado em pequeno",
+      "why": "Números e sinais ajudam a delimitar a oficina e a década.",
+      "status": "not_visible"
+    },
+    {
+      "id": "damage",
+      "title": "Verificar lascas na borda da tampa e nas asas",
+      "where": "Borda da tampa, asas vazadas, borda do pé",
+      "why": "Pequenas lascas ou restauros reduzem muitas vezes o valor em um terço.",
+      "status": "not_visible"
+    },
+    {
+      "id": "wear",
+      "title": "Verificar o desgaste do pé e do dourado",
+      "where": "Borda inferior e rebordos dourados",
+      "why": "Um desgaste uniforme indica idade; rebordos dourados nítidos, antes uma peça recente.",
+      "status": "found"
+    }
+  ],
+  "condition": {
+    "grade": "good",
+    "damages": [
+      "Ligeiro desgaste do dourado no pé"
+    ],
+    "summary": "Bem conservada, cores fortes, marcas de uso compatíveis com a idade."
+  },
+  "value": {
+    "low": 150,
+    "typical": 250,
+    "high": 400,
+    "currency": "EUR"
+  },
+  "appraisal": {
+    "recommended": false,
+    "reason": "Sem marca, não é possível comprovar obra de manufatura. Se a base mostrar uma marca antiga de manufatura, vale a pena procurar uma casa de leilões.",
+    "expert": "auction_house"
+  },
+  "selling": {
+    "best_channel": "online_auction",
+    "note": "Jarras deste tipo encontram compradores em leilões online, bastante mais com uma marca legível."
+  },
+  "care_tips": [
+    "Não a ponhas na máquina de lavar loiça, danifica a pintura e o ouro.",
+    "Não colas nem redoures nada tu próprio: isso reduz o valor mais do que o dano."
+  ],
+  "search_query": "jarra porcelana com tampa pintura de anjinhos turquesa ouro",
+  "note": "",
+  "identification": {
+    "confidence": "medium",
+    "reason": "Fundo azul-turquesa, moldura dourada em volta de uma cena pintada com anjinhos e asas vazadas. Jarras assim foram muitas vezes reproduzidas no século XIX e não se vê nenhuma marca, por isso é apenas provável."
+  },
+  "value_confidence": "medium",
+  "value_basis": "Jarra decorativa ao estilo do século XVIII sem marca visível, bem conservada; com base em vendas típicas em leilões e entre particulares na Alemanha.",
+  "dealer_price": {
+    "low": 400,
+    "high": 800
+  },
+  "period_reason": "A forma, o fundo intenso e o modo de pintar combinam com as muitas reproduções do historicismo por volta de 1870 a 1900.",
+  "value_by_condition": {
+    "very_good": {
+      "low": 300,
+      "high": 600
+    },
+    "used": {
+      "low": 150,
+      "high": 400
+    },
+    "damaged": {
+      "low": 40,
+      "high": 100
+    }
+  },
+  "alternatives": [
+    {
+      "title": "Obra de manufatura do século XVIII",
+      "why": "Fundo, pintura e dourado são muito finos; só uma marca antiga na base poderia sustentá-lo."
+    },
+    {
+      "title": "Jarra decorativa moderna em estilo antigo",
+      "why": "Formas assim ainda são copiadas hoje; rebordos dourados nítidos apontariam nesse sentido."
+    }
+  ]
+}

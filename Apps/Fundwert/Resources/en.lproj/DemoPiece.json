@@ -1,0 +1,190 @@
+{
+  "is_furniture": true,
+  "photo_quality": "good",
+  "piece": {
+    "title": "Teak sideboard, Danish style, 1960s",
+    "kind": "Sideboard",
+    "maker": "",
+    "designer": "",
+    "model": "",
+    "era": "1960s",
+    "decade_from": 1960,
+    "decade_to": 1969,
+    "era_confidence": "medium",
+    "era_reason": "machine-cut dovetails, Phillips screws and thin teak veneer on chipboard fit this period",
+    "style": "Scandinavian design",
+    "style_confidence": "high",
+    "origin": "probably Denmark or Germany",
+    "materials": [
+      "Teak veneer",
+      "Chipboard",
+      "Brass fittings"
+    ]
+  },
+  "attribution": "in_the_style_of",
+  "attribution_confidence": "medium",
+  "attribution_reason": "Form and handles are typical Danish, but no label and no brand stamp is visible.",
+  "clues": [
+    {
+      "clue": "Even, narrow dovetails on the drawer",
+      "place": "joints",
+      "points_to": "machine-made, after about 1900",
+      "strength": "strong"
+    },
+    {
+      "clue": "Phillips screws on the hinges",
+      "place": "hardware",
+      "points_to": "rather after 1950",
+      "strength": "medium"
+    },
+    {
+      "clue": "Back panel made of hardboard, no stamp visible",
+      "place": "underside",
+      "points_to": "mass-produced furniture, maker unknown",
+      "strength": "medium"
+    },
+    {
+      "clue": "Recessed teak handle strips",
+      "place": "overall",
+      "points_to": "typical of Scandinavian design of the 1960s",
+      "strength": "weak"
+    }
+  ],
+  "missing_checks": [
+    {
+      "check": "Photograph the inside of the top drawer",
+      "why": "Brand stamps or control marks of Danish makers are often found there."
+    },
+    {
+      "check": "Look at the feet from below",
+      "why": "Original feet and screw plates help to spot copies."
+    }
+  ],
+  "condition": {
+    "grade": "worn",
+    "issues": [
+      "Water rings on the top",
+      "Scratches on the left door",
+      "Veneer slightly chipped at one corner"
+    ],
+    "original_finish": "intact",
+    "summary": "Used with clear marks, but sturdy; the surface is original oiled finish."
+  },
+  "value": {
+    "as_is": {
+      "low": 180,
+      "typical": 260,
+      "high": 340,
+      "currency": "EUR"
+    },
+    "refreshed": {
+      "low": 300,
+      "typical": 400,
+      "high": 520,
+      "currency": "EUR"
+    },
+    "restored": {
+      "low": 360,
+      "typical": 480,
+      "high": 620,
+      "currency": "EUR"
+    },
+    "dealer_asking": {
+      "low": 690,
+      "typical": 890,
+      "high": 1190,
+      "currency": "EUR"
+    }
+  },
+  "value_confidence": "medium",
+  "value_reason": "Comparable teak sideboards without a maker usually sell privately for 200 to 450 euros, depending on condition.",
+  "work": [
+    {
+      "task": "Clean and refresh with teak oil",
+      "level": "refresh",
+      "diy_cost_low": 15,
+      "diy_cost_high": 30,
+      "pro_cost_low": 80,
+      "pro_cost_high": 150,
+      "diy_hours": 3,
+      "skill": "easy"
+    },
+    {
+      "task": "Treat water rings with fine non-woven pad",
+      "level": "refresh",
+      "diy_cost_low": 5,
+      "diy_cost_high": 15,
+      "pro_cost_low": 50,
+      "pro_cost_high": 100,
+      "diy_hours": 1,
+      "skill": "medium"
+    },
+    {
+      "task": "Repair the chipped veneer corner",
+      "level": "restore",
+      "diy_cost_low": 20,
+      "diy_cost_high": 40,
+      "pro_cost_low": 90,
+      "pro_cost_high": 180,
+      "diy_hours": 2,
+      "skill": "hard"
+    }
+  ],
+  "keep_original_finish": false,
+  "work_warning": "The teak veneer is thin: do not use a power sander.",
+  "channels": [
+    {
+      "channel": "kleinanzeigen",
+      "low": 200,
+      "typical": 280,
+      "high": 360,
+      "sell_days": 14,
+      "note": "Most buyers looking for vintage furniture to collect search here."
+    },
+    {
+      "channel": "ebay",
+      "low": 180,
+      "typical": 260,
+      "high": 380,
+      "sell_days": 21,
+      "note": "Only worthwhile with pickup or freight forwarding."
+    },
+    {
+      "channel": "auction",
+      "low": 150,
+      "typical": 250,
+      "high": 350,
+      "sell_days": 60,
+      "note": "Hardly worth an auction house without a maker."
+    },
+    {
+      "channel": "dealer",
+      "low": 100,
+      "typical": 150,
+      "high": 200,
+      "sell_days": 2,
+      "note": "Quick and effortless, but clearly less."
+    }
+  ],
+  "best_channel": "kleinanzeigen",
+  "transport": "pickup_only",
+  "listing": {
+    "title": "Teak sideboard 60s, Scandinavian style",
+    "description": "Sideboard in teak veneer in Scandinavian style, probably 1960s. Two doors, three drawers, recessed handle strips. Signs of use: water rings on top, scratches on the left door, one veneer corner slightly chipped. Sturdy, all drawers run well.",
+    "keywords": [
+      "Teak",
+      "Sideboard",
+      "Mid Century",
+      "Vintage",
+      "60s"
+    ]
+  },
+  "search_query": "teak sideboard 60s",
+  "appraiser_advised": false,
+  "note": "",
+  "wood": {
+    "name": "Teak, veneered",
+    "confidence": "medium",
+    "reason": "Warm, golden-brown grain with fine pores; a thin veneer layer is visible at the edge."
+  }
+}

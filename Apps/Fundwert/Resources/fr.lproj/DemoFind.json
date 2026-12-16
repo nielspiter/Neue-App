@@ -1,0 +1,117 @@
+{
+  "is_antique_or_art": true,
+  "object": {
+    "title": "Vase couvert dans le style du XVIIIe siècle, porcelaine",
+    "category": "porcelain_ceramics",
+    "material": "Porcelaine, peinture sur couverte avec dorure",
+    "maker": "",
+    "style": "Style Louis XVI",
+    "origin": ""
+  },
+  "period": {
+    "label": "vers 1870 à 1900",
+    "year_from": 1870,
+    "year_to": 1900,
+    "confidence": "medium"
+  },
+  "reproduction_risk": "medium",
+  "authenticity_signals": [
+    "La peinture du médaillon semble faite à la main, coups de pinceau fins",
+    "Dorure du pied légèrement frottée, cohérente avec l'usage",
+    "Sans marque sous la base, impossible de savoir s'il s'agit d'une production de manufacture ou d'une reproduction plus tardive"
+  ],
+  "marks": [],
+  "checklist": [
+    {
+      "id": "maker_mark",
+      "title": "Photographier la marque sous la base",
+      "where": "Dessous du pied, sous la glaçure ou peinte",
+      "why": "Seule la marque montre s'il s'agit d'une production de manufacture ou d'une reproduction plus tardive. Cela change beaucoup la valeur.",
+      "status": "not_visible"
+    },
+    {
+      "id": "hallmark",
+      "title": "Chercher un numéro en creux ou une marque de peintre",
+      "where": "Base à côté de la marque, estampé ou peint en petit",
+      "why": "Les numéros et signes aident à situer l'atelier et la décennie.",
+      "status": "not_visible"
+    },
+    {
+      "id": "damage",
+      "title": "Vérifier les éclats sur le bord du couvercle et les anses",
+      "where": "Bord du couvercle, anses ajourées, bord du pied",
+      "why": "De petits éclats ou des restaurations réduisent souvent la valeur d'un tiers.",
+      "status": "not_visible"
+    },
+    {
+      "id": "wear",
+      "title": "Vérifier l'usure du talon et de la dorure",
+      "where": "Bord inférieur et arêtes dorées",
+      "why": "Une usure régulière indique l'ancienneté, des arêtes dorées nettes plutôt une pièce récente.",
+      "status": "found"
+    }
+  ],
+  "condition": {
+    "grade": "good",
+    "damages": [
+      "Légère usure de la dorure au pied"
+    ],
+    "summary": "Bien conservé, couleurs vives, traces d'usage cohérentes avec l'âge."
+  },
+  "value": {
+    "low": 150,
+    "typical": 250,
+    "high": 400,
+    "currency": "EUR"
+  },
+  "appraisal": {
+    "recommended": false,
+    "reason": "Sans marque, une production de manufacture ne peut pas être prouvée. Si la base porte une ancienne marque de manufacture, une maison de ventes aux enchères vaut le détour.",
+    "expert": "auction_house"
+  },
+  "selling": {
+    "best_channel": "online_auction",
+    "note": "Les vases de ce type trouvent preneur aux enchères en ligne, nettement plus avec une marque lisible."
+  },
+  "care_tips": [
+    "Ne le mets pas au lave-vaisselle, cela abîme la peinture et l'or.",
+    "Ne colle et ne redore rien toi-même : cela fait baisser la valeur plus que le dommage."
+  ],
+  "search_query": "vase couvert porcelaine peinture putti turquoise or",
+  "note": "",
+  "identification": {
+    "confidence": "medium",
+    "reason": "Fond bleu turquoise, cadre doré autour d'une scène peinte avec putti et anses ajourées. Ces vases ont souvent été reproduits au XIXe siècle et aucune marque n'est visible, donc seulement probable."
+  },
+  "value_confidence": "medium",
+  "value_basis": "Vase décoratif dans le style du XVIIIe siècle sans marque visible, bien conservé ; d'après les ventes aux enchères et entre particuliers typiques en Allemagne.",
+  "dealer_price": {
+    "low": 400,
+    "high": 800
+  },
+  "period_reason": "La forme, le fond intense et la manière de peindre correspondent aux nombreuses reproductions de l'historicisme vers 1870 à 1900.",
+  "value_by_condition": {
+    "very_good": {
+      "low": 300,
+      "high": 600
+    },
+    "used": {
+      "low": 150,
+      "high": 400
+    },
+    "damaged": {
+      "low": 40,
+      "high": 100
+    }
+  },
+  "alternatives": [
+    {
+      "title": "Production de manufacture du XVIIIe siècle",
+      "why": "Le fond, la peinture et la dorure sont très fins ; seule une ancienne marque sous la base pourrait l'appuyer."
+    },
+    {
+      "title": "Vase décoratif moderne dans un style ancien",
+      "why": "Ces formes sont encore copiées aujourd'hui ; des arêtes dorées nettes iraient dans ce sens."
+    }
+  ]
+}

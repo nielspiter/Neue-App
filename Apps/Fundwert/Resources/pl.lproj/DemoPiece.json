@@ -1,0 +1,190 @@
+{
+  "is_furniture": true,
+  "photo_quality": "good",
+  "piece": {
+    "title": "Komoda z drewna tekowego, styl duński, lata 60.",
+    "kind": "Komoda",
+    "maker": "",
+    "designer": "",
+    "model": "",
+    "era": "lata 60.",
+    "decade_from": 1960,
+    "decade_to": 1969,
+    "era_confidence": "medium",
+    "era_reason": "maszynowo frezowane czopy, wkręty krzyżakowe i cienki fornir tekowy na płycie wiórowej pasują do tej epoki",
+    "style": "Wzornictwo skandynawskie",
+    "style_confidence": "high",
+    "origin": "prawdopodobnie Dania lub Niemcy",
+    "materials": [
+      "Fornir tekowy",
+      "Płyta wiórowa",
+      "Okucia mosiężne"
+    ]
+  },
+  "attribution": "in_the_style_of",
+  "attribution_confidence": "medium",
+  "attribution_reason": "Forma i uchwyty są typowo duńskie, ale nie widać ani etykiety, ani pieczęci wypalanej.",
+  "clues": [
+    {
+      "clue": "Równe, wąskie zaczepy jaskółczego ogona w szufladzie",
+      "place": "joints",
+      "points_to": "wykonane maszynowo, po około 1900",
+      "strength": "strong"
+    },
+    {
+      "clue": "Wkręty krzyżakowe w zawiasach",
+      "place": "hardware",
+      "points_to": "raczej po 1950",
+      "strength": "medium"
+    },
+    {
+      "clue": "Tylna ścianka z płyty pilśniowej, brak widocznej pieczęci",
+      "place": "underside",
+      "points_to": "meble seryjne, producent nieznany",
+      "strength": "medium"
+    },
+    {
+      "clue": "Wpuszczone listwy uchwytów z tekowego drewna",
+      "place": "overall",
+      "points_to": "typowe dla wzornictwa skandynawskiego lat 60.",
+      "strength": "weak"
+    }
+  ],
+  "missing_checks": [
+    {
+      "check": "Sfotografuj wnętrze górnej szuflady",
+      "why": "Często znajdują się tam pieczęcie wypalane lub znaki kontrolne duńskich producentów."
+    },
+    {
+      "check": "Obejrzyj nóżki od spodu",
+      "why": "Oryginalne nóżki i płytki z wkrętami pomagają rozpoznać podróbki."
+    }
+  ],
+  "condition": {
+    "grade": "worn",
+    "issues": [
+      "Ślady po wodzie na blacie",
+      "Rysy na lewych drzwiach",
+      "Fornir lekko wyszczerbiony na jednym rogu"
+    ],
+    "original_finish": "intact",
+    "summary": "Używana z wyraźnymi śladami, ale stabilna; powierzchnia jest oryginalnie olejowana."
+  },
+  "value": {
+    "as_is": {
+      "low": 180,
+      "typical": 260,
+      "high": 340,
+      "currency": "EUR"
+    },
+    "refreshed": {
+      "low": 300,
+      "typical": 400,
+      "high": 520,
+      "currency": "EUR"
+    },
+    "restored": {
+      "low": 360,
+      "typical": 480,
+      "high": 620,
+      "currency": "EUR"
+    },
+    "dealer_asking": {
+      "low": 690,
+      "typical": 890,
+      "high": 1190,
+      "currency": "EUR"
+    }
+  },
+  "value_confidence": "medium",
+  "value_reason": "Porównywalne komody tekowe bez producenta osiągają prywatnie zwykle 200 do 450 euro, zależnie od stanu.",
+  "work": [
+    {
+      "task": "Wyczyścić i odświeżyć olejem tekowym",
+      "level": "refresh",
+      "diy_cost_low": 15,
+      "diy_cost_high": 30,
+      "pro_cost_low": 80,
+      "pro_cost_high": 150,
+      "diy_hours": 3,
+      "skill": "easy"
+    },
+    {
+      "task": "Ślady po wodzie potraktować drobną włókniną ścierną",
+      "level": "refresh",
+      "diy_cost_low": 5,
+      "diy_cost_high": 15,
+      "pro_cost_low": 50,
+      "pro_cost_high": 100,
+      "diy_hours": 1,
+      "skill": "medium"
+    },
+    {
+      "task": "Uzupełnić wyszczerbiony róg forniru",
+      "level": "restore",
+      "diy_cost_low": 20,
+      "diy_cost_high": 40,
+      "pro_cost_low": 90,
+      "pro_cost_high": 180,
+      "diy_hours": 2,
+      "skill": "hard"
+    }
+  ],
+  "keep_original_finish": false,
+  "work_warning": "Fornir tekowy jest cienki: nie szlifować maszynowo.",
+  "channels": [
+    {
+      "channel": "kleinanzeigen",
+      "low": 200,
+      "typical": 280,
+      "high": 360,
+      "sell_days": 14,
+      "note": "Tu większość kupujących szuka mebli vintage do odbioru osobistego."
+    },
+    {
+      "channel": "ebay",
+      "low": 180,
+      "typical": 260,
+      "high": 380,
+      "sell_days": 21,
+      "note": "Sensowne tylko z odbiorem osobistym lub spedycją."
+    },
+    {
+      "channel": "auction",
+      "low": 150,
+      "typical": 250,
+      "high": 350,
+      "sell_days": 60,
+      "note": "Bez producenta dom aukcyjny prawie się nie opłaca."
+    },
+    {
+      "channel": "dealer",
+      "low": 100,
+      "typical": 150,
+      "high": 200,
+      "sell_days": 2,
+      "note": "Szybko i bez wysiłku, ale wyraźnie mniej."
+    }
+  ],
+  "best_channel": "kleinanzeigen",
+  "transport": "pickup_only",
+  "listing": {
+    "title": "Komoda tekowa lata 60., styl skandynawski",
+    "description": "Komoda z forniru tekowego w stylu skandynawskim, prawdopodobnie lata 60. Dwoje drzwi, trzy szuflady, wpuszczone listwy uchwytów. Ślady użytkowania: ślady po wodzie na blacie, rysy na lewych drzwiach, jeden róg forniru lekko wyszczerbiony. Stabilna, wszystkie szuflady chodzą dobrze.",
+    "keywords": [
+      "Teak",
+      "Komoda",
+      "Mid Century",
+      "Vintage",
+      "lata 60."
+    ]
+  },
+  "search_query": "komoda teak lata 60",
+  "appraiser_advised": false,
+  "note": "",
+  "wood": {
+    "name": "Teak, fornirowany",
+    "confidence": "medium",
+    "reason": "Ciepły, złotobrązowy rysunek słojów z drobnymi porami; na krawędzi widać cienką warstwę forniru."
+  }
+}

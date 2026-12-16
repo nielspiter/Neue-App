@@ -1,0 +1,117 @@
+{
+  "is_antique_or_art": true,
+  "object": {
+    "title": "Vaso con coperchio in stile Settecento, porcellana",
+    "category": "porcelain_ceramics",
+    "material": "Porcellana, pittura a smalto con dorature",
+    "maker": "",
+    "style": "Stile Luigi XVI",
+    "origin": ""
+  },
+  "period": {
+    "label": "intorno al 1870-1900",
+    "year_from": 1870,
+    "year_to": 1900,
+    "confidence": "medium"
+  },
+  "reproduction_risk": "medium",
+  "authenticity_signals": [
+    "La pittura nel medaglione sembra dipinta a mano, pennellate sottili",
+    "Doratura del piede leggermente sfregata, coerente con l'uso",
+    "Senza marchio sul fondo non si può chiarire se sia un lavoro di manifattura o una riproduzione successiva"
+  ],
+  "marks": [],
+  "checklist": [
+    {
+      "id": "maker_mark",
+      "title": "Fotografare il marchio sul fondo",
+      "where": "Parte inferiore del piede, sotto la vernice o dipinto",
+      "why": "Solo il marchio mostra se si tratta di un lavoro di manifattura o di una riproduzione successiva. Questo cambia molto il valore.",
+      "status": "not_visible"
+    },
+    {
+      "id": "hallmark",
+      "title": "Cercare un numero impresso o un segno del pittore",
+      "where": "Fondo accanto al marchio, impresso o dipinto in piccolo",
+      "why": "Numeri e segni aiutano a restringere laboratorio e decennio.",
+      "status": "not_visible"
+    },
+    {
+      "id": "damage",
+      "title": "Controllare sbeccature sul bordo del coperchio e sulle anse",
+      "where": "Bordo del coperchio, anse traforate, bordo del piede",
+      "why": "Piccole sbeccature o restauri spesso riducono il valore di un terzo.",
+      "status": "not_visible"
+    },
+    {
+      "id": "wear",
+      "title": "Controllare l'usura dell'anello di base e della doratura",
+      "where": "Bordo inferiore e spigoli dorati",
+      "why": "Un'usura uniforme indica l'età, spigoli dorati netti piuttosto un pezzo recente.",
+      "status": "found"
+    }
+  ],
+  "condition": {
+    "grade": "good",
+    "damages": [
+      "Leggera usura della doratura sul piede"
+    ],
+    "summary": "Ben conservato, colori intensi, segni d'uso adatti all'età."
+  },
+  "value": {
+    "low": 150,
+    "typical": 250,
+    "high": 400,
+    "currency": "EUR"
+  },
+  "appraisal": {
+    "recommended": false,
+    "reason": "Senza marchio un lavoro di manifattura non è dimostrabile. Se il fondo mostra un marchio antico di manifattura, vale la pena rivolgersi a una casa d'aste.",
+    "expert": "auction_house"
+  },
+  "selling": {
+    "best_channel": "online_auction",
+    "note": "I vasi di questo tipo trovano acquirenti nelle aste online, molto di più con un marchio leggibile."
+  },
+  "care_tips": [
+    "Non metterlo in lavastoviglie, rovina la pittura e l'oro.",
+    "Non incollare né ridorare nulla da solo: questo abbassa il valore più del danno."
+  ],
+  "search_query": "vaso porcellana con coperchio pittura putti turchese oro",
+  "note": "",
+  "identification": {
+    "confidence": "medium",
+    "reason": "Fondo azzurro turchese, cornice dorata intorno a una scena dipinta con putti e anse traforate. Vasi simili furono spesso riprodotti nell'Ottocento e non si vede alcun marchio, perciò è solo probabile."
+  },
+  "value_confidence": "medium",
+  "value_basis": "Vaso decorativo in stile Settecento senza marchio visibile, ben conservato; in base a vendite tipiche in asta e tra privati in Germania.",
+  "dealer_price": {
+    "low": 400,
+    "high": 800
+  },
+  "period_reason": "Forma, fondo intenso e modo di dipingere corrispondono alle molte riproduzioni dello storicismo intorno al 1870-1900.",
+  "value_by_condition": {
+    "very_good": {
+      "low": 300,
+      "high": 600
+    },
+    "used": {
+      "low": 150,
+      "high": 400
+    },
+    "damaged": {
+      "low": 40,
+      "high": 100
+    }
+  },
+  "alternatives": [
+    {
+      "title": "Lavoro di manifattura del Settecento",
+      "why": "Fondo, pittura e doratura sono molto fini; solo un marchio antico sul fondo potrebbe confermarlo."
+    },
+    {
+      "title": "Vaso decorativo moderno in stile antico",
+      "why": "Forme simili vengono copiate ancora oggi; spigoli dorati netti lo suggerirebbero."
+    }
+  ]
+}

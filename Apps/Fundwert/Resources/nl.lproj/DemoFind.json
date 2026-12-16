@@ -1,0 +1,117 @@
+{
+  "is_antique_or_art": true,
+  "object": {
+    "title": "Dekselvaas in 18e-eeuwse stijl, porselein",
+    "category": "porcelain_ceramics",
+    "material": "Porselein, overglazuurschilderwerk met verguldsel",
+    "maker": "",
+    "style": "Louis-seize-stijl",
+    "origin": ""
+  },
+  "period": {
+    "label": "rond 1870 tot 1900",
+    "year_from": 1870,
+    "year_to": 1900,
+    "confidence": "medium"
+  },
+  "reproduction_risk": "medium",
+  "authenticity_signals": [
+    "Het schilderwerk in het medaillon lijkt met de hand geschilderd, fijne penseelstreken",
+    "Verguldsel aan de voet licht afgewreven, past bij gebruik",
+    "Zonder merk op de bodem is niet vast te stellen of het manufactuurwerk of een latere nabootsing is"
+  ],
+  "marks": [],
+  "checklist": [
+    {
+      "id": "maker_mark",
+      "title": "Fotografeer het merk op de bodem",
+      "where": "Onderkant van de voet, onder het glazuur of opgeschilderd",
+      "why": "Alleen het merk toont of het manufactuurwerk of een latere nabootsing is. Dat verandert de waarde sterk.",
+      "status": "not_visible"
+    },
+    {
+      "id": "hallmark",
+      "title": "Zoek een ingeperst nummer of schilderteken",
+      "where": "Bodem naast het merk, ingeperst of klein geschilderd",
+      "why": "Nummers en tekens helpen om werkplaats en decennium af te bakenen.",
+      "status": "not_visible"
+    },
+    {
+      "id": "damage",
+      "title": "Controleer de deksel- en handvatrand op chips",
+      "where": "Deksel rand, opengewerkte handvatten, voetrand",
+      "why": "Kleine chips of restauraties verlagen de waarde vaak met een derde.",
+      "status": "not_visible"
+    },
+    {
+      "id": "wear",
+      "title": "Controleer de standring en het verguldsel op slijtage",
+      "where": "Onderrand en gouden randen",
+      "why": "Gelijkmatige slijtage wijst op ouderdom, scherpe gouden randen eerder op nieuwere waar.",
+      "status": "found"
+    }
+  ],
+  "condition": {
+    "grade": "good",
+    "damages": [
+      "Lichte slijtage van het verguldsel aan de voet"
+    ],
+    "summary": "Goed bewaard, kleuren krachtig, gebruikssporen passend bij de leeftijd."
+  },
+  "value": {
+    "low": 150,
+    "typical": 250,
+    "high": 400,
+    "currency": "EUR"
+  },
+  "appraisal": {
+    "recommended": false,
+    "reason": "Zonder merk is manufactuurwerk niet te bewijzen. Toont de bodem een oud manufactuurmerk, dan loont een veilinghuis.",
+    "expert": "auction_house"
+  },
+  "selling": {
+    "best_channel": "online_auction",
+    "note": "Vazen van dit soort vinden kopers op online veilingen, met een leesbaar merk duidelijk meer."
+  },
+  "care_tips": [
+    "Niet in de vaatwasser doen, dat tast schilderwerk en goud aan.",
+    "Plak of vergul zelf niets: dat verlaagt de waarde meer dan de schade."
+  ],
+  "search_query": "porselein dekselvaas putti schilderwerk turquoise goud",
+  "note": "",
+  "identification": {
+    "confidence": "medium",
+    "reason": "Turkooisblauwe ondergrond, gouden lijst rond een geschilderd puttitafereel en opengewerkte handvatten. Zulke vazen werden in de 19e eeuw vaak nagemaakt en er is geen merk te zien, daarom alleen waarschijnlijk."
+  },
+  "value_confidence": "medium",
+  "value_basis": "Decoratieve vaas in 18e-eeuwse stijl zonder zichtbaar merk, goed bewaard; op basis van typische veiling- en particuliere verkopen in Duitsland.",
+  "dealer_price": {
+    "low": 400,
+    "high": 800
+  },
+  "period_reason": "Vorm, krachtige ondergrond en schildertrant passen bij de vele nabootsingen van het historisme rond 1870 tot 1900.",
+  "value_by_condition": {
+    "very_good": {
+      "low": 300,
+      "high": 600
+    },
+    "used": {
+      "low": 150,
+      "high": 400
+    },
+    "damaged": {
+      "low": 40,
+      "high": 100
+    }
+  },
+  "alternatives": [
+    {
+      "title": "Manufactuurwerk uit de 18e eeuw",
+      "why": "Ondergrond, schilderwerk en verguldsel zijn heel fijn; dat kan alleen een oud merk op de bodem onderbouwen."
+    },
+    {
+      "title": "Moderne decoratieve vaas in oude stijl",
+      "why": "Zulke vormen worden tot vandaag nagemaakt; scherpe gouden randen zouden daarop wijzen."
+    }
+  ]
+}

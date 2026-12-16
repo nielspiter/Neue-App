@@ -1,0 +1,190 @@
+{
+  "is_furniture": true,
+  "photo_quality": "good",
+  "piece": {
+    "title": "Teakhouten dressoir, Deense stijl, jaren 60",
+    "kind": "Dressoir",
+    "maker": "",
+    "designer": "",
+    "model": "",
+    "era": "jaren 60",
+    "decade_from": 1960,
+    "decade_to": 1969,
+    "era_confidence": "medium",
+    "era_reason": "machinaal gefreesde zwaluwstaarten, kruiskopschroeven en dun teakfineer op spaanplaat passen bij deze tijd",
+    "style": "Scandinavisch design",
+    "style_confidence": "high",
+    "origin": "waarschijnlijk Denemarken of Duitsland",
+    "materials": [
+      "Teakfineer",
+      "Spaanplaat",
+      "Messing beslag"
+    ]
+  },
+  "attribution": "in_the_style_of",
+  "attribution_confidence": "medium",
+  "attribution_reason": "Vorm en grepen zijn typisch Deens, maar er is geen etiket en geen brandmerk te zien.",
+  "clues": [
+    {
+      "clue": "Gelijkmatige, smalle zwaluwstaartverbindingen aan de lade",
+      "place": "joints",
+      "points_to": "machinaal gemaakt, na ongeveer 1900",
+      "strength": "strong"
+    },
+    {
+      "clue": "Kruiskopschroeven aan de scharnieren",
+      "place": "hardware",
+      "points_to": "eerder na 1950",
+      "strength": "medium"
+    },
+    {
+      "clue": "Achterwand van hardboard, geen stempel zichtbaar",
+      "place": "underside",
+      "points_to": "serie meubel, fabrikant onbekend",
+      "strength": "medium"
+    },
+    {
+      "clue": "Verzonken greeplijsten van teak",
+      "place": "overall",
+      "points_to": "typisch voor Scandinavisch design uit de jaren 60",
+      "strength": "weak"
+    }
+  ],
+  "missing_checks": [
+    {
+      "check": "Fotografeer de binnenkant van de bovenste lade",
+      "why": "Daar zitten vaak brandmerken of controlemerken van Deense fabrikanten."
+    },
+    {
+      "check": "Bekijk de poten van onderen",
+      "why": "Originele poten en schroefplaten helpen om namaak te herkennen."
+    }
+  ],
+  "condition": {
+    "grade": "worn",
+    "issues": [
+      "Waterringen op het blad",
+      "Krassen op de linkerdeur",
+      "Fineer aan een hoek licht beschadigd"
+    ],
+    "original_finish": "intact",
+    "summary": "Gebruikt met duidelijke sporen, maar stevig; het oppervlak is de originele geoliede afwerking."
+  },
+  "value": {
+    "as_is": {
+      "low": 180,
+      "typical": 260,
+      "high": 340,
+      "currency": "EUR"
+    },
+    "refreshed": {
+      "low": 300,
+      "typical": 400,
+      "high": 520,
+      "currency": "EUR"
+    },
+    "restored": {
+      "low": 360,
+      "typical": 480,
+      "high": 620,
+      "currency": "EUR"
+    },
+    "dealer_asking": {
+      "low": 690,
+      "typical": 890,
+      "high": 1190,
+      "currency": "EUR"
+    }
+  },
+  "value_confidence": "medium",
+  "value_reason": "Vergelijkbare teakhouten dressoirs zonder fabrikant brengen particulier meestal 200 tot 450 euro op, afhankelijk van de staat.",
+  "work": [
+    {
+      "task": "Reinigen en opfrissen met teakolie",
+      "level": "refresh",
+      "diy_cost_low": 15,
+      "diy_cost_high": 30,
+      "pro_cost_low": 80,
+      "pro_cost_high": 150,
+      "diy_hours": 3,
+      "skill": "easy"
+    },
+    {
+      "task": "Waterringen behandelen met fijn schuurvlies",
+      "level": "refresh",
+      "diy_cost_low": 5,
+      "diy_cost_high": 15,
+      "pro_cost_low": 50,
+      "pro_cost_high": 100,
+      "diy_hours": 1,
+      "skill": "medium"
+    },
+    {
+      "task": "Beschadigde fineerhoek bijwerken",
+      "level": "restore",
+      "diy_cost_low": 20,
+      "diy_cost_high": 40,
+      "pro_cost_low": 90,
+      "pro_cost_high": 180,
+      "diy_hours": 2,
+      "skill": "hard"
+    }
+  ],
+  "keep_original_finish": false,
+  "work_warning": "Het teakfineer is dun: niet machinaal schuren.",
+  "channels": [
+    {
+      "channel": "kleinanzeigen",
+      "low": 200,
+      "typical": 280,
+      "high": 360,
+      "sell_days": 14,
+      "note": "Hier zoeken de meeste kopers naar vintage meubels om op te halen."
+    },
+    {
+      "channel": "ebay",
+      "low": 180,
+      "typical": 260,
+      "high": 380,
+      "sell_days": 21,
+      "note": "Alleen zinvol met ophalen of expeditie."
+    },
+    {
+      "channel": "auction",
+      "low": 150,
+      "typical": 250,
+      "high": 350,
+      "sell_days": 60,
+      "note": "Zonder fabrikant loont een veilinghuis nauwelijks."
+    },
+    {
+      "channel": "dealer",
+      "low": 100,
+      "typical": 150,
+      "high": 200,
+      "sell_days": 2,
+      "note": "Snel en zonder moeite, maar duidelijk minder."
+    }
+  ],
+  "best_channel": "kleinanzeigen",
+  "transport": "pickup_only",
+  "listing": {
+    "title": "Teakhouten dressoir jaren 60, Scandinavische stijl",
+    "description": "Dressoir van teakfineer in Scandinavische stijl, waarschijnlijk jaren 60. Twee deuren, drie lades, verzonken greeplijsten. Gebruikssporen: waterringen op het blad, krassen op de linkerdeur, een fineerhoek licht beschadigd. Stevig, alle lades lopen goed.",
+    "keywords": [
+      "Teak",
+      "Dressoir",
+      "Mid Century",
+      "Vintage",
+      "jaren 60"
+    ]
+  },
+  "search_query": "teak dressoir jaren 60",
+  "appraiser_advised": false,
+  "note": "",
+  "wood": {
+    "name": "Teak, gefineerd",
+    "confidence": "medium",
+    "reason": "Warme, goudbruine nerf met fijne poriën; aan de rand is een dunne fineerlaag te zien."
+  }
+}

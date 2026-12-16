@@ -1,0 +1,190 @@
+{
+  "is_furniture": true,
+  "photo_quality": "good",
+  "piece": {
+    "title": "Aparador de teca, estilo dinamarquês, anos 60",
+    "kind": "Aparador",
+    "maker": "",
+    "designer": "",
+    "model": "",
+    "era": "anos 60",
+    "decade_from": 1960,
+    "decade_to": 1969,
+    "era_confidence": "medium",
+    "era_reason": "as cavilhas em cauda de andorinha fresadas à máquina, os parafusos de cruz e a folha fina de teca sobre aglomerado combinam com esta época",
+    "style": "Design escandinavo",
+    "style_confidence": "high",
+    "origin": "provavelmente Dinamarca ou Alemanha",
+    "materials": [
+      "Folha de teca",
+      "Aglomerado",
+      "Ferragens de latão"
+    ]
+  },
+  "attribution": "in_the_style_of",
+  "attribution_confidence": "medium",
+  "attribution_reason": "A forma e os puxadores são típicos dinamarqueses, mas não se vê etiqueta nem marca a fogo.",
+  "clues": [
+    {
+      "clue": "Cavilhas em cauda de andorinha regulares e estreitas na gaveta",
+      "place": "joints",
+      "points_to": "fabrico à máquina, depois de cerca de 1900",
+      "strength": "strong"
+    },
+    {
+      "clue": "Parafusos de cruz nas dobradiças",
+      "place": "hardware",
+      "points_to": "mais provavelmente depois de 1950",
+      "strength": "medium"
+    },
+    {
+      "clue": "Painel traseiro em aglomerado de fibras, sem carimbo visível",
+      "place": "underside",
+      "points_to": "móvel de série, fabricante desconhecido",
+      "strength": "medium"
+    },
+    {
+      "clue": "Puxadores embutidos em teca",
+      "place": "overall",
+      "points_to": "típico do design escandinavo dos anos 60",
+      "strength": "weak"
+    }
+  ],
+  "missing_checks": [
+    {
+      "check": "Fotografar o interior da gaveta de cima",
+      "why": "Aí encontram-se muitas vezes marcas a fogo ou selos de controlo de fabricantes dinamarqueses."
+    },
+    {
+      "check": "Ver os pés por baixo",
+      "why": "Pés originais e placas aparafusadas ajudam a reconhecer imitações."
+    }
+  ],
+  "condition": {
+    "grade": "worn",
+    "issues": [
+      "Marcas de água no tampo",
+      "Riscos na porta esquerda",
+      "Folha ligeiramente lascada num canto"
+    ],
+    "original_finish": "intact",
+    "summary": "Usado com marcas visíveis, mas estável; a superfície é o acabamento original a óleo."
+  },
+  "value": {
+    "as_is": {
+      "low": 180,
+      "typical": 260,
+      "high": 340,
+      "currency": "EUR"
+    },
+    "refreshed": {
+      "low": 300,
+      "typical": 400,
+      "high": 520,
+      "currency": "EUR"
+    },
+    "restored": {
+      "low": 360,
+      "typical": 480,
+      "high": 620,
+      "currency": "EUR"
+    },
+    "dealer_asking": {
+      "low": 690,
+      "typical": 890,
+      "high": 1190,
+      "currency": "EUR"
+    }
+  },
+  "value_confidence": "medium",
+  "value_reason": "Aparadores de teca comparáveis sem fabricante vendem-se geralmente entre particulares por 200 a 450 euros, consoante o estado.",
+  "work": [
+    {
+      "task": "Limpar e retocar com óleo de teca",
+      "level": "refresh",
+      "diy_cost_low": 15,
+      "diy_cost_high": 30,
+      "pro_cost_low": 80,
+      "pro_cost_high": 150,
+      "diy_hours": 3,
+      "skill": "easy"
+    },
+    {
+      "task": "Tratar as marcas de água com uma esponja fina",
+      "level": "refresh",
+      "diy_cost_low": 5,
+      "diy_cost_high": 15,
+      "pro_cost_low": 50,
+      "pro_cost_high": 100,
+      "diy_hours": 1,
+      "skill": "medium"
+    },
+    {
+      "task": "Completar o canto de folha lascado",
+      "level": "restore",
+      "diy_cost_low": 20,
+      "diy_cost_high": 40,
+      "pro_cost_low": 90,
+      "pro_cost_high": 180,
+      "diy_hours": 2,
+      "skill": "hard"
+    }
+  ],
+  "keep_original_finish": false,
+  "work_warning": "A folha de teca é fina: não lixar à máquina.",
+  "channels": [
+    {
+      "channel": "kleinanzeigen",
+      "low": 200,
+      "typical": 280,
+      "high": 360,
+      "sell_days": 14,
+      "note": "É aqui que a maioria dos compradores procura móveis vintage para levantar pessoalmente."
+    },
+    {
+      "channel": "ebay",
+      "low": 180,
+      "typical": 260,
+      "high": 380,
+      "sell_days": 21,
+      "note": "Só faz sentido com levantamento pessoal ou transportadora."
+    },
+    {
+      "channel": "auction",
+      "low": 150,
+      "typical": 250,
+      "high": 350,
+      "sell_days": 60,
+      "note": "Sem fabricante, uma casa de leilões quase não compensa."
+    },
+    {
+      "channel": "dealer",
+      "low": 100,
+      "typical": 150,
+      "high": 200,
+      "sell_days": 2,
+      "note": "Rápido e sem esforço, mas bastante menos."
+    }
+  ],
+  "best_channel": "kleinanzeigen",
+  "transport": "pickup_only",
+  "listing": {
+    "title": "Aparador de teca anos 60, estilo escandinavo",
+    "description": "Aparador em folha de teca em estilo escandinavo, provavelmente anos 60. Duas portas, três gavetas, puxadores embutidos. Marcas de uso: marcas de água no tampo, riscos na porta esquerda, um canto da folha ligeiramente lascado. Estável, todas as gavetas correm bem.",
+    "keywords": [
+      "Teca",
+      "Aparador",
+      "Mid Century",
+      "Vintage",
+      "anos 60"
+    ]
+  },
+  "search_query": "aparador teca anos 60",
+  "appraiser_advised": false,
+  "note": "",
+  "wood": {
+    "name": "Teca, folheada",
+    "confidence": "medium",
+    "reason": "Veio quente castanho-dourado com poros finos; na aresta vê-se uma camada fina de folha."
+  }
+}

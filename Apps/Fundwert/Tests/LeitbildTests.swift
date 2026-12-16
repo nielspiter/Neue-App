@@ -46,4 +46,16 @@ final class LeitbildTests: XCTestCase {
             }
         }
     }
+
+    /// Beispieldaten je Sprache (für Bildschirmfotos): Datei vorhanden und als Ergebnis lesbar.
+    func testDemoDataPerLanguageDecodes() throws {
+        for option in FundLanguage.options {
+            UserDefaults.standard.set(option.id, forKey: FundLanguage.key)
+            let find = try XCTUnwrap(FundLanguage.resource("DemoFind", "json"), option.id)
+            XCTAssertTrue(find.path.contains("\(option.id).lproj"), "\(option.id): \(find.path)")
+            XCTAssertNoThrow(try JSONDecoder().decode(AntiqueAnalysis.self, from: Data(contentsOf: find)), option.id)
+            let piece = try XCTUnwrap(FundLanguage.resource("DemoPiece", "json"), option.id)
+            XCTAssertNoThrow(try JSONDecoder().decode(FurnitureAppraisal.self, from: Data(contentsOf: piece)), option.id)
+        }
+    }
 }
