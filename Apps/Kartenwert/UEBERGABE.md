@@ -15,6 +15,10 @@
   Kamera auf jedem Reiter, Diagramm grau + aktueller Balken Akzent, Start-Aktionskarte). **Prüflauf 49832644764 viermal ohne Start abgebrochen**
   (macOS-Aufträge werden repo-weit nach 20–80 min abgebrochen, gemeldet). Nächste Runde: erneut `rerun-failed-jobs`, bei Grün TestFlight.
   Entwurfs-Frage `kartenwert-entwuerfe-v2.json` (Bilder ist4) liegt auf cznay1. Offen: Ausgabe-Frage neu (Blindtest 4 Nr. 2), Astra.
+- 16.12. ca. 20:00 Wien: Prüflauf 49832644764 (Runde 4) im 5. Versuch **grün**. Ausgabe-Frage neu (Commit e9e019bb: Foto zuerst, eine Frage mit
+  Ja/Nein/Weiß nicht, `EditionQuiz`, Rest erst nach Bestätigung; unbestätigte Stücke nicht mehr direkt in die Sammlung), Prüflauf 49871751424 **grün**
+  (2. Versuch). TestFlight für diesen Stand gestartet. Nächste Schritte: Nachbau `ist5` + Blindtest Runde 5, Entwurfs-Frage-Bilder auf ist5,
+  Bildschirmfotos in 8 Sprachen, Astra nachholen.
 - Frühere nächste Schritte: (1) Nachbau `ist4` + Blindtest Runde 4 (offen aus Runde 3: echte Kartenbilder in Listen, Ausgabe-Frage, Profil, Ordner-Kacheln),
   (2) Entwurfs-Frage `koordination/projektseite/fragen/kartenwert-entwuerfe-v2.json`, (3) Astra nachholen, sobald Guthaben da ist.
 
