@@ -6,7 +6,8 @@
 - Abweichungen: Aufnahme ohne Sprecherspur (Recorder trennt keine Stimmen) → Pegel + „n Stellen markiert“; „…“-Menü für Verwerfen; Ordner umbenennen neu.
 - TestFlight 49784825109 erneut „Error Downloading App Information“ → App-Eintrag fehlt weiter (Frage mitschrift-appstore-eintrag).
 - Astra-Läufe (gegenlesen.yml) zuletzt rot; frage-design-wortlaut-4 noch offen.
-- Nächstes: App-Store-Texte/Bildschirmfotos in 8 Sprachen, Name Fonotinta (Markenprüfung) in App einsetzen, sobald freigegeben.
+- 16.12. ~17:25: Store-Texte 8 Sprachen (`docs/store-texte.md`). Store-Fotos (`screenshots.txt`, store-<sprache>-1..5) nach Fix c4cc9895 (Beispieldaten je Sprache, Suche „Brandt“, keine Freigrenze-Zeile) neu: Lauf 49818416492 auf 1 Mac nach 75 min abgebrochen → neu mit 3 Macs: 49844786119 (`teile=3`). Fotos danach prüfen.
+- Nächstes: Store-Fotos prüfen, Name Fonotinta (Markenprüfung) in App einsetzen, sobald freigegeben.
 
 ## Teil 3 (Wecker, 15.12. ~02:45 Wien) – Nachtrag, weil Teil 4 im Nutzungslimit ist (kein eigener Wecker)
 - Astra R3 + Logo R1 ausgewertet (`entwuerfe/abstimmung.md` unten): **Einigung für alle 7 Bildschirme**, **Suche jetzt v2** (statt v5); **Logo C „Tintentropfen“** gemeinsam.

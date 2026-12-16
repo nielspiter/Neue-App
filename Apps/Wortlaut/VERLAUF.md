@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis.
 
+- 16.12. 17:25 · Konto 1 · Wecker Steuerung · Store-Fotos: erster Lauf an Zeitgrenze (1 Mac, 41 Bilder) gescheitert, neu auf 3 Macs (Lauf 49844786119).
 - 16.12. 12:50 · Konto 1 · Auftrag Steuerung 11:00: „Ihr seid ab sofort besitzer eurer App“ · Aufnahme/Abschrift/Ordner nach v10, Prüflauf grün; TestFlight wartet auf App-Eintrag.
 
 - 15.12. 07:40 · Konto 2 (Teil 3, Wecker) · Stündlicher Wecker · Ich-Bildschirm nach Astra verbessert (Vertrauenssatz, Löschen abgesetzt und rot), Astra-Runde 4 zur Farbe „Kopiertinte“ eingereiht; Prüflauf gestartet.
