@@ -221,5 +221,21 @@ final class BillingStoreTests: XCTestCase {
         let logoOnly = DocumentPDF.decorate(base, logo: image, photos: [], signature: nil, doc: doc)
         XCTAssertEqual(try XCTUnwrap(CGPDFDocument(CGDataProvider(data: logoOnly as CFData)!)).numberOfPages, basePages)
     }
-}
 
+    func testSentNumberIsNeverReusedAfterDelete() {
+        let store = BillingStore(fileURL: nil)
+        var first = store.draft(.invoice, date: date(2026, 12, 1))
+        first.items = [LineItem(title: "Anfahrt", unitPriceCents: 3_500)]
+        store.save(first)
+        store.markSent(first.id, date: date(2026, 12, 1))
+        store.delete(first.id)
+        let next = store.nextNumber(for: .invoice, date: date(2026, 12, 2))
+        XCTAssertNotEqual(next, first.number)
+    }
+
+    func testBillingDataLoadsOlderFileWithoutUsedNumbers() throws {
+        let json = #"{"documents":[],"customers":[],"articles":[]}"#
+        let data = try JSONDecoder().decode(BillingData.self, from: Data(json.utf8))
+        XCTAssertTrue(data.usedNumbers.isEmpty)
+    }
+}

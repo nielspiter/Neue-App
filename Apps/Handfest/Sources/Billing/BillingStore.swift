@@ -19,6 +19,23 @@ struct BillingData: Codable, Sendable {
     var customers: [Customer] = []
     var articles: [Article] = []
     var company = Company()
+    /// Nummern, die schon gesendet wurden. Sie werden nie wieder vergeben, auch wenn das Dokument gelöscht wird
+    /// (fortlaufende Nummern ohne Doppel; Klage über das Leitbild in Video V20).
+    var usedNumbers: [String] = []
+}
+
+extension BillingData {
+    private enum CodingKeys: String, CodingKey { case documents, customers, articles, company, usedNumbers }
+
+    /// Ältere gespeicherte Daten ohne `usedNumbers` laden weiter.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        documents = try c.decodeIfPresent([BillingDocument].self, forKey: .documents) ?? []
+        customers = try c.decodeIfPresent([Customer].self, forKey: .customers) ?? []
+        articles = try c.decodeIfPresent([Article].self, forKey: .articles) ?? []
+        company = try c.decodeIfPresent(Company.self, forKey: .company) ?? Company()
+        usedNumbers = try c.decodeIfPresent([String].self, forKey: .usedNumbers) ?? []
+    }
 }
 
 /// Speicher für Angebote, Rechnungen, Kunden, Artikel und Firmendaten.
@@ -94,7 +111,7 @@ final class BillingStore {
     func nextNumber(for kind: DocumentKind, date: Date = .now) -> String {
         let prefix = BillingStore.prefix(for: kind)
         let year = Calendar.current.component(.year, from: date)
-        return Numbering.next(prefix: prefix, year: year, existing: data.documents.map(\.number))
+        return Numbering.next(prefix: prefix, year: year, existing: data.documents.map(\.number) + data.usedNumbers)
     }
 
     // MARK: Anlegen
@@ -208,6 +225,8 @@ final class BillingStore {
         guard let index = data.documents.firstIndex(where: { $0.id == id }) else { return }
         data.documents[index].sentAt = date
         if data.documents[index].issuer == nil { data.documents[index].issuer = company }
+        let number = data.documents[index].number
+        if !data.usedNumbers.contains(number) { data.usedNumbers.append(number) }
         persist()
     }
 
