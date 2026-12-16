@@ -24,6 +24,8 @@ struct ProfileScreen: View {
     @State private var showManage = false
     @State private var confirmDelete = false
     @State private var restoreMessage: String?
+    /// Plan und Verlängerung des laufenden Abos, z. B. „Jährlich · verlängert sich am 23. Dezember 2027“.
+    @State private var subscriptionLine: String?
     @Environment(\.openURL) private var openURL
 
     private var finishedFacts: [NightFacts] { nights.filter { $0.wakeTime != nil }.map(\.facts) }
@@ -99,7 +101,13 @@ struct ProfileScreen: View {
                 .listRowBackground(Palette.ground)
                 Section {
                     if core.purchases.isPremium {
-                        Text(T("profile.sub.active")).foregroundStyle(Palette.mint)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("profile.sub.active")).foregroundStyle(Palette.mint)
+                            if let subscriptionLine {
+                                Text(subscriptionLine).font(.footnote).foregroundStyle(Palette.muted)
+                            }
+                        }
+                        .task { await loadSubscriptionLine() }
                     } else {
                         Button { core.isPaywallPresented = true } label: {
                             Label(T("profile.sub.get"), systemImage: "moon.stars")
@@ -221,5 +229,24 @@ struct ProfileScreen: View {
         try? context.save()
         Reminders.cancel(["nacht.reminder"])
         AlarmEngine.cancelBackup()
+    }
+
+    /// Liest aus StoreKit, welches Abo läuft und ob es sich verlängert (ehrliche Angabe statt nur „aktiv“).
+    private func loadSubscriptionLine() async {
+        for await result in Transaction.currentEntitlements {
+            guard case .verified(let transaction) = result,
+                  transaction.productType == .autoRenewable,
+                  let expires = transaction.expirationDate else { continue }
+            let plan = transaction.productID == core.purchases.config.yearlyID ? T("profile.sub.yearly") : T("profile.sub.monthly")
+            var renews = true
+            if let product = core.purchases.products.first(where: { $0.id == transaction.productID }),
+               let status = try? await product.subscription?.status.first,
+               case .verified(let info) = status.renewalInfo {
+                renews = info.willAutoRenew
+            }
+            let date = expires.local(date: .long, time: .omitted)
+            subscriptionLine = renews ? T("profile.sub.renews", plan, date) : T("profile.sub.ends", plan, date)
+            return
+        }
     }
 }
