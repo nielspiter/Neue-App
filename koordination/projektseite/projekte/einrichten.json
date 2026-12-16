@@ -1,855 +1,860 @@
 {
-  "name": "Einrichten mit KI",
-  "zustaendig": "1 App-Programmierung › Einrichten mit KI (Konto 2)",
-  "ampel": "gruen",
-  "fortschritt": 46,
-  "leitbild": "Home AI (HUBX); Abgleich AI Decor – KI Hausdesigner, DecAI",
-  "leitbild_info": {
-    "apple_login": "unklar",
-    "icloud": "unklar",
-    "web": "nein (nur iPhone/iPad laut Vergleichsseite)",
-    "weitere_geraete": "iPad",
-    "quellen": [
-      "https://apps.apple.com/us/app/home-ai-ai-interior-design/id6464476667",
-      "https://homeplannerapp.com/blog/which-ai-interior-design-app-is-best"
-    ],
-    "folge": "Keine Webversion beim Leitbild: kein 2. Schritt Web/iCloud nötig.",
-    "stand": "2026-12-14"
-  },
-  "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
-  "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
-  "stand": "Alle Bildschirme nach gemeinsamer Wahl Claude + Astra gebaut, 3 Bau-Läufe grün, Store-Fotos und Store-Texte (8 Sprachen) fertig; wartet auf App-Eintrag bei Apple für TestFlight.",
-  "stand_datum": "2026-12-15",
-  "soll_ist": "Soll steht, noch nichts gebaut.",
-  "naechstes": "3. Bau-Lauf (Profil-Umbau + ggf. Logo-Feinschliff aus Astra Runde 2); dann TestFlight-Vorbereitung (App-Eintrag bei Apple: Steuerung/Inhaber).",
-  "niels_muss": "Bei Gelegenheit: Ja oder Nein zu laufenden Kosten für Umgestaltungs-Bilder (Frage auf dieser Seite).",
-  "meilensteine": [
-    {
-      "titel": "Leitbild und Soll",
-      "soll": "Home AI erforscht, Soll mit eigenem Nutzen",
-      "ist": "fertig",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "schaetzung": false,
-      "niels": ""
-    },
-    {
-      "titel": "Entwurfsseite Platz 1–4",
-      "soll": "je Bildschirm 4 Entwürfe mit Rangliste",
-      "ist": "veröffentlicht",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "schaetzung": false,
-      "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
-    },
-    {
-      "titel": "Bau erster Stand",
-      "soll": "Werkzeuge, Kernablauf, Meine Räume, Fahrplan, 8 Sprachen",
-      "ist": "Kernablauf, Räume, Fahrplan, Profil, 8 Sprachen geschrieben; Prüflauf fehlt",
-      "status": "laeuft",
-      "datum": "2026-12-19",
-      "schaetzung": true,
-      "niels": ""
-    },
-    {
-      "titel": "Erste Testversion (TestFlight)",
-      "soll": "ein Prüflauf, Testversion auf Ihrem iPhone",
-      "ist": "",
-      "status": "offen",
-      "datum": "2026-12-22",
-      "schaetzung": true,
-      "niels": "Testen auf dem iPhone"
-    },
-    {
-      "titel": "Rückmeldung eingearbeitet",
-      "soll": "Ihre Punkte umgesetzt",
-      "ist": "",
-      "status": "offen",
-      "datum": "2026-12-29",
-      "schaetzung": true,
-      "niels": "Rückmeldung"
-    },
-    {
-      "titel": "Bild der Umgestaltung (Fassung 2)",
-      "soll": "Vorher/Nachher-Bild wie beim Leitbild",
-      "ist": "",
-      "status": "wartet",
-      "datum": "2027-01-05",
-      "schaetzung": true,
-      "niels": "Ja zu den Kosten je Bild"
-    },
-    {
-      "titel": "App-Store-Texte und Bilder in 8 Sprachen",
-      "soll": "Texte, Bildschirmfotos, Datenschutz",
-      "ist": "",
-      "status": "offen",
-      "datum": "2027-01-08",
-      "schaetzung": true,
-      "niels": ""
-    },
-    {
-      "titel": "Freigabe nach Messlatte",
-      "soll": "Freigaberegel erfüllt",
-      "ist": "",
-      "status": "offen",
-      "datum": "2027-01-13",
-      "schaetzung": true,
-      "niels": "Ihr Ja"
-    },
-    {
-      "titel": "Einreichen bei Apple",
-      "soll": "Prüfung durch Apple",
-      "ist": "",
-      "status": "offen",
-      "datum": "2027-01-15",
-      "schaetzung": true,
-      "niels": "Ihr Ja"
-    },
-    {
-      "titel": "Veröffentlichung im App Store",
-      "soll": "Endziel",
-      "ist": "",
-      "status": "offen",
-      "datum": "2027-01-22",
-      "schaetzung": true,
-      "niels": ""
-    }
-  ],
-  "aufgaben": [
-    {
-      "nr": 1,
-      "phase": "Leitbild",
-      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Branchenführer berichtigt: Home AI (HUBX, US 4,5 bei ca. 160.550 Bewertungen) statt AI Decor; Abgleich AI Decor, DecAI.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
-      "stunden": 1.5,
-      "stunden_ist": 1
-    },
-    {
-      "nr": 2,
-      "phase": "Leitbild",
-      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "App Store hier gesperrt; Beschreibung, Preise (3 Tage gratis, Woche 4,99–14,99 $, Jahr 19,99/39,99 $) aus Suchauszügen.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
-      "stunden": 1.5,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 3,
-      "phase": "Leitbild",
-      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Keine Hilfe-Seiten von HUBX gefunden; Funktionen aus Store-Auszügen und Vergleichsseiten.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
-      "stunden": 1.5,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 4,
-      "phase": "Leitbild",
-      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Gelobt: Ideen in Sekunden. Beklagt: Raum nicht wiederzuerkennen, Fenster ignoriert, Abbuchung trotz Testzeit, Wochenabo teuer.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
-      "stunden": 1.5,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 5,
-      "phase": "Leitbild",
-      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "7 Video-Links (Home AI, Vergleiche, DecAI, Remodel AI) an den Video-Chat.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/VIDEOS_AUFTRAG.md",
-      "stunden": 1.5,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 5.1,
-      "phase": "Leitbild",
-      "titel": "Video Home AI Review und Anleitung",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 5.2,
-      "phase": "Leitbild",
-      "titel": "Video Vergleich 6 Apps am echten Raum",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 5.3,
-      "phase": "Leitbild",
-      "titel": "Video 5 Werkzeuge im Test 2026",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 5.4,
-      "phase": "Leitbild",
-      "titel": "Video DecAI Review",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 5.5,
-      "phase": "Leitbild",
-      "titel": "Video Remodel AI im eigenen Haus",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 5.6,
-      "phase": "Leitbild",
-      "titel": "Video Home Design AI gegen Remodel AI",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 5.7,
-      "phase": "Leitbild",
-      "titel": "Video Überblick Einrichtungs-Apps 2026",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 6,
-      "phase": "Leitbild",
-      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Menü Werkzeuge·Erstellen·Entdecken·Profil, Assistent in 4 Schritten, 9 Stile, ca. 13 s Wartezeit; ins Leitbild übernommen.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
-      "stunden": 1.5,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 7,
-      "phase": "Leitbild",
-      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "10 Funktionen mit Quelle (Innen, Stile, Raumtypen, Außen, Garten, Ersetzen, Farbe/Boden, Galerie, Vorher/Nachher, Bezahlschranke).",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
-      "stunden": 1.5,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 8,
-      "phase": "Leitbild",
-      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "LEITBILD.md mit Menü/Ablauf vorläufig (Videos bestätigen).",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
-      "stunden": 1.5,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 9,
-      "phase": "Soll",
-      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Soll: alle Kernfunktionen übernommen, Bezahlschranke vor dem ersten Ergebnis und Wochenabo weggelassen; eigener Nutzen Raumtreue, Umsetzungsliste mit Preis, Budget-Regler, Fahrplan.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/SOLL.md",
-      "stunden": 1.5,
-      "stunden_ist": 1
-    },
-    {
-      "nr": 10,
-      "phase": "Soll",
-      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Variante: floating · bar · tiles · mittig · straightToScan · comparison · calm · none · stepper · filled · capsule, gradient · grouped · serif, bold (Abstand 9 von 15).",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/APP.md",
-      "stunden": 1.5,
-      "stunden_ist": 0.3
-    },
-    {
-      "nr": 11,
-      "phase": "Entwürfe",
-      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "8 Bildschirme × 2 Entwürfe (Satz A, dieser Chat).",
-      "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
-      "stunden": 2.5,
-      "stunden_ist": 1.5
-    },
-    {
-      "nr": 12,
-      "phase": "Entwürfe",
-      "titel": "Entwürfe Satz B von einem zweiten Modell",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "8 Bildschirme × 2 Entwürfe von einem zweiten Modell, unabhängig gezeichnet.",
-      "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
-      "stunden": 2.5,
-      "stunden_ist": 1
-    },
-    {
-      "nr": 13,
-      "phase": "Entwürfe",
-      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Rangliste Platz 1–4 je Bildschirm, Entwurfsseite veröffentlicht; Platz 1 meist Satz B.",
-      "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
-      "stunden": 2.5,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 13.1,
-      "phase": "Entwürfe",
-      "titel": "Entwurfsseite: Marke „Wie beim Marktführer (Home AI)“ und „Empfehlung“ je Bildschirm (Auftrag 14:40), Bau auf Empfehlung umstellen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Seite Fassung 2; Start-B2 und Ergebnis-A2 im Bau umgesetzt.",
-      "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
-      "stunden": 1,
-      "stunden_ist": 0.7
-    },
-    {
-      "nr": 13.2,
-      "phase": "Entwürfe",
-      "titel": "Entwurfsseite neu: Grunddesign wählen (5 Farbwelten, umschaltbar) und je Bildschirm 5 Varianten mit „So macht es der Marktführer“ (Aufträge 14:50/15:00); Bau mit beiden Empfehlungen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Fassung 3; Empfehlung Grunddesign „Pflaume & Rosé“; App-Farben, Symbol und Profil-Datenschutzkarte umgestellt.",
-      "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
-      "stunden": 2.5,
-      "stunden_ist": 1.5
-    },
-    {
-      "nr": 14,
-      "phase": "Entwürfe",
-      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-      "status": "laeuft",
-      "datum": "2026-12-16",
-      "ergebnis": "Gemeinsame Wahl aller Bildschirme abgeschlossen: Stil & Budget (Stoffregister), Meine Räume, Profil (V2) umgebaut; Start, Fahrplan (M), Ergebnis, Menüleiste bleiben.",
-      "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
-      "stunden": 2.5
-    },
-    {
-      "nr": 15,
-      "phase": "Bau",
-      "titel": "App-Ordner, Bauplan und Rezept anlegen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Apps/Wohnidee mit project.yml, Recipe.swift (Variante 9 von 15 Abstand), App-Symbol.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/Sources/Recipe.swift",
-      "stunden": 4,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 16,
-      "phase": "Bau",
-      "titel": "Menü und Startseite bauen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Schwebende Leiste Ideen · Meine Räume · Kamera · Fahrplan · Profil, Startseite mit 5 Werkzeugen.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/Sources/Views/IdeasView.swift",
-      "stunden": 4,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 17,
-      "phase": "Bau",
-      "titel": "Kernablauf bauen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Stil (16) + Budget → Kamera → Vorschlag mit „bleibt erhalten“, Farben, Preisliste; Proxy-Rezept interior mit 3 Tests.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/Sources/Views/ProposalView.swift",
-      "stunden": 4,
-      "stunden_ist": 1.5
-    },
-    {
-      "nr": 18,
-      "phase": "Bau",
-      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Meine Räume, Raum mit Fahrplan zum Abhaken und Nachher-Foto, Profil mit Sprachauswahl.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/Sources/Views/RoomsView.swift",
-      "stunden": 4,
-      "stunden_ist": 1.5
-    },
-    {
-      "nr": 19,
-      "phase": "Bau",
-      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Bezahlseite „Vergleich“ aus dem Kern: 3 Vorschläge gratis, Jahr/Monat, kein Wochenabo.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/Sources/Recipe.swift",
-      "stunden": 4,
-      "stunden_ist": 0.2
-    },
-    {
-      "nr": 20,
-      "phase": "Bau",
-      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App; Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "133 Texte in DE, EN, FR, ES, IT, PT, NL, PL; Sprachauswahl im Profil sofort wirksam; Datenblatt in APP.md.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/qa/strings_gen.py",
-      "stunden": 4,
-      "stunden_ist": 1
-    },
-    {
-      "phase": "Bau",
-      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Zweites Modell hat FR, ES, IT, PT, NL, PL gegengelesen: 71 Verbesserungen, Prüfung der Texte OK.",
-      "link": "",
-      "nr": 21,
-      "stunden": 4,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 22,
-      "phase": "Bau",
-      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Kern-Import 12 Dateien ohne Befund, Texte geprüft (check_strings OK), Proxy-Tests 95/95.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/",
-      "stunden": 4,
-      "stunden_ist": 0.3
-    },
-    {
-      "nr": 22.1,
-      "phase": "Bau",
-      "titel": "Fassung 2: Bild der Umgestaltung (Bild-Ausgang im Proxy als zentrale Aufgabe, Ihr Ja zu den Kosten je Bild)",
-      "status": "wartet",
-      "datum": "",
-      "ergebnis": "Frage einrichten-bildki auf der Projektseite",
-      "link": "",
-      "stunden": 6
-    },
-    {
-      "nr": 22.2,
-      "phase": "Bau",
-      "titel": "Proxy mit Rezept „interior“ veröffentlichen (über proxy.yml, Steuerung)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "Rezept und Tests auf dem Zweig fertig",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 22.3,
-      "phase": "Bau",
-      "titel": "App-Eintrag com.nielspiter.wohnidee in App Store Connect und Wohnidee in der CI-Liste (Steuerung)",
-      "status": "wartet",
-      "datum": "",
-      "ergebnis": "bei der Steuerung gemeldet",
-      "link": "",
-      "stunden": 0.5
-    },
-    {
-      "nr": 23,
-      "phase": "Test",
-      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-      "status": "erledigt",
-      "datum": "2026-12-15",
-      "ergebnis": "Prüflauf 49437807275 grün: Bau + Tests Wohnidee (Etapio) bestanden.",
-      "link": "",
-      "stunden": 2
-    },
-    {
-      "nr": 24,
-      "phase": "Test",
-      "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "offen",
-      "datum": "2026-12-22",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 2
-    },
-    {
-      "nr": 25,
-      "phase": "Test",
-      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 2
-    },
-    {
-      "nr": 26,
-      "phase": "Veröffentlichung",
-      "titel": "App-Store-Texte in allen 8 Sprachen (Name, Untertitel, Werbetext, Stichwörter, Beschreibung)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "STORE.md mit 8 Sprachen, Längen per Skript geprüft; Gegenlesen der Store-Texte folgt.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/STORE.md",
-      "stunden": 1.5,
-      "stunden_ist": 0.7
-    },
-    {
-      "nr": 26.1,
-      "phase": "Veröffentlichung",
-      "titel": "Store-Texte gegenlesen lassen (zweites Modell, 7 Fremdsprachen)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "56 Korrekturen (u. a. landesübliche Stichwörter, PT-Portugal-Abo-Wort, NL Anrede); Längen geprüft.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/STORE.md",
-      "stunden": 0.5,
-      "stunden_ist": 0.3
-    },
-    {
-      "nr": 26.2,
-      "phase": "Veröffentlichung",
-      "titel": "Bildschirmfotos für den Store in 8 Sprachen (aus dem Simulator der CI)",
-      "status": "laeuft",
-      "datum": "2026-12-15",
-      "ergebnis": "9 Store-Bildschirmfotos (DE) in docs/screenshots/Wohnidee-*; Ergebnis-Foto braucht noch echtes Beispiel-Raumbild statt Platzhalter.",
-      "link": "docs/screenshots/",
-      "stunden": 2
-    },
-    {
-      "nr": 26.3,
-      "phase": "Veröffentlichung",
-      "titel": "Datenschutz- und Hilfe-Seite (docs/wohnidee) und Datenschutzangaben in App Store Connect",
-      "status": "laeuft",
-      "datum": "2026-12-14",
-      "ergebnis": "Seiten angelegt; Name und E-Mail des Verantwortlichen trägt der Inhaber ein",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/docs/wohnidee/privacy.html",
-      "stunden": 1,
-      "stunden_ist": 0.3
-    },
-    {
-      "nr": 26.4,
-      "phase": "Veröffentlichung",
-      "titel": "Abos anlegen (Jahr 29,99 €, Monat 5,99 €, 7 Tage gratis) – Preis nur mit Ihrem Ja",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 0.5
-    },
-    {
-      "nr": 27,
-      "phase": "Veröffentlichung",
-      "titel": "Freigabe nach der Messlatte und Ihr Ja",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 1.5
-    },
-    {
-      "nr": 28,
-      "phase": "Veröffentlichung",
-      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 1.5
-    },
-    {
-      "nr": 29,
-      "phase": "Veröffentlichung",
-      "titel": "Veröffentlichung im App Store",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 1.5
-    },
-    {
-      "nr": 30,
-      "phase": "Entwürfe",
-      "titel": "Fassung 4: 5 eigene Grundstile, je Bildschirm 5 Varianten (Nachträge 16:30–18:15)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Grundstil „Grundriss“, Platz 1 je Bildschirm; Stilregister eingetragen",
-      "link": "Apps/Wohnidee/entwuerfe/v4/auswahl.html",
-      "stunden": 2.5
-    },
-    {
-      "nr": 31,
-      "phase": "Entwürfe",
-      "titel": "Feste Bewertung A–F mit blindem Zweitbewerter, Kopie-Probe in Graustufen, KI-Look-Prüfung",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "beide Bewerter einig auf 7/7 Bildschirmen; überall „klar andere App“; „eher Agentur“",
-      "link": "Apps/Wohnidee/entwuerfe/bewertung.md",
-      "stunden": 1.0
-    },
-    {
-      "nr": 32,
-      "phase": "Entwürfe",
-      "titel": "Design-Abstimmung mit Astra (bis zu 3 Runden)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "2 Runden: einig; Platz 1 = Grundriss, Start und Fahrplan zusammengeführt",
-      "link": "docs/qualitaet/gegenlesen/eingabe/design-wohnidee-auftrag.md",
-      "stunden": 1.0
-    },
-    {
-      "nr": 32.1,
-      "phase": "Entwürfe",
-      "titel": "Astra-Entwürfe (Webkante, 14 Varianten) einbinden und ALLE 42 Entwürfe blind bewerten (Claude-Unter-Agent + Astra)",
-      "status": "erledigt",
-      "datum": "2026-12-15",
-      "ergebnis": "Gemeinsame Wahl (Claude blind + Astra alle-2/-3, Mittelwert): Meine Räume auf Astra-Entwurf umgebaut (hell), Ergebnis P1 + Budget-Vergleich, Menüleiste P1, Fahrplan M + „Als erledigt abhaken“. alle-1/-4 stehen noch aus.",
-      "link": "Apps/Wohnidee/entwuerfe/abstimmung.md",
-      "stunden": 2,
-      "stunden_ist": 0.8
-    },
-    {
-      "nr": 33,
-      "phase": "Bau",
-      "titel": "App auf Grundriss-Stil umbauen (alle Bildschirme, Funktionen bleiben)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "alle Bildschirme umgebaut, 8 Sprachen geprüft; Kompilieren im Prüflauf",
-      "link": "Apps/Wohnidee/Sources/",
-      "stunden": 3.0
-    },
-    {
-      "nr": 34,
-      "phase": "Marke",
-      "titel": "Internationaler Name mit Astra (19:40/19:50)",
-      "status": "erledigt",
-      "datum": "2026-12-15",
-      "ergebnis": "„Etapio“, mit Astra einig; Untertitel „Vom Foto zum Einrichtungsplan“",
-      "link": "Apps/Wohnidee/marke/namen.md",
-      "stunden": 1.5
-    },
-    {
-      "nr": 35,
-      "phase": "Marke",
-      "titel": "Markenidee, Logo (je ≥ 3 Symbole Claude + Astra), Grundstil gegen Namen prüfen",
-      "status": "erledigt",
-      "datum": "2026-12-15",
-      "ergebnis": "App-Symbol „Stufenregal“ (Regal in Etappen mit Vase, Ultramarin): Astra Platz 1 (22/25), Claude blind Platz 1 (20/25) → gesetzt, hell + dunkel. Astra-Bestätigung Runde 2 eingereiht.",
-      "link": "Apps/Wohnidee/marke/logo.md",
-      "stunden": 2.0,
-      "stunden_ist": 1.2
-    },
-    {
-      "nr": 36,
-      "phase": "Recherche",
-      "titel": "Nachprüfung gegen 15 ausgewertete Videos (SOLL 23:40)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Kern bestätigt; 2 neue Funktionen aufgenommen",
-      "link": "Apps/Wohnidee/entwuerfe/abstimmung.md",
-      "stunden": 0.5
-    },
-    {
-      "nr": 37,
-      "phase": "Bau",
-      "titel": "Stil aus Inspirationsfoto (zweites Foto als Vorlage)",
-      "status": "erledigt",
-      "datum": "2026-12-15",
-      "ergebnis": "Stil-Auswahl „Stil aus einem Foto“: Vorbild als zweites Foto (auch aus der Mediathek), Proxy-Rezept liest es nur für Stil/Farben; Test grün; Datenblatt und Datenschutz ergänzt.",
-      "link": "Apps/Wohnidee/VERLAUF.md",
-      "stunden": 2.0,
-      "stunden_ist": 0.6
-    },
-    {
-      "nr": 38,
-      "phase": "Bau",
-      "titel": "Farbkarte mit Farbcodes teilen",
-      "status": "erledigt",
-      "datum": "2026-12-15",
-      "ergebnis": "Farbcodes unter jeder Farbe, „Farbkarte teilen“ und „Farbcodes kopieren“, Farbkarte auch in „Liste teilen“.",
-      "link": "Apps/Wohnidee/VERLAUF.md",
-      "stunden": 0.5,
-      "stunden_ist": 0.3
-    },
-    {
-      "nr": 39,
-      "phase": "Store",
-      "titel": "Store-Foto „Ergebnis“ mit eigenem Beispiel-Raumbild, Profil-Doppelangabe entfernt",
-      "status": "erledigt",
-      "datum": "2026-12-15",
-      "ergebnis": "Eigenes gezeichnetes Wohnzimmer statt blauem Platzhalter; noch zu kompilieren (Bau-Lauf 16.12.)",
-      "link": "Apps/Wohnidee/VERLAUF.md",
-      "stunden": 0.5,
-      "stunden_ist": 0.4
-    },
-    {
-      "nr": 40,
-      "phase": "Store",
-      "titel": "Store-Texte 8 Sprachen nach Namenswechsel gegenlesen",
-      "status": "erledigt",
-      "datum": "2026-12-15",
-      "ergebnis": "~30 Korrekturen, Absatz „Stil aus einem Foto“ + Farbkarte, NL auf „u“ angeglichen",
-      "link": "Apps/Wohnidee/STORE.md",
-      "stunden": 0.5,
-      "stunden_ist": 0.3
-    }
-  ],
-  "ergebnisse": [
-    {
-      "titel": "Leitbild Home AI",
-      "art": "Analyse",
-      "version": "1",
-      "datum": "2026-12-14",
-      "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
-      "beschreibung": "Branchenführer, 10 Funktionen mit Quelle, Preise, Bewertungen"
-    },
-    {
-      "titel": "Soll-Konzept",
-      "art": "Analyse",
-      "version": "1",
-      "datum": "2026-12-14",
-      "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/SOLL.md",
-      "beschreibung": "Übernommen, weggelassen, eigene Zusätze; Stufen 1 und 2"
-    },
-    {
-      "titel": "Entwurfsseite Platz 1–4",
-      "art": "Entwürfe",
-      "version": "1",
-      "datum": "2026-12-14",
-      "url": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
-      "beschreibung": "8 Bildschirme, je 4 Entwürfe aus zwei Sätzen, Rangliste mit Begründung",
-      "repo_pfad": "Apps/Wohnidee/entwuerfe/auswahl.html",
-      "zweig": "claude/einrichten-leitbild"
-    },
-    {
-      "titel": "Erster Bau (Quelltext)",
-      "art": "Bericht",
-      "version": "0.1",
-      "datum": "2026-12-14",
-      "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/",
-      "beschreibung": "App-Ordner mit Kernablauf, Räumen, Fahrplan, Profil, 8 Sprachen; noch nicht kompiliert"
-    },
-    {
-      "titel": "Entwurfsseite mit Marktführer-Marke und Empfehlung",
-      "art": "Entwürfe",
-      "version": "2",
-      "datum": "2026-12-14",
-      "url": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
-      "repo_pfad": "Apps/Wohnidee/entwuerfe/auswahl.html",
-      "zweig": "claude/einrichten-leitbild",
-      "beschreibung": "Je Bildschirm „Wie beim Marktführer (Home AI)“ und „Empfehlung“; gebaut wird mit der Empfehlung"
-    },
-    {
-      "titel": "Entwurfsseite Grunddesign + 5 Varianten",
-      "art": "Entwürfe",
-      "version": "3",
-      "datum": "2026-12-14",
-      "url": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
-      "repo_pfad": "Apps/Wohnidee/entwuerfe/auswahl.html",
-      "zweig": "claude/einrichten-leitbild",
-      "beschreibung": "5 Grunddesigns zum Umschalten; je Bildschirm Marktführer-Nachzeichnung (Home AI), 4 eigene Varianten, Empfehlung"
-    },
-    {
-      "titel": "Entwurfsseite Fassung 4 (Grundriss)",
-      "repo_pfad": "Apps/Wohnidee/entwuerfe/v4/auswahl.html",
-      "zweig": "claude/einrichten-leitbild"
-    }
-  ],
-  "festlegungen": [
-    {
-      "text": "Inhaber 14.12.: jede App in DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil.",
-      "datum": "2026-12-14",
-      "quelle": "koordination/SOLL.md Nachtrag 04:30/04:40"
-    },
-    {
-      "text": "Inhaber 14.12.: App-Programmierung auf die 20 erfolgversprechendsten Apps ausdehnen (Einrichten mit KI, Rang 17).",
-      "datum": "2026-12-14",
-      "quelle": "koordination/SOLL.md Nachtrag 03:35"
-    }
-  ],
-  "verlauf": [
-    {
-      "datum": "2026-12-14",
-      "text": "Astra-Entwürfe eingebunden; Blindbewertung aller 42 Entwürfe (Claude fertig, Astra eingereiht)."
-    },
-    {
-      "datum": "2026-12-14",
-      "text": "Auswahl-Frage mit Bildern, Store-Texte in 8 Sprachen, Datenschutz- und Hilfe-Seite."
-    },
-    {
-      "datum": "2026-12-14",
-      "text": "Entwurfsseite neu mit Grunddesign-Wahl und Marktführer-Vergleich; App auf „Pflaume & Rosé“ umgestellt; Video-Auswertungen übernommen."
-    },
-    {
-      "datum": "2026-12-14",
-      "text": "Entwurfsseite um Marktführer-Marke und Empfehlung ergänzt; Bau umgestellt; Übersetzungen gegengelesen."
-    },
-    {
-      "datum": "2026-12-14",
-      "text": "Entwurfsseite veröffentlicht, erster Bau mit Platz 1 und 8 Sprachen geschrieben."
-    },
-    {
-      "datum": "2026-12-14",
-      "text": "Leitbild Home AI, Soll und Steckbrief fertig; 7 Videos beauftragt; Frage zu Bild-Kosten gestellt."
-    },
-    {
-      "datum": "2026-12-14",
-      "text": "In die Liste der 20 Apps aufgenommen."
-    },
-    {
-      "datum": "2026-12-15",
-      "text": "Teil 3: Beispiel-Raumbild für Store-Foto, Store-Texte gegengelesen, NL angeglichen."
-    }
-  ],
-  "links": [
-    {
-      "titel": "Leitbild",
-      "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md"
-    },
-    {
-      "titel": "Soll",
-      "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/SOLL.md"
-    },
-    {
-      "titel": "Steckbrief",
-      "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/APP.md"
-    },
-    {
-      "titel": "Entwurfsseite",
-      "url": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa"
-    }
-  ],
+ "name": "Einrichten mit KI",
+ "zustaendig": "Konto 1",
+ "ampel": "gruen",
+ "fortschritt": 46,
+ "leitbild": "Home AI (HUBX); Abgleich AI Decor – KI Hausdesigner, DecAI",
+ "leitbild_info": {
+  "apple_login": "unklar",
+  "icloud": "unklar",
+  "web": "nein (nur iPhone/iPad laut Vergleichsseite)",
+  "weitere_geraete": "iPad",
   "quellen": [
-    "Apps/Wohnidee/LEITBILD.md",
-    "Apps/Wohnidee/SOLL.md",
-    "Apps/Wohnidee/APP.md",
-    "koordination/entscheidungen/einrichten.md"
+   "https://apps.apple.com/us/app/home-ai-ai-interior-design/id6464476667",
+   "https://homeplannerapp.com/blog/which-ai-interior-design-app-is-best"
   ],
-  "aktualisiert": "2026-12-15",
-  "von": "Einrichten mit KI (Konto 2)"
+  "folge": "Keine Webversion beim Leitbild: kein 2. Schritt Web/iCloud nötig.",
+  "stand": "2026-12-14"
+ },
+ "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
+ "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
+ "stand": "Konto 1 wieder Besitzer (16.12.). Name Etapio, Logo, alle Bildschirme nach Claude+Astra-Wahl gebaut, Prüfläufe grün; jetzt Umstellung auf den leichten Design-Standard.",
+ "stand_datum": "2026-12-16",
+ "soll_ist": "Soll steht, noch nichts gebaut.",
+ "naechstes": "3. Bau-Lauf (Profil-Umbau + ggf. Logo-Feinschliff aus Astra Runde 2); dann TestFlight-Vorbereitung (App-Eintrag bei Apple: Steuerung/Inhaber).",
+ "niels_muss": "Bei Gelegenheit: Ja oder Nein zu laufenden Kosten für Umgestaltungs-Bilder (Frage auf dieser Seite).",
+ "meilensteine": [
+  {
+   "titel": "Leitbild und Soll",
+   "soll": "Home AI erforscht, Soll mit eigenem Nutzen",
+   "ist": "fertig",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Entwurfsseite Platz 1–4",
+   "soll": "je Bildschirm 4 Entwürfe mit Rangliste",
+   "ist": "veröffentlicht",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
+  },
+  {
+   "titel": "Bau erster Stand",
+   "soll": "Werkzeuge, Kernablauf, Meine Räume, Fahrplan, 8 Sprachen",
+   "ist": "Kernablauf, Räume, Fahrplan, Profil, 8 Sprachen geschrieben; Prüflauf fehlt",
+   "status": "laeuft",
+   "datum": "2026-12-19",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Erste Testversion (TestFlight)",
+   "soll": "ein Prüflauf, Testversion auf Ihrem iPhone",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-22",
+   "schaetzung": true,
+   "niels": "Testen auf dem iPhone"
+  },
+  {
+   "titel": "Rückmeldung eingearbeitet",
+   "soll": "Ihre Punkte umgesetzt",
+   "ist": "",
+   "status": "offen",
+   "datum": "2026-12-29",
+   "schaetzung": true,
+   "niels": "Rückmeldung"
+  },
+  {
+   "titel": "Bild der Umgestaltung (Fassung 2)",
+   "soll": "Vorher/Nachher-Bild wie beim Leitbild",
+   "ist": "",
+   "status": "wartet",
+   "datum": "2027-01-05",
+   "schaetzung": true,
+   "niels": "Ja zu den Kosten je Bild"
+  },
+  {
+   "titel": "App-Store-Texte und Bilder in 8 Sprachen",
+   "soll": "Texte, Bildschirmfotos, Datenschutz",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-08",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Freigabe nach Messlatte",
+   "soll": "Freigaberegel erfüllt",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-13",
+   "schaetzung": true,
+   "niels": "Ihr Ja"
+  },
+  {
+   "titel": "Einreichen bei Apple",
+   "soll": "Prüfung durch Apple",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-15",
+   "schaetzung": true,
+   "niels": "Ihr Ja"
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "soll": "Endziel",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-22",
+   "schaetzung": true,
+   "niels": ""
+  }
+ ],
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Leitbild",
+   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Branchenführer berichtigt: Home AI (HUBX, US 4,5 bei ca. 160.550 Bewertungen) statt AI Decor; Abgleich AI Decor, DecAI.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 2,
+   "phase": "Leitbild",
+   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App Store hier gesperrt; Beschreibung, Preise (3 Tage gratis, Woche 4,99–14,99 $, Jahr 19,99/39,99 $) aus Suchauszügen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 3,
+   "phase": "Leitbild",
+   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Keine Hilfe-Seiten von HUBX gefunden; Funktionen aus Store-Auszügen und Vergleichsseiten.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 4,
+   "phase": "Leitbild",
+   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Gelobt: Ideen in Sekunden. Beklagt: Raum nicht wiederzuerkennen, Fenster ignoriert, Abbuchung trotz Testzeit, Wochenabo teuer.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 5,
+   "phase": "Leitbild",
+   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "7 Video-Links (Home AI, Vergleiche, DecAI, Remodel AI) an den Video-Chat.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/VIDEOS_AUFTRAG.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 5.1,
+   "phase": "Leitbild",
+   "titel": "Video Home AI Review und Anleitung",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.2,
+   "phase": "Leitbild",
+   "titel": "Video Vergleich 6 Apps am echten Raum",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.3,
+   "phase": "Leitbild",
+   "titel": "Video 5 Werkzeuge im Test 2026",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.4,
+   "phase": "Leitbild",
+   "titel": "Video DecAI Review",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.5,
+   "phase": "Leitbild",
+   "titel": "Video Remodel AI im eigenen Haus",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.6,
+   "phase": "Leitbild",
+   "titel": "Video Home Design AI gegen Remodel AI",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.7,
+   "phase": "Leitbild",
+   "titel": "Video Überblick Einrichtungs-Apps 2026",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Wohnidee/)",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 6,
+   "phase": "Leitbild",
+   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menü Werkzeuge·Erstellen·Entdecken·Profil, Assistent in 4 Schritten, 9 Stile, ca. 13 s Wartezeit; ins Leitbild übernommen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 7,
+   "phase": "Leitbild",
+   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "10 Funktionen mit Quelle (Innen, Stile, Raumtypen, Außen, Garten, Ersetzen, Farbe/Boden, Galerie, Vorher/Nachher, Bezahlschranke).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 8,
+   "phase": "Leitbild",
+   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "LEITBILD.md mit Menü/Ablauf vorläufig (Videos bestätigen).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 9,
+   "phase": "Soll",
+   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Soll: alle Kernfunktionen übernommen, Bezahlschranke vor dem ersten Ergebnis und Wochenabo weggelassen; eigener Nutzen Raumtreue, Umsetzungsliste mit Preis, Budget-Regler, Fahrplan.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/SOLL.md",
+   "stunden": 1.5,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 10,
+   "phase": "Soll",
+   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Variante: floating · bar · tiles · mittig · straightToScan · comparison · calm · none · stepper · filled · capsule, gradient · grouped · serif, bold (Abstand 9 von 15).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/APP.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.3
+  },
+  {
+   "nr": 11,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "8 Bildschirme × 2 Entwürfe (Satz A, dieser Chat).",
+   "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "stunden": 2.5,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 12,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "8 Bildschirme × 2 Entwürfe von einem zweiten Modell, unabhängig gezeichnet.",
+   "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "stunden": 2.5,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 13,
+   "phase": "Entwürfe",
+   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Rangliste Platz 1–4 je Bildschirm, Entwurfsseite veröffentlicht; Platz 1 meist Satz B.",
+   "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "stunden": 2.5,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 13.1,
+   "phase": "Entwürfe",
+   "titel": "Entwurfsseite: Marke „Wie beim Marktführer (Home AI)“ und „Empfehlung“ je Bildschirm (Auftrag 14:40), Bau auf Empfehlung umstellen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Seite Fassung 2; Start-B2 und Ergebnis-A2 im Bau umgesetzt.",
+   "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "stunden": 1,
+   "stunden_ist": 0.7
+  },
+  {
+   "nr": 13.2,
+   "phase": "Entwürfe",
+   "titel": "Entwurfsseite neu: Grunddesign wählen (5 Farbwelten, umschaltbar) und je Bildschirm 5 Varianten mit „So macht es der Marktführer“ (Aufträge 14:50/15:00); Bau mit beiden Empfehlungen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Fassung 3; Empfehlung Grunddesign „Pflaume & Rosé“; App-Farben, Symbol und Profil-Datenschutzkarte umgestellt.",
+   "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "stunden": 2.5,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 14,
+   "phase": "Entwürfe",
+   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "status": "laeuft",
+   "datum": "2026-12-16",
+   "ergebnis": "Gemeinsame Wahl aller Bildschirme abgeschlossen: Stil & Budget (Stoffregister), Meine Räume, Profil (V2) umgebaut; Start, Fahrplan (M), Ergebnis, Menüleiste bleiben.",
+   "link": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "stunden": 2.5
+  },
+  {
+   "nr": 15,
+   "phase": "Bau",
+   "titel": "App-Ordner, Bauplan und Rezept anlegen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Apps/Wohnidee mit project.yml, Recipe.swift (Variante 9 von 15 Abstand), App-Symbol.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/Sources/Recipe.swift",
+   "stunden": 4,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 16,
+   "phase": "Bau",
+   "titel": "Menü und Startseite bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Schwebende Leiste Ideen · Meine Räume · Kamera · Fahrplan · Profil, Startseite mit 5 Werkzeugen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/Sources/Views/IdeasView.swift",
+   "stunden": 4,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 17,
+   "phase": "Bau",
+   "titel": "Kernablauf bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Stil (16) + Budget → Kamera → Vorschlag mit „bleibt erhalten“, Farben, Preisliste; Proxy-Rezept interior mit 3 Tests.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/Sources/Views/ProposalView.swift",
+   "stunden": 4,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 18,
+   "phase": "Bau",
+   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Meine Räume, Raum mit Fahrplan zum Abhaken und Nachher-Foto, Profil mit Sprachauswahl.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/Sources/Views/RoomsView.swift",
+   "stunden": 4,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 19,
+   "phase": "Bau",
+   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bezahlseite „Vergleich“ aus dem Kern: 3 Vorschläge gratis, Jahr/Monat, kein Wochenabo.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/Sources/Recipe.swift",
+   "stunden": 4,
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": 20,
+   "phase": "Bau",
+   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App; Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "133 Texte in DE, EN, FR, ES, IT, PT, NL, PL; Sprachauswahl im Profil sofort wirksam; Datenblatt in APP.md.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/qa/strings_gen.py",
+   "stunden": 4,
+   "stunden_ist": 1
+  },
+  {
+   "phase": "Bau",
+   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Zweites Modell hat FR, ES, IT, PT, NL, PL gegengelesen: 71 Verbesserungen, Prüfung der Texte OK.",
+   "link": "",
+   "nr": 21,
+   "stunden": 4,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 22,
+   "phase": "Bau",
+   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Kern-Import 12 Dateien ohne Befund, Texte geprüft (check_strings OK), Proxy-Tests 95/95.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/",
+   "stunden": 4,
+   "stunden_ist": 0.3
+  },
+  {
+   "nr": 22.1,
+   "phase": "Bau",
+   "titel": "Fassung 2: Bild der Umgestaltung (Bild-Ausgang im Proxy als zentrale Aufgabe, Ihr Ja zu den Kosten je Bild)",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "Frage einrichten-bildki auf der Projektseite",
+   "link": "",
+   "stunden": 6
+  },
+  {
+   "nr": 22.2,
+   "phase": "Bau",
+   "titel": "Proxy mit Rezept „interior“ veröffentlichen (über proxy.yml, Steuerung)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "Rezept und Tests auf dem Zweig fertig",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 22.3,
+   "phase": "Bau",
+   "titel": "App-Eintrag com.nielspiter.wohnidee in App Store Connect und Wohnidee in der CI-Liste (Steuerung)",
+   "status": "wartet",
+   "datum": "",
+   "ergebnis": "bei der Steuerung gemeldet",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 23,
+   "phase": "Test",
+   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Prüflauf 49437807275 grün: Bau + Tests Wohnidee (Etapio) bestanden.",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 24,
+   "phase": "Test",
+   "titel": "Testversion auf TestFlight für Ihr iPhone",
+   "status": "offen",
+   "datum": "2026-12-22",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 25,
+   "phase": "Test",
+   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 26,
+   "phase": "Veröffentlichung",
+   "titel": "App-Store-Texte in allen 8 Sprachen (Name, Untertitel, Werbetext, Stichwörter, Beschreibung)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "STORE.md mit 8 Sprachen, Längen per Skript geprüft; Gegenlesen der Store-Texte folgt.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/STORE.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.7
+  },
+  {
+   "nr": 26.1,
+   "phase": "Veröffentlichung",
+   "titel": "Store-Texte gegenlesen lassen (zweites Modell, 7 Fremdsprachen)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "56 Korrekturen (u. a. landesübliche Stichwörter, PT-Portugal-Abo-Wort, NL Anrede); Längen geprüft.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/STORE.md",
+   "stunden": 0.5,
+   "stunden_ist": 0.3
+  },
+  {
+   "nr": 26.2,
+   "phase": "Veröffentlichung",
+   "titel": "Bildschirmfotos für den Store in 8 Sprachen (aus dem Simulator der CI)",
+   "status": "laeuft",
+   "datum": "2026-12-15",
+   "ergebnis": "9 Store-Bildschirmfotos (DE) in docs/screenshots/Wohnidee-*; Ergebnis-Foto braucht noch echtes Beispiel-Raumbild statt Platzhalter.",
+   "link": "docs/screenshots/",
+   "stunden": 2
+  },
+  {
+   "nr": 26.3,
+   "phase": "Veröffentlichung",
+   "titel": "Datenschutz- und Hilfe-Seite (docs/wohnidee) und Datenschutzangaben in App Store Connect",
+   "status": "laeuft",
+   "datum": "2026-12-14",
+   "ergebnis": "Seiten angelegt; Name und E-Mail des Verantwortlichen trägt der Inhaber ein",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/docs/wohnidee/privacy.html",
+   "stunden": 1,
+   "stunden_ist": 0.3
+  },
+  {
+   "nr": 26.4,
+   "phase": "Veröffentlichung",
+   "titel": "Abos anlegen (Jahr 29,99 €, Monat 5,99 €, 7 Tage gratis) – Preis nur mit Ihrem Ja",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 27,
+   "phase": "Veröffentlichung",
+   "titel": "Freigabe nach der Messlatte und Ihr Ja",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 28,
+   "phase": "Veröffentlichung",
+   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 29,
+   "phase": "Veröffentlichung",
+   "titel": "Veröffentlichung im App Store",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1.5
+  },
+  {
+   "nr": 30,
+   "phase": "Entwürfe",
+   "titel": "Fassung 4: 5 eigene Grundstile, je Bildschirm 5 Varianten (Nachträge 16:30–18:15)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Grundstil „Grundriss“, Platz 1 je Bildschirm; Stilregister eingetragen",
+   "link": "Apps/Wohnidee/entwuerfe/v4/auswahl.html",
+   "stunden": 2.5
+  },
+  {
+   "nr": 31,
+   "phase": "Entwürfe",
+   "titel": "Feste Bewertung A–F mit blindem Zweitbewerter, Kopie-Probe in Graustufen, KI-Look-Prüfung",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "beide Bewerter einig auf 7/7 Bildschirmen; überall „klar andere App“; „eher Agentur“",
+   "link": "Apps/Wohnidee/entwuerfe/bewertung.md",
+   "stunden": 1.0
+  },
+  {
+   "nr": 32,
+   "phase": "Entwürfe",
+   "titel": "Design-Abstimmung mit Astra (bis zu 3 Runden)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "2 Runden: einig; Platz 1 = Grundriss, Start und Fahrplan zusammengeführt",
+   "link": "docs/qualitaet/gegenlesen/eingabe/design-wohnidee-auftrag.md",
+   "stunden": 1.0
+  },
+  {
+   "nr": 32.1,
+   "phase": "Entwürfe",
+   "titel": "Astra-Entwürfe (Webkante, 14 Varianten) einbinden und ALLE 42 Entwürfe blind bewerten (Claude-Unter-Agent + Astra)",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Gemeinsame Wahl (Claude blind + Astra alle-2/-3, Mittelwert): Meine Räume auf Astra-Entwurf umgebaut (hell), Ergebnis P1 + Budget-Vergleich, Menüleiste P1, Fahrplan M + „Als erledigt abhaken“. alle-1/-4 stehen noch aus.",
+   "link": "Apps/Wohnidee/entwuerfe/abstimmung.md",
+   "stunden": 2,
+   "stunden_ist": 0.8
+  },
+  {
+   "nr": 33,
+   "phase": "Bau",
+   "titel": "App auf Grundriss-Stil umbauen (alle Bildschirme, Funktionen bleiben)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "alle Bildschirme umgebaut, 8 Sprachen geprüft; Kompilieren im Prüflauf",
+   "link": "Apps/Wohnidee/Sources/",
+   "stunden": 3.0
+  },
+  {
+   "nr": 34,
+   "phase": "Marke",
+   "titel": "Internationaler Name mit Astra (19:40/19:50)",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "„Etapio“, mit Astra einig; Untertitel „Vom Foto zum Einrichtungsplan“",
+   "link": "Apps/Wohnidee/marke/namen.md",
+   "stunden": 1.5
+  },
+  {
+   "nr": 35,
+   "phase": "Marke",
+   "titel": "Markenidee, Logo (je ≥ 3 Symbole Claude + Astra), Grundstil gegen Namen prüfen",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "App-Symbol „Stufenregal“ (Regal in Etappen mit Vase, Ultramarin): Astra Platz 1 (22/25), Claude blind Platz 1 (20/25) → gesetzt, hell + dunkel. Astra-Bestätigung Runde 2 eingereiht.",
+   "link": "Apps/Wohnidee/marke/logo.md",
+   "stunden": 2.0,
+   "stunden_ist": 1.2
+  },
+  {
+   "nr": 36,
+   "phase": "Recherche",
+   "titel": "Nachprüfung gegen 15 ausgewertete Videos (SOLL 23:40)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Kern bestätigt; 2 neue Funktionen aufgenommen",
+   "link": "Apps/Wohnidee/entwuerfe/abstimmung.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 37,
+   "phase": "Bau",
+   "titel": "Stil aus Inspirationsfoto (zweites Foto als Vorlage)",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Stil-Auswahl „Stil aus einem Foto“: Vorbild als zweites Foto (auch aus der Mediathek), Proxy-Rezept liest es nur für Stil/Farben; Test grün; Datenblatt und Datenschutz ergänzt.",
+   "link": "Apps/Wohnidee/VERLAUF.md",
+   "stunden": 2.0,
+   "stunden_ist": 0.6
+  },
+  {
+   "nr": 38,
+   "phase": "Bau",
+   "titel": "Farbkarte mit Farbcodes teilen",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Farbcodes unter jeder Farbe, „Farbkarte teilen“ und „Farbcodes kopieren“, Farbkarte auch in „Liste teilen“.",
+   "link": "Apps/Wohnidee/VERLAUF.md",
+   "stunden": 0.5,
+   "stunden_ist": 0.3
+  },
+  {
+   "nr": 39,
+   "phase": "Store",
+   "titel": "Store-Foto „Ergebnis“ mit eigenem Beispiel-Raumbild, Profil-Doppelangabe entfernt",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "Eigenes gezeichnetes Wohnzimmer statt blauem Platzhalter; noch zu kompilieren (Bau-Lauf 16.12.)",
+   "link": "Apps/Wohnidee/VERLAUF.md",
+   "stunden": 0.5,
+   "stunden_ist": 0.4
+  },
+  {
+   "nr": 40,
+   "phase": "Store",
+   "titel": "Store-Texte 8 Sprachen nach Namenswechsel gegenlesen",
+   "status": "erledigt",
+   "datum": "2026-12-15",
+   "ergebnis": "~30 Korrekturen, Absatz „Stil aus einem Foto“ + Farbkarte, NL auf „u“ angeglichen",
+   "link": "Apps/Wohnidee/STORE.md",
+   "stunden": 0.5,
+   "stunden_ist": 0.3
+  }
+ ],
+ "ergebnisse": [
+  {
+   "titel": "Leitbild Home AI",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md",
+   "beschreibung": "Branchenführer, 10 Funktionen mit Quelle, Preise, Bewertungen"
+  },
+  {
+   "titel": "Soll-Konzept",
+   "art": "Analyse",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/SOLL.md",
+   "beschreibung": "Übernommen, weggelassen, eigene Zusätze; Stufen 1 und 2"
+  },
+  {
+   "titel": "Entwurfsseite Platz 1–4",
+   "art": "Entwürfe",
+   "version": "1",
+   "datum": "2026-12-14",
+   "url": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "beschreibung": "8 Bildschirme, je 4 Entwürfe aus zwei Sätzen, Rangliste mit Begründung",
+   "repo_pfad": "Apps/Wohnidee/entwuerfe/auswahl.html",
+   "zweig": "claude/einrichten-leitbild"
+  },
+  {
+   "titel": "Erster Bau (Quelltext)",
+   "art": "Bericht",
+   "version": "0.1",
+   "datum": "2026-12-14",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/",
+   "beschreibung": "App-Ordner mit Kernablauf, Räumen, Fahrplan, Profil, 8 Sprachen; noch nicht kompiliert"
+  },
+  {
+   "titel": "Entwurfsseite mit Marktführer-Marke und Empfehlung",
+   "art": "Entwürfe",
+   "version": "2",
+   "datum": "2026-12-14",
+   "url": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "repo_pfad": "Apps/Wohnidee/entwuerfe/auswahl.html",
+   "zweig": "claude/einrichten-leitbild",
+   "beschreibung": "Je Bildschirm „Wie beim Marktführer (Home AI)“ und „Empfehlung“; gebaut wird mit der Empfehlung"
+  },
+  {
+   "titel": "Entwurfsseite Grunddesign + 5 Varianten",
+   "art": "Entwürfe",
+   "version": "3",
+   "datum": "2026-12-14",
+   "url": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa",
+   "repo_pfad": "Apps/Wohnidee/entwuerfe/auswahl.html",
+   "zweig": "claude/einrichten-leitbild",
+   "beschreibung": "5 Grunddesigns zum Umschalten; je Bildschirm Marktführer-Nachzeichnung (Home AI), 4 eigene Varianten, Empfehlung"
+  },
+  {
+   "titel": "Entwurfsseite Fassung 4 (Grundriss)",
+   "repo_pfad": "Apps/Wohnidee/entwuerfe/v4/auswahl.html",
+   "zweig": "claude/einrichten-leitbild"
+  }
+ ],
+ "festlegungen": [
+  {
+   "text": "Inhaber 14.12.: jede App in DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil.",
+   "datum": "2026-12-14",
+   "quelle": "koordination/SOLL.md Nachtrag 04:30/04:40"
+  },
+  {
+   "text": "Inhaber 14.12.: App-Programmierung auf die 20 erfolgversprechendsten Apps ausdehnen (Einrichten mit KI, Rang 17).",
+   "datum": "2026-12-14",
+   "quelle": "koordination/SOLL.md Nachtrag 03:35"
+  }
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-16",
+   "text": "Konto 1 übernimmt wieder; Grundstil auf „Etapio leicht“ nach Design-Standard umgestellt, Bau-Lauf gestartet."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Astra-Entwürfe eingebunden; Blindbewertung aller 42 Entwürfe (Claude fertig, Astra eingereiht)."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Auswahl-Frage mit Bildern, Store-Texte in 8 Sprachen, Datenschutz- und Hilfe-Seite."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Entwurfsseite neu mit Grunddesign-Wahl und Marktführer-Vergleich; App auf „Pflaume & Rosé“ umgestellt; Video-Auswertungen übernommen."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Entwurfsseite um Marktführer-Marke und Empfehlung ergänzt; Bau umgestellt; Übersetzungen gegengelesen."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Entwurfsseite veröffentlicht, erster Bau mit Platz 1 und 8 Sprachen geschrieben."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "Leitbild Home AI, Soll und Steckbrief fertig; 7 Videos beauftragt; Frage zu Bild-Kosten gestellt."
+  },
+  {
+   "datum": "2026-12-14",
+   "text": "In die Liste der 20 Apps aufgenommen."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "Teil 3: Beispiel-Raumbild für Store-Foto, Store-Texte gegengelesen, NL angeglichen."
+  }
+ ],
+ "links": [
+  {
+   "titel": "Leitbild",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/LEITBILD.md"
+  },
+  {
+   "titel": "Soll",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/SOLL.md"
+  },
+  {
+   "titel": "Steckbrief",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/einrichten-leitbild/Apps/Wohnidee/APP.md"
+  },
+  {
+   "titel": "Entwurfsseite",
+   "url": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa"
+  }
+ ],
+ "quellen": [
+  "Apps/Wohnidee/LEITBILD.md",
+  "Apps/Wohnidee/SOLL.md",
+  "Apps/Wohnidee/APP.md",
+  "koordination/entscheidungen/einrichten.md"
+ ],
+ "aktualisiert": "2026-12-16T12:10:00Z",
+ "von": "1 App-Programmierung › Einrichten mit KI (Konto 1)",
+ "besitzer": "Konto 1"
 }
