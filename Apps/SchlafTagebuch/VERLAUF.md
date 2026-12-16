@@ -19,3 +19,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste unten
 - 15.12.2026 04:35 · Konto 2 (Teil 3) · Wecker-Startauftrag „Lies UEBERGABE.md … mach weiter“ · Astra Runde 3 ausgewertet, Blindtest der Akzentfarbe (3 Fassungen): Bernstein gewählt und eingebaut, App-Symbol „klingendes Buch“; TestFlight/Fotos warten auf Mac.
 - 16.12.2026 12:35 · Konto 1 · Wecker + Auftrag 11:00 („Konto 1 Besitzer“) · TestFlight-Fehler geklärt (App-Eintrag fehlt, Frage aktualisiert), Bildschirmfotos Bernstein gestartet, besitzer gesetzt.
 - 16.12.2026 13:30 · Konto 1 · (Fortsetzung) · Bildschirmfotos Bernstein (49789440977) geprüft: Standard erfüllt (hell, Bernstein, Systemschrift, FR ok); Systemmeldung „Mitteilungen erlauben“ verdeckte Ich/Nachtbildschirm → im Foto-Modus keine Rückfrage; Prüflauf + Fotos neu.
+- 16.12.2026 13:35 · Konto 1 · (Wecker) · Datenschutz- und Hilfeseite (docs/nachtbuch/) auf den Namen Tintono umgestellt (Adresse bleibt).
