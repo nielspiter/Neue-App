@@ -90,7 +90,9 @@ final class JagdKarteTests: XCTestCase {
     @MainActor
     func testBackupRoundTrip() throws {
         let schema = Schema([Revier.self, Facility.self, Harvest.self, Sighting.self])
-        let src = try ModelContainer(for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true)).mainContext
+        // Behälter festhalten: nur `.mainContext` zu behalten gibt den Behälter frei und lässt den Test abstürzen.
+        let srcContainer = try ModelContainer(for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let src = srcContainer.mainContext
         let r = Revier(name: "Eichwald", boundary: [Coord(lat: 50, lon: 8), Coord(lat: 50.01, lon: 8), Coord(lat: 50.01, lon: 8.01)])
         let f = Facility(name: "Eichenkanzel", kind: .pulpit, at: Coord(lat: 50.005, lon: 8.005), goodWinds: [.w, .sw], revierID: r.id)
         let h = Harvest(species: .reh, sex: .male, age: .yearling, date: date(2026, 5, 3, 6), at: f.coord)
@@ -99,7 +101,8 @@ final class JagdKarteTests: XCTestCase {
         src.insert(r); src.insert(f); src.insert(h); src.insert(s)
         let json = Backup.json(reviere: [r], facilities: [f], harvests: [h], sightings: [s])
 
-        let dst = try ModelContainer(for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true)).mainContext
+        let dstContainer = try ModelContainer(for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let dst = dstContainer.mainContext
         XCTAssertEqual(try Backup.restore(Data(json.utf8), into: dst), 4)
         XCTAssertEqual(try Backup.restore(Data(json.utf8), into: dst), 0)
         let facility = try XCTUnwrap(dst.fetch(FetchDescriptor<Facility>()).first)
@@ -107,5 +110,6 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(facility.goodWinds, [.sw, .w])
         XCTAssertEqual(try dst.fetch(FetchDescriptor<Harvest>()).first?.weightKg, 14.5)
         XCTAssertThrowsError(try Backup.restore(Data("kein json".utf8), into: dst))
+        withExtendedLifetime((srcContainer, dstContainer)) {}
     }
 }
