@@ -204,3 +204,7 @@
 "me.plan.free" = "Une place se libère dès qu’un envoi est livré ou supprimé.";
 "me.plan.full" = "Toutes les places sont prises. Une place se libère à la livraison d’un envoi – ou illimité avec Plus.";
 "me.plan.see" = "Voir Plus";
+"settings.remind.expected" = "Jour de livraison";
+"settings.remind.pickup" = "Délai de retrait (la veille)";
+"settings.remind.returnBy" = "Délai de retour (2 jours avant)";
+"settings.remind.refund" = "Vérifier le remboursement";

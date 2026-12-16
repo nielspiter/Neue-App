@@ -122,5 +122,7 @@ final class ReminderTests: XCTestCase {
         XCTAssertEqual(plans.count, 2)
         XCTAssertTrue(plans.contains { $0.id.hasPrefix("paket.pick.") })
         XCTAssertTrue(plans.contains { $0.id.hasPrefix("paket.ret.") })
+        let onlyPickup = ReminderPlanner.plans(shipments: [s], returns: [r, done], calendar: cal, enabled: [.pickup])
+        XCTAssertEqual(onlyPickup.map { String($0.id.prefix(10)) }, ["paket.pick"])
     }
 }

@@ -204,3 +204,7 @@
 "me.plan.free" = "Miejsce zwolni się, gdy przesyłka zostanie doręczona lub usunięta.";
 "me.plan.full" = "Wszystkie miejsca zajęte. Jedno zwolni się po doręczeniu przesyłki – albo bez limitu z Plus.";
 "me.plan.see" = "Zobacz Plus";
+"settings.remind.expected" = "Dzień doręczenia";
+"settings.remind.pickup" = "Termin odbioru (dzień wcześniej)";
+"settings.remind.returnBy" = "Termin zwrotu (2 dni wcześniej)";
+"settings.remind.refund" = "Sprawdź zwrot";

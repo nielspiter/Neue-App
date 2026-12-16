@@ -23,7 +23,7 @@ Bericht: `docs/qualitaet/gegenlesen/frage-design-paket-1.md` (cznay1). Kandidat 
 7. Einstieg: Titel „Heute geliefert. Rechtzeitig abgeholt.“; ehrlicher Datensatz („Ohne Konto. Deine Paketliste bleibt auf diesem iPhone.“ – Ansprache an App anpassen);
    Gratisgrenze nennen; „Paket hinzufügen“.
 8. Plus: kompaktes Aktionsblatt von unten (Scannen, Einfügen prominent), Schließen eindeutig, keine Kürzel SCAN/TEXT; Tab-Name einheitlich „Retouren“.
-9. Allgemein: Zackenrand sparsamer (nur Start/Einstieg), weniger erfundene Begriffe („Schein“, „Hell drehen“, „Fahrplan“), Dunkelmodus aus Briefmarke ableiten.
+9. [erledigt mit „Leicht“, geprüft 16.12. 14:25] Allgemein: Zackenrand sparsamer (nur Start/Einstieg), weniger erfundene Begriffe („Schein“, „Hell drehen“, „Fahrplan“), Dunkelmodus aus Briefmarke ableiten.
 
 ## Runde 2 (offen)
 Überarbeitete Entwürfe (`gen_stil2.py`) neu rendern, zusammen mit Astras eigenen Entwürfen (`frage-design-paket-entwurf-1`, sobald da) blind bewerten lassen.
@@ -34,5 +34,5 @@ Bericht: `docs/qualitaet/gegenlesen/frage-design-paket-1.md` (cznay1). Kandidat 
   Claude-Unter-Agent: „ja, mit Abstrichen“. **Einigung: Platz 1 = A in Pink**, mit Bedienlogik aus B (Plus als helles Aktionsblatt, Retouren-Gruppen, Erinnerungen).
 - Eingebaut 15.12. 03:40: Beschriftungen größer (14/12/12,5 pt), Dringlichkeit ohne Orange (nur Gewicht/Text), Pink nur für Handlung/Auswahl, „Datenblatt“ → „Datenschutz“.
 - Eingebaut 15.12. 04:35: Plus-Aktionsblatt.
-- Offen für Runde 3: Erinnerungen bearbeiten, Einstieg neu („Heute geliefert. Rechtzeitig abgeholt.“), mehr Luft oben;
+- Offen für Runde 3: Erinnerungen bearbeiten [gebaut 16.12. 14:25, Konto 1], Einstieg neu („Heute geliefert. Rechtzeitig abgeholt.“), mehr Luft oben;
   danach Bilder neu und Astra Runde 3 (letzte).

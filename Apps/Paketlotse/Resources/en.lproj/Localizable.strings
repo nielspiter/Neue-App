@@ -204,3 +204,7 @@
 "me.plan.free" = "A slot frees up as soon as a shipment is delivered or deleted.";
 "me.plan.full" = "All slots used. One frees up when a shipment is delivered – or go unlimited with Plus.";
 "me.plan.see" = "See Plus";
+"settings.remind.expected" = "Delivery day";
+"settings.remind.pickup" = "Pickup deadline (day before)";
+"settings.remind.returnBy" = "Return deadline (2 days before)";
+"settings.remind.refund" = "Check refund";

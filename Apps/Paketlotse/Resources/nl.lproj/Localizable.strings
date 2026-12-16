@@ -204,3 +204,7 @@
 "me.plan.free" = "Er komt een plek vrij zodra een zending is bezorgd of verwijderd.";
 "me.plan.full" = "Alle plekken bezet. Er komt er een vrij als een zending is bezorgd – of onbeperkt met Plus.";
 "me.plan.see" = "Plus bekijken";
+"settings.remind.expected" = "Bezorgdag";
+"settings.remind.pickup" = "Ophaaltermijn (dag ervoor)";
+"settings.remind.returnBy" = "Retourtermijn (2 dagen ervoor)";
+"settings.remind.refund" = "Terugbetaling controleren";

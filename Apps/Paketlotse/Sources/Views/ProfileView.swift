@@ -45,6 +45,13 @@ struct ProfileView: View {
                             await ReminderPlanner.refresh(shipments: shipments, returns: returns)
                         }
                     }
+                    if reminders {
+                        ForEach(ReminderPlanner.Kind.allCases) { kind in
+                            ReminderKindToggle(kind: kind) {
+                                Task { await ReminderPlanner.refresh(shipments: shipments, returns: returns) }
+                            }
+                        }
+                    }
                     Picker(selection: $appearance) {
                         Text(T("settings.appearance.system")).tag(0)
                         Text(T("settings.appearance.light")).tag(1)
@@ -98,6 +105,26 @@ struct ProfileView: View {
         try? context.delete(model: ReturnCase.self)
         try? context.save()
         Task { await ReminderPlanner.refresh(shipments: [], returns: []) }
+    }
+}
+
+/// Einzelner Schalter je Erinnerungsart, eingerückt unter „Erinnerungen“.
+struct ReminderKindToggle: View {
+    let kind: ReminderPlanner.Kind
+    let onChange: () -> Void
+    @AppStorage private var on: Bool
+
+    init(kind: ReminderPlanner.Kind, onChange: @escaping () -> Void) {
+        self.kind = kind
+        self.onChange = onChange
+        _on = AppStorage(wrappedValue: true, kind.key)
+    }
+
+    var body: some View {
+        Toggle(T(kind.titleKey), isOn: $on)
+            .font(Typo.text(15, .regular, .subheadline))
+            .padding(.leading, 28)
+            .onChange(of: on) { _, _ in onChange() }
     }
 }
 
