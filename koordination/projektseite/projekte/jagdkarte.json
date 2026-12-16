@@ -18,7 +18,7 @@
  "ampel": "gelb",
  "fortschritt": 44,
  "stand": "Erste Fassung in 8 Sprachen, Farbwelt „Drückjagd-Signal“ (Empfehlung), Abschuss bearbeiten, Sicherung einlesen. Neue Entwurfs-Frage (5 Stile) liegt bei Ihnen. Dritter Bau läuft; für TestFlight fehlt der App-Eintrag bei Apple.",
- "stand_datum": "2026-12-14",
+ "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen des Soll gebaut; Wind-Vorhersage und geprüfte Jagdzeiten fehlen noch.",
  "naechstes": "Blindtest Runde 2: Wind-Kompass je Sitz als Markenzeichen, Plus/Abschuss/Karte/Ich verfeinern, Astra-Urteil einarbeiten.",
  "niels_muss": "App-Eintrag bei Apple anlegen (ca. 3 Minuten, Anleitung in der Frage).",
@@ -612,6 +612,14 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/jagdkarte-leitbild/Apps/JagdKarte/STORE.md",
    "beschreibung": "Name, Untertitel, Werbetext, Beschreibung, Stichwörter; gegengelesen"
+  },
+  {
+   "titel": "Prüflauf grün (Stand 361c5ceb)",
+   "art": "Bericht",
+   "version": "1.0 (1)",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49788520189",
+   "beschreibung": "App-Bau, 8 Tests und Kern-Tests grün; enthält Sprachauswahl, Bearbeiten, Sicherung, Verschieben, hellen Stil"
   }
  ],
  "festlegungen": [
@@ -710,6 +718,10 @@
   {
    "datum": "2026-12-16",
    "text": "Konto 1 übernimmt als Besitzer (Auftrag 16.12. 11:00)."
+  },
+  {
+   "datum": "2026-12-16",
+   "text": "Prüflauf vollständig grün (Testfehler Sicherung behoben)."
   }
  ],
  "aktualisiert": "2026-12-15T06:45:00Z",
