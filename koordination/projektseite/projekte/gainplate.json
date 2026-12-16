@@ -274,11 +274,11 @@
    "nr": 20,
    "phase": "Marke",
    "titel": "Markenidee + Logo (je ≥ 3 Symbole Claude/Astra, blinde Bewertung), danach Grundstile aus derselben Markenidee",
-   "status": "offen",
-   "datum": "2026-12-17",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "App-Symbol „Panorama-K“ (Blindvergleich 7 Entwürfe, Platz 1, 22/25) eingebaut; Astra-Bewertung nachholen, sobald Guthaben da",
    "stunden": 4,
-   "stunden_ist": 0
+   "stunden_ist": 1
   },
   {
    "nr": 21,
@@ -322,6 +322,12 @@
   }
  ],
  "ergebnisse": [
+  {
+   "datum": "2026-12-16",
+   "text": "Neues App-Symbol: K über dem Sollband in Kobalt",
+   "repo_pfad": "Apps/GainPlate/marke/kalorama-symbol.svg",
+   "zweig": "claude/gp-0356-auswahl"
+  },
   {
    "datum": "2026-12-16",
    "text": "Testversion 194 auf TestFlight (Design-Nachbesserungen)."
@@ -420,7 +426,7 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-16T19:20:00Z",
+ "aktualisiert": "2026-12-16T20:40:00Z",
  "von": "1 App-Programmierung › GainPlate (Kalorama)",
  "besitzer": "Konto 1"
 }

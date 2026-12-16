@@ -3,6 +3,7 @@
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
 
+- 2026-12-16 21:40 Wien · Annahme: App-Symbol „Panorama-K“ (K über dem Sollband, Kobalt/Kreideweiß), Platz 1 im Blindvergleich von 7 Entwürfen (Claude + Astra-Entwürfe), ohne Rückfrage übernommen; Astra-Bewertung fehlt (Guthaben leer). · Apps/GainPlate/marke/LIESMICH.md
 - 2026-12-16 12:25 Wien · Annahme: GainPlate behält Akzent Kobalt (Wahl des Inhabers 13.12.), obwohl Kilovia ihn am 15.12. im Stilregister reserviert hat; Konflikt an die Steuerung gemeldet. · Chat GainPlate
 - 2026-12-14 21:20 Wien · Annahme: Name „Kalorama“ bleibt (Astra: „behalten mit Vorsicht“, Platz 1). Vor dem Einreichen Markenrecherche (Aufgabe 21); im Store-Untertitel kein Anklang an Cal AI. · docs/qualitaet/gegenlesen/frage-name-kalorama-1.md
 - 2026-12-14 15:20 Wien · Annahme: Entwurfsseite nach den Regeln 14:40/14:50/15:00 neu (Apps/GainPlate/entwuerfe/auswahl.html). „Empfehlung“ je Bildschirm = Wahl des Inhabers vom 13.12., empfohlenes Grunddesign = „Kreide und Kobalt“ (seine Wahl). Grund: eine ausdrückliche Wahl des Inhabers geht einer Empfehlung vor; darum kein Umbau der App, bis er anders wählt. · Chat GainPlate
