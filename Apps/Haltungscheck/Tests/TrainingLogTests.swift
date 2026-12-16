@@ -413,4 +413,46 @@ final class TrainingLogTests: XCTestCase {
         XCTAssertEqual(LiftLibrary.filtered(own: own, query: "crossover", muscle: .chest, equipment: .cable).first?.id, "custom.a")
         XCTAssertFalse(LiftLibrary.filtered(own: own, query: "crossover", muscle: .back, equipment: nil).contains { $0.id == "custom.a" })
     }
+    /// Soll 6b „RPE je Satz“: Sätze ohne `rpe` (ältere Daten) bleiben lesbar, ein eingetragener Wert übersteht Speichern und Lesen.
+    func testOldSetWithoutRPEDecodesAndNewValueRoundTrips() throws {
+        let old = #"[{"id":"1C0B5B9E-7C55-4B7A-9B0A-1D2E3F405162","kind":"normal","kg":60,"reps":5,"done":true}]"#
+        let sets = try JSONDecoder().decode([LoggedSet].self, from: Data(old.utf8))
+        XCTAssertEqual(sets.count, 1)
+        XCTAssertEqual(sets.first?.reps, 5)
+        XCTAssertNil(sets.first?.rpe)
+
+        var entry = LoggedExercise(liftID: "squat", sets: sets)
+        entry.sets[0].rpe = 7.5
+        let saved = workout(daysAgo: 1, [entry])
+        XCTAssertEqual(saved.entries.first?.sets.first?.rpe, 7.5)
+    }
+
+    /// Steigern-Hinweis: „noch Luft“ nur, wenn jeder erledigte Arbeitssatz eine RPE bis 8 hat (Aufwärmsätze zählen nicht).
+    func testAllSetsEasyNeedsRPEOnEveryWorkingSet() {
+        var a = set(60, 10), b = set(60, 10)
+        var warmup = set(20, 10, kind: .warmup)
+        XCTAssertFalse(LogMath.allSetsEasy([]))
+        XCTAssertFalse(LogMath.allSetsEasy([a, b]))
+        a.rpe = 7
+        XCTAssertFalse(LogMath.allSetsEasy([a, b]))
+        b.rpe = 8
+        warmup.rpe = 10
+        XCTAssertTrue(LogMath.allSetsEasy([warmup, a, b]))
+        b.rpe = 8.5
+        XCTAssertFalse(LogMath.allSetsEasy([a, b]))
+        XCTAssertEqual(RPE.choices, [6, 7, 7.5, 8, 8.5, 9, 9.5, 10])
+    }
+
+    /// Export: letzte Spalte RPE, leer ohne Angabe.
+    func testCSVHasRPEColumn() {
+        var rated = set(60, 5)
+        rated.rpe = 8
+        let entry = LoggedExercise(liftID: "squat", sets: [rated, set(60, 5)])
+        let lines = LogExport.csv([workout(daysAgo: 1, [entry])], custom: [], unit: .kg).split(separator: "\n").map(String.init)
+        XCTAssertEqual(lines.count, 3)
+        XCTAssertEqual(lines[0].components(separatedBy: ";").last, T("rpe.short"))
+        XCTAssertEqual(lines[1].components(separatedBy: ";").last, "8")
+        XCTAssertEqual(lines[2].components(separatedBy: ";").last, "")
+        XCTAssertEqual(lines[2].components(separatedBy: ";").count, lines[0].components(separatedBy: ";").count)
+    }
 }

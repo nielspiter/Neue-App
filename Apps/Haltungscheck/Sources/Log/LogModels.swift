@@ -26,8 +26,28 @@ struct LoggedSet: Codable, Equatable, Identifiable {
     var kg: Double?
     var reps: Int?
     var done = false
+    /// Anstrengung (RPE 6–10 in halben Schritten), nur wenn in den Einstellungen eingeschaltet; ältere Daten haben `nil`.
+    var rpe: Double?
 
     var volume: Double { done ? (kg ?? 0) * Double(reps ?? 0) : 0 }
+}
+
+/// Anstrengung je Satz (RPE, Soll 6b): einschaltbar, Standard aus. 10 = keine Wiederholung mehr möglich.
+enum RPE {
+    static let storageKey = "setfolio.rpe"
+    /// Auswahl unter „Satz erledigt“ und in der Satz-Tabelle.
+    static let choices: [Double] = [6, 7, 7.5, 8, 8.5, 9, 9.5, 10]
+    /// Bis zu diesem Wert gilt ein Satz als „noch Luft“ (für den Steigern-Hinweis).
+    static let easyLimit: Double = 8
+
+    /// Eingeschaltet in den Einstellungen (lokal in UserDefaults).
+    static var isOn: Bool { UserDefaults.standard.bool(forKey: storageKey) }
+
+    /// Zahl ohne überflüssige Nachkommastelle: „8“, „7,5“.
+    static func number(_ value: Double) -> String { LogMath.kg(value) }
+
+    /// „RPE 8“.
+    static func label(_ value: Double) -> String { T("rpe.value", number(value)) }
 }
 
 /// Eine Übung im Training mit ihren Sätzen.

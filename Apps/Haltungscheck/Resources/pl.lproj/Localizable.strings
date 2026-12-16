@@ -793,3 +793,12 @@
 "fault.estimate.label" = "%@ (oszacowane z filmu)";
 "rest.exercise" = "Przerwa dla tego ćwiczenia";
 "rest.exercise.standard" = "Domyślna (%@)";
+"rpe.value" = "RPE %@";
+"rpe.short" = "RPE";
+"rpe.header" = "RPE · %@, seria %d";
+"rpe.explain" = "Jak ciężka była seria? 10 = żadne powtórzenie więcej nie było możliwe";
+"rpe.dismiss" = "Zamknij wybór RPE";
+"rpe.none" = "Brak wartości";
+"rpe.setting" = "Zapisuj wysiłek (RPE)";
+"rpe.setting.footer" = "Po „Oznacz serię jako wykonaną” możesz opcjonalnie podać, jak ciężka była seria (6 do 10). 10 = żadne powtórzenie więcej nie było możliwe. Widoczne też w tabeli serii, historii i eksporcie.";
+"advice.rpe.easy" = "Wszystkie serie z RPE 8 lub mniej: był jeszcze zapas.";

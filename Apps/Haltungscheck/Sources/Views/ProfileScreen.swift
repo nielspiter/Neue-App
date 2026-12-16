@@ -10,6 +10,8 @@ struct ProfileScreen: View {
     @Environment(WorkoutSession.self) private var session
     @AppStorage("haltungscheck.reminders.drill") private var drillReminder = false
     @AppStorage("haltungscheck.reminders.recheck") private var recheckReminder = false
+    /// Anstrengung (RPE) je Satz erfassen, Standard aus (Soll 6b).
+    @AppStorage(RPE.storageKey) private var rpeOn = false
     @Query(sort: \TechniqueCheck.date) private var checks: [TechniqueCheck]
     @State private var exportURL: URL?
 
@@ -17,6 +19,7 @@ struct ProfileScreen: View {
         NavigationStack {
             CoreSettingsView(onDeleteAllData: deleteAll) {
                 RestSettingsSection()
+                rpeSection
                 planSection
                 remindersSection
                 exportSection
@@ -61,6 +64,14 @@ struct ProfileScreen: View {
             } footer: {
                 Text(T("profile.plan.footer"))
             }
+        }
+    }
+
+    private var rpeSection: some View {
+        Section {
+            Toggle(T("rpe.setting"), isOn: $rpeOn)
+        } footer: {
+            Text(T("rpe.setting.footer"))
         }
     }
 

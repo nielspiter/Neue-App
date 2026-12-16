@@ -374,6 +374,12 @@ struct WorkoutDetailView: View {
                                 .foregroundStyle(set.kind == .normal ? Color.secondary : Brand.accentText)
                                 .frame(width: 28, alignment: .leading)
                             Text(SetText.short(set, measure: lift.measure)).monospacedDigit()
+                            if let rpe = set.rpe {
+                                Text(RPE.label(rpe))
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                    .monospacedDigit()
+                            }
                             Spacer()
                             if !set.done {
                                 Text(T("detail.notdone")).font(.caption).foregroundStyle(.secondary)

@@ -793,3 +793,12 @@
 "fault.estimate.label" = "%@ (geschat uit de video)";
 "rest.exercise" = "Rust voor deze oefening";
 "rest.exercise.standard" = "Standaard (%@)";
+"rpe.value" = "RPE %@";
+"rpe.short" = "RPE";
+"rpe.header" = "RPE · %@, set %d";
+"rpe.explain" = "Hoe zwaar was de set? 10 = geen herhaling meer mogelijk";
+"rpe.dismiss" = "RPE-keuze sluiten";
+"rpe.none" = "Geen waarde";
+"rpe.setting" = "Inspanning (RPE) bijhouden";
+"rpe.setting.footer" = "Na „Set afvinken” kun je optioneel aangeven hoe zwaar de set was (6 tot 10). 10 = geen herhaling meer mogelijk. Ook zichtbaar in de settabel, de geschiedenis en de export.";
+"advice.rpe.easy" = "Alle sets op RPE 8 of lager: er zat nog rek in.";

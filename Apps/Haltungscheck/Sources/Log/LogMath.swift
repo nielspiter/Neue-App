@@ -134,6 +134,17 @@ enum LogMath {
         }
     }
 
+    /// Letztes Mal hatten alle erledigten Arbeitssätze eine Anstrengung (RPE) bis 8 eingetragen: es war noch Luft.
+    /// Ohne RPE-Angabe bei auch nur einem Satz `false` (keine Vermutung).
+    static func allSetsEasy(_ previous: [LoggedSet]) -> Bool {
+        let working = previous.filter { $0.kind.isWorking && $0.done }
+        guard !working.isEmpty else { return false }
+        return working.allSatisfy { set in
+            guard let rpe = set.rpe else { return false }
+            return rpe <= RPE.easyLimit
+        }
+    }
+
     /// Wochen in Folge mit mindestens einem Training, bis zur aktuellen Woche (die laufende Woche zählt mit, wenn trainiert).
     static func weekStreak(_ workouts: [Workout], now: Date = .now, calendar: Calendar = .current) -> Int {
         let weeks = Set(workouts.compactMap { calendar.dateInterval(of: .weekOfYear, for: $0.start)?.start })

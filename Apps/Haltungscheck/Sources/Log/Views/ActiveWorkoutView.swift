@@ -31,6 +31,15 @@ struct ActiveWorkoutView: View {
     /// Übungen mit aufgeklappter Satz-Tabelle.
     @State private var tables: Set<UUID> = []
     @FocusState private var focused: Bool
+    /// Anstrengung (RPE) je Satz erfassen (Einstellungen, Standard aus).
+    @AppStorage(RPE.storageKey) private var rpeOn = false
+    /// Gerade erledigter Satz, für den die RPE-Auswahl angeboten wird (freiwillig, wegtippbar).
+    @State private var rpePending: RPEPending?
+
+    struct RPEPending: Equatable {
+        let entry: UUID
+        let set: UUID
+    }
 
     var body: some View {
         NavigationStack {
@@ -199,12 +208,39 @@ struct ActiveWorkoutView: View {
 
     private func entryList(_ current: ActiveWorkout) -> some View {
         let focus = focusEntryID(current)
-        return ForEach(Array(current.entries.enumerated()), id: \.element.id) { index, entry in
-            if entry.id == focus {
-                focusCard(entry, start: current.start)
-            } else {
-                collapsedRow(entry, number: index + 1)
+        return Group {
+            ForEach(Array(current.entries.enumerated()), id: \.element.id) { index, entry in
+                if entry.id == focus {
+                    focusCard(entry, start: current.start)
+                } else {
+                    collapsedRow(entry, number: index + 1)
+                }
             }
+            // Alle Übungen fertig (keine offene Karte): RPE-Auswahl für den letzten Satz trotzdem anbieten.
+            if focus == nil, rpeOn, let pending = rpePending {
+                rpePrompt(pending)
+            }
+        }
+    }
+
+    /// Freiwillige RPE-Auswahl für den gerade erledigten Satz; blockiert nichts und verschwindet mit dem nächsten Satz.
+    @ViewBuilder
+    private func rpePrompt(_ pending: RPEPending) -> some View {
+        if let entry = session.current?.entries.first(where: { $0.id == pending.entry }),
+           let index = entry.sets.firstIndex(where: { $0.id == pending.set }) {
+            let set = entry.sets[index]
+            let lift = LiftLibrary.lift(entry.liftID, custom: custom)
+            RPEChips(header: T("rpe.header", lift.name, workingNumber(entry.sets, index)),
+                     selected: set.rpe,
+                     onPick: { value in
+                         var changed = set
+                         changed.rpe = value
+                         session.update(changed, in: entry.id)
+                         withAnimation(.easeInOut(duration: 0.2)) { rpePending = nil }
+                     },
+                     onDismiss: {
+                         withAnimation(.easeInOut(duration: 0.2)) { rpePending = nil }
+                     })
         }
     }
 
@@ -298,8 +334,11 @@ struct ActiveWorkoutView: View {
                 Text(T("focus.alldone.d")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                 addSetButton(entry)
             }
+            if rpeOn, let pending = rpePending {
+                rpePrompt(pending)
+            }
             if let advice {
-                AdviceLine(advice: advice)
+                AdviceLine(advice: advice, easy: rpeOn && LogMath.allSetsEasy(previous))
             }
             Button {
                 focused = false
@@ -408,6 +447,9 @@ struct ActiveWorkoutView: View {
                     Text(WeightUnit.current.symbol).frame(width: 64)
                 }
                 Text(lift.measure == .time ? T("set.col.sec") : T("set.col.reps")).frame(width: 56)
+                if rpeOn {
+                    Text(T("rpe.short")).frame(width: 44)
+                }
                 Image(systemName: "checkmark").frame(width: 40)
             }
             .font(.caption.weight(.semibold))
@@ -423,7 +465,8 @@ struct ActiveWorkoutView: View {
                            Haptics.tick()
                            session.toggleDone(set, in: entry.id)
                        },
-                       onDelete: { session.removeSet(set.id, from: entry.id) })
+                       onDelete: { session.removeSet(set.id, from: entry.id) },
+                       showsRPE: rpeOn)
             }
             addSetButton(entry)
         }
@@ -472,6 +515,8 @@ struct ActiveWorkoutView: View {
             partner = LogMath.nextInSuperset(after, after: index)
         }
         session.toggleDone(set, in: entry, rest: partner.map { $0.wraps } ?? true)
+        // Freiwillige Anstrengung (RPE) für genau diesen Satz anbieten, nur wenn eingeschaltet.
+        rpePending = rpeOn ? RPEPending(entry: entry, set: set.id) : nil
         if let partner, let id = session.current?.entries[partner.index].id {
             withAnimation(.easeInOut(duration: 0.2)) { focusID = id }
             return
@@ -725,6 +770,8 @@ struct SetRow: View {
     let onChange: (LoggedSet) -> Void
     let onToggle: () -> Void
     let onDelete: () -> Void
+    /// Spalte „RPE“ (nur wenn in den Einstellungen eingeschaltet).
+    var showsRPE = false
 
     var body: some View {
         HStack(spacing: 6) {
@@ -789,6 +836,10 @@ struct SetRow: View {
             .frame(width: 56)
             .accessibilityLabel(measure == .time ? T("set.col.sec") : T("set.col.reps"))
 
+            if showsRPE {
+                rpeMenu
+            }
+
             Button(action: onToggle) {
                 Image(systemName: "checkmark")
                     .font(.body.weight(.bold))
@@ -802,6 +853,91 @@ struct SetRow: View {
         }
         .padding(.vertical, 2)
         .background(set.done ? theme.accent.opacity(0.08) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
+    /// RPE-Feld: Tipp öffnet die Auswahl 6–10, „Keine Angabe“ löscht den Wert.
+    private var rpeMenu: some View {
+        Menu {
+            Button(T("rpe.none")) {
+                var changed = set
+                changed.rpe = nil
+                onChange(changed)
+            }
+            ForEach(RPE.choices, id: \.self) { value in
+                Button {
+                    var changed = set
+                    changed.rpe = value
+                    onChange(changed)
+                } label: {
+                    if value == set.rpe { Label(RPE.number(value), systemImage: "checkmark") } else { Text(RPE.number(value)) }
+                }
+            }
+        } label: {
+            Text(set.rpe.map(RPE.number) ?? "–")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(set.rpe == nil ? Color.secondary : Color.primary)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(width: 44, height: 36)
+                .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .accessibilityLabel(set.rpe.map(RPE.label) ?? T("rpe.short"))
+    }
+}
+
+/// Freiwillige Auswahl der Anstrengung (RPE) nach „Satz erledigt“: Kopf mit Übung und Satz, kurze Erklärung,
+/// Zahlen 6–10 als Chips, Schließen-Kreuz. Blockiert nichts.
+struct RPEChips: View {
+    @Environment(\.theme) private var theme
+    let header: String
+    let selected: Double?
+    let onPick: (Double) -> Void
+    let onDismiss: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(header)
+                    .font(Brand.font(.subheadline, weight: .bold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                Button(action: onDismiss) {
+                    Image(systemName: "xmark")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 44, minHeight: 32)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("rpe.dismiss"))
+            }
+            Text(T("rpe.explain"))
+                .font(Brand.font(.footnote))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(RPE.choices, id: \.self) { value in
+                        Button {
+                            Haptics.tick()
+                            onPick(value)
+                        } label: {
+                            Text(RPE.number(value))
+                                .font(theme.number(.headline))
+                                .monospacedDigit()
+                                .foregroundStyle(value == selected ? theme.onAccent : Color.primary)
+                                .frame(minWidth: 44, minHeight: 40)
+                                .background(value == selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.14)),
+                                            in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(RPE.label(value))
+                    }
+                }
+            }
+        }
+        .padding(12)
+        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 
@@ -853,11 +989,13 @@ struct NumberCell: View {
 struct AdviceLine: View {
     @Environment(\.theme) private var theme
     let advice: LogMath.Advice
+    /// Letztes Mal alle Arbeitssätze mit RPE bis 8 (nur bei eingeschalteter RPE-Erfassung).
+    var easy = false
 
     var body: some View {
         let c = content
         let highlight = c.2
-        Label(c.0, systemImage: c.1)
+        Label(easy && highlight ? c.0 + " " + T("advice.rpe.easy") : c.0, systemImage: c.1)
             .font(Brand.font(.footnote, weight: .medium))
             .foregroundStyle(highlight ? Brand.accentText : Color.secondary)
             .padding(.horizontal, 10)

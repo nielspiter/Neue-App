@@ -793,3 +793,12 @@
 "fault.estimate.label" = "%@ (estimado a partir del vídeo)";
 "rest.exercise" = "Descanso para este ejercicio";
 "rest.exercise.standard" = "Predeterminado (%@)";
+"rpe.value" = "RPE %@";
+"rpe.short" = "RPE";
+"rpe.header" = "RPE · %@, serie %d";
+"rpe.explain" = "¿Qué tan dura fue la serie? 10 = ninguna repetición más posible";
+"rpe.dismiss" = "Cerrar selección de RPE";
+"rpe.none" = "Sin valor";
+"rpe.setting" = "Registrar esfuerzo (RPE)";
+"rpe.setting.footer" = "Tras «Marcar serie como hecha» puedes indicar, si quieres, lo dura que fue la serie (6 a 10). 10 = ninguna repetición más posible. También aparece en la tabla de series, el historial y la exportación.";
+"advice.rpe.easy" = "Todas las series con RPE 8 o menos: aún te quedaba margen.";

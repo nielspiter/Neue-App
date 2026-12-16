@@ -793,3 +793,12 @@
 "fault.estimate.label" = "%@ (estimé d'après la vidéo)";
 "rest.exercise" = "Repos pour cet exercice";
 "rest.exercise.standard" = "Par défaut (%@)";
+"rpe.value" = "RPE %@";
+"rpe.short" = "RPE";
+"rpe.header" = "RPE · %@, série %d";
+"rpe.explain" = "Quelle difficulté pour cette série ? 10 = plus aucune répétition possible";
+"rpe.dismiss" = "Fermer le choix RPE";
+"rpe.none" = "Aucune valeur";
+"rpe.setting" = "Noter l’effort (RPE)";
+"rpe.setting.footer" = "Après « Valider la série », tu peux indiquer si tu veux la difficulté de la série (6 à 10). 10 = plus aucune répétition possible. Visible aussi dans le tableau des séries, l’historique et l’export.";
+"advice.rpe.easy" = "Toutes les séries à RPE 8 ou moins : il te restait de la marge.";

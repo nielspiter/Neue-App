@@ -793,3 +793,12 @@
 "fault.estimate.label" = "%@ (aus dem Video geschätzt)";
 "rest.exercise" = "Pause für diese Übung";
 "rest.exercise.standard" = "Standard (%@)";
+"rpe.value" = "RPE %@";
+"rpe.short" = "RPE";
+"rpe.header" = "RPE · %@, Satz %d";
+"rpe.explain" = "Wie schwer war der Satz? 10 = keine Wiederholung mehr möglich";
+"rpe.dismiss" = "RPE-Auswahl schließen";
+"rpe.none" = "Keine Angabe";
+"rpe.setting" = "Anstrengung (RPE) erfassen";
+"rpe.setting.footer" = "Nach „Satz erledigt“ kannst du freiwillig angeben, wie schwer der Satz war (6 bis 10). 10 = keine Wiederholung mehr möglich. Erscheint auch in der Satz-Tabelle, im Verlauf und im Export.";
+"advice.rpe.easy" = "Alle Sätze mit RPE 8 oder weniger: Es war noch Luft.";

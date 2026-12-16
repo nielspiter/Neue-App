@@ -793,3 +793,12 @@
 "fault.estimate.label" = "%@ (estimated from video)";
 "rest.exercise" = "Rest for this exercise";
 "rest.exercise.standard" = "Default (%@)";
+"rpe.value" = "RPE %@";
+"rpe.short" = "RPE";
+"rpe.header" = "RPE · %@, set %d";
+"rpe.explain" = "How hard was the set? 10 = no more reps possible";
+"rpe.dismiss" = "Close RPE choice";
+"rpe.none" = "No rating";
+"rpe.setting" = "Track effort (RPE)";
+"rpe.setting.footer" = "After “Mark set done” you can optionally rate how hard the set was (6 to 10). 10 = no more reps possible. Also shown in the set table, history and export.";
+"advice.rpe.easy" = "All sets at RPE 8 or lower: you had reps left.";
