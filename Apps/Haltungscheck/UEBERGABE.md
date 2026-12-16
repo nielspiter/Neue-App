@@ -1,5 +1,9 @@
 # Übergabe: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck)
 
+## Stand 16.12.2026 ca. 21:10 Wien (Konto 1)
+- RPE je Satz (Einstellung `setfolio.rpe`, Standard aus). Prüflauf 49883624603 grün (86 Tests). **TestFlight 7** (49885399506) mit Pausenzeit je Übung + RPE.
+- Nächste „später“-Lücken: Diagramme für Dauer/Wdh., weitere Körpermaße, Übungsanleitungen.
+
 ## Stand 16.12.2026 ca. 20:10 Wien (Konto 1)
 - Pausenzeit je Übung (LogMath.restSeconds/applyChangedRest; geänderte Pausen gehen still in die Routine zurück). Prüflauf 49871069366 grün (83 Tests). Noch nicht auf TestFlight – mit der nächsten Testversion bündeln.
 - Nächste Lücken („später“ in SOLL.md 6b): RPE je Satz, Diagramme für Dauer/Wdh., weitere Körpermaße.
