@@ -9,5 +9,5 @@
 - **Grundstil „Leicht“** nach DESIGN_STANDARD.md: Weiß/kühles Hellgrau, Karten #F6F7F9 mit feiner Linie #ECEDF0, Radius 20, SF Pro (Zahlen SF Pro Rounded),
   eine Akzentfarbe **Pakuno-Pink #C41E6E** (dunkel #FF5FA2), Hauptknöpfe als Pille. Markenzeichen: Wochen-Ankunftsband, Abholkarte mit großem Code.
   Briefmarke (Zinnober, Young Serif, Zackenrand) ist damit abgelöst, Entwürfe bleiben in `entwuerfe/stil2/`.
-- **App-Symbol:** Astra-Entwürfe A–D in `namen-astra.md` (Empfehlung A „P-Marke“); auf Pink/Weiß umfärben, eigene 3 Symbole von Claude und gemeinsame Wahl offen.
+- **App-Symbol (16.12.2026, Konto 1):** Astras Empfehlung A „P-Marke“ übernommen, angepasst an DESIGN_STANDARD.md: ohne Briefmarken-Zähnung, weißes P mit Statuspunkt auf Pakuno-Pink #C41E6E (`symbol.svg`, gerendert nach `Resources/Assets.xcassets/AppIcon.appiconset/icon.png`). Bei 120/60/40 px gut lesbar (Probe-Bild). Eigene Gegenvorschläge nicht nötig: A ist gemeinsamer Platz 1 (Astra) und passt ohne Zähnung zum Standard.
 - Anzeigename der App ist „Pakuno“ (Ordner/Ziel heißen technisch weiter Paketlotse).

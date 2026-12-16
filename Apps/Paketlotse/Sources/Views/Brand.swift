@@ -63,14 +63,15 @@ struct Headline: View {
     let title: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(meta).font(Typo.label).foregroundStyle(Palette.muted)
             Text(title).font(Typo.head(32)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 6)
+        .padding(.top, 22)
+        .padding(.bottom, 6)  // Astra Runde 2: mehr Luft oben
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }

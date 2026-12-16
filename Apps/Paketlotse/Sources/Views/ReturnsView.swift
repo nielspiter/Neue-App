@@ -47,7 +47,7 @@ struct ReturnsView: View {
             sum(Ledger.refundPendingSum(cases), T("returns.sum.refund"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 6)
+        .padding(.top, 22)
     }
 
     private func sum(_ value: Double, _ label: String) -> some View {

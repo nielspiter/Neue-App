@@ -34,5 +34,5 @@ Bericht: `docs/qualitaet/gegenlesen/frage-design-paket-1.md` (cznay1). Kandidat 
   Claude-Unter-Agent: „ja, mit Abstrichen“. **Einigung: Platz 1 = A in Pink**, mit Bedienlogik aus B (Plus als helles Aktionsblatt, Retouren-Gruppen, Erinnerungen).
 - Eingebaut 15.12. 03:40: Beschriftungen größer (14/12/12,5 pt), Dringlichkeit ohne Orange (nur Gewicht/Text), Pink nur für Handlung/Auswahl, „Datenblatt“ → „Datenschutz“.
 - Eingebaut 15.12. 04:35: Plus-Aktionsblatt.
-- Offen für Runde 3: Erinnerungen bearbeiten [gebaut 16.12. 14:25, Konto 1], Einstieg neu („Heute geliefert. Rechtzeitig abgeholt.“), mehr Luft oben;
+- Offen für Runde 3: Erinnerungen bearbeiten [gebaut 16.12. 14:25, Konto 1], Einstieg neu („Heute geliefert. Rechtzeitig abgeholt.“), mehr Luft oben [gebaut 16.12. 16:25, Konto 1];
   danach Bilder neu und Astra Runde 3 (letzte).
