@@ -104,6 +104,9 @@ Konto 1 hört nach Regel 18:05 hier auf; folgendes ist fertig oder läuft:
   NOCH NICHT ÜBERSETZT: Prüflauf mit Bernstein nötig, sobald TestFlight 49451570834 / Fotos 49451573489 (alte Lavendel-Fassung) durch sind.
 
 ## Nächster Schritt
+0000. (16.12. 12:35 Wien, Konto 1 wieder Besitzer, Auftrag 11:00) TestFlight 49451570834 scheiterte an „Error Downloading App Information“ =
+    kein App-Eintrag bei Apple für com.nielspiter.nachtbuch → Frage schlaf-appstore-eintrag (prio 1, Name Tintono) beim Inhaber; erst danach TestFlight
+    erneut. Bildschirmfotos der Bernstein-Fassung per workflow_dispatch gestartet (teile=1) → in docs/screenshots/ prüfen.
 000. (Teil 3, ab 04:35) CI 49452340201 (Bernstein, e2caeba7) läuft – Ergebnis prüfen; Fotos 49451573489 (Lavendel) abgebrochen, danach TestFlight + Fotos neu;
     Fotos gegen Standard prüfen (Bernstein nur Fläche, Schrift lesbar; Kern-Knöpfe/Toolbar-Tönung prüfen); Entwurfs-Frage
     koordination/projektseite/fragen/schlaf-entwuerfe-v2.json mit Bildern aus entwuerfe/astra-v3/ (vorab freigegeben); Tagebuch-Feinschliff (linksbündig).

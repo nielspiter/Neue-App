@@ -17,3 +17,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste unten
 - 15.12.2026 03:15 · Konto 2 (Teil 2) · Wecker-Runden 23:58–02:58 (Sitzung war unterbrochen) · Projektstandard Design umgesetzt: hell + Lavendelblau + Systemschrift statt Nachtdruck; Prüflauf erneut abgebrochen (kein Mac frei) → neu angestoßen.
 - 15.12.2026 04:05 · Konto 2 (Teil 2) · Wecker-Runde 03:58 · CI grün; TestFlight + Bildschirmfotos gestartet; Übergabe an Teil 3 (Verlauf voll).
 - 15.12.2026 04:35 · Konto 2 (Teil 3) · Wecker-Startauftrag „Lies UEBERGABE.md … mach weiter“ · Astra Runde 3 ausgewertet, Blindtest der Akzentfarbe (3 Fassungen): Bernstein gewählt und eingebaut, App-Symbol „klingendes Buch“; TestFlight/Fotos warten auf Mac.
+- 16.12.2026 12:35 · Konto 1 · Wecker + Auftrag 11:00 („Konto 1 Besitzer“) · TestFlight-Fehler geklärt (App-Eintrag fehlt, Frage aktualisiert), Bildschirmfotos Bernstein gestartet, besitzer gesetzt.
