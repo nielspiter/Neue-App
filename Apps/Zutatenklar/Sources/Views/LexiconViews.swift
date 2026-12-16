@@ -68,7 +68,7 @@ struct LexiconView: View {
             }
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
-            .screenBackground()
+            .background(ZKStyle.paper)
             .contentMargins(.bottom, 96, for: .scrollContent)
             .searchable(text: $query, prompt: T("lex.search"))
             .navigationTitle(T("tab.lexicon"))
@@ -83,16 +83,17 @@ struct LexiconRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
+            // Grundstil „Leicht“: E-Nummer als helle Pille mit dunkler Schrift (feine Linie statt Vollfläche).
             Text(entry.isAdditive ? entry.e : "Aa")
-                .font(theme.font(.caption, weight: .semibold))
+                .font(ZKStyle.text(13, weight: .semibold))
                 .monospacedDigit()
-                .foregroundStyle(entry.isAdditive ? theme.onAccent : theme.accent)
-                .frame(width: 54, height: 30)
-                .background(entry.isAdditive ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.12)),
-                            in: RoundedRectangle(cornerRadius: 7))
+                .foregroundStyle(entry.isAdditive ? ZKStyle.ink : ZKStyle.mute)
+                .frame(width: 58, height: 30)
+                .background(ZKStyle.paper, in: Capsule())
+                .overlay(Capsule().strokeBorder(ZKStyle.line, lineWidth: 1))
                 .accessibilityHidden(!entry.isAdditive)
             VStack(alignment: .leading, spacing: 4) {
-                Text(entry.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(2)
+                Text(entry.name).font(ZKStyle.text(16, weight: .semibold)).foregroundStyle(ZKStyle.ink).lineLimit(2)
                 FlowLayout(spacing: 6) {
                     ForEach(profile.diets) { diet in
                         DietDot(diet: diet, verdict: Rules.verdict(entry, diet: diet, profile: profile), showsDiet: profile.diets.count > 1)
@@ -118,10 +119,10 @@ struct LexiconDetailView: View {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     if entry.isAdditive {
-                        Text(entry.e).font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
+                        Text(entry.e).font(ZKStyle.text(13, weight: .semibold)).foregroundStyle(ZKStyle.accent)
                     }
-                    Text(entry.name).font(theme.heading(.title2))
-                    Text(entry.why).font(theme.font(.body))
+                    Text(entry.name).font(ZKStyle.head(28, relativeTo: .title)).foregroundStyle(ZKStyle.ink)
+                    Text(entry.why).font(ZKStyle.text(16)).foregroundStyle(ZKStyle.ink)
                     FlowLayout(spacing: 6) {
                         ForEach(entry.origins, id: \.self) { Chip($0.title) }
                     }
@@ -167,6 +168,8 @@ struct LexiconDetailView: View {
                 Text(T("lex.source", Lexicon.shared.version)).font(theme.font(.caption)).foregroundStyle(.secondary)
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(ZKStyle.paper)
         .navigationTitle(entry.isAdditive ? entry.e : entry.name)
         .navigationBarTitleDisplayMode(.inline)
     }
