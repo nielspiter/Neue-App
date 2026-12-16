@@ -605,6 +605,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-16",
+   "text": "Konto 1 wieder Besitzer (Auftrag 16.12. 11:00). Prüflauf 5 grün, Blindtest-Korrekturen werden umgesetzt."
+  },
+  {
    "datum": "2026-12-15",
    "text": "App-Store-Texte in 8 Sprachen geschrieben."
   },
@@ -657,6 +661,8 @@
    "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-15 04:35 Wien",
- "von": "1 App-Programmierung › Zyklus & Baby (Konto 2)"
+ "aktualisiert": "2026-12-16T11:28:00Z",
+ "von": "1 App-Programmierung › Zyklus & Baby (Konto 1)",
+ "besitzer": "Konto 1",
+ "zustaendig": "Konto 1"
 }
