@@ -14,7 +14,7 @@
   "stand": "2026-12-14"
  },
  "kurz": "Sammelkarte oder Münze fotografieren: was ist es, welcher Zustand, was ist es wert – immer als Spanne mit Quelle. Sammlung mit Ordnern und Gesamtwert. 8 Sprachen.",
- "aktualisiert": "2026-12-16T16:30:00Z",
+ "aktualisiert": "2026-12-16T19:50:00Z",
  "von": "1 App-Programmierung › Kartenwert (Konto 1)",
  "links": [
   {
@@ -41,7 +41,7 @@
  ],
  "ampel": "gruen",
  "fortschritt": 70,
- "stand": "Leichtes Design nach Standard: Blindtest Runde 4 69/100 (1/8 bestanden), Verbesserungen Runde 4 im Bau; Testversion 16.12. auf TestFlight. Astra ohne Guthaben.",
+ "stand": "Leichtes Design: Blindtest 4 (69/100) eingearbeitet, Ausgabe-Frage neu; Prüfläufe grün, Testversion 16.12. abends auf TestFlight. Blindtest Runde 5 läuft. Astra ohne Guthaben.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Soll (Karte + Münze, Menü wie Leitbild) gebaut; offen: Testversion, Bildschirmfotos, Store-Texte in 8 Sprachen.",
  "naechstes": "Runde-4-Verbesserungen bauen und prüfen, Ausgabe-Frage neu, dann Bildschirmfotos in 8 Sprachen.",
@@ -188,6 +188,14 @@
    "datum": "2026-12-16",
    "url": "https://github.com/nielspiter/Neue-App/actions/runs/49819951905",
    "beschreibung": "Schwarze Hauptknöpfe, Akzent #3B4CF5, runder Kamera-Knopf, ein Vorbehalt je Bildschirm"
+  },
+  {
+   "titel": "Testversion TestFlight (Blindtest 4 + neue Ausgabe-Frage)",
+   "art": "Testversion",
+   "version": "1.0.0",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49877355279",
+   "beschreibung": "Vorschaubilder, einheitliche Zahlen, Kamera auf jedem Reiter, Ausgabe-Frage Frage für Frage"
   }
  ],
  "aufgaben": [
