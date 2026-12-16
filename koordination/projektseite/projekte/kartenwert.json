@@ -14,7 +14,7 @@
   "stand": "2026-12-14"
  },
  "kurz": "Sammelkarte oder Münze fotografieren: was ist es, welcher Zustand, was ist es wert – immer als Spanne mit Quelle. Sammlung mit Ordnern und Gesamtwert. 8 Sprachen.",
- "aktualisiert": "2026-12-16T11:20:00Z",
+ "aktualisiert": "2026-12-16T16:30:00Z",
  "von": "1 App-Programmierung › Kartenwert (Konto 1)",
  "links": [
   {
@@ -41,10 +41,10 @@
  ],
  "ampel": "gruen",
  "fortschritt": 70,
- "stand": "Claude-Blindtest Runde 2 (Schnitt 76, 0/8 bestanden) ausgewertet, Verbesserungen eingebaut (helle Balken, Schriftstufen, Scan-Knopf, Ausgabe-Frage); Prüflauf läuft. Astra ohne Guthaben.",
- "stand_datum": "2026-12-15",
+ "stand": "Leichtes Design nach Standard: Blindtest Runde 4 69/100 (1/8 bestanden), Verbesserungen Runde 4 im Bau; Testversion 16.12. auf TestFlight. Astra ohne Guthaben.",
+ "stand_datum": "2026-12-16",
  "soll_ist": "Soll (Karte + Münze, Menü wie Leitbild) gebaut; offen: Testversion, Bildschirmfotos, Store-Texte in 8 Sprachen.",
- "naechstes": "Prüflauf 49482885938 abwarten → TestFlight; Akzentfarbe offen (Claude R1 #F2463A, R2 Blau #2F5BEA) – entscheidet Astra-Runde, sobald Guthaben da ist (Bilder schon auf neuem Stand); Entwurfs-Frage v2.",
+ "naechstes": "Runde-4-Verbesserungen bauen und prüfen, Ausgabe-Frage neu, dann Bildschirmfotos in 8 Sprachen.",
  "niels_muss": "Nichts nötig; Testversion in der TestFlight-App ansehen, wenn Sie mögen. Vor der Einreichung: Ihr Ja (Frage auf der Seite).",
  "meilensteine": [
   {
@@ -180,6 +180,14 @@
    "datum": "2026-12-14",
    "url": "https://github.com/nielspiter/Neue-App/actions/runs/49369943594",
    "beschreibung": "Neues eigenes Aussehen (Konto 2), 8 Sprachen"
+  },
+  {
+   "titel": "Testversion TestFlight (leichtes Design, Blindtest 3 eingearbeitet)",
+   "art": "Testversion",
+   "version": "1.0.0",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49819951905",
+   "beschreibung": "Schwarze Hauptknöpfe, Akzent #3B4CF5, runder Kamera-Knopf, ein Vorbehalt je Bildschirm"
   }
  ],
  "aufgaben": [
