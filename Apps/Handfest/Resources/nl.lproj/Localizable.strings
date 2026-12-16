@@ -528,3 +528,7 @@
 "send.share.other" = "Op een andere manier delen";
 "pdf.payCode" = "Scan met uw bankapp om te betalen";
 "customer.fromContacts" = "Uit contacten overnemen";
+"due.title" = "Factuur vervalt";
+"due.notice" = "%@ vervalt vandaag – herinnering sturen?";
+"due.toggle" = "Herinneren bij vervaldatum";
+"due.footer" = "Een melding om 9 uur op de vervaldag, zonder bedrag of klantnaam.";

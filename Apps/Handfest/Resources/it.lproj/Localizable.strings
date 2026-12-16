@@ -528,3 +528,7 @@
 "send.share.other" = "Condividi in altro modo";
 "pdf.payCode" = "Scansioni con l'app della banca per pagare";
 "customer.fromContacts" = "Importa da Contatti";
+"due.title" = "Fattura in scadenza";
+"due.notice" = "%@ scade oggi – inviare un sollecito?";
+"due.toggle" = "Avvisami alla scadenza";
+"due.footer" = "Una notifica alle 9 il giorno della scadenza, senza importo né nome del cliente.";

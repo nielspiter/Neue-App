@@ -146,5 +146,6 @@ final class BillingTests: XCTestCase {
         XCTAssertNil(GiroCode.payload(name: "X", iban: "DE02", bic: "", amountCents: 0, reference: "R"))
         XCTAssertNotNil(GiroCode.payload(for: invoice(), company: company()))
     }
+
 }
 

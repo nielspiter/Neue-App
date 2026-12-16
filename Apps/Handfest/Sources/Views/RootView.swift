@@ -9,6 +9,13 @@ struct RootView: View {
     @State private var showNew = false
     @State private var showScan = false
 
+    /// Ändert sich, wenn sich Fälligkeit, Versand oder Zahlung einer Rechnung ändert.
+    private var dueSignature: String {
+        store.data.documents.filter(\.kind.isInvoice)
+            .map { "\($0.id)\($0.dueDate?.timeIntervalSince1970 ?? 0)\($0.sentAt != nil)\($0.totals.dueCents)" }
+            .joined()
+    }
+
     var body: some View {
         @Bindable var navigator = navigator
         TabShell(
@@ -32,6 +39,8 @@ struct RootView: View {
             onScan: { showNew = true }
         )
         .environment(navigator)
+        // Fälligkeits-Mitteilungen neu planen, sobald sich Rechnungen ändern (nur wenn in „Mehr“ eingeschaltet).
+        .task(id: dueSignature) { await InvoiceReminders.refresh(store.data.documents) }
         .onAppear {
             ScreenshotSupport.seedIfRequested(store: store)
             if let start = ScreenshotSupport.startTab { navigator.tab = start }

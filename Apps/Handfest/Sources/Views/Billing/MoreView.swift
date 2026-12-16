@@ -143,6 +143,11 @@ struct MoreView: View {
                     Text(T("more.local"))
                 }
                 Section {
+                    DueReminderToggle()
+                } footer: {
+                    Text(T("due.footer"))
+                }
+                Section {
                     NavigationLink {
                         LanguageView()
                     } label: {
@@ -392,6 +397,24 @@ struct LogoSection: View {
                     }
                 }
             }
+        }
+    }
+}
+
+/// Schalter „Erinnern, wenn eine Rechnung fällig ist“; fragt beim Einschalten nach der Mitteilungs-Erlaubnis.
+struct DueReminderToggle: View {
+    @Environment(BillingStore.self) private var store
+    @AppStorage(InvoiceReminders.settingKey) private var isOn = false
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { isOn }, set: { on in
+            isOn = on
+            Task {
+                if on { _ = await Reminders.requestPermission() }
+                await InvoiceReminders.refresh(store.data.documents)
+            }
+        })) {
+            Label(T("due.toggle"), systemImage: "bell")
         }
     }
 }

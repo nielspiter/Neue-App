@@ -528,3 +528,7 @@
 "send.share.other" = "Partilhar de outra forma";
 "pdf.payCode" = "Digitalize com a app do banco para pagar";
 "customer.fromContacts" = "Importar dos Contactos";
+"due.title" = "Fatura a vencer";
+"due.notice" = "%@ vence hoje – enviar lembrete?";
+"due.toggle" = "Avisar no vencimento";
+"due.footer" = "Uma notificação às 9h no dia do vencimento, sem valor nem nome do cliente.";

@@ -528,3 +528,7 @@
 "send.share.other" = "Udostępnij inaczej";
 "pdf.payCode" = "Zeskanuj w aplikacji banku, aby zapłacić";
 "customer.fromContacts" = "Pobierz z kontaktów";
+"due.title" = "Termin płatności";
+"due.notice" = "Termin płatności %@ mija dziś – wysłać przypomnienie?";
+"due.toggle" = "Przypominaj o terminie";
+"due.footer" = "Powiadomienie o 9:00 w dniu terminu, bez kwoty i nazwy klienta.";

@@ -528,3 +528,7 @@
 "send.share.other" = "Partager autrement";
 "pdf.payCode" = "Scannez avec votre appli bancaire pour payer";
 "customer.fromContacts" = "Importer depuis Contacts";
+"due.title" = "Facture à échéance";
+"due.notice" = "%@ arrive à échéance aujourd'hui – relancer ?";
+"due.toggle" = "Me prévenir à l'échéance";
+"due.footer" = "Une notification à 9 h le jour de l'échéance, sans montant ni nom du client.";

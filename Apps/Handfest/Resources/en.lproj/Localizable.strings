@@ -528,3 +528,7 @@
 "send.share.other" = "Share another way";
 "pdf.payCode" = "Scan with your banking app to pay";
 "customer.fromContacts" = "Import from Contacts";
+"due.title" = "Invoice due";
+"due.notice" = "%@ is due today – send a reminder?";
+"due.toggle" = "Remind me when due";
+"due.footer" = "A notification at 9 am on the due date, without amount or client name.";

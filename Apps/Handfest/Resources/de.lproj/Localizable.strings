@@ -528,3 +528,7 @@
 "send.share.other" = "Anders teilen";
 "pdf.payCode" = "Mit der Banking-App scannen und bezahlen";
 "customer.fromContacts" = "Aus Kontakten übernehmen";
+"due.title" = "Rechnung fällig";
+"due.notice" = "%@ ist heute fällig – erinnern?";
+"due.toggle" = "Bei Fälligkeit erinnern";
+"due.footer" = "Am Fälligkeitstag um 9 Uhr eine Mitteilung, ohne Betrag und Kundenname.";

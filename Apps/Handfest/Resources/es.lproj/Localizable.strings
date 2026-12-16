@@ -528,3 +528,7 @@
 "send.share.other" = "Compartir de otra forma";
 "pdf.payCode" = "Escanee con su app bancaria para pagar";
 "customer.fromContacts" = "Importar de Contactos";
+"due.title" = "Factura vencida hoy";
+"due.notice" = "%@ vence hoy – ¿enviar recordatorio?";
+"due.toggle" = "Avisarme al vencer";
+"due.footer" = "Un aviso a las 9:00 el día del vencimiento, sin importe ni nombre del cliente.";
