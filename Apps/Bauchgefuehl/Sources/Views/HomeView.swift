@@ -62,10 +62,10 @@ struct HomeView: View {
         let left = max(Pregnancy.daysUntilDue(due), 0)
         return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center) {
-                PassCaption(Date.now.formatted(.dateTime.weekday(.abbreviated).day().month(.wide)))
+                PassCaption(Date.now.formatted(.dateTime.weekday(.abbreviated).day().month(.wide).locale(AppLanguage.locale)))
                 Spacer(minLength: 8)
                 Button(action: onShowProfile) {
-                    PassStamp(T("home.duedate", due.formatted(.dateTime.day().month(.wide))))
+                    PassStamp(T("home.duedate", due.formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale))))
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(T("home.editdue"))
@@ -138,7 +138,7 @@ struct HomeView: View {
             NavigationLink { AppointmentsView() } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     if let next {
-                        Text(T("appt.\(next.kindRaw)") + ", " + next.date.formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits).hour().minute()))
+                        Text(T("appt.\(next.kindRaw)") + ", " + next.date.formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits).hour().minute().locale(AppLanguage.locale)))
                             .font(Pass.head(21, relativeTo: .title3)).foregroundStyle(Pass.ink)
                         if !next.note.isEmpty {
                             Text(next.note).font(Pass.body(14)).foregroundStyle(Pass.mute).lineLimit(2)
@@ -342,7 +342,7 @@ struct HomeView: View {
                                         .font(theme.font(.body, weight: .semibold))
                                         .foregroundStyle(.primary)
                                         .lineLimit(1)
-                                    Text(check.date.formatted(.relative(presentation: .named)))
+                                    Text(check.date.formatted(.relative(presentation: .named).locale(AppLanguage.locale)))
                                         .font(theme.font(.caption))
                                         .foregroundStyle(.secondary)
                                 }

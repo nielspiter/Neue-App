@@ -263,7 +263,7 @@ enum ShareSummary {
     static func history(_ checks: [FoodCheck]) -> String {
         var lines = [T("history.export.title"), ""]
         for check in checks {
-            let date = check.date.formatted(date: .abbreviated, time: .shortened)
+            let date = check.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale))
             let week = check.week > 0 ? " · " + T("history.export.week", check.week) : ""
             lines.append("\(date)\(week) · \(check.dishName): \(check.verdict.short)")
             if let reason = check.analysis?.verdictReason, !reason.isEmpty { lines.append("  \(reason)") }

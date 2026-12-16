@@ -55,7 +55,7 @@ struct KickCounterView: View {
                 ForEach(sessions.filter { $0.end != nil }) { session in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(session.start.formatted(date: .abbreviated, time: .shortened))
+                            Text(session.start.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))
                             if session.manual { Text(T("kick.manual.tag")).font(.caption).foregroundStyle(.secondary) }
                         }
                         Spacer()
@@ -231,7 +231,7 @@ struct ContractionTimerView: View {
             }
             ForEach(Array(done.prefix(30).enumerated()), id: \.element.id) { index, item in
                 HStack {
-                    Text(item.start.formatted(date: .omitted, time: .shortened)).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(item.start.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguage.locale))).frame(maxWidth: .infinity, alignment: .leading)
                     Text(DurationText.clock(item.duration ?? 0)).frame(maxWidth: .infinity, alignment: .leading)
                     Text(ContractionMath.interval(done, at: index).map(DurationText.clock) ?? "–").frame(maxWidth: .infinity, alignment: .leading)
                 }

@@ -39,7 +39,7 @@ struct HistoryView: View {
                         Section { summary.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
                         ForEach(days) { group in
                             let items = group.items
-                            Section(group.id.formatted(.dateTime.weekday(.wide).day().month(.wide))) {
+                            Section(group.id.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale))) {
                                 ForEach(items) { check in
                                     Button { onOpen(check) } label: { row(check) }
                                         .buttonStyle(.plain)
@@ -129,7 +129,7 @@ struct HistoryView: View {
                     .lineLimit(2)
             }
             Spacer(minLength: 4)
-            Text(check.date.formatted(date: .omitted, time: .shortened))
+            Text(check.date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguage.locale)))
                 .font(theme.font(.caption))
                 .foregroundStyle(.secondary)
         }
@@ -159,7 +159,7 @@ struct CheckDetailSheet: View {
                                            answers: .constant(check.answers), editable: false)
                     }
                     if check.week > 0 {
-                        Label(T("history.detail.week", check.week, check.date.formatted(date: .abbreviated, time: .shortened)),
+                        Label(T("history.detail.week", check.week, check.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale))),
                               systemImage: "calendar")
                             .font(.footnote)
                             .foregroundStyle(.secondary)

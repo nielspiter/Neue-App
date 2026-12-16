@@ -854,7 +854,7 @@
 "ctr.col.start" = "Début";
 "ctr.col.duration" = "Durée";
 "ctr.col.interval" = "Intervalle";
-"week.headline" = "De la taille de %@";
+"week.headline" = "Comme %@";
 "tools.group.count" = "Compter & mesurer";
 "tools.group.plan" = "Planifier & rappeler";
 "tools.group.food" = "Repas & rapports";

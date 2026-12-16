@@ -44,7 +44,7 @@ struct MeasureView: View {
                 if shown.isEmpty { Text(T("measure.empty")).foregroundStyle(.secondary) }
                 ForEach(shown) { value in
                     HStack {
-                        Text(value.date.formatted(date: .abbreviated, time: .shortened))
+                        Text(value.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))
                         Spacer()
                         Text(Self.text(value)).monospacedDigit().font(theme.font(.body, weight: .semibold))
                     }
@@ -156,7 +156,7 @@ struct SymptomsView: View {
                 if logs.isEmpty { Text(T("sym.empty")).foregroundStyle(.secondary) }
                 ForEach(logs) { log in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(log.date.formatted(date: .abbreviated, time: .shortened)).font(.caption).foregroundStyle(.secondary)
+                        Text(log.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale))).font(.caption).foregroundStyle(.secondary)
                         Text(log.symptoms.map { T("sym.\($0)") }.joined(separator: " · "))
                         if log.mood > 0 { Text(T("mood.\(log.mood)")).font(.caption) }
                         if !log.note.isEmpty { Text(log.note).font(.caption).foregroundStyle(.secondary) }
@@ -236,7 +236,7 @@ struct AppointmentsView: View {
     private func row(_ item: Appointment) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(item.title).font(.headline)
-            Text(item.date.formatted(date: .complete, time: .shortened)).font(.subheadline).foregroundStyle(.secondary)
+            Text(item.date.formatted(Date.FormatStyle(date: .complete, time: .shortened, locale: AppLanguage.locale))).font(.subheadline).foregroundStyle(.secondary)
             if !item.note.isEmpty { Text(item.note).font(.caption) }
         }
     }
@@ -295,7 +295,7 @@ enum AppointmentReminder {
         guard fire > .now else { return }
         let content = UNMutableNotificationContent()
         content.title = item.title
-        content.body = T("appt.reminder.body", item.date.formatted(date: .abbreviated, time: .shortened))
+        content.body = T("appt.reminder.body", item.date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: AppLanguage.locale)))
         content.sound = .default
         let trigger = UNCalendarNotificationTrigger(dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire), repeats: false)
         try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id(item), content: content, trigger: trigger))
