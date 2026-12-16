@@ -106,7 +106,7 @@ Konto 1 hört nach Regel 18:05 hier auf; folgendes ist fertig oder läuft:
 ## Nächster Schritt
 00000. (16.12. 15:30 Wien, Konto 1) Stand: CI 49815488412 grün (Achsen-Fix), Bildschirmfotos Bernstein geprüft (docs/screenshots, Verlauf neu),
     STORE.md 8 Sprachen fertig, Datenschutz-/Hilfeseite auf Tintono. EINZIGE Sperre bis TestFlight: App-Eintrag bei Apple (Frage schlaf-appstore-eintrag).
-    Sobald Antwort „Erledigt“: TestFlight per workflow_dispatch (app=SchlafTagebuch). Offen danach: Abo-Zustände in „Ich“, AlarmKit prüfen, Fotos je Sprache für den Store.
+    Sobald Antwort „Erledigt“: TestFlight per workflow_dispatch (app=SchlafTagebuch). Erledigt 16.12.: Abo-Zustände in „Ich“ (StoreKit), System-Wecker AlarmKit (Sources/SystemAlarm.swift, CI 49858649522 grün auf macOS 26). Offen: Fotos je Sprache für den Store; AlarmKit am echten iPhone testen.
 0000. (16.12. 12:35 Wien, Konto 1 wieder Besitzer, Auftrag 11:00) TestFlight 49451570834 scheiterte an „Error Downloading App Information“ =
     kein App-Eintrag bei Apple für com.nielspiter.nachtbuch → Frage schlaf-appstore-eintrag (prio 1, Name Tintono) beim Inhaber; erst danach TestFlight
     erneut. Bildschirmfotos der Bernstein-Fassung per workflow_dispatch gestartet (teile=1) → in docs/screenshots/ prüfen.
