@@ -17,10 +17,10 @@
  "zustaendig": "Konto 1 (Hauptarbeit ab 16.12. 11:00), Konto 2 unterstützt",
  "ampel": "gruen",
  "fortschritt": 62,
- "stand": "App im neuen Design-Standard (weiß, Indigo), Prüflauf grün. Drei Bildschirme werden nach dem Blindtest umgebaut; Astra-Urteil fehlt (Guthaben leer).",
+ "stand": "App im Design-Standard, drei Bildschirme nach Blindtest neu, Prüflauf grün. Testversion wartet auf den App-Eintrag bei Apple; Astra-Nachprüfung wartet auf Guthaben.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut und vom Compiler bestätigt; Bibeltext in 6 Sprachen noch Englisch.",
- "naechstes": "Heute, Pläne und Tag geschafft umbauen, Prüflauf; Astra-Urteil nachholen, sobald Guthaben da ist.",
+ "naechstes": "Astra-Urteil nachholen, sobald Guthaben da ist; Testversion, sobald der App-Eintrag steht; App-Store-Texte in 8 Sprachen.",
  "niels_muss": "App-Eintrag bei Apple anlegen (Anleitung unter Fragen); OpenAI-Guthaben für Astra (Hürde).",
  "meilensteine": [
   {
@@ -582,6 +582,14 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Prüflauf grün (Heute, Pläne, Tag geschafft neu)",
+   "art": "Bericht",
+   "version": "1.0 (1)",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49790000506",
+   "beschreibung": "Bau und Tests ohne Fehler"
+  },
+  {
    "titel": "Prüflauf grün (Design-Standard, Stiller Abschluss, Stellenwahl mit Eingabe)",
    "art": "Bericht",
    "version": "1.0 (1)",
@@ -666,6 +674,10 @@
  "verlauf": [
   {
    "datum": "2026-12-16",
+   "text": "Heute, Pläne und Tag geschafft nach Blindtest umgebaut; Prüflauf grün."
+  },
+  {
+   "datum": "2026-12-16",
    "text": "Konto 1 übernimmt wieder. Prüflauf vom 15.12. grün. Astra derzeit ohne Guthaben; drei Bildschirme werden vorläufig nach dem Claude-Urteil umgebaut."
   },
   {
@@ -723,7 +735,7 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-16 12:00",
+ "aktualisiert": "2026-12-16 13:10",
  "von": "Konto 2 · Bibel & Glaube (Teil 2)",
  "besitzer": "Konto 1"
 }
