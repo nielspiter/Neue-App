@@ -326,9 +326,9 @@
    "nr": 14.6,
    "phase": "Bau",
    "titel": "Bildschirme nach Platz 1 umbauen (Aufnahme, Ergebnis, Sammlung mit Registern, Fragen je Stück, Stammblatt)",
-   "status": "laeuft",
-   "datum": "2026-12-15",
-   "ergebnis": "Bildschirme nach dem gewählten Entwurf (Wertklammer Orange): Start „Dein Fundbuch“, Wertspanne in Klammern (passt sich an), Sammlungs-Summe, ehrliche KI-Antworten; Rest: Zusatzfoto-Hinweis je Objektart.",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "Alle Bildschirme nach „Wertklammer“; zuletzt Profil-Karte (freie Schätzungen, Balken, Abo-Knopf), Prüflauf 49796928578 grün.",
    "link": "",
    "stunden": 4.0
   },
@@ -484,10 +484,10 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "laeuft",
+   "datum": "2026-12-16",
+   "ergebnis": "Texte in 8 Sprachen fertig (Name, Untertitel, Werbetext, Stichwörter, Beschreibung; Längen geprüft). Bildschirmfotos je Sprache folgen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/STORE_8.md",
    "stunden": 1.5
   },
   {
@@ -521,7 +521,7 @@
    "stunden": 1.5
   }
  ],
- "aktualisiert": "2026-12-16T12:40:00Z",
+ "aktualisiert": "2026-12-16T13:45:00Z",
  "von": "1 App-Programmierung › Fundwert (Antiquitäten), Konto 1",
  "links": [
   {
@@ -548,7 +548,7 @@
  "stand": "Erste Testversion bei TestFlight hochgeladen (15.12.). Aussehen „Wertklammer“ in Orange (Claude und Astra einig) eingebaut, 8 Sprachen. Konto 1 arbeitet wieder als Besitzer.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Soll steht; App gebaut mit altem Menü, nur DE/EN.",
- "naechstes": "Rest-Bildschirme nach Platz 1 (Aufgabe 14.6), Plausibilitäts-Rückfrage im Ergebnis, dann Ihre Rückmeldung zur Testversion einarbeiten.",
+ "naechstes": "Zweite Testversion (läuft), Bildschirmfotos in 8 Sprachen für den App Store, danach Ihre Rückmeldung zur Testversion.",
  "niels_muss": "Nichts nötig. Vor der Einreichung: Ihr Ja, Name „Fundwert“ prüfen, Abos in App Store Connect.",
  "meilensteine": [
   {
