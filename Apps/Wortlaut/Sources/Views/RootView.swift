@@ -124,8 +124,9 @@ struct RootView: View {
         let language = AppLanguageChoice.effective
         if !conversations.isEmpty {
             guard defaults.string(forKey: "wortlaut.demoLanguage") != language else { return }
-            try? context.delete(model: Conversation.self)
-            try? context.delete(model: Folder.self)
+            // Einzeln löschen (Sammel-Löschen erreicht die schon geladenen Objekte nicht zuverlässig).
+            for item in (try? context.fetch(FetchDescriptor<Conversation>())) ?? [] { context.delete(item) }
+            for item in (try? context.fetch(FetchDescriptor<Folder>())) ?? [] { context.delete(item) }
             try? context.save()
         }
         Self.didSeed = true

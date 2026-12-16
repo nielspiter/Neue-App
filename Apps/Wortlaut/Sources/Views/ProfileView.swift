@@ -57,7 +57,7 @@ struct ProfileView: View {
                     } label: {
                         Label(T("me.language"), systemImage: "mic")
                     }
-                    if !Self.isOnDevice(languageBinding.wrappedValue) {
+                    if !UserDefaults.standard.bool(forKey: "seedDemo"), !Self.isOnDevice(languageBinding.wrappedValue) {
                         Text(T("me.language.notOnDevice")).font(.footnote).foregroundStyle(P.brick)
                     }
                     NavigationLink {

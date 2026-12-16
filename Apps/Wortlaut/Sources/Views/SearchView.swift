@@ -15,6 +15,14 @@ struct SearchView: View {
     private typealias P = AppRecipe.Palette
 
     var body: some View {
+        content
+            .onAppear {
+                // Nur für automatische Bildschirmfotos (`-shotSearch <Begriff>`).
+                if query.isEmpty, let term = UserDefaults.standard.string(forKey: "shotSearch") { query = term }
+            }
+    }
+
+    private var content: some View {
         NavigationStack(path: $path) {
             List {
                 Section {

@@ -13,43 +13,43 @@ dark
 9-start-dunkel -shotStage 2 -seedDemo YES -startTab home
 light
 # App-Store-Fotos je Sprache (Sprache der App über die eigene Auswahl; Kern-Texte folgen dem iPhone)
-store-de-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage de
-store-de-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage de
-store-de-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage de
-store-de-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage de
-store-de-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage de
-store-en-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage en
-store-en-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage en
-store-en-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage en
-store-en-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage en
-store-en-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage en
-store-fr-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage fr
-store-fr-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage fr
-store-fr-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage fr
-store-fr-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage fr
-store-fr-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage fr
-store-es-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage es
-store-es-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage es
-store-es-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage es
-store-es-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage es
-store-es-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage es
-store-it-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage it
-store-it-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage it
-store-it-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage it
-store-it-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage it
-store-it-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage it
-store-pt-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage pt
-store-pt-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage pt
-store-pt-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage pt
-store-pt-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage pt
-store-pt-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage pt
-store-nl-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage nl
-store-nl-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage nl
-store-nl-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage nl
-store-nl-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage nl
-store-nl-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage nl
-store-pl-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage pl
-store-pl-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage pl
-store-pl-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage pl
-store-pl-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage pl
-store-pl-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage pl
+store-de-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage de -wortlaut.language de-DE
+store-de-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage de -wortlaut.language de-DE
+store-de-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage de -wortlaut.language de-DE
+store-de-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage de -wortlaut.language de-DE -shotSearch Brandt
+store-de-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage de -wortlaut.language de-DE
+store-en-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage en -wortlaut.language en-GB
+store-en-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage en -wortlaut.language en-GB
+store-en-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage en -wortlaut.language en-GB
+store-en-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage en -wortlaut.language en-GB -shotSearch Brandt
+store-en-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage en -wortlaut.language en-GB
+store-fr-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
+store-fr-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
+store-fr-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
+store-fr-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage fr -wortlaut.language fr-FR -shotSearch Brandt
+store-fr-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage fr -wortlaut.language fr-FR
+store-es-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage es -wortlaut.language es-ES
+store-es-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage es -wortlaut.language es-ES
+store-es-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage es -wortlaut.language es-ES
+store-es-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage es -wortlaut.language es-ES -shotSearch Brandt
+store-es-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage es -wortlaut.language es-ES
+store-it-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage it -wortlaut.language it-IT
+store-it-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage it -wortlaut.language it-IT
+store-it-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage it -wortlaut.language it-IT
+store-it-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage it -wortlaut.language it-IT -shotSearch Brandt
+store-it-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage it -wortlaut.language it-IT
+store-pt-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage pt -wortlaut.language pt-PT
+store-pt-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage pt -wortlaut.language pt-PT
+store-pt-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage pt -wortlaut.language pt-PT
+store-pt-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage pt -wortlaut.language pt-PT -shotSearch Brandt
+store-pt-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage pt -wortlaut.language pt-PT
+store-nl-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage nl -wortlaut.language nl-NL
+store-nl-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage nl -wortlaut.language nl-NL
+store-nl-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage nl -wortlaut.language nl-NL
+store-nl-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage nl -wortlaut.language nl-NL -shotSearch Brandt
+store-nl-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage nl -wortlaut.language nl-NL
+store-pl-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+store-pl-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+store-pl-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+store-pl-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage pl -wortlaut.language pl-PL -shotSearch Brandt
+store-pl-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage pl -wortlaut.language pl-PL

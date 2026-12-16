@@ -20,7 +20,7 @@ struct ConversationsView: View {
                     header
                     recordButton
                     trustLine
-                    if !core.purchases.hasAccess { allowanceLine }
+                    if !core.purchases.hasAccess, !UserDefaults.standard.bool(forKey: "seedDemo") { allowanceLine }
                 }
                 .listRowSeparator(.hidden)
                 .listRowBackground(P.paper)
