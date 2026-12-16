@@ -3,9 +3,8 @@ import UIKit
 import PhotoCore
 
 /// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
-/// Aussehen nach dem empfohlenen Grundstil „Laudes – Morgenlicht“ (`entwuerfe/frage-entwuerfe.json`): kühler heller Grund,
-/// Nachtblau als Schrift, Indigo als Akzent, Gold nur für Serie und Markierung, fast eckige Formen (2 pt), Haarlinien,
-/// keine Schatten; Lesetext Literata, Titel Familjen Grotesk (`AppFont`).
+/// Aussehen nach Projektstandard Design (koordination/DESIGN_STANDARD.md): Weiß bzw. echtes Dunkel, feine Linien,
+/// Indigo als einziger Akzent, Gold nur für Serie und Markierung; Systemschrift (SF Pro) für alles, Literata nur für den Bibeltext (`AppFont`).
 enum AppRecipe {
     /// Keine KI, kein Proxy-Rezept: die Kennung dient nur dem Kern (Speicher-Schlüssel, Bezahlseite).
     static let appID = "bibelglaube"
@@ -15,7 +14,7 @@ enum AppRecipe {
             accent: Palette.accent,
             accentSecondary: Palette.accent,
             onAccent: Palette.onAccent,
-            fontDesign: .serif,
+            fontDesign: .default,
             cornerRadius: 16,
             scanSymbol: "book.fill",
             surface: .outlined,
