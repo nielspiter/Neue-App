@@ -76,9 +76,9 @@
    "nr": 5.1,
    "phase": "Leitbild",
    "titel": "Video: AntiqSnap Review (2026)",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Fundwert/)",
    "link": "https://www.youtube.com/watch?v=Hp0pGZiK4zY",
    "stunden": 0.3
   },
@@ -86,9 +86,9 @@
    "nr": 5.2,
    "phase": "Leitbild",
    "titel": "Video: AntiqSnap auf dem Flohmarkt",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Fundwert/)",
    "link": "https://www.youtube.com/watch?v=3Ck9IgI4cgA",
    "stunden": 0.3
   },
@@ -96,9 +96,9 @@
    "nr": 5.3,
    "phase": "Leitbild",
    "titel": "Video: Curio-Test deutsch",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Fundwert/)",
    "link": "https://www.youtube.com/watch?v=mJhoL0Ag_0Q",
    "stunden": 0.3
   },
@@ -106,9 +106,9 @@
    "nr": 5.4,
    "phase": "Leitbild",
    "titel": "Video: Curio How to use",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Fundwert/)",
    "link": "https://www.youtube.com/watch?v=e5dhWpedvaQ",
    "stunden": 0.3
   },
@@ -116,9 +116,9 @@
    "nr": 5.5,
    "phase": "Leitbild",
    "titel": "Video: WorthPoint All Access Rundgang",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Fundwert/)",
    "link": "https://www.youtube.com/watch?v=RHUCAjLmYlQ",
    "stunden": 0.3
   },
@@ -126,9 +126,9 @@
    "nr": 5.6,
    "phase": "Leitbild",
    "titel": "Video: WorthPoint Werte ermitteln",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Fundwert/)",
    "link": "https://www.youtube.com/watch?v=qqvi42YMsuk",
    "stunden": 0.3
   },
@@ -136,9 +136,9 @@
    "nr": 5.7,
    "phase": "Leitbild",
    "titel": "Video: Relic-Test",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "beim Video-Chat beauftragt",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "vom Video-Chat ausgewertet (docs/leitbild/videos/Fundwert/)",
    "link": "https://www.youtube.com/watch?v=dxSY6gkR4Xo",
    "stunden": 0.3
   },
@@ -146,11 +146,12 @@
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "wartet auf den Video-Chat; Bau läuft mit Bildschirm-Sammlung weiter",
-   "link": "",
-   "stunden": 1.5
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "31 Auswertungen mit dem Leitbild abgeglichen: Ablauf 2 Tipps bestätigt, Plausibilitäts-Rückfrage neu, schwebender Knopf nicht belegt.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/LEITBILD.md",
+   "stunden": 1.5,
+   "stunden_ist": 0.5
   },
   {
    "nr": 7,
@@ -452,10 +453,10 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-15",
-   "ergebnis": "Upload zu TestFlight gestartet (Lauf 49477200528) mit dem neuen Aussehen „Wertklammer“.",
-   "link": "",
+   "ergebnis": "TestFlight-Lauf 49477200528 erfolgreich: Build hochgeladen („Upload succeeded“), wartet auf Apples Verarbeitung.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49477200528",
    "stunden": 2
   },
   {
@@ -509,8 +510,8 @@
    "stunden": 1.5
   }
  ],
- "aktualisiert": "2026-12-15 07:15",
- "von": "Konto 2 (Teil 4)",
+ "aktualisiert": "2026-12-16T11:50:00Z",
+ "von": "1 App-Programmierung › Fundwert (Antiquitäten), Konto 1",
  "links": [
   {
    "titel": "Leitbild",
@@ -533,10 +534,10 @@
  ],
  "ampel": "gruen",
  "fortschritt": 60,
- "stand": "Aussehen entschieden: Claude und Astra sind sich einig auf „Wertklammer“ in Orange (Weiß, feine Karten, die Wertspanne in offenen Klammern). Eingebaut; die Prüfläufe sind grün, die App wird gebaut.",
- "stand_datum": "2026-12-15",
+ "stand": "Erste Testversion bei TestFlight hochgeladen (15.12.). Aussehen „Wertklammer“ in Orange (Claude und Astra einig) eingebaut, 8 Sprachen. Konto 1 arbeitet wieder als Besitzer.",
+ "stand_datum": "2026-12-16",
  "soll_ist": "Soll steht; App gebaut mit altem Menü, nur DE/EN.",
- "naechstes": "TestFlight-Upload abwarten und prüfen; danach Ihre Rückmeldung zur Testversion.",
+ "naechstes": "Rest-Bildschirme nach Platz 1 (Aufgabe 14.6), Plausibilitäts-Rückfrage im Ergebnis, dann Ihre Rückmeldung zur Testversion einarbeiten.",
  "niels_muss": "Nichts nötig. Vor der Einreichung: Ihr Ja, Name „Fundwert“ prüfen, Abos in App Store Connect.",
  "meilensteine": [
   {
@@ -645,6 +646,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-16",
+   "text": "Konto 1 wieder Besitzer; TestFlight (15.12.) eingetragen; Leitbild mit 31 Video-Auswertungen abgeglichen."
+  },
+  {
    "datum": "2026-12-15 03:30",
    "text": "Design entschieden: Claude + Astra einig auf „Wertklammer“ in Orange; eingebaut, Prüflauf grün."
   },
@@ -718,5 +723,6 @@
    "zweig": "claude/fundwert-leitbild",
    "datum": "2026-12-14"
   }
- ]
+ ],
+ "besitzer": "Konto 1"
 }
