@@ -21,3 +21,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste unten
 - 16.12.2026 13:30 · Konto 1 · (Fortsetzung) · Bildschirmfotos Bernstein (49789440977) geprüft: Standard erfüllt (hell, Bernstein, Systemschrift, FR ok); Systemmeldung „Mitteilungen erlauben“ verdeckte Ich/Nachtbildschirm → im Foto-Modus keine Rückfrage; Prüflauf + Fotos neu.
 - 16.12.2026 13:35 · Konto 1 · (Wecker) · Datenschutz- und Hilfeseite (docs/nachtbuch/) auf den Namen Tintono umgestellt (Adresse bleibt).
 - 16.12.2026 14:40 · Konto 1 · (Wecker) · App-Store-Texte für 8 Sprachen in STORE.md (Grenzen geprüft, Kategorie Gesundheit & Fitness, keine fremden Marken).
+- 16.12.2026 15:00 · Konto 1 · (Fortsetzung) · Verlauf-Foto neu (korrekt); abgeschnittene Achsen-Beschriftung „0…“ im Verlauf behoben; Prüflauf.

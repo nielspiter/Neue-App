@@ -122,7 +122,8 @@ struct TrendView: View {
             .chartXScale(domain: chartDomain)
             .chartPlotStyle { $0.clipped() }
             .chartXAxis {
-                AxisMarks(values: [4.0, 6.0, 9.0, 12.0, 15.0]) { value in
+                // Keine Beschriftung ganz am rechten Rand (wurde zu „0…“ abgeschnitten).
+                AxisMarks(values: [4.0, 6.0, 9.0, 12.0, 15.0].filter { $0 <= chartDomain.upperBound - 2 }) { value in
                     AxisGridLine().foregroundStyle(Palette.line)
                     AxisValueLabel { Text(Self.clock(value.as(Double.self) ?? 0)).font(Typo.text(13, relativeTo: .caption)).foregroundStyle(Palette.muted) }
                 }
