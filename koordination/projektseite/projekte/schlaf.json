@@ -16,7 +16,7 @@
  },
  "zustaendig": "Konto 1 (Besitzer ab 16.12. 11:00), Konto 2 unterstützt",
  "ampel": "gruen",
- "fortschritt": 72,
+ "fortschritt": 75,
  "stand": "Design nach Projektstandard (hell, Bernstein) gebaut und auf Bildschirmfotos geprüft; Name Tintono. TestFlight wartet nur auf den App-Eintrag bei Apple (Frage schlaf-appstore-eintrag).",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen nach Leitbild (ohne Messung) gebaut; Compiler-Prüfung läuft.",
@@ -491,11 +491,12 @@
    "nr": 36,
    "phase": "Bau",
    "titel": "Wecker-Sicherung mit AlarmKit (iOS 26) prüfen und einbauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "System-Wecker (iOS 26) als Sicherung eingebaut, Prüflauf grün; am echten iPhone noch zu testen.",
    "link": "",
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 1
   },
   {
    "titel": "Hürde: Bewertungshinweis Hintergrund-Ton (Apple 2.5.4)",
@@ -509,8 +510,11 @@
   },
   {
    "titel": "Hürde: Wecker-Zuverlässigkeit im Store-Text, AlarmKit prüfen",
-   "status": "offen",
-   "phase": "Veröffentlichung"
+   "status": "erledigt",
+   "phase": "Veröffentlichung",
+   "datum": "2026-12-16",
+   "ergebnis": "System-Wecker (iOS 26) als Sicherung eingebaut, Prüflauf grün; am echten iPhone noch zu testen.",
+   "stunden_ist": 1
   },
   {
    "titel": "Design-Abstimmung mit Astra (Runde 1 blind + Astra-Entwürfe), Platz 1 einbauen",
@@ -617,6 +621,10 @@
  "verlauf": [
   {
    "datum": "2026-12-16",
+   "text": "„Ich“ zeigt Abo-Plan und Verlängerung; System-Wecker (AlarmKit) als zusätzliche Sicherung; Prüfläufe grün."
+  },
+  {
+   "datum": "2026-12-16",
    "text": "App-Store-Texte in 8 Sprachen geschrieben."
   },
   {
@@ -654,7 +662,7 @@
    "url": "https://github.com/nielspiter/Neue-App/tree/claude/schlaf-leitbild"
   }
  ],
- "aktualisiert": "2026-12-16 14:40",
+ "aktualisiert": "2026-12-16 19:45",
  "von": "1 App-Programmierung › Schlaf-Tagebuch (Konto 1)",
  "besitzer": "Konto 1"
 }
