@@ -14,7 +14,7 @@
   "stand": "2026-12-14"
  },
  "kurz": "Sammelkarte oder Münze fotografieren: was ist es, welcher Zustand, was ist es wert – immer als Spanne mit Quelle. Sammlung mit Ordnern und Gesamtwert. 8 Sprachen.",
- "aktualisiert": "2026-12-16T19:50:00Z",
+ "aktualisiert": "2026-12-16T21:45:00Z",
  "von": "1 App-Programmierung › Kartenwert (Konto 1)",
  "links": [
   {
@@ -41,10 +41,10 @@
  ],
  "ampel": "gruen",
  "fortschritt": 70,
- "stand": "Leichtes Design: Blindtest 4 (69/100) eingearbeitet, Ausgabe-Frage neu; Prüfläufe grün, Testversion 16.12. abends auf TestFlight. Blindtest Runde 5 läuft. Astra ohne Guthaben.",
+ "stand": "Leichtes Design nach 6 Blindtest-Runden (74/100), Testversion 16.12. auf TestFlight, App-Bildschirmfotos in 8 Sprachen. Astra ohne Guthaben.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Soll (Karte + Münze, Menü wie Leitbild) gebaut; offen: Testversion, Bildschirmfotos, Store-Texte in 8 Sprachen.",
- "naechstes": "Runde-4-Verbesserungen bauen und prüfen, Ausgabe-Frage neu, dann Bildschirmfotos in 8 Sprachen.",
+ "naechstes": "Store-Bildschirmfotos mit Überschrift, Astra-Runde nachholen, Frage Einreichen vorbereiten.",
  "niels_muss": "Nichts nötig; Testversion in der TestFlight-App ansehen, wenn Sie mögen. Vor der Einreichung: Ihr Ja (Frage auf der Seite).",
  "meilensteine": [
   {
@@ -196,6 +196,30 @@
    "datum": "2026-12-16",
    "url": "https://github.com/nielspiter/Neue-App/actions/runs/49877355279",
    "beschreibung": "Vorschaubilder, einheitliche Zahlen, Kamera auf jedem Reiter, Ausgabe-Frage Frage für Frage"
+  },
+  {
+   "titel": "Testversion TestFlight (Blindtest 6)",
+   "art": "Testversion",
+   "version": "1.0.0",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49896527713",
+   "beschreibung": "Akzent #4F5BFF, Linien-Verlauf, Abzeichen im Ergebnis"
+  },
+  {
+   "titel": "App-Bildschirmfotos in 8 Sprachen",
+   "art": "Bildschirme",
+   "version": "16.12.",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/kartenwert-leitbild/docs/screenshots",
+   "beschreibung": "Start, Ergebnis Karte, Ergebnis Münze, Wert je Sprache (Dateien Kartenwert-L-<sprache>-*.jpg)"
+  },
+  {
+   "titel": "Blindtests Claude Runde 3–6",
+   "art": "Analyse",
+   "version": "6",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/kartenwert-leitbild/Apps/Kartenwert/entwuerfe/v2",
+   "beschreibung": "61 → 69 → 73 → 74 von 100"
   }
  ],
  "aufgaben": [
@@ -477,7 +501,7 @@
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
    "status": "laeuft",
    "datum": "2026-12-18",
-   "ergebnis": "Texte fertig (STORE.md); Bildschirmfotos je Sprache folgen.",
+   "ergebnis": "Store-Texte fertig; App-Bildschirmfotos in 8 Sprachen erstellt (16.12.), Rahmen/Überschriften folgen.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/kartenwert-leitbild/Apps/Kartenwert/STORE.md",
    "stunden": 4
   },
@@ -537,11 +561,12 @@
    "nr": 31,
    "phase": "Veröffentlichung",
    "titel": "Bildschirmfotos in 8 Sprachen",
-   "status": "offen",
-   "datum": "2026-12-18",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "4 Bildschirmfotos je Sprache aus dem Simulator.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/kartenwert-leitbild/docs/screenshots",
+   "stunden": 2,
+   "stunden_ist": 1
   },
   {
    "nr": 33,
