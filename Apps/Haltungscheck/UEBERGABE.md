@@ -1,5 +1,10 @@
 # Übergabe: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck)
 
+## Stand 16.12.2026 ca. 19:15 Wien (Konto 1)
+- FREIGABE.md neu bewertet (76,0 / streng 66,7). Danach behoben: Video-Prüfung ohne falsche Entwarnung (`VideoHonesty.swift`), PrivacyInfo 1.0 ohne erfasste Daten, Filter nach Gerät; Freigabetest Video und Hevy-Lücken in SOLL.md.
+- Prüflauf 49857914593 grün (79 Tests); **TestFlight 6** (49863159061). Store-Fotos 173d30f8: alle veralteten neu (Bezahlseite zeigt Beispielpreis 29,99 € nur im Foto-Modus).
+- Offen nur noch mit Inhaber/iPhone: fragen/training-veroeffentlichung.json, Rundgang TestFlight 6, echte Testvideos, Markensuche EU/DE, App Store Connect. Kern-Übersetzungen zentral.
+
 ## Stand 16.12.2026 ca. 16:40 Wien (Konto 1)
 - Prüflauf 49798952916 grün (72 Tests). **TestFlight 5** (49830987265) hochgeladen; erster Versuch fiel an GitHub-Mac-Engpass. Fotos vom 15:17 (554df277) zeigen den Stand mit Schalter und behobenem „Letztes Mal“.
 - Namens-Vorprüfung Setfolio in FREIGABE.md (kein Treffer; Setio ähnlich).
