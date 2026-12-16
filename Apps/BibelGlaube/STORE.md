@@ -83,9 +83,9 @@ Datenschutz: https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html
 Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
-**Schlüsselwörter** (99/100 Bytes)
+**Schlüsselwörter** (98/100 Bytes)
 
-`Tagesvers,Andacht,Gebet,Psalmen,Evangelium,Luther,Jesus,Gott,christlich,Kirche,Vers,Notizen,offline`
+`Tagesvers,Andacht,Gebet,Psalmen,Evangelium,Trost,Jesus,Gott,christlich,Kirche,Vers,Notizen,offline`
 
 **Neu in dieser Version** (166/4000 Zeichen)
 
@@ -195,7 +195,7 @@ Lire chaque jour, sans compte
 
 Un peu de Bible chaque jour : verset du jour, plan de lecture avec rappel, surlignages et notes. Sans compte, sans publicité, lisible même hors connexion.
 
-**Beschreibung** (3009/4000 Zeichen)
+**Beschreibung** (3015/4000 Zeichen)
 
 ```text
 Bible & Foi t'aide à lire un peu de la Bible chaque jour. Au calme, à ton rythme.
@@ -207,7 +207,7 @@ LIRE
 • Toute la Bible, les 66 livres, même sans Internet
 • En français : la Bible Louis Segond 1910 (domaine public)
 • Également disponibles : Berean Standard Bible (anglais), Lutherbibel 1912 (allemand), Reina-Valera 1909 (espagnol), Riveduta 1927 (italien) et Bíblia Portuguesa Mundial (portugais)
-• Trouver un passage vite : touche le livre et le chapitre, ou tape par exemple « Jean 3:16 »
+• Trouver un passage rapidement : touche le livre et le chapitre, ou tape par exemple « Jean 3:16 »
 • Taille du texte réglable, lecture en mode clair ou sombre
 • Recherche dans tout le texte biblique
 
@@ -241,9 +241,9 @@ Confidentialité : https://nielspiter.github.io/Neue-App/bibelglaube/privacy.htm
 Conditions d'utilisation : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
-**Schlüsselwörter** (97/100 Bytes)
+**Schlüsselwörter** (95/100 Bytes)
 
-`verset,prière,psaumes,évangile,Segond,Jésus,Dieu,chrétien,église,méditation,notes,horsligne`
+`verset,prière,psaumes,évangile,Segond,Jésus,Dieu,chrétien,église,méditation,notes,offline`
 
 **Neu in dieser Version** (167/4000 Zeichen)
 
@@ -274,7 +274,7 @@ Lee cada día, sin cuenta
 
 Un poco de Biblia cada día: versículo del día, plan de lectura con recordatorio, subrayados y notas. Sin cuenta, sin anuncios y también sin conexión.
 
-**Beschreibung** (2830/4000 Zeichen)
+**Beschreibung** (2835/4000 Zeichen)
 
 ```text
 Biblia y Fe te ayuda a leer un poco de la Biblia cada día. Con calma y a tu ritmo.
@@ -286,7 +286,7 @@ LEER
 • Toda la Biblia, los 66 libros, también sin internet
 • En español: Reina-Valera 1909 (dominio público)
 • También disponibles: Berean Standard Bible (inglés), Lutherbibel 1912 (alemán), Louis Segond 1910 (francés), Riveduta 1927 (italiano) y Bíblia Portuguesa Mundial (portugués)
-• Encuentra un pasaje rápido: toca el libro y el capítulo o escribe, por ejemplo, «Juan 3:16»
+• Encuentra un pasaje con rapidez: toca el libro y el capítulo o escribe, por ejemplo, «Juan 3:16»
 • Ajusta el tamaño de letra y lee en modo claro u oscuro
 • Búsqueda en todo el texto bíblico
 
@@ -432,10 +432,10 @@ Lê todos os dias, sem conta
 
 Um pouco da Bíblia todos os dias: versículo do dia, plano de leitura com lembrete, destaques e notas. Sem conta, sem anúncios e também sem internet.
 
-**Beschreibung** (2882/4000 Zeichen)
+**Beschreibung** (2872/4000 Zeichen)
 
 ```text
-A Bíblia e Fé ajuda-te a ler um pouco da Bíblia todos os dias. Com calma, ao teu ritmo.
+A app Bíblia e Fé ajuda-te a ler um pouco da Bíblia todos os dias. Com calma, ao teu ritmo.
 
 HOJE
 Ao abrir a app, vês o versículo do dia e a leitura de hoje do teu plano. Marca cada capítulo quando o tiveres lido. No fim do dia, podes guardar um pensamento como nota, se quiseres.
@@ -458,7 +458,7 @@ DESCOBRIR E ORAR
 Versículos sobre temas como consolo, medo, esperança, paz, gratidão e amor. E uma lista de oração: escreve os teus pedidos e marca quando um foi atendido.
 
 AS TUAS ENTRADAS
-Não precisas de conta. As tuas notas, destaques, marcadores, orações e planos ficam guardados só neste iPhone e não nos são enviados. Um versículo ou as tuas notas só saem do iPhone se tu próprio os partilhares.
+Não precisas de conta. As tuas notas, destaques, marcadores, orações e planos ficam guardados só neste iPhone e não nos são enviados. Um versículo ou as tuas notas só saem do iPhone se fores tu a partilhá-los.
 
 GRÁTIS, SEM LIMITE DE TEMPO
 Ler a Bíblia inteira, pesquisa, versículo do dia, destacar, marcadores, lembrete diário, um plano de leitura de cada vez, até 5 notas e um pedido de oração.
@@ -469,7 +469,7 @@ BÍBLIA E FÉ PLUS
 • Lista de oração sem limite
 • Partilhar ou guardar todas as notas juntas como texto
 
-O Plus é uma subscrição de 24,99 € por ano ou 3,99 € por mês, com 7 dias de experiência gratuita. O pagamento é cobrado na tua conta Apple quando confirmas a compra. A subscrição renova-se automaticamente, a não ser que a canceles pelo menos 24 horas antes do fim do período atual. Se não cancelares durante a experiência, a subscrição paga começa a seguir. Podes gerir e cancelar a subscrição nas definições da tua conta Apple.
+O Plus é uma subscrição de 24,99 € por ano ou 3,99 € por mês, com 7 dias de teste gratuito. O pagamento é cobrado na tua conta Apple quando confirmas a compra. A subscrição renova-se automaticamente, a não ser que a canceles pelo menos 24 horas antes do fim do período atual. Se não cancelares durante o teste, a subscrição paga começa a seguir. Podes gerir e cancelar a subscrição nas definições da tua conta Apple.
 
 É BOM SABER
 Os textos bíblicos são edições de domínio público com o texto inalterado; podem existir gralhas do original. Os planos e os temas são seleções simples, sem comentários.
@@ -511,7 +511,7 @@ Elke dag lezen, zonder account
 
 De app is in het Nederlands; de bijbeltekst is voorlopig Engels (Berean Standard Bible) of een andere taal naar keuze. Met leesplannen, herinnering en notities.
 
-**Beschreibung** (3007/4000 Zeichen)
+**Beschreibung** (3018/4000 Zeichen)
 
 ```text
 Bijbel & Geloof helpt je om elke dag een stukje in de Bijbel te lezen. Rustig en in je eigen tempo.
@@ -545,11 +545,11 @@ De hele Bijbel lezen, zoeken, tekst van de dag, markeren, bladwijzers, dagelijks
 
 BIJBEL & GELOOF PLUS
 • Meerdere leesplannen tegelijk
-• Onbeperkt notities
+• Onbeperkt aantal notities
 • Onbeperkte gebedslijst
 • Al je notities samen als tekst delen of bewaren
 
-Plus is een abonnement van € 24,99 per jaar of € 3,99 per maand, met 7 dagen gratis proberen. De betaling wordt bij bevestiging van de aankoop via je Apple Account afgerekend. Het abonnement wordt automatisch verlengd, tenzij je het minstens 24 uur voor het einde van de lopende periode opzegt. Zeg je tijdens de proefperiode niet op, dan begint daarna het betaalde abonnement. Beheren en opzeggen doe je in de instellingen van je Apple Account.
+Plus is een abonnement van € 24,99 per jaar of € 3,99 per maand, met 7 dagen gratis proefperiode. De betaling wordt bij bevestiging van de aankoop via je Apple Account afgerekend. Het abonnement wordt automatisch verlengd, tenzij je het minstens 24 uur voor het einde van de lopende periode opzegt. Zeg je tijdens de proefperiode niet op, dan begint daarna het betaalde abonnement. Beheren en opzeggen doe je in de instellingen van je Apple Account.
 
 GOED OM TE WETEN
 De bijbelteksten zijn uitgaven uit het publieke domein met ongewijzigde tekst; drukfouten uit het origineel zijn mogelijk. De leesplannen en thema's zijn eenvoudige selecties, zonder uitleg.
@@ -591,7 +591,7 @@ Codziennie fragment, bez konta
 
 Aplikacja jest po polsku; tekst Biblii na razie po angielsku (Berean Standard Bible) lub w innym wybranym języku. Z planami czytania, przypomnieniem i notatkami.
 
-**Beschreibung** (3092/4000 Zeichen)
+**Beschreibung** (3093/4000 Zeichen)
 
 ```text
 Biblia i Wiara pomaga ci codziennie przeczytać fragment Biblii. Spokojnie, we własnym tempie.
@@ -612,7 +612,7 @@ ZACHOWAJ WERSET
 Stuknij werset, aby zaznaczyć go jednym z pięciu kolorów, dodać zakładkę, napisać notatkę, skopiować go lub udostępnić. W zakładce „Ja” znajdziesz swoje zaznaczenia i notatki, uporządkowane według ksiąg, z wyszukiwaniem.
 
 PLANY CZYTANIA
-11 planów od 5 dni do roku, na przykład „Pierwsze kroki”, „Psalmy w 30 dni”, „Nowy Testament w 90 dni” i „Biblia w rok”. Jeśli chcesz, aplikacja codziennie przypomni ci o czytaniu o wybranej godzinie. Opuściłeś dzień? Przesuń plan albo nadrób zaległe dni.
+11 planów od 5 dni do roku, na przykład „Pierwsze kroki”, „Psalmy w 30 dni”, „Nowy Testament w 90 dni” i „Biblia w rok”. Jeśli chcesz, aplikacja codziennie przypomni ci o czytaniu o wybranej godzinie. Ominął cię dzień? Przesuń plan albo nadrób zaległe dni.
 
 ODKRYWAJ I MÓDL SIĘ
 Wersety na tematy takie jak pocieszenie, lęk, nadzieja, pokój, wdzięczność i miłość. Do tego lista modlitw: zapisuj swoje intencje i zaznacz, gdy któraś zostanie wysłuchana.
@@ -642,9 +642,9 @@ Warunki korzystania: https://www.apple.com/legal/internet-services/itunes/dev/st
 
 `werset,modlitwa,psalmy,ewangelia,Jezus,Bóg,chrześcijański,kościół,notatki,offline,rozważanie`
 
-**Neu in dieser Version** (176/4000 Zeichen)
+**Neu in dieser Version** (186/4000 Zeichen)
 
-Pierwsza wersja Biblia i Wiara: cała Biblia (na razie po angielsku i w innych językach), werset dnia, 11 planów czytania z przypomnieniem, zaznaczenia, notatki i lista modlitw.
+Pierwsza wersja aplikacji Biblia i Wiara: cała Biblia (na razie po angielsku i w innych językach), werset dnia, 11 planów czytania z przypomnieniem, zaznaczenia, notatki i lista modlitw.
 
 **Bildschirmfoto-Überschriften**
 
