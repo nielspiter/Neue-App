@@ -5,7 +5,7 @@ Stand 16.12.2026 · Entwurf, noch nicht in App Store Connect eingetragen · Zwei
 **Quellen:** `APP.md`, `SOLL.md`, `LIZENZ.md`, `UEBERGABE.md`, `werkzeuge/texte.py` (App-Namen `NAMEN`, Bildschirmtexte) und
 `werkzeuge/sprachen/*.json`, `Sources/Recipe.swift` (Abos 24,99 €/Jahr, 3,99 €/Monat, 7 Tage Test), `Sources/Models.swift`
 (`FreeLimits`: 5 Notizen, 1 Plan gleichzeitig), `Sources/Plans.swift` (11 Pläne, 5 bis 365 Tage), `Sources/Bible.swift`
-(6 Übersetzungen, Voreinstellung je Sprache; NL: Statenvertaling 1888, PL: Biblia Gdańska 1881), `Sources/Views/` (Gebetsliste gratis 1 Eintrag,
+(8 Übersetzungen, Voreinstellung je Sprache; NL: Statenvertaling 1888, PL: Biblia Gdańska 1881), `Sources/Views/` (Gebetsliste gratis 1 Eintrag,
 Notizen-Ausgabe nur mit Plus, Suche, Erinnerung, Aufholen/Verschieben, Teilen nur über das Teilen-Menü). Regeln:
 `docs/EINREICHEN.md` und `docs/MESSLATTE.md` (Nr. 39: keine erfundenen Angaben) auf `claude/project-thread-cznay1`.
 
@@ -37,7 +37,7 @@ Täglich lesen, ohne Konto
 
 Jeden Tag ein Stück Bibel: Tagesvers, Leseplan mit Erinnerung, Markierungen und Notizen. Ohne Konto, ohne Werbung, auch ohne Internet lesbar.
 
-**Beschreibung** (2969/4000 Zeichen)
+**Beschreibung** (3040/4000 Zeichen)
 
 ```text
 Bibel & Glaube hilft dir, jeden Tag ein Stück in der Bibel zu lesen. In Ruhe und in deinem Tempo.
@@ -48,7 +48,7 @@ Beim Öffnen siehst du den Tagesvers und deinen heutigen Plan-Tag. Hake jedes Ka
 LESEN
 • Die ganze Bibel mit allen 66 Büchern, auch ohne Internet
 • Auf Deutsch die Lutherbibel 1912 (gemeinfrei, in der alten Schreibweise)
-• Außerdem wählbar: Berean Standard Bible (Englisch), Louis Segond 1910 (Französisch), Reina-Valera 1909 (Spanisch), Riveduta 1927 (Italienisch) und Bíblia Portuguesa Mundial (Portugiesisch)
+• Außerdem wählbar: Berean Standard Bible (Englisch), Louis Segond 1910 (Französisch), Reina-Valera 1909 (Spanisch), Riveduta 1927 (Italienisch), Bíblia Portuguesa Mundial (Portugiesisch), Statenvertaling 1888 (Niederländisch) und Biblia Gdańska 1881 (Polnisch)
 • Stelle schnell wählen: Buch und Kapitel antippen oder zum Beispiel „Joh 3,16“ eingeben
 • Schriftgröße einstellen, hell oder dunkel lesen
 • Suche im ganzen Bibeltext
@@ -116,7 +116,7 @@ Read daily, no account needed
 
 A little Bible every day: verse of the day, reading plans with reminders, highlights and notes. No account, no ads, and you can read offline.
 
-**Beschreibung** (2830/4000 Zeichen)
+**Beschreibung** (2890/4000 Zeichen)
 
 ```text
 Bible & Faith helps you read a little of the Bible every day. Quietly, at your own pace.
@@ -127,7 +127,7 @@ When you open the app, you see the verse of the day and today's reading in your 
 READ
 • The whole Bible, all 66 books, even without internet
 • In English: the Berean Standard Bible (public domain)
-• Also available: Lutherbibel 1912 (German), Louis Segond 1910 (French), Reina-Valera 1909 (Spanish), Riveduta 1927 (Italian) and Bíblia Portuguesa Mundial (Portuguese)
+• Also available: Lutherbibel 1912 (German), Louis Segond 1910 (French), Reina-Valera 1909 (Spanish), Riveduta 1927 (Italian), Bíblia Portuguesa Mundial (Portuguese), Statenvertaling 1888 (Dutch) and Biblia Gdańska 1881 (Polish)
 • Find a passage quickly: tap the book and chapter, or type something like "John 3:16"
 • Adjust the text size, read in light or dark mode
 • Search the whole Bible text
@@ -195,7 +195,7 @@ Lire chaque jour, sans compte
 
 Un peu de Bible chaque jour : verset du jour, plan de lecture avec rappel, surlignages et notes. Sans compte, sans publicité, lisible même hors connexion.
 
-**Beschreibung** (3015/4000 Zeichen)
+**Beschreibung** (3083/4000 Zeichen)
 
 ```text
 Bible & Foi t'aide à lire un peu de la Bible chaque jour. Au calme, à ton rythme.
@@ -206,7 +206,7 @@ AUJOURD'HUI
 LIRE
 • Toute la Bible, les 66 livres, même sans Internet
 • En français : la Bible Louis Segond 1910 (domaine public)
-• Également disponibles : Berean Standard Bible (anglais), Lutherbibel 1912 (allemand), Reina-Valera 1909 (espagnol), Riveduta 1927 (italien) et Bíblia Portuguesa Mundial (portugais)
+• Également disponibles : Berean Standard Bible (anglais), Lutherbibel 1912 (allemand), Reina-Valera 1909 (espagnol), Riveduta 1927 (italien), Bíblia Portuguesa Mundial (portugais), Statenvertaling 1888 (néerlandais) et Biblia Gdańska 1881 (polonais)
 • Trouver un passage rapidement : touche le livre et le chapitre, ou tape par exemple « Jean 3:16 »
 • Taille du texte réglable, lecture en mode clair ou sombre
 • Recherche dans tout le texte biblique
@@ -274,7 +274,7 @@ Lee cada día, sin cuenta
 
 Un poco de Biblia cada día: versículo del día, plan de lectura con recordatorio, subrayados y notas. Sin cuenta, sin anuncios y también sin conexión.
 
-**Beschreibung** (2835/4000 Zeichen)
+**Beschreibung** (2900/4000 Zeichen)
 
 ```text
 Biblia y Fe te ayuda a leer un poco de la Biblia cada día. Con calma y a tu ritmo.
@@ -285,7 +285,7 @@ Al abrir la app ves el versículo del día y la lectura de hoy de tu plan. Marca
 LEER
 • Toda la Biblia, los 66 libros, también sin internet
 • En español: Reina-Valera 1909 (dominio público)
-• También disponibles: Berean Standard Bible (inglés), Lutherbibel 1912 (alemán), Louis Segond 1910 (francés), Riveduta 1927 (italiano) y Bíblia Portuguesa Mundial (portugués)
+• También disponibles: Berean Standard Bible (inglés), Lutherbibel 1912 (alemán), Louis Segond 1910 (francés), Riveduta 1927 (italiano), Bíblia Portuguesa Mundial (portugués), Statenvertaling 1888 (neerlandés) y Biblia Gdańska 1881 (polaco)
 • Encuentra un pasaje con rapidez: toca el libro y el capítulo o escribe, por ejemplo, «Juan 3:16»
 • Ajusta el tamaño de letra y lee en modo claro u oscuro
 • Búsqueda en todo el texto bíblico
@@ -353,7 +353,7 @@ Ogni giorno, senza account
 
 Un po' di Bibbia ogni giorno: versetto del giorno, piano di lettura con promemoria, evidenziazioni e note. Senza account, senza pubblicità, anche offline.
 
-**Beschreibung** (2927/4000 Zeichen)
+**Beschreibung** (2991/4000 Zeichen)
 
 ```text
 Bibbia e Fede ti aiuta a leggere un po' di Bibbia ogni giorno. Con calma, con i tuoi tempi.
@@ -364,7 +364,7 @@ Quando apri l'app vedi il versetto del giorno e la lettura di oggi del tuo piano
 LEGGERE
 • Tutta la Bibbia, tutti i 66 libri, anche senza internet
 • In italiano: la Riveduta 1927 di Giovanni Luzzi (pubblico dominio)
-• Disponibili anche: Berean Standard Bible (inglese), Lutherbibel 1912 (tedesco), Louis Segond 1910 (francese), Reina-Valera 1909 (spagnolo) e Bíblia Portuguesa Mundial (portoghese)
+• Disponibili anche: Berean Standard Bible (inglese), Lutherbibel 1912 (tedesco), Louis Segond 1910 (francese), Reina-Valera 1909 (spagnolo), Bíblia Portuguesa Mundial (portoghese), Statenvertaling 1888 (olandese) e Biblia Gdańska 1881 (polacco)
 • Trova un passo in fretta: tocca libro e capitolo oppure scrivi per esempio «Gv 3:16»
 • Dimensione del testo regolabile, lettura in modalità chiara o scura
 • Ricerca in tutto il testo biblico
@@ -432,7 +432,7 @@ Lê todos os dias, sem conta
 
 Um pouco da Bíblia todos os dias: versículo do dia, plano de leitura com lembrete, destaques e notas. Sem conta, sem anúncios e também sem internet.
 
-**Beschreibung** (2872/4000 Zeichen)
+**Beschreibung** (2937/4000 Zeichen)
 
 ```text
 A app Bíblia e Fé ajuda-te a ler um pouco da Bíblia todos os dias. Com calma, ao teu ritmo.
@@ -443,7 +443,7 @@ Ao abrir a app, vês o versículo do dia e a leitura de hoje do teu plano. Marca
 LER
 • A Bíblia inteira, os 66 livros, também sem internet
 • Em português: a Bíblia Portuguesa Mundial (domínio público). Atenção: está escrita em português do Brasil
-• Também disponíveis: Berean Standard Bible (inglês), Lutherbibel 1912 (alemão), Louis Segond 1910 (francês), Reina-Valera 1909 (espanhol) e Riveduta 1927 (italiano)
+• Também disponíveis: Berean Standard Bible (inglês), Lutherbibel 1912 (alemão), Louis Segond 1910 (francês), Reina-Valera 1909 (espanhol), Riveduta 1927 (italiano), Statenvertaling 1888 (neerlandês) e Biblia Gdańska 1881 (polaco)
 • Encontra uma passagem depressa: toca no livro e no capítulo ou escreve, por exemplo, «João 3:16»
 • Ajusta o tamanho do texto e lê em modo claro ou escuro
 • Pesquisa em todo o texto bíblico
