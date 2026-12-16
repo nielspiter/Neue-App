@@ -148,6 +148,9 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
   4. Versuch erfolgreich: Lauf 49847992779 (16.12. 17:56 Wien, Archiv + „Upload succeeded“, enthält Lexikon „Leicht“).
 - Ansichts-Frage v2 mit den aktuellen Bildschirmfotos: `koordination/projektseite/fragen/zutatenklar-entwuerfe-v2.json` (DESIGN_STANDARD Nr. 5).
 
+- (16.12. 21:45 Wien) Bildkarte + Blatt-Ansichten „Leicht“ grün (49861175063, 49873774059); TestFlight 49898768757 erfolgreich.
+  Bildschirmfotos 9-/6-teilen zweimal ohne Mac abgebrochen (49886336563, 49891263720) → am 17.12. neu anfordern (screenshots.yml, auswahl „9-,6-teilen,6-regal“).
+
 ## Nächste Schritte
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
 2. (gebaut 15.12. Teil 4, siehe oben) Strenge-Einstellung als „Bei unbekannter Herkunft: als ungeklärt anzeigen / vorsorglich
