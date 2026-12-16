@@ -509,10 +509,10 @@
   }
  ],
  "besitzer": {
-  "konto": "Konto 2",
-  "chat": "1 App-Programmierung › Blutdruck-Tagebuch (Teil 2)",
-  "sitzung": "session_017o49zAi2eb2ncJkEEmj4eR",
-  "wecker": "trig_01TG63BAQy1x7b3AQ7Jhsxwm (stündlich :38)",
-  "zeit": "2026-12-15T06:55Z"
+  "konto": "Konto 1",
+  "chat": "1 App-Programmierung › Blutdruck-Tagebuch",
+  "sitzung": "session_01MbRKuCn6sBPjV9rWpfQisE",
+  "wecker": "trig_01LtYGNproXyKgZCMrKvfEag (stündlich, Steuerung)",
+  "zeit": "2026-12-16T11:40Z"
  }
 }
