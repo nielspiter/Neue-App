@@ -2,6 +2,7 @@
 
 Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben. Nur Information, nie ein Grund zu warten.
 
+- 2026-12-16 22:35 · Konto 1 · Fortsetzung Nachbesserung · Zahlcode auf dem PDF, Kunden aus Kontakten; Build 7 grün (44 Tests), TestFlight 1.0.0 (7) hochgeladen.
 - 2026-12-16 21:20 · Konto 1 · Fortsetzung Nachbesserung · Direkt per E-Mail senden gebaut; Build 6 grün (43 Tests), TestFlight 1.0.0 (6) hochgeladen.
 - 2026-12-16 20:40 · Konto 1 · Stündlicher Wecker (Dauerregel 23:40: Nachbesserung bei 45 Videos) · Abgleich mit 46 Videos, 3 Verbesserungen gebaut; Build 5 grün (43 Tests), TestFlight 1.0.0 (5) hochgeladen.
 - 2026-12-16 19:15 · Konto 1 · Stündlicher Wecker · Bildschirmfotos v2 (16 Stück) erstellt und im Repo (Lauf 49860449324).
