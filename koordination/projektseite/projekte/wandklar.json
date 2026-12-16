@@ -13,7 +13,7 @@
   "folge": "keine Webfassung nötig; Daten bleiben auf dem iPhone",
   "stand": "2026-12-14"
  },
- "zustaendig": "Konto 2 (1 App-Programmierung › Wandklar) bis Mi 16.12. 9:00",
+ "zustaendig": "Konto 1 (Besitzer seit 16.12. 11:00 Wien)",
  "ampel": "gelb",
  "fortschritt": 72,
  "stand": "Testversion 3 auf TestFlight: neuer Name Murento, helles Design (Weiß, Himmelblau, iPhone-Schrift), neues Symbol (Kreidekreis). Offen: Blindtest nach Design-Standard, Store-Texte, Du/Sie.",
@@ -697,5 +697,6 @@
    "datum": "2026-12-13",
    "text": "Leitbild Mold Finder AI, Soll, 42 Entwürfe (Konto 1)"
   }
- ]
+ ],
+ "besitzer": "Konto 1 (Chat „1 App-Programmierung › Wandklar“)"
 }
