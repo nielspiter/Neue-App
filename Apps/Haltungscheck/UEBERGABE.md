@@ -1,4 +1,9 @@
-# Übergabe: Trainings-Tagebuch „Satzbuch“ (App-Ordner Haltungscheck)
+# Übergabe: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck)
+
+## Stand 16.12.2026 ca. 12:35 Wien (Konto 1 wieder Besitzer, session_01MbRKuEynPWRkdf62tbBaLp)
+- Pause beendet (auftraege.md 16.12. 11:00): Konto 1 = Besitzer (training.json `besitzer`). Konto 2 nur unterstützend, keine Pushes auf diesen Zweig.
+- TestFlight 3 (49482165818) und Store-Fotos (49482169113) erfolgreich. Design „Bogen“ erfüllt DESIGN_STANDARD.md (geprüft Teil 6).
+- In Arbeit (nicht kompiliert): Einheit kg/lb, Warnung bei sehr kurzem Training, Pausen-Ring, Rekord-Zahl ohne falsche Mehrzahl. Danach Prüflauf + TestFlight 4.
 
 ## Stand 15.12.2026 ca. 07:50 Wien (Teil 7)
 - Prüflauf **49450537937 grün** (86b12cf6: Bogen, Bögen in Fokus/Verlauf, Aufwärm-Rechner, Supersätze; alle Tests). 49449807650 wurde wie erwartet ersetzt.

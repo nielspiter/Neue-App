@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis. Die jüngste Anweisung zum Projekt gilt.
 
+- 16.12. 12:35 · Konto 1 · Steuerung (auftraege.md 11:00): „PAUSE BEENDET … Konto-1-App-Chats: Ihr seid ab sofort besitzer“ · Ergebnis: Besitz übernommen, Aufgabenstand bereinigt, Bau der letzten Katalog-Lücken (lb, Kurz-Warnung, Pausen-Ring) gestartet
 - 15.12. 07:50 · Konto 2 (Teil 7) · Wecker „Stündliche Runde“ (4 Weckrufe gebündelt) · Ergebnis: Prüflauf grün (Bogen, Aufwärm-Rechner, Supersätze); TestFlight 3 und neue Store-Fotos gestartet
 - 15.12. 04:05 · Konto 2 (Teil 7) · Startsatz „Lies Apps/Haltungscheck/UEBERGABE.md … und mach weiter … Erster Schritt: Prüflauf 49449807650 auswerten“ · Ergebnis: Prüflauf wartet noch auf Mac; Wecker zeigt auf Teil 7; Sätze in der Fokus-Karte und im Verlauf als Bögen (Markenzeichen Bogen); Aufwärm-Rechner (wie Strong) und Supersätze (wie Hevy) mit Tests; nicht kompiliert
 - 15.12. 03:50 · Konto 2 (Teil 6) · (Verlaufslänge) · Ergebnis: Übergabe an Teil 7 (session_017o49zDVMyeg5B9PWq6YEjr), neuer Wecker trig_01FVHY4mosdLnMPvS8aJMrho; alter Wecker trig_012vq2WTTXtNUuahd7q1o3yw nicht löschbar (bitte Steuerung)
