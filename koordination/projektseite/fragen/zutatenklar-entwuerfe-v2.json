@@ -1,0 +1,115 @@
+{
+ "id": "zutatenklar-entwuerfe-v2",
+ "projekt": "zutatenklar",
+ "art": "info",
+ "frage": "Listinta (Zutatenklar) im neuen leichten Grundstil (Projektstandard Design): So sieht die App auf TestFlight aus. Gefällt Ihnen die Richtung?",
+ "warum": "Nach Ihrem Projektstandard vom 14.12. überarbeitet (weiß/hellgrau, Mandarine als eigene Akzentfarbe, Systemschrift). Platz 1 ist eingebaut (vorab freigegeben); Änderungswünsche setze ich gern um.",
+ "bildschirme": [
+  {
+   "titel": "Startseite",
+   "varianten": [
+    {
+     "name": "Eingebaut (Platz 1)",
+     "bild_repo": "docs/screenshots/Zutatenklar-3-pruefen.jpg",
+     "zweig": "claude/zutatenklar-leitbild",
+     "text": "Bildschirmfoto der aktuellen Testversion",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "Ergebnis",
+   "varianten": [
+    {
+     "name": "Eingebaut (Platz 1)",
+     "bild_repo": "docs/screenshots/Zutatenklar-4-ergebnis-passt-nicht.jpg",
+     "zweig": "claude/zutatenklar-leitbild",
+     "text": "Bildschirmfoto der aktuellen Testversion",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "Ergebnis fraglich",
+   "varianten": [
+    {
+     "name": "Eingebaut (Platz 1)",
+     "bild_repo": "docs/screenshots/Zutatenklar-4-ergebnis-fraglich.jpg",
+     "zweig": "claude/zutatenklar-leitbild",
+     "text": "Bildschirmfoto der aktuellen Testversion",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "Verlauf",
+   "varianten": [
+    {
+     "name": "Eingebaut (Platz 1)",
+     "bild_repo": "docs/screenshots/Zutatenklar-6-regal.jpg",
+     "zweig": "claude/zutatenklar-leitbild",
+     "text": "Bildschirmfoto der aktuellen Testversion",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "Profil",
+   "varianten": [
+    {
+     "name": "Eingebaut (Platz 1)",
+     "bild_repo": "docs/screenshots/Zutatenklar-7-profil.jpg",
+     "zweig": "claude/zutatenklar-leitbild",
+     "text": "Bildschirmfoto der aktuellen Testversion",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "Lexikon",
+   "varianten": [
+    {
+     "name": "Eingebaut (Platz 1)",
+     "bild_repo": "docs/screenshots/Zutatenklar-5-lexikon.jpg",
+     "zweig": "claude/zutatenklar-leitbild",
+     "text": "Bildschirmfoto der aktuellen Testversion",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "Bezahlseite",
+   "varianten": [
+    {
+     "name": "Eingebaut (Platz 1)",
+     "bild_repo": "docs/screenshots/Zutatenklar-8-bezahlseite.jpg",
+     "zweig": "claude/zutatenklar-leitbild",
+     "text": "Bildschirmfoto der aktuellen Testversion",
+     "marke": "empfehlung"
+    }
+   ]
+  },
+  {
+   "titel": "Ergebnis dunkel",
+   "varianten": [
+    {
+     "name": "Eingebaut (Platz 1)",
+     "bild_repo": "docs/screenshots/Zutatenklar-9-ergebnis-dunkel.jpg",
+     "zweig": "claude/zutatenklar-leitbild",
+     "text": "Bildschirmfoto der aktuellen Testversion",
+     "marke": "empfehlung"
+    }
+   ]
+  }
+ ],
+ "optionen": [
+  "Passt so",
+  "Ich möchte etwas ändern (bitte im Feld „Eigene Antwort“)",
+  "Ich schaue es mir später an"
+ ],
+ "empfehlung": 0,
+ "prio": 3,
+ "status": "offen",
+ "quelle": "docs/screenshots/Zutatenklar-*.jpg (Zweig claude/zutatenklar-leitbild, 15.12.2026)",
+ "erstellt": "2026-12-16T11:50:00Z"
+}
