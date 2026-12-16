@@ -252,3 +252,9 @@ dem Generator `store/pruefen.py` überein; Apples Zeichengrenzen eingehalten), E
 ‚Haltungscheck‘“ auf beiden Seiten (inhaltlich richtig, passt zur Adresse `…/haltungscheck/…`; ob sie bleiben soll,
 entscheidet der Inhaber). In den App-Texten (`Resources/*.lproj`) kommt der alte Name „Satzbuch“ nicht mehr vor, nur
 als interner Speicher-Schlüssel `satzbuch.*` (bewusst, `UEBERGABE.md` 15.12. 00:15).
+
+## Namens-Vorprüfung „Setfolio“ (16.12.2026, Websuche, keine Rechtsprüfung)
+- Kein Treffer für „Setfolio“ als App, Produkt oder Marke (Suchen „"Setfolio" app“, „"Setfolio" trademark OR workout OR fitness“).
+- Nächste Treffer: **FITFOLIO** (US-Marke, Arbeitshefte zu Fitness/Ernährung, https://trademarks.justia.com/975/04/fitfolio-97504570.html) – anderes Wort, andere Ware;
+  **Setio** (Trainings-Tagebuch im App Store, Sätze + Pausen-Uhr, https://apps.apple.com/app/setio/id6760195855) – ähnlicher Klang im selben Feld, Verwechslungsgefahr gering bis mittel.
+- Offen vor dem Einreichen: EUIPO/DPMA-Suche (Klassen 9, 41, 42), App-Store-Namensreservierung in App Store Connect (Inhaber), Domain.
