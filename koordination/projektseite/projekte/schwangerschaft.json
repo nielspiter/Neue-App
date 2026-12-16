@@ -1,552 +1,552 @@
 {
- "id": "schwangerschaft",
- "stand": "Konto 1 wieder zuständig. App „Trinota“ im hellen Aussehen (Design-Standard) auf TestFlight. Astra-Urteil zum Design steht aus: Astra hat kein Guthaben.",
- "stand_datum": "2026-12-14",
- "ampel": "gruen",
- "fortschritt": 70,
- "naechstes": "Astra-Blindtest (sobald Guthaben da), Einwände einbauen; danach Bildschirmfotos in 8 Sprachen und neue Testversion",
- "niels_muss": [
-  "Wenn Sie mögen: Testversion „Trinota“ (neues helles Aussehen) in TestFlight ansehen – nichts zu entscheiden"
- ],
- "leitbild": "Pregnancy+ (Schwangerschaft+), dazu Nara",
- "leitbild_info": {
-  "apple_login": "nein (Konto über E-Mail o. a.)",
-  "icloud": "nein, eigener Server (vermutet)",
-  "web": "nein",
-  "weitere_geraete": "keine Apple Watch; Nara: Apple Watch ja",
-  "quellen": [
-   "https://apps.apple.com/DE/app/id505864483",
-   "https://nara.com/pages/nara-baby-app-faqs"
+  "id": "schwangerschaft",
+  "stand": "Konto 1 wieder zuständig. App „Trinota“ im hellen Aussehen (Design-Standard) auf TestFlight. Astra-Urteil zum Design steht aus: Astra hat kein Guthaben.",
+  "stand_datum": "2026-12-14",
+  "ampel": "gruen",
+  "fortschritt": 70,
+  "naechstes": "Astra-Blindtest (sobald Guthaben da), Einwände einbauen; danach Bildschirmfotos in 8 Sprachen und neue Testversion",
+  "niels_muss": [
+    "Wenn Sie mögen: Testversion „Trinota“ (neues helles Aussehen) in TestFlight ansehen – nichts zu entscheiden"
   ],
-  "folge": "Kein Konto; 2. Schritt nur Abgleich über die eigene iCloud der Nutzerin",
-  "stand": "2026-12-14"
- },
- "meilensteine": [
-  {
-   "titel": "Leitbild und Soll",
-   "datum": "2026-12-14",
-   "status": "erledigt"
+  "leitbild": "Pregnancy+ (Schwangerschaft+), dazu Nara",
+  "leitbild_info": {
+    "apple_login": "nein (Konto über E-Mail o. a.)",
+    "icloud": "nein, eigener Server (vermutet)",
+    "web": "nein",
+    "weitere_geraete": "keine Apple Watch; Nara: Apple Watch ja",
+    "quellen": [
+      "https://apps.apple.com/DE/app/id505864483",
+      "https://nara.com/pages/nara-baby-app-faqs"
+    ],
+    "folge": "Kein Konto; 2. Schritt nur Abgleich über die eigene iCloud der Nutzerin",
+    "stand": "2026-12-14"
   },
-  {
-   "titel": "Entwurfsseite Platz 1–4",
-   "datum": "2026-12-14",
-   "status": "erledigt"
-  },
-  {
-   "titel": "Erste Fassung gebaut (Platz 1, 8 Sprachen)",
-   "datum": "2026-12-14",
-   "status": "erledigt"
-  },
-  {
-   "titel": "Prüflauf und Testversion auf TestFlight",
-   "datum": "2026-12-14",
-   "status": "erledigt"
-  },
-  {
-   "titel": "Ihre Rückmeldung eingearbeitet",
-   "datum": "2027-01-08",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "App-Store-Texte und Bilder in 8 Sprachen, Freigabe nach Messlatte",
-   "datum": "2027-01-20",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Veröffentlichung im App Store (Endziel, nur mit Ihrem Ja)",
-   "datum": "2027-01-29",
-   "status": "offen",
-   "schaetzung": true
-  }
- ],
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Nara geprüft: führt beim Baby-Tracking, nicht bei der Schwangerschaft. Hauptleitbild Pregnancy+/Schwangerschaft+ (DE 4,8 bei ca. 45.000 Bewertungen, über 80 Mio. Downloads), dazu Nara.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
-   "stunden": 1.5,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "App Store hier gesperrt; Beschreibung, Preise (Pregnancy+ ca. 39,99 €/Jahr, Nara 9,99 $/Monat oder 99,99 $ einmalig) aus Suchauszügen.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Hilfe-Seiten (Termin ändern, neue Schwangerschaft) und Nara-FAQ über Suchauszüge ausgewertet.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Gelobt: Größenvergleich, Wehen-Timer, ruhig; beklagt: Konto, Datenweitergabe, Bezahlschranke, Tritte nicht nachtragbar.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "11 Video-Links (Pregnancy+, Vergleiche, Nara) an den Video-Chat.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/auftraege.md",
-   "stunden": 1,
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "11 Video-Auswertungen gelesen: Menü Pregnancy+ Heute · Baby · Ich · Premium · Mehr bestätigt; gesperrte Werkzeuge sind die Hauptbeschwerde.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Funktionsliste F1–F22 plus eigene E1–E2 mit Quelle und Übernahme.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Menü, Startseite, Abläufe mit Tipps und Bezahlseite beschrieben (Menü teils vermutet, Videos prüfen).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
-   "stunden": 1.5,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Soll: Heute · Woche · [Essen prüfen] · Werkzeuge · Ich; Tritte/Wehen gratis; alles auf dem iPhone; Essens-Prüfung bleibt.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/SOLL.md",
-   "stunden": 1.5,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Zeile Bauchgefühl bleibt, nur Einstieg planThenMain.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/SOLL.md",
-   "stunden": 0.5,
-   "stunden_ist": 0.2
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Satz A: 14 Entwürfe in den Markenfarben Rosé/Apricot.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/entwuerfe/README.md",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Satz B vom zweiten Modell: 14 Entwürfe in Terrakotta mit Serifen.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/entwuerfe/README.md",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Rangliste Platz 1–4 je Bildschirm; Platz 1 überall Satz A (Satz B gleicht farblich dem Nachtbuch).",
-   "link": "https://claude.ai/artifact/AmDNGsvJdWDQBwopJXKRbx",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 13.1,
-   "phase": "Entwürfe",
-   "titel": "Entwurfsseite neu nach Vorgabe 15:40: 5 Grundstile, je Bildschirm 5 Varianten (Marktführer + 4 eigene, 1 Empfehlung)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "5 Stile (Rosé & Apricot empfohlen, Mitternacht, Klar, Sorbet, Plakat), 35 Varianten, Seite färbt beim Stilwechsel um.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/entwuerfe/auswahl.html",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "wartet",
-   "datum": "2026-12-14",
-   "ergebnis": "Neue Frage schwangerschaft-entwuerfe (5 Grundstile, je Bildschirm 5 Varianten); bis dahin gilt die Empfehlung.",
-   "link": "https://claude.ai/artifact/AmDNGsvJdWDQBwopJXKRbx"
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Gebaut nach Platz 1 (Heute, Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Bezahlseite).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/UEBERGABE.md",
-   "stunden": 4,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Gebaut nach Platz 1 (Heute, Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Bezahlseite).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/UEBERGABE.md",
-   "stunden": 4,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Gebaut nach Platz 1 (Heute, Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Bezahlseite).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/UEBERGABE.md",
-   "stunden": 4,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Gebaut nach Platz 1 (Heute, Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Bezahlseite).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/UEBERGABE.md",
-   "stunden": 4,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Gebaut nach Platz 1 (Heute, Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Bezahlseite).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/UEBERGABE.md",
-   "stunden": 4,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "801 Texte in DE, EN, FR, ES, IT, PT, NL, PL.",
-   "link": "",
-   "stunden": 4,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 20.1,
-   "phase": "Bau",
-   "titel": "Sprachauswahl in der App (Ich → Sprache, sofort wirksam)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Ich → Sprache, sofort wirksam.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/Sources/L10n.swift",
-   "stunden": 2,
-   "stunden_ist": 0.5
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Zweites Modell las gegen: 144 Korrekturen (u. a. „Schwangerschaft beenden“ klang nach Abbruch).",
-   "link": "",
-   "nr": 21,
-   "stunden": 2,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Texte-Prüfung grün, Code von zweitem Modell gegengelesen.",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Prüflauf grün: Bau und alle Tests (zweiter Versuch, erster ohne freien Mac).",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49295106530",
-   "stunden": 2,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Testversion 1.0.0 zu TestFlight hochgeladen (Apple bereitet sie auf, danach in der TestFlight-App sichtbar).",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49304390930",
-   "stunden": 1,
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "wartet",
-   "datum": "",
-   "ergebnis": "Wartet auf Ihre Rückmeldung (Video oder Stichpunkte).",
-   "link": ""
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "laeuft",
-   "datum": "2026-12-14",
-   "ergebnis": "App-Store-Texte in 8 Sprachen fertig (Zeichengrenzen geprüft), Datenschutzseite ergänzt; Bildschirmfotos je Sprache folgen.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/store/de.md",
-   "stunden": 2,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
-  },
-  {
-   "titel": "Neue Grundstile nach Vorgabe 16:30 (5 eigene Stilwelten, Stilregister)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Bauchgefuehl/entwuerfe/bewertung.md"
-  },
-  {
-   "titel": "Feste Bewertung A–F und Abstand zum Marktführer (17:00–17:30), blinde Gegenprobe kein KI-Look (18:15)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Bauchgefuehl/entwuerfe/bewertung.md"
-  },
-  {
-   "titel": "Design-Abstimmung mit Astra (17:45), bis 3 Runden",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Einigung Runde 1: Mutterpass auf allen 6 Bildschirmen"
-  },
-  {
-   "titel": "Neues Aussehen „Mutterpass“ in der App bauen (Heute, Woche, Werkzeuge, Wehen, Tritte, Ergebnis, Ich gebaut; Prüflauf wartet)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Prüflauf grün (Lauf 49334645700)"
-  },
-  {
-   "titel": "Astra entwirft selbst (je Bildschirm 2 Varianten + 1 Grundstil, SOLL.md 18:35), danach gemeinsame Wahl über alle Entwürfe",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Einigung Runde 2: Mutterpass bleibt, Sicherheits-Aufbau aus Astras Entwürfen übernommen"
-  },
-  {
-   "titel": "Internationaler Name, Markenidee und Logo (SOLL.md 19:40/19:50)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Name Mamora, Logo Stempel-M, Markenidee Vorsorgeheft; Astra-Runde und Markenprüfung offen",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/marke/README.md"
-  },
-  {
-   "titel": "Bildschirm-Katalog (23 Videos) und Vorsorge-Fahrplan als fehlende Hauptfunktion",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "docs/leitbild/videos/Bauchgefuehl/BILDSCHIRME.md; Fahrplan gebaut, Prüflauf wartet"
-  },
-  {
-   "titel": "Name und Logo mit Astra abstimmen (Runde 1)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Einigung Runde 2: Trinota, Logo Trimesterheft mit T-Stempel"
-  },
-  {
-   "titel": "Testversion Mamora auf TestFlight",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Hochgeladen (Lauf 49390601843): neues Aussehen, Name Mamora, neues Symbol"
-  },
-  {
-   "titel": "Testversion Trinota (mit Vorsorge-Fahrplan) auf TestFlight",
-   "status": "erledigt",
-   "datum": "2026-12-15",
-   "ergebnis": "Hochgeladen (Lauf 49440131860), Prüflauf grün"
-  },
-  {
-   "titel": "Design nach Projektstandard 23:25 (leicht, Cal-AI-Bezug) überarbeiten",
-   "status": "in Arbeit",
-   "datum": "2026-12-15",
-   "ergebnis": "Echte App-Fotos geprüft (Claude blind 74/100, „leicht: ja“), Verbesserungen eingebaut; Astra wartet auf Guthaben"
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Leitbild Pregnancy+ und Nara",
-   "art": "Analyse",
-   "version": "1",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
-   "beschreibung": "Branchenführer-Prüfung, Funktionsliste, Abläufe"
-  },
-  {
-   "titel": "Soll-Konzept",
-   "art": "Bericht",
-   "version": "1",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/SOLL.md",
-   "beschreibung": "Menü, Abläufe, Preis, Datenblatt"
-  },
-  {
-   "titel": "Entwurfsseite Platz 1–4",
-   "art": "Entwürfe",
-   "version": "1",
-   "datum": "2026-12-14",
-   "url": "https://claude.ai/artifact/AmDNGsvJdWDQBwopJXKRbx",
-   "beschreibung": "7 Bildschirme je 4 Entwürfe (Satz A und B) mit Rangliste"
-  },
-  {
-   "titel": "Testversion 1.0.0 (Fassung 2)",
-   "art": "Testversion",
-   "version": "1.0.0",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49304390930",
-   "beschreibung": "In der TestFlight-App auf dem iPhone, sobald Apple sie aufbereitet hat"
-  },
-  {
-   "titel": "Entwurfsseite 2: Grundstile und Varianten",
-   "art": "Entwürfe",
-   "version": "2",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/entwuerfe/auswahl.html",
-   "repo_pfad": "Apps/Bauchgefuehl/entwuerfe/auswahl.html",
-   "zweig": "claude/schwangerschaft-leitbild",
-   "beschreibung": "5 Grundstile zum Umschalten, je Bildschirm 5 Varianten mit Marktführer und Empfehlung"
-  },
-  {
-   "titel": "Neuer Platz 1 „Mutterpass“ (6 Bildschirme)",
-   "repo_pfad": "Apps/Bauchgefuehl/entwuerfe/bilder-neu/platz1-alle.jpg",
-   "zweig": "claude/schwangerschaft-leitbild"
-  }
- ],
- "festlegungen": [
-  {
-   "datum": "2026-12-14",
-   "text": "Leitbild Pregnancy+ (Schwangerschaft+), dazu Nara; Weiterbau auf Bauchgefühl mit Essens-Prüfung."
-  }
- ],
- "verlauf": [
-  {
-   "datum": "2026-12-16",
-   "text": "Konto 1 wieder Besitzer; Design nach Standard fertig, Astra-Prüfung wegen fehlendem Guthaben blockiert."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "App-Store-Texte in 8 Sprachen, Datenschutzseite ergänzt."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Videos ausgewertet; Entwurfsseite nach neuer Vorgabe (5 Stile, 5 Varianten) neu gebaut, neue Frage gestellt."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Prüflauf grün, Testversion auf TestFlight hochgeladen."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Erste Fassung fertig gebaut, Übersetzungen gegengelesen, Prüflauf gestartet."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Entwurfsseite veröffentlicht; Bau mit Platz 1 begonnen; Übersetzungen in Arbeit."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Gestartet; Leitbild und Soll fertig; Videos bestellt."
-  }
- ],
- "aktualisiert": "2026-12-16T11:55:00Z",
- "von": "1 App-Programmierung › Schwangerschaft",
- "besitzer": "Konto 1"
+  "meilensteine": [
+    {
+      "titel": "Leitbild und Soll",
+      "datum": "2026-12-14",
+      "status": "erledigt"
+    },
+    {
+      "titel": "Entwurfsseite Platz 1–4",
+      "datum": "2026-12-14",
+      "status": "erledigt"
+    },
+    {
+      "titel": "Erste Fassung gebaut (Platz 1, 8 Sprachen)",
+      "datum": "2026-12-14",
+      "status": "erledigt"
+    },
+    {
+      "titel": "Prüflauf und Testversion auf TestFlight",
+      "datum": "2026-12-14",
+      "status": "erledigt"
+    },
+    {
+      "titel": "Ihre Rückmeldung eingearbeitet",
+      "datum": "2027-01-08",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "App-Store-Texte und Bilder in 8 Sprachen, Freigabe nach Messlatte",
+      "datum": "2027-01-20",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Veröffentlichung im App Store (Endziel, nur mit Ihrem Ja)",
+      "datum": "2027-01-29",
+      "status": "offen",
+      "schaetzung": true
+    }
+  ],
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Nara geprüft: führt beim Baby-Tracking, nicht bei der Schwangerschaft. Hauptleitbild Pregnancy+/Schwangerschaft+ (DE 4,8 bei ca. 45.000 Bewertungen, über 80 Mio. Downloads), dazu Nara.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
+      "stunden": 1.5,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "App Store hier gesperrt; Beschreibung, Preise (Pregnancy+ ca. 39,99 €/Jahr, Nara 9,99 $/Monat oder 99,99 $ einmalig) aus Suchauszügen.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Hilfe-Seiten (Termin ändern, neue Schwangerschaft) und Nara-FAQ über Suchauszüge ausgewertet.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gelobt: Größenvergleich, Wehen-Timer, ruhig; beklagt: Konto, Datenweitergabe, Bezahlschranke, Tritte nicht nachtragbar.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "11 Video-Links (Pregnancy+, Vergleiche, Nara) an den Video-Chat.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/auftraege.md",
+      "stunden": 1,
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "11 Video-Auswertungen gelesen: Menü Pregnancy+ Heute · Baby · Ich · Premium · Mehr bestätigt; gesperrte Werkzeuge sind die Hauptbeschwerde.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Funktionsliste F1–F22 plus eigene E1–E2 mit Quelle und Übernahme.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Menü, Startseite, Abläufe mit Tipps und Bezahlseite beschrieben (Menü teils vermutet, Videos prüfen).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
+      "stunden": 1.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Soll: Heute · Woche · [Essen prüfen] · Werkzeuge · Ich; Tritte/Wehen gratis; alles auf dem iPhone; Essens-Prüfung bleibt.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/SOLL.md",
+      "stunden": 1.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Zeile Bauchgefühl bleibt, nur Einstieg planThenMain.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/SOLL.md",
+      "stunden": 0.5,
+      "stunden_ist": 0.2
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Satz A: 14 Entwürfe in den Markenfarben Rosé/Apricot.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/entwuerfe/README.md",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz B von einem zweiten Modell",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Satz B vom zweiten Modell: 14 Entwürfe in Terrakotta mit Serifen.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/entwuerfe/README.md",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Rangliste Platz 1–4 je Bildschirm; Platz 1 überall Satz A (Satz B gleicht farblich dem Nachtbuch).",
+      "link": "https://claude.ai/artifact/AmDNGsvJdWDQBwopJXKRbx",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 13.1,
+      "phase": "Entwürfe",
+      "titel": "Entwurfsseite neu nach Vorgabe 15:40: 5 Grundstile, je Bildschirm 5 Varianten (Marktführer + 4 eigene, 1 Empfehlung)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "5 Stile (Rosé & Apricot empfohlen, Mitternacht, Klar, Sorbet, Plakat), 35 Varianten, Seite färbt beim Stilwechsel um.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/entwuerfe/auswahl.html",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+      "status": "wartet",
+      "datum": "2026-12-14",
+      "ergebnis": "Neue Frage schwangerschaft-entwuerfe (5 Grundstile, je Bildschirm 5 Varianten); bis dahin gilt die Empfehlung.",
+      "link": "https://claude.ai/artifact/AmDNGsvJdWDQBwopJXKRbx"
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gebaut nach Platz 1 (Heute, Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Bezahlseite).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/UEBERGABE.md",
+      "stunden": 4,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gebaut nach Platz 1 (Heute, Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Bezahlseite).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/UEBERGABE.md",
+      "stunden": 4,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gebaut nach Platz 1 (Heute, Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Bezahlseite).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/UEBERGABE.md",
+      "stunden": 4,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gebaut nach Platz 1 (Heute, Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Bezahlseite).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/UEBERGABE.md",
+      "stunden": 4,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gebaut nach Platz 1 (Heute, Woche, Werkzeuge, Tritte, Wehen, Werte, Termine, Listen, Bauchfotos, Bericht, Bezahlseite).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/UEBERGABE.md",
+      "stunden": 4,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "801 Texte in DE, EN, FR, ES, IT, PT, NL, PL.",
+      "link": "",
+      "stunden": 4,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 20.1,
+      "phase": "Bau",
+      "titel": "Sprachauswahl in der App (Ich → Sprache, sofort wirksam)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Ich → Sprache, sofort wirksam.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/Sources/L10n.swift",
+      "stunden": 2,
+      "stunden_ist": 0.5
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Zweites Modell las gegen: 144 Korrekturen (u. a. „Schwangerschaft beenden“ klang nach Abbruch).",
+      "link": "",
+      "nr": 21,
+      "stunden": 2,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Texte-Prüfung grün, Code von zweitem Modell gegengelesen.",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Prüflauf grün: Bau und alle Tests (zweiter Versuch, erster ohne freien Mac).",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49295106530",
+      "stunden": 2,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Testversion 1.0.0 zu TestFlight hochgeladen (Apple bereitet sie auf, danach in der TestFlight-App sichtbar).",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49304390930",
+      "stunden": 1,
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "wartet",
+      "datum": "",
+      "ergebnis": "Wartet auf Ihre Rückmeldung (Video oder Stichpunkte).",
+      "link": ""
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "laeuft",
+      "datum": "2026-12-16",
+      "ergebnis": "App-Store-Texte in 8 Sprachen fertig, Datenschutzseite ergänzt; App-Store-Bilder (Heute, Woche, Werkzeuge) in allen 8 Sprachen erstellt und geprüft (Datum und Texte je Sprache).",
+      "link": "https://github.com/nielspiter/Neue-App/tree/claude/schwangerschaft-leitbild/docs/screenshots",
+      "stunden": 2,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": ""
+    },
+    {
+      "titel": "Neue Grundstile nach Vorgabe 16:30 (5 eigene Stilwelten, Stilregister)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Bauchgefuehl/entwuerfe/bewertung.md"
+    },
+    {
+      "titel": "Feste Bewertung A–F und Abstand zum Marktführer (17:00–17:30), blinde Gegenprobe kein KI-Look (18:15)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Bauchgefuehl/entwuerfe/bewertung.md"
+    },
+    {
+      "titel": "Design-Abstimmung mit Astra (17:45), bis 3 Runden",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Einigung Runde 1: Mutterpass auf allen 6 Bildschirmen"
+    },
+    {
+      "titel": "Neues Aussehen „Mutterpass“ in der App bauen (Heute, Woche, Werkzeuge, Wehen, Tritte, Ergebnis, Ich gebaut; Prüflauf wartet)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Prüflauf grün (Lauf 49334645700)"
+    },
+    {
+      "titel": "Astra entwirft selbst (je Bildschirm 2 Varianten + 1 Grundstil, SOLL.md 18:35), danach gemeinsame Wahl über alle Entwürfe",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Einigung Runde 2: Mutterpass bleibt, Sicherheits-Aufbau aus Astras Entwürfen übernommen"
+    },
+    {
+      "titel": "Internationaler Name, Markenidee und Logo (SOLL.md 19:40/19:50)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Name Mamora, Logo Stempel-M, Markenidee Vorsorgeheft; Astra-Runde und Markenprüfung offen",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/marke/README.md"
+    },
+    {
+      "titel": "Bildschirm-Katalog (23 Videos) und Vorsorge-Fahrplan als fehlende Hauptfunktion",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "docs/leitbild/videos/Bauchgefuehl/BILDSCHIRME.md; Fahrplan gebaut, Prüflauf wartet"
+    },
+    {
+      "titel": "Name und Logo mit Astra abstimmen (Runde 1)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Einigung Runde 2: Trinota, Logo Trimesterheft mit T-Stempel"
+    },
+    {
+      "titel": "Testversion Mamora auf TestFlight",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Hochgeladen (Lauf 49390601843): neues Aussehen, Name Mamora, neues Symbol"
+    },
+    {
+      "titel": "Testversion Trinota (mit Vorsorge-Fahrplan) auf TestFlight",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Hochgeladen (Lauf 49440131860), Prüflauf grün"
+    },
+    {
+      "titel": "Design nach Projektstandard 23:25 (leicht, Cal-AI-Bezug) überarbeiten",
+      "status": "in Arbeit",
+      "datum": "2026-12-15",
+      "ergebnis": "Echte App-Fotos geprüft (Claude blind 74/100, „leicht: ja“), Verbesserungen eingebaut; Astra wartet auf Guthaben"
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Leitbild Pregnancy+ und Nara",
+      "art": "Analyse",
+      "version": "1",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/LEITBILD.md",
+      "beschreibung": "Branchenführer-Prüfung, Funktionsliste, Abläufe"
+    },
+    {
+      "titel": "Soll-Konzept",
+      "art": "Bericht",
+      "version": "1",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/SOLL.md",
+      "beschreibung": "Menü, Abläufe, Preis, Datenblatt"
+    },
+    {
+      "titel": "Entwurfsseite Platz 1–4",
+      "art": "Entwürfe",
+      "version": "1",
+      "datum": "2026-12-14",
+      "url": "https://claude.ai/artifact/AmDNGsvJdWDQBwopJXKRbx",
+      "beschreibung": "7 Bildschirme je 4 Entwürfe (Satz A und B) mit Rangliste"
+    },
+    {
+      "titel": "Testversion 1.0.0 (Fassung 2)",
+      "art": "Testversion",
+      "version": "1.0.0",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/49304390930",
+      "beschreibung": "In der TestFlight-App auf dem iPhone, sobald Apple sie aufbereitet hat"
+    },
+    {
+      "titel": "Entwurfsseite 2: Grundstile und Varianten",
+      "art": "Entwürfe",
+      "version": "2",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/schwangerschaft-leitbild/Apps/Bauchgefuehl/entwuerfe/auswahl.html",
+      "repo_pfad": "Apps/Bauchgefuehl/entwuerfe/auswahl.html",
+      "zweig": "claude/schwangerschaft-leitbild",
+      "beschreibung": "5 Grundstile zum Umschalten, je Bildschirm 5 Varianten mit Marktführer und Empfehlung"
+    },
+    {
+      "titel": "Neuer Platz 1 „Mutterpass“ (6 Bildschirme)",
+      "repo_pfad": "Apps/Bauchgefuehl/entwuerfe/bilder-neu/platz1-alle.jpg",
+      "zweig": "claude/schwangerschaft-leitbild"
+    }
+  ],
+  "festlegungen": [
+    {
+      "datum": "2026-12-14",
+      "text": "Leitbild Pregnancy+ (Schwangerschaft+), dazu Nara; Weiterbau auf Bauchgefühl mit Essens-Prüfung."
+    }
+  ],
+  "verlauf": [
+    {
+      "datum": "2026-12-16",
+      "text": "Konto 1 wieder Besitzer; Design nach Standard fertig, Astra-Prüfung wegen fehlendem Guthaben blockiert."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "App-Store-Texte in 8 Sprachen, Datenschutzseite ergänzt."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Videos ausgewertet; Entwurfsseite nach neuer Vorgabe (5 Stile, 5 Varianten) neu gebaut, neue Frage gestellt."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Prüflauf grün, Testversion auf TestFlight hochgeladen."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Erste Fassung fertig gebaut, Übersetzungen gegengelesen, Prüflauf gestartet."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Entwurfsseite veröffentlicht; Bau mit Platz 1 begonnen; Übersetzungen in Arbeit."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Gestartet; Leitbild und Soll fertig; Videos bestellt."
+    }
+  ],
+  "aktualisiert": "2026-12-16 15:55",
+  "von": "Konto 1",
+  "besitzer": "Konto 1"
 }
