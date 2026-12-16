@@ -15,11 +15,11 @@
  },
  "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Fangbuch“, session_01MbRKuEQvTYeu64jSYm19Wt) ab 16.12. 11:00 Wien",
  "ampel": "gruen",
- "fortschritt": 72,
- "stand": "Testversion 5 auf TestFlight (Gewässer-Seite, Fang-Knopf frei); Fotos geprüft. Design nach Design-Standard (hell, Petrol, Messbrett) erledigt.",
+ "fortschritt": 73,
+ "stand": "Faire Obergrenze statt „unbegrenzt“ auf der Bezahlseite (25 Fotos/Tag mit Abo), Prüflauf grün; Testversion 6 lädt zu TestFlight.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut.",
- "naechstes": "Ehrliche Bezahlseite (faire Obergrenze statt „unbegrenzt“), Store-Texte auf Finmetra, Store-Bilder je Sprache, Messlatte-Prüfung.",
+ "naechstes": "Messlatte-Prüfung für die Freigabe, Store-Bilder je Sprache.",
  "niels_muss": "Nichts. Wenn Sie mögen: Grunddesign und Bildschirme auf der neuen Entwurfsseite wählen; Testversion in TestFlight ansehen.",
  "meilensteine": [
   {
@@ -344,6 +344,17 @@
    "stunden_ist": 1
   },
   {
+   "nr": 19.1,
+   "phase": "Bau",
+   "titel": "Faire Obergrenze statt „unbegrenzt“ (ehrliche Bezahlseite)",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "Abo 25/Tag, 150/Monat; Testwoche 10/Tag, 30 gesamt; ohne Foto unbegrenzt. Prüflauf grün.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49784187674",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
    "nr": 20,
    "phase": "Bau",
    "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
@@ -429,6 +440,16 @@
    "stunden": 4
   },
   {
+   "nr": 26.6,
+   "phase": "Veröffentlichung",
+   "titel": "Internationaler Name, Markenidee, App-Symbol (Claude + Astra, bis 3 Runden), danach Design abstimmen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Runde 2 blind: Finmetra (Astra 27/30 Platz 1, Claude 24/30 Platz 2) + Symbol S4 Fisch im Messbrett (36/40), in Petrol eingebaut. Markenprüfung als Hürde.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/marke/NAME.md",
+   "stunden": 3
+  },
+  {
    "nr": 27,
    "phase": "Veröffentlichung",
    "titel": "Freigabe nach der Messlatte und Ihr Ja",
@@ -457,16 +478,6 @@
    "ergebnis": "",
    "link": "",
    "stunden": 0
-  },
-  {
-   "nr": 26.6,
-   "phase": "Veröffentlichung",
-   "titel": "Internationaler Name, Markenidee, App-Symbol (Claude + Astra, bis 3 Runden), danach Design abstimmen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Runde 2 blind: Finmetra (Astra 27/30 Platz 1, Claude 24/30 Platz 2) + Symbol S4 Fisch im Messbrett (36/40), in Petrol eingebaut. Markenprüfung als Hürde.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/marke/NAME.md",
-   "stunden": 3
   }
  ],
  "ergebnisse": [
@@ -570,6 +581,11 @@
  ],
  "festlegungen": [
   {
+   "text": "Annahme: faire Obergrenze Abo 25/Tag und 150/Monat, Testwoche 10/Tag und 30 gesamt (wie Wiederwert); ändern Sie gern.",
+   "datum": "2026-12-16",
+   "quelle": "Apps/Fangbuch/Sources/FairCap.swift"
+  },
+  {
    "text": "Name „Finmetra“ und Symbol „Fisch im Messbrett“ (Petrol-Türkis), Ergebnis der blinden Abstimmung Claude + Astra Runde 2. Markenprüfung vor Veröffentlichung offen.",
    "datum": "2026-12-14",
    "quelle": "Apps/Fangbuch/marke/NAME.md"
@@ -596,6 +612,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-16",
+   "text": "Faire Obergrenze eingebaut, Prüflauf grün, Testversion 6."
+  },
   {
    "datum": "2026-12-16",
    "text": "Konto 1 übernimmt als Besitzer; Fotos von Testversion 5 geprüft (Knopf frei, Gewässer-Satz neu)."
