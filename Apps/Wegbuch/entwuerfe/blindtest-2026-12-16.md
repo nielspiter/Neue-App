@@ -23,3 +23,10 @@ Lücken als schlanke Zeile statt Karte, Ortsnamen einzeilig mit Kürzung, Legend
 (c) nein, eigenständig. Probleme: Eingang dichte Liste mit kleinem Grau + großer Leerraum; Fahrten enge Tacho-Spalte, Gelb/Blau konkurrieren;
 Mehr Fahrzeugkarte schief ausgerichtet, viele Mini-Zeilen; Menüleiste kleine Symbole, Plus losgelöst. Ersteinrichtung-Foto leer (wird neu fotografiert).
 **Runde 3:** Cal-AI-Aufbau – hellgraue Fläche, weiße große Karten, gerundete große Zahlen, Markenzeichen „Kilometerstein“-Wochenleiste (7 Kapseln).
+
+## Runde 3 (16.12.2026, Cal-AI-Aufbau, Lauf 49846717681)
+(a) **nein** – sauber, wirkt aber wie solides Standard-iOS · (b) **KI** – Karten, Blau, Systemschrift „generisches Muster“ · (c) nein, eigenständig.
+Konkret: Eingang/Bericht Karten unter dem festen Knopf angeschnitten; Silbentrennung im Hinweis; Mehr viel Kleintext; Ersteinrichtung Platzhalter groß und blass, Weiter-Knopf nicht sichtbar.
+**Entscheidung (DESIGN_STANDARD 5: bis 3 Runden, dann Platz 1):** Runde 3 ist Platz 1 und bleibt eingebaut; die konkreten Punkte werden behoben.
+Hinweis: Der Prüfer bemängelt Systemschrift und weiße Karten, die der Standard ausdrücklich erlaubt – Widerspruch gemeldet.
+Astra-Blindtest `frage-design-wegbuch-blind-1` angefragt (cznay1 anfrage.txt), scheitert derzeit an fehlendem OpenAI-Guthaben (HTTP 429).
