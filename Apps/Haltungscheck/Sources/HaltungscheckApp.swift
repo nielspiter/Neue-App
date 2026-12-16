@@ -16,7 +16,7 @@ struct HaltungscheckApp: App {
         let demo = Bundle.main.url(forResource: "DemoTechnique", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         let store = PlanStore()
         _planStore = State(initialValue: store)
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall(plan: store.plan), demoResult: demo))
+        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall(), demoResult: demo))
     }
 
     var body: some Scene {
@@ -27,7 +27,7 @@ struct HaltungscheckApp: App {
                 onAnswers: { answers in
                     let plan = TechniquePlan.make(from: answers)
                     planStore.plan = plan
-                    core.paywall = AppRecipe.paywall(plan: plan)
+                    core.paywall = AppRecipe.paywall()
                 },
                 plan: { _, next in
                     DiaryPlanView(onContinue: next)

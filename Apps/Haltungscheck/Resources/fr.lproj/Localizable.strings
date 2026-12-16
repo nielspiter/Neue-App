@@ -173,8 +173,7 @@
 "plan.cta" = "Aller à mon carnet d’entraînement";
 
 /* Paywall */
-"paywall.headline" = "Ton entraînement, sans limites";
-"paywall.headline.plan" = "Plus de routines et de vérifications techniques pour tes %d exercices";
+"paywall.headline" = "Plus de routines, tes propres exercices et des vérifications techniques";
 "paywall.sub" = "Le suivi et tout ton historique sont toujours gratuits. L’abonnement débloque plus de routines, des exercices personnalisés et la vérification technique par l’IA.";
 "paywall.b.angles" = "Vérification technique par l’IA avec consignes et angles articulaires";
 "paywall.b.faults" = "Routines et dossiers illimités";
@@ -239,7 +238,7 @@
 "q.pain.yes" = "Oui";
 "q.pain.yes.sub" = "Fais d’abord examiner cela par un médecin";
 "q.setup.title" = "Comment réussir une bonne photo";
-"q.setup.sub" = "Trois choses, et l’app mesure les angles avec précision.";
+"q.setup.sub" = "Trois choses, et l’app estime mieux les angles.";
 "q.setup.b1" = "Place ton téléphone sur le côté à hauteur de hanche";
 "q.setup.b2" = "À deux ou trois mètres, tout le corps dans le cadre";
 "q.setup.b3" = "Photographie la position clé, p. ex. le point le plus bas";
@@ -295,7 +294,7 @@
 "scan.extra.start" = "Maintenant la position de départ";
 "scan.extra.start.hint" = "Facultatif : de côté, en haut avant le mouvement. L’IA voit ainsi davantage du mouvement.";
 "paywall.b.video" = "Analyse vidéo sur ton iPhone, toujours gratuite";
-"privacy.photo" = "Une image fixe est envoyée pour l’analyse, n’est pas conservée par nous et ne sert pas à l’entraînement de l’IA ; le service d’IA peut garder les requêtes brièvement. Ta vidéo, tes photos et ton historique restent sur ton iPhone.";
+"privacy.photo" = "Pour la vérification technique, les photos de cette analyse (trois au maximum) sont envoyées, ne sont pas conservées par nous et ne servent pas à entraîner l’IA ; le service d’IA peut garder les requêtes brièvement. L’app enregistre ton journal, ton historique, tes vidéos et tes photos de technique uniquement sur ton iPhone.";
 "picker.video" = "Vidéo";
 "picker.video.loading" = "Chargement de la vidéo …";
 "picker.video.d" = "La vidéo reste sur ton iPhone et n’est analysée que là.";
@@ -317,9 +316,9 @@
 "video.finding.low" = "%@ en dessous de la zone cible";
 "video.finding.d" = "Estimé environ %d–%d°, cible environ %d–%d°.";
 "video.ai.title" = "Erreurs avec consigne et exercice";
-"video.ai.body" = "La mesure vidéo montre les angles, mais pas les causes comme un dos arrondi ou des genoux qui rentrent. Pour la liste d’erreurs avec consignes, l’IA peut examiner l’image fixe du moment clé. %@";
-"video.privacy" = "La vidéo a été analysée uniquement sur ton iPhone et n’a été envoyée nulle part. Les angles issus d’une vidéo sont des mesures sur des images 2D, pas des valeurs médicales.";
-"video.summary" = "Mesure vidéo sur ton iPhone.";
+"video.ai.body" = "L’analyse vidéo montre des angles estimés, mais pas les causes comme un dos arrondi ou des genoux qui rentrent. Pour la liste d’erreurs avec consignes, l’IA peut examiner l’image fixe du moment clé. %@";
+"video.privacy" = "La vidéo a été analysée uniquement sur ton iPhone et n’a été envoyée nulle part. Les angles issus d’une vidéo sont des estimations à partir d’images 2D, pas des valeurs médicales.";
+"video.summary" = "Analyse vidéo sur ton iPhone.";
 "detail.compare" = "Avant et après";
 "detail.compare.first" = "Première photo";
 "detail.compare.latest" = "Dernière photo";
@@ -368,7 +367,7 @@
 "export.exercise" = "Exercice";
 "export.source" = "Moyen";
 "export.faults" = "Erreurs";
-"export.anglesInside" = "Angles dans la cible (mesure iPhone)";
+"export.anglesInside" = "Angles dans la cible (estimation iPhone)";
 "export.load" = "Charge/répétitions";
 "export.note" = "Note";
 "export.video" = "Vidéo";
@@ -427,7 +426,7 @@
 "confidence.check" = "À vérifier à nouveau";
 "fault.conf.check" = "À vérifier à nouveau";
 "share.angles" = "Angles dans la cible : %d sur %d (calculés par l’iPhone à partir des points articulaires)";
-"history.hits" = "%d angles sur %d dans la cible (mesure iPhone)";
+"history.hits" = "%d angles sur %d dans la cible (estimation iPhone)";
 "progress.fixed.big" = "Erreurs corrigées";
 "progress.fixed.none" = "Aucune pour l’instant. Travaille la correction, puis enregistre à nouveau l’exercice.";
 "chart.title" = "Erreurs par enregistrement";

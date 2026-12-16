@@ -1,4 +1,6 @@
-# Satzbuch (Name: Annahme 14.12.2026; Ordner und Bundle bleiben „Haltungscheck“)
+# Setfolio (Name entschieden 15.12.2026; Ordner, Bundle und interne Schlüssel `satzbuch.*` bleiben)
+
+Stand: 16.12.2026. Früher „Haltungscheck“ (Technik-App bis 30.11.), dann Arbeitsname „Satzbuch“ (14.12.).
 
 **Zweck (ab 14.12.2026, Soll `SOLL.md`):** Trainings-Tagebuch ohne Trainer und ohne Konto: Sätze, kg, Wiederholungen schnell eintragen,
 Vorwert vom letzten Mal, Pausen-Uhr, Routinen in Ordnern, 6 Einsteiger-Pläne, 61 Übungen + eigene, Statistik, Kalender, Körpergewicht,
@@ -20,13 +22,13 @@ Fortschritt je Übung. Keine Note für die Person.
 | Abos | `haltungscheck.premium.yearly` (21,99 €, 7 Tage gratis), `haltungscheck.premium.monthly` (2,99 €) – Annahme 14.12.2026, siehe unten; kein Wochen-Abo, kein Einmalkauf (Entscheidung Niels 28.11.: 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz) |
 | Gratis | 3 Technik-Checks mit KI-Fehlerliste; Video-Auswertung auf dem iPhone immer gratis |
 | Aufbau | Zeile „Haltungscheck“ aus `docs/VARIANTEN.md`: klassische Menüleiste mit Wörtern unter allen Zeichen, ohne schwebenden Knopf (Aufnahme über einen großen Knopf auf „Training“), Fortschritt in Abschnitten, Kacheln, linksbündig, Plan dann Hauptbereich (keine Bezahlseite vor dem ersten Ergebnis, Messlatte A1), Bezahlseite „Spotlight“, Analyse mit Ringen, Ecken-Rahmen, Fahrplan als Zeitleiste, Karten mit Schatten, Kapsel-Knöpfe einfarbig, gruppierter Hintergrund, Schrift normal/fett |
-| Farben | Fuchsia `#C026D3`, Violett `#6D28D9` |
-| Symbol | Linien-Figur in der Kniebeuge mit Winkel-Bogen am Knie |
+| Aussehen | Grundstil „Bogen“ (gemeinsamer Platz 1 Claude + Astra, `entwuerfe/bewertung.md`): Grundfläche kühles Hellgrau `#F3F6FA`, weiße Karten, Text Tinte `#19212D`, ein Akzent Orange `#BE450F` (Dunkelmodus `#FF9562`), Rekorde in Petrol `#087467` (Dunkelmodus `#65D7C5`), Ecken 24 pt, Kapsel-Knöpfe, keine Verläufe; Schriften Plus Jakarta Sans (Titel) und Outfit (Text, dünne große Zahlen); Markenzeichen: ein Bogen je Satz bzw. Training (Wochenziel, Satzanzeige, Verlauf, Symbol). Alle Werte in `Sources/Log/Brand.swift` und `Sources/Recipe.swift` |
+| Symbol | Drei flache Satz-Bögen auf einer Grundlinie, die ersten zwei in Tinte, der letzte in Orange, auf Weiß (`icon_motif.py`) |
 
 ## Eigener Nutzen
 - **Gelenkwinkel auf dem iPhone geschätzt:** Das iPhone erkennt Schulter, Ellbogen, Handgelenk, Hüfte, Knie und Knöchel selbst
   (Apple-Bilderkennung, bleibt auf dem Gerät) und rechnet die Winkel aus. Das Ergebnis zeigt das Foto mit Skelett und
-  Winkeln, je Winkel einen Zielbereich (grün/orange/rot). Winkel stehen gerundet als Bereich da („etwa 85–95°“).
+  Winkeln, je Winkel einen Zielbereich (im Ziel neutral grau, knapp daneben orange, deutlich daneben rot; kein grünes Entwarnungs-Zeichen). Winkel stehen gerundet als Bereich da („etwa 85–95°“).
   Bei Fotos von vorn oder wenn nichts sicher erkannt wird, gibt es keine Gradzahl, nur die Einschätzung in Worten.
 - **Zielbereiche je Übung** für die fotografierte Position (z. B. tiefster Punkt der Kniebeuge), in der App hinterlegt.
 - **Fehlerliste mit Korrektur:** höchstens drei Fehlerbilder, nach Wichtigkeit, je mit Grund, Merksatz, Übung zum
@@ -47,7 +49,7 @@ Fortschritt je Übung. Keine Note für die Person.
 - 4-Wochen-Technikplan als Zeitleiste: Ausgangs-Aufnahme → Korrekturen üben → Nach-Aufnahme → Fehler behoben → Block geschafft.
 - Erinnerungen: täglich Korrektur üben, samstags neu prüfen.
 
-## Datenblatt (Messlatte 3.0)
+## Datenblatt (Messlatte 3.2, Stand 16.12.2026)
 
 Gespeichert wird nur auf dem iPhone. Zur Auswertung wird nur übertragen, was hier steht, und erst nach der Zustimmung aus dem Kern.
 
@@ -60,6 +62,11 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung wird nur übertragen, was hi
 | Ein Standbild aus dem Video (entscheidender Moment) | nur nach Tippen auf „KI-Fehlerliste für dieses Standbild“ | dito | Fehlerbilder zum Video |
 | `user_question` (eigene Rückfrage) mit denselben Fotos | nur wenn eine Frage gestellt wird | dito | Antwort im Feld `answer` |
 | Sprache, zufällige Geräte-Kennung für die Anfragen-Grenze | dito | Vermittler | Sprache der Antwort, Missbrauchsschutz |
+
+Datenschutz-Etikett (`Resources/PrivacyInfo.xcprivacy`, Stand 16.12.2026): „Fotos oder Videos“ und „Sonstige Nutzerinhalte“
+(`description`, `user_question`), beide nicht mit der Person verknüpft, kein Tracking, Zweck App-Funktion. Die zufällige
+Geräte-Kennung ist nicht angegeben: Der Vermittler zählt mit ihr nur kurz für die Anfragen-Grenze und speichert sie nicht
+dauerhaft (`proxy/src/index.ts`, `PER_DEVICE`); die Angabe in App Store Connect bestätigt der Inhaber.
 
 Nie übertragen: Videos (außer dem einen Standbild oben, auch nicht vom Selbstauslöser), das durchscheinende Vergleichsfoto oder der Umriss in der Kamera, Gelenkpunkte und Winkel vom iPhone, Geburtsjahr, Schmerz-Antwort, Verlauf, frühere Fehler
 (sie würden das neue Urteil färben; der Vergleich mit früher passiert auf dem iPhone). Abfang-Test am gebauten Stand:
@@ -97,7 +104,7 @@ Formwerk bewertet den Körperbau (Muskelgruppen, Körperfett-Spanne). Haltungsch
 - Fotos nur auf dem iPhone; zur Auswertung gehen sie über den Vermittler an die KI und werden dort nicht gespeichert.
 
 ## Offene Punkte
-- Name „Haltungscheck“ ist ein Arbeitsname (Markenrecherche vor dem Start).
+- Name „Setfolio“: Markenprüfung (DPMA, EUIPO, USPTO), App-Store-Name und Domain vor dem Start (Inhaber; bisher nur Websuche ohne Treffer).
 - Altersfreigabe in App Store Connect: 12+ oder höher (Fitness-Inhalte), Mindestalter in der App 16.
 - Datenschutzseite: Name und Anschrift eintragen (`docs/haltungscheck/privacy.html`), Support-Adresse in `support.html`.
 - Die Zielbereiche sind allgemeine Richtwerte; vor dem Start einmal von einer Trainerin oder einem Trainer gegenlesen lassen.

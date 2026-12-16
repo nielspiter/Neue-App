@@ -173,8 +173,7 @@
 "plan.cta" = "Zum Trainings-Tagebuch";
 
 /* Bezahlseite */
-"paywall.headline" = "Dein Training, ohne Grenzen";
-"paywall.headline.plan" = "Mehr Routinen und Technik-Checks für deine %d Übungen";
+"paywall.headline" = "Mehr Routinen, eigene Übungen und Technik-Checks";
 "paywall.sub" = "Eintragen und dein ganzer Verlauf bleiben immer gratis. Das Abo schaltet mehr Routinen, eigene Übungen und KI-Technik-Checks frei.";
 "paywall.b.angles" = "KI-Technik-Check mit Hinweisen und Gelenkwinkeln";
 "paywall.b.faults" = "Unbegrenzt eigene Routinen und Ordner";
@@ -239,7 +238,7 @@
 "q.pain.yes" = "Ja";
 "q.pain.yes.sub" = "Bitte zuerst ärztlich abklären lassen";
 "q.setup.title" = "So gelingt das Foto";
-"q.setup.sub" = "Drei Dinge, dann misst die App die Winkel genau.";
+"q.setup.sub" = "Drei Dinge, dann kann die App die Winkel besser schätzen.";
 "q.setup.b1" = "Handy seitlich auf Hüfthöhe aufstellen";
 "q.setup.b2" = "Zwei bis drei Meter Abstand, ganzer Körper im Bild";
 "q.setup.b3" = "Die entscheidende Position fotografieren, z. B. den tiefsten Punkt";
@@ -295,7 +294,7 @@
 "scan.extra.start" = "Jetzt die Startposition";
 "scan.extra.start.hint" = "Optional: von der Seite, oben vor der Bewegung. So sieht die KI mehr von der Bewegung.";
 "paywall.b.video" = "Video-Auswertung auf dem iPhone, immer gratis";
-"privacy.photo" = "Ein Standbild wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Dein Video, deine Fotos und dein Verlauf bleiben auf dem iPhone.";
+"privacy.photo" = "Für den Technik-Check werden die Fotos dieser Auswertung (höchstens drei) übertragen, von uns nicht gespeichert und nicht zum Training der KI verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Tagebuch, Verlauf, Videos und deine Technik-Fotos speichert die App nur auf deinem iPhone.";
 "picker.video" = "Video";
 "picker.video.loading" = "Video wird geladen …";
 "picker.video.d" = "Das Video bleibt auf deinem iPhone und wird nur dort ausgewertet.";
@@ -317,9 +316,9 @@
 "video.finding.low" = "%@ unter dem Zielbereich";
 "video.finding.d" = "Geschätzt etwa %d–%d°, Ziel etwa %d–%d°.";
 "video.ai.title" = "Fehler mit Merksatz und Übung";
-"video.ai.body" = "Die Video-Messung zeigt Winkel, aber keine Ursachen wie runden Rücken oder einknickende Knie. Für die Fehlerliste mit Merksatz kann die KI das Standbild des entscheidenden Moments ansehen. %@";
-"video.privacy" = "Das Video wurde nur auf deinem iPhone ausgewertet und nirgends hingeschickt. Winkel aus einem Video sind Messungen aus 2D-Bildern, keine medizinischen Werte.";
-"video.summary" = "Video-Messung auf dem iPhone.";
+"video.ai.body" = "Die Video-Auswertung zeigt geschätzte Winkel, aber keine Ursachen wie runden Rücken oder einknickende Knie. Für die Fehlerliste mit Merksatz kann die KI das Standbild des entscheidenden Moments ansehen. %@";
+"video.privacy" = "Das Video wurde nur auf deinem iPhone ausgewertet und nirgends hingeschickt. Winkel aus einem Video sind Schätzungen aus 2D-Bildern, keine medizinischen Werte.";
+"video.summary" = "Video-Auswertung auf dem iPhone.";
 "detail.compare" = "Vorher und nachher";
 "detail.compare.first" = "Erste Aufnahme";
 "detail.compare.latest" = "Letzte Aufnahme";
@@ -368,7 +367,7 @@
 "export.exercise" = "Übung";
 "export.source" = "Weg";
 "export.faults" = "Fehlerbilder";
-"export.anglesInside" = "Winkel im Ziel (iPhone-Messung)";
+"export.anglesInside" = "Winkel im Ziel (iPhone-Schätzung)";
 "export.load" = "Gewicht/Wdh.";
 "export.note" = "Notiz";
 "export.video" = "Video";
@@ -427,7 +426,7 @@
 "confidence.check" = "Bitte neu prüfen";
 "fault.conf.check" = "Bitte neu prüfen";
 "share.angles" = "Winkel im Ziel: %d von %d (vom iPhone aus Gelenkpunkten gerechnet)";
-"history.hits" = "%d von %d Winkeln im Ziel (iPhone-Messung)";
+"history.hits" = "%d von %d Winkeln im Ziel (iPhone-Schätzung)";
 "progress.fixed.big" = "Fehlerbilder behoben";
 "progress.fixed.none" = "Noch keins. Übe die Korrektur und nimm die Übung danach neu auf.";
 "chart.title" = "Fehlerbilder je Aufnahme";

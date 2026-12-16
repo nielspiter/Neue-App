@@ -1,6 +1,6 @@
-# Soll-Konzept: Trainings-Tagebuch (App-Ordner Haltungscheck, Name „Satzbuch“, Annahme 14.12.)
+# Soll-Konzept: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck; Name entschieden 15.12., vorher „Satzbuch“)
 
-Stand: 14.12.2026 · Messlatte-Fassung: 3.2 · Code-Stand: Bau mit Platz 1 läuft (Zweig `claude/training-leitbild`) · Punktzahl: nicht neu bewertet ·
+Stand: 16.12.2026 · Messlatte-Fassung: 3.2 · Code-Stand: Grundstil „Bogen“ gebaut (Zweig `claude/training-leitbild`) · Punktzahl: Selbstbewertung 75,6 (vorläufig, `FREIGABE.md`) ·
 Vermerk: Vorsprung ungeprüft. Neuer Zuschnitt nach `LEITBILD.md` Abschnitt 3 (Leitbild Hevy, Abgleich Strong): **Tagebuch zuerst,
 Technik-Prüfung als Baustein.** Entwürfe und Rangliste: `entwuerfe/README.md`, Seite https://claude.ai/artifact/CbAohDaUwkWM67G826LVea.
 
@@ -53,7 +53,7 @@ Technik: unverändert aus dem Anhang (Sperrfehler: Entwarnung bei rundem Rücken
 | P7 | Routinen in Ordnern; 6 Einsteiger-Pläne mit eigenen Texten; gratis 3 eigene Routinen | Anlegen, Starten | im Bau |
 | P8 | Übungs-Seite mit Reitern Übersicht · Verlauf · Technik · Rekorde | Reiter vorhanden | im Bau |
 | P9 | Verlauf: Wochen-Serie, Trainings als Karten (Dauer, Volumen, Übungen, Rekorde) | Karten nach Datum | im Bau |
-| P10 | Ich: Kopf (Zahl Trainings, 12-Wochen-Diagramm), Statistik, Übungen, Kalender, Technik-Korrekturen, Einstellungen | Einträge vorhanden | im Bau |
+| P10 | Ich: Kopf (Zahl Trainings, Wochenziel als Bögen; das 12-Wochen-Diagramm steht in Statistik), Statistik, Übungen, Kalender, Technik-Korrekturen, Einstellungen | Einträge vorhanden | im Bau |
 | P11 | Statistik: Volumen je Woche, Muskel-Verteilung, Rekorde mit Datum — ganzer Zeitraum gratis | Diagramme | im Bau |
 | P12 | Laufendes Training übersteht Schließen der App (wird gespeichert und fortgesetzt) | App beenden, neu öffnen | im Bau |
 | P13 | Texte DE + EN, Daten nur auf dem iPhone, Export als CSV | `check_strings.py`, Export-Datei | im Bau |
@@ -83,12 +83,17 @@ Technik: unverändert aus dem Anhang (Sperrfehler: Entwarnung bei rundem Rücken
 | --- | --- | --- |
 | K1 | Kein KI-Standardmuster außer höchstens einem begründeten: keine gleich runden Karten mit weichem Schatten, kein 2×2-Kachelraster mit Zahl + grauem Untertitel, kein Symbol im farbigen Quadrat vor jeder Zeile, kein Fortschrittsring als Hauptelement, keine Verläufe/Glas, keine Emoji, keine Funkel-Symbole, keine Begrüßung als Kopf | Durchsicht aller Bildschirmfotos gegen die Liste |
 | K2 | Eigene Schrift-Rangordnung mit mindestens 3 Stufen und eigenen, eingebetteten Schriften (Grundstil „Bogen“: Plus Jakarta Sans für Titel, Outfit für Text und dünne Zahlen) | Schriften in der App, nicht nur Systemschrift |
-| K3 | Eigenes Diagramm zur Sache: Wochenziel als Hantelstange mit Scheiben je Training (statt Ring); Farbe mit Bedeutung wie beim Wettkampf (Gelb = jetzt dran, Rot = Rekord) | Startseite und „Ich“ zeigen die Hantel, kein Ring |
-| K4 | Zwei Markenzeichen auf dem Start, die der Marktführer nicht hat: Hantel-Wochenziel mit „Als Nächstes · Starten“ und Zeitleiste mit Datumsspalte und Rekord-Siegel | Startseite |
+| K3 | Eigenes Diagramm zur Sache (Grundstil „Bogen“): Wochenziel als ein Bogen je Training, Satzanzeige als ein Bogen je Satz (statt Ring); Farbe mit Bedeutung: erledigt Tinte `#19212D`, jetzt dran gestrichelt Orange `#BE450F`, offen grau, Rekord Petrol `#087467` | Startseite und „Ich“ zeigen die Bögen, kein Ring |
+| K4 | Zwei Markenzeichen auf dem Start, die der Marktführer nicht hat: Wochenziel-Bögen mit „Als Nächstes · Starten“ und Zeitleiste mit Datumsspalte und Rekord-Marke (Petrol) | Startseite |
 | K5 | Abstand zum Marktführer (Hevy): je Bildschirm ≥ 4 von 6 sichtbaren und ≥ 3 von 6 Aufbau-Punkten anders; Graustufen-Gegenprobe „klar andere App“ | `entwuerfe/bewertung.md` |
 | K6 | Blindprüfung „KI-Standard oder Agentur?“ durch Claude-Unter-Agent und Astra bestanden („Agentur“, keiner anderen App ähnlich) | `entwuerfe/bewertung.md`, `entwuerfe/abstimmung.md` |
 | K7 | Alle Stil-Werte zentral im Theme (`Recipe.swift`), Bildschirm-Varianten austauschbar; übrige Entwürfe bleiben in `entwuerfe/` erhalten | Wechsel des Grundstils ohne Umbau des Ablaufs |
 | K8 | **Grundstil leicht und modern** (SOLL.md 22:55/23:00, Pflicht mit Sperrwirkung): hell, viel Weißraum, große dünne Zahlen, feine Linien, weiche Ecken, ein Akzent; kein Beige/Papier, kein dunkles Hauptdesign (Dunkel nur als echter Dunkelmodus) | Blindprüfung Claude-Unter-Agent + Astra „leicht und modern? KI-Standard?“; Beige-Prüfung der Hex-Werte (entwuerfe/bewertung.md) |
+
+**Gebautes Aussehen (Stand 16.12.2026, Grundstil „Bogen“, `Sources/Log/Brand.swift`):** Grundfläche `#F3F6FA`, weiße Karten,
+Tinte `#19212D`, einziger Akzent Orange `#BE450F` (dunkel `#FF9562`), Rekorde Petrol `#087467` (dunkel `#65D7C5`), Ecken 24 pt,
+Kapsel-Knöpfe, keine Verläufe in app-eigenen Bildschirmen (der Verlauf der Bezahlseite kommt aus dem Kern, Wunsch an den Kern);
+Schriften Plus Jakarta Sans (Titel) und Outfit (Text, dünne Zahlen); Bögen je Satz und Training als Markenzeichen, auch im App-Symbol.
 
 ## 8. Datenblatt
 
@@ -97,7 +102,8 @@ genau wie im Datenblatt von `APP.md` (Anhang unten, Abschnitt „Datenblatt“).
 
 ## 9. Punktzahl
 
-Nicht neu bewertet. Bewertung erst nach dem ersten Prüflauf (braucht das Ja des Inhabers, Regel 10.12.).
+Selbstbewertung 16.12.2026 am Code-Stand `60f08ea1` (`FREIGABE.md`): **75,6** mit den Fotos vom 15.12., **56,7** streng ohne sie.
+Vorläufig, bis zur unabhängigen Gegenprüfung. Nicht freigabereif (Gründe und Blocker in `FREIGABE.md` Abschnitt 5).
 
 ## 10. Tipps je Kernaufgabe (Soll)
 
@@ -406,7 +412,8 @@ Blickwinkel, Sicherheitsstufe heißt „Klare / Mittlere / Unklare Sicht“ stat
 
 ## Marke und Gestaltung (SOLL.md Nachträge 19:40 / 19:50, Pflicht)
 1. **Internationaler Name**: ein Name für alle Länder, sprechbar in DE EN FR ES IT PT NL PL, ohne Fehlklang, Marke EU/USA und App-Store-Name frei.
-   „Satzbuch“ ist deutsch → wird ersetzt (Ablauf Claude + Astra, `marke/`). Untertitel im App Store je Sprache übersetzt, Name gleich.
+   Entschieden 15.12.2026: **Setfolio** (Astra Runde 1 und blinde Runde 2 Platz 1, `marke/`); „Satzbuch“ war deutsch und ist ersetzt.
+   Untertitel im App Store je Sprache übersetzt, Name gleich. Markenprüfung (DPMA, EUIPO, USPTO) steht beim Inhaber aus.
 2. **Mehrsprachig von Anfang an**: 8 Sprachen + Sprachumschalter (Ich → Sprache) – gebaut.
 3. **Reihenfolge**: Name → Markenidee (ein Satz) → Logo/App-Symbol → Grundstile aus derselben Markenidee → Bildschirm-Varianten. Name, Logo, Design gehören sichtbar zusammen.
    Der Grundstil „Bogen“ (v3, gemeinsamer Platz 1 Claude + Astra) steht; der neue Name wird daraufhin mit geprüft (Zusatzkriterium „passt zu Name und Markenidee“).

@@ -173,8 +173,7 @@
 "plan.cta" = "Naar mijn trainingslog";
 
 /* Paywall */
-"paywall.headline" = "Je training, zonder grenzen";
-"paywall.headline.plan" = "Meer routines en techniekchecks voor je %d oefeningen";
+"paywall.headline" = "Meer routines, eigen oefeningen en techniekchecks";
 "paywall.sub" = "Loggen en je volledige geschiedenis zijn altijd gratis. Het abonnement ontgrendelt meer routines, eigen oefeningen en AI-techniekchecks.";
 "paywall.b.angles" = "AI-techniekcheck met tips en gewrichtshoeken";
 "paywall.b.faults" = "Onbeperkt routines en mappen";
@@ -239,7 +238,7 @@
 "q.pain.yes" = "Ja";
 "q.pain.yes.sub" = "Laat het eerst nakijken door een arts";
 "q.setup.title" = "Zo maak je een goede foto";
-"q.setup.sub" = "Drie dingen, en de app meet de hoeken nauwkeurig.";
+"q.setup.sub" = "Drie dingen, en de app schat de hoeken beter in.";
 "q.setup.b1" = "Zet je telefoon opzij op heuphoogte";
 "q.setup.b2" = "Twee tot drie meter weg, hele lichaam in beeld";
 "q.setup.b3" = "Fotografeer de kernpositie, bijv. het diepste punt";
@@ -295,7 +294,7 @@
 "scan.extra.start" = "Nu de startpositie";
 "scan.extra.start.hint" = "Optioneel: van opzij, bovenaan vóór de beweging. Zo ziet de AI meer van de beweging.";
 "paywall.b.video" = "Videoanalyse op je iPhone, altijd gratis";
-"privacy.photo" = "Eén stilstaand beeld wordt voor de analyse verzonden, niet door ons bewaard en niet gebruikt om AI te trainen; de AI-dienst kan verzoeken kort bewaren. Je video, foto’s en geschiedenis blijven op je iPhone.";
+"privacy.photo" = "Voor de techniekcheck worden de foto’s van deze analyse (hoogstens drie) verzonden, niet door ons bewaard en niet gebruikt om AI te trainen; de AI-dienst kan verzoeken kort bewaren. De app slaat je logboek, geschiedenis, video’s en techniekfoto’s alleen op je iPhone op.";
 "picker.video" = "Video";
 "picker.video.loading" = "Video laden …";
 "picker.video.d" = "De video blijft op je iPhone en wordt alleen daar geanalyseerd.";
@@ -317,9 +316,9 @@
 "video.finding.low" = "%@ onder het doelbereik";
 "video.finding.d" = "Geschat ca. %d–%d°, doel ca. %d–%d°.";
 "video.ai.title" = "Fouten met tip en oefening";
-"video.ai.body" = "De videometing toont hoeken, maar geen oorzaken zoals een ronde rug of knieën die naar binnen knikken. Voor de foutenlijst met tips kan de AI het stilstaande beeld van het kernmoment bekijken. %@";
-"video.privacy" = "De video is alleen op je iPhone geanalyseerd en nergens heen gestuurd. Hoeken uit een video zijn metingen uit 2D-beelden, geen medische waarden.";
-"video.summary" = "Videometing op je iPhone.";
+"video.ai.body" = "De videoanalyse toont geschatte hoeken, maar geen oorzaken zoals een ronde rug of knieën die naar binnen knikken. Voor de foutenlijst met tips kan de AI het stilstaande beeld van het kernmoment bekijken. %@";
+"video.privacy" = "De video is alleen op je iPhone geanalyseerd en nergens heen gestuurd. Hoeken uit een video zijn schattingen uit 2D-beelden, geen medische waarden.";
+"video.summary" = "Videoanalyse op je iPhone.";
 "detail.compare" = "Voor en na";
 "detail.compare.first" = "Eerste foto";
 "detail.compare.latest" = "Laatste foto";
@@ -368,7 +367,7 @@
 "export.exercise" = "Oefening";
 "export.source" = "Manier";
 "export.faults" = "Fouten";
-"export.anglesInside" = "Hoeken in doel (iPhone-meting)";
+"export.anglesInside" = "Hoeken in doel (iPhone-schatting)";
 "export.load" = "Gewicht/herhalingen";
 "export.note" = "Notitie";
 "export.video" = "Video";
@@ -427,7 +426,7 @@
 "confidence.check" = "Check het nog eens";
 "fault.conf.check" = "Check het nog eens";
 "share.angles" = "Hoeken in doel: %d van %d (door de iPhone berekend uit gewrichtspunten)";
-"history.hits" = "%d van %d hoeken in doel (iPhone-meting)";
+"history.hits" = "%d van %d hoeken in doel (iPhone-schatting)";
 "progress.fixed.big" = "Fouten verbeterd";
 "progress.fixed.none" = "Nog geen. Oefen de correctie en neem de oefening daarna opnieuw op.";
 "chart.title" = "Fouten per opname";

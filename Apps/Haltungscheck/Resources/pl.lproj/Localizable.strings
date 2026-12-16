@@ -173,8 +173,7 @@
 "plan.cta" = "Do mojego dziennika treningowego";
 
 /* Paywall */
-"paywall.headline" = "Twój trening bez ograniczeń";
-"paywall.headline.plan" = "Więcej rutyn i sprawdzeń techniki dla twoich ćwiczeń (%d)";
+"paywall.headline" = "Więcej rutyn, własne ćwiczenia i sprawdzanie techniki";
 "paywall.sub" = "Zapisywanie treningów i pełna historia są zawsze za darmo. Subskrypcja odblokowuje więcej rutyn, własne ćwiczenia i sprawdzanie techniki przez AI.";
 "paywall.b.angles" = "Sprawdzanie techniki przez AI ze wskazówkami i kątami w stawach";
 "paywall.b.faults" = "Nielimitowane rutyny i foldery";
@@ -239,7 +238,7 @@
 "q.pain.yes" = "Tak";
 "q.pain.yes.sub" = "Najpierw skonsultuj to z lekarzem";
 "q.setup.title" = "Jak zrobić dobre zdjęcie";
-"q.setup.sub" = "Trzy rzeczy, a aplikacja dokładnie zmierzy kąty.";
+"q.setup.sub" = "Trzy rzeczy, a aplikacja lepiej oszacuje kąty.";
 "q.setup.b1" = "Postaw telefon z boku na wysokości bioder";
 "q.setup.b2" = "Dwa do trzech metrów od siebie, całe ciało w kadrze";
 "q.setup.b3" = "Sfotografuj kluczową pozycję, np. najniższy punkt";
@@ -295,7 +294,7 @@
 "scan.extra.start" = "Teraz pozycja startowa";
 "scan.extra.start.hint" = "Opcjonalnie: z boku, na górze przed ruchem. Dzięki temu AI widzi więcej z ruchu.";
 "paywall.b.video" = "Analiza filmu na twoim iPhonie, zawsze za darmo";
-"privacy.photo" = "Jedna klatka jest wysyłana do analizy, nie przechowujemy jej i nie służy do trenowania AI; usługa AI może krótko przechowywać zapytania. Twój film, zdjęcia i historia zostają na twoim iPhonie.";
+"privacy.photo" = "Do sprawdzenia techniki wysyłane są zdjęcia z tej analizy (najwyżej trzy); nie przechowujemy ich i nie służą do trenowania AI; usługa AI może krótko przechowywać zapytania. Aplikacja zapisuje dziennik, historię, filmy i zdjęcia techniki tylko na twoim iPhonie.";
 "picker.video" = "Film";
 "picker.video.loading" = "Wczytywanie filmu …";
 "picker.video.d" = "Film zostaje na twoim iPhonie i jest analizowany tylko tam.";
@@ -317,9 +316,9 @@
 "video.finding.low" = "%@ poniżej zakresu docelowego";
 "video.finding.d" = "Oszacowano ok. %d–%d°, cel ok. %d–%d°.";
 "video.ai.title" = "Błędy ze wskazówką i ćwiczeniem";
-"video.ai.body" = "Pomiar z filmu pokazuje kąty, ale nie przyczyny, takie jak okrągłe plecy czy kolana uciekające do środka. Do listy błędów ze wskazówkami AI może obejrzeć klatkę z kluczowego momentu. %@";
-"video.privacy" = "Film został przeanalizowany tylko na twoim iPhonie i nigdzie nie wysłany. Kąty z filmu to pomiary z obrazów 2D, nie wartości medyczne.";
-"video.summary" = "Pomiar z filmu na twoim iPhonie.";
+"video.ai.body" = "Analiza filmu pokazuje szacowane kąty, ale nie przyczyny, takie jak okrągłe plecy czy kolana uciekające do środka. Do listy błędów ze wskazówkami AI może obejrzeć klatkę z kluczowego momentu. %@";
+"video.privacy" = "Film został przeanalizowany tylko na twoim iPhonie i nigdzie nie wysłany. Kąty z filmu to szacunki z obrazów 2D, nie wartości medyczne.";
+"video.summary" = "Analiza filmu na twoim iPhonie.";
 "detail.compare" = "Przed i po";
 "detail.compare.first" = "Pierwsze zdjęcie";
 "detail.compare.latest" = "Ostatnie zdjęcie";
@@ -368,7 +367,7 @@
 "export.exercise" = "Ćwiczenie";
 "export.source" = "Sposób";
 "export.faults" = "Błędy";
-"export.anglesInside" = "Kąty w celu (pomiar iPhone’a)";
+"export.anglesInside" = "Kąty w celu (szacunek iPhone’a)";
 "export.load" = "Obciążenie/powtórzenia";
 "export.note" = "Notatka";
 "export.video" = "Film";
@@ -427,7 +426,7 @@
 "confidence.check" = "Sprawdź ponownie";
 "fault.conf.check" = "Sprawdź ponownie";
 "share.angles" = "Kąty w celu: %d z %d (obliczone przez iPhone’a z punktów stawów)";
-"history.hits" = "Kąty w celu: %d z %d (pomiar iPhone’a)";
+"history.hits" = "Kąty w celu: %d z %d (szacunek iPhone’a)";
 "progress.fixed.big" = "Poprawione błędy";
 "progress.fixed.none" = "Jeszcze żadnych. Przećwicz korektę, a potem nagraj ćwiczenie ponownie.";
 "chart.title" = "Błędy na nagranie";

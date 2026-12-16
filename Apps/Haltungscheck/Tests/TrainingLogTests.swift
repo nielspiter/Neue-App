@@ -194,6 +194,78 @@ final class TrainingLogTests: XCTestCase {
         session.discard()
     }
 
+    /// Befund P4 (FREIGABE.md): Vorwerte nach Satz-Art zuordnen, Aufwärmsätze zählen bei Arbeitssätzen nicht mit.
+    func testPreviousSetMatchesByKind() {
+        let lastTime = [set(40, 10, kind: .warmup), set(65, 8), set(67.5, 8), set(70, 6)]
+        // Heute ohne Aufwärmsatz: Satz 1 bekommt 65 kg, nicht den Aufwärmsatz.
+        let today = [LoggedSet(), LoggedSet(), LoggedSet()]
+        XCTAssertEqual(LogMath.previousSet(at: 0, in: today, previous: lastTime)?.kg, 65)
+        XCTAssertEqual(LogMath.previousSet(at: 2, in: today, previous: lastTime)?.kg, 70)
+        // Heute mit Aufwärmsatz: Aufwärm ↔ Aufwärm, Arbeitssatz 1 ↔ Arbeitssatz 1.
+        let withWarmup = [LoggedSet(kind: .warmup), LoggedSet(), LoggedSet()]
+        XCTAssertEqual(LogMath.previousSet(at: 0, in: withWarmup, previous: lastTime)?.kg, 40)
+        XCTAssertEqual(LogMath.previousSet(at: 1, in: withWarmup, previous: lastTime)?.kg, 65)
+        XCTAssertEqual(LogMath.previousSet(at: 2, in: withWarmup, previous: lastTime)?.kg, 67.5)
+        // Zwei Aufwärmsätze heute, letztes Mal nur einer: Spalte leer, „Letztes Mal“ nimmt den letzten Aufwärmsatz.
+        let twoWarmups = [LoggedSet(kind: .warmup), LoggedSet(kind: .warmup), LoggedSet()]
+        XCTAssertNil(LogMath.previousSet(at: 1, in: twoWarmups, previous: lastTime))
+        XCTAssertEqual(LogMath.previousSet(at: 1, in: twoWarmups, previous: lastTime, fallbackToLast: true)?.kg, 40)
+        XCTAssertEqual(LogMath.previousSet(at: 2, in: twoWarmups, previous: lastTime)?.kg, 65)
+        // Mehr Arbeitssätze als letztes Mal: nur mit Rückfall der letzte Arbeitssatz, nie ein Aufwärmsatz.
+        let four = [LoggedSet(), LoggedSet(), LoggedSet(), LoggedSet()]
+        XCTAssertNil(LogMath.previousSet(at: 3, in: four, previous: lastTime))
+        XCTAssertEqual(LogMath.previousSet(at: 3, in: four, previous: lastTime, fallbackToLast: true)?.kg, 70)
+        // Letztes Mal nur Aufwärmsätze: kein Vorwert für Arbeitssätze.
+        XCTAssertNil(LogMath.previousSet(at: 0, in: today, previous: [set(40, 10, kind: .warmup)], fallbackToLast: true))
+        XCTAssertNil(LogMath.previousSet(at: 5, in: today, previous: lastTime))
+    }
+
+    /// Startwerte einer Routine und „Letztes Mal“ zeigen denselben Satz (kein Aufwärmsatz in Satz 1).
+    func testRoutineStartIgnoresWarmupsLikeFocusRow() {
+        let lastTime = [set(40, 10, kind: .warmup), set(65, 8), set(67.5, 8)]
+        let session = WorkoutSession()
+        session.discard()
+        session.start(title: "R", routineID: nil, items: [RoutineItem(liftID: "squat", sets: 3, reps: 8)]) { _ in lastTime }
+        let sets = session.current?.entries.first?.sets ?? []
+        XCTAssertEqual(sets.map(\.kg), [65, 67.5, 67.5])
+        for index in sets.indices {
+            XCTAssertEqual(LogMath.previousSet(at: index, in: sets, previous: lastTime, fallbackToLast: true)?.kg, sets[index].kg)
+        }
+        session.discard()
+    }
+
+    /// Soll P12: Entwurf und Pausen-Uhr überstehen einen Neustart (neue `WorkoutSession` liest den Entwurf).
+    func testDraftAndRestTimerSurviveRestart() {
+        let first = WorkoutSession()
+        first.discard()
+        first.startEmpty()
+        first.add(liftIDs: ["squat"])
+        first.startRest(seconds: 120)
+        let end = first.restEnd
+
+        let second = WorkoutSession()
+        XCTAssertEqual(second.current?.entries.first?.liftID, "squat")
+        XCTAssertNotNil(second.restEnd)
+        XCTAssertEqual(second.restEnd?.timeIntervalSinceReferenceDate ?? 0, end?.timeIntervalSinceReferenceDate ?? -1, accuracy: 0.01)
+        XCTAssertEqual(second.restTotal, 120)
+        XCTAssertNotNil(second.restRemaining())
+
+        // Beendete Pause wird nicht wiederhergestellt.
+        second.stopRest()
+        XCTAssertNil(WorkoutSession().restEnd)
+        second.discard()
+        XCTAssertNil(WorkoutSession().current)
+    }
+
+    /// Ältere Entwürfe ohne Pausen-Felder bleiben lesbar.
+    func testOldDraftWithoutRestFieldsDecodes() throws {
+        let old = #"{"start":0,"title":"Alt","entries":[]}"#
+        let decoded = try JSONDecoder().decode(ActiveWorkout.self, from: Data(old.utf8))
+        XCTAssertEqual(decoded.title, "Alt")
+        XCTAssertNil(decoded.restEnd)
+        XCTAssertNil(decoded.restTotal)
+    }
+
     func testRoutineFromFreeWorkout() {
         let entries = [
             LoggedExercise(liftID: "squat", sets: [set(40, 10, kind: .warmup), set(80, 5), set(85, 5), set(90, 4, done: false)]),

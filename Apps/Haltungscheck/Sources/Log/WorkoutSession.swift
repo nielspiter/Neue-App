@@ -9,6 +9,10 @@ struct ActiveWorkout: Codable, Equatable {
     var title: String
     var routineID: UUID?
     var entries: [LoggedExercise] = []
+    /// Pausen-Uhr (Endzeit und Gesamtdauer in Sekunden), damit sie Schließen und Neustart übersteht (Soll P12).
+    /// Optional, damit früher gespeicherte Entwürfe ohne diese Felder lesbar bleiben.
+    var restEnd: Date?
+    var restTotal: Int?
 
     var doneSetCount: Int { entries.reduce(0) { $0 + $1.doneSets.count } }
     /// Sätze mit eingetragenen Wiederholungen, aber ohne Haken (Nachfrage beim Beenden, wie im Video-Katalog bei Strong).
@@ -47,6 +51,18 @@ final class WorkoutSession {
         if let data = UserDefaults.standard.data(forKey: Self.key) {
             current = try? JSONDecoder().decode(ActiveWorkout.self, from: data)
         }
+        // Laufende Pause nach dem Neustart wieder aufnehmen (nur wenn sie noch nicht vorbei ist).
+        if let end = current?.restEnd, end > Date.now {
+            restEnd = end
+            restTotal = current?.restTotal ?? Int(ceil(end.timeIntervalSinceNow))
+        }
+    }
+
+    /// Pausen-Uhr im Entwurf ablegen (wird mit dem laufenden Training gespeichert).
+    private func persistRest() {
+        guard current != nil else { return }
+        current?.restEnd = restEnd
+        current?.restTotal = restEnd == nil ? nil : restTotal
     }
 
     private func save() {
@@ -69,10 +85,12 @@ final class WorkoutSession {
     func start(title: String, routineID: UUID?, items: [RoutineItem], previous: (String) -> [LoggedSet]) {
         guard current == nil else { isPresented = true; return }
         let entries = items.map { item -> LoggedExercise in
-            let last = previous(item.liftID).filter { $0.kind.isWorking }
-            let sets = (0..<max(item.sets, 1)).map { index -> LoggedSet in
-                // Startwerte: Gewicht vom letzten Mal (gleicher Satz, sonst letzter), sonst aus der Routine.
-                let before = index < last.count ? last[index] : last.last
+            let last = previous(item.liftID)
+            let blank = Array(repeating: LoggedSet(kind: .normal), count: max(item.sets, 1))
+            let sets = blank.indices.map { index -> LoggedSet in
+                // Startwerte: Gewicht vom letzten Mal (gleicher Arbeitssatz, sonst letzter), sonst aus der Routine.
+                // Gleiche Zuordnung wie Vorwert-Spalte und „Letztes Mal“ (LogMath.previousSet).
+                let before = LogMath.previousSet(at: index, in: blank, previous: last, fallbackToLast: true)
                 return LoggedSet(kind: .normal, kg: before?.kg ?? item.kg, reps: nil)
             }
             return LoggedExercise(liftID: item.liftID, sets: sets, targetReps: item.reps)
@@ -191,6 +209,7 @@ final class WorkoutSession {
     func startRest(seconds: Int) {
         restTotal = seconds
         restEnd = Date.now.addingTimeInterval(TimeInterval(seconds))
+        persistRest()
         scheduleRestNotification()
     }
 
@@ -200,11 +219,13 @@ final class WorkoutSession {
         if newEnd <= .now { stopRest(); return }
         restEnd = newEnd
         restTotal = max(restTotal + seconds, 1)
+        persistRest()
         scheduleRestNotification()
     }
 
     func stopRest() {
         restEnd = nil
+        persistRest()
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.restNotification])
     }
 

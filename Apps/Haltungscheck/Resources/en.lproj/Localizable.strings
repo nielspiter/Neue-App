@@ -173,8 +173,7 @@
 "plan.cta" = "Go to my training log";
 
 /* Paywall */
-"paywall.headline" = "Your training, without limits";
-"paywall.headline.plan" = "More routines and technique checks for your %d exercises";
+"paywall.headline" = "More routines, custom exercises and technique checks";
 "paywall.sub" = "Logging and your full history are always free. The subscription unlocks more routines, custom exercises and AI technique checks.";
 "paywall.b.angles" = "AI technique check with cues and joint angles";
 "paywall.b.faults" = "Unlimited routines and folders";
@@ -239,7 +238,7 @@
 "q.pain.yes" = "Yes";
 "q.pain.yes.sub" = "Please have it checked by a doctor first";
 "q.setup.title" = "How to get a good photo";
-"q.setup.sub" = "Three things, and the app measures the angles accurately.";
+"q.setup.sub" = "Three things, and the app can estimate the angles better.";
 "q.setup.b1" = "Place your phone to the side at hip height";
 "q.setup.b2" = "Two to three metres away, whole body in the frame";
 "q.setup.b3" = "Photograph the key position, e.g. the lowest point";
@@ -295,7 +294,7 @@
 "scan.extra.start" = "Now the start position";
 "scan.extra.start.hint" = "Optional: from the side, at the top before the movement. Lets the AI see more of the movement.";
 "paywall.b.video" = "Video analysis on your iPhone, always free";
-"privacy.photo" = "One still image is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Your video, photos and history stay on your iPhone.";
+"privacy.photo" = "For the technique check, the photos of this analysis (up to three) are sent, not stored by us and not used to train AI; the AI service may hold requests briefly. The app stores your log, history, videos and technique photos only on your iPhone.";
 "picker.video" = "Video";
 "picker.video.loading" = "Loading video …";
 "picker.video.d" = "The video stays on your iPhone and is analysed only there.";
@@ -317,9 +316,9 @@
 "video.finding.low" = "%@ below the target range";
 "video.finding.d" = "Estimated about %d–%d°, target about %d–%d°.";
 "video.ai.title" = "Faults with cue and drill";
-"video.ai.body" = "The video measurement shows angles but not causes such as a rounded back or knees caving in. For the fault list with cues, the AI can look at the still of the key moment. %@";
-"video.privacy" = "The video was analysed only on your iPhone and sent nowhere. Angles from a video are measurements from 2D images, not medical values.";
-"video.summary" = "Video measurement on your iPhone.";
+"video.ai.body" = "The video analysis shows estimated angles but not causes such as a rounded back or knees caving in. For the fault list with cues, the AI can look at the still of the key moment. %@";
+"video.privacy" = "The video was analysed only on your iPhone and sent nowhere. Angles from a video are estimates from 2D images, not medical values.";
+"video.summary" = "Video analysis on your iPhone.";
 "detail.compare" = "Before and after";
 "detail.compare.first" = "First photo";
 "detail.compare.latest" = "Latest photo";
@@ -368,7 +367,7 @@
 "export.exercise" = "Exercise";
 "export.source" = "Way";
 "export.faults" = "Faults";
-"export.anglesInside" = "Angles in target (iPhone measurement)";
+"export.anglesInside" = "Angles in target (iPhone estimate)";
 "export.load" = "Load/reps";
 "export.note" = "Note";
 "export.video" = "Video";
@@ -427,7 +426,7 @@
 "confidence.check" = "Please check again";
 "fault.conf.check" = "Please check again";
 "share.angles" = "Angles in target: %d of %d (calculated by the iPhone from joint points)";
-"history.hits" = "%d of %d angles in target (iPhone measurement)";
+"history.hits" = "%d of %d angles in target (iPhone estimate)";
 "progress.fixed.big" = "Faults fixed";
 "progress.fixed.none" = "None yet. Practise the correction, then record the exercise again.";
 "chart.title" = "Faults per recording";

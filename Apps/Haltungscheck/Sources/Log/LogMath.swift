@@ -20,6 +20,19 @@ enum LogMath {
         return []
     }
 
+    /// Vorwert für den Satz an Stelle `index` in `sets`, nach Satz-Art zugeordnet: der n-te Aufwärmsatz bekommt den
+    /// n-ten Aufwärmsatz vom letzten Mal, der n-te Arbeitssatz den n-ten Arbeitssatz (Aufwärmsätze zählen dort nicht mit).
+    /// Gleich für Vorwert-Spalte, Zeile „Letztes Mal“ und Startwerte (Soll P4). `fallbackToLast`: gibt es vom letzten Mal
+    /// weniger Sätze dieser Art, gilt der letzte davon.
+    static func previousSet(at index: Int, in sets: [LoggedSet], previous: [LoggedSet], fallbackToLast: Bool = false) -> LoggedSet? {
+        guard index >= 0, index < sets.count else { return nil }
+        let isWarmup = sets[index].kind == .warmup
+        let ordinal = sets.prefix(index).filter { ($0.kind == .warmup) == isWarmup }.count
+        let sameKind = previous.filter { ($0.kind == .warmup) == isWarmup }
+        if ordinal < sameKind.count { return sameKind[ordinal] }
+        return fallbackToLast ? sameKind.last : nil
+    }
+
     /// Bestwerte einer Übung.
     struct Records: Equatable {
         var heaviest: Double = 0

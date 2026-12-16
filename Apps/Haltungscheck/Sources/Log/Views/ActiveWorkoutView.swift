@@ -288,7 +288,7 @@ struct ActiveWorkoutView: View {
             }
             if let index = currentIndex {
                 FocusSetPanel(set: entry.sets[index],
-                              previous: index < previous.count ? previous[index] : previous.last,
+                              previous: LogMath.previousSet(at: index, in: entry.sets, previous: previous, fallbackToLast: true),
                               lift: lift, target: entry.targetReps, focused: $focused,
                               onChange: { session.update($0, in: entry.id) },
                               onDone: { complete($0, in: entry.id) })
@@ -395,7 +395,7 @@ struct ActiveWorkoutView: View {
             .accessibilityHidden(true)
             ForEach(Array(entry.sets.enumerated()), id: \.element.id) { index, set in
                 SetRow(number: workingNumber(entry.sets, index), set: set,
-                       previous: index < previous.count ? previous[index] : nil,
+                       previous: LogMath.previousSet(at: index, in: entry.sets, previous: previous),
                        measure: lift.measure, focused: $focused,
                        onChange: { session.update($0, in: entry.id) },
                        onToggle: {

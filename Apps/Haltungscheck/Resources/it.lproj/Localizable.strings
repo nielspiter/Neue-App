@@ -173,8 +173,7 @@
 "plan.cta" = "Vai al mio diario di allenamento";
 
 /* Paywall */
-"paywall.headline" = "Il tuo allenamento, senza limiti";
-"paywall.headline.plan" = "Più schede e controlli della tecnica per i tuoi %d esercizi";
+"paywall.headline" = "Più schede, esercizi personalizzati e controlli della tecnica";
 "paywall.sub" = "La registrazione e tutta la cronologia sono sempre gratis. L'abbonamento sblocca più schede, esercizi personalizzati e controlli della tecnica con l'IA.";
 "paywall.b.angles" = "Controllo della tecnica con l'IA, con indicazioni e angoli articolari";
 "paywall.b.faults" = "Schede e cartelle illimitate";
@@ -239,7 +238,7 @@
 "q.pain.yes" = "Sì";
 "q.pain.yes.sub" = "Fatti prima controllare da un medico";
 "q.setup.title" = "Come fare una buona foto";
-"q.setup.sub" = "Tre cose, e l'app misura gli angoli con precisione.";
+"q.setup.sub" = "Tre cose, e l'app stima meglio gli angoli.";
 "q.setup.b1" = "Metti il telefono di lato all'altezza dell'anca";
 "q.setup.b2" = "A due o tre metri, tutto il corpo nell'inquadratura";
 "q.setup.b3" = "Fotografa la posizione chiave, es. il punto più basso";
@@ -295,7 +294,7 @@
 "scan.extra.start" = "Ora la posizione di partenza";
 "scan.extra.start.hint" = "Facoltativo: di lato, in alto prima del movimento. Così l'IA vede di più del movimento.";
 "paywall.b.video" = "Analisi video sul tuo iPhone, sempre gratis";
-"privacy.photo" = "Un'immagine fissa viene inviata per l'analisi, non viene conservata da noi e non viene usata per l'addestramento; il servizio di IA può conservare brevemente le richieste. Il tuo video, le foto e la cronologia restano sul tuo iPhone.";
+"privacy.photo" = "Per il controllo della tecnica vengono inviate le foto di questa analisi (al massimo tre), non vengono conservate da noi e non vengono usate per addestrare l'IA; il servizio di IA può conservare brevemente le richieste. L'app salva diario, cronologia, video e foto della tecnica solo sul tuo iPhone.";
 "picker.video" = "Video";
 "picker.video.loading" = "Caricamento video …";
 "picker.video.d" = "Il video resta sul tuo iPhone e viene analizzato solo lì.";
@@ -317,9 +316,9 @@
 "video.finding.low" = "%@ sotto il range ideale";
 "video.finding.d" = "Stimato circa %d–%d°, ideale circa %d–%d°.";
 "video.ai.title" = "Errori con indicazione ed esercizio";
-"video.ai.body" = "La misurazione video mostra gli angoli ma non le cause, come una schiena curva o le ginocchia che cedono verso l'interno. Per l'elenco errori con indicazioni, l'IA può guardare il fotogramma del momento chiave. %@";
-"video.privacy" = "Il video è stato analizzato solo sul tuo iPhone e non è stato inviato da nessuna parte. Gli angoli di un video sono misurazioni da immagini 2D, non valori medici.";
-"video.summary" = "Misurazione video sul tuo iPhone.";
+"video.ai.body" = "L'analisi video mostra angoli stimati ma non le cause, come una schiena curva o le ginocchia che cedono verso l'interno. Per l'elenco errori con indicazioni, l'IA può guardare il fotogramma del momento chiave. %@";
+"video.privacy" = "Il video è stato analizzato solo sul tuo iPhone e non è stato inviato da nessuna parte. Gli angoli di un video sono stime da immagini 2D, non valori medici.";
+"video.summary" = "Analisi video sul tuo iPhone.";
 "detail.compare" = "Prima e dopo";
 "detail.compare.first" = "Prima foto";
 "detail.compare.latest" = "Ultima foto";
@@ -368,7 +367,7 @@
 "export.exercise" = "Esercizio";
 "export.source" = "Modalità";
 "export.faults" = "Errori";
-"export.anglesInside" = "Angoli nel range (misurazione iPhone)";
+"export.anglesInside" = "Angoli nel range (stima iPhone)";
 "export.load" = "Carico/ripetizioni";
 "export.note" = "Nota";
 "export.video" = "Video";
@@ -427,7 +426,7 @@
 "confidence.check" = "Ricontrolla";
 "fault.conf.check" = "Ricontrolla";
 "share.angles" = "Angoli nel range: %d di %d (calcolati dall'iPhone dai punti articolari)";
-"history.hits" = "%d di %d angoli nel range (misurazione iPhone)";
+"history.hits" = "%d di %d angoli nel range (stima iPhone)";
 "progress.fixed.big" = "Errori corretti";
 "progress.fixed.none" = "Ancora nessuno. Esercita la correzione, poi registra di nuovo l'esercizio.";
 "chart.title" = "Errori per registrazione";

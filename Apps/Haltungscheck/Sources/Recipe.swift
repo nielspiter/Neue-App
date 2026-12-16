@@ -53,15 +53,11 @@ enum AppRecipe {
         showsMedicalDisclaimer: true
     )
 
-    static func paywall(plan: TechniquePlan?) -> PaywallContent {
-        let headline: String
-        if let plan {
-            headline = T("paywall.headline.plan", plan.exercises.count)
-        } else {
-            headline = T("paywall.headline")
-        }
-        return PaywallContent(
-            headline: headline,
+    /// Bezahlseite des Tagebuchs. Die Überschrift nennt genau, was das Abo freischaltet (keine Übungszahl aus dem
+    /// alten Technikplan, kein „unbegrenzt“).
+    static func paywall() -> PaywallContent {
+        PaywallContent(
+            headline: T("paywall.headline"),
             subheadline: T("paywall.sub"),
             benefits: [
                 PaywallBenefit(systemImage: "clock.arrow.circlepath", text: T("paywall.b.history"), freeValue: "✓"),

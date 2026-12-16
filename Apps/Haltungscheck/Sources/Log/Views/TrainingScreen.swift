@@ -166,8 +166,9 @@ struct TrainingScreen: View {
             Image(systemName: symbol)
                 .font(.title3.weight(.bold))
                 .foregroundStyle(Brand.accentText)
-                .frame(width: 40, height: 40)
-                .background(theme.accent.opacity(0.16), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                // Freies Symbol ohne getöntes Quadrat (Soll K1: kein KI-Standardmuster).
+                .frame(height: 32, alignment: .leading)
+                .accessibilityHidden(true)
             Text(title)
                 .font(Brand.font(.headline, weight: .bold))
                 .foregroundStyle(.primary)

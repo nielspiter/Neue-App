@@ -112,7 +112,7 @@ struct WorkoutSummaryView: View {
             VStack(spacing: 8) {
                 Image(systemName: "checkmark.seal.fill")
                     .font(.system(size: 54, weight: .semibold))
-                    .foregroundStyle(theme.gradient)
+                    .foregroundStyle(theme.accent)
                 Text(T("summary.number", number)).font(Brand.heading(.title2)).multilineTextAlignment(.center)
                 Text(streak == 1 ? T("streak.one") : T("streak.many", streak))
                     .font(Brand.font(.subheadline))
