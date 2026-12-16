@@ -16,11 +16,11 @@
  },
  "zustaendig": "Konto 1 (Hauptarbeit ab 16.12. 11:00), Konto 2 unterstützt",
  "ampel": "gruen",
- "fortschritt": 70,
+ "fortschritt": 72,
  "stand": "App im Design-Standard, drei Bildschirme nach Blindtest neu, Prüflauf grün. Testversion wartet auf den App-Eintrag bei Apple; Astra-Nachprüfung wartet auf Guthaben.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut und vom Compiler bestätigt; Bibeltext in 6 Sprachen noch Englisch.",
- "naechstes": "Bildschirmfotos je Sprache (Mac-Warteschlange); Astra-Nachprüfung nach Guthaben; Testversion nach App-Eintrag.",
+ "naechstes": "Datenschutzangaben (App Store) vorbereiten; Astra-Nachprüfung nach Guthaben; Testversion nach App-Eintrag.",
  "niels_muss": "App-Eintrag bei Apple anlegen (Anleitung unter Fragen); OpenAI-Guthaben für Astra (Hürde).",
  "meilensteine": [
   {
@@ -400,7 +400,7 @@
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
    "status": "laeuft",
    "datum": "2026-12-16",
-   "ergebnis": "Texte in 8 Sprachen fertig und gegengelesen (STORE.md); offen: Bildschirmfotos je Sprache, Datenschutzangaben, Muttersprachler PL/NL/PT.",
+   "ergebnis": "Texte in 8 Sprachen fertig und gegengelesen (STORE.md); Bildschirmfotos Heute/Lesen/Pläne/Ich in 8 Sprachen (docs/screenshots, BibelGlaube-s<sprache>-*). Offen: Datenschutzangaben bei Apple, Muttersprachler PL/NL/PT.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/STORE.md",
    "stunden": 8,
    "stunden_ist": 1.5
@@ -585,6 +585,14 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Bildschirmfotos in 8 Sprachen",
+   "art": "Bildschirme",
+   "version": "1.0 (1)",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/bibel-leitbild/docs/screenshots",
+   "beschreibung": "Dateien BibelGlaube-*.jpg (DE ohne Präfix, sonst s<sprache>-)"
+  },
+  {
    "titel": "Prüflauf grün (Bibel in allen 8 Sprachen)",
    "art": "Bericht",
    "version": "1.0 (1)",
@@ -693,6 +701,10 @@
  "verlauf": [
   {
    "datum": "2026-12-16",
+   "text": "Bildschirmfotos in allen 8 Sprachen erstellt; Store-Texte nennen alle 8 Bibeln."
+  },
+  {
+   "datum": "2026-12-16",
    "text": "Bibeltext jetzt in allen 8 Sprachen in der Landessprache; Prüflauf grün."
   },
   {
@@ -762,7 +774,7 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-16 18:40",
+ "aktualisiert": "2026-12-16 20:30",
  "von": "Konto 2 · Bibel & Glaube (Teil 2)",
  "besitzer": "Konto 1"
 }
