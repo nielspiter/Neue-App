@@ -24,7 +24,8 @@ enum KWStyle {
     static let mute = dynamic(0x6B7280, 0x9CA3AF)
     /// Rahmen 1,5 pt und Trennlinien 1 pt.
     static let line = dynamic(0xECEDF0, 0x2A2C33)
-    /// Akzent nur für Auswahl, Fortschritt und Links (Ultramarin, Blindtest Claude Runde 3); Hauptknöpfe sind fast schwarz (`fg`).
+    /// Akzent nur für Daten, Auswahl und Fortschritt (Ultramarin, Blindtest Claude Runde 3); Links sind seit Runde 4 fast
+    /// schwarz mit Pfeil, Hauptknöpfe fast schwarz (`fg`).
     static let ac = dynamic(0x3B4CF5, 0x8B97FF)
     /// Helle Tönung des Akzents (gewählte Zeilen).
     static let acTint = dynamic(0xEEF0FE, 0x171A33)
@@ -58,6 +59,8 @@ enum KWStyle {
     static let onSoft = dynamic(0x5B5F66, 0xC4C7CE)
     /// Leerer Sicherheitspunkt (neutral, nicht rot).
     static let dotEmpty = dynamic(0xD1D5DB, 0x3A3D45)
+    /// Vergangene Säulen im Wertverlauf: neutrales Grau, nur die aktuelle in Akzent (Blindtest Claude Runde 4 Nr. 7).
+    static let barPast = dynamic(0xE6E8EE, 0x2E3038)
     /// Hilfslinien im Diagramm 0,5 pt.
     static let grid = dynamic(0xE6E8EC, 0x2A2C33)
     /// Achsentext im Diagramm.

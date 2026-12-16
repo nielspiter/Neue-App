@@ -71,7 +71,7 @@ struct RarityMeter: View {
     }
 }
 
-/// „Echte Verkäufe ansehen“ als schlichter Textlink in Akzent (Blindtest Claude Runde 3 Nr. 4: kein zweiter Knopf neben
+/// „Echte Verkäufe ansehen“ als schlichter Textlink, fast schwarz mit Pfeil (Blindtest Claude Runde 4 Nr. 1) (Blindtest Claude Runde 3 Nr. 4: kein zweiter Knopf neben
 /// „In die Sammlung“): öffnet die Suche nach verkauften Stücken im Browser. Die App selbst sendet dabei nichts; das sagt
 /// der Hinweis für VoiceOver und der aufklappbare Hinweis des Bildschirms.
 struct SoldItemsButton: View {
@@ -92,7 +92,8 @@ struct SoldItemsButton: View {
                         .accessibilityHidden(true)
                 }
                 .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
-                .foregroundStyle(KWStyle.ac)
+                // Fast schwarz mit Pfeil statt Akzent (Blindtest Claude Runde 4 Nr. 1: Akzent nur für Daten und Auswahl).
+                .foregroundStyle(KWStyle.fg)
                 .frame(minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
@@ -193,7 +194,8 @@ struct EditionPicker: View {
     }
 
     /// Leise Text-Knöpfe in einer Zeile (bei wenig Platz untereinander): „alle Ausgaben zeigen“ (nur während der Fragen)
-    /// und „Selbst eintragen“. Ohne Unterstreichung, in Akzent mit 44 pt Tippfläche, damit sie als Knöpfe erkennbar sind.
+    /// und „Selbst eintragen“. Ohne Unterstreichung, fast schwarz mit 44 pt Tippfläche (Blindtest Claude Runde 4 Nr. 1: keine
+    /// Akzent-Links mehr).
     @ViewBuilder
     private var quietLinks: some View {
         let showAll = current != nil
@@ -219,7 +221,7 @@ struct EditionPicker: View {
         } label: {
             Text(T("choose.showAll"))
                 .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
-                .foregroundStyle(KWStyle.ac)
+                .foregroundStyle(KWStyle.fg)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(minHeight: 44, alignment: .leading)
@@ -232,7 +234,7 @@ struct EditionPicker: View {
         Button(action: onFix) {
             Text(T("choose.none"))
                 .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
-                .foregroundStyle(KWStyle.ac)
+                .foregroundStyle(KWStyle.fg)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(minHeight: 44, alignment: .leading)

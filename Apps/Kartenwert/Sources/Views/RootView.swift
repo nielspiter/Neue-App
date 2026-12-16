@@ -36,9 +36,8 @@ struct RootView: View {
             ],
             selection: $tab,
             scanTitle: T("shell.identify"),
-            onScan: { openScan(ItemKind(rawValue: kindRaw) ?? .card, false) },
-            // Im Profil kein Kamera-Knopf: dort wird nichts bestimmt.
-            hidesScanOn: ["profile"]
+            // Kamera-Knopf auf jedem Reiter, auch im Profil (Blindtest Claude Runde 4 Nr. 6: keine Lücke in der Leiste).
+            onScan: { openScan(ItemKind(rawValue: kindRaw) ?? .card, false) }
         )
         .badgeCelebration(store: badges)
         .onAppear {
@@ -122,8 +121,6 @@ struct KWShell: View {
     @Binding var selection: String
     let scanTitle: String
     let onScan: () -> Void
-    /// Reiter, auf denen der Kamera-Knopf fehlt (z. B. Profil).
-    var hidesScanOn: Set<String> = []
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var barHeight: CGFloat = 120
 
@@ -177,31 +174,24 @@ struct KWShell: View {
         }
     }
 
-    /// Kamera-Knopf: Kreis 56 pt in Fast-Schwarz (dunkel hell), weißes Kamera-Symbol; im Profil nur ein gleich breiter
-    /// Leerraum, damit die Reiter nicht springen. VoiceOver liest „Karte oder Münze bestimmen“.
-    @ViewBuilder
+    /// Kamera-Knopf: Kreis 56 pt in Fast-Schwarz (dunkel hell), weißes Kamera-Symbol, auf jedem Reiter gleich
+    /// (Blindtest Claude Runde 4 Nr. 6). VoiceOver liest „Karte oder Münze bestimmen“.
     private var scanButton: some View {
-        if hidesScanOn.contains(selection) {
-            Color.clear
+        Button {
+            Haptics.tap()
+            onScan()
+        } label: {
+            Image(systemName: "camera.fill")
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(KWStyle.onFg)
+                .frame(width: 56, height: 56)
+                .background(KWStyle.fg, in: Circle())
+                .shadow(color: .black.opacity(0.12), radius: 8, x: 0, y: 3)
                 .frame(width: 72, height: 56)
-                .accessibilityHidden(true)
-        } else {
-            Button {
-                Haptics.tap()
-                onScan()
-            } label: {
-                Image(systemName: "camera.fill")
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(KWStyle.onFg)
-                    .frame(width: 56, height: 56)
-                    .background(KWStyle.fg, in: Circle())
-                    .shadow(color: .black.opacity(0.12), radius: 8, x: 0, y: 3)
-                    .frame(width: 72, height: 56)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(scanTitle)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(scanTitle)
     }
 
     private func tabButton(_ tab: ShellTab) -> some View {
@@ -211,8 +201,10 @@ struct KWShell: View {
             selection = tab.id
         } label: {
             VStack(spacing: 3) {
+                // Aktiv: gefülltes Symbol und fast schwarze Schrift, inaktiv grau; kein Strich darunter (Blindtest Claude Runde 4 Nr. 6).
                 Image(systemName: tab.systemImage)
-                    .font(.system(size: 18, weight: isOn ? .bold : .regular))
+                    .symbolVariant(isOn ? .fill : .none)
+                    .font(.system(size: 18, weight: isOn ? .semibold : .regular))
                 if !typeSize.isAccessibilitySize {
                     Text(tab.title)
                         .font(KWStyle.body(11, weight: isOn ? .bold : .medium, relativeTo: .caption2))
@@ -220,9 +212,6 @@ struct KWShell: View {
                         .multilineTextAlignment(.center)
                         .minimumScaleFactor(0.85)
                 }
-                Capsule()
-                    .fill(isOn ? KWStyle.ac : Color.clear)
-                    .frame(width: 22, height: 3)
             }
             .foregroundStyle(isOn ? KWStyle.fg : KWStyle.mute)
             .frame(maxWidth: .infinity, minHeight: 48)

@@ -145,6 +145,22 @@ enum Valuation {
         }
     }
 
+    /// Preis für Listen und Fächer (Blindtest Claude Runde 4 Nr. 4): wie `priceText`, aber ohne „etwa“ vor einer Spanne;
+    /// die Unsicherheit zeigt die graue Farbe der Zeile. VoiceOver und Inserate nutzen weiter `priceText` mit „etwa“.
+    static func listPriceText(_ basis: PriceBasis, currency: String, quantity: Int = 1) -> String {
+        let count = Double(max(quantity, 1))
+        switch basis {
+        case .estimate(let low, let high): return rangeText(low * count, high * count, currency: currency)
+        default: return priceText(basis, currency: currency, quantity: quantity)
+        }
+    }
+
+    /// Summe für große Zahlen (Blindtest Claude Runde 4 Nr. 4): „186 €“ oder „180–196 €“, ohne „etwa“ vor der Spanne.
+    static func sumRangeText(low: Double, high: Double, currency: String = "EUR") -> String {
+        if abs(high - low) < 0.005 { return valueText(low, currency: currency) }
+        return coarseRangeText(low, high, currency: currency)
+    }
+
     /// Geschätzte Summen ohne Scheingenauigkeit (Messlatte Nr. 38): auf ganze Euro gerundet, unter 50 Cent „unter 1 €“.
     static func coarseRangeText(_ low: Double, _ high: Double, currency: String = "EUR") -> String {
         if high < 0.5 { return T("approx.belowOne", Money.format(1, currency: currency)) }

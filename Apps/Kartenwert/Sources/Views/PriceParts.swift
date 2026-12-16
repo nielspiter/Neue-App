@@ -83,7 +83,8 @@ struct PriceBlock: View {
                 .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
             soldLink
         case .estimate(let low, let high):
-            bigValue(T("approx.range", Valuation.rangeText(low, high, currency: currency)))
+            // Nur die Spanne, ohne „etwa“ davor (Blindtest Claude Runde 4 Nr. 4); „geschätzt“ sagt der Hinweis darunter.
+            bigValue(Valuation.rangeText(low, high, currency: currency))
             verdictLine
             // Genau ein Hinweis (Blindtest Claude Runde 3 Nr. 1): „KI-Schätzung aus dem Foto (i)“; aufgeklappt stehen
             // Herkunft der Spanne, „ohne Gewähr“ und was der Link zu echten Verkäufen tut.
@@ -249,7 +250,8 @@ struct PriceTag: View {
         switch basis {
         case .unverified: return T("tag.unverified")
         case .open: return T("tag.open")
-        default: return Valuation.priceText(basis, currency: currency, quantity: quantity)
+        // Ohne „etwa“ vor der Spanne: die graue Farbe zeigt die Schätzung (Blindtest Claude Runde 4 Nr. 4).
+        default: return Valuation.listPriceText(basis, currency: currency, quantity: quantity)
         }
     }
 
@@ -348,17 +350,11 @@ struct ValueHistoryCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 KWLabelHead(text: T("history.title"))
                 if points.count >= 2 {
-                    // Über dem Diagramm steht, worauf es sich bezieht (nur Karten mit Marktpreis), damit es nicht der
-                    // größeren Summe oben zu widersprechen scheint (Blindtest Claude Runde 3, Wert Nr. 1).
-                    if let latest = points.last {
-                        Text(T("history.latest", Money.format(latest.value)))
-                            .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
-                            .foregroundStyle(KWStyle.fg)
-                            .monospacedDigit()
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    // Wert je Monat als Säule: vergangene Monate Akzent 18 %, der aktuelle in voller Akzentfarbe, Breite 28 pt.
-                    // Die Achse beginnt bei 0 und reicht etwas über den größten Wert (kein übertriebener Anstieg).
+                    // Genau eine Kernzahl über dem Diagramm (Blindtest Claude Runde 4 Nr. 7): die Veränderung der gleichen
+                    // Karten („+38 €“ groß, „seit August 2026, gleiche Karten“ grau); ohne sie der letzte Monatswert.
+                    keyNumber(latest: points.last?.value ?? 0)
+                    // Wert je Monat als Säule: vergangene Monate neutral grau, nur der aktuelle in Akzent, Breite 28 pt.
+                    // Die Achse beginnt knapp unter dem kleinsten Wert (nicht bei 0), damit Unterschiede sichtbar werden.
                     Chart(points) { point in
                         BarMark(
                             x: .value(T("history.month"), point.date, unit: .month),
@@ -366,7 +362,7 @@ struct ValueHistoryCard: View {
                             yEnd: .value(T("history.value"), point.value),
                             width: .fixed(28)
                         )
-                        .foregroundStyle(point.id == lastID ? KWStyle.ac : KWStyle.ac.opacity(0.18))
+                        .foregroundStyle(point.id == lastID ? KWStyle.ac : KWStyle.barPast)
                         .cornerRadius(6)
                     }
                     .chartYScale(domain: domain)
@@ -390,22 +386,6 @@ struct ValueHistoryCard: View {
                     }
                     .frame(height: 160)
                     .accessibilityLabel(T("history.a11y", points.count))
-                    if let change = Valuation.sameCardsChange(cards) {
-                        // Zuwachs: nur die Zahl in Grün #12A150, der Rest grau 15 pt; Verlust neutral grau.
-                        let since = Self.monthLabel(change.since)
-                        let amount = (change.change >= 0 ? "+" : "−") + Money.format(abs(change.change))
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text(amount)
-                                .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
-                                .foregroundStyle(change.change > 0 ? KWStyle.gain : KWStyle.mute)
-                                .monospacedDigit()
-                            Text(T("history.sameSince", since))
-                                .font(KWStyle.body(15, relativeTo: .subheadline))
-                                .foregroundStyle(KWStyle.mute)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
                     KWCaveat(text: T("binder.hero.how"), details: [T("history.note")])
                 } else {
                     Label(T("history.notYet"), systemImage: "calendar.badge.clock")
@@ -416,11 +396,45 @@ struct ValueHistoryCard: View {
         }
     }
 
-    /// Wertachse aus den Daten: von 0 bis etwa 10 % über dem größten Wert, damit jede gezeigte Säule ganz hineinpasst
-    /// und Unterschiede nicht größer wirken, als sie sind (Blindtest Claude Runde 3, Wert Nr. 2).
+    /// Kernzahl über dem Diagramm: Veränderung der gleichen Karten (Zuwachs grün, Verlust grau) mit „seit …“ darunter;
+    /// gibt es keinen Vergleich, der Wert des letzten Monats („Karten mit Marktpreis: …“).
+    @ViewBuilder
+    private func keyNumber(latest: Double) -> some View {
+        if let change = Valuation.sameCardsChange(cards) {
+            let amount = (change.change >= 0 ? "+" : "−") + Money.format(abs(change.change))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(amount)
+                    .font(KWStyle.headBold(22, relativeTo: .title2))
+                    .foregroundStyle(change.change > 0 ? KWStyle.gain : KWStyle.mute)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text(T("history.sameSince", Self.monthLabel(change.since)))
+                    .font(KWStyle.body(13, relativeTo: .footnote))
+                    .foregroundStyle(KWStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            Text(T("history.latest", Money.format(latest)))
+                .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
+                .foregroundStyle(KWStyle.fg)
+                .monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Wertachse aus den Daten (Blindtest Claude Runde 4 Nr. 7): beginnt knapp unter dem kleinsten Wert (nie unter 0) und
+    /// reicht 10 % über den größten, damit jede Säule ganz hineinpasst und der Verlauf sichtbar wird.
     static func yDomain(_ values: [Double]) -> ClosedRange<Double> {
         let high = max(values.max() ?? 0, 0)
-        return 0...max(high * 1.1, 1)
+        let low = max(min(values.min() ?? 0, high), 0)
+        let upper = max(high * 1.1, high + 1)
+        // Luft unter dem kleinsten Wert: ein Drittel der Spanne, mindestens 5 % des größten Werts, damit auch die
+        // kleinste Säule sichtbar bleibt.
+        let pad = max((high - low) / 3, high * 0.05)
+        let lower = max(low - pad, 0)
+        return lower...upper
     }
 
     private static func monthLabel(_ month: String) -> String {

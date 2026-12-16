@@ -9,6 +9,8 @@ struct ValueView: View {
     @Environment(\.theme) private var theme
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \CollectedCard.createdAt) private var cards: [CollectedCard]
+    /// Nur, um zu sagen, dass Münzen hier nicht mitzählen (Blindtest Claude Runde 4 Nr. 4).
+    @Query(sort: \CollectedCoin.createdAt) private var coins: [CollectedCoin]
     let onScan: () -> Void
 
     private var summary: Valuation.Summary { Valuation.summary(of: cards) }
@@ -46,8 +48,10 @@ struct ValueView: View {
     private var totals: some View {
         KWLabel {
             VStack(alignment: .leading, spacing: 8) {
-                KWLabelHead(text: T("value.total"))
-                Text(Valuation.sumText(low: summary.low, high: summary.high))
+                // Mit Münzen in der Sammlung steht ausdrücklich da, dass hier nur Karten zählen (Start zeigt beides).
+                KWLabelHead(text: coins.isEmpty ? T("value.total") : T("value.total.cardsOnly"))
+                // Spanne ohne „etwa“ davor (Blindtest Claude Runde 4 Nr. 4).
+                Text(Valuation.sumRangeText(low: summary.low, high: summary.high))
                     .font(KWStyle.head(44, relativeTo: .largeTitle))
                     .monospacedDigit()
                     .lineLimit(1)
@@ -90,8 +94,8 @@ struct ValueView: View {
         let low = summary.gainLow, high = summary.gainHigh
         func signed(_ value: Double) -> String { (value >= 0 ? "+" : "−") + Money.format(abs(value)) }
         if abs(high - low) < 0.005 { return T("approx") + " " + signed(low) }
-        // „etwa +45 € bis +80 €“ statt „… “ (Blindtest Claude Runde 3, Wert Nr. 3).
-        return T("approx") + " " + T("band.range", signed(low), signed(high))
+        // „+45 € bis +80 €“: die Spanne zeigt die Unsicherheit, kein „etwa“ davor (Blindtest Claude Runde 4 Nr. 4).
+        return T("band.range", signed(low), signed(high))
     }
 
     private var byGame: some View {
@@ -119,7 +123,7 @@ struct ValueView: View {
                         Text(group.game.title).font(theme.font(.subheadline, weight: .semibold))
                         Text(T("value.count", group.count)).font(theme.font(.caption)).foregroundStyle(.secondary)
                         Spacer()
-                        Text(Valuation.sumText(low: group.low, high: group.high)).font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
+                        Text(Valuation.sumRangeText(low: group.low, high: group.high)).font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -216,11 +220,27 @@ struct ProfileScreen: View {
                                 .monospacedDigit()
                         }
                     }
-                    Button(T("profile.redo")) { OnboardingStore.reset() }
                 } header: {
                     sectionHeader(T("profile.collection"))
                 } footer: {
                     Text(T("profile.gradingCost.footer"))
+                }
+                // „Fragen neu beantworten“ als eigene Zeile mit Pfeil statt Akzent-Link in der Sammlungs-Gruppe
+                // (Blindtest Claude Runde 4 Nr. 1).
+                Section {
+                    Button { OnboardingStore.reset() } label: {
+                        HStack {
+                            Text(T("profile.redo"))
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(KWStyle.mute)
+                                .accessibilityHidden(true)
+                        }
+                        .foregroundStyle(KWStyle.fg)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
                 // Sprachauswahl in der App (SOLL.md 14.12.2026 04:40): „Wie das iPhone“ + acht Sprachen, sofort wirksam.
                 Section {
@@ -233,8 +253,6 @@ struct ProfileScreen: View {
                             Text(AppLang.names[code] ?? code).tag(code)
                         }
                     }
-                } footer: {
-                    Text(T("profile.language.footer"))
                 }
                 Section {
                     Text(T("profile.sources.body")).font(.footnote).foregroundStyle(.secondary)
@@ -289,13 +307,8 @@ struct SubscriptionReceipt: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                KWLabelHead(text: T("receipt.head"))
-                Spacer(minLength: 8)
-                Text(T("receipt.noWeekly"))
-                    .font(KWStyle.body(13, relativeTo: .footnote))
-                    .foregroundStyle(KWStyle.mute)
-            }
+            // Ohne „kein Wochenabo“ daneben (Blindtest Claude Runde 4: negativer Hinweis).
+            KWLabelHead(text: T("receipt.head"))
             if core.purchases.isPremium {
                 premiumBody
             } else {
@@ -304,7 +317,6 @@ struct SubscriptionReceipt: View {
         }
         .foregroundStyle(KWStyle.fg)
         .padding(16)
-        .padding(.bottom, 10)
         .background { ReceiptShape().fill(KWStyle.card) }
         .shadow(color: .black.opacity(0.04), radius: 1.5, x: 0, y: 1)
         .manageSubscriptionsSheet(isPresented: $showManage)
@@ -364,15 +376,22 @@ struct SubscriptionReceipt: View {
                     .monospacedDigit()
             }
         }
-        // Textknopf in Akzent, 44 pt Tippfläche, statt großer umrandeter Pille (Blindtest 2 Nr. 8).
+        // Zeile mit Pfeil, fast schwarz statt Akzent-Link, 44 pt Tippfläche (Blindtest Claude Runde 4 Nr. 1).
         Button {
             core.isPaywallPresented = true
         } label: {
-            Text(T("receipt.getPremium"))
-                .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
-                .foregroundStyle(KWStyle.ac)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
+            HStack(spacing: 8) {
+                Text(T("receipt.getPremium"))
+                    .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(KWStyle.mute)
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(KWStyle.fg)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

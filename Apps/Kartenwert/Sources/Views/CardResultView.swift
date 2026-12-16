@@ -207,9 +207,10 @@ struct CardResultView: View {
                 .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
             Spacer(minLength: 8)
             if canReanalyze {
+                // Fast schwarz statt Akzent (Blindtest Claude Runde 4 Nr. 1: höchstens ein Akzent-Link, Links ohne Blau).
                 Button(T("result.language.change")) { showCorrection = true }
                     .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
-                    .tint(KWStyle.ac)
+                    .tint(KWStyle.fg)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

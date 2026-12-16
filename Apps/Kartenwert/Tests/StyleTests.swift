@@ -13,13 +13,18 @@ final class StyleTests: XCTestCase {
         XCTAssertNil(Bundle.main.object(forInfoDictionaryKey: "UIAppFonts"))
     }
 
-    /// Wertachse des Verlaufs (Blindtest Claude Runde 3 Nr. 8): beginnt bei 0 und enthält jeden gezeigten Wert mit etwas Luft.
+    /// Wertachse des Verlaufs (Blindtest Claude Runde 4 Nr. 7): beginnt knapp unter dem kleinsten Wert (nicht bei 0, nie
+    /// darunter), reicht 10 % über den größten und enthält jeden gezeigten Wert.
     func testHistoryAxisContainsAllValues() {
         let values: [Double] = [980, 1_040, 1_120]
         let domain = ValueHistoryCard.yDomain(values)
-        XCTAssertEqual(domain.lowerBound, 0)
+        XCTAssertGreaterThan(domain.lowerBound, 0)
+        XCTAssertLessThan(domain.lowerBound, 980)
         for value in values { XCTAssertTrue(domain.contains(value)) }
-        XCTAssertGreaterThan(domain.upperBound, 1_120)
+        XCTAssertEqual(domain.upperBound, 1_232, accuracy: 0.001)
+        // Gleiche Werte: die Säule bleibt sichtbar (Untergrenze unter dem Wert).
+        XCTAssertLessThan(ValueHistoryCard.yDomain([50, 50]).lowerBound, 50)
+        XCTAssertGreaterThanOrEqual(ValueHistoryCard.yDomain([0.4, 2]).lowerBound, 0)
         XCTAssertGreaterThan(ValueHistoryCard.yDomain([]).upperBound, 0)
     }
 

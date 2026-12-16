@@ -175,9 +175,12 @@ struct BinderView: View {
     private var valueHero: some View {
         KWLabel {
             VStack(alignment: .leading, spacing: 8) {
-                KWLabelHead(text: cards.isEmpty ? T("binder.hero.empty") : T("binder.label.head", summary.cardCount))
+                // Mit Münzen steht ausdrücklich „nur Karten“ da: Start zählt Karten und Münzen zusammen (Blindtest Claude Runde 4 Nr. 4).
+                KWLabelHead(text: cards.isEmpty ? T("binder.hero.empty")
+                            : (coins.isEmpty ? T("binder.label.head", summary.cardCount) : T("binder.label.head.cardsOnly", summary.cardCount)))
                 if !cards.isEmpty {
-                    Text(Valuation.sumText(low: summary.low, high: summary.high))
+                    // Spanne ohne „etwa“ davor; „geschätzt“ steht unter „Wie gerechnet?“ (Blindtest Claude Runde 4 Nr. 4).
+                    Text(Valuation.sumRangeText(low: summary.low, high: summary.high))
                         .font(KWStyle.head(44, relativeTo: .largeTitle))
                         .monospacedDigit()
                         .lineLimit(1)
@@ -303,7 +306,7 @@ struct BinderView: View {
                         .frame(maxWidth: 240)
                     Button { showLookup = true } label: { Label(T("lookup.button"), systemImage: "magnifyingglass") }
                         .font(theme.font(.subheadline, weight: .semibold))
-                        .tint(theme.accent)
+                        .tint(KWStyle.fg)
                 }
                 .padding(20)
                 .kwCard()
@@ -312,14 +315,30 @@ struct BinderView: View {
         }
     }
 
-    /// Preis ohne Foto nachsehen: frei, aber nicht als zweiter Aufnahme-Knopf oben (Gutachten Nr. 9).
+    /// Preis ohne Foto nachsehen: frei, aber nicht als zweiter Aufnahme-Knopf oben (Gutachten Nr. 9). Als Zeile mit Pfeil
+    /// in einer Karte, fast schwarz statt Akzent-Link (Blindtest Claude Runde 4 Nr. 1).
     private var lookupRow: some View {
         Button { showLookup = true } label: {
-            Label(T("lookup.button"), systemImage: "magnifyingglass")
-                .font(theme.font(.subheadline, weight: .semibold))
-                .frame(maxWidth: .infinity)
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass")
+                    .font(.subheadline.weight(.semibold))
+                    .accessibilityHidden(true)
+                Text(T("lookup.button"))
+                    .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(KWStyle.mute)
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(KWStyle.fg)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .contentShape(Rectangle())
+            .kwCard()
         }
-        .tint(theme.accent)
+        .buttonStyle(.plain)
         .padding(.top, 4)
     }
 
@@ -375,15 +394,16 @@ struct BinderView: View {
             Haptics.tick()
             withAnimation(.spring(response: 0.3)) { action() }
         } label: {
-            // Gewählt: Akzent 10 % mit Akzent-Schrift statt Schwarz; sonst Weiß mit 0,5-pt-Linie, 32 pt hoch, nie umbrochen.
+            // Gewählt: fast schwarz mit weißer Schrift wie die Hauptknöpfe (Blindtest Claude Runde 4, Sammlung Nr. 4);
+            // sonst Weiß mit 0,5-pt-Linie, 34 pt hoch, nie umbrochen.
             Text(title)
                 .font(KWStyle.body(15, weight: selected ? .semibold : .medium, relativeTo: .subheadline))
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
                 .padding(.horizontal, 14)
-                .frame(minHeight: 32)
-                .foregroundStyle(selected ? KWStyle.ac : KWStyle.fg)
-                .background(selected ? KWStyle.ac.opacity(0.1) : KWStyle.card, in: Capsule())
+                .frame(minHeight: 34)
+                .foregroundStyle(selected ? KWStyle.onFg : KWStyle.fg)
+                .background(selected ? KWStyle.fg : KWStyle.card, in: Capsule())
                 .overlay { Capsule().strokeBorder(selected ? Color.clear : KWStyle.chipLine, lineWidth: 0.5) }
         }
         .buttonStyle(.plain)
@@ -418,7 +438,7 @@ struct BinderPage: View {
                 KWLabelHead(text: T("binder.page", number))
                 Spacer()
                 let page = Valuation.summary(of: cards)
-                Text(Valuation.sumText(low: page.low, high: page.high) + (page.missingCount > 0 ? " " + T("binder.page.missing", page.missingCount) : ""))
+                Text(Valuation.sumRangeText(low: page.low, high: page.high) + (page.missingCount > 0 ? " " + T("binder.page.missing", page.missingCount) : ""))
                     .font(KWStyle.body(12, weight: .bold, relativeTo: .caption)).foregroundStyle(KWStyle.mute).monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -430,8 +450,8 @@ struct BinderPage: View {
                 }
             }
         }
-        .padding(14)
-        .kwCard()
+        // Raster direkt auf dem Grund, ohne umgebende Karte (Blindtest Claude Runde 4, Sammlung Nr. 2: keine Karte in Karte).
+        .padding(.vertical, 4)
     }
 }
 
@@ -445,6 +465,8 @@ struct BinderSlot: View {
         VStack(alignment: .leading, spacing: 5) {
             GeometryReader { proxy in
                 CardThumb(data: card.photo, game: card.gameKind, name: card.name, width: proxy.size.width)
+                    // Feiner Schatten, weil das Raster jetzt direkt auf dem Grund liegt (Blindtest Claude Runde 4).
+                    .shadow(color: .black.opacity(0.06), radius: 1, x: 0, y: 1)
                     .overlay(alignment: .topTrailing) {
                         if card.quantity > 1 {
                             // Helle Marke statt dunklem Kreis (Blindtest 2 Nr. 7).
@@ -498,7 +520,8 @@ struct FolderGrid: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            KWSectionTitle(T("folder.section", folderCount), trailing: T("folder.fill.legend"))
+            // Ohne Füllstand-Legende und Mini-Balken (Blindtest Claude Runde 4: lose Kleinzeilen abbauen).
+            KWSectionTitle(T("folder.section", folderCount))
             ForEach(games) { game in
                 let inFolder = cards.filter { $0.gameKind == game }
                 let summary = Valuation.summary(of: inFolder)
@@ -508,7 +531,8 @@ struct FolderGrid: View {
                         subtitle: Self.subtitle(count: summary.cardCount, top: Valuation.topCards(inFolder, limit: 1).first?.name, coins: false),
                         value: Valuation.coarseRangeText(summary.low, summary.high),
                         lastPage: Self.lastPageCount(inFolder.count),
-                        isCoin: false
+                        isCoin: false,
+                        photo: Self.folderPhoto(inFolder)
                     )
                 }
                 .buttonStyle(.plain)
@@ -528,13 +552,20 @@ struct FolderGrid: View {
                         subtitle: Self.subtitle(count: CoinValuation.count(of: coins), top: top?.name, coins: true),
                         value: Valuation.coarseRangeText(range.low, range.high),
                         lastPage: nil,
-                        isCoin: true
+                        isCoin: true,
+                        photo: top?.photo ?? coins.first(where: { $0.photo != nil })?.photo
                     )
                 }
                 .buttonStyle(.plain)
                 Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline)
             }
         }
+    }
+
+    /// Vorschaubild eines Ordners: Foto der wertvollsten Karte, sonst irgendeines mit Foto; `nil` = Platzhalter.
+    static func folderPhoto(_ cards: [CollectedCard]) -> Data? {
+        if let top = Valuation.topCards(cards, limit: 1).first, let photo = top.photo { return photo }
+        return cards.first(where: { $0.photo != nil })?.photo
     }
 
     static func subtitle(count: Int, top: String?, coins: Bool) -> String {
@@ -564,48 +595,70 @@ struct FolderGrid: View {
     }
 }
 
-/// Eine Ordner-Zeile: Symbol, Name, „N Karten · Top: …“, rechts Spanne und Fächer-Streifen mit Legende.
+/// Eine Ordner-Zeile: Vorschaubild (Foto der Top-Karte bzw. einer Münze, sonst Platzhalter), Name, „N Karten · Top: …“,
+/// rechts die Spanne (Blindtest Claude Runde 4 Nr. 3: Bilder statt Linien-Symbol, kein Füllstand-Streifen mehr).
 struct FolderRow: View {
     let title: String
     let subtitle: String
     let value: String
-    /// Belegte Fächer der letzten Seite; `nil` = kein Streifen (Münzen).
+    /// Belegte Fächer der letzten Seite; `nil` bei Münzen. Wird nur noch für VoiceOver-Hinweise berechnet, nicht gezeichnet.
     let lastPage: Int?
     let isCoin: Bool
+    /// Gespeichertes Foto für das Vorschaubild; `nil` = Platzhalter.
+    var photo: Data? = nil
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Group {
-                if isCoin {
-                    CoinSymbol(size: 24)
-                } else {
-                    Image(systemName: "book.closed").font(.title3).foregroundStyle(KWStyle.fg)
-                }
-            }
-            .frame(width: 28, height: 28)
+        HStack(alignment: .center, spacing: 12) {
+            thumb
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(KWStyle.body(17, weight: .bold, relativeTo: .headline)).lineLimit(1).minimumScaleFactor(0.8)
                 Text(subtitle).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).lineLimit(1)
             }
             Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 4) {
-                Text(value)
-                    .font(KWStyle.headBold(19, relativeTo: .headline))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                if let lastPage {
-                    FillStrip(filled: lastPage)
-                    Text(T("folder.fill.short", lastPage))
-                        .font(KWStyle.body(12, relativeTo: .caption2))
-                        .foregroundStyle(KWStyle.mute)
-                }
-            }
+            Text(value)
+                .font(KWStyle.headBold(19, relativeTo: .headline))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .foregroundStyle(KWStyle.fg)
-        .padding(.vertical, 12)
+        .padding(.vertical, 10)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    /// Karten 32 × 44 pt mit Ecken 6, Münzen als Kreis 40 pt; ohne Foto der bisherige Platzhalter auf neutraler Fläche.
+    @ViewBuilder
+    private var thumb: some View {
+        let image = photo.flatMap { UIImage(data: $0) }
+        if isCoin {
+            Group {
+                if let image {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    CoinSymbol(size: 24).frame(maxWidth: .infinity, maxHeight: .infinity).background(KWStyle.soft)
+                }
+            }
+            .frame(width: 40, height: 40)
+            .clipShape(Circle())
+            .accessibilityHidden(true)
+        } else {
+            Group {
+                if let image {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    Image(systemName: "book.closed")
+                        .font(.subheadline)
+                        .foregroundStyle(KWStyle.fg)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(KWStyle.soft)
+                }
+            }
+            .frame(width: 32, height: 44)
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .frame(width: 40)
+            .accessibilityHidden(true)
+        }
     }
 }
 
