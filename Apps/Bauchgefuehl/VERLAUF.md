@@ -29,3 +29,4 @@ Zeit · Konto · Anweisung (wörtlich) · Ergebnis
 - 2026-12-15 07:23 Wien · Konto 2 · Wecker-Runden (3 nachgeholt) · Echte Bildschirmfotos (grün) → Blindtest 74/100 (a ja, b eher KI) → 5 Punkte umgesetzt; Astra weiter ohne Guthaben.
 - 2026-12-15 07:36 Wien · Konto 2 · Prüflauf 49478909850 grün; TestFlight Trinota leicht (verbessert) Lauf 49479845673 grün.
 - 2026-12-16 12:55 Wien · Konto 1 · auftraege.md 16.12. 11:00 (Konto 1 wieder Besitzer) · Besitzer gesetzt; Design-Stand geprüft (Standard erfüllt); Astra ohne Guthaben gemeldet.
+- 2026-12-16 15:55 Wien · Konto 1 · App-Store-Bilder in 7 Sprachen neu (Lauf grün): Datum jetzt je Sprache, französische Überschrift korrekt, englisches Wochen-Bild nicht mehr leer; französischer Text „de la taille de un“ → „comme un“ (Bilder beim nächsten Lauf).

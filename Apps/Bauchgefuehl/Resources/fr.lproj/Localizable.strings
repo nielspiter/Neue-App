@@ -846,7 +846,7 @@
 "week.section" = "Rubrique";
 "home.week.caption" = "Semaine de grossesse";
 "home.baby.today" = "Bébé aujourd’hui";
-"home.baby.like" = "de la taille de %@";
+"home.baby.like" = "comme %@";
 "home.next" = "Prochain rendez-vous";
 "home.next.in" = "dans %d jours";
 "home.next.today" = "aujourd’hui";
