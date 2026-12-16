@@ -193,7 +193,7 @@ struct SurfaceStyle: Equatable {
     static let orchid = SurfaceStyle(
         background: SurfaceColor(light: 0xF4F5F7, dark: 0x0B0B0F),
         card: SurfaceColor(light: 0xFFFFFF, dark: 0x1C1C1E),
-        cardBorder: SurfaceColor(light: 0xECEDF0, dark: 0x38383A),
+        cardBorder: SurfaceColor(light: 0xE6E8EC, dark: 0x38383A),  // Blindtest v2 (1): Linie #E6E8EC
         accentTint: SurfaceColor(light: 0xF8E6F4, dark: 0x3A1433),
         accent: SurfaceColor(light: 0xB5179E, dark: 0xF290E2),
         accentText: SurfaceColor(light: 0xA3168F, dark: 0xF290E2),

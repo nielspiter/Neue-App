@@ -8,6 +8,15 @@ Vor jeder Arbeit lesen (alle auf `claude/project-thread-cznay1`, mit `git fetch 
 `koordination/zugang1/wiederwert-uebergabe-2026-12-11.md` (Regeln und Restrisiken), `docs/LEITBILD_VERFAHREN.md`.
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-wiederwert (Fragen: #p-wiederwert-fragen).
 
+## JETZT (16.12.2026 11:45 UTC, Konto 1 = Besitzer, session_01MbRKuDXfV4g4rgN44wMM37)
+- Pause beendet (auftraege 16.12. 11:00): Konto 1 macht die Hauptarbeit; Konto 2 nur unterstützend, keine Pushes auf diesen Zweig.
+- Prüflauf 49444926274 war grün; **Testversion 175** (TestFlight-Lauf 49453427262, 15.12. 03:15 UTC) = Etikami, Orchidee, Symbol.
+- Astra-Stimme zu `frage-prio-design-etikami-v2-1` liegt noch nicht vor (Datei fehlt auf cznay1). Bis dahin gilt der Claude-Platz-1.
+- Blindtest (1) Linie #E6E8EC gesetzt (noch ohne Lauf; mit dem nächsten Bündel bauen). (2) Ringe → Balken und (3) ein gefüllter Knopf je
+  Bildschirm: nach Astras Stimme. Hinweis zu (3): `accentTint` (rosa) ist die einzige Markierung der gewählten Zeitspanne in
+  `EarningsPeriodCard`; neutral färben nur zusammen mit einer anderen Markierung (Häkchen/Unterstrich).
+- Wartet auf den Inhaber: Rückmeldung zum Fenster der Börse (WW-0083) in 157/175.
+
 ## JETZT (Teil 3, Konto 2, session_017o49zCLGG3AUvgyF7hnx31) – zuerst lesen
 Stand 15.12.2026 ca. 02:20 UTC.
 1. **Akzent geändert:** Smaragd #0E9F6E war praktisch gleich Zapuno #0A9A63 (dort 02:03 UTC reserviert) → verworfen. Neue Kandidaten im Stilregister
