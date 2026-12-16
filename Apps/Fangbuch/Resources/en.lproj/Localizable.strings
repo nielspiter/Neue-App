@@ -362,7 +362,7 @@
 "q.welcome.l1.detail" = "Minimum size in Bavaria 50 cm, outside the closed season: may keep";
 "q.welcome.l2" = "Rule from the official table";
 "q.welcome.l2.detail" = "With source and check date, checked for 5 German states";
-"q.welcome.privacy" = "Your catch log stays on your iPhone. Only the photo, your state and target fish are sent for analysis, and only your rough location for the weather.";
+"q.welcome.privacy" = "Your catch log stays on your iPhone. For the analysis we send the photo, your region, target species and a note if you write one – we don’t store them or use them for training. For the weather, only your approximate location goes to Apple.";
 "calendar.status.area" = "depends on water";
 "detail.measure.confirm" = "Measured yourself?";
 "detail.measure.confirm.yes" = "Yes, measured %@ myself";

@@ -362,7 +362,7 @@
 "q.welcome.l1.detail" = "Taille minimale en Bavière 50 cm, hors période de fermeture : peut être gardé";
 "q.welcome.l2" = "Règle issue du tableau officiel";
 "q.welcome.l2.detail" = "Avec source et date de vérification, vérifié pour 5 Länder allemands";
-"q.welcome.privacy" = "Ton carnet de pêche reste sur ton iPhone. Seuls la photo, ton Land et tes poissons cibles sont envoyés pour l'analyse, et seulement ta position approximative pour la météo.";
+"q.welcome.privacy" = "Ton carnet de prises reste sur ton iPhone. Pour l’analyse, on envoie la photo, ta région, tes espèces cibles et une note si tu en écris une – nous ne les conservons pas et ne les utilisons pas pour l’entraînement. Pour la météo, seule ta position approximative est envoyée à Apple.";
 "calendar.status.area" = "selon le plan d'eau";
 "detail.measure.confirm" = "Mesuré par toi ?";
 "detail.measure.confirm.yes" = "Oui, j'ai moi-même mesuré %@";

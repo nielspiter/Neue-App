@@ -362,7 +362,7 @@
 "q.welcome.l1.detail" = "Misura minima in Baviera 50 cm, fuori dal divieto di pesca: si può tenere";
 "q.welcome.l2" = "Regola dalla tabella ufficiale";
 "q.welcome.l2.detail" = "Con fonte e data di controllo, controllato per 5 Stati federati tedeschi";
-"q.welcome.privacy" = "Il tuo diario di pesca resta sul tuo iPhone. Per l'analisi vengono inviati solo la foto, il tuo Stato federato e i pesci target, e solo la tua posizione approssimativa per il meteo.";
+"q.welcome.privacy" = "Il tuo diario delle catture resta sull’iPhone. Per l’analisi inviamo la foto, la tua regione, le specie obiettivo e una nota se ne scrivi una: non le conserviamo e non le usiamo per l’addestramento. Per il meteo, ad Apple va solo la posizione approssimativa.";
 "calendar.status.area" = "dipende dall'acqua";
 "detail.measure.confirm" = "Misurato da te?";
 "detail.measure.confirm.yes" = "Sì, ho misurato %@ io stesso";

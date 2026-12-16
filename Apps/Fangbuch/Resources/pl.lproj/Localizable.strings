@@ -362,7 +362,7 @@
 "q.welcome.l1.detail" = "Wymiar ochronny w Bawarii 50 cm, poza okresem ochronnym: można zabrać";
 "q.welcome.l2" = "Przepis z oficjalnej tabeli";
 "q.welcome.l2.detail" = "Ze źródłem i datą sprawdzenia, sprawdzone dla 5 krajów związkowych Niemiec";
-"q.welcome.privacy" = "Twój dziennik połowów zostaje na Twoim iPhonie. Do analizy wysyłane są tylko zdjęcie, Twój kraj związkowy i ryby docelowe, a do pogody tylko Twoja przybliżona lokalizacja.";
+"q.welcome.privacy" = "Twój dziennik połowów zostaje na iPhonie. Do analizy wysyłamy zdjęcie, region, docelowe gatunki i notatkę, jeśli ją napiszesz – nie przechowujemy ich i nie używamy do trenowania. Na potrzeby pogody do Apple trafia tylko przybliżona lokalizacja.";
 "calendar.status.area" = "zależy od wody";
 "detail.measure.confirm" = "Zmierzone samodzielnie?";
 "detail.measure.confirm.yes" = "Tak, sam zmierzyłem: %@";

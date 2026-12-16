@@ -362,7 +362,7 @@
 "q.welcome.l1.detail" = "Minimummaat in Beieren 50 cm, buiten de gesloten tijd: mag mee";
 "q.welcome.l2" = "Regel uit de officiële tabel";
 "q.welcome.l2.detail" = "Met bron en controledatum, gecontroleerd voor 5 Duitse deelstaten";
-"q.welcome.privacy" = "Je vangstlogboek blijft op je iPhone. Alleen de foto, je deelstaat en doelvissen worden voor de analyse verstuurd, en alleen je globale locatie voor het weer.";
+"q.welcome.privacy" = "Je vangstlogboek blijft op je iPhone. Voor de analyse sturen we de foto, je regio, je doelsoorten en een notitie als je die schrijft – wij bewaren ze niet en gebruiken ze niet voor training. Voor het weer gaat alleen je geschatte locatie naar Apple.";
 "calendar.status.area" = "afhankelijk van water";
 "detail.measure.confirm" = "Zelf gemeten?";
 "detail.measure.confirm.yes" = "Ja, zelf %@ gemeten";

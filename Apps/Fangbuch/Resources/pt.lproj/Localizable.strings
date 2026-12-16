@@ -362,7 +362,7 @@
 "q.welcome.l1.detail" = "Tamanho mínimo na Baviera 50 cm, fora do defeso: pode guardar";
 "q.welcome.l2" = "Regra da tabela oficial";
 "q.welcome.l2.detail" = "Com fonte e data de verificação, verificado para 5 estados alemães";
-"q.welcome.privacy" = "O teu diário de capturas fica no teu iPhone. Só são enviados para análise a foto, o teu estado e os peixes-alvo, e apenas a tua localização aproximada para o tempo.";
+"q.welcome.privacy" = "O teu diário de capturas fica no iPhone. Para a análise enviamos a fotografia, a tua região, as espécies-alvo e uma nota, se escreveres uma – não as guardamos nem as usamos para treino. Para a meteorologia, só a localização aproximada vai para a Apple.";
 "calendar.status.area" = "depende do local";
 "detail.measure.confirm" = "Mediste tu mesmo?";
 "detail.measure.confirm.yes" = "Sim, medi %@ eu mesmo";

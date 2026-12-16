@@ -362,7 +362,7 @@
 "q.welcome.l1.detail" = "Talla mínima en Baviera 50 cm, fuera de la veda: se puede conservar";
 "q.welcome.l2" = "Norma de la tabla oficial";
 "q.welcome.l2.detail" = "Con fuente y fecha de comprobación, comprobado para 5 estados federados alemanes";
-"q.welcome.privacy" = "Tu cuaderno de pesca se queda en tu iPhone. Solo se envían para el análisis la foto, tu estado federado y los peces objetivo, y solo tu ubicación aproximada para el tiempo.";
+"q.welcome.privacy" = "Tu diario de capturas se queda en tu iPhone. Para el análisis se envían la foto, tu región, tus especies objetivo y una nota si escribes una; no las guardamos ni las usamos para entrenamiento. Para el tiempo, solo tu ubicación aproximada va a Apple.";
 "calendar.status.area" = "según el agua";
 "detail.measure.confirm" = "¿Medido por ti?";
 "detail.measure.confirm.yes" = "Sí, he medido %@ yo mismo";
