@@ -92,7 +92,6 @@
 "storage.sleeve" = "Pochette";
 "storage.toploader" = "Toploader";
 "storage.graded" = "Gradée";
-"binder.title" = "Mon classeur";
 "binder.search" = "Chercher une carte ou une extension";
 "binder.search.clear" = "Effacer la recherche";
 "binder.hero.caption" = "Valeur de ta collection";
@@ -180,7 +179,7 @@
 "paywall.b.grading" = "État et calculateur de gradation";
 "paywall.b.binder" = "Classeur avec valeur totale";
 "profile.collection" = "Collection";
-"profile.gradingCost" = "Coût par gradation";
+"profile.gradingCost" = "Ce que te coûte une gradation";
 "profile.gradingCost.footer" = "L’app s’en sert pour calculer si la gradation vaut le coup. Comprend les frais, l’envoi et l’assurance.";
 "profile.redo" = "Répondre à nouveau aux questions";
 "profile.sources" = "D’où viennent les prix";
@@ -270,7 +269,7 @@
 "basis.estimate" = "Estimé";
 "basis.unverified" = "Aucun prix prouvé";
 "basis.open" = "En attente";
-"tag.unverified" = "sans preuve";
+"tag.unverified" = "pas encore de prix";
 "tag.open" = "en attente";
 "price.market.detail" = "Tendance pour les cartes Near Mint : %1$@. Ajusté à ton état (%2$@).";
 "price.own.detail" = "Saisi par toi le %@, par exemple d’après des annonces vendues.";
@@ -320,7 +319,7 @@
 "own.label" = "Prix par carte";
 "own.placeholder" = "ex. 25";
 "own.hint" = "Par exemple d’après des annonces vendues. La carte compte alors avec ce prix dans ton total.";
-"next.confirm.title" = "Cartes en attente : %ld";
+"next.confirm.title" = "À confirmer : %ld";
 "next.confirm.body" = "Pas reconnue avec certitude. Confirme la carte et elle aura une valeur.";
 "next.protect.bodyNoPrice" = "Probablement précieuse et pas encore protégée. Une pochette et un toploader préservent son état.";
 "binder.hero.proven" = "%@ d’après les prix du marché et tes propres prix";
@@ -402,7 +401,6 @@
 "coin.none.body" = "Pose une seule pièce à plat et photographie-la du dessus, sans reflets.";
 "coin.mintMark" = "Marque d’atelier %@";
 "coin.grams" = "%@ g";
-"coin.choose.title" = "Quelle pièce est-ce ?";
 "coin.fix.title" = "Détails de la pièce";
 "coin.fix.country" = "Pays";
 "coin.fix.year" = "Année";
@@ -448,7 +446,6 @@
 "steps.1" = "1 Photo";
 "steps.2" = "2 Édition";
 "steps.3" = "3 Valeur";
-"choose.question" = "Quelle édition as-tu devant toi ?";
 "choose.hint" = "Comment la reconnaître :";
 "choose.take" = "Choisir cette édition";
 "price.source.estimateInfo" = "L’IA estime cette fourchette à partir de ta photo et de données de marché générales. Aucune place de marché n’a été consultée. Les ventes réelles te donnent une preuve.";
@@ -505,7 +502,6 @@
 "caveat.estimate" = "Estimation par IA à partir de la photo";
 "caveat.short" = "Toutes les indications sans garantie";
 "caveat.more" = "Affiche les détails";
-"history.latest" = "Cartes avec prix du marché : %@";
 "history.sameSince" = "depuis %@, mêmes cartes";
 "binder.hero.noGuarantee" = "Valeurs estimées sans garantie.";
 
@@ -515,3 +511,7 @@
 "value.total.cardsOnly" = "Valeur des cartes, sans les pièces";
 "start.action.card" = "Photographier une carte";
 "start.action.coin" = "Photographier une pièce";
+
+/* Blindtest Claude Runde 5 */
+"approx.short" = "env. %@";
+"history.basis" = "%1$d cartes avec prix du marché · aujourd’hui %2$@";

@@ -25,6 +25,9 @@ struct BinderView: View {
     @State private var refreshMessage: String?
     @State private var showLookup = false
     @State private var showBundle = false
+    /// Suche als Lupe in der Leiste: erst ein Tipp zeigt das Feld (Blindtest Claude Runde 5 Nr. 7).
+    @State private var showSearch = false
+    @FocusState private var searchFocused: Bool
 
     private var sort: Sort { Sort(rawValue: sortRaw) ?? .newest }
     private var summary: Valuation.Summary { Valuation.summary(of: cards) }
@@ -53,9 +56,12 @@ struct BinderView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    // Suchfeld nur nach Tipp auf die Lupe oben rechts (Blindtest Claude Runde 5 Nr. 7: nicht drei Bedienteile
+                    // übereinander vor dem Inhalt).
+                    if showSearch || !search.isEmpty {
+                        searchField
+                    }
                     header
-                    // Suchfeld unter dem großen Titel (iOS-Gewohnheit, Blindtest 2 Nr. 8) statt in der Leiste darüber.
-                    searchField
                     valueHero
                     nextStep
                     if cards.isEmpty && coins.isEmpty {
@@ -80,18 +86,33 @@ struct BinderView: View {
                     }
                 }
                 .padding(.horizontal, 16)
+                .padding(.top, 8)
                 .padding(.bottom, 100)
             }
             .kwScreen()
-            .navigationTitle(T("binder.title"))
-            .navigationBarTitleDisplayMode(.inline)
+            // Großer Systemtitel „Sammlung“ wie in der Menüleiste; beim Scrollen steht er klein und mittig in der Leiste
+            // (Blindtest Claude Runde 5 Nr. 7: kein leerer Kopf mehr, gleicher Abstand wie auf den anderen Hauptseiten).
+            .navigationTitle(T("tab.binder"))
             .refreshable { await refreshPrices(all: true) }
             .sheet(isPresented: $showLookup) { PriceLookupView() }
             .sheet(isPresented: $showBundle) { BundleListingSheet(cards: cards) }
             .toolbar {
-                // Der Titel steht groß im Inhalt („SAMMLUNG“); oben bleibt nur Platz für Suche und Teilen.
-                ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) }
                 if !cards.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            Haptics.tick()
+                            withAnimation(.easeOut(duration: 0.2)) {
+                                if showSearch {
+                                    search = ""
+                                    searchFocused = false
+                                }
+                                showSearch.toggle()
+                            }
+                        } label: {
+                            Image(systemName: showSearch ? "xmark" : "magnifyingglass")
+                        }
+                        .accessibilityLabel(showSearch ? T("binder.search.clear") : T("binder.search"))
+                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
                             ShareLink(item: Valuation.csv(cards), preview: SharePreview(T("csv.share"))) {
@@ -123,22 +144,15 @@ struct BinderView: View {
 
     // MARK: Kopf
 
-    /// Kopf: „SAMMLUNG“ und Umschalter Liste · Seiten (Ordner-Zeilen oder Ordnerseiten zu neun).
+    /// Kopf unter dem großen Systemtitel: nur der Umschalter Liste · Seiten (Ordner-Zeilen oder Ordnerseiten zu neun).
+    @ViewBuilder
     private var header: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 12) {
-                KWPageTitle(text: T("binder.title"))
-                Spacer(minLength: 8)
-                if !(cards.isEmpty && coins.isEmpty) { layoutPicker.frame(maxWidth: 190) }
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                KWPageTitle(text: T("binder.title"))
-                if !(cards.isEmpty && coins.isEmpty) { layoutPicker }
-            }
+        if !(cards.isEmpty && coins.isEmpty) {
+            layoutPicker.frame(maxWidth: 240, alignment: .leading)
         }
     }
 
-    /// Suchfeld 36 pt hoch auf #ECEEF1, unter dem Titel.
+    /// Suchfeld 36 pt hoch auf #ECEEF1, unter dem Titel; erscheint nach Tipp auf die Lupe und bekommt gleich den Fokus.
     private var searchField: some View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
@@ -151,6 +165,8 @@ struct BinderView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
+                .focused($searchFocused)
+                .onAppear { searchFocused = true }
             if !search.isEmpty {
                 Button {
                     search = ""
@@ -173,18 +189,23 @@ struct BinderView: View {
     /// geschätzt ist) und genau eine Zeile „Wie gerechnet?“. Verschiedene Karten, nicht mitgerechnete Karten, die Aufteilung
     /// belegt/geschätzt und „ohne Gewähr“ stehen aufgeklappt darunter (Blindtest Claude Runde 3, Sammlung Nr. 1; kein Wertband, Nr. 7).
     private var valueHero: some View {
-        KWLabel {
-            VStack(alignment: .leading, spacing: 8) {
-                // Mit Münzen steht ausdrücklich „nur Karten“ da: Start zählt Karten und Münzen zusammen (Blindtest Claude Runde 4 Nr. 4).
-                KWLabelHead(text: cards.isEmpty ? T("binder.hero.empty")
-                            : (coins.isEmpty ? T("binder.label.head", summary.cardCount) : T("binder.label.head.cardsOnly", summary.cardCount)))
+        KWLabel(padding: 16) {
+            VStack(alignment: .leading, spacing: 6) {
+                // Schlanke Zeile statt zweiter großer Wertkarte (Blindtest Claude Runde 5 Nr. 4: die große Zahl gehört zu „Wert“):
+                // links „Gesamt · 205 Karten“, rechts „ca. 1.680–1.800 €“. Mit Münzen steht ausdrücklich „nur Karten“ da.
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    KWLabelHead(text: cards.isEmpty ? T("binder.hero.empty")
+                                : (coins.isEmpty ? T("binder.label.head", summary.cardCount) : T("binder.label.head.cardsOnly", summary.cardCount)))
+                    if !cards.isEmpty {
+                        Spacer(minLength: 8)
+                        Text(Valuation.listSumText(low: summary.low, high: summary.high))
+                            .font(KWStyle.headBold(19, relativeTo: .headline))
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                }
                 if !cards.isEmpty {
-                    // Spanne ohne „etwa“ davor; „geschätzt“ steht unter „Wie gerechnet?“ (Blindtest Claude Runde 4 Nr. 4).
-                    Text(Valuation.sumRangeText(low: summary.low, high: summary.high))
-                        .font(KWStyle.head(44, relativeTo: .largeTitle))
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
                     DisclosureGroup {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(T("binder.hero.count", summary.cardCount, summary.uniqueCount))
@@ -394,7 +415,7 @@ struct BinderView: View {
             Haptics.tick()
             withAnimation(.spring(response: 0.3)) { action() }
         } label: {
-            // Gewählt: fast schwarz mit weißer Schrift wie die Hauptknöpfe (Blindtest Claude Runde 4, Sammlung Nr. 4);
+            // Gewählt: helle Akzent-Fläche mit Akzent-Schrift (Blindtest Claude Runde 5 Nr. 2: feste Aufgabe des Akzents);
             // sonst Weiß mit 0,5-pt-Linie, 34 pt hoch, nie umbrochen.
             Text(title)
                 .font(KWStyle.body(15, weight: selected ? .semibold : .medium, relativeTo: .subheadline))
@@ -402,8 +423,8 @@ struct BinderView: View {
                 .fixedSize(horizontal: true, vertical: false)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 34)
-                .foregroundStyle(selected ? KWStyle.onFg : KWStyle.fg)
-                .background(selected ? KWStyle.fg : KWStyle.card, in: Capsule())
+                .foregroundStyle(selected ? KWStyle.ac : KWStyle.fg)
+                .background(selected ? KWStyle.acTint : KWStyle.card, in: Capsule())
                 .overlay { Capsule().strokeBorder(selected ? Color.clear : KWStyle.chipLine, lineWidth: 0.5) }
         }
         .buttonStyle(.plain)
@@ -438,8 +459,9 @@ struct BinderPage: View {
                 KWLabelHead(text: T("binder.page", number))
                 Spacer()
                 let page = Valuation.summary(of: cards)
-                Text(Valuation.sumRangeText(low: page.low, high: page.high) + (page.missingCount > 0 ? " " + T("binder.page.missing", page.missingCount) : ""))
-                    .font(KWStyle.body(12, weight: .bold, relativeTo: .caption)).foregroundStyle(KWStyle.mute).monospacedDigit()
+                // Summe dunkel mit „ca.“ statt grau (Blindtest Claude Runde 5 Nr. 5).
+                Text(Valuation.listSumText(low: page.low, high: page.high) + (page.missingCount > 0 ? " " + T("binder.page.missing", page.missingCount) : ""))
+                    .font(KWStyle.body(13, weight: .semibold, relativeTo: .caption)).foregroundStyle(KWStyle.fg).monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
@@ -529,7 +551,7 @@ struct FolderGrid: View {
                     FolderRow(
                         title: game.title,
                         subtitle: Self.subtitle(count: summary.cardCount, top: Valuation.topCards(inFolder, limit: 1).first?.name, coins: false),
-                        value: Valuation.coarseRangeText(summary.low, summary.high),
+                        value: Valuation.listSumText(low: summary.low, high: summary.high),
                         lastPage: Self.lastPageCount(inFolder.count),
                         isCoin: false,
                         photo: Self.folderPhoto(inFolder)
@@ -550,7 +572,7 @@ struct FolderGrid: View {
                     FolderRow(
                         title: T("kind.coins"),
                         subtitle: Self.subtitle(count: CoinValuation.count(of: coins), top: top?.name, coins: true),
-                        value: Valuation.coarseRangeText(range.low, range.high),
+                        value: Valuation.listSumText(low: range.low, high: range.high),
                         lastPage: nil,
                         isCoin: true,
                         photo: top?.photo ?? coins.first(where: { $0.photo != nil })?.photo
@@ -687,7 +709,7 @@ struct CoinListView: View {
                     }
                     Spacer()
                     if coin.identityConfirmed, let price = coin.analysis?.price.normalized {
-                        Text(Valuation.coarseRangeText(price.low * Double(max(coin.quantity, 1)), price.high * Double(max(coin.quantity, 1)), currency: price.currency))
+                        Text(Valuation.listSumText(low: price.low * Double(max(coin.quantity, 1)), high: price.high * Double(max(coin.quantity, 1)), currency: price.currency))
                             .font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
                     } else {
                         Text(T("basis.open")).font(theme.font(.caption)).foregroundStyle(.secondary)

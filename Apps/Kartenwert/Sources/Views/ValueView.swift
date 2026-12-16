@@ -25,7 +25,9 @@ struct ValueView: View {
                             .padding(.top, 40)
                     } else {
                         totals
-                        ValueHistoryCard(cards: cards)
+                        // Nur eine Veränderungszahl (Blindtest Claude Runde 5 Nr. 4): mit Kaufpreisen steht „Seit Kauf“ oben,
+                        // dann zeigt der Verlauf keine zweite.
+                        ValueHistoryCard(cards: cards, showsChange: !summary.hasPurchases)
                         byGame
                         topCards
                         if summary.forTradeCount > 0 { tradeList }
@@ -57,16 +59,14 @@ struct ValueView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(T("value.count", summary.cardCount))
-                    .font(KWStyle.body(15, relativeTo: .subheadline))
-                    .foregroundStyle(KWStyle.mute)
                 if summary.hasPurchases {
-                    // Kaufpreis gegen heutigen Wert: immer „etwa“, weil der Zustands-Abschlag ein Richtwert ist (Gutachten Nr. 9).
+                    // Eine Zeile „205 Karten · Seit Kauf  +45 € bis +80 €“ (Blindtest Claude Runde 5, Wert Nr. 4).
                     // Zuwachs grün #12A150 (nur die Zahl), Verlust neutral grau (Blindtest Claude Runde 3 Nr. 8).
-                    secondaryLine(label: T("value.gain"), value: gainText,
+                    secondaryLine(label: T("value.count", summary.cardCount) + " · " + T("value.gain"), value: gainText,
                                   color: summary.gainLow + summary.gainHigh > 0 ? KWStyle.gain : KWStyle.mute)
                 } else {
-                    secondaryLine(label: T("value.provenCount"), value: "\(summary.provenCount)")
+                    secondaryLine(label: T("value.count", summary.cardCount) + " · " + T("value.provenCount"),
+                                  value: "\(summary.provenCount)")
                 }
             }
             .foregroundStyle(KWStyle.fg)
@@ -123,7 +123,7 @@ struct ValueView: View {
                         Text(group.game.title).font(theme.font(.subheadline, weight: .semibold))
                         Text(T("value.count", group.count)).font(theme.font(.caption)).foregroundStyle(.secondary)
                         Spacer()
-                        Text(Valuation.sumRangeText(low: group.low, high: group.high)).font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
+                        Text(Valuation.listSumText(low: group.low, high: group.high)).font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -367,13 +367,17 @@ struct SubscriptionReceipt: View {
             .font(KWStyle.head(22, relativeTo: .title2))
         KWHairline()
         if core.gate.freeScans > 0 {
-            HStack {
-                Text(T("receipt.freeLeft"))
-                    .font(KWStyle.body(15, relativeTo: .subheadline))
-                Spacer()
-                Text(T("receipt.freeLeft.value", core.gate.freeScansLeft, core.gate.freeScans))
-                    .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
-                    .monospacedDigit()
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(T("receipt.freeLeft"))
+                        .font(KWStyle.body(15, relativeTo: .subheadline))
+                    Spacer()
+                    Text(T("receipt.freeLeft.value", core.gate.freeScansLeft, core.gate.freeScans))
+                        .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
+                        .monospacedDigit()
+                }
+                // Gratis-Zähler als feine Leiste im Akzent (Blindtest Claude Runde 5, Profil Nr. 3).
+                KWProgressBar(fraction: Double(core.gate.freeScansLeft) / Double(max(core.gate.freeScans, 1)))
             }
         }
         // Zeile mit Pfeil, fast schwarz statt Akzent-Link, 44 pt Tippfläche (Blindtest Claude Runde 4 Nr. 1).

@@ -92,7 +92,6 @@
 "storage.sleeve" = "Sleeve";
 "storage.toploader" = "Toploader";
 "storage.graded" = "Graded";
-"binder.title" = "My binder";
 "binder.search" = "Search card or set";
 "binder.search.clear" = "Clear search";
 "binder.hero.caption" = "Value of your collection";
@@ -180,7 +179,7 @@
 "paywall.b.grading" = "Condition and grading calculator";
 "paywall.b.binder" = "Binder with total value";
 "profile.collection" = "Collection";
-"profile.gradingCost" = "Cost per grading";
+"profile.gradingCost" = "What grading costs you";
 "profile.gradingCost.footer" = "The app uses this to work out whether grading pays off. Includes fee, shipping and insurance.";
 "profile.redo" = "Answer the questions again";
 "profile.sources" = "Where prices come from";
@@ -270,7 +269,7 @@
 "basis.estimate" = "Estimated";
 "basis.unverified" = "No proven price";
 "basis.open" = "Open";
-"tag.unverified" = "no proof";
+"tag.unverified" = "no price yet";
 "tag.open" = "open";
 "price.market.detail" = "Trend for near-mint cards: %1$@. Adjusted for your condition (%2$@).";
 "price.own.detail" = "Entered by you on %@, for example from sold listings.";
@@ -320,7 +319,7 @@
 "own.label" = "Price per card";
 "own.placeholder" = "e.g. 25";
 "own.hint" = "For example from sold listings. The card then counts with this price in your total.";
-"next.confirm.title" = "Open cards: %ld";
+"next.confirm.title" = "Still to confirm: %ld";
 "next.confirm.body" = "Not recognised with certainty. Confirm the card and it gets a value.";
 "next.protect.bodyNoPrice" = "Probably valuable and not yet protected. A sleeve and toploader keep its condition.";
 "binder.hero.proven" = "%@ from market prices and your own prices";
@@ -402,7 +401,6 @@
 "coin.none.body" = "Lay a single coin flat and photograph it from above, without glare.";
 "coin.mintMark" = "Mint mark %@";
 "coin.grams" = "%@ g";
-"coin.choose.title" = "Which coin is it?";
 "coin.fix.title" = "Coin details";
 "coin.fix.country" = "Country";
 "coin.fix.year" = "Year";
@@ -448,7 +446,6 @@
 "steps.1" = "1 Photo";
 "steps.2" = "2 Edition";
 "steps.3" = "3 Value";
-"choose.question" = "Which edition is in front of you?";
 "choose.hint" = "How to tell:";
 "choose.take" = "Use this edition";
 "price.source.estimateInfo" = "The AI estimates this range from your photo and general market data. No marketplace was checked. Real sales give you proof.";
@@ -505,7 +502,6 @@
 "caveat.estimate" = "AI estimate from the photo";
 "caveat.short" = "All figures without guarantee";
 "caveat.more" = "Shows the details";
-"history.latest" = "Cards with a market price: %@";
 "history.sameSince" = "since %@, same cards";
 "binder.hero.noGuarantee" = "Estimated values without guarantee.";
 
@@ -515,3 +511,7 @@
 "value.total.cardsOnly" = "Value of cards, without coins";
 "start.action.card" = "Photograph a card";
 "start.action.coin" = "Photograph a coin";
+
+/* Blindtest Claude Runde 5 */
+"approx.short" = "approx. %@";
+"history.basis" = "%1$d cards with a market price · today %2$@";

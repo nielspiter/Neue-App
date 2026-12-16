@@ -92,7 +92,6 @@
 "storage.sleeve" = "Hülle";
 "storage.toploader" = "Toploader";
 "storage.graded" = "Gegradet";
-"binder.title" = "Mein Ordner";
 "binder.search" = "Karte oder Set suchen";
 "binder.search.clear" = "Suche leeren";
 "binder.hero.caption" = "Wert deiner Sammlung";
@@ -180,7 +179,7 @@
 "paywall.b.grading" = "Zustand und Grading-Rechner";
 "paywall.b.binder" = "Sammelordner mit Gesamtwert";
 "profile.collection" = "Sammlung";
-"profile.gradingCost" = "Kosten pro Grading";
+"profile.gradingCost" = "Was dich Grading kostet";
 "profile.gradingCost.footer" = "Damit rechnet die App, ob sich Grading lohnt. Enthält Gebühr, Versand und Versicherung.";
 "profile.redo" = "Fragen neu beantworten";
 "profile.sources" = "Herkunft der Preise";
@@ -270,7 +269,7 @@
 "basis.estimate" = "Geschätzt";
 "basis.unverified" = "Kein belegter Preis";
 "basis.open" = "Offen";
-"tag.unverified" = "kein Beleg";
+"tag.unverified" = "noch ohne Preis";
 "tag.open" = "offen";
 "price.market.detail" = "Trend für sehr gut erhaltene Karten: %1$@. An deinen Zustand (%2$@) angepasst.";
 "price.own.detail" = "Von dir eingetragen am %@, zum Beispiel aus verkauften Artikeln.";
@@ -320,7 +319,7 @@
 "own.label" = "Preis je Karte";
 "own.placeholder" = "z. B. 25";
 "own.hint" = "Zum Beispiel aus verkauften Artikeln. Dann zählt die Karte mit diesem Preis in deine Summe.";
-"next.confirm.title" = "Offene Karten: %ld";
+"next.confirm.title" = "Noch zu bestätigen: %ld";
 "next.confirm.body" = "Nicht sicher erkannt. Bestätige die Karte, dann bekommt sie einen Wert.";
 "next.protect.bodyNoPrice" = "Wahrscheinlich wertvoll und noch ohne Schutz. Hülle und Toploader bewahren den Zustand.";
 "binder.hero.proven" = "%@ aus Marktpreisen und eigenen Angaben";
@@ -402,7 +401,6 @@
 "coin.none.body" = "Lege eine einzelne Münze flach hin und fotografiere sie von oben, ohne Spiegelung.";
 "coin.mintMark" = "Prägezeichen %@";
 "coin.grams" = "%@ g";
-"coin.choose.title" = "Welche Münze ist es?";
 "coin.fix.title" = "Angaben zur Münze";
 "coin.fix.country" = "Land";
 "coin.fix.year" = "Jahr";
@@ -448,7 +446,6 @@
 "steps.1" = "1 Foto";
 "steps.2" = "2 Ausgabe";
 "steps.3" = "3 Wert";
-"choose.question" = "Welche Ausgabe liegt vor dir?";
 "choose.hint" = "Erkennst du an:";
 "choose.take" = "Diese Ausgabe nehmen";
 "price.source.estimateInfo" = "Die Spanne schätzt die KI aus deinem Foto und allgemeinen Marktdaten. Es wurde kein Marktplatz abgerufen. Einen Beleg geben dir echte Verkäufe.";
@@ -505,7 +502,6 @@
 "caveat.estimate" = "KI-Schätzung aus dem Foto";
 "caveat.short" = "Alle Angaben ohne Gewähr";
 "caveat.more" = "Zeigt die Einzelheiten";
-"history.latest" = "Karten mit Marktpreis: %@";
 "history.sameSince" = "seit %@, gleiche Karten";
 "binder.hero.noGuarantee" = "Geschätzte Werte ohne Gewähr.";
 
@@ -515,3 +511,7 @@
 "value.total.cardsOnly" = "Wert der Karten, ohne Münzen";
 "start.action.card" = "Karte fotografieren";
 "start.action.coin" = "Münze fotografieren";
+
+/* Blindtest Claude Runde 5 */
+"approx.short" = "ca. %@";
+"history.basis" = "%1$d Karten mit Marktpreis · heute %2$@";

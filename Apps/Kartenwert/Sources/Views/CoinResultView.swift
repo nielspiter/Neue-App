@@ -37,6 +37,8 @@ struct CoinResultView: View {
                     Button(T("common.close")) { onDone(saved != nil) }
                 }
             }
+            // Leisten-Knöpfe neutral; der Akzent steht nur, wo er ausdrücklich gesetzt ist (Blindtest Claude Runde 5 Nr. 2).
+            .tint(KWStyle.fg)
             .sheet(isPresented: $showCorrection) {
                 CorrectionSheet(title: T("coin.fix.title"), fields: [
                     CorrectionField(label: T("fix.name"), value: analysis.coin.name),
@@ -65,41 +67,46 @@ struct CoinResultView: View {
     }
 
     private var content: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                if isConfirmed {
-                    // Münz-Fassung des Ergebnisses (Blindtest Claude Runde 3): Etikett (Land/Jahr/Zeichen) → gleich darunter die
-                    // Wert-Karte mit Spanne, einem Urteil-Satz und einem Hinweis → Seltenheit → Zustand. Keine Urteil-Kapsel mehr.
-                    header
-                    valueCard
-                    KWLabel {
-                        // Beschriftung ist schon ein Wort wie „häufig“: keine zweite Skala darunter (sonst steht „häufig“ doppelt).
-                        RarityMeter(fraction: analysis.rarityFraction, caption: Valuation.rarityWord(analysis.rarityFraction), showsScale: false)
-                            .foregroundStyle(KWStyle.fg)
-                    }
-                    conditionCard
-                    if !analysis.coin.metalLine.isEmpty { metalCard }
-                    if analysis.authenticity.concerns { AuthenticityCard(authenticity: analysis.authenticity) }
-                    VStack(alignment: .leading, spacing: 8) {
-                        if !analysis.note.isEmpty {
-                            Label(analysis.note, systemImage: "info.circle")
-                                .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: 16) {
+                    if isConfirmed {
+                        // Münz-Fassung des Ergebnisses (Blindtest Claude Runde 3): Etikett (Land/Jahr/Zeichen) → gleich darunter die
+                        // Wert-Karte mit Spanne, einem Urteil-Satz und einem Hinweis → Seltenheit → Zustand. Keine Urteil-Kapsel mehr.
+                        header
+                        valueCard
+                        KWLabel {
+                            // Beschriftung ist schon ein Wort wie „häufig“: keine zweite Skala darunter (sonst steht „häufig“ doppelt).
+                            RarityMeter(fraction: analysis.rarityFraction, caption: Valuation.rarityWord(analysis.rarityFraction), showsScale: false)
+                                .foregroundStyle(KWStyle.fg)
                         }
-                        if isDemo { DemoPill() }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    // Münz-Schritt wie bei Karten (Blindtest Claude Runde 4, Ausgabe): nur Überschrift, dein Foto und
-                    // Frage für Frage; Wert, Seltenheit, Zustand und „In die Sammlung“ erst nach der Bestätigung.
-                    editionChoice
-                    if isDemo {
-                        DemoPill().frame(maxWidth: .infinity, alignment: .leading)
+                        conditionCard
+                        if !analysis.coin.metalLine.isEmpty { metalCard }
+                        if analysis.authenticity.concerns { AuthenticityCard(authenticity: analysis.authenticity) }
+                        VStack(alignment: .leading, spacing: 8) {
+                            if !analysis.note.isEmpty {
+                                Label(analysis.note, systemImage: "info.circle")
+                                    .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                            }
+                            if isDemo { DemoPill() }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
+                        // Münz-Schritt wie bei Karten (Blindtest Claude Runde 4, Ausgabe): nur Überschrift, dein Foto und
+                        // Frage für Frage; Wert, Seltenheit, Zustand und „In die Sammlung“ erst nach der Bestätigung.
+                        editionChoice
+                        if isDemo {
+                            DemoPill().frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                 }
+                // Münz-Schritt füllt den Bildschirm, damit die Antworten unten in der Daumenzone stehen (Blindtest Claude
+                // Runde 5, Ausgabe Nr. 3); bei großer Schrift wird einfach gescrollt.
+                .frame(minHeight: isConfirmed ? nil : max(proxy.size.height - 32, 0), alignment: .top)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) {
             if isConfirmed { actionBar }
@@ -108,53 +115,47 @@ struct CoinResultView: View {
 
     private var soldURL: URL? { CoinValuation.soldItemsURL(analysis) }
 
-    /// Etikett: Münzbild rund links, Name in Titelschrift, Land · Jahr · Prägezeichen, Nominal/Serie, Sicherheits-Punkte.
+    /// Ergebnis-Moment wie bei Karten (Blindtest Claude Runde 5 Nr. 1): dein Münzfoto groß oben (volle Breite, höchstens
+    /// 260 pt hoch, Ecken 20), darunter Name und Angaben ohne eigene Kopfkarte; gleich danach die Wert-Karte als Held.
     private var header: some View {
-        KWLabel {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .top, spacing: 14) {
-                    Image(uiImage: image)
-                        .resizable().scaledToFill()
-                        .frame(width: 74, height: 74)
-                        .clipShape(Circle())
-                        .overlay { Circle().strokeBorder(KWStyle.line, lineWidth: KWStyle.border) }
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 4) {
-                        KWLabelHead(text: T("kind.coin"))
-                        Text(analysis.coin.name)
-                            .font(KWStyle.head(22, relativeTo: .title2))
-                            .lineLimit(3)
-                            .minimumScaleFactor(0.8)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if !analysis.coin.issueLine.isEmpty {
-                            Text(analysis.coin.issueLine).font(KWStyle.body(14, weight: .medium, relativeTo: .subheadline))
-                        }
-                        let extra = [analysis.coin.denomination, analysis.coin.series, analysis.coin.variant].filter { !$0.isEmpty }
-                        if !extra.isEmpty {
-                            Text(extra.joined(separator: " · ")).font(KWStyle.body(14, relativeTo: .subheadline))
-                        }
-                        // Ohne zweite Beschriftung „Erkennung der Münze“ (Blindtest Claude Runde 3, Münze Nr. 3).
-                        KWConfidenceDots(confidence: Confidence(analysis.identificationConfidence))
-                    }
-                    Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 14) {
+            ResultHeroPhoto(image: image)
+            VStack(alignment: .leading, spacing: 4) {
+                KWLabelHead(text: T("kind.coin"))
+                Text(analysis.coin.name)
+                    .font(KWStyle.head(28, relativeTo: .title))
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                if !analysis.coin.issueLine.isEmpty {
+                    Text(analysis.coin.issueLine).font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
                 }
+                let extra = [analysis.coin.denomination, analysis.coin.series, analysis.coin.variant].filter { !$0.isEmpty }
+                if !extra.isEmpty {
+                    Text(extra.joined(separator: " · ")).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                }
+                KWConfidenceDots(confidence: Confidence(analysis.identificationConfidence))
+                    .padding(.top, 2)
             }
-            .foregroundStyle(KWStyle.fg)
+            .padding(.horizontal, 4)
         }
+        .foregroundStyle(KWStyle.fg)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Bei Unsicherheit Auswahl statt Raten (Kernablauf B3, Münz-Fassung): Überschrift, rundes Foto mit dem Erkannten in
     /// Grau, dann Frage für Frage mit Ja / Nein / Weiß nicht; kein Preis, solange die Münze offen ist.
     private var editionChoice: some View {
+        // Ohne zweite Überschrift (Blindtest Claude Runde 5, Ausgabe Nr. 1): „Münze prüfen“ steht in der Leiste, die Frage
+        // selbst ist die große Überschrift; die Antworten stehen unten (Spacer im `EditionPicker`).
         VStack(alignment: .leading, spacing: 20) {
-            Text(T("coin.choose.title"))
-                .font(.system(size: KWStyle.scaled(26, .title), weight: .bold))
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
             EditionPhoto(image: image, round: true, caption: recognisedLine)
             EditionPicker(options: coinOptions, isCoin: true, onFix: fixAction)
+                .frame(maxHeight: .infinity, alignment: .top)
         }
         .foregroundStyle(KWStyle.fg)
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     /// „5 Mark · Deutschland · 1975 · Prägezeichen D“ unter dem Foto.
@@ -203,21 +204,29 @@ struct CoinResultView: View {
                 VerdictLine(tier: tier, sentence: T("coin.tier.\(tier.rawValue).tip"), presumed: true)
                 let grades = analysis.gradePrices ?? []
                 if !grades.isEmpty {
-                    VStack(spacing: 6) {
+                    VStack(spacing: 2) {
                         ForEach(grades, id: \.self) { row in
                             let isCurrent = row.grade == analysis.condition.grade
+                            // „deine“-Zeile mit heller Akzent-Fläche über die volle Breite und Pille im Akzent
+                            // (Blindtest Claude Runde 5, Münze Nr. 2).
                             HStack {
                                 Text(row.title).font(KWStyle.body(15, weight: isCurrent ? .bold : .regular, relativeTo: .subheadline))
                                 if isCurrent {
                                     Text(T("coin.grade.yours"))
-                                        .font(KWStyle.body(12, weight: .medium, relativeTo: .caption2))
+                                        .font(KWStyle.body(12, weight: .semibold, relativeTo: .caption2))
+                                        .foregroundStyle(KWStyle.onAc)
                                         .padding(.horizontal, 8).padding(.vertical, 2)
-                                        .background(KWStyle.soft, in: Capsule())
+                                        .background(KWStyle.ac, in: Capsule())
                                 }
                                 Spacer()
                                 Text(Valuation.coarseRangeText(row.low, row.high, currency: price.currency))
                                     .font(KWStyle.body(15, weight: isCurrent ? .bold : .regular, relativeTo: .subheadline)).monospacedDigit()
                             }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(isCurrent ? KWStyle.acTint : Color.clear,
+                                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .padding(.horizontal, -10)
                         }
                     }
                 } else {

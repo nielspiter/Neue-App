@@ -92,7 +92,6 @@
 "storage.sleeve" = "Sleeve";
 "storage.toploader" = "Toploader";
 "storage.graded" = "Gegradeerd";
-"binder.title" = "Mijn map";
 "binder.search" = "Kaart of set zoeken";
 "binder.search.clear" = "Zoekopdracht wissen";
 "binder.hero.caption" = "Waarde van je collectie";
@@ -180,7 +179,7 @@
 "paywall.b.grading" = "Staat en gradingcalculator";
 "paywall.b.binder" = "Map met totale waarde";
 "profile.collection" = "Collectie";
-"profile.gradingCost" = "Kosten per grading";
+"profile.gradingCost" = "Wat grading je kost";
 "profile.gradingCost.footer" = "Hiermee berekent de app of graden loont. Inclusief kosten, verzending en verzekering.";
 "profile.redo" = "Vragen opnieuw beantwoorden";
 "profile.sources" = "Waar de prijzen vandaan komen";
@@ -270,7 +269,7 @@
 "basis.estimate" = "Geschat";
 "basis.unverified" = "Geen bewezen prijs";
 "basis.open" = "Open";
-"tag.unverified" = "geen bewijs";
+"tag.unverified" = "nog geen prijs";
 "tag.open" = "open";
 "price.market.detail" = "Trend voor near-mint kaarten: %1$@. Aangepast aan jouw staat (%2$@).";
 "price.own.detail" = "Door jou ingevoerd op %@, bijvoorbeeld uit verkochte advertenties.";
@@ -320,7 +319,7 @@
 "own.label" = "Prijs per kaart";
 "own.placeholder" = "bijv. 25";
 "own.hint" = "Bijvoorbeeld uit verkochte advertenties. De kaart telt dan met deze prijs mee in je totaal.";
-"next.confirm.title" = "Open kaarten: %ld";
+"next.confirm.title" = "Nog te bevestigen: %ld";
 "next.confirm.body" = "Niet zeker herkend. Bevestig de kaart en hij krijgt een waarde.";
 "next.protect.bodyNoPrice" = "Waarschijnlijk waardevol en nog onbeschermd. Een sleeve en toploader bewaren de staat.";
 "binder.hero.proven" = "%@ uit marktprijzen en je eigen prijzen";
@@ -402,7 +401,6 @@
 "coin.none.body" = "Leg één munt plat neer en fotografeer hem van bovenaf, zonder schittering.";
 "coin.mintMark" = "Muntteken %@";
 "coin.grams" = "%@ g";
-"coin.choose.title" = "Welke munt is het?";
 "coin.fix.title" = "Gegevens van de munt";
 "coin.fix.country" = "Land";
 "coin.fix.year" = "Jaar";
@@ -448,7 +446,6 @@
 "steps.1" = "1 Foto";
 "steps.2" = "2 Editie";
 "steps.3" = "3 Waarde";
-"choose.question" = "Welke editie ligt voor je?";
 "choose.hint" = "Herken je aan:";
 "choose.take" = "Deze editie kiezen";
 "price.source.estimateInfo" = "De AI schat dit bereik op basis van je foto en algemene marktgegevens. Er is geen marktplaats opgevraagd. Echte verkopen geven je bewijs.";
@@ -505,7 +502,6 @@
 "caveat.estimate" = "AI-schatting op basis van de foto";
 "caveat.short" = "Alle gegevens zonder garantie";
 "caveat.more" = "Toont de details";
-"history.latest" = "Kaarten met marktprijs: %@";
 "history.sameSince" = "sinds %@, dezelfde kaarten";
 "binder.hero.noGuarantee" = "Geschatte waarden zonder garantie.";
 
@@ -515,3 +511,7 @@
 "value.total.cardsOnly" = "Waarde van de kaarten, zonder munten";
 "start.action.card" = "Kaart fotograferen";
 "start.action.coin" = "Munt fotograferen";
+
+/* Blindtest Claude Runde 5 */
+"approx.short" = "ca. %@";
+"history.basis" = "%1$d kaarten met marktprijs · vandaag %2$@";

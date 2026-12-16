@@ -151,30 +151,37 @@ struct PriceBlock: View {
     }
 }
 
-/// Zustand in drei Zellen unter dem Wert: „Ecken: gut“, „Kanten: gut“, „Fläche: leichte Spuren“ (nach Foto).
+/// Zustand als drei luftige Kacheln unter dem Wert (Blindtest Claude Runde 5 Nr. 8 statt Haarlinien-Raster): je Kachel
+/// klein „Ecken“, darunter das Wort („sehr gut“), auf neutraler Fläche mit Abstand (nach Foto).
 struct ConditionCells: View {
     let condition: CardCondition
 
     var body: some View {
         let cells: [(String, Int)] = [(T("cond.corners"), condition.corners), (T("cond.edges"), condition.edges), (T("cond.surface.short"), condition.surface)]
-        VStack(spacing: 0) {
-            Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline)
-            HStack(spacing: 0) {
-                ForEach(cells.indices, id: \.self) { index in
-                    Text(T("cond.cell", cells[index].0, Self.word(cells[index].1)))
-                        .font(KWStyle.body(13, relativeTo: .footnote))
+        HStack(alignment: .top, spacing: 8) {
+            ForEach(cells.indices, id: \.self) { index in
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(cells[index].0)
+                        .font(KWStyle.body(12, relativeTo: .caption))
+                        .foregroundStyle(KWStyle.mute)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Text(Self.word(cells[index].1))
+                        .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
                         .foregroundStyle(KWStyle.fg)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if index < cells.count - 1 {
-                        Rectangle().fill(KWStyle.line).frame(width: KWStyle.hairline)
-                    }
                 }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .background(KWStyle.soft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("cond.cell", cells[index].0, Self.word(cells[index].1)))
             }
-            .fixedSize(horizontal: false, vertical: true)
         }
-        .accessibilityElement(children: .combine)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 20)
     }
 
     /// Teilnote 1…10 als Wort.
@@ -238,7 +245,7 @@ struct PriceTag: View {
 
     var body: some View {
         Text(text)
-            // Einheitlich halbfett in einer Größe; belegt dunkel, geschätzt grau (Blindtest 2 Nr. 7).
+            // Einheitlich halbfett in einer Größe; Preise immer dunkel, Schätzungen mit „ca.“ davor (Blindtest Claude Runde 5 Nr. 5).
             .font(KWStyle.body(size, weight: .semibold, relativeTo: font))
             .monospacedDigit()
             .foregroundStyle(color)
@@ -250,16 +257,16 @@ struct PriceTag: View {
         switch basis {
         case .unverified: return T("tag.unverified")
         case .open: return T("tag.open")
-        // Ohne „etwa“ vor der Spanne: die graue Farbe zeigt die Schätzung (Blindtest Claude Runde 4 Nr. 4).
+        // Schätzung mit kurzem „ca.“ statt grauer Farbe (Blindtest Claude Runde 5 Nr. 5).
         default: return Valuation.listPriceText(basis, currency: currency, quantity: quantity)
         }
     }
 
     private var color: Color {
         switch basis {
-        case .market, .own: return KWStyle.fg
-        // „kein Beleg“ und „offen“ grau statt Oliv: nur eine Akzentfarbe.
-        case .estimate, .unverified, .open: return KWStyle.mute
+        case .market, .own, .estimate: return KWStyle.fg
+        // „noch ohne Preis“ und „offen“ sind keine Preise: grau.
+        case .unverified, .open: return KWStyle.mute
         }
     }
 }
@@ -274,21 +281,21 @@ struct IdentityConfirmCard: View {
     /// Dein Foto (Ergebnis direkt nach der Aufnahme); `nil` zeigt kein Bild (z. B. in der Karten-Ansicht mit eigenem Bild).
     var photo: UIImage? = nil
 
-    /// Kernablauf B3, neu nach Blindtest Claude Runde 4 (Ausgabe Nr. 1–7): eine große Überschrift, darunter dein Foto mit
+    /// Kernablauf B3, neu nach Blindtest Claude Runde 4 (Ausgabe Nr. 1–7): dein Foto mit
     /// dem Erkannten in Grau, dann Frage für Frage (`EditionPicker`). Kein Warnsatz, keine Schrittleiste, kein Preis je
     /// Zeile, solange die Ausgabe offen ist (Messlatte Nr. 37).
     var body: some View {
+        // Ohne zweite Überschrift (Blindtest Claude Runde 5, Ausgabe Nr. 1): „Ausgabe prüfen“ steht in der Leiste, die Frage
+        // selbst ist die große Überschrift; die Antworten stehen unten (Spacer im `EditionPicker`).
         VStack(alignment: .leading, spacing: 20) {
-            Text(T("choose.question"))
-                .font(.system(size: KWStyle.scaled(26, .title), weight: .bold))
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
             if let photo {
                 EditionPhoto(image: photo, caption: recognisedLine)
             }
             EditionPicker(options: options, onFix: onFix)
+                .frame(maxHeight: .infinity, alignment: .top)
         }
         .foregroundStyle(KWStyle.fg)
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     private var recognisedLine: String {
@@ -329,10 +336,14 @@ struct IdentityConfirmCard: View {
 }
 
 /// Wertverlauf der Sammlung je Monat, nur aus Marktpreisen gleicher Herkunft (Gutachten Nr. 7).
-/// Ohne zweiten Monat kein Diagramm, sondern ein ehrlicher Hinweis.
+/// Ohne zweiten Monat kein Diagramm, sondern ein ehrlicher Hinweis. Blindtest Claude Runde 5 Nr. 4: Das Diagramm sagt
+/// ausdrücklich, welche Karten es zeigt („150 Karten mit Marktpreis · heute 1.120 €“), weil die große Summe darüber auch
+/// geschätzte Karten enthält; Säulen ab 0; die Veränderung steht nur hier, wenn oben keine „Seit Kauf“-Zahl steht.
 struct ValueHistoryCard: View {
     @Environment(\.theme) private var theme
     let cards: [CollectedCard]
+    /// Veränderung der gleichen Karten als Kernzahl zeigen; aus, wenn oben schon „Seit Kauf“ steht (nur eine Veränderungszahl).
+    var showsChange = true
 
     var body: some View {
         let points = Valuation.history(cards)
@@ -342,16 +353,12 @@ struct ValueHistoryCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 KWLabelHead(text: T("history.title"))
                 if points.count >= 2 {
-                    // Genau eine Kernzahl über dem Diagramm (Blindtest Claude Runde 4 Nr. 7): die Veränderung der gleichen
-                    // Karten („+38 €“ groß, „seit August 2026, gleiche Karten“ grau); ohne sie der letzte Monatswert.
                     keyNumber(latest: points.last?.value ?? 0)
-                    // Wert je Monat als Säule: vergangene Monate neutral grau, nur der aktuelle in Akzent, Breite 28 pt.
-                    // Die Achse beginnt knapp unter dem kleinsten Wert (nicht bei 0), damit Unterschiede sichtbar werden.
+                    // Wert je Monat als Säule ab 0: vergangene Monate neutral grau, nur der aktuelle in Akzent, Breite 28 pt.
                     Chart(points) { point in
                         BarMark(
                             x: .value(T("history.month"), point.date, unit: .month),
-                            yStart: .value(T("history.value"), domain.lowerBound),
-                            yEnd: .value(T("history.value"), point.value),
+                            y: .value(T("history.value"), point.value),
                             width: .fixed(28)
                         )
                         .foregroundStyle(point.id == lastID ? KWStyle.ac : KWStyle.barPast)
@@ -388,13 +395,14 @@ struct ValueHistoryCard: View {
         }
     }
 
-    /// Kernzahl über dem Diagramm: Veränderung der gleichen Karten (Zuwachs grün, Verlust grau) mit „seit …“ darunter;
-    /// gibt es keinen Vergleich, der Wert des letzten Monats („Karten mit Marktpreis: …“).
+    /// Über dem Diagramm: welche Karten es zeigt und ihr heutiger Wert („150 Karten mit Marktpreis · heute 1.120 €“), damit
+    /// die Achse nicht der großen Summe zu widersprechen scheint; darüber, wenn gewünscht, die Veränderung der gleichen
+    /// Karten (Zuwachs grün, Verlust grau) mit „seit …“.
     @ViewBuilder
     private func keyNumber(latest: Double) -> some View {
-        if let change = Valuation.sameCardsChange(cards) {
-            let amount = (change.change >= 0 ? "+" : "−") + Money.format(abs(change.change))
-            VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 2) {
+            if showsChange, let change = Valuation.sameCardsChange(cards) {
+                let amount = (change.change >= 0 ? "+" : "−") + Money.format(abs(change.change))
                 Text(amount)
                     .font(KWStyle.headBold(22, relativeTo: .title2))
                     .foregroundStyle(change.change > 0 ? KWStyle.gain : KWStyle.mute)
@@ -406,27 +414,21 @@ struct ValueHistoryCard: View {
                     .foregroundStyle(KWStyle.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .accessibilityElement(children: .combine)
-        } else {
-            Text(T("history.latest", Money.format(latest)))
-                .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
+            Text(T("history.basis", Valuation.historyCardCount(cards), Money.format(latest)))
+                .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
                 .foregroundStyle(KWStyle.fg)
                 .monospacedDigit()
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .accessibilityElement(children: .combine)
     }
 
-    /// Wertachse aus den Daten (Blindtest Claude Runde 4 Nr. 7): beginnt knapp unter dem kleinsten Wert (nie unter 0) und
-    /// reicht 10 % über den größten, damit jede Säule ganz hineinpasst und der Verlauf sichtbar wird.
+    /// Wertachse aus den Daten (Blindtest Claude Runde 5 Nr. 4): beginnt bei 0 (ehrlich, übertreibt nichts) und reicht 10 %
+    /// über den größten Wert, damit jede Säule ganz hineinpasst.
     static func yDomain(_ values: [Double]) -> ClosedRange<Double> {
         let high = max(values.max() ?? 0, 0)
-        let low = max(min(values.min() ?? 0, high), 0)
         let upper = max(high * 1.1, high + 1)
-        // Luft unter dem kleinsten Wert: ein Drittel der Spanne, mindestens 5 % des größten Werts, damit auch die
-        // kleinste Säule sichtbar bleibt.
-        let pad = max((high - low) / 3, high * 0.05)
-        let lower = max(low - pad, 0)
-        return lower...upper
+        return 0...upper
     }
 
     private static func monthLabel(_ month: String) -> String {

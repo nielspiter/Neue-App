@@ -51,6 +51,8 @@ struct CardResultView: View {
                     Button(T("common.close")) { onDone(saved != nil) }
                 }
             }
+            // Leisten-Knöpfe neutral; der Akzent steht nur, wo er ausdrücklich gesetzt ist (Blindtest Claude Runde 5 Nr. 2).
+            .tint(KWStyle.fg)
             .navigationDestination(isPresented: $showDetail) {
                 if let saved { CardDetailView(card: saved) }
             }
@@ -88,28 +90,33 @@ struct CardResultView: View {
     }
 
     private var content: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                if !isConfirmed {
-                    // Ausgabe-Schritt (Blindtest Claude Runde 4, Ausgabe): nur Überschrift, dein Foto und Frage für Frage.
-                    // Seltenheit, Zustand, Preis und „In die Sammlung“ erst nach der Bestätigung (Messlatte Nr. 37).
-                    IdentityConfirmCard(
-                        analysis: analysis,
-                        onConfirm: { withAnimation(.spring) { confirmed = true } },
-                        onChoose: chooseAction,
-                        onFix: fixAction,
-                        photo: image
-                    )
-                    if isDemo {
-                        DemoPill().frame(maxWidth: .infinity, alignment: .leading)
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: 16) {
+                    if !isConfirmed {
+                        // Ausgabe-Schritt (Blindtest Claude Runde 4, Ausgabe): nur Überschrift, dein Foto und Frage für Frage.
+                        // Seltenheit, Zustand, Preis und „In die Sammlung“ erst nach der Bestätigung (Messlatte Nr. 37).
+                        IdentityConfirmCard(
+                            analysis: analysis,
+                            onConfirm: { withAnimation(.spring) { confirmed = true } },
+                            onChoose: chooseAction,
+                            onFix: fixAction,
+                            photo: image
+                        )
+                        if isDemo {
+                            DemoPill().frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    } else {
+                        confirmedContent
                     }
-                } else {
-                    confirmedContent
                 }
+                // Ausgabe-Schritt füllt den Bildschirm, damit die Antworten unten in der Daumenzone stehen (Blindtest Claude
+                // Runde 5, Ausgabe Nr. 3); bei großer Schrift wird einfach gescrollt.
+                .frame(minHeight: isConfirmed ? nil : max(proxy.size.height - 32, 0), alignment: .top)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) {
             if isConfirmed { actionBar }
@@ -175,42 +182,33 @@ struct CardResultView: View {
 
     private var soldURL: URL? { Valuation.soldItemsURL(analysis) }
 
-    /// Etikett: Bild klein (74×102) links, rechts Name in Titelschrift, Set · Nummer · Jahr, Auflage/Variante, Sicherheits-Punkte,
-    /// darunter „Deutsch · ändern“. Die Seltenheit folgt erst nach dem Preis (Blindtest Claude Runde 3 Nr. 5).
+    /// Ergebnis-Moment (Blindtest Claude Runde 5 Nr. 1): dein Foto groß oben (volle Breite, höchstens 260 pt hoch, Ecken 20),
+    /// darunter Name und Angaben ohne eigene Kopfkarte; gleich danach folgt der Wert als Held (`PriceBlock`).
     private var header: some View {
-        KWLabel {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .top, spacing: 14) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 74, height: 102)
-                        .clipShape(RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous))
-                        .overlay { RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous).strokeBorder(KWStyle.line, lineWidth: KWStyle.border) }
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 4) {
-                        KWLabelHead(text: T("result.kind.card", analysis.card.gameKind.title))
-                        Text(analysis.card.name)
-                            .font(KWStyle.head(22, relativeTo: .title2))
-                            .lineLimit(3)
-                            .minimumScaleFactor(0.8)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if !setLine.isEmpty {
-                            Text(setLine).font(KWStyle.body(14, weight: .medium, relativeTo: .subheadline))
-                        }
-                        if !editionLine.isEmpty {
-                            Text(editionLine).font(KWStyle.body(14, relativeTo: .subheadline))
-                        }
-                        // Ohne zweite Beschriftung „Erkennung der Karte“ (Blindtest Claude Runde 3, Ergebnis Nr. 5).
-                        KWConfidenceDots(confidence: Confidence(analysis.identificationConfidence))
-                    }
-                    Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 14) {
+            ResultHeroPhoto(image: image)
+            VStack(alignment: .leading, spacing: 4) {
+                KWLabelHead(text: T("result.kind.card", analysis.card.gameKind.title))
+                Text(analysis.card.name)
+                    .font(KWStyle.head(28, relativeTo: .title))
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                if !setLine.isEmpty {
+                    Text(setLine).font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
                 }
-                Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline)
+                if !editionLine.isEmpty {
+                    Text(editionLine).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+                }
+                KWConfidenceDots(confidence: Confidence(analysis.identificationConfidence))
+                    .padding(.top, 2)
                 languageLine
             }
-            .foregroundStyle(KWStyle.fg)
+            .padding(.horizontal, 4)
         }
+        .foregroundStyle(KWStyle.fg)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// „Deutsch · ändern“: Sprache der Ausgabe sichtbar und wählbar (größte Lücke der Nische, LEITBILD.md Abschnitt 3).

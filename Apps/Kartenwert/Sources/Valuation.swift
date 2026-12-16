@@ -145,14 +145,21 @@ enum Valuation {
         }
     }
 
-    /// Preis für Listen und Fächer (Blindtest Claude Runde 4 Nr. 4): wie `priceText`, aber ohne „etwa“ vor einer Spanne;
-    /// die Unsicherheit zeigt die graue Farbe der Zeile. VoiceOver und Inserate nutzen weiter `priceText` mit „etwa“.
+    /// Preis für Listen und Fächer (Blindtest Claude Runde 5 Nr. 5): wie `priceText`, aber Schätzungen mit kurzem „ca.“
+    /// statt „etwa“; alle Preise gleich dunkel, die Unsicherheit zeigt nur das „ca.“. VoiceOver und Inserate nutzen weiter
+    /// `priceText` mit „etwa“.
     static func listPriceText(_ basis: PriceBasis, currency: String, quantity: Int = 1) -> String {
         let count = Double(max(quantity, 1))
         switch basis {
-        case .estimate(let low, let high): return rangeText(low * count, high * count, currency: currency)
+        case .estimate(let low, let high): return T("approx.short", rangeText(low * count, high * count, currency: currency))
         default: return priceText(basis, currency: currency, quantity: quantity)
         }
+    }
+
+    /// Summe in Listen (Ordner-Zeilen, Seiten, Wert je Art): genau „186 €“, sonst „ca. 180–196 €“ (Blindtest Claude Runde 5 Nr. 5).
+    static func listSumText(low: Double, high: Double, currency: String = "EUR") -> String {
+        if abs(high - low) < 0.005 { return valueText(low, currency: currency) }
+        return T("approx.short", coarseRangeText(low, high, currency: currency))
     }
 
     /// Summe für große Zahlen (Blindtest Claude Runde 4 Nr. 4): „186 €“ oder „180–196 €“, ohne „etwa“ vor der Spanne.
@@ -334,6 +341,16 @@ enum Valuation {
             any = true
         }
         return any ? (first, change) : nil
+    }
+
+    /// Exemplare, die im Wertverlauf stecken (bestätigt, mit Marktpreis derselben Quelle); für die Beschriftung des Diagramms.
+    static func historyCardCount(_ cards: [CollectedCard]) -> Int {
+        cards.reduce(0) { sum, card in
+            guard card.identityConfirmed, let analysis = card.analysis, !card.marketSource.isEmpty else { return sum }
+            let currency = analysis.price.normalized.currency
+            let hasPoint = card.priceHistory.contains { $0.source == card.marketSource && $0.currency == currency && $0.trend > 0 }
+            return hasPoint ? sum + max(card.quantity, 1) : sum
+        }
     }
 
     private static func marketSeries(_ cards: [CollectedCard]) -> [(points: [PricePoint], factor: Double)] {

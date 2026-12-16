@@ -219,10 +219,12 @@ final class KartenwertTests: XCTestCase {
         let cheapText = Valuation.priceText(Valuation.basis(of: cheap), currency: "EUR")
         XCTAssertTrue(cheapText.hasPrefix(T("approx")))
         XCTAssertTrue(cheapText.contains("–"))
-        // Listen und große Zahlen (Blindtest Claude Runde 4 Nr. 4): Spanne ohne „etwa“ davor, belegt unverändert.
+        // Listen (Blindtest Claude Runde 5 Nr. 5): Schätzung mit kurzem „ca.“ statt „etwa“, belegt unverändert.
         let cheapList = Valuation.listPriceText(Valuation.basis(of: cheap), currency: "EUR")
-        XCTAssertFalse(cheapList.hasPrefix(T("approx")))
+        XCTAssertEqual(cheapList, T("approx.short", Valuation.rangeText(1, 3, currency: "EUR")))
         XCTAssertTrue(cheapList.contains("–"))
+        XCTAssertEqual(Valuation.listSumText(low: 5, high: 5), Valuation.sumRangeText(low: 5, high: 5))
+        XCTAssertEqual(Valuation.listSumText(low: 5, high: 9), T("approx.short", Valuation.coarseRangeText(5, 9)))
         XCTAssertEqual(Valuation.listPriceText(Valuation.basis(of: market), currency: "EUR"),
                        Valuation.priceText(Valuation.basis(of: market), currency: "EUR"))
         XCTAssertFalse(Valuation.priceText(.unverified, currency: "EUR").contains(where: \.isNumber))

@@ -245,6 +245,25 @@ struct EditionPhoto: View {
     }
 }
 
+/// Großes Foto oben im Ergebnis (Blindtest Claude Runde 5 Nr. 1): dein Foto über die volle Breite, ganz sichtbar
+/// (eingepasst), höchstens 260 pt hoch, Ecken 20, weicher Schatten. Für Karte und Münze gleich.
+struct ResultHeroPhoto: View {
+    let image: UIImage
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: KWStyle.radius, style: .continuous)
+        Image(uiImage: image)
+            .resizable()
+            .scaledToFit()
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(KWStyle.line, lineWidth: KWStyle.border) }
+            .shadow(color: .black.opacity(0.10), radius: 12, x: 0, y: 6)
+            .frame(maxWidth: .infinity)
+            .frame(height: 260)
+            .accessibilityLabel(T("choose.photo"))
+    }
+}
+
 /// Große Antwort-Taste (Ja / Nein / Weiß nicht): 52 pt hoch, 17 pt halbfett, neutrale graue Fläche
 /// (Blindtest Claude Runde 4, Ausgabe Nr. 8). Alle drei gleich gewichtet.
 struct KWAnswerButtonStyle: ButtonStyle {
@@ -264,8 +283,8 @@ struct KWAnswerButtonStyle: ButtonStyle {
 }
 
 /// Ausgabe Frage für Frage (Astra-Abstimmung Runde 1, neu nach Blindtest Claude Runde 4, Ausgabe): immer nur eine konkrete
-/// Frage mit drei großen Antworten Ja / Nein / Weiß nicht, darüber grau „Frage 1 von 3“ (keine Schrittleiste). Steht die
-/// Ausgabe fest, zeigt der Schritt nur ihre Zeile und den fast schwarzen Knopf „Diese Ausgabe nehmen“; erst der Knopf
+/// Frage mit drei großen Antworten Ja / Nein / Weiß nicht, darüber eine schlanke Fortschrittsleiste im Akzent. Steht die
+/// Ausgabe fest, zeigt der Schritt nur ihre Zeile und den Akzent-Knopf „Diese Ausgabe nehmen“; erst der Knopf
 /// übernimmt sie. Nach der letzten Frage ohne Ergebnis: Liste der übrigen Ausgaben ohne Vorauswahl. Kein Preis je Zeile
 /// (Messlatte Nr. 37). Einziger Textknopf: „Keine passt? Selbst eintragen“.
 struct EditionPicker: View {
@@ -287,23 +306,42 @@ struct EditionPicker: View {
     var body: some View {
         let state = quiz
         VStack(alignment: .leading, spacing: 14) {
-            progressRow(state)
+            if !askable.isEmpty || !answers.isEmpty { progressRow(state) }
             if let index = state.question, index < askable.count {
                 question(askable[index])
             } else if let option = decidedOption(state) {
+                heading(progressText(state))
                 rowLabel(option, isOn: true)
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isSelected)
+                Spacer(minLength: 12)
                 takeButton(option)
             } else {
+                heading(progressText(state))
                 ForEach(listOptions(state)) { option in
                     row(option)
                 }
+                Spacer(minLength: 12)
                 takeButton(options.first(where: { $0.id == selected }))
             }
             if let onFix { fixButton(onFix) }
         }
         .foregroundStyle(KWStyle.fg)
+    }
+
+    /// Große Überschrift des Schritts (die Frage selbst bzw. „Ausgabe gefunden“), 22 pt halbfett.
+    private func heading(_ text: String) -> some View {
+        Text(text)
+            .font(KWStyle.body(22, weight: .semibold, relativeTo: .title2))
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Abschnitte des Fortschritts: je Frage einer; erledigt sind die beantworteten plus die gerade gestellte, nach den
+    /// Fragen alle.
+    private func doneSteps(_ state: EditionQuiz) -> Int {
+        if let index = state.question { return index + 1 }
+        return askable.count
     }
 
     private func decidedOption(_ state: EditionQuiz) -> EditionOption? {
@@ -321,14 +359,17 @@ struct EditionPicker: View {
         return T("choose.pick")
     }
 
-    /// Grauer Fortschritt „Frage 1 von 3“; rechts „Zurück“, sobald eine Antwort gegeben ist.
+    /// Schlanke Fortschrittsleiste 4 pt im Akzent statt „Frage 1 von 3“ (Blindtest Claude Runde 5, Ausgabe Nr. 2; VoiceOver
+    /// liest weiter „Frage 1 von 3“); rechts „Zurück“, sobald eine Antwort gegeben ist. Ohne Fragen keine Leiste.
     private func progressRow(_ state: EditionQuiz) -> some View {
-        HStack(alignment: .center, spacing: 8) {
-            Text(progressText(state))
-                .font(KWStyle.body(13, relativeTo: .footnote))
-                .foregroundStyle(KWStyle.mute)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
+        HStack(alignment: .center, spacing: 12) {
+            if !askable.isEmpty {
+                KWStepBar(total: askable.count, done: doneSteps(state))
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(progressText(state))
+            } else {
+                Spacer(minLength: 0)
+            }
             if !answers.isEmpty {
                 Button {
                     Haptics.tick()
@@ -354,13 +395,12 @@ struct EditionPicker: View {
         .frame(minHeight: 44)
     }
 
-    /// Eine konkrete Frage, darunter Ja und Nein nebeneinander und „Weiß nicht“ in voller Breite, alle gleich groß.
+    /// Eine konkrete Frage als große Überschrift, darunter (unten in der Daumenzone) Ja und Nein nebeneinander und
+    /// „Weiß nicht“ in voller Breite, alle gleich groß (Blindtest Claude Runde 5, Ausgabe Nr. 3).
     private func question(_ option: EditionOption) -> some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text(EditionQuestion.of(option.hint).text(coin: isCoin))
-                .font(KWStyle.body(22, weight: .semibold, relativeTo: .title2))
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+            heading(EditionQuestion.of(option.hint).text(coin: isCoin))
+            Spacer(minLength: 6)
             VStack(spacing: 10) {
                 KWButtonPair(spacing: 10) {
                     answerButton(T("choose.yes"), answer: .yes)
@@ -389,7 +429,8 @@ struct EditionPicker: View {
         } label: {
             Text(T("choose.take"))
         }
-        .buttonStyle(.kwFilled)
+        // Bestätigen im Akzent (Blindtest Claude Runde 5 Nr. 2: feste Aufgabe des Akzents).
+        .buttonStyle(.kwAccent)
         .disabled(option == nil)
     }
 
@@ -458,7 +499,8 @@ struct EditionPicker: View {
         .foregroundStyle(KWStyle.fg)
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(KWStyle.card, in: shape)
+        // Gewählt: helle Akzent-Fläche mit Akzent-Rand (Blindtest Claude Runde 5 Nr. 2).
+        .background(isOn ? KWStyle.acTint : KWStyle.card, in: shape)
         .overlay { shape.strokeBorder(isOn ? KWStyle.ac : KWStyle.line, lineWidth: isOn ? 1.5 : KWStyle.border) }
         .contentShape(Rectangle())
     }

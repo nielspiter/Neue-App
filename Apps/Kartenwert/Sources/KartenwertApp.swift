@@ -24,7 +24,10 @@ struct KartenwertApp: App {
                 onAnswers: { _ in },
                 // Bei diesem Einstieg gibt es keine Plan-Seite: nach der Begrüßung kommt sofort das erste Foto.
                 plan: { _, next in Color.clear.onAppear(perform: next) },
-                main: { RootView().id(languageRaw) }
+                // Systemknöpfe („Schließen“, Teilen, Leisten-Symbole) neutral fast schwarz statt Akzent: der Akzent hat nur
+                // feste, ausdrücklich gesetzte Aufgaben (Blindtest Claude Runde 5 Nr. 2). Muss innen sitzen, weil `CoreRoot`
+                // selbst `.tint(theme.accent)` setzt.
+                main: { RootView().id(languageRaw).tint(KWStyle.fg) }
             )
             .environment(\.locale, AppLang.locale)
             .environment(core)

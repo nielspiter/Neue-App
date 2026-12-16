@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite (Blindtest Claude Runde 4 Nr. 8): Titel, darunter der Umschalter Karte · Münze über die volle Breite,
-/// Wert-Etikett mit der Spanne, eine Aktionskarte „Karte fotografieren“ (Foto-Hinweis und Gratis-Zähler darin, darunter
+/// Startseite (Blindtest Claude Runde 4 Nr. 8, Runde 5 Nr. 7–8): großer Systemtitel, Wert-Etikett mit der Spanne, eine
+/// Aktionskarte mit dem Umschalter Karte · Münze oben, „Karte fotografieren“ (Foto-Hinweis und Gratis-Zähler darin, darunter
 /// die Zeile „Zustand schätzen ›“), dann „Zuletzt bestimmt“ mit Vorschaubildern (bis zu fünf Einträge).
 struct StartView: View {
     @Environment(CoreServices.self) private var core
@@ -30,7 +30,6 @@ struct StartView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    topBar
                     valueLabel
                     // Eine Aktionskarte statt loser Kleinzeilen (Blindtest Claude Runde 4, Start Nr. 1).
                     actionCard
@@ -41,16 +40,9 @@ struct StartView: View {
                 .padding(.bottom, 24)
             }
             .kwScreen()
-            .toolbar(.hidden, for: .navigationBar)
-        }
-    }
-
-    /// Titel, darunter der Umschalter Karte · Münze über die volle Breite (Blindtest Claude Runde 4, Start Nr. 6:
-    /// er stand neben dem Namen und konkurrierte mit ihm).
-    private var topBar: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            KWPageTitle(text: T("start.title"))
-            KWSegmented(options: ItemKind.allCases.map { (value: $0, title: $0.title) }, selection: kind)
+            // Großer Systemtitel wie auf Sammlung, Wert und Profil: gleicher Abstand oben auf allen Hauptseiten
+            // (Blindtest Claude Runde 5 Nr. 7).
+            .navigationTitle(T("start.title"))
         }
     }
 
@@ -93,6 +85,11 @@ struct StartView: View {
     private var actionCard: some View {
         let isCard = kind.wrappedValue == .card
         return VStack(alignment: .leading, spacing: 0) {
+            // Umschalter Karte · Münze oben in der Kamera-Karte: er bestimmt nur, was fotografiert wird
+            // (Blindtest Claude Runde 5, Start Nr. 1; die Wertkarte darüber zeigt beides).
+            KWSegmented(options: ItemKind.allCases.map { (value: $0, title: $0.title) }, selection: kind)
+                .padding(.horizontal, 12)
+                .padding(.top, 12)
             Button {
                 Haptics.tap()
                 onScan(kind.wrappedValue, false)
@@ -153,20 +150,21 @@ struct StartView: View {
         .kwCard()
     }
 
-    /// Gratis-Zähler als kleine Pille in der Aktionskarte (12 pt auf neutraler Fläche); mit Abo keiner.
+    /// Gratis-Zähler als kleine Pille in der Aktionskarte: helle Akzent-Fläche, Akzent-Schrift (Blindtest Claude Runde 5
+    /// Nr. 2: Fortschritt ist eine feste Aufgabe des Akzents); mit Abo keiner.
     @ViewBuilder
     private var freePill: some View {
         if !core.purchases.hasAccess {
             let left = core.gate.freeScansLeft
             let total = core.gate.freeScans
             Text(left > 0 ? T("start.free", left, total) : T("start.free.none"))
-                .font(KWStyle.body(12, weight: .medium, relativeTo: .caption))
-                .foregroundStyle(KWStyle.onSoft)
+                .font(KWStyle.body(12, weight: .semibold, relativeTo: .caption))
+                .foregroundStyle(KWStyle.ac)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
-                .background(KWStyle.soft, in: Capsule())
+                .background(KWStyle.acTint, in: Capsule())
                 .padding(.top, 2)
         }
     }
@@ -179,8 +177,8 @@ struct StartView: View {
         let title: String
         let detail: String
         let price: String
-        /// Geschätzt oder ohne Preis: grau statt „etwa“ (Blindtest Claude Runde 4 Nr. 4).
-        let isEstimate: Bool
+        /// Hat eine Zahl (belegt oder geschätzt); „noch ohne Preis“ und „offen“ bleiben grau.
+        let hasPrice: Bool
         let card: CollectedCard?
         let isCoin: Bool
         let photo: Data?
@@ -199,19 +197,21 @@ struct StartView: View {
             let language = card.analysis?.card.language ?? ""
             let detail = [card.setName, card.number, language].filter { !$0.isEmpty }.joined(separator: " · ")
             return RecentItem(id: "card-\(card.id.uuidString)", date: card.createdAt, title: card.name, detail: detail,
-                              price: price, isEstimate: !basis.isProven, card: card, isCoin: false,
+                              price: price, hasPrice: basis.countsInSum, card: card, isCoin: false,
                               photo: card.photo, game: card.gameKind)
         }
         let coinItems: [RecentItem] = coins.prefix(Self.recentLimit).map { coin in
             let analysis = coin.analysis
             var price = T("basis.open")
+            var hasPrice = false
             if coin.identityConfirmed, let analysis {
+                hasPrice = true
                 let estimate = analysis.price.normalized
-                price = Valuation.coarseRangeText(estimate.low, estimate.high, currency: estimate.currency)
+                price = Valuation.listSumText(low: estimate.low, high: estimate.high, currency: estimate.currency)
             }
             let detail = analysis?.coin.issueLine ?? coin.country
             return RecentItem(id: "coin-\(coin.id.uuidString)", date: coin.createdAt, title: coin.name, detail: detail,
-                              price: price, isEstimate: true, card: nil, isCoin: true,
+                              price: price, hasPrice: hasPrice, card: nil, isCoin: true,
                               photo: coin.photo, game: .other)
         }
         return Array((cardItems + coinItems).sorted { $0.date > $1.date }.prefix(Self.recentLimit))
@@ -244,7 +244,7 @@ struct StartView: View {
     }
 
     /// Zeile 64 pt: Vorschaubild links (Karte 40 × 56 pt, Münze Kreis 44 pt; ohne Foto Platzhalter), Name und Angaben,
-    /// rechts der Preis 17 pt halbfett: belegt fast schwarz, geschätzt grau (Blindtest Claude Runde 4 Nr. 3 und 4).
+    /// rechts der Preis 17 pt halbfett, immer fast schwarz, Schätzung mit „ca.“ (Blindtest Claude Runde 5 Nr. 5).
     private func recentRow(_ item: RecentItem) -> some View {
         HStack(alignment: .center, spacing: 12) {
             recentThumb(item)
@@ -261,9 +261,10 @@ struct StartView: View {
             }
             Spacer(minLength: 8)
             // Nur der Preis, ohne Urteil-Kapsel daneben (Blindtest Claude Runde 3 Nr. 2: sie wiederholte den Preis).
+            // Alle Preise gleich dunkel; Schätzungen tragen „ca.“ (Blindtest Claude Runde 5 Nr. 5).
             Text(item.price)
                 .font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
-                .foregroundStyle(item.isEstimate ? KWStyle.mute : KWStyle.fg)
+                .foregroundStyle(item.hasPrice ? KWStyle.fg : KWStyle.mute)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

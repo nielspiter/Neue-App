@@ -363,6 +363,65 @@ struct KWSoftButtonStyle: ButtonStyle {
     }
 }
 
+/// Bestätigen-Knopf im Akzent (Blindtest Claude Runde 5 Nr. 2: der Akzent hat feste Aufgaben, u. a. „Diese Ausgabe
+/// nehmen“). Pille 52 pt, Schrift `onAc`; sonst wie `KWFilledButtonStyle`.
+struct KWAccentButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(KWStyle.body(16, weight: .bold, relativeTo: .headline))
+            .foregroundStyle(KWStyle.onAc)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(KWStyle.ac.opacity(isEnabled ? 1 : 0.4), in: Capsule())
+            .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+
+extension ButtonStyle where Self == KWAccentButtonStyle {
+    static var kwAccent: KWAccentButtonStyle { KWAccentButtonStyle() }
+}
+
+/// Feiner Fortschrittsbalken 4 pt im Akzent auf hellem Grund (Gratis-Zähler, Blindtest Claude Runde 5 Nr. 2).
+struct KWProgressBar: View {
+    /// 0…1
+    let fraction: Double
+    var height: CGFloat = 4
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(KWStyle.barEmpty)
+                Capsule()
+                    .fill(KWStyle.ac)
+                    .frame(width: proxy.size.width * CGFloat(min(max(fraction, 0), 1)))
+            }
+        }
+        .frame(height: height)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Fortschritt in Abschnitten (Fragen zur Ausgabe): `done` von `total` Abschnitten im Akzent, Rest hell, 4 pt hoch.
+struct KWStepBar: View {
+    let total: Int
+    let done: Int
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(0..<max(total, 1), id: \.self) { index in
+                Capsule()
+                    .fill(index < done ? KWStyle.ac : KWStyle.barEmpty)
+                    .frame(height: 4)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
 extension ButtonStyle where Self == KWSoftButtonStyle {
     static var kwSoft: KWSoftButtonStyle { KWSoftButtonStyle() }
 }
