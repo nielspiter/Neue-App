@@ -5,7 +5,7 @@ Stand 16.12.2026 · Entwurf, noch nicht in App Store Connect eingetragen · Zwei
 **Quellen:** `APP.md`, `SOLL.md`, `LIZENZ.md`, `UEBERGABE.md`, `werkzeuge/texte.py` (App-Namen `NAMEN`, Bildschirmtexte) und
 `werkzeuge/sprachen/*.json`, `Sources/Recipe.swift` (Abos 24,99 €/Jahr, 3,99 €/Monat, 7 Tage Test), `Sources/Models.swift`
 (`FreeLimits`: 5 Notizen, 1 Plan gleichzeitig), `Sources/Plans.swift` (11 Pläne, 5 bis 365 Tage), `Sources/Bible.swift`
-(6 Übersetzungen, Voreinstellung je Sprache; NL und PL: Berean Standard Bible), `Sources/Views/` (Gebetsliste gratis 1 Eintrag,
+(6 Übersetzungen, Voreinstellung je Sprache; NL: Statenvertaling 1888, PL: Biblia Gdańska 1881), `Sources/Views/` (Gebetsliste gratis 1 Eintrag,
 Notizen-Ausgabe nur mit Plus, Suche, Erinnerung, Aufholen/Verschieben, Teilen nur über das Teilen-Menü). Regeln:
 `docs/EINREICHEN.md` und `docs/MESSLATTE.md` (Nr. 39: keine erfundenen Angaben) auf `claude/project-thread-cznay1`.
 
@@ -17,7 +17,7 @@ Schlüsselwörter: kommagetrennt ohne Leerzeichen, kein Wort aus Name oder Unter
 
 **Ehrlichkeit:** keine Superlative, keine fremden Markennamen, keine Aussage „geprüft“; Daten genau benannt (Notizen,
 Markierungen, Lesezeichen, Gebete, Pläne nur auf diesem iPhone, kein Konto, keine Übertragung an uns, Teilen nur durch den
-Nutzer). NL und PL sagen offen, dass es noch keine Bibel in der Landessprache gibt. PT nennt das brasilianische Portugiesisch.
+Nutzer). NL und PL sagen offen, dass die voreingestellten Texte (Statenvertaling 1888, Biblia Gdańska 1881) alt sind und in historischer Sprache stehen. PT nennt das brasilianische Portugiesisch.
 EN und PL nennen keinen Euro-Preis (Pfund bzw. Złoty setzt Apple je Land).
 
 
@@ -507,24 +507,24 @@ Bijbel & Geloof: leesplannen
 
 Elke dag lezen, zonder account
 
-**Werbetext** (160/170 Zeichen)
+**Werbetext** (151/170 Zeichen)
 
-De app is in het Nederlands; de bijbeltekst is voorlopig Engels (Berean Standard Bible) of een andere taal naar keuze. Met leesplannen, herinnering en notities.
+De Bijbel in de Statenvertaling (1888): oude, vertrouwde taal. Met tekst van de dag, leesplannen, herinnering en notities. Zonder account, ook offline.
 
-**Beschreibung** (3018/4000 Zeichen)
+**Beschreibung** (3228/4000 Zeichen)
 
 ```text
 Bijbel & Geloof helpt je om elke dag een stukje in de Bijbel te lezen. Rustig en in je eigen tempo.
 
-EERLIJK VOORAF: DE BIJBELTEKST
-De app zelf is in het Nederlands. Een Nederlandse bijbelvertaling zit er nog niet in. Standaard lees je de Berean Standard Bible (Engels, publiek domein). Je kunt ook kiezen voor de Lutherbibel 1912 (Duits), Louis Segond 1910 (Frans), Reina-Valera 1909 (Spaans), Riveduta 1927 (Italiaans) of Bíblia Portuguesa Mundial (Portugees).
+DE BIJBELTEKST
+Standaard lees je de Statenvertaling (spelling van 1888, publiek domein). Het is een oude vertaling in historische taal, met woorden en zinsbouw van vroeger. Veel lezers kennen en waarderen die taal, maar ze leest anders dan hedendaags Nederlands. Een moderne Nederlandse vertaling zit er niet in. Liever een andere vertaling? Kies dan de Berean Standard Bible (Engels), Lutherbibel 1912 (Duits), Louis Segond 1910 (Frans), Reina-Valera 1909 (Spaans), Riveduta 1927 (Italiaans) of Bíblia Portuguesa Mundial (Portugees).
 
 VANDAAG
 Als je de app opent, zie je de tekst van de dag en de lezing van vandaag uit je plan. Vink elk hoofdstuk af zodra je het gelezen hebt. Is de dag klaar, dan kun je een gedachte als notitie bewaren, als je wilt.
 
 LEZEN
 • De hele Bijbel, alle 66 boeken, ook zonder internet
-• Snel een gedeelte kiezen: tik op boek en hoofdstuk of typ bijvoorbeeld „John 3:16”
+• Snel een gedeelte kiezen: tik op boek en hoofdstuk of typ bijvoorbeeld „Johannes 3:16”
 • Lettergrootte instellen, lezen in licht of donker
 • Zoeken in de hele bijbeltekst
 
@@ -552,24 +552,24 @@ BIJBEL & GELOOF PLUS
 Plus is een abonnement van € 24,99 per jaar of € 3,99 per maand, met 7 dagen gratis proefperiode. De betaling wordt bij bevestiging van de aankoop via je Apple Account afgerekend. Het abonnement wordt automatisch verlengd, tenzij je het minstens 24 uur voor het einde van de lopende periode opzegt. Zeg je tijdens de proefperiode niet op, dan begint daarna het betaalde abonnement. Beheren en opzeggen doe je in de instellingen van je Apple Account.
 
 GOED OM TE WETEN
-De bijbelteksten zijn uitgaven uit het publieke domein met ongewijzigde tekst; drukfouten uit het origineel zijn mogelijk. De leesplannen en thema's zijn eenvoudige selecties, zonder uitleg.
+De bijbelteksten zijn uitgaven uit het publieke domein met ongewijzigde tekst, in historische taal en spelling; drukfouten uit het origineel zijn mogelijk. De leesplannen en thema's zijn eenvoudige selecties, zonder uitleg.
 
 Privacy: https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html
 Gebruiksvoorwaarden: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
-**Schlüsselwörter** (87/100 Bytes)
+**Schlüsselwörter** (92/100 Bytes)
 
-`dagtekst,gebed,psalmen,evangelie,Jezus,God,christelijk,kerk,notities,offline,Engels,BSB`
+`dagtekst,gebed,psalmen,evangelie,Jezus,God,christelijk,kerk,notities,offline,Statenvertaling`
 
-**Neu in dieser Version** (183/4000 Zeichen)
+**Neu in dieser Version** (192/4000 Zeichen)
 
-De eerste versie van Bijbel & Geloof: de hele Bijbel (voorlopig in het Engels en andere talen), tekst van de dag, 11 leesplannen met herinnering, markeringen, notities en gebedslijst.
+De eerste versie van Bijbel & Geloof: de hele Bijbel in de Statenvertaling (1888) en andere vertalingen, tekst van de dag, 11 leesplannen met herinnering, markeringen, notities en gebedslijst.
 
 **Bildschirmfoto-Überschriften**
 
 1. Heute: Tekst van de dag en je plan in één blik (39/40 Zeichen)
-2. Lesen: Rustig lezen, ook zonder internet (33/40 Zeichen)
+2. Lesen: De Statenvertaling, ook zonder internet (39/40 Zeichen)
 3. Stelle wählen: Boek en hoofdstuk snel gekozen (30/40 Zeichen)
 4. Pläne: 11 plannen, van 5 dagen tot een jaar (36/40 Zeichen)
 5. Tag geschafft: Dag klaar, in je eigen tempo (28/40 Zeichen)
@@ -587,24 +587,24 @@ Biblia i Wiara: plany czytania
 
 Codziennie fragment, bez konta
 
-**Werbetext** (161/170 Zeichen)
+**Werbetext** (142/170 Zeichen)
 
-Aplikacja jest po polsku; tekst Biblii na razie po angielsku (Berean Standard Bible) lub w innym wybranym języku. Z planami czytania, przypomnieniem i notatkami.
+Biblia Gdańska (wyd. 1881): stary przekład, historyczny język. Werset dnia, plany czytania, przypomnienie i notatki. Bez konta, także offline.
 
-**Beschreibung** (3093/4000 Zeichen)
+**Beschreibung** (3308/4000 Zeichen)
 
 ```text
 Biblia i Wiara pomaga ci codziennie przeczytać fragment Biblii. Spokojnie, we własnym tempie.
 
-UCZCIWIE NA POCZĄTEK: TEKST BIBLII
-Sama aplikacja jest po polsku. Polskiego przekładu Biblii jeszcze w niej nie ma. Domyślnie czytasz Berean Standard Bible (po angielsku, domena publiczna). Możesz też wybrać Lutherbibel 1912 (niemiecki), Louis Segond 1910 (francuski), Reina-Valera 1909 (hiszpański), Riveduta 1927 (włoski) lub Bíblia Portuguesa Mundial (portugalski).
+O TEKŚCIE BIBLII
+Domyślnie czytasz Biblię Gdańską (wydanie z 1881 roku, domena publiczna). To stary przekład w historycznym języku, ze starszym słownictwem i dawną pisownią. Wielu czytelników zna i ceni to brzmienie, ale czyta się je inaczej niż współczesną polszczyznę. Współczesnego polskiego przekładu w aplikacji nie ma. Wolisz inny przekład? Wybierz Berean Standard Bible (angielski), Lutherbibel 1912 (niemiecki), Louis Segond 1910 (francuski), Reina-Valera 1909 (hiszpański), Riveduta 1927 (włoski) lub Bíblia Portuguesa Mundial (portugalski).
 
 DZIŚ
 Po otwarciu aplikacji widzisz werset dnia i dzisiejszy fragment z twojego planu. Odhacz każdy rozdział, gdy go przeczytasz. Kiedy dzień jest zaliczony, możesz zapisać myśl jako notatkę, jeśli chcesz.
 
 CZYTANIE
 • Cała Biblia, wszystkie 66 ksiąg, także bez internetu
-• Szybki wybór fragmentu: stuknij księgę i rozdział albo wpisz na przykład „John 3:16”
+• Szybki wybór fragmentu: stuknij księgę i rozdział albo wpisz na przykład „Jana 3,16”
 • Regulowany rozmiar tekstu, czytanie w trybie jasnym lub ciemnym
 • Wyszukiwanie w całym tekście Biblii
 
@@ -632,24 +632,25 @@ BIBLIA I WIARA PLUS
 Plus to subskrypcja roczna lub miesięczna z 7-dniowym bezpłatnym okresem próbnym. Cena w twojej walucie jest widoczna w aplikacji i w App Store przed potwierdzeniem. Płatność zostanie pobrana z twojego konta Apple po potwierdzeniu zakupu. Subskrypcja odnawia się automatycznie, chyba że anulujesz ją co najmniej 24 godziny przed końcem bieżącego okresu. Jeśli nie anulujesz w czasie okresu próbnego, potem zaczyna się płatna subskrypcja. Możesz nią zarządzać i ją anulować w ustawieniach swojego konta Apple.
 
 DOBRZE WIEDZIEĆ
-Teksty Biblii to wydania z domeny publicznej z niezmienionym brzmieniem; mogą zdarzyć się błędy drukarskie oryginału. Plany i tematy to proste zestawienia, bez komentarza.
+Teksty Biblii to wydania z domeny publicznej z niezmienionym brzmieniem, w historycznym języku i pisowni; mogą zdarzyć się błędy drukarskie oryginału. Plany i tematy to proste zestawienia, bez komentarza.
 
 Prywatność: https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html
 Warunki korzystania: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 ```
 
-**Schlüsselwörter** (99/100 Bytes)
+**Schlüsselwörter** (91/100 Bytes)
 
-`werset,modlitwa,psalmy,ewangelia,Jezus,Bóg,chrześcijański,kościół,notatki,offline,rozważanie`
+`werset,modlitwa,psalmy,ewangelia,Jezus,Bóg,kościół,notatki,offline,Gdańska,rozważanie`
 
 **Neu in dieser Version** (186/4000 Zeichen)
 
-Pierwsza wersja aplikacji Biblia i Wiara: cała Biblia (na razie po angielsku i w innych językach), werset dnia, 11 planów czytania z przypomnieniem, zaznaczenia, notatki i lista modlitw.
+Pierwsza wersja aplikacji Biblia i Wiara: cała Biblia (Biblia Gdańska z 1881 r. i inne przekłady), werset dnia, 11 planów czytania z przypomnieniem, zaznaczenia, notatki i lista modlitw.
 
 **Bildschirmfoto-Überschriften**
 
 1. Heute: Werset dnia i twój plan w jednym miejscu (40/40 Zeichen)
-2. Lesen: Czytaj spokojnie, także bez internetu (37/40 Zeichen)
+2. Lesen: Biblia Gdańska, także bez internetu (35/40 Zeichen)
 3. Stelle wählen: Księga i rozdział w mgnieniu oka (32/40 Zeichen)
 4. Pläne: 11 planów, od 5 dni do roku (27/40 Zeichen)
 5. Tag geschafft: Dzień zaliczony, we własnym tempie (34/40 Zeichen)
+
