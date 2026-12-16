@@ -2,6 +2,7 @@
 
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 
+- 2026-12-16 12:40 Wien · Konto 1 (Besitzer ab 11:00) · auftraege.md 16.12. 11:00: „Konto 1 macht die Hauptarbeit“ · Ergebnis: Fotos Testversion 5 geprüft (Fang-Knopf frei, Gewässer-Satz neu); faire Obergrenze statt „∞“ auf der Bezahlseite (FairCap, 8 Sprachen, Tests), Prüflauf grün (https://github.com/nielspiter/Neue-App/actions/runs/49784187674), Testversion 6 lädt hoch.
 - 2026-12-15 07:30 Wien · Konto 2 (Teil 5) · Wecker-Runden 05:25/06:25/07:25 (Neustart dazwischen) · Ergebnis: Prüflauf 49455037381 grün, Fotos 49453804941 angesehen, verdeckter Fang-Knopf auf Heute behoben; Prüflauf gestartet.
 - 2026-12-15 05:30 Wien · Konto 2 (Teil 5) · Wecker-Runde · Ergebnis: Katalog-Abgleich, Gewässer-Seite mit bestem Köder je Art + Route in Karten, falscher Standort-Satz korrigiert; Prüflauf gestartet.
 - 2026-12-15 05:10 Wien · Konto 2 (Teil 5) · Wecker-Runde · Ergebnis: Prüflauf 49446935196 grün, Testversion 4 auf TestFlight (49451000524), Fotolauf 49453804941 gestartet.

@@ -6,6 +6,13 @@ Zuständig seit 14.12.2026 ca. 16:20 Wien: **Konto 2** (ab ~16:20 Chat „Fangbu
 Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-thread-cznay1`). Arbeitszweig `claude/fangbuch-leitbild`,
 abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[skip ci]`; ein Prüflauf erst für die fertige Testversion.
 
+## STAND 16.12. (Konto 1, Besitzer seit 11:00 Wien) – hier anfangen
+- Faire Obergrenze `Sources/FairCap.swift` (Abo 25/Tag, 150/Monat; Testwoche 10/Tag, 30 gesamt; Hinweis ab 20/8), Bezahlseite ehrlich
+  („bis 25/Tag“, Ampel „✓“ / „ohne Grenze“), Grenze erreicht → ruhiges Blatt mit „Ohne Foto eintragen“. Tests `Tests/FairCapTests.swift`.
+  Prüflauf grün 49784187674; Testversion 6 TestFlight-Lauf 49790099241.
+- Nächste Schritte: Messlatte-Prüfung (docs/MESSLATTE.md auf cznay1, Freigaberegel Nr. 11) als Liste in `FREIGABE.md`; Store-Bilder je Sprache
+  aus dem nächsten Fotolauf; Prüfhinweise für Apple um die Grenze ergänzen (STORE.md). Offen beim Inhaber: Name Finmetra (Markenprüfung HUERDEN.md), Preis.
+
 ## STAND TEIL 5 (15.12. ~03:50 Wien, Teil 5 läuft) – hier anfangen
 - Feinschliff 1–5 GEBAUT (nicht kompiliert bis Prüflauf): `LengthBar` (FangComponents) in jeder Fangzeile; `DayLine` auf Heute (WaterView);
   caption/caption2 → footnote, label(10/11) → 12/13; `CatchResultView.asksForMeasure` (measure/borderline → Hauptknopf „Messwert eintragen“,
