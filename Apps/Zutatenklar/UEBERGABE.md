@@ -145,7 +145,7 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
   Wort einzeilig, notfalls verkleinert (`ViewThatFits`). Prüflauf gestartet.
 - Prüflauf 49787513773 GRÜN (Zählleiste). Bildschirmfotos neu (19107d02, Verlauf korrekt). Lexikon auf „Leicht“ (3e49fd6c, noch nicht kompiliert).
 - TestFlight 3× in der Mac-Warteschlange abgebrochen (49795451269 zweimal, 49832748536; GitHub bricht Mac-Jobs ohne freien Mac ab, kein Code-Fehler).
-  Beim nächsten Wecken neu starten: `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/testflight.yml/dispatches -f ref=claude/zutatenklar-leitbild -f inputs[app]=Zutatenklar`.
+  4. Versuch erfolgreich: Lauf 49847992779 (16.12. 17:56 Wien, Archiv + „Upload succeeded“, enthält Lexikon „Leicht“).
 - Ansichts-Frage v2 mit den aktuellen Bildschirmfotos: `koordination/projektseite/fragen/zutatenklar-entwuerfe-v2.json` (DESIGN_STANDARD Nr. 5).
 
 ## Nächste Schritte
