@@ -13,7 +13,7 @@ geschätzt sehen und der Frauenärztin einen Bericht (PDF/CSV) mitgeben. Nur Tag
 | Proxy-ID | keine (keine KI-Auswertung, kein Server) |
 | Abos | `zyklus.premium.yearly` 35,99 € (7 Tage gratis), `zyklus.premium.monthly` 6,99 €; **kein Wochenabo** |
 | Gratis | eintragen ohne Grenze, Kalender, Vorausschau, Erinnerungen, Bericht der letzten 3 Zyklen, CSV-Export |
-| Abo | Muster über alle Zyklen, Bericht über alle Zyklen, Kinderwunsch-Auswertung (Temperatur, LH) |
+| Abo | Muster rund um die Periode, Bericht über alle Zyklen |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Auswahl unter Ich → Sprache (sofort) |
 | Aufbau | floating · counter · tiles · mittig · planThenMain · calm · calm · none · cards · outlined · capsule, solid · tinted · default, semibold |
 | Farben | Leinen, Pflaume #2B2233, Granat #A33A4A (Periode), Salbei #3E8A80 (fruchtbar) – Entwurfsseite Platz 1 „Gesamtbild-A1“ |

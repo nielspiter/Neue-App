@@ -3,8 +3,10 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// Profil „Ich“ (Entwürfe v3, Ich-a, Abstimmung Einbau Nr. 5): Gruppen wie in den iPhone-Einstellungen als weiße
-/// Karten mit feinen Symbolen und Linien – Ziel, Zyklus, Anzeige, Erinnerungen, Bericht, Sprache, Daten, Abo, Über.
+/// Profil „Ich“ (Entwürfe v3, Ich-a, Abstimmung Einbau Nr. 5, Blindtest 15.12.2026): oben das Ziel als Kopf-Karte,
+/// darunter Gruppen wie in den iPhone-Einstellungen als weiße Karten mit einer Symbolfamilie (feine SF Symbols, je
+/// Bedeutung ein Symbol) – Zyklus, Anzeige, Erinnerungen, Bericht, Sprache, Daten, Abo, Über. Erklärtexte je eine
+/// kurze Zeile.
 /// „Sichern/Übertragen“ steht getrennt von „Alle Daten löschen“ (mit Rückfrage). Zyklus- und Periodenlänge als eigene Zeilen, jeweils mit „berechnet“ oder „selbst gesetzt“.
 /// Eigene Ansicht statt `CoreSettingsView`, weil dessen Datenschutz-Block von Fotos und KI spricht – Calendula
 /// überträgt nichts.
@@ -77,38 +79,39 @@ struct MeView: View {
             .padding(.top, PremiumMetrics.tight)
     }
 
-    // MARK: Ziel
+    // MARK: Ziel (Kopf-Karte)
 
-    private var goalGroup: some View {
-        MeGroup(T("me.goal")) {
-            goalRow(.track, T("q.goal.track"))
-            MeDivider()
-            goalRow(.conceive, T("q.goal.conceive"))
-        }
+    /// Ein Symbol je Ziel, dieselben wie im Fragebogen: Kalender (Zyklus verfolgen), Blatt (Kinderwunsch).
+    private func goalSymbol(_ goal: CycleSettings.Goal) -> String {
+        goal == .conceive ? "leaf" : "calendar"
     }
 
-    private func goalRow(_ goal: CycleSettings.Goal, _ title: String) -> some View {
-        let on = settings.goal == goal
-        return Button { settings.goal = goal } label: {
+    private func goalTitle(_ goal: CycleSettings.Goal) -> String {
+        goal == .conceive ? T("q.goal.conceive") : T("q.goal.track")
+    }
+
+    private var goalGroup: some View {
+        Card(spacing: 14) {
             HStack(spacing: 14) {
-                LineIcon(systemImage: goal == .conceive ? "leaf" : "scope", color: Palette.mute)
-                Text(title)
-                    .font(Typo.body)
-                    .foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if on {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundStyle(Palette.coralText)
-                        .accessibilityHidden(true)
+                ToneIcon(systemImage: goalSymbol(settings.goal), tone: settings.goal == .conceive ? .teal : .coral, size: 48)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("me.goal"))
+                        .font(Typo.label)
+                        .foregroundStyle(Palette.mute)
+                    Text(goalTitle(settings.goal))
+                        .font(Typo.sheetTitle)
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .accessibilityElement(children: .combine)
+            FlowRows(spacing: 10) {
+                ForEach(CycleSettings.Goal.allCases, id: \.self) { goal in
+                    ChoiceChip(title: goalTitle(goal), isOn: settings.goal == goal) { settings.goal = goal }
                 }
             }
-            .frame(minHeight: 48)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? [.isSelected] : [])
     }
 
     // MARK: Zyklus
@@ -122,7 +125,7 @@ struct MeView: View {
         let cycles = Array(CycleMath.cycleLengths(spans).suffix(CycleMath.maxCyclesForAverage)).count
         let periods = min(spans.filter { $0.start <= CycleMath.day(.now) }.count, CycleMath.maxCyclesForAverage)
         return MeGroup(T("me.cycle"), footer: (cycles > 0 || periods > 0) ? T("me.calc.note") : nil) {
-            lengthRow(T("me.cycle.value", f.cycleLength), systemImage: "calendar",
+            lengthRow(T("me.cycle.value", f.cycleLength), systemImage: "arrow.triangle.2.circlepath",
                       source: cycles > 0 ? T("me.calc.cycles", cycles) : T("me.calc.own"),
                       value: cycles > 0 ? nil : $settings.usualCycle, range: 21...45)
             MeDivider()
@@ -185,10 +188,10 @@ struct MeView: View {
 
     @ViewBuilder private var displayGroup: some View {
         if FertileWindow.enabled {
-            MeGroup(T("me.display"), footer: T("note.estimate")) {
+            MeGroup(T("me.display"), footer: T("me.display.note")) {
                 Toggle(isOn: $settings.showFertile) {
                     HStack(spacing: 14) {
-                        LineIcon(systemImage: "diamond", color: Palette.mute)
+                        LineIcon(systemImage: "eye", color: Palette.mute)
                         Text(T("me.showFertile")).font(Typo.body).foregroundStyle(Palette.ink)
                     }
                 }
@@ -202,10 +205,10 @@ struct MeView: View {
 
     private var reminderGroup: some View {
         MeGroup(T("me.reminders"), footer: T("me.reminders.footer")) {
-            MeToggle(title: T("me.rem.period"), systemImage: "bell", isOn: $plan.periodSoon)
+            MeToggle(title: T("me.rem.period"), systemImage: "drop", isOn: $plan.periodSoon)
             if FertileWindow.enabled, settings.showFertile {
                 MeDivider()
-                MeToggle(title: T("me.rem.fertile"), systemImage: "diamond", isOn: $plan.fertile)
+                MeToggle(title: T("me.rem.fertile"), systemImage: "leaf", isOn: $plan.fertile)
             }
             MeDivider()
             MeToggle(title: T("me.rem.pill"), systemImage: "pills", isOn: $plan.pill)
@@ -258,7 +261,7 @@ struct MeView: View {
     private var dataGroup: some View {
         MeGroup(T("me.data"), footer: T("me.backup.note")) {
             ShareLink(item: CycleReport.file(Data(CycleReport.csv(logs: logs.map(\.value)).utf8), name: T("report.file.csv"))) {
-                MeRowLabel(title: T("me.backup"), value: "CSV", systemImage: "arrow.triangle.2.circlepath")
+                MeRowLabel(title: T("me.backup"), value: "CSV", systemImage: "square.and.arrow.up")
             }
             .buttonStyle(.plain)
             MeDivider()
@@ -312,7 +315,7 @@ struct MeView: View {
     // MARK: Über
 
     private var aboutGroup: some View {
-        MeGroup(T("me.about"), footer: T("disclaimer.long")) {
+        MeGroup(T("me.about"), footer: T("me.about.note")) {
             HStack(alignment: .firstTextBaseline, spacing: 14) {
                 LineIcon(systemImage: "lock", color: Palette.mute)
                 Text(T("me.privacy.short"))

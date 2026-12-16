@@ -78,10 +78,10 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "calendar", text: T("paywall.b.forecast"), freeValue: "✓", premiumValue: "✓"),
             PaywallBenefit(systemImage: "doc.text", text: T("paywall.b.report3"), freeValue: "✓", premiumValue: "✓"),
             PaywallBenefit(systemImage: "chart.bar", text: T("paywall.b.patterns"), premiumValue: "✓"),
-            PaywallBenefit(systemImage: "thermometer.medium", text: T("paywall.b.fertility"), premiumValue: "✓"),
             PaywallBenefit(systemImage: "doc.richtext", text: T("paywall.b.reportAll"), premiumValue: "✓")
         ],
-        symbol: "calendar.circle",
+        // Blüte (Calendula = Ringelblume) statt Kalender-Symbol (Blindtest 15.12.).
+        symbol: "camera.macro",
         freeNote: T("paywall.free")
     )
 
@@ -94,9 +94,16 @@ enum AppRecipe {
     /// Fragebogen: Begrüßung mit Grenzen, Ziel, übliche Längen, Geburtsjahr (ab 16).
     static var questions: [OnboardingQuestion] {
         [
+            // Begrüßung mit App-Namen, drei Zeilen mit eigenen Symbolen statt Haken-Liste und dem Hinweis „nicht zur
+            // Verhütung“ als kleiner Fußtext über dem Knopf (Blindtest 15.12.). Kein Bild: Der Name ist absichtlich
+            // keine Datei im Paket, der Kern zeigt dann nur die Zeilen.
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "calendar.circle", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3"), T("q.welcome.b4")])
+                kind: .showcase(imageName: "calendula-ohne-bild", lines: [
+                    ShowcaseLine(T("q.welcome.b1"), systemImage: "lock"),
+                    ShowcaseLine(T("q.welcome.b2"), systemImage: "calendar"),
+                    ShowcaseLine(T("q.welcome.b3"), systemImage: "doc.text")
+                ], footnote: T("q.welcome.b4"))
             ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"), subtitle: T("q.goal.sub"),
@@ -168,6 +175,29 @@ enum Palette {
     static let onCoral = dyn(0xFFFFFF, 0x0B0B0F)
     /// Helle Korallen-Tönung: gewählte Auswahlfelder, Zyklustag-Kapsel.
     static let coralTint = dyn(0xFDEDEB, 0x3A2120)
+    /// Helle Korallen-Fläche für die Zyklustag-Kapsel; dunkel volle Koralle, damit die Kapsel kräftig bleibt
+    /// (dunkle Schrift #0B0B0F auf #F2655A: 5,8:1).
+    static let badgeFill = dyn(0xFDEDEB, 0xF2655A)
+    /// Schrift der Zyklustag-Kapsel (hell dunkle Koralle 5,1:1 auf Tönung).
+    static let badgeText = dyn(0xB8392F, 0x0B0B0F)
+    /// Rest des Zyklus im Verlauf-Balken (deutlich sichtbar neben der Periode).
+    static let barRest = dyn(0xF8CDC8, 0x4A2826)
+    /// Fruchtbare Tage (geschätzt): eigene kühle Farbe Türkis, nur Fläche und Strich.
+    static let fertile = dyn(0x2BB3A3, 0x3CC7B6)
+    /// Helle Türkis-Fläche (fruchtbare Tage im Kalender, Symbol-Grund).
+    static let fertileTint = dyn(0xDDF4F1, 0x12332F)
+    /// Türkis für Schrift und gefüllte Auswahl (auf Weiß 5,5:1; dunkel hell auf dunkel).
+    static let fertileText = dyn(0x0F766E, 0x5EEAD4)
+    /// Zweite Farbe der Marke: Ringelblumen-Orange, nur sparsam (Eisprung, Stimmung).
+    static let marigold = dyn(0xF5A524, 0xF7B33D)
+    /// Helle Ringelblumen-Tönung (Symbol-Grund).
+    static let marigoldTint = dyn(0xFEF3DC, 0x3A2E14)
+    /// Ringelblumen-Ton für Symbole auf heller Tönung.
+    static let marigoldText = dyn(0x9A5B00, 0xF7B33D)
+    /// Schrift auf Ringelblume (9,3:1).
+    static let onMarigold = dyn(0x111114, 0x0B0B0F)
+    /// Schrift auf `fertileText`.
+    static let onFertile = dyn(0xFFFFFF, 0x0B0B0F)
     /// Sehr leichter Schatten der Karten (nur hell; dunkel zeichnet `cardEdge` die Kante).
     static let shadow = dyn(0x000000, 0x000000, alpha: 0.05, darkAlpha: 0)
     /// Feine Kante der Karten (nur dunkel).
@@ -186,6 +216,10 @@ enum Typo {
     static var display: Font { .system(size: scaled(56, .largeTitle), weight: .light, design: .rounded) }
     /// Zeitraum der Vorausschau („18.–20. Dez.“), gerundet und normal (nicht zu dünn, Astra N2).
     static var rangeDisplay: Font { .system(size: scaled(40, .largeTitle), weight: .regular, design: .rounded) }
+    /// Zeitraum unter dem Zyklus-Bogen („20.–22. Dez.“), etwas kleiner, weil der Bogen das Bild trägt.
+    static var rangeCompact: Font { .system(size: scaled(30, .title), weight: .regular, design: .rounded) }
+    /// Zahl in der Mitte des Zyklus-Bogens („24“).
+    static var arcNumber: Font { .system(size: scaled(52, .largeTitle), weight: .light, design: .rounded) }
     /// Titel eines Bildschirms („Heute“, „Verlauf“, „Ich“).
     static let title = Font.system(.largeTitle, design: .default, weight: .semibold)
     /// Titel im Eintragen-Blatt (Tag) und Kartentitel.

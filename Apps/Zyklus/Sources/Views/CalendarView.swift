@@ -3,8 +3,9 @@ import SwiftData
 import PhotoCore
 
 /// Kalender (Entwürfe v3, Kalender-a): Monatskopf mit zwei runden Pfeilen und Wischen (Abstimmung Einbau Nr. 3), ein
-/// ruhiges Monatsraster ohne Linien, darunter durchgehende Bänder (gefüllt = eingetragen, gestreift = erwartet),
-/// fruchtbar als feine Linie, Eisprung als Raute; Legende, Karte für den gewählten Tag mit dem Zykluslineal seines
+/// ruhiges Monatsraster ohne Linien, darunter durchgehende Bänder (gefüllt = eingetragen, gestreift = erwartet ab dem
+/// frühesten möglichen Beginn der Spanne), fruchtbare Tage als türkise Fläche hinter den Ziffern, Eisprung als Raute
+/// (Ringelblume); Legende, Karte für den gewählten Tag mit dem Zykluslineal seines
 /// Zyklus (Design v3.1) und „Was kommt“ (eine Datenquelle mit „Heute“). Alles Geschätzte ist als „geschätzt“ beschriftet.
 struct CalendarView: View {
     @Environment(\.modelContext) private var context
@@ -86,12 +87,21 @@ struct CalendarView: View {
                 Spacer(minLength: 8)
                 if !editing {
                     Button { startEdit() } label: {
-                        Text(T("cal.edit"))
-                            .font(Typo.label)
-                            .foregroundStyle(Palette.coralText)
-                            .multilineTextAlignment(.trailing)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
+                        HStack(spacing: 6) {
+                            Image(systemName: "pencil")
+                                .font(.system(size: 13, weight: .regular))
+                                .accessibilityHidden(true)
+                            Text(T("cal.edit"))
+                                .font(Typo.label)
+                                .multilineTextAlignment(.center)
+                        }
+                        .foregroundStyle(Palette.ink)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(Palette.surface, in: Capsule())
+                        .overlay(Capsule().strokeBorder(Palette.line, lineWidth: 1))
+                        .frame(minHeight: 44)
+                        .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
                 }
@@ -139,7 +149,22 @@ struct CalendarView: View {
         guard !spans.isEmpty, !s.paused else { return (period, [], [], [], entries) }
         let p = CycleMath.projected(periods: spans, today: today, usualCycle: s.usualCycle, usualPeriod: s.usualPeriod, cycles: 3)
         let showFertile = s.showFertile && FertileWindow.enabled
-        return (period, p.period.subtracting(period), showFertile ? p.fertile : [], showFertile ? p.ovulation : [], entries)
+        // Erwartet schon ab dem frühesten möglichen Beginn der Spanne (wie auf „Heute“: „20.–22. Dez.“).
+        var forecast = p.period
+        let f = CycleMath.forecast(periods: spans, today: today, usualCycle: s.usualCycle, usualPeriod: s.usualPeriod)
+        if let window = f.startWindow, let next = f.nextStart {
+            var d = window.lowerBound
+            while d < next {
+                forecast.insert(d)
+                d = CycleMath.add(1, to: d)
+            }
+            d = next
+            while d <= window.upperBound {
+                forecast.insert(d)
+                d = CycleMath.add(1, to: d)
+            }
+        }
+        return (period, forecast.subtracting(period), showFertile ? p.fertile : [], showFertile ? p.ovulation : [], entries)
     }
 
     private var weekGrid: some View {
@@ -205,8 +230,10 @@ struct CalendarView: View {
                     isPeriod: isPeriod,
                     isForecast: !editing && !isPeriod && m.forecast.contains(d),
                     isFertile: !editing && m.fertile.contains(d),
-                    joinsBefore: isPeriod ? periodBefore : (m.forecast.contains(d) ? forecastBefore : fertileBefore),
-                    joinsAfter: isPeriod ? periodAfter : (m.forecast.contains(d) ? forecastAfter : fertileAfter),
+                    joinsBefore: isPeriod ? periodBefore : forecastBefore,
+                    joinsAfter: isPeriod ? periodAfter : forecastAfter,
+                    fertileJoinsBefore: fertileBefore,
+                    fertileJoinsAfter: fertileAfter,
                     isOvulation: !editing && m.ovulation.contains(d),
                     hasEntry: !editing && m.entries.contains(d),
                     isToday: d == today,
@@ -471,8 +498,9 @@ struct CalendarView: View {
     }
 }
 
-/// Ein Tag im Monatsraster: Ziffer mittig (heute schwarzer Kreis, gewählt helle Tönung), Eintrag als kleiner Punkt,
-/// Bänder unten (durchgehend, weil die Zellen ohne Abstand stehen; abgerundet am Anfang und Ende einer Folge).
+/// Ein Tag im Monatsraster: Ziffer mittig (heute schwarzer Kreis, gewählt helle Tönung), fruchtbare Tage als türkise
+/// Fläche hinter der Ziffer, Eintrag als Punkt, Bänder unten (durchgehend, weil die Zellen ohne Abstand stehen;
+/// abgerundet am Anfang und Ende einer Folge).
 struct DayCell: View {
     let day: Int
     let isPeriod: Bool
@@ -480,6 +508,8 @@ struct DayCell: View {
     let isFertile: Bool
     var joinsBefore: Bool = false
     var joinsAfter: Bool = false
+    var fertileJoinsBefore: Bool = false
+    var fertileJoinsAfter: Bool = false
     let isOvulation: Bool
     let hasEntry: Bool
     let isToday: Bool
@@ -489,32 +519,50 @@ struct DayCell: View {
 
     var body: some View {
         VStack(spacing: 2) {
-            Text("\(day)")
-                .font(Typo.calendarDay)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .foregroundStyle(isToday ? Palette.onInk : Palette.ink)
-                .frame(width: Self.circle, height: Self.circle)
-                .background {
-                    if isToday {
-                        Circle().fill(Palette.ink)
-                    } else if isSelected {
-                        Circle().fill(Palette.coralTint)
-                    }
+            ZStack {
+                if isFertile {
+                    UnevenRoundedRectangle(topLeadingRadius: fertileJoinsBefore ? 0 : 14,
+                                           bottomLeadingRadius: fertileJoinsBefore ? 0 : 14,
+                                           bottomTrailingRadius: fertileJoinsAfter ? 0 : 14,
+                                           topTrailingRadius: fertileJoinsAfter ? 0 : 14, style: .continuous)
+                        .fill(Palette.fertileTint)
+                        .frame(height: Self.circle - 4)
+                        .padding(.leading, fertileJoinsBefore ? 0 : 2)
+                        .padding(.trailing, fertileJoinsAfter ? 0 : 2)
+                        .opacity(dimmed ? 0.5 : 1)
                 }
-                .overlay {
-                    if isSelected, !isToday { Circle().strokeBorder(Palette.coral, lineWidth: 1.5) }
-                }
-                .opacity(dimmed ? 0.4 : 1)
+                dayNumber
+            }
+            .frame(maxWidth: .infinity)
             Circle()
                 .fill(hasEntry ? Palette.mute : Color.clear)
-                .frame(width: 5, height: 5)
+                .frame(width: 7, height: 7)
                 .accessibilityHidden(true)
             bands
                 .frame(height: 12)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
+    }
+
+    private var dayNumber: some View {
+        Text("\(day)")
+            .font(Typo.calendarDay)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .foregroundStyle(isToday ? Palette.onInk : Palette.ink)
+            .frame(width: Self.circle, height: Self.circle)
+            .background {
+                if isToday {
+                    Circle().fill(Palette.ink)
+                } else if isSelected {
+                    Circle().fill(Palette.coralTint)
+                }
+            }
+            .overlay {
+                if isSelected, !isToday { Circle().strokeBorder(Palette.coral, lineWidth: 1.5) }
+            }
+            .opacity(dimmed ? 0.4 : 1)
     }
 
     private var shape: UnevenRoundedRectangle {
@@ -545,16 +593,11 @@ struct DayCell: View {
                     .frame(height: 10)
                     .padding(.leading, joinsBefore ? 0 : 4)
                     .padding(.trailing, joinsAfter ? 0 : 4)
-            } else if isFertile {
-                Rectangle().fill(Palette.coral)
-                    .frame(height: 2)
-                    .padding(.leading, joinsBefore ? 0 : 4)
-                    .padding(.trailing, joinsAfter ? 0 : 4)
             }
             if isOvulation {
                 Diamond()
-                    .fill(Palette.bg)
-                    .overlay(Diamond().stroke(Palette.coral, lineWidth: 1.4))
+                    .fill(Palette.marigold)
+                    .overlay(Diamond().stroke(Palette.bg, lineWidth: 1))
                     .frame(width: 12, height: 12)
             }
         }
