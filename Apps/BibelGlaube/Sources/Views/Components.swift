@@ -313,3 +313,78 @@ enum ReadingStats {
         Set(days.map { Calendar.current.startOfDay(for: $0.day) })
     }
 }
+
+/// Ein Buchrücken: oben leicht schräg, wie ein Band im Regal.
+struct SpineShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let slant = min(rect.width * 0.25, 6)
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.minY + slant))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Buchrücken-Fortschritt (Markenzeichen): wachsende Rücken, gelesene gefüllt in Indigo, offene nur umrandet.
+/// `highlight` hebt einen Rücken mit Haken hervor (der eben geschaffte Tag).
+struct BookSpines: View {
+    let completed: Set<Int>
+    let length: Int
+    var highlight: Int? = nil
+    var height: CGFloat = 80
+    var maxSpineWidth: CGFloat = 22
+
+    var body: some View {
+        let slots = Spines.slots(length: length)
+        HStack(alignment: .bottom, spacing: maxSpineWidth * 0.3) {
+            ForEach(0..<slots, id: \.self) { slot in
+                spine(slot: slot)
+                    .frame(minWidth: 6, maxWidth: maxSpineWidth)
+                    .frame(height: height * (0.4 + 0.6 * CGFloat(slot + 1) / CGFloat(slots)))
+            }
+        }
+        .frame(height: height, alignment: .bottom)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("done.ofDays", completed.filter { $0 >= 0 && $0 < length }.count, length))
+    }
+
+    @ViewBuilder
+    private func spine(slot: Int) -> some View {
+        let lineWidth: CGFloat = maxSpineWidth > 30 ? 2.5 : 1.5
+        if slot == highlight {
+            ZStack {
+                SpineShape().fill(Palette.tint)
+                SpineShape().stroke(Palette.accent, lineWidth: lineWidth)
+                VStack(spacing: 0) {
+                    band(Palette.accent).padding(.top, maxSpineWidth * 0.55)
+                    Spacer(minLength: 4)
+                    Image(systemName: "checkmark")
+                        .font(.system(size: max(10, maxSpineWidth * 0.5), weight: .bold))
+                        .foregroundStyle(Palette.accent)
+                        .padding(.bottom, maxSpineWidth * 0.5)
+                }
+            }
+        } else if Spines.isFilled(slot: slot, completed: completed, length: length) {
+            ZStack(alignment: .top) {
+                SpineShape().fill(Palette.accent)
+                band(Palette.paper).padding(.top, maxSpineWidth * 0.55)
+            }
+        } else {
+            ZStack(alignment: .top) {
+                SpineShape().stroke(Palette.accent, lineWidth: lineWidth)
+                band(Palette.accent).padding(.top, maxSpineWidth * 0.55)
+            }
+        }
+    }
+
+    /// Kleines Rückenschild (Querstrich).
+    private func band(_ color: Color) -> some View {
+        Rectangle()
+            .fill(color)
+            .frame(height: maxSpineWidth > 30 ? 3 : 2)
+            .padding(.horizontal, maxSpineWidth * 0.2)
+    }
+}

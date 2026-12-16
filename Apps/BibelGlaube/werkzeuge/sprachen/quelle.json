@@ -1090,6 +1090,91 @@
   "en": "Saved only on this iPhone · no account"
  },
  {
+  "key": "today.ofDays",
+  "de": "von %d Tagen",
+  "en": "of %d days"
+ },
+ {
+  "key": "today.daysRead",
+  "de": "%d Tage gelesen",
+  "en": "%d days read"
+ },
+ {
+  "key": "today.dayRead",
+  "de": "%d Tag gelesen",
+  "en": "%d day read"
+ },
+ {
+  "key": "today.readPart",
+  "de": "%@ lesen",
+  "en": "Read %@"
+ },
+ {
+  "key": "today.prayerList",
+  "de": "Gebetsliste · %d Anliegen",
+  "en": "Prayer list · %d requests"
+ },
+ {
+  "key": "plans.calendarSub",
+  "de": "%1$d geschafft · als Nächstes Tag %2$d · noch %3$d",
+  "en": "%1$d done · next: day %2$d · %3$d to go"
+ },
+ {
+  "key": "plans.window",
+  "de": "Tage %1$d–%2$d von %3$d",
+  "en": "Days %1$d–%2$d of %3$d"
+ },
+ {
+  "key": "plans.calm",
+  "de": "Ausgelassene Tage bleiben einfach offen und lassen sich nachholen.",
+  "en": "Missed days simply stay open, and you can catch up on them later."
+ },
+ {
+  "key": "done.headline",
+  "de": "Tag %d geschafft.",
+  "en": "Day %d done."
+ },
+ {
+  "key": "done.planHeadline",
+  "de": "Plan geschafft.",
+  "en": "Plan finished."
+ },
+ {
+  "key": "done.isRead",
+  "de": "%@ ist gelesen.",
+  "en": "You have read %@."
+ },
+ {
+  "key": "done.ofDays",
+  "de": "%1$d von %2$d Tagen gelesen",
+  "en": "%1$d of %2$d days read"
+ },
+ {
+  "key": "done.left",
+  "de": "Noch %d Tage",
+  "en": "%d days to go"
+ },
+ {
+  "key": "done.left1",
+  "de": "Noch %d Tag",
+  "en": "%d day to go"
+ },
+ {
+  "key": "done.forTomorrow",
+  "de": "Für morgen",
+  "en": "For tomorrow"
+ },
+ {
+  "key": "done.since",
+  "de": "seit dem %@",
+  "en": "since %@"
+ },
+ {
+  "key": "done.addThought",
+  "de": "Gedanken notieren",
+  "en": "Write down a thought"
+ },
+ {
   "key": "demo.note",
   "de": "Gott schickt nicht, um zu richten. Das will ich mir merken.",
   "en": "God did not send to condemn. I want to remember that."

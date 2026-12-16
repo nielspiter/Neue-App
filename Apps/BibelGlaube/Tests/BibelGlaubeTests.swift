@@ -104,6 +104,33 @@ final class BibelGlaubeTests: XCTestCase {
         }
     }
 
+    /// Buchrücken: kurze Pläne zeigen jeden Tag, lange höchstens 10 Rücken nach Anteil.
+    func testSpinesShortAndLongPlans() {
+        XCTAssertEqual(Spines.slots(length: 7), 7)
+        XCTAssertEqual(Spines.slots(length: 365), Spines.maxSlots)
+        XCTAssertTrue(Spines.isFilled(slot: 2, completed: [0, 2], length: 7))
+        XCTAssertFalse(Spines.isFilled(slot: 1, completed: [0, 2], length: 7))
+        XCTAssertFalse(Spines.isFilled(slot: 7, completed: [7], length: 7))
+        // 15 von 30 Tagen = halber Plan = 5 von 10 Rücken.
+        let half = Set(0..<15)
+        XCTAssertTrue(Spines.isFilled(slot: 4, completed: half, length: 30))
+        XCTAssertFalse(Spines.isFilled(slot: 5, completed: half, length: 30))
+        XCTAssertEqual(Spines.slot(ofDay: 4, length: 7), 4)
+        XCTAssertEqual(Spines.slot(ofDay: 29, length: 30), 9)
+        XCTAssertEqual(Spines.slot(ofDay: 364, length: 365), 9)
+        XCTAssertEqual(Spines.slot(ofDay: 0, length: 365), 0)
+    }
+
+    /// Tagesraster: kurze Pläne ganz, lange als Ausschnitt von 30 Tagen um den nächsten Tag.
+    func testPlanCalendarWindow() {
+        XCTAssertEqual(PlanCalendar.window(length: 7, current: 4), 0..<7)
+        XCTAssertEqual(PlanCalendar.window(length: 31, current: 30), 0..<31)
+        XCTAssertEqual(PlanCalendar.window(length: 365, current: 0), 0..<30)
+        XCTAssertEqual(PlanCalendar.window(length: 365, current: 45), 30..<60)
+        XCTAssertEqual(PlanCalendar.window(length: 365, current: nil), 360..<365)
+        XCTAssertEqual(PlanCalendar.window(length: 0, current: nil), 0..<0)
+    }
+
     func testFinishedPlan() {
         let p = PlanProgress(length: 3, startDate: .now, completed: [0, 1, 2])
         XCTAssertTrue(p.isFinished)

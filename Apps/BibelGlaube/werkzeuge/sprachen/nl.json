@@ -284,5 +284,22 @@
  "done.keepHint": "Een zin voor jezelf – blijft op deze iPhone",
  "done.saveClose": "Notitie bewaren en sluiten",
  "picker.goto": "Typ een tekst, bijv. Johannes 3:16",
- "picker.notFound": "Tekst niet gevonden. Voorbeeld: Psalmen 23 of Romeinen 8:28"
+ "picker.notFound": "Tekst niet gevonden. Voorbeeld: Psalmen 23 of Romeinen 8:28",
+ "today.ofDays": "van %d dagen",
+ "today.daysRead": "%d dagen gelezen",
+ "today.dayRead": "%d dag gelezen",
+ "today.readPart": "%@ lezen",
+ "today.prayerList": "Gebedslijst · %d punten",
+ "plans.calendarSub": "%1$d klaar · hierna dag %2$d · nog %3$d",
+ "plans.window": "Dagen %1$d–%2$d van %3$d",
+ "plans.calm": "Overgeslagen dagen blijven gewoon open en kun je later inhalen.",
+ "done.headline": "Dag %d klaar.",
+ "done.planHeadline": "Plan voltooid.",
+ "done.isRead": "%@ is gelezen.",
+ "done.ofDays": "%1$d van %2$d dagen gelezen",
+ "done.left": "Nog %d dagen",
+ "done.left1": "Nog %d dag",
+ "done.forTomorrow": "Voor morgen",
+ "done.since": "sinds %@",
+ "done.addThought": "Een gedachte noteren"
 }

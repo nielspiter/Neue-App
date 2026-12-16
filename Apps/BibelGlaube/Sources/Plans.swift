@@ -174,3 +174,42 @@ enum PlanLength: Int, CaseIterable, Sendable {
 extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
+
+/// Buchrücken-Fortschritt (Markenzeichen „Heute“ und „Tag geschafft“): je Plan-Tag ein Buchrücken, bei langen Plänen
+/// höchstens `maxSlots` Rücken, die gleich große Abschnitte zusammenfassen. Reine Rechnung, getestet.
+enum Spines {
+    static let maxSlots = 10
+
+    /// Wie viele Buchrücken gezeichnet werden.
+    static func slots(length: Int) -> Int { min(max(length, 1), maxSlots) }
+
+    /// Ist der Rücken `slot` gefüllt? Kurze Pläne: genau dieser Tag ist gelesen. Lange Pläne: Anteil der gelesenen Tage.
+    static func isFilled(slot: Int, completed: Set<Int>, length: Int) -> Bool {
+        guard length > 0, slot >= 0, slot < slots(length: length) else { return false }
+        if length <= maxSlots { return completed.contains(slot) }
+        let done = completed.filter { $0 >= 0 && $0 < length }.count
+        let filled = Int((Double(done) / Double(length) * Double(maxSlots)).rounded(.down))
+        return slot < filled
+    }
+
+    /// Rücken, zu dem ein Plan-Tag gehört.
+    static func slot(ofDay day: Int, length: Int) -> Int {
+        guard length > maxSlots else { return min(max(day, 0), max(length - 1, 0)) }
+        return min(maxSlots - 1, max(0, day) * maxSlots / length)
+    }
+}
+
+/// Tagesraster „Kalender je Plan“: kurze Pläne zeigen alle Tage, lange einen Ausschnitt von 30 Tagen um den
+/// nächsten offenen Tag. Reine Rechnung, getestet.
+enum PlanCalendar {
+    static let page = 30
+
+    /// Angezeigte Tage (0-basiert).
+    static func window(length: Int, current: Int?) -> Range<Int> {
+        guard length > 0 else { return 0..<0 }
+        guard length > page + 5 else { return 0..<length }
+        let focus = min(max(current ?? (length - 1), 0), length - 1)
+        let start = (focus / page) * page
+        return start..<min(length, start + page)
+    }
+}

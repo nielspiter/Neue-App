@@ -284,5 +284,22 @@
  "done.keepHint": "Uma frase para ti – fica neste iPhone",
  "done.saveClose": "Guardar nota e fechar",
  "picker.goto": "Escreve uma passagem, p. ex. João 3:16",
- "picker.notFound": "Passagem não encontrada. Exemplo: Salmos 23 ou Romanos 8:28"
+ "picker.notFound": "Passagem não encontrada. Exemplo: Salmos 23 ou Romanos 8:28",
+ "today.ofDays": "de %d dias",
+ "today.daysRead": "%d dias lidos",
+ "today.dayRead": "%d dia lido",
+ "today.readPart": "Ler %@",
+ "today.prayerList": "Lista de oração · %d pedidos",
+ "plans.calendarSub": "%1$d feitos · a seguir dia %2$d · faltam %3$d",
+ "plans.window": "Dias %1$d–%2$d de %3$d",
+ "plans.calm": "Os dias em falta ficam simplesmente em aberto e podem ser lidos depois.",
+ "done.headline": "Dia %d concluído.",
+ "done.planHeadline": "Plano concluído.",
+ "done.isRead": "%@ está lido.",
+ "done.ofDays": "%1$d de %2$d dias lidos",
+ "done.left": "Faltam %d dias",
+ "done.left1": "Falta %d dia",
+ "done.forTomorrow": "Para amanhã",
+ "done.since": "desde %@",
+ "done.addThought": "Anotar um pensamento"
 }

@@ -13,6 +13,10 @@ Schlüssel `v2/schluessel-v2.json`, Auftrag `v2/design-bibel-2-auftrag.md`.
 | 5 Pläne | Heute fällig/lesen | **Kalender je Plan** (4,40) | ausstehend |
 | 6 Tag geschafft | Stiller Abschluss | **Astra X „Die fünfte Pfeife“** (4,80) | ausstehend |
 | 7 Ich | Suchen und nach Buch | **Suchen und nach Buch** (4,50) | ausstehend |
+
+Umgesetzt 16.12. (Konto 1) vorläufig nach Claude-Urteil, weil Astra nicht erreichbar ist (OpenAI-Guthaben leer, Lauf 49783731176); nach Astra-Urteil Runde 2.
+(Betrifft 1 Heute → „Das offene Tagesblatt“, 5 Pläne → „Kalender je Plan“, 6 Tag geschafft → „Die fünfte Pfeife“.)
+
 Alle Sieger bestehen die Blindfragen (leicht ja / menschlich / keine Kopie). Gesamt: ja, wenn EINE Menüleiste (Lesebändchen) überall und
 nur feine Linien. Restrisiko Struktur: 5 Plätze wie YouVersion → 4 Plätze empfohlen („Entdecken“ auflösen).
 Querschnitt: Nebentexte ≥ 13 pt (umgesetzt: keine `.caption` mehr), Gold/Orange als zweiter Akzent streichen (nur Serie/Markierfarbe),

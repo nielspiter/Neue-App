@@ -121,6 +121,20 @@ Runde 2 (Stellungnahme + Astra-Erwiderung, höchstens 3); Ergebnis bauen; CI-Erg
    – Kombination mit keiner anderen Zeile gleich (geprüft gegen cznay1). Wartet auf Eintrag.
 5. Leitbild am echten iPhone abgleichen (Video-Auftrag unten).
 
+## Stand 16.12.2026 (Konto 1)
+- Drei Bildschirme vorläufig nach dem Claude-Blindtest v2 umgebaut (Astra nicht erreichbar: OpenAI-Guthaben leer, Lauf 49783731176;
+  nach Astra-Urteil Runde 2). Funktionen und Abläufe unverändert, nicht durch Compiler geprüft (CI steht aus).
+  - Heute (`TodayView`) → „Das offene Tagesblatt“: große Tageszahl, Serie nur leise als Text, Tagesvers links in Literata mit
+    Stellen-Link, Leseplan mit Buchrücken-Fortschritt (`BookSpines`), Kapitel weiter abhakbar, Hauptknopf „Psalm 24 lesen →“
+    für das nächste offene Kapitel, Gebete nur als Zeile „Gebetsliste · n Anliegen“.
+  - Pläne (`PlansView`) → „Kalender je Plan“: Plan-Auswahl oben (Indigo), Tagesraster (lange Pläne als 30-Tage-Ausschnitt,
+    `PlanCalendar`), Karte „Heute lesen“ mit „Tag n lesen“, ruhiger Rückstand (Plan verschieben / Nachlesen), weitere fällige
+    Pläne, neue Pläne nach Länge.
+  - Tag geschafft (`DayDoneView` in PlansView.swift) → „Die fünfte Pfeife“: Schlagzeile, große Buchrücken mit Haken am
+    geschafften Tag, „n von m Tagen gelesen · Noch k Tage“, Vers in Literata, Serie klein mit „seit dem …“, „Für morgen“,
+    Erinnerung, Notiz freiwillig hinter „Gedanken notieren“, Hauptknopf „Fertig“.
+- Neue Logik `Spines` und `PlanCalendar` (Plans.swift) mit Tests; 17 neue Texte in allen 8 Sprachen.
+
 ## Video-Auftrag (für docs/leitbild/videos/auftraege.md auf cznay1, Ablage docs/leitbild/videos/BibelGlaube/)
 Bitte je Video: Menüleiste (deutsche Namen), Startseite, Lesen (Tipps), Vers-Leiste, Leseplan starten/abhaken/aufholen, Suche, Profil.
 1. YouVersion Bible App Walkthrough – https://www.youtube.com/watch?v=DuCuAUQS6MU
