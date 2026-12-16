@@ -127,7 +127,7 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   Sektoren der guten Windrichtungen + Witterungspfeil) ersetzt auf „Ansitz“ Randstreifen + Etikett (nur noch farbiges Wort) und den Ampelpunkt in der Sitz-Reihe der Karte.
 
 - 16.12. ~12:45 Wien (Konto 1, **Besitzer ab 16.12. 11:00**): Prüflauf 49482561789 (Stand b0deb287) hatte **gebaut**; nur `testBackupRoundTrip`
-  stürzte ab (ModelContainer wurde freigegeben, nur `.mainContext` gehalten) → behoben (361c5ceb), neuer Prüflauf 49788520189 läuft.
+  stürzte ab (ModelContainer wurde freigegeben, nur `.mainContext` gehalten) → behoben (361c5ceb), **Prüflauf 49788520189 vollständig grün** (Bau, 8 Tests, Kern-Tests).
   Astra weiter ohne Guthaben (Lauf 49783731176 heute 11:15: HTTP 429 insufficient_quota) → Blindtest Runde 2 vorerst nur mit Claude-Prüfer.
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
