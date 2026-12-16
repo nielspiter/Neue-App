@@ -1,7 +1,7 @@
 {
  "id": "zutatenklar",
  "leitbild": "Yuka",
- "stand": "Listinta (Zutatenklar) im leichten Grundstil, auf TestFlight. 16.12.: Konto 1 wieder Besitzer; Fehler in der Zählleiste behoben, Prüflauf läuft. Astra-Blindtest wartet auf Guthaben.",
+ "stand": "Listinta im leichten Grundstil. 16.12.: Zählleisten-Fehler behoben (grün, Fotos neu), Lexikon umgestellt; TestFlight-Upload läuft (zwei Versuche in der Mac-Warteschlange abgebrochen). Astra ohne Guthaben.",
  "stand_datum": "2026-12-16",
  "ampel": "gruen",
  "fortschritt": 68,
@@ -469,10 +469,21 @@
    "nr": 25.7,
    "phase": "Test",
    "titel": "Zählleiste im Verlauf: kein Umbruch mitten im Wort (aus Bildschirmfotos 15.12.)",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "Prüflauf grün (49787513773), Bildschirmfoto bestätigt: Wörter stehen ganz.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/Sources/Views/ShelfView.swift",
+   "stunden": 0.3,
+   "stunden_ist": 0.4
+  },
+  {
+   "nr": 25.8,
+   "phase": "Test",
+   "titel": "Lexikon im Grundstil „Leicht“",
    "status": "läuft",
    "datum": "2026-12-16",
-   "ergebnis": "Code geändert, Prüflauf läuft",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/Sources/Views/ShelfView.swift",
+   "ergebnis": "Code geändert; wird mit dem TestFlight-Lauf übersetzt",
+   "link": "",
    "stunden": 0.3
   },
   {
