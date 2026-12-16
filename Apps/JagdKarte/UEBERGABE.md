@@ -138,7 +138,7 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   nicht bestanden (7/10, „KI“ knapp)**, Plan Runde 3 in `entwuerfe/v5/blindtest.md`. Strecke: Altersklasse nicht doppelt, Teilen-Leiste frei vom Plus.
 
 - 16.12. ~22:30 Wien (Konto 1): Runde 3 Nr. 5 (Texte) und Nr. 3 (Strecke-Zählfelder) umgesetzt, nicht kompiliert; Prüflauf 49900013121 (f983a5c3):
-  App-Bau abgebrochen (kein macOS-Rechner), Kern-Tests grün → morgen neu starten. Offen aus Runde 3: Nr. 1 Wind-Scheibe groß, 2 Abschuss-Kopf, 4 Ich, 6 Kleinfehler.
+  App-Bau abgebrochen (kein macOS-Rechner), Kern-Tests grün → neu gestartet 17.12.: **Prüflauf 49934081926 (9c24681d) vollständig grün** (inkl. Nr. 2 Abschuss-Kopf, Nr. 4 Ich). Offen aus Runde 3: Nr. 1 Wind-Scheibe groß, Nr. 6 Kleinfehler; danach v6-Bilder + Blindtest Runde 3.
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
