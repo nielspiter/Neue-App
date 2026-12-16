@@ -1,0 +1,739 @@
+# Wortlaut: App-Store-Texte in 8 Sprachen (ENTWURF, nicht eingetragen)
+
+**Stand:** 16.12.2026. Nichts davon ist in App Store Connect eingetragen oder eingereicht. Einreichen nur nach der
+Freigaberegel der Messlatte und mit dem Ja von Niels.
+
+**Grundlage (nur was die App wirklich kann):** `Apps/Wortlaut/APP.md`, `SOLL.md`, `UEBERGABE.md`, `Sources/Recipe.swift`
+(Bezahlseite, Abos), `Sources/Views/*.swift`, `Sources/Export.swift`, `Sources/Summary.swift`, `Sources/Recorder.swift`,
+`Sources/L10n.swift`, `Resources/de.lproj/Localizable.strings`, `Resources/PrivacyInfo.xcprivacy`, `project.yml`.
+
+## Platzhalter und Regeln
+
+- `{APPNAME}`: Arbeitsname „Wortlaut“, geplanter internationaler Name „Fonotinta“ (Markenprüfung offen). Der Name steht
+  nicht in Untertitel und Stichwörtern, damit die Texte für jeden Namen passen. Ein Name darf höchstens 30 Zeichen haben.
+- `{PREIS_MONAT}`, `{PREIS_JAHR}`: Preise offen (Handbuch Teil E). Apple zeigt die echten Preise ohnehin auf der Seite an.
+- Gezählt mit Python `len` (Unicode-Zeichen), Stichwörter zusätzlich in Bytes (UTF-8). „Schlimmster Fall“ = `{APPNAME}`
+  durch einen Namen mit 30 Zeichen ersetzt. Preis-Platzhalter sind länger als jeder echte Preis und zählen schon mit.
+- Grenzen: Name 30, Untertitel 30, Werbetext 170, Beschreibung 4000, Stichwörter 100 (mit Kommas, ohne Leerzeichen danach).
+- Keine Superlative, keine fremden App-Namen, keine Prozentangaben zur Genauigkeit, keine „KI“-Werbewörter. Die
+  Zusammenfassung wird ehrlich als „nur auf iPhones mit Apple Intelligence ab iOS 26“ beschrieben.
+- Anrede: Sie (DE), vous (FR), usted (ES), Lei (IT), neutral ohne Anrede (PT-PT, PL), u (NL), EN neutral.
+- Stichwörter wiederholen kein Wort aus dem Untertitel (vom Skript geprüft). Den App-Namen und die Kategorie
+  durchsucht Apple ohnehin.
+- Sprachen in App Store Connect: Deutsch, Englisch (UK) und Englisch (USA) mit demselben englischen Text, Französisch,
+  Spanisch (Spanien), Italienisch, Portugiesisch (Portugal), Niederländisch, Polnisch.
+
+## Was die Texte behaupten, und wo es im Code steht
+
+| Aussage | Beleg |
+| --- | --- |
+| Abschrift nur auf dem Gerät, kein Senden bei fehlender Sprache (dann nur Ton) | `Recorder.swift` (`requiresOnDeviceRecognition`), Text `rec.noTranscript`, `data.speech.body` |
+| Kein Konto, kein Server, nichts übertragen, keine Analyse | `PrivacyInfo.xcprivacy` (leer), kein `URLSession` in `Apps/Wortlaut/Sources`; Kern-`AnalysisClient` wird angelegt, aber nur von `ScanFlow` benutzt, den Wortlaut nicht zeigt; kein Proxy-Rezept |
+| Aufnahme läuft bei gesperrtem Bildschirm | `project.yml` `UIBackgroundModes: [audio]`, APP.md (Dateischutz `completeUnlessOpen`) |
+| Markieren beim Aufnehmen und später | `RecordView` (`rec.mark`), `TranscriptView` (`transcript.mark`, Reiter „Markiert“) |
+| Gespielter Absatz hervorgehoben, Tipp spielt ab Stelle, Tempo, 15 s | `TranscriptView.swift` Z. 189 ff. (`isCurrent`), `transcript.playFrom`, `player.rate`, `player.back/forward` |
+| Sprecher von Hand, auch für alle Absätze | `SpeakerPicker`, `speaker.everywhere`; keine automatische Stimmen-Erkennung behauptet |
+| Text korrigieren, Ordner | `transcript.edit`, `FoldersView` |
+| Volltextsuche mit Satz und Zeit, Sprung an die Stelle | `SearchView.swift`, `search.tapHint`, `search.play` |
+| Teilen: Text, PDF, SRT, M4A, Sprecher/Zeitmarken ein/aus | `Export.swift` (`pdf, txt, srt, audio`), `me.export.speakers/timestamps` |
+| Zusammenfassung nur iOS 26 + Apple Intelligence, auf dem Gerät | `Summary.swift` (`FoundationModels`, `SystemLanguageModel.default.availability`), `summary.unavailable.body` |
+| 8 App-Sprachen, in der App umschaltbar | `L10n.swift` `codes`, `ProfileView` „Sprache der App“ |
+| Erkennung: de-DE/AT/CH, en-GB/US, fr, es, it, pt-PT, nl, pl, tr | `ProfileView.languages`; Hinweis, wenn die Sprache nicht auf dem Gerät geht |
+| Gratis: 3 neue Gespräche/Woche, beliebig lang, Lesen, Suche, Teilen Text + Ton, 2 Ordner | `Allowance.freePerWeek`, `paywall.freeNote`, `TranscriptView.share`, `FoldersView` Z. 134 |
+| Plus: unbegrenzt, Ordner, PDF + SRT, Zusammenfassung | `Recipe.swift` `paywall`, `TranscriptView.makeSummary` |
+| Abo Monat + Jahr, 7 Tage gratis, kein Wochenabo | `Recipe.swift` `SubscriptionConfig` |
+| Hinweis „alle fragen“ | Einstieg `q.consent.*`, Zeile `rec.consentAsk`, Schalter `me.consent` |
+| Alles löschen, Datenblatt | `ProfileView` (`me.delete`, `me.datasheet`) |
+
+Bewusst **nicht** behauptet: Live-Aktivität, Widget, Kurzbefehl (APP.md „Offen“), automatische Sprechertrennung,
+Telefonate aufnehmen, Genauigkeit, Wort-für-Wort-Markierung (die App hebt den Absatz hervor).
+
+**Vor dem Eintragen prüfen:** In App Store Connect muss der 7-Tage-Gratis-Test bei **beiden** Abos als Einführungsangebot
+angelegt sein, sonst den Satz „die ersten 7 Tage gratis“ anpassen.
+
+## Übersicht der Längen
+
+Format: Zeichen (schlimmster Fall mit 30 Zeichen langem Namen) / Grenze.
+
+| Sprache | Untertitel | Werbetext | Beschreibung | Stichwörter (Zeichen / Bytes) | Neu in dieser Version |
+| --- | --- | --- | --- | --- | --- |
+| de | 29/30 | 136/170 | 3117 (3243)/4000 | 97/100 · 98 B | 190 (211)/4000 |
+| en | 29/30 | 133/170 | 3107 (3233)/4000 | 99/100 · 99 B | 188 (209)/4000 |
+| fr | 30/30 | 155/170 | 3575 (3701)/4000 | 96/100 · 98 B | 200 (221)/4000 |
+| es | 28/30 | 139/170 | 3268 (3394)/4000 | 95/100 · 99 B | 173 (194)/4000 |
+| it | 27/30 | 158/170 | 3385 (3511)/4000 | 97/100 · 97 B | 190 (211)/4000 |
+| pt | 29/30 | 131/170 | 3225 (3351)/4000 | 94/100 · 96 B | 163 (184)/4000 |
+| nl | 29/30 | 129/170 | 3137 (3263)/4000 | 94/100 · 94 B | 172 (193)/4000 |
+| pl | 29/30 | 152/170 | 3306 (3432)/4000 | 94/100 · 97 B | 167 (188)/4000 |
+
+Name (alle Sprachen): `{APPNAME}`; „Wortlaut“ 8/30, „Fonotinta“ 9/30.
+
+---
+
+## Deutsch (de-DE)
+
+### Untertitel (29/30 Zeichen)
+
+```text
+Mitschrift nur auf dem iPhone
+```
+
+### Werbetext (136/170 Zeichen)
+
+```text
+Gespräch aufnehmen, sofort mitlesen, später durchsuchen und teilen. Ton und Abschrift bleiben auf Ihrem iPhone: kein Konto, keine Cloud.
+```
+
+### Stichwörter (97/100 Zeichen, 98 Bytes)
+
+```text
+transkription,aufnahme,diktiergerät,protokoll,besprechung,vorlesung,arzttermin,notizen,untertitel
+```
+
+### Neu in dieser Version (190/4000 Zeichen, schlimmster Fall 211)
+
+```text
+Die erste Version von {APPNAME}: Gespräche aufnehmen, auf dem iPhone abschreiben lassen, durchsuchen und als Text, PDF, Untertitel oder Ton teilen. Ton und Abschrift bleiben auf Ihrem Gerät.
+```
+
+### Beschreibung (3117/4000 Zeichen, schlimmster Fall 3243)
+
+```text
+{APPNAME} nimmt Gespräche auf und schreibt sie mit, direkt auf Ihrem iPhone. Ton und Abschrift verlassen das Gerät nicht: kein Konto, keine Cloud, kein Server.
+
+Für Arzttermine, Elterngespräche, Behördentermine, Kundentermine, Besprechungen und Vorlesungen. Überall dort, wo Sie lieber zuhören als mitschreiben.
+
+AUFNEHMEN UND MITLESEN
+• Ein Tipp startet die Aufnahme, der Text erscheint schon während des Gesprächs.
+• Wichtige Stellen markieren Sie mit einem Tipp. Pause und Weiter jederzeit.
+• Die Aufnahme läuft auch bei gesperrtem Bildschirm weiter.
+
+NACHLESEN UND ORDNEN
+• Text und Ton gehören zusammen: Der gerade gespielte Absatz wird hervorgehoben, ein Tipp auf einen Absatz spielt ab dieser Stelle.
+• Tempo einstellen, 15 Sekunden vor oder zurück.
+• Sprecher von Hand zuweisen, für einen Absatz oder für alle Absätze dieser Person.
+• Erkennungsfehler direkt im Text korrigieren.
+• Gespräche in Ordnern ablegen.
+
+WIEDERFINDEN
+Die Suche geht durch alle Abschriften auf Ihrem iPhone und zeigt jeden Treffer mit Satz und Zeitpunkt im Gespräch. Ein Tipp führt genau an diese Stelle.
+
+TEILEN
+Als Text, PDF, Untertitel (SRT) oder Tondatei (M4A), wahlweise mit Sprechern und Zeitmarken. Eine Datei verlässt das iPhone nur, wenn Sie selbst auf „Teilen“ tippen.
+
+ZUSAMMENFASSUNG AUF DEM GERÄT
+Auf iPhones mit Apple Intelligence ab iOS 26 fasst {APPNAME} ein Gespräch mit Apples Sprachmodell auf dem Gerät zusammen. Auf anderen iPhones gibt es diese Funktion nicht; dort helfen Ihre markierten Stellen.
+
+PRIVATSPHÄRE
+• Abgeschrieben wird mit der Spracherkennung Ihres iPhones im Modus „nur auf dem Gerät“. Ist eine Sprache dafür nicht geladen, nimmt {APPNAME} nur den Ton auf, statt ihn ins Internet zu schicken.
+• Keine Werbung, keine Analyse-Werkzeuge. Das Datenblatt in der App zeigt, was gespeichert ist.
+• Alle Gespräche lassen sich jederzeit vom iPhone löschen.
+
+SPRACHEN
+• App: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch und Polnisch, in der App umschaltbar.
+• Erkennung: Deutsch (Deutschland, Österreich, Schweiz), Englisch (UK, USA), Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch und Türkisch, sofern Ihr iPhone die Sprache ohne Internet erkennen kann.
+
+GRATIS UND {APPNAME} PLUS
+Gratis: 3 neue Gespräche pro Woche, beliebig lang, mit Lesen, Suche, Teilen als Text und Ton und 2 eigenen Ordnern.
+{APPNAME} Plus: unbegrenzt viele Gespräche und Ordner, Teilen als PDF und Untertitel, Zusammenfassung (wo das iPhone sie kann). Monatlich {PREIS_MONAT} oder jährlich {PREIS_JAHR}, die ersten 7 Tage gratis.
+
+Die Zahlung erfolgt über Ihre Apple-ID. Das Abo verlängert sich automatisch, wenn es nicht spätestens 24 Stunden vor Ende des Zeitraums gekündigt wird. Kündigen können Sie jederzeit in den Einstellungen Ihrer Apple-ID, auch während der Gratis-Tage.
+
+BITTE VORHER FRAGEN
+Nehmen Sie ein Gespräch nur auf, wenn alle Beteiligten einverstanden sind. {APPNAME} erinnert Sie daran.
+
+Datenschutz: https://nielspiter.github.io/Neue-App/wortlaut/privacy.html
+Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
+
+---
+
+## Englisch (en-GB und en-US)
+
+### Untertitel (29/30 Zeichen)
+
+```text
+Private on-device transcripts
+```
+
+### Werbetext (133/170 Zeichen)
+
+```text
+Record a conversation, read along as it happens, search and share it later. Audio and text stay on your iPhone: no account, no cloud.
+```
+
+### Stichwörter (99/100 Zeichen, 99 Bytes)
+
+```text
+recorder,transcribe,meeting notes,lecture,interview,voice memo,speech to text,subtitles,srt,offline
+```
+
+### Neu in dieser Version (188/4000 Zeichen, schlimmster Fall 209)
+
+```text
+The first version of {APPNAME}: record conversations, have them transcribed on your iPhone, search them and share them as text, PDF, subtitles or audio. Audio and text stay on your device.
+```
+
+### Beschreibung (3107/4000 Zeichen, schlimmster Fall 3233)
+
+```text
+{APPNAME} records conversations and writes them down, right on your iPhone. Neither the audio nor the transcript leaves the device: no account, no cloud, no server.
+
+Made for doctor's appointments, parent–teacher meetings, appointments with public offices, client meetings, team meetings and lectures. Wherever you would rather listen than take notes.
+
+RECORD AND READ ALONG
+• One tap starts recording, and the text appears while the conversation is still going.
+• Mark important moments with a tap. Pause and resume at any time.
+• Recording continues while the screen is locked.
+
+REVIEW AND ORGANIZE
+• Text and audio stay in step: the paragraph being played is highlighted, and tapping a paragraph plays from that point.
+• Adjust the playback speed, skip 15 seconds forward or back.
+• Assign speakers by hand, for one paragraph or for every paragraph by that person.
+• Correct recognition errors directly in the text.
+• File conversations in folders.
+
+FIND IT AGAIN
+Search looks through every transcript on your iPhone and shows each match with its sentence and its time in the conversation. One tap takes you to that exact spot.
+
+SHARE
+As text, PDF, subtitles (SRT) or an audio file (M4A), with or without speaker names and timestamps. A file only leaves your iPhone when you tap "Share" yourself.
+
+ON-DEVICE SUMMARY
+On iPhones with Apple Intelligence running iOS 26 or later, {APPNAME} can summarize a conversation using Apple's on-device language model. On other iPhones this feature is not available; your marked moments help you find what matters instead.
+
+PRIVACY
+• Transcription uses your iPhone's speech recognition in on-device-only mode. If a language is not available for that, {APPNAME} records the audio only rather than sending it over the internet.
+• No ads, no analytics tools. The data sheet in the app shows what is stored.
+• You can delete all conversations from your iPhone at any time.
+
+LANGUAGES
+• App: English, German, French, Spanish, Italian, Portuguese, Dutch and Polish, switchable within the app.
+• Recognition: English (UK, US), German (Germany, Austria, Switzerland), French, Spanish, Italian, Portuguese, Dutch, Polish and Turkish, provided your iPhone can recognize the language without an internet connection.
+
+FREE AND {APPNAME} PLUS
+Free: 3 new conversations per week, any length, with reading, search, sharing as text and audio, and 2 folders of your own.
+{APPNAME} Plus: unlimited conversations and folders, sharing as PDF and subtitles, and the summary (where your iPhone supports it). {PREIS_MONAT} per month or {PREIS_JAHR} per year, with the first 7 days free.
+
+Payment is charged to your Apple ID. The subscription renews automatically unless it is cancelled at least 24 hours before the end of the current period. You can cancel at any time in your Apple ID settings, including during the free days.
+
+PLEASE ASK FIRST
+Only record a conversation if everyone taking part agrees. {APPNAME} reminds you to ask.
+
+Privacy policy: https://nielspiter.github.io/Neue-App/wortlaut/privacy.html
+Terms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
+
+---
+
+## Französisch (fr-FR)
+
+### Untertitel (30/30 Zeichen)
+
+```text
+Transcrire en privé sur iPhone
+```
+
+### Werbetext (155/170 Zeichen)
+
+```text
+Enregistrez une conversation, lisez-la en direct, retrouvez-la et partagez-la plus tard. Le son et le texte restent sur votre iPhone : ni compte, ni cloud.
+```
+
+### Stichwörter (96/100 Zeichen, 98 Bytes)
+
+```text
+enregistreur,dictaphone,réunion,cours,entretien,compte rendu,notes,sous-titres,srt,médecin,audio
+```
+
+### Neu in dieser Version (200/4000 Zeichen, schlimmster Fall 221)
+
+```text
+Première version de {APPNAME} : enregistrez vos conversations, faites-les transcrire sur votre iPhone, retrouvez-les et partagez-les en texte, PDF, sous-titres ou audio. Tout reste sur votre appareil.
+```
+
+### Beschreibung (3575/4000 Zeichen, schlimmster Fall 3701)
+
+```text
+{APPNAME} enregistre vos conversations et les transcrit, directement sur votre iPhone. Ni le son ni le texte ne quittent l'appareil : ni compte, ni cloud, ni serveur.
+
+Pour les rendez-vous médicaux, les réunions parents-professeurs, les démarches administratives, les rendez-vous clients, les réunions d'équipe et les cours. Partout où vous préférez écouter plutôt que prendre des notes.
+
+ENREGISTRER ET LIRE EN DIRECT
+• Un geste lance l'enregistrement, et le texte s'affiche pendant la conversation.
+• Marquez les passages importants d'un simple toucher. Pause et reprise à tout moment.
+• L'enregistrement continue lorsque l'écran est verrouillé.
+
+RELIRE ET CLASSER
+• Le texte suit le son : le paragraphe en cours de lecture est mis en évidence, et un toucher sur un paragraphe lance la lecture à cet endroit.
+• Réglez la vitesse de lecture, avancez ou reculez de 15 secondes.
+• Attribuez les intervenants vous-même, pour un paragraphe ou pour tous ceux d'une même personne.
+• Corrigez les erreurs de reconnaissance directement dans le texte.
+• Rangez vos conversations dans des dossiers.
+
+RETROUVER
+La recherche parcourt toutes les transcriptions de votre iPhone et affiche chaque résultat avec sa phrase et son moment dans la conversation. Un toucher vous y conduit directement.
+
+PARTAGER
+En texte, PDF, sous-titres (SRT) ou fichier audio (M4A), avec ou sans intervenants et horodatage. Un fichier ne quitte votre iPhone que si vous touchez vous-même « Partager ».
+
+RÉSUMÉ SUR L'APPAREIL
+Sur les iPhone compatibles avec Apple Intelligence et dotés d'iOS 26 ou version ultérieure, {APPNAME} résume une conversation grâce au modèle de langage d'Apple intégré à l'appareil. Sur les autres iPhone, cette fonction n'est pas disponible ; vos passages marqués vous aident alors à retrouver l'essentiel.
+
+CONFIDENTIALITÉ
+• La transcription utilise la reconnaissance vocale de votre iPhone en mode « sur l'appareil uniquement ». Si une langue n'est pas disponible dans ce mode, {APPNAME} enregistre seulement le son au lieu de l'envoyer sur Internet.
+• Pas de publicité, pas d'outils d'analyse. La fiche de données dans l'app indique ce qui est enregistré.
+• Vous pouvez supprimer toutes vos conversations de l'iPhone à tout moment.
+
+LANGUES
+• App : français, allemand, anglais, espagnol, italien, portugais, néerlandais et polonais, à choisir dans l'app.
+• Reconnaissance : français, allemand (Allemagne, Autriche, Suisse), anglais (Royaume-Uni, États-Unis), espagnol, italien, portugais, néerlandais, polonais et turc, à condition que votre iPhone puisse reconnaître la langue sans connexion Internet.
+
+GRATUIT ET {APPNAME} PLUS
+Gratuit : 3 nouvelles conversations par semaine, sans limite de durée, avec lecture, recherche, partage en texte et en audio, et 2 dossiers personnels.
+{APPNAME} Plus : conversations et dossiers illimités, partage en PDF et en sous-titres, résumé (si votre iPhone le permet). {PREIS_MONAT} par mois ou {PREIS_JAHR} par an, les 7 premiers jours offerts.
+
+Le paiement est débité sur votre identifiant Apple. L'abonnement se renouvelle automatiquement s'il n'est pas résilié au moins 24 heures avant la fin de la période en cours. Vous pouvez le résilier à tout moment dans les réglages de votre identifiant Apple, y compris pendant les jours gratuits.
+
+DEMANDEZ D'ABORD
+N'enregistrez une conversation qu'avec l'accord de toutes les personnes présentes. {APPNAME} vous le rappelle.
+
+Confidentialité : https://nielspiter.github.io/Neue-App/wortlaut/privacy.html
+Conditions d'utilisation : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
+
+---
+
+## Spanisch (es-ES)
+
+### Untertitel (28/30 Zeichen)
+
+```text
+Transcripción solo en iPhone
+```
+
+### Werbetext (139/170 Zeichen)
+
+```text
+Grabe una conversación, léala en directo, búsquela y compártala después. El audio y el texto se quedan en su iPhone: sin cuenta y sin nube.
+```
+
+### Stichwörter (95/100 Zeichen, 99 Bytes)
+
+```text
+grabadora,dictáfono,reunión,clase,entrevista,acta,notas,subtítulos,srt,médico,voz a texto,audio
+```
+
+### Neu in dieser Version (173/4000 Zeichen, schlimmster Fall 194)
+
+```text
+Primera versión de {APPNAME}: grabe conversaciones, transcríbalas en su iPhone, búsquelas y compártalas como texto, PDF, subtítulos o audio. Todo se queda en su dispositivo.
+```
+
+### Beschreibung (3268/4000 Zeichen, schlimmster Fall 3394)
+
+```text
+{APPNAME} graba conversaciones y las transcribe directamente en su iPhone. Ni el audio ni el texto salen del dispositivo: sin cuenta, sin nube, sin servidor.
+
+Para citas médicas, tutorías escolares, trámites, reuniones con clientes, reuniones de equipo y clases. Siempre que prefiera escuchar en lugar de tomar notas.
+
+GRABAR Y LEER EN DIRECTO
+• Un toque inicia la grabación y el texto aparece mientras la conversación sigue.
+• Marque los momentos importantes con un toque. Pausa y reanudación en cualquier momento.
+• La grabación continúa con la pantalla bloqueada.
+
+REPASAR Y ORDENAR
+• Texto y audio van a la par: el párrafo que se reproduce aparece resaltado y, al tocar un párrafo, la reproducción empieza ahí.
+• Ajuste la velocidad, avance o retroceda 15 segundos.
+• Asigne los interlocutores a mano, para un párrafo o para todos los de esa persona.
+• Corrija errores de reconocimiento directamente en el texto.
+• Guarde las conversaciones en carpetas.
+
+ENCONTRAR
+La búsqueda recorre todas las transcripciones de su iPhone y muestra cada resultado con su frase y su momento en la conversación. Un toque le lleva justo a ese punto.
+
+COMPARTIR
+Como texto, PDF, subtítulos (SRT) o archivo de audio (M4A), con o sin interlocutores y marcas de tiempo. Un archivo solo sale de su iPhone cuando usted toca «Compartir».
+
+RESUMEN EN EL DISPOSITIVO
+En los iPhone compatibles con Apple Intelligence y con iOS 26 o posterior, {APPNAME} resume una conversación con el modelo de lenguaje de Apple en el propio dispositivo. En otros iPhone esta función no está disponible; ahí le ayudan sus momentos marcados.
+
+PRIVACIDAD
+• La transcripción usa el reconocimiento de voz de su iPhone en modo «solo en el dispositivo». Si un idioma no está disponible en ese modo, {APPNAME} graba solo el audio en lugar de enviarlo por internet.
+• Sin publicidad y sin herramientas de análisis. La ficha de datos de la app muestra qué se guarda.
+• Puede borrar todas las conversaciones del iPhone en cualquier momento.
+
+IDIOMAS
+• App: español, alemán, inglés, francés, italiano, portugués, neerlandés y polaco, con cambio de idioma dentro de la app.
+• Reconocimiento: español, alemán (Alemania, Austria, Suiza), inglés (Reino Unido, EE. UU.), francés, italiano, portugués, neerlandés, polaco y turco, siempre que su iPhone pueda reconocer el idioma sin conexión a internet.
+
+GRATIS Y {APPNAME} PLUS
+Gratis: 3 conversaciones nuevas por semana, de cualquier duración, con lectura, búsqueda, opción de compartir como texto y audio, y 2 carpetas propias.
+{APPNAME} Plus: conversaciones y carpetas ilimitadas, opción de compartir como PDF y subtítulos, y resumen (si su iPhone lo admite). {PREIS_MONAT} al mes o {PREIS_JAHR} al año, con los 7 primeros días gratis.
+
+El pago se carga a su Apple ID. La suscripción se renueva automáticamente salvo que se cancele al menos 24 horas antes del final del periodo actual. Puede cancelarla en cualquier momento en los ajustes de su Apple ID, también durante los días gratuitos.
+
+PREGUNTE ANTES
+Grabe una conversación solo si todas las personas participantes están de acuerdo. {APPNAME} se lo recuerda.
+
+Privacidad: https://nielspiter.github.io/Neue-App/wortlaut/privacy.html
+Condiciones de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
+
+---
+
+## Italienisch (it)
+
+### Untertitel (27/30 Zeichen)
+
+```text
+Trascrizioni solo su iPhone
+```
+
+### Werbetext (158/170 Zeichen)
+
+```text
+Registri una conversazione, la legga in tempo reale, la ritrovi e la condivida in seguito. Audio e testo restano sul Suo iPhone: niente account, niente cloud.
+```
+
+### Stichwörter (97/100 Zeichen, 97 Bytes)
+
+```text
+registratore,dittafono,riunione,lezione,intervista,verbale,appunti,sottotitoli,srt,medico,offline
+```
+
+### Neu in dieser Version (190/4000 Zeichen, schlimmster Fall 211)
+
+```text
+Prima versione di {APPNAME}: registri conversazioni, le trascriva sull'iPhone, le ritrovi con la ricerca e le condivida come testo, PDF, sottotitoli o audio. Tutto resta sul Suo dispositivo.
+```
+
+### Beschreibung (3385/4000 Zeichen, schlimmster Fall 3511)
+
+```text
+{APPNAME} registra le conversazioni e le trascrive direttamente sul Suo iPhone. Né l'audio né il testo lasciano il dispositivo: niente account, niente cloud, nessun server.
+
+Per visite mediche, colloqui con gli insegnanti, pratiche in ufficio, incontri con i clienti, riunioni di lavoro e lezioni. Ovunque preferisca ascoltare anziché prendere appunti.
+
+REGISTRARE E LEGGERE IN TEMPO REALE
+• Un tocco avvia la registrazione e il testo compare mentre la conversazione è ancora in corso.
+• Segni i passaggi importanti con un tocco. Pausa e ripresa in qualsiasi momento.
+• La registrazione continua anche a schermo bloccato.
+
+RILEGGERE E ORDINARE
+• Testo e audio procedono insieme: il paragrafo in riproduzione viene evidenziato e un tocco su un paragrafo avvia l'ascolto da quel punto.
+• Regoli la velocità, vada avanti o indietro di 15 secondi.
+• Assegni gli interlocutori a mano, per un paragrafo o per tutti quelli della stessa persona.
+• Corregga gli errori di riconoscimento direttamente nel testo.
+• Archivi le conversazioni in cartelle.
+
+RITROVARE
+La ricerca scorre tutte le trascrizioni sul Suo iPhone e mostra ogni risultato con la frase e il momento della conversazione. Un tocco La porta esattamente a quel punto.
+
+CONDIVIDERE
+Come testo, PDF, sottotitoli (SRT) o file audio (M4A), con o senza interlocutori e indicazioni di tempo. Un file lascia l'iPhone solo quando è Lei a toccare «Condividi».
+
+RIASSUNTO SUL DISPOSITIVO
+Sugli iPhone compatibili con Apple Intelligence e con iOS 26 o versioni successive, {APPNAME} riassume una conversazione con il modello linguistico di Apple direttamente sul dispositivo. Sugli altri iPhone questa funzione non è disponibile; lì l'aiutano i passaggi che ha segnato.
+
+PRIVACY
+• La trascrizione usa il riconoscimento vocale dell'iPhone in modalità «solo sul dispositivo». Se una lingua non è disponibile in questa modalità, {APPNAME} registra soltanto l'audio invece di inviarlo su Internet.
+• Nessuna pubblicità, nessuno strumento di analisi. La scheda dati nell'app mostra che cosa viene salvato.
+• Può eliminare tutte le conversazioni dall'iPhone in qualsiasi momento.
+
+LINGUE
+• App: italiano, tedesco, inglese, francese, spagnolo, portoghese, olandese e polacco, da scegliere nell'app.
+• Riconoscimento: italiano, tedesco (Germania, Austria, Svizzera), inglese (Regno Unito, Stati Uniti), francese, spagnolo, portoghese, olandese, polacco e turco, purché l'iPhone possa riconoscere la lingua senza connessione a Internet.
+
+GRATIS E {APPNAME} PLUS
+Gratis: 3 nuove conversazioni a settimana, di qualsiasi durata, con lettura, ricerca, condivisione come testo e audio e 2 cartelle personali.
+{APPNAME} Plus: conversazioni e cartelle illimitate, condivisione come PDF e sottotitoli, riassunto (dove l'iPhone lo consente). {PREIS_MONAT} al mese o {PREIS_JAHR} all'anno, con i primi 7 giorni gratuiti.
+
+Il pagamento viene addebitato sul Suo ID Apple. L'abbonamento si rinnova automaticamente se non viene disdetto almeno 24 ore prima della fine del periodo in corso. Può disdirlo in qualsiasi momento nelle impostazioni del Suo ID Apple, anche durante i giorni gratuiti.
+
+PRIMA CHIEDA
+Registri una conversazione solo se tutte le persone presenti sono d'accordo. {APPNAME} glielo ricorda.
+
+Privacy: https://nielspiter.github.io/Neue-App/wortlaut/privacy.html
+Condizioni d'uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
+
+---
+
+## Portugiesisch (pt-PT)
+
+### Untertitel (29/30 Zeichen)
+
+```text
+Transcrição privada no iPhone
+```
+
+### Werbetext (131/170 Zeichen)
+
+```text
+Gravar uma conversa, ler em tempo real, pesquisar e partilhar mais tarde. O áudio e o texto ficam no iPhone: sem conta e sem nuvem.
+```
+
+### Stichwörter (94/100 Zeichen, 96 Bytes)
+
+```text
+gravador,ditafone,reunião,aula,entrevista,ata,notas,legendas,srt,médico,offline,voz para texto
+```
+
+### Neu in dieser Version (163/4000 Zeichen, schlimmster Fall 184)
+
+```text
+Primeira versão de {APPNAME}: gravar conversas, transcrevê-las no iPhone, pesquisá-las e partilhá-las como texto, PDF, legendas ou áudio. Tudo fica no dispositivo.
+```
+
+### Beschreibung (3225/4000 Zeichen, schlimmster Fall 3351)
+
+```text
+{APPNAME} grava conversas e transcreve-as diretamente no iPhone. Nem o áudio nem o texto saem do dispositivo: sem conta, sem nuvem, sem servidor.
+
+Para consultas médicas, reuniões de pais, atendimentos em serviços públicos, reuniões com clientes, reuniões de equipa e aulas. Sempre que for preferível ouvir em vez de tomar notas.
+
+GRAVAR E LER EM TEMPO REAL
+• Um toque inicia a gravação e o texto surge enquanto a conversa decorre.
+• Os momentos importantes ficam marcados com um toque. Pausa e retoma a qualquer momento.
+• A gravação continua com o ecrã bloqueado.
+
+REVER E ORGANIZAR
+• Texto e áudio andam a par: o parágrafo em reprodução fica destacado e um toque num parágrafo reproduz a partir desse ponto.
+• Velocidade ajustável, avançar ou recuar 15 segundos.
+• Atribuição manual de oradores, para um parágrafo ou para todos os parágrafos da mesma pessoa.
+• Correção de erros de reconhecimento diretamente no texto.
+• Conversas arrumadas em pastas.
+
+ENCONTRAR
+A pesquisa percorre todas as transcrições guardadas no iPhone e mostra cada resultado com a frase e o momento na conversa. Um toque leva exatamente a esse ponto.
+
+PARTILHAR
+Como texto, PDF, legendas (SRT) ou ficheiro de áudio (M4A), com ou sem oradores e marcas de tempo. Um ficheiro só sai do iPhone depois de um toque em «Partilhar».
+
+RESUMO NO DISPOSITIVO
+Nos iPhone compatíveis com Apple Intelligence e com iOS 26 ou posterior, {APPNAME} resume uma conversa com o modelo de linguagem da Apple no próprio dispositivo. Nos restantes iPhone esta função não está disponível; aí, os momentos marcados ajudam a encontrar o essencial.
+
+PRIVACIDADE
+• A transcrição usa o reconhecimento de voz do iPhone no modo «apenas no dispositivo». Se um idioma não estiver disponível nesse modo, {APPNAME} grava apenas o áudio em vez de o enviar pela internet.
+• Sem publicidade, sem ferramentas de análise. A ficha de dados na app mostra o que fica guardado.
+• Todas as conversas podem ser apagadas do iPhone a qualquer momento.
+
+IDIOMAS
+• App: português, alemão, inglês, francês, espanhol, italiano, neerlandês e polaco, com mudança de idioma na própria app.
+• Reconhecimento: português, alemão (Alemanha, Áustria, Suíça), inglês (Reino Unido, EUA), francês, espanhol, italiano, neerlandês, polaco e turco, desde que o iPhone consiga reconhecer o idioma sem ligação à internet.
+
+GRATUITO E {APPNAME} PLUS
+Gratuito: 3 conversas novas por semana, de qualquer duração, com leitura, pesquisa, partilha como texto e áudio e 2 pastas próprias.
+{APPNAME} Plus: conversas e pastas ilimitadas, partilha como PDF e legendas, resumo (quando o iPhone o suporta). {PREIS_MONAT} por mês ou {PREIS_JAHR} por ano, com os primeiros 7 dias grátis.
+
+O pagamento é cobrado no ID Apple. A subscrição renova-se automaticamente, exceto se for cancelada pelo menos 24 horas antes do fim do período em curso. O cancelamento é possível a qualquer momento nas definições do ID Apple, também durante os dias grátis.
+
+PERGUNTAR PRIMEIRO
+Só se deve gravar uma conversa com o acordo de todas as pessoas presentes. {APPNAME} lembra este passo.
+
+Privacidade: https://nielspiter.github.io/Neue-App/wortlaut/privacy.html
+Termos de utilização: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
+
+---
+
+## Niederländisch (nl-NL)
+
+### Untertitel (29/30 Zeichen)
+
+```text
+Privé transcriberen op iPhone
+```
+
+### Werbetext (129/170 Zeichen)
+
+```text
+Neem een gesprek op, lees direct mee, doorzoek en deel het later. Geluid en tekst blijven op uw iPhone: geen account, geen cloud.
+```
+
+### Stichwörter (94/100 Zeichen, 94 Bytes)
+
+```text
+dictafoon,vergadering,college,interview,notulen,ondertitels,srt,arts,offline,spraak naar tekst
+```
+
+### Neu in dieser Version (172/4000 Zeichen, schlimmster Fall 193)
+
+```text
+De eerste versie van {APPNAME}: gesprekken opnemen, op uw iPhone laten uitschrijven, doorzoeken en delen als tekst, pdf, ondertitels of geluid. Alles blijft op uw apparaat.
+```
+
+### Beschreibung (3137/4000 Zeichen, schlimmster Fall 3263)
+
+```text
+{APPNAME} neemt gesprekken op en schrijft ze uit, direct op uw iPhone. Geluid en tekst verlaten het apparaat niet: geen account, geen cloud, geen server.
+
+Voor afspraken bij de huisarts, oudergesprekken, afspraken bij instanties, klantafspraken, vergaderingen en colleges. Overal waar u liever luistert dan aantekeningen maakt.
+
+OPNEMEN EN MEELEZEN
+• Eén tik start de opname, de tekst verschijnt al tijdens het gesprek.
+• Markeer belangrijke momenten met een tik. Pauzeren en hervatten wanneer u wilt.
+• De opname loopt door als het scherm is vergrendeld.
+
+TERUGLEZEN EN ORDENEN
+• Tekst en geluid lopen gelijk op: de alinea die wordt afgespeeld, is gemarkeerd, en een tik op een alinea speelt vanaf dat punt af.
+• Pas de afspeelsnelheid aan, spring 15 seconden vooruit of terug.
+• Wijs sprekers zelf toe, voor één alinea of voor alle alinea's van die persoon.
+• Corrigeer herkenningsfouten direct in de tekst.
+• Berg gesprekken op in mappen.
+
+TERUGVINDEN
+De zoekfunctie doorzoekt alle uitgeschreven gesprekken op uw iPhone en toont elke vondst met de zin en het tijdstip in het gesprek. Eén tik brengt u precies naar die plek.
+
+DELEN
+Als tekst, pdf, ondertitels (SRT) of geluidsbestand (M4A), met of zonder sprekers en tijdcodes. Een bestand verlaat uw iPhone alleen als u zelf op 'Deel' tikt.
+
+SAMENVATTING OP HET APPARAAT
+Op iPhones met Apple Intelligence en iOS 26 of nieuwer vat {APPNAME} een gesprek samen met het taalmodel van Apple op het apparaat zelf. Op andere iPhones is deze functie niet beschikbaar; daar helpen uw gemarkeerde momenten.
+
+PRIVACY
+• Het uitschrijven gebeurt met de spraakherkenning van uw iPhone in de modus 'alleen op het apparaat'. Is een taal daarvoor niet beschikbaar, dan neemt {APPNAME} alleen het geluid op in plaats van het via internet te versturen.
+• Geen advertenties, geen analysetools. Het gegevensblad in de app laat zien wat er wordt bewaard.
+• U kunt alle gesprekken op elk moment van uw iPhone verwijderen.
+
+TALEN
+• App: Nederlands, Duits, Engels, Frans, Spaans, Italiaans, Portugees en Pools, te wisselen in de app.
+• Herkenning: Nederlands, Duits (Duitsland, Oostenrijk, Zwitserland), Engels (VK, VS), Frans, Spaans, Italiaans, Portugees, Pools en Turks, mits uw iPhone de taal zonder internetverbinding kan herkennen.
+
+GRATIS EN {APPNAME} PLUS
+Gratis: 3 nieuwe gesprekken per week, van elke lengte, met teruglezen, zoeken, delen als tekst en geluid en 2 eigen mappen.
+{APPNAME} Plus: onbeperkt gesprekken en mappen, delen als pdf en ondertitels, samenvatting (waar uw iPhone die ondersteunt). {PREIS_MONAT} per maand of {PREIS_JAHR} per jaar, de eerste 7 dagen gratis.
+
+De betaling loopt via uw Apple ID. Het abonnement wordt automatisch verlengd, tenzij het minstens 24 uur voor het einde van de lopende periode wordt opgezegd. U kunt op elk moment opzeggen in de instellingen van uw Apple ID, ook tijdens de gratis dagen.
+
+EERST VRAGEN
+Neem een gesprek alleen op als alle deelnemers ermee instemmen. {APPNAME} herinnert u daaraan.
+
+Privacy: https://nielspiter.github.io/Neue-App/wortlaut/privacy.html
+Gebruiksvoorwaarden: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
+
+---
+
+## Polnisch (pl)
+
+### Untertitel (29/30 Zeichen)
+
+```text
+Transkrypcja tylko na iPhonie
+```
+
+### Werbetext (152/170 Zeichen)
+
+```text
+Nagranie rozmowy jednym dotknięciem, tekst na bieżąco, a później wyszukiwanie i udostępnianie. Dźwięk i tekst zostają na iPhonie: bez konta, bez chmury.
+```
+
+### Stichwörter (94/100 Zeichen, 97 Bytes)
+
+```text
+dyktafon,nagrywanie,spotkanie,wykład,wywiad,protokół,notatki,napisy,srt,lekarz,offline,rozmowa
+```
+
+### Neu in dieser Version (167/4000 Zeichen, schlimmster Fall 188)
+
+```text
+Pierwsza wersja {APPNAME}: nagrywanie rozmów, transkrypcja na iPhonie, wyszukiwanie i udostępnianie jako tekst, PDF, napisy lub dźwięk. Wszystko zostaje na urządzeniu.
+```
+
+### Beschreibung (3306/4000 Zeichen, schlimmster Fall 3432)
+
+```text
+{APPNAME} nagrywa rozmowy i zapisuje je jako tekst bezpośrednio na iPhonie. Ani dźwięk, ani tekst nie opuszczają urządzenia: bez konta, bez chmury, bez serwera.
+
+Na wizyty u lekarza, wywiadówki, sprawy w urzędzie, spotkania z klientami, narady zespołu i wykłady. Wszędzie tam, gdzie lepiej słuchać, niż robić notatki.
+
+NAGRYWANIE I TEKST NA BIEŻĄCO
+• Jedno dotknięcie uruchamia nagrywanie, a tekst pojawia się jeszcze w trakcie rozmowy.
+• Ważne fragmenty można oznaczyć jednym dotknięciem. Pauza i wznowienie w dowolnej chwili.
+• Nagrywanie trwa także przy zablokowanym ekranie.
+
+PRZEGLĄDANIE I PORZĄDKOWANIE
+• Tekst i dźwięk idą w parze: odtwarzany akapit jest wyróżniony, a dotknięcie akapitu uruchamia odtwarzanie od tego miejsca.
+• Regulacja tempa, przeskok o 15 sekund do przodu lub do tyłu.
+• Ręczne przypisywanie rozmówców, do jednego akapitu lub do wszystkich akapitów danej osoby.
+• Poprawianie błędów rozpoznawania bezpośrednio w tekście.
+• Rozmowy uporządkowane w folderach.
+
+WYSZUKIWANIE
+Wyszukiwarka przegląda wszystkie transkrypcje na iPhonie i pokazuje każdy wynik ze zdaniem i momentem w rozmowie. Jedno dotknięcie prowadzi dokładnie do tego miejsca.
+
+UDOSTĘPNIANIE
+Jako tekst, PDF, napisy (SRT) lub plik dźwiękowy (M4A), z rozmówcami i znacznikami czasu lub bez nich. Plik opuszcza iPhone’a tylko po dotknięciu przycisku „Udostępnij”.
+
+PODSUMOWANIE NA URZĄDZENIU
+Na iPhone’ach obsługujących Apple Intelligence, z systemem iOS 26 lub nowszym, {APPNAME} podsumowuje rozmowę za pomocą modelu językowego Apple działającego na urządzeniu. Na innych iPhone’ach ta funkcja jest niedostępna; tam pomagają oznaczone fragmenty.
+
+PRYWATNOŚĆ
+• Transkrypcja korzysta z rozpoznawania mowy iPhone’a w trybie „tylko na urządzeniu”. Jeśli dany język nie jest dostępny w tym trybie, {APPNAME} nagrywa wyłącznie dźwięk, zamiast wysyłać go przez internet.
+• Bez reklam i bez narzędzi analitycznych. Karta danych w aplikacji pokazuje, co jest zapisywane.
+• Wszystkie rozmowy można w każdej chwili usunąć z iPhone’a.
+
+JĘZYKI
+• Aplikacja: polski, niemiecki, angielski, francuski, hiszpański, włoski, portugalski i niderlandzki, z możliwością zmiany w aplikacji.
+• Rozpoznawanie: polski, niemiecki (Niemcy, Austria, Szwajcaria), angielski (Wielka Brytania, USA), francuski, hiszpański, włoski, portugalski, niderlandzki i turecki, o ile iPhone potrafi rozpoznać dany język bez połączenia z internetem.
+
+BEZPŁATNIE I {APPNAME} PLUS
+Bezpłatnie: 3 nowe rozmowy tygodniowo, dowolnej długości, z odczytem, wyszukiwaniem, udostępnianiem jako tekst i dźwięk oraz 2 własnymi folderami.
+{APPNAME} Plus: nieograniczona liczba rozmów i folderów, udostępnianie jako PDF i napisy, podsumowanie (jeśli iPhone je obsługuje). {PREIS_MONAT} miesięcznie lub {PREIS_JAHR} rocznie, pierwsze 7 dni bezpłatnie.
+
+Płatność jest pobierana z konta Apple ID. Subskrypcja odnawia się automatycznie, jeśli nie zostanie anulowana co najmniej 24 godziny przed końcem bieżącego okresu. Anulować można w każdej chwili w ustawieniach Apple ID, również w trakcie bezpłatnych dni.
+
+NAJPIERW ZAPYTAĆ
+Rozmowę należy nagrywać tylko za zgodą wszystkich uczestników. {APPNAME} o tym przypomina.
+
+Prywatność: https://nielspiter.github.io/Neue-App/wortlaut/privacy.html
+Warunki korzystania: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+```
+
+---
+
+## App-Datenschutz (Apple, „App-Datenschutz“ in App Store Connect)
+
+**Vorschlag: „Keine Daten erfasst“ (Data Not Collected).** Damit entfallen alle Fragen zu Datentypen, Zweck,
+Verknüpfung und Tracking.
+
+Begründung aus dem Code (Apple zählt nur Daten, die das Gerät verlassen und für uns oder Partner verfügbar sind):
+
+1. **Ton, Abschriften, Sprecher-Namen, Markierungen, Ordner, Einstellungen** bleiben im Speicher der App auf dem iPhone
+   (APP.md „Datenblatt“, Texte `data.stored.*`). Es gibt keinen Server, kein Konto und kein Proxy-Rezept
+   (`proxy/src/recipes/` hat keine Datei `wortlaut.ts`).
+2. **Spracherkennung** läuft mit `requiresOnDeviceRecognition = true` (`Recorder.swift`). Ist die Sprache nicht auf dem
+   Gerät verfügbar, wird nur Ton aufgenommen, nichts an Apples Server geschickt.
+3. **Zusammenfassung** über Apples `FoundationModels` auf dem Gerät (`Summary.swift`), kein fremder Dienst.
+4. **Kein Netzwerk-Code** in `Apps/Wortlaut/Sources` (kein `URLSession`, keine Adressen außer den Rechts-Links).
+   Der Kern legt zwar einen `AnalysisClient` an, ruft ihn aber nur aus `ScanFlow` auf, den Wortlaut nicht verwendet.
+5. **Keine Analyse-, Absturz- oder Werbe-Werkzeuge**; `PrivacyInfo.xcprivacy`: `NSPrivacyTracking = false`,
+   `NSPrivacyCollectedDataTypes` leer, `NSPrivacyTrackingDomains` leer. Nur Pflicht-Gründe für UserDefaults (CA92.1),
+   Datei-Zeitstempel (C617.1) und freien Speicher (E174.1), alles lokal.
+6. **Käufe** (Abo) wickelt Apple über StoreKit 2 ab; die App erhält keine Zahlungsdaten. Das gilt nicht als „erfasst“.
+7. **Teilen** geschieht nur, wenn die Person selbst auf „Teilen“ tippt, über das System-Teilen-Blatt an ein Ziel ihrer
+   Wahl. Das ist keine Erfassung durch den Entwickler.
+8. Apples eigene Absturzberichte (wenn die Person sie in iOS erlaubt) zählen nach Apple nicht.
+
+Muss geändert werden, sobald irgendein Netzwerk-Dienst, ein Absturz- oder Analyse-Werkzeug oder ein Proxy-Rezept
+dazukommt. Die Datenschutzseite (`docs/wortlaut/privacy.html`) muss dazu passen.
+
+## Pflicht-Adressen und weitere Angaben
+
+| Feld in App Store Connect | Wert | Quelle / Stand |
+| --- | --- | --- |
+| Datenschutzrichtlinie (URL) | https://nielspiter.github.io/Neue-App/wortlaut/privacy.html | `Recipe.swift` `LegalLinks.privacy`; Seite `docs/wortlaut/privacy.html` |
+| Support-URL | https://nielspiter.github.io/Neue-App/wortlaut/support.html | `Recipe.swift` `LegalLinks.support`; Seite `docs/wortlaut/support.html` |
+| Marketing-URL | leer lassen (freiwillig) | – |
+| Nutzungsbedingungen (EULA) | Apple-Standard: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/ | `LegalLinks.appleStandardTerms` (Kern); steht auch am Ende jeder Beschreibung |
+| Kategorie | Vorschlag: primär **Produktivität**, sekundär **Dienstprogramme** (oder Wirtschaft) | Vorschlag |
+| Altersfreigabe | Vorschlag: **4+** (in allen Fragen „Nein/Keine“: keine Gewalt, keine Inhalte für Erwachsene, kein offenes Internet, keine Chats mit anderen, keine Glücksspiele) | Vorschlag; `minimumAge: nil` in `Recipe.swift` |
+| Mindest-iOS | iOS 17.0 (Zusammenfassung erst ab iOS 26 mit Apple Intelligence) | `project.yml` `deploymentTarget` |
+| Urheberrecht | `2026 {Name des Inhabers}` | offen |
+
+**Offen vor dem Einreichen:** Auf `privacy.html` und `support.html` fehlen laut APP.md noch Name, Anschrift und E-Mail
+des Anbieters (in der EU Pflicht). Beide Seiten müssen unter den Adressen oben erreichbar sein. App-Name nach der
+Markenprüfung in `{APPNAME}` einsetzen; bei mehr als 9 Zeichen Länge einmal neu zählen (die Tabelle oben zeigt den
+schlimmsten Fall mit 30 Zeichen, alle Felder bleiben darunter).
