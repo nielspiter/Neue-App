@@ -415,9 +415,9 @@
    "nr": "13.4",
    "phase": "Entwurf",
    "titel": "Design-Abstimmung mit Astra (bis 3 Runden), Ergebnis gilt als freigegeben (SOLL 17:45/18:15)",
-   "status": "laeuft",
+   "status": "wartet",
    "stunden": 2,
-   "ergebnis": "Runde 1 + 1b bewertet (Astra-Blindbewertung eingerechnet): Einordnen C5, Mehr Astra Betriebsblatt, Fahrten/Ersteinrichtung Astra; Runde 2 läuft"
+   "ergebnis": "Claude: 3 Blindtest-Runden, Runde 3 = Platz 1 eingebaut. Astra-Blindtest angefragt, wartet auf OpenAI-Guthaben."
   },
   {
    "nr": "13.5",
@@ -516,9 +516,9 @@
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "laeuft",
-   "datum": "",
-   "ergebnis": "Übersetzungen von Claude; Gegenlesen durch ein zweites Modell steht aus.",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "Übersetzungen von einem zweiten Modell gegengelesen (46 Korrekturen 14.12.), Sprache des Geräts plus Auswahl unter Mehr.",
    "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
    "nr": 21,
    "stunden": 3
@@ -538,9 +538,9 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "laeuft",
-   "datum": "",
-   "ergebnis": "check_strings OK, Kern-Schnittstellen abgeglichen; unabhängiges Gegenlesen des Codes läuft.",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "Texte-Prüfung OK; Prüfläufe 1–4 grün (zuletzt 62 Tests).",
    "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
    "stunden": 3
   },
@@ -907,7 +907,7 @@
   "Apps/Wegbuch/ANNAHMEN.md",
   "koordination/entscheidungen/fahrtenbuch.md"
  ],
- "aktualisiert": "2026-12-16T18:10:00Z",
+ "aktualisiert": "2026-12-16T19:00:00Z",
  "von": "1 App-Programmierung › Fahrtenbuch (Konto 1)",
  "ergebnisse": [
   {
