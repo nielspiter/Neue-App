@@ -444,10 +444,10 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "laeuft",
+   "datum": "2026-12-16",
+   "ergebnis": "Texte in 8 Sprachen fertig (Entwurf); Bildschirmfotos folgen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/docs/store-texte.md",
    "stunden": 6
   },
   {
@@ -553,6 +553,16 @@
    "datum": "2026-12-16",
    "url": "https://github.com/nielspiter/Neue-App/actions/runs/49786094338",
    "beschreibung": "Bau und Tests ohne Fehler"
+  },
+  {
+   "titel": "App-Store-Texte 8 Sprachen (Entwurf)",
+   "art": "Texte",
+   "version": "1",
+   "datum": "2026-12-16",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/docs/store-texte.md",
+   "repo_pfad": "Apps/Wortlaut/docs/store-texte.md",
+   "zweig": "claude/mitschrift-leitbild",
+   "beschreibung": "Untertitel, Werbetext, Beschreibung, Stichwörter, Datenschutz „Keine Daten erfasst“"
   }
  ],
  "festlegungen": [
@@ -609,6 +619,10 @@
   {
    "datum": "2026-12-16",
    "text": "Aufnahme, Abschrift, Ordner im neuen Design; Prüflauf grün; TestFlight scheitert weiter am fehlenden App-Eintrag."
+  },
+  {
+   "datum": "2026-12-16",
+   "text": "App-Store-Texte in 8 Sprachen als Entwurf; Name und Preise noch Platzhalter."
   }
  ],
  "links": [
