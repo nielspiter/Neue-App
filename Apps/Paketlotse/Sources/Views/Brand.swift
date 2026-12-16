@@ -218,46 +218,6 @@ struct StationStrip: View {
     }
 }
 
-/// Frist-Lineal für Rücksendungen: Teilstriche je Tag, gefüllt bis heute, rote Marke „noch n Tage“.
-struct DeadlineRuler: View {
-    let start: Date
-    let end: Date
-    var now: Date = .now
-
-    var body: some View {
-        let total = max(1, Ledger.daysUntil(end, from: start))
-        let left = Ledger.daysUntil(end, from: now)
-        let done = min(1, max(0, Double(total - left) / Double(total)))
-        VStack(spacing: 3) {
-            GeometryReader { geo in
-                let x = geo.size.width * done
-                ZStack(alignment: .bottomLeading) {
-                    Path { p in
-                        let step = geo.size.width / CGFloat(total)
-                        for i in 0...total {
-                            let px = CGFloat(i) * step
-                            p.move(to: CGPoint(x: px, y: geo.size.height))
-                            p.addLine(to: CGPoint(x: px, y: geo.size.height - 8))
-                        }
-                    }
-                    .stroke(Palette.ink.opacity(0.7), lineWidth: 1)
-                    Rectangle().fill(Palette.tint).frame(width: x, height: 8)
-                    Rectangle().fill(Palette.frame).frame(height: 1)
-                    Rectangle().fill(Palette.signal).frame(width: 2, height: geo.size.height).offset(x: x)
-                }
-            }
-            .frame(height: 26)
-            HStack {
-                Text(T("ruler.left", max(left, 0))).font(Typo.text(12, .bold, .caption)).foregroundStyle(Palette.signal)
-                Spacer()
-                Text(T("ruler.total", total)).font(Typo.text(12, .medium, .caption)).foregroundStyle(Palette.ink.opacity(0.8))
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("ruler.left", max(left, 0)))
-    }
-}
-
 /// Stationen von „Eingetragen“ bis „Da“ als Quadrate auf einer Linie (Sendungs-Bildschirm).
 struct RouteStations: View {
     let status: ShipmentStatus

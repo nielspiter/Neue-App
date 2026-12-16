@@ -204,3 +204,7 @@
 "me.plan.free" = "Ein Platz wird frei, sobald eine Sendung zugestellt oder gelöscht ist.";
 "me.plan.full" = "Alle Plätze belegt. Ein Platz wird frei, sobald eine Sendung zugestellt ist – oder mit Plus unbegrenzt.";
 "me.plan.see" = "Plus ansehen";
+"settings.remind.expected" = "Liefertag";
+"settings.remind.pickup" = "Abholfrist (Vortag)";
+"settings.remind.returnBy" = "Rücksendefrist (2 Tage vorher)";
+"settings.remind.refund" = "Erstattung prüfen";

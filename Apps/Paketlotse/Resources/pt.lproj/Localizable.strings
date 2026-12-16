@@ -204,3 +204,7 @@
 "me.plan.free" = "Liberta-se um lugar assim que um envio é entregue ou apagado.";
 "me.plan.full" = "Todos os lugares ocupados. Um liberta-se quando um envio é entregue – ou ilimitado com Plus.";
 "me.plan.see" = "Ver Plus";
+"settings.remind.expected" = "Dia de entrega";
+"settings.remind.pickup" = "Prazo de levantamento (véspera)";
+"settings.remind.returnBy" = "Prazo de devolução (2 dias antes)";
+"settings.remind.refund" = "Verificar reembolso";

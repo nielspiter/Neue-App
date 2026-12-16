@@ -204,3 +204,7 @@
 "me.plan.free" = "Un posto si libera appena una spedizione viene consegnata o eliminata.";
 "me.plan.full" = "Tutti i posti occupati. Uno si libera alla consegna di una spedizione, oppure illimitati con Plus.";
 "me.plan.see" = "Vedi Plus";
+"settings.remind.expected" = "Giorno di consegna";
+"settings.remind.pickup" = "Scadenza ritiro (il giorno prima)";
+"settings.remind.returnBy" = "Scadenza reso (2 giorni prima)";
+"settings.remind.refund" = "Controlla rimborso";

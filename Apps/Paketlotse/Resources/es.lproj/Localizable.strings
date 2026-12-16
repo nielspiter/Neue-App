@@ -204,3 +204,7 @@
 "me.plan.free" = "Se libera un hueco en cuanto un envío se entrega o se borra.";
 "me.plan.full" = "Todos los huecos ocupados. Uno se libera al entregarse un envío, o ilimitado con Plus.";
 "me.plan.see" = "Ver Plus";
+"settings.remind.expected" = "Día de entrega";
+"settings.remind.pickup" = "Plazo de recogida (el día antes)";
+"settings.remind.returnBy" = "Plazo de devolución (2 días antes)";
+"settings.remind.refund" = "Comprobar reembolso";
