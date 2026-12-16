@@ -14,7 +14,7 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - Hürden (Recht, Geld, Daten, Lizenzen) nur merken (koordination/HUERDEN.md), nie deswegen anhalten; nur Einreichen bei Apple/Geld/Verträge warten.
 - Arbeit läuft auch bei zugeklapptem Computer: Cloud-Chats, GitHub Actions, Wecker-Ordnung (ein Besitzer je App, ein Wecker je Chat).
 - „Stau zuerst“: knappe Mittel dorthin, wo am meisten Arbeit wartet; Ziel alles möglichst schnell fertig.
-- Pause aller Coding-Projekte bis Mi 16.12. 11:00 Wien; danach Hauptarbeit Konto 1 (neue Tokens), Konto 2 unterstützt.
+- Seit Mi 16.12. 11:00 Wien: Hauptarbeit Konto 1 (neue Tokens), Konto 2 unterstützt.
 - Projektseite: Fortschritt in %, Stunden, Recherche-Spalte, Aufgaben, Ergebnisse, Branchenführer, Apple-Login/iCloud/Web; regelmäßig aktualisieren.
 
 ## Apps (43) und Projekte

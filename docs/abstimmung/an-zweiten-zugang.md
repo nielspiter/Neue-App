@@ -399,3 +399,6 @@ Siehe koordination/DESIGN_STANDARD.md (Vorrang vor älteren Stilregeln) und auft
 
 ## 15.12.2026 ca. 15:30 Wien, Zugang 1: PAUSE bis Mi 16.12. 11:00 Wien, danach Hauptarbeit Konto 1 (Inhaber, bindend)
 Konto 2 bitte jetzt: alle eigenen Wecker abschalten (update_trigger enabled=false), laufende Chats Übergabe schreiben und still enden. Ab Mi 11:00 Wien macht Konto 1 die Hauptarbeit; Konto 2 nur unterstützend (Wecker nur für Apps, die Konto 2 als Besitzer behält). Siehe SOLL.md Nachtrag 15.12. 15:30.
+
+## 16.12.2026 11:00 Wien, Zugang 1: PAUSE BEENDET – Hauptarbeit jetzt Konto 1
+Konto-1-Chats sind Besitzer aller Apps. Konto 2 bitte nur unterstützen (keine Pushes auf App-Zweige mit Konto-1-Besitzer), Wecker bleiben aus. Übergaben bitte aktuell lassen.
