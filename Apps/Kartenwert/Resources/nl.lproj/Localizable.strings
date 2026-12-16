@@ -196,8 +196,6 @@
 "tier.bulk.tip" = "Los verkopen loont niet. Spaar zulke kaarten en verkoop ze als partij, bijvoorbeeld op een advertentiesite.";
 "live.caveat.english" = "De marktprijs geldt voor de Engelse druk. Kaarten in andere talen gaan vaak voor andere prijzen weg.";
 "live.caveat.prints" = "Bij Yu-Gi-Oh! is het de laagste prijs over alle drukken van deze kaart; set en zeldzaamheid kunnen de prijs sterk veranderen.";
-"result.idConfidence" = "Herkenning van de kaart";
-"result.idConfidence.coin" = "Herkenning van de munt";
 "fix.title" = "Kaart corrigeren";
 "fix.button" = "Verkeerde kaart of staat? Corrigeer het";
 "fix.maybe" = "Niet zeker herkend. Is het een van deze?";
@@ -293,7 +291,6 @@
 "history.month" = "Maand";
 "history.value" = "Waarde";
 "history.a11y" = "Waardeverloop over %ld maanden";
-"history.same" = "Dezelfde kaarten: %1$@ sinds %2$@";
 "history.note" = "Alleen kaarten met een marktprijs, per kaart altijd uit dezelfde bron. Nieuwe kaarten verhogen het totaal zonder dat iets duurder werd.";
 "history.notYet" = "Het verloop verschijnt zodra er marktprijzen van minstens twee maanden zijn. De app onthoudt daarvoor elke maand de prijzen van je kaarten.";
 "listing.button" = "Deze kaart verkopen";
@@ -357,7 +354,6 @@
 "start.title" = "Valtago";
 "start.value" = "Je collectie is ongeveer waard";
 "start.empty" = "Maak een foto van een kaart of munt. Je ziet meteen wat het is en wat het waard is.";
-"start.identify" = "Herkennen";
 "start.condition" = "Staat inschatten";
 "start.hint.card" = "Leg de kaart plat, uit de sleeve";
 "start.hint.coin" = "Eerst de voorkant, dan de achterkant";
@@ -432,7 +428,7 @@
 "coin.grade.extremely_fine" = "Prachtig";
 "coin.grade.uncirculated" = "Ongecirculeerd";
 "coin.tier.valuable.tip" = "Verkoop hem los of bewaar hem goed. Bekijk eerst echte verkopen.";
-"coin.tier.medium.tip" = "Een paar euro. Samen met vergelijkbare munten verkoopt hij makkelijker.";
+"coin.tier.medium.tip" = "Samen met vergelijkbare munten verkoopt hij makkelijker.";
 "coin.tier.bulk.tip" = "Meestal alleen de nominale waarde. Houd hem of geef hem door als partij.";
 "metal.gold" = "Goud";
 "metal.silver" = "Zilver";
@@ -448,16 +444,9 @@
 /* Grundstil „Grading-Etikett“ (14.12.2026) */
 "start.label.head" = "Verzameling · %1$d stuks · %2$d mappen";
 "start.finder.card" = "Fotografeer de voorkant van de kaart.";
-"start.finder.sub.card" = "Naam, editie en waarde in seconden.";
 "start.finder.coin" = "Fotografeer de voorkant van de munt, daarna de achterkant.";
-"start.finder.sub.coin" = "Naam, jaar en waarde in seconden.";
 "start.recent" = "Onlangs herkend";
 "band.range" = "%1$@ tot %2$@";
-"band.a11y" = "Waardebereik %@";
-"stamp.valuable" = "Waardevol";
-"stamp.medium" = "Paar euro";
-"stamp.bulk" = "Lage waarde";
-"sold.short" = "Echte verkopen";
 "steps.1" = "1 Foto";
 "steps.2" = "2 Editie";
 "steps.3" = "3 Waarde";
@@ -467,8 +456,6 @@
 "choose.hint" = "Herken je aan:";
 "choose.priceLater" = "Prijs volgt daarna";
 "choose.take" = "Deze editie kiezen";
-"price.head.estimate" = "%@ · op basis van foto · schatting zonder garantie";
-"price.source.more" = "Laat zien waar de schatting vandaan komt";
 "price.source.estimateInfo" = "De AI schat dit bereik op basis van je foto en algemene marktgegevens. Er is geen marktplaats opgevraagd. Echte verkopen geven je bewijs.";
 "cond.surface.short" = "Oppervlak";
 "cond.cell" = "%1$@: %2$@";
@@ -477,9 +464,7 @@
 "cond.word.3" = "lichte sporen";
 "cond.word.4" = "duidelijke sporen";
 "result.kind.card" = "Kaart · %@";
-"coin.value.head" = "Waarde · op basis van foto · schatting zonder garantie";
 "binder.label.head" = "Totaal · %d kaarten";
-"binder.label.headEstimate" = "Totaal · %d kaarten · schatting zonder garantie";
 "folder.section" = "%d mappen";
 "folder.fill.legend" = "Laatste pagina gevuld";
 "folder.fill.short" = "laatste pagina %d van 9";
@@ -505,10 +490,15 @@
 /* Astra-Abstimmung Runde 1 */
 "shell.identify" = "Kaart of munt herkennen";
 "start.empty.title" = "Herken je eerste stuk";
-"value.aiNote" = "AI-schatting, geen handelaarsprijs";
 "choose.ask.step" = "Vraag %1$d van %2$d";
 "choose.ask" = "Zie je dit: %@?";
 "choose.ask.then" = "Dan is het: %@";
 "choose.yes" = "Ja";
 "choose.no" = "Nee";
 "choose.showAll" = "Weet ik niet – toon alle edities";
+"caveat.estimate" = "AI-schatting op basis van de foto";
+"caveat.short" = "Alle gegevens zonder garantie";
+"caveat.more" = "Toont de details";
+"history.latest" = "Kaarten met marktprijs: %@";
+"history.sameSince" = "sinds %@, dezelfde kaarten";
+"binder.hero.noGuarantee" = "Geschatte waarden zonder garantie.";

@@ -169,54 +169,46 @@ struct BinderView: View {
         .background(KWStyle.track, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
-    /// Wert-Etikett: Summe als Spanne mit Wertband (belegte Preise plus geschätzte Spanne); Karten ohne Beleg oder offen
-    /// stehen daneben, nicht darin.
+    /// Wert-Etikett: Kopf „Gesamt · N Karten“, die Summe (belegte Preise plus geschätzte Spanne, mit „etwa“, sobald etwas
+    /// geschätzt ist) und genau eine Zeile „Wie gerechnet?“. Verschiedene Karten, nicht mitgerechnete Karten, die Aufteilung
+    /// belegt/geschätzt und „ohne Gewähr“ stehen aufgeklappt darunter (Blindtest Claude Runde 3, Sammlung Nr. 1; kein Wertband, Nr. 7).
     private var valueHero: some View {
         KWLabel {
             VStack(alignment: .leading, spacing: 8) {
-                KWLabelHead(text: cards.isEmpty ? T("binder.hero.empty")
-                            : (summary.isAllProven ? T("binder.label.head", summary.cardCount) : T("binder.label.headEstimate", summary.cardCount)))
+                KWLabelHead(text: cards.isEmpty ? T("binder.hero.empty") : T("binder.label.head", summary.cardCount))
                 if !cards.isEmpty {
-                    Text(summary.isAllProven ? Valuation.sumText(low: summary.low, high: summary.high)
-                                             : Valuation.coarseRangeText(summary.low, summary.high))
+                    Text(Valuation.sumText(low: summary.low, high: summary.high))
                         .font(KWStyle.head(44, relativeTo: .largeTitle))
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                    ValueBand(low: summary.low, high: summary.high)
-                    // Höchstens zwei graue Zeilen sichtbar: Anzahl und (ehrlich) die nicht mitgerechneten Karten.
-                    // Die Aufteilung belegt/geschätzt steht aufklappbar unter „Wie gerechnet?“.
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("binder.hero.count", summary.cardCount, summary.uniqueCount))
-                        if summary.missingCount > 0 {
-                            Text(T("binder.hero.missing", summary.missingCount))
-                        }
-                    }
-                    .font(KWStyle.body(13, relativeTo: .footnote))
-                    .foregroundStyle(KWStyle.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    if summary.provenCount > 0 || summary.estimateCount > 0 {
-                        DisclosureGroup {
-                            VStack(alignment: .leading, spacing: 2) {
-                                if summary.provenCount > 0 {
-                                    Text(T("binder.hero.proven", Money.format(summary.provenValue)))
-                                }
-                                if summary.estimateCount > 0 {
-                                    Text(T("binder.hero.estimated", Valuation.coarseRangeText(summary.estimateLow, summary.estimateHigh)))
-                                }
+                    DisclosureGroup {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("binder.hero.count", summary.cardCount, summary.uniqueCount))
+                            if summary.provenCount > 0 {
+                                Text(T("binder.hero.proven", Money.format(summary.provenValue)))
                             }
-                            .font(KWStyle.body(13, relativeTo: .footnote))
-                            .foregroundStyle(KWStyle.mute)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.top, 4)
-                        } label: {
-                            Text(T("binder.hero.how"))
-                                .font(KWStyle.body(15, relativeTo: .subheadline))
-                                .foregroundStyle(KWStyle.fg)
+                            if summary.estimateCount > 0 {
+                                Text(T("binder.hero.estimated", Valuation.coarseRangeText(summary.estimateLow, summary.estimateHigh)))
+                            }
+                            if summary.missingCount > 0 {
+                                Text(T("binder.hero.missing", summary.missingCount))
+                            }
+                            if !summary.isAllProven {
+                                Text(T("binder.hero.noGuarantee"))
+                            }
                         }
-                        .tint(KWStyle.mute)
+                        .font(KWStyle.body(13, relativeTo: .footnote))
+                        .foregroundStyle(KWStyle.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 4)
+                    } label: {
+                        Text(T("binder.hero.how"))
+                            .font(KWStyle.body(15, relativeTo: .subheadline))
+                            .foregroundStyle(KWStyle.fg)
                     }
+                    .tint(KWStyle.mute)
                 }
             }
             .foregroundStyle(KWStyle.fg)
@@ -383,11 +375,13 @@ struct BinderView: View {
             Haptics.tick()
             withAnimation(.spring(response: 0.3)) { action() }
         } label: {
-            // Gewählt: Akzent 10 % mit Akzent-Schrift statt Schwarz; sonst Weiß mit 0,5-pt-Linie, 36 pt hoch.
+            // Gewählt: Akzent 10 % mit Akzent-Schrift statt Schwarz; sonst Weiß mit 0,5-pt-Linie, 32 pt hoch, nie umbrochen.
             Text(title)
                 .font(KWStyle.body(15, weight: selected ? .semibold : .medium, relativeTo: .subheadline))
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
                 .padding(.horizontal, 14)
-                .frame(minHeight: 36)
+                .frame(minHeight: 32)
                 .foregroundStyle(selected ? KWStyle.ac : KWStyle.fg)
                 .background(selected ? KWStyle.ac.opacity(0.1) : KWStyle.card, in: Capsule())
                 .overlay { Capsule().strokeBorder(selected ? Color.clear : KWStyle.chipLine, lineWidth: 0.5) }
@@ -426,6 +420,8 @@ struct BinderPage: View {
                 let page = Valuation.summary(of: cards)
                 Text(Valuation.sumText(low: page.low, high: page.high) + (page.missingCount > 0 ? " " + T("binder.page.missing", page.missingCount) : ""))
                     .font(KWStyle.body(12, weight: .bold, relativeTo: .caption)).foregroundStyle(KWStyle.mute).monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 14) {
                 ForEach(cards) { card in
@@ -461,6 +457,10 @@ struct BinderSlot: View {
                                 .padding(5)
                         }
                     }
+                    .overlay(alignment: .bottomLeading) {
+                        // Zustandsmarke auf dem Bild statt neben dem Preis: der Preis hat so die volle Breite (Blindtest Claude Runde 3 Nr. 6).
+                        if let analysis { GradeBadge(condition: analysis.condition).padding(5) }
+                    }
                     .overlay(alignment: .topLeading) {
                         if card.isFavorite {
                             Image(systemName: "star.fill")
@@ -474,14 +474,10 @@ struct BinderSlot: View {
                     }
             }
             .aspectRatio(cardAspect, contentMode: .fit)
-            Text(card.name).font(theme.font(.caption, weight: .semibold)).lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-            // Preis einheitlich 15 pt halbfett; eine Spanne darf zwei Zeilen haben (Blindtest 2 Nr. 7).
-            HStack(alignment: .top, spacing: 4) {
-                PriceTag(basis: Valuation.basis(of: card), currency: Valuation.currency(of: card), font: .subheadline, lines: 2)
-                Spacer(minLength: 0)
-                if let analysis { GradeBadge(condition: analysis.condition) }
-            }
+            // Name und Preis je einzeilig (Blindtest Claude Runde 3 Nr. 6): Name gekürzt, Preis schrumpft höchstens auf 80 %.
+            Text(card.name).font(theme.font(.caption, weight: .semibold)).lineLimit(1)
+            PriceTag(basis: Valuation.basis(of: card), currency: Valuation.currency(of: card), font: .subheadline, minimumScale: 0.8)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(card.name), \(Valuation.priceText(Valuation.basis(of: card), currency: Valuation.currency(of: card)))")
@@ -588,8 +584,8 @@ struct FolderRow: View {
             }
             .frame(width: 28, height: 28)
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(KWStyle.body(17, weight: .bold, relativeTo: .headline)).lineLimit(2)
-                Text(subtitle).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).lineLimit(2)
+                Text(title).font(KWStyle.body(17, weight: .bold, relativeTo: .headline)).lineLimit(1).minimumScaleFactor(0.8)
+                Text(subtitle).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute).lineLimit(1)
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 4) {

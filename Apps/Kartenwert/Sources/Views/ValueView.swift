@@ -58,7 +58,9 @@ struct ValueView: View {
                     .foregroundStyle(KWStyle.mute)
                 if summary.hasPurchases {
                     // Kaufpreis gegen heutigen Wert: immer „etwa“, weil der Zustands-Abschlag ein Richtwert ist (Gutachten Nr. 9).
-                    secondaryLine(label: T("value.gain"), value: gainText)
+                    // Zuwachs grün #12A150 (nur die Zahl), Verlust neutral grau (Blindtest Claude Runde 3 Nr. 8).
+                    secondaryLine(label: T("value.gain"), value: gainText,
+                                  color: summary.gainLow + summary.gainHigh > 0 ? KWStyle.gain : KWStyle.mute)
                 } else {
                     secondaryLine(label: T("value.provenCount"), value: "\(summary.provenCount)")
                 }
@@ -69,7 +71,7 @@ struct ValueView: View {
     }
 
     /// Nebenzeile 15 pt: Beschriftung grau links, Wert rechts; der Wert schrumpft statt abgeschnitten zu werden.
-    private func secondaryLine(label: String, value: String) -> some View {
+    private func secondaryLine(label: String, value: String, color: Color = KWStyle.fg) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(label)
                 .font(KWStyle.body(15, relativeTo: .subheadline))
@@ -77,7 +79,7 @@ struct ValueView: View {
             Spacer(minLength: 8)
             Text(value)
                 .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
-                .foregroundStyle(KWStyle.fg)
+                .foregroundStyle(color)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -88,7 +90,8 @@ struct ValueView: View {
         let low = summary.gainLow, high = summary.gainHigh
         func signed(_ value: Double) -> String { (value >= 0 ? "+" : "−") + Money.format(abs(value)) }
         if abs(high - low) < 0.005 { return T("approx") + " " + signed(low) }
-        return T("approx") + " " + signed(low) + " … " + signed(high)
+        // „etwa +45 € bis +80 €“ statt „… “ (Blindtest Claude Runde 3, Wert Nr. 3).
+        return T("approx") + " " + T("band.range", signed(low), signed(high))
     }
 
     private var byGame: some View {

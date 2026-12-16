@@ -136,7 +136,7 @@ struct CardDetailView: View {
                     } label: {
                         Label(T("listing.button"), systemImage: "tag.fill")
                     }
-                    .buttonStyle(.primary)
+                    .buttonStyle(.kwFilled)
                 }
 
                 myCopy(currency: currency)
@@ -155,7 +155,10 @@ struct CardDetailView: View {
                 if !analysis.careTips.isEmpty { CareTipsCard(tips: analysis.careTips) }
                 Text(T("detail.added", card.createdAt.formatted(date: .abbreviated, time: .omitted)))
                     .font(theme.font(.caption)).foregroundStyle(.secondary)
-                Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                // Höchstens ein Hinweis: bei Schätzungen steht er schon in der Preiskarte (Blindtest Claude Runde 3 Nr. 1).
+                if !basis.isEstimate {
+                    KWCaveat(text: T("caveat.short"), details: [T("result.disclaimer"), basis != .open ? T("sold.footnote") : ""])
+                }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 30)

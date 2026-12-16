@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite im Grundstil „Grading-Etikett“ (Platz 1, `entwuerfe/bilder/1-empfehlung.jpg`): Titel mit Umschalter Karte · Münze,
-/// Wert-Etikett mit Wertband und Strichcode-Kante (ersetzt Kopf und Kurzblick), breites Sucher-Feld „Bestimmen“, daneben
-/// „Zustand schätzen“ mit ehrlichem Gratis-Zähler, darunter „Zuletzt bestimmt“ mit Urteil-Stempel.
+/// Startseite: Titel mit Umschalter Karte · Münze, Wert-Etikett mit der Spanne, eine leise Zeile mit Foto-Hinweis,
+/// „Zustand schätzen“ und Gratis-Zähler, darunter „Zuletzt bestimmt“ (nur Preise, keine Urteil-Kapseln). Bestimmen läuft
+/// über den runden Kamera-Knopf der Menüleiste (Blindtest Claude Runde 3).
 struct StartView: View {
     @Environment(CoreServices.self) private var core
     @Query(sort: \CollectedCard.createdAt, order: .reverse) private var cards: [CollectedCard]
@@ -32,20 +32,9 @@ struct StartView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     topBar
                     valueLabel
-                    // Weiße Karte statt rosa Sucher-Fläche; „Zustand schätzen“ als leise Zeile in derselben Karte.
-                    // Der rote Hauptknopf steht nur einmal, in der Menüleiste.
-                    ViewfinderField(
-                        title: T("start.identify"),
-                        lines: kind.wrappedValue == .card
-                            ? [T("start.finder.card"), T("start.finder.sub.card")]
-                            : [T("start.finder.coin"), T("start.finder.sub.coin")],
-                        isCoin: kind.wrappedValue == .coin,
-                        secondaryTitle: T("start.condition"),
-                        secondaryAction: { onScan(kind.wrappedValue, true) }
-                    ) {
-                        onScan(kind.wrappedValue, false)
-                    }
-                    freeCounter
+                    // Keine zweite „Bestimmen“-Karte mehr: die Hauptaktion ist der runde Kamera-Knopf in der Menüleiste
+                    // (Blindtest Claude Runde 3 Nr. 4). Hier nur eine leise Zeile mit Hinweis, „Zustand schätzen“ und Gratis-Zähler.
+                    quietScanHint
                     recent
                 }
                 .padding(.horizontal, 16)
@@ -72,7 +61,8 @@ struct StartView: View {
         }
     }
 
-    /// Wert-Etikett: Sammlung · Stücke · Ordner, Spanne in Titelschrift, Wertband (Messlatte Nr. 38: immer Spanne). Antippen öffnet die Sammlung.
+    /// Wert-Etikett: Sammlung · Stücke · Ordner, Spanne in Titelschrift (Messlatte Nr. 38: immer Spanne), ohne Wertband
+    /// (Blindtest Claude Runde 3 Nr. 7). Antippen öffnet die Sammlung.
     private var valueLabel: some View {
         Button(action: onOpenCollection) {
             KWLabel {
@@ -84,7 +74,6 @@ struct StartView: View {
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
-                        ValueBand(low: totalLow, high: totalHigh)
                     } else {
                         Text(T("start.empty.title"))
                             .font(KWStyle.headBold(22, relativeTo: .title2))
@@ -103,28 +92,45 @@ struct StartView: View {
         .accessibilityValue(pieces > 0 ? Valuation.coarseRangeText(totalLow, totalHigh) : "")
     }
 
+    /// Leise Zeile statt zweiter Bestimmen-Karte: Hinweis zum Foto (grau), „Zustand schätzen“ als Textlink und darunter
+    /// der Gratis-Zähler als 13-pt-Fußzeile (Blindtest Claude Runde 3 Nr. 1, 4 und 5).
+    private var quietScanHint: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(kind.wrappedValue == .card ? T("start.finder.card") : T("start.finder.coin"))
+                .font(KWStyle.body(15, relativeTo: .subheadline))
+                .foregroundStyle(KWStyle.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                Haptics.tap()
+                onScan(kind.wrappedValue, true)
+            } label: {
+                HStack(spacing: 4) {
+                    Text(T("start.condition"))
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .accessibilityHidden(true)
+                }
+                .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+                .foregroundStyle(KWStyle.ac)
+                .frame(minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            freeCounter
+        }
+        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     @ViewBuilder
     private var freeCounter: some View {
         if !core.purchases.hasAccess {
             let left = core.gate.freeScansLeft
             let total = core.gate.freeScans
-            VStack(alignment: .leading, spacing: 4) {
-                if total > 0 {
-                    // Striche 4 pt, Lücke 3 pt, gefüllt in Akzent, leer #E9EBEF (Blindtest 2 Nr. 3).
-                    HStack(spacing: 3) {
-                        ForEach(0..<min(total, 10), id: \.self) { index in
-                            Capsule()
-                                .fill(index < left ? KWStyle.ac : KWStyle.barEmpty)
-                                .frame(width: 14, height: 4)
-                        }
-                    }
-                    .accessibilityHidden(true)
-                }
-                Text(left > 0 ? T("start.free", left, total) : T("start.free.none"))
-                    .font(KWStyle.body(13, weight: .medium, relativeTo: .footnote))
-                    .foregroundStyle(KWStyle.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text(left > 0 ? T("start.free", left, total) : T("start.free.none"))
+                .font(KWStyle.body(13, relativeTo: .footnote))
+                .foregroundStyle(KWStyle.mute)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -136,14 +142,12 @@ struct StartView: View {
         let title: String
         let detail: String
         let price: String
-        let tier: Valuation.Tier?
         let card: CollectedCard?
     }
 
     private var recentItems: [RecentItem] {
         let cardItems: [RecentItem] = cards.prefix(3).map { card in
             let basis = Valuation.basis(of: card)
-            let tier: Valuation.Tier? = basis.countsInSum ? card.analysis.flatMap { Valuation.tier(of: basis, analysis: $0) } : nil
             let price: String
             switch basis {
             case .unverified: price = T("tag.unverified")
@@ -153,20 +157,18 @@ struct StartView: View {
             let language = card.analysis?.card.language ?? ""
             let detail = [card.setName, card.number, language].filter { !$0.isEmpty }.joined(separator: " · ")
             return RecentItem(id: "card-\(card.id.uuidString)", date: card.createdAt, title: card.name, detail: detail,
-                              price: price, tier: tier, card: card)
+                              price: price, card: card)
         }
         let coinItems: [RecentItem] = coins.prefix(3).map { coin in
             let analysis = coin.analysis
-            var tier: Valuation.Tier?
             var price = T("basis.open")
             if coin.identityConfirmed, let analysis {
                 let estimate = analysis.price.normalized
-                tier = CoinValuation.tier(of: analysis)
                 price = Valuation.coarseRangeText(estimate.low, estimate.high, currency: estimate.currency)
             }
             let detail = analysis?.coin.issueLine ?? coin.country
             return RecentItem(id: "coin-\(coin.id.uuidString)", date: coin.createdAt, title: coin.name, detail: detail,
-                              price: price, tier: tier, card: nil)
+                              price: price, card: nil)
         }
         return Array((cardItems + coinItems).sorted { $0.date > $1.date }.prefix(3))
     }
@@ -208,14 +210,12 @@ struct StartView: View {
                 }
             }
             Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 5) {
-                Text(item.price)
-                    .font(KWStyle.headBold(19, relativeTo: .headline))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                if let tier = item.tier { VerdictChip(tier: tier) }
-            }
+            // Nur der Preis, ohne Urteil-Kapsel daneben (Blindtest Claude Runde 3 Nr. 2: sie wiederholte den Preis).
+            Text(item.price)
+                .font(KWStyle.headBold(19, relativeTo: .headline))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .foregroundStyle(KWStyle.fg)
         .padding(.vertical, 12)

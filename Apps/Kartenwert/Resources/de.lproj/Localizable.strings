@@ -196,8 +196,6 @@
 "tier.bulk.tip" = "Einzeln lohnt sich nicht. Sammle solche Karten und verkaufe sie als Sammlung (Konvolut), zum Beispiel auf Kleinanzeigen.";
 "live.caveat.english" = "Der Marktpreis gilt für die englische Ausgabe. Karten in anderen Sprachen erzielen oft andere Preise.";
 "live.caveat.prints" = "Bei Yu-Gi-Oh! ist es der niedrigste Preis über alle Ausgaben dieser Karte; Set und Seltenheit können den Preis stark ändern.";
-"result.idConfidence" = "Erkennung der Karte";
-"result.idConfidence.coin" = "Erkennung der Münze";
 "fix.title" = "Karte korrigieren";
 "fix.button" = "Falsche Karte oder falscher Zustand? Korrigieren";
 "fix.maybe" = "Nicht sicher erkannt. Ist es eine dieser Karten?";
@@ -293,7 +291,6 @@
 "history.month" = "Monat";
 "history.value" = "Wert";
 "history.a11y" = "Wertverlauf über %ld Monate";
-"history.same" = "Gleiche Karten: %1$@ seit %2$@";
 "history.note" = "Nur Karten mit Marktpreis, je Karte immer aus derselben Quelle. Neue Karten erhöhen die Summe, ohne dass etwas teurer wurde.";
 "history.notYet" = "Der Verlauf erscheint, sobald es Marktpreise aus mindestens zwei Monaten gibt. Die App merkt sich dafür jeden Monat den Preis deiner Karten.";
 "listing.button" = "Einzeln verkaufen";
@@ -357,7 +354,6 @@
 "start.title" = "Valtago";
 "start.value" = "Deine Sammlung ist etwa wert";
 "start.empty" = "Fotografiere eine Karte oder Münze. Du siehst sofort, was sie ist und was sie wert ist.";
-"start.identify" = "Bestimmen";
 "start.condition" = "Zustand schätzen";
 "start.hint.card" = "Karte flach hinlegen, ohne Hülle";
 "start.hint.coin" = "Erst die Vorderseite, dann die Rückseite";
@@ -432,7 +428,7 @@
 "coin.grade.extremely_fine" = "Vorzüglich";
 "coin.grade.uncirculated" = "Stempelglanz";
 "coin.tier.valuable.tip" = "Einzeln verkaufen oder gut aufheben. Vorher echte Verkäufe ansehen.";
-"coin.tier.medium.tip" = "Ein paar Euro. Mit ähnlichen Münzen zusammen verkauft es sich leichter.";
+"coin.tier.medium.tip" = "Mit ähnlichen Münzen zusammen verkauft es sich leichter.";
 "coin.tier.bulk.tip" = "Meist nur Nennwert. Behalten oder als Sammlung abgeben.";
 "metal.gold" = "Gold";
 "metal.silver" = "Silber";
@@ -448,16 +444,9 @@
 /* Grundstil „Grading-Etikett“ (14.12.2026) */
 "start.label.head" = "Sammlung · %1$d Stück · %2$d Ordner";
 "start.finder.card" = "Karte vorn fotografieren.";
-"start.finder.sub.card" = "Name, Ausgabe und Wert in Sekunden.";
 "start.finder.coin" = "Münze vorn fotografieren, dann die Rückseite.";
-"start.finder.sub.coin" = "Name, Jahr und Wert in Sekunden.";
 "start.recent" = "Zuletzt bestimmt";
 "band.range" = "%1$@ bis %2$@";
-"band.a11y" = "Wertspanne %@";
-"stamp.valuable" = "Wertvoll";
-"stamp.medium" = "Ein paar Euro";
-"stamp.bulk" = "Geringer Marktwert";
-"sold.short" = "Echte Verkäufe";
 "steps.1" = "1 Foto";
 "steps.2" = "2 Ausgabe";
 "steps.3" = "3 Wert";
@@ -467,8 +456,6 @@
 "choose.hint" = "Erkennst du an:";
 "choose.priceLater" = "Preis kommt danach";
 "choose.take" = "Diese Ausgabe nehmen";
-"price.head.estimate" = "%@ · nach Foto · Schätzung ohne Gewähr";
-"price.source.more" = "Zeigt, woher die Schätzung kommt";
 "price.source.estimateInfo" = "Die Spanne schätzt die KI aus deinem Foto und allgemeinen Marktdaten. Es wurde kein Marktplatz abgerufen. Einen Beleg geben dir echte Verkäufe.";
 "cond.surface.short" = "Fläche";
 "cond.cell" = "%1$@: %2$@";
@@ -477,9 +464,7 @@
 "cond.word.3" = "leichte Spuren";
 "cond.word.4" = "deutliche Spuren";
 "result.kind.card" = "Karte · %@";
-"coin.value.head" = "Wert · nach Foto · Schätzung ohne Gewähr";
 "binder.label.head" = "Gesamt · %d Karten";
-"binder.label.headEstimate" = "Gesamt · %d Karten · Schätzung ohne Gewähr";
 "folder.section" = "%d Ordner";
 "folder.fill.legend" = "Füllstand letzte Seite";
 "folder.fill.short" = "letzte Seite %d von 9";
@@ -505,10 +490,15 @@
 /* Astra-Abstimmung Runde 1 */
 "shell.identify" = "Karte oder Münze bestimmen";
 "start.empty.title" = "Erstes Stück bestimmen";
-"value.aiNote" = "KI-Schätzung, kein Händlerpreis";
 "choose.ask.step" = "Frage %1$d von %2$d";
 "choose.ask" = "Siehst du das: %@?";
 "choose.ask.then" = "Dann ist es: %@";
 "choose.yes" = "Ja";
 "choose.no" = "Nein";
 "choose.showAll" = "Ich weiß nicht – alle Ausgaben zeigen";
+"caveat.estimate" = "KI-Schätzung aus dem Foto";
+"caveat.short" = "Alle Angaben ohne Gewähr";
+"caveat.more" = "Zeigt die Einzelheiten";
+"history.latest" = "Karten mit Marktpreis: %@";
+"history.sameSince" = "seit %@, gleiche Karten";
+"binder.hero.noGuarantee" = "Geschätzte Werte ohne Gewähr.";

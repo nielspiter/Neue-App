@@ -17,8 +17,8 @@ struct RootView: View {
     @State private var shotCards: [CollectedCard] = []
 
     var body: some View {
-        // Menü „Breiter Knopf über vier Reitern“ (Astra-Abstimmung Runde 1): ein breiter roter Knopf „Karte oder Münze
-        // bestimmen“ über Start · Sammlung · Wert · Profil. Eigene Leiste der App (`KWShell`), Kern-`TabShell` unverändert.
+        // Eigene Menüleiste (`KWShell`, Kern-`TabShell` unverändert): Start · Sammlung · [runder Kamera-Knopf] · Wert · Profil
+        // (Blindtest Claude Runde 3 Nr. 4: eine Hauptaktion, kein breiter Balken mehr).
         KWShell(
             tabs: [
                 ShellTab(id: "start", title: T("tab.start"), systemImage: "list.bullet.rectangle") {
@@ -37,7 +37,7 @@ struct RootView: View {
             selection: $tab,
             scanTitle: T("shell.identify"),
             onScan: { openScan(ItemKind(rawValue: kindRaw) ?? .card, false) },
-            // Im Profil kein roter Scan-Knopf: dort wird nichts bestimmt.
+            // Im Profil kein Kamera-Knopf: dort wird nichts bestimmt.
             hidesScanOn: ["profile"]
         )
         .badgeCelebration(store: badges)
@@ -115,14 +115,14 @@ struct RootView: View {
     }
 }
 
-/// Menüleiste der App: breiter roter Knopf zum Bestimmen über vier gleich breiten Reitern (Symbol + Wort).
+/// Menüleiste der App: vier gleich breite Reiter (Symbol + Wort), in der Mitte ein runder Kamera-Knopf zum Bestimmen.
 /// Undurchsichtig, damit nie Inhalt unter der Schrift liegt; bei Bedienungshilfe-Größen nur Symbole (VoiceOver liest den Namen).
 struct KWShell: View {
     let tabs: [ShellTab]
     @Binding var selection: String
     let scanTitle: String
     let onScan: () -> Void
-    /// Reiter, auf denen der breite Knopf fehlt (z. B. Profil).
+    /// Reiter, auf denen der Kamera-Knopf fehlt (z. B. Profil).
     var hidesScanOn: Set<String> = []
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var barHeight: CGFloat = 120
@@ -151,28 +151,19 @@ struct KWShell: View {
     }
 
     private var bar: some View {
-        VStack(spacing: 6) {
-            if !hidesScanOn.contains(selection) {
-                Button {
-                    Haptics.tap()
-                    onScan()
-                } label: {
-                    Label(scanTitle, systemImage: "viewfinder")
-                        .lineLimit(2)
-                }
-                // 50 pt hoch, Pille, 17 pt halbfett, seitlich 20 pt (Blindtest 2 Nr. 5).
-                .buttonStyle(.kwScan)
-                .padding(.horizontal, 20)
-                .padding(.top, 10)
+        // Runder Kamera-Knopf 56 pt mitten in der Menüleiste statt des breiten Balkens darüber (Blindtest Claude Runde 3 Nr. 4).
+        let half = tabs.count / 2
+        return HStack(alignment: .center, spacing: 0) {
+            ForEach(Array(tabs.prefix(half))) { tab in
+                tabButton(tab)
             }
-            HStack(spacing: 0) {
-                ForEach(tabs) { tab in
-                    tabButton(tab)
-                }
+            scanButton
+            ForEach(Array(tabs.dropFirst(half))) { tab in
+                tabButton(tab)
             }
-            .padding(.horizontal, 8)
-            .padding(.top, hidesScanOn.contains(selection) ? 8 : 0)
         }
+        .padding(.horizontal, 8)
+        .padding(.top, 6)
         .background {
             // Statt harter Kante ein weicher Übergang: 24 pt Verlauf vom Bildschirmgrund 0 % auf 100 % über der Leiste.
             VStack(spacing: 0) {
@@ -183,6 +174,33 @@ struct KWShell: View {
             .padding(.top, -24)
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
+        }
+    }
+
+    /// Kamera-Knopf: Kreis 56 pt in Fast-Schwarz (dunkel hell), weißes Kamera-Symbol; im Profil nur ein gleich breiter
+    /// Leerraum, damit die Reiter nicht springen. VoiceOver liest „Karte oder Münze bestimmen“.
+    @ViewBuilder
+    private var scanButton: some View {
+        if hidesScanOn.contains(selection) {
+            Color.clear
+                .frame(width: 72, height: 56)
+                .accessibilityHidden(true)
+        } else {
+            Button {
+                Haptics.tap()
+                onScan()
+            } label: {
+                Image(systemName: "camera.fill")
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(KWStyle.onFg)
+                    .frame(width: 56, height: 56)
+                    .background(KWStyle.fg, in: Circle())
+                    .shadow(color: .black.opacity(0.12), radius: 8, x: 0, y: 3)
+                    .frame(width: 72, height: 56)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(scanTitle)
         }
     }
 

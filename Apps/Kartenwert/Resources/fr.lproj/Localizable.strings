@@ -196,8 +196,6 @@
 "tier.bulk.tip" = "Pas rentable à l’unité. Garde ce genre de cartes et vends-les en lot, par exemple sur un site de petites annonces.";
 "live.caveat.english" = "Le prix du marché concerne la version anglaise. Les cartes dans d’autres langues se vendent souvent à d’autres prix.";
 "live.caveat.prints" = "Pour Yu-Gi-Oh!, c’est le prix le plus bas parmi toutes les impressions de cette carte ; l’extension et la rareté peuvent beaucoup changer le prix.";
-"result.idConfidence" = "Identification de la carte";
-"result.idConfidence.coin" = "Identification de la pièce";
 "fix.title" = "Corriger la carte";
 "fix.button" = "Mauvaise carte ou mauvais état ? Corrige-le";
 "fix.maybe" = "Identification incertaine. Est-ce l’une de ces cartes ?";
@@ -293,7 +291,6 @@
 "history.month" = "Mois";
 "history.value" = "Valeur";
 "history.a11y" = "Évolution de la valeur sur %ld mois";
-"history.same" = "Mêmes cartes : %1$@ depuis %2$@";
 "history.note" = "Uniquement les cartes avec un prix du marché, toujours de la même source pour chaque carte. Les nouvelles cartes augmentent le total sans que rien ne devienne plus cher.";
 "history.notYet" = "L’évolution apparaît dès qu’il y a des prix du marché sur au moins deux mois. L’app enregistre chaque mois le prix de tes cartes.";
 "listing.button" = "Vendre cette carte";
@@ -357,7 +354,6 @@
 "start.title" = "Valtago";
 "start.value" = "Ta collection vaut environ";
 "start.empty" = "Prends en photo une carte ou une pièce. Tu vois tout de suite ce que c’est et ce que ça vaut.";
-"start.identify" = "Identifier";
 "start.condition" = "Évaluer l’état";
 "start.hint.card" = "Pose la carte à plat, hors de sa pochette";
 "start.hint.coin" = "D’abord l’avers, puis le revers";
@@ -432,7 +428,7 @@
 "coin.grade.extremely_fine" = "Superbe";
 "coin.grade.uncirculated" = "Fleur de coin";
 "coin.tier.valuable.tip" = "Vends-la à l’unité ou garde-la précieusement. Regarde d’abord de vraies ventes.";
-"coin.tier.medium.tip" = "Quelques euros. Elle se vend plus facilement avec des pièces similaires.";
+"coin.tier.medium.tip" = "Elle se vend plus facilement avec des pièces similaires.";
 "coin.tier.bulk.tip" = "En général, seulement la valeur faciale. Garde-la ou cède-la en lot.";
 "metal.gold" = "Or";
 "metal.silver" = "Argent";
@@ -448,16 +444,9 @@
 /* Grundstil „Grading-Etikett“ (14.12.2026) */
 "start.label.head" = "Collection · %1$d pièces · %2$d classeurs";
 "start.finder.card" = "Photographie le recto de la carte.";
-"start.finder.sub.card" = "Nom, édition et valeur en quelques secondes.";
 "start.finder.coin" = "Photographie l’avers de la pièce, puis le revers.";
-"start.finder.sub.coin" = "Nom, année et valeur en quelques secondes.";
 "start.recent" = "Identifiés récemment";
 "band.range" = "%1$@ à %2$@";
-"band.a11y" = "Fourchette de valeur %@";
-"stamp.valuable" = "Précieux";
-"stamp.medium" = "Quelques euros";
-"stamp.bulk" = "Faible valeur";
-"sold.short" = "Ventes réelles";
 "steps.1" = "1 Photo";
 "steps.2" = "2 Édition";
 "steps.3" = "3 Valeur";
@@ -467,8 +456,6 @@
 "choose.hint" = "Comment la reconnaître :";
 "choose.priceLater" = "Le prix vient ensuite";
 "choose.take" = "Choisir cette édition";
-"price.head.estimate" = "%@ · d’après la photo · estimation sans garantie";
-"price.source.more" = "Montre d’où vient l’estimation";
 "price.source.estimateInfo" = "L’IA estime cette fourchette à partir de ta photo et de données de marché générales. Aucune place de marché n’a été consultée. Les ventes réelles te donnent une preuve.";
 "cond.surface.short" = "Surface";
 "cond.cell" = "%1$@ : %2$@";
@@ -477,9 +464,7 @@
 "cond.word.3" = "légère usure";
 "cond.word.4" = "usure visible";
 "result.kind.card" = "Carte · %@";
-"coin.value.head" = "Valeur · d’après la photo · estimation sans garantie";
 "binder.label.head" = "Total · %d cartes";
-"binder.label.headEstimate" = "Total · %d cartes · estimation sans garantie";
 "folder.section" = "%d classeurs";
 "folder.fill.legend" = "Remplissage dernière page";
 "folder.fill.short" = "dernière page %d sur 9";
@@ -505,10 +490,15 @@
 /* Astra-Abstimmung Runde 1 */
 "shell.identify" = "Identifier une carte ou une pièce";
 "start.empty.title" = "Identifier ta première pièce";
-"value.aiNote" = "Estimation par IA, pas un prix de marchand";
 "choose.ask.step" = "Question %1$d sur %2$d";
 "choose.ask" = "Tu vois ceci : %@ ?";
 "choose.ask.then" = "Alors c’est : %@";
 "choose.yes" = "Oui";
 "choose.no" = "Non";
 "choose.showAll" = "Je ne sais pas – montrer toutes les éditions";
+"caveat.estimate" = "Estimation par IA à partir de la photo";
+"caveat.short" = "Toutes les indications sans garantie";
+"caveat.more" = "Affiche les détails";
+"history.latest" = "Cartes avec prix du marché : %@";
+"history.sameSince" = "depuis %@, mêmes cartes";
+"binder.hero.noGuarantee" = "Valeurs estimées sans garantie.";

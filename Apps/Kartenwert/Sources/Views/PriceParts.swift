@@ -6,9 +6,9 @@ import PhotoCore
 /// Preis einer Karte mit sichtbarer Herkunft (Gutachten Kartenwert 1, Nr. 1, 2 und 6; Messlatte Nr. 37 und 38):
 /// Marktpreis mit Quelle, Stand und Beleg; eigene Angabe mit Datum; Schätzung nur als Spanne mit „etwa“;
 /// wertvolle Karte ohne Beleg ohne Zahl, dafür verkaufte Artikel; unsichere Erkennung bleibt offen.
-/// Grundstil „Grading-Etikett“: Wert-Etikett mit Spanne in Titelschrift, Wertband und antippbarer Quelle/Abrufzeit.
+/// Blindtest Claude Runde 3: Zahl 44 pt leicht gleich oben, darunter ein Urteil-Satz, bei Schätzungen genau ein grauer
+/// Hinweis mit (i) für die Einzelheiten, kein Wertband mehr, „Echte Verkäufe ansehen“ als Textlink.
 struct PriceBlock: View {
-    @Environment(\.openURL) private var openURL
     let basis: Valuation.PriceBasis
     let analysis: CardAnalysis
     var quantity = 1
@@ -17,8 +17,8 @@ struct PriceBlock: View {
     var onRefresh: (() -> Void)?
     /// Zustand in drei Zellen (Ecken, Kanten, Fläche) unten im Etikett.
     var showsConditionCells = false
-
-    @State private var showSourceInfo = false
+    /// Urteil für Laien als ein Satz unter der Zahl; `nil` = keiner.
+    var tier: Valuation.Tier?
 
     private var currency: String { analysis.price.normalized.currency }
 
@@ -52,7 +52,7 @@ struct PriceBlock: View {
         switch basis {
         case .market(let unit, let quote):
             bigValue(valueText(unit, currency: currency))
-            ValueBand(low: unit, high: unit, currency: currency)
+            verdictLine
             if quantity > 1 { totalLine(unit) }
             Text(T("price.market.detail", Money.format(quote.trend, currency: quote.currency, cents: quote.trend < 10), analysis.condition.short))
                 .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
@@ -74,50 +74,35 @@ struct PriceBlock: View {
                     .font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.warn)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            soldLink
         case .own(let unit, let date):
             bigValue(valueText(unit, currency: currency))
-            ValueBand(low: unit, high: unit, currency: currency)
+            verdictLine
             if quantity > 1 { totalLine(unit) }
             Text(T("price.own.detail", date.formatted(date: .abbreviated, time: .omitted)))
                 .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+            soldLink
         case .estimate(let low, let high):
             bigValue(T("approx.range", Valuation.rangeText(low, high, currency: currency)))
-            ValueBand(low: low, high: high, currency: currency)
-            AINote()
-            Text(supportsLive ? T("price.estimate.noMarket") : T("price.estimate.detail"))
-                .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
-                .fixedSize(horizontal: false, vertical: true)
-            // Quelle antippbar: erklärt, woher die Schätzung kommt.
-            Button {
-                withAnimation(.easeOut(duration: 0.2)) { showSourceInfo.toggle() }
-            } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    SourceNote(.estimated)
-                    Image(systemName: showSourceInfo ? "chevron.up" : "info.circle").font(.caption).foregroundStyle(KWStyle.mute)
-                }
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(T("price.source.more"))
-            if showSourceInfo {
-                Text(T("price.source.estimateInfo"))
-                    .font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            verdictLine
+            // Genau ein Hinweis (Blindtest Claude Runde 3 Nr. 1): „KI-Schätzung aus dem Foto (i)“; aufgeklappt stehen
+            // Herkunft der Spanne, „ohne Gewähr“ und was der Link zu echten Verkäufen tut.
+            KWCaveat(text: T("caveat.estimate"), details: [
+                supportsLive ? T("price.estimate.noMarket") : T("price.estimate.detail"),
+                T("price.source.estimateInfo"),
+                T("result.disclaimer"),
+                T("sold.footnote")
+            ])
+            soldLink
         case .unverified:
             Text(T("price.unverified.title"))
                 .font(KWStyle.head(22, relativeTo: .title2))
                 .fixedSize(horizontal: false, vertical: true)
+            verdictLine
             Text(unverifiedText)
                 .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
                 .fixedSize(horizontal: false, vertical: true)
-            if let url = Valuation.soldItemsURL(analysis) {
-                Button {
-                    openURL(url)
-                } label: {
-                    Label(T("price.sold"), systemImage: "checkmark.seal")
-                }
-                .buttonStyle(.kwOutline)
-            }
+            soldLink
         case .open:
             // „Noch offen“ klein (17 pt halbfett, Text 15 pt): die Karte bleibt flach (Blindtest 2 Nr. 4 und 6).
             Text(T("price.open.title"))
@@ -126,6 +111,21 @@ struct PriceBlock: View {
             Text(T("price.open.detail"))
                 .font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder
+    private var verdictLine: some View {
+        if let tier {
+            VerdictLine(tier: tier, sentence: tier.tip, presumed: !basis.isProven)
+        }
+    }
+
+    /// „Echte Verkäufe ansehen“ als Textlink in der Preiskarte (nicht bei offener Erkennung).
+    @ViewBuilder
+    private var soldLink: some View {
+        if let url = Valuation.soldItemsURL(analysis) {
+            SoldItemsButton(url: url)
         }
     }
 
@@ -194,7 +194,8 @@ struct BasisLabel: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Image(systemName: symbol).font(.caption.weight(.bold)).foregroundStyle(tint)
-            KWLabelHead(text: basis.isEstimate ? T("price.head.estimate", basis.kindTitle) : basis.kindTitle)
+            // Nur die Herkunft („Geschätzt“); „nach Foto · ohne Gewähr“ steht im einen Hinweis (Blindtest Claude Runde 3 Nr. 1).
+            KWLabelHead(text: basis.kindTitle)
         }
         .accessibilityElement(children: .combine)
     }
@@ -223,8 +224,8 @@ struct PriceTag: View {
     let currency: String
     var quantity = 1
     var font: Font.TextStyle = .caption
-    /// Zeilen; eine Spanne darf im Ordner-Fach zwei Zeilen haben (Blindtest 2 Nr. 7).
-    var lines = 1
+    /// Wie weit der Preis schrumpfen darf, bevor er gekürzt wird; immer einzeilig (Blindtest Claude Runde 3 Nr. 6).
+    var minimumScale: CGFloat = 0.7
 
     private var size: CGFloat {
         switch font {
@@ -240,9 +241,8 @@ struct PriceTag: View {
             .font(KWStyle.body(size, weight: .semibold, relativeTo: font))
             .monospacedDigit()
             .foregroundStyle(color)
-            .lineLimit(lines)
-            .minimumScaleFactor(0.7)
-            .fixedSize(horizontal: false, vertical: lines > 1)
+            .lineLimit(1)
+            .minimumScaleFactor(minimumScale)
     }
 
     private var text: String {
@@ -348,8 +348,17 @@ struct ValueHistoryCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 KWLabelHead(text: T("history.title"))
                 if points.count >= 2 {
-                    // Wert je Monat als Säule (Blindtest 2 Nr. 1): vergangene Monate Akzent 18 %, der aktuelle in voller
-                    // Akzentfarbe, Breite 28 pt. Die Achse beginnt bei etwa 90 % des kleinsten Werts, damit Unterschiede sichtbar sind.
+                    // Über dem Diagramm steht, worauf es sich bezieht (nur Karten mit Marktpreis), damit es nicht der
+                    // größeren Summe oben zu widersprechen scheint (Blindtest Claude Runde 3, Wert Nr. 1).
+                    if let latest = points.last {
+                        Text(T("history.latest", Money.format(latest.value)))
+                            .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+                            .foregroundStyle(KWStyle.fg)
+                            .monospacedDigit()
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    // Wert je Monat als Säule: vergangene Monate Akzent 18 %, der aktuelle in voller Akzentfarbe, Breite 28 pt.
+                    // Die Achse beginnt bei 0 und reicht etwas über den größten Wert (kein übertriebener Anstieg).
                     Chart(points) { point in
                         BarMark(
                             x: .value(T("history.month"), point.date, unit: .month),
@@ -382,14 +391,22 @@ struct ValueHistoryCard: View {
                     .frame(height: 160)
                     .accessibilityLabel(T("history.a11y", points.count))
                     if let change = Valuation.sameCardsChange(cards) {
+                        // Zuwachs: nur die Zahl in Grün #12A150, der Rest grau 15 pt; Verlust neutral grau.
                         let since = Self.monthLabel(change.since)
-                        Label(T("history.same", (change.change >= 0 ? "+" : "−") + Money.format(abs(change.change)), since),
-                              systemImage: change.change >= 0 ? "arrow.up.right" : "arrow.down.right")
-                            .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline))
-                            .foregroundStyle(change.change >= 0 ? KWStyle.fg : KWStyle.warn)
+                        let amount = (change.change >= 0 ? "+" : "−") + Money.format(abs(change.change))
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(amount)
+                                .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+                                .foregroundStyle(change.change > 0 ? KWStyle.gain : KWStyle.mute)
+                                .monospacedDigit()
+                            Text(T("history.sameSince", since))
+                                .font(KWStyle.body(15, relativeTo: .subheadline))
+                                .foregroundStyle(KWStyle.mute)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .accessibilityElement(children: .combine)
                     }
-                    Text(T("history.note")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    KWCaveat(text: T("binder.hero.how"), details: [T("history.note")])
                 } else {
                     Label(T("history.notYet"), systemImage: "calendar.badge.clock")
                         .font(theme.font(.subheadline)).foregroundStyle(.secondary)
@@ -399,12 +416,11 @@ struct ValueHistoryCard: View {
         }
     }
 
-    /// Wertachse: unten etwa 90 % des kleinsten Werts (nicht 0), oben etwas Luft über dem größten.
+    /// Wertachse aus den Daten: von 0 bis etwa 10 % über dem größten Wert, damit jede gezeigte Säule ganz hineinpasst
+    /// und Unterschiede nicht größer wirken, als sie sind (Blindtest Claude Runde 3, Wert Nr. 2).
     static func yDomain(_ values: [Double]) -> ClosedRange<Double> {
-        let low = values.min() ?? 0, high = values.max() ?? 1
-        let lower = max(0, low * 0.9)
-        let upper = max(high * 1.02, lower + 1)
-        return lower...upper
+        let high = max(values.max() ?? 0, 0)
+        return 0...max(high * 1.1, 1)
     }
 
     private static func monthLabel(_ month: String) -> String {

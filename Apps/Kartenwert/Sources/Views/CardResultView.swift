@@ -79,7 +79,7 @@ struct CardResultView: View {
                 .font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
             Spacer()
-            Button(T("result.none.retake"), action: onRetake).buttonStyle(.primary)
+            Button(T("result.none.retake"), action: onRetake).buttonStyle(.kwFilled)
         }
         .padding(28)
     }
@@ -87,8 +87,8 @@ struct CardResultView: View {
     private var content: some View {
         ScrollView {
             VStack(spacing: 16) {
-                // Ergebnis: Etikett mit Bild, Name, Ausgabe, Sprache, Seltenheit → Urteil als schlichte Zeile (graue Kapsel + Satz)
-                // → Wert-Karte mit Wertband, Quelle und Zustand in drei Zellen → Knöpfe unten.
+                // Ergebnis (Blindtest Claude Runde 3 Nr. 2 und 5): Etikett mit Bild, Name, Ausgabe, Sprache → gleich darunter
+                // der Preis (44 pt leicht) mit einem Urteil-Satz und einem Hinweis → Seltenheit → Rest. Keine Urteil-Kapsel mehr.
                 header
                 if !isConfirmed {
                     IdentityConfirmCard(
@@ -97,13 +97,20 @@ struct CardResultView: View {
                         onChoose: chooseAction,
                         onFix: fixAction
                     )
+                } else {
+                    // Preiskarte erst nach Bestätigung: bei offener Erkennung kein Preis (Messlatte Nr. 37) und keine
+                    // Karte „Noch offen“, die nur die Frage darüber wiederholt (Blindtest Claude Runde 3, Ausgabe Nr. 6).
+                    PriceBlock(basis: basis, analysis: analysis, quantity: quantity, isLoading: loadingLive, supportsLive: supportsLive,
+                               onRefresh: { Task { await loadLive() } }, showsConditionCells: true,
+                               tier: Valuation.tier(of: basis, analysis: analysis))
                 }
-                if let tier = Valuation.tier(of: basis, analysis: analysis) {
-                    VerdictBand(tier: tier, sentence: tier.tip, presumed: !basis.isProven)
+                if !rarityText.isEmpty {
+                    KWLabel {
+                        RarityMeter(fraction: Valuation.rarityFraction(rarity: analysis.card.rarity, variant: analysis.card.variant),
+                                    caption: rarityText)
+                            .foregroundStyle(KWStyle.fg)
+                    }
                 }
-                // Antwort auf die Frage der App gleich oben: Preis mit Herkunft, dann das Urteil für Laien.
-                PriceBlock(basis: basis, analysis: analysis, quantity: quantity, isLoading: loadingLive, supportsLive: supportsLive,
-                           onRefresh: { Task { await loadLive() } }, showsConditionCells: true)
                 if isConfirmed && canReanalyze { alternativesAndFix }
                 let others = Valuation.otherCards(analysis)
                 if !others.isEmpty {
@@ -134,10 +141,13 @@ struct CardResultView: View {
                             .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                     }
                     if isDemo { DemoPill() }
-                    if isConfirmed && soldURL != nil {
-                        Text(T("sold.footnote")).font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.mute)
+                    // Höchstens ein Hinweis je Bildschirm: bei Schätzungen steht er schon in der Preiskarte.
+                    if !basis.isEstimate {
+                        KWCaveat(text: T("caveat.short"), details: [
+                            T("result.disclaimer"),
+                            isConfirmed && soldURL != nil ? T("sold.footnote") : ""
+                        ])
                     }
-                    Text(T("result.disclaimer")).font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.mute)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -150,8 +160,8 @@ struct CardResultView: View {
 
     private var soldURL: URL? { Valuation.soldItemsURL(analysis) }
 
-    /// Etikett: Bild klein (74×102) links, rechts Name in Titelschrift, Set · Nummer · Jahr, Auflage/Variante,
-    /// „Deutsch · ändern“ und Seltenheit als fünf Felder. Die Sicherheit bezieht sich sichtbar auf die Erkennung, nicht auf den Preis.
+    /// Etikett: Bild klein (74×102) links, rechts Name in Titelschrift, Set · Nummer · Jahr, Auflage/Variante, Sicherheits-Punkte,
+    /// darunter „Deutsch · ändern“. Die Seltenheit folgt erst nach dem Preis (Blindtest Claude Runde 3 Nr. 5).
     private var header: some View {
         KWLabel {
             VStack(alignment: .leading, spacing: 10) {
@@ -176,16 +186,13 @@ struct CardResultView: View {
                         if !editionLine.isEmpty {
                             Text(editionLine).font(KWStyle.body(14, relativeTo: .subheadline))
                         }
-                        KWConfidenceDots(confidence: Confidence(analysis.identificationConfidence), reason: T("result.idConfidence"))
+                        // Ohne zweite Beschriftung „Erkennung der Karte“ (Blindtest Claude Runde 3, Ergebnis Nr. 5).
+                        KWConfidenceDots(confidence: Confidence(analysis.identificationConfidence))
                     }
                     Spacer(minLength: 0)
                 }
                 Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline)
                 languageLine
-                if !rarityText.isEmpty {
-                    let fraction = Valuation.rarityFraction(rarity: analysis.card.rarity, variant: analysis.card.variant)
-                    RarityMeter(fraction: fraction, caption: rarityText)
-                }
             }
             .foregroundStyle(KWStyle.fg)
         }
@@ -281,7 +288,7 @@ struct CardResultView: View {
         }
     }
 
-    /// Unten: „In die Sammlung“ (gefüllt) und „Echte Verkäufe“ (umrandet) nebeneinander; bei großer Schrift untereinander.
+    /// Unten nur ein Hauptknopf „In die Sammlung“; „Echte Verkäufe ansehen“ steht als Textlink in der Preiskarte.
     @ViewBuilder
     private var actionBar: some View {
         VStack(spacing: 10) {
@@ -291,18 +298,12 @@ struct CardResultView: View {
                         .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))
                         .monospacedDigit()
                 }
-                KWButtonPair {
-                    Button {
-                        save()
-                    } label: {
-                        Label(T("result.add"), systemImage: "plus")
-                    }
-                    .buttonStyle(.kwFilled)
-                } second: {
-                    if isConfirmed, soldURL != nil {
-                        SoldItemsButton(url: soldURL, compact: true)
-                    }
+                Button {
+                    save()
+                } label: {
+                    Label(T("result.add"), systemImage: "plus")
                 }
+                .buttonStyle(.kwFilled)
             } else {
                 Label(T("result.added", quantity), systemImage: "checkmark.circle.fill")
                     .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline))

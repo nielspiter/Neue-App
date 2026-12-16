@@ -56,7 +56,7 @@ struct CoinResultView: View {
                 .font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
             Spacer()
-            Button(T("result.none.retake"), action: onRetake).buttonStyle(.primary)
+            Button(T("result.none.retake"), action: onRetake).buttonStyle(.kwFilled)
         }
         .padding(28)
     }
@@ -64,14 +64,19 @@ struct CoinResultView: View {
     private var content: some View {
         ScrollView {
             VStack(spacing: 16) {
-                // Münz-Fassung des Ergebnisses: Etikett (Land/Jahr/Zeichen) → Urteil als schlichte Zeile → Wert-Karte mit Wertband.
+                // Münz-Fassung des Ergebnisses (Blindtest Claude Runde 3): Etikett (Land/Jahr/Zeichen) → gleich darunter die
+                // Wert-Karte mit Spanne, einem Urteil-Satz und einem Hinweis → Seltenheit → Zustand. Keine Urteil-Kapsel mehr.
                 header
                 if isConfirmed {
-                    let tier = CoinValuation.tier(of: analysis)
-                    VerdictBand(tier: tier, sentence: T("coin.tier.\(tier.rawValue).tip"), presumed: true)
+                    valueCard
+                } else {
+                    editionChoice
                 }
-                if !isConfirmed { editionChoice }
-                if isConfirmed { valueCard }
+                KWLabel {
+                    // Beschriftung ist schon ein Wort wie „häufig“: keine zweite Skala darunter (sonst steht „häufig“ doppelt).
+                    RarityMeter(fraction: analysis.rarityFraction, caption: Valuation.rarityWord(analysis.rarityFraction), showsScale: false)
+                        .foregroundStyle(KWStyle.fg)
+                }
                 conditionCard
                 if !analysis.coin.metalLine.isEmpty { metalCard }
                 if analysis.authenticity.concerns { AuthenticityCard(authenticity: analysis.authenticity) }
@@ -81,10 +86,10 @@ struct CoinResultView: View {
                             .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                     }
                     if isDemo { DemoPill() }
-                    if isConfirmed && soldURL != nil {
-                        Text(T("sold.footnote")).font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.mute)
+                    // Höchstens ein Hinweis je Bildschirm: mit Wert steht er in der Wert-Karte, sonst hier.
+                    if !isConfirmed {
+                        KWCaveat(text: T("caveat.short"), details: [T("coin.disclaimer")])
                     }
-                    Text(T("coin.disclaimer")).font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.mute)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -97,7 +102,7 @@ struct CoinResultView: View {
 
     private var soldURL: URL? { CoinValuation.soldItemsURL(analysis) }
 
-    /// Etikett: Münzbild rund links, Name in Titelschrift, Land · Jahr · Prägezeichen, Nominal/Serie, Seltenheit als fünf Felder.
+    /// Etikett: Münzbild rund links, Name in Titelschrift, Land · Jahr · Prägezeichen, Nominal/Serie, Sicherheits-Punkte.
     private var header: some View {
         KWLabel {
             VStack(alignment: .leading, spacing: 10) {
@@ -122,13 +127,11 @@ struct CoinResultView: View {
                         if !extra.isEmpty {
                             Text(extra.joined(separator: " · ")).font(KWStyle.body(14, relativeTo: .subheadline))
                         }
-                        KWConfidenceDots(confidence: Confidence(analysis.identificationConfidence), reason: T("result.idConfidence.coin"))
+                        // Ohne zweite Beschriftung „Erkennung der Münze“ (Blindtest Claude Runde 3, Münze Nr. 3).
+                        KWConfidenceDots(confidence: Confidence(analysis.identificationConfidence))
                     }
                     Spacer(minLength: 0)
                 }
-                Rectangle().fill(KWStyle.line).frame(height: KWStyle.hairline)
-                // Beschriftung ist schon ein Wort wie „häufig“: keine zweite Skala darunter (sonst steht „häufig“ doppelt).
-                RarityMeter(fraction: analysis.rarityFraction, caption: Valuation.rarityWord(analysis.rarityFraction), showsScale: false)
             }
             .foregroundStyle(KWStyle.fg)
         }
@@ -180,18 +183,17 @@ struct CoinResultView: View {
         return list
     }
 
-    /// Wert-Etikett: Spanne in Titelschrift, Wertband, Wert je Erhaltungsgrad; der geschätzte Zustand ist markiert.
+    /// Wert-Etikett: Spanne in Titelschrift (ohne Wertband), ein Urteil-Satz, Wert je Erhaltungsgrad (der geschätzte
+    /// Zustand ist markiert), ein Hinweis mit (i) und „Echte Verkäufe ansehen“ als Textlink (Blindtest Claude Runde 3).
     private var valueCard: some View {
-        KWLabel {
+        let tier = CoinValuation.tier(of: analysis)
+        return KWLabel {
             VStack(alignment: .leading, spacing: 10) {
-                KWLabelHead(text: T("coin.value.head"))
+                KWLabelHead(text: T("coin.value"))
                 Text(Valuation.coarseRangeText(price.low, price.high, currency: price.currency))
                     .font(KWStyle.head(44, relativeTo: .largeTitle)).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.5)
-                ValueBand(low: price.low, high: price.high, currency: price.currency)
-                AINote()
-                Text(T("coin.value.basis", analysis.condition.title))
-                    .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                VerdictLine(tier: tier, sentence: T("coin.tier.\(tier.rawValue).tip"), presumed: true)
                 let grades = analysis.gradePrices ?? []
                 if !grades.isEmpty {
                     VStack(spacing: 6) {
@@ -214,6 +216,13 @@ struct CoinResultView: View {
                 } else {
                     Text(T("coin.faceValue")).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
                 }
+                // Genau ein Hinweis; aufgeklappt: für welchen Zustand, keine Kauf- oder Anlage-Empfehlung, Echtheit, Link.
+                KWCaveat(text: T("caveat.estimate"), details: [
+                    T("coin.value.basis", analysis.condition.title),
+                    T("coin.disclaimer"),
+                    soldURL != nil ? T("sold.footnote") : ""
+                ])
+                SoldItemsButton(url: soldURL)
             }
             .foregroundStyle(KWStyle.fg)
         }
@@ -259,21 +268,15 @@ struct CoinResultView: View {
         }
     }
 
-    /// Unten: „In die Sammlung“ und „Echte Verkäufe“ nebeneinander; bei großer Schrift untereinander.
+    /// Unten nur ein Hauptknopf „In die Sammlung“; „Echte Verkäufe ansehen“ steht als Textlink in der Wert-Karte.
     private var actionBar: some View {
         VStack(spacing: 10) {
             if saved == nil {
-                KWButtonPair {
-                    Button { save() } label: {
-                        Label(T("result.add"), systemImage: "plus")
-                    }
-                    .buttonStyle(.kwFilled)
-                    .disabled(!analysis.isUsable)
-                } second: {
-                    if isConfirmed, soldURL != nil {
-                        SoldItemsButton(url: soldURL, compact: true)
-                    }
+                Button { save() } label: {
+                    Label(T("result.add"), systemImage: "plus")
                 }
+                .buttonStyle(.kwFilled)
+                .disabled(!analysis.isUsable)
             } else {
                 Label(T("coin.added"), systemImage: "checkmark.circle.fill")
                     .font(KWStyle.body(15, weight: .bold, relativeTo: .subheadline)).foregroundStyle(KWStyle.fg)

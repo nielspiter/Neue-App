@@ -3,8 +3,8 @@ import UIKit
 import SwiftUI
 @testable import Kartenwert
 
-/// Tests für den leichten Grundstil (Style.swift): keine eigenen Schriften, Wertband-Skala, Seltenheitsfelder,
-/// Fächer der letzten Seite, Sprach-Kürzel und Kontrast der Handlungsfarbe.
+/// Tests für den leichten Grundstil (Style.swift): keine eigenen Schriften, Achse des Wertverlaufs, Seltenheitsfelder,
+/// Fächer der letzten Seite, Sprach-Kürzel und Kontrast der Handlungsfarben.
 @MainActor
 final class StyleTests: XCTestCase {
     /// Leichter Grundstil: nur Systemschrift, keine eigenen Schriftdateien mehr im Bundle.
@@ -13,13 +13,14 @@ final class StyleTests: XCTestCase {
         XCTAssertNil(Bundle.main.object(forInfoDictionaryKey: "UIAppFonts"))
     }
 
-    func testValueBandScaleIsRoundAndAboveTheRange() {
-        XCTAssertEqual(ValueBand.scaleTop(for: 1_640), 3_000)
-        XCTAssertEqual(ValueBand.scaleTop(for: 550), 1_000)
-        XCTAssertEqual(ValueBand.scaleTop(for: 0), 1)
-        for value in [0.4, 3, 18, 35, 99, 250, 12_345] {
-            XCTAssertGreaterThanOrEqual(ValueBand.scaleTop(for: value), value * 1.5)
-        }
+    /// Wertachse des Verlaufs (Blindtest Claude Runde 3 Nr. 8): beginnt bei 0 und enthält jeden gezeigten Wert mit etwas Luft.
+    func testHistoryAxisContainsAllValues() {
+        let values: [Double] = [980, 1_040, 1_120]
+        let domain = ValueHistoryCard.yDomain(values)
+        XCTAssertEqual(domain.lowerBound, 0)
+        for value in values { XCTAssertTrue(domain.contains(value)) }
+        XCTAssertGreaterThan(domain.upperBound, 1_120)
+        XCTAssertGreaterThan(ValueHistoryCard.yDomain([]).upperBound, 0)
     }
 
     func testRarityUsesOneToFiveCells() {
@@ -50,6 +51,14 @@ final class StyleTests: XCTestCase {
         let dark = UITraitCollection(userInterfaceStyle: .dark)
         XCTAssertGreaterThanOrEqual(contrast(KWStyle.onAc, KWStyle.ac, light), 4.5)
         XCTAssertGreaterThanOrEqual(contrast(KWStyle.onAc, KWStyle.ac, dark), 4.5)
+        // Hauptknöpfe: fast schwarz mit weißer Schrift, im Dunkeln hell mit dunkler Schrift.
+        XCTAssertGreaterThanOrEqual(contrast(KWStyle.onFg, KWStyle.fg, light), 4.5)
+        XCTAssertGreaterThanOrEqual(contrast(KWStyle.onFg, KWStyle.fg, dark), 4.5)
+        // Akzent als Link-Schrift und Zuwachs-Grün als große Zahl bleiben auf dem Grund lesbar.
+        XCTAssertGreaterThanOrEqual(contrast(KWStyle.ac, KWStyle.bg, light), 4.5)
+        XCTAssertGreaterThanOrEqual(contrast(KWStyle.ac, KWStyle.bg, dark), 4.5)
+        XCTAssertGreaterThanOrEqual(contrast(KWStyle.gain, KWStyle.card, light), 3)
+        XCTAssertGreaterThanOrEqual(contrast(KWStyle.gain, KWStyle.card, dark), 3)
         XCTAssertGreaterThanOrEqual(contrast(KWStyle.fg, KWStyle.card, light), 4.5)
         XCTAssertGreaterThanOrEqual(contrast(KWStyle.mute, KWStyle.bg, light), 4.5)
         XCTAssertGreaterThanOrEqual(contrast(KWStyle.mute, KWStyle.bg, dark), 4.5)

@@ -196,8 +196,6 @@
 "tier.bulk.tip" = "Not worth selling alone. Collect cards like this and sell them as a lot, for example on Kleinanzeigen.";
 "live.caveat.english" = "The market price is for the English print. Cards in other languages often sell for different prices.";
 "live.caveat.prints" = "For Yu-Gi-Oh! it is the lowest price across all prints of this card; set and rarity can change the price a lot.";
-"result.idConfidence" = "Card identification";
-"result.idConfidence.coin" = "Coin identification";
 "fix.title" = "Correct card";
 "fix.button" = "Wrong card or condition? Correct it";
 "fix.maybe" = "Not identified for sure. Is it one of these?";
@@ -293,7 +291,6 @@
 "history.month" = "Month";
 "history.value" = "Value";
 "history.a11y" = "Value history over %ld months";
-"history.same" = "Same cards: %1$@ since %2$@";
 "history.note" = "Only cards with a market price, always from the same source per card. New cards raise the total without anything getting more expensive.";
 "history.notYet" = "The history appears once there are market prices from at least two months. The app remembers your cards' prices every month.";
 "listing.button" = "Sell this card";
@@ -357,7 +354,6 @@
 "start.title" = "Valtago";
 "start.value" = "Your collection is worth about";
 "start.empty" = "Take a photo of a card or coin. You see right away what it is and what it is worth.";
-"start.identify" = "Identify";
 "start.condition" = "Check condition";
 "start.hint.card" = "Lay the card flat, out of its sleeve";
 "start.hint.coin" = "Front first, then the back";
@@ -432,7 +428,7 @@
 "coin.grade.extremely_fine" = "Extremely fine";
 "coin.grade.uncirculated" = "Uncirculated";
 "coin.tier.valuable.tip" = "Sell it on its own or keep it safe. Look at real sales first.";
-"coin.tier.medium.tip" = "A few euros. It sells more easily together with similar coins.";
+"coin.tier.medium.tip" = "It sells more easily together with similar coins.";
 "coin.tier.bulk.tip" = "Usually face value only. Keep it or pass it on as a lot.";
 "metal.gold" = "Gold";
 "metal.silver" = "Silver";
@@ -448,16 +444,9 @@
 /* Grundstil „Grading-Etikett“ (14.12.2026) */
 "start.label.head" = "Collection · %1$d items · %2$d folders";
 "start.finder.card" = "Photograph the front of the card.";
-"start.finder.sub.card" = "Name, edition and value in seconds.";
 "start.finder.coin" = "Photograph the front of the coin, then the back.";
-"start.finder.sub.coin" = "Name, year and value in seconds.";
 "start.recent" = "Recently identified";
 "band.range" = "%1$@ to %2$@";
-"band.a11y" = "Value range %@";
-"stamp.valuable" = "Valuable";
-"stamp.medium" = "A few euros";
-"stamp.bulk" = "Low market value";
-"sold.short" = "Real sales";
 "steps.1" = "1 Photo";
 "steps.2" = "2 Edition";
 "steps.3" = "3 Value";
@@ -467,8 +456,6 @@
 "choose.hint" = "How to tell:";
 "choose.priceLater" = "Price comes next";
 "choose.take" = "Use this edition";
-"price.head.estimate" = "%@ · from photo · estimate, no guarantee";
-"price.source.more" = "Shows where the estimate comes from";
 "price.source.estimateInfo" = "The AI estimates this range from your photo and general market data. No marketplace was checked. Real sales give you proof.";
 "cond.surface.short" = "Surface";
 "cond.cell" = "%1$@: %2$@";
@@ -477,9 +464,7 @@
 "cond.word.3" = "light wear";
 "cond.word.4" = "clear wear";
 "result.kind.card" = "Card · %@";
-"coin.value.head" = "Value · from photo · estimate, no guarantee";
 "binder.label.head" = "Total · %d cards";
-"binder.label.headEstimate" = "Total · %d cards · estimate, no guarantee";
 "folder.section" = "%d folders";
 "folder.fill.legend" = "Last page filled";
 "folder.fill.short" = "last page %d of 9";
@@ -505,10 +490,15 @@
 /* Astra-Abstimmung Runde 1 */
 "shell.identify" = "Identify a card or coin";
 "start.empty.title" = "Identify your first piece";
-"value.aiNote" = "AI estimate, not a dealer price";
 "choose.ask.step" = "Question %1$d of %2$d";
 "choose.ask" = "Do you see this: %@?";
 "choose.ask.then" = "Then it is: %@";
 "choose.yes" = "Yes";
 "choose.no" = "No";
 "choose.showAll" = "I don’t know – show all editions";
+"caveat.estimate" = "AI estimate from the photo";
+"caveat.short" = "All figures without guarantee";
+"caveat.more" = "Shows the details";
+"history.latest" = "Cards with a market price: %@";
+"history.sameSince" = "since %@, same cards";
+"binder.hero.noGuarantee" = "Estimated values without guarantee.";

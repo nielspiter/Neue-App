@@ -3,37 +3,24 @@ import PhotoCore
 
 // Bausteine aus den Entwürfen (Platz 1 je Bildschirm, `entwuerfe/rank.json`), gemeinsam für Karte und Münze.
 
-/// Urteil als schlichte Zeile unter dem Etikett: kleine graue Kapsel („Wertvoll“, „Ein paar Euro“, „Geringer Marktwert“),
-/// daneben bei fehlendem Beleg „Vermutlich …“, darunter der Rat über die volle Breite. Kein Stempel, kein Rahmen, keine Fremdfarbe.
-struct VerdictBand: View {
+/// Urteil als ein Satz direkt unter dem Preis (Blindtest Claude Runde 3 Nr. 2): keine Kapsel „Ein paar Euro“ und keine
+/// zweite Zeile „Vermutlich …“ mehr, die nur den Preis wiederholten. VoiceOver nennt die Einstufung weiter (ohne Beleg
+/// als Vermutung, Messlatte Nr. 38).
+struct VerdictLine: View {
     let tier: Valuation.Tier
     let sentence: String
-    /// Ohne belegten Preis ist das Urteil eine Vermutung und wird so benannt (Messlatte Nr. 38).
+    /// Ohne belegten Preis ist das Urteil eine Vermutung und wird so vorgelesen.
     var presumed = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center, spacing: 8) {
-                VerdictChip(tier: tier)
-                    .fixedSize()
-                if presumed {
-                    Text(T("tier.\(tier.rawValue).presumed"))
-                        .font(KWStyle.body(15, relativeTo: .subheadline))
-                        .foregroundStyle(KWStyle.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            Text(sentence)
-                .font(KWStyle.body(15, relativeTo: .subheadline))
-                .foregroundStyle(KWStyle.fg)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, 4)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(presumed ? T("tier.\(tier.rawValue).presumed") : tier.title)
-        .accessibilityValue(sentence)
+        Text(sentence)
+            .font(KWStyle.body(15, relativeTo: .subheadline))
+            .foregroundStyle(KWStyle.fg)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityLabel(presumed ? T("tier.\(tier.rawValue).presumed") : tier.title)
+            .accessibilityValue(sentence)
     }
 }
 
@@ -84,27 +71,33 @@ struct RarityMeter: View {
     }
 }
 
-/// „Echte Verkäufe ansehen“: öffnet die Suche nach verkauften Stücken im Browser. Die App selbst sendet dabei nichts.
-/// `compact`: nur der umrandete Knopf (neben „In die Sammlung“); der Hinweis steht dann bei den Kleintexten.
+/// „Echte Verkäufe ansehen“ als schlichter Textlink in Akzent (Blindtest Claude Runde 3 Nr. 4: kein zweiter Knopf neben
+/// „In die Sammlung“): öffnet die Suche nach verkauften Stücken im Browser. Die App selbst sendet dabei nichts; das sagt
+/// der Hinweis für VoiceOver und der aufklappbare Hinweis des Bildschirms.
 struct SoldItemsButton: View {
     @Environment(\.openURL) private var openURL
     let url: URL?
-    var compact = false
 
     var body: some View {
         if let url {
-            VStack(alignment: .leading, spacing: 4) {
-                Button {
-                    Haptics.tap()
-                    openURL(url)
-                } label: {
-                    Label(compact ? T("sold.short") : T("sold.button"), systemImage: "arrow.up.right.square")
+            Button {
+                Haptics.tap()
+                openURL(url)
+            } label: {
+                HStack(spacing: 4) {
+                    Text(T("sold.button"))
+                        .multilineTextAlignment(.leading)
+                    Image(systemName: "arrow.up.right")
+                        .font(.footnote.weight(.semibold))
+                        .accessibilityHidden(true)
                 }
-                .buttonStyle(.kwOutline)
-                if !compact {
-                    Text(T("sold.footnote")).font(KWStyle.body(12, relativeTo: .caption)).foregroundStyle(KWStyle.mute)
-                }
+                .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+                .foregroundStyle(KWStyle.ac)
+                .frame(minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("sold.footnote"))
         }
     }
 }

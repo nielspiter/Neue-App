@@ -196,8 +196,6 @@
 "tier.bulk.tip" = "Não compensa vender sozinha. Junta cartas assim e vende-as em lote, por exemplo num site de anúncios.";
 "live.caveat.english" = "O preço de mercado é da edição em inglês. Cartas noutros idiomas vendem-se muitas vezes a preços diferentes.";
 "live.caveat.prints" = "No Yu-Gi-Oh! é o preço mais baixo entre todas as edições desta carta; a expansão e a raridade podem mudar muito o preço.";
-"result.idConfidence" = "Identificação da carta";
-"result.idConfidence.coin" = "Identificação da moeda";
 "fix.title" = "Corrigir carta";
 "fix.button" = "Carta ou estado errados? Corrige";
 "fix.maybe" = "Não identificada com certeza. É uma destas?";
@@ -293,7 +291,6 @@
 "history.month" = "Mês";
 "history.value" = "Valor";
 "history.a11y" = "Evolução do valor ao longo de %ld meses";
-"history.same" = "Mesmas cartas: %1$@ desde %2$@";
 "history.note" = "Só cartas com preço de mercado, sempre da mesma fonte para cada carta. Cartas novas aumentam o total sem que nada fique mais caro.";
 "history.notYet" = "A evolução aparece quando houver preços de mercado de pelo menos dois meses. A app guarda todos os meses os preços das tuas cartas.";
 "listing.button" = "Vender esta carta";
@@ -357,7 +354,6 @@
 "start.title" = "Valtago";
 "start.value" = "A tua coleção vale cerca de";
 "start.empty" = "Tira uma foto a uma carta ou moeda. Vês logo o que é e quanto vale.";
-"start.identify" = "Identificar";
 "start.condition" = "Avaliar estado";
 "start.hint.card" = "Pousa a carta plana, fora da capa";
 "start.hint.coin" = "Primeiro a frente, depois o verso";
@@ -432,7 +428,7 @@
 "coin.grade.extremely_fine" = "Soberba";
 "coin.grade.uncirculated" = "Flor de cunho";
 "coin.tier.valuable.tip" = "Vende-a sozinha ou guarda-a bem. Vê primeiro vendas reais.";
-"coin.tier.medium.tip" = "Alguns euros. Vende-se mais facilmente junto com moedas semelhantes.";
+"coin.tier.medium.tip" = "Vende-se mais facilmente junto com moedas semelhantes.";
 "coin.tier.bulk.tip" = "Normalmente só o valor facial. Guarda-a ou passa-a em lote.";
 "metal.gold" = "Ouro";
 "metal.silver" = "Prata";
@@ -448,16 +444,9 @@
 /* Grundstil „Grading-Etikett“ (14.12.2026) */
 "start.label.head" = "Coleção · %1$d peças · %2$d pastas";
 "start.finder.card" = "Fotografa a frente da carta.";
-"start.finder.sub.card" = "Nome, edição e valor em segundos.";
 "start.finder.coin" = "Fotografa a frente da moeda e depois o verso.";
-"start.finder.sub.coin" = "Nome, ano e valor em segundos.";
 "start.recent" = "Identificados recentemente";
 "band.range" = "%1$@ a %2$@";
-"band.a11y" = "Intervalo de valor %@";
-"stamp.valuable" = "Valioso";
-"stamp.medium" = "Alguns euros";
-"stamp.bulk" = "Valor baixo";
-"sold.short" = "Vendas reais";
 "steps.1" = "1 Foto";
 "steps.2" = "2 Edição";
 "steps.3" = "3 Valor";
@@ -467,8 +456,6 @@
 "choose.hint" = "Como reconhecer:";
 "choose.priceLater" = "O preço vem a seguir";
 "choose.take" = "Escolher esta edição";
-"price.head.estimate" = "%@ · pela foto · estimativa sem garantia";
-"price.source.more" = "Mostra de onde vem a estimativa";
 "price.source.estimateInfo" = "A IA estima este intervalo a partir da tua foto e de dados gerais de mercado. Nenhum mercado foi consultado. As vendas reais dão-te uma prova.";
 "cond.surface.short" = "Superfície";
 "cond.cell" = "%1$@: %2$@";
@@ -477,9 +464,7 @@
 "cond.word.3" = "desgaste ligeiro";
 "cond.word.4" = "desgaste visível";
 "result.kind.card" = "Carta · %@";
-"coin.value.head" = "Valor · pela foto · estimativa sem garantia";
 "binder.label.head" = "Total · %d cartas";
-"binder.label.headEstimate" = "Total · %d cartas · estimativa sem garantia";
 "folder.section" = "%d pastas";
 "folder.fill.legend" = "Última página preenchida";
 "folder.fill.short" = "última página %d de 9";
@@ -505,10 +490,15 @@
 /* Astra-Abstimmung Runde 1 */
 "shell.identify" = "Identificar carta ou moeda";
 "start.empty.title" = "Identifica a tua primeira peça";
-"value.aiNote" = "Estimativa por IA, não é preço de comerciante";
 "choose.ask.step" = "Pergunta %1$d de %2$d";
 "choose.ask" = "Vês isto: %@?";
 "choose.ask.then" = "Então é: %@";
 "choose.yes" = "Sim";
 "choose.no" = "Não";
 "choose.showAll" = "Não sei – mostrar todas as edições";
+"caveat.estimate" = "Estimativa da IA a partir da foto";
+"caveat.short" = "Todos os dados sem garantia";
+"caveat.more" = "Mostra os detalhes";
+"history.latest" = "Cartas com preço de mercado: %@";
+"history.sameSince" = "desde %@, mesmas cartas";
+"binder.hero.noGuarantee" = "Valores estimados sem garantia.";
