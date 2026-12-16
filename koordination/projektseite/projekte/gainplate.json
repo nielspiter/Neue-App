@@ -8,10 +8,10 @@
  "ziel": "Veröffentlichung im App Store (DE zuerst, 8 Sprachen).",
  "ampel": "gruen",
  "fortschritt": 72,
- "stand": "Design-Nachbesserungen (GP-0360) gebaut und auf Fotos bestätigt; Testversion 144 wird hochgeladen.",
+ "stand": "Testversion 194 auf TestFlight: Design-Nachbesserungen nach DESIGN_STANDARD (Foto-Knopf Kobalt, Diagramm, Datum), dazu alles aus 143.",
  "stand_datum": "2026-12-14",
  "soll_ist": "Funktionen nah an Cal AI mit eigenem Aussehen (Kreide und Kobalt); fehlt: 8 Sprachen fertig, Store-Texte je Sprache, Abnahme der Testversion.",
- "naechstes": "Testversion 143 auf dem iPhone ansehen (TestFlight); Ihre Rückmeldung per Video oder Auswahl.",
+ "naechstes": "Testversion 194 auf dem iPhone ansehen; Ihre Rückmeldung per Video oder Auswahl.",
  "niels_muss": "",
  "meilensteine": [
   {
@@ -304,14 +304,18 @@
    "nr": 23,
    "phase": "Design",
    "titel": "Nachbesserungen aus dem Blindtest einbauen, Prüflauf + Testversion",
-   "status": "laeuft",
-   "datum": "2026-12-17",
-   "ergebnis": "GP-0360 gebaut, Tests grün, Fotos bestätigen: Foto-Knopf Kobalt, Diagramm mit Tagen und Zahlen, Datum einzeilig. Testversion 144 läuft.",
+   "status": "erledigt",
+   "datum": "2026-12-16",
+   "ergebnis": "GP-0360 in Testversion 194 auf TestFlight (Foto-Knopf Kobalt, Fortschritt-Diagramm beschriftet, Datum einzeilig)",
    "stunden": 4,
-   "stunden_ist": 2
+   "stunden_ist": 2.5
   }
  ],
  "ergebnisse": [
+  {
+   "datum": "2026-12-16",
+   "text": "Testversion 194 auf TestFlight (Design-Nachbesserungen)."
+  },
   {
    "datum": "2026-12-14",
    "text": "Entwurfsseite neu: Grunddesign wählen + 5 Varianten je Bildschirm (mit Cal-AI-Vergleich)",
@@ -360,6 +364,10 @@
  "verlauf": [
   {
    "datum": "2026-12-16",
+   "text": "Testversion 194 hochgeladen."
+  },
+  {
+   "datum": "2026-12-16",
    "text": "Design-Prüfung: Foto-Knopf Kobalt, Fortschritt-Diagramm beschriftet, Datum einzeilig; Testversion 144 gestartet."
   },
   {
@@ -402,7 +410,7 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-16T17:00:00Z",
+ "aktualisiert": "2026-12-16T18:00:00Z",
  "von": "1 App-Programmierung › GainPlate (Kalorama)",
  "besitzer": "Konto 1"
 }
