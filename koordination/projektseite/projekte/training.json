@@ -16,11 +16,11 @@
  },
  "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
  "ampel": "gruen",
- "fortschritt": 83,
- "stand": "Freigabe-Funde behoben, 1.0 ohne KI-Foto-Prüfung (Annahme), Prüflauf grün (72 Tests); Testversion 5 und Store-Fotos laufen.",
+ "fortschritt": 89,
+ "stand": "Testversion 5 auf TestFlight (alle Freigabe-Funde behoben, 1.0 ohne KI-Foto-Prüfung, kg/lb). Store-Texte und -Fotos in 8 Sprachen fertig. Namens-Vorprüfung: kein Treffer für „Setfolio“.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
- "naechstes": "Fotos prüfen, Freigabe-Selbstprüfung neu bewerten; dann warten nur noch Ihre Angaben fürs Einreichen.",
+ "naechstes": "Ihre Angaben fürs Einreichen (Frage training-veroeffentlichung); Rundgang auf dem iPhone; Markensuche EU/DE.",
  "niels_muss": "Nur fürs Einreichen (Frage training-veroeffentlichung): Name/Anschrift und Kontakt-E-Mail, Ja zur Namensprüfung, Preis, 1.0 ohne Foto-Prüfung.",
  "meilensteine": [
   {
@@ -391,9 +391,9 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Texte in 8 Sprachen und Datenschutz-/Hilfeseite fertig; Bildschirmfotos offen.",
+   "ergebnis": "Texte und Bildschirmfotos in 8 Sprachen fertig (Stand 16.12.); Datenschutzangaben in App Store Connect macht der Inhaber.",
    "link": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/Apps/Haltungscheck/store",
    "stunden": 6
   },
@@ -466,7 +466,7 @@
    "titel": "App-Store-Bildschirmfotos in 8 Sprachen (Simulator)",
    "status": "erledigt",
    "datum": "2026-12-14",
-   "ergebnis": "Store-Fotos in 8 Sprachen im Aussehen „Bogen“ (Lauf 49482169113).",
+   "ergebnis": "Texte und Bildschirmfotos in 8 Sprachen fertig (Stand 16.12.); Datenschutzangaben in App Store Connect macht der Inhaber.",
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49316313873",
    "stunden": 2,
    "stunden_ist": 2
@@ -703,11 +703,12 @@
    "nr": 55,
    "phase": "Test",
    "titel": "Testversion 5 und neue Store-Fotos",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-16",
-   "ergebnis": "TestFlight 49808263144, Fotos 49801444570",
-   "link": "",
-   "stunden": 1
+   "ergebnis": "TestFlight 5 hochgeladen (Lauf 49830987265, nach GitHub-Engpass neu gestartet); Store-Fotos vom 16.12. 15:17 mit allen Korrekturen.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49830987265",
+   "stunden": 1,
+   "stunden_ist": 1
   }
  ],
  "ergebnisse": [
@@ -842,6 +843,10 @@
  "verlauf": [
   {
    "datum": "2026-12-16",
+   "text": "Testversion 5 hochgeladen; Fotos mit allen Korrekturen; Namens-Vorprüfung Setfolio ohne Treffer."
+  },
+  {
+   "datum": "2026-12-16",
    "text": "Selbstprüfung nach Messlatte; Funde behoben; 1.0 ohne KI-Foto-Prüfung; Prüflauf grün (72 Tests); Testversion 5 gestartet."
   },
   {
@@ -899,7 +904,7 @@
    "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
   }
  ],
- "aktualisiert": "2026-12-16 14:40",
+ "aktualisiert": "2026-12-16 16:40",
  "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)",
  "besitzer": {
   "konto": "Konto 1",
