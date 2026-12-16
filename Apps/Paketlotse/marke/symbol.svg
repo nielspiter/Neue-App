@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Pakuno – P-Marke (nach Astra Entwurf A, ohne Briefmarken-Zähnung, Pakuno-Pink)</title>
+  <rect width="1024" height="1024" fill="#C41E6E"/>
+  <path fill="#FFFFFF" d="M300 800 V224 H548 C690 224 774 302 774 420 C774 538 690 616 548 616 H460 V800 Z"/>
+  <circle cx="552" cy="420" r="104" fill="#C41E6E"/>
+  <circle cx="552" cy="420" r="52" fill="#FFFFFF"/>
+</svg>

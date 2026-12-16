@@ -14,7 +14,7 @@ aussteht. Neue Sendung in höchstens drei Tipps (Etikett scannen oder Nummer ein
 | Aufbau (SOLL.md 10) | floating · segments · tiles · links · straightToScan · timeline · calm · none · cards · outlined · block, gradient · grouped · default, heavy |
 | Farben | Grunddesign „Kontrast-Violett“: Violett `#5B2EE6`, Bernstein `#A85800` (Fristen), Grau `#F4F4F8`; runde Schrift, Ecken 18 |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Auswahl in „Ich → Sprache“ |
-| Symbol | Paket mit Weg-Punkten (`icon_motif.py`) |
+| Symbol | „P-Marke“: weißes P mit Statuspunkt auf Pakuno-Pink (`marke/symbol.svg`) |
 
 ## Eigener Nutzen (Apple 4.3)
 - **Rücksende-Wächter:** Frist, abgeschickt am, Erstattung erwartet bis (sonst 14 Tage nach Absenden), Betrag; Summe „Noch offen“; Erinnerungen.

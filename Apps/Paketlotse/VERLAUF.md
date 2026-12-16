@@ -3,6 +3,7 @@
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 Zeiten: Uhr des Containers (die Steuerung schreibt teils etwa eine Stunde später).
 
+- 2026-12-16 15:25 Wien · Konto 1 · (Schritt) App-Symbol Pakuno · Ergebnis: Astras Empfehlung A „P-Marke“ ohne Zähnung in Pakuno-Pink (`marke/symbol.svg` → AppIcon); alter violetter Würfel und `icon_motif.py` entfernt.
 - 2026-12-16 14:25 Wien · Konto 1 · (Schritt) Bau-Liste Punkt 9 geprüft (Zackenrand und erfundene Begriffe sind mit „Leicht“ schon weg; ungenutztes Frist-Lineal entfernt) und Runde-2-Wunsch „Erinnerungen bearbeiten“: vier einzelne Schalter (Liefertag, Abholfrist, Rücksendefrist, Erstattung) unter „Erinnerungen“; Test. Prüflauf gestartet.
 - 2026-12-16 13:25 Wien · Konto 1 · (Schritt) Bau-Liste Punkt 6 Ich · Ergebnis: Gratis-Stand „4 von 5 aktiven Sendungen“ mit Balken, wann ein Platz frei wird, „Plus ansehen“ (Abo verwalten im Kern-Block); „Datenschutz“ war schon umbenannt. Prüflauf gestartet.
 - 2026-12-16 12:30 Wien · Konto 1 (Besitzer ab 16.12. 11:00) · Steuerung: „PAUSE BEENDET. Ab jetzt macht KONTO 1 die Hauptarbeit … Ihr seid ab sofort `besitzer`“ · Ergebnis: Bau-Liste Punkt 3 Detail (Quelle + Abrufzeit, „Termin unbekannt“/„Heute erwartet“ ohne Uhrzeit, „Als erhalten markieren“, „Sendungsverlauf“, Stationen nur wenn passend, neue Stände Zustellversuch/Verzögert); Prüflauf gestartet.
