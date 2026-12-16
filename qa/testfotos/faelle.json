@@ -3330,6 +3330,213 @@
           ]
         }
       ]
+    },
+    "fishing": {
+      "gate": "is_fish",
+      "context": {
+        "state": "by",
+        "targets": "pike,zander,perch"
+      },
+      "cases": [
+        {
+          "id": "hecht",
+          "search": "Esox lucius pike caught angler",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "pike"
+            ]
+          }
+        },
+        {
+          "id": "zander",
+          "search": "Sander lucioperca zander caught",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "zander"
+            ]
+          }
+        },
+        {
+          "id": "barsch",
+          "search": "Perca fluviatilis european perch caught",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "perch"
+            ]
+          }
+        },
+        {
+          "id": "bachforelle",
+          "search": "Salmo trutta brown trout caught river",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "brown_trout",
+              "sea_trout"
+            ]
+          }
+        },
+        {
+          "id": "regenbogenforelle",
+          "search": "Oncorhynchus mykiss rainbow trout caught",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "rainbow_trout"
+            ]
+          }
+        },
+        {
+          "id": "karpfen",
+          "search": "Cyprinus carpio carp angler holding",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "carp"
+            ]
+          }
+        },
+        {
+          "id": "schleie",
+          "search": "Tinca tinca tench fish",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "tench"
+            ]
+          }
+        },
+        {
+          "id": "aal",
+          "search": "Anguilla anguilla european eel",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "eel"
+            ]
+          }
+        },
+        {
+          "id": "aesche",
+          "search": "Thymallus thymallus grayling fish",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "grayling"
+            ]
+          }
+        },
+        {
+          "id": "brachse",
+          "search": "Abramis brama common bream fish",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "bream",
+              "white_bream"
+            ]
+          }
+        },
+        {
+          "id": "rotauge",
+          "search": "Rutilus rutilus roach fish",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "roach",
+              "rudd"
+            ]
+          }
+        },
+        {
+          "id": "wels",
+          "search": "Silurus glanis wels catfish caught",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "catfish"
+            ]
+          }
+        },
+        {
+          "id": "hecht-massband",
+          "search": "pike fish on measuring tape",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "pike"
+            ]
+          },
+          "repeat": 3,
+          "same": [
+            "species.species_id"
+          ]
+        },
+        {
+          "id": "forelle-dunkel",
+          "search": "brown trout fish",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "brown_trout",
+              "sea_trout",
+              "rainbow_trout"
+            ]
+          },
+          "darken": true
+        },
+        {
+          "id": "barsch-unscharf",
+          "search": "european perch fish",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "perch"
+            ]
+          },
+          "blur": true
+        },
+        {
+          "id": "meer-dorsch",
+          "search": "Gadus morhua atlantic cod caught",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "other"
+            ]
+          }
+        },
+        {
+          "id": "aquarium-goldfisch",
+          "search": "goldfish aquarium",
+          "gate": true,
+          "equals": {
+            "species.species_id": [
+              "other",
+              "crucian_carp",
+              "prussian_carp"
+            ]
+          }
+        },
+        {
+          "id": "kein-fisch-see",
+          "search": "lake landscape with fishing rod",
+          "gate": false
+        },
+        {
+          "id": "kein-fisch-koeder",
+          "search": "fishing lure spinner tackle box",
+          "gate": false
+        },
+        {
+          "id": "kein-fisch-teller",
+          "search": "fried fish fillet on plate",
+          "gate": false
+        }
+      ]
     }
   }
 }
