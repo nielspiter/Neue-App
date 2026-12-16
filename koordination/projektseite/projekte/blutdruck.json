@@ -16,11 +16,11 @@
  },
  "ampel": "gruen",
  "fortschritt": 76,
- "stand": "Design nach dem neuen Standard ist mit Astra abgestimmt (Himbeere für Knöpfe, Messwerte neutral) und eingebaut; alle Prüfläufe grün.",
- "stand_datum": "2026-12-14",
+ "stand": "Design nach neuem Standard gebaut (Himbeere), Prüfläufe grün, Bildschirmfotos aus der echten App liegen vor. Name und Symbol warten auf Astra (Guthaben leer); TestFlight wartet auf den App-Eintrag in App Store Connect.",
+ "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen des Soll gebaut; Apple Health, mehrere Personen und Morgen/Abend-Spalten folgen in Runde 2.",
- "naechstes": "Name und Symbol mit Astra abstimmen und einbauen, dann Bildschirmfotos aus der App und Testversion auf TestFlight.",
- "niels_muss": "App-Eintrag in App Store Connect anlegen (ca. 3 Minuten, Anleitung im Fragendurchgang). Wenn Sie mögen: auf der Entwurfsseite Grunddesign und Varianten wählen.",
+ "naechstes": "Kleine Korrekturen aus den Bildschirmfotos, dann TestFlight sobald der App-Eintrag besteht; Name/Symbol mit Astra, sobald wieder Guthaben da ist.",
+ "niels_muss": "App-Eintrag in App Store Connect anlegen (ca. 3 Minuten, Anleitung im Fragendurchgang).",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -463,6 +463,12 @@
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Bildschirmfotos aus der echten App (Heute, Eintragen, Verlauf, Bericht, Einstellungen, Bezahlseite, Dunkel)",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/blutdruck-leitbild/docs/screenshots/Pulsbuch-3-heute.jpg",
+   "fassung": "Himbeere (Astra Runde 3)",
+   "datum": "2026-12-16"
+  },
   {
    "titel": "Entwurfsseite neu: Grunddesign wählen + 5 Varianten je Bildschirm",
    "link": "https://claude.ai/artifact/RbjmzETh5vV4jhbRGyWHDr",
