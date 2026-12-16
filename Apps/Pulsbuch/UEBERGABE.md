@@ -114,25 +114,21 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   „Apple einrichten“ erneut: App-Eintrag in App Store Connect fehlt weiter (Frage `blutdruck-appstore-eintrag` offen).
   Bildschirmfotos aus der App gestartet (screenshots.yml, Lauf 49784194206, 1 Mac).
 
-0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, nächsten Schritt, UEBERGABE.md, VERLAUF.md,
-   `koordination/projektseite/projekte/blutdruck.json` (cznay1) nachziehen, pushen. Vorrang laut Startauftrag: SOLL-Nachträge
-   16:30–18:15 (eigene Grundstile, `koordination/STILREGISTER.md`, Mindestabstand/Aufbau-Abstand zum Marktführer, feste Bewertung
-   A–F mit `entwuerfe/bewertung.md`, Design-Abstimmung mit Astra → `entwuerfe/abstimmung.md`, kein KI-Look, Kostenrahmen 40 $),
-   dann mit Platz 1 fertig bauen, Prüflauf über GitHub (ohne Mac-Abhängigkeit), TestFlight.
-   **Jetzt:** (a) Astra Runde 2 `docs/qualitaet/gegenlesen/frage-design-pulsbuch-2.md` (cznay1) auswerten → `abstimmung.md`;
-   bei offenem Einwand „hoch“ Runde 3 (letzte). Platz 1 = `c2/` (Stil Praxisblatt). Neue Aufträge 19:30 (Recherche-Mindestumfang),
-   19:40/19:50 (Name + Logo + Markenidee mit Astra, `Apps/Pulsbuch/marke/`) danach einplanen. (b) Entwurfs-Frage
-   `koordination/projektseite/fragen/blutdruck-entwuerfe.json` (Format wie handfest-entwuerfe.json, aus `c/entwuerfe.json`)
-   schreiben, Status „erledigt – vorab freigegeben“. (c) SwiftUI auf `c2/` umbauen: Theme-Werte Praxisblatt (Public Sans, Courier Prime, Azeret Mono einbinden), Start = Säule +
-   Morgens/Abends-Zeilen, Leiste = Heute/Verlauf/Bericht/Ich (ohne Mittel-Plus), Verlauf = Tage mit Morgens/Abends, Bericht =
-   Spannen mit zwei Ziellinien + PDF-Vorschau, Ich = „Ihre Messvorgaben“; Hinweise aus `bewertung.md` (15 pt min.,
-   Monospace nur für Werte, Legende/Achsen). Dann Prüflauf + TestFlight.
-1. Prüflauf 49290794979 auswerten (baut noch den Stand vor der Sprachauswahl), Fehler beheben, dann ein Lauf mit Sprachauswahl
-   und TestFlight (testflight.yml).
-2. Wahl des Inhabers auf der Entwurfsseite abholen und umsetzen.
-3. Runde 2: Apple Health (Fähigkeit HealthKit an der App-ID → Einrichtung durch den Inhaber), mehrere Personen (Abo),
-   Morgen/Abend-Spalten im Verlauf (Verlauf-B2), Zeitraum-Vergleich. Datenschutz-/Hilfe-Seiten liegen in `docs/pulsbuch/` (Name, Anschrift, E-Mail trägt der Inhaber ein).
-4. Leitbild-Lücken: Video-Auswertung (docs/leitbild/videos/Blutdruck/) abwarten und einarbeiten; DE-Preis von SmartBP prüfen.
+- 16.12. ~14:15 Wien (Konto 1): Bildschirmfotos aus der App in `docs/screenshots/Pulsbuch-*.jpg` (Lauf 49784194206). Daraus behoben:
+  Ziellinien-Beschriftung lag über den Balken → jetzt unter dem Diagramm; Begrüßungstitel DE/NL ohne Silbentrennung. CI 49788247939 **grün**.
+
+## Nächster Schritt (Stand 16.12. 14:15 Wien)
+0. Jede Runde: fetch, `koordination/auftraege.md` (cznay1, neueste oben) lesen, Antworten in `koordination/projektseite/antworten/`
+   abholen, dann UEBERGABE.md, VERLAUF.md und `koordination/projektseite/projekte/blutdruck.json` (cznay1) nachziehen und pushen.
+1. **TestFlight**, sobald der App-Eintrag in App Store Connect besteht (Frage `blutdruck-appstore-eintrag`; prüfen mit Lauf
+   „Apple einrichten“ auf diesem Zweig, Zeile „fehlt Pulsbuch“ muss verschwinden). Dann `testflight.yml` mit `app=Pulsbuch`.
+2. **Name + Symbol** (SOLL 19:40/19:50), sobald Astra wieder Guthaben hat: `frage-name-pulsbuch-1` steht in `anfrage.txt`.
+   Danach Claude-Blindbewertung (`marke/blind-claude-1.md`, Platz 1 Pulsario) und Astra zusammenführen, Name in
+   `CFBundleDisplayName`, Texten (8 Sprachen), STORE.md und Symbol (`icon_motif.py`/AppIcon, noch Pflaume) umstellen.
+3. Store-Bildschirmfotos je Sprache (screenshots.yml kann nur die Gerätesprache; prüfen, ob `-AppleLanguages` in `screenshots.txt`
+   reicht), Datenschutzangaben in App Store Connect (Datenblatt: nichts wird erhoben).
+4. Runde 2 der Funktionen: Apple Health (HealthKit an der App-ID), mehrere Personen (Abo), Zeitraum-Vergleich.
+5. Vor dem Einmischen in den Sammelzweig: `scripts/aktive_apps.txt` auf dessen Stand zurücksetzen (hier steht nur Pulsbuch).
 
 ## Offene Fragen an den Inhaber (bis zur Antwort gilt die Empfehlung)
 - Leitlinien-Farben (ESH 2023) ja/nein – Empfehlung: ab Werk nur eigener Zielbereich, Farben nach Leitlinie auf Wunsch.
