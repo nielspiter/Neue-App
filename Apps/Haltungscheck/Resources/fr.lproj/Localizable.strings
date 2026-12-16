@@ -310,7 +310,7 @@
 "video.angles" = "Position clé";
 "video.range" = "Angles sur tout le mouvement";
 "video.range.value" = "De %d° à %d°";
-"video.allGood" = "Les angles estimés sont dans la zone cible. Cela ne vaut que pour cet angle de vue et ne valide pas toute ta technique.";
+"video.noDeviation" = "Aucun écart détecté dans les angles estimés de la vidéo – ce n'est pas une confirmation d'une technique propre.";
 "video.findings" = "Hors de la cible";
 "video.finding.high" = "%@ au-dessus de la zone cible";
 "video.finding.low" = "%@ en dessous de la zone cible";
@@ -351,7 +351,7 @@
 "detail.fewest" = "Minimum";
 "video.start" = "Position de départ";
 "video.start.d" = "À %@ secondes, pour comparer avec le moment clé.";
-"video.head.clean" = "Les angles cibles sont bons sous cet angle";
+"video.head.noDeviation" = "Aucun écart dans les angles estimés";
 "video.head.count" = "Angles hors de la cible : %d";
 "video.head.d" = "Estimé sur ton iPhone à partir de la vidéo, arrondi à 5 degrés. Pas de note pour toi, seulement ce que tu peux changer.";
 "result.notSide" = "De face ou en biais, les angles d’une photo sont déformés. Il n’y a donc pas de degrés ici, seulement l’évaluation en mots.";
@@ -783,3 +783,10 @@
 "kern.price.nofree" = "Noter tes séances et l’historique restent gratuits. Plus de routines et tes propres exercices avec Premium : %1$@ par %2$@, résiliable à tout moment. Tu vois le prix avant tout prélèvement.";
 "kern.price.nofree.trial" = "Noter tes séances et l’historique restent gratuits. Plus de routines et tes propres exercices avec Premium : %3$d jours gratuits, puis %1$@ par %2$@, résiliable à tout moment. Rien n’est prélevé avant.";
 "kern.price.nofree.unknown" = "Noter tes séances et l’historique restent gratuits. Plus de routines et tes propres exercices avec Premium ; tu vois le prix avant tout prélèvement.";
+/* Video-Prüfung ehrlich: keine Entwarnung, immer geschätzt, Grenze immer sichtbar (Freigabe-Befund A12) */
+"video.limits" = "Limite de l'analyse vidéo : l'iPhone estime seulement des angles articulaires sous un seul angle de vue. Il ne détecte ni un dos arrondi, ni des genoux qui rentrent, ni la cause d'un écart.";
+"faults.fixed.video" = "Dans la zone cible sur la dernière vidéo";
+"faults.fixed.video.d" = "Uniquement des angles estimés sous un seul angle de vue. Cela ne confirme pas que le défaut est corrigé.";
+"fault.conf.estimate" = "Estimé d'après la vidéo";
+"liftpage.tech.conf.video" = "Estimé d'après la vidéo";
+"fault.estimate.label" = "%@ (estimé d'après la vidéo)";

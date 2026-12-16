@@ -310,7 +310,7 @@
 "video.angles" = "Kernpositie";
 "video.range" = "Hoeken over de hele beweging";
 "video.range.value" = "%d° tot %d°";
-"video.allGood" = "De geschatte hoeken liggen binnen het doelbereik. Dat geldt alleen voor deze kijkhoek en is geen goedkeuring van je hele techniek.";
+"video.noDeviation" = "In de video geen afwijking in de geschatte hoeken gevonden – dat is geen bevestiging van een nette techniek.";
 "video.findings" = "Buiten het doel";
 "video.finding.high" = "%@ boven het doelbereik";
 "video.finding.low" = "%@ onder het doelbereik";
@@ -351,7 +351,7 @@
 "detail.fewest" = "Minste";
 "video.start" = "Startpositie";
 "video.start.d" = "Op %@ seconden, ter vergelijking met het kernmoment.";
-"video.head.clean" = "Doelhoeken kloppen in dit beeld";
+"video.head.noDeviation" = "Geen afwijking in de geschatte hoeken";
 "video.head.count" = "Hoeken buiten het doel: %d";
 "video.head.d" = "Op je iPhone geschat uit de video, afgerond op 5 graden. Geen cijfer voor jou, alleen wat je kunt veranderen.";
 "result.notSide" = "Van voren of schuin zijn hoeken op een foto vertekend. Daarom staan hier geen graden, alleen de beoordeling in woorden.";
@@ -783,3 +783,10 @@
 "kern.price.nofree" = "Noteren en je geschiedenis blijven gratis. Meer routines en eigen oefeningen met Premium: %1$@ per %2$@, altijd opzegbaar. Je ziet de prijs voordat er iets wordt afgeschreven.";
 "kern.price.nofree.trial" = "Noteren en je geschiedenis blijven gratis. Meer routines en eigen oefeningen met Premium: %3$d dagen gratis, daarna %1$@ per %2$@, altijd opzegbaar. Daarvoor wordt niets afgeschreven.";
 "kern.price.nofree.unknown" = "Noteren en je geschiedenis blijven gratis. Meer routines en eigen oefeningen met Premium; je ziet de prijs voordat er iets wordt afgeschreven.";
+/* Video-Prüfung ehrlich: keine Entwarnung, immer geschätzt, Grenze immer sichtbar (Freigabe-Befund A12) */
+"video.limits" = "Grens van de videocheck: je iPhone schat alleen gewrichtshoeken vanuit één kijkhoek. Een ronde rug, naar binnen knikkende knieën of de oorzaak van een afwijking ziet hij niet.";
+"faults.fixed.video" = "Binnen het doelbereik in de laatste video";
+"faults.fixed.video.d" = "Alleen geschatte hoeken vanuit één kijkhoek. Dat bevestigt niet dat de fout verholpen is.";
+"fault.conf.estimate" = "Geschat uit de video";
+"liftpage.tech.conf.video" = "Geschat uit de video";
+"fault.estimate.label" = "%@ (geschat uit de video)";

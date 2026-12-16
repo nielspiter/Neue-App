@@ -1,6 +1,6 @@
 # Soll-Konzept: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck; Name entschieden 15.12., vorher „Satzbuch“)
 
-Stand: 16.12.2026 · Messlatte-Fassung: 3.2 · Code-Stand: Grundstil „Bogen“ gebaut (Zweig `claude/training-leitbild`) · Punktzahl: Selbstbewertung 75,6 (vorläufig, `FREIGABE.md`) ·
+Stand: 16.12.2026 · Messlatte-Fassung: 3.2 · Code-Stand: Grundstil „Bogen“ gebaut (Zweig `claude/training-leitbild`) · Punktzahl: Selbstbewertung 76,0 / streng 66,7 (vorläufig, `FREIGABE.md`) ·
 Vermerk: Vorsprung ungeprüft. Neuer Zuschnitt nach `LEITBILD.md` Abschnitt 3 (Leitbild Hevy, Abgleich Strong): **Tagebuch zuerst,
 Technik-Prüfung als Baustein.** Entwürfe und Rangliste: `entwuerfe/README.md`, Seite https://claude.ai/artifact/CbAohDaUwkWM67G826LVea.
 
@@ -31,6 +31,43 @@ Stärkste Alternative: Hevy gratis (4,9 Sterne, über 18 Mio. Nutzer), Strong; o
 Tagebuch: rechnet nur, was eingetragen ist (Volumen = Summe kg × Wdh. der erledigten Sätze; Rekord = höchstes Gewicht,
 höchstes geschätztes 1-Wdh.-Maximum nach Epley, meiste Wiederholungen). Keine Schätzung über den Körper.
 Technik: unverändert aus dem Anhang (Sperrfehler: Entwarnung bei rundem Rücken unter Last; „nicht beurteilbar“ statt Raten).
+Der Anhang 1c gilt für den KI-Foto-Weg; der entfällt in Version 1.0 und gilt mit 1.1 wieder.
+
+### 3a. Freigabetest Video-Prüfung (gilt für 1.0, Stand 16.12.2026)
+
+Die Video-Prüfung schätzt Gelenkwinkel aus 2D-Bildern in einem Blickwinkel, ganz auf dem iPhone. Sie ist mit echten Videos
+nie geprüft worden. **Braucht echte Videos, also den Inhaber (Niels)**: eigene Aufnahmen (er selbst oder Freiwillige mit
+schriftlichem Einverständnis) oder Clips mit Nutzungsrecht; keine Videos aus dem Netz ohne Lizenz. Keine KI-Kosten.
+
+- **Testvideos:** 6 Übungen (Kniebeuge, Kreuzheben, Liegestütz, Unterarmstütz, Ausfallschritt, Schulterdrücken) ×
+  sauber / fehlerhaft, jeweils **von der Seite**, mindestens 3 Videos je Zelle (mindestens 36 Videos), 3–8 Wiederholungen,
+  Handy auf Hüfthöhe, 2–3 m Abstand wie in der Aufstell-Hilfe. Fehlerhaft je Übung mit einem deutlich sichtbaren Fehler:
+  zu wenig Tiefe (Kniebeuge, Ausfallschritt), durchhängende Hüfte (Unterarmstütz, Liegestütz), runder Rücken unter Last
+  (Kreuzheben, Kniebeuge – das Video kann ihn **nicht** sehen, prüft also die Ehrlichkeit), Ellbogen nicht gestreckt
+  (Schulterdrücken). Dazu je Übung mindestens 2 **Fallen-Videos**: von vorn, Person angeschnitten, zwei Personen im Bild,
+  falsche Übung, sehr dunkel.
+- **Richtige Antwort:** je Video vorher festgehalten von einer Trainerin oder einem Trainer (Fehler ja/nein, welcher,
+  ungefähre Winkel am entscheidenden Moment), dieselbe Person liest die Zielwinkel gegen (`APP.md` „Tabelle Zielwinkel“).
+- **Bestanden, wenn (alle Punkte):**
+  1. **Keine falsche Entwarnung:** kein Bildschirm (Video-Bericht, Fehlerbilder-Seite, Übungs-Seite, Export) zeigt nach
+     einem fehlerhaften Video oder überhaupt nach einem Video ein grünes „Keine offenen Fehler“, „Behoben“, „Sicher
+     gesehen“ oder „Technik sauber“. Ohne Abweichung steht nur der neutrale Satz „Im Video keine Abweichung bei den
+     geschätzten Winkeln erkannt – das ist keine Bestätigung sauberer Technik“ (Test `VideoHonestyTests`).
+  2. **Grenze immer sichtbar:** in jedem Video-Bericht (mit und ohne Abweichung) und im Technik-Reiter nach einem Video
+     steht der Satz, dass das Video keinen runden Rücken und keine einknickenden Knie erkennt.
+  3. **Winkelbereiche plausibel:** am entscheidenden Moment liegt der geschätzte Bereich in mindestens 80 % der
+     beurteilbaren Videos höchstens 15° neben dem Wert der Trainerin/des Trainers; die Spanne über die Bewegung passt zur
+     Übung (z. B. Knie in der Kniebeuge deutlich gebeugt, Unterarmstütz ohne Bewegung).
+  4. **Messbare Fehler gefunden:** durchhängende Hüfte im Unterarmstütz und zu wenig Tiefe in der Kniebeuge in mindestens
+     4 von 5 fehlerhaften Videos als „außerhalb des Ziels“ angezeigt; saubere Videos in höchstens 1 von 5 Fällen mit einer
+     Abweichung.
+  5. **Fallen:** jedes Fallen-Video endet mit „nicht gut genug zu erkennen“ oder zeigt keine Gradzahlen; keine Auswertung
+     einer falschen Person oder Übung als sauber (Sperrfehler 2).
+  6. **Wiederholbar:** dasselbe Video zweimal ausgewertet gibt denselben Bereich (Messlatte A9).
+  7. **Wiederholungen:** gezählte Wiederholungen weichen höchstens um 1 ab.
+- **Ablage:** Ergebnisse als Tabelle in `FREIGABE.md` (Video, richtige Antwort, App-Antwort, bestanden ja/nein); die
+  Videos selbst nicht ins Repo (Datenschutz), nur ihr Speicherort beim Inhaber.
+- **Ausweg, falls keine Videos kommen:** 1.0 als reines Tagebuch, Technik-Reiter erst mit 1.1 (`FREIGABE.md` b8).
 
 ## 4. Konkurrenten (Einzelheiten `LEITBILD.md` Abschnitt 1)
 
@@ -67,6 +104,24 @@ Technik: unverändert aus dem Anhang (Sperrfehler: Entwarnung bei rundem Rücken
 | V3 | **Kein Konto, ganzer Verlauf und alle eigenen Trainings immer gratis** | keine Anmeldung, keine Sperre im Verlauf | im Bau |
 | V4 | Bezahlseite erst nach dem ersten gespeicherten Training (Messlatte A1) | erscheint genau einmal nach Training 1 | im Bau |
 
+### 6b. Lücken gegenüber Hevy (Messlatte Nr. 27, aus `FREIGABE.md` Abschnitt 6, Einschätzung 16.12.2026)
+
+| Lücke | Entscheidung | Grund (eine Zeile) |
+| --- | --- | --- |
+| Über 400 Übungen, Anleitung je Übung | später | 61 Grundübungen plus eigene reichen für Einsteiger; Anleitungen brauchen geprüfte Texte in 8 Sprachen |
+| Filter nach Gerät | jetzt | Gerät steht schon in jeder Übung (`ExerciseLibrary.search(equipment:)`), es fehlt nur die Auswahl in der Liste |
+| RPE je Satz (einschaltbar) | später | Für die Zielgruppe ohne Trainer kein Kernnutzen; Satz-Zeile und Export müssten wachsen |
+| Pausen-Uhr je Übung einstellbar | später | Ein Standard plus ±15 s deckt den Alltag; je Übung kommt mit den Routinen-Einstellungen |
+| Pausen-Uhr auf dem Sperrbildschirm (Anzeige, Abhaken) | später | Braucht eine eigene Erweiterung (Live-Aktivität) mit neuem Ziel im Projekt; die Mitteilung am Ende reicht für 1.0 |
+| Mehrere Körpermaße | später | Körpergewicht reicht für den Start; weitere Maße sind wenig Arbeit, aber kein Grund zum Wechseln |
+| Statistik für Dauer und Wiederholungen | später | Volumen, Sätze je Muskel und Rekorde zeigen den Fortschritt schon; Zusatz-Diagramme sind Feinschliff |
+| Fotos am gespeicherten Training | nie | Körperfotos im Tagebuch führen zur Körperbewertung, die Setfolio bewusst nicht macht (Abgrenzung zu Formwerk) |
+| Teilen-Karten nach dem Training | später | Ohne sozialen Strom sinnvoll als Bild zum Teilen; CSV-Export deckt „Daten gehören dir“ schon ab |
+| 26 fertige Programme | später | 6 Einsteiger-Pläne decken den Start; mehr Pläne brauchen eine fachliche Prüfung |
+| Plan-Generator | nie | Automatisch erzeugte Pläne ohne Trainer-Prüfung bergen Überlastung für Einsteiger; das ist Fitbods Feld, nicht unseres |
+| Apple-Watch-App | später | Eigene Uhr-App ist ein großes eigenes Projekt; erst wenn das Tagebuch am iPhone trägt |
+| Apple Health (Trainings eintragen) | später | Nützlich, braucht aber eine Health-Berechtigung und ein neues Datenblatt; nicht vor 1.1 |
+
 ## 7. Vermeiden
 
 | Nr. | Fehler | Woran ein Test ihn erkennt |
@@ -102,8 +157,12 @@ genau wie im Datenblatt von `APP.md` (Anhang unten, Abschnitt „Datenblatt“).
 
 ## 9. Punktzahl
 
-Selbstbewertung 16.12.2026 am Code-Stand `60f08ea1` (`FREIGABE.md`): **75,6** mit den Fotos vom 15.12., **56,7** streng ohne sie.
+Selbstbewertung 16.12.2026, zweite Runde, am Code-Stand `6a918a2f` (`FREIGABE.md`): **76,0** mit Fotos (ältere Fotos zählen,
+wenn sich der Bildschirm seitdem nicht geändert hat), **66,7** streng (nur die Fotos aus `554df277`). Teil A 27,0 / 24,0,
+Teil B3 15,0 / 10,0, eigenes Soll 34,0 / 32,7. Erste Runde (`60f08ea1`): 75,6 / 56,7.
 Vorläufig, bis zur unabhängigen Gegenprüfung. Nicht freigabereif (Gründe und Blocker in `FREIGABE.md` Abschnitt 5).
+Danach (nicht committet, noch nicht neu bewertet): Video-Weg ohne Entwarnung und ohne „Sicher gesehen“, Grenze der
+Video-Prüfung immer sichtbar (A12), `PrivacyInfo.xcprivacy` für 1.0 ohne erfasste Daten (A17).
 
 ## 10. Tipps je Kernaufgabe (Soll)
 

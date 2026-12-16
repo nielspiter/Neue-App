@@ -20,6 +20,19 @@ struct FaultsView: View {
     private var fixed: [FaultStatus] {
         ProgressMath.fixedFaults(checks).filter { filter == "all" || $0.exercise == filter }
     }
+    /// Jüngste Aufnahme je gezeigter Übung (nach Filter).
+    private var latestShown: [TechniqueCheck] {
+        ProgressMath.latestPerExercise(checks).filter { filter == "all" || $0.exercise == filter }
+    }
+    private var openState: VideoHonesty.OpenState {
+        VideoHonesty.openState(openCount: open.count, latestSources: latestShown.map(\.source))
+    }
+    private var showsVideoLimits: Bool {
+        latestShown.contains { $0.source == VideoHonesty.videoSource }
+    }
+    /// Behoben nur aus Foto-Auswertungen; aus dem Video nur „im letzten Video im Zielbereich“ (keine Entwarnung).
+    private var fixedPhoto: [FaultStatus] { fixed.filter { VideoHonesty.mayShowAsFixed(source: $0.source) } }
+    private var fixedVideo: [FaultStatus] { fixed.filter { !VideoHonesty.mayShowAsFixed(source: $0.source) } }
     private var exercisesWithChecks: [String] {
         Exercise.allCases.map(\.rawValue).filter { raw in checks.contains { $0.exercise == raw } }
     }
@@ -38,12 +51,28 @@ struct FaultsView: View {
                         filterBar
                         Text(T("faults.intro")).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
                         SectionHeader(T("faults.open"), trailing: "\(open.count)")
-                        if open.isEmpty {
+                        if showsVideoLimits {
+                            // Grenze der Video-Prüfung immer sichtbar, sobald Video-Ergebnisse gezeigt werden (A12).
+                            Label(T("video.limits"), systemImage: "info.circle")
+                                .font(Brand.font(.footnote))
+                                .foregroundStyle(.secondary)
+                        }
+                        switch openState {
+                        case .photoNothingOpen:
                             Card {
                                 Label(T("faults.none"), systemImage: "checkmark.seal.fill")
                                     .font(Brand.font(.subheadline, weight: .semibold))
                                     .foregroundStyle(.green)
                             }
+                        case .videoNoDeviation:
+                            // Kein grünes „Keine offenen Fehler“: Das Video schätzt nur Winkel (Freigabe-Befund A12).
+                            Card {
+                                Label(T("video.noDeviation"), systemImage: "eye")
+                                    .font(Brand.font(.subheadline))
+                                    .foregroundStyle(.secondary)
+                            }
+                        case .hasOpenFaults:
+                            EmptyView()
                         }
                         ForEach(open) { status in
                             VStack(alignment: .leading, spacing: 6) {
@@ -61,15 +90,33 @@ struct FaultsView: View {
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(.secondary)
                                 FaultCard(fault: status.fault,
+                                          estimated: status.fromVideo,
                                           drilledToday: ProgressMath.drilledToday(drills, exercise: status.exercise, code: status.fault.code),
                                           onDrill: { log(status) })
                             }
                         }
-                        if !fixed.isEmpty {
-                            SectionHeader(T("faults.fixed"), trailing: "\(fixed.count)")
+                        if !fixedVideo.isEmpty {
+                            SectionHeader(T("faults.fixed.video"), trailing: "\(fixedVideo.count)")
                             Card {
                                 VStack(alignment: .leading, spacing: 12) {
-                                    ForEach(fixed) { status in
+                                    Text(T("faults.fixed.video.d")).font(.caption).foregroundStyle(.secondary)
+                                    ForEach(fixedVideo) { status in
+                                        HStack(spacing: 12) {
+                                            Image(systemName: "video").foregroundStyle(.secondary).font(.title3)
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                Text(status.fault.title).font(Brand.font(.subheadline, weight: .semibold))
+                                                Text(Exercise.title(for: status.exercise)).font(.caption).foregroundStyle(.secondary)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if !fixedPhoto.isEmpty {
+                            SectionHeader(T("faults.fixed"), trailing: "\(fixedPhoto.count)")
+                            Card {
+                                VStack(alignment: .leading, spacing: 12) {
+                                    ForEach(fixedPhoto) { status in
                                         HStack(spacing: 12) {
                                             Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).font(.title3)
                                             VStack(alignment: .leading, spacing: 2) {

@@ -310,7 +310,7 @@
 "video.angles" = "Posizione chiave";
 "video.range" = "Angoli lungo tutto il movimento";
 "video.range.value" = "da %d° a %d°";
-"video.allGood" = "Gli angoli stimati sono nel range ideale. Vale solo per questa angolazione e non approva tutta la tua tecnica.";
+"video.noDeviation" = "Nel video non è stata rilevata nessuna deviazione negli angoli stimati: questo non conferma una tecnica corretta.";
 "video.findings" = "Fuori dal range";
 "video.finding.high" = "%@ sopra il range ideale";
 "video.finding.low" = "%@ sotto il range ideale";
@@ -351,7 +351,7 @@
 "detail.fewest" = "Minimo";
 "video.start" = "Posizione di partenza";
 "video.start.d" = "A %@ secondi, da confrontare con il momento chiave.";
-"video.head.clean" = "Gli angoli ideali tornano in questa vista";
+"video.head.noDeviation" = "Nessuna deviazione negli angoli stimati";
 "video.head.count" = "Angoli fuori dal range: %d";
 "video.head.d" = "Stimati sul tuo iPhone dal video, arrotondati a 5 gradi. Nessun voto per te, solo ciò che puoi cambiare.";
 "result.notSide" = "Di fronte o in diagonale, gli angoli in una foto sono distorti. Quindi qui non ci sono gradi, solo la valutazione a parole.";
@@ -783,3 +783,10 @@
 "kern.price.nofree" = "Segnare gli allenamenti e la cronologia restano gratis. Più routine ed esercizi personali con Premium: %1$@ al %2$@, disdici quando vuoi. Vedi il prezzo prima di qualsiasi addebito.";
 "kern.price.nofree.trial" = "Segnare gli allenamenti e la cronologia restano gratis. Più routine ed esercizi personali con Premium: %3$d giorni gratis, poi %1$@ al %2$@, disdici quando vuoi. Prima non viene addebitato nulla.";
 "kern.price.nofree.unknown" = "Segnare gli allenamenti e la cronologia restano gratis. Più routine ed esercizi personali con Premium; vedi il prezzo prima di qualsiasi addebito.";
+/* Video-Prüfung ehrlich: keine Entwarnung, immer geschätzt, Grenze immer sichtbar (Freigabe-Befund A12) */
+"video.limits" = "Limite del controllo video: l'iPhone stima solo gli angoli articolari da un'unica angolazione. Non riconosce la schiena curva, le ginocchia che cedono verso l'interno né la causa di una deviazione.";
+"faults.fixed.video" = "Nel range ideale nell'ultimo video";
+"faults.fixed.video.d" = "Solo angoli stimati da un'unica angolazione. Non conferma che l'errore sia corretto.";
+"fault.conf.estimate" = "Stimato dal video";
+"liftpage.tech.conf.video" = "Stimato dal video";
+"fault.estimate.label" = "%@ (stimato dal video)";

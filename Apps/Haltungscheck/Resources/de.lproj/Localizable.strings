@@ -310,7 +310,7 @@
 "video.angles" = "Entscheidende Position";
 "video.range" = "Winkel über die ganze Bewegung";
 "video.range.value" = "%d° bis %d°";
-"video.allGood" = "Die geschätzten Winkel liegen im Zielbereich. Das gilt nur für diesen Blickwinkel, nicht als Freigabe der ganzen Technik.";
+"video.noDeviation" = "Im Video keine Abweichung bei den geschätzten Winkeln erkannt – das ist keine Bestätigung sauberer Technik.";
 "video.findings" = "Außerhalb des Ziels";
 "video.finding.high" = "%@ über dem Zielbereich";
 "video.finding.low" = "%@ unter dem Zielbereich";
@@ -351,7 +351,7 @@
 "detail.fewest" = "Wenigste";
 "video.start" = "Startposition";
 "video.start.d" = "Bei %@ Sekunden, zum Vergleich mit dem entscheidenden Moment.";
-"video.head.clean" = "Zielwinkel passen in diesem Blick";
+"video.head.noDeviation" = "Keine Abweichung bei den geschätzten Winkeln";
 "video.head.count" = "Winkel außerhalb des Ziels: %d";
 "video.head.d" = "Auf deinem iPhone aus dem Video geschätzt, auf 5 Grad gerundet. Keine Note für dich, nur was du ändern kannst.";
 "result.notSide" = "Von vorn oder schräg sind Winkel auf dem Foto verzerrt. Deshalb stehen hier keine Gradzahlen, nur die Einschätzung in Worten.";
@@ -783,3 +783,10 @@
 "kern.price.nofree" = "Eintragen und Verlauf bleiben gratis. Mehr Routinen und eigene Übungen mit Premium: %1$@ pro %2$@, jederzeit kündbar. Den Preis siehst du, bevor etwas abgebucht wird.";
 "kern.price.nofree.trial" = "Eintragen und Verlauf bleiben gratis. Mehr Routinen und eigene Übungen mit Premium: %3$d Tage gratis testen, danach %1$@ pro %2$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "kern.price.nofree.unknown" = "Eintragen und Verlauf bleiben gratis. Mehr Routinen und eigene Übungen gibt es mit Premium; den Preis siehst du, bevor etwas abgebucht wird.";
+/* Video-Prüfung ehrlich: keine Entwarnung, immer geschätzt, Grenze immer sichtbar (Freigabe-Befund A12) */
+"video.limits" = "Grenze der Video-Prüfung: Das iPhone schätzt nur Gelenkwinkel aus einem Blickwinkel. Einen runden Rücken, einknickende Knie oder die Ursache einer Abweichung erkennt es nicht.";
+"faults.fixed.video" = "Im letzten Video im Zielbereich";
+"faults.fixed.video.d" = "Nur geschätzte Winkel aus einem Blickwinkel. Das bestätigt nicht, dass der Fehler behoben ist.";
+"fault.conf.estimate" = "Aus dem Video geschätzt";
+"liftpage.tech.conf.video" = "Aus dem Video geschätzt";
+"fault.estimate.label" = "%@ (aus dem Video geschätzt)";

@@ -310,7 +310,7 @@
 "video.angles" = "Kluczowa pozycja";
 "video.range" = "Kąty w całym ruchu";
 "video.range.value" = "od %d° do %d°";
-"video.allGood" = "Oszacowane kąty mieszczą się w zakresie docelowym. Dotyczy to tylko tego kąta widzenia i nie jest akceptacją całej twojej techniki.";
+"video.noDeviation" = "W filmie nie wykryto odchylenia w oszacowanych kątach – to nie jest potwierdzenie poprawnej techniki.";
 "video.findings" = "Poza celem";
 "video.finding.high" = "%@ powyżej zakresu docelowego";
 "video.finding.low" = "%@ poniżej zakresu docelowego";
@@ -351,7 +351,7 @@
 "detail.fewest" = "Najmniej";
 "video.start" = "Pozycja startowa";
 "video.start.d" = "W %@ s, do porównania z kluczowym momentem.";
-"video.head.clean" = "Kąty docelowe pasują w tym widoku";
+"video.head.noDeviation" = "Brak odchylenia w oszacowanych kątach";
 "video.head.count" = "Kąty poza celem: %d";
 "video.head.d" = "Oszacowane na twoim iPhonie z filmu, w zaokrągleniu do 5 stopni. Bez oceny ciebie, tylko to, co możesz zmienić.";
 "result.notSide" = "Od przodu lub pod kątem kąty na zdjęciu są zniekształcone. Dlatego nie ma tu stopni, tylko ocena słowami.";
@@ -783,3 +783,10 @@
 "kern.price.nofree" = "Zapisywanie i historia zostają za darmo. Więcej rutyn i własne ćwiczenia z Premium: %1$@ za %2$@, anulujesz w każdej chwili. Cenę zobaczysz, zanim cokolwiek zostanie pobrane.";
 "kern.price.nofree.trial" = "Zapisywanie i historia zostają za darmo. Więcej rutyn i własne ćwiczenia z Premium: %3$d dni za darmo, potem %1$@ za %2$@, anulujesz w każdej chwili. Wcześniej nic nie zostanie pobrane.";
 "kern.price.nofree.unknown" = "Zapisywanie i historia zostają za darmo. Więcej rutyn i własne ćwiczenia z Premium; cenę zobaczysz, zanim cokolwiek zostanie pobrane.";
+/* Video-Prüfung ehrlich: keine Entwarnung, immer geschätzt, Grenze immer sichtbar (Freigabe-Befund A12) */
+"video.limits" = "Granica analizy wideo: iPhone szacuje tylko kąty w stawach z jednego kąta widzenia. Nie rozpozna zaokrąglonych pleców, kolan uciekających do środka ani przyczyny odchylenia.";
+"faults.fixed.video" = "W zakresie docelowym w ostatnim filmie";
+"faults.fixed.video.d" = "Tylko oszacowane kąty z jednego kąta widzenia. To nie potwierdza, że błąd został poprawiony.";
+"fault.conf.estimate" = "Oszacowane z filmu";
+"liftpage.tech.conf.video" = "Oszacowane z filmu";
+"fault.estimate.label" = "%@ (oszacowane z filmu)";

@@ -243,6 +243,10 @@ struct FaultStatus: Identifiable, Equatable {
     let fault: TechniqueFault
     /// In wie vielen Aufnahmen dieser Übung der Fehler vorkam.
     let seen: Int
+    /// Quelle der jüngsten Aufnahme dieser Übung ("photo" oder "video"). Video-Ergebnisse sind nur Schätzungen.
+    var source: String = "photo"
+
+    var fromVideo: Bool { source == VideoHonesty.videoSource }
 }
 
 /// Kennzahlen je Übung, gezählt in Fehlerbildern (weniger ist besser). Bewusst keine Note für die Person.
@@ -273,7 +277,8 @@ enum ProgressMath {
         latestPerExercise(checks).flatMap { latest -> [FaultStatus] in
             let own = checks.filter { $0.exercise == latest.exercise }
             return (latest.analysis?.sortedFaults ?? []).map { fault in
-                FaultStatus(exercise: latest.exercise, fault: fault, seen: own.filter { $0.codes.contains(fault.code) }.count)
+                FaultStatus(exercise: latest.exercise, fault: fault, seen: own.filter { $0.codes.contains(fault.code) }.count,
+                            source: latest.source)
             }
         }
         .sorted { lhs, rhs in
@@ -292,7 +297,8 @@ enum ProgressMath {
                 for fault in check.analysis?.faults ?? [] where !latest.codes.contains(fault.code) && !seenCodes.contains(fault.code) {
                     seenCodes.insert(fault.code)
                     result.append(FaultStatus(exercise: latest.exercise, fault: fault,
-                                              seen: earlier.filter { $0.codes.contains(fault.code) }.count))
+                                              seen: earlier.filter { $0.codes.contains(fault.code) }.count,
+                                              source: latest.source))
                 }
             }
             return result

@@ -212,7 +212,9 @@ struct LiftDetailView: View {
             Card {
                 HStack(spacing: 12) {
                     FaultCountBadge(count: 0, size: 40)
-                    Text(T("liftpage.tech.none")).font(Brand.font(.headline))
+                    // Aus dem Video keine Entwarnung, nur die Aussage zu den geschätzten Winkeln (Freigabe-Befund A12).
+                    Text(last.source == VideoHonesty.videoSource ? T("video.noDeviation") : T("liftpage.tech.none"))
+                        .font(Brand.font(last.source == VideoHonesty.videoSource ? .subheadline : .headline))
                 }
             }
         } else {
@@ -238,7 +240,12 @@ struct LiftDetailView: View {
                 }
             }
         }
-        if let analysis {
+        if last.source == VideoHonesty.videoSource {
+            SmallChip(text: T("liftpage.tech.conf.video"), systemImage: "ruler", highlighted: false)
+            Label(T("video.limits"), systemImage: "info.circle")
+                .font(Brand.font(.footnote))
+                .foregroundStyle(.secondary)
+        } else if let analysis {
             SmallChip(text: confidenceText(analysis.confidence), systemImage: "eye", highlighted: false)
         }
         AdaptiveStack(spacing: 10) {

@@ -310,7 +310,7 @@
 "video.angles" = "Key position";
 "video.range" = "Angles across the whole movement";
 "video.range.value" = "%d° to %d°";
-"video.allGood" = "The estimated angles are in the target range. That applies only to this viewing angle and does not approve your whole technique.";
+"video.noDeviation" = "No deviation in the estimated angles was detected in the video – this does not confirm clean technique.";
 "video.findings" = "Outside the target";
 "video.finding.high" = "%@ above the target range";
 "video.finding.low" = "%@ below the target range";
@@ -351,7 +351,7 @@
 "detail.fewest" = "Fewest";
 "video.start" = "Start position";
 "video.start.d" = "At %@ seconds, to compare with the key moment.";
-"video.head.clean" = "Target angles fit in this view";
+"video.head.noDeviation" = "No deviation in the estimated angles";
 "video.head.count" = "Angles outside the target: %d";
 "video.head.d" = "Estimated on your iPhone from the video, rounded to 5 degrees. No grade for you, only what you can change.";
 "result.notSide" = "From the front or at an angle, angles in a photo are distorted. So there are no degrees here, only the assessment in words.";
@@ -783,3 +783,10 @@
 "kern.price.nofree" = "Logging and history stay free. More routines and custom exercises with Premium: %1$@ per %2$@, cancel anytime. You will see the price before anything is charged.";
 "kern.price.nofree.trial" = "Logging and history stay free. More routines and custom exercises with Premium: %3$d days free, then %1$@ per %2$@, cancel anytime. Nothing is charged before that.";
 "kern.price.nofree.unknown" = "Logging and history stay free. More routines and custom exercises come with Premium; you will see the price before anything is charged.";
+/* Video-Prüfung ehrlich: keine Entwarnung, immer geschätzt, Grenze immer sichtbar (Freigabe-Befund A12) */
+"video.limits" = "Limit of the video check: your iPhone only estimates joint angles from one viewing angle. It cannot detect a rounded back, knees caving in or the cause of a deviation.";
+"faults.fixed.video" = "In the target range in the latest video";
+"faults.fixed.video.d" = "Only estimated angles from one viewing angle. This does not confirm that the fault is fixed.";
+"fault.conf.estimate" = "Estimated from video";
+"liftpage.tech.conf.video" = "Estimated from video";
+"fault.estimate.label" = "%@ (estimated from video)";

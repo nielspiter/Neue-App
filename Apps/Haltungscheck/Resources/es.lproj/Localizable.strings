@@ -310,7 +310,7 @@
 "video.angles" = "Posición clave";
 "video.range" = "Ángulos en todo el movimiento";
 "video.range.value" = "De %d° a %d°";
-"video.allGood" = "Los ángulos estimados están en el rango objetivo. Esto solo vale para este ángulo de visión y no da por buena toda tu técnica.";
+"video.noDeviation" = "En el vídeo no se detectó ninguna desviación en los ángulos estimados; esto no confirma una técnica correcta.";
 "video.findings" = "Fuera del objetivo";
 "video.finding.high" = "%@ por encima del rango objetivo";
 "video.finding.low" = "%@ por debajo del rango objetivo";
@@ -351,7 +351,7 @@
 "detail.fewest" = "Mínimo";
 "video.start" = "Posición inicial";
 "video.start.d" = "En el segundo %@, para comparar con el momento clave.";
-"video.head.clean" = "Los ángulos objetivo encajan en esta vista";
+"video.head.noDeviation" = "Sin desviación en los ángulos estimados";
 "video.head.count" = "Ángulos fuera del objetivo: %d";
 "video.head.d" = "Estimado en tu iPhone a partir del vídeo, redondeado a 5 grados. No es una nota para ti, solo lo que puedes cambiar.";
 "result.notSide" = "De frente o en diagonal, los ángulos de una foto se distorsionan. Por eso aquí no hay grados, solo la valoración en palabras.";
@@ -783,3 +783,10 @@
 "kern.price.nofree" = "Apuntar entrenos y el historial siguen siendo gratis. Más rutinas y ejercicios propios con Premium: %1$@ por %2$@, cancelable cuando quieras. Verás el precio antes de cualquier cargo.";
 "kern.price.nofree.trial" = "Apuntar entrenos y el historial siguen siendo gratis. Más rutinas y ejercicios propios con Premium: %3$d días gratis, luego %1$@ por %2$@, cancelable cuando quieras. No se cobra nada antes.";
 "kern.price.nofree.unknown" = "Apuntar entrenos y el historial siguen siendo gratis. Más rutinas y ejercicios propios con Premium; verás el precio antes de cualquier cargo.";
+/* Video-Prüfung ehrlich: keine Entwarnung, immer geschätzt, Grenze immer sichtbar (Freigabe-Befund A12) */
+"video.limits" = "Límite de la revisión por vídeo: el iPhone solo estima ángulos articulares desde un punto de vista. No detecta la espalda redondeada, las rodillas hacia dentro ni la causa de una desviación.";
+"faults.fixed.video" = "En el rango objetivo en el último vídeo";
+"faults.fixed.video.d" = "Solo ángulos estimados desde un punto de vista. Esto no confirma que el fallo esté corregido.";
+"fault.conf.estimate" = "Estimado a partir del vídeo";
+"liftpage.tech.conf.video" = "Estimado a partir del vídeo";
+"fault.estimate.label" = "%@ (estimado a partir del vídeo)";

@@ -4,7 +4,9 @@ import Foundation
 ///
 /// Entscheidung 16.12.2026 (koordination/entscheidungen): Version 1.0 erscheint ohne KI-Foto-Prüfung. Die Video-Prüfung
 /// auf dem iPhone bleibt. Die Foto-Prüfung kommt mit 1.1: dann `aiPhotoCheckRelease` auf `true` setzen und die Texte
-/// zurückdrehen, die nur für 1.0 gelten (Store-Texte, Datenschutzseite, Kamera-Hinweis in `InfoPlist.strings`/`project.yml`).
+/// zurückdrehen, die nur für 1.0 gelten (Store-Texte, Datenschutzseite, Kamera-Hinweis in `InfoPlist.strings`/`project.yml`,
+/// `Resources/PrivacyInfo.xcprivacy`: 1.0 ohne erfasste Datenarten, ab 1.1 wieder „Fotos oder Videos“ und „Sonstige
+/// Nutzerinhalte“, Zweck App-Funktion, nicht verknüpft, kein Tracking; Datenblatt in `APP.md`).
 ///
 /// Ist der Schalter aus, ist jeder Weg zum Foto-Ablauf (Kamera, Selbstauslöser-Foto, Standbild an die KI) verborgen,
 /// alle „Technik prüfen“-Knöpfe öffnen die Übungsauswahl im Video-Modus, und das Abo wird nicht mit KI-Checks beworben.

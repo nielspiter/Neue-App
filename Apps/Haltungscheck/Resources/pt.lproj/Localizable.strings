@@ -310,7 +310,7 @@
 "video.angles" = "Posição-chave";
 "video.range" = "Ângulos ao longo de todo o movimento";
 "video.range.value" = "%d° a %d°";
-"video.allGood" = "Os ângulos estimados estão dentro do intervalo ideal. Isto vale só para este ângulo de visão e não aprova toda a tua técnica.";
+"video.noDeviation" = "No vídeo não foi detetado nenhum desvio nos ângulos estimados – isto não confirma uma técnica correta.";
 "video.findings" = "Fora do intervalo";
 "video.finding.high" = "%@ acima do intervalo ideal";
 "video.finding.low" = "%@ abaixo do intervalo ideal";
@@ -351,7 +351,7 @@
 "detail.fewest" = "Mínimo";
 "video.start" = "Posição inicial";
 "video.start.d" = "Aos %@ segundos, para comparar com o momento-chave.";
-"video.head.clean" = "Os ângulos ideais batem certo nesta vista";
+"video.head.noDeviation" = "Sem desvio nos ângulos estimados";
 "video.head.count" = "Ângulos fora do intervalo: %d";
 "video.head.d" = "Estimado no teu iPhone a partir do vídeo, arredondado a 5 graus. Nenhuma nota para ti, só o que podes mudar.";
 "result.notSide" = "De frente ou na diagonal, os ângulos numa foto ficam distorcidos. Por isso, aqui não há graus, apenas a avaliação em palavras.";
@@ -783,3 +783,10 @@
 "kern.price.nofree" = "Registar treinos e o histórico continuam grátis. Mais rotinas e exercícios próprios com Premium: %1$@ por %2$@, cancela quando quiseres. Vês o preço antes de qualquer cobrança.";
 "kern.price.nofree.trial" = "Registar treinos e o histórico continuam grátis. Mais rotinas e exercícios próprios com Premium: %3$d dias grátis, depois %1$@ por %2$@, cancela quando quiseres. Nada é cobrado antes.";
 "kern.price.nofree.unknown" = "Registar treinos e o histórico continuam grátis. Mais rotinas e exercícios próprios com Premium; vês o preço antes de qualquer cobrança.";
+/* Video-Prüfung ehrlich: keine Entwarnung, immer geschätzt, Grenze immer sichtbar (Freigabe-Befund A12) */
+"video.limits" = "Limite da verificação por vídeo: o iPhone só estima ângulos das articulações a partir de um ângulo de visão. Não deteta costas arredondadas, joelhos a fugir para dentro nem a causa de um desvio.";
+"faults.fixed.video" = "Dentro do intervalo ideal no último vídeo";
+"faults.fixed.video.d" = "Apenas ângulos estimados a partir de um ângulo de visão. Isto não confirma que o erro foi corrigido.";
+"fault.conf.estimate" = "Estimado a partir do vídeo";
+"liftpage.tech.conf.video" = "Estimado a partir do vídeo";
+"fault.estimate.label" = "%@ (estimado a partir do vídeo)";

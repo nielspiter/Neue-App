@@ -135,7 +135,7 @@ struct VideoReportView: View {
                     HStack(spacing: 16) {
                         FaultCountBadge(count: findings.count, size: 72)
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(findings.isEmpty ? T("video.head.clean") : T("video.head.count", findings.count)).font(Brand.heading(.title3))
+                            Text(findings.isEmpty ? T("video.head.noDeviation") : T("video.head.count", findings.count)).font(Brand.heading(.title3))
                             Text(T("video.head.d")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
                             FlowLayout(spacing: 6) {
                                 InfoPill(T("video.frames", output.samples.count), systemImage: "square.stack.3d.down.right")
@@ -165,8 +165,9 @@ struct VideoReportView: View {
 
                 if findings.isEmpty {
                     Card {
-                        // Kein grünes Gesamturteil (Urteil Runde 1, Nr. 3), nur die Aussage zu den Winkeln.
-                        Label(T("video.allGood"), systemImage: "eye")
+                        // Kein grünes Gesamturteil (Urteil Runde 1, Nr. 3), keine Entwarnung (Freigabe-Befund A12):
+                        // nur die Aussage zu den geschätzten Winkeln.
+                        Label(T("video.noDeviation"), systemImage: "eye")
                             .font(Brand.font(.subheadline))
                             .foregroundStyle(.secondary)
                     }
@@ -183,6 +184,13 @@ struct VideoReportView: View {
                             }
                         }
                     }
+                }
+
+                // Grenze der Video-Prüfung: immer sichtbar, mit und ohne Abweichung, auch ohne KI-Karte (A12).
+                Card {
+                    Label(T("video.limits"), systemImage: "info.circle")
+                        .font(Brand.font(.subheadline))
+                        .foregroundStyle(.secondary)
                 }
 
                 // Die Fehlerliste mit Merksätzen kommt von der KI und braucht ein Foto.
@@ -232,12 +240,13 @@ struct VideoReportView: View {
         guard !saved else { return }
         let analysis = TechniqueAnalysis(
             usable: true, issue: "none", exercise: exercise.rawValue, view: "side", phase: "video",
-            confidence: "high", summary: T("video.summary"),
+            // Video-Werte sind Schätzungen: nie als „Sicher gesehen“ speichern (Freigabe-Befund A7/A12).
+            confidence: VideoHonesty.estimateConfidence, summary: T("video.summary"),
             angles: results.map { AngleReading(joint: $0.joint.rawValue, degrees: $0.degrees, comment: "") },
             faults: findings.map { finding in
                 TechniqueFault(code: finding.code, title: findingTitle(finding),
                                severity: finding.status == .fix ? "medium" : "low", bodyPart: "",
-                               why: findingDetail(finding), cue: "", drill: "", confidence: "high")
+                               why: findingDetail(finding), cue: "", drill: "", confidence: VideoHonesty.estimateConfidence)
             },
             strengths: [], mainCue: "", changeVsPrevious: "", painFlag: false, safetyNote: ""
         )

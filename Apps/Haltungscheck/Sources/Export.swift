@@ -12,7 +12,9 @@ enum ExportFile {
         formatter.formatOptions = [.withFullDate]
         for check in checks.sorted(by: { $0.date < $1.date }) {
             // Unsichere Fehlerbilder bleiben auch im Export als unsicher gekennzeichnet (Messlatte Nr. 37).
-            let faults = (check.analysis?.sortedFaults ?? []).map(label).joined(separator: " | ")
+            // Video-Ergebnisse bleiben auch im Export als geschätzt gekennzeichnet (Freigabe-Befund A12).
+            let fromVideo = check.source == VideoHonesty.videoSource
+            let faults = (check.analysis?.sortedFaults ?? []).map { label($0, fromVideo: fromVideo) }.joined(separator: " | ")
             let angles = check.anglesTotal > 0 ? "\(check.anglesInside)/\(check.anglesTotal)" : ""
             lines.append([formatter.string(from: check.date), Exercise.title(for: check.exercise),
                           check.source == "video" ? T("export.video") : T("export.photo"), faults, angles, check.load, check.note]
@@ -54,9 +56,13 @@ enum ExportFile {
         return parts.joined(separator: "\n")
     }
 
-    /// Titel eines Fehlerbilds, wenn nicht sicher gesehen mit Zusatz „bitte neu prüfen“.
-    static func label(_ fault: TechniqueFault) -> String {
-        fault.isSure ? fault.title : T("fault.uncertain", fault.title)
+    /// Titel eines Fehlerbilds, wenn nicht sicher gesehen mit Zusatz „bitte neu prüfen“, aus dem Video mit „geschätzt“.
+    static func label(_ fault: TechniqueFault, fromVideo: Bool = false) -> String {
+        switch VideoHonesty.certainty(confidence: fault.confidence, fromVideo: fromVideo) {
+        case .sure: return fault.title
+        case .check: return T("fault.uncertain", fault.title)
+        case .estimate: return T("fault.estimate.label", fault.title)
+        }
     }
 
     private static func escape(_ value: String) -> String {

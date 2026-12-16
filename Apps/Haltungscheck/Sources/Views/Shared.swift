@@ -135,8 +135,30 @@ struct FaultCard: View {
     @Environment(\.theme) private var theme
     let fault: TechniqueFault
     var index: Int?
+    /// Aus dem Video geschätzt: nie „Sicher gesehen“ (Freigabe-Befund A12).
+    var estimated = false
     var drilledToday = false
     var onDrill: (() -> Void)?
+
+    private var certainty: VideoHonesty.Certainty {
+        VideoHonesty.certainty(confidence: fault.confidence, fromVideo: estimated)
+    }
+
+    private var certaintyText: String {
+        switch certainty {
+        case .sure: return T("fault.conf.high")
+        case .check: return T("fault.conf.check")
+        case .estimate: return T("fault.conf.estimate")
+        }
+    }
+
+    private var certaintySymbol: String {
+        switch certainty {
+        case .sure: return "eye.fill"
+        case .check: return "arrow.clockwise"
+        case .estimate: return "ruler"
+        }
+    }
 
     var body: some View {
         Card {
@@ -163,10 +185,9 @@ struct FaultCard: View {
                     Spacer(minLength: 0)
                     VStack(alignment: .trailing, spacing: 4) {
                         SeverityTag(severity: fault.severity)
-                        Label(fault.isSure ? T("fault.conf.high") : T("fault.conf.check"),
-                              systemImage: fault.isSure ? "eye.fill" : "arrow.clockwise")
+                        Label(certaintyText, systemImage: certaintySymbol)
                             .font(.caption2.weight(.semibold))
-                            .foregroundStyle(fault.isSure ? Color.secondary : Color.orange)
+                            .foregroundStyle(certainty == .check ? Color.orange : Color.secondary)
                     }
                 }
                 if !fault.cue.isEmpty {

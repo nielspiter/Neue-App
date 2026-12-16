@@ -5,7 +5,8 @@ Stand: 16.12.2026. Früher „Haltungscheck“ (Technik-App bis 30.11.), dann Ar
 **Zweck (ab 14.12.2026, Soll `SOLL.md`):** Trainings-Tagebuch ohne Trainer und ohne Konto: Sätze, kg, Wiederholungen schnell eintragen,
 Vorwert vom letzten Mal, Pausen-Uhr, Routinen in Ordnern, 6 Einsteiger-Pläne, 61 Übungen + eigene, Statistik, Kalender, Körpergewicht,
 Rekorde, Hinweis „Jetzt steigern?“, CSV-Export; Tagebuch liegt nur auf dem iPhone (SwiftData) und wird nie übertragen. 8 Sprachen mit
-Sprachauswahl (Ich → Sprache). Gratis-Grenzen: 3 Routinen, 7 eigene Übungen, 3 KI-Foto-Checks; Verlauf und Diagramme immer gratis.
+Sprachauswahl (Ich → Sprache). Gratis-Grenzen: 3 Routinen, 7 eigene Übungen; Verlauf und Diagramme immer gratis. KI-Foto-Checks gibt es in Version 1.0 nicht
+(`Sources/Features.swift`, Schalter aus); ab 1.1 wieder 3 KI-Foto-Checks gratis.
 Bezahlseite einmal nach dem ersten gespeicherten Training.
 
 **Baustein Technik (bisheriger Haltungscheck, Reiter „Technik“ der Übungs-Seite):** Zwei Wege: Foto der Übungsposition von der Seite (Gelenkwinkel vom iPhone plus KI-Fehlerliste) oder
@@ -20,7 +21,7 @@ Fortschritt je Übung. Keine Note für die Person.
 | Bundle-ID | `com.nielspiter.haltungscheck` |
 | Proxy-ID | `exercise` (`proxy/src/recipes/exercise.ts`) |
 | Abos | `haltungscheck.premium.yearly` (21,99 €, 7 Tage gratis), `haltungscheck.premium.monthly` (2,99 €) – Annahme 14.12.2026, siehe unten; kein Wochen-Abo, kein Einmalkauf (Entscheidung Niels 28.11.: 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz) |
-| Gratis | 3 Technik-Checks mit KI-Fehlerliste; Video-Auswertung auf dem iPhone immer gratis |
+| Gratis | Version 1.0: keine KI-Checks (Foto-Prüfung aus), Video-Auswertung auf dem iPhone immer gratis. Ab 1.1: 3 Technik-Checks mit KI-Fehlerliste |
 | Aufbau | Zeile „Haltungscheck“ aus `docs/VARIANTEN.md`: klassische Menüleiste mit Wörtern unter allen Zeichen, ohne schwebenden Knopf (Aufnahme über einen großen Knopf auf „Training“), Fortschritt in Abschnitten, Kacheln, linksbündig, Plan dann Hauptbereich (keine Bezahlseite vor dem ersten Ergebnis, Messlatte A1), Bezahlseite „Spotlight“, Analyse mit Ringen, Ecken-Rahmen, Fahrplan als Zeitleiste, Karten mit Schatten, Kapsel-Knöpfe einfarbig, gruppierter Hintergrund, Schrift normal/fett |
 | Aussehen | Grundstil „Bogen“ (gemeinsamer Platz 1 Claude + Astra, `entwuerfe/bewertung.md`): Grundfläche kühles Hellgrau `#F3F6FA`, weiße Karten, Text Tinte `#19212D`, ein Akzent Orange `#BE450F` (Dunkelmodus `#FF9562`), Rekorde in Petrol `#087467` (Dunkelmodus `#65D7C5`), Ecken 24 pt, Kapsel-Knöpfe, keine Verläufe; Schriften Plus Jakarta Sans (Titel) und Outfit (Text, dünne große Zahlen); Markenzeichen: ein Bogen je Satz bzw. Training (Wochenziel, Satzanzeige, Verlauf, Symbol). Alle Werte in `Sources/Log/Brand.swift` und `Sources/Recipe.swift` |
 | Symbol | Drei flache Satz-Bögen auf einer Grundlinie, die ersten zwei in Tinte, der letzte in Orange, auf Weiß (`icon_motif.py`) |
@@ -51,7 +52,19 @@ Fortschritt je Übung. Keine Note für die Person.
 
 ## Datenblatt (Messlatte 3.2, Stand 16.12.2026)
 
-Gespeichert wird nur auf dem iPhone. Zur Auswertung wird nur übertragen, was hier steht, und erst nach der Zustimmung aus dem Kern.
+> **1.0: keine Daten erfasst; ab 1.1 mit Foto-Prüfung wieder: Fotos, sonstige Nutzerinhalte (`description`,
+> `user_question`) und die Felder der Tabelle unten.**
+> Version 1.0 erscheint ohne KI-Foto-Prüfung (`Sources/Features.swift`, `aiPhotoCheckRelease = false`). Dann überträgt die
+> App nichts: Der einzige Netzaufruf (`AnalysisClient` im Kern) hängt am Foto-Ablauf, der mit ausgeschaltetem Schalter nicht
+> erreichbar ist; die Video-Prüfung läuft ganz auf dem iPhone. `Resources/PrivacyInfo.xcprivacy` meldet für 1.0 deshalb
+> **keine erfassten Datenarten** (Etikett in App Store Connect: „Keine Daten erfasst“); der Eintrag zum Grund für
+> `UserDefaults` (CA92.1) bleibt. **Rückdreh-Punkt für 1.1:** Schalter einschalten, in `PrivacyInfo.xcprivacy` wieder
+> „Fotos oder Videos“ (`NSPrivacyCollectedDataTypePhotosorVideos`) und „Sonstige Nutzerinhalte“
+> (`NSPrivacyCollectedDataTypeOtherUserContent`) eintragen, beide nicht verknüpft, kein Tracking, Zweck App-Funktion, und das
+> Etikett in App Store Connect anpassen.
+
+Die Tabelle beschreibt den Foto-Weg, gilt also **erst ab 1.1**. Gespeichert wird nur auf dem iPhone. Zur Auswertung wird nur
+übertragen, was hier steht, und erst nach der Zustimmung aus dem Kern.
 
 | Feld | Wann | An wen | Warum |
 | --- | --- | --- | --- |
@@ -63,14 +76,15 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung wird nur übertragen, was hi
 | `user_question` (eigene Rückfrage) mit denselben Fotos | nur wenn eine Frage gestellt wird | dito | Antwort im Feld `answer` |
 | Sprache, zufällige Geräte-Kennung für die Anfragen-Grenze | dito | Vermittler | Sprache der Antwort, Missbrauchsschutz |
 
-Datenschutz-Etikett (`Resources/PrivacyInfo.xcprivacy`, Stand 16.12.2026): „Fotos oder Videos“ und „Sonstige Nutzerinhalte“
+Datenschutz-Etikett ab 1.1 (`Resources/PrivacyInfo.xcprivacy`; für 1.0 leer, siehe oben): „Fotos oder Videos“ und „Sonstige Nutzerinhalte“
 (`description`, `user_question`), beide nicht mit der Person verknüpft, kein Tracking, Zweck App-Funktion. Die zufällige
 Geräte-Kennung ist nicht angegeben: Der Vermittler zählt mit ihr nur kurz für die Anfragen-Grenze und speichert sie nicht
 dauerhaft (`proxy/src/index.ts`, `PER_DEVICE`); die Angabe in App Store Connect bestätigt der Inhaber.
 
 Nie übertragen: Videos (außer dem einen Standbild oben, auch nicht vom Selbstauslöser), das durchscheinende Vergleichsfoto oder der Umriss in der Kamera, Gelenkpunkte und Winkel vom iPhone, Geburtsjahr, Schmerz-Antwort, Verlauf, frühere Fehler
 (sie würden das neue Urteil färben; der Vergleich mit früher passiert auf dem iPhone). Abfang-Test am gebauten Stand:
-`Tests/DataSheetTests.swift` fängt jede Anfrage ab und vergleicht Kopfzeilen und Felder mit dieser Liste.
+`Tests/DataSheetTests.swift` fängt jede Anfrage ab und vergleicht Kopfzeilen und Felder mit dieser Liste (prüft den
+Foto-Weg direkt am `AnalysisClient`, unabhängig vom Schalter und von `PrivacyInfo.xcprivacy`).
 
 ## Bedarfsblatt (Messlatte 3.0)
 
