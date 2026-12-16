@@ -1,974 +1,935 @@
 {
-  "aufgaben": [
-    {
-      "nr": 1,
-      "phase": "Leitbild",
-      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Branchenführer Driversnote (DE-Store 4,7 / 1.798, meistbewertete reine Handy-App); Abgleich MileIQ (US, ca. 128.000 Bewertungen) und Vimcar.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
-      "stunden": 2,
-      "stunden_ist": 1
-    },
-    {
-      "nr": 2,
-      "phase": "Leitbild",
-      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "App Store hier gesperrt; Beschreibung, Preise (14 €/Monat, 150 €/Jahr) und Bewertungszahl aus Suchauszügen.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
-      "stunden": 1,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 3,
-      "phase": "Leitbild",
-      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "22 Hilfe-Artikel über Suchauszüge ausgewertet: Posteingang, Alle prüfen, Fahrt von Hand, Kilometerstand, Bericht, Änderungsprotokoll DE.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
-      "stunden": 2,
-      "stunden_ist": 1.5
-    },
-    {
-      "nr": 4,
-      "phase": "Leitbild",
-      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Gelobt: einfache Bedienung, Auto-Erfassung. Beklagt: Akku, Preis, Abo statt Einmalkauf.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
-      "stunden": 1,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 5,
-      "phase": "Leitbild",
-      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "9 Video-Links (5 Driversnote, 2 MileIQ, Vimcar, Steuerberater-Test) an den Video-Chat.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/auftraege.md",
-      "stunden": 1,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 5.1,
-      "phase": "Leitbild",
-      "titel": "Video Driversnote Auto-Erfassung",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 5.2,
-      "phase": "Leitbild",
-      "titel": "Video Driversnote Fahrten einordnen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 5.3,
-      "phase": "Leitbild",
-      "titel": "Video Driversnote Rundgang",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 5.4,
-      "phase": "Leitbild",
-      "titel": "Video Driversnote Bericht",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 5.5,
-      "phase": "Leitbild",
-      "titel": "Video Driversnote Einstieg Gratisversion",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 5.6,
-      "phase": "Leitbild",
-      "titel": "Video MileIQ Wisch-Einordnung",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 5.7,
-      "phase": "Leitbild",
-      "titel": "Video MileIQ Einstieg",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 5.8,
-      "phase": "Leitbild",
-      "titel": "Video Vimcar Test 2025",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 5.9,
-      "phase": "Leitbild",
-      "titel": "Video Steuerberatung testet Fahrtenbuch-Apps",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
-      "link": "",
-      "stunden": 0.3
-    },
-    {
-      "nr": 6,
-      "phase": "Leitbild",
-      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "28 Videos ausgewertet, Lückenliste und Bau-Reihenfolge in Apps/Wegbuch/VIDEO_AUSWERTUNG.md",
-      "link": "",
-      "stunden": 2
-    },
-    {
-      "nr": "R1",
-      "phase": "Leitbild",
-      "titel": "Recherche Videos (Mindestumfang 15, Hauptabläufe Bild für Bild)",
-      "status": "erledigt",
-      "stunden": 2,
-      "ergebnis": "28 Videos ausgewertet, Lückenliste und Bau-Reihenfolge in Apps/Wegbuch/VIDEO_AUSWERTUNG.md",
-      "datum": "2026-12-14"
-    },
-    {
-      "nr": "R2",
-      "phase": "Leitbild",
-      "titel": "Recherche Internet (App-Store DE/US, Hilfeartikel, ≥ 40 Bewertungen, Tests/Foren, Links)",
-      "status": "erledigt",
-      "stunden": 3,
-      "datum": "2026-12-14",
-      "ergebnis": "48 Quellen, 46 Bewertungen (31 Klagen), 62 Hilfeartikel, 11 Tests/Foren, 40 Funktionen verglichen (Apps/Wegbuch/RECHERCHE.md); App Store/Hilfeseiten direkt gesperrt, nur Suchauszüge"
-    },
-    {
-      "nr": 7,
-      "phase": "Leitbild",
-      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Funktionsliste mit Quelle je Funktion in LEITBILD.md Abschnitt 2 und 3.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
-      "stunden": 2,
-      "stunden_ist": 1
-    },
-    {
-      "nr": 7.1,
-      "phase": "Leitbild",
-      "titel": "Funktion Posteingang + Alle bestätigen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
-      "stunden": 0.5
-    },
-    {
-      "nr": 7.2,
-      "phase": "Leitbild",
-      "titel": "Funktion Einordnen (Wisch, Arbeitszeit, Orte)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
-      "stunden": 0.5
-    },
-    {
-      "nr": 7.3,
-      "phase": "Leitbild",
-      "titel": "Funktion Fahrt von Hand",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
-      "stunden": 0.5
-    },
-    {
-      "nr": 7.4,
-      "phase": "Leitbild",
-      "titel": "Funktion Kilometerstand mit Unstimmigkeit",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
-      "stunden": 0.5
-    },
-    {
-      "nr": 7.5,
-      "phase": "Leitbild",
-      "titel": "Funktion Bericht PDF/CSV mit Änderungsprotokoll",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
-      "stunden": 0.5
-    },
-    {
-      "nr": 7.6,
-      "phase": "Leitbild",
-      "titel": "Funktion 7-Tage-Erinnerung",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
-      "stunden": 0.5
-    },
-    {
-      "nr": 7.7,
-      "phase": "Leitbild",
-      "titel": "Funktion Fahrzeuge und Orte",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
-      "stunden": 0.5
-    },
-    {
-      "nr": 7.8,
-      "phase": "Leitbild",
-      "titel": "Funktion Auto-Erfassung im Hintergrund",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
-      "stunden": 0.5
-    },
-    {
-      "nr": 8,
-      "phase": "Leitbild",
-      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Menüleiste (vermutet 4 Reiter + Plus), Posteingang, 4 Kernabläufe mit Tipps, Bezahlseite beschrieben.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
-      "stunden": 2,
-      "stunden_ist": 1
-    },
-    {
-      "nr": 9,
-      "phase": "Soll",
-      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Soll: Eingang · Fahrten · ＋ · Bericht · Mehr; Konto/Cloud weggelassen; eigener Nutzen Prüfsummen-Kette, Tacho-Foto, 1-%-Vergleich. Annahmen zum Finanzamt in ANNAHMEN.md.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/SOLL.md",
-      "stunden": 3,
-      "stunden_ist": 1.5
-    },
-    {
-      "nr": 9.1,
-      "phase": "Soll",
-      "titel": "Annahmen zu den Finanzamt-Anforderungen mit Quellen (ANNAHMEN.md)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "11 Annahmen, unsicherste: rein lokale Speicherung ohne fremden Zeitstempel",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/ANNAHMEN.md",
-      "stunden": 1
-    },
-    {
-      "nr": 9.2,
-      "phase": "Soll",
-      "titel": "Steuerberater prüft die Annahmen (vor der Veröffentlichung)",
-      "status": "offen",
-      "datum": "2027-01-15",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 0
-    },
-    {
-      "nr": 10,
-      "phase": "Soll",
-      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Variante dock/bar/tiles/links/planThenMain/timeline/calm/none/cards/filled/block-solid/tinted/default-semibold, Abstand mindestens 8 von 15.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/SOLL.md",
-      "stunden": 1,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 11,
-      "phase": "Entwürfe",
-      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "14 Entwürfe von Claude (7 Bildschirme × 2).",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/index.html",
-      "stunden": 6,
-      "stunden_ist": 1
-    },
-    {
-      "nr": 12,
-      "phase": "Entwürfe",
-      "titel": "Entwürfe Satz B von einem zweiten Modell",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "14 unabhängige Entwürfe eines zweiten Modells.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/index.html",
-      "stunden": 3,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 13,
-      "phase": "Entwürfe",
-      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Rangliste Platz 1–4 je Bildschirm mit Begründung; Seite als Datei, Veröffentlichung durch die Steuerung.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/index.html",
-      "stunden": 3,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": "M1",
-      "phase": "Marke",
-      "titel": "Internationaler Name: Claude ≥ 8 + Astra ≥ 8, Prüfung, Abstimmung (SOLL 19:40/19:50)",
-      "status": "erledigt",
-      "stunden": 3,
-      "ergebnis": "Name Kilovia bleibt (Claude + Astra + 2 Blindprüfer), Runde 2 an Astra; Markenprüfung = Hürde H2",
-      "datum": "2026-12-14"
-    },
-    {
-      "nr": "M2",
-      "phase": "Marke",
-      "titel": "Markenidee + App-Symbol (Claude ≥ 3, Astra ≥ 3), Abstimmung",
-      "status": "erledigt",
-      "stunden": 3,
-      "ergebnis": "Symbol Platz 1: Astras „Straßenbuch“ (Apps/Wegbuch/marke/abstimmung-name.md); App-Symbol noch tauschen",
-      "datum": "2026-12-14"
-    },
-    {
-      "nr": "M3",
-      "phase": "Marke",
-      "titel": "Grundstile und App auf Name/Markenidee abstimmen",
-      "status": "offen",
-      "stunden": 3
-    },
-    {
-      "nr": "13.1",
-      "phase": "Entwurf",
-      "titel": "Grundstile neu: 5 eigene Stilwelten mit eigenem Schriftpaar, Stilregister (SOLL 15:40/16:30)",
-      "status": "erledigt",
-      "stunden": 3,
-      "datum": "2026-12-14",
-      "ergebnis": "5 Stile: Wegweiser (Empfehlung), Kassenbuch, Fahrzeugschein, Leitplanke, Straßenatlas; Stilregister eingetragen"
-    },
-    {
-      "nr": "13.2",
-      "phase": "Entwurf",
-      "titel": "Je Bildschirm 5 Varianten: Marktführer-Nachzeichnung + 4 eigene, 1 Empfehlung (SOLL 15:40)",
-      "status": "erledigt",
-      "stunden": 4,
-      "datum": "2026-12-14",
-      "ergebnis": "7 Bildschirme × 5 Varianten, Apps/Wegbuch/entwuerfe/index.html"
-    },
-    {
-      "nr": "13.3",
-      "phase": "Entwurf",
-      "titel": "Bewertung A–F mit zweitem Bewerter, Abstand zum Marktführer, kein KI-Look (SOLL 17:00–18:15)",
-      "status": "erledigt",
-      "stunden": 2,
-      "datum": "2026-12-14",
-      "ergebnis": "Bewertung mit zweitem Prüfer ohne Vorwissen; Gegenprobe Graustufen: alle 7 klar andere App; KI-Look: Agentur (entwuerfe/bewertung.md)"
-    },
-    {
-      "nr": "13.35",
-      "phase": "Entwurf",
-      "titel": "Astra entwirft selbst: 1 Grundstil + 2 Varianten je Bildschirm (SOLL 18:35)",
-      "status": "erledigt",
-      "stunden": 1,
-      "ergebnis": "Astra-Grundstil „Kilometersatz“ + 14 Varianten, gerendert in Apps/Wegbuch/entwuerfe/astra/",
-      "datum": "2026-12-14"
-    },
-    {
-      "nr": "13.4",
-      "phase": "Entwurf",
-      "titel": "Design-Abstimmung mit Astra (bis 3 Runden), Ergebnis gilt als freigegeben (SOLL 17:45/18:15)",
-      "status": "laeuft",
-      "stunden": 2,
-      "ergebnis": "Runde 1 + 1b bewertet (Astra-Blindbewertung eingerechnet): Einordnen C5, Mehr Astra Betriebsblatt, Fahrten/Ersteinrichtung Astra; Runde 2 läuft"
-    },
-    {
-      "nr": "13.5",
-      "phase": "Bau",
-      "titel": "Gebaute App auf Platz 1 und Empfehlungs-Stil umbauen (zentrale Stil-Werte)",
-      "status": "erledigt",
-      "stunden": 6,
-      "datum": "2026-12-14",
-      "ergebnis": "Gebaut: vollständige bestätigen, Datensicherung, Tachokette, Ersteinrichtung (nicht kompiliert); Stil Straßenatlas nach Astra Runde 2 – Stil Straßenatlas durch Design-Standard 23:25 ersetzt."
-    },
-    {
-      "nr": 14,
-      "phase": "Entwürfe",
-      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-      "status": "erledigt",
-      "datum": "",
-      "ergebnis": "Inhaber 14.12. 17:00/18:15: Platz 1 bauen; Ergebnis der Astra-Abstimmung gilt als freigegeben.",
-      "link": "",
-      "stunden": 0.5
-    },
-    {
-      "nr": 15,
-      "phase": "Bau",
-      "titel": "App-Ordner, Bauplan und Rezept anlegen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "App-Ordner Apps/Wegbuch, Bauplan (project.yml), Rezept mit Variante und Abos.",
-      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
-      "stunden": 3,
-      "stunden_ist": 3
-    },
-    {
-      "nr": 16,
-      "phase": "Bau",
-      "titel": "Menü und Startseite bauen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Menü Eingang · Fahrten · ＋ · Bericht · Mehr; Startseite Eingang mit Frist, Wischen, „Alle bestätigen“.",
-      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
-      "stunden": 8,
-      "stunden_ist": 3
-    },
-    {
-      "nr": 17,
-      "phase": "Bau",
-      "titel": "Kernablauf bauen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Fahrt von Hand, Einordnen mit Pflichtangaben, Kilometerstand, Fahrt starten/beenden; Änderungen als Korrekturzeilen.",
-      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
-      "stunden": 16,
-      "stunden_ist": 4
-    },
-    {
-      "nr": 18,
-      "phase": "Bau",
-      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Fahrten nach Monat mit Lücken und Änderungsverlauf; Bericht PDF/CSV mit Prüfsumme; Mehr mit Fahrzeugen, Orten, Arbeitszeiten.",
-      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
-      "stunden": 12,
-      "stunden_ist": 4
-    },
-    {
-      "nr": "F1",
-      "phase": "Bau",
-      "titel": "Automatische Fahrterkennung (Bewegung + Standort, Erklärschritt, Abo)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "AutoTrip.swift/AutoTracker.swift, 9 Tests, 8 Sprachen, Datenschutzseite ergänzt; nicht kompiliert",
-      "stunden": 6
-    },
-    {
-      "nr": 19,
-      "phase": "Bau",
-      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Bezahlseite: 15 neue Fahrten im Monat gratis, Lesen und Export immer; Hinweis „Finanzamt entscheidet“.",
-      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
-      "stunden": 6,
-      "stunden_ist": 1
-    },
-    {
-      "nr": 20,
-      "phase": "Bau",
-      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "179 Texte in 8 Sprachen, Datenschutz- und Hilfeseite.",
-      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
-      "stunden": 8,
-      "stunden_ist": 2
-    },
-    {
-      "phase": "Bau",
-      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-      "status": "laeuft",
-      "datum": "",
-      "ergebnis": "Übersetzungen von Claude; Gegenlesen durch ein zweites Modell steht aus.",
-      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
-      "nr": 21,
-      "stunden": 3
-    },
-    {
-      "nr": 21.1,
-      "phase": "Bau",
-      "titel": "Sprachauswahl im Profil („Sprache“: Wie das iPhone + 8 Sprachen), sofort wirksam (L10n.swift)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Mehr → Sprache: Wie das iPhone + 8 Sprachen, sofort wirksam.",
-      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
-      "stunden": 3,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 22,
-      "phase": "Bau",
-      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-      "status": "laeuft",
-      "datum": "",
-      "ergebnis": "check_strings OK, Kern-Schnittstellen abgeglichen; unabhängiges Gegenlesen des Codes läuft.",
-      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
-      "stunden": 3
-    },
-    {
-      "nr": 23,
-      "phase": "Test",
-      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 2
-    },
-    {
-      "nr": 24,
-      "phase": "Test",
-      "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 2
-    },
-    {
-      "nr": 25,
-      "phase": "Test",
-      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 8
-    },
-    {
-      "nr": 26,
-      "phase": "Veröffentlichung",
-      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-      "status": "laeuft",
-      "datum": "2026-12-15",
-      "ergebnis": "Entwurf Apps/Wegbuch/STORE.md: Name, Untertitel „Jede Fahrt. Ein Fahrtenbuch.“, Werbetext und Beschreibung in allen 8 Sprachen. Offen: Gegenlesen (Astra/Muttersprachler), Bildschirmfotos nach dem ersten Prüflauf.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/STORE.md",
-      "stunden": 8
-    },
-    {
-      "nr": 27,
-      "phase": "Veröffentlichung",
-      "titel": "Freigabe nach der Messlatte und Ihr Ja",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 2
-    },
-    {
-      "nr": 28,
-      "phase": "Veröffentlichung",
-      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 1
-    },
-    {
-      "nr": 29,
-      "phase": "Veröffentlichung",
-      "titel": "Veröffentlichung im App Store",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
-      "stunden": 0
-    },
-    {
-      "nr": "H1",
-      "phase": "Veröffentlichung",
-      "titel": "Hürde: Finanzamt-Anforderungen – Steuerberater prüft die Annahmen",
-      "status": "offen",
-      "stunden": 1
-    },
-    {
-      "nr": "H2",
-      "phase": "Veröffentlichung",
-      "titel": "Hürde: Marke des neuen Namens (EU/USA) prüfen",
-      "status": "offen",
-      "stunden": 1
-    },
-    {
-      "nr": "H3",
-      "phase": "Veröffentlichung",
-      "titel": "Hürde: Werbetexte ohne Finanzamt-/GoBD-Versprechen, Österreich gesondert",
-      "status": "offen",
-      "stunden": 1
-    },
-    {
-      "nr": "L1",
-      "phase": "Bau",
-      "titel": "Lücken aus dem Funktionsvergleich: Rückfahrt anlegen, Fahrt aufteilen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "stunden": 1.5,
-      "stunden_ist": 0.7,
-      "ergebnis": "Gebaut mit 4 Tests und Texten in 8 Sprachen (nicht kompiliert)",
-      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch"
-    },
-    {
-      "nr": "L2",
-      "phase": "Bau",
-      "titel": "Lücken: Fahrzeug wechseln, Berichts-Erinnerung, Kurzbefehle",
-      "status": "erledigt",
-      "stunden": 3,
-      "datum": "2026-12-15",
-      "ergebnis": "Fahrzeugwahl auch beim Ändern/Einordnen, mit Grund protokolliert. Kurzbefehle für Siri (Fahrt starten/beenden, offene Fahrten) am 15.12. gebaut. Berichts-Erinnerung am ersten Werktag jedes Monats um 9 Uhr (nur auf dem iPhone, abschaltbar unter Mehr, 8 Sprachen, 1 Test) am 15.12. gebaut.",
-      "stunden_ist": 0.2
-    },
-    {
-      "nr": "V1",
-      "phase": "Bau",
-      "titel": "Aus Video-Auswertung: Mitteilung nach Fahrt, Rückgängig, Anlass-Auswahl, Routen-km, Fahrten zusammenführen",
-      "status": "erledigt",
-      "stunden": 8,
-      "ergebnis": "Alle 5 gebaut (15.12., nicht kompiliert): Mitteilung nach Fahrt, Rückgängig 5 s, Anlass + Partner zum Antippen, Kilometer aus Route (Apple-Karten auf Knopfdruck), Fahrten zusammenführen.",
-      "datum": "2026-12-15",
-      "stunden_ist": 2.5
-    },
-    {
-      "nr": "13.5",
-      "phase": "Bau",
-      "titel": "Platz 1 Runde 1 einbauen: Tachokette, vollständige bestätigen, Datensicherung, Ersteinrichtung (Astra); Stil Straßenatlas nach Runde 2",
-      "status": "erledigt",
-      "stunden": 6,
-      "ergebnis": "Gebaut: vollständige bestätigen, Datensicherung, Tachokette, Ersteinrichtung (nicht kompiliert); Stil Straßenatlas nach Astra Runde 2 – Stil Straßenatlas durch Design-Standard 23:25 ersetzt."
-    },
-    {
-      "nr": "M4",
-      "phase": "Marke",
-      "titel": "App-Symbol „Straßenbuch“ einsetzen (hell, dunkel, getönt)",
-      "status": "erledigt",
-      "stunden": 1,
-      "datum": "2026-12-15",
-      "stunden_ist": 0.3,
-      "ergebnis": "Symbol „Straßenbuch“ als App-Symbol (hell, dunkel, getönt); Reiter Eingang als offenes Buch mit Mittelstreifen.",
-      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch/marke"
-    },
-    {
-      "nr": "13.6",
-      "phase": "Bau",
-      "titel": "Abstimmung Runde 1b einbauen: Einordnen C5 „Vorschlag mit Begründung“, Mehr als Betriebsblatt mit Fahrzeugtafel",
-      "status": "erledigt",
-      "stunden": 3,
-      "datum": "2026-12-15",
-      "stunden_ist": 0.5,
-      "ergebnis": "Einordnen zeigt Vorschlag, Begründung und fehlende Pflichtangaben gelb; Mehr als Betriebsblatt mit Fahrzeugtafel (nicht kompiliert).",
-      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch/Sources/Views"
-    },
-    {
-      "nr": "D2",
-      "phase": "Design",
-      "titel": "Design-Standard 23:25 (leicht wie Cal AI): 3 Claude-Stile, Umbau App, Astra-Abstimmung",
-      "status": "erledigt",
-      "stunden": 6,
-      "ergebnis": "Gemeinsamer Platz 1 „Buchfalz“ (Claude + Astra) in alle 7 Bildschirme eingebaut (15.12., nicht kompiliert): weiße Grundlage, Kilometer-Randspalte mit feiner blauer Doppellinie, Fristzeile im Eingang, eine Kilometer-Anzeige statt Rollentacho, schwarzer Hauptknopf; Einordnen erst möglich, wenn Pflichtangaben vollständig.",
-      "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/v2/abstimmung-v2.md",
-      "datum": "2026-12-15",
-      "stunden_ist": 1.5
-    },
-    {
-      "nr": "V2",
-      "phase": "Bau",
-      "titel": "Aus Video-Auswertung Prio 2: Statuszeile Automatik, Tacho-Abgleich aus GPS, Zuhause/Büro im Einstieg, Tacho-Erinnerung Monatsende",
-      "status": "erledigt",
-      "stunden": 3,
-      "datum": "2026-12-15",
-      "ergebnis": "Gebaut (15.12., nicht kompiliert, 7 Tests): Statuszeile Automatik im Eingang, Tacho-Vorschlag aus GPS beim Einordnen, Zuhause/Büro im Einstieg (Fahrten dazwischen → Arbeitsweg), Tacho-Erinnerung am Monatsende.",
-      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
-      "stunden_ist": 0.8
-    },
-    {
-      "nr": "V3",
-      "phase": "Bau",
-      "titel": "Aus Video-Auswertung Prio 3: Ziel als Ort merken, freier Berichtszeitraum, Tacho-Foto",
-      "status": "erledigt",
-      "stunden": 5,
-      "datum": "2026-12-15",
-      "ergebnis": "Ziel als Ort merken und freier Berichtszeitraum (Vorjahr, von–bis) gebaut (nicht kompiliert, 2 Tests). Offen: Tacho-Foto. Tacho-Foto gebaut (15.12.): Zahl wird auf dem iPhone gelesen, Foto verlässt das Gerät nicht; 5 Tests.",
-      "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch"
-    }
-  ],
-  "meilensteine": [
-    {
-      "titel": "Leitbild, Annahmen, Soll",
-      "soll": "Driversnote erforscht, Soll und Annahmen",
-      "ist": "fertig",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "schaetzung": false,
-      "niels": ""
-    },
-    {
-      "titel": "Entwurfsseite Platz 1–4",
-      "soll": "je Bildschirm 4 Entwürfe mit Rangliste",
-      "ist": "Entwurfsseite fertig (Datei)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "schaetzung": false,
-      "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
-    },
-    {
-      "titel": "Bau erster Stand",
-      "soll": "Eingang, Fahrten, Bericht, Kette, Frist",
-      "ist": "Code fertig (noch nicht kompiliert)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "schaetzung": false,
-      "niels": ""
-    },
-    {
-      "titel": "Erste Testversion (TestFlight)",
-      "soll": "auf Ihrem iPhone",
-      "ist": "",
-      "status": "laeuft",
-      "datum": "2026-12-23",
-      "schaetzung": true,
-      "niels": "ausprobieren, im Auto testen"
-    },
-    {
-      "titel": "Rückmeldung eingearbeitet",
-      "soll": "",
-      "ist": "",
-      "status": "offen",
-      "datum": "2027-01-08",
-      "schaetzung": true,
-      "niels": ""
-    },
-    {
-      "titel": "Steuerberater-Prüfung der Annahmen",
-      "soll": "Annahmen bestätigt oder korrigiert",
-      "ist": "",
-      "status": "offen",
-      "datum": "2027-01-15",
-      "schaetzung": true,
-      "niels": "Steuerberater beauftragen (Geld)"
-    },
-    {
-      "titel": "Store-Texte, Fotos, Datenschutz",
-      "soll": "",
-      "ist": "",
-      "status": "offen",
-      "datum": "2027-01-20",
-      "schaetzung": true,
-      "niels": ""
-    },
-    {
-      "titel": "Freigabe und Einreichen",
-      "soll": "Messlatte + Ihr Ja",
-      "ist": "",
-      "status": "offen",
-      "datum": "2027-01-27",
-      "schaetzung": true,
-      "niels": "Ja zum Einreichen"
-    },
-    {
-      "titel": "Veröffentlichung im App Store",
-      "soll": "Endziel",
-      "ist": "",
-      "status": "offen",
-      "datum": "2027-02-03",
-      "schaetzung": true,
-      "niels": ""
-    }
-  ],
-  "ampel": "gruen",
-  "fortschritt": 50,
-  "leitbild": "Driversnote (Abgleich MileIQ, Vimcar)",
-  "zustaendig": "Konto 2",
-  "name": "Fahrtenbuch",
-  "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
-  "stand": "Gebaut (nicht kompiliert): alle Hauptfunktionen inkl. Fahrterkennung, Video-Lücken, freier Berichtszeitraum; Grundstil „Buchfalz“ in allen Bildschirmen. Name Kilovia, Symbol Straßenbuch.",
-  "stand_datum": "2026-12-15",
-  "soll_ist": "Soll steht, noch nichts gebaut.",
-  "naechstes": "Astra-Gegenlesen der Store-Texte (8 Sprachen, Lauf läuft) einarbeiten; erster Prüflauf, sobald Wegbuch gebaut werden darf; Bildschirmfotos.",
-  "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
-  "festlegungen": [
-    {
-      "text": "Inhaber 14.12.: jede App in DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil.",
-      "datum": "2026-12-14",
-      "quelle": "koordination/SOLL.md Nachtrag 04:30/04:40"
-    },
-    {
-      "text": "Inhaber: „Kannst du nicht bei Fahrtenbuch auch mit Annahmen arbeiten?“ → Bau mit Annahmen, Steuerberater vor der Veröffentlichung.",
-      "datum": "2026-12-14",
-      "quelle": "0 Projektsteuerung"
-    },
-    {
-      "text": "Inhaber 14.12.: App-Programmierung auf die 20 erfolgversprechendsten Apps ausdehnen.",
-      "datum": "2026-12-14",
-      "quelle": "0 Projektsteuerung"
-    }
-  ],
-  "verlauf": [
-    {
-      "datum": "2026-12-15",
-      "text": "Ganze App ohne Bau-Rechner auf Baufehler durchgesehen: kein sicherer Fehler gefunden; erster echter Testlauf fehlt weiter (App nicht in der Bau-Liste)."
-    },
-    {
-      "datum": "2026-12-15",
-      "text": "Siri versteht „Fahrt starten/beenden“ jetzt in allen 8 Sprachen; Store-Texte gegengelesen (Astra derzeit ohne Guthaben)."
-    },
-    {
-      "datum": "2026-12-15",
-      "text": "Erinnerung an den Monatsbericht: am ersten Werktag jedes Monats um 9 Uhr, abschaltbar."
-    },
-    {
-      "datum": "2026-12-15",
-      "text": "Siri-Kurzbefehle: „Fahrt starten“, „Fahrt beenden“ und „Offene Fahrten zeigen“."
-    },
-    {
-      "datum": "2026-12-15",
-      "text": "Tacho-Foto: Kilometerstand abfotografieren, die Zahl wird direkt auf dem iPhone gelesen – das Foto wird weder gespeichert noch verschickt."
-    },
-    {
-      "datum": "2026-12-15",
-      "text": "Neuer Grundstil „Buchfalz“ in allen Bildschirmen: Kilometerstände links in einer Randspalte, feine blaue Doppellinie als lückenlose Kette, schwarzer Hauptknopf."
-    },
-    {
-      "datum": "2026-12-15",
-      "text": "Design-Abstimmung mit Astra abgeschlossen: neuer Grundstil „Buchfalz“ – Kilometerstände in einer Randspalte links, eine feine blaue Doppellinie zeigt die lückenlose Tachokette."
-    },
-    {
-      "datum": "2026-12-15",
-      "text": "Bericht für beliebigen Zeitraum (z. B. ganzes Vorjahr); Ziel einer Fahrt als Ort merken; App-Store-Beschreibung jetzt in allen 8 Sprachen."
-    },
-    {
-      "datum": "2026-12-15",
-      "text": "Ersteinrichtung fragt jetzt auch Zuhause und Büro ab (Fahrten dazwischen werden als Arbeitsweg vorgeschlagen); Erinnerung an den Tachostand am Monatsende."
-    },
-    {
-      "datum": "2026-12-15",
-      "text": "Eingang zeigt jetzt, ob die automatische Erkennung läuft; beim Einordnen schlägt die App den Tachostand am Ende aus den gemessenen Kilometern vor."
-    },
-    {
-      "datum": "2026-12-15",
-      "text": "App auf das neue helle Design umgestellt (Weiß, Kobaltblau, Systemschrift); Name Kilovia mit Astra endgültig bestätigt."
-    },
-    {
-      "datum": "2026-12-15",
-      "text": "Nach jeder erkannten Fahrt kommt eine Mitteilung mit „Geschäftlich“/„Privat“; Einordnen lässt sich 5 Sekunden lang rückgängig machen."
-    },
-    {
-      "datum": "2026-12-15",
-      "text": "Einordnen zeigt jetzt fehlende Pflichtangaben gelb; Mehr neu geordnet wie ein Betriebsblatt."
-    },
-    {
-      "datum": "2026-12-15",
-      "text": "Neues App-Symbol „Straßenbuch“ eingesetzt (Straße im aufgeschlagenen Buch)."
-    },
-    {
-      "datum": "2026-12-14",
-      "text": "Fahrzeug einer Fahrt lässt sich nachträglich wechseln (protokolliert)."
-    },
-    {
-      "datum": "2026-12-14",
-      "text": "Konto 2 übernimmt das Fahrtenbuch; Entwürfe werden nach den neuen Design-Regeln neu gemacht."
-    },
-    {
-      "datum": "2026-12-14",
-      "text": "Erster Stand der App gebaut (noch nicht kompiliert)."
-    },
-    {
-      "datum": "2026-12-14",
-      "text": "Entwurfsseite mit Platz 1–4 je Bildschirm fertig."
-    },
-    {
-      "datum": "2026-12-14",
-      "text": "Leitbild Driversnote, Annahmen, Soll fertig; 9 Videos beauftragt."
-    },
-    {
-      "datum": "2026-12-14",
-      "text": "In die Liste der 20 Apps aufgenommen."
-    }
-  ],
-  "links": [
-    {
-      "titel": "Leitbild",
-      "url": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md"
-    },
-    {
-      "titel": "Soll",
-      "url": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/SOLL.md"
-    },
-    {
-      "titel": "Annahmen Finanzamt",
-      "url": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/ANNAHMEN.md"
-    },
-    {
-      "titel": "Entwürfe (Quelldatei)",
-      "url": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/index.html"
-    }
-  ],
-  "quellen": [
-    "Apps/Wegbuch/LEITBILD.md",
-    "Apps/Wegbuch/SOLL.md",
-    "Apps/Wegbuch/ANNAHMEN.md",
-    "koordination/entscheidungen/fahrtenbuch.md"
-  ],
-  "aktualisiert": "2026-12-15T06:40:00Z",
-  "von": "1 App-Programmierung › Fahrtenbuch (Teil 7, Konto 2)",
-  "ergebnisse": [
-    {
-      "titel": "Entwürfe v2 nach Design-Standard (3 Stile, 7 Bildschirme)",
-      "repo_pfad": "Apps/Wegbuch/entwuerfe/v2/index.html",
-      "zweig": "claude/fahrtenbuch-leitbild",
-      "fassung": "v2",
-      "datum": "2026-12-15"
-    },
-    {
-      "titel": "Entwürfe neu (5 Grundstile, 7×5 Varianten, Bewertung)",
-      "fassung": "2",
-      "datum": "2026-12-14",
-      "repo_pfad": "Apps/Wegbuch/entwuerfe/index.html",
-      "zweig": "claude/fahrtenbuch-leitbild"
-    },
-    {
-      "titel": "Grundstil „Buchfalz“ (Platz 1 Claude + Astra): 7 Bildschirme",
-      "fassung": "v2",
-      "datum": "2026-12-15",
-      "repo_pfad": "Apps/Wegbuch/entwuerfe/v2/astra/a1-1-eingang.png",
-      "zweig": "claude/fahrtenbuch-leitbild"
-    }
-  ]
+ "aufgaben": [
+  {
+   "nr": 1,
+   "phase": "Leitbild",
+   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Branchenführer Driversnote (DE-Store 4,7 / 1.798, meistbewertete reine Handy-App); Abgleich MileIQ (US, ca. 128.000 Bewertungen) und Vimcar.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 2,
+   "phase": "Leitbild",
+   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App Store hier gesperrt; Beschreibung, Preise (14 €/Monat, 150 €/Jahr) und Bewertungszahl aus Suchauszügen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 3,
+   "phase": "Leitbild",
+   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "22 Hilfe-Artikel über Suchauszüge ausgewertet: Posteingang, Alle prüfen, Fahrt von Hand, Kilometerstand, Bericht, Änderungsprotokoll DE.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 2,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 4,
+   "phase": "Leitbild",
+   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Gelobt: einfache Bedienung, Auto-Erfassung. Beklagt: Akku, Preis, Abo statt Einmalkauf.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 5,
+   "phase": "Leitbild",
+   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "9 Video-Links (5 Driversnote, 2 MileIQ, Vimcar, Steuerberater-Test) an den Video-Chat.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/auftraege.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 5.1,
+   "phase": "Leitbild",
+   "titel": "Video Driversnote Auto-Erfassung",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.2,
+   "phase": "Leitbild",
+   "titel": "Video Driversnote Fahrten einordnen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.3,
+   "phase": "Leitbild",
+   "titel": "Video Driversnote Rundgang",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.4,
+   "phase": "Leitbild",
+   "titel": "Video Driversnote Bericht",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.5,
+   "phase": "Leitbild",
+   "titel": "Video Driversnote Einstieg Gratisversion",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.6,
+   "phase": "Leitbild",
+   "titel": "Video MileIQ Wisch-Einordnung",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.7,
+   "phase": "Leitbild",
+   "titel": "Video MileIQ Einstieg",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.8,
+   "phase": "Leitbild",
+   "titel": "Video Vimcar Test 2025",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 5.9,
+   "phase": "Leitbild",
+   "titel": "Video Steuerberatung testet Fahrtenbuch-Apps",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "ausgewertet (VIDEO_AUSWERTUNG.md)",
+   "link": "",
+   "stunden": 0.3
+  },
+  {
+   "nr": 6,
+   "phase": "Leitbild",
+   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "28 Videos ausgewertet, Lückenliste und Bau-Reihenfolge in Apps/Wegbuch/VIDEO_AUSWERTUNG.md",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": "R1",
+   "phase": "Leitbild",
+   "titel": "Recherche Videos (Mindestumfang 15, Hauptabläufe Bild für Bild)",
+   "status": "erledigt",
+   "stunden": 2,
+   "ergebnis": "28 Videos ausgewertet, Lückenliste und Bau-Reihenfolge in Apps/Wegbuch/VIDEO_AUSWERTUNG.md",
+   "datum": "2026-12-14"
+  },
+  {
+   "nr": "R2",
+   "phase": "Leitbild",
+   "titel": "Recherche Internet (App-Store DE/US, Hilfeartikel, ≥ 40 Bewertungen, Tests/Foren, Links)",
+   "status": "erledigt",
+   "stunden": 3,
+   "datum": "2026-12-14",
+   "ergebnis": "48 Quellen, 46 Bewertungen (31 Klagen), 62 Hilfeartikel, 11 Tests/Foren, 40 Funktionen verglichen (Apps/Wegbuch/RECHERCHE.md); App Store/Hilfeseiten direkt gesperrt, nur Suchauszüge"
+  },
+  {
+   "nr": 7,
+   "phase": "Leitbild",
+   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Funktionsliste mit Quelle je Funktion in LEITBILD.md Abschnitt 2 und 3.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 7.1,
+   "phase": "Leitbild",
+   "titel": "Funktion Posteingang + Alle bestätigen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 7.2,
+   "phase": "Leitbild",
+   "titel": "Funktion Einordnen (Wisch, Arbeitszeit, Orte)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 7.3,
+   "phase": "Leitbild",
+   "titel": "Funktion Fahrt von Hand",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 7.4,
+   "phase": "Leitbild",
+   "titel": "Funktion Kilometerstand mit Unstimmigkeit",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 7.5,
+   "phase": "Leitbild",
+   "titel": "Funktion Bericht PDF/CSV mit Änderungsprotokoll",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 7.6,
+   "phase": "Leitbild",
+   "titel": "Funktion 7-Tage-Erinnerung",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 7.7,
+   "phase": "Leitbild",
+   "titel": "Funktion Fahrzeuge und Orte",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 7.8,
+   "phase": "Leitbild",
+   "titel": "Funktion Auto-Erfassung im Hintergrund",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "im Leitbild beschrieben, im Soll übernommen",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 0.5
+  },
+  {
+   "nr": 8,
+   "phase": "Leitbild",
+   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menüleiste (vermutet 4 Reiter + Plus), Posteingang, 4 Kernabläufe mit Tipps, Bezahlseite beschrieben.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md",
+   "stunden": 2,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 9,
+   "phase": "Soll",
+   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Soll: Eingang · Fahrten · ＋ · Bericht · Mehr; Konto/Cloud weggelassen; eigener Nutzen Prüfsummen-Kette, Tacho-Foto, 1-%-Vergleich. Annahmen zum Finanzamt in ANNAHMEN.md.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/SOLL.md",
+   "stunden": 3,
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 9.1,
+   "phase": "Soll",
+   "titel": "Annahmen zu den Finanzamt-Anforderungen mit Quellen (ANNAHMEN.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "11 Annahmen, unsicherste: rein lokale Speicherung ohne fremden Zeitstempel",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/ANNAHMEN.md",
+   "stunden": 1
+  },
+  {
+   "nr": 9.2,
+   "phase": "Soll",
+   "titel": "Steuerberater prüft die Annahmen (vor der Veröffentlichung)",
+   "status": "offen",
+   "datum": "2027-01-15",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0
+  },
+  {
+   "nr": 10,
+   "phase": "Soll",
+   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Variante dock/bar/tiles/links/planThenMain/timeline/calm/none/cards/filled/block-solid/tinted/default-semibold, Abstand mindestens 8 von 15.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/SOLL.md",
+   "stunden": 1,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 11,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "14 Entwürfe von Claude (7 Bildschirme × 2).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/index.html",
+   "stunden": 6,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 12,
+   "phase": "Entwürfe",
+   "titel": "Entwürfe Satz B von einem zweiten Modell",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "14 unabhängige Entwürfe eines zweiten Modells.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/index.html",
+   "stunden": 3,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 13,
+   "phase": "Entwürfe",
+   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Rangliste Platz 1–4 je Bildschirm mit Begründung; Seite als Datei, Veröffentlichung durch die Steuerung.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/index.html",
+   "stunden": 3,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": "M1",
+   "phase": "Marke",
+   "titel": "Internationaler Name: Claude ≥ 8 + Astra ≥ 8, Prüfung, Abstimmung (SOLL 19:40/19:50)",
+   "status": "erledigt",
+   "stunden": 3,
+   "ergebnis": "Name Kilovia bleibt (Claude + Astra + 2 Blindprüfer), Runde 2 an Astra; Markenprüfung = Hürde H2",
+   "datum": "2026-12-14"
+  },
+  {
+   "nr": "M2",
+   "phase": "Marke",
+   "titel": "Markenidee + App-Symbol (Claude ≥ 3, Astra ≥ 3), Abstimmung",
+   "status": "erledigt",
+   "stunden": 3,
+   "ergebnis": "Symbol Platz 1: Astras „Straßenbuch“ (Apps/Wegbuch/marke/abstimmung-name.md); App-Symbol noch tauschen",
+   "datum": "2026-12-14"
+  },
+  {
+   "nr": "M3",
+   "phase": "Marke",
+   "titel": "Grundstile und App auf Name/Markenidee abstimmen",
+   "status": "offen",
+   "stunden": 3
+  },
+  {
+   "nr": "13.1",
+   "phase": "Entwurf",
+   "titel": "Grundstile neu: 5 eigene Stilwelten mit eigenem Schriftpaar, Stilregister (SOLL 15:40/16:30)",
+   "status": "erledigt",
+   "stunden": 3,
+   "datum": "2026-12-14",
+   "ergebnis": "5 Stile: Wegweiser (Empfehlung), Kassenbuch, Fahrzeugschein, Leitplanke, Straßenatlas; Stilregister eingetragen"
+  },
+  {
+   "nr": "13.2",
+   "phase": "Entwurf",
+   "titel": "Je Bildschirm 5 Varianten: Marktführer-Nachzeichnung + 4 eigene, 1 Empfehlung (SOLL 15:40)",
+   "status": "erledigt",
+   "stunden": 4,
+   "datum": "2026-12-14",
+   "ergebnis": "7 Bildschirme × 5 Varianten, Apps/Wegbuch/entwuerfe/index.html"
+  },
+  {
+   "nr": "13.3",
+   "phase": "Entwurf",
+   "titel": "Bewertung A–F mit zweitem Bewerter, Abstand zum Marktführer, kein KI-Look (SOLL 17:00–18:15)",
+   "status": "erledigt",
+   "stunden": 2,
+   "datum": "2026-12-14",
+   "ergebnis": "Bewertung mit zweitem Prüfer ohne Vorwissen; Gegenprobe Graustufen: alle 7 klar andere App; KI-Look: Agentur (entwuerfe/bewertung.md)"
+  },
+  {
+   "nr": "13.35",
+   "phase": "Entwurf",
+   "titel": "Astra entwirft selbst: 1 Grundstil + 2 Varianten je Bildschirm (SOLL 18:35)",
+   "status": "erledigt",
+   "stunden": 1,
+   "ergebnis": "Astra-Grundstil „Kilometersatz“ + 14 Varianten, gerendert in Apps/Wegbuch/entwuerfe/astra/",
+   "datum": "2026-12-14"
+  },
+  {
+   "nr": "13.4",
+   "phase": "Entwurf",
+   "titel": "Design-Abstimmung mit Astra (bis 3 Runden), Ergebnis gilt als freigegeben (SOLL 17:45/18:15)",
+   "status": "laeuft",
+   "stunden": 2,
+   "ergebnis": "Runde 1 + 1b bewertet (Astra-Blindbewertung eingerechnet): Einordnen C5, Mehr Astra Betriebsblatt, Fahrten/Ersteinrichtung Astra; Runde 2 läuft"
+  },
+  {
+   "nr": "13.5",
+   "phase": "Bau",
+   "titel": "Gebaute App auf Platz 1 und Empfehlungs-Stil umbauen (zentrale Stil-Werte)",
+   "status": "erledigt",
+   "stunden": 6,
+   "datum": "2026-12-14",
+   "ergebnis": "Gebaut: vollständige bestätigen, Datensicherung, Tachokette, Ersteinrichtung (nicht kompiliert); Stil Straßenatlas nach Astra Runde 2 – Stil Straßenatlas durch Design-Standard 23:25 ersetzt."
+  },
+  {
+   "nr": 14,
+   "phase": "Entwürfe",
+   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+   "status": "erledigt",
+   "datum": "",
+   "ergebnis": "Inhaber 14.12. 17:00/18:15: Platz 1 bauen; Ergebnis der Astra-Abstimmung gilt als freigegeben.",
+   "link": "",
+   "stunden": 0.5
+  },
+  {
+   "nr": 15,
+   "phase": "Bau",
+   "titel": "App-Ordner, Bauplan und Rezept anlegen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App-Ordner Apps/Wegbuch, Bauplan (project.yml), Rezept mit Variante und Abos.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "stunden": 3,
+   "stunden_ist": 3
+  },
+  {
+   "nr": 16,
+   "phase": "Bau",
+   "titel": "Menü und Startseite bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Menü Eingang · Fahrten · ＋ · Bericht · Mehr; Startseite Eingang mit Frist, Wischen, „Alle bestätigen“.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "stunden": 8,
+   "stunden_ist": 3
+  },
+  {
+   "nr": 17,
+   "phase": "Bau",
+   "titel": "Kernablauf bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Fahrt von Hand, Einordnen mit Pflichtangaben, Kilometerstand, Fahrt starten/beenden; Änderungen als Korrekturzeilen.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "stunden": 16,
+   "stunden_ist": 4
+  },
+  {
+   "nr": 18,
+   "phase": "Bau",
+   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Fahrten nach Monat mit Lücken und Änderungsverlauf; Bericht PDF/CSV mit Prüfsumme; Mehr mit Fahrzeugen, Orten, Arbeitszeiten.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "stunden": 12,
+   "stunden_ist": 4
+  },
+  {
+   "nr": "F1",
+   "phase": "Bau",
+   "titel": "Automatische Fahrterkennung (Bewegung + Standort, Erklärschritt, Abo)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "AutoTrip.swift/AutoTracker.swift, 9 Tests, 8 Sprachen, Datenschutzseite ergänzt; nicht kompiliert",
+   "stunden": 6
+  },
+  {
+   "nr": 19,
+   "phase": "Bau",
+   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Bezahlseite: 15 neue Fahrten im Monat gratis, Lesen und Export immer; Hinweis „Finanzamt entscheidet“.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "stunden": 6,
+   "stunden_ist": 1
+  },
+  {
+   "nr": 20,
+   "phase": "Bau",
+   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "179 Texte in 8 Sprachen, Datenschutz- und Hilfeseite.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "stunden": 8,
+   "stunden_ist": 2
+  },
+  {
+   "phase": "Bau",
+   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "Übersetzungen von Claude; Gegenlesen durch ein zweites Modell steht aus.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "nr": 21,
+   "stunden": 3
+  },
+  {
+   "nr": 21.1,
+   "phase": "Bau",
+   "titel": "Sprachauswahl im Profil („Sprache“: Wie das iPhone + 8 Sprachen), sofort wirksam (L10n.swift)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "Mehr → Sprache: Wie das iPhone + 8 Sprachen, sofort wirksam.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "stunden": 3,
+   "stunden_ist": 0.5
+  },
+  {
+   "nr": 22,
+   "phase": "Bau",
+   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+   "status": "laeuft",
+   "datum": "",
+   "ergebnis": "check_strings OK, Kern-Schnittstellen abgeglichen; unabhängiges Gegenlesen des Codes läuft.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "stunden": 3
+  },
+  {
+   "nr": 23,
+   "phase": "Test",
+   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+   "status": "laeuft",
+   "datum": "2026-12-16",
+   "ergebnis": "Lauf 49790245482 (Wegwerf-Zweig, nur Wegbuch).",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49790245482",
+   "stunden": 2
+  },
+  {
+   "nr": 24,
+   "phase": "Test",
+   "titel": "Testversion auf TestFlight für Ihr iPhone",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 25,
+   "phase": "Test",
+   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 8
+  },
+  {
+   "nr": 26,
+   "phase": "Veröffentlichung",
+   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+   "status": "laeuft",
+   "datum": "2026-12-15",
+   "ergebnis": "Entwurf Apps/Wegbuch/STORE.md: Name, Untertitel „Jede Fahrt. Ein Fahrtenbuch.“, Werbetext und Beschreibung in allen 8 Sprachen. Offen: Gegenlesen (Astra/Muttersprachler), Bildschirmfotos nach dem ersten Prüflauf.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/STORE.md",
+   "stunden": 8
+  },
+  {
+   "nr": 27,
+   "phase": "Veröffentlichung",
+   "titel": "Freigabe nach der Messlatte und Ihr Ja",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 28,
+   "phase": "Veröffentlichung",
+   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
+  },
+  {
+   "nr": 29,
+   "phase": "Veröffentlichung",
+   "titel": "Veröffentlichung im App Store",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 0
+  },
+  {
+   "nr": "H1",
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Finanzamt-Anforderungen – Steuerberater prüft die Annahmen",
+   "status": "offen",
+   "stunden": 1
+  },
+  {
+   "nr": "H2",
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Marke des neuen Namens (EU/USA) prüfen",
+   "status": "offen",
+   "stunden": 1
+  },
+  {
+   "nr": "H3",
+   "phase": "Veröffentlichung",
+   "titel": "Hürde: Werbetexte ohne Finanzamt-/GoBD-Versprechen, Österreich gesondert",
+   "status": "offen",
+   "stunden": 1
+  },
+  {
+   "nr": "L1",
+   "phase": "Bau",
+   "titel": "Lücken aus dem Funktionsvergleich: Rückfahrt anlegen, Fahrt aufteilen",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "stunden": 1.5,
+   "stunden_ist": 0.7,
+   "ergebnis": "Gebaut mit 4 Tests und Texten in 8 Sprachen (nicht kompiliert)",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch"
+  },
+  {
+   "nr": "L2",
+   "phase": "Bau",
+   "titel": "Lücken: Fahrzeug wechseln, Berichts-Erinnerung, Kurzbefehle",
+   "status": "erledigt",
+   "stunden": 3,
+   "datum": "2026-12-15",
+   "ergebnis": "Fahrzeugwahl auch beim Ändern/Einordnen, mit Grund protokolliert. Kurzbefehle für Siri (Fahrt starten/beenden, offene Fahrten) am 15.12. gebaut. Berichts-Erinnerung am ersten Werktag jedes Monats um 9 Uhr (nur auf dem iPhone, abschaltbar unter Mehr, 8 Sprachen, 1 Test) am 15.12. gebaut.",
+   "stunden_ist": 0.2
+  },
+  {
+   "nr": "V1",
+   "phase": "Bau",
+   "titel": "Aus Video-Auswertung: Mitteilung nach Fahrt, Rückgängig, Anlass-Auswahl, Routen-km, Fahrten zusammenführen",
+   "status": "erledigt",
+   "stunden": 8,
+   "ergebnis": "Alle 5 gebaut (15.12., nicht kompiliert): Mitteilung nach Fahrt, Rückgängig 5 s, Anlass + Partner zum Antippen, Kilometer aus Route (Apple-Karten auf Knopfdruck), Fahrten zusammenführen.",
+   "datum": "2026-12-15",
+   "stunden_ist": 2.5
+  },
+  {
+   "nr": "13.5",
+   "phase": "Bau",
+   "titel": "Platz 1 Runde 1 einbauen: Tachokette, vollständige bestätigen, Datensicherung, Ersteinrichtung (Astra); Stil Straßenatlas nach Runde 2",
+   "status": "erledigt",
+   "stunden": 6,
+   "ergebnis": "Gebaut: vollständige bestätigen, Datensicherung, Tachokette, Ersteinrichtung (nicht kompiliert); Stil Straßenatlas nach Astra Runde 2 – Stil Straßenatlas durch Design-Standard 23:25 ersetzt."
+  },
+  {
+   "nr": "M4",
+   "phase": "Marke",
+   "titel": "App-Symbol „Straßenbuch“ einsetzen (hell, dunkel, getönt)",
+   "status": "erledigt",
+   "stunden": 1,
+   "datum": "2026-12-15",
+   "stunden_ist": 0.3,
+   "ergebnis": "Symbol „Straßenbuch“ als App-Symbol (hell, dunkel, getönt); Reiter Eingang als offenes Buch mit Mittelstreifen.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch/marke"
+  },
+  {
+   "nr": "13.6",
+   "phase": "Bau",
+   "titel": "Abstimmung Runde 1b einbauen: Einordnen C5 „Vorschlag mit Begründung“, Mehr als Betriebsblatt mit Fahrzeugtafel",
+   "status": "erledigt",
+   "stunden": 3,
+   "datum": "2026-12-15",
+   "stunden_ist": 0.5,
+   "ergebnis": "Einordnen zeigt Vorschlag, Begründung und fehlende Pflichtangaben gelb; Mehr als Betriebsblatt mit Fahrzeugtafel (nicht kompiliert).",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch/Sources/Views"
+  },
+  {
+   "nr": "D2",
+   "phase": "Design",
+   "titel": "Design-Standard 23:25 (leicht wie Cal AI): 3 Claude-Stile, Umbau App, Astra-Abstimmung",
+   "status": "erledigt",
+   "stunden": 6,
+   "ergebnis": "Gemeinsamer Platz 1 „Buchfalz“ (Claude + Astra) in alle 7 Bildschirme eingebaut (15.12., nicht kompiliert): weiße Grundlage, Kilometer-Randspalte mit feiner blauer Doppellinie, Fristzeile im Eingang, eine Kilometer-Anzeige statt Rollentacho, schwarzer Hauptknopf; Einordnen erst möglich, wenn Pflichtangaben vollständig.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/v2/abstimmung-v2.md",
+   "datum": "2026-12-15",
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": "V2",
+   "phase": "Bau",
+   "titel": "Aus Video-Auswertung Prio 2: Statuszeile Automatik, Tacho-Abgleich aus GPS, Zuhause/Büro im Einstieg, Tacho-Erinnerung Monatsende",
+   "status": "erledigt",
+   "stunden": 3,
+   "datum": "2026-12-15",
+   "ergebnis": "Gebaut (15.12., nicht kompiliert, 7 Tests): Statuszeile Automatik im Eingang, Tacho-Vorschlag aus GPS beim Einordnen, Zuhause/Büro im Einstieg (Fahrten dazwischen → Arbeitsweg), Tacho-Erinnerung am Monatsende.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch",
+   "stunden_ist": 0.8
+  },
+  {
+   "nr": "V3",
+   "phase": "Bau",
+   "titel": "Aus Video-Auswertung Prio 3: Ziel als Ort merken, freier Berichtszeitraum, Tacho-Foto",
+   "status": "erledigt",
+   "stunden": 5,
+   "datum": "2026-12-15",
+   "ergebnis": "Ziel als Ort merken und freier Berichtszeitraum (Vorjahr, von–bis) gebaut (nicht kompiliert, 2 Tests). Offen: Tacho-Foto. Tacho-Foto gebaut (15.12.): Zahl wird auf dem iPhone gelesen, Foto verlässt das Gerät nicht; 5 Tests.",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/fahrtenbuch-leitbild/Apps/Wegbuch"
+  }
+ ],
+ "meilensteine": [
+  {
+   "titel": "Leitbild, Annahmen, Soll",
+   "soll": "Driversnote erforscht, Soll und Annahmen",
+   "ist": "fertig",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Entwurfsseite Platz 1–4",
+   "soll": "je Bildschirm 4 Entwürfe mit Rangliste",
+   "ist": "Entwurfsseite fertig (Datei)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
+  },
+  {
+   "titel": "Bau erster Stand",
+   "soll": "Eingang, Fahrten, Bericht, Kette, Frist",
+   "ist": "Code fertig (noch nicht kompiliert)",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "schaetzung": false,
+   "niels": ""
+  },
+  {
+   "titel": "Erste Testversion (TestFlight)",
+   "soll": "auf Ihrem iPhone",
+   "ist": "",
+   "status": "laeuft",
+   "datum": "2026-12-23",
+   "schaetzung": true,
+   "niels": "ausprobieren, im Auto testen"
+  },
+  {
+   "titel": "Rückmeldung eingearbeitet",
+   "soll": "",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-08",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Steuerberater-Prüfung der Annahmen",
+   "soll": "Annahmen bestätigt oder korrigiert",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-15",
+   "schaetzung": true,
+   "niels": "Steuerberater beauftragen (Geld)"
+  },
+  {
+   "titel": "Store-Texte, Fotos, Datenschutz",
+   "soll": "",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-20",
+   "schaetzung": true,
+   "niels": ""
+  },
+  {
+   "titel": "Freigabe und Einreichen",
+   "soll": "Messlatte + Ihr Ja",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-01-27",
+   "schaetzung": true,
+   "niels": "Ja zum Einreichen"
+  },
+  {
+   "titel": "Veröffentlichung im App Store",
+   "soll": "Endziel",
+   "ist": "",
+   "status": "offen",
+   "datum": "2027-02-03",
+   "schaetzung": true,
+   "niels": ""
+  }
+ ],
+ "ampel": "gruen",
+ "fortschritt": 50,
+ "leitbild": "Driversnote (Abgleich MileIQ, Vimcar)",
+ "zustaendig": "Konto 1",
+ "name": "Fahrtenbuch",
+ "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
+ "stand": "Konto 1 führt wieder (16.12.). Design nach Standard (Kobalt, leicht) gebaut; erster Prüflauf läuft auf Wegwerf-Zweig claude/fahrtenbuch-leitbild-lauf (Lauf 49790245482).",
+ "stand_datum": "2026-12-16",
+ "soll_ist": "Soll steht, noch nichts gebaut.",
+ "naechstes": "Prüflauf auswerten, Fehler beheben, Bildschirmfotos, Testversion.",
+ "niels_muss": "Vor der Veröffentlichung: Steuerberater für die Prüfung der Annahmen (Frage auf dieser Seite).",
+ "festlegungen": [
+  {
+   "text": "Inhaber 14.12.: jede App in DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil.",
+   "datum": "2026-12-14",
+   "quelle": "koordination/SOLL.md Nachtrag 04:30/04:40"
+  },
+  {
+   "text": "Inhaber: „Kannst du nicht bei Fahrtenbuch auch mit Annahmen arbeiten?“ → Bau mit Annahmen, Steuerberater vor der Veröffentlichung.",
+   "datum": "2026-12-14",
+   "quelle": "0 Projektsteuerung"
+  },
+  {
+   "text": "Inhaber 14.12.: App-Programmierung auf die 20 erfolgversprechendsten Apps ausdehnen.",
+   "datum": "2026-12-14",
+   "quelle": "0 Projektsteuerung"
+  }
+ ],
+ "verlauf": [
+  {
+   "datum": "2026-12-16",
+   "text": "Konto 1 übernimmt wieder; erster Prüflauf gestartet."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "Ganze App ohne Bau-Rechner auf Baufehler durchgesehen: kein sicherer Fehler gefunden; erster echter Testlauf fehlt weiter (App nicht in der Bau-Liste)."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "Siri versteht „Fahrt starten/beenden“ jetzt in allen 8 Sprachen; Store-Texte gegengelesen (Astra derzeit ohne Guthaben)."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "Erinnerung an den Monatsbericht: am ersten Werktag jedes Monats um 9 Uhr, abschaltbar."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "Siri-Kurzbefehle: „Fahrt starten“, „Fahrt beenden“ und „Offene Fahrten zeigen“."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "Tacho-Foto: Kilometerstand abfotografieren, die Zahl wird direkt auf dem iPhone gelesen – das Foto wird weder gespeichert noch verschickt."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "Neuer Grundstil „Buchfalz“ in allen Bildschirmen: Kilometerstände links in einer Randspalte, feine blaue Doppellinie als lückenlose Kette, schwarzer Hauptknopf."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "Design-Abstimmung mit Astra abgeschlossen: neuer Grundstil „Buchfalz“ – Kilometerstände in einer Randspalte links, eine feine blaue Doppellinie zeigt die lückenlose Tachokette."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "Bericht für beliebigen Zeitraum (z. B. ganzes Vorjahr); Ziel einer Fahrt als Ort merken; App-Store-Beschreibung jetzt in allen 8 Sprachen."
+  },
+  {
+   "datum": "2026-12-15",
+   "text": "Ersteinrichtung fragt jetzt auch Zuhause und Büro ab (Fahrten dazwischen werden als Arbeitsweg vorgeschlagen); Erinnerung an den Tachostand am Monatsende."
+  }
+ ],
+ "links": [
+  {
+   "titel": "Leitbild",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md"
+  },
+  {
+   "titel": "Soll",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/SOLL.md"
+  },
+  {
+   "titel": "Annahmen Finanzamt",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/ANNAHMEN.md"
+  },
+  {
+   "titel": "Entwürfe (Quelldatei)",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/entwuerfe/index.html"
+  }
+ ],
+ "quellen": [
+  "Apps/Wegbuch/LEITBILD.md",
+  "Apps/Wegbuch/SOLL.md",
+  "Apps/Wegbuch/ANNAHMEN.md",
+  "koordination/entscheidungen/fahrtenbuch.md"
+ ],
+ "aktualisiert": "2026-12-16T12:00:00Z",
+ "von": "1 App-Programmierung › Fahrtenbuch (Konto 1)",
+ "ergebnisse": [
+  {
+   "titel": "Entwürfe v2 nach Design-Standard (3 Stile, 7 Bildschirme)",
+   "repo_pfad": "Apps/Wegbuch/entwuerfe/v2/index.html",
+   "zweig": "claude/fahrtenbuch-leitbild",
+   "fassung": "v2",
+   "datum": "2026-12-15"
+  },
+  {
+   "titel": "Entwürfe neu (5 Grundstile, 7×5 Varianten, Bewertung)",
+   "fassung": "2",
+   "datum": "2026-12-14",
+   "repo_pfad": "Apps/Wegbuch/entwuerfe/index.html",
+   "zweig": "claude/fahrtenbuch-leitbild"
+  },
+  {
+   "titel": "Grundstil „Buchfalz“ (Platz 1 Claude + Astra): 7 Bildschirme",
+   "fassung": "v2",
+   "datum": "2026-12-15",
+   "repo_pfad": "Apps/Wegbuch/entwuerfe/v2/astra/a1-1-eingang.png",
+   "zweig": "claude/fahrtenbuch-leitbild"
+  }
+ ],
+ "besitzer": "Konto 1"
 }
