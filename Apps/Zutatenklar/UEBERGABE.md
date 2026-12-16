@@ -143,6 +143,9 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 - Astra weiter ohne Guthaben (Lauf 49783731176 heute 12:15 Wien: HTTP 429 insufficient_quota) → Astra-Blindtest v2 offen, an Steuerung gemeldet.
 - Fehler aus den Bildschirmfotos behoben: Zählleiste im Verlauf brach Wörter mitten im Wort um („unvollstä-ndig“) → `ShelfView.tally`: Punkt neben der Zahl,
   Wort einzeilig, notfalls verkleinert (`ViewThatFits`). Prüflauf gestartet.
+- Prüflauf 49787513773 GRÜN (Zählleiste). Bildschirmfotos neu (19107d02, Verlauf korrekt). Lexikon auf „Leicht“ (3e49fd6c, noch nicht kompiliert).
+- TestFlight 3× in der Mac-Warteschlange abgebrochen (49795451269 zweimal, 49832748536; GitHub bricht Mac-Jobs ohne freien Mac ab, kein Code-Fehler).
+  Beim nächsten Wecken neu starten: `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/testflight.yml/dispatches -f ref=claude/zutatenklar-leitbild -f inputs[app]=Zutatenklar`.
 - Ansichts-Frage v2 mit den aktuellen Bildschirmfotos: `koordination/projektseite/fragen/zutatenklar-entwuerfe-v2.json` (DESIGN_STANDARD Nr. 5).
 
 ## Nächste Schritte
