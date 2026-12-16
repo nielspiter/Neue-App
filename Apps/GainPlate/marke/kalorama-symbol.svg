@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Kalorama – Panorama-K (Sieger Blindvergleich 16.12.2026, verfeinert): K aus zwei Strichen über dem Sollband</title>
+  <rect width="1024" height="1024" fill="#2447D6"/>
+  <g fill="none" stroke="#F4F6FB" stroke-width="128" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 330 190 V 600"/>
+    <path d="M 690 190 L 400 415 L 690 600"/>
+  </g>
+  <rect x="230" y="700" width="564" height="94" rx="47" fill="#F4F6FB" opacity="0.55"/>
+  <rect x="380" y="700" width="250" height="94" rx="47" fill="#F4F6FB"/>
+</svg>
