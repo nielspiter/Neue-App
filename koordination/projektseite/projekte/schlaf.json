@@ -130,9 +130,9 @@
    "nr": 2,
    "phase": "Leitbild",
    "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "laeuft",
-   "datum": "2026-12-16",
-   "ergebnis": "Store-Texte in 8 Sprachen fertig (STORE.md); Bildschirmfotos je Sprache folgen.",
+   "status": "erledigt",
+   "datum": "2026-12-14",
+   "ergebnis": "App-Store-Seite aus Suchauszügen ausgewertet (Seite hier gesperrt, Teile „vermutet“).",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/schlaf-leitbild/Apps/SchlafTagebuch/LEITBILD.md",
    "stunden": 1,
    "stunden_ist": 1
@@ -419,9 +419,9 @@
    "nr": 29,
    "phase": "Veröffentlichung",
    "titel": "Veröffentlichung im App Store",
-   "status": "laeuft",
-   "datum": "2026-12-16",
-   "ergebnis": "Store-Texte in 8 Sprachen fertig (STORE.md); Bildschirmfotos je Sprache folgen.",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
    "link": "",
    "stunden": 0
   },
@@ -509,10 +509,8 @@
   },
   {
    "titel": "Hürde: Wecker-Zuverlässigkeit im Store-Text, AlarmKit prüfen",
-   "status": "laeuft",
-   "phase": "Veröffentlichung",
-   "datum": "2026-12-16",
-   "ergebnis": "Store-Texte in 8 Sprachen fertig (STORE.md); Bildschirmfotos je Sprache folgen."
+   "status": "offen",
+   "phase": "Veröffentlichung"
   },
   {
    "titel": "Design-Abstimmung mit Astra (Runde 1 blind + Astra-Entwürfe), Platz 1 einbauen",
