@@ -290,10 +290,12 @@
  "move.button": "Sposta",
  "move.title": "Sposta struttura",
  "move.hint": "Tocca il nuovo punto per «%@».",
- "plist.NSLocationWhenInUseUsageDescription": "VentoMap mostra la tua posizione sulla mappa e la usa per le nuove voci. Viene salvata solo sul tuo iPhone.",
- "plist.NSPhotoLibraryUsageDescription": "Per le foto di un abbattimento (solo sul tuo iPhone).",
  "sit.windNow": "Vento ora",
  "sit.lightUntil": "Luce di tiro fino alle",
  "sit.remaining": "ancora %@",
- "map.fitShort": "Postazioni adatte: %d"
+ "map.fitShort": "Postazioni adatte: %d",
+ "me.season": "Capi abbattuti nella stagione %@",
+ "me.season.sightings": "Avvistamenti: %d",
+ "plist.NSLocationWhenInUseUsageDescription": "VentoMap mostra la tua posizione sulla mappa e la usa per le nuove voci. Viene salvata solo sul tuo iPhone.",
+ "plist.NSPhotoLibraryUsageDescription": "Per le foto di un abbattimento (solo sul tuo iPhone)."
 }

@@ -164,6 +164,7 @@ S = {
  "me.import.fail": ("Diese Datei ist keine Sicherung der VentoMap.", "This file is not a VentoMap backup."),
  "move.button": ("Verschieben", "Move"), "move.title": ("Einrichtung verschieben", "Move facility"),
  "move.hint": ("Tippe auf die neue Stelle von „%@“.", "Tap the new spot for “%@”."),
+ "me.season": ("Stück im Jagdjahr %@", "Harvested in season %@"), "me.season.sightings": ("Sichtungen: %d", "Sightings: %d"),
 }
 
 PLIST = {

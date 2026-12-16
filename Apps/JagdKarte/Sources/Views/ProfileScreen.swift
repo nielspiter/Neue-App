@@ -26,6 +26,7 @@ struct ProfileScreen: View {
     var body: some View {
         NavigationStack {
             Form {
+                seasonSection
                 Section(T("me.section.reviere")) {
                     ForEach(reviere) { r in
                         Button {
@@ -127,6 +128,26 @@ struct ProfileScreen: View {
                 }
                 Button(T("common.cancel"), role: .cancel) { renaming = nil }
             }
+        }
+    }
+
+    /// Jahresbilanz oben (Blindtest Runde 2, Nr. 5): Strecke des laufenden Jagdjahres groß und leicht, Sichtungen klein daneben.
+    private var seasonSection: some View {
+        let start = HuntingYear.startYear(of: Date())
+        let range = HuntingYear.range(startYear: start)
+        let pieces = harvests.filter { range.contains($0.date) }.count
+        let seen = sightings.filter { range.contains($0.date) }.reduce(0) { $0 + $1.count }
+        return Section {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text("\(pieces)").font(JKFont.display(56)).monospacedDigit()
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("me.season", HuntingYear.title(startYear: start))).jkRole(.bodyStrong)
+                    Text(T("me.season.sightings", seen)).jkRole(.note).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 6)
+            .accessibilityElement(children: .combine)
         }
     }
 

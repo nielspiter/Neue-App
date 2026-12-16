@@ -294,3 +294,5 @@
 "move.button" = "Déplacer";
 "move.title" = "Déplacer l’installation";
 "move.hint" = "Touche le nouvel emplacement de « %@ ».";
+"me.season" = "Pièces prélevées en saison %@";
+"me.season.sightings" = "Observations : %d";

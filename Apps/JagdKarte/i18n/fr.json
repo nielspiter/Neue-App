@@ -290,10 +290,12 @@
  "move.button": "Déplacer",
  "move.title": "Déplacer l’installation",
  "move.hint": "Touche le nouvel emplacement de « %@ ».",
- "plist.NSLocationWhenInUseUsageDescription": "VentoMap affiche ta position sur la carte et la reprend pour les nouvelles entrées. Elle est enregistrée uniquement sur ton iPhone.",
- "plist.NSPhotoLibraryUsageDescription": "Pour les photos d’un prélèvement (uniquement sur ton iPhone).",
  "sit.windNow": "Vent actuel",
  "sit.lightUntil": "Lumière de tir jusqu’à",
  "sit.remaining": "encore %@",
- "map.fitShort": "Postes adaptés : %d"
+ "map.fitShort": "Postes adaptés : %d",
+ "me.season": "Pièces prélevées en saison %@",
+ "me.season.sightings": "Observations : %d",
+ "plist.NSLocationWhenInUseUsageDescription": "VentoMap affiche ta position sur la carte et la reprend pour les nouvelles entrées. Elle est enregistrée uniquement sur ton iPhone.",
+ "plist.NSPhotoLibraryUsageDescription": "Pour les photos d’un prélèvement (uniquement sur ton iPhone)."
 }

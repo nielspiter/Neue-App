@@ -294,3 +294,5 @@
 "move.button" = "Mover";
 "move.title" = "Mover instalación";
 "move.hint" = "Toca el nuevo lugar de «%@».";
+"me.season" = "Capturas en la temporada %@";
+"me.season.sightings" = "Avistamientos: %d";

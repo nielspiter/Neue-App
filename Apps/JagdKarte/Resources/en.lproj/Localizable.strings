@@ -294,3 +294,5 @@
 "move.button" = "Move";
 "move.title" = "Move facility";
 "move.hint" = "Tap the new spot for “%@”.";
+"me.season" = "Harvested in season %@";
+"me.season.sightings" = "Sightings: %d";

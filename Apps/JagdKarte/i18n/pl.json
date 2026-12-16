@@ -290,10 +290,12 @@
  "move.button": "Przesuń",
  "move.title": "Przesuń urządzenie",
  "move.hint": "Dotknij nowego miejsca dla „%@”.",
- "plist.NSLocationWhenInUseUsageDescription": "VentoMap pokazuje twoją lokalizację na mapie i używa jej w nowych wpisach. Jest zapisywana tylko na twoim iPhonie.",
- "plist.NSPhotoLibraryUsageDescription": "Do zdjęć odstrzału (tylko na twoim iPhonie).",
  "sit.windNow": "Wiatr teraz",
  "sit.lightUntil": "Światło strzeleckie do",
  "sit.remaining": "jeszcze %@",
- "map.fitShort": "Pasujące ambony: %d"
+ "map.fitShort": "Pasujące ambony: %d",
+ "me.season": "Pozyskane w sezonie %@",
+ "me.season.sightings": "Obserwacje: %d",
+ "plist.NSLocationWhenInUseUsageDescription": "VentoMap pokazuje twoją lokalizację na mapie i używa jej w nowych wpisach. Jest zapisywana tylko na twoim iPhonie.",
+ "plist.NSPhotoLibraryUsageDescription": "Do zdjęć odstrzału (tylko na twoim iPhonie)."
 }
