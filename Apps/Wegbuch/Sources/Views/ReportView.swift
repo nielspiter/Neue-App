@@ -1,9 +1,10 @@
 import SwiftUI
 import PhotoCore
 
-/// „Bericht“ – Aufbau aus Platz 1 „Monatsbogen mit Siegel“, Aussehen nach Design A1 Buchfalz (`a1-5-bericht`): Monatsleiste
-/// mit Doppelfalz unter dem gewählten Zeitraum, Summe groß, feines Streckenband, Kilometer je Zweck in der Randspalte, Karte zur Kette (Prüfsumme, Änderungen), Abgabe-Stand,
-/// Hauptknopf „PDF teilen“ als Pille in der Akzentfarbe, CSV als heller Knopf mit feiner Linie.
+/// „Bericht“ – Aufbau aus Platz 1 „Monatsbogen mit Siegel“, Aussehen Runde 3 (Blindtest 16.12.2026): Monatsleiste mit
+/// kleiner Kobalt-Kapsel unter dem gewählten Zeitraum, Summenkarte (km groß in SF Pro Rounded, Kilometerstein-Streifen
+/// eingeordnet / offen), Kilometer je Zweck als drei Zeilen in einer Karte, ruhige Hinweiskarte, Hauptknopf „PDF teilen“
+/// als schwarze Pille, CSV als helle Pille mit feiner Linie, Karte zur Kette (Prüfsumme, Änderungen).
 /// Lesen und Exportieren gespeicherter Fahrten geht immer, auch ohne Abo. Monat → Teilen = drei Tipps (PDF liegt bereit).
 struct ReportView: View {
     @Environment(LogbookStore.self) private var store
@@ -45,21 +46,24 @@ struct ReportView: View {
         let readingDone = store.readings.contains { $0.vehicleID == vehicle.id && period.interval.contains(Date(timeIntervalSince1970: $0.time)) }
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: W.cardGap) {
                     VStack(alignment: .leading, spacing: 8) {
                         WegHeader(title: T("tab.report"))
                         periodBar(all.map { $0.label }, selected: index)
                     }
-                    summary(period: period, sorted: sorted, totals: totals, sum: sum, isYear: index == 4)
+                    summary(period: period, sorted: sorted, open: open, totals: totals, sum: sum, isYear: index == 4)
+                    legend(totals: totals, sum: sum)
                     // Hinweise gesammelt in einer ruhigen Zeile statt einzelner Punkt-Zeilen.
                     notice([
                         (done: readingDone, text: T("report.check.reading", period.title)),
                         (done: open == 0, text: open == 0 ? T("report.check.allSorted") : T("report.openWarning", open))
                     ])
                     shareButtons(vehicle: vehicle)
+                        .padding(.top, 8)
                     seal
                     Text(T("report.disclaimer")).weg(.note).foregroundStyle(W.mute)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 4)
                 }
                 .wegMargin()
                 .padding(.top, 16)
@@ -119,9 +123,9 @@ struct ReportView: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                             .foregroundStyle(active ? W.ac : W.mute)
-                        DoubleFold(axis: .horizontal)
+                        Capsule(style: .continuous)
                             .fill(active ? W.ac : Color.clear)
-                            .frame(width: 28, height: 4)
+                            .frame(width: 20, height: 4)
                             .accessibilityHidden(true)
                     }
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -142,47 +146,55 @@ struct ReportView: View {
         }
     }
 
-    /// Summe groß (46 pt), darunter das Streckenband und die Kilometer je Zweck als drei schlichte Zeilen
-    /// (Marke · Zweck · km; der Anteil in Prozent nur für VoiceOver).
-    private func summary(period: ReportBuilder.Period, sorted: Int, totals: [Purpose: Double], sum: Double, isYear: Bool) -> some View {
-        let purposes: [Purpose] = [.business, .commute, .privat]
-        return VStack(alignment: .leading, spacing: 0) {
+    /// Summenkarte: Kilometer groß (SF Pro Rounded, leicht), „Dezember 2026 · 3 eingeordnet“ und der Kilometerstein-Streifen
+    /// (eine Kapsel je Fahrt: Kobalt = eingeordnet, hell = offen).
+    private func summary(period: ReportBuilder.Period, sorted: Int, open: Int, totals: [Purpose: Double], sum: Double,
+                         isYear: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(sum.kmShort).weg(.display).monospacedDigit().foregroundStyle(W.fg)
+                Text(sum.kmShort).weg(.display).foregroundStyle(W.fg)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Text(T("unit.km")).weg(.body).foregroundStyle(W.mute)
             }
             .accessibilityElement(children: .combine)
-            Text(T("report.sorted", period.title, sorted)).weg(.body).foregroundStyle(W.mute)
+            Text(T("report.sorted", period.title, sorted)).weg(.note).foregroundStyle(W.mute)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 2)
-            SplitBar(totals: totals, sum: sum)
-                .padding(.top, 20)
-                .padding(.bottom, 16)
-            // Legende als drei schlichte Zeilen: Marke · Zweck · km.
-            VStack(spacing: 0) {
-                ForEach(purposes, id: \.self) { purpose in
-                    legendRow(purpose, km: totals[purpose, default: 0], sum: sum)
-                }
+            WegCapsuleStrip(segments: WegCapsuleStrip.progress(done: sorted, total: sorted + open))
+                .padding(.top, 16)
+        }
+        .wegCard()
+    }
+
+    /// Kilometer je Zweck als drei schlichte Zeilen in einer Karte (Marke · Zweck · km; Anteil nur für VoiceOver).
+    private func legend(totals: [Purpose: Double], sum: Double) -> some View {
+        let purposes: [Purpose] = [.business, .commute, .privat]
+        return VStack(spacing: 0) {
+            ForEach(Array(purposes.enumerated()), id: \.element) { index, purpose in
+                if index > 0 { WegRule().padding(.leading, 44) }
+                legendRow(purpose, km: totals[purpose, default: 0], sum: sum)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .wegFrame()
     }
 
     private func legendRow(_ purpose: Purpose, km: Double, sum: Double) -> some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: 14) {
             PurposeFill(purpose: purpose)
-                .frame(width: 10, height: 10)
+                .frame(width: 12, height: 12)
                 .clipShape(Circle())
                 .accessibilityHidden(true)
             Text(T(purpose.titleKey)).weg(.body).foregroundStyle(W.fg)
                 .lineLimit(1)
             Spacer(minLength: 8)
-            Text(T("report.km", km.kmShort)).weg(purpose == .business ? .bodyStrong : .body)
+            Text(T("report.km", km.kmShort))
+                .font(.system(.body, design: .rounded, weight: purpose == .business ? .semibold : .regular))
                 .monospacedDigit().foregroundStyle(W.fg)
                 .lineLimit(1)
         }
-        .frame(minHeight: 40)
+        .padding(.horizontal, 18)
+        .frame(minHeight: 56)
         .accessibilityElement(children: .combine)
         .accessibilityValue(shareText(km, of: sum))
     }
@@ -212,22 +224,22 @@ struct ReportView: View {
             .foregroundStyle(W.fg)
             Spacer(minLength: 0)
         }
-        .padding(16)
-        .wegFrame()
+        .wegCard(padding: 18)
         .accessibilityElement(children: .combine)
     }
 
-    /// Eine ruhige Hinweiszeile auf hellgrauer Fläche: ein Statuspunkt (Kobalt mit Haken, wenn alles erledigt ist,
-    /// sonst gelb) und die Punkte darunter; erledigte grau, offene in Grundfarbe.
+    /// Eine ruhige Hinweiskarte: ein Statuspunkt (Kobalt mit Haken, wenn alles erledigt ist,
+    /// sonst hell getönt) und die Punkte darunter; erledigte grau, offene in Grundfarbe.
     private func notice(_ items: [(done: Bool, text: String)]) -> some View {
         let allDone = items.allSatisfy { $0.done }
         let label = items.map { ($0.done ? T("a11y.done") : T("a11y.open")) + ": " + $0.text }.joined(separator: ". ")
         return HStack(alignment: .top, spacing: 12) {
+            // Ruhig: erledigt = Kobalt mit Haken, sonst helle Kobalt-Tönung mit Ausrufezeichen (kein Gelb).
             ZStack {
-                Circle().fill(allDone ? W.ac : W.ac2)
-                if allDone {
-                    Image(systemName: "checkmark").font(.system(size: 9, weight: .semibold)).foregroundStyle(W.onAc)
-                }
+                Circle().fill(allDone ? W.ac : W.acTint)
+                Image(systemName: allDone ? "checkmark" : "exclamationmark")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(allDone ? W.onAc : W.ac)
             }
             .frame(width: 18, height: 18)
             .padding(.top, 1)
@@ -239,9 +251,7 @@ struct ReportView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(W.fieldFill, in: RoundedRectangle(cornerRadius: W.radius, style: .continuous))
+        .wegCard(padding: 18)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
     }
@@ -262,12 +272,15 @@ struct ReportView: View {
             if let csvURL {
                 ShareLink(item: csvURL) {
                     shareLabel(T("report.share.csv.tax"), symbol: nil, style: .bodyStrong)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
                 }
-                .buttonStyle(WegButtonStyle(kind: .frame, compact: true))
+                .buttonStyle(WegButtonStyle(kind: .frame))
             }
             Text(T("report.pdf.detail", vehicle.name)).weg(.note).foregroundStyle(W.mute)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 8)
         }
     }
 

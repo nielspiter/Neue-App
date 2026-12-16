@@ -1,9 +1,10 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fahrten“ – Platz 1 „Tachokette“ (Astra, `entwuerfe/abstimmung.md` Nr. 3): Monatsreiter, Kopf mit zwei
-/// Kilometer-Rollen, Liste nach Tachostand absteigend mit dem Stand als Achse links, Zweckstreifen plus Zweck als Wort,
-/// Korrektur direkt unter der Fahrt, Lücke als eigene gelbe Zeile mit „Lücke prüfen“.
+/// „Fahrten“ – Runde 3 (Blindtest 16.12.2026): Monatsreiter, Monatskarte mit den Kilometern groß in SF Pro Rounded und dem
+/// Kilometerstein-Streifen (eingeordnet / offen), darunter alle Fahrten des Monats in EINER weißen Karte (Zeilen 64 pt:
+/// Strecke fett einzeilig, Datum · Zweck grau, rechts km und der Tachostand klein). Lücken als ruhige Zeile in der Karte
+/// („13 km fehlen“ mit kleinem gelben Punkt und „Lücke prüfen“), Korrektur direkt unter der Fahrt.
 struct TripsView: View {
     @Environment(LogbookStore.self) private var store
     @Binding var sheet: Sheet?
@@ -27,25 +28,28 @@ struct TripsView: View {
                     monthTabs(months, selected: selected)
                         .padding(.top, 12)
                     header(selected, list: list, gaps: shownGaps.count)
-                        .padding(.top, 24)
-                        .padding(.bottom, 32)
+                        .padding(.top, 16)
+                        .padding(.bottom, W.cardGap)
                     if let problem = store.chainProblem {
                         Text(chainText(problem))
                             .weg(.bodyStrong)
                             .foregroundStyle(W.danger)
-                            .padding(.bottom, 8)
+                            .padding(.bottom, 12)
                     }
                     if list.isEmpty {
-                        VStack(alignment: .leading, spacing: 10) {
-                            WegRule(thick: true)
+                        VStack(alignment: .leading, spacing: 14) {
                             Text(T("trips.empty.message")).weg(.body).foregroundStyle(W.fg)
+                                .fixedSize(horizontal: false, vertical: true)
                             BlockButton(title: T("plus.manual"), glyph: .pencil, outlined: true) { sheet = .newTrip }
                         }
+                        .wegCard()
                     } else {
                         VStack(spacing: 0) {
                             ForEach(Array(list.enumerated()), id: \.element.id) { index, trip in
-                                chainRow(trip, first: index == 0)
+                                if index > 0 { divider }
+                                chainRow(trip)
                                 if let gap = gaps.first(where: { gapFollows($0, trip) }) {
+                                    divider
                                     Button { sheet = .fillGap(gap.fromKm, gap.toKm) } label: {
                                         GapRow(gap: gap)
                                     }
@@ -55,10 +59,14 @@ struct TripsView: View {
                             }
                             chainStart(list)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .wegFrame()
                         Text(footer(list, gaps: shownGaps))
                             .weg(.note)
                             .foregroundStyle(W.mute)
-                            .padding(.top, 24)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 4)
+                            .padding(.top, 16)
                     }
                 }
                 .wegMargin()
@@ -76,6 +84,11 @@ struct TripsView: View {
         }
     }
 
+    /// Feine Trennlinie in der Karte, links eingerückt.
+    private var divider: some View {
+        WegRule().padding(.leading, 18)
+    }
+
     // MARK: Kopf
 
     private func monthTabs(_ months: [Date], selected: Date) -> some View {
@@ -90,10 +103,13 @@ struct TripsView: View {
                         } label: {
                             Text(m.monthShort)
                                 .weg(.label)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
+                                .fontWeight(active ? .semibold : .medium)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 7)
                                 .foregroundStyle(active ? W.ac : W.mute)
                                 .background(active ? W.acTint : Color.clear, in: Capsule(style: .continuous))
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
                                 .fixedSize()
                         }
                         .buttonStyle(.plain)
@@ -123,7 +139,7 @@ struct TripsView: View {
 
     @ViewBuilder
     private var vehicleSwitch: some View {
-        let label = Text(vehicleLine(store.activeVehicle)).weg(.body).lineLimit(1).minimumScaleFactor(0.8)
+        let label = Text(vehicleLine(store.activeVehicle)).weg(.note).lineLimit(1).minimumScaleFactor(0.8)
         if store.vehicles.count > 1 {
             Menu {
                 Picker(T("trips.vehicle"), selection: Binding(get: { store.activeVehicleID }, set: { store.selectVehicle($0) })) {
@@ -138,32 +154,32 @@ struct TripsView: View {
             }
             .accessibilityLabel(T("more.vehicle.switch"))
         } else {
-            label.foregroundStyle(W.fg)
+            label.foregroundStyle(W.mute)
         }
     }
 
-    /// Monat links („Dezember“), rechts die Kilometer des Monats groß; darunter „1 Lücken · 4 offen“.
+    /// Monatskarte: Monat („Dezember“) klein oben, die Kilometer des Monats groß (SF Pro Rounded, leicht), darunter
+    /// „1 Lücken · 4 offen“ und der Kilometerstein-Streifen (Kobalt = eingeordnet, hell = offen).
     private func header(_ month: Date, list: [Trip], gaps: Int) -> some View {
         let active = list.filter { !$0.deleted }
         let km = active.reduce(0.0) { $0 + $1.distance }
         let open = active.filter(\.isOpen).count
-        let name = Text(month.monthName)
-            .font(.system(.title3, design: .default, weight: .bold))
-            .foregroundStyle(W.fg)
-            .accessibilityAddTraits(.isHeader)
-        let total = HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(km.kmShort).weg(.display).monospacedDigit().foregroundStyle(W.fg)
-                .lineLimit(1).minimumScaleFactor(0.6)
-            Text(T("unit.km")).weg(.body).foregroundStyle(W.mute)
-        }
-        .accessibilityElement(children: .combine)
         return VStack(alignment: .leading, spacing: 4) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline) { name; Spacer(minLength: 8); total }
-                VStack(alignment: .leading, spacing: 4) { name; total }
+            Text(month.monthName)
+                .font(.system(.headline, design: .default, weight: .semibold))
+                .foregroundStyle(W.fg)
+                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(km.kmShort).weg(.display).foregroundStyle(W.fg)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                Text(T("unit.km")).weg(.body).foregroundStyle(W.mute)
             }
+            .accessibilityElement(children: .combine)
             Text(T("trips.summary", gaps, open)).weg(.note).monospacedDigit().foregroundStyle(W.mute)
+            WegCapsuleStrip(segments: WegCapsuleStrip.progress(done: active.count - open, total: active.count), height: 6)
+                .padding(.top, 14)
         }
+        .wegCard()
     }
 
     private func vehicleLine(_ vehicle: Vehicle?) -> String {
@@ -173,48 +189,50 @@ struct TripsView: View {
 
     // MARK: Kette
 
-    /// Eine Fahrt als Glied der Tachokette in der Randspalte (Design A1 Buchfalz): links der Tachostand, Doppelfalz,
-    /// rechts „Von → Nach“ fett mit den Kilometern rechtsbündig, darunter „Datum · Zweck“, Korrektur in Kobalt darunter.
-    /// Bei großer Schrift steht der Tachostand über der Fahrt (die Randspalte stapelt selbst).
-    private func chainRow(_ trip: Trip, first: Bool) -> some View {
+    /// Eine Fahrt als Zeile der Monatskarte (mindestens 64 pt): links „Von → Nach“ fett einzeilig, darunter „Datum · Zweck“
+    /// grau, rechts die Kilometer (gerundete Ziffern) und darunter klein der Tachostand. Korrektur in Kobalt darunter.
+    private func chainRow(_ trip: Trip) -> some View {
         let change = lastChange(trip)
         let large = typeSize.isAccessibilitySize
         return Button { path.append(trip.id) } label: {
-            MarginRow(capStart: first, muted: trip.deleted, bottom: 28) {
-                Text((trip.odoEnd ?? trip.odoStart)?.odo ?? "–")
-                    .weg(.body)
-                    .monospacedDigit()
-                    .foregroundStyle(trip.deleted ? W.mute : W.fg)
-            } content: {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        // Ortsnamen einzeilig mit Kürzung (bei Bedienungshilfen-Größen zweizeilig).
-                        Text(TripText.route(trip))
-                            .weg(.bodyStrong)
-                            .strikethrough(trip.deleted)
-                            .foregroundStyle(trip.deleted ? W.mute : W.fg)
-                            .lineLimit(large ? 2 : 1)
-                            .truncationMode(.tail)
-                        Spacer(minLength: 8)
-                        Text(trip.distance > 0 ? trip.distance.kmShort + " " + T("unit.km") : "–")
-                            .weg(.body)
-                            .monospacedDigit()
-                            .foregroundStyle(W.fg)
-                            .fixedSize()
-                    }
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    // Ortsnamen einzeilig mit Kürzung (bei Bedienungshilfen-Größen zweizeilig).
+                    Text(TripText.route(trip))
+                        .weg(.bodyStrong)
+                        .strikethrough(trip.deleted)
+                        .foregroundStyle(trip.deleted ? W.mute : W.fg)
+                        .lineLimit(large ? 2 : 1)
+                        .truncationMode(.tail)
                     Text(verbatim: "\(trip.start.dayMonth) · \(purposeLine(trip))")
-                        .weg(.body)
+                        .weg(.note)
                         .foregroundStyle(W.mute)
                         .lineLimit(large ? 3 : 1)
                         .truncationMode(.tail)
                     if !trip.deleted && (Rules.classifiedLate(trip) || (!Rules.missing(trip).isEmpty && trip.purpose != nil)) {
                         HStack(spacing: 6) { TripFlags(trip: trip) }
+                            .padding(.top, 2)
                     }
                     if let change {
                         correctionLine(change, trip: trip)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .trailing, spacing: 3) {
+                    Text(trip.distance > 0 ? trip.distance.kmShort + " " + T("unit.km") : "–")
+                        .font(.system(.body, design: .rounded, weight: .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(trip.deleted ? W.mute : W.fg)
+                    Text((trip.odoEnd ?? trip.odoStart)?.odo ?? "–")
+                        .font(.system(.footnote, design: .rounded, weight: .regular))
+                        .monospacedDigit()
+                        .foregroundStyle(W.mute)
+                }
+                .fixedSize()
             }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+            .frame(minHeight: 64)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -249,18 +267,24 @@ struct TripsView: View {
         return store.history(of: trip.id).last(where: { ($0.reason ?? "") != classified })
     }
 
-    /// Unteres Ende der Kette: kleinster Anfangsstand des Ausschnitts (mit Kilometerpfosten am Falz).
+    /// Unteres Ende der Kette als letzte, ruhige Zeile der Karte: „Anfangsstand dieses Monats“ und der kleinste Stand.
     @ViewBuilder
     private func chainStart(_ list: [Trip]) -> some View {
         if let first = list.filter({ !$0.deleted }).compactMap(\.odoStart).min() {
-            MarginRow(capEnd: true, bottom: 0) {
-                Text(first.odo).weg(.bodyStrong).monospacedDigit().foregroundStyle(W.fg)
-            } content: {
+            divider
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(T("trips.chain.start"))
-                    .weg(.body)
-                    .foregroundStyle(W.ac)
+                    .weg(.note)
+                    .foregroundStyle(W.mute)
                     .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Text(first.odo)
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(W.fg)
             }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
             .accessibilityElement(children: .combine)
         }
     }

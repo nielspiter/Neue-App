@@ -389,6 +389,7 @@
 "notify.status.denied" = "Les notifications sont désactivées pour Kilovia dans les Réglages iOS.";
 "undo.sorted" = "%ld classé(s)";
 "undo.action" = "Annuler";
+"inbox.week.a11y" = "7 derniers jours : trajets à trier sur %ld jours";
 "inbox.next" = "Prochaine échéance";
 "due.word.today" = "Aujourd'hui";
 "due.word.tomorrow" = "Demain";

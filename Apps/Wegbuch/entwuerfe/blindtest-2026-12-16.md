@@ -17,3 +17,9 @@ Grundlage: Lauf 49792177934 (`docs/screenshots/Wegbuch-*` auf `claude/fahrtenbuc
 
 Plan: weniger Text je Bildschirm (Hinweise in Hilfe/erstes Mal), mehr Luft (8er-Raster, 24 pt Ränder), eine große Zahl je Bildschirm als Markenzeichen,
 Lücken als schlanke Zeile statt Karte, Ortsnamen einzeilig mit Kürzung, Legende als einfache Zeilen, Hinweise gesammelt in einer ruhigen Zeile.
+
+## Runde 2 (16.12.2026, nach Überarbeitung, Lauf 49814491164)
+(a) **nein** – sauber, aber nüchternes Werkzeug, dichte Listen, kleine Schrift · (b) **KI** – generisches System-Blau, gleichförmige Linien, keine Handschrift ·
+(c) nein, eigenständig. Probleme: Eingang dichte Liste mit kleinem Grau + großer Leerraum; Fahrten enge Tacho-Spalte, Gelb/Blau konkurrieren;
+Mehr Fahrzeugkarte schief ausgerichtet, viele Mini-Zeilen; Menüleiste kleine Symbole, Plus losgelöst. Ersteinrichtung-Foto leer (wird neu fotografiert).
+**Runde 3:** Cal-AI-Aufbau – hellgraue Fläche, weiße große Karten, gerundete große Zahlen, Markenzeichen „Kilometerstein“-Wochenleiste (7 Kapseln).

@@ -389,6 +389,7 @@
 "notify.status.denied" = "Le notifiche sono disattivate per Kilovia nelle Impostazioni di iOS.";
 "undo.sorted" = "%ld ordinato/i";
 "undo.action" = "Annulla";
+"inbox.week.a11y" = "Ultimi 7 giorni: viaggi da ordinare in %ld giorni";
 "inbox.next" = "Prossima scadenza";
 "due.word.today" = "Oggi";
 "due.word.tomorrow" = "Domani";
