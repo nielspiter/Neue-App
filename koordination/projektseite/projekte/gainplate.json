@@ -306,9 +306,9 @@
    "titel": "Nachbesserungen aus dem Blindtest einbauen, Prüflauf + Testversion",
    "status": "laeuft",
    "datum": "2026-12-17",
-   "ergebnis": "GP-0360: Foto-Knopf Kobalt, Diagramm beschriftet, Datum einzeilig; CI 49813256804 + Fotos 49813260076 laufen",
+   "ergebnis": "GP-0360 gebaut, Tests 2.743 grün (CI 49828911382); neue Fotos zur Sichtprüfung laufen, danach Testversion 144",
    "stunden": 4,
-   "stunden_ist": 1
+   "stunden_ist": 1.5
   }
  ],
  "ergebnisse": [
@@ -398,7 +398,7 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-16T14:20:00Z",
+ "aktualisiert": "2026-12-16T16:05:00Z",
  "von": "1 App-Programmierung › GainPlate (Kalorama)",
  "besitzer": "Konto 1"
 }
