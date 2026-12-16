@@ -14,7 +14,7 @@
   aus den verkleinerten Fotos in `docs/screenshots/` hochgerechnet, weil der Download der Original-Artefakte (Host
   `productionresultssa14.blob.core.windows.net`) in dieser Umgebung gesperrt ist. Vor dem Einreichen aus Originalen neu bauen
   (Skript lag im Scratch: Rahmen #F6F7F9, Inter Display Bold 102–108 px, ein Wort #4F5BFF, Foto 985 px breit, Radius 60) und Bild 2 mit einer Karte
-  mit belegtem Preis. Fix „Kein belegter Preis“ doppelt (957e8387) noch nicht gebaut.
+  mit belegtem Preis. Fix „Kein belegter Preis“ doppelt gebaut (Prüflauf 49929276860 grün), Fotos neu.
 - **16.12. ca. 22:00 Wien – neuester Stand:** Blindtests R5 (73) und R6 (74) eingearbeitet (Commits 7c63ac03, c4854776: Foto als Held, Abzeichen,
   Linien-Verlauf „Karten mit Marktpreis“, Akzent **#4F5BFF**, Schriftstufen). Prüfläufe grün, **TestFlight 49896527713 grün**. Echte App-Bildschirmfotos
   in 8 Sprachen (`screenshots.txt` Zeilen `L-<sprache>-…`, Ergebnis `docs/screenshots/Kartenwert-L-*.jpg`). Münz-Beispielfoto `DemoPhotos/demo-coin.jpg`
