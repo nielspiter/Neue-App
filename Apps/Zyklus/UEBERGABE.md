@@ -95,7 +95,14 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
   Verlauf-Balken = Zykluslänge, Ich-Kopfkarte, Name auf Begrüßung (.showcase), Texte gekürzt, Bezahlseite ehrlich („Kinderwunsch-Auswertung“ gestrichen,
   „Muster rund um die Periode“). Durchsicht zweites Modell: keine Baufehler. Prüflauf 6: Lauf 49788435814 auf claude/zyklus-lauf (9d84a301d).
 
+## Stand 17.12. ca. 03:30 Wien (Konto 1)
+- Prüflauf 7 grün (49819906814). Fotos nach drei Abbrüchen ohne Mac nachts geglückt (49950766775) → entwuerfe/app-fotos-v4/ + Blindtest v4
+  (teilweise leicht, eher KI-Standard, nicht Flo-ähnlich). Korrekturen eingebaut (Bogen-Beschriftung, Doppelangaben, Speichern-Abstand, Hedging).
+- Prüflauf 8 mit Fotos: Lauf 49960286517 (claude/zyklus-lauf 61cfd12e0, Commit-Nachricht „[fotos]“).
+- Astra nicht verfügbar (OpenAI-Guthaben erschöpft) → Blindtests nur Claude-Unter-Agent.
+- Kern-Themen (nicht änderbar): Zeile „Beispielpreise, nur für Bildschirmfotos“ auf der Bezahlseite in Store-Fotos; Begrüßung ist Kern-Vorlage.
+
 ## Nächster Schritt
-1. ERLEDIGT 16.12.: Prüflauf 7 GRÜN (49819906814, Versuch 2). Bildschirmfotos angestoßen: Lauf 49846297593 (teile=1) → docs/screenshots/ bzw. Download. Alt: Prüflauf 6 auswerten (gh api runs/49788435814; Versuch 1 abgebrochen ohne Mac-Rechner – Warteschlange 16 Läufe, kein Codefehler; Versuch 2 rot: 1 Baufehler UIFont.TextStyle .title → .title1 behoben 874726fab; Reparaturlauf = Prüflauf 7, Lauf 49819906814 (1fc2f0abe)); bei Rot einmal reparieren. Danach Bildschirmfotos (Workflow „Bildschirmfotos“ läuft nach CI) holen.
-2. Neuer Blindtest der echten Bildschirme (Unter-Agent + Astra, DESIGN_STANDARD 4) → entwuerfe/app-fotos/blindtest-2.md.
-3. App-Store-Texte (Name Calendula) prüfen, TestFlight wartet auf App-Eintrag bei Apple (Hürde Steuerung/Inhaber).
+1. Prüflauf 8 auswerten (bei Rot einmal reparieren); neue Fotos ansehen, Blindtest v5.
+2. Begrüßung mit großem Zyklus-Bogen (braucht eigenen Bildschirm statt Kern-.showcase oder Kern-Erweiterung → Steuerung).
+3. TestFlight wartet auf App-Eintrag bei Apple (Hürde Steuerung/Inhaber). App-Store-Texte gegenlesen.
