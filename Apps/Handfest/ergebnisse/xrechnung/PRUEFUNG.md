@@ -9,6 +9,7 @@ Quelle der Dateien: Test `ZZXRechnungExportTests` im Prüflauf 49789347003 (Bau 
 | standard.xml | Rechnung mit 19 % und 7 %, Leistungsdatum, Zahlungsziel, IBAN | gültig (valid), 0 Fehler |
 | rabatt-teilzahlung.xml | dazu 3 % Rabatt und eine Teilzahlung | gültig (valid), 0 Fehler |
 | kleinunternehmer.xml | § 19 UStG ohne USt-IdNr. | erst **ungültig** (BR-CO-26: Verkäufer-Kennung fehlt) → in `XRechnung.swift` behoben (Steuernummer als Kennung BT-29), Datei mit Korrektur: gültig |
+| storno.xml | Stornorechnung (Typ 381) mit Verweis auf RE-2026-014 (17.12., Lauf 49953884039) | gültig (valid), 0 Fehler |
 
 Nachprüfen: `java -jar Mustang-CLI-2.27.0.jar --action validate --source <datei>.xml`.
 Keine rechtliche Zusage: Die Dateien entsprechen den Prüfregeln; steuerliche Fragen klärt der Steuerberater.
