@@ -79,8 +79,9 @@ enum AppRecipe {
                 onboardingProgress: .counter,
                 onboardingOptions: .tiles,
                 entry: .straightToScan,
-                // Bezahl-Empfehlung (Variante 3): Gratis und Plus Zeile für Zeile nebeneinander.
-                paywall: .comparison,
+                // Bezahl-Platz 1 (Entwurf v5 „Preis-Etiketten“): Jahr und Monat als Etiketten nebeneinander, Vorteile darunter.
+                // Alternative bereit: .comparison (Gratis/Plus Zeile für Zeile, Entwurf v2), .calm, .timeline.
+                paywall: .spotlight,
                 discovery: .calm,
                 captureFrame: .none,
                 roadmap: .stepper,
