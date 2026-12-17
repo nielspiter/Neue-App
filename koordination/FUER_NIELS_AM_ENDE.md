@@ -38,3 +38,10 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Markenprüfung „Pakuno“** (DPMA/EUIPO/USPTO Kl. 9/39), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Pakuno gebaut.
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail des Anbieters eintragen (Platzhalter in `docs/paketlotse/privacy.html`, `support.html`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
+
+## mitschrift (Fonotinta, Ordner Wortlaut)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** Uploads scheiterten mit „Error Downloading App Information“ = kein App-Eintrag. appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Fonotinta – Gespräche abschreiben“ (falls vergeben „Fonotinta: Mitschrift“), Sprache Deutsch, Bundle-ID `com.nielspiter.wortlaut`, SKU `wortlaut` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `wortlaut.premium.yearly` 29,99 €/Jahr mit 7 Tagen gratis, `wortlaut.premium.monthly` 4,99 €/Monat.
+- **Markenprüfung „Fonotinta“** (DPMA/EUIPO/USPTO Kl. 9/42), Domains – Websuche 17.12. ohne Treffer; bis dahin wird mit Fonotinta gebaut.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/wortlaut/privacy.html`, `support.html`).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung der Store-Texte PL/NL/PT empfohlen.

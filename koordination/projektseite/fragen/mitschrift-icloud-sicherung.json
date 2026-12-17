@@ -12,7 +12,9 @@
  "empfehlung": 0,
  "anleitung": [],
  "prio": 3,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "Chat 1 App-Programmierung › Mitschrift (Wortlaut), Annahme in koordination/entscheidungen/wortlaut.md",
- "erstellt": "2026-12-14"
+ "erstellt": "2026-12-14",
+ "entschieden": "Von Claude entschieden (Empfehlung): mitsichern. Ändern jederzeit möglich.",
+ "entschieden_von": "Claude (Empfehlung)"
 }

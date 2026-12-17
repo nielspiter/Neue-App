@@ -16,5 +16,7 @@
  "status": "erledigt",
  "quelle": "Chat 1 App-Programmierung › Mitschrift (Wortlaut)",
  "erstellt": "2026-12-14",
- "erledigt_grund": "überholt: Varianten werden nach den Stilregeln vom 14.12. (leicht und modern, kein Beige) neu erstellt (…-entwuerfe-v2)"
+ "erledigt_grund": "überholt: Varianten werden nach den Stilregeln vom 14.12. (leicht und modern, kein Beige) neu erstellt (…-entwuerfe-v2)",
+ "entschieden": "Von Claude entschieden (Empfehlung): Platz 1 je Bildschirm gebaut; Alternativen in Apps/Wortlaut/BEGRUENDUNG.md.",
+ "entschieden_von": "Claude (Empfehlung)"
 }

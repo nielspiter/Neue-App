@@ -2,6 +2,14 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+## Entscheidungsweg ab 17.12.2026 (ENTSCHEIDUNGSWEG.md, neueste oben)
+Format: Zeit · Frage · Alternativen · gewählt + Begründung · Annahme · umgesetzt in. Gesamtbegründung je Bildschirm: Apps/Wortlaut/BEGRUENDUNG.md.
+
+- 2026-12-17 16:40 Wien · **Preis Fonotinta Plus** · A) 4,99 €/Monat + 29,99 €/Jahr, 7 Tage gratis · B) Einmalkauf 9,99 € · C) nah an Otter (≈ 9,99 €/Monat, 59,99 €/Jahr) · D) zusätzlich Lebenslang 59,99 € · **gewählt A** (von Claude entschieden, Empfehlung): keine Serverkosten, alles auf dem iPhone → klar günstiger als Otter, Jahresabo vorausgewählt (Kern-Regel), Gratis-Stufe 3 Gespräche/Woche bleibt · Annahme ja (Geld = Niels, FUER_NIELS_AM_ENDE.md) · umgesetzt: Produkt-IDs wortlaut.premium.monthly/yearly in Recipe.swift; Preise nur in App Store Connect.
+- 2026-12-17 16:40 Wien · **iCloud-Sicherung der Aufnahmen** · A) mitsichern (iPhone-Sicherung des Nutzers) · B) ausnehmen · C) Schalter unter „Ich“ · **gewählt A** (von Claude entschieden, Empfehlung): sonst gehen Aufnahmen beim Gerätewechsel verloren; die App selbst überträgt nichts; Datenschutzseite erklärt es · Annahme ja · umgesetzt (Standardverhalten), docs/wortlaut/privacy.html.
+- 2026-12-17 16:40 Wien · **Betreiberangaben Datenschutz/Hilfe** · Platzhalter bis Niels einträgt · Annahme ja · FUER_NIELS_AM_ENDE.md · Seiten auf Fonotinta + Hellzeile umgestellt (docs/wortlaut/).
+- 2026-12-17 16:40 Wien · **Entwürfe je Bildschirm wählen** (Frage mitschrift-entwuerfe) · Platz 1 je Bildschirm nach Abstimmung Claude + Astra (Start v3, Aufnahme v4, Abschrift v2, Ordner v4, Suche v2, Bezahl v5, Ich v2) · Alternativen mit Bildern in BEGRUENDUNG.md · **von Claude entschieden (Empfehlung)**, gebaut.
+
 
 - 2026-12-14 15:30 Wien · Annahme: Gestaltung nach Platz 1 „Tinte & Papier“ (Satz B Welt 1) für alle Bildschirme, bis der Inhaber auf der Entwurfsseite https://claude.ai/artifact/JCZWKYbUDB1g8kooBXbzPZ anders wählt. Grund: Grundregel „Alles auf Auto“, Platz 1 passt zum Soll. · Chat „1 App-Programmierung › Mitschrift (Wortlaut)“ Konto 1
 - 2026-12-14 15:30 Wien · Annahme: Sprache der App (Ich › „Sprache der App“: Wie das iPhone, DE, EN, FR, ES, IT, PT, NL, PL) ist getrennt von der Sprache der Spracherkennung (Ich › „Sprache der Erkennung“). Grund: man will z. B. ein englisches Gespräch abschreiben und die App auf Deutsch bedienen. Erkennung zusätzlich pt-PT, nl-NL, pl-PL. · dito
