@@ -1,5 +1,8 @@
 # Übergabe: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck)
 
+## Stand 17.12.2026 ca. 02:30 Wien (Konto 1)
+- **TestFlight 9** (49940218171) mit Übungsanleitungen. Verbleibende „später“-Lücken: über 400 Übungen, Pause auf dem Sperrbildschirm (Live Activity, braucht Erweiterung), Watch/Health.
+
 ## Stand 17.12.2026 ca. 01:30 Wien (Konto 1)
 - Übungsanleitungen (Resources/*/Instructions.strings, Quelle tools/howto/, ExerciseHowTo.swift), gegengelesen. Prüflauf 49932182115 grün. Noch nicht auf TestFlight.
 
