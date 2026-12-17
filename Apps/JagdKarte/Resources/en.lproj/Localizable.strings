@@ -157,7 +157,7 @@
 "form.sexAge" = "Sex and age";
 "form.sex" = "Sex";
 "form.age" = "Age class";
-"form.weight" = "Field-dressed weight";
+"form.weight" = "Weight (dressed)";
 "form.kg" = "%@ kg";
 "form.optional" = "optional";
 "form.date" = "Date, time";

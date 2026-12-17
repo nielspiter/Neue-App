@@ -114,7 +114,8 @@ struct SitView: View {
         VStack(alignment: .leading, spacing: PremiumMetrics.row) {
             Text(T("sit.light")).jkRole(.note).foregroundStyle(.secondary)
             if let dawn = day.civilDawn, let dusk = day.civilDusk {
-                Text("\(dawn.clock) – \(dusk.clock)").jkRole(.figure)
+                // Runde 3, Nr. 6: Ende steht schon groß oben – hier nur noch klein die ganze Spanne.
+                Text("\(dawn.clock) – \(dusk.clock)").jkRole(.bodyStrong).monospacedDigit()
             } else {
                 Text(T("sit.noLight")).jkRole(.bodyStrong)
             }

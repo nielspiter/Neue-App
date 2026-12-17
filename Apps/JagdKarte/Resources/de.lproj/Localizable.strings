@@ -157,7 +157,7 @@
 "form.sexAge" = "Geschlecht und Alter";
 "form.sex" = "Geschlecht";
 "form.age" = "Altersklasse";
-"form.weight" = "Gewicht aufgebrochen";
+"form.weight" = "Gewicht (aufgebr.)";
 "form.kg" = "%@ kg";
 "form.optional" = "optional";
 "form.date" = "Datum, Uhrzeit";

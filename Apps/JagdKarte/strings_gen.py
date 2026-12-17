@@ -78,7 +78,7 @@ S = {
  "draw.name.placeholder": ("z. B. Hirschberg", "e.g. Deer Hill"), "draw.name.message": ("Etwa %@ ha", "About %@ ha"), "draw.defaultName": ("Revier %d", "Ground %d"),
  # Formulare
  "form.species": ("Wildart", "Species"), "form.more": ("Mehr …", "More …"), "form.sexAge": ("Geschlecht und Alter", "Sex and age"),
- "form.sex": ("Geschlecht", "Sex"), "form.age": ("Altersklasse", "Age class"), "form.weight": ("Gewicht aufgebrochen", "Field-dressed weight"),
+ "form.sex": ("Geschlecht", "Sex"), "form.age": ("Altersklasse", "Age class"), "form.weight": ("Gewicht (aufgebr.)", "Weight (dressed)"),
  "form.kg": ("%@ kg", "%@ kg"), "form.optional": ("optional", "optional"), "form.date": ("Datum, Uhrzeit", "Date, time"), "form.seat": ("Sitz", "Stand"),
  "form.none": ("keiner", "none"), "form.hunt": ("Jagdart", "Hunt type"), "form.place": ("Ort", "Place"),
  "form.place.footer": ("Vom Sitz oder vom eigenen Standort übernommen. Lange auf die Karte drücken, um genau dort einzutragen.", "Taken from the stand or your location. Long-press the map to add exactly there."),
