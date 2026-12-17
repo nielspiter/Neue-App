@@ -149,7 +149,7 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 - Ansichts-Frage v2 mit den aktuellen Bildschirmfotos: `koordination/projektseite/fragen/zutatenklar-entwuerfe-v2.json` (DESIGN_STANDARD Nr. 5).
 
 - (16.12. 21:45 Wien) Bildkarte + Blatt-Ansichten „Leicht“ grün (49861175063, 49873774059); TestFlight 49898768757 erfolgreich.
-  Bildschirmfotos 9-/6-teilen zweimal ohne Mac abgebrochen (49886336563, 49891263720) → am 17.12. neu anfordern (screenshots.yml, auswahl „9-,6-teilen,6-regal“).
+  Bildschirmfotos 9-/6- am 17.12. 01:04 Wien neu (49933072163): Zählleiste hell und dunkel korrekt, Bildkarte im neuen Stil.
 
 ## Nächste Schritte
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).

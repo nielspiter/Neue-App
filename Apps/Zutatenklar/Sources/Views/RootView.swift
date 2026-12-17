@@ -56,9 +56,8 @@ struct RootView: View {
             // Bildschirmfoto der Teilen-Karte, genau so, wie sie als Bild verschickt wird.
             ZStack {
                 Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
+                // Die Karte bringt Rand und Hintergrund selbst mit (Grundstil „Leicht“): genau so, wie sie als Bild verschickt wird.
                 ShareCard(check: check, profile: DietProfile.load(), theme: AppRecipe.theme)
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .shadow(color: .black.opacity(0.12), radius: 16, y: 6)
             }
         }
         .fullScreenCover(item: $shotCheck) { check in
