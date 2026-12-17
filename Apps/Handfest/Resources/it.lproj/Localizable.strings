@@ -537,3 +537,10 @@
 "csv.year" = "Anno";
 "csv.share" = "Condividi le fatture %@ come tabella (CSV)";
 "csv.footer" = "Tutte le fatture dell'anno con importi e pagamenti. Si apre in Excel o Numbers.";
+"status.cancelled" = "stornata";
+"row.cancels" = "Storno di %@";
+"pdf.title.storno" = "Nota di credito";
+"pdf.cancels" = "Storno della fattura";
+"editor.cancelInvoice" = "Storna fattura";
+"editor.cancelInvoice.confirm" = "Stornare questa fattura?";
+"editor.cancelInvoice.message" = "Viene creata una nota di credito con un proprio numero che annulla questa fattura. Entrambe restano salvate.";

@@ -199,6 +199,30 @@ final class BillingStore {
 
     /// Kopie mit neuer Nummer und heutigem Datum.
     @discardableResult
+    /// Storniert eine gesendete Rechnung: neue Storno-Rechnung mit eigener Nummer, gleichen Positionen und Verweis auf
+    /// das Original; das Original gilt danach als storniert. Nichts wird gelöscht (fortlaufende Nummern bleiben lückenlos).
+    @discardableResult
+    func cancel(_ id: UUID, date: Date = .now) -> BillingDocument? {
+        guard let index = data.documents.firstIndex(where: { $0.id == id }) else { return nil }
+        let original = data.documents[index]
+        guard original.kind.isInvoice, original.sentAt != nil,
+              original.cancelledByNumber == nil, original.cancelsNumber == nil else { return nil }
+        var storno = BillingDocument(kind: .invoice, number: nextNumber(for: .invoice, date: date), issueDate: date)
+        storno.customer = original.customer
+        storno.buyerReference = original.buyerReference
+        storno.serviceDate = original.serviceDate ?? original.issueDate
+        storno.dueDate = date
+        storno.items = original.items.filter { !$0.isSuggestion }.map { var item = $0; item.id = UUID(); return item }
+        storno.discountBasisPoints = original.discountBasisPoints
+        storno.cancelsNumber = original.number
+        storno.wantsEInvoice = original.wantsEInvoice
+        storno.issuer = original.issuer
+        data.documents[index].cancelledByNumber = storno.number
+        data.documents.append(storno)
+        persist()
+        return storno
+    }
+
     func duplicate(_ id: UUID, date: Date = .now) -> BillingDocument? {
         guard let source = document(id) else { return nil }
         var copy = draft(source.kind, date: date)

@@ -238,4 +238,28 @@ final class BillingStoreTests: XCTestCase {
         let data = try JSONDecoder().decode(BillingData.self, from: Data(json.utf8))
         XCTAssertTrue(data.usedNumbers.isEmpty)
     }
+
+    func testCancelCreatesStornoAndClosesOriginal() {
+        let store = BillingStore(fileURL: nil)
+        var invoice = store.draft(.invoice, date: date(2026, 12, 1))
+        invoice.items = [LineItem(title: "Anfahrt", unitPriceCents: 3_500)]
+        invoice.dueDate = date(2026, 12, 15)
+        store.save(invoice)
+        store.markSent(invoice.id, date: date(2026, 12, 1))
+        XCTAssertGreaterThan(store.openSummary(today: date(2026, 12, 2)).open, 0)
+
+        let storno = store.cancel(invoice.id, date: date(2026, 12, 3))
+        XCTAssertNotNil(storno)
+        XCTAssertEqual(storno?.cancelsNumber, invoice.number)
+        XCTAssertNotEqual(storno?.number, invoice.number)
+        XCTAssertEqual(store.document(invoice.id)?.cancelledByNumber, storno?.number)
+        XCTAssertEqual(DocumentStatus.of(store.document(invoice.id)!), .cancelled)
+        XCTAssertEqual(store.openSummary(today: date(2026, 12, 4)).open, 0)
+        XCTAssertNil(store.cancel(invoice.id), "nicht zweimal stornieren")
+
+        let xml = XRechnungCII.xml(for: storno!, company: store.company)
+        XCTAssertTrue(xml.contains("<ram:TypeCode>381</ram:TypeCode>"))
+        XCTAssertTrue(xml.contains("<ram:IssuerAssignedID>\(invoice.number)</ram:IssuerAssignedID>"))
+    }
 }
+

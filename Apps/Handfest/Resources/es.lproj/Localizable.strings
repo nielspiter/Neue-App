@@ -537,3 +537,10 @@
 "csv.year" = "Año";
 "csv.share" = "Compartir facturas de %@ como tabla (CSV)";
 "csv.footer" = "Todas las facturas del año con importes y pagos. Se abre en Excel o Numbers.";
+"status.cancelled" = "anulada";
+"row.cancels" = "Anula %@";
+"pdf.title.storno" = "Factura rectificativa";
+"pdf.cancels" = "Anula la factura";
+"editor.cancelInvoice" = "Anular factura";
+"editor.cancelInvoice.confirm" = "¿Anular esta factura?";
+"editor.cancelInvoice.message" = "Se crea una factura rectificativa con su propio número que anula esta. Ambas se conservan.";

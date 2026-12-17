@@ -61,6 +61,13 @@ final class ZZXRechnungExportTests: XCTestCase {
         small.number = "RE-2026-016"
         small.items = Array(items().prefix(2))
         emit("kleinunternehmer", XRechnungCII.xml(for: small, company: company(smallBusiness: true)))
+
+        var storno = standard
+        storno.number = "RE-2026-017"
+        storno.issueDate = date(2026, 12, 20)
+        storno.dueDate = date(2026, 12, 20)
+        storno.cancelsNumber = "RE-2026-014"
+        emit("storno", XRechnungCII.xml(for: storno, company: company()))
         XCTAssertFalse(standard.items.isEmpty)
     }
 }

@@ -18,6 +18,7 @@ enum DocumentPDF {
             (T("pdf.number"), doc.number),
             (T("pdf.date"), XRechnungCII.germanDate(doc.issueDate))
         ]
+        if let original = doc.cancelsNumber { facts.append((T("pdf.cancels"), original)) }
         if doc.kind.isInvoice, let service = doc.serviceDate {
             facts.append((T("pdf.serviceDate"), XRechnungCII.germanDate(service)))
         }
@@ -64,7 +65,7 @@ enum DocumentPDF {
         blocks.append(.keyValues(sums))
 
         if !doc.note.isEmpty { blocks.append(.paragraph(doc.note)) }
-        if doc.kind.isInvoice, !company.iban.isEmpty {
+        if doc.kind.isInvoice, doc.cancelsNumber == nil, !company.iban.isEmpty {
             blocks.append(.paragraph(T("pdf.payTo", euro(totals.dueCents), company.iban, doc.number)))
         }
         var footer: [String] = []
@@ -168,7 +169,8 @@ enum DocumentPDF {
     }
 
     static func title(_ doc: BillingDocument) -> String {
-        switch doc.kind {
+        if doc.cancelsNumber != nil { return T("pdf.title.storno") }
+        return switch doc.kind {
         case .offer: T("pdf.title.offer")
         case .invoice: T("pdf.title.invoice")
         case .partialInvoice: T("pdf.title.partial")

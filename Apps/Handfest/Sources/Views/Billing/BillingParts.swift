@@ -42,7 +42,7 @@ extension DocumentStatus {
         case .overdue: .red
         case .partlyPaid: Color(hex: 0xC2410C)
         case .paid, .accepted: .green
-        case .declined: .gray
+        case .declined, .cancelled: .gray
         }
     }
 }
@@ -121,6 +121,9 @@ struct DocumentRow: View {
             return number + " · " + T("row.partlyPaid", doc.totals.prepaidCents.euro)
         case .accepted, .declined:
             return number
+        case .cancelled:
+            if let original = doc.cancelsNumber { return number + " · " + T("row.cancels", original) }
+            return number + " · " + T("status.cancelled")
         case .sent:
             if doc.kind == .offer, let due = doc.dueDate {
                 return number + " · " + T("row.validUntil", due.formatted(.dateTime.day().month().locale(LanguageSettings.shared.locale)))

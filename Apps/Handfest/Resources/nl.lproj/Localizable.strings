@@ -537,3 +537,10 @@
 "csv.year" = "Jaar";
 "csv.share" = "Facturen %@ als tabel (CSV) delen";
 "csv.footer" = "Alle facturen van het jaar met bedragen en betalingen. Opent in Excel of Numbers.";
+"status.cancelled" = "gecrediteerd";
+"row.cancels" = "Creditering van %@";
+"pdf.title.storno" = "Creditfactuur";
+"pdf.cancels" = "Crediteert factuur";
+"editor.cancelInvoice" = "Crediteren";
+"editor.cancelInvoice.confirm" = "Deze factuur crediteren?";
+"editor.cancelInvoice.message" = "Er wordt een creditfactuur met een eigen nummer gemaakt die deze factuur opheft. Beide blijven bewaard.";

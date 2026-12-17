@@ -24,7 +24,7 @@ enum GiroCode {
     }
 
     static func payload(for doc: BillingDocument, company: Company) -> String? {
-        guard doc.kind.isInvoice else { return nil }
+        guard doc.kind.isInvoice, doc.cancelsNumber == nil, doc.cancelledByNumber == nil else { return nil }
         return payload(name: company.party.name, iban: company.iban, bic: company.bic,
                        amountCents: doc.totals.dueCents, reference: doc.number)
     }

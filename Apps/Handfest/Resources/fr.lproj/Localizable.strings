@@ -537,3 +537,10 @@
 "csv.year" = "Année";
 "csv.share" = "Partager les factures %@ en tableau (CSV)";
 "csv.footer" = "Toutes les factures de l'année avec montants et paiements. S'ouvre dans Excel ou Numbers.";
+"status.cancelled" = "annulée";
+"row.cancels" = "Annule %@";
+"pdf.title.storno" = "Facture d'annulation";
+"pdf.cancels" = "Annule la facture";
+"editor.cancelInvoice" = "Annuler la facture";
+"editor.cancelInvoice.confirm" = "Annuler cette facture ?";
+"editor.cancelInvoice.message" = "Une facture d'annulation avec son propre numéro est créée pour annuler celle-ci. Les deux restent enregistrées.";

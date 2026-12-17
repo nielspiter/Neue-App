@@ -81,6 +81,10 @@ struct JobTimeline: Equatable, Sendable {
             case .partlyPaid:
                 state = .partlyPaid(ownPaid)
                 open += totals.dueCents
+            case .cancelled:
+                // Storno: weder offen noch bezahlt.
+                state = .none
+                marker = .done
             default:
                 state = doc.dueDate.map { .due($0) } ?? .none
                 open += totals.dueCents

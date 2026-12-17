@@ -29,7 +29,8 @@ enum XRechnungCII {
 
         x.open("rsm:ExchangedDocument")
         x.leaf("ram:ID", doc.number)
-        x.leaf("ram:TypeCode", doc.kind.typeCode)
+        // Storno-Rechnung als Gutschrift (UNTDID 1001: 381) mit Verweis auf die aufgehobene Rechnung.
+        x.leaf("ram:TypeCode", doc.cancelsNumber == nil ? doc.kind.typeCode : "381")
         x.date("ram:IssueDateTime", doc.issueDate)
         if !doc.note.isEmpty { x.open("ram:IncludedNote"); x.leaf("ram:Content", doc.note); x.close() }
         x.close()
@@ -146,6 +147,9 @@ enum XRechnungCII {
         if totals.prepaidCents != 0 { x.leaf("ram:TotalPrepaidAmount", Money.xml(totals.prepaidCents)) }
         x.leaf("ram:DuePayableAmount", Money.xml(totals.dueCents))
         x.close()
+        if let cancelled = doc.cancelsNumber {
+            x.open("ram:InvoiceReferencedDocument"); x.leaf("ram:IssuerAssignedID", cancelled); x.close()
+        }
         x.close()
         x.close()
         x.close()

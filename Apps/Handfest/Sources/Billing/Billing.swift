@@ -180,6 +180,10 @@ struct BillingDocument: Codable, Hashable, Identifiable, Sendable {
     var hasSignature = false
     /// XRechnung beilegen? `nil` = noch nicht gewählt, dann `EInvoiceDefault.suggested`.
     var wantsEInvoice: Bool?
+    /// Storno-Rechnung: Nummer der Rechnung, die sie aufhebt (E-Rechnung Typ 381 mit Verweis, BT-25).
+    var cancelsNumber: String?
+    /// Ursprüngliche Rechnung: Nummer der Storno-Rechnung, die sie aufgehoben hat.
+    var cancelledByNumber: String?
     /// Nur bei Angeboten: angenommen oder abgelehnt (nil = noch offen).
     var decision: OfferDecision?
     /// Firmendaten zum Zeitpunkt des Versands (Astra Runde 2): ausgestellte Dokumente ändern sich nicht mehr,
@@ -230,7 +234,7 @@ struct Totals: Hashable, Sendable {
 }
 
 enum DocumentStatus: String, Sendable {
-    case draft, sent, overdue, partlyPaid, paid, accepted, declined
+    case draft, sent, overdue, partlyPaid, paid, accepted, declined, cancelled
 
     static func of(_ doc: BillingDocument, today: Date = .now) -> DocumentStatus {
         let totals = doc.totals
@@ -241,6 +245,8 @@ enum DocumentStatus: String, Sendable {
             case nil: return doc.sentAt == nil ? .draft : .sent
             }
         }
+        // Storno (Abgleich mit 46 Videos, Nr. 8): Original und Storno-Rechnung zählen nicht mehr als offen.
+        if doc.cancelledByNumber != nil || doc.cancelsNumber != nil { return .cancelled }
         if totals.grossCents > 0, totals.dueCents <= 0 { return .paid }
         guard doc.sentAt != nil else { return .draft }
         if let due = doc.dueDate, due < Calendar.current.startOfDay(for: today) { return .overdue }

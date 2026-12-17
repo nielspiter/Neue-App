@@ -537,3 +537,10 @@
 "csv.year" = "Ano";
 "csv.share" = "Partilhar faturas de %@ como tabela (CSV)";
 "csv.footer" = "Todas as faturas do ano com valores e pagamentos. Abre no Excel ou Numbers.";
+"status.cancelled" = "anulada";
+"row.cancels" = "Anula %@";
+"pdf.title.storno" = "Nota de crédito";
+"pdf.cancels" = "Anula a fatura";
+"editor.cancelInvoice" = "Anular fatura";
+"editor.cancelInvoice.confirm" = "Anular esta fatura?";
+"editor.cancelInvoice.message" = "É criada uma nota de crédito com número próprio que anula esta fatura. Ambas ficam guardadas.";

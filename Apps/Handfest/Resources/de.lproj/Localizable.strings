@@ -537,3 +537,10 @@
 "csv.year" = "Jahr";
 "csv.share" = "Rechnungen %@ als Tabelle (CSV) teilen";
 "csv.footer" = "Alle Rechnungen des Jahres mit Beträgen und Zahlungen. Öffnet in Excel oder Numbers.";
+"status.cancelled" = "storniert";
+"row.cancels" = "Storno zu %@";
+"pdf.title.storno" = "Stornorechnung";
+"pdf.cancels" = "Storno zu Rechnung";
+"editor.cancelInvoice" = "Stornieren";
+"editor.cancelInvoice.confirm" = "Rechnung stornieren?";
+"editor.cancelInvoice.message" = "Es entsteht eine Stornorechnung mit eigener Nummer, die diese Rechnung aufhebt. Beide bleiben gespeichert.";

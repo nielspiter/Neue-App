@@ -21,6 +21,7 @@ struct DocumentEditorView: View {
     @State private var showSend = false
     @State private var showDetails = false
     @State private var confirmDelete = false
+    @State private var confirmCancel = false
 
     var body: some View {
         Group {
@@ -95,6 +96,9 @@ struct DocumentEditorView: View {
                     Button(T("editor.duplicate"), systemImage: "plus.square.on.square") {
                         if let copy = store.duplicate(value.id) { navigator.open(copy) }
                     }
+                    if value.kind.isInvoice, value.sentAt != nil, value.cancelledByNumber == nil, value.cancelsNumber == nil {
+                        Button(T("editor.cancelInvoice"), systemImage: "arrow.uturn.backward") { confirmCancel = true }
+                    }
                     Button(T("editor.delete"), systemImage: "trash", role: .destructive) { confirmDelete = true }
                 } label: {
                     Image(systemName: "ellipsis")
@@ -102,6 +106,16 @@ struct DocumentEditorView: View {
                         .accessibilityLabel(T("editor.more"))
                 }
             }
+        }
+        .confirmationDialog(T("editor.cancelInvoice.confirm"), isPresented: $confirmCancel, titleVisibility: .visible) {
+            Button(T("editor.cancelInvoice"), role: .destructive) {
+                if let storno = store.cancel(value.id) {
+                    self.doc = store.document(value.id)
+                    navigator.open(storno)
+                }
+            }
+        } message: {
+            Text(T("editor.cancelInvoice.message"))
         }
         .confirmationDialog(T("editor.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("editor.delete"), role: .destructive) {

@@ -537,3 +537,10 @@
 "csv.year" = "Year";
 "csv.share" = "Share %@ invoices as spreadsheet (CSV)";
 "csv.footer" = "All invoices of the year with amounts and payments. Opens in Excel or Numbers.";
+"status.cancelled" = "cancelled";
+"row.cancels" = "Cancels %@";
+"pdf.title.storno" = "Cancellation invoice";
+"pdf.cancels" = "Cancels invoice";
+"editor.cancelInvoice" = "Cancel invoice";
+"editor.cancelInvoice.confirm" = "Cancel this invoice?";
+"editor.cancelInvoice.message" = "A cancellation invoice with its own number is created that reverses this invoice. Both stay saved.";

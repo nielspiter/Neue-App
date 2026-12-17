@@ -537,3 +537,10 @@
 "csv.year" = "Rok";
 "csv.share" = "Udostępnij faktury z %@ jako tabelę (CSV)";
 "csv.footer" = "Wszystkie faktury z roku z kwotami i płatnościami. Otwiera się w Excelu lub Numbers.";
+"status.cancelled" = "anulowana";
+"row.cancels" = "Korekta do %@";
+"pdf.title.storno" = "Faktura korygująca";
+"pdf.cancels" = "Korekta faktury";
+"editor.cancelInvoice" = "Anuluj fakturę";
+"editor.cancelInvoice.confirm" = "Anulować tę fakturę?";
+"editor.cancelInvoice.message" = "Powstanie faktura korygująca z własnym numerem, która anuluje tę fakturę. Obie zostają zapisane.";
