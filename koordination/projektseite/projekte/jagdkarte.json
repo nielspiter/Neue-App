@@ -17,11 +17,11 @@
  },
  "ampel": "gelb",
  "fortschritt": 44,
- "stand": "Erste Fassung in 8 Sprachen, Farbwelt „Drückjagd-Signal“ (Empfehlung), Abschuss bearbeiten, Sicherung einlesen. Neue Entwurfs-Frage (5 Stile) liegt bei Ihnen. Dritter Bau läuft; für TestFlight fehlt der App-Eintrag bei Apple.",
- "stand_datum": "2026-12-16",
+ "stand": "VentoMap (Jagd-Karte): hell nach Design-Standard; 5 Runden Design-Überarbeitung mit Blindprüfung (Noten 6–7/10, noch nicht bestanden; Astra ohne Guthaben). Letzter Bau grün (17.12.). Für TestFlight fehlt der App-Eintrag bei Apple.",
+ "stand_datum": "2026-12-17",
  "soll_ist": "Kernfunktionen des Soll gebaut; Wind-Vorhersage und geprüfte Jagdzeiten fehlen noch.",
- "naechstes": "Blindtest Runde 2: Wind-Kompass je Sitz als Markenzeichen, Plus/Abschuss/Karte/Ich verfeinern, Astra-Urteil einarbeiten.",
- "niels_muss": "App-Eintrag bei Apple anlegen (ca. 3 Minuten, Anleitung in der Frage).",
+ "naechstes": "Bau der Runde-5-Änderungen, neue Bilder, Blindprüfung Runde 5; danach TestFlight, sobald der App-Eintrag da ist.",
+ "niels_muss": "App-Eintrag bei Apple anlegen (ca. 3 Minuten, Anleitung in der Frage). Für den zweiten Prüfer Astra fehlt OpenAI-Guthaben (Steuerung).",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -620,6 +620,14 @@
    "datum": "2026-12-16",
    "url": "https://github.com/nielspiter/Neue-App/actions/runs/49788520189",
    "beschreibung": "App-Bau, 8 Tests und Kern-Tests grün; enthält Sprachauswahl, Bearbeiten, Sicherung, Verschieben, hellen Stil"
+  },
+  {
+   "titel": "Entwürfe v7 (Nachbau aktueller Stand)",
+   "art": "Bildschirme",
+   "version": "7",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/jagdkarte-leitbild/Apps/JagdKarte/entwuerfe/v7/bilder",
+   "beschreibung": "6 Bildschirme im hellen Stil, Blindtest Runde 4"
   }
  ],
  "festlegungen": [
@@ -722,6 +730,10 @@
   {
    "datum": "2026-12-16",
    "text": "Prüflauf vollständig grün (Testfehler Sicherung behoben)."
+  },
+  {
+   "datum": "2026-12-17",
+   "text": "Design-Runden 3–5 umgesetzt (Wind-Scheibe groß, Abschuss neu, Strecke, Profil, Plus-Menü, Karte hell); Blindtests 7/10 und 6/10; Kern-Befund gemeldet."
   }
  ],
  "aktualisiert": "2026-12-15T06:45:00Z",
