@@ -1,5 +1,8 @@
 # Übergabe: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck)
 
+## Stand 17.12.2026 ca. 13:00 Wien (Konto 1)
+- Prüflauf 50027884609 grün (93 Tests). **TestFlight 10** (50042633361) mit 120 Übungen.
+
 ## Stand 17.12.2026 ca. 11:40 Wien (Konto 1)
 - Übungsbibliothek 120 Übungen (Namen + Anleitungen 8 Sprachen, tools/howto). Erster Prüflauf: 1 Test zu eng (Bankdips bei „bench“) → angepasst (Commit „Test an neue Übung Bankdips“). Prüflauf 50027884609 seither 2× ohne Mac abgebrochen (GitHub-Engpass) → beim nächsten Wecken `rerun-failed-jobs`, bei Grün TestFlight 10.
 
