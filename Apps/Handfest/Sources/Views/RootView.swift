@@ -139,7 +139,9 @@ enum ScreenshotSupport {
     }
 
     static func seedIfRequested(store: BillingStore) {
-        guard UserDefaults.standard.bool(forKey: "seedDemo"), store.documentCount == 0 else { return }
+        // Bei jedem Bildschirmfoto neu anlegen, damit die Beispiel-Positionen in der Sprache des Fotos erscheinen
+        // (sonst bleiben die Daten aus dem ersten Foto, z. B. englisch, für alle Sprachen gespeichert).
+        guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         store.replaceAll(with: SampleData.make())
     }
 

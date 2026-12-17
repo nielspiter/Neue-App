@@ -15,7 +15,7 @@
 10-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark
 11-rechnungen-dunkel -shotStage 2 -seedDemo YES -startTab invoices
-# Store-Fotos je Sprache (17.12.2026): drei Kernbildschirme in EN, FR, ES, IT, PT, NL, PL.
+# Store-Fotos je Sprache (17.12.2026, Beispieldaten je Foto neu): drei Kernbildschirme in EN, FR, ES, IT, PT, NL, PL.
 light
 12-en-1-rechnungen -shotStage 2 -seedDemo YES -startTab invoices -AppleLanguages (en) -AppleLocale en_GB
 12-en-2-rechnung-schreiben -shotStage 2 -seedDemo YES -startTab invoices -shotOpen editor -AppleLanguages (en) -AppleLocale en_GB
