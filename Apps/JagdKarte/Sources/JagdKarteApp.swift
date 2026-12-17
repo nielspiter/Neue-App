@@ -23,6 +23,8 @@ struct JagdKarteApp: App {
             .environment(location)
             .environment(\.theme, AppRecipe.theme)
             .font(JKFont.body)
+            // Blindtest Runde 4/5: Abschnittsköpfe in Satzschreibung statt grauer Großbuchstaben (iOS-Standard wirkt nach Vorlage).
+            .textCase(nil)
             .environment(\.locale, LanguageChoice.locale)
             .id(language)
         }
