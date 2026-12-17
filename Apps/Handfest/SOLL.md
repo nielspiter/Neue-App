@@ -79,10 +79,10 @@ und ohne Server. Bis zum belegten Vergleich (Messlatte Nr. 12): „Vorsprung ung
 | P2 | Gültige E-Rechnung (XRechnung 3.0, CII) | Prüfprogramm ohne Fehler für Standard, Rabatt/Teilzahlung, Kleinunternehmer, Storno | erfüllt: Mustang 2.27, `ergebnisse/xrechnung/PRUEFUNG.md` |
 | P3 | Fortlaufende Nummern ohne Doppel, kein Löschen gesendeter Rechnungen ohne Spur | gesendete Nummer wird nie neu vergeben; Storno statt Löschen | erfüllt laut Tests (`testSentNumberIsNeverReusedAfterDelete`, `testCancelCreatesStornoAndClosesOriginal`) |
 | P4 | Angebot → Rechnung, Abschlag, Schlussrechnung | ein Tipp; Abschläge werden in der Schlussrechnung abgezogen | erfüllt laut Tests (`BillingStoreTests`) |
-| P5 | KI-Vorschläge zählen erst nach Übernahme | nicht übernommene Vorschläge erscheinen nie in Summe, PDF, XRechnung, CSV, Mail | erfüllt für Summe/PDF/XML (`testSuggestionsDoNotCountUntilAccepted`); CSV/Mail: Test offen |
+| P5 | KI-Vorschläge zählen erst nach Übernahme | nicht übernommene Vorschläge erscheinen nie in Summe, PDF, XRechnung, CSV, Mail | erfüllt: Summe/PDF/XML/CSV/Zahlcode (`testSuggestionsDoNotCountUntilAccepted`, `DataSheetTests.testSuggestionsNeverReachOutputs`, Lauf 50023988209) |
 | P6 | Sicherheitshinweis bei „Aus Foto“ (Strom, Gas, Statik, Asbest) | Hinweis über den Vorschlägen, wenn die KI eine Gefahr meldet | erfüllt ab Build 12 (`PhotoSuggestionView`); KI-Test mit Fallen-Fotos offen (Astra/OpenAI-Guthaben) |
 | P7 | Ehrliche Bezahlseite, 3 Dokumente gratis vor jeder Zahlung | Rundgang ohne Kauf bis zur gesendeten Rechnung | erfüllt laut Code (`NewDocument.mayCreate`); Testkauf auf dem iPhone offen |
-| P8 | Daten nur auf dem iPhone (außer „Aus Foto“, Senden/Teilen durch den Nutzer) | Datenblatt `APP.md` stimmt mit dem Code überein | Datenblatt ergänzt 17.12.; Datenblatt-Test im Code offen |
+| P8 | Daten nur auf dem iPhone (außer „Aus Foto“, Senden/Teilen durch den Nutzer) | Datenblatt `APP.md` stimmt mit dem Code überein | Datenblatt ergänzt 17.12.; Test `DataSheetTests.testPhotoContextOnlyContainsAllowedFields` grün (Lauf 50023988209) |
 
 **Freigabetest (lösbare Fälle):** 10 Testabläufe auf dem iPhone: (1) Rechnung an Privatkunde mit 19 %, (2) mit 7 % und 19 % gemischt,
 (3) Kleinunternehmer § 19, (4) Firmenkunde mit Leitweg-ID → XRechnung, (5) Angebot → 30 % Abschlag → Schlussrechnung, (6) Teilzahlung

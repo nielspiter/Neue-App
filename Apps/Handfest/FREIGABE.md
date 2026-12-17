@@ -131,3 +131,10 @@ Selbst wenn sich am iPhone alle „nur im Code“-Punkte bestätigen, gibt das k
 - **OpenAI-Guthaben** aufladen: für die Gegenprüfung durch Astra und damit „Aus Foto“ echte Ergebnisse liefert. Dazu entscheiden, mit welchem Modell veröffentlicht wird (Nr. 25, Nr. 36d).
 - **iPhone-Test der Testversion 1.0.0 (11)**, besser gleich Build 12 vom Freigabe-Stand: frische Installation und Fragebogen; 3 Dokumente gratis, dann Bezahlseite; Testkauf, Abbrechen, Wiederherstellen, Kündigen; „Aus Foto“ mit Zustimmen und mit „Nicht jetzt“; Rechnung per Mail senden; PDF und XML öffnen; größte Schrift, VoiceOver, dunkel, Sprache wechseln.
 - **Entscheidungen:** Werbung mit „E-Rechnung“ (`HUERDEN.md` Zeile 19); Vergleich am iPhone **oder** Ausnahme „Marktversuch, Vorsprung ungeprüft“ nach Nr. 12; am Ende das Ja zum Einreichen.
+
+
+## Nachtrag 17.12.2026 11:20 Wien
+- Pflicht, Anspruch, stärkste Alternative und Freigabetest stehen jetzt in `SOLL.md` Abschnitt 0 (P1–P8).
+- Datenblatt-Prüfung im Code: `DataSheetTests` (2 Tests) grün in Lauf 50023988209 (49 Tests gesamt).
+- Sicherheitshinweis bei „Aus Foto“ eingebaut (Build 12); STORE.md korrigiert (Abschlag 10–50 %, Prüfer-Hinweis).
+- Weiter offen: iPhone-Freigabetest (10 Abläufe), Testkauf, Technik-Rundgang am Gerät, Vergleich mit Invoice Simple/sevdesk, KI-Fallen-Test (OpenAI-Guthaben).
