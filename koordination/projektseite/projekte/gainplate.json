@@ -214,11 +214,11 @@
    "nr": 14,
    "phase": "Store",
    "titel": "Datenschutz-Angaben und Altersfreigabe in App Store Connect vorbereiten (STORE.md)",
-   "status": "offen",
+   "status": "laeuft",
    "datum": "2026-12-21",
-   "ergebnis": "",
+   "ergebnis": "Datenschutz-Tabelle geprüft; Datenschutzseite Apple-Health-Absatz nachgezogen (17.12.). Offen: Name/Anschrift (Inhaber), Seite veröffentlichen.",
    "stunden": 1.5,
-   "stunden_ist": 0
+   "stunden_ist": 0.5
   },
   {
    "nr": 15,
@@ -434,7 +434,7 @@
   "Apps/GainPlate/VERLAUF.md",
   "koordination/entscheidungen/gainplate.md"
  ],
- "aktualisiert": "2026-12-17T00:00:00Z",
+ "aktualisiert": "2026-12-17T07:30:00Z",
  "von": "1 App-Programmierung › GainPlate (Kalorama)",
  "besitzer": "Konto 1"
 }
