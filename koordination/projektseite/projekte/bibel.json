@@ -16,11 +16,11 @@
  },
  "zustaendig": "Konto 1 (Hauptarbeit ab 16.12. 11:00), Konto 2 unterstützt",
  "ampel": "gruen",
- "fortschritt": 72,
+ "fortschritt": 75,
  "stand": "App im Design-Standard, drei Bildschirme nach Blindtest neu, Prüflauf grün. Testversion wartet auf den App-Eintrag bei Apple; Astra-Nachprüfung wartet auf Guthaben.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut und vom Compiler bestätigt; Bibeltext in 6 Sprachen noch Englisch.",
- "naechstes": "App auf den Namen Lucevia und das neue Symbol umstellen, Prüflauf; Testversion nach App-Eintrag.",
+ "naechstes": "Testversion, sobald der App-Eintrag bei Apple steht (neuer Name Lucevia); Markenprüfung vor Veröffentlichung.",
  "niels_muss": "App-Eintrag bei Apple anlegen (Anleitung unter Fragen); OpenAI-Guthaben für Astra (Hürde).",
  "meilensteine": [
   {
@@ -597,15 +597,23 @@
    "nr": 45,
    "phase": "Bau",
    "titel": "App auf „Lucevia“ umstellen: Name in 8 Sprachen, App-Symbol, Store-Texte, Datenschutzseite",
-   "status": "laeuft",
+   "status": "erledigt",
    "datum": "2026-12-17",
-   "ergebnis": "Name, Symbol, Store-Texte, Webseiten umgestellt; Prüflauf steht aus (Mac-Warteschlange).",
-   "link": "",
+   "ergebnis": "Name Lucevia in 8 Sprachen, Öllampe als Symbol, Store-Texte, Webseiten; Prüflauf grün.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49961792961",
    "stunden": 3,
    "stunden_ist": 1
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Prüflauf grün (Lucevia)",
+   "art": "Bericht",
+   "version": "1.0 (1)",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49961792961",
+   "beschreibung": "Bau und Tests mit neuem Namen und Symbol"
+  },
   {
    "titel": "Marke Lucevia (Name, Idee, Symbol)",
    "art": "Entwürfe",
@@ -731,6 +739,10 @@
  "verlauf": [
   {
    "datum": "2026-12-17",
+   "text": "Prüflauf mit dem Namen Lucevia grün."
+  },
+  {
+   "datum": "2026-12-17",
    "text": "App heißt jetzt Lucevia, mit Öllampe als Symbol; Prüflauf wartet auf einen Mac."
   },
   {
@@ -812,7 +824,7 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-17 03:05",
+ "aktualisiert": "2026-12-17 04:20",
  "von": "Konto 2 · Bibel & Glaube (Teil 2)",
  "besitzer": "Konto 1"
 }
