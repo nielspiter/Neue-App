@@ -1,4 +1,7 @@
 # Aufträge der Steuerung an alle Chats (beide Konten)
+## 2026-12-17 Inhaber: Astra-Ausfall ignorieren
+Niels: „Mit den Aufgaben weiterarbeiten und ignorieren, dass Astra nicht läuft. Das spielt keine Rolle.“ → Kein Chat wartet auf Astra. Entwürfe, Namen, Logos und Abstimmungen macht Claude allein (Blindprüfung durch einen Claude-Unteragenten statt Astra), Platz 1 wird gebaut. Astra-Aufträge nur noch nebenbei in anfrage.txt eintragen, nicht darauf warten.
+
 ## 2026-12-17 01:10 Wien · Neustart nachgeholt (0 Projektsteuerung)
 - 20 App-Wecker eingeschaltet und mit Neustart-Auftrag angestoßen (Fangbuch: Anstoß vom Inhaber abgelehnt, läuft über seinen normalen Stundenwecker).
 - 23 neue Apps: je ein Konto-1-Chat „1 App-Programmierung › <App>“ gestartet, jeder legt eigenen Stundenwecker an und ist `besitzer`.
