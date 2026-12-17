@@ -23,9 +23,12 @@ struct IdeasView: View {
                     } else {
                         roomIndex
                     }
-                    Button(T("ideas.new")) { onTool(.room) }
-                        .buttonStyle(.grundriss)
-                        .accessibilityIdentifier("tool.room")
+                    // Mit Räumen reicht der Kamera-Knopf der Leiste; der zweite große Knopf fiel im Blindtest als Doppelung auf.
+                    if rooms.isEmpty {
+                        Button(T("ideas.new")) { onTool(.room) }
+                            .buttonStyle(.grundriss)
+                            .accessibilityIdentifier("tool.room")
+                    }
                     directory
                 }
                 .padding(.horizontal, Grundriss.gutter)

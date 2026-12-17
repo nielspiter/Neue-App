@@ -85,7 +85,7 @@ struct ProposalContent: View {
             header.padding(.horizontal, Grundriss.gutter)
             if let photo {
                 Color.clear
-                    .frame(height: 200)
+                    .frame(height: 260)
                     .frame(maxWidth: .infinity)
                     .overlay { Image(uiImage: photo).resizable().scaledToFill() }
                     .clipped()

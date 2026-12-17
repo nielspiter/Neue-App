@@ -58,3 +58,17 @@ frage-design-wohnidee-alle-1 (Start, Stil und Budget) und -4 (Profil) liegen noc
 | Stil und Budget | E (Astra A1) 4,60 | E (Astra A1) 4,70 | **einig E „Stoffregister“ → umgebaut**: Titel „Stil & Budget“, 3 Stile + „Alle 16 Stile ansehen →“, Budget als große Zahl mit −/+ (9 Stufen 100 € … 2.000 €, frei), Hinweis „Für alle neuen Teile zusammen“, „Dafür nutzen Sie 1 von 3 Gratisvorschlägen“ über dem Knopf. Astra-Verbesserung übernommen: Material- und Farbzeilen statt abstrakter Stilgrafiken (aus P1). Inspirationsfoto-Zeile bleibt. |
 | Profil | D (V2) 4,25 | D (V2) | **einig D → Umbau offen** (nächster Schritt; Astra-Verbesserung: Kontingent-Block als klar bedienbarer Tarifzugang mit ehrlicher Folge) |
 Profil umgebaut auf D (V2) am 15.12.: Gratis-Block oben als bedienbarer Abo-Zugang (Akzentrahmen, „2 von 3 Gratis-Vorschlägen übrig“, Kästchen, ehrliche Folge „danach Abo, Jahr oder Monat, kein Wochenabo, jederzeit kündbar; Räume bleiben“, „Abos und Preise ansehen →“), dann Sprache, Datenblatt, Wohnsituation, Daten, Abzeichen. Keine Euro-Preise im Text (erst nach Bestätigung in App Store Connect).
+
+## Design-Standard (DESIGN_STANDARD.md, 16./17.12.2026, Konto 1)
+
+Grundstil „Etapio leicht“ (Weiß, Systemschrift, Radius 20, feine Linien, Ultramarin #2B3BE8, Pillen-Knöpfe) zentral in `Sources/Views/Grundriss.swift`; Aufbau der Bildschirme unverändert (Platz 1 aus der Abstimmung Claude + Astra).
+
+| Blindtest (Claude-Unter-Agent) | Grundlage | (a) leicht/modern | (b) menschlich | (c) eigenständig | Datei |
+|---|---|---|---|---|---|
+| 1 | HTML-Vorschau v5 | nein | KI | ja (nicht ähnlich) | v5/blindtest_claude.md |
+| 2 | echte Fotos (5) | nein | KI | ähnlich | v5/blindtest_claude_app.md |
+| 3 | echte Fotos (6) | ja (knapp) | KI | ähnlich | v5/blindtest_claude_app2.md |
+| 4 | echte Fotos (6) | nein | KI | ähnlich | v5/blindtest_claude_app3.md |
+
+Umgesetzt nach jeder Runde: weißer Grund, keine Versalien/Schreibmaschine, runde Haken, Fortschritt mit Prozent, großes Raumbild (Start, Räume, Ergebnis 260 pt), Stil-Auswahl als randlose Bildkacheln, Farbpalette als Kreise, feine Hauptkarte statt Lavendel, ein Kamera-Weg statt zwei Knöpfen.
+Bleibender Haupteinwand (c): gleiches Grundgerüst wie andere Apps der Familie (schwebende Leiste mit rundem Kamera-Knopf aus dem Kern, `TabShell`). Liegt außerhalb der App (Kern-Regel), an die Steuerung gemeldet 16.12. 17:05 UTC. Astra-Prüfung `frage-design-wohnidee-leicht-1` steht aus.

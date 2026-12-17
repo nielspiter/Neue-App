@@ -180,7 +180,7 @@ struct StylePickerView: View {
             .frame(maxWidth: .infinity, alignment: .topLeading)
             .background(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).fill(Grundriss.bg))
             .overlay(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous)
-                .strokeBorder(selected ? Grundriss.accent : Grundriss.line, lineWidth: selected ? 2 : Grundriss.hairline))
+                .strokeBorder(selected ? Grundriss.accent : Color.clear, lineWidth: 2))
             .contentShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
         }
         .buttonStyle(.plain)
