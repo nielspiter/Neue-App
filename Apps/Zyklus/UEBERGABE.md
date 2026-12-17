@@ -108,5 +108,5 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 
 ## Nächster Schritt
 1. Sobald App-Eintrag da (antworten/zyklus-appstore-eintrag.json): testflight.yml mit app=Zyklus auf claude/zyklus-lauf.
-2. Fotos in fr/it/pt/nl prüfen, ob lange Knöpfe abgeschnitten werden (screenshots.sh Sprachen klären).
-3. App-Store-Texte (appstore/*.md) gegen die korrigierten Fachbegriffe abgleichen.
+2. ERLEDIGT 17.12.: Sprachfotos fr/it/pt/nl (entwuerfe/app-fotos-sprachen/) – nur Reiter brachen um → fr „Accueil“, it/pt „Agenda“ (ada2da55a). Beim nächsten Prüflauf mitprüfen.
+3. App-Store-Texte: ERLEDIGT 17.12. (f39b77e9c).

@@ -1,6 +1,6 @@
 {
  "fr": {
-  "tab.today": "Aujourd’hui",
+  "tab.today": "Accueil",
   "tab.calendar": "Calendrier",
   "tab.history": "Historique",
   "tab.me": "Moi",
@@ -659,7 +659,7 @@
  },
  "it": {
   "tab.today": "Oggi",
-  "tab.calendar": "Calendario",
+  "tab.calendar": "Agenda",
   "tab.history": "Storico",
   "tab.me": "Io",
   "tab.add": "Registra",
@@ -988,7 +988,7 @@
  },
  "pt": {
   "tab.today": "Hoje",
-  "tab.calendar": "Calendário",
+  "tab.calendar": "Agenda",
   "tab.history": "Histórico",
   "tab.me": "Eu",
   "tab.add": "Registar",
