@@ -207,6 +207,14 @@ struct WindCompass: View {
             // Nordstrich
             var n = Path(); n.move(to: CGPoint(x: c.x, y: c.y - r)); n.addLine(to: CGPoint(x: c.x, y: c.y - r + r * 0.25))
             ctx.stroke(n, with: .color(.secondary), lineWidth: max(1, r * 0.02))
+            // Runde 4, Nr. 4: ab mittlerer Größe Himmelsrichtungen, damit die Scheibe ohne Vorwissen lesbar ist.
+            if r >= 40 {
+                for d in [WindDir.n, .e, .s, .w] {
+                    let a = Angle.degrees(d.degrees - 90).radians
+                    let p = CGPoint(x: c.x + cos(a) * r * 0.78, y: c.y + sin(a) * r * 0.78)
+                    ctx.draw(Text(d.title).font(.system(size: max(10, r * 0.16), weight: .semibold)).foregroundColor(.secondary), at: p)
+                }
+            }
             if let w = wind {
                 let a = Angle.degrees(w.scentDegrees - 90).radians
                 let tip = CGPoint(x: c.x + cos(a) * r * 0.8, y: c.y + sin(a) * r * 0.8)

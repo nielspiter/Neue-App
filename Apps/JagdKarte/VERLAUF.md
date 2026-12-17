@@ -45,3 +45,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 17.12.2026 ~03:45 · Konto 1 (Besitzer) · Plan Runde 3 Nr. 6 · Plus-Kacheln einzeilig. Prüflauf gestartet.
 - 17.12.2026 ~05:00 · Konto 1 (Besitzer) · v6-Nachbau gerendert; Fehler daraus behoben: Plus-Kachel wieder zweizeilig erlaubt (keine Kürzung), Sicherung „Sichern / Einlesen“, Zählfelder mit Altersklasse („Rehbock, Jährling“), Ort nicht dreifach im Abschuss, bester Sitz nicht doppelt auf Ansitz.
 - 17.12.2026 ~07:00 · Konto 1 (Besitzer) · Blindtest Runde 3 · nicht bestanden (7/10, KI); Plan Runde 4 (Abschuss und Ich neu im Aufbau).
+- 17.12.2026 ~04:45 · Konto 1 (Besitzer) · Plan Runde 4 Nr. 4 · Wind-Scheibe ab mittlerer Größe mit N/O/S/W (in gewählter Sprache).
