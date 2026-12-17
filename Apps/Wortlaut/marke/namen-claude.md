@@ -22,3 +22,7 @@ Prüfung hier nur sprachlich. **App-Store-/Marken-/Domain-Prüfung offen:** itun
 Bezug zur Markenidee: *Verba* – „verba volant, scripta manent“ (Worte verfliegen, Geschriebenes bleibt) ist genau der Nutzen der App und in allen 8 Sprachen bekannt oder erklärbar.
 
 Nächste Schritte: App-Store-Suche (DE/US/FR/ES/IT/NL/PL), EUIPO/USPTO-Kurzprüfung, Domains; Astra blind unabhängig 8 Namen; gemeinsame Bewertung bis 3 Runden (SOLL 19:50 Punkt 4).
+
+## Vorprüfung Fonotinta (17.12.2026, Konto 1)
+- Websuche „Fonotinta“ und „Fonotinta app/trademark/marca“: keine App, keine Marke, kein Unternehmen gefunden (nächste Treffer: „Fonotipia Records“, historisches Plattenlabel 1904; „FONICA“ US-Marke Klasse 42 – beide deutlich anders).
+- Annahme (Alles auf Auto): Name jetzt in der App sichtbar (Anzeigename, Texte, Bezahlseite). Amtliche Prüfung (EUIPO/DPMA/USPTO, Klasse 9/42) und Domain vor dem Einreichen; bei Treffer zurück auf Wortlaut/nächsten Namen.

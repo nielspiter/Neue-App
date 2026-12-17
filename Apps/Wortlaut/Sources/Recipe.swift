@@ -93,7 +93,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Wortlaut",
+        displayName: "Fonotinta",
         theme: theme,
         freeScans: Allowance.freePerWeek,
         subscriptions: SubscriptionConfig(

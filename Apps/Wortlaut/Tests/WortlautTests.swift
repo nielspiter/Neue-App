@@ -87,7 +87,7 @@ final class WortlautTests: XCTestCase {
     func testFileName() {
         XCTAssertEqual(Exporter.fileName("Arzt/Termin: Knie"), "Arzt-Termin- Knie")
         XCTAssertEqual(Exporter.fileName("///"), "---")
-        XCTAssertEqual(Exporter.fileName("  "), "Wortlaut")
+        XCTAssertEqual(Exporter.fileName("  "), "Fonotinta")
     }
 
     func testTitleSuggestion() {

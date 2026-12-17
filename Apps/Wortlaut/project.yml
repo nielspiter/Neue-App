@@ -30,7 +30,7 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Wortlaut
+        CFBundleDisplayName: Fonotinta
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
@@ -39,8 +39,8 @@ targets:
         UIAppFonts: [Gantari-Light.ttf, Gantari-Regular.ttf, Gantari-Medium.ttf, Gantari-SemiBold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [audio]
-        NSMicrophoneUsageDescription: "Wortlaut nimmt Gespräche auf, damit Sie sie später nachlesen können. Der Ton bleibt auf diesem iPhone."
-        NSSpeechRecognitionUsageDescription: "Wortlaut schreibt Ihre Aufnahmen mit der Spracherkennung dieses iPhones ab. Nichts wird übertragen."
+        NSMicrophoneUsageDescription: "Fonotinta nimmt Gespräche auf, damit Sie sie später nachlesen können. Der Ton bleibt auf diesem iPhone."
+        NSSpeechRecognitionUsageDescription: "Fonotinta schreibt Ihre Aufnahmen mit der Spracherkennung dieses iPhones ab. Nichts wird übertragen."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

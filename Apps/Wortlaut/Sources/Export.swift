@@ -104,7 +104,7 @@ enum Exporter {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: " -_"))
         let cleaned = String(title.unicodeScalars.map { allowed.contains($0) ? Character($0) : "-" })
             .trimmingCharacters(in: .whitespaces)
-        return cleaned.isEmpty ? "Wortlaut" : String(cleaned.prefix(60))
+        return cleaned.isEmpty ? "Fonotinta" : String(cleaned.prefix(60))
     }
 
     private static func write(_ data: Data, to url: URL) -> URL? {
