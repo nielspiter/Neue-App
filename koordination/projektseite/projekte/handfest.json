@@ -633,6 +633,14 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Testversion 1.0.0 (11) auf TestFlight",
+   "art": "Testversion",
+   "version": "1.0.0 (11)",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49963356309",
+   "beschreibung": "Neu: Abschlag frei wählbar (10–50 %)."
+  },
+  {
    "titel": "Testversion 1.0.0 (10) auf TestFlight",
    "art": "Testversion",
    "version": "1.0.0 (10)",
@@ -816,6 +824,10 @@
  "verlauf": [
   {
    "datum": "2026-12-17",
+   "text": "Abschlag frei wählbar; Testversion 1.0.0 (11)."
+  },
+  {
+   "datum": "2026-12-17",
    "text": "Rechnung stornieren; Testversion 1.0.0 (10)."
   },
   {
@@ -899,7 +911,7 @@
   "Apps/Handfest/UEBERGABE.md",
   "koordination/entscheidungen/handfest.md"
  ],
- "aktualisiert": "2026-12-17T02:05:00Z",
+ "aktualisiert": "2026-12-17T03:05:00Z",
  "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
  "besitzer": {
   "konto": "Konto 1",
