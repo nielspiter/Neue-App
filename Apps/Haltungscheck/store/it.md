@@ -34,13 +34,13 @@ Setfolio è un diario di allenamento per i pesi, senza personal trainer e senza 
 SEGNA IL TUO ALLENAMENTO
 • Avvia un allenamento vuoto con un tocco o apri una routine.
 • Per ogni serie: valori dell’ultima volta, kg, ripetizioni, spunta. Un tocco sui valori precedenti li riprende.
-• Il timer di recupero parte quando spunti una serie, ±15 secondi, con notifica se vuoi.
+• Il timer di recupero parte quando spunti una serie, ±15 secondi, con notifica se vuoi; il recupero si imposta per esercizio.
 • «Aumentare?»: se l’ultima volta hai completato tutte le serie, Setfolio propone un po’ di più e ti dice perché.
 
 ROUTINE ED ESERCIZI
 • Le tue routine, ordinate in cartelle.
 • 6 programmi per principianti, ad es. total body, a casa senza attrezzi o circuito alle macchine.
-• 120 esercizi con ricerca e filtro per gruppo muscolare, più i tuoi esercizi.
+• 120 esercizi con ricerca e filtri per gruppo muscolare e attrezzo, una breve guida per ognuno, più i tuoi esercizi.
 
 PROGRESSI
 • Cronologia di tutti gli allenamenti con serie di settimane e calendario.
@@ -52,6 +52,7 @@ CONTROLLA LA TECNICA
 La pagina di ogni esercizio ha la scheda «Tecnica» per squat, stacco da terra, piegamenti, plank sugli avambracci, affondi e lento avanti:
 • Controllo video: l’iPhone stima gli angoli delle articolazioni durante il movimento e conta le ripetizioni. Il video viene analizzato solo sul tuo iPhone. Sempre gratis.
 • Vedi quali angoli stimati sono fuori dalla zona obiettivo e salvi il risultato nella tua cronologia della tecnica.
+• Limite: il video mostra solo angoli da un punto di vista. Non riconosce una schiena curva né le ginocchia che cedono verso l’interno.
 
 PRIVACY
 Nessun account. Diario, cronologia e video restano sul tuo iPhone. L’app non invia foto né video. Niente pubblicità, niente tracciamento. Elimini tutti i dati in Io → Impostazioni.
@@ -77,4 +78,4 @@ Prima versione di Setfolio: segna gli allenamenti in fretta con i valori precede
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 26/30 · Untertitel 30/30 · Werbetext 156/170 · Schlüsselwörter 95/100 Zeichen (95 Bytes UTF-8) · Beschreibung 2828/4000 · Neu in 1.0 247/4000
+Name 26/30 · Untertitel 30/30 · Werbetext 156/170 · Schlüsselwörter 95/100 Zeichen (95 Bytes UTF-8) · Beschreibung 3041/4000 · Neu in 1.0 247/4000

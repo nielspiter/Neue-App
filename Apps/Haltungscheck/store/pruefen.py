@@ -23,14 +23,14 @@ TRAINING EINTRAGEN
 • Leeres Training mit einem Tipp starten oder eine Routine öffnen.
 • Je Satz: Vorwert vom letzten Mal, kg, Wiederholungen, Haken. Ein Tipp auf den Vorwert übernimmt ihn.
 • Satz-Arten: Aufwärmen, normal, Drop-Satz, bis zum Versagen.
-• Die Pausen-Uhr startet nach dem Haken, ±15 Sekunden, auf Wunsch mit Mitteilung.
+• Die Pausen-Uhr startet nach dem Haken, ±15 Sekunden, auf Wunsch mit Mitteilung; die Pausenzeit stellst du je Übung ein.
 • „Steigern?“: Hast du letztes Mal alle Sätze geschafft, schlägt Setfolio etwas mehr vor und nennt den Grund.
 • Ein laufendes Training bleibt erhalten, auch wenn du die App schließt.
 
 ROUTINEN UND ÜBUNGEN
 • Eigene Routinen, sortiert in Ordnern.
 • 6 Einsteiger-Pläne, z. B. Ganzkörper, zu Hause ohne Geräte oder Geräte-Zirkel.
-• 120 Übungen mit Suche und Filter nach Muskelgruppe, dazu eigene Übungen.
+• 120 Übungen mit Suche und Filter nach Muskelgruppe und Gerät, je Übung eine kurze Anleitung, dazu eigene Übungen.
 
 FORTSCHRITT
 • Verlauf aller Trainings mit Wochen-Serie und Kalender.
@@ -42,6 +42,7 @@ TECHNIK PRÜFEN
 Auf der Übungs-Seite gibt es den Reiter „Technik“ für Kniebeuge, Kreuzheben, Liegestütz, Unterarmstütz, Ausfallschritt und Schulterdrücken:
 • Video-Check: Das iPhone schätzt die Gelenkwinkel über die Bewegung und zählt Wiederholungen. Das Video wird nur auf dem iPhone ausgewertet. Immer gratis.
 • Du siehst, welche geschätzten Winkel außerhalb des Zielbereichs liegen, und speicherst das Ergebnis in deinem Technik-Verlauf.
+• Grenze: Das Video zeigt nur Winkel aus einem Blickwinkel. Einen runden Rücken oder einknickende Knie erkennt es nicht.
 
 DATENSCHUTZ
 Kein Konto. Tagebuch, Verlauf und Videos bleiben auf deinem iPhone. Die App überträgt keine Fotos oder Videos. Keine Werbung, kein Tracking. Alle Daten löschst du unter Ich → Einstellungen.
@@ -70,14 +71,14 @@ LOG YOUR WORKOUT
 • Start an empty workout with one tap or open a routine.
 • Each set: last time's numbers, kg, reps, check mark. Tap last time's numbers to copy them.
 • Set types: warm-up, normal, drop set, to failure.
-• The rest timer starts when you check off a set, ±15 seconds, with a notification if you like.
+• The rest timer starts when you check off a set, ±15 seconds, with a notification if you like; set the rest time per exercise.
 • "Go up?": if you hit every set last time, Setfolio suggests a little more and tells you why.
 • A workout in progress is kept, even if you close the app.
 
 ROUTINES AND EXERCISES
 • Your own routines, sorted into folders.
 • 6 beginner plans, e.g. full body, at home with no equipment, or a machine circuit.
-• 120 exercises with search and a muscle-group filter, plus your own exercises.
+• 120 exercises with search and filters for muscle group and equipment, a short how-to for each, plus your own exercises.
 
 PROGRESS
 • History of all workouts with weekly streak and calendar.
@@ -89,6 +90,7 @@ CHECK YOUR TECHNIQUE
 The exercise page has a "Technique" tab for squat, deadlift, push-up, forearm plank, lunge and overhead press:
 • Video check: your iPhone estimates joint angles across the movement and counts reps. The video is analysed only on your iPhone. Always free.
 • See which estimated angles fall outside the target range and save the result to your technique history.
+• Limit: the video only shows angles from one viewpoint. It cannot detect a rounded back or knees caving in.
 
 PRIVACY
 No account. Your log, history and videos stay on your iPhone. The app does not send any photos or videos. No ads, no tracking. Delete all data under Me → Settings.
@@ -117,14 +119,14 @@ NOTER TA SÉANCE
 • Lance une séance vide d’une touche ou ouvre une routine.
 • Pour chaque série : valeurs de la dernière fois, kg, répétitions, coche. Une touche sur les valeurs précédentes les reprend.
 • Types de série : échauffement, normale, série dégressive, jusqu’à l’échec.
-• Le minuteur de repos démarre quand tu coches une série, ±15 secondes, avec une notification si tu veux.
+• Le minuteur de repos démarre quand tu coches une série, ±15 secondes, avec une notification si tu veux ; le temps de repos se règle par exercice.
 • « Augmenter ? » : si tu as réussi toutes les séries la dernière fois, Setfolio propose un peu plus et explique pourquoi.
 • Une séance en cours est conservée, même si tu fermes l’app.
 
 ROUTINES ET EXERCICES
 • Tes propres routines, rangées dans des dossiers.
 • 6 programmes débutant, p. ex. full body, à la maison sans matériel ou circuit machines.
-• 120 exercices avec recherche et filtre par groupe musculaire, plus tes propres exercices.
+• 120 exercices avec recherche et filtres par groupe musculaire et par matériel, une courte explication pour chacun, plus tes propres exercices.
 
 PROGRÈS
 • Historique de toutes les séances avec série de semaines et calendrier.
@@ -136,6 +138,7 @@ VÉRIFIER TA TECHNIQUE
 La page d’un exercice a un onglet « Technique » pour le squat, le soulevé de terre, la pompe, la planche sur les avant-bras, la fente et le développé militaire :
 • Contrôle vidéo : l’iPhone estime les angles des articulations pendant le mouvement et compte les répétitions. La vidéo est analysée uniquement sur ton iPhone. Toujours gratuit.
 • Tu vois quels angles estimés sont hors de la zone cible et tu enregistres le résultat dans ton historique technique.
+• Limite : la vidéo ne montre que des angles depuis un seul point de vue. Elle ne détecte ni un dos rond ni des genoux qui rentrent vers l’intérieur.
 
 CONFIDENTIALITÉ
 Aucun compte. Ton carnet, ton historique et tes vidéos restent sur ton iPhone. L’app n’envoie aucune photo ni vidéo. Pas de publicité, pas de pistage. Tu supprimes toutes tes données dans Moi → Réglages.
@@ -164,14 +167,14 @@ APUNTA TU ENTRENO
 • Empieza un entreno vacío con un toque o abre una rutina.
 • En cada serie: valores de la última vez, kg, repeticiones, marca. Un toque en los valores anteriores los copia.
 • Tipos de serie: calentamiento, normal, drop set, al fallo.
-• El temporizador de descanso arranca al marcar una serie, ±15 segundos, con aviso si quieres.
+• El temporizador de descanso arranca al marcar una serie, ±15 segundos, con aviso si quieres; el descanso se ajusta por ejercicio.
 • «¿Subir?»: si la última vez completaste todas las series, Setfolio propone un poco más y te dice por qué.
 • Un entreno en curso se conserva aunque cierres la app.
 
 RUTINAS Y EJERCICIOS
 • Tus propias rutinas, ordenadas en carpetas.
 • 6 planes para principiantes, p. ej. cuerpo completo, en casa sin material o circuito de máquinas.
-• 120 ejercicios con búsqueda y filtro por grupo muscular, además de tus propios ejercicios.
+• 120 ejercicios con búsqueda y filtros por grupo muscular y material, una breve guía para cada uno, además de tus propios ejercicios.
 
 PROGRESO
 • Historial de todos los entrenos con racha semanal y calendario.
@@ -183,6 +186,7 @@ REVISA TU TÉCNICA
 La página de cada ejercicio tiene la pestaña «Técnica» para sentadilla, peso muerto, flexión, plancha de antebrazos, zancada y press militar:
 • Revisión por vídeo: el iPhone estima los ángulos de las articulaciones durante el movimiento y cuenta las repeticiones. El vídeo se analiza solo en tu iPhone. Siempre gratis.
 • Ves qué ángulos estimados quedan fuera de la zona objetivo y guardas el resultado en tu historial de técnica.
+• Límite: el vídeo solo muestra ángulos desde un punto de vista. No detecta la espalda redondeada ni las rodillas que se van hacia dentro.
 
 PRIVACIDAD
 Sin cuenta. Tu diario, tu historial y tus vídeos se quedan en tu iPhone. La app no envía fotos ni vídeos. Sin anuncios, sin rastreo. Borras todos tus datos en Yo → Ajustes.
@@ -211,14 +215,14 @@ SEGNA IL TUO ALLENAMENTO
 • Avvia un allenamento vuoto con un tocco o apri una routine.
 • Per ogni serie: valori dell’ultima volta, kg, ripetizioni, spunta. Un tocco sui valori precedenti li riprende.
 • Tipi di serie: riscaldamento, normale, drop set, a cedimento.
-• Il timer di recupero parte quando spunti una serie, ±15 secondi, con notifica se vuoi.
+• Il timer di recupero parte quando spunti una serie, ±15 secondi, con notifica se vuoi; il recupero si imposta per esercizio.
 • «Aumentare?»: se l’ultima volta hai completato tutte le serie, Setfolio propone un po’ di più e ti dice perché.
 • Un allenamento in corso resta salvato anche se chiudi l’app.
 
 ROUTINE ED ESERCIZI
 • Le tue routine, ordinate in cartelle.
 • 6 programmi per principianti, ad es. total body, a casa senza attrezzi o circuito alle macchine.
-• 120 esercizi con ricerca e filtro per gruppo muscolare, più i tuoi esercizi.
+• 120 esercizi con ricerca e filtri per gruppo muscolare e attrezzo, una breve guida per ognuno, più i tuoi esercizi.
 
 PROGRESSI
 • Cronologia di tutti gli allenamenti con serie di settimane e calendario.
@@ -230,6 +234,7 @@ CONTROLLA LA TECNICA
 La pagina di ogni esercizio ha la scheda «Tecnica» per squat, stacco da terra, piegamenti, plank sugli avambracci, affondi e lento avanti:
 • Controllo video: l’iPhone stima gli angoli delle articolazioni durante il movimento e conta le ripetizioni. Il video viene analizzato solo sul tuo iPhone. Sempre gratis.
 • Vedi quali angoli stimati sono fuori dalla zona obiettivo e salvi il risultato nella tua cronologia della tecnica.
+• Limite: il video mostra solo angoli da un punto di vista. Non riconosce una schiena curva né le ginocchia che cedono verso l’interno.
 
 PRIVACY
 Nessun account. Diario, cronologia e video restano sul tuo iPhone. L’app non invia foto né video. Niente pubblicità, niente tracciamento. Elimini tutti i dati in Io → Impostazioni.
@@ -258,14 +263,14 @@ REGISTA O TEU TREINO
 • Começa um treino vazio com um toque ou abre uma rotina.
 • Em cada série: valores da última vez, kg, repetições, visto. Um toque nos valores anteriores copia-os.
 • Tipos de série: aquecimento, normal, drop set, até à falha.
-• O temporizador de descanso arranca quando marcas uma série, ±15 segundos, com notificação se quiseres.
+• O temporizador de descanso arranca quando marcas uma série, ±15 segundos, com notificação se quiseres; o tempo de descanso define-se por exercício.
 • «Subir?»: se da última vez completaste todas as séries, o Setfolio sugere um pouco mais e diz porquê.
 • Um treino em curso fica guardado, mesmo que feches a app.
 
 ROTINAS E EXERCÍCIOS
 • As tuas rotinas, organizadas em pastas.
 • 6 planos para principiantes, p. ex. corpo inteiro, em casa sem equipamento ou circuito de máquinas.
-• 120 exercícios com pesquisa e filtro por grupo muscular, e ainda os teus próprios exercícios.
+• 120 exercícios com pesquisa e filtros por grupo muscular e equipamento, um guia curto para cada um, e ainda os teus próprios exercícios.
 
 PROGRESSO
 • Histórico de todos os treinos com sequência semanal e calendário.
@@ -277,6 +282,7 @@ VERIFICA A TUA TÉCNICA
 A página de cada exercício tem o separador «Técnica» para agachamento, peso morto, flexões, prancha de antebraços, afundos e press militar:
 • Verificação por vídeo: o iPhone estima os ângulos das articulações ao longo do movimento e conta as repetições. O vídeo é analisado apenas no teu iPhone. Sempre grátis.
 • Vês que ângulos estimados ficam fora da zona-alvo e guardas o resultado no teu histórico de técnica.
+• Limite: o vídeo só mostra ângulos de um ponto de vista. Não deteta costas arredondadas nem joelhos a fugir para dentro.
 
 PRIVACIDADE
 Sem conta. O teu diário, o histórico e os vídeos ficam no teu iPhone. A app não envia fotos nem vídeos. Sem anúncios, sem rastreio. Apagas todos os dados em Eu → Definições.
@@ -305,14 +311,14 @@ JE WORKOUT NOTEREN
 • Start een lege workout met één tik of open een routine.
 • Per set: waarden van vorige keer, kg, herhalingen, vinkje. Tik op de vorige waarden om ze over te nemen.
 • Soorten sets: warming-up, normaal, dropset, tot falen.
-• De rusttimer start zodra je een set afvinkt, ±15 seconden, met een melding als je wilt.
+• De rusttimer start zodra je een set afvinkt, ±15 seconden, met een melding als je wilt; de rusttijd stel je per oefening in.
 • ‘Omhoog?’: haalde je vorige keer alle sets, dan stelt Setfolio iets meer voor en zegt waarom.
 • Een lopende workout blijft bewaard, ook als je de app sluit.
 
 ROUTINES EN OEFENINGEN
 • Je eigen routines, geordend in mappen.
 • 6 schema’s voor beginners, bijv. full body, thuis zonder materiaal of een machinecircuit.
-• 120 oefeningen met zoeken en een filter op spiergroep, plus je eigen oefeningen.
+• 120 oefeningen met zoeken en filters op spiergroep en materiaal, een korte uitleg per oefening, plus je eigen oefeningen.
 
 VOORTGANG
 • Geschiedenis van alle workouts met weekreeks en kalender.
@@ -324,6 +330,7 @@ JE TECHNIEK CONTROLEREN
 De pagina van een oefening heeft een tabblad ‘Techniek’ voor squat, deadlift, push-up, onderarmplank, lunge en overhead press:
 • Videocheck: je iPhone schat de gewrichtshoeken tijdens de beweging en telt herhalingen. De video wordt alleen op je iPhone geanalyseerd. Altijd gratis.
 • Je ziet welke geschatte hoeken buiten het doelbereik liggen en bewaart het resultaat in je techniekgeschiedenis.
+• Grens: de video toont alleen hoeken vanuit één kijkhoek. Een ronde rug of naar binnen knikkende knieën herkent hij niet.
 
 PRIVACY
 Geen account. Je logboek, geschiedenis en video’s blijven op je iPhone. De app verstuurt geen foto’s of video’s. Geen advertenties, geen tracking. Alle gegevens wis je via Ik → Instellingen.
@@ -352,14 +359,14 @@ ZAPISZ TRENING
 • Zacznij pusty trening jednym dotknięciem albo otwórz rutynę.
 • W każdej serii: wynik z ostatniego razu, kg, powtórzenia, odhaczenie. Dotknięcie poprzedniego wyniku go przepisuje.
 • Rodzaje serii: rozgrzewka, normalna, drop set, do upadku.
-• Minutnik przerwy startuje po odhaczeniu serii, ±15 sekund, z powiadomieniem, jeśli chcesz.
+• Minutnik przerwy startuje po odhaczeniu serii, ±15 sekund, z powiadomieniem, jeśli chcesz; czas przerwy ustawiasz dla każdego ćwiczenia.
 • „Więcej?”: jeśli ostatnio zaliczyłeś wszystkie serie, Setfolio proponuje trochę więcej i mówi dlaczego.
 • Trwający trening zostaje zapisany, nawet gdy zamkniesz aplikację.
 
 RUTYNY I ĆWICZENIA
 • Własne rutyny, uporządkowane w folderach.
 • 6 planów dla początkujących, np. całe ciało, w domu bez sprzętu albo obwód na maszynach.
-• 120 ćwiczeń z wyszukiwaniem i filtrem grup mięśni, do tego własne ćwiczenia.
+• 120 ćwiczeń z wyszukiwaniem i filtrami grup mięśni i sprzętu, krótka instrukcja do każdego, do tego własne ćwiczenia.
 
 POSTĘPY
 • Historia wszystkich treningów z serią tygodni i kalendarzem.
@@ -371,6 +378,7 @@ SPRAWDŹ TECHNIKĘ
 Strona ćwiczenia ma kartę „Technika” dla przysiadu, martwego ciągu, pompki, deski na przedramionach, wykroku i wyciskania nad głowę:
 • Sprawdzenie z wideo: iPhone szacuje kąty w stawach w trakcie ruchu i liczy powtórzenia. Wideo jest analizowane tylko na Twoim iPhonie. Zawsze za darmo.
 • Widzisz, które szacowane kąty są poza zakresem docelowym, i zapisujesz wynik w historii techniki.
+• Ograniczenie: wideo pokazuje tylko kąty z jednej perspektywy. Nie rozpozna zaokrąglonych pleców ani kolan uciekających do środka.
 
 PRYWATNOŚĆ
 Bez konta. Dziennik, historia i filmy zostają na Twoim iPhonie. Aplikacja nie wysyła zdjęć ani filmów. Bez reklam, bez śledzenia. Wszystkie dane usuniesz w Ja → Ustawienia.

@@ -34,13 +34,13 @@ Setfolio is een trainingslogboek voor krachttraining, zonder trainer en zonder a
 JE WORKOUT NOTEREN
 • Start een lege workout met één tik of open een routine.
 • Per set: waarden van vorige keer, kg, herhalingen, vinkje. Tik op de vorige waarden om ze over te nemen.
-• De rusttimer start zodra je een set afvinkt, ±15 seconden, met een melding als je wilt.
+• De rusttimer start zodra je een set afvinkt, ±15 seconden, met een melding als je wilt; de rusttijd stel je per oefening in.
 • ‘Omhoog?’: haalde je vorige keer alle sets, dan stelt Setfolio iets meer voor en zegt waarom.
 
 ROUTINES EN OEFENINGEN
 • Je eigen routines, geordend in mappen.
 • 6 schema’s voor beginners, bijv. full body, thuis zonder materiaal of een machinecircuit.
-• 120 oefeningen met zoeken en een filter op spiergroep, plus je eigen oefeningen.
+• 120 oefeningen met zoeken en filters op spiergroep en materiaal, een korte uitleg per oefening, plus je eigen oefeningen.
 
 VOORTGANG
 • Geschiedenis van alle workouts met weekreeks en kalender.
@@ -52,6 +52,7 @@ JE TECHNIEK CONTROLEREN
 De pagina van een oefening heeft een tabblad ‘Techniek’ voor squat, deadlift, push-up, onderarmplank, lunge en overhead press:
 • Videocheck: je iPhone schat de gewrichtshoeken tijdens de beweging en telt herhalingen. De video wordt alleen op je iPhone geanalyseerd. Altijd gratis.
 • Je ziet welke geschatte hoeken buiten het doelbereik liggen en bewaart het resultaat in je techniekgeschiedenis.
+• Grens: de video toont alleen hoeken vanuit één kijkhoek. Een ronde rug of naar binnen knikkende knieën herkent hij niet.
 
 PRIVACY
 Geen account. Je logboek, geschiedenis en video’s blijven op je iPhone. De app verstuurt geen foto’s of video’s. Geen advertenties, geen tracking. Alle gegevens wis je via Ik → Instellingen.
@@ -77,4 +78,4 @@ De eerste versie van Setfolio: snel workouts noteren met de waarden van vorige k
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 27/30 · Untertitel 29/30 · Werbetext 166/170 · Schlüsselwörter 97/100 Zeichen (97 Bytes UTF-8) · Beschreibung 2730/4000 · Neu in 1.0 221/4000
+Name 27/30 · Untertitel 29/30 · Werbetext 166/170 · Schlüsselwörter 97/100 Zeichen (97 Bytes UTF-8) · Beschreibung 2931/4000 · Neu in 1.0 221/4000

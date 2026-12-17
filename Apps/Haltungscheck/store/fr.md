@@ -34,13 +34,13 @@ Setfolio est un carnet d’entraînement pour la musculation, sans coach et sans
 NOTER TA SÉANCE
 • Lance une séance vide d’une touche ou ouvre une routine.
 • Pour chaque série : valeurs de la dernière fois, kg, répétitions, coche. Une touche sur les valeurs précédentes les reprend.
-• Le minuteur de repos démarre quand tu coches une série, ±15 secondes, avec une notification si tu veux.
+• Le minuteur de repos démarre quand tu coches une série, ±15 secondes, avec une notification si tu veux ; le temps de repos se règle par exercice.
 • « Augmenter ? » : si tu as réussi toutes les séries la dernière fois, Setfolio propose un peu plus et explique pourquoi.
 
 ROUTINES ET EXERCICES
 • Tes propres routines, rangées dans des dossiers.
 • 6 programmes débutant, p. ex. full body, à la maison sans matériel ou circuit machines.
-• 120 exercices avec recherche et filtre par groupe musculaire, plus tes propres exercices.
+• 120 exercices avec recherche et filtres par groupe musculaire et par matériel, une courte explication pour chacun, plus tes propres exercices.
 
 PROGRÈS
 • Historique de toutes les séances avec série de semaines et calendrier.
@@ -52,6 +52,7 @@ VÉRIFIER TA TECHNIQUE
 La page d’un exercice a un onglet « Technique » pour le squat, le soulevé de terre, la pompe, la planche sur les avant-bras, la fente et le développé militaire :
 • Contrôle vidéo : l’iPhone estime les angles des articulations pendant le mouvement et compte les répétitions. La vidéo est analysée uniquement sur ton iPhone. Toujours gratuit.
 • Tu vois quels angles estimés sont hors de la zone cible et tu enregistres le résultat dans ton historique technique.
+• Limite : la vidéo ne montre que des angles depuis un seul point de vue. Elle ne détecte ni un dos rond ni des genoux qui rentrent vers l’intérieur.
 
 CONFIDENTIALITÉ
 Aucun compte. Ton carnet, ton historique et tes vidéos restent sur ton iPhone. L’app n’envoie aucune photo ni vidéo. Pas de publicité, pas de pistage. Tu supprimes toutes tes données dans Moi → Réglages.
@@ -77,4 +78,4 @@ Première version de Setfolio : noter ses séances rapidement avec valeurs préc
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 26/30 · Untertitel 24/30 · Werbetext 159/170 · Schlüsselwörter 95/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2977/4000 · Neu in 1.0 243/4000
+Name 26/30 · Untertitel 24/30 · Werbetext 159/170 · Schlüsselwörter 95/100 Zeichen (98 Bytes UTF-8) · Beschreibung 3222/4000 · Neu in 1.0 243/4000

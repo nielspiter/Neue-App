@@ -1,6 +1,6 @@
 # Soll-Konzept: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck; Name entschieden 15.12., vorher „Satzbuch“)
 
-Stand: 16.12.2026 · Messlatte-Fassung: 3.2 · Code-Stand: Grundstil „Bogen“ gebaut (Zweig `claude/training-leitbild`) · Punktzahl: Selbstbewertung 76,0 / streng 66,7 (vorläufig, `FREIGABE.md`) ·
+Stand: 17.12.2026 · Messlatte-Fassung: 3.2 · Code-Stand: Grundstil „Bogen“ gebaut (Zweig `claude/training-leitbild`) · Punktzahl: Selbstbewertung 76,0, streng gleich (vorläufig, `FREIGABE.md`) ·
 Vermerk: Vorsprung ungeprüft. Neuer Zuschnitt nach `LEITBILD.md` Abschnitt 3 (Leitbild Hevy, Abgleich Strong): **Tagebuch zuerst,
 Technik-Prüfung als Baustein.** Entwürfe und Rangliste: `entwuerfe/README.md`, Seite https://claude.ai/artifact/CbAohDaUwkWM67G826LVea.
 
@@ -158,12 +158,12 @@ genau wie im Datenblatt von `APP.md` (Anhang unten, Abschnitt „Datenblatt“).
 
 ## 9. Punktzahl
 
-Selbstbewertung 16.12.2026, zweite Runde, am Code-Stand `6a918a2f` (`FREIGABE.md`): **76,0** mit Fotos (ältere Fotos zählen,
-wenn sich der Bildschirm seitdem nicht geändert hat), **66,7** streng (nur die Fotos aus `554df277`). Teil A 27,0 / 24,0,
-Teil B3 15,0 / 10,0, eigenes Soll 34,0 / 32,7. Erste Runde (`60f08ea1`): 75,6 / 56,7.
+Selbstbewertung 17.12.2026, dritte Runde, am Code-Stand `ac06d049` mit dem vollständigen Fotolauf `a3dd2839`
+(`FREIGABE.md`): **76,0**, streng gleich (alle Fotos am aktuellen Stand). Teil A 27,0, Teil B3 15,0, eigenes Soll 34,0.
+Zweite Runde (`6a918a2f`): 76,0 / streng 66,7; erste Runde (`60f08ea1`): 75,6 / 56,7.
 Vorläufig, bis zur unabhängigen Gegenprüfung. Nicht freigabereif (Gründe und Blocker in `FREIGABE.md` Abschnitt 5).
-Danach (nicht committet, noch nicht neu bewertet): Video-Weg ohne Entwarnung und ohne „Sicher gesehen“, Grenze der
-Video-Prüfung immer sichtbar (A12), `PrivacyInfo.xcprivacy` für 1.0 ohne erfasste Daten (A17).
+Die Video-Ehrlichkeit (A12), `PrivacyInfo` 1.0 (A17) und die neuen Funktionen aus 6b sind im Code und in Tests belegt,
+aber noch auf keinem Foto; mit den fehlenden Belegfotos wären etwa 88 erreichbar.
 
 ## 10. Tipps je Kernaufgabe (Soll)
 

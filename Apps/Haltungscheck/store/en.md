@@ -34,13 +34,13 @@ Setfolio is a training log for strength training, without a coach and without an
 LOG YOUR WORKOUT
 • Start an empty workout with one tap or open a routine.
 • Each set: last time's numbers, kg, reps, check mark. Tap last time's numbers to copy them.
-• The rest timer starts when you check off a set, ±15 seconds, with a notification if you like.
+• The rest timer starts when you check off a set, ±15 seconds, with a notification if you like; set the rest time per exercise.
 • "Go up?": if you hit every set last time, Setfolio suggests a little more and tells you why.
 
 ROUTINES AND EXERCISES
 • Your own routines, sorted into folders.
 • 6 beginner plans, e.g. full body, at home with no equipment, or a machine circuit.
-• 120 exercises with search and a muscle-group filter, plus your own exercises.
+• 120 exercises with search and filters for muscle group and equipment, a short how-to for each, plus your own exercises.
 
 PROGRESS
 • History of all workouts with weekly streak and calendar.
@@ -52,6 +52,7 @@ CHECK YOUR TECHNIQUE
 The exercise page has a "Technique" tab for squat, deadlift, push-up, forearm plank, lunge and overhead press:
 • Video check: your iPhone estimates joint angles across the movement and counts reps. The video is analysed only on your iPhone. Always free.
 • See which estimated angles fall outside the target range and save the result to your technique history.
+• Limit: the video only shows angles from one viewpoint. It cannot detect a rounded back or knees caving in.
 
 PRIVACY
 No account. Your log, history and videos stay on your iPhone. The app does not send any photos or videos. No ads, no tracking. Delete all data under Me → Settings.
@@ -77,4 +78,4 @@ The first version of Setfolio: fast workout logging with last time's numbers and
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 22/30 · Untertitel 29/30 · Werbetext 133/170 · Schlüsselwörter 98/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2532/4000 · Neu in 1.0 214/4000
+Name 22/30 · Untertitel 29/30 · Werbetext 133/170 · Schlüsselwörter 98/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2715/4000 · Neu in 1.0 214/4000

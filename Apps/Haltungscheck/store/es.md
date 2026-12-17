@@ -34,13 +34,13 @@ Setfolio es un diario de entrenamiento de fuerza, sin entrenador y sin cuenta. A
 APUNTA TU ENTRENO
 • Empieza un entreno vacío con un toque o abre una rutina.
 • En cada serie: valores de la última vez, kg, repeticiones, marca. Un toque en los valores anteriores los copia.
-• El temporizador de descanso arranca al marcar una serie, ±15 segundos, con aviso si quieres.
+• El temporizador de descanso arranca al marcar una serie, ±15 segundos, con aviso si quieres; el descanso se ajusta por ejercicio.
 • «¿Subir?»: si la última vez completaste todas las series, Setfolio propone un poco más y te dice por qué.
 
 RUTINAS Y EJERCICIOS
 • Tus propias rutinas, ordenadas en carpetas.
 • 6 planes para principiantes, p. ej. cuerpo completo, en casa sin material o circuito de máquinas.
-• 120 ejercicios con búsqueda y filtro por grupo muscular, además de tus propios ejercicios.
+• 120 ejercicios con búsqueda y filtros por grupo muscular y material, una breve guía para cada uno, además de tus propios ejercicios.
 
 PROGRESO
 • Historial de todos los entrenos con racha semanal y calendario.
@@ -52,6 +52,7 @@ REVISA TU TÉCNICA
 La página de cada ejercicio tiene la pestaña «Técnica» para sentadilla, peso muerto, flexión, plancha de antebrazos, zancada y press militar:
 • Revisión por vídeo: el iPhone estima los ángulos de las articulaciones durante el movimiento y cuenta las repeticiones. El vídeo se analiza solo en tu iPhone. Siempre gratis.
 • Ves qué ángulos estimados quedan fuera de la zona objetivo y guardas el resultado en tu historial de técnica.
+• Límite: el vídeo solo muestra ángulos desde un punto de vista. No detecta la espalda redondeada ni las rodillas que se van hacia dentro.
 
 PRIVACIDAD
 Sin cuenta. Tu diario, tu historial y tus vídeos se quedan en tu iPhone. La app no envía fotos ni vídeos. Sin anuncios, sin rastreo. Borras todos tus datos en Yo → Ajustes.
@@ -77,4 +78,4 @@ Primera versión de Setfolio: apunta tus entrenos rápido con los valores anteri
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 24/30 · Untertitel 28/30 · Werbetext 165/170 · Schlüsselwörter 96/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2762/4000 · Neu in 1.0 254/4000
+Name 24/30 · Untertitel 28/30 · Werbetext 165/170 · Schlüsselwörter 96/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2980/4000 · Neu in 1.0 254/4000
