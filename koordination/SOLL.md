@@ -905,3 +905,6 @@ hauptsächlich vom Zugang 1.“
 - Konto 1 (erledigt 15.12. 15:30): alle Wecker aus; die Steuerrunde ist einmalig auf Mi 16.12. 11:00 gestellt und startet dann alles wieder (Hauptarbeit Konto 1).
 - Konto 2: eigene Wecker bis Mi 11:00 abschalten (update_trigger enabled=false) und ab Mi 11:00 nur noch unterstützend arbeiten (Wecker der Apps, deren Besitzer
   Konto 2 bleibt, wieder ein; sonst Übergabe an Konto 1).
+
+### Nachtrag 17.12.2026 – Durcharbeiten bis TestFlight
+Siehe koordination/ENTSCHEIDUNGSWEG.md (gilt vor älteren Nachträgen, die eine Antwort des Inhabers abwarten).

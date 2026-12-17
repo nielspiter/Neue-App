@@ -1,4 +1,7 @@
 # Aufträge der Steuerung an alle Chats (beide Konten)
+## 2026-12-17 Inhaber: DURCHARBEITEN BIS TESTFLIGHT (gilt für alle Projekte, sofort)
+Lies koordination/ENTSCHEIDUNGSWEG.md. Kurz: Alle offenen Fragen selbst beantworten, Empfehlung umsetzen (Design wie sonstiges), ohne Rückfrage bis fertig zur Veröffentlichung arbeiten, dann ungefragt nach TestFlight hochladen und die App vorstellen. Jede Entscheidung mit Alternativen und Begründung in koordination/entscheidungen/<id>.md und sichtbar auf der Projektseite. Geld, Verträge, App-Store-Einreichung, Schlüssel: nur notieren in koordination/FUER_NIELS_AM_ENDE.md.
+
 ## 2026-12-17 Inhaber: Astra-Ausfall ignorieren
 Niels: „Mit den Aufgaben weiterarbeiten und ignorieren, dass Astra nicht läuft. Das spielt keine Rolle.“ → Kein Chat wartet auf Astra. Entwürfe, Namen, Logos und Abstimmungen macht Claude allein (Blindprüfung durch einen Claude-Unteragenten statt Astra), Platz 1 wird gebaut. Astra-Aufträge nur noch nebenbei in anfrage.txt eintragen, nicht darauf warten.
 

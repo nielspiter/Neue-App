@@ -52,3 +52,9 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 
 ## Maximale Funktionalität (17.12.2026, gilt für alle Apps und Gehirne)
 - Jede Funktion für einen UND für viele (mehrere Einträge, Anzeigen, Börsen, Patienten, Praxen …), umfangreiche kombinierbare Filter (Vorbild Flugsuche), Detail ↔ Übersicht mit einem Klick, Sammelhandlungen auf die Auswahl, schnell zur Info, Rechenweg/Fehlerschutz sichtbar, Ergebnis direkt weitergeben. Nicht mehr Funktionen als sinnvoll, erste Seite schlicht; Außenwirkung nur mit Freigabe. Volltext: Repo apotheken-gehirn, `docs/GRUNDSATZ_MAXIMALE_FUNKTIONALITAET.md`. Vor jeder neuen App mit der Innovations-Checkliste zusammen prüfen.
+
+## Durcharbeiten bis TestFlight (17.12.2026, alle Projekte)
+- Offene Fragen (Design und sonstige, auch kritische) selbst beantworten und die Empfehlung umsetzen; nicht fragen, bis zum Ende durcharbeiten.
+- Ende = alles fertig bis kurz vor Veröffentlichung, ungefragt Upload nach TestFlight, App vorstellen. TestFlight ist damit freigegeben; App-Store-Einreichung, Geld, Verträge, Schlüssel bleiben bei Niels (gebündelt in koordination/FUER_NIELS_AM_ENDE.md).
+- Entscheidungsweg je Projekt nachvollziehbar: welche Frage, welche Alternativen (mit Bildern), was gewählt, warum (koordination/entscheidungen/<id>.md, Projektseite). Niels ändert später gezielt.
+- Einzelheiten: koordination/ENTSCHEIDUNGSWEG.md
