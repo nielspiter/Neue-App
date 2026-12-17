@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<!-- CookTab App-Symbol: C mit Reiter (Safran #F59614). Hintergrund vollflaechig, iOS rundet selbst. -->
+<rect width="1024" height="1024" fill="#F6F7F9"/>
+<path d="M 634.4 274.5 A 280 280 0 1 0 634.4 749.5" fill="none" stroke="#111111" stroke-width="156" stroke-linecap="round"/>
+<rect x="612" y="434" width="284" height="156" rx="78" fill="#F59614"/>
+</svg>
