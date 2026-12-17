@@ -54,6 +54,22 @@ struct LogView: View {
                         }
                     } label: { Label(HuntingYear.title(startYear: year), systemImage: "calendar") }
                 }
+                // Runde 5, Nr. 3: Teilen oben in der Kopfzeile statt schwebender Knöpfe über der Liste.
+                ToolbarItem(placement: .topBarTrailing) {
+                    if !showSightings, !yearHarvests.isEmpty {
+                        Menu {
+                            ShareLink(item: shareText) { Label(T("log.share"), systemImage: "text.alignleft") }
+                            if core.purchases.hasAccess {
+                                ShareLink(item: Tally.csv(title: listTitle, lines: tally)) { Label(T("log.csv"), systemImage: "tablecells") }
+                            } else {
+                                Button { core.isPaywallPresented = true } label: { Label(T("log.csv"), systemImage: "lock") }
+                            }
+                        } label: {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                        .accessibilityLabel(T("log.share"))
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button(T("log.allSpecies")) { filter = nil }
@@ -62,9 +78,6 @@ struct LogView: View {
                         }
                     } label: { Label(filter?.title ?? T("log.allSpecies"), systemImage: "line.3.horizontal.decrease.circle") }
                 }
-            }
-            .safeAreaInset(edge: .bottom) {
-                if !showSightings, !yearHarvests.isEmpty { shareBar }
             }
             .sheet(item: $editingHarvest) { h in HarvestForm(start: nil, facilityID: nil, editing: h) }
         }
@@ -225,29 +238,6 @@ struct LogView: View {
         lines.append(T("log.share.total", yearHarvests.count))
         lines.append(T("log.share.note"))
         return lines.joined(separator: "\n")
-    }
-
-    private var shareBar: some View {
-        HStack(spacing: PremiumMetrics.tight) {
-            ShareLink(item: shareText) {
-                Label(T("log.share"), systemImage: "square.and.arrow.up").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.primary)
-            if core.purchases.hasAccess {
-                ShareLink(item: Tally.csv(title: listTitle, lines: tally)) { Text(T("log.csv")).lineLimit(1) }
-                    .buttonStyle(.secondary)
-                    .fixedSize()
-            } else {
-                Button { core.isPaywallPresented = true } label: { Label(T("log.csv"), systemImage: "lock").lineLimit(1) }
-                    .buttonStyle(.secondary)
-                    .fixedSize()
-            }
-        }
-        .padding(.horizontal, PremiumMetrics.outer)
-        .padding(.top, PremiumMetrics.tight)
-        // Abstand nach unten, damit der runde Plus-Knopf der Menüleiste die Knöpfe nicht überdeckt (v5-Nachbau).
-        .padding(.bottom, PremiumMetrics.tight + 22)
-        .background(.bar)
     }
 }
 
