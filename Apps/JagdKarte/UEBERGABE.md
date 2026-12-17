@@ -147,10 +147,14 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 - 17.12. ~07:30 Wien (Konto 1): Runde 4 begonnen – Wind-Scheibe mit N/O/S/W (Nr. 4), Abschuss: Stück in einem Schritt (`GameName.choices`, Nr. 1 Teil);
   **Prüflauf 49985763717 (89a36884) vollständig grün**. Offen Runde 4: Abschuss-Zusammenfassung Zeit/Sitz/Jagdart, Ich neu (Revier-Minikarte), Plus leiser, Kleinfehler.
 
+- 17.12. ~13:00 Wien (Konto 1): Runde 4 umgesetzt (Abschuss: Stück in einem Schritt + Zusammenfassung; Plus leiser; Ich Minikarte; Windscheibe N/O/S/W; „Heute ▾“),
+  v7-Nachbau, Nachbau-Fehler behoben (nicht kompiliert; heute 3 Läufe erreicht → Prüflauf morgen). **Blindtest Runde 4: 6/10, nicht bestanden**; Plan Runde 5
+  und Kern-Befund (Mittel-Plus, Großbuchstaben-Köpfe) in `entwuerfe/v7/blindtest.md`.
+
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
    der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
-0. **Blindtest Runde 4:** Plan in `entwuerfe/v6/blindtest.md` umsetzen (App), dann v7-Bilder (`v6/screens.js` anpassen) und erneut blind prüfen. (Alt: Plan in `entwuerfe/v4/blindtest.md` umsetzen (v5-Bilder + App), Astra-Ergebnis `frage-design-jagdkarte-v4-1.md` einarbeiten, erneut blind prüfen.
+0. **Prüflauf** (Stand nach Runde 4, morgen), dann **Runde 5** nach `entwuerfe/v7/blindtest.md` (Karte heller, Strecke-Teilen in Toolbar, Abschnittsköpfe ohne Großbuchstaben, Plus als Liste), v8-Bilder, Blindtest. (Alt: Plan in `entwuerfe/v4/blindtest.md` umsetzen (v5-Bilder + App), Astra-Ergebnis `frage-design-jagdkarte-v4-1.md` einarbeiten, erneut blind prüfen.
 0a. **Design-Standard 23:25 fertig umsetzen:** Karte (Wind-Kopf + Sitz-Ampel-Reihe als feine Karten), Abschuss, Strecke, Ich; App-Symbol = Hochsitz
    (Einigung) in Gelb/Schwarz (`icon_motif.py`); Entwurfs-Frage `fragen/jagdkarte-entwuerfe-v2.json` (vorab freigegeben) mit Bildern; Blindtest Standard §4
    (Unter-Agent + Astra); Abstand Aufbau-Variante (`capsule, solid`) mit `docs/VARIANTEN.md` prüfen; Umbenennen auf VentoMap.
