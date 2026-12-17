@@ -42,6 +42,21 @@ Stand 14.12.2026 ca. 23:50 Wien (Teil 2) · Zweig `claude/preisalarme-leitbild` 
 - 21:53 UTC: Astra Name Runde 1 da (PricePing belegt → aus; Prezilo frei). Runde 2 `frage-design-preiswacht-name-2` in anfrage.txt (cznay1) eingereiht.
   Entwurf-Auftrag `frage-design-preiswacht-entwurf-1` noch offen. Prüflauf 49390307278 weiter in der Mac-Schlange.
 
+## Erledigt in Teil 5 (15.12. ab 03:00 UTC)
+- Prüflauf 49442503403: „App bauen (Preiswacht)“ weiter queued (Mac-Schlange) → nicht verdrängt.
+- Astra Fassung 2 gerendert (entwuerfe/astra-v2/*.html, bilder/astra-*.png), blind gegen Claude-Platz-1 bewertet → entwuerfe/abstimmung.md.
+  Grundstil **Tiefenlot** (Astra + blind einig) eingebaut in LimitBell-Türkis #007C89 (Brand.swift Palette, Radius 16, Tinte #14243B, Gelb #F5C400).
+  Einig: Gekauft 4-b, Ich 5-a, Bezahlseite 6-a. Strittig Wache/Hinzufügen/Detail → Astra Runde 3 `frage-prio-design-preiswacht-entwurf-3` (cznay1, eingereiht; Lauf 49443493584 pending, nicht parallel starten).
+- Logo-Runde 3: Astras D „Schwellenklang“ blind 23/25 → Feinschliff `marke/logo/g-schwellenklang-final.svg` ist App-Symbol. TagMark in Brand.swift = Glocke (BellOutline).
+- Neu (nicht kompiliert!): `ZielSpalt` (Brand.swift, Canvas) in WatchListView-Zeilen und Treffer „Am Ziel“; Gekauft-Beträge neutral (Palette.ink).
+- Ehrliche Texte 8 Sprachen: paywall.b.background ohne „stündlich“, bought.total/back/hint (Erstattung nicht versprochen), add.photo.hint (prüfen, Ladenpreis per neuem Foto); STORE.md 8 Sprachen angepasst.
+
+## Nächste Schritte (Teil 6, falls nötig)
+1. Prüflauf 49442503403 prüfen. Grün → -leitbild (ab c3397f8b bis heute: LimitBell, Logo, Tiefenlot, ZielSpalt) in claude/preisalarme-leitbild-lauf mergen, Push OHNE [skip ci].
+   Fehler → auf -leitbild beheben. Unsichere Stellen: Brand.swift `switch` über Font.Weight, `.monospacedDigit()` auf Font.custom, chartXSelection, ZielSpalt-Canvas.
+2. Astra Runde 3 abholen (docs/qualitaet/gegenlesen/frage-prio-design-preiswacht-entwurf-3.md auf cznay1), Platz 1 für Wache/Hinzufügen/Detail einbauen, abstimmung.md + Frage preisalarme-entwuerfe-v2.json nachziehen.
+3. Bei grünem Lauf: TestFlight (testflight.yml), Bildschirmfotos, STORE.md gegenlesen lassen (Aufgabe 21).
+
 ## Erledigt in Teil 4 (14.12. ab 22:55 UTC)
 - Prüflauf 49390307278 weiter queued (Mac-Schlange) → nicht verdrängt; 87585362 + Runde 2 noch NICHT in -lauf.
 - Auftrag 23:05 „Varianten überarbeiten“: alte Entwürfe → entwuerfe/alt/; Runde 2 (gen_v2.py, 3 Stile × 24 Bildschirme, bilder/, auswahl.html),
@@ -50,7 +65,20 @@ Stand 14.12.2026 ca. 23:50 Wien (Teil 2) · Zweig `claude/preisalarme-leitbild` 
   project.yml UIAppFonts), Views: Rahmen → Haarlinie + runde Ecken, Unterstriche Türkis, `upper` gibt normale Schreibweise zurück, Recipe elevated/capsule/medium.
   Unsichere Stellen: `.monospacedDigit()` auf Font.custom, `switch` über Font.Weight.
 
-## Nächste Schritte (Teil 3, in dieser Reihenfolge)
+- 15.12. 02:00 UTC: Prüflauf 49390307278 **grün**. -leitbild (bis 4236f2da: Video-Verbesserungen + Klarwasser) in -lauf gemergt (c4c5d018) → neuer Prüflauf **49442503403**.
+- Astra Name Runde 2 da: **LimitBell** Platz 1 (Astra 4,5), Claude stimmt zu → übernommen, sichtbar umbenannt (c3397f8b; Ordner/Zweig/Typen bleiben „Preiswacht“). marke/NAMEN.md.
+- Astra Entwurf Fassung 2 da: docs/qualitaet/gegenlesen/frage-prio-design-preiswacht-entwurf-2.md (cznay1) – NOCH NICHT ausgewertet.
+- Neu auf cznay1: koordination/DESIGN_STANDARD.md (23:25, Vorrang) und Klarstellung 23:35 – Klarwasser dagegen prüfen.
+
+## Nächste Schritte (Teil 5, in dieser Reihenfolge)
+1. Prüflauf 49442503403 prüfen (gh api repos/nielspiter/neue-app/actions/runs/49442503403/jobs). Fehler → auf -leitbild beheben, dann -leitbild in -lauf mergen, Push OHNE [skip ci].
+   Unsichere Stellen: Brand.swift `switch` über Font.Weight, `.monospacedDigit()` auf Font.custom, chartXSelection (Video-Commit 87585362). Grün → c3397f8b (LimitBell) nachziehen.
+2. Astra-Entwürfe Fassung 2 auswerten: HTML-Blöcke rendern (Playwright, Skript-Vorlage gen_v2.py/Fotos), mit Claude-Runde-2 blind gemeinsam bewerten (Claude-Unter-Agent + Astra Runde 3 als frage-prio-…-entwurf-3),
+   DESIGN_STANDARD.md beachten; Platz 1 einbauen; Ergebnis entwuerfe/abstimmung.md, Frage preisalarme-entwuerfe-v2.json nachziehen, Stilregister.
+3. Logo-Runde 3: Kerbe vs. Astras Entwurf D „Schwellenklang“ (Glocke) zum Namen LimitBell; App-Symbol ggf. tauschen.
+4. TestFlight (testflight.yml) nach grünem Prüflauf, Bildschirmfotos, STORE.md prüfen (LimitBell), Projektseite + Meldung.
+
+## Nächste Schritte (Teil 3, erledigt/abgelöst)
 1. ERLEDIGT (grün). Jetzt Prüflauf 49390307278 prüfen; danach -leitbild (ab 87585362) in -lauf mergen und pushen (neuer Lauf mit Video-Verbesserungen); bei Fehlern auf -leitbild beheben, wieder in -lauf mergen. Alt: Prüflauf 49332429589 (claude/preisalarme-leitbild-lauf, Stand 3d14ca95 = erste Fassung) prüfen: gh api repos/nielspiter/neue-app/actions/runs/49332429589/jobs.
    Stand 23:50: noch in der Mac-Warteschlange. Nicht durch neuen Push ersetzen, solange er wartet (Platz in der Schlange). Danach: Fehler auf -leitbild beheben,
    -leitbild in -lauf mergen (aktive_apps.txt bleibt „Preiswacht“), Push OHNE [skip ci] → neuer Lauf mit Platz-1-Fassung.

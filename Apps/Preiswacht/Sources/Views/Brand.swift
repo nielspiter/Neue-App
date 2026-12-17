@@ -1,24 +1,25 @@
 import SwiftUI
 import UIKit
 
-/// Grundstil „Klarwasser“ (Runde 2, leicht und modern; Platz 1 Claude + Blindprüfung, Astra-Abstimmung läuft): reines Weiß, kühle Flächen,
-/// Lagunen-Türkis als einziger Akzent, Zitronengelb nur für die Kerbe (Wunschpreis). Alle Farben und Maße nur hier.
+/// Grundstil „Tiefenlot in LimitBell-Türkis“ (Runde 2, Einigung Claude-Blindprüfung + Astra 15.12.): reines Weiß, Tinte statt Schwarz,
+/// Haarlinien statt schwerer Karten, große leichte Differenzbeträge, Türkis des App-Symbols als einziger Akzent, Gelb nur für die Schwelle.
+/// Alle Farben und Maße nur hier.
 enum Palette {
-    static let accent = dynamic(0x0898A8, 0x3CC8D6)
+    static let accent = dynamic(0x007C89, 0x3CC8D6)
     static let onAccent = dynamic(0xFFFFFF, 0x04191B)
-    static let ink = dynamic(0x0F1B24, 0xEEF3F6)
-    /// Wunschpreis-Kerbe (nur dafür).
-    static let mark = hex(0xFFCF1F)
-    static let onMark = hex(0x0F1B24)
-    static let down = dynamic(0x10A36B, 0x4FD69B)
-    static let up = dynamic(0xE5484D, 0xFF8A80)
-    static let muted = dynamic(0x66788A, 0x9AA9B6)
-    static let line = dynamic(0xDCE3E8, 0x2C3740)
-    static let hair = dynamic(0xE6ECF0, 0x232D35)
+    static let ink = dynamic(0x14243B, 0xEEF3F6)
+    /// Wunschpreis-Schwelle (nur dafür).
+    static let mark = hex(0xF5C400)
+    static let onMark = hex(0x14243B)
+    static let down = dynamic(0x007463, 0x4FD6B5)
+    static let up = dynamic(0xAD3B55, 0xFF8AA0)
+    static let muted = dynamic(0x52647A, 0x9AA9B6)
+    static let line = dynamic(0xD9E2EE, 0x2C3740)
+    static let hair = dynamic(0xE6ECF3, 0x232D35)
     static let paper = dynamic(0xFFFFFF, 0x0B1116)
-    static let wash = dynamic(0xF4F8FA, 0x141C22)
-    static let soft = dynamic(0xE3F4F6, 0x123038)
-    static let radius: CGFloat = 22
+    static let wash = dynamic(0xF5F8FC, 0x141C22)
+    static let soft = dynamic(0xE3F2F4, 0x123038)
+    static let radius: CGFloat = 16
     static let rule: CGFloat = 1
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -110,35 +111,74 @@ struct TrendMark: View {
     }
 }
 
-/// Umriss des Lowtag-Anhängers: Rechteck, unten spitz zulaufend (Logo „Kerbe“).
-struct TagOutline: Shape {
+/// Umriss des App-Symbols „Schwellenklang“: Preisschild oben (abgeschrägte Schultern), Glocke unten. Koordinaten aus dem Logo (608 × 492).
+struct BellOutline: Shape {
     func path(in r: CGRect) -> Path {
-        let tip = r.width * 0.42
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: r.minX + (x - 208) / 608 * r.width, y: r.minY + (y - 166) / 492 * r.height)
+        }
         var p = Path()
-        p.move(to: CGPoint(x: r.minX, y: r.minY))
-        p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
-        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - tip))
-        p.addLine(to: CGPoint(x: r.midX, y: r.maxY))
-        p.addLine(to: CGPoint(x: r.minX, y: r.maxY - tip))
+        p.move(to: pt(432, 166))
+        p.addLine(to: pt(592, 166))
+        p.addLine(to: pt(730, 304))
+        p.addLine(to: pt(730, 416))
+        p.addCurve(to: pt(816, 618), control1: pt(730, 504), control2: pt(756, 558))
+        p.addLine(to: pt(816, 658))
+        p.addLine(to: pt(208, 658))
+        p.addLine(to: pt(208, 618))
+        p.addCurve(to: pt(294, 416), control1: pt(268, 558), control2: pt(294, 504))
+        p.addLine(to: pt(294, 304))
         p.closeSubpath()
         return p
     }
 }
 
-/// Kleines Markenzeichen wie das App-Symbol: Anhänger mit Lochkreis und gelber Wunschpreis-Kerbe.
+/// Kleines Markenzeichen wie das App-Symbol: Glocke in Preisschild-Form, gelbe Schwelle, Klöppel darunter.
 struct TagMark: View {
     var width: CGFloat = 18
 
     var body: some View {
-        let h = width * 1.73
-        ZStack(alignment: .top) {
-            TagOutline().fill(Palette.accent)
-            Circle().fill(Palette.paper).frame(width: width * 0.24, height: width * 0.24)
-                .padding(.top, width * 0.2)
-            Rectangle().fill(Palette.mark).frame(width: width * 1.3, height: width * 0.16)
-                .padding(.top, h * 0.56)
+        VStack(spacing: width * 0.06) {
+            ZStack(alignment: .top) {
+                BellOutline().fill(Palette.accent)
+                Circle().fill(Palette.paper).frame(width: width * 0.16, height: width * 0.16)
+                    .padding(.top, width * 0.2)
+            }
+            .frame(width: width * 0.9, height: width * 0.73)
+            Capsule().fill(Palette.mark).frame(width: width, height: max(2, width * 0.08))
+            Circle().fill(Palette.mark).frame(width: width * 0.18, height: width * 0.18)
         }
-        .frame(width: width, height: h)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Zielspalt (Markenzeichen 2, nach Astra „Tiefenlot“): zwei feine Pfeile, die aufeinander zuzeigen.
+/// Je kleiner der Abstand zum Wunschpreis, desto enger der Spalt; am Ziel berühren sie sich mit einem Punkt.
+struct ZielSpalt: View {
+    /// 0 … 1, 1 = Wunschpreis erreicht.
+    let fill: Double
+    var width: CGFloat = 110
+
+    var body: some View {
+        let f = CGFloat(min(max(fill, 0), 1))
+        let gap = (1 - f) * width * 0.5
+        let reached = f >= 1
+        let color = reached ? Palette.down : Palette.accent
+        Canvas { ctx, size in
+            let y = size.height / 2
+            let mid = size.width / 2
+            let l = mid - gap / 2, rgt = mid + gap / 2
+            var p = Path()
+            p.move(to: CGPoint(x: 1, y: y)); p.addLine(to: CGPoint(x: l, y: y))
+            p.move(to: CGPoint(x: l - 5, y: y + 5)); p.addLine(to: CGPoint(x: l, y: y))
+            p.move(to: CGPoint(x: size.width - 1, y: y)); p.addLine(to: CGPoint(x: rgt, y: y))
+            p.move(to: CGPoint(x: rgt + 5, y: y - 5)); p.addLine(to: CGPoint(x: rgt, y: y))
+            ctx.stroke(p, with: .color(color), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+            if reached {
+                ctx.fill(Path(ellipseIn: CGRect(x: mid - 3, y: y - 3, width: 6, height: 6)), with: .color(Palette.mark))
+            }
+        }
+        .frame(width: width, height: 20)
         .accessibilityHidden(true)
     }
 }

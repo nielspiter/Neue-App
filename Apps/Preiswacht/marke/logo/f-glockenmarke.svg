@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+  <!-- Klassische Glocke (leicht, Linie) mit gelber Wunschpreis-Linie über der Taille -->
+  <path d="M512 196 C396 196 330 286 330 410 V540 C330 600 300 640 250 690 H774 C724 640 694 600 694 540 V410 C694 286 628 196 512 196 Z"
+        fill="none" stroke="#007C89" stroke-width="44" stroke-linejoin="round"/>
+  <path d="M290 480 H734" stroke="#FFCC00" stroke-width="44" stroke-linecap="round"/>
+  <path d="M452 770 A60 60 0 0 0 572 770" fill="none" stroke="#007C89" stroke-width="44" stroke-linecap="round"/>
+  <circle cx="512" cy="160" r="26" fill="#007C89"/>
+</svg>

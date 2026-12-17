@@ -52,3 +52,23 @@ Astra: Platz 1 PricePing (4,5), Platz 2 Prezilo (4), CostRadar 4; Lowtag 3,5 (�
 Prüfung Claude: **PricePing belegt** (Shopify-App „PricePing: Price Tracker“, gleiche Kategorie) → aus. Prezilo frei (Nähe Prezi). Dropwatch: Linux-Werkzeug.
 Runde 2 eingereiht (frage-design-preiswacht-name-2: Erwiderung, ≤ 5 neue Namen ohne Price/Ping/Tag/Drop, Bewertung unserer 3 Logos + 2 Astra-Logos).
 Bis dahin bleibt „Lowtag“ in der App.
+
+## Runde 2 mit Astra (15.12.2026) – Ergebnis
+Astra (frage-prio-design-preiswacht-name-2): LimitBell 4,5 · LimitGong 4,0 · Prezilo 4,0 · WishTone 3,5 · Lowtag 3,5 (mit Vorbehalt: „Low“ ≠ Wunschpreis, „Tag“ im Deutschen = Tag als Zeit, Schnäppchen-Anklang).
+Claude-Erwiderung: Einwände zu „Low“ und „Tag“ treffen zu; LimitBell sagt beides, was die App tut (persönliche Preisgrenze + Signal), ist in allen 8 Sprachen verständlich
+(limite/límite/limiet/limit), 9 Zeichen, kein Billig-Anklang. Websuche 15.12.: keine App/Marke „LimitBell“ (nur Limit-Apps zur Bildschirmzeit, andere Klasse).
+**Ergebnis: LimitBell** (Claude übernimmt Astras Platz 1 → Einigkeit, keine 3. Runde nötig). Amtliche Markenrecherche + Domain = Hürde vor Veröffentlichung.
+Logo: Astra bewertet „Kerbe“ als besten unserer Entwürfe (19/25); bleibt vorerst App-Symbol. Astras Entwurf D („Schwellenklang“, Glocke an Schwelle) als Kandidat für Logo-Runde 3.
+
+## Logo-Runde 3 (15.12.2026, Teil 5) – zum Namen LimitBell
+Kandidaten (blind P–S): F Glockenmarke (Claude, Umriss auf Weiß), A Kerbe (bisher), D Schwellenklang (Astra), E Schwellenklang mit Kerbe (Claude). Übersicht `logo/runde3-uebersicht.png`.
+
+| Logo | blind (Claude-Unter-Agent) /25 | Astra Runde 2 /25 |
+|---|---|---|
+| D Schwellenklang (Astra) | **23** | **22** |
+| E Schwellenklang + Kerbe | 20 | – |
+| A Kerbe | 15 | 19 |
+| F Glockenmarke | 12 (generisch) | – |
+
+Einigung Claude + Astra: **D „Schwellenklang“** (Glocke in Preisschild-Form, gelbe Schwelle, Klöppel darunter). Feinschliff nach Blindhinweisen: 10 % mehr Rand, Fuge zwischen Glocke und Schwelle,
+Schwelle dünner, runder Klöppel, Gelb #F5C400, Loch größer → `logo/g-schwellenklang-final.svg`, jetzt App-Symbol (`Resources/Assets.xcassets/AppIcon.appiconset/icon.png`). Kerbe bleibt als Reserve.

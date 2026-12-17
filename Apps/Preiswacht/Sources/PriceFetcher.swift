@@ -13,7 +13,7 @@ enum PriceParser {
 
     static func extract(html: String) -> Found? {
         let title = jsonLDName(html) ?? meta(html, "og:title")
-        if let f = jsonLD(html) { return Found(price: f.price, currency: f.currency, title: f.title ?? title) }
+        if let f = jsonLD(html) { return Found(price: f.price, currency: f.currency, title: f.title ?? title, shipping: f.shipping) }
         for key in ["product:price:amount", "og:price:amount"] {
             if let raw = meta(html, key), let p = number(raw) {
                 let cur = meta(html, "product:price:currency") ?? meta(html, "og:price:currency")

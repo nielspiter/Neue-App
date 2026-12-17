@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#007C89"/>
+  <!-- Preisschild-Glocke, weicher: abgerundete Schulter, sanfte Glockenkurve -->
+  <path d="M452 176 H572 Q590 176 603 189 L702 288 Q716 302 716 322 V420
+           C716 510 742 566 800 616 Q812 626 812 642 V652 H212 V642 Q212 626 224 616
+           C282 566 308 510 308 420 V322 Q308 302 322 288 L421 189 Q434 176 452 176 Z" fill="#FFFFFF"/>
+  <circle cx="512" cy="312" r="44" fill="#007C89"/>
+  <!-- Schwelle: Linie mit Kerbe in der Mitte -->
+  <path d="M196 708 H458 L512 690 L566 708 H828" stroke="#FFCC00" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="512" cy="790" r="54" fill="#FFCC00"/>
+</svg>

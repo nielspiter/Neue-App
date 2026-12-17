@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- LimitBell „Schwellenklang“: Astra Entwurf D, Feinschliff Logo-Runde 3 (mehr Rand, Fuge, dünnere Schwelle, runder Klöppel, wärmeres Gelb) -->
+  <rect width="1024" height="1024" fill="#007C89"/>
+  <g transform="translate(512 512) scale(0.9) translate(-512 -512)">
+    <path d="M432 166 H592 L730 304 V416 C730 504 756 558 816 618 V658 H208 V618 C268 558 294 504 294 416 V304 Z" fill="#FFFFFF"/>
+    <circle cx="512" cy="318" r="54" fill="#007C89"/>
+    <rect x="174" y="690" width="676" height="48" rx="24" fill="#F5C400"/>
+    <circle cx="512" cy="806" r="60" fill="#F5C400"/>
+  </g>
+</svg>

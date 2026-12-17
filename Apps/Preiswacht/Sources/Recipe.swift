@@ -38,7 +38,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Lowtag",
+        displayName: "LimitBell",
         theme: theme,
         freeScans: 5,
         subscriptions: SubscriptionConfig(
