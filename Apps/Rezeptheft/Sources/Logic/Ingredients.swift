@@ -39,9 +39,9 @@ enum MeasureUnit: String, Codable, CaseIterable, Sendable {
     /// Kurzform für die Anzeige (übersetzt).
     var label: String { T("unit.\(rawValue)") }
 
-    /// Kurzform passend zur Menge: Stück-Einheiten in der Mehrzahl ab mehr als 1 („2 Tassen“, „3 gousses“).
+    /// Kurzform passend zur Menge: Mehrzahl ab mehr als 1, wo eine Mehrzahlform hinterlegt ist (Stück-Einheiten, Tasse) („2 Tassen“, „3 gousses“).
     func label(for quantity: Double?) -> String {
-        guard let q = quantity, q > 1, kind == .count else { return label }
+        guard let q = quantity, q > 1 else { return label }
         let key = "unit.\(rawValue).pl"
         let plural = T(key)
         return plural == key ? label : plural
