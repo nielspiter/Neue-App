@@ -95,11 +95,11 @@ enum AppRecipe {
     static var questions: [OnboardingQuestion] {
         [
             // Begrüßung mit App-Namen, drei Zeilen mit eigenen Symbolen statt Haken-Liste und dem Hinweis „nicht zur
-            // Verhütung“ als kleiner Fußtext über dem Knopf (Blindtest 15.12.). Kein Bild: Der Name ist absichtlich
-            // keine Datei im Paket, der Kern zeigt dann nur die Zeilen.
+            // Verhütung“ als kleiner Fußtext über dem Knopf (Blindtest 15.12.). Bild „Begruessung“ = Zyklus-Bogen der
+            // Startseite (Assets, hell/dunkel, erzeugt von bild/begruessung.py; Blindtest 17.12.).
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .showcase(imageName: "calendula-ohne-bild", lines: [
+                kind: .showcase(imageName: "Begruessung", lines: [
                     ShowcaseLine(T("q.welcome.b1"), systemImage: "lock"),
                     ShowcaseLine(T("q.welcome.b2"), systemImage: "calendar"),
                     ShowcaseLine(T("q.welcome.b3"), systemImage: "doc.text")
