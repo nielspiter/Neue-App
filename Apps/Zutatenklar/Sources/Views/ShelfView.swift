@@ -242,7 +242,8 @@ struct ShelfRow: View {
             }
         }
         .foregroundStyle(ZKStyle.ink)
-        .padding(.vertical, 4)
+        // Blindtest v3 Nr. 5 (17.12.2026): mehr Luft zwischen den Zeilen, damit die Liste ruhiger wirkt.
+        .padding(.vertical, 9)
         .accessibilityElement(children: .combine)
     }
 
