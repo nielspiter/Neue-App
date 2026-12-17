@@ -36,3 +36,6 @@ Bericht: `docs/qualitaet/gegenlesen/frage-design-paket-1.md` (cznay1). Kandidat 
 - Eingebaut 15.12. 04:35: Plus-Aktionsblatt.
 - Offen für Runde 3: Erinnerungen bearbeiten [gebaut 16.12. 14:25, Konto 1], Einstieg neu („Heute geliefert. Rechtzeitig abgeholt.“), mehr Luft oben [gebaut 16.12. 16:25, Konto 1];
   danach Bilder neu und Astra Runde 3 (letzte).
+
+## Runde 3 – entfallen (17.12.2026, Konto 1)
+Astra-Guthaben erschöpft (Steuerung 17.12. 01:10, HUERDEN.md); `frage-design-paket-leicht-3` bleibt unbeantwortet. Nach SOLL.md 19:40 Nr. 4 gilt das Ergebnis aus Runde 2 (Einigung A „Leicht“ in Pink) mit allen seither gebauten Punkten als Platz 1, ohne Rückfrage. Aktuelle Ansicht: https://claude.ai/artifact/9g6QJHjatFsMKWmnQCo28S (Version 3). Kommt Astra wieder, Runde 3 nachholen.
