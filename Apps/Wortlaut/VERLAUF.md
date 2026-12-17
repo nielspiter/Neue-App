@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis.
 
+- 17.12. 01:40 · Konto 1 · Wecker Steuerung · Name Fonotinta in der App eingesetzt (Annahme, Websuche ohne Treffer).
 - 17.12. 00:05 · Konto 1 · Wecker Steuerung · Store-Fotos Fassung 2 (40 Bilder) fertig und geprüft.
 - 16.12. 22:45 · Konto 1 · Wecker Steuerung · 40 Store-Fotos fertig und geprüft; Datum jetzt in App-Sprache (c3bb84e8), Fotos werden noch einmal aufgenommen.
 - 16.12. 19:40 · Konto 1 · Wecker Steuerung · Store-Fotos geprüft, 4 Kleinigkeiten behoben (Commit 2177405b), neue Aufnahme folgt.
