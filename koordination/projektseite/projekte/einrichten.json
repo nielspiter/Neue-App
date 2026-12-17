@@ -22,7 +22,7 @@
  "stand_datum": "2026-12-17",
  "soll_ist": "Soll steht, noch nichts gebaut.",
  "naechstes": "3. Bau-Lauf (Profil-Umbau + ggf. Logo-Feinschliff aus Astra Runde 2); dann TestFlight-Vorbereitung (App-Eintrag bei Apple: Steuerung/Inhaber).",
- "niels_muss": "Bei Gelegenheit: Ja oder Nein zu laufenden Kosten für Umgestaltungs-Bilder (Frage auf dieser Seite).",
+ "niels_muss": "App-Eintrag „Etapio“ bei Apple anlegen (ca. 3 Minuten, Anleitung in der Frage) – dann folgt die Testversion.",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -858,7 +858,7 @@
   "Apps/Wohnidee/APP.md",
   "koordination/entscheidungen/einrichten.md"
  ],
- "aktualisiert": "2026-12-17T00:45:00Z",
+ "aktualisiert": "2026-12-17T00:50:00Z",
  "von": "1 App-Programmierung › Einrichten mit KI (Konto 1)",
  "besitzer": "Konto 1"
 }
