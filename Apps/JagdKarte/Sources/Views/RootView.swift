@@ -63,7 +63,7 @@ struct RootView: View {
                 pendingKind = kind
                 showMenu = false
             }
-            .presentationDetents([.medium, .large])
+            .presentationDetents([.height(400), .large])
             // Blindtest Runde 2, Nr. 2: heller, leicht unscharfer Grund statt grauer Fläche.
             .presentationBackground(.regularMaterial)
         }
@@ -124,40 +124,30 @@ struct EntryMenu: View {
                 }
                 .accessibilityLabel(T("common.close"))
             }
-            Button { onPick(.harvest) } label: {
-                // Runde 4, Nr. 3: leiser – weiße Karte, Akzent nur im Symbol-Kreis (statt gelber Vollfläche).
-                HStack(spacing: 14) {
-                    Image(systemName: EntryKind.harvest.symbol).font(.title2.weight(.semibold))
-                        .foregroundStyle(AppRecipe.onSignal)
-                        .frame(width: 48, height: 48)
-                        .background(AppRecipe.signal, in: Circle())
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(EntryKind.harvest.title).font(JKFont.heading(24)).foregroundStyle(.primary)
-                        Text(EntryKind.harvest.detail).jkRole(.note).foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").foregroundStyle(.tertiary).accessibilityHidden(true)
-                }
-                .padding(16)
-                .frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
-                .jkCard()
-            }
-            .buttonStyle(.plain)
-            HStack(spacing: 12) {
-                ForEach([EntryKind.sighting, .facility, .revier]) { kind in
+            // Runde 5, Nr. 2: vier gleichwertige Zeilen statt großer Kachel + Raster; Abschuss zuerst und als einziger mit Akzent-Kreis.
+            VStack(spacing: 0) {
+                ForEach([EntryKind.harvest, .sighting, .facility, .revier]) { kind in
                     Button { onPick(kind) } label: {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Image(systemName: kind.symbol).font(.title3).foregroundStyle(AppRecipe.ink)
-                            Text(kind.title).jkRole(.bodyStrong).foregroundStyle(.primary)
-                                .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 14) {
+                            Image(systemName: kind.symbol).font(.body.weight(.semibold))
+                                .foregroundStyle(kind == .harvest ? AppRecipe.onSignal : AppRecipe.ink)
+                                .frame(width: 40, height: 40)
+                                .background(kind == .harvest ? AnyShapeStyle(AppRecipe.signal) : AnyShapeStyle(Color(uiColor: .tertiarySystemFill)), in: Circle())
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(kind.title).jkRole(.bodyStrong).foregroundStyle(.primary)
+                                Text(kind.detail).jkRole(.note).foregroundStyle(.secondary).lineLimit(1)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").foregroundStyle(.tertiary).accessibilityHidden(true)
                         }
-                        .padding(14)
-                        .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
-                        .jkCard()
+                        .padding(.horizontal, 16).padding(.vertical, 12)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    if kind != .revier { Divider().padding(.leading, 70) }
                 }
             }
+            .jkCard()
             Spacer(minLength: 0)
         }
         .padding(16)
