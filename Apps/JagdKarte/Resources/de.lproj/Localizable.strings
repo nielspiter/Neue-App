@@ -202,6 +202,8 @@
 "sit.moonLit" = "%d %% beleuchtet";
 "map.fitShort" = "%d Sitze passen heute";
 "sit.best" = "Bester Sitz heute";
+"sit.day.today" = "Heute";
+"sit.day.pick" = "Tag wählen";
 "map.fitOne" = "1 Sitz passt heute";
 "map.fitNone" = "Heute passt kein Sitz";
 "sit.windNow" = "Wind jetzt";

@@ -202,6 +202,8 @@
 "sit.moonLit" = "%d %% éclairée";
 "map.fitShort" = "%d postes conviennent aujourd’hui";
 "sit.best" = "Meilleur poste aujourd’hui";
+"sit.day.today" = "Aujourd’hui";
+"sit.day.pick" = "Choisir le jour";
 "map.fitOne" = "1 poste convient aujourd’hui";
 "map.fitNone" = "Aucun poste ne convient aujourd’hui";
 "sit.windNow" = "Vent actuel";

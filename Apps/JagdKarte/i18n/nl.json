@@ -297,6 +297,8 @@
  "map.fitOne": "Vandaag past 1 zitplaats",
  "map.fitNone": "Vandaag past geen zitplaats",
  "sit.best": "Beste zitplaats vandaag",
+ "sit.day.today": "Vandaag",
+ "sit.day.pick": "Dag kiezen",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap toont je locatie op de kaart en neemt die over voor nieuwe invoer. Hij wordt alleen op je iPhone bewaard.",
  "plist.NSPhotoLibraryUsageDescription": "Voor foto's bij een afschot (alleen op je iPhone)."
 }

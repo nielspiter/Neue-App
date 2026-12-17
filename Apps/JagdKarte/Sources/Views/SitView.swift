@@ -14,6 +14,7 @@ struct SitView: View {
     @Query private var harvests: [Harvest]
     @State private var date = Date()
     @State private var showWind = false
+    @State private var pickDay = false
 
     private var place: Coord { reviere.first?.center ?? location.last ?? DemoData.center }
     private var day: Astro.Day { Astro.day(date, lat: place.lat, lon: place.lon) }
@@ -39,11 +40,26 @@ struct SitView: View {
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle(T("sit.title"))
             .toolbar {
+                // Runde 4, Nr. 5: Tag wählen mit klarer Beschriftung „Heute ▾“ statt namenloser Datums-Kapsel.
                 ToolbarItem(placement: .topBarTrailing) {
-                    DatePicker("", selection: $date, displayedComponents: .date).labelsHidden()
+                    Button { pickDay = true } label: {
+                        HStack(spacing: 4) {
+                            Text(Calendar.current.isDateInToday(date) ? T("sit.day.today")
+                                 : date.formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)))
+                            Image(systemName: "chevron.down").font(.caption.weight(.semibold))
+                        }
+                        .jkRole(.bodyStrong)
+                    }
+                    .accessibilityLabel(T("sit.day.pick"))
                 }
             }
             .sheet(isPresented: $showWind) { WindPicker().presentationDetents([.medium]) }
+            .sheet(isPresented: $pickDay) {
+                DatePicker(T("sit.day.pick"), selection: $date, displayedComponents: .date)
+                    .datePickerStyle(.graphical)
+                    .padding()
+                    .presentationDetents([.medium])
+            }
         }
     }
 

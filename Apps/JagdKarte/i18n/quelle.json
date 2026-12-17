@@ -632,8 +632,8 @@
   "en": "Age class"
  },
  "form.weight": {
-  "de": "Gewicht aufgebrochen",
-  "en": "Field-dressed weight"
+  "de": "Gewicht (aufgebr.)",
+  "en": "Weight (dressed)"
  },
  "form.kg": {
   "de": "%@ kg",
@@ -811,6 +811,14 @@
   "de": "Bester Sitz heute",
   "en": "Best stand today"
  },
+ "sit.day.today": {
+  "de": "Heute",
+  "en": "Today"
+ },
+ "sit.day.pick": {
+  "de": "Tag wählen",
+  "en": "Choose day"
+ },
  "map.fitOne": {
   "de": "1 Sitz passt heute",
   "en": "1 stand fits today"
@@ -924,8 +932,8 @@
   "en": "My hunting grounds"
  },
  "me.facilityCount": {
-  "de": "%d Einr.",
-  "en": "%d fac."
+  "de": "Einrichtungen: %d",
+  "en": "Facilities: %d"
  },
  "me.hectares": {
   "de": "%@ ha",
@@ -948,8 +956,8 @@
   "en": "State/country"
  },
  "me.backup": {
-  "de": "Daten sichern",
-  "en": "Back up data"
+  "de": "Sichern",
+  "en": "Back up"
  },
  "me.backup.name": {
   "de": "VentoMap Sicherung",
@@ -1168,8 +1176,8 @@
   "en": "Save changes"
  },
  "me.import": {
-  "de": "Sicherung einlesen",
-  "en": "Restore backup"
+  "de": "Einlesen",
+  "en": "Restore"
  },
  "me.import.ok": {
   "de": "%d Einträge eingelesen, schon vorhandene übersprungen.",

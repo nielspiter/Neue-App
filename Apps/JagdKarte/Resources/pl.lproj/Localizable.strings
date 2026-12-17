@@ -202,6 +202,8 @@
 "sit.moonLit" = "%d %% oświetlenia";
 "map.fitShort" = "Pasujące dziś ambony: %d";
 "sit.best" = "Najlepsza ambona dziś";
+"sit.day.today" = "Dziś";
+"sit.day.pick" = "Wybierz dzień";
 "map.fitOne" = "Dziś pasuje 1 ambona";
 "map.fitNone" = "Dziś nie pasuje żadna ambona";
 "sit.windNow" = "Wiatr teraz";

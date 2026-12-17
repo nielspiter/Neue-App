@@ -202,6 +202,8 @@
 "sit.moonLit" = "%d %% lit";
 "map.fitShort" = "%d stands fit today";
 "sit.best" = "Best stand today";
+"sit.day.today" = "Today";
+"sit.day.pick" = "Choose day";
 "map.fitOne" = "1 stand fits today";
 "map.fitNone" = "No stand fits today";
 "sit.windNow" = "Wind now";

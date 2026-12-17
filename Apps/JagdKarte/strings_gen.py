@@ -102,6 +102,7 @@ S = {
  "sit.wind": ("Wind %@", "Wind %@"), "sit.wind.manual": ("Tippen zum Wählen", "Tap to set"), "sit.moonLit": ("%d %% beleuchtet", "%d %% lit"),
  "map.fitShort": ("%d Sitze passen heute", "%d stands fit today"),
  "sit.best": ("Bester Sitz heute", "Best stand today"),
+ "sit.day.today": ("Heute", "Today"), "sit.day.pick": ("Tag wählen", "Choose day"),
  "map.fitOne": ("1 Sitz passt heute", "1 stand fits today"), "map.fitNone": ("Heute passt kein Sitz", "No stand fits today"),
  "sit.windNow": ("Wind jetzt", "Wind now"), "sit.lightUntil": ("Büchsenlicht bis", "Shooting light until"), "sit.remaining": ("noch %@", "%@ left"),
  "sit.which": ("Welcher Sitz passt heute?", "Which stand fits today?"),
