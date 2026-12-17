@@ -223,7 +223,7 @@
  "me.facilities": "Strutture",
  "me.entries": "Voci",
  "me.section.reviere": "Le mie riserve",
- "me.facilityCount": "%d strutt.",
+ "me.facilityCount": "Strutture: %d",
  "me.hectares": "%@ ha",
  "me.noReviere": "Ancora nessuna riserva. Disegnala sulla mappa.",
  "me.rename": "Rinomina riserva",

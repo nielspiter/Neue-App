@@ -33,8 +33,9 @@ struct ProfileScreen: View {
                             renaming = r
                         } label: {
                             HStack(spacing: 14) {
-                                RevierOutline(points: r.boundary)
-                                    .frame(width: 52, height: 52)
+                                RevierOutline(points: r.boundary,
+                                              seats: facilities.filter { $0.revierID == r.id && $0.kind.isSeat }.map(\.coord))
+                                    .frame(width: 72, height: 72)
                                     .accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(r.name).jkRole(.bodyStrong).foregroundStyle(.primary)
@@ -226,6 +227,8 @@ enum Backup {
 /// Umriss eines Reviers als kleines Bild (man erkennt sein Revier an der Form), Fläche in der hellen Akzent-Tönung.
 struct RevierOutline: View {
     let points: [Coord]
+    /// Runde 4, Nr. 2: Sitze als Punkte im Umriss – das Revier wird zur kleinen Karte.
+    var seats: [Coord] = []
 
     var body: some View {
         Canvas { ctx, size in
@@ -243,6 +246,11 @@ struct RevierOutline: View {
             path.closeSubpath()
             ctx.fill(path, with: .color(AppRecipe.signalTint))
             ctx.stroke(path, with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+            let dot = max(4, min(size.width, size.height) * 0.07)
+            for p in seats {
+                let pt = CGPoint(x: ox + (p.lon - minLon) * scale, y: oy + (maxLat - p.lat) * scale)
+                ctx.fill(Path(ellipseIn: CGRect(x: pt.x - dot / 2, y: pt.y - dot / 2, width: dot, height: dot)), with: .color(AppRecipe.ink))
+            }
         }
         .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }

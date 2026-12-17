@@ -223,7 +223,7 @@
  "me.facilities": "Voorzieningen",
  "me.entries": "Invoer",
  "me.section.reviere": "Mijn jachtvelden",
- "me.facilityCount": "%d voorz.",
+ "me.facilityCount": "Voorzieningen: %d",
  "me.hectares": "%@ ha",
  "me.noReviere": "Nog geen jachtveld. Teken het op de kaart.",
  "me.rename": "Jachtveld hernoemen",

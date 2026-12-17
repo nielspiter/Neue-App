@@ -230,7 +230,7 @@
 "me.facilities" = "Facilities";
 "me.entries" = "Entries";
 "me.section.reviere" = "My hunting grounds";
-"me.facilityCount" = "%d fac.";
+"me.facilityCount" = "Facilities: %d";
 "me.hectares" = "%@ ha";
 "me.noReviere" = "No hunting ground yet. Draw it on the map.";
 "me.rename" = "Rename hunting ground";

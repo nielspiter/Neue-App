@@ -223,7 +223,7 @@
  "me.facilities": "Instalações",
  "me.entries": "Registos",
  "me.section.reviere": "As minhas zonas de caça",
- "me.facilityCount": "%d inst.",
+ "me.facilityCount": "Instalações: %d",
  "me.hectares": "%@ ha",
  "me.noReviere": "Ainda sem zona de caça. Desenha-a no mapa.",
  "me.rename": "Mudar nome da zona de caça",

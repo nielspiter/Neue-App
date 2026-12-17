@@ -223,7 +223,7 @@
  "me.facilities": "Instalaciones",
  "me.entries": "Entradas",
  "me.section.reviere": "Mis cotos",
- "me.facilityCount": "%d inst.",
+ "me.facilityCount": "Instalaciones: %d",
  "me.hectares": "%@ ha",
  "me.noReviere": "Aún no hay coto. Dibújalo en el mapa.",
  "me.rename": "Renombrar coto",

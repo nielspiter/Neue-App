@@ -118,7 +118,7 @@ S = {
  "moon.lastQuarter": ("letztes Viertel", "Last quarter"), "moon.waningCrescent": ("abnehmende Sichel", "Waning crescent"),
  # Ich
  "me.reviere": ("Reviere", "Grounds"), "me.facilities": ("Einrichtungen", "Facilities"), "me.entries": ("Einträge", "Entries"),
- "me.section.reviere": ("Meine Reviere", "My hunting grounds"), "me.facilityCount": ("%d Einr.", "%d fac."), "me.hectares": ("%@ ha", "%@ ha"),
+ "me.section.reviere": ("Meine Reviere", "My hunting grounds"), "me.facilityCount": ("Einrichtungen: %d", "Facilities: %d"), "me.hectares": ("%@ ha", "%@ ha"),
  "me.noReviere": ("Noch kein Revier. Zeichne es auf der Karte.", "No hunting ground yet. Draw it on the map."),
  "me.rename": ("Revier umbenennen", "Rename hunting ground"),
  "me.section.hunt": ("Jagd", "Hunting"), "me.region": ("Bundesland/Land", "State/country"),
