@@ -99,7 +99,7 @@ enum AppRecipe {
             // keine Datei im Paket, der Kern zeigt dann nur die Zeilen.
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .showcase(imageName: "calendula-ohne-bild", lines: [
+                kind: .showcase(imageName: "Begruessung", lines: [
                     ShowcaseLine(T("q.welcome.b1"), systemImage: "lock"),
                     ShowcaseLine(T("q.welcome.b2"), systemImage: "calendar"),
                     ShowcaseLine(T("q.welcome.b3"), systemImage: "doc.text")
