@@ -145,7 +145,7 @@ struct ForecastText {
         }
         if f.lateDays > 0 {
             lead = nil
-            main = T("today.late", f.lateDays)
+            main = f.lateDays == 1 ? T("today.late.one") : T("today.late", f.lateDays)
             secondary = f.startWindow.map { T("today.expectedWas", DayRange.text($0)) }
             return
         }

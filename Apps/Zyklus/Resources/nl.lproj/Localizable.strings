@@ -33,7 +33,7 @@
 "plan.title" = "Zo begin je";
 "plan.sub" = "Tot je je eigen cycli hebt ingevoerd, rekent de app met een cyclus van %1$d dagen en een menstruatie van %2$d dagen.";
 "plan.s1" = "Laatste menstruatie invoeren";
-"plan.s1.d" = "Eén tik op ‘Vandaag’, of voeg haar toe in de kalender.";
+"plan.s1.d" = "Eén tik op ‘Vandaag’, of voeg die toe in de kalender.";
 "plan.s2" = "Klachten invoeren";
 "plan.s2.d" = "Met de plus: één tik per kenmerk, daarna Bewaar.";
 "plan.s3" = "Voorspelling bekijken";
@@ -43,6 +43,7 @@
 "plan.go" = "Aan de slag";
 "today.cycleDay" = "Cyclusdag %d";
 "today.periodDay" = "Menstruatie · dag %d";
+"today.late.one" = "1 dag later dan verwacht";
 "today.late" = "%d dagen later dan geschat";
 "today.nextAfter" = "Volgende menstruatie verwacht vanaf %@";
 "today.updated" = "Voorspelling bijgewerkt";
@@ -146,7 +147,7 @@
 "hist.empty.body" = "Vanaf twee ingevoerde menstruaties zie je hier lengtes en gemiddelden.";
 "hist.days" = "%d dagen";
 "hist.patterns.none" = "Nog geen kenmerken op menstruatiedagen.";
-"hist.patterns.locked" = "Hoe vaak, over je laatste cycli, met Premium";
+"hist.patterns.locked" = "Frequenties over je laatste cycli met Premium";
 "hist.report" = "Rapport voor je gynaecoloog";
 "report.title" = "Cyclusrapport";
 "report.subtitle" = "Gemaakt op %@ met Calendula";
@@ -229,15 +230,15 @@
 "today.reason.single" = "Berekend uit je laatste cyclus (%d dagen).";
 "today.reason.usual" = "Berekend met jouw opgave: cyclus van %d dagen.";
 "today.ribbon.next" = "ca. %@";
-"today.entries" = "Laatste notities";
+"today.entries" = "Laatste invoer";
 "today.entries.none" = "Vandaag · nog niets ingevuld";
 "legend.fertile.plain" = "Vruchtbare dagen";
 "legend.ovulation.plain" = "Eisprong";
 "cal.upcoming" = "Wat komt · geschat";
-"cal.upcoming.none" = "Zodra je een menstruatie hebt genoteerd, zie je hier wat er komt.";
+"cal.upcoming.none" = "Zodra je een menstruatie hebt ingevoerd, zie je hier wat er komt.";
 "hist.varying.note" = "Schommelingen van meer dan 7 dagen komen vaak voor, bijvoorbeeld door stress of reizen. Je gynaecoloog helpt bij vragen.";
 "hist.tally.none" = "Nog niets genoteerd voor je menstruatie.";
-"me.report" = "Verslag";
+"me.report" = "Rapport";
 "today.duration" = "Duur gemiddeld %d dagen";
 "today.reason.none" = "Zodra een cyclus af is, rekent de app met je eigen invoer.";
 "today.reason.few" = "Nog weinig cycli: de schatting wordt met elke cyclus nauwkeuriger.";
@@ -266,7 +267,7 @@
 "hist.row.a11y" = "Begin %1$@, cyclus %2$@, menstruatie %3$d dagen, notitie %4$@";
 "hist.sum.a11y" = "Gemiddeld: cyclus %1$d dagen, menstruatie %2$d dagen";
 "hist.running.days" = "loopt · %d";
-"report.format" = "Vorm";
+"report.format" = "Formaat";
 "report.format.pdf" = "PDF voor je arts";
 "report.format.csv" = "Tabel (CSV)";
 "report.preview" = "Voorbeeld · dit wordt gedeeld";

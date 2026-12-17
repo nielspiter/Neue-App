@@ -43,6 +43,7 @@
 "plan.go" = "Let's go";
 "today.cycleDay" = "Cycle day %d";
 "today.periodDay" = "Period · day %d";
+"today.late.one" = "1 day later than estimated";
 "today.late" = "%d days later than estimated";
 "today.nextAfter" = "Next period expected from %@";
 "today.updated" = "Forecast updated";

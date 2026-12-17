@@ -53,6 +53,7 @@ S = {
  # Heute
  "today.cycleDay": ("Zyklustag %d", "Cycle day %d"),
  "today.periodDay": ("Periode · Tag %d", "Period · day %d"),
+ "today.late.one": ("1 Tag später als geschätzt", "1 day later than estimated"),
  "today.late": ("%d Tage später als geschätzt", "%d days later than estimated"),
  "today.nextAfter": ("Nächste Periode voraussichtlich ab %@", "Next period expected from %@"),
  "today.updated": ("Vorausschau aktualisiert", "Forecast updated"),
