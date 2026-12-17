@@ -108,5 +108,5 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 
 ## Nächster Schritt
 1. Sobald App-Eintrag da (antworten/zyklus-appstore-eintrag.json): testflight.yml mit app=Zyklus auf claude/zyklus-lauf.
-2. Fotos in fr/it/pt/nl prüfen, ob lange Knöpfe abgeschnitten werden (screenshots.sh Sprachen klären).
-3. App-Store-Texte (appstore/*.md) gegen die korrigierten Fachbegriffe abgleichen.
+2. Fotos in fr/it/pt/nl: screenshots.txt hat jetzt L-<sprache>-heute/-kalender (-appLanguage). Lauf 50042268751 + Zweitversuch: Mac-Job „Fotos“ nach 15 Min. ohne Runner abgebrochen (bekanntes Muster tagsüber) → nachts erneut: screenshots.yml, ref claude/zyklus-lauf, apps=Zyklus, teile=1, auswahl=L-.
+3. App-Store-Texte: ERLEDIGT 17.12. (f39b77e9c).
