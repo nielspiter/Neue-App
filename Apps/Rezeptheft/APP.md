@@ -34,3 +34,34 @@ Datenschutz-Angabe im App Store: „Keine Daten erfasst“.
 ## Offene Punkte (Niels)
 - Name „Rezeptheft“ ist ein Arbeitsname: vor dem Start prüfen, ob er frei ist.
 - App-ID, App in App Store Connect und die zwei Abos anlegen (`docs/EINRICHTUNG.md`), erst bei der Einreichung.
+
+## Standardabfrage (koordination/INNOVATIONS_CHECKLISTE.md, beantwortet 17.12.2026)
+
+### A. Fragen des Inhabers
+1. **Worum geht es?** CookTab sammelt Rezepte aus Instagram, TikTok, Webseiten, Kochbüchern und Notizen an einem Ort, plant damit die Woche und macht daraus eine Einkaufsliste.
+2. **Problem:** Rezepte liegen verstreut (Bildschirmfotos, Lesezeichen, Kochbücher). Wer die Woche planen will, schreibt Einkaufslisten von Hand und vergisst Zutaten oder kauft doppelt.
+3. **Schwierigkeiten:** Rezepte stehen in jeder Quelle anders; Mengen und Einheiten sind uneinheitlich („1 Zitrone“, „2 Zitronen“, „200 g“, „0,5 kg“); Videos haben oft keinen Text.
+4. **Wen betrifft es?** Menschen, die zu Hause regelmäßig kochen, besonders Familien und Paare, die online Rezepte sammeln.
+5. **Was muss gelöst werden?** Rezepte zuverlässig lesen (ohne Server), Zutaten in Menge, Einheit, Zutat zerlegen, gleiche Zutaten über mehrere Rezepte zusammenzählen.
+6. **Fehler und Unsicherheiten:** Eine Zutat wird falsch gelesen oder geht verloren; Zusammenzählen bei verschiedenen Einheiten (EL und g); Seiten ohne lesbares Rezept. Abhilfe: unsichere Zeilen werden markiert und bleiben sichtbar, nichts wird still verworfen.
+7. **Lösung:** Rezeptdaten der Webseite und Apple-Texterkennung direkt auf dem iPhone; Einkaufsliste rechnet Mengen um und zählt zusammen („3 Zitronen · aus 2 Rezepten“); „Habe ich immer“-Vorrat.
+8. **Wer profitiert?** Kochende Haushalte (weniger Zeit, weniger doppelte Einkäufe, weniger Verschwendung).
+9. **Aufwand:** mittel; erste Fassung ist gebaut und geprüft (Stand 17.12.), etwa 3–4 Chat-Tage.
+10. **Kosten:** keine laufenden Kosten je Nutzer (keine KI, kein Server); nur Apple-Entwicklerkonto und Arbeitszeit.
+11. **Dauer:** bis Testversion ca. 22.12.2026, bis App Store ca. 5.2.2027 (Schätzung).
+
+### B. Ergänzungen (Innovation, kurz)
+12. **Neu:** Zusammenzählen und Umrechnen in der Einkaufsliste plus „alles auf dem iPhone, ohne Konto“ – der Marktführer ReciMe kann das Zusammenzählen nicht (größte Klage seiner Nutzer). Kein großer Schutz vor Nachbau; Vorsprung ist Sorgfalt.
+13. **Markt:** ReciMe (führend), SevenCooks/KptnCook, mise, Notizen-App. Schwächen: Liste fasst nicht zusammen, Abo-Druck, Konto nötig.
+14. **Marktgröße:** laut Rangliste US ca. 97 Mio. $ im Jahr, DE gut versorgt; Nutzer zahlen heute 40–50 € im Jahr.
+15. **Wer zahlt:** Nutzer, Abo 35,99 €/Jahr oder 5,49 €/Monat; Grundfunktionen gratis.
+16. **Erste 100 Nutzer:** App-Store-Suche („Rezepte Wochenplan“), Bekannte, Kochgruppen in sozialen Netzen.
+17. **Recht:** kein Medizinprodukt, keine Gesundheitsdaten; Daten nur auf dem Gerät; Rezepttexte bleiben privat beim Nutzer.
+18. **Schlimmster Fall:** falsche Menge auf der Liste → nur ein Einkaufsfehler; unsichere Zeilen werden markiert.
+19. **Daten:** nur, was der Nutzer selbst speichert; bleibt auf dem iPhone. Beim Link-Import lädt das iPhone nur die eine Webseite.
+20. **Test mit Nutzern:** TestFlight mit dem Inhaber und wenigen Testern; Zielfrage: Ist die zusammengezählte Liste richtig?
+21. **Erfolg:** nach 3 Monaten ≥ 2 % Abo-Abschlüsse der aktiven Nutzer; nach 12 Monaten Bewertung ≥ 4,5.
+22. **Förderung:** keine (Verbraucher-App ohne Forschungsanteil).
+23. **Team:** keine Lücke für die erste Fassung.
+24. **Risiken:** Apple 4.3 (zu ähnlich) → eigener Nutzen und eigenes Aussehen; Leseprobleme bei Webseiten → Text-Einfügen als Ausweg.
+25. **Wachstum:** weitere Sprachen, Webversion mit Anmeldung über Apple-ID und Abgleich über die eigene iCloud des Nutzers.
