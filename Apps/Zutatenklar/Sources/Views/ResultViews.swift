@@ -567,9 +567,13 @@ struct FootnoteRow: View {
                     Text(T("result.overridden")).font(ZKStyle.text(13, weight: .semibold))
                 }
                 // Blindtest v3 Nr. 2: eine Hauptaktion als Pille, die übrigen Wege als ruhige Textlinks daneben.
+                // Bildschirmfoto 17.12.: untereinander gestapelte Textlinks machten jede Zutat hoch → Hauptknopf, darunter die Links nebeneinander.
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 14) { actions }
-                    VStack(alignment: .leading, spacing: 8) { actions }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Button(T("result.knowmore"), action: onKnowMore).buttonStyle(ZKPillButtonStyle())
+                        HStack(spacing: 18) { secondaryLinks }
+                    }
                 }
                 .padding(.top, 2)
             }
@@ -584,6 +588,10 @@ struct FootnoteRow: View {
 
     @ViewBuilder private var actions: some View {
         Button(T("result.knowmore"), action: onKnowMore).buttonStyle(ZKPillButtonStyle())
+        secondaryLinks
+    }
+
+    @ViewBuilder private var secondaryLinks: some View {
         if let onLexicon { secondary(T("result.lexicon"), action: onLexicon) }
         if let onAsk { secondary(T("result.ask"), action: onAsk) }
     }
