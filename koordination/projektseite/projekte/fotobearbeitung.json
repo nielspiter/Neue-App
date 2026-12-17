@@ -1,540 +1,545 @@
 {
- "id": "fotobearbeitung",
- "name": "Foto-/Video-Bearbeitung",
- "bereich_id": "apps",
- "zustaendig": "Konto 2",
- "leitbild": "CapCut: Video- und Fotoeditor (ByteDance)",
- "kurz": "Gradino: Foto/Video rein – Befund (schief, zu dunkel, Farbstich) und Reparatur mit einem Tipp, Probestreifen statt Regler, alles auf dem Gerät.",
- "aktualisiert": "2026-12-15 04:00 Wien",
- "von": "1 App-Programmierung › Foto-/Video-Bearbeitung (Teil 3) (Konto 2)",
- "ampel": "gruen",
- "fortschritt": 62,
- "stand": "App „Gradino“ gebaut. Neues helles Design mit Astra abgestimmt und eingebaut (weiß, tiefes Laborcyan, Gelb nur im Symbol); Marktrecherche mit 54 Kundenbewertungen fertig. TestFlight wartet auf den App-Eintrag bei Apple.",
- "stand_datum": "2026-12-15",
- "naechstes": "Prüflauf, Probestreifen mit gleichen Bildausschnitten, Lehren aus der Recherche einbauen, TestFlight sobald App-Eintrag da.",
- "niels_muss": "App-Eintrag „Gradino“ in App Store Connect anlegen (ca. 3 Min., Anleitung in der Frage).",
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "CapCut: US-Führer, DE Platz 1 (Report 4.12.), iOS US ca. 3,1 Mio. Bewertungen Ø 4,61",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 1
+  "id": "fotobearbeitung",
+  "name": "Foto-/Video-Bearbeitung",
+  "bereich_id": "apps",
+  "zustaendig": "Konto 1 (Konto 2 hilft)",
+  "leitbild": "CapCut: Video- und Fotoeditor (ByteDance)",
+  "kurz": "Gradino: Foto/Video rein – Befund (schief, zu dunkel, Farbstich) und Reparatur mit einem Tipp, Probestreifen statt Regler, alles auf dem Gerät.",
+  "aktualisiert": "2026-12-17 01:20 Wien",
+  "von": "1 App-Programmierung › Fotobearbeitung (Konto 1)",
+  "ampel": "gruen",
+  "fortschritt": 64,
+  "stand": "App „Gradino“ gebaut, helles Design mit Astra abgestimmt. Neu: „Alles richten“ ändert die Farbe nicht mehr ungefragt – Farbe nur über den Probestreifen. TestFlight wartet auf den App-Eintrag bei Apple.",
+  "stand_datum": "2026-12-17",
+  "naechstes": "Serie: „5 prüfen“ als Hauptaktion; erster Start mit Beispielfoto; Lehren aus der Recherche; TestFlight sobald App-Eintrag da.",
+  "niels_muss": "App-Eintrag „Gradino“ in App Store Connect anlegen (ca. 3 Min., Anleitung in der Frage).",
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "CapCut: US-Führer, DE Platz 1 (Report 4.12.), iOS US ca. 3,1 Mio. Bewertungen Ø 4,61",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Beschreibung, Preise (Pro ca. 7,99–9,99 $/Monat, 62,99 $/Jahr) ausgewertet; DE-Bildschirmfotos noch offen",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "CapCut-Hilfe: Oberfläche, Vorlagen auf Mobil/Web",
+      "link": "",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Klagen: Pro-Sperren, Export, Wasserzeichen, Nutzungsrechte; Lob: Funktionsfülle",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "5 Videos in docs/leitbild/videos/auftraege.md",
+      "link": "",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "wartet auf Video-Chat",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Funktionsliste in LEITBILD.md",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Menü, Start, Kernablauf (8–10 Tipps), Bezahlseite in LEITBILD.md",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "SOLL.md: Befund + Ein-Tipp-Reparatur + Probestreifen, alles auf dem Gerät",
+      "link": "",
+      "stunden": 2,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "eigene Variante: Probestreifen-Editor ohne Server",
+      "link": "",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "5 Grundstile, 5 Bildschirme × 5 Varianten (inkl. CapCut-Nachzeichnung)",
+      "link": "",
+      "stunden": 4,
+      "stunden_ist": 4
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz B von einem zweiten Modell",
+      "status": "in Arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "Astra-Entwurfs-Auftrag in anfrage.txt (frage-design-lichtprobe-entwurf-1)",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Platz 1 je Bildschirm, zwei Bewerter (Claude + Unter-Agent blind), bewertung.md",
+      "link": "",
+      "stunden": 2,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "vorab freigegeben (Inhaber 17:00/18:15): Empfehlungen werden gebaut",
+      "link": "",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 34,
+      "phase": "Entwürfe",
+      "titel": "Astra-Abstimmung bis 3 Runden, Platz 1 bauen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Apps/Lichtprobe: project.yml, Recipe.swift, App-Einstieg, Grundstil zentral",
+      "link": "",
+      "stunden": 3
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Menü Licht · Serien · Foto prüfen · Archiv · Profil; Start „Befund-Zettel“",
+      "link": "",
+      "stunden": 6
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Befund auf dem Gerät, Probestreifen 5 Stufen, Alles richten, Sichern als Kopie, Teilen",
+      "link": "",
+      "stunden": 10
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Serie (Filmstreifen bis 50), Archiv (Vorher/Nachher), Profil mit Sprache",
+      "link": "",
+      "stunden": 6
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "Kern-Bezahlseite „Vergleich“ eingebaut (5 gratis/Woche, Monat/Jahr/Dauerkauf); eigener Preiszettel folgt",
+      "link": "",
+      "stunden": 3
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "128 Texte in DE EN FR ES IT PT NL PL, check_strings grün",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "nr": 21,
+      "stunden": 2
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Prüflauf grün: CI 49345355539, 13 Tests ohne Fehler",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "Upload scheiterte: App-Eintrag bei Apple fehlt (Frage fotobearbeitung-appstore-eintrag an Sie)",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 6
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 30,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Apple 4.3 – Nische im Prüfer-Text klar machen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 31,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Abo-Produkte in App Store Connect anlegen (Ihr Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 32,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Schriften-Lizenzen (OFL) beilegen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 33,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Zugriffstexte Fotomediathek ehrlich formulieren",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 35,
+      "phase": "Gestaltung",
+      "titel": "Internationaler Name + Symbol mit Astra (SOLL.md 19:40/19:50), bis 3 Runden",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gradino (Claude + Astra einig, Runde 1), Symbol Stufen-G, Texte in 8 Sprachen umgestellt",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 36,
+      "phase": "Leitbild",
+      "titel": "Recherche Videos (mind. 15, SOLL.md 19:30)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "bisher 5 beauftragt",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 37,
+      "phase": "Leitbild",
+      "titel": "Recherche Internet (App Store DE/US, Hilfe, ≥ 40 Bewertungen, Foren; SOLL.md 19:30)",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Apps/Lichtprobe/RECHERCHE.md: 54 Bewertungen (Suchauszüge), App Store DE/US, Hilfe, 8 Tests, Funktionsliste, 12 Lehren",
+      "link": "",
+      "stunden": 3
+    },
+    {
+      "nr": 38,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Name „Gradino“ – Marken-, App-Store-, Domain-Prüfung",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 39,
+      "phase": "Design",
+      "titel": "Design v2 nach Projektstandard (leicht, Cal AI): Claude 3 Grundstile + 20 Bildschirme, Blindprüfung, Astra 3 Grundstile, bis 3 Runden, Platz 1 einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Einigung Claude + Astra Runde 1: Stufenlicht/Peillinie v2.1 eingebaut (Mittel Start 4,03, Korrektur 4,58)",
+      "link": "",
+      "stunden": 4,
+      "stunden_ist": 3
+    }
+  ],
+  "meilensteine": [
+    {
+      "titel": "Leitbild + Soll",
+      "datum": "2026-12-14",
+      "status": "erledigt"
+    },
+    {
+      "titel": "Entwürfe + Platz 1",
+      "datum": "2026-12-14",
+      "status": "erledigt"
+    },
+    {
+      "titel": "Astra-Abstimmung",
+      "datum": "2026-12-16",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Erste Testversion (TestFlight)",
+      "datum": "2026-12-21",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "8 Sprachen + Ihre Rückmeldung eingearbeitet",
+      "datum": "2027-01-08",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Einreichen bei Apple (nach Ihrem Ja)",
+      "datum": "2027-01-20",
+      "status": "offen",
+      "schaetzung": true
+    },
+    {
+      "titel": "Veröffentlichung im App Store",
+      "datum": "2027-01-27",
+      "status": "offen",
+      "schaetzung": true
+    }
+  ],
+  "festlegungen": [
+    "Name Gradino (Claude + Astra einig)",
+    "Alles auf dem Gerät, kein KI-Server in Version 1",
+    "Grundstil „Stufenlicht/Peillinie“ v2.1 (Claude + Astra einig, eingebaut)",
+    "Preise 3,99 €/Monat, 24,99 €/Jahr, 49,99 € einmal (Annahme)"
+  ],
+  "verlauf": [
+    {
+      "datum": "2026-12-14 17:20",
+      "text": "Konto 2 übernimmt (Konto 1 hatte als „Feinschnitt“ begonnen). Leitbild, Soll, Entwürfe Runde 1 fertig."
+    },
+    {
+      "datum": "2026-12-15 03:25",
+      "text": "Design v2 nach Projektstandard: 3 helle Grundstile, 20 Bildschirm-Entwürfe, blinde Zweitprüfung, Stil „Stufenlicht“ eingebaut; Astra-Auftrag gestellt."
+    },
+    {
+      "datum": "2026-12-15 04:00",
+      "text": "Astra-Bewertung da: Stufenlicht Platz 1 bei beiden; Einigung auf tiefes Laborcyan #006F91 eingebaut. Recherche: 54 Bewertungen, 12 Lehren."
+    },
+    {
+      "datum": "2026-12-17 01:20",
+      "text": "Konto 1 übernimmt als Besitzer. „Alles richten“ lässt Farbstich unangetastet (Geschmackssache), Ergebnis sagt ehrlich „gelassen“."
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Leitbild CapCut",
+      "repo_pfad": "Apps/Lichtprobe/LEITBILD.md",
+      "zweig": "claude/fotobearbeitung-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Soll-Konzept",
+      "repo_pfad": "Apps/Lichtprobe/SOLL.md",
+      "zweig": "claude/fotobearbeitung-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Entwurfsseite (Grundstil wählen, 5 Bildschirme)",
+      "repo_pfad": "Apps/Lichtprobe/entwuerfe/auswahl.html",
+      "zweig": "claude/fotobearbeitung-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Bewertung Platz 1",
+      "repo_pfad": "Apps/Lichtprobe/entwuerfe/bewertung.md",
+      "zweig": "claude/fotobearbeitung-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Entwürfe v2 (leicht, Projektstandard)",
+      "repo_pfad": "Apps/Lichtprobe/entwuerfe/auswahl.html",
+      "zweig": "claude/fotobearbeitung-leitbild",
+      "fassung": "2",
+      "datum": "2026-12-15"
+    },
+    {
+      "titel": "Bewertung v2",
+      "repo_pfad": "Apps/Lichtprobe/entwuerfe/bewertung.md",
+      "zweig": "claude/fotobearbeitung-leitbild",
+      "fassung": "2",
+      "datum": "2026-12-15"
+    },
+    {
+      "titel": "Recherche (54 Bewertungen, Funktionsliste)",
+      "repo_pfad": "Apps/Lichtprobe/RECHERCHE.md",
+      "zweig": "claude/fotobearbeitung-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-15"
+    }
+  ],
+  "leitbild_info": {
+    "apple_id_anmeldung": "ja (laut Hilfe, nicht selbst geprüft)",
+    "icloud_abgleich": "ja, eigener CapCut-Cloudspeicher",
+    "webversion": "ja, CapCut Web",
+    "folge": "2. Schritt: Abgleich über die iCloud des Nutzers; Webversion nicht geplant (Bearbeitung auf dem Gerät)"
   },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Beschreibung, Preise (Pro ca. 7,99–9,99 $/Monat, 62,99 $/Jahr) ausgewertet; DE-Bildschirmfotos noch offen",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "CapCut-Hilfe: Oberfläche, Vorlagen auf Mobil/Web",
-   "link": "",
-   "stunden": 0.5,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Klagen: Pro-Sperren, Export, Wasserzeichen, Nutzungsrechte; Lob: Funktionsfülle",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "5 Videos in docs/leitbild/videos/auftraege.md",
-   "link": "",
-   "stunden": 0.5,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "wartet auf Video-Chat",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Funktionsliste in LEITBILD.md",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Menü, Start, Kernablauf (8–10 Tipps), Bezahlseite in LEITBILD.md",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "SOLL.md: Befund + Ein-Tipp-Reparatur + Probestreifen, alles auf dem Gerät",
-   "link": "",
-   "stunden": 2,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "eigene Variante: Probestreifen-Editor ohne Server",
-   "link": "",
-   "stunden": 0.5,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "5 Grundstile, 5 Bildschirme × 5 Varianten (inkl. CapCut-Nachzeichnung)",
-   "link": "",
-   "stunden": 4,
-   "stunden_ist": 4
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Astra-Entwurfs-Auftrag in anfrage.txt (frage-design-lichtprobe-entwurf-1)",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Platz 1 je Bildschirm, zwei Bewerter (Claude + Unter-Agent blind), bewertung.md",
-   "link": "",
-   "stunden": 2,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "vorab freigegeben (Inhaber 17:00/18:15): Empfehlungen werden gebaut",
-   "link": "",
-   "stunden": 0.5,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 34,
-   "phase": "Entwürfe",
-   "titel": "Astra-Abstimmung bis 3 Runden, Platz 1 bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Apps/Lichtprobe: project.yml, Recipe.swift, App-Einstieg, Grundstil zentral",
-   "link": "",
-   "stunden": 3
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Menü Licht · Serien · Foto prüfen · Archiv · Profil; Start „Befund-Zettel“",
-   "link": "",
-   "stunden": 6
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Befund auf dem Gerät, Probestreifen 5 Stufen, Alles richten, Sichern als Kopie, Teilen",
-   "link": "",
-   "stunden": 10
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Serie (Filmstreifen bis 50), Archiv (Vorher/Nachher), Profil mit Sprache",
-   "link": "",
-   "stunden": 6
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Kern-Bezahlseite „Vergleich“ eingebaut (5 gratis/Woche, Monat/Jahr/Dauerkauf); eigener Preiszettel folgt",
-   "link": "",
-   "stunden": 3
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "128 Texte in DE EN FR ES IT PT NL PL, check_strings grün",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "nr": 21,
-   "stunden": 2
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Prüflauf grün: CI 49345355539, 13 Tests ohne Fehler",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "Upload scheiterte: App-Eintrag bei Apple fehlt (Frage fotobearbeitung-appstore-eintrag an Sie)",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 6
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 30,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Apple 4.3 – Nische im Prüfer-Text klar machen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 31,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Abo-Produkte in App Store Connect anlegen (Ihr Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 32,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Schriften-Lizenzen (OFL) beilegen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 33,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Zugriffstexte Fotomediathek ehrlich formulieren",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 35,
-   "phase": "Gestaltung",
-   "titel": "Internationaler Name + Symbol mit Astra (SOLL.md 19:40/19:50), bis 3 Runden",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Gradino (Claude + Astra einig, Runde 1), Symbol Stufen-G, Texte in 8 Sprachen umgestellt",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 36,
-   "phase": "Leitbild",
-   "titel": "Recherche Videos (mind. 15, SOLL.md 19:30)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "bisher 5 beauftragt",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 37,
-   "phase": "Leitbild",
-   "titel": "Recherche Internet (App Store DE/US, Hilfe, ≥ 40 Bewertungen, Foren; SOLL.md 19:30)",
-   "status": "erledigt",
-   "datum": "2026-12-15",
-   "ergebnis": "Apps/Lichtprobe/RECHERCHE.md: 54 Bewertungen (Suchauszüge), App Store DE/US, Hilfe, 8 Tests, Funktionsliste, 12 Lehren",
-   "link": "",
-   "stunden": 3
-  },
-  {
-   "nr": 38,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Name „Gradino“ – Marken-, App-Store-, Domain-Prüfung",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 39,
-   "phase": "Design",
-   "titel": "Design v2 nach Projektstandard (leicht, Cal AI): Claude 3 Grundstile + 20 Bildschirme, Blindprüfung, Astra 3 Grundstile, bis 3 Runden, Platz 1 einbauen",
-   "status": "erledigt",
-   "datum": "2026-12-15",
-   "ergebnis": "Einigung Claude + Astra Runde 1: Stufenlicht/Peillinie v2.1 eingebaut (Mittel Start 4,03, Korrektur 4,58)",
-   "link": "",
-   "stunden": 4,
-   "stunden_ist": 3
-  }
- ],
- "meilensteine": [
-  {
-   "titel": "Leitbild + Soll",
-   "datum": "2026-12-14",
-   "status": "erledigt"
-  },
-  {
-   "titel": "Entwürfe + Platz 1",
-   "datum": "2026-12-14",
-   "status": "erledigt"
-  },
-  {
-   "titel": "Astra-Abstimmung",
-   "datum": "2026-12-16",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Erste Testversion (TestFlight)",
-   "datum": "2026-12-21",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "8 Sprachen + Ihre Rückmeldung eingearbeitet",
-   "datum": "2027-01-08",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Einreichen bei Apple (nach Ihrem Ja)",
-   "datum": "2027-01-20",
-   "status": "offen",
-   "schaetzung": true
-  },
-  {
-   "titel": "Veröffentlichung im App Store",
-   "datum": "2027-01-27",
-   "status": "offen",
-   "schaetzung": true
-  }
- ],
- "festlegungen": [
-  "Name Gradino (Claude + Astra einig)",
-  "Alles auf dem Gerät, kein KI-Server in Version 1",
-  "Grundstil „Stufenlicht/Peillinie“ v2.1 (Claude + Astra einig, eingebaut)",
-  "Preise 3,99 €/Monat, 24,99 €/Jahr, 49,99 € einmal (Annahme)"
- ],
- "verlauf": [
-  {
-   "datum": "2026-12-14 17:20",
-   "text": "Konto 2 übernimmt (Konto 1 hatte als „Feinschnitt“ begonnen). Leitbild, Soll, Entwürfe Runde 1 fertig."
-  },
-  {
-   "datum": "2026-12-15 03:25",
-   "text": "Design v2 nach Projektstandard: 3 helle Grundstile, 20 Bildschirm-Entwürfe, blinde Zweitprüfung, Stil „Stufenlicht“ eingebaut; Astra-Auftrag gestellt."
-  },
-  {
-   "datum": "2026-12-15 04:00",
-   "text": "Astra-Bewertung da: Stufenlicht Platz 1 bei beiden; Einigung auf tiefes Laborcyan #006F91 eingebaut. Recherche: 54 Bewertungen, 12 Lehren."
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Leitbild CapCut",
-   "repo_pfad": "Apps/Lichtprobe/LEITBILD.md",
-   "zweig": "claude/fotobearbeitung-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Soll-Konzept",
-   "repo_pfad": "Apps/Lichtprobe/SOLL.md",
-   "zweig": "claude/fotobearbeitung-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Entwurfsseite (Grundstil wählen, 5 Bildschirme)",
-   "repo_pfad": "Apps/Lichtprobe/entwuerfe/auswahl.html",
-   "zweig": "claude/fotobearbeitung-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Bewertung Platz 1",
-   "repo_pfad": "Apps/Lichtprobe/entwuerfe/bewertung.md",
-   "zweig": "claude/fotobearbeitung-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Entwürfe v2 (leicht, Projektstandard)",
-   "repo_pfad": "Apps/Lichtprobe/entwuerfe/auswahl.html",
-   "zweig": "claude/fotobearbeitung-leitbild",
-   "fassung": "2",
-   "datum": "2026-12-15"
-  },
-  {
-   "titel": "Bewertung v2",
-   "repo_pfad": "Apps/Lichtprobe/entwuerfe/bewertung.md",
-   "zweig": "claude/fotobearbeitung-leitbild",
-   "fassung": "2",
-   "datum": "2026-12-15"
-  },
-  {
-   "titel": "Recherche (54 Bewertungen, Funktionsliste)",
-   "repo_pfad": "Apps/Lichtprobe/RECHERCHE.md",
-   "zweig": "claude/fotobearbeitung-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-15"
-  }
- ],
- "leitbild_info": {
-  "apple_id_anmeldung": "ja (laut Hilfe, nicht selbst geprüft)",
-  "icloud_abgleich": "ja, eigener CapCut-Cloudspeicher",
-  "webversion": "ja, CapCut Web",
-  "folge": "2. Schritt: Abgleich über die iCloud des Nutzers; Webversion nicht geplant (Bearbeitung auf dem Gerät)"
- }
+  "besitzer": "Konto 1"
 }
