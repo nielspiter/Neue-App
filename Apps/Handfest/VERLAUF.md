@@ -2,6 +2,7 @@
 
 Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben. Nur Information, nie ein Grund zu warten.
 
+- 2026-12-17 16:10 · Konto 1 · Stündlicher Wecker · Umbruch der Steuersätze behoben, alle Fotos neu geprüft; Build 17 grün, TestFlight 1.0.0 (17).
 - 2026-12-17 14:50 · Konto 1 · Stündlicher Wecker · Hauptknopf auf Senden/Rechnung nicht mehr hinter der Menüleiste; Build 16 grün, Fotos bestätigen es.
 - 2026-12-17 13:30 · Konto 1 · Stündlicher Wecker · Sperrfehler-Tests (5 neue) und MwSt.-Anzeige beim Kleinunternehmer im Foto-Vorschlag; Build 15 grün, TestFlight 1.0.0 (15).
 - 2026-12-17 12:20 · Konto 1 · Stündlicher Wecker · Barrierefreiheit im Code verbessert; Build 14 grün, TestFlight 1.0.0 (14).
