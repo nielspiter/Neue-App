@@ -21,3 +21,5 @@ Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:
   Astra R3 offen, kann Farbe/Varianten noch ändern (Werte zentral). Begründung: Apps/Wortlaut/entwuerfe/abstimmung.md.
 - 2026-12-15 02:45 Wien · Einigung Claude + Astra (R3 + Logo R1): Bildschirme Start v3 · Aufnahme v4 · Abschrift v2 · Ordner v4 · Suche v2 (geändert von v5) · Bezahl v5 · Ich v2; Logo C „Tintentropfen“ (mit Verbesserungen). Farbe bleibt Kopiertinte #8C1C9A (Orange im Stilregister vergeben). Beleg: Apps/Wortlaut/entwuerfe/abstimmung.md. · Chat Mitschrift (Wortlaut) Konto 2 Teil 3
 - 2026-12-15 04:45 Wien · Umgesetzt: App-Symbol = Logo C2 „Tintentropfen“ (ein Wellenzug, der in eine Schriftzeile übergeht; Dunkelfassung #B54BC4) nach Astra-Verbesserung. Beleg: Apps/Wortlaut/marke/logo/fonotinta-C2-*.svg. · Chat Mitschrift (Wortlaut) Konto 2 Teil 3
+
+- 17.12.2026 01:40 Wien · Konto 1 · **Annahme:** Sichtbarer App-Name ab jetzt **Fonotinta** (Einigung Claude + Astra vom 15.12.). Websuche ohne Treffer (keine App/Marke/Firma). Amtliche Markenprüfung (EUIPO/DPMA/USPTO, Kl. 9/42) und Domain vor dem Einreichen; bei Treffer zurück. Interne Ordner/Zweige bleiben „Wortlaut“.

@@ -580,6 +580,13 @@
       "repo_pfad": "docs/screenshots/Wortlaut-store-de-1-start.jpg",
       "zweig": "claude/mitschrift-leitbild",
       "beschreibung": "40 Fotos, alle Texte und Datumsangaben in der jeweiligen Sprache (docs/screenshots/Wortlaut-store-*.jpg)"
+    },
+    {
+      "titel": "Name Fonotinta in der App (Vorprüfung ohne Treffer)",
+      "fassung": "1",
+      "datum": "2026-12-17",
+      "repo_pfad": "Apps/Wortlaut/marke/namen-claude.md",
+      "zweig": "claude/mitschrift-leitbild"
     }
   ],
   "festlegungen": [
