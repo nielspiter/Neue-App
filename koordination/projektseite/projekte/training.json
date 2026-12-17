@@ -16,7 +16,7 @@
  },
  "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
  "ampel": "gruen",
- "fortschritt": 90,
+ "fortschritt": 91,
  "stand": "Testversion 10 auf TestFlight: 120 Übungen mit Anleitungen in 8 Sprachen, Statistik, Körpermaße, RPE, Pausenzeit je Übung. Für das Einreichen fehlen nur Ihre Angaben und der iPhone-Rundgang.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
@@ -403,7 +403,7 @@
    "titel": "Freigabe nach der Messlatte und Ihr Ja",
    "status": "laeuft",
    "datum": "2026-12-16",
-   "ergebnis": "Selbstprüfung neu: 76,0 (streng 66,7) von 85; seither Video-Entwarnung behoben. Rest braucht Inhaber-Angaben, iPhone-Rundgang, echte Testvideos.",
+   "ergebnis": "Selbstprüfung 17.12.: 76,0 (streng 76,0) von 85; seither Belegfotos für alle neuen Funktionen (Schätzung ca. 88). Rest: Ihre Angaben, iPhone-Rundgang, echte Testvideos.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/FREIGABE.md",
    "stunden": 2
   },
@@ -841,6 +841,17 @@
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/50042633361",
    "stunden": 0.5,
    "stunden_ist": 0.5
+  },
+  {
+   "nr": 68,
+   "phase": "Test",
+   "titel": "Belegfotos für alle neuen Funktionen, Zahlen in App-Sprache, Test „kein Netz ohne Foto-Prüfung“",
+   "status": "erledigt",
+   "datum": "2026-12-17",
+   "ergebnis": "Prüflauf 50057743140 grün (94 Tests); 13 neue Belegfotos (f0a3140f).",
+   "link": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/docs/screenshots",
+   "stunden": 3,
+   "stunden_ist": 2
   }
  ],
  "ergebnisse": [
@@ -975,6 +986,10 @@
  "verlauf": [
   {
    "datum": "2026-12-17",
+   "text": "Freigabe neu bewertet (76,0); Belegfotos für alle neuen Funktionen; Prüflauf grün (94 Tests)."
+  },
+  {
+   "datum": "2026-12-17",
    "text": "Übungsbibliothek 120 Übungen; Testversion 10 hochgeladen."
   },
   {
@@ -1072,7 +1087,7 @@
    "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
   }
  ],
- "aktualisiert": "2026-12-17 13:00",
+ "aktualisiert": "2026-12-17 15:20",
  "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)",
  "besitzer": {
   "konto": "Konto 1",
