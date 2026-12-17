@@ -819,11 +819,11 @@
  "zustaendig": "Konto 1",
  "name": "Fahrtenbuch",
  "kurz": "Wegbuch: Fahrten landen im Eingang, mit einem Wisch eingeordnet vor Ablauf der 7-Tage-Frist; PDF mit sichtbaren Änderungen. Alles bleibt auf dem iPhone.",
- "stand": "Prüflauf 4 grün (Design Runde 3 als Platz 1 inkl. Blindtest-Korrekturen, 62 Tests). Testversion wartet nur noch auf die Anlage der App in App Store Connect.",
+ "stand": "Fertig bis auf TestFlight: Prüflauf 4 grün (62 Tests), Design Runde 3 als Platz 1, Begründung je Bildschirm und Vorstellung geschrieben. TestFlight wartet auf die Anlage der App in App Store Connect (FUER_NIELS_AM_ENDE).",
  "stand_datum": "2026-12-16",
  "soll_ist": "Soll steht, noch nichts gebaut.",
  "naechstes": "Bildschirmfotos prüfen (Blindtest Design), Testversion hochladen sobald die App angelegt ist.",
- "niels_muss": "App einmal in App Store Connect anlegen (Anleitung in der Frage, ca. 3 Minuten). Vor der Veröffentlichung: Steuerberater-Prüfung.",
+ "niels_muss": "App in App Store Connect anlegen (3 Minuten, Anleitung in der Frage); Abos, Steuerberater, Marke, Impressum gesammelt in FUER_NIELS_AM_ENDE.",
  "festlegungen": [
   {
    "text": "Inhaber 14.12.: jede App in DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil.",
@@ -842,6 +842,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-17",
+   "text": "Begründung je Bildschirm mit Alternativen und Vorstellung der App fertig."
+  },
   {
    "datum": "2026-12-16",
    "text": "Prüflauf 4 grün, App bereit für die Testversion."
@@ -877,13 +881,17 @@
   {
    "datum": "2026-12-15",
    "text": "Erinnerung an den Monatsbericht: am ersten Werktag jedes Monats um 9 Uhr, abschaltbar."
-  },
-  {
-   "datum": "2026-12-15",
-   "text": "Siri-Kurzbefehle: „Fahrt starten“, „Fahrt beenden“ und „Offene Fahrten zeigen“."
   }
  ],
  "links": [
+  {
+   "titel": "Vorstellung der App",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/VORSTELLUNG.md"
+  },
+  {
+   "titel": "Begründung je Bildschirm (mit Alternativen)",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/BEGRUENDUNG.md"
+  },
   {
    "titel": "Leitbild",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/fahrtenbuch-leitbild/Apps/Wegbuch/LEITBILD.md"
@@ -907,7 +915,7 @@
   "Apps/Wegbuch/ANNAHMEN.md",
   "koordination/entscheidungen/fahrtenbuch.md"
  ],
- "aktualisiert": "2026-12-16T19:00:00Z",
+ "aktualisiert": "2026-12-17T15:00:00Z",
  "von": "1 App-Programmierung › Fahrtenbuch (Konto 1)",
  "ergebnisse": [
   {
