@@ -18,8 +18,8 @@
  },
  "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
  "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
- "stand": "Konto 1 wieder Besitzer (16.12.). Name Etapio, Logo, alle Bildschirme nach Claude+Astra-Wahl gebaut, Prüfläufe grün; jetzt Umstellung auf den leichten Design-Standard.",
- "stand_datum": "2026-12-16",
+ "stand": "Etapio im leichten Design-Standard gebaut (alle Bau-Läufe grün); Blindtests zeigen Fortschritt, offen bleibt die Ähnlichkeit durch die gemeinsame Kern-Leiste. Testversion wartet auf App-Eintrag bei Apple.",
+ "stand_datum": "2026-12-17",
  "soll_ist": "Soll steht, noch nichts gebaut.",
  "naechstes": "3. Bau-Lauf (Profil-Umbau + ggf. Logo-Feinschliff aus Astra Runde 2); dann TestFlight-Vorbereitung (App-Eintrag bei Apple: Steuerung/Inhaber).",
  "niels_muss": "Bei Gelegenheit: Ja oder Nein zu laufenden Kosten für Umgestaltungs-Bilder (Frage auf dieser Seite).",
@@ -659,10 +659,10 @@
    "titel": "Markenidee, Logo (je ≥ 3 Symbole Claude + Astra), Grundstil gegen Namen prüfen",
    "status": "erledigt",
    "datum": "2026-12-15",
-   "ergebnis": "Leichter Stil gebaut (3 Läufe grün). Blindtest Claude 3: leicht/modern ja, KI-Look/Ähnlichkeit noch nein; Nachbesserung läuft, Astra-Prüfung eingereiht.",
+   "ergebnis": "Leichter Stil gebaut und in 4 Blindtest-Runden nachgebessert (5 Bau-Läufe grün, zuletzt 49938570969). Offen: KI-Look/Ähnlichkeit wegen gemeinsamer Kern-Leiste (an Steuerung gemeldet); Astra-Prüfung steht aus.",
    "link": "Apps/Wohnidee/marke/logo.md",
    "stunden": 2.0,
-   "stunden_ist": 1.2
+   "stunden_ist": 4
   },
   {
    "nr": 36,
@@ -794,6 +794,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-17",
+   "text": "Vier Blindtest-Runden zum leichten Design umgesetzt, Bau grün; Kern-Leiste als gemeinsamer Ähnlichkeitsgrund gemeldet."
+  },
+  {
    "datum": "2026-12-16",
    "text": "Leichter Design-Standard gebaut; Blindtest-Hinweise in zwei Runden umgesetzt; Astra-Prüfung eingereiht."
   },
@@ -828,10 +832,6 @@
   {
    "datum": "2026-12-14",
    "text": "In die Liste der 20 Apps aufgenommen."
-  },
-  {
-   "datum": "2026-12-15",
-   "text": "Teil 3: Beispiel-Raumbild für Store-Foto, Store-Texte gegengelesen, NL angeglichen."
   }
  ],
  "links": [
@@ -858,7 +858,7 @@
   "Apps/Wohnidee/APP.md",
   "koordination/entscheidungen/einrichten.md"
  ],
- "aktualisiert": "2026-12-16T17:05:00Z",
+ "aktualisiert": "2026-12-17T00:45:00Z",
  "von": "1 App-Programmierung › Einrichten mit KI (Konto 1)",
  "besitzer": "Konto 1"
 }
