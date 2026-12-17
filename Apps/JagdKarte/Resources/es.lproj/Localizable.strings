@@ -201,6 +201,7 @@
 "sit.wind.manual" = "Toca para elegir";
 "sit.moonLit" = "%d %% iluminada";
 "map.fitShort" = "Hoy encajan %d puestos";
+"sit.best" = "Mejor puesto hoy";
 "map.fitOne" = "Hoy encaja 1 puesto";
 "map.fitNone" = "Hoy no encaja ningún puesto";
 "sit.windNow" = "Viento ahora";

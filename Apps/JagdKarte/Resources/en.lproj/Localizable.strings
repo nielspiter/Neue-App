@@ -201,6 +201,7 @@
 "sit.wind.manual" = "Tap to set";
 "sit.moonLit" = "%d %% lit";
 "map.fitShort" = "%d stands fit today";
+"sit.best" = "Best stand today";
 "map.fitOne" = "1 stand fits today";
 "map.fitNone" = "No stand fits today";
 "sit.windNow" = "Wind now";

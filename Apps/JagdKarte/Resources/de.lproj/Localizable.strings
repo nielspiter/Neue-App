@@ -201,6 +201,7 @@
 "sit.wind.manual" = "Tippen zum Wählen";
 "sit.moonLit" = "%d %% beleuchtet";
 "map.fitShort" = "%d Sitze passen heute";
+"sit.best" = "Bester Sitz heute";
 "map.fitOne" = "1 Sitz passt heute";
 "map.fitNone" = "Heute passt kein Sitz";
 "sit.windNow" = "Wind jetzt";

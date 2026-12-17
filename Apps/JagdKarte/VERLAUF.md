@@ -40,3 +40,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 16.12.2026 ~23:00 · Konto 1 (Besitzer) · Plan Runde 3 Nr. 2 · Abschuss: weidmännischer Name groß oben mit Ort darunter (statt kleiner Zeile im Abschnitt Geschlecht/Alter).
 - 16.12.2026 ~23:50 · Konto 1 (Besitzer) · Plan Runde 3 Nr. 4 · Ich: Jahresbilanz wieder entfernt (doppelt zu Strecke, Blindtest), Sicherung erstellen/einlesen als eine Zeile.
 - 17.12.2026 ~01:30 · Konto 1 (Besitzer) · Prüflauf 49934081926 grün (Runde-3-Änderungen Nr. 2–5).
+- 17.12.2026 ~02:00 · Konto 1 (Besitzer) · Plan Runde 3 Nr. 1 · Ansitz: große Wind-Scheibe des besten Sitzes oben (Markenzeichen), Linien wachsen mit der Größe; Text „Bester Sitz heute“ in 8 Sprachen.

@@ -296,6 +296,7 @@
  "map.fitShort": "Pasujące dziś ambony: %d",
  "map.fitOne": "Dziś pasuje 1 ambona",
  "map.fitNone": "Dziś nie pasuje żadna ambona",
+ "sit.best": "Najlepsza ambona dziś",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap pokazuje twoją lokalizację na mapie i używa jej w nowych wpisach. Jest zapisywana tylko na twoim iPhonie.",
  "plist.NSPhotoLibraryUsageDescription": "Do zdjęć odstrzału (tylko na twoim iPhonie)."
 }

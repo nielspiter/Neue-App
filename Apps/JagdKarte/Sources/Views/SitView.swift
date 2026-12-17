@@ -27,6 +27,7 @@ struct SitView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: PremiumMetrics.section) {
                     headline
+                    bestSeatDial
                     seatSection
                     lightCard
                     moonTile
@@ -43,6 +44,26 @@ struct SitView: View {
                 }
             }
             .sheet(isPresented: $showWind) { WindPicker().presentationDetents([.medium]) }
+        }
+    }
+
+    // MARK: Markenzeichen: große Wind-Scheibe des besten Sitzes (Blindtest Runde 3, Nr. 1)
+
+    @ViewBuilder private var bestSeatDial: some View {
+        if let best = seats.first {
+            let fit = best.fit(wind.direction)
+            HStack(spacing: 20) {
+                WindCompass(good: best.goodWinds, wind: wind.direction, size: 132)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(T("sit.best")).jkRole(.note).foregroundStyle(.secondary)
+                    Text(best.name).font(JKFont.heading(24)).lineLimit(2).minimumScaleFactor(0.7)
+                    Text(fit.title).jkRole(.bodyStrong).foregroundStyle(AppRecipe.color(fit))
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(16)
+            .jkCard()
+            .accessibilityElement(children: .combine)
         }
     }
 

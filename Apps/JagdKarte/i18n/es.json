@@ -296,6 +296,7 @@
  "map.fitShort": "Hoy encajan %d puestos",
  "map.fitOne": "Hoy encaja 1 puesto",
  "map.fitNone": "Hoy no encaja ningún puesto",
+ "sit.best": "Mejor puesto hoy",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap muestra tu ubicación en el mapa y la usa para nuevas entradas. Solo se guarda en tu iPhone.",
  "plist.NSPhotoLibraryUsageDescription": "Para fotos de una captura (solo en tu iPhone)."
 }

@@ -201,6 +201,7 @@
 "sit.wind.manual" = "Tocca per scegliere";
 "sit.moonLit" = "%d %% illuminata";
 "map.fitShort" = "Oggi vanno bene %d postazioni";
+"sit.best" = "Postazione migliore oggi";
 "map.fitOne" = "Oggi va bene 1 postazione";
 "map.fitNone" = "Oggi nessuna postazione va bene";
 "sit.windNow" = "Vento ora";

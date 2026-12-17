@@ -206,13 +206,13 @@ struct WindCompass: View {
             ctx.stroke(ring, with: .color(AppRecipe.hairline), lineWidth: 1)
             // Nordstrich
             var n = Path(); n.move(to: CGPoint(x: c.x, y: c.y - r)); n.addLine(to: CGPoint(x: c.x, y: c.y - r + r * 0.25))
-            ctx.stroke(n, with: .color(.secondary), lineWidth: 1)
+            ctx.stroke(n, with: .color(.secondary), lineWidth: max(1, r * 0.02))
             if let w = wind {
                 let a = Angle.degrees(w.scentDegrees - 90).radians
                 let tip = CGPoint(x: c.x + cos(a) * r * 0.8, y: c.y + sin(a) * r * 0.8)
                 let tail = CGPoint(x: c.x - cos(a) * r * 0.55, y: c.y - sin(a) * r * 0.55)
                 var shaft = Path(); shaft.move(to: tail); shaft.addLine(to: tip)
-                ctx.stroke(shaft, with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                ctx.stroke(shaft, with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: max(2, r * 0.05), lineCap: .round))
                 let l = a + .pi * 0.82, rr = r * 0.32
                 var head = Path()
                 head.move(to: tip)

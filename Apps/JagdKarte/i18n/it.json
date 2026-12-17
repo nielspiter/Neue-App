@@ -296,6 +296,7 @@
  "map.fitShort": "Oggi vanno bene %d postazioni",
  "map.fitOne": "Oggi va bene 1 postazione",
  "map.fitNone": "Oggi nessuna postazione va bene",
+ "sit.best": "Postazione migliore oggi",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap mostra la tua posizione sulla mappa e la usa per le nuove voci. Viene salvata solo sul tuo iPhone.",
  "plist.NSPhotoLibraryUsageDescription": "Per le foto di un abbattimento (solo sul tuo iPhone)."
 }

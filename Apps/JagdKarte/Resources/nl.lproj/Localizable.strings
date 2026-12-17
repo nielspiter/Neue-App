@@ -201,6 +201,7 @@
 "sit.wind.manual" = "Tik om te kiezen";
 "sit.moonLit" = "%d %% verlicht";
 "map.fitShort" = "Vandaag passen %d zitplaatsen";
+"sit.best" = "Beste zitplaats vandaag";
 "map.fitOne" = "Vandaag past 1 zitplaats";
 "map.fitNone" = "Vandaag past geen zitplaats";
 "sit.windNow" = "Wind nu";

@@ -807,6 +807,10 @@
   "de": "%d Sitze passen heute",
   "en": "%d stands fit today"
  },
+ "sit.best": {
+  "de": "Bester Sitz heute",
+  "en": "Best stand today"
+ },
  "map.fitOne": {
   "de": "1 Sitz passt heute",
   "en": "1 stand fits today"
