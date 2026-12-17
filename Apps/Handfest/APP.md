@@ -53,3 +53,18 @@ Dateischutz „complete“). Zur KI geht nur etwas, wenn der Nutzer „Aus Foto�
 | Immer (Kern, nur bei „Aus Foto“) | Zufällige Geräte-Kennung (`X-Device-Id`), App-Schlüssel | nur Proxy, nicht an den KI-Dienst | Schutz vor Missbrauch |
 
 Nie übertragen: Kunden, Anschriften, Rechnungen, Beträge, Firmendaten, Bankverbindung.
+
+### Ergänzung 17.12.2026 (Funktionen aus der Nachbesserung nach 46 Videos)
+Alles Folgende bleibt auf dem iPhone oder verlässt es nur, wenn der Nutzer selbst sendet oder teilt:
+
+| Funktion | Daten | Wohin | Hinweis |
+| --- | --- | --- | --- |
+| Logo, Fotos zur Leistung, Unterschrift | Bilder | nur Gerät (Application Support/Handfest/Bilder, Dateischutz „complete“) | im PDF nur, wenn der Nutzer teilt; beim Löschen mitgelöscht |
+| Per E-Mail senden / Erinnerung | Kundenadresse, PDF, XRechnung | Mail-App des Nutzers (Apple-Mailfenster), kein eigener Server | Nutzer tippt selbst „Senden“ |
+| Kunden aus Kontakten | nur der eine gewählte Kontakt (Name, Firma, Mail, Telefon, Adresse) | nur Gerät | Systemauswahl ohne Kontakte-Freigabe, kein Zugriff aufs Adressbuch |
+| Zahlcode (GiroCode) | Firmenname, IBAN, BIC, Betrag, Rechnungsnummer | nur im PDF (auf dem Gerät erzeugt) | |
+| Mitteilung bei Fälligkeit | Rechnungsnummer | lokale Mitteilung (iOS), kein Server | standardmäßig aus; ohne Betrag/Kundenname |
+| CSV für den Steuerberater | Rechnungsliste eines Jahres | temporäre Datei auf dem Gerät | Nutzer teilt selbst |
+
+App-Store-Datenschutzangaben (Vorschlag): „Fotos“ (nur bei „Aus Foto“, an den KI-Dienst, nicht verknüpft, kein Tracking),
+„Andere Diagnosedaten/Kennung“ nur die zufällige Geräte-Kennung am Proxy (Missbrauchsschutz, nicht verknüpft). Sonst „Daten werden nicht erfasst“.
