@@ -16,11 +16,11 @@
  "zustaendig": "Konto 1",
  "ampel": "gruen",
  "fortschritt": 72,
- "stand": "CookTab: helles Design mit gezeichneten Gerichten eingebaut, Prüflauf grün. Astra wartet auf Guthaben; Wochenplan-Feinschliff läuft. Testversion braucht den App-Eintrag bei Apple.",
- "stand_datum": "2026-12-14",
+ "stand": "CookTab fertig gebaut und geprüft (Prüflauf grün 17.12.): helles Design, App-Symbol gewählt, 8 Sprachen. Testversion wartet nur auf den App-Eintrag bei Apple.",
+ "stand_datum": "2026-12-17",
  "soll_ist": "Soll steht (SOLL.md), noch nichts gebaut.",
- "naechstes": "Astra-Abstimmung abschließen, Prüflauf-Fehler beheben, Testversion.",
- "niels_muss": "OpenAI-Guthaben aufladen (Frage astra-guthaben-1512); App-Eintrag bei Apple (Frage rezepte-appstore-eintrag), damit eine Testversion aufs iPhone kann.",
+ "naechstes": "Testversion auf TestFlight hochladen, sobald der App-Eintrag bei Apple besteht.",
+ "niels_muss": "App-Eintrag für CookTab bei Apple anlegen (ca. 5 Min., Anleitung unter Fragen).",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -544,6 +544,14 @@
    "zweig": "claude/rezepte-leitbild",
    "fassung": "v2",
    "datum": "2026-12-14"
+  },
+  {
+   "titel": "App-Symbol CookTab",
+   "art": "Entwürfe",
+   "version": "1",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/rezepte-leitbild/Apps/Rezeptheft/marke/symbol-wahl.md",
+   "beschreibung": "Gewähltes Symbol mit Begründung und Blindprüfung."
   }
  ],
  "festlegungen": [
@@ -564,6 +572,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-17",
+   "text": "App-Symbol „C mit Reiter“ per Blindprüfung gewählt und eingebaut; Mehrzahl der Einheiten; Prüflauf grün (Lauf 50080951639)."
+  },
   {
    "datum": "2026-12-16",
    "text": "Konto 1 ist wieder Besitzer (Pause beendet): Astra-Runde 2 und Symbol nachholen, dann Testversion."
@@ -600,7 +612,7 @@
   "Apps/Rezeptheft/SOLL.md",
   "koordination/entscheidungen/rezepte.md"
  ],
- "aktualisiert": "2026-12-16T11:34:00Z",
+ "aktualisiert": "2026-12-17T15:05:00Z",
  "von": "1 App-Programmierung › Rezepte & Wochenplan (Konto 1)",
  "besitzer": "Konto 1"
 }
