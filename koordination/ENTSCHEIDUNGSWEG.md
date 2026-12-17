@@ -12,3 +12,17 @@ Wörtlich (gekürzt): „Immer wenn es offene Fragen gibt – Design wie sonstig
 5. **Ohne Rückfrage, ohne Erlauben-Fenster.** Keine Fragen an Niels unterwegs (höchstens einmal gebündelt). Verbotene Werkzeuge bleiben verboten (send_message, send_later, ArtifactData, Workflow, get_environment).
 6. **Was trotzdem bei Niels bleibt** (wird nicht ausgeführt, sondern am Ende gebündelt in `koordination/FUER_NIELS_AM_ENDE.md` je Projekt notiert, Arbeit läuft weiter mit der Empfehlung als Annahme): echtes Geld ausgeben, Verträge abschließen, Veröffentlichung im App Store (Einreichen zur Prüfung), Schlüssel/Geheimnisse anlegen, Anfragen an fremde Firmen. Rechtsfragen: empfohlene Lösung bauen, in der Liste vermerken.
 7. Astra-Ausfall spielt keine Rolle (Claude entscheidet allein).
+
+## Ergänzung Inhaber 17.12.2026 (später am Tag): Bevorzugte Fassung + Begründung je Seite + Alternativen bereit
+Wörtlich (gekürzt): „Ziel ist jeweils eine von dir präferierte App, die alles nach bestem Wissen und Gewissen beinhaltet – sehr gutes Design, Funktionalität wie besprochen … Am Ende pro Seite im Nachhinein argumentieren und den Weg dokumentieren. Falls ich Änderungen will, sollst du schon Alternativen parat haben: welche Varianten und Untervarianten möglich wären und was du vorbereitet hast, gerade beim Design.“
+
+8. **Ziel = Claudes bevorzugte Fassung:** Nicht die schnellste, sondern die beste Fassung nach bestem Wissen: sehr gutes Design (DESIGN_STANDARD), volle Funktion wie besprochen (SOLL.md, „Maximale Funktionalität“), alle offenen Fragen mit der Empfehlung beantwortet.
+9. **Abschlussbericht je Seite** (`Apps/<Name>/BEGRUENDUNG.md`, bei anderen Projekten `docs/BEGRUENDUNG.md`; auf der Projektseite verlinkt). Für **jeden Bildschirm/jede Seite** ein Abschnitt:
+   - Bildschirmfoto der gewählten Fassung,
+   - was der Bildschirm leisten soll (Nutzerziel),
+   - **warum diese Lösung** (Belege: Marktführer/Nr. 2/Nr. 3, Videos, Bewertungen, Messlatte, Blindprüfung, Apple-Regeln) und welche Annahmen darin stecken,
+   - **Alternativen**: Varianten und Untervarianten (z. B. Anordnung, Farbe/Akzent, Dichte, Kachel vs. Liste, Diagrammart), je mit Bild und einem Satz „wann diese besser wäre“,
+   - **vorbereitet**: welche Alternativen schon fertig gebaut oder als Schalter/Variante im Code liegen (z. B. `LayoutVariants`, Entwurfsdatei), damit ein Wechsel schnell geht.
+   Dazu oben ein Abschnitt für die ganze App: Name, Logo, Grundstil, Farbe, Bezahlmodell, Datenweg – je mit Begründung und Alternativen.
+10. **Alternativen vorbereiten, nicht wegwerfen:** Mindestens die zwei nächstbesten Varianten je wichtigem Bildschirm als Bild (Entwurf), bei Bildschirmen mit großer Unsicherheit zusätzlich als umschaltbare Variante im Code. Auf der Projektseite sind sie als „Alternative wählen“ anklickbar.
+11. Reihenfolge am Ende: bevorzugte Fassung fertig → BEGRUENDUNG.md mit Alternativen → TestFlight → Vorstellung (VORSTELLUNG.md verlinkt BEGRUENDUNG.md).

@@ -58,3 +58,4 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - Ende = alles fertig bis kurz vor Veröffentlichung, ungefragt Upload nach TestFlight, App vorstellen. TestFlight ist damit freigegeben; App-Store-Einreichung, Geld, Verträge, Schlüssel bleiben bei Niels (gebündelt in koordination/FUER_NIELS_AM_ENDE.md).
 - Entscheidungsweg je Projekt nachvollziehbar: welche Frage, welche Alternativen (mit Bildern), was gewählt, warum (koordination/entscheidungen/<id>.md, Projektseite). Niels ändert später gezielt.
 - Einzelheiten: koordination/ENTSCHEIDUNGSWEG.md
+- Ziel ist Claudes bevorzugte, beste Fassung. Am Ende je Seite Begründung (warum so) und vorbereitete Alternativen (Varianten, Untervarianten, mit Bildern; die nächstbesten schon gebaut), damit Niels schnell umentscheiden kann (ENTSCHEIDUNGSWEG.md 8–11).

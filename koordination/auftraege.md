@@ -1,4 +1,7 @@
 # Aufträge der Steuerung an alle Chats (beide Konten)
+## 2026-12-17 Inhaber, Ergänzung: bevorzugte Fassung + Begründung je Seite + Alternativen bereit
+koordination/ENTSCHEIDUNGSWEG.md Punkte 8–11: beste Fassung nach bestem Wissen bauen; am Ende je Bildschirm BEGRUENDUNG.md (warum so, Belege, Annahmen) mit Varianten und Untervarianten als Bilder; die zwei nächstbesten je wichtigem Bildschirm vorbereitet, bei Unsicherheit umschaltbar im Code. Dann TestFlight + Vorstellung.
+
 ## 2026-12-17 Inhaber: DURCHARBEITEN BIS TESTFLIGHT (gilt für alle Projekte, sofort)
 Lies koordination/ENTSCHEIDUNGSWEG.md. Kurz: Alle offenen Fragen selbst beantworten, Empfehlung umsetzen (Design wie sonstiges), ohne Rückfrage bis fertig zur Veröffentlichung arbeiten, dann ungefragt nach TestFlight hochladen und die App vorstellen. Jede Entscheidung mit Alternativen und Begründung in koordination/entscheidungen/<id>.md und sichtbar auf der Projektseite. Geld, Verträge, App-Store-Einreichung, Schlüssel: nur notieren in koordination/FUER_NIELS_AM_ENDE.md.
 
