@@ -103,6 +103,6 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 - Kern-Themen (nicht änderbar): Zeile „Beispielpreise, nur für Bildschirmfotos“ auf der Bezahlseite in Store-Fotos; Begrüßung ist Kern-Vorlage.
 
 ## Nächster Schritt
-1. Prüflauf 8 auswerten (bei Rot einmal reparieren); neue Fotos ansehen, Blindtest v5.
+1. ERLEDIGT 17.12.: Prüflauf 8 grün (49960286517), Fotos 49960395148 → entwuerfe/app-fotos-v5/ (Korrekturen sichtbar: Bogen frei, keine Doppelangaben).
 2. Begrüßung mit großem Zyklus-Bogen (braucht eigenen Bildschirm statt Kern-.showcase oder Kern-Erweiterung → Steuerung).
 3. TestFlight wartet auf App-Eintrag bei Apple (Hürde Steuerung/Inhaber). App-Store-Texte gegenlesen.
