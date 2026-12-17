@@ -290,6 +290,11 @@ struct CheckResultContent: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(status.color)
+            // Blindtest v3 Nr. 1 (17.12.2026): das Urteil als ruhige, getönte Fläche über die volle Breite – der eine Blickfang.
+            .padding(.vertical, 18)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(status.color.opacity(0.10), in: RoundedRectangle(cornerRadius: ZKStyle.corner, style: .continuous))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("result.hero.for", profile.diets.map(\.title).joined(separator: " · ")) + ": " + status.word)
             // Astra Runde 1: bei mehreren Ernährungsweisen je eine Zeile untereinander (auch mit großer Schrift lesbar).
@@ -561,11 +566,11 @@ struct FootnoteRow: View {
                 if result.overridden {
                     Text(T("result.overridden")).font(ZKStyle.text(13, weight: .semibold))
                 }
+                // Blindtest v3 Nr. 2: eine Hauptaktion als Pille, die übrigen Wege als ruhige Textlinks daneben.
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { actions }
+                    HStack(spacing: 14) { actions }
                     VStack(alignment: .leading, spacing: 8) { actions }
                 }
-                .buttonStyle(ZKPillButtonStyle())
                 .padding(.top, 2)
             }
             Spacer(minLength: 0)
@@ -578,9 +583,17 @@ struct FootnoteRow: View {
     }
 
     @ViewBuilder private var actions: some View {
-        Button(T("result.knowmore"), action: onKnowMore)
-        if let onLexicon { Button(T("result.lexicon"), action: onLexicon) }
-        if let onAsk { Button(T("result.ask"), action: onAsk) }
+        Button(T("result.knowmore"), action: onKnowMore).buttonStyle(ZKPillButtonStyle())
+        if let onLexicon { secondary(T("result.lexicon"), action: onLexicon) }
+        if let onAsk { secondary(T("result.ask"), action: onAsk) }
+    }
+
+    private func secondary(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(ZKStyle.text(15, weight: .semibold)).foregroundStyle(ZKStyle.accent)
+                .frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

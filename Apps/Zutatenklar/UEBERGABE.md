@@ -155,6 +155,10 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
   (`docs/datenschutz-angaben.md`, Manifest + „Andere Nutzerinhalte“), Prüflauf 50011661726 grün. Store-Bildschirmfotos je Sprache
   (`screenshots.txt` Zeilen `s-<sprache>-start/-ergebnis`) zweimal ohne Mac abgebrochen → nachts neu anfordern (auswahl „s-“).
 
+- (17.12. 15:45 Wien) Inhaber: „Astra-Ausfall ignorieren.“ Blindtest v3 durch Claude-Unteragent (`entwuerfe/blindtest-v3-claude.md`):
+  a teilweise, b gemischt, c etwas (nah an GainPlate). Eingebaut: Nr. 1 Urteil als getönte Fläche, Nr. 2 eine Hauptaktion je Zutat
+  (übrige als Textlinks). Offen: Nr. 3 Start ruhiger, Nr. 4 eigenes Formelement (Textmarker als Handschrift), Nr. 5 Verlauf/Profil beruhigen.
+
 ## Nächste Schritte
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
 2. (gebaut 15.12. Teil 4, siehe oben) Strenge-Einstellung als „Bei unbekannter Herkunft: als ungeklärt anzeigen / vorsorglich
