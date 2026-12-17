@@ -40,7 +40,7 @@ JE WORKOUT NOTEREN
 ROUTINES EN OEFENINGEN
 • Je eigen routines, geordend in mappen.
 • 6 schema’s voor beginners, bijv. full body, thuis zonder materiaal of een machinecircuit.
-• 61 oefeningen met zoeken en een filter op spiergroep, plus je eigen oefeningen.
+• 120 oefeningen met zoeken en een filter op spiergroep, plus je eigen oefeningen.
 
 VOORTGANG
 • Geschiedenis van alle workouts met weekreeks en kalender.
@@ -77,4 +77,4 @@ De eerste versie van Setfolio: snel workouts noteren met de waarden van vorige k
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 27/30 · Untertitel 29/30 · Werbetext 166/170 · Schlüsselwörter 97/100 Zeichen (97 Bytes UTF-8) · Beschreibung 2729/4000 · Neu in 1.0 221/4000
+Name 27/30 · Untertitel 29/30 · Werbetext 166/170 · Schlüsselwörter 97/100 Zeichen (97 Bytes UTF-8) · Beschreibung 2730/4000 · Neu in 1.0 221/4000

@@ -93,7 +93,7 @@ struct LibraryExercise: Identifiable, Hashable, Sendable {
 }
 
 enum ExerciseLibrary {
-    /// Rund 60 Grundübungen; Reihenfolge nach Körperbereich.
+    /// Rund 120 gängige Übungen; Reihenfolge nach Körperbereich.
     static let all: [LibraryExercise] = [
         // Brust
         x("bench_press", "Bankdrücken", "Bench press", .chest, [.triceps, .shoulders], .barbell, .weightReps),
@@ -105,6 +105,12 @@ enum ExerciseLibrary {
         x("machine_chest_press", "Brustpresse", "Chest press machine", .chest, [.triceps], .machine, .weightReps),
         x("push_up", "Liegestütz", "Push-up", .chest, [.triceps, .shoulders, .abs], .bodyweight, .repsOnly, technique: .pushup),
         x("dip", "Dips", "Dip", .chest, [.triceps, .shoulders], .bodyweight, .weightedBodyweight),
+        x("decline_bench_press", "Negativ-Bankdrücken", "Decline bench press", .chest, [.triceps, .shoulders], .barbell, .weightReps),
+        x("pec_deck", "Butterfly-Maschine", "Pec deck", .chest, [.shoulders], .machine, .weightReps),
+        x("low_cable_fly", "Kabelzug-Fliegende von unten", "Low-to-high cable fly", .chest, [.shoulders], .cable, .weightReps),
+        x("incline_db_fly", "Schrägbank-Fliegende mit Kurzhanteln", "Incline dumbbell fly", .chest, [.shoulders], .dumbbell, .weightReps),
+        x("db_pullover", "Überzug mit Kurzhantel", "Dumbbell pullover", .chest, [.back, .triceps], .dumbbell, .weightReps),
+        x("incline_push_up", "Liegestütz mit erhöhten Händen", "Incline push-up", .chest, [.triceps, .shoulders], .bodyweight, .repsOnly),
 
         // Rücken
         x("deadlift", "Kreuzheben", "Deadlift", .back, [.hamstrings, .glutes, .lowerBack, .traps], .barbell, .weightReps, technique: .deadlift),
@@ -117,6 +123,14 @@ enum ExerciseLibrary {
         x("machine_row", "Rudermaschine sitzend", "Seated row machine", .back, [.biceps], .machine, .weightReps),
         x("face_pull", "Face Pull", "Face pull", .shoulders, [.traps, .back], .cable, .weightReps),
         x("back_extension", "Rückenstrecker", "Back extension", .lowerBack, [.glutes, .hamstrings], .bodyweight, .weightedBodyweight),
+        x("t_bar_row", "T-Bar-Rudern", "T-bar row", .back, [.biceps, .lowerBack], .barbell, .weightReps),
+        x("close_grip_pulldown", "Latzug eng", "Close-grip lat pulldown", .back, [.biceps], .cable, .weightReps),
+        x("straight_arm_pulldown", "Überzug am Kabelzug stehend", "Straight-arm pulldown", .back, [.triceps], .cable, .weightReps),
+        x("inverted_row", "Rudern im Hang", "Inverted row", .back, [.biceps, .shoulders], .bodyweight, .repsOnly),
+        x("assisted_pull_up", "Klimmzug mit Unterstützung", "Assisted pull-up machine", .back, [.biceps], .machine, .weightReps),
+        x("chest_supported_row", "Rudern mit Brustauflage", "Chest-supported dumbbell row", .back, [.biceps, .shoulders], .dumbbell, .weightReps),
+        x("good_morning", "Good Morning", "Good morning", .lowerBack, [.hamstrings, .glutes], .barbell, .weightReps),
+        x("superman", "Superman", "Superman", .lowerBack, [.glutes], .bodyweight, .repsOnly),
 
         // Schultern
         x("overhead_press", "Schulterdrücken stehend", "Overhead press", .shoulders, [.triceps, .abs], .barbell, .weightReps, technique: .overheadPress),
@@ -126,6 +140,11 @@ enum ExerciseLibrary {
         x("front_raise", "Frontheben", "Front raise", .shoulders, [], .dumbbell, .weightReps),
         x("rear_delt_fly", "Vorgebeugtes Seitheben", "Rear delt fly", .shoulders, [.back], .dumbbell, .weightReps),
         x("shrug", "Schulterheben", "Shrug", .traps, [.forearms], .dumbbell, .weightReps),
+        x("arnold_press", "Arnold-Press", "Arnold press", .shoulders, [.triceps], .dumbbell, .weightReps),
+        x("cable_lateral_raise", "Seitheben am Kabelzug", "Cable lateral raise", .shoulders, [], .cable, .weightReps),
+        x("reverse_pec_deck", "Reverse Butterfly", "Reverse pec deck", .shoulders, [.back, .traps], .machine, .weightReps),
+        x("pike_push_up", "Pike-Liegestütz", "Pike push-up", .shoulders, [.triceps], .bodyweight, .repsOnly),
+        x("landmine_press", "Landmine-Drücken", "Landmine press", .shoulders, [.chest, .triceps], .barbell, .weightReps),
 
         // Arme
         x("barbell_curl", "Bizepscurl mit Langhantel", "Barbell curl", .biceps, [.forearms], .barbell, .weightReps),
@@ -136,6 +155,18 @@ enum ExerciseLibrary {
         x("skull_crusher", "French Press liegend", "Skull crusher", .triceps, [], .ezBar, .weightReps),
         x("overhead_triceps_ext", "Trizepsstrecken über Kopf", "Overhead triceps extension", .triceps, [], .dumbbell, .weightReps),
         x("close_grip_bench", "Enges Bankdrücken", "Close-grip bench press", .triceps, [.chest, .shoulders], .barbell, .weightReps),
+        x("ez_bar_curl", "Bizepscurl mit SZ-Stange", "EZ-bar curl", .biceps, [.forearms], .ezBar, .weightReps),
+        x("cable_curl", "Bizepscurl am Kabelzug", "Cable curl", .biceps, [.forearms], .cable, .weightReps),
+        x("incline_db_curl", "Bizepscurl auf der Schrägbank", "Incline dumbbell curl", .biceps, [], .dumbbell, .weightReps),
+        x("concentration_curl", "Konzentrationscurl", "Concentration curl", .biceps, [], .dumbbell, .weightReps),
+        x("reverse_curl", "Reverse Curl", "Reverse curl", .forearms, [.biceps], .ezBar, .weightReps),
+        x("wrist_curl", "Handgelenkcurl", "Wrist curl", .forearms, [], .dumbbell, .weightReps),
+        x("dead_hang", "Hängen an der Stange", "Dead hang", .forearms, [.back, .shoulders], .bodyweight, .duration),
+        x("rope_pushdown", "Trizepsdrücken mit Seil", "Rope triceps pushdown", .triceps, [], .cable, .weightReps),
+        x("overhead_cable_triceps", "Trizepsstrecken über Kopf am Kabelzug", "Overhead cable triceps extension", .triceps, [], .cable, .weightReps),
+        x("triceps_kickback", "Trizeps-Kickback", "Triceps kickback", .triceps, [], .dumbbell, .weightReps),
+        x("bench_dip", "Dips an der Bank", "Bench dip", .triceps, [.chest, .shoulders], .bodyweight, .repsOnly),
+        x("diamond_push_up", "Diamant-Liegestütz", "Diamond push-up", .triceps, [.chest, .shoulders], .bodyweight, .repsOnly),
 
         // Beine
         x("squat", "Kniebeuge", "Squat", .quadriceps, [.glutes, .hamstrings, .lowerBack], .barbell, .weightReps, technique: .squat),
@@ -152,6 +183,20 @@ enum ExerciseLibrary {
         x("hip_thrust", "Hüftheben mit Langhantel", "Hip thrust", .glutes, [.hamstrings], .barbell, .weightReps),
         x("standing_calf_raise", "Wadenheben stehend", "Standing calf raise", .calves, [], .machine, .weightReps),
         x("seated_calf_raise", "Wadenheben sitzend", "Seated calf raise", .calves, [], .machine, .weightReps),
+        x("hack_squat", "Hackenschmidt-Kniebeuge", "Hack squat", .quadriceps, [.glutes], .machine, .weightReps),
+        x("walking_lunge", "Ausfallschritte gehend", "Walking lunge", .quadriceps, [.glutes, .hamstrings], .dumbbell, .weightReps),
+        x("reverse_lunge", "Ausfallschritt rückwärts", "Reverse lunge", .quadriceps, [.glutes, .hamstrings], .dumbbell, .weightReps),
+        x("air_squat", "Kniebeuge ohne Gewicht", "Air squat", .quadriceps, [.glutes], .bodyweight, .repsOnly),
+        x("wall_sit", "Wandsitzen", "Wall sit", .quadriceps, [.glutes], .bodyweight, .duration),
+        x("box_jump", "Kastensprung", "Box jump", .quadriceps, [.glutes, .calves], .bodyweight, .repsOnly),
+        x("trap_bar_deadlift", "Kreuzheben mit Trap Bar", "Trap bar deadlift", .quadriceps, [.glutes, .hamstrings, .back, .traps], .other, .weightReps),
+        x("db_romanian_deadlift", "Rumänisches Kreuzheben mit Kurzhanteln", "Dumbbell Romanian deadlift", .hamstrings, [.glutes, .lowerBack], .dumbbell, .weightReps),
+        x("nordic_curl", "Nordic Curl", "Nordic hamstring curl", .hamstrings, [], .bodyweight, .repsOnly),
+        x("glute_bridge", "Beckenheben", "Glute bridge", .glutes, [.hamstrings], .bodyweight, .repsOnly),
+        x("hip_abduction", "Abduktoren-Maschine", "Hip abduction machine", .glutes, [], .machine, .weightReps),
+        x("cable_kickback", "Kickback am Kabelzug", "Cable glute kickback", .glutes, [.hamstrings], .cable, .weightReps),
+        x("kb_deadlift", "Kreuzheben mit Kettlebell", "Kettlebell deadlift", .glutes, [.hamstrings, .lowerBack], .kettlebell, .weightReps),
+        x("leg_press_calf_raise", "Wadenheben an der Beinpresse", "Leg press calf raise", .calves, [], .machine, .weightReps),
 
         // Bauch
         x("plank", "Unterarmstütz", "Plank", .abs, [.shoulders], .bodyweight, .duration, technique: .plank),
@@ -161,14 +206,28 @@ enum ExerciseLibrary {
         x("cable_crunch", "Crunch am Kabelzug", "Cable crunch", .abs, [], .cable, .weightReps),
         x("russian_twist", "Russian Twist", "Russian twist", .abs, [], .bodyweight, .repsOnly),
         x("ab_wheel", "Bauchroller", "Ab wheel rollout", .abs, [.shoulders], .other, .repsOnly),
+        x("dead_bug", "Dead Bug", "Dead bug", .abs, [], .bodyweight, .repsOnly),
+        x("bicycle_crunch", "Fahrrad-Crunch", "Bicycle crunch", .abs, [], .bodyweight, .repsOnly),
+        x("lying_leg_raise", "Beinheben liegend", "Lying leg raise", .abs, [], .bodyweight, .repsOnly),
+        x("sit_up", "Sit-up", "Sit-up", .abs, [], .bodyweight, .repsOnly),
+        x("hollow_hold", "Hohlkörperhalte", "Hollow body hold", .abs, [], .bodyweight, .duration),
+        x("mountain_climber", "Bergsteiger", "Mountain climber", .abs, [.shoulders, .quadriceps], .bodyweight, .duration),
+        x("pallof_press", "Pallof Press", "Pallof press", .abs, [], .cable, .weightReps),
+        x("cable_woodchop", "Holzhacker am Kabelzug", "Cable woodchopper", .abs, [.shoulders], .cable, .weightReps),
 
         // Ganzkörper und Ausdauer
         x("kettlebell_swing", "Kettlebell-Schwung", "Kettlebell swing", .glutes, [.hamstrings, .lowerBack], .kettlebell, .weightReps),
         x("burpee", "Burpee", "Burpee", .fullBody, [.chest, .quadriceps], .bodyweight, .repsOnly),
+        x("turkish_get_up", "Türkisches Aufstehen", "Turkish get-up", .fullBody, [.shoulders, .abs, .glutes], .kettlebell, .weightReps),
+        x("db_thruster", "Thruster mit Kurzhanteln", "Dumbbell thruster", .fullBody, [.quadriceps, .shoulders, .glutes], .dumbbell, .weightReps),
         x("running", "Laufen", "Running", .cardio, [], .other, .distanceDuration),
         x("cycling", "Radfahren", "Cycling", .cardio, [], .other, .distanceDuration),
         x("rowing_machine", "Rudergerät", "Rowing machine", .cardio, [.back], .machine, .distanceDuration),
         x("jump_rope", "Seilspringen", "Jump rope", .cardio, [.calves], .other, .duration),
+        x("walking", "Gehen", "Walking", .cardio, [], .other, .distanceDuration),
+        x("elliptical", "Crosstrainer", "Elliptical trainer", .cardio, [], .machine, .distanceDuration),
+        x("stair_climber", "Treppensteiger", "Stair climber", .cardio, [.glutes, .calves], .machine, .duration),
+        x("swimming", "Schwimmen", "Swimming", .cardio, [.back, .shoulders], .other, .distanceDuration),
     ]
 
     /// Übung zu einer gespeicherten Kennung.

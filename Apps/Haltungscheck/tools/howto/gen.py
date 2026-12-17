@@ -4,13 +4,13 @@ RES = pathlib.Path("/home/user/Neue-App/Apps/Haltungscheck/Resources")
 LANGS = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
 src = (pathlib.Path("/home/user/Neue-App/Apps/Haltungscheck/Sources/Training/ExerciseLibrary.swift")).read_text()
 ids = re.findall(r'^\s*x\("([a-z_]+)"', src, re.M)
-assert len(ids) == 61, len(ids)
+assert len(ids) == 120, len(ids)
 def load(l):
     spec = importlib.util.spec_from_file_location(l, HERE / f"{l}.py"); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m.D
 def esc(s): return s.replace("\\", "\\\\").replace('"', '\\"')
 for l in LANGS:
     D = load(l)
-    assert list(D) == ids, (l, set(ids) ^ set(D))
+    assert set(D) == set(ids) and len(D) == len(ids), (l, set(ids) ^ set(D))
     lines = ["/* Kurz-Anleitungen je Übung der Bibliothek (LiftDetailView, Karte „So geht's“). Schlüssel: lift.howto.<id>.<schritt>, .mistake, .safety. Allgemeine Hinweise, keine medizinische Beratung. */"]
     for i in ids:
         steps, mistake, safety = D[i]

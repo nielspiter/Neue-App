@@ -40,7 +40,7 @@ ZAPISZ TRENING
 RUTYNY I ĆWICZENIA
 • Własne rutyny, uporządkowane w folderach.
 • 6 planów dla początkujących, np. całe ciało, w domu bez sprzętu albo obwód na maszynach.
-• 61 ćwiczeń z wyszukiwaniem i filtrem grup mięśni, do tego własne ćwiczenia.
+• 120 ćwiczeń z wyszukiwaniem i filtrem grup mięśni, do tego własne ćwiczenia.
 
 POSTĘPY
 • Historia wszystkich treningów z serią tygodni i kalendarzem.
@@ -77,4 +77,4 @@ Pierwsza wersja Setfolio: szybkie zapisywanie treningów z wynikiem z ostatniego
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 29/30 · Untertitel 24/30 · Werbetext 164/170 · Schlüsselwörter 89/100 Zeichen (96 Bytes UTF-8) · Beschreibung 2728/4000 · Neu in 1.0 238/4000
+Name 29/30 · Untertitel 24/30 · Werbetext 164/170 · Schlüsselwörter 89/100 Zeichen (96 Bytes UTF-8) · Beschreibung 2729/4000 · Neu in 1.0 238/4000

@@ -40,7 +40,7 @@ APUNTA TU ENTRENO
 RUTINAS Y EJERCICIOS
 • Tus propias rutinas, ordenadas en carpetas.
 • 6 planes para principiantes, p. ej. cuerpo completo, en casa sin material o circuito de máquinas.
-• 61 ejercicios con búsqueda y filtro por grupo muscular, además de tus propios ejercicios.
+• 120 ejercicios con búsqueda y filtro por grupo muscular, además de tus propios ejercicios.
 
 PROGRESO
 • Historial de todos los entrenos con racha semanal y calendario.
@@ -77,4 +77,4 @@ Primera versión de Setfolio: apunta tus entrenos rápido con los valores anteri
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 24/30 · Untertitel 28/30 · Werbetext 165/170 · Schlüsselwörter 96/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2761/4000 · Neu in 1.0 254/4000
+Name 24/30 · Untertitel 28/30 · Werbetext 165/170 · Schlüsselwörter 96/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2762/4000 · Neu in 1.0 254/4000

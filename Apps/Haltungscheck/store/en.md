@@ -40,7 +40,7 @@ LOG YOUR WORKOUT
 ROUTINES AND EXERCISES
 • Your own routines, sorted into folders.
 • 6 beginner plans, e.g. full body, at home with no equipment, or a machine circuit.
-• 61 exercises with search and a muscle-group filter, plus your own exercises.
+• 120 exercises with search and a muscle-group filter, plus your own exercises.
 
 PROGRESS
 • History of all workouts with weekly streak and calendar.
@@ -77,4 +77,4 @@ The first version of Setfolio: fast workout logging with last time's numbers and
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 22/30 · Untertitel 29/30 · Werbetext 133/170 · Schlüsselwörter 98/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2531/4000 · Neu in 1.0 214/4000
+Name 22/30 · Untertitel 29/30 · Werbetext 133/170 · Schlüsselwörter 98/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2532/4000 · Neu in 1.0 214/4000

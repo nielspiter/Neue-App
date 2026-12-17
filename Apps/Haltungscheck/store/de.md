@@ -40,7 +40,7 @@ TRAINING EINTRAGEN
 ROUTINEN UND ÜBUNGEN
 • Eigene Routinen, sortiert in Ordnern.
 • 6 Einsteiger-Pläne, z. B. Ganzkörper, zu Hause ohne Geräte oder Geräte-Zirkel.
-• 61 Übungen mit Suche und Filter nach Muskelgruppe, dazu eigene Übungen.
+• 120 Übungen mit Suche und Filter nach Muskelgruppe, dazu eigene Übungen.
 
 FORTSCHRITT
 • Verlauf aller Trainings mit Wochen-Serie und Kalender.
@@ -77,4 +77,4 @@ Die erste Version von Setfolio: Training schnell eintragen mit Vorwert und Pause
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 28/30 · Untertitel 24/30 · Werbetext 155/170 · Schlüsselwörter 96/100 Zeichen (97 Bytes UTF-8) · Beschreibung 2759/4000 · Neu in 1.0 206/4000
+Name 28/30 · Untertitel 24/30 · Werbetext 155/170 · Schlüsselwörter 96/100 Zeichen (97 Bytes UTF-8) · Beschreibung 2760/4000 · Neu in 1.0 206/4000

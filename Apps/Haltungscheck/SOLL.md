@@ -83,7 +83,7 @@ schriftlichem Einverständnis) oder Clips mit Nutzungsrecht; keine Videos aus de
 | --- | --- | --- | --- |
 | P1 | Menü **Verlauf · Training · Ich** (klassisch mit Wörtern) | drei Reiter, Start auf „Training“ beim ersten Öffnen | im Bau |
 | P2 | Leeres Training starten (1 Tipp), Routine starten (2 Tipps) | Tipps zählen | im Bau |
-| P3 | Übungs-Bibliothek ca. 60 Grundübungen, Suche, Filter Muskel; eigene Übungen (gratis 7) | Liste, Suche, Anlegen | im Bau |
+| P3 | Übungs-Bibliothek ca. 120 Übungen, Suche, Filter Muskel; eigene Übungen (gratis 7) | Liste, Suche, Anlegen | im Bau |
 | P4 | Satz-Zeilen: Nr. · Vorwert · kg · Wdh. · Haken; Satz-Art (Aufwärmen, normal, Drop, bis Versagen) | Tipp auf Vorwert übernimmt Werte | im Bau |
 | P5 | Pausen-Uhr startet nach dem Haken, ±15 s, überspringen, Standard in den Einstellungen | Uhr läuft, Ton/Vibration am Ende | im Bau |
 | P6 | Beenden → Speichern (Titel, Notiz, Gefühl 1–5) → Zusammenfassung (n-tes Training, Wochen-Serie, Rekorde) | Datensatz und Seite | im Bau |
@@ -108,8 +108,8 @@ schriftlichem Einverständnis) oder Clips mit Nutzungsrecht; keine Videos aus de
 
 | Lücke | Entscheidung | Grund (eine Zeile) |
 | --- | --- | --- |
-| Über 400 Übungen | später | 61 Grundübungen plus eigene reichen für Einsteiger |
-| Anleitung je Übung | gebaut | Übungs-Seite → Übersicht: Karte „So geht's“ mit 3–4 Schritten (Aufstellen, Bewegung, Endstellung), einem häufigen Fehler und einem Sicherheitshinweis nur wo nötig (16 Übungen, z. B. Kreuzheben, Kniebeuge, Bankdrücken). Alle 61 Grundübungen, 8 Sprachen, eigene Formulierung, keine medizinische Beratung; eigene Übungen ohne Karte. Texte in eigener Tabelle `Instructions.strings` (`ExerciseHowTo`, Tests `ExerciseHowToTests`) |
+| Über 400 Übungen | später | Schritt gemacht: 120 von 400 (gängige Übungen für alle Muskelgruppen und Geräte: Kabelzug, Maschine, Kurzhantel, Kettlebell, Eigengewicht, Ausdauer) plus eigene; reicht für Einsteiger und die meisten Studio-Pläne |
+| Anleitung je Übung | gebaut | Übungs-Seite → Übersicht: Karte „So geht's“ mit 3–4 Schritten (Aufstellen, Bewegung, Endstellung), einem häufigen Fehler und einem Sicherheitshinweis nur wo nötig (31 Übungen, z. B. Kreuzheben, Kniebeuge, Bankdrücken). Alle 120 Übungen der Bibliothek, 8 Sprachen, eigene Formulierung, keine medizinische Beratung; eigene Übungen ohne Karte. Texte in eigener Tabelle `Instructions.strings` (`ExerciseHowTo`, Tests `ExerciseHowToTests`) |
 | Filter nach Gerät | gebaut | Zweite Chip-Reihe „Gerät“ in der Übungs-Auswahl, wirkt zusammen mit Muskel und Suche (`LiftLibrary.filtered`, Test `testPickerFilterCombinesMuscleEquipmentAndSearch`) |
 | RPE je Satz (einschaltbar) | gebaut | Standard aus; Einstellungen → „Anstrengung (RPE) erfassen“. Dann nach „Satz erledigt“ freiwillige Chips 6–10 (halbe Schritte ab 7, wegtippbar), RPE-Spalte in „Alle Sätze bearbeiten“, Anzeige im gespeicherten Training, letzte CSV-Spalte (leer ohne Angabe). Steigern-Hinweis ergänzt „noch Luft“, wenn letztes Mal alle Arbeitssätze RPE ≤ 8 hatten. Alte Daten bleiben lesbar (`LoggedSet.rpe`, `LogMath.allSetsEasy`, Tests `testOldSetWithoutRPEDecodesAndNewValueRoundTrips`, `testAllSetsEasyNeedsRPEOnEveryWorkingSet`, `testCSVHasRPEColumn`) |
 | Pausen-Uhr je Übung einstellbar | gebaut | Im Training „…“ → „Pause für diese Übung“ (Standard, 0:30 bis 5:00), im Routinen-Editor je Übung; ohne eigenen Wert gilt die Standard-Pause, im Supersatz der Wert der letzten Übung der Runde. Im Training geänderte Pausen gehen beim Speichern in die Routine, aus der es gestartet wurde (nur geänderte Übungen, erste passende Übung). Alte Daten bleiben lesbar (`LogMath.restSeconds`, `applyChangedRest`, Tests `testRestSelectionPerExercise`, `testApplyChangedRestToRoutine`, `testOldEntriesAndRoutineItemsWithoutRestDecode`) |

@@ -30,7 +30,7 @@ TRAINING EINTRAGEN
 ROUTINEN UND ÜBUNGEN
 • Eigene Routinen, sortiert in Ordnern.
 • 6 Einsteiger-Pläne, z. B. Ganzkörper, zu Hause ohne Geräte oder Geräte-Zirkel.
-• 61 Übungen mit Suche und Filter nach Muskelgruppe, dazu eigene Übungen.
+• 120 Übungen mit Suche und Filter nach Muskelgruppe, dazu eigene Übungen.
 
 FORTSCHRITT
 • Verlauf aller Trainings mit Wochen-Serie und Kalender.
@@ -77,7 +77,7 @@ LOG YOUR WORKOUT
 ROUTINES AND EXERCISES
 • Your own routines, sorted into folders.
 • 6 beginner plans, e.g. full body, at home with no equipment, or a machine circuit.
-• 61 exercises with search and a muscle-group filter, plus your own exercises.
+• 120 exercises with search and a muscle-group filter, plus your own exercises.
 
 PROGRESS
 • History of all workouts with weekly streak and calendar.
@@ -124,7 +124,7 @@ NOTER TA SÉANCE
 ROUTINES ET EXERCICES
 • Tes propres routines, rangées dans des dossiers.
 • 6 programmes débutant, p. ex. full body, à la maison sans matériel ou circuit machines.
-• 61 exercices avec recherche et filtre par groupe musculaire, plus tes propres exercices.
+• 120 exercices avec recherche et filtre par groupe musculaire, plus tes propres exercices.
 
 PROGRÈS
 • Historique de toutes les séances avec série de semaines et calendrier.
@@ -171,7 +171,7 @@ APUNTA TU ENTRENO
 RUTINAS Y EJERCICIOS
 • Tus propias rutinas, ordenadas en carpetas.
 • 6 planes para principiantes, p. ej. cuerpo completo, en casa sin material o circuito de máquinas.
-• 61 ejercicios con búsqueda y filtro por grupo muscular, además de tus propios ejercicios.
+• 120 ejercicios con búsqueda y filtro por grupo muscular, además de tus propios ejercicios.
 
 PROGRESO
 • Historial de todos los entrenos con racha semanal y calendario.
@@ -218,7 +218,7 @@ SEGNA IL TUO ALLENAMENTO
 ROUTINE ED ESERCIZI
 • Le tue routine, ordinate in cartelle.
 • 6 programmi per principianti, ad es. total body, a casa senza attrezzi o circuito alle macchine.
-• 61 esercizi con ricerca e filtro per gruppo muscolare, più i tuoi esercizi.
+• 120 esercizi con ricerca e filtro per gruppo muscolare, più i tuoi esercizi.
 
 PROGRESSI
 • Cronologia di tutti gli allenamenti con serie di settimane e calendario.
@@ -265,7 +265,7 @@ REGISTA O TEU TREINO
 ROTINAS E EXERCÍCIOS
 • As tuas rotinas, organizadas em pastas.
 • 6 planos para principiantes, p. ex. corpo inteiro, em casa sem equipamento ou circuito de máquinas.
-• 61 exercícios com pesquisa e filtro por grupo muscular, e ainda os teus próprios exercícios.
+• 120 exercícios com pesquisa e filtro por grupo muscular, e ainda os teus próprios exercícios.
 
 PROGRESSO
 • Histórico de todos os treinos com sequência semanal e calendário.
@@ -312,7 +312,7 @@ JE WORKOUT NOTEREN
 ROUTINES EN OEFENINGEN
 • Je eigen routines, geordend in mappen.
 • 6 schema’s voor beginners, bijv. full body, thuis zonder materiaal of een machinecircuit.
-• 61 oefeningen met zoeken en een filter op spiergroep, plus je eigen oefeningen.
+• 120 oefeningen met zoeken en een filter op spiergroep, plus je eigen oefeningen.
 
 VOORTGANG
 • Geschiedenis van alle workouts met weekreeks en kalender.
@@ -359,7 +359,7 @@ ZAPISZ TRENING
 RUTYNY I ĆWICZENIA
 • Własne rutyny, uporządkowane w folderach.
 • 6 planów dla początkujących, np. całe ciało, w domu bez sprzętu albo obwód na maszynach.
-• 61 ćwiczeń z wyszukiwaniem i filtrem grup mięśni, do tego własne ćwiczenia.
+• 120 ćwiczeń z wyszukiwaniem i filtrem grup mięśni, do tego własne ćwiczenia.
 
 POSTĘPY
 • Historia wszystkich treningów z serią tygodni i kalendarzem.

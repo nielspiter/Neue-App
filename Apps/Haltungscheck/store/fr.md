@@ -40,7 +40,7 @@ NOTER TA SÉANCE
 ROUTINES ET EXERCICES
 • Tes propres routines, rangées dans des dossiers.
 • 6 programmes débutant, p. ex. full body, à la maison sans matériel ou circuit machines.
-• 61 exercices avec recherche et filtre par groupe musculaire, plus tes propres exercices.
+• 120 exercices avec recherche et filtre par groupe musculaire, plus tes propres exercices.
 
 PROGRÈS
 • Historique de toutes les séances avec série de semaines et calendrier.
@@ -77,4 +77,4 @@ Première version de Setfolio : noter ses séances rapidement avec valeurs préc
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 26/30 · Untertitel 24/30 · Werbetext 159/170 · Schlüsselwörter 95/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2976/4000 · Neu in 1.0 243/4000
+Name 26/30 · Untertitel 24/30 · Werbetext 159/170 · Schlüsselwörter 95/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2977/4000 · Neu in 1.0 243/4000

@@ -40,7 +40,7 @@ SEGNA IL TUO ALLENAMENTO
 ROUTINE ED ESERCIZI
 • Le tue routine, ordinate in cartelle.
 • 6 programmi per principianti, ad es. total body, a casa senza attrezzi o circuito alle macchine.
-• 61 esercizi con ricerca e filtro per gruppo muscolare, più i tuoi esercizi.
+• 120 esercizi con ricerca e filtro per gruppo muscolare, più i tuoi esercizi.
 
 PROGRESSI
 • Cronologia di tutti gli allenamenti con serie di settimane e calendario.
@@ -77,4 +77,4 @@ Prima versione di Setfolio: segna gli allenamenti in fretta con i valori precede
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 26/30 · Untertitel 30/30 · Werbetext 156/170 · Schlüsselwörter 95/100 Zeichen (95 Bytes UTF-8) · Beschreibung 2827/4000 · Neu in 1.0 247/4000
+Name 26/30 · Untertitel 30/30 · Werbetext 156/170 · Schlüsselwörter 95/100 Zeichen (95 Bytes UTF-8) · Beschreibung 2828/4000 · Neu in 1.0 247/4000

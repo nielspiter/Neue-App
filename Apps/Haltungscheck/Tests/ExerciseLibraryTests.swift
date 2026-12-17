@@ -2,9 +2,9 @@ import XCTest
 @testable import Haltungscheck
 
 final class ExerciseLibraryTests: XCTestCase {
-    func testAboutSixtyExercisesWithUniqueIDs() {
+    func testAboutOneHundredTwentyExercisesWithUniqueIDs() {
         let ids = ExerciseLibrary.all.map(\.id)
-        XCTAssertGreaterThanOrEqual(ids.count, 55)
+        XCTAssertGreaterThanOrEqual(ids.count, 115)
         XCTAssertEqual(Set(ids).count, ids.count, "Kennungen müssen eindeutig sein")
     }
 

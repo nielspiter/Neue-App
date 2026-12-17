@@ -3,7 +3,7 @@
 Stand: 16.12.2026. Früher „Haltungscheck“ (Technik-App bis 30.11.), dann Arbeitsname „Satzbuch“ (14.12.).
 
 **Zweck (ab 14.12.2026, Soll `SOLL.md`):** Trainings-Tagebuch ohne Trainer und ohne Konto: Sätze, kg, Wiederholungen schnell eintragen,
-Vorwert vom letzten Mal, Pausen-Uhr, Routinen in Ordnern, 6 Einsteiger-Pläne, 61 Übungen + eigene, Statistik (Volumen, Dauer, Wiederholungen, Trainings je Woche), Kalender, Körpermaße (Gewicht, Körperfett, Umfänge),
+Vorwert vom letzten Mal, Pausen-Uhr, Routinen in Ordnern, 6 Einsteiger-Pläne, 120 Übungen + eigene, Statistik (Volumen, Dauer, Wiederholungen, Trainings je Woche), Kalender, Körpermaße (Gewicht, Körperfett, Umfänge),
 Rekorde, Hinweis „Jetzt steigern?“, CSV-Export; Tagebuch liegt nur auf dem iPhone (SwiftData) und wird nie übertragen. 8 Sprachen mit
 Sprachauswahl (Ich → Sprache). Gratis-Grenzen: 3 Routinen, 7 eigene Übungen; Verlauf und Diagramme immer gratis. KI-Foto-Checks gibt es in Version 1.0 nicht
 (`Sources/Features.swift`, Schalter aus); ab 1.1 wieder 3 KI-Foto-Checks gratis.

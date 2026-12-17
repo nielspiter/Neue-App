@@ -40,7 +40,7 @@ REGISTA O TEU TREINO
 ROTINAS E EXERCÍCIOS
 • As tuas rotinas, organizadas em pastas.
 • 6 planos para principiantes, p. ex. corpo inteiro, em casa sem equipamento ou circuito de máquinas.
-• 61 exercícios com pesquisa e filtro por grupo muscular, e ainda os teus próprios exercícios.
+• 120 exercícios com pesquisa e filtro por grupo muscular, e ainda os teus próprios exercícios.
 
 PROGRESSO
 • Histórico de todos os treinos com sequência semanal e calendário.
@@ -77,4 +77,4 @@ Primeira versão do Setfolio: regista treinos depressa com os valores anteriores
 
 Nachgezählt mit Python (`len()`, Unicode-Zeichen); Grenzen von Apple in Klammern.
 
-Name 27/30 · Untertitel 21/30 · Werbetext 156/170 · Schlüsselwörter 94/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2752/4000 · Neu in 1.0 248/4000
+Name 27/30 · Untertitel 21/30 · Werbetext 156/170 · Schlüsselwörter 94/100 Zeichen (98 Bytes UTF-8) · Beschreibung 2753/4000 · Neu in 1.0 248/4000
