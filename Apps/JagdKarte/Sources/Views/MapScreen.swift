@@ -10,7 +10,8 @@ enum MapKind: String, CaseIterable, Identifiable {
     var title: String { T("map.kind.\(rawValue)") }
     var style: MapStyle {
         switch self {
-        case .standard: return .standard(elevation: .realistic)
+        // Runde 5, Nr. 1: gedämpfte Farben – hell und ruhig wie eine Wanderkarte, damit Sitze und Reviergrenze vorne stehen.
+        case .standard: return .standard(elevation: .realistic, emphasis: .muted)
         case .hybrid: return .hybrid(elevation: .realistic)
         case .imagery: return .imagery(elevation: .realistic)
         }
@@ -33,7 +34,7 @@ struct MapScreen: View {
     @Query(sort: \Harvest.date, order: .reverse) private var harvests: [Harvest]
     @Query(sort: \Sighting.date, order: .reverse) private var sightings: [Sighting]
 
-    @AppStorage("map.kind") private var kindRaw = MapKind.hybrid.rawValue
+    @AppStorage("map.kind") private var kindRaw = MapKind.standard.rawValue
     @AppStorage("map.facilities") private var showFacilities = true
     @AppStorage("map.harvests") private var showHarvests = true
     @AppStorage("map.sightings") private var showSightings = true

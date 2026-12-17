@@ -56,3 +56,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 17.12.2026 ~13:00 · Konto 1 (Besitzer) · Blindtest Runde 4 · 6/10, nicht bestanden; Plan Runde 5; Kern-Befund an Steuerung gemeldet.
 - 17.12.2026 ~13:00 · Konto 1 (Besitzer) · Plan Runde 5 Nr. 5 · Abschnittsköpfe überall in Satzschreibung (.textCase(nil) an der Wurzel).
 - 17.12.2026 ~14:00 · Konto 1 (Besitzer) · Plan Runde 5 Nr. 3 · Strecke: Teilen (Text / Tabelle) als Menü oben in der Kopfzeile; schwebende Leiste unten entfernt.
+- 17.12.2026 ~15:00 · Konto 1 (Besitzer) · Plan Runde 5 Nr. 1 (Teil) · Karte: Vorgabe Standard mit gedämpften Farben statt Hybrid (Satellit bleibt wählbar).
