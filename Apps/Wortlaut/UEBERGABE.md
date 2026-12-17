@@ -12,6 +12,7 @@
 - 17.12. ~00:05: Store-Fotos Fassung 2 fertig und geprüft (Datum je Sprache ok), auf Projektseite eingetragen.
 - 17.12. ~01:40: Sichtbarer Name jetzt **Fonotinta** (Commit 6efa8276; Anzeigename, Texte 8 Sprachen, Bezahlseite, Export, Test). Vorprüfung in marke/namen-claude.md; amtliche Prüfung vor Einreichen. Store-Fotos zeigen den Namen kaum → nur bei Bedarf neu.
 - 17.12. ~03:55: Beispiel-Gespräche mit festen Uhrzeiten (e868377b); Store-Fotos Fassung 3 (alle 40) fertig und geprüft.
+- 17.12. ~04:25: Bezahlseite `.comparison` geprüft: Kern zeigt dort wieder den Abbuchungstag (trialNote) → ehrlich, kein Handlungsbedarf.
 - Nächstes: Name Fonotinta (Markenprüfung) in App einsetzen, sobald freigegeben.
 
 ## Teil 3 (Wecker, 15.12. ~02:45 Wien) – Nachtrag, weil Teil 4 im Nutzungslimit ist (kein eigener Wecker)
