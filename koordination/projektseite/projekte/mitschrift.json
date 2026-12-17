@@ -447,7 +447,7 @@
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
       "status": "laeuft",
       "datum": "2026-12-16",
-      "ergebnis": "Texte 8 Sprachen fertig; 40 Store-Fotos (8 Sprachen × 5) Fassung 2 fertig und geprüft (Sprache, Datum, Suche korrekt). Offen: Name, Preise, Betreiberangaben.",
+      "ergebnis": "Texte 8 Sprachen fertig; 40 Store-Fotos Fassung 3 (feste Uhrzeiten Heute/Gestern, Name Fonotinta) geprüft. Offen: Preise, Betreiberangaben, amtliche Markenprüfung.",
       "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/docs/store-texte.md",
       "stunden": 6
     },
@@ -587,6 +587,14 @@
       "datum": "2026-12-17",
       "repo_pfad": "Apps/Wortlaut/marke/namen-claude.md",
       "zweig": "claude/mitschrift-leitbild"
+    },
+    {
+      "titel": "App-Store-Fotos 8 Sprachen (Fassung 3, 17.12.)",
+      "fassung": "3",
+      "datum": "2026-12-17",
+      "repo_pfad": "docs/screenshots/Wortlaut-store-de-1-start.jpg",
+      "zweig": "claude/mitschrift-leitbild",
+      "beschreibung": "40 Fotos, je Sprache Start, Aufnahme, Abschrift, Suche, Ich"
     }
   ],
   "festlegungen": [
