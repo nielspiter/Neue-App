@@ -433,9 +433,9 @@
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "laeuft",
-   "datum": "2026-12-14",
-   "ergebnis": "Übersetzungen von einem zweiten Modell erstellt und geprüft (Platzhalter, Schlüssel); Gegenlesen durch Muttersprach-Prüfung offen.",
+   "status": "erledigt",
+   "datum": "2026-12-17",
+   "ergebnis": "Zweites Modell hat alle 6 Sprachen gegengelesen: 63 Korrekturen (Fachbegriffe, polnische Mehrzahl, Grammatik); Prüfung grün.",
    "link": "",
    "nr": 33,
    "stunden": 4
@@ -626,6 +626,10 @@
  "verlauf": [
   {
    "datum": "2026-12-17",
+   "text": "Übersetzungen gegengelesen (63 Korrekturen); Aufgabe App-Eintrag bei Apple für den Inhaber angelegt."
+  },
+  {
+   "datum": "2026-12-17",
    "text": "Begrüßung mit Zyklus-Bogen, Prüflauf 9 grün."
   },
   {
@@ -701,7 +705,7 @@
    "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-17T06:27:00Z",
+ "aktualisiert": "2026-12-17T07:30:00Z",
  "von": "1 App-Programmierung › Zyklus & Baby (Konto 1)",
  "besitzer": "Konto 1",
  "zustaendig": "Konto 1"
