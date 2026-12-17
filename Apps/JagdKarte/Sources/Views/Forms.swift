@@ -35,6 +35,7 @@ struct HarvestForm: View {
     @State private var photo: Data?
     @State private var showAll = false
     @State private var loaded = false
+    @State private var showDetails = false
 
     var body: some View {
         NavigationStack {
@@ -78,17 +79,23 @@ struct HarvestForm: View {
                             Text(weight > 0 ? T("form.kg", weight.oneDecimal) : T("form.optional")).foregroundStyle(.secondary)
                         }
                     }
-                    DatePicker(T("form.date"), selection: $date)
-                    Picker(T("form.seat"), selection: $seat) {
-                        Text(T("form.none")).tag(UUID?.none)
-                        ForEach(facilities.filter { $0.kind.isSeat }) { f in Text(f.name).tag(Optional(f.id)) }
-                    }
-                    Picker(T("form.hunt"), selection: $hunt) {
-                        ForEach(HuntType.allCases) { Text($0.title).tag($0) }
-                    }
                 }
+                // Runde 4, Nr. 1: Zeit, Sitz, Jagdart und Ort als EINE antippbare Zusammenfassung (vorbelegt), aufgeklappt zum Ändern.
                 Section {
-                    LabeledContent(T("form.place"), value: placeText)
+                    DisclosureGroup(isExpanded: $showDetails) {
+                        DatePicker(T("form.date"), selection: $date)
+                        Picker(T("form.seat"), selection: $seat) {
+                            Text(T("form.none")).tag(UUID?.none)
+                            ForEach(facilities.filter { $0.kind.isSeat }) { f in Text(f.name).tag(Optional(f.id)) }
+                        }
+                        Picker(T("form.hunt"), selection: $hunt) {
+                            ForEach(HuntType.allCases) { Text($0.title).tag($0) }
+                        }
+                        LabeledContent(T("form.place"), value: placeText)
+                    } label: {
+                        Text([date.clock, placeText, hunt.title].joined(separator: " · "))
+                            .jkRole(.bodyStrong).lineLimit(2)
+                    }
                 } footer: {
                     Text(T("form.place.footer"))
                 }
