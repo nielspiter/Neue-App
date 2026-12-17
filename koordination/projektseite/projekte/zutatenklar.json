@@ -1,11 +1,11 @@
 {
  "id": "zutatenklar",
  "leitbild": "Yuka",
- "stand": "Listinta (Zutatenklar) im leichten Grundstil: zweite Testversion am 16.12. auf TestFlight (Zählleiste, Lexikon, Bildkarte, Blatt-Ansichten). Astra-Blindtest wartet auf Guthaben.",
+ "stand": "Bevorzugte Fassung von Listinta auf TestFlight (17.12.): leichter Grundstil mit Blindtest-Verbesserungen, 8 Sprachen, Store-Texte und Datenschutzangaben als Entwurf. Vorstellung und Begründung mit Alternativen liegen vor.",
  "stand_datum": "2026-12-16",
  "ampel": "gruen",
  "fortschritt": 68,
- "naechstes": "Astra-Blindtest (wartet auf Guthaben), dunkle Ansicht und große Schrift prüfen, nächste TestFlight-Version",
+ "naechstes": "Ihre Rückmeldung am iPhone; offen für Sie: Gegenlesen der Zutaten-Tabelle, Markenprüfung, Abo-Preise, Einreichen",
  "niels_muss": "Nichts nötig. Platz 1 nach der Astra-Abstimmung gilt als vorab freigegeben; andere Entwürfe bleiben wählbar.",
  "leitbild_info": {
   "apple_login": "unklar (Konto ist Pflicht laut Verbraucherzentrale; Anmeldearten nicht belegt)",
@@ -37,9 +37,8 @@
   },
   {
    "titel": "Bau Platz 1 (Stil Zutatenverzeichnis) mit 8 Sprachen bis erste Testversion (TestFlight)",
-   "datum": "2026-12-15",
-   "status": "erledigt",
-   "schaetzung": true
+   "datum": "2026-12-17",
+   "status": "erledigt"
   },
   {
    "titel": "Rückmeldung Inhaber am iPhone, zweite Runde",
@@ -667,6 +666,26 @@
    "repo_pfad": "Apps/Zutatenklar/BEGRUENDUNG.md",
    "zweig": "claude/zutatenklar-leitbild",
    "beschreibung": "Warum jeder Bildschirm so ist, Alternativen mit Bildern, was vorbereitet ist"
+  },
+  {
+   "titel": "Testversion Listinta (bevorzugte Fassung)",
+   "art": "Testversion",
+   "version": "17.12.2026",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/50093497683",
+   "repo_pfad": "Apps/Zutatenklar",
+   "zweig": "claude/zutatenklar-leitbild",
+   "beschreibung": "In der TestFlight-App auf dem iPhone"
+  },
+  {
+   "titel": "Vorstellung Listinta",
+   "art": "Bericht",
+   "version": "1",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/VORSTELLUNG.md",
+   "repo_pfad": "Apps/Zutatenklar/VORSTELLUNG.md",
+   "zweig": "claude/zutatenklar-leitbild",
+   "beschreibung": "Was die App kann, wichtigste Entscheidungen, was bei Ihnen liegt; verlinkt BEGRUENDUNG.md"
   }
  ],
  "festlegungen": [
