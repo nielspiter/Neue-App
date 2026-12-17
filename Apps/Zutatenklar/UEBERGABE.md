@@ -151,6 +151,10 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 - (16.12. 21:45 Wien) Bildkarte + Blatt-Ansichten „Leicht“ grün (49861175063, 49873774059); TestFlight 49898768757 erfolgreich.
   Bildschirmfotos 9-/6- am 17.12. 01:04 Wien neu (49933072163): Zählleiste hell und dunkel korrekt, Bildkarte im neuen Stil.
 
+- (17.12.) Store-Texte 8 Sprachen (`docs/store-texte-entwurf.md`, `docs/store-texte-sprachen.md`), App-Datenschutz-Vorschlag
+  (`docs/datenschutz-angaben.md`, Manifest + „Andere Nutzerinhalte“), Prüflauf 50011661726 grün. Store-Bildschirmfotos je Sprache
+  (`screenshots.txt` Zeilen `s-<sprache>-start/-ergebnis`) zweimal ohne Mac abgebrochen → nachts neu anfordern (auswahl „s-“).
+
 ## Nächste Schritte
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
 2. (gebaut 15.12. Teil 4, siehe oben) Strenge-Einstellung als „Bei unbekannter Herkunft: als ungeklärt anzeigen / vorsorglich
