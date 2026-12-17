@@ -13,7 +13,7 @@
   "folge": "2. Schritt im Soll: Webversion + Anmeldung mit Apple-ID + Abgleich über die iCloud des Nutzers",
   "stand": "2026-12-14"
  },
- "zustaendig": "Konto 1 und Konto 2 (gemeinsamer Zweig)",
+ "zustaendig": "Konto 1 (Besitzer seit 16.12.)",
  "ampel": "gruen",
  "fortschritt": 88,
  "stand": "Konto 2 (Teil 6): Neues Aussehen (Schlussfassung v2, alle 7 Bildschirme inkl. „Auftrag im Verlauf“) eingebaut, Prüflauf grün (39 Tests), Testversion 1.0.0 (3) auf TestFlight.",
@@ -887,14 +887,14 @@
   "Apps/Handfest/UEBERGABE.md",
   "koordination/entscheidungen/handfest.md"
  ],
- "aktualisiert": "2026-12-16T23:25:00Z",
+ "aktualisiert": "2026-12-17T00:50:00Z",
  "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
  "besitzer": {
-  "konto": "Konto 2",
-  "chat": "1 App-Programmierung › Angebote & E-Rechnung (Teil 6)",
-  "sitzung": "session_017o49zATEegrG3oKcr4Barw",
-  "zeit": "2026-12-15 07:45 Wien",
-  "wecker": "trig_01VfgtW8Wd16d9aXB5BpZ7Q3"
+  "konto": "Konto 1",
+  "chat": "1 App-Programmierung › Angebote & E-Rechnung",
+  "sitzung": "session_01MbRKuF5sWBFtVBvitdYU1x",
+  "zeit": "2026-12-17 01:50 Wien",
+  "wecker": "trig_01FKg4CeWTvrruYESSb13f28 (Stundenwecker der Steuerung)"
  },
  "name_neu": "Metriva"
 }
