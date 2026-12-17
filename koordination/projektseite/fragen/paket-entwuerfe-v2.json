@@ -1,0 +1,20 @@
+{
+ "id": "paket-entwuerfe-v2",
+ "projekt": "paket",
+ "art": "info",
+ "frage": "Pakuno: So sieht die App jetzt aus (Design „Leicht“, weiß mit Pakuno-Pink, neues App-Symbol). Passt das für Sie?",
+ "warum": "Ergebnis aus zwei Abstimmungsrunden mit Astra, vorab freigegeben und bereits gebaut. Ändern geht jederzeit; ohne Antwort bleibt es so.",
+ "optionen": [
+  "Passt so",
+  "Bitte ändern (unter „Eigene Antwort“ beschreiben)"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Öffnen Sie https://claude.ai/artifact/9g6QJHjatFsMKWmnQCo28S",
+  "Acht Bildschirme und das App-Symbol ansehen."
+ ],
+ "prio": 4,
+ "status": "offen",
+ "quelle": "Apps/Paketlotse/entwuerfe/stil2/abstimmung.md",
+ "erstellt": "2026-12-17T00:22:00Z"
+}
