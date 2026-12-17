@@ -1,5 +1,8 @@
 # Übergabe: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck)
 
+## Stand 17.12.2026 ca. 15:20 Wien (Konto 1)
+- FREIGABE.md 3. Runde: 76,0 / streng 76,0. Danach Belegfotos (screenshots.txt 4g–8b, Startargumente -shotScreen/-shotVideo/-shotRest/-shotFilter), Zahlen/relative Daten in App-Sprache, Test testNoRequestWhenPhotoCheckIsOff. Prüflauf 50057743140 grün (94 Tests), Fotos f0a3140f. Nächster Schritt: FREIGABE.md mit den neuen Fotos neu bewerten (Schätzung ca. 88), TestFlight 11.
+
 ## Stand 17.12.2026 ca. 13:00 Wien (Konto 1)
 - Prüflauf 50027884609 grün (93 Tests). **TestFlight 10** (50042633361) mit 120 Übungen.
 
