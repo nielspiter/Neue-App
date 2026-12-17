@@ -63,7 +63,13 @@ Entscheidungen: `koordination/entscheidungen/rezepte.md` (cznay1).
 - Prüflauf 49387592778 (Stand 5419cd05) läuft – bei Rot Logs lesen, beheben.
 - Bekannte Kleinigkeit: „Rezept einlesen“ im Plus-Blatt liest die Zwischenablage direkt → iOS fragt „Einfügen erlauben?“ (bewusst; PasteButton nur auf „Anderen Link eintippen“).
 
-## Nächster Schritt (Konto 2)
+## Stand 17.12. (Konto 1, Besitzer)
+- Design v3 „Safranfaden“ endgültig (Inhaber 17.12.: Astra-Ausfall ignorieren); Entwurfs-Ansicht `fragen/rezepte-entwuerfe-v2.json`.
+- App-Symbol gewählt: „C mit Reiter“ (Blindprüfung Claude, `marke/symbol-wahl.md`), eingebaut.
+- Mehrzahl der Stück-Einheiten („2 Tassen“) in 8 Sprachen.
+- Prüflauf mit allen drei Änderungen gestartet; TestFlight wartet nur auf den App-Eintrag (`fragen/rezepte-appstore-eintrag.json`, Prio 1).
+
+## Nächster Schritt (Konto 2, älter)
 1. Prüflauf auswerten; Astra Runde 2 auswerten (Einigung? sonst Runde 3), `abstimmung.md` und Entwurfs-Frage aktualisieren.
 2. Name: sobald `frage-name-rezepte-1.md` da ist, Claude- und Astra-Namen blind gemeinsam bewerten (Runde 2 an Astra), übernehmen, Markenidee, Symbol (Claude ≥ 3 SVG + Astras), Stil prüfen.
 3. Astra-Entwürfe (`frage-design-rezepte-entwurf-1.md`) rendern nach `entwuerfe/astra/` und in die Abstimmung einbeziehen (SOLL.md 18:35).
