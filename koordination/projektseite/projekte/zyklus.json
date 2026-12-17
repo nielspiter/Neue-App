@@ -1,6 +1,6 @@
 {
- "stand": "Calendula: Blindtest-Korrekturen gebaut, Prüflauf grün (Bau + Tests). Bildschirmfotos laufen, danach neuer Blindtest. TestFlight wartet auf App-Eintrag bei Apple.",
- "stand_datum": "2026-12-16",
+ "stand": "Calendula: echte Bildschirmfotos (v4) und Blindtest gemacht, Korrekturen eingebaut; Prüflauf 8 mit Fotos läuft. TestFlight wartet auf App-Eintrag bei Apple.",
+ "stand_datum": "2026-12-17",
  "ampel": "gruen",
  "fortschritt": 70,
  "naechstes": "v3.1 + Name/Symbol einbauen, Prüflauf, dann TestFlight (sobald App-Eintrag da ist).",
@@ -595,6 +595,16 @@
    "datum": "2026-12-14",
    "url": "https://claude.ai/artifact/M9YGakzTddWWj4ZoempDmc",
    "beschreibung": "7 Bildschirme × 4 Entwürfe (Satz A und Satz B) mit Rangfolge."
+  },
+  {
+   "titel": "Bildschirmfotos Calendula v4",
+   "art": "Bildschirme",
+   "version": "4",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/zyklus-leitbild/Apps/Zyklus/entwuerfe/app-fotos-v4",
+   "repo_pfad": "Apps/Zyklus/entwuerfe/app-fotos-v4",
+   "zweig": "claude/zyklus-leitbild",
+   "beschreibung": "Echte Simulator-Fotos mit Blindtest."
   }
  ],
  "links": [
@@ -604,6 +614,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-17",
+   "text": "Bildschirmfotos v4 + Blindtest; Korrekturen eingebaut, Prüflauf 8 läuft."
+  },
   {
    "datum": "2026-12-16",
    "text": "Prüflauf 7 grün (ein Baufehler behoben; zwei Abbrüche wegen Mac-Stau)."
@@ -669,7 +683,7 @@
    "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-16T16:28:00Z",
+ "aktualisiert": "2026-12-17T02:34:00Z",
  "von": "1 App-Programmierung › Zyklus & Baby (Konto 1)",
  "besitzer": "Konto 1",
  "zustaendig": "Konto 1"
