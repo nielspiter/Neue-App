@@ -151,6 +151,9 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   v7-Nachbau, Nachbau-Fehler behoben (nicht kompiliert; heute 3 Läufe erreicht → Prüflauf morgen). **Blindtest Runde 4: 6/10, nicht bestanden**; Plan Runde 5
   und Kern-Befund (Mittel-Plus, Großbuchstaben-Köpfe) in `entwuerfe/v7/blindtest.md`.
 
+- 18.12. ~01:30 Wien (Konto 1): Runde 5 umgesetzt (Karte hell/gedämpft + freie Sitz-Namen, Plus als Liste, Strecke-Teilen in Toolbar, Ansitz „heute“ einmal,
+  Abschnittsköpfe ohne Großbuchstaben); **Prüflauf 50185477510 (38fea19f) vollständig grün** (enthält auch Runde 4). Nächster Schritt: v8-Bilder + Blindtest Runde 5.
+
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
    der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
