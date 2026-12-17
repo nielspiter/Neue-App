@@ -1,5 +1,5 @@
 {
- "name": "Bibel & Glaube",
+ "name": "Lucevia (früher Bibel & Glaube)",
  "kurz": "Bibel lesen mit Leseplänen, Tagesvers, Markieren, Notizen und Gebeten; gemeinfreie Texte, kein Konto, alles auf dem iPhone.",
  "leitbild": "YouVersion (Bible App)",
  "leitbild_info": {
@@ -597,11 +597,12 @@
    "nr": 45,
    "phase": "Bau",
    "titel": "App auf „Lucevia“ umstellen: Name in 8 Sprachen, App-Symbol, Store-Texte, Datenschutzseite",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "laeuft",
+   "datum": "2026-12-17",
+   "ergebnis": "Name, Symbol, Store-Texte, Webseiten umgestellt; Prüflauf steht aus (Mac-Warteschlange).",
    "link": "",
-   "stunden": 3
+   "stunden": 3,
+   "stunden_ist": 1
   }
  ],
  "ergebnisse": [
@@ -730,6 +731,10 @@
  "verlauf": [
   {
    "datum": "2026-12-17",
+   "text": "App heißt jetzt Lucevia, mit Öllampe als Symbol; Prüflauf wartet auf einen Mac."
+  },
+  {
+   "datum": "2026-12-17",
    "text": "Internationaler Name „Lucevia“ mit Öllampe als Symbol gewählt; Design v2 endgültig (Claude allein)."
   },
   {
@@ -807,7 +812,7 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-17 02:30",
+ "aktualisiert": "2026-12-17 03:05",
  "von": "Konto 2 · Bibel & Glaube (Teil 2)",
  "besitzer": "Konto 1"
 }
