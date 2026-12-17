@@ -18,6 +18,7 @@
 10-messwert-bestaetigen -shotStage 2 -seedDemo YES -startTab log -shotOpen confirm
 10-schonzeiten -shotStage 2 -seedDemo YES -shotOpen calendar
 10-beisszeit -shotStage 2 -seedDemo YES -startTab records -shotFocus bite
+12-variante-menue-fangbuch -shotStage 2 -seedDemo YES -variant.menu fangbuch
 # Sprachen (Sprachauswahl der App, 14.12.2026)
 11-en-am-wasser -shotStage 2 -seedDemo YES -app.language en -AppleLanguages (en)
 11-en-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -app.language en -AppleLanguages (en)

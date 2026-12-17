@@ -14,6 +14,19 @@ struct RootView: View {
     /// Faire Obergrenze erreicht (`FairCap`): ruhiger Satz statt Kamera.
     @State private var capReached: AnalysisStart?
 
+    /// Zweiter Platz der Leiste: „Gewässer“ (gewählte Fassung) oder – vorbereitete Alternative, BEGRUENDUNG.md
+    /// „Menüleiste B“ – das Fangbuch, mit Startargument `-variant.menu fangbuch`.
+    private var secondTab: ShellTab {
+        if MenuVariant.logbookTab {
+            return ShellTab(id: "log", title: T("me.log"), systemImage: "book.closed") {
+                LogView(onScan: { openScan() })
+            }
+        }
+        return ShellTab(id: "waters", title: T("tab.waters"), systemImage: "water.waves") {
+            WatersView(onScan: { openScan() })
+        }
+    }
+
     var body: some View {
         // Menü wie im Leitbild (LEITBILD.md): Heute · Gewässer · [Fang] · Beißzeit · Ich, Mittelknopf aus der Kern-Leiste.
         TabShell(
@@ -21,9 +34,7 @@ struct RootView: View {
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "sunrise") {
                     WaterView(onScan: { openScan() }, onShowLog: { tab = "me" })
                 },
-                ShellTab(id: "waters", title: T("tab.waters"), systemImage: "water.waves") {
-                    WatersView(onScan: { openScan() })
-                },
+                secondTab,
                 ShellTab(id: "bite", title: T("tab.bite"), systemImage: "clock") {
                     BiteView(onScan: { openScan() })
                 },
@@ -270,4 +281,12 @@ enum ScreenshotSupport {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
         return try? Data(contentsOf: url)
     }
+}
+
+/// Vorbereitete Alternativen (BEGRUENDUNG.md „vorbereitet“): umschaltbar ohne neuen Bau, z. B. über Startargumente
+/// (`-variant.menu fangbuch`) für Bildschirmfotos. Standard bleibt die gewählte Fassung.
+enum MenuVariant {
+    static let key = "variant.menu"
+    /// Fangbuch statt Gewässer in der Menüleiste (Einwand Astra, Entwurf „Menüleiste B“).
+    static var logbookTab: Bool { UserDefaults.standard.string(forKey: key) == "fangbuch" }
 }

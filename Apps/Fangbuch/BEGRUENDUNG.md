@@ -167,6 +167,8 @@ Lesehilfe Entwurfsbilder:
   - Im neuen Stil gibt es **keine eigenen Leisten-Entwürfe** (v4 und Astra zeigen die Leiste nur am Rand).
 - **Vorbereitet:** Kern-Schalter `shell` in `Recipe.swift`: heute `.dock`; umschaltbar auf `.quiet` (ruhige Leiste, Kamera ohne Überstand),
   `.floating` (schwebende Pille, Kamera rechts) oder `.classic` (Kamera als Knopf oben rechts). Reiter-Reihenfolge in `RootView.swift`.
+  **Fangbuch statt Gewässer ist als Schalter fertig gebaut** (`MenuVariant` in `RootView.swift`, Startargument `-variant.menu fangbuch`;
+  Bildschirmfoto `Fangbuch-12-variante-menue-fangbuch.jpg` nach dem nächsten Fotolauf). Umstellen auf Dauer = eine Zeile.
 
 ### 4 · Gewässer
 ![Gewässer](../../docs/screenshots/Fangbuch-3-gewaesser.jpg)
