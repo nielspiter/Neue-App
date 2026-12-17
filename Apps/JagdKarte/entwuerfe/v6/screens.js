@@ -1,6 +1,8 @@
 // Entwürfe v6: Nachbau der 6 gebauten Bildschirme von VentoMap, so wie der aktuelle SwiftUI-Code (Stand 17.12.2026, Runde 3) sie zeigt.
 // Kopie von v5, angepasst an: Strecke-Zählfelder, Teilen-Leiste mit Abstand, Abschuss-Kopf mit Name, Ich ohne Jahresbilanz,
-// Sicherung als zwei Knöpfe, Ansitz mit großer Wind-Scheibe, Karten-Kopf „1 Sitz passt heute“, Plus-Kacheln einzeilig, Hektar ohne „etwa“.
+// Sicherung als zwei Knöpfe, Ansitz mit großer Wind-Scheibe, Karten-Kopf „1 Sitz passt heute“, Hektar ohne „etwa“.
+// Nachtrag (Code-Stand HEAD): Plus-Kacheln bis 2 Zeilen (min. 0,85), Ansitz-Liste ohne den besten Sitz, Abschuss ohne Ortszeile,
+// Zählfelder mit Altersklasse („Rehbock, Jährling“), Knöpfe „Sichern“/„Einlesen“.
 // Quellen: Sources/Recipe.swift (Farben, Radius 20), Sources/Fonts.swift (Schriftrollen), Sources/Views/*.swift (Aufbau),
 // PhotoCore TabShell `.dock` (Menüleiste), PremiumMetrics (Abstände 16/8/12/24, Knopfhöhe 50).
 // Ersatzschrift: Inter statt SF Pro (SF ist unter Linux nicht vorhanden); große Zahlen Inter Light statt SF Pro Rounded Light.
@@ -239,7 +241,7 @@ S['1-karte'] = () => mapScreen() + tabBar('map');
 // ---------- 2 Plus-Menü (EntryMenu im Blatt, Höhe .medium, Hintergrund .regularMaterial) ----------
 S['2-plus'] = () => {
   const tiles = [['eye', 'Sichtung'], ['chair.lounge', 'Einrichtung'], ['pencil.and.outline', 'Revier zeichnen']]
-    .map(([s, t]) => `<div class="card" style="flex:1;min-width:0;min-height:96px;padding:14px;display:flex;flex-direction:column;gap:10px">${ic(s, { s: 24, c: C.ink, w: 1.7 })}<div class="strong fit1" data-min=".75">${t}</div></div>`).join('');
+    .map(([s, t]) => `<div class="card" style="flex:1;min-width:0;min-height:96px;padding:14px;display:flex;flex-direction:column;gap:10px">${ic(s, { s: 24, c: C.ink, w: 1.7 })}<div class="strong fit2" data-min=".85">${t}</div></div>`).join('');
   return `${mapScreen()}${tabBar('map')}
 <div style="position:absolute;inset:0;background:rgba(0,0,0,.18);z-index:70"></div>
 <div class="mat" style="position:absolute;left:0;right:0;top:420px;bottom:0;border-radius:12px 12px 0 0;z-index:80;background:rgba(246,246,248,.9);backdrop-filter:blur(40px) saturate(1.8);-webkit-backdrop-filter:blur(40px) saturate(1.8)">
@@ -267,7 +269,7 @@ S['3-abschuss'] = () => {
 ${statusBar('#fff')}
 <div style="position:absolute;left:0;right:0;top:57px;bottom:0;background:${C.grouped};border-radius:12px 12px 0 0;overflow:hidden;z-index:20">
   <div class="navrow" style="height:56px"><span class="body" style="color:${C.ink}">Abbrechen</span><span class="strong" style="position:absolute;left:0;right:0;text-align:center;pointer-events:none">Abschuss</span><span></span></div>
-  <div style="padding:10px 32px 6px"><div class="fig fit1" data-min=".7" style="font-size:34px;line-height:41px;font-family:'Inter',sans-serif">Rehbock</div><div class="note sec">Eichenkanzel</div></div>
+  <div style="padding:10px 32px 6px"><div class="fig fit1" data-min=".7" style="font-size:34px;line-height:41px;font-family:'Inter',sans-serif">Rehbock</div></div>
   <div class="hdr" style="padding-top:22px">Wildart</div>
   <div class="grp"><div style="padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px">${chips}</div></div>
   <div class="hdr" style="padding-top:22px">Geschlecht und Alter</div>
@@ -325,7 +327,7 @@ ${tabBar('log')}`;
 
 // ---------- 5 Ansitz (SitView: Wind + Büchsenlicht, Sitze mit Wind-Kompass, Licht, Mond) ----------
 S['5-ansitz'] = () => {
-  const cards = seats.map(f => `<div class="card" style="padding:14px;display:flex;align-items:center;gap:14px">${compass(f.good, WIND, 52)}
+  const cards = seats.slice(1).map(f => `<div class="card" style="padding:14px;display:flex;align-items:center;gap:14px">${compass(f.good, WIND, 52)}
     <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:20px;line-height:25px;font-weight:600;letter-spacing:-.35px;flex:1">${f.name}</span><span class="strong" style="color:${fitColor(f.fit)};white-space:nowrap">${FIT_DE[f.fit]}</span></div>
     <div class="note sec">${reason(f)}</div></div></div>`).join('');
   const L = D.licht;
@@ -402,7 +404,7 @@ S['6-ich'] = () => {
   <div class="hdr" style="padding-top:22px">Jagd</div>
   <div class="grp">
     <div class="row body"><span style="flex:1">Bundesland/Land</span><span style="display:flex;align-items:center;gap:4px" class="sec">${D.revier.region}${ic('chevron.up.chevron.down', { s: 13, c: C.secondary, w: 2.2 })}</span></div>
-    <div class="row" style="gap:8px">${[['square.and.arrow.up', 'Daten sichern'], ['square.and.arrow.down', 'Sicherung einlesen']].map(([i, t]) => `<div style="flex:1;min-width:0;height:34px;border-radius:8px;background:rgba(17,18,20,.08);color:${C.ink};display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px">${ic(i, { s: 19, c: C.ink, w: 1.8 })}<span class="body fit1" data-min=".8" style="font-size:17px">${t}</span></div>`).join('')}</div>
+    <div class="row" style="gap:8px">${[['square.and.arrow.up', 'Sichern'], ['square.and.arrow.down', 'Einlesen']].map(([i, t]) => `<div style="flex:1;min-width:0;height:34px;border-radius:8px;background:rgba(17,18,20,.08);color:${C.ink};display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px">${ic(i, { s: 19, c: C.ink, w: 1.8 })}<span class="body fit1" data-min=".8" style="font-size:17px">${t}</span></div>`).join('')}</div>
   </div>
   <div class="ftr">Die Sicherung ist eine Textdatei mit allen Revieren, Einrichtungen und Einträgen (ohne Fotos). Lege sie in „Dateien“ ab.</div>
   <div class="hdr" style="padding-top:22px">Abo</div>
@@ -423,10 +425,19 @@ for (const el of document.querySelectorAll('.fit1')) {
   while (el.scrollWidth > el.clientWidth + 0.5 && f > base * min + 0.01) { f = Math.max(base * min, f - 0.25); el.style.fontSize = f + 'px'; }
   if (el.scrollWidth > el.clientWidth + 0.5) cut.push(el.textContent.trim() + ' (Code kürzt mit …)');
 }
+// .lineLimit(2).minimumScaleFactor(x): umbrechen an Wortgrenzen; passt es nicht in 2 Zeilen (oder ein Wort nicht in die Breite), bis x verkleinern.
+for (const el of document.querySelectorAll('.fit2')) {
+  el.style.whiteSpace = 'normal'; el.style.overflowWrap = 'normal'; el.style.minWidth = '0';
+  const base = parseFloat(getComputedStyle(el).fontSize), lh = parseFloat(getComputedStyle(el).lineHeight) / base, min = parseFloat(el.dataset.min || '1');
+  const over = () => el.scrollWidth > el.clientWidth + 0.5 || el.getBoundingClientRect().height > 2 * lh * parseFloat(el.style.fontSize || base) + 1;
+  let f = base;
+  while (over() && f > base * min + 0.01) { f = Math.max(base * min, f - 0.25); el.style.fontSize = f + 'px'; el.style.lineHeight = (lh * f) + 'px'; }
+  if (over()) cut.push(el.textContent.trim() + ' (passt nicht in 2 Zeilen)');
+}
 // Prüfung: Text, der über seinen Rahmen hinausläuft
 const bad = [];
 for (const el of document.querySelectorAll('.ph *')) {
-  if (el.classList.contains('fit1')) continue;
+  if (el.classList.contains('fit1') || el.classList.contains('fit2')) continue;
   if (el.children.length === 0 && el.textContent.trim() && (el.scrollWidth > el.clientWidth + 1) && getComputedStyle(el).overflow === 'hidden') bad.push(el.textContent.trim());
 }
 window.__clip = bad.concat(cut); }`;

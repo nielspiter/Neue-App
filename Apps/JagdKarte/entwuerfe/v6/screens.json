@@ -1,5 +1,5 @@
 {
-  "hinweis": "Beispieldaten für den Nachbau v6 (Code-Stand 17.12.2026, gleiche Daten wie v5) (frei erfunden). Reihenfolge der Bildschirme = Reihenfolge in alle.png.",
+  "hinweis": "Beispieldaten für den Nachbau v6 (Code-Stand 17.12.2026, gleiche Daten wie v5; Zählfelder mit Altersklasse wie LogView.countLabel) (frei erfunden). Reihenfolge der Bildschirme = Reihenfolge in alle.png.",
   "screens": ["1-karte", "2-plus", "3-abschuss", "4-strecke", "5-ansitz", "6-ich"],
   "uhrzeit": "15:41",
   "datum": "16.12.2026",
@@ -31,7 +31,7 @@
     "sichtungen": 7,
     "jagdjahr": "2026/27",
     "arten": [
-      { "art": "Rehwild", "n": 4, "zaehl": [["Rehbock", 1], ["Rehbock", 1], ["Rehkitz", 1], ["Ricke", 1]] },
+      { "art": "Rehwild", "n": 4, "zaehl": [["Rehbock, Jährling", 1], ["Rehbock, mehrjährig", 1], ["Rehkitz, Kitz/Kalb", 1], ["Ricke, mehrjährig", 1]] },
       { "art": "Schwarzwild", "n": 2, "zaehl": [["Überläufer", 1], ["Frischling", 1]] },
       { "art": "Fuchs", "n": 1, "zaehl": [["Fuchs", 1]] }
     ]

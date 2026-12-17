@@ -126,7 +126,9 @@ struct LogView: View {
     private func countLabel(_ line: Tally.Line) -> String {
         let name = GameName.name(line.species, line.sex, line.age)
         let age = line.age.title(for: line.species)
-        return line.age == .unknown || name.localizedCaseInsensitiveContains(age) ? name : "\(name), \(age)"
+        // Nur Jährling/mehrjährig ergänzen; Jungwild hat eigene Namen („Rehkitz“, „Frischling“) – sonst stünde es doppelt.
+        guard [.yearling, .adult].contains(line.age), !name.localizedCaseInsensitiveContains(age) else { return name }
+        return "\(name), \(age)"
     }
 
     /// „männl. Jährling 2 · weibl. Kitz 1“ für eine Wildart, aus der Streckenliste.
