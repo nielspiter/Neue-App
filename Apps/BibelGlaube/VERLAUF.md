@@ -24,3 +24,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber) · Ergeb
 - 2026-12-17 04:20 · Konto 1 · (Wecker) · Prüflauf 49961792961 grün mit Name Lucevia + Symbol.
 - 2026-12-17 16:40 · Konto 1 · (ENTSCHEIDUNGSWEG 17.12.) · BEGRUENDUNG.md + VORSTELLUNG.md; Mängel behoben (Einzahl, Indigo-Knöpfe, eine Spalte bei großer Schrift, Kurzformen 8 Sprachen, Foto-Argumente); Prüflauf 50085833153 grün. TestFlight 50079340810: Archiv ok, Upload braucht App-Eintrag (FUER_NIELS_AM_ENDE.md).
 - 2026-12-17 18:10 · Konto 1 · (Wecker) · Foto-Läufe 50089918363/50093371090 ohne Mac-Rechner abgebrochen; später erneut: screenshots.yml, apps=BibelGlaube, auswahl=3-,10-,11-,12-, Zweig claude/bibel-lauf.
+- 2026-12-17 20:00 · Konto 1 · (Wecker) · Neue Fotos (Heute, Stelle wählen normal/groß, Tag geschafft, Einstellungen) im Repo; Testament-Reiter bei großer Schrift behoben; Prüflauf 50114147474 grün. Offen nur: App-Eintrag bei Apple → TestFlight.
