@@ -1,5 +1,8 @@
 # Übergabe: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck)
 
+## Stand 17.12.2026 ca. 17:10 Wien (Konto 1)
+- FREIGABE.md 4. Runde: 85,0 (gedeckelt), noch nicht freigabereif (P5/P12 nur am iPhone, A1/A4/A12/A19/A20 teilweise). Danach behoben: Video-Bericht Hinweis+Grenzen ganz oben, Überschrift bricht um, Demo-Daten nur Video, Filter nach Hauptmuskel, kleine Texte. Prüflauf 50075884267 2× ohne Mac abgebrochen; TestFlight 11 (50074112469) ebenso. Beim nächsten Wecken: `rerun-failed-jobs` 50075884267, bei Grün TestFlight + Fotos (4g/4h/4j/7d prüfen).
+
 ## Stand 17.12.2026 ca. 15:20 Wien (Konto 1)
 - FREIGABE.md 3. Runde: 76,0 / streng 76,0. Danach Belegfotos (screenshots.txt 4g–8b, Startargumente -shotScreen/-shotVideo/-shotRest/-shotFilter), Zahlen/relative Daten in App-Sprache, Test testNoRequestWhenPhotoCheckIsOff. Prüflauf 50057743140 grün (94 Tests), Fotos f0a3140f. Nächster Schritt: FREIGABE.md mit den neuen Fotos neu bewerten (Schätzung ca. 88), TestFlight 11.
 
