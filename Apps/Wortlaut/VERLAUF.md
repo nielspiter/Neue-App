@@ -2,6 +2,7 @@
 
 Neueste Zeile oben. Format: Zeit Wien · Konto · Anweisung wörtlich · Ergebnis.
 
+- 17.12. 18:00 · Konto 1 · Auftrag Inhaber „Durcharbeiten bis TestFlight“ · Begründung, Vorstellung, Entscheidungen, Bezahlseite-Text; TestFlight wartet auf App-Eintrag.
 - 17.12. 03:55 · Konto 1 · Wecker Steuerung · Store-Fotos Fassung 3 (feste Uhrzeiten) fertig und geprüft.
 - 17.12. 01:40 · Konto 1 · Wecker Steuerung · Name Fonotinta in der App eingesetzt (Annahme, Websuche ohne Treffer).
 - 17.12. 00:05 · Konto 1 · Wecker Steuerung · Store-Fotos Fassung 2 (40 Bilder) fertig und geprüft.
