@@ -171,8 +171,7 @@ können. Weil der KI-Dienst Anfragen kurz vorhalten kann, geben wir Foto und Tex
 | Alles andere (Kontakt, Standort, Nutzungsdaten, Diagnose) | nein | – | – | – |
 
 Datenschutz-URL: die veröffentlichte Fassung von `docs/gainplate/privacy.html` (Name und Anschrift trägt der Inhaber ein).
-Achtung: Diese Seite sagt heute noch „liest nur das Gewicht, schreibt nichts in Health“. Das stimmt nicht mehr (siehe
-`APP.md`, Apple Health) und muss vor dem Einreichen nachgezogen werden.
+Apple-Health-Absatz am 17.12.2026 nachgezogen (liest/schreibt nur Eingeschaltetes, wie InfoPlist.strings und `APP.md`).
 
 ## Altersfreigabe: Prüfliste für den Inhaber
 
