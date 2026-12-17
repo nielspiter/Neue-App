@@ -17,7 +17,7 @@
  "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
  "ampel": "gruen",
  "fortschritt": 90,
- "stand": "Testversion 8 auf TestFlight (Statistik mit Dauer/Wiederholungen, Körpermaße, Pausenzeit je Übung, RPE). Für das Einreichen fehlen nur Ihre Angaben und der iPhone-Rundgang.",
+ "stand": "Testversion 9 auf TestFlight (mit Übungsanleitungen in 8 Sprachen). Für das Einreichen fehlen nur Ihre Angaben und der iPhone-Rundgang.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
  "naechstes": "Ihre Angaben (Frage training-veroeffentlichung), Rundgang mit Testversion 6, echte Testvideos für den Video-Freigabetest; danach Einreichen nur mit Ihrem Ja.",
@@ -808,6 +808,17 @@
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49932182115",
    "stunden": 4,
    "stunden_ist": 2
+  },
+  {
+   "nr": 65,
+   "phase": "Test",
+   "titel": "Testversion 9 (Übungsanleitungen)",
+   "status": "erledigt",
+   "datum": "2026-12-17",
+   "ergebnis": "TestFlight 9 hochgeladen (49940218171).",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49940218171",
+   "stunden": 0.5,
+   "stunden_ist": 0.5
   }
  ],
  "ergebnisse": [
@@ -942,6 +953,10 @@
  "verlauf": [
   {
    "datum": "2026-12-17",
+   "text": "Testversion 9 hochgeladen."
+  },
+  {
+   "datum": "2026-12-17",
    "text": "Übungsanleitungen in 8 Sprachen; Prüflauf grün."
   },
   {
@@ -1031,7 +1046,7 @@
    "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
   }
  ],
- "aktualisiert": "2026-12-17 01:30",
+ "aktualisiert": "2026-12-17 02:30",
  "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)",
  "besitzer": {
   "konto": "Konto 1",
