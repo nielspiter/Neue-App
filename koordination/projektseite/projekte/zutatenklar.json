@@ -515,7 +515,7 @@
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
    "status": "läuft",
    "datum": "2026-12-17",
-   "ergebnis": "Store-Texte in 8 Sprachen als Entwurf (Name Listinta, Grenzen eingehalten); Bildschirmfotos je Sprache und Datenschutzangaben offen.",
+   "ergebnis": "Store-Texte in 8 Sprachen (Entwurf) und Vorschlag „App-Datenschutz“ (docs/datenschutz-angaben.md, Manifest ergänzt). Offen: Bildschirmfotos je Sprache; Geräte-ID-Frage vom Kern-Strang bestätigen.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/docs/store-texte-sprachen.md",
    "stunden": 2
   },
