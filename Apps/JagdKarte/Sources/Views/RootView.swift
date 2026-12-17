@@ -118,21 +118,29 @@ struct EntryMenu: View {
             HStack {
                 Text(T("entry.title")).font(JKFont.heading(22))
                 Spacer()
-                Button(T("common.close")) { dismiss() }.jkRole(.bodyStrong)
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(.secondary)
+                        .frame(width: 32, height: 32).background(Color(uiColor: .tertiarySystemFill), in: Circle())
+                }
+                .accessibilityLabel(T("common.close"))
             }
             Button { onPick(.harvest) } label: {
+                // Runde 4, Nr. 3: leiser – weiße Karte, Akzent nur im Symbol-Kreis (statt gelber Vollfläche).
                 HStack(spacing: 14) {
                     Image(systemName: EntryKind.harvest.symbol).font(.title2.weight(.semibold))
+                        .foregroundStyle(AppRecipe.onSignal)
+                        .frame(width: 48, height: 48)
+                        .background(AppRecipe.signal, in: Circle())
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(EntryKind.harvest.title).font(JKFont.heading(24))
-                        Text(EntryKind.harvest.detail).jkRole(.note)
+                        Text(EntryKind.harvest.title).font(JKFont.heading(24)).foregroundStyle(.primary)
+                        Text(EntryKind.harvest.detail).jkRole(.note).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").foregroundStyle(.tertiary).accessibilityHidden(true)
                 }
-                .foregroundStyle(AppRecipe.onSignal)
                 .padding(16)
                 .frame(maxWidth: .infinity, minHeight: 88, alignment: .leading)
-                .background(AppRecipe.signal, in: RoundedRectangle(cornerRadius: AppRecipe.cardRadius, style: .continuous))
+                .jkCard()
             }
             .buttonStyle(.plain)
             HStack(spacing: 12) {

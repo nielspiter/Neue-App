@@ -48,3 +48,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 17.12.2026 ~04:45 · Konto 1 (Besitzer) · Plan Runde 4 Nr. 4 · Wind-Scheibe ab mittlerer Größe mit N/O/S/W (in gewählter Sprache).
 - 17.12.2026 ~05:45 · Konto 1 (Besitzer) · Plan Runde 4 Nr. 1 (Teil) · Abschuss: Geschlecht + Alter als ein Schritt mit Wahlfeldern nach weidmännischem Namen (GameName.choices), statt zwei Umschaltern.
 - 17.12.2026 ~07:30 · Konto 1 (Besitzer) · Prüflauf 49985763717 grün.
+- 17.12.2026 ~08:00 · Konto 1 (Besitzer) · Plan Runde 4 Nr. 3 · Plus-Menü leiser: Abschuss als weiße Karte mit gelbem Symbol-Kreis, Schließen als X.
