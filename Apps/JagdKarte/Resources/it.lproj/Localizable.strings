@@ -191,7 +191,7 @@
 "csv.age" = "Classe d'età";
 "csv.count" = "Capi";
 "csv.total" = "Totale";
-"sit.title" = "Aspetto di oggi";
+"sit.title" = "Appostamento";
 "sit.light" = "Luce di tiro (indicativa)";
 "sit.noLight" = "Oggi nessun crepuscolo calcolabile";
 "sit.sunrise" = "Alba";
@@ -201,7 +201,7 @@
 "sit.wind.manual" = "Tocca per scegliere";
 "sit.moonLit" = "%d %% illuminata";
 "map.fitShort" = "Oggi vanno bene %d postazioni";
-"sit.best" = "Postazione migliore oggi";
+"sit.best" = "Postazione migliore";
 "sit.day.today" = "Oggi";
 "sit.day.pick" = "Scegli giorno";
 "map.fitOne" = "Oggi va bene 1 postazione";
@@ -209,7 +209,7 @@
 "sit.windNow" = "Vento ora";
 "sit.lightUntil" = "Luce di tiro fino alle";
 "sit.remaining" = "ancora %@";
-"sit.which" = "Quale postazione va bene oggi?";
+"sit.which" = "Altre postazioni";
 "sit.noSeats.title" = "Ancora nessuna postazione";
 "sit.noSeats.message" = "Posiziona le altane con il più o tenendo premuto sulla mappa.";
 "sit.reason.noWinds" = "Mancano i venti favorevoli";

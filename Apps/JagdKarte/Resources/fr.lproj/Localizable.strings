@@ -191,7 +191,7 @@
 "csv.age" = "Classe d’âge";
 "csv.count" = "Pièces";
 "csv.total" = "Total";
-"sit.title" = "Affût du jour";
+"sit.title" = "Affût";
 "sit.light" = "Lumière de tir (indicatif)";
 "sit.noLight" = "Aucun crépuscule calculable aujourd’hui";
 "sit.sunrise" = "Lever";
@@ -201,7 +201,7 @@
 "sit.wind.manual" = "Touche pour choisir";
 "sit.moonLit" = "%d %% éclairée";
 "map.fitShort" = "%d postes conviennent aujourd’hui";
-"sit.best" = "Meilleur poste aujourd’hui";
+"sit.best" = "Meilleur poste";
 "sit.day.today" = "Aujourd’hui";
 "sit.day.pick" = "Choisir le jour";
 "map.fitOne" = "1 poste convient aujourd’hui";
@@ -209,7 +209,7 @@
 "sit.windNow" = "Vent actuel";
 "sit.lightUntil" = "Lumière de tir jusqu’à";
 "sit.remaining" = "encore %@";
-"sit.which" = "Quel poste convient aujourd’hui ?";
+"sit.which" = "Autres postes";
 "sit.noSeats.title" = "Pas encore de postes";
 "sit.noSeats.message" = "Place des miradors avec le plus ou en appuyant longuement sur la carte.";
 "sit.reason.noWinds" = "Bonnes directions du vent manquantes";

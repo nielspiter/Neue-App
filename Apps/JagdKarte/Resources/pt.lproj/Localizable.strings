@@ -191,7 +191,7 @@
 "csv.age" = "Classe de idade";
 "csv.count" = "Exemplares";
 "csv.total" = "Total";
-"sit.title" = "Espera hoje";
+"sit.title" = "Espera";
 "sit.light" = "Luz de tiro (indicativa)";
 "sit.noLight" = "Hoje não é possível calcular o crepúsculo";
 "sit.sunrise" = "Nascer do sol";
@@ -201,7 +201,7 @@
 "sit.wind.manual" = "Toca para escolher";
 "sit.moonLit" = "%d %% iluminada";
 "map.fitShort" = "Hoje servem %d postos";
-"sit.best" = "Melhor posto hoje";
+"sit.best" = "Melhor posto";
 "sit.day.today" = "Hoje";
 "sit.day.pick" = "Escolher dia";
 "map.fitOne" = "Hoje serve 1 posto";
@@ -209,7 +209,7 @@
 "sit.windNow" = "Vento agora";
 "sit.lightUntil" = "Luz de tiro até";
 "sit.remaining" = "faltam %@";
-"sit.which" = "Que posto serve hoje?";
+"sit.which" = "Outros postos";
 "sit.noSeats.title" = "Ainda sem postos";
 "sit.noSeats.message" = "Coloca torres de caça com o mais ou mantendo o mapa premido.";
 "sit.reason.noWinds" = "Faltam as direções de vento boas";

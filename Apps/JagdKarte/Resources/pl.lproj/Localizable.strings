@@ -191,7 +191,7 @@
 "csv.age" = "Klasa wieku";
 "csv.count" = "Szt.";
 "csv.total" = "Razem";
-"sit.title" = "Zasiadka dziś";
+"sit.title" = "Zasiadka";
 "sit.light" = "Światło do strzału (orientacyjnie)";
 "sit.noLight" = "Dziś nie da się obliczyć zmierzchu";
 "sit.sunrise" = "Wschód";
@@ -201,7 +201,7 @@
 "sit.wind.manual" = "Dotknij, aby wybrać";
 "sit.moonLit" = "%d %% oświetlenia";
 "map.fitShort" = "Pasujące dziś ambony: %d";
-"sit.best" = "Najlepsza ambona dziś";
+"sit.best" = "Najlepsza ambona";
 "sit.day.today" = "Dziś";
 "sit.day.pick" = "Wybierz dzień";
 "map.fitOne" = "Dziś pasuje 1 ambona";
@@ -209,7 +209,7 @@
 "sit.windNow" = "Wiatr teraz";
 "sit.lightUntil" = "Światło strzeleckie do";
 "sit.remaining" = "jeszcze %@";
-"sit.which" = "Która ambona pasuje dziś?";
+"sit.which" = "Inne ambony";
 "sit.noSeats.title" = "Brak jeszcze ambon";
 "sit.noSeats.message" = "Dodaj ambony plusem lub przytrzymując mapę.";
 "sit.reason.noWinds" = "Brak jeszcze dobrych kierunków wiatru";

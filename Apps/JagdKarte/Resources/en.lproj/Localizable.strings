@@ -191,7 +191,7 @@
 "csv.age" = "Age class";
 "csv.count" = "Head";
 "csv.total" = "Total";
-"sit.title" = "Hunt today";
+"sit.title" = "Hunt";
 "sit.light" = "Shooting light (guide)";
 "sit.noLight" = "No twilight can be calculated today";
 "sit.sunrise" = "Sunrise";
@@ -201,7 +201,7 @@
 "sit.wind.manual" = "Tap to set";
 "sit.moonLit" = "%d %% lit";
 "map.fitShort" = "%d stands fit today";
-"sit.best" = "Best stand today";
+"sit.best" = "Best stand";
 "sit.day.today" = "Today";
 "sit.day.pick" = "Choose day";
 "map.fitOne" = "1 stand fits today";
@@ -209,7 +209,7 @@
 "sit.windNow" = "Wind now";
 "sit.lightUntil" = "Shooting light until";
 "sit.remaining" = "%@ left";
-"sit.which" = "Which stand fits today?";
+"sit.which" = "Other stands";
 "sit.noSeats.title" = "No stands yet";
 "sit.noSeats.message" = "Add high seats with the plus or by long-pressing the map.";
 "sit.reason.noWinds" = "Good wind directions missing";

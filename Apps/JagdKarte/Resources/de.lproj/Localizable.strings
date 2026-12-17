@@ -191,7 +191,7 @@
 "csv.age" = "Altersklasse";
 "csv.count" = "Stück";
 "csv.total" = "Gesamt";
-"sit.title" = "Ansitz heute";
+"sit.title" = "Ansitz";
 "sit.light" = "Büchsenlicht (Richtwert)";
 "sit.noLight" = "Heute keine Dämmerung berechenbar";
 "sit.sunrise" = "Aufgang";
@@ -201,7 +201,7 @@
 "sit.wind.manual" = "Tippen zum Wählen";
 "sit.moonLit" = "%d %% beleuchtet";
 "map.fitShort" = "%d Sitze passen heute";
-"sit.best" = "Bester Sitz heute";
+"sit.best" = "Bester Sitz";
 "sit.day.today" = "Heute";
 "sit.day.pick" = "Tag wählen";
 "map.fitOne" = "1 Sitz passt heute";
@@ -209,7 +209,7 @@
 "sit.windNow" = "Wind jetzt";
 "sit.lightUntil" = "Büchsenlicht bis";
 "sit.remaining" = "noch %@";
-"sit.which" = "Welcher Sitz passt heute?";
+"sit.which" = "Weitere Sitze";
 "sit.noSeats.title" = "Noch keine Sitze";
 "sit.noSeats.message" = "Setze Hochsitze über das Plus oder mit langem Druck auf die Karte.";
 "sit.reason.noWinds" = "Gute Windrichtungen fehlen noch";
