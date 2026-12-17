@@ -261,7 +261,7 @@ struct SpotTitle: View {
 }
 
 /// Zeile der Wandliste: Foto mit feinem Kreidekreis, Raum und Stelle, Stufe als Pille mit Treppe;
-/// rechts die Entwicklung in Worten und seit wann die Stelle beobachtet wird. Keine Zentimeter.
+/// darunter die Entwicklung in Worten und seit wann die Stelle beobachtet wird. Keine Zentimeter.
 struct SpotRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let spot: Spot
@@ -275,22 +275,15 @@ struct SpotRow: View {
         T("spot.since", spot.createdAt.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale)))
     }
 
+    /// Entwicklung, Datum und „Foto fällig“ in einer Zeile unter dem Titel (Blindtest 17.12.: rechte Spalte war zu eng).
     @ViewBuilder private var status: some View {
-        VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
-            if spot.isResolved {
-                Text(T("spot.resolved")).font(Style.text(14, relativeTo: .subheadline, bold: true)).foregroundStyle(Style.ok)
-            } else {
-                Text(spot.trend.word)
-                    .font(Style.text(14, relativeTo: .subheadline, bold: true))
-                    .foregroundStyle(level?.tint ?? Style.mute)
-                    .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
-            }
-            Text(since).font(Style.text(13, relativeTo: .footnote)).foregroundStyle(Style.mute)
-            if spot.isCheckDue {
-                Text(T("spot.due")).font(Style.label(12, relativeTo: .caption)).foregroundStyle(Style.accentText)
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
+        let trend = spot.isResolved ? Text(T("spot.resolved")).foregroundColor(Style.ok)
+            : Text(spot.trend.word).foregroundColor(level?.tint ?? Style.mute)
+        let due = spot.isCheckDue && !spot.isResolved
+            ? Text(" · ") + Text(T("spot.due")).foregroundColor(Style.accentText) : Text("")
+        (trend.bold() + Text(" · " + since).foregroundColor(Style.mute) + due)
+            .font(Style.text(13, relativeTo: .footnote))
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     var body: some View {
@@ -300,13 +293,12 @@ struct SpotRow: View {
             }
             VStack(alignment: .leading, spacing: 6) {
                 SpotTitle(spot: spot)
+                status
                 if let level { UrgencyMark(level: level) }
-                if typeSize.isAccessibilitySize { status }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if !typeSize.isAccessibilitySize {
-                status.frame(maxWidth: 110, alignment: .trailing)
-            }
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
         }
         .padding(.vertical, 13)
         .overlay(alignment: .bottom) { Hairline() }

@@ -134,9 +134,19 @@ struct FindingResultView: View {
                 Text(T("result.limits"))
                     .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                if !ranked.isEmpty {
+                // Beschreibung und Merkmal zum Aufklappen (Blindtest 17.12.: zu viel Text vor „Heute tun“).
+                if !ranked.isEmpty || !analysis.finding.summary.isEmpty || !analysis.finding.look.isEmpty {
                     FoldBlock(id: "see", title: T("block.see"), systemImage: "eye", open: $openBlocks) {
-                        causeCard
+                        if !analysis.finding.summary.isEmpty {
+                            Text(analysis.finding.summary).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        if !analysis.finding.look.isEmpty {
+                            Label(analysis.finding.look, systemImage: "eye")
+                                .font(Style.text(14, relativeTo: .footnote)).foregroundStyle(Style.mute)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        if !ranked.isEmpty { causeCard }
                     }
                 }
                 if target?.latest != nil || analysis.areaCm2 > 0 || analysis.moldLikely {
@@ -223,15 +233,6 @@ struct FindingResultView: View {
             (Text(T("result.certainty.lead")) + Text(T("certainty.\(confidenceLevel)")).bold())
                 .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            if !analysis.finding.summary.isEmpty {
-                Text(analysis.finding.summary).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if !analysis.finding.look.isEmpty {
-                Label(analysis.finding.look, systemImage: "eye")
-                    .font(Style.text(14, relativeTo: .footnote)).foregroundStyle(Style.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
         .padding(.top, 4)
     }

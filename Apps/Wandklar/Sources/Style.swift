@@ -129,8 +129,9 @@ struct Stamp: View {
         Text(text)
             .font(large ? .system(.subheadline, weight: .semibold) : .system(.caption, weight: .semibold))
             .foregroundStyle(tint)
-            .lineLimit(2)
-            .fixedSize(horizontal: false, vertical: true)
+            // Nie mitten im Wort umbrechen („Bal d…“, Bildschirmfoto 17.12.): eine Zeile, notfalls leicht verkleinert.
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .padding(.horizontal, large ? 12 : 9)
             .padding(.vertical, large ? 5 : 3)
             .background(tint.opacity(0.12), in: Capsule())
@@ -167,9 +168,16 @@ struct UrgencyMark: View {
     var large = false
 
     var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            Stamp(text: level.title, tint: level.tint, large: large)
-            StageSteps(stage: level.stage, tint: level.tint, height: large ? 14 : 12)
+        // Nebeneinander, wenn Platz ist; in schmalen Zeilen die Treppe unter das Schild.
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 10) {
+                Stamp(text: level.title, tint: level.tint, large: large).fixedSize()
+                StageSteps(stage: level.stage, tint: level.tint, height: large ? 14 : 12)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Stamp(text: level.title, tint: level.tint, large: large)
+                StageSteps(stage: level.stage, tint: level.tint, height: large ? 14 : 12)
+            }
         }
     }
 }

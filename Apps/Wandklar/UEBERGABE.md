@@ -4,6 +4,14 @@ Zweig: `claude/wandklar-leitbild` (von `claude/project-thread-hebc7k`). Chat: �
 Startauftrag `koordination/start/wandklar.md` auf `cznay1`). Startsatz für einen Nachfolger:
 „Lies Apps/Wandklar/UEBERGABE.md auf deinem Zweig claude/wandklar-leitbild und mach weiter.“
 
+## Stand 17.12.2026 ca. 09:30 Wien (Konto 1, Besitzer)
+
+- Bildschirmfotos endlich da (6. Versuch, `docs/screenshots/Wandklar-*.jpg`, 17.12. 07:23 UTC).
+- Blindtest Claude-Unter-Agent: (a) ja, (b) **KI-Standard** (nicht bestanden), (c) nein. Einzelheiten und Umsetzung: `entwuerfe/abstimmung.md`.
+- Sofort behoben: Stufen-Schild abgeschnitten, enge rechte Spalte der Stellen-Zeilen, zu viel Text oben im Befund. Push ohne `[skip ci]` = Prüflauf.
+- Nächste Schritte: Astra-Blindtest mit denselben Bildern einreihen; eigene Handschrift ausbauen (Kreidekreis als Illustration auf Zustimmung/
+  leeren Zuständen, statt Symbol-Kacheln); Kern-Wünsche (Zustimmungsseite, Knopffarbe, Mittelknopf) an die Steuerung.
+
 ## Stand 16.12.2026 ca. 13:15 Wien (Konto 1, Besitzer)
 
 - Besitzer Konto 1 (projekte/wandklar.json). Nächster Schritt nach Design-Standard Nr. 4: Blindtest (Claude-Unter-Agent + Astra) mit echten

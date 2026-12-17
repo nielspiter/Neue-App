@@ -72,3 +72,17 @@ Nach der Stellungnahme neu: V6 je Start („Wandliste ehrlich + Raumwahl beim er
 („Früher und heute + Stellenwahl“), Befund („Protokollblatt mit Hauptsatz“); Profil-Empfehlung jetzt V4 Zwei Reiter; Akzent Kreide-Violett #5B3CC4.
 Astra-eigene Entwürfe (`frage-design-wandklar-entwurf-1`) und Name (`frage-name-wandklar-1`) eingereiht. Runde 2 der Abstimmung folgt, sobald Astras
 Entwürfe da sind: dann alle Entwürfe (unsere V2–V6 + Astras) gemeinsam blind bewerten (Nachtrag 18:35).
+
+## Blindtest nach Design-Standard Nr. 4 (17.12.2026, Claude-Unter-Agent, echte Bildschirmfotos der Testversion 3)
+
+Grundlage: `docs/screenshots/Wandklar-{2-befund,3-start,3-zustimmung,4-stellen,6-lueften,7-profil}.jpg` (Lauf screenshots.yml 17.12. 07:23 UTC).
+- (a) leicht, modern, hochwertig wie Cal AI: **ja**
+- (b) menschlich oder KI-Standard: **KI-Standard** → nicht bestanden. Begründung: Zustimmungsseite nach Schema (Kachel, drei Karten, zwei Knöpfe),
+  Menüleiste mit rundem „+“, gestapelte graue Beschriftungen im Profil; keine eigene Handschrift (Illustration, eigene Formen).
+- (c) austauschbar: **nein** (Vorher/jetzt, 14-Tage-Leiste, Lüften-Tag, PDF für Vermieter sind eigen).
+
+Sofort umgesetzt (Commit dieser Runde): Stufen-Schild bricht nicht mehr um („Bal d…“), Entwicklung/Datum/„Foto fällig“ als eine Zeile unter dem Titel
+statt enger rechter Spalte, Befund-Beschreibung und Merkmal in den Block „Was ich sehe“ (Heute tun rückt nach oben).
+Abgelehnt: „falscher App-Name Murento“ (Murento ist der neue Name). Offen, nur im Kern lösbar: Zustimmungsseite, blauer Kern-Knopf vs. schwarze
+App-Knöpfe, „+“-Mittelknopf und seine Beschriftung (Kern-Wunsch). Offen in der App: eigene Handschrift (Kreidekreis-Illustrationen statt
+Symbol-Kacheln), Kontrast hellgrauer Texte, Silbentrennung „Außen-wandecke“. Astra-Blindtest steht aus.
