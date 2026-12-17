@@ -547,3 +547,4 @@
 "offer.partialFirstN" = "Eerst %d %% voorschot factureren";
 "deposit.setting" = "Voorschot: %d %%";
 "photo.safety.pro" = "Werk aan elektra, gas, constructie of asbest alleen met de vereiste bevoegdheid en volgens de geldende veiligheidsregels.";
+"send.checkDone" = "In orde: %@";

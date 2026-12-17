@@ -348,7 +348,7 @@ struct LanguageView: View {
                             Text(choice.nativeName).foregroundStyle(.primary)
                             Spacer()
                             if settings.choice == choice {
-                                Image(systemName: "checkmark").foregroundStyle(theme.accent)
+                                Image(systemName: "checkmark").foregroundStyle(theme.accent).accessibilityHidden(true)
                             }
                         }
                     }

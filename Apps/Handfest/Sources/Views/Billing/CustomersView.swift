@@ -18,8 +18,9 @@ struct CustomersView: View {
                 if list.isEmpty {
                     VStack(spacing: 12) {
                         Image(systemName: "person.2")
-                            .font(.system(size: 36))
+                            .font(.largeTitle)
                             .foregroundStyle(theme.accent)
+                            .accessibilityHidden(true)
                         Text(store.customers.isEmpty ? T("customers.empty.title") : T("customers.none"))
                             .font(.headline)
                         if store.customers.isEmpty {

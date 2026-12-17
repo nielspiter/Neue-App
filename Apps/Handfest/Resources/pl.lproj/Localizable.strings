@@ -547,3 +547,4 @@
 "offer.partialFirstN" = "Najpierw zaliczka %d %%";
 "deposit.setting" = "Zaliczka: %d %%";
 "photo.safety.pro" = "Prace przy instalacji elektrycznej, gazowej, konstrukcji lub azbeście tylko z wymaganymi uprawnieniami i zgodnie z przepisami BHP.";
+"send.checkDone" = "Gotowe: %@";

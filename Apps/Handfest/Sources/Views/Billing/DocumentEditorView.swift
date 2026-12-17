@@ -292,11 +292,17 @@ struct DocumentEditorView: View {
                     .foregroundStyle(Palette.ink)
                 Spacer()
                 if items.contains(where: \.isSuggestion) {
-                    Button(T("item.acceptAll")) {
+                    Button {
                         for i in doc.wrappedValue.items.indices { doc.wrappedValue.items[i].isSuggestion = false }
+                    } label: {
+                        // Tippfläche 44 pt hoch, ohne die Zeile höher zu machen.
+                        Text(T("item.acceptAll"))
+                            .padding(.vertical, 12)
+                            .contentShape(Rectangle())
                     }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Palette.limeInk)
+                    .padding(.vertical, -12)
                 }
             }
             .padding(.top, 28)
@@ -444,6 +450,7 @@ struct DocumentEditorView: View {
                 Spacer()
                 Text(detail).font(.subheadline).foregroundStyle(Palette.muted).monospacedDigit()
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.faint)
+                    .accessibilityHidden(true)
             }
             .padding(.vertical, 14)
             Rectangle().fill(Palette.line).frame(height: 1)

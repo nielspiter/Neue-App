@@ -6,6 +6,8 @@ struct BusinessPlanView: View {
     @Environment(\.theme) private var theme
     let answers: OnboardingAnswers
     let onContinue: () -> Void
+    /// Der Kreis um die Schrittnummer wächst mit der eingestellten Textgröße.
+    @ScaledMetric(relativeTo: .headline) private var badgeSize: CGFloat = 30
 
     var body: some View {
         ScrollView {
@@ -44,7 +46,7 @@ struct BusinessPlanView: View {
             Text("\(number)")
                 .font(.headline)
                 .foregroundStyle(theme.onAccent)
-                .frame(width: 30, height: 30)
+                .frame(width: badgeSize, height: badgeSize)
                 .background(theme.accent, in: Circle())
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.body.weight(.semibold))

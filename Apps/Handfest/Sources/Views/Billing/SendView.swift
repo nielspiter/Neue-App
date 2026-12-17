@@ -169,6 +169,7 @@ struct SendView: View {
                     Image(systemName: showAllChecks ? "chevron.up" : "chevron.down")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Palette.faint)
+                        .accessibilityHidden(true)
                 }
                 .padding(.vertical, 16)
                 .contentShape(Rectangle())
@@ -184,13 +185,16 @@ struct SendView: View {
                             .font(.footnote.weight(.bold))
                             .foregroundStyle(item.ok ? Palette.limeInk : Palette.alert)
                             .frame(width: 16)
+                            .accessibilityHidden(true)
                         Text(T("check.\(item.key.rawValue)"))
                             .font(.subheadline)
                             .foregroundStyle(item.ok ? Palette.muted : Palette.alert)
                         Spacer(minLength: 0)
                     }
                     .padding(.vertical, 10)
-                    .accessibilityElement(children: .combine)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(item.ok ? T("send.checkDone", T("check.\(item.key.rawValue)"))
+                                                : T("send.missingItem", T("check.\(item.key.rawValue)")))
                 }
             } else if let first = missing.first {
                 divider
@@ -211,7 +215,7 @@ struct SendView: View {
                             }
                         }
                         Spacer(minLength: 8)
-                        Image(systemName: "chevron.right").foregroundStyle(Palette.faint)
+                        Image(systemName: "chevron.right").foregroundStyle(Palette.faint).accessibilityHidden(true)
                     }
                     .padding(.vertical, 14)
                     .contentShape(Rectangle())

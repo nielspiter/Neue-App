@@ -9,10 +9,12 @@ typealias Palette = AppRecipe.Palette
 struct BigAmount: View {
     let text: String
     var size: CGFloat = 52
+    /// Wächst mit der eingestellten Textgröße (Dynamic Type), Grundwert 1 = Entwurfsgröße.
+    @ScaledMetric(relativeTo: .largeTitle) private var scale: CGFloat = 1
 
     var body: some View {
         Text(text)
-            .font(.system(size: size, weight: .light))
+            .font(.system(size: size * scale, weight: .light))
             .monospacedDigit()
             .foregroundStyle(Palette.ink)
             .lineLimit(1)
@@ -114,6 +116,10 @@ struct OutlinePillStyle: ButtonStyle {
             .padding(.horizontal, 16)
             .padding(.vertical, 7)
             .overlay(Capsule().stroke(Palette.line, lineWidth: 1.5))
+            // Tippfläche mindestens 44 pt hoch, ohne das Aussehen oder den Abstand zu ändern.
+            .padding(.vertical, 5)
+            .contentShape(Rectangle())
+            .padding(.vertical, -5)
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
@@ -171,7 +177,7 @@ struct StatusDotLabel: View {
         let status = DocumentStatus.of(doc)
         HStack(spacing: 6) {
             if isBilled {
-                Image(systemName: "checkmark").font(.caption.weight(.semibold))
+                Image(systemName: "checkmark").font(.caption.weight(.semibold)).accessibilityHidden(true)
                 Text(T("offer.state.billed"))
             } else {
                 Circle().fill(dotColor(status)).frame(width: 8, height: 8)

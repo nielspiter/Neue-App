@@ -9,6 +9,9 @@ struct JobTimelineView: View {
     @Environment(Navigator.self) private var navigator
     let offerID: UUID
     @State private var remindID: UUID?
+    /// Beträge und Datumsspalte wachsen mit der eingestellten Textgröße.
+    @ScaledMetric(relativeTo: .title) private var amountSize: CGFloat = 30
+    @ScaledMetric(relativeTo: .subheadline) private var dateWidth: CGFloat = 64
 
     var body: some View {
         if let offer = store.document(offerID), let line = store.timeline(forOffer: offerID) {
@@ -84,14 +87,14 @@ struct JobTimelineView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("job.order")).font(.subheadline).foregroundStyle(Palette.muted)
                     Text(line.offerCents.euro)
-                        .font(.system(size: 30, weight: .light))
+                        .font(.system(size: amountSize, weight: .light))
                         .monospacedDigit()
                         .foregroundStyle(Palette.ink)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("job.open")).font(.subheadline).foregroundStyle(Palette.muted)
                     Text(line.openCents.euro)
-                        .font(.system(size: 30, weight: .light))
+                        .font(.system(size: amountSize, weight: .light))
                         .monospacedDigit()
                         .foregroundStyle(line.overdueCents > 0 ? Palette.alert : Palette.ink)
                 }
@@ -139,7 +142,7 @@ struct JobTimelineView: View {
             Text(event.date.map { $0.formatted(.dateTime.day().month(.abbreviated).locale(locale)) } ?? "")
                 .font(.subheadline)
                 .foregroundStyle(Palette.muted)
-                .frame(width: 64, alignment: .trailing)
+                .frame(width: dateWidth, alignment: .trailing)
                 .padding(.top, 1)
             VStack(spacing: 0) {
                 dot(event.marker).padding(.top, 4)
