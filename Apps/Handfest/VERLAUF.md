@@ -2,6 +2,7 @@
 
 Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben. Nur Information, nie ein Grund zu warten.
 
+- 2026-12-17 13:30 · Konto 1 · Stündlicher Wecker · Sperrfehler-Tests (5 neue) und MwSt.-Anzeige beim Kleinunternehmer im Foto-Vorschlag; Build 15 grün, TestFlight 1.0.0 (15).
 - 2026-12-17 12:20 · Konto 1 · Stündlicher Wecker · Barrierefreiheit im Code verbessert; Build 14 grün, TestFlight 1.0.0 (14).
 - 2026-12-17 11:20 · Konto 1 · Stündlicher Wecker · Datenblatt-Tests ergänzt, Build 13 grün (49 Tests).
 - 2026-12-17 10:10 · Konto 1 · Stündliche Wecker · Freigabe-Bestandsaufnahme (nein, ca. 65 Pkt.), Soll-Pflichtpunkte und Freigabetest, Sicherheitshinweis; Build 12 grün, TestFlight 1.0.0 (12).
