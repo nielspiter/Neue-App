@@ -147,7 +147,7 @@
 "hist.empty.body" = "Dès que tu auras noté deux règles, tu verras ici les durées et les moyennes.";
 "hist.days" = "%d jours";
 "hist.patterns.none" = "Aucun symptôme les jours de règles pour l’instant.";
-"hist.patterns.locked" = "Tendances sur tous les cycles avec Premium";
+"hist.patterns.locked" = "Fréquences sur tes derniers cycles avec Premium";
 "hist.report" = "Rapport pour ta gynécologue";
 "report.title" = "Rapport de cycle";
 "report.subtitle" = "Créé le %@ avec Calendula";

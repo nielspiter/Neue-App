@@ -147,7 +147,7 @@
 "hist.empty.body" = "Ab zwei eingetragenen Perioden siehst du hier Längen und Mittelwerte.";
 "hist.days" = "%d Tage";
 "hist.patterns.none" = "Noch keine Merkmale an Periodentagen.";
-"hist.patterns.locked" = "Muster über alle Zyklen mit Premium";
+"hist.patterns.locked" = "Häufigkeiten deiner letzten Zyklen mit Premium";
 "hist.report" = "Bericht für die Frauenärztin";
 "report.title" = "Zyklusbericht";
 "report.subtitle" = "Erstellt am %@ mit Calendula";

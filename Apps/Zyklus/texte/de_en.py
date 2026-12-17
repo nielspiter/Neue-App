@@ -162,7 +162,7 @@ S = {
  "hist.empty.body": ("Ab zwei eingetragenen Perioden siehst du hier Längen und Mittelwerte.", "Once you have logged two periods, you'll see lengths and averages here."),
  "hist.days": ("%d Tage", "%d days"),
  "hist.patterns.none": ("Noch keine Merkmale an Periodentagen.", "No symptoms on period days yet."),
- "hist.patterns.locked": ("Muster über alle Zyklen mit Premium", "Patterns across all cycles with Premium"),
+ "hist.patterns.locked": ("Häufigkeiten deiner letzten Zyklen mit Premium", "How often, across your recent cycles, with Premium"),
  "hist.report": ("Bericht für die Frauenärztin", "Report for your gynaecologist"),
  # Bericht
  "report.title": ("Zyklusbericht", "Cycle report"),

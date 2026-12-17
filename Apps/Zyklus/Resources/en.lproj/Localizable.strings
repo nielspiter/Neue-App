@@ -147,7 +147,7 @@
 "hist.empty.body" = "Once you have logged two periods, you'll see lengths and averages here.";
 "hist.days" = "%d days";
 "hist.patterns.none" = "No symptoms on period days yet.";
-"hist.patterns.locked" = "Patterns across all cycles with Premium";
+"hist.patterns.locked" = "How often, across your recent cycles, with Premium";
 "hist.report" = "Report for your gynaecologist";
 "report.title" = "Cycle report";
 "report.subtitle" = "Created on %@ with Calendula";

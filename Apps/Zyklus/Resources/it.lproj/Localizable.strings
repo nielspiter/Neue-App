@@ -147,7 +147,7 @@
 "hist.empty.body" = "Dopo due mestruazioni registrate, qui vedrai durate e medie.";
 "hist.days" = "%d giorni";
 "hist.patterns.none" = "Ancora nessun sintomo nei giorni di mestruazioni.";
-"hist.patterns.locked" = "Andamenti su tutti i cicli con Premium";
+"hist.patterns.locked" = "Frequenze degli ultimi cicli con Premium";
 "hist.report" = "Report per la ginecologa";
 "report.title" = "Report del ciclo";
 "report.subtitle" = "Creato il %@ con Calendula";

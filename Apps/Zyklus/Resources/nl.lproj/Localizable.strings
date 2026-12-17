@@ -147,7 +147,7 @@
 "hist.empty.body" = "Vanaf twee ingevoerde menstruaties zie je hier lengtes en gemiddelden.";
 "hist.days" = "%d dagen";
 "hist.patterns.none" = "Nog geen kenmerken op menstruatiedagen.";
-"hist.patterns.locked" = "Patronen over alle cycli met Premium";
+"hist.patterns.locked" = "Hoe vaak, over je laatste cycli, met Premium";
 "hist.report" = "Rapport voor je gynaecoloog";
 "report.title" = "Cyclusrapport";
 "report.subtitle" = "Gemaakt op %@ met Calendula";

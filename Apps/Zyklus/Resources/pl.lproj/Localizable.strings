@@ -147,7 +147,7 @@
 "hist.empty.body" = "Po zapisaniu dwóch okresów zobaczysz tu długości i średnie.";
 "hist.days" = "%d dni";
 "hist.patterns.none" = "Brak jeszcze objawów w dni okresu.";
-"hist.patterns.locked" = "Wzorce ze wszystkich cykli w Premium";
+"hist.patterns.locked" = "Częstość z ostatnich cykli w Premium";
 "hist.report" = "Raport dla ginekologa";
 "report.title" = "Raport cyklu";
 "report.subtitle" = "Utworzono %@ w Calendula";

@@ -147,7 +147,7 @@
 "hist.empty.body" = "Depois de registares duas menstruações, vais ver aqui durações e médias.";
 "hist.days" = "%d dias";
 "hist.patterns.none" = "Ainda sem sintomas em dias de menstruação.";
-"hist.patterns.locked" = "Padrões de todos os ciclos com Premium";
+"hist.patterns.locked" = "Frequências dos teus últimos ciclos com Premium";
 "hist.report" = "Relatório para a ginecologista";
 "report.title" = "Relatório do ciclo";
 "report.subtitle" = "Criado a %@ com Calendula";
