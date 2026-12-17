@@ -607,6 +607,14 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Prüflauf grün (Mängel behoben)",
+   "art": "Bericht",
+   "version": "1.0 (1)",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/50085833153",
+   "beschreibung": "Einzahl, Indigo-Knöpfe, große Schrift, Kurzformen in 8 Sprachen"
+  },
+  {
    "titel": "Begründung je Bildschirm + Vorstellung",
    "art": "Bericht",
    "version": "1",
@@ -836,7 +844,7 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-17 16:00",
+ "aktualisiert": "2026-12-17 16:40",
  "von": "Konto 2 · Bibel & Glaube (Teil 2)",
  "besitzer": "Konto 1"
 }
