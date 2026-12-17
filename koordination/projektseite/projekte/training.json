@@ -17,10 +17,10 @@
  "zustaendig": "Konto 2 (Projekt-Chat Trainings-Tagebuch, Teil 5), Zweig claude/training-leitbild",
  "ampel": "gruen",
  "fortschritt": 91,
- "stand": "Testversion 10 auf TestFlight: 120 Übungen mit Anleitungen in 8 Sprachen, Statistik, Körpermaße, RPE, Pausenzeit je Übung. Für das Einreichen fehlen nur Ihre Angaben und der iPhone-Rundgang.",
+ "stand": "Testversion 11 auf TestFlight; Selbstprüfung nach Messlatte 85 Punkte. Was fehlt, braucht ein echtes iPhone, echte Testvideos oder Ihre Angaben.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen des Leitbilds gebaut und vom Compiler geprüft.",
- "naechstes": "Ihre Angaben (Frage training-veroeffentlichung), Rundgang mit Testversion 6, echte Testvideos für den Video-Freigabetest; danach Einreichen nur mit Ihrem Ja.",
+ "naechstes": "Ihr Rundgang mit Testversion 11 (Pausen-Uhr mit Ton, App schließen während des Trainings), Ihre Angaben (Frage training-veroeffentlichung), Testvideos.",
  "niels_muss": "Nur fürs Einreichen (Frage training-veroeffentlichung): Name/Anschrift und Kontakt-E-Mail, Ja zur Namensprüfung, Preis, 1.0 ohne Foto-Prüfung.",
  "meilensteine": [
   {
@@ -403,7 +403,7 @@
    "titel": "Freigabe nach der Messlatte und Ihr Ja",
    "status": "laeuft",
    "datum": "2026-12-16",
-   "ergebnis": "Selbstprüfung 17.12.: 76,0 (streng 76,0) von 85; seither Belegfotos für alle neuen Funktionen (Schätzung ca. 88). Rest: Ihre Angaben, iPhone-Rundgang, echte Testvideos.",
+   "ergebnis": "Selbstprüfung 17.12. (4. Runde): 85,0 von 85 (gedeckelt). Noch nicht freigabereif: Pausen-Uhr-Ton und Neustart nur am iPhone prüfbar; Video-Freigabetest mit echten Videos; Ihre Angaben und Ihr Ja.",
    "link": "https://github.com/nielspiter/Neue-App/blob/claude/training-leitbild/Apps/Haltungscheck/FREIGABE.md",
    "stunden": 2
   },
@@ -852,6 +852,17 @@
    "link": "https://github.com/nielspiter/Neue-App/tree/claude/training-leitbild/docs/screenshots",
    "stunden": 3,
    "stunden_ist": 2
+  },
+  {
+   "nr": 69,
+   "phase": "Test",
+   "titel": "Freigabe 4. Runde und Funde behoben; Testversion 11",
+   "status": "erledigt",
+   "datum": "2026-12-17",
+   "ergebnis": "Selbstprüfung 85,0 (gedeckelt, noch nicht freigabereif); Video-Hinweis ganz oben; Prüflauf 50075884267 grün (95 Tests); TestFlight 11 (50103049794).",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/50103049794",
+   "stunden": 3,
+   "stunden_ist": 2
   }
  ],
  "ergebnisse": [
@@ -986,6 +997,10 @@
  "verlauf": [
   {
    "datum": "2026-12-17",
+   "text": "Selbstprüfung 85 Punkte; Funde behoben; Testversion 11. GitHub-Mac-Engpass kostete mehrere Anläufe."
+  },
+  {
+   "datum": "2026-12-17",
    "text": "Freigabe neu bewertet (76,0); Belegfotos für alle neuen Funktionen; Prüflauf grün (94 Tests)."
   },
   {
@@ -1087,7 +1102,7 @@
    "url": "https://claude.ai/artifact/CbAohDaUwkWM67G826LVea"
   }
  ],
- "aktualisiert": "2026-12-17 15:20",
+ "aktualisiert": "2026-12-17 18:00",
  "von": "1 App-Programmierung › Trainings-Tagebuch (Konto 1)",
  "besitzer": {
   "konto": "Konto 1",
