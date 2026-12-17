@@ -26,7 +26,7 @@ Keine Foto-KI nötig (Rangliste: `foto_ki: false`).
   `project.yml` (Bundle `com.nielspiter.bibelglaube`, keine Kamera), `Sources/` (Bible, Plans, DailyVerse, Models, Recipe,
   BibelGlaubeApp, Views: Root mit eigener Leiste, Today, Reader, PickerViews, Plans, Discover, Profile, Components),
   `Resources/Bibel/luther1912.txt|bsb.txt`, Texte DE/EN (`werkzeuge/texte.py` erzeugt beide Dateien – dort ändern, nicht
-  in den .strings), App-Symbol (`icon_motif.py`), `Tests/BibelGlaubeTests.swift` (Verszahlen, Pläne, Aufholen, Suche,
+  in den .strings), App-Symbol (`icon_motif.py`; seit 17.12. ersetzt durch das Lucevia-Logo aus `marke/`), `Tests/BibelGlaubeTests.swift` (Verszahlen, Pläne, Aufholen, Suche,
   Tagesvers), `screenshots.txt`. Offline geprüft: `scripts/check_strings.py` OK ohne Warnung; kernimport (cznay1
   `koordination/zugang1/kernimport.py`) 1 Meldung „State“ = SwiftUI, Fehlalarm; quellwaechter 2 Treffer wie bei allen Apps.
 - Platz 1 umgesetzt: Heute = Start-B1, Lesen = Lesen-B1 (Vers-Leiste unten), Stellenwahl = Leiste-B1, Pläne = Plaene-B1,

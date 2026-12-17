@@ -1,4 +1,7 @@
-"""App-Symbol Bibel & Glaube: offenes Buch mit Lesebändchen und kleinem Licht darüber (eigenes Motiv)."""
+"""Altes App-Symbol Bibel & Glaube: offenes Buch mit Lesebändchen und kleinem Licht darüber (eigenes Motiv).
+
+Nicht mehr in Gebrauch (17.12.2026): Das App-Symbol stammt jetzt aus marke/logo-gewaehlt-lucevia-hell.png
+(Öllampe, Marke Lucevia; Formen in werkzeuge/gen_marke.py). Nicht mit scripts/make_icon.py überschreiben."""
 def draw(d, S, W):
     cream = (255, 250, 238, 255)
     gold = (224, 180, 94, 255)

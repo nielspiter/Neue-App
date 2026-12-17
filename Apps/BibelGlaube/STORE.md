@@ -1,8 +1,8 @@
-# Store-Texte · Bibel & Glaube
+# Store-Texte · Lucevia (früher Bibel & Glaube)
 
-Stand 16.12.2026 · Entwurf, noch nicht in App Store Connect eingetragen · Zweig `claude/bibel-leitbild`
+Stand 17.12.2026 (Name Lucevia) · Entwurf, noch nicht in App Store Connect eingetragen · Zweig `claude/bibel-leitbild`
 
-**Quellen:** `APP.md`, `SOLL.md`, `LIZENZ.md`, `UEBERGABE.md`, `werkzeuge/texte.py` (App-Namen `NAMEN`, Bildschirmtexte) und
+**Quellen:** `marke/README.md` (Name Lucevia in allen Sprachen, Untertitel je Sprache), `APP.md`, `SOLL.md`, `LIZENZ.md`, `UEBERGABE.md`, `werkzeuge/texte.py` (App-Namen `NAMEN`, Bildschirmtexte) und
 `werkzeuge/sprachen/*.json`, `Sources/Recipe.swift` (Abos 24,99 €/Jahr, 3,99 €/Monat, 7 Tage Test), `Sources/Models.swift`
 (`FreeLimits`: 5 Notizen, 1 Plan gleichzeitig), `Sources/Plans.swift` (11 Pläne, 5 bis 365 Tage), `Sources/Bible.swift`
 (8 Übersetzungen, Voreinstellung je Sprache; NL: Statenvertaling 1888, PL: Biblia Gdańska 1881), `Sources/Views/` (Gebetsliste gratis 1 Eintrag,
@@ -39,22 +39,22 @@ Links gegenseitig). Alterseinstufung: 4+ (keine anstößigen Inhalte, keine offe
 
 ## DE · Deutsch (Deutschland, Österreich, Schweiz)
 
-**App-Name** (25/30 Zeichen)
+**App-Name** (26/30 Zeichen)
 
-Bibel & Glaube: Lesepläne
+Lucevia: Bibel & Lesepläne
 
-**Untertitel** (25/30 Zeichen)
+**Untertitel** (27/30 Zeichen)
 
-Täglich lesen, ohne Konto
+Bibel lesen, still & privat
 
 **Werbetext** (141/170 Zeichen)
 
 Jeden Tag ein Stück Bibel: Tagesvers, Leseplan mit Erinnerung, Markierungen und Notizen. Ohne Konto, ohne Werbung, auch ohne Internet lesbar.
 
-**Beschreibung** (3040/4000 Zeichen)
+**Beschreibung** (3026/4000 Zeichen)
 
 ```text
-Bibel & Glaube hilft dir, jeden Tag ein Stück in der Bibel zu lesen. In Ruhe und in deinem Tempo.
+Lucevia hilft dir, jeden Tag ein Stück in der Bibel zu lesen. In Ruhe und in deinem Tempo.
 
 HEUTE
 Beim Öffnen siehst du den Tagesvers und deinen heutigen Plan-Tag. Hake jedes Kapitel ab, sobald du es gelesen hast. Ist der Tag geschafft, kannst du einen Gedanken als Notiz festhalten, wenn du magst.
@@ -82,7 +82,7 @@ Du brauchst kein Konto. Notizen, Markierungen, Lesezeichen, Gebete und Pläne we
 GRATIS, OHNE ZEITGRENZE
 Die ganze Bibel lesen, Suche, Tagesvers, Markieren, Lesezeichen, tägliche Erinnerung, ein Leseplan zur Zeit, bis zu 5 Notizen und ein Gebetsanliegen.
 
-BIBEL & GLAUBE PLUS
+LUCEVIA PLUS
 • Mehrere Lesepläne gleichzeitig
 • Notizen ohne Grenze
 • Gebetsliste ohne Grenze
@@ -101,9 +101,9 @@ Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/st
 
 `Tagesvers,Andacht,Gebet,Psalmen,Evangelium,Trost,Jesus,Gott,christlich,Kirche,Vers,Notizen,offline`
 
-**Neu in dieser Version** (166/4000 Zeichen)
+**Neu in dieser Version** (159/4000 Zeichen)
 
-Die erste Fassung von Bibel & Glaube: die ganze Bibel, Tagesvers, 11 Lesepläne mit Erinnerung, Markierungen, Notizen und Gebetsliste. Schreib uns gern, was dir fehlt.
+Die erste Fassung von Lucevia: die ganze Bibel, Tagesvers, 11 Lesepläne mit Erinnerung, Markierungen, Notizen und Gebetsliste. Schreib uns gern, was dir fehlt.
 
 **Bildschirmfoto-Überschriften**
 
@@ -120,20 +120,20 @@ Die erste Fassung von Bibel & Glaube: die ganze Bibel, Tagesvers, 11 Lesepläne 
 
 **App-Name** (28/30 Zeichen)
 
-Bible & Faith: Reading Plans
+Lucevia: Bible Reading Plans
 
-**Untertitel** (29/30 Zeichen)
+**Untertitel** (28/30 Zeichen)
 
-Read daily, no account needed
+Quiet, private Bible reading
 
 **Werbetext** (141/170 Zeichen)
 
 A little Bible every day: verse of the day, reading plans with reminders, highlights and notes. No account, no ads, and you can read offline.
 
-**Beschreibung** (2890/4000 Zeichen)
+**Beschreibung** (2878/4000 Zeichen)
 
 ```text
-Bible & Faith helps you read a little of the Bible every day. Quietly, at your own pace.
+Lucevia helps you read a little of the Bible every day. Quietly, at your own pace.
 
 TODAY
 When you open the app, you see the verse of the day and today's reading in your plan. Tick off each chapter once you've read it. When the day is done, you can keep a thought as a note, if you like.
@@ -161,7 +161,7 @@ You don't need an account. Notes, highlights, bookmarks, prayers and plans are s
 FREE, WITH NO TIME LIMIT
 Read the whole Bible, search, verse of the day, highlights, bookmarks, daily reminder, one reading plan at a time, up to 5 notes and one prayer request.
 
-BIBLE & FAITH PLUS
+LUCEVIA PLUS
 • Several reading plans at the same time
 • Unlimited notes
 • Unlimited prayer list
@@ -180,9 +180,9 @@ Terms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 `devotional,prayer,psalms,gospel,scripture,jesus,god,christian,church,verse,BSB,offline,notes`
 
-**Neu in dieser Version** (177/4000 Zeichen)
+**Neu in dieser Version** (171/4000 Zeichen)
 
-The first version of Bible & Faith: the whole Bible, verse of the day, 11 reading plans with reminders, highlights, notes and a prayer list. Tell us what you'd like to see next.
+The first version of Lucevia: the whole Bible, verse of the day, 11 reading plans with reminders, highlights, notes and a prayer list. Tell us what you'd like to see next.
 
 **Bildschirmfoto-Überschriften**
 
@@ -197,22 +197,22 @@ The first version of Bible & Faith: the whole Bible, verse of the day, 11 readin
 
 ## FR · Français (France)
 
-**App-Name** (30/30 Zeichen)
+**App-Name** (26/30 Zeichen)
 
-Bible & Foi : plans de lecture
+Lucevia : plans de lecture
 
-**Untertitel** (29/30 Zeichen)
+**Untertitel** (27/30 Zeichen)
 
-Lire chaque jour, sans compte
+Lire la Bible en toute paix
 
 **Werbetext** (154/170 Zeichen)
 
 Un peu de Bible chaque jour : verset du jour, plan de lecture avec rappel, surlignages et notes. Sans compte, sans publicité, lisible même hors connexion.
 
-**Beschreibung** (3083/4000 Zeichen)
+**Beschreibung** (3075/4000 Zeichen)
 
 ```text
-Bible & Foi t'aide à lire un peu de la Bible chaque jour. Au calme, à ton rythme.
+Lucevia t'aide à lire un peu de la Bible chaque jour. Au calme, à ton rythme.
 
 AUJOURD'HUI
 À l'ouverture, tu vois le verset du jour et la lecture du jour de ton plan. Coche chaque chapitre une fois lu. Quand la journée est terminée, tu peux garder une pensée sous forme de note, si tu le souhaites.
@@ -240,7 +240,7 @@ Pas besoin de compte. Tes notes, surlignages, signets, prières et plans sont en
 GRATUIT, SANS LIMITE DE DURÉE
 Lire toute la Bible, recherche, verset du jour, surlignage, signets, rappel quotidien, un plan de lecture à la fois, jusqu'à 5 notes et une intention de prière.
 
-BIBLE & FOI PLUS
+LUCEVIA PLUS
 • Plusieurs plans de lecture en même temps
 • Notes sans limite
 • Liste de prière sans limite
@@ -259,9 +259,9 @@ Conditions d'utilisation : https://www.apple.com/legal/internet-services/itunes/
 
 `verset,prière,psaumes,évangile,Segond,Jésus,Dieu,chrétien,église,méditation,notes,offline`
 
-**Neu in dieser Version** (167/4000 Zeichen)
+**Neu in dieser Version** (163/4000 Zeichen)
 
-La première version de Bible & Foi : toute la Bible, verset du jour, 11 plans de lecture avec rappel, surlignages, notes et liste de prière. Dis-nous ce qui te manque.
+La première version de Lucevia : toute la Bible, verset du jour, 11 plans de lecture avec rappel, surlignages, notes et liste de prière. Dis-nous ce qui te manque.
 
 **Bildschirmfoto-Überschriften**
 
@@ -276,22 +276,22 @@ La première version de Bible & Foi : toute la Bible, verset du jour, 11 plans d
 
 ## ES · Español (España)
 
-**App-Name** (30/30 Zeichen)
+**App-Name** (26/30 Zeichen)
 
-Biblia y Fe: planes de lectura
+Lucevia: planes de lectura
 
 **Untertitel** (24/30 Zeichen)
 
-Lee cada día, sin cuenta
+Leer la Biblia con calma
 
 **Werbetext** (149/170 Zeichen)
 
 Un poco de Biblia cada día: versículo del día, plan de lectura con recordatorio, subrayados y notas. Sin cuenta, sin anuncios y también sin conexión.
 
-**Beschreibung** (2900/4000 Zeichen)
+**Beschreibung** (2892/4000 Zeichen)
 
 ```text
-Biblia y Fe te ayuda a leer un poco de la Biblia cada día. Con calma y a tu ritmo.
+Lucevia te ayuda a leer un poco de la Biblia cada día. Con calma y a tu ritmo.
 
 HOY
 Al abrir la app ves el versículo del día y la lectura de hoy de tu plan. Marca cada capítulo cuando lo hayas leído. Al terminar el día, puedes guardar un pensamiento como nota, si quieres.
@@ -319,7 +319,7 @@ No necesitas cuenta. Tus notas, subrayados, marcadores, oraciones y planes se gu
 GRATIS, SIN LÍMITE DE TIEMPO
 Leer toda la Biblia, búsqueda, versículo del día, subrayar, marcadores, recordatorio diario, un plan de lectura a la vez, hasta 5 notas y una petición de oración.
 
-BIBLIA Y FE PLUS
+LUCEVIA PLUS
 • Varios planes de lectura a la vez
 • Notas sin límite
 • Lista de oración sin límite
@@ -338,9 +338,9 @@ Condiciones de uso: https://www.apple.com/legal/internet-services/itunes/dev/std
 
 `versículo,oración,salmos,evangelio,Valera,Jesús,Dios,cristiano,iglesia,devocional,notas,offline`
 
-**Neu in dieser Version** (176/4000 Zeichen)
+**Neu in dieser Version** (172/4000 Zeichen)
 
-La primera versión de Biblia y Fe: toda la Biblia, versículo del día, 11 planes de lectura con recordatorio, subrayados, notas y lista de oración. Cuéntanos qué echas de menos.
+La primera versión de Lucevia: toda la Biblia, versículo del día, 11 planes de lectura con recordatorio, subrayados, notas y lista de oración. Cuéntanos qué echas de menos.
 
 **Bildschirmfoto-Überschriften**
 
@@ -355,22 +355,22 @@ La primera versión de Biblia y Fe: toda la Biblia, versículo del día, 11 plan
 
 ## IT · Italiano (Italia)
 
-**App-Name** (30/30 Zeichen)
+**App-Name** (25/30 Zeichen)
 
-Bibbia e Fede: piani e letture
+Lucevia: piani di lettura
 
-**Untertitel** (26/30 Zeichen)
+**Untertitel** (25/30 Zeichen)
 
-Ogni giorno, senza account
+Leggere la Bibbia in pace
 
 **Werbetext** (154/170 Zeichen)
 
 Un po' di Bibbia ogni giorno: versetto del giorno, piano di lettura con promemoria, evidenziazioni e note. Senza account, senza pubblicità, anche offline.
 
-**Beschreibung** (2991/4000 Zeichen)
+**Beschreibung** (2979/4000 Zeichen)
 
 ```text
-Bibbia e Fede ti aiuta a leggere un po' di Bibbia ogni giorno. Con calma, con i tuoi tempi.
+Lucevia ti aiuta a leggere un po' di Bibbia ogni giorno. Con calma, con i tuoi tempi.
 
 OGGI
 Quando apri l'app vedi il versetto del giorno e la lettura di oggi del tuo piano. Spunta ogni capitolo appena l'hai letto. A giornata conclusa puoi fissare un pensiero come nota, se ti va.
@@ -398,7 +398,7 @@ Non serve un account. Note, evidenziazioni, segnalibri, preghiere e piani sono s
 GRATIS, SENZA SCADENZA
 Leggere tutta la Bibbia, ricerca, versetto del giorno, evidenziare, segnalibri, promemoria quotidiano, un piano di lettura alla volta, fino a 5 note e un'intenzione di preghiera.
 
-BIBBIA E FEDE PLUS
+LUCEVIA PLUS
 • Più piani di lettura contemporaneamente
 • Note senza limiti
 • Lista di preghiera senza limiti
@@ -417,9 +417,9 @@ Condizioni d'uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeu
 
 `versetto,preghiera,salmi,vangelo,Riveduta,Luzzi,Gesù,Dio,cristiano,chiesa,devozionale,note,offline`
 
-**Neu in dieser Version** (173/4000 Zeichen)
+**Neu in dieser Version** (167/4000 Zeichen)
 
-La prima versione di Bibbia e Fede: tutta la Bibbia, versetto del giorno, 11 piani di lettura con promemoria, evidenziazioni, note e lista di preghiera. Dicci cosa ti manca.
+La prima versione di Lucevia: tutta la Bibbia, versetto del giorno, 11 piani di lettura con promemoria, evidenziazioni, note e lista di preghiera. Dicci cosa ti manca.
 
 **Bildschirmfoto-Überschriften**
 
@@ -434,22 +434,22 @@ La prima versione di Bibbia e Fede: tutta la Bibbia, versetto del giorno, 11 pia
 
 ## PT · Português (Portugal)
 
-**App-Name** (30/30 Zeichen)
+**App-Name** (26/30 Zeichen)
 
-Bíblia e Fé: planos de leitura
+Lucevia: planos de leitura
 
-**Untertitel** (27/30 Zeichen)
+**Untertitel** (22/30 Zeichen)
 
-Lê todos os dias, sem conta
+Ler a Bíblia com calma
 
 **Werbetext** (148/170 Zeichen)
 
 Um pouco da Bíblia todos os dias: versículo do dia, plano de leitura com lembrete, destaques e notas. Sem conta, sem anúncios e também sem internet.
 
-**Beschreibung** (2937/4000 Zeichen)
+**Beschreibung** (2929/4000 Zeichen)
 
 ```text
-A app Bíblia e Fé ajuda-te a ler um pouco da Bíblia todos os dias. Com calma, ao teu ritmo.
+A app Lucevia ajuda-te a ler um pouco da Bíblia todos os dias. Com calma, ao teu ritmo.
 
 HOJE
 Ao abrir a app, vês o versículo do dia e a leitura de hoje do teu plano. Marca cada capítulo quando o tiveres lido. No fim do dia, podes guardar um pensamento como nota, se quiseres.
@@ -477,7 +477,7 @@ Não precisas de conta. As tuas notas, destaques, marcadores, orações e planos
 GRÁTIS, SEM LIMITE DE TEMPO
 Ler a Bíblia inteira, pesquisa, versículo do dia, destacar, marcadores, lembrete diário, um plano de leitura de cada vez, até 5 notas e um pedido de oração.
 
-BÍBLIA E FÉ PLUS
+LUCEVIA PLUS
 • Vários planos de leitura ao mesmo tempo
 • Notas sem limite
 • Lista de oração sem limite
@@ -498,7 +498,7 @@ Termos de utilização: https://www.apple.com/legal/internet-services/itunes/dev
 
 **Neu in dieser Version** (168/4000 Zeichen)
 
-A primeira versão da Bíblia e Fé: a Bíblia inteira, versículo do dia, 11 planos de leitura com lembrete, destaques, notas e lista de oração. Diz-nos o que te faz falta.
+A primeira versão da app Lucevia: a Bíblia inteira, versículo do dia, 11 planos de leitura com lembrete, destaques, notas e lista de oração. Diz-nos o que te faz falta.
 
 **Bildschirmfoto-Überschriften**
 
@@ -513,22 +513,22 @@ A primeira versão da Bíblia e Fé: a Bíblia inteira, versículo do dia, 11 pl
 
 ## NL · Nederlands (Nederland, België)
 
-**App-Name** (28/30 Zeichen)
+**App-Name** (29/30 Zeichen)
 
-Bijbel & Geloof: leesplannen
+Lucevia: Bijbel & leesplannen
 
-**Untertitel** (30/30 Zeichen)
+**Untertitel** (22/30 Zeichen)
 
-Elke dag lezen, zonder account
+Rustig de Bijbel lezen
 
 **Werbetext** (151/170 Zeichen)
 
 De Bijbel in de Statenvertaling (1888): oude, vertrouwde taal. Met tekst van de dag, leesplannen, herinnering en notities. Zonder account, ook offline.
 
-**Beschreibung** (3228/4000 Zeichen)
+**Beschreibung** (3212/4000 Zeichen)
 
 ```text
-Bijbel & Geloof helpt je om elke dag een stukje in de Bijbel te lezen. Rustig en in je eigen tempo.
+Lucevia helpt je om elke dag een stukje in de Bijbel te lezen. Rustig en in je eigen tempo.
 
 DE BIJBELTEKST
 Standaard lees je de Statenvertaling (spelling van 1888, publiek domein). Het is een oude vertaling in historische taal, met woorden en zinsbouw van vroeger. Veel lezers kennen en waarderen die taal, maar ze leest anders dan hedendaags Nederlands. Een moderne Nederlandse vertaling zit er niet in. Liever een andere vertaling? Kies dan de Berean Standard Bible (Engels), Lutherbibel 1912 (Duits), Louis Segond 1910 (Frans), Reina-Valera 1909 (Spaans), Riveduta 1927 (Italiaans) of Bíblia Portuguesa Mundial (Portugees).
@@ -557,7 +557,7 @@ Je hebt geen account nodig. Notities, markeringen, bladwijzers, gebeden en plann
 GRATIS, ZONDER TIJDSLIMIET
 De hele Bijbel lezen, zoeken, tekst van de dag, markeren, bladwijzers, dagelijkse herinnering, één leesplan tegelijk, tot 5 notities en één gebedspunt.
 
-BIJBEL & GELOOF PLUS
+LUCEVIA PLUS
 • Meerdere leesplannen tegelijk
 • Onbeperkt aantal notities
 • Onbeperkte gebedslijst
@@ -576,9 +576,9 @@ Gebruiksvoorwaarden: https://www.apple.com/legal/internet-services/itunes/dev/st
 
 `dagtekst,gebed,psalmen,evangelie,Jezus,God,christelijk,kerk,notities,offline,Statenvertaling`
 
-**Neu in dieser Version** (192/4000 Zeichen)
+**Neu in dieser Version** (184/4000 Zeichen)
 
-De eerste versie van Bijbel & Geloof: de hele Bijbel in de Statenvertaling (1888) en andere vertalingen, tekst van de dag, 11 leesplannen met herinnering, markeringen, notities en gebedslijst.
+De eerste versie van Lucevia: de hele Bijbel in de Statenvertaling (1888) en andere vertalingen, tekst van de dag, 11 leesplannen met herinnering, markeringen, notities en gebedslijst.
 
 **Bildschirmfoto-Überschriften**
 
@@ -593,22 +593,22 @@ De eerste versie van Bijbel & Geloof: de hele Bijbel in de Statenvertaling (1888
 
 ## PL · Polski (Polska)
 
-**App-Name** (30/30 Zeichen)
+**App-Name** (23/30 Zeichen)
 
-Biblia i Wiara: plany czytania
+Lucevia: plany czytania
 
-**Untertitel** (30/30 Zeichen)
+**Untertitel** (23/30 Zeichen)
 
-Codziennie fragment, bez konta
+Czytaj Biblię w spokoju
 
 **Werbetext** (142/170 Zeichen)
 
 Biblia Gdańska (wyd. 1881): stary przekład, historyczny język. Werset dnia, plany czytania, przypomnienie i notatki. Bez konta, także offline.
 
-**Beschreibung** (3308/4000 Zeichen)
+**Beschreibung** (3294/4000 Zeichen)
 
 ```text
-Biblia i Wiara pomaga ci codziennie przeczytać fragment Biblii. Spokojnie, we własnym tempie.
+Lucevia pomaga ci codziennie przeczytać fragment Biblii. Spokojnie, we własnym tempie.
 
 O TEKŚCIE BIBLII
 Domyślnie czytasz Biblię Gdańską (wydanie z 1881 roku, domena publiczna). To stary przekład w historycznym języku, ze starszym słownictwem i dawną pisownią. Wielu czytelników zna i ceni to brzmienie, ale czyta się je inaczej niż współczesną polszczyznę. Współczesnego polskiego przekładu w aplikacji nie ma. Wolisz inny przekład? Wybierz Berean Standard Bible (angielski), Lutherbibel 1912 (niemiecki), Louis Segond 1910 (francuski), Reina-Valera 1909 (hiszpański), Riveduta 1927 (włoski) lub Bíblia Portuguesa Mundial (portugalski).
@@ -637,7 +637,7 @@ Nie potrzebujesz konta. Notatki, zaznaczenia, zakładki, modlitwy i plany są za
 ZA DARMO, BEZ LIMITU CZASU
 Czytanie całej Biblii, wyszukiwanie, werset dnia, zaznaczanie, zakładki, codzienne przypomnienie, jeden plan czytania naraz, do 5 notatek i jedna intencja modlitewna.
 
-BIBLIA I WIARA PLUS
+LUCEVIA PLUS
 • Kilka planów czytania jednocześnie
 • Notatki bez limitu
 • Lista modlitw bez limitu
@@ -656,9 +656,9 @@ Warunki korzystania: https://www.apple.com/legal/internet-services/itunes/dev/st
 
 `werset,modlitwa,psalmy,ewangelia,Jezus,Bóg,kościół,notatki,offline,Gdańska,rozważanie`
 
-**Neu in dieser Version** (186/4000 Zeichen)
+**Neu in dieser Version** (179/4000 Zeichen)
 
-Pierwsza wersja aplikacji Biblia i Wiara: cała Biblia (Biblia Gdańska z 1881 r. i inne przekłady), werset dnia, 11 planów czytania z przypomnieniem, zaznaczenia, notatki i lista modlitw.
+Pierwsza wersja aplikacji Lucevia: cała Biblia (Biblia Gdańska z 1881 r. i inne przekłady), werset dnia, 11 planów czytania z przypomnieniem, zaznaczenia, notatki i lista modlitw.
 
 **Bildschirmfoto-Überschriften**
 

@@ -98,7 +98,7 @@ X = [
  ("about.footer", "Alle Übersetzungen sind gemeinfrei. Der Wortlaut ist unverändert übernommen; Fehler der Vorlage bleiben möglich.", "All translations are in the public domain. The wording is unchanged; errors in the source remain possible."),
  ("about.plans", "Lesepläne, Themen und der Tagesvers sind eigene Zusammenstellungen von Bibelstellen ohne Auslegung.", "Reading plans, topics and the verse of the day are our own selections of passages, without commentary."),
  # Bezahlseite
- ("paywall.headline", "Bibel & Glaube Plus", "Bible & Faith Plus"),
+ ("paywall.headline", "Lucevia Plus", "Lucevia Plus"),
  ("paywall.sub", "Die ganze Bibel bleibt immer gratis. Plus schenkt dir mehr Raum für Pläne, Notizen und Gebete.", "The whole Bible is always free. Plus gives you more room for plans, notes and prayers."),
  ("paywall.b.read", "Ganze Bibel, Suche, Tagesvers", "Whole Bible, search, verse of the day"),
  ("paywall.b.plans", "Lesepläne gleichzeitig", "Reading plans at the same time"),
@@ -197,8 +197,7 @@ _src = (R.parent / "Sources/Bible.swift").read_text(encoding="utf-8")
 for code, de, en in re.findall(r'BookInfo\(code: "(\w+)", german: "([^"]+)", english: "([^"]+)"', _src):
     X.append((f"book.{code}", de, en))
 
-NAMEN = {"de": "Bibel & Glaube", "en": "Bible & Faith", "fr": "Bible & Foi", "es": "Biblia y Fe", "it": "Bibbia e Fede",
-         "pt": "Bíblia e Fé", "nl": "Bijbel & Geloof", "pl": "Biblia i Wiara"}
+NAMEN = {l: "Lucevia" for l in ("de", "en", "fr", "es", "it", "pt", "nl", "pl")}  # internationaler Name (marke/README.md)
 
 def esc(s): return s.replace("\\", "\\\\").replace('"', '\\"')
 keys = [k for k, _, _ in X]
