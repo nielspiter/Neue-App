@@ -13,3 +13,11 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Markenprüfung „Lucevia“ (DPMA/EUIPO/USPTO Kl. 9/41), App-Store-Name weltweit, Domains lucevia.com/.app/.de – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Lucevia gebaut (HUERDEN.md).
 - Datenschutz-/Hilfeseite: Name, Anschrift, E-Mail des Anbieters eintragen (Platzhalter in docs/bibelglaube/*.html).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung PL/NL/PT der Store-Texte empfohlen.
+
+## fahrtenbuch (Kilovia, Ordner Wegbuch)
+- **App in App Store Connect anlegen** (ca. 3 Minuten, Anleitung in fragen/fahrtenbuch-appstoreconnect.json): Name „Kilovia – Fahrtenbuch“, Bundle-ID `com.nielspiter.wegbuch`, SKU `wegbuch`. Ohne diesen Eintrag lehnt Apple den TestFlight-Upload ab (Stand 17.12.: App fehlt in der Liste von „Apple einrichten“). Danach lädt der Chat die Testversion selbst hoch.
+- Zwei Abos anlegen: `wegbuch.premium.yearly` 44,99 €, `wegbuch.premium.monthly` 5,99 €, 7 Tage gratis (Empfehlung; Geld entscheiden Sie).
+- **Steuerberater** prüft die 11 Annahmen zum Finanzamt (`Apps/Wegbuch/ANNAHMEN.md`) vor der Veröffentlichung – Empfehlung: Ihr eigener Steuerberater, ca. 1 Stunde. Bis dahin keine Aussage „anerkannt“ im Store.
+- Markenprüfung „Kilovia“ (DPMA/EUIPO/USPTO Kl. 9), Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Kilovia gebaut.
+- Datenschutz-/Hilfeseite: Name, Anschrift, E-Mail des Anbieters eintragen (Platzhalter in `docs/wegbuch/*.html`).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
