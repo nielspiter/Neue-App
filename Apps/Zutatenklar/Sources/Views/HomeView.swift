@@ -100,21 +100,22 @@ struct HomeView: View {
 
     private var checkedForStrip: some View {
         Button(action: onShowProfile) {
-            HStack(spacing: 0) {
-                Text(T("home.checkedfor")).font(ZKStyle.label(12))
-                    .foregroundStyle(ZKStyle.mute)
-                    .padding(.leading, 14)
-                Text(profile.diets.map(\.title).joined(separator: " · "))
-                    .font(ZKStyle.text(16, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.8)
-                    .padding(.horizontal, 10)
+            // Blindtest v3 Nr. 3 (17.12.2026): schmale Chip-Leiste statt eigener Karte – eine Hauptsache (Foto), dann Ruhe.
+            HStack(spacing: 8) {
+                Text(T("home.checkedfor")).font(ZKStyle.label(12)).foregroundStyle(ZKStyle.mute)
+                ForEach(profile.diets) { diet in
+                    Text(diet.title).font(ZKStyle.text(14, weight: .semibold))
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(ZKStyle.card, in: Capsule())
+                        .overlay(Capsule().strokeBorder(ZKStyle.line, lineWidth: 1))
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
                 Spacer(minLength: 6)
-                Text(profile.strictness.title + " ›").font(ZKStyle.text(14)).foregroundStyle(ZKStyle.mute).lineLimit(1)
-                    .padding(.trailing, 14)
+                Text(profile.strictness.title + " ›").font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute).lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             .foregroundStyle(ZKStyle.ink)
-            .frame(minHeight: 52)
-            .fixedSize(horizontal: false, vertical: true)
-            .zkCard()
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -145,8 +146,6 @@ struct HomeView: View {
             }
             Text(T("home.questions.hint")).font(ZKStyle.text(13)).foregroundStyle(ZKStyle.mute).padding(.top, 8)
         }
-        .padding(16)
-        .zkCard()
     }
 
     // MARK: Erster Start
@@ -194,8 +193,6 @@ struct HomeView: View {
             }
             .buttonStyle(.plain)
         }
-        .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 4)
-        .zkCard()
     }
 
     // MARK: E-Nummer nachschlagen

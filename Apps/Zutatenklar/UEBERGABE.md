@@ -157,7 +157,7 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 
 - (17.12. 15:45 Wien) Inhaber: „Astra-Ausfall ignorieren.“ Blindtest v3 durch Claude-Unteragent (`entwuerfe/blindtest-v3-claude.md`):
   a teilweise, b gemischt, c etwas (nah an GainPlate). Eingebaut: Nr. 1 Urteil als getönte Fläche, Nr. 2 eine Hauptaktion je Zutat
-  (übrige als Textlinks). Offen: Nr. 3 Start ruhiger, Nr. 4 eigenes Formelement (Textmarker als Handschrift), Nr. 5 Verlauf/Profil beruhigen.
+  (übrige als Textlinks). Nr. 3 Start ruhiger (Chip-Leiste, Listen ohne Karten) eingebaut. Offen: Nr. 4 eigenes Formelement (Textmarker als Handschrift), Nr. 5 Verlauf/Profil beruhigen.
 
 ## Nächste Schritte
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
