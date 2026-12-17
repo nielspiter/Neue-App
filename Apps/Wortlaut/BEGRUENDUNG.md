@@ -20,7 +20,7 @@ reicht ein Satz wie „Bei der Suche lieber Variante 5“. Dann wird umgebaut.
   (`LEITBILD.md`, „Einschränkung der Recherche“). Die Begründungen stützen sich deshalb auf Store-Texte, Hilfeseiten,
   Bewertungen Dritter und die Blindprüfungen. Belege über Videos gibt es nicht.
 - **Bilder:** Die Fotos der fertigen App stammen aus dem App-Store-Lauf (`docs/screenshots/Wortlaut-store-de-*.jpg`). Für
-  Ordner und Bezahlseite gibt es noch kein Foto aus der App, dort zeige ich den Entwurf (Fassung v10).
+  Ordner und Bezahlseite stammen die App-Fotos aus `docs/screenshots/Wortlaut-5-ordner.jpg` und `-8-bezahlseite.jpg`.
 
 ---
 
@@ -336,9 +336,9 @@ bis 15.12. war Variante 5 gebaut, der Umbau zurück wäre klein).
 
 ### B5 Ordner
 
-<img src="entwuerfe/bilder-v10/4-Ordner-v4.jpg" width="220" alt="Entwurf Ordner v4">
+<img src="../../docs/screenshots/Wortlaut-5-ordner.jpg" width="220" alt="App: Ordner"> <img src="entwuerfe/bilder-v10/4-Ordner-v4.jpg" width="220" alt="Entwurf Ordner v4">
 
-*Gewählter Entwurf, Variante 4 „Etiketten-Liste“. Ein Foto aus der App fehlt noch: Es ist eingeplant (`screenshots.txt`, „5-ordner“), liegt aber nicht in `docs/screenshots/`.*
+*Links: die gebaute App (Foto 17.12.). Rechts: der gewählte Entwurf, Variante 4 „Etiketten-Liste“.*
 
 **Nutzerziel:** Gespräche nach Lebensbereich sortieren (Gesundheit, Schule, Arbeit) und einen neuen Ordner leicht anlegen.
 
@@ -396,9 +396,9 @@ Entwurf (v10) hatte diese Grenze auf der Bezahlseite schon weggelassen. Ob sie b
 
 ### B7 Bezahlseite
 
-<img src="entwuerfe/bilder-v10/6-Bezahl-v5.jpg" width="220" alt="Entwurf Bezahl v5"> <img src="entwuerfe/bilder-v10/6-Bezahl-v2.jpg" width="220" alt="Entwurf Bezahl v2">
+<img src="../../docs/screenshots/Wortlaut-8-bezahlseite.jpg" width="220" alt="App: Bezahlseite"> <img src="entwuerfe/bilder-v10/6-Bezahl-v5.jpg" width="220" alt="Entwurf Bezahl v5"> <img src="entwuerfe/bilder-v10/6-Bezahl-v2.jpg" width="220" alt="Entwurf Bezahl v2">
 
-*Links: der in den Blindprüfungen gewählte Entwurf, Variante 5 „Preis-Etiketten“. Rechts: Variante 2 „Gegenüberstellung“. Die App zeigt zurzeit diese Tabellen-Form (siehe unten). Ein Foto aus der App fehlt noch: eingeplant als „8-bezahlseite“ in `screenshots.txt`, aber nicht in `docs/screenshots/`.*
+*Links: die gebaute App (Foto 17.12., Beispielpreise 4,99 €/29,99 €; oben die Abos mit Preis und Abbuchungstag, darunter die Gegenüberstellung gratis/Plus). Mitte: der in den Blindprüfungen gewählte Entwurf, Variante 5 „Preis-Etiketten“. Rechts: Variante 2 „Gegenüberstellung“.*
 
 **Nutzerziel:** Fair verstehen, was gratis bleibt, was Plus kostet und wann zum ersten Mal abgebucht wird. Dann frei entscheiden, auch für „Gratis weiter“.
 
@@ -437,7 +437,7 @@ Dazu kommen die fünf Entwurfsbilder in `entwuerfe/bilder-v10/6-Bezahl-v*.jpg` u
 
 1. **Markenprüfung des Namens** und Internet-Adresse: vor dem Einreichen, bei Ihnen (A1).
 2. **Preise** werden beim Anlegen der Abos bei Apple festgelegt: bei Ihnen. Meine Empfehlung steht in A4.
-3. **App-Fotos von Ordner und Bezahlseite** sind eingeplant, liegen aber noch nicht vor. Dort zeige ich Entwürfe.
+3. **App-Fotos von Ordner und Bezahlseite** liegen seit 17.12. vor (B5, B7).
 4. **Bezahlseite Variante 5** ist gewählt, aber noch nicht als eigener Bildschirm gebaut. Die App zeigt die Tabellen-Form (B7).
 5. **Umschaltbare Varianten im Code** gibt es nur bei der Bezahlseite. Bei Aufnahme und Suche, wo die Wahl am knappsten war,
    liegen die Alternativen nur als Bild vor. Ein Wechsel dort bedeutet einen Umbau dieses einen Bildschirms.

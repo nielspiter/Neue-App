@@ -149,7 +149,7 @@
 "kern.paywall.trialNote" = "We’ll remind you on day %d before the free trial ends.";
 "kern.paywall.trialNote.ask" = "If you allow notifications, we’ll remind you on day %d before the free trial ends.";
 "paywall.headline" = "More tools";
-"paywall.sub" = "Your first recording was completely free. Recordings and transcripts stay on this iPhone, with or without a subscription.";
+"paywall.sub" = "Three conversations a week stay free, any length. Recordings and transcripts stay on this iPhone, with or without a subscription.";
 "paywall.b.unlimited" = "Conversations per week";
 "paywall.free.week" = "3";
 "paywall.b.length" = "Length per conversation";

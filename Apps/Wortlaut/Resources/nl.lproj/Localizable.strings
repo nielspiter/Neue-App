@@ -149,7 +149,7 @@
 "kern.paywall.trialNote" = "We herinneren u op dag %d met een melding, voordat de gratis proefperiode afloopt.";
 "kern.paywall.trialNote.ask" = "Als u meldingen toestaat, herinneren we u op dag %d, voordat de gratis proefperiode afloopt.";
 "paywall.headline" = "Meer hulpmiddelen";
-"paywall.sub" = "Uw eerste opname was helemaal gratis. Opnamen en transcripten blijven op deze iPhone, met en zonder abonnement.";
+"paywall.sub" = "Drie gesprekken per week blijven gratis, ongeacht de lengte. Opnamen en transcripten blijven op deze iPhone, met en zonder abonnement.";
 "paywall.b.unlimited" = "Gesprekken per week";
 "paywall.free.week" = "3";
 "paywall.b.length" = "Lengte per gesprek";

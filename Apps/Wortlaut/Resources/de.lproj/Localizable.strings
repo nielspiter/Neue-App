@@ -149,7 +149,7 @@
 "kern.paywall.trialNote" = "Wir erinnern Sie an Tag %d per Mitteilung, bevor der Gratis-Test endet.";
 "kern.paywall.trialNote.ask" = "Wenn Sie Mitteilungen erlauben, erinnern wir Sie an Tag %d, bevor der Gratis-Test endet.";
 "paywall.headline" = "Mehr Werkzeug";
-"paywall.sub" = "Ihre erste Aufnahme war vollständig gratis. Aufnahmen und Abschriften bleiben auf diesem iPhone, mit und ohne Abo.";
+"paywall.sub" = "Drei Gespräche pro Woche bleiben gratis, beliebig lang. Aufnahmen und Abschriften bleiben auf diesem iPhone, mit und ohne Abo.";
 "paywall.b.unlimited" = "Gespräche je Woche";
 "paywall.free.week" = "3";
 "paywall.b.length" = "Länge je Gespräch";

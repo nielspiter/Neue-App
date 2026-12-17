@@ -149,7 +149,7 @@
 "kern.paywall.trialNote" = "W dniu %d przypomnimy powiadomieniem, zanim skończy się darmowy okres próbny.";
 "kern.paywall.trialNote.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy w dniu %d, zanim skończy się darmowy okres próbny.";
 "paywall.headline" = "Więcej narzędzi";
-"paywall.sub" = "Pierwsze nagranie było całkowicie darmowe. Nagrania i transkrypcje pozostają na tym iPhonie, z subskrypcją i bez niej.";
+"paywall.sub" = "Trzy rozmowy tygodniowo pozostają darmowe, bez limitu długości. Nagrania i transkrypcje pozostają na tym iPhonie, z subskrypcją i bez niej.";
 "paywall.b.unlimited" = "Rozmowy tygodniowo";
 "paywall.free.week" = "3";
 "paywall.b.length" = "Długość rozmowy";

@@ -149,7 +149,7 @@
 "kern.paywall.trialNote" = "Le avisaremos con una notificación el día %d, antes de que termine la prueba gratuita.";
 "kern.paywall.trialNote.ask" = "Si permite las notificaciones, le avisaremos el día %d, antes de que termine la prueba gratuita.";
 "paywall.headline" = "Más herramientas";
-"paywall.sub" = "Su primera grabación fue totalmente gratis. Las grabaciones y transcripciones permanecen en este iPhone, con o sin suscripción.";
+"paywall.sub" = "Tres conversaciones por semana siguen siendo gratis, sin límite de duración. Las grabaciones y transcripciones permanecen en este iPhone, con o sin suscripción.";
 "paywall.b.unlimited" = "Conversaciones por semana";
 "paywall.free.week" = "3";
 "paywall.b.length" = "Duración por conversación";
