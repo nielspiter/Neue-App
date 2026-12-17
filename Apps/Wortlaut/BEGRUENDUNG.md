@@ -409,11 +409,11 @@ Entwurf (v10) hatte diese Grenze auf der Bezahlseite schon weggelassen. Ob sie b
 - Otter: großer Knopf „Kostenlos testen“, Vorteile mit Häkchen, keine Erinnerung vor der Abbuchung. Genau das ist ein häufiger Grund für Beschwerden (`LEITBILD.md`).
 - **Blindprüfungen:** Astra Runde 1 Platz 1 v5 (4,10); Claude Runde 2: v5 vor v4 (4,40 zu 3,70) (`abstimmung.md`). Astra Runde 3 gab der Bezahlseite nur 6,5 von 10. Sie ist damit der schwächste gewählte Bildschirm.
 
-**Wichtige Abweichung (ehrlich):** Die App nutzt im Moment **nicht** den Aufbau von Variante 5, sondern den Tabellen-Aufbau des
-gemeinsamen Baukastens („comparison“: Gratis und Plus Zeile für Zeile nebeneinander). Er liegt nah an Variante 2. Geprüft
-am 17.12.: Diese Form zeigt den Tag der ersten Abbuchung, ist also ehrlich (`UEBERGABE.md`, 17.12. 04:25). Variante 5 als
-eigener Bildschirm ist noch nicht gebaut. **Meine Empfehlung:** Tabelle vorerst behalten, weil sie am meisten erklärt und
-schon geprüft ist. Variante 5 nachbauen, wenn Sie die kürzere Seite wollen.
+**Umsetzung (17.12. abends):** Die App nutzt jetzt die ruhige Form des gemeinsamen Baukastens („calm“): kein Farbverlauf,
+oben was gratis bleibt, Jahr (vorausgewählt) und Monat, darunter der Tag der ersten Abbuchung. Das kommt Variante 5 am
+nächsten (kurz, ehrlich, hell). Ausprobiert und verworfen: „spotlight“ hätte die Preise wie in Variante 5 nebeneinander,
+bringt aber oben ein großes dunkles Farbband mit, das der Design-Standard verbietet. Vorher lief die Tabellen-Form
+(„comparison“, nah an Variante 2); sie bleibt als Schalter bereit.
 
 **Annahmen:** Preis 4,99 € im Monat / 29,99 € im Jahr (siehe A4). Die Entwürfe zeigen noch Beispielpreise (5,99 € und 39,99 €).
 
@@ -425,9 +425,9 @@ schon geprüft ist. Variante 5 nachbauen, wenn Sie die kürzere Seite wollen.
 - **Variante 3 „Ein Satz, ein Preis“** (links): Nur „Unbegrenzt mitschreiben, als PDF teilen“, ein Preis, ein Knopf, Details hinter „Was genau bleibt gratis?“. Besser, wenn die Seite möglichst wenig stören soll.
 - **Variante 4 „Erst fragen, dann vorschlagen“** (rechts): Fragt, wie oft man aufnimmt, und sagt bei „ab und zu“ ehrlich, dass gratis reicht. Besser für maximales Vertrauen. Verkauft vermutlich weniger.
 
-**Vorbereitet:** Hier gibt es als einzigem Bildschirm einen **echten Schalter**. In `Sources/Recipe.swift` steht `paywall: .comparison`.
+**Vorbereitet:** Hier gibt es als einzigem Bildschirm einen **echten Schalter**. In `Sources/Recipe.swift` steht `paywall: .calm`.
 Der gemeinsame Baukasten bietet vier fertige Formen, die man mit einem Wort umstellt:
-`.comparison` (Tabelle, heute), `.calm` (ruhig wie eine Apple-Seite, kurze Liste, Abbuchungstag und „was gratis bleibt“ über den Abos; ähnelt Variante 3),
+`.comparison` (Tabelle, bis 17.12.), `.calm` (heute; ruhig wie eine Apple-Seite, kurze Liste, Abbuchungstag und „was gratis bleibt“ über den Abos; ähnelt Variante 3),
 `.timeline` (Vorteile als Liste mit Zeitleiste der Probezeit) und `.spotlight` (farbiger Kopf, Vorteile als Kacheln, Abos nebeneinander).
 Dazu kommen die fünf Entwurfsbilder in `entwuerfe/bilder-v10/6-Bezahl-v*.jpg` und die Quelle in `entwuerfe/quellen/v3/screens.js`.
 
@@ -438,7 +438,7 @@ Dazu kommen die fünf Entwurfsbilder in `entwuerfe/bilder-v10/6-Bezahl-v*.jpg` u
 1. **Markenprüfung des Namens** und Internet-Adresse: vor dem Einreichen, bei Ihnen (A1).
 2. **Preise** werden beim Anlegen der Abos bei Apple festgelegt: bei Ihnen. Meine Empfehlung steht in A4.
 3. **App-Fotos von Ordner und Bezahlseite** liegen seit 17.12. vor (B5, B7).
-4. **Bezahlseite Variante 5** ist gewählt, aber noch nicht als eigener Bildschirm gebaut. Die App zeigt die Tabellen-Form (B7).
+4. **Bezahlseite:** Variante 5 ist mit der ruhigen Baukasten-Form („calm“) umgesetzt; Preise stehen untereinander statt nebeneinander (B7).
 5. **Umschaltbare Varianten im Code** gibt es nur bei der Bezahlseite. Bei Aufnahme und Suche, wo die Wahl am knappsten war,
    liegen die Alternativen nur als Bild vor. Ein Wechsel dort bedeutet einen Umbau dieses einen Bildschirms.
 6. **Videos von Otter** konnten nicht ausgewertet werden (A, Vorbemerkung). Belege kommen aus Texten, Bewertungen und Blindprüfungen.
