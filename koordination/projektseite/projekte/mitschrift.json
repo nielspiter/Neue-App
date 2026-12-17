@@ -16,7 +16,7 @@
   },
   "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Mitschrift (Wortlaut)“), Konto 2 gleicher Zweig claude/mitschrift-leitbild",
   "ampel": "gruen",
-  "fortschritt": 75,
+  "fortschritt": 85,
   "stand": "Alle 7 Bildschirme im hellen Design (Platz 1, mit Astra abgestimmt) gebaut; Prüflauf grün. Testversion wartet nur auf den App-Eintrag bei Apple.",
   "stand_datum": "2026-12-16",
   "soll_ist": "Alle Bildschirme des Solls gebaut, übersetzt und vom Compiler geprüft.",
@@ -285,11 +285,12 @@
       "nr": 13.8,
       "phase": "Entwürfe",
       "titel": "Design-Abstimmung mit Astra (bis 3 Runden), Platz 1 gilt danach als freigegeben",
-      "status": "laeuft",
+      "status": "erledigt",
       "datum": "2026-12-14",
-      "ergebnis": "Runde 1 (blind) angefragt, wartet in der Warteschlange.",
+      "ergebnis": "Platz 1 gebaut (Hellzeile v10); Astra-Ausfall egal (Inhaber 17.12.)",
       "link": "",
-      "stunden": 2
+      "stunden": 2,
+      "erledigt_am": "2026-12-17"
     },
     {
       "nr": 14.6,
@@ -306,11 +307,12 @@
       "nr": 14.5,
       "phase": "Bau",
       "titel": "App auf empfohlenes Grunddesign und empfohlene Varianten umbauen",
-      "status": "laeuft",
+      "status": "erledigt",
       "datum": "2026-12-14",
-      "ergebnis": "Graphit-Stand gebaut, Prüflauf 49320196847 grün (Bau + Tests). Wird nach der Astra-Abstimmung auf den neuen Platz 1 umgestellt.",
+      "ergebnis": "Platz 1 gebaut (Hellzeile v10); Astra-Ausfall egal (Inhaber 17.12.)",
       "link": "",
-      "stunden": 5
+      "stunden": 5,
+      "erledigt_am": "2026-12-17"
     },
     {
       "nr": 14,
@@ -445,11 +447,12 @@
       "nr": 26,
       "phase": "Veröffentlichung",
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-      "status": "laeuft",
+      "status": "erledigt",
       "datum": "2026-12-16",
       "ergebnis": "Texte 8 Sprachen fertig; 40 Store-Fotos Fassung 3 (feste Uhrzeiten Heute/Gestern, Name Fonotinta) geprüft. Offen: Preise, Betreiberangaben, amtliche Markenprüfung.",
       "link": "https://github.com/nielspiter/Neue-App/blob/claude/mitschrift-leitbild/Apps/Wortlaut/docs/store-texte.md",
-      "stunden": 6
+      "stunden": 6,
+      "erledigt_am": "2026-12-17"
     },
     {
       "nr": 27,
@@ -595,6 +598,20 @@
       "repo_pfad": "docs/screenshots/Wortlaut-store-de-1-start.jpg",
       "zweig": "claude/mitschrift-leitbild",
       "beschreibung": "40 Fotos, je Sprache Start, Aufnahme, Abschrift, Suche, Ich"
+    },
+    {
+      "titel": "Begründung je Bildschirm mit Alternativen",
+      "fassung": "1",
+      "datum": "2026-12-17",
+      "repo_pfad": "Apps/Wortlaut/BEGRUENDUNG.md",
+      "zweig": "claude/mitschrift-leitbild"
+    },
+    {
+      "titel": "Vorstellung der App Fonotinta",
+      "fassung": "1",
+      "datum": "2026-12-17",
+      "repo_pfad": "Apps/Wortlaut/VORSTELLUNG.md",
+      "zweig": "claude/mitschrift-leitbild"
     }
   ],
   "festlegungen": [
@@ -669,5 +686,6 @@
   ],
   "aktualisiert": "2026-12-15 07:40",
   "von": "Konto 2 · 1 App-Programmierung › Mitschrift (Wortlaut)",
-  "besitzer": "Konto 1 · 1 App-Programmierung › Mitschrift (Wortlaut) · session_01MbRKuCSqkD3c3u94dyZgvL"
+  "besitzer": "Konto 1 · 1 App-Programmierung › Mitschrift (Wortlaut) · session_01MbRKuCSqkD3c3u94dyZgvL",
+  "status_text": "Fertig bis auf Ihre Schritte: App-Eintrag bei Apple (blockiert TestFlight), Preise, Betreiberangaben, Markenprüfung – siehe FUER_NIELS_AM_ENDE.md."
 }
