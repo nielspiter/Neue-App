@@ -88,6 +88,10 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
 - Astra Runde 3 entfallen (Guthaben erschöpft, 17.12.); Runde-2-Ergebnis gilt. Entwurfsseite https://claude.ai/artifact/9g6QJHjatFsMKWmnQCo28S Version 3 zeigt das gebaute Design; `fragen/paket-entwuerfe-v2.json` gestellt. Kommt Astra zurück: Runde 3 nachholen. App-Symbol Pakuno erledigt (15:25, `marke/symbol.svg`).
 - TestFlight wartet weiter auf den App-Eintrag (Frage `paket-appstore-eintrag`).
 
+## Stand 17.12.2026 16:40 Wien (Konto 1) – HIER WEITERMACHEN
+- Bevorzugte Fassung fertig, `BEGRUENDUNG.md` + `VORSTELLUNG.md` geschrieben. TestFlight 50087337101: Archiv gebaut, Upload „Error Downloading App Information“ = App-Eintrag fehlt (FUER_NIELS_AM_ENDE.md → paket). Sobald `apple-setup` „✓ Paketlotse“ zeigt oder Antwort `paket-appstore-eintrag` da ist: `testflight.yml` (app=Paketlotse, ref claude/paket-lauf) erneut.
+- Nebenbefund: Antwort auf Einstiegsfrage „focus“ wird gespeichert, aber nicht genutzt (könnte Starttab wählen).
+
 ## Meilensteine bis zur Veröffentlichung (Schätzungen)
 | Meilenstein | Datum |
 | --- | --- |
