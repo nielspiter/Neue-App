@@ -657,6 +657,16 @@
    "repo_pfad": "Apps/Zutatenklar",
    "zweig": "claude/zutatenklar-leitbild",
    "beschreibung": "Bildkarte zum Teilen und Blatt-Ansichten im leichten Stil"
+  },
+  {
+   "titel": "Begründung je Bildschirm mit Alternativen",
+   "art": "Bericht",
+   "version": "1",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/BEGRUENDUNG.md",
+   "repo_pfad": "Apps/Zutatenklar/BEGRUENDUNG.md",
+   "zweig": "claude/zutatenklar-leitbild",
+   "beschreibung": "Warum jeder Bildschirm so ist, Alternativen mit Bildern, was vorbereitet ist"
   }
  ],
  "festlegungen": [

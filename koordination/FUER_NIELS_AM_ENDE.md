@@ -45,3 +45,10 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Markenprüfung „Fonotinta“** (DPMA/EUIPO/USPTO Kl. 9/42), Domains – Websuche 17.12. ohne Treffer; bis dahin wird mit Fonotinta gebaut.
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/wortlaut/privacy.html`, `support.html`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung der Store-Texte PL/NL/PT empfohlen.
+
+## zutatenklar (Listinta, Ordner Zutatenklar)
+- **Fachkundiges Gegenlesen der Zutaten-Tabelle halal/koscher** (97 Einträge, `Apps/Zutatenklar/Resources/Lexicon.json`) durch eine sachkundige Person – Empfehlung: vor der Einreichung, ca. 2–3 Stunden, ggf. Kosten. Bis dahin steht in der App überall „ohne Gewähr, kein religiöses Urteil“.
+- Markenprüfung „Listinta“ (DPMA/EUIPO/USPTO Kl. 9), App-Store-Name und Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Listinta gebaut.
+- Abos in App Store Connect: `zutatenklar.premium.yearly` 19,99 € (7 Tage gratis), `zutatenklar.premium.monthly` 2,99 € – Empfehlung; Geld entscheiden Sie. (App-Eintrag besteht, TestFlight läuft.)
+- Store-Texte 8 Sprachen liegen als Entwurf vor (`Apps/Zutatenklar/docs/store-texte-*.md`) – Muttersprachler-Prüfung empfohlen.
+- Einreichen zur App-Store-Prüfung (nach Ihrem Ja).
