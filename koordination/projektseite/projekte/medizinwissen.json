@@ -2,16 +2,16 @@
  "id": "medizinwissen",
  "name": "Medizin-Wissen",
  "bereich_id": "apps",
- "zustaendig": "Konto 2",
+ "zustaendig": "Konto 1",
  "leitbild": "AMBOSS (Medizin- & Pflegewissen, Qbank)",
  "kurz": "Recallo (vorläufig): Foto vom eigenen Skript → Karteikarten und Prüfungsfragen mit Quelle; Lernen mit Wiederholung, Prüfungs-Fahrplan. Keine Diagnose.",
- "aktualisiert": "2026-12-15T04:15",
- "von": "1 App-Programmierung › Medizin-Wissen (Konto 2)",
+ "aktualisiert": "2026-12-17T01:10",
+ "von": "1 App-Programmierung › Medizin-Wissen (Konto 1)",
  "ampel": "gruen",
  "fortschritt": 55,
- "stand": "Design „Leicht · Klee“ v2.1 eingebaut, Prüflauf grün; Astra-Abstimmung Runde 1: Klee bleibt Platz 1, Astra-Elemente (Fundklammer, Umschalter, Gezielt üben) werden eingebaut.",
- "stand_datum": "2026-12-15",
- "naechstes": "Astra-Elemente einbauen → Prüflauf → Astra-Runde 2; TestFlight nach App-Eintrag.",
+ "stand": "Konto 1 übernimmt (17.12.). Design „Leicht · Klee“ v2.2 mit Astra-Elementen eingebaut, Prüflauf grün. Astra-Runde 2 eingetragen (Astra hat gerade kein Guthaben, Claude prüft bis dahin allein).",
+ "stand_datum": "2026-12-17",
+ "naechstes": "Claude-Blindtest v2.2 (Runde 2) → Verbesserungen einbauen → Prüflauf; TestFlight, sobald der App-Eintrag bei Apple da ist.",
  "niels_muss": "App-Eintrag „TintaTempo“ in App Store Connect anlegen (3 Minuten, Anleitung in der Frage).",
  "aufgaben": [
   {
@@ -449,15 +449,15 @@
   },
   {
    "titel": "Entwürfe + Astra-Abstimmung, Platz 1",
-   "datum": "2026-12-16",
-   "schaetzung": true,
-   "status": "offen"
+   "datum": "2026-12-15",
+   "schaetzung": false,
+   "status": "erledigt"
   },
   {
    "titel": "Bau erste Fassung (8 Sprachen)",
-   "datum": "2026-12-20",
-   "schaetzung": true,
-   "status": "offen"
+   "datum": "2026-12-15",
+   "schaetzung": false,
+   "status": "erledigt"
   },
   {
    "titel": "Testversion auf TestFlight",
@@ -590,5 +590,6 @@
   "icloud_abgleich": "nein – Abgleich über AMBOSS-Server",
   "webversion": "ja (Browser, synchron)",
   "folge": "Soll 2. Schritt: Webversion + Anmeldung mit Apple-ID + Abgleich über iCloud des Nutzers"
- }
+ },
+ "besitzer": "Konto 1"
 }
