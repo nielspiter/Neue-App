@@ -16,8 +16,8 @@
  },
  "zustaendig": "Konto 1 (Hauptarbeit ab 16.12. 11:00), Konto 2 unterstützt",
  "ampel": "gruen",
- "fortschritt": 82,
- "stand": "App im Design-Standard, drei Bildschirme nach Blindtest neu, Prüflauf grün. Testversion wartet auf den App-Eintrag bei Apple; Astra-Nachprüfung wartet auf Guthaben.",
+ "fortschritt": 85,
+ "stand": "Lucevia fertig zur Testversion: 8 Sprachen, Bibel in 8 Sprachen, Design und Marke, Store-Texte, Fotos, Begründung; Prüflauf grün. Es fehlt nur der App-Eintrag bei Apple für TestFlight.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut und vom Compiler bestätigt; Bibeltext in 6 Sprachen noch Englisch.",
  "naechstes": "TestFlight hochladen, sobald der App-Eintrag steht; neue Bildschirmfotos.",
@@ -607,6 +607,14 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Prüflauf grün + neue Bildschirmfotos",
+   "art": "Bildschirme",
+   "version": "1.0 (1)",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/bibel-leitbild/docs/screenshots",
+   "beschreibung": "Stelle wählen (auch große Schrift), Tag geschafft, Einstellungen; Lauf https://github.com/nielspiter/Neue-App/actions/runs/50114147474"
+  },
+  {
    "titel": "Prüflauf grün (Mängel behoben)",
    "art": "Bericht",
    "version": "1.0 (1)",
@@ -844,7 +852,7 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-17 16:40",
+ "aktualisiert": "2026-12-17 20:00",
  "von": "Konto 2 · Bibel & Glaube (Teil 2)",
  "besitzer": "Konto 1"
 }
