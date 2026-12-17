@@ -114,7 +114,7 @@ struct LichtView: View {
                 }
             }
             HStack(spacing: 10) {
-                HauptKnopf(titel: T("befund.alles"), aktiv: pruefung.befunde.contains(where: \.reparierbar)) { allesRichten() }
+                HauptKnopf(titel: T("befund.alles"), aktiv: pruefung.befunde.contains { $0.reparierbar && !$0.art.istFarbe }) { allesRichten() }
                 NebenKnopf(titel: T("befund.anderes"), aktion: onWaehlen)
                     .frame(maxWidth: 150)
             }
@@ -158,7 +158,12 @@ struct LichtView: View {
 
     /// Richtet das Foto: „Alles richten“ nimmt den Vorschlag, nach dem Probestreifen bleibt die gewählte Stufe.
     private func allesRichten(mitVorschlag: Bool = true) {
-        if mitVorschlag { pruefung.korrektur = Korrektur.vorschlag(fuer: pruefung.befunde) }
+        if mitVorschlag {
+            // Farbe bleibt, wie sie ist (oder wie im Probestreifen gewählt) – nie ungefragt.
+            var k = Korrektur.vorschlag(fuer: pruefung.befunde, mitFarbe: false)
+            k.waerme = pruefung.korrektur.waerme
+            pruefung.korrektur = k
+        }
         pruefung.richten()
         if let abzug = pruefung.abzug() { context.insert(abzug) }
         teilenURL = nil
@@ -195,7 +200,7 @@ struct LichtView: View {
                 ForEach(pruefung.befunde) { b in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Circle().fill(Farbe.marke(b.art)).frame(width: 10, height: 10)
-                        Text(BefundText.erledigt(b))
+                        Text(BefundText.ergebnis(b, korrektur: pruefung.korrektur))
                             .font(Schrift.text)
                             .foregroundStyle(Farbe.tinte)
                             .fixedSize(horizontal: false, vertical: true)

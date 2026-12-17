@@ -33,6 +33,7 @@
 "fertig.unscharf" = "Sfocata – non si salva, meglio rifarla.";
 "fertig.zuBlau" = "Dominante blu – riscaldata.";
 "fertig.zuWarm" = "Dominante gialla – raffreddata.";
+"fertig.farbeGelassen" = "%@ – lasciata così (questione di gusto, sceglila nella striscia di prova).";
 "paywall.b.archiv" = "Archivio prima/dopo";
 "paywall.b.befund" = "Controlli e correzioni";
 "paywall.b.befund.free" = "5 a settimana";

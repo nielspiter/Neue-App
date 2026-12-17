@@ -33,6 +33,7 @@
 "fertig.unscharf" = "Onscherp – niet te redden, beter opnieuw maken.";
 "fertig.zuBlau" = "Blauwzweem – warmer gemaakt.";
 "fertig.zuWarm" = "Geelzweem – koeler gemaakt.";
+"fertig.farbeGelassen" = "%@ – zo gelaten (smaakkwestie, kies het in de proefstrook).";
 "paywall.b.archiv" = "Archief met voor/na";
 "paywall.b.befund" = "Controles en correcties";
 "paywall.b.befund.free" = "5 per week";

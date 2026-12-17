@@ -33,6 +33,7 @@
 "fertig.unscharf" = "Unscharf – lässt sich nicht retten, besser neu aufnehmen.";
 "fertig.zuBlau" = "Blaustich – wärmer gestellt.";
 "fertig.zuWarm" = "Gelbstich – kühler gestellt.";
+"fertig.farbeGelassen" = "%@ – gelassen (Geschmackssache, im Probestreifen wählbar).";
 "paywall.b.archiv" = "Archiv mit Vorher/Nachher";
 "paywall.b.befund" = "Befunde und Reparaturen";
 "paywall.b.befund.free" = "5 pro Woche";

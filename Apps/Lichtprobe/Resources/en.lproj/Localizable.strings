@@ -33,6 +33,7 @@
 "fertig.unscharf" = "Blurred – can't be saved, better take it again.";
 "fertig.zuBlau" = "Blue cast – warmed up.";
 "fertig.zuWarm" = "Yellow cast – cooled down.";
+"fertig.farbeGelassen" = "%@ – left as is (a matter of taste, choose it in the test strip).";
 "paywall.b.archiv" = "Archive with before/after";
 "paywall.b.befund" = "Checks and fixes";
 "paywall.b.befund.free" = "5 per week";

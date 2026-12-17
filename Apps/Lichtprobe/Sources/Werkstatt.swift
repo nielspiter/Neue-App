@@ -64,6 +64,12 @@ enum BefundText {
     }
 
     /// Ergebnis-Zeile nach dem Richten, z. B. „Horizont 2,4° gekippt – gerade gerichtet.“
+    /// Zeile im Ergebnis: ehrlich „gelassen“, wenn ein Farbstich nicht gerichtet wurde.
+    static func ergebnis(_ b: Befund, korrektur: Korrektur) -> String {
+        if b.art.istFarbe && korrektur.waerme == 0 { return T("fertig.farbeGelassen", titel(b.art)) }
+        return erledigt(b)
+    }
+
     static func erledigt(_ b: Befund) -> String {
         switch b.art {
         case .horizont: return T("fertig.horizont", abs(b.wert).oneDecimal)
@@ -180,7 +186,7 @@ final class Pruefung {
         let m = Bildwerk.labor.messen(klein)
         messung = m
         befunde = BefundRegeln.befunde(aus: m)
-        korrektur = Korrektur.vorschlag(fuer: befunde)
+        korrektur = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
         gerichtet = nil
         zeit = .now
         arbeitet = false

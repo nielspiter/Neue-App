@@ -54,4 +54,13 @@ final class BefundTests: XCTestCase {
         XCTAssertEqual(streifen.map(\.belichtung), [0, 0.5, 1, 1.5, 2])
         XCTAssertEqual(streifen[2], k, "Mitte = Vorschlag")
     }
+
+    func testAllesRichtenLaesstFarbstich() {
+        let befunde = BefundRegeln.befunde(aus: m(0.23, horizont: 2.4, blau: 1.2))
+        let k = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
+        XCTAssertEqual(k.waerme, 0, "Farbstich nur auf Wunsch")
+        XCTAssertEqual(k.belichtung, 1.0)
+        XCTAssertTrue(BefundArt.zuBlau.istFarbe)
+        XCTAssertFalse(BefundArt.dunkel.istFarbe)
+    }
 }

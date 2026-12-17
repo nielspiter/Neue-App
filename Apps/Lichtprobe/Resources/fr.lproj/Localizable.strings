@@ -33,6 +33,7 @@
 "fertig.unscharf" = "Floue – impossible à sauver, mieux vaut la reprendre.";
 "fertig.zuBlau" = "Dominante bleue – réchauffée.";
 "fertig.zuWarm" = "Dominante jaune – refroidie.";
+"fertig.farbeGelassen" = "%@ – laissée telle quelle (question de goût, à choisir dans la bande d’essai).";
 "paywall.b.archiv" = "Archives avant/après";
 "paywall.b.befund" = "Constats et corrections";
 "paywall.b.befund.free" = "5 par semaine";

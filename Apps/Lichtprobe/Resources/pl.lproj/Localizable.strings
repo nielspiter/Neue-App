@@ -33,6 +33,7 @@
 "fertig.unscharf" = "Nieostre – nie do uratowania, lepiej zrobić ponownie.";
 "fertig.zuBlau" = "Niebieska dominanta – ocieplone.";
 "fertig.zuWarm" = "Żółta dominanta – ochłodzone.";
+"fertig.farbeGelassen" = "%@ – bez zmian (kwestia gustu, wybierz na pasku próbnym).";
 "paywall.b.archiv" = "Archiwum przed/po";
 "paywall.b.befund" = "Sprawdzenia i poprawki";
 "paywall.b.befund.free" = "5 na tydzień";

@@ -157,6 +157,10 @@ struct ProbestreifenView: View {
     private func berechnen(mitte: Double = 0) {
         guard let vorschau = pruefung.vorschau else { return }
         var basis = pruefung.korrektur
+        // Farbstich wird nicht vorab gerichtet: die Mitte des Streifens ist trotzdem der Vorschlag.
+        if art.istFarbe && basis.waerme == 0 {
+            basis.waerme = Korrektur.vorschlag(fuer: pruefung.befunde).waerme
+        }
         if mitte != 0 {
             switch art {
             case .horizont: basis.drehungGrad += mitte

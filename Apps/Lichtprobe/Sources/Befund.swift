@@ -21,6 +21,9 @@ struct Messung: Equatable, Sendable {
 
 enum BefundArt: String, CaseIterable, Codable, Sendable {
     case horizont, dunkel, hell, gesichtImSchatten, zuBlau, zuWarm, unscharf
+
+    /// Farbstich ist Geschmack: wird nie ungefragt gerichtet.
+    var istFarbe: Bool { self == .zuBlau || self == .zuWarm }
 }
 
 /// Ein Befund: was nicht stimmt, wie stark, und ob die App es reparieren kann.
@@ -81,9 +84,11 @@ struct Korrektur: Equatable, Codable, Sendable {
     var schatten: Double = 0        // 0…1 Aufhellen der Schatten
     var waerme: Double = 0          // Kelvin, positiv = wärmer
 
-    static func vorschlag(fuer befunde: [Befund]) -> Korrektur {
+    /// Vorschlag zu den Befunden. `mitFarbe: false` lässt den Farbstich unangetastet
+    /// („Alles richten“ ändert keinen Geschmack ungefragt; Farbe nur über den Probestreifen).
+    static func vorschlag(fuer befunde: [Befund], mitFarbe: Bool = true) -> Korrektur {
         var k = Korrektur()
-        for b in befunde {
+        for b in befunde where mitFarbe || !b.art.istFarbe {
             switch b.art {
             case .horizont: k.drehungGrad = -b.wert
             case .dunkel: k.belichtung = b.wert

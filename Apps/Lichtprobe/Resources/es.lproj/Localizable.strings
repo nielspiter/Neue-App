@@ -33,6 +33,7 @@
 "fertig.unscharf" = "Desenfocada – no tiene arreglo, mejor repetirla.";
 "fertig.zuBlau" = "Dominante azul – más cálida.";
 "fertig.zuWarm" = "Dominante amarilla – más fría.";
+"fertig.farbeGelassen" = "%@ – sin cambios (cuestión de gusto, elígelo en la tira de prueba).";
 "paywall.b.archiv" = "Archivo con antes/después";
 "paywall.b.befund" = "Revisiones y correcciones";
 "paywall.b.befund.free" = "5 por semana";
