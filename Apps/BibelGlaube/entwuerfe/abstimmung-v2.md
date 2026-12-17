@@ -22,3 +22,5 @@ nur feine Linien. Restrisiko Struktur: 5 Plätze wie YouVersion → 4 Plätze em
 Querschnitt: Nebentexte ≥ 13 pt (umgesetzt: keine `.caption` mehr), Gold/Orange als zweiter Akzent streichen (nur Serie/Markierfarbe),
 gewähltes Buch indigo statt schwarz, Beispielzahlen einheitlich. Volltext `v2/urteil-claude-v2.md`.
 Weiter: Astra-Urteil `docs/qualitaet/gegenlesen/frage-design-bibel-2.md` (cznay1) abwarten, abweichende Bildschirme Runde 2, dann bauen.
+
+**Endgültig 17.12. (Steuerung 01:10: Astra ohne Guthaben, Claude entscheidet allein):** Die vorläufig gebauten Sieger des Claude-Blindtests v2 gelten als Platz 1 (Heute: offenes Tagesblatt, Pläne: Kalender je Plan, Tag geschafft: fünfte Pfeife). Astra-Urteil wird nachgeholt, falls wieder Guthaben da ist.
