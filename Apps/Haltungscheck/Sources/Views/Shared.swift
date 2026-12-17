@@ -38,11 +38,15 @@ struct PoseOverlayImage: View {
                         }
                         .stroke(theme.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                         .shadow(color: .black.opacity(0.4), radius: 2)
-                        ForEach(results) { result in
-                            if let anchor = pose.anchor(for: result.joint) {
-                                label(result)
-                                    .position(x: anchor.x * size.width + 34, y: anchor.y * size.height - 18)
-                            }
+                        let marks: [(result: AngleResult, spot: CGPoint)] = results.compactMap { (result: AngleResult) -> (result: AngleResult, spot: CGPoint)? in
+                            guard let anchor = pose.anchor(for: result.joint) else { return nil }
+                            return (result: result, spot: CGPoint(x: CGFloat(anchor.x) * size.width + 34, y: CGFloat(anchor.y) * size.height - 18))
+                        }
+                        // Marken nahe beieinander liegender Gelenke (z. B. Hüfte und Knie) nicht übereinander (Foto `7d`).
+                        let spots = AngleLabelLayout.spread(marks.map { $0.spot }, bounds: size)
+                        ForEach(Array(marks.enumerated()), id: \.offset) { index, mark in
+                            label(mark.result)
+                                .position(spots[index])
                         }
                         ForEach(Array([pose.shoulder, pose.elbow, pose.wrist, pose.hip, pose.knee, pose.ankle].compactMap { $0 }.enumerated()), id: \.offset) { _, point in
                             Circle()
@@ -72,6 +76,26 @@ struct PoseOverlayImage: View {
         .padding(.horizontal, 7)
         .padding(.vertical, 4)
         .background(.black.opacity(0.62), in: Capsule())
+    }
+}
+
+/// Verteilt Winkel-Marken im Bild so, dass sie sich nicht überdecken: Eine Marke, die einer schon gesetzten zu nahe
+/// kommt, rutscht um eine Zeile nach unten (bzw. nach oben, wenn unten kein Platz ist). Reine Rechnung, testbar.
+enum AngleLabelLayout {
+    static func spread(_ points: [CGPoint], bounds: CGSize, labelWidth: CGFloat = 72, lineHeight: CGFloat = 26) -> [CGPoint] {
+        var placed: [CGPoint] = []
+        for point in points {
+            var spot = point
+            var step: CGFloat = lineHeight
+            var tries = 0
+            while tries < 8, placed.contains(where: { abs($0.x - spot.x) < labelWidth && abs($0.y - spot.y) < lineHeight }) {
+                if spot.y + step > bounds.height - lineHeight / 2 { step = -lineHeight }
+                spot.y += step
+                tries += 1
+            }
+            placed.append(spot)
+        }
+        return placed
     }
 }
 
@@ -380,13 +404,17 @@ struct PoseSketch: View {
 struct DepthLine: View {
     @Environment(\.theme) private var theme
     let depth: TechniqueMath.Depth
+    /// Im Video-Bericht: „Tiefe im Standbild“ und der Wert als Schätzung („geschätzt erreicht“), Freigabe-Befund A12.
+    var fromVideo = false
 
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: symbol).font(.title3).foregroundStyle(color)
-            Text(T("depth.title")).font(Brand.font(.headline))
+            Text(fromVideo ? T("depth.title.video") : T("depth.title")).font(Brand.font(.headline))
             Spacer()
-            Text(T("depth.\(depth.rawValue)")).font(Brand.heading(.headline)).foregroundStyle(color)
+            Text(fromVideo ? T("depth.video.\(depth.rawValue)") : T("depth.\(depth.rawValue)"))
+                .font(Brand.heading(.headline)).foregroundStyle(color)
+                .multilineTextAlignment(.trailing)
         }
         .padding(14)
         .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))

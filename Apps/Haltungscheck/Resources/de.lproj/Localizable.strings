@@ -362,6 +362,10 @@
 "depth.yes" = "erreicht";
 "depth.almost" = "knapp";
 "depth.no" = "nicht erreicht";
+"depth.title.video" = "Tiefe im Standbild";
+"depth.video.yes" = "geschätzt erreicht";
+"depth.video.almost" = "geschätzt knapp";
+"depth.video.no" = "geschätzt nicht erreicht";
 "picker.record" = "Video mit Selbstauslöser (12 s)";
 "export.date" = "Datum";
 "export.exercise" = "Übung";

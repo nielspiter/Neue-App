@@ -25,7 +25,8 @@ struct ProfileScreen: View {
                 exportSection
                 safetySection
             }
-            .navigationTitle(T("tab.profile"))
+            // Heißt so wie der Weg dorthin („Ich → Einstellungen“), Freigabe vierte Runde.
+            .navigationTitle(T("me.settings"))
         }
     }
 

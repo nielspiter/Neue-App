@@ -111,6 +111,35 @@ struct VideoReportView: View {
         let reps = MotionRules.reps(output.samples.compactMap { $0.angles[key.joint] }, smallest: key.smallest)
         return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                // Kopf-Karte zuerst: Ergebnis, Vorbehalt und Grenze der Video-Prüfung ohne Scrollen sichtbar, über dem festen
+                // Knopf „Im Verlauf speichern“ (Freigabe-Befund A12, vierte Runde). Kein grünes Gesamturteil, keine Entwarnung.
+                Card {
+                    HStack(alignment: .top, spacing: 16) {
+                        FaultCountBadge(count: findings.count, size: 64)
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(findings.isEmpty ? T("video.head.noDeviation") : T("video.head.count", findings.count))
+                                .font(Brand.heading(.title3))
+                                .lineLimit(nil)
+                                .fixedSize(horizontal: false, vertical: true)
+                            ForEach(VideoHonesty.reportHeadNoteKeys(hasFindings: !findings.isEmpty), id: \.self) { key in
+                                Label(T(key), systemImage: key == "video.limits" ? "info.circle" : (key == "video.noDeviation" ? "eye" : "ruler"))
+                                    .font(Brand.font(key == "video.head.d" ? .caption : .footnote))
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            FlowLayout(spacing: 6) {
+                                InfoPill(T("video.frames", output.samples.count), systemImage: "square.stack.3d.down.right")
+                                if reps > 0 { InfoPill(T("video.reps", reps), systemImage: "repeat") }
+                            }
+                        }
+                    }
+                }
+                .padding(.top, 8)
+
+                if exercise == .squat, let depth = TechniqueMath.squatDepth(knee: output.keySample.angles[.knee]) {
+                    DepthLine(depth: depth, fromVideo: true)
+                }
+
                 PoseOverlayImage(image: output.keyImage, pose: output.keySample.pose, results: results)
                     .frame(maxWidth: .infinity, maxHeight: 380)
                     .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
@@ -118,11 +147,6 @@ struct VideoReportView: View {
                         InfoPill(T("video.keyframe", output.keySample.time.oneDecimal), systemImage: "film")
                             .padding(10)
                     }
-                    .padding(.top, 8)
-
-                if exercise == .squat, let depth = TechniqueMath.squatDepth(knee: output.keySample.angles[.knee]) {
-                    DepthLine(depth: depth)
-                }
 
                 if let startImage = output.startImage, let start = output.startSample {
                     HStack(alignment: .top, spacing: 12) {
@@ -137,15 +161,16 @@ struct VideoReportView: View {
                     }
                 }
 
-                Card {
-                    HStack(spacing: 16) {
-                        FaultCountBadge(count: findings.count, size: 72)
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(findings.isEmpty ? T("video.head.noDeviation") : T("video.head.count", findings.count)).font(Brand.heading(.title3))
-                            Text(T("video.head.d")).font(Brand.font(.footnote)).foregroundStyle(.secondary)
-                            FlowLayout(spacing: 6) {
-                                InfoPill(T("video.frames", output.samples.count), systemImage: "square.stack.3d.down.right")
-                                if reps > 0 { InfoPill(T("video.reps", reps), systemImage: "repeat") }
+                if !findings.isEmpty {
+                    SectionHeader(T("video.findings"), trailing: "\(findings.count)")
+                    ForEach(findings) { finding in
+                        Card {
+                            HStack(alignment: .top, spacing: 12) {
+                                Image(systemName: finding.status.symbol).foregroundStyle(finding.status.color).font(.title3)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(findingTitle(finding)).font(Brand.font(.headline))
+                                    Text(findingDetail(finding)).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
+                                }
                             }
                         }
                     }
@@ -167,36 +192,6 @@ struct VideoReportView: View {
                             }
                         }
                     }
-                }
-
-                if findings.isEmpty {
-                    Card {
-                        // Kein grünes Gesamturteil (Urteil Runde 1, Nr. 3), keine Entwarnung (Freigabe-Befund A12):
-                        // nur die Aussage zu den geschätzten Winkeln.
-                        Label(T("video.noDeviation"), systemImage: "eye")
-                            .font(Brand.font(.subheadline))
-                            .foregroundStyle(.secondary)
-                    }
-                } else {
-                    SectionHeader(T("video.findings"), trailing: "\(findings.count)")
-                    ForEach(findings) { finding in
-                        Card {
-                            HStack(alignment: .top, spacing: 12) {
-                                Image(systemName: finding.status.symbol).foregroundStyle(finding.status.color).font(.title3)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(findingTitle(finding)).font(Brand.font(.headline))
-                                    Text(findingDetail(finding)).font(Brand.font(.subheadline)).foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // Grenze der Video-Prüfung: immer sichtbar, mit und ohne Abweichung, auch ohne KI-Karte (A12).
-                Card {
-                    Label(T("video.limits"), systemImage: "info.circle")
-                        .font(Brand.font(.subheadline))
-                        .foregroundStyle(.secondary)
                 }
 
                 // Die Fehlerliste mit Merksätzen kommt von der KI und braucht ein Foto.

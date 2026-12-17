@@ -27,7 +27,7 @@ final class ExerciseLibraryTests: XCTestCase {
         XCTAssertEqual(ExerciseLibrary.search("kniebeuge").first?.id, "squat")
         XCTAssertTrue(ExerciseLibrary.search("bench").contains { $0.id == "bench_press" })
         XCTAssertTrue(ExerciseLibrary.search("rucken").contains { $0.id == "back_extension" }, "ohne Umlaut finden")
-        XCTAssertTrue(ExerciseLibrary.search("", muscle: .chest).allSatisfy { $0.muscles.contains(.chest) })
+        XCTAssertTrue(ExerciseLibrary.search("", muscle: .chest).allSatisfy { $0.primary == .chest }, "nur Hauptmuskel")
         XCTAssertTrue(ExerciseLibrary.search("", equipment: .machine).allSatisfy { $0.equipment == .machine })
         XCTAssertEqual(ExerciseLibrary.search("").count, ExerciseLibrary.all.count)
         XCTAssertTrue(ExerciseLibrary.search("xyz kein treffer").isEmpty)

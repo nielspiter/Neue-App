@@ -252,6 +252,13 @@ struct LiftDetailView: View {
             .background(Color(white: 0.08))
             .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
         }
+        if last.source == VideoHonesty.videoSource {
+            // Grenze der Video-Prüfung direkt unter dem Bild, vor den Winkeln (Freigabe vierte Runde, Foto `7d`).
+            Label(T("video.limits"), systemImage: "info.circle")
+                .font(Brand.font(.footnote))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
         ForEach(results) { result in
             Card {
                 AngleSpanScale(result: result)
@@ -292,9 +299,6 @@ struct LiftDetailView: View {
         }
         if last.source == VideoHonesty.videoSource {
             SmallChip(text: T("liftpage.tech.conf.video"), systemImage: "ruler", highlighted: false)
-            Label(T("video.limits"), systemImage: "info.circle")
-                .font(Brand.font(.footnote))
-                .foregroundStyle(.secondary)
         } else if let analysis {
             SmallChip(text: confidenceText(analysis.confidence), systemImage: "eye", highlighted: false)
         }

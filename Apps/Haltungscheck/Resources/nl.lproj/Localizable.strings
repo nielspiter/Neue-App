@@ -362,6 +362,10 @@
 "depth.yes" = "gehaald";
 "depth.almost" = "bijna";
 "depth.no" = "niet gehaald";
+"depth.title.video" = "Diepte in het stilstaande beeld";
+"depth.video.yes" = "geschat gehaald";
+"depth.video.almost" = "geschat bijna";
+"depth.video.no" = "geschat niet gehaald";
 "picker.record" = "Video met zelfontspanner (12 s)";
 "export.date" = "Datum";
 "export.exercise" = "Oefening";

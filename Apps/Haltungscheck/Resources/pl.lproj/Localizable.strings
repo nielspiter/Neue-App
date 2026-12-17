@@ -362,6 +362,10 @@
 "depth.yes" = "osiągnięta";
 "depth.almost" = "prawie";
 "depth.no" = "nieosiągnięta";
+"depth.title.video" = "Głębokość na klatce";
+"depth.video.yes" = "osiągnięta (szacunkowo)";
+"depth.video.almost" = "prawie (szacunkowo)";
+"depth.video.no" = "nieosiągnięta (szacunkowo)";
 "picker.record" = "Film z samowyzwalaczem (12 s)";
 "export.date" = "Data";
 "export.exercise" = "Ćwiczenie";

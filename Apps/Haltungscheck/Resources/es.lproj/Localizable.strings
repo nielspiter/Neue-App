@@ -362,6 +362,10 @@
 "depth.yes" = "alcanzada";
 "depth.almost" = "casi";
 "depth.no" = "no alcanzada";
+"depth.title.video" = "Profundidad en el fotograma";
+"depth.video.yes" = "alcanzada (estimado)";
+"depth.video.almost" = "casi (estimado)";
+"depth.video.no" = "no alcanzada (estimado)";
 "picker.record" = "Vídeo con temporizador (12 s)";
 "export.date" = "Fecha";
 "export.exercise" = "Ejercicio";

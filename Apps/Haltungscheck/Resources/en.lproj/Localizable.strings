@@ -362,6 +362,10 @@
 "depth.yes" = "reached";
 "depth.almost" = "almost";
 "depth.no" = "not reached";
+"depth.title.video" = "Depth in the still frame";
+"depth.video.yes" = "estimated reached";
+"depth.video.almost" = "estimated borderline";
+"depth.video.no" = "estimated not reached";
 "picker.record" = "Video with self-timer (12 s)";
 "export.date" = "Date";
 "export.exercise" = "Exercise";

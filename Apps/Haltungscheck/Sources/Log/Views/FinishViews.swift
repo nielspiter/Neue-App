@@ -29,7 +29,8 @@ struct FinishWorkoutSheet: View {
                         }
                     }
                 }
-                Section(T("finish.title")) {
+                // Ohne Abschnitts-Überschrift: „Titel“ steht nur einmal, als Platzhalter im Feld (Freigabe vierte Runde, Foto `8`).
+                Section {
                     TextField(T("finish.title"), text: $title)
                     TextField(T("finish.note"), text: $note, axis: .vertical).lineLimit(2...6)
                 }

@@ -84,11 +84,22 @@ final class VideoHonestyTests: XCTestCase {
         XCTAssertNotEqual(ExportFile.label(fault, fromVideo: true), T("fault.conf.high"))
     }
 
+    /// Vierte Runde, Foto `4h`: Vorbehalt und Grenze stehen in der Kopf-Karte ganz oben, nicht erst unter „Winkel“.
+    func testReportHeadCarriesCaveatAndLimits() {
+        let clean = VideoHonesty.reportHeadNoteKeys(hasFindings: false)
+        XCTAssertEqual(clean.first, "video.noDeviation", "ohne Abweichung zuerst „keine Bestätigung sauberer Technik“")
+        XCTAssertTrue(clean.contains("video.limits"))
+        let deviation = VideoHonesty.reportHeadNoteKeys(hasFindings: true)
+        XCTAssertTrue(deviation.contains("video.limits"), "Grenze auch mit Abweichung oben")
+        XCTAssertFalse(deviation.contains("video.noDeviation"))
+    }
+
     func testHonestVideoTextsInAllLanguages() throws {
         for code in ["de", "en", "es", "fr", "it", "nl", "pl", "pt"] {
             let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"), "fehlt: \(code).lproj")
             let bundle = try XCTUnwrap(Bundle(path: path))
-            for key in ["video.limits", "video.noDeviation", "video.head.noDeviation", "fault.conf.estimate", "faults.fixed.video"] {
+            for key in ["video.limits", "video.noDeviation", "video.head.noDeviation", "fault.conf.estimate", "faults.fixed.video",
+                        "depth.title.video", "depth.video.yes", "depth.video.almost", "depth.video.no"] {
                 let text = bundle.localizedString(forKey: key, value: "#fehlt#", table: nil)
                 XCTAssertNotEqual(text, "#fehlt#", "\(code): \(key)")
             }
@@ -98,5 +109,8 @@ final class VideoHonestyTests: XCTestCase {
         let de = try XCTUnwrap(Bundle(path: path))
         XCTAssertTrue(de.localizedString(forKey: "video.noDeviation", value: nil, table: nil).contains("keine Bestätigung"))
         XCTAssertTrue(de.localizedString(forKey: "video.limits", value: nil, table: nil).contains("runden Rücken"))
+        // Im Video-Bericht kein „Foto“, und die Tiefe ist eine Schätzung.
+        XCTAssertFalse(de.localizedString(forKey: "depth.title.video", value: nil, table: nil).contains("Foto"))
+        XCTAssertTrue(de.localizedString(forKey: "depth.video.yes", value: nil, table: nil).contains("geschätzt"))
     }
 }

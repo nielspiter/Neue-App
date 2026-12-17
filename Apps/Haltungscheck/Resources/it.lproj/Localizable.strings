@@ -362,6 +362,10 @@
 "depth.yes" = "raggiunta";
 "depth.almost" = "quasi";
 "depth.no" = "non raggiunta";
+"depth.title.video" = "Profondità nel fotogramma";
+"depth.video.yes" = "raggiunta (stima)";
+"depth.video.almost" = "quasi (stima)";
+"depth.video.no" = "non raggiunta (stima)";
 "picker.record" = "Video con autoscatto (12 s)";
 "export.date" = "Data";
 "export.exercise" = "Esercizio";

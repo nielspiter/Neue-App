@@ -38,6 +38,13 @@ enum VideoHonesty {
     /// Ob ein nicht mehr gesehener Fehler als „Behoben“ (grüner Haken) erscheinen darf. Aus dem Video nie.
     static func mayShowAsFixed(source: String) -> Bool { source != videoSource }
 
+    /// Sätze in der Kopf-Karte des Video-Berichts, in dieser Reihenfolge. Die Kopf-Karte steht ganz oben, vor dem Bild,
+    /// damit Vorbehalt und Grenze ohne Scrollen über dem festen Knopf „Im Verlauf speichern“ stehen
+    /// (Freigabe-Befund A12, vierte Runde, Foto `4h`). Ohne Abweichung zuerst der Satz „… keine Bestätigung sauberer Technik“.
+    static func reportHeadNoteKeys(hasFindings: Bool) -> [String] {
+        hasFindings ? ["video.head.d", "video.limits"] : ["video.noDeviation", "video.limits", "video.head.d"]
+    }
+
     /// Wie sicher ein Fehlerbild angezeigt wird.
     enum Certainty: Equatable {
         case sure

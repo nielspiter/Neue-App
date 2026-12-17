@@ -362,6 +362,10 @@
 "depth.yes" = "atteinte";
 "depth.almost" = "presque";
 "depth.no" = "non atteinte";
+"depth.title.video" = "Profondeur sur l’image fixe";
+"depth.video.yes" = "atteinte (estimation)";
+"depth.video.almost" = "presque (estimation)";
+"depth.video.no" = "non atteinte (estimation)";
 "picker.record" = "Vidéo avec retardateur (12 s)";
 "export.date" = "Date";
 "export.exercise" = "Exercice";

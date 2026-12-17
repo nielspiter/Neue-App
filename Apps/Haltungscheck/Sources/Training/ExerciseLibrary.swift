@@ -238,7 +238,8 @@ enum ExerciseLibrary {
     static func search(_ query: String, muscle: MuscleGroup? = nil, equipment: Equipment? = nil) -> [LibraryExercise] {
         let words = normalize(query).split(separator: " ").map(String.init)
         return all.filter { ex in
-            if let muscle, !ex.muscles.contains(muscle) { return false }
+            // Nur nach Hauptmuskel: „Brust“ zeigt keine Übung, die die Brust nur mitarbeiten lässt (Freigabe, Foto `7b`).
+            if let muscle, ex.primary != muscle { return false }
             if let equipment, ex.equipment != equipment { return false }
             guard !words.isEmpty else { return true }
             let hay = normalize(ex.de + " " + ex.en)

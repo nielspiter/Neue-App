@@ -93,7 +93,7 @@ enum LiftLibrary {
     static func filtered(own: [Lift], query: String, muscle: MuscleGroup?, equipment: Equipment?) -> [Lift] {
         let words = ExerciseLibrary.normalize(query).split(separator: " ").map(String.init)
         let ownMatches = own.filter { lift in
-            if let muscle, !lift.muscles.contains(muscle) { return false }
+            if let muscle, lift.muscle != muscle { return false }
             if let equipment, lift.equipment != equipment { return false }
             guard !words.isEmpty else { return true }
             let hay = ExerciseLibrary.normalize(lift.name)

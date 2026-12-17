@@ -33,23 +33,40 @@ enum ScreenshotSupport {
     /// mit einer geschätzten Abweichung, wie sie `VideoReportView` speichert. Nur einmal angelegt.
     static func addDemoVideoCheck(context: ModelContext) {
         let all = (try? context.fetch(FetchDescriptor<TechniqueCheck>())) ?? []
-        guard !all.contains(where: { $0.source == VideoHonesty.videoSource }) else { return }
-        let range = TechniqueMath.displayRange(118)
-        let fault = TechniqueFault(code: "angle_knee_high", title: T("video.finding.high", Joint.knee.title), severity: "medium",
-                                   bodyPart: "", why: T("video.finding.d", range.low, range.high, 50, 100), cue: "", drill: "",
-                                   confidence: VideoHonesty.estimateConfidence)
-        let analysis = TechniqueAnalysis(
-            usable: true, issue: "none", exercise: Exercise.squat.rawValue, view: "side", phase: "video",
-            confidence: VideoHonesty.estimateConfidence, summary: T("video.summary"),
-            angles: [AngleReading(joint: Joint.knee.rawValue, degrees: 118, comment: "")],
-            faults: [fault], strengths: [], mainCue: "", changeVsPrevious: "", painFlag: false, safetyNote: ""
-        )
-        let pose = DemoArt.pose(for: .squat)
-        let check = TechniqueCheck(exercise: Exercise.squat.rawValue, photo: DemoArt.image(pose: pose).jpegData(compressionQuality: 0.8),
-                                   analysis: analysis, pose: pose, poseAspect: DemoArt.aspect, hits: (2, 3))
-        check.source = VideoHonesty.videoSource
-        context.insert(check)
+        // Schon vorhanden (z. B. aus den Video-Beispieldaten von `seedIfRequested`): nichts doppelt anlegen.
+        guard !all.contains(where: { $0.source == VideoHonesty.videoSource && Calendar.current.isDateInToday($0.date) }) else { return }
+        context.insert(demoVideoCheck(.squat, date: .now, angles: [(.knee, 118)], hits: (2, 3)))
         try? context.save()
+    }
+
+    /// Beispiel-Aufnahme aus dem Video, so gespeichert wie in `VideoReportView.save`: Quelle „video“, Sicherheit „geschätzt“,
+    /// Abweichungen nur aus Winkeln außerhalb des Zielbereichs (wie `MotionRules.findings`).
+    static func demoVideoCheck(_ exercise: Exercise, date: Date, angles: [(Joint, Double)], hits: (inside: Int, total: Int)) -> TechniqueCheck {
+        var faults: [TechniqueFault] = []
+        for (joint, degrees) in angles {
+            guard let check = exercise.check(for: joint) else { continue }
+            let status = check.status(for: degrees)
+            guard status != .ok else { continue }
+            let above = degrees > check.target.upperBound
+            let range = TechniqueMath.displayRange(degrees)
+            faults.append(TechniqueFault(
+                code: "angle_\(joint.rawValue)_\(above ? "high" : "low")",
+                title: T(above ? "video.finding.high" : "video.finding.low", joint.title),
+                severity: status == .fix ? "medium" : "low", bodyPart: "",
+                why: T("video.finding.d", range.low, range.high, Int(check.target.lowerBound), Int(min(check.target.upperBound, 180))),
+                cue: "", drill: "", confidence: VideoHonesty.estimateConfidence))
+        }
+        let analysis = TechniqueAnalysis(
+            usable: true, issue: "none", exercise: exercise.rawValue, view: "side", phase: "video",
+            confidence: VideoHonesty.estimateConfidence, summary: T("video.summary"),
+            angles: angles.map { AngleReading(joint: $0.0.rawValue, degrees: $0.1, comment: "") },
+            faults: faults, strengths: [], mainCue: "", changeVsPrevious: "", painFlag: false, safetyNote: ""
+        )
+        let pose = DemoArt.pose(for: exercise)
+        let check = TechniqueCheck(date: date, exercise: exercise.rawValue, photo: DemoArt.image(pose: pose).jpegData(compressionQuality: 0.8),
+                                   analysis: analysis, pose: pose, poseAspect: DemoArt.aspect, hits: hits)
+        check.source = VideoHonesty.videoSource
+        return check
     }
 
     /// `freshPlan`: Plan-Seite direkt nach dem Fragebogen, der Plan beginnt heute (sonst vor knapp zwei Wochen).
@@ -70,29 +87,54 @@ enum ScreenshotSupport {
             now: start
         )
 
-        let entries: [(exercise: Exercise, days: Int, faults: [(String, String)], inside: Int, total: Int)] = [
-            (.squat, -12, [("knees_cave_in", "high"), ("heels_lift", "medium"), ("not_deep_enough", "low")], 1, 3),
-            (.squat, -6, [("knees_cave_in", "medium"), ("heels_lift", "low")], 2, 3),
-            (.squat, -1, [("knees_cave_in", "low")], 3, 3),
-            (.pushup, -11, [("hips_sag", "high"), ("elbows_flare", "medium")], 1, 2),
-            (.pushup, -3, [("elbows_flare", "medium")], 2, 2),
-            (.plank, -8, [("head_drops", "low")], 2, 2)
-        ]
-        for entry in entries {
-            let analysis = DemoData.analysis(exercise: entry.exercise, faults: entry.faults)
-            let date = calendar.date(byAdding: .day, value: entry.days, to: .now) ?? .now
-            let pose = DemoArt.pose(for: entry.exercise)
-            let photo = DemoArt.image(pose: pose).jpegData(compressionQuality: 0.8)
-            context.insert(TechniqueCheck(date: date, exercise: entry.exercise.rawValue, photo: photo, analysis: analysis,
-                                          pose: pose, poseAspect: DemoArt.aspect, hits: (entry.inside, entry.total)))
-        }
-        let drillDays: [(Int, String, String)] = [
-            (-12, "squat", "knees_cave_in"), (-11, "squat", "heels_lift"), (-10, "pushup", "hips_sag"),
-            (-9, "squat", "knees_cave_in"), (-7, "pushup", "hips_sag"), (-5, "squat", "knees_cave_in"),
-            (-4, "pushup", "elbows_flare"), (-2, "squat", "knees_cave_in"), (0, "pushup", "elbows_flare")
-        ]
-        for (day, exercise, code) in drillDays {
-            context.insert(DrillLog(date: calendar.date(byAdding: .day, value: day, to: .now) ?? .now, exercise: exercise, faultCode: code))
+        // Version 1.0 ohne KI-Foto-Prüfung (`Features`): Beispieldaten nur aus dem Video, damit kein Belegfoto eine
+        // Foto-Prüfung oder „Sicher gesehen“ zeigt (Freigabe-Befunde V1 und Nr. 37, vierte Runde).
+        if !Features.aiPhotoCheck {
+            let videoEntries: [(exercise: Exercise, days: Int, angles: [(Joint, Double)], inside: Int, total: Int)] = [
+                (.squat, -12, [(.knee, 118), (.hip, 96), (.trunkLean, 58)], 1, 3),
+                (.squat, -6, [(.knee, 108), (.hip, 88), (.trunkLean, 44)], 2, 3),
+                (.squat, -1, [(.knee, 86), (.hip, 80), (.trunkLean, 35)], 3, 3),
+                (.pushup, -11, [(.elbow, 118), (.bodyLine, 150)], 0, 2),
+                (.pushup, -3, [(.elbow, 112), (.bodyLine, 172)], 1, 2),
+                (.plank, -8, [(.bodyLine, 158), (.shoulder, 90)], 1, 2)
+            ]
+            for entry in videoEntries {
+                let date = calendar.date(byAdding: .day, value: entry.days, to: .now) ?? .now
+                context.insert(demoVideoCheck(entry.exercise, date: date, angles: entry.angles, hits: (entry.inside, entry.total)))
+            }
+            let videoDrills: [(Int, String, String)] = [
+                (-12, "squat", "angle_knee_high"), (-10, "pushup", "angle_elbow_high"), (-9, "squat", "angle_knee_high"),
+                (-7, "pushup", "angle_body_line_low"), (-5, "squat", "angle_knee_high"), (-4, "pushup", "angle_elbow_high"),
+                (0, "pushup", "angle_elbow_high")
+            ]
+            for (day, exercise, code) in videoDrills {
+                context.insert(DrillLog(date: calendar.date(byAdding: .day, value: day, to: .now) ?? .now, exercise: exercise, faultCode: code))
+            }
+        } else {
+            let entries: [(exercise: Exercise, days: Int, faults: [(String, String)], inside: Int, total: Int)] = [
+                (.squat, -12, [("knees_cave_in", "high"), ("heels_lift", "medium"), ("not_deep_enough", "low")], 1, 3),
+                (.squat, -6, [("knees_cave_in", "medium"), ("heels_lift", "low")], 2, 3),
+                (.squat, -1, [("knees_cave_in", "low")], 3, 3),
+                (.pushup, -11, [("hips_sag", "high"), ("elbows_flare", "medium")], 1, 2),
+                (.pushup, -3, [("elbows_flare", "medium")], 2, 2),
+                (.plank, -8, [("head_drops", "low")], 2, 2)
+            ]
+            for entry in entries {
+                let analysis = DemoData.analysis(exercise: entry.exercise, faults: entry.faults)
+                let date = calendar.date(byAdding: .day, value: entry.days, to: .now) ?? .now
+                let pose = DemoArt.pose(for: entry.exercise)
+                let photo = DemoArt.image(pose: pose).jpegData(compressionQuality: 0.8)
+                context.insert(TechniqueCheck(date: date, exercise: entry.exercise.rawValue, photo: photo, analysis: analysis,
+                                              pose: pose, poseAspect: DemoArt.aspect, hits: (entry.inside, entry.total)))
+            }
+            let drillDays: [(Int, String, String)] = [
+                (-12, "squat", "knees_cave_in"), (-11, "squat", "heels_lift"), (-10, "pushup", "hips_sag"),
+                (-9, "squat", "knees_cave_in"), (-7, "pushup", "hips_sag"), (-5, "squat", "knees_cave_in"),
+                (-4, "pushup", "elbows_flare"), (-2, "squat", "knees_cave_in"), (0, "pushup", "elbows_flare")
+            ]
+            for (day, exercise, code) in drillDays {
+                context.insert(DrillLog(date: calendar.date(byAdding: .day, value: day, to: .now) ?? .now, exercise: exercise, faultCode: code))
+            }
         }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)

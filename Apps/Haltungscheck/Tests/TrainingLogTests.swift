@@ -392,7 +392,7 @@ final class TrainingLogTests: XCTestCase {
 
         // Muskel und Gerät zusammen.
         let chestBarbell = LiftLibrary.filtered(own: own, query: "", muscle: .chest, equipment: .barbell)
-        XCTAssertTrue(chestBarbell.allSatisfy { $0.equipment == .barbell && $0.muscles.contains(.chest) })
+        XCTAssertTrue(chestBarbell.allSatisfy { $0.equipment == .barbell && $0.muscle == .chest }, "nur Hauptmuskel")
         XCTAssertTrue(chestBarbell.contains { $0.id == "bench_press" })
         XCTAssertFalse(chestBarbell.contains { $0.id == "push_up" })
         XCTAssertFalse(chestBarbell.contains { $0.id == "squat" })
