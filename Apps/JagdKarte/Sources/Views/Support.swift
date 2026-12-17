@@ -148,10 +148,13 @@ struct FacilityPin: View {
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(color)
             }
+            // Runde 5, Nr. 1: Name frei auf der Karte (wie eine gedruckte Karte), heller Schein statt grauem Schildchen.
             Text(facility.name)
                 .font(.caption2.weight(.bold))
-                .padding(.horizontal, 4)
-                .background(Color(uiColor: .systemBackground).opacity(0.8), in: Capsule())
+                .foregroundStyle(.primary)
+                .shadow(color: Color(uiColor: .systemBackground), radius: 0, x: 0.8, y: 0.8)
+                .shadow(color: Color(uiColor: .systemBackground), radius: 0, x: -0.8, y: -0.8)
+                .shadow(color: Color(uiColor: .systemBackground).opacity(0.9), radius: 2)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(facility.name), \(facility.kind.title)\(facility.kind.isSeat ? ", " + fit.title : "")")

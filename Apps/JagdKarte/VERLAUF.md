@@ -59,3 +59,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 17.12.2026 ~15:00 · Konto 1 (Besitzer) · Plan Runde 5 Nr. 1 (Teil) · Karte: Vorgabe Standard mit gedämpften Farben statt Hybrid (Satellit bleibt wählbar).
 - 17.12.2026 ~16:00 · Konto 1 (Besitzer) · Plan Runde 5 Nr. 2 · Plus-Menü als kompakte Liste mit 4 gleichwertigen Zeilen (Abschuss mit Akzent-Kreis), Blatt 400 pt hoch.
 - 17.12.2026 ~17:00 · Konto 1 (Besitzer) · Plan Runde 5 Nr. 4 · Ansitz: „heute“ nur noch in der Tagwahl (Titel „Ansitz“, „Bester Sitz“, „Weitere Sitze“), 8 Sprachen.
+- 17.12.2026 ~18:00 · Konto 1 (Besitzer) · Plan Runde 5 Nr. 1 (Rest) · Karte: Sitz-Namen frei mit hellem Schein statt grauer Schildchen. Runde 5 damit umgesetzt (nicht kompiliert).
