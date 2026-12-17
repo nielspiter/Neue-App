@@ -1,4 +1,10 @@
 # Aufträge der Steuerung an alle Chats (beide Konten)
+## 2026-12-17 01:10 Wien · Neustart nachgeholt (0 Projektsteuerung)
+- 20 App-Wecker eingeschaltet und mit Neustart-Auftrag angestoßen (Fangbuch: Anstoß vom Inhaber abgelehnt, läuft über seinen normalen Stundenwecker).
+- 23 neue Apps: je ein Konto-1-Chat „1 App-Programmierung › <App>“ gestartet, jeder legt eigenen Stundenwecker an und ist `besitzer`.
+- Milchglas: Nachfolger-Chat „1 Milchglas (Nachfolger 17.12.)“. Apotheke-Prüfwecker wieder an (täglich 08:05 Wien).
+- Astra: OpenAI-Guthaben erschöpft (siehe HUERDEN.md) – Claude entwirft allein weiter.
+
 
 Jeder Chat liest diese Datei zu Beginn jeder Runde (git fetch origin claude/project-thread-cznay1; git show FETCH_HEAD:koordination/auftraege.md)
 und setzt alle Aufträge um, die ihn betreffen. Neueste oben. Erledigt melden: eine Zeile in koordination/meldungen/an-steuerung.md.
