@@ -144,6 +144,9 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   49961444403 grün; danach Fehler aus dem v6-Nachbau behoben (nicht kompiliert). **Blindtest Runde 3 nicht bestanden (7/10, „KI“)** – Plan Runde 4 in
   `entwuerfe/v6/blindtest.md` (Abschuss und Ich im Aufbau neu, Plus leiser, Windscheibe mit Himmelsrichtungen).
 
+- 17.12. ~07:30 Wien (Konto 1): Runde 4 begonnen – Wind-Scheibe mit N/O/S/W (Nr. 4), Abschuss: Stück in einem Schritt (`GameName.choices`, Nr. 1 Teil);
+  **Prüflauf 49985763717 (89a36884) vollständig grün**. Offen Runde 4: Abschuss-Zusammenfassung Zeit/Sitz/Jagdart, Ich neu (Revier-Minikarte), Plus leiser, Kleinfehler.
+
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
    der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
