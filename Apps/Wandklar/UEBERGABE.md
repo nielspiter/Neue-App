@@ -9,7 +9,8 @@ Startauftrag `koordination/start/wandklar.md` auf `cznay1`). Startsatz für eine
 - Bildschirmfotos endlich da (6. Versuch, `docs/screenshots/Wandklar-*.jpg`, 17.12. 07:23 UTC).
 - Blindtest Claude-Unter-Agent: (a) ja, (b) **KI-Standard** (nicht bestanden), (c) nein. Einzelheiten und Umsetzung: `entwuerfe/abstimmung.md`.
 - Sofort behoben: Stufen-Schild abgeschnitten, enge rechte Spalte der Stellen-Zeilen, zu viel Text oben im Befund. Push ohne `[skip ci]` = Prüflauf.
-- Nächste Schritte: Astra-Blindtest mit denselben Bildern einreihen; eigene Handschrift ausbauen (Kreidekreis als Illustration auf Zustimmung/
+- Testversion 4 auf TestFlight (Lauf 50017664673, 2. Versuch). Astra-Blindtest eingereiht, wartet auf OpenAI-Guthaben (Frage astra-guthaben-1512).
+- Nächste Schritte: eigene Handschrift ausbauen (Kreidekreis als Illustration auf Zustimmung/
   leeren Zuständen, statt Symbol-Kacheln); Kern-Wünsche (Zustimmungsseite, Knopffarbe, Mittelknopf) an die Steuerung.
 
 ## Stand 16.12.2026 ca. 13:15 Wien (Konto 1, Besitzer)

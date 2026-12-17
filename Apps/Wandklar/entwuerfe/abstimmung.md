@@ -86,3 +86,5 @@ statt enger rechter Spalte, Befund-Beschreibung und Merkmal in den Block „Was 
 Abgelehnt: „falscher App-Name Murento“ (Murento ist der neue Name). Offen, nur im Kern lösbar: Zustimmungsseite, blauer Kern-Knopf vs. schwarze
 App-Knöpfe, „+“-Mittelknopf und seine Beschriftung (Kern-Wunsch). Offen in der App: eigene Handschrift (Kreidekreis-Illustrationen statt
 Symbol-Kacheln), Kontrast hellgrauer Texte, Silbentrennung „Außen-wandecke“. Astra-Blindtest steht aus.
+
+Astra-Blindtest 17.12.: eingereiht (`frage-design-murento-blind-1` in anfrage.txt auf cznay1), Lauf 50039268917 ohne Ergebnis – OpenAI-Guthaben leer (bekannte Frage astra-guthaben-1512). Zeile bleibt offen und läuft, sobald wieder Guthaben da ist.
