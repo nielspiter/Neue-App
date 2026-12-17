@@ -1,5 +1,13 @@
 # Übergabe GainPlate (Kalorama)
 
+**Stand 17.12.2026 12:15 Wien** · Besitzer Konto 1 · Zweig `claude/gp-0356-auswahl` · neueste Testversion **207** (TestFlight).
+- Seit 143: Design-Prüfung nach DESIGN_STANDARD (Claude-Blindtest), GP-0360 Foto-Knopf Kobalt / Fortschritt-Diagramm beschriftet / Datum einzeilig,
+  GP-0361 Auswahl-Felder hell-kobalt, GP-0362 App-Symbol „Panorama-K“ (marke/), Datenschutzseite: Health-Absatz, Name Kalorama, kein Pauschalsatz.
+- Blockiert: Astra (OpenAI-Guthaben leer, 2× geprüft) → Design- und Symbol-Prüfung durch Astra nachholen (tools/astra-anfrage.txt, gp-astra.yml).
+- Offen beim Inhaber: Rückmeldung zu Testversion 207; Name/Anschrift auf der Datenschutzseite; Einreichen (Frage erst nach Freigaberegel).
+- Nächste eigene Schritte: TMview-Markenprüfung „Kalorama“ (Klassen 9/42/44), Store-Bildschirmfotos je Sprache, Muttersprachler-Lesung STORE_SPRACHEN.md.
+- Mac-Warteschlange: wartende Jobs werden nach ca. 30–40 Min. abgebrochen → `rerun` nutzen.
+
 Stand: 14.12.2026 ca. 14:10 Wien · Chat „1 App-Programmierung › GainPlate (Kalorama)“ (Konto 1) · Arbeitszweig `claude/gp-0356-auswahl`
 Leitbild: Cal AI. Regeln: koordination/SOLL.md (Nachtrag 14:00 „Alles auf Auto“), koordination/entscheidungen/gainplate.md (cznay1).
 
