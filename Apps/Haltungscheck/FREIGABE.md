@@ -321,3 +321,6 @@ Nicht geändert (Swift bzw. App-Texte, Sache des App-Strangs): Blocker a1 bis a4
 - Nächste Treffer: **FITFOLIO** (US-Marke, Arbeitshefte zu Fitness/Ernährung, https://trademarks.justia.com/975/04/fitfolio-97504570.html) – anderes Wort, andere Ware;
   **Setio** (Trainings-Tagebuch im App Store, Sätze + Pausen-Uhr, https://apps.apple.com/app/setio/id6760195855) – ähnlicher Klang im selben Feld, Verwechslungsgefahr gering bis mittel.
 - Offen vor dem Einreichen: EUIPO/DPMA-Suche (Klassen 9, 41, 42), App-Store-Namensreservierung in App Store Connect (Inhaber), Domain.
+
+## Nachtrag 17.12.2026 18:20 Wien (nach Prüflauf 50075884267 grün, 95 Tests; Fotos f29ac611; TestFlight 11 = 50103049794)
+- A12 auf `4h-video-ohne-abweichung` jetzt sichtbar auf dem ersten Bildschirm, über dem Speichern-Knopf: „… das ist keine Bestätigung sauberer Technik“ und der Grenzen-Satz; Tiefe als „Tiefe im Standbild · geschätzt erreicht“. (a)-Punkte 1–4 der 4. Runde damit im Code und auf dem Foto erledigt; offene Punkte (b)/(c) unverändert.
