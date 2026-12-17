@@ -16,8 +16,8 @@
  "zustaendig": "Konto 1 (Besitzer seit 16.12. 11:00 Wien)",
  "ampel": "gelb",
  "fortschritt": 72,
- "stand": "Testversion 3 auf TestFlight: neuer Name Murento, helles Design (Weiß, Himmelblau, iPhone-Schrift), neues Symbol (Kreidekreis). Offen: Blindtest nach Design-Standard, Store-Texte, Du/Sie.",
- "stand_datum": "2026-12-15",
+ "stand": "Testversion 4 auf TestFlight (Blindtest-Korrekturen). Blindtest Claude: leicht ja, eigenständig ja, aber „KI-Standard“ – Astra-Blindtest eingereiht.",
+ "stand_datum": "2026-12-17",
  "naechstes": "Blindtest + Astra-Abstimmung nach Design-Standard, Store-Texte Murento, Rückmeldung zur Testversion.",
  "niels_muss": "Nichts. Wenn Sie wollen: Grunddesign und Varianten auf der Entwurfsseite ansehen und anders wählen.",
  "meilensteine": [
@@ -676,6 +676,10 @@
   "Ehrliche Bezahlseite: kein Wochenabo, 3 Einschätzungen frei"
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-17",
+   "text": "Bildschirmfotos, Blindtest Claude, Korrekturen, Testversion 4 auf TestFlight, Astra-Blindtest eingereiht"
+  },
   "14.12. Konto 2 übernimmt; neue Entwürfe, blinde Gegenprobe bestanden, Astra läuft",
   {
    "datum": "2026-12-14",
