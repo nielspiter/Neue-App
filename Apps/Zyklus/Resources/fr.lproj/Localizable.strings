@@ -56,7 +56,6 @@
 "paused.title" = "Félicitations !";
 "paused.body" = "Tu as noté un test de grossesse positif. La prévision est en pause. Nous avons une app à part pour ta grossesse.";
 "paused.resume" = "Reprendre la prévision";
-"tile.symptoms.none" = "Rien encore aujourd’hui";
 "tile.phase" = "Phase du jour";
 "tile.phase.none" = "Aucunes règles notées pour l’instant";
 "tile.reminder" = "Rappel";
@@ -183,7 +182,7 @@
 "csv.note" = "Note";
 "me.goal" = "Mon objectif";
 "me.cycle" = "Cycle";
-"me.showFertile" = "Afficher les jours fertiles (estimés)";
+"me.showFertile" = "Afficher les jours fertiles";
 "me.reminders" = "Rappels";
 "me.reminders.footer" = "Les rappels fonctionnent uniquement sur cet iPhone.";
 "me.rem.period" = "Règles dans 2 jours";
@@ -231,12 +230,15 @@
 "today.reason.usual" = "Calculé avec ton indication : cycle de %d jours.";
 "today.ribbon.next" = "vers le %@";
 "today.entries" = "Dernières saisies";
+"today.entries.none" = "Aujourd’hui · rien de noté";
+"legend.fertile.plain" = "Jours fertiles";
+"legend.ovulation.plain" = "Ovulation";
 "cal.upcoming" = "À venir · estimé";
 "cal.upcoming.none" = "Dès que tu auras noté des règles, tu verras ici ce qui vient ensuite.";
 "hist.varying.note" = "Des écarts de plus de 7 jours sont fréquents, par exemple à cause du stress ou des voyages. Ta gynécologue peut répondre à tes questions.";
 "hist.tally.none" = "Rien de noté avant les règles pour l’instant.";
 "me.report" = "Rapport";
-"today.duration" = "Durée env. %d jours";
+"today.duration" = "Durée moyenne %d jours";
 "today.reason.none" = "Dès qu’un cycle sera terminé, l’app calculera avec tes propres saisies.";
 "today.reason.few" = "Encore peu de cycles : l’estimation s’affine à chaque cycle.";
 "today.start.done" = "Règles notées à partir d’aujourd’hui.";
@@ -287,9 +289,9 @@
 "me.about" = "À propos";
 "me.privacy.short" = "Pas de compte, pas de cloud : tes saisies se trouvent sur cet iPhone et dans ta propre sauvegarde de l’appareil.";
 "today.startLead" = "Début prévu";
-"today.inAbout" = "dans env. %d jours";
-"today.rel.today" = "sans doute aujourd’hui";
-"today.rel.tomorrow" = "sans doute demain";
+"today.inAbout" = "dans %d jours";
+"today.rel.today" = "aujourd’hui";
+"today.rel.tomorrow" = "demain";
 "today.expectedWas" = "Prévu : %@";
 "today.fertileWindow" = "Fenêtre fertile estimée : %@";
 "today.reason.irregular" = "Tes cycles varient de plus de 7 jours, l’intervalle est donc plus large.";
@@ -299,7 +301,7 @@
 "entry.discard" = "Abandonner";
 "entry.keepEditing" = "Continuer";
 "cal.upcoming.start" = "Début des règles";
-"cal.upcoming.fertile" = "Fenêtre fertile estimée";
+"cal.upcoming.fertile" = "Fenêtre fertile";
 "hist.cycles" = "Cycles";
 "hist.cycles.legend" = "jours";
 "hist.cycles.oneOnly" = "À partir du deuxième cycle, tu pourras comparer les durées.";
@@ -313,7 +315,6 @@
 "hist.gap" = "Inhabituellement long – des règles n’ont peut-être pas été notées ici.";
 "hist.bar.a11y" = "Cycle du %1$@ : %2$d jours, règles %3$d jours";
 "hist.bar.a11y.running" = "Cycle en cours depuis le %1$@ : %2$d jours pour l’instant, règles %3$d jours, pas encore compté";
-"arc.day" = "Jour";
 "arc.of" = "sur env. %d";
 "arc.fertile" = "fertile";
 "arc.ovulation" = "ovulation";

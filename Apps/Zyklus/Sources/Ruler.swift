@@ -127,7 +127,7 @@ extension CycleMath {
 }
 
 /// Texte der Vorausschau auf „Heute“ aus einer Datenquelle (`Forecast`): Zeitraum zuerst („Beginn voraussichtlich“ +
-/// „18.–20. Dez.“), die Tage bis dahin kleiner („in etwa 4 Tagen“), dann Dauer und – im Kinderwunsch oder während des
+/// „18.–20. Dez.“), die Tage bis dahin kleiner („in 4 Tagen“), dann Dauer und – im Kinderwunsch oder während des
 /// Fensters – „Geschätztes fruchtbares Fenster: 2.–7. Dez.“ (immer das laufende oder nächste, nie „vorbei“).
 struct ForecastText {
     var lead: String?
@@ -159,7 +159,7 @@ struct ForecastText {
         }
     }
 
-    /// „voraussichtlich heute“, „voraussichtlich morgen“, „in etwa 4 Tagen“.
+    /// „heute“, „morgen“, „in 4 Tagen“ (das „voraussichtlich“ steht schon in der Zeile darüber).
     static func relative(_ days: Int) -> String {
         switch days {
         case ...0: return T("today.rel.today")

@@ -56,7 +56,6 @@
 "paused.title" = "Congratulazioni!";
 "paused.body" = "Hai registrato un test di gravidanza positivo. La previsione è in pausa. Abbiamo un’app dedicata per la gravidanza.";
 "paused.resume" = "Riprendi la previsione";
-"tile.symptoms.none" = "Ancora niente oggi";
 "tile.phase" = "Fase di oggi";
 "tile.phase.none" = "Nessuna mestruazione registrata";
 "tile.reminder" = "Promemoria";
@@ -183,7 +182,7 @@
 "csv.note" = "Nota";
 "me.goal" = "Il mio obiettivo";
 "me.cycle" = "Ciclo";
-"me.showFertile" = "Mostra giorni fertili (stimati)";
+"me.showFertile" = "Mostra giorni fertili";
 "me.reminders" = "Promemoria";
 "me.reminders.footer" = "I promemoria funzionano solo su questo iPhone.";
 "me.rem.period" = "Mestruazioni tra 2 giorni";
@@ -231,12 +230,15 @@
 "today.reason.usual" = "Calcolato con il tuo dato: ciclo di %d giorni.";
 "today.ribbon.next" = "circa %@";
 "today.entries" = "Ultime annotazioni";
+"today.entries.none" = "Oggi · ancora niente annotato";
+"legend.fertile.plain" = "Giorni fertili";
+"legend.ovulation.plain" = "Ovulazione";
 "cal.upcoming" = "In arrivo · stimato";
 "cal.upcoming.none" = "Appena avrai annotato delle mestruazioni, qui vedrai cosa arriva dopo.";
 "hist.varying.note" = "Variazioni di oltre 7 giorni sono frequenti, per esempio per stress o viaggi. La tua ginecologa può aiutarti con le domande.";
 "hist.tally.none" = "Ancora niente annotato prima delle mestruazioni.";
 "me.report" = "Rapporto";
-"today.duration" = "Durata circa %d giorni";
+"today.duration" = "Durata media %d giorni";
 "today.reason.none" = "Appena un ciclo sarà completo, l’app userà le tue registrazioni.";
 "today.reason.few" = "Ancora pochi cicli: la stima diventa più precisa con ogni ciclo.";
 "today.start.done" = "Mestruazioni registrate da oggi.";
@@ -287,9 +289,9 @@
 "me.about" = "Informazioni";
 "me.privacy.short" = "Nessun account, nessun cloud: le tue registrazioni sono su questo iPhone e nel backup del tuo dispositivo.";
 "today.startLead" = "Inizio previsto";
-"today.inAbout" = "tra circa %d giorni";
-"today.rel.today" = "probabilmente oggi";
-"today.rel.tomorrow" = "probabilmente domani";
+"today.inAbout" = "tra %d giorni";
+"today.rel.today" = "oggi";
+"today.rel.tomorrow" = "domani";
 "today.expectedWas" = "Previsto: %@";
 "today.fertileWindow" = "Finestra fertile stimata: %@";
 "today.reason.irregular" = "I tuoi cicli variano di oltre 7 giorni, quindi l’intervallo è più ampio.";
@@ -299,7 +301,7 @@
 "entry.discard" = "Scarta";
 "entry.keepEditing" = "Continua a modificare";
 "cal.upcoming.start" = "Inizio del ciclo";
-"cal.upcoming.fertile" = "Finestra fertile stimata";
+"cal.upcoming.fertile" = "Finestra fertile";
 "hist.cycles" = "Cicli";
 "hist.cycles.legend" = "giorni";
 "hist.cycles.oneOnly" = "Dal secondo ciclo potrai confrontare le durate.";
@@ -313,7 +315,6 @@
 "hist.gap" = "Insolitamente lungo: forse qui manca un ciclo non registrato.";
 "hist.bar.a11y" = "Ciclo dal %1$@: %2$d giorni, mestruazioni %3$d giorni";
 "hist.bar.a11y.running" = "Ciclo in corso dal %1$@: finora %2$d giorni, mestruazioni %3$d giorni, non ancora conteggiato";
-"arc.day" = "Giorno";
 "arc.of" = "su circa %d";
 "arc.fertile" = "fertile";
 "arc.ovulation" = "ovulazione";
