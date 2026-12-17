@@ -64,6 +64,7 @@ struct RootView: View {
             ) { scan in
                 PhotoSuggestionView(
                     image: ScreenshotSupport.shotImage ?? scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                    isSmallBusiness: store.company.isSmallBusiness,
                     onRetake: scan.retake,
                     onAdd: { items in
                         var doc = store.draft(.invoice)

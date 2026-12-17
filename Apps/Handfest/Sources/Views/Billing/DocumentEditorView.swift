@@ -166,7 +166,8 @@ struct DocumentEditorView: View {
                 onClose: { showScan = false }
             ) { scan in
                 PhotoSuggestionView(
-                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo, onRetake: scan.retake,
+                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                    isSmallBusiness: store.company.isSmallBusiness, onRetake: scan.retake,
                     onAdd: { items in
                         doc.wrappedValue.items.append(contentsOf: items.map { item in
                             var item = item

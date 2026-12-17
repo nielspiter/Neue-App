@@ -29,6 +29,8 @@ struct PhotoSuggestionView: View {
     let image: UIImage
     let analysis: RepairAnalysis
     let isDemo: Bool
+    /// Kleinunternehmer: Vorschläge ohne „19 % MwSt.“ zeigen (FREIGABE.md Nr. 4).
+    var isSmallBusiness = false
     let onRetake: () -> Void
     let onAdd: ([LineItem]) -> Void
 
@@ -82,7 +84,7 @@ struct PhotoSuggestionView: View {
                 } else {
                     Section {
                         ForEach(items) { item in
-                            LineItemRow(item: item, isSmallBusiness: false)
+                            LineItemRow(item: item, isSmallBusiness: isSmallBusiness)
                         }
                     } header: {
                         Text(T("photo.items"))
