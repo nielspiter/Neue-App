@@ -20,7 +20,7 @@
  "stand_datum": "2026-12-17",
  "soll_ist": "Kernfunktionen K1–K9 gebaut und getestet; es fehlen Fotos/Unterschrift im Dokument, Logo im PDF, Erinnerung.",
  "naechstes": "Store-Texte (8 Sprachen, Entwurf fertig) gegenlesen lassen, neue Bildschirmfotos, XRechnung-Prüfung mit KoSIT-Prüfer.",
- "niels_muss": "Nichts. Wenn Sie mögen: Testversion 1.0.0 (3) in TestFlight ansehen.",
+ "niels_muss": "Wenn Sie mögen: Testversion 1.0.0 (12) in TestFlight ausprobieren (10 Abläufe stehen im Soll). Vor dem Einreichen: App in App Store Connect anlegen, Name/Anschrift in der Datenschutzseite, Markenprüfung „Metriva“, OpenAI-Guthaben für Astra.",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -594,10 +594,10 @@
    "nr": 27,
    "phase": "Veröffentlichung",
    "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "2027-01-08",
-   "ergebnis": "",
-   "link": "",
+   "status": "laeuft",
+   "datum": "2026-12-17",
+   "ergebnis": "Bestandsaufnahme: ca. 65 Punkte; Soll-Pflichtpunkte und Freigabetest angelegt; offen: iPhone-Freigabetest, Testkauf, Vergleich.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/FREIGABE.md",
    "stunden": 1
   },
   {
@@ -632,6 +632,24 @@
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Testversion 1.0.0 (12) auf TestFlight",
+   "art": "Testversion",
+   "version": "1.0.0 (12)",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/50015981541",
+   "beschreibung": "Sicherheitshinweis bei „Aus Foto“; 47 Tests grün."
+  },
+  {
+   "titel": "Freigabe-Bestandsaufnahme nach Messlatte",
+   "art": "Bericht",
+   "version": "1",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/FREIGABE.md",
+   "repo_pfad": "Apps/Handfest/FREIGABE.md",
+   "zweig": "claude/handfest-erechnung",
+   "beschreibung": "Einreichbar: noch nein (ca. 65 von 85 nötigen Punkten); was fehlt und wer es erledigt."
+  },
   {
    "titel": "Store-Fotos in 7 weiteren Sprachen (21 Stück)",
    "art": "Bildschirme",
@@ -834,6 +852,10 @@
  "verlauf": [
   {
    "datum": "2026-12-17",
+   "text": "Freigabe-Bestandsaufnahme; Pflichtpunkte und Freigabetest im Soll; Testversion 1.0.0 (12)."
+  },
+  {
+   "datum": "2026-12-17",
    "text": "Store-Fotos in 7 weiteren Sprachen; Datenschutz- und Hilfeseite neu."
   },
   {
@@ -925,7 +947,7 @@
   "Apps/Handfest/UEBERGABE.md",
   "koordination/entscheidungen/handfest.md"
  ],
- "aktualisiert": "2026-12-17T06:45:00Z",
+ "aktualisiert": "2026-12-17T09:10:00Z",
  "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
  "besitzer": {
   "konto": "Konto 1",
