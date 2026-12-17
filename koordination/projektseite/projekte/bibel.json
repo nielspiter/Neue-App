@@ -16,12 +16,12 @@
  },
  "zustaendig": "Konto 1 (Hauptarbeit ab 16.12. 11:00), Konto 2 unterstützt",
  "ampel": "gruen",
- "fortschritt": 75,
+ "fortschritt": 82,
  "stand": "App im Design-Standard, drei Bildschirme nach Blindtest neu, Prüflauf grün. Testversion wartet auf den App-Eintrag bei Apple; Astra-Nachprüfung wartet auf Guthaben.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut und vom Compiler bestätigt; Bibeltext in 6 Sprachen noch Englisch.",
- "naechstes": "Testversion, sobald der App-Eintrag bei Apple steht (neuer Name Lucevia); Markenprüfung vor Veröffentlichung.",
- "niels_muss": "App-Eintrag bei Apple anlegen (Anleitung unter Fragen); OpenAI-Guthaben für Astra (Hürde).",
+ "naechstes": "TestFlight hochladen, sobald der App-Eintrag steht; neue Bildschirmfotos.",
+ "niels_muss": "App-Eintrag bei Apple anlegen (3 Min., Anleitung in „Für Niels am Ende“) – dann geht die Testversion sofort hoch.",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -378,10 +378,10 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "Wartet auf den App-Eintrag bei Apple (Frage bibel-appstore-eintrag).",
-   "link": "",
+   "status": "laeuft",
+   "datum": "2026-12-17",
+   "ergebnis": "App für TestFlight gebaut (Lauf 50079340810); Hochladen wartet auf den App-Eintrag bei Apple.",
+   "link": "https://github.com/nielspiter/Neue-App/actions/runs/50079340810",
    "stunden": 2
   },
   {
@@ -607,6 +607,14 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Begründung je Bildschirm + Vorstellung",
+   "art": "Bericht",
+   "version": "1",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/BEGRUENDUNG.md",
+   "beschreibung": "10 Bildschirme mit je 3 Alternativen; VORSTELLUNG.md daneben"
+  },
+  {
    "titel": "Prüflauf grün (Lucevia)",
    "art": "Bericht",
    "version": "1.0 (1)",
@@ -739,6 +747,10 @@
  "verlauf": [
   {
    "datum": "2026-12-17",
+   "text": "TestFlight-Bau fertig; Hochladen braucht den App-Eintrag bei Apple. Begründung und Vorstellung geschrieben."
+  },
+  {
+   "datum": "2026-12-17",
    "text": "Prüflauf mit dem Namen Lucevia grün."
   },
   {
@@ -824,7 +836,7 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-17 04:20",
+ "aktualisiert": "2026-12-17 16:00",
  "von": "Konto 2 · Bibel & Glaube (Teil 2)",
  "besitzer": "Konto 1"
 }

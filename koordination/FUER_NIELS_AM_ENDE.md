@@ -10,6 +10,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - willhaben/Kleinanzeigen: Partner-Zugang nur über Vertrag – Empfehlung: vorerst ohne, sicherer Weg Kopieren + Börse öffnen.
 
 ## bibel (Lucevia, früher Bibel & Glaube)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** TestFlight-Lauf 50079340810 (17.12.) hat die App fertig gebaut, der Upload scheiterte mit „Error Downloading App Information“ = es gibt noch keinen App-Eintrag. Anleitung: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Lucevia: Bibel & Lesepläne“ (falls vergeben „Lucevia – Bibel lesen“), Sprache Deutsch, Bundle-ID com.nielspiter.bibelglaube, SKU bibelglaube → „Erstellen“. Danach lädt der Chat sofort hoch.
 - Markenprüfung „Lucevia“ (DPMA/EUIPO/USPTO Kl. 9/41), App-Store-Name weltweit, Domains lucevia.com/.app/.de – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Lucevia gebaut (HUERDEN.md).
 - Datenschutz-/Hilfeseite: Name, Anschrift, E-Mail des Anbieters eintragen (Platzhalter in docs/bibelglaube/*.html).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung PL/NL/PT der Store-Texte empfohlen.

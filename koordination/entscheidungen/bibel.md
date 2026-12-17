@@ -3,6 +3,7 @@
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
 
+- 2026-12-17 16:00 Wien · TestFlight-Upload · Lauf 50079340810: Archiv gebaut, Hochladen scheitert (kein App-Eintrag in App Store Connect) · nachholen, sobald Niels den Eintrag angelegt hat (FUER_NIELS_AM_ENDE.md) · Annahme nein
 - 2026-12-17 15:50 Wien · App-Name · A „Bibel & Glaube“ (bisher), B Lucevia, C Lucerna, D Selah/Lectio/Lumen/Verso (vergeben) – Apps/BibelGlaube/marke/README.md · gewählt B Lucevia: international, ≤ 12 Zeichen, in 8 Sprachen sprechbar, Websuche ohne Treffer; C knapp vorn beim Blindprüfer, aber Verwechslung mit Bibel-App „Lucernia“ · Annahme ja (Markenprüfung offen, HUERDEN.md) · umgesetzt claude/bibel-leitbild (Name in 8 Sprachen, Symbol, Store-Texte)
 - 2026-12-17 15:50 Wien · App-Symbol · A Öllampe, B Weg zum Licht, C Buch mit Lesebändchen, D „L“ mit Flamme – marke/logo-*.png · gewählt A (Blindprüfung 32,0 vor B 30,5; bei 60 px klar) · Annahme nein · umgesetzt AppIcon
 - 2026-12-17 15:50 Wien · Heute / Pläne / Tag geschafft · v2-Varianten A–F (entwuerfe/v2/bibel-v2-1/5/6.jpg, schluessel-v2.json) · gewählt „Offenes Tagesblatt“, „Kalender je Plan“, „Die fünfte Pfeife“ (Claude-Blindtest v2; Astra entfällt, Inhaber 17.12.) · Annahme nein · umgesetzt claude/bibel-leitbild (Prüflauf 49790000506)
