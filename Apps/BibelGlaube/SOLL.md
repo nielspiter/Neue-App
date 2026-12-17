@@ -72,3 +72,19 @@ Gemeinschaft, Videos, KI, Konto, Hörbibel. Eigene Zusätze: Gebetsliste mit „
   echte Beispielinhalte (Luther 1912), Tonfall ruhig und kirchennah ohne Frömmelei.
 - Prüfung: Claude-Unter-Agent ohne Vorwissen + Astra blind („KI-Standard oder Agentur?“), Ergebnis in
   `entwuerfe/abstimmung.md`. Nur „Agentur“ besteht.
+
+## Marke und Gestaltung (koordination/SOLL.md Nachträge 14.12. 19:40 + 19:50; entschieden 17.12.2026, Einzelheiten `marke/README.md`)
+1. **Internationaler Name: Lucevia** (luce + via = Licht auf dem Weg). 7 Zeichen, kein Wortspiel aus nur einer Sprache, in allen 8 Sprachen
+   sprechbar, keine unpassende Bedeutung. Websuche ohne gleichnamige App, Marke oder Website; 12 weitere Kandidaten mit Prüfergebnis in
+   `marke/README.md`. Store-Untertitel je Sprache (DE „Bibel lesen, still & privat“, EN „Quiet, private Bible reading“, FR, ES, IT, PT, NL, PL
+   siehe README); der Name bleibt in allen Ländern gleich. Offen vor Veröffentlichung: App-Store-Name, DPMA/EUIPO/USPTO (Kl. 9/41), Domains.
+2. **Mehrsprachig:** 8 Sprachen und Sprachumschalter (Profil → Sprache) wie bisher; Store-Texte und Bildschirmfotos je Sprache.
+3. **Reihenfolge:** (a) Name Lucevia → (b) Markenidee: „Lucevia ist das Licht für den nächsten Schritt: eine kleine Öllampe, die jeden Morgen
+   genau so weit leuchtet, wie man heute lesen will (Ps 119,105); still, warm, privat; Indigo-Dämmerung mit einem goldenen Lichtpunkt.“
+   → (c) Logo: Öllampe mit goldener Flamme auf Indigo (`marke/logo-gewaehlt-lucevia-hell|dunkel.svg`) → (d) Grundstil „Laudes leicht“
+   bleibt und ist aus derselben Idee abgeleitet: Indigo = Dämmerung, Gold nur als Flamme (Serie/Markierung), SF Pro, Literata nur Bibeltext,
+   ruhiger Tonfall → (e) Bildschirm-Varianten in diesem Stil.
+4. **Abstimmung:** Astra nicht verfügbar, deshalb Claude allein mit blindem Unter-Agenten. Runde 1: Prüfer Lucerna + Lampe; eine Verbesserungsrunde.
+   Danach Durchschnitt: Lucevia 30,5 vor Lucerna 30,0 (Lucerna liegt einen Buchstaben neben der Bibel-App „Lucernia“). Logo Lampe 32,0 (einig).
+5. **Umsetzung:** Der App-Name in Code, Texten und Symbol ist noch „Bibel & Glaube“. Die Umstellung auf Lucevia und das neue App-Symbol
+   kommen als eigener Schritt nach dem Ja der Steuerung; Funktionen und Abläufe bleiben.
