@@ -12,30 +12,30 @@ Ciclo e fertilità, in privato
 
 ## Werbetext
 
-Segna il ciclo con un tocco, vedi il prossimo come un intervallo onesto e porta un report PDF alla tua ginecologa. Senza account, senza cloud, senza IA.
+Registra le mestruazioni con un tocco, vedi le prossime come intervallo onesto e porta un report PDF alla tua ginecologa. Senza account, senza cloud, senza IA.
 
 ## Beschreibung
 
-Calendula è un diario per il tuo ciclo e per la ricerca di una gravidanza. Tu annoti ciò che noti; Calendula calcola, in modo comprensibile, quando arriverà più o meno il prossimo ciclo e ti prepara un report per la tua ginecologa. Senza account, senza cloud, senza IA, senza server.
+Calendula è un diario per il tuo ciclo e per la ricerca di una gravidanza. Tu registri ciò che noti; Calendula calcola, in modo comprensibile, quando arriveranno più o meno le prossime mestruazioni e ti prepara un report per la tua ginecologa. Senza account, senza cloud, senza IA, senza server.
 
-SEGNARE IN POCHI SECONDI
+REGISTRARE IN POCHI SECONDI
 • «Le mestruazioni sono iniziate oggi»: un solo tocco nella schermata principale.
 • Flusso su quattro livelli, spotting compreso.
 • Quasi 40 sintomi divisi per gruppi: umore, corpo e dolori, perdite, sonno ed energia, digestione e appetito, sesso e desiderio, pillola. In più, una nota.
-• Aggiungi o correggi i cicli passati nel calendario.
+• Aggiungi o correggi le mestruazioni passate nel calendario.
 
-IL RIGHELLO DEL CICLO
-Il tuo ciclo come un righello: dove sei oggi, quando hai avuto le mestruazioni e quando arriveranno più o meno le prossime. Lo trovi nella schermata principale, nel calendario e nello storico, dove ogni ciclo è una barra sulla stessa scala.
+ARCO E RIGHELLO DEL CICLO
+Nella schermata principale l'arco del ciclo mostra dove sei oggi, quando hai avuto le mestruazioni e quando arriveranno più o meno le prossime. Nel calendario vedi lo stesso come righello del ciclo, nello storico ogni ciclo è una barra sulla stessa scala.
 
 PREVISIONE COME INTERVALLO
-• Il prossimo ciclo come intervallo, per esempio «Inizio previsto 18–20 dic.», invece di un giorno solo apparentemente preciso.
+• Le prossime mestruazioni come intervallo, per esempio «Inizio previsto 18–20 dic.», invece di un giorno solo apparentemente preciso.
 • Calcolata sulla media dei tuoi ultimi sei cicli al massimo. Se i tuoi cicli variano molto, l'intervallo si allarga e l'app te lo dice.
 • Giorni fertili e ovulazione, sempre indicati come «stimati».
 • Calendario con legenda: mestruazioni, previsione, giorni fertili, ovulazione e le tue registrazioni.
 
 RICERCA DI UNA GRAVIDANZA
-• Scegli l'obiettivo «Cerco una gravidanza» e annota temperatura basale, test di ovulazione (LH) e test di gravidanza.
-• Con Premium: temperatura e test LH analizzati su tutti i tuoi cicli.
+• Scegli l'obiettivo «Cerco una gravidanza» e registra temperatura basale, test di ovulazione (LH) e test di gravidanza.
+• La temperatura basale compare anche nel report. Calendula non analizza temperatura e test.
 • Dopo un test di gravidanza positivo, Calendula mette in pausa la previsione.
 
 UN REPORT PER LA TUA GINECOLOGA
@@ -59,7 +59,7 @@ Calendula è un diario, non un dispositivo medico. Previsione, ovulazione e gior
 
 PREMIUM
 • Sempre gratis: registrazioni illimitate, calendario, previsione, promemoria, report degli ultimi tre cicli, esportazione in tabella.
-• Con Premium: andamenti su tutti i cicli, report su tutti i cicli, analisi per la ricerca di una gravidanza (temperatura e test LH).
+• Con Premium: sintomi intorno alle mestruazioni (frequenze degli ultimi cicli) e report su tutti i cicli.
 • 35,99 € all'anno con 7 giorni di prova gratuita per i nuovi abbonamenti, oppure 6,99 € al mese. Nessun abbonamento settimanale. Prima dell'acquisto vedi la data del primo addebito.
 • L'abbonamento si rinnova automaticamente se non lo disdici almeno 24 ore prima della fine del periodo in corso. Dopo i 7 giorni gratuiti viene addebitato il prezzo annuale, se non disdici prima. Disdire: nell'app in Io → Gestisci o disdici l'abbonamento, oppure in Impostazioni dell'iPhone → il tuo nome → Abbonamenti. Il pagamento avviene tramite il tuo account Apple.
 • Condizioni d'uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -71,7 +71,7 @@ mestruazioni,mestruale,calendario,ovulazione,fertili,diario,temperatura,basale,p
 
 ## Neu in dieser Version
 
-Prima versione di Calendula: segna il ciclo con un tocco, il righello del ciclo, la previsione come intervallo, un report PDF per la tua ginecologa e otto lingue. Tutto resta sul tuo iPhone.
+Prima versione di Calendula: registra le mestruazioni con un tocco, l'arco del ciclo, la previsione come intervallo, un report PDF per la tua ginecologa e otto lingue. Tutto resta sul tuo iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 15.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 17.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 29 | 30 | ja |
-| Werbetext | 152 | 170 | ja |
-| Beschreibung | 3935 | 4000 | ja |
+| Werbetext | 159 | 170 | ja |
+| Beschreibung | 3981 | 4000 | ja |
 | Schlüsselwörter | 97 Bytes | 100 | ja |
-| Neu in dieser Version | 190 | 4000 | ja |
+| Neu in dieser Version | 195 | 4000 | ja |

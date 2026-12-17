@@ -25,8 +25,8 @@ QUICK TO LOG
 • Almost 40 symptoms in groups: mood, body and pain, discharge, sleep and energy, digestion and appetite, sex and desire, pill. Plus a note.
 • Add or correct past periods in the calendar.
 
-THE CYCLE RULER
-Your cycle as a ruler: where you are today, when your period was and roughly when the next one is due. You'll find it on the home screen, in the calendar and in your history, where every cycle sits as a bar on the same scale. One glance shows how long your cycles are and how much they vary.
+CYCLE ARC AND CYCLE RULER
+On the home screen, the cycle arc shows where you are today, when your period was and roughly when the next one is due. The calendar shows the same as a cycle ruler, and in your history every cycle sits as a bar on the same scale. One glance shows how long your cycles are and how much they vary.
 
 FORECAST AS A RANGE
 • Your next period as a range, for example "Expected to start 18–20 Dec", rather than one falsely precise day.
@@ -36,7 +36,7 @@ FORECAST AS A RANGE
 
 TRYING TO CONCEIVE
 • Choose the goal "Trying to conceive" and log basal body temperature, LH tests and pregnancy tests.
-• With Premium: temperature and LH tests analysed across your cycles.
+• Your basal temperature also appears in the report. Calendula does not analyse temperature or tests.
 • After a positive pregnancy test, Calendula pauses the forecast.
 
 A REPORT FOR YOUR GYNAECOLOGIST
@@ -60,7 +60,7 @@ Calendula is a diary, not a medical device. Forecasts, ovulation and fertile day
 
 PREMIUM
 • Always free: unlimited logging, calendar, forecast, reminders, report of the last three cycles, spreadsheet export.
-• With Premium: patterns across all cycles, report across all cycles, trying-to-conceive analysis of temperature and LH tests.
+• With Premium: symptoms around your period (how often you noted them across your recent cycles) and a report across all cycles.
 • Yearly with a 7-day free trial for new subscribers, or monthly. In euro countries €35.99 a year or €6.99 a month; the price in your currency and the date of the first charge are shown before you buy. No weekly plan.
 • The subscription renews automatically unless you cancel at least 24 hours before the end of the current period. After the 7 free days the yearly price is charged unless you cancel first. To cancel: in the app under Me → Manage or cancel subscription, or in iPhone Settings → your name → Subscriptions. Payment is charged to your Apple Account.
 • Terms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -72,7 +72,7 @@ cycle,tracker,menstrual,calendar,ovulation,fertile,fertility,bbt,temperature,lh,
 
 ## Neu in dieser Version
 
-The first version of Calendula: log your period in one tap, the cycle ruler, a forecast shown as a range, a PDF report for your gynaecologist and eight languages. Everything stays on your iPhone.
+The first version of Calendula: log your period in one tap, the cycle arc, a forecast shown as a range, a PDF report for your gynaecologist and eight languages. Everything stays on your iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -95,13 +95,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 15.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 17.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 26 | 30 | ja |
 | Werbetext | 167 | 170 | ja |
-| Beschreibung | 3662 | 4000 | ja |
+| Beschreibung | 3711 | 4000 | ja |
 | Schlüsselwörter | 100 Bytes | 100 | ja |
-| Neu in dieser Version | 195 | 4000 | ja |
+| Neu in dieser Version | 193 | 4000 | ja |

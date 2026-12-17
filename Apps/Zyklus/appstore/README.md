@@ -1,6 +1,6 @@
 # Calendula: App-Store-Texte (Entwurf)
 
-Stand 15.12.2026. Nichts davon ist eingereicht. Eingereicht wird nur nach der Freigaberegel der Messlatte und mit dem Ja des Inhabers.
+Stand 15.12.2026, abgeglichen mit den gegengelesenen App-Texten am 17.12.2026. Nichts davon ist eingereicht. Eingereicht wird nur nach der Freigaberegel der Messlatte und mit dem Ja des Inhabers.
 Eine Datei je Sprache mit Name, Untertitel, Werbetext, Beschreibung, Stichwörtern, „Neu in dieser Version“, Datenschutz-Etiketten,
 Alterseinstufung und Zeichenzählung. Aufbau angelehnt an `Apps/Fundwert/STORE.md` (eine Datei je Sprache, weil es acht Sprachen sind).
 
@@ -10,14 +10,14 @@ Gezählt mit Python (`len(text)`; Stichwörter als UTF-8-Bytes, ohne Leerzeichen
 
 | Sprache | Name (≤ 30) | Untertitel (≤ 30) | Werbetext (≤ 170) | Beschreibung (≤ 4000) | Stichwörter (≤ 100 Bytes) | Neu in dieser Version (≤ 4000) |
 |---|---|---|---|---|---|---|
-| [Deutsch (de-DE)](de.md) | 9 | 30 | 148 | 3917 | 99 | 191 |
-| [Englisch (en-GB/en-US)](en.md) | 9 | 26 | 167 | 3662 | 100 | 195 |
-| [Französisch (fr-FR)](fr.md) | 9 | 30 | 154 | 3965 | 100 | 196 |
-| [Spanisch (es-ES)](es.md) | 9 | 30 | 143 | 3888 | 98 | 189 |
-| [Italienisch (it-IT)](it.md) | 9 | 29 | 152 | 3935 | 97 | 190 |
-| [Portugiesisch (pt-PT)](pt.md) | 9 | 30 | 148 | 3895 | 94 | 192 |
-| [Niederländisch (nl-NL)](nl.md) | 9 | 26 | 155 | 3826 | 100 | 190 |
-| [Polnisch (pl-PL)](pl.md) | 9 | 26 | 141 | 3837 | 99 | 177 |
+| [Deutsch (de-DE)](de.md) | 9 | 30 | 148 | 3965 | 99 | 190 |
+| [Englisch (en-GB/en-US)](en.md) | 9 | 26 | 167 | 3711 | 100 | 193 |
+| [Französisch (fr-FR)](fr.md) | 9 | 30 | 156 | 3997 | 100 | 195 |
+| [Spanisch (es-ES)](es.md) | 9 | 30 | 146 | 3913 | 98 | 191 |
+| [Italienisch (it-IT)](it.md) | 9 | 29 | 159 | 3981 | 97 | 195 |
+| [Portugiesisch (pt-PT)](pt.md) | 9 | 28 | 152 | 3960 | 94 | 195 |
+| [Niederländisch (nl-NL)](nl.md) | 9 | 26 | 154 | 3874 | 100 | 186 |
+| [Polnisch (pl-PL)](pl.md) | 9 | 26 | 141 | 3856 | 99 | 173 |
 
 ## Regeln, nach denen die Texte geschrieben sind
 - Name überall „Calendula“; Untertitel je Sprache eigen formuliert, nicht wörtlich übersetzt.
@@ -42,5 +42,6 @@ Gezählt mit Python (`len(text)`; Stichwörter als UTF-8-Bytes, ohne Leerzeichen
    Ohne Ja: Zeilen zu fruchtbaren Tagen und Eisprung sowie die Erinnerung „Beginn der fruchtbaren Tage“ streichen.
 2. Name und Marke „Calendula“ (Klassen 9/44) und Verfügbarkeit des Namens im App Store prüfen.
 3. Preise in App Store Connect anlegen und mit den Texten abgleichen; Datenschutz-Seite `docs/zyklus/privacy.html` mit Name und Anschrift veröffentlichen.
-4. Jede genannte Funktion auf Bildschirmfotos belegen (`screenshots.txt`), besonders Kinderwunsch-Auswertung (Premium) und Pause nach positivem Test.
+4. Jede genannte Funktion auf Bildschirmfotos belegen (`screenshots.txt`), besonders Zyklusbogen (Heute), Zykluslineal (Kalender), Premium „Beschwerden rund um die Periode“ (Verlauf) und Pause nach positivem Test.
+   Premium enthält bewusst keine Kinderwunsch-Auswertung (Stand 17.12.2026: nur Häufigkeiten rund um die Periode und Bericht über alle Zyklen).
 5. Muttersprachliche Durchsicht von FR, ES, IT, PT, NL, PL (Texte sind natürlich formuliert, aber nicht von Muttersprachlern gegengelesen).
