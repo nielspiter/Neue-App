@@ -43,6 +43,7 @@
 "plan.go" = "Empezar";
 "today.cycleDay" = "Día del ciclo %d";
 "today.periodDay" = "Regla · día %d";
+"today.late.one" = "1 día más tarde de lo previsto";
 "today.late" = "%d días más tarde de lo estimado";
 "today.nextAfter" = "Próxima regla prevista a partir del %@";
 "today.updated" = "Previsión actualizada";
@@ -150,7 +151,7 @@
 "hist.report" = "Informe para tu ginecóloga";
 "report.title" = "Informe del ciclo";
 "report.subtitle" = "Creado el %@ con Calendula";
-"report.footer" = "Registros propios de la usuaria. Previsiones estimadas solo a partir del calendario; no apto como anticonceptivo, sin diagnóstico.";
+"report.footer" = "Registros propios de la usuaria. Previsiones estimadas solo a partir del calendario; no aptas como anticonceptivo, sin diagnóstico.";
 "report.private" = "El informe solo sale de tu iPhone si tú misma lo compartes.";
 "report.avgCycle" = "Duración media del ciclo";
 "report.avgPeriod" = "Duración media de la regla";
@@ -221,7 +222,7 @@
 "paywall.b.log" = "Registrar regla y síntomas";
 "paywall.b.forecast" = "Calendario y previsión";
 "paywall.b.report3" = "Informe de los últimos 3 ciclos";
-"paywall.b.patterns" = "Patrones alrededor de tu periodo";
+"paywall.b.patterns" = "Patrones en torno a tu regla";
 "paywall.b.reportAll" = "Informe de todos los ciclos";
 "paywall.free" = "Gratis para siempre: registros ilimitados, calendario, previsión, recordatorios, informe de los últimos 3 ciclos.";
 "paywall.cancel" = "Cancela cuando quieras en los ajustes de tu iPhone.";
@@ -229,12 +230,12 @@
 "today.reason.single" = "Calculado con tu último ciclo (%d días).";
 "today.reason.usual" = "Calculado con tu dato: ciclo de %d días.";
 "today.ribbon.next" = "aprox. %@";
-"today.entries" = "Últimas anotaciones";
-"today.entries.none" = "Hoy · nada anotado todavía";
+"today.entries" = "Últimos registros";
+"today.entries.none" = "Hoy · nada registrado todavía";
 "legend.fertile.plain" = "Días fértiles";
 "legend.ovulation.plain" = "Ovulación";
 "cal.upcoming" = "Lo que viene · estimado";
-"cal.upcoming.none" = "En cuanto anotes una regla, aquí verás lo que viene después.";
+"cal.upcoming.none" = "En cuanto registres una regla, aquí verás lo que viene después.";
 "hist.varying.note" = "Las variaciones de más de 7 días son frecuentes, por ejemplo por estrés o viajes. Tu ginecóloga puede ayudarte con tus dudas.";
 "hist.tally.none" = "Aún no hay nada anotado antes de la regla.";
 "me.report" = "Informe";
@@ -295,8 +296,8 @@
 "today.expectedWas" = "Previsto: %@";
 "today.fertileWindow" = "Ventana fértil estimada: %@";
 "today.reason.irregular" = "Tus ciclos varían más de 7 días, por eso el intervalo es más amplio.";
-"ruler.a11y.current" = "Regla del ciclo: día %1$d de unos %2$d";
-"ruler.a11y.completed" = "Regla del ciclo: día %1$d de %2$d";
+"ruler.a11y.current" = "Escala del ciclo: día %1$d de unos %2$d";
+"ruler.a11y.completed" = "Escala del ciclo: día %1$d de %2$d";
 "entry.discard.title" = "¿Descartar los cambios?";
 "entry.discard" = "Descartar";
 "entry.keepEditing" = "Seguir editando";

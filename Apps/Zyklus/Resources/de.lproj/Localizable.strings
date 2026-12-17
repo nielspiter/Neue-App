@@ -43,6 +43,7 @@
 "plan.go" = "Los geht's";
 "today.cycleDay" = "Zyklustag %d";
 "today.periodDay" = "Periode · Tag %d";
+"today.late.one" = "1 Tag später als geschätzt";
 "today.late" = "%d Tage später als geschätzt";
 "today.nextAfter" = "Nächste Periode voraussichtlich ab %@";
 "today.updated" = "Vorausschau aktualisiert";

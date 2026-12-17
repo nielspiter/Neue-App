@@ -43,6 +43,7 @@
 "plan.go" = "Vamos lá";
 "today.cycleDay" = "Dia do ciclo %d";
 "today.periodDay" = "Menstruação · dia %d";
+"today.late.one" = "1 dia mais tarde do que o previsto";
 "today.late" = "%d dias depois do estimado";
 "today.nextAfter" = "Próxima menstruação prevista a partir de %@";
 "today.updated" = "Previsão atualizada";
@@ -150,7 +151,7 @@
 "hist.report" = "Relatório para a ginecologista";
 "report.title" = "Relatório do ciclo";
 "report.subtitle" = "Criado a %@ com Calendula";
-"report.footer" = "Registos próprios da utilizadora. Previsões apenas estimadas com base no calendário; não adequado para contraceção, sem diagnóstico.";
+"report.footer" = "Registos próprios da utilizadora. Previsões apenas estimadas com base no calendário; não adequadas para contraceção, sem diagnóstico.";
 "report.private" = "O relatório só sai do teu iPhone se tu própria o partilhares.";
 "report.avgCycle" = "Duração média do ciclo";
 "report.avgPeriod" = "Duração média da menstruação";
@@ -185,7 +186,7 @@
 "me.showFertile" = "Mostrar dias férteis";
 "me.reminders" = "Lembretes";
 "me.reminders.footer" = "Os lembretes funcionam só neste iPhone.";
-"me.rem.period" = "Menstruação dentro de 2 dias";
+"me.rem.period" = "Menstruação daqui a 2 dias";
 "me.rem.fertile" = "Início dos dias férteis";
 "me.rem.pill" = "Pílula diária";
 "me.rem.pill.time" = "Hora";
@@ -204,7 +205,7 @@
 "me.privacy.link" = "Política de privacidade";
 "me.terms" = "Termos de utilização";
 "me.support" = "Ajuda e contacto";
-"rem.period.title" = "Menstruação dentro de cerca de 2 dias";
+"rem.period.title" = "Menstruação daqui a cerca de 2 dias";
 "rem.period.body" = "Estimado com base nos teus registos.";
 "rem.fertile.title" = "Os dias férteis estão a começar";
 "rem.fertile.body" = "Estimado, não adequado para contraceção.";
@@ -221,7 +222,7 @@
 "paywall.b.log" = "Registar menstruação e sintomas";
 "paywall.b.forecast" = "Calendário e previsão";
 "paywall.b.report3" = "Relatório dos últimos 3 ciclos";
-"paywall.b.patterns" = "Padrões à volta do período";
+"paywall.b.patterns" = "Padrões à volta da menstruação";
 "paywall.b.reportAll" = "Relatório de todos os ciclos";
 "paywall.free" = "Grátis para sempre: registos ilimitados, calendário, previsão, lembretes, relatório dos últimos 3 ciclos.";
 "paywall.cancel" = "Cancela quando quiseres nas definições do teu iPhone.";

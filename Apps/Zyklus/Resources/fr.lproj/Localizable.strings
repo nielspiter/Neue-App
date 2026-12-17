@@ -17,7 +17,7 @@
 "q.welcome.b2" = "Prévision de tes prochaines règles et de tes jours fertiles, toujours sous forme d’estimation.";
 "q.welcome.b3" = "Un rapport pour ta gynécologue en PDF, quand tu veux.";
 "q.welcome.b4" = "Ne convient pas à la contraception, aucun diagnostic.";
-"q.goal.title" = "Pourquoi veux-tu utiliser Calendula ?";
+"q.goal.title" = "Que veux-tu faire avec Calendula ?";
 "q.goal.sub" = "Tu peux changer cela à tout moment sous « Moi ».";
 "q.goal.track" = "Suivre mon cycle";
 "q.goal.track.sub" = "Règles, symptômes, humeur";
@@ -43,7 +43,8 @@
 "plan.go" = "C’est parti";
 "today.cycleDay" = "Jour du cycle %d";
 "today.periodDay" = "Règles · jour %d";
-"today.late" = "%d jours plus tard qu’estimé";
+"today.late.one" = "1 jour plus tard que prévu";
+"today.late" = "%d jours plus tard que prévu";
 "today.nextAfter" = "Prochaines règles prévues à partir du %@";
 "today.updated" = "Prévision mise à jour";
 "today.start" = "Mes règles ont commencé aujourd’hui";
@@ -57,7 +58,7 @@
 "paused.body" = "Tu as noté un test de grossesse positif. La prévision est en pause. Nous avons une app à part pour ta grossesse.";
 "paused.resume" = "Reprendre la prévision";
 "tile.phase" = "Phase du jour";
-"tile.phase.none" = "Aucunes règles notées pour l’instant";
+"tile.phase.none" = "Pas encore de règles notées";
 "tile.reminder" = "Rappel";
 "tile.reminder.none" = "Aucun prévu";
 "tile.reminder.period" = "Règles bientôt · %@";
@@ -70,8 +71,8 @@
 "phase.fertile.d" = "Jours fertiles, estimés : davantage de pertes, c’est courant.";
 "phase.luteal" = "Phase lutéale";
 "phase.luteal.d" = "Phase lutéale : souvent plus de fatigue et plus de faim.";
-"phase.late" = "Plus tard qu’estimé";
-"phase.late.d" = "Plus tard qu’estimé : les cycles varient, le stress ou les voyages peuvent les décaler.";
+"phase.late" = "Plus tard que prévu";
+"phase.late.d" = "Plus tard que prévu : les cycles varient, le stress ou les voyages peuvent les décaler.";
 "entry.changeDay" = "Changer de jour";
 "entry.note" = "Note";
 "entry.note.placeholder" = "Écrire quelque chose …";
@@ -150,11 +151,11 @@
 "hist.report" = "Rapport pour ta gynécologue";
 "report.title" = "Rapport de cycle";
 "report.subtitle" = "Créé le %@ avec Calendula";
-"report.footer" = "Saisies personnelles de l’utilisatrice. Prévisions seulement estimées d’après le calendrier ; ne convient pas à la contraception, aucun diagnostic.";
+"report.footer" = "Saisies personnelles de l’utilisatrice. Prévisions seulement estimées d’après le calendrier ; elles ne conviennent pas à la contraception, aucun diagnostic.";
 "report.private" = "Le rapport ne quitte ton iPhone que si tu le partages toi-même.";
 "report.avgCycle" = "Durée moyenne du cycle";
 "report.avgPeriod" = "Durée moyenne des règles";
-"report.spread" = "Cycle le plus court au plus long";
+"report.spread" = "Du cycle le plus court au plus long";
 "report.count" = "Cycles dans le rapport";
 "report.days" = "%@ jours";
 "report.daysInt" = "%d jours";
@@ -295,11 +296,11 @@
 "today.expectedWas" = "Prévu : %@";
 "today.fertileWindow" = "Fenêtre fertile estimée : %@";
 "today.reason.irregular" = "Tes cycles varient de plus de 7 jours, l’intervalle est donc plus large.";
-"ruler.a11y.current" = "Règle du cycle : jour %1$d sur env. %2$d";
-"ruler.a11y.completed" = "Règle du cycle : jour %1$d sur %2$d";
+"ruler.a11y.current" = "Réglette du cycle : jour %1$d sur env. %2$d";
+"ruler.a11y.completed" = "Réglette du cycle : jour %1$d sur %2$d";
 "entry.discard.title" = "Abandonner les modifications ?";
 "entry.discard" = "Abandonner";
-"entry.keepEditing" = "Continuer";
+"entry.keepEditing" = "Continuer à modifier";
 "cal.upcoming.start" = "Début des règles";
 "cal.upcoming.fertile" = "Fenêtre fertile";
 "hist.cycles" = "Cycles";
