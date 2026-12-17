@@ -261,8 +261,9 @@ struct CalendarView: View {
             LegendItem(kind: .period, title: T("legend.measured"))
             LegendItem(kind: .forecast, title: T("legend.forecast"))
             if showFertile {
-                LegendItem(kind: .fertile, title: T("legend.fertile"))
-                LegendItem(kind: .ovulation, title: T("legend.ovulation"))
+                // Nur „vorausberechnet“ bleibt als Zusatz; „geschätzt“ steht im Hinweis unten, nicht an jedem Eintrag (Blindtest v4).
+                LegendItem(kind: .fertile, title: T("legend.fertile.plain"))
+                LegendItem(kind: .ovulation, title: T("legend.ovulation.plain"))
             }
             LegendItem(kind: .entry, title: T("legend.entry"))
         }
@@ -374,11 +375,12 @@ struct CalendarView: View {
     private func estimateParts(_ d: Date) -> [String] {
         let m = marks
         var parts: [String] = []
-        if m.forecast.contains(d) { parts.append(T("legend.forecast")) }
+        // Die Zeile heißt schon „Geschätzt“: die Werte ohne zweiten Zusatz.
+        if m.forecast.contains(d) { parts.append(T("legend.period")) }
         if m.ovulation.contains(d) {
-            parts.append(T("legend.ovulation"))
+            parts.append(T("legend.ovulation.plain"))
         } else if m.fertile.contains(d) {
-            parts.append(T("legend.fertile"))
+            parts.append(T("legend.fertile.plain"))
         }
         return parts
     }
@@ -436,8 +438,9 @@ struct CalendarView: View {
         if s.showFertile && FertileWindow.enabled, let upcoming = CycleMath.upcomingFertile(f, today: today) {
             items.append(Upcoming(id: "fertile", kind: .fertile, title: T("cal.upcoming.fertile"),
                                   when: DayRange.text(upcoming.window), date: upcoming.window.lowerBound))
-            items.append(Upcoming(id: "ovulation", kind: .ovulation, title: T("legend.ovulation"),
-                                  when: T("today.ribbon.next", upcoming.ovulation.dayMonth), date: upcoming.ovulation))
+            // Kopfzeile „Was kommt · geschätzt“ deckt alle Zeilen ab: kein „ca.“/„(geschätzt)“ je Zeile.
+            items.append(Upcoming(id: "ovulation", kind: .ovulation, title: T("legend.ovulation.plain"),
+                                  when: upcoming.ovulation.dayMonth, date: upcoming.ovulation))
         }
         return items.sorted { $0.date < $1.date }
     }

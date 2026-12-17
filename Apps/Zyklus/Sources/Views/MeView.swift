@@ -94,18 +94,14 @@ struct MeView: View {
         Card(spacing: 14) {
             HStack(spacing: 14) {
                 ToneIcon(systemImage: goalSymbol(settings.goal), tone: settings.goal == .conceive ? .teal : .coral, size: 48)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("me.goal"))
-                        .font(Typo.label)
-                        .foregroundStyle(Palette.mute)
-                    Text(goalTitle(settings.goal))
-                        .font(Typo.sheetTitle)
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                // Das gewählte Ziel steht nur einmal: als markierter Knopf darunter (Blindtest v4, Ich 1).
+                Text(T("me.goal"))
+                    .font(Typo.sheetTitle)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
             }
-            .accessibilityElement(children: .combine)
             FlowRows(spacing: 10) {
                 ForEach(CycleSettings.Goal.allCases, id: \.self) { goal in
                     ChoiceChip(title: goalTitle(goal), isOn: settings.goal == goal) { settings.goal = goal }

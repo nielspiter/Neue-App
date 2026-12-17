@@ -56,7 +56,6 @@
 "paused.title" = "Congratulations!";
 "paused.body" = "You logged a positive pregnancy test. The forecast is paused. We have a separate app for your pregnancy.";
 "paused.resume" = "Resume forecast";
-"tile.symptoms.none" = "Nothing yet today";
 "tile.phase" = "Phase today";
 "tile.phase.none" = "No period logged yet";
 "tile.reminder" = "Reminder";
@@ -147,7 +146,7 @@
 "hist.empty.body" = "Once you have logged two periods, you'll see lengths and averages here.";
 "hist.days" = "%d days";
 "hist.patterns.none" = "No symptoms on period days yet.";
-"hist.patterns.locked" = "Patterns across all cycles with Premium";
+"hist.patterns.locked" = "How often, across your recent cycles, with Premium";
 "hist.report" = "Report for your gynaecologist";
 "report.title" = "Cycle report";
 "report.subtitle" = "Created on %@ with Calendula";
@@ -183,7 +182,7 @@
 "csv.note" = "Note";
 "me.goal" = "My goal";
 "me.cycle" = "Cycle";
-"me.showFertile" = "Show fertile days (estimated)";
+"me.showFertile" = "Show fertile days";
 "me.reminders" = "Reminders";
 "me.reminders.footer" = "Reminders run only on this iPhone.";
 "me.rem.period" = "Period in 2 days";
@@ -231,12 +230,15 @@
 "today.reason.usual" = "Based on what you told us: a %d-day cycle.";
 "today.ribbon.next" = "about %@";
 "today.entries" = "Recent entries";
+"today.entries.none" = "Today · nothing logged yet";
+"legend.fertile.plain" = "Fertile days";
+"legend.ovulation.plain" = "Ovulation";
 "cal.upcoming" = "Coming up · estimated";
 "cal.upcoming.none" = "Once you have logged a period, you'll see what comes next here.";
 "hist.varying.note" = "Variations of more than 7 days are common, for example due to stress or travel. Your gynaecologist can help with questions.";
 "hist.tally.none" = "Nothing logged before your period yet.";
 "me.report" = "Report";
-"today.duration" = "Lasts about %d days";
+"today.duration" = "Lasts %d days on average";
 "today.reason.none" = "Once a cycle is complete, the app uses your own entries.";
 "today.reason.few" = "Only a few cycles so far: the estimate gets more accurate with each one.";
 "today.start.done" = "Period logged from today.";
@@ -287,9 +289,9 @@
 "me.about" = "About";
 "me.privacy.short" = "No account, no cloud: your entries are on this iPhone and in your own device backup.";
 "today.startLead" = "Expected to start";
-"today.inAbout" = "in about %d days";
-"today.rel.today" = "probably today";
-"today.rel.tomorrow" = "probably tomorrow";
+"today.inAbout" = "in %d days";
+"today.rel.today" = "today";
+"today.rel.tomorrow" = "tomorrow";
 "today.expectedWas" = "Expected %@";
 "today.fertileWindow" = "Estimated fertile window: %@";
 "today.reason.irregular" = "Your cycles vary by more than 7 days, so the range is wider.";
@@ -299,7 +301,7 @@
 "entry.discard" = "Discard";
 "entry.keepEditing" = "Keep editing";
 "cal.upcoming.start" = "Period starts";
-"cal.upcoming.fertile" = "Estimated fertile window";
+"cal.upcoming.fertile" = "Fertile window";
 "hist.cycles" = "Cycles";
 "hist.cycles.legend" = "days";
 "hist.cycles.oneOnly" = "From the second cycle on, you can compare lengths.";
@@ -313,7 +315,6 @@
 "hist.gap" = "Unusually long – maybe a period wasn’t logged here.";
 "hist.bar.a11y" = "Cycle from %1$@: %2$d days, period %3$d days";
 "hist.bar.a11y.running" = "Current cycle from %1$@: %2$d days so far, period %3$d days, not counted yet";
-"arc.day" = "Day";
 "arc.of" = "of about %d";
 "arc.fertile" = "fertile";
 "arc.ovulation" = "ovulation";

@@ -56,7 +56,6 @@
 "paused.title" = "Gratulacje!";
 "paused.body" = "Zapisałaś pozytywny test ciążowy. Prognoza jest wstrzymana. Na czas ciąży mamy osobną aplikację.";
 "paused.resume" = "Wznów prognozę";
-"tile.symptoms.none" = "Dziś jeszcze nic";
 "tile.phase" = "Faza dziś";
 "tile.phase.none" = "Nie zapisano jeszcze okresu";
 "tile.reminder" = "Przypomnienie";
@@ -147,7 +146,7 @@
 "hist.empty.body" = "Po zapisaniu dwóch okresów zobaczysz tu długości i średnie.";
 "hist.days" = "%d dni";
 "hist.patterns.none" = "Brak jeszcze objawów w dni okresu.";
-"hist.patterns.locked" = "Wzorce ze wszystkich cykli w Premium";
+"hist.patterns.locked" = "Częstość z ostatnich cykli w Premium";
 "hist.report" = "Raport dla ginekologa";
 "report.title" = "Raport cyklu";
 "report.subtitle" = "Utworzono %@ w Calendula";
@@ -183,7 +182,7 @@
 "csv.note" = "Notatka";
 "me.goal" = "Mój cel";
 "me.cycle" = "Cykl";
-"me.showFertile" = "Pokaż dni płodne (szacowane)";
+"me.showFertile" = "Pokaż dni płodne";
 "me.reminders" = "Przypomnienia";
 "me.reminders.footer" = "Przypomnienia działają tylko na tym iPhonie.";
 "me.rem.period" = "Okres za 2 dni";
@@ -231,12 +230,15 @@
 "today.reason.usual" = "Obliczone z twojej odpowiedzi: cykl %d dni.";
 "today.ribbon.next" = "ok. %@";
 "today.entries" = "Ostatnie wpisy";
+"today.entries.none" = "Dziś · jeszcze nic nie zapisano";
+"legend.fertile.plain" = "Dni płodne";
+"legend.ovulation.plain" = "Owulacja";
 "cal.upcoming" = "Co nadchodzi · szacunkowo";
 "cal.upcoming.none" = "Gdy wpiszesz okres, zobaczysz tutaj, co będzie dalej.";
 "hist.varying.note" = "Wahania powyżej 7 dni są częste, np. z powodu stresu lub podróży. W razie pytań pomoże twoja ginekolożka.";
 "hist.tally.none" = "Przed okresem nic jeszcze nie zapisano.";
 "me.report" = "Raport";
-"today.duration" = "Czas trwania ok. %d dni";
+"today.duration" = "Średnio trwa %d dni";
 "today.reason.none" = "Gdy cykl się zakończy, aplikacja będzie liczyć na podstawie twoich wpisów.";
 "today.reason.few" = "Na razie mało cykli: szacunek będzie dokładniejszy z każdym cyklem.";
 "today.start.done" = "Okres zapisany od dziś.";
@@ -287,9 +289,9 @@
 "me.about" = "Informacje";
 "me.privacy.short" = "Bez konta, bez chmury: twoje wpisy są na tym iPhonie i w twojej własnej kopii zapasowej urządzenia.";
 "today.startLead" = "Przewidywany początek";
-"today.inAbout" = "za około %d dni";
-"today.rel.today" = "prawdopodobnie dzisiaj";
-"today.rel.tomorrow" = "prawdopodobnie jutro";
+"today.inAbout" = "za %d dni";
+"today.rel.today" = "dzisiaj";
+"today.rel.tomorrow" = "jutro";
 "today.expectedWas" = "Przewidywano: %@";
 "today.fertileWindow" = "Szacowane okno płodne: %@";
 "today.reason.irregular" = "Twoje cykle różnią się o ponad 7 dni, dlatego przedział jest szerszy.";
@@ -299,7 +301,7 @@
 "entry.discard" = "Odrzuć";
 "entry.keepEditing" = "Edytuj dalej";
 "cal.upcoming.start" = "Początek miesiączki";
-"cal.upcoming.fertile" = "Szacowane okno płodne";
+"cal.upcoming.fertile" = "Okno płodne";
 "hist.cycles" = "Cykle";
 "hist.cycles.legend" = "dni";
 "hist.cycles.oneOnly" = "Od drugiego cyklu możesz porównywać długości.";
@@ -313,7 +315,6 @@
 "hist.gap" = "Nietypowo długi – może brakuje tu zapisanej miesiączki.";
 "hist.bar.a11y" = "Cykl od %1$@: %2$d dni, miesiączka %3$d dni";
 "hist.bar.a11y.running" = "Bieżący cykl od %1$@: dotąd %2$d dni, miesiączka %3$d dni, jeszcze nie liczony";
-"arc.day" = "Dzień";
 "arc.of" = "z ok. %d";
 "arc.fertile" = "dni płodne";
 "arc.ovulation" = "owulacja";

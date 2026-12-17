@@ -83,6 +83,8 @@ struct EntryView: View {
     private var selectedDay: Date { draft.day ?? CycleMath.day(day) }
     private var today: Date { CycleMath.day(.now) }
     @State private var showMore = false
+    /// Freiraum unter dem letzten Inhalt: so hoch wie die Speichern-Leiste, damit kein Auswahlknopf darunter liegt.
+    @ScaledMetric(relativeTo: .body) private var saveBarClearance: CGFloat = 88
     /// Blutung zuerst, dann die häufigen Merkmale. Kinderwunsch-Felder (LH-Test, Schwangerschaftstest, Temperatur) nur im
     /// Ziel Kinderwunsch – oder wenn an diesem Tag schon etwas davon eingetragen ist (nichts wird versteckt).
     /// Pille unter „Mehr“.
@@ -126,7 +128,7 @@ struct EntryView: View {
                     noteRow
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .padding(.bottom, saveBarClearance)
             }
             .background(Palette.surface.ignoresSafeArea())
             .safeAreaInset(edge: .bottom) { saveBar }
@@ -343,6 +345,14 @@ struct EntryView: View {
         .padding(.top, 10)
         .padding(.bottom, 8)
         .background(Palette.surface.ignoresSafeArea(edges: .bottom))
+        // Weicher Übergang über der Leiste statt harter Kante über den Auswahlknöpfen.
+        .overlay(alignment: .top) {
+            LinearGradient(colors: [Palette.surface.opacity(0), Palette.surface], startPoint: .top, endPoint: .bottom)
+                .frame(height: 24)
+                .offset(y: -24)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 
     private var dayPicker: some View {

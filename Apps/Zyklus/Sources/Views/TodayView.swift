@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Startseite „Heute“ (Design v3.1, Blindtest 15.12.2026): Datum, Titel und Zyklustag, eine Karte mit dem Zyklus-Bogen
 /// (Tag 24 von ca. 29, Periode/fruchtbar/Eisprung direkt beschriftet) und darunter die Vorausschau in einer Schreibweise
-/// (Spanne „20.–22. Dez.“, „in etwa 6 Tagen“). Worauf die Schätzung beruht, steht hinter „Wie berechnet?“. Eintragen
+/// (Spanne „20.–22. Dez.“, „in 6 Tagen“, ein „voraussichtlich“ je Block). Worauf die Schätzung beruht, steht hinter „Wie berechnet?“. Eintragen
 /// geht über den runden Knopf der Menüleiste (kein zweiter großer Knopf). „Periode hat begonnen“ ist nur um den
 /// erwarteten Beginn (±3 Tage) hervorgehoben, sonst eine ruhige Zeile. Alles geschätzt, nicht zur Verhütung.
 struct TodayView: View {
@@ -173,7 +173,7 @@ struct TodayView: View {
                      fertileLabel: model.fertile == nil ? nil : T("arc.fertile"),
                      ovulationLabel: model.ovulation == nil ? nil : T("arc.ovulation"),
                      nextLabel: next == nil ? nil : T("arc.next"),
-                     centerTop: T("arc.day"), centerNumber: "\(day)", centerBottom: T("arc.of", f.cycleLength))
+                     centerNumber: "\(day)", centerBottom: T("arc.of", f.cycleLength))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("arc.a11y", day, f.cycleLength))
         }
@@ -301,7 +301,11 @@ struct TodayView: View {
                 .padding(.bottom, 10)
             Hairline()
             Button(action: onAdd) {
-                entryRow(T("tab.today"), text: summary(todayLog) ?? T("tile.symptoms.none"), muted: todayLog == nil, chevron: true)
+                if let text = summary(todayLog) {
+                    entryRow(T("tab.today"), text: text, muted: false, chevron: true)
+                } else {
+                    entryRow(T("today.entries.none"), text: "", muted: true, chevron: true)
+                }
             }
             .buttonStyle(.plain)
             ForEach(earlier, id: \.day) { log in
@@ -317,22 +321,32 @@ struct TodayView: View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(label).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
-                Text(text)
-                    .font(Typo.body)
-                    .foregroundStyle(muted ? Palette.mute : Palette.ink)
-                    .lineLimit(2)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .multilineTextAlignment(.trailing)
+                if text.isEmpty {
+                    Spacer(minLength: 0)
+                } else {
+                    Text(text)
+                        .font(Typo.body)
+                        .foregroundStyle(muted ? Palette.mute : Palette.ink)
+                        .lineLimit(2)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .multilineTextAlignment(.trailing)
+                }
                 if chevron { Chevron() }
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(label).font(Typo.body).foregroundStyle(Palette.ink)
-                Text(text)
-                    .font(Typo.body)
-                    .foregroundStyle(muted ? Palette.mute : Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(label).font(Typo.body).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !text.isEmpty {
+                        Text(text)
+                            .font(Typo.body)
+                            .foregroundStyle(muted ? Palette.mute : Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if chevron { Chevron() }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)

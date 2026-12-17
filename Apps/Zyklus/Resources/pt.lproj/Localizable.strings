@@ -56,7 +56,6 @@
 "paused.title" = "Parabéns!";
 "paused.body" = "Registaste um teste de gravidez positivo. A previsão está em pausa. Temos uma app própria para a tua gravidez.";
 "paused.resume" = "Retomar previsão";
-"tile.symptoms.none" = "Nada ainda hoje";
 "tile.phase" = "Fase de hoje";
 "tile.phase.none" = "Ainda sem menstruação registada";
 "tile.reminder" = "Lembrete";
@@ -147,7 +146,7 @@
 "hist.empty.body" = "Depois de registares duas menstruações, vais ver aqui durações e médias.";
 "hist.days" = "%d dias";
 "hist.patterns.none" = "Ainda sem sintomas em dias de menstruação.";
-"hist.patterns.locked" = "Padrões de todos os ciclos com Premium";
+"hist.patterns.locked" = "Frequências dos teus últimos ciclos com Premium";
 "hist.report" = "Relatório para a ginecologista";
 "report.title" = "Relatório do ciclo";
 "report.subtitle" = "Criado a %@ com Calendula";
@@ -183,7 +182,7 @@
 "csv.note" = "Nota";
 "me.goal" = "O meu objetivo";
 "me.cycle" = "Ciclo";
-"me.showFertile" = "Mostrar dias férteis (estimados)";
+"me.showFertile" = "Mostrar dias férteis";
 "me.reminders" = "Lembretes";
 "me.reminders.footer" = "Os lembretes funcionam só neste iPhone.";
 "me.rem.period" = "Menstruação dentro de 2 dias";
@@ -231,12 +230,15 @@
 "today.reason.usual" = "Calculado com a tua indicação: ciclo de %d dias.";
 "today.ribbon.next" = "aprox. %@";
 "today.entries" = "Últimos registos";
+"today.entries.none" = "Hoje · nada registado ainda";
+"legend.fertile.plain" = "Dias férteis";
+"legend.ovulation.plain" = "Ovulação";
 "cal.upcoming" = "O que vem · estimado";
 "cal.upcoming.none" = "Assim que registares uma menstruação, verás aqui o que vem a seguir.";
 "hist.varying.note" = "Variações de mais de 7 dias são frequentes, por exemplo por stress ou viagens. A tua ginecologista pode ajudar com dúvidas.";
 "hist.tally.none" = "Ainda nada registado antes da menstruação.";
 "me.report" = "Relatório";
-"today.duration" = "Duração de cerca de %d dias";
+"today.duration" = "Duração média %d dias";
 "today.reason.none" = "Assim que um ciclo estiver completo, a app passa a usar os teus próprios registos.";
 "today.reason.few" = "Ainda há poucos ciclos: a estimativa fica mais precisa a cada ciclo.";
 "today.start.done" = "Menstruação registada a partir de hoje.";
@@ -287,9 +289,9 @@
 "me.about" = "Sobre";
 "me.privacy.short" = "Sem conta, sem nuvem: os teus registos estão neste iPhone e na tua própria cópia de segurança do dispositivo.";
 "today.startLead" = "Início previsto";
-"today.inAbout" = "daqui a cerca de %d dias";
-"today.rel.today" = "provavelmente hoje";
-"today.rel.tomorrow" = "provavelmente amanhã";
+"today.inAbout" = "daqui a %d dias";
+"today.rel.today" = "hoje";
+"today.rel.tomorrow" = "amanhã";
 "today.expectedWas" = "Previsto: %@";
 "today.fertileWindow" = "Janela fértil estimada: %@";
 "today.reason.irregular" = "Os teus ciclos variam mais de 7 dias, por isso o intervalo é maior.";
@@ -299,7 +301,7 @@
 "entry.discard" = "Descartar";
 "entry.keepEditing" = "Continuar a editar";
 "cal.upcoming.start" = "Início da menstruação";
-"cal.upcoming.fertile" = "Janela fértil estimada";
+"cal.upcoming.fertile" = "Janela fértil";
 "hist.cycles" = "Ciclos";
 "hist.cycles.legend" = "dias";
 "hist.cycles.oneOnly" = "A partir do segundo ciclo, podes comparar as durações.";
@@ -313,7 +315,6 @@
 "hist.gap" = "Invulgarmente longo – talvez falte aqui uma menstruação por registar.";
 "hist.bar.a11y" = "Ciclo desde %1$@: %2$d dias, menstruação %3$d dias";
 "hist.bar.a11y.running" = "Ciclo atual desde %1$@: %2$d dias até agora, menstruação %3$d dias, ainda não conta";
-"arc.day" = "Dia";
 "arc.of" = "de cerca de %d";
 "arc.fertile" = "fértil";
 "arc.ovulation" = "ovulação";

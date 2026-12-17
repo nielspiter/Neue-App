@@ -541,7 +541,7 @@ struct CycleRibbon: View {
         Canvas { context, size in
             draw(context, size: size)
         }
-        .frame(height: labelLine * 2 + 40)
+        .frame(height: labelLine * 2 + 46)
         .accessibilityHidden(true)
     }
 
@@ -549,7 +549,10 @@ struct CycleRibbon: View {
         let n = max(days, 1)
         let width = size.width
         let unit = width / CGFloat(n)
-        let top = labelLine + 4
+        // Wort über dem Heute-Strich vorab messen: der Strich beginnt erst 6 pt unter dem Wort (Blindtest v4, Kalender).
+        let todayText = context.resolve(Text(todayLabel).font(Typo.kicker).foregroundColor(Palette.ink))
+        let todaySize = todayLabel.isEmpty ? CGSize.zero : todayText.measure(in: CGSize(width: size.width, height: labelLine * 2))
+        let top = max(labelLine, todaySize.height) + 6
         let barY = top + 12
         let barHeight: CGFloat = 12
         func left(_ d: Int) -> CGFloat { CGFloat(d - 1) * unit }
@@ -599,10 +602,8 @@ struct CycleRibbon: View {
             line.addLine(to: CGPoint(x: x, y: barY + 12))
             context.stroke(line, with: .color(Palette.ink), style: StrokeStyle(lineWidth: 2, lineCap: .round))
             if !todayLabel.isEmpty {
-                let t = context.resolve(Text(todayLabel).font(Typo.kicker).foregroundColor(Palette.ink))
-                let s = t.measure(in: size)
-                let lx = min(max(x - s.width / 2, 0), max(0, width - s.width))
-                context.draw(t, at: CGPoint(x: lx, y: 0), anchor: .topLeading)
+                let lx = min(max(x - todaySize.width / 2, 0), max(0, width - todaySize.width))
+                context.draw(todayText, at: CGPoint(x: lx, y: 0), anchor: .topLeading)
             }
         }
 
@@ -698,8 +699,10 @@ struct CycleArc: View {
     var centerNumber: String? = nil
     var centerBottom: String? = nil
     @ScaledMetric(relativeTo: .footnote) private var labelLine: CGFloat = 18
-    /// Höhe des Mitteltexts (Wort, Zahl, Zusatz), wächst mit der Schriftgröße.
-    @ScaledMetric(relativeTo: .largeTitle) private var centerHeight: CGFloat = 100
+    /// Höhe des Mitteltexts (Zahl und Zusatz), wächst mit der Schriftgröße.
+    @ScaledMetric(relativeTo: .largeTitle) private var centerHeight: CGFloat = 86
+    /// Höhe der optionalen Zeile über der Zahl.
+    @ScaledMetric(relativeTo: .subheadline) private var centerTopLine: CGFloat = 22
 
     private static let lineWidth: CGFloat = 14
 
@@ -796,7 +799,9 @@ struct CycleArc: View {
 
         // Beschriftungen: Mitteltext freihalten, dann Periode und nächste Periode unter den Enden, fruchtbar außen,
         // Eisprung innen am Punkt.
-        var placed: [CGRect] = [CGRect(x: cx - 80, y: cy - centerHeight, width: 160, height: centerHeight)]
+        // Freifläche für den Mitteltext plus 12 pt Luft nach oben, damit „Eisprung“ nicht an der Zahl klebt.
+        let reserved = centerHeight + (centerTop == nil ? 0 : centerTopLine) + 12
+        var placed: [CGRect] = [CGRect(x: cx - 80, y: cy - reserved, width: 160, height: reserved)]
         func place(_ string: String?, at p: CGPoint, anchor: UnitPoint, color: Color) {
             guard let string, !string.isEmpty else { return }
             let t = context.resolve(Text(string).font(Typo.note).foregroundColor(color))

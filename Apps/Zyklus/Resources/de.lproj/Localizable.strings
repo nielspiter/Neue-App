@@ -56,7 +56,6 @@
 "paused.title" = "Herzlichen Glückwunsch!";
 "paused.body" = "Du hast einen positiven Schwangerschaftstest eingetragen. Die Vorausschau ist pausiert. Für die Zeit der Schwangerschaft gibt es eine eigene App von uns.";
 "paused.resume" = "Vorausschau fortsetzen";
-"tile.symptoms.none" = "Heute noch nichts";
 "tile.phase" = "Phase heute";
 "tile.phase.none" = "Noch keine Periode eingetragen";
 "tile.reminder" = "Erinnerung";
@@ -147,7 +146,7 @@
 "hist.empty.body" = "Ab zwei eingetragenen Perioden siehst du hier Längen und Mittelwerte.";
 "hist.days" = "%d Tage";
 "hist.patterns.none" = "Noch keine Merkmale an Periodentagen.";
-"hist.patterns.locked" = "Muster über alle Zyklen mit Premium";
+"hist.patterns.locked" = "Häufigkeiten deiner letzten Zyklen mit Premium";
 "hist.report" = "Bericht für die Frauenärztin";
 "report.title" = "Zyklusbericht";
 "report.subtitle" = "Erstellt am %@ mit Calendula";
@@ -183,7 +182,7 @@
 "csv.note" = "Notiz";
 "me.goal" = "Mein Ziel";
 "me.cycle" = "Zyklus";
-"me.showFertile" = "Fruchtbare Tage zeigen (geschätzt)";
+"me.showFertile" = "Fruchtbare Tage zeigen";
 "me.reminders" = "Erinnerungen";
 "me.reminders.footer" = "Erinnerungen laufen nur auf diesem iPhone.";
 "me.rem.period" = "Periode in 2 Tagen";
@@ -231,12 +230,15 @@
 "today.reason.usual" = "Gerechnet mit deiner Angabe: %d Tage Zyklus.";
 "today.ribbon.next" = "ca. %@";
 "today.entries" = "Letzte Einträge";
+"today.entries.none" = "Heute · noch nichts eingetragen";
+"legend.fertile.plain" = "Fruchtbare Tage";
+"legend.ovulation.plain" = "Eisprung";
 "cal.upcoming" = "Was kommt · geschätzt";
 "cal.upcoming.none" = "Sobald du eine Periode eingetragen hast, steht hier, was als Nächstes kommt.";
 "hist.varying.note" = "Schwankungen über 7 Tage sind häufig, zum Beispiel durch Stress oder Reisen. Bei Fragen hilft deine Frauenärztin.";
 "hist.tally.none" = "Vor der Periode noch nichts notiert.";
 "me.report" = "Bericht";
-"today.duration" = "Dauer etwa %d Tage";
+"today.duration" = "Dauer Ø %d Tage";
 "today.reason.none" = "Sobald ein Zyklus abgeschlossen ist, rechnet die App mit deinen eigenen Einträgen.";
 "today.reason.few" = "Noch wenige Zyklen: Die Schätzung wird mit jedem Zyklus genauer.";
 "today.start.done" = "Periode ab heute eingetragen.";
@@ -287,9 +289,9 @@
 "me.about" = "Über";
 "me.privacy.short" = "Kein Konto, keine Cloud: Deine Einträge liegen auf diesem iPhone und in deiner eigenen Geräte-Sicherung.";
 "today.startLead" = "Beginn voraussichtlich";
-"today.inAbout" = "in etwa %d Tagen";
-"today.rel.today" = "voraussichtlich heute";
-"today.rel.tomorrow" = "voraussichtlich morgen";
+"today.inAbout" = "in %d Tagen";
+"today.rel.today" = "heute";
+"today.rel.tomorrow" = "morgen";
 "today.expectedWas" = "Erwartet war %@";
 "today.fertileWindow" = "Geschätztes fruchtbares Fenster: %@";
 "today.reason.irregular" = "Deine Zyklen schwanken um mehr als 7 Tage, die Spanne ist deshalb breiter.";
@@ -299,7 +301,7 @@
 "entry.discard" = "Verwerfen";
 "entry.keepEditing" = "Weiter bearbeiten";
 "cal.upcoming.start" = "Beginn der Periode";
-"cal.upcoming.fertile" = "Geschätztes fruchtbares Fenster";
+"cal.upcoming.fertile" = "Fruchtbares Fenster";
 "hist.cycles" = "Zyklen";
 "hist.cycles.legend" = "Tage";
 "hist.cycles.oneOnly" = "Ab dem zweiten Zyklus lassen sich die Längen vergleichen.";
@@ -313,7 +315,6 @@
 "hist.gap" = "Ungewöhnlich lang – vielleicht fehlt hier eine eingetragene Periode.";
 "hist.bar.a11y" = "Zyklus ab %1$@: %2$d Tage, Periode %3$d Tage";
 "hist.bar.a11y.running" = "Laufender Zyklus ab %1$@: bisher %2$d Tage, Periode %3$d Tage, zählt noch nicht mit";
-"arc.day" = "Tag";
 "arc.of" = "von ca. %d";
 "arc.fertile" = "fruchtbar";
 "arc.ovulation" = "Eisprung";

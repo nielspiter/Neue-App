@@ -56,7 +56,6 @@
 "paused.title" = "Gefeliciteerd!";
 "paused.body" = "Je hebt een positieve zwangerschapstest ingevoerd. De voorspelling is gepauzeerd. Voor je zwangerschap hebben we een aparte app.";
 "paused.resume" = "Voorspelling hervatten";
-"tile.symptoms.none" = "Vandaag nog niets";
 "tile.phase" = "Fase vandaag";
 "tile.phase.none" = "Nog geen menstruatie ingevoerd";
 "tile.reminder" = "Herinnering";
@@ -147,7 +146,7 @@
 "hist.empty.body" = "Vanaf twee ingevoerde menstruaties zie je hier lengtes en gemiddelden.";
 "hist.days" = "%d dagen";
 "hist.patterns.none" = "Nog geen kenmerken op menstruatiedagen.";
-"hist.patterns.locked" = "Patronen over alle cycli met Premium";
+"hist.patterns.locked" = "Hoe vaak, over je laatste cycli, met Premium";
 "hist.report" = "Rapport voor je gynaecoloog";
 "report.title" = "Cyclusrapport";
 "report.subtitle" = "Gemaakt op %@ met Calendula";
@@ -183,7 +182,7 @@
 "csv.note" = "Notitie";
 "me.goal" = "Mijn doel";
 "me.cycle" = "Cyclus";
-"me.showFertile" = "Vruchtbare dagen tonen (geschat)";
+"me.showFertile" = "Vruchtbare dagen tonen";
 "me.reminders" = "Herinneringen";
 "me.reminders.footer" = "Herinneringen werken alleen op deze iPhone.";
 "me.rem.period" = "Menstruatie over 2 dagen";
@@ -231,12 +230,15 @@
 "today.reason.usual" = "Berekend met jouw opgave: cyclus van %d dagen.";
 "today.ribbon.next" = "ca. %@";
 "today.entries" = "Laatste notities";
+"today.entries.none" = "Vandaag · nog niets ingevuld";
+"legend.fertile.plain" = "Vruchtbare dagen";
+"legend.ovulation.plain" = "Eisprong";
 "cal.upcoming" = "Wat komt · geschat";
 "cal.upcoming.none" = "Zodra je een menstruatie hebt genoteerd, zie je hier wat er komt.";
 "hist.varying.note" = "Schommelingen van meer dan 7 dagen komen vaak voor, bijvoorbeeld door stress of reizen. Je gynaecoloog helpt bij vragen.";
 "hist.tally.none" = "Nog niets genoteerd voor je menstruatie.";
 "me.report" = "Verslag";
-"today.duration" = "Duur ca. %d dagen";
+"today.duration" = "Duur gemiddeld %d dagen";
 "today.reason.none" = "Zodra een cyclus af is, rekent de app met je eigen invoer.";
 "today.reason.few" = "Nog weinig cycli: de schatting wordt met elke cyclus nauwkeuriger.";
 "today.start.done" = "Menstruatie vanaf vandaag ingevoerd.";
@@ -287,9 +289,9 @@
 "me.about" = "Over";
 "me.privacy.short" = "Geen account, geen cloud: je invoer staat op deze iPhone en in je eigen apparaat-back-up.";
 "today.startLead" = "Begin verwacht";
-"today.inAbout" = "over ongeveer %d dagen";
-"today.rel.today" = "waarschijnlijk vandaag";
-"today.rel.tomorrow" = "waarschijnlijk morgen";
+"today.inAbout" = "over %d dagen";
+"today.rel.today" = "vandaag";
+"today.rel.tomorrow" = "morgen";
 "today.expectedWas" = "Verwacht: %@";
 "today.fertileWindow" = "Geschat vruchtbaar venster: %@";
 "today.reason.irregular" = "Je cycli verschillen meer dan 7 dagen, daarom is de marge groter.";
@@ -299,7 +301,7 @@
 "entry.discard" = "Weggooien";
 "entry.keepEditing" = "Verder bewerken";
 "cal.upcoming.start" = "Begin menstruatie";
-"cal.upcoming.fertile" = "Geschat vruchtbaar venster";
+"cal.upcoming.fertile" = "Vruchtbaar venster";
 "hist.cycles" = "Cycli";
 "hist.cycles.legend" = "dagen";
 "hist.cycles.oneOnly" = "Vanaf de tweede cyclus kun je de lengtes vergelijken.";
@@ -313,7 +315,6 @@
 "hist.gap" = "Ongewoon lang – misschien is hier een menstruatie niet ingevuld.";
 "hist.bar.a11y" = "Cyclus vanaf %1$@: %2$d dagen, menstruatie %3$d dagen";
 "hist.bar.a11y.running" = "Huidige cyclus vanaf %1$@: tot nu toe %2$d dagen, menstruatie %3$d dagen, telt nog niet mee";
-"arc.day" = "Dag";
 "arc.of" = "van ca. %d";
 "arc.fertile" = "vruchtbaar";
 "arc.ovulation" = "eisprong";
