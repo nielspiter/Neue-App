@@ -1,4 +1,6 @@
-# Zutatenklar: Store-Text-Entwurf (DA-0014)
+# Listinta (Ordner Zutatenklar): Store-Text-Entwurf (DA-0014)
+
+Stand 17.12.2026: sichtbarer Name auf „Listinta“ umgestellt (Einigung Claude + Astra 15.12., UEBERGABE.md). Übersetzungen FR, ES, IT, PT, NL, PL: `store-texte-sprachen.md`.
 
 Stand: 6.12.2026. Entwurf, noch nicht eingereicht. Jede Aussage im Text ist in der Tabelle unten mit einer Stelle im Code belegt.
 Quellen: `APP.md`, `SOLL.md`, Code in `Apps/Zutatenklar/Sources`, Rezepte `proxy/src/recipes/halal.ts` und `halal-frage.ts` (nur gelesen).
@@ -10,17 +12,17 @@ kein Wort „Haram“; keine Siegel- oder Zertifikatsversprechen; die Angaben de
 
 | Feld | Grenze | DE | Zeichen | EN | Zeichen |
 | --- | --- | --- | --- | --- | --- |
-| Name | 30 | Zutatenklar | 11 | Zutatenklar | 11 |
+| Name | 30 | Listinta | 8 | Listinta | 8 |
 | Untertitel | 30 | Zutaten auf Packungen prüfen | 28 | Read labels, check ingredients | 30 |
 | Werbetext | 170 | Zutatenliste fotografieren, jede Zutat mit Grund ansehen und bei Unklarem eine fertige Frage an den Hersteller stellen. Ohne Strichcode, ohne Urteil. | 149 | Photograph the ingredient list, see every ingredient with a reason, and get a ready-made question for the manufacturer when something is unclear. No barcode needed. | 164 |
 | Stichwörter | 100 | Zutaten,E-Nummern,halal,koscher,vegan,vegetarisch,Zutatenliste,Lexikon,Etikett,Gelatine | 87 | ingredients,E-numbers,halal,kosher,vegan,vegetarian,label,additives,lexicon,gelatin,scanner | 91 |
 
 Beschreibung: Grenze 4000 Zeichen; DE ca. 3.100, EN ca. 3.000 Zeichen (inklusive Überschriften; unter der Grenze).
-Hinweis: Name „Zutatenklar“ ist markenrechtlich noch nicht geprüft (`SOLL.md` Abschnitt 12, `APP.md` Offene Punkte).
+Hinweis: Name „Listinta“ ist markenrechtlich noch nicht anwaltlich geprüft (nur Recherche Claude + Astra) (`SOLL.md` Abschnitt 12, `APP.md` Offene Punkte).
 
 ## Beschreibung DE
 
-Zutatenklar liest die Zutatenliste auf der Packung und zeigt dir jede Zutat einzeln: mit Grund, mit der Quelle der Einstufung und, wenn die Herkunft unklar ist, mit einer fertigen Frage an den Hersteller.
+Listinta liest die Zutatenliste auf der Packung und zeigt dir jede Zutat einzeln: mit Grund, mit der Quelle der Einstufung und, wenn die Herkunft unklar ist, mit einer fertigen Frage an den Hersteller.
 
 Kein Strichcode nötig: Du fotografierst die echte Zutatenliste, auch bei Importware, auf Reisen und bei neuen Rezepturen, die in keiner Datenbank stehen.
 
@@ -38,24 +40,24 @@ WAS DU DAMIT MACHEN KANNST
 - Du vergleichst den gelesenen Text mit der Packung, berichtigst ihn und prüfst neu.
 - Du fragst zu einer Zutat nach und bekommst eine kurze, allgemeine Erklärung. Sie ändert die Einstufung nicht.
 - Du schlägst E-Nummern und Zutaten im Lexikon nach, ohne Netz und ohne Abo, mit Stand und Quelle.
-- Dein Regal sammelt alle Prüfungen und gemerkten Produkte, mit Suche, Einkaufsliste und Teilen als Text oder Bildkarte.
+- Dein Verlauf sammelt alle Prüfungen und gemerkten Produkte, mit Suche, Einkaufsliste und Teilen als Text oder Bildkarte.
 
 EHRLICH GESAGT
-- Zutatenklar gibt kein religiöses Urteil und nennt nichts „halal“ oder „koscher“. „Keine fragliche Zutat gefunden“ heißt nur, dass auf der Liste nichts dagegen spricht.
+- Listinta gibt kein religiöses Urteil und nennt nichts „halal“ oder „koscher“. „Keine fragliche Zutat gefunden“ heißt nur, dass auf der Liste nichts dagegen spricht.
 - Koscher: Die App findet nur Zutaten, die nicht passen (und Fleisch zusammen mit Milch). Ob ein Produkt koscher ist, belegt nur ein Siegel.
 - Siegel auf der Packung zeigt die App an, prüft sie aber nicht und ändert deswegen die Stufe nicht.
 - Ist die Liste nicht ganz lesbar, gibt es höchstens „Fraglich“ und die Bitte um ein neues Foto.
 - Entscheidend sind immer die Angaben des Herstellers, das Siegel oder deine religiöse Stelle.
-- Die Zutaten-Tabelle ist von Zutatenklar nach allgemeinem Fachwissen zusammengestellt, ohne Gewähr. Namen und E-Nummern folgen der EU-Zusatzstoffliste.
+- Die Zutaten-Tabelle ist von Listinta nach allgemeinem Fachwissen zusammengestellt, ohne Gewähr. Namen und E-Nummern folgen der EU-Zusatzstoffliste.
 
 DATENSCHUTZ
-Zum Lesen wird das Foto der Zutatenliste (Sprache und Region der App gehen mit) über einen eigenen Vermittler an einen KI-Dienst gesendet. Zutatenklar speichert es nicht. Dein Profil, deine Einstufungen, dein Regal und deine Herstellerfragen bleiben auf deinem iPhone und werden nie übertragen.
+Zum Lesen wird das Foto der Zutatenliste (Sprache und Region der App gehen mit) über einen eigenen Vermittler an einen KI-Dienst gesendet. Listinta speichert es nicht. Dein Profil, deine Einstufungen, dein Regal und deine Herstellerfragen bleiben auf deinem iPhone und werden nie übertragen.
 
-Kostenlos: 10 Prüfungen. Lexikon, Herstellerfragen und Regal bleiben frei. Danach Abo für unbegrenzte Prüfungen; Preise und Laufzeit siehst du vor dem Kauf.
+Kostenlos: 10 Prüfungen. Lexikon, Herstellerfragen und Verlauf bleiben frei. Danach Abo für unbegrenzte Prüfungen; Preise und Laufzeit siehst du vor dem Kauf.
 
 ## Beschreibung EN
 
-Zutatenklar reads the ingredient list on a package and shows you every ingredient on its own: with a reason, with where the rating comes from and, when the origin is unclear, with a ready-made question for the manufacturer.
+Listinta reads the ingredient list on a package and shows you every ingredient on its own: with a reason, with where the rating comes from and, when the origin is unclear, with a ready-made question for the manufacturer.
 
 No barcode needed: you photograph the real ingredient list, also on imported goods, when traveling, and for new recipes that are in no database.
 
@@ -73,20 +75,20 @@ WHAT YOU CAN DO WITH IT
 - Compare the text that was read with the package, correct it and check again.
 - Ask about one ingredient and get a short, general explanation. It does not change the rating.
 - Look up E-numbers and ingredients in the lexicon, offline and without a subscription, with its date and source.
-- Keep a shelf with all your checks, saved products, search, a shopping list, and sharing as text or picture card.
+- Keep a history with all your checks, saved products, search, a shopping list, and sharing as text or picture card.
 
 HONESTLY SPEAKING
-- Zutatenklar does not give religious rulings and never calls anything "halal" or "kosher". "No questionable ingredient found" only means nothing on the list argues against it.
+- Listinta does not give religious rulings and never calls anything "halal" or "kosher". "No questionable ingredient found" only means nothing on the list argues against it.
 - Kosher: the app only finds ingredients that do not fit (and meat together with dairy). Only a seal confirms that a product is kosher.
 - The app shows seals printed on the package but does not check them, so they do not change the rating.
 - If the list is not fully readable, the best result is "Unclear", with a request for a new photo.
 - What counts is always the manufacturer's information, the seal, or your religious authority.
-- The ingredient table was compiled by Zutatenklar from general knowledge; accuracy is not guaranteed. Names and E-numbers follow the EU list of food additives.
+- The ingredient table was compiled by Listinta from general knowledge; accuracy is not guaranteed. Names and E-numbers follow the EU list of food additives.
 
 PRIVACY
-To read it, the photo of the ingredient list (the app's language and region go along) is sent through our own relay to an AI service. Zutatenklar does not store it. Your profile, ratings, shelf and manufacturer questions stay on your iPhone and are never sent.
+To read it, the photo of the ingredient list (the app's language and region go along) is sent through our own relay to an AI service. Listinta does not store it. Your profile, ratings, shelf and manufacturer questions stay on your iPhone and are never sent.
 
-Free: 10 checks. Lexicon, manufacturer questions and shelf stay free. After that, a subscription gives unlimited checks; you see prices and terms before you buy.
+Free: 10 checks. Lexicon, manufacturer questions and history stay free. After that, a subscription gives unlimited checks; you see prices and terms before you buy.
 
 ## Ehrlicher Datenschutz-Absatz (für Store-Beschreibung und Datenschutz-Fragebogen)
 
@@ -125,7 +127,7 @@ Pfade relativ zu `Apps/Zutatenklar/`, außer wo `Packages/` oder `proxy/` steht.
 | 15 | Gelesenen Text vergleichen, berichtigen, neu prüfen | `Sources/Views/Sheets.swift:71` `EditTextSheet`; `Sources/Views/ResultViews.swift:199`; Meldung `Sheets.swift:185` `ReportSheet` |
 | 16 | Nachfragen zu einer Zutat, ändert Einstufung nicht | `Sources/Views/Sheets.swift:233` `AskIngredientSheet`; `Sources/Models.swift:297` `IngredientQuestion`; `proxy/src/recipes/halal-frage.ts` (Antwortfeld `answer`, „Do not change or contradict the app's rating“) |
 | 17 | Lexikon mit Stand und Quelle, Suche, E-Nummern | `Sources/Views/LexiconViews.swift:5` `LexiconView`; `Sources/Lexicon.swift:189` `search`; Schnellsuche `Sources/Views/HomeView.swift:87` `lookupCard`; Texte `lex.footer`, `lex.source` |
-| 18 | Regal: Verlauf, Merken, Suche | `Sources/Views/ShelfView.swift:6` `ShelfView`; `Sources/Models.swift:233` `Check` (`onShelf`, `askedMakerAt`, `makerAnswered`) |
+| 18 | Verlauf: Liste, Merken, Suche | `Sources/Views/ShelfView.swift:6` `ShelfView`; `Sources/Models.swift:233` `Check` (`onShelf`, `askedMakerAt`, `makerAnswered`) |
 | 19 | Einkaufsliste | `Sources/Views/ShelfView.swift:214` `ShoppingListView`; `Check.onList` (`Models.swift`) |
 | 20 | Teilen als Text oder Bildkarte | `Sources/Views/ResultViews.swift:107` `ShareLink` (Karte), `:431` `ShareCard`, `:111` Text; `Sources/Views/ShelfView.swift:156` `ShelfExport` |
 | 21 | Kein religiöses Urteil; „Keine fragliche Zutat gefunden“ heißt nur, dass nichts dagegen spricht | Text `result.disclaimer` (Localizable.strings, DE und EN); `Sources/Rules.swift:3-4` Kommentar zu `Verdict`; `proxy/src/recipes/halal.ts` („Never write that a product is halal or kosher“) |
