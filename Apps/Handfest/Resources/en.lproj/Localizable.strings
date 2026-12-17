@@ -274,7 +274,7 @@
 "plan.row.tax" = "VAT";
 "plan.row.clients" = "Clients";
 "plan.tax.small" = "Small business, no VAT";
-"plan.tax.regular" = "with VAT (19 % / 7 %)";
+"plan.tax.regular" = "with VAT (19 % / 7 %)";
 "plan.tax.unsure" = "set later under More";
 "plan.steps" = "How to get started";
 "plan.step.1" = "Add company details";

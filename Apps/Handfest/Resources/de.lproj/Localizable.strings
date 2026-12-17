@@ -274,7 +274,7 @@
 "plan.row.tax" = "Umsatzsteuer";
 "plan.row.clients" = "Kunden";
 "plan.tax.small" = "Kleinunternehmer, ohne Umsatzsteuer";
-"plan.tax.regular" = "mit Umsatzsteuer (19 % / 7 %)";
+"plan.tax.regular" = "mit Umsatzsteuer (19 % / 7 %)";
 "plan.tax.unsure" = "später unter Mehr einstellen";
 "plan.steps" = "So geht es los";
 "plan.step.1" = "Firmendaten eintragen";

@@ -274,7 +274,7 @@
 "plan.row.tax" = "TVA";
 "plan.row.clients" = "Clients";
 "plan.tax.small" = "Petite entreprise, sans TVA";
-"plan.tax.regular" = "avec TVA (19 % / 7 %)";
+"plan.tax.regular" = "avec TVA (19 % / 7 %)";
 "plan.tax.unsure" = "à définir plus tard sous Plus";
 "plan.steps" = "Pour bien démarrer";
 "plan.step.1" = "Ajouter les informations de l’entreprise";

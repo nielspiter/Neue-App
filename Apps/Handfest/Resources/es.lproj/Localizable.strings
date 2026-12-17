@@ -274,7 +274,7 @@
 "plan.row.tax" = "IVA";
 "plan.row.clients" = "Clientes";
 "plan.tax.small" = "Pequeña empresa, sin IVA";
-"plan.tax.regular" = "con IVA (19 % / 7 %)";
+"plan.tax.regular" = "con IVA (19 % / 7 %)";
 "plan.tax.unsure" = "se define después en Más";
 "plan.steps" = "Cómo empezar";
 "plan.step.1" = "Añadir datos de la empresa";

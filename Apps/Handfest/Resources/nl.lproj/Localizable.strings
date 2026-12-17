@@ -274,7 +274,7 @@
 "plan.row.tax" = "Btw";
 "plan.row.clients" = "Klanten";
 "plan.tax.small" = "Kleine ondernemer, geen btw";
-"plan.tax.regular" = "met btw (19 % / 7 %)";
+"plan.tax.regular" = "met btw (19 % / 7 %)";
 "plan.tax.unsure" = "later instellen onder Meer";
 "plan.steps" = "Zo begin je";
 "plan.step.1" = "Bedrijfsgegevens toevoegen";
