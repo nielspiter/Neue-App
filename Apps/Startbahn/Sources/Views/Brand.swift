@@ -107,7 +107,7 @@ struct FlapText: View {
 }
 
 /// Markenzeichen 2: helle Bordkarte mit feiner Perforation und Abriss rechts, Schatten statt Rahmen. Links der Inhalt, rechts der Abschnitt.
-struct BoardingPass<Main: View, Stub: View>: View {
+struct BoardingPassCard<Main: View, Stub: View>: View {
     var stubWidth: CGFloat = 96
     var emphasized = false
     @ViewBuilder var main: Main
@@ -150,7 +150,7 @@ struct FlightPass: View {
     var stubBottom: (String, String)? = nil
 
     var body: some View {
-        BoardingPass {
+        BoardingPassCard {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(from).font(Typo.light(36))
