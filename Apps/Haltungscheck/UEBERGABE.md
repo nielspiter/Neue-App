@@ -1,5 +1,8 @@
 # Übergabe: Trainings-Tagebuch „Setfolio“ (App-Ordner Haltungscheck)
 
+## Stand 17.12.2026 ca. 11:40 Wien (Konto 1)
+- Übungsbibliothek 120 Übungen (Namen + Anleitungen 8 Sprachen, tools/howto). Erster Prüflauf: 1 Test zu eng (Bankdips bei „bench“) → angepasst (Commit „Test an neue Übung Bankdips“). Prüflauf 50027884609 seither 2× ohne Mac abgebrochen (GitHub-Engpass) → beim nächsten Wecken `rerun-failed-jobs`, bei Grün TestFlight 10.
+
 ## Stand 17.12.2026 ca. 02:30 Wien (Konto 1)
 - **TestFlight 9** (49940218171) mit Übungsanleitungen. Verbleibende „später“-Lücken: über 400 Übungen, Pause auf dem Sperrbildschirm (Live Activity, braucht Erweiterung), Watch/Health.
 
