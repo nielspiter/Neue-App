@@ -104,5 +104,5 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 
 ## Nächster Schritt
 1. ERLEDIGT 17.12.: Prüflauf 8 grün (49960286517), Fotos 49960395148 → entwuerfe/app-fotos-v5/ (Korrekturen sichtbar: Bogen frei, keine Doppelangaben).
-2. Begrüßung mit großem Zyklus-Bogen (braucht eigenen Bildschirm statt Kern-.showcase oder Kern-Erweiterung → Steuerung).
+2. ERLEDIGT 17.12.: Begrüßung zeigt Zyklus-Bogen als Bild (Assets Begruessung, bild/begruessung.py), Prüflauf 9 grün (49975912529), Foto app-fotos-v5/Zyklus-1-begruessung-bild.jpg.
 3. TestFlight wartet auf App-Eintrag bei Apple (Hürde Steuerung/Inhaber). App-Store-Texte gegenlesen.
