@@ -197,8 +197,6 @@ final class BillingStore {
         return invoice
     }
 
-    /// Kopie mit neuer Nummer und heutigem Datum.
-    @discardableResult
     /// Storniert eine gesendete Rechnung: neue Storno-Rechnung mit eigener Nummer, gleichen Positionen und Verweis auf
     /// das Original; das Original gilt danach als storniert. Nichts wird gelöscht (fortlaufende Nummern bleiben lückenlos).
     @discardableResult
@@ -223,6 +221,8 @@ final class BillingStore {
         return storno
     }
 
+    /// Kopie mit neuer Nummer und heutigem Datum.
+    @discardableResult
     func duplicate(_ id: UUID, date: Date = .now) -> BillingDocument? {
         guard let source = document(id) else { return nil }
         var copy = draft(source.kind, date: date)
