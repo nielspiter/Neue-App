@@ -3,6 +3,7 @@
 Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Konto · Anweisung wörtlich · Ergebnis`.
 Zeiten: Uhr des Containers (die Steuerung schreibt teils etwa eine Stunde später).
 
+- 2026-12-17 01:25 Wien · Konto 1 · Steuerung: „Astra: OpenAI-Guthaben erschöpft – Claude entwirft allein weiter.“ · Ergebnis: Astra Runde 3 als entfallen festgehalten, Runde-2-Ergebnis gilt; Entwurfsseite (gleiche Adresse) zeigt jetzt das gebaute Design „Leicht“ und das App-Symbol; Frage paket-entwuerfe-v2 (vorab freigegeben).
 - 2026-12-16 16:25 Wien · Konto 1 · (Schritt) Runde-2-Wunsch „mehr Luft oben“: Kopf der Hauptbildschirme und Retouren-Summen mit 22 pt Abstand oben; Prüflauf (auch neues App-Symbol).
 - 2026-12-16 15:25 Wien · Konto 1 · (Schritt) App-Symbol Pakuno · Ergebnis: Astras Empfehlung A „P-Marke“ ohne Zähnung in Pakuno-Pink (`marke/symbol.svg` → AppIcon); alter violetter Würfel und `icon_motif.py` entfernt.
 - 2026-12-16 14:25 Wien · Konto 1 · (Schritt) Bau-Liste Punkt 9 geprüft (Zackenrand und erfundene Begriffe sind mit „Leicht“ schon weg; ungenutztes Frist-Lineal entfernt) und Runde-2-Wunsch „Erinnerungen bearbeiten“: vier einzelne Schalter (Liefertag, Abholfrist, Rücksendefrist, Erstattung) unter „Erinnerungen“; Test. Prüflauf gestartet.
