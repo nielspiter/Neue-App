@@ -2,16 +2,16 @@
  "id": "sammelklagen",
  "name": "Restitu (Sammelklagen & Fahrgastrechte)",
  "bereich_id": "apps",
- "zustaendig": "Konto 2 (Chat Teil 3)",
+ "zustaendig": "Konto 1 (Besitzer), Konto 2 hilft",
  "leitbild": "Catch: Class Action Finder (Kikoff; Bedienung) · Settlemate (Umsatz)",
  "kurz": "Mitklage (Arbeitsname): Beleg fotografieren, passende laufende Sammelklage in Europa finden, Frist und kopierfertige Anmeldung beim Bundesamt für Justiz.",
- "aktualisiert": "2026-12-15 04:10 Wien",
- "von": "1 App-Programmierung › Sammelklagen (Konto 2)",
+ "aktualisiert": "2026-12-17 Wien",
+ "von": "1 App-Programmierung › Sammelklagen (Konto 1)",
  "ampel": "gelb",
- "fortschritt": 55,
- "stand": "App Restitu besteht den Prüflauf (Bau und alle Tests grün). Formulierungen nach Astras Hinweisen vorsichtiger gemacht (keine Zahlungsversprechen). Astra bewertet gerade Runde 2 des Designs.",
- "stand_datum": "2026-12-15",
- "naechstes": "Astra Runde 2 abholen, Farbe (Blau/Gelb) festlegen, dann Testversion (TestFlight).",
+ "fortschritt": 60,
+ "stand": "Restitu: Liste der Sammelklagen auf 7 laufende Klagen erweitert (1&1, Vodafone, Meta, Debeka, Fernwärme Avacon, Neubrandenburg, HanseWerk), mit Stand der Anmeldung (offen, bald, beendet) und Filter nach Land. Astra hat kein Guthaben; Claude entscheidet das Design bis dahin allein: Tintenblau bleibt.",
+ "stand_datum": "2026-12-17",
+ "naechstes": "Prüflauf abwarten, dann Testversion (TestFlight) vorbereiten; Astra Runde 2 nachholen, sobald Guthaben da ist.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -128,7 +128,7 @@
    "titel": "Entwürfe Satz B von einem zweiten Modell",
    "status": "in Arbeit",
    "datum": "2026-12-15",
-   "ergebnis": "Astra-Lauf 15.12. 23:40 Wien neu gestartet (blind-1 + entwurf-1)",
+   "ergebnis": "Astra Runde 1 da; Runde 2 eingereicht, wartet auf OpenAI-Guthaben. Bis dahin gilt Platz 1 von Claude (Tinte blau, Akten V3).",
    "link": ""
   },
   {
@@ -379,6 +379,16 @@
    "datum": "",
    "ergebnis": "",
    "link": "koordination/HUERDEN.md"
+  },
+  {
+   "nr": 40,
+   "phase": "Bau",
+   "titel": "Verfahren-Katalog: laufende Sammelklagen mit Stand der Anmeldung, Aktenzeichen und Land-Filter",
+   "status": "erledigt",
+   "datum": "2026-12-17",
+   "ergebnis": "7 Klagen mit Quelle; Anmeldung offen/bald/beendet; Land-Filter (Astra-Einwand Runde 1); 8 Sprachen",
+   "link": "Apps/Restitu/Resources/verfahren.json",
+   "stunden_ist": 0.6
   }
  ],
  "meilensteine": [
@@ -481,5 +491,6 @@
   "apple_anmeldung": "unbekannt (Catch: Kikoff-Konto)",
   "icloud_abgleich": "nicht bekannt",
   "webversion": "Settlemate ja, Catch nein"
- }
+ },
+ "besitzer": "1 App-Programmierung › Sammelklagen, Konto 1"
 }
