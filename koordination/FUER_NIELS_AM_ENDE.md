@@ -30,3 +30,11 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Markenprüfung „Finmetra“** (DPMA/EUIPO, Kl. 9/42), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Finmetra gebaut.
 - **Am iPhone ausprobieren:** Testkauf, Kündigen, Wiederherstellen, größte Schrift, VoiceOver, Flugmodus (Liste in `Apps/Fangbuch/FREIGABE.md`). TestFlight-Testversion 6 ist da.
 - Einreichen zur App-Store-Prüfung (nach Ihrem Ja).
+
+## paket (Pakuno, Ordner Paketlotse)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Pakuno: Paketverfolgung“ (falls vergeben „Pakuno – Pakete & Retouren“), Sprache Deutsch, Bundle-ID `com.nielspiter.paketlotse` (schon bei Apple angelegt), SKU `paketlotse` → „Erstellen“. Danach lädt der Chat die Testversion sofort hoch (Frage `paket-appstore-eintrag`).
+- **Abos anlegen** – Empfehlung (gilt als Annahme): `paketlotse.plus.yearly` 9,99 €/Jahr mit 7 Tagen gratis, `paketlotse.plus.monthly` 1,99 €/Monat, kein Wochenabo. Gratis: 5 offene Sendungen, 2 offene Rücksendungen.
+- **Automatische Statusabfrage (später, optional):** braucht einen Abfrage-Schlüssel (DHL-Schnittstelle kostenlos, aber nur 250 Abfragen/Tag für Dritte; für viele Nutzer ein bezahlter Sammeldienst ab ca. 119 $/Jahr). Empfehlung: erst nach den ersten Nutzern entscheiden; bis dahin öffnet die App die Seite des Paketdienstes (Frage `paket-schluessel`).
+- **Markenprüfung „Pakuno“** (DPMA/EUIPO/USPTO Kl. 9/39), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Pakuno gebaut.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail des Anbieters eintragen (Platzhalter in `docs/paketlotse/privacy.html`, `support.html`).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
