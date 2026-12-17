@@ -10,7 +10,7 @@ Startauftrag `koordination/start/wandklar.md` auf `cznay1`). Startsatz für eine
   Bildschirmfotos der Testversion 3 (TestFlight 170).
 - Bildschirmfotos (screenshots.yml, apps=Wandklar, auswahl 2-,3-,4-,6-,7-): Lauf 49783005360 und automatische Wiederholung 49790531272
   ohne Mac-Rechner abgebrochen („not acquired by Runner“, GitHub-Engpass). Weitere Versuche 49804489533 und 49829133922 (16.12. 13:10 und
-  15:10 UTC) ebenso abgebrochen. Nicht weiter häufen: frühestens am 17.12. morgens (weniger Andrang) einmal neu starten.
+  15:10 UTC) und ein Nachtversuch 17.12. 00:10 UTC ebenso abgebrochen (Bau-Mac kam, Foto-Mac nicht). Nicht weiter häufen; der Steuerung gemeldet.
 
 ## Design-Standard + Murento (15.12.2026, Konto 2)
 
