@@ -575,8 +575,8 @@
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos, Datenschutzangaben in 8 Sprachen",
    "status": "laeuft",
-   "datum": "2026-12-16",
-   "ergebnis": "Store-Texte in 8 Sprachen gegengelesen, Bildschirmfotos v2 fertig (deutsch); Fotos je Sprache und Datenschutzangaben folgen.",
+   "datum": "2026-12-17",
+   "ergebnis": "Store-Texte 8 Sprachen gegengelesen, Fotos DE (16) + 7 Sprachen (21), Datenblatt und Datenschutzseite fertig; offen: Beispieldaten je Sprache, Eintrag in App Store Connect.",
    "link": "",
    "stunden": 6
   },
@@ -632,6 +632,16 @@
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Store-Fotos in 7 weiteren Sprachen (21 Stück)",
+   "art": "Bildschirme",
+   "version": "v2",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/handfest-erechnung/docs/screenshots",
+   "repo_pfad": "docs/screenshots/Handfest-12-*.jpg",
+   "zweig": "claude/handfest-erechnung",
+   "beschreibung": "Rechnungsliste, Rechnung schreiben, Senden in EN, FR, ES, IT, PT, NL, PL."
+  },
   {
    "titel": "Testversion 1.0.0 (11) auf TestFlight",
    "art": "Testversion",
@@ -824,6 +834,10 @@
  "verlauf": [
   {
    "datum": "2026-12-17",
+   "text": "Store-Fotos in 7 weiteren Sprachen; Datenschutz- und Hilfeseite neu."
+  },
+  {
+   "datum": "2026-12-17",
    "text": "Abschlag frei wählbar; Testversion 1.0.0 (11)."
   },
   {
@@ -911,7 +925,7 @@
   "Apps/Handfest/UEBERGABE.md",
   "koordination/entscheidungen/handfest.md"
  ],
- "aktualisiert": "2026-12-17T03:05:00Z",
+ "aktualisiert": "2026-12-17T06:45:00Z",
  "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
  "besitzer": {
   "konto": "Konto 1",
