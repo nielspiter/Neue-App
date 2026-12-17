@@ -513,10 +513,10 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "läuft",
+   "datum": "2026-12-17",
+   "ergebnis": "Store-Texte in 8 Sprachen als Entwurf (Name Listinta, Grenzen eingehalten); Bildschirmfotos je Sprache und Datenschutzangaben offen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/zutatenklar-leitbild/Apps/Zutatenklar/docs/store-texte-sprachen.md",
    "stunden": 2
   },
   {
