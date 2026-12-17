@@ -49,3 +49,6 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - 15.12.2026 ~00:30 Konto 2 · Fahrzeug-Check heißt jetzt **Rondaro** (Einigung Claude + Astra, ersetzt Arbeitsname Autolupe); Stil Frischluft v2.3 eingebaut.
 - 15.12.2026 ~00:00 Konto 2 · Pflanzen-App heißt **Sepalio** (blinde Einigung Claude + Astra, ersetzt Arbeitsname Blattkunde/Specimo); Akzent Veilchen-Violett.
 - 14.12.2026 ~23:55 Wien Konto 2 · Scanner & PDF heißt jetzt **Folenda** (blinde Einigung Claude + Astra, ersetzt Arbeitsname Hausakte/Clasio); Akzent Amethyst, Stil nach Projektstandard eingebaut.
+
+## Maximale Funktionalität (17.12.2026, gilt für alle Apps und Gehirne)
+- Jede Funktion für einen UND für viele (mehrere Einträge, Anzeigen, Börsen, Patienten, Praxen …), umfangreiche kombinierbare Filter (Vorbild Flugsuche), Detail ↔ Übersicht mit einem Klick, Sammelhandlungen auf die Auswahl, schnell zur Info, Rechenweg/Fehlerschutz sichtbar, Ergebnis direkt weitergeben. Nicht mehr Funktionen als sinnvoll, erste Seite schlicht; Außenwirkung nur mit Freigabe. Volltext: Repo apotheken-gehirn, `docs/GRUNDSATZ_MAXIMALE_FUNKTIONALITAET.md`. Vor jeder neuen App mit der Innovations-Checkliste zusammen prüfen.
