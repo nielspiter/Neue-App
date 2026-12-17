@@ -2,6 +2,7 @@
 
 Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben. Nur Information, nie ein Grund zu warten.
 
+- 2026-12-17 10:10 · Konto 1 · Stündliche Wecker · Freigabe-Bestandsaufnahme (nein, ca. 65 Pkt.), Soll-Pflichtpunkte und Freigabetest, Sicherheitshinweis; Build 12 grün, TestFlight 1.0.0 (12).
 - 2026-12-17 07:45 · Konto 1 · Stündliche Wecker · Datenblatt, Datenschutz-/Hilfeseite neu; Store-Fotos in 7 weiteren Sprachen (21 Stück).
 - 2026-12-17 04:05 · Konto 1 · Stündlicher Wecker · Abschlag frei wählbar; Build 11 grün, TestFlight 1.0.0 (11) hochgeladen.
 - 2026-12-17 03:05 · Konto 1 · Stündlicher Wecker · Build 10 grün (47 Tests), Storno-E-Rechnung gültig, TestFlight 1.0.0 (10) hochgeladen.
