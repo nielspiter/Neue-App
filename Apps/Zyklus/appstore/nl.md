@@ -12,35 +12,35 @@ Cyclus & kinderwens, privé
 
 ## Werbetext
 
-Noteer je menstruatie met één tik, zie de volgende als eerlijke periode en neem een pdf-rapport mee naar je gynaecoloog. Geen account, geen cloud, geen AI.
+Voer je menstruatie in met één tik, zie de volgende als eerlijke marge en neem een pdf-rapport mee naar je gynaecoloog. Geen account, geen cloud, geen AI.
 
 ## Beschreibung
 
-Calendula is een dagboek voor je menstruatie en je kinderwens. Jij noteert wat je merkt; Calendula berekent op een navolgbare manier wanneer je volgende menstruatie ongeveer komt en maakt een rapport voor je gynaecoloog. Geen account, geen cloud, geen AI, geen server.
+Calendula is een dagboek voor je menstruatie en je kinderwens. Jij voert in wat je merkt; Calendula berekent op een navolgbare manier wanneer je volgende menstruatie ongeveer komt en maakt een rapport voor je gynaecoloog. Geen account, geen cloud, geen AI, geen server.
 
-SNEL GENOTEERD
+SNEL INGEVOERD
 • 'Mijn menstruatie is vandaag begonnen': één tik op het startscherm.
 • Bloedverlies in vier niveaus, inclusief spotting.
 • Bijna 40 kenmerken in groepen: stemming, lichaam en pijn, afscheiding, slaap en energie, spijsvertering en eetlust, seks en zin, pil. Plus een notitie.
 • Eerdere menstruaties in de kalender toevoegen of corrigeren.
 
-DE CYCLUSLINEAAL
-Je cyclus als liniaal: waar je vandaag staat, wanneer je menstruatie was en wanneer de volgende ongeveer komt. Je vindt hem op het startscherm, in de kalender en in het overzicht, waar elke cyclus als balk op dezelfde schaal staat. Zo zie je in één oogopslag hoe lang je cycli zijn en hoeveel ze schommelen.
+CYCLUSBOOG EN CYCLUSLINEAAL
+Op het startscherm laat de cyclusboog zien waar je vandaag staat, wanneer je menstruatie was en wanneer de volgende ongeveer komt. In de kalender zie je hetzelfde als cycluslineaal, en in het overzicht staat elke cyclus als balk op dezelfde schaal. Zo zie je in één oogopslag hoe lang je cycli zijn en hoeveel ze schommelen.
 
-VOORSPELLING ALS PERIODE
-• Je volgende menstruatie als periode, bijvoorbeeld 'Begin verwacht 18–20 dec.', in plaats van één schijnbaar precieze dag.
-• Berekend uit het gemiddelde van je laatste zes cycli of minder. Schommelen je cycli sterk, dan wordt de periode breder en zegt de app dat ook.
+VOORSPELLING ALS MARGE
+• Je volgende menstruatie als marge, bijvoorbeeld 'Begin verwacht 18–20 dec.', in plaats van één schijnbaar precieze dag.
+• Berekend uit het gemiddelde van je laatste zes cycli of minder. Schommelen je cycli sterk, dan wordt de marge groter en zegt de app dat ook.
 • Vruchtbare dagen en eisprong, altijd aangeduid als 'geschat'.
-• Kalender met legenda: menstruatie, voorspelling, vruchtbare dagen, eisprong en je notities.
+• Kalender met legenda: menstruatie, voorspelling, vruchtbare dagen, eisprong en je invoer.
 
 KINDERWENS
-• Kies het doel 'Kinderwens' en noteer basale temperatuur, ovulatietests (LH) en zwangerschapstests.
-• Met Premium: temperatuur en LH-tests geanalyseerd over je cycli.
+• Kies het doel 'Kinderwens' en voer basale temperatuur, ovulatietests (LH) en zwangerschapstests in.
+• Je basale temperatuur staat ook in het rapport. Calendula analyseert temperatuur en tests niet.
 • Na een positieve zwangerschapstest pauzeert Calendula de voorspelling.
 
 EEN RAPPORT VOOR JE GYNAECOLOOG
 • Een pdf met cycluslengtes, menstruatieduur en veelvoorkomende kenmerken. De laatste drie cycli zijn gratis.
-• Exporteer al je notities op elk moment als tabel (CSV), ook gratis.
+• Exporteer al je invoer op elk moment als tabel (CSV), ook gratis.
 • Het rapport verlaat je iPhone alleen als je het zelf deelt.
 
 HERINNERINGEN
@@ -51,15 +51,15 @@ Nederlands, Duits, Engels, Frans, Spaans, Italiaans, Portugees en Pools. Wissel 
 
 JE GEGEVENS
 • Geen account, geen server, geen cloudsynchronisatie, geen AI, geen advertenties, geen tracking.
-• Je notities staan alleen op deze iPhone en, als je die hebt aangezet, in je eigen apparaatbackup (iCloud-reservekopie of computer).
+• Je invoer staat alleen op deze iPhone en, als je die hebt aangezet, in je eigen apparaatbackup (iCloud-reservekopie of computer).
 • Wij zien geen enkel gegeven van je. Alles exporteren of wissen doe je zelf onder Ik.
 
 BELANGRIJK
 Calendula is een dagboek en geen medisch hulpmiddel. Voorspelling, eisprong en vruchtbare dagen zijn alleen geschat op basis van de kalender. Niet geschikt als anticonceptie. Geen diagnose. Heb je klachten of vragen, ga dan naar een arts. Calendula is bedoeld voor mensen vanaf 16 jaar.
 
 PREMIUM
-• Altijd gratis: onbeperkt noteren, kalender, voorspelling, herinneringen, rapport van de laatste drie cycli, export als tabel.
-• Met Premium: patronen over alle cycli, rapport over alle cycli, kinderwens-analyse van temperatuur en LH-tests.
+• Altijd gratis: onbeperkt invoeren, kalender, voorspelling, herinneringen, rapport van de laatste drie cycli, export als tabel.
+• Met Premium: klachten rond je menstruatie (frequenties over je laatste cycli) en een rapport over alle cycli.
 • € 35,99 per jaar met 7 dagen gratis voor nieuwe abonnees, of € 6,99 per maand. Geen weekabonnement. Vóór de aankoop zie je de datum van de eerste afschrijving.
 • Het abonnement wordt automatisch verlengd als je het niet minstens 24 uur voor het einde van de lopende periode opzegt. Na de 7 gratis dagen wordt de jaarprijs afgeschreven, tenzij je eerder opzegt. Opzeggen: in de app onder Ik → Abonnement beheren of opzeggen, of in Instellingen op je iPhone → je naam → Abonnementen. De betaling loopt via je Apple-account.
 • Gebruiksvoorwaarden: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -71,7 +71,7 @@ menstruatie,ongesteld,kalender,ovulatie,vruchtbaar,dagboek,temperatuur,basaal,lh
 
 ## Neu in dieser Version
 
-De eerste versie van Calendula: menstruatie noteren met één tik, de cycluslineaal, een voorspelling als periode, een pdf-rapport voor je gynaecoloog en acht talen. Alles blijft op je iPhone.
+De eerste versie van Calendula: menstruatie invoeren met één tik, de cyclusboog, een voorspelling als marge, een pdf-rapport voor je gynaecoloog en acht talen. Alles blijft op je iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 15.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 17.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 26 | 30 | ja |
-| Werbetext | 155 | 170 | ja |
-| Beschreibung | 3826 | 4000 | ja |
+| Werbetext | 154 | 170 | ja |
+| Beschreibung | 3874 | 4000 | ja |
 | Schlüsselwörter | 100 Bytes | 100 | ja |
-| Neu in dieser Version | 190 | 4000 | ja |
+| Neu in dieser Version | 186 | 4000 | ja |

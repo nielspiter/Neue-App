@@ -12,20 +12,20 @@ Regla y fertilidad, en privado
 
 ## Werbetext
 
-Anota tu regla con un toque, mira la próxima como un intervalo honesto y lleva un informe en PDF a tu ginecóloga. Sin cuenta, sin nube, sin IA.
+Registra tu regla con un toque, mira la próxima como un intervalo honesto y lleva un informe en PDF a tu ginecóloga. Sin cuenta, sin nube, sin IA.
 
 ## Beschreibung
 
-Calendula es un diario para tu regla y para cuando buscas embarazo. Tú anotas lo que notas; Calendula calcula, de forma que puedas seguirlo, cuándo llegará aproximadamente tu próxima regla y te prepara un informe para tu ginecóloga. Sin cuenta, sin nube, sin IA, sin servidor.
+Calendula es un diario para tu regla y para cuando buscas embarazo. Tú registras lo que notas; Calendula calcula, de forma que puedas seguirlo, cuándo llegará aproximadamente tu próxima regla y te prepara un informe para tu ginecóloga. Sin cuenta, sin nube, sin IA, sin servidor.
 
-ANOTAR EN SEGUNDOS
+REGISTRAR EN SEGUNDOS
 • «Mi regla ha empezado hoy»: un solo toque en la pantalla de inicio.
 • Sangrado en cuatro niveles, manchado incluido.
 • Casi 40 síntomas agrupados: estado de ánimo, cuerpo y dolor, flujo, sueño y energía, digestión y apetito, sexo y deseo, píldora. Además, una nota.
 • Añade o corrige reglas anteriores en el calendario.
 
-LA REGLA DEL CICLO
-Tu ciclo como una regla graduada: dónde estás hoy, cuándo tuviste la regla y cuándo llegará aproximadamente la próxima. La encuentras en el inicio, en el calendario y en el historial, donde cada ciclo aparece como una barra en la misma escala. De un vistazo ves cuánto duran tus ciclos y cuánto varían.
+ARCO Y ESCALA DEL CICLO
+En el inicio, el arco del ciclo muestra dónde estás hoy, cuándo tuviste la regla y cuándo llegará aproximadamente la próxima. En el calendario lo ves como escala del ciclo, y en el historial cada ciclo aparece como una barra en la misma escala. De un vistazo ves cuánto duran tus ciclos y cuánto varían.
 
 PREVISIÓN COMO INTERVALO
 • Tu próxima regla como intervalo, por ejemplo «Inicio previsto del 18 al 20 dic.», en lugar de un día aparentemente exacto.
@@ -34,8 +34,8 @@ PREVISIÓN COMO INTERVALO
 • Calendario con leyenda: regla, previsión, días fértiles, ovulación y tus registros.
 
 BUSCAR EMBARAZO
-• Elige el objetivo «Buscar embarazo» y anota temperatura basal, test de ovulación (LH) y test de embarazo.
-• Con Premium: temperatura y test LH analizados a lo largo de tus ciclos.
+• Elige el objetivo «Buscar embarazo» y registra temperatura basal, test de ovulación (LH) y test de embarazo.
+• Tu temperatura basal también aparece en el informe. Calendula no analiza la temperatura ni los test.
 • Tras un test de embarazo positivo, Calendula pausa la previsión.
 
 UN INFORME PARA TU GINECÓLOGA
@@ -59,7 +59,7 @@ Calendula es un diario, no un producto sanitario. La previsión, la ovulación y
 
 PREMIUM
 • Siempre gratis: registros ilimitados, calendario, previsión, recordatorios, informe de los tres últimos ciclos, exportación en tabla.
-• Con Premium: patrones de todos los ciclos, informe de todos los ciclos, análisis para buscar embarazo (temperatura y test LH).
+• Con Premium: síntomas en torno a la regla (frecuencia en tus últimos ciclos) e informe de todos los ciclos.
 • 35,99 € al año con 7 días de prueba gratis para nuevas suscripciones, o 6,99 € al mes. Sin plan semanal. Antes de comprar ves la fecha del primer cargo.
 • La suscripción se renueva automáticamente si no la cancelas al menos 24 horas antes de que termine el periodo actual. Tras los 7 días gratis se cobra el precio anual si no cancelas antes. Cancelar: en la app, en Yo → Gestionar o cancelar suscripción, o en Ajustes del iPhone → tu nombre → Suscripciones. El pago se realiza con tu cuenta de Apple.
 • Condiciones de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -71,7 +71,7 @@ periodo,ciclo,menstrual,calendario,ovulación,fértiles,temperatura,basal,píldo
 
 ## Neu in dieser Version
 
-Primera versión de Calendula: anota tu regla con un toque, la regla del ciclo, una previsión como intervalo, un informe en PDF para tu ginecóloga y ocho idiomas. Todo se queda en tu iPhone.
+Primera versión de Calendula: registra tu regla con un toque, el arco del ciclo, una previsión como intervalo, un informe en PDF para tu ginecóloga y ocho idiomas. Todo se queda en tu iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 15.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 17.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 30 | 30 | ja |
-| Werbetext | 143 | 170 | ja |
-| Beschreibung | 3888 | 4000 | ja |
+| Werbetext | 146 | 170 | ja |
+| Beschreibung | 3913 | 4000 | ja |
 | Schlüsselwörter | 98 Bytes | 100 | ja |
-| Neu in dieser Version | 189 | 4000 | ja |
+| Neu in dieser Version | 191 | 4000 | ja |

@@ -21,11 +21,11 @@ Calendula to dziennik okresu i starań o dziecko. Zapisujesz to, co zauważasz, 
 ZAPIS W KILKA SEKUND
 • „Okres zaczął się dziś”: jedno dotknięcie na ekranie głównym.
 • Krwawienie w czterech stopniach, także plamienie.
-• Prawie 40 objawów w grupach: nastrój, ciało i ból, wydzielina, sen i energia, trawienie i apetyt, seks i libido, tabletka. Do tego notatka.
+• Prawie 40 objawów w grupach: nastrój, ciało i ból, wydzielina, sen i energia, trawienie i apetyt, seks i ochota, tabletka. Do tego notatka.
 • Wcześniejsze okresy dodasz lub poprawisz w kalendarzu.
 
-LINIJKA CYKLU
-Twój cykl jako linijka: gdzie jesteś dziś, kiedy był okres i kiedy mniej więcej wypadnie kolejny. Znajdziesz ją na ekranie głównym, w kalendarzu i w historii, gdzie każdy cykl jest paskiem na tej samej skali. Jednym spojrzeniem widzisz, jak długie są Twoje cykle i jak bardzo się różnią.
+ŁUK I LINIJKA CYKLU
+Na ekranie głównym łuk cyklu pokazuje, gdzie jesteś dziś, kiedy był okres i kiedy mniej więcej wypadnie kolejny. W kalendarzu to samo widzisz jako linijkę cyklu, a w historii każdy cykl jest paskiem na tej samej skali. Jednym spojrzeniem widzisz, jak długie są Twoje cykle i jak bardzo się różnią.
 
 PROGNOZA JAKO PRZEDZIAŁ
 • Kolejny okres jako przedział, np. „Początek przewidywany 18–20 gru”, zamiast jednego, pozornie dokładnego dnia.
@@ -35,7 +35,7 @@ PROGNOZA JAKO PRZEDZIAŁ
 
 STARANIA O DZIECKO
 • Wybierz cel „Staranie o dziecko” i zapisuj temperaturę podstawową, testy owulacyjne (LH) i testy ciążowe.
-• Z Premium: temperatura i testy LH przeanalizowane w kolejnych cyklach.
+• Temperatura podstawowa trafia też do raportu. Calendula nie analizuje temperatury ani testów.
 • Po pozytywnym teście ciążowym Calendula wstrzymuje prognozę.
 
 RAPORT DLA GINEKOLOGA
@@ -59,7 +59,7 @@ Calendula to dziennik, a nie wyrób medyczny. Prognoza, owulacja i dni płodne s
 
 PREMIUM
 • Zawsze za darmo: zapisywanie bez limitu, kalendarz, prognoza, przypomnienia, raport z trzech ostatnich cykli, eksport do tabeli.
-• Z Premium: wzorce ze wszystkich cykli, raport ze wszystkich cykli, analiza starań o dziecko (temperatura i testy LH).
+• Z Premium: dolegliwości wokół okresu (częstość w ostatnich cyklach) i raport ze wszystkich cykli.
 • Abonament roczny z 7-dniowym bezpłatnym okresem próbnym dla nowych subskrybentów albo miesięczny. Cenę w Twojej walucie i datę pierwszego obciążenia zobaczysz przed zakupem. Bez abonamentu tygodniowego.
 • Subskrypcja odnawia się automatycznie, jeśli nie anulujesz jej co najmniej 24 godziny przed końcem bieżącego okresu. Po 7 bezpłatnych dniach pobierana jest opłata roczna, chyba że wcześniej anulujesz. Anulowanie: w aplikacji Ja → Zarządzaj subskrypcją lub ją anuluj, albo w Ustawieniach iPhone’a → Twoje imię → Subskrypcje. Płatność jest realizowana przez Twoje konto Apple.
 • Warunki korzystania: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -71,7 +71,7 @@ miesiączka,cykl,kalendarz,owulacja,płodne,dni,dziennik,temperatura,tabletka,gi
 
 ## Neu in dieser Version
 
-Pierwsza wersja Calendula: zapis okresu jednym dotknięciem, linijka cyklu, prognoza jako przedział, raport PDF dla ginekologa i osiem języków. Wszystko zostaje na Twoim iPhonie.
+Pierwsza wersja Calendula: zapis okresu jednym dotknięciem, łuk cyklu, prognoza jako przedział, raport PDF dla ginekologa i osiem języków. Wszystko zostaje na Twoim iPhonie.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 15.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 17.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 26 | 30 | ja |
 | Werbetext | 141 | 170 | ja |
-| Beschreibung | 3837 | 4000 | ja |
+| Beschreibung | 3856 | 4000 | ja |
 | Schlüsselwörter | 99 Bytes | 100 | ja |
-| Neu in dieser Version | 177 | 4000 | ja |
+| Neu in dieser Version | 173 | 4000 | ja |

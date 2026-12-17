@@ -12,7 +12,7 @@ Règles & projet bébé, en privé
 
 ## Werbetext
 
-Note tes règles en un geste, vois les prochaines sous forme de période honnête et emporte un rapport PDF chez ta gynéco. Sans compte, sans cloud, sans IA.
+Note tes règles en un geste, vois les prochaines sous forme d'intervalle honnête et emporte un rapport PDF chez ta gynéco. Sans compte, sans cloud, sans IA.
 
 ## Beschreibung
 
@@ -21,25 +21,25 @@ Calendula est un journal pour tes règles et ton projet bébé. Tu notes ce que 
 NOTER EN QUELQUES SECONDES
 • « Mes règles ont commencé aujourd'hui » : un seul geste sur l'écran d'accueil.
 • Saignement sur quatre niveaux, spotting compris.
-• Près de 40 signes par thème : humeur, corps et douleurs, pertes, sommeil et énergie, digestion et appétit, sexualité et libido, pilule. Plus une note.
+• Près de 40 symptômes par thème : humeur, corps et douleurs, pertes, sommeil et énergie, digestion et appétit, sexe et désir, pilule. Plus une note.
 • Ajoute ou corrige tes règles passées dans le calendrier.
 
-LA RÈGLE DU CYCLE
-Ton cycle comme une règle graduée : où tu en es aujourd'hui, quand tes règles ont eu lieu et quand les prochaines devraient arriver. Tu la retrouves sur l'accueil, dans le calendrier et dans l'historique, où chaque cycle apparaît comme une barre sur la même échelle.
+L'ARC ET LA RÉGLETTE DU CYCLE
+Sur l'accueil, l'arc du cycle montre où tu en es aujourd'hui, quand tes règles ont eu lieu et quand les prochaines devraient arriver. Le calendrier montre la même chose sous forme de réglette du cycle, et l'historique chaque cycle comme une barre sur la même échelle.
 
-UNE PRÉVISION SOUS FORME DE PÉRIODE
-• Tes prochaines règles annoncées sur une période, par exemple « Début prévu du 18 au 20 déc. », plutôt qu'un jour faussement précis.
-• Calculée sur la moyenne de tes six derniers cycles au plus. Si tes cycles varient beaucoup, la période s'élargit et l'app te le dit.
+UNE PRÉVISION SOUS FORME D'INTERVALLE
+• Tes prochaines règles annoncées sur un intervalle, p. ex. « Début prévu du 18 au 20 déc. », plutôt qu'un jour faussement précis.
+• Calculée sur la moyenne de tes six derniers cycles au plus. Si tes cycles varient beaucoup, l'intervalle s'élargit et l'app te le dit.
 • Jours fertiles et ovulation, toujours indiqués comme « estimés ».
 • Un calendrier avec légende : règles, prévision, jours fertiles, ovulation et tes saisies.
 
-PROJET BÉBÉ
+DÉSIR D'ENFANT
 • Choisis l'objectif « Désir d'enfant » et note ta température basale, tes tests d'ovulation (LH) et tes tests de grossesse.
-• Avec Premium : température et tests LH analysés sur l'ensemble de tes cycles.
+• Ta température basale figure aussi dans le rapport. Calendula n'analyse ni la température ni les tests.
 • Après un test de grossesse positif, Calendula met la prévision en pause.
 
 UN RAPPORT POUR TA GYNÉCOLOGUE
-• Un PDF avec la durée des cycles, la durée des règles et les signes fréquents. Les trois derniers cycles sont gratuits.
+• Un PDF avec la durée des cycles, la durée des règles et les symptômes fréquents. Les trois derniers cycles sont gratuits.
 • Exporte toutes tes saisies en tableau (CSV), gratuitement aussi.
 • Le rapport ne quitte ton iPhone que si tu le partages toi-même.
 
@@ -59,7 +59,7 @@ Calendula est un journal, pas un dispositif médical. Prévisions, ovulation et 
 
 PREMIUM
 • Toujours gratuit : saisies illimitées, calendrier, prévision, rappels, rapport des trois derniers cycles, export en tableau.
-• Avec Premium : tendances sur tous les cycles, rapport sur tous les cycles, analyse projet bébé (température et tests LH).
+• Avec Premium : symptômes autour des règles (fréquence sur tes derniers cycles) et rapport sur tous les cycles.
 • 35,99 € par an avec 7 jours d'essai gratuit pour les nouveaux abonnements, ou 6,99 € par mois. Pas d'abonnement à la semaine. Tu vois la date du premier prélèvement avant l'achat.
 • L'abonnement se renouvelle automatiquement si tu ne le résilies pas au moins 24 heures avant la fin de la période en cours. Après les 7 jours gratuits, le prix annuel est prélevé si tu n'as pas résilié avant. Résilier : dans l'app sous Moi → Gérer ou résilier l'abonnement, ou dans Réglages de l'iPhone → ton nom → Abonnements. Le paiement passe par ton compte Apple.
 • Conditions d'utilisation : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -71,7 +71,7 @@ cycle,menstruel,calendrier,ovulation,fertilité,journal,température,basale,pilu
 
 ## Neu in dieser Version
 
-Première version de Calendula : noter ses règles en un geste, la règle du cycle, une prévision sous forme de période, un rapport PDF pour ta gynécologue et huit langues. Tout reste sur ton iPhone.
+Première version de Calendula : noter ses règles en un geste, l'arc du cycle, une prévision sous forme d'intervalle, un rapport PDF pour ta gynécologue et huit langues. Tout reste sur ton iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 15.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 17.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 30 | 30 | ja |
-| Werbetext | 154 | 170 | ja |
-| Beschreibung | 3965 | 4000 | ja |
+| Werbetext | 156 | 170 | ja |
+| Beschreibung | 3997 | 4000 | ja |
 | Schlüsselwörter | 100 Bytes | 100 | ja |
-| Neu in dieser Version | 196 | 4000 | ja |
+| Neu in dieser Version | 195 | 4000 | ja |

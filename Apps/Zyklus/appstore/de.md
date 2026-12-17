@@ -24,8 +24,8 @@ SCHNELL EINGETRAGEN
 • Fast 40 Merkmale in Gruppen: Stimmung, Körper und Schmerzen, Ausfluss, Schlaf und Energie, Verdauung und Appetit, Sex und Lust, Pille. Dazu eine Notiz.
 • Frühere Perioden im Kalender nachtragen oder korrigieren.
 
-DAS ZYKLUSLINEAL
-Dein Zyklus als Lineal: wo du heute stehst, wann die Periode war und wann die nächste ungefähr kommt. Du findest es auf der Startseite, im Kalender und im Verlauf, dort liegt jeder Zyklus als Balken auf derselben Skala. So siehst du auf einen Blick, wie lang deine Zyklen sind und wie stark sie schwanken.
+ZYKLUSBOGEN UND ZYKLUSLINEAL
+Auf der Startseite zeigt der Zyklusbogen, wo du heute stehst, wann die Periode war und wann die nächste ungefähr kommt. Im Kalender siehst du dasselbe als Zykluslineal, im Verlauf liegt jeder Zyklus als Balken auf derselben Skala. So siehst du auf einen Blick, wie lang deine Zyklen sind und wie stark sie schwanken.
 
 VORAUSSCHAU ALS ZEITRAUM
 • Die nächste Periode als Zeitraum, zum Beispiel „Beginn voraussichtlich 18.–20. Dez.“, statt eines scheinbar genauen Tages.
@@ -35,7 +35,7 @@ VORAUSSCHAU ALS ZEITRAUM
 
 KINDERWUNSCH
 • Ziel „Kinderwunsch“ wählen und Basaltemperatur, LH-Tests und Schwangerschaftstests eintragen.
-• Mit Premium: Temperatur und LH-Tests über deine Zyklen ausgewertet.
+• Die Basaltemperatur steht auch im Bericht. Temperatur und Tests wertet Calendula nicht aus.
 • Bei einem positiven Schwangerschaftstest pausiert Calendula die Vorausschau.
 
 BERICHT FÜR DIE FRAUENÄRZTIN
@@ -59,7 +59,7 @@ Calendula ist ein Tagebuch und kein Medizinprodukt. Vorausschau, Eisprung und fr
 
 PREMIUM
 • Immer gratis: eintragen ohne Grenze, Kalender, Vorausschau, Erinnerungen, Bericht der letzten drei Zyklen, Export als Tabelle.
-• Mit Premium: Muster über alle Zyklen, Bericht über alle Zyklen, Kinderwunsch-Auswertung von Temperatur und LH-Tests.
+• Mit Premium: Beschwerden rund um die Periode (wie oft in deinen letzten Zyklen notiert) und Bericht über alle Zyklen.
 • 35,99 € im Jahr, für neue Abonnentinnen mit 7 Tagen gratis, oder 6,99 € im Monat. Kein Wochenabo. Den Tag der ersten Abbuchung siehst du vor dem Kauf.
 • Das Abo verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor Ablauf kündigst. Nach den 7 Gratistagen wird der Jahrespreis abgebucht, wenn du vorher nicht kündigst. Kündigen: in der App unter „Ich“ → „Abo verwalten oder kündigen“ oder in den iPhone-Einstellungen unter deinem Namen → Abonnements. Die Zahlung läuft über dein Apple-Konto.
 • Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -71,7 +71,7 @@ zyklus,periodenkalender,menstruation,eisprung,fruchtbare,tage,tagebuch,basaltemp
 
 ## Neu in dieser Version
 
-Die erste Fassung von Calendula: Periode mit einem Tipp eintragen, Zykluslineal, Vorausschau als Zeitraum, Bericht als PDF für die Frauenärztin, acht Sprachen. Alles bleibt auf deinem iPhone.
+Die erste Fassung von Calendula: Periode mit einem Tipp eintragen, Zyklusbogen, Vorausschau als Zeitraum, Bericht als PDF für die Frauenärztin, acht Sprachen. Alles bleibt auf deinem iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 15.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 17.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 30 | 30 | ja |
 | Werbetext | 148 | 170 | ja |
-| Beschreibung | 3917 | 4000 | ja |
+| Beschreibung | 3965 | 4000 | ja |
 | Schlüsselwörter | 99 Bytes | 100 | ja |
-| Neu in dieser Version | 191 | 4000 | ja |
+| Neu in dieser Version | 190 | 4000 | ja |

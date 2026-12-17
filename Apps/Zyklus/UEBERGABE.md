@@ -102,7 +102,11 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 - Astra nicht verfügbar (OpenAI-Guthaben erschöpft) → Blindtests nur Claude-Unter-Agent.
 - Kern-Themen (nicht änderbar): Zeile „Beispielpreise, nur für Bildschirmfotos“ auf der Bezahlseite in Store-Fotos; Begrüßung ist Kern-Vorlage.
 
+## Stand 17.12. ca. 10:30 Wien (Konto 1)
+- Begrüßung mit Zyklus-Bogen-Bild (Prüflauf 9 grün). Übersetzungen gegengelesen (texte/gegenlesen-2026-12-17.md, 63 Korrekturen), Einzahl „1 Tag später“.
+- Prüflauf 10 grün (50010309629). Aufgabe an Inhaber: fragen/zyklus-appstore-eintrag.json (App-Eintrag com.nielspiter.zyklus).
+
 ## Nächster Schritt
-1. ERLEDIGT 17.12.: Prüflauf 8 grün (49960286517), Fotos 49960395148 → entwuerfe/app-fotos-v5/ (Korrekturen sichtbar: Bogen frei, keine Doppelangaben).
-2. ERLEDIGT 17.12.: Begrüßung zeigt Zyklus-Bogen als Bild (Assets Begruessung, bild/begruessung.py), Prüflauf 9 grün (49975912529), Foto app-fotos-v5/Zyklus-1-begruessung-bild.jpg.
-3. TestFlight wartet auf App-Eintrag bei Apple (Hürde Steuerung/Inhaber). App-Store-Texte gegenlesen.
+1. Sobald App-Eintrag da (antworten/zyklus-appstore-eintrag.json): testflight.yml mit app=Zyklus auf claude/zyklus-lauf.
+2. Fotos in fr/it/pt/nl prüfen, ob lange Knöpfe abgeschnitten werden (screenshots.sh Sprachen klären).
+3. App-Store-Texte (appstore/*.md) gegen die korrigierten Fachbegriffe abgleichen.
