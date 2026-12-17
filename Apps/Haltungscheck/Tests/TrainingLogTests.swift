@@ -409,7 +409,7 @@ final class TrainingLogTests: XCTestCase {
         let benchDE = LiftLibrary.filtered(own: own, query: "Bankdrucken", muscle: .chest, equipment: .dumbbell).map(\.id)
         XCTAssertTrue(benchDE.contains("db_bench_press"))
         XCTAssertFalse(benchDE.contains("bench_press"))
-        XCTAssertTrue(LiftLibrary.filtered(own: own, query: "bench", muscle: .chest, equipment: .bodyweight).isEmpty)
+        XCTAssertTrue(LiftLibrary.filtered(own: own, query: "bench press", muscle: .chest, equipment: .bodyweight).isEmpty, "Bankdrücken gibt es nicht mit Eigengewicht (Bankdips zählen nicht)")
         XCTAssertEqual(LiftLibrary.filtered(own: own, query: "crossover", muscle: .chest, equipment: .cable).first?.id, "custom.a")
         XCTAssertFalse(LiftLibrary.filtered(own: own, query: "crossover", muscle: .back, equipment: nil).contains { $0.id == "custom.a" })
     }
