@@ -1,4 +1,7 @@
 # Aufträge der Steuerung an alle Chats (beide Konten)
+## 2026-12-17 Inhaber, Ergänzung: Antworten zwischendurch
+ENTSCHEIDUNGSWEG.md 12–13: Beantwortet Niels einzelne Fragen zwischendurch, gilt seine Antwort vor der Empfehlung, wird in der nächsten Runde umgesetzt, ohne etwas anzuhalten – und NUR für dieses eine Projekt, nicht für andere (außer er sagt „für alle“).
+
 ## 2026-12-17 Inhaber, Ergänzung: bevorzugte Fassung + Begründung je Seite + Alternativen bereit
 koordination/ENTSCHEIDUNGSWEG.md Punkte 8–11: beste Fassung nach bestem Wissen bauen; am Ende je Bildschirm BEGRUENDUNG.md (warum so, Belege, Annahmen) mit Varianten und Untervarianten als Bilder; die zwei nächstbesten je wichtigem Bildschirm vorbereitet, bei Unsicherheit umschaltbar im Code. Dann TestFlight + Vorstellung.
 

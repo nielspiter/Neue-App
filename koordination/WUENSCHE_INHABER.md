@@ -59,3 +59,4 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - Entscheidungsweg je Projekt nachvollziehbar: welche Frage, welche Alternativen (mit Bildern), was gewählt, warum (koordination/entscheidungen/<id>.md, Projektseite). Niels ändert später gezielt.
 - Einzelheiten: koordination/ENTSCHEIDUNGSWEG.md
 - Ziel ist Claudes bevorzugte, beste Fassung. Am Ende je Seite Begründung (warum so) und vorbereitete Alternativen (Varianten, Untervarianten, mit Bildern; die nächstbesten schon gebaut), damit Niels schnell umentscheiden kann (ENTSCHEIDUNGSWEG.md 8–11).
+- Antworten von Niels zwischendurch: gehen der Empfehlung vor, werden ohne Anhalten umgesetzt und gelten nur für das eine Projekt, nicht für andere – außer er sagt „für alle“ (ENTSCHEIDUNGSWEG.md 12–13).

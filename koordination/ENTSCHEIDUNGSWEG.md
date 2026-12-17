@@ -26,3 +26,9 @@ Wörtlich (gekürzt): „Ziel ist jeweils eine von dir präferierte App, die all
    Dazu oben ein Abschnitt für die ganze App: Name, Logo, Grundstil, Farbe, Bezahlmodell, Datenweg – je mit Begründung und Alternativen.
 10. **Alternativen vorbereiten, nicht wegwerfen:** Mindestens die zwei nächstbesten Varianten je wichtigem Bildschirm als Bild (Entwurf), bei Bildschirmen mit großer Unsicherheit zusätzlich als umschaltbare Variante im Code. Auf der Projektseite sind sie als „Alternative wählen“ anklickbar.
 11. Reihenfolge am Ende: bevorzugte Fassung fertig → BEGRUENDUNG.md mit Alternativen → TestFlight → Vorstellung (VORSTELLUNG.md verlinkt BEGRUENDUNG.md).
+
+## Ergänzung Inhaber 17.12.2026: Antworten zwischendurch
+Wörtlich: „Falls ich mich zwischendurch ransetze und einzelne offene Fragen beantworte – die führen nicht dazu, dass irgendwas angehalten wird – … wenn ich das ändere: Für einzelne Projekte bedeutet das nicht das für andere.“
+
+12. **Antworten von Niels zwischendurch** (Projektseite, Chat, Kommentar) gehen der eigenen Empfehlung vor: in der nächsten Runde übernehmen und umbauen, im Entscheidungsweg als „Niels: …“ eintragen (alte Wahl bleibt als Alternative sichtbar). **Nichts wird dafür angehalten**; die übrige Arbeit läuft weiter, unbeantwortete Fragen bleiben bei der Empfehlung.
+13. **Eine Antwort gilt nur für das Projekt, zu dem sie gegeben wurde.** Sie wird nicht auf andere Apps oder Projekte übertragen, es sei denn, Niels sagt ausdrücklich „für alle“. (Die Handbuch-Regel, überlegene Befunde zu melden, bleibt: dann nur als Hinweis für andere, nicht als Entscheidung.)
