@@ -387,9 +387,9 @@ struct OfferListView: View {
             .buttonStyle(InkPillStyle())
             .padding(.top, 18)
             Button {
-                if let invoice = store.partialInvoice(from: doc.id, basisPoints: 3000) { navigator.open(invoice) }
+                if let invoice = store.partialInvoice(from: doc.id, basisPoints: DepositSetting.basisPoints) { navigator.open(invoice) }
             } label: {
-                Text(T("offer.partialFirst"))
+                Text(T("offer.partialFirstN", DepositSetting.percent))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Palette.ink)
                     .frame(maxWidth: .infinity, minHeight: 44)

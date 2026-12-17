@@ -544,3 +544,5 @@
 "editor.cancelInvoice" = "Anular factura";
 "editor.cancelInvoice.confirm" = "¿Anular esta factura?";
 "editor.cancelInvoice.message" = "Se crea una factura rectificativa con su propio número que anula esta. Ambas se conservan.";
+"offer.partialFirstN" = "Facturar primero un anticipo del %d %%";
+"deposit.setting" = "Anticipo: %d %%";

@@ -544,3 +544,5 @@
 "editor.cancelInvoice" = "Anular fatura";
 "editor.cancelInvoice.confirm" = "Anular esta fatura?";
 "editor.cancelInvoice.message" = "É criada uma nota de crédito com número próprio que anula esta fatura. Ambas ficam guardadas.";
+"offer.partialFirstN" = "Faturar primeiro um sinal de %d %%";
+"deposit.setting" = "Sinal: %d %%";

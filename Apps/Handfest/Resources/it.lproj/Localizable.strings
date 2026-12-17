@@ -544,3 +544,5 @@
 "editor.cancelInvoice" = "Storna fattura";
 "editor.cancelInvoice.confirm" = "Stornare questa fattura?";
 "editor.cancelInvoice.message" = "Viene creata una nota di credito con un proprio numero che annulla questa fattura. Entrambe restano salvate.";
+"offer.partialFirstN" = "Fattura prima un acconto del %d %%";
+"deposit.setting" = "Acconto: %d %%";

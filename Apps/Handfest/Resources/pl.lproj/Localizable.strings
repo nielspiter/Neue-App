@@ -544,3 +544,5 @@
 "editor.cancelInvoice" = "Anuluj fakturę";
 "editor.cancelInvoice.confirm" = "Anulować tę fakturę?";
 "editor.cancelInvoice.message" = "Powstanie faktura korygująca z własnym numerem, która anuluje tę fakturę. Obie zostają zapisane.";
+"offer.partialFirstN" = "Najpierw zaliczka %d %%";
+"deposit.setting" = "Zaliczka: %d %%";

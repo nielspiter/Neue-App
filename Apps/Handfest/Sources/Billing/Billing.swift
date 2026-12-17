@@ -336,3 +336,13 @@ enum EInvoiceDefault {
         doc.kind.isInvoice && (!doc.buyerReference.isEmpty || !doc.customer.vatID.isEmpty)
     }
 }
+
+/// Abschlag in Prozent (Abgleich mit 46 Videos: frei wählbar 10–50 %, Leitbild V21/V22), nur lokal gespeichert.
+enum DepositSetting {
+    static let key = "handfest.depositPercent"
+    static var percent: Int {
+        let value = UserDefaults.standard.integer(forKey: key)
+        return value == 0 ? 30 : min(max(value, 5), 90)
+    }
+    static var basisPoints: Int { percent * 100 }
+}

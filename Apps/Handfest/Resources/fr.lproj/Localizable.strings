@@ -544,3 +544,5 @@
 "editor.cancelInvoice" = "Annuler la facture";
 "editor.cancelInvoice.confirm" = "Annuler cette facture ?";
 "editor.cancelInvoice.message" = "Une facture d'annulation avec son propre numéro est créée pour annuler celle-ci. Les deux restent enregistrées.";
+"offer.partialFirstN" = "Facturer d'abord un acompte de %d %%";
+"deposit.setting" = "Acompte : %d %%";

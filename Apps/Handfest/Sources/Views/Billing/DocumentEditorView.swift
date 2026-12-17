@@ -194,8 +194,8 @@ struct DocumentEditorView: View {
             .buttonStyle(InkPillStyle())
             .disabled(offer.items.filter { !$0.isSuggestion }.isEmpty)
             HStack {
-                Button(T("offer.partialFirst")) {
-                    if let invoice = store.partialInvoice(from: offer.id, basisPoints: 3000) {
+                Button(T("offer.partialFirstN", DepositSetting.percent)) {
+                    if let invoice = store.partialInvoice(from: offer.id, basisPoints: DepositSetting.basisPoints) {
                         self.doc = store.document(offer.id)
                         navigator.open(invoice)
                     }

@@ -143,6 +143,9 @@ struct MoreView: View {
                     Text(T("more.local"))
                 }
                 Section {
+                    DepositStepper()
+                }
+                Section {
                     DueReminderToggle()
                 } footer: {
                     Text(T("due.footer"))
@@ -447,6 +450,17 @@ struct CSVExportSection: View {
         .task(id: "\(year)-\(store.data.documents.count)") {
             if let first = years.first, !years.contains(year) { year = first }
             file = CSVExport.write(CSVExport.invoices(store.data.documents, year: year), year: year)
+        }
+    }
+}
+
+/// Abschlag in Prozent für „Erst … % Abschlag abrechnen“ beim Angebot.
+struct DepositStepper: View {
+    @AppStorage(DepositSetting.key) private var percent = 30
+
+    var body: some View {
+        Stepper(value: $percent, in: 10...50, step: 5) {
+            Label(T("deposit.setting", percent), systemImage: "percent")
         }
     }
 }

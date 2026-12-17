@@ -544,3 +544,5 @@
 "editor.cancelInvoice" = "Cancel invoice";
 "editor.cancelInvoice.confirm" = "Cancel this invoice?";
 "editor.cancelInvoice.message" = "A cancellation invoice with its own number is created that reverses this invoice. Both stay saved.";
+"offer.partialFirstN" = "Bill a %d %% deposit first";
+"deposit.setting" = "Deposit: %d %%";

@@ -544,3 +544,5 @@
 "editor.cancelInvoice" = "Stornieren";
 "editor.cancelInvoice.confirm" = "Rechnung stornieren?";
 "editor.cancelInvoice.message" = "Es entsteht eine Stornorechnung mit eigener Nummer, die diese Rechnung aufhebt. Beide bleiben gespeichert.";
+"offer.partialFirstN" = "Erst %d %% Abschlag abrechnen";
+"deposit.setting" = "Abschlag: %d %%";

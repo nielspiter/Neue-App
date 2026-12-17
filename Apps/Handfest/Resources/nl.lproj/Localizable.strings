@@ -544,3 +544,5 @@
 "editor.cancelInvoice" = "Crediteren";
 "editor.cancelInvoice.confirm" = "Deze factuur crediteren?";
 "editor.cancelInvoice.message" = "Er wordt een creditfactuur met een eigen nummer gemaakt die deze factuur opheft. Beide blijven bewaard.";
+"offer.partialFirstN" = "Eerst %d %% voorschot factureren";
+"deposit.setting" = "Voorschot: %d %%";
