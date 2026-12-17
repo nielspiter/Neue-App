@@ -16,7 +16,7 @@
   "zustaendig": "Konto 1 (Besitzer seit 16.12.)",
   "ampel": "gruen",
   "fortschritt": 88,
-  "stand": "Testversion 1.0.0 (15) auf TestFlight: E-Rechnung (geprüft), Mail-Versand, Zahlcode, Kontakte, Fälligkeits-Mitteilung, CSV für den Steuerberater, Storno, Barrierefreiheit; 8 Sprachen, 54 Tests grün.",
+  "stand": "Testversion 1.0.0 (16) auf TestFlight: E-Rechnung (geprüft), Mail-Versand, Zahlcode, Kontakte, Fälligkeits-Mitteilung, CSV für den Steuerberater, Storno, Barrierefreiheit; 8 Sprachen, 54 Tests grün.",
   "stand_datum": "2026-12-17",
   "soll_ist": "Kernfunktionen K1–K9 gebaut und getestet; es fehlen Fotos/Unterschrift im Dokument, Logo im PDF, Erinnerung.",
   "naechstes": "Store-Texte (8 Sprachen, Entwurf fertig) gegenlesen lassen, neue Bildschirmfotos, XRechnung-Prüfung mit KoSIT-Prüfer.",
@@ -633,6 +633,14 @@
   ],
   "ergebnisse": [
     {
+      "titel": "Testversion 1.0.0 (16) auf TestFlight",
+      "art": "Testversion",
+      "version": "1.0.0 (16)",
+      "datum": "2026-12-17",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/50066853785",
+      "beschreibung": "Hauptknopf unten wieder sichtbar (lag hinter der Menüleiste); 54 Tests grün."
+    },
+    {
       "titel": "Testversion 1.0.0 (15) auf TestFlight",
       "art": "Testversion",
       "version": "1.0.0 (15)",
@@ -868,6 +876,10 @@
   "verlauf": [
     {
       "datum": "2026-12-17",
+      "text": "Hauptknopf auf „Senden“ und „Rechnung schreiben“ nicht mehr hinter der Menüleiste; Testversion 1.0.0 (16)."
+    },
+    {
+      "datum": "2026-12-17",
       "text": "Sperrfehler mit Tests abgesichert (Vorschläge nie in CSV/Storno, Nummern einmalig, Kleinunternehmer ohne Umsatzsteuer); Testversion 1.0.0 (15)."
     },
     {
@@ -971,7 +983,7 @@
     "Apps/Handfest/UEBERGABE.md",
     "koordination/entscheidungen/handfest.md"
   ],
-  "aktualisiert": "2026-12-17T12:45:00Z",
+  "aktualisiert": "2026-12-17T14:05:00Z",
   "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
   "besitzer": {
     "konto": "Konto 1",
