@@ -104,7 +104,7 @@ struct LogView: View {
                         FlowLayout(spacing: 6) {
                             ForEach(tally.filter { $0.species == item.species }) { line in
                                 HStack(spacing: 6) {
-                                    Text(GameName.name(line.species, line.sex, line.age)).jkRole(.note)
+                                    Text(countLabel(line)).jkRole(.note)
                                     Text("\(line.count)").jkRole(.note).fontWeight(.semibold).monospacedDigit()
                                 }
                                 .padding(.horizontal, 10).padding(.vertical, 5)
@@ -120,6 +120,13 @@ struct LogView: View {
         } footer: {
             Text(T("log.year.footer", HuntingYear.title(startYear: year)))
         }
+    }
+
+    /// Name für ein Zählfeld: weidmännischer Name, dazu die Altersklasse, wenn der Name sie nicht schon enthält („Rehbock, Jährling“).
+    private func countLabel(_ line: Tally.Line) -> String {
+        let name = GameName.name(line.species, line.sex, line.age)
+        let age = line.age.title(for: line.species)
+        return line.age == .unknown || name.localizedCaseInsensitiveContains(age) ? name : "\(name), \(age)"
     }
 
     /// „männl. Jährling 2 · weibl. Kitz 1“ für eine Wildart, aus der Streckenliste.

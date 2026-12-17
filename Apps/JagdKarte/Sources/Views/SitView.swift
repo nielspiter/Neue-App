@@ -167,7 +167,8 @@ struct SitView: View {
             if seats.isEmpty {
                 JKHint(title: T("sit.noSeats.title"), message: T("sit.noSeats.message"))
             } else {
-                ForEach(seats) { f in
+                // Der beste Sitz steht schon groß in der Wind-Scheibe oben; hier nur die übrigen (v6-Nachbau: doppelt).
+                ForEach(Array(seats.dropFirst())) { f in
                     let fit = f.fit(wind.direction)
                     HStack(spacing: 14) {
                         WindCompass(good: f.goodWinds, wind: wind.direction, size: 52)

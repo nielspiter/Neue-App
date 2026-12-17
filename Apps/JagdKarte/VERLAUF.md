@@ -43,3 +43,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 17.12.2026 ~02:00 · Konto 1 (Besitzer) · Plan Runde 3 Nr. 1 · Ansitz: große Wind-Scheibe des besten Sitzes oben (Markenzeichen), Linien wachsen mit der Größe; Text „Bester Sitz heute“ in 8 Sprachen.
 - 17.12.2026 ~03:00 · Konto 1 (Besitzer) · Plan Runde 3 Nr. 6 · Ansitz: Büchsenlicht-Spanne in der Licht-Karte klein (Ende steht schon groß oben); „Gewicht (aufgebr.)“ kürzer.
 - 17.12.2026 ~03:45 · Konto 1 (Besitzer) · Plan Runde 3 Nr. 6 · Plus-Kacheln einzeilig. Prüflauf gestartet.
+- 17.12.2026 ~05:00 · Konto 1 (Besitzer) · v6-Nachbau gerendert; Fehler daraus behoben: Plus-Kachel wieder zweizeilig erlaubt (keine Kürzung), Sicherung „Sichern / Einlesen“, Zählfelder mit Altersklasse („Rehbock, Jährling“), Ort nicht dreifach im Abschuss, bester Sitz nicht doppelt auf Ansitz.

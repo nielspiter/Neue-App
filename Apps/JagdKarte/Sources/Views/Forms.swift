@@ -43,7 +43,6 @@ struct HarvestForm: View {
                 Section {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(GameName.name(species, sex, age)).font(JKFont.display(34)).lineLimit(2).minimumScaleFactor(0.7)
-                        Text(placeText).jkRole(.note).foregroundStyle(.secondary).lineLimit(1)
                     }
                     .padding(.vertical, 4)
                     .listRowBackground(Color.clear)

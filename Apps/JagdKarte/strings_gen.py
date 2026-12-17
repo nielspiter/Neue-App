@@ -122,7 +122,7 @@ S = {
  "me.noReviere": ("Noch kein Revier. Zeichne es auf der Karte.", "No hunting ground yet. Draw it on the map."),
  "me.rename": ("Revier umbenennen", "Rename hunting ground"),
  "me.section.hunt": ("Jagd", "Hunting"), "me.region": ("Bundesland/Land", "State/country"),
- "me.backup": ("Daten sichern", "Back up data"), "me.backup.name": ("VentoMap Sicherung", "VentoMap backup"),
+ "me.backup": ("Sichern", "Back up"), "me.backup.name": ("VentoMap Sicherung", "VentoMap backup"),
  "me.backup.footer": ("Die Sicherung ist eine Textdatei mit allen Revieren, Einrichtungen und Einträgen (ohne Fotos). Lege sie in „Dateien“ ab.", "The backup is a text file with all grounds, facilities and entries (without photos). Save it in Files."),
  "me.section.abo": ("Abo", "Subscription"), "me.premium.active": ("Premium ist aktiv", "Premium is active"), "me.premium.show": ("Premium ansehen", "See Premium"),
  "me.manage": ("Abo verwalten oder kündigen", "Manage or cancel subscription"), "me.restore": ("Käufe wiederherstellen", "Restore purchases"),
@@ -161,7 +161,7 @@ S = {
  "me.language.footer": ("Gilt sofort für alle Texte dieser App.", "Applies at once to all texts in this app."),
  # Bearbeiten und Einlesen (14.12.2026)
  "form.edit.harvest": ("Abschuss bearbeiten", "Edit harvest"), "form.update": ("Änderungen sichern", "Save changes"),
- "me.import": ("Sicherung einlesen", "Restore backup"),
+ "me.import": ("Einlesen", "Restore"),
  "me.import.ok": ("%d Einträge eingelesen, schon vorhandene übersprungen.", "%d entries restored, existing ones skipped."),
  "me.import.fail": ("Diese Datei ist keine Sicherung der VentoMap.", "This file is not a VentoMap backup."),
  "move.button": ("Verschieben", "Move"), "move.title": ("Einrichtung verschieben", "Move facility"),

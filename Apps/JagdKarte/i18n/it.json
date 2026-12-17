@@ -284,7 +284,7 @@
  "me.language.footer": "Vale subito per tutti i testi di questa app.",
  "form.edit.harvest": "Modifica abbattimento",
  "form.update": "Salva modifiche",
- "me.import": "Ripristina backup",
+ "me.import": "Ripristina",
  "me.import.ok": "%d voci ripristinate, quelle esistenti saltate.",
  "me.import.fail": "Questo file non è un backup di VentoMap.",
  "move.button": "Sposta",

@@ -141,7 +141,7 @@ struct EntryMenu: View {
                         VStack(alignment: .leading, spacing: 10) {
                             Image(systemName: kind.symbol).font(.title3).foregroundStyle(AppRecipe.ink)
                             Text(kind.title).jkRole(.bodyStrong).foregroundStyle(.primary)
-                                .lineLimit(1).minimumScaleFactor(0.75)  // Runde 3, Nr. 6: alle Kacheln einzeilig
+                                .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
                         }
                         .padding(14)
                         .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)

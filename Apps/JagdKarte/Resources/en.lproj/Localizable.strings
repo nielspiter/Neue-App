@@ -236,7 +236,7 @@
 "me.rename" = "Rename hunting ground";
 "me.section.hunt" = "Hunting";
 "me.region" = "State/country";
-"me.backup" = "Back up data";
+"me.backup" = "Back up";
 "me.backup.name" = "VentoMap backup";
 "me.backup.footer" = "The backup is a text file with all grounds, facilities and entries (without photos). Save it in Files.";
 "me.section.abo" = "Subscription";
@@ -291,7 +291,7 @@
 "me.language.footer" = "Applies at once to all texts in this app.";
 "form.edit.harvest" = "Edit harvest";
 "form.update" = "Save changes";
-"me.import" = "Restore backup";
+"me.import" = "Restore";
 "me.import.ok" = "%d entries restored, existing ones skipped.";
 "me.import.fail" = "This file is not a VentoMap backup.";
 "move.button" = "Move";

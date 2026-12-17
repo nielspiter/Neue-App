@@ -291,7 +291,7 @@
 "me.language.footer" = "Aplica-se de imediato a todos os textos desta app.";
 "form.edit.harvest" = "Editar abate";
 "form.update" = "Guardar alterações";
-"me.import" = "Restaurar cópia";
+"me.import" = "Restaurar";
 "me.import.ok" = "%d entradas restauradas, as existentes foram ignoradas.";
 "me.import.fail" = "Este ficheiro não é uma cópia da VentoMap.";
 "move.button" = "Mover";

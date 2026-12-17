@@ -1,0 +1,40 @@
+{
+  "hinweis": "Beispieldaten für den Nachbau v6 (Code-Stand 17.12.2026, gleiche Daten wie v5) (frei erfunden). Reihenfolge der Bildschirme = Reihenfolge in alle.png.",
+  "screens": ["1-karte", "2-plus", "3-abschuss", "4-strecke", "5-ansitz", "6-ich"],
+  "uhrzeit": "15:41",
+  "datum": "16.12.2026",
+  "wind": { "dir": "sw", "strength": 2 },
+  "licht": { "dawn": "07:38", "sunrise": "08:16", "sunset": "16:22", "dusk": "16:59", "night": "17:52", "rest": "1 Std., 18 Min." },
+  "mond": { "phase": "Zunehmender Halbmond", "lit": 41 },
+  "revier": {
+    "name": "Eichwald",
+    "hektar": 412,
+    "region": "Niedersachsen",
+    "grenze": [[52, 250], [214, 206], [338, 262], [352, 452], [262, 598], [96, 566], [38, 408]]
+  },
+  "einrichtungen": [
+    { "name": "Eichenkanzel", "kind": "pulpit", "seat": true, "good": ["s", "sw", "w"], "at": [128, 330] },
+    { "name": "Buchenbock", "kind": "highSeat", "seat": true, "good": ["se", "s"], "at": [246, 300] },
+    { "name": "Wiesenleiter", "kind": "highSeat", "seat": true, "good": ["n", "ne"], "at": [292, 470] },
+    { "name": "Kirrung Buche", "kind": "bait", "seat": false, "good": [], "at": [178, 440] },
+    { "name": "Wildkamera Suhle", "kind": "camera", "seat": false, "good": [], "at": [112, 500] }
+  ],
+  "strecke": [
+    { "tag": "12", "monat": "Dez.", "gruppe": "Dezember 2026", "name": "Überläufer", "art": "Schwarzwild", "detail": "38,0 kg · Buchenbock", "jagd": "Ansitz", "at": [290, 284] },
+    { "tag": "02", "monat": "Dez.", "gruppe": "Dezember 2026", "name": "Rehbock", "art": "Rehwild", "detail": "Jährling · 14,0 kg · Eichenkanzel", "jagd": "Ansitz", "at": [150, 372] },
+    { "tag": "21", "monat": "Nov.", "gruppe": "November 2026", "name": "Fuchs", "art": "Fuchs", "detail": "Wiesenleiter", "jagd": "Ansitz", "at": [246, 548] },
+    { "tag": "09", "monat": "Nov.", "gruppe": "November 2026", "name": "Ricke", "art": "Rehwild", "detail": "mehrjährig · 16,0 kg · Wiesenleiter", "jagd": "Ansitz", "at": [270, 446] },
+    { "tag": "09", "monat": "Nov.", "gruppe": "November 2026", "name": "Rehkitz", "art": "Rehwild", "detail": "Kitz/Kalb · 9,0 kg · Wiesenleiter", "jagd": "Ansitz", "at": [300, 432] }
+  ],
+  "streckeSumme": {
+    "stueck": 7,
+    "sichtungen": 7,
+    "jagdjahr": "2026/27",
+    "arten": [
+      { "art": "Rehwild", "n": 4, "zaehl": [["Rehbock", 1], ["Rehbock", 1], ["Rehkitz", 1], ["Ricke", 1]] },
+      { "art": "Schwarzwild", "n": 2, "zaehl": [["Überläufer", 1], ["Frischling", 1]] },
+      { "art": "Fuchs", "n": 1, "zaehl": [["Fuchs", 1]] }
+    ]
+  },
+  "sichtungen": [[96, 300], [214, 520]]
+}

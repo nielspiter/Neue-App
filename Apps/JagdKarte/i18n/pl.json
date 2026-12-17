@@ -284,7 +284,7 @@
  "me.language.footer": "Obowiązuje od razu dla wszystkich tekstów tej aplikacji.",
  "form.edit.harvest": "Edytuj odstrzał",
  "form.update": "Zapisz zmiany",
- "me.import": "Przywróć kopię",
+ "me.import": "Przywróć",
  "me.import.ok": "Przywrócone wpisy: %d, istniejące pominięto.",
  "me.import.fail": "Ten plik nie jest kopią VentoMap.",
  "move.button": "Przesuń",

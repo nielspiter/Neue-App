@@ -236,7 +236,7 @@
 "me.rename" = "Revier umbenennen";
 "me.section.hunt" = "Jagd";
 "me.region" = "Bundesland/Land";
-"me.backup" = "Daten sichern";
+"me.backup" = "Sichern";
 "me.backup.name" = "VentoMap Sicherung";
 "me.backup.footer" = "Die Sicherung ist eine Textdatei mit allen Revieren, Einrichtungen und Einträgen (ohne Fotos). Lege sie in „Dateien“ ab.";
 "me.section.abo" = "Abo";
@@ -291,7 +291,7 @@
 "me.language.footer" = "Gilt sofort für alle Texte dieser App.";
 "form.edit.harvest" = "Abschuss bearbeiten";
 "form.update" = "Änderungen sichern";
-"me.import" = "Sicherung einlesen";
+"me.import" = "Einlesen";
 "me.import.ok" = "%d Einträge eingelesen, schon vorhandene übersprungen.";
 "me.import.fail" = "Diese Datei ist keine Sicherung der VentoMap.";
 "move.button" = "Verschieben";
