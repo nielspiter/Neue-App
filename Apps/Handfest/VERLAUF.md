@@ -2,6 +2,7 @@
 
 Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben. Nur Information, nie ein Grund zu warten.
 
+- 2026-12-17 02:30 · Konto 1 · Stündlicher Wecker (Besitz Konto 1) · Storno gebaut (Build 10); Prüflauf zweimal ohne Mac-Rechner abgebrochen, nächster Versuch im nächsten Durchgang.
 - 2026-12-17 00:25 · Konto 1 · Fortsetzung Nachbesserung · CSV-Export für den Steuerberater; Build 9 grün (46 Tests), TestFlight 1.0.0 (9) hochgeladen.
 - 2026-12-16 23:25 · Konto 1 · Fortsetzung Nachbesserung · Mitteilung bei Fälligkeit; Build 8 grün (45 Tests), TestFlight 1.0.0 (8) hochgeladen.
 - 2026-12-16 22:35 · Konto 1 · Fortsetzung Nachbesserung · Zahlcode auf dem PDF, Kunden aus Kontakten; Build 7 grün (44 Tests), TestFlight 1.0.0 (7) hochgeladen.
