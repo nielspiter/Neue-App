@@ -633,6 +633,14 @@
  ],
  "ergebnisse": [
   {
+   "titel": "Testversion 1.0.0 (14) auf TestFlight",
+   "art": "Testversion",
+   "version": "1.0.0 (14)",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/50037688004",
+   "beschreibung": "Bessere Bedienbarkeit (große Schrift, Sprachausgabe), Datenblatt-Tests; 49 Tests grün."
+  },
+  {
    "titel": "Testversion 1.0.0 (12) auf TestFlight",
    "art": "Testversion",
    "version": "1.0.0 (12)",
@@ -852,6 +860,10 @@
  "verlauf": [
   {
    "datum": "2026-12-17",
+   "text": "Barrierefreiheit und Datenblatt-Tests; Testversion 1.0.0 (14)."
+  },
+  {
+   "datum": "2026-12-17",
    "text": "Freigabe-Bestandsaufnahme; Pflichtpunkte und Freigabetest im Soll; Testversion 1.0.0 (12)."
   },
   {
@@ -947,7 +959,7 @@
   "Apps/Handfest/UEBERGABE.md",
   "koordination/entscheidungen/handfest.md"
  ],
- "aktualisiert": "2026-12-17T09:10:00Z",
+ "aktualisiert": "2026-12-17T11:20:00Z",
  "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
  "besitzer": {
   "konto": "Konto 1",
