@@ -9,5 +9,14 @@
 6-verlauf -shotStage 2 -seedDemo YES -startTab history
 7-ich -shotStage 2 -seedDemo YES -startTab me
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# Sprachen (lange Texte prüfen; App-eigene Sprachwahl)
+L-fr-heute -shotStage 2 -seedDemo YES -appLanguage fr
+L-fr-kalender -shotStage 2 -seedDemo YES -startTab calendar -appLanguage fr
+L-it-heute -shotStage 2 -seedDemo YES -appLanguage it
+L-it-kalender -shotStage 2 -seedDemo YES -startTab calendar -appLanguage it
+L-pt-heute -shotStage 2 -seedDemo YES -appLanguage pt
+L-pt-kalender -shotStage 2 -seedDemo YES -startTab calendar -appLanguage pt
+L-nl-heute -shotStage 2 -seedDemo YES -appLanguage nl
+L-nl-kalender -shotStage 2 -seedDemo YES -startTab calendar -appLanguage nl
 dark
 9-heute-dunkel -shotStage 2 -seedDemo YES
