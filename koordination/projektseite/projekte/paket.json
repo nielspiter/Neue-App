@@ -1,9 +1,9 @@
 {
- "name": "Paket-Verfolgung (Paketlotse)",
+ "name": "Pakuno (Paket-Verfolgung)",
  "zustaendig": "Konto 1",
  "leitbild": "pkge (Abgleich Parcel)",
  "kurz": "Alle Pakete in einer Liste: was heute kommt, was abgeholt werden muss, wo noch Geld aus einer Rücksendung aussteht. Sendung in 3 Tipps (scannen oder einfügen).",
- "aktualisiert": "2026-12-17T00:22:00Z",
+ "aktualisiert": "2026-12-17T15:31:00Z",
  "von": "1 App-Programmierung › Paket-Verfolgung (Konto 2)",
  "links": [
   {
@@ -21,6 +21,14 @@
   {
    "titel": "Entwurfsseite",
    "url": "https://claude.ai/artifact/9g6QJHjatFsMKWmnQCo28S"
+  },
+  {
+   "titel": "Vorstellung",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/VORSTELLUNG.md"
+  },
+  {
+   "titel": "Begründung je Bildschirm",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/BEGRUENDUNG.md"
   }
  ],
  "quellen": [
@@ -30,12 +38,12 @@
   "koordination/entscheidungen/paket.md"
  ],
  "ampel": "gelb",
- "fortschritt": 60,
- "stand": "Pakuno: Astra wählte in Runde 2 unseren leichten Entwurf in Pink (7 von 8 Bildschirmen). Verbesserungen eingebaut (größere Schrift, ein Akzent, Plus-Auswahlblatt, neuer Einstieg), Probebauten grün. Letzte Astra-Runde läuft.",
+ "fortschritt": 80,
+ "stand": "Bevorzugte Fassung fertig und geprüft. TestFlight: App gebaut, Hochladen wartet nur auf den App-Eintrag bei Apple (3 Minuten, Ihr Schritt).",
  "stand_datum": "2026-12-14",
  "soll_ist": "Soll steht; Bau begonnen.",
  "naechstes": "Astra-Ergebnis Runde 2 einbauen, App-Symbol in Pink, dann Testversion (wartet auf App-Eintrag bei Apple).",
- "niels_muss": "App-Eintrag in App Store Connect anlegen (3 Minuten, Anleitung in der Frage paket-appstore-eintrag).",
+ "niels_muss": "App-Eintrag in App Store Connect anlegen (Anleitung: Frage paket-appstore-eintrag / FUER_NIELS_AM_ENDE.md).",
  "meilensteine": [
   {
    "titel": "Leitbild + Soll",
@@ -377,7 +385,7 @@
    "titel": "Testversion auf TestFlight für Ihr iPhone",
    "status": "laeuft",
    "datum": "",
-   "ergebnis": "App-ID bei Apple angelegt; wartet auf App-Eintrag in App Store Connect (Frage paket-appstore-eintrag)",
+   "ergebnis": "TestFlight-Lauf 50087337101: App gebaut, Upload wartet auf App-Eintrag bei Apple",
    "link": "",
    "stunden": 1
   },
@@ -559,6 +567,10 @@
  "verlauf": [
   {
    "datum": "2026-12-17",
+   "text": "TestFlight versucht: Bau ok, Upload wartet auf App-Eintrag. Vorstellung und Begründung mit Alternativen geschrieben."
+  },
+  {
+   "datum": "2026-12-17",
    "text": "Entwurfsseite zeigt jetzt das gebaute Design „Leicht“ und das App-Symbol; Astra-Runde 3 entfallen (Guthaben)."
   },
   {
@@ -629,6 +641,12 @@
    "datum": "2026-12-14",
    "repo_pfad": "Apps/Paketlotse/entwuerfe/stil2/index.html",
    "zweig": "claude/paket-leitbild"
+  },
+  {
+   "titel": "Vorstellung + Begründung mit Alternativen",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/paket-leitbild/Apps/Paketlotse/VORSTELLUNG.md",
+   "fassung": "1",
+   "datum": "2026-12-17"
   }
  ],
  "besitzer": "Konto 1"
