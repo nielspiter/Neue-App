@@ -31,6 +31,7 @@ struct SendView: View {
     @State private var buyerReference = ""
     @FocusState private var buyerReferenceFocused: Bool
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.shellClearance) private var shellClearance
 
     var body: some View {
         if let doc = store.document(documentID) {
@@ -102,6 +103,7 @@ struct SendView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
+            .padding(.bottom, shellClearance)
             .background(Palette.canvas.opacity(0.96).ignoresSafeArea())
         }
         .navigationTitle(T("send.title"))

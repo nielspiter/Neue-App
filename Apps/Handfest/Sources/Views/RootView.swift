@@ -22,15 +22,19 @@ struct RootView: View {
             tabs: [
                 ShellTab(id: "invoices", title: T("tab.invoices"), systemImage: "doc.text") {
                     InvoiceListView(onNew: { showNew = true })
+                        .environment(\.shellClearance, ShellClearance.dock)
                 },
                 ShellTab(id: "offers", title: T("tab.offers"), systemImage: "doc.badge.clock") {
                     OfferListView(onNewOffer: { create(.offer) })
+                        .environment(\.shellClearance, ShellClearance.dock)
                 },
                 ShellTab(id: "customers", title: T("tab.customers"), systemImage: "person.2") {
                     CustomersView()
+                        .environment(\.shellClearance, ShellClearance.dock)
                 },
                 ShellTab(id: "more", title: T("tab.more"), systemImage: "ellipsis") {
                     MoreView()
+                        .environment(\.shellClearance, ShellClearance.dock)
                 }
             ],
             selection: $navigator.tab,

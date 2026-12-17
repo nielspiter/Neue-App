@@ -7,6 +7,7 @@ import PhotoCore
 struct JobTimelineView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
+    @Environment(\.shellClearance) private var shellClearance
     let offerID: UUID
     @State private var remindID: UUID?
     /// Beträge und Datumsspalte wachsen mit der eingestellten Textgröße.
@@ -44,6 +45,7 @@ struct JobTimelineView: View {
                 action
                     .padding(.horizontal, 20)
                     .padding(.vertical, 8)
+                    .padding(.bottom, shellClearance)
                     .background(Palette.canvas.opacity(0.96).ignoresSafeArea())
             }
         }
@@ -52,6 +54,7 @@ struct JobTimelineView: View {
         .sheet(item: Binding(get: { remindID.map { Target(id: $0) } }, set: { remindID = $0?.id })) { target in
             NavigationStack {
                 SendView(documentID: target.id)
+                    .environment(\.shellClearance, 0)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button(T("common.close")) { remindID = nil }

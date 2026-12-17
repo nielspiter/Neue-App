@@ -61,6 +61,7 @@ struct InvoiceListView: View {
             .sheet(item: Binding(get: { remindID.map { RemindTarget(id: $0) } }, set: { remindID = $0?.id })) { target in
                 NavigationStack {
                     SendView(documentID: target.id)
+                        .environment(\.shellClearance, 0)
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) {
                                 Button(T("common.close")) { remindID = nil }

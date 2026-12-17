@@ -10,6 +10,7 @@ struct DocumentEditorView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.shellClearance) private var shellClearance
     let documentID: UUID
 
     @State private var doc: BillingDocument?
@@ -82,7 +83,7 @@ struct DocumentEditorView: View {
                 .buttonStyle(InkPillStyle())
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
-                .padding(.bottom, 8)
+                .padding(.bottom, 8 + shellClearance)
                 .background(Palette.canvas.opacity(0.96).ignoresSafeArea())
         }
         .navigationTitle(value.number)
