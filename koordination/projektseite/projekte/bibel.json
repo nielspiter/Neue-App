@@ -20,7 +20,7 @@
  "stand": "App im Design-Standard, drei Bildschirme nach Blindtest neu, Prüflauf grün. Testversion wartet auf den App-Eintrag bei Apple; Astra-Nachprüfung wartet auf Guthaben.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut und vom Compiler bestätigt; Bibeltext in 6 Sprachen noch Englisch.",
- "naechstes": "Datenschutzangaben (App Store) vorbereiten; Astra-Nachprüfung nach Guthaben; Testversion nach App-Eintrag.",
+ "naechstes": "App auf den Namen Lucevia und das neue Symbol umstellen, Prüflauf; Testversion nach App-Eintrag.",
  "niels_muss": "App-Eintrag bei Apple anlegen (Anleitung unter Fragen); OpenAI-Guthaben für Astra (Hürde).",
  "meilensteine": [
   {
@@ -581,9 +581,38 @@
    "link": "",
    "stunden": 5,
    "stunden_ist": 1
+  },
+  {
+   "nr": 44,
+   "phase": "Marke",
+   "titel": "Internationaler Name, Markenidee und App-Symbol (SOLL 19:40/19:50)",
+   "status": "erledigt",
+   "datum": "2026-12-17",
+   "ergebnis": "Name „Lucevia“ (Licht + Weg), Markenidee Öllampe nach Psalm 119,105, Symbol Öllampe in Indigo/Gold; Blindprüfung 2 Runden. Rechtsprüfung offen (Hürde).",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/marke/README.md",
+   "stunden": 4,
+   "stunden_ist": 2
+  },
+  {
+   "nr": 45,
+   "phase": "Bau",
+   "titel": "App auf „Lucevia“ umstellen: Name in 8 Sprachen, App-Symbol, Store-Texte, Datenschutzseite",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 3
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Marke Lucevia (Name, Idee, Symbol)",
+   "art": "Entwürfe",
+   "version": "1",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/bibel-leitbild/Apps/BibelGlaube/marke/README.md",
+   "beschreibung": "Gewählt: Lucevia + Öllampe; alle Vorschläge erhalten"
+  },
   {
    "titel": "Bildschirmfotos in 8 Sprachen",
    "art": "Bildschirme",
@@ -700,6 +729,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-17",
+   "text": "Internationaler Name „Lucevia“ mit Öllampe als Symbol gewählt; Design v2 endgültig (Claude allein)."
+  },
+  {
    "datum": "2026-12-16",
    "text": "Bildschirmfotos in allen 8 Sprachen erstellt; Store-Texte nennen alle 8 Bibeln."
   },
@@ -774,7 +807,7 @@
    "url": "https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ"
   }
  ],
- "aktualisiert": "2026-12-16 20:30",
+ "aktualisiert": "2026-12-17 02:30",
  "von": "Konto 2 · Bibel & Glaube (Teil 2)",
  "besitzer": "Konto 1"
 }
