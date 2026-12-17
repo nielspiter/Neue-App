@@ -11,6 +11,7 @@
 - 16.12. ~22:45: Alle 40 Store-Fotos neu und geprüft (4 Fehler weg). Rest: Datum im Gespräch war deutsch („Mi.“) → Commit c3bb84e8 (alle Datumsangaben in App-Sprache), Fotos danach in 3 Gruppen neu (Auswahl → immer nur 1 Mac; zwei Läufe auf demselben Zweig brechen sich gegenseitig ab).
 - 17.12. ~00:05: Store-Fotos Fassung 2 fertig und geprüft (Datum je Sprache ok), auf Projektseite eingetragen.
 - 17.12. ~01:40: Sichtbarer Name jetzt **Fonotinta** (Commit 6efa8276; Anzeigename, Texte 8 Sprachen, Bezahlseite, Export, Test). Vorprüfung in marke/namen-claude.md; amtliche Prüfung vor Einreichen. Store-Fotos zeigen den Namen kaum → nur bei Bedarf neu.
+- 17.12. ~03:55: Beispiel-Gespräche mit festen Uhrzeiten (e868377b); Store-Fotos Fassung 3 (alle 40) fertig und geprüft.
 - Nächstes: Name Fonotinta (Markenprüfung) in App einsetzen, sobald freigegeben.
 
 ## Teil 3 (Wecker, 15.12. ~02:45 Wien) – Nachtrag, weil Teil 4 im Nutzungslimit ist (kein eigener Wecker)
