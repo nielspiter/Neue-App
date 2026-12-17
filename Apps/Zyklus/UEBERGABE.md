@@ -108,5 +108,5 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 
 ## Nächster Schritt
 1. Sobald App-Eintrag da (antworten/zyklus-appstore-eintrag.json): testflight.yml mit app=Zyklus auf claude/zyklus-lauf.
-2. ERLEDIGT 17.12.: Sprachfotos fr/it/pt/nl (entwuerfe/app-fotos-sprachen/) – nur Reiter brachen um → fr „Accueil“, it/pt „Agenda“ (ada2da55a). Beim nächsten Prüflauf mitprüfen.
+2. ERLEDIGT 17.12.: Sprachfotos fr/it/pt/nl (entwuerfe/app-fotos-sprachen/) – nur Reiter brachen um → fr „Accueil“, it/pt „Agenda“ (ada2da55a). Prüflauf 11 grün (50173005281); Sprachfotos dazu ohne Mac abgebrochen → nachts erneut (screenshots.yml, auswahl=L-).
 3. App-Store-Texte: ERLEDIGT 17.12. (f39b77e9c).
