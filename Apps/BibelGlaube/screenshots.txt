@@ -8,6 +8,11 @@
 6-entdecken -shotStage 2 -seedDemo YES -startTab discover
 7-ich -shotStage 2 -seedDemo YES -startTab me
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# Weitere Bildschirme (nur Deutsch); -showPicker/-showDayDone/-showSettings wirken nur mit -seedDemo YES
+10-stelle-waehlen -shotStage 2 -seedDemo YES -startTab bible -showPicker YES
+10-stelle-waehlen-grosse-schrift -shotStage 2 -seedDemo YES -startTab bible -showPicker YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-tag-geschafft -shotStage 2 -seedDemo YES -startTab today -showDayDone YES
+12-einstellungen-sprache -shotStage 2 -seedDemo YES -startTab me -showSettings YES
 # Sprachen (App-Store-Fotos je Sprache): -app.language setzt die Sprachwahl der App, -AppleLanguages die der Kern-Bildschirme
 sen-3-heute -shotStage 2 -seedDemo YES -startTab today -app.language en -AppleLanguages (en)
 sen-4-lesen -shotStage 2 -seedDemo YES -startTab bible -app.language en -AppleLanguages (en)

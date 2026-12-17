@@ -188,11 +188,11 @@ struct StreakBadge: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "flame").foregroundStyle(Palette.gold)
-            Text(T("streak.days", days)).foregroundStyle(Palette.ink)
+            Text(T(days == 1 ? "streak.days1" : "streak.days", days)).foregroundStyle(Palette.ink)
         }
         .font(.subheadline.weight(.bold))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("streak.days", days))
+        .accessibilityLabel(T(days == 1 ? "streak.days1" : "streak.days", days))
     }
 }
 
@@ -277,7 +277,7 @@ extension ButtonStyle where Self == DarkButtonStyle {
     static var dark: DarkButtonStyle { DarkButtonStyle() }
 }
 
-/// Auswahl-Chip (gewählt: Tinte gefüllt; sonst Haarlinie).
+/// Auswahl-Chip (gewählt: Indigo gefüllt wie die Haupt-Knöpfe; sonst Haarlinie).
 struct Chip: View {
     let title: String
     let on: Bool
@@ -290,10 +290,10 @@ struct Chip: View {
                 .font(.subheadline.weight(.bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .foregroundStyle(on ? Palette.paper : Palette.ink)
+                .foregroundStyle(on ? Palette.onAccent : Palette.ink)
                 .padding(.horizontal, 10)
                 .frame(maxWidth: stretch ? CGFloat.infinity : nil, minHeight: 36)
-                .background(on ? Palette.ink : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(on ? Palette.accent : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Color.clear : Palette.line, lineWidth: 1))
                 .contentShape(Rectangle())
         }

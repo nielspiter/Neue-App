@@ -152,6 +152,7 @@ X = [
  ("plans.len.long", "Länger", "Longer"),
  ("done.stamp", "Gelesen", "Read"),
  ("picker.goto", "Stelle eingeben, z. B. Joh 3,16", "Type a passage, e.g. John 3:16"),
+ ("picker.allBooks", "Alle Bücher", "All books"),
  ("picker.notFound", "Diese Stelle gibt es nicht. Beispiel: Psalm 23 oder Röm 8,28", "Passage not found. Example: Psalm 23 or Rom 8:28"),
  ("done.read", "Tag %1$d von %2$d gelesen", "Day %1$d of %2$d read"),
  ("done.keep", "Was möchtest du festhalten? (freiwillig)", "Anything you want to keep? (optional)"),
@@ -186,6 +187,14 @@ X = [
  ("done.forTomorrow", "Für morgen", "For tomorrow"),
  ("done.since", "seit dem %@", "since %@"),
  ("done.addThought", "Gedanken notieren", "Write down a thought"),
+ # Einzahl (17.12.2026): eigener Schlüssel für 1
+ ("me.entries1", "%d Eintrag", "%d entry"),
+ ("streak.days1", "%d Tag in Folge", "%d day in a row"),
+ ("topic.verses1", "%d Vers", "%d verse"),
+ ("search.count1", "%d Treffer", "%d result"),
+ ("today.prayerList1", "Gebetsliste · %d Anliegen", "Prayer list · %d request"),
+ ("plans.open1", "%1$@ · %2$d Tag offen", "%1$@ · %2$d day open"),
+ ("plans.backlog1", "Kein Druck: Verschieben rückt den Plan um %d Tag nach hinten, oder du liest den offenen Tag nach.", "No pressure: moving the plan pushes it back by %d day, or you can read the open day."),
  # Beispieldaten
  ("demo.note", "Gott schickt nicht, um zu richten. Das will ich mir merken.", "God did not send to condemn. I want to remember that."),
  ("demo.prayer", "Für Mama: Genesung", "For Mum: recovery"),

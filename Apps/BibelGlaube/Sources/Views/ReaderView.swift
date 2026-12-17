@@ -71,6 +71,7 @@ struct ReaderView: View {
         }
         .animation(.easeOut(duration: 0.2), value: selected)
         .sheet(isPresented: $showPicker) { BookPickerView(current: ref) { nav.open($0) } }
+        .onAppear { if ShotArgs.once("showPicker") { showPicker = true } }
         .sheet(isPresented: $showSearch) { SearchSheet() }
         .sheet(item: $noteTarget) { target in
             NoteEditor(ref: target, translation: translation)

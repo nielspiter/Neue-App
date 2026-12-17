@@ -200,6 +200,7 @@
 "plans.len.long" = "Plus long";
 "done.stamp" = "Lu";
 "picker.goto" = "Saisir un passage, p. ex. Jean 3:16";
+"picker.allBooks" = "Tous les livres";
 "picker.notFound" = "Passage introuvable. Exemple : Psaumes 23 ou Romains 8:28";
 "done.read" = "Jour %1$d sur %2$d lu";
 "done.keep" = "Quelque chose à retenir ? (facultatif)";
@@ -233,6 +234,13 @@
 "done.forTomorrow" = "Pour demain";
 "done.since" = "depuis le %@";
 "done.addThought" = "Noter une pensée";
+"me.entries1" = "%d entrée";
+"streak.days1" = "%d jour d’affilée";
+"topic.verses1" = "%d verset";
+"search.count1" = "%d résultat";
+"today.prayerList1" = "Liste de prière · %d intention";
+"plans.open1" = "%1$@ · %2$d jour en attente";
+"plans.backlog1" = "Sans pression : décaler repousse le plan de %d jour, ou tu rattrapes le jour en attente.";
 "demo.note" = "Dieu n’a pas envoyé pour juger. Je veux m’en souvenir.";
 "demo.prayer" = "Pour maman : guérison";
 "book.GEN" = "Genèse";

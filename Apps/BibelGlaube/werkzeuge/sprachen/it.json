@@ -301,5 +301,13 @@
  "done.left1": "Ancora %d giorno",
  "done.forTomorrow": "Per domani",
  "done.since": "dal %@",
- "done.addThought": "Annota un pensiero"
+ "done.addThought": "Annota un pensiero",
+ "me.entries1": "%d voce",
+ "streak.days1": "%d giorno di fila",
+ "topic.verses1": "%d versetto",
+ "search.count1": "%d risultato",
+ "today.prayerList1": "Lista di preghiera · %d intenzione",
+ "plans.backlog1": "Nessuna fretta: spostare il piano lo rinvia di %d giorno, oppure recuperi il giorno in sospeso.",
+ "plans.open1": "%1$@ · %2$d giorno in sospeso",
+ "picker.allBooks": "Tutti i libri"
 }

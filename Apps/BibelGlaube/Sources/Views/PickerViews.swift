@@ -7,7 +7,10 @@ struct BookPickerView: View {
     let current: ChapterRef
     let onPick: (ChapterRef) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var newTestament: Bool
+    /// Nur bei sehr großer Schrift (eine Spalte): erst Bücher, nach dem Tipp auf ein Buch dessen Kapitel.
+    @State private var showsChapters = false
     @State private var book: String
     @State private var typed = ""
     @State private var typedFailed = false
@@ -94,28 +97,72 @@ struct BookPickerView: View {
             .padding(.horizontal, 18)
             .hairlineBelow()
 
-            HStack(alignment: .top, spacing: 12) {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 0) {
-                            ForEach(books) { b in
-                                bookButton(b).id(b.code)
-                            }
-                        }
-                        .padding(.vertical, 10)
-                    }
-                    .onAppear { proxy.scrollTo(book, anchor: .center) }
-                }
-                .frame(width: 168)
-
-                ScrollView {
-                    chapterGrid.padding(.vertical, 16)
-                }
+            if typeSize.isAccessibilitySize {
+                singleColumn
+            } else {
+                twoColumns
             }
-            .padding(.horizontal, 18)
         }
         .paperBackground()
         .tint(Palette.accent)
+    }
+
+    /// Bücher links, Kapitel rechts (normale Schriftgrößen).
+    private var twoColumns: some View {
+        HStack(alignment: .top, spacing: 12) {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        ForEach(books) { b in
+                            bookButton(b).id(b.code)
+                        }
+                    }
+                    .padding(.vertical, 10)
+                }
+                .onAppear { proxy.scrollTo(book, anchor: .center) }
+            }
+            .frame(width: 168)
+
+            ScrollView {
+                chapterGrid.padding(.vertical, 16)
+            }
+        }
+        .padding(.horizontal, 18)
+    }
+
+    /// Sehr große Schrift (Entwurfs-Abstimmung): eine Spalte, erst Bücher, dann Kapitel.
+    @ViewBuilder
+    private var singleColumn: some View {
+        if showsChapters {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 8) {
+                    Button { showsChapters = false } label: {
+                        Label(T("picker.allBooks"), systemImage: "chevron.left")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(Palette.accent)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    chapterGrid
+                }
+                .padding(.vertical, 12)
+            }
+            .padding(.horizontal, 18)
+        } else {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        ForEach(books) { b in
+                            bookButton(b).id(b.code)
+                        }
+                    }
+                    .padding(.vertical, 10)
+                }
+                .onAppear { proxy.scrollTo(book, anchor: .center) }
+            }
+            .padding(.horizontal, 18)
+        }
     }
 
     private func testamentTab(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
@@ -139,6 +186,7 @@ struct BookPickerView: View {
         return Button {
             Haptics.tick()
             book = b.code
+            if typeSize.isAccessibilitySize { showsChapters = true }
         } label: {
             Text(b.name)
                 .font(AppFont.text(16).weight(on ? .bold : .regular))
@@ -185,6 +233,7 @@ struct BookPickerView: View {
     private func switchTestament(_ nt: Bool) {
         guard nt != newTestament else { return }
         newTestament = nt
+        showsChapters = false
         let list = nt ? Bible.newTestament : Bible.oldTestament
         if !list.contains(where: { $0.code == book }) {
             book = list.contains(where: { $0.code == current.book }) ? current.book : (list.first?.code ?? book)
@@ -244,7 +293,7 @@ struct SearchContent: View {
                 .frame(minHeight: 44)
             }
             if !searched.isEmpty {
-                Section(hits.isEmpty ? T("search.none") : T("search.count", hits.count)) {
+                Section(hits.isEmpty ? T("search.none") : T(hits.count == 1 ? "search.count1" : "search.count", hits.count)) {
                     ForEach(hits.indices, id: \.self) { i in
                         let hit = hits[i]
                         Button { onOpen(hit.0) } label: {

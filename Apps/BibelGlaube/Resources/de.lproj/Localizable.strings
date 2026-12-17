@@ -200,6 +200,7 @@
 "plans.len.long" = "Länger";
 "done.stamp" = "Gelesen";
 "picker.goto" = "Stelle eingeben, z. B. Joh 3,16";
+"picker.allBooks" = "Alle Bücher";
 "picker.notFound" = "Diese Stelle gibt es nicht. Beispiel: Psalm 23 oder Röm 8,28";
 "done.read" = "Tag %1$d von %2$d gelesen";
 "done.keep" = "Was möchtest du festhalten? (freiwillig)";
@@ -233,6 +234,13 @@
 "done.forTomorrow" = "Für morgen";
 "done.since" = "seit dem %@";
 "done.addThought" = "Gedanken notieren";
+"me.entries1" = "%d Eintrag";
+"streak.days1" = "%d Tag in Folge";
+"topic.verses1" = "%d Vers";
+"search.count1" = "%d Treffer";
+"today.prayerList1" = "Gebetsliste · %d Anliegen";
+"plans.open1" = "%1$@ · %2$d Tag offen";
+"plans.backlog1" = "Kein Druck: Verschieben rückt den Plan um %d Tag nach hinten, oder du liest den offenen Tag nach.";
 "demo.note" = "Gott schickt nicht, um zu richten. Das will ich mir merken.";
 "demo.prayer" = "Für Mama: Genesung";
 "book.GEN" = "1. Mose";

@@ -140,8 +140,8 @@ Eintrag in `screenshots.txt`); dort steht der Hinweis „Foto fehlt“.
 ![Heute, gebaut](../../docs/screenshots/BibelGlaube-3-heute.jpg)
 
 Gewählt: **„Das offene Tagesblatt“** (Astra-Entwurf X, v2-Variante A) mit dem Kopf „große Tageszahl“ aus dem Kalenderblatt.
-Hinweis zum Foto: Oben verdeckt gerade die Meldung „Neues Abzeichen“ die große Tageszahl; in den Fotos der übrigen Sprachen ebenso. Für die Store-Fotos sollte die
-Meldung im Foto-Modus unterdrückt werden (offen).
+Hinweis zum Foto: Auf dem bisherigen Foto verdeckt die Meldung „Neues Abzeichen“ die große Tageszahl. **Erledigt 17.12.:** Im Foto-Modus (`-seedDemo YES`)
+werden Abzeichen still freigeschaltet, ohne Meldung (`Achievements.evaluate` in `BibelGlaubeApp.swift`); im normalen Betrieb unverändert. Sichtbar ab dem nächsten Foto-Lauf.
 
 - **Nutzerziel:** App öffnen und ohne Tippen sehen, was heute dran ist: Tagesvers und heutiger Plan-Tag; mit einem Tipp lesen.
 - **Warum:**
@@ -186,7 +186,7 @@ Dunkel-Foto `9-lesen-dunkel` ist in `screenshots.txt` vorgesehen, aber noch nich
 
 ### 2.3 Stelle wählen (Buch und Kapitel)
 
-Foto fehlt (nicht in `screenshots.txt`).
+Foto fehlt noch; Einträge `10-stelle-waehlen` und `10-stelle-waehlen-grosse-schrift` stehen seit 17.12. in `screenshots.txt` (Startargument `-showPicker YES`).
 
 Gewählt: **„Zwei Spalten“** (v2-Variante B) + Eingabefeld „Joh 3,16“ + „Zuletzt gelesen“.
 
@@ -194,13 +194,15 @@ Gewählt: **„Zwei Spalten“** (v2-Variante B) + Eingabefeld „Joh 3,16“ + 
 - **Warum:** Bücher links und Kapitel rechts gleichzeitig, ohne Auf- und Zuklappen (YouVersion klappt ein Buch in einer langen Liste auf); Blindtest v2 Platz 1 (4,50),
   Abstimmung 14.12. einig; Bedingung „Eingabefeld“ aus der Variante „Stelle eintippen“ gebaut (`RefParser` versteht Mt, Mk, Lk, Apg, Offb, 1Mo …, mit Test).
 - **Annahmen:** Nutzer kennen die Buchreihenfolge grob. Der Parser versteht deutsche und englische Namen, den Namen in der gewählten App-Sprache (Anfang genügt)
-  und deutsche/englische Kurzformen; eigene Kurzformen der übrigen Sprachen fehlen noch (offen).
+  und deutsche/englische Kurzformen. **Erledigt 17.12.:** In FR/ES/IT/PT/NL/PL genügt der eindeutige Anfang des Buchnamens der gewählten Sprache
+  („Jean 3,16“, „Juan 3:16“, „Giov 3“; ohne Akzente, Groß/Klein egal); mehrdeutige Anfänge („Je“ = Jérémie/Jean) gelten als nicht gefunden (Test).
+  Übliche Kürzel, die kein Namensanfang sind (z. B. italienisch „Gv“), werden noch nicht erkannt (offen).
 - **Alternativen** ![Stelle wählen: Varianten A–F](entwuerfe/v2/bibel-v2-3.jpg)
   - **C Astra Y „Die Stellenwahl“** (4,45) – *besser bei* sehr großer Schrift und den 150 Psalmen (eigenes Zahlenfeld für Kapitel).
   - **E Astra X „Das Doppelregister“** (4,05) – *besser, wenn* Altes und Neues Testament deutlich getrennt sein sollen (Register wie in einer gedruckten Bibel).
   - **D Stelle eintippen** (3,85) – *besser für* geübte Leser, die Stellen aus der Predigt eintippen (Teil davon ist gebaut).
-- **Vorbereitet:** Eingabefeld und „Zuletzt gelesen“ gebaut (`Views/PickerViews.swift`). **Offen:** Umbruch auf eine Spalte bei sehr großer Schrift (Bedingung der
-  Abstimmung, noch nicht gebaut).
+- **Vorbereitet:** Eingabefeld und „Zuletzt gelesen“ gebaut (`Views/PickerViews.swift`). **Erledigt 17.12.:** Bei sehr großer Schrift (Bedienungshilfe-Größen)
+  eine Spalte: erst die Bücher, nach dem Tipp auf ein Buch dessen Kapitel mit „Alle Bücher“ zurück (Bedingung der Abstimmung).
 
 ### 2.4 Menüleiste
 
@@ -245,7 +247,7 @@ Gewählt: **„Kalender je Plan“** (v2-Variante D) mit Karte „Heute lesen“
 
 ### 2.6 Tag geschafft
 
-Foto fehlt (kein Eintrag in `screenshots.txt`).
+Foto fehlt noch; Eintrag `11-tag-geschafft` steht seit 17.12. in `screenshots.txt` (Startargument `-showDayDone YES`).
 
 Gewählt: **„Die fünfte Pfeife“** (Astra-Entwurf X, v2-Variante D): Schlagzeile, wachsende Buchrücken mit Haken, „n von m Tagen gelesen · noch k Tage“, Vers in
 Literata, Serie klein mit „seit dem …“, „Für morgen“, Erinnerung, Notiz freiwillig hinter „Gedanken notieren“, Hauptknopf „Fertig“.
@@ -272,7 +274,8 @@ Abzeichen, Einstellungen, Über die Texte; Satz „Gespeichert nur auf diesem iP
 - **Warum:** behebt die belegte Schwäche des Leitbilds („alte Notizen schwer wiederzufinden“, App-Store-Bewertung) = Vorsprung V3. Blindtest v2 Platz 1 (4,50),
   Abstimmung 14.12. einig. Kein Profilbild, keine Freunde (privat, Apple 4.3).
 - **Annahmen:** Ordnung nach Bibelbuch ist für Bibelleser natürlicher als nach Datum.
-- Auf dem Foto sichtbare Kleinigkeiten (offen): „1 Einträge“ (Einzahl fehlt), gewählter Knopf „Nach Buch“ schwarz statt Indigo (Blindtest verlangt Indigo).
+- Auf dem Foto sichtbare Kleinigkeiten: „1 Einträge“ und gewählter Knopf „Nach Buch“ schwarz statt Indigo. **Erledigt 17.12.:** eigene Einzahl-Texte für 1
+  (Einträge, Tage in Folge, Verse, Treffer, Anliegen, offene Tage; alle 8 Sprachen), gewählte Auswahlknöpfe in Indigo.
 - **Alternativen** ![Ich: Varianten A–F](entwuerfe/v2/bibel-v2-7.jpg)
   - **A Mein Weg** (4,35) – *besser, wenn* Nutzer ihr geistliches Tagebuch nach Zeit lesen wollen (eigenständigster Entwurf).
   - **D Astra X „Das private Archiv“** (4,35) – *besser für* sehr viele Notizen (Archiv mit Rubriken).
@@ -281,7 +284,7 @@ Abzeichen, Einstellungen, Über die Texte; Satz „Gespeichert nur auf diesem iP
 
 ### 2.8 Einstellungen und Sprache
 
-Foto fehlt (kein Eintrag in `screenshots.txt`).
+Foto fehlt noch; Eintrag `12-einstellungen-sprache` steht seit 17.12. in `screenshots.txt` (Startargument `-showSettings YES`).
 
 Gewählt: eigene Seite **Ich → Einstellungen** mit Sprache („Wie das iPhone“ + Deutsch, English, Français, Español, Italiano, Português, Nederlands, Polski; sofort
 wirksam), Übersetzung, Schriftgröße, Erinnerung mit Uhrzeit, Aussehen (System/Hell/Dunkel), Markierungen, Notizen, Notizen ausgeben (Plus); darunter die
@@ -346,14 +349,15 @@ du die Bibel?“, „Wie viel Zeit hast du am Tag?“, „Wann möchtest du lese
 |---|---|---|---|---|
 | Heute | Offenes Tagesblatt | ja | D, C, E (v2-1) | nein |
 | Lesen | Leiste im Text | ja | F, A, E (v2-2) | teilweise (Liste bei großer Schrift) |
-| Stelle wählen | Zwei Spalten + Eingabe | **fehlt** | C, E, D (v2-3) | nein |
+| Stelle wählen | Zwei Spalten + Eingabe | **fehlt** (Eintrag da) | C, E, D (v2-3) | eine Spalte bei sehr großer Schrift |
 | Menüleiste | Lesebändchen, 5 Plätze | ja (in anderen Fotos) | E, B (v2-4); 4 Plätze nur Text | Liste `TabItem` |
 | Pläne | Kalender je Plan | ja | C, E, F (v2-5) | Logik beider Fassungen da |
-| Tag geschafft | Die fünfte Pfeife | **fehlt** | A, F, C (v2-6) | nein |
+| Tag geschafft | Die fünfte Pfeife | **fehlt** (Eintrag da) | A, F, C (v2-6) | nein |
 | Ich | Suchen und nach Buch | ja | A, D, B (v2-7) | Ordnung Buch/Datum/Farbe |
-| Einstellungen/Sprache | eigene Seite unter Ich | **fehlt** | Briefklar-Sprachwahl, Profil-B1 | nein |
+| Einstellungen/Sprache | eigene Seite unter Ich | **fehlt** (Eintrag da) | Briefklar-Sprachwahl, Profil-B1 | nein |
 | Bezahlseite | calm | **fehlt** | timeline, comparison, spotlight (andere Apps) | **ja, eine Zeile** |
 | Fragebogen | Segmente + Zeilen | **fehlt** | bar+tiles, counter (andere Apps) | **ja, eine Zeile** |
 
 Fehlende Fotos: Stelle wählen, Tag geschafft, Einstellungen/Sprache, Bezahlseite, Fragebogen, Lesen dunkel. Nächster Foto-Lauf: `screenshots.yml` auf
-`claude/bibel-lauf`, dazu Einträge für Stellenwahl, Tag geschafft und Einstellungen in `screenshots.txt` ergänzen.
+`claude/bibel-lauf`; die Einträge für Stellenwahl (auch mit größter Schrift), Tag geschafft und Einstellungen stehen seit 17.12. in `screenshots.txt`
+(Startargumente `-showPicker`, `-showDayDone`, `-showSettings`, nur zusammen mit `-seedDemo YES` wirksam, nur Deutsch).

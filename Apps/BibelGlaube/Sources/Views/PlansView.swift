@@ -198,7 +198,7 @@ struct PlansView: View {
                 .font(AppFont.head(19, relativeTo: .title3).weight(.semibold))
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("topic.verses", verses))
+            Text(T(verses == 1 ? "topic.verses1" : "topic.verses", verses))
                 .font(.subheadline)
                 .foregroundStyle(Palette.muted)
             Button { open(plan, day: day) } label: {
@@ -264,8 +264,8 @@ struct PlansView: View {
         let progress = e.progress
         let openDays = progress.behind()
         return VStack(alignment: .leading, spacing: 4) {
-            Text(T("plans.open", plan.title, openDays)).font(.body.weight(.bold)).foregroundStyle(Palette.ink)
-            Text(T("plans.backlog", openDays)).font(.subheadline).foregroundStyle(Palette.ink)
+            Text(T(openDays == 1 ? "plans.open1" : "plans.open", plan.title, openDays)).font(.body.weight(.bold)).foregroundStyle(Palette.ink)
+            Text(T(openDays == 1 ? "plans.backlog1" : "plans.backlog", openDays)).font(.subheadline).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 6)
             HStack(spacing: 8) {
@@ -556,7 +556,7 @@ struct DayDoneView: View {
 
     /// „5 Tage in Folge · seit dem 10. Dezember“ (seit-Datum nur ab 2 Tagen).
     private func streakLine(_ streak: Int) -> String {
-        let base = T("streak.days", streak)
+        let base = T(streak == 1 ? "streak.days1" : "streak.days", streak)
         guard streak > 1,
               let since = Calendar.current.date(byAdding: .day, value: -(streak - 1), to: Calendar.current.startOfDay(for: .now))
         else { return base }

@@ -290,7 +290,8 @@ final class BibleCache: @unchecked Sendable {
 }
 
 /// Liest eine getippte Stelle wie „Joh 3,16“, „Johannes 3“, „John 3:16“, „1. Mose 1“ oder „1 Kor 13“ (Stellenwahl,
-/// Bedingung aus der Design-Abstimmung). Buchnamen: Anfang des deutschen, englischen oder gewählten Namens oder Kürzel.
+/// Bedingung aus der Design-Abstimmung). Buchnamen: Anfang des deutschen, englischen oder gewählten Namens oder Kürzel;
+/// in den übrigen sechs Sprachen auch „Jean 3,16“, „Juan 3:16“ (eindeutiger Anfang des Namens dieser Sprache).
 enum RefParser {
     static func normalize(_ s: String) -> String {
         s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
@@ -332,6 +333,14 @@ enum RefParser {
         let candidates: (BookInfo) -> [String] = { b in [b.german, b.english, b.name, b.code].map(normalize) }
         if let exact = Bible.books.first(where: { candidates($0).contains(key) }) { return exact }
         if let code = abbreviations[key] { return Bible.book(code) }
+        // Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch: Anfang des Buchnamens der
+        // gewählten Sprache („Psau 23“, „Giov 3“), nur wenn er eindeutig ist; mehrdeutig („Jé“) zählt als nicht gefunden.
+        let lang = AppLang.current
+        if lang != "de" && lang != "en" {
+            let local = Bible.books.filter { normalize($0.name).hasPrefix(key) }
+            if local.count == 1 { return local.first }
+            if local.count > 1 { return nil }
+        }
         return Bible.books.first { b in candidates(b).contains { $0.hasPrefix(key) } }
     }
 }

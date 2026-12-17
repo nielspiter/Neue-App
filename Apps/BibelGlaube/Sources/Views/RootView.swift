@@ -130,6 +130,20 @@ struct RootView: View {
     }
 }
 
+/// Nur für automatische Bildschirmfotos: zusätzliche Startargumente wie `-showPicker YES`, `-showDayDone YES`,
+/// `-showSettings YES` wirken nur zusammen mit `-seedDemo YES` und jeweils nur einmal pro App-Start.
+@MainActor
+enum ShotArgs {
+    private static var used: Set<String> = []
+
+    static func once(_ key: String) -> Bool {
+        let d = UserDefaults.standard
+        guard d.bool(forKey: "seedDemo"), d.bool(forKey: key), !used.contains(key) else { return false }
+        used.insert(key)
+        return true
+    }
+}
+
 /// Lesebändchen: Band mit Kerbe unten (wie `clip-path: polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)`).
 struct Ribbon: Shape {
     func path(in rect: CGRect) -> Path {

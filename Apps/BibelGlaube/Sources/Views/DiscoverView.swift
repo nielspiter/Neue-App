@@ -59,7 +59,7 @@ struct TopicList: View {
             VStack(spacing: 0) {
                 ForEach(VerseTopic.all) { topic in
                     NavigationLink { TopicDetail(topic: topic) } label: {
-                        LineRow(symbol: topic.symbol, title: topic.title, value: T("topic.verses", topic.refs.count))
+                        LineRow(symbol: topic.symbol, title: topic.title, value: T(topic.refs.count == 1 ? "topic.verses1" : "topic.verses", topic.refs.count))
                     }
                     .buttonStyle(.plain)
                     .hairlineBelow()

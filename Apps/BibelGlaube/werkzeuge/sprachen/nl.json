@@ -301,5 +301,13 @@
  "done.left1": "Nog %d dag",
  "done.forTomorrow": "Voor morgen",
  "done.since": "sinds %@",
- "done.addThought": "Een gedachte noteren"
+ "done.addThought": "Een gedachte noteren",
+ "me.entries1": "%d item",
+ "streak.days1": "%d dag op rij",
+ "topic.verses1": "%d vers",
+ "search.count1": "%d resultaat",
+ "today.prayerList1": "Gebedslijst · %d punt",
+ "plans.backlog1": "Geen druk: verschuiven zet het plan %d dag later, of je leest de open dag alsnog.",
+ "plans.open1": "%1$@ · %2$d dag open",
+ "picker.allBooks": "Alle boeken"
 }

@@ -200,6 +200,7 @@
 "plans.len.long" = "Langer";
 "done.stamp" = "Gelezen";
 "picker.goto" = "Typ een tekst, bijv. Johannes 3:16";
+"picker.allBooks" = "Alle boeken";
 "picker.notFound" = "Tekst niet gevonden. Voorbeeld: Psalmen 23 of Romeinen 8:28";
 "done.read" = "Dag %1$d van %2$d gelezen";
 "done.keep" = "Iets wat je wilt bewaren? (optioneel)";
@@ -233,6 +234,13 @@
 "done.forTomorrow" = "Voor morgen";
 "done.since" = "sinds %@";
 "done.addThought" = "Een gedachte noteren";
+"me.entries1" = "%d item";
+"streak.days1" = "%d dag op rij";
+"topic.verses1" = "%d vers";
+"search.count1" = "%d resultaat";
+"today.prayerList1" = "Gebedslijst · %d punt";
+"plans.open1" = "%1$@ · %2$d dag open";
+"plans.backlog1" = "Geen druk: verschuiven zet het plan %d dag later, of je leest de open dag alsnog.";
 "demo.note" = "God heeft niet gezonden om te oordelen. Dat wil ik onthouden.";
 "demo.prayer" = "Voor mama: herstel";
 "book.GEN" = "Genesis";

@@ -301,5 +301,13 @@
  "done.left1": "Został %d dzień",
  "done.forTomorrow": "Na jutro",
  "done.since": "od %@",
- "done.addThought": "Zapisz myśl"
+ "done.addThought": "Zapisz myśl",
+ "me.entries1": "%d wpis",
+ "streak.days1": "%d dzień z rzędu",
+ "topic.verses1": "%d werset",
+ "search.count1": "%d wynik",
+ "today.prayerList1": "Lista modlitw · %d intencja",
+ "plans.backlog1": "Bez presji: przesunięcie odsunie plan o %d dzień. Możesz też nadrobić zaległy dzień.",
+ "plans.open1": "%1$@ · %2$d zaległy dzień",
+ "picker.allBooks": "Wszystkie księgi"
 }

@@ -42,6 +42,10 @@ struct TodayView: View {
         .fullScreenCover(item: $finished) { done in
             DayDoneView(planID: done.planID, day: done.day) { finished = nil }
         }
+        .onAppear {
+            // Bildschirmfoto „Tag geschafft“ (`-seedDemo YES -showDayDone YES`): Tag 4 des Psalmen-Plans aus den Beispieldaten.
+            if ShotArgs.once("showDayDone") { finished = ReaderView.FinishedDay(planID: "psalmen30", day: 3) }
+        }
     }
 
     // MARK: Kopf mit großer Tageszahl
@@ -66,7 +70,7 @@ struct TodayView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             // Serie leise: nur Text, keine Flamme als Druckmittel.
             if streak > 0 {
-                Text(T("streak.days", streak))
+                Text(T(streak == 1 ? "streak.days1" : "streak.days", streak))
                     .font(.subheadline)
                     .foregroundStyle(Palette.muted)
                     .multilineTextAlignment(.trailing)
@@ -199,7 +203,7 @@ struct TodayView: View {
                         .strikethrough(done)
                         .foregroundStyle(done ? Palette.muted : Palette.ink)
                     Spacer(minLength: 8)
-                    Text(done ? T("week.read") : T("topic.verses", verses))
+                    Text(done ? T("week.read") : T(verses == 1 ? "topic.verses1" : "topic.verses", verses))
                         .font(.footnote)
                         .foregroundStyle(Palette.muted)
                 }
@@ -230,7 +234,7 @@ struct TodayView: View {
 
     private var prayerRow: some View {
         Button { nav.go("discover") } label: {
-            LineRow(symbol: "heart", title: T("today.prayerList", openPrayers.count))
+            LineRow(symbol: "heart", title: T(openPrayers.count == 1 ? "today.prayerList1" : "today.prayerList", openPrayers.count))
         }
         .buttonStyle(.plain)
         .hairlineBelow()

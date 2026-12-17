@@ -170,6 +170,10 @@ final class BibelGlaubeTests: XCTestCase {
 
 final class RefParserTests: XCTestCase {
     func testTypedReferences() {
+        let d = UserDefaults.standard
+        let before = d.string(forKey: AppLang.key)
+        defer { d.set(before, forKey: AppLang.key) }
+        d.set("de", forKey: AppLang.key)
         XCTAssertEqual(RefParser.parse("Joh 3,16")?.chapter, ChapterRef(book: "JHN", chapter: 3))
         XCTAssertEqual(RefParser.parse("Joh 3,16")?.verse, 16)
         XCTAssertEqual(RefParser.parse("John 3:16")?.chapter, ChapterRef(book: "JHN", chapter: 3))
@@ -181,5 +185,23 @@ final class RefParserTests: XCTestCase {
         XCTAssertEqual(RefParser.parse("1 Joh 4")?.chapter, ChapterRef(book: "1JN", chapter: 4))
         XCTAssertNil(RefParser.parse("Joh 22"))
         XCTAssertNil(RefParser.parse("xyz 1"))
+    }
+
+    /// Kurzformen in den übrigen Sprachen: Name oder eindeutiger Anfang des Namens der gewählten Sprache.
+    func testTypedReferencesOtherLanguages() {
+        let d = UserDefaults.standard
+        let before = d.string(forKey: AppLang.key)
+        defer { d.set(before, forKey: AppLang.key) }
+        d.set("fr", forKey: AppLang.key)
+        XCTAssertEqual(RefParser.parse("Jean 3,16")?.chapter, ChapterRef(book: "JHN", chapter: 3))
+        XCTAssertEqual(RefParser.parse("Jean 3,16")?.verse, 16)
+        XCTAssertEqual(RefParser.parse("psau 23")?.chapter, ChapterRef(book: "PSA", chapter: 23))
+        XCTAssertNil(RefParser.parse("Je 3"), "mehrdeutig: Jérémie / Jean")
+        XCTAssertEqual(RefParser.parse("John 3:16")?.chapter, ChapterRef(book: "JHN", chapter: 3))
+        d.set("es", forKey: AppLang.key)
+        XCTAssertEqual(RefParser.parse("Juan 3:16")?.chapter, ChapterRef(book: "JHN", chapter: 3))
+        XCTAssertEqual(RefParser.parse("Sal 23")?.chapter, ChapterRef(book: "PSA", chapter: 23))
+        d.set("it", forKey: AppLang.key)
+        XCTAssertEqual(RefParser.parse("Giov 3")?.chapter, ChapterRef(book: "JHN", chapter: 3))
     }
 }

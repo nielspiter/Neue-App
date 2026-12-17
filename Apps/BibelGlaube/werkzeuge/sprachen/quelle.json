@@ -1010,6 +1010,11 @@
   "en": "Type a passage, e.g. John 3:16"
  },
  {
+  "key": "picker.allBooks",
+  "de": "Alle Bücher",
+  "en": "All books"
+ },
+ {
   "key": "picker.notFound",
   "de": "Diese Stelle gibt es nicht. Beispiel: Psalm 23 oder Röm 8,28",
   "en": "Passage not found. Example: Psalm 23 or Rom 8:28"
@@ -1173,6 +1178,41 @@
   "key": "done.addThought",
   "de": "Gedanken notieren",
   "en": "Write down a thought"
+ },
+ {
+  "key": "me.entries1",
+  "de": "%d Eintrag",
+  "en": "%d entry"
+ },
+ {
+  "key": "streak.days1",
+  "de": "%d Tag in Folge",
+  "en": "%d day in a row"
+ },
+ {
+  "key": "topic.verses1",
+  "de": "%d Vers",
+  "en": "%d verse"
+ },
+ {
+  "key": "search.count1",
+  "de": "%d Treffer",
+  "en": "%d result"
+ },
+ {
+  "key": "today.prayerList1",
+  "de": "Gebetsliste · %d Anliegen",
+  "en": "Prayer list · %d request"
+ },
+ {
+  "key": "plans.open1",
+  "de": "%1$@ · %2$d Tag offen",
+  "en": "%1$@ · %2$d day open"
+ },
+ {
+  "key": "plans.backlog1",
+  "de": "Kein Druck: Verschieben rückt den Plan um %d Tag nach hinten, oder du liest den offenen Tag nach.",
+  "en": "No pressure: moving the plan pushes it back by %d day, or you can read the open day."
  },
  {
   "key": "demo.note",

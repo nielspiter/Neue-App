@@ -13,6 +13,7 @@ struct ProfileView: View {
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
     @State private var query = ""
     @State private var grouping: Grouping = .book
+    @State private var showSettings = false
 
     enum Grouping: Hashable { case book, date, color }
 
@@ -52,8 +53,10 @@ struct ProfileView: View {
             .scrollDismissesKeyboard(.interactively)
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $showSettings) { SettingsPage() }
         }
         .tint(Palette.accent)
+        .onAppear { if ShotArgs.once("showSettings") { showSettings = true } }
     }
 
     // MARK: Suche
@@ -99,7 +102,7 @@ struct ProfileView: View {
         if hits.isEmpty {
             Text(T("search.none")).font(AppFont.text(17)).foregroundStyle(Palette.muted).padding(.vertical, 14)
         } else {
-            SectionLabel(T("search.count", hits.count)).padding(.top, 14).padding(.bottom, 4)
+            SectionLabel(T(hits.count == 1 ? "search.count1" : "search.count", hits.count)).padding(.top, 14).padding(.bottom, 4)
             ForEach(hits) { m in entryButton(m) }
         }
     }
@@ -144,7 +147,7 @@ struct ProfileView: View {
                         ForEach(colors, id: \.self) { i in ColorDot(index: i) }
                     }
                     .accessibilityHidden(true)
-                    Text(T("me.entries", items.count)).font(.subheadline).foregroundStyle(Palette.muted).lineLimit(1)
+                    Text(T(items.count == 1 ? "me.entries1" : "me.entries", items.count)).font(.subheadline).foregroundStyle(Palette.muted).lineLimit(1)
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                         .accessibilityHidden(true)
                 }
@@ -171,7 +174,7 @@ struct ProfileView: View {
                             .font(AppFont.text(16).weight(.semibold))
                             .foregroundStyle(Palette.ink)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(T("me.entries", count)).font(.subheadline).foregroundStyle(Palette.muted)
+                        Text(T(count == 1 ? "me.entries1" : "me.entries", count)).font(.subheadline).foregroundStyle(Palette.muted)
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                             .accessibilityHidden(true)
                     }

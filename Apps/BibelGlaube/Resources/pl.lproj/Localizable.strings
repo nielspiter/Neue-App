@@ -200,6 +200,7 @@
 "plans.len.long" = "Dłuższe";
 "done.stamp" = "Przeczytane";
 "picker.goto" = "Wpisz fragment, np. Jana 3,16";
+"picker.allBooks" = "Wszystkie księgi";
 "picker.notFound" = "Nie znaleziono fragmentu. Przykład: Psalm 23 lub Rzymian 8,28";
 "done.read" = "Dzień %1$d z %2$d przeczytany";
 "done.keep" = "Coś, co chcesz zachować? (opcjonalnie)";
@@ -233,6 +234,13 @@
 "done.forTomorrow" = "Na jutro";
 "done.since" = "od %@";
 "done.addThought" = "Zapisz myśl";
+"me.entries1" = "%d wpis";
+"streak.days1" = "%d dzień z rzędu";
+"topic.verses1" = "%d werset";
+"search.count1" = "%d wynik";
+"today.prayerList1" = "Lista modlitw · %d intencja";
+"plans.open1" = "%1$@ · %2$d zaległy dzień";
+"plans.backlog1" = "Bez presji: przesunięcie odsunie plan o %d dzień. Możesz też nadrobić zaległy dzień.";
 "demo.note" = "Bóg nie posłał, by sądzić. Chcę to zapamiętać.";
 "demo.prayer" = "Za mamę: powrót do zdrowia";
 "book.GEN" = "Rodzaju";

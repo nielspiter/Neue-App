@@ -60,5 +60,7 @@ enum Achievements {
         badges.evaluate("streak_7", when: Streaks.compute(dates: days.map(\.day)).current >= 7)
         badges.evaluate("first_plan", when: plans.contains { $0.finishedAt != nil })
         badges.evaluate("notes_10", when: marks.filter(\.hasNote).count >= 10)
+        // Bildschirmfotos (`-seedDemo YES`): Abzeichen still freischalten, ohne Banner über der Tageszahl.
+        if UserDefaults.standard.bool(forKey: "seedDemo") { badges.justUnlocked = nil }
     }
 }
