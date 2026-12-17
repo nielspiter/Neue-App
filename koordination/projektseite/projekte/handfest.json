@@ -1,972 +1,984 @@
 {
- "name": "Metriva (Angebote & E-Rechnung)",
- "kurz": "Handfest: Angebote und Rechnungen auf dem iPhone schreiben, mit E-Rechnung (XRechnung) und Positionen aus einem Foto; für Handwerker und Kleinbetriebe. In 8 Sprachen.",
- "leitbild": "Invoice Simple (Abgleich sevdesk, Invoice2go)",
- "leitbild_info": {
-  "apple_login": false,
-  "icloud": false,
-  "web": true,
-  "weitere_geraete": true,
-  "quellen": [
-   "https://invoicesimple.com/features/access-securely-device-anywhere"
+  "name": "Metriva (Angebote & E-Rechnung)",
+  "kurz": "Handfest: Angebote und Rechnungen auf dem iPhone schreiben, mit E-Rechnung (XRechnung) und Positionen aus einem Foto; für Handwerker und Kleinbetriebe. In 8 Sprachen.",
+  "leitbild": "Invoice Simple (Abgleich sevdesk, Invoice2go)",
+  "leitbild_info": {
+    "apple_login": false,
+    "icloud": false,
+    "web": true,
+    "weitere_geraete": true,
+    "quellen": [
+      "https://invoicesimple.com/features/access-securely-device-anywhere"
+    ],
+    "folge": "2. Schritt im Soll: Webversion + Anmeldung mit Apple-ID + Abgleich über die iCloud des Nutzers",
+    "stand": "2026-12-14"
+  },
+  "zustaendig": "Konto 1 (Besitzer seit 16.12.)",
+  "ampel": "gruen",
+  "fortschritt": 88,
+  "stand": "Testversion 1.0.0 (15) auf TestFlight: E-Rechnung (geprüft), Mail-Versand, Zahlcode, Kontakte, Fälligkeits-Mitteilung, CSV für den Steuerberater, Storno, Barrierefreiheit; 8 Sprachen, 54 Tests grün.",
+  "stand_datum": "2026-12-17",
+  "soll_ist": "Kernfunktionen K1–K9 gebaut und getestet; es fehlen Fotos/Unterschrift im Dokument, Logo im PDF, Erinnerung.",
+  "naechstes": "Store-Texte (8 Sprachen, Entwurf fertig) gegenlesen lassen, neue Bildschirmfotos, XRechnung-Prüfung mit KoSIT-Prüfer.",
+  "niels_muss": "Wenn Sie mögen: Testversion 1.0.0 (12) in TestFlight ausprobieren (10 Abläufe stehen im Soll). Vor dem Einreichen: App in App Store Connect anlegen, Name/Anschrift in der Datenschutzseite, Markenprüfung „Metriva“, OpenAI-Guthaben für Astra.",
+  "meilensteine": [
+    {
+      "titel": "Leitbild und Soll",
+      "soll": "Invoice Simple erforscht, Soll",
+      "ist": "fertig",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": ""
+    },
+    {
+      "titel": "Entwurfsseite Platz 1–4",
+      "soll": "je Bildschirm 4 Entwürfe",
+      "ist": "fertig",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
+    },
+    {
+      "titel": "Bau erste Fassung mit 8 Sprachen",
+      "soll": "alle Kernfunktionen, Sprachauswahl",
+      "ist": "fertig, gegengelesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": ""
+    },
+    {
+      "titel": "Prüflauf bestanden",
+      "soll": "Bau und Tests grün",
+      "ist": "grün",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": ""
+    },
+    {
+      "titel": "Testversion auf Ihrem iPhone",
+      "soll": "TestFlight",
+      "ist": "zu TestFlight hochgeladen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "niels": "Ausprobieren und Rückmeldung"
+    },
+    {
+      "titel": "Rückmeldung eingearbeitet",
+      "soll": "",
+      "ist": "",
+      "status": "offen",
+      "datum": "2026-12-22",
+      "schaetzung": true,
+      "niels": ""
+    },
+    {
+      "titel": "Einreichen bei Apple",
+      "soll": "nach Messlatte und Ihrem Ja",
+      "ist": "",
+      "status": "offen",
+      "datum": "2027-01-12",
+      "schaetzung": true,
+      "niels": "Ja zum Einreichen"
+    },
+    {
+      "titel": "Veröffentlichung im App Store",
+      "soll": "Endziel",
+      "ist": "",
+      "status": "offen",
+      "datum": "2027-01-19",
+      "schaetzung": true,
+      "niels": ""
+    }
   ],
-  "folge": "2. Schritt im Soll: Webversion + Anmeldung mit Apple-ID + Abgleich über die iCloud des Nutzers",
-  "stand": "2026-12-14"
- },
- "zustaendig": "Konto 1 (Besitzer seit 16.12.)",
- "ampel": "gruen",
- "fortschritt": 88,
- "stand": "Testversion 1.0.0 (10) auf TestFlight: E-Rechnung (geprüft), Mail-Versand, Zahlcode, Kontakte, Fälligkeits-Mitteilung, CSV für den Steuerberater, Storno; 8 Sprachen, 47 Tests grün.",
- "stand_datum": "2026-12-17",
- "soll_ist": "Kernfunktionen K1–K9 gebaut und getestet; es fehlen Fotos/Unterschrift im Dokument, Logo im PDF, Erinnerung.",
- "naechstes": "Store-Texte (8 Sprachen, Entwurf fertig) gegenlesen lassen, neue Bildschirmfotos, XRechnung-Prüfung mit KoSIT-Prüfer.",
- "niels_muss": "Wenn Sie mögen: Testversion 1.0.0 (12) in TestFlight ausprobieren (10 Abläufe stehen im Soll). Vor dem Einreichen: App in App Store Connect anlegen, Name/Anschrift in der Datenschutzseite, Markenprüfung „Metriva“, OpenAI-Guthaben für Astra.",
- "meilensteine": [
-  {
-   "titel": "Leitbild und Soll",
-   "soll": "Invoice Simple erforscht, Soll",
-   "ist": "fertig",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": ""
-  },
-  {
-   "titel": "Entwurfsseite Platz 1–4",
-   "soll": "je Bildschirm 4 Entwürfe",
-   "ist": "fertig",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": "Auswahl je Bildschirm (wenn Sie mögen)"
-  },
-  {
-   "titel": "Bau erste Fassung mit 8 Sprachen",
-   "soll": "alle Kernfunktionen, Sprachauswahl",
-   "ist": "fertig, gegengelesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": ""
-  },
-  {
-   "titel": "Prüflauf bestanden",
-   "soll": "Bau und Tests grün",
-   "ist": "grün",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": ""
-  },
-  {
-   "titel": "Testversion auf Ihrem iPhone",
-   "soll": "TestFlight",
-   "ist": "zu TestFlight hochgeladen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "niels": "Ausprobieren und Rückmeldung"
-  },
-  {
-   "titel": "Rückmeldung eingearbeitet",
-   "soll": "",
-   "ist": "",
-   "status": "offen",
-   "datum": "2026-12-22",
-   "schaetzung": true,
-   "niels": ""
-  },
-  {
-   "titel": "Einreichen bei Apple",
-   "soll": "nach Messlatte und Ihrem Ja",
-   "ist": "",
-   "status": "offen",
-   "datum": "2027-01-12",
-   "schaetzung": true,
-   "niels": "Ja zum Einreichen"
-  },
-  {
-   "titel": "Veröffentlichung im App Store",
-   "soll": "Endziel",
-   "ist": "",
-   "status": "offen",
-   "datum": "2027-01-19",
-   "schaetzung": true,
-   "niels": ""
-  }
- ],
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte lesen, Branchenführer bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Invoice Simple (4,9 Sterne, ca. 123.000 Bewertungen), Abgleich sevdesk und Invoice2go.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "App Store hier gesperrt; Beschreibung und Preise aus Suchauszügen.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Abläufe Angebot → Rechnung, Zahlungen, Teilen in LEITBILD.md.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Gelobt: schnell, einfach; beklagt: Preis, Abo.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos suchen, Auftrag an den Video-Chat",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Video-Auftrag eingetragen.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/auftraege.md",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 5.95,
-   "phase": "Leitbild",
-   "titel": "Variante C: 75 Videos auswerten (45 Invoice Simple, 15 sevdesk, 15 Invoice2go) – Video-Chat",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen",
-   "status": "wartet",
-   "datum": "2026-12-14",
-   "ergebnis": "Wartet auf den Video-Chat; Bau läuft mit Leitbild aus Texten weiter.",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers mit Quellen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Funktionsliste in LEITBILD.md.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe, Bezahlseite beschreiben",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Leiste Rechnungen · Angebote · + Neu · Kunden · Mehr.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 8.5,
-   "phase": "Leitbild",
-   "titel": "Bildschirm-Katalog der drei Marktführer aus den Videos",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept mit eigenem Nutzen (E-Rechnung, Aus Foto, Abschlag)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Kernfunktionen K1–K9, Sprachen, 2. Schritt Webversion + iCloud.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/SOLL.md",
-   "stunden": 2,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Kern-Leiste .dock mit Plus in der Mitte.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/SOLL.md",
-   "stunden": 0.5,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "7 Bildschirme.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/auswahl.html",
-   "stunden": 3,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "7 Bildschirme, unabhängig.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/auswahl.html",
-   "stunden": 3,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4, Entwurfsseite veröffentlichen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Entwurfsseite steht (Konto 2).",
-   "link": "https://claude.ai/artifact/3QgzBoV8aDph2KFRJavBgA",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 13.1,
-   "phase": "Entwürfe",
-   "titel": "Entwurfs-Frage nach Nachtrag 15:40/16:30: 5 eigene Grundstile (Stilregister, Gegenprobe) + 5 Varianten je Bildschirm",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Empfehlung „Zollstock“ (Schwarz/Gelb wie der Meterstab); Gegenprobe bestanden, 1 Stil ersetzt.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/auswahl.html",
-   "stunden": 3,
-   "stunden_ist": 3
-  },
-  {
-   "nr": 13.2,
-   "phase": "Bau",
-   "titel": "Empfohlenes Grunddesign in der App umsetzen (Farben, Ecken, Symbol)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "App im Stil Zollstock: schwarze Knöpfe mit gelber Schrift (dunkel: gelb/schwarz), neues Symbol.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/Recipe.swift",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 13.3,
-   "phase": "Bau",
-   "titel": "Eigene Schriften des gewählten Stils in die App einbinden",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1.5
-  },
-  {
-   "nr": 13.4,
-   "phase": "Entwürfe",
-   "titel": "Nachbesserung bei 30/45/75 Videos: Funktionen, Bedienwege, Designvorlagen, Platz 1 erneut prüfen (Claude + Astra, bis 3 Runden)",
-   "status": "laeuft",
-   "datum": "2026-12-16",
-   "ergebnis": "Bei 46 Videos: 9 von 10 Verbesserungen gebaut und geprüft (offen ZUGFeRD); Astra-Gegenprüfung nachholen (Guthaben).",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/nachbesserung-46-videos.md",
-   "stunden": 4
-  },
-  {
-   "nr": 13.5,
-   "phase": "Marke",
-   "titel": "Internationaler Name: je ≥ 8 Vorschläge Claude und Astra, Prüfung Marken/App Store/Domains/8 Sprachen, gemeinsame Wahl",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Gewählt: Metriva (höchster Schnitt beider blinder Bewertungen: Claude-Prüfer 18, Astra 20). Ersatz: Ofero/Duonota. Markenprüfung vor Veröffentlichung (Hürde).",
-   "link": "",
-   "stunden": 4,
-   "stunden_ist": 3
-  },
-  {
-   "nr": 13.6,
-   "phase": "Marke",
-   "titel": "Markenidee und Logo: je ≥ 3 Symbole Claude und Astra, gemeinsame Wahl, in App-Symbol umsetzen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Annahme: gebaut mit den Empfehlungen der neuen Entwurfsseite; Sie können jederzeit anders wählen.",
-   "link": "",
-   "stunden": 0.2,
-   "stunden_ist": 0.1
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan, Rezept",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Umbau von Handfest, Speicher nur auf dem Gerät.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/UEBERGABE.md",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite (Rechnungsliste)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Liste mit Filter und Summe offen.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/Views/Billing/InvoiceListView.swift",
-   "stunden": 3,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf: Rechnung/Angebot schreiben, Senden mit Prüfliste, PDF + XRechnung",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Formular, Umwandeln, Abschlag 30 %, Senden mit XRechnung.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/Views/Billing/DocumentEditorView.swift",
-   "stunden": 8,
-   "stunden_ist": 6
-  },
-  {
-   "nr": 17.1,
-   "phase": "Bau",
-   "titel": "Aus Foto: KI schlägt Positionen vor",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Vorschläge einzeln übernehmen.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/Views/Billing/PhotoSuggestionView.swift",
-   "stunden": 2,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 17.2,
-   "phase": "Bau",
-   "titel": "Fotos und Unterschrift im Dokument, Logo im PDF, Erinnerung bei Überfälligkeit",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Logo im PDF, bis 6 Fotos und Unterschrift als PDF-Anhang; Zahlungserinnerung bei Überfälligkeit.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/Views/Billing/AttachmentsSection.swift",
-   "stunden": 4,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Kunden, Mehr (Firma, Steuer, Bank, Artikel, Übersicht)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/Views/Billing/MoreView.swift",
-   "stunden": 4,
-   "stunden_ist": 3
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite, 3 Dokumente gratis",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/Recipe.swift",
-   "stunden": 1,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 19.5,
-   "phase": "Design",
-   "titel": "Design-Abstimmung mit Astra (Aufbau-Abstand, kein KI-Look, bis 3 Runden)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Einigung nach Runde 2: Astra stimmt allen 7 Bildschirmen zu (vorab freigegeben). Offene Ablauf-Punkte als eigene Aufgaben.",
-   "link": "",
-   "stunden": 4,
-   "stunden_ist": 4
-  },
-  {
-   "nr": 19.6,
-   "phase": "Design",
-   "titel": "Kein KI-Look in der App umsetzen (Plus-Blatt, Mehr, Start, Senden)",
-   "status": "in Arbeit",
-   "datum": "2026-12-15",
-   "ergebnis": "Start, Plus-Blatt, Angebote, Mehr, Senden und Rechnung-Formular umgestaltet; Prüflauf grün, in Testversion 1.0.0 (2).",
-   "link": "",
-   "stunden": 5
-  },
-  {
-   "nr": 19.7,
-   "phase": "Marke",
-   "titel": "Internationaler Name + Logo mit Astra (ersetzt „Handfest“)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Gewählt: Metriva (höchster Schnitt beider blinder Bewertungen: Claude-Prüfer 18, Astra 20). Ersatz: Ofero/Duonota. Markenprüfung vor Veröffentlichung (Hürde).",
-   "link": "",
-   "stunden": 3,
-   "stunden_ist": 3
-  },
-  {
-   "nr": 19.8,
-   "phase": "Bau",
-   "titel": "Abläufe nach Astra: E-Rechnung nicht still durch PDF ersetzen, kein doppeltes Umwandeln, Schlussrechnung mit Abschlägen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Gebaut mit Tests; Prüflauf läuft.",
-   "link": "",
-   "stunden": 2,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 19.9,
-   "phase": "Bau",
-   "titel": "Ausgestellte Rechnungen festschreiben (spätere Firmenänderung ändert alte Rechnung nicht); Zustandsregeln für Erinnern",
-   "status": "offen",
-   "datum": "2026-12-15",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 3
-  },
-  {
-   "nr": 19.95,
-   "phase": "Design",
-   "titel": "Design nach Projektstandard 23:25 (leicht, weiß, feine Karten, SF Pro, Akzent Limette) – Claude + Astra",
-   "status": "in Arbeit",
-   "datum": "2026-12-15",
-   "ergebnis": "Akzent Limette reserviert; Umbau beginnt.",
-   "link": "",
-   "stunden": 6
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in DE, EN, FR, ES, IT, PT, NL, PL",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "422 Texte je Sprache.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Resources",
-   "stunden": 4,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 20.1,
-   "phase": "Bau",
-   "titel": "Sprachauswahl in der App (Mehr → Sprache), sofort wirksam",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Wie das iPhone + 8 Sprachen.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/L10n.swift",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 21,
-   "phase": "Bau",
-   "titel": "Übersetzungen von zweitem Modell gegenlesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Opus las gegen: 107 Korrekturen, Statuswörter geschlechtsneutral.",
-   "link": "",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Kern-Import 0, Wächter 0 echte Treffer, Texte OK.",
-   "link": "",
-   "stunden": 0.5,
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Bau und 33 Tests grün, erstmals kompiliert.",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49290618910",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 23.1,
-   "phase": "Test",
-   "titel": "Prüflauf und TestFlight für Fassung 1.0.0 (2)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Prüflauf grün (Konto 2), Testversion 1.0.0 (2) hochgeladen.",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49364250034",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Hochgeladen; Apple verarbeitet sie, danach in TestFlight auf Ihrem iPhone.",
-   "link": "https://github.com/nielspiter/Neue-App/actions/runs/49292610365",
-   "stunden": 1,
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten",
-   "status": "wartet",
-   "datum": "2026-12-18",
-   "ergebnis": "Wartet auf Ihre Rückmeldung (Video oder Stichworte).",
-   "link": "",
-   "stunden": 6
-  },
-  {
-   "nr": 25.1,
-   "phase": "Test",
-   "titel": "XRechnung mit dem offiziellen Prüfprogramm (KoSIT) prüfen",
-   "status": "erledigt",
-   "datum": "2026-12-16",
-   "ergebnis": "Mit Mustang 2.27 (gleiche Regeln wie KoSIT) geprüft, BR-CO-26 behoben, alle gültig.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/ergebnisse/xrechnung/PRUEFUNG.md",
-   "stunden": 2,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos, Datenschutzangaben in 8 Sprachen",
-   "status": "laeuft",
-   "datum": "2026-12-17",
-   "ergebnis": "Store-Texte 8 Sprachen gegengelesen, Fotos DE (16) + 7 Sprachen (21), Datenblatt und Datenschutzseite fertig; offen: Beispieldaten je Sprache, Eintrag in App Store Connect.",
-   "link": "",
-   "stunden": 6
-  },
-  {
-   "nr": 26.5,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe-Sperre prüfen: Variante C ausgewertet, Bildschirm-Katalog fertig, Design/Name/Logo mit Astra abgestimmt",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "laeuft",
-   "datum": "2026-12-17",
-   "ergebnis": "Bestandsaufnahme: ca. 65 Punkte; Soll-Pflichtpunkte und Freigabetest angelegt; offen: iPhone-Freigabetest, Testkauf, Vergleich.",
-   "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/FREIGABE.md",
-   "stunden": 1
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "2027-01-12",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "2027-01-19",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 0.5
-  },
-  {
-   "nr": 30,
-   "phase": "2. Schritt",
-   "titel": "Webversion + Anmeldung mit Apple-ID + Abgleich über Ihre iCloud",
-   "status": "offen",
-   "datum": "2027-02-15",
-   "ergebnis": "Wie beim Branchenführer: Zugriff von Handy, Tablet und Computer.",
-   "link": "",
-   "stunden": 30
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Testversion 1.0.0 (14) auf TestFlight",
-   "art": "Testversion",
-   "version": "1.0.0 (14)",
-   "datum": "2026-12-17",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/50037688004",
-   "beschreibung": "Bessere Bedienbarkeit (große Schrift, Sprachausgabe), Datenblatt-Tests; 49 Tests grün."
-  },
-  {
-   "titel": "Testversion 1.0.0 (12) auf TestFlight",
-   "art": "Testversion",
-   "version": "1.0.0 (12)",
-   "datum": "2026-12-17",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/50015981541",
-   "beschreibung": "Sicherheitshinweis bei „Aus Foto“; 47 Tests grün."
-  },
-  {
-   "titel": "Freigabe-Bestandsaufnahme nach Messlatte",
-   "art": "Bericht",
-   "version": "1",
-   "datum": "2026-12-17",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/FREIGABE.md",
-   "repo_pfad": "Apps/Handfest/FREIGABE.md",
-   "zweig": "claude/handfest-erechnung",
-   "beschreibung": "Einreichbar: noch nein (ca. 65 von 85 nötigen Punkten); was fehlt und wer es erledigt."
-  },
-  {
-   "titel": "Store-Fotos in 7 weiteren Sprachen (21 Stück)",
-   "art": "Bildschirme",
-   "version": "v2",
-   "datum": "2026-12-17",
-   "url": "https://github.com/nielspiter/Neue-App/tree/claude/handfest-erechnung/docs/screenshots",
-   "repo_pfad": "docs/screenshots/Handfest-12-*.jpg",
-   "zweig": "claude/handfest-erechnung",
-   "beschreibung": "Rechnungsliste, Rechnung schreiben, Senden in EN, FR, ES, IT, PT, NL, PL."
-  },
-  {
-   "titel": "Testversion 1.0.0 (11) auf TestFlight",
-   "art": "Testversion",
-   "version": "1.0.0 (11)",
-   "datum": "2026-12-17",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49963356309",
-   "beschreibung": "Neu: Abschlag frei wählbar (10–50 %)."
-  },
-  {
-   "titel": "Testversion 1.0.0 (10) auf TestFlight",
-   "art": "Testversion",
-   "version": "1.0.0 (10)",
-   "datum": "2026-12-17",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49954844478",
-   "beschreibung": "Neu: Rechnung stornieren (Stornorechnung, E-Rechnung geprüft und gültig)."
-  },
-  {
-   "titel": "Testversion 1.0.0 (9) auf TestFlight",
-   "art": "Testversion",
-   "version": "1.0.0 (9)",
-   "datum": "2026-12-17",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49927210313",
-   "beschreibung": "Neu: Rechnungen eines Jahres als Tabelle (CSV) für den Steuerberater."
-  },
-  {
-   "titel": "Testversion 1.0.0 (8) auf TestFlight",
-   "art": "Testversion",
-   "version": "1.0.0 (8)",
-   "datum": "2026-12-16",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49916261209",
-   "beschreibung": "Neu: Mitteilung am Fälligkeitstag (in „Mehr“ einschaltbar)."
-  },
-  {
-   "titel": "Testversion 1.0.0 (7) auf TestFlight",
-   "art": "Testversion",
-   "version": "1.0.0 (7)",
-   "datum": "2026-12-16",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49903783391",
-   "beschreibung": "Neu: Zahlcode zum Scannen auf der Rechnung, Kunden aus den Kontakten übernehmen."
-  },
-  {
-   "titel": "Testversion 1.0.0 (6) auf TestFlight",
-   "art": "Testversion",
-   "version": "1.0.0 (6)",
-   "datum": "2026-12-16",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49890283238",
-   "beschreibung": "Neu: Rechnung direkt per E-Mail senden (Kundenadresse vorbelegt, danach automatisch „gesendet“)."
-  },
-  {
-   "titel": "Testversion 1.0.0 (5) auf TestFlight",
-   "art": "Testversion",
-   "version": "1.0.0 (5)",
-   "datum": "2026-12-16",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49878745132",
-   "beschreibung": "Bezahlt mit einem Tipp, XRechnung je Kunde, Rechnungsnummern nie doppelt; 43 Tests grün."
-  },
-  {
-   "titel": "Abgleich mit 46 Videos der Marktführer",
-   "art": "Analyse",
-   "version": "1",
-   "datum": "2026-12-16",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/nachbesserung-46-videos.md",
-   "repo_pfad": "Apps/Handfest/entwuerfe/nachbesserung-46-videos.md",
-   "zweig": "claude/handfest-erechnung",
-   "beschreibung": "63 Funktionen verglichen, Tipp-Zählung, 10 Verbesserungen (3 gebaut)."
-  },
-  {
-   "titel": "Bildschirmfotos v2 (16 Stück, hell und dunkel)",
-   "art": "Bildschirme",
-   "version": "v2",
-   "datum": "2026-12-16",
-   "url": "https://github.com/nielspiter/Neue-App/tree/claude/handfest-erechnung/docs/screenshots",
-   "repo_pfad": "docs/screenshots/Handfest-*.jpg",
-   "zweig": "claude/handfest-erechnung",
-   "beschreibung": "Neue Bildschirmfotos der App Metriva für den App Store."
-  },
-  {
-   "titel": "Testversion 1.0.0 (4) auf TestFlight",
-   "art": "Testversion",
-   "version": "1.0.0 (4)",
-   "datum": "2026-12-16",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49812115775",
-   "beschreibung": "E-Rechnung für Kleinunternehmer korrigiert (Prüfregel BR-CO-26), 40 Tests grün."
-  },
-  {
-   "titel": "Prüfung der E-Rechnungen (EN 16931 + XRechnung 3.0)",
-   "art": "Bericht",
-   "version": "1",
-   "datum": "2026-12-16",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/ergebnisse/xrechnung/PRUEFUNG.md",
-   "repo_pfad": "Apps/Handfest/ergebnisse/xrechnung/PRUEFUNG.md",
-   "zweig": "claude/handfest-erechnung",
-   "beschreibung": "3 Beispiel-Rechnungen mit Prüfprogramm Mustang geprüft: alle gültig (1 Fehler gefunden und behoben)."
-  },
-  {
-   "titel": "Testversion 1.0.0 (2) auf TestFlight",
-   "art": "Testversion",
-   "version": "1.0.0 (2)",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49364250034",
-   "beschreibung": "Grundstil Zollstock, Astra-Runde 1, Logo/Fotos/Unterschrift im PDF, Zahlungserinnerung, 8 Sprachen."
-  },
-  {
-   "titel": "Entwurfsseite (5 Grundstile + 5 Varianten je Bildschirm)",
-   "art": "Entwürfe",
-   "version": "3",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/auswahl.html",
-   "repo_pfad": "Apps/Handfest/entwuerfe/auswahl.html",
-   "zweig": "claude/handfest-erechnung",
-   "beschreibung": "Oben Stil antippen, alle Bildschirme färben sich um. Empfehlung: Zollstock."
-  },
-  {
-   "titel": "Testversion 1.0.0 (1) auf TestFlight",
-   "art": "Testversion",
-   "version": "1.0.0 (1)",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49292610365",
-   "beschreibung": "8 Sprachen, Sprachauswahl unter Mehr → Sprache."
-  },
-  {
-   "titel": "Prüflauf (Bau + 33 Tests)",
-   "art": "Bericht",
-   "version": "1",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/actions/runs/49290618910",
-   "beschreibung": "Alles grün."
-  },
-  {
-   "titel": "Entwurfsseite Vorrunde (Platz 1–4)",
-   "art": "Entwürfe",
-   "version": "1",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/auswahl.html",
-   "beschreibung": "Quelldatei der Entwurfsseite."
-  },
-  {
-   "titel": "Leitbild Invoice Simple",
-   "art": "Analyse",
-   "version": "1",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md",
-   "beschreibung": "Menüführung, Abläufe, Preise, E-Rechnung-Normen."
-  },
-  {
-   "titel": "Soll-Konzept",
-   "art": "Analyse",
-   "version": "2",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/SOLL.md",
-   "beschreibung": "Abschnitt 0: Kernfunktionen, Sprachen, 2. Schritt."
-  },
-  {
-   "titel": "Quelltext erste Fassung (8 Sprachen)",
-   "art": "Download",
-   "version": "1.0.0 (vor Prüflauf)",
-   "datum": "2026-12-14",
-   "url": "https://github.com/nielspiter/Neue-App/tree/claude/handfest-erechnung/Apps/Handfest",
-   "beschreibung": "Noch nicht kompiliert."
-  },
-  {
-   "titel": "Testversion 1.0.0 (3) – neues Aussehen v2",
-   "fassung": "1.0.0 (3)",
-   "datum": "2026-12-15",
-   "link": "TestFlight"
-  }
- ],
- "festlegungen": [
-  {
-   "text": "Annahmen (Grundregel „Alles auf Auto“): Werbung nur „erstellt E-Rechnungen im Format XRechnung“, Preis 12,99 €/134,99 €, Bau mit den Empfehlungen der Entwurfsseite (Grundstil Zollstock).",
-   "datum": "2026-12-14",
-   "quelle": "koordination/entscheidungen/handfest.md"
-  },
-  {
-   "text": "Inhaber 14.12.: jede App in DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil – umgesetzt (Mehr → Sprache).",
-   "datum": "2026-12-14",
-   "quelle": "koordination/SOLL.md Nachtrag 04:30/04:40"
-  },
-  {
-   "text": "Vorläufig Platz 1 je Bildschirm, bis Sie anders wählen.",
-   "datum": "2026-12-14",
-   "quelle": "Apps/Handfest/UEBERGABE.md"
-  },
-  {
-   "text": "E-Rechnung-Werbung bis zur Antwort nur „erstellt E-Rechnungen im Format XRechnung (EN 16931)“, keine Zusage „rechtssicher“.",
-   "datum": "2026-12-14",
-   "quelle": "Apps/Handfest/SOLL.md"
-  }
- ],
- "verlauf": [
-  {
-   "datum": "2026-12-17",
-   "text": "Barrierefreiheit und Datenblatt-Tests; Testversion 1.0.0 (14)."
-  },
-  {
-   "datum": "2026-12-17",
-   "text": "Freigabe-Bestandsaufnahme; Pflichtpunkte und Freigabetest im Soll; Testversion 1.0.0 (12)."
-  },
-  {
-   "datum": "2026-12-17",
-   "text": "Store-Fotos in 7 weiteren Sprachen; Datenschutz- und Hilfeseite neu."
-  },
-  {
-   "datum": "2026-12-17",
-   "text": "Abschlag frei wählbar; Testversion 1.0.0 (11)."
-  },
-  {
-   "datum": "2026-12-17",
-   "text": "Rechnung stornieren; Testversion 1.0.0 (10)."
-  },
-  {
-   "datum": "2026-12-17",
-   "text": "CSV-Export für den Steuerberater; Testversion 1.0.0 (9)."
-  },
-  {
-   "datum": "2026-12-16",
-   "text": "Mitteilung bei Fälligkeit; Testversion 1.0.0 (8)."
-  },
-  {
-   "datum": "2026-12-16",
-   "text": "Zahlcode auf der Rechnung, Kunden aus Kontakten; Testversion 1.0.0 (7)."
-  },
-  {
-   "datum": "2026-12-16",
-   "text": "Direkt per E-Mail senden; Testversion 1.0.0 (6)."
-  },
-  {
-   "datum": "2026-12-16",
-   "text": "Nachbesserung nach 46 Videos: Bezahlt mit einem Tipp, XRechnung je Kunde, Nummern nie doppelt; Testversion 1.0.0 (5)."
-  },
-  {
-   "datum": "2026-12-16",
-   "text": "Bildschirmfotos v2 (16 Stück) erstellt."
-  },
-  {
-   "datum": "2026-12-16",
-   "text": "E-Rechnungen mit Prüfprogramm geprüft (Fehler behoben); Store-Texte gegengelesen; Testversion 1.0.0 (4) auf TestFlight."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Testversion 1.0.0 (2) auf TestFlight hochgeladen."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "5 eigene Grundstile (Empfehlung Zollstock) mit 5 Varianten je Bildschirm; App umgestellt."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Entwurfsseite neu mit Grunddesign-Wahl; App in Kobalt & Signalgelb; Logo, Fotos und Unterschrift im PDF."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Prüflauf grün, Testversion zu TestFlight hochgeladen."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Sprachauswahl und Texte in 8 Sprachen; zweites Modell liest gegen."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Erste Fassung nach Platz 1 gebaut und gegengelesen (Konto 2)."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Leitbild, Soll und Entwurfsseite fertig (Konto 2)."
-  }
- ],
- "links": [
-  {
-   "titel": "Leitbild",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md"
-  },
-  {
-   "titel": "Soll",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/SOLL.md"
-  },
-  {
-   "titel": "Übergabe",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/UEBERGABE.md"
-  },
-  {
-   "titel": "Gesprächsbuch",
-   "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/VERLAUF.md"
-  }
- ],
- "quellen": [
-  "Apps/Handfest/LEITBILD.md",
-  "Apps/Handfest/SOLL.md",
-  "Apps/Handfest/UEBERGABE.md",
-  "koordination/entscheidungen/handfest.md"
- ],
- "aktualisiert": "2026-12-17T11:20:00Z",
- "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
- "besitzer": {
-  "konto": "Konto 1",
-  "chat": "1 App-Programmierung › Angebote & E-Rechnung",
-  "sitzung": "session_01MbRKuF5sWBFtVBvitdYU1x",
-  "zeit": "2026-12-17 01:50 Wien",
-  "wecker": "trig_01FKg4CeWTvrruYESSb13f28 (Stundenwecker der Steuerung)"
- },
- "name_neu": "Metriva"
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte lesen, Branchenführer bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Invoice Simple (4,9 Sterne, ca. 123.000 Bewertungen), Abgleich sevdesk und Invoice2go.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "App Store hier gesperrt; Beschreibung und Preise aus Suchauszügen.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Abläufe Angebot → Rechnung, Zahlungen, Teilen in LEITBILD.md.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gelobt: schnell, einfach; beklagt: Preis, Abo.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos suchen, Auftrag an den Video-Chat",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Video-Auftrag eingetragen.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/auftraege.md",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 5.95,
+      "phase": "Leitbild",
+      "titel": "Variante C: 75 Videos auswerten (45 Invoice Simple, 15 sevdesk, 15 Invoice2go) – Video-Chat",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen",
+      "status": "wartet",
+      "datum": "2026-12-14",
+      "ergebnis": "Wartet auf den Video-Chat; Bau läuft mit Leitbild aus Texten weiter.",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers mit Quellen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Funktionsliste in LEITBILD.md.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe, Bezahlseite beschreiben",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Leiste Rechnungen · Angebote · + Neu · Kunden · Mehr.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 8.5,
+      "phase": "Leitbild",
+      "titel": "Bildschirm-Katalog der drei Marktführer aus den Videos",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 3
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept mit eigenem Nutzen (E-Rechnung, Aus Foto, Abschlag)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Kernfunktionen K1–K9, Sprachen, 2. Schritt Webversion + iCloud.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/SOLL.md",
+      "stunden": 2,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Kern-Leiste .dock mit Plus in der Mitte.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/SOLL.md",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "7 Bildschirme.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/auswahl.html",
+      "stunden": 3,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz B von einem zweiten Modell",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "7 Bildschirme, unabhängig.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/auswahl.html",
+      "stunden": 3,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Rangliste Platz 1–4, Entwurfsseite veröffentlichen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Entwurfsseite steht (Konto 2).",
+      "link": "https://claude.ai/artifact/3QgzBoV8aDph2KFRJavBgA",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 13.1,
+      "phase": "Entwürfe",
+      "titel": "Entwurfs-Frage nach Nachtrag 15:40/16:30: 5 eigene Grundstile (Stilregister, Gegenprobe) + 5 Varianten je Bildschirm",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Empfehlung „Zollstock“ (Schwarz/Gelb wie der Meterstab); Gegenprobe bestanden, 1 Stil ersetzt.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/auswahl.html",
+      "stunden": 3,
+      "stunden_ist": 3
+    },
+    {
+      "nr": 13.2,
+      "phase": "Bau",
+      "titel": "Empfohlenes Grunddesign in der App umsetzen (Farben, Ecken, Symbol)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "App im Stil Zollstock: schwarze Knöpfe mit gelber Schrift (dunkel: gelb/schwarz), neues Symbol.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/Recipe.swift",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 13.3,
+      "phase": "Bau",
+      "titel": "Eigene Schriften des gewählten Stils in die App einbinden",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1.5
+    },
+    {
+      "nr": 13.4,
+      "phase": "Entwürfe",
+      "titel": "Nachbesserung bei 30/45/75 Videos: Funktionen, Bedienwege, Designvorlagen, Platz 1 erneut prüfen (Claude + Astra, bis 3 Runden)",
+      "status": "laeuft",
+      "datum": "2026-12-16",
+      "ergebnis": "Bei 46 Videos: 9 von 10 Verbesserungen gebaut und geprüft (offen ZUGFeRD); Astra-Gegenprüfung nachholen (Guthaben).",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/nachbesserung-46-videos.md",
+      "stunden": 4
+    },
+    {
+      "nr": 13.5,
+      "phase": "Marke",
+      "titel": "Internationaler Name: je ≥ 8 Vorschläge Claude und Astra, Prüfung Marken/App Store/Domains/8 Sprachen, gemeinsame Wahl",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gewählt: Metriva (höchster Schnitt beider blinder Bewertungen: Claude-Prüfer 18, Astra 20). Ersatz: Ofero/Duonota. Markenprüfung vor Veröffentlichung (Hürde).",
+      "link": "",
+      "stunden": 4,
+      "stunden_ist": 3
+    },
+    {
+      "nr": 13.6,
+      "phase": "Marke",
+      "titel": "Markenidee und Logo: je ≥ 3 Symbole Claude und Astra, gemeinsame Wahl, in App-Symbol umsetzen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 3
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Ihre Wahl je Bildschirm",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Annahme: gebaut mit den Empfehlungen der neuen Entwurfsseite; Sie können jederzeit anders wählen.",
+      "link": "",
+      "stunden": 0.2,
+      "stunden_ist": 0.1
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan, Rezept",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Umbau von Handfest, Speicher nur auf dem Gerät.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/UEBERGABE.md",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite (Rechnungsliste)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Liste mit Filter und Summe offen.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/Views/Billing/InvoiceListView.swift",
+      "stunden": 3,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf: Rechnung/Angebot schreiben, Senden mit Prüfliste, PDF + XRechnung",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Formular, Umwandeln, Abschlag 30 %, Senden mit XRechnung.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/Views/Billing/DocumentEditorView.swift",
+      "stunden": 8,
+      "stunden_ist": 6
+    },
+    {
+      "nr": 17.1,
+      "phase": "Bau",
+      "titel": "Aus Foto: KI schlägt Positionen vor",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Vorschläge einzeln übernehmen.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/Views/Billing/PhotoSuggestionView.swift",
+      "stunden": 2,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 17.2,
+      "phase": "Bau",
+      "titel": "Fotos und Unterschrift im Dokument, Logo im PDF, Erinnerung bei Überfälligkeit",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Logo im PDF, bis 6 Fotos und Unterschrift als PDF-Anhang; Zahlungserinnerung bei Überfälligkeit.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/Views/Billing/AttachmentsSection.swift",
+      "stunden": 4,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Kunden, Mehr (Firma, Steuer, Bank, Artikel, Übersicht)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/Views/Billing/MoreView.swift",
+      "stunden": 4,
+      "stunden_ist": 3
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite, 3 Dokumente gratis",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/Recipe.swift",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 19.5,
+      "phase": "Design",
+      "titel": "Design-Abstimmung mit Astra (Aufbau-Abstand, kein KI-Look, bis 3 Runden)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Einigung nach Runde 2: Astra stimmt allen 7 Bildschirmen zu (vorab freigegeben). Offene Ablauf-Punkte als eigene Aufgaben.",
+      "link": "",
+      "stunden": 4,
+      "stunden_ist": 4
+    },
+    {
+      "nr": 19.6,
+      "phase": "Design",
+      "titel": "Kein KI-Look in der App umsetzen (Plus-Blatt, Mehr, Start, Senden)",
+      "status": "in Arbeit",
+      "datum": "2026-12-15",
+      "ergebnis": "Start, Plus-Blatt, Angebote, Mehr, Senden und Rechnung-Formular umgestaltet; Prüflauf grün, in Testversion 1.0.0 (2).",
+      "link": "",
+      "stunden": 5
+    },
+    {
+      "nr": 19.7,
+      "phase": "Marke",
+      "titel": "Internationaler Name + Logo mit Astra (ersetzt „Handfest“)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gewählt: Metriva (höchster Schnitt beider blinder Bewertungen: Claude-Prüfer 18, Astra 20). Ersatz: Ofero/Duonota. Markenprüfung vor Veröffentlichung (Hürde).",
+      "link": "",
+      "stunden": 3,
+      "stunden_ist": 3
+    },
+    {
+      "nr": 19.8,
+      "phase": "Bau",
+      "titel": "Abläufe nach Astra: E-Rechnung nicht still durch PDF ersetzen, kein doppeltes Umwandeln, Schlussrechnung mit Abschlägen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gebaut mit Tests; Prüflauf läuft.",
+      "link": "",
+      "stunden": 2,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 19.9,
+      "phase": "Bau",
+      "titel": "Ausgestellte Rechnungen festschreiben (spätere Firmenänderung ändert alte Rechnung nicht); Zustandsregeln für Erinnern",
+      "status": "offen",
+      "datum": "2026-12-15",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 3
+    },
+    {
+      "nr": 19.95,
+      "phase": "Design",
+      "titel": "Design nach Projektstandard 23:25 (leicht, weiß, feine Karten, SF Pro, Akzent Limette) – Claude + Astra",
+      "status": "in Arbeit",
+      "datum": "2026-12-15",
+      "ergebnis": "Akzent Limette reserviert; Umbau beginnt.",
+      "link": "",
+      "stunden": 6
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in DE, EN, FR, ES, IT, PT, NL, PL",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "422 Texte je Sprache.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Resources",
+      "stunden": 4,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 20.1,
+      "phase": "Bau",
+      "titel": "Sprachauswahl in der App (Mehr → Sprache), sofort wirksam",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Wie das iPhone + 8 Sprachen.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/Sources/L10n.swift",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 21,
+      "phase": "Bau",
+      "titel": "Übersetzungen von zweitem Modell gegenlesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Opus las gegen: 107 Korrekturen, Statuswörter geschlechtsneutral.",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Kern-Import 0, Wächter 0 echte Treffer, Texte OK.",
+      "link": "",
+      "stunden": 0.5,
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Bau und 33 Tests grün, erstmals kompiliert.",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49290618910",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 23.1,
+      "phase": "Test",
+      "titel": "Prüflauf und TestFlight für Fassung 1.0.0 (2)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Prüflauf grün (Konto 2), Testversion 1.0.0 (2) hochgeladen.",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49364250034",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Hochgeladen; Apple verarbeitet sie, danach in TestFlight auf Ihrem iPhone.",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/49292610365",
+      "stunden": 1,
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten",
+      "status": "wartet",
+      "datum": "2026-12-18",
+      "ergebnis": "Wartet auf Ihre Rückmeldung (Video oder Stichworte).",
+      "link": "",
+      "stunden": 6
+    },
+    {
+      "nr": 25.1,
+      "phase": "Test",
+      "titel": "XRechnung mit dem offiziellen Prüfprogramm (KoSIT) prüfen",
+      "status": "erledigt",
+      "datum": "2026-12-16",
+      "ergebnis": "Mit Mustang 2.27 (gleiche Regeln wie KoSIT) geprüft, BR-CO-26 behoben, alle gültig.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/ergebnisse/xrechnung/PRUEFUNG.md",
+      "stunden": 2,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos, Datenschutzangaben in 8 Sprachen",
+      "status": "laeuft",
+      "datum": "2026-12-17",
+      "ergebnis": "Store-Texte 8 Sprachen gegengelesen, Fotos DE (16) + 7 Sprachen (21), Datenblatt und Datenschutzseite fertig; offen: Beispieldaten je Sprache, Eintrag in App Store Connect.",
+      "link": "",
+      "stunden": 6
+    },
+    {
+      "nr": 26.5,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe-Sperre prüfen: Variante C ausgewertet, Bildschirm-Katalog fertig, Design/Name/Logo mit Astra abgestimmt",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "laeuft",
+      "datum": "2026-12-17",
+      "ergebnis": "Bestandsaufnahme: ca. 65 Punkte; Soll-Pflichtpunkte und Freigabetest angelegt; offen: iPhone-Freigabetest, Testkauf, Vergleich.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/FREIGABE.md",
+      "stunden": 1
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "2027-01-12",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "2027-01-19",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 30,
+      "phase": "2. Schritt",
+      "titel": "Webversion + Anmeldung mit Apple-ID + Abgleich über Ihre iCloud",
+      "status": "offen",
+      "datum": "2027-02-15",
+      "ergebnis": "Wie beim Branchenführer: Zugriff von Handy, Tablet und Computer.",
+      "link": "",
+      "stunden": 30
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Testversion 1.0.0 (15) auf TestFlight",
+      "art": "Testversion",
+      "version": "1.0.0 (15)",
+      "datum": "2026-12-17",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/50050962387",
+      "beschreibung": "Schwere Fehler mit Tests abgesichert; Foto-Vorschläge beim Kleinunternehmer ohne Mehrwertsteuer; 54 Tests grün."
+    },
+    {
+      "titel": "Testversion 1.0.0 (14) auf TestFlight",
+      "art": "Testversion",
+      "version": "1.0.0 (14)",
+      "datum": "2026-12-17",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/50037688004",
+      "beschreibung": "Bessere Bedienbarkeit (große Schrift, Sprachausgabe), Datenblatt-Tests; 49 Tests grün."
+    },
+    {
+      "titel": "Testversion 1.0.0 (12) auf TestFlight",
+      "art": "Testversion",
+      "version": "1.0.0 (12)",
+      "datum": "2026-12-17",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/50015981541",
+      "beschreibung": "Sicherheitshinweis bei „Aus Foto“; 47 Tests grün."
+    },
+    {
+      "titel": "Freigabe-Bestandsaufnahme nach Messlatte",
+      "art": "Bericht",
+      "version": "1",
+      "datum": "2026-12-17",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/FREIGABE.md",
+      "repo_pfad": "Apps/Handfest/FREIGABE.md",
+      "zweig": "claude/handfest-erechnung",
+      "beschreibung": "Einreichbar: noch nein (ca. 65 von 85 nötigen Punkten); was fehlt und wer es erledigt."
+    },
+    {
+      "titel": "Store-Fotos in 7 weiteren Sprachen (21 Stück)",
+      "art": "Bildschirme",
+      "version": "v2",
+      "datum": "2026-12-17",
+      "url": "https://github.com/nielspiter/Neue-App/tree/claude/handfest-erechnung/docs/screenshots",
+      "repo_pfad": "docs/screenshots/Handfest-12-*.jpg",
+      "zweig": "claude/handfest-erechnung",
+      "beschreibung": "Rechnungsliste, Rechnung schreiben, Senden in EN, FR, ES, IT, PT, NL, PL."
+    },
+    {
+      "titel": "Testversion 1.0.0 (11) auf TestFlight",
+      "art": "Testversion",
+      "version": "1.0.0 (11)",
+      "datum": "2026-12-17",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/49963356309",
+      "beschreibung": "Neu: Abschlag frei wählbar (10–50 %)."
+    },
+    {
+      "titel": "Testversion 1.0.0 (10) auf TestFlight",
+      "art": "Testversion",
+      "version": "1.0.0 (10)",
+      "datum": "2026-12-17",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/49954844478",
+      "beschreibung": "Neu: Rechnung stornieren (Stornorechnung, E-Rechnung geprüft und gültig)."
+    },
+    {
+      "titel": "Testversion 1.0.0 (9) auf TestFlight",
+      "art": "Testversion",
+      "version": "1.0.0 (9)",
+      "datum": "2026-12-17",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/49927210313",
+      "beschreibung": "Neu: Rechnungen eines Jahres als Tabelle (CSV) für den Steuerberater."
+    },
+    {
+      "titel": "Testversion 1.0.0 (8) auf TestFlight",
+      "art": "Testversion",
+      "version": "1.0.0 (8)",
+      "datum": "2026-12-16",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/49916261209",
+      "beschreibung": "Neu: Mitteilung am Fälligkeitstag (in „Mehr“ einschaltbar)."
+    },
+    {
+      "titel": "Testversion 1.0.0 (7) auf TestFlight",
+      "art": "Testversion",
+      "version": "1.0.0 (7)",
+      "datum": "2026-12-16",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/49903783391",
+      "beschreibung": "Neu: Zahlcode zum Scannen auf der Rechnung, Kunden aus den Kontakten übernehmen."
+    },
+    {
+      "titel": "Testversion 1.0.0 (6) auf TestFlight",
+      "art": "Testversion",
+      "version": "1.0.0 (6)",
+      "datum": "2026-12-16",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/49890283238",
+      "beschreibung": "Neu: Rechnung direkt per E-Mail senden (Kundenadresse vorbelegt, danach automatisch „gesendet“)."
+    },
+    {
+      "titel": "Testversion 1.0.0 (5) auf TestFlight",
+      "art": "Testversion",
+      "version": "1.0.0 (5)",
+      "datum": "2026-12-16",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/49878745132",
+      "beschreibung": "Bezahlt mit einem Tipp, XRechnung je Kunde, Rechnungsnummern nie doppelt; 43 Tests grün."
+    },
+    {
+      "titel": "Abgleich mit 46 Videos der Marktführer",
+      "art": "Analyse",
+      "version": "1",
+      "datum": "2026-12-16",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/nachbesserung-46-videos.md",
+      "repo_pfad": "Apps/Handfest/entwuerfe/nachbesserung-46-videos.md",
+      "zweig": "claude/handfest-erechnung",
+      "beschreibung": "63 Funktionen verglichen, Tipp-Zählung, 10 Verbesserungen (3 gebaut)."
+    },
+    {
+      "titel": "Bildschirmfotos v2 (16 Stück, hell und dunkel)",
+      "art": "Bildschirme",
+      "version": "v2",
+      "datum": "2026-12-16",
+      "url": "https://github.com/nielspiter/Neue-App/tree/claude/handfest-erechnung/docs/screenshots",
+      "repo_pfad": "docs/screenshots/Handfest-*.jpg",
+      "zweig": "claude/handfest-erechnung",
+      "beschreibung": "Neue Bildschirmfotos der App Metriva für den App Store."
+    },
+    {
+      "titel": "Testversion 1.0.0 (4) auf TestFlight",
+      "art": "Testversion",
+      "version": "1.0.0 (4)",
+      "datum": "2026-12-16",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/49812115775",
+      "beschreibung": "E-Rechnung für Kleinunternehmer korrigiert (Prüfregel BR-CO-26), 40 Tests grün."
+    },
+    {
+      "titel": "Prüfung der E-Rechnungen (EN 16931 + XRechnung 3.0)",
+      "art": "Bericht",
+      "version": "1",
+      "datum": "2026-12-16",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/ergebnisse/xrechnung/PRUEFUNG.md",
+      "repo_pfad": "Apps/Handfest/ergebnisse/xrechnung/PRUEFUNG.md",
+      "zweig": "claude/handfest-erechnung",
+      "beschreibung": "3 Beispiel-Rechnungen mit Prüfprogramm Mustang geprüft: alle gültig (1 Fehler gefunden und behoben)."
+    },
+    {
+      "titel": "Testversion 1.0.0 (2) auf TestFlight",
+      "art": "Testversion",
+      "version": "1.0.0 (2)",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/49364250034",
+      "beschreibung": "Grundstil Zollstock, Astra-Runde 1, Logo/Fotos/Unterschrift im PDF, Zahlungserinnerung, 8 Sprachen."
+    },
+    {
+      "titel": "Entwurfsseite (5 Grundstile + 5 Varianten je Bildschirm)",
+      "art": "Entwürfe",
+      "version": "3",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/auswahl.html",
+      "repo_pfad": "Apps/Handfest/entwuerfe/auswahl.html",
+      "zweig": "claude/handfest-erechnung",
+      "beschreibung": "Oben Stil antippen, alle Bildschirme färben sich um. Empfehlung: Zollstock."
+    },
+    {
+      "titel": "Testversion 1.0.0 (1) auf TestFlight",
+      "art": "Testversion",
+      "version": "1.0.0 (1)",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/49292610365",
+      "beschreibung": "8 Sprachen, Sprachauswahl unter Mehr → Sprache."
+    },
+    {
+      "titel": "Prüflauf (Bau + 33 Tests)",
+      "art": "Bericht",
+      "version": "1",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/49290618910",
+      "beschreibung": "Alles grün."
+    },
+    {
+      "titel": "Entwurfsseite Vorrunde (Platz 1–4)",
+      "art": "Entwürfe",
+      "version": "1",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/entwuerfe/auswahl.html",
+      "beschreibung": "Quelldatei der Entwurfsseite."
+    },
+    {
+      "titel": "Leitbild Invoice Simple",
+      "art": "Analyse",
+      "version": "1",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md",
+      "beschreibung": "Menüführung, Abläufe, Preise, E-Rechnung-Normen."
+    },
+    {
+      "titel": "Soll-Konzept",
+      "art": "Analyse",
+      "version": "2",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/SOLL.md",
+      "beschreibung": "Abschnitt 0: Kernfunktionen, Sprachen, 2. Schritt."
+    },
+    {
+      "titel": "Quelltext erste Fassung (8 Sprachen)",
+      "art": "Download",
+      "version": "1.0.0 (vor Prüflauf)",
+      "datum": "2026-12-14",
+      "url": "https://github.com/nielspiter/Neue-App/tree/claude/handfest-erechnung/Apps/Handfest",
+      "beschreibung": "Noch nicht kompiliert."
+    },
+    {
+      "titel": "Testversion 1.0.0 (3) – neues Aussehen v2",
+      "fassung": "1.0.0 (3)",
+      "datum": "2026-12-15",
+      "link": "TestFlight"
+    }
+  ],
+  "festlegungen": [
+    {
+      "text": "Annahmen (Grundregel „Alles auf Auto“): Werbung nur „erstellt E-Rechnungen im Format XRechnung“, Preis 12,99 €/134,99 €, Bau mit den Empfehlungen der Entwurfsseite (Grundstil Zollstock).",
+      "datum": "2026-12-14",
+      "quelle": "koordination/entscheidungen/handfest.md"
+    },
+    {
+      "text": "Inhaber 14.12.: jede App in DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil – umgesetzt (Mehr → Sprache).",
+      "datum": "2026-12-14",
+      "quelle": "koordination/SOLL.md Nachtrag 04:30/04:40"
+    },
+    {
+      "text": "Vorläufig Platz 1 je Bildschirm, bis Sie anders wählen.",
+      "datum": "2026-12-14",
+      "quelle": "Apps/Handfest/UEBERGABE.md"
+    },
+    {
+      "text": "E-Rechnung-Werbung bis zur Antwort nur „erstellt E-Rechnungen im Format XRechnung (EN 16931)“, keine Zusage „rechtssicher“.",
+      "datum": "2026-12-14",
+      "quelle": "Apps/Handfest/SOLL.md"
+    }
+  ],
+  "verlauf": [
+    {
+      "datum": "2026-12-17",
+      "text": "Sperrfehler mit Tests abgesichert (Vorschläge nie in CSV/Storno, Nummern einmalig, Kleinunternehmer ohne Umsatzsteuer); Testversion 1.0.0 (15)."
+    },
+    {
+      "datum": "2026-12-17",
+      "text": "Barrierefreiheit und Datenblatt-Tests; Testversion 1.0.0 (14)."
+    },
+    {
+      "datum": "2026-12-17",
+      "text": "Freigabe-Bestandsaufnahme; Pflichtpunkte und Freigabetest im Soll; Testversion 1.0.0 (12)."
+    },
+    {
+      "datum": "2026-12-17",
+      "text": "Store-Fotos in 7 weiteren Sprachen; Datenschutz- und Hilfeseite neu."
+    },
+    {
+      "datum": "2026-12-17",
+      "text": "Abschlag frei wählbar; Testversion 1.0.0 (11)."
+    },
+    {
+      "datum": "2026-12-17",
+      "text": "Rechnung stornieren; Testversion 1.0.0 (10)."
+    },
+    {
+      "datum": "2026-12-17",
+      "text": "CSV-Export für den Steuerberater; Testversion 1.0.0 (9)."
+    },
+    {
+      "datum": "2026-12-16",
+      "text": "Mitteilung bei Fälligkeit; Testversion 1.0.0 (8)."
+    },
+    {
+      "datum": "2026-12-16",
+      "text": "Zahlcode auf der Rechnung, Kunden aus Kontakten; Testversion 1.0.0 (7)."
+    },
+    {
+      "datum": "2026-12-16",
+      "text": "Direkt per E-Mail senden; Testversion 1.0.0 (6)."
+    },
+    {
+      "datum": "2026-12-16",
+      "text": "Nachbesserung nach 46 Videos: Bezahlt mit einem Tipp, XRechnung je Kunde, Nummern nie doppelt; Testversion 1.0.0 (5)."
+    },
+    {
+      "datum": "2026-12-16",
+      "text": "Bildschirmfotos v2 (16 Stück) erstellt."
+    },
+    {
+      "datum": "2026-12-16",
+      "text": "E-Rechnungen mit Prüfprogramm geprüft (Fehler behoben); Store-Texte gegengelesen; Testversion 1.0.0 (4) auf TestFlight."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Testversion 1.0.0 (2) auf TestFlight hochgeladen."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "5 eigene Grundstile (Empfehlung Zollstock) mit 5 Varianten je Bildschirm; App umgestellt."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Entwurfsseite neu mit Grunddesign-Wahl; App in Kobalt & Signalgelb; Logo, Fotos und Unterschrift im PDF."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Prüflauf grün, Testversion zu TestFlight hochgeladen."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Sprachauswahl und Texte in 8 Sprachen; zweites Modell liest gegen."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Erste Fassung nach Platz 1 gebaut und gegengelesen (Konto 2)."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Leitbild, Soll und Entwurfsseite fertig (Konto 2)."
+    }
+  ],
+  "links": [
+    {
+      "titel": "Leitbild",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/LEITBILD.md"
+    },
+    {
+      "titel": "Soll",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/SOLL.md"
+    },
+    {
+      "titel": "Übergabe",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/UEBERGABE.md"
+    },
+    {
+      "titel": "Gesprächsbuch",
+      "url": "https://github.com/nielspiter/Neue-App/blob/claude/handfest-erechnung/Apps/Handfest/VERLAUF.md"
+    }
+  ],
+  "quellen": [
+    "Apps/Handfest/LEITBILD.md",
+    "Apps/Handfest/SOLL.md",
+    "Apps/Handfest/UEBERGABE.md",
+    "koordination/entscheidungen/handfest.md"
+  ],
+  "aktualisiert": "2026-12-17T12:45:00Z",
+  "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
+  "besitzer": {
+    "konto": "Konto 1",
+    "chat": "1 App-Programmierung › Angebote & E-Rechnung",
+    "sitzung": "session_01MbRKuF5sWBFtVBvitdYU1x",
+    "zeit": "2026-12-17 01:50 Wien",
+    "wecker": "trig_01FKg4CeWTvrruYESSb13f28 (Stundenwecker der Steuerung)"
+  },
+  "name_neu": "Metriva"
 }
