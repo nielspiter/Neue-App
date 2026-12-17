@@ -43,7 +43,8 @@ struct HarvestForm: View {
                 // Runde 3, Nr. 2: der weidmännische Name groß oben – er wächst mit jeder Wahl (Wildart, Geschlecht, Alter).
                 Section {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(GameName.name(species, sex, age)).font(JKFont.display(34)).lineLimit(2).minimumScaleFactor(0.7)
+                        Text(GameName.choices(for: species).first { $0.sex == sex && ($0.age == age || !species.isHoofed) }?.title
+                             ?? GameName.name(species, sex, age)).font(JKFont.display(34)).lineLimit(2).minimumScaleFactor(0.7)
                     }
                     .padding(.vertical, 4)
                     .listRowBackground(Color.clear)
@@ -93,7 +94,9 @@ struct HarvestForm: View {
                         }
                         LabeledContent(T("form.place"), value: placeText)
                     } label: {
-                        Text([date.clock, placeText, hunt.title].joined(separator: " · "))
+                        Text([Calendar.current.isDateInToday(date) ? date.clock
+                              : date.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(LanguageChoice.locale)),
+                              placeText, hunt.title].joined(separator: " · "))
                             .jkRole(.bodyStrong).lineLimit(2)
                     }
                 } footer: {

@@ -52,3 +52,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 17.12.2026 ~09:00 · Konto 1 (Besitzer) · Plan Runde 4 Nr. 2 · Ich: Revier als kleine Karte (Umriss + Sitze als Punkte, 72 pt); „Einrichtungen: n“ ausgeschrieben (8 Sprachen).
 - 17.12.2026 ~10:00 · Konto 1 (Besitzer) · Plan Runde 4 Nr. 5 · Ansitz: Tag wählen als „Heute ▾“ (Blatt mit Kalender) statt namenloser Datums-Kapsel; 8 Sprachen.
 - 17.12.2026 ~11:00 · Konto 1 (Besitzer) · Plan Runde 4 Nr. 1 (Rest) · Abschuss: Zeit · Sitz · Jagdart · Ort als eine aufklappbare Zusammenfassung. Bau heute nicht mehr (3 Läufe erreicht, Bauhandbuch) – Prüflauf morgen.
+- 17.12.2026 ~12:15 · Konto 1 (Besitzer) · v7-Nachbau; Fehler daraus behoben: N nicht mehr durchgestrichen, Revier-Minikarte mit Breitengrad-Ausgleich, Abschuss-Überschrift = gewähltes Stück („Rehbock, Jährling“), Zusammenfassung mit Datum, wenn nicht heute.
