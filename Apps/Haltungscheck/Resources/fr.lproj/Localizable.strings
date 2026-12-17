@@ -63,7 +63,7 @@
 "picker.sub" = "Choisis l’exercice. On te montre ensuite quelle position photographier.";
 "picker.setup" = "Comment placer ton téléphone";
 "picker.start" = "Prendre la photo";
-"picker.last" = "Dernière fois : %@";
+"picker.last" = "Vérifié %@";
 "picker.new" = "Pas encore vérifié";
 "setup.distance" = "2–3 m";
 "setup.1" = "Sur le côté, à hauteur de hanche (p. ex. appuyé contre une bouteille).";
@@ -680,7 +680,7 @@
 "next.position" = "À suivre · %d sur %d";
 "next.position.folder" = "À suivre · %d sur %d dans %@";
 "next.minutes" = "env. %d min";
-"next.last" = "dernière fois %@";
+"next.last" = "fait %@";
 "next.start.a11y" = "Démarrer %@";
 "next.none" = "Pas encore de routine. Crée-en une ou commence librement.";
 "band.weeks" = "semaines d'affilée";

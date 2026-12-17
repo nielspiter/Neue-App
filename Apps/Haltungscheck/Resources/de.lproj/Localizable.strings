@@ -63,7 +63,7 @@
 "picker.sub" = "Wähle die Übung. Dann zeigen wir dir, welche Position du fotografierst.";
 "picker.setup" = "So stellst du das Handy auf";
 "picker.start" = "Foto aufnehmen";
-"picker.last" = "Zuletzt %@";
+"picker.last" = "Geprüft %@";
 "picker.new" = "Noch nicht geprüft";
 "setup.distance" = "2–3 m";
 "setup.1" = "Seitlich zu dir, auf Hüfthöhe (z. B. an eine Flasche gelehnt).";
@@ -680,7 +680,7 @@
 "next.position" = "Als Nächstes · %d von %d";
 "next.position.folder" = "Als Nächstes · %d von %d in %@";
 "next.minutes" = "ca. %d min";
-"next.last" = "zuletzt %@";
+"next.last" = "trainiert %@";
 "next.start.a11y" = "%@ starten";
 "next.none" = "Noch keine Routine. Leg eine an oder starte frei.";
 "band.weeks" = "Wochen in Folge";

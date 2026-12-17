@@ -191,7 +191,7 @@ struct TrainView: View {
                     Text(exercise.title).font(Brand.font(.headline)).foregroundStyle(.primary)
                     Group {
                         if let last {
-                            Text(T("train.row.last", last.date.formatted(.relative(presentation: .named)), openCount))
+                            Text(T("train.row.last", last.date.relativeNamed, openCount))
                         } else {
                             Text(T("train.row.new"))
                         }

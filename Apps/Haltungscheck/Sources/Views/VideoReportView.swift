@@ -16,6 +16,8 @@ struct VideoReportView: View {
     let onPhoto: (Exercise) -> Void
     /// Das Standbild des entscheidenden Moments an die KI geben (nur dieses eine Bild verlässt das iPhone).
     var onAnalyzeStill: ((Exercise, UIImage) -> Void)?
+    /// Nur für Bildschirmfotos (`-shotVideo`): fertiges Beispiel-Ergebnis statt der Auswertung eines echten Videos.
+    var preset: Phase? = nil
 
     enum Phase {
         case working
@@ -45,6 +47,10 @@ struct VideoReportView: View {
             }
         }
         .task {
+            if let preset {
+                phase = preset
+                return
+            }
             do {
                 let output = try await VideoAnalyzer.analyze(url: movie, exercise: exercise)
                 withAnimation { phase = .done(output) }
@@ -109,7 +115,7 @@ struct VideoReportView: View {
                     .frame(maxWidth: .infinity, maxHeight: 380)
                     .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                     .overlay(alignment: .topLeading) {
-                        InfoPill(T("video.keyframe", String(format: "%.1f", output.keySample.time)), systemImage: "film")
+                        InfoPill(T("video.keyframe", output.keySample.time.oneDecimal), systemImage: "film")
                             .padding(10)
                     }
                     .padding(.top, 8)
@@ -125,7 +131,7 @@ struct VideoReportView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                         VStack(alignment: .leading, spacing: 4) {
                             Text(T("video.start")).font(Brand.font(.subheadline, weight: .semibold))
-                            Text(T("video.start.d", String(format: "%.1f", start.time))).font(.caption).foregroundStyle(.secondary)
+                            Text(T("video.start.d", start.time.oneDecimal)).font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 0)
                     }

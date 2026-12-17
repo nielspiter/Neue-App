@@ -10,6 +10,9 @@ struct LiftPickerSheet: View {
     @Query(sort: \CustomLift.created) private var custom: [CustomLift]
     /// Nur eine Übung wählen (Übung tauschen): Tippen übernimmt sofort.
     var single = false
+    /// Filter beim Öffnen (nur Bildschirmfotos, `-shotFilter`); sonst ohne Filter.
+    var initialMuscle: MuscleGroup? = nil
+    var initialEquipment: Equipment? = nil
     let onAdd: ([String]) -> Void
 
     @State private var search = ""
@@ -17,6 +20,7 @@ struct LiftPickerSheet: View {
     @State private var equipment: Equipment?
     @State private var selected: [String] = []
     @State private var creating = false
+    @State private var appliedInitialFilter = false
 
     private var lifts: [Lift] {
         // Suche, Muskel und Gerät wirken zusammen (LiftLibrary.filtered, getestet).
@@ -120,6 +124,12 @@ struct LiftPickerSheet: View {
                     selected.append(id)
                 }
             }
+        }
+        .onAppear {
+            guard !appliedInitialFilter else { return }
+            appliedInitialFilter = true
+            if let initialMuscle { muscle = initialMuscle }
+            if let initialEquipment { equipment = initialEquipment }
         }
     }
 

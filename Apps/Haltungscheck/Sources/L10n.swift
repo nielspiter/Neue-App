@@ -63,3 +63,10 @@ extension Double {
     /// Eine Nachkommastelle mit Punkt, unabhängig von der Sprache (für die KI).
     var oneDecimalPlain: String { String(format: "%.1f", self) }
 }
+
+extension Date {
+    /// Abstand zu heute in Worten („gestern“, „letzte Woche“, „vor 3 Tagen“) in der App-Sprache, nicht der des iPhones.
+    var relativeNamed: String {
+        formatted(Date.RelativeFormatStyle(presentation: .named, locale: AppLanguage.locale))
+    }
+}

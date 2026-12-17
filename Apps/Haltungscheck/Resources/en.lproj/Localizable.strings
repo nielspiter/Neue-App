@@ -63,7 +63,7 @@
 "picker.sub" = "Choose the exercise. We then show you which position to photograph.";
 "picker.setup" = "How to set up your phone";
 "picker.start" = "Take photo";
-"picker.last" = "Last %@";
+"picker.last" = "Checked %@";
 "picker.new" = "Not checked yet";
 "setup.distance" = "2–3 m";
 "setup.1" = "To your side, at hip height (e.g. leaning against a bottle).";
@@ -680,7 +680,7 @@
 "next.position" = "Up next · %d of %d";
 "next.position.folder" = "Up next · %d of %d in %@";
 "next.minutes" = "about %d min";
-"next.last" = "last done %@";
+"next.last" = "done %@";
 "next.start.a11y" = "Start %@";
 "next.none" = "No routine yet. Create one or start freely.";
 "band.weeks" = "weeks in a row";

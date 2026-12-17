@@ -53,8 +53,23 @@ enum AppRecipe {
         minimumAge: 16,
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: true,
+        proxy: proxyConfig(aiPhotoCheck: Features.aiPhotoCheck),
         texts: kernTexts
     )
+
+    /// Adresse des Vermittlungs-Dienstes für die KI-Foto-Prüfung. Ist sie aus (Version 1.0, `Features`), bekommt der
+    /// Kern keine Adresse und kein Beispiel-Ergebnis: Dann bricht jede Auswertung vor dem Versand ab
+    /// (`AnalysisError.notConfigured`), und die App schickt keine einzige Anfrage ins Netz (Messlatte A17,
+    /// Test `testNoRequestWhenPhotoCheckIsOff`). Nur über diese Adresse schickt der Kern Fotos oder Angaben zur Auswertung.
+    static func proxyConfig(aiPhotoCheck: Bool, configured: ProxyConfig = .fromInfoPlist()) -> ProxyConfig {
+        aiPhotoCheck ? configured : ProxyConfig(baseURL: nil, sharedSecret: "")
+    }
+
+    /// Beispiel-Ergebnis für den Kern, solange kein Vermittlungs-Dienst eingerichtet ist; ohne Foto-Prüfung keines.
+    static func demoResult(aiPhotoCheck: Bool, bundle: Bundle = .main) -> Data? {
+        guard aiPhotoCheck else { return nil }
+        return bundle.url(forResource: "DemoTechnique", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+    }
 
     /// Preis-Hinweis des Kerns im Fragebogen: Ohne Gratis-Auswertungen (`freeScans` 0) sagt der Kern sonst
     /// „Auswertungen gehören zu Premium“. In Version 1.0 verkauft das Abo aber keine Auswertungen, sondern mehr

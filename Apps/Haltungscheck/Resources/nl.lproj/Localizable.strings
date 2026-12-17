@@ -63,7 +63,7 @@
 "picker.sub" = "Kies de oefening. Daarna laten we zien welke positie je fotografeert.";
 "picker.setup" = "Zo zet je je telefoon neer";
 "picker.start" = "Foto maken";
-"picker.last" = "Laatst %@";
+"picker.last" = "Gecheckt %@";
 "picker.new" = "Nog niet gecheckt";
 "setup.distance" = "2–3 m";
 "setup.1" = "Naast je, op heuphoogte (bijv. tegen een fles aan).";

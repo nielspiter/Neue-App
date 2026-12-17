@@ -63,7 +63,7 @@
 "picker.sub" = "Wybierz ćwiczenie. Potem pokażemy, jaką pozycję sfotografować.";
 "picker.setup" = "Jak ustawić telefon";
 "picker.start" = "Zrób zdjęcie";
-"picker.last" = "Ostatnio %@";
+"picker.last" = "Sprawdzono %@";
 "picker.new" = "Jeszcze nie sprawdzone";
 "setup.distance" = "2–3 m";
 "setup.1" = "Z boku, na wysokości bioder (np. oparty o butelkę).";

@@ -93,7 +93,7 @@ struct PlateCalculatorSheet: View {
 
     static func format(_ value: Double) -> String {
         value.truncatingRemainder(dividingBy: 1) == 0 ? String(Int(value)) : String(format: "%g", value)
-            .replacingOccurrences(of: ".", with: Locale.current.decimalSeparator ?? ",")
+            .replacingOccurrences(of: ".", with: AppLanguage.locale.decimalSeparator ?? ",")
     }
 }
 

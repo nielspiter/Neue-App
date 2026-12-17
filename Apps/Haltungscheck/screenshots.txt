@@ -3,6 +3,7 @@
 # Das Ergebnis-Foto kommt zuletzt: es öffnet die Kamera, und die Kamera-Frage von iOS bliebe sonst auf allen folgenden Fotos.
 1-fragebogen -shotStage 0 -shotQuestion 3
 1b-uebungen -shotStage 0 -shotQuestion 2
+1c-fragebogen-letzte-frage-preis -shotStage 0 -shotQuestion 5
 2-plan -shotStage 1 -seedDemo YES
 3-training -shotStage 2 -seedDemo YES
 3b-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES
@@ -58,6 +59,22 @@ s-pl-2-training-laeuft -shotStage 2 -seedDemo YES -shotWorkout YES -app.language
 s-pl-3-ich -shotStage 2 -seedDemo YES -startTab me -app.language pl -AppleLanguages (pl)
 s-pl-4-uebung-waehlen -shotStage 2 -seedDemo YES -showPicker YES -app.language pl -AppleLanguages (pl)
 s-pl-5-training -shotStage 2 -seedDemo YES -app.language pl -AppleLanguages (pl)
+# Belegfotos für die Freigabe (FREIGABE.md Blocker a1), Beispieldaten ohne Kamera und ohne Netz (Sources/ScreenshotSupport.swift).
+# Stehen hinter den Store-Fotos: `-shotScreen faults` legt eine Video-Aufnahme an, die sonst auf `s-*-3`/`s-*-4` zu sehen wäre.
+4g-video-abweichung -shotStage 2 -seedDemo YES -shotVideo deviation
+4h-video-ohne-abweichung -shotStage 2 -seedDemo YES -shotVideo clean
+4i-video-nicht-erkannt -shotStage 2 -seedDemo YES -shotVideo unrecognised
+4j-fehlerbilder-nach-video -shotStage 2 -seedDemo YES -shotScreen faults
+7b-uebungsliste-filter -shotStage 2 -seedDemo YES -shotScreen lifts -shotFilter chest:barbell
+7c-uebung-so-gehts -shotStage 2 -seedDemo YES -shotScreen liftpage:squat
+7d-uebung-technik -shotStage 2 -seedDemo YES -shotScreen liftpage:squat:technique
+3d-pausen-uhr -shotStage 2 -seedDemo YES -shotWorkout YES -shotRest YES
+8-speichern -shotStage 2 -seedDemo YES -shotScreen finish
+8b-zusammenfassung -shotStage 2 -seedDemo YES -shotScreen summary
+6c-statistik -shotStage 2 -seedDemo YES -shotScreen stats
+6d-koerpermasse -shotStage 2 -seedDemo YES -shotScreen measures
+6e-einstellungen -shotStage 2 -seedDemo YES -shotScreen settings
+4k-video-abweichung-englisch -shotStage 2 -seedDemo YES -shotVideo deviation -app.language en -AppleLanguages (en)
 dark
 10-training-dunkel -shotStage 2 -seedDemo YES -shotWorkout YES
 light

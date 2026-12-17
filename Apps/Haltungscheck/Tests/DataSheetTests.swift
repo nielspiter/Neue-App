@@ -109,6 +109,40 @@ final class DataSheetTests: XCTestCase {
         }
     }
 
+    /// Version 1.0 (Schalter `Features.aiPhotoCheck` aus): Die App gibt dem Kern weder eine Adresse noch ein
+    /// Beispiel-Ergebnis. Jede Auswertung (Fotos, Text, Rückfrage) bricht vor dem Versand ab, keine Anfrage geht hinaus
+    /// (Messlatte A17, Freigabe Blocker a3). Gegenprobe: mit eingeschaltetem Schalter erreicht derselbe Weg den Abfänger.
+    func testNoRequestWhenPhotoCheckIsOff() async throws {
+        XCTAssertFalse(Features.aiPhotoCheck)
+        XCTAssertFalse(AppRecipe.config.proxy.isConfigured, "ohne Foto-Prüfung keine Adresse des Vermittlungs-Dienstes")
+        XCTAssertNil(AppRecipe.demoResult(aiPhotoCheck: false))
+
+        let sessionConfig = URLSessionConfiguration.ephemeral
+        sessionConfig.protocolClasses = [Recorder.self]
+        let configured = ProxyConfig(baseURL: URL(string: "https://vermittler.example")!, sharedSecret: "test-secret")
+        let off = AnalysisClient(appID: AppRecipe.appID,
+                                 proxy: AppRecipe.proxyConfig(aiPhotoCheck: false, configured: configured),
+                                 demoResult: AppRecipe.demoResult(aiPhotoCheck: false),
+                                 session: URLSession(configuration: sessionConfig))
+        let state = richState()
+        let context = AppRecipe.scanConfig(exercise: .squat, plan: state.plan, previous: state.previous).context()
+        do {
+            _ = try await off.analyze(TechniqueAnalysis.self, imagesJPEG: [Data([1, 2, 3])], context: context)
+            XCTFail("ohne Foto-Prüfung darf keine Auswertung gelingen")
+        } catch let error as AnalysisError {
+            XCTAssertEqual(error, .notConfigured)
+        }
+        _ = try? await off.analyze(TechniqueAnalysis.self, text: "60 kg", context: context)
+        _ = try? await off.followUp(TechniqueAnalysis.self, question: "Warum?", previousResult: "Kniebeuge", context: context)
+        XCTAssertTrue(Recorder.requests.isEmpty, "Anfrage trotz ausgeschalteter Foto-Prüfung: \(Recorder.requests.map(\.request))")
+
+        let on = AnalysisClient(appID: AppRecipe.appID,
+                                proxy: AppRecipe.proxyConfig(aiPhotoCheck: true, configured: configured),
+                                session: URLSession(configuration: sessionConfig))
+        _ = try? await on.analyze(TechniqueAnalysis.self, imagesJPEG: [Data([4, 5, 6])], context: context)
+        XCTAssertEqual(Recorder.requests.count, 1, "Gegenprobe: mit Schalter an geht die Anfrage an den Abfänger")
+    }
+
     /// Video-Weg: Auswertung nur auf dem iPhone, ohne jede Anfrage.
     func testContextWithoutPlanHasNoPersonalData() {
         let keys = Set(AppRecipe.analysisContext(exercise: .plank, plan: nil, previous: nil).keys)

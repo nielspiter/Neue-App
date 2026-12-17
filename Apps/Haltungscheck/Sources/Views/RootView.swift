@@ -149,6 +149,15 @@ struct RootView: View {
         .overlay {
             if let kind = ScreenshotSupport.shotView {
                 ScreenshotPreview(kind: kind)
+            } else if let kind = ScreenshotSupport.shotVideo {
+                // Video-Bericht mit Beispielwerten (`-shotVideo`), ohne echtes Video.
+                ZStack {
+                    Color(uiColor: .systemBackground).ignoresSafeArea()
+                    VideoReportView(movie: FileManager.default.temporaryDirectory.appendingPathComponent("setfolio-shot.mov"),
+                                    exercise: .squat, onClose: {}, onPhoto: { _ in }, preset: DemoVideo.phase(kind))
+                }
+            } else if let kind = ScreenshotSupport.shotScreen {
+                ScreenshotScreen(kind: kind)
             }
         }
         // Öffnet den Analyse-Ablauf für Bildschirmfotos (`-shotScan YES`).
@@ -161,24 +170,66 @@ struct RootView: View {
             showScan = true
         }
         .onAppear {
-            ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             if let start = ScreenshotSupport.startTab { tab = start }
-            // Bildschirmfoto „laufendes Training“ (`-shotWorkout YES`): Einsteiger-Plan A mit Vorwerten starten.
-            if UserDefaults.standard.bool(forKey: "shotWorkout") {
-                let plan = StarterPlan.all[0]
-                // Laufendes Training aus einem früheren Foto (andere Sprache) verwerfen und neu beginnen.
-                if session.current != nil { session.discard() }
-                session.start(title: plan.title, routineID: nil, items: plan.items) { liftID in
-                    LogMath.previousSets(liftID: liftID, before: .now, in: workouts)
-                }
-            }
-            else if UserDefaults.standard.bool(forKey: "seedDemo"), session.current != nil {
-                // Andere Bildschirmfotos ohne übrig gebliebenes Training aus einem früheren Foto.
-                session.discard()
-            }
-            if UserDefaults.standard.bool(forKey: "showPicker") { showPicker = true }
             // Nach dem Fragebogen geht es zum Tagebuch, nicht mehr direkt zur Kamera (Tagebuch zuerst).
             FirstCheck.pending = false
+        }
+        .task {
+            await prepareScreenshotRun()
+        }
+    }
+
+    /// Nur für Bildschirmfotos (`-seedDemo`, `-shotWorkout`, `-shotScreen` …), im normalen Betrieb ohne Wirkung.
+    /// Läuft erst nach dem ersten Bild: Beim ersten Start mit leerem Speicher dauert das Anlegen der Beispiel-Daten
+    /// (Trainings, gezeichnete Beispielbilder) spürbar. Vorher lief es in `onAppear` vor dem ersten Bild, und das Foto
+    /// `3-training` (Lauf 50051309321) blieb weiß.
+    @MainActor
+    private func prepareScreenshotRun() async {
+        let defaults = UserDefaults.standard
+        let screen = ScreenshotSupport.shotScreen
+        let wantsWorkout = defaults.bool(forKey: "shotWorkout") || screen == "finish"
+        guard defaults.bool(forKey: "seedDemo") || wantsWorkout || defaults.bool(forKey: "showPicker") else { return }
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
+        if screen == "faults" { ScreenshotSupport.addDemoVideoCheck(context: context) }
+        if wantsWorkout {
+            // Laufendes Training (`-shotWorkout YES`): Einsteiger-Plan A mit Vorwerten starten. Vorwerte direkt aus dem
+            // Speicher lesen, weil die Liste `workouts` frisch angelegte Beispiel-Trainings noch nicht enthält.
+            let plan = StarterPlan.all[0]
+            let stored = (try? context.fetch(FetchDescriptor<Workout>())) ?? workouts
+            // Laufendes Training aus einem früheren Foto (andere Sprache) verwerfen und neu beginnen.
+            if session.current != nil { session.discard() }
+            session.start(title: plan.title, routineID: nil, items: plan.items) { liftID in
+                LogMath.previousSets(liftID: liftID, before: .now, in: stored)
+            }
+            if screen == "finish" {
+                // Speichern-Seite: einige Sätze erledigt, das Training läuft seit 48 Minuten, Fenster zu.
+                session.current?.start = Date.now.addingTimeInterval(-48 * 60)
+                completeShotSets(6, restAfterLast: false)
+                session.isPresented = false
+            } else if ScreenshotSupport.shotRest {
+                // Pausen-Uhr: erster Satz abgehakt, die Pause läuft.
+                completeShotSets(1, restAfterLast: true)
+            }
+        } else if defaults.bool(forKey: "seedDemo"), session.current != nil {
+            // Andere Bildschirmfotos ohne übrig gebliebenes Training aus einem früheren Foto.
+            session.discard()
+        }
+        if defaults.bool(forKey: "showPicker") { showPicker = true }
+    }
+
+    /// Hakt für Bildschirmfotos die ersten `count` Sätze ab (Gewicht vom letzten Mal, Ziel-Wiederholungen).
+    @MainActor
+    private func completeShotSets(_ count: Int, restAfterLast: Bool) {
+        guard let entries = session.current?.entries else { return }
+        var left = count
+        for entry in entries where left > 0 {
+            for set in entry.sets where left > 0 {
+                var filled = set
+                filled.reps = filled.reps ?? (entry.targetReps ?? 8)
+                left -= 1
+                session.toggleDone(filled, in: entry.id, rest: restAfterLast && left == 0)
+            }
         }
     }
 
@@ -371,7 +422,7 @@ struct ExercisePickerSheet: View {
                     }
                 }
                 Text(exercise.title).font(Brand.font(.headline)).foregroundStyle(.primary)
-                Text(last.map { T("picker.last", $0.date.formatted(.relative(presentation: .named))) } ?? T("picker.new"))
+                Text(last.map { T("picker.last", $0.date.relativeNamed) } ?? T("picker.new"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

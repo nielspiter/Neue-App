@@ -27,6 +27,8 @@ struct LiftDetailView: View {
     @Query(sort: \TechniqueCheck.date, order: .reverse) private var checks: [TechniqueCheck]
     let liftID: String
     var onBeforeTechnique: (() -> Void)?
+    /// Reiter beim Öffnen (nur Bildschirmfotos, `-shotScreen liftpage:<übung>:<reiter>`); sonst „Übersicht“.
+    var startPage: Page? = nil
 
     enum Page: String, CaseIterable, Identifiable {
         case overview, history, technique, records
@@ -60,6 +62,7 @@ struct LiftDetailView: View {
         .screenBackground()
         .navigationTitle(lift.name)
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { if let startPage { page = startPage } }
     }
 
     // MARK: Übersicht
@@ -235,7 +238,7 @@ struct LiftDetailView: View {
     private func lastCheck(_ last: TechniqueCheck, exercise: Exercise) -> some View {
         let analysis = last.analysis
         let results = angleResults(last, exercise: exercise)
-        SectionHeader(T("liftpage.tech.last"), trailing: last.date.formatted(.relative(presentation: .named)))
+        SectionHeader(T("liftpage.tech.last"), trailing: last.date.relativeNamed)
         if let data = last.photo, let image = UIImage(data: data) {
             ZStack(alignment: .topLeading) {
                 PoseOverlayImage(image: image, pose: last.pose, results: results)

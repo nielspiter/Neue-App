@@ -13,7 +13,8 @@ struct HaltungscheckApp: App {
     @AppStorage(AppLanguage.storageKey) private var language = ""
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoTechnique", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        // Ohne KI-Foto-Prüfung (1.0) kein Beispiel-Ergebnis und keine Adresse: Der Kern kann nichts senden (Recipe.proxyConfig).
+        let demo = AppRecipe.demoResult(aiPhotoCheck: Features.aiPhotoCheck)
         let store = PlanStore()
         _planStore = State(initialValue: store)
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall(), demoResult: demo))

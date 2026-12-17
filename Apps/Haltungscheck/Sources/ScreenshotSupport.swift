@@ -14,6 +14,43 @@ enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
     /// Einzelne Ansicht für Bildschirmfotos (`-shotView notjudge|figure|pain|timer`).
     static var shotView: String? { UserDefaults.standard.string(forKey: "shotView") }
+    /// Belegfoto eines Bildschirms, der sonst nur über mehrere Tipps erreichbar ist (`-shotScreen stats|measures|lifts|
+    /// liftpage:<übung>[:overview|history|technique|records]|finish|summary|settings|faults`).
+    static var shotScreen: String? { UserDefaults.standard.string(forKey: "shotScreen") }
+    /// Video-Bericht mit Beispielwerten statt eines echten Videos (`-shotVideo deviation|clean|unrecognised`).
+    static var shotVideo: String? { UserDefaults.standard.string(forKey: "shotVideo") }
+    /// Laufendes Training mit laufender Pausen-Uhr (`-shotWorkout YES -shotRest YES`).
+    static var shotRest: Bool { UserDefaults.standard.bool(forKey: "shotRest") }
+    /// Filter der Übungs-Liste (`-shotScreen lifts -shotFilter chest:barbell`), Muskel und Gerät wie im Code benannt.
+    static var shotFilter: (muscle: MuscleGroup?, equipment: Equipment?) {
+        let parts = (UserDefaults.standard.string(forKey: "shotFilter") ?? "").split(separator: ":").map(String.init)
+        let muscle = parts.first.flatMap(MuscleGroup.init(rawValue:))
+        let equipment = parts.count > 1 ? Equipment(rawValue: parts[1]) : nil
+        return (muscle, equipment)
+    }
+
+    /// Für das Foto der Fehlerbilder-Seite nach einem Video (`-shotScreen faults`): eine Video-Aufnahme der Kniebeuge
+    /// mit einer geschätzten Abweichung, wie sie `VideoReportView` speichert. Nur einmal angelegt.
+    static func addDemoVideoCheck(context: ModelContext) {
+        let all = (try? context.fetch(FetchDescriptor<TechniqueCheck>())) ?? []
+        guard !all.contains(where: { $0.source == VideoHonesty.videoSource }) else { return }
+        let range = TechniqueMath.displayRange(118)
+        let fault = TechniqueFault(code: "angle_knee_high", title: T("video.finding.high", Joint.knee.title), severity: "medium",
+                                   bodyPart: "", why: T("video.finding.d", range.low, range.high, 50, 100), cue: "", drill: "",
+                                   confidence: VideoHonesty.estimateConfidence)
+        let analysis = TechniqueAnalysis(
+            usable: true, issue: "none", exercise: Exercise.squat.rawValue, view: "side", phase: "video",
+            confidence: VideoHonesty.estimateConfidence, summary: T("video.summary"),
+            angles: [AngleReading(joint: Joint.knee.rawValue, degrees: 118, comment: "")],
+            faults: [fault], strengths: [], mainCue: "", changeVsPrevious: "", painFlag: false, safetyNote: ""
+        )
+        let pose = DemoArt.pose(for: .squat)
+        let check = TechniqueCheck(exercise: Exercise.squat.rawValue, photo: DemoArt.image(pose: pose).jpegData(compressionQuality: 0.8),
+                                   analysis: analysis, pose: pose, poseAspect: DemoArt.aspect, hits: (2, 3))
+        check.source = VideoHonesty.videoSource
+        context.insert(check)
+        try? context.save()
+    }
 
     /// `freshPlan`: Plan-Seite direkt nach dem Fragebogen, der Plan beginnt heute (sonst vor knapp zwei Wochen).
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore, freshPlan: Bool = false) {
@@ -219,5 +256,82 @@ struct ScreenshotPreview: View {
             break
         }
         return result
+    }
+}
+
+/// Video-Bericht für Bildschirmfotos (`-shotVideo`): gerechnete Beispielwerte einer Kniebeuge über zwei Wiederholungen,
+/// kein echtes Video, keine Person. Ausgewertet wird mit denselben Regeln wie echte Videos (`MotionRules`).
+enum DemoVideo {
+    static func phase(_ kind: String) -> VideoReportView.Phase {
+        if kind == "unrecognised" { return .failed(.tooFewFrames) }
+        let deviation = kind != "clean"
+        // Tiefster Punkt: mit Abweichung Knie 118° (über dem Ziel 50–100°) und Oberkörper 58° (knapp über 15–50°),
+        // ohne Abweichung alle Winkel im Zielbereich.
+        let bottoms: [Double] = deviation ? [120, 118] : [88, 86]
+        let hipBottom: Double = deviation ? 96 : 80
+        let trunkBottom: Double = deviation ? 58 : 35
+        let top: Double = 168
+        var knees: [Double] = [top]
+        for bottom in bottoms {
+            knees += [150, 132, bottom + 8, bottom, bottom + 10, 135, 155, top]
+        }
+        let lowest = bottoms.min() ?? top
+        let pose = DemoArt.pose(for: .squat)
+        let samples: [FrameSample] = knees.enumerated().map { index, knee in
+            let depth = max(0, min(1, (top - knee) / max(top - lowest, 1)))
+            return FrameSample(time: Double(index) * 0.25, pose: pose, angles: [
+                .knee: knee,
+                .hip: 172 - depth * (172 - hipBottom),
+                .trunkLean: 8 + depth * (trunkBottom - 8)
+            ])
+        }
+        let key = samples.min { ($0.angles[.knee] ?? top) < ($1.angles[.knee] ?? top) } ?? samples[0]
+        return .done(VideoAnalyzer.Output(samples: samples, keySample: key, keyImage: DemoArt.image(pose: pose),
+                                          aspect: DemoArt.aspect, startSample: nil, startImage: nil))
+    }
+}
+
+/// Bildschirme für Belegfotos (`-shotScreen`), über die Hauptansicht gelegt. Im normalen Betrieb nie gezeigt.
+struct ScreenshotScreen: View {
+    let kind: String
+    @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
+
+    var body: some View {
+        ZStack {
+            Color(uiColor: .systemBackground).ignoresSafeArea()
+            content
+        }
+    }
+
+    private var parts: [String] { kind.split(separator: ":").map(String.init) }
+
+    @ViewBuilder
+    private var content: some View {
+        switch parts.first ?? "" {
+        case "stats":
+            NavigationStack { StatsScreen() }
+        case "measures":
+            NavigationStack { MeasuresScreen() }
+        case "lifts":
+            LiftPickerSheet(initialMuscle: ScreenshotSupport.shotFilter.muscle,
+                            initialEquipment: ScreenshotSupport.shotFilter.equipment) { _ in }
+        case "liftpage":
+            NavigationStack {
+                LiftDetailView(liftID: parts.count > 1 ? parts[1] : "squat",
+                               startPage: parts.count > 2 ? LiftDetailView.Page(rawValue: parts[2]) : nil)
+            }
+        case "finish":
+            FinishWorkoutSheet(onSave: { _, _, _ in })
+        case "summary":
+            if let latest = workouts.first {
+                WorkoutSummaryView(workoutID: latest.id, onClose: {})
+            }
+        case "settings":
+            ProfileScreen()
+        case "faults":
+            FaultsView(onCheck: { _ in })
+        default:
+            EmptyView()
+        }
     }
 }

@@ -32,7 +32,7 @@ struct NextUp {
     var detailText: String {
         var parts = [T("starter.count", routine.items.count)]
         if let typicalMinutes { parts.append(T("next.minutes", typicalMinutes)) }
-        if let lastDone { parts.append(T("next.last", lastDone.formatted(.relative(presentation: .named)))) }
+        if let lastDone { parts.append(T("next.last", lastDone.relativeNamed)) }
         return parts.joined(separator: " · ")
     }
 

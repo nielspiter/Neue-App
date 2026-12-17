@@ -291,9 +291,10 @@ enum LogMath {
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
     }
 
-    /// Gewicht ohne überflüssige Nachkommastellen: „60“, „62,5“.
+    /// Gewicht ohne überflüssige Nachkommastellen: „60“, „62,5“ (Englisch „62.5“). Zahlenformat der App-Sprache wie beim
+    /// Volumen (`Double.oneDecimal`), nicht der Region des iPhones; sonst stand im Englischen „52,5 kg“ neben „24.4 t“.
     static func kg(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(0...2)))
+        value.formatted(.number.precision(.fractionLength(0...2)).locale(AppLanguage.locale))
     }
 
     /// Dauer als „1:05 h“ oder „45 min“.
