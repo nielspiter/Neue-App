@@ -36,6 +36,23 @@ struct PhotoSuggestionView: View {
         let items = PhotoItems.lineItems(from: analysis)
         NavigationStack {
             List {
+                // Soll: Sicherheits-Sperre (Strom, Gas, Statik, Asbest) bleibt als Hinweis beim KI-Vorschlag erhalten.
+                if let hazard = analysis.safety.hazardTitle {
+                    Section {
+                        Label {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(hazard).font(.headline)
+                                if !analysis.safety.warning.isEmpty { Text(analysis.safety.warning).font(.subheadline) }
+                                if analysis.safety.proOnly || Safety.proOnlyHazards.contains(analysis.safety.hazard) {
+                                    Text(T("photo.safety.pro")).font(.footnote).foregroundStyle(.secondary)
+                                }
+                            }
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
                 Section {
                     HStack(spacing: 12) {
                         Image(uiImage: image)

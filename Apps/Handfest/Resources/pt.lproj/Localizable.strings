@@ -546,3 +546,4 @@
 "editor.cancelInvoice.message" = "É criada uma nota de crédito com número próprio que anula esta fatura. Ambas ficam guardadas.";
 "offer.partialFirstN" = "Faturar primeiro um sinal de %d %%";
 "deposit.setting" = "Sinal: %d %%";
+"photo.safety.pro" = "Trabalhos em eletricidade, gás, estrutura ou amianto apenas com a habilitação necessária e segundo as regras de segurança em vigor.";

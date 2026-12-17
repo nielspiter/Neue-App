@@ -45,7 +45,7 @@ SO GEHT'S
 
 ANGEBOT ZUR RECHNUNG
 • Angenommenes Angebot mit einem Tipp in die Rechnung umwandeln.
-• Erst 30 % Abschlag abrechnen, später die Schlussrechnung – bereits gestellte Abschläge werden abgezogen.
+• Erst einen Abschlag abrechnen (10–50 %, frei wählbar), später die Schlussrechnung – bereits gestellte Abschläge werden abgezogen.
 • Der Verlauf je Auftrag zeigt Angebot, Abschläge, Rechnung und was noch offen ist.
 
 E-RECHNUNG
@@ -93,7 +93,7 @@ HOW IT WORKS
 
 QUOTE TO INVOICE
 • Turn an accepted quote into an invoice with one tap.
-• Bill a 30% deposit first and the final invoice later – deposits already billed are deducted.
+• Bill a deposit first (10–50 %, your choice) and the final invoice later – deposits already billed are deducted.
 • The job history shows quote, deposits, invoice and what is still open.
 
 E-INVOICE FOR GERMANY
@@ -129,7 +129,7 @@ Metriva est conçu pour les artisans et les petites entreprises : rédigez devis
 • Touchez +, choisissez facture ou devis – le prochain numéro s’affiche déjà.
 • Choisissez le client, ajoutez des lignes ou reprenez vos articles.
 • Ou prenez une photo du travail et laissez Metriva proposer des lignes. Chaque proposition est signalée et ne compte qu’une fois acceptée.
-• Transformez un devis accepté en facture d’un geste ; facturez d’abord un acompte de 30 %, puis la facture de solde (les acomptes déjà facturés sont déduits).
+• Transformez un devis accepté en facture d’un geste ; facturez d’abord un acompte (10 à 50 %), puis la facture de solde (les acomptes déjà facturés sont déduits).
 • Avant l’envoi, une liste de contrôle indique les mentions manquantes. Pour les questions fiscales, adressez-vous à votre expert-comptable.
 • Pour l’Allemagne : facture électronique XRechnung 3.0 (EN 16931) en plus du PDF.
 • Vue d’ensemble des montants impayés et en retard, relance aimable en un geste.
@@ -157,7 +157,7 @@ Metriva está pensado para profesionales de oficios y pequeñas empresas: haga p
 • Toque +, elija factura o presupuesto – el siguiente número ya aparece.
 • Elija el cliente, añada partidas o elíjalas de sus artículos guardados.
 • O haga una foto del trabajo y deje que Metriva sugiera partidas. Cada sugerencia está marcada y solo cuenta cuando usted la acepta.
-• Convierta un presupuesto aceptado en factura con un toque; primero un anticipo del 30 %, después la factura final (con los anticipos ya facturados descontados).
+• Convierta un presupuesto aceptado en factura con un toque; primero un anticipo (del 10 al 50 %), después la factura final (con los anticipos ya facturados descontados).
 • Antes de enviar, una lista de comprobación muestra qué dato obligatorio falta. Para dudas fiscales, consulte a su gestor o asesor fiscal.
 • Para Alemania: factura electrónica XRechnung 3.0 (EN 16931) además del PDF.
 • Resumen de lo pendiente y lo vencido, recordatorio amable con un toque.
@@ -185,7 +185,7 @@ Metriva è pensata per artigiani e piccole imprese: preventivi e fatture diretta
 • Tocchi +, scelga fattura o preventivo – il prossimo numero è già pronto.
 • Scelga il cliente, aggiunga voci o le scelga tra i Suoi articoli salvati.
 • Oppure scatti una foto del lavoro e lasci che Metriva suggerisca le voci. Ogni suggerimento è segnalato e conta solo quando lo accetta.
-• Trasformi un preventivo accettato in fattura con un tocco; prima un acconto del 30 %, poi la fattura a saldo (con gli acconti già fatturati detratti).
+• Trasformi un preventivo accettato in fattura con un tocco; prima un acconto (dal 10 al 50 %), poi la fattura a saldo (con gli acconti già fatturati detratti).
 • Prima dell’invio, una lista di controllo mostra i dati obbligatori mancanti. Per le questioni fiscali, si rivolga al Suo commercialista.
 • Per la Germania: fattura elettronica XRechnung 3.0 (EN 16931) oltre al PDF.
 • Panoramica degli importi da incassare e scaduti, sollecito cortese con un tocco.
@@ -213,7 +213,7 @@ O Metriva foi feito para profissionais de ofícios e pequenas empresas: orçamen
 • Toque em +, escolha fatura ou orçamento – o próximo número já está lá.
 • Escolha o cliente, adicione itens ou escolha-os dos seus artigos guardados.
 • Ou tire uma foto do trabalho e deixe o Metriva sugerir itens. Cada sugestão está assinalada e só conta depois de a aceitar.
-• Transforme um orçamento aceite em fatura com um toque; primeiro um adiantamento de 30 %, depois a fatura final (com os adiantamentos já faturados descontados).
+• Transforme um orçamento aceite em fatura com um toque; primeiro um adiantamento (de 10 a 50 %), depois a fatura final (com os adiantamentos já faturados descontados).
 • Antes de enviar, uma lista de verificação mostra o que falta. Para questões fiscais, consulte o seu contabilista.
 • Para a Alemanha: fatura eletrónica XRechnung 3.0 (EN 16931) além do PDF.
 • Resumo do que está em aberto e em atraso, lembrete cordial com um toque.
@@ -241,7 +241,7 @@ Metriva is gemaakt voor vakmensen en kleine bedrijven: offertes en facturen dire
 • Tik op +, kies factuur of offerte – het volgende nummer staat al klaar.
 • Kies de klant, voeg regels toe of neem ze over uit uw artikelen.
 • Of maak een foto van het werk en laat Metriva regels voorstellen. Elk voorstel is gemarkeerd en telt pas als u het overneemt.
-• Zet een geaccepteerde offerte met één tik om in een factuur; eerst een voorschot van 30%, later de eindfactuur (eerder gefactureerde voorschotten worden afgetrokken).
+• Zet een geaccepteerde offerte met één tik om in een factuur; eerst een voorschot (10–50%), later de eindfactuur (eerder gefactureerde voorschotten worden afgetrokken).
 • Voor het versturen toont een controlelijst welke verplichte gegevens ontbreken. Met belastingvragen kunt u terecht bij uw boekhouder.
 • Voor Duitsland: e-factuur XRechnung 3.0 (EN 16931) naast de pdf.
 • Overzicht van openstaande en achterstallige bedragen, vriendelijke herinnering met één tik.
@@ -269,7 +269,7 @@ Metriva powstała dla fachowców i małych firm: oferty i faktury prosto na budo
 • Dotknij +, wybierz fakturę lub ofertę – następny numer jest już gotowy.
 • Wybierz klienta, dodaj pozycje albo wybierz je z zapisanych artykułów.
 • Albo zrób zdjęcie pracy, a Metriva zaproponuje pozycje. Każda propozycja jest oznaczona i liczy się dopiero po zatwierdzeniu.
-• Przyjętą ofertę jednym dotknięciem zamienisz w fakturę; najpierw zaliczka 30%, potem faktura końcowa (z odliczeniem zafakturowanych zaliczek).
+• Przyjętą ofertę jednym dotknięciem zamienisz w fakturę; najpierw zaliczka (10–50%), potem faktura końcowa (z odliczeniem zafakturowanych zaliczek).
 • Przed wysłaniem lista kontrolna pokazuje brakujące dane. W sprawach podatkowych skonsultuj się z księgowym lub doradcą podatkowym.
 • Dla Niemiec: e-faktura XRechnung 3.0 (EN 16931) oprócz PDF.
 • Przegląd kwot do zapłaty i po terminie, uprzejme przypomnienie jednym dotknięciem.
@@ -290,7 +290,7 @@ Aus den Bildschirmfotos der Testversion (`screenshots.txt`, CI-Lauf mit `-seedDe
 Sprache des Stores; keine Marken- oder Konkurrenznamen.
 
 ## Hinweise für die Apple-Prüfung
-- Demo ohne Konto: die App braucht keine Anmeldung. „Aus Foto“ funktioniert im Prüf-Modus mit Beispielergebnis, falls der KI-Dienst nicht erreichbar ist.
+- Demo ohne Konto: die App braucht keine Anmeldung. „Aus Foto“: ein beliebiges Foto einer Handwerksarbeit aufnehmen (z. B. Wand, Wasserhahn); die KI schlägt Positionen mit Preisspanne vor, die einzeln übernommen werden. Dafür ist eine Internetverbindung nötig.
 - Eigener Nutzen (4.3): Angebot → Rechnung, Abschlag/Schlussrechnung, XRechnung-Export, Foto-Vorschläge.
 
 ## Offene Punkte

@@ -546,3 +546,4 @@
 "editor.cancelInvoice.message" = "Se crea una factura rectificativa con su propio número que anula esta. Ambas se conservan.";
 "offer.partialFirstN" = "Facturar primero un anticipo del %d %%";
 "deposit.setting" = "Anticipo: %d %%";
+"photo.safety.pro" = "Trabajos de electricidad, gas, estructura o amianto solo con la habilitación necesaria y según las normas de seguridad vigentes.";

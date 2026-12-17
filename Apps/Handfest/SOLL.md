@@ -64,6 +64,33 @@ wird je Sprache übersetzt. „Handfest“ ist deutsch → wird ersetzt (Claude-
 derselben Markenidee → Bildschirm-Varianten; Name, Logo und Design gehören sichtbar zusammen. (4) Jede Stufe: Claude und Astra unabhängig, blind gemeinsam
 bewertet, bis 3 Runden, dann übernehmen; Zusatzkriterium „passt zu Name und Markenidee“. (5) Ergebnis und verworfene Vorschläge in `marke/`.
 
+### Pflicht, Anspruch und Freigabetest für den neuen Zweck (17.12.2026, ersetzt Abschnitt 3 und „Messlatte 3.0“ unten)
+
+**Anspruch (eng, prüfbar):** „Ein Handwerker schreibt auf dem iPhone ein Angebot oder eine Rechnung mit allen Pflichtangaben
+(§ 14 UStG) in unter 2 Minuten, sendet sie als PDF und – bei Firmen und Behörden – als gültige XRechnung (EN 16931) und sieht,
+was noch offen ist; Daten bleiben auf dem iPhone.“
+**Stärkste Alternative:** Invoice Simple (Branchenführer, App) und für die E-Rechnung sevdesk (Web/App). Vorsprung muss sein:
+geprüfte XRechnung direkt vom iPhone, Prüfliste der Pflichtangaben, Abschlag/Schlussrechnung/Storno fürs Handwerk, ohne Konto
+und ohne Server. Bis zum belegten Vergleich (Messlatte Nr. 12): „Vorsprung ungeprüft“.
+
+| Nr. | Pflichtpunkt | Woran ein Test es erkennt | Stand 17.12. |
+| --- | --- | --- | --- |
+| P1 | Rechnung mit allen Pflichtangaben nach § 14 Abs. 4 UStG | Prüfliste vor dem Senden zeigt fehlende Angaben; PDF enthält Firma, Kunde, Nummer, Datum, Leistungsdatum, Netto/Steuer/Brutto bzw. § 19-Hinweis | erfüllt laut Code und Tests (`Checklist`, `DocumentPDF`); auf dem iPhone nicht geprüft |
+| P2 | Gültige E-Rechnung (XRechnung 3.0, CII) | Prüfprogramm ohne Fehler für Standard, Rabatt/Teilzahlung, Kleinunternehmer, Storno | erfüllt: Mustang 2.27, `ergebnisse/xrechnung/PRUEFUNG.md` |
+| P3 | Fortlaufende Nummern ohne Doppel, kein Löschen gesendeter Rechnungen ohne Spur | gesendete Nummer wird nie neu vergeben; Storno statt Löschen | erfüllt laut Tests (`testSentNumberIsNeverReusedAfterDelete`, `testCancelCreatesStornoAndClosesOriginal`) |
+| P4 | Angebot → Rechnung, Abschlag, Schlussrechnung | ein Tipp; Abschläge werden in der Schlussrechnung abgezogen | erfüllt laut Tests (`BillingStoreTests`) |
+| P5 | KI-Vorschläge zählen erst nach Übernahme | nicht übernommene Vorschläge erscheinen nie in Summe, PDF, XRechnung, CSV, Mail | erfüllt für Summe/PDF/XML (`testSuggestionsDoNotCountUntilAccepted`); CSV/Mail: Test offen |
+| P6 | Sicherheitshinweis bei „Aus Foto“ (Strom, Gas, Statik, Asbest) | Hinweis über den Vorschlägen, wenn die KI eine Gefahr meldet | erfüllt ab Build 12 (`PhotoSuggestionView`); KI-Test mit Fallen-Fotos offen (Astra/OpenAI-Guthaben) |
+| P7 | Ehrliche Bezahlseite, 3 Dokumente gratis vor jeder Zahlung | Rundgang ohne Kauf bis zur gesendeten Rechnung | erfüllt laut Code (`NewDocument.mayCreate`); Testkauf auf dem iPhone offen |
+| P8 | Daten nur auf dem iPhone (außer „Aus Foto“, Senden/Teilen durch den Nutzer) | Datenblatt `APP.md` stimmt mit dem Code überein | Datenblatt ergänzt 17.12.; Datenblatt-Test im Code offen |
+
+**Freigabetest (lösbare Fälle):** 10 Testabläufe auf dem iPhone: (1) Rechnung an Privatkunde mit 19 %, (2) mit 7 % und 19 % gemischt,
+(3) Kleinunternehmer § 19, (4) Firmenkunde mit Leitweg-ID → XRechnung, (5) Angebot → 30 % Abschlag → Schlussrechnung, (6) Teilzahlung
++ Erinnerung, (7) Storno, (8) Rabatt 3 %, (9) „Aus Foto“ mit Wandfoto, (10) „Aus Foto“ mit Foto eines Sicherungskastens.
+**Sperrfehler:** (a) falsche Summe/Steuer im PDF oder XML, (b) ungültige XRechnung bei vollständigen Angaben, (c) doppelte
+Rechnungsnummer, (d) nicht übernommener KI-Vorschlag in einem Dokument, (e) Fall 10 ohne Sicherheitshinweis.
+**Zielwert:** 10 von 10 Abläufen ohne Sperrfehler; Fälle 1–8 in je unter 2 Minuten (bekannter Kunde/Artikel).
+
 **Bildschirme für die Entwurfsseite:** Start (Rechnungsliste) · Rechnung schreiben (Kernablauf) · Menüleiste · Angebote (Liste,
 Umwandeln) · Senden/E-Rechnung (Ergebnis) · Mehr/Firma (Profil) · Gesamtbild.
 

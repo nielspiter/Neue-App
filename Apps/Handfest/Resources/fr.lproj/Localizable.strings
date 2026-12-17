@@ -546,3 +546,4 @@
 "editor.cancelInvoice.message" = "Une facture d'annulation avec son propre numéro est créée pour annuler celle-ci. Les deux restent enregistrées.";
 "offer.partialFirstN" = "Facturer d'abord un acompte de %d %%";
 "deposit.setting" = "Acompte : %d %%";
+"photo.safety.pro" = "Travaux sur l'électricité, le gaz, la structure ou l'amiante uniquement avec l'habilitation requise et selon les règles de sécurité en vigueur.";

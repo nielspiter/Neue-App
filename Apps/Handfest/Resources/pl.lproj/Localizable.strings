@@ -546,3 +546,4 @@
 "editor.cancelInvoice.message" = "Powstanie faktura korygująca z własnym numerem, która anuluje tę fakturę. Obie zostają zapisane.";
 "offer.partialFirstN" = "Najpierw zaliczka %d %%";
 "deposit.setting" = "Zaliczka: %d %%";
+"photo.safety.pro" = "Prace przy instalacji elektrycznej, gazowej, konstrukcji lub azbeście tylko z wymaganymi uprawnieniami i zgodnie z przepisami BHP.";

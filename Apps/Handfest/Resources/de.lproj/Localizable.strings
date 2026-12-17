@@ -546,3 +546,4 @@
 "editor.cancelInvoice.message" = "Es entsteht eine Stornorechnung mit eigener Nummer, die diese Rechnung aufhebt. Beide bleiben gespeichert.";
 "offer.partialFirstN" = "Erst %d %% Abschlag abrechnen";
 "deposit.setting" = "Abschlag: %d %%";
+"photo.safety.pro" = "Arbeiten an Strom, Gas, Statik oder Asbest nur mit der nötigen Zulassung und nach den geltenden Sicherheitsregeln.";
