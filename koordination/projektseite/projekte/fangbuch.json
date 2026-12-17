@@ -16,10 +16,10 @@
  "zustaendig": "Konto 1 (Chat „1 App-Programmierung › Fangbuch“, session_01MbRKuEQvTYeu64jSYm19Wt) ab 16.12. 11:00 Wien",
  "ampel": "gruen",
  "fortschritt": 73,
- "stand": "Testversion 6 auf TestFlight (faire Obergrenze, ehrliche Begrüßung). Freigabe-Prüfung: noch nicht einreichbar – Hürden: OpenAI-Guthaben für KI-Test, Ihre Angaben fürs Impressum, Preis, iPhone-Test.",
+ "stand": "Bevorzugte Fassung auf TestFlight (Testversion 6). Begründung je Bildschirm mit Alternativen und Vorstellung fertig. Offen nur bei Ihnen: OpenAI-Guthaben, Preis, Impressum-Angaben, Markenprüfung, iPhone-Test, Einreichen.",
  "stand_datum": "2026-12-16",
  "soll_ist": "Kernfunktionen nach Leitbild gebaut.",
- "naechstes": "Nach Aufladen des OpenAI-Guthabens: KI-Test mit 20 Fischfotos; Store-Bilder je Sprache.",
+ "naechstes": "Nach Aufladen des OpenAI-Guthabens KI-Test mit 20 Fischfotos; Ihre Korrekturen jederzeit einarbeiten.",
  "niels_muss": "OpenAI-Guthaben aufladen; Name, Anschrift, Support-E-Mail für die Datenschutzseite; Preis; Testkauf am iPhone (Liste in FREIGABE.md).",
  "meilensteine": [
   {
@@ -593,6 +593,22 @@
    "datum": "2026-12-16",
    "url": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/FREIGABE.md",
    "beschreibung": "nach Messlatte, mit Hürden"
+  },
+  {
+   "titel": "Vorstellung der App",
+   "art": "Bericht",
+   "version": "1",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/VORSTELLUNG.md",
+   "beschreibung": "was Finmetra kann, wichtigste Entscheidungen"
+  },
+  {
+   "titel": "Begründung je Bildschirm mit Alternativen",
+   "art": "Bericht",
+   "version": "1",
+   "datum": "2026-12-17",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/BEGRUENDUNG.md",
+   "beschreibung": "11 Bildschirme, warum so, Alternativen mit Bildern"
   }
  ],
  "festlegungen": [
@@ -628,6 +644,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-17",
+   "text": "Begründung mit Alternativen und Vorstellung fertig; offene Punkte gebündelt in FUER_NIELS_AM_ENDE.md."
+  },
   {
    "datum": "2026-12-16",
    "text": "Testversion 6 auf TestFlight; Freigabe-Prüfung; 20 KI-Testfälle (Lauf wartet auf Guthaben)."
@@ -696,7 +716,10 @@
  "links": {
   "zweig": "https://github.com/nielspiter/Neue-App/tree/claude/fangbuch-leitbild",
   "uebergabe": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/UEBERGABE.md",
-  "verlauf": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/VERLAUF.md"
+  "verlauf": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/VERLAUF.md",
+  "vorstellung": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/VORSTELLUNG.md",
+  "begruendung": "https://github.com/nielspiter/Neue-App/blob/claude/fangbuch-leitbild/Apps/Fangbuch/BEGRUENDUNG.md",
+  "entscheidungsweg": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/koordination/entscheidungen/fangbuch.md"
  },
  "aktualisiert": "2026-12-15 07:30 Wien",
  "von": "Konto 2 · Fangbuch (Teil 4)",
