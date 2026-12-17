@@ -22,3 +22,11 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Markenprüfung „Kilovia“ (DPMA/EUIPO/USPTO Kl. 9), Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Kilovia gebaut.
 - Datenschutz-/Hilfeseite: Name, Anschrift, E-Mail des Anbieters eintragen (Platzhalter in `docs/wegbuch/*.html`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
+
+## fangbuch (Finmetra, früher Fangbuch)
+- **OpenAI-Guthaben für die App selbst** (nicht nur Astra): Die Foto-Bestimmung der App läuft über OpenAI; mit leerem Guthaben bestimmt auch die Testversion keine Fische, und der KI-Test mit 20 Fischfotos (qa/testfotos/faelle.json) bricht ab. Empfehlung: vor dem Ausprobieren und vor der Einreichung aufladen; danach startet der Chat den KI-Test (KI-Testfotos, recipes=fishing).
+- **Preis** in App Store Connect anlegen – Empfehlung (gilt als Annahme): `fangbuch.premium.yearly` 24,99 €/Jahr mit 7 Tagen gratis, `fangbuch.premium.monthly` 4,99 €/Monat, kein Wochenabo.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail des Anbieters eintragen (Platzhalter in `docs/fangbuch/privacy.html`, `support.html`).
+- **Markenprüfung „Finmetra“** (DPMA/EUIPO, Kl. 9/42), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Finmetra gebaut.
+- **Am iPhone ausprobieren:** Testkauf, Kündigen, Wiederherstellen, größte Schrift, VoiceOver, Flugmodus (Liste in `Apps/Fangbuch/FREIGABE.md`). TestFlight-Testversion 6 ist da.
+- Einreichen zur App-Store-Prüfung (nach Ihrem Ja).
