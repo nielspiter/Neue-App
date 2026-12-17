@@ -128,6 +128,32 @@ enum GameName {
         }
         return species.title
     }
+
+    /// Wahlfelder „Stück“ für das Abschuss-Formular (Runde 4): Geschlecht und Alter in EINEM Schritt, beschriftet mit dem weidmännischen Namen.
+    /// Gleiche Namen über Geschlechter (Kitz) werden zusammengelegt (Geschlecht offen); gleiche Namen über Alter bekommen die Altersklasse dazu.
+    struct Choice: Identifiable, Hashable {
+        let sex: Sex
+        let age: AgeClass
+        let title: String
+        var id: String { "\(sex.rawValue)-\(age.rawValue)" }
+    }
+
+    static func choices(for species: Species) -> [Choice] {
+        guard species.isHoofed else {
+            return [Sex.male, .female].map { Choice(sex: $0, age: .unknown, title: $0.title) }
+        }
+        var raw: [(Sex, AgeClass, String)] = []
+        for age in [AgeClass.young, .yearling, .adult] {
+            for sex in [Sex.male, .female] {
+                let n = name(species, sex, age)
+                if let i = raw.firstIndex(where: { $0.1 == age && $0.2 == n }) { raw[i].0 = .unknown } else { raw.append((sex, age, n)) }
+            }
+        }
+        return raw.map { sex, age, n in
+            let clash = raw.contains { $0.2 == n && $0.1 != age }
+            return Choice(sex: sex, age: age, title: clash ? "\(n), \(age.title(for: species))" : n)
+        }
+    }
 }
 
 enum HuntType: String, CaseIterable, Identifiable, Codable, Sendable {

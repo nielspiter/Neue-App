@@ -58,15 +58,17 @@ struct HarvestForm: View {
                     }
                     .padding(.vertical, 4)
                 }
+                // Runde 4, Nr. 1: Geschlecht und Alter in einem Schritt – große Wahlfelder mit dem weidmännischen Namen statt zwei Umschaltern.
                 Section(T("form.sexAge")) {
-                    Picker(T("form.sex"), selection: $sex) {
-                        ForEach(Sex.allCases) { Text($0.title).tag($0) }
+                    FlowLayout(spacing: 8) {
+                        ForEach(GameName.choices(for: species)) { c in
+                            SelectChip(title: c.title, selected: sex == c.sex && (age == c.age || !species.isHoofed)) {
+                                sex = c.sex
+                                if species.isHoofed { age = c.age }
+                            }
+                        }
                     }
-                    .pickerStyle(.segmented)
-                    Picker(T("form.age"), selection: $age) {
-                        ForEach(AgeClass.allCases) { Text($0.title(for: species)).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
+                    .padding(.vertical, 4)
                 }
                 Section {
                     Stepper(value: $weight, in: 0...250, step: 0.5) {
