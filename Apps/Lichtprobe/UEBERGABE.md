@@ -27,6 +27,10 @@ Stand 15.12.2026 ca. 03:35 Wien · Konto 2 · Chat „1 App-Programmierung › F
   Astra-Auftrag frage-prio-design-gradino-v2-1 (Blindbewertung + 3 Astra-Grundstile) auf cznay1. Frage fotobearbeitung-entwuerfe-v2.json, Stilregister ergänzt.
   Astra-Entwurf-1 „Küstenabzug“ fällt nach Standard durch (Rosa-Papier). CI-Läufe nach Commits 3aea6dfa/3a561451 prüfen!
 
+- 17.12. ~01:50 (Konto 1, jetzt Besitzer): „Alles richten“ lässt Farbstich unangetastet (Befund.istFarbe, vorschlag(mitFarbe:)),
+  Probestreifen-Mitte bleibt der Farb-Vorschlag, Ergebnis-Zeile „gelassen“ (fertig.farbeGelassen, 8 Sprachen). Serie richtet Farbe weiter.
+  CI-Lauf 49938562989 GRÜN (nach Neustart wegen fehlendem Mac-Rechner). Wecker für diese Sitzung NICHT angelegt (offen).
+
 ## Nächste Schritte (in dieser Reihenfolge)
 0. ERLEDIGT 15.12. ~04:00: Astra-Runde 1 abgeholt, Einigung „Stufenlicht/Peillinie“ v2.1 (#006F91, Cyan-Knopf, Gelb nur Symbol) eingebaut – CI-Lauf prüfen!
    Motivproben ERLEDIGT (b424c024). Danach die „Offenen Bau-Punkte“ aus entwuerfe/bewertung.md (Farbstich nicht in Alles richten, Serie 5 prüfen, erster Start mit Beispiel). Alt: Astra-Ergebnis docs/qualitaet/gegenlesen/frage-prio-design-gradino-v2-1.md abholen, mit bewertung.md zusammenführen
