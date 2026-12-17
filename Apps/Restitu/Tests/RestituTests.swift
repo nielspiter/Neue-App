@@ -150,10 +150,34 @@ final class RestituTests: XCTestCase {
         XCTAssertEqual(groups.map(\.0), [.data, .energy])
     }
 
+    func testCatalogCountryFilterAndOrder() {
+        let json = """
+        [{"id":"c","kind":"telecom","title":"C","plaintiff":"vzbv","defendant":"Z","affected":"…","court":null,
+          "source":"https://www.vzbv.de","verified":false,"remedy":true,"registration":"closed"},
+         {"id":"a","kind":"energy","title":"A","plaintiff":"vzbv","defendant":"X","affected":"…","court":null,
+          "source":"https://www.vzbv.de","verified":false,"remedy":true,"country":"at","registration":"soon"},
+         {"id":"b","kind":"data","title":"B","plaintiff":"vzbv","defendant":"Y","affected":"…","court":"OLG","caseNumber":"3 VKl 1/25",
+          "source":"https://www.vzbv.de","verified":false,"remedy":false,"country":"DE","registration":"open","asOf":"2026-12-17"}]
+        """
+        let list = ProceedingCatalog.decode(Data(json.utf8))
+        XCTAssertEqual(list.count, 3)
+        XCTAssertEqual(ProceedingCatalog.countries(list), ["AT", "DE"])
+        XCTAssertEqual(ProceedingCatalog.filtered(list, country: nil).map(\.id), ["b", "a", "c"])
+        XCTAssertEqual(ProceedingCatalog.filtered(list, country: "DE").map(\.id), ["b", "c"])
+        XCTAssertEqual(list.first { $0.id == "c" }?.countryCode, "DE")
+        XCTAssertEqual(list.first { $0.id == "b" }?.caseNumber, "3 VKl 1/25")
+    }
+
     func testBundledCatalogHasSourceForEveryEntry() {
         let list = ProceedingCatalog.load(bundle: Bundle(for: CaseFile.self))
         XCTAssertFalse(list.isEmpty)
-        for p in list { XCTAssertTrue(p.source.absoluteString.hasPrefix("https://"), p.id) }
+        XCTAssertGreaterThanOrEqual(list.count, 7)
+        XCTAssertEqual(Set(list.map(\.id)).count, list.count)
+        for p in list {
+            XCTAssertTrue(p.source.absoluteString.hasPrefix("https://"), p.id)
+            XCTAssertNotNil(p.registration, p.id)
+            XCTAssertNotNil(p.asOf, p.id)
+        }
     }
 
     // MARK: Erinnerungen und Anschreiben

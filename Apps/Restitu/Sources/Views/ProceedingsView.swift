@@ -8,6 +8,7 @@ struct ProceedingsView: View {
     @Query private var cases: [CaseFile]
     @State private var list = ProceedingCatalog.load()
     @State private var selected: Proceeding?
+    @State private var country: String?
 
     private var joined: Set<String> { Set(cases.map(\.proceedingID).filter { !$0.isEmpty }) }
 
@@ -17,7 +18,8 @@ struct ProceedingsView: View {
                 ScreenHeader(title: T("tab.proceedings"))
                 Text(T("proc.intro")).font(Typo.text(16, .regular, .callout)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                let groups = ProceedingCatalog.grouped(list)
+                countryFilter
+                let groups = ProceedingCatalog.grouped(ProceedingCatalog.filtered(list, country: country))
                 ForEach(groups.indices, id: \.self) { i in
                     let kind = groups[i].0, items = groups[i].1
                     VStack(alignment: .leading, spacing: 0) {
@@ -42,6 +44,24 @@ struct ProceedingsView: View {
         .sheet(item: $selected) { p in NavigationStack { ProceedingDetail(proceeding: p) } }
     }
 
+    /// Land als eigener Filter (Einwand Astra Runde 1): feine Textknöpfe, Akzent nur für die Auswahl.
+    private var countryFilter: some View {
+        HStack(spacing: 18) {
+            filterButton(T("proc.country.all"), nil)
+            ForEach(ProceedingCatalog.countries(list), id: \.self) { code in
+                filterButton(Locale(identifier: AppLang.current).localizedString(forRegionCode: code) ?? code, code)
+            }
+        }
+    }
+
+    private func filterButton(_ title: String, _ code: String?) -> some View {
+        Button { country = code } label: {
+            Text(title).font(Typo.text(15, country == code ? .semibold : .regular, .callout))
+                .foregroundStyle(country == code ? Palette.accent : Palette.muted)
+        }
+        .buttonStyle(.plain)
+    }
+
     private func row(_ p: Proceeding) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
@@ -52,7 +72,8 @@ struct ProceedingsView: View {
                 }
             }
             Text("\(p.plaintiff) ./. \(p.defendant)").font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.muted)
-            Text(T(p.remedy ? "proc.remedy" : "proc.model") + (p.verified ? "" : " · " + T("proc.unverified")))
+            Text([T(p.remedy ? "proc.remedy" : "proc.model"), T("proc.reg.\(p.registrationState.rawValue)")]
+                .joined(separator: " · ") + (p.verified ? "" : " · " + T("proc.unverified")))
                 .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
         }
         .padding(.vertical, 12)
@@ -76,15 +97,21 @@ struct ProceedingDetail: View {
                 Text("\(proceeding.plaintiff) ./. \(proceeding.defendant)").font(Typo.text(16, .regular, .callout)).foregroundStyle(Palette.muted)
                 Rectangle().fill(Palette.line).frame(height: 1)
                 labeled(T("proc.affected"), proceeding.affected)
-                if let court = proceeding.court { labeled(T("proc.court"), court) }
+                if let court = proceeding.court {
+                    labeled(T("proc.court"), court + (proceeding.caseNumber.map { " · " + T("proc.casenumber", $0) } ?? ""))
+                }
+                labeled(T("proc.reg"), T("proc.reg.\(proceeding.registrationState.rawValue).long"))
                 labeled(T("proc.type"), T(proceeding.remedy ? "proc.remedy.long" : "proc.model.long"))
-                labeled(T("proc.deadline"), T("proc.deadline.rule"))
+                if proceeding.registrationState != .closed { labeled(T("proc.deadline"), T("proc.deadline.rule")) }
+                if let asOf = proceeding.asOf { labeled(T("proc.asof"), asOf) }
                 if !proceeding.verified {
                     Text(T("proc.unverified.long")).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Link(T("proc.source"), destination: proceeding.source).font(Typo.text(15, .semibold, .callout)).foregroundStyle(Palette.accent)
-                MainButton(title: T("proc.prepare")) { prepare() }.padding(.top, 8)
+                if proceeding.registrationState != .closed {
+                    MainButton(title: T("proc.prepare")) { prepare() }.padding(.top, 8)
+                }
                 Text(T("proc.free")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
             }
             .padding(20)

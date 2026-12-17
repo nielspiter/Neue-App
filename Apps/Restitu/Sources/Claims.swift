@@ -191,6 +191,18 @@ struct Proceeding: Codable, Identifiable, Equatable {
     let verified: Bool
     /// Ob ein Betrag erstritten werden soll (Abhilfeklage) oder nur festgestellt wird (Musterfeststellungsklage).
     let remedy: Bool
+    /// Land des Verfahrens (ISO 3166, z. B. "DE"); fehlt = "DE" (ältere Katalog-Fassung).
+    let country: String?
+    let caseNumber: String?
+    /// Stand der Anmeldung im Register laut Quelle: open | soon | closed | unknown.
+    let registration: Registration?
+    /// Datum, an dem die Angaben zuletzt mit der Quelle verglichen wurden (JJJJ-MM-TT).
+    let asOf: String?
+
+    enum Registration: String, Codable { case open, soon, closed, unknown }
+
+    var countryCode: String { (country ?? "DE").uppercased() }
+    var registrationState: Registration { registration ?? .unknown }
 }
 
 enum ProceedingCatalog {
@@ -204,6 +216,20 @@ enum ProceedingCatalog {
 
     static func decode(_ data: Data) -> [Proceeding] {
         (try? JSONDecoder().decode([Proceeding].self, from: data)) ?? []
+    }
+
+    /// Länder im Katalog, sortiert (für den Land-Filter).
+    static func countries(_ list: [Proceeding]) -> [String] {
+        Array(Set(list.map(\.countryCode))).sorted()
+    }
+
+    /// Filter nach Land (nil = alle) und Sortierung: offene Anmeldung zuerst, geschlossene zuletzt.
+    static func filtered(_ list: [Proceeding], country: String?) -> [Proceeding] {
+        let order: [Proceeding.Registration: Int] = [.open: 0, .soon: 1, .unknown: 2, .closed: 3]
+        return list.filter { country == nil || $0.countryCode == country }
+            .enumerated()
+            .sorted { (order[$0.element.registrationState]!, $0.offset) < (order[$1.element.registrationState]!, $1.offset) }
+            .map(\.element)
     }
 
     /// Nach Art gruppiert, Reihenfolge wie `Proceeding.Kind.allCases`.
