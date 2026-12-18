@@ -20,6 +20,6 @@
 5. **KI nur für Papiere**, nie für Kinderfotos; es gehen keine Namen oder Plan-Daten mit.
 
 ## Stand
-- Gebaut und in der CI geprüft (Bau + Tests), Bildschirmfotos in `docs/screenshots/Pendelplan-*.jpg`.
-- **TestFlight:** App-ID bei Apple ist angelegt; der Upload braucht noch den App-Eintrag in App Store Connect (3 Minuten bei Niels, Anleitung in `koordination/FUER_NIELS_AM_ENDE.md`). Danach lädt der Chat sofort hoch.
+- Gebaut und in der CI geprüft (Bau + alle Tests grün, Lauf 50255185932), Bildschirmfotos in `docs/screenshots/Pendelplan-*.jpg`.
+- **TestFlight:** Testversion **262** am 18.12.2026 hochgeladen (Lauf 50308580220). Nach Apples Verarbeitung (meist 10–30 Minuten) erscheint sie in der TestFlight-App auf dem iPhone.
 - Vor der Einreichung offen (bei Niels): Abos anlegen, Markenprüfung, Ferien-Abgleich mit KMK, Kontaktdaten auf der Datenschutzseite, rechtliche Durchsicht der Texte.
