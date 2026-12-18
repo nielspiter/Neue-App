@@ -1,4 +1,7 @@
 # Aufträge der Steuerung an alle Chats (beide Konten)
+## 2026-12-18 10:40 Wien · 6 Apps an Zugang 2
+Medizinwissen, Führerschein, Pflanzen, Laufen, Fotobearbeitung, Preisalarme: bei Zugang 1 ist die Höchstzahl gleichzeitiger Chats erreicht; ab 19.12. 9:00 übernimmt Zugang 2 sie ganz (besitzer: Zugang 2). Zugang 1 arbeitet dort nicht.
+
 ## 2026-12-18 10:00 Wien · NIE NIELS FRAGEN – auch nicht am Ende
 **Nie Niels fragen, auch nicht am Ende einer Antwort (keine Frage, kein Kästchen mit Knöpfen).** Was nur Niels kann (z. B. App-Eintrag bei Apple/App Store Connect, Schlüssel, Geld): eine Zeile in koordination/FUER_NIELS_AM_ENDE.md, Abschnitt „Apple-Einträge“ (`App-Name · Bundle-ID · SKU · Sprache`) bzw. passender Abschnitt, dann **sofort mit allem anderen weitermachen** (Bildschirmfotos, Texte, BEGRUENDUNG.md, VORSTELLUNG.md, Alternativen). Den Upload später einfach erneut versuchen; die Steuerung sammelt die Apple-Einträge und gibt Niels eine einzige Anleitung.
 
