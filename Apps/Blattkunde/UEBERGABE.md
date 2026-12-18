@@ -1,5 +1,13 @@
 # Übergabe Blattkunde (Pflanzen bestimmen, Projekt-id „pflanzen“)
 
+## Stand 18.12.2026 (Konto 1, besitzer) – neueste oben
+- Grundstil „Lichtblatt“ nach Blindprüfung (7,5 vor Haarlinie 6,5, Kühlbogen 6), Schalter `HerbStyle` (`-grundstil haarlinie|kuehlbogen`).
+- Start neu nach Entwurf: vier Foto-Plätze, Heute, letzter Beleg, Doktor, Lichtmesser. 11 neue Texte in 8 Sprachen.
+- BEGRUENDUNG.md + VORSTELLUNG.md geschrieben; Entscheidungen auf cznay1 (`koordination/entscheidungen/pflanzen.md`).
+- Nächste Schritte: CI grün abwarten (Fotos-Lauf legt `docs/screenshots/Blattkunde-*.jpg` ab), dann TestFlight (`testflight.yml`, app=Blattkunde).
+  Scheitert der Upload mit „Error Downloading App Information“: App-Eintrag fehlt → steht in FUER_NIELS_AM_ENDE.md.
+
+
 Stand 14.12.2026 abends: Konto 2 hat übernommen (Entwürfe v1, Astra-Auftrag). Konto 1: bitte still enden (auftraege.md 18:05).
 Zweig: claude/pflanzen-leitbild (von claude/project-thread-hebc7k, .claude/settings.json schon enthalten).
 

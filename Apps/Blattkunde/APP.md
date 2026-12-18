@@ -9,8 +9,8 @@ jede Bestimmung wird ein nummerierter Herbar-Beleg (Etikett teilbar).
 - Proxy-IDs: `pflanzen` (Bestimmen), `pflanzen-doktor` (Doktor)
 - Abos: `pflanzen.premium.yearly` (Vorschlag 24,99 €), `pflanzen.premium.monthly` (Vorschlag 3,99 €), 7 Tage Test, kein Wochenabo.
   Gratis: 3 KI-Auswertungen; Gift-Einstufung, Pflege, Garten, Erinnerungen und Herbar immer gratis.
-- Grundstil: Projektstandard Design 23:25 (weiß/kühles Hellgrau, SF Pro, feine Karten, Akzent Veilchen-Violett #6A4BE0),
-  Werte zentral in `Sources/Views/Herbar.swift`. Der frühere Stil „Herbarbeleg“ ist verworfen (zu schwer, DESIGN_STANDARD §3).
+- Grundstil: „Lichtblatt“ (Blindprüfung 18.12.: kühles Hellgrau, weiße Karten, SF Pro, Akzent Veilchen-Violett #6A4BE0),
+  Werte zentral in `Sources/Views/Herbar.swift`; Alternativen „Haarlinie“/„Kühlbogen“ per Startargument `-grundstil …`. Der frühere Stil „Herbarbeleg“ ist verworfen (zu schwer, DESIGN_STANDARD §3).
 - Aufbau-Variante (neu, Abstand ≥ 7 zu jeder Zeile in docs/VARIANTEN.md, nächste: Briefklar 7):
   dock | segments | tiles | links | straightToScan | calm | checklist | corners | stepper | filled | capsule, solid | grouped | default, semibold
 - Sprachen: DE, EN, FR, ES, IT, PT, NL, PL; Sprachwahl im Profil (Texte-Quelle `texte/`, erzeugen mit `python3 Apps/Blattkunde/texte/build.py`).
@@ -18,7 +18,8 @@ jede Bestimmung wird ein nummerierter Herbar-Beleg (Etikett teilbar).
   Haushalt (Kinder/Tiere), Garten, Herbar, Fälle nur auf dem Gerät.
 - Besonderheiten: keine Pilze, nie Essbarkeit/Heilwirkung; unbekannte Gift-Werte gelten nie als ungiftig.
 
-Offen: Name/Logo (Astra-Abstimmung), Lichtmesser (Soll P7), iCloud-Abgleich (P11), Video-Recherche auf 15+, App-Store-Texte je Sprache.
+Offen: iCloud-Abgleich (P11, zweiter Schritt), KI-Test mit echten Pflanzenfotos. Erledigt: Name Sepalio, Lichtmesser, Store-Texte 8 Sprachen,
+Begründung je Bildschirm (`BEGRUENDUNG.md`), Vorstellung (`VORSTELLUNG.md`).
 
 ## Wünsche an den Kern
 - Demo-Ergebnis je Rezept-ID (heute ein gemeinsames Demo-JSON für Bestimmen und Doktor).
