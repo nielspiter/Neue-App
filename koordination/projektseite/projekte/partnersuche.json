@@ -9,10 +9,10 @@
   "von": "1 App-Programmierung › Partnersuche (Konto 1)",
   "ampel": "gelb",
   "fortschritt": 80,
-  "stand": "Alle Bildschirme nach Platz 1 gebaut (1B, 2B, 3B neu am 18.12.), BEGRUENDUNG.md und VORSTELLUNG.md fertig. TestFlight-Upload, Bildschirmfotos und Prüflauf laufen auf der CI.",
+  "stand": "App fertig gebaut (alle Bildschirme Platz 1, 8 Sprachen, Store-Texte 8 Sprachen, BEGRUENDUNG.md, VORSTELLUNG.md). TestFlight-Upload scheiterte nur am fehlenden App-Eintrag bei Apple (App-ID ist angelegt).",
   "stand_datum": "2026-12-18",
-  "naechstes": "Prüflauf und TestFlight auswerten; Bildschirmfotos in die Begründung; danach Nachbesserung bei 45 Videos.",
-  "niels_muss": "Am Ende (FUER_NIELS_AM_ENDE.md): App-Eintrag bei Apple, Server/Moderation, Recht, Markenprüfung, Einreichen.",
+  "naechstes": "Prüflauf mit neuen Bildschirmen auswerten; nach dem App-Eintrag TestFlight erneut.",
+  "niels_muss": "App-Eintrag „PlanDuo“ in App Store Connect anlegen (Frage partnersuche-appstore-eintrag, 3 Minuten). Danach lade ich sofort hoch.",
   "aufgaben": [
     {
       "nr": 1,
@@ -265,7 +265,7 @@
       "titel": "Testversion auf TestFlight für Ihr iPhone",
       "status": "läuft",
       "datum": "",
-      "ergebnis": "Lauf 50253320146 gestartet 18.12.",
+      "ergebnis": "Bau ok, Upload wartet auf App-Eintrag bei Apple (Lauf 50253320146)",
       "link": "",
       "stunden": 3
     },
@@ -283,9 +283,9 @@
       "nr": 26,
       "phase": "Veröffentlichung",
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-      "status": "offen",
+      "status": "läuft",
       "datum": "",
-      "ergebnis": "",
+      "ergebnis": "Store-Texte 8 Sprachen in Apps/Verabredet/STORE.md; Bildschirmfotos laufen",
       "link": "",
       "stunden": 3
     },
