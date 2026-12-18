@@ -172,7 +172,14 @@ struct BezahlAnsicht: View {
     // MARK: Preis
 
     private var preisText: String {
-        plus.produkt?.displayPrice ?? "–"
+        plus.produkt?.displayPrice ?? demoPreis ?? "–"
+    }
+
+    /// Nur für Bildschirmfotos (`-seedDemo YES`): Der Simulator lädt beim Start über `simctl` keine StoreKit-Datei,
+    /// deshalb zeigt die Bezahlseite dort den geplanten Preis statt „Preis wird geladen“. Kaufen bleibt gesperrt.
+    private var demoPreis: String? {
+        guard plus.produkt == nil, UserDefaults.standard.bool(forKey: "seedDemo") else { return nil }
+        return Decimal(string: "9.99")!.formatted(.currency(code: "EUR"))
     }
 
     /// „Zahlung über Apple · Familienfreigabe“ nur, wenn das Produkt in App Store Connect dafür freigegeben ist (StoreKit).
@@ -188,7 +195,7 @@ struct BezahlAnsicht: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .layoutPriority(1)
-                .accessibilityLabel(Text(plus.produkt == nil ? T("pay.loading") : preisText))
+                .accessibilityLabel(Text(plus.produkt == nil && demoPreis == nil ? T("pay.loading") : preisText))
             Spacer(minLength: HTStyle.Mass.eng)
             Text(T("pay.once.kind"))
                 .font(HTStyle.Schrift.zeile)
@@ -222,11 +229,13 @@ struct BezahlAnsicht: View {
                         ProgressView().tint(HTStyle.Farbe.aufAkzent)
                     } else if let p = plus.produkt {
                         Text(T("pay.buy.plus", p.displayPrice))
+                    } else if let d = demoPreis {
+                        Text(T("pay.buy.plus", d))
                     } else {
                         Text(T("pay.loading"))
                     }
                 }
-                .buttonStyle(HTHauptKnopf(aktiv: plus.produkt != nil))
+                .buttonStyle(HTHauptKnopf(aktiv: plus.produkt != nil || demoPreis != nil))
                 .disabled(plus.produkt == nil || plus.kaufLaeuft)
                 HStack(spacing: HTStyle.Mass.eng) {
                     Button(T("pay.free.stay")) { schliessen() }

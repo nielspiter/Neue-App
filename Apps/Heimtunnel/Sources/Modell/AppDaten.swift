@@ -123,8 +123,8 @@ final class AppDaten: ObservableObject {
     }
 
     /// Beispieldaten für Bildschirmfotos (`-seedDemo YES`). Ohne Schlüsselbund-Einträge, verbindet also nicht.
+    /// Läuft bei jedem Start im Demo-Modus neu, damit jedes Bildschirmfoto denselben Stand zeigt (auch nach früheren Starts im selben Simulator).
     private func beispielDaten() {
-        guard zuhause.isEmpty else { return }
         let wien = HomeTunnel(name: T("demo.home1"), art: .fritzIPSec, serverAdresse: "k7m2x9q4w1.myfritz.net",
                               konto: "anna", gruppe: "anna", angelegt: Date(timeIntervalSinceNow: -86_400 * 40))
         let ferien = HomeTunnel(name: T("demo.home2"), art: .ikev2, serverAdresse: "ferien-attersee.dyndns.org",
@@ -133,14 +133,16 @@ final class AppDaten: ObservableObject {
         aktiveID = wien.id
         autoSchutz = AutoSchutzEinstellungen(aktiv: true, vertrauteWLANs: ["FRITZ!Box 7590 AN"], mobilfunkSchuetzen: false)
         let jetzt = Date()
-        let beispiele: [(Double, String?, Double, Bool)] = [
-            (-3_600 * 2, "Café Hawelka", 5_400, true),
-            (-86_400, "ÖBB Railjet", 9_000, true),
-            (-86_400 * 2, "Hotel Sacher Gast", 600, false),
-            (-86_400 * 3, nil, 1_800, true)
+        let beispiele: [(Double, String?, Double, Bool, Bool?)] = [
+            (-3_600 * 2, "Café Hawelka", 5_400, true, true),
+            (-3_600 * 5, "Bibliothek Gast", 2_700, true, true),
+            (-86_400, "ÖBB Railjet", 9_000, true, false),
+            (-86_400 * 2, "Hotel Sacher Gast", 600, false, nil),
+            (-86_400 * 3, nil, 1_800, true, true)
         ]
         tagebuch = Tagebuch(eintraege: beispiele.map {
-            TagebuchEintrag(beginn: jetzt.addingTimeInterval($0.0), wlanName: $0.1, dauer: $0.2, geschuetzt: $0.3)
+            TagebuchEintrag(beginn: jetzt.addingTimeInterval($0.0), wlanName: $0.1, dauer: $0.2, geschuetzt: $0.3,
+                            zuhauseName: $0.3 ? wien.name : nil, automatisch: $0.4)
         })
         letzterBefund = WLANBefund(name: "Café Hawelka", sicherheit: .offen, anmeldeseite: .keine,
                                    zuhause: .adresseGefunden, vertraut: false)

@@ -190,12 +190,17 @@ struct StreckeAnsicht: View {
     private func beschriftung(_ name: String, _ unter: String, ausrichtung: TextAlignment) -> some View {
         let rahmen: Alignment = ausrichtung == .leading ? .leading : (ausrichtung == .trailing ? .trailing : .center)
         return VStack(alignment: ausrichtung == .leading ? .leading : (ausrichtung == .trailing ? .trailing : .center), spacing: 2) {
+            // Jede Zeile bekommt genau die Spaltenbreite: lange Wörter umbrechen oder verkleinern sich, statt über den Rand zu ragen.
             Text(name)
                 .font(HTStyle.Schrift.station)
                 .foregroundStyle(HTStyle.Farbe.text)
+                .minimumScaleFactor(0.75)
+                .frame(maxWidth: .infinity, alignment: rahmen)
             Text(unter)
                 .font(HTStyle.Schrift.mini)
                 .foregroundStyle(HTStyle.Farbe.leise)
+                .minimumScaleFactor(0.75)
+                .frame(maxWidth: .infinity, alignment: rahmen)
         }
         .multilineTextAlignment(ausrichtung)
         .lineLimit(3)
