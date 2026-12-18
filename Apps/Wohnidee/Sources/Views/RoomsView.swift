@@ -328,9 +328,16 @@ struct PlanHeader: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    Button(T("plan.done")) { onDone(next) }
-                        .buttonStyle(.grundriss)
-                        .accessibilityIdentifier("plan.done")
+                    // Blindtest 5: Abhaken als ruhige Haken-Zeile statt vollbreitem Knopf.
+                    Button { onDone(next) } label: {
+                        Label(T("plan.done"), systemImage: "circle")
+                            .font(Grundriss.strong)
+                            .foregroundStyle(Grundriss.accent)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("plan.done")
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)

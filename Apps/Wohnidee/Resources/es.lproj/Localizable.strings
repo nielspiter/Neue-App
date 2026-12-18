@@ -141,7 +141,7 @@
 "ideas.cost.budget" = "de %@ de presupuesto";
 "ideas.cost.plan" = "de aprox. %@";
 "ideas.next.label" = "Siguiente paso";
-"ideas.index" = "Índice";
+"ideas.index" = "Herramientas";
 "ideas.new" = "Fotografiar un espacio nuevo";
 "pick.more" = "+ %d estilos más";
 "style.auto.m" = "La IA elige lo que encaja con tu espacio";

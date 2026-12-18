@@ -141,7 +141,7 @@
 "ideas.cost.budget" = "z %@ budżetu";
 "ideas.cost.plan" = "z ok. %@";
 "ideas.next.label" = "Następny krok";
-"ideas.index" = "Spis";
+"ideas.index" = "Narzędzia";
 "ideas.new" = "Sfotografuj nowy pokój";
 "pick.more" = "+ %d innych stylów";
 "style.auto.m" = "AI wybierze to, co pasuje do Twojego pokoju";

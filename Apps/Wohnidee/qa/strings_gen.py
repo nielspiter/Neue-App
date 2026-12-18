@@ -147,7 +147,7 @@ S = {
 "ideas.cost.budget": ["von %@ Budget","of %@ budget","sur %@ de budget","de %@ de presupuesto","di %@ di budget","de %@ de orçamento","van %@ budget","z %@ budżetu"],
 "ideas.cost.plan": ["von ca. %@","of about %@","sur env. %@","de aprox. %@","di circa %@","de cerca de %@","van ca. %@","z ok. %@"],
 "ideas.next.label": ["Nächster Schritt","Next step","Prochaine étape","Siguiente paso","Prossimo passo","Próximo passo","Volgende stap","Następny krok"],
-"ideas.index": ["Verzeichnis","Index","Sommaire","Índice","Indice","Índice","Overzicht","Spis"],
+"ideas.index": ["Werkzeuge","Tools","Outils","Herramientas","Strumenti","Ferramentas","Hulpmiddelen","Narzędzia"],
 "ideas.new": ["Neuen Raum fotografieren","Photograph a new room","Photographier une nouvelle pièce","Fotografiar un espacio nuevo","Fotografa una nuova stanza","Fotografar um novo espaço","Nieuwe ruimte fotograferen","Sfotografuj nowy pokój"],
 "pick.more": ["+ %d weitere Stile","+ %d more styles","+ %d autres styles","+ %d estilos más","+ altri %d stili","+ %d estilos","+ %d andere stijlen","+ %d innych stylów"],
 "style.auto.m": ["Die KI wählt, was zu Ihrem Raum passt","The AI picks what suits your room","L’IA choisit ce qui va à votre pièce","La IA elige lo que encaja con tu espacio","L’IA sceglie ciò che si adatta alla tua stanza","A IA escolhe o que combina com o seu espaço","De AI kiest wat bij uw ruimte past","AI wybierze to, co pasuje do Twojego pokoju"],

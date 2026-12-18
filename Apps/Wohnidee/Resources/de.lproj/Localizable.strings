@@ -141,7 +141,7 @@
 "ideas.cost.budget" = "von %@ Budget";
 "ideas.cost.plan" = "von ca. %@";
 "ideas.next.label" = "Nächster Schritt";
-"ideas.index" = "Verzeichnis";
+"ideas.index" = "Werkzeuge";
 "ideas.new" = "Neuen Raum fotografieren";
 "pick.more" = "+ %d weitere Stile";
 "style.auto.m" = "Die KI wählt, was zu Ihrem Raum passt";

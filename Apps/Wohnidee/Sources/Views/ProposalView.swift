@@ -134,21 +134,18 @@ struct ProposalContent: View {
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
                             .multilineTextAlignment(.center)
-                        Text(swatch.code)
+                        // Blindtest 5: Farbcode nur noch im Teilen/Kopieren, hier der Zweck als kurze Zeile.
+                        Text(swatch.use)
                             .font(Grundriss.label)
                             .foregroundStyle(Grundriss.mute)
-                            .textSelection(.enabled)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity, alignment: .center)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(swatch.name), \(swatch.code): \(swatch.use)")
                 }
             }
-            Text(proposal.palette.map { "\($0.name): \($0.use)" }.joined(separator: " · "))
-                .font(Grundriss.note)
-                .foregroundStyle(Grundriss.mute)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityHidden(true)
             HStack(spacing: 16) {
                 ShareLink(item: proposal.paletteText) {
                     Label(T("result.palette.share"), systemImage: "square.and.arrow.up")

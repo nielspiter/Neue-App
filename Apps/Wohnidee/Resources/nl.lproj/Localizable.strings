@@ -141,7 +141,7 @@
 "ideas.cost.budget" = "van %@ budget";
 "ideas.cost.plan" = "van ca. %@";
 "ideas.next.label" = "Volgende stap";
-"ideas.index" = "Overzicht";
+"ideas.index" = "Hulpmiddelen";
 "ideas.new" = "Nieuwe ruimte fotograferen";
 "pick.more" = "+ %d andere stijlen";
 "style.auto.m" = "De AI kiest wat bij uw ruimte past";

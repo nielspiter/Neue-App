@@ -125,15 +125,15 @@ struct ProfileScreen: View {
         .accessibilityIdentifier("profile.quota")
     }
 
-    /// Gratis-Vorschläge als Kästchen: gefüllt = verbraucht, leer = noch übrig.
+    /// Gratis-Vorschläge als Kästchen: gefüllt = noch übrig, leer = verbraucht (Blindtest 5).
     private var freeBoxes: some View {
         let total = core.gate.freeScans
         let left = core.gate.freeScansLeft
         return HStack(spacing: 8) {
             ForEach(0..<total, id: \.self) { index in
                 Capsule()
-                    .fill(index < total - left ? Grundriss.accentFill : Grundriss.card)
-                    .overlay(Capsule().strokeBorder(index < total - left ? Grundriss.accentFill : Grundriss.line, lineWidth: 1))
+                    .fill(index < left ? Grundriss.accentFill : Grundriss.card)
+                    .overlay(Capsule().strokeBorder(index < left ? Grundriss.accentFill : Grundriss.line, lineWidth: 1))
                     .frame(height: 8)
             }
             // Keine eigene Beschriftung: die Kopfzeile nennt die Zahl schon (Bildschirmfoto 15.12.).

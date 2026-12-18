@@ -141,7 +141,7 @@
 "ideas.cost.budget" = "sur %@ de budget";
 "ideas.cost.plan" = "sur env. %@";
 "ideas.next.label" = "Prochaine étape";
-"ideas.index" = "Sommaire";
+"ideas.index" = "Outils";
 "ideas.new" = "Photographier une nouvelle pièce";
 "pick.more" = "+ %d autres styles";
 "style.auto.m" = "L’IA choisit ce qui va à votre pièce";

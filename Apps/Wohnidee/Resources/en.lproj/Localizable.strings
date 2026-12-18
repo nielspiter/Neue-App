@@ -141,7 +141,7 @@
 "ideas.cost.budget" = "of %@ budget";
 "ideas.cost.plan" = "of about %@";
 "ideas.next.label" = "Next step";
-"ideas.index" = "Index";
+"ideas.index" = "Tools";
 "ideas.new" = "Photograph a new room";
 "pick.more" = "+ %d more styles";
 "style.auto.m" = "The AI picks what suits your room";
