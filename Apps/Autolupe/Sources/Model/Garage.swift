@@ -271,7 +271,9 @@ final class GarageStore {
 
     /// Nur für Bildschirmfotos (`-seedDemo YES`): Beispiel-Autos und -Berichte ohne Fotos.
     func importDemo(cars: [Car], inspections: [Inspection]) {
-        guard data.cars.isEmpty else { return }
+        // Nur für Bildschirmfotos (`-seedDemo YES`): jedes Mal derselbe Stand, auch wenn ein früheres Foto
+        // (z. B. „6-ergebnis“) im selben Simulator schon einen Rundgang angefangen hat.
+        data.inspections.removeAll()
         data.cars = cars
         data.inspections = inspections
         data.currentCarID = cars.first?.id

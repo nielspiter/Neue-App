@@ -38,6 +38,7 @@
 "garage.vin.type" = "Escribir el número de bastidor";
 "garage.edit" = "Editar datos del coche";
 "garage.findings" = "%ld hallazgos, %ld puntos sin hallazgo";
+"garage.findings.one" = "%ld hallazgo, %ld puntos sin hallazgo";
 "garage.negotiate" = "Margen de negociación, estimado";
 "garage.continue" = "Seguir la vuelta · %ld/12";
 "garage.noWalk.title" = "Aún no hay vuelta";
@@ -148,6 +149,7 @@
 "verdict.ok" = "Sin hallazgos: decide la prueba de conducción.";
 "report.label" = "Informe · %@ · %@ %@";
 "report.sub" = "%ld hallazgos, %ld puntos sin hallazgo. Una valoración a partir de %ld fotos.";
+"report.sub.one" = "%ld hallazgo, %ld puntos sin hallazgo. Una valoración a partir de %ld fotos.";
 "report.noExpertise" = "No es un peritaje: una valoración a partir de fotos. Los daños ocultos solo los ve un taller con elevador.";
 "report.range" = "Rango, estimado";
 "report.realistic" = "Precio realista, estimado";

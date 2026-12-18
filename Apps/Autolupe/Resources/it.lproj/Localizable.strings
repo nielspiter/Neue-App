@@ -38,6 +38,7 @@
 "garage.vin.type" = "Digita il numero di telaio";
 "garage.edit" = "Modifica i dati dell'auto";
 "garage.findings" = "%ld rilievi, %ld punti senza rilievi";
+"garage.findings.one" = "%ld rilievo, %ld punti senza rilievi";
 "garage.negotiate" = "Margine di trattativa, stimato";
 "garage.continue" = "Riprendi il giro · %ld/12";
 "garage.noWalk.title" = "Nessun giro ancora";
@@ -148,6 +149,7 @@
 "verdict.ok" = "Nulla da segnalare – decide la prova su strada.";
 "report.label" = "Rapporto · %@ · %@ %@";
 "report.sub" = "%ld rilievi, %ld punti senza rilievi. Una valutazione da %ld foto.";
+"report.sub.one" = "%ld rilievo, %ld punti senza rilievi. Una valutazione da %ld foto.";
 "report.noExpertise" = "Non è una perizia: una valutazione da foto. I danni nascosti li vede solo un'officina sul ponte.";
 "report.range" = "Intervallo, stimato";
 "report.realistic" = "Prezzo realistico, stimato";

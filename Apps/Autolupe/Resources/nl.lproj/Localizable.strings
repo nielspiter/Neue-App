@@ -38,6 +38,7 @@
 "garage.vin.type" = "Chassisnummer intikken";
 "garage.edit" = "Autogegevens wijzigen";
 "garage.findings" = "%ld bevindingen, %ld punten zonder bevinding";
+"garage.findings.one" = "%ld bevinding, %ld punten zonder bevinding";
 "garage.negotiate" = "Onderhandelruimte, geschat";
 "garage.continue" = "Rondgang verder · %ld/12";
 "garage.noWalk.title" = "Nog geen rondgang";
@@ -148,6 +149,7 @@
 "verdict.ok" = "Niets opvallends – de proefrit beslist.";
 "report.label" = "Rapport · %@ · %@ %@";
 "report.sub" = "%ld bevindingen, %ld punten zonder bevinding. Een inschatting uit %ld foto's.";
+"report.sub.one" = "%ld bevinding, %ld punten zonder bevinding. Een inschatting uit %ld foto's.";
 "report.noExpertise" = "Geen expertise: een inschatting uit foto's. Verborgen schade ziet alleen een garage op de brug.";
 "report.range" = "Bandbreedte, geschat";
 "report.realistic" = "Realistische prijs, geschat";

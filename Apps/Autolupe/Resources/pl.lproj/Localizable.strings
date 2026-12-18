@@ -38,6 +38,7 @@
 "garage.vin.type" = "Wpisz numer VIN";
 "garage.edit" = "Edytuj dane auta";
 "garage.findings" = "Usterki: %ld, punkty bez uwag: %ld";
+"garage.findings.one" = "Usterki: %ld, punkty bez uwag: %ld";
 "garage.negotiate" = "Pole do negocjacji, szacunkowo";
 "garage.continue" = "Kontynuuj obchód · %ld/12";
 "garage.noWalk.title" = "Jeszcze bez obchodu";
@@ -148,6 +149,7 @@
 "verdict.ok" = "Bez uwag – zdecyduje jazda próbna.";
 "report.label" = "Raport · %@ · %@ %@";
 "report.sub" = "Usterki: %ld, punkty bez uwag: %ld. Ocena na podstawie zdjęć: %ld.";
+"report.sub.one" = "Usterki: %ld, punkty bez uwag: %ld. Ocena na podstawie zdjęć: %ld.";
 "report.noExpertise" = "To nie ekspertyza: ocena na podstawie zdjęć. Ukryte uszkodzenia zobaczy tylko warsztat na podnośniku.";
 "report.range" = "Zakres, szacunkowo";
 "report.realistic" = "Realna cena, szacunkowo";

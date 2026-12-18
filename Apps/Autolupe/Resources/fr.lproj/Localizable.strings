@@ -38,6 +38,7 @@
 "garage.vin.type" = "Saisir le numéro VIN";
 "garage.edit" = "Modifier les infos de la voiture";
 "garage.findings" = "%ld constats, %ld postes sans constat";
+"garage.findings.one" = "%ld constat, %ld postes sans constat";
 "garage.negotiate" = "Marge de négociation, estimée";
 "garage.continue" = "Reprendre le tour · %ld/12";
 "garage.noWalk.title" = "Pas encore de tour";
@@ -148,6 +149,7 @@
 "verdict.ok" = "Rien à signaler – l'essai décidera.";
 "report.label" = "Rapport · %@ · %@ %@";
 "report.sub" = "%ld constats, %ld postes sans constat. Une estimation à partir de %ld photos.";
+"report.sub.one" = "%ld constat, %ld postes sans constat. Une estimation à partir de %ld photos.";
 "report.noExpertise" = "Pas une expertise : une estimation à partir de photos. Seul un garage sur pont voit les dégâts cachés.";
 "report.range" = "Fourchette, estimée";
 "report.realistic" = "Prix réaliste, estimé";
