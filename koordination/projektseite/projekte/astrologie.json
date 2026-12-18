@@ -455,6 +455,10 @@
     {
       "datum": "2026-12-18",
       "text": "Alle 16 Bildschirmfotos geprüft und in docs/screenshots (Himmel-Streifen: überdeckte Namen entfernt; Mondbogen schneller). BEGRUENDUNG.md vollständig bebildert."
+    },
+    {
+      "datum": "2026-12-18",
+      "text": "Zweite Testversion mit allen Korrekturen bei TestFlight (Lauf 50359120715, Upload succeeded)."
     }
   ],
   "ergebnisse": [
