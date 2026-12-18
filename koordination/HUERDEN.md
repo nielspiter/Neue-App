@@ -37,7 +37,7 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 | fuehrerschein | Schild-Foto an die KI | Daten verlassen das Handy | nur auf Knopfdruck, Datenblatt, Zustimmung | Chat | offen |
 | boerse | Kursdaten-Lizenz; keine Anlageberatung | Lizenz/Recht | klären | Inhaber | offen |
 | boerse | App-Name „Belego“ (gewählt 14.12., Claude + Astra blind einig): Markenregister DPMA/EUIPO/USPTO Klasse 9/36/42 hier nicht abrufbar, nur Websuche App Store/Play; Zeichenfolge „LEGO“ prüfen; Ersatz Notavo | Recht/Marke | Registerprüfung vor Einreichung | Inhaber | offen (Bau läuft) |
-| boerse | App-Eintrag in App Store Connect für com.nielspiter.depotlupe (Name Belego) fehlt – TestFlight-Lauf 49411460114 scheiterte daran (Bau grün); später Abo-Produkte depotlupe.plus.monthly/yearly anlegen | Apple | Neue App anlegen (Frage boerse-appstore-eintrag), danach TestFlight erneut starten | Inhaber | offen |
+| boerse | App-Eintrag in App Store Connect für com.nielspiter.depotlupe (Name Belego) – angelegt 18.12. („Belego: Depot aus Belegen“); Abo-Produkte depotlupe.plus.monthly/yearly noch anlegen | Apple | TestFlight 50267276843 gestartet | Inhaber | App-Eintrag erledigt, Abos offen |
 | medizinwissen | Keine Diagnose, Haftung (Zweckbestimmung „Lernhilfe aus eigenem Material“) | Recht (Medizinprodukt) | Abgrenzung prüfen lassen | Inhaber | offen |
 | medizinwissen | Name „TintaTempo“ (Abstimmung Claude + Astra; Nähe zur Software-Marke „Tempo“) | Recht (Marke) | Markenrecherche DPMA/EUIPO/USPTO, Domains | Inhaber | offen |
 | medizinwissen | Preise (Annahme 6,99 €/Monat, 39,99 €/Jahr) | Geld | bestätigen | Inhaber | offen |

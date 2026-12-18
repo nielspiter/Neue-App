@@ -71,7 +71,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 
 ## boerse (Belego, Ordner Boerse)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** Die App ist gebaut und geprüft (Prüflauf grün), Apple hat die App-ID schon (Lauf „Apple einrichten“ 18.12.), es fehlt nur der Eintrag. appstoreconnect.apple.com/apps → oben links „+“ → „Neue App“ → Plattform iOS, Name „Belego“ (falls vergeben „Belego: Depot aus Belegen“), Primärsprache Deutsch, Bundle-ID `com.nielspiter.depotlupe`, SKU `belego` (Frage boerse-appstore-eintrag), Zugriff „Voller Zugriff“ → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- ~~App-Eintrag anlegen~~ erledigt (18.12., „Belego: Depot aus Belegen“).
 - **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `depotlupe.plus.yearly` 19,99 €/Jahr mit 7 Tagen gratis, `depotlupe.plus.monthly` 2,99 €/Monat, kein Wochenabo.
 - **Rechtsprüfung der Texte** (keine Anlage- und keine Steuerberatung, WpHG/KWG): Empfehlung vor der Einreichung durch eine Anwältin/einen Anwalt für Bank- und Kapitalmarktrecht, ca. 1 Stunde. Die App zeigt nur eigene Belege, keine Kauf-/Verkaufsempfehlungen, keine Kurse.
 - **Markenprüfung „Belego“** (DPMA/EUIPO/USPTO Kl. 9/36; Zeichenfolge „LEGO“) – Empfehlung vor der Einreichung; Ersatzname Notavo liegt bereit.
@@ -196,7 +196,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 
 ## fahrzeugcheck (Rondaro – Gebrauchtwagen selbst prüfen)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** Die App ist gebaut und geprüft, die App-ID `com.nielspiter.autolupe` hat Apple seit 18.12. (Lauf „Apple einrichten“). appstoreconnect.apple.com/apps → blaues „+“ → „Neue App“ → Haken „iOS“, Name „Rondaro: Autocheck mit Fotos“ (falls vergeben „Rondaro – Autokauf-Check“), Primäre Sprache Deutsch, Bundle-ID `com.nielspiter.autolupe`, SKU `rondaro`, „Uneingeschränkter Zugriff“ → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- ~~App-Eintrag anlegen~~ erledigt (18.12., „Belego: Depot aus Belegen“).
 - **Preise (Geld):** Empfehlung, gilt bis dahin als Annahme: `autolupe.premium.monthly` 6,99 €/Monat, `autolupe.premium.yearly` 24,99 €/Jahr, 3 Tage gratis, kein Wochenabo.
 - **Markenprüfung „Rondaro“** (EUIPO, DPMA, USPTO, WIPO, Klassen 9 und 42) vor dem Einreichen; Ersatzname Panelo.
 - **Datenschutzerklärung:** Name und Anschrift des Verantwortlichen eintragen (docs/autolupe/privacy.html).

@@ -18,8 +18,9 @@
   "SKU: belego. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
  ],
  "prio": 2,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "docs/EINRICHTUNG.md Abschnitt 1d; TestFlight-Lauf 49411460114 (Error Downloading App Information)",
  "erstellt": "2026-12-15T01:55:00Z",
- "aktualisiert": "2026-12-18"
+ "aktualisiert": "2026-12-18",
+ "antwort": "Erledigt – App-Eintrag „Belego: Depot aus Belegen“ ist angelegt (Lauf „Apple einrichten“ 18.12. 09:32 UTC)."
 }
