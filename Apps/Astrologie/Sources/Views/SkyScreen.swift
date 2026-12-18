@@ -156,24 +156,46 @@ struct SkyOverlay: View {
     let sensors: SkySensors
     let natal: [Body: EclipticPosition]?
 
+    /// Ein sichtbarer Himmelskörper mit Bildschirm-Position (0…1).
+    private struct Placed: Identifiable {
+        let body: Body
+        let x: Double
+        let y: Double
+        let below: Bool
+        var id: Body { body }
+    }
+
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { timeline in
             GeometryReader { geo in
-                let coordinate = sensors.location ?? sensors.fallback ?? CLLocationCoordinate2D(latitude: 48.2, longitude: 16.37)
-                let now = Sky.now(timeline.date, latitude: coordinate.latitude, longitude: coordinate.longitude)
-                let aspect = Double(geo.size.height / max(geo.size.width, 1))
-                ZStack {
-                    horizon(size: geo.size, aspect: aspect)
-                    ForEach(DailyReading.bodies, id: \.self) { body in
-                        if let h = now[body], let p = Sky.project(h, cameraAzimuth: sensors.azimuth, cameraAltitude: sensors.altitude,
-                                                                   roll: sensors.roll, horizontalFOV: 62, aspect: aspect) {
-                            marker(body: body, below: h.altitude < 0)
-                                .position(x: p.x * geo.size.width, y: p.y * geo.size.height)
-                        }
-                    }
-                }
+                content(date: timeline.date, size: geo.size)
             }
         }
+    }
+
+    private func content(date: Date, size: CGSize) -> some View {
+        let aspect = Double(size.height / max(size.width, 1))
+        let items = placed(date: date, aspect: aspect)
+        return ZStack {
+            horizon(size: size, aspect: aspect)
+            ForEach(items) { item in
+                marker(body: item.body, below: item.below)
+                    .position(x: item.x * size.width, y: item.y * size.height)
+            }
+        }
+    }
+
+    private func placed(date: Date, aspect: Double) -> [Placed] {
+        let coordinate = sensors.location ?? sensors.fallback ?? CLLocationCoordinate2D(latitude: 48.2, longitude: 16.37)
+        let now = Sky.now(date, latitude: coordinate.latitude, longitude: coordinate.longitude)
+        var result: [Placed] = []
+        for b in DailyReading.bodies {
+            guard let h = now[b] else { continue }
+            guard let p = Sky.project(h, cameraAzimuth: sensors.azimuth, cameraAltitude: sensors.altitude,
+                                      roll: sensors.roll, horizontalFOV: 62, aspect: aspect) else { continue }
+            result.append(Placed(body: b, x: p.x, y: p.y, below: h.altitude < 0))
+        }
+        return result
     }
 
     private func horizon(size: CGSize, aspect: Double) -> some View {
@@ -198,11 +220,18 @@ struct SkyOverlay: View {
         }
     }
 
+    private func markerColor(_ body: Body) -> Color { body == .sun ? Ink.sun : Color.white }
+
+    private func markerSize(_ body: Body) -> CGFloat {
+        let big: Bool = body == .sun || body == .moon
+        return big ? 18 : 10
+    }
+
     private func marker(body: Body, below: Bool) -> some View {
         VStack(spacing: 4) {
             Circle()
-                .fill(body == .sun ? Ink.sun : Color.white)
-                .frame(width: body == .sun || body == .moon ? 18 : 10, height: body == .sun || body == .moon ? 18 : 10)
+                .fill(markerColor(body))
+                .frame(width: markerSize(body), height: markerSize(body))
                 .opacity(below ? 0.45 : 1)
             Text(TransitText.body(body))
                 .font(.system(size: 12, weight: .semibold))
