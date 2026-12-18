@@ -5,11 +5,11 @@
  "zustaendig": "Konto 1",
  "leitbild": "OurFamilyWizard (Co-Parenting-Führer US); Abgleich TalkingParents, 2houses, Elterntakt (DE)",
  "kurz": "Alternio: Betreuungsplan, Übergaben, Ausgaben mit Ausgleich, Kinder-Infos nur auf dem iPhone; Foto von Elternbrief/Beleg wird Termin/Ausgabe.",
- "aktualisiert": "2026-12-18 09:45 Wien",
+ "aktualisiert": "2026-12-18 12:30 Wien",
  "von": "1 App-Programmierung › Getrennte Eltern (Konto 1)",
  "ampel": "gelb",
- "fortschritt": 80,
- "stand": "Design v2 nach Projektstandard eingebaut („Leicht Duo“, Blindprüfung 82/100), neues Symbol „Pendel“, Sommerferien 2027, Datenschutzseite, Begründung je Bildschirm. Prüflauf und Bildschirmfotos laufen. App-ID bei Apple angelegt; TestFlight braucht noch den App-Eintrag.",
+ "fortschritt": 85,
+ "stand": "Bevorzugte Fassung fertig: Design v2 „Leicht Duo“ (Blindprüfung 82/100), Symbol „Pendel“, Sommerferien 2027, Datenschutzseite, 37 Übersetzungsfehler behoben, BEGRUENDUNG.md + VORSTELLUNG.md. Prüflauf 50255185932 wartet seit 08:17 in der Mac-Warteschlange. TestFlight braucht den App-Eintrag bei Apple (Niels).",
  "stand_datum": "2026-12-18",
  "naechstes": "Prüflauf grün → Bildschirmfotos → TestFlight-Upload (sobald App-Eintrag da) → Vorstellung.",
  "niels_muss": "App-Eintrag „Alternio“ in App Store Connect anlegen (3 Minuten, Anleitung in Frage eltern-appstore-eintrag und FUER_NIELS_AM_ENDE.md)",
@@ -197,9 +197,9 @@
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Zweitprüfung (Claude-Unteragent, freie Modelle gesperrt): 587 Schlüssel × 7 Sprachen, 37 Fehler behoben (FR einheitlich „tu“, Fachbegriffe IT/NL/PL)",
    "link": "",
    "nr": 21
   },
@@ -342,10 +342,10 @@
    "nr": 37,
    "phase": "Abschluss",
    "titel": "VORSTELLUNG.md (Vorstellung der App)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": ""
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Apps/Pendelplan/VORSTELLUNG.md (TestFlight-Stand ergänzt, sobald hochgeladen)",
+   "link": "claude/eltern-leitbild:Apps/Pendelplan/VORSTELLUNG.md"
   }
  ],
  "meilensteine": [
@@ -449,5 +449,6 @@
  },
  "besitzer": "Konto 1",
  "entscheidungsweg": "koordination/entscheidungen/eltern.md",
- "begruendung": "claude/eltern-leitbild:Apps/Pendelplan/BEGRUENDUNG.md"
+ "begruendung": "claude/eltern-leitbild:Apps/Pendelplan/BEGRUENDUNG.md",
+ "vorstellung": "claude/eltern-leitbild:Apps/Pendelplan/VORSTELLUNG.md"
 }
