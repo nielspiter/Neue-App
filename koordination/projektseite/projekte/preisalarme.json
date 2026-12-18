@@ -5,13 +5,13 @@
   "zustaendig": "Konto 1",
   "leitbild": "idealo (Preiswecker, DE 4,7 / ca. 146.000 Bewertungen); Keepa für Preisverlauf",
   "kurz": "Preisalarm für jeden Preis: Foto vom Preisschild, Shop-Link oder Hand-Eingabe; Wunschpreis-Mitteilung; Nachkauf-Wache (Geld zurück bei Preissenkung).",
-  "aktualisiert": "2026-12-18T12:30:00Z",
+  "aktualisiert": "2026-12-18T14:00:00Z",
   "von": "1 App-Programmierung › Preisalarme (Konto 1)",
   "ampel": "gelb",
-  "fortschritt": 85,
-  "stand": "LimitBell fertig gebaut: Astra Runde 3 eingebaut (Treffer „Wunschpreis erreicht“, Zielspalte, „Wache anlegen“, Treppe ab 2 Messungen); Prüflauf 17.12. grün; TestFlight-Upload angestoßen (Lauf 50254228474); Begründung je Seite und Vorstellung geschrieben; Bildschirmfotos laufen.",
+  "fortschritt": 88,
+  "stand": "LimitBell fertig gebaut und getestet (Prüflauf 50254559889 grün), Astra Runde 3 eingebaut, echte Bildschirmfotos (Lauf 50254687180) in der Begründung, Vorstellung fertig. TestFlight-Archiv baut, Upload wartet nur auf den App-Eintrag bei Apple.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Prüflauf + Bildschirmfotos abwarten, Fotos in BEGRUENDUNG.md, TestFlight-Ergebnis prüfen (ggf. App-Eintrag in App Store Connect nötig).",
+  "naechstes": "Sobald Niels den App-Eintrag angelegt hat: TestFlight-Upload sofort neu starten.",
   "niels_muss": "App-Eintrag in App Store Connect anlegen (Name „LimitBell: Preisalarm“, Bundle-ID com.nielspiter.preiswacht, SKU preiswacht) – blockiert TestFlight. Rest am Ende: Abo-Preise, Markenprüfung, AGB-Prüfung, Einreichen.",
   "aufgaben": [
     {
@@ -380,7 +380,7 @@
       "nr": 39,
       "phase": "Abschluss",
       "titel": "Bildschirmfotos aus dem Simulator (9 Bilder)",
-      "status": "in Arbeit",
+      "status": "erledigt",
       "datum": "2026-12-18",
       "ergebnis": "Apps/Preiswacht/screenshots.txt, Lauf Bildschirmfotos auf claude/preisalarme-leitbild-lauf",
       "link": ""
@@ -449,6 +449,10 @@
     {
       "datum": "2026-12-14",
       "text": "Entwürfe Runde 1 und blinde Bewertung; Astra angefragt."
+    },
+    {
+      "datum": "2026-12-18",
+      "text": "Echte Bildschirmfotos (Lauf 50254687180 grün) in Apps/Preiswacht/screenshots/ und in BEGRUENDUNG.md eingebunden."
     }
   ],
   "ergebnisse": [
@@ -514,6 +518,10 @@
       "zweig": "claude/preisalarme-leitbild",
       "fassung": "1",
       "datum": "2026-12-18"
+    },
+    {
+      "titel": "Bildschirmfotos",
+      "link": "https://github.com/nielspiter/neue-app/tree/claude/preisalarme-leitbild/Apps/Preiswacht/screenshots"
     }
   ],
   "leitbild_info": {
