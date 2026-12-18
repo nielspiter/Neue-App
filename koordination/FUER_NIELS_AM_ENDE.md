@@ -118,7 +118,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Markenprüfung „Zapuno“** (DPMA/EUIPO/USPTO Kl. 9), Domains; Datenschutz-/Hilfeseite mit Name, Anschrift, E-Mail des Anbieters.
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Begründung je Bildschirm: Apps/Schaltpult/BEGRUENDUNG.md, Vorstellung: Apps/Schaltpult/VORSTELLUNG.md (Zweig claude/fernbedienung-leitbild).
 ## laufen (Lapio, Ordner Hausrunde)
-- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: TestFlight-Lauf 50254228474 (18.12.) hat die App fertig gebaut, der Upload scheiterte mit „Error Downloading App Information“ = es gibt noch keinen App-Eintrag. Anleitung: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Lapio – Lauf & Rad privat“ (falls vergeben „Lapio: Lauf & Rad“), Sprache Deutsch, Bundle-ID `com.nielspiter.hausrunde` (schon bei Apple angelegt), SKU `hausrunde` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- App-Eintrag besteht (TestFlight-Lauf 50254114382 am 18.12. erfolgreich hochgeladen). Den angezeigten App-Namen in App Store Connect bei Gelegenheit auf „Lapio – Lauf & Rad privat“ ändern.
 - **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `hausrunde.premium.yearly` 24,99 €/Jahr mit 7 Tagen gratis, `hausrunde.premium.monthly` 3,99 €/Monat.
 - **Markenprüfung „Lapio“** (DPMA/EUIPO/USPTO Kl. 9/42), Domains – Websuche 18.12. ohne App gleichen Namens; bis dahin wird mit Lapio gebaut.
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/hausrunde/privacy.html`, `support.html`).
@@ -247,7 +247,6 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - PlanDuo (partnersuche) · com.nielspiter.verabredet · planduo · Deutsch
 - Calendula (zyklus) · com.nielspiter.zyklus · zyklus · Deutsch
 - Etapio: Einrichten mit KI (einrichten, Ordner Wohnidee; falls vergeben „Etapio – Raum planen“) · com.nielspiter.wohnidee · wohnidee · Deutsch
-- Lapio – Lauf & Rad privat (laufen, Ordner Hausrunde; falls vergeben „Lapio: Lauf & Rad“) · com.nielspiter.hausrunde · hausrunde · Deutsch
 - Homevia: VPN nach Hause (vpn, Ordner Heimtunnel; falls vergeben „Homevia – VPN nach Hause“) · com.nielspiter.heimtunnel · heimtunnel · Deutsch
 
 ## speicher (FotoSaldo, Ordner Lichtung)

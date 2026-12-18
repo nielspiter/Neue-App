@@ -8,11 +8,11 @@
  "aktualisiert": "2026-12-18",
  "von": "1 App-Programmierung › Laufen & Rad (Konto 1)",
  "ampel": "gruen",
- "fortschritt": 80,
- "stand": "App fertig gebaut als „Lapio“ (Grundstil Reflex). Neu: Streckenumriss, Teilen als Bild mit 200-m-Schutzzone. Store-Texte 8 Sprachen, Begründung je Bildschirm, Vorstellung fertig. TestFlight-Lauf gestartet.",
+ "fortschritt": 88,
+ "stand": "Erste Testversion auf TestFlight hochgeladen (18.12., Lauf 50254114382). Fassung „Lapio“ mit Streckenumriss und Teilen-Bild folgt im nächsten Upload. Bildschirmfotos neu, Store-Texte 8 Sprachen, Begründung und Vorstellung fertig.",
  "stand_datum": "2026-12-18",
- "naechstes": "TestFlight-Ergebnis prüfen; Bildschirmfotos nach neuem Stand; danach Sperrbildschirm-Anzeige und Apple Health.",
- "niels_muss": "Nur falls TestFlight daran scheitert: App-Eintrag „Lapio“ in App Store Connect anlegen (Anleitung in FUER_NIELS_AM_ENDE.md, ca. 3 Minuten).",
+ "naechstes": "TestFlight-Upload der Fassung Lapio abwarten; danach Sperrbildschirm-Anzeige und Apple Health. Ab 19.12. 9:00 übernimmt Zugang 2.",
+ "niels_muss": "Nichts Dringendes. Später: Abos anlegen, Markenprüfung Lapio, Anbieterdaten auf der Datenschutzseite (FUER_NIELS_AM_ENDE.md).",
  "aufgaben": [
   {
    "nr": 1,
@@ -265,9 +265,9 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "in_arbeit",
+   "status": "erledigt",
    "datum": "2026-12-18",
-   "ergebnis": "TestFlight-Lauf 50254114382 gestartet",
+   "ergebnis": "TestFlight-Lauf 50254114382 erfolgreich (18.12.)",
    "link": "",
    "stunden": 1
   },
@@ -459,9 +459,8 @@
   },
   {
    "titel": "Erste Testversion auf TestFlight",
-   "datum": "2026-12-19",
-   "status": "offen",
-   "schaetzung": true
+   "datum": "2026-12-18",
+   "status": "erledigt"
   },
   {
    "titel": "Rückmeldung eingearbeitet, 8 Sprachen geprüft",
@@ -484,6 +483,10 @@
   "Kern gratis, Plus 3,99 €/24,99 € (Annahme)"
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-18",
+   "text": "Erste Testversion auf TestFlight; Bildschirmfotos neu (Lapio)"
+  },
   {
    "datum": "2026-12-18",
    "text": "Name Lapio, Umriss + Teilen-Bild mit Schutzzone, Store-Texte, Begründung, Vorstellung; TestFlight gestartet"
