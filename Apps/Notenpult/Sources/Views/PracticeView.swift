@@ -88,19 +88,15 @@ struct PracticeView: View {
     private func content(_ piece: Piece, _ section: PieceSection) -> some View {
         let ladder = piece.ladder(for: section)
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                PultTitle(section.title, style: .title2)
-                Spacer(minLength: 8)
-                Text(piece.displayTitle)
-                    .font(Stil.text(.footnote))
-                    .foregroundStyle(Stil.muted)
-                    .lineLimit(1)
-            }
+            // Titel in voller Breite (Blindprüfung 18.12.: neben dem Stücknamen brach er um).
+            PultTitle(section.title, style: .title2)
             TimelineView(.periodic(from: startedAt, by: 30)) { context in
-                Text(T("practice.elapsed", Self.minutes(from: startedAt, to: context.date)))
+                Text(piece.displayTitle + " · " + T("practice.elapsed", Self.minutes(from: startedAt, to: context.date)))
                     .font(Stil.text(.footnote))
                     .monospacedDigit()
                     .foregroundStyle(Stil.muted)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
             }
             .padding(.top, 2)
 
