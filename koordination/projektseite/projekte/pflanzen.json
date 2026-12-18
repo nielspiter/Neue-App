@@ -5,14 +5,14 @@
   "zustaendig": "Konto 1",
   "leitbild": "PictureThis (Glority)",
   "kurz": "Neue App aus dem Branchenreport (aussortiert (voll, Foto-KI)).",
-  "aktualisiert": "2026-12-18T11:00",
+  "aktualisiert": "2026-12-18T11:45",
   "von": "1 App-Programmierung › Pflanzen bestimmen (Konto 1)",
-  "ampel": "gruen",
-  "fortschritt": 70,
-  "stand": "Bevorzugte Fassung gebaut: Grundstil „Lichtblatt“ nach Blindprüfung (Alternativen Haarlinie/Kühlbogen als Schalter), neuer Start mit vier Foto-Plätzen, 8 Sprachen. Begründung je Bildschirm und Vorstellung liegen vor; Prüflauf und TestFlight laufen.",
+  "ampel": "gelb",
+  "fortschritt": 80,
+  "stand": "Bevorzugte Fassung fertig und geprüft (Prüflauf grün): Grundstil „Lichtblatt“, neuer Start, 8 Sprachen, Begründung und Vorstellung liegen vor. TestFlight-Upload gebaut, aber von Apple abgelehnt: der App-Eintrag in App Store Connect fehlt noch.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Prüflauf grün + Bildschirmfotos, dann TestFlight-Upload; danach Ihre Rückmeldung am iPhone.",
-  "niels_muss": "Nichts nötig zum Weiterbauen. Am Ende gebündelt: koordination/FUER_NIELS_AM_ENDE.md, Abschnitt pflanzen.",
+  "naechstes": "Sobald Niels den App-Eintrag angelegt hat: TestFlight-Upload neu starten (fertig vorbereitet).",
+  "niels_muss": "Einmalig den App-Eintrag in App Store Connect anlegen (ca. 3 Min.), Anleitung: koordination/FUER_NIELS_AM_ENDE.md, Abschnitt pflanzen. Danach lädt der Chat die App sofort hoch.",
   "aufgaben": [
     {
       "nr": 1,
@@ -388,6 +388,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-18",
+      "text": "TestFlight-Lauf 50265594227: App gebaut, Hochladen scheiterte am fehlenden App-Eintrag bei Apple; wartet auf Niels."
+    },
     {
       "datum": "2026-12-18",
       "text": "Grundstil Lichtblatt nach Blindprüfung eingebaut (Haarlinie/Kühlbogen umschaltbar), Start neu, BEGRUENDUNG.md und VORSTELLUNG.md, Entscheidungsweg ergänzt."
