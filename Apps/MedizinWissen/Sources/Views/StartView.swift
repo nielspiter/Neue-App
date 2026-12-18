@@ -44,6 +44,12 @@ struct StartView: View {
         .fullScreenCover(item: $session) { session in
             LearnView(cards: session.cards, onClose: { self.session = nil })
         }
+        .task {
+            // Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -shotLearn YES`): Lernrunde sofort öffnen.
+            guard UserDefaults.standard.bool(forKey: "shotLearn") else { return }
+            try? await Task.sleep(for: .seconds(1))
+            if session == nil, !cards.isEmpty { session = LearnSession(cards: Array(cards.prefix(5))) }
+        }
     }
 
     private var todayField: some View {

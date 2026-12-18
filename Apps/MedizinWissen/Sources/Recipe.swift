@@ -27,10 +27,12 @@ enum AppRecipe {
             onboardingOptions: .rows,
             onboardingCentered: false,
             entry: .planThenMain,
-            paywall: .timeline,
-            discovery: .checklist,
+            paywall: .comparison,
+            discovery: .rings,
             captureFrame: .portrait,
-            roadmap: .stepper
+            roadmap: .stepper,
+            consent: .cards,
+            privacyLine: .belowShutter
         )
     )
 
