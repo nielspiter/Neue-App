@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 import PhotoCore
 
 /// Beispieldaten nur für automatische Bildschirmfotos (`-seedDemo YES`): eine eigene Szene aus dem Demo-Ergebnis,
@@ -12,7 +12,7 @@ enum DemoDaten {
 
     static func seed(_ store: WortSpeicher, now: Date = CoreClock.now, calendar: Calendar = .current) {
         let language = Lernsprache.code
-        let eigene = store.sceneList(language: language).filter { !$0.isStarter && $0.photoFile == nil }
+        let eigene = store.sceneList(language: language).filter { !$0.isStarter }
         let schonGesetzt = !eigene.isEmpty
         // Das Demo-Foto-Ergebnis ist italienisch: nur bei Italienisch als Lernsprache einsetzen (sonst falsche Wörter im Bild).
         // Die Szene steht in der Erklärsprache; wechselt sie zwischen zwei Bildschirmfotos, wird sie neu angelegt.
@@ -22,7 +22,9 @@ enum DemoDaten {
            !eigene.contains(where: { $0.title == demo.sceneTitle }) {
             eigene.forEach { store.deleteScene($0.id) }
             let cards = demo.items.map { $0.card(language: language, now: now) }
-            store.addScene(title: demo.sceneTitle, language: language, words: cards, image: nil,
+            // Das gezeichnete Küchenfoto (Resources/DemoPhotos) gehört zur Szene, damit „Heute“ und „Szenen“ ein Bild zeigen.
+            let foto = Bundle.main.path(forResource: "demo-scan", ofType: "jpg").flatMap { UIImage(contentsOfFile: $0) }
+            store.addScene(title: demo.sceneTitle, language: language, words: cards, image: foto,
                            now: calendar.date(byAdding: .day, value: -1, to: now) ?? now)
         }
         guard !schonGesetzt else { return }
