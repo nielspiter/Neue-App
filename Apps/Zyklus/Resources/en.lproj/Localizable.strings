@@ -245,6 +245,8 @@
 "today.start.done" = "Period logged from today.";
 "today.undo" = "Undo";
 "legend.measured" = "Period (logged)";
+"legend.possible" = "possible start";
+"arc.today" = "today";
 "entry.tristate.hint" = "Leaving a row empty means “not recorded”. “None of these” or “no bleeding” means “no”.";
 "entry.more.pill" = "More: pill";
 "entry.no.flow" = "no bleeding";
@@ -330,10 +332,10 @@
 "sym.discharge.labeled" = "Discharge: %@";
 "arc.cycleDay" = "Cycle day";
 "hist.running" = "ongoing";
-"hist.axis.from" = "from %d";
 "hist.axis.a11y" = "Axis from %1$d to %2$d days";
 "me.goal.track" = "Cycle";
 "me.goal.conceive" = "Conceive";
 "entry.save.empty" = "Select something first.";
-"paywall.ctaTrial" = "%d-day free trial";
-"paywall.charge" = "The first %d days cost nothing.";
+"paywall.ctaTrial" = "Try for free";
+"paywall.charge" = "You pay nothing until the first charge.";
+"paywall.badge" = "Save over %d%%";

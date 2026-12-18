@@ -134,6 +134,22 @@ struct CycleBar: Equatable, Identifiable, Sendable {
         return min(max(Double(days - axis.lowerBound) / span, 0), 1)
     }
 
+    /// Genauer Durchschnitt der abgeschlossenen Zyklen (z. B. 28,8), nil ohne Zyklus. Für die Ø-Linie im Verlauf; die
+    /// Zahl „Ø 29“ darüber bleibt gerundet (`CycleSummary`).
+    static func mean(_ lengths: [Int]) -> Double? {
+        guard !lengths.isEmpty else { return nil }
+        return Double(lengths.reduce(0, +)) / Double(lengths.count)
+    }
+
+    /// Waagrechte Lage eines Werts (Tage, auch Bruchteile wie 28,8) in einer Zeile der Breite `width`: Die Achse reicht
+    /// von `inset` bis `width − inset`, damit der Endpunkt (Durchmesser 2 × `inset`) mit seiner Mitte genau auf dem Wert
+    /// sitzt und am Achsenende nicht abgeschnitten wird (Blindtest v9). Werte außerhalb der Achse liegen am Rand.
+    static func position(_ days: Double, axis: ClosedRange<Int>, width: Double, inset: Double) -> Double {
+        let span = Double(max(axis.upperBound - axis.lowerBound, 1))
+        let f = min(max((days - Double(axis.lowerBound)) / span, 0), 1)
+        return inset + max(0, width - 2 * inset) * f
+    }
+
     /// Aus den Zeilen des Verlaufs (neueste zuerst), laufender Zyklus mit den Tagen bis `today`.
     static func make(rows: [CycleReport.Row], today: Date) -> [CycleBar] {
         rows.map { row in
@@ -174,7 +190,8 @@ extension CycleMath {
 
 /// Erwartete nächste Periode aus genau einer Quelle (`Forecast.nextStart` und `Forecast.periodLength`), damit Heute,
 /// Bogen, Kalender, Zeitleiste und „Was kommt“ dieselben Tage nennen (Blindtest v6: 23./24. Dez. und 5/6 Tage liefen
-/// auseinander). Die Spanne `startWindow` ist nur die Unsicherheit des Beginns und wird als Text genannt, nie gezeichnet.
+/// auseinander). Die Spanne `startWindow` ist nur die Unsicherheit des Beginns: als Text genannt, im Kalender die Tage davor
+/// blass gestreift (`possibleEarly`).
 enum NextPeriod {
     /// Erwartete Periodentage: Beginn bis Beginn + Dauer − 1 (bei Ø 5 Tagen genau 5 Tage).
     static func days(_ f: Forecast) -> ClosedRange<Date>? {
@@ -191,6 +208,22 @@ enum NextPeriod {
     static func window(_ f: Forecast) -> ClosedRange<Date>? {
         guard let w = f.startWindow, w.lowerBound != w.upperBound else { return nil }
         return w
+    }
+
+    /// Möglicher Beginn vor dem erwarteten Tag: die Tage der Spanne vor `nextStart`, ab heute (vergangene Tage ohne
+    /// Periode sind nicht mehr möglich). Der Kalender zeichnet sie blasser gestreift, damit die Spanne auf „Heute“
+    /// („Spanne 23.–25. Dez.“) auch im Kalender ab dem 23. sichtbar ist (Blindtest v9). Tage nach dem erwarteten Beginn
+    /// liegen ohnehin in der erwarteten Periode.
+    static func possibleEarly(_ f: Forecast, today: Date) -> Set<Date> {
+        guard let next = f.nextStart, let w = window(f), w.lowerBound < next else { return [] }
+        let t = CycleMath.day(today)
+        var result = Set<Date>()
+        var d = w.lowerBound
+        while d < next {
+            if d >= t { result.insert(d) }
+            d = CycleMath.add(1, to: d)
+        }
+        return result
     }
 }
 
@@ -240,12 +273,17 @@ struct ForecastText {
 }
 
 /// Legende des Kalenders: nur die Arten, die im gezeigten Monat vorkommen, in fester Reihenfolge (Blindtest v7).
+/// `possible`: Tage, an denen die Periode schon beginnen kann (Spanne vor dem erwarteten Tag, Blindtest v9).
+/// `periodInRibbon`: Die Zeitleiste des gewählten Tages zeigt eine eingetragene Periode (gefüllt) – dann erklärt die
+/// Legende „Periode“ auch, wenn im Monat selbst keine liegt (Blindtest v9: volles Orange in der Zeitleiste ohne Legende).
 enum CalendarLegend {
-    static func kinds(period: Set<Date>, forecast: Set<Date>, fertile: Set<Date>, ovulation: Set<Date>, entries: Set<Date>,
+    static func kinds(period: Set<Date>, possible: Set<Date> = [], forecast: Set<Date>, fertile: Set<Date>,
+                      ovulation: Set<Date>, entries: Set<Date>, periodInRibbon: Bool = false,
                       inMonth: (Date) -> Bool) -> [LegendItem.Kind] {
         func occurs(_ days: Set<Date>) -> Bool { days.contains(where: inMonth) }
         var result: [LegendItem.Kind] = []
-        if occurs(period) { result.append(.period) }
+        if occurs(period) || periodInRibbon { result.append(.period) }
+        if occurs(possible) { result.append(.possible) }
         if occurs(forecast) { result.append(.forecast) }
         // Eisprung liegt immer in den fruchtbaren Tagen; die Raute erklärt sich nur zusammen mit dem Band.
         if occurs(fertile) { result.append(.fertile) }

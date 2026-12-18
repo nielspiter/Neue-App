@@ -245,6 +245,8 @@
 "today.start.done" = "Règles notées à partir d’aujourd’hui.";
 "today.undo" = "Annuler";
 "legend.measured" = "Règles (notées)";
+"legend.possible" = "début possible";
+"arc.today" = "aujourd’hui";
 "entry.tristate.hint" = "Laisser vide signifie « non noté ». « Rien de tout ça » ou « pas de saignement » signifie « non ».";
 "entry.more.pill" = "Plus : pilule";
 "entry.no.flow" = "pas de saignement";
@@ -330,10 +332,10 @@
 "sym.discharge.labeled" = "Pertes : %@";
 "arc.cycleDay" = "Jour du cycle";
 "hist.running" = "en cours";
-"hist.axis.from" = "dès %d";
 "hist.axis.a11y" = "Axe de %1$d à %2$d jours";
 "me.goal.track" = "Cycle";
 "me.goal.conceive" = "Désir d’enfant";
 "entry.save.empty" = "Choisis d’abord quelque chose.";
-"paywall.ctaTrial" = "Essai gratuit de %d jours";
-"paywall.charge" = "Les %d premiers jours ne coûtent rien.";
+"paywall.ctaTrial" = "Essayer gratuitement";
+"paywall.charge" = "Rien à payer avant le premier prélèvement.";
+"paywall.badge" = "Plus de %d %% d’économie";

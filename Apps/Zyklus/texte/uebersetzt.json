@@ -331,13 +331,15 @@
   "sym.discharge.labeled": "Pertes : %@",
   "arc.cycleDay": "Jour du cycle",
   "hist.running": "en cours",
-  "hist.axis.from": "dès %d",
   "hist.axis.a11y": "Axe de %1$d à %2$d jours",
   "me.goal.track": "Cycle",
   "me.goal.conceive": "Désir d’enfant",
   "entry.save.empty": "Choisis d’abord quelque chose.",
-  "paywall.ctaTrial": "Essai gratuit de %d jours",
-  "paywall.charge": "Les %d premiers jours ne coûtent rien."
+  "paywall.ctaTrial": "Essayer gratuitement",
+  "paywall.charge": "Rien à payer avant le premier prélèvement.",
+  "paywall.badge": "Plus de %d %% d’économie",
+  "legend.possible": "début possible",
+  "arc.today": "aujourd’hui"
  },
  "es": {
   "tab.today": "Hoy",
@@ -671,13 +673,15 @@
   "sym.discharge.labeled": "Flujo: %@",
   "arc.cycleDay": "Día del ciclo",
   "hist.running": "en curso",
-  "hist.axis.from": "desde %d",
   "hist.axis.a11y": "Eje de %1$d a %2$d días",
   "me.goal.track": "Ciclo",
   "me.goal.conceive": "Embarazo",
   "entry.save.empty": "Elige algo primero.",
-  "paywall.ctaTrial": "Prueba gratis de %d días",
-  "paywall.charge": "Los primeros %d días no cuestan nada."
+  "paywall.ctaTrial": "Probar gratis",
+  "paywall.charge": "No pagas nada hasta el primer cobro.",
+  "paywall.badge": "Ahorra más del %d %%",
+  "legend.possible": "inicio posible",
+  "arc.today": "hoy"
  },
  "it": {
   "tab.today": "Oggi",
@@ -1011,13 +1015,15 @@
   "sym.discharge.labeled": "Perdite: %@",
   "arc.cycleDay": "Giorno del ciclo",
   "hist.running": "in corso",
-  "hist.axis.from": "da %d",
   "hist.axis.a11y": "Asse da %1$d a %2$d giorni",
   "me.goal.track": "Ciclo",
   "me.goal.conceive": "Gravidanza",
   "entry.save.empty": "Prima scegli qualcosa.",
-  "paywall.ctaTrial": "Prova gratis per %d giorni",
-  "paywall.charge": "I primi %d giorni non costano nulla."
+  "paywall.ctaTrial": "Prova gratis",
+  "paywall.charge": "Non paghi nulla fino al primo addebito.",
+  "paywall.badge": "Risparmi oltre il %d%%",
+  "legend.possible": "inizio possibile",
+  "arc.today": "oggi"
  },
  "pt": {
   "tab.today": "Hoje",
@@ -1351,13 +1357,15 @@
   "sym.discharge.labeled": "Corrimento: %@",
   "arc.cycleDay": "Dia do ciclo",
   "hist.running": "a decorrer",
-  "hist.axis.from": "desde %d",
   "hist.axis.a11y": "Eixo de %1$d a %2$d dias",
   "me.goal.track": "Ciclo",
   "me.goal.conceive": "Engravidar",
   "entry.save.empty": "Escolhe primeiro algo.",
-  "paywall.ctaTrial": "Teste grátis de %d dias",
-  "paywall.charge": "Os primeiros %d dias não custam nada."
+  "paywall.ctaTrial": "Experimentar grátis",
+  "paywall.charge": "Não pagas nada até à primeira cobrança.",
+  "paywall.badge": "Poupa mais de %d%%",
+  "legend.possible": "início possível",
+  "arc.today": "hoje"
  },
  "nl": {
   "tab.today": "Vandaag",
@@ -1691,13 +1699,15 @@
   "sym.discharge.labeled": "Afscheiding: %@",
   "arc.cycleDay": "Cyclusdag",
   "hist.running": "loopt",
-  "hist.axis.from": "vanaf %d",
   "hist.axis.a11y": "As van %1$d tot %2$d dagen",
   "me.goal.track": "Cyclus",
   "me.goal.conceive": "Kinderwens",
   "entry.save.empty": "Kies eerst iets.",
-  "paywall.ctaTrial": "%d dagen gratis proberen",
-  "paywall.charge": "De eerste %d dagen kosten niets."
+  "paywall.ctaTrial": "Gratis proberen",
+  "paywall.charge": "Tot de eerste afschrijving betaal je niets.",
+  "paywall.badge": "Meer dan %d%% voordeliger",
+  "legend.possible": "mogelijk begin",
+  "arc.today": "vandaag"
  },
  "pl": {
   "tab.today": "Dziś",
@@ -2031,12 +2041,14 @@
   "sym.discharge.labeled": "Wydzielina: %@",
   "arc.cycleDay": "Dzień cyklu",
   "hist.running": "trwa",
-  "hist.axis.from": "od %d",
   "hist.axis.a11y": "Oś od %1$d do %2$d dni",
   "me.goal.track": "Cykl",
   "me.goal.conceive": "Starania o dziecko",
   "entry.save.empty": "Najpierw coś wybierz.",
-  "paywall.ctaTrial": "%d dni za darmo",
-  "paywall.charge": "Pierwsze %d dni nic nie kosztują."
+  "paywall.ctaTrial": "Wypróbuj za darmo",
+  "paywall.charge": "Do pierwszego obciążenia nic nie płacisz.",
+  "paywall.badge": "Taniej o ponad %d%%",
+  "legend.possible": "możliwy początek",
+  "arc.today": "dziś"
  }
 }

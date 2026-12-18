@@ -70,6 +70,9 @@ blind geprüft**. Die Prüfung nach Abschnitt 4 des Standards ist damit **noch n
 ### A3 Grundstil und Farbe
 ![Heute hell](entwuerfe/app-fotos-v5/Zyklus-3-heute.jpg) ![Heute dunkel](entwuerfe/app-fotos-v5/Zyklus-9-heute-dunkel.jpg)
 
+- **Geändert 18.12. (Blindtest v9):** Koralle ist durch Ringelblumen-Orange #E8731C ersetzt (eine Markenfarbe für Handlungen
+  und Periode). Begründung und Kontraste unten im Abschnitt „Korrekturen nach Blindtest v9“. Der folgende Text beschreibt
+  die frühere Wahl.
 - **Gewählt:** „Calendula hell“ nach dem Design-Standard.
   - Grund kühles Hellgrau #F6F7F9, weiße Karten, Systemschrift SF Pro, große Zahlen leicht und gerundet, ein schwarzer Hauptknopf.
   - **Koralle #F2655A** ist die einzige Akzentfarbe. Sie färbt nur Flächen und Markierungen (Periode, Bogen, Schalter). Text in Koralle
@@ -104,6 +107,8 @@ blind geprüft**. Die Prüfung nach Abschnitt 4 des Standards ist damit **noch n
   - Eine fertige zweite Palette als Schalter gibt es **nicht**.
 
 ### A4 Menüleiste
+- **Geändert 18.12. (Blindtest v9):** jetzt `quiet` (ruhige Leiste, Eintragen als flache Taste in der Mitte). Begründung
+  unten im Abschnitt „Korrekturen nach Blindtest v9“. Der folgende Text beschreibt die frühere Wahl.
 - **Gewählt:** Eine schwebende Pille mit Heute · Kalender · Verlauf · Ich und rechts daneben ein runder schwarzer „+“-Knopf zum Eintragen.
   Im Kern heißt diese Form `LayoutVariants.shell = .floating`.
 - **Warum:**
@@ -468,6 +473,80 @@ Quelle: `entwuerfe/app-fotos-v7/blindtest.md`. Noch nicht neu fotografiert.
   - Serife auch für die Titel der Kern-Seiten (Begrüßung, Bezahlseite). `Theme.fontDesign` gilt im Kern für allen Text,
     nicht nur für Titel.
   - Die Zeile „Beispielpreise, nur für Bildschirmfotos.“.
+
+### Korrekturen nach Blindtest v9 (18.12.)
+
+Quelle: `entwuerfe/app-fotos-v9/blindtest.md`. Noch nicht neu fotografiert.
+
+- **Eigene Farbe aus dem Namen: Ringelblumen-Orange statt Koralle.**
+  - **Gewählt:** Ein warmes Orange für Handlungen **und** Periode, kein zweites Rot mehr. Fläche (Periode, Bogen,
+    Kalender-Streifen, Legende, Schalter, Punkte im Verlauf) #E8731C, dunkel #F07F2A. Knöpfe hell #B4520E mit weißer Schrift
+    (5,1 : 1), dunkel #F28A2E mit dunkler Schrift (7,9 : 1). Text in Orange hell #A34A0B (auf Weiß 5,9 : 1, auf Grund 5,5 : 1,
+    auf Tönung 5,3 : 1), dunkel #F59A4A (auf Karte 8,2 : 1). Die Fläche erreicht auf Weiß 3,0 : 1 und ist deshalb nie Schrift.
+    Alle Werte und Kontraste stehen in `Palette` (`Sources/Recipe.swift`), im Code heißt die Farbe jetzt `marigold`
+    (vorher `coral`). Begrüßungsbild (`bild/begruessung.py`, beide Bilder neu erzeugt) und `AccentColor` ziehen mit.
+    Himmelblau für die fruchtbaren Tage bleibt.
+  - **Warum:** Laut Blindtest war das Ziegelrot der Knöpfe praktisch das Rot von Rotstift (zusammen mit der Serife wirkten
+    beide Apps wie eine Familie). Außerdem liefen Ziegelrot (Knöpfe) und Korallrot (Schalter, Bogen) nebeneinander. Der Name
+    Calendula (Ringelblume, orange-gelb) fand sich nirgends wieder.
+  - **Alternative: Koralle beibehalten.** Wann besser: wenn die bisherigen Bilder und der Koralle-Eintrag im Stilregister
+    wichtiger sind als der Abstand zu Rotstift. Dann müssten aber mindestens die zwei Rottöne zu einem werden.
+  - **Risiko (ehrlich):** Orange liegt näher an der Farbe für Warnungen. Die Periode ist trotzdem gut von Blau (fruchtbar)
+    zu unterscheiden (Kontrast Orange zu Blau 1,1 : 1, aber andere Form: gefüllt gegen schmales Band). Ob Orange bei der
+    Zielgruppe als „Periode“ gelesen wird, ist eine **Annahme**; der nächste Blindtest soll das prüfen.
+- **Menüleiste: gewechselt auf `quiet`.**
+  - **Gewählt:** Ruhige Leiste über die ganze Breite, zwei Reiter links, zwei rechts, in der Mitte eine flache orange
+    Taste „+“ zum Eintragen. Kein getrennter runder Extraknopf mehr. Eintragen bleibt auf jedem Reiter mit einem Tipp
+    erreichbar, auf Heute zusätzlich über die Zeile „Heute“ in „Letzte Einträge“.
+  - **Prüfung:** Im Kern gibt es `dock` (12 Zeilen in `docs/VARIANTEN.md`, 11 Apps im Code), `classic` (11 bzw. 9),
+    `floating` (8 bzw. 7, darunter Leichtraum und Haarbild) und `quiet` (2: GainPlate und Mitklage; im Code nur GainPlate).
+    Abstand zu GainPlate und zu Mitklage je 7 von 15 Einstellungen, also genau die Mindestzahl.
+  - **Alternativen:** `floating` behalten (wie bisher, gleich wie Leichtraum, Blindtest-Befund bleibt). `dock` hat einen
+    großen runden Mittelknopf, also wieder einen runden Extraknopf, und ist die häufigste Leiste. `classic` setzt einen
+    beschrifteten Knopf über die Leiste und ist die Leiste von Rotstift, von dem wir uns gerade absetzen.
+  - **Offen:** Calendula hat weiter keine eigene Zeile in `docs/VARIANTEN.md`. Der Wechsel ist an den Strang „Apps zum
+    Branchenführer optimieren“ zu melden, der die Zeile einträgt.
+- **Bogen-Zeichen einheitlich.** Der Eisprung ist überall eine Raute: auf dem Heute-Bogen, im Begrüßungsbild, im Kalender
+  und in der Zeitleiste. Heute ist auf dem Bogen ein Strich quer über den Bogen mit dem Wort „heute“ daneben, wie der
+  Heute-Strich im Kalender. Im Dunkelmodus ist die Raute klar hellblau (#8CC4FA statt fast Weiß #CFE6FD), der Strich weiß:
+  andere Form und andere Farbe. Das Wort steht in eigenem Text `arc.today` (vorher „Heute“ klein geschrieben, auf
+  Französisch wäre das „accueil“ gewesen).
+- **Verlauf: Punkte genau auf dem Wert.** Der Punkt am Balkenende endete am Wert, seine Mitte lag also 5 pt (≈ 0,3 Tage)
+  zu weit links. Jetzt sitzt die Punkt-Mitte genau auf dem Wert, die Achse reicht von 5 pt bis Breite − 5 pt, damit der
+  Punkt am Achsenende ganz sichtbar bleibt (`CycleBar.position`). Die Ø-Linie steht beim genauen Durchschnitt 28,8 statt
+  beim gerundeten 29. Damit liegt 29 rechts der Linie, 28 links. Test `testCycleBarDotSitsOnValueRightOfAverage`
+  (Abstand 29 zu 28,8 = 0,2 × 190 ÷ 13 ≈ 2,9 pt bei 200 pt Breite). Achse jetzt „20“ … „33 Tage“ statt „ab 20“ … „33“.
+  „Ø 29 Tage“: Ø, Zahl und „Tage“ in derselben Serife.
+- **Kalender: möglicher Beginn.** Die Tage der Spanne vor dem erwarteten Tag (der 23. bei „Spanne 23.–25.“, erwartet
+  24.) sind blass gestreift ohne Rand und heißen in der Legende „möglicher Beginn“ (`NextPeriod.possibleEarly`). Vergangene
+  Tage fallen weg. Die Legende nennt „Periode (eingetragen)“ jetzt auch, wenn nur die Zeitleiste des gewählten Tages eine
+  eingetragene Periode zeigt. Test `testPossibleEarlyStartMarksWindowBeforeExpectedDay`.
+- **Eine Schrift-Linie (App-Code).** Kalender-Ziffern jetzt in der Serife, „Ø“ und „Tage“ neben der großen Zahl ebenfalls.
+  Die Titel der Blätter „Bericht“ und „Erste Periode nachtragen“ stehen in der Serife statt in der System-Sans
+  (`SheetTitle`). Nicht mehr benutzte Schriftstufen (`display`, `rangeDisplay`, `BigNumberText`) sind entfernt.
+  Fließtext, Knöpfe und Beschriftungen bleiben bewusst in SF Pro.
+- **Eintragen: Symbole in einem Stil.** Alle Gruppen-Symbole sind Umriss-Symbole in gleicher Strichstärke (19 pt, leicht),
+  gleicher Größe (26 × 26 pt) und alle in Tinte. Farbe tragen nur die gewählten Felder. „Körper & Schmerzen“ hat jetzt
+  ein Pflaster (`bandage`) statt des gefüllten Männchens (`figure.stand`).
+- **Heute, „Letzte Einträge“.** Jede Zeile ist jetzt zweizeilig: Datum oben, Stichworte darunter, ohne Zeilengrenze. Lange
+  Zeilen brechen um, auch bei großer Schrift. Vorher standen die Stichworte rechtsbündig in maximal zwei Zeilen.
+- **Bezahlseite (nur was die App steuern kann).** „7 Tage gratis“ steht nur noch zweimal (Tarif-Karte und
+  Kleingedrucktes). Der Knopf heißt „Gratis testen“, die Zeile darüber „Bis zur ersten Abbuchung zahlst du nichts.“.
+  Das Abzeichen am Jahresabo heißt „Über 50 % günstiger“ statt „Günstiger pro Monat“. Rechnung: 35,99 € ÷ 12 = 3,00 €
+  statt 6,99 €, also 57 %. Abgerundet auf volle 10 %, weil die echten Preise je Land leicht anders gestuft sein können.
+  Der Kern zeigt das Abzeichen nur, wenn das Jahr ÷ 12 wirklich unter dem Monatspreis liegt (`yearlySavingFloor`).
+- **Offen, nur im Kern lösbar:**
+  - Der Satz „Wenn du Mitteilungen erlaubst, erinnern wir dich …“ wird von der festen Fußfläche der Bezahlseite hart
+    abgeschnitten (keine weiche Kante).
+  - Die drei Links unter dem Knopf stehen untereinander statt in einer Zeile.
+  - Ein Abzeichen mit genauer Zahl aus den echten Preisen. Dafür bräuchte `plan.cheaperPerMonth` im Kern einen Platzhalter.
+  - Serife für die Titel der Kern-Seiten (Begrüßung „Calendula“, Bezahlseite „Calendula Premium“). `Theme.fontDesign`
+    gilt im Kern für allen Text.
+  - Ein eigenes Bild statt des Listen-Symbols oben auf der Bezahlseite.
+  - Beschriftung des Begrüßungsbilds („Periode“, „fruchtbar“, „heute“).
+- **Offen in der App:** Das App-Symbol (`icon_motif.py`, gerendert mit `scripts/make_icon.py`) zeigt die Periode noch in
+  Koralle #F2655A. Es braucht einen neuen Lauf mit Orange #E8731C. Die Blutungsstärke als Tropfen 1–3 im Eintragen-Blatt
+  ist noch nicht umgesetzt.
 
 ---
 

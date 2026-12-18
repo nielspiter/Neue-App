@@ -245,6 +245,8 @@
 "today.start.done" = "Mestruazioni registrate da oggi.";
 "today.undo" = "Annulla";
 "legend.measured" = "Mestruazioni (registrate)";
+"legend.possible" = "inizio possibile";
+"arc.today" = "oggi";
 "entry.tristate.hint" = "Lasciare vuoto significa «non registrato». «Niente di questo» o «nessun flusso» significa «no».";
 "entry.more.pill" = "Altro: pillola";
 "entry.no.flow" = "nessun flusso";
@@ -330,10 +332,10 @@
 "sym.discharge.labeled" = "Perdite: %@";
 "arc.cycleDay" = "Giorno del ciclo";
 "hist.running" = "in corso";
-"hist.axis.from" = "da %d";
 "hist.axis.a11y" = "Asse da %1$d a %2$d giorni";
 "me.goal.track" = "Ciclo";
 "me.goal.conceive" = "Gravidanza";
 "entry.save.empty" = "Prima scegli qualcosa.";
-"paywall.ctaTrial" = "Prova gratis per %d giorni";
-"paywall.charge" = "I primi %d giorni non costano nulla.";
+"paywall.ctaTrial" = "Prova gratis";
+"paywall.charge" = "Non paghi nulla fino al primo addebito.";
+"paywall.badge" = "Risparmi oltre il %d%%";

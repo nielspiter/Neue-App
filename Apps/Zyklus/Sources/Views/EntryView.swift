@@ -64,7 +64,7 @@ struct EntryDraft: Equatable {
 /// Eintragen (Entwürfe v3, Eintragen-a, Blindtest 15.12.2026 und v6 18.12.): eine Datumszeile (antippen = Tag wählen),
 /// je Frage ein Gruppen-Symbol in der Farbe der Gruppe (ohne getönten Kreis) und runde Auswahlfelder (44 pt, gewählt voll
 /// gefüllt), „keine Blutung“/„nichts davon“ jeweils am Ende. Kinderwunsch mit Temperatur und LH-Test in einer eigenen
-/// hellen Karte. Übliche Leiste: „Abbrechen“ links, „Speichern (n)“ rechts in Koralle (vorher eine einzelne Pille links und
+/// hellen Karte. Übliche Leiste: „Abbrechen“ links, „Speichern (n)“ rechts in Orange (vorher eine einzelne Pille links und
 /// ein grauer, kaum lesbarer Knopf unten). „Abbrechen“ fragt bei Änderungen, ob sie verworfen werden sollen. Nichts
 /// gewählt heißt „nicht erfasst“, „keine“/„nichts davon“ heißt bewusst nein (Hinweis nur für VoiceOver).
 struct EntryView: View {
@@ -179,13 +179,13 @@ struct EntryView: View {
 
     // MARK: Fragen
 
-    /// Frage als Überschrift mit Gruppen-Symbol (eine Symbolfamilie, feine Linien, Farbe der Gruppe), darunter die
-    /// Auswahlfelder.
-    private func section<Content: View>(_ title: String, systemImage: String? = nil, tone: GroupTone = .neutral,
+    /// Frage als Überschrift mit Gruppen-Symbol, darunter die Auswahlfelder. Alle Symbole in einem Stil (Blindtest v9):
+    /// Umriss, gleiche Strichstärke und Größe (`LineIcon`), alle in Tinte; Farbe tragen nur die gewählten Felder.
+    private func section<Content: View>(_ title: String, systemImage: String? = nil,
                                         @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                if let systemImage { LineIcon(systemImage: systemImage, color: tone.icon) }
+                if let systemImage { LineIcon(systemImage: systemImage) }
                 Text(title)
                     .font(Typo.sheetTitle)
                     .foregroundStyle(Palette.ink)
@@ -197,12 +197,13 @@ struct EntryView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Symbol je Gruppe (SF Symbols, gleiche Strichstärke).
+    /// Symbol je Gruppe (SF Symbols, nur Umriss-Symbole, gleiche Strichstärke).
     private func symbol(_ g: SymptomGroup) -> String {
         switch g {
         case .mood: return "face.smiling"
-        // Körperumriss als Linien-Symbol (Blindtest v7: das Herz mit Blitz las sich wie Stimmung).
-        case .body: return "figure.stand"
+        // Pflaster als Umriss (Blindtest v9: `figure.stand` ist ein gefülltes Männchen und brach den Linien-Stil; v7: das
+        // Herz mit Blitz las sich wie Stimmung).
+        case .body: return "bandage"
         case .discharge: return "humidity"
         case .sleep: return "moon.zzz"
         case .digestion: return "fork.knife"
@@ -212,26 +213,26 @@ struct EntryView: View {
         }
     }
 
-    /// Ton je Gruppe: Koralle (Blutung, Körper, Sex), Himmelblau (Ausfluss, Kinderwunsch), neutral (Stimmung, Schlaf,
-    /// Verdauung, Pille). Kein Orange mehr (Blindtest v6: Koralle, Blau, Neutral).
+    /// Ton der gewählten Felder je Gruppe: Himmelblau für Ausfluss und Kinderwunsch, sonst Handlungs-Orange (Blutung,
+    /// Körper, Sex, Stimmung, Schlaf, Verdauung, Pille).
     private func tone(_ g: SymptomGroup) -> GroupTone {
         switch g {
-        case .body, .sex: return .coral
+        case .body, .sex: return .marigold
         case .discharge, .fertility: return .teal
         case .mood, .sleep, .digestion, .pill: return .neutral
         }
     }
 
     private var flowRow: some View {
-        section(T("group.flow"), systemImage: "drop", tone: .coral) {
+        section(T("group.flow"), systemImage: "drop") {
             FlowRows(spacing: 10) {
                 ForEach(Flow.allCases) { f in
-                    ChoiceChip(title: f.title, isOn: draft.flow == f, tone: .coral) {
+                    ChoiceChip(title: f.title, isOn: draft.flow == f, tone: .marigold) {
                         draft.toggle(f)
                         Haptics.tick()
                     }
                 }
-                noBox(.flow, title: T("entry.no.flow"), tone: .coral)
+                noBox(.flow, title: T("entry.no.flow"), tone: .marigold)
             }
         }
         .accessibilityValue(answerText(draft.answer(.flow)))
@@ -239,7 +240,7 @@ struct EntryView: View {
     }
 
     private func groupRow(_ g: SymptomGroup) -> some View {
-        section(g.title, systemImage: symbol(g), tone: tone(g)) {
+        section(g.title, systemImage: symbol(g)) {
             if g == .fertility {
                 Text(T("entry.lh.note"))
                     .font(Typo.note)
@@ -314,7 +315,7 @@ struct EntryView: View {
                 Text(verbatim: "°C").font(Typo.label).foregroundStyle(Palette.mute)
             }
             if !draft.temperature.isEmpty, draft.temperatureValue == nil {
-                Text(T("entry.temp.invalid")).font(Typo.note).foregroundStyle(Palette.coralText)
+                Text(T("entry.temp.invalid")).font(Typo.note).foregroundStyle(Palette.marigoldText)
             }
         }
     }
@@ -331,7 +332,7 @@ struct EntryView: View {
         }
     }
 
-    /// „Speichern“ oben rechts: mit Angaben als gefüllter Korallen-Knopf mit Zahl („Speichern (2)“), ohne Angaben in
+    /// „Speichern“ oben rechts: mit Angaben als orange gefüllter Knopf mit Zahl („Speichern (2)“), ohne Angaben in
     /// Nebentext-Grau (4,5:1, lesbar). Blindtest v7: das System-Grau der deaktivierten Leiste war kaum zu sehen; deshalb
     /// bleibt der Knopf bedienbar und tut ohne Angaben nichts (VoiceOver-Hinweis: erst etwas auswählen).
     @ViewBuilder private var saveButton: some View {
