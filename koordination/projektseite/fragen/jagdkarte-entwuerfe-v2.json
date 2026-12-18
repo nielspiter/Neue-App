@@ -2,7 +2,7 @@
  "id": "jagdkarte-entwuerfe-v2",
  "projekt": "jagdkarte",
  "titel": "VentoMap (Jagd-Karte): neuer leichter Grundstil und Bildschirme (zum Ansehen, vorab freigegeben)",
- "text": "Nach dem Projektstandard Design (23:25): weiß/kühl-hell, feine Karten, Systemschrift, ein Akzent Warnwesten-Gelb (Orange war schon an zwei Apps vergeben), schwarzer Hauptknopf. Name VentoMap und Symbol Hochsitz (Claude und Astra einig). Platz 1 je Bildschirm ist schon in der App gebaut; Blindtest durch Prüfer und Astra läuft. Blindtest Runde 1 (Prüfer ohne Vorwissen): noch nicht bestanden (6/10) – Runde 2 läuft (Wind-Kompass je Sitz als Markenzeichen, ruhigere Auswahl).",
+ "text": "Nach dem Projektstandard Design: hell, feine Karten, Systemschrift, ein Akzent Warnwesten-Gelb, schwarzer Hauptknopf; Name VentoMap, Symbol Hochsitz. Fünf Runden Überarbeitung mit Blindprüfung durch einen Claude-Prüfer ohne Vorwissen (6 · 7 · 7 · 6 · 7 von 10): Runde 5 am 18.12. BESTANDEN („leicht, modern“ ja, „menschlich“). Markenzeichen: Wind-Scheibe je Sitz. Astra konnte mangels Guthaben nicht mitprüfen. Alles ist in der App gebaut (Prüflauf grün). Vorab freigegeben – nur zum Ansehen.",
  "stile": [
   {
    "name": "Warnlicht",
@@ -13,7 +13,7 @@
    "schrift": "SF Pro / SF Pro Rounded"
   }
  ],
- "stile_bild": "Apps/JagdKarte/entwuerfe/v4/bilder/alle.png",
+ "stile_bild": "Apps/JagdKarte/entwuerfe/v8/bilder/alle.png",
  "zweig": "claude/jagdkarte-leitbild",
  "bildschirme": [
   {
@@ -22,7 +22,7 @@
     {
      "name": "Platz 1 (gebaut)",
      "text": "Wind-Kopf „SW 2 · Sitze passend“ mit Büchsenlicht oben, Sitz-Ampel-Reihe unten, Witterungskegel an jedem Sitz.",
-     "bild_repo": "Apps/JagdKarte/entwuerfe/v4/bilder/1-karte.png",
+     "bild_repo": "Apps/JagdKarte/entwuerfe/v8/bilder/1-karte.png",
      "marke": "empfehlung"
     }
    ]
@@ -33,7 +33,7 @@
     {
      "name": "Platz 1 (gebaut)",
      "text": "Abschuss als großes gelbes Feld in der Daumenzone, übrige Einträge als schlichte große Zeilen.",
-     "bild_repo": "Apps/JagdKarte/entwuerfe/v4/bilder/2-plus.png",
+     "bild_repo": "Apps/JagdKarte/entwuerfe/v8/bilder/2-plus.png",
      "marke": "empfehlung"
     }
    ]
@@ -44,7 +44,7 @@
     {
      "name": "Platz 1 (gebaut)",
      "text": "Alles auf einer Seite: Name entsteht oben, große Wahlfelder, Gewicht mit Plus/Minus, schwarzer Speichern-Knopf. (In der App noch nicht ganz umgesetzt.)",
-     "bild_repo": "Apps/JagdKarte/entwuerfe/v4/bilder/3-abschuss.png",
+     "bild_repo": "Apps/JagdKarte/entwuerfe/v8/bilder/3-abschuss.png",
      "marke": "empfehlung"
     }
    ]
@@ -55,7 +55,7 @@
     {
      "name": "Platz 1 (gebaut)",
      "text": "Stückzahl groß, je Wildart feiner Balken mit Aufschlüsselung nach Geschlecht und Alter (Vorlage für die Meldung).",
-     "bild_repo": "Apps/JagdKarte/entwuerfe/v4/bilder/4-strecke.png",
+     "bild_repo": "Apps/JagdKarte/entwuerfe/v8/bilder/4-strecke.png",
      "marke": "empfehlung"
     }
    ]
@@ -66,7 +66,7 @@
     {
      "name": "Platz 1 (gebaut)",
      "text": "Wind und Büchsenlicht als große Zahlen, jeder Sitz als Karte mit Ampel-Schild und Begründung.",
-     "bild_repo": "Apps/JagdKarte/entwuerfe/v4/bilder/5-ansitz.png",
+     "bild_repo": "Apps/JagdKarte/entwuerfe/v8/bilder/5-ansitz.png",
      "marke": "empfehlung"
     }
    ]
@@ -77,7 +77,7 @@
     {
      "name": "Platz 1 (gebaut)",
      "text": "Reviere mit Umriss und Hektar groß, Einstellungen, Sicherung, Abo.",
-     "bild_repo": "Apps/JagdKarte/entwuerfe/v4/bilder/6-ich.png",
+     "bild_repo": "Apps/JagdKarte/entwuerfe/v8/bilder/6-ich.png",
      "marke": "empfehlung"
     }
    ]
@@ -88,6 +88,6 @@
   "Andere Wahl (bitte im Kommentar)"
  ],
  "empfehlung": "Empfehlung bauen (vorausgewählt)",
- "status": "offen",
- "datum": "2026-12-15"
+ "status": "erledigt",
+ "datum": "2026-12-18"
 }
