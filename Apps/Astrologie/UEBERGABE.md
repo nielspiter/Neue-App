@@ -5,9 +5,9 @@
   (`entwuerfe/abstimmung.md`), Platz 1 eingebaut (Himmelsuhr, drei Pfeiler, Horizont-Streifen + Kamera-Blatt, Tabellen-Bezahlseite, Plus-Sperre
   für Muster-Bericht und >2 Vergleiche), Grundstile Dämmerung/Sternkarte umschaltbar (`stil.variante`), STORE.md (8 Sprachen + Prüfnotiz),
   `docs/astrologie/privacy.html` + `support.html`, `screenshots.txt`, BEGRUENDUNG.md, VORSTELLUNG.md, LEITBILD_RECHERCHE.md.
-- App-ID `com.nielspiter.aspekta` bei Apple angelegt; App-Eintrag in App Store Connect fehlt (Niels, FUER_NIELS_AM_ENDE.md) → TestFlight-Upload
-  scheitert bis dahin mit „Error Downloading App Information“.
-- Nächster Schritt für einen Nachfolger: CI-Lauf auf `claude/astrologie-leitbild` prüfen (Fehler beheben), Fotos abwarten, TestFlight per
+- TestFlight: 18.12.2026 hochgeladen (Lauf 50289211040). Ziel heißt jetzt `Astrologie` (App-Datei Astrologie.app, sonst findet der
+  Foto-Ablauf sie nicht), Modul bleibt `Aspekta` (`PRODUCT_MODULE_NAME`), Anzeigename „Aspekta“.
+- Nächster Schritt für einen Nachfolger: Rückmeldung von Niels zur Testversion einarbeiten; neuer Upload per
   `gh api -X POST repos/nielspiter/neue-app/actions/workflows/testflight.yml/dispatches -f ref=claude/astrologie-leitbild -f inputs[app]=Astrologie`.
 
 

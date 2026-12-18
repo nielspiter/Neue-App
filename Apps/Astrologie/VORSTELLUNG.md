@@ -40,7 +40,7 @@ Für wen: Menschen von 18 bis 40, die Co–Star oder CHANI kennen, gern Tagebuch
 
 ## Stand
 - Gebaut: alle Bildschirme, 8 Sprachen, Bezahlseite, Datenblatt, Datenschutz-/Hilfeseite (`docs/astrologie/`), Store-Texte.
-- **Testversion (TestFlight):** Apple kennt die App-ID `com.nielspiter.aspekta` (seit 18.12.); es fehlt nur der App-Eintrag in App Store Connect
-  (ca. 3 Minuten für Niels, Anleitung in `koordination/FUER_NIELS_AM_ENDE.md`, Abschnitt astrologie). Danach lädt der Chat die Testversion sofort hoch.
+- **Testversion (TestFlight):** am 18.12.2026 hochgeladen (Lauf 50289211040, „Upload succeeded“). Sie erscheint nach Apples Verarbeitung
+  in der TestFlight-App auf Niels' iPhone.
 - Vor der Veröffentlichung (bei Niels): Abo-Preise anlegen, Markenprüfung „Aspekta“, Anbieterangaben auf der Datenschutzseite, Einreichen.
   **Risiko Apple 4.3** (Astrologie gilt als volle Kategorie) – Gegenmittel und Prüfnotiz in `STORE.md`.
