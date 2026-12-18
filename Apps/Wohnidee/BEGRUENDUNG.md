@@ -53,7 +53,7 @@ Bildpfade sind relativ zu diesem Ordner. „L“ bedeutet: so macht es der Markt
   - `entwuerfe/v4/bilder/StilundBudget-L.jpg`: 4-Schritte-Assistent. Besser für sehr unsichere Nutzer.
   - `entwuerfe/bilder/Kernablauf-A2.jpg`: eigenes Foto bleibt groß sichtbar, Stile als Band zum Wischen.
   - `entwuerfe/bilder/Kernablauf-B2.jpg`: große Kacheln mit festem Blatt unten.
-- **Offen aus Blindtest 5:** Die Kachel „Passend“ wirkt leer, und das Budget sollte im ersten Bildschirmausschnitt sichtbar sein. Das ist für die nächste Runde vorgemerkt.
+- **Aus Blindtest 5 umgesetzt (18.12., Bau am 19.12.):** Die Kachel „Passend“ ist jetzt eine Akzentfläche mit Funken, alle Kacheln sind gleich hoch, und das Budget steht über den Stilen, damit es ohne Scrollen sichtbar ist.
 
 ### 4. Ergebnis
 ![gewählt](../../docs/screenshots/Wohnidee-4-ergebnis.jpg)

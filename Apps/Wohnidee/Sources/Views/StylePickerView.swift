@@ -23,8 +23,9 @@ struct StylePickerView: View {
                 VStack(alignment: .leading, spacing: PremiumMetrics.section) {
                     GrundrissTitle(title: T("pick.title"))
                     if tool == .swap { swapField }
-                    styleSection
+                    // Blindtest 5: das kompakte Budget zuerst, damit es ohne Scrollen sichtbar ist.
                     budgetSection
+                    styleSection
                 }
                 .padding(Grundriss.gutter)
             }
@@ -149,7 +150,6 @@ struct StylePickerView: View {
     /// Stil-Kachel: gezeichneter Raum in den Farben des Stils, darunter Name und Materialien; die gewählte mit Akzentrand.
     private func styleTile(_ item: Style?) -> some View {
         let selected = !fromPhoto && item == style
-        let colors = item?.materialColors ?? Style.autoColors
         let name = item?.title ?? T("style.auto")
         let materials = item?.materials ?? T("style.auto.m")
         return Button { style = item; fromPhoto = false } label: {
@@ -158,7 +158,13 @@ struct StylePickerView: View {
                     if let item {
                         RoomArt(style: item)
                     } else {
-                        HStack(spacing: 0) { ForEach(0..<colors.count, id: \.self) { colors[$0] } }
+                        // Blindtest 5: „Passend“ als ruhige Akzentfläche mit Funken statt grauer Streifen.
+                        ZStack {
+                            Grundriss.tint
+                            Image(systemName: "sparkles")
+                                .font(.system(size: 30, weight: .regular))
+                                .foregroundStyle(Grundriss.accent)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity).frame(height: 96)
@@ -173,8 +179,9 @@ struct StylePickerView: View {
                     }
                 }
                 Text(name).font(Grundriss.rowTitle).foregroundStyle(Grundriss.ink).lineLimit(1).minimumScaleFactor(0.8)
-                Text(materials).font(Grundriss.note).foregroundStyle(Grundriss.mute).lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Gleich hohe Kacheln: immer Platz für zwei Zeilen (Blindtest 5).
+                Text(materials).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                    .lineLimit(2, reservesSpace: true)
             }
             .padding(8)
             .frame(maxWidth: .infinity, alignment: .topLeading)
