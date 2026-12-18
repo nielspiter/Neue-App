@@ -300,11 +300,11 @@
 "practice.log.again" = "ancora · %d";
 "plan.daysLeft" = "ancora %d giorni";
 "plan.done" = "Fatto";
-"plan.done.line" = "%1$@ pulito a ♩ %2$d";
+"plan.done.line" = "%1$@: pulito a ♩ %2$d";
 "plan.week.current" = "Questa settimana";
-"plan.buffer" = "Margine · suonare tutto di fila, una volta davanti a qualcuno";
+"plan.buffer" = "Margine · suonare tutto di fila, una volta davanti a un pubblico";
 "plan.goal" = "%1$@ a ♩ %2$d";
-"plan.goal.final" = "%1$@, intero, ♩ %2$d";
+"plan.goal.final" = "%1$@, per intero, ♩ %2$d";
 "language.now" = "ora %@";
-"pult.now" = "Oggi tocca a";
+"pult.now" = "Da studiare oggi";
 "pult.goal" = "Obiettivo ♩ %d";

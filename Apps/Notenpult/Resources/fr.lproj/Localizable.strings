@@ -300,11 +300,11 @@
 "practice.log.again" = "encore · %d";
 "plan.daysLeft" = "encore %d jours";
 "plan.done" = "Terminé";
-"plan.done.line" = "%1$@ propre à ♩ %2$d";
+"plan.done.line" = "%1$@ : propre à ♩ %2$d";
 "plan.week.current" = "Cette semaine";
 "plan.buffer" = "Marge · tout jouer d’un trait, une fois devant un public";
 "plan.goal" = "%1$@ à ♩ %2$d";
 "plan.goal.final" = "%1$@, en entier, ♩ %2$d";
 "language.now" = "actuellement %@";
-"pult.now" = "Au programme";
+"pult.now" = "Aujourd’hui";
 "pult.goal" = "Objectif ♩ %d";

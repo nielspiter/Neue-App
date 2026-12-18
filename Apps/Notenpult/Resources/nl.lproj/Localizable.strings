@@ -300,7 +300,7 @@
 "practice.log.again" = "nog eens · %d";
 "plan.daysLeft" = "nog %d dagen";
 "plan.done" = "Klaar";
-"plan.done.line" = "%1$@ schoon op ♩ %2$d";
+"plan.done.line" = "%1$@ zuiver op ♩ %2$d";
 "plan.week.current" = "Deze week";
 "plan.buffer" = "Buffer · helemaal doorspelen, één keer voor publiek";
 "plan.goal" = "%1$@ op ♩ %2$d";

@@ -302,7 +302,7 @@
 "plan.done" = "Done";
 "plan.done.line" = "%1$@ clean at ♩ %2$d";
 "plan.week.current" = "This week";
-"plan.buffer" = "Buffer · play it all the way, once for an audience";
+"plan.buffer" = "Buffer · play it all the way through, once for an audience";
 "plan.goal" = "%1$@ at ♩ %2$d";
 "plan.goal.final" = "%1$@, complete, ♩ %2$d";
 "language.now" = "now %@";

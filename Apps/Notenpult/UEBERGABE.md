@@ -1,5 +1,15 @@
 # Übergabe Notenpult (Projekt instrument)
 
+## Stand 18.12.2026 ~09:45 Wien (Konto 1, Besitzer; ohne Wecker, durchgehend)
+- Platz 1 v2 gebaut (Commit c937ed03): `NotenpultStyle.kammerton` = current (Readex Pro statisch in Resources/Fonts, OFL), Volta als Alternative (`-stil volta`).
+  Abschnitts-Streifen als runde Balken + Legende (`Stil.stripPills`), Pult „Heute dran“ + große Tempo-Ziffer, Fahrplan in Wochen (`WeekPlan`, ab 14 Tagen;
+  `-plan days` = Tag für Tag), Profil-Sprach-Blatt (`LanguageSheet`, `-shotOpen language`), Versal-Etiketten weg, App-Symbol `marke/logo-kammerton.svg`.
+- Doku: BEGRUENDUNG.md, STORE.md (8 Sprachen, Längen geprüft), APPREVIEW.md (Name), docs/notenpult/privacy.html + support.html.
+- Apple: App-ID angelegt (apple-setup 50254804708); App-Eintrag in App Store Connect FEHLT → TestFlight-Upload scheitert, bis Niels ihn anlegt (FUER_NIELS_AM_ENDE.md).
+- Proxy-Rezept sheetmusic noch nicht im Sammelzweig → Steuerung gebeten (meldungen/an-steuerung.md). Bis dahin wertet die Testversion keine echten Noten aus.
+- Offen: CI 50254038580 Ergebnis, Bildschirmfotos (screenshots.yml, apps=Notenpult), Blindprüfung der echten Fotos, TestFlight-Versuch, VORSTELLUNG.md.
+
+
 Zweig: claude/instrument-leitbild (von claude/project-thread-hebc7k). Chat: „1 App-Programmierung › Instrument lernen“ (Konto 2).
 
 ## Stand 14.12.2026 ~21:30 Wien
