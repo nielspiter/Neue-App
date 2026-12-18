@@ -42,7 +42,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Einreichen zur App-Store-Prüfung (nach Ihrem Ja).
 
 ## paket (Pakuno, Ordner Paketlotse)
-- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Pakuno: Paketverfolgung“ (falls vergeben „Pakuno – Pakete & Retouren“), Sprache Deutsch, Bundle-ID `com.nielspiter.paketlotse` (schon bei Apple angelegt), SKU `paketlotse` → „Erstellen“. Danach lädt der Chat die Testversion sofort hoch (Frage `paket-appstore-eintrag`).
+- App-Eintrag erledigt (18.12.); **Testversion Build 256 auf TestFlight** – bitte in der TestFlight-App ausprobieren.
 - **Abos anlegen** – Empfehlung (gilt als Annahme): `paketlotse.plus.yearly` 9,99 €/Jahr mit 7 Tagen gratis, `paketlotse.plus.monthly` 1,99 €/Monat, kein Wochenabo. Gratis: 5 offene Sendungen, 2 offene Rücksendungen.
 - **Automatische Statusabfrage (später, optional):** braucht einen Abfrage-Schlüssel (DHL-Schnittstelle kostenlos, aber nur 250 Abfragen/Tag für Dritte; für viele Nutzer ein bezahlter Sammeldienst ab ca. 119 $/Jahr). Empfehlung: erst nach den ersten Nutzern entscheiden; bis dahin öffnet die App die Seite des Paketdienstes (Frage `paket-schluessel`).
 - **Markenprüfung „Pakuno“** (DPMA/EUIPO/USPTO Kl. 9/39), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Pakuno gebaut.
