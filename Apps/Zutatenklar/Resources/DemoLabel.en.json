@@ -1,0 +1,23 @@
+{
+  "is_ingredient_list": true,
+  "readable": "full",
+  "product": { "name": "Wild Berry Gummies", "brand": "Sample Brand", "label_language": "en" },
+  "raw_text": "Ingredients: Glucose syrup, sugar, gelatin, dextrose, acid: citric acid, grape juice concentrate, flavouring, vegetable oil (coconut), glazing agents: beeswax, carnauba wax, colour: carmine, emulsifier: mono- and diglycerides of fatty acids. May contain traces of milk.",
+  "ingredients": [
+    { "printed": "Glucose syrup", "name": "Glucose syrup", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Sugar", "name": "Sugar", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Gelatin", "name": "Gelatin", "e_number": "", "source": "animal_unspecified", "source_stated": false, "alcohol": false, "note": "Animal species not stated on the pack." },
+    { "printed": "Dextrose", "name": "Dextrose", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Citric acid", "name": "Citric acid", "e_number": "E330", "source": "microbial", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Grape juice concentrate", "name": "Grape juice concentrate", "e_number": "", "source": "plant", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Flavouring", "name": "Flavouring", "e_number": "", "source": "unknown", "source_stated": false, "alcohol": false, "note": "Origin and carrier not stated." },
+    { "printed": "Vegetable oil (coconut)", "name": "Vegetable oil (coconut)", "e_number": "", "source": "plant", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Beeswax", "name": "Beeswax", "e_number": "E901", "source": "bee", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Carnauba wax", "name": "Carnauba wax", "e_number": "E903", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Carmine", "name": "Carmine", "e_number": "E120", "source": "insect", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Mono- and diglycerides of fatty acids", "name": "Mono- and diglycerides of fatty acids", "e_number": "E471", "source": "unknown", "source_stated": false, "alcohol": false, "note": "Plant or animal origin not stated." }
+  ],
+  "seals": [],
+  "may_contain": ["Milk"],
+  "photo_tip": ""
+}

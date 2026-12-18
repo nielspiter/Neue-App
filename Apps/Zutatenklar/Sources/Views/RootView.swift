@@ -116,7 +116,8 @@ enum ScreenshotSupport {
         ]
         for sample in samples {
             var reading = demo
-            reading.product = ProductInfo(name: sample.1, brand: sample.2, labelLanguage: "de")
+            reading.product = ProductInfo(name: DemoData.name(sample.0) ?? sample.1, brand: DemoData.name("marke") ?? sample.2,
+                                          labelLanguage: AppLanguageChoice.current)
             if !sample.4.isEmpty {
                 reading.ingredients = sample.4.map { DemoData.guess($0) }
                 reading.rawText = sample.4.joined(separator: ", ") + (sample.8 ? "" : " …")
@@ -152,7 +153,8 @@ enum ScreenshotSupport {
         guard let key = UserDefaults.standard.string(forKey: argument), !key.isEmpty else { return nil }
         let names = ["fruchtgummi": "Waldbeer-Fruchtgummi", "muesli": "Nuss-Müsliriegel", "kekse": "Haferkekse Zimt",
                      "joghurt": "Rahmjoghurt Vanille", "pizza": "Salami-Pizza", "riegel": "Schoko-Riegel", "bruehe": "Gemüsebrühe"]
-        guard let name = names[key] else { return nil }
+        guard let german = names[key] else { return nil }
+        let name = DemoData.name(key) ?? german
         let all = (try? context.fetch(FetchDescriptor<Check>())) ?? []
         return all.first { $0.productName == name }
     }
@@ -166,10 +168,22 @@ enum ScreenshotSupport {
 
 /// Beispiel-Etikett für den Demo-Modus und die Bildschirmfotos.
 enum DemoData {
+    /// Beispiel-Etikett in der App-Sprache (`DemoLabel.<code>.json`, für Store-Bilder je Sprache), sonst das deutsche.
     static func reading() -> LabelReading? {
-        guard let url = Bundle.main.url(forResource: "DemoLabel", withExtension: "json"),
-              let data = try? Data(contentsOf: url) else { return nil }
+        let code = AppLanguageChoice.current
+        let url = (code == "de" ? nil : Bundle.main.url(forResource: "DemoLabel.\(code)", withExtension: "json"))
+            ?? Bundle.main.url(forResource: "DemoLabel", withExtension: "json")
+        guard let url, let data = try? Data(contentsOf: url) else { return nil }
         return (try? JSONDecoder().decode(LabelReading.self, from: data))?.cleaned
+    }
+
+    /// Name eines Beispiel-Produkts (Schlüssel wie in `ScreenshotSupport`, „marke“ für die Marke) in der App-Sprache; nil = deutsch.
+    static func name(_ key: String) -> String? {
+        let code = AppLanguageChoice.current
+        guard code != "de", let url = Bundle.main.url(forResource: "DemoNames", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let all = try? JSONDecoder().decode([String: [String: String]].self, from: data) else { return nil }
+        return all[code]?[key]
     }
 
     /// Für Beispiel-Produkte: Herkunft wie die KI sie liefern würde (grob nach der Tabelle).

@@ -1,0 +1,23 @@
+{
+  "is_ingredient_list": true,
+  "readable": "full",
+  "product": { "name": "Gommes aux fruits des bois", "brand": "Marque exemple", "label_language": "fr" },
+  "raw_text": "Ingrédients : sirop de glucose, sucre, gélatine, dextrose, acidifiant : acide citrique, concentré de jus de raisin, arôme, huile végétale (coco), agents d'enrobage : cire d'abeille, cire de carnauba, colorant : carmin, émulsifiant : mono- et diglycérides d'acides gras. Peut contenir des traces de lait.",
+  "ingredients": [
+    { "printed": "Sirop de glucose", "name": "Glucose syrup", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Sucre", "name": "Sugar", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Gélatine", "name": "Gelatin", "e_number": "", "source": "animal_unspecified", "source_stated": false, "alcohol": false, "note": "Espèce animale non indiquée sur l'emballage." },
+    { "printed": "Dextrose", "name": "Dextrose", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Acide citrique", "name": "Citric acid", "e_number": "E330", "source": "microbial", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Concentré de jus de raisin", "name": "Grape juice concentrate", "e_number": "", "source": "plant", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Arôme", "name": "Flavouring", "e_number": "", "source": "unknown", "source_stated": false, "alcohol": false, "note": "Origine et support non indiqués." },
+    { "printed": "Huile végétale (coco)", "name": "Vegetable oil (coconut)", "e_number": "", "source": "plant", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Cire d'abeille", "name": "Beeswax", "e_number": "E901", "source": "bee", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Cire de carnauba", "name": "Carnauba wax", "e_number": "E903", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Carmin", "name": "Carmine", "e_number": "E120", "source": "insect", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Mono- et diglycérides d'acides gras", "name": "Mono- and diglycerides of fatty acids", "e_number": "E471", "source": "unknown", "source_stated": false, "alcohol": false, "note": "Origine végétale ou animale non indiquée." }
+  ],
+  "seals": [],
+  "may_contain": ["Lait"],
+  "photo_tip": ""
+}

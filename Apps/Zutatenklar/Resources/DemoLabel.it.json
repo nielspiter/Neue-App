@@ -1,0 +1,23 @@
+{
+  "is_ingredient_list": true,
+  "readable": "full",
+  "product": { "name": "Caramelle gommose ai frutti di bosco", "brand": "Marchio di esempio", "label_language": "it" },
+  "raw_text": "Ingredienti: sciroppo di glucosio, zucchero, gelatina, destrosio, acidificante: acido citrico, succo d'uva concentrato, aromi, olio vegetale (cocco), agenti di rivestimento: cera d'api, cera carnauba, colorante: carminio, emulsionante: mono- e digliceridi degli acidi grassi. Può contenere tracce di latte.",
+  "ingredients": [
+    { "printed": "Sciroppo di glucosio", "name": "Glucose syrup", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Zucchero", "name": "Sugar", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Gelatina", "name": "Gelatin", "e_number": "", "source": "animal_unspecified", "source_stated": false, "alcohol": false, "note": "Specie animale non indicata sulla confezione." },
+    { "printed": "Destrosio", "name": "Dextrose", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Acido citrico", "name": "Citric acid", "e_number": "E330", "source": "microbial", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Succo d'uva concentrato", "name": "Grape juice concentrate", "e_number": "", "source": "plant", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Aromi", "name": "Flavouring", "e_number": "", "source": "unknown", "source_stated": false, "alcohol": false, "note": "Origine e supporto non indicati." },
+    { "printed": "Olio vegetale (cocco)", "name": "Vegetable oil (coconut)", "e_number": "", "source": "plant", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Cera d'api", "name": "Beeswax", "e_number": "E901", "source": "bee", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Cera carnauba", "name": "Carnauba wax", "e_number": "E903", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Carminio", "name": "Carmine", "e_number": "E120", "source": "insect", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Mono- e digliceridi degli acidi grassi", "name": "Mono- and diglycerides of fatty acids", "e_number": "E471", "source": "unknown", "source_stated": false, "alcohol": false, "note": "Non è indicato se di origine vegetale o animale." }
+  ],
+  "seals": [],
+  "may_contain": ["Latte"],
+  "photo_tip": ""
+}

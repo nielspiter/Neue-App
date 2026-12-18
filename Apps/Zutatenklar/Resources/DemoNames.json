@@ -1,0 +1,72 @@
+{
+  "en": {
+    "fruchtgummi": "Wild Berry Gummies",
+    "muesli": "Nut Muesli Bar",
+    "kekse": "Cinnamon Oat Cookies",
+    "joghurt": "Vanilla Cream Yogurt",
+    "pizza": "Salami Pizza",
+    "riegel": "Chocolate Bar",
+    "bruehe": "Vegetable Stock",
+    "marke": "Sample Brand"
+  },
+  "fr": {
+    "fruchtgummi": "Gommes aux fruits des bois",
+    "muesli": "Barre de céréales aux noix",
+    "kekse": "Biscuits à l'avoine et à la cannelle",
+    "joghurt": "Yaourt à la crème vanille",
+    "pizza": "Pizza au salami",
+    "riegel": "Barre chocolatée",
+    "bruehe": "Bouillon de légumes",
+    "marke": "Marque exemple"
+  },
+  "es": {
+    "fruchtgummi": "Gominolas de frutas del bosque",
+    "muesli": "Barrita de muesli con frutos secos",
+    "kekse": "Galletas de avena con canela",
+    "joghurt": "Yogur cremoso de vainilla",
+    "pizza": "Pizza de salami",
+    "riegel": "Barrita de chocolate",
+    "bruehe": "Caldo de verduras",
+    "marke": "Marca de ejemplo"
+  },
+  "it": {
+    "fruchtgummi": "Caramelle gommose ai frutti di bosco",
+    "muesli": "Barretta ai cereali e frutta secca",
+    "kekse": "Biscotti d'avena alla cannella",
+    "joghurt": "Yogurt cremoso alla vaniglia",
+    "pizza": "Pizza al salame",
+    "riegel": "Barretta al cioccolato",
+    "bruehe": "Brodo vegetale",
+    "marke": "Marchio di esempio"
+  },
+  "pt": {
+    "fruchtgummi": "Gomas de frutos silvestres",
+    "muesli": "Barra de muesli com frutos secos",
+    "kekse": "Bolachas de aveia com canela",
+    "joghurt": "Iogurte cremoso de baunilha",
+    "pizza": "Pizza de salame",
+    "riegel": "Barra de chocolate",
+    "bruehe": "Caldo de legumes",
+    "marke": "Marca de exemplo"
+  },
+  "nl": {
+    "fruchtgummi": "Bosvruchten fruitgums",
+    "muesli": "Notenmuesli-reep",
+    "kekse": "Havermoutkoekjes kaneel",
+    "joghurt": "Roomyoghurt vanille",
+    "pizza": "Salamipizza",
+    "riegel": "Chocoladereep",
+    "bruehe": "Groentebouillon",
+    "marke": "Voorbeeldmerk"
+  },
+  "pl": {
+    "fruchtgummi": "Żelki owoce leśne",
+    "muesli": "Baton musli z orzechami",
+    "kekse": "Ciastka owsiane z cynamonem",
+    "joghurt": "Jogurt kremowy waniliowy",
+    "pizza": "Pizza z salami",
+    "riegel": "Baton czekoladowy",
+    "bruehe": "Bulion warzywny",
+    "marke": "Przykładowa marka"
+  }
+}

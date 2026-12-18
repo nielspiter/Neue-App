@@ -1,0 +1,23 @@
+{
+  "is_ingredient_list": true,
+  "readable": "full",
+  "product": { "name": "Gomas de frutos silvestres", "brand": "Marca de exemplo", "label_language": "pt" },
+  "raw_text": "Ingredientes: xarope de glucose, açúcar, gelatina, dextrose, acidificante: ácido cítrico, concentrado de sumo de uva, aroma, óleo vegetal (coco), agentes de revestimento: cera de abelha, cera de carnaúba, corante: carmim, emulsionante: mono- e diglicéridos de ácidos gordos. Pode conter vestígios de leite.",
+  "ingredients": [
+    { "printed": "Xarope de glucose", "name": "Glucose syrup", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Açúcar", "name": "Sugar", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Gelatina", "name": "Gelatin", "e_number": "", "source": "animal_unspecified", "source_stated": false, "alcohol": false, "note": "Espécie animal não indicada na embalagem." },
+    { "printed": "Dextrose", "name": "Dextrose", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Ácido cítrico", "name": "Citric acid", "e_number": "E330", "source": "microbial", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Concentrado de sumo de uva", "name": "Grape juice concentrate", "e_number": "", "source": "plant", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Aroma", "name": "Flavouring", "e_number": "", "source": "unknown", "source_stated": false, "alcohol": false, "note": "Origem e suporte não indicados." },
+    { "printed": "Óleo vegetal (coco)", "name": "Vegetable oil (coconut)", "e_number": "", "source": "plant", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Cera de abelha", "name": "Beeswax", "e_number": "E901", "source": "bee", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Cera de carnaúba", "name": "Carnauba wax", "e_number": "E903", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Carmim", "name": "Carmine", "e_number": "E120", "source": "insect", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Mono- e diglicéridos de ácidos gordos", "name": "Mono- and diglycerides of fatty acids", "e_number": "E471", "source": "unknown", "source_stated": false, "alcohol": false, "note": "Não é indicado se é de origem vegetal ou animal." }
+  ],
+  "seals": [],
+  "may_contain": ["Leite"],
+  "photo_tip": ""
+}
