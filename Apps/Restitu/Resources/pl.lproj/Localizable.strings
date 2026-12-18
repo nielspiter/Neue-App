@@ -9,7 +9,7 @@
 "common.save" = "Zapisz";
 "common.hm" = "%1$d godz. %2$d min";
 "q.welcome.title" = "Pieniądze z powrotem";
-"q.welcome.sub" = "Bez prowizji: Restitu liczy zgodnie z prawem i przygotowuje własne pismo z roszczeniem.";
+"q.welcome.sub" = "Bez prowizji: Restitu liczy zgodnie z prawem i przygotowuje Pana/Pani własne pismo z roszczeniem.";
 "q.welcome.b1" = "Sprawdzanie opóźnień i odwołań lotów, pociągów i autokarów";
 "q.welcome.b2" = "Kontrola terminów z przypomnieniami";
 "q.welcome.b3" = "Pozwy zbiorowe, do których można dołączyć";
@@ -163,9 +163,9 @@
 "proc.reg.closed" = "zgłoszenia zamknięte";
 "proc.reg.unknown" = "stan niejasny";
 "proc.reg.open.long" = "Według źródła można zgłosić się do rejestru.";
-"proc.reg.soon.long" = "Rejestr nie jest jeszcze otwarty. Sprawdź później tutaj lub w stowarzyszeniu.";
+"proc.reg.soon.long" = "Rejestr nie jest jeszcze otwarty. Proszę sprawdzić później tutaj lub w stowarzyszeniu.";
 "proc.reg.closed.long" = "Według źródła zgłoszenie nie jest już możliwe.";
-"proc.reg.unknown.long" = "Źródło nie podaje, czy zgłoszenie jest możliwe. Sprawdź w rejestrze.";
+"proc.reg.unknown.long" = "Źródło nie podaje, czy zgłoszenie jest możliwe. Proszę sprawdzić w rejestrze.";
 "proc.casenumber" = "Sygn. %@";
 "proc.asof" = "Dane porównano";
 "case.limitation" = "Roszczenie należy zgłosić najpóźniej do %@ (przedawnienie).";

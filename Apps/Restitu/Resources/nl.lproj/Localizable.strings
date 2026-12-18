@@ -66,7 +66,7 @@
 "check.missing" = "Er ontbreken gegevens, bijv. luchthavens, afstand of ticketprijs.";
 "check.source" = "Grondslag: %1$@ · %2$@";
 "check.create" = "Brief opstellen";
-"check.create.note" = "U schrijft hem zelf – een claimbureau zou ongeveer %@ ervan houden.";
+"check.create.note" = "U schrijft hem zelf – een claimbureau zou er ongeveer %@ van inhouden.";
 "check.again" = "Opnieuw controleren";
 "check.f.mode" = "Vervoermiddel";
 "check.f.flight" = "Vlucht";

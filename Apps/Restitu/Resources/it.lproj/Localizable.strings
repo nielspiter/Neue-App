@@ -89,7 +89,7 @@
 "check.f.hours" = "Ore: %d";
 "check.f.minutes" = "Minuti: %d";
 "check.f.notice" = "Con quanti giorni di preavviso?";
-"check.f.choice" = "Offerto volo alternativo o rimborso";
+"check.f.choice" = "Offerto trasporto alternativo o rimborso";
 "mode.flight" = "Aereo";
 "mode.rail" = "Treno";
 "mode.bus" = "Autobus";
