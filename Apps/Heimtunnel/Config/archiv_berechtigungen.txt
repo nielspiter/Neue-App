@@ -1,0 +1,3 @@
+# Für .github/workflows/testflight.yml: Berechtigungen vor dem Export ins Archiv eintragen (Erweiterung zuerst).
+Heimtunnel.app/PlugIns/HeimtunnelTunnel.appex Tunnel/HeimtunnelTunnel.entitlements
+Heimtunnel.app Config/Heimtunnel.entitlements
