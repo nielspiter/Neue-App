@@ -1,5 +1,10 @@
 # Entscheidungen Handy-Speicher aufräumen
 
+- 2026-12-18 09:45 Wien · Bau-Liste: Lichtung steht nicht in scripts/aktive_apps.txt · A) auf Steuerung warten B) nur auf dem eigenen Zweig eintragen (wie Monatsrest, Startbahn, Wegbuch u. a.) · gewählt B: Pause des Inhabers gilt für den Sammelzweig, eigene App-Zweige bauen nur ihre App · Annahme ja · umgesetzt claude/speicher-leitbild 328cef47 (CI 50254283533 grün, 34 Tests).
+- 2026-12-18 09:45 Wien · Astra-Bewertung Design/Symbol fehlt (Guthaben leer) · A) warten B) Claude-Ergebnis endgültig · gewählt B (Inhaber 17.12.: „spielt keine Rolle“): Saldo Karten/Azur, je Bildschirm Platz 1 laut entwuerfe/abstimmung.md, Symbol Waage · Annahme ja · Alternativen mit Bildern in Apps/Lichtung/BEGRUENDUNG.md.
+- 2026-12-18 09:45 Wien · Rezept noch mit altem Rot #D7261E und Name „Lichtung“ im Kern · gewählt: Azur #1D7CF2 und „FotoSaldo“ wie im Grundstil · umgesetzt b00c4ebf.
+- 2026-12-18 09:50 Wien · Store-Texte · Untertitel DE „Fotos ausmisten, Platz sparen“ (Astra), 8 Sprachen, keine Euro-Beträge, kein „frei machen“ · Alternativen: Untertitel mit „ehrlich“ (zu werblich), mit „ohne Abo“ (falsch, es gibt ein Abo) · Annahme ja · Apps/Lichtung/STORE.md.
+
 - 14.12.2026 19:00 Inhaber: App wird gebaut wie alle anderen (Auftrag „die letzten 23 Apps“).
 - 14.12.2026 19:00 Steuerung: Apple 4.3: klare Nische und eigener Nutzen nötig.
 - 14.12.2026 20:10 Chat (Konto 2): Branchenführer = „Cleanup: Speicher-Reiniger“ (Codeway), USA ca. 52 Mio. $/Jahr, DE 1,5 Mio. $ (Branchenreport 4.12., branchenreport.html); Nr. 2 Swipewipe (13 Mio. $), Nr. 3 AI Cleaner (12 Mio. $). Kategorie DE: 57.208 Bewertungen, Schnitt 4,41.

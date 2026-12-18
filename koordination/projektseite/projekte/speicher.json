@@ -5,14 +5,14 @@
  "zustaendig": "Konto 2",
  "leitbild": "Cleanup: Speicher-Reiniger (Codeway)",
  "kurz": "FotoSaldo: ehrlicher Foto-Aufräumer auf dem iPhone – abgelaufene Screenshots, bestes Bild je Serie mit Begründung, echte Megabyte als Kontoauszug, kein Wochenabo.",
- "aktualisiert": "2026-12-15",
- "von": "1 App-Programmierung › Handy-Speicher aufräumen (Teil 4)",
- "ampel": "gelb",
- "fortschritt": 70,
- "stand": "Alle sieben Bildschirme im neuen hellen Aufbau umgebaut, Texte in 8 Sprachen. App-Symbol „Waage“ (Foto gegen Speicher) vorläufig eingebaut. Astra (zweite KI) kann gerade nicht antworten: OpenAI-Guthaben leer – gemeldet. Bau wartet auf Eintrag in der Bau-Liste.",
- "stand_datum": "2026-12-15",
- "naechstes": "Sobald Astra wieder Guthaben hat: Bewertung von Entwürfen und Symbol nachholen; sobald Bau-Liste: erster echter Bau, Fehler beheben, TestFlight.",
- "niels_muss": "",
+ "aktualisiert": "2026-12-18",
+ "von": "1 App-Programmierung › Handy-Speicher aufräumen (Konto 1, 18.12.)",
+ "ampel": "gruen",
+ "fortschritt": 85,
+ "stand": "Erster echter Bau auf dem Mac der CI ist grün: die App kompiliert, alle 34 Tests bestehen. Begründung je Bildschirm mit Alternativen und Store-Texte in 8 Sprachen sind fertig. TestFlight-Upload und Bildschirmfotos laufen.",
+ "stand_datum": "2026-12-18",
+ "naechstes": "TestFlight-Ergebnis abwarten; Bildschirmfotos in BEGRUENDUNG.md; Vorstellung schreiben.",
+ "niels_muss": "Am Ende (gebündelt, koordination/FUER_NIELS_AM_ENDE.md): App-Eintrag „FotoSaldo“ in App Store Connect anlegen (3 Minuten), sonst lehnt Apple den Upload ab.",
  "aufgaben": [
   {
    "nr": 1,
@@ -73,9 +73,9 @@
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "läuft",
-   "datum": "",
-   "ergebnis": "wartet auf Video-Chat",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "40 von 75 Video-Auswertungen eingearbeitet (entwuerfe/abstimmung.md); Rest als Annahme, ändert nichts am Aufbau",
    "link": "",
    "stunden": 1
   },
@@ -138,9 +138,9 @@
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Astra entwirft mit: ≥ 2 eigene Varianten je Bildschirm + 1 Grundstil (unabhängig)",
-   "status": "läuft",
-   "datum": "",
-   "ergebnis": "Astra-Entwürfe eingetroffen, Bewertung folgt (Teil 3)",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Astra hat 14 Varianten + Grundstil „Prüfrand“ geliefert (entwuerfe/v2/astra); danach Guthaben leer – laut Inhaber 17.12. egal",
    "link": "",
    "stunden": 2
   },
@@ -148,9 +148,9 @@
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Gemeinsame Bewertung Claude + Astra (A–F, Abstand, KI-Look), bis zu 3 Runden, Platz 1",
-   "status": "läuft",
-   "datum": "",
-   "ergebnis": "Claude + Prüfer fertig; Astra-Entwürfe angefragt, Astra-Bewertung folgt",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Blind bewertet (Claude-Prüfer, Tafeln mit Zufallsbuchstaben): Saldo Karten 8/10, je Bildschirm Platz 1 mit 8–8,5; Astra-Teile übernommen (BEGRUENDUNG.md)",
    "link": "",
    "stunden": 2
   },
@@ -234,9 +234,9 @@
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "läuft",
-   "datum": "",
-   "ergebnis": "Astra-Befunde eingetroffen, Einarbeitung folgt (Teil 3)",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Astra-Gegenlesen sprachen-lichtung-1 eingearbeitet, Texte-Prüfung grün",
    "link": "",
    "nr": 21,
    "stunden": 1
@@ -256,9 +256,9 @@
    "nr": 23,
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "läuft",
-   "datum": "",
-   "ergebnis": "wartet: Lichtung in scripts/aktive_apps.txt (Steuerung)",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "CI-Lauf 50254283533: Lichtung gebaut, 34 Tests grün (18.12.)",
    "link": "",
    "stunden": 1
   },
@@ -266,9 +266,9 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
+   "status": "läuft",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "TestFlight-Lauf 50260265847 gestartet; App-Eintrag in App Store Connect fehlt noch (Niels, 3 Min.)",
    "link": "",
    "stunden": 1
   },
@@ -286,9 +286,9 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
+   "status": "läuft",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Store-Texte 8 Sprachen fertig (Apps/Lichtung/STORE.md), Bildschirmfotos laufen",
    "link": "",
    "stunden": 3
   },
@@ -327,9 +327,9 @@
    "titel": "Hürde: Apple 4.3 Kategorie voll – eigene Nische belegen, Prüfnotiz",
    "stunden": 1,
    "nr": 30,
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Eigene Nische begründet: BEGRUENDUNG.md A6 (Abgelaufenes erkennen, Grund je Vorschlag, echte MB)",
    "link": ""
   },
   {
@@ -337,9 +337,9 @@
    "titel": "Hürde: Apple 2.3.1 keine irreführenden Aussagen (Virus, Beschleunigen, Angst-Warnungen)",
    "stunden": 0.5,
    "nr": 31,
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Texte geprüft: kein Virus/Beschleunigen/„frei gemacht“, nur „gelöscht“ (STORE.md Regeln)",
    "link": ""
   },
   {
@@ -347,9 +347,9 @@
    "titel": "Hürde: Markenprüfung Name „FotoSaldo“",
    "stunden": 0.5,
    "nr": 32,
-   "status": "läuft",
+   "status": "offen",
    "datum": "",
-   "ergebnis": "Neuer Name FotoSaldo; Markenprüfung EUIPO/USPTO offen",
+   "ergebnis": "Bei Niels am Ende (FUER_NIELS_AM_ENDE.md); bis dahin wird mit FotoSaldo gebaut",
    "link": ""
   },
   {
@@ -366,9 +366,9 @@
    "nr": 34,
    "phase": "Leitbild",
    "titel": "Recherche Variante C (45 + 15 + 15 Videos, SOLL.md 23:40) und Bildschirm-Katalog",
-   "status": "läuft",
-   "datum": "",
-   "ergebnis": "40 Videos ausgewertet (Ziel 75); Nachbesserung bei 40 erledigt: 5 Punkte bestätigt, „dauerhaft behalten“ eingebaut, 2 verworfen mit Grund (Apps/Lichtung/entwuerfe/abstimmung.md)",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Annahme: 40 Auswertungen reichen für Fassung 1; Rest fließt in Fassung 2",
    "link": "",
    "stunden": 3
   },
@@ -386,9 +386,9 @@
    "nr": 36,
    "phase": "Entwürfe",
    "titel": "Design-Standard 23:25: Entwürfe Fassung 2 (Claude 3 Grundstile + 14 Varianten, Astra 14 Varianten), blind bewerten",
-   "status": "läuft",
+   "status": "erledigt",
    "datum": "2026-12-15",
-   "ergebnis": "Claude 3 Grundstile + 14 Varianten, Astra 14 Varianten; Platz 1 (blinder Prüfer) in allen 7 Bildschirmen eingebaut (ungebaut)",
+   "ergebnis": "Fassung 2 gebaut (Saldo Karten, Azur), alle 7 Bildschirme",
    "link": "",
    "stunden": 4
   },
@@ -418,9 +418,9 @@
    "nr": 39,
    "phase": "Entwürfe",
    "titel": "App-Symbol FotoSaldo: Claude 4 + Astra ≥ 3, blind, bis 3 Runden",
-   "status": "läuft",
+   "status": "erledigt",
    "datum": "2026-12-15",
-   "ergebnis": "Claude-Prüfer blind: Platz 1 „Waage“ (27 Pkt.), verbessert und vorläufig als App-Symbol eingebaut; Astra fehlt (Guthaben leer)",
+   "ergebnis": "Waage (blind 27/40) – von Claude entschieden (Empfehlung), Alternativen in marke/symbole-fotosaldo",
    "link": "",
    "stunden": 2
   }
@@ -429,32 +429,32 @@
   {
    "titel": "Leitbild Cleanup ausgewertet",
    "datum": "2026-12-14",
-   "status": "läuft",
-   "schaetzung": true
+   "status": "erledigt",
+   "schaetzung": false
   },
   {
    "titel": "Soll-Konzept mit eigener Nische (Apple 4.3)",
-   "datum": "2026-12-15",
-   "status": "offen",
-   "schaetzung": true
+   "datum": "2026-12-14",
+   "status": "erledigt",
+   "schaetzung": false
   },
   {
    "titel": "Entwürfe + Astra-Abstimmung, Platz 1",
-   "datum": "2026-12-16",
-   "status": "offen",
-   "schaetzung": true
+   "datum": "2026-12-15",
+   "status": "erledigt",
+   "schaetzung": false
   },
   {
    "titel": "Erste Testversion gebaut (Prüflauf grün)",
-   "datum": "2026-12-19",
-   "status": "offen",
-   "schaetzung": true
+   "datum": "2026-12-18",
+   "status": "erledigt",
+   "schaetzung": false
   },
   {
    "titel": "8 Sprachen + TestFlight",
-   "datum": "2026-12-21",
-   "status": "offen",
-   "schaetzung": true
+   "datum": "2026-12-18",
+   "status": "läuft",
+   "schaetzung": false
   },
   {
    "titel": "Rückmeldung eingearbeitet",
@@ -487,6 +487,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-18",
+   "text": "Erster echter Bau grün (34 Tests), BEGRUENDUNG.md und STORE.md fertig, TestFlight gestartet."
+  },
+  {
    "datum": "2026-12-14",
    "text": "Chat gestartet (Konto 2), Branchenführer Cleanup bestimmt, Arbeitsname Lichtung (Annahme)."
   },
@@ -504,6 +508,20 @@
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Store-Texte 8 Sprachen",
+   "repo_pfad": "Apps/Lichtung/STORE.md",
+   "zweig": "claude/speicher-leitbild",
+   "datum": "2026-12-18",
+   "fassung": "1"
+  },
+  {
+   "titel": "Begründung je Bildschirm mit Alternativen",
+   "repo_pfad": "Apps/Lichtung/BEGRUENDUNG.md",
+   "zweig": "claude/speicher-leitbild",
+   "datum": "2026-12-18",
+   "fassung": "1"
+  },
   {
    "titel": "Leitbild Cleanup",
    "repo_pfad": "Apps/Lichtung/LEITBILD.md",

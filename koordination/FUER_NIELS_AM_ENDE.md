@@ -243,3 +243,10 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - Avinota – Flug-Tracker (flugtracker) · com.nielspiter.avinota · avinota · Deutsch
 - Pictolex: Wörter aus Fotos (sprachen) · com.nielspiter.wortfang · pictolex · Deutsch
 - PlanDuo (partnersuche) · com.nielspiter.verabredet · planduo · Deutsch
+
+## speicher (FotoSaldo, Ordner Lichtung)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „FotoSaldo“ (falls vergeben „FotoSaldo – Fotos ausmisten“), Sprache Deutsch, Bundle-ID `com.nielspiter.lichtung`, SKU `lichtung` → „Erstellen“. Die App-ID ist schon angelegt (Apple einrichten, 18.12.). Danach lädt der Chat sofort hoch.
+- Zwei Abos anlegen – Empfehlung (gilt als Annahme): `lichtung.premium.yearly` 19,99 €/Jahr mit 7 Tagen gratis, `lichtung.premium.monthly` 2,99 €/Monat, kein Wochenabo.
+- Markenprüfung „FotoSaldo“ (DPMA/EUIPO/USPTO Kl. 9), App-Store-Name – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit FotoSaldo gebaut.
+- Datenschutz-/Hilfeseite: Name, Anschrift, E-Mail des Anbieters eintragen (Platzhalter in `docs/lichtung/*.html`).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
