@@ -12,3 +12,8 @@
 7-ich-franzoesisch -shotStage 2 -seedDemo YES -startTab ich -app.language fr
 dark
 3-depot-dunkel -shotStage 2 -seedDemo YES
+light
+9-alt-weissraum-depot -shotStage 2 -seedDemo YES -stil.variante weissraum
+9-alt-grafit-depot -shotStage 2 -seedDemo YES -stil.variante grafit
+9-alt-weissraum-erfassen -shotStage 2 -seedDemo YES -shotOpen erfassen -stil.variante weissraum
+9-alt-grafit-erfassen -shotStage 2 -seedDemo YES -shotOpen erfassen -stil.variante grafit

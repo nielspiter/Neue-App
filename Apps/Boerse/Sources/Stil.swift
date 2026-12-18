@@ -94,8 +94,55 @@ struct Stil {
     var abstandAbschnitt: CGFloat = 28
     var abstandZeile: CGFloat = 12
 
-    /// Der Stil, den die App gerade benutzt.
-    static let aktuell = Stil()
+    /// Der Stil, den die App gerade benutzt. Standard ist „Lagune“ (Platz 1). Die zwei nächstbesten Grundstile der
+    /// Abstimmung liegen fertig daneben und lassen sich ohne Umbau einschalten (Startargument oder Voreinstellung
+    /// `stil.variante` = `weissraum` | `grafit`), damit ein Wechsel nach Rückmeldung des Inhabers schnell geht.
+    static let aktuell: Stil = {
+        switch UserDefaults.standard.string(forKey: "stil.variante") {
+        case "weissraum": return .weissraum
+        case "grafit": return .grafit
+        default: return Stil()
+        }
+    }()
+
+    /// Alternative 1 „Weißraum“ (Abstimmung Platz 2): reines Weiß, kühlgraue Karten, Tannengrün als einziger Akzent,
+    /// Violett nur für „bitte prüfen“, 20-pt-Rundung, Systemschrift SF Pro statt Sora/Figtree.
+    static var weissraum: Stil {
+        var s = Stil()
+        s.tinte = farbe(0x0F1217, 0xEEF1F4); s.karte = farbe(0xF5F6F8, 0x1A1D22)
+        s.akzent = farbe(0x0A6553, 0x5CC7A8); s.akzentHell = farbe(0xE0F0EB, 0x163A31)
+        s.pruefen = farbe(0x6236B0, 0xB79BF0); s.zifferFlaeche = farbe(0xECEEF1, 0x22262C)
+        s.gedaempft = farbe(0x4A5261, 0xA6AEBB); s.linie = farbe(0xE2E5EA, 0x2A2E35)
+        s.taste = s.akzent; s.streuung = [farbe(0x0A6553, 0x5CC7A8), farbe(0x3F8F7C, 0x3FA88C), farbe(0x8DBFB2, 0x4F8C7E),
+                                          farbe(0x4A5A8C, 0x8B9BD0), farbe(0x9AA3AF, 0x6E7682), farbe(0xD0D5DC, 0x474C55)]
+        s.radiusKarte = 20; s.radiusTaste = 20
+        s.systemSchrift()
+        return s
+    }
+
+    /// Alternative 2 „Grafit“ (Abstimmung Platz 3): kühles Hellgrau als Grund, weiße Karten, Grafit-Schwarz als Akzent,
+    /// Kobaltblau nur für „bitte prüfen“, 14-pt-Rundung, Systemschrift SF Pro.
+    static var grafit: Stil {
+        var s = Stil()
+        s.tinte = farbe(0x111317, 0xF0F1F3); s.grund = farbe(0xF5F6F7, 0x0E0F12); s.karte = farbe(0xFFFFFF, 0x1B1D22)
+        s.akzent = farbe(0x17191E, 0xE6E8EC); s.akzentHell = farbe(0xE6E8EC, 0x2A2D33)
+        s.pruefen = farbe(0x2A55B8, 0x8DABF2); s.zifferFlaeche = farbe(0xECEEF1, 0x24272D)
+        s.gedaempft = farbe(0x4B4F57, 0xA9ADB5); s.linie = farbe(0xE1E3E7, 0x2C2F35)
+        s.taste = s.akzent; s.aufTaste = farbe(0xFFFFFF, 0x0E0F12)
+        s.streuung = [farbe(0x17191E, 0xE6E8EC), farbe(0x4B4F57, 0xA9ADB5), farbe(0x8A8F98, 0x7A7F88),
+                      farbe(0x2A55B8, 0x8DABF2), farbe(0xB4B8BF, 0x555960), farbe(0xD9DBDF, 0x3A3D43)]
+        s.radiusKarte = 14; s.radiusTaste = 14
+        s.systemSchrift()
+        return s
+    }
+
+    /// Ersetzt Sora/Figtree durch die Systemschrift in denselben Größen und Schnitten.
+    private mutating func systemSchrift() {
+        gesamtwert = .system(.largeTitle, weight: .light); gesamtwertStark = .system(.largeTitle, weight: .semibold)
+        titel = .system(.title, weight: .semibold); abschnitt = .system(.headline, weight: .regular)
+        text = .system(.body); textStark = .system(.body, weight: .semibold); notiz = .system(.footnote)
+        zahl = .system(.body, weight: .medium); zaehlwerk = .system(.title2, weight: .light); marke = .system(.headline, weight: .semibold)
+    }
 
     /// Farbe mit eigener Fassung für den dunklen Modus.
     static func farbe(_ hell: UInt32, _ dunkel: UInt32) -> Color {
