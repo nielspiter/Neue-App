@@ -1,0 +1,44 @@
+import Foundation
+import SwiftData
+
+/// Nur für automatische Bildschirmfotos (scripts/screenshots.sh, Apps/Preiswacht/screenshots.txt):
+/// `-seedDemo YES` legt Beispiel-Wachen ohne Shop-Link an (kein Abruf im Netz),
+/// `-shotTab watch|bought|me` wählt den Reiter, `-shotAdd YES` öffnet „Preis hinzufügen“,
+/// `-shotDetail YES` öffnet die erste Wache. Im normalen Gebrauch wirkungslos.
+@MainActor
+enum ShotDemo {
+    static var isOn: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
+    static var tab: AppNav.Tab? { UserDefaults.standard.string(forKey: "shotTab").flatMap(AppNav.Tab.init(rawValue:)) }
+    static var openAdd: Bool { UserDefaults.standard.bool(forKey: "shotAdd") }
+    static var openDetail: Bool { UserDefaults.standard.bool(forKey: "shotDetail") }
+
+    /// Legt die Beispiele einmal an (nur wenn noch keine Wache existiert).
+    static func seedIfNeeded(_ context: ModelContext) {
+        guard isOn else { return }
+        let existing = (try? context.fetchCount(FetchDescriptor<Watch>())) ?? 0
+        guard existing == 0 else { return }
+        let now = Date()
+        func day(_ d: Int) -> Date { now.addingTimeInterval(TimeInterval(-d) * 86_400) }
+
+        let headphones = Watch(title: T("demo.w1"), shop: "shop-a.example", price: 349, source: .manual, targetPrice: 279, now: day(40))
+        for (d, p) in [(32, 329.0), (21, 319.0), (12, 299.0), (3, 284.0)] { headphones.add(price: p, source: .web, at: day(d)) }
+
+        let coffee = Watch(title: T("demo.w2"), shop: "shop-b.example", price: 529, source: .manual, targetPrice: 449, now: day(30))
+        for (d, p) in [(18, 499.0), (6, 489.0)] { coffee.add(price: p, source: .web, at: day(d)) }
+
+        let shoes = Watch(title: T("demo.w3"), shop: T("demo.store"), price: 129.95, source: .photo, targetPrice: 99, now: day(9))
+        shoes.add(price: 119.95, source: .photo, at: day(2))
+
+        let lamp = Watch(title: T("demo.w4"), shop: "shop-c.example", price: 89, source: .manual, targetPrice: 75, shipping: 4.9, now: day(25))
+        lamp.add(price: 72, source: .web, at: day(1))
+
+        let vacuum = Watch(title: T("demo.w5"), shop: "shop-a.example", price: 399, source: .manual, now: day(20))
+        vacuum.purchasedAt = day(6)
+        vacuum.purchasePrice = 399
+        vacuum.deadline = Calendar.current.date(byAdding: .day, value: PriceRules.defaultDeadlineDays, to: day(6))
+        vacuum.add(price: 369, source: .web, at: day(1))
+
+        for w in [headphones, coffee, shoes, lamp, vacuum] { context.insert(w) }
+        try? context.save()
+    }
+}

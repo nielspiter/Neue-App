@@ -147,3 +147,11 @@
 "list.notif.open" = "Attiva";
 "status.checked" = "Controllato %@";
 "me.saved.hint" = "Primo prezzo rilevato meno quanto hai pagato, su tutti gli acquisti.";
+
+/* Beispiele nur für Bildschirmfotos */
+"demo.w1" = "Cuffie wireless";
+"demo.w2" = "Macchina per espresso";
+"demo.w3" = "Scarpe da corsa";
+"demo.w4" = "Lampada da terra";
+"demo.w5" = "Aspirapolvere senza fili";
+"demo.store" = "Negozio di sport";

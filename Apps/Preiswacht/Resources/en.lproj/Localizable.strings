@@ -147,3 +147,11 @@
 "list.notif.open" = "Turn on";
 "status.checked" = "Checked %@";
 "me.saved.hint" = "First measured price minus what you paid, across all purchases.";
+
+/* Beispiele nur für Bildschirmfotos */
+"demo.w1" = "Wireless headphones";
+"demo.w2" = "Espresso machine";
+"demo.w3" = "Running shoes";
+"demo.w4" = "Floor lamp";
+"demo.w5" = "Cordless vacuum";
+"demo.store" = "Sports store";

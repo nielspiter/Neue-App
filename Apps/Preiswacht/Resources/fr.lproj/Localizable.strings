@@ -147,3 +147,11 @@
 "list.notif.open" = "Activer";
 "status.checked" = "Vérifié %@";
 "me.saved.hint" = "Premier prix mesuré moins votre prix d'achat, sur tous vos achats.";
+
+/* Beispiele nur für Bildschirmfotos */
+"demo.w1" = "Casque sans fil";
+"demo.w2" = "Machine à expresso";
+"demo.w3" = "Chaussures de course";
+"demo.w4" = "Lampadaire";
+"demo.w5" = "Aspirateur sans fil";
+"demo.store" = "Magasin de sport";

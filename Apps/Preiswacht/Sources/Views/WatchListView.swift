@@ -12,6 +12,7 @@ struct WatchListView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// Mitteilungen in den iPhone-Einstellungen abgeschaltet: ohne Mitteilung kein Nutzen, deshalb sichtbar warnen.
     @State private var notificationsOff = false
+    @State private var path: [UUID] = []
     @Query(sort: \Watch.createdAt, order: .reverse) private var all: [Watch]
 
     private var watches: [Watch] {
@@ -21,7 +22,7 @@ struct WatchListView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     header
@@ -62,6 +63,11 @@ struct WatchListView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .task { await refreshNotificationState() }
+            .task {
+                guard ShotDemo.openDetail else { return }
+                try? await Task.sleep(for: .milliseconds(800))
+                if path.isEmpty, let w = watches.first { path = [w.uuid] }
+            }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { Task { await refreshNotificationState() } }
             }
