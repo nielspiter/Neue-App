@@ -44,7 +44,7 @@ Abstimmung: `entwuerfe/abstimmung.md` (Claude + Astra, Einigung nach Runde 2). E
 
 ## 5 Üben – `Notenpult-5-ueben.jpg`
 - **Ziel:** einen Abschnitt im richtigen Tempo üben und nach jedem Durchgang ehrlich sagen „sauber“ oder „nochmal“.
-- **Warum so (Platz 1 v2 3-3 „Noten groß“, einig Runde 1):** oben der Ausschnitt des eigenen Notenfotos, darunter die große Tempo-Ziffer mit Metronom, Protokoll der Durchgänge (Haken = sauber, Pfeil = nochmal, mit Text), zwei große Knöpfe unten in Daumenreichweite. Regel der Treppe: sauber → +4, zweimal nochmal → −4, „sauber“ erst im Zieltempo. Der Marktführer hört über das Mikrofon zu; Bewertungen klagen über ungenaue Erkennung bei Akkorden – wir lassen den Menschen urteilen (jedes Instrument, auch Gesang).
+- **Warum so (Platz 1 v2 3-3 „Noten groß“, einig Runde 1):** oben der Ausschnitt des eigenen Notenfotos, darunter die große Tempo-Ziffer mit Metronom, Protokoll der Durchgänge (Haken = sauber, Pfeil = nochmal, mit Text), zwei große Knöpfe unten in Daumenreichweite. Titel des Abschnitts in voller Breite, Stückname und Übe-Zeit klein darunter (Blindprüfung 18.12.: neben dem Stücknamen brach der Titel um). Regel der Treppe: sauber → +4, zweimal nochmal → −4, „sauber“ erst im Zieltempo. Der Marktführer hört über das Mikrofon zu; Bewertungen klagen über ungenaue Erkennung bei Akkorden – wir lassen den Menschen urteilen (jedes Instrument, auch Gesang).
 - **Alternativen:** 3-2 „Tempo in der Mitte“ (besser ohne Notenfoto), 3-4 „Treppe groß“ (besser zum Motivieren, weniger Platz für Noten). Bilder `entwuerfe/v2/bilder/Kammerton/3-*.jpg`.
 - **Vorbereitet:** Aufnahme eines Durchgangs zum Selbstvergleich (Plus) liegt im selben Bildschirm (`TakesBlock`).
 
@@ -56,7 +56,7 @@ Abstimmung: `entwuerfe/abstimmung.md` (Claude + Astra, Einigung nach Runde 2). E
 
 ## 7 Stücke – `Notenpult-7-stuecke.jpg`
 - **Ziel:** alle fotografierten Stücke mit Stand (sauber/wackelig/offen) und nächstem Auftritt.
-- **Warum so (Platz 1 v2 4-2 „Ruhige Liste“, einig Runde 1):** Liste mit kleinem Streifen je Stück statt Kurs-Kacheln (kein 2×2, kein KI-Muster); Gratis-Grenze ehrlich im Text.
+- **Warum so (Platz 1 v2 4-2 „Ruhige Liste“, einig Runde 1):** Liste mit kleinem Streifen je Stück statt Kurs-Kacheln (kein 2×2, kein KI-Muster); Gratis-Grenze ehrlich im Text. „Neues Stück fotografieren“ ist der einzige kräftige Knopf (Blindprüfung 18.12.: vorher zu schwach, die Seite hatte keinen klaren nächsten Schritt).
 - **Alternativen:** 4-3 „Fokus-Stück“ (besser bei nur 1–2 Stücken), 4-4 „Nach Auftritt sortiert“ (besser für Musikschüler mit Vorspiel-Terminen). Bilder `entwuerfe/v2/bilder/Kammerton/4-*.jpg`.
 - **Vorbereitet:** Sortierung ist eine Zeile in `PiecesView`.
 
