@@ -15,6 +15,11 @@
   ihren Berechtigungen, dann exportiert Xcode normal. Beim Einmischen in hebc7k mitnehmen (Meldung an die Steuerung ist raus).
 - CI 50277737589 (Commit a479b226) grün, 62 Tests. Bildschirmfotos 7-/9c- (Bezahlseite) nach dem letzten Umbau neu angestoßen.
 
+- 15:00: Interne Testgruppe „Niels“ per Schnittstelle angelegt (scripts/asc_faehigkeiten.py, Schlüssel `interne_testgruppen`), Build 263 = IN_BETA_TESTING.
+- Bildschirmfotos vollständig (Lauf 50314078406): Start, Tagebuch mit Beispielen, Bezahlseite DE/EN mit Preis und „Einmalkauf · kein Abo“.
+- **Ziel erreicht (ENTSCHEIDUNGSWEG Nr. 11):** bevorzugte Fassung, BEGRUENDUNG.md, TestFlight, VORSTELLUNG.md. Offen nur bei Niels: Apple 5.4, Markenprüfung,
+  Datenschutzseite, Einreichen. Nächste Runde: Rückmeldungen aus TestFlight einarbeiten (projektseite/antworten/, Kommentare).
+
 ## Früher (Teil 5/6)
 Übergabe Heimtunnel / „Homevia“ (Projekt vpn) – Stand 15.12.2026 ca. 03:15 Wien (Teil 5, session_017o49zEavNyRo44MjDZQn4N)
 Nachfolger: „1 App-Programmierung › VPN (Teil 6)“ = session_017o49zErx2y9ZtBNYkrThvx. Wecker NEU trig_01QSXGcx71rxDS3WZU1KUGzP (stündlich :50, weckt Teil 6). Alter Wecker trig_01CW7zjcep5VoU94adVJcvKe pausiert (Löschen vom Auto-Modus blockiert) – keinen weiteren anlegen.
