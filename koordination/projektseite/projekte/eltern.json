@@ -5,13 +5,13 @@
  "zustaendig": "Konto 1",
  "leitbild": "OurFamilyWizard (Co-Parenting-Führer US); Abgleich TalkingParents, 2houses, Elterntakt (DE)",
  "kurz": "Alternio: Betreuungsplan, Übergaben, Ausgaben mit Ausgleich, Kinder-Infos nur auf dem iPhone; Foto von Elternbrief/Beleg wird Termin/Ausgabe.",
- "aktualisiert": "2026-12-18 14:55 Wien",
+ "aktualisiert": "2026-12-18 15:25 Wien",
  "von": "1 App-Programmierung › Getrennte Eltern (Konto 1)",
- "ampel": "gelb",
- "fortschritt": 90,
- "stand": "Prüflauf 50255185932 grün (Bau + Tests) mit Design v2. App-Eintrag bei Apple vorhanden; TestFlight-Upload 50308580220 läuft. BEGRUENDUNG.md + VORSTELLUNG.md fertig.",
+ "ampel": "gruen",
+ "fortschritt": 95,
+ "stand": "Testversion 262 auf TestFlight (18.12.). Bevorzugte Fassung: Design v2 „Leicht Duo“, Symbol „Pendel“, 8 Sprachen (37 Korrekturen), CI grün. BEGRUENDUNG.md + VORSTELLUNG.md fertig.",
  "stand_datum": "2026-12-18",
- "naechstes": "Prüflauf grün → Bildschirmfotos → TestFlight-Upload (sobald App-Eintrag da) → Vorstellung.",
+ "naechstes": "Ihre Rückmeldung zur Testversion; vor Einreichung: Abos, Markenprüfung, Ferien-Abgleich, Kontaktdaten (FUER_NIELS_AM_ENDE.md).",
  "niels_muss": "nichts Dringendes (App-Eintrag erledigt); vor Einreichung: Abos, Markenprüfung, Ferien-Abgleich, Kontaktdaten (FUER_NIELS_AM_ENDE.md)",
  "aufgaben": [
   {
@@ -225,9 +225,9 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-18",
-   "ergebnis": "App-Eintrag da; Upload-Lauf 50308580220",
+   "ergebnis": "Testversion 262 hochgeladen (Lauf 50308580220)",
    "link": ""
   },
   {
@@ -358,8 +358,8 @@
   {
    "titel": "Entwürfe + Astra-Abstimmung, Platz 1",
    "datum": "2026-12-18",
-   "status": "offen",
-   "schaetzung": true
+   "status": "erledigt",
+   "schaetzung": false
   },
   {
    "titel": "Plan-Rechner + Proxy-Rezept geprüft",
@@ -369,9 +369,9 @@
   },
   {
    "titel": "Erste Testversion (TestFlight)",
-   "datum": "2026-12-23",
-   "status": "offen",
-   "schaetzung": true
+   "datum": "2026-12-18",
+   "status": "erledigt",
+   "schaetzung": false
   },
   {
    "titel": "Einreichen bei Apple (nach Hürden und Ja)",
@@ -409,6 +409,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-18",
+   "text": "CI grün, Testversion 262 auf TestFlight, Vorstellung fertig"
+  },
   {
    "datum": "2026-12-18",
    "text": "Design v2 (Leicht Duo), Symbol Pendel, Sommerferien, Datenschutzseite, Begründung; App-ID bei Apple angelegt"

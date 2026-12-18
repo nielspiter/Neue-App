@@ -1,7 +1,12 @@
 # Entscheidungen Getrennte Eltern (App „Pendelplan“, Projekt-id eltern)
 
 ## Entscheidungsweg ab 18.12.2026 (Format ENTSCHEIDUNGSWEG.md: Datum · Frage · Alternativen · gewählt + Begründung · Annahme · umgesetzt in)
-Neueste oben. Vollständige Begründung je Bildschirm: `Apps/Pendelplan/BEGRUENDUNG.md` (Zweig claude/eltern-leitbild).
+Neueste oben.
+
+- 2026-12-18 15:20 Wien · **TestFlight** · ungefragt hochgeladen (ENTSCHEIDUNGSWEG Nr. 4) · Testversion 262, Lauf 50308580220 · Vorstellung: `Apps/Pendelplan/VORSTELLUNG.md`
+- 2026-12-18 12:20 Wien · **Übersetzungen gegenlesen ohne freie Modelle (gesperrt)?** · A warten / B Claude-Unteragent als Zweitprüfer · **B** – 37 echte Fehler behoben (FR einheitlich „tu“, Fachbegriffe IT/NL/PL); Muttersprachler-Prüfung vor Einreichung empfohlen · Annahme ja
+
+Vollständige Begründung je Bildschirm: `Apps/Pendelplan/BEGRUENDUNG.md` (Zweig claude/eltern-leitbild).
 
 - 2026-12-18 09:40 Wien · **Schulferien ohne KMK-Zugang?** · A nur Hinweis + eigene Eingabe (bisher) / B Sommerferien 2027 aus übereinstimmenden Ferienportalen / C alle Ferien aus Portalen ungeprüft · **B** – Sommer ist für die Betreuungsteilung am wichtigsten und in 3 Quellen gleich; übrige Ferien selbst eintragen, Prüfung gegen KMK in FUER_NIELS · Annahme ja · `Resources/Schulferien.json`, Commit eaf20b1d
 - 2026-12-18 09:30 Wien · **App-Symbol im neuen Stil?** · A „Pendel“ (Pille Aprikose/Iris mit Übergabe-Strich) / B „Wochen“ (7 Kapseln 3+4) / C „Zwei Kreise“ / D alt „Lochrand“ (Fahrkarte) · **A** – gleiches Bild wie die Leiste auf „Heute“, weiß und leicht, bei 60 px klar; D verstößt gegen den Standard (schwer, Fahrkarte) · Annahme ja · Bilder `Apps/Pendelplan/marke/symbole-v2/uebersicht.png`, Commit eaf20b1d
