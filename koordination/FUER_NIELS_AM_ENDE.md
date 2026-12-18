@@ -242,7 +242,7 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - Fonotinta – Gespräche abschreiben · com.nielspiter.wortlaut · wortlaut · Deutsch (Projekt mitschrift)
 - Lucevia: Bibel & Lesepläne (bibel) · com.nielspiter.bibelglaube · bibelglaube · Deutsch
 - TintaTempo/Tintono (medizinwissen) · com.nielspiter.medizinwissen · medizinwissen · Deutsch
-- Avinota – Flug-Tracker (flugtracker) · com.nielspiter.avinota · avinota · Deutsch
+- ✓ erledigt (18.12., angelegt als „Avinota – Flug-Tracker“) · Avinota – Flug-Tracker (flugtracker) · com.nielspiter.avinota · avinota · Deutsch
 - Pictolex: Wörter aus Fotos (sprachen) · com.nielspiter.wortfang · pictolex · Deutsch
 - PlanDuo (partnersuche) · com.nielspiter.verabredet · planduo · Deutsch
 - Calendula (zyklus) · com.nielspiter.zyklus · zyklus · Deutsch
