@@ -57,3 +57,10 @@ Stand 14.12.2026 ca. 17:40 Wien · Konto 1 (sparsam, Hauptarbeit bis 16.12. 9:00
 | Erste Testversion (TestFlight) | 23.12.2026 | ja |
 | Einreichen bei Apple (nach Hürden und Ja) | 20.01.2027 | ja |
 | Veröffentlichung im App Store | 30.01.2027 | ja |
+
+
+### Nachtrag 18.12.2026 (Konto 1, besitzer)
+- Design v2 nach `koordination/DESIGN_STANDARD.md`: Stil „Leicht Duo“ (L1) in `Sources/Style.swift` (API unverändert, Zeitkarte-Bausteine sind jetzt leichte Karten/Kapseln, keine Stempel/Lochung/Versalien, Systemschrift; Zusatzschriften entfernt). Entwürfe + Alternativen L2/L3, Heute B, Ausgaben B: `entwuerfe/v2/` (`node render.js`).
+- Symbol „Pendel“ (`marke/symbole-v2/`, `node erzeugen.js`) als AppIcon. Sommerferien 2027 in `Resources/Schulferien.json`. Datenschutz-/Hilfeseite `docs/pendelplan/`.
+- `BEGRUENDUNG.md` (je Bildschirm, Alternativen) und `VORSTELLUNG.md` angelegt. App-ID `com.nielspiter.alternio` bei Apple angelegt (Lauf 50255365628); TestFlight wartet nur auf den App-Eintrag (FUER_NIELS_AM_ENDE.md).
+- Nächster Chat: nach Niels' App-Eintrag `testflight.yml` mit app=Pendelplan auf diesem Zweig starten; Bildschirmfotos prüfen (docs/screenshots/Pendelplan-*).

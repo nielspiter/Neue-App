@@ -18,7 +18,7 @@ Weitergabe nur selbst ausgelöst (PDF, Kalenderdatei, Text).
 ## Aufbau-Variante (Vorschlag für docs/VARIANTEN.md, Eintrag durch die Steuerung; endgültig nach Entwurfs-Abstimmung)
 | App | Menü | Fortschritt | Antworten | Titel | Einstieg | Bezahlseite | Analyse | Rahmen | Fahrplan | Karten | Knöpfe | Hintergrund | Schrift |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Pendelplan (getrennte Eltern) | classic | steps | rows | links | quiz | features | beam | document | timeline | outlined | block, solid | plain | default, semibold |
+| Pendelplan (getrennte Eltern) | classic | steps | rows | links | quiz | features | beam | document | timeline | outlined | capsule, solid | grouped | default, semibold |
 
 Begründung: Einstieg als kurzer Fragebogen (Kinder, Modell, Bundesland) = Plan-Assistent; Dokument-Rahmen für Elternbrief/Beleg; Fahrplan als Zeitleiste passt zur Pendel-Leiste.
 
