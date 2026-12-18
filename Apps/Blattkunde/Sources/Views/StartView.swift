@@ -2,8 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start nach Entwurf Platz 1: Name mit Zählern, großer Foto-Knopf, letzter Beleg als Herbar-Etikett, Gift-Felder,
-/// Gießstreifen der Woche, offener Doktor-Fall.
+/// Start nach Grundstil „Haarlinie“ (Entwurf entwuerfe/leicht/haarlinie/1-entdecken.html): Datum + Name, Bestimmen-Feld mit vier
+/// Foto-Plätzen (Blatt, Blüte, Stamm, ganze Pflanze) und einem schwarzen Hauptknopf, darunter nur die Aufgaben von heute,
+/// der letzte Beleg, ein offener Doktor-Fall und der Lichtmesser. Abschnitte nur durch feine Linien getrennt.
 struct StartView: View {
     let onScan: () -> Void
     let onDoctor: () -> Void
@@ -11,28 +12,31 @@ struct StartView: View {
 
     @Query(sort: \Specimen.createdAt, order: .reverse) private var specimens: [Specimen]
     @Query(sort: \DoctorCase.createdAt, order: .reverse) private var cases: [DoctorCase]
+    @State private var showsLight = false
+
+    /// Gartenpflanzen, die heute (oder überfällig) gegossen werden wollen.
+    private var dueToday: [Specimen] {
+        specimens.filter(\.inGarden).filter {
+            (Watering.daysUntilDue(lastWatered: $0.lastWatered, everyDays: $0.waterEveryDays) ?? 999) <= 0
+        }
+    }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 20) {
                 header
-                Button(action: onScan) {
-                    Label(T("start.scan"), systemImage: "camera")
-                }
-                .buttonStyle(BlockButtonStyle())
-                .accessibilityHint(T("start.scan.hint"))
+                identifyBlock
+                HairLine()
+                todayBlock
 
                 if let latest = specimens.first, let analysis = latest.analysis {
-                    LatestSpecimenCard(specimen: latest, analysis: analysis)
-                    ToxicGrid(toxicity: analysis.toxicity)
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionHead(title: T("start.latest"), trailing: T("start.counts", specimens.count, specimens.filter(\.inGarden).count))
+                        LatestSpecimenCard(specimen: latest, analysis: analysis)
+                        ToxicGrid(toxicity: analysis.toxicity)
+                    }
                 } else {
                     EmptySpecimenCard(onScan: onScan)
-                }
-
-                let garden = specimens.filter(\.inGarden)
-                if !garden.isEmpty {
-                    WeekStrip(plants: Array(garden.prefix(4)), title: T("start.week"))
-                        .onTapGesture(perform: onGarden)
                 }
 
                 if let open = cases.first(where: \.isOpen) {
@@ -43,24 +47,120 @@ struct StartView: View {
                     }
                     .buttonStyle(OutlineButtonStyle())
                 }
+
+                Button { showsLight = true } label: {
+                    HStack(alignment: .center, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("start.light")).font(.system(size: 16, weight: .medium)).foregroundStyle(Herb.ink)
+                            Text(T("start.light.body")).font(.system(size: 13)).foregroundStyle(Herb.mute)
+                        }
+                        Spacer()
+                        Image(systemName: "sun.max").font(.system(size: 18, weight: .light)).foregroundStyle(Herb.violet)
+                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Herb.mute)
+                    }
+                    .padding(.vertical, 6)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
             .padding(.bottom, 120)
         }
         .herbSheet()
+        .sheet(isPresented: $showsLight) { LightMeterView() }
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(PlantLanguage.locale)))
+                .font(.system(size: 13))
+                .foregroundStyle(Herb.mute)
             Text(AppRecipe.displayName)
                 .font(HerbFont.name(32, relativeTo: .largeTitle))
                 .foregroundStyle(Herb.ink)
                 .accessibilityAddTraits(.isHeader)
-            Spacer()
-            Text(T("start.counts", specimens.count, specimens.filter(\.inGarden).count))
-                .font(HerbFont.mono(11))
+        }
+    }
+
+    /// Bestimmen-Feld: vier Foto-Plätze zeigen, was die KI sicherer macht (Soll P1, bis zu 4 Fotos).
+    private var identifyBlock: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHead(title: T("start.identify.title"))
+            Text(T("start.identify.body"))
+                .font(.system(size: 14))
                 .foregroundStyle(Herb.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                slot(T("start.slot.leaf"), filled: true)
+                slot(T("scan.extra.flower"), filled: false)
+                slot(T("start.slot.stem"), filled: false)
+                slot(T("scan.extra.whole"), filled: false)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("start.identify.body"))
+            .onTapGesture(perform: onScan)
+            Button(action: onScan) {
+                Label(T("start.photo"), systemImage: "camera")
+            }
+            .buttonStyle(BlockButtonStyle())
+            .accessibilityHint(T("start.scan.hint"))
+        }
+    }
+
+    private func slot(_ title: String, filled: Bool) -> some View {
+        VStack(spacing: 6) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(filled ? Herb.ochre : Color.clear)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(Herb.line, style: StrokeStyle(lineWidth: 1, dash: filled ? [] : [4, 3]))
+                if filled {
+                    LeafGlyph().padding(14)
+                } else {
+                    Image(systemName: "plus").font(.system(size: 15, weight: .light)).foregroundStyle(Herb.mute)
+                }
+            }
+            .aspectRatio(1, contentMode: .fit)
+            Text(title)
+                .font(.system(size: 11))
+                .foregroundStyle(filled ? Herb.ink : Herb.mute)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// Nur die Aufgaben von heute (Gießen); tippen öffnet den Garten.
+    private var todayBlock: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionHead(title: T("start.today"), trailing: dueToday.isEmpty ? "" : T("start.today.count", dueToday.count))
+                .padding(.bottom, 8)
+            if dueToday.isEmpty {
+                Text(T("start.today.none"))
+                    .font(.system(size: 14))
+                    .foregroundStyle(Herb.mute)
+                    .padding(.vertical, 6)
+            } else {
+                ForEach(dueToday.prefix(4)) { plant in
+                    HStack(spacing: 12) {
+                        SpecimenThumb(photo: plant.photo, size: 40)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(plant.displayName).font(.system(size: 15, weight: .medium)).foregroundStyle(Herb.ink).lineLimit(1)
+                            Text(Watering.dueLabel(lastWatered: plant.lastWatered, everyDays: plant.waterEveryDays))
+                                .font(.system(size: 13)).foregroundStyle(Herb.mute)
+                        }
+                        Spacer()
+                        Circle().strokeBorder(Herb.line, lineWidth: 1.5).frame(width: 22, height: 22)
+                    }
+                    .padding(.vertical, 8)
+                    .contentShape(Rectangle())
+                    .onTapGesture(perform: onGarden)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isButton)
+                    HairLine()
+                }
+            }
         }
     }
 }

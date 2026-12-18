@@ -209,5 +209,16 @@
  "light.fits.3": "Ideal para a maioria das plantas de interior, incluindo ficus e calathea.",
  "light.fits.4": "Adequado a catos, suculentas, ervas aromáticas e plantas de varanda.",
  "light.note": "Estimativa a partir da exposição da câmara, não é um medidor. Nenhuma imagem é guardada.",
- "light.done": "OK"
+ "light.done": "OK",
+ "start.identify.title": "Identificar uma planta",
+ "start.identify.body": "Até quatro fotos. Cada foto extra torna o resultado mais seguro.",
+ "start.slot.leaf": "Folha",
+ "start.slot.stem": "Caule",
+ "start.photo": "Tirar foto",
+ "start.today": "Hoje",
+ "start.today.count": "%d tarefas",
+ "start.today.none": "Hoje não é preciso regar nada.",
+ "start.latest": "Última identificação",
+ "start.light": "Medidor de luz",
+ "start.light.body": "Quanta luz tem o lugar? Meça com a câmera."
 }

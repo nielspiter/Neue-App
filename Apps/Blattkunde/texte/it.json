@@ -209,5 +209,16 @@
  "light.fits.3": "Ideale per la maggior parte delle piante d'appartamento, anche ficus e calathea.",
  "light.fits.4": "Adatto a cactus, succulente, erbe aromatiche e piante da balcone.",
  "light.note": "Stima ricavata dall'esposizione della fotocamera, non uno strumento di misura. Nessuna immagine viene salvata.",
- "light.done": "Fine"
+ "light.done": "Fine",
+ "start.identify.title": "Identifica una pianta",
+ "start.identify.body": "Fino a quattro foto. Ogni foto in più rende il risultato più sicuro.",
+ "start.slot.leaf": "Foglia",
+ "start.slot.stem": "Fusto",
+ "start.photo": "Scatta foto",
+ "start.today": "Oggi",
+ "start.today.count": "%d attività",
+ "start.today.none": "Oggi non c’è niente da annaffiare.",
+ "start.latest": "Ultima identificazione",
+ "start.light": "Luxmetro",
+ "start.light.body": "Quanta luce c’è in quel punto? Misurala con la fotocamera."
 }

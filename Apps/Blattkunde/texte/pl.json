@@ -209,5 +209,16 @@
  "light.fits.3": "Idealne dla większości roślin domowych, także fikusa i kalatei.",
  "light.fits.4": "Pasuje do kaktusów, sukulentów, ziół i roślin balkonowych.",
  "light.note": "Szacunek na podstawie ekspozycji aparatu, nie miernik. Żaden obraz nie jest zapisywany.",
- "light.done": "Gotowe"
+ "light.done": "Gotowe",
+ "start.identify.title": "Rozpoznaj roślinę",
+ "start.identify.body": "Do czterech zdjęć. Każde kolejne zdjęcie zwiększa pewność wyniku.",
+ "start.slot.leaf": "Liść",
+ "start.slot.stem": "Łodyga",
+ "start.photo": "Zrób zdjęcie",
+ "start.today": "Dziś",
+ "start.today.count": "Zadania: %d",
+ "start.today.none": "Dziś nic nie trzeba podlewać.",
+ "start.latest": "Ostatnio rozpoznane",
+ "start.light": "Miernik światła",
+ "start.light.body": "Jak jasne jest to miejsce? Zmierz aparatem."
 }

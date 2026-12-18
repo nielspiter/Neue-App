@@ -209,5 +209,16 @@
  "light.fits.3": "Idéal pour la plupart des plantes d'intérieur, y compris ficus et calathea.",
  "light.fits.4": "Convient aux cactus, plantes grasses, aromatiques et plantes de balcon.",
  "light.note": "Estimation d'après l'exposition de la caméra, pas un appareil de mesure. Aucune image n'est enregistrée.",
- "light.done": "OK"
+ "light.done": "OK",
+ "start.identify.title": "Identifier une plante",
+ "start.identify.body": "Jusqu’à quatre photos. Chaque photo en plus rend le résultat plus sûr.",
+ "start.slot.leaf": "Feuille",
+ "start.slot.stem": "Tige",
+ "start.photo": "Prendre une photo",
+ "start.today": "Aujourd’hui",
+ "start.today.count": "%d tâches",
+ "start.today.none": "Rien à arroser aujourd’hui.",
+ "start.latest": "Dernière identification",
+ "start.light": "Luxmètre",
+ "start.light.body": "Quelle luminosité à cet endroit ? Mesurez avec l’appareil photo."
 }

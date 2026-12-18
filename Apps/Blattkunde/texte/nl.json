@@ -209,5 +209,16 @@
  "light.fits.3": "Ideaal voor de meeste kamerplanten, ook ficus en calathea.",
  "light.fits.4": "Past bij cactussen, vetplanten, kruiden en balkonplanten.",
  "light.note": "Schatting op basis van de belichting van de camera, geen meetinstrument. Er wordt geen beeld opgeslagen.",
- "light.done": "Klaar"
+ "light.done": "Klaar",
+ "start.identify.title": "Plant herkennen",
+ "start.identify.body": "Tot vier foto’s. Elke extra foto maakt het resultaat zekerder.",
+ "start.slot.leaf": "Blad",
+ "start.slot.stem": "Stam",
+ "start.photo": "Foto maken",
+ "start.today": "Vandaag",
+ "start.today.count": "%d taken",
+ "start.today.none": "Vandaag hoeft er niets water te krijgen.",
+ "start.latest": "Laatst herkend",
+ "start.light": "Lichtmeter",
+ "start.light.body": "Hoe licht is de plek? Meet het met de camera."
 }

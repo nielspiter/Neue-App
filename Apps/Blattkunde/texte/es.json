@@ -209,5 +209,16 @@
  "light.fits.3": "Ideal para la mayoría de las plantas de interior, también ficus y calathea.",
  "light.fits.4": "Adecuado para cactus, suculentas, hierbas aromáticas y plantas de balcón.",
  "light.note": "Estimación a partir de la exposición de la cámara, no es un medidor. No se guarda ninguna imagen.",
- "light.done": "Listo"
+ "light.done": "Listo",
+ "start.identify.title": "Identificar una planta",
+ "start.identify.body": "Hasta cuatro fotos. Cada foto adicional hace el resultado más fiable.",
+ "start.slot.leaf": "Hoja",
+ "start.slot.stem": "Tallo",
+ "start.photo": "Hacer foto",
+ "start.today": "Hoy",
+ "start.today.count": "%d tareas",
+ "start.today.none": "Hoy no hay que regar nada.",
+ "start.latest": "Última identificación",
+ "start.light": "Medidor de luz",
+ "start.light.body": "¿Cuánta luz hay en ese sitio? Mídela con la cámara."
 }

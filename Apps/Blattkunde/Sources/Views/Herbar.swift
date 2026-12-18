@@ -4,6 +4,21 @@ import PhotoCore
 /// Grundstil nach Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026 23:25): weiß/kühles Hellgrau, feine Karten,
 /// iOS-Systemschrift, EINE frische Akzentfarbe (Veilchen-Violett; Petrol-Türkis war zuerst von Fangbuch reserviert). Ersetzt den Stil „Herbarbeleg“ (zu schwer).
 /// Alle Stil-Werte stehen hier zentral; die Namen (`violet`, `ochre`, `night`) bleiben aus der ersten Fassung, damit die Ansichten unverändert bleiben.
+///
+/// Grundstil (Entscheidung 18.12.2026, koordination/entscheidungen/pflanzen.md): „Haarlinie“ = reines Weiß ohne Karten, Abschnitte nur durch
+/// feine Linien. Die zwei nächstbesten Grundstile liegen fertig als Schalter bereit (Entwürfe: entwuerfe/leicht/):
+/// „Lichtblatt“ (hellgrauer Grund, weiße Karten mit weichem Schatten) und „Kühlbogen“ (weißer Grund, hellgraue Flächen, große Rundung).
+/// Umschalten ohne neuen Code: Startargument `-grundstil lichtblatt` bzw. `-grundstil kuehlbogen` (oder `defaultStyle` unten ändern).
+enum HerbStyle: String, CaseIterable {
+    case haarlinie, lichtblatt, kuehlbogen
+
+    static let defaultStyle: HerbStyle = .haarlinie
+
+    static var current: HerbStyle {
+        HerbStyle(rawValue: UserDefaults.standard.string(forKey: "grundstil") ?? "") ?? defaultStyle
+    }
+}
+
 enum Herb {
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -11,10 +26,12 @@ enum Herb {
         })
     }
 
-    /// Hintergrund: kühles Hellgrau.
-    static let sheet = dynamic(0xF6F7F9, 0x0B0B0F)
-    /// Karte: Weiß.
-    static let card = dynamic(0xFFFFFF, 0x16171C)
+    static let style = HerbStyle.current
+
+    /// Hintergrund: Weiß (Haarlinie, Kühlbogen) bzw. kühles Hellgrau (Lichtblatt).
+    static let sheet = style == .lichtblatt ? dynamic(0xF6F7F9, 0x0B0B0F) : dynamic(0xFFFFFF, 0x0B0B0F)
+    /// Fläche: Weiß (Haarlinie, Lichtblatt) bzw. kühles Hellgrau (Kühlbogen).
+    static let card = style == .kuehlbogen ? dynamic(0xF6F7F9, 0x1A1B21) : dynamic(0xFFFFFF, 0x16171C)
     /// Schrift.
     static let ink = dynamic(0x111318, 0xF2F3F5)
     /// Nebentext.
@@ -32,7 +49,43 @@ enum Herb {
     /// Warnfläche für Gift (sachlich: Ampel), sehr hell.
     static let warnTint = dynamic(0xFFF1EC, 0x3A1F18)
     static let warn = dynamic(0xD9480F, 0xFF8A5C)
-    static let radius: CGFloat = 20
+    static var radius: CGFloat { style == .kuehlbogen ? 24 : 20 }
+}
+
+/// Feine Trennlinie (Haarlinie).
+struct HairLine: View {
+    var body: some View {
+        Rectangle().fill(Herb.line).frame(height: 1).accessibilityHidden(true)
+    }
+}
+
+/// Waagerechte Linie als Form (für gestrichelte Haarlinien).
+struct HLineShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return path
+    }
+}
+
+/// Abschnittskopf: Titel links, Nebenangabe rechts (Haarlinie-Entwurf).
+struct SectionHead: View {
+    let title: String
+    var trailing: String = ""
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Herb.ink)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            if !trailing.isEmpty {
+                Text(trailing).font(.system(size: 13)).foregroundStyle(Herb.mute)
+            }
+        }
+    }
 }
 
 /// Schriften: iOS-Systemschrift (SF Pro), Zahlen in SF Pro Rounded.
@@ -124,21 +177,48 @@ struct Stamp: View {
     }
 }
 
-/// Feine Karte: weiß, Radius 20, feine Linie (gestrichelt = noch leer/offen).
+/// Abschnitt je Grundstil: Haarlinie = ohne Fläche, unten eine feine Linie; Lichtblatt = weiße Karte mit weichem Schatten;
+/// Kühlbogen = hellgraue Fläche ohne Rand. `dashed` markiert leere/offene Abschnitte (gestrichelte Linie).
 struct Sheet<Content: View>: View {
     var dashed = false
     var padding: CGFloat = 16
     @ViewBuilder var content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) { content }
-            .padding(padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: Herb.radius, style: .continuous).fill(Herb.card))
-            .overlay(
-                RoundedRectangle(cornerRadius: Herb.radius, style: .continuous)
-                    .strokeBorder(Herb.line, style: StrokeStyle(lineWidth: 1, dash: dashed ? [5, 4] : []))
-            )
+        switch Herb.style {
+        case .haarlinie:
+            VStack(alignment: .leading, spacing: 0) { content }
+                .padding(.vertical, padding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .bottom) {
+                    HLineShape()
+                        .stroke(Herb.line, style: StrokeStyle(lineWidth: 1, dash: dashed ? [5, 4] : []))
+                        .frame(height: 1)
+                        .accessibilityHidden(true)
+                }
+        case .lichtblatt:
+            VStack(alignment: .leading, spacing: 0) { content }
+                .padding(padding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: Herb.radius, style: .continuous)
+                        .fill(Herb.card)
+                        .shadow(color: .black.opacity(0.05), radius: 8, y: 4)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: Herb.radius, style: .continuous)
+                        .strokeBorder(dashed ? Herb.line : Color.clear, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                )
+        case .kuehlbogen:
+            VStack(alignment: .leading, spacing: 0) { content }
+                .padding(padding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: Herb.radius, style: .continuous).fill(Herb.card))
+                .overlay(
+                    RoundedRectangle(cornerRadius: Herb.radius, style: .continuous)
+                        .strokeBorder(dashed ? Herb.line : Color.clear, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                )
+        }
     }
 }
 
@@ -207,12 +287,20 @@ struct ToxicGrid: View {
     let toxicity: Toxicity
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Herb.style == .haarlinie ? 0 : 8) {
             cell(T("tox.kids"), toxicity.humans, highlighted: Household.hasKids)
             cell(T("tox.cat.short"), toxicity.cats, highlighted: Household.hasCat)
             cell(T("tox.dog.short"), toxicity.dogs, highlighted: Household.hasDog)
         }
         .fixedSize(horizontal: false, vertical: true)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Herb.style == .haarlinie && anyHarmful ? Herb.warnTint : Color.clear)
+        )
+    }
+
+    private var anyHarmful: Bool {
+        toxicity.humans.isHarmful || toxicity.cats.isHarmful || toxicity.dogs.isHarmful
     }
 
     private func cell(_ who: String, _ level: ToxicLevel, highlighted: Bool) -> some View {
@@ -224,8 +312,11 @@ struct ToxicGrid: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Herb.card))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Herb.line, lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Herb.style == .haarlinie ? Color.clear : Herb.card))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Herb.style == .haarlinie ? Color.clear : Herb.line, lineWidth: 1)
+        )
         .accessibilityElement(children: .combine)
     }
 }
