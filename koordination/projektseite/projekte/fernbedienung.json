@@ -5,12 +5,12 @@
   "zustaendig": "Konto 1",
   "leitbild": "Smart Fernbedienung Universal (Abgleich: TV Remote - Universal Control)",
   "kurz": "Zapuno: TV-Fernbedienung übers WLAN, Einrichtung per Typenschild-Foto, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo.",
-  "aktualisiert": "2026-12-18T09:45:00+01:00",
+  "aktualisiert": "2026-12-18",
   "von": "1 App-Programmierung › TV-Fernbedienung (Konto 1)",
   "ampel": "gelb",
   "fortschritt": 92,
   "stand": "App gebaut und geprüft (CI grün), 16 Bildschirmfotos hell+dunkel fertig und angesehen, BEGRUENDUNG.md und VORSTELLUNG.md fertig. TestFlight-Paket baut, Hochladen scheitert nur am fehlenden App-Eintrag in App Store Connect.",
-  "stand_datum": "2026-12-18T09:45:00+01:00",
+  "stand_datum": "2026-12-18",
   "naechstes": "Sobald Niels den App-Eintrag „Zapuno“ angelegt hat: TestFlight erneut starten.",
   "niels_muss": "App-Eintrag „Zapuno“ in App Store Connect anlegen (Bundle-ID com.nielspiter.schaltpult, SKU zapuno) – Frage fernbedienung-appstore-eintrag, ca. 3 Minuten.",
   "aufgaben": [
@@ -473,11 +473,12 @@
       "nr": 43,
       "phase": "Test",
       "titel": "Bildschirmfotos aller Bildschirme (hell + dunkel) im Simulator",
-      "status": "in_arbeit",
+      "status": "erledigt",
       "datum": "2026-12-18",
-      "ergebnis": "Lauf 50254222466",
-      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/screenshots.txt",
-      "stunden": 0.5
+      "ergebnis": "16 Bilder hell+dunkel, alle angesehen (Lauf 50254222466)",
+      "link": "claude/fernbedienung-leitbild:docs/screenshots/Schaltpult-4-pult.jpg",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
     },
     {
       "nr": 44,
@@ -564,7 +565,7 @@
   ],
   "verlauf": [
     {
-      "datum": "2026-12-18",
+      "datum": "2026-12-18 16:00",
       "text": "Bildschirmfotos (16) fertig und angesehen; Begründung abgeglichen (Beispielpreis 19,99 € kommt aus dem Kern, geplant bleiben 9,99 €)."
     },
     {
