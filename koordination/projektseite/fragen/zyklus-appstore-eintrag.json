@@ -3,7 +3,7 @@
  "projekt": "zyklus",
  "art": "aufgabe",
  "frage": "Für die erste Testversion von „Calendula“ (Perioden-Tagebuch, früher Zyklusbuch) auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 3 Minuten)?",
- "warum": "Nur mit diesem Eintrag kann die Testversion zu TestFlight hochgeladen werden. Anlegen geht nur mit Ihrem Apple-Konto, nicht durch mich. Die App baut und testet fehlerfrei (Prüflauf 9 grün); bis dahin arbeite ich weiter am Feinschliff.",
+ "warum": "Nur mit diesem Eintrag kann die Testversion zu TestFlight hochgeladen werden. Anlegen geht nur mit Ihrem Apple-Konto, nicht durch mich. Die App baut und testet fehlerfrei (Prüflauf 9 grün); bis dahin arbeite ich weiter am Feinschliff. (18.12.: in koordination/FUER_NIELS_AM_ENDE.md „Apple-Einträge“ übertragen, Regel „nie Niels fragen“.)",
  "optionen": [
   "Erledigt",
   "Geht nicht – ich brauche Hilfe",
@@ -18,7 +18,7 @@
   "SKU: zyklus. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
  ],
  "prio": 2,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "docs/EINRICHTUNG.md Abschnitt 1d; koordination/HUERDEN.md „alle Apps“",
  "erstellt": "2026-12-17T06:27:00Z"
 }

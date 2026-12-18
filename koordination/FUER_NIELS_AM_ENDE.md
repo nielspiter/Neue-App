@@ -243,6 +243,7 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - Avinota – Flug-Tracker (flugtracker) · com.nielspiter.avinota · avinota · Deutsch
 - Pictolex: Wörter aus Fotos (sprachen) · com.nielspiter.wortfang · pictolex · Deutsch
 - PlanDuo (partnersuche) · com.nielspiter.verabredet · planduo · Deutsch
+- Calendula (zyklus) · com.nielspiter.zyklus · zyklus · Deutsch
 
 ## speicher (FotoSaldo, Ordner Lichtung)
 - **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „FotoSaldo“ (falls vergeben „FotoSaldo – Fotos ausmisten“), Sprache Deutsch, Bundle-ID `com.nielspiter.lichtung`, SKU `lichtung` → „Erstellen“. Die App-ID ist schon angelegt (Apple einrichten, 18.12.). Danach lädt der Chat sofort hoch.
