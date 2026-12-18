@@ -539,3 +539,5 @@ claude/project-thread-cznay1 (vorher fetch + rebase). Chats im Repo apotheken-ge
 - 2026-12-18 20:15 Wien · zyklus (Konto 1): Versehentlich Zweig `x` angelegt (= Kopie von claude/zyklus-leitbild 613e05226, kein Lauf). Löschen aus diesem Chat nicht möglich (Push-Löschen 403). Bitte `x` löschen; Inhalt ist entbehrlich.
 
 - 2026-12-18 22:30 Wien · zyklus (Konto 1): Calendula Menüleiste von `.floating` auf `.quiet` gewechselt (Blindtest v9: baugleich mit Leichtraum). quiet nutzt im Code nur GainPlate (VARIANTEN.md: GainPlate, Mitklage); Abstand je 7 von 15 Einstellungen. Bitte Zyklus-Zeile in docs/VARIANTEN.md eintragen. Markenfarbe jetzt Ringelblumen-Orange statt Koralle (Abstand zu Rotstift).
+
+- 2026-12-18 22:45 Wien · zyklus (Konto 1): Nachtrag – Calendula Menüleiste jetzt `.classic` mit hidesScanButtonOn für alle Reiter (keine Mitteltaste; `quiet` glich GainPlate). Abstand per Skript ≥ 7/15 zu jeder VARIANTEN.md-Zeile (knappste: Rasenrat, Hausakte je 7). Bitte Zyklus-Zeile in docs/VARIANTEN.md so eintragen. Markenzeichen Ringelblume (14 Blätter, Orange #E8731C).
