@@ -1,0 +1,47 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash",
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "NotebookEdit",
+      "WebFetch",
+      "WebSearch",
+      "Agent",
+      "Skill",
+      "Monitor",
+      "TaskCreate",
+      "TaskUpdate",
+      "TaskList",
+      "TaskGet",
+      "TaskStop",
+      "ListAgents",
+      "ReadNotifications",
+      "Artifact",
+      "ArtifactData",
+      "ArtifactComments",
+      "mcp__claude-code-remote",
+      "mcp__claude-artifacts"
+    ],
+    "deny": [
+      "SendMessage",
+      "Workflow",
+      "mcp__claude-code-remote__add_repo",
+      "mcp__claude-code-remote__confirm_repository_trust",
+      "mcp__claude-code-remote__create_environment",
+      "mcp__claude-code-remote__create_session",
+      "mcp__claude-code-remote__create_trigger",
+      "mcp__claude-code-remote__get_environment",
+      "mcp__claude-code-remote__request_computer_folder",
+      "mcp__claude-code-remote__request_credential",
+      "mcp__claude-code-remote__send_later",
+      "mcp__claude-code-remote__send_message",
+      "mcp__claude-code-remote__switch_environment",
+      "mcp__claude-code-remote__update_environment",
+      "mcp__claude-code-remote__watch_url"
+    ]
+  }
+}
