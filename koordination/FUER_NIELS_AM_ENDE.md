@@ -125,7 +125,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung der Store-Texte (`Apps/Hausrunde/STORE.md`) PL/NL/PT empfohlen.
 
 ## scanner (Folenda, Ordner Hausakte)
-- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Folenda – Papiere & Fristen“ (falls vergeben „Folenda: Hausakte“), Sprache Deutsch, Bundle-ID `com.nielspiter.hausakte` (am 18.12. bei Apple angelegt), SKU `hausakte` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- **Erledigt 18.12.:** App-Eintrag besteht, Testversion ist auf TestFlight hochgeladen (Lauf 50267148066). Bitte in der TestFlight-App ausprobieren.
 - **Kauf-Angebote anlegen** – Empfehlung (gilt als Annahme): Jahresabo `hausakte.voll.yearly` 9,99 €/Jahr, Einmalkauf `hausakte.voll.lifetime` 19,99 € (nicht verbrauchbar). Gratis: 15 Papiere + Notfallmappe für die Familie. Kein Wochenabo.
 - **Markenprüfung „Folenda“** (DPMA/EUIPO/USPTO Kl. 9/42), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Folenda gebaut.
 - **Recht Ausweis-Kopien:** Die App weist darauf hin, Kopien nur für eigene Zwecke aufzubewahren. Empfehlung: so lassen; kurze anwaltliche Prüfung vor der Einreichung optional.
