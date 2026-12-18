@@ -7,7 +7,8 @@ enum DemoDaten {
     static func seed(_ store: WortSpeicher, now: Date = CoreClock.now, calendar: Calendar = .current) {
         let language = Lernsprache.code
         guard !store.sceneList(language: language).contains(where: { !$0.isStarter }) else { return }
-        if let url = Bundle.main.url(forResource: "DemoFang", withExtension: "json"),
+        // Das Demo-Foto-Ergebnis ist italienisch: nur bei Italienisch als Lernsprache einsetzen (sonst falsche Wörter im Bild).
+        if language == "it", let url = Bundle.main.url(forResource: "DemoFang", withExtension: "json"),
            let data = try? Data(contentsOf: url),
            let demo = try? JSONDecoder().decode(CaptureResult.self, from: data) {
             let cards = demo.items.map { $0.card(language: language, now: now) }

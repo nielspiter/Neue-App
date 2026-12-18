@@ -12,5 +12,19 @@
 9-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 3-heute-franzoesisch -shotStage 2 -seedDemo YES -learn.language it -app.language fr
+# Vorbereitete Alternativen (Grundstil-Schalter, BEGRUENDUNG.md): Schwarz/Monochrom und Blau statt Mohnrot.
+a-heute-tinte -shotStage 2 -seedDemo YES -learn.language it -stil tinte
+a-heute-blau -shotStage 2 -seedDemo YES -learn.language it -stil blau
+a-tagesrunde-blau -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -stil blau
+# App-Store-Bilder je Sprache (Lernsprache passend zur Oberfläche gewählt).
+s-en-heute -shotStage 2 -seedDemo YES -learn.language it -app.language en -AppleLanguages (en)
+s-en-fangen -shotStage 2 -seedDemo YES -learn.language it -app.language en -AppleLanguages (en) -shotScan YES
+s-fr-heute -shotStage 2 -seedDemo YES -learn.language it -app.language fr -AppleLanguages (fr)
+s-es-heute -shotStage 2 -seedDemo YES -learn.language it -app.language es -AppleLanguages (es)
+s-it-heute -shotStage 2 -seedDemo YES -learn.language es -app.language it -AppleLanguages (it)
+s-pt-heute -shotStage 2 -seedDemo YES -learn.language it -app.language pt -AppleLanguages (pt)
+s-nl-heute -shotStage 2 -seedDemo YES -learn.language it -app.language nl -AppleLanguages (nl)
+s-pl-heute -shotStage 2 -seedDemo YES -learn.language it -app.language pl -AppleLanguages (pl)
 dark
 3-heute-dunkel -shotStage 2 -seedDemo YES -learn.language it
+4-tagesrunde-dunkel -shotStage 2 -seedDemo YES -learn.language it -shotOpen round
