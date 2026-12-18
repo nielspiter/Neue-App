@@ -38,6 +38,7 @@
 "garage.vin.type" = "Type in the VIN";
 "garage.edit" = "Edit car details";
 "garage.findings" = "%ld findings, %ld stations clear";
+"garage.findings.one" = "%ld finding, %ld stations clear";
 "garage.negotiate" = "Room to negotiate, estimated";
 "garage.continue" = "Continue walk-round · %ld/12";
 "garage.noWalk.title" = "No walk-round yet";
@@ -148,6 +149,7 @@
 "verdict.ok" = "Nothing notable – the test drive decides.";
 "report.label" = "Report · %@ · %@ %@";
 "report.sub" = "%ld findings, %ld stations clear. An assessment from %ld photos.";
+"report.sub.one" = "%ld finding, %ld stations clear. An assessment from %ld photos.";
 "report.noExpertise" = "Not an expert report: an assessment from photos. Hidden damage can only be seen by a workshop on a lift.";
 "report.range" = "Range, estimated";
 "report.realistic" = "Realistic price, estimated";

@@ -47,7 +47,7 @@ struct ReportView: View {
                 Text(T(verdict.key)).lupe(.title).foregroundStyle(Lupe.fg)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                Text(T("report.sub", counted.count, inspection.clearCount, inspection.photoCount))
+                Text(T(counted.count == 1 ? "report.sub.one" : "report.sub", counted.count, inspection.clearCount, inspection.photoCount))
                     .lupe(.body).foregroundStyle(Lupe.mute)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(T("report.noExpertise")).lupe(.noteStrong).foregroundStyle(Lupe.fg)
@@ -214,7 +214,7 @@ enum ReportExport {
         let range = Rules.negotiation(inspection.findings, askingPrice: car.askingPrice)
         var blocks: [ReportBlock] = []
         blocks.append(.heading(T(Rules.verdict(inspection).key)))
-        blocks.append(.paragraph(T("report.sub", inspection.counted.count, inspection.clearCount, inspection.photoCount)))
+        blocks.append(.paragraph(T(inspection.counted.count == 1 ? "report.sub.one" : "report.sub", inspection.counted.count, inspection.clearCount, inspection.photoCount)))
         blocks.append(.note(T("report.noExpertise")))
         var facts: [(String, String)] = []
         if !car.vin.isEmpty { facts.append((T("form.vin"), car.vin)) }

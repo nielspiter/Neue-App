@@ -160,7 +160,7 @@ struct GarageView: View {
                     .minimumScaleFactor(0.6)
                     .foregroundStyle(inspection.flagCount > 0 ? Lupe.warn : Lupe.fg)
                     .accessibilityHidden(true)
-                Text(T("garage.findings", counted.count, inspection.clearCount)).lupe(.body).foregroundStyle(Lupe.fg)
+                Text(T(counted.count == 1 ? "garage.findings.one" : "garage.findings", counted.count, inspection.clearCount)).lupe(.body).foregroundStyle(Lupe.fg)
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(counted.prefix(3)) { finding in
@@ -252,7 +252,7 @@ struct GarageView: View {
                 let counted = inspection.counted
                 Text("\(counted.count)").lupe(.figure).foregroundStyle(counted.isEmpty ? Lupe.fg : Lupe.warn)
                     .accessibilityHidden(true)
-                Text(T("garage.findings", counted.count, inspection.clearCount)).lupe(.bodyStrong).foregroundStyle(Lupe.fg)
+                Text(T(counted.count == 1 ? "garage.findings.one" : "garage.findings", counted.count, inspection.clearCount)).lupe(.bodyStrong).foregroundStyle(Lupe.fg)
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(counted.prefix(3)) { finding in
                     VStack(spacing: 6) {

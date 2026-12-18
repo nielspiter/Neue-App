@@ -38,6 +38,7 @@
 "garage.vin.type" = "Fahrgestellnummer eintippen";
 "garage.edit" = "Angaben zum Auto ändern";
 "garage.findings" = "%ld Befunde, %ld Stationen ohne Befund";
+"garage.findings.one" = "%ld Befund, %ld Stationen ohne Befund";
 "garage.negotiate" = "Nachverhandeln, geschätzt";
 "garage.continue" = "Rundgang fortsetzen · %ld/12";
 "garage.noWalk.title" = "Noch kein Rundgang";
@@ -148,6 +149,7 @@
 "verdict.ok" = "Unauffällig – die Probefahrt entscheidet.";
 "report.label" = "Prüfbericht · %@ · %@ %@";
 "report.sub" = "%ld Befunde, %ld Stationen ohne Befund. Eine Einschätzung aus %ld Fotos.";
+"report.sub.one" = "%ld Befund, %ld Stationen ohne Befund. Eine Einschätzung aus %ld Fotos.";
 "report.noExpertise" = "Kein Gutachten: eine Einschätzung aus Fotos. Verborgene Schäden sieht nur eine Werkstatt auf der Hebebühne.";
 "report.range" = "Spanne, geschätzt";
 "report.realistic" = "Realistischer Preis, geschätzt";

@@ -38,6 +38,7 @@
 "garage.vin.type" = "Escrever o VIN";
 "garage.edit" = "Editar dados do carro";
 "garage.findings" = "%ld constatações, %ld pontos sem constatação";
+"garage.findings.one" = "%ld constatação, %ld pontos sem constatação";
 "garage.negotiate" = "Margem de negociação, estimada";
 "garage.continue" = "Continuar a volta · %ld/12";
 "garage.noWalk.title" = "Ainda sem volta";
@@ -148,6 +149,7 @@
 "verdict.ok" = "Nada a assinalar – o test drive decide.";
 "report.label" = "Relatório · %@ · %@ %@";
 "report.sub" = "%ld constatações, %ld pontos sem constatação. Uma avaliação a partir de %ld fotos.";
+"report.sub.one" = "%ld constatação, %ld pontos sem constatação. Uma avaliação a partir de %ld fotos.";
 "report.noExpertise" = "Não é uma peritagem: uma avaliação a partir de fotos. Danos ocultos só uma oficina com elevador vê.";
 "report.range" = "Intervalo, estimado";
 "report.realistic" = "Preço realista, estimado";
