@@ -1,12 +1,18 @@
-# Übergabe: Monatsrest (Projekt „haushaltsbuch“)
+# Übergabe: Quedo (Ordner Monatsrest, Projekt „haushaltsbuch“)
 
 Chat: „1 App-Programmierung › Haushaltsbuch“ (Konto 2, Startauftrag `koordination/start/haushaltsbuch.md` auf cznay1) · Zweig `claude/haushaltsbuch-leitbild` (von `claude/project-thread-hebc7k`)
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-haushaltsbuch · Entscheidungen: `koordination/entscheidungen/haushaltsbuch.md` (cznay1)
 Nachfolger ab 14.12.2026 ca. 22:00 Wien: „1 App-Programmierung › Haushaltsbuch (Teil 2)“ (session_017o49zBhgb4gWVDE2V2hH2h); Wecker „Wecker › Haushaltsbuch (Teil 2) (stündlich)“ (trig_01WbWgHLkHp28QXTj3E3w31m) zeigt auf ihn. Keinen weiteren anlegen.
 Nachfolger ab 15.12.2026 ca. 05:30 Wien: „1 App-Programmierung › Haushaltsbuch (Teil 4)“; (session_017o49zBh87TxVyp29K6LA1k); Wecker „Wecker › Haushaltsbuch (Teil 4) (stündlich)“ (trig_01JEL9EjKU7CogXLFTYbXHWn) zeigt auf ihn, Teil-3-Wecker gelöscht.
-Offen jetzt: Inhaber-Antwort App-Eintrag (dann TestFlight); danach Gerätetest-Fälle (große Schrift, offline) und Store-Bildschirmfotos.
+Besitzer ab 18.12.2026: Konto-1-Chat „1 App-Programmierung › Haushaltsbuch“ (kein Wecker, arbeitet durch).
+Offen jetzt (18.12.): nur der App-Eintrag bei Apple (Niels) → dann TestFlight starten (Befehl unten, Schritt 1). Früher offen: Inhaber-Antwort App-Eintrag (dann TestFlight); danach Gerätetest-Fälle (große Schrift, offline) und Store-Bildschirmfotos.
 
 ## Stand (neueste oben)
+- 18.12.2026 ca. 12:45 Wien (Konto 1): **Prüflauf 50254256485 grün** (18 Tests). Name **Quedo** (8 Sprachen; Ordner/Bundle bleiben Monatsrest), neues
+  App-Symbol C3 „Tagesbalken“ (Blindprüfung, `marke/`), **App-Sperre** (Face ID/Code) und **Beträge verbergen** (Auge auf Monat, Profil) aus der
+  Video-Auswertung (`Sources/Views/PrivacyLock.swift`, `Decimal.shown`), Store-Texte + Datenschutzseite ergänzt, **BEGRUENDUNG.md** und **VORSTELLUNG.md**.
+  Apple-Abfrage 50253369162: App-ID angelegt, App-Eintrag fehlt → TestFlight blockiert (FUER_NIELS_AM_ENDE.md, Frage haushaltsbuch-appstore-eintrag).
+  Bildschirmfotos-Lauf gestartet (Ergebnis docs/screenshots/Monatsrest-*.jpg).
 - 15.12.2026 ca. 08:00 Wien (Teil 4): **Prüflauf 49450605029 grün** (17 Tests inkl. Prüffälle, faire Bon-Grenze). Store-Texte 8 Sprachen gegengelesen (zweiter Prüfer, Knopfnamen wie in der App). Keine Inhaber-Antwort zum App-Eintrag.
 - 15.12.2026 ca. 06:30 Wien (Teil 4): **Entwurfs-Frage v3** (`fragen/haushaltsbuch-entwuerfe-v3.json`, Tagspur + je Bildschirm gewählt/2 andere, Bilder) und
   Projektseite (Besitzer Teil 4, Aufgaben 12/13 erledigt, Ergebnisse) auf cznay1. **Prüffälle als Logik-Tests** (7 neue: Rest 0, 12.846,90 €, Gehaltstag
