@@ -246,6 +246,7 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - PlanDuo (partnersuche) · com.nielspiter.verabredet · planduo · Deutsch
 - Calendula (zyklus) · com.nielspiter.zyklus · zyklus · Deutsch
 - Etapio: Einrichten mit KI (einrichten, Ordner Wohnidee; falls vergeben „Etapio – Raum planen“) · com.nielspiter.wohnidee · wohnidee · Deutsch
+- Lapio – Lauf & Rad privat (laufen, Ordner Hausrunde; falls vergeben „Lapio: Lauf & Rad“) · com.nielspiter.hausrunde · hausrunde · Deutsch
 
 ## speicher (FotoSaldo, Ordner Lichtung)
 - App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „FotoSaldo“ (falls vergeben „FotoSaldo – Fotos ausmisten“), Sprache Deutsch, Bundle-ID `com.nielspiter.lichtung`, SKU `lichtung` → „Erstellen“. Die App-ID ist schon angelegt (Apple einrichten, 18.12.). Danach lädt der Chat sofort hoch.
