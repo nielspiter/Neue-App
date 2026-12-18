@@ -159,6 +159,7 @@
 "note.entertainment" = "Aspekta dient der Unterhaltung und Selbstbeobachtung. Astrologie ist keine Wissenschaft und ersetzt keine Beratung.";
 "pattern.caveat" = "Zusammenhang, kein Beweis. Stimmung 1 = schwer, 5 = hell.";
 "pattern.finding" = "An %1$d Tagen mit %2$@ lag deine Stimmung bei %3$@ (sonst %4$@).";
+"pattern.locked" = "Dein Muster-Bericht über %d Tage ist fertig – mit Plus ansehen.";
 "pattern.none" = "Nach %d Tagen: kein Zusammenhang zwischen deinen Transiten und deiner Stimmung. Auch das ist ein ehrliches Ergebnis.";
 "pattern.wait" = "Noch %d Tage, dann zeigt dir der Abgleich erste Muster.";
 "paywall.b.chart" = "Geburtshoroskop";

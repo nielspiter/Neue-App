@@ -159,6 +159,7 @@
 "note.entertainment" = "Aspekta is for entertainment and self-reflection. Astrology is not a science and does not replace advice.";
 "pattern.caveat" = "Correlation, not proof. Mood 1 = heavy, 5 = bright.";
 "pattern.finding" = "On %1$d days with %2$@ your mood averaged %3$@ (otherwise %4$@).";
+"pattern.locked" = "Your pattern report for %d days is ready – view it with Plus.";
 "pattern.none" = "After %d days: no link between your transits and your mood. That's an honest result too.";
 "pattern.wait" = "%d more days and the check shows first patterns.";
 "paywall.b.chart" = "Birth chart";

@@ -268,4 +268,5 @@ T = {
 "sky.dir.sw": ("SW", "SW"),
 "sky.dir.w": ("W", "W"),
 "sky.dir.nw": ("NW", "NW"),
+"pattern.locked": ("Dein Muster-Bericht über %d Tage ist fertig – mit Plus ansehen.", "Your pattern report for %d days is ready – view it with Plus."),
 }

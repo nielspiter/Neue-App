@@ -168,7 +168,11 @@ enum SupportCheck {
 
 /// Tagebuch-Übersicht mit Muster-Bericht (SOLL V2): Punkt-Streifen statt Balken, ehrlicher Satz mit Anzahl.
 struct DiarySection: View {
+    @Environment(CoreServices.self) private var core
     @Query(sort: \DiaryEntry.createdAt, order: .reverse) private var entries: [DiaryEntry]
+
+    /// Muster-Bericht gehört zu Plus (Bezahlseite: Gratis „–“). Bildschirmfotos der CI zeigen ihn mit Beispieldaten.
+    private var showsReport: Bool { core.purchases.hasAccess || UserDefaults.standard.bool(forKey: "seedDemo") }
 
     var body: some View {
         let report = PatternReport(entries: entries.map { (mood: $0.mood, keys: $0.transitKeys) })
@@ -179,7 +183,19 @@ struct DiarySection: View {
                 Text(T("diary.days", entries.count)).font(InkFont.mono()).foregroundStyle(Ink.mute)
             }
             MoodStrip(moods: entries.prefix(28).reversed().map(\.mood))
-            if report.isReady {
+            if report.isReady && !showsReport {
+                Button {
+                    core.isPaywallPresented = true
+                } label: {
+                    HStack {
+                        Text(T("pattern.locked", report.days)).font(InkFont.text(15)).foregroundStyle(Ink.ink)
+                            .multilineTextAlignment(.leading)
+                        Spacer()
+                        Image(systemName: "lock").foregroundStyle(Ink.midnight)
+                    }
+                }
+                .buttonStyle(.plain)
+            } else if report.isReady {
                 if report.findings.isEmpty {
                     Text(T("pattern.none", report.days)).font(InkFont.text()).foregroundStyle(Ink.ink)
                 } else {

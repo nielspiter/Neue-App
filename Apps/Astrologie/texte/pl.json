@@ -267,5 +267,6 @@
  "sky.dir.s": "S",
  "sky.dir.sw": "SW",
  "sky.dir.w": "W",
- "sky.dir.nw": "NW"
+ "sky.dir.nw": "NW",
+ "pattern.locked": "Twój raport wzorców z %d dni jest gotowy – zobacz go w Plus."
 }

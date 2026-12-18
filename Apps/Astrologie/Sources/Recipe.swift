@@ -26,7 +26,7 @@ enum AppRecipe {
             onboardingOptions: .rows,
             onboardingCentered: true,
             entry: .planThenMain,
-            paywall: .timeline,
+            paywall: .comparison,   // Platz 1 s5-v3 (Tabelle Gratis/Plus), Alternative .timeline = s5-v4
             discovery: .rings,
             captureFrame: .none,
             roadmap: .timeline,
@@ -76,10 +76,10 @@ enum AppRecipe {
         subheadline: T("paywall.sub"),
         benefits: [
             PaywallBenefit(systemImage: "book.closed", text: T("paywall.b.diary"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "chart.dots.scatter", text: T("paywall.b.patterns"), freeValue: "✓", premiumValue: "✓"),
+            PaywallBenefit(systemImage: "chart.dots.scatter", text: T("paywall.b.patterns"), freeValue: "–", premiumValue: "✓"),
             PaywallBenefit(systemImage: "circle.circle", text: T("paywall.b.chart"), freeValue: "✓"),
             PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.sky"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "person.2", text: T("paywall.b.compare"), freeValue: "✓")
+            PaywallBenefit(systemImage: "person.2", text: T("paywall.b.compare"), freeValue: "2", premiumValue: "∞")
         ],
         symbol: "circle.circle"
     )

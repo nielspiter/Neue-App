@@ -159,6 +159,7 @@
 "note.entertainment" = "Aspekta is bedoeld voor ontspanning en zelfreflectie. Astrologie is geen wetenschap en vervangt geen advies.";
 "pattern.caveat" = "Verband, geen bewijs. Stemming 1 = zwaar, 5 = stralend.";
 "pattern.finding" = "Op %1$d dagen met %2$@ was je stemming gemiddeld %3$@ (anders %4$@).";
+"pattern.locked" = "Je patroonrapport over %d dagen is klaar – bekijk het met Plus.";
 "pattern.none" = "Na %d dagen: geen verband tussen je transits en je stemming. Ook dat is een eerlijk resultaat.";
 "pattern.wait" = "Nog %d dagen, dan laat de check de eerste patronen zien.";
 "paywall.b.chart" = "Geboortehoroscoop";

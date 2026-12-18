@@ -267,5 +267,6 @@
  "sky.dir.s": "S",
  "sky.dir.sw": "SO",
  "sky.dir.w": "O",
- "sky.dir.nw": "NO"
+ "sky.dir.nw": "NO",
+ "pattern.locked": "Tu informe de patrones de %d días está listo: míralo con Plus."
 }

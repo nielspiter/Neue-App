@@ -240,8 +240,11 @@ struct CompareSection: View {
     let myBirth: BirthData
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
+    @Environment(CoreServices.self) private var core
     @Query(sort: \Companion.createdAt) private var companions: [Companion]
     @State private var adding = false
+    /// Gratis: 2 Vergleiche (Bezahlseite, SOLL 2); mit Plus alle.
+    static let freeCompanions = 2
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -249,9 +252,14 @@ struct CompareSection: View {
                 Text(T("compare.title")).font(InkFont.title(20))
                 Spacer()
                 Button {
-                    adding = true
+                    if companions.count < Self.freeCompanions || core.purchases.hasAccess {
+                        adding = true
+                    } else {
+                        core.isPaywallPresented = true
+                    }
                 } label: {
                     Image(systemName: "plus").font(.system(size: 15, weight: .semibold))
+                        .frame(minWidth: 44, minHeight: 44)
                 }
                 .accessibilityLabel(T("compare.add"))
             }

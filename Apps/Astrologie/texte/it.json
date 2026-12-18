@@ -267,5 +267,6 @@
  "sky.dir.s": "S",
  "sky.dir.sw": "SO",
  "sky.dir.w": "O",
- "sky.dir.nw": "NO"
+ "sky.dir.nw": "NO",
+ "pattern.locked": "Il tuo report di %d giorni è pronto: guardalo con Plus."
 }

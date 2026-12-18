@@ -159,6 +159,7 @@
 "note.entertainment" = "A Aspekta serve para entretenimento e autoconhecimento. A astrologia não é uma ciência e não substitui aconselhamento.";
 "pattern.caveat" = "Correlação, não prova. Dia 1 = pesado, 5 = luminoso.";
 "pattern.finding" = "Em %1$d dias com %2$@, o seu estado de espírito foi em média %3$@ (nos outros, %4$@).";
+"pattern.locked" = "O seu relatório de padrões de %d dias está pronto – veja com o Plus.";
 "pattern.none" = "Após %d dias: nenhuma relação entre os seus trânsitos e o seu estado de espírito. Também é um resultado honesto.";
 "pattern.wait" = "Mais %d dias e a comparação mostra-lhe os primeiros padrões.";
 "paywall.b.chart" = "Mapa natal";

@@ -159,6 +159,7 @@
 "note.entertainment" = "Aspekta è pensata per l'intrattenimento e l'auto-osservazione. L'astrologia non è una scienza e non sostituisce alcuna consulenza.";
 "pattern.caveat" = "Correlazione, non prova. Umore della giornata: 1 = pesante, 5 = luminosa.";
 "pattern.finding" = "In %1$d giorni con %2$@ il tuo umore è stato in media %3$@ (altrimenti %4$@).";
+"pattern.locked" = "Il tuo report di %d giorni è pronto: guardalo con Plus.";
 "pattern.none" = "Dopo %d giorni: nessun legame tra i tuoi transiti e il tuo umore. Anche questo è un risultato onesto.";
 "pattern.wait" = "Ancora %d giorni e il confronto ti mostrerà i primi schemi.";
 "paywall.b.chart" = "Tema natale";

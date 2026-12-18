@@ -159,6 +159,7 @@
 "note.entertainment" = "Aspekta sirve para el entretenimiento y la autoobservación. La astrología no es una ciencia y no sustituye ningún asesoramiento.";
 "pattern.caveat" = "Correlación, no prueba. Ánimo 1 = pesado, 5 = luminoso.";
 "pattern.finding" = "En %1$d días con %2$@, tu ánimo fue de %3$@ de media (si no, %4$@).";
+"pattern.locked" = "Tu informe de patrones de %d días está listo: míralo con Plus.";
 "pattern.none" = "Tras %d días: ninguna relación entre tus tránsitos y tu estado de ánimo. También es un resultado honesto.";
 "pattern.wait" = "%d días más y la comparación te mostrará los primeros patrones.";
 "paywall.b.chart" = "Carta natal";

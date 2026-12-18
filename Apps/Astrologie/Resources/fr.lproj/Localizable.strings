@@ -159,6 +159,7 @@
 "note.entertainment" = "Aspekta sert au divertissement et à l'introspection. L'astrologie n'est pas une science et ne remplace aucun conseil professionnel.";
 "pattern.caveat" = "Corrélation, pas preuve. Humeur 1 = lourde, 5 = lumineuse.";
 "pattern.finding" = "Sur %1$d jours avec %2$@, ton humeur était en moyenne de %3$@ (sinon %4$@).";
+"pattern.locked" = "Ton bilan sur %d jours est prêt – à voir avec Plus.";
 "pattern.none" = "Après %d jours : aucun lien entre tes transits et ton humeur. C'est aussi un résultat honnête.";
 "pattern.wait" = "Encore %d jours, et la comparaison te montrera les premières tendances.";
 "paywall.b.chart" = "Thème natal";

@@ -159,6 +159,7 @@
 "note.entertainment" = "Aspekta służy rozrywce i obserwacji siebie. Astrologia nie jest nauką i nie zastępuje porady.";
 "pattern.caveat" = "Korelacja, nie dowód. Nastrój 1 = ciężki, 5 = jasny.";
 "pattern.finding" = "W %1$d dniach z układem %2$@ twój nastrój wynosił średnio %3$@ (w innych dniach %4$@).";
+"pattern.locked" = "Twój raport wzorców z %d dni jest gotowy – zobacz go w Plus.";
 "pattern.none" = "Po %d dniach: brak związku między twoimi tranzytami a nastrojem. To też uczciwy wynik.";
 "pattern.wait" = "Jeszcze %d dni, a porównanie pokaże pierwsze wzorce.";
 "paywall.b.chart" = "Horoskop urodzeniowy";
