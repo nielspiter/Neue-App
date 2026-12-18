@@ -204,7 +204,8 @@ struct WindCompass: View {
                 p.move(to: c)
                 p.addArc(center: c, radius: r, startAngle: start, endAngle: end, clockwise: false)
                 p.closeSubpath()
-                ctx.fill(p, with: .color(AppRecipe.color(fit == .unknown ? .good : fit).opacity(d == wind ? 0.9 : 0.28)))
+                // Blindtest R5: Sektoren zeigen immer die GUTEN Richtungen in Grün (Rot für „gut“ war missverständlich); passt der Wind, leuchtet sein Sektor.
+                ctx.fill(p, with: .color(AppRecipe.good.opacity(d == wind ? 0.9 : 0.28)))
             }
             ctx.stroke(ring, with: .color(AppRecipe.hairline), lineWidth: 1)
             // Nordstrich
