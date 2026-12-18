@@ -10,7 +10,7 @@ struct WortfangApp: App {
 
     init() {
         // Beispiel-Ergebnis für den Demo-Modus (ohne Proxy-Adresse) und für Bildschirmfotos.
-        let demo = Bundle.main.url(forResource: "DemoFang", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        let demo = DemoDaten.ergebnisURL.flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }
 

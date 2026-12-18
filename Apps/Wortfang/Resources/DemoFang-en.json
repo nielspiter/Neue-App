@@ -1,0 +1,81 @@
+{
+  "is_usable": true,
+  "kind": "objects",
+  "scene_title": "My kitchen",
+  "items": [
+    {
+      "lemma": "tazza",
+      "article": "la",
+      "plural": "le tazze",
+      "example": "La tazza è sul tavolo.",
+      "example_translation": "The cup is on the table.",
+      "translation": "the cup",
+      "confidence": "high",
+      "note": "",
+      "x": 0.24,
+      "y": 0.55
+    },
+    {
+      "lemma": "bollitore",
+      "article": "il",
+      "plural": "i bollitori",
+      "example": "Accendo il bollitore.",
+      "example_translation": "I switch on the kettle.",
+      "translation": "the kettle",
+      "confidence": "high",
+      "note": "",
+      "x": 0.62,
+      "y": 0.4
+    },
+    {
+      "lemma": "tagliere",
+      "article": "il",
+      "plural": "i taglieri",
+      "example": "Il pane è sul tagliere.",
+      "example_translation": "The bread is on the chopping board.",
+      "translation": "the chopping board",
+      "confidence": "high",
+      "note": "",
+      "x": 0.45,
+      "y": 0.72
+    },
+    {
+      "lemma": "barattolo",
+      "article": "il",
+      "plural": "i barattoli",
+      "example": "Il barattolo è pieno di caffè.",
+      "example_translation": "The jar is full of coffee.",
+      "translation": "the jar",
+      "confidence": "medium",
+      "note": "Could also be a glass",
+      "x": 0.8,
+      "y": 0.5
+    },
+    {
+      "lemma": "mestolo",
+      "article": "il",
+      "plural": "i mestoli",
+      "example": "Mi passi il mestolo?",
+      "example_translation": "Could you pass me the ladle?",
+      "translation": "the ladle",
+      "confidence": "low",
+      "note": "Only half in the picture",
+      "x": 0.15,
+      "y": 0.25
+    },
+    {
+      "lemma": "finestra",
+      "article": "la",
+      "plural": "le finestre",
+      "example": "Apro la finestra.",
+      "example_translation": "I open the window.",
+      "translation": "the window",
+      "confidence": "high",
+      "note": "",
+      "x": 0.78,
+      "y": 0.18
+    }
+  ],
+  "lines": [],
+  "tip": "Say the words out loud while cooking – that is how they stick."
+}

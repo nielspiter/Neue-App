@@ -1,0 +1,81 @@
+{
+  "is_usable": true,
+  "kind": "objects",
+  "scene_title": "Mijn keuken",
+  "items": [
+    {
+      "lemma": "tazza",
+      "article": "la",
+      "plural": "le tazze",
+      "example": "La tazza è sul tavolo.",
+      "example_translation": "Het kopje staat op tafel.",
+      "translation": "het kopje",
+      "confidence": "high",
+      "note": "",
+      "x": 0.24,
+      "y": 0.55
+    },
+    {
+      "lemma": "bollitore",
+      "article": "il",
+      "plural": "i bollitori",
+      "example": "Accendo il bollitore.",
+      "example_translation": "Ik zet de waterkoker aan.",
+      "translation": "de waterkoker",
+      "confidence": "high",
+      "note": "",
+      "x": 0.62,
+      "y": 0.4
+    },
+    {
+      "lemma": "tagliere",
+      "article": "il",
+      "plural": "i taglieri",
+      "example": "Il pane è sul tagliere.",
+      "example_translation": "Het brood ligt op de snijplank.",
+      "translation": "de snijplank",
+      "confidence": "high",
+      "note": "",
+      "x": 0.45,
+      "y": 0.72
+    },
+    {
+      "lemma": "barattolo",
+      "article": "il",
+      "plural": "i barattoli",
+      "example": "Il barattolo è pieno di caffè.",
+      "example_translation": "De pot zit vol koffie.",
+      "translation": "de pot",
+      "confidence": "medium",
+      "note": "Kan ook een glas zijn",
+      "x": 0.8,
+      "y": 0.5
+    },
+    {
+      "lemma": "mestolo",
+      "article": "il",
+      "plural": "i mestoli",
+      "example": "Mi passi il mestolo?",
+      "example_translation": "Geef je me de soeplepel?",
+      "translation": "de soeplepel",
+      "confidence": "low",
+      "note": "Maar half in beeld",
+      "x": 0.15,
+      "y": 0.25
+    },
+    {
+      "lemma": "finestra",
+      "article": "la",
+      "plural": "le finestre",
+      "example": "Apro la finestra.",
+      "example_translation": "Ik doe het raam open.",
+      "translation": "het raam",
+      "confidence": "high",
+      "note": "",
+      "x": 0.78,
+      "y": 0.18
+    }
+  ],
+  "lines": [],
+  "tip": "Zeg de woorden hardop tijdens het koken – zo blijven ze hangen."
+}

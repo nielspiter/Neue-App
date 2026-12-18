@@ -1,0 +1,81 @@
+{
+  "is_usable": true,
+  "kind": "objects",
+  "scene_title": "Ma cuisine",
+  "items": [
+    {
+      "lemma": "tazza",
+      "article": "la",
+      "plural": "le tazze",
+      "example": "La tazza è sul tavolo.",
+      "example_translation": "La tasse est sur la table.",
+      "translation": "la tasse",
+      "confidence": "high",
+      "note": "",
+      "x": 0.24,
+      "y": 0.55
+    },
+    {
+      "lemma": "bollitore",
+      "article": "il",
+      "plural": "i bollitori",
+      "example": "Accendo il bollitore.",
+      "example_translation": "J’allume la bouilloire.",
+      "translation": "la bouilloire",
+      "confidence": "high",
+      "note": "",
+      "x": 0.62,
+      "y": 0.4
+    },
+    {
+      "lemma": "tagliere",
+      "article": "il",
+      "plural": "i taglieri",
+      "example": "Il pane è sul tagliere.",
+      "example_translation": "Le pain est sur la planche à découper.",
+      "translation": "la planche à découper",
+      "confidence": "high",
+      "note": "",
+      "x": 0.45,
+      "y": 0.72
+    },
+    {
+      "lemma": "barattolo",
+      "article": "il",
+      "plural": "i barattoli",
+      "example": "Il barattolo è pieno di caffè.",
+      "example_translation": "Le bocal est plein de café.",
+      "translation": "le bocal",
+      "confidence": "medium",
+      "note": "Pourrait aussi être un verre",
+      "x": 0.8,
+      "y": 0.5
+    },
+    {
+      "lemma": "mestolo",
+      "article": "il",
+      "plural": "i mestoli",
+      "example": "Mi passi il mestolo?",
+      "example_translation": "Tu me passes la louche ?",
+      "translation": "la louche",
+      "confidence": "low",
+      "note": "À moitié dans l’image",
+      "x": 0.15,
+      "y": 0.25
+    },
+    {
+      "lemma": "finestra",
+      "article": "la",
+      "plural": "le finestre",
+      "example": "Apro la finestra.",
+      "example_translation": "J’ouvre la fenêtre.",
+      "translation": "la fenêtre",
+      "confidence": "high",
+      "note": "",
+      "x": 0.78,
+      "y": 0.18
+    }
+  ],
+  "lines": [],
+  "tip": "Dis les mots à voix haute en cuisinant – c’est comme ça qu’ils restent."
+}

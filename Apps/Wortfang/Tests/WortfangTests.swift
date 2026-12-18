@@ -29,6 +29,14 @@ final class WortfangTests: XCTestCase {
         XCTAssertEqual(result.items.count, 6)
         XCTAssertEqual(result.items.first?.display, "la tazza")
         XCTAssertTrue(result.items.contains { $0.trust == .low })
+        // Je Erklärsprache dasselbe Ergebnis, nur Übersetzungen und Szenenname übersetzt.
+        for code in ["en", "fr", "es", "pt", "nl", "pl"] {
+            let other = try XCTUnwrap(Bundle.main.url(forResource: "DemoFang-\(code)", withExtension: "json"), code)
+            let local = try JSONDecoder().decode(CaptureResult.self, from: Data(contentsOf: other))
+            XCTAssertEqual(local.items.map(\.lemma), result.items.map(\.lemma), code)
+            XCTAssertFalse(local.items.contains { $0.translation.isEmpty }, code)
+            XCTAssertNotEqual(local.sceneTitle, result.sceneTitle, code)
+        }
     }
 
     func testLenientDecodingAndReviewFlag() throws {

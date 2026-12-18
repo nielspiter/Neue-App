@@ -1,0 +1,81 @@
+{
+  "is_usable": true,
+  "kind": "objects",
+  "scene_title": "Moja kuchnia",
+  "items": [
+    {
+      "lemma": "tazza",
+      "article": "la",
+      "plural": "le tazze",
+      "example": "La tazza è sul tavolo.",
+      "example_translation": "Filiżanka stoi na stole.",
+      "translation": "filiżanka",
+      "confidence": "high",
+      "note": "",
+      "x": 0.24,
+      "y": 0.55
+    },
+    {
+      "lemma": "bollitore",
+      "article": "il",
+      "plural": "i bollitori",
+      "example": "Accendo il bollitore.",
+      "example_translation": "Włączam czajnik.",
+      "translation": "czajnik",
+      "confidence": "high",
+      "note": "",
+      "x": 0.62,
+      "y": 0.4
+    },
+    {
+      "lemma": "tagliere",
+      "article": "il",
+      "plural": "i taglieri",
+      "example": "Il pane è sul tagliere.",
+      "example_translation": "Chleb leży na desce do krojenia.",
+      "translation": "deska do krojenia",
+      "confidence": "high",
+      "note": "",
+      "x": 0.45,
+      "y": 0.72
+    },
+    {
+      "lemma": "barattolo",
+      "article": "il",
+      "plural": "i barattoli",
+      "example": "Il barattolo è pieno di caffè.",
+      "example_translation": "Słoik jest pełen kawy.",
+      "translation": "słoik",
+      "confidence": "medium",
+      "note": "To może być też szklanka",
+      "x": 0.8,
+      "y": 0.5
+    },
+    {
+      "lemma": "mestolo",
+      "article": "il",
+      "plural": "i mestoli",
+      "example": "Mi passi il mestolo?",
+      "example_translation": "Podasz mi chochlę?",
+      "translation": "chochla",
+      "confidence": "low",
+      "note": "Tylko w połowie na zdjęciu",
+      "x": 0.15,
+      "y": 0.25
+    },
+    {
+      "lemma": "finestra",
+      "article": "la",
+      "plural": "le finestre",
+      "example": "Apro la finestra.",
+      "example_translation": "Otwieram okno.",
+      "translation": "okno",
+      "confidence": "high",
+      "note": "",
+      "x": 0.78,
+      "y": 0.18
+    }
+  ],
+  "lines": [],
+  "tip": "Mów słowa na głos podczas gotowania – tak zostają w pamięci."
+}
