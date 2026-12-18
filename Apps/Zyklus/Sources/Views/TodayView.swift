@@ -6,7 +6,7 @@ import PhotoCore
 /// Zyklus-Bogen (Tag 24 von ca. 29, Periode/fruchtbar/Eisprung direkt beschriftet) und darunter eine Zeile
 /// („Periode in 6 Tagen · ca. 24. Dez.“) plus knapp Spanne und Dauer. Worauf die Schätzung beruht, steht hinter „Wie berechnet?“. Eintragen
 /// geht über genau einen Knopf „Eintragen“ unter dem Bogen (Blindtest v10: die Menüleiste hat keinen Mittelknopf mehr).
-/// Neben dem Titel steht klein die Ringelblume (Markenzeichen). „Periode hat begonnen“ ist nur um den
+/// Vor dem Datum steht klein die Ringelblume (Markenzeichen, Blindtest v11). „Periode hat begonnen“ ist nur um den
 /// erwarteten Beginn (±3 Tage) hervorgehoben, sonst eine ruhige Zeile. Alles geschätzt, nicht zur Verhütung.
 struct TodayView: View {
     @Environment(CoreServices.self) private var core
@@ -81,22 +81,23 @@ struct TodayView: View {
 
     /// Datum und Titel. Der Zyklustag steht nur noch einmal, groß im Bogen mit „Zyklustag“ darüber (Blindtest v7: vorher
     /// zusätzlich als Abzeichen oben rechts, im Dunkeln mit knappem Kontrast).
-    /// Rechts neben dem Titel klein die Ringelblume (Blindtest v10: kein eigenes Bildelement, Name ohne Bild).
+    /// Ringelblume als reines Markenzeichen, klein (16 pt) vor dem Datum statt 30 pt oben rechts (Blindtest v11: oben
+    /// rechts ist auf dem iPhone der Platz für Knöpfe, die Blüte las sich als Knopf ohne Funktion). Bewusst ohne Funktion:
+    /// „Über“ steht unter „Ich“, ein zweiter Weg dorthin brächte nichts Neues.
     private var header: some View {
-        HStack(alignment: .bottom, spacing: 12) {
-            titleBlock
-                .frame(maxWidth: .infinity, alignment: .leading)
-            CalendulaMark(size: 30)
-                .padding(.bottom, 8)
-        }
-        .padding(.top, PremiumMetrics.tight)
+        titleBlock
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, PremiumMetrics.tight)
     }
 
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(today.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.locale)))
-                .font(Typo.body)
-                .foregroundStyle(Palette.mute)
+            HStack(spacing: 6) {
+                CalendulaMark(size: 16)
+                Text(today.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.locale)))
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.mute)
+            }
             Text(T("tab.today"))
                 .font(Typo.title)
                 .foregroundStyle(Palette.ink)
@@ -150,10 +151,17 @@ struct TodayView: View {
                      todayLabel: T("arc.today"),
                      centerTop: T("arc.cycleDay"),
                      centerNumber: "\(arc.today)", centerBottom: T("arc.of", f.cycleLength),
-                     endCap: arc.endCap)
+                     endCap: arc.endCap, window: arc.window)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("arc.a11y", arc.today, f.cycleLength))
+                .accessibilityLabel(arcAccessibility(arc, f))
         }
+    }
+
+    /// „Zyklusbogen: Tag 24 von etwa 29, Spanne 23.–25. Dez.“ (die Spanne nur, wenn der Bogen sie gepunktet zeigt).
+    private func arcAccessibility(_ arc: ArcDays, _ f: Forecast) -> String {
+        var text = T("arc.a11y", arc.today, f.cycleLength)
+        if arc.window != nil, let w = NextPeriod.window(f) { text += ", " + T("today.window", DayRange.text(w)) }
+        return text
     }
 
     /// Kleine Zeile „Wie berechnet?“: klappt den Satz auf, worauf die Schätzung beruht.

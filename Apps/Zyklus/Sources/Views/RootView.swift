@@ -7,6 +7,8 @@ import PhotoCore
 /// Eintragen geht über den Knopf „Eintragen“ auf Heute und im Kalender (ein Tipp). Vorher: schwebende Pille mit rundem
 /// Knopf (glich Leichtraum), dann `quiet` mit eckigem orangem „+“ in der Mitte (glich GainPlate).
 /// `scanLabel`, `scanTitle` und `labelsAllTabs` wirken hier nicht und bleiben für einen Wechsel zurück stehen.
+/// Symbol für Heute: Sonne (`sun.max`, „der heutige Tag“) statt des gepunkteten Kreises, der wie ein Lade-Kreisel aussah
+/// (Blindtest v11). Nicht die Ringelblume: Sie steht schon klein vor dem Datum auf Heute.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -20,7 +22,7 @@ struct RootView: View {
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "today", title: T("tab.today"), systemImage: "circle.dotted") {
+                ShellTab(id: "today", title: T("tab.today"), systemImage: "sun.max") {
                     TodayView(onAdd: { entryDay = .now })
                 },
                 ShellTab(id: "calendar", title: T("tab.calendar"), systemImage: "calendar") {
