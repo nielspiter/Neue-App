@@ -256,6 +256,25 @@ final class WortfangTests: XCTestCase {
         XCTAssertEqual(picked.count, RundenPlan.minAufgaben - 2)
     }
 
+    func testArticleCheckFlagsClearMistakes() {
+        XCTAssertTrue(Artikelpruefung.passt(artikel: "la", lemma: "tazza", sprache: "it"))
+        XCTAssertTrue(Artikelpruefung.passt(artikel: "lo", lemma: "zucchero", sprache: "it"))
+        XCTAssertTrue(Artikelpruefung.passt(artikel: "l'", lemma: "orario", sprache: "it"))
+        XCTAssertFalse(Artikelpruefung.passt(artikel: "il", lemma: "orario", sprache: "it"), "Elision fehlt")
+        XCTAssertFalse(Artikelpruefung.passt(artikel: "il", lemma: "specchio", sprache: "it"), "lo vor s+Konsonant")
+        XCTAssertFalse(Artikelpruefung.passt(artikel: "lo", lemma: "tavolo", sprache: "it"))
+        XCTAssertTrue(Artikelpruefung.passt(artikel: "l'", lemma: "heure", sprache: "fr"))
+        XCTAssertFalse(Artikelpruefung.passt(artikel: "la", lemma: "addition", sprache: "fr"))
+        XCTAssertFalse(Artikelpruefung.passt(artikel: "der", lemma: "tisch", sprache: "de"), "Hauptwort groß")
+        XCTAssertFalse(Artikelpruefung.passt(artikel: "le", lemma: "mesa", sprache: "es"))
+        XCTAssertTrue(Artikelpruefung.passt(artikel: "het", lemma: "kopje", sprache: "nl"))
+        XCTAssertFalse(Artikelpruefung.passt(artikel: "ten", lemma: "stół", sprache: "pl"), "Polnisch ohne Artikel")
+        XCTAssertTrue(Artikelpruefung.passt(artikel: "", lemma: "stół", sprache: "pl"))
+        let falsch = CaughtWord(lemma: "orario", article: "il", plural: "gli orari", example: "", exampleTranslation: "",
+                                translation: "Fahrplan", confidence: "high", note: "")
+        XCTAssertTrue(falsch.card(language: "it", now: date(1)).needsReview, "Verdächtiger Artikel → bitte prüfen")
+    }
+
     func testTripModePrefersTripWords() {
         let now = date(10)
         let normal = (0..<6).map { card("n\($0)", due: date(5)) }

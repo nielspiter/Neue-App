@@ -588,3 +588,50 @@ enum Satzkacheln {
         antwort.map { $0.lowercased() } == loesung.map { $0.lowercased() }
     }
 }
+
+/// Feste Artikel-Prüfung für KI-Wörter (Hürde „KI-Wortqualität“, SOLL Abschnitt 4): erkennt nur eindeutige Fehler
+/// (Artikel, den es in der Sprache nicht gibt; it/fr Elision vor Vokal; it „lo“ vor s+Konsonant/z; de Hauptwort klein).
+/// Verdächtige Wörter landen als „bitte prüfen“ und kommen erst nach dem OK des Nutzers in die Runde.
+enum Artikelpruefung {
+    static let erlaubt: [String: Set<String>] = [
+        "de": ["der", "die", "das"],
+        "en": ["the", "a", "an"],
+        "fr": ["le", "la", "l'", "les"],
+        "es": ["el", "la", "los", "las"],
+        "it": ["il", "lo", "la", "l'", "i", "gli", "le"],
+        "pt": ["o", "a", "os", "as"],
+        "nl": ["de", "het"],
+        "pl": []
+    ]
+
+    static func passt(artikel rohArtikel: String, lemma rohLemma: String, sprache: String) -> Bool {
+        let artikel = rohArtikel.trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: "’", with: "'")
+        let lemma = rohLemma.trimmingCharacters(in: .whitespaces)
+        guard !lemma.isEmpty else { return false }
+        guard let liste = erlaubt[sprache] else { return true }
+        if artikel.isEmpty { return true }
+        if sprache == "pl" { return false }
+        guard liste.contains(artikel) else { return false }
+        let klein = lemma.lowercased().folding(options: .diacriticInsensitive, locale: nil)
+        let vokal = klein.first.map { "aeiou".contains($0) } ?? false
+        switch sprache {
+        case "de":
+            return lemma.first?.isUppercase ?? false
+        case "fr":
+            if vokal && (artikel == "le" || artikel == "la") { return false }
+            if artikel == "l'" && !vokal && !klein.hasPrefix("h") { return false }
+            return true
+        case "it":
+            if vokal && ["il", "lo", "la"].contains(artikel) { return false }
+            if artikel == "l'" && !vokal && !klein.hasPrefix("h") { return false }
+            let zweiter = klein.dropFirst().first
+            let sKonsonant = klein.hasPrefix("s") && zweiter.map { !"aeiou".contains($0) } == true
+            let loFall = sKonsonant || klein.hasPrefix("z") || klein.hasPrefix("gn") || klein.hasPrefix("ps") || klein.hasPrefix("x") || klein.hasPrefix("y")
+            if artikel == "il" && loFall { return false }
+            if artikel == "lo" && !loFall && !vokal { return false }
+            return true
+        default:
+            return true
+        }
+    }
+}

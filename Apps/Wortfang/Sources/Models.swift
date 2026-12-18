@@ -199,11 +199,12 @@ struct CaughtWord: Codable, Identifiable, Hashable {
     /// Unsicher erkannt und noch nicht geprüft: kommt erst nach dem OK des Nutzers in die Wiederholung.
     var brauchtPruefung: Bool { !geprueft && trust != .high }
 
-    /// Als Lernwort speichern: unsichere Wörter bleiben „bitte prüfen“, bis der Nutzer sie bestätigt oder ändert.
+    /// Als Lernwort speichern: unsichere Wörter (und solche mit verdächtigem Artikel) bleiben „bitte prüfen“, bis der Nutzer sie bestätigt oder ändert.
     func card(language: String, now: Date) -> WordCard {
         WordCard(language: language, lemma: lemma, article: article, plural: plural, example: example,
                  exampleTranslation: exampleTranslation, translation: translation, confidence: confidence,
-                 needsReview: brauchtPruefung, due: now, px: lage.map { Double($0.x) }, py: lage.map { Double($0.y) },
+                 needsReview: brauchtPruefung || (!geprueft && !Artikelpruefung.passt(artikel: article, lemma: lemma, sprache: language)),
+                 due: now, px: lage.map { Double($0.x) }, py: lage.map { Double($0.y) },
                  confirmed: geprueft ? true : nil)
     }
 }
