@@ -238,6 +238,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 
 ## Apple-Einträge (App Store Connect, je App einmal)
+- Fonotinta – Gespräche abschreiben · com.nielspiter.wortlaut · wortlaut · Deutsch (Projekt mitschrift)
 Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus eine einzige Klick-Anleitung.
 - Lucevia: Bibel & Lesepläne (bibel) · com.nielspiter.bibelglaube · bibelglaube · Deutsch
 - TintaTempo/Tintono (medizinwissen) · com.nielspiter.medizinwissen · medizinwissen · Deutsch
