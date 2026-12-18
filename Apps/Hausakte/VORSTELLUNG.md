@@ -32,7 +32,7 @@ CamScanner (47 Videos ausgewertet) erkennt weder Fristen noch sortiert er nach I
 | Preis | 15 Papiere gratis, dann 9,99 €/Jahr oder 19,99 € einmalig | ein Archiv öffnet man selten – Einmalkauf ist fair |
 
 ## Stand
-- Prüfläufe (Bau + Tests) über den Zweig `claude/scanner-lauf`; Bildschirmfotos in `fotos/`.
+- Prüfläufe (Bau + Tests) über den Zweig `claude/scanner-lauf`; Bildschirmfotos in `docs/screenshots/Hausakte-*.jpg` auf `claude/scanner-lauf`.
 - **TestFlight:** Testversion am 18.12.2026 hochgeladen (Lauf 50267148066, „Uploaded Hausakte“). Nach der Verarbeitung bei Apple erscheint sie in der TestFlight-App auf Ihrem iPhone.
 
 ## Was noch bei Ihnen liegt
