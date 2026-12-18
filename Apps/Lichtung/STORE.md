@@ -1,0 +1,85 @@
+# FotoSaldo: Store-Paket (Entwurf, Stand 18.12.2026)
+
+Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
+Grundlage: Name und Untertitel aus `marke/abstimmung-name.md` und `frage-name-lichtung-2` (Astra), Funktionen laut Bau vom 18.12.2026
+(CI grün, 34 Tests).
+
+## Regeln für diese Texte
+- Kein „Speicher frei machen“ als Versprechen, kein „beschleunigen“, „Virus“, „Akku“: Dateigröße ist nicht gleich freier Speicher.
+  Erlaubt: „zeigt, wie viele Megabyte du löschst“.
+- Datenschutz ehrlich: „FotoSaldo lädt deine Fotos nicht hoch“ (nicht „nichts verlässt das iPhone“ – iCloud-Fotos synchronisieren selbst).
+- Kein Konkurrent, keine fremde Marke, auch nicht in Stichwörtern (Richtlinie 2.3.7).
+- Preise nur wie in App Store Connect angelegt; in der Beschreibung keine Euro-Beträge.
+- Längen: Name und Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter ≤ 100 Zeichen.
+
+## Name, Untertitel, Werbetext (8 Sprachen)
+
+Name überall: **FotoSaldo** (9 Zeichen).
+
+| Sprache | Untertitel (≤ 30) | Werbetext (≤ 170) |
+| --- | --- | --- |
+| DE | Fotos ausmisten, Platz sparen | Abgelaufene Bordkarten, Tickets und Codes finden, je Serie das beste Foto behalten – mit Grund und echten Megabyte. Kein Wochenabo. |
+| EN | Declutter photos, save space | Find expired boarding passes, tickets and codes, keep the best shot of each series – with a reason and real megabytes. No weekly plan. |
+| FR | Trier ses photos, gagner place | Retrouvez cartes d'embarquement, billets et codes expirés, gardez la meilleure photo de chaque série – avec la raison et les vrais Mo. |
+| ES | Ordena fotos, ahorra espacio | Encuentra tarjetas de embarque, entradas y códigos caducados, conserva la mejor foto de cada serie, con motivo y megas reales. |
+| IT | Riordina foto, salva spazio | Trova carte d'imbarco, biglietti e codici scaduti, tieni la foto migliore di ogni serie, con il motivo e i veri megabyte. |
+| PT | Arrume fotos, poupe espaço | Encontre cartões de embarque, bilhetes e códigos expirados, guarde a melhor foto de cada série, com o motivo e os megabytes reais. |
+| NL | Foto's opruimen, ruimte sparen | Vind verlopen instapkaarten, tickets en codes, houd per serie de beste foto – met reden en echte megabytes. Geen weekabonnement. |
+| PL | Porządkuj zdjęcia, oszczędzaj | Znajdź nieaktualne karty pokładowe, bilety i kody, zachowaj najlepsze zdjęcie z serii – z powodem i prawdziwymi megabajtami. |
+
+Stichwörter DE (≤ 100): `speicher,aufräumen,duplikate,screenshots,ähnliche,fotos,löschen,bordkarte,serie,videos,mediathek`
+Stichwörter EN (≤ 100): `storage,cleaner,duplicate,screenshots,similar,photos,delete,boarding,pass,burst,videos,library`
+
+## Beschreibung DE
+
+FotoSaldo räumt deine Fotos auf – ehrlich und mit Begründung.
+
+**Abgelaufenes erkennen** – Bordkarten nach dem Flug, Konzertkarten nach dem Konzert, Abholcodes nach der Frist, Einmal-Codes: FotoSaldo
+liest das Datum im Bild direkt auf dem iPhone und sagt dir, warum etwas weg kann („Flug am 3.11. – vorbei“).
+
+**Das beste Foto behalten** – Bei Serien ähnlicher Fotos schlägt FotoSaldo das beste vor und zeigt den Grund: am schärfsten, Augen offen.
+Du entscheidest. „Alle behalten“ merkt sich die Serie.
+
+**Durchgang** – Einen Monat Foto für Foto durchgehen: nach links weg, nach rechts behalten. Gelöscht wird erst am Ende, gesammelt.
+
+**Echte Megabyte** – Jeder Vorschlag zeigt seine Größe. Nach dem Löschen kommt ein Auszug: was gelöscht wurde, was noch weg kann,
+und wie du Fotos 30 Tage lang zurückholst.
+
+**Große Videos** – Die größten zuerst, nichts vorausgewählt.
+
+**Ehrlich** – FotoSaldo lädt deine Fotos nicht hoch, braucht kein Konto und zeigt keine Angst-Warnungen. Gelöscht wird nur, was du
+bestätigst; iOS fragt noch einmal nach.
+
+**Gratis und Voll** – Durchsicht, Begründungen und Auszug sind immer gratis, dazu 150 gelöschte Bilder im Monat. FotoSaldo Voll
+(Jahr oder Monat) löscht ohne Grenze. Kein Wochenabo. Das Abo verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor
+Ablauf in den Einstellungen deines Apple-Kontos kündigst.
+
+## Description EN
+
+FotoSaldo tidies your photos – honestly, and with a reason for every suggestion.
+
+**Spot what has expired** – boarding passes after the flight, concert tickets after the show, pickup codes after the deadline, one-time
+codes: FotoSaldo reads the date in the image right on your iPhone and tells you why it can go ("Flight on 3 Nov – over").
+
+**Keep the best shot** – For series of similar photos, FotoSaldo suggests the best one and shows why: sharpest, eyes open. You decide.
+"Keep all" remembers the series.
+
+**Pass** – Go through one month photo by photo: left to delete, right to keep. Nothing is deleted until the end, all at once.
+
+**Real megabytes** – Every suggestion shows its size. After deleting you get a statement: what was deleted, what can still go, and how
+to restore photos for 30 days.
+
+**Large videos** – Biggest first, nothing preselected.
+
+**Honest** – FotoSaldo does not upload your photos, needs no account and shows no scare warnings. Only what you confirm is deleted;
+iOS asks once more.
+
+**Free and Full** – Browsing, reasons and statements are always free, plus 150 deleted photos per month. FotoSaldo Full (yearly or
+monthly) deletes without limit. No weekly plan. The subscription renews automatically unless cancelled at least 24 hours before it ends
+in your Apple account settings.
+
+## Bildschirmfotos (Reihenfolge im Store)
+3-start · 4-abgelaufen · 5-serie · 6-durchgang · 7-bilanz · 8-videos · 9-ich (aus `screenshots.txt`, Ablage `docs/screenshots/Lichtung-*.jpg`).
+
+## Datenblatt (App-Datenschutz bei Apple)
+„Keine Daten erfasst“. Fotozugriff nur auf dem Gerät; keine Analyse, kein Tracking, kein Konto. Kauf läuft über Apple.
