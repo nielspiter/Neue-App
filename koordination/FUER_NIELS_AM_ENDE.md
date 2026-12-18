@@ -121,3 +121,10 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Recht Ausweis-Kopien:** Die App weist darauf hin, Kopien nur für eigene Zwecke aufzubewahren. Empfehlung: so lassen; kurze anwaltliche Prüfung vor der Einreichung optional.
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/hausakte/privacy.html`, `support.html`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung der Store-Texte FR/ES/IT/PT/NL/PL empfohlen.
+## fotobearbeitung (Gradino, Ordner Lichtprobe)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Gradino“ (falls vergeben „Gradino: Foto richten“), Sprache Deutsch, Bundle-ID `com.nielspiter.lichtprobe`, SKU `gradino` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- **Preise anlegen** – Empfehlung (gilt als Annahme): `lichtprobe.voll.monthly` 3,99 €/Monat, `lichtprobe.voll.yearly` 24,99 €/Jahr, `lichtprobe.voll.lifetime` 49,99 € einmal; gratis 5 Befunde pro Woche, kein Wasserzeichen.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/lichtprobe/privacy.html`, `support.html`, Zweig claude/fotobearbeitung-leitbild).
+- **Markenprüfung „Gradino“** (DPMA/EUIPO/USPTO Kl. 9), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Gradino gebaut.
+- Store-Texte (8 Sprachen, `Apps/Lichtprobe/docs/store-texte.md`) vor dem Einreichen von Muttersprachlern gegenlesen lassen (Empfehlung).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
