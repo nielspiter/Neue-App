@@ -1,5 +1,13 @@
 # Übergabe Hausaufgaben-Hilfe (Rotstift) · Projekt-id „hausaufgaben“
 
+## Konto 1 (besitzer), Stand 2026-12-18 ca. 11:00 Wien – ohne Wecker, durchgehend (ENTSCHEIDUNGSWEG.md)
+- Kinderansicht nach Astra 2-b: „stimmt schon“ mit Haken je Aufgabe statt Sterne (Sterne als Schalter `-childStars YES`), Commit a7e97c52.
+- Übersetzungen von zweitem Modell gegengelesen: 30 Korrekturen (docs/uebersetzung-pruefung-2026-12-18.md), nl „Wiskunde“.
+- Recherche 68 Bewertungen + Rechtslage (docs/recherche-bewertungen-2026-12-18.md); Datenschutzseite auf Margino + Schwärzen.
+- BEGRUENDUNG.md + VORSTELLUNG.md fertig. App-Eintrag in App Store Connect besteht („Rotstift: Hausaufgaben prüfen“ → Umbenennung bei Niels).
+- Läufe: TestFlight 50254155323, Bildschirmfotos 50254185984 (Stand c46620d8; danach Fotos 4f/4g/4k neu für die Kinderansicht), CI 50254930840.
+- Offen für die nächste Fassung: Leitfrage mit Tipp vor der Lösung (Astra 2-b ganz, altersabhängig), nl „Lezing open“ umformulieren.
+
 ## Teil 2 (Konto 2), Stand 2026-12-15 ca. 02:30 Wien
 - Name festgelegt: **Margino** (Claude + Astra Runde 2 einig), in App und 8 Sprachen eingebaut (marke/abstimmung.md).
 - Design v2 abgestimmt (entwuerfe/abstimmung.md): Graphit + Marker einig; Ergebnis/Lernstand als Mischung mit Astras 2-a/3-a. Prüflauf 49438611182 GRÜN (Name, Zeichen, Notenschlüssel-Link, Strichliste mit Bezugsgröße; Kern-Tests grün).
