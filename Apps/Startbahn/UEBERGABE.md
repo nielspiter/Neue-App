@@ -2,7 +2,7 @@
 
 Startauftrag `koordination/start/flugtracker.md` (cznay1). Projekt-id `flugtracker`, Projektseite …PY2xeB2Wor974HWYvf41ii#p-flugtracker.
 Zweig `claude/flugtracker-leitbild` (von `claude/project-thread-hebc7k`), Commits `[skip ci]`. Entscheidungen: `koordination/entscheidungen/flugtracker.md`.
-Wecker „Wecker › Flug-Tracker (stündlich)“ legt die Steuerung an – keinen eigenen anlegen.
+Kein Wecker (auftraege.md 18.12. 09:00): Chat arbeitet durchgehend; bleibt er stehen, startet die Steuerung einen Nachfolger.
 
 ## Stand
 - Leitbild **Flighty** (`LEITBILD.md`, Suchauszüge 14.12.). Soll (`SOLL.md`) mit eigenem Nutzen **Fluggastrechte-Prüfer EU 261**, Logbuch, Umsteige-Zeitstreifen; „Kein KI-Look“.
@@ -66,6 +66,15 @@ Wecker „Wecker › Flug-Tracker (stündlich)“ legt die Steuerung an – kein
 ## Stand 15.12.2026 07:55 Wien (Teil 3, Wecker-Runde)
 - Astra weiter ohne Guthaben (mehrere Chats melden 429). Erster **Prüflauf** gestartet: `scripts/aktive_apps.txt` auf diesem Zweig = nur Startbahn
   (wie Kartenwert/JagdKarte; nicht in den Sammelzweig übernehmen), CI per workflow_dispatch, Lauf 49482924522.
+
+## Stand 18.12.2026 Wien (Konto 1, Besitzer; Auftrag ENTSCHEIDUNGSWEG.md: bis TestFlight durcharbeiten, kein Wecker)
+- Prüflauf 49937982434 (17.12.) scheiterte an 3 Baufehlern → behoben (PhotoCore-Import in `BoardingPassScanView`, Hilfsfunktion im `ConnectionStrip` als Closure).
+  Sammelzweig eingemischt. Neuer Prüflauf 50253390455 (workflow_dispatch; Mac-Warteschlange lang).
+- **Apple:** Lauf „Apple einrichten“ 50253428570: App-ID `com.nielspiter.avinota` angelegt; **App-Eintrag in App Store Connect fehlt** → TestFlight-Upload scheitert, bis Niels ihn anlegt (`koordination/FUER_NIELS_AM_ENDE.md`).
+- `BEGRUENDUNG.md` (je Bildschirm, Alternativen mit Bildern), `VORSTELLUNG.md`, Farb-Alternativen `entwuerfe/farben/` (`node …/farben/render.js`),
+  Start-Variante B im Code (`-startVariant board`), Detail-Foto (`-openNext YES`), `screenshots.txt` ergänzt.
+- Astra entfällt (Inhaber 17.12.): Rollfeld-Grün ist endgültig (Entscheidungsweg 18.12.).
+- Daten-/Hilfeseiten `docs/avinota/` liegen nur auf diesem Zweig; GitHub Pages zeigt sie erst nach Übernahme in den Sammelzweig.
 
 ## Nächste Schritte (in dieser Reihenfolge)
 1. Astra-Ergebnis `frage-design-flugtracker-3` abholen (sobald Guthaben), einarbeiten; Store-Texte FR–PL nach Astra korrigieren.
