@@ -8,11 +8,11 @@
   "aktualisiert": "2026-12-18",
   "von": "1 App-Programmierung › Börse (Konto 1)",
   "ampel": "gruen",
-  "fortschritt": 75,
-  "stand": "Alle Bildschirme nach Platz 1 gebaut, Prüflauf grün (50256107277, mit Beleg-Leser für Neobroker/AT/CH). App-Eintrag bei Apple ist da – Upload nach TestFlight läuft (50267276843). Begründung je Bildschirm und Vorstellung liegen bereit.",
+  "fortschritt": 90,
+  "stand": "Testversion ist bei Apple (TestFlight Build 248, 18.12.). Alle Bildschirme nach Platz 1, Prüflauf grün, Beleg-Leser für DE/AT/CH und Neobroker. Begründung je Bildschirm mit Alternativen und Vorstellung liegen bereit; Ersatz-Grundstile umschaltbar.",
   "stand_datum": "2026-12-18",
-  "naechstes": "TestFlight-Upload abwarten, Bildschirmfotos ablegen und in BEGRUENDUNG.md prüfen.",
-  "niels_muss": "Nichts Dringendes. Vor der Veröffentlichung: Abo-Preise anlegen, Rechts- und Markenprüfung (koordination/FUER_NIELS_AM_ENDE.md, Abschnitt boerse).",
+  "naechstes": "Bildschirmfotos ablegen (Lauf wartet auf Mac), danach Ihre Rückmeldung aus TestFlight einarbeiten.",
+  "niels_muss": "Testversion in der TestFlight-App ausprobieren (sobald Apple sie freigibt). Vor der Veröffentlichung: Abo-Preise anlegen, Rechts- und Markenprüfung (FUER_NIELS_AM_ENDE.md, Abschnitt boerse).",
   "aufgaben": [
     {
       "nr": 1,
@@ -255,9 +255,9 @@
       "nr": 24,
       "phase": "Test",
       "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "in_arbeit",
-      "datum": "",
-      "ergebnis": "TestFlight-Lauf 50267276843 gestartet (18.12.)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Build 248 hochgeladen (Lauf 50267276843)",
       "link": "",
       "stunden": 1
     },
@@ -434,20 +434,20 @@
     {
       "titel": "Leitbild und Soll fertig",
       "datum": "2026-12-15",
-      "status": "in_arbeit",
+      "status": "erledigt",
       "schaetzung": true
     },
     {
       "titel": "Entwürfe + Abstimmung mit Astra, Platz 1 gewählt",
       "datum": "2026-12-16",
-      "status": "offen",
+      "status": "erledigt",
       "schaetzung": true
     },
     {
       "titel": "Erste Testversion (TestFlight)",
-      "datum": "2026-12-20",
-      "status": "offen",
-      "schaetzung": true
+      "datum": "2026-12-18",
+      "status": "erledigt",
+      "schaetzung": false
     },
     {
       "titel": "Alle 8 Sprachen und App-Store-Texte",
