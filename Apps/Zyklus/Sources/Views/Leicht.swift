@@ -350,7 +350,7 @@ enum GroupTone {
 /// Rundes Auswahlfeld (Kapsel, mindestens 44 pt hoch). Gewählt: voll gefüllt im Ton der Gruppe mit Haken.
 /// `fills`: so breit wie möglich (zwei gleich breite Felder nebeneinander als Umschalter).
 /// `singleLine`: Umschalter mit genau einer Zeile und ohne Haken (beide Felder gleich hoch, Blindtest v7 „Mein Ziel“);
-/// zu lange Wörter werden leicht verkleinert statt umzubrechen.
+/// die Titel sind dafür kurz gehalten („Zyklus“, „Kinderwunsch“).
 struct ChoiceChip: View {
     let title: String
     let isOn: Bool
@@ -371,7 +371,8 @@ struct ChoiceChip: View {
                     Text(title)
                         .font(isOn ? Typo.bodyStrong : Typo.body)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        // Ohne minimumScaleFactor: damit blieb „Ich“ im Fotolauf 14 leer (Verdacht Layout-Schleife).
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text(title)
                         .font(isOn ? Typo.bodyStrong : Typo.body)
