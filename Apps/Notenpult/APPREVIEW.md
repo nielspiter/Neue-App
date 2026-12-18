@@ -1,11 +1,11 @@
-# Hinweis für Apples Prüfer (App Review Notes) · Notenpult
+# Hinweis für Apples Prüfer (App Review Notes) · NotaVolta (Ordner Notenpult)
 
 Wird beim Einreichen in App Store Connect unter „App-Prüfinformationen → Hinweise“ eingefügt (Englisch, weil Apple prüft).
-Stand 14.12.2026. Begründet den eigenen Nutzen (Regel 4.3) und die Zugriffe auf Kamera und Mikrofon.
+Stand 18.12.2026 (Name NotaVolta, Wochen-Fahrplan). Begründet den eigenen Nutzen (Regel 4.3) und die Zugriffe auf Kamera und Mikrofon.
 
 ## Text (Englisch, zum Einfügen)
 
-Notenpult is a practice companion for the sheet music people already have on their music stand: pieces from their
+NotaVolta is a practice companion for the sheet music people already have on their music stand: pieces from their
 lessons, orchestra, band or choir, for any instrument or voice. It is not a course and has no song library; it does not
 teach its own content and does not replicate apps like Simply Piano or Yousician. The niche is "practise your own
 sheet music, any instrument".
@@ -19,7 +19,7 @@ What it does:
   4 bpm faster up to the goal tempo; after two "Again" in a row it goes 4 bpm slower. This rule runs on the device.
 - Built-in metronome (generated click, accent on beat 1, tap tempo), chromatic tuner (pitch detection on the device,
   adjustable concert pitch), recording of a run-through for comparison, practice diary with teacher notes, and a plan
-  that spreads open sections over the days until a performance date.
+  to a performance date (weekly goal tempo per section plus a buffer week; day by day when less than two weeks remain).
 
 Permissions:
 - Camera: only to photograph sheet music.
@@ -31,10 +31,10 @@ launch. Tap "Practise bars 1–8", then "Clean" a few times and watch the tempo 
 and metronome open from the tool bar on the Stand tab. To try the photo analysis, photograph any printed sheet music
 (the round button in the middle of the tab bar). One analysis and one piece are free.
 
-Subscriptions (Notenpult Plus, yearly and monthly, 7-day free trial) unlock unlimited pieces, the performance plan and
+Subscriptions (NotaVolta Plus, yearly and monthly, 7-day free trial) unlock unlimited pieces, the performance plan and
 comparing earlier recordings. Metronome, tuner and diary are always free. No login is needed; sandbox accounts work.
 
 ## Deutsch (für den Inhaber)
-Notenpult ist kein Kurs wie Simply Piano, sondern hilft beim Üben der eigenen Noten, für jedes Instrument. Kamera nur fürs
+NotaVolta ist kein Kurs wie Simply Piano, sondern hilft beim Üben der eigenen Noten, für jedes Instrument. Kamera nur fürs
 Notenblatt; Mikrofon fürs Stimmgerät (bleibt auf dem Gerät) und für Aufnahmen, die nur auf Knopfdruck entstehen und das
 iPhone nie verlassen. Prüfweg: Beispielstück auf dem Pult, „Abschnitt üben“, ein paarmal „Sauber“ tippen.

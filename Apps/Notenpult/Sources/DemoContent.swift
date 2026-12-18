@@ -42,7 +42,7 @@ enum DemoContent {
                 HardSpot(bar: 36, kind: "chords", what: T("demo.h3.what"), howToPractice: T("demo.h3.how"))
             ],
             targetBpm: 120,
-            performanceDate: practiced ? day(12, now, calendar) : nil,
+            performanceDate: practiced ? day(41, now, calendar) : nil,
             firstStep: T("demo.first"),
             createdAt: day(practiced ? -9 : 0, now, calendar),
             isExample: true

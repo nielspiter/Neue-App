@@ -1,0 +1,302 @@
+# NotaVolta (Ordner Notenpult): App-Store-Texte in 8 Sprachen
+
+Stand 18.12.2026. Nichts davon ist eingereicht – eingereicht wird nur mit dem Ja des Inhabers (Messlatte, Freigaberegel).
+Längen automatisch geprüft (Name/Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter ≤ 100, Beschreibung ≤ 4000 Zeichen). Keine fremden App- oder Markennamen (Apple 2.3.7).
+Preise stehen absichtlich nicht im Text (werden in App Store Connect je Land angezeigt). Datenschutz wie im Datenblatt (`Sources/Recipe.swift`), nie pauschal „alles bleibt auf dem iPhone“.
+Prüfhinweis für Apple: `APPREVIEW.md`. Bildschirmfotos: `docs/screenshots/Notenpult-*.jpg` (Deutsch), weitere Sprachen über `screenshots.txt` mit `-app.language`.
+
+## Deutsch (de)
+
+**Name (28):** NotaVolta: Eigene Noten üben
+
+**Untertitel (29):** Notenblatt rein, Übeplan raus
+
+**Werbetext (153):** Fotografiere die Noten auf deinem Pult. NotaVolta teilt das Stück in Abschnitte, schlägt ein Starttempo vor und führt dich Stufe für Stufe zum Zieltempo.
+
+**Stichwörter (98):** üben,noten,notenblatt,metronom,stimmgerät,übeplan,klavier,geige,gitarre,flöte,vorspiel,musikschule
+
+**Beschreibung (1637):**
+
+NotaVolta hilft beim Üben der Stücke, die du wirklich spielst – aus dem Unterricht, dem Orchester, dem Chor oder der Blaskapelle. Für jedes Instrument und für Gesang.
+
+NOTEN FOTOGRAFIEREN
+Bis zu vier Seiten. NotaVolta erkennt Tonart, Taktart, Tempo-Angabe und Zahl der Takte, markiert vermutlich schwere Stellen und schlägt Abschnitte vor (z. B. Takte 1–8, 9–16). Geschätztes steht als geschätzt da – du kannst alles korrigieren.
+
+DIE TEMPO-TREPPE
+Jeder Abschnitt beginnt langsam. Sauber gespielt: 4 Schläge schneller. Zweimal daneben: eine Stufe zurück. Erst im Zieltempo gilt ein Abschnitt als sauber.
+
+ÜBEN MIT DEN EIGENEN NOTEN
+Der Ausschnitt deines Notenfotos, darüber das Tempo, Metronom eingebaut. Nach jedem Durchgang sagst du ehrlich „sauber“ oder „nochmal“.
+
+FAHRPLAN BIS ZUM VORSPIEL (Plus)
+Datum eintragen – NotaVolta plant Woche für Woche das Ziel-Tempo jedes Abschnitts und lässt eine Woche Puffer zum Durchspielen.
+
+METRONOM, STIMMGERÄT, TAGEBUCH – GRATIS
+Metronom mit Tap-Tempo, Stimmgerät mit einstellbarem Kammerton, Tagebuch mit Minuten, Tempo und der Notiz aus dem Unterricht.
+
+EHRLICH
+Gratis: ein eigenes Stück, Metronom, Stimmgerät, Tagebuch. Plus (Monat oder Jahr, 7 Tage kostenlos testen): unbegrenzt Stücke, Fahrplan, Aufnahmen vergleichen. Kein Konto nötig.
+
+DATENSCHUTZ
+Zur Auswertung gehen nur die Notenfotos (und, falls angegeben, Instrument und Niveau) über unseren Vermittler an einen KI-Dienst; gespeichert wird dort nichts. Tagebuch, Aufnahmen, Stimmgerät und Metronom bleiben auf deinem iPhone.
+
+8 Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch.
+
+## Englisch (en)
+
+**Name (30):** NotaVolta: Practise Your Music
+
+**Untertitel (29):** Your sheet music, a real plan
+
+**Werbetext (148):** Photograph the music on your stand. NotaVolta splits the piece into sections, suggests a starting tempo and takes you step by step up to goal tempo.
+
+**Stichwörter (96):** practice,sheet music,metronome,tuner,piano,violin,guitar,flute,recital,music lessons,tempo,choir
+
+**Beschreibung (1459):**
+
+NotaVolta helps you practise the pieces you actually play – from your lessons, orchestra, choir or band. For any instrument and for voice.
+
+PHOTOGRAPH YOUR MUSIC
+Up to four pages. NotaVolta reads key, time signature, tempo marking and number of bars, marks likely tricky spots and suggests sections (e.g. bars 1–8, 9–16). Estimates are labelled as estimates – you can correct everything.
+
+THE TEMPO LADDER
+Every section starts slowly. Played clean: 4 bpm faster. Missed twice: one step back. A section only counts as clean at goal tempo.
+
+PRACTISE FROM YOUR OWN PAGE
+The crop of your photo, the tempo above it, metronome built in. After each run you say honestly "clean" or "again".
+
+PLAN TO THE PERFORMANCE (Plus)
+Enter a date – NotaVolta sets a goal tempo for each section week by week and keeps a buffer week for full run-throughs.
+
+METRONOME, TUNER, DIARY – FREE
+Metronome with tap tempo, tuner with adjustable concert pitch, diary with minutes, tempo and your teacher's note.
+
+HONEST
+Free: one piece of your own, metronome, tuner, diary. Plus (monthly or yearly, 7-day free trial): unlimited pieces, performance plan, compare recordings. No account needed.
+
+PRIVACY
+Only the photos of your music (and, if given, instrument and level) go through our relay to an AI service for analysis; nothing is stored there. Diary, recordings, tuner and metronome stay on your iPhone.
+
+8 languages: English, German, French, Spanish, Italian, Portuguese, Dutch, Polish.
+
+## Französisch (fr)
+
+**Name (26):** NotaVolta : vos partitions
+
+**Untertitel (29):** Votre partition, un vrai plan
+
+**Werbetext (160):** Photographiez la partition sur votre pupitre. NotaVolta découpe le morceau en sections, propose un tempo de départ et vous mène palier par palier au tempo visé.
+
+**Stichwörter (93):** partition,travail,métronome,accordeur,piano,violon,guitare,flûte,audition,conservatoire,tempo
+
+**Beschreibung (1648):**
+
+NotaVolta vous aide à travailler les morceaux que vous jouez vraiment – du cours, de l’orchestre, de la chorale ou de l’harmonie. Pour tout instrument et pour la voix.
+
+PHOTOGRAPHIER LA PARTITION
+Jusqu’à quatre pages. NotaVolta lit la tonalité, la mesure, l’indication de tempo et le nombre de mesures, signale les passages probablement difficiles et propose des sections (mesures 1–8, 9–16…). Les estimations sont indiquées comme telles – tout est corrigeable.
+
+L’ESCALIER DU TEMPO
+Chaque section commence lentement. Propre : 4 battements plus vite. Deux fois raté : un palier en arrière. Une section n’est « propre » qu’au tempo visé.
+
+TRAVAILLER SUR VOTRE PAGE
+L’extrait de votre photo, le tempo au-dessus, métronome intégré. Après chaque passage, vous dites honnêtement « propre » ou « encore ».
+
+PLAN JUSQU’À L’AUDITION (Plus)
+Saisissez une date – NotaVolta fixe semaine après semaine un tempo cible par section et garde une semaine de marge pour tout jouer.
+
+MÉTRONOME, ACCORDEUR, JOURNAL – GRATUITS
+Métronome avec tap tempo, accordeur avec diapason réglable, journal avec minutes, tempo et note du professeur.
+
+HONNÊTE
+Gratuit : un morceau personnel, métronome, accordeur, journal. Plus (mois ou année, 7 jours d’essai gratuit) : morceaux illimités, plan d’audition, comparer les enregistrements. Sans compte.
+
+CONFIDENTIALITÉ
+Seules les photos de la partition (et, si indiqués, instrument et niveau) passent par notre relais vers un service d’IA ; rien n’y est conservé. Journal, enregistrements, accordeur et métronome restent sur votre iPhone.
+
+8 langues : français, allemand, anglais, espagnol, italien, portugais, néerlandais, polonais.
+
+## Spanisch (es)
+
+**Name (25):** NotaVolta: tus partituras
+
+**Untertitel (26):** Tu partitura, un plan real
+
+**Werbetext (148):** Fotografía la partitura de tu atril. NotaVolta divide la obra en secciones, propone un tempo inicial y te lleva escalón a escalón al tempo objetivo.
+
+**Stichwörter (95):** partitura,practicar,metrónomo,afinador,piano,violín,guitarra,flauta,audición,conservatorio,coro
+
+**Beschreibung (1535):**
+
+NotaVolta te ayuda a practicar las obras que de verdad tocas: de clase, de la orquesta, del coro o de la banda. Para cualquier instrumento y para la voz.
+
+FOTOGRAFÍA LA PARTITURA
+Hasta cuatro páginas. NotaVolta lee tonalidad, compás, indicación de tempo y número de compases, marca pasajes probablemente difíciles y propone secciones (compases 1–8, 9–16…). Lo estimado aparece como estimado: puedes corregirlo todo.
+
+LA ESCALERA DE TEMPO
+Cada sección empieza despacio. Limpia: 4 pulsos más rápido. Dos fallos seguidos: un escalón atrás. Solo cuenta como limpia al tempo objetivo.
+
+PRACTICA CON TU PROPIA PÁGINA
+El recorte de tu foto, el tempo encima, metrónomo incluido. Tras cada pasada dices con honestidad «limpio» u «otra vez».
+
+PLAN HASTA LA AUDICIÓN (Plus)
+Indica una fecha: NotaVolta fija semana a semana un tempo objetivo por sección y deja una semana de margen para tocar todo seguido.
+
+METRÓNOMO, AFINADOR, DIARIO: GRATIS
+Metrónomo con tap tempo, afinador con diapasón ajustable, diario con minutos, tempo y la nota del profesor.
+
+HONESTO
+Gratis: una obra propia, metrónomo, afinador, diario. Plus (mensual o anual, 7 días de prueba gratis): obras ilimitadas, plan de audición, comparar grabaciones. Sin cuenta.
+
+PRIVACIDAD
+Solo las fotos de la partitura (y, si las indicas, instrumento y nivel) pasan por nuestro intermediario a un servicio de IA; allí no se guarda nada. Diario, grabaciones, afinador y metrónomo se quedan en tu iPhone.
+
+8 idiomas: español, alemán, inglés, francés, italiano, portugués, neerlandés, polaco.
+
+## Italienisch (it)
+
+**Name (26):** NotaVolta: i tuoi spartiti
+
+**Untertitel (30):** Il tuo spartito, un vero piano
+
+**Werbetext (151):** Fotografa lo spartito sul leggio. NotaVolta divide il brano in sezioni, propone un tempo di partenza e ti porta gradino per gradino al tempo obiettivo.
+
+**Stichwörter (92):** spartito,studiare,metronomo,accordatore,pianoforte,violino,chitarra,flauto,saggio,coro,tempo
+
+**Beschreibung (1567):**
+
+NotaVolta ti aiuta a studiare i brani che suoni davvero: dalla lezione, dall’orchestra, dal coro o dalla banda. Per ogni strumento e per la voce.
+
+FOTOGRAFA LO SPARTITO
+Fino a quattro pagine. NotaVolta legge tonalità, tempo in chiave, indicazione di tempo e numero di battute, segnala i passaggi probabilmente difficili e propone sezioni (battute 1–8, 9–16…). Le stime sono indicate come stime: puoi correggere tutto.
+
+LA SCALA DEL TEMPO
+Ogni sezione parte piano. Pulita: 4 battiti più veloce. Due errori di fila: un gradino indietro. Una sezione è pulita solo al tempo obiettivo.
+
+STUDIA SULLA TUA PAGINA
+Il ritaglio della tua foto, il tempo sopra, metronomo incluso. Dopo ogni passaggio dici onestamente «pulito» o «ancora».
+
+PIANO FINO AL SAGGIO (Plus)
+Inserisci una data: NotaVolta fissa settimana per settimana un tempo obiettivo per sezione e lascia una settimana di margine per suonare tutto.
+
+METRONOMO, ACCORDATORE, DIARIO: GRATIS
+Metronomo con tap tempo, accordatore con diapason regolabile, diario con minuti, tempo e nota dell’insegnante.
+
+ONESTO
+Gratis: un brano tuo, metronomo, accordatore, diario. Plus (mensile o annuale, 7 giorni di prova gratuita): brani illimitati, piano del saggio, confronto delle registrazioni. Nessun account.
+
+PRIVACY
+Solo le foto dello spartito (e, se indicati, strumento e livello) passano dal nostro intermediario a un servizio di IA; lì non viene salvato nulla. Diario, registrazioni, accordatore e metronomo restano sul tuo iPhone.
+
+8 lingue: italiano, tedesco, inglese, francese, spagnolo, portoghese, olandese, polacco.
+
+## Portugiesisch (pt)
+
+**Name (26):** NotaVolta: suas partituras
+
+**Untertitel (28):** Sua partitura, um plano real
+
+**Werbetext (145):** Fotografe a partitura na estante. O NotaVolta divide a peça em seções, sugere um andamento inicial e leva você degrau a degrau ao andamento-alvo.
+
+**Stichwörter (91):** partitura,estudar,metrônomo,afinador,piano,violino,violão,flauta,recital,conservatório,coro
+
+**Beschreibung (1521):**
+
+O NotaVolta ajuda você a estudar as peças que realmente toca: da aula, da orquestra, do coro ou da banda. Para qualquer instrumento e para a voz.
+
+FOTOGRAFE A PARTITURA
+Até quatro páginas. O NotaVolta lê tonalidade, compasso, indicação de andamento e número de compassos, marca trechos provavelmente difíceis e sugere seções (compassos 1–8, 9–16…). O que é estimado aparece como estimado: você pode corrigir tudo.
+
+A ESCADA DE ANDAMENTO
+Cada seção começa devagar. Limpo: 4 batidas mais rápido. Dois erros seguidos: um degrau atrás. Só conta como limpo no andamento-alvo.
+
+ESTUDE NA SUA PRÓPRIA PÁGINA
+O recorte da sua foto, o andamento em cima, metrônomo incluído. Depois de cada passada, você diz com honestidade «limpo» ou «de novo».
+
+PLANO ATÉ O RECITAL (Plus)
+Informe uma data: o NotaVolta define semana a semana um andamento-alvo por seção e deixa uma semana de folga para tocar tudo.
+
+METRÔNOMO, AFINADOR, DIÁRIO: GRÁTIS
+Metrônomo com tap tempo, afinador com lá de referência ajustável, diário com minutos, andamento e a nota do professor.
+
+HONESTO
+Grátis: uma peça sua, metrônomo, afinador, diário. Plus (mensal ou anual, 7 dias de teste grátis): peças ilimitadas, plano do recital, comparar gravações. Sem conta.
+
+PRIVACIDADE
+Só as fotos da partitura (e, se informados, instrumento e nível) passam pelo nosso intermediário para um serviço de IA; nada é guardado lá. Diário, gravações, afinador e metrônomo ficam no seu iPhone.
+
+8 idiomas: português, alemão, inglês, francês, espanhol, italiano, holandês, polonês.
+
+## Niederländisch (nl)
+
+**Name (27):** NotaVolta: eigen bladmuziek
+
+**Untertitel (30):** Jouw bladmuziek, een echt plan
+
+**Werbetext (155):** Fotografeer de bladmuziek op je lessenaar. NotaVolta deelt het stuk in stukken, stelt een starttempo voor en brengt je trede voor trede naar het doeltempo.
+
+**Stichwörter (95):** bladmuziek,oefenen,metronoom,stemapparaat,piano,viool,gitaar,fluit,voorspelen,muziekschool,koor
+
+**Beschreibung (1507):**
+
+NotaVolta helpt je de stukken te oefenen die je echt speelt – uit de les, het orkest, het koor of de fanfare. Voor elk instrument en voor zang.
+
+BLADMUZIEK FOTOGRAFEREN
+Tot vier pagina’s. NotaVolta leest toonsoort, maatsoort, tempoaanduiding en aantal maten, markeert waarschijnlijk lastige plekken en stelt delen voor (maten 1–8, 9–16…). Schattingen staan er als schatting – je kunt alles aanpassen.
+
+DE TEMPOTRAP
+Elk deel begint langzaam. Schoon gespeeld: 4 tellen sneller. Twee keer mis: één trede terug. Pas op doeltempo telt een deel als schoon.
+
+OEFENEN OP JE EIGEN BLAD
+Het uitsnede van je foto, het tempo erboven, metronoom ingebouwd. Na elke keer zeg je eerlijk „schoon” of „nog eens”.
+
+PLAN TOT HET VOORSPELEN (Plus)
+Vul een datum in – NotaVolta zet week na week een doeltempo per deel en houdt een bufferweek om alles door te spelen.
+
+METRONOOM, STEMAPPARAAT, DAGBOEK – GRATIS
+Metronoom met tap-tempo, stemapparaat met instelbare stemtoon, dagboek met minuten, tempo en de notitie van je docent.
+
+EERLIJK
+Gratis: één eigen stuk, metronoom, stemapparaat, dagboek. Plus (maand of jaar, 7 dagen gratis proberen): onbeperkt stukken, voorspeelplan, opnames vergelijken. Geen account nodig.
+
+PRIVACY
+Alleen de foto’s van je bladmuziek (en, als je ze opgeeft, instrument en niveau) gaan via onze doorgeefdienst naar een AI-dienst; daar wordt niets bewaard. Dagboek, opnames, stemapparaat en metronoom blijven op je iPhone.
+
+8 talen: Nederlands, Duits, Engels, Frans, Spaans, Italiaans, Portugees, Pools.
+
+## Polnisch (pl)
+
+**Name (28):** NotaVolta: ćwicz własne nuty
+
+**Untertitel (26):** Twoje nuty, prawdziwy plan
+
+**Werbetext (144):** Zrób zdjęcie nut z pulpitu. NotaVolta dzieli utwór na fragmenty, proponuje tempo startowe i prowadzi cię stopień po stopniu do tempa docelowego.
+
+**Stichwörter (92):** nuty,ćwiczenie,metronom,stroik,pianino,skrzypce,gitara,flet,popis,szkoła muzyczna,tempo,chór
+
+**Beschreibung (1499):**
+
+NotaVolta pomaga ćwiczyć utwory, które naprawdę grasz – z lekcji, orkiestry, chóru czy orkiestry dętej. Na każdy instrument i na głos.
+
+SFOTOGRAFUJ NUTY
+Do czterech stron. NotaVolta odczytuje tonację, metrum, oznaczenie tempa i liczbę taktów, zaznacza prawdopodobnie trudne miejsca i proponuje fragmenty (takty 1–8, 9–16…). Szacunki są oznaczone jako szacunki – wszystko możesz poprawić.
+
+SCHODY TEMPA
+Każdy fragment zaczyna się powoli. Czysto: 4 uderzenia szybciej. Dwa razy źle: stopień w dół. Fragment jest czysty dopiero w tempie docelowym.
+
+ĆWICZ ZE SWOJEJ STRONY
+Wycinek twojego zdjęcia, nad nim tempo, wbudowany metronom. Po każdym przejściu uczciwie mówisz „czysto” albo „jeszcze raz”.
+
+PLAN DO POPISU (Plus)
+Wpisz datę – NotaVolta wyznacza tydzień po tygodniu tempo docelowe dla każdego fragmentu i zostawia tydzień zapasu na granie całości.
+
+METRONOM, STROIK, DZIENNIK – ZA DARMO
+Metronom z tap tempo, stroik z regulowanym dźwiękiem a, dziennik z minutami, tempem i notatką nauczyciela.
+
+UCZCIWIE
+Za darmo: jeden własny utwór, metronom, stroik, dziennik. Plus (miesięcznie lub rocznie, 7 dni za darmo): bez limitu utworów, plan do popisu, porównywanie nagrań. Bez konta.
+
+PRYWATNOŚĆ
+Do analizy trafiają tylko zdjęcia nut (i, jeśli podasz, instrument i poziom) – przez nasz pośrednik do usługi AI; nic tam nie jest zapisywane. Dziennik, nagrania, stroik i metronom zostają na twoim iPhonie.
+
+8 języków: polski, niemiecki, angielski, francuski, hiszpański, włoski, portugalski, niderlandzki.

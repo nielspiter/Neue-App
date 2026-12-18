@@ -10,11 +10,15 @@
 6b-stimmgeraet -shotStage 2 -seedDemo YES -shotOpen tuner
 7-stuecke -shotStage 2 -seedDemo YES -startTab pieces
 8-tagebuch -shotStage 2 -seedDemo YES -startTab diary
-8b-fortschritt -shotStage 2 -seedDemo YES -startTab diary -shotDiary progress
+8b-fortschritt -shotStage 2 -seedDemo YES -startTab diary -shotDiary progress -core.devUnlock YES
 9-profil -shotStage 2 -seedDemo YES -startTab profile
+9b-sprache -shotStage 2 -seedDemo YES -startTab profile -shotOpen language
 10-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 11-pult-franzoesisch -shotStage 2 -seedDemo YES -app.language fr
 11b-pult-polnisch -shotStage 2 -seedDemo YES -app.language pl
 12-pult-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+14-alt-volta-pult -shotStage 2 -seedDemo YES -stil volta
+14b-alt-volta-fortschritt -shotStage 2 -seedDemo YES -startTab diary -shotDiary progress -core.devUnlock YES -stil volta
+15-alt-fahrplan-tage -shotStage 2 -seedDemo YES -startTab diary -shotDiary progress -core.devUnlock YES -plan days
 dark
 13-pult-dunkel -shotStage 2 -seedDemo YES
