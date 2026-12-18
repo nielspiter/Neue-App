@@ -65,7 +65,7 @@ enum AppRecipe {
             headline: T("paywall.headline"),
             subheadline: T("paywall.sub"),
             benefits: [
-                PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.pages"), freeValue: "\(freePages)×", premiumValue: "∞"),
+                PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.pages"), freeValue: "\(freePages)×", premiumValue: "300"),
                 PaywallBenefit(systemImage: "text.alignleft", text: T("paywall.b.lines"), freeValue: "✓"),
                 PaywallBenefit(systemImage: "questionmark.square.dashed", text: T("paywall.b.words"), freeValue: "✓"),
                 PaywallBenefit(systemImage: "person.text.rectangle", text: T("paywall.b.people"), freeValue: "✓"),

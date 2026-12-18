@@ -4,7 +4,7 @@ import PhotoCore
 import StoreKit
 
 /// „Ich“ (Platz 1, Entwurf 7-2): Formblatt mit Beschriftungsspalte (bei großer Schrift oder langen Wörtern untereinander),
-/// Zielsprache, Sprache der App, Seiten & Abo mit offenen Preisen, Ihre Daten.
+/// Zielsprache, Sprache der App, Seiten & Abo (Preise nur auf der Bezahlseite, Hinweis „kein Wochenabo“ bleibt), Ihre Daten.
 struct MeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
@@ -61,7 +61,8 @@ struct MeView: View {
                     Rectangle().fill(Ink.rule).frame(height: 1)
                 }
                 .padding(.horizontal, 18)
-                .padding(.vertical, 10)
+                .padding(.top, 10)
+                .padding(.bottom, StyleMetrics.floatingClearance)
             }
             .deskBackground()
             .toolbar(.hidden, for: .navigationBar)
@@ -129,9 +130,6 @@ struct MeView: View {
                     Text(T("me.pages.pack", core.gate.paidScansLeft)).font(Typo.small).foregroundStyle(Ink.text)
                 }
             }
-            priceRow(T("me.price.month"), core.purchases.monthly?.displayPrice ?? sample(6.99))
-            priceRow(T("me.price.year"), core.purchases.yearly?.displayPrice ?? sample(39.99))
-            priceRow(T("me.price.pack"), core.purchases.pack?.displayPrice ?? sample(9.99))
             Text(T("me.price.honest")).font(Typo.small).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
             if !core.purchases.hasAccess {
                 Button(T("me.offers")) { core.isPaywallPresented = true }
@@ -141,18 +139,6 @@ struct MeView: View {
     }
 
     private var used: Int { max(0, AppRecipe.freePages - core.gate.freeScansLeft) }
-
-    private func sample(_ value: Double) -> String {
-        value.formatted(.currency(code: "EUR").locale(AppLang.locale))
-    }
-
-    private func priceRow(_ label: String, _ price: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(label).font(Typo.body).foregroundStyle(Ink.text)
-            Spacer(minLength: 8)
-            Text(price).font(Typo.mono(17)).foregroundStyle(Ink.text)
-        }
-    }
 
     private var dataBlock: some View {
         VStack(alignment: .leading, spacing: 8) {

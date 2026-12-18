@@ -30,7 +30,8 @@ struct HomeView: View {
                     shelf
                 }
                 .padding(.horizontal, 18)
-                .padding(.vertical, 10)
+                .padding(.top, 10)
+                .padding(.bottom, StyleMetrics.floatingClearance)
             }
             .deskBackground()
             .toolbar(.hidden, for: .navigationBar)

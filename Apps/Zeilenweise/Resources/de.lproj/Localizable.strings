@@ -99,11 +99,11 @@
 "me.target.hint" = "Schrift und Quellsprache erkennt die App selbst.";
 "paywall.b.dictionary" = "Wörterbuch alter Begriffe, offline";
 "paywall.b.lines" = "Zeile für Zeile: Original, heute, Übersetzung";
-"paywall.b.pages" = "Seiten lesen";
+"paywall.b.pages" = "Seiten im Monat";
 "paywall.b.people" = "Namen & Daten für den Stammbaum";
 "paywall.b.words" = "Unsichere Wörter mit Lesarten";
 "paywall.free" = "Die ersten %d Seiten sind frei, ohne Abo.";
-"paywall.headline" = "Weiterlesen ohne Grenze";
+"paywall.headline" = "Weiterlesen, Seite für Seite";
 "paywall.sub" = "Für Briefe, Postkarten und Kirchenbücher Ihrer Familie.";
 "q.finish" = "Seite fotografieren";
 "q.target.sub" = "Das Original und die heutige Schreibweise sehen Sie immer. Ändern können Sie das jederzeit unter „Ich“.";
@@ -119,7 +119,7 @@
 "reading.honest" = "ManuLinea liest, was zu sehen ist. Namen und Daten bitte immer im Original prüfen.";
 "reading.illegible" = "unlesbar";
 "reading.page" = "Seite %1$d von %2$d";
-"reading.pages.short" = "%d S.";
+"reading.pages.short" = "Seiten: %d";
 "reading.readings" = "Lesarten: %d";
 "reading.retake" = "Neues Foto";
 "reading.summary" = "Worum es geht";

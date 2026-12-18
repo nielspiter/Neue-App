@@ -42,23 +42,36 @@ struct WordDetailView: View {
         word.readings.isEmpty ? [WordReading(text: word.text, confidence: "low")] : word.readings
     }
 
-    /// Ausschnitt: Zeilenstreifen groß, mit zwei Fingern vergrößerbar.
+    /// Ausschnitt: Zeilenstreifen groß und mittig, mit zwei Fingern vergrößerbar; Hinweis darunter statt über der Schrift.
     private var cutout: some View {
-        ZStack(alignment: .bottomTrailing) {
-            Rectangle().fill(Ink.strip)
-            if let strip {
-                Image(uiImage: strip)
-                    .resizable()
-                    .scaledToFit()
-                    .scaleEffect(zoom)
-                    .gesture(MagnificationGesture().onChanged { zoom = min(4, max(1, $0)) })
+        VStack(alignment: .trailing, spacing: 6) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Ink.strip)
+                if let strip {
+                    Image(uiImage: strip)
+                        .resizable()
+                        .scaledToFit()
+                        .scaleEffect(zoom)
+                        .gesture(MagnificationGesture().onChanged { zoom = min(4, max(1, $0)) })
+                        .padding(8)
+                }
             }
-            Text(T("word.zoom")).font(Typo.mono(13, .caption)).foregroundStyle(Ink.muted).padding(8)
+            .frame(height: cutoutHeight)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(Ink.unsure, style: StrokeStyle(lineWidth: 2, dash: [6, 4])))
+            .accessibilityLabel(T("word.a11y.cutout", word.text))
+            if strip != nil {
+                Text(T("word.zoom")).font(Typo.small).foregroundStyle(Ink.muted)
+            }
         }
-        .frame(height: 170)
-        .clipped()
-        .overlay(Rectangle().stroke(Ink.unsure, style: StrokeStyle(lineWidth: 2, dash: [6, 4])).padding(1))
-        .accessibilityLabel(T("word.a11y.cutout", word.text))
+    }
+
+    /// Höhe nach Seitenverhältnis des Streifens, damit kein leeres Feld entsteht (60–170 pt).
+    private var cutoutHeight: CGFloat {
+        guard let strip, strip.size.width > 0 else { return 90 }
+        let width = UIScreen.main.bounds.width - 36 - 16
+        return min(170, max(60, width * strip.size.height / strip.size.width + 16))
     }
 
     private func readingRow(_ reading: WordReading, primary: Bool) -> some View {
@@ -68,11 +81,12 @@ struct WordDetailView: View {
                 HStack(spacing: 8) {
                     HStack(spacing: 3) {
                         ForEach(0..<5, id: \.self) { i in
-                            Rectangle().fill(i < reading.bars ? Ink.text : Ink.hair).frame(width: 18, height: 12)
+                            RoundedRectangle(cornerRadius: 2).fill(i < reading.bars ? Ink.text : Ink.hair).frame(width: 12, height: 10)
                         }
                     }
                     Text(T("word.confidence.\(["high", "medium"].contains(reading.confidence) ? reading.confidence : "low")"))
-                        .font(Typo.monoSmall).foregroundStyle(Ink.muted)
+                        .font(Typo.small).foregroundStyle(Ink.muted)
+                        .lineLimit(1).fixedSize()
                 }
             }
             Spacer(minLength: 8)

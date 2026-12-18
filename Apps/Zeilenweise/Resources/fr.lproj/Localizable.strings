@@ -99,11 +99,11 @@
 "me.target.hint" = "L'app reconnaît elle-même l'écriture et la langue d'origine.";
 "paywall.b.dictionary" = "Dictionnaire des termes anciens, hors ligne";
 "paywall.b.lines" = "Ligne par ligne : original, aujourd'hui, traduction";
-"paywall.b.pages" = "Pages lues";
+"paywall.b.pages" = "Pages par mois";
 "paywall.b.people" = "Noms & dates pour votre arbre généalogique";
 "paywall.b.words" = "Mots incertains avec leurs lectures possibles";
 "paywall.free" = "Vos %d premières pages sont gratuites, sans abonnement.";
-"paywall.headline" = "Continuer à lire sans limite";
+"paywall.headline" = "Continuez, page après page";
 "paywall.sub" = "Pour les lettres, cartes postales et registres paroissiaux de votre famille.";
 "q.finish" = "Photographier une page";
 "q.target.sub" = "Vous voyez toujours l'original et l'orthographe actuelle. Vous pouvez modifier ce choix à tout moment sous « Moi ».";
@@ -119,7 +119,7 @@
 "reading.honest" = "ManuLinea lit ce qui est visible. Vérifiez toujours les noms et les dates dans l'original.";
 "reading.illegible" = "illisible";
 "reading.page" = "Page %1$d sur %2$d";
-"reading.pages.short" = "%d p.";
+"reading.pages.short" = "Pages : %d";
 "reading.readings" = "Lectures : %d";
 "reading.retake" = "Nouvelle photo";
 "reading.summary" = "De quoi il s'agit";

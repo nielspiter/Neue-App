@@ -91,6 +91,8 @@ enum Typo {
 
 /// Formen: Karten Radius 18 mit feiner Linie, Knöpfe als Pille.
 enum StyleMetrics {
+    /// Platz unter dem Inhalt, damit der schwebende Knopf „Fotografieren“ nichts verdeckt.
+    static let floatingClearance: CGFloat = 96
     static let cardRadius: CGFloat = 18
 }
 

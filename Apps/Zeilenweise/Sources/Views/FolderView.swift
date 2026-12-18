@@ -27,7 +27,8 @@ struct FolderView: View {
                     }
                 }
                 .padding(.horizontal, 18)
-                .padding(.vertical, 10)
+                .padding(.top, 10)
+                .padding(.bottom, StyleMetrics.floatingClearance)
             }
             .deskBackground()
             .toolbar(.hidden, for: .navigationBar)
@@ -148,6 +149,7 @@ struct DictionaryView: View {
                         if entries.isEmpty {
                             Text(T("dict.none")).font(Typo.body).foregroundStyle(Ink.muted).padding(.vertical, 20)
                         }
+                        Color.clear.frame(height: StyleMetrics.floatingClearance)
                     }
                 }
             }
