@@ -22,6 +22,9 @@
     ],
     "com.nielspiter.haarbild.widget": [
       "APP_GROUPS"
+    ],
+    "com.nielspiter.jagdkarte": [
+      "WEATHERKIT"
     ]
   }
 }
