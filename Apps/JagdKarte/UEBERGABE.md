@@ -164,6 +164,9 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 - 18.12. ~08:00 Wien (Konto 1): **Aufgabe 30 Wind aus Apple Wetter** gebaut (opt-in, `WindStore.refresh`, Berechtigung in project.yml, Attribution, Test) –
   **Prüflauf 50234335782 (b68ae0a8) grün**. Datenblatt (APP.md) ergänzt: bei App Store Connect „Standort (ungefähr), nicht verknüpft, App-Funktion“ angeben.
 
+- 18.12. ~08:45 Wien (Konto 1): Aufgabe 31 (geprüfte Jagdzeiten) **blockiert**: Netz der Sitzung sperrt www.gesetze-im-internet.de und
+  www.rv.hessenrecht.hessen.de. Frage `jagdkarte-netz-jagdzeiten` (cznay1) und Meldung an Steuerung; keine Werte aus dem Gedächtnis.
+
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
    der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
