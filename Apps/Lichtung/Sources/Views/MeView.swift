@@ -60,6 +60,7 @@ struct MeView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .dockPadded()
             .lichtBackground()
             .toolbar(.hidden, for: .navigationBar)
             .task { await core.purchases.loadProducts() }

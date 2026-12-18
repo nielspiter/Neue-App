@@ -12,13 +12,13 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "start", title: T("tab.start"), systemImage: "chart.bar") {
-                    StartView(onPass: { showPass = true }).dockMeasured()
+                    StartView(onPass: { showPass = true })
                 },
                 ShellTab(id: "expired", title: T("tab.expired"), systemImage: "doc.text") {
-                    NavigationStack { gated { ExpiredView() }.dockPadded() }.dockMeasured()
+                    NavigationStack { gated { ExpiredView() }.dockPadded() }
                 },
                 ShellTab(id: "series", title: T("tab.series"), systemImage: "square.stack") {
-                    SeriesTab().dockMeasured()
+                    SeriesTab()
                 },
                 ShellTab(id: "me", title: T("tab.me"), systemImage: "person.crop.circle") {
                     MeView()

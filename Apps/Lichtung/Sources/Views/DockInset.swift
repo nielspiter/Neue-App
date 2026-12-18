@@ -1,45 +1,37 @@
 import SwiftUI
+import UIKit
 
-/// Platz für die Menüleiste des Kerns in Navigations-Stapeln.
+/// Platz für die Menüleiste des Kerns (`.dock`) auf den Seiten von FotoSaldo.
 ///
-/// Der Kern reserviert unter jedem Bereich Platz für seine Leiste (`safeAreaInset`). Ein `NavigationStack` gibt diesen
-/// Abstand nicht zuverlässig an seine Seiten weiter; feste Fußleisten („3 löschen · 12 MB“) lagen deshalb hinter der Leiste
-/// (Bildschirmfoto 18.12.2026). `dockMeasured()` misst den Abstand außerhalb des Stapels, `dockPadded()` ergänzt innen nur,
-/// was fehlt – gibt der Stapel den Abstand doch weiter, wird nichts doppelt gezählt.
-private struct DockInsetKey: EnvironmentKey {
-    static let defaultValue: CGFloat = 0
-}
-
-extension EnvironmentValues {
-    /// Unterer Abstand außerhalb des Navigations-Stapels (Leiste des Kerns + Home-Balken).
-    var dockInset: CGFloat {
-        get { self[DockInsetKey.self] }
-        set { self[DockInsetKey.self] = newValue }
-    }
-}
-
+/// Bildschirmfotos vom 18.12.2026 zeigen: Der Abstand, den der Kern für seine Leiste vorsieht, kommt auf diesen Seiten nicht an;
+/// feste Fußleisten („3 löschen · 12 MB“) und das Ende langer Listen lagen hinter der Leiste. `dockPadded()` ergänzt innen nur,
+/// was fehlt: Kommt der Abstand doch an (sicherer Bereich unten größer als der des Fensters), wird nichts doppelt gezählt.
 private struct DockPadded: ViewModifier {
-    @Environment(\.dockInset) private var outer
+    /// Höhe der Leiste über dem Home-Balken (gemessen ca. 79 pt), wächst mit der Schriftgröße der Beschriftung.
+    @ScaledMetric(relativeTo: .caption2) private var dock: CGFloat = 80
 
     func body(content: Content) -> some View {
         GeometryReader { inner in
+            let alreadyThere = max(0, inner.safeAreaInsets.bottom - Self.windowBottom)
+            let missing = max(0, min(dock, 130) - alreadyThere)
             content
                 .frame(width: inner.size.width, height: inner.size.height)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    Color.clear.frame(height: max(0, outer - inner.safeAreaInsets.bottom)).allowsHitTesting(false)
+                    Color.clear.frame(height: missing).allowsHitTesting(false)
                 }
         }
+    }
+
+    /// Unterer sicherer Bereich des Fensters (Home-Balken), ohne Zusätze aus SwiftUI.
+    @MainActor static var windowBottom: CGFloat {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+            .first { $0.isKeyWindow }?.safeAreaInsets.bottom ?? 0
     }
 }
 
 extension View {
-    /// Außen um einen `NavigationStack`: misst den unteren Abstand, den der Kern für seine Leiste vorsieht.
-    func dockMeasured() -> some View {
-        GeometryReader { outer in
-            self.environment(\.dockInset, outer.safeAreaInsets.bottom)
-        }
-    }
-
-    /// Innen auf jeder Seite eines Stapels: ergänzt den fehlenden Abstand zur Menüleiste.
+    /// Auf jeder Seite unter der Menüleiste: ergänzt den fehlenden Abstand zur Leiste.
     func dockPadded() -> some View { modifier(DockPadded()) }
 }
