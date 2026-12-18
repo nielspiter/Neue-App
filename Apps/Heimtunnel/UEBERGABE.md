@@ -1,4 +1,17 @@
-# Übergabe Heimtunnel / „Homevia“ (Projekt vpn) – Stand 15.12.2026 ca. 03:15 Wien (Teil 5, session_017o49zEavNyRo44MjDZQn4N)
+# Übergabe Heimtunnel / „Homevia“ (Projekt vpn) – Stand 18.12.2026 ca. 10:40 Wien (Teil 7, Konto 1, besitzer)
+
+## Teil 7 (18.12.2026, Konto 1, ohne Wecker – auftraege.md 18.12. 09:00)
+- Apple-App-IDs angelegt (Lauf „App-IDs und Fähigkeiten“ 50254768412 auf claude/vpn-leitbild): com.nielspiter.heimtunnel (Personal VPN, WLAN-Info,
+  Network Extensions) und com.nielspiter.heimtunnel.tunnel (Network Extensions). App-Eintrag in App Store Connect fehlt weiter (Liste „TestFlight-Stand anzeigen“
+  Lauf 50253655474) → einziger Blocker für TestFlight. Frage koordination/projektseite/fragen/vpn-appstore-eintrag.json (cznay1).
+- Bildschirmfotos verbessert (Commit da5dcccc, Prüflauf CI 50254395142): Beispieldaten bei jedem Demo-Start neu (Tagebuch war leer), Demo-Preis 9,99 € auf der
+  Bezahlseite nur mit -seedDemo, Strecken-Beschriftung ohne Überstand am Rand. Nach grüner CI: Lauf „Bildschirmfotos“ für Heimtunnel neu starten.
+- BEGRUENDUNG.md (je Bildschirm mit Alternativen) und VORSTELLUNG.md geschrieben. cznay1: vpn.json, entscheidungen/vpn.md (neueste oben), HUERDEN, FUER_NIELS_AM_ENDE.
+- Sobald der App-Eintrag existiert: `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/testflight.yml/dispatches -f ref=claude/vpn-leitbild -f inputs[app]=Heimtunnel`,
+  danach Ergebnis in vpn.json + VORSTELLUNG.md („Testversion auf TestFlight“).
+
+## Früher (Teil 5/6)
+Übergabe Heimtunnel / „Homevia“ (Projekt vpn) – Stand 15.12.2026 ca. 03:15 Wien (Teil 5, session_017o49zEavNyRo44MjDZQn4N)
 Nachfolger: „1 App-Programmierung › VPN (Teil 6)“ = session_017o49zErx2y9ZtBNYkrThvx. Wecker NEU trig_01QSXGcx71rxDS3WZU1KUGzP (stündlich :50, weckt Teil 6). Alter Wecker trig_01CW7zjcep5VoU94adVJcvKe pausiert (Löschen vom Auto-Modus blockiert) – keinen weiteren anlegen.
 
 
