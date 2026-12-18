@@ -151,16 +151,14 @@ struct PlanRow: View {
                 Text("\(plan.district) · \(Durations.text(plan.durationMinutes))")
                     .font(Typo.text(15, .regular, .subheadline))
                     .foregroundStyle(Palette.sub)
-                HStack {
-                    if let person = dating.person(plan.ownerID) { PersonLine(person: person) }
-                    Spacer(minLength: 4)
-                    if let mine = dating.myApplication(for: plan.id) {
-                        Label(T(mine.status == .pending ? "plan.applied" : "plan.answered"), systemImage: "checkmark")
-                            .font(Typo.text(13, .semibold, .footnote))
-                            .foregroundStyle(Palette.accent)
-                    }
+                if let person = dating.person(plan.ownerID) {
+                    PersonLine(person: person).padding(.top, 2)
                 }
-                .padding(.top, 2)
+                if let mine = dating.myApplication(for: plan.id) {
+                    Label(T(mine.status == .pending ? "plan.applied" : "plan.answered"), systemImage: "checkmark")
+                        .font(Typo.text(13, .semibold, .footnote))
+                        .foregroundStyle(Palette.accent)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
