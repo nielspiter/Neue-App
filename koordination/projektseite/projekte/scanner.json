@@ -5,14 +5,14 @@
  "zustaendig": "Konto 1",
  "leitbild": "CamScanner (INTSIG); Abgleich Adobe Scan, Genius Scan",
  "kurz": "Hausakte: wichtige Papiere des Haushalts scannen, automatisch in Mappen ablegen, an Ablaufdaten und Kündigungsfristen erinnern, Notfallmappe als ein PDF. Alles auf dem Gerät.",
- "aktualisiert": "2026-12-18T11:30:00Z",
+ "aktualisiert": "2026-12-18T12:30:00Z",
  "von": "1 App-Programmierung › Scanner & PDF (Konto 1)",
  "ampel": "gruen",
- "fortschritt": 88,
- "stand": "Bevorzugte Fassung fertig: Prüflauf 50254641065 grün (Bau + Tests inkl. neuer Test „Fristen abhaken“). Store-Texte in 8 Sprachen, BEGRUENDUNG.md und VORSTELLUNG.md liegen vor. TestFlight-Upload 50267148066 gestartet (wartet auf Mac-Rechner).",
+ "fortschritt": 92,
+ "stand": "Testversion auf TestFlight hochgeladen (18.12., Lauf 50267148066). Bevorzugte Fassung mit Begründung je Bildschirm (BEGRUENDUNG.md) und Vorstellung (VORSTELLUNG.md). Store-Texte in 8 Sprachen.",
  "stand_datum": "2026-12-18",
- "naechstes": "Prüflauf + Bildschirmfotos grün → Upload zu TestFlight (scheitert ohne App-Eintrag in App Store Connect, siehe niels_muss) → VORSTELLUNG.md.",
- "niels_muss": "App-Eintrag in App Store Connect anlegen (ca. 3 Min.): Name „Folenda – Papiere & Fristen“, Bundle-ID com.nielspiter.hausakte, SKU hausakte. Danach lädt der Chat die Testversion hoch. Details: koordination/FUER_NIELS_AM_ENDE.md.",
+ "naechstes": "Bildschirmfotos der neuen Fassung abholen (Lauf 50259653473), Ihre Rückmeldung zur Testversion einarbeiten.",
+ "niels_muss": "Testversion in der TestFlight-App ausprobieren; Preise in App Store Connect anlegen (Empfehlung: 9,99 €/Jahr, 19,99 € einmalig). Rest: koordination/FUER_NIELS_AM_ENDE.md.",
  "aufgaben": [
   {
    "nr": 1,
@@ -274,9 +274,9 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-18",
-   "ergebnis": "App-ID bei Apple angelegt (Lauf 50254338555); App-Eintrag in App Store Connect fehlt noch",
+   "ergebnis": "Hochgeladen, Lauf 50267148066",
    "link": "",
    "stunden": 2
   },
@@ -420,8 +420,8 @@
   },
   {
    "titel": "Erste Testversion (TestFlight)",
-   "datum": "2026-12-19",
-   "schaetzung": true
+   "datum": "2026-12-18",
+   "status": "erledigt"
   },
   {
    "titel": "Rückmeldung eingearbeitet",
@@ -458,6 +458,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-18",
+   "text": "Testversion auf TestFlight hochgeladen; Vorstellung fertig."
+  },
   {
    "datum": "2026-12-18",
    "text": "Konto 1 übernimmt als besitzer. Fristen abhaken, Mappen-Liste, PDF-Schrift, Store-Texte, BEGRUENDUNG.md; App-ID bei Apple angelegt."
@@ -561,5 +565,6 @@
   "icloud": "nein, eigene Wolke „CS sync“",
   "webversion": "ja"
  },
- "besitzer": "Konto 1"
+ "besitzer": "Konto 1",
+ "vorstellung": "Apps/Hausakte/VORSTELLUNG.md (Zweig claude/scanner-leitbild)"
 }
