@@ -78,7 +78,7 @@ Entscheidungsweg: `koordination/entscheidungen/sprachen.md`.
 
 ## App-Store-Auftritt
 - Texte in 8 Sprachen: `docs/store-texte.md` (+ `store-texte.json`), Zeichen geprüft, Datenweg wie im Datenblatt, KI-Hinweis, keine fremden Marken.
-- Bilder je Sprache: `docs/screenshots/Wortfang-s-<sprache>-heute.jpg` (+ `s-en-fangen`).
+- Bilder je Sprache: `docs/screenshots/Wortfang-s-<sprache>-heute.jpg` (+ `s-en-fangen`); Demo-Szene und Beispiel-Ergebnis stehen in der jeweiligen Sprache.
 
 ## Offen (bleibt nach TestFlight)
 - Muttersprachler-Prüfung PT/NL/PL (Startpaket, Store-Texte) und Prüfliste 200 Alltagswörter je Lernsprache (Hürde KI-Wortqualität).
