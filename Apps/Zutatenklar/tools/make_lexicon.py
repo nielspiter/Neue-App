@@ -81,7 +81,7 @@ add("e160a", "E160a", ["beta-carotin", "carotin", "beta-carotene"], "Beta-Caroti
 add("vitd3", "", ["vitamin d3", "cholecalciferol", "cholecalciferol (vitamin d3)"], "Vitamin D3", "Vitamin D3", ["animal_unspecified", "plant"], OK, OS, OK, UN,
     "Meist aus Schafwolle (Lanolin) gewonnen, selten aus Flechten.", "Mostly made from sheep's wool (lanolin), rarely from lichen.",
     "Woraus wird das Vitamin D3 in Ihrem Produkt gewonnen?", "What is the vitamin D3 in your product made from?")
-add("aroma", "", ["aroma", "aromen", "natürliches aroma", "natürliche aromen", "aromaextrakt", "flavouring", "flavourings", "flavoring", "natural flavouring", "natural flavour", "butteraroma"],
+add("aroma", "", ["aroma", "aromen", "natürliches aroma", "natürliche aromen", "aromaextrakt", "flavouring", "flavourings", "flavoring", "natural flavouring", "natural flavour", "butteraroma", "aromi", "aromes", "aromas", "aromaty"],
     "Aroma", "Flavouring", ["plant", "animal_unspecified", "alcohol", "microbial"], OS, OS, OS, OS,
     "Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt.",
     "Flavourings are often dissolved in alcohol, and the source is not stated. Usually plant-based or produced.",
