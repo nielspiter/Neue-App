@@ -13,6 +13,17 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
   bis 3 Runden, Ergebnis abstimmung.md, Platz 1 ggf. tauschen (Stil zentral in Sources/Style.swift), (3) CI grün machen, TestFlight (1×/Tag),
   (4) Übersetzungen gegenlesen lassen, (5) Lichtung in scripts/aktive_apps.txt + docs/VARIANTEN.md: bei der Steuerung beantragt (Meldung), nicht selbst ändern.
 
+## Stand 18.12.2026 ~19:15 Wien (Konto 1) – ZUERST LESEN
+- FERTIG bis auf den Upload: CI grün (Lauf 50350338063, 35 Tests), Lichtung in scripts/aktive_apps.txt NUR auf diesem Zweig.
+  TestFlight-Lauf 50260265847: ARCHIVE SUCCEEDED, Upload „Error Downloading App Information“ = App-Eintrag fehlt in App Store Connect
+  (App-ID com.nielspiter.lichtung ist angelegt). Aufgabe für Niels: cznay1 koordination/projektseite/fragen/speicher-appstoreconnect.json,
+  FUER_NIELS_AM_ENDE.md Abschnitt „speicher“. Sobald angelegt: `gh api -X POST repos/nielspiter/neue-app/actions/workflows/testflight.yml/dispatches -f ref=claude/speicher-leitbild -f inputs[app]=Lichtung`.
+- BEGRUENDUNG.md (je Bildschirm, Alternativen, Blindprüfung R1 6/10 → R2 7/10), VORSTELLUNG.md, STORE.md (8 Sprachen) fertig.
+- Neu: Sources/Views/DockInset.swift (Fußleisten lagen hinter der Kern-Leiste; Befund an Steuerung gemeldet), farbige Beispielbilder,
+  gesperrte Knöpfe grau. Astra wird nicht mehr abgewartet (Inhaber 17.12.).
+- Mac-Warteschlange: wartende Aufträge werden nach ~15 min abgebrochen → `rerun-failed-jobs` und erneut warten.
+- Offen für Fassung 2: Video verkleinern, eigene Menü-Symbole/Illustration, ggf. Akzent Kobalt (BEGRUENDUNG A3).
+
 ## Stand 15.12.2026 ~04:10 Wien (Teil 4, Wecker 1) – ZUERST LESEN
 - ASTRA-GUTHABEN LEER: alle Konzept-Gegenlesen-Läufe seit 02:27 UTC scheitern mit 429 insufficient_quota → an Steuerung gemeldet
   (koordination/meldungen/an-steuerung.md). Astra-Aufträge frage-prio-design-lichtung-v2-1 / frage-logo-fotosaldo-1 bleiben in anfrage.txt und

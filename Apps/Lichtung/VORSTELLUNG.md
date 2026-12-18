@@ -20,7 +20,7 @@ Alle Entscheidungen mit Begründung und Alternativen: **[BEGRUENDUNG.md](BEGRUEN
    Kein Wochenabo, kein Bezahlblatt beim Start (bei Cleanup beklagen 30 % der Bewertungen die Probezeit-Falle).
 
 ## Was in der ersten Testversion drin ist
-Erster echter Bau am 18.12.2026: App gebaut, **34 Prüfungen bestanden** (CI-Lauf 50254283533). Enthalten sind:
+Letzter Bau am 18.12.2026: App gebaut, **35 Prüfungen bestanden** (CI-Lauf 50350338063); Archiv für TestFlight erstellt. Design-Blindprüfung Runde 2: 7/10 („leicht und hochwertig: ja“). Enthalten sind:
 - Einstieg mit drei Fragen, Erklärung zum Fotozugriff (voll oder nur ausgewählte Fotos)
 - Start als „Saldo“: große Zahl, Gruppen „Sicher weg“ / „Kurz prüfen“ / „Groß“
 - Abgelaufen (Texterkennung auf dem iPhone in 8 Sprachen), Serien mit bestem Bild und Grund, Duplikate, große Videos (nichts vorausgewählt)
