@@ -88,7 +88,7 @@ struct LearnView: View {
                     .background(Palette.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
             Text(card.front).font(.title3.weight(.bold)).foregroundStyle(Palette.ink)
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 10) {
                 ForEach(card.options.indices, id: \.self) { i in
                     HStack(alignment: .top, spacing: 8) {
                         Button { pick(i, card) } label: {
@@ -124,6 +124,7 @@ struct LearnView: View {
                         }
                     }
                     .background(rowColor(i, card), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Palette.line, lineWidth: 1))
                 }
             }
             if !revealed, choice != nil {
@@ -173,11 +174,11 @@ struct LearnView: View {
     private func controls(_ card: StudyCard) -> some View {
         VStack(spacing: 10) {
             if !revealed && !card.isQuestion {
-                Button(T("learn.reveal")) { revealed = true }.buttonStyle(.primary)
+                Button(T("learn.reveal")) { revealed = true }.buttonStyle(.ink)
             } else if card.isQuestion {
                 if revealed {
                     Button(T("learn.next")) { answer(Repetition.answer(first: choice ?? -1, second: second, of: card), card) }
-                        .buttonStyle(.primary)
+                        .buttonStyle(.ink)
                 } else {
                     Text(T(choice == nil ? "learn.pick" : "learn.pick2")).font(.footnote).foregroundStyle(Palette.muted)
                 }
@@ -196,7 +197,7 @@ struct LearnView: View {
     private func answerButtons(_ card: StudyCard) -> some View {
         Button(T("learn.again")) { answer(.again, card) }.buttonStyle(.secondary)
         Button(T("learn.unsure")) { answer(.unsure, card) }.buttonStyle(.secondary)
-        Button(T("learn.sure")) { answer(.sure, card) }.buttonStyle(.primary)
+        Button(T("learn.sure")) { answer(.sure, card) }.buttonStyle(.ink)
     }
 
     private var finished: some View {
@@ -205,7 +206,7 @@ struct LearnView: View {
             Kaestchen(state: .crossed, size: 56)
             Text(T("learn.done.title")).font(.title.weight(.semibold)).foregroundStyle(Palette.ink)
             Text(T("learn.done.body", right, cards.count)).foregroundStyle(Palette.muted).multilineTextAlignment(.center)
-            Button(T("learn.done.button"), action: onClose).buttonStyle(.primary)
+            Button(T("learn.done.button"), action: onClose).buttonStyle(.ink)
             Spacer()
         }
         .padding(20)
@@ -222,7 +223,7 @@ struct LearnView: View {
         switch mark(i, card) {
         case .wrong: return Palette.red.opacity(0.1)
         case .crossed: return Palette.blueSoft
-        case .empty: return Palette.paper
+        case .empty: return Palette.card
         }
     }
 

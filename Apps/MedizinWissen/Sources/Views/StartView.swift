@@ -17,7 +17,7 @@ struct StartView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 28) {
                     Text(Date.now.local(.dateTime.weekday(.wide).day().month(.wide)))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Palette.muted)
@@ -68,7 +68,7 @@ struct StartView: View {
                 Button(T("start.learn")) {
                     session = LearnSession(cards: Repetition.dueCards(cards, limit: max(10, goal * 3)))
                 }
-                .buttonStyle(.primary)
+                .buttonStyle(.ink)
                 .padding(.top, 10)
             }
         }
@@ -85,10 +85,16 @@ struct StartView: View {
                     .font(.subheadline)
                     .foregroundStyle(Palette.muted)
             }
-            Button(T("start.focus.button")) {
+            Button {
                 session = LearnSession(cards: Array(weak.prefix(max(10, goal * 3))))
+            } label: {
+                Label(T("start.focus.button"), systemImage: "arrow.right")
+                    .labelStyle(TrailingIconLabel())
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Palette.accentText)
+                    .frame(minHeight: 44)
             }
-            .buttonStyle(.primary)
+            .buttonStyle(.plain)
         }
         .bogenFeld(padding: 18)
     }
@@ -133,7 +139,7 @@ struct StartView: View {
             }
             Text(T("start.empty.title")).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink)
             Text(T("start.empty.body")).foregroundStyle(Palette.muted)
-            Button(T("start.empty.button"), action: onScan).buttonStyle(.primary)
+            Button(T("start.empty.button"), action: onScan).buttonStyle(.ink)
         }
         .bogenFeld(padding: 18)
     }
@@ -216,5 +222,12 @@ struct LearnPulse: View {
             .foregroundStyle(Palette.muted)
         }
         .bogenFeld()
+    }
+}
+
+/// Text mit Pfeil rechts (schmaler Textlink statt zweitem großen Knopf).
+struct TrailingIconLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 6) { configuration.title; configuration.icon }
     }
 }

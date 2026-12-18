@@ -23,6 +23,7 @@ enum Palette {
     static let paper = dynamic(0xF6F7F9, 0x0B0B0F)
     static let card = dynamic(0xFFFFFF, 0x16171C)
     static let ink = dynamic(0x111318, 0xF2F3F5)
+    static let onInk = dynamic(0xFFFFFF, 0x111318)
     static let muted = dynamic(0x6B7280, 0x9CA3AF)
     static let line = dynamic(0xECEDF0, 0x26272E)
     static let blueSoft = dynamic(0xE3F5EA, 0x0E2A1A)
@@ -36,13 +37,12 @@ enum Palette {
 }
 
 extension View {
-    /// Karte: weiße Fläche, Radius 20, feine Linie, sehr leichter Schatten.
+    /// Karte: weiße Fläche, Radius 20, feine Linie, ohne Schatten (Blindtest 18.12.: ruhiger auf hellgrauem Grund).
     func bogenFeld(padding: CGFloat = 16) -> some View {
         self.padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.line, lineWidth: 1))
-            .shadow(color: .black.opacity(0.04), radius: 8, y: 4)
     }
 
     func bogenHintergrund() -> some View {
@@ -97,4 +97,24 @@ struct ErrorTrail: View {
         }
         .accessibilityHidden(true)
     }
+}
+
+
+/// Hauptknopf der App in Tinte (Schwarz, im Dunkelmodus Weiß): eine einzige Hauptfarbe für Handlungen;
+/// Klee-Grün bleibt für Richtig, Fortschritt und Lernpuls (Blindtest 18.12., entwuerfe/v2/BLINDTEST.md Runde 3).
+struct InkButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Palette.onInk)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .padding(.horizontal, 20)
+            .background(Palette.ink, in: Capsule())
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .contentShape(Capsule())
+    }
+}
+
+extension ButtonStyle where Self == InkButtonStyle {
+    static var ink: InkButtonStyle { InkButtonStyle() }
 }

@@ -80,7 +80,7 @@ struct ResultView: View {
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 8) {
                     Button(saved ? T("result.saved") : T("result.save.n", keptCards + keptQuestions), action: save)
-                        .buttonStyle(.primary)
+                        .buttonStyle(.ink)
                         .disabled(saved || keptCards + keptQuestions == 0)
                     Button(T("result.retake"), action: onRetake).buttonStyle(.secondary)
                 }

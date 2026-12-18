@@ -20,7 +20,7 @@ struct DecksView: View {
                     if decks.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
                             Text(T("decks.empty")).foregroundStyle(Palette.muted)
-                            Button(T("start.empty.button"), action: onScan).buttonStyle(.primary)
+                            Button(T("start.empty.button"), action: onScan).buttonStyle(.ink)
                         }
                         .bogenFeld()
                     }

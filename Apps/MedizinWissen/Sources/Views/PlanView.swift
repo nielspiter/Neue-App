@@ -32,7 +32,7 @@ struct PlanView: View {
                     .font(.footnote)
                     .foregroundStyle(Palette.muted)
                 Button(T("plan.start"), action: onContinue)
-                    .buttonStyle(.primary)
+                    .buttonStyle(.ink)
             }
             .padding(20)
         }
