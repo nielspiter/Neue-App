@@ -68,7 +68,7 @@ struct SerieView: View {
             .sheet(item: $ansicht) { bild in
                 SerienBildAnsicht(bild: bild)
             }
-            .task { await beispielSerie() }
+            .task(id: core.purchases.hasAccess) { await beispielSerie() }
         }
     }
 
