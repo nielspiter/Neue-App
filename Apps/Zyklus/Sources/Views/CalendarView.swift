@@ -14,8 +14,9 @@ struct CalendarView: View {
     @State private var editing = false
     @State private var editDays: Set<Date> = []
     @State private var selected: Date? = CycleMath.day(.now)
-    /// Zeilenhöhe des Rasters (Blindtest v7: kompakter, damit die Tageskarte früher sichtbar ist).
-    @ScaledMetric(relativeTo: .title3) private var rowHeight: CGFloat = 58
+    /// Zeilenhöhe des Rasters (Blindtest v7: kompakter, damit die Tageskarte früher sichtbar ist; v11: 60 statt 58 pt für
+    /// die eigene Zeile der Punktlinie „möglicher Beginn“ unter den Bändern).
+    @ScaledMetric(relativeTo: .title3) private var rowHeight: CGFloat = 60
     let onAdd: (Date) -> Void
 
     private var settings: CycleSettings { CycleSettings.load() }
@@ -156,9 +157,10 @@ struct CalendarView: View {
         // Erwartete Periode genau wie auf „Heute“: ab dem erwarteten Beginn, so viele Tage wie die Ø-Dauer
         // (`NextPeriod`, Blindtest v6: vorher ab dem frühesten Beginn der Spanne, dadurch ein Tag zu lang).
         let forecast = p.period
-        // Möglicher Beginn: Spanne vor dem erwarteten Tag (Blindtest v9: „Spanne 23.–25.“, gezeichnet erst ab 24.).
+        // Möglicher Beginn: die ganze Spanne ab heute, dieselben Tage wie „Spanne 23.–25. Dez.“ und der gepunktete
+        // Abschnitt am Ende des Bogens auf Heute (Blindtest v11; v9/v10: nur die Tage vor dem erwarteten Tag).
         let f = CycleMath.forecast(periods: spans, today: today, usualCycle: s.usualCycle, usualPeriod: s.usualPeriod)
-        let possible = NextPeriod.possibleEarly(f, today: today).subtracting(period)
+        let possible = NextPeriod.possibleStart(f, today: today).subtracting(period)
         return (period, possible, forecast.subtracting(period), showFertile ? p.fertile : [], showFertile ? p.ovulation : [],
                 entries)
     }
@@ -236,8 +238,10 @@ struct CalendarView: View {
                     isForecast: shows && !editing && !isPeriod && m.forecast.contains(d),
                     isPossible: shows && !editing && isPossible,
                     isFertile: shows && !editing && m.fertile.contains(d),
-                    joinsBefore: prevShown && (isPeriod ? periodBefore : isPossible ? possibleBefore : forecastBefore),
-                    joinsAfter: nextShown && (isPeriod ? periodAfter : isPossible ? possibleAfter : forecastAfter),
+                    joinsBefore: prevShown && (isPeriod ? periodBefore : forecastBefore),
+                    joinsAfter: nextShown && (isPeriod ? periodAfter : forecastAfter),
+                    possibleJoinsBefore: prevShown && possibleBefore,
+                    possibleJoinsAfter: nextShown && possibleAfter,
                     fertileJoinsBefore: prevShown && fertileBefore,
                     fertileJoinsAfter: nextShown && fertileAfter,
                     isOvulation: shows && !editing && m.ovulation.contains(d),
@@ -547,20 +551,23 @@ struct CalendarView: View {
 
 /// Ein Tag im Monatsraster: Ziffer mittig (heute schwarzer Kreis, gewählt helle Tönung), Eintrag als Punkt, alle
 /// Zeiträume als Bänder unten (Blindtest v7: vorher fruchtbare Tage als Fläche hinter der Ziffer und Perioden als Band,
-/// zwei Formsprachen für dasselbe). Gefüllt = Periode, gestreift mit Rand = erwartete Periode, Punktlinie = möglicher
-/// Beginn (Blindtest v10: vorher blass gestreift, kaum von gestreift zu unterscheiden), schmal himmelblau =
+/// zwei Formsprachen für dasselbe). Gefüllt = Periode, gestreift mit Rand = erwartete Periode, schmal himmelblau =
 /// fruchtbar, Raute = Eisprung. Durchgehend, weil die Zellen ohne Abstand stehen; abgerundet am Anfang und Ende.
+/// Punktlinie = möglicher Beginn (Blindtest v10) in einer eigenen Zeile unter den Bändern: Sie läuft über die ganze
+/// Spanne (23.–25.) auch unter den ersten gestreiften Tagen durch, ohne die Streifen zu verdecken (Blindtest v11).
 struct DayCell: View {
     let day: Int
     let isPeriod: Bool
     let isForecast: Bool
-    /// Möglicher Beginn vor dem erwarteten Tag: Punktlinie.
+    /// Möglicher Beginn (ganze Spanne ab heute): Punktlinie in eigener Zeile.
     var isPossible: Bool = false
     let isFertile: Bool
     var joinsBefore: Bool = false
     var joinsAfter: Bool = false
     var fertileJoinsBefore: Bool = false
     var fertileJoinsAfter: Bool = false
+    var possibleJoinsBefore: Bool = false
+    var possibleJoinsAfter: Bool = false
     let isOvulation: Bool
     let hasEntry: Bool
     let isToday: Bool
@@ -569,7 +576,7 @@ struct DayCell: View {
     private static let circle: CGFloat = 38
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: 1) {
             dayNumber
                 .frame(maxWidth: .infinity)
             Circle()
@@ -577,7 +584,9 @@ struct DayCell: View {
                 .frame(width: 6, height: 6)
                 .accessibilityHidden(true)
             bands
-                .frame(height: 12)
+                .frame(height: 10)
+            possibleLine
+                .frame(height: 4)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
@@ -617,7 +626,7 @@ struct DayCell: View {
 
     @ViewBuilder private var bands: some View {
         ZStack {
-            if isFertile, !isPeriod, !isForecast, !isPossible {
+            if isFertile, !isPeriod, !isForecast {
                 fertileShape.fill(Palette.fertile)
                     .frame(height: 5)
                     .padding(.leading, fertileJoinsBefore ? 0 : 4)
@@ -640,13 +649,7 @@ struct DayCell: View {
                         if !joinsAfter { Rectangle().fill(Palette.marigold).frame(width: 1.2) }
                     }
                     .clipShape(shape)
-                    .frame(height: 10)
-                    .padding(.leading, joinsBefore ? 0 : 4)
-                    .padding(.trailing, joinsAfter ? 0 : 4)
-            } else if isPossible {
-                DotLine()
-                    .stroke(Palette.marigold, style: DotLine.style)
-                    .frame(height: 10)
+                    .frame(height: 9)
                     .padding(.leading, joinsBefore ? 0 : 4)
                     .padding(.trailing, joinsAfter ? 0 : 4)
             }
@@ -654,9 +657,21 @@ struct DayCell: View {
                 Diamond()
                     .fill(Palette.ovulation)
                     .overlay(Diamond().stroke(Palette.bg, lineWidth: 1))
-                    .frame(width: 12, height: 12)
+                    .frame(width: 10, height: 10)
             }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// Punktlinie „möglicher Beginn“ (eigene Zeile, durchgehend über die Spanne).
+    @ViewBuilder private var possibleLine: some View {
+        if isPossible {
+            DotLine()
+                .stroke(Palette.marigold, style: DotLine.style)
+                .padding(.leading, possibleJoinsBefore ? -2 : 3)
+                .padding(.trailing, possibleJoinsAfter ? -2 : 3)
+        } else {
+            Color.clear
+        }
     }
 }

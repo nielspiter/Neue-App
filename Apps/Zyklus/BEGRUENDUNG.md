@@ -633,6 +633,80 @@ Quelle: `entwuerfe/app-fotos-v10/blindtest.md`. Noch nicht neu fotografiert, Swi
 - **Nicht geändert (aus dem Blindtest, nicht beauftragt):** Kalenderkopf (Jahr grau, Knopf in zweiter Zeile), Verlauf
   (Achse ab 20, „Sept.“), „Pille täglich“ ohne Untertitel, „Stimmungsschwankungen“ → „schwankend“.
 
+### Korrekturen nach Blindtest v11 (19.12.)
+
+Quelle: `entwuerfe/app-fotos-v11/blindtest.md`. Noch nicht neu fotografiert, Swift nur in der CI übersetzt.
+
+- **Heute-Bogen fertig gezeichnet.**
+  - **Heute = Punkt mit Ring** in Tinte auf einem Hof in Kartenfarbe (Hof 24 pt, Ring 17 pt, Punkt 8 pt), genau bei
+    Tag ÷ Länge (24/29, Entscheidung v7 bleibt). Dunkel: fast weißer Ring und Punkt auf fast schwarzem Hof. Drei Zeichen,
+    drei Formen: Punkt mit Ring = heute, Raute = Eisprung (blau), hohler oranger Ring ohne Punkt = nächste Periode.
+    „heute“ steht 8 pt hinter dem Hof (vorher klebte es am Strich). Vorher: schwarzer Strich quer über den Bogen, wirkte
+    wie ein Fremdstrich.
+  - **Spanne 23.–25. gepunktet am Bogenende**, als eigene Punkt-Spur außen neben dem Bogen (4-pt-Punkte alle 7 pt,
+    6 pt neben dem Bogen) vom Anfang des 23. bis zum Anfang des 25. Der erwartete Tag (24.) liegt genau am runden Ende,
+    der 25. ein kurzes Stück dahinter unter der Waagrechten (`ArcDays.window`, `tailDays`, höchstens 3 Tage:
+    `maxTailDays`). Gleiche Form wie die Punktlinie „möglicher Beginn“ im Kalender.
+  - **Alternativen:** (a) Punkte auf dem Bogen statt daneben: das runde Ende (18 pt) verdeckt den einen Tag vor dem
+    erwarteten Tag (≈ 15 pt) zur Hälfte, im Bild blieb ein einzelner Punkt. (b) Bogen bis zum Ende der Spanne
+    verlängern: dann stünde heute bei 24/31 = 77 % statt 24/29 = 83 % – genau der Bruch, den v7 behoben hat. (c) Nur die
+    Tage vor dem erwarteten Tag zeigen: dann fehlte der 25. wie bisher im Kalender.
+  - **Kontrast der kleinen Bogen-Beschriftungen** (nachgerechnet, WCAG): „Periode“ `marigoldText` #A34A0B auf Weiß
+    5,9 : 1, dunkel #F59A4A auf Karte #16171C 8,2 : 1; „fruchtbar“ `fertileText` #1D5FAF 6,4 : 1, dunkel #8CC4FA 9,7 : 1;
+    „nächste Periode“ und „Eisprung“ `mute` #6B7280 4,8 : 1, dunkel #9298A3 6,2 : 1; „heute“ Tinte 18,9 : 1 bzw.
+    16,3 : 1. Das stand schon so im Code; der Blindtest hat am verkleinerten Foto (414 px breit) die Flächenfarbe
+    geschätzt. Nicht geändert, nur im Code belegt.
+- **Kalender: möglicher Beginn über die ganze Spanne.** Die Punktlinie läuft jetzt unter 23., 24. und 25. (alle Tage der
+  Spanne ab heute, `NextPeriod.possibleStart`, vorher `possibleEarly` nur der 23.) und hat eine eigene Zeile unter den
+  Bändern, so dass sie unter den ersten gestreiften Tagen durchläuft, ohne die Streifen zu verdecken. Zeilenhöhe 60 statt
+  58 pt. Zeitleiste der Tageskarte ebenso (Punktlinie direkt unter dem Balken). Damit nennen Text („Spanne
+  23.–25. Dez.“), Bogen, Raster und Zeitleiste dieselben Tage. Test `testPossibleStartMarksWholeWindowFromToday`,
+  `testArcWindowTailIsCapped`.
+  - **Bewusst gedreht gegenüber v10:** Dort war „den 25. zusätzlich markieren“ abgelehnt (zwei Zeichen auf einem Tag).
+    Mit der eigenen Zeile liegen die Zeichen nicht mehr übereinander; der Blindtest v11 hat den fehlenden 25. als
+    Widerspruch Nr. 1 gezählt.
+- **Begrüßungsbild** (`bild/begruessung.py`, hell und dunkel neu erzeugt): Heute als Punkt mit Ring, Spanne als
+  Punkt-Spur am Bogenende, gleiche Maße wie in der App.
+- **Dunkelmodus „Eintragen“: nicht geändert, schon dunkle Schrift.** Im Foto v11 gemessen: Fläche #DE6E2C, Schrift
+  ≈ #230000 (fast schwarz), gezeichnet mit `Palette.onAction` dunkel #0B0B0F: 6,0 : 1. Weiß auf #DE6E2C wären 3,3 : 1 –
+  das hat der Blindtest am kleinen Bild vermutet. Der Kern hellt Akzente unter Leuchtdichte 0,26 auf; #DE6E2C liegt bei
+  0,27, bleibt also unverändert.
+- **Eintragen-Blatt.**
+  - Gewählte Felder deutlich: Fläche #FADCC2 (dunkel #4F2E12) statt der blassen #FDF0E4 (1,1 : 1 zu Weiß), Rand 2 pt
+    statt 1,5 pt, Schrift halbfett #8A3D07 (5,9 : 1; dunkel #F59A4A 5,5 : 1). Himmelblau #D6E7FB mit #1D5FAF (5,0 : 1),
+    dunkel #1A3A5C mit #8CC4FA (6,3 : 1). Gilt auch für die Blutungsstufen und „Mein Ziel“ (Blindtest: angleichen).
+    Neue Farben `marigoldSelect`, `marigoldSelectText`, `fertileSelect`.
+  - Stimmungen mit kleinem Umriss-Symbol als Stimmungswetter: ruhig `cloud.sun`, fröhlich `sun.min`, gereizt
+    `cloud.bolt`, traurig `cloud.rain`, ängstlich `wind`, Stimmungsschwankungen `cloud.sun.rain`, voller Energie `bolt`.
+    Ungewählt grau, gewählt im Ton der Gruppe. Keine Gesichter (Emoji-Nähe, Flo/Clue).
+  - **Beschwerden ohne Symbol** (bewusst): Für Krämpfe, Blähbauch, Brust empfindlich, Pickel gibt es keine eindeutigen,
+    ruhigen SF-Symbole; ein gleicher Farbtupfer an jeder Kapsel trüge keine Bedeutung.
+  - „keine Blutung“, „nichts davon“ und „kein Ausfluss“ als schlichter Textknopf am Ende der Gruppe (Kreis bzw. Haken,
+    Nebentext-Grau, gewählt im Ton der Gruppe), nicht mehr als Kapsel zwischen den Merkmalen (`NoneTextButton`).
+  - „Speichern“ ohne Auswahl: unter dem Knopf steht „Erst etwas auswählen.“ (vorhandener Text `entry.save.empty`, bisher
+    nur für VoiceOver). Die Zeile verschwindet, sobald etwas gewählt ist.
+- **Menüleiste.** Heute-Symbol `sun.max` statt `circle.dotted` (las sich wie ein Lade-Kreisel). Nicht die Ringelblume:
+  Die steht schon auf Heute. Strich über dem aktiven Reiter: sitzt im Kern (`TabShell.classicBar`) an der Oberkante der
+  Leiste und ist von der App aus nicht verschiebbar. App-seitig endet der ausgeblendete Inhalt jetzt 10 pt über der
+  Leiste (`Leicht.barGap`), damit „Mi. 9. Dez.“ bzw. die Kalender-Karte nicht mehr an den Strich stoßen. **Offen (Kern):**
+  Abstand zwischen Strich und Leistenkante.
+- **Blüte auf Heute: reines Markenzeichen, kleiner und an anderer Stelle.** 16 pt vor dem Datum statt 30 pt oben rechts.
+  Oben rechts ist auf dem iPhone der Platz für Knöpfe, deshalb las sich die Blüte als Knopf ohne Funktion.
+  **Alternative:** Tippen → „Über Calendula“. Nicht gewählt: „Über“ steht schon unter „Ich“, ein zweiter Weg brächte
+  nichts Neues und einen Knopf mehr auf der ruhigsten Seite.
+- **Bezahlseite [B].** Symbol `leaf` statt `camera.macro` (Tulpe). Geprüft: Eine Ringelblume oder Korbblüte gibt es in
+  den SF Symbols nicht; `sun.max` ist jetzt das Reiter-Symbol von Heute, `rays` sieht aus wie ein Lade-Kreisel,
+  `sparkles` steht für KI. `leaf` gehört zur Pflanze und behauptet keine falsche Blume. Risiko: `leaf` ist auch das
+  Symbol für Kinderwunsch (Fragebogen, Eintragen) – andere Seite, anderer Zusammenhang.
+- **Offen, nur im Kern lösbar (wie v9/v10):** eigene Ringelblume auf der Bezahlseite (nur SF-Symbol möglich); Serifen-Titel
+  „Calendula“/„Calendula Premium“; Karten-Texte der Begrüßung fett und Leerraum darüber; Beschriftung des
+  Begrüßungsbilds; Bezahlseite: Satz an der grauen/weißen Kante, drei Links untereinander, „Monatlich“ ohne Rahmen;
+  Strich-Abstand der Menüleiste.
+- **Bewusst nicht geändert:** Verlauf-Achse ab 20 (v7: 28/29/30 sonst ununterscheidbar; die Achse ist beschriftet);
+  Menüleiste `classic` ohne Mittelknopf (v10); Farben Ringelblumen-Orange/Himmelblau (v9); heute bei Tag ÷ Länge auf dem
+  Bogen (v7, siehe Alternative b oben); Kalender-Heute-Kreis in Tinte (eigene Form, die Akzentfarbe ist Handlungen
+  vorbehalten); Kalenderkopf und Verlauf-Farben (nicht beauftragt).
+
 ---
 
 ## Teil C – Sprachen und offene Hürden

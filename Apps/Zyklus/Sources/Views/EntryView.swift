@@ -62,12 +62,14 @@ struct EntryDraft: Equatable {
 }
 
 /// Eintragen (Entwürfe v3, Eintragen-a, Blindtest 15.12.2026, v6 18.12. und v10 18./19.12.): eine Datumszeile (antippen =
-/// Tag wählen), Blutung als Tropfen-Stufen (1–4 Tropfen in einer Reihe, „keine Blutung“ getrennt darunter), je weitere
-/// Frage ein Gruppen-Symbol und runde Auswahlfelder (44 pt, gewählt getönt in Ringelblumen-Orange bzw. Himmelblau),
-/// „nichts davon“ jeweils am Ende. Kinderwunsch mit Temperatur und LH-Test in einer eigenen hellen Karte. Eigene Kopfleiste
+/// Tag wählen), Blutung als Tropfen-Stufen (1–4 Tropfen in einer Reihe), je weitere Frage ein Gruppen-Symbol und runde
+/// Auswahlfelder (44 pt, gewählt deutlich getönt mit Rand 2 pt in Ringelblumen-Orange bzw. Himmelblau), Stimmungen mit
+/// kleinem Wetter-Symbol. „keine Blutung“/„nichts davon“ als schlichter Textknopf am Ende der Gruppe (Blindtest v11).
+/// Kinderwunsch mit Temperatur und LH-Test in einer eigenen hellen Karte. Eigene Kopfleiste
 /// statt der System-Leiste (Blindtest v10: dort war „Speichern“ hellgrau und rechts enger am Rand als „Abbrechen“ links):
 /// „Abbrechen“ links und „Speichern“ rechts als gleich große Pillen mit 20 pt Rand wie der Inhalt; ohne Angaben
-/// „Speichern“ in Nebentext-Grau auf Weiß (4,8:1). „Abbrechen“ fragt bei Änderungen, ob sie verworfen werden sollen.
+/// „Speichern“ in Nebentext-Grau auf Weiß (4,8:1) mit der Zeile „Erst etwas auswählen.“ darunter (Blindtest v11: grau ohne
+/// Grund). „Abbrechen“ fragt bei Änderungen, ob sie verworfen werden sollen.
 /// Nichts gewählt heißt „nicht erfasst“, „keine“/„nichts davon“ heißt bewusst nein (Hinweis nur für VoiceOver).
 struct EntryView: View {
     @Environment(\.modelContext) private var context
@@ -150,6 +152,24 @@ struct EntryView: View {
 
     /// „Abbrechen“ links, „Speichern“ rechts: gleich hohe Pillen, gleicher Rand links und rechts (20 pt wie der Inhalt).
     private var topBar: some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            topButtons
+            if draft.count == 0 {
+                Text(T("entry.save.empty"))
+                    .font(Typo.note)
+                    .foregroundStyle(Palette.mute)
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+        .padding(.bottom, 4)
+        .background(Palette.surface)
+    }
+
+    private var topButtons: some View {
         HStack(spacing: 12) {
             Button { cancelTapped() } label: {
                 Text(T("common.cancel"))
@@ -167,10 +187,6 @@ struct EntryView: View {
             Spacer(minLength: 8)
             saveButton
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 4)
-        .background(Palette.surface)
     }
 
     // MARK: Kopf: eine Datumszeile
@@ -221,6 +237,22 @@ struct EntryView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Kleines Symbol vor einer Stimmung: Stimmungswetter (Blindtest v11: Kapseln ohne Farbe und Symbol). Bewusst Wetter
+    /// statt Gesichter (keine Emoji, Abstand zu Flo und Clue). Beschwerden bekommen keins: Für Krämpfe, Blähbauch, Brust
+    /// oder Pickel gibt es keine eindeutigen, ruhigen Symbole, und ein gleicher Farbtupfer an jeder Kapsel sagte nichts.
+    private func moodSymbol(_ s: Symptom) -> String? {
+        switch s {
+        case .calm: return "cloud.sun"
+        case .happy: return "sun.min"
+        case .irritable: return "cloud.bolt"
+        case .sad: return "cloud.rain"
+        case .anxious: return "wind"
+        case .moodSwings: return "cloud.sun.rain"
+        case .energetic: return "bolt"
+        default: return nil
+        }
+    }
+
     /// Symbol je Gruppe (SF Symbols, nur Umriss-Symbole, gleiche Strichstärke).
     private func symbol(_ g: SymptomGroup) -> String {
         switch g {
@@ -249,7 +281,7 @@ struct EntryView: View {
 
     /// Blutungsstärke als Stufen: Schmierblutung 1 Tropfen bis stark 4 Tropfen, in einer Reihe, Wort darunter
     /// (Blindtest v10: vorher fünf gleiche Text-Felder). Passt die Reihe nicht (lange Wörter, große Schrift), stehen die
-    /// Stufen als Felder mit Tropfen nebeneinander und brechen um. „keine Blutung“ steht getrennt darunter.
+    /// Stufen als Felder mit Tropfen nebeneinander und brechen um. „keine Blutung“ als Textknopf darunter (Blindtest v11).
     private var flowRow: some View {
         section(T("group.flow"), systemImage: "drop") {
             ViewThatFits(in: .horizontal) {
@@ -263,7 +295,7 @@ struct EntryView: View {
                     ForEach(Flow.allCases) { f in flowLevel(f, stacked: false) }
                 }
             }
-            noBox(.flow, title: T("entry.no.flow"), tone: .marigold)
+            noButton(.flow, title: T("entry.no.flow"), tone: .marigold)
         }
         .accessibilityValue(answerText(draft.answer(.flow)))
         .accessibilityHint(T("entry.tristate.hint"))
@@ -285,9 +317,10 @@ struct EntryView: View {
         let font: Font = stacked
             ? (isOn ? Font.system(.subheadline, design: .default, weight: .semibold) : Typo.label)
             : (isOn ? Typo.bodyStrong : Typo.body)
+        let selTone = GroupTone.marigold
         let title = Text(f.title)
             .font(font)
-            .foregroundStyle(isOn ? Palette.marigoldText : Palette.ink)
+            .foregroundStyle(isOn ? selTone.text : Palette.ink)
             .lineLimit(1)
             .fixedSize()
         return Button {
@@ -311,10 +344,10 @@ struct EntryView: View {
             }
             .padding(.horizontal, stacked ? 10 : 14)
             .frame(minWidth: 44, minHeight: 46)
-            .background(isOn ? Palette.marigoldTint : Palette.surface,
+            .background(isOn ? selTone.tint : Palette.surface,
                         in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(isOn ? Palette.marigold : Palette.line, lineWidth: isOn ? 1.5 : 1))
+                .strokeBorder(isOn ? selTone.border : Palette.line, lineWidth: isOn ? 2 : 1))
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -331,15 +364,18 @@ struct EntryView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             FlowRows(spacing: 10) {
-                // Eigenes „nein“-Merkmal (z. B. „kein Ausfluss“) ans Ende, wie „nichts davon“.
                 ForEach(g.symptoms.filter { $0 != g.noneSymptom }) { s in
                     chip(s, tone: tone(g))
                 }
-                if let none = g.noneSymptom {
-                    chip(none, tone: tone(g))
-                } else {
-                    noBox(.group(g), title: T("entry.no.group"), tone: tone(g))
+            }
+            // „nein“ als Textknopf am Ende der Gruppe; eigenes „nein“-Merkmal (z. B. „kein Ausfluss“) ebenso.
+            if let none = g.noneSymptom {
+                NoneTextButton(title: none.title, isOn: draft.symptoms.contains(none), tone: tone(g)) {
+                    draft.toggle(none)
+                    Haptics.tick()
                 }
+            } else {
+                noButton(.group(g), title: T("entry.no.group"), tone: tone(g))
             }
         }
         .accessibilityValue(answerText(draft.answer(.group(g))))
@@ -358,15 +394,15 @@ struct EntryView: View {
     }
 
     private func chip(_ s: Symptom, tone: GroupTone) -> some View {
-        ChoiceChip(title: s.title, isOn: draft.symptoms.contains(s), tone: tone) {
+        ChoiceChip(title: s.title, isOn: draft.symptoms.contains(s), tone: tone, symbol: moodSymbol(s)) {
             draft.toggle(s)
             Haptics.tick()
         }
     }
 
-    /// Auswahlfeld „nein“ einer Frage („keine Blutung“, „nichts davon“), steht am Ende der Gruppe.
-    private func noBox(_ q: EntryQuestion, title: String, tone: GroupTone) -> some View {
-        ChoiceChip(title: title, isOn: draft.declined.contains(q), tone: tone) {
+    /// „nein“ einer Frage („keine Blutung“, „nichts davon“) als Textknopf am Ende der Gruppe.
+    private func noButton(_ q: EntryQuestion, title: String, tone: GroupTone) -> some View {
+        NoneTextButton(title: title, isOn: draft.declined.contains(q), tone: tone) {
             draft.toggleNo(q)
             Haptics.tick()
         }

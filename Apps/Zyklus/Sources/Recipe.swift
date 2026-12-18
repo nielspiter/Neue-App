@@ -105,10 +105,12 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "chart.bar", text: T("paywall.b.patterns"), premiumValue: "✓"),
             PaywallBenefit(systemImage: "doc.richtext", text: T("paywall.b.reportAll"), premiumValue: "✓")
         ],
-        // Blüte (Calendula = Ringelblume) statt Dokument-Symbol (Blindtest v10). Der Kern nimmt hier nur ein SF-Symbol,
-        // kein Bild aus den Assets: `camera.macro` ist die Blüte der SF Symbols. Die eigene Ringelblume (CalendulaMark)
-        // auf der Bezahlseite braucht eine Kern-Änderung (offen, BEGRUENDUNG.md).
-        symbol: "camera.macro",
+        // Blatt statt Tulpe (Blindtest v11: `camera.macro` ist eine Tulpe, bei einem Namen, der die Blume ist, ein
+        // Bruch). Der Kern nimmt hier nur ein SF-Symbol, kein Bild aus den Assets. Geprüft: Eine Ringelblume oder
+        // Korbblüte gibt es in den SF Symbols nicht; `sun.max` ist jetzt das Zeichen des Reiters Heute, `rays` sieht
+        // aus wie ein Lade-Kreisel, `sparkles` steht für KI. `leaf` ist neutral und gehört zur Pflanze. Die eigene
+        // Ringelblume (CalendulaMark) auf der Bezahlseite braucht eine Kern-Änderung (offen, BEGRUENDUNG.md).
+        symbol: "leaf",
         freeNote: T("paywall.free")
     )
 
@@ -215,6 +217,14 @@ enum Palette {
     static let onAction = dyn(0xFFFFFF, 0x0B0B0F)
     /// Helle Orange-Tönung: gewählter Kalendertag (hell und dunkel blass, Schrift `marigoldText`).
     static let marigoldTint = dyn(0xFDF0E4, 0x3A2614)
+    /// Gewähltes Auswahlfeld im Eintragen-Blatt und bei „Mein Ziel“ (Blindtest v11: die blasse Tönung war kaum von
+    /// ungewählt zu unterscheiden). Fläche hell #FADCC2 (Rand `marigold` 3,0:1 zu Weiß), dunkel #4F2E12.
+    static let marigoldSelect = dyn(0xFADCC2, 0x4F2E12)
+    /// Schrift auf `marigoldSelect`: hell #8A3D07 5,9:1, dunkel #F59A4A 5,5:1.
+    static let marigoldSelectText = dyn(0x8A3D07, 0xF59A4A)
+    /// Gewähltes Auswahlfeld in Himmelblau (Ausfluss, Kinderwunsch): hell #D6E7FB, Schrift `fertileText` 5,0:1; dunkel
+    /// #1A3A5C, Schrift 6,3:1.
+    static let fertileSelect = dyn(0xD6E7FB, 0x1A3A5C)
     /// Rest des Zyklus im Verlauf-Balken (deutlich sichtbar neben dem Endpunkt in `marigold`).
     static let barRest = dyn(0xF8D5B8, 0x4A3220)
     /// Fruchtbare Tage (geschätzt): eigene kühle Farbe Himmelblau (18.12.: statt Türkis, Abstand zu Flo), nur Fläche und Strich.

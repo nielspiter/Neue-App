@@ -17,6 +17,10 @@ enum Leicht {
     static let pageBottom: CGFloat = 48
     /// Höhe der weichen Ausblendung am unteren Rand des sichtbaren Bereichs (über der Menüleiste).
     static let fadeHeight: CGFloat = 28
+    /// Freier Streifen zwischen dem ausgeblendeten Inhalt und der Menüleiste (Blindtest v11: der Strich über dem aktiven
+    /// Reiter stieß an „Mi. 9. Dez.“ bzw. an die Kalender-Karte). Der Strich selbst sitzt im Kern an der Oberkante der
+    /// Leiste und ist von der App aus nicht verschiebbar.
+    static let barGap: CGFloat = 10
 }
 
 // MARK: Grund und Karten
@@ -37,6 +41,8 @@ extension View {
                 Rectangle().fill(Color.black)
                 LinearGradient(colors: [Color.black, Color.black.opacity(0)], startPoint: .top, endPoint: .bottom)
                     .frame(height: Leicht.fadeHeight)
+                Color.clear
+                    .frame(height: Leicht.barGap)
             }
             .padding(.top, -2000)
             .padding(.horizontal, -40)
@@ -309,25 +315,26 @@ struct LineButtonLabel: View {
 
 // MARK: Bedienelemente
 
-/// Farbton einer Gruppe im Eintragen-Blatt. Gewählte Auswahlfelder sind getönt (helle Fläche, farbiger Rand, farbige
-/// Schrift), nicht voll gefüllt: Blindtest v10 – voll gefülltes Orange sah aus wie ein Aktionsknopf („Mein Ziel“), und
-/// eine gewählte Auswahl soll sich vom Handlungs-Orange der Knöpfe unterscheiden. Die Gruppen-Symbole sind alle gleich
-/// (Tinte, `LineIcon`, Blindtest v9). Nur zwei Töne: Ringelblumen-Orange, Himmelblau für Fruchtbares.
+/// Farbton einer Gruppe im Eintragen-Blatt. Gewählte Auswahlfelder sind getönt (deutliche helle Fläche, farbiger Rand
+/// 2 pt, dunkle farbige Schrift halbfett), nicht voll gefüllt: Blindtest v10 – voll gefülltes Orange sah aus wie ein
+/// Aktionsknopf („Mein Ziel“). Blindtest v11: die blasse Tönung #FDF0E4 (1,1:1 zu Weiß) war kaum von ungewählt zu
+/// unterscheiden, jetzt #FADCC2 bzw. #D6E7FB. Die Gruppen-Symbole sind alle gleich (Tinte, `LineIcon`, Blindtest v9).
+/// Nur zwei Töne: Ringelblumen-Orange, Himmelblau für Fruchtbares.
 enum GroupTone {
     case marigold, teal, neutral
 
-    /// Helle Fläche eines gewählten Felds.
+    /// Fläche eines gewählten Felds.
     var tint: Color {
         switch self {
-        case .marigold, .neutral: return Palette.marigoldTint
-        case .teal: return Palette.fertileTint
+        case .marigold, .neutral: return Palette.marigoldSelect
+        case .teal: return Palette.fertileSelect
         }
     }
 
-    /// Schrift auf `tint` (hell 5,3:1 bzw. über 5:1, dunkel über 6:1, siehe `Palette`).
+    /// Schrift auf `tint` (Orange hell 5,9:1, dunkel 5,5:1; Himmelblau hell 5,0:1, dunkel 6,3:1, siehe `Palette`).
     var text: Color {
         switch self {
-        case .marigold, .neutral: return Palette.marigoldText
+        case .marigold, .neutral: return Palette.marigoldSelectText
         case .teal: return Palette.fertileText
         }
     }
@@ -341,7 +348,10 @@ enum GroupTone {
     }
 }
 
-/// Rundes Auswahlfeld (Kapsel, mindestens 44 pt hoch). Gewählt: getönt im Ton der Gruppe mit Haken.
+/// Rundes Auswahlfeld (Kapsel, mindestens 44 pt hoch). Gewählt: getönt im Ton der Gruppe mit Rand 2 pt, halbfett und
+/// mit Haken (ohne eigenes Symbol) – Auswahl ist also auch ohne Farbe erkennbar.
+/// `symbol`: kleines Umriss-Symbol vor dem Wort (Stimmungen als Wetter, Blindtest v11), ungewählt in Nebentext-Grau,
+/// gewählt im Ton der Gruppe; statt des Hakens.
 /// `fills`: so breit wie möglich (zwei gleich breite Felder nebeneinander als Umschalter).
 /// `singleLine`: Umschalter mit genau einer Zeile und ohne Haken (beide Felder gleich hoch, Blindtest v7 „Mein Ziel“);
 /// die Titel sind dafür kurz gehalten („Zyklus“, „Kinderwunsch“).
@@ -351,12 +361,18 @@ struct ChoiceChip: View {
     var tone: GroupTone = .neutral
     var fills: Bool = false
     var singleLine: Bool = false
+    var symbol: String? = nil
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                if isOn, !singleLine {
+                if let symbol {
+                    Image(systemName: symbol)
+                        .font(.system(size: 14, weight: .regular))
+                        .foregroundStyle(isOn ? tone.text : Palette.mute)
+                        .accessibilityHidden(true)
+                } else if isOn, !singleLine {
                     Image(systemName: "checkmark")
                         .font(.system(size: 13, weight: .semibold))
                         .accessibilityHidden(true)
@@ -380,8 +396,37 @@ struct ChoiceChip: View {
             .frame(maxWidth: fills ? .infinity : nil)
             .frame(minWidth: 44, minHeight: 46)
             .background(isOn ? tone.tint : Palette.surface, in: Capsule())
-            .overlay(Capsule().strokeBorder(isOn ? tone.border : Palette.line, lineWidth: isOn ? 1.5 : 1))
+            .overlay(Capsule().strokeBorder(isOn ? tone.border : Palette.line, lineWidth: isOn ? 2 : 1))
             .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? [.isSelected] : [])
+    }
+}
+
+/// „nein“ einer Frage („keine Blutung“, „nichts davon“, „kein Ausfluss“) als schlichter Textknopf am Ende der Gruppe statt
+/// als Kapsel zwischen den Merkmalen (Blindtest v11: „keine Blutung“ stand allein in einer Zeile wie ein Umbruch-Rest,
+/// „nichts davon“ sah aus wie eine Stimmung). Ungewählt Nebentext-Grau (4,8:1 auf Weiß), gewählt mit Haken im Ton der
+/// Gruppe, halbfett. Mindestens 44 pt hoch.
+struct NoneTextButton: View {
+    let title: String
+    let isOn: Bool
+    var tone: GroupTone = .neutral
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 15, weight: .regular))
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(isOn ? Typo.kicker : Typo.note)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(isOn ? tone.text : Palette.mute)
+            .frame(minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
@@ -581,7 +626,7 @@ struct CycleRibbon: View {
     let fertile: ClosedRange<Int>?
     let ovulation: Int?
     let nextPeriod: ClosedRange<Int>?
-    /// Möglicher Beginn vor dem erwarteten Tag (Punktlinie wie im Kalender, Blindtest v10).
+    /// Möglicher Beginn, ganze Spanne ab heute (Punktlinie unter dem Balken wie im Kalender, Blindtest v10 und v11).
     var possible: ClosedRange<Int>? = nil
     let startLabel: String
     /// Beschriftung unter den fruchtbaren Tagen (Himmelblau).
@@ -637,15 +682,17 @@ struct CycleRibbon: View {
             line.addLine(to: CGPoint(x: r.maxX - 2, y: barY))
             context.stroke(line, with: .color(Palette.fertile), style: StrokeStyle(lineWidth: 4, lineCap: .round))
         }
-        if let possible {
-            let r = bar(possible)
-            context.stroke(DotLine().path(in: r), with: .color(Palette.marigold), style: DotLine.style)
-        }
         if let nextPeriod {
             let r = bar(nextPeriod).insetBy(dx: 1, dy: 0.75)
             let shape = Path(roundedRect: r, cornerRadius: r.height / 2)
             Stripes.draw(in: context, clip: shape, rect: r, color: Palette.marigold, spacing: 4, lineWidth: 1.4)
             context.stroke(shape, with: .color(Palette.marigold), lineWidth: 1.5)
+        }
+        if let possible {
+            // Eigene Zeile direkt unter dem Balken (wie im Kalender): läuft unter den ersten gestreiften Tagen durch.
+            let r = bar(possible)
+            let line = CGRect(x: r.minX, y: barY + barHeight / 2 + 1, width: r.width, height: 4)
+            context.stroke(DotLine().path(in: line), with: .color(Palette.marigold), style: DotLine.style)
         }
         if let ovulation, ovulation >= 1, ovulation <= n {
             let c = center(ovulation)
@@ -753,8 +800,12 @@ struct LegendSwatch: View {
 /// unten) bis zum Ende des Zyklus (rechts unten, Blindtest v7; mit `endCap` rundes hohles Ende = nächste Periode), kein
 /// voller Ring. Ohne `endCap` kann `nextPeriod` als hohles Stück auf dem Bogen liegen. Periode (eingetragen) Orange,
 /// fruchtbare Tage Himmelblau, Eisprung als blaue Raute (wie im Kalender und im Begrüßungsbild), erwartete Periode als
-/// hohles Stück mit orangem Rand (dieselben Tage wie im Kalender), heute als Strich quer über den Bogen in Tinte mit dem
-/// Wort „heute“ außen daran (Blindtest v9: vorher ein unbeschrifteter Punkt, im Dunkeln weiß wie der Eisprung-Punkt).
+/// hohles Stück mit orangem Rand (dieselben Tage wie im Kalender). Heute ist ein Punkt mit Ring in Tinte auf einem Hof in
+/// Kartenfarbe, das Wort „heute“ außen mit Luft daneben (Blindtest v11: der Strich quer über den Bogen wirkte wie ein
+/// Fremdstrich; v9: ein unbeschrifteter Punkt war im Dunkeln weiß wie der Eisprung). Drei Zeichen, drei Formen: Punkt mit
+/// Ring = heute, Raute = Eisprung, hohler oranger Ring = nächste Periode. Die Spanne des Beginns (`window`, z. B.
+/// 23.–25.) ist ein gepunkteter Abschnitt außen am Bogenende wie die Punktlinie „möglicher Beginn“ im Kalender; Tage nach
+/// dem erwarteten Tag laufen als kurzes gepunktetes Stück neben dem runden Ende unter die Waagrechte.
 /// Beschriftet direkt an der Grafik statt mit Legende; in der Mitte
 /// „Tag 24 · von ca. 29“. Beschriftungen überlappen nie (wer keinen Platz hat, entfällt). Alle Tage 1-basiert.
 struct CycleArc: View {
@@ -776,6 +827,8 @@ struct CycleArc: View {
     /// Rundes, hohles Ende mit orangem Rand am rechten Bogenende: Hier beginnt die nächste Periode. Der Bogen ist dann
     /// genau ein Zyklus (Tag 1 bis Ø-Länge), damit „heute“ bei Tag/Länge steht (24/29 = 83 %, Blindtest v7).
     var endCap: Bool = false
+    /// Möglicher Beginn als Tage des Zyklus (Tag `days + 1` = rundes Ende), gepunktet gezeichnet (`ArcDays.window`).
+    var window: ClosedRange<Int>? = nil
     @ScaledMetric(relativeTo: .footnote) private var labelLine: CGFloat = 18
     /// Höhe des Mitteltexts (Zahl und Zusatz), wächst mit der Schriftgröße.
     @ScaledMetric(relativeTo: .largeTitle) private var centerHeight: CGFloat = 86
@@ -783,14 +836,29 @@ struct CycleArc: View {
     @ScaledMetric(relativeTo: .subheadline) private var centerTopLine: CGFloat = 22
 
     private static let lineWidth: CGFloat = 14
+    /// Größter Halbmesser des Bogens (breite Karte); daraus der Platz für das gepunktete Stück unter der Waagrechten.
+    private static let maxRadius: CGFloat = 160
 
-    private var bottomReserve: CGFloat { labelLine + 14 }
+    /// Tage hinter dem runden Ende, die gepunktet unter der Waagrechten weiterlaufen.
+    private var tailDays: Int {
+        guard endCap, let window else { return 0 }
+        return max(0, window.upperBound - (max(days, 1) + 1))
+    }
+
+    /// Zusätzlicher Platz unten, wenn das gepunktete Stück tiefer reicht als die Beschriftungszeile.
+    private var tailExtra: CGFloat {
+        guard tailDays > 0 else { return 0 }
+        let depth = (Self.maxRadius + 13) * CGFloat(sin(Double.pi * Double(tailDays) / Double(max(days, 1)))) + 4
+        return max(0, ceil(depth - (labelLine + 14)))
+    }
+
+    private var bottomReserve: CGFloat { labelLine + 14 + tailExtra }
 
     var body: some View {
         Canvas { context, size in
             draw(context, size: size)
         }
-        .frame(height: 170 + labelLine * 2)
+        .frame(height: 170 + labelLine * 2 + tailExtra)
         .frame(maxWidth: .infinity)
         .overlay(alignment: .bottom) {
             VStack(spacing: 0) {
@@ -823,18 +891,23 @@ struct CycleArc: View {
         let lw = Self.lineWidth
         let cy = size.height - bottomReserve
         let cx = size.width / 2
-        let r = max(20, min(size.width / 2 - lw / 2 - 2, cy - labelLine - 12 - lw / 2))
+        // Mit Spanne liegt außen eine Punkt-Spur (`laneGap` neben dem Bogen): dafür seitlich Platz lassen.
+        let laneGap: CGFloat = 6
+        let sideRoom = (endCap && window != nil) ? lw / 2 + laneGap + 3 : lw / 2 + 2
+        let r = max(20, min(size.width / 2 - sideRoom, cy - labelLine - 12 - lw / 2))
 
-        /// Punkt auf dem Bogen: t = 0 links unten, 0,5 oben, 1 rechts unten.
+        /// Höchste Stelle auf dem Bogen: 1 = rechts unten, darüber nur das gepunktete Stück hinter dem runden Ende.
+        let tMax = 1 + CGFloat(tailDays) / CGFloat(n)
+        /// Punkt auf dem Bogen: t = 0 links unten, 0,5 oben, 1 rechts unten (über 1: unter der Waagrechten rechts).
         func point(_ t: CGFloat, _ radius: CGFloat) -> CGPoint {
-            let a = Double.pi * (1 + Double(min(max(t, 0), 1)))
+            let a = Double.pi * (1 + Double(min(max(t, 0), tMax)))
             return CGPoint(x: cx + radius * CGFloat(cos(a)), y: cy + radius * CGFloat(sin(a)))
         }
-        func arc(_ t0: CGFloat, _ t1: CGFloat) -> Path {
+        func arc(_ t0: CGFloat, _ t1: CGFloat, radius: CGFloat? = nil) -> Path {
             var path = Path()
             let steps = max(2, Int((t1 - t0) * 160))
             for i in 0...steps {
-                let p = point(t0 + (t1 - t0) * CGFloat(i) / CGFloat(steps), r)
+                let p = point(t0 + (t1 - t0) * CGFloat(i) / CGFloat(steps), radius ?? r)
                 if i == 0 { path.move(to: p) } else { path.addLine(to: p) }
             }
             return path
@@ -849,6 +922,16 @@ struct CycleArc: View {
         }
         func middle(_ d: Int) -> CGFloat { (CGFloat(min(max(d, 1), n)) - 0.5) / CGFloat(n) }
         let stroke = StrokeStyle(lineWidth: lw, lineCap: .round)
+        /// Gepunkteter Abschnitt „möglicher Beginn“: vom Anfang des frühesten bis zum Anfang des spätesten möglichen Tages
+        /// (Tag `days + 1` = rundes Ende bei 1), als eigene Punkt-Spur außen neben dem Bogen – wie im Kalender, wo die
+        /// Punktlinie eine eigene Zeile unter den Bändern hat. Auf dem Bogen selbst hätte das runde Ende die Punkte vor
+        /// dem erwarteten Tag zur Hälfte verdeckt (ein Tag sind bei 29 Tagen nur etwa 15 pt).
+        var dotted: (CGFloat, CGFloat)?
+        if endCap, let window {
+            let t0 = min(max(CGFloat(window.lowerBound - 1) / CGFloat(n), 0), 1)
+            let t1 = min(max(CGFloat(window.upperBound - 1) / CGFloat(n), t0), tMax)
+            if t1 > t0 { dotted = (t0, t1) }
+        }
 
         context.stroke(arc(0, 1), with: .color(Palette.track), style: stroke)
         if let nextPeriod {
@@ -874,6 +957,11 @@ struct CycleArc: View {
             context.stroke(diamond, with: .color(Palette.surface), lineWidth: 4)
             context.fill(diamond, with: .color(Palette.ovulation))
         }
+        if let dotted {
+            // Runde Punkte wie die Punktlinie im Kalender, etwas größer (4 pt, alle 7 pt).
+            context.stroke(arc(dotted.0, dotted.1, radius: r + lw / 2 + laneGap), with: .color(Palette.marigold),
+                           style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [0.1, 7]))
+        }
         if endCap {
             // Hohles rundes Ende (wie die erwartete Periode im Kalender: oranger Rand, innen Kartenfarbe).
             let p = point(1, r)
@@ -882,17 +970,18 @@ struct CycleArc: View {
             context.fill(Path(ellipseIn: CGRect(x: p.x - d / 2 + 2.5, y: p.y - d / 2 + 2.5, width: d - 5, height: d - 5)),
                          with: .color(Palette.surface))
         }
-        // Heute: Strich quer über den Bogen (wie der Heute-Strich im Kalender), genau bei Tag/Länge (Tag 24 von 29 =
-        // 24/29 des Bogens), mit Rand in Kartenfarbe, damit er sich von Bogen und Raute abhebt.
+        // Heute: Punkt mit Ring in Tinte genau bei Tag/Länge (Tag 24 von 29 = 24/29 des Bogens), auf einem Hof in
+        // Kartenfarbe, damit er sich von Bogen, Raute und Punkten abhebt (Blindtest v11: vorher ein Strich quer über den
+        // Bogen). Durchmesser 24 pt (Hof), Ring 17 pt, Punkt 8 pt; dunkel ist Tinte fast weiß, der Hof fast schwarz.
         var todayT: CGFloat?
         if let today, today >= 1 {
             let t = CGFloat(min(today, n)) / CGFloat(n)
             todayT = t
-            var tick = Path()
-            tick.move(to: point(t, r - lw / 2 - 5))
-            tick.addLine(to: point(t, r + lw / 2 + 5))
-            context.stroke(tick, with: .color(Palette.surface), style: StrokeStyle(lineWidth: 7, lineCap: .round))
-            context.stroke(tick, with: .color(Palette.ink), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+            let p = point(t, r)
+            func circle(_ d: CGFloat) -> Path { Path(ellipseIn: CGRect(x: p.x - d / 2, y: p.y - d / 2, width: d, height: d)) }
+            context.fill(circle(24), with: .color(Palette.surface))
+            context.stroke(circle(17), with: .color(Palette.ink), lineWidth: 2.5)
+            context.fill(circle(8), with: .color(Palette.ink))
         }
 
         // Beschriftungen: Mitteltext freihalten, dann Periode und nächste Periode unter den Enden, fruchtbar außen,
@@ -920,12 +1009,22 @@ struct CycleArc: View {
             let anchor = inside ? UnitPoint(x: 0.5 + 0.5 * c, y: 0.5 + 0.5 * s) : UnitPoint(x: 0.5 - 0.5 * c, y: 0.5 - 0.5 * s)
             place(string, at: p, anchor: anchor, color: color, font: font)
         }
-        // „heute“ zuerst (wichtigste Beschriftung), außen am Strich: 6 pt Luft hinter dem Strichende (Strich reicht 5 pt
-        // über den Bogen, Blindtest v10: das Wort klebte am Strich).
-        if let todayT { radial(todayLabel, t: todayT, inside: false, color: Palette.ink, font: Typo.kicker, gap: 11) }
+        // „heute“ zuerst (wichtigste Beschriftung), außen am Punkt: 8 pt Luft hinter dem Hof (Hof reicht 5 pt über den
+        // Bogen, Blindtest v10/v11: das Wort klebte am Zeichen).
+        if let todayT { radial(todayLabel, t: todayT, inside: false, color: Palette.ink, font: Typo.kicker, gap: 13) }
         let below = cy + lw / 2 + 4
+        // Schrift der Bogen-Beschriftungen nur in Text-Tönen (Blindtest v11, kleine Schrift ≥ 4,5:1): `marigoldText` hell
+        // 5,9:1 auf Weiß, dunkel 8,2:1 auf der Karte; `fertileText` 6,4:1 bzw. 9,7:1; `mute` 4,8:1 bzw. 6,2:1; Tinte
+        // 18,9:1 bzw. 16,3:1. Die Flächenfarben `marigold`/`fertile` (3,0:1) tragen nie Schrift.
         if periodDays > 0 { place(periodLabel, at: CGPoint(x: cx - r, y: below), anchor: .top, color: Palette.marigoldText) }
-        if nextPeriod != nil || endCap { place(nextLabel, at: CGPoint(x: cx + r, y: below), anchor: .top, color: Palette.mute) }
+        if nextPeriod != nil || endCap {
+            if tailDays > 0 {
+                // Rechts unter dem Ende läuft das gepunktete Stück nach unten: Wort links daneben, rechtsbündig.
+                place(nextLabel, at: CGPoint(x: cx + r - lw / 2 - 10, y: below), anchor: .topTrailing, color: Palette.mute)
+            } else {
+                place(nextLabel, at: CGPoint(x: cx + r, y: below), anchor: .top, color: Palette.mute)
+            }
+        }
         if let fertile {
             let s = span(fertile)
             radial(fertileLabel, t: (s.0 + s.1) / 2, inside: false, color: Palette.fertileText)
