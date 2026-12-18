@@ -1,5 +1,15 @@
 # Entscheidungen Getrennte Eltern (App „Pendelplan“, Projekt-id eltern)
 
+## Entscheidungsweg ab 18.12.2026 (Format ENTSCHEIDUNGSWEG.md: Datum · Frage · Alternativen · gewählt + Begründung · Annahme · umgesetzt in)
+Neueste oben. Vollständige Begründung je Bildschirm: `Apps/Pendelplan/BEGRUENDUNG.md` (Zweig claude/eltern-leitbild).
+
+- 2026-12-18 09:40 Wien · **Schulferien ohne KMK-Zugang?** · A nur Hinweis + eigene Eingabe (bisher) / B Sommerferien 2027 aus übereinstimmenden Ferienportalen / C alle Ferien aus Portalen ungeprüft · **B** – Sommer ist für die Betreuungsteilung am wichtigsten und in 3 Quellen gleich; übrige Ferien selbst eintragen, Prüfung gegen KMK in FUER_NIELS · Annahme ja · `Resources/Schulferien.json`, Commit eaf20b1d
+- 2026-12-18 09:30 Wien · **App-Symbol im neuen Stil?** · A „Pendel“ (Pille Aprikose/Iris mit Übergabe-Strich) / B „Wochen“ (7 Kapseln 3+4) / C „Zwei Kreise“ / D alt „Lochrand“ (Fahrkarte) · **A** – gleiches Bild wie die Leiste auf „Heute“, weiß und leicht, bei 60 px klar; D verstößt gegen den Standard (schwer, Fahrkarte) · Annahme ja · Bilder `Apps/Pendelplan/marke/symbole-v2/uebersicht.png`, Commit eaf20b1d
+- 2026-12-18 09:20 Wien · **Grundstil nach DESIGN_STANDARD (Zeitkarte hatte Stempel, Lochung, 3-px-Ecken, Versalien, Zusatzschriften)?** · L1 „Leicht Duo“ (Aprikose #F47B3B + Iris #4F6BED nur für die zwei Zuhause, Bedienung schwarz) / L2 „Ton-in-Ton“ (nur Iris + Tönung, Schraffur für B) / L3 „Zeitkarte-Farben leicht“ (Koralle + Kobalt) · **L1** – Blindprüfung (Claude-Unteragent, Cal-AI-Maßstab) 82 vs. 66 vs. 58: „leicht, wie ein Design-Studio“; L2 wirkt, als sei das andere Zuhause zweitrangig; L3: Rot wirkt wie Vorwurf, Knopf = Farbe des anderen Elternteils. Übernommen: Schraffur für B, neutrale graue Schildchen, beide Anteile gleich gewichtet. Koralle (Calendula) und Kobalt (Kilovia) waren zudem vergeben · Annahme ja (Astra ohne Guthaben) · Bilder `Apps/Pendelplan/entwuerfe/v2/bilder/*-L1|L2|L3.png`, Code `Sources/Style.swift`, Commit eaf20b1d
+- 2026-12-18 09:20 Wien · **Heute: Variante A (Satz + 14-Tage-Leiste) oder B (Wochenkacheln + Statuskarte)?** · **A** – beantwortet „Wo sind die Kinder?“ sofort; B als Alternative vorbereitet (`entwuerfe/v2/bilder/heute-b-L1.png`) · Annahme ja
+- 2026-12-18 09:20 Wien · **Ausgaben: A (Ausgleich groß + Belege) oder B (zwei Kacheln + Kategorien)?** · **A** – Ausgleich steht im Mittelpunkt, Belege nachvollziehbar; B zeigt den Betrag doppelt · Annahme ja · `entwuerfe/v2/bilder/ausgaben-b-L1.png`
+- 2026-12-18 09:10 Wien · **Zusatzschriften Alata/Mukta/Anonymous Pro behalten?** · A behalten / B SF Pro + SF Pro Rounded (Zahlen) · **B** – Standard verlangt Systemschrift/moderne Grotesk; kleinere App, Dynamic Type sauber · Annahme ja · Commit eaf20b1d
+
 | Datum | Art | Entscheidung | Begründung |
 |---|---|---|---|
 | 2026-12-14 19:00 | Inhaber | App wird gebaut wie alle anderen (Auftrag „die letzten 23 Apps“) | Auftrag |

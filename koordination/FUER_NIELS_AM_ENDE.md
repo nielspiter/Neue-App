@@ -228,3 +228,11 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Muttersprachler-Prüfung der Store-Texte FR/ES/IT/PT/NL/PL empfohlen (Astra-Gegenlesen fiel aus).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 
+## eltern (Alternio, Ordner Pendelplan – getrennte Eltern)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** Die App-ID `com.nielspiter.alternio` hat der Lauf „Apple einrichten“ am 18.12. angelegt, es fehlt nur der Eintrag. appstoreconnect.apple.com/apps → oben links „+“ → „Neue App“ → Plattform iOS, Name „Alternio – Betreuungsplan“ (falls vergeben „Alternio: Mein Betreuungsplan“), Primärsprache Deutsch, Bundle-ID `com.nielspiter.alternio`, SKU `alternio`, Zugriff „Voller Zugriff“ → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch (Frage `eltern-appstore-eintrag`).
+- **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `pendelplan.premium.yearly` 29,99 €/Jahr mit 7 Tagen gratis, `pendelplan.premium.monthly` 3,99 €/Monat. Nur ein Elternteil braucht Plus.
+- **Markenprüfung „Alternio“** (DPMA/EUIPO/USPTO Kl. 9/45) und Domains – Empfehlung: vor der Einreichung; Ersatzname Pontio liegt bereit.
+- **Schulferien prüfen:** In der App stehen nur die Sommerferien 2027 aller 16 Länder (aus übereinstimmenden Ferienportalen, kmk.org war gesperrt). Empfehlung: vor der Einreichung einmal mit kmk.org vergleichen (10 Min.) oder den Chat mit Netzfreigabe für kmk.org laufen lassen.
+- **Rechtliche Durchsicht (empfohlen, ca. 1 Std.):** Texte sagen bewusst „geordnet und nachvollziehbar“, nie „gerichtsfest“, und „keine Rechtsberatung“. Eine Familienrechtlerin/ein Familienrechtler sollte Bericht-PDF und Store-Text einmal lesen.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/pendelplan/privacy.html`, `support.html` auf `claude/eltern-leitbild`).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).

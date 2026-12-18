@@ -2,17 +2,17 @@
  "id": "eltern",
  "name": "Getrennte Eltern (Alternio)",
  "bereich_id": "apps",
- "zustaendig": "Konto 2",
+ "zustaendig": "Konto 1",
  "leitbild": "OurFamilyWizard (Co-Parenting-Führer US); Abgleich TalkingParents, 2houses, Elterntakt (DE)",
- "kurz": "„Pendelplan“ (Arbeitsname): Umgangsplan, Übergaben, Ausgaben mit Saldo, Kinder-Infos nur auf dem iPhone; Foto von Elternbrief/Beleg wird Termin/Ausgabe.",
- "aktualisiert": "2026-12-15 07:30 Wien",
- "von": "1 App-Programmierung › Getrennte Eltern (Konto 2)",
+ "kurz": "Alternio: Betreuungsplan, Übergaben, Ausgaben mit Ausgleich, Kinder-Infos nur auf dem iPhone; Foto von Elternbrief/Beleg wird Termin/Ausgabe.",
+ "aktualisiert": "2026-12-18 09:45 Wien",
+ "von": "1 App-Programmierung › Getrennte Eltern (Konto 1)",
  "ampel": "gelb",
- "fortschritt": 60,
- "stand": "Alternio: Abstimmungsergebnis (Name, Stil Zeitkarte, Platz 1 je Bildschirm) eingebaut, CI 49444953314 grün (34 Tests).",
- "stand_datum": "2026-12-14",
- "naechstes": "Schulferien-Daten, Datenschutzseite, TestFlight; Astra-Symbol nach Aufladen.",
- "niels_muss": "App-Eintrag „Alternio“ bei Apple anlegen (Frage auf der Seite, 3 Minuten)",
+ "fortschritt": 80,
+ "stand": "Design v2 nach Projektstandard eingebaut („Leicht Duo“, Blindprüfung 82/100), neues Symbol „Pendel“, Sommerferien 2027, Datenschutzseite, Begründung je Bildschirm. Prüflauf und Bildschirmfotos laufen. App-ID bei Apple angelegt; TestFlight braucht noch den App-Eintrag.",
+ "stand_datum": "2026-12-18",
+ "naechstes": "Prüflauf grün → Bildschirmfotos → TestFlight-Upload (sobald App-Eintrag da) → Vorstellung.",
+ "niels_muss": "App-Eintrag „Alternio“ in App Store Connect anlegen (3 Minuten, Anleitung in Frage eltern-appstore-eintrag und FUER_NIELS_AM_ENDE.md)",
  "aufgaben": [
   {
    "nr": 1,
@@ -99,9 +99,9 @@
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Vorschlag in Apps/Pendelplan/APP.md",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "classic, Schritte/Zeilen, Vergleichs-Bezahlseite, Zeitleiste; Kern-Knöpfe Kapsel, Grund grouped (Recipe.swift)",
    "link": ""
   },
   {
@@ -245,7 +245,7 @@
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
    "status": "in Arbeit",
    "datum": "2026-12-15",
-   "ergebnis": "Store-Texte 8 Sprachen fertig (STORE.md); offen: Bildschirmfotos, Datenschutzseite, Gegenlesen",
+   "ergebnis": "Store-Texte 8 Sprachen fertig; Datenschutz-/Hilfeseite docs/pendelplan/ (18.12.); Bildschirmfotos laufen",
    "link": "claude/eltern-leitbild:Apps/Pendelplan/STORE.md"
   },
   {
@@ -306,10 +306,46 @@
    "nr": 33,
    "phase": "Entwürfe",
    "titel": "App-Symbol Claude + Astra (Abstimmung)",
-   "status": "in Arbeit",
-   "datum": "2026-12-15",
-   "ergebnis": "Claude: 4 Symbole, Empfehlung „lochrand“ (vorläufig eingebaut); Astra: nachholen – OpenAI-Guthaben leer (429)",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "v2 „Pendel“ eingebaut (3 Varianten, marke/symbole-v2/); Astra entfällt (Inhaber 17.12.)",
    "link": "claude/eltern-leitbild:Apps/Pendelplan/marke/symbole-claude/"
+  },
+  {
+   "nr": 34,
+   "phase": "Bau",
+   "titel": "Design v2 nach DESIGN_STANDARD: 3 Grundstile × 6 Bildschirme, Blindprüfung, Platz 1 einbauen",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "L1 „Leicht Duo“ 82/100 eingebaut (Style.swift), Entwürfe entwuerfe/v2/",
+   "link": "claude/eltern-leitbild:Apps/Pendelplan/"
+  },
+  {
+   "nr": 35,
+   "phase": "Bau",
+   "titel": "Schulferien-Daten 2027",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Sommerferien 16 Länder (Portale, KMK gesperrt); Rest selbst eintragen",
+   "link": "claude/eltern-leitbild:Apps/Pendelplan/"
+  },
+  {
+   "nr": 36,
+   "phase": "Bau",
+   "titel": "BEGRUENDUNG.md je Bildschirm mit Alternativen",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Apps/Pendelplan/BEGRUENDUNG.md",
+   "link": "claude/eltern-leitbild:Apps/Pendelplan/"
+  },
+  {
+   "nr": 37,
+   "phase": "Abschluss",
+   "titel": "VORSTELLUNG.md (Vorstellung der App)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": ""
   }
  ],
  "meilensteine": [
@@ -374,6 +410,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-18",
+   "text": "Design v2 (Leicht Duo), Symbol Pendel, Sommerferien, Datenschutzseite, Begründung; App-ID bei Apple angelegt"
+  },
+  {
    "datum": "2026-12-14",
    "text": "Leitbild OFW + Soll-Konzept, Video-Auftrag, Hürden (Konto 1)"
   }
@@ -406,5 +446,8 @@
   "icloud_abgleich": "nein (eigener Server)",
   "webversion": "ja",
   "folge": "Inhaber 13.12.: kein Teilen über iCloud/Server – nur Gerät, Austausch per selbst ausgelöstem Export (PDF, .ics, Text); keine Webversion"
- }
+ },
+ "besitzer": "Konto 1",
+ "entscheidungsweg": "koordination/entscheidungen/eltern.md",
+ "begruendung": "claude/eltern-leitbild:Apps/Pendelplan/BEGRUENDUNG.md"
 }
