@@ -1,7 +1,7 @@
-# Verabredet (Arbeitsname): Store-Paket (Entwurf, Stand 14.12.2026)
+# PlanDuo (Ordner Verabredet): Store-Paket (Entwurf, Stand 18.12.2026)
 
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11), nach den Hürden H1–H5 (SOLL.md 13)
-und mit dem Ja des Inhabers. Der Name ändert sich wahrscheinlich (Favorit „Venio“, `marke/`); im Text steht deshalb `{Name}`.
+und mit dem Ja des Inhabers. Name: **PlanDuo** (entschieden 15.12., Markenprüfung offen, Ersatz Randevo); im Text steht `{Name}`, damit ein Wechsel eine Ersetzung ist.
 
 Regeln für diesen Text:
 - Keine Versprechen über Mitgliederzahlen, Erfolgsquoten oder „echte Menschen garantiert“. Die Echtheits-Prüfung ist eine Foto-KI und kann irren.
@@ -21,6 +21,8 @@ Regeln für diesen Text:
 | Bezahlte Sichtbarkeit, teure Stufen | „Niemand kann sich nach oben kaufen. Kein Wochenabo.“ | kein Boost im Code, nur Jahr/Monat |
 | Unsicherheit beim ersten Treffen | „Treffen-Begleiter: Zeit und Stadtteil teilen, Rückmelde-Erinnerung.“ | `Companion`, `CheckIn` |
 
+> FR, ES, IT, PT, NL, PL: von Claude übersetzt, Muttersprachler-Prüfung empfohlen (FUER_NIELS_AM_ENDE.md).
+
 ## Deutsch
 
 **Name:** {Name}: Erst der Plan
@@ -37,8 +39,8 @@ Regeln für diesen Text:
 DAS WOCHENBLATT
 Statt eines Stapels aus Gesichtern siehst du die Pläne der Woche in deiner Stadt, nach Tag geordnet: Uhrzeit, was, welcher Stadtteil. Die Person steht klein darunter.
 
-VORSCHLAGEN IN VIER TIPPS
-Was, wann, Stadtteil, senden. Dein Plan liest sich wie ein Satz: „Mein Plan: Flohmarkt, danach Kaffee – am Samstag um 15:00 in Wieden. Wer kommt mit?“ Andere sehen nur den Stadtteil, nie deinen genauen Ort.
+VORSCHLAGEN AUF EINER SEITE
+Was, wann, Stadtteil – alles ist schon vorausgewählt, oft reicht ein Tipp. Dein Plan liest sich wie ein Satz: „Mein Plan: Flohmarkt, danach Kaffee – am Samstag um 15:00 in Wieden. Wer kommt mit?“ Andere sehen nur den Stadtteil, nie deinen genauen Ort.
 
 BEWERBEN MIT EINEM SATZ
 Ein Satz, höchstens 200 Zeichen, warum du mitkommen willst. Ein paar Bewerbungen pro Woche – das hält das Wochenblatt ruhig und ehrlich.
@@ -75,8 +77,8 @@ Gratis: 1 eigener Plan und 2 Bewerbungen pro Woche, Echtheits-Prüfung immer. {N
 THE WEEKLY LIST
 Instead of a stack of faces you see this week's plans in your city, sorted by day: time, what, which district. The person is shown small underneath.
 
-PROPOSE IN FOUR TAPS
-What, when, district, send. Your plan reads like a sentence. Others only see the district, never your exact location.
+PROPOSE ON ONE PAGE
+What, when, district – everything is preselected, often one tap is enough. Your plan reads like a sentence. Others only see the district, never your exact location.
 
 APPLY WITH ONE SENTENCE
 One sentence, up to 200 characters, on why you'd like to come. A few applications per week keep the list calm and honest.
@@ -94,6 +96,192 @@ SAFE AND FAIR
 Report and block in two taps. 18+ only. No ads, no buying visibility. For the check, your selfie and up to three profile photos go to an AI service; they are not stored there.
 
 Free: 1 plan of your own and 2 applications per week, authenticity check always. {Name} Plus (monthly or yearly): 3 plans at once, 5 applications per week, photo advice any time. No weekly subscription. Cancel in iPhone Settings.
+
+## Français
+
+**Untertitel (25):** Des sorties, pas de swipe
+
+**Werbetext (146):** Propose une vraie sortie – brocante samedi, lecture jeudi. Qui veut venir postule en une phrase. On ne discute qu’une fois le rendez-vous accepté.
+
+**Stichwörter (78):** rencontre,dating,célibataires,sortie,rendez-vous,couple,week-end,sérieux,ville
+
+**Beschreibung:**
+{Name} inverse la rencontre : d’abord le plan, ensuite la personne.
+
+LA SEMAINE EN UN COUP D’ŒIL
+Au lieu d’une pile de visages, tu vois les plans de la semaine dans ta ville, par jour : heure, activité, quartier.
+
+PROPOSER SUR UNE PAGE
+Quoi, quand, quel quartier – tout est présélectionné. Les autres ne voient que le quartier, jamais ton adresse.
+
+POSTULER EN UNE PHRASE
+Une phrase, 200 caractères au plus. Quelques candidatures par semaine gardent l’ambiance calme et honnête.
+
+DISCUTER SEULEMENT AVEC UN RENDEZ-VOUS
+La conversation s’ouvre quand la sortie est acceptée et se ferme 48 heures après.
+
+VÉRIFICATION PAR SELFIE ET CONSEILS PHOTO
+Un selfie est comparé à tes photos de profil. Les conseils photo parlent de lumière et de cadrage – jamais de ton apparence.
+
+SÛR ET ÉQUITABLE
+Signaler et bloquer en deux gestes. 18 ans et plus. Pas de pub, pas de visibilité achetée. Pour la vérification, le selfie et jusqu’à trois photos sont envoyés à un service d’IA, qui ne les conserve pas.
+
+Gratuit : 1 plan et 2 candidatures par semaine. {Name} Plus (mois ou année) : 3 plans, 5 candidatures, conseils photo illimités. Pas d’abonnement hebdomadaire.
+
+## Español
+
+**Untertitel (26):** Citas reales, sin deslizar
+
+**Werbetext (148):** Propón un plan real: mercadillo el sábado, lectura el jueves. Quien quiera venir se apunta con una frase. Solo se chatea cuando hay cita confirmada.
+
+**Stichwörter (68):** citas,solteros,quedar,conocer,pareja,plan,fin de semana,serio,ciudad
+
+**Beschreibung:**
+{Name} le da la vuelta a las citas: primero el plan, después la persona.
+
+LA SEMANA DE UN VISTAZO
+En lugar de un montón de caras ves los planes de la semana en tu ciudad, por día: hora, actividad, barrio.
+
+PROPONER EN UNA PÁGINA
+Qué, cuándo, barrio: todo viene preseleccionado. Los demás solo ven el barrio, nunca tu dirección.
+
+APUNTARSE CON UNA FRASE
+Una frase de 200 caracteres como máximo. Pocas solicitudes por semana mantienen todo tranquilo y honesto.
+
+CHAT SOLO CON CITA
+La conversación se abre cuando se acepta el plan y se cierra 48 horas después.
+
+COMPROBACIÓN CON SELFIE Y CONSEJO DE FOTOS
+Un selfie se compara con tus fotos de perfil. El consejo habla de luz y encuadre, nunca de tu aspecto.
+
+SEGURO Y JUSTO
+Denunciar y bloquear en dos toques. Solo mayores de 18. Sin anuncios, sin comprar visibilidad. Para la comprobación, el selfie y hasta tres fotos van a un servicio de IA que no las guarda.
+
+Gratis: 1 plan y 2 solicitudes por semana. {Name} Plus (mes o año): 3 planes, 5 solicitudes, consejo de fotos siempre. Sin suscripción semanal.
+
+## Italiano
+
+**Untertitel (27):** Incontri veri, niente swipe
+
+**Werbetext (150):** Proponi un incontro vero: mercatino sabato, lettura giovedì. Chi vuole venire si candida con una frase. Si chatta solo con un appuntamento confermato.
+
+**Stichwörter (72):** incontri,single,appuntamento,conoscere,coppia,uscita,weekend,serio,città
+
+**Beschreibung:**
+{Name} capovolge gli incontri: prima il piano, poi la persona.
+
+LA SETTIMANA IN UNA PAGINA
+Invece di una pila di volti vedi i piani della settimana nella tua città, per giorno: ora, attività, quartiere.
+
+PROPORRE IN UNA PAGINA
+Cosa, quando, quartiere: tutto è già preselezionato. Gli altri vedono solo il quartiere, mai il tuo indirizzo.
+
+CANDIDARSI CON UNA FRASE
+Una frase, al massimo 200 caratteri. Poche candidature a settimana rendono tutto calmo e onesto.
+
+CHAT SOLO CON APPUNTAMENTO
+La conversazione si apre quando l’incontro è accettato e si chiude 48 ore dopo.
+
+VERIFICA CON SELFIE E CONSIGLI FOTO
+Un selfie viene confrontato con le foto del profilo. I consigli parlano di luce e inquadratura, mai del tuo aspetto.
+
+SICURO ED EQUO
+Segnala e blocca in due tocchi. Solo maggiorenni. Niente pubblicità, nessuna visibilità a pagamento. Per la verifica, il selfie e fino a tre foto vanno a un servizio di IA che non le conserva.
+
+Gratis: 1 piano e 2 candidature a settimana. {Name} Plus (mese o anno): 3 piani, 5 candidature, consigli foto sempre. Nessun abbonamento settimanale.
+
+## Português
+
+**Untertitel (29):** Encontros reais, sem deslizar
+
+**Werbetext (144):** Propõe um encontro real: feira no sábado, leitura na quinta. Quem quiser vir candidata-se com uma frase. Só se conversa com encontro confirmado.
+
+**Stichwörter (74):** encontros,solteiros,namoro,conhecer,casal,plano,fim de semana,sério,cidade
+
+**Beschreibung:**
+{Name} vira os encontros ao contrário: primeiro o plano, depois a pessoa.
+
+A SEMANA NUMA PÁGINA
+Em vez de uma pilha de caras vês os planos da semana na tua cidade, por dia: hora, atividade, bairro.
+
+PROPOR NUMA PÁGINA
+O quê, quando, bairro: tudo já vem selecionado. Os outros só veem o bairro, nunca a tua morada.
+
+CANDIDATAR-SE COM UMA FRASE
+Uma frase, no máximo 200 caracteres. Poucos pedidos por semana mantêm tudo calmo e honesto.
+
+CONVERSA SÓ COM ENCONTRO
+A conversa abre quando o encontro é aceite e fecha 48 horas depois.
+
+VERIFICAÇÃO POR SELFIE E CONSELHO DE FOTOS
+Uma selfie é comparada com as fotos do perfil. O conselho fala de luz e enquadramento, nunca da tua aparência.
+
+SEGURO E JUSTO
+Denunciar e bloquear em dois toques. Só maiores de 18. Sem anúncios, sem comprar visibilidade. Para a verificação, a selfie e até três fotos vão para um serviço de IA que não as guarda.
+
+Grátis: 1 plano e 2 pedidos por semana. {Name} Plus (mês ou ano): 3 planos, 5 pedidos, conselho de fotos sempre. Sem assinatura semanal.
+
+## Nederlands
+
+**Untertitel (28):** Echte afspraken, niet swipen
+
+**Werbetext (153):** Stel een echte afspraak voor – rommelmarkt op zaterdag, lezing op donderdag. Wie mee wil, meldt zich met één zin. Chatten kan pas met een vaste afspraak.
+
+**Stichwörter (69):** daten,singles,afspraak,kennismaken,relatie,uitje,weekend,serieus,stad
+
+**Beschreibung:**
+{Name} draait daten om: eerst het plan, dan de persoon.
+
+DE WEEK IN ÉÉN OVERZICHT
+Geen stapel gezichten, maar de plannen van deze week in jouw stad, per dag: tijd, activiteit, wijk.
+
+VOORSTELLEN OP ÉÉN PAGINA
+Wat, wanneer, wijk – alles is al voorgeselecteerd. Anderen zien alleen de wijk, nooit je adres.
+
+AANMELDEN MET ÉÉN ZIN
+Eén zin van hoogstens 200 tekens. Een paar aanmeldingen per week houden het rustig en eerlijk.
+
+CHATTEN ALLEEN MET AFSPRAAK
+Het gesprek opent pas als de afspraak is geaccepteerd en sluit 48 uur later.
+
+ECHTHEIDSCHECK MET SELFIE EN FOTOTIPS
+Een selfie wordt vergeleken met je profielfoto’s. De tips gaan over licht en uitsnede, nooit over je uiterlijk.
+
+VEILIG EN EERLIJK
+Melden en blokkeren in twee tikken. Alleen 18+. Geen advertenties, geen gekochte zichtbaarheid. Voor de check gaan de selfie en tot drie foto’s naar een AI-dienst die ze niet bewaart.
+
+Gratis: 1 plan en 2 aanmeldingen per week. {Name} Plus (maand of jaar): 3 plannen, 5 aanmeldingen, fototips altijd. Geen weekabonnement.
+
+## Polski
+
+**Untertitel (30):** Prawdziwe randki zamiast swipe
+
+**Werbetext (157):** Zaproponuj prawdziwe spotkanie – pchli targ w sobotę, wieczór autorski w czwartek. Kto chce iść, zgłasza się jednym zdaniem. Czat tylko z umówionym terminem.
+
+**Stichwörter (70):** randki,single,spotkanie,poznać,związek,wyjście,weekend,poważnie,miasto
+
+**Beschreibung:**
+{Name} odwraca randkowanie: najpierw plan, potem osoba.
+
+TYDZIEŃ NA JEDNEJ STRONIE
+Zamiast stosu twarzy widzisz plany tygodnia w swoim mieście, według dni: godzina, co, dzielnica.
+
+PROPONOWANIE NA JEDNEJ STRONIE
+Co, kiedy, dzielnica – wszystko jest już wybrane. Inni widzą tylko dzielnicę, nigdy twój adres.
+
+ZGŁOSZENIE JEDNYM ZDANIEM
+Jedno zdanie, najwyżej 200 znaków. Kilka zgłoszeń tygodniowo – spokojnie i uczciwie.
+
+CZAT TYLKO Z TERMINEM
+Rozmowa otwiera się po przyjęciu spotkania i zamyka 48 godzin później.
+
+WERYFIKACJA SELFIE I PORADY DO ZDJĘĆ
+Selfie porównujemy ze zdjęciami profilu. Porady dotyczą światła i kadru, nigdy wyglądu.
+
+BEZPIECZNIE I UCZCIWIE
+Zgłaszanie i blokowanie w dwóch dotknięciach. Tylko 18+. Bez reklam, bez kupowania widoczności. Do weryfikacji selfie i do trzech zdjęć trafiają do usługi AI, która ich nie przechowuje.
+
+Za darmo: 1 plan i 2 zgłoszenia tygodniowo. {Name} Plus (miesiąc lub rok): 3 plany, 5 zgłoszeń, porady zawsze. Bez subskrypcji tygodniowej.
 
 ## App-Datenschutz-Angaben (App Store Connect, Entwurf für den Server-Betrieb)
 - Erhobene Daten, mit Identität verknüpft (erst mit Server): Name (Vorname), Fotos, sonstige Nutzerinhalte (Pläne, Bewerbungen, Nachrichten), Geburtsdatum/Alter, grober Ort (Stadt/Stadtteil). Zweck: App-Funktion. Kein Tracking, keine Werbung.
