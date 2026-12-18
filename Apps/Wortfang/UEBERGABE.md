@@ -3,6 +3,14 @@
 Chat: „1 App-Programmierung › Sprachen lernen“ (seit 18.12. Konto 1, `besitzer`; kein Wecker, durchgehende Runde). Zweig: claude/sprachen-leitbild (von hebc7k).
 Startauftrag: koordination/start/sprachen.md (cznay1). Entscheidungen: koordination/entscheidungen/sprachen.md. Projektseite: koordination/projektseite/projekte/sprachen.json.
 
+## Stand 18.12.2026 ~21:10 Wien (Konto 1)
+- **In TestFlight** (Lauf 50368726370, „Upload succeeded“). Letzte grüne Prüfläufe: 50265004249 (Artikel-Prüfung), 75dc317f (Marken, Demo-Foto).
+- Nach Bildschirmfoto-Prüfung behoben: Marken saßen neben den Dingen (`SzenenFoto.punkt`, echter Fehler), Merktreppe ohne Stufen,
+  Beispiel-Ergebnis nur deutsch (jetzt `DemoFang-<sprache>.json`), rote Platzhalter-Fläche (jetzt `Resources/DemoPhotos/demo-scan.jpg`),
+  leeres erstes Heute-Foto (doppelte Zeile in `screenshots.txt`).
+- Mac-Läufe: brechen nach 15 Min ohne Rechner ab; bei Fehlschlag einzelne Jobs neu starten (`rerun-failed-jobs`). Ablegen mit `aus_lauf`
+  löscht die Fotos des fehlenden Teils – danach aus dem vorigen Stand wiederherstellen.
+
 ## Stand 18.12.2026 ~10:00 Wien (Konto 1)
 - Design nach Projektstandard (`koordination/DESIGN_STANDARD.md`): Grundstil „Mohn leicht“ zentral in `Sources/Stil.swift` (Hellgrau, weiße Karten Radius 20/12,
   SF Pro, schwarze Pillen-Taste, Akzent Mohnrot #D52B23; „falsch“ Graphit). Schalter `-stil blau|tinte`. Neues App-Symbol (`marke/logo/v2/`).
