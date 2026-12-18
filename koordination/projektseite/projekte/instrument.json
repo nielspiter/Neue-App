@@ -7,12 +7,12 @@
   "kurz": "NotaVolta: Übe-Begleiter für die eigenen Noten – Notenblatt fotografieren, Abschnitte mit Tempo-Treppe, Metronom, Stimmgerät, Tagebuch, Wochen-Fahrplan bis zum Vorspiel.",
   "aktualisiert": "2026-12-18",
   "von": "1 App-Programmierung › Instrument lernen (Konto 1)",
-  "ampel": "gelb",
-  "fortschritt": 85,
-  "stand": "Bevorzugte Fassung gebaut (Kammerton, Wochen-Fahrplan, Sprach-Blatt). Ihr App-Eintrag ist da – der Upload zu TestFlight wartet auf einen freien Mac bei GitHub (Lauf 50271923599). Begründung je Bildschirm, Store-Texte 8 Sprachen, Datenschutzseite fertig.",
+  "ampel": "gruen",
+  "fortschritt": 90,
+  "stand": "NotaVolta ist in TestFlight (18.12.). Bevorzugte Fassung: Kammerton, Wochen-Fahrplan, Sprach-Blatt. Begründung je Bildschirm, Vorstellung, Store-Texte 8 Sprachen, Datenschutzseite fertig.",
   "stand_datum": "2026-12-18",
-  "naechstes": "TestFlight-Upload abwarten, Bildschirmfotos ablegen, Vorstellung fertigstellen.",
-  "niels_muss": "",
+  "naechstes": "Feinheiten aus der Blindprüfung in die nächste Testversion, Bildschirmfotos neu, Auswertungs-Rezept wartet auf den Sammelzweig.",
+  "niels_muss": "Preis bestätigen, Markenprüfung, Anbieter-Angaben, später Ihr Ja zum Einreichen (FUER_NIELS_AM_ENDE.md).",
   "aufgaben": [
     {
       "nr": 1,
@@ -242,9 +242,9 @@
       "nr": 24,
       "phase": "Test",
       "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "Lauf 50271923599",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Hochgeladen, Lauf 50271923599 erfolgreich",
       "link": ""
     },
     {
@@ -494,9 +494,9 @@
       "nr": 50,
       "phase": "Bau",
       "titel": "VORSTELLUNG.md nach TestFlight (ENTSCHEIDUNGSWEG 4/11)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Abschnitt „Stand TestFlight“ ergänzt",
       "link": "Apps/Notenpult/VORSTELLUNG.md"
     }
   ],
@@ -520,8 +520,8 @@
     },
     {
       "titel": "TestFlight",
-      "datum": "2026-12-19",
-      "schaetzung": true
+      "datum": "2026-12-18",
+      "schaetzung": false
     },
     {
       "titel": "Freigabe Messlatte + Ihr Ja",
@@ -571,6 +571,10 @@
     {
       "datum": "2026-12-18",
       "text": "Beispiel-Notenfoto (eigener Satz eines gemeinfreien Stücks), Stimmgerät-Beispiel für die Bildschirmfotos, Hauptknopf „Neues Stück“ in der Stückliste, Zustand „offen“ kräftiger. TestFlight-Lauf wartet auf einen freien Mac bei GitHub."
+    },
+    {
+      "datum": "2026-12-18",
+      "text": "TestFlight: erste Testversion hochgeladen (Lauf 50271923599)."
     }
   ],
   "ergebnisse": [
