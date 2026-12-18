@@ -1,6 +1,6 @@
 # Klarilo – Vorstellung (Ordner Nachgefragt, Projekt „kichat“)
 
-Stand 18.12.2026 · Testversion: Upload nach TestFlight angestoßen (siehe unten) · Begründung je Bildschirm mit Alternativen: `BEGRUENDUNG.md` ·
+Stand 18.12.2026 · Testversion: fertig gebaut, Upload wartet auf den App-Eintrag bei Apple (siehe unten) · Begründung je Bildschirm mit Alternativen: `BEGRUENDUNG.md` ·
 Entscheidungsweg: `koordination/entscheidungen/kichat.md` (Zweig `claude/project-thread-cznay1`).
 
 ## Was die App kann
@@ -26,6 +26,8 @@ Entscheidungsweg: `koordination/entscheidungen/kichat.md` (Zweig `claude/project
 | Preis | 3 Fragen täglich gratis, dann 4,99 €/Monat oder 39,99 €/Jahr | deutlich günstiger als ChatGPT Plus, ehrlich, kein Wochenabo |
 
 ## Testversion
+Stand 18.12. 11:15: Prüflauf 50254179771 grün (Bau + Tests), TestFlight-Lauf 50254475336 hat das Archiv gebaut; der Upload scheiterte mit
+„Error Downloading App Information“ – der App-Eintrag fehlt noch. Bildschirmfotos: `docs/screenshots/Nachgefragt-*.jpg`.
 Upload über GitHub → Actions → „TestFlight“ mit App „Nachgefragt“ (Zweig `claude/kichat-leitbild`). Für eine ganz neue App muss die App einmal in
 App Store Connect angelegt sein (Bundle-ID `com.nielspiter.nachgefragt`, Name „Klarilo“) – sonst bricht der Upload mit „Error Downloading App Information“ ab.
 Das steht in `koordination/FUER_NIELS_AM_ENDE.md`.
