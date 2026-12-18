@@ -21,8 +21,8 @@ enum Style {
     static let hairline = dynamic(light: 0xECEDF0, dark: 0x26282F)
     /// Zuhause A („bei mir“): Aprikose. Für Flächen (Leiste, Waage, Kalender); als Schrift `homeAText`.
     static let homeA = dynamic(light: 0xF47B3B, dark: 0xFF9A63)
-    /// Aprikose als Schrift: Kontrast 4,9:1 auf Weiß (dunkel 7,1:1 auf der Karte).
-    static let homeAText = dynamic(light: 0xB4501C, dark: 0xFFB287)
+    /// Aprikose als Schrift: Kontrast 5,8:1 auf Weiß, 5,0:1 auf der Tönung (dunkel 8,2:1).
+    static let homeAText = dynamic(light: 0xA8481A, dark: 0xFFB287)
     /// Aprikose als Knopffläche mit `onHomeAAction` (weiße Schrift 4,9:1).
     static let homeAAction = dynamic(light: 0xB4501C, dark: 0xFF9A63)
     static let onHomeAAction = dynamic(light: 0xFFFFFF, dark: 0x0E0F13)

@@ -239,22 +239,22 @@ struct MonthGrid: View {
             }
             .frame(height: 7)
         }
-        .foregroundStyle(role == .me ? Style.onHomeAAction : Style.onHome)
+        .foregroundStyle(Style.homeText(role))
         .frame(maxWidth: .infinity, minHeight: 40)
-        .background(cellFill(role), in: RoundedRectangle(cornerRadius: 2))
+        .background(Style.homeTint(role), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(alignment: .bottom) {
             // Ohne Farbe unterscheidbar: Tage beim anderen Elternteil mit Strich unten.
             if role == .other {
-                Rectangle().fill(Style.onHome).frame(height: 2).padding(.horizontal, 8).padding(.bottom, 3)
+                Capsule().fill(Style.homeB).frame(height: 2).padding(.horizontal, 10).padding(.bottom, 4)
             }
         }
-        .overlay(RoundedRectangle(cornerRadius: 2).stroke(isToday ? Style.ink : Color.clear, lineWidth: 2))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(isToday ? Style.ink : Color.clear, lineWidth: 2))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(Fmt.day(day)), \(T("at.\(role.rawValue)", names(role)))")
     }
 
-    /// Tageszelle: Koralle dunkel (Schrift lesbar) bei mir, Kobalt mit Strich beim anderen Elternteil.
-    private func cellFill(_ role: ParentRole) -> Color { role == .me ? Style.homeAAction : Style.homeB }
+    /// Legendenfarbe: Aprikose bei mir, Iris beim anderen Elternteil (Tageszellen nutzen die zarten Tönungen).
+    private func cellFill(_ role: ParentRole) -> Color { Style.home(role) }
 
     private func legend(_ role: ParentRole, text: String) -> some View {
         HStack(spacing: 6) {

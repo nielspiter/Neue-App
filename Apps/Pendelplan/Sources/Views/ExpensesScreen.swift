@@ -39,11 +39,11 @@ struct ExpensesScreen: View {
             }
             .safeAreaInset(edge: .bottom) {
                 if core.purchases.hasAccess {
-                    ButtonPair {
+                    // Feste Reihe statt ButtonPair (ViewThatFits): im unteren Randbereich schaukelte sich die Anordnung auf,
+                    // der Bildschirm blieb leer (Bildschirmfoto-Lauf 50283912379). Lange Wörter brechen um.
+                    HStack(spacing: 10) {
                         Button(action: onScan) { Label(T("expenses.receipt.short"), systemImage: "camera") }
-                            .buttonStyle(BlockButtonStyle.coral)
-                            .layoutPriority(1)
-                    } second: {
+                            .buttonStyle(BlockButtonStyle.ink)
                         Button { editing = newExpense() } label: { Text(T("expenses.manual")) }
                             .buttonStyle(LineButtonStyle())
                     }
