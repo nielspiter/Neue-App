@@ -3,6 +3,16 @@
 Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreichung, Schlüssel anlegen, Anfragen an fremde Firmen. Je Projekt ein Abschnitt, jeweils mit der Empfehlung, die bis dahin als Annahme gilt.
 
 ## Alle Projekte
+- **Freie KI-Modelle freischalten (optional, ca. 10 Minuten, kostenlos)** – Stand 18.12.: Das Hilfsprogramm `qa/frei_llm.py` erreicht keinen der 4 Anbieter, weil die Arbeitsumgebung diese Adressen sperrt und keine Schlüssel hinterlegt sind. Empfehlung: nur **Groq** freischalten (schnellstes Gratis-Kontingent); die anderen drei bei Bedarf genauso. Ohne das geht alles weiter, nur ohne diese Zusatzhilfe. Schlüssel nie in den Chat schreiben.
+  1. Am Mac in Safari oder Chrome oben auf das **+** neben den Tabs klicken, in die Adresszeile `console.groq.com/keys` tippen, Enter. Mit Google oder E-Mail anmelden. Richtig sind Sie, wenn links die Leiste „API Keys“ markiert ist.
+  2. Rechts oben auf den Knopf **„Create API Key“** klicken. Als Namen `claude-frei` eintippen, auf **„Submit“** klicken. Es erscheint ein Fenster mit einem langen Text, der mit `gsk_` beginnt. Rechts daneben auf das Kopier-Symbol (zwei Blätter) klicken. Fenster noch offen lassen.
+  3. Neuen Tab öffnen (**+**), `claude.ai/code` eintippen, Enter. Links in der Liste einen beliebigen Chat dieses Projekts anklicken. Ganz oben in der Titelzeile des Chats auf den Namen der Umgebung (Wolken-Symbol) klicken, im Menü **„Edit“** (Bearbeiten) wählen.
+  4. Im Fenster zum Abschnitt **„Network access“** scrollen. Steht dort „Limited“: darunter in das Feld **„Allowed domains“** `api.groq.com` eintippen und hinzufügen. Das Häkchen bei „Allow package managers“ angehakt lassen.
+  5. Im selben Fenster weiter zum Abschnitt **„Network secrets“** (in älteren Fassungen „API credentials“) scrollen, auf **„Add“** klicken. Bei Host/Domain `api.groq.com` eintippen, in das Feld für den Wert mit **Cmd + V** den Schlüssel einfügen. Fehlt dieser Abschnitt: bitte ein Bildschirmfoto des Fensters in den Chat schicken (Cmd + Shift + 4), nicht den Schlüssel.
+  6. Unten rechts auf **„Save“** klicken. Das Fenster schließt sich.
+  7. Kontrolle: einen neuen Chat starten und schreiben: „Bitte `python3 qa/frei_llm.py --test` ausführen.“ Richtig ist es, wenn bei groq „OK“ statt „nicht verfügbar“ steht.
+  Gleiches Vorgehen für die anderen: Cerebras (`cloud.cerebras.ai` → links „API Keys“ → `api.cerebras.ai`), Mistral (`console.mistral.ai/api-keys` → `api.mistral.ai`), NVIDIA (`build.nvidia.com` → oben rechts „Get API Key“ → `integrate.api.nvidia.com`).
+- **Zusatzwerkzeuge geprüft (nur zur Kenntnis, nichts zu tun):** Design-Werkzeug „Taste“ und eine Prüf-Regel aus „Superpowers“ sind für alle Chats eingeführt. Ruflo und claude-mem werden wegen schwerer Sicherheitslücken und weil sie Daten wegschicken nicht eingeführt; Caveman ersetzt ein einziger Satz, der genauso viel spart. Bericht: `koordination/werkzeuge/PRUEFUNG.md`.
 - OpenAI-Guthaben für Astra (Gegenlesen) ist aufgebraucht – Empfehlung: nur bei Bedarf aufladen; derzeit egal (Inhaber 17.12.).
 
 ## wiederwert

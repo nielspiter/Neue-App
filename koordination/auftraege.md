@@ -1,4 +1,6 @@
 # Aufträge der Steuerung an alle Chats (beide Konten)
+## 2026-12-18 09:30 Wien · ALLE Chats · Zusatzwerkzeuge (Technik-Chat, Auftrag des Inhabers)
+Lies koordination/werkzeuge/EINFUEHRUNG.md (Prüfung: PRUEFUNG.md). Kurz: (1) Skills `design-taste-frontend` (Design, Vorrang ZUSATZ_PROJEKT.md) und `verification-before-completion` liegen in .claude/skills auf cznay1 und hebc7k; Besitzer bestehender App-Zweige holen genau diese zwei Ordner einmal herüber (Befehl in EINFUEHRUNG.md). (2) Jeder Auftrag an Unter-Agenten endet mit „Bericht knapp: nur Befunde, Pfade, Zahlen, Namen. Keine Einleitung, keine Zusammenfassung am Ende, keine Höflichkeit.“ (3) Verboten: Ruflo/claude-flow, claude-mem, Caveman-CLI, Superpowers-Plugin, `npx skills`, fremde Hooks/MCP-Server. (4) qa/frei_llm.py ist derzeit gesperrt (Netz + Schlüssel fehlen, siehe FUER_NIELS_AM_ENDE.md) – nicht darauf warten.
 ## 2026-12-18 Inhaber: DURCHLAUF STATT RUNDEN (gilt für alle Chats, sofort)
 Niels: „Ich will, dass jedes Softwareprojekt immer bis zu Ende fertiggestellt wird … nach einer fertig gemeldeten Teilaufgabe wird die nächste Aufgabe angestoßen … Ich will keine Meldung an mich, das ist überflüssig.“
 - Jeder Chat arbeitet seine Aufgabenliste **am Stück** ab: Teilaufgabe fertig → sofort die nächste, ohne die Runde zu beenden, bis die App in TestFlight ist (BEGRUENDUNG.md + VORSTELLUNG.md).
