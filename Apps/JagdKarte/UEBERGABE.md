@@ -155,7 +155,7 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   Abschnittsköpfe ohne Großbuchstaben); **Prüflauf 50185477510 (38fea19f) vollständig grün** (enthält auch Runde 4). Nächster Schritt: v8-Bilder + Blindtest Runde 5.
 
 - 18.12. ~03:00 Wien (Konto 1): **Blindtest Runde 5 BESTANDEN** (7/10, „menschlich“; `entwuerfe/v8/blindtest.md`). Entwurfs-Frage v2 auf „erledigt – vorab
-  freigegeben“ mit v8-Bildern. Danach: Windrosen-Sektoren immer grün; Reviergrenze/Ringe auf heller Karte in Tinte (nicht kompiliert).
+  freigegeben“ mit v8-Bildern. Danach: Windrosen-Sektoren immer grün; Reviergrenze/Ringe auf heller Karte in Tinte – **Prüflauf 50203302370 (94421991) grün**. Stand ist bereit für TestFlight (wartet auf App-Eintrag).
 
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
