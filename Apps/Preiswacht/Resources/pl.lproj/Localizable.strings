@@ -147,3 +147,11 @@
 "list.notif.open" = "Włącz";
 "status.checked" = "Sprawdzono %@";
 "me.saved.hint" = "Pierwsza zmierzona cena minus cena zakupu, ze wszystkich zakupów.";
+
+/* Beispiele nur für Bildschirmfotos */
+"demo.w1" = "Słuchawki bezprzewodowe";
+"demo.w2" = "Ekspres kolbowy";
+"demo.w3" = "Buty do biegania";
+"demo.w4" = "Lampa stojąca";
+"demo.w5" = "Odkurzacz bezprzewodowy";
+"demo.store" = "Sklep sportowy";

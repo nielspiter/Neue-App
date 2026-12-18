@@ -147,3 +147,11 @@
 "list.notif.open" = "Ligar";
 "status.checked" = "Verificado %@";
 "me.saved.hint" = "Primeiro preço medido menos o que pagou, em todas as compras.";
+
+/* Beispiele nur für Bildschirmfotos */
+"demo.w1" = "Auscultadores sem fios";
+"demo.w2" = "Máquina de café expresso";
+"demo.w3" = "Sapatilhas de corrida";
+"demo.w4" = "Candeeiro de pé";
+"demo.w5" = "Aspirador sem fios";
+"demo.store" = "Loja de desporto";

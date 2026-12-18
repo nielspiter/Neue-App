@@ -35,7 +35,12 @@ struct RootView: View {
         .sheet(isPresented: $nav.showAdd) { AddWatchView() }
         .environment(nav)
         .reviewPrompt(core: core, isBusy: nav.showAdd)
-        .onAppear(perform: refresh)
+        .onAppear {
+            ShotDemo.seedIfNeeded(context)
+            if let t = ShotDemo.tab { nav.tab = t }
+            if ShotDemo.openAdd { nav.showAdd = true }
+            refresh()
+        }
         .onChange(of: phase) { _, now in if now == .active { refresh() } }
         .onChange(of: core.purchases.hasAccess) { _, on in
             UserDefaults.standard.set(on, forKey: Prefs.backgroundKey)

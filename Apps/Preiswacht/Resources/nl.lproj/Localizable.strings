@@ -147,3 +147,11 @@
 "list.notif.open" = "Aanzetten";
 "status.checked" = "Gecontroleerd %@";
 "me.saved.hint" = "Eerste gemeten prijs min uw aankoopprijs, over alle aankopen.";
+
+/* Beispiele nur für Bildschirmfotos */
+"demo.w1" = "Draadloze koptelefoon";
+"demo.w2" = "Espressomachine";
+"demo.w3" = "Hardloopschoenen";
+"demo.w4" = "Staande lamp";
+"demo.w5" = "Snoerloze stofzuiger";
+"demo.store" = "Sportwinkel";

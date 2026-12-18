@@ -1,0 +1,12 @@
+# LimitBell: Name und Startargumente (scripts/screenshots.sh). Beispiele ohne Shop-Link, kein Abruf im Netz.
+1-willkommen -shotStage 0
+2-wache -shotStage 2 -seedDemo YES -shotTab watch
+3-hinzufuegen -shotStage 2 -seedDemo YES -shotTab watch -shotAdd YES
+4-detail -shotStage 2 -seedDemo YES -shotTab watch -shotDetail YES
+5-gekauft -shotStage 2 -seedDemo YES -shotTab bought
+6-ich -shotStage 2 -seedDemo YES -shotTab me
+7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dark
+8-wache-dunkel -shotStage 2 -seedDemo YES -shotTab watch
+light
+9-wache-en -shotStage 2 -seedDemo YES -shotTab watch -AppleLanguages (en)

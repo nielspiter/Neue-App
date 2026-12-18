@@ -147,3 +147,11 @@
 "list.notif.open" = "Einschalten";
 "status.checked" = "Geprüft %@";
 "me.saved.hint" = "Erster gemessener Preis minus Ihr Kaufpreis, über alle Käufe.";
+
+/* Beispiele nur für Bildschirmfotos */
+"demo.w1" = "Kabellose Kopfhörer";
+"demo.w2" = "Siebträgermaschine";
+"demo.w3" = "Laufschuhe";
+"demo.w4" = "Stehleuchte";
+"demo.w5" = "Akku-Staubsauger";
+"demo.store" = "Sportgeschäft";
