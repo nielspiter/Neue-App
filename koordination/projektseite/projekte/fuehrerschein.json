@@ -11,7 +11,7 @@
   "fortschritt": 94,
   "stand": "Etavo fertig gebaut, CI grün, 251 Übungsfragen, 8 Sprachen. Store-Bildschirmfotos (8 Bildschirme + 7 Sprachen) liegen vor und sind geprüft; Bezahlseite nennt jetzt ehrlich „Kein Abo, nichts zu kündigen“. Begründung und Vorstellung fertig. TestFlight scheitert nur am fehlenden App-Eintrag bei Apple.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Prüflauf 50307128239 (Bezahlseiten-Satz) abwarten; nach Ihrem App-Eintrag sofort TestFlight.",
+  "naechstes": "Prüflauf 50307128239 grün (Bezahlseiten-Satz). Nach Ihrem App-Eintrag sofort TestFlight.",
   "niels_muss": "App-Eintrag „Etavo: Führerschein Theorie“ in App Store Connect anlegen (3 Minuten, Bundle-ID com.nielspiter.vorfahrt, SKU etavo) – siehe FUER_NIELS_AM_ENDE.md.",
   "aufgaben": [
     {
