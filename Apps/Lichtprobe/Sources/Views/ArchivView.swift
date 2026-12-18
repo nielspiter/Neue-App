@@ -44,13 +44,14 @@ struct ArchivView: View {
     private func beispielArchiv() {
         guard UserDefaults.standard.bool(forKey: "seedDemo"), abzuege.isEmpty else { return }
         let basis = Bildwerk.verkleinert(Bildwerk.beispiel(), kante: 480)
+        let lage = Bildwerk.labor.messen(basis)
         let tage: [Double] = [0, 1, 3]
         for (i, belichtung) in [-0.8, 0.0, 0.7].enumerated() {
             var abwandlung = Korrektur()
             abwandlung.belichtung = belichtung
             abwandlung.waerme = i == 1 ? -900 : 0
             let bild = Bildwerk.labor.anwenden(abwandlung, auf: basis)
-            let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(bild))
+            let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(bild, lage: lage))
             let k = Korrektur.vorschlag(fuer: befunde)
             guard let vor = Bildwerk.jpeg(bild, qualitaet: 0.8),
                   let nach = Bildwerk.jpeg(Bildwerk.labor.anwenden(k, auf: bild), qualitaet: 0.8) else { continue }

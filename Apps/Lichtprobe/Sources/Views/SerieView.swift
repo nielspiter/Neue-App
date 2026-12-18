@@ -166,6 +166,7 @@ struct SerieView: View {
         guard UserDefaults.standard.bool(forKey: "seedDemo"), bilder.isEmpty, core.purchases.hasAccess else { return }
         try? await Task.sleep(for: .milliseconds(150))
         let basis = Bildwerk.verkleinert(Bildwerk.beispiel(), kante: 320)
+        let lage = Bildwerk.labor.messen(basis)
         var neu: [SerienBild] = []
         for i in 0..<12 {
             var abwandlung = Korrektur()
@@ -173,7 +174,7 @@ struct SerieView: View {
             abwandlung.waerme = i % 4 == 0 ? -900 : 0
             var bild = Bildwerk.labor.anwenden(abwandlung, auf: basis)
             if i == 4 || i == 9 { bild = bild.applyingGaussianBlur(sigma: 6).cropped(to: basis.extent) }
-            let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(bild))
+            let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(bild, lage: lage))
             let k = Korrektur.vorschlag(fuer: befunde)
             guard let vor = Bildwerk.ui(bild), let nach = Bildwerk.ui(Bildwerk.labor.anwenden(k, auf: bild)) else { continue }
             neu.append(SerienBild(item: nil, vorher: vor, nachher: nach, befunde: befunde, korrektur: k))

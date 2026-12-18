@@ -123,25 +123,40 @@ struct Korrektur: Equatable, Codable, Sendable {
 struct Labor {
     let context = CIContext(options: [.cacheIntermediates: false])
 
-    func messen(_ bild: CIImage) -> Messung {
+    /// `lage`: Horizont und Gesicht aus einer früheren Messung desselben Motivs übernehmen, statt die
+    /// (im Simulator langsame) Bilderkennung erneut zu starten – nur für die Beispielserie der Bildschirmfotos.
+    func messen(_ bild: CIImage, lage: Messung? = nil) -> Messung {
         let klein = bild.transformed(by: .init(scaleX: skala(bild), y: skala(bild)))
         let mittel = durchschnitt(klein, in: klein.extent)
         let luma = 0.2126 * mittel.r + 0.7152 * mittel.g + 0.0722 * mittel.b
         var gesicht: Double?
         var rahmen: CGRect?
-        let gesichter = VNDetectFaceRectanglesRequest()
-        let horizont = VNDetectHorizonRequest()
-        let handler = VNImageRequestHandler(ciImage: klein, options: [:])
-        try? handler.perform([gesichter, horizont])
-        if let f = gesichter.results?.max(by: { $0.boundingBox.width < $1.boundingBox.width }) {
-            let e = klein.extent
-            let r = CGRect(x: e.minX + f.boundingBox.minX * e.width, y: e.minY + f.boundingBox.minY * e.height,
-                           width: f.boundingBox.width * e.width, height: f.boundingBox.height * e.height)
-            let g = durchschnitt(klein, in: r)
-            gesicht = 0.2126 * g.r + 0.7152 * g.g + 0.0722 * g.b
-            rahmen = f.boundingBox
+        var grad: Double?
+        if let lage {
+            grad = lage.horizontGrad
+            rahmen = lage.gesichtRahmen
+            if let f = rahmen {
+                let e = klein.extent
+                let r = CGRect(x: e.minX + f.minX * e.width, y: e.minY + f.minY * e.height,
+                               width: f.width * e.width, height: f.height * e.height)
+                let g = durchschnitt(klein, in: r)
+                gesicht = 0.2126 * g.r + 0.7152 * g.g + 0.0722 * g.b
+            }
+        } else {
+            let gesichter = VNDetectFaceRectanglesRequest()
+            let horizont = VNDetectHorizonRequest()
+            let handler = VNImageRequestHandler(ciImage: klein, options: [:])
+            try? handler.perform([gesichter, horizont])
+            if let f = gesichter.results?.max(by: { $0.boundingBox.width < $1.boundingBox.width }) {
+                let e = klein.extent
+                let r = CGRect(x: e.minX + f.boundingBox.minX * e.width, y: e.minY + f.boundingBox.minY * e.height,
+                               width: f.boundingBox.width * e.width, height: f.boundingBox.height * e.height)
+                let g = durchschnitt(klein, in: r)
+                gesicht = 0.2126 * g.r + 0.7152 * g.g + 0.0722 * g.b
+                rahmen = f.boundingBox
+            }
+            grad = horizont.results?.first.map { Double($0.angle) * 180 / .pi }
         }
-        let grad = horizont.results?.first.map { Double($0.angle) * 180 / .pi }
         let kanten = CIFilter.edges()
         kanten.inputImage = klein
         kanten.intensity = 1
