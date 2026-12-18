@@ -34,6 +34,5 @@ Für wen: Einsteiger und Ältere in Deutschland, Österreich und der Schweiz mit
 
 ## Stand
 - Gebaut und geprüft: alle Bildschirme, 8 Sprachen, Tests grün in der CI, App-Store-Texte in 8 Sprachen (`STORE.md`).
-- **Testversion (TestFlight):** Apple kennt die App-ID schon; es fehlt nur der App-Eintrag in App Store Connect (ca. 3 Minuten für Niels,
-  Anleitung in `koordination/FUER_NIELS_AM_ENDE.md`, Abschnitt boerse). Danach lädt der Chat die Testversion sofort hoch.
+- **Testversion (TestFlight): hochgeladen am 18.12.2026** (Build 248, Lauf 50267276843). Nach der Apple-Verarbeitung erscheint sie in der TestFlight-App auf dem iPhone.
 - Vor der Veröffentlichung (bei Niels): Abo-Preise anlegen, Rechtsprüfung „keine Anlage-/Steuerberatung“, Markenprüfung „Belego“, Anbieterangaben auf der Datenschutzseite, Einreichen.
