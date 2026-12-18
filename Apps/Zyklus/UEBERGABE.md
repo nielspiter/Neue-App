@@ -117,7 +117,14 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 - Korrekturen 70c2918d6: eine Vorhersage-Quelle (NextPeriod), Dauer überall gleich, Abstand unten, Eintragen-Toolbar, Koralle einzige Handlungsfarbe (hell #C9463C), Orange weg, Bogen nur Zahl + eine Zeile, getönte Symbolkreise weg, neuer Test.
 - Prüflauf 13 (50362507898) mit Fotos gestartet.
 
+## Stand 18.12. ca. 21:00 Wien (Konto 1)
+- Prüflauf 13 grün, Fotos v7, Blindtest v7 (teilweise / eher KI-Standard / teilweise ähnlich; Zahlen alle richtig).
+- Korrekturen v7 3e8726b1a (Serifen-Titel, Bogen = ein Zyklus, Verlauf-Achse ab 20, Legende nur Vorkommendes, Ausfluss-Etikett, Eintragen-Speichern, Bezahlseite-Texte). Prüflauf 14 grün, Fotos v8 in entwuerfe/app-fotos-v8 – aber „Ich“ blieb leer (Log: „App läuft, Ansicht bleibt leer“).
+- Verdacht: ChoiceChip singleLine mit minimumScaleFactor (Layout-Schleife) → entfernt 613e05226. Prüflauf 15 (50377304055) zweimal an GitHub-Störung gescheitert (git fetch abgebrochen), nicht weiter wiederholt.
+- Versehentlich Zweig `x` angelegt, Löschen hier 403 → an Steuerung gemeldet.
+
 ## Nächster Schritt
-1. Prüflauf 13 auswerten (Build + Tests + Fotos v7), dann Blindtest v7 (Pflicht DESIGN_STANDARD 4: ja/menschlich/nein). Offen laut BEGRUENDUNG: Bogen ohne Karte, weniger Karten Verlauf/Ich, Menüleiste anders als Leichtraum.
+1. Prüflauf 15 neu starten (neuer Merge-Commit auf claude/zyklus-lauf mit [fotos]). Ist „Ich“ weiter leer: fadesAboveTabBar auf MeView entfernen, sonst nächste Verdächtige in MeView.
+2. Danach Fotos v9 + Blindtest v8 (Pflicht DESIGN_STANDARD 4: ja/menschlich/nein). Offen laut BEGRUENDUNG: Bogen ohne Karte, weniger Karten Verlauf/Ich, Menüleiste wie Leichtraum, Bezahlseite (nur Kern).
 2. TestFlight 50266432458: Archiv gebaut und signiert, Upload scheitert an fehlendem App-Eintrag („Error Downloading App Information“). Erneut, sobald Calendula in FUER_NIELS_AM_ENDE als angelegt markiert ist (testflight.yml, app=Zyklus, ref claude/zyklus-lauf).
 3. BEGRUENDUNG.md nach neuen Fotos aktualisieren (Bilder mit Himmelblau).
