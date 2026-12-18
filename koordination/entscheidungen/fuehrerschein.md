@@ -1,5 +1,11 @@
 # Entscheidungen Führerschein-Theorie
 
+- 2026-12-18 09:20 Wien · Konto-1-Chat übernimmt als `besitzer` (Auftrag 18.12.: durcharbeiten bis TestFlight, kein Wecker).
+- 2026-12-18 09:20 Wien · Frage: Weiter warten auf den App-Eintrag bei Apple oder neu versuchen? · A neu hochladen (falls Niels ihn angelegt hat) · B nur notieren · gewählt A + B: TestFlight-Lauf erneut angestoßen, Eintrag in FUER_NIELS_AM_ENDE.md · Annahme ja · umgesetzt: testflight.yml auf claude/fuehrerschein-leitbild.
+- 2026-12-18 09:30 Wien · Frage: Bezahlseite – Termin verschoben? · A nichts sagen · B Satz „gilt, bis du bestanden hast – auch wenn sich dein Termin verschiebt“ (Astra-Idee 6) · gewählt B (ehrliche Bezahlseite, häufige Sorge in Bewertungen) · Annahme ja · umgesetzt in claude/fuehrerschein-leitbild (paywall.sub, 8 Sprachen).
+- 2026-12-18 09:30 Wien · Frage: Datenschutz-/Hilfeseite · A gemeinsame Kernseite · B eigene Seite docs/vorfahrt/ (App verweist schon darauf) · gewählt B; Name/Anschrift des Anbieters als Platzhalter (Niels) · Annahme ja.
+- 2026-12-18 09:30 Wien · Begründung je Bildschirm mit Alternativen: Apps/Vorfahrt/BEGRUENDUNG.md. Frage-Bildschirm bleibt größte Unsicherheit (V2 168 / Astra-a 170 / V4 170) → nach TestFlight-Rückmeldung ggf. umschaltbar machen.
+
 - 14.12.2026 19:00 Inhaber: App wird gebaut wie alle anderen (Auftrag „die letzten 23 Apps“).
 - 14.12.2026 19:00 Steuerung: Amtlicher Fragenkatalog ist lizenzpflichtig (Geld/Vertrag) → Frage; bis dahin Aufbau mit Beispielfragen.
 - 14.12.2026 ~19:40 Chat (Annahme): Branchenführer DACH = theorie24 „Führerschein 2026“ (GOLD 4,8 ★/3.208, BASIC 3.719 Bewertungen, App Store DE); Vergleich Zutobi (4,7 ★/~220 T, US). Grund: meistbewertete frei verkaufte Theorie-App in DE; USA kein Zielmarkt.
