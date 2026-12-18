@@ -1,5 +1,5 @@
-/* Nachgefragt, nl. Erzeugt von texte/texte.py, dort ändern. */
-"app.name" = "Nachgefragt";
+/* Klarilo, nl. Erzeugt von texte/texte.py, dort ändern. */
+"app.name" = "Klarilo";
 "ask.freeLeft" = "Vandaag nog %1$d van %2$d gratis vragen.";
 "ask.last" = "Uw laatste briefje · %@";
 "ask.listening.hint" = "Spreek nu. Uw woorden verschijnen hier.";
@@ -9,7 +9,7 @@
 "ask.scamBar.text" = "Raar sms’je of mailtje? Laat me een schermafbeelding zien.";
 "ask.send" = "Vraag stellen";
 "ask.speak" = "Spreken";
-"ask.speak.denied" = "De microfoon of spraakherkenning is niet toegestaan. U kunt dit toestaan in de iPhone-instellingen bij Nachgefragt, of uw vraag hieronder typen.";
+"ask.speak.denied" = "De microfoon of spraakherkenning is niet toegestaan. U kunt dit toestaan in de iPhone-instellingen bij Klarilo, of uw vraag hieronder typen.";
 "ask.speak.stop" = "Klaar";
 "ask.speak.stop.sub" = "Tik als u klaar bent. Dan wordt de vraag verstuurd.";
 "ask.speak.sub" = "Tik en zeg uw vraag";
@@ -27,8 +27,8 @@
 "common.done" = "Klaar";
 "consent.agree" = "Akkoord";
 "consent.decline" = "Nee, dank u";
-"consent.declined" = "Zonder uw toestemming kan Nachgefragt geen antwoord schrijven. U kunt altijd opnieuw vragen.";
-"consent.privacy.app" = "Privacy van Nachgefragt";
+"consent.declined" = "Zonder uw toestemming kan Klarilo geen antwoord schrijven. U kunt altijd opnieuw vragen.";
+"consent.privacy.app" = "Privacy van Klarilo";
 "consent.privacy.service" = "Privacy van %@";
 "consent.stays.text" = "Uw briefjes, uw instellingen en de vertrouwenspersoon. Geen account, geen reclame. U kunt uw toestemming intrekken in het profiel.";
 "consent.stays.title" = "Wat op de iPhone blijft";
@@ -60,7 +60,7 @@
 "mic.intro.next.hint" = "Uw iPhone vraagt zo twee keer om toestemming. Tik beide keren op ‘Sta toe’ of ‘OK’.";
 "mic.intro.stays.text" = "Uw iPhone schrijft uw woorden zelf op. De opname wordt niet verstuurd en niet bewaard. Alleen de tekst van uw vraag gaat door om te beantwoorden.";
 "mic.intro.stays.title" = "Wat gebeurt er met uw stem?";
-"mic.intro.title" = "Mag Nachgefragt luisteren?";
+"mic.intro.title" = "Mag Klarilo luisteren?";
 "mic.intro.why.text" = "Zodat u uw vraag kunt uitspreken in plaats van te typen. De microfoon staat alleen aan nadat u op ‘Spreken’ hebt getikt.";
 "mic.intro.why.title" = "Waarvoor?";
 "note.gone" = "Dit briefje is verwijderd.";
@@ -149,7 +149,7 @@
 "q.welcome.b2" = "Laat vreemde berichten controleren: Pas op, Onduidelijk of Waarschijnlijk onschuldig.";
 "q.welcome.b3" = "Zonder account. Uw briefjes worden alleen op deze iPhone bewaard.";
 "q.welcome.sub" = "Vraag wat u wilt weten. U krijgt een kort antwoord in eenvoudige woorden.";
-"q.welcome.title" = "Welkom bij Nachgefragt";
+"q.welcome.title" = "Welkom bij Klarilo";
 "rate.fast" = "Sneller";
 "rate.normal" = "Normaal";
 "rate.slow" = "Langzaam";
@@ -172,7 +172,7 @@
 "scam.title" = "Oplichtingscheck";
 "scam.todo" = "Wat u nu doet";
 "share.footer" = "Wil je even meekijken? Het antwoord kwam van een AI en kan fout zijn.";
-"share.intro" = "Ik heb in Nachgefragt gevraagd:";
+"share.intro" = "Ik heb in Klarilo gevraagd:";
 "share.other" = "Op een andere manier sturen";
 "share.send" = "Briefje sturen";
 "share.setTrusted" = "Tip: in uw profiel kunt u een vertrouwenspersoon invullen. Dan stuurt u briefjes met één tik.";

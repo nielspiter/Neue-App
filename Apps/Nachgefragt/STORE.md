@@ -1,4 +1,4 @@
-# Nachgefragt: Store-Text (Entwurf, Stand 14.12.2026)
+# Klarilo: Store-Text (Entwurf, Stand 14.12.2026)
 
 Regeln: keine fremden Marken (2.3.7), Datenschutz nur mit dem A17-Satz, kein Heilversprechen, Betrugs-Check ehrlich als Einschätzung.
 Store-Name legt der Inhaber fest (vorläufig „Klarilo“, marke/). Längen geprüft: Untertitel ≤ 30, Werbetext ≤ 170, Stichwörter ≤ 100.
@@ -12,7 +12,7 @@ Alle 8 Sprachen: Claude-Fassung; Gegenlesen durch Astra (Zeile frage-store-nachg
 
 **Beschreibung:**
 
-Nachgefragt ist der ruhige Helfer für alle, die eine Frage haben und keine Lust auf Technik-Wörter. Gedacht besonders für Menschen ab 60.
+Klarilo ist der ruhige Helfer für alle, die eine Frage haben und keine Lust auf Technik-Wörter. Gedacht besonders für Menschen ab 60.
 
 SO GEHT'S
 • Auf „Sprechen“ tippen und die Frage sagen. Oder schreiben. Oder ein Foto zeigen: ein Schild, eine Packung, ein Gerät, einen Fahrplan.
@@ -28,7 +28,7 @@ Alle Antworten bleiben als Zettel auf Ihrem iPhone. Mit einem Tipp schicken Sie 
 GUT ZU WISSEN
 • Kein Konto nötig. Ihre Frage als Text und gezeigte Fotos werden zur Beantwortung an einen KI-Dienst übertragen, von uns nicht gespeichert und nicht zum Training verwendet. Der KI-Dienst kann Anfragen kurz vorhalten. Gesprochene Fragen wandelt Ihr iPhone selbst in Text um. Ihre Zettel liegen auf Ihrem iPhone.
 • Große Schrift, jeder Knopf mit Wort, Vorlesen in einstellbarem Tempo. 8 Sprachen.
-• Bei Gesundheit, Geld und Recht gibt Nachgefragt keinen Rat, sondern sagt, wen Sie fragen können.
+• Bei Gesundheit, Geld und Recht gibt Klarilo keinen Rat, sondern sagt, wen Sie fragen können.
 • Jeden Tag 3 Fragen gratis. Mit Abo mehr Fragen, jederzeit kündbar.
 
 **Stichwörter (94):** fragen,helfer,senioren,vorlesen,betrug,sms,große schrift,einfach,erklären,foto,sprechen,ältere
@@ -41,7 +41,7 @@ GUT ZU WISSEN
 
 **Beschreibung:**
 
-Nachgefragt is the calm helper for anyone with a question and no patience for tech words. Made especially for people over 60.
+Klarilo is the calm helper for anyone with a question and no patience for tech words. Made especially for people over 60.
 
 HOW IT WORKS
 • Tap “Speak” and say your question. Or type it. Or show a photo: a sign, a package, a device, a timetable.
@@ -57,7 +57,7 @@ Every answer stays as a note on your iPhone. One tap sends a note to your truste
 GOOD TO KNOW
 • No account needed. The text of your question and photos you show are sent to an AI service to be answered, not stored by us and not used for training. The AI service may keep requests briefly. Spoken questions are turned into text on your iPhone. Your notes stay on your iPhone.
 • Large text, every button labelled with a word, reading aloud at your own speed. 8 languages.
-• For health, money and legal matters Nachgefragt gives no advice but tells you whom to ask.
+• For health, money and legal matters Klarilo gives no advice but tells you whom to ask.
 • 3 free questions every day. A subscription gives more questions, cancel any time.
 
 **Stichwörter (93):** ask,helper,seniors,read aloud,scam,text message,large text,simple,explain,photo,speak,elderly
@@ -70,7 +70,7 @@ GOOD TO KNOW
 
 **Beschreibung:**
 
-Nachgefragt est l’assistant calme pour toutes vos questions, sans jargon technique. Pensé surtout pour les personnes de plus de 60 ans.
+Klarilo est l’assistant calme pour toutes vos questions, sans jargon technique. Pensé surtout pour les personnes de plus de 60 ans.
 
 COMMENT ÇA MARCHE
 • Touchez « Parler » et dites votre question. Ou écrivez-la. Ou montrez une photo : un panneau, un emballage, un appareil, un horaire.
@@ -86,7 +86,7 @@ Chaque réponse reste sous forme de fiche sur votre iPhone. D’un geste, vous l
 BON À SAVOIR
 • Aucun compte nécessaire. Le texte de votre question et les photos montrées sont transmis à un service d’IA pour la réponse, ne sont pas conservés par nous et ne servent pas à l’entraînement. Le service d’IA peut garder les demandes brièvement. Les questions dites à voix haute sont transformées en texte sur votre iPhone. Vos fiches restent sur votre iPhone.
 • Grands caractères, chaque bouton avec un mot, lecture à la vitesse de votre choix. 8 langues.
-• Pour la santé, l’argent et le droit, Nachgefragt ne donne pas de conseil mais indique à qui vous adresser.
+• Pour la santé, l’argent et le droit, Klarilo ne donne pas de conseil mais indique à qui vous adresser.
 • 3 questions gratuites par jour. Avec un abonnement, plus de questions, résiliable à tout moment.
 
 **Stichwörter (97):** question,assistant,seniors,lecture,arnaque,sms,gros caractères,simple,expliquer,photo,parler,aîné
@@ -99,7 +99,7 @@ BON À SAVOIR
 
 **Beschreibung:**
 
-Nachgefragt es el ayudante tranquilo para cualquier pregunta, sin palabras técnicas. Pensado sobre todo para personas mayores de 60.
+Klarilo es el ayudante tranquilo para cualquier pregunta, sin palabras técnicas. Pensado sobre todo para personas mayores de 60.
 
 ASÍ FUNCIONA
 • Toque «Hablar» y diga su pregunta. O escríbala. O muestre una foto: un cartel, un envase, un aparato, un horario.
@@ -115,7 +115,7 @@ Cada respuesta queda como nota en su iPhone. Con un toque la envía a su persona
 BUENO SABER
 • No hace falta cuenta. El texto de su pregunta y las fotos que muestra se envían a un servicio de IA para responder, no los guardamos ni se usan para entrenar. El servicio de IA puede conservar las solicitudes por poco tiempo. Las preguntas habladas se convierten en texto en su iPhone. Sus notas se quedan en su iPhone.
 • Letra grande, cada botón con palabra, lectura a la velocidad que elija. 8 idiomas.
-• En salud, dinero y temas legales Nachgefragt no aconseja, sino que le dice a quién preguntar.
+• En salud, dinero y temas legales Klarilo no aconseja, sino que le dice a quién preguntar.
 • 3 preguntas gratis al día. Con suscripción, más preguntas, cancelable en cualquier momento.
 
 **Stichwörter (97):** preguntas,ayudante,mayores,leer en voz alta,estafa,sms,letra grande,sencillo,explicar,foto,hablar
@@ -128,7 +128,7 @@ BUENO SABER
 
 **Beschreibung:**
 
-Nachgefragt è l’aiutante tranquillo per ogni domanda, senza parole tecniche. Pensato soprattutto per chi ha più di 60 anni.
+Klarilo è l’aiutante tranquillo per ogni domanda, senza parole tecniche. Pensato soprattutto per chi ha più di 60 anni.
 
 COME FUNZIONA
 • Tocchi «Parlare» e dica la sua domanda. Oppure la scriva. Oppure mostri una foto: un cartello, una confezione, un apparecchio, un orario.
@@ -144,7 +144,7 @@ Ogni risposta resta come foglietto sul suo iPhone. Con un tocco lo invia alla su
 UTILE SAPERE
 • Nessun account necessario. Il testo della domanda e le foto mostrate vengono inviati a un servizio di IA per la risposta, non sono salvati da noi né usati per l’addestramento. Il servizio di IA può conservare le richieste per breve tempo. Le domande a voce vengono trasformate in testo sul suo iPhone. I foglietti restano sul suo iPhone.
 • Caratteri grandi, ogni pulsante con una parola, lettura alla velocità che preferisce. 8 lingue.
-• Su salute, soldi e diritto Nachgefragt non dà consigli, ma dice a chi chiedere.
+• Su salute, soldi e diritto Klarilo non dà consigli, ma dice a chi chiedere.
 • 3 domande gratis al giorno. Con l’abbonamento più domande, disdicibile in qualsiasi momento.
 
 **Stichwörter (88):** domande,aiuto,anziani,lettura,truffa,sms,caratteri grandi,semplice,spiegare,foto,parlare
@@ -157,7 +157,7 @@ UTILE SAPERE
 
 **Beschreibung:**
 
-O Nachgefragt é o ajudante calmo para qualquer pergunta, sem palavras técnicas. Pensado sobretudo para pessoas com mais de 60 anos.
+O Klarilo é o ajudante calmo para qualquer pergunta, sem palavras técnicas. Pensado sobretudo para pessoas com mais de 60 anos.
 
 COMO FUNCIONA
 • Toque em «Falar» e diga a sua pergunta. Ou escreva-a. Ou mostre uma foto: uma placa, uma embalagem, um aparelho, um horário.
@@ -173,7 +173,7 @@ Cada resposta fica como nota no seu iPhone. Com um toque envia-a à sua pessoa d
 BOM SABER
 • Não precisa de conta. O texto da pergunta e as fotos mostradas são enviados a um serviço de IA para responder, não são guardados por nós nem usados para treino. O serviço de IA pode guardar os pedidos por pouco tempo. As perguntas faladas são convertidas em texto no seu iPhone. As suas notas ficam no seu iPhone.
 • Letra grande, cada botão com palavra, leitura à velocidade que escolher. 8 idiomas.
-• Em saúde, dinheiro e direito o Nachgefragt não aconselha, mas diz a quem perguntar.
+• Em saúde, dinheiro e direito o Klarilo não aconselha, mas diz a quem perguntar.
 • 3 perguntas grátis por dia. Com assinatura, mais perguntas, cancela quando quiser.
 
 **Stichwörter (93):** perguntas,ajudante,idosos,leitura,burla,sms,letra grande,simples,explicar,foto,falar,seniores
@@ -186,7 +186,7 @@ BOM SABER
 
 **Beschreibung:**
 
-Nachgefragt is de rustige hulp voor elke vraag, zonder technische woorden. Vooral bedoeld voor mensen boven de 60.
+Klarilo is de rustige hulp voor elke vraag, zonder technische woorden. Vooral bedoeld voor mensen boven de 60.
 
 ZO WERKT HET
 • Tik op ‘Spreken’ en zeg uw vraag. Of typ hem. Of laat een foto zien: een bord, een verpakking, een apparaat, een dienstregeling.
@@ -202,7 +202,7 @@ Elk antwoord blijft als briefje op uw iPhone. Met één tik stuurt u het naar uw
 GOED OM TE WETEN
 • Geen account nodig. De tekst van uw vraag en getoonde foto’s worden voor het antwoord naar een AI-dienst gestuurd, niet door ons bewaard en niet gebruikt voor training. De AI-dienst kan verzoeken kort bewaren. Ingesproken vragen zet uw iPhone zelf om in tekst. Uw briefjes blijven op uw iPhone.
 • Grote letters, elke knop met een woord, voorlezen in uw eigen tempo. 8 talen.
-• Bij gezondheid, geld en recht geeft Nachgefragt geen advies, maar zegt wie u kunt vragen.
+• Bij gezondheid, geld en recht geeft Klarilo geen advies, maar zegt wie u kunt vragen.
 • Elke dag 3 gratis vragen. Met een abonnement meer vragen, altijd opzegbaar.
 
 **Stichwörter (97):** vragen,hulp,senioren,voorlezen,oplichting,sms,grote letters,eenvoudig,uitleg,foto,spreken,ouderen
@@ -215,7 +215,7 @@ GOED OM TE WETEN
 
 **Beschreibung:**
 
-Nachgefragt to spokojny pomocnik na każde pytanie, bez technicznych słów. Stworzony szczególnie dla osób po 60.
+Klarilo to spokojny pomocnik na każde pytanie, bez technicznych słów. Stworzony szczególnie dla osób po 60.
 
 JAK TO DZIAŁA
 • Dotknij „Mów” i powiedz pytanie. Albo je wpisz. Albo pokaż zdjęcie: tablicę, opakowanie, urządzenie, rozkład jazdy.
@@ -231,7 +231,7 @@ Każda odpowiedź zostaje jako karteczka na iPhonie. Jednym dotknięciem wyśles
 WARTO WIEDZIEĆ
 • Konto nie jest potrzebne. Tekst pytania i pokazane zdjęcia są wysyłane do usługi AI w celu odpowiedzi, nie są przez nas zapisywane ani używane do trenowania. Usługa AI może krótko przechowywać zapytania. Pytania mówione iPhone sam zamienia na tekst. Karteczki zostają na iPhonie.
 • Duża czcionka, każdy przycisk opisany słowem, czytanie we własnym tempie. 8 języków.
-• W sprawach zdrowia, pieniędzy i prawa Nachgefragt nie doradza, tylko mówi, kogo zapytać.
+• W sprawach zdrowia, pieniędzy i prawa Klarilo nie doradza, tylko mówi, kogo zapytać.
 • 3 pytania dziennie za darmo. Z subskrypcją więcej pytań, można anulować w każdej chwili.
 
 **Stichwörter (91):** pytania,pomocnik,seniorzy,czytanie,oszustwo,sms,duża czcionka,proste,wyjaśnić,zdjęcie,mówić

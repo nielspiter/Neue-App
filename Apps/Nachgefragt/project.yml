@@ -29,15 +29,15 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Nachgefragt
+        CFBundleDisplayName: Klarilo
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Nachgefragt fotografiert, was Sie zeigen möchten (zum Beispiel ein Gerät oder eine Nachricht). Das Foto wird nur zur Antwort übertragen und nicht gespeichert."
-        NSMicrophoneUsageDescription: "Nachgefragt hört Ihre Frage über das Mikrofon, solange Sie auf „Sprechen“ getippt haben."
+        NSCameraUsageDescription: "Klarilo fotografiert, was Sie zeigen möchten (zum Beispiel ein Gerät oder eine Nachricht). Das Foto wird nur zur Antwort übertragen und nicht gespeichert."
+        NSMicrophoneUsageDescription: "Klarilo hört Ihre Frage über das Mikrofon, solange Sie auf „Sprechen“ getippt haben."
         NSSpeechRecognitionUsageDescription: "Ihre gesprochene Frage wird auf diesem iPhone in Text umgewandelt. Die Aufnahme verlässt das iPhone nicht."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)

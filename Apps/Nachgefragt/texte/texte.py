@@ -9,7 +9,7 @@ LANGS = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
 
 T = {
     # Allgemein
-    "app.name": ["Nachgefragt"] * 8,
+    "app.name": ["Klarilo"] * 8,
     "common.back": ["Zurück", "Back", "Retour", "Atrás", "Indietro", "Voltar", "Terug", "Wstecz"],
     "common.cancel": ["Abbrechen", "Cancel", "Annuler", "Cancelar", "Annulla", "Cancelar", "Annuleren", "Anuluj"],
     "lang.system": ["Wie das iPhone", "Same as iPhone", "Comme l’iPhone", "Como el iPhone", "Come l’iPhone", "Como o iPhone", "Zoals de iPhone", "Jak w iPhonie"],
@@ -55,14 +55,14 @@ T = {
         "Proszę teraz mówić. Słowa pojawią się tutaj.",
     ],
     "ask.speak.denied": [
-        "Mikrofon oder Spracherkennung sind nicht erlaubt. Sie können das in den iPhone-Einstellungen bei Nachgefragt erlauben oder Ihre Frage unten schreiben.",
-        "The microphone or speech recognition is not allowed. You can allow it in the iPhone Settings under Nachgefragt, or write your question below.",
-        "Le micro ou la reconnaissance vocale ne sont pas autorisés. Vous pouvez les autoriser dans les Réglages de l’iPhone, à la rubrique Nachgefragt, ou écrire votre question ci-dessous.",
-        "El micrófono o el reconocimiento de voz no están permitidos. Puede permitirlos en los Ajustes del iPhone, en Nachgefragt, o escribir su pregunta abajo.",
-        "Il microfono o il riconoscimento vocale non sono consentiti. Può consentirli nelle Impostazioni dell’iPhone, alla voce Nachgefragt, oppure scrivere la domanda qui sotto.",
-        "O microfone ou o reconhecimento de voz não estão autorizados. Pode autorizá-los nas Definições do iPhone, em Nachgefragt, ou escrever a pergunta abaixo.",
-        "De microfoon of spraakherkenning is niet toegestaan. U kunt dit toestaan in de iPhone-instellingen bij Nachgefragt, of uw vraag hieronder typen.",
-        "Mikrofon lub rozpoznawanie mowy nie są dozwolone. Można je włączyć w Ustawieniach iPhone’a przy Nachgefragt albo wpisać pytanie poniżej.",
+        "Mikrofon oder Spracherkennung sind nicht erlaubt. Sie können das in den iPhone-Einstellungen bei Klarilo erlauben oder Ihre Frage unten schreiben.",
+        "The microphone or speech recognition is not allowed. You can allow it in the iPhone Settings under Klarilo, or write your question below.",
+        "Le micro ou la reconnaissance vocale ne sont pas autorisés. Vous pouvez les autoriser dans les Réglages de l’iPhone, à la rubrique Klarilo, ou écrire votre question ci-dessous.",
+        "El micrófono o el reconocimiento de voz no están permitidos. Puede permitirlos en los Ajustes del iPhone, en Klarilo, o escribir su pregunta abajo.",
+        "Il microfono o il riconoscimento vocale non sono consentiti. Può consentirli nelle Impostazioni dell’iPhone, alla voce Klarilo, oppure scrivere la domanda qui sotto.",
+        "O microfone ou o reconhecimento de voz não estão autorizados. Pode autorizá-los nas Definições do iPhone, em Klarilo, ou escrever a pergunta abaixo.",
+        "De microfoon of spraakherkenning is niet toegestaan. U kunt dit toestaan in de iPhone-instellingen bij Klarilo, of uw vraag hieronder typen.",
+        "Mikrofon lub rozpoznawanie mowy nie są dozwolone. Można je włączyć w Ustawieniach iPhone’a przy Klarilo albo wpisać pytanie poniżej.",
     ],
     "ask.speak.unavailable": [
         "Ihr iPhone kann diese Sprache nicht ohne Internet erkennen. Damit Ihre Stimme das iPhone nicht verlässt, schreiben Sie die Frage bitte unten.",
@@ -310,14 +310,14 @@ T = {
 
     # Teilen
     "share.intro": [
-        "Ich habe in Nachgefragt gefragt:",
-        "I asked in Nachgefragt:",
-        "J’ai demandé dans Nachgefragt :",
-        "He preguntado en Nachgefragt:",
-        "Ho chiesto in Nachgefragt:",
-        "Perguntei no Nachgefragt:",
-        "Ik heb in Nachgefragt gevraagd:",
-        "Zapytałem/am w Nachgefragt:",
+        "Ich habe in Klarilo gefragt:",
+        "I asked in Klarilo:",
+        "J’ai demandé dans Klarilo :",
+        "He preguntado en Klarilo:",
+        "Ho chiesto in Klarilo:",
+        "Perguntei no Klarilo:",
+        "Ik heb in Klarilo gevraagd:",
+        "Zapytałem/am w Klarilo:",
     ],
     "share.footer": [
         "Kannst du bitte kurz drüberschauen? Die Antwort kam von einer KI und kann sich irren.",
@@ -388,19 +388,19 @@ T = {
         "Uw briefjes, uw instellingen en de vertrouwenspersoon. Geen account, geen reclame. U kunt uw toestemming intrekken in het profiel.",
         "Karteczki, ustawienia i osoba zaufana. Bez konta, bez reklam. Zgodę można wycofać w profilu.",
     ],
-    "consent.privacy.app": ["Datenschutz von Nachgefragt", "Nachgefragt privacy policy", "Confidentialité de Nachgefragt", "Privacidad de Nachgefragt", "Privacy di Nachgefragt", "Privacidade do Nachgefragt", "Privacy van Nachgefragt", "Prywatność Nachgefragt"],
+    "consent.privacy.app": ["Datenschutz von Klarilo", "Klarilo privacy policy", "Confidentialité de Klarilo", "Privacidad de Klarilo", "Privacy di Klarilo", "Privacidade do Klarilo", "Privacy van Klarilo", "Prywatność Klarilo"],
     "consent.privacy.service": ["Datenschutz von %@", "%@ privacy policy", "Confidentialité de %@", "Privacidad de %@", "Privacy di %@", "Privacidade de %@", "Privacy van %@", "Prywatność %@"],
     "consent.agree": ["Einverstanden", "I agree", "J’accepte", "De acuerdo", "Accetto", "Concordo", "Akkoord", "Zgadzam się"],
     "consent.decline": ["Nein, danke", "No, thank you", "Non, merci", "No, gracias", "No, grazie", "Não, obrigado", "Nee, dank u", "Nie, dziękuję"],
     "consent.declined": [
-        "Ohne Zustimmung kann Nachgefragt keine Antwort schreiben. Sie können jederzeit wieder fragen.",
-        "Without your consent Nachgefragt cannot write an answer. You can ask again at any time.",
-        "Sans votre accord, Nachgefragt ne peut pas rédiger de réponse. Vous pouvez redemander à tout moment.",
-        "Sin su consentimiento, Nachgefragt no puede escribir una respuesta. Puede volver a preguntar cuando quiera.",
-        "Senza il suo consenso Nachgefragt non può scrivere una risposta. Può chiedere di nuovo in qualsiasi momento.",
-        "Sem o seu consentimento, o Nachgefragt não pode escrever uma resposta. Pode voltar a perguntar quando quiser.",
-        "Zonder uw toestemming kan Nachgefragt geen antwoord schrijven. U kunt altijd opnieuw vragen.",
-        "Bez zgody Nachgefragt nie może napisać odpowiedzi. Można zapytać ponownie w każdej chwili.",
+        "Ohne Zustimmung kann Klarilo keine Antwort schreiben. Sie können jederzeit wieder fragen.",
+        "Without your consent Klarilo cannot write an answer. You can ask again at any time.",
+        "Sans votre accord, Klarilo ne peut pas rédiger de réponse. Vous pouvez redemander à tout moment.",
+        "Sin su consentimiento, Klarilo no puede escribir una respuesta. Puede volver a preguntar cuando quiera.",
+        "Senza il suo consenso Klarilo non può scrivere una risposta. Può chiedere di nuovo in qualsiasi momento.",
+        "Sem o seu consentimento, o Klarilo não pode escrever uma resposta. Pode voltar a perguntar quando quiser.",
+        "Zonder uw toestemming kan Klarilo geen antwoord schrijven. U kunt altijd opnieuw vragen.",
+        "Bez zgody Klarilo nie może napisać odpowiedzi. Można zapytać ponownie w każdej chwili.",
     ],
 
     # Grenzen und Fehler
@@ -522,7 +522,7 @@ T = {
     ],
 
     # Einstieg
-    "q.welcome.title": ["Willkommen bei Nachgefragt", "Welcome to Nachgefragt", "Bienvenue dans Nachgefragt", "Bienvenido a Nachgefragt", "Benvenuto in Nachgefragt", "Bem-vindo ao Nachgefragt", "Welkom bij Nachgefragt", "Witamy w Nachgefragt"],
+    "q.welcome.title": ["Willkommen bei Klarilo", "Welcome to Klarilo", "Bienvenue dans Klarilo", "Bienvenido a Klarilo", "Benvenuto in Klarilo", "Bem-vindo ao Klarilo", "Welkom bij Klarilo", "Witamy w Klarilo"],
     "q.welcome.sub": [
         "Fragen Sie, was Sie wissen möchten. Sie bekommen eine kurze Antwort in einfachen Worten.",
         "Ask what you would like to know. You get a short answer in simple words.",
@@ -835,7 +835,7 @@ T = {
         "Konto nie jest potrzebne. Karteczki zostają tylko na tym iPhonie.",
     ],
     # Erklärseite vor der Mikrofon-Abfrage (Video-Abgleich, Empfehlung 8)
-    "mic.intro.title": ["Darf Nachgefragt zuhören?", "May Nachgefragt listen?", "Nachgefragt peut-il vous écouter ?", "¿Puede Nachgefragt escuchar?", "Nachgefragt può ascoltare?", "O Nachgefragt pode ouvir?", "Mag Nachgefragt luisteren?", "Czy Nachgefragt może słuchać?"],
+    "mic.intro.title": ["Darf Klarilo zuhören?", "May Klarilo listen?", "Klarilo peut-il vous écouter ?", "¿Puede Klarilo escuchar?", "Klarilo può ascoltare?", "O Klarilo pode ouvir?", "Mag Klarilo luisteren?", "Czy Klarilo może słuchać?"],
     "mic.intro.why.title": ["Wozu?", "What for?", "Pourquoi ?", "¿Para qué?", "A cosa serve?", "Para quê?", "Waarvoor?", "Po co?"],
     "mic.intro.why.text": [
         "Damit Sie Ihre Frage sprechen können, statt zu tippen. Das Mikrofon ist nur an, solange Sie auf „Sprechen“ getippt haben.",
@@ -887,24 +887,24 @@ T = {
 
 INFOPLIST = {
     "NSCameraUsageDescription": [
-        "Nachgefragt fotografiert, was Sie zeigen möchten (zum Beispiel ein Gerät oder eine Nachricht). Das Foto wird nur zur Antwort übertragen und nicht gespeichert.",
-        "Nachgefragt takes a photo of what you want to show (for example a device or a message). The photo is only sent for the answer and is not saved.",
-        "Nachgefragt photographie ce que vous voulez montrer (par exemple un appareil ou un message). La photo est envoyée uniquement pour la réponse et n’est pas enregistrée.",
-        "Nachgefragt fotografía lo que quiere mostrar (por ejemplo un aparato o un mensaje). La foto solo se envía para la respuesta y no se guarda.",
-        "Nachgefragt fotografa ciò che vuole mostrare (per esempio un apparecchio o un messaggio). La foto viene inviata solo per la risposta e non viene salvata.",
-        "O Nachgefragt fotografa o que quer mostrar (por exemplo um aparelho ou uma mensagem). A foto só é enviada para a resposta e não é guardada.",
-        "Nachgefragt fotografeert wat u wilt laten zien (bijvoorbeeld een apparaat of een bericht). De foto wordt alleen voor het antwoord verstuurd en niet bewaard.",
-        "Nachgefragt robi zdjęcie tego, co chcesz pokazać (np. urządzenia lub wiadomości). Zdjęcie jest wysyłane tylko w celu odpowiedzi i nie jest zapisywane.",
+        "Klarilo fotografiert, was Sie zeigen möchten (zum Beispiel ein Gerät oder eine Nachricht). Das Foto wird nur zur Antwort übertragen und nicht gespeichert.",
+        "Klarilo takes a photo of what you want to show (for example a device or a message). The photo is only sent for the answer and is not saved.",
+        "Klarilo photographie ce que vous voulez montrer (par exemple un appareil ou un message). La photo est envoyée uniquement pour la réponse et n’est pas enregistrée.",
+        "Klarilo fotografía lo que quiere mostrar (por ejemplo un aparato o un mensaje). La foto solo se envía para la respuesta y no se guarda.",
+        "Klarilo fotografa ciò che vuole mostrare (per esempio un apparecchio o un messaggio). La foto viene inviata solo per la risposta e non viene salvata.",
+        "O Klarilo fotografa o que quer mostrar (por exemplo um aparelho ou uma mensagem). A foto só é enviada para a resposta e não é guardada.",
+        "Klarilo fotografeert wat u wilt laten zien (bijvoorbeeld een apparaat of een bericht). De foto wordt alleen voor het antwoord verstuurd en niet bewaard.",
+        "Klarilo robi zdjęcie tego, co chcesz pokazać (np. urządzenia lub wiadomości). Zdjęcie jest wysyłane tylko w celu odpowiedzi i nie jest zapisywane.",
     ],
     "NSMicrophoneUsageDescription": [
-        "Nachgefragt hört Ihre Frage über das Mikrofon, solange Sie auf „Sprechen“ getippt haben.",
-        "Nachgefragt listens to your question through the microphone while you have tapped “Speak”.",
-        "Nachgefragt écoute votre question par le micro tant que vous avez touché « Parler ».",
-        "Nachgefragt escucha su pregunta por el micrófono mientras haya tocado «Hablar».",
-        "Nachgefragt ascolta la sua domanda con il microfono finché ha toccato «Parlare».",
-        "O Nachgefragt ouve a sua pergunta pelo microfone enquanto tiver tocado em «Falar».",
-        "Nachgefragt luistert via de microfoon naar uw vraag zolang u op ‘Spreken’ hebt getikt.",
-        "Nachgefragt słucha pytania przez mikrofon, gdy dotkniesz „Mów”.",
+        "Klarilo hört Ihre Frage über das Mikrofon, solange Sie auf „Sprechen“ getippt haben.",
+        "Klarilo listens to your question through the microphone while you have tapped “Speak”.",
+        "Klarilo écoute votre question par le micro tant que vous avez touché « Parler ».",
+        "Klarilo escucha su pregunta por el micrófono mientras haya tocado «Hablar».",
+        "Klarilo ascolta la sua domanda con il microfono finché ha toccato «Parlare».",
+        "O Klarilo ouve a sua pergunta pelo microfone enquanto tiver tocado em «Falar».",
+        "Klarilo luistert via de microfoon naar uw vraag zolang u op ‘Spreken’ hebt getikt.",
+        "Klarilo słucha pytania przez mikrofon, gdy dotkniesz „Mów”.",
     ],
     "NSSpeechRecognitionUsageDescription": [
         "Ihre gesprochene Frage wird auf diesem iPhone in Text umgewandelt. Die Aufnahme wird nicht gesendet.",
@@ -925,7 +925,7 @@ def escape(text):
 
 def write(folder, table, name):
     for index, lang in enumerate(LANGS):
-        lines = [f"/* Nachgefragt, {lang}. Erzeugt von texte/texte.py, dort ändern. */"]
+        lines = [f"/* Klarilo, {lang}. Erzeugt von texte/texte.py, dort ändern. */"]
         for key in sorted(table):
             values = table[key]
             assert len(values) == len(LANGS), f"{key}: {len(values)} statt {len(LANGS)} Sprachen"

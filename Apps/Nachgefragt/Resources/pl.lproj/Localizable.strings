@@ -1,5 +1,5 @@
-/* Nachgefragt, pl. Erzeugt von texte/texte.py, dort ändern. */
-"app.name" = "Nachgefragt";
+/* Klarilo, pl. Erzeugt von texte/texte.py, dort ändern. */
+"app.name" = "Klarilo";
 "ask.freeLeft" = "Dziś zostało %1$d z %2$d bezpłatnych pytań.";
 "ask.last" = "Ostatnia karteczka · %@";
 "ask.listening.hint" = "Proszę teraz mówić. Słowa pojawią się tutaj.";
@@ -9,7 +9,7 @@
 "ask.scamBar.text" = "Dziwny SMS albo e-mail? Proszę pokazać zrzut ekranu.";
 "ask.send" = "Zadaj pytanie";
 "ask.speak" = "Mów";
-"ask.speak.denied" = "Mikrofon lub rozpoznawanie mowy nie są dozwolone. Można je włączyć w Ustawieniach iPhone’a przy Nachgefragt albo wpisać pytanie poniżej.";
+"ask.speak.denied" = "Mikrofon lub rozpoznawanie mowy nie są dozwolone. Można je włączyć w Ustawieniach iPhone’a przy Klarilo albo wpisać pytanie poniżej.";
 "ask.speak.stop" = "Gotowe";
 "ask.speak.stop.sub" = "Proszę dotknąć po zakończeniu. Wtedy pytanie zostanie wysłane.";
 "ask.speak.sub" = "Proszę dotknąć i powiedzieć pytanie";
@@ -27,8 +27,8 @@
 "common.done" = "Gotowe";
 "consent.agree" = "Zgadzam się";
 "consent.decline" = "Nie, dziękuję";
-"consent.declined" = "Bez zgody Nachgefragt nie może napisać odpowiedzi. Można zapytać ponownie w każdej chwili.";
-"consent.privacy.app" = "Prywatność Nachgefragt";
+"consent.declined" = "Bez zgody Klarilo nie może napisać odpowiedzi. Można zapytać ponownie w każdej chwili.";
+"consent.privacy.app" = "Prywatność Klarilo";
 "consent.privacy.service" = "Prywatność %@";
 "consent.stays.text" = "Karteczki, ustawienia i osoba zaufana. Bez konta, bez reklam. Zgodę można wycofać w profilu.";
 "consent.stays.title" = "Co zostaje na iPhonie";
@@ -60,7 +60,7 @@
 "mic.intro.next.hint" = "iPhone zapyta teraz dwa razy o zgodę. Proszę za każdym razem dotknąć „Zezwól” lub „OK”.";
 "mic.intro.stays.text" = "iPhone sam zapisuje słowa. Nagranie nie jest wysyłane ani zapisywane. Dalej trafia tylko tekst pytania, aby na nie odpowiedzieć.";
 "mic.intro.stays.title" = "Co dzieje się z głosem?";
-"mic.intro.title" = "Czy Nachgefragt może słuchać?";
+"mic.intro.title" = "Czy Klarilo może słuchać?";
 "mic.intro.why.text" = "Aby mógł Pan/mogła Pani powiedzieć pytanie zamiast je pisać. Mikrofon działa tylko po dotknięciu „Mów”.";
 "mic.intro.why.title" = "Po co?";
 "note.gone" = "Ta karteczka została usunięta.";
@@ -149,7 +149,7 @@
 "q.welcome.b2" = "Dziwne wiadomości można sprawdzić: Uwaga, Niejasne lub Raczej nieszkodliwe.";
 "q.welcome.b3" = "Bez konta. Karteczki są zapisane tylko na tym iPhonie.";
 "q.welcome.sub" = "Proszę pytać o wszystko. Odpowiedź będzie krótka i prosta.";
-"q.welcome.title" = "Witamy w Nachgefragt";
+"q.welcome.title" = "Witamy w Klarilo";
 "rate.fast" = "Szybciej";
 "rate.normal" = "Normalnie";
 "rate.slow" = "Wolno";
@@ -172,7 +172,7 @@
 "scam.title" = "Sprawdzanie oszustw";
 "scam.todo" = "Co teraz zrobić";
 "share.footer" = "Możesz rzucić okiem? Odpowiedź pochodzi od AI i może być błędna.";
-"share.intro" = "Zapytałem/am w Nachgefragt:";
+"share.intro" = "Zapytałem/am w Klarilo:";
 "share.other" = "Wyślij inaczej";
 "share.send" = "Wyślij karteczkę";
 "share.setTrusted" = "Wskazówka: w profilu można wpisać osobę zaufaną. Wtedy karteczkę wysyła się jednym dotknięciem.";

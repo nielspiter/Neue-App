@@ -1,5 +1,5 @@
-/* Nachgefragt, de. Erzeugt von texte/texte.py, dort ändern. */
-"app.name" = "Nachgefragt";
+/* Klarilo, de. Erzeugt von texte/texte.py, dort ändern. */
+"app.name" = "Klarilo";
 "ask.freeLeft" = "Heute noch %1$d von %2$d Gratis-Fragen.";
 "ask.last" = "Ihr letzter Zettel · %@";
 "ask.listening.hint" = "Sprechen Sie jetzt. Ihre Worte erscheinen hier.";
@@ -9,7 +9,7 @@
 "ask.scamBar.text" = "Komische SMS oder Mail? Zeigen Sie mir ein Bildschirmfoto.";
 "ask.send" = "Frage stellen";
 "ask.speak" = "Sprechen";
-"ask.speak.denied" = "Mikrofon oder Spracherkennung sind nicht erlaubt. Sie können das in den iPhone-Einstellungen bei Nachgefragt erlauben oder Ihre Frage unten schreiben.";
+"ask.speak.denied" = "Mikrofon oder Spracherkennung sind nicht erlaubt. Sie können das in den iPhone-Einstellungen bei Klarilo erlauben oder Ihre Frage unten schreiben.";
 "ask.speak.stop" = "Fertig";
 "ask.speak.stop.sub" = "Tippen, wenn Sie fertig sind. Dann wird die Frage geschickt.";
 "ask.speak.sub" = "Tippen und Ihre Frage sagen";
@@ -27,8 +27,8 @@
 "common.done" = "Fertig";
 "consent.agree" = "Einverstanden";
 "consent.decline" = "Nein, danke";
-"consent.declined" = "Ohne Zustimmung kann Nachgefragt keine Antwort schreiben. Sie können jederzeit wieder fragen.";
-"consent.privacy.app" = "Datenschutz von Nachgefragt";
+"consent.declined" = "Ohne Zustimmung kann Klarilo keine Antwort schreiben. Sie können jederzeit wieder fragen.";
+"consent.privacy.app" = "Datenschutz von Klarilo";
 "consent.privacy.service" = "Datenschutz von %@";
 "consent.stays.text" = "Ihre Zettel, Ihre Einstellungen und die Vertrauensperson. Kein Konto, keine Werbung. Die Zustimmung können Sie im Profil zurücknehmen.";
 "consent.stays.title" = "Was auf dem iPhone bleibt";
@@ -60,7 +60,7 @@
 "mic.intro.next.hint" = "Gleich fragt Ihr iPhone zweimal nach Erlaubnis. Tippen Sie beide Male auf „Erlauben“ bzw. „OK“.";
 "mic.intro.stays.text" = "Ihr iPhone schreibt Ihre Worte selbst auf. Die Aufnahme wird nicht verschickt und nicht gespeichert. Nur der Text Ihrer Frage geht zur Beantwortung weiter.";
 "mic.intro.stays.title" = "Was passiert mit Ihrer Stimme?";
-"mic.intro.title" = "Darf Nachgefragt zuhören?";
+"mic.intro.title" = "Darf Klarilo zuhören?";
 "mic.intro.why.text" = "Damit Sie Ihre Frage sprechen können, statt zu tippen. Das Mikrofon ist nur an, solange Sie auf „Sprechen“ getippt haben.";
 "mic.intro.why.title" = "Wozu?";
 "note.gone" = "Dieser Zettel wurde gelöscht.";
@@ -149,7 +149,7 @@
 "q.welcome.b2" = "Seltsame Nachrichten prüfen lassen: Vorsicht, Unklar oder Wohl harmlos.";
 "q.welcome.b3" = "Ohne Konto. Ihre Zettel sind nur auf diesem iPhone gespeichert.";
 "q.welcome.sub" = "Fragen Sie, was Sie wissen möchten. Sie bekommen eine kurze Antwort in einfachen Worten.";
-"q.welcome.title" = "Willkommen bei Nachgefragt";
+"q.welcome.title" = "Willkommen bei Klarilo";
 "rate.fast" = "Schneller";
 "rate.normal" = "Normal";
 "rate.slow" = "Langsam";
@@ -172,7 +172,7 @@
 "scam.title" = "Betrugs-Check";
 "scam.todo" = "Was Sie jetzt tun";
 "share.footer" = "Kannst du bitte kurz drüberschauen? Die Antwort kam von einer KI und kann sich irren.";
-"share.intro" = "Ich habe in Nachgefragt gefragt:";
+"share.intro" = "Ich habe in Klarilo gefragt:";
 "share.other" = "Anders schicken";
 "share.send" = "Zettel schicken";
 "share.setTrusted" = "Tipp: Im Profil können Sie eine Vertrauensperson eintragen. Dann schicken Sie Zettel mit einem Tipp.";

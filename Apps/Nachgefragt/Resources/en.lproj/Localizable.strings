@@ -1,5 +1,5 @@
-/* Nachgefragt, en. Erzeugt von texte/texte.py, dort ändern. */
-"app.name" = "Nachgefragt";
+/* Klarilo, en. Erzeugt von texte/texte.py, dort ändern. */
+"app.name" = "Klarilo";
 "ask.freeLeft" = "%1$d of %2$d free questions left today.";
 "ask.last" = "Your last note · %@";
 "ask.listening.hint" = "Please speak now. Your words will appear here.";
@@ -9,7 +9,7 @@
 "ask.scamBar.text" = "Odd text message or email? Show me a screenshot.";
 "ask.send" = "Ask the question";
 "ask.speak" = "Speak";
-"ask.speak.denied" = "The microphone or speech recognition is not allowed. You can allow it in the iPhone Settings under Nachgefragt, or write your question below.";
+"ask.speak.denied" = "The microphone or speech recognition is not allowed. You can allow it in the iPhone Settings under Klarilo, or write your question below.";
 "ask.speak.stop" = "Done";
 "ask.speak.stop.sub" = "Tap when you have finished. Your question will then be sent.";
 "ask.speak.sub" = "Tap and say your question";
@@ -27,8 +27,8 @@
 "common.done" = "Done";
 "consent.agree" = "I agree";
 "consent.decline" = "No, thank you";
-"consent.declined" = "Without your consent Nachgefragt cannot write an answer. You can ask again at any time.";
-"consent.privacy.app" = "Nachgefragt privacy policy";
+"consent.declined" = "Without your consent Klarilo cannot write an answer. You can ask again at any time.";
+"consent.privacy.app" = "Klarilo privacy policy";
 "consent.privacy.service" = "%@ privacy policy";
 "consent.stays.text" = "Your notes, your settings and your trusted person. No account, no ads. You can withdraw your consent in your profile.";
 "consent.stays.title" = "What stays on the iPhone";
@@ -60,7 +60,7 @@
 "mic.intro.next.hint" = "Your iPhone will now ask twice for permission. Tap “Allow” or “OK” both times.";
 "mic.intro.stays.text" = "Your iPhone writes down your words itself. The recording is not sent and not stored. Only the text of your question is passed on to be answered.";
 "mic.intro.stays.title" = "What happens to your voice?";
-"mic.intro.title" = "May Nachgefragt listen?";
+"mic.intro.title" = "May Klarilo listen?";
 "mic.intro.why.text" = "So you can speak your question instead of typing. The microphone is only on while you have tapped “Speak”.";
 "mic.intro.why.title" = "What for?";
 "note.gone" = "This note was deleted.";
@@ -149,7 +149,7 @@
 "q.welcome.b2" = "Have strange messages checked: Caution, Unclear or Probably harmless.";
 "q.welcome.b3" = "No account. Your notes are saved only on this iPhone.";
 "q.welcome.sub" = "Ask what you would like to know. You get a short answer in simple words.";
-"q.welcome.title" = "Welcome to Nachgefragt";
+"q.welcome.title" = "Welcome to Klarilo";
 "rate.fast" = "Faster";
 "rate.normal" = "Normal";
 "rate.slow" = "Slow";
@@ -172,7 +172,7 @@
 "scam.title" = "Scam check";
 "scam.todo" = "What to do now";
 "share.footer" = "Could you have a quick look? The answer came from an AI and may be wrong.";
-"share.intro" = "I asked in Nachgefragt:";
+"share.intro" = "I asked in Klarilo:";
 "share.other" = "Send another way";
 "share.send" = "Send note";
 "share.setTrusted" = "Tip: in your profile you can add a trusted person. Then you can send notes with one tap.";
