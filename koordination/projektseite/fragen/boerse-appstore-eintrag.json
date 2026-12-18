@@ -3,7 +3,7 @@
  "projekt": "boerse",
  "art": "aufgabe",
  "frage": "Für die erste Testversion von „Belego“ auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 3 Minuten)?",
- "warum": "Der Bau ist fertig und geprüft, aber das Hochladen zu TestFlight scheiterte, weil Apple die App noch nicht kennt. Anlegen geht nur mit Ihrem Apple-Konto, nicht durch mich. Bis dahin arbeite ich an Entwürfen und Sprachen weiter.",
+ "warum": "Die App ist fertig gebaut und geprüft. Apple hat die App-ID com.nielspiter.depotlupe seit 18.12. (Lauf „Apple einrichten“), es fehlt nur noch der App-Eintrag – den kann nur Ihr Apple-Konto anlegen. Danach lade ich die Testversion sofort hoch. Alles andere ist bis dahin fertig.",
  "optionen": [
   "Erledigt",
   "Geht nicht – ich brauche Hilfe",
@@ -20,5 +20,6 @@
  "prio": 2,
  "status": "offen",
  "quelle": "docs/EINRICHTUNG.md Abschnitt 1d; TestFlight-Lauf 49411460114 (Error Downloading App Information)",
- "erstellt": "2026-12-15T01:55:00Z"
+ "erstellt": "2026-12-15T01:55:00Z",
+ "aktualisiert": "2026-12-18"
 }

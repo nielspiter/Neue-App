@@ -275,9 +275,9 @@
       "nr": 26,
       "phase": "Veröffentlichung",
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-      "status": "offen",
+      "status": "in_arbeit",
       "datum": "",
-      "ergebnis": "",
+      "ergebnis": "App-Store-Texte 8 Sprachen (STORE.md), Bildschirmfotos laufen (18.12.)",
       "link": "",
       "stunden": 3
     },
@@ -554,5 +554,10 @@
     "folge_fuer_uns": "Webversion + Apple-ID + iCloud-Abgleich als 2. Schritt im Soll vermerkt; Fassung 1 ohne Konto"
   },
   "besitzer": "Konto 1",
-  "entscheidungsweg": "koordination/entscheidungen/boerse.md"
+  "entscheidungsweg": "koordination/entscheidungen/boerse.md",
+  "vorstellung": {
+    "text": "Belego erklärt das eigene Depot anhand der eigenen Bank-Belege (Foto/PDF, Auslesen auf dem iPhone): Wert laut Auszug, bezahlte Summe, Freibetrag, Kosten im Jahr, Ausschüttungen, Gewicht „von je 100 €“, Begriffe am eigenen Beleg. Kein Konto, keine Cloud, keine Anlageberatung.",
+    "link": "https://github.com/nielspiter/neue-app/blob/claude/boerse-leitbild/Apps/Boerse/VORSTELLUNG.md"
+  },
+  "begruendung": "https://github.com/nielspiter/neue-app/blob/claude/boerse-leitbild/Apps/Boerse/BEGRUENDUNG.md"
 }
