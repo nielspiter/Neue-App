@@ -40,22 +40,22 @@ struct PlanDetailView: View {
             VStack(alignment: .leading, spacing: 0) {
                 header(plan)
                 VStack(alignment: .leading, spacing: 0) {
-                if let owner, !mine {
-                    personBlock(owner)
-                    Hair()
-                }
+                    if let owner, !mine {
+                        personBlock(owner)
+                        Hair()
+                    }
 
-                if mine {
-                    Text(T("plan.mine")).font(Typo.body).foregroundStyle(Palette.sub).padding(.top, 16)
-                    Button(T("plan.mine.open")) { nav.tab = .mine; dismiss() }
-                        .buttonStyle(.blockOutline).padding(.top, 10)
-                } else if let application {
-                    appliedBlock(application, owner: owner)
-                } else if owner != nil, !rulesAccepted {
-                    HouseRulesCard().padding(.top, 16)
-                } else if let owner {
-                    applyField(owner)
-                }
+                    if mine {
+                        Text(T("plan.mine")).font(Typo.body).foregroundStyle(Palette.sub).padding(.top, 16)
+                        Button(T("plan.mine.open")) { nav.tab = .mine; dismiss() }
+                            .buttonStyle(.blockOutline).padding(.top, 10)
+                    } else if let application {
+                        appliedBlock(application, owner: owner)
+                    } else if owner != nil, !rulesAccepted {
+                        HouseRulesCard().padding(.top, 16)
+                    } else if let owner {
+                        applyField(owner)
+                    }
                 }
                 .padding(.horizontal, 16)
             }

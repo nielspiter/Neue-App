@@ -142,14 +142,15 @@ struct MyPlansView: View {
                             Button {
                                 withAnimation(.easeInOut(duration: 0.15)) { selected[plan.id] = application.id }
                             } label: {
-                                VStack(spacing: 6) {
-                                    Text("\(person.firstName), \(person.age)")
-                                        .font(Typo.text(15, on ? .semibold : .regular, .subheadline))
-                                        .foregroundStyle(on ? Palette.accent : Palette.sub)
-                                    Rectangle().fill(on ? Palette.accent : .clear).frame(height: 2)
-                                }
-                                .fixedSize()
-                                .frame(minHeight: 44)
+                                Text("\(person.firstName), \(person.age)")
+                                    .font(Typo.text(15, on ? .semibold : .regular, .subheadline))
+                                    .foregroundStyle(on ? Palette.accent : Palette.sub)
+                                    .fixedSize()
+                                    .padding(.bottom, 8)
+                                    .overlay(alignment: .bottom) {
+                                        Rectangle().fill(on ? Palette.accent : Color.clear).frame(height: 2)
+                                    }
+                                    .frame(minHeight: 44)
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(on ? .isSelected : [])
