@@ -12,15 +12,20 @@ enum DemoDaten {
 
     static func seed(_ store: WortSpeicher, now: Date = CoreClock.now, calendar: Calendar = .current) {
         let language = Lernsprache.code
-        guard !store.sceneList(language: language).contains(where: { !$0.isStarter }) else { return }
+        let eigene = store.sceneList(language: language).filter { !$0.isStarter && $0.photoFile == nil }
+        let schonGesetzt = !eigene.isEmpty
         // Das Demo-Foto-Ergebnis ist italienisch: nur bei Italienisch als Lernsprache einsetzen (sonst falsche Wörter im Bild).
+        // Die Szene steht in der Erklärsprache; wechselt sie zwischen zwei Bildschirmfotos, wird sie neu angelegt.
         if language == "it", let url = ergebnisURL,
            let data = try? Data(contentsOf: url),
-           let demo = try? JSONDecoder().decode(CaptureResult.self, from: data) {
+           let demo = try? JSONDecoder().decode(CaptureResult.self, from: data),
+           !eigene.contains(where: { $0.title == demo.sceneTitle }) {
+            eigene.forEach { store.deleteScene($0.id) }
             let cards = demo.items.map { $0.card(language: language, now: now) }
             store.addScene(title: demo.sceneTitle, language: language, words: cards, image: nil,
                            now: calendar.date(byAdding: .day, value: -1, to: now) ?? now)
         }
+        guard !schonGesetzt else { return }
         // Lernstand: Wörter über die Fächer verteilt, ein Teil heute fällig.
         for (index, word) in store.words(language: language).enumerated() where word.starterID != nil {
             var changed = word

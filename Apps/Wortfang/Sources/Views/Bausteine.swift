@@ -171,11 +171,13 @@ struct SzenenFoto: View {
         Group {
             if let bild {
                 if ganz {
+                    // Marken auf das Bild selbst legen, nicht auf den breiteren Rahmen: sonst stehen sie neben den Dingen
+                    // (Bildschirmfotos 18.12.: Hochformat-Foto in breitem Feld, Marke 5 links außerhalb des Bildes).
                     Image(uiImage: bild)
                         .resizable()
                         .scaledToFit()
-                        .frame(maxWidth: .infinity, maxHeight: hoehe)
                         .overlay { marken }
+                        .frame(maxWidth: .infinity, maxHeight: hoehe)
                 } else {
                     Color.clear
                         .frame(maxWidth: .infinity)
@@ -184,7 +186,7 @@ struct SzenenFoto: View {
                             Image(uiImage: bild).resizable().scaledToFill()
                         }
                         .clipped()
-                        .overlay { marken }
+                        .overlay { marken(fuellend: bild.size) }
                 }
             } else {
                 Stil.fotoGrund
@@ -196,17 +198,31 @@ struct SzenenFoto: View {
         .clipped()
     }
 
-    private var marken: some View {
+    private var marken: some View { marken(fuellend: nil) }
+
+    /// `fuellend`: Größe des Bildes, das den Rahmen füllend beschnitten zeigt; die Lage wird dann auf den sichtbaren Ausschnitt umgerechnet.
+    private func marken(fuellend bildGroesse: CGSize?) -> some View {
         GeometryReader { geo in
             ForEach(Array(woerter.prefix(nummern ? 12 : 3).enumerated()), id: \.offset) { index, wort in
                 let lage = wort.lage ?? Self.ersatz[index % Self.ersatz.count]
+                let punkt = Self.punkt(lage, rahmen: geo.size, bild: bildGroesse)
                 marke(index: index, text: wort.text)
                     .fixedSize()
-                    .position(x: min(max(geo.size.width * lage.x, 24), max(geo.size.width - 24, 24)),
-                              y: min(max(geo.size.height * lage.y, 14), max(geo.size.height - 14, 14)))
+                    .position(x: min(max(punkt.x, 24), max(geo.size.width - 24, 24)),
+                              y: min(max(punkt.y, 14), max(geo.size.height - 14, 14)))
             }
         }
         .accessibilityHidden(true)
+    }
+
+    /// Lage (0…1 im Foto) → Punkt im Rahmen. Ohne Bildgröße deckt das Bild den Rahmen genau ab.
+    static func punkt(_ lage: CGPoint, rahmen: CGSize, bild: CGSize?) -> CGPoint {
+        guard let bild, bild.width > 0, bild.height > 0 else {
+            return CGPoint(x: rahmen.width * lage.x, y: rahmen.height * lage.y)
+        }
+        let massstab = max(rahmen.width / bild.width, rahmen.height / bild.height)
+        let breite = bild.width * massstab, hoehe = bild.height * massstab
+        return CGPoint(x: (rahmen.width - breite) / 2 + lage.x * breite, y: (rahmen.height - hoehe) / 2 + lage.y * hoehe)
     }
 
     @ViewBuilder
@@ -234,7 +250,6 @@ struct FotoMarke: View {
         Image(uiImage: bild)
             .resizable()
             .scaledToFit()
-            .frame(maxWidth: .infinity, maxHeight: hoehe)
             .overlay {
                 if let lage {
                     GeometryReader { geo in
@@ -247,6 +262,8 @@ struct FotoMarke: View {
                     }
                 }
             }
+            // Rahmen erst nach der Markierung: sie sitzt auf dem Bild, nicht auf dem breiteren Feld.
+            .frame(maxWidth: .infinity, maxHeight: hoehe)
             .clipped()
             .accessibilityHidden(true)
     }

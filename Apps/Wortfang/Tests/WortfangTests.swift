@@ -264,6 +264,18 @@ final class WortfangTests: XCTestCase {
         XCTAssertEqual(picked.count, RundenPlan.minAufgaben - 2)
     }
 
+    func testMarkersFollowCroppedPhoto() {
+        // Hochformat 3:4 füllend in einem breiten Feld 300×100: Mitte bleibt Mitte, oben/unten wird beschnitten.
+        let mitte = SzenenFoto.punkt(CGPoint(x: 0.5, y: 0.5), rahmen: CGSize(width: 300, height: 100), bild: CGSize(width: 300, height: 400))
+        XCTAssertEqual(mitte.x, 150, accuracy: 0.01)
+        XCTAssertEqual(mitte.y, 50, accuracy: 0.01)
+        let oben = SzenenFoto.punkt(CGPoint(x: 0.2, y: 0.4), rahmen: CGSize(width: 300, height: 100), bild: CGSize(width: 300, height: 400))
+        XCTAssertEqual(oben.x, 60, accuracy: 0.01)
+        XCTAssertEqual(oben.y, -150 + 160, accuracy: 0.01)
+        let ohne = SzenenFoto.punkt(CGPoint(x: 0.2, y: 0.4), rahmen: CGSize(width: 300, height: 100), bild: nil)
+        XCTAssertEqual(ohne.y, 40, accuracy: 0.01)
+    }
+
     func testArticleCheckFlagsClearMistakes() {
         XCTAssertTrue(Artikelpruefung.passt(artikel: "la", lemma: "tazza", sprache: "it"))
         XCTAssertTrue(Artikelpruefung.passt(artikel: "lo", lemma: "zucchero", sprache: "it"))
