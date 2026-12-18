@@ -218,3 +218,13 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, E-Mail eintragen (Platzhalter in `docs/rotstift/privacy.html`, `support.html`).
 - Muttersprachler-Prüfung der Store-Texte PL/NL/PT empfohlen; Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 
+
+## astrologie (Aspekta, Ordner Astrologie)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Aspekta – Astro-Tagebuch“ (falls vergeben „Aspekta: Himmel & Tagebuch“), Sprache Deutsch, Bundle-ID `com.nielspiter.aspekta` (schon bei Apple angelegt, 18.12.), SKU `astrologie` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `astrologie.premium.yearly` 34,99 €/Jahr mit 7 Tagen gratis, `astrologie.premium.monthly` 4,99 €/Monat, kein Wochenabo.
+- **Apple 4.3 (Astrologie gilt als „voll“):** Einreichen nur mit der Prüfnotiz aus `Apps/Astrologie/STORE.md` (Himmel per Kamera + ehrliches Tagebuch zuerst). Risiko einer Ablehnung bleibt – Empfehlung: trotzdem einreichen, bei Ablehnung einmal mit Video der Kamera-Funktion nachreichen.
+- **Markenprüfung „Aspekta“** (DPMA/EUIPO/USPTO Kl. 9/41; es gibt eine Schrift „Aspekta“) und Domains – bis dahin wird mit Aspekta gebaut.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/astrologie/privacy.html`, `support.html`).
+- Muttersprachler-Prüfung der Store-Texte FR/ES/IT/PT/NL/PL empfohlen (Astra-Gegenlesen fiel aus).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
+
