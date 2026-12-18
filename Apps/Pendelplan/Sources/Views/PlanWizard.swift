@@ -74,9 +74,8 @@ struct PlanWizard: View {
     /// „SCHRITT 1 VON 5“ rechts, darunter fünf kräftige Abschnitte.
     private var progress: some View {
         VStack(alignment: .trailing, spacing: 8) {
-            Text(T("wizard.step", "\(step + 1)", "\(steps)").uppercased())
+            Text(T("wizard.step", "\(step + 1)", "\(steps)"))
                 .font(Style.number(.footnote, weight: .regular))
-                .tracking(1.4)
                 .foregroundStyle(Style.mute)
             HStack(spacing: 4) {
                 ForEach(0..<steps, id: \.self) { index in

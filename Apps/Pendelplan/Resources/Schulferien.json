@@ -1,7 +1,120 @@
 {
-  "source": "Kultusministerkonferenz (KMK), Ferienregelung der Länder: https://www.kmk.org/service/ferien.html",
-  "as_of": "2026-12-14",
-  "note": "Noch leer: Die KMK-Seite war am 14.12.2026 aus der Arbeitsumgebung nicht abrufbar (Netz gesperrt). Es werden nur Länder eingetragen, deren Termine direkt aus der KMK-Liste übernommen und geprüft sind. Format je Land: [{\"kind\": \"winter|easter|whitsun|summer|autumn|christmas|other\", \"from\": \"YYYY-MM-DD\", \"to\": \"YYYY-MM-DD\"}]. Bis dahin zeigt die App für Ferien nur Hinweis und eigene Eingabe.",
+  "source": "KMK, Ferienregelung der Länder (kmk.org)",
+  "as_of": "2026-12-18",
+  "note": "Nur Sommerferien 2027. Am 18.12.2026 aus übereinstimmenden Ferienportalen (schulferienplaner.de, feiertage-ferien.com, deutschland-rechner.de) übernommen, da kmk.org aus der Arbeitsumgebung gesperrt war. Übrige Ferien trägt man in der App selbst ein. Vor der Veröffentlichung gegen die KMK-Liste prüfen.",
   "year": 2027,
-  "states": {}
+  "states": {
+    "BB": [
+      {
+        "kind": "summer",
+        "from": "2027-07-01",
+        "to": "2027-08-14"
+      }
+    ],
+    "BE": [
+      {
+        "kind": "summer",
+        "from": "2027-07-01",
+        "to": "2027-08-14"
+      }
+    ],
+    "BW": [
+      {
+        "kind": "summer",
+        "from": "2027-07-29",
+        "to": "2027-09-11"
+      }
+    ],
+    "BY": [
+      {
+        "kind": "summer",
+        "from": "2027-08-02",
+        "to": "2027-09-13"
+      }
+    ],
+    "HB": [
+      {
+        "kind": "summer",
+        "from": "2027-07-08",
+        "to": "2027-08-18"
+      }
+    ],
+    "HE": [
+      {
+        "kind": "summer",
+        "from": "2027-06-28",
+        "to": "2027-08-06"
+      }
+    ],
+    "HH": [
+      {
+        "kind": "summer",
+        "from": "2027-07-01",
+        "to": "2027-08-11"
+      }
+    ],
+    "MV": [
+      {
+        "kind": "summer",
+        "from": "2027-07-05",
+        "to": "2027-08-14"
+      }
+    ],
+    "NI": [
+      {
+        "kind": "summer",
+        "from": "2027-07-08",
+        "to": "2027-08-18"
+      }
+    ],
+    "NW": [
+      {
+        "kind": "summer",
+        "from": "2027-07-19",
+        "to": "2027-08-31"
+      }
+    ],
+    "RP": [
+      {
+        "kind": "summer",
+        "from": "2027-06-28",
+        "to": "2027-08-06"
+      }
+    ],
+    "SH": [
+      {
+        "kind": "summer",
+        "from": "2027-07-03",
+        "to": "2027-08-14"
+      }
+    ],
+    "SL": [
+      {
+        "kind": "summer",
+        "from": "2027-06-28",
+        "to": "2027-08-06"
+      }
+    ],
+    "SN": [
+      {
+        "kind": "summer",
+        "from": "2027-07-10",
+        "to": "2027-08-20"
+      }
+    ],
+    "ST": [
+      {
+        "kind": "summer",
+        "from": "2027-07-10",
+        "to": "2027-08-20"
+      }
+    ],
+    "TH": [
+      {
+        "kind": "summer",
+        "from": "2027-07-10",
+        "to": "2027-08-20"
+      }
+    ]
+  }
 }

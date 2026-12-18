@@ -76,9 +76,8 @@ struct TodayView: View {
         let sentence = T(childNames.count == 1 ? "today.hero.one" : "today.hero.many", who, where_)
         let next = calculator.nextChangeover(after: today, nowMinutes: PendelBar.nowMinutes)
         return VStack(alignment: .leading, spacing: 6) {
-            Text(Fmt.dayLong(today).uppercased())
+            Text(Fmt.dayLong(today))
                 .font(Style.number(.footnote, weight: .bold))
-                .tracking(1.4)
                 .foregroundStyle(Style.mute)
             Text(Highlight.text(sentence, highlight: where_, color: Style.homeText(role)))
                 .font(Style.hero)
@@ -119,12 +118,12 @@ struct TodayView: View {
                 HStack(spacing: 0) {
                     // Abschnitt links: Tag wie auf einer Fahrkarte, schmal.
                     VStack(spacing: 2) {
-                        Text(Fmt.weekdayShort(next.day).uppercased())
+                        Text(Fmt.weekdayShort(next.day))
                             .font(Style.number(.footnote, weight: .regular))
                         Text("\(next.day.day)")
                             .font(Style.bigNumber(30))
                             .foregroundStyle(Style.ink)
-                        Text(Fmt.monthShort(next.day).uppercased())
+                        Text(Fmt.monthShort(next.day))
                             .font(Style.number(.footnote, weight: .regular))
                     }
                     .foregroundStyle(Style.mute)

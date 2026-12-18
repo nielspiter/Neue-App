@@ -2,88 +2,79 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Gestaltung „Zeitkarte“ (Entwurf `entwuerfe/stile.json`, Stil S1): Pendler-Monatskarte mit Lochrand und
-/// Entwerter-Stempel. Alle Farben, Schriften, Ecken, Linien und Maße stehen nur hier; ein Stilwechsel ändert nur diese Datei.
+/// Gestaltung „Leicht Duo“ (Projektstandard Design, Entwurf `entwuerfe/v2`, Stil L1; löst „Zeitkarte“ ab).
+/// Alle Farben, Schriften, Ecken, Linien und Maße stehen nur hier; ein Stilwechsel ändert nur diese Datei.
 /// Zwei gleichwertige Farben für die zwei Zuhause: `homeA` = bei mir, `homeB` = beim anderen Elternteil.
 enum Style {
     // MARK: Farben (hell / dunkel)
+    // Projektstandard Design (koordination/DESIGN_STANDARD.md): kühles Hellgrau als Grund, weiße Karten, feine Linien,
+    // Systemschrift, schwarzer Pillen-Hauptknopf. Markenzeichen: zwei gleichwertige Zuhause-Farben nur in Leiste,
+    // Kalender und Waage (Aprikose = bei mir, Iris = beim anderen Elternteil). Entwurf: entwuerfe/v2 (Stil L1).
 
-    static let background = dynamic(light: 0xEDEFF5, dark: 0x10121A)
-    static let ink = dynamic(light: 0x121521, dark: 0xEDEFF5)
-    static let mute = dynamic(light: 0x545B70, dark: 0xA9AFC2)
-    static let card = dynamic(light: 0xFFFFFF, dark: 0x1A1D28)
-    static let line = dynamic(light: 0x121521, dark: 0x9AA0B4)
-    /// Feine Trennlinie zwischen Listenzeilen (Linie, stark aufgehellt).
-    static let hairline = dynamic(light: 0xC3C7D3, dark: 0x343846)
-    /// Zuhause A („bei mir“): helle Koralle. Nur für Flächen (Leiste, Waage, Kalender), nie als Schriftfarbe auf hellem
-    /// Grund (Kontrast nur 3,0:1). Für Text `homeAText`, für Knopfflächen `homeAAction`.
-    static let homeA = dynamic(light: 0xF2512D, dark: 0xFF6B4A)
-    /// Koralle als Schrift: dunkler, Kontrast 5,2:1 auf dem Grund, 6,0:1 auf Weiß (dunkel: 7,3:1 auf der Karte).
-    static let homeAText = dynamic(light: 0xB5361A, dark: 0xFF8A70)
-    /// Koralle als Knopffläche mit `onHomeAAction`: weiße Schrift 6,0:1 (dunkel: dunkle Schrift 6,6:1).
-    static let homeAAction = dynamic(light: 0xB5361A, dark: 0xFF6B4A)
-    static let onHomeAAction = dynamic(light: 0xFFFFFF, dark: 0x10121A)
-    /// Zuhause B („beim anderen Elternteil“): Kobalt.
-    static let homeB = dynamic(light: 0x2F45C9, dark: 0x7B8CFF)
-    /// Zarte Flächen in den Zuhause-Farben (Markierungen im Brief, Plus-Spalte).
-    static let homeATint = dynamic(light: 0xFDE3DC, dark: 0x3A1F1A)
-    static let homeBTint = dynamic(light: 0xDDE1F7, dark: 0x1E2448)
+    static let background = dynamic(light: 0xF6F7F9, dark: 0x0E0F13)
+    static let ink = dynamic(light: 0x111318, dark: 0xF2F3F5)
+    static let mute = dynamic(light: 0x6B7280, dark: 0x9CA3AF)
+    static let card = dynamic(light: 0xFFFFFF, dark: 0x1A1B21)
+    /// Feine Linie um Karten und Felder.
+    static let line = dynamic(light: 0xE4E6EA, dark: 0x2C2E36)
+    /// Feine Trennlinie zwischen Listenzeilen.
+    static let hairline = dynamic(light: 0xECEDF0, dark: 0x26282F)
+    /// Zuhause A („bei mir“): Aprikose. Für Flächen (Leiste, Waage, Kalender); als Schrift `homeAText`.
+    static let homeA = dynamic(light: 0xF47B3B, dark: 0xFF9A63)
+    /// Aprikose als Schrift: Kontrast 4,9:1 auf Weiß (dunkel 7,1:1 auf der Karte).
+    static let homeAText = dynamic(light: 0xB4501C, dark: 0xFFB287)
+    /// Aprikose als Knopffläche mit `onHomeAAction` (weiße Schrift 4,9:1).
+    static let homeAAction = dynamic(light: 0xB4501C, dark: 0xFF9A63)
+    static let onHomeAAction = dynamic(light: 0xFFFFFF, dark: 0x0E0F13)
+    /// Zuhause B („beim anderen Elternteil“): Iris-Blau, als Schrift 5,0:1 auf Weiß.
+    static let homeB = dynamic(light: 0x4F6BED, dark: 0x8C9DFF)
+    /// Zarte Flächen in den Zuhause-Farben (Kalendertage, Markierungen im Brief, Hinweise).
+    static let homeATint = dynamic(light: 0xFDEBDF, dark: 0x3A2518)
+    static let homeBTint = dynamic(light: 0xE8ECFD, dark: 0x1E2448)
     /// Schrift auf den Zuhause-Farben.
-    static let onHome = dynamic(light: 0xFFFFFF, dark: 0x10121A)
-    /// Akzent für Knöpfe (Kobalt, Kontrast zu Weiß über 4,5:1).
-    static let action = Color(hex: 0x2F45C9)
-    /// Dunkler Block-Knopf (Tinte) und seine Schrift.
+    static let onHome = dynamic(light: 0xFFFFFF, dark: 0x0E0F13)
+    /// Farbe für Auswahl, Links und kleine Knöpfe (Iris, Kontrast über 4,5:1).
+    static let action = dynamic(light: 0x3B55D6, dark: 0x8C9DFF)
+    /// Hauptknopf: Schwarz (hell) bzw. Weiß (dunkel), wie bei Cal AI.
     static let inkFill = ink
-    static let onInk = dynamic(light: 0xFFFFFF, dark: 0x10121A)
+    static let onInk = dynamic(light: 0xFFFFFF, dark: 0x0E0F13)
     static let warning = dynamic(light: 0xA34100, dark: 0xFFB07A)
-    /// Unsicher gelesene Angaben (Foto-Auswertung): kräftiges Rot mit Kontrast über 4,5:1 auf Weiß.
-    static let uncertain = dynamic(light: 0xC2361A, dark: 0xFF8A70)
+    /// Unsicher gelesene Angaben (Foto-Auswertung): Rot mit Kontrast über 4,5:1 auf Weiß.
+    static let uncertain = dynamic(light: 0xC42B2B, dark: 0xFF8A80)
 
     static func home(_ role: ParentRole) -> Color { role == .me ? homeA : homeB }
     /// Zuhause-Farbe als Schrift (Kontrast mindestens 4,5:1).
-    static func homeText(_ role: ParentRole) -> Color { role == .me ? homeAText : homeB }
+    static func homeText(_ role: ParentRole) -> Color { role == .me ? homeAText : action }
     static func homeTint(_ role: ParentRole) -> Color { role == .me ? homeATint : homeBTint }
 
     // MARK: Formen und Maße
 
-    static let radius: CGFloat = 3
-    static let lineWidth: CGFloat = 1.5
-    /// Durchmesser der Lochung am Rand einer Karte.
+    /// Ecken von Karten und Knöpfen (Standard 16–24).
+    static let radius: CGFloat = 18
+    static let lineWidth: CGFloat = 1
+    /// Früher Lochung der Fahrkarte; bleibt für Abstände.
     static let punch: CGFloat = 9
     /// Seitenrand der Bildschirme.
     static let gutter: CGFloat = 20
     /// Mindestgröße jeder Tippfläche.
     static let tap: CGFloat = 44
-    /// Höhe der großen Block-Knöpfe.
-    static let buttonHeight: CGFloat = 50
-    /// Pendel-Leiste: Höhe des Bandes, Überstand der Kerbe, Breite der Kerbe.
-    static let bandHeight: CGFloat = 30
-    static let notchOverhang: CGFloat = 9
-    static let notchWidth: CGFloat = 4
+    /// Höhe der großen Pillen-Knöpfe.
+    static let buttonHeight: CGFloat = 54
+    /// Pendel-Leiste: Höhe des Bandes, Überstand der Heute-Marke, Breite der Marke.
+    static let bandHeight: CGFloat = 28
+    static let notchOverhang: CGFloat = 6
+    static let notchWidth: CGFloat = 3
     /// Mini-Band im Plan-Assistenten (mindestens 12 pt hoch).
     static let miniBandHeight: CGFloat = 14
-    /// Strichmuster für gestrichelte Linien (Abriss einer Fahrkarte).
+    /// Strichmuster (nur noch für „offen“-Rahmen).
     static let dash: [CGFloat] = [4, 3]
-    /// Neigung der Stempel in Grad.
-    static let stampTilt: Double = -4
+    /// Keine schrägen Stempel mehr (Standard: keine Stempel).
+    static let stampTilt: Double = 0
 
-    // MARK: Schriften „Zeitkarte“
-    // Alata (Überschriften), Mukta (Text, 400/600/800), Anonymous Pro (Zahlen, 400/700). Liegen als .ttf in
-    // Resources/Fonts (SIL Open Font License) und sind in project.yml unter UIAppFonts eingetragen. Fehlen sie,
-    // nimmt die App die Systemschrift. Alle Größen wachsen mit der Textgröße des iPhones (relativeTo:).
+    // MARK: Schriften: iOS-Systemschrift (SF Pro), Zahlen SF Pro Rounded mit gleich breiten Ziffern.
+    // Alle Größen wachsen mit der Textgröße des iPhones.
 
-    enum FontName {
-        static let head = "Alata-Regular"
-        static let text = "Mukta-Regular"
-        static let textSemibold = "Mukta-SemiBold"
-        static let textHeavy = "Mukta-ExtraBold"
-        static let number = "AnonymousPro-Regular"
-        static let numberBold = "AnonymousPro-Bold"
-    }
-
-    /// Sind die eigenen Schriften geladen? Sonst Rückfall auf Systemschriften.
-    static let hasCustomFonts: Bool = [FontName.head, FontName.text, FontName.number]
-        .allSatisfy { UIFont(name: $0, size: 12) != nil }
+    static let hasCustomFonts = false
 
     /// Grundgröße je Textstufe (wie iOS bei Standard-Textgröße). Nebentext nie unter 13 pt.
     static func baseSize(_ style: Font.TextStyle) -> CGFloat {
@@ -99,54 +90,44 @@ enum Style {
         }
     }
 
-    /// Systemschrift-Stufe für den Rückfall: Bildunterschriften werden zu „footnote“ (13 pt).
-    private static func fallbackStyle(_ style: Font.TextStyle) -> Font.TextStyle {
+    /// Bildunterschriften werden zu „footnote“ (13 pt).
+    private static func minStyle(_ style: Font.TextStyle) -> Font.TextStyle {
         style == .caption || style == .caption2 ? .footnote : style
     }
 
-    private static func isStrong(_ weight: Font.Weight) -> Bool {
-        weight == .bold || weight == .heavy || weight == .black
-    }
-
-    /// Überschrift (Alata).
+    /// Überschrift: SF Pro Semibold.
     static func head(_ style: Font.TextStyle) -> Font {
-        head(size: baseSize(style), relativeTo: style)
+        .system(minStyle(style), design: .default, weight: .semibold)
     }
 
     static func head(size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        hasCustomFonts ? .custom(FontName.head, size: size, relativeTo: style)
-            : .system(fallbackStyle(style), design: .default, weight: .heavy)
+        .system(size: size, weight: .semibold, design: .default)
     }
 
-    /// Lesetext (Mukta).
+    /// Lesetext: SF Pro.
     static func text(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
-        guard hasCustomFonts else { return .system(fallbackStyle(style), design: .default, weight: weight) }
-        let name: String
-        if isStrong(weight) {
-            name = FontName.textHeavy
-        } else if weight == .semibold || weight == .medium {
-            name = FontName.textSemibold
-        } else {
-            name = FontName.text
-        }
-        return .custom(name, size: baseSize(style), relativeTo: style)
+        .system(minStyle(style), design: .default, weight: weight)
     }
 
-    /// Zahlen, Uhrzeiten, Beträge, Fahrkarten-Felder (Anonymous Pro).
-    static func number(_ style: Font.TextStyle, weight: Font.Weight = .bold) -> Font {
-        number(size: baseSize(style), relativeTo: style, weight: weight)
+    /// Zahlen, Uhrzeiten, Beträge: SF Pro Rounded, gleich breite Ziffern. Kräftig wird höchstens Semibold.
+    static func number(_ style: Font.TextStyle, weight: Font.Weight = .semibold) -> Font {
+        .system(minStyle(style), design: .rounded, weight: soften(weight)).monospacedDigit()
     }
 
-    static func number(size: CGFloat, relativeTo style: Font.TextStyle, weight: Font.Weight = .bold) -> Font {
-        guard hasCustomFonts else { return .system(fallbackStyle(style), design: .monospaced, weight: weight) }
-        let bold = isStrong(weight) || weight == .semibold
-        return .custom(bold ? FontName.numberBold : FontName.number, size: size, relativeTo: style)
+    static func number(size: CGFloat, relativeTo style: Font.TextStyle, weight: Font.Weight = .semibold) -> Font {
+        .system(size: size, weight: soften(weight), design: .rounded).monospacedDigit()
     }
 
-    /// Sehr große Zeile auf „Heute“ (wächst mit der Textgröße).
-    static let hero = head(size: 34, relativeTo: .largeTitle)
-    /// Sehr große Zahl (Saldo, Übergabe-Tag).
-    static func bigNumber(_ size: CGFloat = 48) -> Font { number(size: size, relativeTo: .largeTitle) }
+    private static func soften(_ weight: Font.Weight) -> Font.Weight {
+        weight == .bold || weight == .heavy || weight == .black ? .semibold : weight
+    }
+
+    /// Große Zeile auf „Heute“.
+    static let hero = Font.system(.largeTitle, design: .default, weight: .semibold)
+    /// Sehr große Zahl (Saldo, Übergabe-Tag): leicht, wie bei Cal AI.
+    static func bigNumber(_ size: CGFloat = 48) -> Font {
+        .system(size: size, weight: .light, design: .rounded).monospacedDigit()
+    }
 
     private static func dynamic(light: UInt32, dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
@@ -157,52 +138,39 @@ enum Style {
     }
 }
 
-/// Karte wie eine Fahrkarte: weiße Fläche, dünne dunkle Linie, kleine Ecken, links eine Lochung.
+/// Karte im Projektstandard: weiße Fläche, Radius 18, feine Linie, sehr leichter Schatten.
+/// (`punched` bleibt aus Kompatibilität, die Lochung der früheren Fahrkarte entfällt.)
 struct TicketCard: ViewModifier {
     var punched = true
-    var padding: CGFloat = 14
+    var padding: CGFloat = 16
 
     func body(content: Content) -> some View {
         content
             .padding(padding)
-            .padding(.leading, punched ? 8 : 0)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Style.card, in: RoundedRectangle(cornerRadius: Style.radius))
-            .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.line, lineWidth: Style.lineWidth))
-            .overlay(alignment: .leading) {
-                if punched {
-                    PunchHoles(count: 3)
-                        .offset(x: -Style.punch / 2)
-                }
-            }
+            .background(Style.card, in: RoundedRectangle(cornerRadius: Style.radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Style.radius, style: .continuous).stroke(Style.line, lineWidth: Style.lineWidth))
+            .shadow(color: .black.opacity(0.04), radius: 8, x: 0, y: 4)
     }
 }
 
-/// Lochung am Rand einer Karte.
+/// Früher Lochung am Kartenrand; im Projektstandard leer.
 struct PunchHoles: View {
     var count = 3
     var spacing: CGFloat = 10
 
-    var body: some View {
-        VStack(spacing: spacing) {
-            ForEach(0..<count, id: \.self) { _ in
-                Circle().fill(Style.background).frame(width: Style.punch, height: Style.punch)
-                    .overlay(Circle().stroke(Style.line, lineWidth: 1))
-            }
-        }
-        .accessibilityHidden(true)
-    }
+    var body: some View { EmptyView() }
 }
 
-/// Gestrichelte Linie (Abriss einer Fahrkarte), waagerecht oder senkrecht.
+/// Feine Trennlinie (früher gestrichelter Abriss), waagerecht oder senkrecht.
 struct DashedRule: View {
     var vertical = false
-    var color: Color = Style.line
+    var color: Color = Style.hairline
 
     var body: some View {
-        DashLine(vertical: vertical)
-            .stroke(color, style: StrokeStyle(lineWidth: Style.lineWidth, dash: Style.dash))
-            .frame(width: vertical ? Style.lineWidth : nil, height: vertical ? nil : Style.lineWidth)
+        Rectangle()
+            .fill(color)
+            .frame(width: vertical ? 1 : nil, height: vertical ? nil : 1)
             .accessibilityHidden(true)
     }
 }
@@ -224,7 +192,7 @@ struct DashLine: Shape {
 }
 
 extension View {
-    func ticket(punched: Bool = true, padding: CGFloat = 14) -> some View {
+    func ticket(punched: Bool = true, padding: CGFloat = 16) -> some View {
         modifier(TicketCard(punched: punched, padding: padding))
     }
 
@@ -237,7 +205,7 @@ extension View {
     }
 }
 
-/// Kleine Überschrift über einem Abschnitt, in Versalien wie auf einer Fahrkarte.
+/// Kleine Überschrift über einem Abschnitt: grau, Semibold, normale Schreibung (keine Versalien).
 struct FieldLabel: View {
     let text: String
     var color: Color = Style.mute
@@ -247,15 +215,15 @@ struct FieldLabel: View {
     }
 
     var body: some View {
-        Text(text.uppercased())
-            .font(Style.number(.footnote, weight: .bold))
-            .tracking(1.4)
+        Text(text)
+            .font(Style.text(.footnote, weight: .semibold))
             .foregroundStyle(color)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Entwerter-Stempel: schräger Rahmen mit Text (z. B. „offen“, „bezahlt 01.12.“). Breite folgt dem Text (8 Sprachen).
+/// Schildchen (früher Entwerter-Stempel): Kapsel mit neutralem Grund, Schrift in der übergebenen Farbe.
+/// Breite folgt dem Text (8 Sprachen). `kind` und `tilted` bleiben aus Kompatibilität.
 struct Stamp: View {
     enum Kind { case solid, double, dashed }
 
@@ -266,43 +234,30 @@ struct Stamp: View {
     var tilted = true
 
     var body: some View {
-        VStack(spacing: 0) {
-            Text(text.uppercased())
-                .font(Style.number(.footnote, weight: .bold))
+        HStack(spacing: 6) {
+            Text(text).font(Style.text(.footnote, weight: .semibold))
             if let detail {
-                Text(detail).font(Style.number(.footnote, weight: .regular))
+                Text(detail).font(Style.number(.footnote, weight: .regular)).foregroundStyle(Style.mute)
             }
         }
         .lineLimit(1)
         .fixedSize()
         .foregroundStyle(color)
-        .padding(.horizontal, 6)
-        .padding(.vertical, 2)
-        .overlay(border)
-        .padding(kind == .double ? 3 : 0)
+        .padding(.horizontal, 10)
+        .frame(minHeight: 26)
+        .background(Style.hairline, in: Capsule())
         .overlay {
-            if kind == .double {
-                RoundedRectangle(cornerRadius: 2).stroke(color, lineWidth: 1)
+            if kind == .dashed {
+                Capsule().stroke(color.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: Style.dash))
             }
-        }
-        .rotationEffect(.degrees(tilted ? Style.stampTilt : 0))
-        .padding(.vertical, 2)
-    }
-
-    @ViewBuilder private var border: some View {
-        switch kind {
-        case .dashed:
-            RoundedRectangle(cornerRadius: 2).stroke(color, style: StrokeStyle(lineWidth: Style.lineWidth, dash: [3, 2]))
-        case .solid, .double:
-            RoundedRectangle(cornerRadius: 2).stroke(color, lineWidth: Style.lineWidth)
         }
     }
 }
 
-/// Großer Knopf im Stil der Zeitkarte: Block, vollflächig.
+/// Großer Pillen-Knopf (Hauptknopf).
 struct BlockButtonStyle: ButtonStyle {
-    var fill: Color = Style.action
-    var foreground: Color = .white
+    var fill: Color = Style.inkFill
+    var foreground: Color = Style.onInk
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -311,15 +266,15 @@ struct BlockButtonStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: Style.buttonHeight)
             .padding(.horizontal, 12)
-            .background(fill, in: RoundedRectangle(cornerRadius: Style.radius))
+            .background(fill, in: Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
 
 extension BlockButtonStyle {
-    /// Dunkler Knopf in Tinte (Hauptknopf der Entwürfe).
+    /// Schwarzer Hauptknopf (Standard).
     static var ink: BlockButtonStyle { BlockButtonStyle(fill: Style.inkFill, foreground: Style.onInk) }
-    /// Knopf in dunkler Koralle (Belegfoto, Testwoche), Schrift mit Kontrast über 4,5:1.
+    /// Knopf in dunkler Aprikose, Schrift mit Kontrast über 4,5:1.
     static var coral: BlockButtonStyle { BlockButtonStyle(fill: Style.homeAAction, foreground: Style.onHomeAAction) }
 }
 
@@ -369,18 +324,18 @@ struct HomeSwatch: View {
     }
 }
 
-/// Zweiter Knopf: nur Linie.
+/// Zweiter Knopf: weiße Pille mit feiner Linie.
 struct LineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Style.text(.body, weight: .semibold))
             .foregroundStyle(Style.ink)
             .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, minHeight: Style.buttonHeight - 2)
+            .frame(maxWidth: .infinity, minHeight: Style.buttonHeight - 4)
             .padding(.horizontal, 12)
-            .background(Style.card, in: RoundedRectangle(cornerRadius: Style.radius))
-            .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.line, lineWidth: Style.lineWidth))
-            .contentShape(Rectangle())
+            .background(Style.card, in: Capsule())
+            .overlay(Capsule().stroke(Style.line, lineWidth: Style.lineWidth))
+            .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }

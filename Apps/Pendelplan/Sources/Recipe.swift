@@ -8,19 +8,19 @@ enum AppRecipe {
 
     /// Aufbau-Variante (Vorschlag in APP.md): klassische Leiste, Fragebogen in Schritten mit Zeilen, Plan-Assistent als
     /// Plan-Seite, Bezahlseite als Gegenüberstellung Gratis/Plus, Scan-Strahl, Dokument-Rahmen, Zeitleiste.
-    /// Farben und Formen der Zeitkarte kommen aus `Style`.
+    /// Farben und Formen (Projektstandard „Leicht Duo“) kommen aus `Style`: Kern-Knöpfe schwarz wie in der App.
     static let theme: Theme = {
         var theme = Theme(
-            accent: Style.action,
-            accentSecondary: Color(hex: 0xF2512D),
-            onAccent: .white,
+            accent: Style.inkFill,
+            accentSecondary: Style.homeA,
+            onAccent: Style.onInk,
             fontDesign: .default,
             cornerRadius: Style.radius,
             scanSymbol: "doc.text.viewfinder",
             surface: .outlined,
-            buttonShape: .block,
+            buttonShape: .capsule,
             buttonFill: .solid,
-            backdrop: .plain,
+            backdrop: .grouped,
             headingWeight: .semibold,
             layout: LayoutVariants(
                 shell: .classic,

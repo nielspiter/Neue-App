@@ -151,9 +151,8 @@ struct MeScreen: View {
         .background(Style.card, in: RoundedRectangle(cornerRadius: Style.radius))
         .overlay(RoundedRectangle(cornerRadius: Style.radius).stroke(Style.line, lineWidth: Style.lineWidth))
         .overlay(alignment: .topLeading) {
-            Text(T("me.card.label").uppercased())
+            Text(T("me.card.label"))
                 .font(Style.number(.footnote, weight: .bold))
-                .tracking(1.4)
                 .foregroundStyle(Style.mute)
                 .offset(x: 0, y: -22)
                 .accessibilityHidden(true)

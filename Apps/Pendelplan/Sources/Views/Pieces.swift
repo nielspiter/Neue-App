@@ -37,6 +37,7 @@ struct PendelBar: View {
                         }
                     }
                     .frame(width: width, height: Style.bandHeight)
+                    .clipShape(Capsule())
                     .offset(y: bandTop)
                     segmentLabels(segments(list, changeDays: changeDays, handover: handover), column: column, centerY: bandTop + Style.bandHeight / 2)
                     ForEach(changes) { change in
@@ -47,17 +48,18 @@ struct PendelBar: View {
                             .lineLimit(1)
                             .fixedSize()
                             .position(x: min(max(x, 22), max(width - 22, 22)), y: timeRow / 2)
-                        Rectangle()
+                        Capsule()
                             .fill(Style.ink)
                             .frame(width: Style.notchWidth, height: Style.bandHeight + Style.notchOverhang)
+                            .overlay(Capsule().stroke(Style.card, lineWidth: 1))
                             .position(x: x, y: timeRow + (Style.bandHeight + Style.notchOverhang) / 2)
                     }
                     if showsNow, start == CivilDay.today {
                         // „Jetzt“: Strich in Tinte mit hellem Rand, damit er sich von einer Kerbe abhebt.
-                        Rectangle()
+                        Capsule()
                             .fill(Style.ink)
                             .frame(width: Style.notchWidth, height: Style.bandHeight)
-                            .overlay(Rectangle().stroke(Style.card, lineWidth: 1))
+                            .overlay(Capsule().stroke(Style.card, lineWidth: 1))
                             .position(x: column * Self.fraction(Self.nowMinutes), y: bandTop + Style.bandHeight / 2)
                     }
                 }
@@ -98,7 +100,7 @@ struct PendelBar: View {
             let segmentWidth = column * (segment.end - segment.start)
             if segmentWidth >= 22 {
                 Text(label(segment.role, width: segmentWidth))
-                    .font(Style.text(.subheadline, weight: .bold))
+                    .font(Style.text(.subheadline, weight: .semibold))
                     .foregroundStyle(Style.onHome)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)

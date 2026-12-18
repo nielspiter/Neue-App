@@ -251,15 +251,13 @@ struct EmergencyCard: View {
     }
 
     private var cardTitle: some View {
-        Text(T("children.card.title").uppercased())
+        Text(T("children.card.title"))
             .font(Style.number(.footnote, weight: .bold))
-            .tracking(1.4)
     }
 
     private var ageText: some View {
-        Text(ageLine.uppercased())
+        Text(ageLine)
             .font(Style.number(.footnote, weight: .bold))
-            .tracking(1.2)
     }
 
     private var ageLine: String {
@@ -568,7 +566,7 @@ struct ChangeTrail: View {
                         }
                         .frame(width: 14)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(Fmt.date(change.date).uppercased())
+                            Text(Fmt.date(change.date))
                                 .font(Style.number(.footnote, weight: .regular))
                                 .foregroundStyle(Style.mute)
                             changeText(change)

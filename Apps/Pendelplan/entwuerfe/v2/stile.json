@@ -1,0 +1,5 @@
+[
+ {"id":"L1","name":"Leicht Duo (Aprikose + Iris, Knöpfe schwarz)","vars":{"--bg":"#F6F7F9","--card":"#FFFFFF","--fg":"#111318","--mute":"#6B7280","--line":"#ECEDF0","--a":"#F47B3B","--b":"#4F6BED","--at":"#FDEBDF","--bt":"#E8ECFD","--atext":"#B4501C","--btext":"#3B55D6","--btn":"#111318","--onbtn":"#FFFFFF","--hatch":"rgba(255,255,255,0)"}},
+ {"id":"L2","name":"Leicht Ton-in-Ton (nur Iris + Tönung, Muster für B)","vars":{"--bg":"#FFFFFF","--card":"#F6F7F9","--fg":"#111318","--mute":"#6B7280","--line":"#ECEDF0","--a":"#4F6BED","--b":"#B9C4F8","--at":"#E8ECFD","--bt":"#F1F3FE","--atext":"#3B55D6","--btext":"#5B6478","--btn":"#4F6BED","--onbtn":"#FFFFFF","--hatch":"rgba(79,107,237,.55)"}},
+ {"id":"L3","name":"Leicht Zeitkarte-Farben (Koralle + Kobalt, aufgehellt)","vars":{"--bg":"#FAFAFB","--card":"#FFFFFF","--fg":"#121521","--mute":"#6B7280","--line":"#ECEDF0","--a":"#F2512D","--b":"#2F45C9","--at":"#FDE3DC","--bt":"#DDE1F7","--atext":"#B5361A","--btext":"#2F45C9","--btn":"#2F45C9","--onbtn":"#FFFFFF","--hatch":"rgba(255,255,255,0)"}}
+]

@@ -234,7 +234,7 @@ struct ReportSheet: View {
         }
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text("\(Brand.name) · \(T("report.screen.title"))".uppercased())
+                Text("\(Brand.name) · \(T("report.screen.title"))")
                 Spacer(minLength: 8)
                 Text(T("report.page", "1", "\(max(pages.count, 1))"))
             }
