@@ -1,5 +1,10 @@
 # Entscheidungen Preisalarme
 
+- 2026-12-18 10:30 Wien · Astra Runde 3 (Wache/Hinzufügen/Detail) · Alternativen: Wache 1-a/1-b/Claude V1–V3, Hinzufügen 2-a/2-b/Claude V1–V3, Detail 3-a/3-b/Claude V1–V3 (Bilder Apps/Preiswacht/entwuerfe/bilder/) · gewählt: Astras 5 letzte Änderungen (Treffer „Wunschpreis erreicht“/„Am nächsten am Ziel“, kein Verlauf auf der Wache, Zielspalte, „Wache anlegen“, Treppe erst ab 2 Messungen, Überschrift „Preisverlauf · N Messungen“); Abweichung: Messpunkt-Liste unter der Treppe bleibt (Löschen/Korrigieren mit VoiceOver und großer Schrift) · Annahme ja (von Claude entschieden, Empfehlung) · umgesetzt in claude/preisalarme-leitbild (Commit „Astra Runde 3 eingebaut“).
+- 2026-12-18 10:30 Wien · TestFlight vor letzter Feinarbeit? · A: erst nach allen Änderungen hochladen, B: sofort mit grünem Stand hochladen und später neu · gewählt B (Mac-Schlange ist lang, Upload zeigt früh, ob der App-Eintrag bei Apple fehlt) · Annahme ja · Lauf 50254228474.
+- 2026-12-18 10:30 Wien · Bildschirmfotos · A: Entwurfsbilder verwenden, B: echte Simulator-Fotos mit Beispiel-Wachen · gewählt B (echte App, auch für den Store) · Beispiele ohne Shop-Link, kein Netzabruf · umgesetzt in Apps/Preiswacht/screenshots.txt + Sources/ShotDemo.swift.
+- 2026-12-18 10:30 Wien · Besitzer · Konto 1 übernimmt laut Auftrag 16.12. 11:00 (besitzer in projekte/preisalarme.json).
+
 - 14.12.2026 19:00 Inhaber: App wird gebaut wie alle anderen (Auftrag „die letzten 23 Apps“).
 - 14.12.2026 19:00 Steuerung: Preisabfragen verlassen das Handy – Kernfunktion; AGB der Shops prüfen (Recht).
 - 14.12.2026 20:00 Annahme (Chat): Leitbild idealo (DE-Marktführer, Preiswecker), Zweitleitbild Keepa (Preisverlauf). App-Name „Preiswacht“, Ordner Apps/Preiswacht.

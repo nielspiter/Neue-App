@@ -170,6 +170,12 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Rechtliche Abgrenzung Medizinprodukt:** gebaut als reine Lernhilfe (keine Diagnose, keine Behandlungsempfehlung, Hinweise in App/Store, Warnung „keine Patientendaten“). Empfehlung: vor der Einreichung kurz von einer Medizinrechts-Stelle bestätigen lassen (ca. 1 Std.).
 - **Markenprüfung „TintaTempo“** (DPMA/EUIPO/USPTO Kl. 9/41/42, Nähe zu „Tempo“), Domains – Empfehlung: vor der Einreichung prüfen; Prüfungsnamen (Physikum, USMLE, MIR, LEK) nur als Suchwörter.
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/medizinwissen/privacy.html`, `support.html`, Zweig claude/medizinwissen-leitbild).
+## preisalarme (LimitBell, Ordner Preiswacht)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., nur falls der TestFlight-Upload daran scheitert):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „LimitBell: Preisalarm“ (falls vergeben „LimitBell – Wunschpreis“), Sprache Deutsch, Bundle-ID `com.nielspiter.preiswacht`, SKU `preiswacht` → „Erstellen“.
+- **Abos anlegen** – Empfehlung (gilt als Annahme): `preiswacht.plus.yearly` 12,99 €/Jahr mit 7 Tagen gratis, `preiswacht.plus.monthly` 1,99 €/Monat. Gratis: 3 Wachen.
+- **Recht: AGB der Shops** zum Preisabruf vom iPhone (einzelne gespeicherte Seiten, höchstens etwa stündlich) – Empfehlung: vor der Einreichung kurz anwaltlich prüfen lassen; bis dahin so gebaut, Hinweis „Preise ohne Gewähr“ in der App.
+- **Markenprüfung „LimitBell“** (DPMA/EUIPO/USPTO Kl. 9/35), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/preiswacht/*.html`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 ## instrument (NotaVolta, Ordner Notenpult)
 - **App-Eintrag in App Store Connect anlegen (ca. 3 Minuten, blockiert TestFlight):** Die App-ID ist seit 18.12. angelegt (Lauf 50254804708), der App-Eintrag fehlt. Anleitung: appstoreconnect.apple.com/apps → oben links neben „Apps“ das blaue „+“ → „Neue App“ → Plattform iOS, Name „NotaVolta: Eigene Noten üben“ (falls vergeben „NotaVolta – Noten üben“), Primärsprache Deutsch, Bundle-ID „com.nielspiter.notenpult“ aus der Liste, SKU „notenpult“, Zugriff „Voller Zugriff“ → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.

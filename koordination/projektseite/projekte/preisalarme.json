@@ -1,18 +1,18 @@
 {
   "id": "preisalarme",
-  "name": "Preisalarme (App „Preiswacht“)",
+  "name": "Preisalarme (App „LimitBell“)",
   "bereich_id": "apps",
-  "zustaendig": "Konto 2",
+  "zustaendig": "Konto 1",
   "leitbild": "idealo (Preiswecker, DE 4,7 / ca. 146.000 Bewertungen); Keepa für Preisverlauf",
   "kurz": "Preisalarm für jeden Preis: Foto vom Preisschild, Shop-Link oder Hand-Eingabe; Wunschpreis-Mitteilung; Nachkauf-Wache (Geld zurück bei Preissenkung).",
-  "aktualisiert": "2026-12-15T03:35:00Z",
-  "von": "Preisalarme (Teil 3)",
+  "aktualisiert": "2026-12-18T10:30:00Z",
+  "von": "1 App-Programmierung › Preisalarme (Konto 1)",
   "ampel": "gelb",
-  "fortschritt": 56,
-  "stand": "Name LimitBell, Logo „Schwellenklang“ (Claude + Astra einig) als App-Symbol; Grundstil Tiefenlot in Türkis eingebaut; Gekauft/Ich/Bezahlseite einig; Astra Runde 3 für Wache/Hinzufügen/Detail läuft; Prüflauf wartet auf Mac.",
-  "stand_datum": "2026-12-15",
-  "naechstes": "Prüflauf abwarten, Astra Runde 3 einbauen, dann TestFlight und Bildschirmfotos.",
-  "niels_muss": "",
+  "fortschritt": 82,
+  "stand": "LimitBell fertig gebaut: Astra Runde 3 eingebaut (Treffer „Wunschpreis erreicht“, Zielspalte, „Wache anlegen“, Treppe ab 2 Messungen); Prüflauf 17.12. grün; TestFlight-Upload angestoßen (Lauf 50254228474); Begründung je Seite und Vorstellung geschrieben; Bildschirmfotos laufen.",
+  "stand_datum": "2026-12-18",
+  "naechstes": "Prüflauf + Bildschirmfotos abwarten, Fotos in BEGRUENDUNG.md, TestFlight-Ergebnis prüfen (ggf. App-Eintrag in App Store Connect nötig).",
+  "niels_muss": "Am Ende (FUER_NIELS_AM_ENDE.md): App-Eintrag in App Store Connect, Abo-Preise, Markenprüfung LimitBell, AGB-Prüfung Shops, Einreichen.",
   "aufgaben": [
     {
       "nr": 1,
@@ -143,9 +143,9 @@
       "nr": 14,
       "phase": "Entwürfe",
       "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "Platz 1 (Claude + blinder Zweitbewerter) eingebaut 14.12. (Commit d0a6355f): Wache „Nächster Treffer“, Gekauft „Summe zuerst“ mit Knopf „Zurückholen“, Ich „Datenblatt zuerst“, Link-erkannt-Kasten, eigene Leisten-Symbole. Astra-Runde wartet auf OpenAI-Guthaben. Astra wieder verfügbar, Auftrag in der Warteschlange.",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Platz 1 je Bildschirm nach 3 Runden Claude + Astra eingebaut (Astra Runde 3 am 18.12.).",
       "link": ""
     },
     {
@@ -232,17 +232,17 @@
       "phase": "Test",
       "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
       "status": "in Arbeit",
-      "datum": "2026-12-14",
-      "ergebnis": "Prüflauf 49390307278 grün; neuer Lauf 49442503403 (leichter Stil)",
+      "datum": "2026-12-18",
+      "ergebnis": "Lauf 49938066068 grün (17.12.); Lauf mit Astra Runde 3: 50254559889.",
       "link": ""
     },
     {
       "nr": 24,
       "phase": "Test",
       "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "in Arbeit",
+      "datum": "2026-12-18",
+      "ergebnis": "TestFlight-Lauf 50254228474 angestoßen (18.12.).",
       "link": ""
     },
     {
@@ -353,10 +353,37 @@
     {
       "nr": 36,
       "titel": "Entwürfe Runde 2 leicht und modern (3 Stile, 24 Bildschirme, Astra Fassung 2), Platz 1 eingebaut",
-      "status": "in Arbeit",
-      "datum": "2026-12-15",
-      "ergebnis": "Astra Fassung 2 ausgewertet: Tiefenlot (Türkis) gewählt, 3 Bildschirme einig, Runde 3 für 3 strittige läuft",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Tiefenlot (Türkis) + Astra Runde 3 eingebaut; abstimmung.md, BEGRUENDUNG.md.",
       "stunden": 1.5
+    },
+    {
+      "nr": 37,
+      "phase": "Abschluss",
+      "titel": "Begründung je Seite mit Alternativen (BEGRUENDUNG.md)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Apps/Preiswacht/BEGRUENDUNG.md",
+      "link": ""
+    },
+    {
+      "nr": 38,
+      "phase": "Abschluss",
+      "titel": "Vorstellung der App (VORSTELLUNG.md)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Apps/Preiswacht/VORSTELLUNG.md",
+      "link": ""
+    },
+    {
+      "nr": 39,
+      "phase": "Abschluss",
+      "titel": "Bildschirmfotos aus dem Simulator (9 Bilder)",
+      "status": "in Arbeit",
+      "datum": "2026-12-18",
+      "ergebnis": "Apps/Preiswacht/screenshots.txt, Lauf Bildschirmfotos auf claude/preisalarme-leitbild-lauf",
+      "link": ""
     }
   ],
   "meilensteine": [
@@ -368,19 +395,19 @@
     {
       "titel": "Erste Fassung gebaut (8 Sprachen)",
       "datum": "2026-12-16",
-      "status": "in Arbeit",
+      "status": "erledigt",
       "schaetzung": true
     },
     {
       "titel": "Entwürfe + Astra-Abstimmung, Platz 1 eingebaut",
       "datum": "2026-12-17",
-      "status": "offen",
+      "status": "erledigt",
       "schaetzung": true
     },
     {
       "titel": "Testversion auf TestFlight",
       "datum": "2026-12-18",
-      "status": "offen",
+      "status": "in Arbeit",
       "schaetzung": true
     },
     {
@@ -403,6 +430,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-18",
+      "text": "Konto 1 übernimmt (besitzer). Astra Runde 3 eingebaut, Bildschirmfoto-Ablauf, BEGRUENDUNG.md + VORSTELLUNG.md, TestFlight angestoßen."
+    },
     {
       "datum": "2026-12-14",
       "text": "Teil 2: Platz 1 eingebaut, Store-Langbeschreibungen FR–PL ergänzt; Astra wegen leerem OpenAI-Guthaben blockiert."
@@ -469,6 +500,20 @@
       "datum": "2026-12-14",
       "repo_pfad": "Apps/Preiswacht/LUECKEN_VIDEOS.md",
       "zweig": "claude/preisalarme-leitbild"
+    },
+    {
+      "titel": "Begründung je Seite",
+      "repo_pfad": "Apps/Preiswacht/BEGRUENDUNG.md",
+      "zweig": "claude/preisalarme-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "Vorstellung",
+      "repo_pfad": "Apps/Preiswacht/VORSTELLUNG.md",
+      "zweig": "claude/preisalarme-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-18"
     }
   ],
   "leitbild_info": {
@@ -476,5 +521,6 @@
     "icloud_abgleich": "ja (Merkzettel/Preiswecker über idealo-Konto)",
     "webversion": "ja (idealo.de)",
     "folge": "Soll 9: 2. Schritt Webversion + Apple-ID + iCloud-Abgleich"
-  }
+  },
+  "besitzer": "Konto 1"
 }
