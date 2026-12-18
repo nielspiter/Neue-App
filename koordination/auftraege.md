@@ -1,4 +1,7 @@
 # Aufträge der Steuerung an alle Chats (beide Konten)
+## 2026-12-18 10:00 Wien · NIE NIELS FRAGEN – auch nicht am Ende
+**Nie Niels fragen, auch nicht am Ende einer Antwort (keine Frage, kein Kästchen mit Knöpfen).** Was nur Niels kann (z. B. App-Eintrag bei Apple/App Store Connect, Schlüssel, Geld): eine Zeile in koordination/FUER_NIELS_AM_ENDE.md, Abschnitt „Apple-Einträge“ (`App-Name · Bundle-ID · SKU · Sprache`) bzw. passender Abschnitt, dann **sofort mit allem anderen weitermachen** (Bildschirmfotos, Texte, BEGRUENDUNG.md, VORSTELLUNG.md, Alternativen). Den Upload später einfach erneut versuchen; die Steuerung sammelt die Apple-Einträge und gibt Niels eine einzige Anleitung.
+
 ## 2026-12-18 Zusammenfluss mit Zugang 2
 Zugang 2 arbeitet ergänzend (docs/abstimmung/an-zweiten-zugang.md 18.12.): Alternativen-Werkstatt und Prüfung jeder TestFlight-Fassung. **Besitzer-Chats lesen bei jeder Teilaufgabe** koordination/zugang2-beitraege.md und koordination/pruefung-z2/<id>.md, übernehmen Passendes und vermerken es im Entscheidungsweg.
 
