@@ -229,7 +229,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 
 ## eltern (Alternio, Ordner Pendelplan – getrennte Eltern)
-- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: Die App-ID `com.nielspiter.alternio` hat der Lauf „Apple einrichten“ am 18.12. angelegt, es fehlt nur der Eintrag. appstoreconnect.apple.com/apps → oben links „+“ → „Neue App“ → Plattform iOS, Name „Alternio – Betreuungsplan“ (falls vergeben „Alternio: Mein Betreuungsplan“), Primärsprache Deutsch, Bundle-ID `com.nielspiter.alternio`, SKU `alternio`, Zugriff „Voller Zugriff“ → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch (Frage `eltern-appstore-eintrag`).
+- ✓ App-Eintrag erledigt (18.12., „Alternio – Betreuungsplan“, Bundle-ID `com.nielspiter.alternio`); TestFlight-Upload läuft (Lauf 50308580220).
 - **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `pendelplan.premium.yearly` 29,99 €/Jahr mit 7 Tagen gratis, `pendelplan.premium.monthly` 3,99 €/Monat. Nur ein Elternteil braucht Plus.
 - **Markenprüfung „Alternio“** (DPMA/EUIPO/USPTO Kl. 9/45) und Domains – Empfehlung: vor der Einreichung; Ersatzname Pontio liegt bereit.
 - **Schulferien prüfen:** In der App stehen nur die Sommerferien 2027 aller 16 Länder (aus übereinstimmenden Ferienportalen, kmk.org war gesperrt). Empfehlung: vor der Einreichung einmal mit kmk.org vergleichen (10 Min.) oder den Chat mit Netzfreigabe für kmk.org laufen lassen.
@@ -248,6 +248,7 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - Calendula (zyklus) · com.nielspiter.zyklus · zyklus · Deutsch
 - Etapio: Einrichten mit KI (einrichten, Ordner Wohnidee; falls vergeben „Etapio – Raum planen“) · com.nielspiter.wohnidee · wohnidee · Deutsch
 - Homevia: VPN nach Hause (vpn, Ordner Heimtunnel; falls vergeben „Homevia – VPN nach Hause“) · com.nielspiter.heimtunnel · heimtunnel · Deutsch
+- ✓ erledigt (18.12., angelegt als „Alternio – Betreuungsplan“) · Alternio (eltern, Ordner Pendelplan) · com.nielspiter.alternio · alternio · Deutsch
 
 ## speicher (FotoSaldo, Ordner Lichtung)
 - App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „FotoSaldo“ (falls vergeben „FotoSaldo – Fotos ausmisten“), Sprache Deutsch, Bundle-ID `com.nielspiter.lichtung`, SKU `lichtung` → „Erstellen“. Die App-ID ist schon angelegt (Apple einrichten, 18.12.). Danach lädt der Chat sofort hoch.
