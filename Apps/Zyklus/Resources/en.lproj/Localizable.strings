@@ -289,7 +289,8 @@
 "me.delete.note" = "Deletes all entries on this iPhone, after asking.";
 "me.about" = "About";
 "me.privacy.short" = "No account, no cloud: your entries are on this iPhone and in your own device backup.";
-"today.startLead" = "Expected to start";
+"today.next" = "Period %1$@ · %2$@";
+"today.window" = "Range %@";
 "today.inAbout" = "in %d days";
 "today.rel.today" = "today";
 "today.rel.tomorrow" = "tomorrow";

@@ -289,7 +289,8 @@
 "me.delete.note" = "Borra todos los registros de este iPhone, tras confirmar.";
 "me.about" = "Acerca de";
 "me.privacy.short" = "Sin cuenta ni nube: tus registros están en este iPhone y en tu propia copia de seguridad del dispositivo.";
-"today.startLead" = "Inicio previsto";
+"today.next" = "Regla %1$@ · %2$@";
+"today.window" = "Margen %@";
 "today.inAbout" = "en %d días";
 "today.rel.today" = "hoy";
 "today.rel.tomorrow" = "mañana";

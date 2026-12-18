@@ -4,8 +4,8 @@ import PhotoCore
 
 /// Kalender (Entwürfe v3, Kalender-a): Monatskopf mit zwei runden Pfeilen und Wischen (Abstimmung Einbau Nr. 3), ein
 /// ruhiges Monatsraster ohne Linien, darunter durchgehende Bänder (gefüllt = eingetragen, gestreift = erwartet ab dem
-/// frühesten möglichen Beginn der Spanne), fruchtbare Tage als himmelblaue Fläche hinter den Ziffern, Eisprung als Raute
-/// (Ringelblume); Legende, Karte für den gewählten Tag mit dem Zykluslineal seines
+/// erwarteten Beginn für die Ø-Dauer, wie auf „Heute“), fruchtbare Tage als himmelblaue Fläche hinter den Ziffern, Eisprung
+/// als dunkelblaue Raute; Legende, Karte für den gewählten Tag mit dem Zykluslineal seines
 /// Zyklus (Design v3.1) und „Was kommt“ (eine Datenquelle mit „Heute“). Alles Geschätzte ist als „geschätzt“ beschriftet.
 struct CalendarView: View {
     @Environment(\.modelContext) private var context
@@ -39,7 +39,7 @@ struct CalendarView: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, PremiumMetrics.section)
+                .padding(.bottom, Leicht.pageBottom)
             }
             .appBackground()
             .toolbar(.hidden, for: .navigationBar)
@@ -149,21 +149,9 @@ struct CalendarView: View {
         guard !spans.isEmpty, !s.paused else { return (period, [], [], [], entries) }
         let p = CycleMath.projected(periods: spans, today: today, usualCycle: s.usualCycle, usualPeriod: s.usualPeriod, cycles: 3)
         let showFertile = s.showFertile && FertileWindow.enabled
-        // Erwartet schon ab dem frühesten möglichen Beginn der Spanne (wie auf „Heute“: „20.–22. Dez.“).
-        var forecast = p.period
-        let f = CycleMath.forecast(periods: spans, today: today, usualCycle: s.usualCycle, usualPeriod: s.usualPeriod)
-        if let window = f.startWindow, let next = f.nextStart {
-            var d = window.lowerBound
-            while d < next {
-                forecast.insert(d)
-                d = CycleMath.add(1, to: d)
-            }
-            d = next
-            while d <= window.upperBound {
-                forecast.insert(d)
-                d = CycleMath.add(1, to: d)
-            }
-        }
+        // Erwartete Periode genau wie auf „Heute“: ab dem erwarteten Beginn, so viele Tage wie die Ø-Dauer
+        // (`NextPeriod`, Blindtest v6: vorher ab dem frühesten Beginn der Spanne, dadurch ein Tag zu lang).
+        let forecast = p.period
         return (period, forecast.subtracting(period), showFertile ? p.fertile : [], showFertile ? p.ovulation : [], entries)
     }
 
@@ -432,9 +420,9 @@ struct CalendarView: View {
         let f = CycleMath.forecast(periods: spans, today: today, usualCycle: s.usualCycle, usualPeriod: s.usualPeriod)
         guard let next = f.nextStart else { return [] }
         var items: [Upcoming] = []
-        let window = f.startWindow ?? next...next
+        // Derselbe Tag wie auf „Heute“ und am Ende der Zeitleiste (ein Datum statt der Spanne).
         items.append(Upcoming(id: "period", kind: .forecast, title: T("cal.upcoming.start"),
-                              when: DayRange.text(window), date: window.lowerBound))
+                              when: next.dayMonth, date: next))
         if s.showFertile && FertileWindow.enabled, let upcoming = CycleMath.upcomingFertile(f, today: today) {
             items.append(Upcoming(id: "fertile", kind: .fertile, title: T("cal.upcoming.fertile"),
                                   when: DayRange.text(upcoming.window), date: upcoming.window.lowerBound))
@@ -599,7 +587,7 @@ struct DayCell: View {
             }
             if isOvulation {
                 Diamond()
-                    .fill(Palette.marigold)
+                    .fill(Palette.ovulation)
                     .overlay(Diamond().stroke(Palette.bg, lineWidth: 1))
                     .frame(width: 12, height: 12)
             }

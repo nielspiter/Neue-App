@@ -61,12 +61,12 @@ struct EntryDraft: Equatable {
     }
 }
 
-/// Eintragen (Entwürfe v3, Eintragen-a, Blindtest 15.12.2026): eine Datumszeile (antippen = Tag wählen), je Frage
-/// ein Gruppen-Symbol auf eigener Tönung und runde Auswahlfelder (44 pt, gewählt voll gefüllt im Ton der Gruppe),
-/// „keine Blutung“/„nichts davon“ jeweils am Ende. Kinderwunsch mit Temperatur und LH-Test in einer eigenen hellen
-/// Karte, unten ein schwebender Knopf „Speichern (n)“ (schwarz). Sichtbares „Abbrechen“ fragt bei Änderungen, ob sie
-/// verworfen werden sollen. Nichts gewählt heißt „nicht erfasst“, „keine“/„nichts davon“ heißt bewusst nein (Hinweis
-/// nur für VoiceOver).
+/// Eintragen (Entwürfe v3, Eintragen-a, Blindtest 15.12.2026 und v6 18.12.): eine Datumszeile (antippen = Tag wählen),
+/// je Frage ein Gruppen-Symbol in der Farbe der Gruppe (ohne getönten Kreis) und runde Auswahlfelder (44 pt, gewählt voll
+/// gefüllt), „keine Blutung“/„nichts davon“ jeweils am Ende. Kinderwunsch mit Temperatur und LH-Test in einer eigenen
+/// hellen Karte. Übliche Leiste: „Abbrechen“ links, „Speichern (n)“ rechts in Koralle (vorher eine einzelne Pille links und
+/// ein grauer, kaum lesbarer Knopf unten). „Abbrechen“ fragt bei Änderungen, ob sie verworfen werden sollen. Nichts
+/// gewählt heißt „nicht erfasst“, „keine“/„nichts davon“ heißt bewusst nein (Hinweis nur für VoiceOver).
 struct EntryView: View {
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
@@ -83,8 +83,6 @@ struct EntryView: View {
     private var selectedDay: Date { draft.day ?? CycleMath.day(day) }
     private var today: Date { CycleMath.day(.now) }
     @State private var showMore = false
-    /// Freiraum unter dem letzten Inhalt: so hoch wie die Speichern-Leiste, damit kein Auswahlknopf darunter liegt.
-    @ScaledMetric(relativeTo: .body) private var saveBarClearance: CGFloat = 88
     /// Blutung zuerst, dann die häufigen Merkmale. Kinderwunsch-Felder (LH-Test, Schwangerschaftstest, Temperatur) nur im
     /// Ziel Kinderwunsch – oder wenn an diesem Tag schon etwas davon eingetragen ist (nichts wird versteckt).
     /// Pille unter „Mehr“.
@@ -128,15 +126,15 @@ struct EntryView: View {
                     noteRow
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, saveBarClearance)
+                .padding(.bottom, PremiumMetrics.section)
             }
             .background(Palette.surface.ignoresSafeArea())
-            .safeAreaInset(edge: .bottom) { saveBar }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.cancel")) { cancelTapped() }.tint(Palette.ink)
                 }
+                ToolbarItem(placement: .confirmationAction) { saveButton }
             }
             .sheet(isPresented: $pickDay) { dayPicker }
             .confirmationDialog(T("entry.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
@@ -181,12 +179,13 @@ struct EntryView: View {
 
     // MARK: Fragen
 
-    /// Frage als Überschrift mit Gruppen-Symbol (eine Symbolfamilie, Ton der Gruppe), darunter die Auswahlfelder.
+    /// Frage als Überschrift mit Gruppen-Symbol (eine Symbolfamilie, feine Linien, Farbe der Gruppe), darunter die
+    /// Auswahlfelder.
     private func section<Content: View>(_ title: String, systemImage: String? = nil, tone: GroupTone = .neutral,
                                         @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                if let systemImage { ToneIcon(systemImage: systemImage, tone: tone) }
+                if let systemImage { LineIcon(systemImage: systemImage, color: tone.icon) }
                 Text(title)
                     .font(Typo.sheetTitle)
                     .foregroundStyle(Palette.ink)
@@ -202,7 +201,8 @@ struct EntryView: View {
     private func symbol(_ g: SymptomGroup) -> String {
         switch g {
         case .mood: return "face.smiling"
-        case .body: return "figure.stand"
+        // Linien-Symbol wie Tropfen und Gesicht (vorher eine gefüllte Figur, Blindtest v6).
+        case .body: return "bolt.heart"
         case .discharge: return "humidity"
         case .sleep: return "moon.zzz"
         case .digestion: return "fork.knife"
@@ -212,14 +212,13 @@ struct EntryView: View {
         }
     }
 
-    /// Ton je Gruppe: Koralle (Blutung, Körper, Sex), Ringelblume (Stimmung, Schlaf), Himmelblau (Ausfluss,
-    /// Kinderwunsch), Tinte (Verdauung, Pille).
+    /// Ton je Gruppe: Koralle (Blutung, Körper, Sex), Himmelblau (Ausfluss, Kinderwunsch), neutral (Stimmung, Schlaf,
+    /// Verdauung, Pille). Kein Orange mehr (Blindtest v6: Koralle, Blau, Neutral).
     private func tone(_ g: SymptomGroup) -> GroupTone {
         switch g {
         case .body, .sex: return .coral
-        case .mood, .sleep: return .marigold
         case .discharge, .fertility: return .teal
-        case .digestion, .pill: return .neutral
+        case .mood, .sleep, .digestion, .pill: return .neutral
         }
     }
 
@@ -332,27 +331,16 @@ struct EntryView: View {
         }
     }
 
-    /// Nur „Speichern“, mit der Zahl der Angaben, sobald etwas gewählt ist (eine Zeile, kein Hinweis).
-    private var saveBar: some View {
+    /// „Speichern“ oben rechts in Koralle, mit der Zahl der Angaben, sobald etwas gewählt ist. Deaktiviert zeigt die
+    /// Leiste es im üblichen Grau (lesbar), statt weißer Schrift auf hellgrauer Fläche.
+    private var saveButton: some View {
         Button(action: save) {
             Text(draft.count > 0 ? T("entry.save.count", draft.count) : T("entry.save"))
+                .font(Typo.bodyStrong)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
         }
-        .buttonStyle(PillButtonStyle())
+        .tint(Palette.coralText)
         .disabled(saving || draft.count == 0)
-        .padding(.horizontal, 20)
-        .padding(.top, 10)
-        .padding(.bottom, 8)
-        .background(Palette.surface.ignoresSafeArea(edges: .bottom))
-        // Weicher Übergang über der Leiste statt harter Kante über den Auswahlknöpfen.
-        .overlay(alignment: .top) {
-            LinearGradient(colors: [Palette.surface.opacity(0), Palette.surface], startPoint: .top, endPoint: .bottom)
-                .frame(height: 24)
-                .offset(y: -24)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        }
     }
 
     private var dayPicker: some View {

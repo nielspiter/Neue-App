@@ -42,7 +42,7 @@ struct MeView: View {
                     aboutGroup
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, PremiumMetrics.section)
+                .padding(.bottom, Leicht.pageBottom)
             }
             .appBackground()
             .toolbar(.hidden, for: .navigationBar)
@@ -90,10 +90,13 @@ struct MeView: View {
         goal == .conceive ? T("q.goal.conceive") : T("q.goal.track")
     }
 
+    /// Ziel: Symbol in der Farbe des Ziels (ohne getönten Kreis) und zwei gleich breite Felder nebeneinander als
+    /// Umschalter (Blindtest v6: vorher zwei gestapelte Knöpfe unterschiedlicher Breite, gewählt schwarz).
     private var goalGroup: some View {
         Card(spacing: 14) {
-            HStack(spacing: 14) {
-                ToneIcon(systemImage: goalSymbol(settings.goal), tone: settings.goal == .conceive ? .teal : .coral, size: 48)
+            HStack(spacing: 12) {
+                LineIcon(systemImage: goalSymbol(settings.goal),
+                         color: settings.goal == .conceive ? Palette.fertileText : Palette.coralText)
                 // Das gewählte Ziel steht nur einmal: als markierter Knopf darunter (Blindtest v4, Ich 1).
                 Text(T("me.goal"))
                     .font(Typo.sheetTitle)
@@ -102,11 +105,14 @@ struct MeView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
             }
-            FlowRows(spacing: 10) {
-                ForEach(CycleSettings.Goal.allCases, id: \.self) { goal in
-                    ChoiceChip(title: goalTitle(goal), isOn: settings.goal == goal) { settings.goal = goal }
-                }
-            }
+            // Nebeneinander, gleich breit; lange Wörter oder große Schrift brechen im Feld um.
+            HStack(spacing: 10) { goalChips }
+        }
+    }
+
+    private var goalChips: some View {
+        ForEach(CycleSettings.Goal.allCases, id: \.self) { goal in
+            ChoiceChip(title: goalTitle(goal), isOn: settings.goal == goal, fills: true) { settings.goal = goal }
         }
     }
 

@@ -386,6 +386,19 @@ blind geprüft**. Die Prüfung nach Abschnitt 4 des Standards ist damit **noch n
   - Vorher den Abstand in `docs/VARIANTEN.md` prüfen: `.calm` nutzen auch GainPlate und Wiederwert.
   - Vorteile und Symbol stehen in `AppRecipe.paywall`, dieselbe Datei.
 
+### Korrekturen nach Blindtest v6 (18.12.)
+
+Quelle: `entwuerfe/app-fotos-v6/blindtest.md`. Noch nicht neu fotografiert.
+
+- **Eine Vorhersage für alle Bildschirme.** Vorher stand auf Heute „23.–25. Dez.“ und „in 6 Tagen“ (= 24.), im Kalender „ca. 24. Dez.“. Außerdem war die Periode im Kalender 6 Tage lang, obwohl die Dauer im Schnitt 5 Tage ist. Jetzt rechnen Heute, Bogen, Kalender, Zeitleiste und „Was kommt“ alle mit `NextPeriod` (`Sources/Ruler.swift`). Der Beginn ist der erwartete Tag, die Periode dauert so viele Tage wie im Schnitt (24.–28. Dez. = 5 Tage), und „in X Tagen“ zählt bis zu genau diesem Tag. Die Spanne 23.–25. Dez. erscheint nur noch als Text („Spanne …“) und wird nicht mehr gezeichnet. Ein Test dazu: `testNextPeriodIsOneSourceForAllScreens`.
+- **Heute mit weniger Text.** Im Bogen stehen nur noch die Zahl und „von ca. 29“. Darunter folgen eine Hauptzeile („Periode in 6 Tagen · ca. 24. Dez.“) und eine kleine Zeile („Spanne 23.–25. Dez. · Dauer Ø 5 Tage“). Vorher waren es 7 Zeilen. Keine Angabe ist weggefallen, auch „Wie berechnet?“ ist noch da.
+- **Koralle ist die einzige Handlungsfarbe.** Weiter, „+“, der gewählte Reiter, die Hauptknöpfe und die gewählten Felder (auch „Mein Ziel“) sind jetzt Koralle statt Schwarz. Diese Knopf-Koralle `Palette.action` ist hell #C9463C, damit weiße Schrift 4,8:1 Kontrast erreicht. Dunkel ist sie #F2655A. Orange ist ganz gestrichen. Der Eisprung ist jetzt ein dunkelblauer Punkt bzw. eine dunkelblaue Raute im Ton der fruchtbaren Tage (`Palette.ovulation`), auch im Begrüßungsbild. Es bleiben drei Farben: Koralle, Blau und Neutral.
+- **Dunkelmodus.** Das Abzeichen „Zyklustag“ ist jetzt hell und dunkel gleich blass getönt. Die nächste Periode auf dem Bogen ist ein hohles Stück mit Korallen-Rand wie das umrandete Band im Kalender. Vorher war sie eine halbdurchsichtige Koralle und wirkte im Dunkeln schlammbraun.
+- **Eintragen.** Die Leiste ist jetzt wie üblich aufgebaut: „Abbrechen“ links, „Speichern (n)“ rechts in Koralle. Ohne Angaben ist „Speichern“ im üblichen Grau ausgegraut und bleibt lesbar. Der graue Knopf unten ist entfallen. Die Symbole der Gruppen stehen ohne getönten Kreis in der Farbe der Gruppe. „Körper & Schmerzen“ hat jetzt ein Linien-Symbol wie die anderen Gruppen.
+- **Ich.** „Mein Ziel“ zeigt das Symbol ohne Kreis und darunter zwei gleich breite Felder nebeneinander.
+- **Abstand unten.** Am Ende von Heute, Kalender, Verlauf und Ich bleiben jetzt einheitlich 48 pt frei (`Leicht.pageBottom`), zusätzlich zum Platz für die Menüleiste. So endet die letzte Karte über der Leiste.
+- **Offen** (Maßnahmen 2 und 3, Rest): Der Bogen sitzt noch nicht ohne Karte auf dem Grund. Verlauf und Ich haben noch Karten. Die Menüleiste unterscheidet sich noch nicht von Leichtraum. Außerdem offen: die Beschriftung im Begrüßungsbild und die Bezahlseite (Beispielpreis-Zeile kommt aus dem Kern).
+
 ---
 
 ## Teil C – Sprachen und offene Hürden

@@ -289,7 +289,8 @@
 "me.delete.note" = "Löscht alle Einträge auf diesem iPhone, nach Rückfrage.";
 "me.about" = "Über";
 "me.privacy.short" = "Kein Konto, keine Cloud: Deine Einträge liegen auf diesem iPhone und in deiner eigenen Geräte-Sicherung.";
-"today.startLead" = "Beginn voraussichtlich";
+"today.next" = "Periode %1$@ · %2$@";
+"today.window" = "Spanne %@";
 "today.inAbout" = "in %d Tagen";
 "today.rel.today" = "heute";
 "today.rel.tomorrow" = "morgen";
