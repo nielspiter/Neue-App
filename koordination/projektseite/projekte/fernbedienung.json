@@ -5,14 +5,14 @@
   "zustaendig": "Konto 1",
   "leitbild": "Smart Fernbedienung Universal (Abgleich: TV Remote - Universal Control)",
   "kurz": "Zapuno: TV-Fernbedienung übers WLAN, Einrichtung per Typenschild-Foto, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo.",
-  "aktualisiert": "2026-12-18T09:30:00+01:00",
+  "aktualisiert": "2026-12-18T09:45:00+01:00",
   "von": "1 App-Programmierung › TV-Fernbedienung (Konto 1)",
-  "ampel": "gruen",
-  "fortschritt": 85,
-  "stand": "Fertige bevorzugte Fassung: Fehler behoben (App stand fest auf Dunkel, heller Stil jetzt sichtbar), Bildschirmfotos aller Bildschirme laufen, Begründung je Bildschirm mit Alternativen (BEGRUENDUNG.md) und Vorstellung (VORSTELLUNG.md) fertig. TestFlight-Upload läuft.",
-  "stand_datum": "2026-12-18T09:30:00+01:00",
-  "naechstes": "TestFlight-Ergebnis auswerten; scheitert der Upload, fehlt nur der App-Eintrag bei Apple (Ihre 3 Minuten, Frage fernbedienung-appstore-eintrag).",
-  "niels_muss": "App-Eintrag „Zapuno“ in App Store Connect anlegen (Bundle-ID com.nielspiter.schaltpult, SKU schaltpult), falls noch nicht da – Anleitung in VORSTELLUNG.md.",
+  "ampel": "gelb",
+  "fortschritt": 88,
+  "stand": "Fertig bis kurz vor TestFlight: App gebaut und geprüft (Bau + Tests grün 18.12.), Dunkel-Fehler behoben, Übersetzungen gegengelesen, Begründung je Bildschirm (BEGRUENDUNG.md) und Vorstellung (VORSTELLUNG.md) fertig. TestFlight-Lauf hat die App verpackt; Hochladen scheitert nur am fehlenden App-Eintrag bei Apple.",
+  "stand_datum": "2026-12-18T09:45:00+01:00",
+  "naechstes": "Sobald der App-Eintrag da ist: TestFlight erneut starten (läuft ohne weitere Arbeit durch).",
+  "niels_muss": "App-Eintrag „Zapuno“ in App Store Connect anlegen (Bundle-ID com.nielspiter.schaltpult, SKU zapuno) – Frage fernbedienung-appstore-eintrag, ca. 3 Minuten.",
   "aufgaben": [
     {
       "nr": 1,
@@ -227,9 +227,9 @@
     {
       "phase": "Bau",
       "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Claude-Prüfer: 11 Korrekturen (pt 7, es/it/nl/pl je 1), check_strings grün",
       "link": "",
       "nr": 21,
       "stunden": 1.0
@@ -258,9 +258,9 @@
       "nr": 24,
       "phase": "Test",
       "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "in_arbeit",
+      "status": "wartet",
       "datum": "",
-      "ergebnis": "TestFlight-Lauf 50254225541 gestartet (18.12.)",
+      "ergebnis": "Lauf 50254225541: App gebaut und verpackt, Upload scheitert am fehlenden App-Eintrag (Niels)",
       "link": "",
       "stunden": 1.0
     },
@@ -563,6 +563,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-18 09:45",
+      "text": "Prüflauf grün (Korrektur hell/dunkel). TestFlight: gebaut, Upload wartet auf App-Eintrag bei Apple. Übersetzungen gegengelesen."
+    },
     {
       "datum": "2026-12-18 09:30",
       "text": "Konto 1 übernimmt: Dunkel-Sperre behoben, Bildschirmfotos, BEGRUENDUNG.md, VORSTELLUNG.md, TestFlight gestartet."

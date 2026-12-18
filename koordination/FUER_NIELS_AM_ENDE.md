@@ -111,7 +111,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 
 ## fernbedienung (Zapuno, Ordner Schaltpult)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight, falls noch nicht da):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Zapuno: TV Fernbedienung“ (falls vergeben „Zapuno – Fernbedienung für TV“), Sprache Deutsch, Bundle-ID `com.nielspiter.schaltpult` (schon bei Apple angelegt), SKU `schaltpult` → „Erstellen“. Danach lädt der Chat die Testversion hoch.
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight – Lauf 50254225541 am 18.12.: App fertig gebaut, Upload scheitert nur daran):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Zapuno“ (falls vergeben „Zapuno: TV-Fernbedienung“), Sprache Deutsch, Bundle-ID `com.nielspiter.schaltpult` (schon bei Apple angelegt), SKU `zapuno` → „Erstellen“. Danach lädt der Chat die Testversion hoch.
 - **Preise anlegen** – Empfehlung (gilt als Annahme): `schaltpult.voll.lifetime` 9,99 € einmalig, `schaltpult.voll.yearly` 4,99 €/Jahr, kein Wochenabo, keine Werbung.
 - **Am eigenen Fernseher ausprobieren** (Suchen, Koppeln, Lautstärke-Rad, Tastatur) – in der Cloud gibt es keinen echten Fernseher.
 - **Multicast-Berechtigung** bei Apple beantragen (kostenlos, Formular) – Suche wird schneller; ohne geht es auch.
