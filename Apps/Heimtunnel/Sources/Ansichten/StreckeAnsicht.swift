@@ -43,7 +43,8 @@ struct StreckeAnsicht: View {
         .padding(.top, HTStyle.aktiv.leicht ? 0 : 14)
         .padding(.bottom, HTStyle.aktiv.leicht ? 0 : 12)
         .background(HTStyle.aktiv.leicht ? Color.clear : HTStyle.Farbe.flaeche)
-        .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
+        // Im leichten Stil ohne Feld: kein Zuschnitt, sonst schneiden die runden Ecken die äußeren Beschriftungen ab.
+        .clipShape(RoundedRectangle(cornerRadius: HTStyle.aktiv.leicht ? 0 : HTStyle.Mass.radius))
         .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius)
             .stroke(HTStyle.aktiv.leicht ? Color.clear : HTStyle.Farbe.haar, lineWidth: HTStyle.Mass.linie))
         .accessibilityElement(children: .ignore)

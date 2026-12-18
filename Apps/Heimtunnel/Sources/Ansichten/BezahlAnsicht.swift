@@ -187,22 +187,38 @@ struct BezahlAnsicht: View {
         plus.produkt?.isFamilyShareable ?? false
     }
 
+    /// Preis und „Einmalkauf · kein Abo“ nebeneinander; reicht der Platz nicht (z. B. Englisch, große Schrift), steht der Zusatz darunter.
     private var preisZeile: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(preisText)
-                .font(HTStyle.Schrift.preis)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .layoutPriority(1)
-                .accessibilityLabel(Text(plus.produkt == nil && demoPreis == nil ? T("pay.loading") : preisText))
-            Spacer(minLength: HTStyle.Mass.eng)
-            Text(T("pay.once.kind"))
-                .font(HTStyle.Schrift.zeile)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .multilineTextAlignment(.trailing)
-                .fixedSize(horizontal: false, vertical: true)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                preisZahl
+                Spacer(minLength: HTStyle.Mass.eng)
+                einmalkaufText
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                preisZahl
+                einmalkaufText
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private var preisZahl: some View {
+        Text(preisText)
+            .font(HTStyle.Schrift.preis)
+            .foregroundStyle(HTStyle.Farbe.text)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .accessibilityLabel(Text(plus.produkt == nil && demoPreis == nil ? T("pay.loading") : preisText))
+    }
+
+    private var einmalkaufText: some View {
+        Text(T("pay.once.kind"))
+            .font(HTStyle.Schrift.zeile)
+            .foregroundStyle(HTStyle.Farbe.leise)
     }
 
     // MARK: Knöpfe
