@@ -215,7 +215,13 @@ struct PultView: View {
                         .foregroundStyle(Stil.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if pending > 0 && days > 0 {
+                if let goals = Self.weekGoals(piece) {
+                    // Wochen-Fahrplan (ab 14 Tagen): das Ziel dieser Woche statt „N Abschnitte pro Tag“.
+                    Text(T("pult.performance.week", goals))
+                        .font(Stil.text(.subheadline))
+                        .foregroundStyle(Stil.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if pending > 0 && days > 0 {
                     Text(T("pult.performance.perDay", perDay))
                         .font(Stil.text(.subheadline))
                         .foregroundStyle(Stil.muted)
@@ -232,6 +238,14 @@ struct PultView: View {
                     .buttonStyle(.pultLink)
             }
         }
+    }
+
+    /// Ziel-Tempi der laufenden Woche als Text („Takte 9–16 auf ♩ 92 · …“), nil ohne Wochen-Fahrplan.
+    static func weekGoals(_ piece: Piece, now: Date = CoreClock.now) -> String? {
+        guard let first = WeekPlan.weeks(piece, from: now).first, !first.goals.isEmpty else { return nil }
+        return first.goals.compactMap { goal in
+            piece.section(goal.sectionID).map { T("plan.goal", $0.barsText, goal.bpm) }
+        }.joined(separator: " · ")
     }
 
     private var week: some View {

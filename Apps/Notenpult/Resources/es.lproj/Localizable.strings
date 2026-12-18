@@ -308,3 +308,4 @@
 "language.now" = "ahora %@";
 "pult.now" = "Hoy toca";
 "pult.goal" = "Meta ♩ %d";
+"pult.performance.week" = "Esta semana: %@.";
