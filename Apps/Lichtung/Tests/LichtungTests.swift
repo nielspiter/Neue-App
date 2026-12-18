@@ -207,3 +207,14 @@ final class ReportTests: XCTestCase {
         XCTAssertEqual(ledger.firstMonth, "2026-12")
     }
 }
+
+final class DemoPaletteTests: XCTestCase {
+    /// Bilder einer Serie teilen die Farbwelt, die Farbwelt ist bei jedem Start gleich und liegt im Bereich 0…6.
+    func testSeriesShareStablePalette() {
+        XCTAssertEqual(DemoLibrary.palette(for: "demo-ser-3-0"), DemoLibrary.palette(for: "demo-ser-3-4"))
+        XCTAssertEqual(DemoLibrary.palette(for: "demo-ser-3-0"), DemoLibrary.palette(for: "demo-ser-3-0"))
+        let all = Set((0..<41).map { DemoLibrary.palette(for: "demo-ser-\($0)-0") })
+        XCTAssertTrue(all.allSatisfy { (0..<7).contains($0) })
+        XCTAssertGreaterThan(all.count, 3)
+    }
+}

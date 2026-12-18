@@ -39,19 +39,33 @@ struct AssetThumb: View {
 struct DemoThumb: View {
     let look: DemoLook
 
+    /// Weiche Verläufe wie in den Entwürfen (keine echten Fotos).
+    static let palettes: [[UInt32]] = [
+        [0x9CC3E6, 0xE9D6B8, 0xC7A47E], [0xF4D6C7, 0xD88E7A, 0x7B5148], [0xB9D7C6, 0x6E9C84, 0x3F5E4E],
+        [0xD9DDE8, 0x8E97B5, 0x4A5172], [0xF2E3B3, 0xE0B464, 0x9C6B2E], [0xCFE3F3, 0x87A9C9, 0x55708F],
+        [0xEAD1DC, 0xC27C98, 0x6E3E54]
+    ]
+
+    static func color(_ hex: UInt32) -> Color {
+        Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+    }
+
     var body: some View {
         if look.head.isEmpty {
+            let colors = Self.palettes[((look.palette % Self.palettes.count) + Self.palettes.count) % Self.palettes.count]
             GeometryReader { geo in
                 ZStack {
-                    LStyle.tint.opacity(0.45 + look.tone * 0.4)
+                    LinearGradient(colors: colors.map(Self.color), startPoint: .topLeading, endPoint: .bottom)
                     Path { p in
-                        p.move(to: CGPoint(x: 0, y: geo.size.height * 0.62))
-                        p.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height * (0.42 + look.tone * 0.1)))
-                        p.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height))
-                        p.addLine(to: CGPoint(x: 0, y: geo.size.height))
+                        let w = geo.size.width, h = geo.size.height
+                        p.move(to: CGPoint(x: 0, y: h * (0.70 - look.tone * 0.12)))
+                        p.addQuadCurve(to: CGPoint(x: w, y: h * (0.58 + look.tone * 0.08)),
+                                       control: CGPoint(x: w * 0.45, y: h * (0.48 + look.tone * 0.05)))
+                        p.addLine(to: CGPoint(x: w, y: h))
+                        p.addLine(to: CGPoint(x: 0, y: h))
                         p.closeSubpath()
                     }
-                    .fill(Color(white: 0.25 + look.tone * 0.25))
+                    .fill(Self.color(colors[2]).opacity(0.55))
                 }
             }
         } else {

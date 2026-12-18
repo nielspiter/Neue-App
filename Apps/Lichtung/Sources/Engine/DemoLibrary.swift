@@ -18,7 +18,14 @@ enum DemoLibrary {
 
     private static func photo(_ id: String, _ bytes: Int64, _ date: Date, tone: Double) -> LibItem {
         LibItem(id: id, bytes: bytes, date: date, isVideo: false, duration: 0, pixelWidth: 4032, pixelHeight: 3024,
-                demo: DemoLook(head: "", tone: tone))
+                demo: DemoLook(head: "", tone: tone, palette: palette(for: id)))
+    }
+
+    /// Feste Farbwelt je Motiv (Serie, Kopien-Gruppe) bzw. je Bild im Durchgang; ohne `hashValue`, damit sie bei jedem Start gleich ist.
+    static func palette(for id: String) -> Int {
+        let parts = id.split(separator: "-")
+        let key = id.hasPrefix("demo-month") || parts.count < 2 ? id : parts.dropLast().joined(separator: "-")
+        return key.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0xFFFF } % 7
     }
 
     static func report(now: Date = .now) -> LibraryReport {
@@ -105,7 +112,7 @@ enum DemoLibrary {
         ]
         r.videos = vids.map { v in
             LibItem(id: "demo-\(v.0)", bytes: v.1 * mb, date: v.4, isVideo: true, duration: v.2, pixelWidth: v.3 * 16 / 9,
-                    pixelHeight: v.3, isScreenRecording: v.5, demo: DemoLook(head: "", tone: 0.3, label: v.6))
+                    pixelHeight: v.3, isScreenRecording: v.5, demo: DemoLook(head: "", tone: 0.3, label: v.6, palette: palette(for: "demo-\(v.0)-x")))
         }
 
         // Durchgang: 112 Bilder im laufenden Monat, die Bordkarte zuerst.

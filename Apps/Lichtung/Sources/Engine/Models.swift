@@ -14,6 +14,8 @@ struct DemoLook: Hashable {
     var tone: Double = 0.5
     /// Titel eines Beispielvideos (z. B. „Geburtstag Oma“).
     var label: String = ""
+    /// Farbwelt des Beispielfotos (0…6): Bilder einer Serie teilen sie, verschiedene Motive unterscheiden sich.
+    var palette: Int = 0
 }
 
 /// Ein Bild oder Video der Mediathek mit echter Dateigröße.
