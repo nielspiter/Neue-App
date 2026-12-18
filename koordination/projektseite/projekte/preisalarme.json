@@ -5,14 +5,14 @@
   "zustaendig": "Konto 1",
   "leitbild": "idealo (Preiswecker, DE 4,7 / ca. 146.000 Bewertungen); Keepa für Preisverlauf",
   "kurz": "Preisalarm für jeden Preis: Foto vom Preisschild, Shop-Link oder Hand-Eingabe; Wunschpreis-Mitteilung; Nachkauf-Wache (Geld zurück bei Preissenkung).",
-  "aktualisiert": "2026-12-18T10:30:00Z",
+  "aktualisiert": "2026-12-18T12:00:00Z",
   "von": "1 App-Programmierung › Preisalarme (Konto 1)",
   "ampel": "gelb",
   "fortschritt": 82,
   "stand": "LimitBell fertig gebaut: Astra Runde 3 eingebaut (Treffer „Wunschpreis erreicht“, Zielspalte, „Wache anlegen“, Treppe ab 2 Messungen); Prüflauf 17.12. grün; TestFlight-Upload angestoßen (Lauf 50254228474); Begründung je Seite und Vorstellung geschrieben; Bildschirmfotos laufen.",
   "stand_datum": "2026-12-18",
   "naechstes": "Prüflauf + Bildschirmfotos abwarten, Fotos in BEGRUENDUNG.md, TestFlight-Ergebnis prüfen (ggf. App-Eintrag in App Store Connect nötig).",
-  "niels_muss": "Am Ende (FUER_NIELS_AM_ENDE.md): App-Eintrag in App Store Connect, Abo-Preise, Markenprüfung LimitBell, AGB-Prüfung Shops, Einreichen.",
+  "niels_muss": "App-Eintrag in App Store Connect anlegen (Name „LimitBell: Preisalarm“, Bundle-ID com.nielspiter.preiswacht, SKU preiswacht) – blockiert TestFlight. Rest am Ende: Abo-Preise, Markenprüfung, AGB-Prüfung, Einreichen.",
   "aufgaben": [
     {
       "nr": 1,
@@ -242,7 +242,7 @@
       "titel": "Testversion auf TestFlight für Ihr iPhone",
       "status": "in Arbeit",
       "datum": "2026-12-18",
-      "ergebnis": "TestFlight-Lauf 50254228474 angestoßen (18.12.).",
+      "ergebnis": "Lauf 50254228474: Bau ok, Upload scheitert – App-Eintrag in App Store Connect fehlt (Niels, ca. 3 Min., FUER_NIELS_AM_ENDE.md). Danach lädt der Chat sofort hoch.",
       "link": ""
     },
     {
