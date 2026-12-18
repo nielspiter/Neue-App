@@ -297,7 +297,7 @@
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
       "status": "in Arbeit",
       "datum": "",
-      "ergebnis": "Store-Texte 8 Sprachen + Prüfer-Hinweis (Apps/Lichtprobe/docs/store-texte.md), Datenschutz-/Hilfeseite (docs/lichtprobe/), Datenblatt „keine Daten erfasst“; Bildschirmfotos laufen",
+      "ergebnis": "Store-Texte 8 Sprachen + Prüfer-Hinweis (Apps/Lichtprobe/docs/store-texte.md), Datenschutz-/Hilfeseite (docs/lichtprobe/), Datenblatt „keine Daten erfasst“; 13 Bildschirmfotos in docs/screenshots/Lichtprobe-*.jpg (hell, dunkel, größte Schrift).",
       "link": "",
       "stunden": 4
     },
@@ -535,6 +535,10 @@
     {
       "datum": "2026-12-18",
       "text": "Automatische Prüfung (Bau + Tests) für den neuesten Stand grün (Lauf 50254203089). Bildschirmfotos warten noch auf einen freien Mac."
+    },
+    {
+      "datum": "2026-12-18",
+      "text": "Bildschirmfotos geprüft und drei Fehler behoben: Probestreifen war breiter als der Bildschirm (echter Fehler, auch für Kunden), Archiv und Serie zeigten im Foto nichts. Prüfung grün."
     }
   ],
   "ergebnisse": [
