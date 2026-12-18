@@ -8,10 +8,10 @@
   "aktualisiert": "2026-12-18",
   "von": "1 App-Programmierung › Astrologie (Konto 1)",
   "ampel": "gelb",
-  "fortschritt": 85,
-  "stand": "Testversion bei TestFlight, Begründung und Vorstellung fertig.",
+  "fortschritt": 90,
+  "stand": "Testversion bei TestFlight; Begründung, Vorstellung und alle 16 Bildschirmfotos fertig.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Testversion auf dem iPhone ausprobieren (TestFlight-App); Bildschirmfotos für BEGRUENDUNG.md laufen.",
+  "naechstes": "Testversion auf dem iPhone ausprobieren (TestFlight-App) und Rückmeldung geben.",
   "niels_muss": "Testversion in der TestFlight-App ausprobieren; später Abo-Preise, Markenprüfung „Aspekta“, Anbieterangaben, Ja zum Einreichen (FUER_NIELS_AM_ENDE.md).",
   "aufgaben": [
     {
@@ -451,6 +451,10 @@
     {
       "datum": "2026-12-18",
       "text": "TestFlight: Testversion hochgeladen (Lauf 50289211040, Upload succeeded). Bildschirmfotos laufen."
+    },
+    {
+      "datum": "2026-12-18",
+      "text": "Alle 16 Bildschirmfotos geprüft und in docs/screenshots (Himmel-Streifen: überdeckte Namen entfernt; Mondbogen schneller). BEGRUENDUNG.md vollständig bebildert."
     }
   ],
   "ergebnisse": [
@@ -478,6 +482,11 @@
       "datum": "2026-12-18",
       "text": "Testversion bei TestFlight",
       "link": "https://github.com/nielspiter/neue-app/actions/runs/50289211040"
+    },
+    {
+      "datum": "2026-12-18",
+      "text": "Begründung mit Bildschirmfotos",
+      "link": "https://github.com/nielspiter/neue-app/blob/claude/astrologie-leitbild/Apps/Astrologie/BEGRUENDUNG.md"
     }
   ],
   "besitzer": "Konto 1 (1 App-Programmierung › Astrologie)"
