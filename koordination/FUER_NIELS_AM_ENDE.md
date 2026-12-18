@@ -179,3 +179,9 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, E-Mail des Anbieters eintragen (wird wie bei den anderen Apps als `docs/notenpult/*.html` angelegt).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 
+## fahrzeugcheck (Rondaro – Gebrauchtwagen selbst prüfen)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** Die App ist gebaut und geprüft, die App-ID `com.nielspiter.autolupe` hat Apple seit 18.12. (Lauf „Apple einrichten“). appstoreconnect.apple.com/apps → blaues „+“ → „Neue App“ → Haken „iOS“, Name „Rondaro: Autocheck mit Fotos“ (falls vergeben „Rondaro – Autokauf-Check“), Primäre Sprache Deutsch, Bundle-ID `com.nielspiter.autolupe`, SKU `rondaro`, „Uneingeschränkter Zugriff“ → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- **Preise (Geld):** Empfehlung, gilt bis dahin als Annahme: `autolupe.premium.monthly` 6,99 €/Monat, `autolupe.premium.yearly` 24,99 €/Jahr, 3 Tage gratis, kein Wochenabo.
+- **Markenprüfung „Rondaro“** (EUIPO, DPMA, USPTO, WIPO, Klassen 9 und 42) vor dem Einreichen; Ersatzname Panelo.
+- **Datenschutzerklärung:** Name und Anschrift des Verantwortlichen eintragen (docs/autolupe/privacy.html).
+- **Einreichen bei Apple** nur mit Ihrem Ja (Messlatte Nr. 11). Empfehlung vorher: ein Test an echten Autos; Spanisch/Italienisch von Muttersprachlern lesen lassen.

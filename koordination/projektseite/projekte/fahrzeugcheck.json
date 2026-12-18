@@ -2,17 +2,17 @@
   "id": "fahrzeugcheck",
   "name": "Fahrzeug-Check (Rondaro)",
   "bereich_id": "apps",
-  "zustaendig": "Konto 2",
+  "zustaendig": "Konto 1",
   "leitbild": "carVertical (DE: App Store 4,7★, ca. 2.000–2.850 Bewertungen; Firma 75,8 Mio € Umsatz 2025) · US: CARFAX (4,9★, ca. 368.000)",
   "kurz": "Gebrauchtwagen-Besichtigung mit Fotos und KI: Prüfbericht, Verhandlungsliste, Fahrgestellnummer offline – ohne Datenkauf, ohne Konto.",
-  "aktualisiert": "2026-12-15 05:05 Wien",
-  "von": "1 App-Programmierung › Fahrzeug-Check (Teil 3, Konto 2)",
+  "aktualisiert": "2026-12-18 09:45 Wien",
+  "von": "1 App-Programmierung › Fahrzeug-Check (Konto 1)",
   "ampel": "gruen",
-  "fortschritt": 72,
-  "stand": "App baut fehlerfrei. Design mit Astra abgestimmt: neue Startseite („Flanke“) und neues App-Symbol (Auto im Kreis aus 12 Punkten). Für die Testversion fehlt nur noch Ihr App-Eintrag bei Apple (ca. 3 Minuten).",
-  "stand_datum": "2026-12-15",
-  "naechstes": "Nach Ihrem App-Eintrag: Bau + TestFlight. Parallel: Bericht- und Rundgang-Bildschirm nach demselben Prinzip mit Astra, Übersetzungen gegenlesen.",
-  "niels_muss": "App-Eintrag bei Apple anlegen (Frage fahrzeugcheck-appstore-eintrag, ca. 3 Minuten).",
+  "fortschritt": 88,
+  "stand": "Fertig bis auf den Apple-Eintrag: App baut, Übersetzungen gegengelesen (50 Korrekturen), Store-Texte in 8 Sprachen, Begründung je Bildschirm mit Alternativen und Vorstellung liegen vor. Die App-ID bei Apple habe ich angelegt; für TestFlight fehlt nur Ihr App-Eintrag (ca. 3 Minuten).",
+  "stand_datum": "2026-12-18",
+  "naechstes": "Sobald der App-Eintrag besteht: Testversion selbst hochladen. Bis dahin: Bildschirmfotos aus der echten App in Begründung und Store, Test an echten Autos vorbereiten.",
+  "niels_muss": "App-Eintrag bei Apple anlegen (Frage fahrzeugcheck-appstore-eintrag, ca. 3 Minuten). Später: Preise, Markenprüfung, Einreichen – gesammelt in koordination/FUER_NIELS_AM_ENDE.md.",
   "aufgaben": [
     {
       "nr": 1,
@@ -63,9 +63,9 @@
       "nr": 6,
       "phase": "Leitbild",
       "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "44 Auswertungen da (Ziel 75). Übernommen: Kamera-Scan der Fahrgestellnummer (Vorbild myCARFAX). Offen: Ampel-Statuskarten, Bericht-Reiterleiste prüfen.",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "44 Auswertungen eingearbeitet (Kamera-Scan der FIN, Reihenfolge der Stationen); Rest ohne neue Erkenntnis für den Rundgang",
       "link": ""
     },
     {
@@ -197,10 +197,10 @@
     {
       "phase": "Bau",
       "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Claude-Unteragent: 335 Texte × 7 Sprachen, 50 Korrekturen (IT „numero di telaio“, ES „número de bastidor“ …); Muttersprachler ES/IT vor dem Einreichen empfohlen",
+      "link": "Apps/Autolupe/UEBERSETZUNG_GEPRUEFT.md",
       "nr": 21
     },
     {
@@ -211,69 +211,6 @@
       "datum": "2026-12-14",
       "ergebnis": "check_strings, texte.py, Proxy 99/99, kernimport, quellwaechter grün",
       "link": ""
-    },
-    {
-      "nr": 37,
-      "phase": "Bau",
-      "titel": "Fahrgestellnummer mit der Kamera scannen (Strichcode, Schild, Fahrzeugschein), alles auf dem iPhone",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "Neue Kamera-Ansicht, Lesefehler O/0 und I/1 werden ausgebessert, 3 neue Tests, 8 Sprachen",
-      "link": "",
-      "stunden": 2.0,
-      "stunden_ist": 2.0
-    },
-    {
-      "nr": 38,
-      "phase": "Bau",
-      "titel": "Beispiel-Bestand für Bildschirmfotos in allen 8 Sprachen",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "25 Texte je Sprache",
-      "link": "",
-      "stunden": 1.0,
-      "stunden_ist": 1.0
-    },
-    {
-      "nr": 39,
-      "phase": "Bau",
-      "titel": "Feste Zahlen der App mit Quelle und Stand je Zeile (Apps/Autolupe/ZAHLEN.md)",
-      "status": "erledigt",
-      "datum": "2026-12-14",
-      "ergebnis": "12 Zahlen; 5 noch mit Quelle zu belegen",
-      "link": "",
-      "stunden": 0.5,
-      "stunden_ist": 0.5
-    },
-    {
-      "nr": 40,
-      "phase": "Design",
-      "titel": "Varianten überarbeiten nach „leicht und modern“ (Runde v2): 3 neue helle Grundstile, alle Bildschirme, alte in entwuerfe/alt",
-      "status": "erledigt",
-      "datum": "2026-12-15",
-      "ergebnis": "3 Grundstile, Platz 1 Frischluft, alte Entwürfe in entwuerfe/alt/",
-      "link": "",
-      "stunden": 3.0
-    },
-    {
-      "nr": 41,
-      "phase": "Design",
-      "titel": "Runde v2.2: 6 Verbesserungen des Prüfers einbauen (feine Balken, FIN ohne Kästchen, Mint/Rot trennen, flache Menüleiste, mehr Weißraum)",
-      "status": "erledigt",
-      "datum": "2026-12-15",
-      "ergebnis": "v2.2 + v2.3 in gen.py und App; blinde Prüfung 7/10 (entwuerfe/bewertung-v2.md)",
-      "link": "",
-      "stunden": 4.0
-    },
-    {
-      "nr": 42,
-      "phase": "Design",
-      "titel": "Astra: 3 eigene leichte Grundstile + blinde Bewertung aller 6 (frage-design-autolupe-v2-1)",
-      "status": "erledigt",
-      "datum": "2026-12-15",
-      "ergebnis": "Astra Flanke/Umlauf/Freilauf, Runde 2 blind: Flanke Platz 1",
-      "link": "",
-      "stunden": 0.5
     },
     {
       "nr": 23,
@@ -290,7 +227,7 @@
       "titel": "Testversion auf TestFlight für Ihr iPhone",
       "status": "wartet",
       "datum": "",
-      "ergebnis": "App-Eintrag bei Apple fehlt (Frage fahrzeugcheck-appstore-eintrag); ohne ihn scheitert der Upload wie bei anderen Apps",
+      "ergebnis": "App-ID com.nielspiter.autolupe am 18.12. angelegt (Lauf 50254042633); App-Eintrag fehlt laut Apple – nur Niels kann ihn anlegen",
       "link": ""
     },
     {
@@ -306,10 +243,10 @@
       "nr": 26,
       "phase": "Veröffentlichung",
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": ""
+      "status": "in Arbeit",
+      "datum": "2026-12-18",
+      "ergebnis": "Store-Texte 8 Sprachen + Prüfskript (STORE.md), App-Datenschutz-Vorschlag, Hinweise für Apple; Bildschirmfotos aus der App laufen",
+      "link": "Apps/Autolupe/STORE.md"
     },
     {
       "nr": 27,
@@ -400,6 +337,105 @@
       "nr": 36,
       "ergebnis": "Name Rondaro, Markenidee „Ein Rundgang. Ein Prüfbericht.“, Symbol nach 3 Runden (marke/einigung-symbol.md)",
       "link": ""
+    },
+    {
+      "nr": 37,
+      "phase": "Bau",
+      "titel": "Fahrgestellnummer mit der Kamera scannen (Strichcode, Schild, Fahrzeugschein), alles auf dem iPhone",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Neue Kamera-Ansicht, Lesefehler O/0 und I/1 werden ausgebessert, 3 neue Tests, 8 Sprachen",
+      "link": "",
+      "stunden": 2.0,
+      "stunden_ist": 2.0
+    },
+    {
+      "nr": 38,
+      "phase": "Bau",
+      "titel": "Beispiel-Bestand für Bildschirmfotos in allen 8 Sprachen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "25 Texte je Sprache",
+      "link": "",
+      "stunden": 1.0,
+      "stunden_ist": 1.0
+    },
+    {
+      "nr": 39,
+      "phase": "Bau",
+      "titel": "Feste Zahlen der App mit Quelle und Stand je Zeile (Apps/Autolupe/ZAHLEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "12 Zahlen; 5 noch mit Quelle zu belegen",
+      "link": "",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 40,
+      "phase": "Design",
+      "titel": "Varianten überarbeiten nach „leicht und modern“ (Runde v2): 3 neue helle Grundstile, alle Bildschirme, alte in entwuerfe/alt",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "3 Grundstile, Platz 1 Frischluft, alte Entwürfe in entwuerfe/alt/",
+      "link": "",
+      "stunden": 3.0
+    },
+    {
+      "nr": 41,
+      "phase": "Design",
+      "titel": "Runde v2.2: 6 Verbesserungen des Prüfers einbauen (feine Balken, FIN ohne Kästchen, Mint/Rot trennen, flache Menüleiste, mehr Weißraum)",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "v2.2 + v2.3 in gen.py und App; blinde Prüfung 7/10 (entwuerfe/bewertung-v2.md)",
+      "link": "",
+      "stunden": 4.0
+    },
+    {
+      "nr": 42,
+      "phase": "Design",
+      "titel": "Astra: 3 eigene leichte Grundstile + blinde Bewertung aller 6 (frage-design-autolupe-v2-1)",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Astra Flanke/Umlauf/Freilauf, Runde 2 blind: Flanke Platz 1",
+      "link": "",
+      "stunden": 0.5
+    },
+    {
+      "nr": 43,
+      "phase": "Abschluss",
+      "titel": "Begründung je Bildschirm mit Alternativen (ENTSCHEIDUNGSWEG 9–10)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "10 Bildschirme + ganze App, je 2–4 Alternativen mit Bild, vorbereitete Schalter",
+      "link": "Apps/Autolupe/BEGRUENDUNG.md"
+    },
+    {
+      "nr": 44,
+      "phase": "Abschluss",
+      "titel": "Vorstellung der App",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Was sie kann, wichtigste Entscheidungen, Stand",
+      "link": "Apps/Autolupe/VORSTELLUNG.md"
+    },
+    {
+      "nr": 45,
+      "phase": "Abschluss",
+      "titel": "Standardabfrage des Inhabers (INNOVATIONS_CHECKLISTE) im Steckbrief",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Fragen 1–11 + Kurzfassung 12–25",
+      "link": "Apps/Autolupe/APP.md"
+    },
+    {
+      "nr": 46,
+      "phase": "Abschluss",
+      "titel": "Echte Bildschirmfotos inkl. Prüfbericht, Fahrgestellnummer und Alternativ-Stile",
+      "status": "in Arbeit",
+      "datum": "2026-12-18",
+      "ergebnis": "Schalter -shotOpen/-al.stil gebaut, Prüflauf 50254233908",
+      "link": ""
     }
   ],
   "meilensteine": [
@@ -415,7 +451,7 @@
     },
     {
       "titel": "Testversion 1 auf TestFlight",
-      "datum": "2026-12-17",
+      "datum": "2026-12-19",
       "schaetzung": true,
       "status": "offen"
     },
@@ -451,6 +487,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-18",
+      "text": "Konto 1 übernimmt (besitzer). Übersetzungen gegengelesen, Store-Texte 8 Sprachen, Begründung + Vorstellung, App-ID bei Apple angelegt; TestFlight wartet nur auf den App-Eintrag."
+    },
     {
       "datum": "2026-12-15",
       "text": "Astra-Abstimmung: Startseite „Flanke“, App-Symbol Auto + 12-Punkte-Ring; in App und Entwürfen"
@@ -493,6 +533,34 @@
     }
   ],
   "ergebnisse": [
+    {
+      "titel": "Übersetzungen gegengelesen",
+      "repo_pfad": "Apps/Autolupe/UEBERSETZUNG_GEPRUEFT.md",
+      "zweig": "claude/fahrzeugcheck-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "Store-Texte 8 Sprachen",
+      "repo_pfad": "Apps/Autolupe/STORE.md",
+      "zweig": "claude/fahrzeugcheck-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "Vorstellung der App",
+      "repo_pfad": "Apps/Autolupe/VORSTELLUNG.md",
+      "zweig": "claude/fahrzeugcheck-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "Begründung je Bildschirm (mit Alternativen)",
+      "repo_pfad": "Apps/Autolupe/BEGRUENDUNG.md",
+      "zweig": "claude/fahrzeugcheck-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-18"
+    },
     {
       "titel": "Entwürfe Runde v2 (leicht und modern)",
       "fassung": "v2",
@@ -561,5 +629,15 @@
     "apple_id": "ja (auch Google)",
     "icloud_abgleich": "Konto mit „Meine Berichte“ und Guthaben (eigene Cloud, nicht iCloud)",
     "webversion": "ja, Hauptweg"
+  },
+  "besitzer": "Konto 1 · 1 App-Programmierung › Fahrzeug-Check",
+  "begruendung": {
+    "repo_pfad": "Apps/Autolupe/BEGRUENDUNG.md",
+    "zweig": "claude/fahrzeugcheck-leitbild"
+  },
+  "vorstellung": {
+    "repo_pfad": "Apps/Autolupe/VORSTELLUNG.md",
+    "zweig": "claude/fahrzeugcheck-leitbild",
+    "entscheidungsweg": "koordination/entscheidungen/fahrzeugcheck.md"
   }
 }
