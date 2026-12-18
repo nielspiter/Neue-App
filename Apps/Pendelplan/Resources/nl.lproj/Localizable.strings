@@ -279,7 +279,7 @@
 "scan.step.3" = "Voorstellen klaarzetten …";
 "scan.extra.page" = "Volgende pagina";
 "scan.extra.page.hint" = "Bij dubbelzijdige brieven de achterkant.";
-"scan.consent" = "Alleen de foto van het document gaat ter lezing mee, met taal en datum, geen namen uit de app.";
+"scan.consent" = "Alleen de foto van het document wordt verstuurd om te lezen, met taal en datum, geen namen uit de app.";
 "scan.privacy" = "Alleen deze foto wordt verstuurd om te lezen en daar niet bewaard.";
 "scan.reject.title" = "Geen document herkend";
 "scan.reject.tip" = "Fotografeer een brief, mededeling of bon met een datum of bedrag.";
@@ -369,8 +369,8 @@
 "model.alternateWeekends.sub.named" = "Vr t/m zo bij %@";
 "expenses.new.short" = "Nieuw";
 "expenses.asof" = "Stand op %@";
-"expenses.owes.other" = "%@ is jou verschuldigd";
-"expenses.owes.me" = "Je bent %@ verschuldigd";
+"expenses.owes.other" = "%@ moet jou nog betalen";
+"expenses.owes.me" = "Jij moet %@ nog betalen";
 "expenses.advanced.me" = "jij hebt voorgeschoten";
 "expenses.advanced.other" = "%@ heeft voorgeschoten";
 "expenses.formula" = "Berekening: %1$@ = %2$@";
@@ -537,7 +537,7 @@
 "expenses.excluded.otherFull" = "%1$@ · %2$@ betaalt alles";
 "expenses.excluded.meFull" = "%@ · jij betaalt alles";
 "expenses.declined.reason" = "Reden: %@";
-"expenses.status.note" = "De status (betaald, afgewezen) zet je zelf in de uitgave. De app bewaart fotobonnen alleen op deze iPhone.";
+"expenses.status.note" = "De status (betaald, afgewezen) zet je zelf in de uitgave. De app bewaart bonfoto’s alleen op deze iPhone.";
 "status.open.title" = "Open";
 "status.paid.title" = "Betaald";
 "status.declined.title" = "Afgewezen";

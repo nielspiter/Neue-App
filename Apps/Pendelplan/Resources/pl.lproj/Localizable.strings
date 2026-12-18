@@ -217,7 +217,7 @@
 "lock.passcode" = "Kod";
 "backup.password" = "Hasło (min. 8 znaków)";
 "backup.repeat" = "Powtórz hasło";
-"backup.footer" = "Plik jest zaszyfrowany i otworzy się tylko tym hasłem. Przechowuj je dobrze: bez niego nikt nie przywróci danych, także my. Zdjęcia paragonów nie są dołączone.";
+"backup.footer" = "Plik jest zaszyfrowany i otworzy się tylko tym hasłem. Przechowuj je dobrze: bez niego nikt nie przywróci danych, nawet my. Zdjęcia paragonów nie są dołączone.";
 "backup.create" = "Utwórz i udostępnij plik";
 "restore.footer" = "Zastępuje wszystkie dane na tym iPhonie danymi z pliku.";
 "restore.failed" = "Złe hasło lub uszkodzony plik.";
@@ -371,8 +371,8 @@
 "expenses.asof" = "Stan na %@";
 "expenses.owes.other" = "Do zwrotu od: %@";
 "expenses.owes.me" = "Do zwrotu dla: %@";
-"expenses.advanced.me" = "twoje wydatki";
-"expenses.advanced.other" = "wydatki: %@";
+"expenses.advanced.me" = "wyłożone przez ciebie";
+"expenses.advanced.other" = "wyłożone przez: %@";
 "expenses.formula" = "Wyliczenie: %1$@ = %2$@";
 "expenses.formula.none" = "Brak otwartych pozycji, nic do rozliczenia.";
 "expenses.group.open" = "Otwarte";
@@ -412,7 +412,7 @@
 "me.overview.photos.rest" = "trafiają do usługi analizy tylko za twoją zgodą. Bez konta, bez serwera z twoimi wpisami.";
 "children.card.title" = "Karta alarmowa";
 "children.card.age" = "%1$@ · %2$@ l.";
-"children.card.medication" = "Lek / wskazówka na wypadek nagły (zapisana)";
+"children.card.medication" = "Lek / wskazówka na nagły wypadek (zapisana)";
 "children.card.empty" = "Brak jeszcze informacji alarmowych.";
 "children.card.large" = "Pokaż kartę w dużym rozmiarze";
 "children.card.share" = "Udostępnij jako obraz";
@@ -453,7 +453,7 @@
 "review.edit.done" = "Sprawdzone";
 "review.safety.sure" = "odczytane pewnie";
 "review.safety.unsure" = "odczyt niepewny";
-"review.cost" = "dać ze sobą %@";
+"review.cost" = "dać dziecku %@";
 "review.plan.at" = "wg planu %@";
 "review.attendance" = "Kto idzie?";
 "review.attendance.both" = "oboje";

@@ -271,7 +271,7 @@
 "review.responsible.open" = "Por decidir";
 "scan.title" = "Carta ou recibo";
 "scan.button" = "Foto";
-"scan.tip.1" = "A folha inteira na imagem, de cima e direita.";
+"scan.tip.1" = "A folha inteira na imagem, a direito e vista de cima.";
 "scan.tip.2" = "Boa luz, sem sombras no texto.";
 "scan.tip.3" = "Fotografa só documentos, nunca crianças.";
 "scan.step.1" = "A ler o documento …";
@@ -501,7 +501,7 @@
 "plus.reminder.toggle" = "Lembrar-me a %@";
 "plus.reminder.note" = "Uma notificação neste iPhone antes do primeiro pagamento. A app só pede autorização quando ativas isto.";
 "plus.reminder.denied" = "As notificações estão desativadas para esta app. Podes permiti-las nas Definições do iPhone.";
-"plus.reminder.body" = "O teu teste termina em breve. Primeiro pagamento a %1$@: %2$@. Podes cancelar nas Definições do iPhone.";
+"plus.reminder.body" = "O teu período experimental termina em breve. Primeiro pagamento a %1$@: %2$@. Podes cancelar nas Definições do iPhone.";
 "plus.trial.today" = "Hoje %@";
 "plus.trial.today.sub" = "Plus é grátis";
 "plus.trial.reminder" = "Lembrete";

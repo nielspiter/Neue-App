@@ -226,7 +226,7 @@
 "report.from" = "Dal";
 "report.to" = "Al";
 "report.sections" = "Sezioni";
-"report.section.plan" = "Piano e giorni di cura";
+"report.section.plan" = "Piano e giorni di permanenza";
 "report.section.handovers" = "Passaggi";
 "report.section.expenses" = "Spese";
 "report.section.agreements" = "Accordi e scambi";
@@ -234,7 +234,7 @@
 "report.text" = "Condividi come testo";
 "report.plus" = "PDF e testo con %@";
 "report.footer.note" = "Decidi solo tu chi riceve il resoconto. Ogni pagina PDF riporta un checksum (SHA-256) del suo testo.";
-"report.title" = "Resoconto cura e accordi";
+"report.title" = "Resoconto permanenze e accordi";
 "report.filename" = "Resoconto";
 "report.period" = "Periodo: dal %@ al %@";
 "report.created" = "Creato il %@ su questo iPhone";
@@ -419,7 +419,7 @@
 "children.call.hint" = "Chiama questo numero.";
 "children.changed" = "modificato il %@";
 "children.changes.count" = "%1$@ modifiche dal %2$@";
-"children.everyday" = "Quotidiano";
+"children.everyday" = "Vita quotidiana";
 "children.sizes" = "Scarpe · Vestiti";
 "children.measured" = "misurato il %@";
 "children.trail" = "Cosa è cambiato";
@@ -441,7 +441,7 @@
 "report.checksum.note" = "Ogni pagina riporta un checksum (SHA-256) del suo testo, per il confronto: se corrisponde a quello di un’altra copia, il testo della pagina è invariato. Non dice se le voci sono corrette.";
 "report.pdf.pages" = "Condividi PDF · %@ pagine";
 "report.ics" = "File calendario .ics";
-"report.band.a11y" = "Giorni di cura nel periodo %@ in due colori";
+"report.band.a11y" = "Giorni di permanenza nel periodo %@ in due colori";
 "review.found" = "%@ impegni trovati nella lettera";
 "review.read" = "Lettera letta";
 "review.photo" = "Vedi foto";
