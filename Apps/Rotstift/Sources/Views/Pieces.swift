@@ -277,8 +277,8 @@ struct TaskCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: task.verdict == .correct ? "star.fill" : "lightbulb.fill")
-                        .foregroundStyle(task.verdict == .correct ? Color(hex: 0xE0A400) : theme.accentSecondary)
+                    Image(systemName: task.verdict == .correct ? "checkmark" : "lightbulb")
+                        .foregroundStyle(task.verdict == .correct ? Color.primary : theme.accentSecondary)
                     Text(task.explanationChild).font(theme.font(.body))
                         .fixedSize(horizontal: false, vertical: true)
                 }

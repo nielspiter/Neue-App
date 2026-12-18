@@ -330,16 +330,26 @@ struct CorrectionResultView: View {
                 if let note = analysis.excludedNote {
                     Label(note, systemImage: "minus.circle").font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                 }
-                FlowLayout(spacing: 6) {
-                    // Ein Zeichen je Aufgabe, in der Reihenfolge des Blatts: Stern für richtig, offen = Fragezeichen,
-                    // nicht gewertet = Strich. So passt die Zahl der Zeichen immer zur Zahl der Aufgaben.
-                    ForEach(Array(analysis.tasks.enumerated()), id: \.offset) { _, task in
-                        Image(systemName: starSymbol(task))
-                            .font(.title2)
-                            .foregroundStyle(starColor(task))
+                if UserDefaults.standard.bool(forKey: "childStars") {
+                    // Alternative (vorbereitet, Startargument `-childStars YES`): ein Stern je Aufgabe.
+                    FlowLayout(spacing: 6) {
+                        ForEach(Array(analysis.tasks.enumerated()), id: \.offset) { _, task in
+                            Image(systemName: starSymbol(task))
+                                .font(.title2)
+                                .foregroundStyle(starColor(task))
+                        }
+                    }
+                    .accessibilityHidden(true)
+                } else if !rightTasks.isEmpty {
+                    // Astra 2-b: konkret nennen, was schon stimmt, statt Sterne (keine zweite, indirekte Note).
+                    FlowLayout(spacing: 16) {
+                        ForEach(Array(rightTasks.enumerated()), id: \.offset) { _, task in
+                            Label(T("task.number", task.number), systemImage: "checkmark")
+                                .font(.system(.subheadline, weight: .semibold))
+                                .foregroundStyle(Color.primary)
+                        }
                     }
                 }
-                .accessibilityHidden(true)
                 // Der KI-Satz wurde vor der Entscheidung geschrieben; nach einer entschiedenen Lesung wäre er veraltet.
                 if hasDecidedReading {
                     Text(analysis.mistakes.isEmpty ? T("child.summary.allright") : T("child.summary.decided")).font(theme.font(.title3)).fixedSize(horizontal: false, vertical: true)
@@ -376,6 +386,11 @@ struct CorrectionResultView: View {
             ? T("result.counts", analysis.correctCount, analysis.mistakes.count, analysis.openCount)
             : T("result.tasks.count", analysis.correctCount, analysis.gradedCount)
         return analysis.excludedNote.map { base + " · " + $0 } ?? base
+    }
+
+    /// Aufgaben, die sicher richtig sind (Kinderansicht „stimmt schon“).
+    private var rightTasks: [TaskResult] {
+        analysis.tasks.filter { !$0.excluded && !$0.needsCheck && $0.verdict == .correct }
     }
 
     private func starSymbol(_ task: TaskResult) -> String {
