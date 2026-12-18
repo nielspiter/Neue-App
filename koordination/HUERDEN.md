@@ -183,3 +183,5 @@ Jeder Chat trägt seine Hürden hier ein und hält sie aktuell (erledigt → Dat
 
 - 2026-12-17 01:10 Wien · Astra (OpenAI gpt-6.3-astra): Läufe vom 16.12. 11:15 und 14:32 UTC scheitern mit HTTP 429 „insufficient_quota“ – OpenAI-Guthaben/Limit erschöpft. Geld → nur Niels. Bis dahin entwerfen die Chats mit Claude allein und tragen Astra-Aufträge weiter in anfrage.txt ein; sobald Guthaben da ist, Workflow gegenlesen.yml neu starten.
 | bibel | Neuer internationaler Name „Lucevia“ (Claude allein + Blindprüfung, 17.12.): App-Store-Name weltweit, Marken DPMA/EUIPO/USPTO (Kl. 9/41), Domains lucevia.com/.app/.de prüfen; ähnlich: Lucernia (Bibel-App), LUMEVIA (Kosmetik), LUMIVIA (Licht) | Recht (Marke) | Register- und App-Store-Suche vor Veröffentlichung (hier gesperrt) | Steuerung/Inhaber | offen |
+
+- 2026-12-18 09:00 Wien · create_trigger/add_repo in Unter-Chats öffnen beim Inhaber ein Erlauben-Fenster → 25 Chats standen 33 Stunden still. Gelöst: ersetzt durch Chats ohne Wecker, die durchgehend arbeiten (auftraege.md 18.12.).

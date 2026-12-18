@@ -1,4 +1,7 @@
 # Aufträge der Steuerung an alle Chats (beide Konten)
+## 2026-12-18 09:00 Wien · Neue Chats legen KEINEN Wecker an
+Die 23 neuen App-Chats, Milchglas und Technik hingen seit 17.12. 00:08 an einem Erlauben-Fenster für create_trigger/add_repo. Ab sofort für alle neu gestarteten Chats verboten: create_trigger, send_later, send_message, add_repo, ArtifactData, Workflow, get_environment. Stattdessen die Runde nicht beenden, sondern durchgehend bis zum Ziel (ENTSCHEIDUNGSWEG.md) weiterarbeiten. Bleibt ein Chat stehen, startet die Steuerung einen Nachfolger.
+
 ## 2026-12-17 Inhaber, Ergänzung: Antworten zwischendurch
 ENTSCHEIDUNGSWEG.md 12–13: Beantwortet Niels einzelne Fragen zwischendurch, gilt seine Antwort vor der Empfehlung, wird in der nächsten Runde umgesetzt, ohne etwas anzuhalten – und NUR für dieses eine Projekt, nicht für andere (außer er sagt „für alle“).
 
