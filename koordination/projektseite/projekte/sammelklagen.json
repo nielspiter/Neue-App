@@ -5,13 +5,13 @@
  "zustaendig": "Konto 1 (Besitzer), Konto 2 hilft",
  "leitbild": "Catch: Class Action Finder (Kikoff; Bedienung) · Settlemate (Umsatz)",
  "kurz": "Mitklage (Arbeitsname): Beleg fotografieren, passende laufende Sammelklage in Europa finden, Frist und kopierfertige Anmeldung beim Bundesamt für Justiz.",
- "aktualisiert": "2026-12-18 10:30 Wien",
+ "aktualisiert": "2026-12-18 12:35 Wien",
  "von": "1 App-Programmierung › Sammelklagen (Konto 1)",
  "ampel": "gruen",
- "fortschritt": 85,
- "stand": "Restitu ist fertig gebaut und geprüft; der Bau für TestFlight hat geklappt. Das Hochladen wartet nur auf den App-Eintrag bei Apple (3 Minuten, Anleitung in der Frage). Begründung je Bildschirm, Store-Texte in 8 Sprachen, Datenschutzseite und Vorstellung liegen vor.",
+ "fortschritt": 90,
+ "stand": "Restitu ist fertig gebaut, geprüft (Prüflauf grün) und mit 16 Bildschirmfotos belegt. Der Bau für TestFlight hat geklappt; das Hochladen wartet nur auf den App-Eintrag bei Apple (3 Minuten, Anleitung in der Frage). Begründung je Bildschirm, Store-Texte in 8 Sprachen, Datenschutzseite und Vorstellung liegen vor.",
  "stand_datum": "2026-12-18",
- "naechstes": "Sobald der App-Eintrag da ist: Testversion hochladen. Bildschirmfotos abholen und in die Begründung einsetzen.",
+ "naechstes": "Sobald der App-Eintrag bei Apple da ist: Testversion hochladen (Lauf TestFlight, App Restitu).",
  "niels_muss": "App-Eintrag „Restitu“ in App Store Connect anlegen (ca. 3 Min., Anleitung in der Frage)",
  "aufgaben": [
   {
@@ -227,7 +227,7 @@
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
    "status": "erledigt",
    "datum": "2026-12-18",
-   "ergebnis": "Prüflauf grün (CI 49938897338), neuer Lauf mit Foto-Schaltern läuft",
+   "ergebnis": "Prüflauf 50299535896 grün (Bau + alle Tests, neuer Brief-Test)",
    "link": ""
   },
   {
@@ -252,9 +252,9 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-18",
-   "ergebnis": "Store-Texte 8 Sprachen, Datenschutz-Angaben, Datenschutz-/Hilfeseite fertig; Bildschirmfotos laufen",
+   "ergebnis": "Store-Texte 8 Sprachen, Datenschutz-Angaben („keine Daten erfasst“), Datenschutz-/Hilfeseite, 16 Bildschirmfotos (docs/screenshots/Restitu-*.jpg)",
    "link": ""
   },
   {
@@ -464,6 +464,10 @@
   {
    "datum": "2026-12-18",
    "text": "Durcharbeiten bis TestFlight: Schlichtungsstelle umbenannt, Übersetzungen gegengelesen, Begründung, Store-Texte, Datenschutzseite, TestFlight angestoßen."
+  },
+  {
+   "datum": "2026-12-18",
+   "text": "Bildschirmfotos geprüft, Brief nennt die Störung genau, Prüflauf grün. Upload zu TestFlight wartet auf den App-Eintrag."
   }
  ],
  "ergebnisse": [

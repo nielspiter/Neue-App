@@ -1,5 +1,7 @@
 # Entscheidungen Sammelklagen
 
+- 2026-12-18 12:30 Wien · Frage: Wortlaut des Briefs (Flug) · A Sammelformel „verspätet bzw. ausgefallen“, B genauer Satz je Störung (Verspätung > 3 Std., Annullierung, Nichtbeförderung) · gewählt B: Fluggesellschaften lehnen ungenaue Forderungen eher ab; aus den Prüfgründen ableitbar · Annahme nein · umgesetzt c177fd8b (8 Sprachen, Test), Prüflauf 50299535896 grün.
+- 2026-12-18 12:30 Wien · Bildschirmfotos (16, Simulator) geprüft: doppelter Punkt nach Datum und doppelter Firmenname behoben.
 - 2026-12-18 09:40 Wien · Frage: Name der Schlichtungsstelle · Alternativen A „söp“ (alter Name, alter Link soep-online.de), B „Schlichtungsstelle Reise & Verkehr“ (neuer Name seit 2024, schlichtung-reise-und-verkehr.de) · gewählt B: offizielle Seite und EU-Liste nennen den neuen Namen (Astra-Einwand R1) · Annahme nein · umgesetzt in claude/sammelklagen-leitbild caccfc3e (8 Sprachen).
 - 2026-12-18 09:45 Wien · Frage: Datenweg · A nichts verlässt das iPhone (Strichcode per VisionKit), B Foto-KI über Proxy für Bahn-Tickets/Rechnungen · gewählt A: Inhaber 14.12. 19:00 (nur senden, wenn Kernfunktion), Strichcode reicht für Flüge · Annahme ja · Datenschutz-Angabe „Keine Daten erfasst“ (Apps/Restitu/docs/datenschutz-angaben.md).
 - 2026-12-18 09:50 Wien · Frage: Akten-Darstellung (Astra R1 wollte V2 ohne Bogen) · A V3 Treppe übers Jahr, B V2 Rückhol-Bogen, C V4 Säule · gewählt A (Blindtest 1: 81 vor 72), Astra ohne Guthaben → Claude entscheidet (Inhaber 17.12.) · Annahme ja · Alternativen in Apps/Restitu/BEGRUENDUNG.md.
