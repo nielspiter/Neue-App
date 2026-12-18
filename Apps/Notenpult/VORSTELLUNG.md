@@ -32,11 +32,13 @@ Stand 18.12.2026 · Begründung je Bildschirm mit Alternativen: `BEGRUENDUNG.md`
 - Je Bildschirm drei weitere Entwürfe als Bilder in `entwuerfe/v2/bilder/` (Kammerton, Volta, Pianissimo).
 
 ## Was noch bei Ihnen liegt (`koordination/FUER_NIELS_AM_ENDE.md`, Abschnitt instrument)
-1. **App-Eintrag in App Store Connect anlegen** (ca. 3 Minuten) – ohne ihn lehnt Apple den Upload zu TestFlight ab. Die App-ID ist schon angelegt.
+1. ~~App-Eintrag in App Store Connect anlegen~~ – erledigt (18.12.), danke.
 2. Preis bestätigen, Markenprüfung „NotaVolta“, Anbieter-Angaben in der Datenschutzseite, später Ihr Ja zum Einreichen.
 
 ## Testversion
-Siehe Abschnitt „Stand TestFlight“ unten (wird nach dem Upload ergänzt).
+Die App ist in TestFlight: auf dem iPhone die App „TestFlight“ öffnen, dort erscheint „NotaVolta“ (Apple prüft neue Testversionen
+meist innerhalb weniger Minuten bis Stunden, bevor sie dort auftauchen).
 
 ## Stand TestFlight
-- 18.12.2026: Bau und Tests in der CI; Upload wartet auf den App-Eintrag (Punkt 1 oben).
+- 18.12.2026: Erste Testversion hochgeladen (Lauf 50271923599, erfolgreich): Stil Kammerton, Wochen-Fahrplan, Sprach-Blatt.
+- Danach noch kleine Feinheiten (Beispiel-Notenfoto, Titel auf „Üben“, Hauptknopf in der Stückliste); sie kommen mit der nächsten Testversion.
