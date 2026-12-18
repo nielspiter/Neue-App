@@ -266,22 +266,51 @@ enum DokumentLeser {
         ergebnis.art = art(klein)
         ergebnis.isin = isin(in: text)
         ergebnis.name = name(zeilen: zeilen, isin: ergebnis.isin)
-        ergebnis.stueck = wert(nach: ["(?:^|\\s)(?:stück|stueck|stk\\.?|st\\.)(?=\\s|:|$)", "^nominale"], in: zeilen, letzte: false,
-                               ausser: ["pro stück", "je stück", "pro stueck", "je stueck"])
+        // Neobroker-Tabellen: „0,5873 Stk. 102,16 EUR 60,00 EUR“ (Zahl vor „Stk.“, danach Kurs und Betrag).
+        let tabelle = stueckVorZahl(zeilen)
+        ergebnis.stueck = tabelle?.stueck
+            ?? wert(nach: ["(?:^|\\s)(?:stück|stueck|stk\\.?|st\\.)(?=\\s|:|$)", "^nominale", "^anzahl\\b"], in: zeilen, letzte: false,
+                    ausser: proStueck)
         ergebnis.kurs = wert(nach: ["kurs\\b"], in: zeilen, letzte: false, ausser: ["devisen", "umrechnung"])
             ?? wert(nach: ["(?:pro|je) (?:stück|stueck|anteil)"], in: zeilen, letzte: false)
         ergebnis.kurswert = wert(nach: ["kurswert"], in: zeilen, letzte: true)
         ergebnis.gebuehren = summe(nach: ["provision", "ordergebühr", "orderentgelt", "transaktionsentgelt", "fremde spesen",
                                           "fremdspesen", "börsengebühr", "handelsplatzgebühr", "maklercourtage", "xetra-entgelt",
-                                          "abwicklungsentgelt"], in: zeilen)
+                                          "abwicklungsentgelt", "fremdkostenzuschlag", "fremdkosten", "spesen", "courtage",
+                                          "umsatzabgabe", "handelsentgelt", "transaktionsgebühr"], in: zeilen)
         let ohneBemessung = ["bemessung", "grundlage"]
-        ergebnis.kapitalertragsteuer = wert(nach: ["kapitalertrags?steuer", "kapest"], in: zeilen, letzte: true, ausser: ohneBemessung)
+        ergebnis.kapitalertragsteuer = wert(nach: ["kapitalertrags?steuer", "kapest", "\\bkest\\b", "verrechnungssteuer"], in: zeilen, letzte: true, ausser: ohneBemessung)
         ergebnis.solidaritaetszuschlag = wert(nach: ["solidarit", "\\bsoli\\b"], in: zeilen, letzte: true, ausser: ohneBemessung)
         ergebnis.kirchensteuer = wert(nach: ["kirchensteuer"], in: zeilen, letzte: true, ausser: ohneBemessung)
         ergebnis.bruttobetrag = wert(nach: ["bruttobetrag", "\\bbrutto\\b", "ausschüttungsbetrag", "dividendenbetrag"], in: zeilen, letzte: true)
-        ergebnis.ausmachenderBetrag = wert(nach: ["ausmachender betrag", "endbetrag", "gutschriftsbetrag"], in: zeilen, letzte: true)
+        ergebnis.ausmachenderBetrag = wert(nach: ["ausmachender betrag", "endbetrag", "gutschriftsbetrag", "zu ihren lasten",
+                                                      "zu ihren gunsten", "^gesamt\\b", "gesamtbetrag", "^total\\b", "^gutschrift\\b"],
+                                                in: zeilen, letzte: true)
+        if let tabelle, tabelle.danach.count >= 2 {
+            if ergebnis.kurs == nil { ergebnis.kurs = tabelle.danach.first }
+            if ergebnis.art == .ausschuettung {
+                if ergebnis.bruttobetrag == nil { ergebnis.bruttobetrag = tabelle.danach.last }
+            } else if ergebnis.kurswert == nil {
+                ergebnis.kurswert = tabelle.danach.last
+            }
+        }
         ergebnis.datum = datum(klein)
         return ergebnis
+    }
+
+    private static let proStueck = ["pro stück", "je stück", "pro stueck", "je stueck"]
+
+    /// Erste Zeile mit einer Zahl direkt vor „Stk.“/„Stück“ (Tabellen der Neobroker): Stückzahl und die Beträge dahinter.
+    static func stueckVorZahl(_ zeilen: [String]) -> (stueck: Double, danach: [Double])? {
+        for zeile in zeilen {
+            let klein = zeile.lowercased()
+            if proStueck.contains(where: { klein.contains($0) }) { continue }
+            guard let t = treffer("(\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|\\d+(?:[.,]\\d+)?)\\s*(?:stk\\.?|stück|stueck)(?=\\s|$)", in: klein).first,
+                  let anzahl = gruppe(t, 1, in: klein).flatMap(zahl),
+                  let ende = Range(t.range, in: klein)?.upperBound else { continue }
+            return (anzahl, zahlen(in: String(klein[ende...])))
+        }
+        return nil
     }
 
     /// Kauf, Verkauf oder Ausschüttung nach Schlüsselwörtern.
@@ -293,7 +322,7 @@ enum DokumentLeser {
                          "umtausch", "spin-off", "abspaltung"]
         if massnahme.contains(where: { klein.contains($0) }) && !klein.contains("wertpapierabrechnung") { return .kapitalmassnahme }
         if klein.contains("verkauf") { return .verkauf }
-        if klein.contains("kauf") { return .kauf }
+        if klein.contains("kauf") || klein.contains("sparplan") { return .kauf }
         return ausschuettung ? .ausschuettung : nil
     }
 
@@ -349,6 +378,11 @@ enum DokumentLeser {
                 return ohneKennungen(darueber)
             }
         }
+        // Schweizer Belege: Name unter der Zeile mit Valor/ISIN (Zeile ohne Ziffern).
+        if index + 1 < zeilen.count {
+            let darunter = zeilen[index + 1]
+            if darunter.filter(\.isLetter).count >= 3, !darunter.contains(where: \.isNumber) { return ohneKennungen(darunter) }
+        }
         return nil
     }
 
@@ -356,6 +390,9 @@ enum DokumentLeser {
     private static func ohneKennungen(_ text: String) -> String {
         var t = ersetze(isinMuster, in: text, mit: " ")
         t = ersetze("(?i)\\b(isin|wkn)\\b\\s*:?\\s*([A-Z0-9]{6}\\b)?", in: t, mit: " ")
+        t = ersetze("(?i)\\bvalor(?:en)?(?:-?nr\\.?)?\\s*:?\\s*\\d{5,9}\\b", in: t, mit: " ")
+        // Tabellenzeile „Name 0,5873 Stk. 102,16 EUR …“: nur der Name.
+        t = ersetze("(?i)\\s+\\d[\\d.,]*\\s*(?:stk\\.?|stück)(?:\\s.*)?$", in: t, mit: "")
         t = ersetze("\\s{2,}", in: t, mit: " ")
         return t.trimmingCharacters(in: CharacterSet.whitespaces.union(CharacterSet(charactersIn: "/:-")))
     }
@@ -404,7 +441,9 @@ enum DokumentLeser {
 
     /// Alle Beträge einer Zeile, ohne Datum, Uhrzeit, Prozentsätze, ISIN, WKN und lange Kontonummern.
     static func zahlen(in zeile: String) -> [Double] {
-        var t = ersetze(isinMuster, in: zeile, mit: " ")
+        // Schweizer Tausender-Trennung 1'234.50 → 1234.50
+        var t = ersetze("(?<=\\d)['’](?=\\d{3})", in: zeile, mit: "")
+        t = ersetze(isinMuster, in: t, mit: " ")
         t = ersetze("(?i)\\bwkn\\b\\s*:?\\s*[A-Z0-9]{6}\\b", in: t, mit: " ")
         t = ersetze("\\d{1,2}\\.\\d{1,2}\\.\\d{2,4}", in: t, mit: " ")
         t = ersetze("\\d{1,2}:\\d{2}(?::\\d{2})?", in: t, mit: " ")

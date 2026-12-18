@@ -82,6 +82,115 @@ final class BoerseTests: XCTestCase {
         XCTAssertEqual(teile(r.datum), DateComponents(year: 2026, month: 5, day: 11))
     }
 
+    // Freigabetest Beleg-Leser: weitere Belegarten (Neobroker-Sparplan, Österreich, Schweiz). Erfundene Musterbelege.
+
+    private let sparplan = """
+    Neobroker Bank GmbH · Musterstraße 1 · 10115 Berlin
+    WERTPAPIERABRECHNUNG SPARPLAN
+    DATUM 02.12.2026
+    Sparplanausführung am 02.12.2026 an der Musterbörse.
+    POSITION ANZAHL DURCHSCHNITTSKURS BETRAG
+    iShares Core MSCI World USD (Acc) 0,5873 Stk. 102,16 EUR 60,00 EUR
+    ISIN: IE00B4L5Y983
+    GESAMT -60,00 EUR
+    """
+
+    private let kaufOesterreich = """
+    Muster Sparkasse AG
+    Wertpapier-Abrechnung Kauf
+    Depot 123-45678
+    Handelstag 04.11.2026 Handelszeit 10:15
+    Wertpapier: Erste Group Bank AG Aktien o.N.
+    ISIN AT0000652011
+    Nominale/Stück 40 Kurs 58,20 EUR
+    Kurswert EUR 2.328,00
+    Eigene Spesen EUR 12,00
+    Fremde Spesen EUR 3,50
+    Zu Ihren Lasten EUR 2.343,50
+    Valuta 06.11.2026
+    """
+
+    private let dividendeOesterreich = """
+    Muster Sparkasse AG
+    Ertragsgutschrift
+    Wertpapier: OMV AG Aktien o.N.
+    ISIN AT0000743059
+    Stück 50
+    Ertrag pro Stück EUR 3,05
+    Bruttobetrag EUR 152,50
+    KESt 27,5 % EUR 41,94
+    Zu Ihren Gunsten EUR 110,56
+    Zahltag 09.06.2026
+    """
+
+    private let dividendeSchweiz = """
+    Musterbank Schweiz AG
+    Dividendenauszahlung
+    Valor 3886335   ISIN CH0038863350
+    Nestlé SA Namenaktien
+    Anzahl 600
+    Dividende pro Stück CHF 3.05
+    Bruttobetrag CHF 1'830.00
+    Verrechnungssteuer 35 % CHF 640.50
+    Gutschrift CHF 1'189.50
+    Valuta 22.04.2026
+    """
+
+    func testParserReadsNeobrokerSavingsPlanRow() {
+        let r = DokumentLeser.parse(text: sparplan)
+        XCTAssertEqual(r.art, .kauf)
+        XCTAssertEqual(r.isin, "IE00B4L5Y983")
+        XCTAssertEqual(r.name, "iShares Core MSCI World USD (Acc)")
+        XCTAssertEqual(r.stueck ?? 0, 0.5873, accuracy: 0.00001)
+        XCTAssertEqual(r.kurs ?? 0, 102.16, accuracy: 0.001)
+        XCTAssertEqual(r.kurswert ?? 0, 60.00, accuracy: 0.001)
+        XCTAssertEqual(r.ausmachenderBetrag ?? 0, 60.00, accuracy: 0.001)
+        XCTAssertNil(r.gebuehren)
+        XCTAssertEqual(teile(r.datum), DateComponents(year: 2026, month: 12, day: 2))
+        // Rechenprobe passt (0,5873 × 102,16 ≈ 60,00): nichts muss extra bestätigt werden.
+        XCTAssertTrue(Entwurf(erkannt: r, quelltext: sparplan).unsicher.isEmpty)
+    }
+
+    func testParserReadsAustrianPurchaseWithOwnAndForeignCharges() {
+        let r = DokumentLeser.parse(text: kaufOesterreich)
+        XCTAssertEqual(r.art, .kauf)
+        XCTAssertEqual(r.isin, "AT0000652011")
+        XCTAssertEqual(r.name, "Erste Group Bank AG Aktien o.N.")
+        XCTAssertEqual(r.stueck, 40)
+        XCTAssertEqual(r.kurs ?? 0, 58.20, accuracy: 0.001)
+        XCTAssertEqual(r.kurswert ?? 0, 2328.00, accuracy: 0.001)
+        XCTAssertEqual(r.gebuehren ?? 0, 15.50, accuracy: 0.001)
+        XCTAssertEqual(r.ausmachenderBetrag ?? 0, 2343.50, accuracy: 0.001)
+        XCTAssertEqual(teile(r.datum), DateComponents(year: 2026, month: 11, day: 4))
+        XCTAssertTrue(Entwurf(erkannt: r, quelltext: kaufOesterreich).unsicher.isEmpty)
+    }
+
+    func testParserReadsAustrianDividendWithKESt() {
+        let r = DokumentLeser.parse(text: dividendeOesterreich)
+        XCTAssertEqual(r.art, .ausschuettung)
+        XCTAssertEqual(r.name, "OMV AG Aktien o.N.")
+        XCTAssertEqual(r.stueck, 50)
+        XCTAssertEqual(r.kurs ?? 0, 3.05, accuracy: 0.001)
+        XCTAssertEqual(r.bruttobetrag ?? 0, 152.50, accuracy: 0.001)
+        XCTAssertEqual(r.kapitalertragsteuer ?? 0, 41.94, accuracy: 0.001)
+        XCTAssertEqual(r.ausmachenderBetrag ?? 0, 110.56, accuracy: 0.001)
+        XCTAssertEqual(teile(r.datum), DateComponents(year: 2026, month: 6, day: 9))
+    }
+
+    func testParserReadsSwissDividendWithWithholdingTaxAndApostrophes() {
+        let r = DokumentLeser.parse(text: dividendeSchweiz)
+        XCTAssertEqual(r.art, .ausschuettung)
+        XCTAssertEqual(r.isin, "CH0038863350")
+        XCTAssertEqual(r.name, "Nestlé SA Namenaktien")
+        XCTAssertEqual(r.stueck, 600)
+        XCTAssertEqual(r.kurs ?? 0, 3.05, accuracy: 0.001)
+        XCTAssertEqual(r.bruttobetrag ?? 0, 1830.00, accuracy: 0.001)
+        XCTAssertEqual(r.kapitalertragsteuer ?? 0, 640.50, accuracy: 0.001)
+        XCTAssertEqual(r.ausmachenderBetrag ?? 0, 1189.50, accuracy: 0.001)
+        XCTAssertEqual(teile(r.datum), DateComponents(year: 2026, month: 4, day: 22))
+        XCTAssertEqual(DokumentLeser.zahlen(in: "Bruttobetrag CHF 1'830.00"), [1830.00])
+    }
+
     func testGermanNumbersAndISINCheckDigit() {
         XCTAssertEqual(DokumentLeser.zahl("1.234,56"), 1234.56)
         XCTAssertEqual(DokumentLeser.zahl("0,22"), 0.22)
