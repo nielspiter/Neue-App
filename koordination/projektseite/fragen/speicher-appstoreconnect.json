@@ -1,0 +1,29 @@
+{
+ "id": "speicher-appstoreconnect",
+ "projekt": "speicher",
+ "art": "aufgabe",
+ "frage": "Damit FotoSaldo (Handy-Speicher aufräumen) als Testversion auf Ihr iPhone kann, muss die App einmal in App Store Connect angelegt werden. Das kann nur Ihr Apple-Konto. Dauert etwa 3 Minuten.",
+ "warum": "Die App ist fertig gebaut, alle 35 Prüfungen sind bestanden, das Archiv für TestFlight wurde schon erstellt. Ohne diesen Eintrag lehnt Apple das Hochladen ab („Error Downloading App Information“).",
+ "optionen": [
+  "Erledigt",
+  "Geht nicht – ich brauche Hilfe",
+  "Später"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Am Computer im Browser https://appstoreconnect.apple.com/apps öffnen und mit Ihrer Apple-ID anmelden.",
+  "Oben links neben der Überschrift „Apps“ auf das blaue Plus (+) klicken, dann im kleinen Menü auf „Neue App“.",
+  "Bei „Plattformen“ das Häkchen bei „iOS“ setzen.",
+  "Bei „Name“ eintragen: FotoSaldo",
+  "Bei „Primäre Sprache“ auswählen: Deutsch.",
+  "Bei „Bundle-ID“ die Liste aufklappen und „com.nielspiter.lichtung“ wählen (ist schon angelegt).",
+  "Bei „SKU“ eintragen: lichtung",
+  "Bei „Benutzerzugriff“ „Vollständiger Zugriff“ lassen und unten rechts auf „Erstellen“ klicken.",
+  "Meldet Apple, der Name sei vergeben: stattdessen „FotoSaldo – Fotos ausmisten“ eintragen und erneut „Erstellen“ klicken.",
+  "Fertig – hier „Erledigt“ antippen. Danach wird die Testversion hochgeladen (GitHub → Actions → „TestFlight“ → App „Lichtung“)."
+ ],
+ "prio": 1,
+ "status": "offen",
+ "quelle": "docs/EINRICHTUNG.md Abschnitt 1d",
+ "erstellt": "2026-12-18T18:15:00Z"
+}

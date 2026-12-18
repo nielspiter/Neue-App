@@ -7,12 +7,12 @@
  "kurz": "FotoSaldo: ehrlicher Foto-Aufräumer auf dem iPhone – abgelaufene Screenshots, bestes Bild je Serie mit Begründung, echte Megabyte als Kontoauszug, kein Wochenabo.",
  "aktualisiert": "2026-12-18",
  "von": "1 App-Programmierung › Handy-Speicher aufräumen (Konto 1, 18.12.)",
- "ampel": "gruen",
- "fortschritt": 90,
- "stand": "FotoSaldo baut grün (34+1 Tests). Bildschirmfotos echt, Beispielbilder jetzt als farbige Fotos. Blindprüfung Runde 1 (6/10) ausgewertet und Fehler behoben (Löschknopf hinter der Menüleiste, Umbrüche, Symbole). Archiv für TestFlight gebaut; Upload wartet nur auf den App-Eintrag bei Apple.",
+ "ampel": "gelb",
+ "fortschritt": 95,
+ "stand": "FotoSaldo ist fertig zur Testversion: Bau grün, 35 Prüfungen bestanden, 8 Sprachen, Bezahlseite, Datenblatt, Store-Texte, echte Bildschirmfotos. Design-Blindprüfung Runde 2: 7/10 („leicht und hochwertig: ja“). Begründung je Bildschirm mit Alternativen und Vorstellung liegen bereit. Das Hochladen zu TestFlight wartet nur noch auf den App-Eintrag bei Apple.",
  "stand_datum": "2026-12-18",
- "naechstes": "Fotos der Korrektur prüfen, Blindprüfung Runde 2, dann Abschluss (Vorstellung steht).",
- "niels_muss": "Am Ende (gebündelt, koordination/FUER_NIELS_AM_ENDE.md): App-Eintrag „FotoSaldo“ in App Store Connect anlegen (3 Minuten), sonst lehnt Apple den Upload ab.",
+ "naechstes": "Sobald der App-Eintrag „FotoSaldo“ angelegt ist: TestFlight-Lauf starten (lädt sofort hoch).",
+ "niels_muss": "App-Eintrag „FotoSaldo“ in App Store Connect anlegen (3 Minuten, Anleitung in der Aufgabe „speicher-appstoreconnect“). Später: Abos, Markenprüfung, Anbieter-Angaben, Ja zum Einreichen.",
  "aufgaben": [
   {
    "nr": 1,
@@ -268,7 +268,7 @@
    "titel": "Testversion auf TestFlight für Ihr iPhone",
    "status": "läuft",
    "datum": "",
-   "ergebnis": "Archiv gebaut (TestFlight-Lauf 50260265847: ARCHIVE SUCCEEDED); Upload scheitert nur am fehlenden App-Eintrag „FotoSaldo“ (Niels, 3 Min.)",
+   "ergebnis": "Archiv gebaut; Upload wartet auf App-Eintrag (Aufgabe speicher-appstoreconnect, Niels 3 Min.)",
    "link": "",
    "stunden": 1
   },
@@ -296,9 +296,9 @@
    "nr": 27,
    "phase": "Veröffentlichung",
    "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
+   "status": "läuft",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Blindprüfung Runde 2: 7/10; Freigabe nach Messlatte erst nach TestFlight und Ihrem Ja",
    "link": "",
    "stunden": 1
   },
@@ -486,6 +486,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-18",
+   "text": "Blindprüfung Runde 2 (7/10), letzte Korrekturen, CI grün mit 35 Tests; Aufgabe App-Eintrag für Niels angelegt."
+  },
   {
    "datum": "2026-12-18",
    "text": "Blindprüfung der echten Fotos (6/10), Fehler behoben; VORSTELLUNG.md geschrieben."
