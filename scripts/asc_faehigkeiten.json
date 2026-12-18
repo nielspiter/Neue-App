@@ -39,5 +39,8 @@
     "com.nielspiter.heimtunnel.tunnel": [
       "NETWORK_EXTENSIONS"
     ]
+  },
+  "interne_testgruppen": {
+    "com.nielspiter.heimtunnel": "Niels"
   }
 }

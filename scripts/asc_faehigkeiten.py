@@ -46,7 +46,60 @@ def main():
                 bad = True
                 print(f"::error::{ident}: {cap} nicht eingeschaltet (HTTP {s}) {err(d)}")
         print(f"  {ident} hat jetzt: {sorted(have_types | set(caps))}")
+    if not interne_testgruppen(cfg.get("interne_testgruppen", {})):
+        bad = True
     return 1 if bad else 0
+
+
+def interne_testgruppen(gruppen):
+    """Optional: {"<bundle-id>": "<Gruppenname>"} – legt für die App eine interne TestFlight-Gruppe mit Zugang zu allen
+    Builds an (falls es sie nicht gibt) und übernimmt die internen Tester einer gleichnamigen Gruppe einer anderen App.
+    So erscheint jede neue Testversion ohne Handgriff in der TestFlight-App des Inhabers."""
+    ok = True
+    for bundle, name in gruppen.items():
+        apps, _ = get_all(f"/v1/apps?filter[bundleId]={bundle}&fields[apps]=name,bundleId")
+        if not apps:
+            print(f"::warning::Testgruppe {name}: App {bundle} gibt es in App Store Connect noch nicht – übersprungen")
+            continue
+        aid = apps[0]["id"]
+        eigene, _ = get_all(f"/v1/apps/{aid}/betaGroups?fields[betaGroups]=name,isInternalGroup")
+        gruppe = next((g for g in eigene if g["attributes"].get("name") == name), None)
+        if gruppe:
+            print(f"✓ Testgruppe {name} für {bundle} gab es schon")
+            gid = gruppe["id"]
+        else:
+            s, d = call("POST", "/v1/betaGroups", {"data": {"type": "betaGroups",
+                "attributes": {"name": name, "isInternalGroup": True, "hasAccessToAllBuilds": True},
+                "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})
+            if s != 201:
+                ok = False
+                print(f"::error::Testgruppe {name} für {bundle}: HTTP {s} {err(d)}")
+                continue
+            gid = d["data"]["id"]
+            print(f"✓ Testgruppe {name} für {bundle} angelegt (intern, alle Builds)")
+        vorhanden, _ = get_all(f"/v1/betaGroups/{gid}/betaTesters?fields[betaTesters]=email")
+        vorhanden_ids = {t["id"] for t in vorhanden}
+        vorlagen, _ = get_all(f"/v1/betaGroups?filter[name]={name}&filter[isInternalGroup]=true&fields[betaGroups]=name&limit=200")
+        tester = {}
+        for v in vorlagen:
+            if v["id"] == gid:
+                continue
+            ts, _ = get_all(f"/v1/betaGroups/{v['id']}/betaTesters?fields[betaTesters]=email")
+            for t in ts:
+                tester[t["id"]] = t
+            if tester:
+                break
+        neu = [{"type": "betaTesters", "id": i} for i in tester if i not in vorhanden_ids]
+        if neu:
+            s, d = call("POST", f"/v1/betaGroups/{gid}/relationships/betaTesters", {"data": neu})
+            if s in (200, 201, 204):
+                print(f"✓ Testgruppe {name}: {len(neu)} interne(r) Tester übernommen")
+            else:
+                ok = False
+                print(f"::error::Testgruppe {name}: Tester nicht übernommen (HTTP {s}) {err(d)}")
+        else:
+            print(f"  Testgruppe {name}: {len(vorhanden_ids)} Tester, nichts zu tun")
+    return ok
 
 
 if __name__ == "__main__":
