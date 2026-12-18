@@ -114,5 +114,5 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 
 ## Nächster Schritt
 1. Prüflauf 12 mit Fotos für Himmelblau-Änderung (Warteschlange war 43 → nachts). Danach Blindtest v6 (Pflicht DESIGN_STANDARD 4: ja/menschlich/nein).
-2. TestFlight-Ergebnis 50266432458 ansehen; bei fehlendem App-Eintrag später erneut (testflight.yml, app=Zyklus, ref claude/zyklus-lauf).
+2. TestFlight 50266432458: Archiv gebaut und signiert, Upload scheitert an fehlendem App-Eintrag („Error Downloading App Information“). Erneut, sobald Calendula in FUER_NIELS_AM_ENDE als angelegt markiert ist (testflight.yml, app=Zyklus, ref claude/zyklus-lauf).
 3. BEGRUENDUNG.md nach neuen Fotos aktualisieren (Bilder mit Himmelblau).
