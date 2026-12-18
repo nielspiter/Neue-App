@@ -1,6 +1,6 @@
 # Margino – Vorstellung (Ordner Rotstift, Hausaufgaben-Hilfe)
 
-Stand 18.12.2026 · Testversion für TestFlight gebaut · Begründung je Bildschirm mit Alternativen: `BEGRUENDUNG.md` ·
+Stand 18.12.2026 · Testversion auf TestFlight (hochgeladen 18.12., Lauf 50271870311; erscheint dort nach 5–15 Min. Verarbeitung) · Begründung je Bildschirm mit Alternativen: `BEGRUENDUNG.md` ·
 Entscheidungsweg: `koordination/entscheidungen/hausaufgaben.md` (Zweig `claude/project-thread-cznay1`).
 
 ## Was die App kann
