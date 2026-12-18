@@ -544,8 +544,8 @@ Quelle: `entwuerfe/app-fotos-v9/blindtest.md`. Noch nicht neu fotografiert.
     gilt im Kern für allen Text.
   - Ein eigenes Bild statt des Listen-Symbols oben auf der Bezahlseite.
   - Beschriftung des Begrüßungsbilds („Periode“, „fruchtbar“, „heute“).
-- **Offen in der App:** Das App-Symbol (`icon_motif.py`, gerendert mit `scripts/make_icon.py`) zeigt die Periode noch in
-  Koralle #F2655A. Es braucht einen neuen Lauf mit Orange #E8731C. Die Blutungsstärke als Tropfen 1–3 im Eintragen-Blatt
+- **App-Symbol:** `icon_motif.py` zeigt die Periode jetzt in Ringelblumen-Orange #E8731C (neu erzeugt).
+- **Offen in der App:** Die Blutungsstärke als Tropfen 1–3 im Eintragen-Blatt
   ist noch nicht umgesetzt.
 
 ---
