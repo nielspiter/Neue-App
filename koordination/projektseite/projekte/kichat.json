@@ -1,18 +1,18 @@
 {
  "id": "kichat",
- "name": "KI-Chat (Klarilo, vorläufig)",
+ "name": "KI-Chat (Klarilo)",
  "bereich_id": "apps",
- "zustaendig": "Konto 2",
+ "zustaendig": "Konto 1",
  "leitbild": "ChatGPT (OpenAI): ca. 2,8–3,4 Mrd. $ App-Umsatz 2025, 4,8 ★ (ca. 10 Mio. Bewertungen weltweit)",
  "kurz": "KI-Helfer für Menschen ab 60: Frage sprechen oder Foto zeigen, kurze große vorgelesene Antwort, Betrugs-Check für verdächtige Nachrichten. Ohne Konto.",
- "aktualisiert": "2026-12-15T04:00",
- "von": "1 App-Programmierung › KI-Chat (Konto 2)",
+ "aktualisiert": "2026-12-18T09:55",
+ "von": "1 App-Programmierung › KI-Chat (Konto 1)",
  "ampel": "gelb",
- "fortschritt": 50,
- "stand": "Neues leichtes Design „Smaragd“ eingebaut (Projektstandard): weißer Grund, runder Sprech-Knopf, Betrugs-Check als feine Ampel-Leiste. Prüflauf läuft; Astra bewertet das Design (Runde 2). 45 Videos, Store-Texte 8 Sprachen und Datenschutzseite fertig.",
- "stand_datum": "2026-12-15",
- "naechstes": "Bau-Prüflauf auswerten und Fehler beheben, dann Testversion (TestFlight); Astra-Ergebnisse zu Aussehen, Name und Store-Texten einarbeiten.",
- "niels_muss": "",
+ "fortschritt": 85,
+ "stand": "Name Klarilo festgelegt, Design „Smaragd leicht“ fertig (Alternativen Orchidee/Pflaume umschaltbar). Begründung je Bildschirm und Vorstellung geschrieben. Prüflauf mit Bildschirmfotos und Upload zur Testversion (TestFlight) laufen.",
+ "stand_datum": "2026-12-18",
+ "naechstes": "Ergebnis Prüflauf und TestFlight-Upload prüfen; fehlt der App-Eintrag bei Apple, steht das in FUER_NIELS_AM_ENDE.md.",
+ "niels_muss": "Nur am Ende (gebündelt): App-Eintrag in App Store Connect anlegen, falls der Upload scheitert; Markenprüfung, Preise, Einreichen.",
  "aufgaben": [
   {
    "nr": 1,
@@ -126,9 +126,9 @@
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Zweitbewertung blind durch Unter-Agent; Astra-Entwürfe angefragt (anfrage.txt)",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Astra fällt aus (ENTSCHEIDUNGSWEG 7); Claude-Blindprüfung genügt",
    "link": "Apps/Nachgefragt (claude/kichat-leitbild)"
   },
   {
@@ -234,9 +234,9 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-18",
+   "ergebnis": "Upload angestoßen (Lauf 50254475336)",
    "link": ""
   },
   {
@@ -254,7 +254,7 @@
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
    "status": "in Arbeit",
    "datum": "2026-12-14",
-   "ergebnis": "Store-Texte 8 Sprachen (Apps/Nachgefragt/STORE.md), Astra liest gegen; Datenschutz-/Hilfeseite docs/nachgefragt/ (Name/E-Mail des Verantwortlichen fehlt noch); Bildschirmfotos nach grünem Bau",
+   "ergebnis": "Store-Texte 8 Sprachen fertig, Bildschirmfotos im Lauf",
    "link": ""
   },
   {
@@ -315,9 +315,9 @@
    "nr": 33,
    "phase": "Marke",
    "titel": "Internationaler Name + Markenidee + Logo (Claude + Astra, Nachtrag 19:40/19:50)",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "vorläufig „Klarilo“ (13 Namen geprüft), Symbol „Stempel“ (Slab-K, Lösungsgelb); Astra-Auftrag in der Warteschlange",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Klarilo, Logo v2 Sprechblase, Grundstil Smaragd leicht (von Claude entschieden, Alternativen in BEGRUENDUNG.md)",
    "link": "Apps/Nachgefragt/marke/NAMEN.md (claude/kichat-leitbild)"
   },
   {
@@ -346,6 +346,24 @@
    "datum": "",
    "ergebnis": "",
    "link": "docs/leitbild/videos/auftraege.md"
+  },
+  {
+   "nr": 37,
+   "phase": "Abschluss",
+   "titel": "Begründung je Bildschirm mit Alternativen (BEGRUENDUNG.md)",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "fertig",
+   "link": "Apps/Nachgefragt/BEGRUENDUNG.md (claude/kichat-leitbild)"
+  },
+  {
+   "nr": 38,
+   "phase": "Abschluss",
+   "titel": "Vorstellung der App (VORSTELLUNG.md)",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "fertig",
+   "link": "Apps/Nachgefragt/VORSTELLUNG.md (claude/kichat-leitbild)"
   }
  ],
  "meilensteine": [
@@ -356,18 +374,18 @@
   },
   {
    "titel": "Entwürfe + Abstimmung Claude/Astra",
-   "datum": "2026-12-16",
-   "schaetzung": true
+   "datum": "2026-12-18",
+   "status": "erledigt"
   },
   {
    "titel": "Erste Testversion (TestFlight)",
-   "datum": "2026-12-21",
+   "datum": "2026-12-18",
    "schaetzung": true
   },
   {
    "titel": "8 Sprachen + Store-Texte",
-   "datum": "2026-12-23",
-   "schaetzung": true
+   "datum": "2026-12-18",
+   "status": "erledigt"
   },
   {
    "titel": "Einreichen bei Apple (nach Ihrem Ja)",
@@ -391,6 +409,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-18",
+   "text": "Konto 1 übernimmt: Name Klarilo, Begründung + Vorstellung, TestFlight angestoßen."
+  },
   {
    "datum": "2026-12-14",
    "text": "Leitbild ChatGPT und Soll-Konzept fertig (Konto 2)."
@@ -453,5 +475,9 @@
   "apple_anmeldung": "ja",
   "icloud_abgleich": "nein (eigenes OpenAI-Konto)",
   "webversion": "ja (chatgpt.com)"
- }
+ },
+ "besitzer": "Konto 1",
+ "begruendung": "Apps/Nachgefragt/BEGRUENDUNG.md (claude/kichat-leitbild)",
+ "vorstellung": "Apps/Nachgefragt/VORSTELLUNG.md (claude/kichat-leitbild)",
+ "entscheidungsweg": "koordination/entscheidungen/kichat.md"
 }

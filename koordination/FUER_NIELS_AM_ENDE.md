@@ -82,3 +82,11 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Markenprüfung „Quedo“** (DPMA/EUIPO/USPTO Kl. 9/36), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Quedo gebaut.
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail des Anbieters eintragen (Platzhalter in `docs/monatsrest/privacy.html`, `support.html`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
+
+## kichat (Klarilo, Ordner Nachgefragt)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., nur falls der TestFlight-Upload mit „Error Downloading App Information“ scheitert):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Klarilo – Fragen einfach erklärt“ (falls vergeben „Klarilo: Helfer ab 60“), Sprache Deutsch, Bundle-ID `com.nielspiter.nachgefragt`, SKU `nachgefragt` → „Erstellen“. Danach lädt der Chat erneut hoch.
+- Abos anlegen – Empfehlung (gilt als Annahme): `nachgefragt.premium.monthly` 4,99 €, `nachgefragt.premium.yearly` 39,99 €, 3 Fragen täglich gratis, kein Wochenabo.
+- Markenprüfung „Klarilo“ (DPMA/EUIPO/USPTO Kl. 9/42), Domains – Empfehlung: vor der Einreichung; bis dahin wird mit Klarilo gebaut.
+- Datenschutz-/Hilfeseite: Name, Anschrift, E-Mail des Anbieters eintragen (Platzhalter in `docs/nachgefragt/*.html`).
+- Rechtlicher Blick auf KI-Antworten zu Gesundheit/Geld/Recht (die App verweist dort nur an Fachleute) – Empfehlung: einmal vor der Einreichung.
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung PL/NL/PT der Store-Texte empfohlen.
