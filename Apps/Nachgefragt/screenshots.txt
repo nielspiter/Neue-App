@@ -9,5 +9,7 @@
 5-meine-zettel -shotStage 2 -seedDemo YES -startTab notes
 6-profil -shotStage 2 -seedDemo YES -shotProfile YES
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+9-alt-orchidee -shotStage 2 -seedDemo YES -startTab ask -accentVariant orchidee
+9-alt-pflaume -shotStage 2 -seedDemo YES -startTab ask -accentVariant pflaume
 dark
 8-zettel-dunkel -shotStage 2 -seedDemo YES -shotNote question

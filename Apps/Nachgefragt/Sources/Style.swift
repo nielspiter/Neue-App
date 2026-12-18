@@ -20,14 +20,25 @@ enum Look {
     static let mute = dynamic(light: 0x4E5462, dark: 0xB9BDC7)
     /// Feine Linien und Rahmen.
     static let rule = dynamic(light: 0xE6E8EC, dark: 0x2A2C33)
-    /// Smaragd: Sprech-Knopf, Hauptknöpfe, Auswahl.
-    static let accent = dynamic(light: 0x0E7C53, dark: 0x5CCB98)
-    /// Schrift auf Smaragd.
-    static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x04170F)
-    /// Helle Smaragd-Tönung: Hinweis-Flächen, Schritt-Nummern, Filter-Auswahl.
-    static let highlight = dynamic(light: 0xE6F3EE, dark: 0x123326)
+    /// Akzent-Variante (Platz 1 „smaragd“; vorbereitete Alternativen aus entwuerfe/v2: „orchidee“ = Stil A, „pflaume“ = Stil C).
+    /// Umschalten ohne Neubau per Startargument `-accentVariant orchidee` (z. B. für Bildschirmfotos zum Vergleich).
+    static let accentVariant: String = UserDefaults.standard.string(forKey: "accentVariant") ?? "smaragd"
+    /// Je Variante: Akzent hell/dunkel, Schrift auf Akzent hell/dunkel, Tönung hell/dunkel, Schrift auf Tönung hell/dunkel.
+    private static let palette: [UInt32] = {
+        switch accentVariant {
+        case "orchidee": return [0xA4268F, 0xE07BCF, 0xFFFFFF, 0x1E0519, 0xF8E6F4, 0x3A1033, 0x7A1A6A, 0xF5D3EE]
+        case "pflaume": return [0x6E2A8C, 0xC39BE0, 0xFFFFFF, 0x160822, 0xF1E9F6, 0x2A1636, 0x531F6A, 0xE6D6F2]
+        default: return [0x0E7C53, 0x5CCB98, 0xFFFFFF, 0x04170F, 0xE6F3EE, 0x123326, 0x0A5C3D, 0xC5EEDB]
+        }
+    }()
+    /// Akzent (Smaragd): Sprech-Knopf, Hauptknöpfe, Auswahl.
+    static let accent = dynamic(light: palette[0], dark: palette[1])
+    /// Schrift auf dem Akzent.
+    static let onAccent = dynamic(light: palette[2], dark: palette[3])
+    /// Helle Tönung: Hinweis-Flächen, Schritt-Nummern, Filter-Auswahl.
+    static let highlight = dynamic(light: palette[4], dark: palette[5])
     /// Schrift auf der Tönung.
-    static let onHighlight = dynamic(light: 0x0A5C3D, dark: 0xC5EEDB)
+    static let onHighlight = dynamic(light: palette[6], dark: palette[7])
     /// Urteil „Vorsicht“, Warnungen, Löschen.
     static let caution = dynamic(light: 0xC5233B, dark: 0xFF7A8A)
     /// Urteil „Unklar“.
