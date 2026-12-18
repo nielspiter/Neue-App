@@ -2,6 +2,7 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+- 2026-12-18 13:15 Wien · TestFlight · App-Eintrag vorhanden, Lauf 50284901147: Upload erfolgreich, Build 256 · umgesetzt claude/paket-lauf
 - 2026-12-17 16:40 Wien · TestFlight ungefragt (ENTSCHEIDUNGSWEG Nr. 4) · Lauf 50087337101: Archiv gebaut, Upload abgelehnt (kein App-Eintrag) · Annahme: nein · Begründung je Bildschirm mit Alternativen in Apps/Paketlotse/BEGRUENDUNG.md, Vorstellung VORSTELLUNG.md · umgesetzt claude/paket-leitbild
 - 2026-12-17 01:25 Wien · **Annahme** (Astra-Guthaben erschöpft, SOLL.md 19:40 Nr. 4): Astra Runde 3 entfällt; Runde-2-Einigung „Leicht“ in Pakuno-Pink mit allen gebauten Punkten der Bau-Liste gilt als Platz 1. App-Symbol: Astras Empfehlung A „P-Marke“ ohne Briefmarken-Zähnung in Pink. Frage `paket-entwuerfe-v2` zur Kenntnis. · Chat „1 App-Programmierung › Paket-Verfolgung“
 - 2026-12-15 00:05 Wien · **Annahme/Einigung** (SOLL.md 19:40–22:00, DESIGN_STANDARD.md 23:25): Name **Pakuno** (Claude + Astra einig, frage-name-paket-1); Design nach Projektstandard „Leicht“: Weiß, Systemschrift, Akzent Pakuno-Pink #C41E6E; Briefmarke abgelöst (Entwürfe bleiben). Anzeigename Pakuno, Ordner bleibt Apps/Paketlotse. · Chat „1 App-Programmierung › Paket-Verfolgung“ (Konto 2)
