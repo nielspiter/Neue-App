@@ -12,7 +12,7 @@
   "stand": "Fertig bis kurz vor der Veröffentlichung: Bau und 62 Tests grün, WireGuard/IPSec/IKEv2, 8 Sprachen, Store-Texte, Bildschirmfotos, Begründung je Bildschirm mit Alternativen (BEGRUENDUNG.md) und Vorstellung (VORSTELLUNG.md). Apple-Kennungen mit VPN-Berechtigungen am 18.12. angelegt. TestFlight wartet nur noch auf den App-Eintrag in App Store Connect (Niels).",
   "stand_datum": "2026-12-18",
   "naechstes": "Sobald der App-Eintrag da ist: TestFlight-Lauf starten (testflight.yml, app=Heimtunnel, ref=claude/vpn-leitbild).",
-  "niels_muss": "App in App Store Connect anlegen: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Homevia: VPN nach Hause“ (falls vergeben „Homevia – VPN nach Hause“), Sprache Deutsch, Bundle-ID com.nielspiter.heimtunnel (steht jetzt in der Liste), SKU heimtunnel → „Erstellen“. Vor dem Einreichen: Apple 5.4 (VPN nur Organisation) klären.",
+  "niels_muss": "Apple-Eintrag (gesammelt in FUER_NIELS_AM_ENDE.md, Abschnitt „Apple-Einträge“): Homevia: VPN nach Hause · com.nielspiter.heimtunnel · heimtunnel · Deutsch. Vor dem Einreichen: Apple 5.4 (VPN nur Organisation) klären.",
   "aufgaben": [
     {
       "nr": 1,

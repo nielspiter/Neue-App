@@ -18,7 +18,8 @@
   "SKU: heimtunnel. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
  ],
  "prio": 2,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "docs/EINRICHTUNG.md Abschnitt 1d",
- "erstellt": "2026-12-18T09:35:00Z"
+ "erstellt": "2026-12-18T09:35:00Z",
+ "ergebnis": "Zurückgezogen nach Auftrag 18.12. 10:00 („Nie Niels fragen“): steht als Zeile in FUER_NIELS_AM_ENDE.md, Abschnitt „Apple-Einträge“."
 }
