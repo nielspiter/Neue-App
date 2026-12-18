@@ -124,7 +124,6 @@
 "old.item" = "Capture";
 "pass.away" = "À jeter";
 "pass.away.button" = "← À jeter";
-"pass.deleteAll" = "Supprimer la sélection";
 "pass.done.body" = "Supprime maintenant les photos marquées à jeter. iOS demandera confirmation.";
 "pass.done.nothing" = "Tout gardé. C’est bien aussi.";
 "pass.done.title" = "Mois terminé.";

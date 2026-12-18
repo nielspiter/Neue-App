@@ -11,10 +11,11 @@ struct SeriesTab: View {
             Group {
                 if store.hasAccess { SeriesListView() } else { AccessView() }
             }
+            .dockPadded()
             .navigationDestination(for: StartRoute.self) { route in
                 switch route {
-                case .area(let area): AreaScreen(area: area)
-                case .series(let id): SeriesDetailView(seriesID: id)
+                case .area(let area): AreaScreen(area: area).dockPadded()
+                case .series(let id): SeriesDetailView(seriesID: id).dockPadded()
                 }
             }
             .onAppear {
@@ -233,7 +234,7 @@ struct SeriesDetailView: View {
             Text(title).textRole(.note).foregroundStyle(LStyle.fg).frame(width: 96, alignment: .leading)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    LengthBar(fraction: value, color: LStyle.fg, height: 8)
+                    LengthBar(fraction: value, color: LStyle.ac, height: 8)
                     if let average {
                         Rectangle().fill(LStyle.mute).frame(width: 2, height: 14)
                             .offset(x: geo.size.width * min(1, max(0, average)) - 1)

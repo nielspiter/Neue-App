@@ -27,12 +27,13 @@ struct StartView: View {
                     ScrollView { ScanningCard().padding(LStyle.gutter).padding(.top, 40) }
                 }
             }
+            .dockPadded()
             .lichtBackground()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: StartRoute.self) { route in
                 switch route {
-                case .area(let area): AreaScreen(area: area)
-                case .series(let id): SeriesDetailView(seriesID: id)
+                case .area(let area): AreaScreen(area: area).dockPadded()
+                case .series(let id): SeriesDetailView(seriesID: id).dockPadded()
                 }
             }
             .onAppear {

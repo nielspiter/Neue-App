@@ -11,16 +11,16 @@ struct RootView: View {
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "start", title: T("tab.start"), systemImage: "ruler") {
-                    StartView(onPass: { showPass = true })
+                ShellTab(id: "start", title: T("tab.start"), systemImage: "chart.bar") {
+                    StartView(onPass: { showPass = true }).dockMeasured()
                 },
                 ShellTab(id: "expired", title: T("tab.expired"), systemImage: "doc.text") {
-                    NavigationStack { gated { ExpiredView() } }
+                    NavigationStack { gated { ExpiredView() }.dockPadded() }.dockMeasured()
                 },
                 ShellTab(id: "series", title: T("tab.series"), systemImage: "square.stack") {
-                    SeriesTab()
+                    SeriesTab().dockMeasured()
                 },
-                ShellTab(id: "me", title: T("tab.me"), systemImage: "circle") {
+                ShellTab(id: "me", title: T("tab.me"), systemImage: "person.crop.circle") {
                     MeView()
                 }
             ],

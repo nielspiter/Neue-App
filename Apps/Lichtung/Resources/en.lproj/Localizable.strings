@@ -124,7 +124,6 @@
 "old.item" = "Screenshot";
 "pass.away" = "Away";
 "pass.away.button" = "← Away";
-"pass.deleteAll" = "Delete selection";
 "pass.done.body" = "Delete the photos you marked for removal. iOS will ask you to confirm.";
 "pass.done.nothing" = "Kept everything. Fine too.";
 "pass.done.title" = "Month done.";

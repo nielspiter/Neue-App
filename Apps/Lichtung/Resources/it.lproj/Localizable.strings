@@ -124,7 +124,6 @@
 "old.item" = "Screenshot";
 "pass.away" = "Via";
 "pass.away.button" = "← Via";
-"pass.deleteAll" = "Elimina selezione";
 "pass.done.body" = "Ora elimina le foto segnate da togliere. iOS chiederà conferma.";
 "pass.done.nothing" = "Tenuto tutto. Va bene lo stesso.";
 "pass.done.title" = "Mese finito.";

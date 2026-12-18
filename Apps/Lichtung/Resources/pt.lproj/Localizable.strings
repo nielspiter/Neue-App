@@ -124,7 +124,6 @@
 "old.item" = "Captura";
 "pass.away" = "Fora";
 "pass.away.button" = "← Fora";
-"pass.deleteAll" = "Apagar seleção";
 "pass.done.body" = "Apaga agora as fotos marcadas para remover. O iOS pede confirmação.";
 "pass.done.nothing" = "Tudo mantido. Também está bem.";
 "pass.done.title" = "Mês feito.";

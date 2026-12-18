@@ -170,10 +170,11 @@ struct PassView: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("pass.stack", trashItems.count, Fmt.bytes(bytes))).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
+                        .lineLimit(1).minimumScaleFactor(0.8)
                     Text(T("pass.marked")).textRole(.note).foregroundStyle(LStyle.mute)
                 }
                 Spacer(minLength: 8)
-                Button(T("pass.deleteAll")) {
+                Button(T("action.delete")) {
                     busy = true
                     Task {
                         let ok = await deleteItems(trashItems, area: nil, store: store, core: core)

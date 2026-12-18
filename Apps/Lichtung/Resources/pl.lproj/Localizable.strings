@@ -124,7 +124,6 @@
 "old.item" = "Zrzut";
 "pass.away" = "Do usunięcia";
 "pass.away.button" = "← Do usunięcia";
-"pass.deleteAll" = "Usuń zaznaczone";
 "pass.done.body" = "Usuń zdjęcia zaznaczone do usunięcia. iOS poprosi o potwierdzenie.";
 "pass.done.nothing" = "Wszystko zachowane. Też dobrze.";
 "pass.done.title" = "Miesiąc gotowy.";

@@ -124,7 +124,6 @@
 "old.item" = "Screenshot";
 "pass.away" = "Weg";
 "pass.away.button" = "← Weg";
-"pass.deleteAll" = "Selectie verwijderen";
 "pass.done.body" = "Verwijder nu de foto’s die je als weg hebt gemarkeerd. iOS vraagt om bevestiging.";
 "pass.done.nothing" = "Alles gehouden. Ook goed.";
 "pass.done.title" = "Maand klaar.";

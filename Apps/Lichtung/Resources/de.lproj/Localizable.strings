@@ -124,7 +124,6 @@
 "old.item" = "Screenshot";
 "pass.away" = "Weg";
 "pass.away.button" = "← Weg";
-"pass.deleteAll" = "Weg-Stapel löschen";
 "pass.done.body" = "Jetzt die vorgemerkten Bilder löschen. iOS fragt noch einmal.";
 "pass.done.nothing" = "Alles behalten. Auch gut.";
 "pass.done.title" = "Monat durch.";

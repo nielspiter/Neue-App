@@ -87,7 +87,7 @@ struct VideosView: View {
                         Text(Fmt.bytes(video.bytes)).lFont(.mono(12, .bold)).foregroundStyle(LStyle.fg)
                     }
                     Text(VideoText.detail(video)).textRole(.note).foregroundStyle(LStyle.mute)
-                    LengthBar(fraction: Double(video.bytes) / Double(maxBytes), color: on ? LStyle.ac : LStyle.fg, height: 5)
+                    LengthBar(fraction: Double(video.bytes) / Double(maxBytes), color: on ? LStyle.ac : LStyle.mute.opacity(0.45), height: 5)
                 }
             }
             .padding(.vertical, 8)
