@@ -119,10 +119,16 @@ struct ProbestreifenView: View {
             ForEach(0..<proben.count, id: \.self) { i in
                 Button { gewaehlt = i } label: {
                     VStack(spacing: 4) {
-                        Image(uiImage: proben[i])
-                            .resizable()
-                            .scaledToFill()
+                        // Fester Rahmen, Bild darin: sonst gibt scaledToFill seine volle Breite an die Zeile weiter
+                        // und schiebt das ganze Blatt über den Bildschirmrand (Bildschirmfoto 18.12.).
+                        Color.clear
                             .frame(maxWidth: .infinity, minHeight: 60, maxHeight: 60)
+                            .overlay {
+                                Image(uiImage: proben[i])
+                                    .resizable()
+                                    .scaledToFill()
+                            }
+                            .clipped()
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
                                 .stroke(i == gewaehlt ? Farbe.cyan : Farbe.linie, lineWidth: i == gewaehlt ? 2.5 : 1))

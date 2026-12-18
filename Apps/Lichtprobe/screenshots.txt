@@ -6,7 +6,7 @@
 5-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES
 6-serie -shotStage 2 -seedDemo YES -startTab serien -core.devUnlock YES
 6b-serie-gesperrt -shotStage 2 -startTab serien
-7-archiv -shotStage 2 -startTab archiv
+7-archiv -shotStage 2 -seedDemo YES -startTab archiv
 8-profil -shotStage 2 -startTab profil
 9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 10-befund-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

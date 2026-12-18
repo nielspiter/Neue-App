@@ -68,7 +68,7 @@ struct SerieView: View {
             .sheet(item: $ansicht) { bild in
                 SerienBildAnsicht(bild: bild)
             }
-            .onAppear(perform: beispielSerie)
+            .task { await beispielSerie() }
         }
     }
 
@@ -160,10 +160,12 @@ struct SerieView: View {
     }
 
     /// Nur für Bildschirmfotos (`-seedDemo YES -startTab serien`): zwölf Abwandlungen des Beispielbildes.
-    private func beispielSerie() {
+    /// Bild für Bild mit Pause dazwischen: alles auf einmal hielt den Bildschirm leer (Bildschirmfoto dunkel, 18.12.).
+    private func beispielSerie() async {
         guard UserDefaults.standard.bool(forKey: "seedDemo"), bilder.isEmpty, core.purchases.hasAccess else { return }
         let basis = Bildwerk.verkleinert(Bildwerk.beispiel(), kante: 600)
         for i in 0..<12 {
+            try? await Task.sleep(for: .milliseconds(40))
             var abwandlung = Korrektur()
             abwandlung.belichtung = [-1.2, 0, -0.6, 0.9, 0, -0.3][i % 6]
             abwandlung.waerme = i % 4 == 0 ? -900 : 0
