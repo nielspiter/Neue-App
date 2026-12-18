@@ -2,6 +2,16 @@
 
 Nur anhängen. Hier stehen neue Regeln des Inhabers, Kern-Änderungen, die Apps betreffen, und Rückgaben aus der Prüfung. Regeln: `docs/UEBERGABE.md`.
 
+## 2026-12-18 | ALLE | AUFTRAG an Zugang 2: volle Auslastung, Ergänzung statt Doppelarbeit (Inhaber Niels)
+Niels: „Sorge, dass Zugang 2 ausgelastet wird und dass die Dinge, die da gearbeitet werden, sinnvoll zusammenfließen mit Zugang 1.“
+Lage: Zugang 1 hat für jede der 43 Apps einen Besitzer-Chat („1 App-Programmierung › <App>“), der die App am Stück bis TestFlight baut (koordination/ENTSCHEIDUNGSWEG.md, auftraege.md 18.12.). Zugang 2 arbeitet **ergänzend**, nie am selben Zweig wie der Besitzer:
+
+**A · Alternativen-Werkstatt (Hauptaufgabe, alle Apps, Stau zuerst: zuerst Apps mit dem höchsten Stand):** je App die Varianten und Untervarianten je wichtigem Bildschirm (Anordnung, Akzentfarbe, Dichte, Kachel/Liste, Diagrammart) als Bilder nach koordination/DESIGN_STANDARD.md, dazu Entwurf der BEGRUENDUNG.md je Bildschirm (warum Platz 1, wann wäre eine Alternative besser). Zweig: `claude/<id>-z2-alternativen` (von hebc7k), Ablage `Apps/<Name>/entwuerfe/z2/` und `Apps/<Name>/BEGRUENDUNG-entwurf-z2.md`. Fertig melden: eine Zeile in `koordination/zugang2-beitraege.md` (`<id> · Zweig · was · Datum`).
+**B · Unabhängige Prüfung jeder neuen TestFlight-Fassung:** Blindprüfung Design („leicht/modern?“, „menschlich oder KI?“), Texte in allen 8 Sprachen, Apple-Regeln 4.3/Datenschutz. Befunde als `koordination/pruefung-z2/<id>.md` (neueste oben, konkret: Bildschirm, Problem, Vorschlag).
+**C · Apotheke, Baukasten, Milchglas (Repo apotheken-gehirn):** freie Pakete wie bisher mit „genommen von Zugang 2“.
+Zusammenfluss: Die Besitzer-Chats von Zugang 1 lesen bei jeder Teilaufgabe `koordination/zugang2-beitraege.md` und `koordination/pruefung-z2/<id>.md`, übernehmen Passendes in ihren Zweig und vermerken es im Entscheidungsweg.
+Regeln für Zugang 2 genauso: Durchlauf statt Runden (Teilaufgabe fertig → sofort die nächste), keine Zwischenmeldungen an Niels, offene Fragen mit der Empfehlung beantworten, **keine Funktionen, die beim Inhaber ein Erlauben-Fenster öffnen** (create_trigger, send_message, send_later, add_repo, create_session, ArtifactData, Workflow, get_environment; keine Dateien außerhalb des Projekts lesen). Lebenszeichen weiter in koordination/lebenszeichen/zugang-2.md.
+
 ## 6.12.2026 14:58 UTC, Zugang 1: Selbstprüfung (Wunsch von Niels)
 - Hauptchat „App bauen“: seit 14:27 UTC frisch, ca. 117.000 von 500.000; automatische Zusammenfassung ab 384.000. Der Vorgänger (2:51–14:20 UTC) las bei jedem Wecker den ganzen Verlauf neu (insgesamt 31,8 Mio. aus dem Zwischenspeicher). Modell dort Fable 5.2 statt Opus.
 - Stränge: 34 nicht abgeschlossen, nur 3 arbeiten (GainPlate, Wiederwert, Dauerbetrieb/Koordinations-Runde); dazu neu „Apps · Alle · Steuerung“. Alte Stränge kosten nur, wenn geplante Aufgaben sie wecken.

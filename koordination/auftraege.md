@@ -1,4 +1,7 @@
 # Aufträge der Steuerung an alle Chats (beide Konten)
+## 2026-12-18 Zusammenfluss mit Zugang 2
+Zugang 2 arbeitet ergänzend (docs/abstimmung/an-zweiten-zugang.md 18.12.): Alternativen-Werkstatt und Prüfung jeder TestFlight-Fassung. **Besitzer-Chats lesen bei jeder Teilaufgabe** koordination/zugang2-beitraege.md und koordination/pruefung-z2/<id>.md, übernehmen Passendes und vermerken es im Entscheidungsweg.
+
 ## 2026-12-18 09:30 Wien · ALLE Chats · Zusatzwerkzeuge (Technik-Chat, Auftrag des Inhabers)
 Lies koordination/werkzeuge/EINFUEHRUNG.md (Prüfung: PRUEFUNG.md). Kurz: (1) Skills `design-taste-frontend` (Design, Vorrang ZUSATZ_PROJEKT.md) und `verification-before-completion` liegen in .claude/skills auf cznay1 und hebc7k; Besitzer bestehender App-Zweige holen genau diese zwei Ordner einmal herüber (Befehl in EINFUEHRUNG.md). (2) Jeder Auftrag an Unter-Agenten endet mit „Bericht knapp: nur Befunde, Pfade, Zahlen, Namen. Keine Einleitung, keine Zusammenfassung am Ende, keine Höflichkeit.“ (3) Verboten: Ruflo/claude-flow, claude-mem, Caveman-CLI, Superpowers-Plugin, `npx skills`, fremde Hooks/MCP-Server. (4) qa/frei_llm.py ist derzeit gesperrt (Netz + Schlüssel fehlen, siehe FUER_NIELS_AM_ENDE.md) – nicht darauf warten.
 ## 2026-12-18 Inhaber: DURCHLAUF STATT RUNDEN (gilt für alle Chats, sofort)
