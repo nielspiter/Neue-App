@@ -145,3 +145,10 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Muttersprachler-Prüfung der Store-Texte und des Startpakets PT/NL/PL empfohlen (`Apps/Wortfang/docs/store-texte.md`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 
+## fuehrerschein (Etavo, Ordner Vorfahrt)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Etavo: Führerschein Theorie“ (falls vergeben „Etavo – Theorie Klasse B“), Sprache Deutsch, Bundle-ID `com.nielspiter.vorfahrt`, SKU `etavo` → „Erstellen“. Danach lädt der Chat die Testversion sofort hoch (Frage `fuehrerschein-appstore-eintrag`).
+- **Einmalkauf anlegen** – Empfehlung (gilt als Annahme): „Bis zur Prüfung“ 9,99 € einmalig, kein Abo. Gratis: 15 Fragen und 1 Übungsprüfung am Tag, alle Schilder, 3 Schild-Fotos.
+- **Lizenz amtlicher Fragenkatalog** (TÜV|DEKRA arge tp 21, Vertrag + Geld) – Empfehlung: erst nach den ersten Nutzern entscheiden; bis dahin 251 eigene Übungsfragen, nie „amtlich“ genannt.
+- **Markenprüfung „Etavo“** (DPMA/EUIPO, Kl. 9/41), Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Etavo gebaut.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/vorfahrt/privacy.html`, `support.html` auf claude/fuehrerschein-leitbild).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
