@@ -281,7 +281,8 @@ struct EntryView: View {
 
     /// Blutungsstärke als Stufen: Schmierblutung 1 Tropfen bis stark 4 Tropfen, in einer Reihe, Wort darunter
     /// (Blindtest v10: vorher fünf gleiche Text-Felder). Passt die Reihe nicht (lange Wörter, große Schrift), stehen die
-    /// Stufen als Felder mit Tropfen nebeneinander und brechen um. „keine Blutung“ als Textknopf darunter (Blindtest v11).
+    /// Stufen als Felder mit Tropfen nebeneinander und brechen um. „keine Blutung“ als zurückhaltende Kapsel darunter am
+    /// Gruppenende (Blindtest v12, `NoneChip`).
     private var flowRow: some View {
         section(T("group.flow"), systemImage: "drop") {
             ViewThatFits(in: .horizontal) {
@@ -363,19 +364,20 @@ struct EntryView: View {
                     .foregroundStyle(Palette.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            // „nein“ als letzte, zurückhaltende Kapsel in derselben Reihe (Blindtest v12: gleiche Form wie die Felder,
+            // gestrichelter Rand, Nebentext-Grau); eigenes „nein“-Merkmal (z. B. „kein Ausfluss“) ebenso.
             FlowRows(spacing: 10) {
                 ForEach(g.symptoms.filter { $0 != g.noneSymptom }) { s in
                     chip(s, tone: tone(g))
                 }
-            }
-            // „nein“ als Textknopf am Ende der Gruppe; eigenes „nein“-Merkmal (z. B. „kein Ausfluss“) ebenso.
-            if let none = g.noneSymptom {
-                NoneTextButton(title: none.title, isOn: draft.symptoms.contains(none), tone: tone(g)) {
-                    draft.toggle(none)
-                    Haptics.tick()
+                if let none = g.noneSymptom {
+                    NoneChip(title: none.title, isOn: draft.symptoms.contains(none), tone: tone(g)) {
+                        draft.toggle(none)
+                        Haptics.tick()
+                    }
+                } else {
+                    noButton(.group(g), title: T("entry.no.group"), tone: tone(g))
                 }
-            } else {
-                noButton(.group(g), title: T("entry.no.group"), tone: tone(g))
             }
         }
         .accessibilityValue(answerText(draft.answer(.group(g))))
@@ -400,9 +402,9 @@ struct EntryView: View {
         }
     }
 
-    /// „nein“ einer Frage („keine Blutung“, „nichts davon“) als Textknopf am Ende der Gruppe.
+    /// „nein“ einer Frage („keine Blutung“, „nichts davon“) als zurückhaltende Kapsel am Ende der Gruppe.
     private func noButton(_ q: EntryQuestion, title: String, tone: GroupTone) -> some View {
-        NoneTextButton(title: title, isOn: draft.declined.contains(q), tone: tone) {
+        NoneChip(title: title, isOn: draft.declined.contains(q), tone: tone) {
             draft.toggleNo(q)
             Haptics.tick()
         }
@@ -451,7 +453,8 @@ struct EntryView: View {
         }
     }
 
-    /// „Speichern“ oben rechts: mit Angaben orange gefüllt mit Zahl („Speichern (2)“, weiß auf Orange 5,1:1), ohne Angaben
+    /// „Speichern“ oben rechts: mit Angaben orange gefüllt mit Zahl („Speichern (2)“, dunkle Schrift auf hellem Orange
+    /// #F39320 8,1:1, dunkel 8,4:1; Blindtest v12), ohne Angaben
     /// weiß mit feinem Rand und Nebentext-Grau (4,8:1 auf Weiß, dunkel 6,2:1). Bleibt bedienbar und tut ohne Angaben nichts
     /// (VoiceOver-Hinweis: erst etwas auswählen), weil das System-Grau deaktivierter Knöpfe kaum lesbar ist (Blindtest v7, v10).
     private var saveButton: some View {

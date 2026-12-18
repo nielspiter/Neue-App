@@ -74,6 +74,8 @@ blind geprüft**. Die Prüfung nach Abschnitt 4 des Standards ist damit **noch n
 ### A3 Grundstil und Farbe
 ![Heute hell](entwuerfe/app-fotos-v5/Zyklus-3-heute.jpg) ![Heute dunkel](entwuerfe/app-fotos-v5/Zyklus-9-heute-dunkel.jpg)
 
+- **Geändert 19.12. (Blindtest v12):** Orange gelblicher (Fläche #E27900, App-Knöpfe #F39320 mit dunkler Schrift,
+  Kern-Akzent #B35C00). Begründung unten im Abschnitt „Korrekturen nach Blindtest v12“.
 - **Geändert 18.12. (Blindtest v9):** Koralle ist durch Ringelblumen-Orange #E8731C ersetzt (eine Markenfarbe für Handlungen
   und Periode). Begründung und Kontraste unten im Abschnitt „Korrekturen nach Blindtest v9“. Der folgende Text beschreibt
   die frühere Wahl.
@@ -706,6 +708,62 @@ Quelle: `entwuerfe/app-fotos-v11/blindtest.md`. Noch nicht neu fotografiert, Swi
   Menüleiste `classic` ohne Mittelknopf (v10); Farben Ringelblumen-Orange/Himmelblau (v9); heute bei Tag ÷ Länge auf dem
   Bogen (v7, siehe Alternative b oben); Kalender-Heute-Kreis in Tinte (eigene Form, die Akzentfarbe ist Handlungen
   vorbehalten); Kalenderkopf und Verlauf-Farben (nicht beauftragt).
+
+### Korrekturen nach Blindtest v12 (19.12.)
+
+Quelle: `entwuerfe/app-fotos-v12/blindtest.md`. Noch nicht neu fotografiert, Swift nur in der CI übersetzt.
+
+- **Orange: Ringelblume statt Rost.**
+  - **Gewählt:** Knopf-Fläche der App (`Palette.action`) hell und dunkel #F39320 (Farbton 33° statt 22–26°) mit dunkler
+    Schrift `onAction` (hell #111114 8,1 : 1, dunkel #0B0B0F 8,4 : 1). Fläche `marigold` (Periode, Bogen, Streifen,
+    Punkte, Ränder, Blüte) hell #E27900 statt #E8731C (32° statt 26°, auf Weiß weiter 3,0 : 1), dunkel #F39320
+    (auf Karte 7,7 : 1). Text-Orange `marigoldText` hell #9D4F00 (Weiß 5,9 : 1, Grund 5,5 : 1, Tönung #FEF1E0 5,3 : 1),
+    dunkel #F7A94A (Karte 9,1 : 1, Grund 10,0 : 1, Tönung #3B2912 7,1 : 1). Gewählte Felder #FCE1BE mit #874400
+    (5,8 : 1), dunkel #50340F mit #F7A94A (5,8 : 1). Alle Werte in `Palette` (`Sources/Recipe.swift`), Test
+    `testMarigoldContrastsAfterBlindtestV12`. App-Symbol (`icon_motif.py`, auch `marke/calendula-icon*.png`),
+    Begrüßungsbild (`bild/begruessung.py`, hell und dunkel) und `AccentColor` neu erzeugt bzw. angepasst.
+  - **Kern geprüft (nur gelesen):** Der Kern erzwingt kein Weiß, er nimmt überall `theme.onAccent` (Weiter auf der
+    Begrüßung, Gratis testen, Tarifwahl). Er schreibt aber mit `theme.accent` auch **Text auf Weiß** („7 Tage gratis“
+    in der Tarif-Zeile der Bezahlseite (`PlanRow`), Haken und Symbole; dazu „Fertig“/Links über `tint`). Ein helles Orange hätte dort nur 2,3 : 1. Deshalb bekommt der Kern einen eigenen Akzent `coreAccent`: hell
+    tiefes Amber #B35C00 (31°, weiße Knopfschrift 4,7 : 1, als Text auf Weiß 4,7 : 1), dunkel #F39320 mit dunkler Schrift
+    (8,4 : 1; Leuchtdichte 0,40, der Kern hellt erst unter 0,26 auf). Heller werden nur die App-eigenen Flächen.
+  - **Alternativen:** (a) Ein Orange für alles, hell mit dunkler Schrift: Kern-Texte in Akzentfarbe fielen auf 2,3 : 1 –
+    nicht zulässig. (b) Ein Mittelton, der mit Weiß und mit Schwarz je 4,5 : 1 hat (Leuchtdichte 0,175–0,183): geht
+    rechnerisch knapp, ist aber wieder ein dunkles Braunorange, also genau der Befund. (c) `marigold` hell auch #F39320:
+    noch gelber, aber Periode und Bogen hätten auf Weiß nur 2,3 : 1 statt 3,0 : 1 (Grafik-Mindestwert).
+  - **Risiko (ehrlich):** Hell gibt es zwei Knopf-Töne: Kern-Knöpfe (Begrüßung, Fragebogen, Bezahlseite) Amber mit
+    weißer Schrift, App-Knöpfe (Speichern, Periode eintragen) helles Orange mit dunkler Schrift. Beide liegen im selben
+    Farbton (31° bzw. 33°); der nächste Blindtest soll prüfen, ob das als eine Marke gelesen wird. Ganz lösbar nur im
+    Kern (getrennte Farbe für Akzent-Text und Akzent-Fläche).
+- **„+ Eintragen“ leichter** (`PillButtonStyle(kind: .tinted)`): helle Orange-Tönung #FEF1E0 (dunkel #3B2912), Rand
+  `marigold` 1,5 pt, Schrift `marigoldText` halbfett (5,3 : 1 bzw. 7,1 : 1), 50 statt 56 pt hoch (≥ 44 pt). Auf Heute
+  und im Kalender. Bogen bzw. Raster bleiben das Schwerste; die Hauptaktion ist am Plus, an Rand und Farbe erkennbar.
+  **Alternative:** schmaler Knopf (nur so breit wie der Text): wirkt wie eine Nebenaktion und ist auf großer Schrift
+  schwerer zu treffen; nicht gewählt.
+- **Kalender:** Legende direkt unter dem Raster (12 pt Abstand), danach der Knopf, dann die Tageskarte.
+- **Eintragen:** „keine Blutung“, „nichts davon“, „kein Ausfluss“ als echte Kapsel in gleicher Form und Höhe wie die
+  Felder (`NoneChip`), am Ende der Reihe bzw. Gruppe; zurückhaltend durch gestrichelten Rand und Nebentext-Grau (4,8 : 1,
+  dunkel 6,2 : 1). Gewählt wie jedes Feld (getönt, Rand 2 pt, Haken). Der Kreis-Textknopf aus v11 ist weg.
+  **Bewusst gegenüber v11:** Dort wurde die Kapsel zwischen den Merkmalen abgelöst, weil sie wie ein Merkmal aussah.
+  Jetzt steht sie immer zuletzt und ist durch den gestrichelten Rand als „nein“ unterscheidbar.
+- **Ich:** Abschnitt „Längen“ statt „Zyklus“ (der Umschalter „Zyklus“ darüber bleibt; „Zyklus verfolgen“ bricht in
+  den zwei gleich breiten Feldern um, v7). Geprüft: Die Zeilen „Zyklus: 29 Tage“ / „Periode: 5 Tage“ sind nur bedienbar,
+  wenn der Wert selbst gesetzt ist – dann stehen [−][+] daneben. Berechnete Zeilen sind Anzeige, deshalb kein Pfeil.
+  Stattdessen sagt der Fußtext, wenn beide berechnet sind, nur noch „Aus deinen Einträgen berechnet, mit jedem Zyklus
+  genauer.“ (neu `me.calc.note.all`); „sonst gilt deine Angabe“ steht nur noch, wenn eine Zeile [−][+] hat.
+- **Verlauf:** Über der ersten Zeile steht klein „Ø 29“ genau über der Ø-Linie (gerundet aus 28,8), mit kurzem Strich
+  zur Linie; am Rand nach innen geschoben (`CycleAverageRow`, `CycleBar.labelCenter`, Test
+  `testCycleAverageLabelStaysOverLineAndInside`). Im Canvas gezeichnet, ohne Messen über Präferenzen.
+- **Heute-Bogen:** Alle Beschriftungen in `Typo.note`, gleiches Gewicht; „heute“ nicht mehr halbfett. Farbe nur als
+  Bedeutung: Tinte = heute, Orange = Periode, Blau = fruchtbar, Grau = nächste Periode und Eisprung.
+- **Bewusst nicht geändert:** Himmelblau für fruchtbare Tage (Blindtest v12 Maßnahme 1 schlug einen eigenen Ton vor;
+  das Blau kam am 18.12. statt Türkis, um Flo auszuweichen – ein erneuter Wechsel wäre Hin und Her ohne neuen Befund
+  außer der Clue-Nähe, und Form und Bogen unterscheiden sich von Clue). Verlauf-Achse ab 20 (v7). Menüleiste `classic`
+  ohne Mittelknopf (v10). Blüten-Mitte `bloomCore` (Tiefbraun ist die echte Farbe der Blütenmitte, 3,0 : 1 zu den
+  Blättern).
+- **Offen, nur im Kern lösbar (wie v9–v11):** Serifen-Titel auf Begrüßung und Bezahlseite, Ringelblume statt `leaf` auf
+  der Bezahlseite, Leerraum auf der Begrüßung, weiche Kante über der Fußfläche der Bezahlseite; neu: getrennte Kern-Farbe
+  für Akzent-Text und Akzent-Fläche (dann auch die Kern-Knöpfe hell mit dunkler Schrift).
 
 ---
 

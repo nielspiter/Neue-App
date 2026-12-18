@@ -181,7 +181,7 @@
 "csv.temp" = "Temperatura °C";
 "csv.note" = "Nota";
 "me.goal" = "O meu objetivo";
-"me.cycle" = "Ciclo";
+"me.lengths" = "Durações";
 "me.showFertile" = "Mostrar dias férteis";
 "me.reminders" = "Lembretes";
 "me.reminders.footer" = "Os lembretes funcionam só neste iPhone.";
@@ -287,6 +287,7 @@
 "me.calc.periods" = "calculado a partir de %d menstruações";
 "me.calc.own" = "definido por ti";
 "me.calc.note" = "Calculado a partir dos teus registos; caso contrário, vale a tua indicação.";
+"me.calc.note.all" = "Calculado a partir dos teus registos, mais preciso a cada ciclo.";
 "me.less" = "Menos";
 "me.more" = "Mais";
 "me.display" = "Apresentação";

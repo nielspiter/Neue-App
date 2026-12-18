@@ -179,6 +179,14 @@ struct CycleBar: Equatable, Identifiable, Sendable {
         return inset + max(0, width - 2 * inset) * f
     }
 
+    /// Waagrechte Mitte der Beschriftung „Ø 29“ über der Ø-Linie (Blindtest v12: der Strich war unbeschriftet): genau
+    /// über der Linie, aber nur so weit an den Rand, dass die Beschriftung (Breite `labelWidth`) ganz in der Zeile bleibt.
+    static func labelCenter(_ x: Double, labelWidth: Double, width: Double) -> Double {
+        let half = labelWidth / 2
+        guard width > labelWidth else { return width / 2 }
+        return min(max(x, half), width - half)
+    }
+
     /// Aus den Zeilen des Verlaufs (neueste zuerst), laufender Zyklus mit den Tagen bis `today`.
     static func make(rows: [CycleReport.Row], today: Date) -> [CycleBar] {
         rows.map { row in

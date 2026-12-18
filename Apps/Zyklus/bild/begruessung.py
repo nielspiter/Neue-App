@@ -89,8 +89,9 @@ def draw(bg, track, today, period, fertile, ovul, petal, core):
     flower(d, cx, cy - r * 0.40, r * 0.36, petal=hexrgb(petal), core=hexrgb(core))
     return im.resize((W, H), Image.LANCZOS)
 
-draw("FFFFFF", "E6E7EB", "111114", "E8731C", "3B8FE8", "1D5FAF", "E8731C", "7A3608").save(os.path.join(OUT, "begruessung.png"))
-draw("1C1C1E", "3A3C45", "F4F4F6", "F07F2A", "5AA8F5", "8CC4FA", "F07F2A", "8E4410").save(os.path.join(OUT, "begruessung-dunkel.png"))
+# Orange seit Blindtest v12 gelblicher: hell #E27900, dunkel #F39320 (Palette.marigold).
+draw("FFFFFF", "E6E7EB", "111114", "E27900", "3B8FE8", "1D5FAF", "E27900", "7A3608").save(os.path.join(OUT, "begruessung.png"))
+draw("1C1C1E", "3A3C45", "F4F4F6", "F39320", "5AA8F5", "8CC4FA", "F39320", "8E4410").save(os.path.join(OUT, "begruessung-dunkel.png"))
 json.dump({"images": [
     {"filename": "begruessung.png", "idiom": "universal"},
     {"filename": "begruessung-dunkel.png", "idiom": "universal", "appearances": [{"appearance": "luminosity", "value": "dark"}]}],

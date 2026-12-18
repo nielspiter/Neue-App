@@ -318,7 +318,7 @@ struct LineButtonLabel: View {
 /// Farbton einer Gruppe im Eintragen-Blatt. Gewählte Auswahlfelder sind getönt (deutliche helle Fläche, farbiger Rand
 /// 2 pt, dunkle farbige Schrift halbfett), nicht voll gefüllt: Blindtest v10 – voll gefülltes Orange sah aus wie ein
 /// Aktionsknopf („Mein Ziel“). Blindtest v11: die blasse Tönung #FDF0E4 (1,1:1 zu Weiß) war kaum von ungewählt zu
-/// unterscheiden, jetzt #FADCC2 bzw. #D6E7FB. Die Gruppen-Symbole sind alle gleich (Tinte, `LineIcon`, Blindtest v9).
+/// unterscheiden, jetzt #FCE1BE (v12 gelblicher, vorher #FADCC2) bzw. #D6E7FB. Die Gruppen-Symbole sind alle gleich (Tinte, `LineIcon`, Blindtest v9).
 /// Nur zwei Töne: Ringelblumen-Orange, Himmelblau für Fruchtbares.
 enum GroupTone {
     case marigold, teal, neutral
@@ -331,7 +331,7 @@ enum GroupTone {
         }
     }
 
-    /// Schrift auf `tint` (Orange hell 5,9:1, dunkel 5,5:1; Himmelblau hell 5,0:1, dunkel 6,3:1, siehe `Palette`).
+    /// Schrift auf `tint` (Orange hell 5,8:1, dunkel 5,8:1; Himmelblau hell 5,0:1, dunkel 6,3:1, siehe `Palette`).
     var text: Color {
         switch self {
         case .marigold, .neutral: return Palette.marigoldSelectText
@@ -404,11 +404,12 @@ struct ChoiceChip: View {
     }
 }
 
-/// „nein“ einer Frage („keine Blutung“, „nichts davon“, „kein Ausfluss“) als schlichter Textknopf am Ende der Gruppe statt
-/// als Kapsel zwischen den Merkmalen (Blindtest v11: „keine Blutung“ stand allein in einer Zeile wie ein Umbruch-Rest,
-/// „nichts davon“ sah aus wie eine Stimmung). Ungewählt Nebentext-Grau (4,8:1 auf Weiß), gewählt mit Haken im Ton der
-/// Gruppe, halbfett. Mindestens 44 pt hoch.
-struct NoneTextButton: View {
+/// „nein“ einer Frage („keine Blutung“, „nichts davon“, „kein Ausfluss“) als echte, aber zurückhaltende Kapsel am Ende
+/// der Gruppe (Blindtest v12: der kleine graue Kreis-Knopf war deutlich schwächer als die Felder und leicht zu übersehen;
+/// v11: als gleiche Kapsel zwischen den Merkmalen sah es aus wie ein Merkmal). Gleiche Form und Höhe wie `ChoiceChip`,
+/// aber gestrichelter Rand in Nebentext-Grau und Schrift in Nebentext-Grau (#6B7280 auf Weiß 4,8:1, dunkel 6,2:1).
+/// Gewählt wie jedes Feld: getönt mit Rand 2 pt (durchgezogen), halbfett und mit Haken.
+struct NoneChip: View {
     let title: String
     let isOn: Bool
     var tone: GroupTone = .neutral
@@ -417,26 +418,39 @@ struct NoneTextButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 15, weight: .regular))
-                    .accessibilityHidden(true)
+                if isOn {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 13, weight: .semibold))
+                        .accessibilityHidden(true)
+                }
                 Text(title)
-                    .font(isOn ? Typo.kicker : Typo.note)
+                    .font(isOn ? Typo.bodyStrong : Typo.body)
+                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(isOn ? tone.text : Palette.mute)
-            .frame(minHeight: 44, alignment: .leading)
-            .contentShape(Rectangle())
+            .padding(.horizontal, 18)
+            .padding(.vertical, 8)
+            .frame(minWidth: 44, minHeight: 46)
+            .background(isOn ? tone.tint : Palette.surface, in: Capsule())
+            .overlay(
+                Capsule().strokeBorder(isOn ? tone.border : Palette.mute.opacity(0.7),
+                                       style: StrokeStyle(lineWidth: isOn ? 2 : 1, dash: isOn ? [] : [4, 3]))
+            )
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
     }
 }
 
-/// Großer Knopf in Pillenform: Orange (Hauptknopf, einzige Handlungsfarbe, Blindtest v9) oder ruhig (weiß mit feinem
-/// Rand). Deaktiviert bleibt die Schrift lesbar: ruhige Fläche mit Nebentext statt verblasstem Orange.
+/// Großer Knopf in Pillenform: Orange (Hauptknopf, einzige Handlungsfarbe, Blindtest v9), getönt oder ruhig (weiß mit
+/// feinem Rand). Deaktiviert bleibt die Schrift lesbar: ruhige Fläche mit Nebentext statt verblasstem Orange.
+/// `tinted` (Blindtest v12: die volle Fläche „+ Eintragen“ war das schwerste Element auf Heute und Kalender): helle
+/// Orange-Tönung, Rand `marigold` 1,5 pt, Schrift `marigoldText` (hell 5,3:1, dunkel 7,1:1), 50 statt 56 pt hoch –
+/// klar als Hauptaktion erkennbar, aber leichter als Bogen und Raster.
 struct PillButtonStyle: ButtonStyle {
-    enum Kind { case marigold, quiet }
+    enum Kind { case marigold, tinted, quiet }
     var kind: Kind = .marigold
     @Environment(\.isEnabled) private var isEnabled
 
@@ -447,9 +461,9 @@ struct PillButtonStyle: ButtonStyle {
             .foregroundStyle(foreground)
             .padding(.horizontal, 24)
             .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .frame(maxWidth: .infinity, minHeight: kind == .tinted ? 50 : 56)
             .background(background, in: Capsule())
-            .overlay(Capsule().strokeBorder(kind == .quiet || !isEnabled ? Palette.line : Color.clear, lineWidth: 1))
+            .overlay(Capsule().strokeBorder(border, lineWidth: kind == .tinted && isEnabled ? 1.5 : 1))
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.75 : 1)
     }
@@ -458,6 +472,7 @@ struct PillButtonStyle: ButtonStyle {
         guard isEnabled else { return Palette.mute }
         switch kind {
         case .marigold: return Palette.onAction
+        case .tinted: return Palette.marigoldText
         case .quiet: return Palette.ink
         }
     }
@@ -466,7 +481,17 @@ struct PillButtonStyle: ButtonStyle {
         guard isEnabled else { return Palette.inset }
         switch kind {
         case .marigold: return Palette.action
+        case .tinted: return Palette.marigoldTint
         case .quiet: return Palette.surface
+        }
+    }
+
+    private var border: Color {
+        guard isEnabled else { return Palette.line }
+        switch kind {
+        case .marigold: return Color.clear
+        case .tinted: return Palette.marigold
+        case .quiet: return Palette.line
         }
     }
 }
@@ -1011,11 +1036,14 @@ struct CycleArc: View {
         }
         // „heute“ zuerst (wichtigste Beschriftung), außen am Punkt: 8 pt Luft hinter dem Hof (Hof reicht 5 pt über den
         // Bogen, Blindtest v10/v11: das Wort klebte am Zeichen).
-        if let todayT { radial(todayLabel, t: todayT, inside: false, color: Palette.ink, font: Typo.kicker, gap: 13) }
+        // Alle Beschriftungen in einem Stil (Blindtest v12: „heute“ fett, die anderen normal wirkte unruhig): gleiche
+        // Schrift `Typo.note`, gleiches Gewicht; nur die Farbe trägt Bedeutung (Tinte = heute, Orange = Periode,
+        // Blau = fruchtbar, Grau = Geschätztes ohne eigene Farbe).
+        if let todayT { radial(todayLabel, t: todayT, inside: false, color: Palette.ink, gap: 13) }
         let below = cy + lw / 2 + 4
         // Schrift der Bogen-Beschriftungen nur in Text-Tönen (Blindtest v11, kleine Schrift ≥ 4,5:1): `marigoldText` hell
-        // 5,9:1 auf Weiß, dunkel 8,2:1 auf der Karte; `fertileText` 6,4:1 bzw. 9,7:1; `mute` 4,8:1 bzw. 6,2:1; Tinte
-        // 18,9:1 bzw. 16,3:1. Die Flächenfarben `marigold`/`fertile` (3,0:1) tragen nie Schrift.
+        // 5,9:1 auf Weiß, dunkel 9,1:1 auf der Karte; `fertileText` 6,4:1 bzw. 9,7:1; `mute` 4,8:1 bzw. 6,2:1; Tinte
+        // 18,9:1 bzw. 16,3:1. Die Flächenfarben `marigold`/`fertile` (≤ 3,0:1) tragen nie Schrift.
         if periodDays > 0 { place(periodLabel, at: CGPoint(x: cx - r, y: below), anchor: .top, color: Palette.marigoldText) }
         if nextPeriod != nil || endCap {
             if tailDays > 0 {
