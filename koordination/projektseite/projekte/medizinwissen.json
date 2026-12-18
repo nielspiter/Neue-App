@@ -1,640 +1,644 @@
 {
- "id": "medizinwissen",
- "name": "Medizin-Wissen",
- "bereich_id": "apps",
- "zustaendig": "Konto 1",
- "leitbild": "AMBOSS (Medizin- & Pflegewissen, Qbank)",
- "kurz": "Recallo (vorläufig): Foto vom eigenen Skript → Karteikarten und Prüfungsfragen mit Quelle; Lernen mit Wiederholung, Prüfungs-Fahrplan. Keine Diagnose.",
- "aktualisiert": "2026-12-18T10:45",
- "von": "1 App-Programmierung › Medizin-Wissen (Konto 1)",
- "ampel": "gruen",
- "fortschritt": 85,
- "stand": "Fertig zur Testversion: Design nach Blindtest Runde 3 verfeinert (schwarzer Hauptknopf, Grün nur für Richtig/Fortschritt), eigene Aufbau-Variante, App-Store-Texte in 8 Sprachen + Datenblatt, Datenschutz-/Hilfeseite, Begründung je Bildschirm mit Alternativen, Vorstellung. Prüflauf und echte Bildschirmfotos laufen in der Cloud.",
- "stand_datum": "2026-12-18",
- "naechstes": "Prüflauf grün → Bildschirmfotos → TestFlight-Upload (braucht den App-Eintrag „TintaTempo“ bei Apple).",
- "niels_muss": "App-Eintrag „TintaTempo“ in App Store Connect anlegen (3 Minuten, Anleitung in koordination/FUER_NIELS_AM_ENDE.md › medizinwissen).",
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "AMBOSS: Kategorie US ca. 33,9 Mio. $/Jahr, DE 47.949 Bewertungen Ø 4,74; US Ø ca. 4,9 bei ca. 11–13 Tsd. Bewertungen; > 1 Mio. Nutzer",
-   "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Aufbau aus Anbieter- und Uni-Anleitungen (Bibliothek + Qbank, Modi, Analyse); Bildschirmfotos mit Videos bestätigen",
-   "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Hilfe-Seiten support.amboss.com und Uni-Anleitungen gelesen",
-   "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Gelobt Inhalte/Oberfläche, beklagt Preis und Kontingente, gewünscht: eigene Inhalte lernen → unser Nutzen",
-   "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "5 Videos an den Video-Chat (docs/leitbild/videos/auftraege.md)",
-   "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "45 Videos gelesen; übernommen: zweite Chance bei Fallfragen, Durchstreichen, Export für Anki (SOLL.md Nachtrag 21:15)",
-   "link": "",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Funktionsliste F1–F10 in LEITBILD.md",
-   "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "LEITBILD.md (Menü, Start, Abläufe mit Tipps, Bezahlseite)",
-   "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "SOLL.md Fassung 1: Lernhilfe aus eigenem Material, keine Diagnose, Quellen, Kein KI-Look, Abstand",
-   "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
-   "stunden": 1,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "Eigene Kombination: Menü mit Foto-Knopf, Bezahlseite Vergleich Gratis/Premium, Analyse Ring, Zustimmung Karten, Fahrplan Punkte-Leiste (vorher fast gleich wie Briefklar)",
-   "link": "",
-   "stunden": 2,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "35 Varianten + 5 Grundstile (entwuerfe/v1.json, Bilder)",
-   "link": "Apps/MedizinWissen/entwuerfe/bewertung.md",
-   "stunden": 4,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Zweiter Bewerter (Unter-Agent ohne Vorwissen); Astra-Entwürfe angefragt",
-   "link": "Apps/MedizinWissen/entwuerfe/bewertung.md",
-   "stunden": 4,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "bewertung.md: Platz 1 je Bildschirm, Gegenprobe",
-   "link": "Apps/MedizinWissen/entwuerfe/bewertung.md",
-   "stunden": 4,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Vorab freigegeben (Nachtrag 18:15 A); Frage medizinwissen-entwuerfe nur zum Ansehen",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "project.yml, Rezept, Modelle, Wiederholung (Kästchen-System mit Prüfungsdatum), Farben Antwortbogen, 6 Tests",
-   "link": "Apps/MedizinWissen/Sources/Recipe.swift (claude/medizinwissen-leitbild)",
-   "stunden": 4,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Menü Lernen·Skripte·Ich mit Foto-Knopf; Start mit Zahl fälliger Karten, Minuten-Plan, Stapel-Kante, Prüfungs-Lineal",
-   "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
-   "stunden": 4,
-   "stunden_ist": 3
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Foto → Ergebnis „Vom Foto zum Stapel“ → Lernen mit Quellen-Kante, Fallfragen mit 5 Kästchen, Wiederholung im Abstand",
-   "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
-   "stunden": 4,
-   "stunden_ist": 3
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Skripte als Fächer-Regal mit Anteil sicher gewusst, Stapel-Ansicht, „Ich“ mit Prüfungstermin und Tagesziel",
-   "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
-   "stunden": 4,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Bezahlseite aus dem Kern (3 Fotos frei, 7 Tage Test, kein Wochenabo), Hinweis „Lernhilfe, keine Diagnose“, Schwärzen von Patientenfeldern",
-   "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
-   "stunden": 4,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "147 Texte × 8 Sprachen + Kamera-/Foto-Texte (InfoPlist.strings); Datenblatt folgt mit den App-Store-Texten",
-   "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
-   "stunden": 4,
-   "stunden_ist": 2
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Zweiter Prüfer las alle 7 Fremdsprachen; PL-Zahlformen und einheitliche Begriffe korrigiert",
-   "link": "",
-   "nr": 21,
-   "stunden": 4,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "check_strings grün; Namenskonflikte mit dem Kern geprüft",
-   "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
-   "stunden": 4,
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Lauf 49382158936 grün: App gebaut, alle Tests bestanden (im 3. Versuch, vorher kein Mac frei)",
-   "link": "",
-   "stunden": 4,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "in_arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "TestFlight-Lauf 49403485895 bekam keinen Mac (abgebrochen). Neuer Versuch, sobald der App-Eintrag bei Apple da ist (Frage medizinwissen-appstore-eintrag).",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "Store-Texte DE/EN/FR/ES/IT/PT/NL/PL (Längen geprüft) + Datenblatt in marke/APPSTORE_TEXTE.md; Datenschutz-/Hilfeseite docs/medizinwissen/; Bildschirmfotos über Lauf „Bildschirmfotos“",
-   "link": "",
-   "stunden": 4,
-   "stunden_ist": 1.5
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "nr": 30,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Abgrenzung Medizinprodukt/Haftung (Lernhilfe, keine Diagnose) prüfen lassen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "In koordination/FUER_NIELS_AM_ENDE.md › medizinwissen notiert; mit Empfehlung als Annahme gebaut",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 31,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Name „Lernvisite“ Markenprüfung",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "entfällt: Name wird nach 19:50 international neu gewählt",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 32,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Preise bestätigen (Annahme 6,99 €/Monat, 39,99 €/Jahr)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "In koordination/FUER_NIELS_AM_ENDE.md › medizinwissen notiert; mit Empfehlung als Annahme gebaut",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 33,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Fotos an die KI im Datenblatt; Warnung keine Patientendaten",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "Datenblatt: nur Fotos zur Auswertung, nicht gespeichert; Warnung „keine Patientendaten“ in Zustimmung, Datenschutzseite und Store-Text",
-   "link": "",
-   "stunden": 1
-  },
-  {
-   "nr": 34,
-   "phase": "Entwürfe",
-   "titel": "Astra-Entwürfe (≥ 2 je Bildschirm + 1 Grundstil) und Abstimmung bis 3 Runden, Platz 1 bauen",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "Astra Runde 1 eingebaut; Runde 2 ohne Astra-Guthaben → blinder Claude-Prüfer Runde 3 (X 7,5 > Astra 7 > v2.2 6), Verbesserungen eingebaut",
-   "link": "",
-   "stunden": 4
-  },
-  {
-   "nr": 35,
-   "phase": "Bau",
-   "titel": "Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Ich → Sprache, sofort wirksam (L10n.swift)",
-   "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
-   "stunden": 4,
-   "stunden_ist": 0.3
-  },
-  {
-   "nr": 36,
-   "phase": "Bau",
-   "titel": "Proxy-Rezept medizinwissen.ts (Karten + Fragen mit Quelle, Ablehnung von Patientenfragen)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "proxy/src/recipes/medizinwissen.ts + 5 Tests grün (Ablehnung Patientendaten, Quellenpflicht)",
-   "link": "",
-   "stunden": 4,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 37,
-   "phase": "Entwürfe",
-   "titel": "Name international (19:50): Vorschläge Claude, Astra-Auftrag, Abstimmung",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "TintaTempo (Astra), von Claude und Astra auf Platz 1; Recallo fiel aus (Recallio im App Store)",
-   "link": "Apps/MedizinWissen/marke/ABSTIMMUNG.md (claude/medizinwissen-leitbild)",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 38,
-   "phase": "Entwürfe",
-   "titel": "Logo/App-Symbol Claude + Astra",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Astra-Symbol B (Aufnahme-Ecken + angekreuzte Antwort), blind auf Platz 1 bei beiden; als App-Symbol eingebaut",
-   "link": "Apps/MedizinWissen/marke/logo/vergleich-blind.png (claude/medizinwissen-leitbild)",
-   "stunden": 2,
-   "stunden_ist": 0.5
-  },
-  {
-   "nr": 39,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Markenprüfung „TintaTempo“ (DPMA/EUIPO/USPTO Kl. 9/41/42, Nähe „Tempo“, Domains)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "In koordination/FUER_NIELS_AM_ENDE.md › medizinwissen notiert; mit Empfehlung als Annahme gebaut",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 40,
-   "phase": "Entwurf",
-   "titel": "Design-Standard „leicht“ (23:25): Grundstil + alle Bildschirme umstellen, Blindtest, Astra-Abstimmung",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "Leicht · Klee mit Tinte-Hauptknopf, Blindtest Runde 3 bestanden (entwuerfe/v2/BLINDTEST.md)",
-   "link": "Apps/MedizinWissen/entwuerfe/v2/BLINDTEST.md (claude/medizinwissen-leitbild)",
-   "stunden": 3
-  },
-  {
-   "nr": 41,
-   "phase": "Abschluss",
-   "titel": "BEGRUENDUNG.md (je Bildschirm, Alternativen) und VORSTELLUNG.md",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "Apps/MedizinWissen/BEGRUENDUNG.md, VORSTELLUNG.md",
-   "link": "Apps/MedizinWissen/BEGRUENDUNG.md (claude/medizinwissen-leitbild)",
-   "stunden": 2,
-   "stunden_ist": 1.5
-  }
- ],
- "meilensteine": [
-  {
-   "titel": "Leitbild + Soll",
-   "datum": "2026-12-14",
-   "schaetzung": false,
-   "status": "erledigt"
-  },
-  {
-   "titel": "Entwürfe + Astra-Abstimmung, Platz 1",
-   "datum": "2026-12-15",
-   "schaetzung": false,
-   "status": "erledigt"
-  },
-  {
-   "titel": "Bau erste Fassung (8 Sprachen)",
-   "datum": "2026-12-15",
-   "schaetzung": false,
-   "status": "erledigt"
-  },
-  {
-   "titel": "Testversion auf TestFlight",
-   "datum": "2026-12-22",
-   "schaetzung": true,
-   "status": "offen"
-  },
-  {
-   "titel": "Rückmeldung eingearbeitet",
-   "datum": "2027-01-05",
-   "schaetzung": true,
-   "status": "offen"
-  },
-  {
-   "titel": "App-Store-Texte, Bilder, Datenblatt",
-   "datum": "2026-12-18",
-   "schaetzung": false,
-   "status": "erledigt"
-  },
-  {
-   "titel": "Hürden erledigt",
-   "datum": "2027-01-12",
-   "schaetzung": true,
-   "status": "offen"
-  },
-  {
-   "titel": "Veröffentlichung im App Store",
-   "datum": "2027-01-19",
-   "schaetzung": true,
-   "status": "offen"
-  }
- ],
- "festlegungen": [
-  {
-   "datum": "2026-12-14",
-   "text": "Keine Diagnose (Recht, Medizinprodukt); Quellen belegen."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Annahme: Lernhilfe für Studierende/Azubis aus eigenem Material statt eigener Bibliothek (Haftung, Lizenzen, Apple 4.3)."
-  }
- ],
- "verlauf": [
-  {
-   "datum": "2026-12-18",
-   "text": "Konto 1: Aufbau-Variante eigenständig, Blindtest Runde 3 eingebaut (schwarzer Hauptknopf), Store-Texte 8 Sprachen + Datenblatt, Datenschutz-/Hilfeseite, BEGRUENDUNG.md + VORSTELLUNG.md."
-  },
-  {
-   "datum": "2026-12-15",
-   "text": "Blindtest Design: Himmelblau (an Murento vergeben) → Klee-Grün; v2.1 besteht, eingebaut."
-  },
-  {
-   "datum": "2026-12-15",
-   "text": "Design auf den Standard „leicht“ umgestellt (Himmelblau); Astra-Gegenentwurf beauftragt."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Prüflauf grün; TestFlight gestartet, App-Eintrag bei Apple angefragt."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Name TintaTempo und App-Symbol (Astra B) gemeinsam mit Astra gewählt."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Video-Auswertung eingearbeitet, Übersetzungen verbessert, neuer Prüflauf."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Bau erste Fassung: alle Bildschirme, Texte in 8 Sprachen, App-Symbol; erster Prüflauf."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Start Konto 2: Leitbild AMBOSS, Soll Fassung 1."
-  },
-  {
-   "datum": "2026-12-14",
-   "text": "Entwürfe v1, Bewertung, Proxy-Rezept, Astra-Auftrag."
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Leitbild AMBOSS",
-   "repo_pfad": "Apps/MedizinWissen/LEITBILD.md",
-   "zweig": "claude/medizinwissen-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Soll-Konzept",
-   "repo_pfad": "Apps/MedizinWissen/SOLL.md",
-   "zweig": "claude/medizinwissen-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Entwürfe v1 (Bilder, HTML, Bewertung)",
-   "repo_pfad": "Apps/MedizinWissen/entwuerfe/",
-   "zweig": "claude/medizinwissen-leitbild",
-   "fassung": "v1",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Logo-Vorschläge Claude (Recallo, A–D)",
-   "fassung": "1",
-   "datum": "2026-12-14",
-   "repo_pfad": "Apps/MedizinWissen/marke/logo/uebersicht.png",
-   "zweig": "claude/medizinwissen-leitbild"
-  },
-  {
-   "titel": "App-Symbol (vorläufig, Logo C)",
-   "fassung": "1",
-   "datum": "2026-12-14",
-   "repo_pfad": "Apps/MedizinWissen/Resources/Assets.xcassets/AppIcon.appiconset/icon.png",
-   "zweig": "claude/medizinwissen-leitbild"
-  },
-  {
-   "titel": "Name und App-Symbol: Abstimmung Runde 1 (Vergleich blind)",
-   "fassung": "1",
-   "datum": "2026-12-14",
-   "repo_pfad": "Apps/MedizinWissen/marke/logo/vergleich-blind.png",
-   "zweig": "claude/medizinwissen-leitbild"
-  },
-  {
-   "titel": "Design v2.1 „Leicht · Klee“ (Start, Fallfrage, Ergebnis)",
-   "fassung": "v2.1",
-   "datum": "2026-12-15",
-   "repo_pfad": "Apps/MedizinWissen/entwuerfe/v2/v21.png",
-   "zweig": "claude/medizinwissen-leitbild"
-  },
-  {
-   "titel": "Begründung je Bildschirm mit Alternativen",
-   "repo_pfad": "Apps/MedizinWissen/BEGRUENDUNG.md",
-   "zweig": "claude/medizinwissen-leitbild",
-   "fassung": "18.12.2026",
-   "datum": "2026-12-18"
-  },
-  {
-   "titel": "Vorstellung der App",
-   "repo_pfad": "Apps/MedizinWissen/VORSTELLUNG.md",
-   "zweig": "claude/medizinwissen-leitbild",
-   "fassung": "18.12.2026",
-   "datum": "2026-12-18"
-  },
-  {
-   "titel": "App-Store-Texte 8 Sprachen + Datenblatt",
-   "repo_pfad": "Apps/MedizinWissen/marke/APPSTORE_TEXTE.md",
-   "zweig": "claude/medizinwissen-leitbild",
-   "fassung": "18.12.2026",
-   "datum": "2026-12-18"
-  },
-  {
-   "titel": "Blindtest Design Runde 3",
-   "repo_pfad": "Apps/MedizinWissen/entwuerfe/v2/BLINDTEST.md",
-   "zweig": "claude/medizinwissen-leitbild",
-   "fassung": "18.12.2026",
-   "datum": "2026-12-18"
-  }
- ],
- "leitbild_info": {
-  "apple_id_anmeldung": "nicht bestätigt (eigenes AMBOSS-Konto per E-Mail)",
-  "icloud_abgleich": "nein – Abgleich über AMBOSS-Server",
-  "webversion": "ja (Browser, synchron)",
-  "folge": "Soll 2. Schritt: Webversion + Anmeldung mit Apple-ID + Abgleich über iCloud des Nutzers"
- },
- "besitzer": "Konto 1"
+  "id": "medizinwissen",
+  "name": "Medizin-Wissen",
+  "bereich_id": "apps",
+  "zustaendig": "Konto 1",
+  "leitbild": "AMBOSS (Medizin- & Pflegewissen, Qbank)",
+  "kurz": "Recallo (vorläufig): Foto vom eigenen Skript → Karteikarten und Prüfungsfragen mit Quelle; Lernen mit Wiederholung, Prüfungs-Fahrplan. Keine Diagnose.",
+  "aktualisiert": "2026-12-18T10:45",
+  "von": "1 App-Programmierung › Medizin-Wissen (Konto 1)",
+  "ampel": "gruen",
+  "fortschritt": 85,
+  "stand": "18.12.: Prüflauf grün (Bau + Tests auf dem Mac). Bildschirmfotos und Testversions-Upload laufen.",
+  "stand_datum": "2026-12-18",
+  "naechstes": "Prüflauf grün → Bildschirmfotos → TestFlight-Upload (braucht den App-Eintrag „TintaTempo“ bei Apple).",
+  "niels_muss": "App-Eintrag „TintaTempo“ in App Store Connect anlegen (3 Minuten, Anleitung in koordination/FUER_NIELS_AM_ENDE.md › medizinwissen).",
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "AMBOSS: Kategorie US ca. 33,9 Mio. $/Jahr, DE 47.949 Bewertungen Ø 4,74; US Ø ca. 4,9 bei ca. 11–13 Tsd. Bewertungen; > 1 Mio. Nutzer",
+      "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Aufbau aus Anbieter- und Uni-Anleitungen (Bibliothek + Qbank, Modi, Analyse); Bildschirmfotos mit Videos bestätigen",
+      "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Hilfe-Seiten support.amboss.com und Uni-Anleitungen gelesen",
+      "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Gelobt Inhalte/Oberfläche, beklagt Preis und Kontingente, gewünscht: eigene Inhalte lernen → unser Nutzen",
+      "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "5 Videos an den Video-Chat (docs/leitbild/videos/auftraege.md)",
+      "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "45 Videos gelesen; übernommen: zweite Chance bei Fallfragen, Durchstreichen, Export für Anki (SOLL.md Nachtrag 21:15)",
+      "link": "",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Funktionsliste F1–F10 in LEITBILD.md",
+      "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "LEITBILD.md (Menü, Start, Abläufe mit Tipps, Bezahlseite)",
+      "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "SOLL.md Fassung 1: Lernhilfe aus eigenem Material, keine Diagnose, Quellen, Kein KI-Look, Abstand",
+      "link": "Apps/MedizinWissen/LEITBILD.md (claude/medizinwissen-leitbild)",
+      "stunden": 1,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Eigene Kombination: Menü mit Foto-Knopf, Bezahlseite Vergleich Gratis/Premium, Analyse Ring, Zustimmung Karten, Fahrplan Punkte-Leiste (vorher fast gleich wie Briefklar)",
+      "link": "",
+      "stunden": 2,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "35 Varianten + 5 Grundstile (entwuerfe/v1.json, Bilder)",
+      "link": "Apps/MedizinWissen/entwuerfe/bewertung.md",
+      "stunden": 4,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz B von einem zweiten Modell",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Zweiter Bewerter (Unter-Agent ohne Vorwissen); Astra-Entwürfe angefragt",
+      "link": "Apps/MedizinWissen/entwuerfe/bewertung.md",
+      "stunden": 4,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "bewertung.md: Platz 1 je Bildschirm, Gegenprobe",
+      "link": "Apps/MedizinWissen/entwuerfe/bewertung.md",
+      "stunden": 4,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Vorab freigegeben (Nachtrag 18:15 A); Frage medizinwissen-entwuerfe nur zum Ansehen",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "project.yml, Rezept, Modelle, Wiederholung (Kästchen-System mit Prüfungsdatum), Farben Antwortbogen, 6 Tests",
+      "link": "Apps/MedizinWissen/Sources/Recipe.swift (claude/medizinwissen-leitbild)",
+      "stunden": 4,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Menü Lernen·Skripte·Ich mit Foto-Knopf; Start mit Zahl fälliger Karten, Minuten-Plan, Stapel-Kante, Prüfungs-Lineal",
+      "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
+      "stunden": 4,
+      "stunden_ist": 3
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Foto → Ergebnis „Vom Foto zum Stapel“ → Lernen mit Quellen-Kante, Fallfragen mit 5 Kästchen, Wiederholung im Abstand",
+      "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
+      "stunden": 4,
+      "stunden_ist": 3
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Skripte als Fächer-Regal mit Anteil sicher gewusst, Stapel-Ansicht, „Ich“ mit Prüfungstermin und Tagesziel",
+      "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
+      "stunden": 4,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Bezahlseite aus dem Kern (3 Fotos frei, 7 Tage Test, kein Wochenabo), Hinweis „Lernhilfe, keine Diagnose“, Schwärzen von Patientenfeldern",
+      "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
+      "stunden": 4,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "147 Texte × 8 Sprachen + Kamera-/Foto-Texte (InfoPlist.strings); Datenblatt folgt mit den App-Store-Texten",
+      "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
+      "stunden": 4,
+      "stunden_ist": 2
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Zweiter Prüfer las alle 7 Fremdsprachen; PL-Zahlformen und einheitliche Begriffe korrigiert",
+      "link": "",
+      "nr": 21,
+      "stunden": 4,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "check_strings grün; Namenskonflikte mit dem Kern geprüft",
+      "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
+      "stunden": 4,
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Lauf 49382158936 grün: App gebaut, alle Tests bestanden (im 3. Versuch, vorher kein Mac frei)",
+      "link": "",
+      "stunden": 4,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "in_arbeit",
+      "datum": "2026-12-14",
+      "ergebnis": "TestFlight-Lauf 49403485895 bekam keinen Mac (abgebrochen). Neuer Versuch, sobald der App-Eintrag bei Apple da ist (Frage medizinwissen-appstore-eintrag).",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Store-Texte DE/EN/FR/ES/IT/PT/NL/PL (Längen geprüft) + Datenblatt in marke/APPSTORE_TEXTE.md; Datenschutz-/Hilfeseite docs/medizinwissen/; Bildschirmfotos über Lauf „Bildschirmfotos“",
+      "link": "",
+      "stunden": 4,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "nr": 30,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Abgrenzung Medizinprodukt/Haftung (Lernhilfe, keine Diagnose) prüfen lassen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "In koordination/FUER_NIELS_AM_ENDE.md › medizinwissen notiert; mit Empfehlung als Annahme gebaut",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 31,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Name „Lernvisite“ Markenprüfung",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "entfällt: Name wird nach 19:50 international neu gewählt",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 32,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Preise bestätigen (Annahme 6,99 €/Monat, 39,99 €/Jahr)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "In koordination/FUER_NIELS_AM_ENDE.md › medizinwissen notiert; mit Empfehlung als Annahme gebaut",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 33,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Fotos an die KI im Datenblatt; Warnung keine Patientendaten",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Datenblatt: nur Fotos zur Auswertung, nicht gespeichert; Warnung „keine Patientendaten“ in Zustimmung, Datenschutzseite und Store-Text",
+      "link": "",
+      "stunden": 1
+    },
+    {
+      "nr": 34,
+      "phase": "Entwürfe",
+      "titel": "Astra-Entwürfe (≥ 2 je Bildschirm + 1 Grundstil) und Abstimmung bis 3 Runden, Platz 1 bauen",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Astra Runde 1 eingebaut; Runde 2 ohne Astra-Guthaben → blinder Claude-Prüfer Runde 3 (X 7,5 > Astra 7 > v2.2 6), Verbesserungen eingebaut",
+      "link": "",
+      "stunden": 4
+    },
+    {
+      "nr": 35,
+      "phase": "Bau",
+      "titel": "Sprachauswahl im Profil (Wie das iPhone + 8 Sprachen)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Ich → Sprache, sofort wirksam (L10n.swift)",
+      "link": "Apps/MedizinWissen/Sources (claude/medizinwissen-leitbild)",
+      "stunden": 4,
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 36,
+      "phase": "Bau",
+      "titel": "Proxy-Rezept medizinwissen.ts (Karten + Fragen mit Quelle, Ablehnung von Patientenfragen)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "proxy/src/recipes/medizinwissen.ts + 5 Tests grün (Ablehnung Patientendaten, Quellenpflicht)",
+      "link": "",
+      "stunden": 4,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 37,
+      "phase": "Entwürfe",
+      "titel": "Name international (19:50): Vorschläge Claude, Astra-Auftrag, Abstimmung",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "TintaTempo (Astra), von Claude und Astra auf Platz 1; Recallo fiel aus (Recallio im App Store)",
+      "link": "Apps/MedizinWissen/marke/ABSTIMMUNG.md (claude/medizinwissen-leitbild)",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 38,
+      "phase": "Entwürfe",
+      "titel": "Logo/App-Symbol Claude + Astra",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Astra-Symbol B (Aufnahme-Ecken + angekreuzte Antwort), blind auf Platz 1 bei beiden; als App-Symbol eingebaut",
+      "link": "Apps/MedizinWissen/marke/logo/vergleich-blind.png (claude/medizinwissen-leitbild)",
+      "stunden": 2,
+      "stunden_ist": 0.5
+    },
+    {
+      "nr": 39,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Markenprüfung „TintaTempo“ (DPMA/EUIPO/USPTO Kl. 9/41/42, Nähe „Tempo“, Domains)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "In koordination/FUER_NIELS_AM_ENDE.md › medizinwissen notiert; mit Empfehlung als Annahme gebaut",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 40,
+      "phase": "Entwurf",
+      "titel": "Design-Standard „leicht“ (23:25): Grundstil + alle Bildschirme umstellen, Blindtest, Astra-Abstimmung",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Leicht · Klee mit Tinte-Hauptknopf, Blindtest Runde 3 bestanden (entwuerfe/v2/BLINDTEST.md)",
+      "link": "Apps/MedizinWissen/entwuerfe/v2/BLINDTEST.md (claude/medizinwissen-leitbild)",
+      "stunden": 3
+    },
+    {
+      "nr": 41,
+      "phase": "Abschluss",
+      "titel": "BEGRUENDUNG.md (je Bildschirm, Alternativen) und VORSTELLUNG.md",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Apps/MedizinWissen/BEGRUENDUNG.md, VORSTELLUNG.md",
+      "link": "Apps/MedizinWissen/BEGRUENDUNG.md (claude/medizinwissen-leitbild)",
+      "stunden": 2,
+      "stunden_ist": 1.5
+    }
+  ],
+  "meilensteine": [
+    {
+      "titel": "Leitbild + Soll",
+      "datum": "2026-12-14",
+      "schaetzung": false,
+      "status": "erledigt"
+    },
+    {
+      "titel": "Entwürfe + Astra-Abstimmung, Platz 1",
+      "datum": "2026-12-15",
+      "schaetzung": false,
+      "status": "erledigt"
+    },
+    {
+      "titel": "Bau erste Fassung (8 Sprachen)",
+      "datum": "2026-12-15",
+      "schaetzung": false,
+      "status": "erledigt"
+    },
+    {
+      "titel": "Testversion auf TestFlight",
+      "datum": "2026-12-22",
+      "schaetzung": true,
+      "status": "offen"
+    },
+    {
+      "titel": "Rückmeldung eingearbeitet",
+      "datum": "2027-01-05",
+      "schaetzung": true,
+      "status": "offen"
+    },
+    {
+      "titel": "App-Store-Texte, Bilder, Datenblatt",
+      "datum": "2026-12-18",
+      "schaetzung": false,
+      "status": "erledigt"
+    },
+    {
+      "titel": "Hürden erledigt",
+      "datum": "2027-01-12",
+      "schaetzung": true,
+      "status": "offen"
+    },
+    {
+      "titel": "Veröffentlichung im App Store",
+      "datum": "2027-01-19",
+      "schaetzung": true,
+      "status": "offen"
+    }
+  ],
+  "festlegungen": [
+    {
+      "datum": "2026-12-14",
+      "text": "Keine Diagnose (Recht, Medizinprodukt); Quellen belegen."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Annahme: Lernhilfe für Studierende/Azubis aus eigenem Material statt eigener Bibliothek (Haftung, Lizenzen, Apple 4.3)."
+    }
+  ],
+  "verlauf": [
+    {
+      "datum": "2026-12-18",
+      "text": "Konto 1: Aufbau-Variante eigenständig, Blindtest Runde 3 eingebaut (schwarzer Hauptknopf), Store-Texte 8 Sprachen + Datenblatt, Datenschutz-/Hilfeseite, BEGRUENDUNG.md + VORSTELLUNG.md."
+    },
+    {
+      "datum": "2026-12-15",
+      "text": "Blindtest Design: Himmelblau (an Murento vergeben) → Klee-Grün; v2.1 besteht, eingebaut."
+    },
+    {
+      "datum": "2026-12-15",
+      "text": "Design auf den Standard „leicht“ umgestellt (Himmelblau); Astra-Gegenentwurf beauftragt."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Prüflauf grün; TestFlight gestartet, App-Eintrag bei Apple angefragt."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Name TintaTempo und App-Symbol (Astra B) gemeinsam mit Astra gewählt."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Video-Auswertung eingearbeitet, Übersetzungen verbessert, neuer Prüflauf."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Bau erste Fassung: alle Bildschirme, Texte in 8 Sprachen, App-Symbol; erster Prüflauf."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Start Konto 2: Leitbild AMBOSS, Soll Fassung 1."
+    },
+    {
+      "datum": "2026-12-14",
+      "text": "Entwürfe v1, Bewertung, Proxy-Rezept, Astra-Auftrag."
+    },
+    {
+      "datum": "2026-12-18",
+      "text": "CI-Lauf 50254702455 grün; Bildschirmfotos (50271659118) und TestFlight (50271662920) gestartet."
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Leitbild AMBOSS",
+      "repo_pfad": "Apps/MedizinWissen/LEITBILD.md",
+      "zweig": "claude/medizinwissen-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Soll-Konzept",
+      "repo_pfad": "Apps/MedizinWissen/SOLL.md",
+      "zweig": "claude/medizinwissen-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Entwürfe v1 (Bilder, HTML, Bewertung)",
+      "repo_pfad": "Apps/MedizinWissen/entwuerfe/",
+      "zweig": "claude/medizinwissen-leitbild",
+      "fassung": "v1",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Logo-Vorschläge Claude (Recallo, A–D)",
+      "fassung": "1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/MedizinWissen/marke/logo/uebersicht.png",
+      "zweig": "claude/medizinwissen-leitbild"
+    },
+    {
+      "titel": "App-Symbol (vorläufig, Logo C)",
+      "fassung": "1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/MedizinWissen/Resources/Assets.xcassets/AppIcon.appiconset/icon.png",
+      "zweig": "claude/medizinwissen-leitbild"
+    },
+    {
+      "titel": "Name und App-Symbol: Abstimmung Runde 1 (Vergleich blind)",
+      "fassung": "1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/MedizinWissen/marke/logo/vergleich-blind.png",
+      "zweig": "claude/medizinwissen-leitbild"
+    },
+    {
+      "titel": "Design v2.1 „Leicht · Klee“ (Start, Fallfrage, Ergebnis)",
+      "fassung": "v2.1",
+      "datum": "2026-12-15",
+      "repo_pfad": "Apps/MedizinWissen/entwuerfe/v2/v21.png",
+      "zweig": "claude/medizinwissen-leitbild"
+    },
+    {
+      "titel": "Begründung je Bildschirm mit Alternativen",
+      "repo_pfad": "Apps/MedizinWissen/BEGRUENDUNG.md",
+      "zweig": "claude/medizinwissen-leitbild",
+      "fassung": "18.12.2026",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "Vorstellung der App",
+      "repo_pfad": "Apps/MedizinWissen/VORSTELLUNG.md",
+      "zweig": "claude/medizinwissen-leitbild",
+      "fassung": "18.12.2026",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "App-Store-Texte 8 Sprachen + Datenblatt",
+      "repo_pfad": "Apps/MedizinWissen/marke/APPSTORE_TEXTE.md",
+      "zweig": "claude/medizinwissen-leitbild",
+      "fassung": "18.12.2026",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "Blindtest Design Runde 3",
+      "repo_pfad": "Apps/MedizinWissen/entwuerfe/v2/BLINDTEST.md",
+      "zweig": "claude/medizinwissen-leitbild",
+      "fassung": "18.12.2026",
+      "datum": "2026-12-18"
+    }
+  ],
+  "leitbild_info": {
+    "apple_id_anmeldung": "nicht bestätigt (eigenes AMBOSS-Konto per E-Mail)",
+    "icloud_abgleich": "nein – Abgleich über AMBOSS-Server",
+    "webversion": "ja (Browser, synchron)",
+    "folge": "Soll 2. Schritt: Webversion + Anmeldung mit Apple-ID + Abgleich über iCloud des Nutzers"
+  },
+  "besitzer": "Konto 1"
 }
