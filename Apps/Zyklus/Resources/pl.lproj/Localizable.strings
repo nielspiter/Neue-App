@@ -186,7 +186,7 @@
 "me.showFertile" = "Pokaż dni płodne";
 "me.reminders" = "Przypomnienia";
 "me.reminders.footer" = "Przypomnienia działają tylko na tym iPhonie.";
-"me.rem.period" = "Przypomnij 2 dni przed okresem";
+"me.rem.period" = "2 dni przed okresem";
 "me.rem.fertile" = "Początek dni płodnych";
 "me.rem.pill" = "Codzienna tabletka";
 "me.rem.pill.time" = "Godzina";
@@ -327,3 +327,13 @@
 "hist.summary.count" = "Zakończone cykle: %d";
 "me.display.note" = "Szacunkowo · nie nadaje się do antykoncepcji";
 "me.about.note" = "Dziennik, nie wyrób medyczny · bez diagnozy";
+"sym.discharge.labeled" = "Wydzielina: %@";
+"arc.cycleDay" = "Dzień cyklu";
+"hist.running" = "trwa";
+"hist.axis.from" = "od %d";
+"hist.axis.a11y" = "Oś od %1$d do %2$d dni";
+"me.goal.track" = "Cykl";
+"me.goal.conceive" = "Starania o dziecko";
+"entry.save.empty" = "Najpierw coś wybierz.";
+"paywall.ctaTrial" = "%d dni za darmo";
+"paywall.charge" = "Pierwsze %d dni nic nie kosztują.";

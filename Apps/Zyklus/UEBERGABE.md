@@ -112,7 +112,12 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 - Fruchtbare Tage Himmelblau statt Türkis (Abstand zu Flo), Bezahlseite Symbol chart.bar.doc.horizontal, Erinnerungstext klarer (b4976c535 ff.) – noch nicht gebaut.
 - TestFlight-Versuch: Lauf 50266432458 (queued; scheitert vermutlich am fehlenden App-Eintrag → später erneut).
 
+## Stand 18.12. nachmittags (Konto 1)
+- Fotos v6 (Himmelblau) gemacht, Blindtest v6: teilweise / eher KI-Standard / nein (entwuerfe/app-fotos-v6/blindtest.md).
+- Korrekturen 70c2918d6: eine Vorhersage-Quelle (NextPeriod), Dauer überall gleich, Abstand unten, Eintragen-Toolbar, Koralle einzige Handlungsfarbe (hell #C9463C), Orange weg, Bogen nur Zahl + eine Zeile, getönte Symbolkreise weg, neuer Test.
+- Prüflauf 13 (50362507898) mit Fotos gestartet.
+
 ## Nächster Schritt
-1. Prüflauf 12 mit Fotos für Himmelblau-Änderung (Warteschlange war 43 → nachts). Danach Blindtest v6 (Pflicht DESIGN_STANDARD 4: ja/menschlich/nein).
+1. Prüflauf 13 auswerten (Build + Tests + Fotos v7), dann Blindtest v7 (Pflicht DESIGN_STANDARD 4: ja/menschlich/nein). Offen laut BEGRUENDUNG: Bogen ohne Karte, weniger Karten Verlauf/Ich, Menüleiste anders als Leichtraum.
 2. TestFlight 50266432458: Archiv gebaut und signiert, Upload scheitert an fehlendem App-Eintrag („Error Downloading App Information“). Erneut, sobald Calendula in FUER_NIELS_AM_ENDE als angelegt markiert ist (testflight.yml, app=Zyklus, ref claude/zyklus-lauf).
 3. BEGRUENDUNG.md nach neuen Fotos aktualisieren (Bilder mit Himmelblau).

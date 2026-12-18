@@ -347,8 +347,71 @@ final class DesignV31LogicTests: XCTestCase {
         XCTAssertFalse(bars[0].isGap, "laufender Zyklus ist nie eine Lücke")
         XCTAssertTrue(bars[1].isGap)
         XCTAssertFalse(bars[2].isGap)
-        XCTAssertEqual(CycleBar.scale(bars), 60)
-        XCTAssertEqual(CycleBar.scale(Array(bars.suffix(1))), 35)
+        // Achse: 28 Tage kürzester abgeschlossener Zyklus → Anfang 20; Ende höchstens 60.
+        XCTAssertEqual(CycleBar.axis(bars), 20...60)
+        XCTAssertEqual(CycleBar.axis(Array(bars.suffix(1))), 20...32)
+    }
+
+    /// Blindtest v7: 28, 29 und 30 Tage sind sichtbar verschieden (mindestens 5 % der Breite je Tag), der laufende
+    /// Zyklus liegt auf derselben Achse, kurze Zyklen ziehen den Achsenanfang nach unten.
+    func testCycleBarAxisSeparatesSimilarLengths() {
+        let rows = [CycleReport.Row(start: d(2026, 11, 25), cycleLength: nil, periodLength: 5, topSymptoms: []),
+                    CycleReport.Row(start: d(2026, 10, 27), cycleLength: 29, periodLength: 5, topSymptoms: []),
+                    CycleReport.Row(start: d(2026, 9, 29), cycleLength: 28, periodLength: 5, topSymptoms: []),
+                    CycleReport.Row(start: d(2026, 8, 30), cycleLength: 30, periodLength: 5, topSymptoms: [])]
+        let bars = CycleBar.make(rows: rows, today: d(2026, 12, 18))
+        XCTAssertEqual(bars[0].length, 24)
+        let axis = CycleBar.axis(bars)
+        XCTAssertEqual(axis, 20...33)
+        let f28 = CycleBar.fraction(28, axis: axis), f29 = CycleBar.fraction(29, axis: axis), f30 = CycleBar.fraction(30, axis: axis)
+        XCTAssertGreaterThan(f29 - f28, 0.05)
+        XCTAssertGreaterThan(f30 - f29, 0.05)
+        XCTAssertEqual(CycleBar.fraction(10, axis: axis), 0, "kürzer als der Achsenanfang")
+        XCTAssertEqual(CycleBar.fraction(24, axis: axis), 4.0 / 13.0, accuracy: 0.0001, "laufender Zyklus auf derselben Achse")
+        let short = [CycleBar(start: d(2026, 9, 1), length: 22, periodLength: 5, isRunning: false)]
+        XCTAssertEqual(CycleBar.axis(short).lowerBound, 15)
+    }
+
+    // MARK: Heute: Bogen = genau ein Zyklus
+
+    /// Blindtest v7: Tag 24 von ca. 29 steht bei 24/29 des Bogens (vorher bei 69 %, weil der Bogen bis zum Ende der
+    /// nächsten Periode reichte); die nächste Periode ist das runde Ende.
+    func testArcPlacesTodayAtDayOverCycleLength() {
+        let p = [PeriodSpan(start: d(2026, 7, 4), length: 5), PeriodSpan(start: d(2026, 8, 1), length: 5),
+                 PeriodSpan(start: d(2026, 8, 30), length: 5), PeriodSpan(start: d(2026, 9, 29), length: 5),
+                 PeriodSpan(start: d(2026, 10, 27), length: 5), PeriodSpan(start: d(2026, 11, 25), length: 5)]
+        let today = d(2026, 12, 18)
+        let f = CycleMath.forecast(periods: p, today: today)
+        guard let model = RulerModel.current(spans: p, forecast: f, showFertile: true) else { return XCTFail("kein Modell") }
+        let arc = ArcDays.make(model: model, forecast: f)
+        XCTAssertEqual(arc.today, 24)
+        XCTAssertEqual(arc.days, f.cycleLength)
+        XCTAssertEqual(arc.todayFraction, Double(24) / Double(f.cycleLength), accuracy: 0.0001)
+        XCTAssertTrue(arc.endCap)
+        XCTAssertLessThanOrEqual(arc.fertile?.upperBound ?? 0, arc.days)
+    }
+
+    func testArcGrowsWhenLate() {
+        let p = [PeriodSpan(start: d(2026, 10, 1), length: 5)]
+        let today = d(2026, 11, 5)
+        let f = CycleMath.forecast(periods: p, today: today, usualCycle: 28, usualPeriod: 5)
+        guard let model = RulerModel.current(spans: p, forecast: f, showFertile: false) else { return XCTFail("kein Modell") }
+        let arc = ArcDays.make(model: model, forecast: f)
+        XCTAssertEqual(arc.today, 36)
+        XCTAssertEqual(arc.days, 36, "verspätet: Bogen reicht bis heute")
+        XCTAssertNil(arc.fertile)
+    }
+
+    // MARK: Kalender: Legende nur mit dem, was im Monat vorkommt
+
+    func testCalendarLegendOnlyListsKindsInMonth() {
+        let inDecember: (Date) -> Bool = { CycleMath.calendar.isDate($0, equalTo: self.d(2026, 12, 1), toGranularity: .month) }
+        let kinds = CalendarLegend.kinds(period: [d(2026, 11, 25), d(2026, 11, 29)], forecast: [d(2026, 12, 24)],
+                                         fertile: [d(2026, 12, 5), d(2027, 1, 3)], ovulation: [d(2026, 12, 10)],
+                                         entries: [], inMonth: inDecember)
+        XCTAssertEqual(kinds, [.forecast, .fertile, .ovulation])
+        XCTAssertTrue(CalendarLegend.kinds(period: [], forecast: [], fertile: [d(2027, 1, 3)], ovulation: [], entries: [],
+                                           inMonth: inDecember).isEmpty)
     }
 
     // MARK: Eintragen: Verwerfen nur bei echten Änderungen

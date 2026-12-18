@@ -64,6 +64,7 @@ struct TodayView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, Leicht.pageBottom)
             }
+            .fadesAboveTabBar()
             .appBackground()
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -74,21 +75,14 @@ struct TodayView: View {
         .sheet(isPresented: $pickFirst) { FirstPeriodPicker(usualPeriod: settings.usualPeriod) }
     }
 
-    // MARK: Kopf mit Zyklustag
+    // MARK: Kopf
 
+    /// Datum und Titel. Der Zyklustag steht nur noch einmal, groß im Bogen mit „Zyklustag“ darüber (Blindtest v7: vorher
+    /// zusätzlich als Abzeichen oben rechts, im Dunkeln mit knappem Kontrast).
     private var header: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .bottom, spacing: 12) {
-                titleBlock
-                Spacer(minLength: 8)
-                cycleDayBadge
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                titleBlock
-                cycleDayBadge
-            }
-        }
-        .padding(.top, PremiumMetrics.tight)
+        titleBlock
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, PremiumMetrics.tight)
     }
 
     private var titleBlock: some View {
@@ -102,20 +96,6 @@ struct TodayView: View {
                 .accessibilityAddTraits(.isHeader)
         }
         .accessibilityElement(children: .combine)
-    }
-
-    @ViewBuilder private var cycleDayBadge: some View {
-        if !settings.paused, let day = forecast.cycleDay {
-            Text(T("today.cycleDay", day))
-                .font(Typo.bodyStrong)
-                .foregroundStyle(Palette.coralText)
-                .fixedSize()
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                // Hell und dunkel gleich gewichtet: blasse Tönung mit Korallen-Schrift (Blindtest v6, dunkel vorher voll).
-                .background(Palette.coralTint, in: Capsule())
-                .padding(.bottom, 4)
-        }
     }
 
     // MARK: Zyklus-Bogen und Vorausschau (eine Quelle: `NextPeriod`)
@@ -148,21 +128,23 @@ struct TodayView: View {
         }
     }
 
-    /// Zyklus-Bogen des laufenden Zyklus (eine Datenquelle mit Kalender und Vorausschau: `Forecast`). Die erwartete
-    /// Periode auf dem Bogen sind dieselben Tage wie im Kalender (ab dem erwarteten Beginn, Ø-Dauer).
+    /// Zyklus-Bogen des laufenden Zyklus (eine Datenquelle mit Kalender und Vorausschau: `Forecast`). Der Bogen ist
+    /// genau ein Zyklus (Tag 1 bis Ø-Länge, bei Verspätung bis heute): „heute“ steht bei Tag/Länge, wie die Mitte sagt
+    /// („24 von ca. 29“, Blindtest v7). Wo die nächste Periode beginnt, zeigt das hohle runde Ende rechts.
     @ViewBuilder private func arcBlock(_ f: Forecast) -> some View {
         if let model = RulerModel.current(spans: spans, forecast: f, showFertile: showFertile) {
-            let next = model.next
-            let day = f.cycleDay ?? model.marker ?? 1
-            CycleArc(days: model.days, periodDays: model.periodDays, today: model.marker, fertile: model.fertile,
-                     ovulation: model.ovulation, nextPeriod: next,
+            let arc = ArcDays.make(model: model, forecast: f)
+            CycleArc(days: arc.days, periodDays: arc.periodDays, today: arc.today, fertile: arc.fertile,
+                     ovulation: arc.ovulation, nextPeriod: nil,
                      periodLabel: T("legend.period"),
-                     fertileLabel: model.fertile == nil ? nil : T("arc.fertile"),
-                     ovulationLabel: model.ovulation == nil ? nil : T("arc.ovulation"),
-                     nextLabel: next == nil ? nil : T("arc.next"),
-                     centerNumber: "\(day)", centerBottom: T("arc.of", f.cycleLength))
+                     fertileLabel: arc.fertile == nil ? nil : T("arc.fertile"),
+                     ovulationLabel: arc.ovulation == nil ? nil : T("arc.ovulation"),
+                     nextLabel: arc.endCap ? T("arc.next") : nil,
+                     centerTop: T("arc.cycleDay"),
+                     centerNumber: "\(arc.today)", centerBottom: T("arc.of", f.cycleLength),
+                     endCap: arc.endCap)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("arc.a11y", day, f.cycleLength))
+                .accessibilityLabel(T("arc.a11y", arc.today, f.cycleLength))
         }
     }
 
@@ -337,7 +319,7 @@ struct TodayView: View {
         guard let log, !log.isEmpty else { return nil }
         var parts: [String] = []
         if let f = log.flow { parts.append(f.title) } else if log.isPeriod { parts.append(T("legend.period")) }
-        parts += Symptom.allCases.filter(log.symptoms.contains).map(\.title)
+        parts += Symptom.allCases.filter(log.symptoms.contains).map(\.standaloneTitle)
         if let t = log.temperature { parts.append(t.twoDecimals + " °C") }
         if !log.note.isEmpty { parts.append(log.note) }
         return parts.joined(separator: " · ")

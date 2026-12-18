@@ -69,6 +69,34 @@ struct RulerModel: Equatable, Sendable {
     }
 }
 
+/// Tage auf dem Bogen von „Heute“: genau ein Zyklus von Tag 1 bis zur Ø-Länge (bei Verspätung bis heute). So steht
+/// „heute“ bei Tag/Länge (Tag 24 von 29 = 83 % des Bogens), wie die Mitte „24 von ca. 29“ sagt (Blindtest v7: vorher
+/// reichte der Bogen bis zum Ende der nächsten Periode, der Punkt stand bei 69 %). Die nächste Periode beginnt am
+/// rechten Ende (`endCap`). Alle Tage 1-basiert.
+struct ArcDays: Equatable, Sendable {
+    var days: Int
+    var periodDays: Int
+    var today: Int
+    var fertile: ClosedRange<Int>?
+    var ovulation: Int?
+    /// Rundes hohles Ende rechts: Es gibt eine erwartete nächste Periode.
+    var endCap: Bool
+
+    /// Stelle von „heute“ auf dem Bogen (0 = links unten, 1 = rechts unten).
+    var todayFraction: Double { Double(today) / Double(max(days, 1)) }
+
+    static func make(model: RulerModel, forecast f: Forecast) -> ArcDays {
+        let today = max(1, f.cycleDay ?? model.marker ?? 1)
+        let days = max(f.cycleLength, today, 1)
+        var fertile: ClosedRange<Int>?
+        if let w = model.fertile, w.lowerBound <= days { fertile = w.lowerBound...min(w.upperBound, days) }
+        var ovulation: Int?
+        if let o = model.ovulation, o <= days { ovulation = o }
+        return ArcDays(days: days, periodDays: min(model.periodDays, days), today: min(today, days),
+                       fertile: fertile, ovulation: ovulation, endCap: model.next != nil)
+    }
+}
+
 /// Ein Balken im Verlauf: abgeschlossener (oder laufender) Zyklus mit Periodenanteil, auf gemeinsamer Skala.
 struct CycleBar: Equatable, Identifiable, Sendable {
     var start: Date
@@ -83,9 +111,27 @@ struct CycleBar: Equatable, Identifiable, Sendable {
 
     static let gapThreshold = 45
 
-    /// Gemeinsame Skala (Tage über die volle Breite): längster Balken, mindestens 35, höchstens 60 Tage.
-    static func scale(_ bars: [CycleBar]) -> Int {
-        min(60, max(35, bars.map(\.length).max() ?? 0))
+    /// Übliche erste Zahl der Achse.
+    static let axisStart = 20
+
+    /// Gemeinsame Achse aller Balken in Tagen. Sie beginnt bei 20 statt 0, damit 28, 29 und 30 Tage sichtbar verschieden
+    /// lang sind (Blindtest v7: vorher je etwa 1 % Unterschied); die Karte beschriftet den Anfang („ab 20“). Ist ein
+    /// abgeschlossener Zyklus kürzer als 25 Tage, rückt der Anfang in 5er-Schritten nach unten (mindestens 5 Tage Luft).
+    /// Ende: längster Balken plus 3 Tage, mindestens 32, höchstens 60.
+    static func axis(_ bars: [CycleBar]) -> ClosedRange<Int> {
+        var lo = axisStart
+        if let shortest = bars.filter({ !$0.isRunning }).map(\.length).min(), shortest - 5 < lo {
+            lo = max(0, (shortest - 5) / 5 * 5)
+        }
+        let longest = bars.map(\.length).max() ?? 0
+        let hi = min(60, max(32, longest + 3))
+        return lo...max(hi, lo + 10)
+    }
+
+    /// Breite des Balkens als Anteil der Achse (0 … 1); kürzer als der Achsenanfang = 0.
+    static func fraction(_ days: Int, axis: ClosedRange<Int>) -> Double {
+        let span = Double(max(axis.upperBound - axis.lowerBound, 1))
+        return min(max(Double(days - axis.lowerBound) / span, 0), 1)
     }
 
     /// Aus den Zeilen des Verlaufs (neueste zuerst), laufender Zyklus mit den Tagen bis `today`.
@@ -190,5 +236,21 @@ struct ForecastText {
         case 1: return T("today.rel.tomorrow")
         default: return T("today.inAbout", days)
         }
+    }
+}
+
+/// Legende des Kalenders: nur die Arten, die im gezeigten Monat vorkommen, in fester Reihenfolge (Blindtest v7).
+enum CalendarLegend {
+    static func kinds(period: Set<Date>, forecast: Set<Date>, fertile: Set<Date>, ovulation: Set<Date>, entries: Set<Date>,
+                      inMonth: (Date) -> Bool) -> [LegendItem.Kind] {
+        func occurs(_ days: Set<Date>) -> Bool { days.contains(where: inMonth) }
+        var result: [LegendItem.Kind] = []
+        if occurs(period) { result.append(.period) }
+        if occurs(forecast) { result.append(.forecast) }
+        // Eisprung liegt immer in den fruchtbaren Tagen; die Raute erklärt sich nur zusammen mit dem Band.
+        if occurs(fertile) { result.append(.fertile) }
+        if occurs(ovulation) { result.append(.ovulation) }
+        if occurs(entries) { result.append(.entry) }
+        return result
     }
 }

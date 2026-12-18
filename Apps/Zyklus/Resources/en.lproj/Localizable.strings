@@ -186,7 +186,7 @@
 "me.showFertile" = "Show fertile days";
 "me.reminders" = "Reminders";
 "me.reminders.footer" = "Reminders run only on this iPhone.";
-"me.rem.period" = "Remind me 2 days before my period";
+"me.rem.period" = "2 days before my period";
 "me.rem.fertile" = "Start of fertile days";
 "me.rem.pill" = "Daily pill";
 "me.rem.pill.time" = "Time";
@@ -327,3 +327,13 @@
 "hist.summary.count" = "%d completed cycles";
 "me.display.note" = "Estimated · not suitable for contraception";
 "me.about.note" = "A diary, not a medical device · no diagnosis";
+"sym.discharge.labeled" = "Discharge: %@";
+"arc.cycleDay" = "Cycle day";
+"hist.running" = "ongoing";
+"hist.axis.from" = "from %d";
+"hist.axis.a11y" = "Axis from %1$d to %2$d days";
+"me.goal.track" = "Cycle";
+"me.goal.conceive" = "Conceive";
+"entry.save.empty" = "Select something first.";
+"paywall.ctaTrial" = "%d-day free trial";
+"paywall.charge" = "The first %d days cost nothing.";

@@ -44,6 +44,7 @@ struct MeView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, Leicht.pageBottom)
             }
+            .fadesAboveTabBar()
             .appBackground()
             .toolbar(.hidden, for: .navigationBar)
             .manageSubscriptionsSheet(isPresented: $showManage)
@@ -86,8 +87,9 @@ struct MeView: View {
         goal == .conceive ? "leaf" : "calendar"
     }
 
+    /// Kurze Namen für den Umschalter (Blindtest v7: „Zyklus verfolgen“ brach um, die Felder waren ungleich hoch).
     private func goalTitle(_ goal: CycleSettings.Goal) -> String {
-        goal == .conceive ? T("q.goal.conceive") : T("q.goal.track")
+        goal == .conceive ? T("me.goal.conceive") : T("me.goal.track")
     }
 
     /// Ziel: Symbol in der Farbe des Ziels (ohne getönten Kreis) und zwei gleich breite Felder nebeneinander als
@@ -105,14 +107,14 @@ struct MeView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
             }
-            // Nebeneinander, gleich breit; lange Wörter oder große Schrift brechen im Feld um.
+            // Nebeneinander, gleich breit und gleich hoch: je eine Zeile ohne Haken (die Füllung zeigt die Wahl).
             HStack(spacing: 10) { goalChips }
         }
     }
 
     private var goalChips: some View {
         ForEach(CycleSettings.Goal.allCases, id: \.self) { goal in
-            ChoiceChip(title: goalTitle(goal), isOn: settings.goal == goal, fills: true) { settings.goal = goal }
+            ChoiceChip(title: goalTitle(goal), isOn: settings.goal == goal, fills: true, singleLine: true) { settings.goal = goal }
         }
     }
 

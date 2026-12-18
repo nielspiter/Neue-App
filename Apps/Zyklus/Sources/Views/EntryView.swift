@@ -201,8 +201,8 @@ struct EntryView: View {
     private func symbol(_ g: SymptomGroup) -> String {
         switch g {
         case .mood: return "face.smiling"
-        // Linien-Symbol wie Tropfen und Gesicht (vorher eine gefüllte Figur, Blindtest v6).
-        case .body: return "bolt.heart"
+        // Körperumriss als Linien-Symbol (Blindtest v7: das Herz mit Blitz las sich wie Stimmung).
+        case .body: return "figure.stand"
         case .discharge: return "humidity"
         case .sleep: return "moon.zzz"
         case .digestion: return "fork.knife"
@@ -331,16 +331,31 @@ struct EntryView: View {
         }
     }
 
-    /// „Speichern“ oben rechts in Koralle, mit der Zahl der Angaben, sobald etwas gewählt ist. Deaktiviert zeigt die
-    /// Leiste es im üblichen Grau (lesbar), statt weißer Schrift auf hellgrauer Fläche.
-    private var saveButton: some View {
-        Button(action: save) {
-            Text(draft.count > 0 ? T("entry.save.count", draft.count) : T("entry.save"))
-                .font(Typo.bodyStrong)
-                .lineLimit(1)
+    /// „Speichern“ oben rechts: mit Angaben als gefüllter Korallen-Knopf mit Zahl („Speichern (2)“), ohne Angaben in
+    /// Nebentext-Grau (4,5:1, lesbar). Blindtest v7: das System-Grau der deaktivierten Leiste war kaum zu sehen; deshalb
+    /// bleibt der Knopf bedienbar und tut ohne Angaben nichts (VoiceOver-Hinweis: erst etwas auswählen).
+    @ViewBuilder private var saveButton: some View {
+        if draft.count > 0 {
+            Button(action: save) {
+                Text(T("entry.save.count", draft.count))
+                    .font(Typo.bodyStrong)
+                    .foregroundStyle(Palette.onAction)
+                    .lineLimit(1)
+            }
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            .tint(Palette.action)
+            .disabled(saving)
+        } else {
+            Button {} label: {
+                Text(T("entry.save"))
+                    .font(Typo.bodyStrong)
+                    .foregroundStyle(Palette.mute)
+                    .lineLimit(1)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("entry.save.empty"))
         }
-        .tint(Palette.coralText)
-        .disabled(saving || draft.count == 0)
     }
 
     private var dayPicker: some View {

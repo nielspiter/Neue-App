@@ -186,7 +186,7 @@
 "me.showFertile" = "Mostra giorni fertili";
 "me.reminders" = "Promemoria";
 "me.reminders.footer" = "I promemoria funzionano solo su questo iPhone.";
-"me.rem.period" = "Avvisami 2 giorni prima delle mestruazioni";
+"me.rem.period" = "2 giorni prima del ciclo";
 "me.rem.fertile" = "Inizio dei giorni fertili";
 "me.rem.pill" = "Pillola quotidiana";
 "me.rem.pill.time" = "Ora";
@@ -327,3 +327,13 @@
 "hist.summary.count" = "%d cicli completi";
 "me.display.note" = "Stima · non adatto alla contraccezione";
 "me.about.note" = "Un diario, non un dispositivo medico · nessuna diagnosi";
+"sym.discharge.labeled" = "Perdite: %@";
+"arc.cycleDay" = "Giorno del ciclo";
+"hist.running" = "in corso";
+"hist.axis.from" = "da %d";
+"hist.axis.a11y" = "Asse da %1$d a %2$d giorni";
+"me.goal.track" = "Ciclo";
+"me.goal.conceive" = "Gravidanza";
+"entry.save.empty" = "Prima scegli qualcosa.";
+"paywall.ctaTrial" = "Prova gratis per %d giorni";
+"paywall.charge" = "I primi %d giorni non costano nulla.";

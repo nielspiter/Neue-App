@@ -65,8 +65,12 @@ enum AppRecipe {
         minimumAge: 16,
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: true,
+        // Eigene Wortwahl für Kern-Texte (Blindtest v7, Bezahlseite): überall „gratis“ wie auf der Tarif-Karte, und der
+        // Abbuchungstag steht nur noch einmal (im Kleingedruckten unter dem Knopf), nicht zusätzlich als eigene Zeile.
         texts: [
-            "paywall.calm.cancel": T("paywall.cancel")
+            "paywall.calm.cancel": T("paywall.cancel"),
+            "paywall.cta.trial": T("paywall.ctaTrial"),
+            "paywall.calm.charge": T("paywall.charge")
         ]
     )
 
@@ -199,7 +203,10 @@ enum Palette {
     static let cardEdge = dyn(0x1F2026, 0x1F2026, alpha: 0, darkAlpha: 1)
 }
 
-/// Schrift-Rangordnung „Calendula hell“: nur Systemschrift (SF Pro), große Zahlen in SF Pro Rounded und leicht.
+/// Schrift-Rangordnung „Calendula hell“. Eigene Bildsprache ohne neue Farbe (Blindtest v7, Maßnahme 1): Titel und große
+/// Zahlen in der Serifen-Variante der Systemschrift (New York), Fließtext, Knöpfe und Beschriftungen in SF Pro. Serif statt
+/// Rounded, weil Rounded nah an Flo und an Leichtraum (gleiche Menüleiste, Schrift rounded) liegt; die Serife wirkt wie ein
+/// gedrucktes Tagebuch und passt zum Pflanzennamen. Keine eingebettete Schrift: kostet nichts, wächst mit der Schriftgröße.
 /// Alle Stufen wachsen mit der eingestellten Schriftgröße.
 enum Typo {
     /// Feste Größe, die mit der eingestellten Schriftgröße mitwächst.
@@ -207,20 +214,20 @@ enum Typo {
         UIFontMetrics(forTextStyle: style).scaledValue(for: size)
     }
 
-    /// Große Zahl in der Vorausschau („4“), gerundet und leicht.
-    static var display: Font { .system(size: scaled(56, .largeTitle), weight: .light, design: .rounded) }
-    /// Zeitraum der Vorausschau („18.–20. Dez.“), gerundet und normal (nicht zu dünn, Astra N2).
-    static var rangeDisplay: Font { .system(size: scaled(40, .largeTitle), weight: .regular, design: .rounded) }
+    /// Große Zahl in der Vorausschau („4“), Serife.
+    static var display: Font { .system(size: scaled(56, .largeTitle), weight: .regular, design: .serif) }
+    /// Zeitraum der Vorausschau („18.–20. Dez.“), Serife, normal (nicht zu dünn, Astra N2).
+    static var rangeDisplay: Font { .system(size: scaled(40, .largeTitle), weight: .regular, design: .serif) }
     /// Zahl in der Mitte des Zyklus-Bogens („24“).
-    static var arcNumber: Font { .system(size: scaled(52, .largeTitle), weight: .light, design: .rounded) }
+    static var arcNumber: Font { .system(size: scaled(56, .largeTitle), weight: .regular, design: .serif) }
     /// Titel eines Bildschirms („Heute“, „Verlauf“, „Ich“).
-    static let title = Font.system(.largeTitle, design: .default, weight: .semibold)
+    static let title = Font.system(.largeTitle, design: .serif, weight: .semibold)
     /// Titel im Eintragen-Blatt (Tag) und Kartentitel.
-    static let sheetTitle = Font.system(.title3, design: .default, weight: .semibold)
-    /// Große Kennzahl („Ø 28“), gerundet und leicht.
-    static var stampNumber: Font { .system(size: scaled(56, .largeTitle), weight: .light, design: .rounded) }
+    static let sheetTitle = Font.system(.title3, design: .serif, weight: .semibold)
+    /// Große Kennzahl („Ø 28“), Serife.
+    static var stampNumber: Font { .system(size: scaled(56, .largeTitle), weight: .regular, design: .serif) }
     /// Kennzahl in Zeilen (Temperatur).
-    static let figure = Font.system(.title, design: .rounded, weight: .regular)
+    static let figure = Font.system(.title, design: .serif, weight: .regular)
     /// Ziffern im Kalender.
     static let calendarDay = Font.system(.title3, design: .default, weight: .regular)
     /// Hervorgehobene Zeile in Karten („Beginn etwa 18.–20. Dez.“) und Text neben großen Zahlen.

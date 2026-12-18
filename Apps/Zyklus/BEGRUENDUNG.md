@@ -399,6 +399,76 @@ Quelle: `entwuerfe/app-fotos-v6/blindtest.md`. Noch nicht neu fotografiert.
 - **Abstand unten.** Am Ende von Heute, Kalender, Verlauf und Ich bleiben jetzt einheitlich 48 pt frei (`Leicht.pageBottom`), zusätzlich zum Platz für die Menüleiste. So endet die letzte Karte über der Leiste.
 - **Offen** (Maßnahmen 2 und 3, Rest): Der Bogen sitzt noch nicht ohne Karte auf dem Grund. Verlauf und Ich haben noch Karten. Die Menüleiste unterscheidet sich noch nicht von Leichtraum. Außerdem offen: die Beschriftung im Begrüßungsbild und die Bezahlseite (Beispielpreis-Zeile kommt aus dem Kern).
 
+### Korrekturen nach Blindtest v7 (18.12.)
+
+Quelle: `entwuerfe/app-fotos-v7/blindtest.md`. Noch nicht neu fotografiert.
+
+- **Nichts scheint mehr unter der Menüleiste durch.** Der Kern hält unter jeder Seite Platz für die schwebende Leiste frei
+  (`safeAreaInset` in `TabShell`: Höhe der Leiste plus 20 pt Ausblendung). Der Inhalt lief aber dahinter weiter und schimmerte
+  durch die halb durchsichtige Ausblendung (Heute: grauer Text; Kalender: halbe Tageskarte; Verlauf: „Beschwerden rund um die
+  Periode“; Ich: „Pille täglich“). Jetzt endet der scrollende Inhalt auf Heute, Kalender, Verlauf und Ich weich am Rand dieses
+  freien Platzes (`fadesAboveTabBar()` in `Leicht.swift`, 28 pt Ausblendung). Was weiter unten steht, erscheint erst beim
+  Scrollen. Ob die Leiste jetzt sauber über leerem Grund steht, zeigt erst der nächste Fotolauf. Der Kalender ist außerdem
+  kompakter (Zeile 58 statt 64 pt).
+- **Verlauf: ein Maßstab für alle Balken.** „läuft · 24“ stand in der Zahlenspalte und war breiter als „29“. Dadurch war der
+  Balken des laufenden Zyklus kürzer. Jetzt haben alle Zeilen dieselbe Spaltenbreite. „läuft“ steht klein unter dem Datum,
+  rechts nur „24“. Die Achse beginnt bei 20 Tagen statt bei 0, unter den Balken steht „ab 20“ und das Achsenende. So sind 28,
+  29 und 30 Tage sichtbar verschieden: je Tag 7,7 % der Breite, vorher etwa 2,9 %. Der Punkt am Balkenende bedeutet: Hier
+  begann die nächste Periode. Die Periodenlänge steht in der Tabelle, nicht mehr im Balken. Sie läge auf der verkürzten
+  Achse links außerhalb. Tests: `testCycleBarAxisSeparatesSimilarLengths`, `testCycleBarsScaleAndGap`.
+- **Heute: der Zyklustag steht nur einmal.** Das Abzeichen „Zyklustag 24“ oben ist entfallen. Im Bogen steht jetzt
+  „Zyklustag / 24 / von ca. 29“. Damit ist auch der knappe Kontrast des Abzeichens im Dunkelmodus weg.
+- **Heute-Punkt genau bei 24/29.** Der Bogen ist jetzt genau ein Zyklus (Tag 1 bis Ø-Länge, bei Verspätung bis heute). Der
+  Punkt steht bei Tag ÷ Länge, also 83 % statt 69 %. Vorher reichte der Bogen bis zum Ende der nächsten Periode
+  (34 Tage). Die nächste Periode ist jetzt das runde, hohle Ende rechts mit Korallen-Rand und der Beschriftung „nächste
+  Periode“ (`ArcDays` in `Sources/Ruler.swift`, Tests `testArcPlacesTodayAtDayOverCycleLength`, `testArcGrowsWhenLate`).
+- **„wie Eiweiß“ mit Etikett.** Überall außerhalb des Eintragen-Blatts steht „Ausfluss: wie Eiweiß“ (auch „klebrig“,
+  „cremig“, „wässrig“): auf Heute, im Kalender, im Verlauf, im Bericht und in der Tabelle (`Symptom.standaloneTitle`). Im
+  Eintragen-Blatt steht die Überschrift „Ausfluss“ ohnehin darüber.
+- **Begrüßungsbild.** Alle Bogenstücke haben runde Enden. Das rechte Ende ist kein eckiges leeres Rechteck mehr, sondern
+  rund und hohl wie in der App. Der Bogen zeigt wie auf Heute genau einen Zyklus (`bild/begruessung.py`, beide Bilder neu
+  erzeugt).
+- **Kalender.**
+  - Die Legende zeigt nur, was im gezeigten Monat vorkommt (`CalendarLegend`, Test
+    `testCalendarLegendOnlyListsKindsInMonth`).
+  - Alle Zeiträume sind jetzt Bänder unter der Ziffer: gefüllt = Periode, gestreift = erwartet, schmal himmelblau = fruchtbar,
+    Raute = Eisprung. Die blaue Fläche hinter den Ziffern ist entfallen.
+  - **Der 3. Januar war kein Rechenfehler.** Dort beginnt das nächste fruchtbare Fenster: 24. Dez. + 15 Tage = Eisprung
+    8. Jan., Fenster 3.–9. Jan. Weil der Kalender am Monatsende nur diesen einen Tag des Fensters zeigte, wirkte es wie ein
+    Zufallsfeld. Tage des Nachbarmonats zeigen jetzt nur die Ziffer und keine Markierung. Die Bänder enden am Monatsrand.
+- **Ich.** Die Ziel-Felder heißen kurz „Zyklus“ und „Kinderwunsch“. Sie haben je eine Zeile, keinen Haken, sind gleich hoch
+  und verkleinern zu lange Wörter leicht. „2 Tage vor der Periode erinnern“ heißt jetzt „2 Tage vor der Periode“, die
+  Überschrift sagt schon „Erinnerungen“. Damit bricht der Text nicht mehr um und der Schalter steht mittig.
+- **Eintragen.** „Speichern (n)“ ist ein gefüllter Korallen-Knopf, sobald etwas gewählt ist. Ohne Angaben steht „Speichern“
+  in Nebentext-Grau (4,5:1) statt im blassen System-Grau und tut nichts. „Körper & Schmerzen“ hat jetzt einen Körperumriss
+  (`figure.stand`) statt des Herzens mit Blitz.
+- **Bezahlseite (nur was die App steuern kann).** Der Knopf heißt jetzt „7 Tage gratis testen“ wie die Tarif-Karte, vorher
+  „kostenlos“. In allen App-Texten steht nur „gratis“. Die Zeile über dem Knopf nennt den Abbuchungstag nicht mehr („Die
+  ersten 7 Tage kosten nichts.“). Er steht nur noch einmal, im Kleingedruckten unter dem Knopf (eigene Texte für
+  `paywall.cta.trial` und `paywall.calm.charge` in `Recipe.swift`).
+- **Eigene Schrift für Titel und große Zahlen: Serife (New York, `design: .serif`).** Das gilt für die Seitentitel, die
+  Kartentitel, die Zahl im Bogen, „Ø 29“ und die Temperatur (`Typo` in `Recipe.swift`). Gewählt wurde Serife, nicht
+  Rounded:
+  - Rounded liegt nah an Flo und an Leichtraum, das dieselbe Menüleiste hat und Rounded nutzt.
+  - Die Serife wirkt wie ein gedrucktes Tagebuch und passt zum Pflanzennamen.
+  - Sie kostet nichts und wächst mit der Schriftgröße.
+  Koralle bleibt die einzige Handlungsfarbe.
+- **Menüleiste: nicht gewechselt.** Im Kern gibt es vier Ausführungen: `dock`, `floating`, `classic` und `quiet`. In der
+  gültigen `docs/VARIANTEN.md` (Stand `cznay1`) hat Calendula keine Zeile, also auch keine zugeteilte Menüleiste. `floating`
+  nutzen dort mehrere Apps, darunter Leichtraum, `quiet` nutzen GainPlate und Mitklage. Ein Wechsel ist ohne Zuteilung nicht
+  erlaubt. Calendula braucht zuerst eine eigene Zeile in `VARIANTEN.md` (Strang „Apps zum Branchenführer optimieren“).
+- **Offen, nur im Kern lösbar:**
+  - Monatspreis und Ersparnis beim Jahresabo (35,99 € ÷ 12 = 3,00 €, 57 % unter 6,99 €). Der Kern zeigt nur „Günstiger pro
+    Monat“ bzw. einen Wochenpreis und hat keinen Platzhalter für den Monatspreis.
+  - Ein eigenes Bild statt des Symbols oben auf der Bezahlseite. `PaywallContent` nimmt nur ein SF-Symbol.
+  - Leerraum unten auf der Bezahlseite.
+  - Leerfeld zwischen Karte und Hinweis auf der Begrüßung.
+  - Beschriftung des Begrüßungsbilds. Text im Bild wäre nicht übersetzbar; dafür bräuchte die Begrüßung im Kern
+    Beschriftungen neben dem Bild.
+  - Serife auch für die Titel der Kern-Seiten (Begrüßung, Bezahlseite). `Theme.fontDesign` gilt im Kern für allen Text,
+    nicht nur für Titel.
+  - Die Zeile „Beispielpreise, nur für Bildschirmfotos.“.
+
 ---
 
 ## Teil C – Sprachen und offene Hürden
