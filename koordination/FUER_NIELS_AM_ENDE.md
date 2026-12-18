@@ -260,3 +260,9 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - Markenprüfung „Etapio“ (DPMA/EUIPO/USPTO Kl. 9/42), App-Store-Name – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Etapio gebaut.
 - Datenschutz-/Hilfeseite: Name, Anschrift, E-Mail des Anbieters eintragen (Platzhalter in `docs/wohnidee/*.html`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
+
+## gainplate (Kalorama)
+- Testversion 207 auf TestFlight ansehen und Rückmeldung geben (Video oder Auswahl) – Empfehlung: bis dahin bleibt alles wie gebaut.
+- Datenschutz-/Hilfeseite: Name, Anschrift, E-Mail des Anbieters eintragen (docs/gainplate/privacy.html, support.html); Seiten veröffentlichen.
+- Markenprüfung „Kalorama“ (DPMA/EUIPO, Klassen 9/42/44) – Websuche 17.12. ohne Treffer in App Store und US-Klasse 9 (Apps/GainPlate/marke/LIESMICH.md); Empfehlung: vor dem Einreichen TMview prüfen, bis dahin Kalorama.
+- Einreichen bei Apple: erst nach Freigaberegel der Messlatte, dann Ihr Ja.
