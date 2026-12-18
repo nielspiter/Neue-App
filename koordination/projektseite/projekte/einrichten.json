@@ -2,7 +2,7 @@
  "name": "Einrichten mit KI",
  "zustaendig": "Konto 1",
  "ampel": "gruen",
- "fortschritt": 46,
+ "fortschritt": 85,
  "leitbild": "Home AI (HUBX); Abgleich AI Decor – KI Hausdesigner, DecAI",
  "leitbild_info": {
   "apple_login": "unklar",
@@ -18,11 +18,11 @@
  },
  "kurz": "Wohnidee: Zimmer, Fassade oder Garten fotografieren, Stil wählen, Vorschläge für genau diesen Raum mit Umsetzungsliste, Preis und Fahrplan. Fotos bleiben auf dem iPhone, nur zur Auswertung kurz an die KI.",
  "ziel": "Veröffentlichung im App Store in 8 Sprachen.",
- "stand": "Etapio im leichten Design-Standard gebaut (alle Bau-Läufe grün); Blindtests zeigen Fortschritt, offen bleibt die Ähnlichkeit durch die gemeinsame Kern-Leiste. Testversion wartet auf App-Eintrag bei Apple.",
- "stand_datum": "2026-12-17",
- "soll_ist": "Soll steht, noch nichts gebaut.",
- "naechstes": "3. Bau-Lauf (Profil-Umbau + ggf. Logo-Feinschliff aus Astra Runde 2); dann TestFlight-Vorbereitung (App-Eintrag bei Apple: Steuerung/Inhaber).",
- "niels_muss": "App-Eintrag „Etapio“ bei Apple anlegen (ca. 3 Minuten, Anleitung in der Frage) – dann folgt die Testversion.",
+ "stand": "Etapio fertig gebaut und geprüft (8 Sprachen, Bildschirmfotos 18.12., alle Bau-Läufe grün); Begründung je Bildschirm mit Alternativen (Apps/Wohnidee/BEGRUENDUNG.md) und Vorstellung (VORSTELLUNG.md) liegen vor. TestFlight-Upload versucht; klappt nach dem App-Eintrag bei Apple (gesammelt von der Steuerung).",
+ "stand_datum": "2026-12-18",
+ "soll_ist": "Soll gebaut bis auf Bild-KI (Fassung 2, Geld) und Feinschliff aus Blindtest 5.",
+ "naechstes": "TestFlight-Upload erneut versuchen, sobald der App-Eintrag besteht; Feinschliff aus Blindtest 5 (Stil-Kachel „Passend“, Budget sichtbar, Räume-Zeilen).",
+ "niels_muss": "Nichts sofort – der App-Eintrag ist in der gesammelten Apple-Liste der Steuerung.",
  "meilensteine": [
   {
    "titel": "Leitbild und Soll",
@@ -850,6 +850,14 @@
   {
    "titel": "Entwurfsseite",
    "url": "https://claude.ai/artifact/C21NMDe3RLAZa12C8oCNRa"
+  },
+  {
+   "titel": "Begründung je Bildschirm",
+   "url": "https://github.com/nielspiter/neue-app/blob/claude/einrichten-leitbild/Apps/Wohnidee/BEGRUENDUNG.md"
+  },
+  {
+   "titel": "Vorstellung",
+   "url": "https://github.com/nielspiter/neue-app/blob/claude/einrichten-leitbild/Apps/Wohnidee/VORSTELLUNG.md"
   }
  ],
  "quellen": [
@@ -858,7 +866,7 @@
   "Apps/Wohnidee/APP.md",
   "koordination/entscheidungen/einrichten.md"
  ],
- "aktualisiert": "2026-12-17T00:50:00Z",
+ "aktualisiert": "2026-12-18T10:10:00Z",
  "von": "1 App-Programmierung › Einrichten mit KI (Konto 1)",
  "besitzer": "Konto 1"
 }
