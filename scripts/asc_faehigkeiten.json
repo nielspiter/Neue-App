@@ -9,6 +9,10 @@
       "name": "Haarbild Widget"
     },
     {
+      "identifier": "com.nielspiter.heimtunnel",
+      "name": "Homevia"
+    },
+    {
       "identifier": "com.nielspiter.heimtunnel.tunnel",
       "name": "Homevia Tunnel"
     }
