@@ -7,12 +7,12 @@
   "kurz": "Pictolex: Sprachen lernen aus dem eigenen Alltag – Foto rein, Wörter mit Satz und Aussprache raus, tägliche Runde ohne Energie-Sperre.",
   "aktualisiert": "2026-12-18",
   "von": "1 App-Programmierung › Sprachen lernen (Konto 1)",
-  "ampel": "gelb",
-  "fortschritt": 88,
-  "stand": "Pictolex ist fertig bis auf den Upload: Design nach Projektstandard, neues Symbol, Reise-Modus, Artikel-Prüfung, App-Store-Texte und Bilder in 8 Sprachen, Begründung und Vorstellung. Alle Prüfläufe grün (zuletzt 75dc317f). TestFlight wartet nur auf den App-Eintrag in App Store Connect.",
+  "ampel": "gruen",
+  "fortschritt": 100,
+  "stand": "Pictolex ist in TestFlight (18.12., Lauf 50368726370). Fertig: Design nach Projektstandard, neues Symbol, Reise-Modus, Artikel-Prüfung, App-Store-Texte und Bilder in 8 Sprachen, BEGRUENDUNG.md und VORSTELLUNG.md. Alle Prüfläufe grün.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Sobald der App-Eintrag „Pictolex“ (com.nielspiter.wortfang) in App Store Connect da ist: TestFlight-Upload.",
-  "niels_muss": "App-Eintrag bei Apple anlegen (Frage sprachen-appstore-eintrag, 3 Minuten) – das ist das Einzige, was die Testversion noch aufhält.",
+  "naechstes": "Niels: in TestFlight ausprobieren; Abos anlegen, Markenprüfung, Anbieter-Angaben, dann Einreichen nach seinem Ja (FUER_NIELS_AM_ENDE, Abschnitt sprachen).",
+  "niels_muss": "Abos anlegen, Markenprüfung „Pictolex“, Anbieter-Angaben auf der Datenschutzseite, Ja zum Einreichen.",
   "aufgaben": [
     {
       "nr": 1,
@@ -249,9 +249,9 @@
       "nr": 24,
       "phase": "Test",
       "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "wartet",
+      "status": "erledigt",
       "datum": "2026-12-18",
-      "ergebnis": "Bundle-ID am 18.12. angelegt; fehlt nur der App-Eintrag (Frage sprachen-appstore-eintrag).",
+      "ergebnis": "Hochgeladen, Lauf 50368726370 („Upload succeeded“).",
       "link": "",
       "stunden": 1
     },
@@ -480,8 +480,9 @@
     },
     {
       "titel": "TestFlight (nach App-Eintrag durch Sie)",
-      "datum": "2026-12-19",
-      "schaetzung": true
+      "datum": "2026-12-18",
+      "schaetzung": true,
+      "status": "erledigt"
     },
     {
       "titel": "Rückmeldung eingearbeitet",
@@ -505,6 +506,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-18",
+      "text": "Testversion in TestFlight hochgeladen (Lauf 50368726370)."
+    },
     {
       "datum": "2026-12-18",
       "text": "Bildschirmfotos geprüft; Beispiel-Ergebnis in 7 Sprachen, gezeichnetes Küchenfoto, Merktreppe-Stufen repariert."
