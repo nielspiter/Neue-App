@@ -164,3 +164,11 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Markenprüfung „ManuLinea“** (DPMA/EUIPO/USPTO, Klassen 9 und 42), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit ManuLinea gebaut.
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail des Anbieters eintragen (Platzhalter in `docs/zeilenweise/privacy.html`, `support.html`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
+## instrument (NotaVolta, Ordner Notenpult)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Minuten, blockiert TestFlight):** Die App-ID ist seit 18.12. angelegt (Lauf 50254804708), der App-Eintrag fehlt. Anleitung: appstoreconnect.apple.com/apps → oben links neben „Apps“ das blaue „+“ → „Neue App“ → Plattform iOS, Name „NotaVolta: Eigene Noten üben“ (falls vergeben „NotaVolta – Noten üben“), Primärsprache Deutsch, Bundle-ID „com.nielspiter.notenpult“ aus der Liste, SKU „notenpult“, Zugriff „Voller Zugriff“ → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- **Preis/Abos** – Empfehlung (gilt als Annahme): `notenpult.premium.yearly` 29,99 €/Jahr mit 7 Tagen gratis, `notenpult.premium.monthly` 4,99 €/Monat, kein Wochenabo. Gratis bleiben ein eigenes Stück, Metronom, Stimmgerät, Tagebuch.
+- **Markenprüfung „NotaVolta“** (DPMA/EUIPO/USPTO, Klassen 9/41/42) und Domains – Empfehlung: vor der Einreichung prüfen; Websuche 14.12. ohne Treffer, bis dahin wird mit NotaVolta gebaut.
+- **Urheberrecht Notenblätter:** Fotos gehen nur zur Auswertung (Tonart, Takt, Tempo, Abschnitte), keine Notenwiedergabe, nichts gespeichert – Empfehlung: so lassen, vor Einreichung kurz rechtlich bestätigen lassen.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, E-Mail des Anbieters eintragen (wird wie bei den anderen Apps als `docs/notenpult/*.html` angelegt).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
+

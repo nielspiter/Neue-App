@@ -2,17 +2,17 @@
  "id": "instrument",
  "name": "NotaVolta (Instrument lernen)",
  "bereich_id": "apps",
- "zustaendig": "Konto 2",
+ "zustaendig": "Konto 1",
  "leitbild": "Simply Piano (Simply Ltd.)",
- "kurz": "Notenpult: Übe-Begleiter für die eigenen Noten – Notenblatt fotografieren, Übeplan, Metronom mit Tempo-Leiter, Stimmgerät, Tagebuch.",
- "aktualisiert": "2026-12-14T22:30:00Z",
- "von": "1 App-Programmierung › Instrument lernen (Teil 2, Konto 2)",
+ "kurz": "NotaVolta: Übe-Begleiter für die eigenen Noten – Notenblatt fotografieren, Abschnitte mit Tempo-Treppe, Metronom, Stimmgerät, Tagebuch, Wochen-Fahrplan bis zum Vorspiel.",
+ "aktualisiert": "2026-12-18T08:40:00Z",
+ "von": "1 App-Programmierung › Instrument lernen (Konto 1)",
  "ampel": "gelb",
- "fortschritt": 70,
- "stand": "Gestaltung entschieden: Claude und Astra einig nach Runde 2 (Stil Kammerton: kühles Hellgrau, klares Blau). Einbau in die App folgt.",
- "stand_datum": "2026-12-14",
- "naechstes": "Stil Kammerton und Platz-1-Bildschirme einbauen, Prüflauf; TestFlight sobald App-Eintrag bei Apple angelegt.",
- "niels_muss": "",
+ "fortschritt": 85,
+ "stand": "Bevorzugte Fassung gebaut: Grundstil Kammerton (kühles Hellgrau, klares Blau), Pult mit großer Tempo-Ziffer, Fahrplan in Wochen, Sprach-Blatt, leichtes App-Symbol. Begründung je Bildschirm, App-Store-Texte in 8 Sprachen, Datenschutzseite fertig. Prüflauf läuft. TestFlight wartet auf den App-Eintrag bei Apple (Ihr Schritt, ca. 3 Minuten).",
+ "stand_datum": "2026-12-18",
+ "naechstes": "Prüflauf abwarten, Bildschirmfotos machen, TestFlight-Bau versuchen; sobald der App-Eintrag da ist: hochladen und Vorstellung.",
+ "niels_muss": "App-Eintrag „NotaVolta“ in App Store Connect anlegen (Bundle-ID com.nielspiter.notenpult, Anleitung in koordination/FUER_NIELS_AM_ENDE.md).",
  "aufgaben": [
   {
    "nr": 1,
@@ -68,9 +68,9 @@
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "35 Videos ausgewertet (ZUSAMMENFASSUNG.md); 40 weitere für Variante C beim Video-Chat bestellt",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "35 Videos ausgewertet (ZUSAMMENFASSUNG.md); Variante C nach Inhaber 14.12. 23:10 (Video-Bremse) durch Recherche ersetzt",
    "link": ""
   },
   {
@@ -127,9 +127,9 @@
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Blinder Zweitprüfer fertig; Astra gestoppt (OpenAI-Guthaben leer, Hürde gemeldet)",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Astra: 3 Grundstile + 14 Varianten (entwuerfe/v2/astra.json)",
    "link": ""
   },
   {
@@ -215,7 +215,7 @@
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
    "status": "offen",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Gegenlesen der Übersetzungen durch zweites Modell (Astra fällt aus, Claude-Unteragent geplant)",
    "link": "",
    "nr": 21
   },
@@ -260,9 +260,9 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "STORE.md in 8 Sprachen, Datenschutz-/Hilfeseite docs/notenpult/, Bildschirmfotos folgen",
    "link": ""
   },
   {
@@ -332,9 +332,9 @@
    "nr": 34,
    "phase": "Entwürfe",
    "titel": "Astra-Entwürfe + Astra-Bewertung, Name und Symbol (Astra-Lauf läuft)",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Astra-Entwürfe, -Bewertung, Name und Symbol eingelesen; Einigung Runde 2",
    "link": "koordination/HUERDEN.md"
   },
   {
@@ -376,7 +376,7 @@
    "titel": "Proxy-Rezept sheetmusic mit Lage der Abschnitte veröffentlichen (proxy.yml)",
    "status": "offen",
    "datum": "",
-   "ergebnis": "Rezept erweitert (page, y_top, y_bottom), Tests grün; ohne Veröffentlichung fällt die App auf die Notenlinien-Leiste zurück",
+   "ergebnis": "Bitte an Steuerung: sheetmusic.ts in den Sammelzweig einmischen (18.12.)",
    "link": "proxy/src/recipes/sheetmusic.ts",
    "stunden": 0.5
   },
@@ -394,9 +394,9 @@
    "nr": 40,
    "phase": "Marke",
    "titel": "Logo NotaVolta: Astra Runde 2 (bis 3 Runden), dann endgültig",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "vorläufig eingebaut: Wiederholungszeichen + Tempo-Treppe",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Logo-Motiv Einigung; Kammerton-Fassung marke/logo-kammerton.svg als App-Symbol",
    "link": "Apps/Notenpult/marke/logo-gemeinsam-1.png",
    "stunden": 1
   },
@@ -406,7 +406,7 @@
    "titel": "Hürde: App-Eintrag NotaVolta in App Store Connect (Inhaber) – Voraussetzung für TestFlight",
    "status": "offen",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "App-ID angelegt (Lauf 50254804708), App-Eintrag fehlt",
    "link": "koordination/HUERDEN.md",
    "stunden": 0.3
   },
@@ -436,9 +436,9 @@
    "nr": 44,
    "phase": "Design",
    "titel": "Astra Fassung 2: 3 Grundstile + 14 Varianten (frage-prio-design-instrument-entwurf-2)",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "eingelesen, abgestimmt",
    "link": "Apps/Notenpult/entwuerfe/v2/",
    "stunden": 0.5
   },
@@ -446,9 +446,9 @@
    "nr": 45,
    "phase": "Design",
    "titel": "Abstimmung v2 Claude + Astra blind (bis 3 Runden), Platz 1 einbauen (NotenpultStyle.current)",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Claude-Seite: Volta, 1-2, 2-4, 3-3, 4-2, 5-2, 6-2, 7-3; Astra Runde 1 angefragt",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Einigung nach Runde 2: Kammerton; 1-2, 2-2, 3-3, 4-2, 5-2, 6-3, 7-4",
    "link": "Apps/Notenpult/entwuerfe/v2/",
    "stunden": 3
   },
@@ -456,9 +456,9 @@
    "nr": 46,
    "phase": "Design",
    "titel": "Entwurfs-Frage instrument-entwuerfe-v2.json mit Bildern",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Frage mit Bildern angelegt; Astra-Entwürfe werden ergänzt",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "instrument-entwuerfe-v2.json",
    "link": "koordination/projektseite/fragen/instrument-entwuerfe-v2.json",
    "stunden": 1
   },
@@ -466,11 +466,38 @@
    "nr": 47,
    "phase": "Marke",
    "titel": "Logo mit neuem leichtem Grundstil abgleichen",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "App-Symbol in Kammerton-Farben neu gezeichnet (leicht)",
+   "link": "Apps/Notenpult/entwuerfe/v2/",
+   "stunden": 1
+  },
+  {
+   "nr": 48,
+   "phase": "Bau",
+   "titel": "Platz 1 v2 einbauen: Grundstil Kammerton, Pult 1-2, Fahrplan 6-3 (Wochen), Profil 7-4 (Sprach-Blatt)",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Commit c937ed03, CI 50254038580",
+   "link": "Apps/Notenpult/Sources/"
+  },
+  {
+   "nr": 49,
+   "phase": "Bau",
+   "titel": "BEGRUENDUNG.md je Bildschirm mit Alternativen (ENTSCHEIDUNGSWEG 9)",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "11 Bildschirme + ganze App, Alternativen als Bilder, vorbereitete Schalter -stil volta, -plan days",
+   "link": "Apps/Notenpult/BEGRUENDUNG.md"
+  },
+  {
+   "nr": 50,
+   "phase": "Bau",
+   "titel": "VORSTELLUNG.md nach TestFlight (ENTSCHEIDUNGSWEG 4/11)",
    "status": "offen",
    "datum": "",
    "ergebnis": "",
-   "link": "Apps/Notenpult/entwuerfe/v2/",
-   "stunden": 1
+   "link": "Apps/Notenpult/VORSTELLUNG.md"
   }
  ],
  "meilensteine": [
@@ -487,12 +514,13 @@
   },
   {
    "titel": "Bau bis Testversion (8 Sprachen)",
-   "datum": "2026-12-17",
-   "schaetzung": true
+   "datum": "2026-12-18",
+   "schaetzung": true,
+   "status": "erledigt"
   },
   {
    "titel": "TestFlight",
-   "datum": "2026-12-18",
+   "datum": "2026-12-19",
    "schaetzung": true
   },
   {
@@ -535,6 +563,10 @@
   {
    "datum": "2026-12-15",
    "text": "Abstimmung v2 abgeschlossen: Stil Kammerton, Platz 1 je Bildschirm (Claude + Astra einig)."
+  },
+  {
+   "datum": "2026-12-18",
+   "text": "Konto 1 übernimmt: Kammerton + Platz 1 gebaut, Begründung, Store-Texte 8 Sprachen, Datenschutzseite, App-ID bei Apple angelegt."
   }
  ],
  "ergebnisse": [
@@ -565,6 +597,20 @@
    "zweig": "claude/instrument-leitbild",
    "fassung": "v2",
    "datum": "2026-12-14"
+  },
+  {
+   "titel": "Begründung je Bildschirm mit Alternativen",
+   "fassung": "1",
+   "datum": "2026-12-18",
+   "repo_pfad": "Apps/Notenpult/BEGRUENDUNG.md",
+   "zweig": "claude/instrument-leitbild"
+  },
+  {
+   "titel": "App-Store-Texte (8 Sprachen)",
+   "fassung": "1",
+   "datum": "2026-12-18",
+   "repo_pfad": "Apps/Notenpult/STORE.md",
+   "zweig": "claude/instrument-leitbild"
   }
  ],
  "leitbild_info": {
@@ -572,5 +618,10 @@
   "icloud_abgleich": "nein, eigenes Konto",
   "webversion": "nein"
  },
- "besitzer": "Konto 2 · 1 App-Programmierung › Instrument lernen (Teil 3)"
+ "besitzer": "Konto 1 · 1 App-Programmierung › Instrument lernen",
+ "entscheidungsweg": "koordination/entscheidungen/instrument.md",
+ "begruendung": {
+  "repo_pfad": "Apps/Notenpult/BEGRUENDUNG.md",
+  "zweig": "claude/instrument-leitbild"
+ }
 }
