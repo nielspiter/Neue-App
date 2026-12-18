@@ -5,15 +5,23 @@
   "zustaendig": "Konto 1",
   "leitbild": "Flighty – Live Flight Tracker",
   "kurz": "Eigene Flüge verfolgen, Logbuch, und bei Verspätung sofort sehen, ob Entschädigung (EU 261) zusteht.",
-  "aktualisiert": "2026-12-18T09:30",
+  "aktualisiert": "2026-12-18T11:15",
   "von": "1 App-Programmierung › Flug-Tracker (Konto 1)",
   "ampel": "gruen",
-  "fortschritt": 70,
-  "stand": "Baufehler behoben, Prüflauf läuft. Begründung je Bildschirm mit Alternativen (BEGRUENDUNG.md), Farb-Alternativen als Bilder, Start-Alternative B im Code umschaltbar. App-ID bei Apple angelegt; App-Eintrag in App Store Connect fehlt noch (Niels, ca. 3 Min.).",
+  "fortschritt": 85,
+  "stand": "Prüflauf grün (Bau + 60 Tests, Lauf 50261317787). Bildschirmfotos und TestFlight-Upload laufen; der Upload braucht noch den App-Eintrag in App Store Connect (Niels). BEGRUENDUNG.md, VORSTELLUNG.md, Store-Texte 8 Sprachen gegengelesen.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Prüflauf grün → Bildschirmfotos → TestFlight-Upload (scheitert ohne App-Eintrag) → VORSTELLUNG.md",
+  "naechstes": "Bildschirmfotos in BEGRUENDUNG.md einsetzen; TestFlight-Upload wiederholen, sobald der App-Eintrag existiert",
   "niels_muss": "App-Eintrag „Avinota“ in App Store Connect anlegen (Bundle com.nielspiter.avinota, ca. 3 Min.); später Ja zu Kosten der Flugdaten.",
   "aufgaben": [
+    {
+      "titel": "Store-Texte FR–PL gegenlesen",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "42 Zeilen korrigiert, Werbetext überall „voraussichtlich“, Längen geprüft",
+      "stunden": 0.5,
+      "stunden_ist": 0.3
+    },
     {
       "titel": "Baufehler aus Prüflauf beheben (Haptics-Import, Zeitstreifen)",
       "status": "erledigt",
@@ -34,7 +42,7 @@
       "titel": "Prüflauf grün + Bildschirmfotos + TestFlight",
       "status": "in Arbeit",
       "datum": "",
-      "ergebnis": "",
+      "ergebnis": "Prüflauf grün 18.12. (50261317787); Fotos + TestFlight laufen",
       "stunden": 2
     },
     {
@@ -486,6 +494,10 @@
   "verlauf": [
     {
       "datum": "2026-12-18",
+      "text": "Erster grüner Prüflauf: App baut, 60 Tests bestanden"
+    },
+    {
+      "datum": "2026-12-18",
       "text": "Konto 1 übernimmt: Baufehler behoben, Begründung je Bildschirm, App-ID bei Apple angelegt"
     },
     {
@@ -506,6 +518,11 @@
     }
   ],
   "ergebnisse": [
+    {
+      "titel": "Prüflauf grün (Bau + Tests)",
+      "datum": "2026-12-18",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/50261317787"
+    },
     {
       "titel": "Leitbild Flighty",
       "url": "https://github.com/nielspiter/Neue-App/blob/claude/flugtracker-leitbild/Apps/Startbahn/LEITBILD.md",
