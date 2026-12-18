@@ -5,13 +5,13 @@
   "zustaendig": "Konto 1",
   "leitbild": "carVertical (DE: App Store 4,7★, ca. 2.000–2.850 Bewertungen; Firma 75,8 Mio € Umsatz 2025) · US: CARFAX (4,9★, ca. 368.000)",
   "kurz": "Gebrauchtwagen-Besichtigung mit Fotos und KI: Prüfbericht, Verhandlungsliste, Fahrgestellnummer offline – ohne Datenkauf, ohne Konto.",
-  "aktualisiert": "2026-12-18 09:45 Wien",
+  "aktualisiert": "2026-12-18 17:00 Wien",
   "von": "1 App-Programmierung › Fahrzeug-Check (Konto 1)",
   "ampel": "gruen",
-  "fortschritt": 88,
-  "stand": "Fertig bis auf den Apple-Eintrag: App baut, Übersetzungen gegengelesen (50 Korrekturen), Store-Texte in 8 Sprachen, Begründung je Bildschirm mit Alternativen und Vorstellung liegen vor. Die App-ID bei Apple habe ich angelegt; für TestFlight fehlt nur Ihr App-Eintrag (ca. 3 Minuten).",
+  "fortschritt": 90,
+  "stand": "Fertig bis auf den Apple-Eintrag: App baut und besteht alle Prüfungen, 14 echte Bildschirmfotos, Übersetzungen gegengelesen, Store-Texte in 8 Sprachen, Begründung je Bildschirm mit Alternativen und Vorstellung liegen vor. Für TestFlight fehlt nur Ihr App-Eintrag bei Apple (ca. 3 Minuten).",
   "stand_datum": "2026-12-18",
-  "naechstes": "Sobald der App-Eintrag besteht: Testversion selbst hochladen. Bis dahin: Bildschirmfotos aus der echten App in Begründung und Store, Test an echten Autos vorbereiten.",
+  "naechstes": "Sobald der App-Eintrag besteht: Testversion hochladen (ein Knopfdruck für den nächsten Chat). Danach: Test an echten Autos, Store-Bilder mit Texten.",
   "niels_muss": "App-Eintrag bei Apple anlegen (Frage fahrzeugcheck-appstore-eintrag, ca. 3 Minuten). Später: Preise, Markenprüfung, Einreichen – gesammelt in koordination/FUER_NIELS_AM_ENDE.md.",
   "aufgaben": [
     {
@@ -432,10 +432,10 @@
       "nr": 46,
       "phase": "Abschluss",
       "titel": "Echte Bildschirmfotos inkl. Prüfbericht, Fahrgestellnummer und Alternativ-Stile",
-      "status": "in Arbeit",
+      "status": "erledigt",
       "datum": "2026-12-18",
-      "ergebnis": "Schalter -shotOpen/-al.stil gebaut, Prüflauf 50254233908",
-      "link": ""
+      "ergebnis": "14 Fotos (Lauf 50322697725), dabei 2 Fehler behoben: „1 Befunde“ → „1 Befund“ (8 Sprachen), Beispiel-Bestand frisch je Foto; Prüflauf 50313920732 grün",
+      "link": "docs/screenshots/Autolupe-2-garage.jpg"
     }
   ],
   "meilensteine": [
@@ -489,6 +489,10 @@
   "verlauf": [
     {
       "datum": "2026-12-18",
+      "text": "14 echte Bildschirmfotos; „1 Befund“ korrigiert; Prüflauf grün. TestFlight wartet nur auf den App-Eintrag."
+    },
+    {
+      "datum": "2026-12-18",
       "text": "Konto 1 übernimmt (besitzer). Übersetzungen gegengelesen, Store-Texte 8 Sprachen, Begründung + Vorstellung, App-ID bei Apple angelegt; TestFlight wartet nur auf den App-Eintrag."
     },
     {
@@ -533,6 +537,13 @@
     }
   ],
   "ergebnisse": [
+    {
+      "titel": "Bildschirmfotos aus der App (14)",
+      "repo_pfad": "docs/screenshots/Autolupe-2-garage.jpg",
+      "zweig": "claude/fahrzeugcheck-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-18"
+    },
     {
       "titel": "Übersetzungen gegengelesen",
       "repo_pfad": "Apps/Autolupe/UEBERSETZUNG_GEPRUEFT.md",
