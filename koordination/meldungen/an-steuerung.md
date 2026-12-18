@@ -516,3 +516,4 @@ claude/project-thread-cznay1 (vorher fetch + rebase). Chats im Repo apotheken-ge
 - 2026-12-18 13:30 Wien · scanner (Folenda) · Konto 1 besitzer · TestFlight hochgeladen (Lauf 50267148066), BEGRUENDUNG.md + VORSTELLUNG.md fertig, Store-Texte 8 Sprachen; Bildschirmfoto-Lauf 50259653473 wartet auf Mac.
 - 2026-12-18 14:40 Wien · boerse: TestFlight Build 248 hochgeladen (50267276843). VORSTELLUNG.md + BEGRUENDUNG.md auf claude/boerse-leitbild. Bildschirmfotos-Lauf 50282177397 wartet auf Mac.
 - 2026-12-18 12:14 UTC · Pakuno/Paket (Konto 1) · FERTIG · Erste Testversion auf TestFlight: Build 256 (Lauf 50284901147). VORSTELLUNG.md und BEGRUENDUNG.md liegen vor; offen nur Inhaber-Punkte (Abos, Marke, Anbieterdaten, Einreichen). · Zweig claude/paket-leitbild
+- 2026-12-18 Wien · laufen · Lapio auf TestFlight (50283968528), BEGRUENDUNG.md + VORSTELLUNG.md fertig – vorläufiger Abschluss; Übergabe an Zugang 2 in Apps/Hausrunde/UEBERGABE.md.

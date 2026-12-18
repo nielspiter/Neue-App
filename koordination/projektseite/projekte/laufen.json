@@ -8,10 +8,10 @@
  "aktualisiert": "2026-12-18",
  "von": "1 App-Programmierung › Laufen & Rad (Konto 1)",
  "ampel": "gruen",
- "fortschritt": 88,
- "stand": "Erste Testversion auf TestFlight hochgeladen (18.12., Lauf 50254114382). Fassung „Lapio“ mit Streckenumriss und Teilen-Bild folgt im nächsten Upload. Bildschirmfotos neu, Store-Texte 8 Sprachen, Begründung und Vorstellung fertig.",
+ "fortschritt": 92,
+ "stand": "Fassung „Lapio“ auf TestFlight (Lauf 50283968528, 18.12.), Prüflauf grün. Begründung je Bildschirm mit Alternativen, Vorstellung, Store-Texte 8 Sprachen, Bildschirmfotos fertig. Vorläufiger Abschluss erreicht.",
  "stand_datum": "2026-12-18",
- "naechstes": "TestFlight-Upload der Fassung Lapio abwarten; danach Sperrbildschirm-Anzeige und Apple Health. Ab 19.12. 9:00 übernimmt Zugang 2.",
+ "naechstes": "Zugang 2 (ab 19.12. 9:00): Sperrbildschirm-Anzeige, Apple Health, Rückmeldung einarbeiten.",
  "niels_muss": "Nichts Dringendes. Später: Abos anlegen, Markenprüfung Lapio, Anbieterdaten auf der Datenschutzseite (FUER_NIELS_AM_ENDE.md).",
  "aufgaben": [
   {
@@ -483,6 +483,10 @@
   "Kern gratis, Plus 3,99 €/24,99 € (Annahme)"
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-18",
+   "text": "Fassung Lapio auf TestFlight; vorläufiger Abschluss (BEGRUENDUNG + VORSTELLUNG)"
+  },
   {
    "datum": "2026-12-18",
    "text": "Erste Testversion auf TestFlight; Bildschirmfotos neu (Lapio)"
