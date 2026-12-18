@@ -84,7 +84,7 @@ struct WeekView: View {
                 } label: {
                     HStack(alignment: .lastTextBaseline, spacing: 6) {
                         Text("\(left)").font(Typo.mono(34, .title)).foregroundStyle(left == 0 ? Palette.warn : Palette.accent)
-                        Text(T("week.left.caption")).font(Typo.text(13, .medium, .footnote)).foregroundStyle(Palette.sub)
+                        Text(T(left == 1 ? "week.left.caption.one" : "week.left.caption")).font(Typo.text(13, .medium, .footnote)).foregroundStyle(Palette.sub)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: 110, alignment: .leading)

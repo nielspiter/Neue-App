@@ -127,6 +127,7 @@ struct PersonLine: View {
             Silhouette(size: 22)
             DuoDots(size: 6)
             Text("\(person.firstName), \(person.age)").font(Typo.text(14, .medium, .subheadline)).foregroundStyle(Palette.ink)
+                .lineLimit(1).fixedSize()
             if let detail {
                 Text(detail).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub).lineLimit(1)
             }

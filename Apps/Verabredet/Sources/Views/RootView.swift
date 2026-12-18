@@ -113,6 +113,10 @@ struct RootView: View {
             dating.seedDemoProfile(now: .now)
             defaults.set(true, forKey: Prefs.rulesKey)
         }
+        // Bildschirmfotos (`-shotFreeSlot YES`): eigenen Beispiel-Plan zurückziehen, damit „Vorschlagen“ das Formular zeigt.
+        if defaults.bool(forKey: "shotFreeSlot") {
+            for plan in dating.myPlans where plan.status == .open { dating.withdraw(planID: plan.id) }
+        }
         if defaults.bool(forKey: "showPropose") { nav.showPropose = true }
         // Bildschirmfotos (`-shotScan YES`): Prüf-Protokoll der Echtheits-Prüfung zeigen.
         if core.wantsImmediateScan { nav.tab = .me }
