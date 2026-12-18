@@ -52,3 +52,10 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Abos in App Store Connect: `zutatenklar.premium.yearly` 19,99 € (7 Tage gratis), `zutatenklar.premium.monthly` 2,99 € – Empfehlung; Geld entscheiden Sie. (App-Eintrag besteht, TestFlight läuft.)
 - Store-Texte 8 Sprachen liegen als Entwurf vor (`Apps/Zutatenklar/docs/store-texte-*.md`) – Muttersprachler-Prüfung empfohlen.
 - Einreichen zur App-Store-Prüfung (nach Ihrem Ja).
+
+## handfest (Metriva, Ordner Handfest)
+- App Store Connect: App „Metriva“ anlegen (Bundle com.nielspiter.handfest), Abo-Gruppe mit handfest.premium.monthly und .yearly. Empfehlung: 12,99 € / 134,99 €, 7 Tage Test nur beim Jahresabo. Datenschutz-Angaben laut Apps/Handfest/APP.md, Altersfreigabe 4+.
+- Markenprüfung „Metriva“ (DPMA/EUIPO/USPTO Kl. 9/42) und Domains. Empfehlung: vor dem Einreichen prüfen; bis dahin wird mit Metriva gebaut.
+- Datenschutz- und Hilfeseite: Name, Anschrift und E-Mail des Anbieters eintragen (Platzhalter in docs/handfest/privacy.html und support.html).
+- Freigabetest auf dem iPhone (10 Abläufe, Apps/Handfest/SOLL.md Abschnitt 0) und ein Testkauf in TestFlight.
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).

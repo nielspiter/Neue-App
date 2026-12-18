@@ -633,6 +633,24 @@
   ],
   "ergebnisse": [
     {
+      "titel": "Vorstellung Metriva",
+      "art": "Bericht",
+      "version": "18.12.",
+      "datum": "2026-12-18",
+      "repo_pfad": "Apps/Handfest/VORSTELLUNG.md",
+      "zweig": "claude/handfest-erechnung",
+      "beschreibung": "Was die App kann und die wichtigsten Entscheidungen auf einer Seite."
+    },
+    {
+      "titel": "Begründung je Bildschirm mit Alternativen",
+      "art": "Bericht",
+      "version": "18.12.",
+      "datum": "2026-12-18",
+      "repo_pfad": "Apps/Handfest/BEGRUENDUNG.md",
+      "zweig": "claude/handfest-erechnung",
+      "beschreibung": "Warum jeder Bildschirm so ist, mit Belegen, Annahmen und je 2–3 Alternativen als Bild (entwuerfe/alternativen/)."
+    },
+    {
       "titel": "Testversion 1.0.0 (17) auf TestFlight",
       "art": "Testversion",
       "version": "1.0.0 (17)",
@@ -883,6 +901,10 @@
   ],
   "verlauf": [
     {
+      "datum": "2026-12-18",
+      "text": "Begründung je Bildschirm mit 28 Alternativ-Bildern und Vorstellung der App; Für-Niels-Liste ergänzt."
+    },
+    {
       "datum": "2026-12-17",
       "text": "Kleine Anzeigefehler von den Bildschirmfotos behoben, alle Fotos neu; Testversion 1.0.0 (17)."
     },
@@ -995,7 +1017,7 @@
     "Apps/Handfest/UEBERGABE.md",
     "koordination/entscheidungen/handfest.md"
   ],
-  "aktualisiert": "2026-12-17T15:10:00Z",
+  "aktualisiert": "2026-12-18T00:30:00Z",
   "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
   "besitzer": {
     "konto": "Konto 1",
