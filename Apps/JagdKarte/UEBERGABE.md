@@ -157,6 +157,10 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 - 18.12. ~03:00 Wien (Konto 1): **Blindtest Runde 5 BESTANDEN** (7/10, „menschlich“; `entwuerfe/v8/blindtest.md`). Entwurfs-Frage v2 auf „erledigt – vorab
   freigegeben“ mit v8-Bildern. Danach: Windrosen-Sektoren immer grün; Reviergrenze/Ringe auf heller Karte in Tinte – **Prüflauf 50203302370 (94421991) grün**. Stand ist bereit für TestFlight (wartet auf App-Eintrag).
 
+- 18.12. ~05:45 Wien (Konto 1): App-Eintrag in App Store Connect fehlt weiter (apple-setup 18.12.). **WeatherKit ist an der App-ID com.nielspiter.jagdkarte bereits aktiv**
+  (asc-faehigkeiten: „hat jetzt IN_APP_PURCHASE, WEATHERKIT“; Typ über die API nicht setzbar → Eintrag in scripts/asc_faehigkeiten.json wieder entfernt).
+  Nächster Bau-Schritt Aufgabe 30: Wind-Vorhersage mit WeatherKit (Berechtigung `com.apple.developer.weatherkit` in project.yml/Entitlements).
+
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
    der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
