@@ -31,7 +31,9 @@ Ausführliche Begründung mit Bildern und Alternativen je Bildschirm: [BEGRUENDU
 Entscheidungsweg: [koordination/entscheidungen/flugtracker.md](https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/koordination/entscheidungen/flugtracker.md).
 
 ## Wo die App steht
-STAND_PLATZHALTER
+Alle Bildschirme gebaut, 8 Sprachen, Bezahlseite, Datenblatt, Store-Texte (gegengelesen), Hilfe- und Datenschutzseite, Tests für Rechner, Bordkarte, Logbuch und Erinnerungen.
+Die drei Baufehler aus dem letzten Prüflauf sind behoben; der neue Prüflauf wartet auf einen freien Mac in GitHub.
+**TestFlight:** Die App-Kennung bei Apple ist angelegt (18.12.); der Upload klappt, sobald der App-Eintrag in App Store Connect existiert (Punkt 1 unten).
 
 ## Was Sie tun müssten (gebündelt, `koordination/FUER_NIELS_AM_ENDE.md`)
 1. **App-Eintrag in App Store Connect anlegen** (ca. 3 Min.): Name „Avinota – Flug-Tracker“, Bundle-ID `com.nielspiter.avinota`, SKU `avinota`. Ohne ihn nimmt Apple die Testversion nicht an.
