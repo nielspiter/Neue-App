@@ -5,13 +5,13 @@
   "zustaendig": "Konto 1",
   "leitbild": "Tinder (Abgleich Hinge)",
   "kurz": "„Verabredet“: Partnersuche – erst der Plan, dann die Person. Treffen vorschlagen statt wischen, Chat nur mit Termin, Echtheits-Prüfung per Foto-KI.",
-  "aktualisiert": "2026-12-18T13:00:00+01:00",
+  "aktualisiert": "2026-12-18T17:00:00+01:00",
   "von": "1 App-Programmierung › Partnersuche (Konto 1)",
   "ampel": "gelb",
-  "fortschritt": 85,
-  "stand": "Prüflauf grün mit allen neuen Bildschirmen (Lauf 50253789482). Store-Texte 8 Sprachen, BEGRUENDUNG.md, VORSTELLUNG.md fertig. TestFlight wartet nur auf den App-Eintrag bei Apple; Bildschirmfotos laufen.",
+  "fortschritt": 90,
+  "stand": "Fertig zur Testversion: alle Bildschirme Platz 1, 8 Sprachen, Store-Texte 8 Sprachen, Bildschirmfotos, Bau + Tests grün, BEGRUENDUNG.md und VORSTELLUNG.md. Upload zu TestFlight wartet nur auf den App-Eintrag bei Apple (FUER_NIELS_AM_ENDE.md, Apple-Einträge).",
   "stand_datum": "2026-12-18",
-  "naechstes": "Prüflauf mit neuen Bildschirmen auswerten; nach dem App-Eintrag TestFlight erneut.",
+  "naechstes": "Sobald der App-Eintrag besteht: TestFlight erneut starten. Danach Server/Moderation nach Ihrem Ja.",
   "niels_muss": "Am Ende (FUER_NIELS_AM_ENDE.md): App-Eintrag PlanDuo bei Apple (Abschnitt Apple-Einträge), Server/Moderation, Recht, Markenprüfung, Einreichen.",
   "aufgaben": [
     {
@@ -263,9 +263,9 @@
       "nr": 24,
       "phase": "Test",
       "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "läuft",
+      "status": "wartet",
       "datum": "",
-      "ergebnis": "Bau ok, Upload wartet auf App-Eintrag bei Apple (Lauf 50253320146)",
+      "ergebnis": "Bau ok; wartet auf App-Eintrag bei Apple (FUER_NIELS_AM_ENDE.md)",
       "link": "",
       "stunden": 3
     },
@@ -283,9 +283,9 @@
       "nr": 26,
       "phase": "Veröffentlichung",
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-      "status": "läuft",
-      "datum": "",
-      "ergebnis": "Store-Texte 8 Sprachen in Apps/Verabredet/STORE.md; Bildschirmfotos laufen",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "STORE.md in 8 Sprachen, Bildschirmfotos docs/screenshots/Verabredet-*.jpg, Datenschutz-Angaben-Entwurf",
       "link": "",
       "stunden": 3
     },
@@ -540,6 +540,12 @@
       "titel": "Entscheidungsweg",
       "repo_pfad": "koordination/entscheidungen/partnersuche.md",
       "zweig": "claude/project-thread-cznay1",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "Bildschirmfotos (10 + größte Schrift)",
+      "repo_pfad": "docs/screenshots/",
+      "zweig": "claude/partnersuche-leitbild",
       "datum": "2026-12-18"
     }
   ],
