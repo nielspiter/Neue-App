@@ -24,6 +24,13 @@ schwere schwarze Balken. Nicht übernommen: grüne Akzentfarbe (Grün als Grundt
 Stilregister für FotoSaldo eingetragen) und Mittelknopf entfernen (gehört zur Kern-Leiste `.dock`, die neue Apps nicht ändern).
 Die Bezahlseite (verdeckter Erinnerungstext, große Schrift) gehört zum gemeinsamen Kern; als Wunsch an den Kern in `APP.md` notiert.
 
+**Runde 2 am 18.12.2026 (neue Fotos nach den Korrekturen, neuer Prüfer ohne Vorwissen): 7 von 10**, (a) leicht und hochwertig: **ja**
+(„Startseite und Bilanz kommen nah an Cal AI heran“), (b) noch „eher KI-Standard“ bei Fragebogen, Profil und Menüleiste, (c) keine Fehler
+mehr mit verdeckten Knöpfen; verbleibend Kleinigkeiten (abgeschnittene Kopfzeilen in den winzigen Beispiel-Screenshots, kaum lesbarer
+gesperrter Löschknopf – behoben: gesperrt jetzt grau mit lesbarer Schrift). Nach der Regel (bis 3 Runden, dann Platz 1) gilt diese Fassung.
+**Nächste sinnvolle Schritte, falls Sie mehr Eigenständigkeit wollen:** eigene Illustration statt System-Symbol im Fragebogen, eigene
+Menü-Symbole (Waage-Motiv), Akzent Kobalt statt Azur (siehe A3).
+
 ---
 
 ## Teil A: Die ganze App
