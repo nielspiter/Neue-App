@@ -65,6 +65,7 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
+            showScan = true
         }
     }
 

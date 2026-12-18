@@ -18,15 +18,37 @@ enum Ink {
     static let ink = dynamic(0x111318, 0xF2F3F5)
     static let mute = dynamic(0x6B7280, 0x9CA3AF)
     static let line = dynamic(0xECEDF0, 0x2A2C33)
-    /// Akzent Mitternachtsblau (im Dunkelmodus aufgehellt).
-    static let midnight = dynamic(0x1B2550, 0x9DAEFF)
+    /// Akzent des gewählten Grundstils (Platz 1 Mitternachtsblau, im Dunkelmodus aufgehellt). Name bleibt „midnight“, damit alle Bildschirme
+    /// unverändert bleiben; die Farbe kommt aus `Stil.current` (Alternativen vorbereitet, ENTSCHEIDUNGSWEG Nr. 10).
+    static var midnight: Color { dynamic(Stil.current.accent.light, Stil.current.accent.dark) }
     /// Helle Tönung des Akzents.
-    static let mist = dynamic(0xEEF0F8, 0x1C2140)
-    /// Sonnenorange: nur als Punkt (Sonne, „jetzt“-Markierung).
-    static let sun = Color(hex: 0xFF7A2F)
+    static var mist: Color { dynamic(Stil.current.tint.light, Stil.current.tint.dark) }
+    /// Zweitfarbe nur als Punkt (Sonne, „jetzt“-Markierung): Sonnenorange bei Mitternacht.
+    static var sun: Color { Color(hex: Stil.current.dot) }
     /// Fordernde Aspekte: ruhiges Grau-Blau statt Alarmrot (kein Angst-Ton, SOLL X2).
     static let tense = dynamic(0x8A93B5, 0x7A84A8)
     static let radius: CGFloat = 20
+}
+
+/// Grundstile (entwuerfe/bilder/stile.jpg, Blindprüfung entwuerfe/abstimmung.md). Platz 1 „Mitternacht“ ist Standard; die zwei nächstbesten
+/// liegen fertig bereit und lassen sich mit dem Startargument bzw. der Einstellung `stil.variante` (daemmerung | sternkarte) einschalten.
+struct Stil {
+    let id: String
+    let accent: (light: UInt32, dark: UInt32)
+    let tint: (light: UInt32, dark: UInt32)
+    let dot: UInt32
+
+    static let mitternacht = Stil(id: "mitternacht", accent: (0x1B2550, 0x9DAEFF), tint: (0xEEF0F8, 0x1C2140), dot: 0xFF7A2F)
+    static let daemmerung = Stil(id: "daemmerung", accent: (0xB23A86, 0xF08CC8), tint: (0xF8EAF3, 0x2E1626), dot: 0x4C5BD4)
+    static let sternkarte = Stil(id: "sternkarte", accent: (0x2747D9, 0x8FA6FF), tint: (0xEAEFFF, 0x18213F), dot: 0xF5B400)
+
+    static var current: Stil {
+        switch UserDefaults.standard.string(forKey: "stil.variante") {
+        case "daemmerung": return .daemmerung
+        case "sternkarte": return .sternkarte
+        default: return .mitternacht
+        }
+    }
 }
 
 enum InkFont {

@@ -1,0 +1,18 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-fragebogen -shotStage 0
+2-plan -shotStage 1
+3-heute -shotStage 2 -seedDemo YES
+4-horoskop -shotStage 2 -seedDemo YES -startTab chart
+5-himmel -shotStage 2 -seedDemo YES -startTab sky
+6-tagebuch-foto -shotStage 2 -seedDemo YES -shotScan YES
+7-profil -shotStage 2 -seedDemo YES -startTab profile
+8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+3-heute-franzoesisch -shotStage 2 -seedDemo YES -aspekta.language fr
+dark
+3-heute-dunkel -shotStage 2 -seedDemo YES
+4-horoskop-dunkel -shotStage 2 -seedDemo YES -startTab chart
+light
+9-alt-daemmerung-heute -shotStage 2 -seedDemo YES -stil.variante daemmerung
+9-alt-sternkarte-heute -shotStage 2 -seedDemo YES -stil.variante sternkarte
+9-alt-daemmerung-horoskop -shotStage 2 -seedDemo YES -startTab chart -stil.variante daemmerung
+9-alt-sternkarte-horoskop -shotStage 2 -seedDemo YES -startTab chart -stil.variante sternkarte

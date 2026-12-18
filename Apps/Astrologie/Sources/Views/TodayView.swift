@@ -47,9 +47,10 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     if let birth {
                         let reading = DailyReading(natal: NatalChart(birth: birth).positions, date: .now)
+                        MoonDayArc(birth: birth)
                         header(reading)
                         hints(reading)
-                        diaryCard
+                        diaryActions(reading)
                         transitsCard(reading)
                     } else {
                         setupCard
@@ -92,9 +93,9 @@ struct TodayView: View {
     }
 
     private func hints(_ reading: DailyReading) -> some View {
-        HStack(alignment: .top, spacing: 16) {
+        VStack(alignment: .leading, spacing: 16) {
+            Rectangle().fill(Ink.line).frame(height: 1)
             hintColumn(title: T("today.do"), hints: reading.dos, mark: "plus")
-            Rectangle().fill(Ink.line).frame(width: 1)
             hintColumn(title: T("today.dont"), hints: reading.donts, mark: "minus")
         }
     }
@@ -124,17 +125,30 @@ struct TodayView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var diaryCard: some View {
-        InkCard {
-            VStack(alignment: .leading, spacing: 14) {
+    /// Platz 1 s1-v3 mit Verbesserungen der Blindprüfung: Hauptknopf „Foto vom Tag“, daneben „Satz“, darunter der Tagebuch-Streifen klein,
+    /// „Teilen“ als Zweitknopf (Tagessatz als Text).
+    private func diaryActions(_ reading: DailyReading) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                InkButton(title: T("today.diary.photo"), systemImage: "camera", action: onDiary)
+                InkOutlineButton(title: T("today.diary.text"), action: onQuickEntry)
+                    .frame(maxWidth: 120)
+            }
+            InkCard(padding: 14) {
                 DiarySection()
-                HStack(spacing: 10) {
-                    InkButton(title: T("today.diary.photo"), systemImage: "camera", action: onDiary)
-                    InkOutlineButton(title: T("today.diary.text"), action: onQuickEntry)
-                        .frame(maxWidth: 140)
-                }
+            }
+            ShareLink(item: shareText(reading)) {
+                Label(T("today.share"), systemImage: "square.and.arrow.up")
+                    .font(InkFont.text(15, weight: .medium))
+                    .foregroundStyle(Ink.midnight)
             }
         }
+    }
+
+    private func shareText(_ reading: DailyReading) -> String {
+        var text = T(reading.headlineKey)
+        if let first = reading.hits.first { text += "\n" + T("today.because", TransitText.why(first)) }
+        return text + "\n– Aspekta"
     }
 
     private func transitsCard(_ reading: DailyReading) -> some View {
@@ -172,6 +186,87 @@ struct TodayView: View {
                 Text(T("setup.text")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
                 InkButton(title: T("setup.button"), action: onSetup)
             }
+        }
+    }
+}
+
+/// „Himmelsuhr“ (Platz 1 s1-v3): Der Bogen ist der heutige Tag von 0 bis 24 Uhr. Dick in der Akzentfarbe: die Zeit, in der der Mond
+/// über dem Horizont steht; oranger Punkt: jetzt. Gerechnet auf dem Gerät am letzten bekannten Ort (Himmel-Ansicht), sonst am Geburtsort.
+struct MoonDayArc: View {
+    let birth: BirthData
+
+    private struct DayPlan {
+        var up: [Bool]          // je Viertelstunde: Mond über dem Horizont?
+        var rise: Date?
+        var set: Date?
+        var nowFraction: Double
+    }
+
+    private var plan: DayPlan {
+        let lat = UserDefaults.standard.object(forKey: "sky.lastLat") as? Double ?? birth.latitude
+        let lon = UserDefaults.standard.object(forKey: "sky.lastLon") as? Double ?? birth.longitude
+        let start = Calendar.current.startOfDay(for: .now)
+        var up: [Bool] = []
+        var rise: Date?
+        var set: Date?
+        for i in 0...96 {
+            let date = start.addingTimeInterval(Double(i) * 900)
+            let isUp = (Sky.now(date, latitude: lat, longitude: lon)[.moon]?.altitude ?? -1) > 0
+            if let last = up.last {
+                if isUp && !last && rise == nil { rise = date }
+                if !isUp && last && set == nil { set = date }
+            }
+            up.append(isUp)
+        }
+        let fraction = min(1, max(0, Date.now.timeIntervalSince(start) / 86_400))
+        return DayPlan(up: up, rise: rise, set: set, nowFraction: fraction)
+    }
+
+    var body: some View {
+        let p = plan
+        VStack(alignment: .leading, spacing: 6) {
+            Canvas { context, size in
+                let r = min(size.width / 2, size.height) - 6
+                let c = CGPoint(x: size.width / 2, y: size.height - 2)
+                func point(_ t: Double) -> CGPoint {
+                    let a = Double.pi * (1 - t)
+                    return CGPoint(x: c.x + r * CGFloat(cos(a)), y: c.y - r * CGFloat(sin(a)))
+                }
+                var base = Path()
+                for i in 0...96 {
+                    let pt = point(Double(i) / 96)
+                    if i == 0 { base.move(to: pt) } else { base.addLine(to: pt) }
+                }
+                context.stroke(base, with: .color(Ink.line), lineWidth: 1)
+                for i in 0..<96 where p.up[i] && p.up[i + 1] {
+                    var seg = Path()
+                    seg.move(to: point(Double(i) / 96))
+                    seg.addLine(to: point(Double(i + 1) / 96))
+                    context.stroke(seg, with: .color(Ink.midnight), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                }
+                let now = point(p.nowFraction)
+                context.fill(Path(ellipseIn: CGRect(x: now.x - 5, y: now.y - 5, width: 10, height: 10)), with: .color(Ink.sun))
+            }
+            .frame(height: 96)
+            .accessibilityHidden(true)
+            HStack {
+                Text("0:00").font(InkFont.mono(11)).foregroundStyle(Ink.mute)
+                Spacer()
+                Text(caption(p)).font(InkFont.small(12)).foregroundStyle(Ink.mute)
+                Spacer()
+                Text("24:00").font(InkFont.mono(11)).foregroundStyle(Ink.mute)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func caption(_ p: DayPlan) -> String {
+        let f = Date.FormatStyle(date: .omitted, time: .shortened)
+        switch (p.rise, p.set) {
+        case let (rise?, set?): return T("today.moonarc.up", rise.formatted(f), set.formatted(f))
+        case let (rise?, nil): return T("today.moonarc.rise", rise.formatted(f))
+        case let (nil, set?): return T("today.moonarc.set", set.formatted(f))
+        default: return p.up.first == true ? T("today.moonarc.all") : T("today.moonarc.none")
         }
     }
 }

@@ -13,17 +13,37 @@ struct SkyScreen: View {
     @State private var cameraAllowed = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
     @State private var started = false
 
+    @State private var focus: Body = .moon
+
     var body: some View {
         ZStack {
             if started {
                 if cameraAllowed { CameraPreview().ignoresSafeArea() } else { Color.black.ignoresSafeArea() }
                 SkyOverlay(sensors: sensors, natal: birth.map { NatalChart(birth: $0).positions })
                     .ignoresSafeArea()
-                VStack {
+                VStack(spacing: 10) {
+                    HStack {
+                        Spacer()
+                        Button {
+                            sensors.stop()
+                            started = false
+                        } label: {
+                            Text(T("sky.close"))
+                                .font(InkFont.text(15, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 16)
+                                .frame(minHeight: 44)
+                                .background(.black.opacity(0.45), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
                     Spacer()
                     statusLine
+                    focusCard
                 }
-                .padding(.bottom, 110)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 90)
             } else {
                 intro
             }
@@ -32,19 +52,89 @@ struct SkyScreen: View {
         .onDisappear { sensors.stop() }
     }
 
+    /// Platz 1 s3-v5 (Blindprüfung): Startseite ohne Kamera – wer gerade oben steht, Höhe, Richtung; auch tagsüber und bei Wolken nützlich.
     private var intro: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Spacer()
-            Text(T("sky.title")).font(InkFont.title(28))
-            Text(T("sky.text")).font(InkFont.text()).foregroundStyle(Ink.mute)
-            Text(T("sky.private")).font(InkFont.small(12)).foregroundStyle(Ink.mute)
-            InkButton(title: T("sky.start"), systemImage: "camera.viewfinder") {
-                Task { await start() }
-            }
-            Spacer()
-            Spacer()
+        let lat = sensors.location?.latitude ?? UserDefaults.standard.object(forKey: "sky.lastLat") as? Double ?? birth?.latitude ?? 48.2
+        let lon = sensors.location?.longitude ?? UserDefaults.standard.object(forKey: "sky.lastLon") as? Double ?? birth?.longitude ?? 16.37
+        let now = Sky.now(.now, latitude: lat, longitude: lon)
+        var rows: [SkyRow] = []
+        for b in DailyReading.bodies {
+            if let pos = now[b] { rows.append(SkyRow(body: b, pos: pos)) }
         }
-        .padding(24)
+        rows.sort { $0.pos.altitude > $1.pos.altitude }
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Text(T("sky.title")).font(InkFont.title(26)).padding(.top, 8)
+                HorizonStrip(rows: rows)
+                    .frame(height: 130)
+                VStack(spacing: 0) {
+                    ForEach(rows) { row in
+                        HStack {
+                            Circle().fill(row.body == .sun ? Ink.sun : Ink.midnight).frame(width: 8, height: 8)
+                                .opacity(row.pos.altitude < 0 ? 0.35 : 1)
+                            Text(TransitText.body(row.body)).font(InkFont.text(16, weight: .medium))
+                                .foregroundStyle(row.pos.altitude < 0 ? Ink.mute : Ink.ink)
+                            Spacer()
+                            Text(row.pos.altitude < 0
+                                 ? T("sky.row.below", SkyText.direction(row.pos.azimuth))
+                                 : T("sky.row", Int(row.pos.altitude.rounded()), SkyText.direction(row.pos.azimuth)))
+                                .font(InkFont.mono(14))
+                                .foregroundStyle(Ink.mute)
+                        }
+                        .padding(.vertical, 11)
+                        Divider().overlay(Ink.line)
+                    }
+                }
+                Text(T("sky.text")).font(InkFont.small()).foregroundStyle(Ink.mute)
+                InkButton(title: T("sky.start"), systemImage: "camera.viewfinder") {
+                    Task { await start() }
+                }
+                Text(T("sky.private")).font(InkFont.small(12)).foregroundStyle(Ink.mute)
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+    }
+
+    /// Blatt unten in der Kamera (aus s3-v3): Planet wählen, Satz „steht gerade dort“ mit Höhe, Richtung und Geburtsstand.
+    private var focusCard: some View {
+        let coordinate = sensors.location ?? sensors.fallback ?? CLLocationCoordinate2D(latitude: 48.2, longitude: 16.37)
+        let h = Sky.now(.now, latitude: coordinate.latitude, longitude: coordinate.longitude)[focus]
+        let natal = birth.flatMap { NatalChart(birth: $0).positions[focus] }
+        return VStack(alignment: .leading, spacing: 10) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(DailyReading.bodies, id: \.self) { b in
+                        Button {
+                            focus = b
+                        } label: {
+                            Text(TransitText.body(b))
+                                .font(InkFont.text(14, weight: .medium))
+                                .foregroundStyle(b == focus ? Color.white : Ink.ink)
+                                .padding(.horizontal, 14)
+                                .frame(minHeight: 44)
+                                .background(b == focus ? Ink.midnight : Ink.card, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            if let h {
+                Text(h.altitude < 0
+                     ? T("sky.focus.below", TransitText.body(focus), SkyText.direction(h.azimuth))
+                     : T("sky.focus.up", TransitText.body(focus), Int(h.altitude.rounded()), SkyText.direction(h.azimuth)))
+                    .font(InkFont.text(15))
+                    .foregroundStyle(Ink.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let natal {
+                Text(T("sky.natal", TransitText.degree(natal.longitude)))
+                    .font(InkFont.small(12))
+                    .foregroundStyle(Ink.mute)
+            }
+        }
+        .padding(16)
+        .background(Ink.sheet, in: RoundedRectangle(cornerRadius: Ink.radius, style: .continuous))
     }
 
     private var statusLine: some View {
@@ -106,6 +196,11 @@ final class SkySensors: NSObject, CLLocationManagerDelegate {
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         location = locations.last?.coordinate
+        // Für die Himmelsuhr auf „Heute“: grob gerundet, nur auf dem Gerät.
+        if let c = location {
+            UserDefaults.standard.set((c.latitude * 10).rounded() / 10, forKey: "sky.lastLat")
+            UserDefaults.standard.set((c.longitude * 10).rounded() / 10, forKey: "sky.lastLon")
+        }
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
@@ -279,5 +374,59 @@ struct CameraPreview: UIViewRepresentable {
     static func dismantleUIView(_ uiView: PreviewView, coordinator: ()) {
         let session = uiView.session
         DispatchQueue.global(qos: .userInitiated).async { session.stopRunning() }
+    }
+}
+
+/// Eine Zeile der Liste „Wer ist gerade oben?“.
+struct SkyRow: Identifiable {
+    let body: Body
+    let pos: Horizontal
+    var id: Body { body }
+}
+
+/// Himmelsrichtung in 8 Stufen (Kürzel je Sprache).
+enum SkyText {
+    static func direction(_ azimuth: Double) -> String {
+        let keys = ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
+        let i = Int(((Ephemeris.norm(azimuth) + 22.5) / 45).rounded(.down)) % 8
+        return T("sky.dir.\(keys[i])")
+    }
+}
+
+/// Horizont-Streifen (s3-v5): waagrecht die Himmelsrichtung (N–O–S–W–N), senkrecht die Höhe; Linie = Horizont.
+struct HorizonStrip: View {
+    let rows: [SkyRow]
+
+    var body: some View {
+        Canvas { context, size in
+            let horizonY = size.height * 0.62
+            let rect = CGRect(origin: .zero, size: size)
+            context.fill(Path(roundedRect: rect, cornerRadius: Ink.radius), with: .color(Ink.mist))
+            var line = Path()
+            line.move(to: CGPoint(x: 0, y: horizonY))
+            line.addLine(to: CGPoint(x: size.width, y: horizonY))
+            context.stroke(line, with: .color(Ink.mute.opacity(0.6)), lineWidth: 1)
+            for (i, key) in ["sky.n", "sky.e", "sky.s", "sky.w", "sky.n"].enumerated() {
+                let x = CGFloat(i) / 4 * (size.width - 24) + 12
+                context.draw(Text(T(key)).font(.system(size: 10, weight: .medium)).foregroundColor(Ink.mute),
+                             at: CGPoint(x: x, y: size.height - 10))
+            }
+            for row in rows {
+                let body = row.body
+                let pos = row.pos
+                let x = CGFloat(Ephemeris.norm(pos.azimuth) / 360) * (size.width - 24) + 12
+                let y = horizonY - CGFloat(pos.altitude / 90) * (horizonY - 14)
+                let clampedY = min(max(y, 10), size.height - 22)
+                let dot: CGFloat = body == .sun || body == .moon ? 9 : 6
+                let color = body == .sun ? Ink.sun : Ink.midnight
+                context.fill(Path(ellipseIn: CGRect(x: x - dot / 2, y: clampedY - dot / 2, width: dot, height: dot)),
+                             with: .color(color.opacity(pos.altitude < 0 ? 0.3 : 1)))
+                if pos.altitude >= 0 {
+                    context.draw(Text(TransitText.body(body)).font(.system(size: 10)).foregroundColor(Ink.ink),
+                                 at: CGPoint(x: x, y: clampedY - 11))
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

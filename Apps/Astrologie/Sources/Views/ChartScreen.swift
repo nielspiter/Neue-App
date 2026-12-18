@@ -8,6 +8,7 @@ struct ChartScreen: View {
     let birth: BirthData?
     let onSetup: () -> Void
     @State private var selected: Body?
+    @State private var showWheel = false
 
     var body: some View {
         NavigationStack {
@@ -19,13 +20,12 @@ struct ChartScreen: View {
                             Text(birth.name.isEmpty ? T("chart.title") : birth.name).font(InkFont.title(26))
                             Text(subtitle(birth)).font(InkFont.small()).foregroundStyle(Ink.mute)
                         }
-                        ChartWheel(chart: chart, selected: selected)
-                            .frame(maxWidth: .infinity)
-                            .aspectRatio(1, contentMode: .fit)
+                        pillars(chart)
                         if chart.ascendant == nil {
                             Text(T("chart.notime")).font(InkFont.small()).foregroundStyle(Ink.mute)
                         }
                         planetTable(chart)
+                        wheelButton(chart)
                         CompareSection(myBirth: birth)
                     } else {
                         InkCard {
@@ -41,6 +41,65 @@ struct ChartScreen: View {
             .background(Ink.sheet)
             .navigationTitle(T("tab.chart"))
             .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+
+    /// Platz 1 s2-v3 mit den drei Pfeilern aus v4 (Blindprüfung): Sonne, Mond, Aszendent als drei ruhige Felder über der Tabelle.
+    private func pillars(_ chart: NatalChart) -> some View {
+        HStack(spacing: 8) {
+            pillar(T("body.sun"), chart.positions[.sun].map { TransitText.sign(TransitText.sign(of: $0.longitude)) }, T("chart.pillar.sun"))
+            pillar(T("body.moon"), chart.positions[.moon].map { TransitText.sign(TransitText.sign(of: $0.longitude)) }, T("chart.pillar.moon"))
+            pillar(T("chart.asc"), chart.ascendant.map { TransitText.sign(TransitText.sign(of: $0)) }, T("chart.pillar.asc"))
+        }
+    }
+
+    private func pillar(_ title: String, _ value: String?, _ meaning: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(InkFont.small(12)).foregroundStyle(Ink.mute)
+            Text(value ?? "–").font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text(meaning).font(InkFont.small(12)).foregroundStyle(Ink.midnight)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Ink.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Kleiner Kreis unter der Tabelle; Antippen öffnet ihn groß (Messkreis mit Gradteilung, wie s2-v2).
+    private func wheelButton(_ chart: NatalChart) -> some View {
+        Button {
+            showWheel = true
+        } label: {
+            HStack(spacing: 14) {
+                ChartWheel(chart: chart, selected: nil)
+                    .frame(width: 84, height: 84)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("chart.wheel.open")).font(InkFont.text(16, weight: .medium)).foregroundStyle(Ink.ink)
+                    Text(T("chart.houses.note")).font(InkFont.small(12)).foregroundStyle(Ink.mute)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundStyle(Ink.mute)
+            }
+        }
+        .buttonStyle(.plain)
+        .sheet(isPresented: $showWheel) {
+            NavigationStack {
+                ScrollView {
+                    ChartWheel(chart: chart, selected: selected)
+                        .frame(maxWidth: .infinity)
+                        .aspectRatio(1, contentMode: .fit)
+                        .padding(20)
+                }
+                .background(Ink.sheet)
+                .navigationTitle(T("chart.title"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(T("sky.close")) { showWheel = false }
+                    }
+                }
+            }
         }
     }
 
