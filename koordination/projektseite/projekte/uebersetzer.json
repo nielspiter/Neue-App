@@ -5,13 +5,13 @@
   "zustaendig": "Konto 1",
   "leitbild": "iTranslate (Übersetzer-Führer US/DE); Nische-Abgleich Transkribus",
   "kurz": "Alte Handschrift (Kurrent, Sütterlin, Kirchenbuch-Latein, Feldpost) fotografieren und Zeile für Zeile lesen, in heutige Schreibweise bringen und übersetzen – Nische, die Apple Übersetzen nicht kann.",
-  "aktualisiert": "2026-12-18 09:45 Wien",
+  "aktualisiert": "2026-12-18 12:45 Wien",
   "von": "1 App-Programmierung › Übersetzer (Konto 1)",
-  "ampel": "gruen",
-  "fortschritt": 78,
-  "stand": "Bevorzugte Fassung fertig: ManuLinea mit Stil UV-Licht, 8 Sprachen, Bezahlseite ehrlich (300 Seiten/Monat), Blindtest-Befunde vom 18.12. eingebaut. BEGRUENDUNG.md je Bildschirm mit 2–3 Alternativen als Bild (35 Entwürfe neu im aktuellen Stil), STORE.md in 8 Sprachen. TestFlight neu gestartet – scheitert, solange der App-Eintrag bei Apple fehlt.",
+  "ampel": "gelb",
+  "fortschritt": 85,
+  "stand": "Bevorzugte Fassung fertig und gebaut (CI grün, neue Bildschirmfotos). BEGRUENDUNG.md mit Alternativen, VORSTELLUNG.md, Store-Texte in 8 Sprachen. TestFlight: App fertig gebaut, Apple lehnt den Upload nur ab, weil der App-Eintrag „ManuLinea“ fehlt.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Bau-Lauf + Bildschirmfotos prüfen, TestFlight-Ergebnis prüfen, VORSTELLUNG.md.",
+  "naechstes": "Sobald der App-Eintrag da ist: TestFlight sofort neu starten. Danach Erkennungs-Probe mit echten Kurrent-Seiten (braucht OpenAI-Guthaben).",
   "niels_muss": "App-Eintrag „ManuLinea“ in App Store Connect anlegen (ca. 3 Min., Anleitung in FUER_NIELS_AM_ENDE.md, Abschnitt uebersetzer). Danach lädt der Chat die Testversion selbst hoch.",
   "aufgaben": [
     {
@@ -238,7 +238,7 @@
       "titel": "Testversion auf TestFlight für Ihr iPhone",
       "status": "läuft",
       "datum": "2026-12-18",
-      "ergebnis": "Bau grün (15.12.); Upload scheitert am fehlenden App-Eintrag bei Apple; neuer Lauf 50254051739 gestartet 18.12.",
+      "ergebnis": "Bau grün; Upload 50271372785 scheitert am fehlenden App-Eintrag bei Apple (Niels)",
       "link": ""
     },
     {
@@ -355,10 +355,10 @@
       "nr": 37,
       "phase": "Abschluss",
       "titel": "VORSTELLUNG.md (vorläufiger Abschluss)",
-      "status": "läuft",
+      "status": "erledigt",
       "datum": "2026-12-18",
-      "ergebnis": "",
-      "link": ""
+      "ergebnis": "Was die App kann, wichtigste Entscheidungen, Links zu BEGRUENDUNG/Entscheidungsweg",
+      "link": "Apps/Zeilenweise/VORSTELLUNG.md (Zweig claude/uebersetzer-leitbild)"
     }
   ],
   "meilensteine": [
@@ -419,6 +419,10 @@
   ],
   "verlauf": [
     {
+      "datum": "2026-12-18 12:45",
+      "text": "Vorläufiger Abschluss: BEGRUENDUNG + VORSTELLUNG fertig; TestFlight wartet nur auf den App-Eintrag bei Apple."
+    },
+    {
       "datum": "2026-12-18 09:45",
       "text": "Konto 1 übernimmt als Besitzer: Blindtest, Korrekturen, Begründung mit Alternativen, Store-Texte, TestFlight neu gestartet."
     },
@@ -476,6 +480,13 @@
       "datum": "2026-12-18",
       "repo_pfad": "docs/screenshots/ (Zeilenweise-*.jpg)",
       "zweig": "claude/uebersetzer-leitbild"
+    },
+    {
+      "titel": "Vorstellung der App",
+      "fassung": "1",
+      "datum": "2026-12-18",
+      "repo_pfad": "Apps/Zeilenweise/VORSTELLUNG.md",
+      "zweig": "claude/uebersetzer-leitbild"
     }
   ],
   "leitbild_info": {
@@ -484,5 +495,11 @@
     "webversion": "ja (Text-Übersetzer)",
     "folge": "2. Schritt: Mappe über iCloud des Nutzers; Web nur bei Nachfrage"
   },
-  "besitzer": "Konto 1 · 1 App-Programmierung › Übersetzer"
+  "besitzer": "Konto 1 · 1 App-Programmierung › Übersetzer",
+  "vorstellung": {
+    "repo_pfad": "Apps/Zeilenweise/VORSTELLUNG.md",
+    "begruendung": "Apps/Zeilenweise/BEGRUENDUNG.md",
+    "zweig": "claude/uebersetzer-leitbild",
+    "entscheidungsweg": "koordination/entscheidungen/uebersetzer.md"
+  }
 }
