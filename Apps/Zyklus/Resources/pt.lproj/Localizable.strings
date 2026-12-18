@@ -289,7 +289,8 @@
 "me.delete.note" = "Apaga todos os registos neste iPhone, após confirmação.";
 "me.about" = "Sobre";
 "me.privacy.short" = "Sem conta, sem nuvem: os teus registos estão neste iPhone e na tua própria cópia de segurança do dispositivo.";
-"today.startLead" = "Início previsto";
+"today.next" = "Menstruação %1$@ · %2$@";
+"today.window" = "Intervalo %@";
 "today.inAbout" = "daqui a %d dias";
 "today.rel.today" = "hoje";
 "today.rel.tomorrow" = "amanhã";

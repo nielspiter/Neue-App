@@ -8,16 +8,16 @@ enum AppRecipe {
     static let appID = "zyklus"
 
     /// Stil „Calendula hell“ (Entwürfe v3, entwuerfe/v3/stil.json; Projektstandard Design 14.12.2026): kühles Hellgrau,
-    /// weiße Karten mit Radius 20 und sehr leichtem Schatten, Systemschrift, eine Akzentfarbe Koralle, schwarzer Hauptknopf
-    /// in Pillenform. Der Kern bekommt Tinte (Schwarz, dunkel: fast Weiß) als Akzent, damit Hauptknopf, „+“ und gewählter
-    /// Reiter wie im Entwurf schwarz sind; Koralle steht in den eigenen Ansichten.
+    /// weiße Karten mit Radius 20 und sehr leichtem Schatten, Systemschrift, Hauptknopf in Pillenform. Koralle ist die
+    /// einzige Handlungsfarbe (Blindtest v6, 18.12.): Der Kern bekommt die Handlungs-Koralle als Akzent, damit Weiter,
+    /// „+“, gewählter Reiter und Bezahl-Knopf Koralle statt Schwarz sind.
     /// Aufbau-Variante (SOLL.md Nr. 11): floating · counter · tiles · mittig · planThenMain · calm · calm · none · cards ·
     /// filled · capsule, solid · grouped · default, semibold.
     static let theme: Theme = {
         var theme = Theme(
-            accent: Palette.ink,
+            accent: Palette.action,
             accentSecondary: Palette.coralText,
-            onAccent: Palette.onInk,
+            onAccent: Palette.onAction,
             fontDesign: .default,
             cornerRadius: 20,
             scanSymbol: "plus",
@@ -140,7 +140,9 @@ enum AppRecipe {
 /// Kontraste (WCAG, gerechnet): Tinte auf Grund 17,6:1 (dunkel 17,9:1); Nebentext auf Karte 4,8:1, auf Grund 4,5:1
 /// (dunkel 6,2:1 bzw. 6,8:1). Design v3.1 (Astra H5): Koralle #F2655A nur für Flächen und Markierungen (auf Weiß nur
 /// 3,1:1), nie für Text. Text in dunkler Koralle #B8392F: auf Weiß 5,7:1, auf Grund 5,4:1, auf Tönung 5,1:1; dunkel
-/// #F47A70: auf Karte 6,7:1, auf Grund 7,4:1, auf Tönung 5,5:1. Hauptknopf schwarz mit weißer Schrift.
+/// #F47A70: auf Karte 6,7:1, auf Grund 7,4:1, auf Tönung 5,5:1. Hauptknöpfe in Handlungs-Koralle (Blindtest v6):
+/// hell #C9463C mit weißer Schrift 4,8:1, dunkel #F2655A mit dunkler Schrift 6,3:1. Drei Farben: Koralle, Himmelblau
+/// (fruchtbar, Eisprung), neutral.
 enum Palette {
     static func dyn(_ light: UInt32, _ dark: UInt32, alpha: CGFloat = 1, darkAlpha: CGFloat? = nil) -> Color {
         Color(uiColor: UIColor { traits in
@@ -157,7 +159,7 @@ enum Palette {
     static let surface = dyn(0xFFFFFF, 0x16171C)
     /// Helle Fläche in einer Karte oder auf einem weißen Blatt (z. B. Kinderwunsch-Karte beim Eintragen).
     static let inset = dyn(0xF6F7F9, 0x202127)
-    /// Tinte: Schrift, Hauptknopf.
+    /// Tinte: Schrift, heutiger Tag im Kalender.
     static let ink = dyn(0x111114, 0xF4F4F6)
     /// Schrift auf Tinte.
     static let onInk = dyn(0xFFFFFF, 0x0B0B0F)
@@ -171,15 +173,13 @@ enum Palette {
     static let coral = dyn(0xF2655A, 0xF2655A)
     /// Dunkle Koralle für Text und Links (mindestens 4,5:1 auf Weiß, Grund und Tönung, siehe oben).
     static let coralText = dyn(0xB8392F, 0xF47A70)
-    /// Schrift auf `coralText`.
-    static let onCoral = dyn(0xFFFFFF, 0x0B0B0F)
-    /// Helle Korallen-Tönung: gewählte Auswahlfelder, Zyklustag-Kapsel.
+    /// Handlungs-Koralle: einzige Farbe für Hauptknöpfe, „+“, gewählte Felder und den gewählten Reiter (hell etwas
+    /// tiefer als #F2655A, damit weiße Knopfschrift 4,8:1 erreicht).
+    static let action = dyn(0xC9463C, 0xF2655A)
+    /// Schrift auf `action` (hell 4,8:1, dunkel 6,3:1).
+    static let onAction = dyn(0xFFFFFF, 0x0B0B0F)
+    /// Helle Korallen-Tönung: gewählter Kalendertag, Zyklustag-Kapsel (hell und dunkel blass, Schrift `coralText`).
     static let coralTint = dyn(0xFDEDEB, 0x3A2120)
-    /// Helle Korallen-Fläche für die Zyklustag-Kapsel; dunkel volle Koralle, damit die Kapsel kräftig bleibt
-    /// (dunkle Schrift #0B0B0F auf #F2655A: 5,8:1).
-    static let badgeFill = dyn(0xFDEDEB, 0xF2655A)
-    /// Schrift der Zyklustag-Kapsel (hell dunkle Koralle 5,1:1 auf Tönung).
-    static let badgeText = dyn(0xB8392F, 0x0B0B0F)
     /// Rest des Zyklus im Verlauf-Balken (deutlich sichtbar neben der Periode).
     static let barRest = dyn(0xF8CDC8, 0x4A2826)
     /// Fruchtbare Tage (geschätzt): eigene kühle Farbe Himmelblau (18.12.: statt Türkis, Abstand zu Flo), nur Fläche und Strich.
@@ -188,14 +188,9 @@ enum Palette {
     static let fertileTint = dyn(0xE3F0FD, 0x142A40)
     /// Himmelblau für Schrift und gefüllte Auswahl (#1D5FAF auf Weiß ca. 6:1; dunkel hell auf dunkel).
     static let fertileText = dyn(0x1D5FAF, 0x8CC4FA)
-    /// Zweite Farbe der Marke: Ringelblumen-Orange, nur sparsam (Eisprung, Stimmung).
-    static let marigold = dyn(0xF5A524, 0xF7B33D)
-    /// Helle Ringelblumen-Tönung (Symbol-Grund).
-    static let marigoldTint = dyn(0xFEF3DC, 0x3A2E14)
-    /// Ringelblumen-Ton für Symbole auf heller Tönung.
-    static let marigoldText = dyn(0x9A5B00, 0xF7B33D)
-    /// Schrift auf Ringelblume (9,3:1).
-    static let onMarigold = dyn(0x111114, 0x0B0B0F)
+    /// Eisprung (geschätzt): kräftiges, dunkles Himmelblau im Ton der fruchtbaren Tage (statt Orange, Blindtest v6);
+    /// dunkel hell, damit der Punkt auf dem Band und der Fläche sichtbar bleibt.
+    static let ovulation = dyn(0x1D5FAF, 0xCFE6FD)
     /// Schrift auf `fertileText`.
     static let onFertile = dyn(0xFFFFFF, 0x0B0B0F)
     /// Sehr leichter Schatten der Karten (nur hell; dunkel zeichnet `cardEdge` die Kante).
@@ -216,8 +211,6 @@ enum Typo {
     static var display: Font { .system(size: scaled(56, .largeTitle), weight: .light, design: .rounded) }
     /// Zeitraum der Vorausschau („18.–20. Dez.“), gerundet und normal (nicht zu dünn, Astra N2).
     static var rangeDisplay: Font { .system(size: scaled(40, .largeTitle), weight: .regular, design: .rounded) }
-    /// Zeitraum unter dem Zyklus-Bogen („20.–22. Dez.“), etwas kleiner, weil der Bogen das Bild trägt.
-    static var rangeCompact: Font { .system(size: scaled(30, .title1), weight: .regular, design: .rounded) }
     /// Zahl in der Mitte des Zyklus-Bogens („24“).
     static var arcNumber: Font { .system(size: scaled(52, .largeTitle), weight: .light, design: .rounded) }
     /// Titel eines Bildschirms („Heute“, „Verlauf“, „Ich“).

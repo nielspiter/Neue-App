@@ -289,7 +289,8 @@
 "me.delete.note" = "Wist alle invoer op deze iPhone, na bevestiging.";
 "me.about" = "Over";
 "me.privacy.short" = "Geen account, geen cloud: je invoer staat op deze iPhone en in je eigen apparaat-back-up.";
-"today.startLead" = "Begin verwacht";
+"today.next" = "Menstruatie %1$@ · %2$@";
+"today.window" = "Marge %@";
 "today.inAbout" = "over %d dagen";
 "today.rel.today" = "vandaag";
 "today.rel.tomorrow" = "morgen";

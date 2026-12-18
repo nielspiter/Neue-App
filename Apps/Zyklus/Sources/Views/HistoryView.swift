@@ -38,7 +38,7 @@ struct HistoryView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, PremiumMetrics.tight)
-                .padding(.bottom, PremiumMetrics.section)
+                .padding(.bottom, Leicht.pageBottom)
             }
             .appBackground()
             .toolbar(.hidden, for: .navigationBar)

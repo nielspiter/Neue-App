@@ -289,7 +289,8 @@
 "me.delete.note" = "Elimina tutte le registrazioni su questo iPhone, dopo conferma.";
 "me.about" = "Informazioni";
 "me.privacy.short" = "Nessun account, nessun cloud: le tue registrazioni sono su questo iPhone e nel backup del tuo dispositivo.";
-"today.startLead" = "Inizio previsto";
+"today.next" = "Mestruazioni %1$@ · %2$@";
+"today.window" = "Intervallo %@";
 "today.inAbout" = "tra %d giorni";
 "today.rel.today" = "oggi";
 "today.rel.tomorrow" = "domani";

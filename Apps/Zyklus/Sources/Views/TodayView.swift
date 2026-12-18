@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite „Heute“ (Design v3.1, Blindtest 15.12.2026): Datum, Titel und Zyklustag, eine Karte mit dem Zyklus-Bogen
-/// (Tag 24 von ca. 29, Periode/fruchtbar/Eisprung direkt beschriftet) und darunter die Vorausschau in einer Schreibweise
-/// (Spanne „20.–22. Dez.“, „in 6 Tagen“, ein „voraussichtlich“ je Block). Worauf die Schätzung beruht, steht hinter „Wie berechnet?“. Eintragen
+/// Startseite „Heute“ (Design v3.1, Blindtest 15.12.2026, v6 18.12.): Datum, Titel und Zyklustag, eine Karte mit dem
+/// Zyklus-Bogen (Tag 24 von ca. 29, Periode/fruchtbar/Eisprung direkt beschriftet) und darunter eine Zeile
+/// („Periode in 6 Tagen · ca. 24. Dez.“) plus knapp Spanne und Dauer. Worauf die Schätzung beruht, steht hinter „Wie berechnet?“. Eintragen
 /// geht über den runden Knopf der Menüleiste (kein zweiter großer Knopf). „Periode hat begonnen“ ist nur um den
 /// erwarteten Beginn (±3 Tage) hervorgehoben, sonst eine ruhige Zeile. Alles geschätzt, nicht zur Verhütung.
 struct TodayView: View {
@@ -62,7 +62,7 @@ struct TodayView: View {
                         .padding(.horizontal, 4)
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom, PremiumMetrics.section)
+                .padding(.bottom, Leicht.pageBottom)
             }
             .appBackground()
             .toolbar(.hidden, for: .navigationBar)
@@ -108,17 +108,21 @@ struct TodayView: View {
         if !settings.paused, let day = forecast.cycleDay {
             Text(T("today.cycleDay", day))
                 .font(Typo.bodyStrong)
-                .foregroundStyle(Palette.badgeText)
+                .foregroundStyle(Palette.coralText)
                 .fixedSize()
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
-                .background(Palette.badgeFill, in: Capsule())
+                // Hell und dunkel gleich gewichtet: blasse Tönung mit Korallen-Schrift (Blindtest v6, dunkel vorher voll).
+                .background(Palette.coralTint, in: Capsule())
                 .padding(.bottom, 4)
         }
     }
 
-    // MARK: Zyklus-Bogen und Vorausschau (eine Schreibweise: Spanne)
+    // MARK: Zyklus-Bogen und Vorausschau (eine Quelle: `NextPeriod`)
 
+    /// Bogen mit einer Hauptzahl und einer Zeile („24“ · „von ca. 29“), darunter genau eine Hauptzeile
+    /// („Periode in 6 Tagen · ca. 24. Dez.“) und eine knappe Nebenzeile (Spanne, Dauer); „Wie berechnet?“ klein darunter
+    /// (Blindtest v6: vorher 7 Zeilen um den Bogen).
     private var forecastCard: some View {
         let f = forecast
         let text = ForecastText(f, today: today, showFertile: showFertile, conceive: settings.goal == .conceive)
@@ -126,17 +130,12 @@ struct TodayView: View {
             arcBlock(f)
                 .padding(.bottom, 8)
             VStack(spacing: 4) {
-                if let lead = text.lead {
-                    Text(lead)
-                        .font(Typo.body)
-                        .foregroundStyle(Palette.mute)
-                }
                 Text(text.main)
-                    .font(Typo.rangeCompact)
+                    .font(Typo.emphasis)
                     .foregroundStyle(Palette.ink)
-                if let secondary = text.secondary {
-                    Text(secondary)
-                        .font(Typo.body)
+                ForEach([text.detail, text.fertile].compactMap { $0 }, id: \.self) { line in
+                    Text(line)
+                        .font(Typo.label)
                         .foregroundStyle(Palette.mute)
                 }
             }
@@ -144,28 +143,16 @@ struct TodayView: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
-            if !text.details.isEmpty {
-                VStack(spacing: 4) {
-                    ForEach(Array(text.details.enumerated()), id: \.offset) { _, line in
-                        Text(line)
-                            .font(Typo.body)
-                            .foregroundStyle(Palette.ink)
-                    }
-                }
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 12)
-            }
             reasonToggle(f)
-                .padding(.top, 6)
+                .padding(.top, 2)
         }
     }
 
-    /// Zyklus-Bogen des laufenden Zyklus (eine Datenquelle mit Kalender und Vorausschau: `Forecast`).
+    /// Zyklus-Bogen des laufenden Zyklus (eine Datenquelle mit Kalender und Vorausschau: `Forecast`). Die erwartete
+    /// Periode auf dem Bogen sind dieselben Tage wie im Kalender (ab dem erwarteten Beginn, Ø-Dauer).
     @ViewBuilder private func arcBlock(_ f: Forecast) -> some View {
         if let model = RulerModel.current(spans: spans, forecast: f, showFertile: showFertile) {
-            let next = arcNext(model, f)
+            let next = model.next
             let day = f.cycleDay ?? model.marker ?? 1
             CycleArc(days: model.days, periodDays: model.periodDays, today: model.marker, fertile: model.fertile,
                      ovulation: model.ovulation, nextPeriod: next,
@@ -177,15 +164,6 @@ struct TodayView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("arc.a11y", day, f.cycleLength))
         }
-    }
-
-    /// Erwartete Periode auf dem Bogen: ab dem frühesten möglichen Beginn der Spanne (wie im Kalender).
-    private func arcNext(_ model: RulerModel, _ f: Forecast) -> ClosedRange<Int>? {
-        guard let next = model.next else { return nil }
-        guard let window = f.startWindow else { return next }
-        let lo = max(1, CycleMath.days(from: model.start, to: window.lowerBound) + 1)
-        let hi = max(next.upperBound, min(model.days, CycleMath.days(from: model.start, to: window.upperBound) + 1))
-        return min(lo, next.lowerBound)...hi
     }
 
     /// Kleine Zeile „Wie berechnet?“: klappt den Satz auf, worauf die Schätzung beruht.

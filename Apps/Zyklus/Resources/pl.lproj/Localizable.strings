@@ -289,7 +289,8 @@
 "me.delete.note" = "Usuwa wszystkie wpisy z tego iPhone’a po potwierdzeniu.";
 "me.about" = "Informacje";
 "me.privacy.short" = "Bez konta, bez chmury: twoje wpisy są na tym iPhonie i w twojej własnej kopii zapasowej urządzenia.";
-"today.startLead" = "Przewidywany początek";
+"today.next" = "Okres %1$@ · %2$@";
+"today.window" = "Zakres %@";
 "today.inAbout" = "za %d dni";
 "today.rel.today" = "dzisiaj";
 "today.rel.tomorrow" = "jutro";

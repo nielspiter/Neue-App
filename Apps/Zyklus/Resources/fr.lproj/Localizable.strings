@@ -289,7 +289,8 @@
 "me.delete.note" = "Supprime toutes les saisies sur cet iPhone, après confirmation.";
 "me.about" = "À propos";
 "me.privacy.short" = "Pas de compte, pas de cloud : tes saisies se trouvent sur cet iPhone et dans ta propre sauvegarde de l’appareil.";
-"today.startLead" = "Début prévu";
+"today.next" = "Règles %1$@ · %2$@";
+"today.window" = "Fourchette %@";
 "today.inAbout" = "dans %d jours";
 "today.rel.today" = "aujourd’hui";
 "today.rel.tomorrow" = "demain";

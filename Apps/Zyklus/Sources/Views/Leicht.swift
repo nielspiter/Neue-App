@@ -12,6 +12,9 @@ enum Leicht {
     static let padding: CGFloat = 20
     /// Seitenrand der Bildschirme.
     static let gutter: CGFloat = 16
+    /// Freiraum am Ende jeder Seite mit Menüleiste (zusätzlich zum Platz, den der Kern für die schwebende Leiste
+    /// freihält): letzte Karte und letzte Zeile enden sichtbar über Leiste und Ausblendung (Blindtest v6, Kalender und Ich).
+    static let pageBottom: CGFloat = 48
 }
 
 // MARK: Grund und Karten
@@ -295,38 +298,24 @@ struct LineButtonLabel: View {
 
 // MARK: Bedienelemente
 
-/// Farbton einer Gruppe im Eintragen-Blatt: Symbol auf heller Tönung, gewählte Auswahlfelder voll gefüllt.
-/// Wenige Töne aus der Marke (Koralle, Ringelblume, Himmelblau, Tinte), damit es ruhig bleibt.
+/// Farbton einer Gruppe im Eintragen-Blatt: Symbol in der Farbe der Gruppe (ohne getönten Kreis), gewählte Auswahlfelder
+/// voll gefüllt. Nur drei Töne (Blindtest v6): Koralle als Handlungsfarbe, Himmelblau für Fruchtbares, sonst neutral.
 enum GroupTone {
-    case coral, marigold, teal, neutral
+    case coral, teal, neutral
 
-    /// Fläche eines gewählten Auswahlfelds.
+    /// Fläche eines gewählten Auswahlfelds: Handlungs-Koralle, nur Fruchtbares in Himmelblau.
     var fill: Color {
         switch self {
-        case .coral: return Palette.coralText
-        case .marigold: return Palette.marigold
+        case .coral, .neutral: return Palette.action
         case .teal: return Palette.fertileText
-        case .neutral: return Palette.ink
         }
     }
 
     /// Schrift auf `fill`.
     var onFill: Color {
         switch self {
-        case .coral: return Palette.onCoral
-        case .marigold: return Palette.onMarigold
+        case .coral, .neutral: return Palette.onAction
         case .teal: return Palette.onFertile
-        case .neutral: return Palette.onInk
-        }
-    }
-
-    /// Helle Tönung hinter dem Gruppen-Symbol.
-    var tint: Color {
-        switch self {
-        case .coral: return Palette.coralTint
-        case .marigold: return Palette.marigoldTint
-        case .teal: return Palette.fertileTint
-        case .neutral: return Palette.inset
         }
     }
 
@@ -334,7 +323,6 @@ enum GroupTone {
     var icon: Color {
         switch self {
         case .coral: return Palette.coralText
-        case .marigold: return Palette.marigoldText
         case .teal: return Palette.fertileText
         case .neutral: return Palette.ink
         }
@@ -342,10 +330,12 @@ enum GroupTone {
 }
 
 /// Rundes Auswahlfeld (Kapsel, mindestens 44 pt hoch). Gewählt: voll gefüllt im Ton der Gruppe mit Haken.
+/// `fills`: so breit wie möglich (zwei gleich breite Felder nebeneinander als Umschalter).
 struct ChoiceChip: View {
     let title: String
     let isOn: Bool
     var tone: GroupTone = .neutral
+    var fills: Bool = false
     let action: () -> Void
 
     var body: some View {
@@ -364,6 +354,7 @@ struct ChoiceChip: View {
             .foregroundStyle(isOn ? tone.onFill : Palette.ink)
             .padding(.horizontal, 18)
             .padding(.vertical, 8)
+            .frame(maxWidth: fills ? .infinity : nil)
             .frame(minWidth: 44, minHeight: 46)
             .background(isOn ? tone.fill : Palette.surface, in: Capsule())
             .overlay(Capsule().strokeBorder(isOn ? tone.fill : Palette.line, lineWidth: 1))
@@ -374,27 +365,11 @@ struct ChoiceChip: View {
     }
 }
 
-/// Gruppen-Symbol: feines SF-Symbol auf einer hellen runden Tönung (einheitlich in Eintragen und „Ich“).
-struct ToneIcon: View {
-    let systemImage: String
-    var tone: GroupTone = .neutral
-    var size: CGFloat = 32
-
-    var body: some View {
-        Image(systemName: systemImage)
-            .font(.system(size: size * 0.5, weight: .regular))
-            .foregroundStyle(tone.icon)
-            .frame(width: size, height: size)
-            .background(tone.tint, in: Circle())
-            .accessibilityHidden(true)
-    }
-}
-
-/// Großer Knopf in Pillenform: schwarz (Hauptknopf, auch Speichern), Koralle (dunkle Koralle, nur ausnahmsweise) oder
-/// ruhig (weiß mit feinem Rand).
+/// Großer Knopf in Pillenform: Koralle (Hauptknopf, einzige Handlungsfarbe, Blindtest v6) oder ruhig (weiß mit feinem
+/// Rand). Deaktiviert bleibt die Schrift lesbar: ruhige Fläche mit Nebentext statt verblasster Koralle.
 struct PillButtonStyle: ButtonStyle {
-    enum Kind { case ink, coral, quiet }
-    var kind: Kind = .ink
+    enum Kind { case coral, quiet }
+    var kind: Kind = .coral
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -406,23 +381,23 @@ struct PillButtonStyle: ButtonStyle {
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(background, in: Capsule())
-            .overlay(Capsule().strokeBorder(kind == .quiet ? Palette.line : Color.clear, lineWidth: 1))
+            .overlay(Capsule().strokeBorder(kind == .quiet || !isEnabled ? Palette.line : Color.clear, lineWidth: 1))
             .contentShape(Capsule())
-            .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.45)
+            .opacity(configuration.isPressed ? 0.75 : 1)
     }
 
     private var foreground: Color {
+        guard isEnabled else { return Palette.mute }
         switch kind {
-        case .ink: return Palette.onInk
-        case .coral: return Palette.onCoral
+        case .coral: return Palette.onAction
         case .quiet: return Palette.ink
         }
     }
 
     private var background: Color {
+        guard isEnabled else { return Palette.inset }
         switch kind {
-        case .ink: return Palette.ink
-        case .coral: return Palette.coralText
+        case .coral: return Palette.action
         case .quiet: return Palette.surface
         }
     }
@@ -518,7 +493,7 @@ struct Diamond: Shape {
 
 /// Ein Zyklus als feines Band (Kalender: Zyklus des gewählten Tages). Formen statt nur Farben: gefüllter Balken =
 /// Periode (eingetragen), gestreifter Balken mit Rand = erwartet, himmelblaue Linie = fruchtbar (geschätzt), Raute =
-/// Eisprung (geschätzt, Ringelblume), senkrechter Strich = heute. Alle Tage 1-basiert. Beschriftungen überlappen nie (wer keinen Platz
+/// Eisprung (geschätzt, dunkles Himmelblau), senkrechter Strich = heute. Alle Tage 1-basiert. Beschriftungen überlappen nie (wer keinen Platz
 /// hat, entfällt).
 struct CycleRibbon: View {
     let days: Int
@@ -588,7 +563,7 @@ struct CycleRibbon: View {
         if let ovulation, ovulation >= 1, ovulation <= n {
             let c = center(ovulation)
             let diamond = Diamond().path(in: CGRect(x: c - 7, y: barY - 7, width: 14, height: 14))
-            context.fill(diamond, with: .color(Palette.marigold))
+            context.fill(diamond, with: .color(Palette.ovulation))
             context.stroke(diamond, with: .color(Palette.surface), lineWidth: 1.5)
         }
 
@@ -670,7 +645,7 @@ struct LegendSwatch: View {
                 .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Palette.fertile, lineWidth: 1))
                 .frame(height: 10)
         case .ovulation:
-            Diamond().fill(Palette.marigold).frame(width: 10, height: 10)
+            Diamond().fill(Palette.ovulation).frame(width: 10, height: 10)
         case .entry:
             Circle().fill(Palette.mute).frame(width: 7, height: 7)
         }
@@ -681,8 +656,8 @@ struct LegendSwatch: View {
 
 /// Der laufende Zyklus als Bogen (Markenzeichen auf „Heute“, Blindtest 15.12.2026): ein Halbkreis von Tag 1 (links
 /// unten) bis zum Ende der erwarteten nächsten Periode (rechts unten), kein voller Ring. Periode (eingetragen) Koralle,
-/// fruchtbare Tage Himmelblau, Eisprung als Ringelblumen-Punkt, erwartete Periode als helle Koralle ab dem frühesten
-/// möglichen Beginn, heute als dunkler Punkt. Beschriftet direkt an der Grafik statt mit Legende; in der Mitte
+/// fruchtbare Tage Himmelblau, Eisprung als dunkelblauer Punkt, erwartete Periode als hohles Stück mit Korallen-Rand
+/// (dieselben Tage wie im Kalender), heute als dunkler Punkt. Beschriftet direkt an der Grafik statt mit Legende; in der Mitte
 /// „Tag 24 · von ca. 29“. Beschriftungen überlappen nie (wer keinen Platz hat, entfällt). Alle Tage 1-basiert.
 struct CycleArc: View {
     let days: Int
@@ -774,8 +749,12 @@ struct CycleArc: View {
 
         context.stroke(arc(0, 1), with: .color(Palette.track), style: stroke)
         if let nextPeriod {
+            // Erwartet: hohles Stück mit Korallen-Rand (wie das umrandete Band im Kalender). Keine halbdurchsichtige
+            // Koralle mehr, die im Dunkeln schlammbraun wurde (Blindtest v6).
             let s = span(nextPeriod)
-            context.stroke(arc(s.0, s.1), with: .color(Palette.coral.opacity(0.35)), style: stroke)
+            let segment = arc(s.0, s.1)
+            context.stroke(segment, with: .color(Palette.coral), style: stroke)
+            context.stroke(segment, with: .color(Palette.surface), style: StrokeStyle(lineWidth: lw - 4, lineCap: .round))
         }
         if let fertile {
             let s = span(fertile)
@@ -788,7 +767,7 @@ struct CycleArc: View {
         if let ovulation, ovulation >= 1, ovulation <= n {
             let p = point(middle(ovulation), r)
             let dot = Path(ellipseIn: CGRect(x: p.x - 6, y: p.y - 6, width: 12, height: 12))
-            context.fill(dot, with: .color(Palette.marigold))
+            context.fill(dot, with: .color(Palette.ovulation))
             context.stroke(dot, with: .color(Palette.surface), lineWidth: 2)
         }
         if let today, today >= 1 {

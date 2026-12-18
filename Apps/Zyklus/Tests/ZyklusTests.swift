@@ -181,6 +181,23 @@ final class LeitbildLogicTests: XCTestCase {
         XCTAssertEqual(f.startWindow, d(2026, 12, 31)...d(2026, 12, 31))
     }
 
+    /// Blindtest v6: Heute, Bogen und Kalender nennen dieselben Tage – Beginn = `nextStart`, genau Ø-Dauer lang,
+    /// „in X Tagen“ zählt bis zu diesem Beginn (nicht bis zum Anfang der Spanne).
+    func testNextPeriodIsOneSourceForAllScreens() {
+        let p = [PeriodSpan(start: d(2026, 9, 1), length: 5), PeriodSpan(start: d(2026, 9, 28), length: 5),
+                 PeriodSpan(start: d(2026, 10, 28), length: 5)]
+        let today = d(2026, 11, 10)
+        let f = CycleMath.forecast(periods: p, today: today)
+        XCTAssertEqual(NextPeriod.days(f), d(2026, 11, 26)...d(2026, 11, 30))
+        XCTAssertEqual(f.daysUntilNext(from: today), 16)
+        let r = CycleMath.projected(periods: p, today: today, usualCycle: 28, usualPeriod: 5, cycles: 1)
+        XCTAssertEqual(r.period.count, 5)
+        XCTAssertEqual(r.period.min(), d(2026, 11, 26))
+        let model = RulerModel.current(spans: p, forecast: f, showFertile: false)
+        XCTAssertEqual(model?.next?.count, 5)
+        XCTAssertEqual(NextPeriod.window(f), d(2026, 11, 24)...d(2026, 11, 27))
+    }
+
     // MARK: Eintragen: dreiwertig (nicht erfasst / nein / ja)
 
     func testAnswerIsNotRecordedByDefault() {

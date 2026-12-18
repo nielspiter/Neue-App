@@ -22,12 +22,15 @@ def draw(bg, track, today):
     d.arc(box, 180, 360, fill=hexrgb(track), width=lw)
     d.arc(box, ang(1), ang(5), fill=hexrgb("F2655A"), width=lw)       # Periode
     d.arc(box, ang(10), ang(16), fill=hexrgb("3B8FE8"), width=lw)     # fruchtbar
-    d.arc(box, ang(27), 360, fill=hexrgb("F8CDC8") if bg == "FFFFFF" else hexrgb("6A3632"), width=lw)  # nächste Periode
+    # Nächste Periode: hohles Stück mit Korallen-Rand wie auf „Heute“ (Blindtest v6: keine trübe Fläche im Dunkeln)
+    d.arc(box, ang(27), 360, fill=hexrgb("F2655A"), width=lw)
+    inner = 2 * S * 2
+    d.arc((cx - r + inner, cy - r + inner, cx + r - inner, cy + r - inner), ang(27) + 0.6, 360 - 0.6, fill=hexrgb(bg), width=lw - 2 * inner)
     def dot(day, rad, col, ring=None):
         a = math.radians(ang(day)); x = cx + (r - lw / 2) * math.cos(a); y = cy + (r - lw / 2) * math.sin(a)
         if ring: d.ellipse((x - rad - ring[1], y - rad - ring[1], x + rad + ring[1], y + rad + ring[1]), fill=hexrgb(ring[0]))
         d.ellipse((x - rad, y - rad, x + rad, y + rad), fill=hexrgb(col))
-    dot(14, lw * 0.42, "F5A524", (bg, lw * 0.12))                     # Eisprung
+    dot(14, lw * 0.42, "1D5FAF" if bg == "FFFFFF" else "CFE6FD", (bg, lw * 0.12))  # Eisprung (Blau statt Orange, Blindtest v6)
     dot(21, lw * 0.55, today, (bg, lw * 0.18))                        # heute
     return im.resize((W, H), Image.LANCZOS)
 

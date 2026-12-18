@@ -126,40 +126,64 @@ extension CycleMath {
     }
 }
 
-/// Texte der Vorausschau auf „Heute“ aus einer Datenquelle (`Forecast`): Zeitraum zuerst („Beginn voraussichtlich“ +
-/// „18.–20. Dez.“), die Tage bis dahin kleiner („in 4 Tagen“), dann Dauer und – im Kinderwunsch oder während des
-/// Fensters – „Geschätztes fruchtbares Fenster: 2.–7. Dez.“ (immer das laufende oder nächste, nie „vorbei“).
+/// Erwartete nächste Periode aus genau einer Quelle (`Forecast.nextStart` und `Forecast.periodLength`), damit Heute,
+/// Bogen, Kalender, Zeitleiste und „Was kommt“ dieselben Tage nennen (Blindtest v6: 23./24. Dez. und 5/6 Tage liefen
+/// auseinander). Die Spanne `startWindow` ist nur die Unsicherheit des Beginns und wird als Text genannt, nie gezeichnet.
+enum NextPeriod {
+    /// Erwartete Periodentage: Beginn bis Beginn + Dauer − 1 (bei Ø 5 Tagen genau 5 Tage).
+    static func days(_ f: Forecast) -> ClosedRange<Date>? {
+        guard let next = f.nextStart else { return nil }
+        return next...CycleMath.add(max(1, f.periodLength) - 1, to: next)
+    }
+
+    /// „ca. 24. Dez.“ – dieselbe Schreibweise wie am Ende der Zeitleiste im Kalender.
+    static func dateText(_ f: Forecast) -> String? {
+        f.nextStart.map { T("today.ribbon.next", $0.dayMonth) }
+    }
+
+    /// Spanne des Beginns, nur wenn sie mehr als einen Tag umfasst.
+    static func window(_ f: Forecast) -> ClosedRange<Date>? {
+        guard let w = f.startWindow, w.lowerBound != w.upperBound else { return nil }
+        return w
+    }
+}
+
+/// Texte der Vorausschau auf „Heute“ aus einer Datenquelle (`Forecast`, über `NextPeriod`): eine Hauptzeile
+/// („Periode in 6 Tagen · ca. 24. Dez.“ – die Tage zählen bis zu genau diesem Datum) und eine knappe Nebenzeile
+/// („Spanne 23.–25. Dez. · Dauer Ø 5 Tage“), im Kinderwunsch oder während des Fensters zusätzlich das fruchtbare Fenster
+/// (immer das laufende oder nächste, nie „vorbei“).
 struct ForecastText {
-    var lead: String?
     var main: String
-    var secondary: String?
-    var details: [String] = []
+    var detail: String?
+    var fertile: String?
 
     init(_ f: Forecast, today: Date, showFertile: Bool, conceive: Bool) {
         let t = CycleMath.day(today)
         if let p = f.periodDay {
-            lead = nil
             main = T("today.periodDay", p)
-            secondary = f.nextStart.map { T("today.nextAfter", $0.shortDay) }
+            detail = f.nextStart.map { T("today.nextAfter", $0.shortDay) }
             return
         }
         if f.lateDays > 0 {
-            lead = nil
             main = f.lateDays == 1 ? T("today.late.one") : T("today.late", f.lateDays)
-            secondary = f.startWindow.map { T("today.expectedWas", DayRange.text($0)) }
+            detail = f.startWindow.map { T("today.expectedWas", DayRange.text($0)) }
             return
         }
-        lead = T("today.startLead")
-        let window: ClosedRange<Date>? = f.startWindow ?? f.nextStart.map { $0...$0 }
-        main = window.map { DayRange.text($0) } ?? "–"
-        secondary = f.daysUntilNext(from: t).map { ForecastText.relative($0) }
-        details.append(T("today.duration", f.periodLength))
+        if let days = f.daysUntilNext(from: t), let date = NextPeriod.dateText(f) {
+            main = T("today.next", ForecastText.relative(days), date)
+        } else {
+            main = "–"
+        }
+        var parts: [String] = []
+        if let w = NextPeriod.window(f) { parts.append(T("today.window", DayRange.text(w))) }
+        parts.append(T("today.duration", f.periodLength))
+        detail = parts.joined(separator: " · ")
         if showFertile, let upcoming = CycleMath.upcomingFertile(f, today: t), conceive || upcoming.window.contains(t) {
-            details.append(T("today.fertileWindow", DayRange.text(upcoming.window)))
+            fertile = T("today.fertileWindow", DayRange.text(upcoming.window))
         }
     }
 
-    /// „heute“, „morgen“, „in 4 Tagen“ (das „voraussichtlich“ steht schon in der Zeile darüber).
+    /// „heute“, „morgen“, „in 4 Tagen“.
     static func relative(_ days: Int) -> String {
         switch days {
         case ...0: return T("today.rel.today")

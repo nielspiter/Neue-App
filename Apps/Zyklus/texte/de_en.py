@@ -312,7 +312,8 @@ S = {
  "me.about": ("Über", "About"),
  "me.privacy.short": ("Kein Konto, keine Cloud: Deine Einträge liegen auf diesem iPhone und in deiner eigenen Geräte-Sicherung.", "No account, no cloud: your entries are on this iPhone and in your own device backup."),
  # Design v3.1 (Zykluslineal, Vorausschau mit Zeitraum zuerst, Verwerfen, Verlauf b)
- "today.startLead": ("Beginn voraussichtlich", "Expected to start"),
+ "today.next": ("Periode %1$@ · %2$@", "Period %1$@ · %2$@"),
+ "today.window": ("Spanne %@", "Range %@"),
  "today.inAbout": ("in %d Tagen", "in %d days"),
  "today.rel.today": ("heute", "today"),
  "today.rel.tomorrow": ("morgen", "tomorrow"),
