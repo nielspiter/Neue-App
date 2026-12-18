@@ -89,14 +89,25 @@ def interne_testgruppen(gruppen):
                 tester[t["id"]] = t
             if tester:
                 break
-        neu = [{"type": "betaTesters", "id": i} for i in tester if i not in vorhanden_ids]
+        neu = [i for i in tester if i not in vorhanden_ids]
         if neu:
-            s, d = call("POST", f"/v1/betaGroups/{gid}/relationships/betaTesters", {"data": neu})
+            s, d = call("POST", f"/v1/betaGroups/{gid}/relationships/betaTesters",
+                        {"data": [{"type": "betaTesters", "id": i} for i in neu]})
             if s in (200, 201, 204):
                 print(f"✓ Testgruppe {name}: {len(neu)} interne(r) Tester übernommen")
-            else:
-                ok = False
-                print(f"::error::Testgruppe {name}: Tester nicht übernommen (HTTP {s}) {err(d)}")
+                continue
+            print(f"  Testgruppe {name}: Zuordnung per Kennung abgelehnt (HTTP {s}), versuche per E-Mail")
+            for i in neu:
+                mail = tester[i]["attributes"].get("email")
+                if not mail:
+                    continue
+                s, d = call("POST", "/v1/betaTesters", {"data": {"type": "betaTesters", "attributes": {"email": mail},
+                            "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": gid}]}}}})
+                if s in (200, 201):
+                    print(f"✓ Testgruppe {name}: Tester per E-Mail hinzugefügt")
+                else:
+                    ok = False
+                    print(f"::error::Testgruppe {name}: Tester nicht hinzugefügt (HTTP {s}) {err(d)}")
         else:
             print(f"  Testgruppe {name}: {len(vorhanden_ids)} Tester, nichts zu tun")
     return ok
