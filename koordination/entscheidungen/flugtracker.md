@@ -1,5 +1,11 @@
 # Entscheidungen Flug-Tracker
 
+- 2026-12-18 09:30 Wien · Frage: Akzentfarbe endgültig (Astra-Urteil fehlt) · Alternativen: A Rollfeld-Grün #2F7A14, B Schwarz/Monochrom, C Fuchsia #C0177A, D Bernstein #B45309 (Bilder Apps/Startbahn/entwuerfe/farben/start-*.png, rechte-*.png) · gewählt A: größte freie Lücke im Stilregister, Bedeutung „freie Fahrt“, Grün nur als Akzent (DESIGN_STANDARD 2); Astra entfällt (Inhaber 17.12.) · Annahme ja · umgesetzt claude/flugtracker-leitbild 60661d86 (bereits im Code seit c3b9fdb9).
+- 2026-12-18 09:30 Wien · Frage: Start-Bildschirm A (große Zeit + Bordkarte) oder B (Abflugtafel zuerst) · gewählt A (87 vs. 83, eigenes Markenzeichen Zeit), B als Schalter `-startVariant board` im Code vorbereitet · Annahme ja · 60661d86.
+- 2026-12-18 09:30 Wien · Frage: Bezahlseite Ausführung · Alternativen A Liste + Preis (84, eigene Ausführung nötig), B Vergleichstabelle (Kern `.comparison`) · gewählt B: Kern fertig und geprüft, zeigt Gratis-Rechte-Prüfer deutlich · Annahme ja · Recipe.swift.
+- 2026-12-18 09:30 Wien · Frage: Flugdaten-Anbieter (Geld) · Alternativen AeroDataBox (günstig), FlightAware AeroAPI (teurer, genauer), OpenSky (nur nicht-kommerziell) · Empfehlung AeroDataBox, bis Niels' Ja Beispieldaten · Annahme ja · FUER_NIELS_AM_ENDE.md.
+- 2026-12-18 09:30 Wien · Frage: Name endgültig ohne amtliche Markenrecherche · gewählt Avinota (Ersatz JetFolio bereit) · Annahme ja · Hürde bleibt.
+
 - 14.12.2026 19:00 Inhaber: App wird gebaut wie alle anderen (Auftrag „die letzten 23 Apps“).
 - 14.12.2026 19:00 Steuerung: Flugdaten-Schnittstelle kostet meist Geld → Frage, bis dahin mit Beispieldaten bauen.
 - 14.12.2026 20:30 Annahme (Konto 1): Leitbild ist Flighty (Umsatzführer US laut Branchenreport), nicht Flightradar24 (Radar-Karte). Eigener Nutzen: Bordkarte per Foto, Reise-Logbuch auf dem Gerät, EU-261-Hinweis.

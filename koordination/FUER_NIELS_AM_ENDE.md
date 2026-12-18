@@ -90,3 +90,13 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Datenschutz-/Hilfeseite: Name, Anschrift, E-Mail des Anbieters eintragen (Platzhalter in `docs/nachgefragt/*.html`).
 - Rechtlicher Blick auf KI-Antworten zu Gesundheit/Geld/Recht (die App verweist dort nur an Fachleute) – Empfehlung: einmal vor der Einreichung.
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung PL/NL/PT der Store-Texte empfohlen.
+
+## flugtracker (Avinota, Ordner Startbahn)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Avinota – Flug-Tracker“ (falls vergeben „Avinota: Flüge & Rechte“), Sprache Deutsch, Bundle-ID `com.nielspiter.avinota` (am 18.12. bei Apple angelegt), SKU `avinota` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `avinota.plus.yearly` 19,99 €/Jahr mit 7 Tagen gratis, `avinota.plus.monthly` 2,99 €/Monat.
+- **Flugdaten-Anbieter (Geld/Vertrag):** Empfehlung AeroDataBox (über API-Marktplatz, ab ca. 0–30 $/Monat); Alternative FlightAware AeroAPI. Bis zu Ihrem Ja zeigt die App Beispielflüge (überall „Beispiel“) und Eingabe von Hand. Ohne echte Daten ist eine Einreichung im App Store nicht sinnvoll.
+- **Rechtstexte Fluggastrechte-Prüfer** (EU 261) vor Veröffentlichung von einer Fachperson prüfen lassen (keine Rechtsberatung, „voraussichtlich“).
+- **Markenprüfung „Avinota“** (EUIPO/TMview + USPTO, Klassen 9/39); Ersatzname JetFolio steht bereit.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, E-Mail des Anbieters eintragen (`docs/avinota/*.html`).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
+

@@ -2,18 +2,41 @@
   "id": "flugtracker",
   "name": "Flug-Tracker (Avinota)",
   "bereich_id": "apps",
-  "zustaendig": "Konto 2",
+  "zustaendig": "Konto 1",
   "leitbild": "Flighty – Live Flight Tracker",
   "kurz": "Eigene Flüge verfolgen, Logbuch, und bei Verspätung sofort sehen, ob Entschädigung (EU 261) zusteht.",
-  "aktualisiert": "2026-12-15T05:30",
-  "von": "1 App-Programmierung › Flug-Tracker (Teil 3, Konto 2)",
+  "aktualisiert": "2026-12-18T09:30",
+  "von": "1 App-Programmierung › Flug-Tracker (Konto 1)",
   "ampel": "gruen",
-  "fortschritt": 45,
-  "stand": "Avinota mit Beispieldaten, EU-261-Rechner, Bordkarte scannen, 8 Sprachen, Store-Texte, Hilfe/Datenschutz. Design nach 3 Blindprüfungen überarbeitet: neue Akzentfarbe Rollfeld-Grün (vorher zu nah an anderen eigenen Apps). Astra-Urteil steht aus (Guthaben). Noch kein Prüflauf.",
-  "stand_datum": "2026-12-15",
-  "naechstes": "Astra-Urteil zum eingebauten Design einarbeiten, dann Prüflauf",
-  "niels_muss": "Später: Ja zu Kosten der Flugdaten (Frage).",
+  "fortschritt": 70,
+  "stand": "Baufehler behoben, Prüflauf läuft. Begründung je Bildschirm mit Alternativen (BEGRUENDUNG.md), Farb-Alternativen als Bilder, Start-Alternative B im Code umschaltbar. App-ID bei Apple angelegt; App-Eintrag in App Store Connect fehlt noch (Niels, ca. 3 Min.).",
+  "stand_datum": "2026-12-18",
+  "naechstes": "Prüflauf grün → Bildschirmfotos → TestFlight-Upload (scheitert ohne App-Eintrag) → VORSTELLUNG.md",
+  "niels_muss": "App-Eintrag „Avinota“ in App Store Connect anlegen (Bundle com.nielspiter.avinota, ca. 3 Min.); später Ja zu Kosten der Flugdaten.",
   "aufgaben": [
+    {
+      "titel": "Baufehler aus Prüflauf beheben (Haptics-Import, Zeitstreifen)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "2 Fehler behoben, neuer Prüflauf",
+      "stunden": 0.5,
+      "stunden_ist": 0.3
+    },
+    {
+      "titel": "BEGRUENDUNG.md je Bildschirm mit Alternativen",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "8 Bildschirme + Name/Logo/Stil/Farbe/Preis/Datenweg; Farb-Alternativen als Bilder; Start-Variante B umschaltbar",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "titel": "Prüflauf grün + Bildschirmfotos + TestFlight",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "",
+      "stunden": 2
+    },
     {
       "titel": "Grundstil leicht und modern (22:55/23:00): 3 neue Claude-Stile, Platz 1 eingebaut, Astra ≥ 3 Stile + Blindurteil",
       "status": "erledigt",
@@ -23,9 +46,9 @@
     },
     {
       "titel": "Blindprüfung des eingebauten Designs (DESIGN_STANDARD 4) + Astra",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "Claude 3 Runden (62/66/64), Farbe → Rollfeld-Grün #2F7A14; Astra offen",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Claude 3 Runden (62/66/64), Farbe → Rollfeld-Grün #2F7A14; Astra offen; Astra entfällt (Inhaber 17.12.: Astra-Ausfall egal) → Rollfeld-Grün endgültig",
       "stunden": 1,
       "stunden_ist": 2
     },
@@ -429,7 +452,7 @@
     {
       "titel": "Testversion (TestFlight)",
       "soll": "auf Ihrem iPhone",
-      "ist": "",
+      "ist": "Prüflauf läuft; App-Eintrag in App Store Connect fehlt",
       "status": "offen",
       "datum": "2026-12-21",
       "schaetzung": true,
@@ -461,6 +484,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-18",
+      "text": "Konto 1 übernimmt: Baufehler behoben, Begründung je Bildschirm, App-ID bei Apple angelegt"
+    },
     {
       "datum": "2026-12-15",
       "text": "Name Avinota und Grundstil Taktlinie mit Astra gewählt und eingebaut"
@@ -510,5 +537,12 @@
     "webversion": "nein (nur geteilte Flug-Links)",
     "folge": "2. Schritt: Abgleich über iCloud des Nutzers, kein eigenes Konto"
   },
-  "besitzer": "1 App-Programmierung › Flug-Tracker (Teil 2), Konto 2"
+  "besitzer": "1 App-Programmierung › Flug-Tracker (Konto 1, 18.12.)",
+  "links": {
+    "zweig": "https://github.com/nielspiter/Neue-App/tree/claude/flugtracker-leitbild",
+    "begruendung": "https://github.com/nielspiter/Neue-App/blob/claude/flugtracker-leitbild/Apps/Startbahn/BEGRUENDUNG.md",
+    "vorstellung": "https://github.com/nielspiter/Neue-App/blob/claude/flugtracker-leitbild/Apps/Startbahn/VORSTELLUNG.md",
+    "uebergabe": "https://github.com/nielspiter/Neue-App/blob/claude/flugtracker-leitbild/Apps/Startbahn/UEBERGABE.md",
+    "entscheidungsweg": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/koordination/entscheidungen/flugtracker.md"
+  }
 }
