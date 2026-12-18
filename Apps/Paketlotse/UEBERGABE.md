@@ -92,13 +92,16 @@ Projekt-id auf der Projektseite: `paket` (https://claude.ai/artifact/PY2xeB2Wor9
 - Bevorzugte Fassung fertig, `BEGRUENDUNG.md` + `VORSTELLUNG.md` geschrieben. TestFlight 50087337101: Archiv gebaut, Upload „Error Downloading App Information“ = App-Eintrag fehlt (FUER_NIELS_AM_ENDE.md → paket). Sobald `apple-setup` „✓ Paketlotse“ zeigt oder Antwort `paket-appstore-eintrag` da ist: `testflight.yml` (app=Paketlotse, ref claude/paket-lauf) erneut.
 - Nebenbefund: Antwort auf Einstiegsfrage „focus“ wird gespeichert, aber nicht genutzt (könnte Starttab wählen).
 
+## Stand 18.12.2026 13:15 Wien (Konto 1)
+- **Erste Testversion auf TestFlight: Build 256** (Lauf 50284901147), App-Eintrag „Pakuno: Paketverfolgung“ existiert. Nächster Schritt: Rückmeldung des Inhabers einarbeiten; öffentlicher TestFlight-Link nur mit seinem Ja (`asc_beta_link.py`).
+
 ## Meilensteine bis zur Veröffentlichung (Schätzungen)
 | Meilenstein | Datum |
 | --- | --- |
 | Leitbild + Soll | 14.12.2026 (erledigt) |
 | Entwurfsseite Platz 1–4 | 14.12.2026 (erledigt) |
 | Bau mit Platz 1, offline geprüft | ca. 15.12.2026 (Code steht) |
-| Prüflauf + erste Testversion | ca. 20.12.2026 |
+| Prüflauf + erste Testversion | 18.12.2026 (Build 256) |
 | Automatische Abfrage (nach Schlüssel) | ca. 23.12.2026 |
 | Rückmelderunde Inhaber | ca. 30.12.2026 |
 | Einreichen (nur mit Ja) | ca. 10.01.2027 |

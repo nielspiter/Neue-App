@@ -29,8 +29,9 @@ bereitliegen: [`BEGRUENDUNG.md`](BEGRUENDUNG.md) · Entscheidungsweg: `koordinat
 | Datenweg | alles nur auf dem iPhone; Sendungsnummer geht nur bei „Beim Paketdienst ansehen“ hinaus | — |
 
 ## Stand
+- **TestFlight: Build 256** (18.12.2026) – in der TestFlight-App auf dem iPhone installierbar.
 - Gebaut und geprüft: alle Bildschirme, Tests grün (letzter Prüflauf 49831650012).
 - **TestFlight:** Lauf 50087337101 (17.12.) hat die App fertig gebaut; das Hochladen scheiterte nur, weil bei Apple noch **kein App-Eintrag**
   existiert. Sobald er angelegt ist (3 Minuten, `koordination/FUER_NIELS_AM_ENDE.md` → paket), lädt der Chat sofort hoch.
-- Offen bis zur Veröffentlichung: App-Eintrag, Abos anlegen, Markenprüfung „Pakuno“, Anbieterdaten auf der Datenschutzseite,
+- Offen bis zur Veröffentlichung: Abos anlegen, Markenprüfung „Pakuno“, Anbieterdaten auf der Datenschutzseite,
   echte Bildschirmfotos, Ihr Ja zum Einreichen.
