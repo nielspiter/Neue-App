@@ -5,14 +5,14 @@
   "zustaendig": "Konto 1",
   "leitbild": "Co–Star (Vergleich: Nebula)",
   "kurz": "Neue App aus dem Branchenreport (aussortiert (4.3 Wahrsagen)).",
-  "aktualisiert": "2026-12-18 09:45 Wien",
+  "aktualisiert": "2026-12-18",
   "von": "1 App-Programmierung › Astrologie (Konto 1)",
   "ampel": "gelb",
-  "fortschritt": 68,
-  "stand": "Design nach Projektstandard entschieden (Grundstil Mitternacht, Platz 1 je Bildschirm per Blindprüfung) und eingebaut; Alternativen Dämmerung/Sternkarte umschaltbar; Store-Texte 8 Sprachen; Prüflauf und Bildschirmfotos laufen.",
+  "fortschritt": 85,
+  "stand": "Testversion bei TestFlight, Begründung und Vorstellung fertig.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Prüflauf grün → TestFlight-Upload → BEGRUENDUNG.md + VORSTELLUNG.md.",
-  "niels_muss": "Nur am Ende (FUER_NIELS_AM_ENDE.md): App-Eintrag „Aspekta“ in App Store Connect anlegen (3 Min.), Abo-Preise, Markenprüfung, Anbieterangaben, Einreichen.",
+  "naechstes": "Testversion auf dem iPhone ausprobieren (TestFlight-App); Bildschirmfotos für BEGRUENDUNG.md laufen.",
+  "niels_muss": "Testversion in der TestFlight-App ausprobieren; später Abo-Preise, Markenprüfung „Aspekta“, Anbieterangaben, Ja zum Einreichen (FUER_NIELS_AM_ENDE.md).",
   "aufgaben": [
     {
       "nr": 1,
@@ -88,10 +88,10 @@
       "nr": 8,
       "phase": "Leitbild",
       "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Je Bildschirm in BEGRUENDUNG.md beschrieben, mit Alternativen",
+      "link": "https://github.com/nielspiter/neue-app/blob/claude/astrologie-leitbild/Apps/Astrologie/BEGRUENDUNG.md",
       "stunden": 2
     },
     {
@@ -249,10 +249,10 @@
       "nr": 24,
       "phase": "Test",
       "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Hochgeladen, Upload succeeded",
+      "link": "https://github.com/nielspiter/neue-app/actions/runs/50289211040",
       "stunden": 2
     },
     {
@@ -447,6 +447,10 @@
     {
       "datum": "2026-12-18",
       "text": "Bau auf dem Mac gelingt (Foto-Lauf). App-Datei in Astrologie.app umbenannt, damit Bildschirmfotos entstehen; TestFlight-Lauf 50289211040 und CI 50289205839 in der Warteschlange (über 35 Läufe vor Mac-Rechnern)."
+    },
+    {
+      "datum": "2026-12-18",
+      "text": "TestFlight: Testversion hochgeladen (Lauf 50289211040, Upload succeeded). Bildschirmfotos laufen."
     }
   ],
   "ergebnisse": [
@@ -469,6 +473,11 @@
       "zweig": "claude/astrologie-leitbild",
       "fassung": "1",
       "datum": "2026-12-18"
+    },
+    {
+      "datum": "2026-12-18",
+      "text": "Testversion bei TestFlight",
+      "link": "https://github.com/nielspiter/neue-app/actions/runs/50289211040"
     }
   ],
   "besitzer": "Konto 1 (1 App-Programmierung › Astrologie)"

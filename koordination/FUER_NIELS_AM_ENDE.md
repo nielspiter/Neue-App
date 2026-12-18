@@ -220,7 +220,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 
 
 ## astrologie (Aspekta, Ordner Astrologie)
-- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Aspekta – Astro-Tagebuch“ (falls vergeben „Aspekta: Himmel & Tagebuch“), Sprache Deutsch, Bundle-ID `com.nielspiter.aspekta` (schon bei Apple angelegt, 18.12.), SKU `astrologie` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- ~~App-Eintrag~~ erledigt: Testversion am 18.12.2026 zu TestFlight hochgeladen (Lauf 50289211040, „Upload succeeded“). Sie erscheint nach Apples Verarbeitung (meist unter 1 Stunde) in der TestFlight-App auf Ihrem iPhone.
 - **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `astrologie.premium.yearly` 34,99 €/Jahr mit 7 Tagen gratis, `astrologie.premium.monthly` 4,99 €/Monat, kein Wochenabo.
 - **Apple 4.3 (Astrologie gilt als „voll“):** Einreichen nur mit der Prüfnotiz aus `Apps/Astrologie/STORE.md` (Himmel per Kamera + ehrliches Tagebuch zuerst). Risiko einer Ablehnung bleibt – Empfehlung: trotzdem einreichen, bei Ablehnung einmal mit Video der Kamera-Funktion nachreichen.
 - **Markenprüfung „Aspekta“** (DPMA/EUIPO/USPTO Kl. 9/41; es gibt eine Schrift „Aspekta“) und Domains – bis dahin wird mit Aspekta gebaut.
