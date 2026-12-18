@@ -2,6 +2,17 @@
 
 Stand 15.12.2026 ca. 03:45 Wien · Konto 2 · Chat „1 App-Programmierung › Übersetzer (Teil 4)“ (session_017o49zDpHGbiZ7AWfKZoS9p) · Zweig `claude/uebersetzer-leitbild` (von hebc7k)
 
+## Stand 18.12.2026 ~12:45 Wien – Konto 1 (Besitzer), zuerst lesen
+- **Vorläufiger Abschluss nach ENTSCHEIDUNGSWEG 11 erreicht, bis auf den TestFlight-Upload:** `BEGRUENDUNG.md` (9 Bildschirme + App, je 2–3 Alternativen als Bild,
+  35 Entwürfe neu im Stil UV-Licht unter `entwuerfe/bilder-uv/`), `VORSTELLUNG.md`, `STORE.md` (8 Sprachen + Prüfnotiz 4.3).
+- Blindtest der gebauten App (Claude-Unter-Agent) → Korrekturen 8f4564db + f732e6cc: Wort-Ausschnitt, Umbrüche, Platz unter dem Foto-Knopf,
+  „Ich“ ohne Preistabelle, Bezahlseite „Weiterlesen, Seite für Seite“ / „300“ statt „∞“. CI 50254460290 grün, Bildschirmfotos 50254623222 grün (2529bbbc).
+- **TestFlight 50271372785: Bau grün, Upload „Error Downloading App Information“ = App-Eintrag bei Apple fehlt** (Niels, `koordination/FUER_NIELS_AM_ENDE.md`
+  Abschnitt uebersetzer). Sobald angelegt: Workflow „TestFlight“, Ordner `Zeilenweise`, Zweig `claude/uebersetzer-leitbild` starten.
+  macOS-Läufe hängen oft stundenlang in der Warteschlange; „not acquired by Runner“ = kein Code-Fehler, neu starten (rerun ging nicht → neu dispatchen).
+- Offen ohne Niels nicht lösbar: Erkennungs-Probe (OpenAI-Guthaben), Markenprüfung, Anbieter-Angaben, Abos anlegen.
+- Kern-Hinweise (Zustimmungsseite „nach Vorlage“, du/Sie) an die Steuerung gemeldet.
+
 ## Erledigt
 - Leitbild iTranslate + Nischen-Abgleich Transkribus – `LEITBILD.md` (Aufgaben 1–4, 7, 8; App-Store-Seite nur über Suchauszüge).
 - Nische „alte Handschrift lesen und übersetzen“ gewählt (Annahme A1, gegen Apple 4.3; Briefklar = Behördenbriefe und Menüwahl = Speisekarten sind schon belegt).
