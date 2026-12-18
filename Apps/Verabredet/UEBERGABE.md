@@ -127,3 +127,10 @@ Nächste Schritte (Reihenfolge nach „Stau zuerst“):
   **TestFlight:** Start per `gh api … testflight.yml/dispatches` wurde in dieser Sitzung vom Sicherheitsfilter blockiert → Freigabe beim Inhaber angefragt; sonst
   nachholen, sobald erlaubt (Prüflauf mit neuestem Stand vorher grün).
 - 07:50 Wien: Prüflauf 49449329886 **grün** (Stil E + Wochenblatt). Neuer Lauf **49481900257** (Treffen + Steckbrief). Astra `frage-design-verabredet-screens-3` offen. TestFlight-Start bleibt blockiert (Freigabe nötig).
+
+## Stand 18.12.2026 ca. 09:45 Wien (Konto 1, session_01MbRKuF8S3cd3jirxLosSoW, Besitzer)
+- Bildschirme 1B/2B/3B gebaut (Claude-Platz 1 der Blindprüfung; Astra fällt seit 17.12. aus, ENTSCHEIDUNGSWEG 7). Neue Textschlüssel in 8 Sprachen, check_strings grün.
+- `BEGRUENDUNG.md` (je Bildschirm mit Alternativen), `VORSTELLUNG.md`, `STORE.md` jetzt 8 Sprachen.
+- Läufe: TestFlight 50253320146 (Stand 4589033e, vor 1B–3B), Prüflauf 50253789482 (mit 1B–3B, Zweig `claude/partnersuche-lauf`), Fotos 50253404165.
+- Nächste Schritte: Prüflauf grün → TestFlight erneut mit neuestem Stand (`gh api -X POST repos/nielspiter/Neue-App/actions/workflows/testflight.yml/dispatches -f ref=claude/partnersuche-leitbild -f 'inputs[app]=Verabredet'`);
+  scheitert TestFlight am fehlenden App-Eintrag → HUERDEN.md + FUER_NIELS_AM_ENDE.md (steht schon drin). Fotos neu ([fotos] im Commit oder screenshots.yml), dann Bilder in BEGRUENDUNG prüfen.
