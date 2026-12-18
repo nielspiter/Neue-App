@@ -20,7 +20,7 @@
 
 ## Stand
 - Gebaut in 8 Sprachen, Tests grün in der CI, Bildschirmfotos in `docs/screenshots/Monatsrest-*.jpg`.
-- **TestFlight:** wartet nur auf den App-Eintrag bei Apple (Niels, ca. 3 Minuten; Anleitung in der Frage `haushaltsbuch-appstore-eintrag` und in `koordination/FUER_NIELS_AM_ENDE.md`). Danach lädt der Chat sofort hoch.
+- **TestFlight: hochgeladen am 18.12.2026** (Lauf 50296263418, Build 259, bei Apple verarbeitet, „bereit zum Testen“). Zum Ausprobieren in App Store Connect → Quedo → TestFlight eine interne Gruppe (z. B. „Niels“) anlegen bzw. sich hinzufügen; dann erscheint Quedo in der TestFlight-App auf dem iPhone.
 - Offen bei Niels: Preise bestätigen, Markenprüfung Quedo, Anbieter-Angaben in Datenschutz-/Hilfeseite, Einreichen.
 
 Links: Begründung je Bildschirm `Apps/Monatsrest/BEGRUENDUNG.md` · Entscheidungsweg `koordination/entscheidungen/haushaltsbuch.md` (cznay1) · Store-Texte `Apps/Monatsrest/STORE.md`.
