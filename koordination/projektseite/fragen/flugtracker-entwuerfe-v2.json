@@ -1,254 +1,254 @@
 {
- "id": "flugtracker-entwuerfe-v2",
- "projekt": "flugtracker",
- "art": "entscheidung",
- "frage": "Avinota (Flug-Tracker) Runde 2: Grundstil und Bildschirme – zum Ansehen",
- "warum": "Vorab freigegeben: Gemeinsamer Platz 1 von Claude und Astra ist „Taktlinie“ (Höhenluft wirkte laut Astra nach KI-Standard). Neuer Name „Avinota“. Schon in der App eingebaut; alles bleibt austauschbar.",
- "stile": [
-  {
-   "name": "Taktlinie (Astra)",
-   "marke": "empfehlung",
-   "bild_repo": "Apps/Startbahn/entwuerfe/bilder/taktlinie-start.png",
-   "zweig": "claude/flugtracker-leitbild",
-   "text": "Gemeinsamer Platz 1: fast weiß, Himbeere als einziger Akzent, große leichte Zeit mit Zweistrich-Doppelpunkt, Umstieg als Zeitachse. In der App eingebaut."
-  },
-  {
-   "name": "Taktlinie – Rechte",
-   "marke": "",
-   "bild_repo": "Apps/Startbahn/entwuerfe/bilder/taktlinie-rechte.png",
-   "zweig": "claude/flugtracker-leitbild",
-   "text": "Astras Rechte-Bildschirm: Betrag groß, offene Ursache direkt darunter."
-  },
-  {
-   "name": "Höhenluft",
-   "marke": "",
-   "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-start.png",
-   "zweig": "claude/flugtracker-leitbild",
-   "text": "Weiß, Kobaltblau, Koralle nur für Verspätung und Geld; große leichte Zeiten (Geist)."
-  },
-  {
-   "name": "Lagune",
-   "marke": "",
-   "bild_repo": "Apps/Startbahn/entwuerfe/bilder/lagune-start.png",
-   "zweig": "claude/flugtracker-leitbild",
-   "text": "Kühles Off-White, Petrol-Türkis (Manrope)."
-  },
-  {
-   "name": "Startlicht",
-   "marke": "",
-   "bild_repo": "Apps/Startbahn/entwuerfe/bilder/startlicht-start.png",
-   "zweig": "claude/flugtracker-leitbild",
-   "text": "Weiß, Signal-Orange wie die Startbahn-Befeuerung (Inter Tight)."
-  }
- ],
- "bildschirme": [
-  {
-   "titel": "Start „Ihre Flüge“",
-   "varianten": [
+  "id": "flugtracker-entwuerfe-v2",
+  "projekt": "flugtracker",
+  "art": "entscheidung",
+  "frage": "Avinota (Flug-Tracker) Runde 2: Grundstil und Bildschirme – zum Ansehen",
+  "warum": "Vorab freigegeben: Gemeinsamer Platz 1 von Claude und Astra ist „Taktlinie“ (Höhenluft wirkte laut Astra nach KI-Standard). Neuer Name „Avinota“. Schon in der App eingebaut; alles bleibt austauschbar.",
+  "stile": [
     {
-     "name": "So macht es Flighty",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-start-0.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
-     "marke": "marktfuehrer"
+      "name": "Taktlinie (Astra)",
+      "marke": "empfehlung",
+      "bild_repo": "Apps/Startbahn/entwuerfe/bilder/taktlinie-start.png",
+      "zweig": "claude/flugtracker-leitbild",
+      "text": "Gemeinsamer Platz 1: fast weiß, Himbeere als einziger Akzent, große leichte Zeit mit Zweistrich-Doppelpunkt, Umstieg als Zeitachse. In der App eingebaut."
     },
     {
-     "name": "Große Zeit + Bordkarte",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-start-1.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": "empfehlung"
+      "name": "Taktlinie – Rechte",
+      "marke": "",
+      "bild_repo": "Apps/Startbahn/entwuerfe/bilder/taktlinie-rechte.png",
+      "zweig": "claude/flugtracker-leitbild",
+      "text": "Astras Rechte-Bildschirm: Betrag groß, offene Ursache direkt darunter."
     },
     {
-     "name": "Abflugliste zuerst",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-start-2.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": ""
+      "name": "Höhenluft",
+      "marke": "",
+      "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-start.png",
+      "zweig": "claude/flugtracker-leitbild",
+      "text": "Weiß, Kobaltblau, Koralle nur für Verspätung und Geld; große leichte Zeiten (Geist)."
     },
     {
-     "name": "Reise als Fahrplan",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-start-3.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": ""
+      "name": "Lagune",
+      "marke": "",
+      "bild_repo": "Apps/Startbahn/entwuerfe/bilder/lagune-start.png",
+      "zweig": "claude/flugtracker-leitbild",
+      "text": "Kühles Off-White, Petrol-Türkis (Manrope)."
+    },
+    {
+      "name": "Startlicht",
+      "marke": "",
+      "bild_repo": "Apps/Startbahn/entwuerfe/bilder/startlicht-start.png",
+      "zweig": "claude/flugtracker-leitbild",
+      "text": "Weiß, Signal-Orange wie die Startbahn-Befeuerung (Inter Tight)."
     }
-   ]
-  },
-  {
-   "titel": "Flug hinzufügen",
-   "varianten": [
+  ],
+  "bildschirme": [
     {
-     "name": "So macht es Flighty",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-add-0.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
-     "marke": "marktfuehrer"
+      "titel": "Start „Ihre Flüge“",
+      "varianten": [
+        {
+          "name": "So macht es Flighty",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-start-0.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
+          "marke": "marktfuehrer"
+        },
+        {
+          "name": "Große Zeit + Bordkarte",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-start-1.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": "empfehlung"
+        },
+        {
+          "name": "Abflugliste zuerst",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-start-2.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        },
+        {
+          "name": "Reise als Fahrplan",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-start-3.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        }
+      ]
     },
     {
-     "name": "Nummer, Tag, fertig",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-add-1.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": "empfehlung"
+      "titel": "Flug hinzufügen",
+      "varianten": [
+        {
+          "name": "So macht es Flighty",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-add-0.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
+          "marke": "marktfuehrer"
+        },
+        {
+          "name": "Nummer, Tag, fertig",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-add-1.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": "empfehlung"
+        },
+        {
+          "name": "Strecke statt Nummer",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-add-2.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        },
+        {
+          "name": "Bordkarte scannen",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-add-3.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        }
+      ]
     },
     {
-     "name": "Strecke statt Nummer",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-add-2.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": ""
+      "titel": "Flug-Detail",
+      "varianten": [
+        {
+          "name": "So macht es Flighty",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-detail-0.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
+          "marke": "marktfuehrer"
+        },
+        {
+          "name": "Bordkarte mit großen Zeiten",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-detail-1.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": "empfehlung"
+        },
+        {
+          "name": "Große Kürzel, Tabelle",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-detail-2.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        },
+        {
+          "name": "Kurskarte",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-detail-3.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        }
+      ]
     },
     {
-     "name": "Bordkarte scannen",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-add-3.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": ""
+      "titel": "Fluggastrechte (eigener Nutzen)",
+      "varianten": [
+        {
+          "name": "So macht es Flighty",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-rechte-0.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
+          "marke": "marktfuehrer"
+        },
+        {
+          "name": "Betrag + Begründung",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-rechte-1.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": "empfehlung"
+        },
+        {
+          "name": "Drei Fragen",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-rechte-2.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        },
+        {
+          "name": "Offene Ansprüche",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-rechte-3.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        }
+      ]
+    },
+    {
+      "titel": "Logbuch",
+      "varianten": [
+        {
+          "name": "So macht es Flighty",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-logbuch-0.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
+          "marke": "marktfuehrer"
+        },
+        {
+          "name": "Zähler + Flugliste",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-logbuch-1.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": "empfehlung"
+        },
+        {
+          "name": "Satz + Balken je Monat",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-logbuch-2.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        },
+        {
+          "name": "Strecken-Stern",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-logbuch-3.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        }
+      ]
+    },
+    {
+      "titel": "Bezahlseite",
+      "varianten": [
+        {
+          "name": "So macht es Flighty",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-plus-0.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
+          "marke": "marktfuehrer"
+        },
+        {
+          "name": "Liste + Preis als Bordkarte",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-plus-1.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": "empfehlung"
+        },
+        {
+          "name": "Tabelle Gratis/Plus",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-plus-2.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        },
+        {
+          "name": "Rechnung + Test-Zeitleiste",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-plus-3.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        }
+      ]
     }
-   ]
-  },
-  {
-   "titel": "Flug-Detail",
-   "varianten": [
-    {
-     "name": "So macht es Flighty",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-detail-0.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
-     "marke": "marktfuehrer"
-    },
-    {
-     "name": "Bordkarte mit großen Zeiten",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-detail-1.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": "empfehlung"
-    },
-    {
-     "name": "Große Kürzel, Tabelle",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-detail-2.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": ""
-    },
-    {
-     "name": "Kurskarte",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-detail-3.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": ""
-    }
-   ]
-  },
-  {
-   "titel": "Fluggastrechte (eigener Nutzen)",
-   "varianten": [
-    {
-     "name": "So macht es Flighty",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-rechte-0.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
-     "marke": "marktfuehrer"
-    },
-    {
-     "name": "Betrag + Begründung",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-rechte-1.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": "empfehlung"
-    },
-    {
-     "name": "Drei Fragen",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-rechte-2.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": ""
-    },
-    {
-     "name": "Offene Ansprüche",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-rechte-3.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": ""
-    }
-   ]
-  },
-  {
-   "titel": "Logbuch",
-   "varianten": [
-    {
-     "name": "So macht es Flighty",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-logbuch-0.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
-     "marke": "marktfuehrer"
-    },
-    {
-     "name": "Zähler + Flugliste",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-logbuch-1.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": "empfehlung"
-    },
-    {
-     "name": "Satz + Balken je Monat",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-logbuch-2.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": ""
-    },
-    {
-     "name": "Strecken-Stern",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-logbuch-3.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": ""
-    }
-   ]
-  },
-  {
-   "titel": "Bezahlseite",
-   "varianten": [
-    {
-     "name": "So macht es Flighty",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-plus-0.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "Nachzeichnung zum Vergleich, wird nie gebaut.",
-     "marke": "marktfuehrer"
-    },
-    {
-     "name": "Liste + Preis als Bordkarte",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-plus-1.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": "empfehlung"
-    },
-    {
-     "name": "Tabelle Gratis/Plus",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-plus-2.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": ""
-    },
-    {
-     "name": "Rechnung + Test-Zeitleiste",
-     "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-plus-3.png",
-     "zweig": "claude/flugtracker-leitbild",
-     "text": "",
-     "marke": ""
-    }
-   ]
-  }
- ],
- "optionen": [
-  "Empfehlungen überall übernehmen",
-  "Ich wähle anders (im Kommentar)",
-  "Später"
- ],
- "empfehlung": "0",
- "prio": "3",
- "status": "offen",
- "quelle": "Apps/Startbahn/entwuerfe/auswahl.html",
- "erstellt": "2026-12-14T22:30:00Z"
+  ],
+  "optionen": [
+    "Empfehlungen überall übernehmen",
+    "Ich wähle anders (im Kommentar)",
+    "Später"
+  ],
+  "empfehlung": "0",
+  "prio": "3",
+  "status": "erledigt",
+  "quelle": "Apps/Startbahn/entwuerfe/auswahl.html",
+  "erstellt": "2026-12-14T22:30:00Z"
 }

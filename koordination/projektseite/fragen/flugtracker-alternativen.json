@@ -1,0 +1,208 @@
+{
+  "id": "flugtracker-alternativen",
+  "projekt": "flugtracker",
+  "art": "entscheidung",
+  "frage": "Avinota: von Claude entschieden (Empfehlung) – Alternative wählen?",
+  "warum": "Nach ENTSCHEIDUNGSWEG.md hat Claude jede offene Design-Frage selbst entschieden und umgesetzt. Hier sind je Bildschirm die gewählte Fassung und die zwei nächstbesten. Wenn Sie eine Alternative wählen, wird umgebaut; sonst bleibt die Empfehlung. Begründung: Apps/Startbahn/BEGRUENDUNG.md.",
+  "bildschirme": [
+    {
+      "titel": "Farbe (Akzent)",
+      "varianten": [
+        {
+          "name": "Rollfeld-Grün (gewählt)",
+          "bild_repo": "Apps/Startbahn/entwuerfe/farben/start-gruen.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "größte freie Farbe im Stilregister, „freie Fahrt“",
+          "marke": "empfehlung"
+        },
+        {
+          "name": "Schwarz/Monochrom",
+          "bild_repo": "Apps/Startbahn/entwuerfe/farben/start-schwarz.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "edel, farbneutral",
+          "marke": ""
+        },
+        {
+          "name": "Fuchsia",
+          "bild_repo": "Apps/Startbahn/entwuerfe/farben/start-fuchsia.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "wärmer; knapp an Pulsbuch",
+          "marke": ""
+        },
+        {
+          "name": "Bernstein",
+          "bild_repo": "Apps/Startbahn/entwuerfe/farben/start-bernstein.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "wie Flughafen-Schilder, wirkt warnender",
+          "marke": ""
+        }
+      ]
+    },
+    {
+      "titel": "Start",
+      "varianten": [
+        {
+          "name": "Große Zeit + Bordkarte (gewählt)",
+          "bild_repo": "Apps/Startbahn/entwuerfe/gebaut/start.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": "empfehlung"
+        },
+        {
+          "name": "Abflugtafel zuerst",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-start-2.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "im Code als Schalter vorbereitet",
+          "marke": ""
+        },
+        {
+          "name": "Reise als Fahrplan",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-start-3.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        }
+      ]
+    },
+    {
+      "titel": "Flug-Detail",
+      "varianten": [
+        {
+          "name": "Eine Zeit groß + Infozeile (gewählt)",
+          "bild_repo": "Apps/Startbahn/entwuerfe/gebaut/detail.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": "empfehlung"
+        },
+        {
+          "name": "Große Kürzel, Tabelle",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-detail-2.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        },
+        {
+          "name": "Kurskarte",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-detail-3.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        }
+      ]
+    },
+    {
+      "titel": "Suche / Hinzufügen",
+      "varianten": [
+        {
+          "name": "Nummer, Tag, fertig + Bordkarte scannen (gewählt)",
+          "bild_repo": "Apps/Startbahn/entwuerfe/gebaut/add.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": "empfehlung"
+        },
+        {
+          "name": "Strecke statt Nummer",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-add-2.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        },
+        {
+          "name": "Scannen zuerst",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-add-3.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        }
+      ]
+    },
+    {
+      "titel": "Rechte (EU 261)",
+      "varianten": [
+        {
+          "name": "Betrag + Bedingungen (gewählt)",
+          "bild_repo": "Apps/Startbahn/entwuerfe/gebaut/rechte.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": "empfehlung"
+        },
+        {
+          "name": "Drei Fragen",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-rechte-2.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        },
+        {
+          "name": "Offene Ansprüche",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-rechte-3.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        }
+      ]
+    },
+    {
+      "titel": "Logbuch",
+      "varianten": [
+        {
+          "name": "Kilometer + Erdlinie (gewählt)",
+          "bild_repo": "Apps/Startbahn/entwuerfe/gebaut/logbuch.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": "empfehlung"
+        },
+        {
+          "name": "Säulen je Monat",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-logbuch-2.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        },
+        {
+          "name": "Strecken-Stern",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-logbuch-3.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        }
+      ]
+    },
+    {
+      "titel": "Bezahlseite",
+      "varianten": [
+        {
+          "name": "Vergleich Gratis/Plus (gewählt, Kern)",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-plus-2.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": "empfehlung"
+        },
+        {
+          "name": "Liste + Preis",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-plus-1.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        },
+        {
+          "name": "Rechnung + Test-Zeitleiste",
+          "bild_repo": "Apps/Startbahn/entwuerfe/bilder/hoehenluft-plus-3.png",
+          "zweig": "claude/flugtracker-leitbild",
+          "text": "",
+          "marke": ""
+        }
+      ]
+    }
+  ],
+  "optionen": [
+    "Empfehlungen behalten",
+    "Ich wähle anders (im Kommentar)"
+  ],
+  "empfehlung": "0",
+  "prio": "3",
+  "status": "offen",
+  "entschieden_von": "Claude (Empfehlung)",
+  "quelle": "Apps/Startbahn/BEGRUENDUNG.md",
+  "erstellt": "2026-12-18T09:00:00Z"
+}
