@@ -5,6 +5,14 @@ Autolupe; nach jedem Fix `git checkout claude/fahrzeugcheck-lauf && git merge --
 `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/ci.yml/dispatches -f ref=claude/fahrzeugcheck-lauf`; höchstens 3 echte Bau-Läufe am Tag).
 Projektseite: `koordination/projektseite/projekte/fahrzeugcheck.json` (cznay1, Listen vollständig überschreiben). Entscheidungen/Annahmen: `koordination/entscheidungen/fahrzeugcheck.md`.
 
+## Stand 18.12.2026 17:00 Wien (Konto 1, besitzer, ohne Wecker)
+Erledigt: Übersetzungen gegengelesen (UEBERSETZUNG_GEPRUEFT.md), STORE.md (8 Sprachen, `python3 store/pruefen.py`), BEGRUENDUNG.md, VORSTELLUNG.md,
+APP.md Standardabfrage, ZAHLEN.md (WMI/Werke geprüft), 14 Bildschirmfotos (`docs/screenshots/Autolupe-*`, Schalter `-shotOpen report|vin`, `-al.stil`),
+„1 Befund“ (Schlüssel `*.one`), Beispiel-Bestand frisch je Foto. Prüflauf 50313920732 grün. App-ID bei Apple angelegt (Lauf 50254042633).
+**Einziger Rest vor TestFlight:** App-Eintrag in App Store Connect (nur Niels, koordination/FUER_NIELS_AM_ENDE.md). Danach:
+`gh api -X POST repos/nielspiter/Neue-App/actions/workflows/testflight.yml/dispatches -f ref=claude/fahrzeugcheck-lauf -f inputs[app]=Autolupe`
+(vorher prüfen mit Lauf „Apple einrichten“ auf claude/fahrzeugcheck-leitbild: Zeile „✓ Autolupe“). `werkzeuge/texte.py` ist veraltet (gesperrt).
+
 ## Erledigt
 - APP.md, VERLAUF.md, LEITBILD.md (carVertical DE 4,7★; US CARFAX 4,9★), SOLL.md (Nische Foto-Rundgang + VIN offline, ohne Datenkauf; Variante classic|segments|tiles|mittig|
   straightToScan|calm|checklist|none|timeline|filled|rounded,solid|grouped|default,heavy; §11 Marke und Gestaltung), Hürden in koordination/HUERDEN.md.
