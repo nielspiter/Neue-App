@@ -104,14 +104,23 @@ struct ErrorTrail: View {
 /// Klee-Grün bleibt für Richtig, Fortschritt und Lernpuls (Blindtest 18.12., entwuerfe/v2/BLINDTEST.md Runde 3).
 struct InkButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.body.weight(.semibold))
-            .foregroundStyle(Palette.onInk)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .padding(.horizontal, 20)
-            .background(Palette.ink, in: Capsule())
-            .opacity(configuration.isPressed ? 0.75 : 1)
-            .contentShape(Capsule())
+        InkButton(configuration: configuration)
+    }
+
+    private struct InkButton: View {
+        let configuration: ButtonStyleConfiguration
+        @Environment(\.isEnabled) private var isEnabled
+
+        var body: some View {
+            configuration.label
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Palette.onInk)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .padding(.horizontal, 20)
+                .background(Palette.ink, in: Capsule())
+                .opacity(!isEnabled ? 0.35 : configuration.isPressed ? 0.75 : 1)
+                .contentShape(Capsule())
+        }
     }
 }
 
