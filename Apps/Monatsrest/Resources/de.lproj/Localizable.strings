@@ -202,7 +202,7 @@
 "profile.free" = "Tippen, Monat, Buchungen, Fix, %ld Töpfe, %ld Bons im Monat.";
 "profile.full.label" = "Voll:";
 "profile.full" = "7 Tage gratis, dann 29,99 €/Jahr oder 3,99 €/Monat. Kündbar in den iPhone-Einstellungen.";
-"profile.noAdvice" = "Monatsrest ist ein Haushaltsbuch, keine Finanz- oder Schuldnerberatung.";
+"profile.noAdvice" = "Quedo ist ein Haushaltsbuch, keine Finanz- oder Schuldnerberatung.";
 "style.fruehlicht" = "Frühlicht";
 "style.glashaus" = "Glashaus";
 "style.himbeere" = "Himbeerluft";
@@ -231,7 +231,7 @@
 "q.income.unit" = "€ im Monat";
 "q.fixed.title" = "Was geht jeden Monat fest weg?";
 "q.fixed.sub" = "Wähle zwei oder drei, die Beträge kommen gleich.";
-"paywall.headline" = "Monatsrest Premium";
+"paywall.headline" = "Quedo Premium";
 "paywall.sub" = "Mehr Bons und Töpfe. Tippen und die Monatsübersicht bleiben gratis.";
 "paywall.b.receipts" = "Bon-Fotos im Monat";
 "paywall.b.pots" = "Töpfe";

@@ -202,7 +202,7 @@
 "profile.free" = "Saisie, mois, écritures, frais fixes, %ld enveloppes, %ld tickets par mois.";
 "profile.full.label" = "Complet :";
 "profile.full" = "7 jours gratuits, puis 29,99 €/an ou 3,99 €/mois. Résiliable dans les réglages de l'iPhone.";
-"profile.noAdvice" = "Monatsrest est un carnet de comptes, pas un conseil financier ni un conseil en endettement.";
+"profile.noAdvice" = "Quedo est un carnet de comptes, pas un conseil financier ni un conseil en endettement.";
 "style.fruehlicht" = "Lumière du matin";
 "style.glashaus" = "Serre";
 "style.himbeere" = "Air de framboise";
@@ -231,7 +231,7 @@
 "q.income.unit" = "par mois";
 "q.fixed.title" = "Qu'est-ce qui part chaque mois ?";
 "q.fixed.sub" = "Choisissez-en deux ou trois ; les montants suivent.";
-"paywall.headline" = "Monatsrest Premium";
+"paywall.headline" = "Quedo Premium";
 "paywall.sub" = "Plus de tickets et d'enveloppes. Saisie et vue du mois restent gratuites.";
 "paywall.b.receipts" = "Photos de tickets par mois";
 "paywall.b.pots" = "Enveloppes";

@@ -202,7 +202,7 @@
 "profile.free" = "Escrever, mês, movimentos, fixas, %ld envelopes, %ld talões por mês.";
 "profile.full.label" = "Completo:";
 "profile.full" = "7 dias grátis, depois 29,99 €/ano ou 3,99 €/mês. Cancele nas definições do iPhone.";
-"profile.noAdvice" = "Monatsrest é um livro de contas, não aconselhamento financeiro nem de dívidas.";
+"profile.noAdvice" = "Quedo é um livro de contas, não aconselhamento financeiro nem de dívidas.";
 "style.fruehlicht" = "Luz da manhã";
 "style.glashaus" = "Estufa";
 "style.himbeere" = "Ar de framboesa";
@@ -231,7 +231,7 @@
 "q.income.unit" = "por mês";
 "q.fixed.title" = "O que sai fixo todos os meses?";
 "q.fixed.sub" = "Escolha dois ou três; os valores vêm a seguir.";
-"paywall.headline" = "Monatsrest Premium";
+"paywall.headline" = "Quedo Premium";
 "paywall.sub" = "Mais talões e envelopes. Escrever e a vista do mês continuam grátis.";
 "paywall.b.receipts" = "Fotos de talões por mês";
 "paywall.b.pots" = "Envelopes";

@@ -202,7 +202,7 @@
 "profile.free" = "Inserimento, mese, movimenti, spese fisse, %ld buste, %ld scontrini al mese.";
 "profile.full.label" = "Completo:";
 "profile.full" = "7 giorni gratis, poi 29,99 €/anno o 3,99 €/mese. Disdici nelle impostazioni dell'iPhone.";
-"profile.noAdvice" = "Monatsrest è un libro dei conti, non una consulenza finanziaria o sui debiti.";
+"profile.noAdvice" = "Quedo è un libro dei conti, non una consulenza finanziaria o sui debiti.";
 "style.fruehlicht" = "Luce del mattino";
 "style.glashaus" = "Serra";
 "style.himbeere" = "Aria di lampone";
@@ -231,7 +231,7 @@
 "q.income.unit" = "al mese";
 "q.fixed.title" = "Cosa esce fisso ogni mese?";
 "q.fixed.sub" = "Scegline due o tre; gli importi subito dopo.";
-"paywall.headline" = "Monatsrest Premium";
+"paywall.headline" = "Quedo Premium";
 "paywall.sub" = "Più scontrini e buste. Inserimento e panoramica del mese restano gratis.";
 "paywall.b.receipts" = "Foto di scontrini al mese";
 "paywall.b.pots" = "Buste";

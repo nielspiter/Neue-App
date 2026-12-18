@@ -223,7 +223,7 @@ X = {
 "profile.free": ["Tippen, Monat, Buchungen, Fix, %ld Töpfe, %ld Bons im Monat.", "Typing, month, entries, fixed costs, %ld pots, %ld receipts a month.", "Saisie, mois, écritures, frais fixes, %ld enveloppes, %ld tickets par mois.", "Escribir, mes, movimientos, fijos, %ld sobres, %ld tiques al mes.", "Inserimento, mese, movimenti, spese fisse, %ld buste, %ld scontrini al mese.", "Escrever, mês, movimentos, fixas, %ld envelopes, %ld talões por mês.", "Intikken, maand, boekingen, vaste lasten, %ld potjes, %ld bonnen per maand.", "Wpisywanie, miesiąc, wpisy, koszty stałe, koperty: %ld, paragony miesięcznie: %ld."],
 "profile.full.label": ["Voll:", "Full:", "Complet :", "Completo:", "Completo:", "Completo:", "Volledig:", "Pełna wersja:"],
 "profile.full": ["7 Tage gratis, dann 29,99 €/Jahr oder 3,99 €/Monat. Kündbar in den iPhone-Einstellungen.", "7 days free, then €29.99/year or €3.99/month. Cancel any time in iPhone Settings.", "7 jours gratuits, puis 29,99 €/an ou 3,99 €/mois. Résiliable dans les réglages de l'iPhone.", "7 días gratis, luego 29,99 €/año o 3,99 €/mes. Cancelable en los ajustes del iPhone.", "7 giorni gratis, poi 29,99 €/anno o 3,99 €/mese. Disdici nelle impostazioni dell'iPhone.", "7 dias grátis, depois 29,99 €/ano ou 3,99 €/mês. Cancele nas definições do iPhone.", "7 dagen gratis, daarna € 29,99/jaar of € 3,99/maand. Opzeggen in de iPhone-instellingen.", "7 dni za darmo, potem 29,99 €/rok lub 3,99 €/miesiąc. Anulujesz w ustawieniach iPhone'a."],
-"profile.noAdvice": ["Monatsrest ist ein Haushaltsbuch, keine Finanz- oder Schuldnerberatung.", "Monatsrest is a budget book, not financial or debt advice.", "Monatsrest est un carnet de comptes, pas un conseil financier ni un conseil en endettement.", "Monatsrest es un libro de cuentas, no asesoría financiera ni de deudas.", "Monatsrest è un libro dei conti, non una consulenza finanziaria o sui debiti.", "Monatsrest é um livro de contas, não aconselhamento financeiro nem de dívidas.", "Monatsrest is een huishoudboekje, geen financieel advies of schuldhulp.", "Monatsrest to domowy budżet, a nie doradztwo finansowe ani dłużne."],
+"profile.noAdvice": ["Quedo ist ein Haushaltsbuch, keine Finanz- oder Schuldnerberatung.", "Quedo is a budget book, not financial or debt advice.", "Quedo est un carnet de comptes, pas un conseil financier ni un conseil en endettement.", "Quedo es un libro de cuentas, no asesoría financiera ni de deudas.", "Quedo è un libro dei conti, non una consulenza finanziaria o sui debiti.", "Quedo é um livro de contas, não aconselhamento financeiro nem de dívidas.", "Quedo is een huishoudboekje, geen financieel advies of schuldhulp.", "Quedo to domowy budżet, a nie doradztwo finansowe ani dłużne."],
 "style.fruehlicht": ["Frühlicht", "Early light", "Lumière du matin", "Luz temprana", "Luce del mattino", "Luz da manhã", "Ochtendlicht", "Poranne światło"],
 "style.glashaus": ["Glashaus", "Greenhouse", "Serre", "Invernadero", "Serra", "Estufa", "Kas", "Szklarnia"],
 "style.himbeere": ["Himbeerluft", "Raspberry air", "Air de framboise", "Aire de frambuesa", "Aria di lampone", "Ar de framboesa", "Frambozenlucht", "Malinowe powietrze"],
@@ -258,7 +258,7 @@ X = {
 "q.fixed.sub": ["Wähle zwei oder drei, die Beträge kommen gleich.", "Pick two or three; amounts come next.", "Choisissez-en deux ou trois ; les montants suivent.", "Elige dos o tres; los importes vienen ahora.", "Scegline due o tre; gli importi subito dopo.", "Escolha dois ou três; os valores vêm a seguir.", "Kies er twee of drie, de bedragen volgen.", "Wybierz dwa lub trzy, kwoty za chwilę."],
 
 # Bezahlseite
-"paywall.headline": ["Monatsrest Premium", "Monatsrest Premium", "Monatsrest Premium", "Monatsrest Premium", "Monatsrest Premium", "Monatsrest Premium", "Monatsrest Premium", "Monatsrest Premium"],
+"paywall.headline": ["Quedo Premium", "Quedo Premium", "Quedo Premium", "Quedo Premium", "Quedo Premium", "Quedo Premium", "Quedo Premium", "Quedo Premium"],
 "paywall.sub": ["Mehr Bons und Töpfe. Tippen und die Monatsübersicht bleiben gratis.", "More receipts and pots. Typing and the month overview stay free.", "Plus de tickets et d'enveloppes. Saisie et vue du mois restent gratuites.", "Más tiques y sobres. Escribir y la vista del mes siguen gratis.", "Più scontrini e buste. Inserimento e panoramica del mese restano gratis.", "Mais talões e envelopes. Escrever e a vista do mês continuam grátis.", "Meer bonnen en potjes. Intikken en het maandoverzicht blijven gratis.", "Więcej paragonów i kopert. Wpisywanie i widok miesiąca zostają za darmo."],
 "paywall.b.receipts": ["Bon-Fotos im Monat", "Receipt photos per month", "Photos de tickets par mois", "Fotos de tiques al mes", "Foto di scontrini al mese", "Fotos de talões por mês", "Bonfoto's per maand", "Zdjęcia paragonów miesięcznie"],
 "paywall.b.pots": ["Töpfe", "Pots", "Enveloppes", "Sobres", "Buste", "Envelopes", "Potjes", "Koperty"],
@@ -328,14 +328,14 @@ X = {
 "profile.privacy": ["Deine Buchungen, Töpfe und Fixkosten werden auf diesem iPhone gespeichert. Zur Bon-Erkennung wird das Foto an unseren Erkennungsdienst gesendet und dort nicht gespeichert.", "Your entries, pots and fixed costs are saved on this iPhone. To read a receipt, the photo is sent to our recognition service and is not stored there.", "Vos écritures, enveloppes et frais fixes sont enregistrés sur cet iPhone. Pour lire un ticket, la photo est envoyée à notre service de reconnaissance et n'y est pas conservée.", "Tus movimientos, sobres y gastos fijos se guardan en este iPhone. Para leer un tique, la foto se envía a nuestro servicio de reconocimiento y no se guarda allí.", "I tuoi movimenti, buste e spese fisse sono salvati su questo iPhone. Per leggere uno scontrino, la foto viene inviata al nostro servizio di riconoscimento e non viene salvata lì.", "Os seus movimentos, envelopes e despesas fixas são guardados neste iPhone. Para ler um talão, a foto é enviada ao nosso serviço de reconhecimento e não é guardada lá.", "Je boekingen, potjes en vaste lasten worden op deze iPhone bewaard. Om een bon te lezen gaat de foto naar onze herkenningsdienst en wordt daar niet bewaard.", "Twoje wpisy, koperty i koszty stałe są zapisywane na tym iPhonie. Aby odczytać paragon, zdjęcie jest wysyłane do naszej usługi rozpoznawania i nie jest tam przechowywane."],
 "style.tagspur": ["Tagspur", "Day track", "Fil du jour", "Hilo del día", "Traccia del giorno", "Rasto do dia", "Dagspoor", "Ślad dnia"],
 }
-CAMERA = ["Monatsrest fotografiert deinen Kassenbon, damit Summe, Geschäft und Datum nicht getippt werden müssen.",
-          "Monatsrest photographs your receipt so you don't have to type the total, shop and date.",
-          "Monatsrest photographie votre ticket pour que vous n'ayez pas à saisir le total, le magasin et la date.",
-          "Monatsrest fotografía tu tique para que no tengas que escribir el total, la tienda y la fecha.",
-          "Monatsrest fotografa lo scontrino così non devi inserire totale, negozio e data.",
-          "O Monatsrest fotografa o talão para não ter de escrever o total, a loja e a data.",
-          "Monatsrest fotografeert je kassabon zodat je totaal, winkel en datum niet hoeft in te tikken.",
-          "Monatsrest robi zdjęcie paragonu, abyś nie musiał wpisywać sumy, sklepu i daty."]
+CAMERA = ["Quedo fotografiert deinen Kassenbon, damit Summe, Geschäft und Datum nicht getippt werden müssen.",
+          "Quedo photographs your receipt so you don't have to type the total, shop and date.",
+          "Quedo photographie votre ticket pour que vous n'ayez pas à saisir le total, le magasin et la date.",
+          "Quedo fotografía tu tique para que no tengas que escribir el total, la tienda y la fecha.",
+          "Quedo fotografa lo scontrino così non devi inserire totale, negozio e data.",
+          "O Quedo fotografa o talão para não ter de escrever o total, a loja e a data.",
+          "Quedo fotografeert je kassabon zodat je totaal, winkel en datum niet hoeft in te tikken.",
+          "Quedo robi zdjęcie paragonu, abyś nie musiał wpisywać sumy, sklepu i daty."]
 def esc(s): return s.replace('\\', '\\\\').replace('"', '\\"')
 root = pathlib.Path(__file__).resolve().parent.parent / "Resources"
 for i, lang in enumerate(L):
@@ -346,6 +346,6 @@ for i, lang in enumerate(L):
         lines.append(f'"{k}" = "{esc(v[i])}";')
     (d / "Localizable.strings").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (d / "InfoPlist.strings").write_text(
-        '"CFBundleDisplayName" = "Monatsrest";\n'
+        '"CFBundleDisplayName" = "Quedo";\n'
         f'"NSCameraUsageDescription" = "{esc(CAMERA[i])}";\n', encoding="utf-8")
 print(len(X), "Schlüssel ×", len(L))

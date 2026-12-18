@@ -1,0 +1,7 @@
+<svg width="1024" height="1024" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#FFFFFF"/>
+<!-- Tagspur: Monat als feine Linie, heute = Punkt, was bleibt = violett -->
+<line x1="200" y1="560" x2="824" y2="560" stroke="#DCE0E9" stroke-width="44" stroke-linecap="round"/>
+<line x1="200" y1="560" x2="560" y2="560" stroke="#6542CE" stroke-width="44" stroke-linecap="round"/>
+<circle cx="560" cy="560" r="72" fill="#FFFFFF" stroke="#6542CE" stroke-width="40"/>
+<g fill="#A0AEC7"><circle cx="200" cy="420" r="14"/><circle cx="304" cy="420" r="14"/><circle cx="408" cy="420" r="14"/><circle cx="512" cy="420" r="14"/><circle cx="616" cy="420" r="14"/><circle cx="720" cy="420" r="14"/><circle cx="824" cy="420" r="14"/></g>
+</svg>

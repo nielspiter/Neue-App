@@ -202,7 +202,7 @@
 "profile.free" = "Intikken, maand, boekingen, vaste lasten, %ld potjes, %ld bonnen per maand.";
 "profile.full.label" = "Volledig:";
 "profile.full" = "7 dagen gratis, daarna € 29,99/jaar of € 3,99/maand. Opzeggen in de iPhone-instellingen.";
-"profile.noAdvice" = "Monatsrest is een huishoudboekje, geen financieel advies of schuldhulp.";
+"profile.noAdvice" = "Quedo is een huishoudboekje, geen financieel advies of schuldhulp.";
 "style.fruehlicht" = "Ochtendlicht";
 "style.glashaus" = "Kas";
 "style.himbeere" = "Frambozenlucht";
@@ -231,7 +231,7 @@
 "q.income.unit" = "per maand";
 "q.fixed.title" = "Wat gaat er elke maand vast af?";
 "q.fixed.sub" = "Kies er twee of drie, de bedragen volgen.";
-"paywall.headline" = "Monatsrest Premium";
+"paywall.headline" = "Quedo Premium";
 "paywall.sub" = "Meer bonnen en potjes. Intikken en het maandoverzicht blijven gratis.";
 "paywall.b.receipts" = "Bonfoto's per maand";
 "paywall.b.pots" = "Potjes";

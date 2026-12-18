@@ -1,0 +1,7 @@
+<svg width="1024" height="1024" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#F2EFFF"/>
+<!-- 7 feine Tagesbalken, heute violett, Rest hell -->
+<g stroke-linecap="round" stroke-width="56">
+<line x1="236" y1="700" x2="236" y2="470" stroke="#C9BEF2"/><line x1="328" y1="700" x2="328" y2="400" stroke="#C9BEF2"/><line x1="420" y1="700" x2="420" y2="520" stroke="#C9BEF2"/>
+<line x1="512" y1="700" x2="512" y2="320" stroke="#6542CE"/>
+<line x1="604" y1="700" x2="604" y2="640" stroke="#FFFFFF"/><line x1="696" y1="700" x2="696" y2="640" stroke="#FFFFFF"/><line x1="788" y1="700" x2="788" y2="640" stroke="#FFFFFF"/></g>
+</svg>

@@ -192,7 +192,7 @@ struct ProfileView: View {
 
     /// CSV-Datei im Zwischenspeicher (wird nur geteilt, wenn der Nutzer es selbst tut).
     private func writeCSV() -> URL? {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Monatsrest.csv")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Quedo.csv")
         do {
             try store.csv().write(to: url, atomically: true, encoding: .utf8)
             return url

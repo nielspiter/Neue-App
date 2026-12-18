@@ -202,7 +202,7 @@
 "profile.free" = "Typing, month, entries, fixed costs, %ld pots, %ld receipts a month.";
 "profile.full.label" = "Full:";
 "profile.full" = "7 days free, then €29.99/year or €3.99/month. Cancel any time in iPhone Settings.";
-"profile.noAdvice" = "Monatsrest is a budget book, not financial or debt advice.";
+"profile.noAdvice" = "Quedo is a budget book, not financial or debt advice.";
 "style.fruehlicht" = "Early light";
 "style.glashaus" = "Greenhouse";
 "style.himbeere" = "Raspberry air";
@@ -231,7 +231,7 @@
 "q.income.unit" = "per month";
 "q.fixed.title" = "What goes out every month?";
 "q.fixed.sub" = "Pick two or three; amounts come next.";
-"paywall.headline" = "Monatsrest Premium";
+"paywall.headline" = "Quedo Premium";
 "paywall.sub" = "More receipts and pots. Typing and the month overview stay free.";
 "paywall.b.receipts" = "Receipt photos per month";
 "paywall.b.pots" = "Pots";

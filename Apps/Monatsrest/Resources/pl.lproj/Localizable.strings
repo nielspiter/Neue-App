@@ -202,7 +202,7 @@
 "profile.free" = "Wpisywanie, miesiąc, wpisy, koszty stałe, koperty: %ld, paragony miesięcznie: %ld.";
 "profile.full.label" = "Pełna wersja:";
 "profile.full" = "7 dni za darmo, potem 29,99 €/rok lub 3,99 €/miesiąc. Anulujesz w ustawieniach iPhone'a.";
-"profile.noAdvice" = "Monatsrest to domowy budżet, a nie doradztwo finansowe ani dłużne.";
+"profile.noAdvice" = "Quedo to domowy budżet, a nie doradztwo finansowe ani dłużne.";
 "style.fruehlicht" = "Poranne światło";
 "style.glashaus" = "Szklarnia";
 "style.himbeere" = "Malinowe powietrze";
@@ -231,7 +231,7 @@
 "q.income.unit" = "na miesiąc";
 "q.fixed.title" = "Co stale wychodzi co miesiąc?";
 "q.fixed.sub" = "Wybierz dwa lub trzy, kwoty za chwilę.";
-"paywall.headline" = "Monatsrest Premium";
+"paywall.headline" = "Quedo Premium";
 "paywall.sub" = "Więcej paragonów i kopert. Wpisywanie i widok miesiąca zostają za darmo.";
 "paywall.b.receipts" = "Zdjęcia paragonów miesięcznie";
 "paywall.b.pots" = "Koperty";

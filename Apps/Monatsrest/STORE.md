@@ -1,4 +1,4 @@
-# Monatsrest: Store-Paket (Entwurf, Stand 15.12.2026)
+# Quedo: Store-Paket (Entwurf, Stand 15.12.2026)
 
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
 Grundlage: `LEITBILD.md` Abschnitt 8 (Lob und Klage im Markt), `SOLL.md`, `APP.md` (Datenblatt, Abos). Längen am 15.12.2026 nachgezählt
@@ -24,13 +24,13 @@ Grundlage: `LEITBILD.md` Abschnitt 8 (Lob und Klage im Markt), `SOLL.md`, `APP.m
 | Werbung in der Gratis-Fassung | „Keine Werbung.“ | die App keine Werbung kennt |
 
 ## Deutsch
-**Name (25):** Monatsrest: Haushaltsbuch
+**Name (20):** Quedo: Haushaltsbuch
 **Untertitel (28):** Was bleibt – ohne Bankzugang
-**Werbetext (160):** Bon fotografieren oder Betrag tippen: Monatsrest zeigt jeden Tag, was vom Monat noch bleibt. Ohne Bankzugang, ohne Konto, ohne Werbung. 10 Bons im Monat gratis.
+**Werbetext (155):** Bon fotografieren oder Betrag tippen: Quedo zeigt jeden Tag, was vom Monat noch bleibt. Ohne Bankzugang, ohne Konto, ohne Werbung. 10 Bons im Monat gratis.
 **Stichwörter (98):** budget,ausgaben,kassenbon,bon,fixkosten,sparen,geld,finanzen,haushalt,monat,töpfe,verträge,bargeld
 
 **Beschreibung:**
-Wie viel darf ich heute noch ausgeben? Monatsrest beantwortet genau diese Frage – jeden Tag, auf einen Blick.
+Wie viel darf ich heute noch ausgeben? Quedo beantwortet genau diese Frage – jeden Tag, auf einen Blick.
 
 SO FUNKTIONIERT ES
 • Gehalt und Fixkosten einmal eintragen. Dein Monat beginnt, wann du willst – zum Beispiel am Gehaltstag.
@@ -47,19 +47,19 @@ DEINE DATEN
 • Export als CSV, wann du willst.
 
 GRATIS UND PREMIUM
-Gratis: Eingabe von Hand ohne Grenze, Monatsrest, 3 Töpfe und 10 Bon-Fotos im Monat. Premium (Monats- oder Jahresabo, 7 Tage kostenlos testen): bis zu 150 Bon-Fotos im Monat, beliebig viele Töpfe. Das Abo verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor Ablauf in den Einstellungen deines Apple-Kontos kündigst.
+Gratis: Eingabe von Hand ohne Grenze, Quedo, 3 Töpfe und 10 Bon-Fotos im Monat. Premium (Monats- oder Jahresabo, 7 Tage kostenlos testen): bis zu 150 Bon-Fotos im Monat, beliebig viele Töpfe. Das Abo verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor Ablauf in den Einstellungen deines Apple-Kontos kündigst.
 
 In 8 Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch.
-Monatsrest ist keine Finanzberatung.
+Quedo ist keine Finanzberatung.
 
 ## English
-**Name (26):** Monatsrest: Budget Planner
+**Name (21):** Quedo: Budget Planner
 **Subtitle (27):** What's left – no bank login
-**Promotional text (148):** Snap a receipt or type an amount: Monatsrest shows every day what's left of your month. No bank login, no account, no ads. 10 receipts a month free.
+**Promotional text (143):** Snap a receipt or type an amount: Quedo shows every day what's left of your month. No bank login, no account, no ads. 10 receipts a month free.
 **Keywords (91):** budget,expenses,receipt,spending,bills,savings,money,finance,household,month,envelopes,cash
 
 **Description:**
-How much can I still spend today? Monatsrest answers exactly that – every day, at a glance.
+How much can I still spend today? Quedo answers exactly that – every day, at a glance.
 
 HOW IT WORKS
 • Enter your income and fixed costs once. Your month starts when you want – on payday, for example.
@@ -78,16 +78,16 @@ YOUR DATA
 FREE AND PREMIUM
 Free: unlimited manual entries, your monthly rest, 3 envelopes and 10 receipt photos a month. Premium (monthly or yearly, 7-day free trial): up to 150 receipt photos a month, unlimited envelopes. The subscription renews automatically unless cancelled at least 24 hours before the end of the period in your Apple account settings.
 
-In 8 languages. Monatsrest is not financial advice.
+In 8 languages. Quedo is not financial advice.
 
 ## Français
-**Name (26):** Monatsrest: Budget mensuel
+**Name (21):** Quedo: Budget mensuel
 **Subtitle (28):** Ce qu'il reste – sans banque
-**Promotional text (168):** Photographiez un ticket ou tapez un montant : Monatsrest montre chaque jour ce qu'il reste du mois. Sans accès bancaire, sans compte, sans pub. 10 tickets/mois offerts.
+**Promotional text (163):** Photographiez un ticket ou tapez un montant : Quedo montre chaque jour ce qu'il reste du mois. Sans accès bancaire, sans compte, sans pub. 10 tickets/mois offerts.
 **Keywords (93):** budget,dépenses,ticket,caisse,factures,épargne,argent,finances,ménage,mois,enveloppes,espèces
 
 **Description:**
-Combien puis-je encore dépenser aujourd'hui ? Monatsrest répond exactement à cette question – chaque jour, en un coup d'œil.
+Combien puis-je encore dépenser aujourd'hui ? Quedo répond exactement à cette question – chaque jour, en un coup d'œil.
 
 COMMENT ÇA MARCHE
 • Saisissez une fois vos revenus et vos charges fixes. Votre mois commence quand vous voulez – le jour de la paie, par exemple.
@@ -106,16 +106,16 @@ VOS DONNÉES
 GRATUIT ET PREMIUM
 Gratuit : saisie manuelle illimitée, reste du mois, 3 enveloppes et 10 photos de tickets par mois. Premium (mensuel ou annuel, 7 jours d'essai gratuit) : jusqu'à 150 photos de tickets par mois, enveloppes illimitées. L'abonnement se renouvelle automatiquement sauf résiliation dans les réglages de votre compte Apple au moins 24 heures avant la fin de la période en cours.
 
-En 8 langues. Monatsrest ne constitue pas un conseil financier.
+En 8 langues. Quedo ne constitue pas un conseil financier.
 
 ## Español
-**Name (23):** Monatsrest: Presupuesto
+**Name (18):** Quedo: Presupuesto
 **Subtitle (27):** Lo que queda – sin tu banco
-**Promotional text (166):** Fotografía un tique o escribe un importe: Monatsrest te muestra cada día lo que queda del mes. Sin acceso al banco, sin cuenta, sin anuncios. 10 tiques al mes gratis.
+**Promotional text (161):** Fotografía un tique o escribe un importe: Quedo te muestra cada día lo que queda del mes. Sin acceso al banco, sin cuenta, sin anuncios. 10 tiques al mes gratis.
 **Keywords (89):** presupuesto,gastos,tique,recibo,facturas,ahorro,dinero,finanzas,hogar,mes,sobres,efectivo
 
 **Description:**
-¿Cuánto puedo gastar todavía hoy? Monatsrest responde justo a eso: cada día, de un vistazo.
+¿Cuánto puedo gastar todavía hoy? Quedo responde justo a eso: cada día, de un vistazo.
 
 CÓMO FUNCIONA
 • Introduce una vez tus ingresos y gastos fijos. Tu mes empieza cuando quieras, por ejemplo el día de cobro.
@@ -134,16 +134,16 @@ TUS DATOS
 GRATIS Y PREMIUM
 Gratis: anotaciones a mano sin límite, lo que queda del mes, 3 sobres y 10 fotos de tiques al mes. Premium (mensual o anual, 7 días de prueba gratis): hasta 150 fotos de tiques al mes, sobres ilimitados. La suscripción se renueva automáticamente salvo que la canceles en los ajustes de tu cuenta de Apple al menos 24 horas antes del final del periodo en curso.
 
-En 8 idiomas. Monatsrest no es asesoramiento financiero.
+En 8 idiomas. Quedo no es asesoramiento financiero.
 
 ## Italiano
-**Name (26):** Monatsrest: Budget mensile
+**Name (21):** Quedo: Budget mensile
 **Subtitle (26):** Quanto resta – senza banca
-**Promotional text (170):** Fotografa lo scontrino o digita l'importo: Monatsrest mostra ogni giorno quanto resta del mese. Senza banca, senza account, senza pubblicità. 10 scontrini al mese gratis.
+**Promotional text (165):** Fotografa lo scontrino o digita l'importo: Quedo mostra ogni giorno quanto resta del mese. Senza banca, senza account, senza pubblicità. 10 scontrini al mese gratis.
 **Keywords (87):** budget,spese,scontrino,bollette,risparmio,soldi,finanze,casa,mese,buste,contanti,uscite
 
 **Description:**
-Quanto posso ancora spendere oggi? Monatsrest risponde proprio a questo: ogni giorno, a colpo d'occhio.
+Quanto posso ancora spendere oggi? Quedo risponde proprio a questo: ogni giorno, a colpo d'occhio.
 
 COME FUNZIONA
 • Inserisci una volta entrate e spese fisse. Il tuo mese inizia quando vuoi, per esempio il giorno dello stipendio.
@@ -162,16 +162,16 @@ I TUOI DATI
 GRATIS E PREMIUM
 Gratis: inserimento manuale senza limiti, quanto resta del mese, 3 buste e 10 foto di scontrini al mese. Premium (mensile o annuale, 7 giorni di prova gratuita): fino a 150 foto di scontrini al mese, buste illimitate. L'abbonamento si rinnova automaticamente se non lo disdici nelle impostazioni del tuo account Apple almeno 24 ore prima della fine del periodo in corso.
 
-In 8 lingue. Monatsrest non è una consulenza finanziaria.
+In 8 lingue. Quedo non è una consulenza finanziaria.
 
 ## Português (Portugal)
-**Name (21):** Monatsrest: Orçamento
+**Name (16):** Quedo: Orçamento
 **Subtitle (29):** O que sobra – sem o seu banco
-**Promotional text (165):** Fotografe um talão ou escreva um valor: o Monatsrest mostra todos os dias o que sobra do mês. Sem acesso ao banco, sem conta, sem anúncios. 10 talões por mês grátis.
+**Promotional text (160):** Fotografe um talão ou escreva um valor: o Quedo mostra todos os dias o que sobra do mês. Sem acesso ao banco, sem conta, sem anúncios. 10 talões por mês grátis.
 **Keywords (94):** orçamento,despesas,talão,recibo,contas,poupança,dinheiro,finanças,casa,mês,envelopes,numerário
 
 **Description:**
-Quanto ainda posso gastar hoje? O Monatsrest responde exatamente a isso – todos os dias, num relance.
+Quanto ainda posso gastar hoje? O Quedo responde exatamente a isso – todos os dias, num relance.
 
 COMO FUNCIONA
 • Introduza uma vez o seu rendimento e as despesas fixas. O seu mês começa quando quiser – no dia do ordenado, por exemplo.
@@ -190,16 +190,16 @@ OS SEUS DADOS
 GRÁTIS E PREMIUM
 Grátis: registos manuais sem limite, o que sobra do mês, 3 envelopes e 10 fotos de talões por mês. Premium (mensal ou anual, 7 dias de avaliação gratuita): até 150 fotos de talões por mês, envelopes ilimitados. A subscrição renova-se automaticamente, a menos que seja cancelada nas definições da sua conta Apple pelo menos 24 horas antes do fim do período em curso.
 
-Em 8 idiomas. O Monatsrest não é aconselhamento financeiro.
+Em 8 idiomas. O Quedo não é aconselhamento financeiro.
 
 ## Nederlands
-**Name (26):** Monatsrest: Huishoudboekje
+**Name (21):** Quedo: Huishoudboekje
 **Subtitle (28):** Wat overblijft – zonder bank
-**Promotional text (164):** Fotografeer een bon of tik een bedrag in: Monatsrest toont elke dag wat er van je maand over is. Geen bankkoppeling, account of reclame. 10 bonnen per maand gratis.
+**Promotional text (159):** Fotografeer een bon of tik een bedrag in: Quedo toont elke dag wat er van je maand over is. Geen bankkoppeling, account of reclame. 10 bonnen per maand gratis.
 **Keywords (94):** budget,uitgaven,kassabon,bon,vastelasten,sparen,geld,financiën,huishouden,maand,potjes,contant
 
 **Description:**
-Hoeveel kan ik vandaag nog uitgeven? Monatsrest beantwoordt precies die vraag – elke dag, in één oogopslag.
+Hoeveel kan ik vandaag nog uitgeven? Quedo beantwoordt precies die vraag – elke dag, in één oogopslag.
 
 ZO WERKT HET
 • Vul één keer je inkomen en vaste lasten in. Je maand begint wanneer jij wilt – bijvoorbeeld op je salarisdag.
@@ -218,16 +218,16 @@ JOUW GEGEVENS
 GRATIS EN PREMIUM
 Gratis: onbeperkt zelf intikken, je maandrest, 3 potjes en 10 bonfoto's per maand. Premium (maand- of jaarabonnement, 7 dagen gratis proberen): tot 150 bonfoto's per maand, een onbeperkt aantal potjes. Het abonnement wordt automatisch verlengd, tenzij je het minstens 24 uur voor het einde van de lopende periode opzegt in de instellingen van je Apple-account.
 
-In 8 talen. Monatsrest is geen financieel advies.
+In 8 talen. Quedo is geen financieel advies.
 
 ## Polski
-**Name (25):** Monatsrest: Budżet domowy
+**Name (20):** Quedo: Budżet domowy
 **Subtitle (23):** Ile zostało – bez banku
-**Promotional text (169):** Sfotografuj paragon lub wpisz kwotę: Monatsrest codziennie pokazuje, ile zostało z miesiąca. Bez dostępu do banku, bez konta, bez reklam. 10 paragonów w miesiącu gratis.
+**Promotional text (164):** Sfotografuj paragon lub wpisz kwotę: Quedo codziennie pokazuje, ile zostało z miesiąca. Bez dostępu do banku, bez konta, bez reklam. 10 paragonów w miesiącu gratis.
 **Keywords (90):** budżet,wydatki,paragon,rachunki,oszczędzanie,pieniądze,finanse,dom,miesiąc,koperty,gotówka
 
 **Description:**
-Ile mogę dziś jeszcze wydać? Monatsrest odpowiada właśnie na to pytanie – codziennie, na pierwszy rzut oka.
+Ile mogę dziś jeszcze wydać? Quedo odpowiada właśnie na to pytanie – codziennie, na pierwszy rzut oka.
 
 JAK TO DZIAŁA
 • Raz wpisz dochód i koszty stałe. Twój miesiąc zaczyna się, kiedy chcesz – na przykład w dniu wypłaty.
@@ -246,7 +246,7 @@ TWOJE DANE
 GRATIS I PREMIUM
 Gratis: ręczne wpisy bez limitu, kwota pozostała w miesiącu, 3 koperty i 10 zdjęć paragonów w miesiącu. Premium (subskrypcja miesięczna lub roczna, 7-dniowy bezpłatny okres próbny): do 150 zdjęć paragonów w miesiącu, nieograniczona liczba kopert. Subskrypcja odnawia się automatycznie, chyba że anulujesz ją w ustawieniach konta Apple co najmniej 24 godziny przed końcem bieżącego okresu.
 
-W 8 językach. Monatsrest nie jest doradztwem finansowym.
+W 8 językach. Quedo nie jest doradztwem finansowym.
 
 ## Offen
 - FR, ES, IT, PT (Portugal), NL, PL sind entworfen und am 15.12.2026 von einem zweiten Prüfer gegengelesen.

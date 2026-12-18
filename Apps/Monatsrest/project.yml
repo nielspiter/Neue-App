@@ -29,7 +29,7 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Monatsrest
+        CFBundleDisplayName: Quedo
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
@@ -38,7 +38,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         # Übersetzt in Resources/<sprache>.lproj/InfoPlist.strings.
-        NSCameraUsageDescription: "Monatsrest fotografiert deinen Kassenbon, damit Summe, Geschäft und Datum nicht getippt werden müssen."
+        NSCameraUsageDescription: "Quedo fotografiert deinen Kassenbon, damit Summe, Geschäft und Datum nicht getippt werden müssen."
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
         # Schriften „Tagspur“ (Manrope, DM Sans) und „Frühlicht“ (Onest, Figtree); OFL, Lizenz: Resources/Fonts/OFL.txt.

@@ -202,7 +202,7 @@
 "profile.free" = "Escribir, mes, movimientos, fijos, %ld sobres, %ld tiques al mes.";
 "profile.full.label" = "Completo:";
 "profile.full" = "7 días gratis, luego 29,99 €/año o 3,99 €/mes. Cancelable en los ajustes del iPhone.";
-"profile.noAdvice" = "Monatsrest es un libro de cuentas, no asesoría financiera ni de deudas.";
+"profile.noAdvice" = "Quedo es un libro de cuentas, no asesoría financiera ni de deudas.";
 "style.fruehlicht" = "Luz temprana";
 "style.glashaus" = "Invernadero";
 "style.himbeere" = "Aire de frambuesa";
@@ -231,7 +231,7 @@
 "q.income.unit" = "al mes";
 "q.fixed.title" = "¿Qué pagas fijo cada mes?";
 "q.fixed.sub" = "Elige dos o tres; los importes vienen ahora.";
-"paywall.headline" = "Monatsrest Premium";
+"paywall.headline" = "Quedo Premium";
 "paywall.sub" = "Más tiques y sobres. Escribir y la vista del mes siguen gratis.";
 "paywall.b.receipts" = "Fotos de tiques al mes";
 "paywall.b.pots" = "Sobres";

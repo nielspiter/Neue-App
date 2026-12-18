@@ -50,7 +50,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Monatsrest",
+        displayName: "Quedo",
         theme: theme,
         // Die Gratis-Grenze für Bons zählt die App selbst je Monat (`BudgetStore.receiptsThisMonth`).
         freeScans: 0,
