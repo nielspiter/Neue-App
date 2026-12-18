@@ -296,7 +296,7 @@ struct LineButtonLabel: View {
 // MARK: Bedienelemente
 
 /// Farbton einer Gruppe im Eintragen-Blatt: Symbol auf heller Tönung, gewählte Auswahlfelder voll gefüllt.
-/// Wenige Töne aus der Marke (Koralle, Ringelblume, Türkis, Tinte), damit es ruhig bleibt.
+/// Wenige Töne aus der Marke (Koralle, Ringelblume, Himmelblau, Tinte), damit es ruhig bleibt.
 enum GroupTone {
     case coral, marigold, teal, neutral
 
@@ -517,7 +517,7 @@ struct Diamond: Shape {
 // MARK: Zyklus-Band
 
 /// Ein Zyklus als feines Band (Kalender: Zyklus des gewählten Tages). Formen statt nur Farben: gefüllter Balken =
-/// Periode (eingetragen), gestreifter Balken mit Rand = erwartet, türkise Linie = fruchtbar (geschätzt), Raute =
+/// Periode (eingetragen), gestreifter Balken mit Rand = erwartet, himmelblaue Linie = fruchtbar (geschätzt), Raute =
 /// Eisprung (geschätzt, Ringelblume), senkrechter Strich = heute. Alle Tage 1-basiert. Beschriftungen überlappen nie (wer keinen Platz
 /// hat, entfällt).
 struct CycleRibbon: View {
@@ -528,7 +528,7 @@ struct CycleRibbon: View {
     let ovulation: Int?
     let nextPeriod: ClosedRange<Int>?
     let startLabel: String
-    /// Beschriftung unter den fruchtbaren Tagen (Türkis).
+    /// Beschriftung unter den fruchtbaren Tagen (Himmelblau).
     let ovulationLabel: String?
     let endLabel: String?
     /// Wort über dem Heute-Strich („heute“).
@@ -681,7 +681,7 @@ struct LegendSwatch: View {
 
 /// Der laufende Zyklus als Bogen (Markenzeichen auf „Heute“, Blindtest 15.12.2026): ein Halbkreis von Tag 1 (links
 /// unten) bis zum Ende der erwarteten nächsten Periode (rechts unten), kein voller Ring. Periode (eingetragen) Koralle,
-/// fruchtbare Tage Türkis, Eisprung als Ringelblumen-Punkt, erwartete Periode als helle Koralle ab dem frühesten
+/// fruchtbare Tage Himmelblau, Eisprung als Ringelblumen-Punkt, erwartete Periode als helle Koralle ab dem frühesten
 /// möglichen Beginn, heute als dunkler Punkt. Beschriftet direkt an der Grafik statt mit Legende; in der Mitte
 /// „Tag 24 · von ca. 29“. Beschriftungen überlappen nie (wer keinen Platz hat, entfällt). Alle Tage 1-basiert.
 struct CycleArc: View {

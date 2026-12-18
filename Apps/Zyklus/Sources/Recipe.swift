@@ -81,7 +81,7 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "doc.richtext", text: T("paywall.b.reportAll"), premiumValue: "✓")
         ],
         // Blüte (Calendula = Ringelblume) statt Kalender-Symbol (Blindtest 15.12.).
-        symbol: "camera.macro",
+        symbol: "chart.bar.doc.horizontal",
         freeNote: T("paywall.free")
     )
 
@@ -182,12 +182,12 @@ enum Palette {
     static let badgeText = dyn(0xB8392F, 0x0B0B0F)
     /// Rest des Zyklus im Verlauf-Balken (deutlich sichtbar neben der Periode).
     static let barRest = dyn(0xF8CDC8, 0x4A2826)
-    /// Fruchtbare Tage (geschätzt): eigene kühle Farbe Türkis, nur Fläche und Strich.
-    static let fertile = dyn(0x2BB3A3, 0x3CC7B6)
-    /// Helle Türkis-Fläche (fruchtbare Tage im Kalender, Symbol-Grund).
-    static let fertileTint = dyn(0xDDF4F1, 0x12332F)
-    /// Türkis für Schrift und gefüllte Auswahl (auf Weiß 5,5:1; dunkel hell auf dunkel).
-    static let fertileText = dyn(0x0F766E, 0x5EEAD4)
+    /// Fruchtbare Tage (geschätzt): eigene kühle Farbe Himmelblau (18.12.: statt Türkis, Abstand zu Flo), nur Fläche und Strich.
+    static let fertile = dyn(0x3B8FE8, 0x5AA8F5)
+    /// Helle Himmelblau-Fläche (fruchtbare Tage im Kalender, Symbol-Grund).
+    static let fertileTint = dyn(0xE3F0FD, 0x142A40)
+    /// Himmelblau für Schrift und gefüllte Auswahl (#1D5FAF auf Weiß ca. 6:1; dunkel hell auf dunkel).
+    static let fertileText = dyn(0x1D5FAF, 0x8CC4FA)
     /// Zweite Farbe der Marke: Ringelblumen-Orange, nur sparsam (Eisprung, Stimmung).
     static let marigold = dyn(0xF5A524, 0xF7B33D)
     /// Helle Ringelblumen-Tönung (Symbol-Grund).

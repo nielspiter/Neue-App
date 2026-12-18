@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Kalender (Entwürfe v3, Kalender-a): Monatskopf mit zwei runden Pfeilen und Wischen (Abstimmung Einbau Nr. 3), ein
 /// ruhiges Monatsraster ohne Linien, darunter durchgehende Bänder (gefüllt = eingetragen, gestreift = erwartet ab dem
-/// frühesten möglichen Beginn der Spanne), fruchtbare Tage als türkise Fläche hinter den Ziffern, Eisprung als Raute
+/// frühesten möglichen Beginn der Spanne), fruchtbare Tage als himmelblaue Fläche hinter den Ziffern, Eisprung als Raute
 /// (Ringelblume); Legende, Karte für den gewählten Tag mit dem Zykluslineal seines
 /// Zyklus (Design v3.1) und „Was kommt“ (eine Datenquelle mit „Heute“). Alles Geschätzte ist als „geschätzt“ beschriftet.
 struct CalendarView: View {
@@ -501,7 +501,7 @@ struct CalendarView: View {
     }
 }
 
-/// Ein Tag im Monatsraster: Ziffer mittig (heute schwarzer Kreis, gewählt helle Tönung), fruchtbare Tage als türkise
+/// Ein Tag im Monatsraster: Ziffer mittig (heute schwarzer Kreis, gewählt helle Tönung), fruchtbare Tage als himmelblaue
 /// Fläche hinter der Ziffer, Eintrag als Punkt, Bänder unten (durchgehend, weil die Zellen ohne Abstand stehen;
 /// abgerundet am Anfang und Ende einer Folge).
 struct DayCell: View {

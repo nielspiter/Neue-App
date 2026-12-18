@@ -186,7 +186,7 @@
 "me.showFertile" = "Vruchtbare dagen tonen";
 "me.reminders" = "Herinneringen";
 "me.reminders.footer" = "Herinneringen werken alleen op deze iPhone.";
-"me.rem.period" = "Menstruatie over 2 dagen";
+"me.rem.period" = "Herinner me 2 dagen voor mijn menstruatie";
 "me.rem.fertile" = "Begin van vruchtbare dagen";
 "me.rem.pill" = "Dagelijkse pil";
 "me.rem.pill.time" = "Tijd";

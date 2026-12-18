@@ -212,7 +212,7 @@ struct EntryView: View {
         }
     }
 
-    /// Ton je Gruppe: Koralle (Blutung, Körper, Sex), Ringelblume (Stimmung, Schlaf), Türkis (Ausfluss,
+    /// Ton je Gruppe: Koralle (Blutung, Körper, Sex), Ringelblume (Stimmung, Schlaf), Himmelblau (Ausfluss,
     /// Kinderwunsch), Tinte (Verdauung, Pille).
     private func tone(_ g: SymptomGroup) -> GroupTone {
         switch g {

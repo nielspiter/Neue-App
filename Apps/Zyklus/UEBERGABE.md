@@ -106,7 +106,13 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 - Begrüßung mit Zyklus-Bogen-Bild (Prüflauf 9 grün). Übersetzungen gegengelesen (texte/gegenlesen-2026-12-17.md, 63 Korrekturen), Einzahl „1 Tag später“.
 - Prüflauf 10 grün (50010309629). Aufgabe an Inhaber: fragen/zyklus-appstore-eintrag.json (App-Eintrag com.nielspiter.zyklus).
 
+## Stand 18.12. ca. 11:30 Wien (Konto 1)
+- Regel „nie Niels fragen“: Apple-Eintrag in koordination/FUER_NIELS_AM_ENDE.md (Calendula · com.nielspiter.zyklus · zyklus · Deutsch), Frage geschlossen.
+- BEGRUENDUNG.md (je Bildschirm, Alternativen, vorbereitet) und VORSTELLUNG.md geschrieben. Werkzeuge Taste + verification übernommen.
+- Fruchtbare Tage Himmelblau statt Türkis (Abstand zu Flo), Bezahlseite Symbol chart.bar.doc.horizontal, Erinnerungstext klarer (b4976c535 ff.) – noch nicht gebaut.
+- TestFlight-Versuch: Lauf 50266432458 (queued; scheitert vermutlich am fehlenden App-Eintrag → später erneut).
+
 ## Nächster Schritt
-1. Sobald App-Eintrag da (antworten/zyklus-appstore-eintrag.json): testflight.yml mit app=Zyklus auf claude/zyklus-lauf.
-2. ERLEDIGT 17.12.: Sprachfotos fr/it/pt/nl (entwuerfe/app-fotos-sprachen/) – nur Reiter brachen um → fr „Accueil“, it/pt „Agenda“ (ada2da55a). Beim nächsten Prüflauf mitprüfen.
-3. App-Store-Texte: ERLEDIGT 17.12. (f39b77e9c).
+1. Prüflauf 12 mit Fotos für Himmelblau-Änderung (Warteschlange war 43 → nachts). Danach Blindtest v6 (Pflicht DESIGN_STANDARD 4: ja/menschlich/nein).
+2. TestFlight 50266432458: Archiv gebaut und signiert, Upload scheitert an fehlendem App-Eintrag („Error Downloading App Information“). Erneut, sobald Calendula in FUER_NIELS_AM_ENDE als angelegt markiert ist (testflight.yml, app=Zyklus, ref claude/zyklus-lauf).
+3. BEGRUENDUNG.md nach neuen Fotos aktualisieren (Bilder mit Himmelblau).

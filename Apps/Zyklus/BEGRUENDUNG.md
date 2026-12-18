@@ -1,0 +1,419 @@
+# Calendula – warum die App so aussieht und was es sonst noch gab
+
+Stand 18.12.2026 · App-Ordner `Apps/Zyklus` · nach dem Entscheidungsweg (Zweig `claude/project-thread-cznay1`, Datei
+`koordination/ENTSCHEIDUNGSWEG.md`, Punkte 8–11). Alle Entscheidungen hier hat Claude als Empfehlung getroffen. Niels kann jede davon
+anders wählen; dann wird umgebaut. Das Protokoll mit Datum steht in `koordination/entscheidungen/zyklus.md` (gleicher Zweig).
+
+So ist jeder Abschnitt aufgebaut: **Bild der gewählten Fassung · Wozu der Bildschirm da ist · Warum so (mit Beleg) · Annahmen ·
+Alternativen (mit Bild und „wann besser“) · Vorbereitet (was sich schnell umstellen lässt).**
+Steht bei etwas „Annahme“, gibt es dafür keinen Beleg. Dann ist es eine begründete Vermutung.
+
+Abkürzungen der Belege:
+- **Leitbild**: `LEITBILD.md`. Flo ist der Marktführer, die Videos sind im Nachtrag ausgewertet.
+- **Recherche**: `recherche/FUNKTIONEN.md`, `recherche/BEWERTUNGEN.md` und `recherche/QUELLEN.md`.
+- **Bewertung**: `entwuerfe/bewertung.md` mit zwei Bewertern. **Abstimmung**: `entwuerfe/abstimmung.md` mit Claude und Astra.
+- **Blindtest 15.12.**: `entwuerfe/app-fotos/blindtest.md`. **Blindtest 17.12.**: `entwuerfe/app-fotos-v4/blindtest.md`.
+  Bei beiden prüfte ein Prüfer ohne Vorwissen.
+- **Messlatte**: `docs/MESSLATTE.md` auf cznay1. **Design-Standard**: `koordination/DESIGN_STANDARD.md` auf cznay1.
+
+Wichtiger Hinweis vorab: Der Design-Standard verlangt beim Blindtest das Urteil „ja / menschlich / nein“. Der letzte Blindtest vom 17.12.
+ergab „teilweise / eher KI-Standard / nein“. Die gewählte Fassung (Fotos v5) enthält die Korrekturen daraus, ist aber **noch nicht erneut
+blind geprüft**. Die Prüfung nach Abschnitt 4 des Standards ist damit **noch nicht bestanden**.
+
+---
+
+## Teil A – die ganze App
+
+### A1 Name: „Calendula“
+- **Gewählt:** Calendula. Das ist die Ringelblume. Ihr Name kommt vom lateinischen *calendae*, dem ersten Tag des Monats, und davon
+  stammt auch das Wort „Kalender“. Tag 1 ist bei der App der Tag, an dem die Periode beginnt.
+- **Warum:**
+  - Der Inhaber will einen Namen für alle Länder (SOLL Nr. 15). Der Arbeitsname „Zyklusbuch“ war nur deutsch und fiel deshalb weg.
+  - Der Name ist in allen 8 Sprachen bekannt und wird gleich gesprochen (`marke/NAMEN.md`).
+  - Die Websuche fand keine App und keine Marke in Klasse 9 mit diesem Namen. Gefunden wurde nur Kosmetik in Klasse 3.
+  - Astra hat blind über 6 Namen abgestimmt: **Calendula 20 Punkte**, Kaleno 19, Ritmera 18. Claude hatte Calendula ebenfalls auf
+    Platz 1. Daraus wurde die Einigung (`entwuerfe/abstimmung.md`, Abschnitt Name).
+- **Annahme:** Name und Marke sind frei. Das ist **nicht rechtlich geprüft**. Die Datenbanken EUIPO, TMview und DPMA ließen sich aus der
+  Arbeitsumgebung nicht abfragen (`marke/NAMEN.md`). Die Domain calendula.com ist belegt.
+- **Alternativen:**
+  - **Kaleno** (Vorschlag von Astra, 19 Punkte): kurz und klingt nach Kalender. Wann besser: wenn Calendula als Marke nicht frei ist.
+  - **Prevista** („das Erwartete“): sagt den Nutzen am direktesten. Wann besser: wenn die Vorausschau im Vordergrund stehen soll.
+    Dagegen spricht der Anklang an „Prävention“ (Verhütung) und eine Sanitär-Marke von Viega.
+  - Ritmera, Ciclara und Orbinota stehen ebenfalls in `marke/NAMEN.md` und `entwuerfe/abstimmung.md`.
+- **Vorbereitet:** Der Anzeigename ist eine einzige Zeile in `Sources/Recipe.swift` (`displayName`). In den Texten aller 8 Sprachen kommt
+  der Name vor, also müsste man dort suchen und ersetzen. Ordner und Bundle-ID (`com.nielspiter.zyklus`) bleiben in jedem Fall gleich.
+
+### A2 Logo / App-Symbol: das Zykluslineal
+![App-Symbol](marke/calendula-icon.png)
+
+- **Gewählt:** Eine weiße Fläche mit einer hellgrauen Leiste. Die Periode ist als Korallenfeld am Anfang gezeichnet, „heute“ als dunkler
+  Strich. Das Bild ist dasselbe wie `Resources/…/AppIcon.appiconset/icon.png` und wird von `icon_motif.py` erzeugt.
+- **Warum:**
+  - Astra hat in der v3-Abstimmung das Zykluslineal als stärkstes eigenes Markenzeichen genannt (`entwuerfe/abstimmung.md`, Runde v3-1).
+  - Das Symbol passt zum Design-Standard: hell, flach, eine Akzentfarbe, kein Stempel.
+  - Es ist klar anders als Flo (Blüte/Welle), Clue (Kreise) und Natural Cycles (Thermometer) (`marke/LOGO.md`).
+- **Annahme:** Das Symbol ist auf dem Home-Bildschirm gut erkennbar. Es gibt keine Graustufen-Probe und keinen Test auf einem echten Gerät.
+- **Schwäche (ehrlich):** Auf der Startseite steht inzwischen ein Bogen statt des Lineals (siehe B2). Laut Blindtest 15.12. kommt die
+  Blume aus dem Namen nirgends im Symbol vor.
+- **Alternativen:**
+
+  | Bild | Variante | Wann besser |
+  |---|---|---|
+  | ![Logo 3](marke/logo-3.png) | Ringelblume aus 28 Tagesstrichen | Wenn man den Namen „Calendula“ sofort als Blume sehen soll. Das Bild muss dafür in hellen Farben neu gezeichnet werden, denn es entstand im alten, inzwischen verbotenen Stil. |
+  | ![Logo 1](marke/logo-1.png) | Tagesstempel „1“ (erster Tag) | Erzählt die Namensgeschichte am klarsten. Stempel sind laut Design-Standard aber verboten, daher nur nach einer Neuzeichnung ohne Stempeloptik. |
+  | ![Logo 2](marke/logo-2.png) | Linealband in alten Farben | Ist die Vorstufe des heutigen Symbols. Nur sinnvoll, wenn der Name „Prevista“ gewählt würde. |
+- **Vorbereitet:**
+  - Die drei Entwürfe liegen als SVG und PNG in `marke/`, jeweils hell, dunkel und in 60 px.
+  - Ein neues Symbol braucht einen Lauf von `scripts/make_icon.py` mit einem neuen Motiv. Ein Motiv für die Blume gibt es noch nicht,
+    das ist nur ein Entwurf.
+
+### A3 Grundstil und Farbe
+![Heute hell](entwuerfe/app-fotos-v5/Zyklus-3-heute.jpg) ![Heute dunkel](entwuerfe/app-fotos-v5/Zyklus-9-heute-dunkel.jpg)
+
+- **Gewählt:** „Calendula hell“ nach dem Design-Standard.
+  - Grund kühles Hellgrau #F6F7F9, weiße Karten, Systemschrift SF Pro, große Zahlen leicht und gerundet, ein schwarzer Hauptknopf.
+  - **Koralle #F2655A** ist die einzige Akzentfarbe. Sie färbt nur Flächen und Markierungen (Periode, Bogen, Schalter). Text in Koralle
+    ist dunkler (#B8392F), damit er gut lesbar bleibt.
+  - **Himmelblau** #3B8FE8 steht für die fruchtbaren Tage (geschätzt). **Geändert 18.12.:** vorher Türkis; Türkis nutzt Flo für dieselbe Bedeutung (Liste „nie ähnlich“), darum eigene Farbe. Bilder unten zeigen teils noch Türkis.
+  - **Ringelblumen-Orange #F5A524** taucht nur klein auf: beim Eisprung-Punkt und beim Symbol für Stimmung.
+  - Der Dunkelmodus wird mit gebaut.
+- **Warum:**
+  - Der Inhaber will ein Design, das „leicht, wie Cal AI, nicht wie KI“ wirkt. Papier-, Stempel- und Creme-Stile sind verboten
+    (Design-Standard Abschnitte 1–3).
+  - Koralle ist im Stilregister für diese App reserviert.
+  - Türkis bekamen die fruchtbaren Tage, weil der Blindtest 15.12. bemängelte, dass sie im Kalender kaum von der Periode zu unterscheiden
+    waren („eigene Farbe, z. B. Grün/Türkis“).
+  - Das Orange stammt aus dem Blindtest 17.12. („Leitfarbe aus der Ringelblume“). Es ist nur klein eingesetzt, weil der Standard eine
+    einzige Akzentfarbe je App vorsieht.
+- **Annahmen und Spannungen (ehrlich):**
+  - Laut Leitbild, Liste „nie ähnlich“, nutzt Flo Türkis für fruchtbare Tage (deshalb seit 18.12. Himmelblau). Das war ein Risiko für
+    die Abgrenzung. Wir halten es für vertretbar, weil Form, Grundfarbe und Aufbau klar anders sind (Blindtest 17.12.: „Flo: nein“).
+    Das ist eine **Annahme**.
+  - Der Blindtest 17.12. wollte Orange als Hauptfarbe. Das widerspricht der Koralle-Reservierung, deshalb ist Orange nur zweite Farbe.
+  - In `APP.md` steht noch die alte Farbzeile („Leinen, Pflaume …“). Sie ist veraltet. Es gilt `Sources/Recipe.swift`.
+- **Alternativen:**
+
+  | Bild | Variante | Wann besser |
+  |---|---|---|
+  | ![v3 Heute a](entwuerfe/v3/bilder/Heute-a.jpg) | v3 „nur Koralle“, ohne Türkis und Orange, mit Lineal statt Bogen | Wenn der Abstand zu Flos Türkis wichtiger ist als die schnelle Unterscheidung „fruchtbar und Periode“. |
+  | ![Gesamtbild A1](entwuerfe/bilder/Gesamtbild-A1.jpg) | Leinen, Pflaume, Granat, Salbei (erster Platz 1, 14.12.) | Wärmer. Leinen ist als Grund aber laut Design-Standard verboten, daher nur als Farbidee. |
+  | ![Stil Taschenkalender](entwuerfe/v2/bilder/stil-1-Heute.jpg) | Taschenkalender (v2, Papier, Stempelrot) | Beide Bewerter und Astra (Runde 1) setzten ihn auf Rang 1. Ist seit dem Design-Standard 14.12. 23:25 verboten und nur noch zum Vergleich da. |
+- **Vorbereitet:**
+  - Alle Farben stehen an einer Stelle: `Palette` in `Sources/Recipe.swift`, je mit Wert für hell und dunkel. Alle Schriftgrößen stehen in
+    `Typo` in derselben Datei. Ein Farbwechsel heißt also Werte ändern, nicht Bildschirme umbauen.
+  - Eine fertige zweite Palette als Schalter gibt es **nicht**.
+
+### A4 Menüleiste
+- **Gewählt:** Eine schwebende Pille mit Heute · Kalender · Verlauf · Ich und rechts daneben ein runder schwarzer „+“-Knopf zum Eintragen.
+  Im Kern heißt diese Form `LayoutVariants.shell = .floating`.
+- **Warum:**
+  - Sie war Platz 1 der Entwürfe (Leiste-A2, `entwuerfe/README.md`).
+  - Der Knopf liegt in Daumenhöhe.
+  - Die Menüpunkte entsprechen dem Leitbild ohne Gemeinschaft und Partner, weil die Daten auf dem iPhone bleiben.
+- **Risiko:** Laut Blindtest 17.12. haben Leichtraum und Haarbild dieselbe Bauform („verrät die gemeinsame Herkunft“). Nach Messlatte A20
+  (Apple 4.3) ist das zu beobachten.
+- **Alternativen:**
+  - ![Leiste A1](entwuerfe/bilder/Leiste-A1.jpg) Plus in der Mitte, wie beim Marktführer. Wann besser: wenn der Abstand zu den
+    Schwester-Apps wichtiger ist als der Abstand zu Flo.
+  - ![Leiste B1](entwuerfe/bilder/Leiste-B1.jpg) Beschrifteter Eintragen-Knopf in der Mitte. Wann besser: für Nutzerinnen, die ein „+“
+    nicht sofort verstehen.
+- **Vorbereitet:** Im Kern sind vier Bauformen fertig: `.floating`, `.dock`, `.classic` und `.quiet`. Ein Wechsel ist eine Zeile in
+  `Sources/Recipe.swift` (`shell:`). Vorher muss der Abstand zu `docs/VARIANTEN.md` neu geprüft werden.
+
+### A5 Bezahlmodell
+- **Gewählt:**
+  - **35,99 € im Jahr** mit **7 Tagen gratis testen**, oder **6,99 € im Monat**. Kein Wochenabo.
+  - **Gratis bleibt:** eintragen ohne Grenze, Kalender, Vorausschau, Erinnerungen, Bericht der letzten 3 Zyklen und CSV-Export.
+  - **Premium enthält:** Muster rund um die Periode (wie oft eine Beschwerde auftritt) und einen Bericht über alle Zyklen.
+  - Ein Kaufhinweis kommt erst, wenn man selbst auf Premium tippt. Nach dem Fragebogen geht es direkt zur App, ohne Bezahlseite
+    (`entry: .planThenMain`).
+- **Warum:**
+  - Flo verlangt in den USA 59,99 $ im Jahr und 14,99 $ im Monat. Die DE-Preisliste im Store reicht bis 39,99 €. Clue nimmt etwa
+    40 € im Jahr bzw. 39,99 $ (`recherche/FUNKTIONEN.md` Abschnitt 5). Wir liegen darunter. Das ist die Preis-Annahme vom
+    14.12. 17:45 in `koordination/entscheidungen/zyklus.md`.
+  - Die häufigste Klage über Flo betrifft Abo und Abbuchung, gefolgt von „alles hinter der Bezahlschranke“ (43 niedrige Bewertungen
+    ausgewertet, `recherche/BEWERTUNGEN.md`). Deshalb bleibt viel gratis, und der Tag der Abbuchung ist sichtbar.
+  - Messlatte A3/A4 verlangt Preis, Testzeit, Abbuchungstag und Schließen-Knopf sichtbar und verbietet ein vorgewähltes Wochenabo.
+    Apple-Regel 3.1.2 gilt ebenso.
+- **Annahmen:**
+  - Der Preis ist eine **Annahme**. Den echten deutschen Flo-Preis konnten wir nicht abrufen, weil der Store gesperrt war.
+  - Es gibt keinen Preistest mit Nutzerinnen.
+  - Dass Nutzerinnen für „Muster + Bericht über alle Zyklen“ zahlen, ist eine **Annahme**.
+- **Alternativen:**
+  - **39,99 €/Jahr** (gleich mit Flo DE und Clue). Wann besser: wenn die Messlatten-Prüfung zeigt, dass der Preisvorteil keine
+    Rolle spielt.
+  - **Einmalkauf** (Premium für immer). Wann besser: für ein reines Tagebuch ohne laufende Kosten (kein Server). Die Messlatte nennt
+    Einmalkauf als Option bei seltener Nutzung.
+  - **Nur Jahresabo**, ohne Monatsabo. Wann besser: wenn die Seite noch einfacher werden soll.
+- **Vorbereitet:**
+  - Beträge und Testtage stehen in `Sources/Recipe.swift` (`subscriptions`).
+  - Die echten Preise legt App Store Connect fest. Das muss Niels tun.
+  - Einen Einmalkauf gibt es im Kern **nicht**.
+
+### A6 Datenweg: nichts verlässt das iPhone
+- **Gewählt:**
+  - Alle Einträge liegen nur auf dem iPhone, in der App-Datenbank SwiftData.
+  - Es gibt keinen Server, keine KI, kein Konto, keine Cloud-Synchronisierung und keine Werbung.
+  - Die Daten sind nur in der eigenen Geräte-Sicherung (iCloud-Backup oder Computer) enthalten.
+  - Der Bericht (PDF/CSV) verlässt das Gerät nur, wenn die Nutzerin ihn selbst teilt.
+  - `PrivacyInfo.xcprivacy`: keine erhobenen Daten. App Store: „Daten werden nicht erfasst“.
+- **Warum:**
+  - Startauftrag des Inhabers: „alle Gesundheitsdaten nur auf dem iPhone“ (Entscheidung 14.12.).
+  - Das größte Misstrauen gegen Flo: Daten gingen 2019 an Facebook, dazu der Vergleich mit der US-Handelsaufsicht FTC
+    (Leitbild, `recherche/BEWERTUNGEN.md` „Was nervt“ Nr. 3).
+  - Wir können dazu ehrlich sagen: Es gibt nichts, was weitergegeben werden könnte.
+- **Annahme:** Die Folge davon nehmen wir in Kauf. Wer ein neues iPhone ohne Geräte-Sicherung einrichtet, verliert die Daten.
+  Datenverlust ist zugleich Klage Nr. 4 über Flo.
+- **Alternativen:**
+  - **iCloud-Sync** (private Apple-Cloud der Nutzerin). Wann besser: wenn Gerätewechsel und iPad wichtiger sind als „nur auf diesem
+    iPhone“. Dann ändern sich Datenblatt und Texte in 8 Sprachen.
+  - **Apple Health (Zyklusprotokoll) lesen und schreiben**, nur auf dem Gerät. Wann besser: für Nutzerinnen, die schon dort eintragen.
+    Ist als „später“ geplant (Leitbild F14).
+  - **„Sicherung als Datei“**, die die Nutzerin selbst speichert. Wann besser: gegen Datenverlust ohne Cloud. Ist als später geplant
+    (`recherche/FUNKTIONEN.md` Chance 5).
+- **Vorbereitet:**
+  - Unter Ich gibt es bereits „Sichern und übertragen“ (Hinweis zur Geräte-Sicherung) und „Alle Daten löschen“.
+  - Apple Health und iCloud sind **nicht** gebaut.
+
+---
+
+## Teil B – je Bildschirm
+
+### B1 Begrüßung (erster Bildschirm des Fragebogens)
+![Begrüßung](entwuerfe/app-fotos-v5/Zyklus-1-begruessung-bild.jpg)
+
+- **Nutzerziel:** In 5 Sekunden verstehen, was die App tut, dass die Daten privat bleiben und dass sie nicht zur Verhütung taugt.
+  Dann „Weiter“.
+- **Warum so:**
+  - Name groß oben, darunter der Zyklus-Bogen als Bild und drei kurze Versprechen.
+  - „Nicht zur Verhütung geeignet, keine Diagnose“ steht klein über dem Knopf.
+  - Blindtest 15.12.: Der Name fehlte, und „nicht zur Verhütung“ stand als „Vorteil“ mit Haken in der Liste. Beides ist behoben.
+  - Blindtest 17.12.: Die untere Hälfte war leer, und es fehlte ein Bild. Deshalb steht dort jetzt der Bogen von der Startseite.
+  - Messlatte A20 verlangt, dass der eigene Nutzen (privat, Bericht) schon vor der Bezahlseite sichtbar ist.
+  - Stiftung Warentest 10/2023 urteilte, Zyklus-Apps seien zur Verhütung „nur selten verlässlich“ (Leitbild).
+- **Annahmen:**
+  - Drei Versprechen reichen. Ein Test mit Nutzerinnen fehlt.
+  - Die Begrüßung ist eine Vorlage aus dem Kern (`.showcase`), deshalb ist der Aufbau nur begrenzt frei. Das Bild ist eigens gezeichnet
+    (`bild/begruessung.py`).
+- **Alternativen:**
+
+  | Bild | Variante | Wann besser |
+  |---|---|---|
+  | ![ohne Bild](entwuerfe/app-fotos-v5/Zyklus-1-begruessung.jpg) | Gleich, aber ohne Bogen | Bei kleinen iPhones oder großer Schrift, wenn der Platz knapp wird. |
+  | ![erste Fassung](entwuerfe/app-fotos/Zyklus-1-begruessung.jpg) | Erste gebaute Fassung (15.12.) | Ist schlechter, nur zum Vergleich da (Mängel siehe Blindtest 15.12.). |
+  | ![Gesamtbild A1](entwuerfe/bilder/Gesamtbild-A1.jpg) | Entwurf mit drei Versprechen auf warmem Grund | Wenn wärmer gewünscht wird. Der Grund müsste dafür hell werden (Design-Standard). |
+- **Vorbereitet:** Das Bild ist ein Asset (`Begruessung`, hell und dunkel). Ohne Bild heißt: `imageName` in `Sources/Recipe.swift`
+  leeren, eine Zeile. Die Fortschrittsanzeige („1 von 5“) ist im Kern umschaltbar (`onboardingProgress`: `.counter`, `.bar`,
+  `.segments`).
+
+### B2 Heute (Startseite)
+![Heute](entwuerfe/app-fotos-v5/Zyklus-3-heute.jpg)
+
+- **Nutzerziel:** Mit einem Blick sehen, welcher Zyklustag ist, wann die nächste Periode ungefähr kommt und wann die fruchtbaren Tage
+  (geschätzt) sind. Dann eintragen.
+- **Warum so:**
+  - Der **Zyklus-Bogen** ist das Bild auf dieser Seite. Er zeigt Periode, fruchtbar und Eisprung direkt beschriftet, „24 von ca. 29“
+    in der Mitte, darunter „Beginn voraussichtlich 22.–24. Dez.“. Der Blindtest 15.12. nannte eine eigene Grafik, die man in einer Sekunde
+    versteht, als wichtigste Maßnahme. Der Blindtest 17.12. sagte: „Die Halbkreis-Anzeige … eigenständig und auf einen Blick lesbar“.
+  - **Zeitraum statt eines Tages.** Bei Flo bemängeln Nutzerinnen ungenaue Vorhersagen bei unregelmäßigen Zyklen
+    (`recherche/BEWERTUNGEN.md`, Was nervt Nr. 5). Astra verlangte „Zeitraum zuerst“ (Abstimmung v3.1).
+  - **„Wie berechnet?“** ist zum Aufklappen statt Erklärsätze (Blindtest 15.12., Punkt 3 „Text radikal kürzen“).
+  - **Ein Eintragen-Knopf** („+“ in der Leiste) statt zweien (Blindtest 15.12. und 17.12.).
+  - Flo hat einen gefüllten rosa Kreis, wir haben einen offenen Bogen ohne Rosa (Leitbild, Liste „nie ähnlich“). Blindtest 17.12.:
+    „Flo: nein“.
+- **Annahmen:**
+  - Die Vorausschau ist eine reine Kalender-Rechnung: das Mittel der letzten bis zu 6 Zyklen, Eisprung etwa 14 Tage vor der Periode
+    (SOLL Nr. 6). Sie ist überall als Schätzung gekennzeichnet.
+  - Die fruchtbaren Tage sind sichtbar, weil die Empfehlung „ja“ lautet. Siehe Teil C.
+- **Offen im Foto (ehrlich):** Die Zeile „Mi. 16. Dez.“ läuft unten weich unter die Leiste. Das ist gewollt, auf dem Standbild sieht es
+  aber abgeschnitten aus (Blindtest 17.12.).
+- **Alternativen:**
+
+  | Bild | Variante | Wann besser |
+  |---|---|---|
+  | ![Lineal](entwuerfe/v3/bilder/Heute-a.jpg) | **Zykluslineal** statt Bogen (Platz 1 bei Astra, v3) | Wenn Symbol und Startseite dasselbe Zeichen tragen sollen. Das Lineal ist laut Astra das stärkste eigene Element, nach dem Blindtest 15.12. aber schwerer lesbar. |
+  | ![Lineal gebaut](entwuerfe/app-fotos/Zyklus-3-heute.jpg) | Lineal gebaut, mit Legende (Fassung 15.12.) | Wenn genaue Daten wichtiger sind als ein schnelles Bild. |
+  | ![Starttage](entwuerfe/v3/bilder/Heute-b.jpg) | Wochenstreifen und „so oft begann die Periode an diesem Tag“ (v3 b) | Bei unregelmäßigen Zyklen, weil es die Unsicherheit ehrlich zeigt. Laut Blindtest v3 war das auch „eigenständig und sofort verständlich“. |
+  | ![Punktring](entwuerfe/bilder/Start-A1.jpg) | Punktring mit Kacheln (erster Platz 1, alter Stil) | Wenn Kacheln wie „Phase heute“ gewünscht sind. Ring und Kacheln sind näher an Flo. |
+- **Vorbereitet:**
+  - Das Lineal ist als fertiger Baustein im Code (`CycleRibbon` in `Sources/Views/Leicht.swift`) und wird schon im Kalender und im
+    Verlauf benutzt. Zurück zum Lineal auf Heute heißt: eine Stelle in `Sources/Views/TodayView.swift` tauschen. Es gibt **keinen Schalter**.
+  - Die Variante mit Starttagen (v3 b) gibt es **nur als Entwurf**.
+  - Der Dunkelmodus ist fertig (Bild in A3).
+
+### B3 Eintragen (Kernablauf)
+![Eintragen](entwuerfe/app-fotos-v5/Zyklus-4-eintragen.jpg)
+
+- **Nutzerziel:** Blutung, Stimmung und Beschwerden eines Tages in wenigen Tipps festhalten.
+- **Warum so:**
+  - Alle Gruppen stehen als Antippfelder untereinander auf einem Blatt, die Blutung zuerst. Für 3 Symptome braucht man **5 Tipps**,
+    bei Flo 5–6 (`recherche/FUNKTIONEN.md` Bedienwege). Der Freigabetest in SOLL Nr. 4 verlangt höchstens 5.
+  - **Jede Gruppe hat ein eigenes Symbol und einen eigenen Farbton.** Der Blindtest 15.12. hatte eine „Wand aus grauen Text-Chips“
+    bemängelt.
+  - **„Nichts gewählt“ heißt nicht erfasst, „keine Blutung“ heißt nein.** So hatte es Astra verlangt (Abstimmung, Einbau Nr. 2).
+  - **Kinderwunsch-Felder** (LH-Test, Temperatur) erscheinen nur beim Ziel „Kinderwunsch“.
+  - **„Abbrechen“** ist sichtbar (Abstimmung v3.1).
+  - Ein Entwurf bleibt beim Wegwischen erhalten.
+  - Die Periode selbst startet man noch schneller, mit **1 Tipp** auf „Periode hat heute begonnen“. Flo braucht dafür 3–8 Tipps
+    (Video-Auswertung, Leitbild-Nachtrag).
+- **Annahme:** Etwa 40 Merkmale in Gruppen reichen. Flo hat über 70.
+- **Offen im Foto (ehrlich):** Die beiden Wörter „keine Blutung“ und „nichts davon“ passen nicht zusammen. „Stimmungsschwankungen“ ist
+  sehr breit. Der Speichern-Knopf ist grau, solange nichts gewählt ist (Blindtest 17.12.).
+- **Alternativen:**
+
+  | Bild | Variante | Wann besser |
+  |---|---|---|
+  | ![Tropfen + Kacheln](entwuerfe/v3/bilder/Eintragen-b.jpg) | Blutung als Tropfen-Stufen, übrige Angaben als Kacheln (v3 b) | Wenn meist nur die Blutung eingetragen wird. Das Blatt ist kürzer, aber jede Kachel öffnet eine Unterseite, also mehr Tipps. |
+  | ![Schritt für Schritt](entwuerfe/bilder/Eintragen-A2.jpg) | Eine Gruppe nach der anderen | Für Einsteigerinnen oder große Schrift. Sehr klar, braucht aber mehr Tipps (Platz 4, `entwuerfe/README.md`). |
+  | ![alles auf einer Seite](entwuerfe/bilder/Eintragen-B2.jpg) | Alles dicht auf einem Bildschirm, Chips seitlich wischen | Für geübte Nutzerinnen, die täglich viel eintragen. |
+- **Vorbereitet:** Gebaut ist nur die gewählte Fassung. Die Alternativen gibt es **nur als Entwurf**. Gruppen und Merkmale stehen gesammelt
+  in `Sources/Models.swift`, also lassen sich Reihenfolge und Auswahl leicht ändern.
+
+### B4 Kalender
+![Kalender](entwuerfe/app-fotos-v5/Zyklus-5-kalender.jpg)
+
+- **Nutzerziel:** Den Monat sehen: wann Periode war, wann sie erwartet wird und wann die fruchtbaren Tage sind. Vergangene Perioden
+  nachtragen.
+- **Warum so:**
+  - Ein Monatsraster wie bei Flo (Hilfe-Seite „Checking your cycle predictions“, Leitbild), aber mit eigenen Zeichen:
+    - Periode gefüllt,
+    - Vorausschau schraffiert,
+    - fruchtbar als türkise Fläche,
+    - Eisprung als orange Raute,
+    - Einträge als Punkt.
+  - Gemessene und geschätzte Tage sind **auch ohne Farbe** an der Form unterscheidbar (Astra, Einbau Nr. 1).
+  - **Mit Legende.** Flo hat keine (Video-Auswertung). Für Einsteigerinnen ist das ein Vorteil (`recherche/FUNKTIONEN.md` Chance 10).
+  - **Monatswechsel mit Pfeilen und Wischen.** Astra lehnte senkrechte Reiter ab.
+  - **„Periodentage bearbeiten“** steht als Knopf oben. Der Blindtest 15.12. kritisierte, dass er vorher wie ein roter Fehlerhinweis aussah.
+  - Unten zeigt eine Tageskarte das Zykluslineal des gewählten Tages.
+  - Astra gab Kalender a 80 Punkte, damit Platz 1 (Abstimmung v3-1).
+- **Annahme:** Die Legende mit 5 Einträgen ist nötig. Der Blindtest 17.12. hielt sie für zu lang.
+- **Offen im Foto (ehrlich):**
+  - Die schraffierte Vorausschau reicht vom 22. bis 27. Dez. Heute sagt aber „Beginn 22.–24.“ und „Dauer Ø 5 Tage“. Gemeint ist
+    Unsicherheit plus Dauer, es wirkt aber wie ein Widerspruch (Blindtest 17.12.).
+  - Das Datum in der Tageskarte bricht in zwei Zeilen um.
+- **Alternativen:**
+
+  | Bild | Variante | Wann besser |
+  |---|---|---|
+  | ![Zyklen untereinander](entwuerfe/v3/bilder/Kalender-b.jpg) | Umschalter „Monat / Zyklen“, jeder Zyklus eine Zeile ab Tag 1 (v3 b) | Wenn man Zyklen miteinander vergleichen will. Muster springen sofort ins Auge. |
+  | ![dunkel mit Tagesliste](entwuerfe/bilder/Kalender-A2.jpg) | Monat/Jahr-Umschalter mit den Einträgen des Tages darunter | Wenn man viel nachliest statt nur zu planen. |
+  | ![Bänder](entwuerfe/bilder/Kalender-B2.jpg) | Durchgehende Bänder statt einzelner Tage | Zeiträume sind sofort lesbar. An Zeilenwechseln wird es aber knapp. |
+- **Vorbereitet:** Die Zeile mit dem Lineal je Zyklus (`CycleRibbon`) gibt es im Code schon. Eine Ansicht „Zyklen untereinander“ wäre
+  ein neuer Reiter darauf. Das ist **nicht gebaut, nur Entwurf**.
+
+### B5 Verlauf
+![Verlauf](entwuerfe/app-fotos-v5/Zyklus-6-verlauf.jpg)
+
+- **Nutzerziel:** Sehen, wie regelmäßig der Zyklus ist, und der Frauenärztin einen Bericht mitgeben.
+- **Warum so:**
+  - Oben steht **„Ø 29 Tage · Spanne 28–30 · 5 abgeschlossene Zyklen“**. Der laufende Zyklus zählt nicht in den Schnitt
+    (Astra, Einbau Nr. 4).
+  - Darunter ist **jeder Zyklus ein Balken**. Die Länge zeigt die Zykluslänge, der dunkle Teil die Periode (Blindtest 15.12.).
+  - Astra hat Verlauf b mit **82 Punkten** auf Platz 1 gesetzt. Der Blindtest v3 sagte „b besser – liest sich auf einen Blick“
+    (`entwuerfe/v3/blindtest.md`).
+  - **Bericht für die Frauenärztin:** Flo bietet ihn nur mit Premium an, nur bis 6 Zyklen und nur unter iOS (`recherche/FUNKTIONEN.md`
+    Chance 4). Bei uns ist der Bericht der letzten 3 Zyklen gratis.
+  - Die Häufigkeit von Beschwerden um die Periode ist Premium, angezeigt als „in x von 6 Zyklen“ (Astra: „fehlend ≠ nein“).
+- **Annahme:** Die Aussage „Regelmäßig“ fehlt mit Absicht. Bei wenigen Daten wäre sie eine Schlussfolgerung, die wir nicht belegen
+  können (Abstimmung Runde 2).
+- **Alternativen:**
+
+  | Bild | Variante | Wann besser |
+  |---|---|---|
+  | ![Tabelle](entwuerfe/v3/bilder/Verlauf-a.jpg) | Tabelle: Beginn, Länge, Periode, Notiz (v3 a, früher Astras Platz 1 als „Kontobuch“) | Wenn genaue Zahlen für die Ärztin wichtiger sind als das Bild. |
+  | ![Kurve](entwuerfe/bilder/Verlauf-A2.jpg) | Kurve der Zykluslänge über 12 Monate | Bei vielen Zyklen und für Trends. Die einzelnen Zyklen fehlen dort. |
+  | ![Balken v3 b](entwuerfe/v3/bilder/Verlauf-b.jpg) | Entwurf v3 b als Vorlage der gebauten Fassung | Nur zum Vergleich mit dem Bau. |
+- **Vorbereitet:** Die **Tabelle ist schon eingebaut**. Ein Tipp auf „Als Tabelle anzeigen“ klappt sie auf (`HistoryLedger` in
+  `Sources/Views/HistoryView.swift`). Sie zur Hauptansicht zu machen, ist eine kleine Änderung. Die Kurve gibt es **nur als Entwurf**.
+
+### B6 Ich (Einstellungen)
+![Ich](entwuerfe/app-fotos-v5/Zyklus-7-ich.jpg)
+
+- **Nutzerziel:** Das Ziel wechseln (Zyklus oder Kinderwunsch), die üblichen Längen prüfen, Erinnerungen und fruchtbare Tage ein- und
+  ausschalten, Sprache, Daten sichern oder löschen, Abo verwalten.
+- **Warum so:**
+  - Oben steht das Ziel als große Karte. Der Blindtest 15.12. wollte einen „Kopf“ für die reine Liste.
+  - Darunter folgen Gruppen wie in den iOS-Einstellungen. Astra hielt „Einstellungen dürfen vertraut sein“ und gab Ich a **83 Punkte**
+    (Abstimmung v3-1).
+  - **„Berechnet aus 5 Zyklen“ und die eigene Angabe** sind getrennt erkennbar (Astra, Einbau Nr. 5).
+  - **„Alle Daten löschen“** steht getrennt und mit Rückfrage abgesichert.
+  - Ein ehrlicher Satz zum Datenschutz.
+  - Ziel wechseln: bei Flo 3 Tipps und Fragen, bei uns 3 Tipps. Kündigen: bei Flo 5 und mehr Tipps, teils über die Website, bei uns
+    3 Tipps über das Apple-Blatt (`recherche/FUNKTIONEN.md` Bedienwege).
+- **Offen (ehrlich):** Die Zeile „Periode in 2 Tagen“ mit Schalter liest sich wie eine Meldung statt wie eine Einstellung. Besser wäre
+  „2 Tage vor der Periode erinnern“ (Blindtest 17.12.).
+- **Alternativen:**
+
+  | Bild | Variante | Wann besser |
+  |---|---|---|
+  | ![Datenschutz oben](entwuerfe/v3/bilder/Ich-b.jpg) | „Nur auf diesem iPhone“ mit Kennzahlen als Kopf (v3 b) | Wenn Vertrauen das Hauptargument sein soll. |
+  | ![Plus/Minus](entwuerfe/bilder/Profil-B1.jpg) | Längen direkt mit Plus/Minus, ohne Unterseiten (erster Platz 1) | Wenn die Längen oft angepasst werden. Sonst wird die Seite unnötig lang. |
+  | ![Karteikarte](entwuerfe/v2/bilder/Ich-3.jpg) | Karteikarte ohne Symbole (v2) | Früher Einigung mit Astra. Der Stil ist inzwischen verboten, nur die Ordnung ist übertragbar. |
+- **Vorbereitet:** Nur die gewählte Fassung ist gebaut. Die Datenschutz-Karte (v3 b) gibt es **nur als Entwurf**. Ihr Inhalt steht aber
+  schon als Satz unten auf der Seite.
+
+### B7 Bezahlseite
+![Bezahlseite](entwuerfe/app-fotos-v5/Zyklus-8-bezahlseite.jpg)
+
+- **Nutzerziel:** Klar sehen, was Premium bringt, was es kostet, wann zum ersten Mal abgebucht wird und was gratis bleibt. Dann ohne
+  Druck entscheiden.
+- **Warum so:**
+  - Die ruhige Variante (`paywall: .calm`) hat keinen Farbverlauf.
+  - Oben steht „Eintragen, Kalender und Vorausschau bleiben gratis“, dazu der Abbuchungstag (24. Dezember 2026) und Kündigen
+    jederzeit.
+  - Das Jahresabo ist vorgewählt, es gibt kein Wochenabo.
+  - Das entspricht Messlatte A3/A4 und Apple 3.1.2. Es ist zugleich die Antwort auf Klage Nr. 1 und Nr. 2 über Flo
+    (Abo-Ärger und Bezahlschranke, `recherche/BEWERTUNGEN.md`).
+  - Flo zeigt Sterne, durchgestrichene Preise und ein Familien-Abo als Preisanker (`recherche/FUNKTIONEN.md` Abschnitt 3). Wir machen
+    das bewusst nicht.
+- **Annahme:** Die Bezahlseite erscheint nur, wenn die Nutzerin selbst etwas mit Premium antippt, also nie beim Öffnen.
+- **Offen (ehrlich):**
+  - Im Fußtext steht „Beispielpreise, nur für Bildschirmfotos.“ Das kommt aus dem Kern und erscheint nur in der Testfassung für
+    Bildschirmfotos, nie in der App aus dem App Store. Für Store-Fotos muss der Satz trotzdem weg (Teil C).
+  - Das Kopfsymbol (SF Symbol `camera.macro`) zeigt eine **Tulpe**, keine Ringelblume (Blindtest 17.12.).
+  - „Günstiger pro Monat“ nennt keine Zahl.
+  - Der Probezeit-Hinweis steht zweimal.
+- **Alternativen** (Kern-Varianten, Beispielbilder aus Schwester-Apps):
+
+  | Bild | Variante | Wann besser |
+  |---|---|---|
+  | ![Zeitleiste](../../docs/screenshots/Bauchgefuehl-8-bezahlseite.jpg) | `.timeline`: Vorteile als Liste und Zeitleiste der Testwoche | Wenn die Angst vor einer vergessenen Abbuchung im Vordergrund steht. |
+  | ![Vergleich](../../docs/screenshots/Fangbuch-8-bezahlseite.jpg) | `.comparison`: Tabelle Gratis gegen Premium | Wenn „was bleibt gratis“ noch deutlicher werden soll. Passt zu unserem Versprechen. |
+  | ![Spotlight](../../docs/screenshots/Farbsaison-7-bezahlseite.jpg) | `.spotlight`: farbiger Kopf und Kacheln | Wenn mehr Verkaufswirkung gewünscht ist. Wirkt lauter und weniger zu „ruhig, ehrlich“. |
+- **Vorbereitet:**
+  - Alle vier Varianten sind im Kern fertig. Ein Wechsel ist eine Zeile in `Sources/Recipe.swift` (`paywall:`).
+  - Vorher den Abstand in `docs/VARIANTEN.md` prüfen: `.calm` nutzen auch GainPlate und Wiederwert.
+  - Vorteile und Symbol stehen in `AppRecipe.paywall`, dieselbe Datei.
+
+---
+
+## Teil C – Sprachen und offene Hürden
+
+### Sprachen (8)
+- **Gebaut:** Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch (Portugal), Niederländisch und Polnisch. Die Sprache
+  lässt sich unter Ich → Sprache sofort umstellen. Die Texte stehen in `texte/de_en.py` und `texte/uebersetzt.json`, daraus entstehen
+  die Dateien in `Resources/*.lproj`.
+- **Gegengelesen** am 17.12. (`texte/gegenlesen-2026-12-17.md`): 326 Texte, **63 Korrekturen**, darunter:
+  - Französisch und Spanisch: „règle/regla“ (auch „Periode“) beim Lineal ersetzt.
+  - Polnisch: „Szacunek“ (auch „Respekt“) für „geschätzt“ ersetzt.
+  - Muttersprachler haben die Texte **nicht** gelesen. Das ist eine offene Prüfung, siehe `appstore/README.md` Punkt 5.
+- **Sprachfotos** (Heute und Kalender) gibt es für Französisch, Italienisch, Portugiesisch und Niederländisch. Für Spanisch, Polnisch und
+  Englisch gibt es keine eigenen Fotos in diesem Ordner.
+  - In Französisch, Italienisch und Portugiesisch brachen die Menüpunkte um. Sie sind deshalb gekürzt: fr „Accueil“, it/pt „Agenda“.
+  - Ein neuer Fotolauf zeigt: Die Menüpunkte brechen nicht mehr um (`UEBERGABE.md`).
+
+  ![fr Heute](entwuerfe/app-fotos-sprachen/Zyklus-L-fr-heute.jpg) ![it Kalender](entwuerfe/app-fotos-sprachen/Zyklus-L-it-kalender.jpg) ![nl Heute](entwuerfe/app-fotos-sprachen/Zyklus-L-nl-heute.jpg) ![pt Kalender](entwuerfe/app-fotos-sprachen/Zyklus-L-pt-kalender.jpg)
+- **App-Store-Texte** gibt es in 8 Sprachen (`appstore/`). Alle bleiben innerhalb der Zeichengrenzen.
+
+### Offene Hürden (bleiben bei Niels oder sind noch Annahme)
+
+| Hürde | Stand | Was nötig ist |
+|---|---|---|
+| **App-Eintrag bei Apple** (App Store Connect: Calendula · com.nielspiter.zyklus · SKU zyklus · Deutsch) | Steht in `koordination/FUER_NIELS_AM_ENDE.md` (cznay1). Ohne den Eintrag scheitert das Hochladen zu TestFlight. | Niels legt den Eintrag an, danach wird das Hochladen wiederholt. |
+| **Fruchtbare Tage anzeigen** | **Annahme „ja“.** Immer „geschätzt“ und „nicht zur Verhütung“. Die Anzeige ist an (`FertileWindow.enabled = true` in `Sources/Models.swift`), unter Ich zusätzlich abschaltbar. | Ja des Inhabers vor der Veröffentlichung (Frage `zyklus-fruchtbar`, `koordination/HUERDEN.md`). Ohne Ja: Schalter auf aus und die Zeilen in den Store-Texten streichen (`appstore/README.md` Punkt 1). |
+| **Marke „Calendula“** (Klassen 9/44) | Nur Websuche, nicht rechtlich geprüft. In Klasse 3 gibt es Kosmetik-Marken, calendula.com ist belegt. | Recherche bei DPMA, EUIPO und USPTO vor der Veröffentlichung (`koordination/HUERDEN.md`). |
+| **Kern-Zeile „Beispielpreise, nur für Bildschirmfotos.“** auf der Bezahlseite | Erscheint nur in der Testfassung für Fotos, ist aber auf den Fotos sichtbar (B7). Der Kern darf von dieser App aus nicht geändert werden. | Store-Fotos der Bezahlseite ohne diese Zeile machen (Kern-Strang) oder die Bezahlseite nicht als Store-Foto verwenden. |
+| Datenschutzerklärung | Name, Anschrift und E-Mail fehlen in `docs/zyklus/privacy.html`. | Niels trägt die Angaben ein. |
+| Design-Prüfung | Die Fotos v5 sind nicht erneut blind geprüft. Der letzte Stand ist „teilweise / eher KI-Standard / nein“. | Neuer Blindtest. Offene Punkte aus B3, B4, B6 und B7 beheben (Tulpe, Kalender-Schraffur, Wortwahl). |
+| Medizinprodukt-Abgrenzung | Einschätzung „kein Medizinprodukt“ ohne Fachprüfung (`APP.md`). | Bleibt Annahme. Rechtsfrage liegt beim Inhaber. |
