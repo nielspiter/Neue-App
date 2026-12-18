@@ -4,6 +4,13 @@ Zweig: `claude/kichat-leitbild` (von hebc7k). Regeln: koordination/start/kichat.
 Projektseite: koordination/projektseite/projekte/kichat.json · Entscheidungen: koordination/entscheidungen/kichat.md · Hürden: koordination/HUERDEN.md (Zeilen kichat).
 Wecker „Wecker › KI-Chat (stündlich)“: trig_01JWT7gEjyxLCBGfCQ9FD3Bv (zeigt nach der Übergabe auf „KI-Chat (Teil 2)“).
 
+## Teil 4 – Konto 1 (besitzer), Stand 18.12.2026 ~10:00 Wien
+- Kein Wecker (auftraege.md 18.12. 09:00). Name **Klarilo** entschieden (Anzeigename, Texte 8 Sprachen, Store, Datenschutzseite; Ordner/Bundle-ID bleiben Nachgefragt).
+- Akzent-Alternativen Orchidee/Pflaume per `-accentVariant` umschaltbar (Style.swift), Vergleichsfotos `9-alt-*` in screenshots.txt.
+- BEGRUENDUNG.md + VORSTELLUNG.md fertig. Entscheidungsweg, Projektseite, Stilregister, FUER_NIELS_AM_ENDE.md (cznay1) nachgezogen.
+- CI-Lauf 50254179771 (mit [fotos]) und TestFlight-Lauf 50254475336 angestoßen. Scheitert der Upload mit „Error Downloading App Information“,
+  fehlt der App-Eintrag in App Store Connect (steht bei Niels); dann nach seinem Anlegen TestFlight erneut starten.
+
 ## Teil 3 – Stand 15.12.2026 ~04:00 Wien
 - Schritt 1 ERLEDIGT: Design v2 nach DESIGN_STANDARD. 3 Grundstile (entwuerfe/v2/bauen.py, bilder/, bewertung.md), Claude-Blindtest Platz 1
   „Smaragd leicht“ (#0E7C53 nur Akzent, Weiß, Radius 20, SF Pro) eingebaut: Style.swift (Look), Parts.swift (Stamp = Punkt + Wort,
