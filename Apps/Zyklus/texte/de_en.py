@@ -197,7 +197,7 @@ S = {
  "csv.temp": ("Temperatur °C", "Temperature °C"),
  "csv.note": ("Notiz", "Note"),
  # Ich
- "me.goal": ("Mein Ziel", "My goal"),
+ "me.goal": ("Wofür nutzt du Calendula?", "What do you use Calendula for?"),
  "me.lengths": ("Längen", "Lengths"),
  "me.showFertile": ("Fruchtbare Tage zeigen", "Show fertile days"),
  "me.reminders": ("Erinnerungen", "Reminders"),
@@ -363,8 +363,6 @@ S = {
  "arc.cycleDay": ("Zyklustag", "Cycle day"),
  "hist.running": ("läuft", "ongoing"),
  "hist.axis.a11y": ("Achse von %1$d bis %2$d Tagen", "Axis from %1$d to %2$d days"),
- "me.goal.track": ("Zyklus", "Cycle"),
- "me.goal.conceive": ("Kinderwunsch", "Conceive"),
  "entry.save.empty": ("Erst etwas auswählen.", "Select something first."),
  "paywall.ctaTrial": ("Gratis testen", "Try for free"),
  "paywall.charge": ("Bis zur ersten Abbuchung zahlst du nichts.", "You pay nothing until the first charge."),

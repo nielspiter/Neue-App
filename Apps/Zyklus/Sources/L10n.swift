@@ -82,6 +82,19 @@ extension Date {
     var shortDay: String { formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguageChoice.locale)) }
     /// "19. Dez."
     var dayMonth: String { formatted(.dateTime.day().month(.abbreviated).locale(AppLanguageChoice.locale)) }
+    /// "4. Jul", "29. Sep", "25. Nov": Monat immer gleich gekürzt, für Spalten untereinander (Verlauf). Blindtest v13: Die
+    /// übliche Kurzform mischt „Okt.“/„Sept.“ mit „Juli“; die Einzelform des Monats (`LLL`, deutsch „Jul“, „Sep“, „Okt“)
+    /// ist einheitlich drei Buchstaben ohne Punkt. Reihenfolge und Trennzeichen kommen aus der Sprache (Vorlage „dMMM“).
+    var dayMonthColumn: String {
+        let locale = AppLanguageChoice.locale
+        let f = DateFormatter()
+        f.locale = locale
+        f.calendar = CycleMath.calendar
+        f.timeZone = CycleMath.calendar.timeZone
+        let pattern = DateFormatter.dateFormat(fromTemplate: "dMMM", options: 0, locale: locale) ?? "d MMM"
+        f.dateFormat = pattern.replacingOccurrences(of: "MMM", with: "LLL")
+        return f.string(from: self)
+    }
     /// "Montag, 14. Dezember"
     var longDay: String { formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.locale)) }
     /// "Dezember 2026"

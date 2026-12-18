@@ -7,8 +7,11 @@ import PhotoCore
 /// Eintragen geht über den Knopf „Eintragen“ auf Heute und im Kalender (ein Tipp). Vorher: schwebende Pille mit rundem
 /// Knopf (glich Leichtraum), dann `quiet` mit eckigem orangem „+“ in der Mitte (glich GainPlate).
 /// `scanLabel`, `scanTitle` und `labelsAllTabs` wirken hier nicht und bleiben für einen Wechsel zurück stehen.
-/// Symbol für Heute: Sonne (`sun.max`, „der heutige Tag“) statt des gepunkteten Kreises, der wie ein Lade-Kreisel aussah
-/// (Blindtest v11). Nicht die Ringelblume: Sie steht schon klein vor dem Datum auf Heute.
+/// Symbole (Blindtest v13: `sun.max`, `chart.bar` und `person.crop.circle` sind genau die Leistensymbole von Ketoblick,
+/// nebeneinander wirkten beide Apps wie Geschwister): Heute = Punkt mit Ring (`smallcircle.filled.circle`), dasselbe
+/// Zeichen wie „heute“ auf dem Bogen; Kalender = `calendar` (Ketoblick hat keinen Kalender-Reiter); Verlauf = Uhr mit
+/// Pfeil (`clock.arrow.circlepath`, „Verlauf“) statt senkrechter Balken; Ich = `person` ohne Kreis. Vorher: Sonne
+/// (v11, davor gepunkteter Kreis = Lade-Kreisel). Nicht die Ringelblume: Sie steht schon klein vor dem Datum auf Heute.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -22,16 +25,16 @@ struct RootView: View {
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "today", title: T("tab.today"), systemImage: "sun.max") {
+                ShellTab(id: "today", title: T("tab.today"), systemImage: "smallcircle.filled.circle") {
                     TodayView(onAdd: { entryDay = .now })
                 },
                 ShellTab(id: "calendar", title: T("tab.calendar"), systemImage: "calendar") {
                     CalendarView(onAdd: { entryDay = $0 })
                 },
-                ShellTab(id: "history", title: T("tab.history"), systemImage: "chart.bar") {
+                ShellTab(id: "history", title: T("tab.history"), systemImage: "clock.arrow.circlepath") {
                     HistoryView()
                 },
-                ShellTab(id: "me", title: T("tab.me"), systemImage: "person.crop.circle") {
+                ShellTab(id: "me", title: T("tab.me"), systemImage: "person") {
                     MeView()
                 }
             ],

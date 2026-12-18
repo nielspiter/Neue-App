@@ -341,11 +341,14 @@ struct CycleBarRow: View {
         .accessibilityLabel(accessibilityText)
     }
 
+    /// Datum in Tinte auch beim laufenden Zyklus (Blindtest v13: grau mit grauer Zahl war deutlich schwächer als die
+    /// anderen Zeilen); „läuft“ darunter in Nebentext-Grau (4,8:1), die Zahl in Text-Orange (5,9:1, dunkel 9,1:1)
+    /// statt fett: gleich lesbar, aber als „noch nicht fertig“ erkennbar.
     private var dateText: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(bar.start.dayMonth)
+            Text(bar.start.dayMonthColumn)
                 .font(Typo.body)
-                .foregroundStyle(bar.isRunning ? Palette.mute : Palette.ink)
+                .foregroundStyle(Palette.ink)
             if bar.isRunning {
                 Text(T("hist.running"))
                     .font(Typo.note)
@@ -359,7 +362,7 @@ struct CycleBarRow: View {
     private var valueText: some View {
         Text(verbatim: "\(bar.length)")
             .font(bar.isRunning ? Typo.body : Typo.bodyStrong)
-            .foregroundStyle(bar.isRunning ? Palette.mute : Palette.ink)
+            .foregroundStyle(bar.isRunning ? Palette.marigoldText : Palette.ink)
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -533,7 +536,7 @@ struct HistoryLedger: View {
 
     private func tableRow(_ row: CycleReport.Row) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(row.start.dayMonth)
+            Text(row.start.dayMonthColumn)
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
@@ -561,7 +564,7 @@ struct HistoryLedger: View {
 
     private func stackedRow(_ row: CycleReport.Row) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(row.start.dayMonth + " · " + T("report.col.cycle") + " " + cycleText(row))
+            Text(row.start.dayMonthColumn + " · " + T("report.col.cycle") + " " + cycleText(row))
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)

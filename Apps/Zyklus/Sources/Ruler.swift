@@ -15,9 +15,10 @@ struct RulerModel: Equatable, Sendable {
     var ovulation: Int?
     /// Erwartete nächste Periode (gestreift).
     var next: ClosedRange<Int>?
-    /// Möglicher Beginn (Punktlinie): die ganze Spanne des Beginns ab heute, dieselben Tage wie
-    /// `NextPeriod.possibleStart` im Kalender und wie der gepunktete Abschnitt am Ende des Bogens auf Heute
-    /// (Blindtest v11: vorher nur die Tage vor dem erwarteten Tag, der 25. war nirgends als möglicher Beginn zu sehen).
+    /// Möglicher früherer Beginn (Punktlinie auf der Höhe des Balkens, endet vor dem gestreiften Balken): die Tage der
+    /// Spanne ab heute VOR dem erwarteten Tag, dieselben Tage wie `NextPeriod.possibleEarly` im Kalender (Blindtest v13:
+    /// die Punktlinie unter den Streifen las sich als zweites Zeichen auf denselben Tagen; die Tage nach dem erwarteten
+    /// Tag liegen ohnehin im gestreiften Balken, die ganze Spanne steht als Text).
     var possible: ClosedRange<Int>?
     /// Erster Tag des Zyklus.
     var start: Date
@@ -43,7 +44,7 @@ struct RulerModel: Equatable, Sendable {
             model.next = nextIndex...min(days, nextIndex + max(0, f.periodLength - 1))
             if let w = NextPeriod.window(f) {
                 let lo = max(CycleMath.days(from: last.start, to: w.lowerBound) + 1, f.cycleDay ?? 1, 1)
-                let hi = min(CycleMath.days(from: last.start, to: w.upperBound) + 1, days)
+                let hi = min(CycleMath.days(from: last.start, to: w.upperBound) + 1, days, nextIndex - 1)
                 if lo <= hi { model.possible = lo...hi }
             }
         }
@@ -88,26 +89,16 @@ struct ArcDays: Equatable, Sendable {
     var today: Int
     var fertile: ClosedRange<Int>?
     var ovulation: Int?
-    /// Rundes hohles Ende rechts: Es gibt eine erwartete nächste Periode.
+    /// Rundes hohles Ende rechts: Es gibt eine erwartete nächste Periode. Die Spanne des Beginns („Spanne 23.–25. Dez.“)
+    /// steht nur als Text unter dem Bogen, nicht als eigenes Zeichen (Blindtest v13: hohler Ring plus drei Pünktchen
+    /// daneben war rätselhaft, im Begrüßungsbild ohne Beschriftung unverständlich).
     var endCap: Bool
-    /// Möglicher Beginn der nächsten Periode als Tage des Zyklus (Tag `days + 1` = erwarteter Tag = rundes Ende), nur mit
-    /// einer Spanne über mehr als einen Tag und nur ab heute. Der Bogen zeichnet ihn gepunktet am Ende (Blindtest v11).
-    /// Tage nach dem erwarteten Tag liegen hinter dem runden Ende; der Bogen läuft dafür ein kurzes Stück unter die
-    /// Waagrechte weiter, höchstens `maxTailDays` Tage (die genaue Spanne steht als Text darunter).
-    var window: ClosedRange<Int>? = nil
-
-    /// Höchstens so viele Tage zeichnet der Bogen hinter dem erwarteten Tag (sonst liefe er zu weit nach unten).
-    static let maxTailDays = 3
 
     /// Stelle von „heute“ auf dem Bogen (0 = links unten, 1 = rechts unten).
     var todayFraction: Double { Double(today) / Double(max(days, 1)) }
 
-    /// Stelle des Beginns an Tag `day` (Anfang des Tages): Tag 1 bei 0, der erwartete Tag `days + 1` bei 1, spätere Tage
-    /// über 1 hinaus (kurzes Stück unter der Waagrechten).
+    /// Stelle des Beginns an Tag `day` (Anfang des Tages): Tag 1 bei 0, der erwartete Tag `days + 1` bei 1 (rundes Ende).
     func startFraction(_ day: Int) -> Double { Double(day - 1) / Double(max(days, 1)) }
-
-    /// Tage hinter dem erwarteten Tag, die der Bogen zeichnet (0 ohne Spanne danach).
-    var tailDays: Int { max(0, (window?.upperBound ?? 0) - (days + 1)) }
 
     static func make(model: RulerModel, forecast f: Forecast) -> ArcDays {
         let today = max(1, f.cycleDay ?? model.marker ?? 1)
@@ -116,13 +107,8 @@ struct ArcDays: Equatable, Sendable {
         if let w = model.fertile, w.lowerBound <= days { fertile = w.lowerBound...min(w.upperBound, days) }
         var ovulation: Int?
         if let o = model.ovulation, o <= days { ovulation = o }
-        var window: ClosedRange<Int>?
-        if model.next != nil, let p = model.possible {
-            let hi = min(p.upperBound, days + 1 + maxTailDays)
-            if p.lowerBound <= hi { window = p.lowerBound...hi }
-        }
         return ArcDays(days: days, periodDays: min(model.periodDays, days), today: min(today, days),
-                       fertile: fertile, ovulation: ovulation, endCap: model.next != nil, window: window)
+                       fertile: fertile, ovulation: ovulation, endCap: model.next != nil)
     }
 }
 
@@ -227,8 +213,9 @@ extension CycleMath {
 
 /// Erwartete nächste Periode aus genau einer Quelle (`Forecast.nextStart` und `Forecast.periodLength`), damit Heute,
 /// Bogen, Kalender, Zeitleiste und „Was kommt“ dieselben Tage nennen (Blindtest v6: 23./24. Dez. und 5/6 Tage liefen
-/// auseinander). Die Spanne `startWindow` ist nur die Unsicherheit des Beginns: als Text genannt, auf dem Bogen, im
-/// Kalender und in der Zeitleiste als Punktlinie über dieselben Tage (`possibleStart`, `RulerModel.possible`).
+/// auseinander). Die Spanne `startWindow` ist nur die Unsicherheit des Beginns: als Text genannt („Spanne 23.–25. Dez.“),
+/// im Kalender und in der Zeitleiste als Punktlinie nur über die Tage VOR dem erwarteten Tag (`possibleEarly`,
+/// `RulerModel.possible`), die direkt in den gestreiften Balken mündet; auf dem Bogen kein eigenes Zeichen (Blindtest v13).
 enum NextPeriod {
     /// Erwartete Periodentage: Beginn bis Beginn + Dauer − 1 (bei Ø 5 Tagen genau 5 Tage).
     static func days(_ f: Forecast) -> ClosedRange<Date>? {
@@ -248,9 +235,7 @@ enum NextPeriod {
     }
 
     /// Möglicher Beginn: alle Tage der Spanne ab heute (vergangene Tage ohne Periode sind nicht mehr möglich), auch der
-    /// erwartete Tag und die Tage danach. Der Kalender zeichnet sie als Punktlinie unter den Tagen, also unter dem 23.
-    /// und unter den ersten Streifen-Tagen 24. und 25. – genau die Spanne „23.–25. Dez.“ auf „Heute“ (Blindtest v11:
-    /// vorher nur der 23., der 25. war nicht unterscheidbar markiert).
+    /// erwartete Tag und die Tage danach – genau die Spanne „23.–25. Dez.“ auf „Heute“.
     static func possibleStart(_ f: Forecast, today: Date) -> Set<Date> {
         guard f.nextStart != nil, let w = window(f) else { return [] }
         let t = CycleMath.day(today)
@@ -261,6 +246,15 @@ enum NextPeriod {
             d = CycleMath.add(1, to: d)
         }
         return result
+    }
+
+    /// Möglicher früherer Beginn: die Tage der Spanne ab heute VOR dem erwarteten Tag (bei „Spanne 23.–25.“, erwartet
+    /// 24.: nur der 23.). Der Kalender zeichnet sie als Punktlinie auf der Höhe der Bänder, die am gestreiften Balken
+    /// endet (Blindtest v13: die Punktlinie in eigener Zeile unter den Streifen 24./25. las sich als zweites Zeichen auf
+    /// denselben Tagen). Der 25. liegt im gestreiften Balken und in der Spanne als Text.
+    static func possibleEarly(_ f: Forecast, today: Date) -> Set<Date> {
+        guard let next = f.nextStart else { return [] }
+        return possibleStart(f, today: today).filter { $0 < next }
     }
 }
 
@@ -310,7 +304,7 @@ struct ForecastText {
 }
 
 /// Legende des Kalenders: nur die Arten, die im gezeigten Monat vorkommen, in fester Reihenfolge (Blindtest v7).
-/// `possible`: Tage, an denen die Periode beginnen kann (ganze Spanne ab heute, Blindtest v9 und v11).
+/// `possible`: Tage vor dem erwarteten Tag, an denen die Periode schon beginnen kann (`NextPeriod.possibleEarly`).
 /// Die Zeitleiste der Tageskarte zählt nicht mit (Blindtest v10: „Periode (eingetragen)“ stand in der Legende, war im
 /// Monat aber nirgends zu sehen).
 enum CalendarLegend {

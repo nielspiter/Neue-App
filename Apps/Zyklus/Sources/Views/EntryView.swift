@@ -237,22 +237,6 @@ struct EntryView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Kleines Symbol vor einer Stimmung: Stimmungswetter (Blindtest v11: Kapseln ohne Farbe und Symbol). Bewusst Wetter
-    /// statt Gesichter (keine Emoji, Abstand zu Flo und Clue). Beschwerden bekommen keins: Für Krämpfe, Blähbauch, Brust
-    /// oder Pickel gibt es keine eindeutigen, ruhigen Symbole, und ein gleicher Farbtupfer an jeder Kapsel sagte nichts.
-    private func moodSymbol(_ s: Symptom) -> String? {
-        switch s {
-        case .calm: return "cloud.sun"
-        case .happy: return "sun.min"
-        case .irritable: return "cloud.bolt"
-        case .sad: return "cloud.rain"
-        case .anxious: return "wind"
-        case .moodSwings: return "cloud.sun.rain"
-        case .energetic: return "bolt"
-        default: return nil
-        }
-    }
-
     /// Symbol je Gruppe (SF Symbols, nur Umriss-Symbole, gleiche Strichstärke).
     private func symbol(_ g: SymptomGroup) -> String {
         switch g {
@@ -396,7 +380,9 @@ struct EntryView: View {
     }
 
     private func chip(_ s: Symptom, tone: GroupTone) -> some View {
-        ChoiceChip(title: s.title, isOn: draft.symptoms.contains(s), tone: tone, symbol: moodSymbol(s)) {
+        // Alle Merkmale als reine Wort-Kapseln (Blindtest v13: Wetter-Bildchen nur bei Stimmungen, Beschwerden ohne –
+        // uneinheitlich; für Krämpfe, Brust, Pickel, Blähbauch gibt es keine eindeutigen SF-Symbole).
+        ChoiceChip(title: s.title, isOn: draft.symptoms.contains(s), tone: tone) {
             draft.toggle(s)
             Haptics.tick()
         }

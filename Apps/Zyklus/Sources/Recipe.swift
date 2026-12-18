@@ -108,12 +108,13 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "chart.bar", text: T("paywall.b.patterns"), premiumValue: "✓"),
             PaywallBenefit(systemImage: "doc.richtext", text: T("paywall.b.reportAll"), premiumValue: "✓")
         ],
-        // Blatt statt Tulpe (Blindtest v11: `camera.macro` ist eine Tulpe, bei einem Namen, der die Blume ist, ein
-        // Bruch). Der Kern nimmt hier nur ein SF-Symbol, kein Bild aus den Assets. Geprüft: Eine Ringelblume oder
-        // Korbblüte gibt es in den SF Symbols nicht; `sun.max` ist jetzt das Zeichen des Reiters Heute, `rays` sieht
-        // aus wie ein Lade-Kreisel, `sparkles` steht für KI. `leaf` ist neutral und gehört zur Pflanze. Die eigene
-        // Ringelblume (CalendulaMark) auf der Bezahlseite braucht eine Kern-Änderung (offen, BEGRUENDUNG.md).
-        symbol: "leaf",
+        // Rosette statt Blatt (Blindtest v13: `leaf` ist fast das Bezahlseiten-Symbol von Ketoblick, `leaf.circle.fill`).
+        // Die Rosette ist rund mit gewelltem Rand wie eine Blüte von vorn und steht zugleich für „Auszeichnung/Premium“.
+        // Der Kern nimmt hier nur ein SF-Symbol, kein Bild. Geprüft: Ringelblume/Korbblüte gibt es in den SF Symbols
+        // nicht; `camera.macro` ist eine Tulpe (Blindtest v11), `sun.max` ist Ketoblicks Heute-Reiter, `rays` sieht aus
+        // wie ein Lade-Kreisel, `sparkles` steht für KI. Die eigene Ringelblume (CalendulaMark) braucht eine
+        // Kern-Änderung (offen, BEGRUENDUNG.md).
+        symbol: "rosette",
         freeNote: T("paywall.free")
     )
 
@@ -180,7 +181,12 @@ enum AppRecipe {
 /// - Fläche `marigold` hell #E27900: auf Weiß 3,0:1, auf Grund 2,8:1 – nur Fläche und Strich (Periode, Bogen, Streifen,
 ///   Punkte, Rand), nie Text; dunkel #F39320 auf Karte #16171C 7,7:1.
 /// - Text `marigoldText` hell #9D4F00: auf Weiß 5,9:1, auf Grund 5,5:1, auf Tönung #FEF1E0 5,3:1; dunkel #F7A94A: auf
-///   Karte 9,1:1, auf Grund 10,0:1, auf Tönung #3B2912 7,1:1.
+///   Karte 9,1:1, auf Grund 10,0:1, auf der neutralen dunklen Tönung #1E1F25 8,4:1 (Blindtest v13, vorher #3B2912).
+/// Abstand zu Ketoblick (Blindtest v13, nachgerechnet CIELAB ΔE76): Ketoblicks Akzent #8A4B2A (Kakao-Braun, L 39,
+///   Buntheit 39) liegt zu `coreAccent` #B35C00 bei ΔE 29, zu `marigold` #E27900 bei 45, zu `action` #F39320 bei 49.
+///   Gelber geht `coreAccent` nur mit gleicher Helligkeit (weiße Schrift und Text auf Weiß je ≥ 4,5:1): #A86200 (35°)
+///   hätte ΔE 27 – also näher, nicht ferner. Darum keine Farbänderung; getrennt wird über Zeichen (Menüleiste,
+///   Bezahlseiten-Symbol) und die neutrale dunkle Knopffläche.
 /// - Kern-Akzent `coreAccent` (Weiter, Gratis testen, Tarifwahl, Kern-Texte in Akzentfarbe): hell #B35C00, weiße Schrift
 ///   4,7:1 und als Text auf Weiß 4,7:1; dunkel #F39320 mit dunkler Schrift 8,4:1.
 /// Drei Farben: Ringelblumen-Orange, Himmelblau (fruchtbar, Eisprung), neutral. Kein zweites Rot.
@@ -229,9 +235,10 @@ enum Palette {
     static let coreAccent = dyn(0xB35C00, 0xF39320)
     /// Schrift auf `coreAccent`: hell Weiß (4,7:1), dunkel fast Schwarz (8,4:1).
     static let onCoreAccent = dyn(0xFFFFFF, 0x0B0B0F)
-    /// Helle Orange-Tönung: gewählter Kalendertag und der getönte Knopf „Eintragen“ (Schrift `marigoldText` 5,3:1 bzw.
-    /// dunkel 7,1:1).
-    static let marigoldTint = dyn(0xFEF1E0, 0x3B2912)
+    /// Helle Orange-Tönung: gewählter Kalendertag und der getönte Knopf „Eintragen“ (Schrift `marigoldText` 5,3:1).
+    /// Dunkel neutral #1E1F25 statt Braun #3B2912 (Blindtest v13: „Eintragen“ wirkte schmutzig-braun): eine Stufe
+    /// heller als die Karte, Farbe tragen nur der orange Rand `marigold` (7,1:1) und die Schrift #F7A94A (8,4:1).
+    static let marigoldTint = dyn(0xFEF1E0, 0x1E1F25)
     /// Gewähltes Auswahlfeld im Eintragen-Blatt und bei „Mein Ziel“ (Blindtest v11: die blasse Tönung war kaum von
     /// ungewählt zu unterscheiden). Fläche hell #FCE1BE (Rand `marigold` 3,0:1 zu Weiß), dunkel #50340F (Blindtest v12:
     /// gelblicher wie das Orange).

@@ -180,7 +180,7 @@
 "csv.symptoms" = "Sintomi";
 "csv.temp" = "Temperatura °C";
 "csv.note" = "Nota";
-"me.goal" = "Il mio obiettivo";
+"me.goal" = "Per cosa usi Calendula?";
 "me.lengths" = "Durate";
 "me.showFertile" = "Mostra giorni fertili";
 "me.reminders" = "Promemoria";
@@ -338,8 +338,6 @@
 "arc.cycleDay" = "Giorno del ciclo";
 "hist.running" = "in corso";
 "hist.axis.a11y" = "Asse da %1$d a %2$d giorni";
-"me.goal.track" = "Ciclo";
-"me.goal.conceive" = "Gravidanza";
 "entry.save.empty" = "Prima scegli qualcosa.";
 "paywall.ctaTrial" = "Prova gratis";
 "paywall.charge" = "Non paghi nulla fino al primo addebito.";

@@ -180,7 +180,7 @@
 "csv.symptoms" = "Kenmerken";
 "csv.temp" = "Temperatuur °C";
 "csv.note" = "Notitie";
-"me.goal" = "Mijn doel";
+"me.goal" = "Waarvoor gebruik je Calendula?";
 "me.lengths" = "Lengtes";
 "me.showFertile" = "Vruchtbare dagen tonen";
 "me.reminders" = "Herinneringen";
@@ -338,8 +338,6 @@
 "arc.cycleDay" = "Cyclusdag";
 "hist.running" = "loopt";
 "hist.axis.a11y" = "As van %1$d tot %2$d dagen";
-"me.goal.track" = "Cyclus";
-"me.goal.conceive" = "Kinderwens";
 "entry.save.empty" = "Kies eerst iets.";
 "paywall.ctaTrial" = "Gratis proberen";
 "paywall.charge" = "Tot de eerste afschrijving betaal je niets.";

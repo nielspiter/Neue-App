@@ -765,6 +765,79 @@ Quelle: `entwuerfe/app-fotos-v12/blindtest.md`. Noch nicht neu fotografiert, Swi
   der Bezahlseite, Leerraum auf der Begrüßung, weiche Kante über der Fußfläche der Bezahlseite; neu: getrennte Kern-Farbe
   für Akzent-Text und Akzent-Fläche (dann auch die Kern-Knöpfe hell mit dunkler Schrift).
 
+### Korrekturen nach Blindtest v13 (19.12.)
+
+Quelle: `entwuerfe/app-fotos-v13/blindtest.md`. Noch nicht neu fotografiert, Swift nur in der CI übersetzt.
+
+- **Kalender: möglicher Beginn nur vor dem Balken.**
+  - **Gewählt:** Die Punktlinie steht nur noch an den Tagen der Spanne **vor** dem erwarteten Tag (bei „Spanne 23.–25.“,
+    erwartet 24.: nur der 23.), auf der Höhe der Bänder, und läuft bis an den Zellrand; der gestreifte Balken beginnt 4 pt
+    dahinter. Sie mündet also in die Periode, statt darunter weiterzulaufen. Die eigene Zeile unter den Bändern ist weg.
+    Zeitleiste der Tageskarte ebenso (Punkte auf der Höhe des Balkens vor den Streifen). Neu `NextPeriod.possibleEarly`,
+    `RulerModel.possible` endet vor dem erwarteten Tag. Tests `testPossibleEarlyStopsBeforeExpectedDay`,
+    `testRulerPossibleEmptyOnExpectedDay` (ersetzt `testArcWindowTailIsCapped`).
+  - **Warum:** Im Foto lagen unter 24./25. Streifen und Punktlinie übereinander (zwei Zeichen auf denselben Tagen). Der 25.
+    liegt ohnehin im gestreiften Balken; die ganze Spanne nennt der Text auf Heute.
+  - **Bewusst gedreht gegenüber v11** (dort Punktlinie über die ganze Spanne, weil der 25. „fehlte“): Die eigene Zeile hat
+    die Überlagerung nicht gelöst, nur verschoben. Das ist die Fassung von v10 plus sauberer Anschluss an den Balken.
+- **Kalender: Eintrags-Punkt frei.** Punkt 6 pt mit 5 pt Luft zur Bänder-Zeile (bis zur blauen Linie 7,5 pt statt 3,5 pt);
+  Zeilenhöhe bleibt 60 pt (der frei gewordene Platz der Punktlinien-Zeile).
+- **Kalender: Bänder über den Wochenumbruch.** Läuft ein Band (fruchtbar, Periode, erwartet) von Sonntag in den Montag
+  weiter, reicht es jetzt bis an den Rand und blendet auf den letzten bzw. ersten 35 % der Zelle weich auf 15 % aus bzw.
+  ein (`DayCell.wrapsBefore/After`, Maske). Vorher endete es mit runder Kappe 4 pt vor dem Rand und wirkte unter 5./6.
+  wie ein abgeschnittenes Einzelstück. Echte Enden bleiben rund.
+- **Heute-Bogen und Begrüßungsbild: „nächste Periode“ nur noch hohles rundes Ende.**
+  - **Gewählt:** keine Punkt-Spur mehr neben dem Bogenende, kein Stück unter der Waagrechten. Die Spanne steht nur als Text
+    („Spanne 23.–25. Dez. · Dauer Ø 5 Tage“). `ArcDays.window`, `tailDays`, `maxTailDays` entfernt; `bild/begruessung.py`
+    hell und dunkel neu erzeugt.
+  - **Alternativen:** (a) kurzer Strichel-Abschnitt auf dem Bogenende für den 23.: Ein Tag sind bei 29 Tagen ≈ 14 pt, das
+    runde Ende (18 pt) verdeckt davon die Hälfte – übrig bliebe ein Strich von ≈ 5 pt, wieder ein rätselhaftes Zeichen.
+    (b) Spanne als Text am Bogenende: doppelt zum Text darunter, und neben „nächste Periode“ zu eng.
+  - Zusätzlich (Befund Nr. 5): Bogen seitlich 33 statt 16 pt Rand, damit „heute“ nicht mehr am Kartenrand klebt (Halbmesser
+    ≈ 127 statt 137 pt auf 320 pt Kartenbreite).
+- **Abstand zu Ketoblick (Befund c).** Geprüft in `Apps/Ketoblick/Sources/Recipe.swift` und `Views/RootView.swift`:
+  - **Menüleiste:** Ketoblick hat `sun.max` · `chart.bar` · `flag.checkered` · `person.crop.circle`; Calendula hatte drei
+    davon gleich. Jetzt Heute `smallcircle.filled.circle` (Punkt mit Ring = dasselbe Zeichen wie „heute“ auf dem Bogen),
+    Kalender `calendar` (bei Ketoblick nicht vorhanden), Verlauf `clock.arrow.circlepath` (Uhr mit Pfeil statt Balken),
+    Ich `person` (ohne Kreis). Kein Zeichen mehr gleich.
+  - **Bezahlseite [B]:** `rosette` statt `leaf` (Ketoblick: `leaf.circle.fill`). Rund mit gewelltem Rand wie eine Blüte von
+    vorn und zugleich „Auszeichnung/Premium“. **Offen (Kern):** die eigene Ringelblume als Bild.
+  - **Akzentfarbe: nicht geändert, nachgerechnet.** Ketoblick #8A4B2A (Kakao-Braun, CIELAB L 39, Buntheit 39).
+    Abstand ΔE76 zu Calendulas Kern-Akzent #B35C00: 29; zu `marigold` #E27900: 45; zu `action` #F39320: 49 (≥ 10 gilt als
+    deutlich verschieden). Gelber im Rahmen der Kontraste (weiße Knopfschrift und Akzent-Text auf Weiß je ≥ 4,5 : 1, also
+    Leuchtdichte ≤ 0,18): #A86200 (35°) hat 4,8 : 1, aber ΔE 27 zu Ketoblick – näher statt ferner, weil ein dunkles Gelb
+    zum Braun kippt. Ketoblicks Zweitfarbe #E0A33A liegt zu #F39320 bei ΔE 18; #F5A000 (gelber) läge bei 19 – kein Gewinn.
+    Deshalb trennen Zeichen und Dunkelmodus-Knopf, nicht die Farbe. Test `testMarigoldContrastsAfterBlindtestV12` gilt
+    weiter (keine Wertänderung außer der dunklen Tönung, siehe unten).
+- **Dunkelmodus „Eintragen“:** Tönung dunkel #1E1F25 (neutral, eine Stufe über der Karte #16171C) statt Braun #3B2912;
+  oranger Rand #F39320 7,1 : 1 zur Fläche, Schrift #F7A94A 8,4 : 1. Gilt auch für den gewählten Kalendertag dunkel
+  (`Palette.marigoldTint`).
+- **Verlauf:** Datumsspalte (Balken und Tabelle) mit einheitlicher Monatskürzung ohne Punkt: „4. Jul“, „30. Aug“,
+  „29. Sep“, „27. Okt“, „25. Nov“ (`Date.dayMonthColumn`, Vorlage „dMMM“ der Sprache mit der Einzelform `LLL`). Vorher
+  „4. Juli“ neben „29. Sept.“. Sätze an anderer Stelle („ca. 24. Dez.“, „Spanne 23.–25. Dez.“) behalten die übliche
+  Schreibweise der Sprache. Laufende Zeile: Datum in Tinte wie die anderen (vorher Grau), „läuft“ in Nebentext-Grau
+  (4,8 : 1), die Zahl 24 in Text-Orange `marigoldText` (5,9 : 1, dunkel 9,1 : 1) statt Grau.
+- **Eintragen: einheitlich ohne Symbole in den Kapseln.** Die Wetter-Bildchen der Stimmungen sind weg (ChoiceChip ohne
+  `symbol`), gewählt zeigt jede Kapsel wieder den Haken. Für Krämpfe, Brust empfindlich, Pickel, Blähbauch, Übelkeit gibt
+  es keine eindeutigen SF-Symbole; Symbole nur bei einem Teil wäre wieder uneinheitlich. Bildzeichen trägt nur die
+  Blutungsstärke (Tropfen = Stufe, eine Mengenangabe, kein Schmuck). **Bewusst gedreht gegenüber v11.**
+- **Ich:** Überschrift „Wofür nutzt du Calendula?“ (vorher „Mein Ziel“) mit der Ringelblume davor (vorher Kalender-Symbol);
+  Felder „Zyklus verfolgen“ / „Kinderwunsch“ wie im Fragebogen (`q.goal.track`/`q.goal.conceive`; `me.goal.track`,
+  `me.goal.conceive` entfernt). Eine Zeile je Feld, ohne Verkleinern; passen beide nicht nebeneinander (lange Sprachen,
+  große Schrift), stehen sie untereinander (`ViewThatFits`). Erinnerung „Beginn der fruchtbaren Tage“ mit dem Zeichen der
+  App (himmelblaues Band mit Raute, `FertileMark`) statt Blatt.
+- **Bewusst beibehalten (Hin-und-her-Punkte, kein neuer Befund):**
+  - „Eintragen“ getönt statt volle Fläche: v12 hat die volle Fläche als zu schwer bewertet, v13 die Tönung als blass. Getönt
+    bleibt, weil Bogen und Raster das Wichtigste der Seite sind und der Knopf an Plus, Rand und Farbe erkennbar ist; nur der
+    braune Dunkelton war ein echter Fehler (oben behoben).
+  - „Erst etwas auswählen.“ unter „Speichern“ (v11 eingeführt, v13 „zu klein“): bleibt in `Typo.note`, Nebentext-Grau
+    4,8 : 1 – reicht für einen Hinweis, der beim ersten Tipp verschwindet.
+  - Ringelblume als Zeichen (v13: „liest sich wie Sonnenblume“): Maße seit v10 an drei Stellen gleich (App-Symbol, Bild,
+    `CalendulaMark`); ein weiterer Umbau ohne Vergleichstest wäre Hin und Her.
+  - Himmelblau, Orange-Töne, Verlauf-Achse ab 20, Menüleiste `classic` ohne Mittelknopf (wie v12).
+- **Offen, nur im Kern lösbar (wie v9–v12):** Serifen-Titel und Leerraum auf der Begrüßung, Beschriftung des
+  Begrüßungsbilds, Ringelblume als Bild auf der Bezahlseite, drei Rechtslinks in einer Zeile.
+
 ---
 
 ## Teil C – Sprachen und offene Hürden
