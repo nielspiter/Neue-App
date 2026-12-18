@@ -9,10 +9,10 @@
   "von": "1 App-Programmierung › Haushaltsbuch (Konto 2)",
   "ampel": "gelb",
   "fortschritt": 80,
-  "stand": "Prüflauf 50254256485 grün (18 Tests): Name Quedo, neues Symbol, App-Sperre und „Beträge verbergen“. Begründung und Vorstellung geschrieben. Bildschirmfotos laufen. TestFlight wartet nur auf den App-Eintrag bei Apple.",
+  "stand": "App-Eintrag bei Apple da → TestFlight-Upload läuft (Lauf 50296263418). Prüflauf grün (18 Tests). Bildschirmfotos laufen.",
   "stand_datum": "2026-12-18",
   "naechstes": "Prüflauf grün → Bildschirmfotos → BEGRUENDUNG.md je Bildschirm mit Alternativen → VORSTELLUNG.md; TestFlight sofort nach dem App-Eintrag.",
-  "niels_muss": "App-Eintrag „Quedo: Haushaltsbuch“ in App Store Connect anlegen (ca. 3 Minuten, Frage auf der Projektseite).",
+  "niels_muss": "Nichts Dringendes. Vor der Veröffentlichung: Preise bestätigen und Abos anlegen, Markenprüfung Quedo, Anbieter-Angaben (FUER_NIELS_AM_ENDE.md).",
   "aufgaben": [
     {
       "nr": 1,

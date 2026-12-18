@@ -18,8 +18,9 @@
   "SKU: monatsrest. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
  ],
  "prio": 2,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "docs/EINRICHTUNG.md Abschnitt 1d",
  "erstellt": "2026-12-14T22:30:00Z",
- "aktualisiert": "2026-12-18T08:30:00Z"
+ "aktualisiert": "2026-12-18T08:30:00Z",
+ "erledigt": "2026-12-18: App-Eintrag „Quedo: Haushaltsbuch“ bei Apple vorhanden (Lauf Apple einrichten 18.12. 12:33 UTC); TestFlight-Lauf 50296263418 gestartet."
 }
