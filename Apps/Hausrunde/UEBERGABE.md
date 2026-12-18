@@ -47,7 +47,8 @@ Stand 14.12.2026 22:15 Wien. Zweig claude/laufen-leitbild (von claude/project-th
 - Auswertung: Streckenumriss (ohne Kartendienst) + „Als Bild teilen“ mit 200-m-Schutzzone (`Views/ShareCard.swift`, Test `testPrivacyZoneTrimsStartAndEnd`).
 - Neu: STORE.md (8 Sprachen, Datenblatt, Prüfnotiz), BEGRUENDUNG.md (je Bildschirm, Alternativen), VORSTELLUNG.md.
 - TestFlight-Lauf 50254114382 + Foto-Lauf 50254111315 gestartet (auf 5d0734d7); CI 50254301798 auf 62b48843.
-- Offen danach: Live Activity (Sperrbildschirm), Apple Health, iCloud-Abgleich; Fotos nach neuem Stand nochmal (`6-`).
+- Ergebnis: TestFlight 50254114382 (alter Stand) und **50283968528 (Lapio) erfolgreich**; CI 50254301798 grün; Fotos 50259481390 neu in docs/screenshots/.
+- Für Zugang 2 (ab 19.12.): Offen: Live Activity (Sperrbildschirm), Apple Health, iCloud-Abgleich; Fotos nach neuem Stand nochmal (`6-`).
 
 ## Nächste Schritte (Teil 2/3)
 1. Sobald die Frage „Erledigt“ hat (koordination/projektseite/antworten/) oder „Apple einrichten“ den Eintrag meldet:

@@ -12,3 +12,4 @@
 
 - 15.12.2026 (Teil 3): Namensvorschläge (Lapio), Entwürfe v2 leicht (3 Stile), Claude-Blindprüfung → „Reflex“ vorläufig in Style.swift + neues Symbol. Astra-Aufträge liegen (Guthaben leer).
 - 2026-12-18 · Konto 1 · „Durcharbeiten bis TestFlight“ (ENTSCHEIDUNGSWEG) · Name Lapio, Umriss + Teilen-Bild mit Schutzzone, STORE/BEGRUENDUNG/VORSTELLUNG, TestFlight + Fotos gestartet
+- 2026-12-18 · Konto 1 · Fassung Lapio auf TestFlight (50283968528), CI grün, Fotos neu – vorläufiger Abschluss
