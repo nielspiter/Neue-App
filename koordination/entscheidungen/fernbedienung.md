@@ -1,5 +1,9 @@
 # Entscheidungen TV-Fernbedienung
 
+- 2026-12-18 09:30 Wien · Frage: Hell oder dunkel? · Alternativen: (A) fest dunkel (Code-Stand bis 18.12., Rest aus Stil „Stellwerk“), (B) fest hell, (C) nach iPhone-Einstellung · gewählt **C** – Projektstandard Design verlangt hell + echtes Dunkel; die Sperre war ein übersehener Rest, der den hellen Stil versteckt hat · Annahme: nein (Fehlerbehebung) · umgesetzt claude/fernbedienung-leitbild fd40d164.
+- 2026-12-18 09:30 Wien · Frage: Offene Entwurfswahl je Bildschirm (Astra-Runde ausgefallen) · Alternativen je Bildschirm mit Bild in Apps/Schaltpult/BEGRUENDUNG.md (z. B. Pult: Daumenzone/Tastenfeld; Prüfung: Signalreihe/Eine Frage; Bezahlseite: Ein Satz/Beleg) · gewählt: gebauter Platz 1 bleibt (Pult Daumenrad, Tafel Haltesperre, Geräte Zeitleiste, Typenschild „Urteil zuerst“, Prüfstrecke, Schreiben & Wischen, Bezahlseite Vergleich des Kerns) – Begründung je Bildschirm in BEGRUENDUNG.md · Annahme: ja (von Claude entschieden, Empfehlung) · umgesetzt claude/fernbedienung-leitbild.
+- 2026-12-18 09:30 Wien · Frage: TestFlight ohne Bestätigung des App-Eintrags starten? · Alternativen: (A) warten, bis Niels den Eintrag meldet, (B) Lauf sofort starten · gewählt **B** (ENTSCHEIDUNGSWEG Nr. 4: ungefragt hochladen; scheitert es, bleibt nur der Eintrag als Niels-Punkt) · Annahme: ja · Lauf 50254225541.
+
 - 14.12.2026 19:00 Inhaber: App wird gebaut wie alle anderen (Auftrag „die letzten 23 Apps“).
 - 14.12.2026 19:00 Steuerung: Apple 4.3: klare Nische und eigener Nutzen nötig.
 - 14.12.2026 20:10 Annahme (Chat): Leitbild „Smart Fernbedienung Universal“ (US-Führer laut Rangliste, DE 5.600 Bew.), Abgleich „TV Remote - Universal Control“.

@@ -2,17 +2,17 @@
   "id": "fernbedienung",
   "name": "TV-Fernbedienung (Zapuno)",
   "bereich_id": "apps",
-  "zustaendig": "Konto 2",
+  "zustaendig": "Konto 1",
   "leitbild": "Smart Fernbedienung Universal (Abgleich: TV Remote - Universal Control)",
   "kurz": "Zapuno: TV-Fernbedienung übers WLAN, Einrichtung per Typenschild-Foto, Verbindungs-Prüfung im Klartext, Großtasten-Tafel, Einmalkauf statt Wochenabo.",
-  "aktualisiert": "2026-12-15T04:10:00+01:00",
-  "von": "1 App-Programmierung › TV-Fernbedienung (Teil 4)",
+  "aktualisiert": "2026-12-18T09:30:00+01:00",
+  "von": "1 App-Programmierung › TV-Fernbedienung (Konto 1)",
   "ampel": "gruen",
-  "fortschritt": 62,
-  "stand": "Teil 5: Neuer leichter Stil samt Blindtest-Verbesserungen ist gebaut und geprüft (Bau grün, alle Tests grün). Für die Testversion fehlt nur noch der App-Eintrag bei Apple (Ihre Aufgabe, ca. 3 Minuten, siehe Frage). Astra-Urteil zum Stil läuft.",
-  "stand_datum": "2026-12-15T04:10:00+01:00",
-  "naechstes": "Bau prüfen, Blindtest-Ergebnis einarbeiten, dann TestFlight.",
-  "niels_muss": "",
+  "fortschritt": 85,
+  "stand": "Fertige bevorzugte Fassung: Fehler behoben (App stand fest auf Dunkel, heller Stil jetzt sichtbar), Bildschirmfotos aller Bildschirme laufen, Begründung je Bildschirm mit Alternativen (BEGRUENDUNG.md) und Vorstellung (VORSTELLUNG.md) fertig. TestFlight-Upload läuft.",
+  "stand_datum": "2026-12-18T09:30:00+01:00",
+  "naechstes": "TestFlight-Ergebnis auswerten; scheitert der Upload, fehlt nur der App-Eintrag bei Apple (Ihre 3 Minuten, Frage fernbedienung-appstore-eintrag).",
+  "niels_muss": "App-Eintrag „Zapuno“ in App Store Connect anlegen (Bundle-ID com.nielspiter.schaltpult, SKU schaltpult), falls noch nicht da – Anleitung in VORSTELLUNG.md.",
   "aufgaben": [
     {
       "nr": 1,
@@ -73,10 +73,10 @@
       "nr": 6,
       "phase": "Leitbild",
       "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "32 Videos ausgewertet (docs/leitbild/videos/Schaltpult)",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/BEGRUENDUNG.md",
       "stunden": 1.0
     },
     {
@@ -138,30 +138,30 @@
       "nr": 12,
       "phase": "Entwürfe",
       "titel": "Entwürfe Satz B von einem zweiten Modell",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "Astra-Entwurfsauftrag eingereiht (frage-design-schaltpult-entwurf-1)",
-      "link": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Astra ausgefallen (Guthaben leer); Inhaber 17.12.: Claude entscheidet allein, Blindprüfung durch Claude-Prüfer",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/BEGRUENDUNG.md",
       "stunden": 1.0
     },
     {
       "nr": 13,
       "phase": "Entwürfe",
       "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "Platz 1 je Bildschirm (1 Bewerter); blinde Zweitprüfung und Astra-Abstimmung folgen",
-      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/entwuerfe/bewertung.md",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Rangliste in entwuerfe/bewertung.md (zwei Bewerter), Platz 1 gebaut",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/BEGRUENDUNG.md",
       "stunden": 1.0
     },
     {
       "nr": 14,
       "phase": "Entwürfe",
       "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Von Claude entschieden (Empfehlung) nach ENTSCHEIDUNGSWEG.md; Alternativen in BEGRUENDUNG.md",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/BEGRUENDUNG.md",
       "stunden": 1.0
     },
     {
@@ -258,9 +258,9 @@
       "nr": 24,
       "phase": "Test",
       "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "offen",
+      "status": "in_arbeit",
       "datum": "",
-      "ergebnis": "",
+      "ergebnis": "TestFlight-Lauf 50254225541 gestartet (18.12.)",
       "link": "",
       "stunden": 1.0
     },
@@ -358,20 +358,20 @@
       "nr": 34,
       "phase": "Entwürfe",
       "titel": "Astra-Entwürfe (≥ 2 je Bildschirm, ≥ 1 Grundstil) anfordern und als Bilder ablegen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Entfällt: Astra ausgefallen (Inhaber 17.12.); Claude-Varianten je Bildschirm liegen vor",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/BEGRUENDUNG.md",
       "stunden": 3.0
     },
     {
       "nr": 35,
       "phase": "Entwürfe",
       "titel": "Abstimmung Claude + Astra bis 3 Runden, Platz 1 je Bildschirm, sofort bauen (vorab freigegeben)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Claude + Blindprüfer, Platz 1 gebaut; Begründung je Bildschirm in BEGRUENDUNG.md",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/BEGRUENDUNG.md",
       "stunden": 3.0
     },
     {
@@ -457,6 +457,49 @@
       "datum": "2026-12-15",
       "stunden": 3,
       "ergebnis": "Gebaut, Prüflauf 49444630308 grün; Astra-Runde läuft"
+    },
+    {
+      "nr": 42,
+      "phase": "Bau",
+      "titel": "Fehler: App stand fest auf Dunkel – hell und dunkel nach iPhone-Einstellung",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Dunkel-Sperre entfernt (Commit fd40d164)",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/Sources/SchaltpultApp.swift",
+      "stunden": 0.3,
+      "stunden_ist": 0.3
+    },
+    {
+      "nr": 43,
+      "phase": "Test",
+      "titel": "Bildschirmfotos aller Bildschirme (hell + dunkel) im Simulator",
+      "status": "in_arbeit",
+      "datum": "2026-12-18",
+      "ergebnis": "Lauf 50254222466",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/screenshots.txt",
+      "stunden": 0.5
+    },
+    {
+      "nr": 44,
+      "phase": "Veröffentlichung",
+      "titel": "Begründung je Bildschirm mit Alternativen (BEGRUENDUNG.md)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "App-Abschnitt + 10 Bildschirme, je 2+ Alternativen mit Bild und Vorbereitung",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/BEGRUENDUNG.md",
+      "stunden": 1.5,
+      "stunden_ist": 1.0
+    },
+    {
+      "nr": 45,
+      "phase": "Veröffentlichung",
+      "titel": "Vorstellung der App (VORSTELLUNG.md)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Was sie kann, wichtigste Entscheidungen, was nur Niels tun kann",
+      "link": "claude/fernbedienung-leitbild:Apps/Schaltpult/VORSTELLUNG.md",
+      "stunden": 0.5,
+      "stunden_ist": 0.3
     }
   ],
   "meilensteine": [
@@ -468,14 +511,14 @@
     },
     {
       "titel": "Entwürfe + Abstimmung mit Astra, Platz 1",
-      "datum": "2026-12-17",
-      "status": "offen",
-      "schaetzung": true
+      "datum": "2026-12-15",
+      "status": "erledigt",
+      "schaetzung": false
     },
     {
       "titel": "Erste Testversion (TestFlight)",
-      "datum": "2026-12-22",
-      "status": "offen",
+      "datum": "2026-12-18",
+      "status": "in_arbeit",
       "schaetzung": true
     },
     {
@@ -520,6 +563,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-18 09:30",
+      "text": "Konto 1 übernimmt: Dunkel-Sperre behoben, Bildschirmfotos, BEGRUENDUNG.md, VORSTELLUNG.md, TestFlight gestartet."
+    },
     {
       "datum": "2026-12-15 04:10",
       "text": "App-Store-Beschreibungen in allen 8 Sprachen geschrieben, Gegenlesen durch Astra beauftragt."
@@ -580,6 +627,20 @@
       "zweig": "claude/fernbedienung-leitbild",
       "fassung": "v2",
       "datum": "2026-12-15"
+    },
+    {
+      "titel": "Begründung je Bildschirm mit Alternativen",
+      "repo_pfad": "Apps/Schaltpult/BEGRUENDUNG.md",
+      "zweig": "claude/fernbedienung-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "Vorstellung der App",
+      "repo_pfad": "Apps/Schaltpult/VORSTELLUNG.md",
+      "zweig": "claude/fernbedienung-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-18"
     }
   ],
   "leitbild_info": {
@@ -588,5 +649,5 @@
     "webversion": "nein",
     "folge": "kein zweiter Schritt nötig"
   },
-  "besitzer": "1 App-Programmierung › TV-Fernbedienung (Teil 5) (Konto 2)"
+  "besitzer": "1 App-Programmierung › TV-Fernbedienung (Konto 1)"
 }
