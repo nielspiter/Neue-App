@@ -43,3 +43,4 @@ Format: Zeit (Wien) · Konto · Anweisung wörtlich · Ergebnis
 - 2026-12-16 ca. 18:30 Wien · Konto 1 · Startseite mit großem Raumbild, Stil-Auswahl als Bildkacheln im 2er-Raster (gezeichneter Raum je Stil, Haken-Marke); nicht gebaut (Bau-Limit), nächster Lauf morgen mit Fotos.
 - 2026-12-17 ca. 00:35 Wien · Konto 1 · Bau + Bildschirmfotos der Änderungen vom 16.12. (Raumbild Start, Stil-Kacheln, feine Hauptkarte, Farbkreise) gestartet; danach Blindtest 4.
 - 2026-12-17 ca. 01:30 Wien · Konto 1 · Blindtest 4: weiter nein (Familien-Gerüst aus dem Kern, Dichte). Umgesetzt: zweiter Kamera-Knopf auf Start nur noch ohne Räume, Stil-Kacheln randlos, Ergebnisbild 260 pt; Verlauf aller Blindtests in entwuerfe/abstimmung.md.
+- 2026-12-18 ca. 08:35 Wien · Konto 1 · Bildschirmfotos der Änderungen nach Blindtest 4 gestartet (erster Lauf des Tages); danach Blindtest 5.
