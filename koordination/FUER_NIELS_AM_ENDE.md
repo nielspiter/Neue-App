@@ -175,7 +175,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail des Anbieters eintragen (Platzhalter in `docs/zeilenweise/privacy.html`, `support.html`).
 
 ## medizinwissen (TintaTempo, Ordner Apps/MedizinWissen)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert den TestFlight-Upload):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „TintaTempo: Lernkarten“ (falls vergeben „TintaTempo – Medizin lernen“), Primärsprache Deutsch, Bundle-ID `com.nielspiter.medizinwissen`, SKU `medizinwissen` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- ~~App-Eintrag anlegen~~ erledigt: Testversion am 18.12. hochgeladen (Lauf 50271662920). Hinweis: Apple verlangt ab April 2027 Bau mit dem iOS-27-Werkzeug (betrifft alle Apps, Bau-Umgebung bis dahin anheben).
 - **Abos anlegen** – Empfehlung (gilt als Annahme): `medizinwissen.premium.yearly` 39,99 €/Jahr mit 7 Tagen gratis, `medizinwissen.premium.monthly` 6,99 €/Monat. Gratis bleibt: Lernen mit allen Karten + 3 Fotos/Monat.
 - **Rechtliche Abgrenzung Medizinprodukt:** gebaut als reine Lernhilfe (keine Diagnose, keine Behandlungsempfehlung, Hinweise in App/Store, Warnung „keine Patientendaten“). Empfehlung: vor der Einreichung kurz von einer Medizinrechts-Stelle bestätigen lassen (ca. 1 Std.).
 - **Markenprüfung „TintaTempo“** (DPMA/EUIPO/USPTO Kl. 9/41/42, Nähe zu „Tempo“), Domains – Empfehlung: vor der Einreichung prüfen; Prüfungsnamen (Physikum, USMLE, MIR, LEK) nur als Suchwörter.
