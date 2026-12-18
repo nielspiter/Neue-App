@@ -5,14 +5,14 @@
  "zustaendig": "Konto 1",
  "leitbild": "OurFamilyWizard (Co-Parenting-Führer US); Abgleich TalkingParents, 2houses, Elterntakt (DE)",
  "kurz": "Alternio: Betreuungsplan, Übergaben, Ausgaben mit Ausgleich, Kinder-Infos nur auf dem iPhone; Foto von Elternbrief/Beleg wird Termin/Ausgabe.",
- "aktualisiert": "2026-12-18 12:30 Wien",
+ "aktualisiert": "2026-12-18 14:55 Wien",
  "von": "1 App-Programmierung › Getrennte Eltern (Konto 1)",
  "ampel": "gelb",
- "fortschritt": 85,
- "stand": "Bevorzugte Fassung fertig: Design v2 „Leicht Duo“ (Blindprüfung 82/100), Symbol „Pendel“, Sommerferien 2027, Datenschutzseite, 37 Übersetzungsfehler behoben, BEGRUENDUNG.md + VORSTELLUNG.md. Prüflauf 50255185932 wartet seit 08:17 in der Mac-Warteschlange. TestFlight braucht den App-Eintrag bei Apple (Niels).",
+ "fortschritt": 90,
+ "stand": "Prüflauf 50255185932 grün (Bau + Tests) mit Design v2. App-Eintrag bei Apple vorhanden; TestFlight-Upload 50308580220 läuft. BEGRUENDUNG.md + VORSTELLUNG.md fertig.",
  "stand_datum": "2026-12-18",
  "naechstes": "Prüflauf grün → Bildschirmfotos → TestFlight-Upload (sobald App-Eintrag da) → Vorstellung.",
- "niels_muss": "App-Eintrag „Alternio“ in App Store Connect anlegen (3 Minuten, Anleitung in Frage eltern-appstore-eintrag und FUER_NIELS_AM_ENDE.md)",
+ "niels_muss": "nichts Dringendes (App-Eintrag erledigt); vor Einreichung: Abos, Markenprüfung, Ferien-Abgleich, Kontaktdaten (FUER_NIELS_AM_ENDE.md)",
  "aufgaben": [
   {
    "nr": 1,
@@ -217,17 +217,17 @@
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
    "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "CI 49386925946 grün: Bau + 25 Tests bestanden",
+   "datum": "2026-12-18",
+   "ergebnis": "CI 50255185932 grün (Design v2)",
    "link": "https://github.com/nielspiter/Neue-App/actions/runs/49386925946"
   },
   {
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "wartet auf App-Eintrag bei Apple (Frage eltern-appstore-eintrag); Bundle com.nielspiter.alternio",
+   "status": "in Arbeit",
+   "datum": "2026-12-18",
+   "ergebnis": "App-Eintrag da; Upload-Lauf 50308580220",
    "link": ""
   },
   {
