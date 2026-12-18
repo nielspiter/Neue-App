@@ -5,14 +5,14 @@
  "zustaendig": "Konto 1",
  "leitbild": "ChatGPT (OpenAI): ca. 2,8–3,4 Mrd. $ App-Umsatz 2025, 4,8 ★ (ca. 10 Mio. Bewertungen weltweit)",
  "kurz": "KI-Helfer für Menschen ab 60: Frage sprechen oder Foto zeigen, kurze große vorgelesene Antwort, Betrugs-Check für verdächtige Nachrichten. Ohne Konto.",
- "aktualisiert": "2026-12-18T09:55",
+ "aktualisiert": "2026-12-18T11:20",
  "von": "1 App-Programmierung › KI-Chat (Konto 1)",
  "ampel": "gelb",
- "fortschritt": 85,
- "stand": "Name Klarilo festgelegt, Design „Smaragd leicht“ fertig (Alternativen Orchidee/Pflaume umschaltbar). Begründung je Bildschirm und Vorstellung geschrieben. Prüflauf mit Bildschirmfotos und Upload zur Testversion (TestFlight) laufen.",
+ "fortschritt": 90,
+ "stand": "App fertig zur Testversion: Prüflauf grün (Bau + Tests), Archiv für TestFlight gebaut. Upload scheitert nur, weil der App-Eintrag „Klarilo“ in App Store Connect noch fehlt (3 Minuten, Anleitung in FUER_NIELS_AM_ENDE.md). Begründung je Bildschirm und Vorstellung fertig.",
  "stand_datum": "2026-12-18",
- "naechstes": "Ergebnis Prüflauf und TestFlight-Upload prüfen; fehlt der App-Eintrag bei Apple, steht das in FUER_NIELS_AM_ENDE.md.",
- "niels_muss": "Nur am Ende (gebündelt): App-Eintrag in App Store Connect anlegen, falls der Upload scheitert; Markenprüfung, Preise, Einreichen.",
+ "naechstes": "Sobald der App-Eintrag angelegt ist: TestFlight erneut starten (Aktion „TestFlight“, App Nachgefragt, Zweig claude/kichat-leitbild).",
+ "niels_muss": "App „Klarilo“ in App Store Connect anlegen (Bundle-ID com.nielspiter.nachgefragt, SKU nachgefragt) – Anleitung in koordination/FUER_NIELS_AM_ENDE.md, Abschnitt kichat.",
  "aufgaben": [
   {
    "nr": 1,
@@ -234,9 +234,9 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "in Arbeit",
+   "status": "wartet",
    "datum": "2026-12-18",
-   "ergebnis": "Upload angestoßen (Lauf 50254475336)",
+   "ergebnis": "Archiv gebaut (Lauf 50254475336); Upload braucht App-Eintrag in App Store Connect (Niels)",
    "link": ""
   },
   {
