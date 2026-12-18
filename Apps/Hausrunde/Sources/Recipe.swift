@@ -40,7 +40,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Hausrunde",
+        displayName: "Lapio",
         theme: theme,
         // Keine Foto-Auswertungen: Aufzeichnen ist immer gratis.
         freeScans: 0,

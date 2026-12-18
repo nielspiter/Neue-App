@@ -29,7 +29,7 @@ targets:
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: Hausrunde
+        CFBundleDisplayName: Lapio
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
@@ -38,7 +38,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         # Standort nur während einer Aufzeichnung (auch bei gesperrtem Bildschirm). Texte je Sprache in Resources/<sprache>.lproj/InfoPlist.strings.
         UIBackgroundModes: [location]
-        NSLocationWhenInUseUsageDescription: "Hausrunde zeichnet deine Strecke nur während eines Laufs oder einer Fahrt auf. Die Punkte werden nur auf diesem iPhone gespeichert."
+        NSLocationWhenInUseUsageDescription: "Lapio zeichnet deine Strecke nur während eines Laufs oder einer Fahrt auf. Die Punkte werden nur auf diesem iPhone gespeichert."
         # Schrift Jost (moderne Grotesk, OFL, Lizenz in Resources/Fonts), Grundstil leicht und modern (SOLL 22:55). Feste Schnitte aus den variablen Google-Fonts-Dateien.
         UIAppFonts:
           - Jost-Light.ttf

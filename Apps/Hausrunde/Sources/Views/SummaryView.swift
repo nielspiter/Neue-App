@@ -18,6 +18,7 @@ struct SummaryView: View {
     @Query(sort: \HomeRoute.created) private var routes: [HomeRoute]
     @State private var savedNote: String?
     @State private var confirmDelete = false
+    @State private var shareURL: URL?
 
     private var sport: Sport {
         switch mode {
@@ -72,6 +73,7 @@ struct SummaryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     header(target)
+                    routeShape
                     if let target {
                         if core.purchases.hasAccess || DemoData.requested {
                             splitTable(target)
@@ -88,6 +90,7 @@ struct SummaryView: View {
                 .padding(16)
             }
             .hrScreen()
+            .task { makeShareImage() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     if case .saved = mode { Button(T("common.done")) { onDone() } }
@@ -174,6 +177,36 @@ struct SummaryView: View {
         .buttonStyle(.plain)
     }
 
+    /// Streckenumriss ohne Kartenkacheln: Nichts wird für die Anzeige an einen Kartendienst geschickt.
+    @ViewBuilder private var routeShape: some View {
+        if points.count > 2 {
+            RouteGlyph(points: points, lineWidth: 3.5)
+                .frame(height: 150)
+                .padding(12)
+                .background(S.card)
+                .hrCardEdge()
+                .accessibilityLabel(T("sum.shape.a11y"))
+        }
+    }
+
+    @MainActor private func makeShareImage() {
+        guard shareURL == nil, points.count > 2 else { return }
+        let t = target
+        let card = ShareCard(title: t?.name ?? sport.title, date: start, points: points, moving: moving, distance: distance,
+                             sport: sport, gap: (core.purchases.hasAccess || DemoData.requested) ? t.map { moving - $0.bestTime } : nil)
+        shareURL = card.fileURL()
+    }
+
+    @ViewBuilder private var shareImageButton: some View {
+        if let shareURL {
+            VStack(alignment: .leading, spacing: 4) {
+                ShareLink(item: shareURL) { Label(T("share.image"), systemImage: "photo") }
+                    .buttonStyle(OutlineButtonStyle())
+                Text(T("share.zone")).font(S.text(13)).foregroundStyle(S.sub)
+            }
+        }
+    }
+
     private var elevation: some View {
         let profile = RouteBook.elevationProfile(points)
         return Group {
@@ -200,6 +233,7 @@ struct SummaryView: View {
                 onDone()
             } label: { Text(T("sum.save")) }
             .buttonStyle(StartButtonStyle())
+            shareImageButton
             Button(role: .destructive) { onDone() } label: { Text(T("rec.discard")) }
                 .buttonStyle(OutlineButtonStyle())
         }
@@ -208,6 +242,7 @@ struct SummaryView: View {
     @ViewBuilder private var savedActions: some View {
         if case .saved(let a) = mode {
             VStack(spacing: 10) {
+                shareImageButton
                 if let url = Export.gpx(a) {
                     ShareLink(item: url) { Label(T("sum.gpx"), systemImage: "square.and.arrow.up") }
                         .buttonStyle(OutlineButtonStyle())

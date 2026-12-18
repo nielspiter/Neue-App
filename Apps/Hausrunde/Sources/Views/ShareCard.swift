@@ -1,0 +1,71 @@
+import SwiftUI
+import UIKit
+
+/// Schutzzone um die Wohnung: Beim Teilen als Bild werden die ersten und letzten Meter der Strecke weggelassen,
+/// damit niemand aus dem Bild ablesen kann, wo die Runde beginnt (meist vor der Haustür).
+enum PrivacyZone {
+    static let meters: Double = 200
+
+    static func trim(_ pts: [GeoPoint], meters: Double = PrivacyZone.meters) -> [GeoPoint] {
+        guard pts.count > 2 else { return [] }
+        var head = 0, run = 0.0
+        while head < pts.count - 1, run < meters { run += pts[head].distance(to: pts[head + 1]); head += 1 }
+        var tail = pts.count - 1; run = 0
+        while tail > head, run < meters { run += pts[tail].distance(to: pts[tail - 1]); tail -= 1 }
+        guard tail - head >= 1 else { return [] }
+        return Array(pts[head...tail])
+    }
+}
+
+/// Bild zum Teilen: Streckenumriss (mit Schutzzone, ohne Karte, ohne Ort), Zeit, Strecke, Tempo.
+/// Wird nur auf dem iPhone gezeichnet; geteilt wird nur, was der Nutzer selbst weitergibt.
+struct ShareCard: View {
+    let title: String
+    let date: Date
+    let points: [GeoPoint]
+    let moving: TimeInterval
+    let distance: Double
+    let sport: Sport
+    let gap: TimeInterval?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("\(title) · \(date.formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)))")
+                .font(S.text(17, weight: .semibold)).foregroundStyle(Color(white: 0.42))
+            RouteGlyph(points: PrivacyZone.trim(points), lineWidth: 5, color: Color(white: 0.07), showsStart: false)
+                .frame(height: 300)
+            HStack(alignment: .firstTextBaseline, spacing: 14) {
+                Text(RouteMath.durationText(moving)).font(.custom("Jost-Light", size: 76)).monospacedDigit()
+                if let gap {
+                    Text(Units.gap(gap)).font(.custom("Jost-Medium", size: 30)).monospacedDigit()
+                        .foregroundStyle(gap > 0 ? Color(red: 0.90, green: 0.28, blue: 0.30) : Color(red: 0.06, green: 0.50, blue: 0.39))
+                }
+            }
+            .foregroundStyle(Color(white: 0.07))
+            HStack(spacing: 16) {
+                Text("\(Units.distance(distance)) \(Units.distanceUnit)")
+                Text(sport.showsSpeed ? "\(Units.speed(seconds: moving, meters: distance)) \(Units.speedUnit)"
+                                      : "\(Units.pace(seconds: moving, meters: distance)) \(Units.paceUnit)")
+            }
+            .font(S.text(19, weight: .medium)).foregroundStyle(Color(white: 0.07))
+            HStack(spacing: 8) {
+                Circle().fill(S.flag).overlay(Circle().strokeBorder(Color(white: 0.07), lineWidth: 2)).frame(width: 14, height: 14)
+                Text(T("share.mark")).font(S.text(14, weight: .medium)).foregroundStyle(Color(white: 0.42))
+            }
+        }
+        .padding(32)
+        .frame(width: 540)
+        .background(Color.white)
+        .environment(\.colorScheme, .light)
+    }
+
+    /// Zeichnet das Bild und legt es als PNG in den temporären Ordner (zum Teilen).
+    @MainActor func fileURL() -> URL? {
+        let renderer = ImageRenderer(content: self)
+        renderer.scale = 2
+        guard let image = renderer.uiImage, let data = image.pngData() else { return nil }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Lapio-\(Int(date.timeIntervalSince1970)).png")
+        do { try data.write(to: url, options: .atomic) } catch { return nil }
+        return url
+    }
+}

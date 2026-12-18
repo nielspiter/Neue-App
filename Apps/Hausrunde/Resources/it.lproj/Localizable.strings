@@ -155,3 +155,7 @@
 "plan.s4.d" = "Lungo il percorso vedi se sei davanti.";
 "plan.private" = "Nessun account. Le uscite si salvano solo su questo iPhone.";
 "plan.go" = "Andiamo";
+"share.image" = "Condividi come immagine";
+"share.zone" = "Senza mappa e senza i primi e ultimi 200 m: così non si vede dove abiti.";
+"share.mark" = "Lapio · confrontato solo con me stesso";
+"sum.shape.a11y" = "Profilo del percorso";

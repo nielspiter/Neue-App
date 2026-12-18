@@ -155,3 +155,7 @@
 "plan.s4.d" = "En route, vous voyez si vous êtes devant.";
 "plan.private" = "Aucun compte requis. Les sorties sont enregistrées seulement sur cet iPhone.";
 "plan.go" = "C’est parti";
+"share.image" = "Partager en image";
+"share.zone" = "Sans carte et sans les 200 premiers et derniers mètres – votre domicile reste caché.";
+"share.mark" = "Lapio · comparé seulement à moi-même";
+"sum.shape.a11y" = "Tracé du parcours";

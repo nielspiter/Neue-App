@@ -155,3 +155,7 @@
 "plan.s4.d" = "Unterwegs siehst du, ob du vorn liegst.";
 "plan.private" = "Kein Konto nötig. Die Einheiten werden nur auf diesem iPhone gespeichert.";
 "plan.go" = "Los geht’s";
+"share.image" = "Als Bild teilen";
+"share.zone" = "Ohne Karte und ohne die ersten und letzten 200 m – so bleibt verborgen, wo du wohnst.";
+"share.mark" = "Lapio · nur mit mir selbst verglichen";
+"sum.shape.a11y" = "Umriss der Strecke";

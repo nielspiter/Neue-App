@@ -155,3 +155,7 @@
 "plan.s4.d" = "Po drodze widzisz, czy prowadzisz.";
 "plan.private" = "Konto nie jest potrzebne. Treningi zapisują się tylko na tym iPhonie.";
 "plan.go" = "Ruszamy";
+"share.image" = "Udostępnij jako obraz";
+"share.zone" = "Bez mapy i bez pierwszych i ostatnich 200 m – nie widać, gdzie mieszkasz.";
+"share.mark" = "Lapio · porównuję tylko z sobą";
+"sum.shape.a11y" = "Kształt trasy";

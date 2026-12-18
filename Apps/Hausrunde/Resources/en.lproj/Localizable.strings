@@ -155,3 +155,7 @@
 "plan.s4.d" = "On the way you see whether you are ahead.";
 "plan.private" = "No account needed. Workouts are saved only on this iPhone.";
 "plan.go" = "Let’s go";
+"share.image" = "Share as image";
+"share.zone" = "No map, and without the first and last 200 m – so where you live stays hidden.";
+"share.mark" = "Lapio · only compared with myself";
+"sum.shape.a11y" = "Route outline";

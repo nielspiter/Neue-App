@@ -155,3 +155,7 @@
 "plan.s4.d" = "No caminho você vê se está à frente.";
 "plan.private" = "Não precisa de conta. Os treinos são salvos só neste iPhone.";
 "plan.go" = "Vamos lá";
+"share.image" = "Compartilhar como imagem";
+"share.zone" = "Sem mapa e sem os primeiros e últimos 200 m – assim ninguém vê onde você mora.";
+"share.mark" = "Lapio · comparado só comigo";
+"sum.shape.a11y" = "Contorno do percurso";

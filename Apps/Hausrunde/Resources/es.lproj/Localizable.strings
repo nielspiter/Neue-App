@@ -155,3 +155,7 @@
 "plan.s4.d" = "Por el camino ves si vas por delante.";
 "plan.private" = "No necesitas cuenta. Las salidas se guardan solo en este iPhone.";
 "plan.go" = "Vamos";
+"share.image" = "Compartir como imagen";
+"share.zone" = "Sin mapa y sin los primeros y últimos 200 m: así no se ve dónde vives.";
+"share.mark" = "Lapio · solo comparado conmigo";
+"sum.shape.a11y" = "Silueta del recorrido";

@@ -53,4 +53,13 @@ final class RouteMathTests: XCTestCase {
         XCTAssertEqual(band.total, 23.6, accuracy: 0.01)
         XCTAssertEqual(band.thickness[2], 1)
     }
+
+    /// Schutzzone: Beim Teilen fehlen je 200 m am Anfang und Ende; zu kurze Strecken werden gar nicht gezeigt.
+    func testPrivacyZoneTrimsStartAndEnd() {
+        let pts = line(meters: 2000)
+        let trimmed = PrivacyZone.trim(pts)
+        XCTAssertEqual(RouteMath.length(trimmed), 1600, accuracy: 25)
+        XCTAssertGreaterThanOrEqual(pts[0].distance(to: trimmed[0]), 195)
+        XCTAssertTrue(PrivacyZone.trim(line(meters: 350)).isEmpty)
+    }
 }

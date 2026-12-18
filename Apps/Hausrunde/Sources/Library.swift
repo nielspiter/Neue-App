@@ -98,7 +98,7 @@ enum Export {
         let iso = ISO8601DateFormatter()
         var s = """
         <?xml version="1.0" encoding="UTF-8"?>
-        <gpx version="1.1" creator="Hausrunde" xmlns="http://www.topografix.com/GPX/1/1">
+        <gpx version="1.1" creator="Lapio" xmlns="http://www.topografix.com/GPX/1/1">
         <trk><name>\(a.sport.rawValue) \(iso.string(from: a.start))</name><trkseg>
 
         """
