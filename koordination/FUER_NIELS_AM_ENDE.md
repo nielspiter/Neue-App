@@ -107,3 +107,9 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Multicast-Berechtigung** bei Apple beantragen (kostenlos, Formular) – Suche wird schneller; ohne geht es auch.
 - **Markenprüfung „Zapuno“** (DPMA/EUIPO/USPTO Kl. 9), Domains; Datenschutz-/Hilfeseite mit Name, Anschrift, E-Mail des Anbieters.
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Begründung je Bildschirm: Apps/Schaltpult/BEGRUENDUNG.md, Vorstellung: Apps/Schaltpult/VORSTELLUNG.md (Zweig claude/fernbedienung-leitbild).
+## laufen (Lapio, Ordner Hausrunde)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., nur falls der TestFlight-Upload daran scheitert):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Lapio – Lauf & Rad privat“ (falls vergeben „Lapio: Lauf & Rad“), Sprache Deutsch, Bundle-ID `com.nielspiter.hausrunde` (schon bei Apple angelegt), SKU `hausrunde` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `hausrunde.premium.yearly` 24,99 €/Jahr mit 7 Tagen gratis, `hausrunde.premium.monthly` 3,99 €/Monat.
+- **Markenprüfung „Lapio“** (DPMA/EUIPO/USPTO Kl. 9/42), Domains – Websuche 18.12. ohne App gleichen Namens; bis dahin wird mit Lapio gebaut.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/hausrunde/privacy.html`, `support.html`).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung der Store-Texte (`Apps/Hausrunde/STORE.md`) PL/NL/PT empfohlen.

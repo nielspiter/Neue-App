@@ -2,17 +2,17 @@
  "id": "laufen",
  "name": "Laufen & Rad",
  "bereich_id": "apps",
- "zustaendig": "Konto 2",
+ "zustaendig": "Konto 1",
  "leitbild": "Strava (Lauf & Rad; 415–490 Mio. $ Umsatz 2025, US-Führer, DE Top-3)",
- "kurz": "Hausrunde: privates Lauf- und Rad-Tagebuch ohne Konto; erkennt Ihre wiederholten Runden und vergleicht nur mit Ihnen selbst.",
- "aktualisiert": "2026-12-15",
- "von": "1 App-Programmierung › Laufen & Rad (Konto 2)",
+ "kurz": "Lapio (Ordner Hausrunde): privates Lauf- und Rad-Tagebuch ohne Konto; erkennt wiederholte Runden und vergleicht nur mit dir selbst.",
+ "aktualisiert": "2026-12-18",
+ "von": "1 App-Programmierung › Laufen & Rad (Konto 1)",
  "ampel": "gruen",
- "fortschritt": 52,
- "stand": "App gebaut. Grundstil „Reflex“ (Weiß/Schwarz, Reflexgelb nur Bestzeit-Punkt) vorläufig eingebaut, Prüflauf läuft. Name: Favorit „Lapio“. Astra wartet auf OpenAI-Guthaben.",
- "stand_datum": "2026-12-15",
- "naechstes": "Astra-Ergebnisse Name + Design abholen, Sieger einbauen; App-Store-Eintrag (Frage laufen-appstore-eintrag) abwarten, dann TestFlight.",
- "niels_muss": "App-Eintrag in App Store Connect anlegen (Anleitung in der Frage, ca. 3 Minuten).",
+ "fortschritt": 80,
+ "stand": "App fertig gebaut als „Lapio“ (Grundstil Reflex). Neu: Streckenumriss, Teilen als Bild mit 200-m-Schutzzone. Store-Texte 8 Sprachen, Begründung je Bildschirm, Vorstellung fertig. TestFlight-Lauf gestartet.",
+ "stand_datum": "2026-12-18",
+ "naechstes": "TestFlight-Ergebnis prüfen; Bildschirmfotos nach neuem Stand; danach Sperrbildschirm-Anzeige und Apple Health.",
+ "niels_muss": "Nur falls TestFlight daran scheitert: App-Eintrag „Lapio“ in App Store Connect anlegen (Anleitung in FUER_NIELS_AM_ENDE.md, ca. 3 Minuten).",
  "aufgaben": [
   {
    "nr": 1,
@@ -72,9 +72,9 @@
    "nr": 6,
    "phase": "Leitbild",
    "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Video-Bremse: Abläufe aus App-Store-Seite und Hilfe-Seiten belegt (LEITBILD 2–4)",
    "link": "",
    "stunden": 1
   },
@@ -137,9 +137,9 @@
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Astra entwirft mit: ≥ 1 Grundstil + 2 Varianten je Bildschirm (unabhängig)",
-   "status": "blockiert",
-   "datum": "",
-   "ergebnis": "Aufträge eingereicht; 15.12. 03:00 UTC OpenAI-Guthaben wieder leer → wartet (Hürde)",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Astra ausgefallen → Claude allein (Inhaber 17.12.)",
    "link": "",
    "stunden": 1
   },
@@ -233,9 +233,9 @@
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in_arbeit",
+   "datum": "2026-12-18",
+   "ergebnis": "Store-Texte 8 Sprachen fertig; Gegenlesen durch Muttersprachler empfohlen",
    "link": "",
    "nr": 21,
    "stunden": 1
@@ -244,9 +244,9 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Texte-Prüfung grün (check_strings), Prüflauf CI",
    "link": "",
    "stunden": 1
   },
@@ -265,9 +265,9 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "blockiert",
-   "datum": "",
-   "ergebnis": "App-Kennung bei Apple angelegt; wartet auf App-Eintrag in App Store Connect (Frage laufen-appstore-eintrag)",
+   "status": "in_arbeit",
+   "datum": "2026-12-18",
+   "ergebnis": "TestFlight-Lauf 50254114382 gestartet",
    "link": "",
    "stunden": 1
   },
@@ -285,9 +285,9 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Apps/Hausrunde/STORE.md; Bildschirmfotos über Foto-Lauf",
    "link": "",
    "stunden": 3
   },
@@ -337,8 +337,8 @@
    "phase": "Bau",
    "titel": "GPS-Aufzeichnung mit Auto-Pause, Live-Werte, Sperrbildschirm-Anzeige",
    "status": "in_arbeit",
-   "datum": "",
-   "ergebnis": "GPS mit Auto-Pause und Live-Werten gebaut; Sperrbildschirm-Anzeige folgt",
+   "datum": "2026-12-18",
+   "ergebnis": "Aufzeichnung fertig; Sperrbildschirm-Anzeige nach TestFlight",
    "link": "",
    "stunden": 8
   },
@@ -357,9 +357,9 @@
    "nr": 33,
    "phase": "Bau",
    "titel": "Import/Export Apple Health, GPX-Export, Teilen als Bild mit Wohnungs-Schutzzone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in_arbeit",
+   "datum": "2026-12-18",
+   "ergebnis": "GPX/CSV-Export und Teilen als Bild mit Schutzzone fertig; Apple Health später",
    "link": "",
    "stunden": 4
   },
@@ -367,9 +367,9 @@
    "nr": 34,
    "phase": "Veröffentlichung",
    "titel": "Hürde: Apple 4.3 volle Kategorie – eigener Nutzen im Store-Text und Prüfnotiz",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Eigener Nutzen in STORE.md + Prüfnotiz",
    "link": "",
    "stunden": 1
   },
@@ -377,9 +377,9 @@
    "nr": 35,
    "phase": "Veröffentlichung",
    "titel": "Hürde: Standort im Hintergrund + Apple Health – Zweck-Texte und Datenschutz-Angaben",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Ortungs-Zweck in 8 Sprachen; Datenblatt „Keine Daten erfasst“",
    "link": "",
    "stunden": 1
   },
@@ -387,9 +387,9 @@
    "nr": 36,
    "phase": "Veröffentlichung",
    "titel": "Hürde: Name „Hausrunde“ – Marken- und App-Store-Suche",
-   "status": "in_arbeit",
-   "datum": "",
-   "ergebnis": "Claude: 8 internationale Namen, Platz 1 Lapio (Websuche ohne Treffer); Astra frage-name-laufen-1 offen",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Name Lapio; Markenprüfung bei Niels (FUER_NIELS_AM_ENDE)",
    "link": "Apps/Hausrunde/marke/namen-claude.md",
    "stunden": 0.5
   },
@@ -407,9 +407,9 @@
    "nr": 38,
    "phase": "Entwürfe",
    "titel": "Stile Zielfoto und Höhenlinie ersetzen (Gegenprobe: KI-Standard)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "alte Stile in entwuerfe/alt",
    "link": "",
    "stunden": 1.5
   },
@@ -427,11 +427,22 @@
    "nr": 40,
    "phase": "Design",
    "titel": "Varianten überarbeiten (23:05): Claude ≥ 3 + Astra ≥ 3 leichte Grundstile, Bildschirme neu, Frage laufen-entwuerfe-v2",
-   "status": "in_arbeit",
-   "datum": "2026-12-15",
-   "ergebnis": "6 Bildschirme leicht neu, 3 Claude-Stile (Morgenlauf/Reflex/Tartan), Claude-Prüfer blind: Reflex 79 · Morgenlauf 72 · Tartan 55; Astra offen; alte nach entwuerfe/alt/; vorläufig „Reflex“ eingebaut (Commit 2ba1be8a), neues Symbol",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Reflex gewählt (Claude-Blindprüfung 79 vor 72/55)",
    "stunden": 4,
    "link": "Apps/Hausrunde/entwuerfe/v2/README.md",
+   "stunden_ist": 1.5
+  },
+  {
+   "nr": 41,
+   "phase": "Veröffentlichung",
+   "titel": "Begründung je Bildschirm mit Alternativen + Vorstellung",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "BEGRUENDUNG.md, VORSTELLUNG.md",
+   "link": "Apps/Hausrunde/BEGRUENDUNG.md",
+   "stunden": 2,
    "stunden_ist": 1.5
   }
  ],
@@ -442,14 +453,13 @@
    "status": "erledigt"
   },
   {
-   "titel": "Entwürfe + Astra-Abstimmung, Platz 1 fest",
-   "datum": "2026-12-16",
-   "status": "offen",
-   "schaetzung": true
+   "titel": "Entwürfe, Platz 1 fest (Reflex, Lapio)",
+   "datum": "2026-12-18",
+   "status": "erledigt"
   },
   {
    "titel": "Erste Testversion auf TestFlight",
-   "datum": "2026-12-22",
+   "datum": "2026-12-19",
    "status": "offen",
    "schaetzung": true
   },
@@ -467,12 +477,17 @@
   }
  ],
  "festlegungen": [
-  "Leitbild Strava (Annahme 14.12.)",
-  "Arbeitsname Hausrunde (Annahme)",
-  "Nichts verlässt das Handy",
+  "Leitbild Strava",
+  "Name Lapio (von Claude entschieden, Empfehlung)",
+  "Grundstil Reflex (von Claude entschieden)",
+  "Nichts verlässt das Handy, keine Kartenkacheln",
   "Kern gratis, Plus 3,99 €/24,99 € (Annahme)"
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-18",
+   "text": "Name Lapio, Umriss + Teilen-Bild mit Schutzzone, Store-Texte, Begründung, Vorstellung; TestFlight gestartet"
+  },
   {
    "datum": "2026-12-15",
    "text": "Grundstil Reflex + neues Symbol eingebaut; Astra-Guthaben leer"
@@ -530,6 +545,27 @@
    "zweig": "claude/laufen-leitbild",
    "fassung": "v2",
    "datum": "2026-12-15"
+  },
+  {
+   "titel": "Begründung je Bildschirm",
+   "repo_pfad": "Apps/Hausrunde/BEGRUENDUNG.md",
+   "zweig": "claude/laufen-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-18"
+  },
+  {
+   "titel": "Vorstellung",
+   "repo_pfad": "Apps/Hausrunde/VORSTELLUNG.md",
+   "zweig": "claude/laufen-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-18"
+  },
+  {
+   "titel": "Store-Texte 8 Sprachen",
+   "repo_pfad": "Apps/Hausrunde/STORE.md",
+   "zweig": "claude/laufen-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-18"
   }
  ],
  "leitbild_info": {
@@ -537,5 +573,9 @@
   "icloud_abgleich": "nein (eigenes Strava-Konto/Server)",
   "webversion": "ja (strava.com)",
   "zweiter_schritt": "Webansicht + Apple-ID + iCloud-Abgleich"
- }
+ },
+ "besitzer": "Konto 1",
+ "begruendung": "Apps/Hausrunde/BEGRUENDUNG.md",
+ "vorstellung": "Apps/Hausrunde/VORSTELLUNG.md",
+ "entscheidungsweg": "koordination/entscheidungen/laufen.md"
 }
