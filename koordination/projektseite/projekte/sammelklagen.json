@@ -5,14 +5,14 @@
  "zustaendig": "Konto 1 (Besitzer), Konto 2 hilft",
  "leitbild": "Catch: Class Action Finder (Kikoff; Bedienung) · Settlemate (Umsatz)",
  "kurz": "Mitklage (Arbeitsname): Beleg fotografieren, passende laufende Sammelklage in Europa finden, Frist und kopierfertige Anmeldung beim Bundesamt für Justiz.",
- "aktualisiert": "2026-12-18 10:05 Wien",
+ "aktualisiert": "2026-12-18 10:30 Wien",
  "von": "1 App-Programmierung › Sammelklagen (Konto 1)",
  "ampel": "gruen",
  "fortschritt": 85,
- "stand": "Restitu ist fertig gebaut (8 Sprachen, Bezahlseite, Datenblatt, Prüflauf grün). Testversion für TestFlight ist angestoßen, Bildschirmfotos laufen. Begründung je Bildschirm mit Alternativen, Store-Texte in 8 Sprachen und Datenschutzseite liegen vor. Alles bleibt auf dem iPhone, keine KI.",
+ "stand": "Restitu ist fertig gebaut und geprüft; der Bau für TestFlight hat geklappt. Das Hochladen wartet nur auf den App-Eintrag bei Apple (3 Minuten, Anleitung in der Frage). Begründung je Bildschirm, Store-Texte in 8 Sprachen, Datenschutzseite und Vorstellung liegen vor.",
  "stand_datum": "2026-12-18",
- "naechstes": "TestFlight-Lauf und Bildschirmfotos abwarten, Vorstellung schreiben.",
- "niels_muss": "",
+ "naechstes": "Sobald der App-Eintrag da ist: Testversion hochladen. Bildschirmfotos abholen und in die Begründung einsetzen.",
+ "niels_muss": "App-Eintrag „Restitu“ in App Store Connect anlegen (ca. 3 Min., Anleitung in der Frage)",
  "aufgaben": [
   {
    "nr": 1,
@@ -236,7 +236,7 @@
    "titel": "Testversion auf TestFlight für Ihr iPhone",
    "status": "in Arbeit",
    "datum": "2026-12-18",
-   "ergebnis": "TestFlight-Lauf 50254115638 angestoßen (wartet auf Mac)",
+   "ergebnis": "Bau für TestFlight erfolgreich (Lauf 50254115638); Upload wartet auf App-Eintrag bei Apple (Frage sammelklagen-appstore-eintrag); App-ID angelegt",
    "link": ""
   },
   {
@@ -403,9 +403,9 @@
    "nr": 42,
    "phase": "Veröffentlichung",
    "titel": "Vorstellung der App (VORSTELLUNG.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "VORSTELLUNG.md (Funktionen, Entscheidungen, was bei Ihnen liegt)",
    "link": "Apps/Restitu/VORSTELLUNG.md"
   }
  ],
@@ -517,6 +517,12 @@
   {
    "titel": "Store-Texte in 8 Sprachen",
    "repo_pfad": "Apps/Restitu/docs/store-texte.md",
+   "zweig": "claude/sammelklagen-leitbild",
+   "datum": "2026-12-18"
+  },
+  {
+   "titel": "Vorstellung der App",
+   "repo_pfad": "Apps/Restitu/VORSTELLUNG.md",
    "zweig": "claude/sammelklagen-leitbild",
    "datum": "2026-12-18"
   }

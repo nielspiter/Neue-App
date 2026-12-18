@@ -1,0 +1,21 @@
+{
+ "id": "sammelklagen-appstore-eintrag",
+ "projekt": "sammelklagen",
+ "art": "aufgabe",
+ "frage": "Für die erste Testversion von „Restitu“ (Fahrgastrechte & Sammelklagen) auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 3 Minuten)?",
+ "warum": "Die App ist fertig gebaut und geprüft (Prüflauf grün, Bau für TestFlight erfolgreich). Das Hochladen scheiterte nur, weil Apple die App noch nicht kennt. Die Bundle-ID habe ich schon bei Apple angelegt. Den App-Eintrag kann nur Ihr Apple-Konto anlegen. Danach lade ich die Testversion sofort hoch.",
+ "optionen": ["Erledigt", "Geht nicht – ich brauche Hilfe", "Später"],
+ "empfehlung": 0,
+ "anleitung": [
+  "Auf dem Computer https://appstoreconnect.apple.com/apps öffnen und mit Ihrer Apple-ID anmelden.",
+  "Oben links neben der Überschrift „Apps“ auf das blaue „+“ klicken, dann „Neue App“.",
+  "Plattform: Haken bei „iOS“. Name: „Restitu: Fahrgastrechte“ (falls vergeben: „Restitu – Geld zurück ohne Provision“).",
+  "Primäre Sprache: Deutsch. Bundle-ID: „com.nielspiter.restitu“ aus der Liste wählen (fehlt sie, bitte „Geht nicht“ wählen).",
+  "SKU: restitu. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken.",
+  "Kontrolle: In der App-Liste steht jetzt „Restitu: Fahrgastrechte“."
+ ],
+ "prio": 2,
+ "status": "offen",
+ "quelle": "TestFlight-Lauf 50254115638 (Archiv gebaut, Upload: Error Downloading App Information); Apple einrichten 50265998983 (App-ID com.nielspiter.restitu angelegt, App-Eintrag fehlt)",
+ "erstellt": "2026-12-18T09:30:00Z"
+}
