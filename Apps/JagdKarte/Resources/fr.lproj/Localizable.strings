@@ -98,7 +98,7 @@
 "wind.choose" = "Choisir le vent";
 "wind.title" = "Vent du jour";
 "wind.from" = "Le vent vient du";
-"wind.footer" = "Valable jusqu’à minuit. Les prévisions d’Apple Météo suivront dans une version ultérieure.";
+"wind.footer" = "Saisi à la main, il vaut jusqu’à minuit et prime sur Apple Météo.";
 "wind.strength" = "Force : %d Bft";
 "wind.bft" = "%d Bft · saisi à la main";
 "fit.good" = "bon";
@@ -202,6 +202,10 @@
 "sit.moonLit" = "%d %% éclairée";
 "map.fitShort" = "%d postes conviennent aujourd’hui";
 "sit.best" = "Meilleur poste";
+"wind.forecast" = "Vent depuis Apple Météo";
+"wind.bft.apple" = "%d Bft · Apple Météo";
+"wind.forecast.footer" = "Seule la position de ta zone de chasse, arrondie à environ 1 km, est envoyée à Apple. Sans connexion, la saisie manuelle reste.";
+"wind.legal" = "Sources de données";
 "sit.day.today" = "Aujourd’hui";
 "sit.day.pick" = "Choisir le jour";
 "map.fitOne" = "1 poste convient aujourd’hui";

@@ -98,7 +98,7 @@
 "wind.choose" = "Wybierz wiatr";
 "wind.title" = "Wiatr dziś";
 "wind.from" = "Wiatr wieje z";
-"wind.footer" = "Ważne do północy. Prognoza z Pogody Apple pojawi się w późniejszej wersji.";
+"wind.footer" = "Ustawiony ręcznie obowiązuje do północy i ma pierwszeństwo przed Apple Pogoda.";
 "wind.strength" = "Siła: %d Bft";
 "wind.bft" = "%d Bft · ręcznie";
 "fit.good" = "pasuje";
@@ -202,6 +202,10 @@
 "sit.moonLit" = "%d %% oświetlenia";
 "map.fitShort" = "Pasujące dziś ambony: %d";
 "sit.best" = "Najlepsza ambona";
+"wind.forecast" = "Wiatr z Apple Pogoda";
+"wind.bft.apple" = "%d Bft · Apple Pogoda";
+"wind.forecast.footer" = "Do Apple trafia tylko położenie twojego łowiska zaokrąglone do ok. 1 km. Bez sieci zostaje ręczne ustawienie.";
+"wind.legal" = "Źródła danych";
 "sit.day.today" = "Dziś";
 "sit.day.pick" = "Wybierz dzień";
 "map.fitOne" = "Dziś pasuje 1 ambona";

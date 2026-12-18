@@ -98,7 +98,7 @@
  "wind.choose": "Escolher vento",
  "wind.title": "Vento hoje",
  "wind.from": "O vento vem de",
- "wind.footer": "Válido até à meia-noite. A previsão da Meteorologia da Apple chega numa versão futura.",
+ "wind.footer": "Definido à mão vale até à meia-noite e tem prioridade sobre o Apple Tempo.",
  "wind.strength": "Força: %d Bft",
  "wind.bft": "%d Bft · manual",
  "fit.good": "serve",
@@ -299,6 +299,10 @@
  "sit.best": "Melhor posto",
  "sit.day.today": "Hoje",
  "sit.day.pick": "Escolher dia",
+ "wind.forecast": "Vento do Apple Tempo",
+ "wind.bft.apple": "%d Bft · Apple Tempo",
+ "wind.forecast.footer": "Só a localização da tua zona de caça, arredondada a cerca de 1 km, é enviada à Apple. Sem rede, fica a introdução manual.",
+ "wind.legal": "Fontes de dados",
  "plist.NSLocationWhenInUseUsageDescription": "A VentoMap mostra a tua localização no mapa e usa-a em novos registos. Só é guardada no teu iPhone.",
  "plist.NSPhotoLibraryUsageDescription": "Para fotos de um abate (só no teu iPhone)."
 }

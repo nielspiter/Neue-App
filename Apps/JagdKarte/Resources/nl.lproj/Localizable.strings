@@ -98,7 +98,7 @@
 "wind.choose" = "Wind kiezen";
 "wind.title" = "Wind vandaag";
 "wind.from" = "Wind komt uit";
-"wind.footer" = "Geldig tot middernacht. De voorspelling van Apple Weer volgt in een latere versie.";
+"wind.footer" = "Handmatig ingesteld geldt tot middernacht en gaat voor Apple Weer.";
 "wind.strength" = "Kracht: %d Bft";
 "wind.bft" = "%d Bft · handmatig";
 "fit.good" = "past";
@@ -202,6 +202,10 @@
 "sit.moonLit" = "%d %% verlicht";
 "map.fitShort" = "Vandaag passen %d zitplaatsen";
 "sit.best" = "Beste zitplaats";
+"wind.forecast" = "Wind van Apple Weer";
+"wind.bft.apple" = "%d Bft · Apple Weer";
+"wind.forecast.footer" = "Alleen de locatie van je jachtveld, afgerond op ongeveer 1 km, gaat naar Apple. Zonder verbinding blijft de handmatige invoer.";
+"wind.legal" = "Gegevensbronnen";
 "sit.day.today" = "Vandaag";
 "sit.day.pick" = "Dag kiezen";
 "map.fitOne" = "Vandaag past 1 zitplaats";

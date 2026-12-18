@@ -98,7 +98,7 @@
  "wind.choose": "Wybierz wiatr",
  "wind.title": "Wiatr dziś",
  "wind.from": "Wiatr wieje z",
- "wind.footer": "Ważne do północy. Prognoza z Pogody Apple pojawi się w późniejszej wersji.",
+ "wind.footer": "Ustawiony ręcznie obowiązuje do północy i ma pierwszeństwo przed Apple Pogoda.",
  "wind.strength": "Siła: %d Bft",
  "wind.bft": "%d Bft · ręcznie",
  "fit.good": "pasuje",
@@ -299,6 +299,10 @@
  "sit.best": "Najlepsza ambona",
  "sit.day.today": "Dziś",
  "sit.day.pick": "Wybierz dzień",
+ "wind.forecast": "Wiatr z Apple Pogoda",
+ "wind.bft.apple": "%d Bft · Apple Pogoda",
+ "wind.forecast.footer": "Do Apple trafia tylko położenie twojego łowiska zaokrąglone do ok. 1 km. Bez sieci zostaje ręczne ustawienie.",
+ "wind.legal": "Źródła danych",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap pokazuje twoją lokalizację na mapie i używa jej w nowych wpisach. Jest zapisywana tylko na twoim iPhonie.",
  "plist.NSPhotoLibraryUsageDescription": "Do zdjęć odstrzału (tylko na twoim iPhonie)."
 }

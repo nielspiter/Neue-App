@@ -100,7 +100,7 @@ struct SitView: View {
                             Text(T("wind.choose")).font(JKFont.heading(20))
                         }
                     }
-                    Text(wind.direction == nil ? T("sit.wind.manual") : T("wind.bft", wind.strength)).jkRole(.note).foregroundStyle(.secondary)
+                    Text(wind.direction == nil ? T("sit.wind.manual") : (wind.fromForecast ? T("wind.bft.apple", wind.strength) : T("wind.bft", wind.strength))).jkRole(.note).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
                 .padding(12)

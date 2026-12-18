@@ -49,7 +49,7 @@ S = {
  # Wind
  "wind.n": ("N", "N"), "wind.ne": ("NO", "NE"), "wind.e": ("O", "E"), "wind.se": ("SO", "SE"), "wind.s": ("S", "S"), "wind.sw": ("SW", "SW"), "wind.w": ("W", "W"), "wind.nw": ("NW", "NW"),
  "wind.choose": ("Wind wählen", "Set wind"), "wind.title": ("Wind heute", "Wind today"), "wind.from": ("Wind kommt aus", "Wind from"),
- "wind.footer": ("Gilt bis Mitternacht. Die Vorhersage aus Apple Wetter folgt in einer späteren Fassung.", "Valid until midnight. A forecast from Apple Weather will follow in a later version."),
+ "wind.footer": ("Von Hand gesetzt gilt bis Mitternacht und hat Vorrang vor Apple Wetter.", "Set by hand it is valid until midnight and takes priority over Apple Weather."),
  "wind.strength": ("Stärke: %d Bft", "Strength: %d Bft"), "wind.bft": ("%d Bft · von Hand", "%d Bft · set by hand"),
  "fit.good": ("passt", "good"), "fit.borderline": ("knapp", "borderline"), "fit.bad": ("heute nicht", "not today"), "fit.unknown": ("offen", "open"),
  # Regionen
@@ -102,6 +102,9 @@ S = {
  "sit.wind": ("Wind %@", "Wind %@"), "sit.wind.manual": ("Tippen zum Wählen", "Tap to set"), "sit.moonLit": ("%d %% beleuchtet", "%d %% lit"),
  "map.fitShort": ("%d Sitze passen heute", "%d stands fit today"),
  "sit.best": ("Bester Sitz", "Best stand"),
+ "wind.forecast": ("Wind aus Apple Wetter", "Wind from Apple Weather"), "wind.bft.apple": ("%d Bft · Apple Wetter", "%d Bft · Apple Weather"),
+ "wind.forecast.footer": ("Dazu geht nur der auf etwa 1 km gerundete Ort deines Reviers an Apple. Ohne Netz bleibt die Eingabe von Hand.", "Only the location of your hunting ground, rounded to about 1 km, is sent to Apple. Without a connection, the manual setting stays."),
+ "wind.legal": ("Datenquellen", "Data sources"),
  "sit.day.today": ("Heute", "Today"), "sit.day.pick": ("Tag wählen", "Choose day"),
  "map.fitOne": ("1 Sitz passt heute", "1 stand fits today"), "map.fitNone": ("Heute passt kein Sitz", "No stand fits today"),
  "sit.windNow": ("Wind jetzt", "Wind now"), "sit.lightUntil": ("Büchsenlicht bis", "Shooting light until"), "sit.remaining": ("noch %@", "%@ left"),

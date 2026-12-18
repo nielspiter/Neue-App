@@ -98,7 +98,7 @@
 "wind.choose" = "Set wind";
 "wind.title" = "Wind today";
 "wind.from" = "Wind from";
-"wind.footer" = "Valid until midnight. A forecast from Apple Weather will follow in a later version.";
+"wind.footer" = "Set by hand it is valid until midnight and takes priority over Apple Weather.";
 "wind.strength" = "Strength: %d Bft";
 "wind.bft" = "%d Bft · set by hand";
 "fit.good" = "good";
@@ -202,6 +202,10 @@
 "sit.moonLit" = "%d %% lit";
 "map.fitShort" = "%d stands fit today";
 "sit.best" = "Best stand";
+"wind.forecast" = "Wind from Apple Weather";
+"wind.bft.apple" = "%d Bft · Apple Weather";
+"wind.forecast.footer" = "Only the location of your hunting ground, rounded to about 1 km, is sent to Apple. Without a connection, the manual setting stays.";
+"wind.legal" = "Data sources";
 "sit.day.today" = "Today";
 "sit.day.pick" = "Choose day";
 "map.fitOne" = "1 stand fits today";

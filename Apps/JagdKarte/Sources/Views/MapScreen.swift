@@ -155,6 +155,7 @@ struct MapScreen: View {
             .padding(.bottom, PremiumMetrics.tight)
         }
         .onAppear(perform: frameCamera)
+        .task { if let c = currentRevier?.center ?? reviere.first?.center { await wind.refresh(at: c) } }
         .onChange(of: drawRequest) { _, _ in startDrawing() }
         .onChange(of: revierRaw) { _, _ in frameCamera() }
         .confirmationDialog(T("map.press.title"), isPresented: Binding(get: { pressed != nil }, set: { if !$0 { pressed = nil } }),
@@ -437,7 +438,11 @@ struct MapScreen: View {
 /// Wind für heute wählen (bis Apple Wetter angebunden ist; danach als Rückfall).
 struct WindPicker: View {
     @Environment(WindStore.self) private var wind
+    @Environment(LocationProvider.self) private var location
     @Environment(\.dismiss) private var dismiss
+    @Query(sort: \Revier.created) private var reviere: [Revier]
+    @AppStorage(WindStore.forecastKey) private var forecast = false
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         NavigationStack {
@@ -456,6 +461,25 @@ struct WindPicker: View {
                 }
                 Section {
                     Stepper(T("wind.strength", wind.strength), value: Binding(get: { wind.strength }, set: { wind.set(strength: $0) }), in: 0...8)
+                }
+                // Aufgabe 30: Wind aus Apple Wetter, nur auf Wunsch (Datenblatt: gerundeter Ort an Apple).
+                Section {
+                    Toggle(T("wind.forecast"), isOn: $forecast)
+                        .onChange(of: forecast) { _, on in
+                            if on, let c = reviere.first?.center ?? location.last { Task { await wind.refresh(at: c, force: true) } }
+                        }
+                    if let a = wind.attribution, wind.fromForecast {
+                        HStack {
+                            AsyncImage(url: scheme == .dark ? a.combinedMarkDarkURL : a.combinedMarkLightURL) { img in
+                                img.resizable().scaledToFit()
+                            } placeholder: { Color.clear }
+                            .frame(height: 14)
+                            Spacer()
+                            Link(T("wind.legal"), destination: a.legalPageURL).jkRole(.note)
+                        }
+                    }
+                } footer: {
+                    Text(T("wind.forecast.footer"))
                 }
             }
             .navigationTitle(T("wind.title"))

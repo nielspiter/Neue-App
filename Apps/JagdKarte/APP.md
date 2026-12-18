@@ -28,6 +28,8 @@ zeigt die App, welcher Sitz zum Wind passt, dazu Büchsenlicht und Mond. Kein Ko
 ## Datenblatt
 Nichts wird an eigene Server gesendet. Standort nur auf dem Gerät. Kartenbild von Apple-Karten (Apple lädt Ausschnitte).
 Keine KI, keine Analyse-Dienste, kein Konto. `PrivacyInfo.xcprivacy`: keine gesammelten Daten.
+Wind aus Apple Wetter (WeatherKit, Schalter „Wind aus Apple Wetter“, Vorgabe aus): nur dann geht der auf ~1 km gerundete Ort des Reviers an Apple;
+Apple-Wetter-Hinweis (Logo + „Datenquellen“) wird angezeigt. In App Store Connect als „Standort (ungefähr), nicht verknüpft, App-Funktion“ angeben.
 
 ## Besonderheiten
 - Keine Flurstücke, Eigentümer oder Katasterdaten (Rahmen der Steuerung 14.12.2026).

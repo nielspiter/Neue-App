@@ -26,6 +26,10 @@ targets:
       - Resources
     dependencies:
       - package: PhotoCore
+    entitlements:
+      path: Config/JagdKarte.entitlements
+      properties:
+        com.apple.developer.weatherkit: true
     info:
       path: Generated/Info.plist
       properties:

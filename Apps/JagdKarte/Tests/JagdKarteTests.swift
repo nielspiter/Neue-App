@@ -112,4 +112,13 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertThrowsError(try Backup.restore(Data("kein json".utf8), into: dst))
         withExtendedLifetime((srcContainer, dstContainer)) {}
     }
+
+    /// Beaufort-Umrechnung für die Wind-Vorhersage (Aufgabe 30).
+    func testBeaufort() {
+        XCTAssertEqual(WindStore.beaufort(0.1), 0)
+        XCTAssertEqual(WindStore.beaufort(2.0), 2)
+        XCTAssertEqual(WindStore.beaufort(5.0), 3)
+        XCTAssertEqual(WindStore.beaufort(9.0), 5)
+        XCTAssertEqual(WindStore.beaufort(30), 8)
+    }
 }

@@ -396,8 +396,8 @@
   "en": "Wind from"
  },
  "wind.footer": {
-  "de": "Gilt bis Mitternacht. Die Vorhersage aus Apple Wetter folgt in einer späteren Fassung.",
-  "en": "Valid until midnight. A forecast from Apple Weather will follow in a later version."
+  "de": "Von Hand gesetzt gilt bis Mitternacht und hat Vorrang vor Apple Wetter.",
+  "en": "Set by hand it is valid until midnight and takes priority over Apple Weather."
  },
  "wind.strength": {
   "de": "Stärke: %d Bft",
@@ -768,8 +768,8 @@
   "en": "Total"
  },
  "sit.title": {
-  "de": "Ansitz heute",
-  "en": "Hunt today"
+  "de": "Ansitz",
+  "en": "Hunt"
  },
  "sit.light": {
   "de": "Büchsenlicht (Richtwert)",
@@ -808,8 +808,24 @@
   "en": "%d stands fit today"
  },
  "sit.best": {
-  "de": "Bester Sitz heute",
-  "en": "Best stand today"
+  "de": "Bester Sitz",
+  "en": "Best stand"
+ },
+ "wind.forecast": {
+  "de": "Wind aus Apple Wetter",
+  "en": "Wind from Apple Weather"
+ },
+ "wind.bft.apple": {
+  "de": "%d Bft · Apple Wetter",
+  "en": "%d Bft · Apple Weather"
+ },
+ "wind.forecast.footer": {
+  "de": "Dazu geht nur der auf etwa 1 km gerundete Ort deines Reviers an Apple. Ohne Netz bleibt die Eingabe von Hand.",
+  "en": "Only the location of your hunting ground, rounded to about 1 km, is sent to Apple. Without a connection, the manual setting stays."
+ },
+ "wind.legal": {
+  "de": "Datenquellen",
+  "en": "Data sources"
  },
  "sit.day.today": {
   "de": "Heute",
@@ -840,8 +856,8 @@
   "en": "%@ left"
  },
  "sit.which": {
-  "de": "Welcher Sitz passt heute?",
-  "en": "Which stand fits today?"
+  "de": "Weitere Sitze",
+  "en": "Other stands"
  },
  "sit.noSeats.title": {
   "de": "Noch keine Sitze",

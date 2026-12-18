@@ -98,7 +98,7 @@
  "wind.choose": "Scegli vento",
  "wind.title": "Vento di oggi",
  "wind.from": "Il vento viene da",
- "wind.footer": "Valido fino a mezzanotte. Le previsioni di Meteo di Apple arriveranno in una versione successiva.",
+ "wind.footer": "Impostato a mano vale fino a mezzanotte e ha la precedenza su Apple Meteo.",
  "wind.strength": "Forza: %d Bft",
  "wind.bft": "%d Bft · a mano",
  "fit.good": "va bene",
@@ -299,6 +299,10 @@
  "sit.best": "Postazione migliore",
  "sit.day.today": "Oggi",
  "sit.day.pick": "Scegli giorno",
+ "wind.forecast": "Vento da Apple Meteo",
+ "wind.bft.apple": "%d Bft · Apple Meteo",
+ "wind.forecast.footer": "Ad Apple va solo la posizione della tua riserva, arrotondata a circa 1 km. Senza rete resta l’inserimento manuale.",
+ "wind.legal": "Fonti dei dati",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap mostra la tua posizione sulla mappa e la usa per le nuove voci. Viene salvata solo sul tuo iPhone.",
  "plist.NSPhotoLibraryUsageDescription": "Per le foto di un abbattimento (solo sul tuo iPhone)."
 }

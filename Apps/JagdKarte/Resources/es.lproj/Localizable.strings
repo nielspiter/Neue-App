@@ -98,7 +98,7 @@
 "wind.choose" = "Elegir viento";
 "wind.title" = "Viento hoy";
 "wind.from" = "El viento viene del";
-"wind.footer" = "Válido hasta medianoche. La previsión de El Tiempo de Apple llegará en una versión posterior.";
+"wind.footer" = "Puesto a mano vale hasta medianoche y tiene prioridad sobre Apple Tiempo.";
 "wind.strength" = "Fuerza: %d Bft";
 "wind.bft" = "%d Bft · a mano";
 "fit.good" = "bien";
@@ -202,6 +202,10 @@
 "sit.moonLit" = "%d %% iluminada";
 "map.fitShort" = "Hoy encajan %d puestos";
 "sit.best" = "Mejor puesto";
+"wind.forecast" = "Viento de Apple Tiempo";
+"wind.bft.apple" = "%d Bft · Apple Tiempo";
+"wind.forecast.footer" = "Solo se envía a Apple la ubicación de tu coto, redondeada a 1 km aprox. Sin conexión, se mantiene la entrada manual.";
+"wind.legal" = "Fuentes de datos";
 "sit.day.today" = "Hoy";
 "sit.day.pick" = "Elegir día";
 "map.fitOne" = "Hoy encaja 1 puesto";

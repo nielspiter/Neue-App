@@ -98,7 +98,7 @@
 "wind.choose" = "Wind wählen";
 "wind.title" = "Wind heute";
 "wind.from" = "Wind kommt aus";
-"wind.footer" = "Gilt bis Mitternacht. Die Vorhersage aus Apple Wetter folgt in einer späteren Fassung.";
+"wind.footer" = "Von Hand gesetzt gilt bis Mitternacht und hat Vorrang vor Apple Wetter.";
 "wind.strength" = "Stärke: %d Bft";
 "wind.bft" = "%d Bft · von Hand";
 "fit.good" = "passt";
@@ -202,6 +202,10 @@
 "sit.moonLit" = "%d %% beleuchtet";
 "map.fitShort" = "%d Sitze passen heute";
 "sit.best" = "Bester Sitz";
+"wind.forecast" = "Wind aus Apple Wetter";
+"wind.bft.apple" = "%d Bft · Apple Wetter";
+"wind.forecast.footer" = "Dazu geht nur der auf etwa 1 km gerundete Ort deines Reviers an Apple. Ohne Netz bleibt die Eingabe von Hand.";
+"wind.legal" = "Datenquellen";
 "sit.day.today" = "Heute";
 "sit.day.pick" = "Tag wählen";
 "map.fitOne" = "1 Sitz passt heute";
