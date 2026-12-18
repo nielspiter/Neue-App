@@ -5,13 +5,13 @@
  "zustaendig": "Konto 1",
  "leitbild": "Gauth (ByteDance; US 4,8 bei ca. 1,4 Mio. Bewertungen); Nachbar für Eltern: GradeUp",
  "kurz": "Neue App aus dem Branchenreport (Rangliste Platz 11).",
- "aktualisiert": "2026-12-18 11:00 Wien",
+ "aktualisiert": "2026-12-18 Wien",
  "von": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Konto 1)",
- "ampel": "gelb",
- "fortschritt": 85,
- "stand": "Bevorzugte Fassung fertig: Kinderansicht nach Astra (Haken statt Sterne), Übersetzungen gegengelesen (30 Korrekturen), Recherche 68 Bewertungen, BEGRUENDUNG.md mit Alternativen je Bildschirm, VORSTELLUNG.md. TestFlight-Upload läuft (App-Eintrag besteht).",
+ "ampel": "gruen",
+ "fortschritt": 90,
+ "stand": "Testversion auf TestFlight hochgeladen (18.12.). Bevorzugte Fassung: Kinderansicht mit Haken und Denkfrage (Astra 2-b), Übersetzungen gegengelesen, 68 Bewertungen ausgewertet. BEGRUENDUNG.md und VORSTELLUNG.md fertig.",
  "stand_datum": "2026-12-18",
- "naechstes": "TestFlight-Upload und Bildschirmfotos der neuen Fassung abwarten; danach Ihre Rückmeldung.",
+ "naechstes": "Bildschirmfotos der neuen Fassung ablegen; Ihre Rückmeldung zur Testversion einarbeiten; Rezept mit Denkfrage in den Sammelzweig.",
  "niels_muss": "Am Ende gebündelt (FUER_NIELS_AM_ENDE.md): App-Name in App Store Connect auf Margino, Abos, Rechtsprüfung, Marke, Anschrift auf der Datenschutzseite, Einreichen.",
  "aufgaben": [
   {
@@ -227,9 +227,9 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "in Arbeit",
+   "status": "erledigt",
    "datum": "2026-12-18",
-   "ergebnis": "TestFlight-Lauf 50254155323 gestartet (App-Eintrag besteht)",
+   "ergebnis": "Hochgeladen (Lauf 50271870311, Prüflauf 50263260478 grün)",
    "link": ""
   },
   {
@@ -390,7 +390,7 @@
   {
    "titel": "Platz 1 eingebaut, 8 Sprachen, Testversion (TestFlight)",
    "datum": "2026-12-18",
-   "schaetzung": true
+   "erledigt": true
   },
   {
    "titel": "Hürden geklärt (Recht, Marke)",
@@ -414,6 +414,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-18",
+   "text": "Testversion auf TestFlight hochgeladen; Kinderansicht mit Denkfrage vor der Erklärung."
+  },
   {
    "datum": "2026-12-18",
    "text": "Kinderansicht nach Astra, 30 Übersetzungskorrekturen, 68 Bewertungen, BEGRUENDUNG + VORSTELLUNG, TestFlight gestartet."
@@ -503,6 +507,13 @@
    "zweig": "claude/hausaufgaben-leitbild",
    "fassung": "1",
    "datum": "2026-12-18"
+  },
+  {
+   "titel": "Testversion TestFlight",
+   "fassung": "1.0.0",
+   "datum": "2026-12-18",
+   "zweig": "claude/hausaufgaben-leitbild",
+   "repo_pfad": "Apps/Rotstift/VORSTELLUNG.md"
   }
  ],
  "leitbild_info": "Gauth: Webversion ja (gauth.com); Konto mit Google/Apple/E-Mail (Annahme, Video prüft); Abgleich über Gauth-Konto, nicht iCloud → Soll 2. Schritt: Web + Mit Apple anmelden + iCloud-Abgleich",

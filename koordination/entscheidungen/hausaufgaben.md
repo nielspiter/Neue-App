@@ -1,5 +1,7 @@
 # Entscheidungen Hausaufgaben-Hilfe (Rotstift)
 
+- 2026-12-18 Wien · Konto 1 · TestFlight: ungefragt hochgeladen nach ENTSCHEIDUNGSWEG Nr. 4 (Lauf 50271870311, Stand 92ddd383). Vorstellung: Apps/Rotstift/VORSTELLUNG.md, Begründung: Apps/Rotstift/BEGRUENDUNG.md.
+
 - 2026-12-18 12:30 Wien · Konto 1 · Frage: Denkfrage vor der Erklärung in der Kinderansicht (Astra 2-b vollständig) jetzt oder später? · Alternativen: A jetzt mit neuem Rezept-Feld und Rückfall, B nächste Fassung · gewählt A (beste Fassung; Wartezeit auf Mac genutzt; ältere Ergebnisse zeigen die Erklärung direkt) · Annahme ja · 92ddd383; Rezept muss in den Sammelzweig (Bitte an Steuerung).
 
 - 2026-12-18 11:00 Wien · Konto 1 (besitzer) · Frage: Kinderansicht mit Sternen oder konkret „stimmt schon“? · Alternativen: A Sterne je Aufgabe (bisher), B Haken bei richtigen Aufgaben (Astra 2-b), C Leitfrage „Überlege mal“ mit Tipp vor der Lösung (Astra 2-b ganz) · gewählt B: Sterne wären eine versteckte zweite Note (Astra), Haken sagen konkret, was stimmt; C braucht altersabhängige KI-Fragen → nächste Fassung · Annahme ja · umgesetzt claude/hausaufgaben-leitbild a7e97c52 (A als Schalter -childStars).
