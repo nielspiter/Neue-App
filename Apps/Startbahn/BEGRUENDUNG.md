@@ -1,6 +1,6 @@
 # Avinota (Ordner Startbahn): Begründung je Bildschirm
 
-Stand 18.12.2026 · Regel: `koordination/ENTSCHEIDUNGSWEG.md` Punkte 8–11 (Zweig `claude/project-thread-cznay1`).
+Stand 18.12.2026 (Prüflauf grün: Bau + 60 Tests, Lauf 50261317787) · Regel: `koordination/ENTSCHEIDUNGSWEG.md` Punkte 8–11 (Zweig `claude/project-thread-cznay1`).
 Entscheidungsweg: [koordination/entscheidungen/flugtracker.md](https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/koordination/entscheidungen/flugtracker.md).
 Alles unten ist „von Claude entschieden (Empfehlung)“, solange Niels nichts anderes wählt. Jede Wahl kann geändert werden;
 die Alternativen liegen als Bild bereit, einige auch als Schalter im Code.
@@ -9,8 +9,8 @@ Quellen: `SOLL.md`, `LEITBILD.md` (Flighty), `STORE.md`, `UEBERGABE.md`, `marke/
 drei Blindprüfungen), `entwuerfe/bewertung.md` und `entwuerfe/alt/bewertung.md` (Punkte je Variante), Code unter `Sources/`.
 
 Bilder:
-- **Gewählte Fassung:** `entwuerfe/gebaut/<bildschirm>.png` = genaue Nachbildung der Swift-Bildschirme (390 × 844, Beispielflüge).
-  Sobald der Fotolauf im Simulator durch ist, liegen echte Bildschirmfotos unter `docs/screenshots/Startbahn-*.jpg`.
+- **Gewählte Fassung:** echte Bildschirmfotos aus dem Simulator (`docs/screenshots/Startbahn-*.jpg`, Fotolauf 18.12.2026, Beispielflüge).
+  Nachbildungen ohne Mac: `entwuerfe/gebaut/<bildschirm>.png`.
 - **Aufbau-Alternativen:** `entwuerfe/bilder/hoehenluft-<bildschirm>-<n>.png`: n = 0 Nachzeichnung Marktführer Flighty, 1 = Variante A (gewählt),
   2 = Variante B, 3 = Variante C. Die Bilder zeigen den **Aufbau** im Vorgänger-Stil „Höhenluft“ (blau); der Aufbau ist in jeden Stil übertragbar.
 - **Farb-Alternativen:** `entwuerfe/farben/<bildschirm>-<farbe>.png` (gleicher Bildschirm, nur andere Akzentfarbe).
@@ -96,21 +96,21 @@ den ganzen gebauten Stand, nicht jeden Bildschirm einzeln.
 ## Teil 2 · Je Bildschirm
 
 ### 1. Flüge (Start)
-![Start](entwuerfe/gebaut/start.png)
+![Start](../../docs/screenshots/Startbahn-2-fluege.jpg) ![dunkel](../../docs/screenshots/Startbahn-10-fluege-dunkel.jpg) ![größte Schrift](../../docs/screenshots/Startbahn-8-fluege-groesste-schrift.jpg)
 - **Nutzerziel:** Beim Öffnen sofort sehen: wann geht mein nächster Flug, von welchem Gate, reicht der Umstieg?
 - **Warum so (Variante A „Nächster Abflug als große Zeit + Bordkarte“, 87 Punkte):** Flighty zeigt oben eine Karte und Kacheln; Avinota zeigt die
   **Zeit** groß und leicht (Zweistrich-Doppelpunkt), darunter die Bordkarte mit Sitz/Terminal und den **Umstieg als Zeitachse** (Ankunft → am Gate → Gateschluss)
   mit sichtbaren Annahmen. Abstand zu Flighty 6/6 sichtbar, 5/6 im Aufbau. Astra-Verbesserung 1 + 2 übernommen (Zeitachse, Status als Wort).
 - **Annahmen:** Weg zum Gate 45 min, Gate schließt 20 min vor Abflug (stehen sichtbar unter der Achse).
 - **Alternativen:**
-  - **B · Abflugtafel zuerst** (83): ![](entwuerfe/bilder/hoehenluft-start-2.png) *Wann besser:* für Vielflieger mit vielen Flügen pro Woche.
+  - **B · Abflugtafel zuerst** (83): ![](entwuerfe/bilder/hoehenluft-start-2.png) – gebaut, im Simulator: ![](../../docs/screenshots/Startbahn-2c-start-alternative-b.jpg) *Wann besser:* für Vielflieger mit vielen Flügen pro Woche.
   - **C · Reise als Fahrplan** (79): ![](entwuerfe/bilder/hoehenluft-start-3.png) *Wann besser:* für längere Reisen mit mehreren Umstiegen.
   - Zum Vergleich Flighty-Nachzeichnung: ![](entwuerfe/bilder/hoehenluft-start-0.png)
 - **Vorbereitet:** Variante B ist **im Code umschaltbar**: Startargument `-startVariant board` (`StartVariant` in `Views/FlightsView.swift`);
   Bildschirmfoto `2c-start-alternative-b` in `screenshots.txt`.
 
 ### 2. Flug-Detail
-![Detail](entwuerfe/gebaut/detail.png)
+![Detail](../../docs/screenshots/Startbahn-2b-detail.jpg)
 - **Nutzerziel:** Alles zu einem Flug: geplant/erwartet, Terminal, Gate, Sitz, Band, Flugzeug, Zubringer-Flug, Herkunft der Angaben.
 - **Warum so (Variante A, 87):** eine Zeit groß, darunter „wie geplant“ bzw. „geplant 12:55 · +15 min“ (Astra-Punkt 3); eine Infozeile Terminal · Gate · Sitz · Band;
   Zubringer als Zeile („Flugzeug kommt aus München, gelandet“) – das ist Flightys beliebteste Funktion, hier ohne Karte. Rechte-Prüfung direkt verlinkt.
@@ -120,7 +120,7 @@ den ganzen gebauten Stand, nicht jeden Bildschirm einzeln.
 - **Vorbereitet:** Bilder; die Bausteine (`FlapText`, `BoardingPassCard`, `TableRow`) sind dieselben, B wäre ein Umbau von ca. 1 Stunde.
 
 ### 3. Suche / Flug hinzufügen
-![Hinzufügen](entwuerfe/gebaut/add.png)
+![Hinzufügen](../../docs/screenshots/Startbahn-3-suche.jpg)
 - **Nutzerziel:** Flug in höchstens 3 Tipps hinzufügen (SOLL P2).
 - **Warum so (Variante A „Nummer, Tag, fertig“, 86):** großes Nummernfeld, Tageskarten gestern bis +6 Tage (gestern für Nachträge ins Logbuch und für die Rechte),
   „Anderer Tag“ mit Kalender (Astra-Punkt 7), Treffer als Zeile mit einem Knopf. Dazu **Bordkarte scannen** (Kamera oder Bildschirmfoto, alles auf dem Gerät) –
@@ -132,7 +132,7 @@ den ganzen gebauten Stand, nicht jeden Bildschirm einzeln.
 - **Vorbereitet:** Scan-Ansicht ist eigenständig (`Views/BoardingPassScanView.swift`) und kann als erster Schritt gezeigt werden.
 
 ### 4. Rechte (Fluggastrechte-Prüfer, eigener Nutzen)
-![Rechte](entwuerfe/gebaut/rechte.png)
+![Rechte](../../docs/screenshots/Startbahn-4-rechte.jpg) ![größte Schrift](../../docs/screenshots/Startbahn-9-rechte-groesste-schrift.jpg)
 - **Nutzerziel:** Nach Verspätung oder Ausfall wissen: steht mir Geld zu, wie viel, bis wann, und wie fordere ich es?
 - **Warum so (Variante A, 92 – bester Bildschirm):** Betrag groß und leicht („voraussichtlich 600 €“), darunter „Ursache noch offen“ (Astra-Punkt 4), jede Bedingung
   als Zeile (Strecke im Geltungsbereich, Entfernung → Stufe 250/400/600 €, ≥ 3 h Ankunftsverspätung, 50-%-Kürzung, Frist „Richtwert Deutschland“), „Jetzt fordern“
@@ -146,7 +146,7 @@ den ganzen gebauten Stand, nicht jeden Bildschirm einzeln.
 - **Vorbereitet:** Rechner ist reine Logik (`Sources/Eu261.swift`, 20+ Tests); Liste der offenen Fälle steht bereits oben im Reiter (Teil von C).
 
 ### 5. Logbuch
-![Logbuch](entwuerfe/gebaut/logbuch.png)
+![Logbuch](../../docs/screenshots/Startbahn-5-logbuch.jpg)
 - **Nutzerziel:** Meine Flüge im Jahr: Kilometer, Stunden, Flughäfen, Länder, Airlines; als Liste exportieren.
 - **Warum so (Variante A, 86, ohne Kasten):** eine große leichte Kilometerzahl, darunter eine **Erdlinie** mit einem Strich je Flug („einmal um die Erde“ = 40 075 km),
   dann Liste. Keine 2×2-Kacheln (Kein-KI-Look), keine Karte (Abstand zu Flighty Passport). Jahr-Umschalter gut sichtbar.
@@ -156,14 +156,16 @@ den ganzen gebauten Stand, nicht jeden Bildschirm einzeln.
 - **Vorbereitet:** Zahlen kommen aus `Logbook` (`FlightData.swift`), getestet; eine andere Darstellung braucht nur eine neue Ansicht.
 
 ### 6. Ich (Einstellungen)
-![Ich](entwuerfe/gebaut/ich.png)
+![Ich](../../docs/screenshots/Startbahn-6-ich.jpg)
 - **Nutzerziel:** Sprache (8 + „Wie das iPhone“), Erinnerungen, Aussehen hell/dunkel, Beispielflüge neu laden, Datenblatt, Abo verwalten.
 - **Warum so:** Überschrift „Überblick“, App-Schrift, heller Grund; der Abo-Block kommt aus dem gemeinsamen Kern (`CoreSettingsView`) und darf von der App nicht
-  geändert werden (Hinweis an die Steuerung gemeldet).
+  geändert werden (Hinweis an die Steuerung gemeldet: Funkel-Symbol und Text „Auswertungen gehören zu Premium“ passen nicht zu einer App ohne Auswertungen).
+  Ebenso duzt die Kern-Bezahlseite („Wenn du Mitteilungen erlaubst …“), während Avinota siezt – Kern-Sache, gemeldet.
 - **Alternativen:** Einstellungen als iOS-Standardliste (*besser*, wenn Nutzer Einstellungen „wie im iPhone“ erwarten; wirkt aber generisch).
 - **Vorbereitet:** –
 
 ### 7. Bezahlseite
+![Bezahlseite](../../docs/screenshots/Startbahn-7-bezahlseite.jpg)
 - **Nutzerziel:** ehrlich sehen, was gratis bleibt und was Plus kostet.
 - **Warum so (Kern-Ausführung „Vergleich“ = Runde-1-Variante B „Tabelle Gratis/Plus“):** Gratis gegen Plus in Zeilen (3 Flüge gegen unbegrenzt,
   Erinnerungen, Export, Rechte-Prüfer in beiden ✓), Jahr und Monat, 7 Tage gratis, kein Wochenabo, keine Leistung, die es noch nicht gibt.
@@ -174,6 +176,7 @@ den ganzen gebauten Stand, nicht jeden Bildschirm einzeln.
 - **Vorbereitet:** `paywall: .comparison` in `Sources/Recipe.swift` (`LayoutVariants`); jede andere Kern-Ausführung ist ein Wort Änderung.
 
 ### 8. Fragebogen (Einstieg)
+![Fragebogen](../../docs/screenshots/Startbahn-1-fragebogen.jpg)
 - **Nutzerziel:** in zwei Schritten verstehen, was die App kann.
 - **Warum so:** Kern-Baustein `OnboardingFlow`, bewusst kurz: eine Erklärseite mit drei Punkten, eine Frage „Wie oft fliegen Sie?“ (Zähler oben, Zeilen statt Kacheln).
   Ohne Konto, ohne Mail-Zugriff (Flighty fragt nach dem Postfach – das vermeiden wir bewusst, SOLL „Vermeiden“).
