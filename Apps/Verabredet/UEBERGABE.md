@@ -134,3 +134,10 @@ Nächste Schritte (Reihenfolge nach „Stau zuerst“):
 - Läufe: TestFlight 50253320146 (Stand 4589033e, vor 1B–3B), Prüflauf 50253789482 (mit 1B–3B, Zweig `claude/partnersuche-lauf`), Fotos 50253404165.
 - Nächste Schritte: Prüflauf grün → TestFlight erneut mit neuestem Stand (`gh api -X POST repos/nielspiter/Neue-App/actions/workflows/testflight.yml/dispatches -f ref=claude/partnersuche-leitbild -f 'inputs[app]=Verabredet'`);
   scheitert TestFlight am fehlenden App-Eintrag → HUERDEN.md + FUER_NIELS_AM_ENDE.md (steht schon drin). Fotos neu ([fotos] im Commit oder screenshots.yml), dann Bilder in BEGRUENDUNG prüfen.
+
+## Stand 18.12.2026 ca. 17:00 Wien (Konto 1, Besitzer)
+- Prüflauf 50253789482 grün (1B/2B/3B); Lauf 50296981020: App bauen + Tests grün, Kern-Tests nur in der Warteschlange abgebrochen (Kern unverändert).
+- Bildschirmfotos aktuell in `docs/screenshots/Verabredet-*.jpg` (Vorschlagen mit `-shotFreeSlot YES`). Danach nur noch: „beworben“ im Wochenblatt in eigener Zeile (Commit nach den Fotos, kleiner Umbau).
+- TestFlight 50253320146: Archiv gebaut, Upload „Error Downloading App Information“ = App-Eintrag fehlt. App-ID angelegt (Apple einrichten 50256088252, nochmals geprüft: Eintrag fehlt noch).
+  Steht in `koordination/FUER_NIELS_AM_ENDE.md` → „Apple-Einträge“. Sobald `Apple einrichten` „✓“ statt „✗ fehlt Verabredet“ zeigt: TestFlight erneut starten (Befehl oben).
+- ACHTUNG: Commits auf `claude/partnersuche-leitbild` immer mit `[skip ci]` – sonst baut die CI GainPlate/Wiederwert (aktive_apps.txt des Sammelzweigs). Fotos per `screenshots.yml`-Dispatch mit `apps=Verabredet`.

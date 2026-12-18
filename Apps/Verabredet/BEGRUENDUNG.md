@@ -30,7 +30,7 @@ Entscheidungsweg: `koordination/entscheidungen/partnersuche.md` (cznay1).
 - **Alternativen:** Astra-Vorlage „Doppelpunkt“ mit Uhrzeit links groß (`entwuerfe/v2/astra/stil-E-doppelpunkt.png`), „Stadtlinie“ als Zeitstrahl (`stil-F-stadtlinie.png`; besser bei vielen Plänen am selben Tag), alte Runde Aushang/Kalender/Karte/Tinder-Nachzeichnung (`entwuerfe/alt/bilder/`).
 - **Vorbereitet:** Hinweis-Streifen „Pausiert“ mit „Fortsetzen“; Tages-Kürzel beim Scrollen (Prüfer-Vorschlag) offen.
 
-## 3 Plan ansehen + Bewerben – Entwurf 1B (`astra-1B.png`)
+## 3 Plan ansehen + Bewerben – Entwurf 1B (`astra-1B.png`; kein eigenes Bildschirmfoto, der Bildschirm öffnet sich per Tipp aus dem Wochenblatt)
 - **Ziel:** den Plan verstehen (was, wann, wo ungefähr, wer) und sich mit genau einem Satz bewerben.
 - **Warum so:** Blindprüfung 23 zu 20 für **1B**: der Plan als Titel in einer getönten Fläche, Uhrzeit · Stadtteil · Dauer in einer Zeile; „Erst wenn Lena zusagt, könnt ihr euch absprechen“ nimmt Druck. Bei 1A wirkte die große Restzahl wie Druck. Astra stimmte für 1A; da Astra seit 17.12. ausfällt, entscheidet Claude (ENTSCHEIDUNGSWEG 7) für 1B. Satz-Anfänge als Wort-Chips (Hinge-Prompts als Vorbild, aber nur ein Satz, P3). Melden oben rechts, 2 Tipps (Apple 1.2).
 - **Alternativen:** 1A große Uhrzeit + große Restzahl (`astra-1A.png`; besser, wenn Nutzer nach Zeit statt nach Aktivität wählen), Aushang mit Faktentabelle (bisherige Fassung, `entwuerfe/alt/`).

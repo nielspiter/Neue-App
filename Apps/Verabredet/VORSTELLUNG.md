@@ -1,6 +1,6 @@
 # PlanDuo – Vorstellung (Ordner Verabredet, Projekt „partnersuche“)
 
-Stand 18.12.2026 · Testversion auf TestFlight (mit Beispiel-Personen auf dem Gerät, noch ohne Server) · Begründung je Bildschirm mit Alternativen: `BEGRUENDUNG.md` ·
+Stand 18.12.2026 · Testversion fertig gebaut und geprüft (Bau + Tests grün, mit Beispiel-Personen auf dem Gerät, noch ohne Server); der Upload zu TestFlight lief bis zum letzten Schritt und wartet nur auf den App-Eintrag bei Apple · Begründung je Bildschirm mit Alternativen: `BEGRUENDUNG.md` ·
 Entscheidungsweg: `koordination/entscheidungen/partnersuche.md` (Zweig `claude/project-thread-cznay1`) · Bildschirmfotos: `docs/screenshots/Verabredet-*.jpg`.
 
 ## Was die App kann
