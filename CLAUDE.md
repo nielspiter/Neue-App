@@ -40,3 +40,7 @@ Freigaberegel der Messlatte (Fassung 3.1 Nr. 11) und mit dem Ja des Inhabers, ke
 zusammengelegt oder zurückgestellt sind und welche die Pilot-App ist: `docs/PORTFOLIO.md` (einzige gültige Liste).
 
 Zweiter Zugang (zweites Abo, eigenes Projekt am selben Repo): zuerst `docs/ERSTER_TAG.md`, dann `docs/UEBERGABE.md` (beide auf `cznay1`). Absprache zwischen den Zugängen nur über `docs/abstimmung/` auf `cznay1`.
+
+
+## Gedächtnis des Inhabers (zuerst lesen)
+Alle festen Wünsche des Inhabers in Kurzform: `koordination/WUENSCHE_INHABER.md` auf `claude/project-thread-cznay1` (`git fetch origin claude/project-thread-cznay1 && git show FETCH_HEAD:koordination/WUENSCHE_INHABER.md`). Neue Wünsche dort sofort ergänzen, damit der Inhaber nichts zweimal sagen muss.
