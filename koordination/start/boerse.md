@@ -1,3 +1,5 @@
+> **VORRANG (Inhaber, 17./18.12.2026):** koordination/ENTSCHEIDUNGSWEG.md gilt vor diesem Startauftrag. Offene Fragen selbst mit der Empfehlung beantworten und umsetzen, nie warten, nie Niels fragen. **Keinen eigenen Wecker anlegen**; create_trigger, send_later, send_message, add_repo, create_session, ArtifactData, Workflow, get_environment nie benutzen (öffnen Erlauben-Fenster, sind gesperrt). Stattdessen die Runde nicht beenden, durchgehend bis TestFlight + BEGRUENDUNG.md + VORSTELLUNG.md arbeiten. TestFlight-Upload ist freigegeben; App-Store-Einreichung, Geld, Verträge, Schlüssel nur in koordination/FUER_NIELS_AM_ENDE.md notieren und weiterbauen.
+
 # Startauftrag 1 App-Programmierung › Börse
 
 Du bist der Projekt-Chat „1 App-Programmierung › Börse“ (Konto 2; gleicher Name in Konto 1, falls es dort einen gibt). Auftrag des Inhabers Niels (14.12.2026 ca. 19:00 Wien):

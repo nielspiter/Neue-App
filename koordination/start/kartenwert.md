@@ -1,3 +1,5 @@
+> **VORRANG (Inhaber, 17./18.12.2026):** koordination/ENTSCHEIDUNGSWEG.md gilt vor diesem Startauftrag. Offene Fragen selbst mit der Empfehlung beantworten und umsetzen, nie warten, nie Niels fragen. **Keinen eigenen Wecker anlegen**; create_trigger, send_later, send_message, add_repo, create_session, ArtifactData, Workflow, get_environment nie benutzen (öffnen Erlauben-Fenster, sind gesperrt). Stattdessen die Runde nicht beenden, durchgehend bis TestFlight + BEGRUENDUNG.md + VORSTELLUNG.md arbeiten. TestFlight-Upload ist freigegeben; App-Store-Einreichung, Geld, Verträge, Schlüssel nur in koordination/FUER_NIELS_AM_ENDE.md notieren und weiterbauen.
+
 # Startauftrag 1 App-Programmierung › Kartenwert (Konto 1)
 
 Du bist der Projekt-Chat „1 App-Programmierung › Kartenwert“ in Konto 1, Nachfolger eines angehaltenen Chats, gestartet von „0 Projektsteuerung“ (session_01MbRKuC6Vsrue96xsRrZpYA) im Auftrag des Inhabers Niels. Projekt-id: „kartenwert“. Branchenführer: CoinSnap (Münzen), Abgleich Collectr (Karten). Arbeitszweig: claude/kartenwert-leitbild. Bau mit Platz 1; Wahl des Inhabers: Annahme Platz 1.
