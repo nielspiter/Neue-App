@@ -8,6 +8,11 @@ Besitzer ab 18.12.2026: Konto-1-Chat „1 App-Programmierung › Haushaltsbuch�
 Offen jetzt (18.12.): nur der App-Eintrag bei Apple (Niels) → dann TestFlight starten (Befehl unten, Schritt 1). Früher offen: Inhaber-Antwort App-Eintrag (dann TestFlight); danach Gerätetest-Fälle (große Schrift, offline) und Store-Bildschirmfotos.
 
 ## Stand (neueste oben)
+- 18.12.2026 ca. 17:30 Wien (Konto 1): **TestFlight erreicht** – App-Eintrag „Quedo: Haushaltsbuch“ von Niels angelegt, Lauf 50296263418 hochgeladen,
+  Build 259 VALID/READY_FOR_BETA_TESTING (noch keine interne Gruppe → Niels fügt sich hinzu, FUER_NIELS_AM_ENDE.md). VORSTELLUNG.md, BEGRUENDUNG.md fertig.
+  Bildschirmfotos: Läufe 50288014581, 50309117184, 50322955696 bekamen keinen Mac (abgebrochen), automatischer Wiederholungslauf läuft. Fehlen die
+  Bilder `docs/screenshots/Monatsrest-*.jpg` danach noch: screenshots.yml mit apps=Monatsrest erneut starten (zu ruhiger Zeit). Nächste Runde:
+  Rückmeldung von Niels aus TestFlight einarbeiten (Projektseite antworten/), sonst Feinschliff nach MESSLATTE.
 - 18.12.2026 ca. 12:45 Wien (Konto 1): **Prüflauf 50254256485 grün** (18 Tests). Name **Quedo** (8 Sprachen; Ordner/Bundle bleiben Monatsrest), neues
   App-Symbol C3 „Tagesbalken“ (Blindprüfung, `marke/`), **App-Sperre** (Face ID/Code) und **Beträge verbergen** (Auge auf Monat, Profil) aus der
   Video-Auswertung (`Sources/Views/PrivacyLock.swift`, `Decimal.shown`), Store-Texte + Datenschutzseite ergänzt, **BEGRUENDUNG.md** und **VORSTELLUNG.md**.
