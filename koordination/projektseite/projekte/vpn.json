@@ -1,18 +1,18 @@
 {
   "id": "vpn",
-  "name": "VPN (Homevia, vorläufig)",
+  "name": "VPN (Homevia)",
   "bereich_id": "apps",
-  "zustaendig": "Konto 2",
+  "zustaendig": "Konto 1",
   "leitbild": "NordVPN",
   "kurz": "VPN zur eigenen FRITZ!Box: 1 Tipp nach Hause, Auto-Schutz in fremden WLANs, WLAN-Prüfung. Kein Server-Abo.",
-  "aktualisiert": "2026-12-15T05:20:00+01:00",
-  "von": "1 App-Programmierung › VPN (Teil 6, Konto 2)",
-  "ampel": "gruen",
-  "fortschritt": 72,
-  "stand": "WireGuard fertig und freigeschaltet (Prüflauf grün). Astras Prüfung der App-Store-Texte und Übersetzungen ist eingearbeitet: neue Store-Texte in 8 Sprachen, 178 App-Texte verbessert. Neu: Aufklärungs-Seite „Deine VPN-Verbindung und deine Daten“ vor der ersten Einrichtung (Apple-Regel für VPN-Apps). Prüflauf grün (62 Tests). Entwurf der Datenschutz- und Hilfeseite liegt (docs/homevia/).",
-  "stand_datum": "2026-12-15",
-  "naechstes": "Test auf echtem iPhone per TestFlight, sobald der App-Eintrag da ist; Datenschutzseite: Name/Anschrift eintragen lassen und verlinken.",
-  "niels_muss": "1) App in App Store Connect anlegen: Bundle-ID com.nielspiter.heimtunnel (Name vorläufig Homevia) und zusätzlich com.nielspiter.heimtunnel.tunnel (WireGuard). 2) In docs/homevia/privacy.html und support.html Name, Anschrift und E-Mail eintragen (wie bei den anderen Apps).",
+  "aktualisiert": "2026-12-18 10:30",
+  "von": "Konto 1 · 1 App-Programmierung › VPN",
+  "ampel": "gelb",
+  "fortschritt": 90,
+  "stand": "Fertig bis kurz vor der Veröffentlichung: Bau und 62 Tests grün, WireGuard/IPSec/IKEv2, 8 Sprachen, Store-Texte, Bildschirmfotos, Begründung je Bildschirm mit Alternativen (BEGRUENDUNG.md) und Vorstellung (VORSTELLUNG.md). Apple-Kennungen mit VPN-Berechtigungen am 18.12. angelegt. TestFlight wartet nur noch auf den App-Eintrag in App Store Connect (Niels).",
+  "stand_datum": "2026-12-18",
+  "naechstes": "Sobald der App-Eintrag da ist: TestFlight-Lauf starten (testflight.yml, app=Heimtunnel, ref=claude/vpn-leitbild).",
+  "niels_muss": "App in App Store Connect anlegen: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Homevia: VPN nach Hause“ (falls vergeben „Homevia – VPN nach Hause“), Sprache Deutsch, Bundle-ID com.nielspiter.heimtunnel (steht jetzt in der Liste), SKU heimtunnel → „Erstellen“. Vor dem Einreichen: Apple 5.4 (VPN nur Organisation) klären.",
   "aufgaben": [
     {
       "nr": 1,
@@ -54,9 +54,9 @@
       "nr": 5,
       "phase": "Leitbild",
       "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-      "status": "in Arbeit",
-      "datum": "2026-12-14",
-      "ergebnis": "53 von 75 ausgewertet (Variante C); +27 NordVPN, +15 Proton VPN, +15 WireGuard/Router nachbestellt",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "53 Videos ausgewertet (Bildschirm-Katalog docs/leitbild/videos/Heimtunnel/); weitere Video-Auswertung gebremst (Video-Bremse 250 $)",
       "link": "docs/leitbild/videos/Heimtunnel/"
     },
     {
@@ -197,9 +197,9 @@
     {
       "phase": "Bau",
       "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "Astra-Auftrag frage-uebersetzung-vpn-1 angemeldet",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Astra hat Store-Texte und 178 App-Texte gegengelesen, eingearbeitet (15.12.)",
       "link": "",
       "nr": 21
     },
@@ -226,8 +226,8 @@
       "phase": "Test",
       "titel": "Testversion auf TestFlight für Ihr iPhone",
       "status": "blockiert",
-      "datum": "2026-12-14",
-      "ergebnis": "App-Eintrag in App Store Connect fehlt (Inhaber)",
+      "datum": "2026-12-18",
+      "ergebnis": "Bau grün; Apple-Kennungen jetzt angelegt. Es fehlt nur der App-Eintrag in App Store Connect (Niels, ca. 3 Min.) – danach lädt der Chat sofort hoch",
       "link": ""
     },
     {
@@ -243,9 +243,9 @@
       "nr": 26,
       "phase": "Veröffentlichung",
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "Store-Texte 8 Sprachen entworfen (Apps/Heimtunnel/STORE.md), Astra liest gegen (frage-store-vpn-1); Bildschirmfotos folgen",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "STORE.md 8 Sprachen, Bildschirmfotos DE/EN hell/dunkel, Datenblatt „keine Daten erhoben“; Bildschirmfotos 18.12. verbessert (Tagebuch mit Beispielen, Preis)",
       "link": "Apps/Heimtunnel/STORE.md"
     },
     {
@@ -288,9 +288,9 @@
       "nr": 31,
       "phase": "Veröffentlichung",
       "titel": "Hürde: Berechtigung Personal VPN / WLAN-Info im Entwicklerkonto",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "App-IDs com.nielspiter.heimtunnel (+ .tunnel) bei Apple angelegt, Personal VPN, WLAN-Info, Network Extensions an (Lauf 50254768412)",
       "link": "koordination/HUERDEN.md"
     },
     {
@@ -375,9 +375,9 @@
       "nr": 40,
       "phase": "Entwürfe",
       "titel": "Grundstile und alle Bildschirm-Varianten neu: leicht und modern (SOLL 22:55/23:00), Claude + Astra, Platz 1 einbauen",
-      "status": "in Arbeit",
-      "datum": "2026-12-14",
-      "ergebnis": "3 leichte Claude-Grundstile + 28 neue Varianten, Klarlicht vorläufig eingebaut; Astra-Entwürfe und Abstimmung laufen",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Stillgrau Platz 1 (Zweitprüfer + Astra blind), Platz 1 je Bildschirm eingebaut, siehe Apps/Heimtunnel/BEGRUENDUNG.md",
       "link": "",
       "stunden": 8
     },
@@ -396,9 +396,9 @@
       "nr": 42,
       "phase": "Marke",
       "titel": "Logo leicht: homevia-2 auf hellem Grund, feinere Formen (a/b/c), Astra-Prüfung",
-      "status": "in Arbeit",
-      "datum": "2026-12-14",
-      "ergebnis": "Empfehlung a",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "homevia-2 Stillgrau als App-Symbol; Varianten leicht a/b/c bleiben in marke/logo/",
       "link": "",
       "stunden": 2
     },
@@ -462,6 +462,15 @@
       "ergebnis": "Entwurf docs/homevia/privacy.html, wartet auf Name/Anschrift",
       "link": "",
       "stunden": 2
+    },
+    {
+      "nr": 49,
+      "phase": "Abschluss",
+      "titel": "Begründung je Bildschirm mit Alternativen (BEGRUENDUNG.md) und Vorstellung (VORSTELLUNG.md)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Apps/Heimtunnel/BEGRUENDUNG.md, Apps/Heimtunnel/VORSTELLUNG.md (Zweig claude/vpn-leitbild)",
+      "link": ""
     }
   ],
   "meilensteine": [
@@ -475,31 +484,31 @@
       "titel": "Entwürfe + Astra-Abstimmung",
       "datum": "2026-12-16",
       "schaetzung": true,
-      "status": "offen"
+      "status": "erledigt"
     },
     {
       "titel": "Bau Phase 1 (IPSec/IKEv2)",
       "datum": "2026-12-19",
       "schaetzung": true,
-      "status": "offen"
+      "status": "erledigt"
     },
     {
       "titel": "Testversion 1 (TestFlight)",
-      "datum": "2026-12-21",
+      "datum": "2026-12-19",
       "schaetzung": true,
-      "status": "offen"
+      "status": "blockiert"
     },
     {
       "titel": "WireGuard per QR",
       "datum": "2026-12-28",
       "schaetzung": true,
-      "status": "offen"
+      "status": "erledigt"
     },
     {
       "titel": "8 Sprachen fertig geprüft",
       "datum": "2026-12-30",
       "schaetzung": true,
-      "status": "offen"
+      "status": "erledigt"
     },
     {
       "titel": "Freigabe-Prüfung Messlatte",
@@ -521,6 +530,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-18",
+      "text": "Apple-Kennungen mit VPN-Berechtigungen angelegt; BEGRUENDUNG.md + VORSTELLUNG.md; Bildschirmfotos verbessert; TestFlight wartet auf App-Eintrag."
+    },
     {
       "datum": "2026-12-14",
       "text": "Start durch Konto 2: Leitbild NordVPN, Soll Heimtunnel, Hürden eingetragen."
@@ -577,11 +590,26 @@
       "zweig": "claude/vpn-leitbild",
       "fassung": "2",
       "datum": "2026-12-14"
+    },
+    {
+      "titel": "Begründung je Bildschirm mit Alternativen",
+      "repo_pfad": "Apps/Heimtunnel/BEGRUENDUNG.md",
+      "zweig": "claude/vpn-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "Vorstellung der App",
+      "repo_pfad": "Apps/Heimtunnel/VORSTELLUNG.md",
+      "zweig": "claude/vpn-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-18"
     }
   ],
   "leitbild_info": {
     "apple_id": "nein",
     "icloud": "nein",
     "web": "nein (nur Konto-Seite)"
-  }
+  },
+  "besitzer": "Konto 1 · 1 App-Programmierung › VPN"
 }

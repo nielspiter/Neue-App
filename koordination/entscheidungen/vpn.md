@@ -1,5 +1,13 @@
 # Entscheidungen VPN
 
+## Neueste zuerst (ab 18.12.2026, Format ENTSCHEIDUNGSWEG.md)
+- 2026-12-18 10:20 Wien · Frage: Wie werden Bildschirmfotos für Store und Begründung vollständig, obwohl der Simulator beim Start über `simctl` keine StoreKit-Datei lädt? · Alternativen: A) Bezahlseite ohne Preis zeigen, B) Preis nur im Demo-Modus (`-seedDemo`) aus festem Wert 9,99 € anzeigen, Kaufen bleibt gesperrt, C) Bezahlseite aus den Store-Bildern weglassen · gewählt B: zeigt die echte Seite, ohne in der ausgelieferten App etwas vorzutäuschen · Annahme: ja · umgesetzt in claude/vpn-leitbild (Commit da5dcccc).
+- 2026-12-18 10:20 Wien · Frage: Leeres Tagebuch auf dem Bildschirmfoto (Beispieldaten wurden ab dem 2. Start übersprungen) · Alternativen: A) Beispieldaten bei jedem Demo-Start neu, B) Bildschirmfoto-Reihenfolge ändern · gewählt A (robust, unabhängig von der Reihenfolge), Einträge mit Zuhause und „automatisch/von Hand“ · Annahme: nein (Fehler) · umgesetzt da5dcccc.
+- 2026-12-18 10:25 Wien · Frage: Apple-Kennungen (App-ID + Tunnel-Erweiterung) mit Personal VPN, WLAN-Info, Network Extensions selbst anlegen oder Niels überlassen? · Alternativen: A) selbst über den Lauf „App-IDs und Fähigkeiten“, B) Niels kreuzt beim Anlegen an · gewählt A: kostet nichts, kein Vertrag, spart Niels Schritte; der App-Eintrag selbst geht über die Schnittstelle nicht und bleibt bei Niels · Annahme: nein · Lauf 50254768412 grün.
+- 2026-12-18 10:30 Wien · Frage: Abschluss ohne TestFlight? · Alternativen: A) warten, B) alles andere fertigstellen (BEGRUENDUNG.md, VORSTELLUNG.md, Projektseite), TestFlight sofort nach dem App-Eintrag · gewählt B (ENTSCHEIDUNGSWEG Punkt 11, nur der Upload wartet) · umgesetzt claude/vpn-leitbild (cc5a599c).
+
+## Ältere Einträge (älteste zuerst)
+
 - 14.12.2026 19:00 Inhaber: App wird gebaut wie alle anderen (Auftrag „die letzten 23 Apps“).
 - 14.12.2026 19:00 Steuerung: Braucht Server-Verträge und Geld: App und Vergleich fertig bauen, Anbieter/Server als Frage.
 - 14.12.2026 20:00 Annahme (Chat 1 App-Programmierung › VPN, Konto 2): Branchenführer NordVPN (Umsatz DE/US, Top-3 Bewertungen DE). Quellen in Apps/Heimtunnel/LEITBILD.md.

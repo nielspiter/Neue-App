@@ -1,0 +1,24 @@
+{
+ "id": "vpn-appstore-eintrag",
+ "projekt": "vpn",
+ "art": "aufgabe",
+ "frage": "Für die erste Testversion von „Homevia“ (VPN nach Hause) auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 3 Minuten)?",
+ "warum": "Nur mit diesem Eintrag kann die Testversion zu TestFlight hochgeladen werden. Anlegen geht nur mit Ihrem Apple-Konto, nicht durch mich. Die App ist gebaut und geprüft (Bau + 62 Tests grün); die App-Kennung mit den VPN-Berechtigungen habe ich am 18.12. schon bei Apple angelegt.",
+ "optionen": [
+  "Erledigt",
+  "Geht nicht – ich brauche Hilfe",
+  "Später"
+ ],
+ "empfehlung": 0,
+ "anleitung": [
+  "Auf dem Computer https://appstoreconnect.apple.com/apps öffnen und mit Ihrer Apple-ID anmelden.",
+  "Oben links neben „Apps“ auf das blaue „+“ klicken, dann „Neue App“.",
+  "Plattform: Haken bei „iOS“. Name: „Homevia: VPN nach Hause“ (falls vergeben: „Homevia – VPN nach Hause“).",
+  "Primäre Sprache: Deutsch. Bundle-ID: „Homevia – com.nielspiter.heimtunnel“ aus der Liste wählen (fehlt sie, bitte „Geht nicht“ wählen).",
+  "SKU: heimtunnel. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
+ ],
+ "prio": 2,
+ "status": "offen",
+ "quelle": "docs/EINRICHTUNG.md Abschnitt 1d",
+ "erstellt": "2026-12-18T09:35:00Z"
+}
