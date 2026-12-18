@@ -49,3 +49,4 @@ Format: Zeit (Wien) · Konto · Anweisung wörtlich · Ergebnis
 - 2026-12-18 ca. 11:45 Wien · Konto 1 · Blindtest 5, Stil und Budget: Kachel „Passend“ mit Funken auf Akzentfläche, gleich hohe Kacheln, Budget über den Stilen. Nicht gebaut (3 Läufe heute erreicht), Bau mit Fotos am 19.12.
 - 2026-12-18 ca. 13:40 Wien · Konto 1 · TestFlight-Lauf 50267082321: App gebaut und signiert, Upload scheitert mit „Error Downloading App Information“ = App-Eintrag bei Apple fehlt (steht in FUER_NIELS_AM_ENDE.md). Erneut versuchen, sobald der Eintrag besteht.
 - 2026-12-18 ca. 15:40 Wien · Konto 1 · Beispielräume der Bildschirmfotos mit eigenen Preisspannen je Budget (Blindtest 5); Bau am 19.12.
+- 2026-12-19 ca. 00:35 Wien · Konto 1 · Bau + Bildschirmfotos der Blindtest-5-Feinarbeiten (Stil und Budget, Beispielraum-Preise), erster Lauf des Tages; danach Blindtest 6.
