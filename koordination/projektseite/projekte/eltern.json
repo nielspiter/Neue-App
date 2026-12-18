@@ -5,11 +5,11 @@
  "zustaendig": "Konto 1",
  "leitbild": "OurFamilyWizard (Co-Parenting-Führer US); Abgleich TalkingParents, 2houses, Elterntakt (DE)",
  "kurz": "Alternio: Betreuungsplan, Übergaben, Ausgaben mit Ausgleich, Kinder-Infos nur auf dem iPhone; Foto von Elternbrief/Beleg wird Termin/Ausgabe.",
- "aktualisiert": "2026-12-18 15:25 Wien",
+ "aktualisiert": "2026-12-18 18:30 Wien",
  "von": "1 App-Programmierung › Getrennte Eltern (Konto 1)",
  "ampel": "gruen",
- "fortschritt": 95,
- "stand": "Testversion 262 auf TestFlight (18.12.). Bevorzugte Fassung: Design v2 „Leicht Duo“, Symbol „Pendel“, 8 Sprachen (37 Korrekturen), CI grün. BEGRUENDUNG.md + VORSTELLUNG.md fertig.",
+ "fortschritt": 100,
+ "stand": "Vorläufiger Abschluss: Testversion 266 auf TestFlight (behebt leeren Ausgaben-Bildschirm aus 262). Design v2 „Leicht Duo“, CI grün, 13 Bildschirmfotos, BEGRUENDUNG.md + VORSTELLUNG.md.",
  "stand_datum": "2026-12-18",
  "naechstes": "Ihre Rückmeldung zur Testversion; vor Einreichung: Abos, Markenprüfung, Ferien-Abgleich, Kontaktdaten (FUER_NIELS_AM_ENDE.md).",
  "niels_muss": "nichts Dringendes (App-Eintrag erledigt); vor Einreichung: Abos, Markenprüfung, Ferien-Abgleich, Kontaktdaten (FUER_NIELS_AM_ENDE.md)",
@@ -227,7 +227,7 @@
    "titel": "Testversion auf TestFlight für Ihr iPhone",
    "status": "erledigt",
    "datum": "2026-12-18",
-   "ergebnis": "Testversion 262 hochgeladen (Lauf 50308580220)",
+   "ergebnis": "Testversion 266 (Lauf 50341002187); vorher 262",
    "link": ""
   },
   {
@@ -243,9 +243,9 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "in Arbeit",
-   "datum": "2026-12-15",
-   "ergebnis": "Store-Texte 8 Sprachen fertig; Datenschutz-/Hilfeseite docs/pendelplan/ (18.12.); Bildschirmfotos laufen",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Store-Texte 8 Sprachen, Datenschutz-/Hilfeseite, 13 Bildschirmfotos (docs/screenshots/Pendelplan-*)",
    "link": "claude/eltern-leitbild:Apps/Pendelplan/STORE.md"
   },
   {
@@ -409,6 +409,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-18",
+   "text": "Fotos: Ausgaben-Bildschirm leer → behoben; Kalender leichter; Testversion 266"
+  },
   {
    "datum": "2026-12-18",
    "text": "CI grün, Testversion 262 auf TestFlight, Vorstellung fertig"

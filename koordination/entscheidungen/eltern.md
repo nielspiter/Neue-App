@@ -3,6 +3,8 @@
 ## Entscheidungsweg ab 18.12.2026 (Format ENTSCHEIDUNGSWEG.md: Datum · Frage · Alternativen · gewählt + Begründung · Annahme · umgesetzt in)
 Neueste oben.
 
+- 2026-12-18 18:20 Wien · **Fehler im Foto-Lauf: Ausgaben-Bildschirm leer; Kalender zu schwer** · A Knopfreihe fest statt ViewThatFits im unteren Rand + Kalender mit Tönungen / B nur melden · **A**, Fotos bestätigen beides, Testversion 266 nachgeschoben · Commit 2e50dc8d
+
 - 2026-12-18 15:20 Wien · **TestFlight** · ungefragt hochgeladen (ENTSCHEIDUNGSWEG Nr. 4) · Testversion 262, Lauf 50308580220 · Vorstellung: `Apps/Pendelplan/VORSTELLUNG.md`
 - 2026-12-18 12:20 Wien · **Übersetzungen gegenlesen ohne freie Modelle (gesperrt)?** · A warten / B Claude-Unteragent als Zweitprüfer · **B** – 37 echte Fehler behoben (FR einheitlich „tu“, Fachbegriffe IT/NL/PL); Muttersprachler-Prüfung vor Einreichung empfohlen · Annahme ja
 

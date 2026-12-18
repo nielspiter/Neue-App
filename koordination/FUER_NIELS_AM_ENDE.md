@@ -229,7 +229,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 
 ## eltern (Alternio, Ordner Pendelplan – getrennte Eltern)
-- ✓ App-Eintrag erledigt (18.12., „Alternio – Betreuungsplan“, Bundle-ID `com.nielspiter.alternio`); Testversion 262 ist auf TestFlight – bitte auf dem iPhone ausprobieren.
+- ✓ App-Eintrag erledigt (18.12., „Alternio – Betreuungsplan“, Bundle-ID `com.nielspiter.alternio`); Testversion 266 ist auf TestFlight – bitte auf dem iPhone ausprobieren.
 - **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `pendelplan.premium.yearly` 29,99 €/Jahr mit 7 Tagen gratis, `pendelplan.premium.monthly` 3,99 €/Monat. Nur ein Elternteil braucht Plus.
 - **Markenprüfung „Alternio“** (DPMA/EUIPO/USPTO Kl. 9/45) und Domains – Empfehlung: vor der Einreichung; Ersatzname Pontio liegt bereit.
 - **Schulferien prüfen:** In der App stehen nur die Sommerferien 2027 aller 16 Länder (aus übereinstimmenden Ferienportalen, kmk.org war gesperrt). Empfehlung: vor der Einreichung einmal mit kmk.org vergleichen (10 Min.) oder den Chat mit Netzfreigabe für kmk.org laufen lassen.
