@@ -28,6 +28,7 @@ Volltexte: koordination/SOLL.md (Nachträge, neueste unten), docs/LEITBILD_VERFA
 - 15.12.2026 ~21:21 Wien · Pharmazie-Ideen P1–P4 nur STANDBY als App-Ideen (docs/PORTFOLIO.md): Pläne ja, nicht bauen/fertigstellen ohne ausdrückliches Ja; ersetzt die Aufnahme in die App-Programmierung von 21:17/21:20
 - 15.12.2026 ~22:15 Wien · P1 Essen-und-Medikamente-Abgleich verworfen (Haftung beim App-Anbieter); P4 Lieferengpass-Assistent wäre Ausbau im Apotheken-Gehirn (Standby)
 - 15.12.2026 ~22:19 Wien · Alle vier Pharmazie-Ideen P1–P4 verworfen (Haftung bzw. gibt es schon); nicht bauen, nicht planen; Standardabfrage bleibt
+- 18.12.2026 ~14:03 Wien · Vermarktungsweg (Funnel) der Marktführer je App mit dem Werkzeug REM auslesen und nachbauen (Anzeigen, Landingpage, App Store, Testphase + Preis), eigene Regeln (ehrliche Bezahlseite, nichts veröffentlichen ohne Ja) gehen vor · docs/branche/vermarktung/VERMARKTUNGSWEG_2026-12-18.md, Paket MKT-0001
 
 ## Recherche
 - Videos: Bremse 250 $ bleibt (14.12. 23:10) – alle bisher ausgewerteten Videos (meist 30–53 je App) reichen; Lücken kostenlos per Internet-Recherche. (Früher: 75 je App), Bildschirm-Katalog, Internet (App Store DE/US, Hilfeseiten, ≥ 40 Bewertungen, Tests, Foren).

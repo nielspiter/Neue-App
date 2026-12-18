@@ -41,3 +41,6 @@ Stand 2026-11-28. Zusammenfassung der Projektanweisungen und des Projekt-Gedäch
 Jede Arbeit folgt sechs Schritten: 1 Markt lesen, 2 Soll-Konzept, 3 bauen, 4 testen, 5 Erkenntnisse auf alle Apps
 übertragen (ohne die Apps gleichzumachen), 6 Messlatte anheben. Grenzen: nichts im Namen des Inhabers posten, nichts
 Kostenpflichtiges ohne Ja, keine gekauften Bewertungen.
+
+## Vermarktung (Nachtrag 18.12.2026)
+- Vermarktungsweg der Marktführer auslesen und nachbauen: `docs/branche/vermarktung/VERMARKTUNGSWEG_2026-12-18.md` (Werkzeug REM, Beispiel Cal AI, Verfahren je App, Schutzfilter).
