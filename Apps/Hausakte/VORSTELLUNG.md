@@ -33,8 +33,7 @@ CamScanner (47 Videos ausgewertet) erkennt weder Fristen noch sortiert er nach I
 
 ## Stand
 - Prüfläufe (Bau + Tests) über den Zweig `claude/scanner-lauf`; Bildschirmfotos in `fotos/`.
-- **TestFlight:** App-Kennung bei Apple angelegt (18.12.). Der Upload braucht noch den App-Eintrag in App Store Connect – das ist ein 3-Minuten-Schritt für Sie
-  (Anleitung in `koordination/FUER_NIELS_AM_ENDE.md`, Abschnitt „scanner“). Danach lädt der Chat die Testversion sofort hoch.
+- **TestFlight:** Testversion am 18.12.2026 hochgeladen (Lauf 50267148066, „Uploaded Hausakte“). Nach der Verarbeitung bei Apple erscheint sie in der TestFlight-App auf Ihrem iPhone.
 
 ## Was noch bei Ihnen liegt
-App-Eintrag in App Store Connect, Preise anlegen, Markenprüfung „Folenda“, Anschrift auf der Datenschutzseite, Muttersprachler-Prüfung der Store-Texte, Einreichen bei Apple.
+Preise anlegen (Jahresabo + Einmalkauf), Markenprüfung „Folenda“, Anschrift auf der Datenschutzseite, Muttersprachler-Prüfung der Store-Texte, Einreichen bei Apple.
