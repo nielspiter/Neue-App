@@ -8,10 +8,10 @@
   "aktualisiert": "2026-12-18",
   "von": "1 App-Programmierung › Instrument lernen (Konto 1)",
   "ampel": "gruen",
-  "fortschritt": 90,
+  "fortschritt": 92,
   "stand": "NotaVolta ist in TestFlight (18.12.). Bevorzugte Fassung: Kammerton, Wochen-Fahrplan, Sprach-Blatt. Begründung je Bildschirm, Vorstellung, Store-Texte 8 Sprachen, Datenschutzseite fertig.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Bildschirmfotos neu (Lauf 50295414693), Auswertungs-Rezept wartet auf den Sammelzweig.",
+  "naechstes": "Wartet auf: Auswertungs-Rezept im Sammelzweig (Steuerung) und die Punkte bei Niels (Preis, Marke, Anbieter-Angaben, Ja zum Einreichen).",
   "niels_muss": "Preis bestätigen, Markenprüfung, Anbieter-Angaben, später Ihr Ja zum Einreichen (FUER_NIELS_AM_ENDE.md).",
   "aufgaben": [
     {
@@ -579,6 +579,10 @@
     {
       "datum": "2026-12-18",
       "text": "Zweite Testversion mit den Feinheiten aus der Blindprüfung hochgeladen (Lauf 50295418743)."
+    },
+    {
+      "datum": "2026-12-18",
+      "text": "Bildschirmfotos neu (alle 23): Beispiel-Notenfoto sichtbar, keine Mikrofon-Abfrage mehr auf den Fotos."
     }
   ],
   "ergebnisse": [
