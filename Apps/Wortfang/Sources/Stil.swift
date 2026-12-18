@@ -2,55 +2,83 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Zentrales Aussehen von Wortfang: Grundstil „Prägeband“ (Platz 1 der Entwürfe, `entwuerfe/bewertung.md`).
-/// Kühlgrau als Grund, Tinte, Prägeband-Blau und -Rot; Schriften Assistant (Text) und Staatliches (Titel, Bänder);
-/// 3-pt-Ecken, 2-pt-Linien statt Schatten, Bandstreifen mit schrägem Anschnitt.
-/// Alle Ansichten nehmen Farben, Maße, Formen und Schriften nur von hier.
-/// Verboten (SOLL Abschnitt 12, KI-Look): Verläufe, weiche Schatten, runde Karten, Emoji, Symbol im Farbkreis.
+/// Zentrales Aussehen von Pictolex: Grundstil „Mohn leicht“ nach dem Projektstandard Design (koordination/DESIGN_STANDARD.md):
+/// kühles Hellgrau, weiße Karten mit feiner Linie (Radius 20), Systemschrift SF Pro, schwarze Pillen-Haupttaste,
+/// eine Akzentfarbe Mohnrot. Markenzeichen: Merktreppe und Wort-Marken im eigenen Foto.
+/// Alle Ansichten nehmen Farben, Maße, Formen und Schriften nur von hier (ein Wechsel des Grundstils = diese Datei).
+/// Verboten: Beige/Papier, Serifen- oder Versalien-Titel, dicke dunkle Rahmen, Stempel, Etiketten-Optik.
 enum Stil {
     // MARK: Farben (hell / dunkel). Schriftfarben auf `papier` und `karte` mindestens 4,5:1.
 
-    /// Grund jeder Seite: Kühlgrau.
-    static let papier = dyn(0xEDEEF0, 0x121417)
-    /// Flächen (Tabellen, Rundenblock, Antwort-Streifen).
-    static let karte = dyn(0xFFFFFF, 0x1C1F24)
-    /// Tinte: Text und 2-pt-Linien.
-    static let tinte = dyn(0x141414, 0xECEDEF)
-    /// Leiser Text (Etiketten, Erklärungen).
-    static let leise = dyn(0x5D6168, 0xA3A8B0)
-    /// Rahmenlinie (2 pt) in Tinte.
-    static let linie = dyn(0x141414, 0xD5D8DD)
-    /// Feine Trennlinie zwischen Zeilen.
-    static let regel = dyn(0xC9CCD1, 0x3A3F47)
-    /// Prägeband-Blau als Fläche (Bänder, Haupttaste); Weiß darauf etwa 8:1 (hell) und 5,8:1 (dunkel).
-    static let akzent = dyn(0x1747A6, 0x2B5FC7)
-    /// Blau als Schriftfarbe auf dem Grund.
-    static let akzentText = dyn(0x1747A6, 0x8FB1FF)
-    /// Schrift auf Blau und Rot.
-    static let aufAkzent = dyn(0xFFFFFF, 0xFFFFFF)
-    /// Prägeband-Rot als Fläche (Stufe 1, freier Tag, Markierung); Weiß darauf etwa 4,9:1.
-    static let rot = dyn(0xD7261E, 0xC8302A)
-    /// Rot als Schriftfarbe („bitte prüfen“, Hinweise).
-    static let signal = dyn(0xB71F18, 0xFF8C84)
-    static let richtig = dyn(0x1F7A47, 0x7BD99A)
-    static let falsch = dyn(0xB71F18, 0xFF8C84)
-    /// Platzhalter-Fläche für Szenen ohne Foto.
-    static let fotoGrund = dyn(0xC4C9D0, 0x3A3F47)
-    /// Zarter Grund hinter gewählten Dingen (z. B. Paar-Aufgabe).
-    static let hauch = dyn(0xE3E8F3, 0x1E2738)
+    /// Aktiver Grundstil (Schalter für die vorbereiteten Alternativen, siehe `BEGRUENDUNG.md`).
+    /// Startargument `-stil mohn` (Standard), `-stil tinte` (Schwarz/Monochrom) oder `-stil blau` (frühere Prägeband-Farbe, leicht).
+    static let variante: String = UserDefaults.standard.string(forKey: "stil") ?? "mohn"
 
-    // MARK: Maße
+    /// Grund jeder Seite: kühles Hellgrau (Projektstandard Design, wie Cal AI).
+    static let papier = dyn(0xF6F7F9, 0x0B0B0F)
+    /// Karten und Flächen: Weiß auf dem hellgrauen Grund.
+    static let karte = dyn(0xFFFFFF, 0x16171C)
+    /// Haupttext.
+    static let tinte = dyn(0x111318, 0xF2F3F5)
+    /// Nebentext (Erklärungen, Beschriftungen).
+    static let leise = dyn(0x6B7280, 0x9CA3AF)
+    /// Feine Kartenlinie.
+    static let linie = dyn(0xE6E8EC, 0x2A2C33)
+    /// Feine Trennlinie zwischen Zeilen.
+    static let regel = dyn(0xECEDF0, 0x24262C)
+    /// Die eine Akzentfarbe: Mohnrot (aus dem „LEX“-Band des Logos). Weiß darauf 5,0:1 (hell) und 4,6:1 (dunkel).
+    static let akzent: Color = {
+        switch variante {
+        case "tinte": return dyn(0x111318, 0x3A3F47)
+        case "blau": return dyn(0x2346C8, 0x3D63E0)
+        default: return dyn(0xD52B23, 0xE5443A)
+        }
+    }()
+    /// Akzent als Schriftfarbe auf hellem Grund.
+    static let akzentText: Color = {
+        switch variante {
+        case "tinte": return dyn(0x111318, 0xF2F3F5)
+        case "blau": return dyn(0x2346C8, 0x9DB4FF)
+        default: return dyn(0xC2261F, 0xFF7A70)
+        }
+    }()
+    /// Schrift auf Akzent, Markierung und Haupttaste.
+    static let aufAkzent = dyn(0xFFFFFF, 0xFFFFFF)
+    /// Zweite Markierung (Stufe 1, freier Tag, nicht gewusst): ruhiges Graphit statt Strafrot (SOLL: ohne Strafe).
+    static let rot = dyn(0x2B2E35, 0x4A4F58)
+    /// Hinweis-Schrift („bitte prüfen“).
+    static let signal = dyn(0xB4261F, 0xFF8C84)
+    static let richtig = dyn(0x13804B, 0x4CC38A)
+    static let falsch = dyn(0x2B2E35, 0xC9CDD4)
+    /// Platzhalter-Fläche für Szenen ohne Foto.
+    static let fotoGrund = dyn(0xE4E7EB, 0x2A2C33)
+    /// Zarte Akzent-Tönung hinter gewählten Dingen.
+    static let hauch: Color = {
+        switch variante {
+        case "tinte": return dyn(0xF0F1F3, 0x1E2026)
+        case "blau": return dyn(0xEAF0FD, 0x1B2340)
+        default: return dyn(0xFDECEA, 0x2A1716)
+        }
+    }()
+    /// Haupttaste: Schwarz (hell) bzw. Weiß (dunkel), Pillenform.
+    static let knopf = dyn(0x111318, 0xF2F3F5)
+    static let aufKnopf = dyn(0xFFFFFF, 0x111318)
+    /// Zweite Taste: helle Fläche.
+    static let knopfLeise = dyn(0xEEF0F3, 0x22242A)
+
+    // MARK: Maße (8er-Raster)
 
     static let rand: CGFloat = 20
     static let abstand: CGFloat = 12
-    /// Ecken: 3 pt.
-    static let radius: CGFloat = 3
-    /// Rahmenlinien: 2 pt statt Schatten.
-    static let strich: CGFloat = 2
+    /// Ecken großer Karten.
+    static let radius: CGFloat = 20
+    /// Ecken kleiner Kacheln und Felder.
+    static let radiusKlein: CGFloat = 12
+    /// Linienstärke: fein.
+    static let strich: CGFloat = 1
     /// Feine Linie.
     static let haar: CGFloat = 1
-    /// Schräger Anschnitt der Bänder.
-    static let anschnitt: CGFloat = 5
+    static let anschnitt: CGFloat = 0
     static let kachelHoehe: CGFloat = 54
 
     /// Farbe für hell und dunkel aus zwei Hex-Werten.
@@ -65,91 +93,75 @@ enum Stil {
 
 // MARK: - Schriften
 
-/// Eingebundene Schriften (SIL Open Font License, `Resources/Fonts`, in `project.yml` unter `UIAppFonts`).
-/// Fehlt eine Schrift, nimmt die App die Systemschrift in derselben Rolle.
+/// Systemschrift SF Pro (Projektstandard Design). Zahlen in SF Pro Rounded.
 enum Schrift {
-    static let kopf = "Staatliches-Regular"
-    static let text = "Assistant-Regular"
-    static let halb = "Assistant-SemiBold"
-    static let fett = "Assistant-ExtraBold"
-    static let alle = [kopf, text, halb, fett]
-
-    /// Welche Schriften wirklich geladen sind.
-    static let geladen: Set<String> = Set(alle.filter { UIFont(name: $0, size: 12) != nil })
-
-    /// Assistant hat nicht alle polnischen Buchstaben (ą, ć, ń, ź, ż): bei Polnisch als App- oder Lernsprache Systemschrift.
-    static var textSchriftPasst: Bool {
-        AppSprache.code != "pl" && Lernsprache.code != "pl"
-    }
-
-    /// Titel und Bänder (Staatliches, nur Großbuchstaben), wächst mit der Textgröße des iPhones.
+    /// Titel: SF Pro semibold, wächst mit der Textgröße des iPhones.
     static func titel(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        if geladen.contains(kopf) { return .custom(kopf, size: size, relativeTo: style) }
-        return Font.system(style).weight(.heavy).width(.condensed)
+        .system(size: size, weight: .semibold).leading(.tight)
     }
 
-    /// Fließtext (Assistant), wächst mit der Textgröße des iPhones.
+    /// Fließtext: SF Pro.
     static func lauf(_ size: CGFloat, relativeTo style: Font.TextStyle, gewicht: Font.Weight) -> Font {
-        let name: String
+        let w: Font.Weight
         switch gewicht {
-        case .regular, .light, .thin, .ultraLight: name = text
-        case .medium, .semibold: name = halb
-        default: name = fett
+        case .heavy, .black, .bold: w = .semibold
+        default: w = gewicht
         }
-        if textSchriftPasst && geladen.contains(name) { return .custom(name, size: size, relativeTo: style) }
-        return Font.system(style).weight(gewicht)
+        return Font.system(style).weight(w)
+    }
+
+    /// Große Zahl: leicht, gerundet.
+    static func zahl(_ style: Font.TextStyle) -> Font {
+        Font.system(style, design: .rounded).weight(.regular)
     }
 }
 
-/// Schrift-Rollen (Hierarchie): Kopf 32 · Band-Zahl 22 · Titel/Wort 20 · Text 16 · Band 15 · Notiz 13 · Etikett 11 (Versalien).
+/// Schrift-Rollen (Hierarchie, SF Pro, wächst mit der Textgröße): Kopf 28 semibold · Zahl 22 gerundet · Titel/Wort 20 · Text 17 · Notiz 13 · Abschnitt 13 semibold grau.
 enum SchriftRolle {
-    /// Große Überschrift (Staatliches 32), z. B. „14 KARTEN FÄLLIG“.
+    /// Große Überschrift, z. B. „14 Aufgaben“.
     case kopf
-    /// Zwischentitel (Staatliches 20), z. B. „WORTFANG“, Frage in der Runde.
+    /// Zwischentitel, z. B. Frage in der Runde.
     case titel
-    /// Zahl oder Wort auf einem Band (Staatliches 22).
+    /// Zahl (gerundet, leicht).
     case bandZahl
-    /// Wort auf einem Etikett im Foto (Assistant fett 15, Versalien).
+    /// Wort-Marke im Foto.
     case band
-    /// Fließtext (Assistant 16).
+    /// Fließtext.
     case text
-    /// Hervorgehobener Text (Assistant fett 16).
+    /// Hervorgehobener Text (semibold).
     case textStark
-    /// Großes Lernwort (Assistant fett 20).
+    /// Großes Lernwort.
     case wort
-    /// Notiz (Assistant 13).
+    /// Notiz.
     case notiz
-    /// Fette Notiz (Assistant fett 13), z. B. Stufen-Beschriftung.
+    /// Hervorgehobene Notiz, z. B. Stufen-Beschriftung.
     case notizStark
-    /// Kleine Überschrift in Versalien (Assistant fett 11, gesperrt).
+    /// Abschnittsüberschrift: klein, semibold, grau (keine Versalien).
     case etikett
 
     var font: Font {
         switch self {
-        case .kopf: return Schrift.titel(32, relativeTo: .largeTitle)
-        case .titel: return Schrift.titel(20, relativeTo: .title3)
-        case .bandZahl: return Schrift.titel(22, relativeTo: .title2)
-        case .band: return Schrift.lauf(15, relativeTo: .subheadline, gewicht: .heavy)
-        case .text: return Schrift.lauf(16, relativeTo: .body, gewicht: .regular)
-        case .textStark: return Schrift.lauf(16, relativeTo: .body, gewicht: .heavy)
-        case .wort: return Schrift.lauf(20, relativeTo: .title3, gewicht: .heavy)
-        case .notiz: return Schrift.lauf(13, relativeTo: .footnote, gewicht: .regular)
-        case .notizStark: return Schrift.lauf(13, relativeTo: .footnote, gewicht: .heavy)
-        case .etikett: return Schrift.lauf(11, relativeTo: .caption2, gewicht: .heavy)
+        case .kopf: return Font.system(.title, design: .default).weight(.semibold)
+        case .titel: return Font.system(.title3).weight(.semibold)
+        case .bandZahl: return Schrift.zahl(.title2)
+        case .band: return Font.system(.subheadline).weight(.semibold)
+        case .text: return Font.system(.body)
+        case .textStark: return Font.system(.body).weight(.semibold)
+        case .wort: return Font.system(.title3).weight(.semibold)
+        case .notiz: return Font.system(.footnote)
+        case .notizStark: return Font.system(.footnote).weight(.semibold)
+        case .etikett: return Font.system(.footnote).weight(.semibold)
         }
     }
 
     var sperrung: CGFloat {
         switch self {
-        case .etikett: return 1.0
-        case .band: return 0.8
         default: return 0
         }
     }
 
     var versalien: Bool {
         switch self {
-        case .etikett, .band: return true
         default: return false
         }
     }
@@ -168,37 +180,31 @@ extension View {
         background(Stil.papier.ignoresSafeArea())
     }
 
-    /// Fläche mit 2-pt-Rand in Tinte, 3-pt-Ecken, ohne Schatten.
+    /// Karte: Weiß, Radius 20, feine Linie und ein sehr leichter Schatten.
     func wortFlaeche(_ farbe: Color = Stil.karte, rand: Color = Stil.linie) -> some View {
-        background(RoundedRectangle(cornerRadius: Stil.radius, style: .continuous).fill(farbe))
-            .overlay(RoundedRectangle(cornerRadius: Stil.radius, style: .continuous).stroke(rand, lineWidth: Stil.strich))
+        background(RoundedRectangle(cornerRadius: Stil.radius, style: .continuous).fill(farbe)
+            .shadow(color: .black.opacity(0.04), radius: 8, x: 0, y: 4))
+            .overlay(RoundedRectangle(cornerRadius: Stil.radius, style: .continuous).stroke(rand, lineWidth: Stil.haar))
     }
 
-    /// Fläche mit rotem Kopfstreifen (Rundenblock, Lernausweis, Ergebnisliste).
-    func wortBlock(kopf: Color = Stil.rot) -> some View {
+    /// Hervorgehobene Karte (Tagesrunde, Lernausweis, Ergebnisliste): wie `wortFlaeche`, ohne Kopfstreifen.
+    func wortBlock(kopf: Color = Stil.akzent) -> some View {
         wortFlaeche()
-            .overlay(alignment: .top) { Rectangle().fill(kopf).frame(height: 5) }
     }
 }
 
-// MARK: - Prägeband
+// MARK: - Marken (früher „Prägeband“)
 
-/// Bandstreifen mit schrägem Anschnitt links unten und rechts oben (wie ein geprägtes Etikett).
+/// Form der Wort-Marken: Kapsel (früher schräg angeschnittenes Band).
 struct BandForm: Shape {
     var schnitt: CGFloat = Stil.anschnitt
 
     func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX + schnitt, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX - schnitt, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.closeSubpath()
-        return path
+        Capsule(style: .continuous).path(in: rect)
     }
 }
 
-/// Wiederverwendbares Prägeband-Etikett: weiße Schrift auf Blau (oder Rot/Tinte), schräg angeschnitten.
+/// Wort- oder Zahlmarke: weiße Schrift auf Akzent (oder Graphit), Kapselform.
 struct PraegeBand: View {
     let text: String
     var farbe: Color = Stil.akzent
@@ -213,25 +219,25 @@ struct PraegeBand: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .padding(.horizontal, 10)
-            .padding(.vertical, 3)
+            .padding(.vertical, 4)
             .frame(maxWidth: breit ? .infinity : nil)
             .background(BandForm().fill(farbe))
     }
 }
 
-/// Stempel „bitte prüfen“: roter Rahmen, rote Versalien.
+/// Hinweis „bitte prüfen“: zarte Pille mit Hinweis-Schrift.
 struct PruefStempel: View {
     var body: some View {
         Text(T("word.review"))
-            .schrift(.etikett)
+            .schrift(.notizStark)
             .foregroundStyle(Stil.signal)
-            .padding(.horizontal, 6)
+            .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .overlay(Rectangle().stroke(Stil.signal, lineWidth: Stil.strich))
+            .background(Capsule().fill(Stil.hauch))
     }
 }
 
-/// Kleine Überschrift in Versalien (z. B. „MERKTREPPE · 131 WÖRTER“).
+/// Abschnittsüberschrift (z. B. „Merktreppe · 131 Wörter“).
 struct Etikett: View {
     let text: String
     var farbe: Color = Stil.leise
@@ -251,35 +257,33 @@ struct Etikett: View {
 
 // MARK: - Tasten
 
-/// Haupttaste: Prägeband-Blau, 2-pt-Rand in Tinte, Titel in Staatliches.
+/// Haupttaste: schwarze Pille (dunkel: weiß), SF Pro semibold.
 struct WortTaste: ButtonStyle {
     var aktiv = true
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Schrift.titel(18, relativeTo: .headline))
-            .foregroundStyle(Stil.aufAkzent)
+            .font(.system(.headline).weight(.semibold))
+            .foregroundStyle(aktiv ? Stil.aufKnopf : Stil.leise)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: PremiumMetrics.buttonHeight)
-            .background(RoundedRectangle(cornerRadius: Stil.radius, style: .continuous)
-                .fill(aktiv ? Stil.akzent : Stil.leise))
-            .overlay(RoundedRectangle(cornerRadius: Stil.radius, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
+            .background(Capsule(style: .continuous).fill(aktiv ? Stil.knopf : Stil.knopfLeise))
             .opacity(configuration.isPressed ? 0.85 : 1)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
     }
 }
 
-/// Zweite Taste: Rand in Tinte statt Fläche.
+/// Zweite Taste: helle Pille.
 struct WortRandTaste: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Schrift.titel(17, relativeTo: .headline))
+            .font(.system(.headline).weight(.semibold))
             .foregroundStyle(Stil.tinte)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: PremiumMetrics.buttonHeight)
-            .background(RoundedRectangle(cornerRadius: Stil.radius, style: .continuous).fill(Stil.karte))
-            .overlay(RoundedRectangle(cornerRadius: Stil.radius, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
+            .background(Capsule(style: .continuous).fill(Stil.knopfLeise))
             .opacity(configuration.isPressed ? 0.85 : 1)
     }
 }

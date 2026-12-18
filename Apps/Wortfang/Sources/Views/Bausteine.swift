@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Merktreppe: fünf nach rechts ansteigende Stufen (1 – 3 – 7 – 14 – 30 Tage), auf jeder ein Prägeband mit der Wortzahl.
-/// Stufe 1 rot (kommt morgen wieder), die anderen blau; oben angekommen sitzt ein Wort. Ersetzt Ring und Balken.
+/// Merktreppe: fünf nach rechts ansteigende Stufen (1 – 3 – 7 – 14 – 30 Tage), auf jeder eine Kapsel mit der Wortzahl.
+/// Stufe 1 Graphit (kommt morgen wieder), die anderen in der Akzentfarbe; oben angekommen sitzt ein Wort. Ersetzt Ring und Balken.
 struct MerktreppeBild: View {
     let stufen: [Int]
     let faellig: Int
@@ -11,12 +11,11 @@ struct MerktreppeBild: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .bottom, spacing: -Stil.strich) {
+            HStack(alignment: .bottom, spacing: 6) {
                 ForEach(Array(stufen.enumerated()), id: \.offset) { index, zahl in
                     stufe(index: index, zahl: zahl)
                 }
             }
-            .overlay(alignment: .bottom) { Rectangle().fill(Stil.linie).frame(height: Stil.strich) }
             HStack {
                 Text(T("stair.due", faellig))
                 Spacer(minLength: 8)
@@ -46,8 +45,9 @@ struct MerktreppeBild: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, minHeight: grundHoehe + stufenHoehe * CGFloat(index), alignment: .top)
-        .background(Stil.karte)
-        .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
+        .padding(.top, 6)
+        .background(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).fill(Stil.karte))
+        .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
     }
 
     private var a11y: String {
@@ -85,13 +85,13 @@ struct WochenKaestchen: View {
                     }
                     .foregroundStyle(schriftFarbe(status))
                     .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(Rectangle().fill(flaeche(status)))
-                    .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
+                    .background(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).fill(flaeche(status)))
+                    .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
                 } else {
-                    Rectangle()
+                    Capsule(style: .continuous)
                         .fill(flaeche(status))
-                        .frame(width: 9, height: 16)
-                        .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
+                        .frame(width: 9, height: 18)
+                        .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
                 }
             }
         }
@@ -206,8 +206,8 @@ struct SzenenFoto: View {
                 .schrift(.textStark)
                 .foregroundStyle(Stil.aufAkzent)
                 .frame(minWidth: 26, minHeight: 26)
-                .background(Rectangle().fill(hervorgehoben == index ? Stil.rot : Stil.akzent))
-                .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
+                .background(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).fill(hervorgehoben == index ? Stil.rot : Stil.akzent))
+                .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
         } else {
             PraegeBand(text: text)
         }
@@ -229,8 +229,9 @@ struct FotoMarke: View {
                 if let lage {
                     GeometryReader { geo in
                         let seite = min(geo.size.width, geo.size.height) * 0.3
-                        Rectangle()
-                            .stroke(Stil.rot, lineWidth: 3)
+                        RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous)
+                            .stroke(Color.white, lineWidth: 3)
+                            .shadow(color: .black.opacity(0.35), radius: 3)
                             .frame(width: seite, height: seite)
                             .position(x: geo.size.width * lage.x, y: geo.size.height * lage.y)
                     }
@@ -248,10 +249,9 @@ struct MiniStapel: View {
     var body: some View {
         VStack(spacing: 2) {
             ForEach(0..<min(zahl, 5), id: \.self) { _ in
-                Rectangle()
+                Capsule()
                     .fill(Stil.akzent)
                     .frame(width: 28, height: 5)
-                    .overlay(Rectangle().stroke(Stil.linie, lineWidth: 1))
             }
         }
         .frame(width: 30)
@@ -281,7 +281,7 @@ struct SpickzettelBox: View {
         }
         .padding(Stil.abstand)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(Rectangle().strokeBorder(Stil.linie, style: StrokeStyle(lineWidth: Stil.strich, dash: [5, 4])))
+        .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).strokeBorder(Stil.leise.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
     }
 
     private var artikelText: String {
@@ -297,7 +297,7 @@ struct SpickzettelBox: View {
     }
 }
 
-/// Seitentitel in Staatliches (z. B. „SZENEN“) mit optionalem Zusatz rechts.
+/// Seitentitel (z. B. „Szenen“) mit optionalem Zusatz rechts.
 struct SeitenKopf: View {
     let titel: String
     var zusatz: String?

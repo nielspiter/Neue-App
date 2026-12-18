@@ -137,7 +137,7 @@ struct WordsView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 6)
                 .overlay(alignment: .bottom) {
-                    Rectangle().fill(aktiv ? Stil.akzent : Color.clear).frame(height: 3)
+                    Capsule().fill(aktiv ? Stil.tinte : Color.clear).frame(height: 2)
                 }
                 .frame(minHeight: 40)
                 .contentShape(Rectangle())
@@ -256,7 +256,7 @@ struct LexikonEintrag: View {
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Stil.hauch)
-            .overlay(alignment: .leading) { Rectangle().fill(Stil.akzent).frame(width: 3) }
+            .overlay(alignment: .leading) { Capsule().fill(Stil.akzent).frame(width: 3).padding(.vertical, 4) }
         }
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             if let szene {

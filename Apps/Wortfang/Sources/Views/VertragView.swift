@@ -146,7 +146,7 @@ struct VertragView: View {
         }
         .padding(12)
         .overlay(alignment: .leading) {
-            if hervorgehoben { Rectangle().fill(Stil.akzent).frame(width: 5) }
+            if hervorgehoben { Capsule().fill(Stil.akzent).frame(width: 4).padding(.vertical, 6) }
         }
         .accessibilityElement(children: .combine)
     }

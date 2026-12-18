@@ -79,8 +79,8 @@ struct RootView: View {
         }
     }
 
-    /// Fünf Plätze mit Versalien-Beschriftung; der mittlere öffnet die Kamera und ist als einziger gefüllt
-    /// (Prägeband-Blau mit Tinte-Rand). Oben eine 2-pt-Linie statt Schatten.
+    /// Fünf Plätze; der mittlere öffnet die Kamera und ist als einziger gefüllt (Mohnrot-Kapsel).
+    /// Oben eine feine Linie, Grund weiß.
     private var leiste: some View {
         HStack(alignment: .top, spacing: 0) {
             ForEach(plaetze) { platz in
@@ -90,11 +90,10 @@ struct RootView: View {
                             Image(systemName: platz.symbol)
                                 .font(.system(size: 22, weight: .semibold))
                                 .foregroundStyle(Stil.aufAkzent)
-                                .frame(width: 62, height: 46)
-                                .background(Rectangle().fill(Stil.akzent))
-                                .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
+                                .frame(width: 58, height: 42)
+                                .background(Capsule(style: .continuous).fill(Stil.akzent))
                             Text(T(platz.titleKey))
-                                .schrift(.etikett)
+                                .font(.caption2.weight(.medium))
                                 .foregroundStyle(Stil.tinte)
                                 .lineLimit(2)
                                 .multilineTextAlignment(.center)
@@ -117,7 +116,7 @@ struct RootView: View {
                                 .font(.system(size: 20, weight: aktiv ? .bold : .regular))
                                 .frame(height: 26)
                             Text(T(platz.titleKey))
-                                .schrift(.etikett)
+                                .font(.caption2.weight(.medium))
                                 .lineLimit(2)
                                 .multilineTextAlignment(.center)
                                 .minimumScaleFactor(0.8)
@@ -134,8 +133,8 @@ struct RootView: View {
         }
         .padding(.top, 8)
         .padding(.horizontal, 4)
-        .background(Stil.papier.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Stil.linie).frame(height: Stil.strich) }
+        .background(Stil.karte.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Rectangle().fill(Stil.linie).frame(height: Stil.haar) }
     }
 
     /// Startpaket anlegen; für Bildschirmfotos (`-seedDemo YES`, `-startTab words`, `-shotOpen round|scene`) Beispieldaten.

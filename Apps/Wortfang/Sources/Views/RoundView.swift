@@ -79,9 +79,9 @@ struct RoundView: View {
                     .monospacedDigit()
                 HStack(spacing: 3) {
                     ForEach(0..<aufgaben.count, id: \.self) { feld in
-                        Rectangle()
-                            .fill(feld < index ? Stil.tinte : (feld == index ? Stil.rot : Stil.akzent))
-                            .frame(height: 8)
+                        Capsule()
+                            .fill(feld < index ? Stil.tinte : (feld == index ? Stil.akzent : Stil.linie))
+                            .frame(height: 6)
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -264,7 +264,7 @@ struct Rueckmeldung: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                PraegeBand(text: korrekt ? T("round.right") : T("round.wrong"), farbe: korrekt ? Stil.akzent : Stil.rot)
+                PraegeBand(text: korrekt ? T("round.right") : T("round.wrong"), farbe: korrekt ? Stil.richtig : Stil.rot)
                 Spacer(minLength: 0)
             }
             if !korrekt {
@@ -291,7 +291,7 @@ struct AntwortStreifen: View {
     let action: () -> Void
 
     private var flaeche: Color {
-        if let ergebnis { return ergebnis ? Stil.akzent : Stil.rot }
+        if let ergebnis { return ergebnis ? Stil.richtig : Stil.rot }
         return gewaehlt ? Stil.akzent : Stil.karte
     }
 
@@ -337,8 +337,8 @@ struct AntwortStreifen: View {
             .accessibilityLabel(T("word.speak.a11y", word.display))
         }
         .frame(minHeight: Stil.kachelHoehe)
-        .background(Rectangle().fill(flaeche))
-        .overlay(Rectangle().stroke(Stil.linie, lineWidth: gewaehlt ? 3 : Stil.strich))
+        .background(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).fill(flaeche))
+        .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(gewaehlt ? Stil.tinte : Stil.linie, lineWidth: gewaehlt ? 2 : Stil.strich))
     }
 }
 

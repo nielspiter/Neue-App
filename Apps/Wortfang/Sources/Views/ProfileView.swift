@@ -327,8 +327,8 @@ struct SprachWahlView: View {
                 Rectangle()
                     .fill(Stil.karte)
                     .frame(width: 18, height: 18)
-                    .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
-                    .overlay { if aktiv { Rectangle().fill(Stil.tinte).frame(width: 8, height: 8) } }
+                    .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
+                    .overlay { if aktiv { Circle().fill(Stil.tinte).frame(width: 8, height: 8) } }
                     .padding(.top, 2)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(name(code)).schrift(aktiv ? .textStark : .text).foregroundStyle(Stil.tinte)

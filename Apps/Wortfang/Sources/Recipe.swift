@@ -12,17 +12,17 @@ enum AppRecipe {
     static let theme: Theme = {
         var theme = Theme(
             accent: Stil.akzent,
-            // Prägeband: Blau als einzige Akzentfarbe im Kern, 3-pt-Ecken, Rand statt Schatten, keine Verläufe.
+            // „Mohn leicht“ (Projektstandard Design): eine Akzentfarbe, Radius 20, feine Karten, Pillen-Tasten.
             accentSecondary: Stil.akzent,
             onAccent: Stil.aufAkzent,
             fontDesign: .default,
             cornerRadius: Stil.radius,
             scanSymbol: "camera.viewfinder",
-            surface: .outlined,
-            buttonShape: .rounded,
+            surface: .elevated,
+            buttonShape: .capsule,
             buttonFill: .solid,
             backdrop: .grouped,
-            headingWeight: .bold,
+            headingWeight: .semibold,
             layout: LayoutVariants(
                 shell: .floating,
                 onboardingProgress: .counter,

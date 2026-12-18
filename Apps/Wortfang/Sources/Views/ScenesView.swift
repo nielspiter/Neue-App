@@ -106,7 +106,7 @@ struct ScenesView: View {
                 .padding(.vertical, 6)
                 .frame(minHeight: 36)
                 .background(aktiv ? Stil.akzent : Stil.karte)
-                .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
+                .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(aktiv ? .isSelected : [])
@@ -193,7 +193,7 @@ struct SceneDetailView: View {
                 Section {
                     SzenenFoto(bild: photo, woerter: scene.words.map { (text: $0.display, lage: $0.lage) },
                                nummern: true, hoehe: 260, ganz: true)
-                        .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
+                        .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
                         .accessibilityLabel(T("scene.photo.a11y"))
                 }
                 .listRowBackground(Color.clear)

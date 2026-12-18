@@ -150,7 +150,7 @@ struct TodayView: View {
                     }
                     .padding(Stil.abstand)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .overlay(Rectangle().strokeBorder(Stil.linie, style: StrokeStyle(lineWidth: Stil.strich, dash: [5, 4])))
+                    .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).strokeBorder(Stil.leise.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -179,7 +179,8 @@ struct TodayView: View {
                 .background(Stil.karte)
                 .overlay(alignment: .top) { Rectangle().fill(Stil.linie).frame(height: Stil.strich) }
         }
-        .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
+        .clipShape(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
@@ -200,8 +201,9 @@ struct TodayView: View {
                     .foregroundStyle(Stil.papier)
                     .lineLimit(1)
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 9)
-                    .background(Stil.tinte)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(Stil.tinte))
+                    .padding(6)
                 Text(datum.local(date: .numeric, time: .omitted) + " · " + T("trip.left", tage))
                     .schrift(.notizStark)
                     .foregroundStyle(Stil.tinte)
@@ -209,7 +211,7 @@ struct TodayView: View {
                     .padding(.horizontal, 10)
                 Spacer(minLength: 0)
             }
-            .overlay(Rectangle().strokeBorder(Stil.linie, style: StrokeStyle(lineWidth: Stil.strich, dash: [5, 4])))
+            .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).strokeBorder(Stil.leise.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
             .accessibilityElement(children: .combine)
         }
     }
@@ -237,8 +239,8 @@ struct SceneRow: View {
                 }
             }
             .frame(width: 56, height: 44)
-            .clipped()
-            .overlay(Rectangle().stroke(Stil.linie, lineWidth: Stil.strich))
+            .clipShape(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(scene.displayTitle)
