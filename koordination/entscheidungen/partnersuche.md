@@ -1,5 +1,13 @@
 # Entscheidungen Partnersuche (App „Verabredet“)
 
+
+## Entscheidungsweg ab 17.12.2026 (neueste oben; Format koordination/ENTSCHEIDUNGSWEG.md Nr. 3)
+- 2026-12-18 09:30 Wien · Bundle-ID für App Store Connect · A `com.nielspiter.verabredet` behalten · B auf `com.nielspiter.planduo` umstellen · **gewählt A**: für Nutzer unsichtbar, Name kann sich nach der Markenprüfung noch ändern (Ersatz Randevo), ein Wechsel nach dem App-Eintrag wäre teuer · Annahme ja · umgesetzt: unverändert (project.yml).
+- 2026-12-18 09:20 Wien · Bildschirm 3 Meine Pläne · A 3A „Antwortblatt“ (Karten untereinander, `Apps/Verabredet/entwuerfe/v2/astra/screens/astra-3A.png`) · B 3B „Einzelauswahl“ (`astra-3B.png`) · **gewählt B** (Claude blind 21:20; Astra-Runde 2 entfällt, Astra-Ausfall 17.12.) + Hinweis „die anderen bekommen eine freundliche Absage“, „Mehr“ = Sätze/Melden, „Meine Bewerbungen“ mit Status · Annahme ja · Zweig `claude/partnersuche-leitbild`, Commit „Plan+Bewerben 1B, Vorschlagen 2B, Meine Pläne 3B“.
+- 2026-12-18 09:20 Wien · Bildschirm 2 Vorschlagen · A 2A „Lückensatz“ Schritt für Schritt (`astra-2A.png`) · B 2B „Satzwerkstatt“ eine Seite, vorausgewählt (`astra-2B.png`) · C bisherige 4-Schritt-Fassung (Commit 4589033e) · **gewählt B** (Claude blind 23:20; im besten Fall ein Tipp; Zeiten zeitlich sortiert) · Annahme ja · gleicher Commit.
+- 2026-12-18 09:20 Wien · Bildschirm 1 Plan + Bewerben · A 1A „Der Termin“ große Uhrzeit + große Restzahl (`astra-1A.png`, Astras Wahl) · B 1B „Die Einladung“ Plan-Titel in getönter Fläche (`astra-1B.png`) · **gewählt B** (Claude blind 23:20; große Restzahl wirkt wie Druck) · Annahme ja · gleicher Commit.
+- 2026-12-18 09:05 Wien · TestFlight · ungefragt hochladen (ENTSCHEIDUNGSWEG Nr. 4) · Lauf 50253320146 gestartet; scheitert er am fehlenden App-Eintrag bei Apple, steht das in HUERDEN.md und FUER_NIELS_AM_ENDE.md.
+
 | Datum | Wer | Entscheidung | Art |
 | --- | --- | --- | --- |
 | 2026-12-14 19:00 | Inhaber | App wird gebaut wie alle anderen; Daten verlassen das Handy, weil Kernfunktion (Profile, Pläne, Nachrichten), immer im Datenblatt | Inhaber |

@@ -2,17 +2,17 @@
   "id": "partnersuche",
   "name": "PlanDuo",
   "bereich_id": "apps",
-  "zustaendig": "Konto 2",
+  "zustaendig": "Konto 1",
   "leitbild": "Tinder (Abgleich Hinge)",
   "kurz": "„Verabredet“: Partnersuche – erst der Plan, dann die Person. Treffen vorschlagen statt wischen, Chat nur mit Termin, Echtheits-Prüfung per Foto-KI.",
-  "aktualisiert": "2026-12-15T08:50:00+01:00",
-  "von": "1 App-Programmierung › Partnersuche (Konto 2)",
+  "aktualisiert": "2026-12-18T09:30:00+01:00",
+  "von": "1 App-Programmierung › Partnersuche (Konto 1)",
   "ampel": "gelb",
-  "fortschritt": 40,
-  "stand": "Prüfläufe grün (Stil „Doppelpunkt“, Wochenblatt). Treffen + Steckbrief neu, Prüflauf läuft; drei Bildschirme in Astra-Runde 2. TestFlight-Start wartet auf Freigabe in der Sitzung.",
-  "stand_datum": "2026-12-14",
-  "naechstes": "Bildschirm-Varianten v2 im Stil „Doppelpunkt“ mit Astra, Platz 1 einbauen; Prüflauf auswerten; TestFlight.",
-  "niels_muss": "",
+  "fortschritt": 80,
+  "stand": "Alle Bildschirme nach Platz 1 gebaut (1B, 2B, 3B neu am 18.12.), BEGRUENDUNG.md und VORSTELLUNG.md fertig. TestFlight-Upload, Bildschirmfotos und Prüflauf laufen auf der CI.",
+  "stand_datum": "2026-12-18",
+  "naechstes": "Prüflauf und TestFlight auswerten; Bildschirmfotos in die Begründung; danach Nachbesserung bei 45 Videos.",
+  "niels_muss": "Am Ende (FUER_NIELS_AM_ENDE.md): App-Eintrag bei Apple, Server/Moderation, Recht, Markenprüfung, Einreichen.",
   "aufgaben": [
     {
       "nr": 1,
@@ -136,9 +136,9 @@
       "nr": 12,
       "phase": "Entwürfe",
       "titel": "Entwürfe Satz B von einem zweiten Modell",
-      "status": "läuft",
-      "datum": "2026-12-14",
-      "ergebnis": "Astra-Entwurfsauftrag gestellt (frage-design-verabredet-entwurf-1)",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Astra-Varianten je Bildschirm (entwuerfe/v2/astra/screens)",
       "link": "Apps/Verabredet/entwuerfe/bewertung.md",
       "stunden": 3
     },
@@ -263,9 +263,9 @@
       "nr": 24,
       "phase": "Test",
       "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "offen",
+      "status": "läuft",
       "datum": "",
-      "ergebnis": "",
+      "ergebnis": "Lauf 50253320146 gestartet 18.12.",
       "link": "",
       "stunden": 3
     },
@@ -416,11 +416,27 @@
       "nr": 39,
       "phase": "Entwürfe",
       "titel": "Bildschirme v2 im Stil „Doppelpunkt“ (Claude + Astra, bis 3 Runden)",
-      "status": "läuft",
-      "datum": "2026-12-15",
-      "ergebnis": "Wochenblatt, Treffen, Steckbrief, Bezahlseite gebaut; Plan/Vorschlagen/Meine in Runde 2",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "1B, 2B, 3B (Claude blind), 4A, 5B, 6A (einig); Begründung in Apps/Verabredet/BEGRUENDUNG.md",
       "link": "Apps/Verabredet/entwuerfe/v2/abstimmung-bildschirme.md",
       "stunden": 6
+    },
+    {
+      "titel": "Begründung je Bildschirm mit Alternativen (BEGRUENDUNG.md)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Apps/Verabredet/BEGRUENDUNG.md",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "titel": "Vorstellung der App (VORSTELLUNG.md)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Apps/Verabredet/VORSTELLUNG.md",
+      "stunden": 1,
+      "stunden_ist": 1
     }
   ],
   "meilensteine": [
@@ -507,6 +523,24 @@
       "zweig": "claude/partnersuche-leitbild",
       "fassung": "1",
       "datum": "2026-12-14"
+    },
+    {
+      "titel": "Begründung je Bildschirm mit Alternativen",
+      "repo_pfad": "Apps/Verabredet/BEGRUENDUNG.md",
+      "zweig": "claude/partnersuche-leitbild",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "Vorstellung PlanDuo",
+      "repo_pfad": "Apps/Verabredet/VORSTELLUNG.md",
+      "zweig": "claude/partnersuche-leitbild",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "Entscheidungsweg",
+      "repo_pfad": "koordination/entscheidungen/partnersuche.md",
+      "zweig": "claude/project-thread-cznay1",
+      "datum": "2026-12-18"
     }
   ],
   "leitbild_info": {
@@ -515,9 +549,9 @@
     "web": "ja (tinder.com)"
   },
   "besitzer": {
-    "konto": 2,
-    "chat": "1 App-Programmierung › Partnersuche (Teil 2)",
-    "sitzung": "session_017o49zCy4LbVu49vGPLdcUj",
-    "zeit": "2026-12-15T08:50:00+01:00"
+    "konto": 1,
+    "chat": "1 App-Programmierung › Partnersuche",
+    "sitzung": "session_01MbRKuF8S3cd3jirxLosSoW",
+    "zeit": "2026-12-18T09:30:00+01:00"
   }
 }

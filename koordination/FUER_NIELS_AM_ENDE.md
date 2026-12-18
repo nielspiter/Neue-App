@@ -68,3 +68,10 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Laufende Kurse (später, optional):** braucht eine bezahlte Kurslizenz – Empfehlung: in Fassung 1 ohne (Werte aus den eigenen Auszügen, Datum sichtbar).
 - Datenschutz-/Hilfeseite: Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/belego/privacy.html`, `support.html`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
+
+## partnersuche (PlanDuo, Ordner Verabredet)
+- App Store Connect: App „PlanDuo“ anlegen (Bundle com.nielspiter.verabredet), falls der TestFlight-Upload daran scheitert; Abo-Gruppe mit verabredet.plus.monthly (Empfehlung 9,99 €) und verabredet.plus.yearly (59,99 €), keine Probezeit. Altersfreigabe 18+ (Partnersuche).
+- Server, Moderation und laufende Kosten (Anbieter, Vertrag) – ohne Server zeigt die App nur Beispiel-Personen. Empfehlung: erst nach dem TestFlight-Test entscheiden.
+- Recht: Altersprüfung, DSA-Meldewege, Impressum, AGB, Datenschutzseite mit Anbieter-Anschrift (Platzhalter in docs/verabredet/privacy.html) prüfen lassen.
+- Markenprüfung „PlanDuo“ (EUIPO/WIPO Kl. 9/42/45, auch „Plan Duo“, „DuoPlan“), Ersatz Randevo. Empfehlung: vor dem Einreichen.
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja); Prüfnotiz zu Apple 4.3(b) liegt in Apps/Verabredet/SOLL.md Abschnitt 3.
