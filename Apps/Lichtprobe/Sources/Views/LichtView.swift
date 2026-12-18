@@ -35,6 +35,7 @@ struct LichtView: View {
             .sheet(item: $streifenArt) { art in
                 ProbestreifenView(pruefung: pruefung, art: art)
             }
+            .task(id: pruefung.zeit) { bildschirmfotoSchalter() }
             .onReceive(NotificationCenter.default.publisher(for: .naechsterPunkt)) { note in
                 let ziel = note.object as? String ?? ""
                 if ziel == "fertig" { allesRichten(mitVorschlag: false) } else { streifenArt = BefundArt(rawValue: ziel) }
@@ -79,6 +80,8 @@ struct LichtView: View {
                 }
             }
             HauptKnopf(titel: T("scan.button"), aktion: onWaehlen)
+            // Erster Start als Prüfauftrag (Astra + Zweitprüfer Runde 1): ein Beispielfoto zeigt sofort, was Gradino findet. Zählt nicht als Befund.
+            NebenKnopf(titel: T("start.beispiel")) { pruefung.laden(Bildwerk.beispiel()) }
             if !core.purchases.hasAccess {
                 Text(T("start.rest", WochenKontingent(defaults: .standard).uebrig()))
                     .etikett(Farbe.leise)
@@ -154,6 +157,19 @@ struct LichtView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(b.reparierbar ? T("befund.hinweis") : "")
+    }
+
+    /// Nur für automatische Bildschirmfotos (`-seedDemo YES` plus `-openStreifen YES` bzw. `-shotRichten YES`).
+    private func bildschirmfotoSchalter() {
+        let d = UserDefaults.standard
+        guard d.bool(forKey: "seedDemo"), pruefung.hatFoto, pruefung.gerichtet == nil else { return }
+        if d.bool(forKey: "openStreifen") {
+            d.set(false, forKey: "openStreifen")
+            streifenArt = pruefung.befunde.first(where: \.reparierbar)?.art ?? .dunkel
+        } else if d.bool(forKey: "shotRichten") {
+            d.set(false, forKey: "shotRichten")
+            allesRichten()
+        }
     }
 
     /// Richtet das Foto: „Alles richten“ nimmt den Vorschlag, nach dem Probestreifen bleibt die gewählte Stufe.

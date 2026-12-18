@@ -128,3 +128,5 @@
 "wert.stufen" = "%@ stops";
 "wert.unscharf" = "—";
 "wert.waermer" = "warmer";
+"start.beispiel" = "Try with a sample photo";
+"serie.ansehenKnopf" = "Review %d";

@@ -6,7 +6,8 @@ import PhotoCore
 struct SerienBild: Identifiable {
     enum Lage { case gerichtet, gut, ansehen }
     let id = UUID()
-    let item: PhotosPickerItem
+    /// Leer nur bei den Beispielbildern für Bildschirmfotos.
+    let item: PhotosPickerItem?
     let vorher: UIImage
     let nachher: UIImage
     let befunde: [Befund]
@@ -32,6 +33,11 @@ struct SerieView: View {
 
     private var zuSichern: [SerienBild] { bilder.filter { $0.lage == .gerichtet } }
     private var ansehen: [SerienBild] { bilder.filter { $0.lage == .ansehen } }
+    /// „Ansehen“ zuerst (Zweitprüfer + Astra Runde 1): was Aufmerksamkeit braucht, steht oben links.
+    private var sortiert: [(nr: Int, bild: SerienBild)] {
+        let nummeriert = bilder.enumerated().map { (nr: $0.offset + 1, bild: $0.element) }
+        return nummeriert.filter { $0.bild.lage == .ansehen } + nummeriert.filter { $0.bild.lage != .ansehen }
+    }
 
     var body: some View {
         NavigationStack {
@@ -62,6 +68,7 @@ struct SerieView: View {
             .sheet(item: $ansicht) { bild in
                 SerienBildAnsicht(bild: bild)
             }
+            .onAppear(perform: beispielSerie)
         }
     }
 
@@ -82,8 +89,8 @@ struct SerieView: View {
                 Text(T("serie.waehlen", AppRecipe.serieMax))
                     .font(.headline)
                     .frame(maxWidth: .infinity, minHeight: 52)
-                    .foregroundStyle(Farbe.aufCyan)
-                    .background(Farbe.cyan)
+                    .foregroundStyle(Farbe.aufKnopf)
+                    .background(Farbe.knopf, in: Capsule())
             }
         }
     }
@@ -96,12 +103,15 @@ struct SerieView: View {
                 Text(T("serie.stand", bilder.count, zuSichern.count, ansehen.count)).etikett()
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
-                ForEach(Array(bilder.enumerated()), id: \.element.id) { index, bild in
-                    Button { ansicht = bild } label: { rahmen(index + 1, bild) }
+                ForEach(sortiert, id: \.bild.id) { eintrag in
+                    Button { ansicht = eintrag.bild } label: { rahmen(eintrag.nr, eintrag.bild) }
                         .buttonStyle(.plain)
                 }
             }
             if !arbeitet {
+                if let erstes = ansehen.first {
+                    NebenKnopf(titel: T("serie.ansehenKnopf", ansehen.count)) { ansicht = erstes }
+                }
                 HauptKnopf(titel: T("serie.sichern", zuSichern.count, ansehen.count), aktiv: !zuSichern.isEmpty) {
                     Task { await sichern() }
                 }
@@ -143,9 +153,26 @@ struct SerieView: View {
         case .gerichtet:
             Image(systemName: "checkmark.circle.fill").font(.system(size: 16)).foregroundStyle(.white, Farbe.cyan)
         case .gut:
-            Circle().stroke(Color(white: 0.85), lineWidth: 2).frame(width: 12, height: 12)
+            Image(systemName: "checkmark.circle").font(.system(size: 16)).foregroundStyle(Color(white: 0.85))
         case .ansehen:
-            Circle().fill(Color.white).overlay(Circle().stroke(Farbe.cyan, lineWidth: 3)).frame(width: 16, height: 16)
+            Image(systemName: "exclamationmark.circle.fill").font(.system(size: 16)).foregroundStyle(Color.black, Farbe.gelb)
+        }
+    }
+
+    /// Nur für Bildschirmfotos (`-seedDemo YES -startTab serien`): zwölf Abwandlungen des Beispielbildes.
+    private func beispielSerie() {
+        guard UserDefaults.standard.bool(forKey: "seedDemo"), bilder.isEmpty, core.purchases.hasAccess else { return }
+        let basis = Bildwerk.verkleinert(Bildwerk.beispiel(), kante: 600)
+        for i in 0..<12 {
+            var abwandlung = Korrektur()
+            abwandlung.belichtung = [-1.2, 0, -0.6, 0.9, 0, -0.3][i % 6]
+            abwandlung.waerme = i % 4 == 0 ? -900 : 0
+            var bild = Bildwerk.labor.anwenden(abwandlung, auf: basis)
+            if i == 4 || i == 9 { bild = bild.applyingGaussianBlur(sigma: 6).cropped(to: basis.extent) }
+            let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(bild))
+            let k = Korrektur.vorschlag(fuer: befunde)
+            guard let vor = Bildwerk.ui(bild), let nach = Bildwerk.ui(Bildwerk.labor.anwenden(k, auf: bild)) else { continue }
+            bilder.append(SerienBild(item: nil, vorher: vor, nachher: nach, befunde: befunde, korrektur: k))
         }
     }
 
@@ -176,7 +203,8 @@ struct SerieView: View {
         fortschritt = 0
         for bild in zuSichern {
             fortschritt += 1
-            guard let daten = try? await bild.item.loadTransferable(type: Data.self),
+            guard let item = bild.item,
+                  let daten = try? await item.loadTransferable(type: Data.self),
                   let original = Bildwerk.bild(aus: daten),
                   let jpeg = Bildwerk.jpeg(Bildwerk.labor.anwenden(bild.korrektur, auf: original)) else { continue }
             if await Bildwerk.inFotosSichern(jpeg) { n += 1 }

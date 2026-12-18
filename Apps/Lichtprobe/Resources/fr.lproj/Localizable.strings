@@ -128,3 +128,5 @@
 "wert.stufen" = "%@ IL";
 "wert.unscharf" = "—";
 "wert.waermer" = "plus chaud";
+"start.beispiel" = "Essayer avec une photo d’exemple";
+"serie.ansehenKnopf" = "Examiner %d";

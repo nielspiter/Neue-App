@@ -1,0 +1,15 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-fragebogen -shotStage 0
+2-start-leer -shotStage 2
+3-befund -shotStage 2 -seedDemo YES
+4-probestreifen -shotStage 2 -seedDemo YES -openStreifen YES
+5-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES
+6-serie -shotStage 2 -seedDemo YES -startTab serien -core.devUnlock YES
+6b-serie-gesperrt -shotStage 2 -startTab serien
+7-archiv -shotStage 2 -startTab archiv
+8-profil -shotStage 2 -startTab profil
+9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+10-befund-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+11-befund-dunkel -shotStage 2 -seedDemo YES
+12-serie-dunkel -shotStage 2 -seedDemo YES -startTab serien -core.devUnlock YES
