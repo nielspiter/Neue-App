@@ -38,22 +38,11 @@ struct PlanDetailView: View {
         let application = dating.myApplication(for: plan.id)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Kicker(text: plan.start.longDay)
-                Text(plan.start.timeText)
-                    .font(Typo.mono(56, .largeTitle)).foregroundStyle(Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .accessibilityLabel(plan.start.shortDayTime)
-                Text(plan.what).font(Typo.head(30, .title)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, 10)
-                    .accessibilityAddTraits(.isHeader)
-                DoubleRule()
-                FactRow(label: T("fact.district"), value: "\(plan.district), \(Cities.city(plan.cityID).name)")
-                FactRow(label: T("fact.place"), value: T("fact.place.value"))
-                FactRow(label: T("fact.duration"), value: T("fact.duration.value", Durations.text(plan.durationMinutes)))
-
+                header(plan)
+                VStack(alignment: .leading, spacing: 0) {
                 if let owner, !mine {
                     personBlock(owner)
+                    Hair()
                 }
 
                 if mine {
@@ -67,9 +56,9 @@ struct PlanDetailView: View {
                 } else if let owner {
                     applyField(owner)
                 }
+                }
+                .padding(.horizontal, 16)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 4)
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -91,6 +80,28 @@ struct PlanDetailView: View {
             }
         }
         .safetyDialog(isPresented: $showSafety, person: owner) { dismiss() }
+    }
+
+    /// Platz 1 „1B“ (Abstimmung v2, Claude blind 23:20): der Plan als Titel in einer getönten Fläche, darunter Uhrzeit,
+    /// Stadtteil und Dauer in einer Zeile. Alternative 1A (große Uhrzeit wie früher) liegt als Bild in entwuerfe/v2/astra/screens.
+    private func header(_ plan: DatePlan) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(plan.start.longDay, systemImage: "cup.and.saucer")
+                .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+            Text(plan.what).font(Typo.head(34, .largeTitle)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            (Text(plan.start.timeText).font(Typo.text(16, .bold, .subheadline)).foregroundColor(Palette.ink)
+             + Text("  ·  \(plan.district)  ·  \(Durations.text(plan.durationMinutes))")
+                .font(Typo.text(15, .regular, .subheadline)).foregroundColor(Palette.sub))
+                .accessibilityLabel("\(plan.start.shortDayTime), \(plan.district), \(Cities.city(plan.cityID).name)")
+            Text("\(T("fact.place.value")) · \(T("fact.duration.value", Durations.text(plan.durationMinutes)))")
+                .font(Typo.small).foregroundStyle(Palette.sub)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 18)
+        .background(Palette.tint)
     }
 
     private func personBlock(_ owner: Person) -> some View {
@@ -199,15 +210,17 @@ struct PlanDetailView: View {
             Button {
                 send(plan)
             } label: {
-                HStack {
-                    Text(left > 0 ? T("apply.send") : T("apply.morePlus"))
-                    Spacer(minLength: 8)
-                    Text(T("apply.left", left)).font(Typo.text(13, .regular, .footnote))
-                }
+                Text(left > 0 ? T("apply.send") : T("apply.morePlus")).frame(maxWidth: .infinity)
             }
             .buttonStyle(.block)
             .disabled(left > 0 && !ApplicationText.isValid(text))
             .opacity(left > 0 && !ApplicationText.isValid(text) ? 0.5 : 1)
+            HStack(alignment: .firstTextBaseline) {
+                Text(T("apply.quota.label")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                Spacer(minLength: 8)
+                Text("\(left)").font(Typo.text(22, .semibold, .title3)).monospacedDigit().foregroundStyle(Palette.accent)
+            }
+            .accessibilityElement(children: .combine)
             Text(T("apply.note", owner.firstName)).font(Typo.small).foregroundStyle(Palette.sub)
         }
         .padding(.horizontal, 16)

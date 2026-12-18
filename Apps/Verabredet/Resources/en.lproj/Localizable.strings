@@ -302,3 +302,13 @@
 "me.intent.edit" = "Change intention";
 "me.photos" = "My photos";
 "me.photos.count" = "%1$d of %2$d";
+"apply.quota.label" = "Left this week";
+"propose.title" = "Suggest";
+"propose.what.ownToggle" = "Your own";
+"propose.when.kicker" = "When?";
+"propose.when.other" = "Other time";
+"mine.sent.title" = "My requests";
+"mine.applications.count" = "Requests: %d";
+"mine.more" = "More";
+"mine.accept.note" = "If you accept, the others get a friendly no.";
+"mine.sent.pending" = "Open";

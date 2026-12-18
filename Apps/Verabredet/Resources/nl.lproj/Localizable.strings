@@ -302,3 +302,13 @@
 "me.intent.edit" = "Bedoeling wijzigen";
 "me.photos" = "Mijn foto’s";
 "me.photos.count" = "%1$d van %2$d";
+"apply.quota.label" = "Nog vrij deze week";
+"propose.title" = "Voorstellen";
+"propose.what.ownToggle" = "Eigen idee";
+"propose.when.kicker" = "Wanneer?";
+"propose.when.other" = "Ander tijdstip";
+"mine.sent.title" = "Mijn aanmeldingen";
+"mine.applications.count" = "Aanmeldingen: %d";
+"mine.more" = "Meer";
+"mine.accept.note" = "Als je accepteert, krijgen de anderen een vriendelijke afwijzing.";
+"mine.sent.pending" = "Open";

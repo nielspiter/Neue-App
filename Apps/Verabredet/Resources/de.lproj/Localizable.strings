@@ -302,3 +302,13 @@
 "me.intent.edit" = "Absicht ändern";
 "me.photos" = "Meine Fotos";
 "me.photos.count" = "%1$d von %2$d";
+"apply.quota.label" = "Diese Woche noch frei";
+"propose.title" = "Vorschlagen";
+"propose.what.ownToggle" = "Eigenes";
+"propose.when.kicker" = "Wann?";
+"propose.when.other" = "Andere Zeit";
+"mine.sent.title" = "Meine Bewerbungen";
+"mine.applications.count" = "Bewerbungen: %d";
+"mine.more" = "Mehr";
+"mine.accept.note" = "Wenn du annimmst, bekommen die anderen eine freundliche Absage.";
+"mine.sent.pending" = "Offen";
