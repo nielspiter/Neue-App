@@ -1,23 +1,125 @@
 {
   "is_ingredient_list": true,
   "readable": "full",
-  "product": { "name": "Gominolas de frutas del bosque", "brand": "Marca de ejemplo", "label_language": "es" },
+  "product": {
+    "name": "Gominolas de frutas del bosque",
+    "brand": "Marca de ejemplo",
+    "label_language": "es"
+  },
   "raw_text": "Ingredientes: jarabe de glucosa, azúcar, gelatina, dextrosa, acidulante: ácido cítrico, concentrado de zumo de uva, aroma, aceite vegetal (coco), agentes de recubrimiento: cera de abejas, cera de carnauba, colorante: carmín, emulgente: mono- y diglicéridos de ácidos grasos. Puede contener trazas de leche.",
   "ingredients": [
-    { "printed": "Jarabe de glucosa", "name": "Glucose syrup", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
-    { "printed": "Azúcar", "name": "Sugar", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
-    { "printed": "Gelatina", "name": "Gelatin", "e_number": "", "source": "animal_unspecified", "source_stated": false, "alcohol": false, "note": "La especie animal no figura en el envase." },
-    { "printed": "Dextrosa", "name": "Dextrose", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
-    { "printed": "Ácido cítrico", "name": "Citric acid", "e_number": "E330", "source": "microbial", "source_stated": false, "alcohol": false, "note": "" },
-    { "printed": "Concentrado de zumo de uva", "name": "Grape juice concentrate", "e_number": "", "source": "plant", "source_stated": true, "alcohol": false, "note": "" },
-    { "printed": "Aroma", "name": "Flavouring", "e_number": "", "source": "unknown", "source_stated": false, "alcohol": false, "note": "Origen y soporte no indicados." },
-    { "printed": "Aceite vegetal (coco)", "name": "Vegetable oil (coconut)", "e_number": "", "source": "plant", "source_stated": true, "alcohol": false, "note": "" },
-    { "printed": "Cera de abejas", "name": "Beeswax", "e_number": "E901", "source": "bee", "source_stated": true, "alcohol": false, "note": "" },
-    { "printed": "Cera de carnauba", "name": "Carnauba wax", "e_number": "E903", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
-    { "printed": "Carmín", "name": "Carmine", "e_number": "E120", "source": "insect", "source_stated": true, "alcohol": false, "note": "" },
-    { "printed": "Mono- y diglicéridos de ácidos grasos", "name": "Mono- and diglycerides of fatty acids", "e_number": "E471", "source": "unknown", "source_stated": false, "alcohol": false, "note": "No se indica si es de origen vegetal o animal." }
+    {
+      "printed": "Jarabe de glucosa",
+      "name": "Jarabe de glucosa",
+      "e_number": "",
+      "source": "plant",
+      "source_stated": false,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Azúcar",
+      "name": "Azúcar",
+      "e_number": "",
+      "source": "plant",
+      "source_stated": false,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Gelatina",
+      "name": "Gelatina",
+      "e_number": "",
+      "source": "animal_unspecified",
+      "source_stated": false,
+      "alcohol": false,
+      "note": "La especie animal no figura en el envase."
+    },
+    {
+      "printed": "Dextrosa",
+      "name": "Dextrosa",
+      "e_number": "",
+      "source": "plant",
+      "source_stated": false,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Ácido cítrico",
+      "name": "Ácido cítrico",
+      "e_number": "E330",
+      "source": "microbial",
+      "source_stated": false,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Concentrado de zumo de uva",
+      "name": "Concentrado de zumo de uva",
+      "e_number": "",
+      "source": "plant",
+      "source_stated": true,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Aroma",
+      "name": "Aroma",
+      "e_number": "",
+      "source": "unknown",
+      "source_stated": false,
+      "alcohol": false,
+      "note": "Origen y soporte no indicados."
+    },
+    {
+      "printed": "Aceite vegetal (coco)",
+      "name": "Aceite vegetal (coco)",
+      "e_number": "",
+      "source": "plant",
+      "source_stated": true,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Cera de abejas",
+      "name": "Cera de abejas",
+      "e_number": "E901",
+      "source": "bee",
+      "source_stated": true,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Cera de carnauba",
+      "name": "Cera de carnauba",
+      "e_number": "E903",
+      "source": "plant",
+      "source_stated": false,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Carmín",
+      "name": "Carmín",
+      "e_number": "E120",
+      "source": "insect",
+      "source_stated": true,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Mono- y diglicéridos de ácidos grasos",
+      "name": "Mono- y diglicéridos de ácidos grasos",
+      "e_number": "E471",
+      "source": "unknown",
+      "source_stated": false,
+      "alcohol": false,
+      "note": "No se indica si es de origen vegetal o animal."
+    }
   ],
   "seals": [],
-  "may_contain": ["Leche"],
+  "may_contain": [
+    "Leche"
+  ],
   "photo_tip": ""
 }

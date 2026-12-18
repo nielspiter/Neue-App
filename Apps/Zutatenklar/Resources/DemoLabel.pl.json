@@ -1,23 +1,125 @@
 {
   "is_ingredient_list": true,
   "readable": "full",
-  "product": { "name": "Żelki owoce leśne", "brand": "Przykładowa marka", "label_language": "pl" },
+  "product": {
+    "name": "Żelki owoce leśne",
+    "brand": "Przykładowa marka",
+    "label_language": "pl"
+  },
   "raw_text": "Składniki: syrop glukozowy, cukier, żelatyna, dekstroza, regulator kwasowości: kwas cytrynowy, koncentrat soku winogronowego, aromat, olej roślinny (kokosowy), substancje glazurujące: wosk pszczeli, wosk carnauba, barwnik: karmin, emulgator: mono- i diglicerydy kwasów tłuszczowych. Może zawierać śladowe ilości mleka.",
   "ingredients": [
-    { "printed": "Syrop glukozowy", "name": "Glucose syrup", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
-    { "printed": "Cukier", "name": "Sugar", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
-    { "printed": "Żelatyna", "name": "Gelatin", "e_number": "", "source": "animal_unspecified", "source_stated": false, "alcohol": false, "note": "Gatunek zwierzęcia nie podany na opakowaniu." },
-    { "printed": "Dekstroza", "name": "Dextrose", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
-    { "printed": "Kwas cytrynowy", "name": "Citric acid", "e_number": "E330", "source": "microbial", "source_stated": false, "alcohol": false, "note": "" },
-    { "printed": "Koncentrat soku winogronowego", "name": "Grape juice concentrate", "e_number": "", "source": "plant", "source_stated": true, "alcohol": false, "note": "" },
-    { "printed": "Aromat", "name": "Flavouring", "e_number": "", "source": "unknown", "source_stated": false, "alcohol": false, "note": "Pochodzenie i nośnik nie podane." },
-    { "printed": "Olej roślinny (kokosowy)", "name": "Vegetable oil (coconut)", "e_number": "", "source": "plant", "source_stated": true, "alcohol": false, "note": "" },
-    { "printed": "Wosk pszczeli", "name": "Beeswax", "e_number": "E901", "source": "bee", "source_stated": true, "alcohol": false, "note": "" },
-    { "printed": "Wosk carnauba", "name": "Carnauba wax", "e_number": "E903", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
-    { "printed": "Karmin", "name": "Carmine", "e_number": "E120", "source": "insect", "source_stated": true, "alcohol": false, "note": "" },
-    { "printed": "Mono- i diglicerydy kwasów tłuszczowych", "name": "Mono- and diglycerides of fatty acids", "e_number": "E471", "source": "unknown", "source_stated": false, "alcohol": false, "note": "Nie podano, czy pochodzenia roślinnego czy zwierzęcego." }
+    {
+      "printed": "Syrop glukozowy",
+      "name": "Syrop glukozowy",
+      "e_number": "",
+      "source": "plant",
+      "source_stated": false,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Cukier",
+      "name": "Cukier",
+      "e_number": "",
+      "source": "plant",
+      "source_stated": false,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Żelatyna",
+      "name": "Żelatyna",
+      "e_number": "",
+      "source": "animal_unspecified",
+      "source_stated": false,
+      "alcohol": false,
+      "note": "Gatunek zwierzęcia nie podany na opakowaniu."
+    },
+    {
+      "printed": "Dekstroza",
+      "name": "Dekstroza",
+      "e_number": "",
+      "source": "plant",
+      "source_stated": false,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Kwas cytrynowy",
+      "name": "Kwas cytrynowy",
+      "e_number": "E330",
+      "source": "microbial",
+      "source_stated": false,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Koncentrat soku winogronowego",
+      "name": "Koncentrat soku winogronowego",
+      "e_number": "",
+      "source": "plant",
+      "source_stated": true,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Aromat",
+      "name": "Aromat",
+      "e_number": "",
+      "source": "unknown",
+      "source_stated": false,
+      "alcohol": false,
+      "note": "Pochodzenie i nośnik nie podane."
+    },
+    {
+      "printed": "Olej roślinny (kokosowy)",
+      "name": "Olej roślinny (kokosowy)",
+      "e_number": "",
+      "source": "plant",
+      "source_stated": true,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Wosk pszczeli",
+      "name": "Wosk pszczeli",
+      "e_number": "E901",
+      "source": "bee",
+      "source_stated": true,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Wosk carnauba",
+      "name": "Wosk carnauba",
+      "e_number": "E903",
+      "source": "plant",
+      "source_stated": false,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Karmin",
+      "name": "Karmin",
+      "e_number": "E120",
+      "source": "insect",
+      "source_stated": true,
+      "alcohol": false,
+      "note": ""
+    },
+    {
+      "printed": "Mono- i diglicerydy kwasów tłuszczowych",
+      "name": "Mono- i diglicerydy kwasów tłuszczowych",
+      "e_number": "E471",
+      "source": "unknown",
+      "source_stated": false,
+      "alcohol": false,
+      "note": "Nie podano, czy pochodzenia roślinnego czy zwierzęcego."
+    }
   ],
   "seals": [],
-  "may_contain": ["Mleko"],
+  "may_contain": [
+    "Mleko"
+  ],
   "photo_tip": ""
 }

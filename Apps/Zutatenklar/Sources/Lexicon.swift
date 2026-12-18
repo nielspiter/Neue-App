@@ -98,8 +98,19 @@ final class Lexicon {
         var map: [String: LexiconEntry] = [:]
         for entry in file.entries where !entry.e.isEmpty { map[entry.e.uppercased()] = entry }
         byENumber = map
-        keyIndex = file.entries
-            .flatMap { entry in entry.keys.map { (key: Lexicon.fold($0), entry: entry) } }
+        // Suchwörter: eigene Schlüssel (DE/EN) plus die übersetzten Namen aus `lexicon.<code>.json` (FR, ES, IT, PT, NL, PL),
+        // damit auch Etiketten aus diesen Ländern (Importware) gefunden werden. Nur Namen ab 4 Zeichen (keine Zufallstreffer).
+        let translated: [(key: String, entry: LexiconEntry)] = AppLanguageChoice.supported
+            .filter { $0 != "de" && $0 != "en" }
+            .flatMap { code -> [(key: String, entry: LexiconEntry)] in
+                let table = LexiconTranslations.table(code)
+                return file.entries.compactMap { entry in
+                    guard let name = table[entry.id]?.name else { return nil }
+                    let key = Lexicon.fold(name.components(separatedBy: "(").first ?? name)
+                    return key.count >= 4 ? (key: key, entry: entry) : nil
+                }
+            }
+        keyIndex = (file.entries.flatMap { entry in entry.keys.map { (key: Lexicon.fold($0), entry: entry) } } + translated)
             .sorted { $0.key.count > $1.key.count }
     }
 
