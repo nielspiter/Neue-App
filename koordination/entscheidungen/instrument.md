@@ -3,6 +3,7 @@
 Format (ENTSCHEIDUNGSWEG.md 3): Zeit Wien · Frage · Alternativen (Bilder) · gewählt + Begründung · Annahme ja/nein · umgesetzt in. Neueste oben.
 Ausführlich je Bildschirm: Apps/Notenpult/BEGRUENDUNG.md (Zweig claude/instrument-leitbild).
 
+- 2026-12-18 13:30 · **TestFlight hochgeladen** (Lauf 50271923599, Stand ff6fc707) · Feinheiten aus der Blindprüfung (Beispiel-Notenfoto, Titel „Üben“, Hauptknopf Stückliste, „offen“ kräftiger) kommen mit der nächsten Testversion · Annahme nein.
 - 2026-12-18 11:02 · **Niels: App-Eintrag angelegt** („NotaVolta: Eigene Noten üben“) → TestFlight sofort gestartet (Lauf 50271923599) · Annahme nein.
 - 2026-12-18 10:05 · **TestFlight-Lauf jetzt starten?** · A erst nach dem App-Eintrag (Hürde), B trotzdem jetzt (scheitert sicher beim Hochladen, Bau ist durch die CI schon belegt) · A: apple-setup zeigt „fehlt Notenpult“; ein sicher scheiternder Mac-Lauf kostet nur Mac-Zeit, die andere Apps brauchen · Annahme ja · Hürde in HUERDEN.md + FUER_NIELS_AM_ENDE.md.
 - 2026-12-18 09:20 · **Beispielstück: Vorspiel in 41 Tagen** (statt 12) · A 41 Tage, B 12 Tage · A, damit Erstnutzer und Bildschirmfotos den Wochen-Fahrplan sehen; ein Vorspiel 6 Wochen voraus ist der typische Fall (Musikschul-Vorspiel) · Annahme ja · claude/instrument-leitbild (DemoContent.swift).
@@ -24,5 +25,3 @@ Ausführlich je Bildschirm: Apps/Notenpult/BEGRUENDUNG.md (Zweig claude/instrume
 - 14.12.2026 ~19:30 Annahme (Chat): Preis 4,99 €/Monat, 29,99 €/Jahr, 7 Tage Probezeit; frei: 1 Stück + Werkzeuge (Hürde „Preis“ bis vor Veröffentlichung).
 
 - 2026-12-14 ~22:50 Wien · Name **NotaVolta** (statt Arbeitsname Notenpult): Einigung Claude + Astra in Runde 1 (Astra Platz 1; Claude-Favoriten Ripeto/Takto mit Verwechslungsgefahr Repeto/Taktina). Übernommen ohne Rückfrage (SOLL.md 19:40). Markenregister-Prüfung vor Einreichung als Hürde. Logo vorläufig „Wiederholungszeichen + Tempo-Treppe“ (Apps/Notenpult/marke/logo-gemeinsam-1.svg), Astra Runde 2 angefragt.
-
-- 2026-12-18 · TestFlight: erste Testversion hochgeladen (Lauf 50271923599). Feinheiten aus der Blindprüfung (Beispiel-Notenfoto, Titel „Üben“, Hauptknopf Stückliste, „offen“ kräftiger) folgen mit der nächsten Testversion.
