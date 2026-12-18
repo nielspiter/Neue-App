@@ -5,7 +5,7 @@
 - Übersetzungen von zweitem Modell gegengelesen: 30 Korrekturen (docs/uebersetzung-pruefung-2026-12-18.md), nl „Wiskunde“.
 - Recherche 68 Bewertungen + Rechtslage (docs/recherche-bewertungen-2026-12-18.md); Datenschutzseite auf Margino + Schwärzen.
 - BEGRUENDUNG.md + VORSTELLUNG.md fertig. App-Eintrag in App Store Connect besteht („Rotstift: Hausaufgaben prüfen“ → Umbenennung bei Niels).
-- TestFlight: hochgeladen am 18.12. (Lauf 50271870311, Stand 92ddd383, CI 50263260478 grün). Bildschirmfotos 50263345606 laufen.
+- TestFlight: hochgeladen am 18.12. (Lauf 50271870311, Stand 92ddd383, CI 50263260478 grün). Bildschirmfotos 50263345606 fertig (30 Bilder in docs/screenshots, inkl. 4m Denkfrage).
 - Offen für die nächste Fassung: Leitfrage mit Tipp vor der Lösung (Astra 2-b ganz, altersabhängig), nl „Lezing open“ umformulieren.
 
 ## Teil 2 (Konto 2), Stand 2026-12-15 ca. 02:30 Wien
