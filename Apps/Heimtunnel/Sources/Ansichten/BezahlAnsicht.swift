@@ -190,12 +190,10 @@ struct BezahlAnsicht: View {
     /// Preis und „Einmalkauf · kein Abo“ nebeneinander; reicht der Platz nicht (z. B. Englisch, große Schrift), steht der Zusatz darunter.
     private var preisZeile: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+            HStack(alignment: .lastTextBaseline, spacing: 12) {
                 preisZahl
                 Spacer(minLength: HTStyle.Mass.eng)
-                einmalkaufText
-                    .lineLimit(1)
-                    .fixedSize()
+                einmalkaufZweizeilig
             }
             VStack(alignment: .leading, spacing: 4) {
                 preisZahl
@@ -213,6 +211,21 @@ struct BezahlAnsicht: View {
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .accessibilityLabel(Text(plus.produkt == nil && demoPreis == nil ? T("pay.loading") : preisText))
+    }
+
+    /// „Einmalkauf · kein Abo“ als zwei kurze Zeilen rechts neben dem Preis (passt so auch in langen Sprachen).
+    private var einmalkaufZweizeilig: some View {
+        let teile = T("pay.once.kind").components(separatedBy: " · ")
+        return VStack(alignment: .trailing, spacing: 2) {
+            ForEach(Array(teile.enumerated()), id: \.offset) { _, teil in
+                Text(teil)
+                    .font(HTStyle.Schrift.zeile)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var einmalkaufText: some View {
