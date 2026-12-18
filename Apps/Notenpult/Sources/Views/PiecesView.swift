@@ -321,9 +321,7 @@ struct PlanWeeksView: View {
     private func text(_ week: PlanWeek) -> String {
         if week.isBuffer { return T("plan.buffer") }
         if week.goals.isEmpty { return T("plan.runThrough") }
-        return week.goals.compactMap { goal in
-            piece.section(goal.sectionID).map { T("plan.goal", $0.barsText, goal.bpm) }
-        }.joined(separator: " · ")
+        return week.goalsText(piece)
     }
 
     private func row(dot: Dot, label: String, text: String, highlighted: Bool = false) -> some View {

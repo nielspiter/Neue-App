@@ -243,9 +243,7 @@ struct PultView: View {
     /// Ziel-Tempi der laufenden Woche als Text („Takte 9–16 auf ♩ 92 · …“), nil ohne Wochen-Fahrplan.
     static func weekGoals(_ piece: Piece, now: Date = CoreClock.now) -> String? {
         guard let first = WeekPlan.weeks(piece, from: now).first, !first.goals.isEmpty else { return nil }
-        return first.goals.compactMap { goal in
-            piece.section(goal.sectionID).map { T("plan.goal", $0.barsText, goal.bpm) }
-        }.joined(separator: " · ")
+        return first.goalsText(piece)
     }
 
     private var week: some View {
