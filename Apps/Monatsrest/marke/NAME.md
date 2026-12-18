@@ -13,9 +13,9 @@ Ordner, Zweig und Bundle-ID bleiben `Monatsrest` / `com.nielspiter.monatsrest` (
 
 Offen für Niels (FUER_NIELS_AM_ENDE.md): amtliche Markenprüfung Quedo (DPMA/EUIPO/USPTO Kl. 9/36), Domains.
 
-## Symbol: Variante **C2** „Tagesbalken“ (`logo-c2.svg/png`, eingebaut als AppIcon)
+## Symbol: Variante **C3** „Tagesbalken“ (`logo-c3.svg/png`, eingebaut als AppIcon; verfeinerte C2)
 Vergleich: `logos-vergleich.png`.
-- **C2 (gewählt):** weiß, vergangene Tage hell-violett, heute kräftig violett (#6542CE), kommende Tage grau. Wiederholt das Markenzeichen
+- **C3 (gewählt, 18.12.):** C2 nach Blindprüfung (Claude-Unteragent: C2 Platz 1 mit 7/10, „liest sich als Tagesbudget, heute hervorgehoben“; Vorschlag: kräftigere Balken, leichter Verlauf, 10 % größer) verfeinert. **C2:** weiß, vergangene Tage hell-violett, heute kräftig violett (#6542CE), kommende Tage grau. Wiederholt das Markenzeichen
   des Monat-Bildschirms (Tagesstreifen), bleibt bei 60 px klar lesbar, kein anderes Finanz-Symbol (kein Euro, keine Geldbörse, kein Kreisdiagramm).
 - A / A2 „Tagspur-Linie mit Punkt“: wirkt klein wie ein Schieberegler (Einstellungen) – besser, falls die Linie zum Hauptelement der App würde.
 - B „Q-Ring“: wird als Lupe/Suche gelesen – verworfen.
