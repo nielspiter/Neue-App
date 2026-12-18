@@ -15,7 +15,7 @@
 "add.price" = "Preis heute";
 "add.product" = "Produkt";
 "add.reading" = "Preisschild wird gelesen …";
-"add.save" = "Auf Wache setzen";
+"add.save" = "Wache anlegen";
 "add.shop" = "Laden oder Shop";
 "add.title" = "Preis bewachen";
 "add.way.hand" = "Von Hand";
@@ -111,7 +111,7 @@
 "trend.down" = "fällt";
 "trend.flat" = "gleich";
 "trend.up" = "steigt";
-"list.next" = "Am nächsten dran";
+"list.next" = "Am nächsten am Ziel";
 "list.next.target" = "Ihr Preis %1$@ · %2$@";
 "list.others" = "Weitere Wachen";
 "chart.target" = "Ihr Preis %@";
@@ -155,3 +155,8 @@
 "demo.w4" = "Stehleuchte";
 "demo.w5" = "Akku-Staubsauger";
 "demo.store" = "Sportgeschäft";
+
+/* Astra Runde 3 (18.12.) */
+"list.next.reached" = "Wunschpreis erreicht";
+"list.next.below" = "%@ unter Ihrem Wunschpreis";
+"detail.marks.count" = "Preisverlauf · %d Messungen";

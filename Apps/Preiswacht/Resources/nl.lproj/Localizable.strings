@@ -15,7 +15,7 @@
 "add.price" = "Prijs vandaag";
 "add.product" = "Product";
 "add.reading" = "Prijskaartje wordt gelezen …";
-"add.save" = "Gaan bewaken";
+"add.save" = "Bewaking starten";
 "add.shop" = "Winkel";
 "add.title" = "Prijs bewaken";
 "add.way.hand" = "Handmatig";
@@ -111,7 +111,7 @@
 "trend.down" = "daalt";
 "trend.flat" = "gelijk";
 "trend.up" = "stijgt";
-"list.next" = "Het dichtst bij uw prijs";
+"list.next" = "Het dichtst bij het doel";
 "list.next.target" = "Uw prijs %1$@ · %2$@";
 "list.others" = "Andere bewakingen";
 "chart.target" = "Uw prijs %@";
@@ -155,3 +155,8 @@
 "demo.w4" = "Staande lamp";
 "demo.w5" = "Snoerloze stofzuiger";
 "demo.store" = "Sportwinkel";
+
+/* Astra Runde 3 (18.12.) */
+"list.next.reached" = "Wensprijs bereikt";
+"list.next.below" = "%@ onder uw wensprijs";
+"detail.marks.count" = "Prijsverloop · %d metingen";

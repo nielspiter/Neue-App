@@ -111,7 +111,7 @@
 "trend.down" = "falling";
 "trend.flat" = "steady";
 "trend.up" = "rising";
-"list.next" = "Closest to your price";
+"list.next" = "Closest to target";
 "list.next.target" = "Your price %1$@ · %2$@";
 "list.others" = "Other watches";
 "chart.target" = "Your price %@";
@@ -155,3 +155,8 @@
 "demo.w4" = "Floor lamp";
 "demo.w5" = "Cordless vacuum";
 "demo.store" = "Sports store";
+
+/* Astra Runde 3 (18.12.) */
+"list.next.reached" = "Target price reached";
+"list.next.below" = "%@ below your target price";
+"detail.marks.count" = "Price history · %d checks";

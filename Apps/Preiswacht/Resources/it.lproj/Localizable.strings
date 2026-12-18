@@ -15,7 +15,7 @@
 "add.price" = "Prezzo oggi";
 "add.product" = "Prodotto";
 "add.reading" = "Lettura del cartellino …";
-"add.save" = "Inizia a sorvegliare";
+"add.save" = "Crea sorveglianza";
 "add.shop" = "Negozio";
 "add.title" = "Sorveglia un prezzo";
 "add.way.hand" = "A mano";
@@ -111,7 +111,7 @@
 "trend.down" = "in calo";
 "trend.flat" = "stabile";
 "trend.up" = "in aumento";
-"list.next" = "Il più vicino al suo prezzo";
+"list.next" = "Il più vicino all’obiettivo";
 "list.next.target" = "Il suo prezzo %1$@ · %2$@";
 "list.others" = "Altre sorveglianze";
 "chart.target" = "Il suo prezzo %@";
@@ -155,3 +155,8 @@
 "demo.w4" = "Lampada da terra";
 "demo.w5" = "Aspirapolvere senza fili";
 "demo.store" = "Negozio di sport";
+
+/* Astra Runde 3 (18.12.) */
+"list.next.reached" = "Prezzo desiderato raggiunto";
+"list.next.below" = "%@ sotto il tuo prezzo desiderato";
+"detail.marks.count" = "Storico prezzi · %d rilevazioni";
