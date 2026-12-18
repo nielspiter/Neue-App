@@ -2,7 +2,7 @@
 
 **Was Metriva ist:** Mit Metriva schreiben Handwerker Angebote und Rechnungen direkt auf dem iPhone, auch die E-Rechnung (XRechnung), die in Deutschland zwischen Firmen Pflicht wird. Wer möchte, macht ein Foto der Arbeit und bekommt Vorschläge für die Positionen mit Preisspanne. Diese Vorschläge zählen erst, wenn man sie bestätigt.
 
-**Testversion:** 1.0.0 (17) bei TestFlight (Lauf 50074202988), 54 Prüfungen grün, 8 Sprachen.
+**Testversion:** 1.0.0 (18) bei TestFlight (Lauf 50191844204), 54 Prüfungen grün, 8 Sprachen.
 
 ## Was die App kann
 - **Rechnungen und Angebote** mit Kunde, Leistungsdatum, Zahlungsziel, Positionen, Rabatt, Fotos und Unterschrift. Die Nummern werden nie doppelt vergeben.
