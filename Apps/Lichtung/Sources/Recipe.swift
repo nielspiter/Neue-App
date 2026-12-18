@@ -6,9 +6,9 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "lichtung"
 
-    /// Kern-Gestaltung „premium“ mit Fettstift-Rot als einziger Akzentfarbe (Kontrast zu Weiß 5,1:1).
+    /// Kern-Gestaltung „premium“ mit Azur #1D7CF2 als einziger Akzentfarbe (Grundstil „Saldo Karten“, DESIGN_STANDARD).
     static let theme = Theme.premium(
-        accent: Color(hex: 0xD7261E),
+        accent: Color(hex: 0x1D7CF2),
         onAccent: .white,
         scanSymbol: "rectangle.stack",
         layout: LayoutVariants(
@@ -32,7 +32,7 @@ enum AppRecipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "Lichtung",
+        displayName: "FotoSaldo",
         theme: theme,
         // Lichtung zählt keine Auswertungen, sondern Löschungen (150 im Monat gratis, siehe FreeAllowance).
         freeScans: 0,
