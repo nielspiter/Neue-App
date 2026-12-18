@@ -161,7 +161,8 @@ Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-zutatenklar ·
 
 - (17.12. abends) TestFlight bevorzugte Fassung 50093497683 erfolgreich; BEGRUENDUNG.md, VORSTELLUNG.md fertig. Bildschirmfotos neu
   (55b29ab6, inkl. 14 Store-Bilder `s-<sprache>-*`). Danach: Textlinks je Zutat nebeneinander (Prüflauf 50159087896 grün, TestFlight 50174430220 erfolgreich).
-  Hinweis Store-Bilder: Beispielprodukte (Namen, Zutaten) sind deutsch – für die endgültigen Store-Bilder je Sprache Beispieldaten übersetzen.
+  (18.12.) Store-Bilder je Sprache mit übersetzten Beispielprodukten (`DemoLabel.<code>.json`, `DemoNames.json`, Startargument `-reseedDemo YES`).
+  Zutaten-Tabelle erkennt jetzt auch die übersetzten Namen (FR/ES/IT/PT/NL/PL, ab 4 Zeichen) – hilft bei Importware. Prüflauf 50251023845 grün.
 
 ## Nächste Schritte
 1. Prüflauf (erst ab 15.12. UTC, höchstens 3 am Tag): Push ohne [skip ci]; Fehler beheben (siehe „Mögliche Baufehler“ oben).
