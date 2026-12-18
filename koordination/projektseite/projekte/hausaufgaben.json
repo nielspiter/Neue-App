@@ -11,7 +11,7 @@
  "fortschritt": 90,
  "stand": "Testversion auf TestFlight hochgeladen (18.12.). Bevorzugte Fassung: Kinderansicht mit Haken und Denkfrage (Astra 2-b), Übersetzungen gegengelesen, 68 Bewertungen ausgewertet. BEGRUENDUNG.md und VORSTELLUNG.md fertig.",
  "stand_datum": "2026-12-18",
- "naechstes": "Bildschirmfotos der neuen Fassung ablegen; Ihre Rückmeldung zur Testversion einarbeiten; Rezept mit Denkfrage in den Sammelzweig.",
+ "naechstes": "Ihre Rückmeldung zur Testversion einarbeiten; Rezept mit Denkfrage in den Sammelzweig (Steuerung).",
  "niels_muss": "Am Ende gebündelt (FUER_NIELS_AM_ENDE.md): App-Name in App Store Connect auf Margino, Abos, Rechtsprüfung, Marke, Anschrift auf der Datenschutzseite, Einreichen.",
  "aufgaben": [
   {
@@ -247,7 +247,7 @@
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
    "status": "in Arbeit",
    "datum": "2026-12-18",
-   "ergebnis": "Store-Texte 8 Sprachen (STORE.md), Datenschutzseite auf Margino; Bildschirmfotos der neuen Fassung laufen (50254185984)",
+   "ergebnis": "Store-Texte 8 Sprachen, Datenschutzseite, 30 Bildschirmfotos der Testversion (docs/screenshots/Rotstift-*); Muttersprachler-Prüfung offen",
    "link": "Apps/Rotstift/STORE.md"
   },
   {
@@ -514,6 +514,13 @@
    "datum": "2026-12-18",
    "zweig": "claude/hausaufgaben-leitbild",
    "repo_pfad": "Apps/Rotstift/VORSTELLUNG.md"
+  },
+  {
+   "titel": "Bildschirmfotos Testversion (30)",
+   "repo_pfad": "docs/screenshots/Rotstift-4m-kind-denkfrage.jpg",
+   "zweig": "claude/hausaufgaben-leitbild",
+   "fassung": "1.0.0",
+   "datum": "2026-12-18"
   }
  ],
  "leitbild_info": "Gauth: Webversion ja (gauth.com); Konto mit Google/Apple/E-Mail (Annahme, Video prüft); Abgleich über Gauth-Konto, nicht iCloud → Soll 2. Schritt: Web + Mit Apple anmelden + iCloud-Abgleich",
