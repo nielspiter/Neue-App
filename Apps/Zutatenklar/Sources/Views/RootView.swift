@@ -100,6 +100,12 @@ enum ScreenshotSupport {
 
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
+        // Store-Bilder je Sprache (`-reseedDemo YES`): die Bildschirmfotos laufen nacheinander im selben Simulator,
+        // darum die Beispiel-Produkte vorher löschen, damit sie in der Sprache dieses Bildes neu entstehen.
+        if defaults.bool(forKey: "reseedDemo") {
+            try? context.delete(model: Check.self)
+            try? context.save()
+        }
         guard defaults.bool(forKey: "seedDemo"),
               ((try? context.fetchCount(FetchDescriptor<Check>())) ?? 0) == 0,
               let demo = DemoData.reading() else { return }

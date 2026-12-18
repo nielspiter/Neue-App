@@ -16,20 +16,20 @@
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 # App-Store-Bilder je Sprache (17.12.2026): Sprachwahl der App über -appLanguage, Kern-Texte über -AppleLanguages.
-s-en-start -shotStage 2 -seedDemo YES -appLanguage en -AppleLanguages (en)
-s-en-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -appLanguage en -AppleLanguages (en)
-s-fr-start -shotStage 2 -seedDemo YES -appLanguage fr -AppleLanguages (fr)
-s-fr-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -appLanguage fr -AppleLanguages (fr)
-s-es-start -shotStage 2 -seedDemo YES -appLanguage es -AppleLanguages (es)
-s-es-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -appLanguage es -AppleLanguages (es)
-s-it-start -shotStage 2 -seedDemo YES -appLanguage it -AppleLanguages (it)
-s-it-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -appLanguage it -AppleLanguages (it)
-s-pt-start -shotStage 2 -seedDemo YES -appLanguage pt -AppleLanguages (pt)
-s-pt-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -appLanguage pt -AppleLanguages (pt)
-s-nl-start -shotStage 2 -seedDemo YES -appLanguage nl -AppleLanguages (nl)
-s-nl-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -appLanguage nl -AppleLanguages (nl)
-s-pl-start -shotStage 2 -seedDemo YES -appLanguage pl -AppleLanguages (pl)
-s-pl-ergebnis -shotStage 2 -seedDemo YES -openCheck fruchtgummi -appLanguage pl -AppleLanguages (pl)
+s-en-start -shotStage 2 -seedDemo YES -reseedDemo YES -appLanguage en -AppleLanguages (en)
+s-en-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -appLanguage en -AppleLanguages (en)
+s-fr-start -shotStage 2 -seedDemo YES -reseedDemo YES -appLanguage fr -AppleLanguages (fr)
+s-fr-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -appLanguage fr -AppleLanguages (fr)
+s-es-start -shotStage 2 -seedDemo YES -reseedDemo YES -appLanguage es -AppleLanguages (es)
+s-es-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -appLanguage es -AppleLanguages (es)
+s-it-start -shotStage 2 -seedDemo YES -reseedDemo YES -appLanguage it -AppleLanguages (it)
+s-it-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -appLanguage it -AppleLanguages (it)
+s-pt-start -shotStage 2 -seedDemo YES -reseedDemo YES -appLanguage pt -AppleLanguages (pt)
+s-pt-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -appLanguage pt -AppleLanguages (pt)
+s-nl-start -shotStage 2 -seedDemo YES -reseedDemo YES -appLanguage nl -AppleLanguages (nl)
+s-nl-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -appLanguage nl -AppleLanguages (nl)
+s-pl-start -shotStage 2 -seedDemo YES -reseedDemo YES -appLanguage pl -AppleLanguages (pl)
+s-pl-ergebnis -shotStage 2 -seedDemo YES -reseedDemo YES -openCheck fruchtgummi -appLanguage pl -AppleLanguages (pl)
 dark
-9-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
-9-regal-dunkel -shotStage 2 -seedDemo YES -startTab shelf
+9-ergebnis-dunkel -shotStage 2 -seedDemo YES -reseedDemo YES -shotScan YES
+9-regal-dunkel -shotStage 2 -seedDemo YES -reseedDemo YES -startTab shelf
