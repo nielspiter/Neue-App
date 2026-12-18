@@ -2,6 +2,7 @@
 "tab.depot" = "Portefeuille";
 "tab.capture" = "Invoeren";
 "tab.payouts" = "Uitkeringen";
+"tab.payouts.short" = "Uitkeringen";
 "tab.knowledge" = "Begrippen";
 "tab.me" = "Ik";
 "disclaimer.first" = "Belego toont uw eigen gegevens en legt begrippen uit. Geen beleggings- of belastingadvies.";

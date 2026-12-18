@@ -2,6 +2,7 @@
 "tab.depot" = "Portfolio";
 "tab.capture" = "Add";
 "tab.payouts" = "Payouts";
+"tab.payouts.short" = "Payouts";
 "tab.knowledge" = "Glossary";
 "tab.me" = "Me";
 "disclaimer.first" = "Belego shows your own data and explains terms. No investment or tax advice.";

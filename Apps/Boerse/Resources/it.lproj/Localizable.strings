@@ -2,6 +2,7 @@
 "tab.depot" = "Portafoglio";
 "tab.capture" = "Inserimento";
 "tab.payouts" = "Distribuzioni";
+"tab.payouts.short" = "Dividendi";
 "tab.knowledge" = "Glossario";
 "tab.me" = "Io";
 "disclaimer.first" = "Belego mostra i suoi dati e spiega i termini. Nessuna consulenza finanziaria o fiscale.";

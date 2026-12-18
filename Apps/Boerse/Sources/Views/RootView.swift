@@ -16,7 +16,7 @@ struct RootView: View {
                 ShellTab(id: "depot", title: T("tab.depot"), systemImage: "briefcase") {
                     DepotView(onErfassen: { zeigeErfassen = true })
                 },
-                ShellTab(id: "ausschuettungen", title: T("tab.payouts"), systemImage: "calendar") {
+                ShellTab(id: "ausschuettungen", title: T("tab.payouts.short"), systemImage: "calendar") {
                     AusschuettungenView()
                 },
                 ShellTab(id: "wissen", title: T("tab.knowledge"), systemImage: "book") {

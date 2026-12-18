@@ -2,6 +2,7 @@
 "tab.depot" = "Portfel";
 "tab.capture" = "Dodaj";
 "tab.payouts" = "Wypłaty";
+"tab.payouts.short" = "Wypłaty";
 "tab.knowledge" = "Słowniczek";
 "tab.me" = "Ja";
 "disclaimer.first" = "Belego pokazuje wprowadzone dane i wyjaśnia pojęcia. Nie udziela porad inwestycyjnych ani podatkowych.";

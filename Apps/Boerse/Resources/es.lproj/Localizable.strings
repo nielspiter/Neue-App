@@ -2,6 +2,7 @@
 "tab.depot" = "Cartera";
 "tab.capture" = "Añadir";
 "tab.payouts" = "Distribuciones";
+"tab.payouts.short" = "Dividendos";
 "tab.knowledge" = "Glosario";
 "tab.me" = "Yo";
 "disclaimer.first" = "Belego muestra sus propios datos y explica los términos. No constituye asesoramiento de inversión ni fiscal.";

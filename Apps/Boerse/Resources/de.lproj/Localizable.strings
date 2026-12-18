@@ -2,6 +2,7 @@
 "tab.depot" = "Depot";
 "tab.capture" = "Erfassen";
 "tab.payouts" = "Ausschüttungen";
+"tab.payouts.short" = "Erträge";
 "tab.knowledge" = "Wissen";
 "tab.me" = "Ich";
 "disclaimer.first" = "Belego zeigt Ihre eigenen Daten und erklärt Begriffe. Keine Anlage- oder Steuerberatung.";
