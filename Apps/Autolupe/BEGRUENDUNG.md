@@ -53,7 +53,7 @@ Gebaut ist immer die bevorzugte Fassung (Zweig `claude/fahrzeugcheck-leitbild`, 
   - [Draufsicht groß](entwuerfe/bilder/garage-5.jpg) (78): besser auf großen iPhones, wenn die Karte das Hauptelement sein soll.
   - Astras [Freilauf](entwuerfe/astra/freilauf.png) und [Umlauf](entwuerfe/astra/umlauf.png); Nachzeichnung Marktführer [garage-1](entwuerfe/bilder/garage-1.jpg).
   - Untervariante Farbe: Signal/Glasklar (`docs/screenshots/Autolupe-a1/a2-*.jpg`).
-- **Vorbereitet:** Die ältere „Prüfakte“-Fassung ist im Code (`GarageView.carFile`, mit `-al.stil pruefbericht` sichtbar, Bild `Autolupe-a3-garage-klassisch.jpg`).
+- **Vorbereitet:** Die ältere „Prüfakte“-Fassung ist im Code (`GarageView.carFile`, mit `-al.stil pruefbericht` sichtbar, Bild `Autolupe-a3-garage-klassisch.jpg`; dort bricht der schwebende Startknopf auf schmalen Bildschirmen um – vor einem Wechsel nachbessern).
   Alle Zahlen kommen aus `GarageStore`/`Rules`, jede Anordnung kann sie nutzen.
 
 ### 2 · Rundgang (Foto-Station)
@@ -148,6 +148,7 @@ Gebaut ist immer die bevorzugte Fassung (Zweig `claude/fahrzeugcheck-leitbild`, 
 ---
 
 ## C · Was offen ist (ehrlich)
+- Im Beispiel-Bestand steht „Eine Einschätzung aus 0 Fotos“, weil die Beispiel-Befunde keine echten Fotos haben; mit echten Rundgängen steht dort die richtige Zahl.
 - TestFlight: Apple braucht den App-Eintrag in App Store Connect (nur Niels, ca. 3 Minuten; App-ID `com.nielspiter.autolupe` ist seit 18.12. angelegt).
 - Markenprüfung „Rondaro“ (EUIPO, DPMA, USPTO, WIPO Kl. 9/42), Verantwortlicher in der Datenschutzerklärung, Preise: `koordination/FUER_NIELS_AM_ENDE.md`.
 - Test mit echten Autos und Personen (Genauigkeit der KI bei Lack/Spaltmaß) vor dem Einreichen.
