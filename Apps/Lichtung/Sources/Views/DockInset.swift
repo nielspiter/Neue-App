@@ -14,11 +14,12 @@ private struct DockPadded: ViewModifier {
         GeometryReader { inner in
             let alreadyThere = max(0, inner.safeAreaInsets.bottom - Self.windowBottom)
             let missing = max(0, min(dock, 130) - alreadyThere)
+            // Erst der Abstand, dann die Größe: so wird die Seite um `missing` kürzer, statt darüber hinauszuragen.
             content
-                .frame(width: inner.size.width, height: inner.size.height)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     Color.clear.frame(height: missing).allowsHitTesting(false)
                 }
+                .frame(width: inner.size.width, height: inner.size.height)
         }
     }
 
@@ -27,7 +28,8 @@ private struct DockPadded: ViewModifier {
         UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows)
-            .first { $0.isKeyWindow }?.safeAreaInsets.bottom ?? 0
+            .sorted { $0.isKeyWindow && !$1.isKeyWindow }
+            .first?.safeAreaInsets.bottom ?? 0
     }
 }
 
