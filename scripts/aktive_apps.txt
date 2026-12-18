@@ -1,5 +1,4 @@
 # Pause des Inhabers (30.11.2026, erneuert 4.12.2026): nur diese Apps werden in der CI gebaut, auch bei Kern-Änderungen.
-# Seit 9.12.2026: GainPlate und Wiederwert (Pause Wiederwert beendet). Zutatenklar bleibt pausiert.
+# Nur auf dem App-Zweig claude/speicher-leitbild: hier wird nur Lichtung (FotoSaldo) gebaut (wie bei den anderen neuen Apps üblich).
 # Datei leeren oder löschen hebt die Pause auf.
-GainPlate
-Wiederwert
+Lichtung
