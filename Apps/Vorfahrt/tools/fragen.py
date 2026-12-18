@@ -100,7 +100,7 @@ Q = [
  ("What does this sign mean?",[("Stopping is forbidden",Y),("A short stop to get out is allowed",N),("Parking is allowed only at night",N)],"No stopping at all on the carriageway, not even briefly.")),
 ("s05","signs","G",3,"286",None,None,
  ("Was ist bei diesem Zeichen erlaubt?",[("Halten zum Ein- oder Aussteigen",Y),("Zwei Stunden parken",N),("Halten zum Be- oder Entladen",Y)],"Eingeschränktes Haltverbot: Halten bis 3 Minuten, Ein- und Aussteigen sowie Laden erlaubt."),
- ("What is allowed at this sign?",[("Stopping to let people in or out",Y),("Parking for two hours",N),("Stopping to load or unload",Y)],"Restricted stopping: stops up to 3 minutes, getting in/out and loading are allowed.")),
+ ("What is allowed at this sign?",[("Stopping to let people in or out",Y),("Parking for two hours",N),("Stopping to load or unload",Y)],"No parking (“restricted stopping”): stops up to 3 minutes, getting in/out and loading are allowed.")),
 ("s06","signs","G",3,"220",None,None,
  ("Was gilt bei diesem Zeichen?",[("Ich darf nur in Pfeilrichtung fahren",Y),("Gegenverkehr mit Autos gibt es nicht",Y),("Ich darf hier nur rückwärts einparken",N)],"Einbahnstraße: nur in Pfeilrichtung; Radfahrer dürfen entgegenkommen, wenn ein Zusatzzeichen das erlaubt."),
  ("What applies at this sign?",[("I may only drive in the direction of the arrow",Y),("There is no oncoming car traffic",Y),("I may only reverse-park here",N)],"One-way street: only in the arrow direction; cyclists may come towards you if an extra sign allows it.")),

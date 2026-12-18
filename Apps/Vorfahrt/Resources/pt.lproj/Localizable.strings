@@ -22,7 +22,7 @@
 "done.title" = "%ld de %ld certas.";
 "done.wrongBack" = "%ld perguntas voltam a «inseguras» e regressam em breve.";
 "exam.failedShort" = "reprovado";
-"exam.fiveRule" = "Duas perguntas de 5 pontos erradas = reprovado. Regras FeV alemã, categoria B.";
+"exam.fiveRule" = "Duas perguntas de 5 pontos erradas = reprovado. Regras segundo a FeV alemã, categoria B.";
 "exam.freeLeft" = "Hoje ainda %ld grátis.";
 "exam.history" = "Exames anteriores";
 "exam.none" = "Ainda nenhum. O primeiro mostra onde estás.";
@@ -59,7 +59,7 @@
 "q.country.title" = "Onde fazes o exame?";
 "q.finish" = "Vamos";
 "q.welcome.b1" = "Uma etapa curta por dia – cabe numa viagem de autocarro.";
-"q.welcome.b2" = "Os erros voltam até ficarem.";
+"q.welcome.b2" = "Os erros voltam até ficarem sabidos.";
 "q.welcome.b3" = "Preparação honesta em vez de um semáforo.";
 "q.welcome.sub" = "Para a carta de condução B.";
 "q.welcome.title" = "A teoria por etapas";
@@ -100,7 +100,7 @@
 "result.review" = "Ver %ld erros";
 "result.ruler.a11y" = "%ld pontos de erro, limite %ld";
 "result.tight" = "%ld de no máximo 10 pontos de erro. Só %ld de margem – à justa.";
-"result.tooMany" = "%ld pontos de erro – no máximo 10.";
+"result.tooMany" = "%ld pontos de erro – são permitidos no máximo 10.";
 "result.twoFives" = "Duas perguntas de 5 pontos erradas – isso basta para reprovar.";
 "sign.101" = "Perigo";
 "sign.201" = "Cruz de Santo André";
@@ -112,7 +112,7 @@
 "sign.267" = "Sentido proibido";
 "sign.274" = "Velocidade máxima";
 "sign.283" = "Paragem proibida";
-"sign.286" = "Paragem limitada";
+"sign.286" = "Estacionamento proibido";
 "sign.301" = "Prioridade no próximo cruzamento";
 "sign.306" = "Via com prioridade";
 "sign.720" = "Seta verde";
@@ -135,7 +135,7 @@
 "signs.reading" = "A ler o sinal …";
 "signs.recognition" = "Reconhecimento: %@";
 "signs.recognized" = "Sinal reconhecido";
-"signs.rescan" = "Analisar de novo";
+"signs.rescan" = "Fotografar de novo";
 "signs.wrong" = "Sinal errado?";
 "signs.wrongHint" = "Obrigado! Procura o sinal certo na lista abaixo – ou fotografa-o de novo, mais perto e de frente.";
 "signs.yourPhoto" = "A tua foto";

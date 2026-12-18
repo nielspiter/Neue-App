@@ -1,5 +1,5 @@
 "buy.button" = "Unlock for %@";
-"buy.free" = "Free forever: %ld questions a day, %ld practice exam a day, all signs, %ld sign photos.";
+"buy.free" = "Stays free: %ld questions a day, %ld practice exam a day, all signs, %ld sign photos.";
 "buy.owned" = "Unlocked – good luck with your exam!";
 "buy.restore" = "Restore purchase";
 "buy.samplePrice" = "€9.99";
@@ -46,7 +46,7 @@
 "paywall.b.legs" = "Questions per day";
 "paywall.b.photos" = "Sign photos";
 "paywall.b.signs" = "All signs and explanations";
-"paywall.free" = "Free forever: 15 questions and 1 practice exam a day, all signs.";
+"paywall.free" = "Stays free: 15 questions and 1 practice exam a day, all signs.";
 "paywall.headline" = "Until your exam – pay once";
 "paywall.sub" = "No subscription. Lasts until you pass – even if your exam date moves.";
 "plan.go" = "See first stage";
@@ -112,7 +112,7 @@
 "sign.267" = "No entry";
 "sign.274" = "Speed limit";
 "sign.283" = "No stopping";
-"sign.286" = "Restricted stopping";
+"sign.286" = "No parking";
 "sign.301" = "Priority at next junction";
 "sign.306" = "Priority road";
 "sign.720" = "Green arrow";
@@ -126,18 +126,18 @@
 "signs.error" = "That didn’t work. Please try again later.";
 "signs.freeLeft" = "%ld of %ld free photos left";
 "signs.intro" = "Saw a sign and not sure? Take a photo – you get its name, meaning and matching questions.";
-"signs.noneFound" = "No traffic sign found. Try closer and straight on.";
+"signs.noneFound" = "No traffic sign found. Try closer and from directly in front.";
 "signs.notStored" = "Photo is not stored";
 "signs.number" = "Sign %@";
 "signs.photo" = "Photograph a sign";
-"signs.practice" = "Practise %ld matching questions";
+"signs.practice" = "Practise %ld questions";
 "signs.questions" = "%ld questions";
 "signs.reading" = "Reading the sign …";
 "signs.recognition" = "Recognition: %@";
 "signs.recognized" = "Sign recognised";
 "signs.rescan" = "Scan again";
 "signs.wrong" = "Wrong sign recognised?";
-"signs.wrongHint" = "Thanks! Find the right sign in the list below – or photograph it again, closer and straight on.";
+"signs.wrongHint" = "Thanks! Find the right sign in the list below – or photograph it again, closer and from directly in front.";
 "signs.yourPhoto" = "Your photo";
 "stage.almost" = "almost";
 "stage.new" = "new";
@@ -173,7 +173,7 @@
 "today.questions" = "%ld questions";
 "today.range.a11y" = "Estimated readiness between %ld and %ld percent";
 "today.readiness" = "Exam readiness";
-"today.reason" = "Why: %@ still shaky (%ld shaky), %ld of %ld practice exams passed.";
+"today.reason" = "Why: %@ still shaky (%ld questions), %ld of %ld practice exams passed.";
 "today.reason.none" = "No answers yet – so the range is wide.";
 "today.remaining" = "**%ld questions** to go, then this stage is done.";
 "today.review" = "Review";

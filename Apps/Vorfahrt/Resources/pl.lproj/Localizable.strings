@@ -28,7 +28,7 @@
 "exam.none" = "Jeszcze brak. Pierwszy pokaże, gdzie jesteś.";
 "exam.passedShort" = "zdany";
 "exam.points" = "%ld pkt";
-"exam.rules" = "%ld pytań jak na prawdziwym egzaminie. Zdany przy maks. %ld punktach karnych. Czas: %ld minut.";
+"exam.rules" = "%ld pytań jak na prawdziwym egzaminie. Zdany przy maks. %ld punktach ujemnych. Czas: %ld minut.";
 "exam.start" = "Rozpocznij egzamin próbny";
 "legal.practice" = "Pytania ćwiczeniowe wg materiału egzaminu – nie oficjalny katalog.";
 "me.change" = "zmień";
@@ -82,7 +82,7 @@
 "quiz.quit.title" = "Zakończyć rundę?";
 "quiz.quit.yes" = "Zakończ";
 "quiz.right" = "Dobrze.";
-"quiz.submit.msg" = "Odpowiedziano na wszystkie %ld pytań. Potem nie można nic zmienić.";
+"quiz.submit.msg" = "Odpowiedziano na wszystkie %ld pytań. Potem nic już nie zmienisz.";
 "quiz.submit.title" = "Oddać egzamin?";
 "quiz.submitExam" = "Oddaj";
 "quiz.tapAll" = "Możliwa więcej niż jedna odpowiedź – zaznacz wszystkie poprawne.";
@@ -93,14 +93,14 @@
 "result.failed" = "Niezdany.";
 "result.kicker" = "Egzamin próbny %ld · 30 pytań";
 "result.limit" = "Limit %ld";
-"result.ok" = "%ld z maks. 10 pkt karnych. Spory zapas.";
+"result.ok" = "%ld z maks. 10 pkt ujemnych. Spory zapas.";
 "result.passed" = "Zdany.";
 "result.readiness" = "Gotowość: %ld–%ld %% (wcześniej %ld–%ld %%)";
 "result.readinessNow" = "Gotowość: %ld–%ld %%";
 "result.review" = "Zobacz %ld błędów";
-"result.ruler.a11y" = "%ld pkt karnych, limit %ld";
-"result.tight" = "%ld z maks. 10 pkt karnych. Tylko %ld zapasu – na styk.";
-"result.tooMany" = "%ld pkt karnych – dozwolone maks. 10.";
+"result.ruler.a11y" = "%ld pkt ujemnych, limit %ld";
+"result.tight" = "%ld z maks. 10 pkt ujemnych. Tylko %ld zapasu – na styk.";
+"result.tooMany" = "%ld pkt ujemnych – dozwolone maks. 10.";
 "result.twoFives" = "Dwa błędne pytania za 5 pkt – to wystarczy, by nie zdać.";
 "sign.101" = "Niebezpieczeństwo";
 "sign.201" = "Krzyż św. Andrzeja";
@@ -159,7 +159,7 @@
 "today.examShort" = "Egzamin %@";
 "today.free" = "Dziś wolne";
 "today.freeText" = "Nic zaległego. Jeśli chcesz: egzamin próbny.";
-"today.go" = "Ruszaj w etap";
+"today.go" = "Rozpocznij etap";
 "today.kicker" = "Dziś";
 "today.leg" = "Etap %ld";
 "today.minutes" = "ok. %ld minut · tyle, co jazda autobusem";
@@ -173,7 +173,7 @@
 "today.questions" = "%ld pytań";
 "today.range.a11y" = "Szacowana gotowość między %ld a %ld procent";
 "today.readiness" = "Gotowość";
-"today.reason" = "Dlaczego: %@ jeszcze słabo (%ld niepewnych), zdane %ld z %ld egzaminów próbnych.";
+"today.reason" = "Dlaczego: %@: jeszcze słabo (%ld niepewnych), zdane %ld z %ld egzaminów próbnych.";
 "today.reason.none" = "Brak odpowiedzi – dlatego przedział jest szeroki.";
 "today.remaining" = "Jeszcze **%ld pytań** i etap zaliczony.";
 "today.review" = "Powtórka";

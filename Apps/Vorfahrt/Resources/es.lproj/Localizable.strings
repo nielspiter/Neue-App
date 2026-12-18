@@ -22,7 +22,7 @@
 "done.title" = "%ld de %ld bien.";
 "done.wrongBack" = "%ld preguntas vuelven a «inseguras» y regresarán pronto.";
 "exam.failedShort" = "suspenso";
-"exam.fiveRule" = "Dos preguntas de 5 puntos falladas = suspenso. Reglas FeV alemana, clase B.";
+"exam.fiveRule" = "Dos preguntas de 5 puntos falladas = suspenso. Reglas según la FeV alemana, clase B.";
 "exam.freeLeft" = "Hoy te queda %ld gratis.";
 "exam.history" = "Exámenes anteriores";
 "exam.none" = "Ninguno aún. El primero te muestra dónde estás.";
@@ -112,7 +112,7 @@
 "sign.267" = "Prohibido el paso";
 "sign.274" = "Velocidad máxima";
 "sign.283" = "Prohibido parar";
-"sign.286" = "Parada limitada";
+"sign.286" = "Estacionamiento prohibido";
 "sign.301" = "Prioridad en el próximo cruce";
 "sign.306" = "Vía con prioridad";
 "sign.720" = "Flecha verde";
@@ -173,7 +173,7 @@
 "today.questions" = "%ld preguntas";
 "today.range.a11y" = "Preparación estimada entre %ld y %ld por ciento";
 "today.readiness" = "Preparación";
-"today.reason" = "Por qué: %@ aún flojo (%ld inseguras), %ld de %ld exámenes de prueba aprobados.";
+"today.reason" = "Por qué: %@ aún por afianzar (%ld inseguras), %ld de %ld exámenes de prueba aprobados.";
 "today.reason.none" = "Aún sin respuestas: por eso el rango es amplio.";
 "today.remaining" = "Faltan **%ld preguntas** y la etapa está hecha.";
 "today.review" = "Repasar";

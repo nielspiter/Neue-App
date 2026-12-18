@@ -22,8 +22,8 @@
 "done.title" = "%ld sur %ld justes.";
 "done.wrongBack" = "%ld questions repassent en « incertain » et reviendront bientôt.";
 "exam.failedShort" = "échoué";
-"exam.fiveRule" = "Deux questions à 5 points fausses = échec. Règles FeV allemande, permis B.";
-"exam.freeLeft" = "Encore %ld gratuit aujourd’hui.";
+"exam.fiveRule" = "Deux questions à 5 points fausses = échec. Règles selon la FeV allemande, permis B.";
+"exam.freeLeft" = "Encore %ld examen gratuit.";
 "exam.history" = "Examens passés";
 "exam.none" = "Aucun pour l’instant. Le premier te montre où tu en es.";
 "exam.passedShort" = "réussi";
@@ -82,7 +82,7 @@
 "quiz.quit.title" = "Arrêter la série ?";
 "quiz.quit.yes" = "Arrêter";
 "quiz.right" = "Juste.";
-"quiz.submit.msg" = "Les %ld questions sont répondues. Tu ne pourras plus rien modifier.";
+"quiz.submit.msg" = "Tu as répondu aux %ld questions. Tu ne pourras plus rien modifier.";
 "quiz.submit.title" = "Rendre l’examen ?";
 "quiz.submitExam" = "Rendre";
 "quiz.tapAll" = "Plusieurs réponses possibles – touche toutes les bonnes.";
@@ -90,7 +90,7 @@
 "quiz.wrong" = "Pas tout à fait.";
 "result.back" = "Les %ld questions sont maintenant « incertaines » et reviennent à la prochaine étape.";
 "result.cost" = "Ce qui a coûté des points";
-"result.failed" = "Pas réussi.";
+"result.failed" = "Non réussi.";
 "result.kicker" = "Examen blanc %ld · 30 questions";
 "result.limit" = "Limite %ld";
 "result.ok" = "%ld points de faute sur 10 max. Bonne marge.";
@@ -100,7 +100,7 @@
 "result.review" = "Revoir %ld erreurs";
 "result.ruler.a11y" = "%ld points de faute, limite %ld";
 "result.tight" = "%ld points de faute sur 10 max. Seulement %ld de marge – juste.";
-"result.tooMany" = "%ld points de faute – 10 au maximum.";
+"result.tooMany" = "%ld points de faute – 10 autorisés au maximum.";
 "result.twoFives" = "Deux questions à 5 points fausses – cela suffit pour échouer.";
 "sign.101" = "Danger";
 "sign.201" = "Croix de Saint-André";
@@ -112,7 +112,7 @@
 "sign.267" = "Sens interdit";
 "sign.274" = "Vitesse maximale";
 "sign.283" = "Arrêt interdit";
-"sign.286" = "Arrêt limité";
+"sign.286" = "Stationnement interdit";
 "sign.301" = "Priorité au prochain carrefour";
 "sign.306" = "Route prioritaire";
 "sign.720" = "Flèche verte";
@@ -130,7 +130,7 @@
 "signs.notStored" = "La photo n’est pas enregistrée";
 "signs.number" = "Panneau %@";
 "signs.photo" = "Photographier un panneau";
-"signs.practice" = "Revoir %ld questions associées";
+"signs.practice" = "Revoir %ld questions";
 "signs.questions" = "%ld questions";
 "signs.reading" = "Lecture du panneau …";
 "signs.recognition" = "Reconnaissance : %@";
@@ -140,9 +140,9 @@
 "signs.wrongHint" = "Merci ! Cherche le bon panneau dans la liste ci-dessous – ou reprends-le en photo, plus près et de face.";
 "signs.yourPhoto" = "Ta photo";
 "stage.almost" = "presque";
-"stage.new" = "nouveau";
-"stage.shaky" = "incertain";
-"stage.solid" = "acquis";
+"stage.new" = "nouvelles";
+"stage.shaky" = "incertaines";
+"stage.solid" = "acquises";
 "tab.exam" = "Examen";
 "tab.me" = "Moi";
 "tab.signs" = "Panneaux";

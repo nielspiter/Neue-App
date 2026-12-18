@@ -93,7 +93,7 @@
 "result.failed" = "Niet geslaagd.";
 "result.kicker" = "Proefexamen %ld · 30 vragen";
 "result.limit" = "Grens %ld";
-"result.ok" = "%ld van maximaal 10 foutpunten. Ruim marge.";
+"result.ok" = "%ld van maximaal 10 foutpunten. Ruime marge.";
 "result.passed" = "Geslaagd.";
 "result.readiness" = "Examenrijpheid: %ld–%ld %% (eerder %ld–%ld %%)";
 "result.readinessNow" = "Examenrijpheid: %ld–%ld %%";
@@ -101,7 +101,7 @@
 "result.ruler.a11y" = "%ld foutpunten, grens %ld";
 "result.tight" = "%ld van maximaal 10 foutpunten. Maar %ld punten marge – krap.";
 "result.tooMany" = "%ld foutpunten – maximaal 10 toegestaan.";
-"result.twoFives" = "Twee 5-puntsvragen fout – dat alleen is al zakken.";
+"result.twoFives" = "Twee 5-puntsvragen fout – daarmee ben je al gezakt.";
 "sign.101" = "Gevaar";
 "sign.201" = "Andreaskruis";
 "sign.205" = "Voorrang verlenen";
@@ -112,7 +112,7 @@
 "sign.267" = "Inrijden verboden";
 "sign.274" = "Maximumsnelheid";
 "sign.283" = "Stilstaan verboden";
-"sign.286" = "Beperkt stilstaan";
+"sign.286" = "Parkeerverbod";
 "sign.301" = "Voorrang op volgende kruising";
 "sign.306" = "Voorrangsweg";
 "sign.720" = "Groene pijl";

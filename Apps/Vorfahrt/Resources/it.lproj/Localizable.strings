@@ -22,7 +22,7 @@
 "done.title" = "%ld su %ld giuste.";
 "done.wrongBack" = "%ld domande tornano su «incerte» e torneranno presto.";
 "exam.failedShort" = "bocciato";
-"exam.fiveRule" = "Due domande da 5 punti sbagliate = bocciato. Regole FeV tedesca, patente B.";
+"exam.fiveRule" = "Due domande da 5 punti sbagliate = bocciato. Regole secondo la FeV tedesca, patente B.";
 "exam.freeLeft" = "Oggi ancora %ld gratis.";
 "exam.history" = "Esami precedenti";
 "exam.none" = "Ancora nessuno. Il primo ti mostra a che punto sei.";
@@ -99,8 +99,8 @@
 "result.readinessNow" = "Preparazione: %ld–%ld %%";
 "result.review" = "Rivedi %ld errori";
 "result.ruler.a11y" = "%ld punti di errore, limite %ld";
-"result.tight" = "%ld su massimo 10 punti di errore. Solo %ld di margine: di poco.";
-"result.tooMany" = "%ld punti di errore: al massimo 10.";
+"result.tight" = "%ld su massimo 10 punti di errore. Solo %ld di margine: al limite.";
+"result.tooMany" = "%ld punti di errore: ne sono consentiti al massimo 10.";
 "result.twoFives" = "Due domande da 5 punti sbagliate: basta per essere bocciati.";
 "sign.101" = "Pericolo";
 "sign.201" = "Croce di Sant’Andrea";
@@ -112,7 +112,7 @@
 "sign.267" = "Senso vietato";
 "sign.274" = "Limite di velocità";
 "sign.283" = "Divieto di fermata";
-"sign.286" = "Divieto di sosta limitato";
+"sign.286" = "Divieto di sosta";
 "sign.301" = "Precedenza al prossimo incrocio";
 "sign.306" = "Strada con precedenza";
 "sign.720" = "Freccia verde";
@@ -159,7 +159,7 @@
 "today.examShort" = "Esame %@";
 "today.free" = "Oggi libero";
 "today.freeText" = "Niente in scadenza. Se vuoi: un esame di prova.";
-"today.go" = "Parti con la tappa";
+"today.go" = "Inizia la tappa";
 "today.kicker" = "Oggi";
 "today.leg" = "Tappa %ld";
 "today.minutes" = "circa %ld minuti · basta un viaggio in autobus";
@@ -173,7 +173,7 @@
 "today.questions" = "%ld domande";
 "today.range.a11y" = "Preparazione stimata tra %ld e %ld per cento";
 "today.readiness" = "Preparazione";
-"today.reason" = "Perché: %@ ancora incerto (%ld incerte), %ld esami di prova superati su %ld.";
+"today.reason" = "Perché: %@ ancora da consolidare (%ld incerte), %ld esami di prova superati su %ld.";
 "today.reason.none" = "Ancora nessuna risposta: per questo l’intervallo è ampio.";
 "today.remaining" = "Ancora **%ld domande** e la tappa è fatta.";
 "today.review" = "Ripassare";
