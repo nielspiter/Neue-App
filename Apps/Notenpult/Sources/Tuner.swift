@@ -157,6 +157,13 @@ final class TunerEngine {
 
     func start() {
         guard status != .listening else { return }
+        // Bildschirmfotos (`-shotOpen tuner`): Beispiel-Anzeige (A, 4 Cent hoch) ohne Mikrofon-Abfrage, damit die
+        // Systemabfrage nicht über den folgenden Fotos stehen bleibt. Im normalen Betrieb fragt erst das Öffnen des Stimmgeräts.
+        if UserDefaults.standard.string(forKey: "shotOpen") == "tuner" {
+            status = .listening
+            reading = NoteMath.reading(frequency: a4 * pow(2, 4.0 / 1200), a4: a4)
+            return
+        }
         switch AVAudioApplication.shared.recordPermission {
         case .granted:
             begin()

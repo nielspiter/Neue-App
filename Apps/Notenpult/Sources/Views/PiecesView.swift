@@ -27,7 +27,7 @@ struct PiecesView: View {
                         Hairline()
                     }
                     Button(T("pieces.add"), action: onScan)
-                        .buttonStyle(.pultSecondary)
+                        .buttonStyle(.pult)
                         .padding(.top, 20)
                 }
                 .pultMargins()

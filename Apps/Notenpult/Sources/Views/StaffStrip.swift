@@ -56,7 +56,7 @@ struct StaffStrip: View {
                 HStack(spacing: 16) {
                     ForEach([SectionStatus.clean, .shaky, .open], id: \.self) { status in
                         HStack(spacing: 6) {
-                            Circle().fill(status == .open ? Stil.hairline : Stil.color(status)).frame(width: 9, height: 9)
+                            Circle().fill(status == .open ? Stil.staff : Stil.color(status)).frame(width: 9, height: 9)
                             Text(Self.statusText(status))
                         }
                     }
@@ -153,7 +153,7 @@ private struct StaffCell: View {
     /// Kammerton: runder Balken, gewählter Abschnitt mit blauem Ring.
     private var pill: some View {
         ZStack {
-            Capsule().fill(status == .open ? Stil.hairline.opacity(0.7) : Stil.color(status))
+            Capsule().fill(status == .open ? Stil.staff.opacity(0.8) : Stil.color(status))
                 .padding(isSelected ? 4 : 2)
             if isSelected {
                 Capsule().stroke(Stil.accent, lineWidth: 2)
