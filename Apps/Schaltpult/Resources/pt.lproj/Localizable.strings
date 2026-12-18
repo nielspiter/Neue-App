@@ -5,7 +5,7 @@
 "check.allow" = "Acesso permitido";
 "check.allow.fail" = "Recusado no televisor. Permita o controlo por aplicação nas definições do televisor.";
 "check.allow.ok" = "O televisor aceita comandos.";
-"check.allow.pending" = "Ainda não emparelhado. Toque em «Ligar» em TVs e permita no televisor.";
+"check.allow.pending" = "Ainda não emparelhado. Toque em «Conectar» em TVs e permita no televisor.";
 "check.next" = "Passo seguinte";
 "check.open" = "Verificar";
 "check.reach" = "Televisor acessível";
@@ -28,7 +28,7 @@
 "conf.mid" = "Provável";
 "devices.active" = "Ativo";
 "devices.allowOnTV" = "Escolha «Permitir» no televisor, por favor.";
-"devices.connect" = "Ligar";
+"devices.connect" = "Conectar";
 "devices.demo" = "Experimentar sem televisor";
 "devices.demo.name" = "Exemplo";
 "devices.label" = "Fotografar a placa de características";
@@ -60,11 +60,11 @@
 "err.brand" = "Esta marca ainda não é suportada.";
 "err.denied" = "O televisor recusou.";
 "err.key" = "O seu televisor não conhece este botão.";
-"err.pair" = "Ligue primeiro o televisor, por favor.";
+"err.pair" = "Conecte primeiro o televisor, por favor.";
 "err.protocol" = "O televisor respondeu de forma inesperada.";
 "err.reach" = "O televisor não responde.";
 "err.timeout" = "Sem resposta a tempo.";
-"guide.android.1" = "Ligue o televisor, com o iPhone na mesma Wi-Fi. Ao ligar, o televisor mostra um código de 6 caracteres (algarismos e letras): introduza-o.";
+"guide.android.1" = "Ligue o televisor, com o iPhone na mesma Wi-Fi. Ao conectar, o televisor mostra um código de 6 caracteres (algarismos e letras): introduza-o.";
 "guide.demo.1" = "O televisor de exemplo mostra todos os passos sem um aparelho real.";
 "guide.lg.1" = "Ligue o televisor e associe-o à mesma Wi-Fi que o iPhone.";
 "guide.lg.2" = "Definições › Geral › Dispositivos › Gestão da TV: ative «Ligar através da aplicação móvel».";
@@ -79,7 +79,7 @@
 "guide.sony.1" = "Ligue o televisor e associe-o à mesma Wi-Fi que o iPhone.";
 "guide.sony.2" = "Definições › Rede › Rede doméstica › Controlo IP: defina «Autenticação» como «Normal e chave pré-partilhada».";
 "guide.sony.3" = "Defina aí uma chave pré-partilhada, p. ex., 0000.";
-"guide.sony.4" = "Introduza a mesma chave no Zapuno ao ligar.";
+"guide.sony.4" = "Introduza a mesma chave no Zapuno ao conectar.";
 "kb.pad" = "Touchpad";
 "kb.padHint" = "Deslizar = seta · Tocar = OK";
 "kb.placeholder" = "Texto de pesquisa para o televisor";
@@ -142,7 +142,7 @@
 "paywall.sub" = "Grátis para sempre: um televisor com todos os botões. O Completo acrescenta:";
 "pult.addFirst" = "Adicionar o primeiro televisor";
 "pult.hint" = "À direita: deslize o polegar para o volume";
-"pult.status.none" = "Ainda nenhum televisor ligado";
+"pult.status.none" = "Ainda nenhum televisor conectado";
 "pult.status.off" = "%@ não responde – toque para verificar";
 "pult.status.ok" = "%@ está à escuta – responde em %d ms";
 "pult.status.wait" = "%@ – a verificar a ligação …";
@@ -182,5 +182,5 @@
 "key.green" = "Verde";
 "key.yellow" = "Amarelo";
 "key.blue" = "Azul";
-"kb.atvHint" = "Google TV: abra primeiro o campo de pesquisa na TV e depois escreva aqui.";
+"kb.atvHint" = "Google TV: abra primeiro o campo de pesquisa no televisor e depois escreva aqui.";
 "key.ok" = "OK";
