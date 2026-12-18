@@ -16,6 +16,14 @@ Bildschirm, **was** gewählt ist, **warum**, welche **Annahmen** darin stecken, 
   Punkte von 10. Astra (zweite KI) konnte ab 15.12. nicht mehr antworten (Guthaben leer); laut Inhaber 17.12. spielt das keine Rolle,
   darum gilt das Claude-Ergebnis als Platz 1.
 
+**Blindprüfung der echten Bildschirmfotos (DESIGN_STANDARD Nr. 4), Runde 1 am 18.12.2026:** Ein unabhängiger Claude-Prüfer ohne
+Vorwissen gab **6 von 10**: (a) leicht und hochwertig: noch nein, (b) eher KI-Standard, weil die Akzentfarbe nahe am iOS-Systemblau liegt und
+der runde Mittelknopf der Leiste ein Allerwelts-Muster ist, (c) ähnelt keiner unserer Apps. Konkrete Fehler, die er fand, sind behoben:
+Löschknopf lag hinter der Menüleiste (Abgelaufen, Serie, Videos), „Weg-Stapel löschen“ brach um, Menü-Symbole „Lineal“/„Kreis“,
+schwere schwarze Balken. Nicht übernommen: grüne Akzentfarbe (Grün als Grundton widerspricht dem Projektstandard; Azur ist im
+Stilregister für FotoSaldo eingetragen) und Mittelknopf entfernen (gehört zur Kern-Leiste `.dock`, die neue Apps nicht ändern).
+Die Bezahlseite (verdeckter Erinnerungstext, große Schrift) gehört zum gemeinsamen Kern; als Wunsch an den Kern in `APP.md` notiert.
+
 ---
 
 ## Teil A: Die ganze App
@@ -46,7 +54,10 @@ Nur die Waage zeigt die Saldo-Idee (Fotos gegen Speicher abwägen) und ist klein
 Astras „Prüfrand“ 3 („Retro/Stempel“). Azur ist im Stilregister frei und hebt sich von den roten/violetten Cleaner-Apps ab.
 **Alternativen:** `entwuerfe/v2/claude/stil-G2.jpg` (reines Weiß ohne Karten – besser, wenn es noch ruhiger sein soll), `stil-G3.jpg`
 (Flächen in Azur-Tönung – besser, wenn die Marke stärker auffallen soll). Erster Stil „Kontaktbogen“ (Rot auf Papiergrau) in `entwuerfe/alt/`.
-**Vorbereitet:** Alle Farben, Radien und Schriftrollen stehen nur in `Sources/Style/Style.swift` (`LStyle`, `LFont`); ein Stilwechsel ist eine Datei.
+**Untervarianten Akzentfarbe** (falls Azur zu sehr nach iOS-Systemblau wirkt, Hinweis der Blindprüfung): Kobalt #2F4BE0 (tiefer, eigenständiger),
+Petrol #0E7C86 (ruhig, deutlich weg vom Systemblau), Schwarz/Monochrom mit Azur nur für Auswahl. Jeweils frei im Stilregister prüfen.
+**Vorbereitet:** Alle Farben, Radien und Schriftrollen stehen nur in `Sources/Style/Style.swift` (`LStyle`, `LFont`) und eine Zeile in `Recipe.swift`;
+ein Farbwechsel dauert 10 Minuten plus neue Bildschirmfotos.
 
 ### A4. Bezahlmodell
 **Gewählt:** Durchsicht, Begründungen, Megabyte und Bilanz **immer gratis**; Löschen **150 Bilder im Monat gratis**. Danach FotoSaldo Voll:

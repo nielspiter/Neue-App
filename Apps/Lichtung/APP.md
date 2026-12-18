@@ -1,4 +1,4 @@
-# Lichtung (Arbeitsname, Projekt-id „speicher“)
+# FotoSaldo (Ordner Lichtung, Projekt-id „speicher“)
 
 **Zweck:** Die Foto-Mediathek ehrlich aufräumen, ohne Angst-Warnungen und ohne Wochenabo. Lichtung findet, was wirklich weg kann,
 und sagt bei jedem Vorschlag **warum**: abgelaufene Screenshots (Bordkarte von gestern, Konzertticket vom Mai, Paketcode, Einmal-Code),
@@ -17,10 +17,10 @@ den aggressiven „Cleaner“-Apps mit Wochenabo misstrauen.
 | Gratis | Durchsicht und Megabyte-Anzeige unbegrenzt; Löschen bis 150 Bilder/Monat gratis (Annahme) |
 | Bereiche | siehe `SOLL.md` |
 
-| Aufbau | Grundstil „Kontaktbogen“ (Entwürfe v1); Start = Entwurf 5 „Nächster Schritt zuerst“ + MB-Maßstab aus Entwurf 2; Ich = Entwurf 5 (ruhig, Bezahlblatt erst an der Gratis-Grenze); übrige Bildschirme Entwurf 2. Kern: `Theme.premium`, Leiste `.dock` mit „Durchgang“ in der Mitte, Bezahlseite `.calm`, Profil `.list` |
+| Aufbau | Grundstil „Saldo Karten“ (Azur #1D7CF2, Entwürfe Fassung 2); je Bildschirm Platz 1 laut `entwuerfe/abstimmung.md` und `BEGRUENDUNG.md`. Kern: `Theme.premium`, Leiste `.dock` mit „Durchgang“ in der Mitte, Bezahlseite `.calm`, Profil `.list` |
 | Datenblatt | Nichts wird übertragen. Fotozugriff (voll oder begrenzt). Auf dem iPhone: Bilanz je Monat, Gratis-Zähler, Sprache, Erinnerung |
 
-Stand: 14.12.2026, erste Testversion gebaut (Code). Soll-Konzept: `SOLL.md`.
+Stand: 18.12.2026, erster echter Bau grün (34 Tests), Archiv für TestFlight gebaut; Upload wartet auf den App-Eintrag in App Store Connect. Soll-Konzept: `SOLL.md`.
 
 ## Wünsche an den Kern
 1. `CoreSettingsView`: Datenschutz-Block zeigt immer Zeilen zur KI-Zustimmung. Für Apps ohne KI im Internet abschaltbar machen
@@ -29,3 +29,7 @@ Stand: 14.12.2026, erste Testversion gebaut (Code). Soll-Konzept: `SOLL.md`.
    App-eigenen Zähler anzeigen können (jetzt `freeScans: 0` und eigene Zeile im Profil).
 3. Kern-Texte nur DE/EN: Bezahlseite und Profil-Blöcke erscheinen in FR/ES/IT/PT/NL/PL englisch.
 4. Schriften Geist / Geist Mono (Entwurf) sind nicht eingebunden; `Style.swift` nutzt Systemschrift + Monospace.
+5. Bezahlseite: Der Erinnerungstext unter den Tarifen wird vom unteren Bereich verdeckt; bei größter Schrift ist das Abzeichen „Günstiger …“
+   abgeschnitten (Blindprüfung 18.12.2026, `docs/screenshots/Lichtung-9c-bezahlseite.jpg`, `…-bezahlseite-groesste-schrift.jpg`).
+6. `TabShell`: Der Abstand für die Leiste (`safeAreaInset`) kommt in `NavigationStack`-Seiten nicht an; feste Fußleisten lagen hinter der Leiste.
+   FotoSaldo misst ihn selbst (`Sources/Views/DockInset.swift`); besser wäre eine Lösung im Kern für alle Apps.
