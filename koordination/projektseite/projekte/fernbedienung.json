@@ -8,10 +8,10 @@
   "aktualisiert": "2026-12-18T09:45:00+01:00",
   "von": "1 App-Programmierung › TV-Fernbedienung (Konto 1)",
   "ampel": "gelb",
-  "fortschritt": 88,
-  "stand": "Fertig bis kurz vor TestFlight: App gebaut und geprüft (Bau + Tests grün 18.12.), Dunkel-Fehler behoben, Übersetzungen gegengelesen, Begründung je Bildschirm (BEGRUENDUNG.md) und Vorstellung (VORSTELLUNG.md) fertig. TestFlight-Lauf hat die App verpackt; Hochladen scheitert nur am fehlenden App-Eintrag bei Apple.",
+  "fortschritt": 92,
+  "stand": "App gebaut und geprüft (CI grün), 16 Bildschirmfotos hell+dunkel fertig und angesehen, BEGRUENDUNG.md und VORSTELLUNG.md fertig. TestFlight-Paket baut, Hochladen scheitert nur am fehlenden App-Eintrag in App Store Connect.",
   "stand_datum": "2026-12-18T09:45:00+01:00",
-  "naechstes": "Sobald der App-Eintrag da ist: TestFlight erneut starten (läuft ohne weitere Arbeit durch).",
+  "naechstes": "Sobald Niels den App-Eintrag „Zapuno“ angelegt hat: TestFlight erneut starten.",
   "niels_muss": "App-Eintrag „Zapuno“ in App Store Connect anlegen (Bundle-ID com.nielspiter.schaltpult, SKU zapuno) – Frage fernbedienung-appstore-eintrag, ca. 3 Minuten.",
   "aufgaben": [
     {
@@ -563,6 +563,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-18",
+      "text": "Bildschirmfotos (16) fertig und angesehen; Begründung abgeglichen (Beispielpreis 19,99 € kommt aus dem Kern, geplant bleiben 9,99 €)."
+    },
     {
       "datum": "2026-12-18 09:45",
       "text": "Prüflauf grün (Korrektur hell/dunkel). TestFlight: gebaut, Upload wartet auf App-Eintrag bei Apple. Übersetzungen gegengelesen."
