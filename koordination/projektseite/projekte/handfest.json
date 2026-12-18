@@ -633,6 +633,15 @@
   ],
   "ergebnisse": [
     {
+      "titel": "Alternativen im heutigen Stil",
+      "art": "Entwürfe",
+      "version": "18.12.",
+      "datum": "2026-12-18",
+      "repo_pfad": "Apps/Handfest/entwuerfe/alternativen/",
+      "zweig": "claude/handfest-erechnung",
+      "beschreibung": "Je Hauptbildschirm (Start, Rechnung, Senden, Angebote, Mehr) die zwei nächstbesten Varianten als Bild im Metriva-Aussehen, verlinkt in BEGRUENDUNG.md."
+    },
+    {
       "titel": "Testversion 1.0.0 (18) auf TestFlight",
       "art": "Testversion",
       "version": "1.0.0 (18)",
@@ -910,6 +919,10 @@
   "verlauf": [
     {
       "datum": "2026-12-18",
+      "text": "Zwei nächstbeste Alternativen je Hauptbildschirm im heutigen Stil (10 Bilder); Design-Werkzeuge übernommen."
+    },
+    {
+      "datum": "2026-12-18",
       "text": "Begründung je Bildschirm mit 28 Alternativ-Bildern und Vorstellung der App; Für-Niels-Liste ergänzt."
     },
     {
@@ -1025,7 +1038,7 @@
     "Apps/Handfest/UEBERGABE.md",
     "koordination/entscheidungen/handfest.md"
   ],
-  "aktualisiert": "2026-12-18T00:55:00Z",
+  "aktualisiert": "2026-12-18T11:20:00Z",
   "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
   "besitzer": {
     "konto": "Konto 1",
