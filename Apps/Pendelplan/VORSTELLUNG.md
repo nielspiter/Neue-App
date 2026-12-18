@@ -20,6 +20,6 @@
 5. **KI nur für Papiere**, nie für Kinderfotos; es gehen keine Namen oder Plan-Daten mit.
 
 ## Stand
-- Gebaut und in der CI geprüft (Bau + alle Tests grün, Lauf 50255185932), Bildschirmfotos in `docs/screenshots/Pendelplan-*.jpg`.
-- **TestFlight:** Testversion **262** am 18.12.2026 hochgeladen (Lauf 50308580220). Nach Apples Verarbeitung (meist 10–30 Minuten) erscheint sie in der TestFlight-App auf dem iPhone.
+- Gebaut und in der CI geprüft (Bau + alle Tests grün, Läufe 50255185932 und 50327500825), Bildschirmfotos in `docs/screenshots/Pendelplan-*.jpg`.
+- **TestFlight:** Testversion **266** am 18.12.2026 hochgeladen (Lauf 50341002187; behebt den leeren Ausgaben-Bildschirm aus Version 262 und zeigt den Kalender mit zarten Flächen). Sie erscheint nach Apples Verarbeitung in der TestFlight-App auf dem iPhone.
 - Vor der Einreichung offen (bei Niels): Abos anlegen, Markenprüfung, Ferien-Abgleich mit KMK, Kontaktdaten auf der Datenschutzseite, rechtliche Durchsicht der Texte.

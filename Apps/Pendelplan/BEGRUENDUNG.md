@@ -47,7 +47,7 @@ So ist jeder Abschnitt gebaut: Bild · Nutzerziel · warum diese Lösung (Belege
 ## 4. Plan (Kalender) – `Pendelplan-4-plan`
 ![Plan](../../docs/screenshots/Pendelplan-4-plan.jpg)
 - **Ziel:** Monat überblicken, Tausch eintragen, Ferien hälftig teilen, als Kalenderdatei weitergeben.
-- **Warum so:** Monatskalender mit zarten Flächen je Zuhause (Prüfer: „blasse Flächen statt 31 kräftiger Kästchen“), Feiertage/Ferien des Bundeslands, Ausnahmen-Liste, .ics-Teilen statt Server.
+- **Warum so:** Monatskalender mit zarten Flächen je Zuhause (nachgebessert 18.12. nach dem ersten Foto: vorher Vollfarbe, zu schwer) (Prüfer: „blasse Flächen statt 31 kräftiger Kästchen“), Feiertage/Ferien des Bundeslands, Ausnahmen-Liste, .ics-Teilen statt Server.
 - **Annahmen:** Sommerferien 2027 aus übereinstimmenden Ferienportalen (KMK gesperrt) – vor Veröffentlichung prüfen; übrige Ferien gibt man selbst ein.
 - **Alternativen:** Wochenliste (besser bei vielen Tauschen), Jahresband (besser für Ferienplanung); Farbvarianten `entwuerfe/v2/bilder/plan-a-L2.png`, `plan-a-L3.png`.
 - **Vorbereitet:** `PlanScreen.swift`; Ferienteilung schaltbar (`holidaySplit`).
@@ -95,6 +95,6 @@ So ist jeder Abschnitt gebaut: Bild · Nutzerziel · warum diese Lösung (Belege
 ---
 
 ## Was offen ist (ehrlich)
-- Bildschirmfotos werden vom Lauf „Bildschirmfotos“ erzeugt; falls ein Bild fehlt, ist der Lauf noch nicht fertig.
+- Alle 13 Bildschirmfotos liegen vor (Läufe 50283912379, 50319653505, 50333339579). Das Ausgaben-Foto zeigt den Zustand ohne Plus (gesperrt mit Hinweis).
 - Astra (zweites Modell) konnte v2 nicht mitprüfen (Guthaben leer); Ersatz: blinde Claude-Prüfung.
 - Ferien außer Sommer 2027, Markenprüfung „Alternio“, App-Eintrag bei Apple: siehe `koordination/FUER_NIELS_AM_ENDE.md`.
