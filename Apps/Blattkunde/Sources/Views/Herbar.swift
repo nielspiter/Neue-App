@@ -5,14 +5,14 @@ import PhotoCore
 /// iOS-Systemschrift, EINE frische Akzentfarbe (Veilchen-Violett; Petrol-Türkis war zuerst von Fangbuch reserviert). Ersetzt den Stil „Herbarbeleg“ (zu schwer).
 /// Alle Stil-Werte stehen hier zentral; die Namen (`violet`, `ochre`, `night`) bleiben aus der ersten Fassung, damit die Ansichten unverändert bleiben.
 ///
-/// Grundstil (Entscheidung 18.12.2026, koordination/entscheidungen/pflanzen.md): „Haarlinie“ = reines Weiß ohne Karten, Abschnitte nur durch
-/// feine Linien. Die zwei nächstbesten Grundstile liegen fertig als Schalter bereit (Entwürfe: entwuerfe/leicht/):
-/// „Lichtblatt“ (hellgrauer Grund, weiße Karten mit weichem Schatten) und „Kühlbogen“ (weißer Grund, hellgraue Flächen, große Rundung).
-/// Umschalten ohne neuen Code: Startargument `-grundstil lichtblatt` bzw. `-grundstil kuehlbogen` (oder `defaultStyle` unten ändern).
+/// Grundstil (Entscheidung 18.12.2026 nach Blindprüfung, koordination/entscheidungen/pflanzen.md): „Lichtblatt“ = kühles Hellgrau,
+/// weiße Karten mit weichem Schatten (Blindprüfung 7,5/10, am besten lesbar). Die zwei nächstbesten Grundstile liegen fertig als Schalter
+/// bereit (Entwürfe: entwuerfe/leicht/): „Haarlinie“ (reines Weiß, nur feine Linien, 6,5/10) und „Kühlbogen“ (weißer Grund, hellgraue
+/// Flächen, 6/10). Umschalten ohne neuen Code: Startargument `-grundstil haarlinie` bzw. `-grundstil kuehlbogen` (oder `defaultStyle` ändern).
 enum HerbStyle: String, CaseIterable {
     case haarlinie, lichtblatt, kuehlbogen
 
-    static let defaultStyle: HerbStyle = .haarlinie
+    static let defaultStyle: HerbStyle = .lichtblatt
 
     static var current: HerbStyle {
         HerbStyle(rawValue: UserDefaults.standard.string(forKey: "grundstil") ?? "") ?? defaultStyle
@@ -34,8 +34,8 @@ enum Herb {
     static let card = style == .kuehlbogen ? dynamic(0xF6F7F9, 0x1A1B21) : dynamic(0xFFFFFF, 0x16171C)
     /// Schrift.
     static let ink = dynamic(0x111318, 0xF2F3F5)
-    /// Nebentext.
-    static let mute = dynamic(0x6B7280, 0x9CA3AF)
+    /// Nebentext: etwas dunkler als Standardgrau, damit er auch auf Hellgrau gut lesbar bleibt (Kontrast > 5:1, Blindprüfung 18.12.).
+    static let mute = dynamic(0x585E6B, 0xA7AEBA)
     /// Feine Linien.
     static let line = dynamic(0xECEDF0, 0x2A2C33)
     /// Akzent Veilchen-Violett (Name aus Fassung 1).

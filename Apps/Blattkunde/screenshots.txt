@@ -9,9 +9,9 @@
 5-garten -shotStage 2 -seedDemo YES -startTab garden
 6-profil -shotStage 2 -seedDemo YES -startTab profile
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-9-start-lichtblatt -shotStage 2 -seedDemo YES -grundstil lichtblatt
+9-start-haarlinie -shotStage 2 -seedDemo YES -grundstil haarlinie
 9-start-kuehlbogen -shotStage 2 -seedDemo YES -grundstil kuehlbogen
-9-garten-lichtblatt -shotStage 2 -seedDemo YES -startTab garden -grundstil lichtblatt
+9-garten-haarlinie -shotStage 2 -seedDemo YES -startTab garden -grundstil haarlinie
 9-garten-kuehlbogen -shotStage 2 -seedDemo YES -startTab garden -grundstil kuehlbogen
 dark
 8-start-dunkel -shotStage 2 -seedDemo YES

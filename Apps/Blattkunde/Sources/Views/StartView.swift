@@ -25,13 +25,13 @@ struct StartView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 header
-                identifyBlock
-                HairLine()
-                todayBlock
+                Sheet { identifyBlock }
+                Sheet { todayBlock }
 
                 if let latest = specimens.first, let analysis = latest.analysis {
                     VStack(alignment: .leading, spacing: 10) {
                         SectionHead(title: T("start.latest"), trailing: T("start.counts", specimens.count, specimens.filter(\.inGarden).count))
+                            .padding(.top, 4)
                         LatestSpecimenCard(specimen: latest, analysis: analysis)
                         ToxicGrid(toxicity: analysis.toxicity)
                     }
@@ -52,16 +52,21 @@ struct StartView: View {
                     HStack(alignment: .center, spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(T("start.light")).font(.system(size: 16, weight: .medium)).foregroundStyle(Herb.ink)
-                            Text(T("start.light.body")).font(.system(size: 13)).foregroundStyle(Herb.mute)
+                            Text(T("start.light.body")).font(.system(size: 14)).foregroundStyle(Herb.mute)
                         }
                         Spacer()
                         Image(systemName: "sun.max").font(.system(size: 18, weight: .light)).foregroundStyle(Herb.violet)
                         Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Herb.mute)
                     }
-                    .padding(.vertical, 6)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .padding(Herb.style == .haarlinie ? 0 : 16)
+                .background(
+                    RoundedRectangle(cornerRadius: Herb.radius, style: .continuous)
+                        .fill(Herb.style == .haarlinie ? Color.clear : Herb.card)
+                        .shadow(color: .black.opacity(Herb.style == .lichtblatt ? 0.05 : 0), radius: 8, y: 4)
+                )
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
@@ -88,7 +93,7 @@ struct StartView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHead(title: T("start.identify.title"))
             Text(T("start.identify.body"))
-                .font(.system(size: 14))
+                .font(.system(size: 15))
                 .foregroundStyle(Herb.mute)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
@@ -138,17 +143,17 @@ struct StartView: View {
                 .padding(.bottom, 8)
             if dueToday.isEmpty {
                 Text(T("start.today.none"))
-                    .font(.system(size: 14))
+                    .font(.system(size: 15))
                     .foregroundStyle(Herb.mute)
-                    .padding(.vertical, 6)
+                    .padding(.vertical, 4)
             } else {
-                ForEach(dueToday.prefix(4)) { plant in
+                ForEach(Array(dueToday.prefix(4).enumerated()), id: \.element.id) { index, plant in
                     HStack(spacing: 12) {
                         SpecimenThumb(photo: plant.photo, size: 40)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(plant.displayName).font(.system(size: 15, weight: .medium)).foregroundStyle(Herb.ink).lineLimit(1)
                             Text(Watering.dueLabel(lastWatered: plant.lastWatered, everyDays: plant.waterEveryDays))
-                                .font(.system(size: 13)).foregroundStyle(Herb.mute)
+                                .font(.system(size: 14)).foregroundStyle(Herb.mute)
                         }
                         Spacer()
                         Circle().strokeBorder(Herb.line, lineWidth: 1.5).frame(width: 22, height: 22)
@@ -158,7 +163,7 @@ struct StartView: View {
                     .onTapGesture(perform: onGarden)
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isButton)
-                    HairLine()
+                    if index < min(dueToday.count, 4) - 1 { HairLine() }
                 }
             }
         }
