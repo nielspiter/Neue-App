@@ -27,6 +27,7 @@ struct RootView: View {
         .sheet(isPresented: $nav.showCheck) { CheckView() }
         .fullScreenCover(isPresented: $nav.showLabelScan) { LabelScanView() }
         .onAppear {
+            ShotArgs.apply(store: store, nav: nav)
             if store.devices.isEmpty { nav.tab = .devices }
         }
     }
@@ -60,5 +61,26 @@ struct RootView: View {
         .padding(.bottom, 4)
         .background(Palette.card.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
+    }
+}
+
+/// Nur für automatische Bildschirmfotos in der CI (Apps/Schaltpult/screenshots.txt):
+/// `-seedDemo YES` legt den Beispiel-Fernseher an, `-startTab pult|tafel|apps|devices|me` wählt den Bereich,
+/// `-shotSheet keyboard|check|label` öffnet Tastatur, Verbindungs-Prüfung oder Typenschild-Foto.
+enum ShotArgs {
+    @MainActor
+    static func apply(store: TVStore, nav: AppNav) {
+        let d = UserDefaults.standard
+        guard d.object(forKey: "shotStage") != nil else { return }
+        if d.bool(forKey: "seedDemo"), !store.devices.contains(where: { $0.brand == .demo }) {
+            store.add(TVDevice(name: T("devices.demo.name"), brand: .demo, host: "demo", model: "OLED55", year: 2023))
+        }
+        if let raw = d.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
+        switch d.string(forKey: "shotSheet") {
+        case "keyboard": nav.showKeyboard = true
+        case "check": nav.showCheck = true
+        case "label": nav.showLabelScan = true
+        default: break
+        }
     }
 }

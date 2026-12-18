@@ -1,0 +1,19 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+# App-eigene Argumente: -seedDemo YES (Beispiel-Fernseher), -startTab pult|tafel|apps|devices|me, -shotSheet keyboard|check|label.
+1-begruessung -shotStage 0
+2-frage -shotStage 0 -shotQuestion 1
+3-geraete-leer -shotStage 2 -startTab devices
+4-pult -shotStage 2 -seedDemo YES -startTab pult
+5-tafel -shotStage 2 -seedDemo YES -startTab tafel
+6-apps -shotStage 2 -seedDemo YES -startTab apps
+7-geraete -shotStage 2 -seedDemo YES -startTab devices
+8-pruefung -shotStage 2 -seedDemo YES -shotSheet check
+9-tastatur -shotStage 2 -seedDemo YES -shotSheet keyboard
+10-typenschild -shotStage 2 -seedDemo YES -shotSheet label
+11-typenschild-ergebnis -shotStage 2 -seedDemo YES -shotSheet label -shotScan YES
+12-profil -shotStage 2 -seedDemo YES -startTab me
+13-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dark
+14-pult-dunkel -shotStage 2 -seedDemo YES -startTab pult
+15-geraete-dunkel -shotStage 2 -seedDemo YES -startTab devices
+16-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

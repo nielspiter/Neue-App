@@ -30,7 +30,6 @@ struct SchaltpultApp: App {
             .environment(nav)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
-            .preferredColorScheme(.dark)
             .tint(Palette.accent)
             .id(language)
             .onChange(of: language) { _, _ in
