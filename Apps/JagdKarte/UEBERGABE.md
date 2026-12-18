@@ -161,6 +161,9 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   (asc-faehigkeiten: „hat jetzt IN_APP_PURCHASE, WEATHERKIT“; Typ über die API nicht setzbar → Eintrag in scripts/asc_faehigkeiten.json wieder entfernt).
   Nächster Bau-Schritt Aufgabe 30: Wind-Vorhersage mit WeatherKit (Berechtigung `com.apple.developer.weatherkit` in project.yml/Entitlements).
 
+- 18.12. ~08:00 Wien (Konto 1): **Aufgabe 30 Wind aus Apple Wetter** gebaut (opt-in, `WindStore.refresh`, Berechtigung in project.yml, Attribution, Test) –
+  **Prüflauf 50234335782 (b68ae0a8) grün**. Datenblatt (APP.md) ergänzt: bei App Store Connect „Standort (ungefähr), nicht verknüpft, App-Funktion“ angeben.
+
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
    der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
