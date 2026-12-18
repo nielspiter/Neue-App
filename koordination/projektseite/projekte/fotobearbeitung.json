@@ -531,6 +531,10 @@
     {
       "datum": "2026-12-18 12:30",
       "text": "Prüflauf und Bildschirmfotos stehen in der Warteschlange (rund 40 Läufe vor uns). Apples Liste geprüft: Eintrag „Gradino“ fehlt noch, daher kein zweiter Upload-Versuch ins Leere; Upload folgt, sobald der Eintrag da ist."
+    },
+    {
+      "datum": "2026-12-18",
+      "text": "Automatische Prüfung (Bau + Tests) für den neuesten Stand grün (Lauf 50254203089). Bildschirmfotos warten noch auf einen freien Mac."
     }
   ],
   "ergebnisse": [
