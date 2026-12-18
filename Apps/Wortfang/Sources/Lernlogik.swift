@@ -172,6 +172,21 @@ enum Reise {
         return wert > 0 ? Date(timeIntervalSince1970: wert) : nil
     }
 
+    /// Reise-Modus (SOLL V4): bis zu 60 Tage vor der Abreise (und am Abreisetag) üben Wörter aus Reise-Szenen zuerst.
+    static let vorlaufTage = 60
+
+    static func aktiv(datum: Date?, now: Date, calendar: Calendar = .current) -> Bool {
+        guard let datum else { return false }
+        let tage = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: datum)).day ?? -1
+        return tage >= 0 && tage <= vorlaufTage
+    }
+
+    /// Kennungen der Wörter, die im Reise-Modus Vorrang haben (leer, wenn der Modus nicht aktiv ist).
+    static func vorrang(scenes: [SceneEntry], datum: Date?, now: Date) -> Set<UUID> {
+        guard aktiv(datum: datum, now: now) else { return [] }
+        return Set(scenes.filter { $0.trip == true }.flatMap { $0.words.map(\.id) })
+    }
+
     /// Ganze Tage bis zur Abreise (0 am Abreisetag, nie negativ).
     static func tageBis(_ datum: Date, now: Date, calendar: Calendar = .current) -> Int {
         let tage = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: datum)).day ?? 0
@@ -272,14 +287,21 @@ enum RundenPlan {
 
     /// Wörter für die Runde: fällige (älteste zuerst), aufgefüllt mit neuen Wörtern, dann mit bald fälligen.
     /// Unsichere Vorschläge („bitte prüfen“) kommen erst nach dem OK des Nutzers in die Runde (Astra P0 Nr. 1).
-    static func auswahl(_ alleWoerter: [WordCard], now: Date, limit: Int = maxWoerter) -> [WordCard] {
+    /// Reise-Modus: Wörter in `vorrang` kommen innerhalb der fälligen und der neuen Wörter zuerst.
+    static func auswahl(_ alleWoerter: [WordCard], now: Date, limit: Int = maxWoerter, vorrang: Set<UUID> = []) -> [WordCard] {
         let words = alleWoerter.filter(\.wiederholbar)
-        let faellig = words.filter { $0.due <= now }.sorted { ($0.due, $0.lemma) < ($1.due, $1.lemma) }
+        let faellig = words.filter { $0.due <= now }.sorted { a, b in
+            let va = vorrang.contains(a.id), vb = vorrang.contains(b.id)
+            if va != vb { return va }
+            return (a.due, a.lemma) < (b.due, b.lemma)
+        }
         var gewaehlt = Array(faellig.prefix(limit))
         if gewaehlt.count < minAufgaben - 2 {
             let ids = Set(gewaehlt.map(\.id))
             let rest = words.filter { !ids.contains($0.id) }
                 .sorted { a, b in
+                    let va = vorrang.contains(a.id), vb = vorrang.contains(b.id)
+                    if va != vb { return va }
                     if a.isNew != b.isNew { return a.isNew && !b.isNew }
                     return (a.due, a.lemma) < (b.due, b.lemma)
                 }
@@ -295,9 +317,9 @@ enum RundenPlan {
 
     /// Umfang der heutigen Runde, ehrlich getrennt von den fälligen Wörtern (Astra P0 Nr. 2):
     /// „Runde: 14 Aufgaben · danach noch 17 fällig, ohne Strafe“.
-    static func umfang(_ words: [WordCard], now: Date, sprechen: Bool = true) -> RundenUmfang {
+    static func umfang(_ words: [WordCard], now: Date, sprechen: Bool = true, vorrang: Set<UUID> = []) -> RundenUmfang {
         var rng = SystemRandomNumberGenerator()
-        let runde = baue(words: words, alle: words, now: now, sprechen: sprechen, rng: &rng)
+        let runde = baue(words: words, alle: words, now: now, sprechen: sprechen, vorrang: vorrang, rng: &rng)
         var geuebt = Set<UUID>()
         for aufgabe in runde {
             if aufgabe.art == .paare {
@@ -340,9 +362,9 @@ enum RundenPlan {
         return aufgaben
     }
 
-    static func baue(words: [WordCard], alle: [WordCard], now: Date, sprechen: Bool = true) -> [Uebung] {
+    static func baue(words: [WordCard], alle: [WordCard], now: Date, sprechen: Bool = true, vorrang: Set<UUID> = []) -> [Uebung] {
         var rng = SystemRandomNumberGenerator()
-        return baue(words: words, alle: alle, now: now, sprechen: sprechen, rng: &rng)
+        return baue(words: words, alle: alle, now: now, sprechen: sprechen, vorrang: vorrang, rng: &rng)
     }
 
     /// Ungefähre Dauer einer Runde in Minuten (etwa 20 Sekunden je Aufgabe).
@@ -364,8 +386,8 @@ enum RundenPlan {
     /// `words`: alle Wörter der Lernsprache; `alle`: Vorrat für falsche Antworten (meist dieselben Wörter).
     /// `sprechen`: false, wenn die Spracherkennung auf diesem iPhone fehlt oder nicht erlaubt ist.
     static func baue<G: RandomNumberGenerator>(words: [WordCard], alle: [WordCard], now: Date, sprechen: Bool = true,
-                                               rng: inout G) -> [Uebung] {
-        let gewaehlt = Self.auswahl(words, now: now)
+                                               vorrang: Set<UUID> = [], rng: inout G) -> [Uebung] {
+        let gewaehlt = Self.auswahl(words, now: now, vorrang: vorrang)
         var aufgaben: [Uebung] = []
         for (index, word) in gewaehlt.enumerated() {
             let art = Self.art(index: index, word: word, sprechen: sprechen)

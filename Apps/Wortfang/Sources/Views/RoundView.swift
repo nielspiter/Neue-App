@@ -160,7 +160,9 @@ struct RoundView: View {
             return
         }
         aufgaben = RundenPlan.baue(words: words, alle: words, now: CoreClock.now,
-                                   sprechen: Zuhoerer.moeglich(sprache: target))
+                                   sprechen: Zuhoerer.moeglich(sprache: target),
+                                   vorrang: Reise.vorrang(scenes: store.sceneList(language: target),
+                                                          datum: Reise.datum(), now: CoreClock.now))
     }
 
     /// Freiwilliger Extra-Block: die Fehler der Runde noch einmal, mit eigenem Zähler „Extra 1/3“.

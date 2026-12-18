@@ -256,6 +256,19 @@ final class WortfangTests: XCTestCase {
         XCTAssertEqual(picked.count, RundenPlan.minAufgaben - 2)
     }
 
+    func testTripModePrefersTripWords() {
+        let now = date(10)
+        let normal = (0..<6).map { card("n\($0)", due: date(5)) }
+        let reise = card("zz", due: date(9))
+        let words = normal + [reise]
+        XCTAssertNotEqual(RundenPlan.auswahl(words, now: now).first?.lemma, "zz")
+        XCTAssertEqual(RundenPlan.auswahl(words, now: now, vorrang: [reise.id]).first?.lemma, "zz", "Reise-Wörter zuerst")
+        XCTAssertTrue(Reise.aktiv(datum: date(20), now: now))
+        XCTAssertFalse(Reise.aktiv(datum: date(9), now: now), "Reise vorbei")
+        XCTAssertFalse(Reise.aktiv(datum: date(200), now: now), "Reise zu weit weg")
+        XCTAssertFalse(Reise.aktiv(datum: nil, now: now))
+    }
+
     func testSentenceTilesKeepPunctuationAndCheckOrder() {
         XCTAssertEqual(Satzkacheln.zerlege("Cette table est libre ?"), ["Cette", "table", "est", "libre ?"])
         XCTAssertEqual(Satzkacheln.zerlege("Un caffè, per favore."), ["Un", "caffè,", "per", "favore."])

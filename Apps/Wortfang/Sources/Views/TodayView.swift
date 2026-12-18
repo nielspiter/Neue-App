@@ -68,7 +68,9 @@ struct TodayView: View {
     /// Die Runde: groß, mit einem Tipp startbar (SOLL P2: höchstens 2 Tipps ab Start).
     /// Runde und fällige Wörter ehrlich getrennt (Astra P0 Nr. 2): „Runde: 14 Aufgaben“ und „danach noch 17 fällig, ohne Strafe“.
     private var runde: some View {
-        let umfang = RundenPlan.umfang(words, now: now)
+        let umfang = RundenPlan.umfang(words, now: now,
+                                       vorrang: Reise.vorrang(scenes: store.sceneList(language: target),
+                                                              datum: Reise.datum(), now: now))
         return VStack(alignment: .leading, spacing: 6) {
             Etikett(T("today.round.label"))
             Text(doneToday ? T("today.round.done") : T("today.round.size", umfang.aufgaben))
