@@ -163,7 +163,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/vorfahrt/privacy.html`, `support.html` auf claude/fuehrerschein-leitbild).
 
 ## vpn (Homevia, Ordner Heimtunnel)
-- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (einziger Blocker für TestFlight; Upload wird danach erneut versucht). Bisher: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Homevia: VPN nach Hause“ (falls vergeben „Homevia – VPN nach Hause“), Sprache Deutsch, Bundle-ID com.nielspiter.heimtunnel (seit 18.12. in der Liste, mit VPN-Berechtigungen), SKU heimtunnel → „Erstellen“. Danach lädt der Chat sofort hoch.
+- ~~App-Eintrag~~ erledigt (18.12.); Testversion ist auf TestFlight (Lauf 50309035453).
 - **Apple-Regel 5.4:** VPN-Apps im App Store nur von als Organisation angemeldeten Entwicklern. Empfehlung: vor dem Einreichen Apple (App Review) fragen, ob ein reiner Tunnel zum eigenen Router betroffen ist; sonst Konto auf Organisation umstellen (D-U-N-S-Nummer, kostenlos, Firma nötig). TestFlight intern ist davon nach unserem Stand nicht betroffen.
 - Markenprüfung „Homevia“ (DPMA/EUIPO/USPTO Kl. 9/38/42), Datenschutz- und Hilfeseite im Netz (Entwurf docs/homevia/privacy.html + support.html: Name, Anschrift, E-Mail eintragen), Werbeaussagen zur FRITZ!Box rechtlich prüfen.
 - Anbieter-Server (Geld/Vertrag): Empfehlung nicht nötig – Homevia nutzt den eigenen Router; nur falls später „Streaming im Ausland“ gewünscht.
@@ -247,7 +247,7 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - PlanDuo (partnersuche) · com.nielspiter.verabredet · planduo · Deutsch
 - Calendula (zyklus) · com.nielspiter.zyklus · zyklus · Deutsch
 - Etapio: Einrichten mit KI (einrichten, Ordner Wohnidee; falls vergeben „Etapio – Raum planen“) · com.nielspiter.wohnidee · wohnidee · Deutsch
-- Homevia: VPN nach Hause (vpn, Ordner Heimtunnel; falls vergeben „Homevia – VPN nach Hause“) · com.nielspiter.heimtunnel · heimtunnel · Deutsch
+- ~~Homevia: VPN nach Hause (vpn) · com.nielspiter.heimtunnel · heimtunnel · Deutsch~~ – angelegt, Testversion hochgeladen 18.12.
 - ✓ erledigt (18.12., angelegt als „Alternio – Betreuungsplan“) · Alternio (eltern, Ordner Pendelplan) · com.nielspiter.alternio · alternio · Deutsch
 
 ## speicher (FotoSaldo, Ordner Lichtung)

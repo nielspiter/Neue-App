@@ -5,14 +5,14 @@
   "zustaendig": "Konto 1",
   "leitbild": "NordVPN",
   "kurz": "VPN zur eigenen FRITZ!Box: 1 Tipp nach Hause, Auto-Schutz in fremden WLANs, WLAN-Prüfung. Kein Server-Abo.",
-  "aktualisiert": "2026-12-18 10:30",
+  "aktualisiert": "2026-12-18 14:30",
   "von": "Konto 1 · 1 App-Programmierung › VPN",
-  "ampel": "gelb",
-  "fortschritt": 90,
-  "stand": "Fertig bis kurz vor der Veröffentlichung: Bau und 62 Tests grün, WireGuard/IPSec/IKEv2, 8 Sprachen, Store-Texte, Bildschirmfotos, Begründung je Bildschirm mit Alternativen (BEGRUENDUNG.md) und Vorstellung (VORSTELLUNG.md). Apple-Kennungen mit VPN-Berechtigungen am 18.12. angelegt. TestFlight wartet nur noch auf den App-Eintrag in App Store Connect (Niels).",
+  "ampel": "gruen",
+  "fortschritt": 93,
+  "stand": "Testversion ist auf TestFlight (18.12.). Bau und 62 Tests grün, IPSec/IKEv2/WireGuard, 8 Sprachen, Store-Texte, Bildschirmfotos, BEGRUENDUNG.md (je Bildschirm mit Alternativen) und VORSTELLUNG.md fertig. Offen vor dem Einreichen: Apple 5.4 (VPN nur Organisation), Markenprüfung, Datenschutzseite.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Sobald der App-Eintrag da ist: TestFlight-Lauf starten (testflight.yml, app=Heimtunnel, ref=claude/vpn-leitbild).",
-  "niels_muss": "Apple-Eintrag (gesammelt in FUER_NIELS_AM_ENDE.md, Abschnitt „Apple-Einträge“): Homevia: VPN nach Hause · com.nielspiter.heimtunnel · heimtunnel · Deutsch. Vor dem Einreichen: Apple 5.4 (VPN nur Organisation) klären.",
+  "naechstes": "Rückmeldung aus TestFlight einarbeiten; vor dem Einreichen Apple 5.4 klären (FUER_NIELS_AM_ENDE.md).",
+  "niels_muss": "Testversion in TestFlight ausprobieren (eigene FRITZ!Box). Vor dem Einreichen: Apple 5.4 (VPN nur Organisation) klären, Markenprüfung, Datenschutzseite.",
   "aufgaben": [
     {
       "nr": 1,
@@ -225,9 +225,9 @@
       "nr": 24,
       "phase": "Test",
       "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "blockiert",
+      "status": "erledigt",
       "datum": "2026-12-18",
-      "ergebnis": "Bau grün; Apple-Kennungen jetzt angelegt. Es fehlt nur der App-Eintrag in App Store Connect (Niels, ca. 3 Min.) – danach lädt der Chat sofort hoch",
+      "ergebnis": "Hochgeladen 18.12. 14:18 (Lauf 50309035453, Zweig claude/vpn-leitbild). Erster Versuch 50296487951 scheiterte an fehlender Network-Extension-Berechtigung im unsignierten Archiv → Schritt „Berechtigungen ins Archiv eintragen“ in testflight.yml (nur dieser Zweig, zuschaltbar).",
       "link": ""
     },
     {
@@ -494,9 +494,9 @@
     },
     {
       "titel": "Testversion 1 (TestFlight)",
-      "datum": "2026-12-19",
+      "datum": "2026-12-18",
       "schaetzung": true,
-      "status": "blockiert"
+      "status": "erledigt"
     },
     {
       "titel": "WireGuard per QR",
@@ -530,6 +530,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-18",
+      "text": "Testversion auf TestFlight hochgeladen (Lauf 50309035453); Upload-Ablauf trägt jetzt die VPN-Berechtigungen ins Archiv ein."
+    },
     {
       "datum": "2026-12-18",
       "text": "Apple-Kennungen mit VPN-Berechtigungen angelegt; BEGRUENDUNG.md + VORSTELLUNG.md; Bildschirmfotos verbessert; TestFlight wartet auf App-Eintrag."
@@ -603,6 +607,13 @@
       "repo_pfad": "Apps/Heimtunnel/VORSTELLUNG.md",
       "zweig": "claude/vpn-leitbild",
       "fassung": "1",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "Testversion 1 auf TestFlight",
+      "repo_pfad": "Apps/Heimtunnel/VORSTELLUNG.md",
+      "zweig": "claude/vpn-leitbild",
+      "fassung": "Build 1 (Lauf 50309035453)",
       "datum": "2026-12-18"
     }
   ],
