@@ -39,6 +39,10 @@ struct CaseDetailView: View {
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
         .fullScreenCover(isPresented: $showLetter) { NavigationStack { LetterView(file: file, reminder: reminderLetter) } }
         .sheet(isPresented: $paying) { PaidSheet(file: file) }
+        .onAppear {
+            // Nur für automatische Bildschirmfotos (`-shotLetter YES`): Brief direkt zeigen.
+            if UserDefaults.standard.bool(forKey: "shotLetter"), file.kind != .proceeding { showLetter = true }
+        }
         .confirmationDialog(T("case.delete.q"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("case.delete"), role: .destructive) {
                 context.delete(file)
@@ -78,7 +82,7 @@ struct CaseDetailView: View {
             case .waitingSecond:
                 if overdue {
                     MainButton(title: T("case.conciliation")) { file.markConciliation() }
-                    Link(T("case.soep"), destination: URL(string: "https://soep-online.de")!)
+                    Link(T("case.soep"), destination: URL(string: "https://schlichtung-reise-und-verkehr.de")!)
                         .font(Typo.text(16, .semibold, .callout)).foregroundStyle(Palette.accent)
                 } else {
                     MainButton(title: T("deadlines.paid")) { paying = true }
@@ -86,7 +90,7 @@ struct CaseDetailView: View {
                 }
             case .conciliation:
                 MainButton(title: T("deadlines.paid")) { paying = true }
-                Link(T("case.soep"), destination: URL(string: "https://soep-online.de")!)
+                Link(T("case.soep"), destination: URL(string: "https://schlichtung-reise-und-verkehr.de")!)
                     .font(Typo.text(16, .semibold, .callout)).foregroundStyle(Palette.accent)
             case .rejected:
                 MainButton(title: T("case.conciliation")) { file.markConciliation() }

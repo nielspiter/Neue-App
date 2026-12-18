@@ -177,7 +177,7 @@
 "case.markReminded" = "Marcar recordatorio como enviado";
 "case.rejected" = "Fue rechazado";
 "case.conciliation" = "Ir a conciliación";
-"case.soep" = "Abrir el organismo de conciliación söp (gratis)";
+"case.soep" = "Abrir el organismo de conciliación Reise & Verkehr (gratis)";
 "case.step.draft" = "Su carta está lista. Revísela, envíela y márquela como enviada.";
 "case.step.draft.proceeding" = "Tenga sus datos a mano e inscríbase.";
 "case.step.waiting" = "%1$@ tiene de plazo hasta el %2$@.";

@@ -177,7 +177,7 @@
 "case.markReminded" = "Segna sollecito come inviato";
 "case.rejected" = "È stata respinta";
 "case.conciliation" = "Passa alla conciliazione";
-"case.soep" = "Apri l’organismo di conciliazione söp (gratuito)";
+"case.soep" = "Apri l’organismo di conciliazione Reise & Verkehr (gratuito)";
 "case.step.draft" = "La Sua lettera è pronta. La controlli, la invii e la segni come inviata.";
 "case.step.draft.proceeding" = "Tenga pronti i Suoi dati e si iscriva.";
 "case.step.waiting" = "%1$@ ha tempo fino al %2$@.";

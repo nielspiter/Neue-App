@@ -83,6 +83,11 @@ struct RootView: View {
             Self.didSeed = true
             DemoData.seed(into: context)
         }
+        // Nur für automatische Bildschirmfotos (`-shotOpenCase YES`): den Flug-Fall öffnen.
+        if defaults.bool(forKey: "shotOpenCase") {
+            let all = (try? context.fetch(FetchDescriptor<CaseFile>())) ?? []
+            nav.openCase = all.first { $0.kind == .flight && $0.isOpen }
+        }
         replan()
     }
 

@@ -177,7 +177,7 @@
 "case.markReminded" = "Marquer la relance comme envoyée";
 "case.rejected" = "A été refusé";
 "case.conciliation" = "Passer à la conciliation";
-"case.soep" = "Ouvrir l’organisme de conciliation söp (gratuit)";
+"case.soep" = "Ouvrir l’organisme de conciliation Reise & Verkehr (gratuit)";
 "case.step.draft" = "Votre lettre est prête. Vérifiez-la, envoyez-la, marquez-la comme envoyée.";
 "case.step.draft.proceeding" = "Préparez vos informations et inscrivez-vous.";
 "case.step.waiting" = "%1$@ a jusqu’au %2$@.";

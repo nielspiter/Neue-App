@@ -177,7 +177,7 @@
 "case.markReminded" = "Oznacz ponaglenie jako wysłane";
 "case.rejected" = "Odrzucono";
 "case.conciliation" = "Przejdź do postępowania pojednawczego";
-"case.soep" = "Otwórz podmiot rozstrzygający spory söp (bezpłatnie)";
+"case.soep" = "Otwórz podmiot rozstrzygający spory Reise & Verkehr (bezpłatnie)";
 "case.step.draft" = "Pismo jest gotowe. Proszę je sprawdzić, wysłać i oznaczyć jako wysłane.";
 "case.step.draft.proceeding" = "Proszę przygotować dane i dokonać zgłoszenia.";
 "case.step.waiting" = "%1$@ ma czas do %2$@.";

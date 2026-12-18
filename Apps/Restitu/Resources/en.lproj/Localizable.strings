@@ -177,7 +177,7 @@
 "case.markReminded" = "Mark reminder as sent";
 "case.rejected" = "Was rejected";
 "case.conciliation" = "Go to conciliation";
-"case.soep" = "Open the söp conciliation body (free)";
+"case.soep" = "Open the Reise & Verkehr conciliation body (free)";
 "case.step.draft" = "Your letter is ready. Check it, send it, mark it as sent.";
 "case.step.draft.proceeding" = "Have your details ready and register.";
 "case.step.waiting" = "%1$@ has until %2$@.";

@@ -177,7 +177,7 @@
 "case.markReminded" = "Erinnerung als gesendet markieren";
 "case.rejected" = "Wurde abgelehnt";
 "case.conciliation" = "Zur Schlichtung";
-"case.soep" = "Schlichtungsstelle söp öffnen (kostenlos)";
+"case.soep" = "Schlichtungsstelle Reise & Verkehr öffnen (kostenlos)";
 "case.step.draft" = "Ihr Anschreiben ist fertig. Prüfen, abschicken, als gesendet markieren.";
 "case.step.draft.proceeding" = "Halten Sie Ihre Angaben bereit und melden Sie sich im Register an.";
 "case.step.waiting" = "%1$@ hat Zeit bis %2$@.";

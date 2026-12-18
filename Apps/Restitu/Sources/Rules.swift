@@ -295,7 +295,7 @@ func roundCents(_ v: Double) -> Double {
 
 // MARK: - Fristen-Wache
 
-/// Frist 1 (Antwort auf das Anschreiben) → Frist 2 (Erinnerung) → Schlichtung (söp) → Verjährung.
+/// Frist 1 (Antwort auf das Anschreiben) → Frist 2 (Erinnerung) → Schlichtung (Schlichtungsstelle Reise & Verkehr, früher söp) → Verjährung.
 enum Deadlines {
     /// Frist im ersten Anschreiben (Annahme, wie Flugärger/Verbraucherzentrale: 30 Tage).
     static let firstDays = 30
