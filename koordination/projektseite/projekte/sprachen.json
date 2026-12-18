@@ -440,9 +440,9 @@
       "nr": 43,
       "phase": "Fertigstellung",
       "titel": "Bildschirmfotos aus der echten App (hell, dunkel, Alternativen, 8 Sprachen)",
-      "status": "läuft",
-      "datum": "",
-      "ergebnis": "27 Fotos aus der echten App (hell, dunkel, Stil-Alternativen, 8 Sprachen) geprüft; behoben: leeres Heute-Foto, Marken neben den Dingen (echter Fehler, auch für Nutzer), Merktreppe ohne Stufen, Beispiel-Ergebnis nur deutsch, rote Platzhalter-Fläche. Letzter Satz mit Küchenfoto läuft.",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "27 Fotos aus der echten App (hell, dunkel, Stil-Alternativen, 8 Sprachen), letzter Satz f95e47ee mit Küchenfoto; alle Mängel aus der Prüfung behoben.",
       "link": "docs/screenshots/Wortfang-*.jpg (claude/sprachen-leitbild)",
       "stunden": 2
     },
