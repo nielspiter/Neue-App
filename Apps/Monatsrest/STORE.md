@@ -45,6 +45,7 @@ DEINE DATEN
 • Kein Bankzugang, kein Konto, keine Werbung.
 • Buchungen, Töpfe und Fixkosten bleiben auf deinem iPhone. Nur wenn du „Bon fotografieren“ wählst, geht das Bon-Foto über unseren Vermittler zur KI-Auswertung und wird dort nicht gespeichert.
 • Export als CSV, wann du willst.
+• App-Sperre mit Face ID und „Beträge verbergen“ für unterwegs.
 
 GRATIS UND PREMIUM
 Gratis: Eingabe von Hand ohne Grenze, Quedo, 3 Töpfe und 10 Bon-Fotos im Monat. Premium (Monats- oder Jahresabo, 7 Tage kostenlos testen): bis zu 150 Bon-Fotos im Monat, beliebig viele Töpfe. Das Abo verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor Ablauf in den Einstellungen deines Apple-Kontos kündigst.
@@ -74,6 +75,7 @@ YOUR DATA
 • No bank login, no account, no ads.
 • Entries, envelopes and bills stay on your iPhone. Only when you choose "Photograph receipt" is the photo sent through our relay for AI analysis, and it is not stored there.
 • Export to CSV whenever you like.
+• App lock with Face ID and “Hide amounts” for when you're out.
 
 FREE AND PREMIUM
 Free: unlimited manual entries, your monthly rest, 3 envelopes and 10 receipt photos a month. Premium (monthly or yearly, 7-day free trial): up to 150 receipt photos a month, unlimited envelopes. The subscription renews automatically unless cancelled at least 24 hours before the end of the period in your Apple account settings.
@@ -102,6 +104,7 @@ VOS DONNÉES
 • Pas d'accès bancaire, pas de compte, pas de publicité.
 • Écritures, enveloppes et charges fixes restent sur votre iPhone. Ce n'est que si vous choisissez « Photographier le ticket » que la photo passe par notre relais pour être analysée par l'IA ; elle n'y est pas conservée.
 • Export CSV quand vous voulez.
+• Verrouillage par Face ID et « Masquer les montants » en déplacement.
 
 GRATUIT ET PREMIUM
 Gratuit : saisie manuelle illimitée, reste du mois, 3 enveloppes et 10 photos de tickets par mois. Premium (mensuel ou annuel, 7 jours d'essai gratuit) : jusqu'à 150 photos de tickets par mois, enveloppes illimitées. L'abonnement se renouvelle automatiquement sauf résiliation dans les réglages de votre compte Apple au moins 24 heures avant la fin de la période en cours.
@@ -130,6 +133,7 @@ TUS DATOS
 • Sin acceso al banco, sin cuenta, sin anuncios.
 • Movimientos, sobres y gastos fijos se quedan en tu iPhone. Solo cuando eliges «Fotografiar tique», la foto se envía a través de nuestro servidor intermediario para que la IA la analice, y allí no se guarda.
 • Exporta a CSV cuando quieras.
+• Bloqueo con Face ID y «Ocultar importes» para fuera de casa.
 
 GRATIS Y PREMIUM
 Gratis: anotaciones a mano sin límite, lo que queda del mes, 3 sobres y 10 fotos de tiques al mes. Premium (mensual o anual, 7 días de prueba gratis): hasta 150 fotos de tiques al mes, sobres ilimitados. La suscripción se renueva automáticamente salvo que la canceles en los ajustes de tu cuenta de Apple al menos 24 horas antes del final del periodo en curso.
@@ -158,6 +162,7 @@ I TUOI DATI
 • Nessun accesso alla banca, nessun account, nessuna pubblicità.
 • Movimenti, buste e spese fisse restano sul tuo iPhone. Solo se scegli «Fotografa lo scontrino» la foto passa dal nostro server intermediario per l'analisi con l'IA, e lì non viene salvata.
 • Esporta in CSV quando vuoi.
+• Blocco con Face ID e «Nascondi importi» quando sei fuori.
 
 GRATIS E PREMIUM
 Gratis: inserimento manuale senza limiti, quanto resta del mese, 3 buste e 10 foto di scontrini al mese. Premium (mensile o annuale, 7 giorni di prova gratuita): fino a 150 foto di scontrini al mese, buste illimitate. L'abbonamento si rinnova automaticamente se non lo disdici nelle impostazioni del tuo account Apple almeno 24 ore prima della fine del periodo in corso.
@@ -186,6 +191,7 @@ OS SEUS DADOS
 • Sem acesso ao banco, sem conta, sem anúncios.
 • Movimentos, envelopes e despesas fixas ficam no seu iPhone. Só quando escolhe «Fotografar talão» é que a foto segue pelo nosso servidor intermediário para ser analisada pela IA, e não fica lá guardada.
 • Exportação para CSV sempre que quiser.
+• Bloqueio com Face ID e «Ocultar valores» para quando está fora.
 
 GRÁTIS E PREMIUM
 Grátis: registos manuais sem limite, o que sobra do mês, 3 envelopes e 10 fotos de talões por mês. Premium (mensal ou anual, 7 dias de avaliação gratuita): até 150 fotos de talões por mês, envelopes ilimitados. A subscrição renova-se automaticamente, a menos que seja cancelada nas definições da sua conta Apple pelo menos 24 horas antes do fim do período em curso.
@@ -214,6 +220,7 @@ JOUW GEGEVENS
 • Geen bankkoppeling, geen account, geen reclame.
 • Boekingen, potjes en vaste lasten blijven op je iPhone. Alleen als je „Bon fotograferen” kiest, gaat de foto via onze tussenserver naar de AI voor analyse, en daar wordt hij niet bewaard.
 • Exporteer naar CSV wanneer je wilt.
+• App-vergrendeling met Face ID en „Bedragen verbergen” voor onderweg.
 
 GRATIS EN PREMIUM
 Gratis: onbeperkt zelf intikken, je maandrest, 3 potjes en 10 bonfoto's per maand. Premium (maand- of jaarabonnement, 7 dagen gratis proberen): tot 150 bonfoto's per maand, een onbeperkt aantal potjes. Het abonnement wordt automatisch verlengd, tenzij je het minstens 24 uur voor het einde van de lopende periode opzegt in de instellingen van je Apple-account.
@@ -242,6 +249,7 @@ TWOJE DANE
 • Bez dostępu do banku, bez konta, bez reklam.
 • Wpisy, koperty i koszty stałe zostają na twoim iPhonie. Tylko gdy wybierzesz „Zrób zdjęcie paragonu”, zdjęcie trafia przez nasz serwer pośredniczący do analizy przez AI i nie jest tam przechowywane.
 • Eksport do CSV, kiedy chcesz.
+• Blokada Face ID i „Ukryj kwoty” na wyjście z domu.
 
 GRATIS I PREMIUM
 Gratis: ręczne wpisy bez limitu, kwota pozostała w miesiącu, 3 koperty i 10 zdjęć paragonów w miesiącu. Premium (subskrypcja miesięczna lub roczna, 7-dniowy bezpłatny okres próbny): do 150 zdjęć paragonów w miesiącu, nieograniczona liczba kopert. Subskrypcja odnawia się automatycznie, chyba że anulujesz ją w ustawieniach konta Apple co najmniej 24 godziny przed końcem bieżącego okresu.
