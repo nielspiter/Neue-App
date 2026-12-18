@@ -442,8 +442,8 @@
       "titel": "Bildschirmfotos aus der echten App (hell, dunkel, Alternativen, 8 Sprachen)",
       "status": "läuft",
       "datum": "",
-      "ergebnis": "Fotolauf 50261722043 gestartet, wartet auf freien Mac.",
-      "link": "",
+      "ergebnis": "Erster Satz (27 Fotos, Lauf 50305607794) geprüft: Heute-Foto leer (Simulator-Start), Beispiel-Ergebnis deutsch auch in EN-Fotos, rote Platzhalter-Fläche, Merktreppe ohne Stufen. Alles behoben (9e8ae8f4), neuer Fotolauf folgt nach CI.",
+      "link": "docs/screenshots/Wortfang-*.jpg (claude/sprachen-leitbild)",
       "stunden": 2
     },
     {
@@ -505,6 +505,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-18",
+      "text": "Bildschirmfotos geprüft; Beispiel-Ergebnis in 7 Sprachen, gezeichnetes Küchenfoto, Merktreppe-Stufen repariert."
+    },
     {
       "datum": "2026-12-18",
       "text": "Prüflauf grün; Artikel-Prüfung, Übersetzungen gegengelesen, Vorstellung fertig."
