@@ -5,14 +5,14 @@
  "zustaendig": "Konto 1",
  "leitbild": "Simply Piano (Simply Ltd.)",
  "kurz": "NotaVolta: Übe-Begleiter für die eigenen Noten – Notenblatt fotografieren, Abschnitte mit Tempo-Treppe, Metronom, Stimmgerät, Tagebuch, Wochen-Fahrplan bis zum Vorspiel.",
- "aktualisiert": "2026-12-18T08:40:00Z",
+ "aktualisiert": "2026-12-18T10:05:00Z",
  "von": "1 App-Programmierung › Instrument lernen (Konto 1)",
  "ampel": "gelb",
  "fortschritt": 85,
- "stand": "Bevorzugte Fassung gebaut: Grundstil Kammerton (kühles Hellgrau, klares Blau), Pult mit großer Tempo-Ziffer, Fahrplan in Wochen, Sprach-Blatt, leichtes App-Symbol. Begründung je Bildschirm, App-Store-Texte in 8 Sprachen, Datenschutzseite fertig. Prüflauf läuft. TestFlight wartet auf den App-Eintrag bei Apple (Ihr Schritt, ca. 3 Minuten).",
+ "stand": "Bevorzugte Fassung gebaut (Kammerton, Wochen-Fahrplan, Sprach-Blatt), Prüflauf grün. Ihr App-Eintrag ist da – Upload zu TestFlight läuft (Lauf 50271923599). Begründung je Bildschirm, Store-Texte 8 Sprachen, Datenschutzseite fertig.",
  "stand_datum": "2026-12-18",
- "naechstes": "Prüflauf abwarten, Bildschirmfotos machen, TestFlight-Bau versuchen; sobald der App-Eintrag da ist: hochladen und Vorstellung.",
- "niels_muss": "App-Eintrag „NotaVolta“ in App Store Connect anlegen (Bundle-ID com.nielspiter.notenpult, Anleitung in koordination/FUER_NIELS_AM_ENDE.md).",
+ "naechstes": "TestFlight-Upload abwarten, Bildschirmfotos ablegen, Vorstellung fertigstellen.",
+ "niels_muss": "",
  "aufgaben": [
   {
    "nr": 1,
@@ -242,9 +242,9 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
+   "status": "in Arbeit",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "Lauf 50271923599",
    "link": ""
   },
   {
@@ -404,9 +404,9 @@
    "nr": 41,
    "phase": "Veröffentlichung",
    "titel": "Hürde: App-Eintrag NotaVolta in App Store Connect (Inhaber) – Voraussetzung für TestFlight",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "App-ID angelegt (Lauf 50254804708), App-Eintrag fehlt",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Eintrag von Niels angelegt (18.12.)",
    "link": "koordination/HUERDEN.md",
    "stunden": 0.3
   },

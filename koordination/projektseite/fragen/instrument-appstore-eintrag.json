@@ -18,7 +18,8 @@
   "SKU: notenpult. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
  ],
  "prio": 2,
- "status": "offen",
+ "status": "erledigt",
  "quelle": "docs/EINRICHTUNG.md Abschnitt 1d",
- "erstellt": "2026-12-18T09:10:00Z"
+ "erstellt": "2026-12-18T09:10:00Z",
+ "erledigt": "2026-12-18T10:02:00Z"
 }

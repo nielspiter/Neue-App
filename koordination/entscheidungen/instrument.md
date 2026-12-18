@@ -3,6 +3,7 @@
 Format (ENTSCHEIDUNGSWEG.md 3): Zeit Wien · Frage · Alternativen (Bilder) · gewählt + Begründung · Annahme ja/nein · umgesetzt in. Neueste oben.
 Ausführlich je Bildschirm: Apps/Notenpult/BEGRUENDUNG.md (Zweig claude/instrument-leitbild).
 
+- 2026-12-18 11:02 · **Niels: App-Eintrag angelegt** („NotaVolta: Eigene Noten üben“) → TestFlight sofort gestartet (Lauf 50271923599) · Annahme nein.
 - 2026-12-18 10:05 · **TestFlight-Lauf jetzt starten?** · A erst nach dem App-Eintrag (Hürde), B trotzdem jetzt (scheitert sicher beim Hochladen, Bau ist durch die CI schon belegt) · A: apple-setup zeigt „fehlt Notenpult“; ein sicher scheiternder Mac-Lauf kostet nur Mac-Zeit, die andere Apps brauchen · Annahme ja · Hürde in HUERDEN.md + FUER_NIELS_AM_ENDE.md.
 - 2026-12-18 09:20 · **Beispielstück: Vorspiel in 41 Tagen** (statt 12) · A 41 Tage, B 12 Tage · A, damit Erstnutzer und Bildschirmfotos den Wochen-Fahrplan sehen; ein Vorspiel 6 Wochen voraus ist der typische Fall (Musikschul-Vorspiel) · Annahme ja · claude/instrument-leitbild (DemoContent.swift).
 - 2026-12-18 09:10 · **App-Symbol** · A Kammerton-Fassung (marke/logo-kammerton.svg: Hellgrau, feine Notenlinien, blaue Treppe), B logo-gemeinsam-1 (Schwarz/Zinnober, schwer), C Astra-Logos 1–3 (marke/logo-astra-*.png) · A: gleiches Motiv wie die Einigung, aber nach DESIGN_STANDARD leicht und in der Akzentfarbe des Grundstils · Annahme ja (Motiv war Einigung) · Commit c937ed03.
