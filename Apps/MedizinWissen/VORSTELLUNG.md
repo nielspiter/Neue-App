@@ -18,8 +18,7 @@ aus der sie stammt – so lässt sich alles sofort nachprüfen. Danach lernst du
 3. Design „Leicht · Klee“: weiß, feine Karten, schwarzer Hauptknopf, Grün nur für Richtig/Fortschritt (Blindtest 18.12.).
 4. Ehrliche Bezahlseite als Vergleich: Lernen bleibt immer gratis, 3 Fotos im Monat gratis; Premium 6,99 €/Monat oder 39,99 €/Jahr (Annahme).
 
-**Stand:** Prüflauf (Bau + Tests) in der Cloud; Testversion für TestFlight gebaut. Hochladen braucht einmalig den App-Eintrag
-„TintaTempo“ in App Store Connect (3 Minuten, siehe `koordination/FUER_NIELS_AM_ENDE.md`, Abschnitt medizinwissen).
+**Stand:** Prüflauf (Bau + Tests) grün; Testversion am 18.12. zu TestFlight hochgeladen. Nach Apples Verarbeitung erscheint sie in der TestFlight-App auf dem iPhone.
 
 **Links:** Entscheidungsweg `koordination/entscheidungen/medizinwissen.md` (Zweig `claude/project-thread-cznay1`) · Begründung [BEGRUENDUNG.md](BEGRUENDUNG.md) ·
 Store-Texte 8 Sprachen [marke/APPSTORE_TEXTE.md](marke/APPSTORE_TEXTE.md) · Datenschutz `docs/medizinwissen/privacy.html`.

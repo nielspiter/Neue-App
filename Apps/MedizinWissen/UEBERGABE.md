@@ -7,10 +7,9 @@ Zweig: claude/medizinwissen-leitbild (hebc7k am 18.12. eingemischt). Projektseit
 - Erledigt: eigene Aufbau-Variante (Recipe.swift), Blindtest Runde 3 eingebaut (`InkButtonStyle`/`.ink` in Palette.swift, Gezielt üben als Textlink),
   screenshots.txt (+ `-shotLearn YES` in StartView), docs/medizinwissen/privacy.html + support.html, marke/APPSTORE_TEXTE.md (8 Sprachen + Datenblatt),
   BEGRUENDUNG.md, VORSTELLUNG.md; Entscheidungsweg, FUER_NIELS_AM_ENDE.md, Projektseite auf cznay1.
-- Apple: App-ID com.nielspiter.medizinwissen angelegt (Lauf 50255273216). **App-Eintrag fehlt** → Niels (FUER_NIELS_AM_ENDE.md).
-- Prüflauf CI 50254702455 (Commit e44db689) – Ergebnis prüfen. Danach: Bildschirmfotos
-  `gh api -X POST repos/nielspiter/neue-app/actions/workflows/screenshots.yml/dispatches -f ref=claude/medizinwissen-leitbild -f inputs[apps]=MedizinWissen`
-  und TestFlight (`... testflight.yml/dispatches -f ref=claude/medizinwissen-leitbild -f inputs[app]=MedizinWissen`); Upload klappt erst mit App-Eintrag.
+- Apple: App-ID und App-Eintrag vorhanden. Prüflauf CI 50254702455 GRÜN. **Testversion hochgeladen** (TestFlight-Lauf 50271662920, „Upload succeeded“).
+- Bildschirmfotos-Lauf 50271659118 gestartet → Bilder in docs/screenshots/MedizinWissen-*.jpg (BEGRUENDUNG.md verweist darauf).
+- Offen nur noch für Niels: Preise, Markenprüfung, Anbieterangaben, Medizinprodukt-Abgrenzung (FUER_NIELS_AM_ENDE.md). Apple-Warnung: ab April 2027 Bau mit iOS-27-SDK nötig.
 
 ## Kurzstand früher (15.12.)
 - **Teil 5 (15.12. ~04:10 Wien):** Astra-Elemente Runde 1 EINGEBAUT (Commit 25b3bc7f): ResultView Umschalter Karten/Fallfragen + Fundklammer + Bearbeiten/Verwerfen,
