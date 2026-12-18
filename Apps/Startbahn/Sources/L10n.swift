@@ -55,9 +55,10 @@ extension Double {
 }
 
 extension Double {
-    /// Betrag in Euro (oder der Währung des Falls), z. B. „84,90 €“.
+    /// Betrag in Euro (oder der Währung des Falls), z. B. „84,90 €“; ganze Beträge ohne Nachkommastellen („600 €“, wie in der Verordnung).
     func money(_ currency: String = "EUR") -> String {
-        formatted(.currency(code: currency).locale(AppLang.locale))
+        let digits = self == rounded() ? 0 : 2
+        return formatted(.currency(code: currency).precision(.fractionLength(digits)).locale(AppLang.locale))
     }
 }
 

@@ -108,10 +108,14 @@ struct FlapText: View {
 
 /// Markenzeichen 2: helle Bordkarte mit feiner Perforation und Abriss rechts, Schatten statt Rahmen. Links der Inhalt, rechts der Abschnitt.
 struct BoardingPassCard<Main: View, Stub: View>: View {
-    var stubWidth: CGFloat = 96
+    var baseStubWidth: CGFloat = 96
     var emphasized = false
     @ViewBuilder var main: Main
     @ViewBuilder var stub: Stub
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Bei sehr großer Schrift wird der Abriss breiter, damit „Terminal“/„Sitz“ lesbar bleiben (Bildschirmfoto 18.12.).
+    private var stubWidth: CGFloat { typeSize.isAccessibilitySize ? baseStubWidth * 1.35 : baseStubWidth }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -153,19 +157,19 @@ struct FlightPass: View {
         BoardingPassCard {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(from).font(Typo.light(36))
+                    Text(from).font(Typo.light(36)).lineLimit(1).minimumScaleFactor(0.5).layoutPriority(1)
                     Spacer(minLength: 4)
                     Text(aircraft.isEmpty ? FlightNumber.display(number) : FlightNumber.display(number) + " · " + aircraft)
                         .font(Typo.label).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.6)
                     Spacer(minLength: 4)
-                    Text(to).font(Typo.light(36))
+                    Text(to).font(Typo.light(36)).lineLimit(1).minimumScaleFactor(0.5).layoutPriority(1)
                 }
                 HStack {
-                    Text(dep.clock(in: Airports.find(from)?.timeZone)).font(Typo.text(15).monospacedDigit())
+                    Text(dep.clock(in: Airports.find(from)?.timeZone)).font(Typo.text(15).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
                     Spacer()
-                    Text(Int(arr.timeIntervalSince(dep) / 60).hoursMinutes).font(Typo.text(12)).foregroundStyle(Palette.muted)
+                    Text(Int(arr.timeIntervalSince(dep) / 60).hoursMinutes).font(Typo.text(12)).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.5)
                     Spacer()
-                    Text(arr.clock(in: Airports.find(to)?.timeZone)).font(Typo.text(15).monospacedDigit())
+                    Text(arr.clock(in: Airports.find(to)?.timeZone)).font(Typo.text(15).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
                 }
             }
             .foregroundStyle(Palette.ink)
