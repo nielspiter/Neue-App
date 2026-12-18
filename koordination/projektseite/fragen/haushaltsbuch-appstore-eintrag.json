@@ -2,8 +2,8 @@
  "id": "haushaltsbuch-appstore-eintrag",
  "projekt": "haushaltsbuch",
  "art": "aufgabe",
- "frage": "Für die erste Testversion von „Monatsrest“ (Haushaltsbuch) auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 3 Minuten)?",
- "warum": "Die App ist gebaut, der Prüflauf ist grün und das Hochladen ist bis zum letzten Schritt gelaufen (Lauf 49389842436: Apple kennt die App noch nicht). Anlegen kann den Eintrag nur Ihr Apple-Konto. Bis dahin baue ich das neue, leichte Aussehen ein.",
+ "frage": "Für die erste Testversion von „Quedo“ (Haushaltsbuch, früher Arbeitsname Monatsrest) auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 3 Minuten)?",
+ "warum": "Die App ist fertig gebaut, alle Prüfungen sind grün. Apple hat am 18.12. bestätigt: Die App-ID com.nielspiter.monatsrest ist angelegt, der App-Eintrag fehlt noch (Lauf „Apple einrichten“ 50253369162). Anlegen kann ihn nur Ihr Apple-Konto. Danach lädt der Chat die Testversion sofort hoch.",
  "optionen": [
   "Erledigt",
   "Geht nicht – ich brauche Hilfe",
@@ -13,12 +13,13 @@
  "anleitung": [
   "Auf dem Computer https://appstoreconnect.apple.com/apps öffnen und mit Ihrer Apple-ID anmelden.",
   "Oben links neben „Apps“ auf das blaue „+“ klicken, dann „Neue App“.",
-  "Plattform: Haken bei „iOS“. Name: „Monatsrest: Haushaltsbuch“ (falls vergeben: „Monatsrest – Was bleibt“).",
+  "Plattform: Haken bei „iOS“. Name: „Quedo: Haushaltsbuch“ (falls vergeben: „Quedo – Haushaltsbuch ohne Bank“).",
   "Primäre Sprache: Deutsch. Bundle-ID: „com.nielspiter.monatsrest“ aus der Liste wählen (fehlt sie, bitte „Geht nicht“ wählen).",
   "SKU: monatsrest. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
  ],
  "prio": 2,
  "status": "offen",
  "quelle": "docs/EINRICHTUNG.md Abschnitt 1d",
- "erstellt": "2026-12-14T22:30:00Z"
+ "erstellt": "2026-12-14T22:30:00Z",
+ "aktualisiert": "2026-12-18T08:30:00Z"
 }

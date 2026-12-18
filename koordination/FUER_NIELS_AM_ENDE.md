@@ -75,3 +75,10 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Recht: Altersprüfung, DSA-Meldewege, Impressum, AGB, Datenschutzseite mit Anbieter-Anschrift (Platzhalter in docs/verabredet/privacy.html) prüfen lassen.
 - Markenprüfung „PlanDuo“ (EUIPO/WIPO Kl. 9/42/45, auch „Plan Duo“, „DuoPlan“), Ersatz Randevo. Empfehlung: vor dem Einreichen.
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja); Prüfnotiz zu Apple 4.3(b) liegt in Apps/Verabredet/SOLL.md Abschnitt 3.
+
+## haushaltsbuch (Quedo, Ordner Monatsrest)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Quedo: Haushaltsbuch“ (falls vergeben „Quedo – Haushaltsbuch ohne Bank“), Sprache Deutsch, Bundle-ID `com.nielspiter.monatsrest` (bei Apple schon angelegt), SKU `monatsrest` → „Erstellen“. Danach lädt der Chat die Testversion sofort hoch (Frage `haushaltsbuch-appstore-eintrag`).
+- **Abos anlegen** – Empfehlung (gilt als Annahme): `monatsrest.premium.yearly` 29,99 €/Jahr mit 7 Tagen gratis, `monatsrest.premium.monthly` 3,99 €/Monat. Gratis: Eingabe von Hand ohne Grenze, 3 Töpfe, 10 Bon-Fotos im Monat; Premium bis 150 Bon-Fotos.
+- **Markenprüfung „Quedo“** (DPMA/EUIPO/USPTO Kl. 9/36), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Quedo gebaut.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail des Anbieters eintragen (Platzhalter in `docs/monatsrest/privacy.html`, `support.html`).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
