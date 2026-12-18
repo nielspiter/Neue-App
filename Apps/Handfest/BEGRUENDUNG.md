@@ -8,6 +8,7 @@ vorbereitet ist. Gebaut ist immer die bevorzugte Fassung (Testversion 1.0.0 (17)
 - Gewählte Fassung: Bildschirmfotos aus der echten App, `docs/screenshots/Handfest-*.jpg`.
 - Alternativen im Aufbau (Varianten): `entwuerfe/alternativen/<bildschirm>-B…E.png`. Sie stammen aus der Entwurfsrunde vom 14.12.
   und zeigen den **Aufbau**. Die Farben sind die des alten Entwurfsstils „Farbfächer“; gebaut würde jede Variante im heutigen Metriva-Stil.
+- Die zwei nächstbesten je wichtigem Bildschirm, neu gezeichnet im heutigen Metriva-Stil (18.12.): `entwuerfe/alternativen/v2-*.png` (Quelle `metriva-alternativen.html`).
 - Untervarianten im heutigen Stil (Feinschliff in 3 Runden): `entwuerfe/v2/runde1|2|3/metriva-v2-s1…s7.png`, Schlussfassung `entwuerfe/v2/metriva-v2-s1…s7.png`.
 - Punktzahlen: `entwuerfe/bewertung.md` (Gewichte A Hauptaufgabe 25 %, B lesbar 20 %, C ehrlich 15 %, D bewährter Ablauf 10 %,
   E eigenständig 20 %, F baubar 10 %; zwei Bewerter). Abstimmung mit Astra und Blindprüfung: `entwuerfe/abstimmung.md`.
@@ -50,6 +51,7 @@ vorbereitet ist. Gebaut ist immer die bevorzugte Fassung (Testversion 1.0.0 (17)
   - [E „Heute zu tun“ zuerst](entwuerfe/alternativen/start-E.png) (3,65): besser für Betriebe mit vielen Rechnungen am Tag.
   - Reine Liste mit Filtern ([B](entwuerfe/alternativen/start-B.png)): näher am Marktführer, falls Nutzer das Vertraute vermissen.
   - Untervarianten der gewählten Fassung: `entwuerfe/v2/runde1|2|3/metriva-v2-s1.png` (Legende, Stärke des Limetten-Strichs).
+- **Die zwei nächstbesten im heutigen Metriva-Stil** (Geld-Karte, „Heute zu tun“): [Bild 1](entwuerfe/alternativen/v2-start-C.png) · [Bild 2](entwuerfe/alternativen/v2-start-E.png)
 - **Vorbereitet:**
   - Gruppen und Summen kommen aus `BillingStore.openSummary`/`paidThisMonth`; jede Anordnung kann sie nutzen.
   - Die Liste ist eine einzige Datei (`InvoiceListView.swift`).
@@ -82,6 +84,7 @@ vorbereitet ist. Gebaut ist immer die bevorzugte Fassung (Testversion 1.0.0 (17)
   - [D Foto zuerst](entwuerfe/alternativen/rechnung-D.png) (4,12): besser, wenn die Fotoschätzung sehr verlässlich wird.
   - [E Direkt auf dem Blatt](entwuerfe/alternativen/rechnung-E.png) (3,12).
   - Untervarianten: `entwuerfe/v2/runde1|2|3/metriva-v2-s2.png`.
+- **Die zwei nächstbesten im heutigen Metriva-Stil** (Drei Schritte, Foto zuerst): [Bild 1](entwuerfe/alternativen/v2-rechnung-C.png) · [Bild 2](entwuerfe/alternativen/v2-rechnung-D.png)
 - **Vorbereitet:**
   - Der Foto-Weg ist voll gebaut (`PhotoSuggestionView`). Ein Start mit dem Foto wäre nur eine andere Reihenfolge im Plus-Blatt.
 
@@ -114,6 +117,7 @@ vorbereitet ist. Gebaut ist immer die bevorzugte Fassung (Testversion 1.0.0 (17)
   - [C Zwei Dateikarten und drei Wege](entwuerfe/alternativen/senden-C.png) (3,65): besser, wenn mehrere Versandwege gleich wichtig sind.
   - [E Ring „erst fertig machen“](entwuerfe/alternativen/senden-E.png) (3,27).
   - Untervarianten: `entwuerfe/v2/runde1|2|3/metriva-v2-s5.png`.
+- **Die zwei nächstbesten im heutigen Metriva-Stil** (Umschalter, drei Wege): [Bild 1](entwuerfe/alternativen/v2-senden-D.png) · [Bild 2](entwuerfe/alternativen/v2-senden-C.png)
 - **Vorbereitet:**
   - Mail und Teilen sind getrennt gebaut (`MailComposer`, `ShareLink`). Eine Auswahl wie in Variante C wäre nur Anordnung.
 
@@ -129,6 +133,7 @@ vorbereitet ist. Gebaut ist immer die bevorzugte Fassung (Testversion 1.0.0 (17)
   - [C Kennzahlen und „Nachfassen“](entwuerfe/alternativen/angebote-C.png) (3,8): besser für Betriebe mit vielen offenen Angeboten.
   - [D Aufklappen in der Zeile](entwuerfe/alternativen/angebote-D.png) (3,7).
   - [E Tafel mit Spalten](entwuerfe/alternativen/angebote-E.png) (2,88).
+- **Die zwei nächstbesten im heutigen Metriva-Stil** (Nachfassen, Aufklappen): [Bild 1](entwuerfe/alternativen/v2-angebote-C.png) · [Bild 2](entwuerfe/alternativen/v2-angebote-D.png)
 - **Vorbereitet:**
   - Die Zeitleiste „Auftrag im Verlauf“ (`JobTimelineView`, v2 s7) verbindet Angebot, Teilrechnungen und Schlussrechnung. Daraus ließe sich die Tafel (E) bauen.
 
@@ -155,6 +160,7 @@ vorbereitet ist. Gebaut ist immer die bevorzugte Fassung (Testversion 1.0.0 (17)
   - [E Suche und „Bereit für E-Rechnung“](entwuerfe/alternativen/mehr-E.png) (3,9): besser, falls viele Nutzer an fehlenden Angaben scheitern.
   - [C Briefkopf-Karte oben](entwuerfe/alternativen/mehr-C.png) (3,77, kommt der Wahl nahe).
   - [D Kacheln mit Umsatz](entwuerfe/alternativen/mehr-D.png) (3,12).
+- **Die zwei nächstbesten im heutigen Metriva-Stil** (Bereit für E-Rechnung, kompakte Karte): [Bild 1](entwuerfe/alternativen/v2-mehr-E.png) · [Bild 2](entwuerfe/alternativen/v2-mehr-C.png)
 - **Vorbereitet:** Die Prüfung „bereit für E-Rechnung“ gibt es schon (`Checklist.readyForEInvoice`); sie wäre auf „Mehr“ sofort anzeigbar.
 
 ### 9 · Einstieg (Fragebogen und „Ihr Betrieb“)
