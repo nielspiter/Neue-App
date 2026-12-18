@@ -5,7 +5,7 @@
   "zustaendig": "Konto 1 (Konto 2 hilft)",
   "leitbild": "CapCut: Video- und Fotoeditor (ByteDance)",
   "kurz": "Gradino: Foto/Video rein – Befund (schief, zu dunkel, Farbstich) und Reparatur mit einem Tipp, Probestreifen statt Regler, alles auf dem Gerät.",
-  "aktualisiert": "2026-12-18 10:30 Wien",
+  "aktualisiert": "2026-12-18",
   "von": "1 App-Programmierung › Fotobearbeitung (Konto 1)",
   "ampel": "gruen",
   "fortschritt": 78,
@@ -243,9 +243,9 @@
     {
       "phase": "Bau",
       "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Zweites Modell hat 7 Sprachen gegengelesen, 70 Texte verbessert; Prüfskript sagt „Übersetzungen OK“. Muttersprachler-Durchsicht steht auf Ihrer Liste am Ende.",
       "link": "",
       "nr": 21,
       "stunden": 2
@@ -277,7 +277,7 @@
       "titel": "Testversion auf TestFlight für Ihr iPhone",
       "status": "offen",
       "datum": "",
-      "ergebnis": "Upload scheiterte: App-Eintrag bei Apple fehlt (Frage fotobearbeitung-appstore-eintrag an Sie)",
+      "ergebnis": "Gebaut und bereit. Upload wartet nur auf den App-Eintrag „Gradino“ bei Apple (Apples Liste vom 18.12. zeigt ihn noch nicht). Anleitung in koordination/FUER_NIELS_AM_ENDE.md, Abschnitt fotobearbeitung.",
       "link": "",
       "stunden": 2
     },
@@ -527,6 +527,10 @@
     {
       "datum": "2026-12-17 01:20",
       "text": "Konto 1 übernimmt als Besitzer. „Alles richten“ lässt Farbstich unangetastet (Geschmackssache), Ergebnis sagt ehrlich „gelassen“."
+    },
+    {
+      "datum": "2026-12-18 12:30",
+      "text": "Prüflauf und Bildschirmfotos stehen in der Warteschlange (rund 40 Läufe vor uns). Apples Liste geprüft: Eintrag „Gradino“ fehlt noch, daher kein zweiter Upload-Versuch ins Leere; Upload folgt, sobald der Eintrag da ist."
     }
   ],
   "ergebnisse": [

@@ -27,3 +27,8 @@
 - 15.12.2026 03:25 Chat Teil 3: Astra-Entwurf „Küstenabzug“ (frage-design-lichtprobe-entwurf-1) fällt nach DESIGN_STANDARD durch (Rosa-Papiergrund, Radius 0, Condensed-Titel); Aufbau-Ideen an Astra Runde v2 zurückgegeben.
 - 15.12.2026 04:00 Chat Teil 3 (Vorab-Zusage 18:15, ohne Rückfrage): Astra-Runde 1 (frage-prio-design-gradino-v2-1): Stufenlicht Platz 1 (3,95), Astra empfiehlt eigene Weiterentwicklung „Peillinie“. Einigung: **Stufenlicht/Peillinie v2.1** – tiefes Laborcyan #006F91 als einziger Akzent inkl. Hauptknopf (dunkler als CapCut-Blau, Abstand zu Petrol #0E9AA7 und Himmelblau #0EA5E9), Gelb nur im Stufen-G. Bildschirme: V2 überall Platz 1 im Mittel; Befund Gleichstand (4,20/4,23) → gebaute Liste bleibt. Keine 2. Runde nötig (Stil einig, Bildschirme einig bis auf Gleichstand).
 - 17.12.2026 01:20 Chat Konto 1 (Annahme, aus Bewertung Runde 1/Astra): „Alles richten“ richtet Farbstich nicht mehr ungefragt; Farbe nur im Probestreifen (Mitte = Vorschlag). In der Serie bleibt die Farbkorrektur (ausdrücklicher Stapel-Auftrag).
+
+### 18.12.2026 – Kein zweiter TestFlight-Versuch ohne App-Eintrag
+- Gewählt: Upload erst, wenn der Eintrag „Gradino“ in App Store Connect besteht (Apples Liste vom Lauf „Apple einrichten“ 18.12. zeigt ihn nicht).
+- Verworfen: sofort erneut hochladen – scheitert sicher wie Lauf 49398806171 und belegt einen Mac-Rechner bei rund 40 wartenden Läufen.
+- Verworfen: Eintrag selbst anlegen – Apple erlaubt das nur im Konto des Inhabers (steht in FUER_NIELS_AM_ENDE.md).
