@@ -17,7 +17,7 @@
 "q.welcome.sub" = "Como un mecánico experto a tu lado: objetivo, sin palabrería de vendedor.";
 "q.welcome.b1" = "Fotografía 12 puntos alrededor del coche, hasta 4 fotos cada uno";
 "q.welcome.b2" = "Informe con nivel de certeza, motivo y preguntas para el vendedor";
-"q.welcome.b3" = "VIN descifrado sin conexión, sin cuenta";
+"q.welcome.b3" = "Número de bastidor descifrado sin conexión, sin cuenta";
 "q.seller.title" = "¿A quién le compras?";
 "q.seller.sub" = "Las preguntas al vendedor dependen de ello.";
 "q.seller.private" = "Particular";
@@ -27,7 +27,7 @@
 "paywall.headline" = "Revisa cada coche que veas";
 "paywall.sub" = "Se suelen ver de 3 a 6 coches. A menudo basta un mes.";
 "paywall.b.walks" = "Vueltas con análisis de fotos";
-"paywall.b.vin" = "Descifrar el VIN";
+"paywall.b.vin" = "Descifrar el número de bastidor";
 "paywall.b.lists" = "Listas de control";
 "paywall.b.compare" = "Comparar coches";
 "paywall.b.reports" = "Informes guardados y PDF";
@@ -35,7 +35,7 @@
 "garage.label" = "Garaje";
 "garage.label.count" = "Garaje · %ld de %ld";
 "garage.vin" = "Comprobar VIN";
-"garage.vin.type" = "Escribir el VIN";
+"garage.vin.type" = "Escribir el número de bastidor";
 "garage.edit" = "Editar datos del coche";
 "garage.findings" = "%ld hallazgos, %ld puntos sin hallazgo";
 "garage.negotiate" = "Margen de negociación, estimado";
@@ -47,8 +47,8 @@
 "garage.empty.text" = "Ponte delante del coche e inicia la inspección. Los datos del anuncio son opcionales.";
 "garage.saved" = "Guardados";
 "garage.newCar" = "Coche nuevo";
-"garage.lastWalk" = "Última revisión";
-"garage.newWalk" = "Iniciar nueva revisión";
+"garage.lastWalk" = "Última vuelta";
+"garage.newWalk" = "Iniciar una nueva vuelta";
 "garage.details" = "Detalles";
 "ms.vin" = "VIN";
 "ms.walk" = "Vuelta";
@@ -61,7 +61,7 @@
 "state.open" = "pendiente";
 "state.done" = "hecho";
 "a11y.station" = "Punto %ld, %@: %@";
-"a11y.vin" = "VIN %@";
+"a11y.vin" = "Número de bastidor %@";
 "station.front" = "Frontal y paragolpes";
 "station.fenderFR" = "Aleta delantera derecha";
 "station.sideR" = "Lateral derecho";
@@ -74,14 +74,14 @@
 "station.interior" = "Interior y cuadro";
 "station.tires" = "Neumáticos y frenos";
 "station.trunk" = "Maletero";
-"tip.front.1" = "Paragolpes: arañazos, grietas, pintura nueva? Míralo en ángulo.";
+"tip.front.1" = "Paragolpes: ¿arañazos, grietas, pintura nueva? Míralo en ángulo.";
 "tip.front.2" = "Hueco capó–aletas: ¿igual a ambos lados?";
 "tip.front.3" = "Faros: ¿misma antigüedad, sin agua dentro?";
 "tip.fender.1" = "Pintura a contraluz: ¿ondas, otro tono que la puerta?";
 "tip.fender.2" = "¿Hueco capó–aleta igual en todo el recorrido?";
 "tip.fender.3" = "Paso de rueda: ¿burbujas de óxido, protección nueva?";
 "tip.side.1" = "Puertas: ¿mismo tono, huecos iguales?";
-"tip.side.2" = "Taloneras: ¿óxido, abolladuras, roces?";
+"tip.side.2" = "Estribos: ¿óxido, abolladuras, roces?";
 "tip.side.3" = "Reflejo a lo largo del lateral: si se quiebra, hay un bollo.";
 "tip.quarter.1" = "Aleta: ¿masilla, diferencia de color, marcas de lijado?";
 "tip.quarter.2" = "Paso de rueda trasero: ¿óxido en el borde?";
@@ -145,7 +145,7 @@
 "verdict.tooEarly" = "Aún se ha visto poco.";
 "verdict.workshop" = "Primero al taller, luego decidir.";
 "verdict.discount" = "Se puede comprar, pero solo con descuento.";
-"verdict.ok" = "Sin hallazgos: decide la prueba.";
+"verdict.ok" = "Sin hallazgos: decide la prueba de conducción.";
 "report.label" = "Informe · %@ · %@ %@";
 "report.sub" = "%ld hallazgos, %ld puntos sin hallazgo. Una valoración a partir de %ld fotos.";
 "report.noExpertise" = "No es un peritaje: una valoración a partir de fotos. Los daños ocultos solo los ve un taller con elevador.";
@@ -211,7 +211,7 @@
 "form.miles" = "Millas";
 "form.firstReg" = "Primera matriculación";
 "form.place" = "Lugar";
-"form.vin" = "Número VIN";
+"form.vin" = "Número de bastidor (VIN)";
 "form.listing" = "En el anuncio (para comparar con el VIN)";
 "form.make" = "Marca";
 "form.model" = "Modelo";
@@ -219,8 +219,8 @@
 "form.saveOnly" = "Solo guardar en el garaje";
 "form.discard" = "Descartar coche";
 "form.restore" = "Volver al garaje";
-"vin.label" = "VIN · descifrado en el iPhone";
-"vin.title" = "Escribe el VIN";
+"vin.label" = "Número de bastidor · descifrado en el iPhone";
+"vin.title" = "Escribe el número de bastidor";
 "vin.where" = "17 caracteres, en la parte baja del parabrisas, en el pilar B y en el permiso de circulación. Sin red, sin IA, gratis.";
 "vin.count" = "%ld de 17 caracteres";
 "vin.invalid" = "Posición %@: un VIN nunca lleva I, O ni Q. Suele ser 1 o 0.";
@@ -239,7 +239,7 @@
 "vin.sentence.name" = "%@.";
 "vin.compare" = "Comparación con el anuncio";
 "vin.compare.count" = "%ld de %ld coinciden";
-"vin.compare.hint" = "Introduce marca, modelo y matriculación y Rondaro los compara con el número.";
+"vin.compare.hint" = "Introduce marca, modelo y primera matriculación y Rondaro los compara con el número.";
 "vin.row.make" = "Fabricante";
 "vin.row.model" = "Modelo";
 "vin.row.year" = "Año modelo";
@@ -260,7 +260,7 @@
 "lists.hint" = "Para marcar en el sitio. Las marcas valen para el coche actual del garaje.";
 "lists.count" = "%ld/%ld";
 "lists.legal" = "Indicaciones generales, no asesoramiento legal.";
-"cl.drive" = "Prueba";
+"cl.drive" = "Prueba de conducción";
 "cl.drive.1" = "Arranque en frío: arranca enseguida, sin ruidos ni humo azul";
 "cl.drive.2" = "Embrague y marchas: sin patinar ni rascar";
 "cl.drive.3" = "Frenos: no tira hacia un lado, sin vibraciones";
@@ -318,9 +318,9 @@
 "demo.2.r" = "Pronto harán falta dos neumáticos de verano nuevos.";
 "demo.2.q" = "¿Incluye neumáticos de invierno?";
 "demo.3.t" = "Holgura del capó a la derecha 2 mm mayor";
-"demo.3.r" = "Puede ser solo ajuste; pregunta junto con la estación 2.";
+"demo.3.r" = "Puede ser solo ajuste; pregunta junto con el punto 2.";
 "demo.3.q" = "¿Tuvo el coche un golpe delante a la derecha?";
-"demo.4.t" = "Arañazo en el lateral trasero izquierdo";
+"demo.4.t" = "Arañazo en la aleta trasera izquierda";
 "demo.4.r" = "Superficial, no se ve la imprimación.";
 "demo.4.q" = "¿El arañazo ya está incluido en el precio?";
 "demo.5.t" = "Impactos de piedras en el capó";

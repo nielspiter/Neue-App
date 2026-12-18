@@ -211,7 +211,7 @@
 "form.miles" = "Milhas";
 "form.firstReg" = "Primeira matrícula";
 "form.place" = "Local";
-"form.vin" = "Número VIN";
+"form.vin" = "Número do quadro (VIN)";
 "form.listing" = "No anúncio (para comparar com o VIN)";
 "form.make" = "Marca";
 "form.model" = "Modelo";
@@ -239,7 +239,7 @@
 "vin.sentence.name" = "%@.";
 "vin.compare" = "Comparação com o anúncio";
 "vin.compare.count" = "%ld de %ld coincidem";
-"vin.compare.hint" = "Introduza marca, modelo e matrícula e o Rondaro compara-os com o número.";
+"vin.compare.hint" = "Introduza marca, modelo e data da primeira matrícula e o Rondaro compara-os com o número.";
 "vin.row.make" = "Fabricante";
 "vin.row.model" = "Modelo";
 "vin.row.year" = "Ano modelo";
@@ -318,7 +318,7 @@
 "demo.2.r" = "Em breve serão precisos dois pneus de verão novos.";
 "demo.2.q" = "Vem com pneus de inverno?";
 "demo.3.t" = "Folga do capô à direita 2 mm maior";
-"demo.3.r" = "Pode ser só afinação; pergunte junto com a estação 2.";
+"demo.3.r" = "Pode ser só afinação; pergunte junto com o ponto 2.";
 "demo.3.q" = "O carro teve algum dano à frente do lado direito?";
 "demo.4.t" = "Risco no painel traseiro esquerdo";
 "demo.4.r" = "Superficial, primário não visível.";

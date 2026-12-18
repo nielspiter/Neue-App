@@ -8,5 +8,9 @@
 5-profil -shotStage 2 -seedDemo YES -startTab profile
 6-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+a1-garage-signal -shotStage 2 -seedDemo YES -al.stil signal
+a2-garage-glasklar -shotStage 2 -seedDemo YES -al.stil glasklar
+a3-garage-klassisch -shotStage 2 -seedDemo YES -al.stil pruefbericht
+a4-bericht-signal -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -al.stil signal
 dark
 8-garage-dunkel -shotStage 2 -seedDemo YES

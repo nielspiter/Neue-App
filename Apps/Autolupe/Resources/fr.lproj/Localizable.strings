@@ -35,7 +35,7 @@
 "garage.label" = "Garage";
 "garage.label.count" = "Garage · %ld sur %ld";
 "garage.vin" = "Vérifier le VIN";
-"garage.vin.type" = "Saisir le VIN";
+"garage.vin.type" = "Saisir le numéro VIN";
 "garage.edit" = "Modifier les infos de la voiture";
 "garage.findings" = "%ld constats, %ld postes sans constat";
 "garage.negotiate" = "Marge de négociation, estimée";
@@ -48,7 +48,7 @@
 "garage.saved" = "Enregistrées";
 "garage.newCar" = "Nouvelle voiture";
 "garage.lastWalk" = "Dernier tour";
-"garage.newWalk" = "Nouveau tour du véhicule";
+"garage.newWalk" = "Démarrer un nouveau tour";
 "garage.details" = "Détails";
 "ms.vin" = "VIN";
 "ms.walk" = "Tour";
@@ -61,7 +61,7 @@
 "state.open" = "à faire";
 "state.done" = "fait";
 "a11y.station" = "Poste %ld, %@ : %@";
-"a11y.vin" = "VIN %@";
+"a11y.vin" = "Numéro VIN %@";
 "station.front" = "Avant et pare-chocs";
 "station.fenderFR" = "Aile avant droite";
 "station.sideR" = "Côté droit";
@@ -219,8 +219,8 @@
 "form.saveOnly" = "Seulement ranger au garage";
 "form.discard" = "Écarter la voiture";
 "form.restore" = "Remettre au garage";
-"vin.label" = "VIN · décodé sur l'iPhone";
-"vin.title" = "Saisir le VIN";
+"vin.label" = "Numéro VIN · décodé sur l'iPhone";
+"vin.title" = "Saisir le numéro VIN";
 "vin.where" = "17 caractères, en bas du pare-brise, sur le montant B et sur la carte grise (champ E). Sans réseau, sans IA, gratuit.";
 "vin.count" = "%ld caractères sur 17";
 "vin.invalid" = "Position %@ : un VIN ne contient jamais I, O ni Q. Il s'agit souvent de 1 ou 0.";
@@ -318,7 +318,7 @@
 "demo.2.r" = "Deux pneus été neufs seront bientôt nécessaires.";
 "demo.2.q" = "Des pneus hiver sont-ils fournis ?";
 "demo.3.t" = "Jeu du capot à droite 2 mm plus large";
-"demo.3.r" = "Peut être un simple réglage ; à demander avec l'étape 2.";
+"demo.3.r" = "Peut être un simple réglage ; à demander avec le poste 2.";
 "demo.3.q" = "La voiture a-t-elle eu un choc à l'avant droit ?";
 "demo.4.t" = "Rayure sur l'aile arrière gauche";
 "demo.4.r" = "Superficielle, apprêt non visible.";
