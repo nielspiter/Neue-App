@@ -192,7 +192,7 @@ struct NextHitHero: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("list.next").upper).font(Typo.label).foregroundStyle(Palette.muted)
+            Text(T(reached ? "list.next.reached" : "list.next").upper).font(Typo.label).foregroundStyle(reached ? Palette.down : Palette.muted)
             Text(watch.title).font(Typo.text(18, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(2)
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Text(watch.current.map { $0.money(watch.currency) } ?? "–")
@@ -218,10 +218,9 @@ struct NextHitHero: View {
             if let gap = PriceRules.gap(current: watch.currentTotal, target: watch.targetPrice), gap > 0 {
                 Text(T("detail.gap", gap.money(watch.currency))).font(Typo.text(14, .medium)).foregroundStyle(Palette.ink)
             }
-            if !watch.marks.isEmpty {
-                PriceStairs(watch: watch).frame(height: 130).padding(.top, 10)
-            } else {
-                PegelBar(fill: PriceRules.fill(current: watch.currentTotal, target: watch.targetPrice)).padding(.top, 10)
+            // Astra Runde 3: kein Verlauf auf der Wache, der Abstand zum Wunschpreis ist die Hauptinfo.
+            if reached, let target = watch.targetPrice, let total = watch.currentTotal, target - total > 0.004 {
+                Text(T("list.next.below", (target - total).money(watch.currency))).font(Typo.text(14, .medium)).foregroundStyle(Palette.ink)
             }
         }
         .padding(.top, 18)

@@ -25,7 +25,7 @@ struct WatchDetailView: View {
                 priceBlock
                 targetBlock
                 if let stats = watch.stats, stats.count >= 3 { StatsBlock(watch: watch, stats: stats) }
-                if watch.marks.count >= 1 { stairsBlock }
+                if watch.marks.count >= 2 { stairsBlock }
                 actions
                 marksList
                 Text(T("detail.disclaimer")).font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted)
@@ -159,7 +159,7 @@ struct WatchDetailView: View {
 
     private var marksList: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("detail.marks").upper).font(Typo.label).foregroundStyle(Palette.muted).padding(.bottom, 6)
+            Text(T("detail.marks.count", watch.marks.count).upper).font(Typo.label).foregroundStyle(Palette.muted).padding(.bottom, 6)
             GaugeRule()
             ForEach(Array(watch.sortedMarks.reversed())) { m in
                 HStack {
