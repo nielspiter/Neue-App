@@ -32,6 +32,12 @@ struct ReportsView: View {
                 ReportView(inspectionID: id, startWalk: startWalk)
             }
         }
+        .onAppear {
+            // Nur für Bildschirmfotos (`-shotOpen report`): neuesten fertigen Bericht direkt öffnen.
+            guard path.isEmpty, UserDefaults.standard.string(forKey: "shotOpen") == "report",
+                  let latest = store.inspections.first(where: { $0.finished != nil }) ?? store.inspections.first else { return }
+            path = [latest.id]
+        }
     }
 
     private var switcher: some View {

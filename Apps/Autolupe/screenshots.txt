@@ -2,6 +2,8 @@
 1-fragebogen -shotStage 0
 2-garage -shotStage 2 -seedDemo YES
 3-berichte-vergleich -shotStage 2 -seedDemo YES -startTab reports
+3b-pruefbericht -shotStage 2 -seedDemo YES -startTab reports -shotOpen report
+3c-fahrgestellnummer -shotStage 2 -seedDemo YES -shotOpen vin
 4-checklisten -shotStage 2 -seedDemo YES -startTab lists
 5-profil -shotStage 2 -seedDemo YES -startTab profile
 6-ergebnis -shotStage 2 -seedDemo YES -shotScan YES

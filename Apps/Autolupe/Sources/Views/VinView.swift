@@ -32,6 +32,10 @@ struct VinView: View {
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                         .focused($focused)
+                        .onAppear {
+                            // Nur für Bildschirmfotos (`-shotOpen vin`): Nummer des Beispiel-Autos zeigen.
+                            if text.isEmpty, UserDefaults.standard.string(forKey: "shotOpen") == "vin" { text = car?.vin ?? "" }
+                        }
                         .padding(.horizontal, 10)
                         .frame(minHeight: 52)
                         .lupeBox()

@@ -112,6 +112,10 @@ struct RootView: View {
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
         Self.didSeed = true
         DemoData.seed(into: store)
+        // Nur für Bildschirmfotos (`-shotOpen vin`): Fahrgestellnummer-Ansicht öffnen.
+        if defaults.string(forKey: "shotOpen") == "vin" {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { sheet = .vin }
+        }
     }
 }
 
