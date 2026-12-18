@@ -120,7 +120,7 @@
 "round.listen.slow" = "Devagar";
 "round.sentence.prompt" = "Forma a frase com as peças.";
 "round.pairs.prompt" = "Encontra os pares.";
-"round.repeat" = "Mais uma vez, para ficar.";
+"round.repeat" = "Mais uma vez, para fixar.";
 "round.check" = "Verificar";
 "round.next" = "Continuar";
 "round.right" = "Certo";
@@ -139,18 +139,18 @@
 "datasheet.leaves" = "O que é enviado";
 "datasheet.leaves.body" = "Só quando tiras uma foto: a foto (reduzida), a língua que aprendes, o idioma das explicações e o teu nível vão para o serviço de IA para análise. O serviço não guarda a foto.";
 "datasheet.stays" = "O que fica aqui";
-"datasheet.stays.body" = "O teu histórico de aprendizagem fica neste iPhone: cenas, palavras, fotos guardadas e série. Não há conta.";
+"datasheet.stays.body" = "O teu histórico de aprendizagem fica neste iPhone: cenas, palavras, fotos guardadas e sequência. Não há conta.";
 "datasheet.device" = "Pronúncia";
 "datasheet.device.body" = "A pronúncia vem da voz do teu iPhone e também funciona sem rede. Quando repetes uma palavra, o teu iPhone reconhece-a sozinho; nada é gravado nem enviado.";
 "reminder.title" = "Hora do Pictolex";
 "reminder.body" = "Uns minutos, umas palavras. A tua ronda está pronta.";
 "paywall.headline" = "A tua viagem. As tuas palavras.";
-"paywall.sub" = "Perceber as ementas: fotografa um texto e lê cada linha no teu idioma. E apanha tantas cenas tuas quantas quiseres.";
+"paywall.sub" = "Perceber as ementas: fotografa um texto e lê cada linha no teu idioma. E capta tantas cenas tuas quantas quiseres.";
 "paywall.b.photos" = "Analisar fotos";
 "paywall.b.text" = "Ler ementas e placas";
 "paywall.b.round" = "Ronda diária com revisão planeada";
 "paywall.b.starter" = "Pacote inicial com 12 cenas do dia a dia";
-"paywall.free" = "Sempre grátis: 12 cenas iniciais, a ronda diária e a sequência, todas as palavras apanhadas e 3 fotografias para experimentar.";
+"paywall.free" = "Sempre grátis: 12 cenas iniciais, a ronda diária e a sequência, todas as palavras captadas e 3 fotografias para experimentar.";
 
 /* Prägeband-Bau 14.12.2026: Merktreppe, Plan, Lernausweis, Sprechen, Tippen, Spickzettel, Reise */
 "card.level" = "Nível";
@@ -164,7 +164,7 @@
 "catch.save.count" = "Guardar como cena · %d palavras";
 "catch.scene" = "Cena";
 "catch.tapToFix" = "Toca para verificar ou alterar.";
-"datasheet.short" = "As palavras, o progresso e a série ficam só neste iPhone. Só a foto é enviada por instantes para análise.";
+"datasheet.short" = "As palavras, o progresso e a sequência ficam só neste iPhone. Só a foto é enviada por instantes para análise.";
 "hint.title" = "Cábula";
 "hint.article" = "Artigo";
 "hint.plural" = "Plural";
@@ -180,7 +180,7 @@
 "hint.rule.de" = "Alemão: der, die, das – no plural sempre die. Aprende a terminação (-e, -en, -er, -s, trema) com a palavra.";
 "hint.rule.en" = "Inglês: sem género, sempre the. Plural em geral + -s; -y depois de consoante → -ies.";
 "hint.rule.pl" = "Polaco: sem artigos. A terminação mostra o género: consoante em geral masculino, -a em geral feminino, -o, -e, -ę em geral neutro.";
-"paywall.b.noads" = "Sem anúncios, nunca, nem grátis";
+"paywall.b.noads" = "Sem anúncios – nunca, nem na versão grátis";
 "reminder.footer" = "Uma notificação por dia à hora escolhida. Sem pressão: se saltares um dia, não há sermões.";
 "round.done.label" = "Ronda do dia";
 "today.round.label" = "Ronda do dia";
@@ -209,7 +209,7 @@
 "scene.dueShort" = "%d por rever";
 "scene.trip" = "Para a viagem";
 "scenes.tab.trip" = "Viagem";
-"stair.a11y.step" = "Degrau %1$d: %2$d palavras, a cada %3$d dias";
+"stair.a11y.step" = "Degrau %1$d: %2$d palavras, intervalo em dias: %3$d";
 "stair.days" = "%d dias";
 "stair.due" = "↑ por rever hoje: %d";
 "stair.label" = "Escada da memória · %d palavras";
@@ -250,7 +250,7 @@
 "contract.continueFree" = "Continuar grátis";
 "contract.cta" = "Ver as subscrições";
 "contract.cta.trial" = "Experimentar %d dias grátis";
-"contract.free" = "Sempre grátis: 12 cenas iniciais, a ronda diária, todas as palavras apanhadas e 3 fotografias para experimentar.";
+"contract.free" = "Sempre grátis: 12 cenas iniciais, a ronda diária, todas as palavras captadas e 3 fotografias para experimentar.";
 "contract.headline" = "A tua viagem. As tuas palavras.";
 "contract.label" = "Pictolex Plus";
 "contract.monthly" = "Mensal";
@@ -307,9 +307,9 @@
 "scene.occasion" = "Ocasião";
 "scenes.count" = "%d cenas";
 "scenes.filter.all" = "Todas";
-"scenes.filter.own" = "Fotografias minhas";
+"scenes.filter.own" = "As minhas fotos";
 "scenes.filter.starter" = "Pacote inicial";
-"scenes.kind.own" = "Fotografia minha";
+"scenes.kind.own" = "A minha foto";
 "scenes.kind.starter" = "Pacote inicial";
 "scenes.search" = "Procurar local, cena ou palavra";
 "scenes.search.none" = "Nada encontrado. Experimenta outra palavra.";
@@ -320,7 +320,7 @@
 "today.round.stillDue" = "Ainda faltam %d – podes fazer outra ronda, sem penalização.";
 "word.plan.dueNow" = "para hoje";
 "word.plan.dueOn" = "volta a %@";
-"word.plan.step" = "Degrau %1$d de %2$d · intervalo de %3$d dias";
+"word.plan.step" = "Degrau %1$d de %2$d · intervalo em dias: %3$d";
 "word.plan.waiting" = "entra na revisão depois do teu OK";
 "word.status.checked" = "Verificado";
 "word.status.suggestion" = "Sugestão";

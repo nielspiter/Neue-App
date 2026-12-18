@@ -209,7 +209,7 @@
 "scene.dueShort" = "%d fällig";
 "scene.trip" = "Für die Reise";
 "scenes.tab.trip" = "Reise";
-"stair.a11y.step" = "Stufe %1$d: %2$d Wörter, Abstand %3$d Tage";
+"stair.a11y.step" = "Stufe %1$d: %2$d Wörter, Abstand in Tagen: %3$d";
 "stair.days" = "%d Tage";
 "stair.due" = "↑ fällig heute: %d";
 "stair.label" = "Merktreppe · %d Wörter";
@@ -320,7 +320,7 @@
 "today.round.stillDue" = "Noch %d fällig – du kannst noch eine Runde üben, ohne Strafe.";
 "word.plan.dueNow" = "heute fällig";
 "word.plan.dueOn" = "wieder am %@";
-"word.plan.step" = "Stufe %1$d von %2$d · %3$d-Tage-Stufe";
+"word.plan.step" = "Stufe %1$d von %2$d · Abstand in Tagen: %3$d";
 "word.plan.waiting" = "kommt nach deinem OK in die Wiederholung";
 "word.status.checked" = "Geprüft";
 "word.status.suggestion" = "Vorschlag";

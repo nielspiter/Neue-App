@@ -209,7 +209,7 @@
 "scene.dueShort" = "%d da ripassare";
 "scene.trip" = "Per il viaggio";
 "scenes.tab.trip" = "Viaggio";
-"stair.a11y.step" = "Gradino %1$d: %2$d parole, ogni %3$d giorni";
+"stair.a11y.step" = "Gradino %1$d: %2$d parole, intervallo in giorni: %3$d";
 "stair.days" = "%d giorni";
 "stair.due" = "↑ da ripassare oggi: %d";
 "stair.label" = "Scala della memoria · %d parole";
@@ -320,7 +320,7 @@
 "today.round.stillDue" = "Ancora %d da ripassare: puoi fare un altro giro, senza penalità.";
 "word.plan.dueNow" = "da ripassare oggi";
 "word.plan.dueOn" = "torna il %@";
-"word.plan.step" = "Gradino %1$d di %2$d · passo di %3$d giorni";
+"word.plan.step" = "Gradino %1$d di %2$d · intervallo in giorni: %3$d";
 "word.plan.waiting" = "entra nel ripasso dopo il tuo OK";
 "word.status.checked" = "Controllato";
 "word.status.suggestion" = "Proposta";

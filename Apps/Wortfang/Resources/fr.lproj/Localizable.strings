@@ -209,7 +209,7 @@
 "scene.dueShort" = "%d à revoir";
 "scene.trip" = "Pour le voyage";
 "scenes.tab.trip" = "Voyage";
-"stair.a11y.step" = "Marche %1$d : %2$d mots, tous les %3$d jours";
+"stair.a11y.step" = "Marche %1$d : %2$d mots, intervalle en jours : %3$d";
 "stair.days" = "%d jours";
 "stair.due" = "↑ à revoir aujourd'hui : %d";
 "stair.label" = "Escalier de mémoire · %d mots";
@@ -320,7 +320,7 @@
 "today.round.stillDue" = "Encore %d à réviser – tu peux faire une autre session, sans pénalité.";
 "word.plan.dueNow" = "à réviser aujourd’hui";
 "word.plan.dueOn" = "revient le %@";
-"word.plan.step" = "Niveau %1$d sur %2$d · palier de %3$d jours";
+"word.plan.step" = "Niveau %1$d sur %2$d · intervalle en jours : %3$d";
 "word.plan.waiting" = "entre dans les révisions après ton accord";
 "word.status.checked" = "Vérifié";
 "word.status.suggestion" = "Suggestion";

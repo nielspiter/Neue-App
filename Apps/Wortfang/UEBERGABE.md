@@ -1,7 +1,17 @@
 # Übergabe Wortfang (Sprachen lernen) – Projekt-id „sprachen“
 
-Chat: „1 App-Programmierung › Sprachen lernen“ (Konto 2). Zweig: claude/sprachen-leitbild (von hebc7k). Wecker: „Wecker › Sprachen lernen (stündlich)“ (von der Steuerung angelegt).
+Chat: „1 App-Programmierung › Sprachen lernen“ (seit 18.12. Konto 1, `besitzer`; kein Wecker, durchgehende Runde). Zweig: claude/sprachen-leitbild (von hebc7k).
 Startauftrag: koordination/start/sprachen.md (cznay1). Entscheidungen: koordination/entscheidungen/sprachen.md. Projektseite: koordination/projektseite/projekte/sprachen.json.
+
+## Stand 18.12.2026 ~10:00 Wien (Konto 1)
+- Design nach Projektstandard (`koordination/DESIGN_STANDARD.md`): Grundstil „Mohn leicht“ zentral in `Sources/Stil.swift` (Hellgrau, weiße Karten Radius 20/12,
+  SF Pro, schwarze Pillen-Taste, Akzent Mohnrot #D52B23; „falsch“ Graphit). Schalter `-stil blau|tinte`. Neues App-Symbol (`marke/logo/v2/`).
+  Blindprüfung (Claude-Unteragent) umgesetzt: Auswahl nur Rahmen+Tönung, Merktreppe zart getönt, Filter schwarz.
+- Reise-Modus (`Reise.vorrang`, `RundenPlan.auswahl(vorrang:)`) mit Test.
+- Store-Texte 8 Sprachen `docs/store-texte.md|json` (Skript im Chat erzeugt, Zeichen geprüft). Übersetzungen PT/NL/PL gegengelesen und korrigiert.
+- `BEGRUENDUNG.md` und `VORSTELLUNG.md` geschrieben. Bildschirmfotos: `screenshots.txt` (+ Alternativen `a-*`, Store `s-*`), Lauf „Bildschirmfotos“ mit apps=Wortfang.
+- Apple: Bundle-ID com.nielspiter.wortfang angelegt (Lauf 50254701869); **App-Eintrag in App Store Connect fehlt** → TestFlight erst danach
+  (`gh api -X POST repos/nielspiter/neue-app/actions/workflows/testflight.yml/dispatches -f ref=claude/sprachen-leitbild -f inputs[app]=Wortfang`).
 
 ## Stand 14.12.2026 ~20:00 Wien
 - Erledigt: Branchenführer bestimmt (Duolingo, Abgleich Babbel), LEITBILD.md, SOLL.md (eigener Nutzen: eigene Fotos als Szenen, Wiederholung ohne Strafe), Aufbau-Variante.

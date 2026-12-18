@@ -29,7 +29,7 @@
 "common.cancel" = "Anuluj";
 "common.close" = "Zamknij";
 "common.save" = "Zapisz";
-"q.welcome.title" = "Ucz się słów z twojej codzienności";
+"q.welcome.title" = "Ucz się słów ze swojej codzienności";
 "q.welcome.sub" = "Fotografuj to, co jest wokół ciebie. Pictolex zamienia to w słowa ze zdaniem i wymową.";
 "q.welcome.b1" = "Zdjęcie kuchni, tabliczki lub menu: od 3 do 8 słów w kilka sekund";
 "q.welcome.b2" = "Krótka runda codziennie, powtórki według planu";
@@ -98,7 +98,7 @@
 "edit.translation" = "Tłumaczenie";
 "edit.section.example" = "Zdanie przykładowe";
 "edit.example" = "Zdanie w języku, którego się uczysz";
-"edit.exampleTranslation" = "Zdanie przetłumaczone";
+"edit.exampleTranslation" = "Tłumaczenie zdania";
 "edit.review.hint" = "AI nie była tu całkiem pewna. Zapisując, potwierdzasz słowo.";
 "edit.delete" = "Usuń słowo";
 "fang.title" = "Łap słowa";
@@ -111,7 +111,7 @@
 "fang.reject.tip" = "Na tym zdjęciu nie dało się rozpoznać nic wyraźnego. Spróbuj przy lepszym świetle albo z bliska.";
 "catch.title.placeholder" = "Tytuł sceny";
 "catch.lines" = "Odczytany tekst (wiersze: %d)";
-"catch.source" = "Rozpoznane przez AI, sprawdź krótko";
+"catch.source" = "Rozpoznane przez AI, szybko sprawdź";
 "catch.retake" = "Nowe zdjęcie";
 "round.counter" = "%1$d / %2$d";
 "round.empty" = "Brakuje jeszcze słów na rundę. Najpierw złap scenę.";
@@ -180,7 +180,7 @@
 "hint.rule.de" = "Niemiecki: der, die, das – w liczbie mnogiej zawsze die. Końcówki (-e, -en, -er, -s, przegłos) ucz się razem ze słowem.";
 "hint.rule.en" = "Angielski: bez rodzaju, zawsze the. Liczba mnoga zwykle + -s; -y po spółgłosce → -ies.";
 "hint.rule.pl" = "Polski: bez rodzajników. Końcówka zdradza rodzaj: spółgłoska zwykle męski, -a zwykle żeński, -o, -e, -ę zwykle nijaki.";
-"paywall.b.noads" = "Bez reklam – nigdy, także za darmo";
+"paywall.b.noads" = "Bez reklam – nigdy, nawet w wersji darmowej";
 "reminder.footer" = "Jedno powiadomienie dziennie o wybranej godzinie. Bez presji: gdy opuścisz dzień, nie będzie upomnień.";
 "round.done.label" = "Runda dnia";
 "today.round.label" = "Runda dnia";
@@ -209,8 +209,8 @@
 "scene.dueShort" = "do powtórki: %d";
 "scene.trip" = "Na podróż";
 "scenes.tab.trip" = "Podróż";
-"stair.a11y.step" = "Stopień %1$d: słów %2$d, co %3$d dni";
-"stair.days" = "%d dni";
+"stair.a11y.step" = "Stopień %1$d, słowa: %2$d, odstęp w dniach: %3$d";
+"stair.days" = "dni: %d";
 "stair.due" = "↑ do powtórki dziś: %d";
 "stair.label" = "Schody pamięci · słów: %d";
 "stair.step" = "Stopień %d";
@@ -237,7 +237,7 @@
 "word.due.today" = "dziś";
 
 /* Bau Runde 2 (15.12.2026): Szenen 4-b, Wörter 5-b, Ich 6-a, Vertrag 7-a, Astra P0 */
-"catch.suggestions.note" = "Propozycje AI – sprawdź je krótko. Niepewne słowa trafią do powtórek dopiero po twoim potwierdzeniu.";
+"catch.suggestions.note" = "Propozycje AI – szybko je sprawdź. Niepewne słowa trafią do powtórek dopiero po twoim potwierdzeniu.";
 "consent.note" = "Do analizy trafiają do usługi pomniejszone zdjęcie i twoje ustawienia języka (język nauki, język objaśnień, poziom). Pictolex nie przechowuje z tego niczego na serwerze. Twoje słowa i sceny zostają na tym iPhonie.";
 "contract.active.note" = "Dziękujemy! Anulować i zobaczyć rachunki możesz w każdej chwili w subskrypcjach Apple na iPhonie.";
 "contract.approx" = "ok. %@ miesięcznie";
@@ -320,14 +320,14 @@
 "today.round.stillDue" = "Do powtórki jeszcze: %d – możesz zrobić kolejną rundę, bez kary.";
 "word.plan.dueNow" = "na dziś";
 "word.plan.dueOn" = "wraca %@";
-"word.plan.step" = "Stopień %1$d z %2$d · co %3$d dni";
+"word.plan.step" = "Stopień %1$d z %2$d · odstęp w dniach: %3$d";
 "word.plan.waiting" = "trafi do powtórek po twoim OK";
 "word.status.checked" = "Sprawdzone";
 "word.status.suggestion" = "Propozycja";
 "words.confirm" = "Zgadza się";
 "words.edit" = "Edytuj";
 "words.entries" = "Hasła: %d";
-"words.entry.hint" = "Stuknij, aby rozwinąć lub zwinąć hasło.";
+"words.entry.hint" = "Dotknij, aby rozwinąć lub zwinąć hasło.";
 "words.footer2" = "Sprawdzone: z pakietu startowego lub potwierdzone przez ciebie. Propozycja: rozpoznane przez AI. Sprawdź: niepewne, trafi do rundy dopiero po twoim OK.";
 "words.listen" = "Posłuchaj";
 "words.practice" = "Ćwicz teraz";

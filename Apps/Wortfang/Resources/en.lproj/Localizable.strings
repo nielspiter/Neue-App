@@ -209,7 +209,7 @@
 "scene.dueShort" = "%d due";
 "scene.trip" = "For the trip";
 "scenes.tab.trip" = "Trip";
-"stair.a11y.step" = "Step %1$d: %2$d words, every %3$d days";
+"stair.a11y.step" = "Step %1$d: %2$d words, interval in days: %3$d";
 "stair.days" = "%d days";
 "stair.due" = "↑ due today: %d";
 "stair.label" = "Memory stairs · %d words";
@@ -320,7 +320,7 @@
 "today.round.stillDue" = "%d still due – you can do another round, no penalty.";
 "word.plan.dueNow" = "due today";
 "word.plan.dueOn" = "back on %@";
-"word.plan.step" = "Step %1$d of %2$d · %3$d-day step";
+"word.plan.step" = "Step %1$d of %2$d · interval in days: %3$d";
 "word.plan.waiting" = "joins your reviews after your OK";
 "word.status.checked" = "Checked";
 "word.status.suggestion" = "Suggestion";

@@ -209,7 +209,7 @@
 "scene.dueShort" = "%d pendientes";
 "scene.trip" = "Para el viaje";
 "scenes.tab.trip" = "Viaje";
-"stair.a11y.step" = "Escalón %1$d: %2$d palabras, cada %3$d días";
+"stair.a11y.step" = "Escalón %1$d: %2$d palabras, intervalo en días: %3$d";
 "stair.days" = "%d días";
 "stair.due" = "↑ pendientes hoy: %d";
 "stair.label" = "Escalera de memoria · %d palabras";
@@ -320,7 +320,7 @@
 "today.round.stillDue" = "Quedan %d pendientes: puedes hacer otra ronda, sin penalización.";
 "word.plan.dueNow" = "toca hoy";
 "word.plan.dueOn" = "vuelve el %@";
-"word.plan.step" = "Nivel %1$d de %2$d · escalón de %3$d días";
+"word.plan.step" = "Nivel %1$d de %2$d · intervalo en días: %3$d";
 "word.plan.waiting" = "entra en el repaso tras tu OK";
 "word.status.checked" = "Revisado";
 "word.status.suggestion" = "Sugerencia";

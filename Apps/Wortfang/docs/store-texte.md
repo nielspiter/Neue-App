@@ -225,7 +225,7 @@ Gratis: pacchetto iniziale, giro del giorno e 3 foto per provare. Con Pictolex P
 | Werbetext | 170 | Fotografa a tua cozinha, um menu ou uma placa na estação: o Pictolex transforma-os em palavras com artigo, frase e pronúncia. Uma ronda curta por dia, sem castigos. | 164 |
 | Stichwörter | 100 | vocabulário,aprender línguas,inglês,espanhol,francês,italiano,alemão,cartões,viagem,foto | 88 |
 
-### Beschreibung (pt, 2244 Zeichen)
+### Beschreibung (pt, 2252 Zeichen)
 
 ```text
 O Pictolex transforma o teu dia a dia num curso de línguas. Fotografas o que está à tua volta – a tua cozinha, um menu, uma placa na estação – e recebes as palavras: com artigo, plural, frase de exemplo e pronúncia. O Pictolex volta a mostrá-las em rondas curtas, mesmo antes de as esqueceres.
@@ -243,7 +243,7 @@ SEM CASTIGOS
 
 DESDE O PRIMEIRO DIA
 - Pacote inicial com cenas do dia a dia (café, estação, médico, compras …) para cada língua, mesmo sem câmara.
-- Indica a data de uma viagem: o Pictolex conta os dias e treina primeiro o que vais precisar lá.
+- Indica a data de uma viagem: o Pictolex conta os dias e treina primeiro aquilo de que vais precisar lá.
 - Pronúncia e reconhecimento de voz no iPhone.
 
 LÍNGUAS
@@ -255,7 +255,7 @@ Para a análise é enviada apenas a foto que tiras (reduzida), com a língua que
 Aviso de IA: as palavras vêm de uma IA e podem conter erros. As palavras incertas estão assinaladas.
 
 PICTOLEX PLUS
-Grátis: pacote inicial, ronda do dia e 3 fotos para experimentar. Com o Pictolex Plus, fotos sem limite. 7 dias de teste grátis, depois assinatura anual ou mensal. A assinatura renova-se automaticamente, a não ser que a canceles pelo menos 24 horas antes do fim do período; podes cancelar a qualquer momento nas definições da tua conta Apple.
+Grátis: pacote inicial, ronda do dia e 3 fotos para experimentar. Com o Pictolex Plus, fotos sem limite. 7 dias de teste grátis, depois subscrição anual ou mensal. A subscrição renova-se automaticamente, a não ser que a canceles pelo menos 24 horas antes do fim do período; podes cancelar a qualquer momento nas definições da tua conta Apple.
 ```
 
 ## Nederlands (nl)
@@ -292,7 +292,7 @@ TALEN
 Duits, Engels, Frans, Spaans, Italiaans, Portugees, Nederlands en Pools, om te leren en als taal van de app.
 
 PRIVACY
-Voor de analyse wordt alleen de foto die je maakt (verkleind) samen met je doeltaal en moedertaal naar onze doorgeefdienst gestuurd en van daaruit naar een AI-dienst. De doorgeefdienst bewaart niets. Je woorden, foto's, scènes en voortgang blijven op je iPhone. Pictolex vraagt je toestemming vóór de eerste foto.
+Voor de analyse wordt alleen de foto die je maakt (verkleind) samen met je leertaal en moedertaal naar onze doorgeefdienst gestuurd en van daaruit naar een AI-dienst. De doorgeefdienst bewaart niets. Je woorden, foto's, scènes en voortgang blijven op je iPhone. Pictolex vraagt je toestemming vóór de eerste foto.
 
 AI-melding: de woorden komen van een AI en kunnen fouten bevatten. Onzekere woorden zijn gemarkeerd.
 
@@ -309,10 +309,10 @@ Gratis: startpakket, dagronde en 3 foto's om te proberen. Met Pictolex Plus foto
 | Werbetext | 170 | Zrób zdjęcie kuchni, menu albo tablicy na dworcu – Pictolex zamieni je w słowa z rodzajnikiem, zdaniem i wymową. Krótka runda codziennie, bez kar. | 146 |
 | Stichwörter | 100 | słówka,nauka języków,angielski,hiszpański,francuski,włoski,niemiecki,fiszki,podróże,zdjęcie | 91 |
 
-### Beschreibung (pl, 2212 Zeichen)
+### Beschreibung (pl, 2195 Zeichen)
 
 ```text
-Pictolex zamienia twoją codzienność w kurs językowy. Fotografujesz to, co jest wokół ciebie – kuchnię, menu, tablicę na dworcu – i dostajesz słowa: z rodzajnikiem, liczbą mnogą, przykładowym zdaniem i wymową. Pictolex powtarza je w krótkich rundach, właśnie wtedy, gdy inaczej byś je zapomniał.
+Pictolex zamienia twoją codzienność w kurs językowy. Fotografujesz to, co jest wokół ciebie – kuchnię, menu, tablicę na dworcu – i dostajesz słowa: z rodzajnikiem, liczbą mnogą, przykładowym zdaniem i wymową. Pictolex powtarza je w krótkich rundach, zanim zdążysz je zapomnieć.
 
 JAK TO DZIAŁA
 - Zdjęcie: Pictolex rozpoznaje przedmioty i tekst i umieszcza słowa jako znaczniki bezpośrednio na twoim zdjęciu. Każde zdjęcie staje się sceną, np. „Moja kuchnia”.

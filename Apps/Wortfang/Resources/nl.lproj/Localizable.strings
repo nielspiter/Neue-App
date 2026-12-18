@@ -98,7 +98,7 @@
 "edit.translation" = "Vertaling";
 "edit.section.example" = "Voorbeeldzin";
 "edit.example" = "Zin in de taal die je leert";
-"edit.exampleTranslation" = "Zin vertaald";
+"edit.exampleTranslation" = "Vertaalde zin";
 "edit.review.hint" = "De AI was hier niet helemaal zeker. Met bewaren bevestig je het woord.";
 "edit.delete" = "Verwijder woord";
 "fang.title" = "Woorden vangen";
@@ -131,7 +131,7 @@
 "round.done.score" = "%1$d van %2$d woorden in één keer goed.";
 "round.done.plan" = "Goede woorden komen over een paar dagen terug, moeilijke al morgen.";
 "round.done.close" = "Klaar";
-"profile.target" = "Taal om te leren";
+"profile.target" = "Leertaal";
 "profile.minutes" = "Tijd per dag";
 "profile.reminder" = "Dagelijkse herinnering";
 "profile.reminder.time" = "Tijd";
@@ -180,7 +180,7 @@
 "hint.rule.de" = "Duits: der, die, das – in het meervoud altijd die. Leer de uitgang (-e, -en, -er, -s, umlaut) met het woord.";
 "hint.rule.en" = "Engels: geen geslacht, altijd the. Meervoud meestal + -s; -y na een medeklinker → -ies.";
 "hint.rule.pl" = "Pools: geen lidwoorden. De uitgang verraadt het geslacht: medeklinker meestal mannelijk, -a meestal vrouwelijk, -o, -e, -ę meestal onzijdig.";
-"paywall.b.noads" = "Geen reclame, nooit, ook niet gratis";
+"paywall.b.noads" = "Geen reclame – nooit, ook niet in de gratis versie";
 "reminder.footer" = "Eén melding per dag op het gekozen tijdstip. Zonder druk: sla je een dag over, dan krijg je geen verwijt.";
 "round.done.label" = "Dagronde";
 "today.round.label" = "Dagronde";
@@ -209,7 +209,7 @@
 "scene.dueShort" = "%d te herhalen";
 "scene.trip" = "Voor de reis";
 "scenes.tab.trip" = "Reis";
-"stair.a11y.step" = "Trede %1$d: %2$d woorden, elke %3$d dagen";
+"stair.a11y.step" = "Trede %1$d: %2$d woorden, interval in dagen: %3$d";
 "stair.days" = "%d dagen";
 "stair.due" = "↑ vandaag te herhalen: %d";
 "stair.label" = "Geheugentrap · %d woorden";
@@ -226,7 +226,7 @@
 "today.streak.days" = "dagen";
 "trip.date" = "Vertrekdatum";
 "trip.default" = "Reis";
-"trip.footer" = "Alleen op deze iPhone bewaard. ‘Vandaag’ toont dan hoeveel dagen het nog is.";
+"trip.footer" = "Alleen op deze iPhone bewaard. ‘Vandaag’ toont dan hoeveel dagen het nog duurt.";
 "trip.left" = "nog %d dagen";
 "trip.place" = "Bestemming";
 "trip.remove" = "Reis verwijderen";
@@ -320,7 +320,7 @@
 "today.round.stillDue" = "Nog %d aan de beurt – je kunt nog een ronde doen, zonder straf.";
 "word.plan.dueNow" = "vandaag aan de beurt";
 "word.plan.dueOn" = "weer op %@";
-"word.plan.step" = "Trede %1$d van %2$d · %3$d-dagentrede";
+"word.plan.step" = "Trede %1$d van %2$d · interval in dagen: %3$d";
 "word.plan.waiting" = "komt na je akkoord in de herhaling";
 "word.status.checked" = "Gecontroleerd";
 "word.status.suggestion" = "Voorstel";
