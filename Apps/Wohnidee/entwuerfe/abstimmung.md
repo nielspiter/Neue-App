@@ -73,3 +73,4 @@ Grundstil „Etapio leicht“ (Weiß, Systemschrift, Radius 20, feine Linien, Ul
 Umgesetzt nach jeder Runde: weißer Grund, keine Versalien/Schreibmaschine, runde Haken, Fortschritt mit Prozent, großes Raumbild (Start, Räume, Ergebnis 260 pt), Stil-Auswahl als randlose Bildkacheln, Farbpalette als Kreise, feine Hauptkarte statt Lavendel, ein Kamera-Weg statt zwei Knöpfen.
 Bleibender Haupteinwand (c): gleiches Grundgerüst wie andere Apps der Familie (schwebende Leiste mit rundem Kamera-Knopf aus dem Kern, `TabShell`). Liegt außerhalb der App (Kern-Regel), an die Steuerung gemeldet 16.12. 17:05 UTC. Astra-Prüfung `frage-design-wohnidee-leicht-1` steht aus.
 | 5 | 18.12. | Claude, echte Fotos | nein | KI | ja (Start ~ Briefklar) | v5/blindtest_claude_app4.md |
+| 6 | 19.12. | Claude, echte Fotos | nein | KI | ja (Briefklar) | v5/blindtest_claude_app5.md |

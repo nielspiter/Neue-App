@@ -28,6 +28,7 @@ struct StylePickerView: View {
                     styleSection
                 }
                 .padding(Grundriss.gutter)
+                .padding(.bottom, 24) // Blindtest 6: gewählte Kachel nicht unter der unteren Leiste
             }
             .safeAreaInset(edge: .bottom) {
                 VStack(alignment: .leading, spacing: 10) {

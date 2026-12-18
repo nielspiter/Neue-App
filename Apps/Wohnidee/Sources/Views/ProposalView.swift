@@ -138,7 +138,8 @@ struct ProposalContent: View {
                         Text(swatch.use)
                             .font(Grundriss.label)
                             .foregroundStyle(Grundriss.mute)
-                            .lineLimit(2)
+                            .lineLimit(3) // Blindtest 6: Zweck nicht abschneiden
+                            .minimumScaleFactor(0.85)
                             .multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity, alignment: .center)

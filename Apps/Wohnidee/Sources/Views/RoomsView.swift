@@ -14,20 +14,8 @@ struct RoomsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-                    HStack(alignment: .top) {
-                        GrundrissTitle(title: T("tab.rooms"), label: T("rooms.book"))
-                        Spacer(minLength: 8)
-                        if !rooms.isEmpty {
-                            Button(action: onNew) {
-                                Image(systemName: "plus")
-                                    .font(.system(.title3, weight: .bold))
-                                    .foregroundStyle(Grundriss.onAccent)
-                                    .frame(width: 44, height: 44)
-                                    .background(Circle().fill(Grundriss.accentFill))
-                            }
-                            .accessibilityLabel(T("rooms.add"))
-                        }
-                    }
+                    // Blindtest 6: nur ein Weg zum Hinzufügen (Zeile unter der Liste + Kamera-Knopf), kein Plus oben.
+                    GrundrissTitle(title: T("tab.rooms"), label: T("rooms.book"))
                     if rooms.isEmpty {
                         Text(T("rooms.empty")).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
                         Text(T("rooms.empty.d")).font(Grundriss.note).foregroundStyle(Grundriss.mute)

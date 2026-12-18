@@ -107,6 +107,7 @@ Bildpfade sind relativ zu diesem Ordner. „L“ bedeutet: so macht es der Markt
 | 3 | 16.12. | echte Fotos | ja (knapp) | KI | ja |
 | 4 | 17.12. | echte Fotos | nein | KI | ja |
 | 5 | 18.12. | echte Fotos | nein | KI | ja (Start ähnelt Briefklar) |
+| 6 | 19.12. | echte Fotos | nein | KI | ja (Briefklar) |
 
 Die wiederkehrenden Gründe sind das gemeinsame Kern-Gerüst (Leiste, Karten) und gezeichnete Platzhalter-Räume statt Fotos.
 Beides lässt sich nur mit einer Änderung am Kern bzw. mit Bild-KI lösen. Es ist an die Steuerung gemeldet, und bis dahin gilt die bestehende Fassung.
