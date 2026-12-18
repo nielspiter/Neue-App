@@ -132,7 +132,7 @@
 "emergency.editContacts" = "Kontaktblatt (%d) ändern";
 "emergency.share" = "Als PDF teilen · %d Seiten";
 "emergency.unlock" = "Mit „Voll“ freischalten";
-"emergency.voll" = "VOLL";
+"emergency.voll" = "Vollversion";
 "emergency.note" = "Das PDF entsteht erst beim Teilen. Die Dokumente bleiben bis dahin auf diesem iPhone. Sie wählen, wohin Sie das PDF senden.";
 "emergency.pdf.asof" = "Stand %@";
 "emergency.pdf.toc" = "Inhalt";
@@ -232,3 +232,8 @@
 "emergency.pickFirst" = "Mappen auswählen";
 "me.freeUsed" = "von %d kostenlosen Papieren";
 "me.view" = "Ansehen";
+
+/* Fristen abhaken */
+"deadline.markDone" = "Erledigt";
+"deadlines.done" = "Erledigt (%d)";
+"deadline.undoDone" = "Zurückholen";

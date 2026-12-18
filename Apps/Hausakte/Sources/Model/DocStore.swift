@@ -50,8 +50,23 @@ final class DocStore {
     /// Alle Fristen, die noch kommen (ab heute), nach Datum.
     func upcoming(from now: Date = .now, calendar: Calendar = .current) -> [Doc] {
         let today = calendar.startOfDay(for: now)
-        return index.docs.filter { ($0.deadline?.date ?? .distantPast) >= today }
+        return index.docs.filter { ($0.deadline?.date ?? .distantPast) >= today && $0.deadline?.isDone != true }
             .sorted { ($0.deadline?.date ?? .distantFuture) < ($1.deadline?.date ?? .distantFuture) }
+    }
+
+    /// Abgehakte Fristen, zuletzt erledigte zuerst.
+    var doneDeadlines: [Doc] {
+        index.docs.filter { $0.deadline?.isDone == true }
+            .sorted { ($0.deadline?.doneAt ?? .distantPast) > ($1.deadline?.doneAt ?? .distantPast) }
+    }
+
+    /// Frist abhaken oder zurückholen. Erinnerungen werden danach neu geplant (Aufrufer).
+    func setDone(_ doc: Doc, _ done: Bool, now: Date = .now) {
+        guard var d = doc.deadline else { return }
+        d.doneAt = done ? now : nil
+        var doc = doc
+        doc.deadline = d
+        update(doc)
     }
 
     /// Papiere, deren Frist nicht erkannt wurde und eingetragen werden sollte.

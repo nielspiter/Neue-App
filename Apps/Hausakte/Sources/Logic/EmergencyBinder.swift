@@ -130,11 +130,15 @@ enum EmergencyBinder {
 
     // MARK: Zeichnen
 
-    /// Projektstandard Design: Systemschrift. Die alten Schriftnamen bestimmen nur noch Größe und Stärke.
-    private static func font(_ name: String, _ size: CGFloat, fallback: UIFont.Weight = .regular) -> UIFont {
-        if name.hasPrefix("BigShoulders") { return .systemFont(ofSize: (size * 0.74).rounded(), weight: .semibold) }
-        if name.hasPrefix("JetBrainsMono") { return .monospacedDigitSystemFont(ofSize: size, weight: .medium) }
-        return .systemFont(ofSize: size, weight: fallback == .bold ? .semibold : fallback)
+    /// Projektstandard Design: nur Systemschrift.
+    private enum Face { case title, number, bold, regular }
+    private static func font(_ face: Face, _ size: CGFloat) -> UIFont {
+        switch face {
+        case .title: return .systemFont(ofSize: size, weight: .semibold)
+        case .number: return .monospacedDigitSystemFont(ofSize: size, weight: .medium)
+        case .bold: return .systemFont(ofSize: size, weight: .semibold)
+        case .regular: return .systemFont(ofSize: size, weight: .regular)
+        }
     }
 
     private static func renderTOC(title: String, date: Date, plan: Plan) -> Data {
@@ -143,7 +147,7 @@ enum EmergencyBinder {
         let margin: CGFloat = 56
         let ink = UIColor(red: 0.106, green: 0.118, blue: 0.141, alpha: 1)
         let sub = UIColor(red: 0.322, green: 0.349, blue: 0.4, alpha: 1)
-        let mark = UIColor(red: 0.878, green: 0.337, blue: 0.165, alpha: 1)
+        let mark = UIColor(red: 0.604, green: 0.231, blue: 0.851, alpha: 1) // Amethyst #9A3BD9
         return renderer.pdfData { ctx in
             var remaining = plan.entries[...]
             for pageIndex in 0..<plan.tocPages {
@@ -154,16 +158,16 @@ enum EmergencyBinder {
                     UIRectFill(CGRect(x: margin, y: y, width: 40, height: 6))
                     y += 18
                     let head = NSAttributedString(string: title, attributes: [
-                        .font: font("BigShouldersDisplay-ExtraBold", 34, fallback: .heavy), .foregroundColor: ink])
+                        .font: font(.title, 25), .foregroundColor: ink])
                     head.draw(in: CGRect(x: margin, y: y, width: a4.width - 2 * margin, height: 90))
                     y += head.boundingRect(with: CGSize(width: a4.width - 2 * margin, height: 200),
                                            options: [.usesLineFragmentOrigin], context: nil).height + 6
                     let asOf = NSAttributedString(string: T("emergency.pdf.asof", date.numeric), attributes: [
-                        .font: font("JetBrainsMono-Medium", 11), .foregroundColor: sub])
+                        .font: font(.number, 11), .foregroundColor: sub])
                     asOf.draw(at: CGPoint(x: margin, y: y))
                     y += 30
                     let tocHead = NSAttributedString(string: T("emergency.pdf.toc"), attributes: [
-                        .font: font("HankenGrotesk-Bold", 12, fallback: .bold), .foregroundColor: ink, .kern: 1.2])
+                        .font: font(.bold, 12), .foregroundColor: ink])
                     tocHead.draw(at: CGPoint(x: margin, y: y))
                     y += 18
                     ink.setFill()
@@ -175,10 +179,10 @@ enum EmergencyBinder {
                 remaining = remaining.dropFirst(capacity)
                 for entry in slice {
                     let indent: CGFloat = entry.isSection ? 0 : 18
-                    let f = entry.isSection ? font("HankenGrotesk-Bold", 13, fallback: .bold) : font("HankenGrotesk-Regular", 12)
+                    let f = entry.isSection ? font(.bold, 13) : font(.regular, 12)
                     let text = NSAttributedString(string: entry.title, attributes: [.font: f, .foregroundColor: ink])
                     let num = NSAttributedString(string: "\(entry.page)", attributes: [
-                        .font: font("JetBrainsMono-Medium", 12), .foregroundColor: ink])
+                        .font: font(.number, 12), .foregroundColor: ink])
                     let numWidth = num.size().width
                     text.draw(in: CGRect(x: margin + indent, y: y, width: a4.width - 2 * margin - indent - numWidth - 16, height: 18))
                     num.draw(at: CGPoint(x: a4.width - margin - numWidth, y: y))
@@ -198,11 +202,11 @@ enum EmergencyBinder {
             ctx.beginPage()
             var y = margin
             let head = NSAttributedString(string: T("emergency.pdf.contacts"), attributes: [
-                .font: font("BigShouldersDisplay-ExtraBold", 28, fallback: .heavy), .foregroundColor: ink])
+                .font: font(.title, 21), .foregroundColor: ink])
             head.draw(at: CGPoint(x: margin, y: y))
             y += 48
             for line in contacts.prefix(24) {
-                let text = NSAttributedString(string: line, attributes: [.font: font("HankenGrotesk-Regular", 14), .foregroundColor: ink])
+                let text = NSAttributedString(string: line, attributes: [.font: font(.regular, 14), .foregroundColor: ink])
                 text.draw(in: CGRect(x: margin, y: y, width: a4.width - 2 * margin, height: 22))
                 ink.withAlphaComponent(0.3).setFill()
                 UIRectFill(CGRect(x: margin, y: y + 24, width: a4.width - 2 * margin, height: 0.5))

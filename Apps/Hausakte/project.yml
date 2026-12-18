@@ -40,7 +40,6 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
-        UIAppFonts: [HankenGrotesk-Regular.ttf, HankenGrotesk-SemiBold.ttf, HankenGrotesk-Bold.ttf, BigShouldersDisplay-ExtraBold.ttf, JetBrainsMono-Medium.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Die Kamera fotografiert Ihre Papiere ab. Die Bilder werden nur auf diesem iPhone gespeichert."
         NSFaceIDUsageDescription: "Mit Face ID sperren Sie Ihre Akte, damit niemand sonst Ihre Papiere sieht."

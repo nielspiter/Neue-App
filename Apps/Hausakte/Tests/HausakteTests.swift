@@ -219,6 +219,23 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(PDFDocument(data: noContacts)?.pageCount, 6)
     }
 
+    /// Abgehakte Fristen verschwinden aus „kommt noch“ und aus den Erinnerungen und lassen sich zurückholen.
+    func testDoneDeadline() throws {
+        let store = DocStore(root: root)
+        let pdf = PDFMaker.pdf(from: [sampleImage()])
+        let future = Calendar.current.date(byAdding: .year, value: 1, to: .now)!
+        let saved = try store.add(Doc(title: "Haftpflicht", kind: .liability, folder: .insurance, pageCount: 1, pageTexts: [""],
+                                      deadline: Deadline(kind: .cancelBy, date: future, certainty: .sure)), pdf: pdf)
+        XCTAssertEqual(store.upcoming().map(\.id), [saved.id])
+        store.setDone(saved, true)
+        XCTAssertTrue(store.upcoming().isEmpty)
+        XCTAssertEqual(store.doneDeadlines.map(\.id), [saved.id])
+        XCTAssertTrue(ReminderPlanner.plans(docs: store.docs).isEmpty)
+        XCTAssertEqual(DocStore(root: root).doneDeadlines.count, 1, "bleibt nach Neustart erledigt")
+        store.setDone(try XCTUnwrap(store.docs.first), false)
+        XCTAssertEqual(store.upcoming().count, 1)
+    }
+
     func testLongTableOfContentsGetsMorePages() {
         XCTAssertEqual(EmergencyBinder.tocPages(forLines: EmergencyBinder.firstPageLines), 1)
         XCTAssertEqual(EmergencyBinder.tocPages(forLines: EmergencyBinder.firstPageLines + 1), 2)

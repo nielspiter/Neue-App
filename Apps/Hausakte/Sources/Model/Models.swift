@@ -151,6 +151,10 @@ struct Deadline: Codable, Hashable, Sendable {
     var certainty: Certainty
     var leadDays: Int
     var remind: Bool
+    /// Wann der Nutzer die Frist als erledigt abgehakt hat (z. B. gekündigt, TÜV gemacht). `nil` = offen.
+    var doneAt: Date?
+
+    var isDone: Bool { doneAt != nil }
 
     init(kind: Kind, date: Date, quote: String? = nil, page: Int? = nil, line: Int? = nil,
          certainty: Certainty, leadDays: Int? = nil, remind: Bool = true) {

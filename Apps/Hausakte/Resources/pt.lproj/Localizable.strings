@@ -132,7 +132,7 @@
 "emergency.editContacts" = "Editar contactos (%d)";
 "emergency.share" = "Partilhar PDF · %d páginas";
 "emergency.unlock" = "Desbloquear com «Completo»";
-"emergency.voll" = "COMPLETO";
+"emergency.voll" = "Versão completa";
 "emergency.note" = "O PDF é criado no momento da partilha. Até lá, os documentos ficam neste iPhone. O destino do PDF é da sua escolha.";
 "emergency.pdf.asof" = "Atualizado a %@";
 "emergency.pdf.toc" = "Índice";
@@ -232,3 +232,8 @@
 "emergency.pickFirst" = "Escolher pastas";
 "me.freeUsed" = "de %d documentos gratuitos";
 "me.view" = "Ver";
+
+/* Fristen abhaken */
+"deadline.markDone" = "Marcar como tratado";
+"deadlines.done" = "Tratado (%d)";
+"deadline.undoDone" = "Repor";

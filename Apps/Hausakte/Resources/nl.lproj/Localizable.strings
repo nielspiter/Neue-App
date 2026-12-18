@@ -132,7 +132,7 @@
 "emergency.editContacts" = "Contacten wijzigen (%d)";
 "emergency.share" = "Delen als pdf · %d pagina's";
 "emergency.unlock" = "Ontgrendelen met ‘Volledig’";
-"emergency.voll" = "VOLLEDIG";
+"emergency.voll" = "Volledige versie";
 "emergency.note" = "De pdf wordt pas gemaakt bij het delen. Tot die tijd blijven de documenten op deze iPhone. U kiest waarheen u de pdf stuurt.";
 "emergency.pdf.asof" = "Stand %@";
 "emergency.pdf.toc" = "Inhoud";
@@ -232,3 +232,8 @@
 "emergency.pickFirst" = "Mappen kiezen";
 "me.freeUsed" = "van %d gratis documenten";
 "me.view" = "Bekijken";
+
+/* Fristen abhaken */
+"deadline.markDone" = "Afgehandeld";
+"deadlines.done" = "Afgehandeld (%d)";
+"deadline.undoDone" = "Terugzetten";

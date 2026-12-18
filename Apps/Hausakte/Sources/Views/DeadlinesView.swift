@@ -10,6 +10,7 @@ struct DeadlinesView: View {
     @State private var promise: Reminders.Promise = .sure
     @State private var kindFilter: Deadline.Kind?
     @State private var editing: Doc?
+    @State private var showDone = false
 
     var body: some View {
         let upcoming = store.upcoming()
@@ -74,6 +75,15 @@ struct DeadlinesView: View {
                             }
                             Button { nav.openDoc = doc } label: { entry(doc, last: i == shown.count - 1) }
                                 .buttonStyle(.plain)
+                                .contextMenu {
+                                    Button { markDone(doc) } label: {
+                                        Label(T("deadline.markDone"), systemImage: "checkmark.circle")
+                                    }
+                                    Button { editing = doc } label: {
+                                        Label(T("doc.editDeadline"), systemImage: "calendar")
+                                    }
+                                }
+                                .accessibilityAction(named: T("deadline.markDone")) { markDone(doc) }
                         }
                     }
                     .padding(.horizontal, 20).padding(.top, 10)
@@ -109,6 +119,46 @@ struct DeadlinesView: View {
                     }
                     .surfaceBox()
                     .padding(.horizontal, 20).padding(.top, 10)
+                }
+
+                let done = store.doneDeadlines
+                if !done.isEmpty {
+                    Button { withAnimation(.easeOut(duration: 0.2)) { showDone.toggle() } } label: {
+                        HStack {
+                            Text(T("deadlines.done", done.count)).font(Typo.text(15, .semibold)).foregroundStyle(Palette.sub)
+                            Spacer()
+                            Image(systemName: showDone ? "chevron.up" : "chevron.down")
+                                .font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
+                        }
+                        .padding(.horizontal, 20).padding(.top, 24)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    if showDone {
+                        VStack(spacing: 0) {
+                            ForEach(Array(done.enumerated()), id: \.element.id) { i, doc in
+                                HStack(spacing: 10) {
+                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.tab)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(doc.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
+                                            .strikethrough(true, color: Palette.sub).lineLimit(1)
+                                        Text(capitalized(doc.deadline?.kind.label ?? "") + " · " + (doc.deadline?.date.numeric ?? ""))
+                                            .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                                    }
+                                    Spacer()
+                                    Button(T("deadline.undoDone")) { store.setDone(doc, false) }
+                                        .font(Typo.text(14, .semibold)).foregroundStyle(Palette.tab)
+                                        .buttonStyle(.plain)
+                                }
+                                .padding(.horizontal, 16).padding(.vertical, 12)
+                                .overlay(alignment: .top) {
+                                    if i > 0 { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 16) }
+                                }
+                            }
+                        }
+                        .surfaceBox()
+                        .padding(.horizontal, 20).padding(.top, 10)
+                    }
                 }
             }
             .padding(.bottom, 24)
@@ -161,10 +211,23 @@ struct DeadlinesView: View {
             }
             .lineLimit(1).minimumScaleFactor(0.7)
             .padding(.top, 6)
+            if d != nil {
+                Button { markDone(doc) } label: {
+                    Label(T("deadline.markDone"), systemImage: "checkmark.circle")
+                        .font(Typo.text(15, .semibold)).foregroundStyle(Palette.tab)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 4)
+            }
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .heroCard()
+    }
+
+    private func markDone(_ doc: Doc) {
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        withAnimation(.easeOut(duration: 0.25)) { store.setDone(doc, true) }
     }
 
     private func filterChip(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {

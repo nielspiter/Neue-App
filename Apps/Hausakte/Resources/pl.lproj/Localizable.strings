@@ -132,7 +132,7 @@
 "emergency.editContacts" = "Edytuj kontakty (%d)";
 "emergency.share" = "Udostępnij PDF · stron: %d";
 "emergency.unlock" = "Odblokuj w wersji „Pełna”";
-"emergency.voll" = "PEŁNA";
+"emergency.voll" = "Pełna wersja";
 "emergency.note" = "PDF powstaje dopiero przy udostępnianiu. Do tego czasu dokumenty pozostają na tym iPhonie. Miejsce wysłania pliku można wybrać samodzielnie.";
 "emergency.pdf.asof" = "Stan na %@";
 "emergency.pdf.toc" = "Spis treści";
@@ -232,3 +232,8 @@
 "emergency.pickFirst" = "Wybierz teczki";
 "me.freeUsed" = "z %d bezpłatnych dokumentów";
 "me.view" = "Zobacz";
+
+/* Fristen abhaken */
+"deadline.markDone" = "Oznacz jako załatwione";
+"deadlines.done" = "Załatwione (%d)";
+"deadline.undoDone" = "Przywróć";

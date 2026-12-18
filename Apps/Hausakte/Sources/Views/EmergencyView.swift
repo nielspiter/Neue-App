@@ -144,6 +144,7 @@ struct EmergencyView: View {
                 Spacer()
                 if locked {
                     TagChip(text: T("emergency.voll"), color: Palette.tab, fill: Palette.card)
+                        .lineLimit(1).fixedSize()
                 }
             }
             .padding(.horizontal, 16).padding(.vertical, 12)

@@ -132,7 +132,7 @@
 "emergency.editContacts" = "Edit contacts (%d)";
 "emergency.share" = "Share as PDF · %d pages";
 "emergency.unlock" = "Unlock with “Full”";
-"emergency.voll" = "FULL";
+"emergency.voll" = "Full version";
 "emergency.note" = "The PDF is created when you share it. Until then, the documents stay on this iPhone. You choose where to send the PDF.";
 "emergency.pdf.asof" = "As of %@";
 "emergency.pdf.toc" = "Contents";
@@ -232,3 +232,8 @@
 "emergency.pickFirst" = "Choose folders";
 "me.freeUsed" = "of %d free documents";
 "me.view" = "View";
+
+/* Fristen abhaken */
+"deadline.markDone" = "Mark as done";
+"deadlines.done" = "Done (%d)";
+"deadline.undoDone" = "Restore";

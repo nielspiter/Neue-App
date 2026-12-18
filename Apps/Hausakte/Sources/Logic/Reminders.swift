@@ -19,7 +19,7 @@ enum ReminderPlanner {
     /// Welche Erinnerungen gelten (ohne Seiteneffekte, testbar).
     static func plans(docs: [Doc], now: Date = .now, calendar: Calendar = .current) -> [Plan] {
         docs.compactMap { doc -> Plan? in
-            guard let d = doc.deadline, d.remind else { return nil }
+            guard let d = doc.deadline, d.remind, !d.isDone else { return nil }
             let at = d.reminderDate(calendar: calendar)
             guard at > now else { return nil }
             return Plan(id: prefix + doc.id.uuidString, date: at, title: doc.title,
