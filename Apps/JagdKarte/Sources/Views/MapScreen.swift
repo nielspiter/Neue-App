@@ -53,7 +53,7 @@ struct MapScreen: View {
     /// Gesetzt: nächster Tipp auf die Karte setzt diese Einrichtung an die neue Stelle.
     @State private var moving: Facility?
 
-    private var kind: MapKind { MapKind(rawValue: kindRaw) ?? .hybrid }
+    private var kind: MapKind { MapKind(rawValue: kindRaw) ?? .standard }
     private var selected: Facility? { facilities.first { $0.id == selectedID } }
     private var currentRevier: Revier? { reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first }
     private var seatsGood: Int { facilities.filter { $0.kind.isSeat && $0.fit(wind.direction) == .good }.count }
@@ -67,7 +67,7 @@ struct MapScreen: View {
                         if r.boundary.count >= 3 {
                             MapPolygon(coordinates: r.boundary.map(\.clCoordinate))
                                 .foregroundStyle(AppRecipe.signal.opacity(0.08))
-                                .stroke(AppRecipe.signal, style: StrokeStyle(lineWidth: 3, dash: [9, 6]))
+                                .stroke(kind == .standard ? AppRecipe.ink : AppRecipe.signal, style: StrokeStyle(lineWidth: 3, dash: [9, 6]))  // helle Karte: Tinte statt Gelb (v8)
                         }
                     }
                     if drawing, draft.count >= 2 {
@@ -86,7 +86,7 @@ struct MapScreen: View {
                         ForEach([100.0, 200.0, 300.0], id: \.self) { r in
                             MapCircle(center: s.coord.clCoordinate, radius: r)
                                 .foregroundStyle(.clear)
-                                .stroke(.white.opacity(0.85), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                                .stroke(kind == .standard ? AppRecipe.ink.opacity(0.55) : .white.opacity(0.85), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
                         }
                     }
                     if showHarvests {

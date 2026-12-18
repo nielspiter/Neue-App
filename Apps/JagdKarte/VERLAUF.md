@@ -61,3 +61,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 17.12.2026 ~17:00 · Konto 1 (Besitzer) · Plan Runde 5 Nr. 4 · Ansitz: „heute“ nur noch in der Tagwahl (Titel „Ansitz“, „Bester Sitz“, „Weitere Sitze“), 8 Sprachen.
 - 17.12.2026 ~18:00 · Konto 1 (Besitzer) · Plan Runde 5 Nr. 1 (Rest) · Karte: Sitz-Namen frei mit hellem Schein statt grauer Schildchen. Runde 5 damit umgesetzt (nicht kompiliert).
 - 18.12.2026 ~01:30 · Konto 1 (Besitzer) · Prüflauf 50185477510 grün (Runden 4 und 5).
+- 18.12.2026 ~02:30 · Konto 1 (Besitzer) · v8-Nachbau; danach: Reviergrenze und Ringe auf heller Karte in Tinte statt Gelb/Weiß, Kartenart-Rückfall Standard, Plus-Untertitel darf schrumpfen.

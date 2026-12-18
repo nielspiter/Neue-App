@@ -135,7 +135,7 @@ struct EntryMenu: View {
                                 .background(kind == .harvest ? AnyShapeStyle(AppRecipe.signal) : AnyShapeStyle(Color(uiColor: .tertiarySystemFill)), in: Circle())
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(kind.title).jkRole(.bodyStrong).foregroundStyle(.primary)
-                                Text(kind.detail).jkRole(.note).foregroundStyle(.secondary).lineLimit(1)
+                                Text(kind.detail).jkRole(.note).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.85)
                             }
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right").foregroundStyle(.tertiary).accessibilityHidden(true)
