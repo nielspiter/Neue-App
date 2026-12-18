@@ -1,6 +1,6 @@
 {
- "stand": "Calendula: Prüflauf 8 grün mit allen Blindtest-Korrekturen, Bildschirmfotos v5 im Repo. TestFlight wartet auf App-Eintrag bei Apple.",
- "stand_datum": "2026-12-17",
+ "stand": "Calendula: CI grün, Begründung je Bildschirm und Vorstellung fertig; fruchtbare Tage jetzt Himmelblau (Abstand zu Flo). TestFlight wartet auf den Apple-Eintrag (Sammelliste für Niels).",
+ "stand_datum": "2026-12-18",
  "ampel": "gruen",
  "fortschritt": 70,
  "naechstes": "v3.1 + Name/Symbol einbauen, Prüflauf, dann TestFlight (sobald App-Eintrag da ist).",
@@ -615,15 +615,47 @@
    "repo_pfad": "Apps/Zyklus/entwuerfe/app-fotos-v5",
    "zweig": "claude/zyklus-leitbild",
    "beschreibung": "Echte Simulator-Fotos nach Blindtest-Korrekturen."
+  },
+  {
+   "titel": "Begründung je Bildschirm",
+   "art": "Bericht",
+   "version": "1",
+   "datum": "2026-12-18",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/BEGRUENDUNG.md",
+   "repo_pfad": "Apps/Zyklus/BEGRUENDUNG.md",
+   "zweig": "claude/zyklus-leitbild",
+   "beschreibung": "Begründung je Bildschirm (Entscheidungsweg Punkte 9–11)."
+  },
+  {
+   "titel": "Vorstellung der App",
+   "art": "Bericht",
+   "version": "1",
+   "datum": "2026-12-18",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/VORSTELLUNG.md",
+   "repo_pfad": "Apps/Zyklus/VORSTELLUNG.md",
+   "zweig": "claude/zyklus-leitbild",
+   "beschreibung": "Vorstellung der App (Entscheidungsweg Punkte 9–11)."
   }
  ],
  "links": [
   {
    "titel": "Entwurfsseite",
    "url": "https://claude.ai/artifact/M9YGakzTddWWj4ZoempDmc"
+  },
+  {
+   "titel": "Begründung",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/BEGRUENDUNG.md"
+  },
+  {
+   "titel": "Vorstellung",
+   "url": "https://github.com/nielspiter/Neue-App/blob/claude/zyklus-leitbild/Apps/Zyklus/VORSTELLUNG.md"
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-18",
+   "text": "BEGRUENDUNG.md und VORSTELLUNG.md; Himmelblau statt Türkis; TestFlight-Versuch gestartet."
+  },
   {
    "datum": "2026-12-17",
    "text": "Übersetzungen gegengelesen (63 Korrekturen); Aufgabe App-Eintrag bei Apple für den Inhaber angelegt."
@@ -705,7 +737,7 @@
    "text": "Leitbild Flo und Soll fertig, 10 Videos bestellt."
   }
  ],
- "aktualisiert": "2026-12-17T07:30:00Z",
+ "aktualisiert": "2026-12-18T09:35:00Z",
  "von": "1 App-Programmierung › Zyklus & Baby (Konto 1)",
  "besitzer": "Konto 1",
  "zustaendig": "Konto 1"
