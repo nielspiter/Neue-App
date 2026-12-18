@@ -48,7 +48,7 @@
 "paywall.b.signs" = "Alle Schilder und Erklärungen";
 "paywall.free" = "Gratis bleibt: 15 Fragen und 1 Übungsprüfung am Tag, alle Schilder.";
 "paywall.headline" = "Bis zur Prüfung – einmal zahlen";
-"paywall.sub" = "Kein Abo. Gilt, bis du bestanden hast.";
+"paywall.sub" = "Kein Abo. Gilt, bis du bestanden hast – auch wenn sich dein Termin verschiebt.";
 "plan.go" = "Erste Etappe ansehen";
 "plan.kicker" = "Dein Plan";
 "plan.noDate" = "Ohne Termin planen wir mit 4 Wochen. Den Termin kannst du unter „Ich“ eintragen.";

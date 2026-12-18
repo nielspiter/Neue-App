@@ -48,7 +48,7 @@
 "paywall.b.signs" = "Wszystkie znaki i wyjaśnienia";
 "paywall.free" = "Za darmo: 15 pytań i 1 egzamin próbny dziennie, wszystkie znaki.";
 "paywall.headline" = "Do egzaminu – płacisz raz";
-"paywall.sub" = "Bez subskrypcji. Do zdania.";
+"paywall.sub" = "Bez subskrypcji. Do zdania, nawet jeśli termin się zmieni.";
 "plan.go" = "Zobacz pierwszy etap";
 "plan.kicker" = "Twój plan";
 "plan.noDate" = "Bez terminu planujemy 4 tygodnie. Dodaj go w „Ja”.";
