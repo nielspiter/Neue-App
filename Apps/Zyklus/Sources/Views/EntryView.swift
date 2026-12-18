@@ -61,12 +61,14 @@ struct EntryDraft: Equatable {
     }
 }
 
-/// Eintragen (Entwürfe v3, Eintragen-a, Blindtest 15.12.2026 und v6 18.12.): eine Datumszeile (antippen = Tag wählen),
-/// je Frage ein Gruppen-Symbol in der Farbe der Gruppe (ohne getönten Kreis) und runde Auswahlfelder (44 pt, gewählt voll
-/// gefüllt), „keine Blutung“/„nichts davon“ jeweils am Ende. Kinderwunsch mit Temperatur und LH-Test in einer eigenen
-/// hellen Karte. Übliche Leiste: „Abbrechen“ links, „Speichern (n)“ rechts in Orange (vorher eine einzelne Pille links und
-/// ein grauer, kaum lesbarer Knopf unten). „Abbrechen“ fragt bei Änderungen, ob sie verworfen werden sollen. Nichts
-/// gewählt heißt „nicht erfasst“, „keine“/„nichts davon“ heißt bewusst nein (Hinweis nur für VoiceOver).
+/// Eintragen (Entwürfe v3, Eintragen-a, Blindtest 15.12.2026, v6 18.12. und v10 18./19.12.): eine Datumszeile (antippen =
+/// Tag wählen), Blutung als Tropfen-Stufen (1–4 Tropfen in einer Reihe, „keine Blutung“ getrennt darunter), je weitere
+/// Frage ein Gruppen-Symbol und runde Auswahlfelder (44 pt, gewählt getönt in Ringelblumen-Orange bzw. Himmelblau),
+/// „nichts davon“ jeweils am Ende. Kinderwunsch mit Temperatur und LH-Test in einer eigenen hellen Karte. Eigene Kopfleiste
+/// statt der System-Leiste (Blindtest v10: dort war „Speichern“ hellgrau und rechts enger am Rand als „Abbrechen“ links):
+/// „Abbrechen“ links und „Speichern“ rechts als gleich große Pillen mit 20 pt Rand wie der Inhalt; ohne Angaben
+/// „Speichern“ in Nebentext-Grau auf Weiß (4,8:1). „Abbrechen“ fragt bei Änderungen, ob sie verworfen werden sollen.
+/// Nichts gewählt heißt „nicht erfasst“, „keine“/„nichts davon“ heißt bewusst nein (Hinweis nur für VoiceOver).
 struct EntryView: View {
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
@@ -128,14 +130,9 @@ struct EntryView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, PremiumMetrics.section)
             }
+            .safeAreaInset(edge: .top, spacing: 0) { topBar }
             .background(Palette.surface.ignoresSafeArea())
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { cancelTapped() }.tint(Palette.ink)
-                }
-                ToolbarItem(placement: .confirmationAction) { saveButton }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $pickDay) { dayPicker }
             .confirmationDialog(T("entry.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
                 Button(T("entry.discard"), role: .destructive) { discard() }
@@ -147,6 +144,33 @@ struct EntryView: View {
             let d = CycleMath.day(day)
             loadIfNeeded(for: d, force: draft.day != d && draft.count == 0)
         }
+    }
+
+    // MARK: Kopfleiste
+
+    /// „Abbrechen“ links, „Speichern“ rechts: gleich hohe Pillen, gleicher Rand links und rechts (20 pt wie der Inhalt).
+    private var topBar: some View {
+        HStack(spacing: 12) {
+            Button { cancelTapped() } label: {
+                Text(T("common.cancel"))
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 40)
+                    .background(Palette.surface, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Palette.line, lineWidth: 1))
+                    .frame(minHeight: 44)
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            Spacer(minLength: 8)
+            saveButton
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+        .padding(.bottom, 4)
+        .background(Palette.surface)
     }
 
     // MARK: Kopf: eine Datumszeile
@@ -223,20 +247,79 @@ struct EntryView: View {
         }
     }
 
+    /// Blutungsstärke als Stufen: Schmierblutung 1 Tropfen bis stark 4 Tropfen, in einer Reihe, Wort darunter
+    /// (Blindtest v10: vorher fünf gleiche Text-Felder). Passt die Reihe nicht (lange Wörter, große Schrift), stehen die
+    /// Stufen als Felder mit Tropfen nebeneinander und brechen um. „keine Blutung“ steht getrennt darunter.
     private var flowRow: some View {
         section(T("group.flow"), systemImage: "drop") {
-            FlowRows(spacing: 10) {
-                ForEach(Flow.allCases) { f in
-                    ChoiceChip(title: f.title, isOn: draft.flow == f, tone: .marigold) {
-                        draft.toggle(f)
-                        Haptics.tick()
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(Array(Flow.allCases.enumerated()), id: \.element) { index, f in
+                        if index > 0 { Spacer(minLength: 6) }
+                        flowLevel(f, stacked: true)
                     }
                 }
-                noBox(.flow, title: T("entry.no.flow"), tone: .marigold)
+                FlowRows(spacing: 10) {
+                    ForEach(Flow.allCases) { f in flowLevel(f, stacked: false) }
+                }
             }
+            noBox(.flow, title: T("entry.no.flow"), tone: .marigold)
         }
         .accessibilityValue(answerText(draft.answer(.flow)))
         .accessibilityHint(T("entry.tristate.hint"))
+    }
+
+    /// Eine Stufe: Tropfen (Anzahl = Stärke) und Wort, gewählt getönt mit orangem Rand.
+    private func flowLevel(_ f: Flow, stacked: Bool) -> some View {
+        let isOn = draft.flow == f
+        let drops = HStack(spacing: 1) {
+            ForEach(0..<f.level, id: \.self) { _ in
+                Image(systemName: "drop.fill")
+                    .font(.system(size: 13, weight: .regular))
+            }
+        }
+        .foregroundStyle(Palette.marigold)
+        .accessibilityHidden(true)
+        // In der Reihe etwas kleinere Schrift (Beschriftung statt Fließtext), damit „Schmierblutung“ und drei kurze Wörter
+        // auf 353 pt passen (ca. 330 pt); sonst greift die umbrechende Darstellung.
+        let font: Font = stacked
+            ? (isOn ? Font.system(.subheadline, design: .default, weight: .semibold) : Typo.label)
+            : (isOn ? Typo.bodyStrong : Typo.body)
+        let title = Text(f.title)
+            .font(font)
+            .foregroundStyle(isOn ? Palette.marigoldText : Palette.ink)
+            .lineLimit(1)
+            .fixedSize()
+        return Button {
+            draft.toggle(f)
+            Haptics.tick()
+        } label: {
+            Group {
+                if stacked {
+                    VStack(spacing: 6) {
+                        drops.frame(height: 18)
+                        title
+                    }
+                    .padding(.vertical, 10)
+                } else {
+                    HStack(spacing: 8) {
+                        drops
+                        title
+                    }
+                    .padding(.vertical, 8)
+                }
+            }
+            .padding(.horizontal, stacked ? 10 : 14)
+            .frame(minWidth: 44, minHeight: 46)
+            .background(isOn ? Palette.marigoldTint : Palette.surface,
+                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(isOn ? Palette.marigold : Palette.line, lineWidth: isOn ? 1.5 : 1))
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(f.title)
+        .accessibilityAddTraits(isOn ? [.isSelected] : [])
     }
 
     private func groupRow(_ g: SymptomGroup) -> some View {
@@ -332,31 +415,28 @@ struct EntryView: View {
         }
     }
 
-    /// „Speichern“ oben rechts: mit Angaben als orange gefüllter Knopf mit Zahl („Speichern (2)“), ohne Angaben in
-    /// Nebentext-Grau (4,5:1, lesbar). Blindtest v7: das System-Grau der deaktivierten Leiste war kaum zu sehen; deshalb
-    /// bleibt der Knopf bedienbar und tut ohne Angaben nichts (VoiceOver-Hinweis: erst etwas auswählen).
-    @ViewBuilder private var saveButton: some View {
-        if draft.count > 0 {
-            Button(action: save) {
-                Text(T("entry.save.count", draft.count))
-                    .font(Typo.bodyStrong)
-                    .foregroundStyle(Palette.onAction)
-                    .lineLimit(1)
-            }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .tint(Palette.action)
-            .disabled(saving)
-        } else {
-            Button {} label: {
-                Text(T("entry.save"))
-                    .font(Typo.bodyStrong)
-                    .foregroundStyle(Palette.mute)
-                    .lineLimit(1)
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(T("entry.save.empty"))
+    /// „Speichern“ oben rechts: mit Angaben orange gefüllt mit Zahl („Speichern (2)“, weiß auf Orange 5,1:1), ohne Angaben
+    /// weiß mit feinem Rand und Nebentext-Grau (4,8:1 auf Weiß, dunkel 6,2:1). Bleibt bedienbar und tut ohne Angaben nichts
+    /// (VoiceOver-Hinweis: erst etwas auswählen), weil das System-Grau deaktivierter Knöpfe kaum lesbar ist (Blindtest v7, v10).
+    private var saveButton: some View {
+        let active = draft.count > 0
+        return Button {
+            if active { save() }
+        } label: {
+            Text(active ? T("entry.save.count", draft.count) : T("entry.save"))
+                .font(Typo.bodyStrong)
+                .foregroundStyle(active ? Palette.onAction : Palette.mute)
+                .lineLimit(1)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 40)
+                .background(active ? Palette.action : Palette.surface, in: Capsule())
+                .overlay(Capsule().strokeBorder(active ? Color.clear : Palette.line, lineWidth: 1))
+                .frame(minHeight: 44)
+                .contentShape(Capsule())
         }
+        .buttonStyle(.plain)
+        .disabled(saving)
+        .accessibilityHint(active ? "" : T("entry.save.empty"))
     }
 
     private var dayPicker: some View {

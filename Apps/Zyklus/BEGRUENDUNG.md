@@ -46,6 +46,10 @@ blind geprüft**. Die Prüfung nach Abschnitt 4 des Standards ist damit **noch n
 ### A2 Logo / App-Symbol: das Zykluslineal
 ![App-Symbol](marke/calendula-icon.png)
 
+- **Geändert 19.12. (Blindtest v10):** Das Symbol ist jetzt die Ringelblume (14 ovale Blätter in Orange um eine
+  tiefbraune Mitte). Begründung unten im Abschnitt „Korrekturen nach Blindtest v10“. Der folgende Text beschreibt die
+  frühere Wahl.
+
 - **Gewählt:** Eine weiße Fläche mit einer hellgrauen Leiste. Die Periode ist als Korallenfeld am Anfang gezeichnet, „heute“ als dunkler
   Strich. Das Bild ist dasselbe wie `Resources/…/AppIcon.appiconset/icon.png` und wird von `icon_motif.py` erzeugt.
 - **Warum:**
@@ -107,6 +111,8 @@ blind geprüft**. Die Prüfung nach Abschnitt 4 des Standards ist damit **noch n
   - Eine fertige zweite Palette als Schalter gibt es **nicht**.
 
 ### A4 Menüleiste
+- **Geändert 19.12. (Blindtest v10):** jetzt `classic` ohne Mittelknopf; Eintragen über einen Knopf auf Heute und im
+  Kalender. Begründung unten im Abschnitt „Korrekturen nach Blindtest v10“.
 - **Geändert 18.12. (Blindtest v9):** jetzt `quiet` (ruhige Leiste, Eintragen als flache Taste in der Mitte). Begründung
   unten im Abschnitt „Korrekturen nach Blindtest v9“. Der folgende Text beschreibt die frühere Wahl.
 - **Gewählt:** Eine schwebende Pille mit Heute · Kalender · Verlauf · Ich und rechts daneben ein runder schwarzer „+“-Knopf zum Eintragen.
@@ -546,7 +552,86 @@ Quelle: `entwuerfe/app-fotos-v9/blindtest.md`. Noch nicht neu fotografiert.
   - Beschriftung des Begrüßungsbilds („Periode“, „fruchtbar“, „heute“).
 - **App-Symbol:** `icon_motif.py` zeigt die Periode jetzt in Ringelblumen-Orange #E8731C (neu erzeugt).
 - **Offen in der App:** Die Blutungsstärke als Tropfen 1–3 im Eintragen-Blatt
-  ist noch nicht umgesetzt.
+  ist noch nicht umgesetzt. (Erledigt 19.12., siehe v10.)
+
+### Korrekturen nach Blindtest v10 (18./19.12.)
+
+Quelle: `entwuerfe/app-fotos-v10/blindtest.md`. Noch nicht neu fotografiert, Swift nur in der CI übersetzt.
+
+- **Eigenes Markenzeichen: die Ringelblume.**
+  - **Gewählt:** Eine flache Blüte aus 14 ovalen Blättern (von 24 % bis 100 % des Radius, 27 % breit) in Ringelblumen-Orange
+    #E8731C um eine tiefbraune Mitte (#7A3608, dunkel #8E4410, neue Farbe `Palette.bloomCore`), ohne Verlauf. Dieselben
+    Maße an drei Stellen: `CalendulaPetals`/`CalendulaMark` (Leicht.swift), `icon_motif.py` (App-Symbol), `bild/begruessung.py`.
+    Eingesetzt: App-Symbol (neu erzeugt, auch `marke/calendula-icon*.png`), Begrüßungsbild (Blüte in der Mitte des Bogens,
+    hell und dunkel neu erzeugt), Heute (30 pt rechts neben dem Titel, sonst nirgends, damit es ruhig bleibt).
+    Das App-Symbol bleibt bei 60 px als Blüte erkennbar (geprüft am verkleinerten PNG).
+  - **Warum:** Laut Blindtest kam der Name nirgends im Bild vor; außer Orange gab es kein Wiedererkennungszeichen, und
+    Orange nutzen schon GainPlate und Ketoblick. Das alte Symbol (Zykluslineal) hatte keinen Bezug zum Namen.
+  - **Alternativen:** Blütenblätter als Zyklus-Phasen (je Phase eine Farbe): schöner gedacht, aber bei 60 px unlesbar und
+    wieder nah an Clue (farbiger Ring). Blüte in der Mitte des Heute-Bogens statt der Zahl: die Zahl „24“ ist die wichtigste
+    Angabe, daher nur im Begrüßungsbild (dort gibt es keine Zahl). Schmale Kapsel-Blätter (erster Versuch) wirkten wie
+    eine Sonne bzw. ein Zahnrad, deshalb oval.
+  - **Bezahlseite:** `PaywallContent.symbol` nimmt im Kern nur ein SF-Symbol, kein Bild. Jetzt `camera.macro` (die Blüte
+    der SF Symbols) statt des Dokument-Symbols. **Offen (Kern):** eigenes Bild (Asset) auf der Bezahlseite, dann die
+    Ringelblume.
+- **Menüleiste: `classic` ohne Mittelknopf statt `quiet`.**
+  - **Prüfung im Kern (nur gelesen, `TabShell.swift`):** `quiet` zeigt die Mitteltaste immer; Form (Rechteck mit festem
+    Radius), Größe (56 × 48 pt) und Farbe (Akzent) sind fest, wählbar ist nur das Zeichen (`scanSymbol`). `hidesScanButtonOn`
+    wirkt nur bei `floating` und `classic`. Ein `quiet` ohne Mittelknopf geht also nur mit Kern-Änderung.
+  - **Gewählt:** `classic` mit `hidesScanButtonOn` = alle vier Reiter: eine ruhige Leiste über die ganze Breite mit vier
+    beschrifteten Reitern, Strich über dem aktiven Reiter, kein Knopf darüber. Eintragen geht über genau einen Weg je Seite:
+    der orange Knopf „Eintragen“ unter dem Bogen auf Heute und unter dem Raster im Kalender (für den gewählten Tag,
+    „Eintragen · 17. Dez.“ bzw. „Bearbeiten · 17. Dez.“; bei einem Tag in der Zukunft für heute). Beides ein Tipp. Die
+    bisherigen Wege (Zeile „Heute“ in „Letzte Einträge“, Textzeile unten in der Tageskarte) sind weg.
+  - **Abstand:** classic · counter · tiles · mittig · planThenMain · calm · calm · none · cards · filled · capsule, solid ·
+    grouped · default, semibold hat zu jeder Zeile in `docs/VARIANTEN.md` (cznay1) mindestens 7 von 15 Unterschiede
+    (knappste: Menüwahl, Rasenrat, Hausakte je 7; per Skript geprüft). SOLL.md Nr. 11 und APP.md nachgeführt.
+  - **Alternativen:** `quiet` mit anderem Zeichen (z. B. Tropfen): Form, Farbe und Platz blieben gleich wie bei GainPlate,
+    der Blindtest-Befund bliebe. `dock`: runder großer Mittelknopf, häufigste Leiste (11 Apps). `floating`: glich Leichtraum.
+    `classic` mit sichtbarem Knopf: beschrifteter Knopf über der Leiste wie bei Rotstift.
+  - **Risiko:** Auf Verlauf und Ich gibt es keinen Eintragen-Knopf mehr (dort trägt man selten ein). Wenn der nächste
+    Test zeigt, dass das fehlt: `hidesScanButtonOn` auf Heute und Kalender beschränken, dann erscheint dort der Knopf.
+  - **Offen:** Zeile in `docs/VARIANTEN.md` eintragen bzw. ändern (an den Strang „Apps zum Branchenführer optimieren“ melden).
+- **Eintragen gestaltet statt aufgelistet.**
+  - Blutungsstärke als Stufen in einer Reihe: Schmierblutung 1 Tropfen, leicht 2, mittel 3, stark 4 (`Flow.level`),
+    das Wort darunter. „keine Blutung“ steht getrennt darunter. Passt die Reihe nicht (lange Wörter in anderen Sprachen,
+    große Schrift), stehen die Stufen als Felder mit Tropfen nebeneinander und brechen um (`ViewThatFits`, ohne
+    Verkleinern der Schrift).
+  - Gewählte Felder überall getönt statt voll gefüllt: helle Orange-Tönung, oranger Rand 1,5 pt, Schrift dunkles Orange
+    (5,3 : 1); Ausfluss und Kinderwunsch in Himmelblau-Tönung (5,5 : 1). Unterscheidet Auswahl von Aktionsknöpfen.
+  - Eigene Kopfleiste statt der System-Leiste: „Abbrechen“ links und „Speichern“ rechts als gleich hohe Pillen, beide
+    20 pt vom Rand wie der Inhalt. „Speichern“ ohne Angaben: Nebentext-Grau auf Weiß 4,8 : 1 (dunkel 6,2 : 1), mit Angaben
+    orange gefüllt mit Zahl (5,1 : 1).
+  - **Alternative:** Symbole je Merkmal (Blitz, Mond …): mehr Arbeit, Gefahr von Emoji-Look; erst nach dem nächsten Test.
+- **Heute.**
+  - Eisprung-Raute an derselben Stelle wie im Begrüßungsbild: Das Bild rechnet jetzt mit denselben Anteilen wie `CycleArc`
+    und denselben Tagen wie das Beispiel (29 Tage, Periode 1–5, fruchtbar 11–17, Eisprung Tag 16 = Mitte bei 15,5/29,
+    heute 24/29). Vorher lag die Raute im Bild am rechten Ende eines kürzeren Blaus (Tag 11–16).
+  - „heute“ steht 6 pt hinter dem Strichende statt 3 pt.
+  - „Letzte Einträge“ zeigt offen nur Blutung, Stimmung und Körper & Schmerzen; Ausfluss, Sex & Lust, Kinderwunsch-Tests,
+    Pille, Schlaf, Verdauung, Temperatur, Notiz und „nein“-Angaben nur als Anzahl („+2 weitere“, nur Verborgenes: „3
+    Angaben“). Einzelheiten im Kalender. `EntrySummary`, Test `testEntrySummaryHidesIntimateDetails`.
+  - **Alternative:** Nur „3 Einträge“ ohne jedes Stichwort: noch diskreter, aber dann sagt die Karte nichts mehr.
+- **Kalender.**
+  - Legende: „Periode (eingetragen)“ nur, wenn im sichtbaren Monat im Raster eine eingetragene Periode liegt. Die
+    Zeitleiste der Tageskarte zählt nicht mehr mit (sie ist mit Datum am Anfang und „ca. 24. Dez.“ ohne Legende lesbar).
+  - Möglicher Beginn als Punktlinie statt blasser Streifen (zwei Streifen-Arten waren auf dem Handy kaum zu trennen), im
+    Raster und jetzt auch in der Zeitleiste der Tageskarte (`RulerModel.possible`, dieselben Tage wie
+    `NextPeriod.possibleEarly`: die Tage der Spanne vor dem erwarteten Tag, ab heute).
+  - Zeitleiste: „ca. 24. Dez.“ steht am Anfang des gestreiften Balkens statt rechtsbündig unter dessen Ende.
+  - **Alternative zur Spanne:** Den 25. (nach dem erwarteten Tag) zusätzlich als „möglicher Beginn“ markieren. Nicht
+    gewählt: Der 25. liegt schon in der erwarteten Periode (gestreift); zwei Zeichen auf einem Tag wären unruhig.
+- **Ich.** „Mein Ziel“ wie ein Segment: gewählt getönt mit orangem Rand und oranger Schrift, nicht voll gefüllt. Schalter
+  im Handlungs-Orange `Palette.action` wie die Knöpfe (vorher hellere Fläche `marigold`).
+- **Dunkelmodus.** Handlungs-Orange dunkel #DE6E2C statt #F28A2E: gleicher Farbton wie hell (22° statt 28°), weniger grell,
+  dunkle Schrift 6,0 : 1. Noch tiefer geht nicht: Der Kern hellt Akzente unter Leuchtdichte 0,26 im Dunkeln auf (#DE6E2C
+  liegt bei 0,27), und weiße Schrift bräuchte unter 0,18. Bogen-Spur dunkel #3A3C45 statt #2C2D34 (1,6 : 1 zur Karte statt
+  1,3 : 1), Kartenrand #2A2B33 statt #1F2026.
+- **Offen, nur im Kern lösbar:** eigenes Bild auf der Bezahlseite; `quiet` ohne Mittelknopf oder mit anderer Form;
+  Beschriftung des Begrüßungsbilds und Titel-Serife auf Kern-Seiten (wie v9); Bezahlseite: Erinnerungs-Satz abgeschnitten,
+  Links untereinander (wie v9).
+- **Nicht geändert (aus dem Blindtest, nicht beauftragt):** Kalenderkopf (Jahr grau, Knopf in zweiter Zeile), Verlauf
+  (Achse ab 20, „Sept.“), „Pille täglich“ ohne Untertitel, „Stimmungsschwankungen“ → „schwankend“.
 
 ---
 

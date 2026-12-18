@@ -138,6 +138,15 @@ enum Flow: String, CaseIterable, Identifiable, Sendable {
     var title: String { T("flow.\(rawValue)") }
     /// Schmierblutung zählt nicht als Periodentag.
     var countsAsPeriod: Bool { self != .spotting }
+    /// Stufe 1–4 = Anzahl der Tropfen im Eintragen-Blatt (Schmierblutung 1 bis stark 4).
+    var level: Int {
+        switch self {
+        case .spotting: return 1
+        case .light: return 2
+        case .medium: return 3
+        case .heavy: return 4
+        }
+    }
 }
 
 /// Gruppen im Eintragen-Blatt (Reihenfolge wie im Soll).

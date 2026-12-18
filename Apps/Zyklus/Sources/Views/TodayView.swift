@@ -5,8 +5,8 @@ import PhotoCore
 /// Startseite „Heute“ (Design v3.1, Blindtest 15.12.2026, v6 18.12.): Datum, Titel und Zyklustag, eine Karte mit dem
 /// Zyklus-Bogen (Tag 24 von ca. 29, Periode/fruchtbar/Eisprung direkt beschriftet) und darunter eine Zeile
 /// („Periode in 6 Tagen · ca. 24. Dez.“) plus knapp Spanne und Dauer. Worauf die Schätzung beruht, steht hinter „Wie berechnet?“. Eintragen
-/// geht über die Taste in der Mitte der Menüleiste und über die Zeile „Heute“ in „Letzte Einträge“ (kein zweiter großer
-/// Knopf). „Periode hat begonnen“ ist nur um den
+/// geht über genau einen Knopf „Eintragen“ unter dem Bogen (Blindtest v10: die Menüleiste hat keinen Mittelknopf mehr).
+/// Neben dem Titel steht klein die Ringelblume (Markenzeichen). „Periode hat begonnen“ ist nur um den
 /// erwarteten Beginn (±3 Tage) hervorgehoben, sonst eine ruhige Zeile. Alles geschätzt, nicht zur Verhütung.
 struct TodayView: View {
     @Environment(CoreServices.self) private var core
@@ -56,6 +56,7 @@ struct TodayView: View {
                         }
                     }
                     if startUndo != nil { undoRow }
+                    addButton
                     entriesBlock
                     notesBlock
                     if !settings.paused, !spans.isEmpty, !startEmphasized { quietPeriodRow }
@@ -80,10 +81,15 @@ struct TodayView: View {
 
     /// Datum und Titel. Der Zyklustag steht nur noch einmal, groß im Bogen mit „Zyklustag“ darüber (Blindtest v7: vorher
     /// zusätzlich als Abzeichen oben rechts, im Dunkeln mit knappem Kontrast).
+    /// Rechts neben dem Titel klein die Ringelblume (Blindtest v10: kein eigenes Bildelement, Name ohne Bild).
     private var header: some View {
-        titleBlock
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, PremiumMetrics.tight)
+        HStack(alignment: .bottom, spacing: 12) {
+            titleBlock
+                .frame(maxWidth: .infinity, alignment: .leading)
+            CalendulaMark(size: 30)
+                .padding(.bottom, 8)
+        }
+        .padding(.top, PremiumMetrics.tight)
     }
 
     private var titleBlock: some View {
@@ -253,8 +259,27 @@ struct TodayView: View {
         Achievements.evaluate(periods: Diary.periodSpans(Diary.all(context)), hasEntries: true, badges: badges)
     }
 
+    // MARK: Eintragen
+
+    /// Der eine Weg zum Eintragen auf Heute: oranger Pillenknopf (ein Tipp). Vor der ersten Periode ruhig, weil dort
+    /// „Erste Periode eintragen“ der Hauptknopf ist.
+    private var addButton: some View {
+        Button(action: onAdd) {
+            HStack(spacing: 8) {
+                Image(systemName: "plus")
+                    .font(.system(size: 16, weight: .semibold))
+                    .accessibilityHidden(true)
+                Text(T("entry.add"))
+            }
+        }
+        .buttonStyle(PillButtonStyle(kind: spans.isEmpty && !settings.paused ? .quiet : .marigold))
+    }
+
     // MARK: Letzte Einträge
 
+    /// Nur Anzeige (eintragen über `addButton`). Intimes steht nicht offen auf der Startseite (Blindtest v10: „Ausfluss: wie
+    /// Eiweiß · viel Lust“ sah jede, der man das Handy zeigt): offen nur Blutung, Stimmung und Körper, der Rest als Zahl
+    /// („+2 weitere“), Einzelheiten im Kalender.
     private var entriesBlock: some View {
         let todayLog = logs.first { $0.day == today }
         let earlier = Array(logs.filter { $0.day < today && !$0.isEmpty }.suffix(2).reversed())
@@ -262,18 +287,15 @@ struct TodayView: View {
             CardHeader(T("today.entries"))
                 .padding(.bottom, 10)
             Hairline()
-            Button(action: onAdd) {
-                if let text = summary(todayLog) {
-                    entryRow(T("tab.today"), text: text, muted: false, chevron: true)
-                } else {
-                    entryRow(T("today.entries.none"), text: "", muted: true, chevron: true)
-                }
+            if let text = summary(todayLog) {
+                entryRow(T("tab.today"), text: text, muted: false)
+            } else {
+                entryRow(T("today.entries.none"), text: "", muted: true)
             }
-            .buttonStyle(.plain)
             ForEach(earlier, id: \.day) { log in
                 Hairline()
                 entryRow(log.day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguageChoice.locale)),
-                         text: summary(log) ?? "", muted: true, chevron: false)
+                         text: summary(log) ?? "", muted: true)
             }
         }
     }
@@ -281,7 +303,7 @@ struct TodayView: View {
     /// Zeile „Heute“ mit den Stichworten darunter („Kopfschmerz · gereizt“) und Pfeil rechts. Immer zweizeilig (Datum
     /// oben, Stichworte darunter, beliebig viele Zeilen): Blindtest v9 – „Ausfluss: wie Eiweiß · viel Lust“ stand
     /// rechts bündig am Kartenrand und wäre bei großer Schrift abgeschnitten worden.
-    private func entryRow(_ label: String, text: String, muted: Bool, chevron: Bool) -> some View {
+    private func entryRow(_ label: String, text: String, muted: Bool) -> some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
@@ -297,7 +319,6 @@ struct TodayView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if chevron { Chevron() }
         }
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
@@ -305,15 +326,12 @@ struct TodayView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// „Krämpfe · gereizt · 36,61 °C“
+    /// „mittel · Krämpfe · gereizt · +2 weitere“ bzw. „3 Angaben“ (`EntrySummary`).
     private func summary(_ log: DayLog?) -> String? {
         guard let log, !log.isEmpty else { return nil }
-        var parts: [String] = []
-        if let f = log.flow { parts.append(f.title) } else if log.isPeriod { parts.append(T("legend.period")) }
-        parts += Symptom.allCases.filter(log.symptoms.contains).map(\.standaloneTitle)
-        if let t = log.temperature { parts.append(t.twoDecimals + " °C") }
-        if !log.note.isEmpty { parts.append(log.note) }
-        return parts.joined(separator: " · ")
+        let s = EntrySummary.make(flow: log.flow, isPeriod: log.isPeriod, symptoms: log.symptoms,
+                                  temperature: log.temperature, note: log.note, declined: log.declined.count)
+        return s.text
     }
 
     // MARK: Phase und Erinnerung (ohne eigene Karte: kein zusammengehöriger Bereich)

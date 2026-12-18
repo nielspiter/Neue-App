@@ -107,7 +107,8 @@ struct MeView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
             }
-            // Nebeneinander, gleich breit und gleich hoch: je eine Zeile ohne Haken (die Füllung zeigt die Wahl).
+            // Nebeneinander, gleich breit und gleich hoch: je eine Zeile ohne Haken. Gewählt wie ein Segment getönt mit orangem
+            // Rand und oranger Schrift, nicht voll gefüllt (Blindtest v10: sah aus wie zwei Aktionsknöpfe).
             HStack(spacing: 10) { goalChips }
         }
     }
@@ -199,7 +200,7 @@ struct MeView: View {
                         Text(T("me.showFertile")).font(Typo.body).foregroundStyle(Palette.ink)
                     }
                 }
-                .tint(Palette.marigold)
+                .tint(Palette.action)
                 .frame(minHeight: 48)
             }
         }
@@ -408,7 +409,7 @@ struct MeDivider: View {
     }
 }
 
-/// Schalter-Zeile mit feinem Symbol und orangem Schalter (mindestens 48 pt hoch).
+/// Schalter-Zeile mit feinem Symbol und Schalter im Handlungs-Orange wie die Knöpfe (Blindtest v10; mindestens 48 pt hoch).
 struct MeToggle: View {
     let title: String
     let systemImage: String
@@ -424,7 +425,7 @@ struct MeToggle: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .tint(Palette.marigold)
+        .tint(Palette.action)
         .frame(minHeight: 48)
     }
 }

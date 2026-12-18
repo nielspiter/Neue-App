@@ -309,29 +309,39 @@ struct LineButtonLabel: View {
 
 // MARK: Bedienelemente
 
-/// Farbton einer Gruppe im Eintragen-Blatt: gewählte Auswahlfelder voll gefüllt. Die Gruppen-Symbole sind dagegen alle
-/// gleich (Tinte, `LineIcon`, Blindtest v9). Nur zwei Töne für die Felder: Handlungs-Orange, Himmelblau für Fruchtbares.
+/// Farbton einer Gruppe im Eintragen-Blatt. Gewählte Auswahlfelder sind getönt (helle Fläche, farbiger Rand, farbige
+/// Schrift), nicht voll gefüllt: Blindtest v10 – voll gefülltes Orange sah aus wie ein Aktionsknopf („Mein Ziel“), und
+/// eine gewählte Auswahl soll sich vom Handlungs-Orange der Knöpfe unterscheiden. Die Gruppen-Symbole sind alle gleich
+/// (Tinte, `LineIcon`, Blindtest v9). Nur zwei Töne: Ringelblumen-Orange, Himmelblau für Fruchtbares.
 enum GroupTone {
     case marigold, teal, neutral
 
-    /// Fläche eines gewählten Auswahlfelds: Handlungs-Orange, nur Fruchtbares in Himmelblau.
-    var fill: Color {
+    /// Helle Fläche eines gewählten Felds.
+    var tint: Color {
         switch self {
-        case .marigold, .neutral: return Palette.action
+        case .marigold, .neutral: return Palette.marigoldTint
+        case .teal: return Palette.fertileTint
+        }
+    }
+
+    /// Schrift auf `tint` (hell 5,3:1 bzw. über 5:1, dunkel über 6:1, siehe `Palette`).
+    var text: Color {
+        switch self {
+        case .marigold, .neutral: return Palette.marigoldText
         case .teal: return Palette.fertileText
         }
     }
 
-    /// Schrift auf `fill`.
-    var onFill: Color {
+    /// Rand eines gewählten Felds.
+    var border: Color {
         switch self {
-        case .marigold, .neutral: return Palette.onAction
-        case .teal: return Palette.onFertile
+        case .marigold, .neutral: return Palette.marigold
+        case .teal: return Palette.fertile
         }
     }
 }
 
-/// Rundes Auswahlfeld (Kapsel, mindestens 44 pt hoch). Gewählt: voll gefüllt im Ton der Gruppe mit Haken.
+/// Rundes Auswahlfeld (Kapsel, mindestens 44 pt hoch). Gewählt: getönt im Ton der Gruppe mit Haken.
 /// `fills`: so breit wie möglich (zwei gleich breite Felder nebeneinander als Umschalter).
 /// `singleLine`: Umschalter mit genau einer Zeile und ohne Haken (beide Felder gleich hoch, Blindtest v7 „Mein Ziel“);
 /// die Titel sind dafür kurz gehalten („Zyklus“, „Kinderwunsch“).
@@ -364,13 +374,13 @@ struct ChoiceChip: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .foregroundStyle(isOn ? tone.onFill : Palette.ink)
+            .foregroundStyle(isOn ? tone.text : Palette.ink)
             .padding(.horizontal, singleLine ? 12 : 18)
             .padding(.vertical, 8)
             .frame(maxWidth: fills ? .infinity : nil)
             .frame(minWidth: 44, minHeight: 46)
-            .background(isOn ? tone.fill : Palette.surface, in: Capsule())
-            .overlay(Capsule().strokeBorder(isOn ? tone.fill : Palette.line, lineWidth: 1))
+            .background(isOn ? tone.tint : Palette.surface, in: Capsule())
+            .overlay(Capsule().strokeBorder(isOn ? tone.border : Palette.line, lineWidth: isOn ? 1.5 : 1))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -502,6 +512,62 @@ struct Diamond: Shape {
     }
 }
 
+/// Punktlinie (= möglicher Beginn der Periode, Blindtest v10: deutlich anders als die zwei Streifen-Arten vorher).
+struct DotLine: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX + 2, y: rect.midY))
+        p.addLine(to: CGPoint(x: max(rect.minX + 2, rect.maxX - 2), y: rect.midY))
+        return p
+    }
+
+    /// Strich der Punktlinie: runde Punkte im Abstand von 5 pt.
+    static let style = StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.1, 5])
+}
+
+// MARK: Markenzeichen Ringelblume
+
+/// Blütenblätter der Ringelblume (Calendula): `count` schmale, ovale Blätter strahlenförmig um die Mitte, flach, ohne
+/// Verlauf. Gleiche Maße wie im App-Symbol (icon_motif.py) und im Begrüßungsbild (bild/begruessung.py): Blatt (Ellipse)
+/// von 24 % bis 100 % des Radius, größte Breite 27 % des Radius, 14 Blätter.
+struct CalendulaPetals: Shape {
+    var count: Int = 14
+    var inner: CGFloat = 0.24
+    var width: CGFloat = 0.27
+
+    func path(in rect: CGRect) -> Path {
+        let radius = min(rect.width, rect.height) / 2
+        let w = radius * width
+        // Ein Blatt senkrecht nach oben (Mitte = Nullpunkt), dann je Blatt gedreht und in die Mitte verschoben.
+        let petal = Path(ellipseIn: CGRect(x: -w / 2, y: -radius, width: w, height: radius * (1 - inner)))
+        var path = Path()
+        let n = max(count, 1)
+        for i in 0..<n {
+            let angle = CGFloat(i) * 2 * CGFloat.pi / CGFloat(n)
+            let t = CGAffineTransform(translationX: rect.midX, y: rect.midY).rotated(by: angle)
+            path.addPath(petal, transform: t)
+        }
+        return path
+    }
+}
+
+/// Markenzeichen: flache Ringelblume, Blätter in `marigold`, Mitte dunkler (`bloomCore`). Nur Schmuck, für VoiceOver
+/// verborgen.
+struct CalendulaMark: View {
+    var size: CGFloat = 28
+
+    var body: some View {
+        ZStack {
+            CalendulaPetals().fill(Palette.marigold)
+            Circle()
+                .fill(Palette.bloomCore)
+                .frame(width: size * 0.36, height: size * 0.36)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
 // MARK: Zyklus-Band
 
 /// Ein Zyklus als feines Band (Kalender: Zyklus des gewählten Tages). Formen statt nur Farben: gefüllter Balken =
@@ -515,9 +581,13 @@ struct CycleRibbon: View {
     let fertile: ClosedRange<Int>?
     let ovulation: Int?
     let nextPeriod: ClosedRange<Int>?
+    /// Möglicher Beginn vor dem erwarteten Tag (Punktlinie wie im Kalender, Blindtest v10).
+    var possible: ClosedRange<Int>? = nil
     let startLabel: String
     /// Beschriftung unter den fruchtbaren Tagen (Himmelblau).
     let ovulationLabel: String?
+    /// Beschriftung am Ende: mit `nextPeriod` am Anfang des gestreiften Balkens („ca. 24. Dez.“, Blindtest v10: stand
+    /// vorher rechtsbündig unter dem Balken-Ende), sonst rechts am Ende (letzter Tag eines abgeschlossenen Zyklus).
     let endLabel: String?
     /// Wort über dem Heute-Strich („heute“).
     let todayLabel: String
@@ -567,6 +637,10 @@ struct CycleRibbon: View {
             line.addLine(to: CGPoint(x: r.maxX - 2, y: barY))
             context.stroke(line, with: .color(Palette.fertile), style: StrokeStyle(lineWidth: 4, lineCap: .round))
         }
+        if let possible {
+            let r = bar(possible)
+            context.stroke(DotLine().path(in: r), with: .color(Palette.marigold), style: DotLine.style)
+        }
         if let nextPeriod {
             let r = bar(nextPeriod).insetBy(dx: 1, dy: 0.75)
             let shape = Path(roundedRect: r, cornerRadius: r.height / 2)
@@ -610,7 +684,11 @@ struct CycleRibbon: View {
             context.draw(t, at: CGPoint(x: minX, y: labelY), anchor: .topLeading)
         }
         place(startLabel, at: 0, anchor: .leading, color: Palette.mute)
-        place(endLabel, at: width, anchor: .trailing, color: Palette.mute)
+        if let nextPeriod {
+            place(endLabel, at: bar(nextPeriod).minX, anchor: .leading, color: Palette.mute)
+        } else {
+            place(endLabel, at: width, anchor: .trailing, color: Palette.mute)
+        }
         if let todayX { place(todayDateLabel, at: todayX, anchor: .center, color: Palette.mute) }
         if let fertile {
             let r = bar(fertile)
@@ -619,7 +697,7 @@ struct CycleRibbon: View {
     }
 }
 
-/// Legende unter Band und Kalender. Jede Art hat eine eigene Form (gefüllt, blass gestreift, gestreift mit Rand, schmales
+/// Legende unter Band und Kalender. Jede Art hat eine eigene Form (gefüllt, Punktlinie, gestreift mit Rand, schmales
 /// Band, Raute, Punkt),
 /// damit sie auch ohne Farbe unterscheidbar ist.
 struct LegendItem: View {
@@ -650,10 +728,9 @@ struct LegendSwatch: View {
         case .period:
             Capsule().fill(Palette.marigold).frame(height: 8)
         case .possible:
-            // Möglicher Beginn (Spanne vor dem erwarteten Tag): blassere Streifen ohne Rand.
-            Stripes(color: Palette.marigold.opacity(0.5), spacing: 3, lineWidth: 1)
-                .clipShape(Capsule())
-                .frame(height: 9)
+            // Möglicher Beginn (Spanne vor dem erwarteten Tag): Punktlinie statt blasser Streifen (Blindtest v10: zwei
+            // Streifen-Arten waren auf dem Handy kaum zu unterscheiden).
+            DotLine().stroke(Palette.marigold, style: DotLine.style)
         case .forecast:
             Stripes(color: Palette.marigold, spacing: 3, lineWidth: 1)
                 .clipShape(Capsule())
@@ -835,16 +912,17 @@ struct CycleArc: View {
             context.draw(t, at: CGPoint(x: minX, y: minY), anchor: .topLeading)
         }
         /// Beschriftung am Bogen: außen bzw. innen, die Ecke des Textes zeigt auf den Bogen.
-        func radial(_ string: String?, t: CGFloat, inside: Bool, color: Color, font: Font = Typo.note) {
+        func radial(_ string: String?, t: CGFloat, inside: Bool, color: Color, font: Font = Typo.note, gap: CGFloat = 8) {
             let a = Double.pi * (1 + Double(min(max(t, 0), 1)))
             let c = CGFloat(cos(a)), s = CGFloat(sin(a))
-            let radius = inside ? r - lw / 2 - 8 : r + lw / 2 + 8
+            let radius = inside ? r - lw / 2 - gap : r + lw / 2 + gap
             let p = CGPoint(x: cx + radius * c, y: cy + radius * s)
             let anchor = inside ? UnitPoint(x: 0.5 + 0.5 * c, y: 0.5 + 0.5 * s) : UnitPoint(x: 0.5 - 0.5 * c, y: 0.5 - 0.5 * s)
             place(string, at: p, anchor: anchor, color: color, font: font)
         }
-        // „heute“ zuerst (wichtigste Beschriftung), außen am Strich.
-        if let todayT { radial(todayLabel, t: todayT, inside: false, color: Palette.ink, font: Typo.kicker) }
+        // „heute“ zuerst (wichtigste Beschriftung), außen am Strich: 6 pt Luft hinter dem Strichende (Strich reicht 5 pt
+        // über den Bogen, Blindtest v10: das Wort klebte am Strich).
+        if let todayT { radial(todayLabel, t: todayT, inside: false, color: Palette.ink, font: Typo.kicker, gap: 11) }
         let below = cy + lw / 2 + 4
         if periodDays > 0 { place(periodLabel, at: CGPoint(x: cx - r, y: below), anchor: .top, color: Palette.marigoldText) }
         if nextPeriod != nil || endCap { place(nextLabel, at: CGPoint(x: cx + r, y: below), anchor: .top, color: Palette.mute) }

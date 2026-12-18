@@ -137,7 +137,6 @@
 "cal.edit" = "Editar días de regla";
 "cal.edit.hint" = "Toca los días de tu regla y luego Guardar. También puedes añadir meses anteriores.";
 "cal.day.empty" = "No hay registros este día.";
-"cal.day.add" = "Registrar para este día";
 "legend.period" = "Regla";
 "legend.forecast" = "Regla (prevista)";
 "legend.fertile" = "Días fértiles (estimados)";
@@ -232,6 +231,12 @@
 "today.ribbon.next" = "aprox. %@";
 "today.entries" = "Últimos registros";
 "today.entries.none" = "Hoy · nada registrado todavía";
+"today.entries.more" = "+%d más";
+"today.entries.one" = "1 registro";
+"today.entries.count" = "%d registros";
+"cal.add.new" = "Registrar · %@";
+"cal.add.edit" = "Editar · %@";
+"cal.add.editToday" = "Editar hoy";
 "legend.fertile.plain" = "Días fértiles";
 "legend.ovulation.plain" = "Ovulación";
 "cal.upcoming" = "Lo que viene · estimado";
@@ -257,7 +262,6 @@
 "entry.state.yes" = "registrado";
 "cal.day.estimate" = "Estimado";
 "cal.day.no" = "No en";
-"cal.day.edit" = "Editar registro";
 "hist.tally.title" = "Síntomas en torno a la regla";
 "hist.tally.open" = "desplegado";
 "hist.tally.closed" = "plegado";

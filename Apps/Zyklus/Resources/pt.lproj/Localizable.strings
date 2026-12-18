@@ -137,7 +137,6 @@
 "cal.edit" = "Editar dias de menstruação";
 "cal.edit.hint" = "Toca nos dias da tua menstruação e depois em Guardar. Também podes acrescentar meses anteriores.";
 "cal.day.empty" = "Sem registos neste dia.";
-"cal.day.add" = "Registar para este dia";
 "legend.period" = "Menstruação";
 "legend.forecast" = "Menstruação (prevista)";
 "legend.fertile" = "Dias férteis (estimados)";
@@ -232,6 +231,12 @@
 "today.ribbon.next" = "aprox. %@";
 "today.entries" = "Últimos registos";
 "today.entries.none" = "Hoje · nada registado ainda";
+"today.entries.more" = "+%d mais";
+"today.entries.one" = "1 registo";
+"today.entries.count" = "%d registos";
+"cal.add.new" = "Registar · %@";
+"cal.add.edit" = "Editar · %@";
+"cal.add.editToday" = "Editar hoje";
 "legend.fertile.plain" = "Dias férteis";
 "legend.ovulation.plain" = "Ovulação";
 "cal.upcoming" = "O que vem · estimado";
@@ -257,7 +262,6 @@
 "entry.state.yes" = "registado";
 "cal.day.estimate" = "Estimado";
 "cal.day.no" = "Não em";
-"cal.day.edit" = "Editar registo";
 "hist.tally.title" = "Sintomas à volta da menstruação";
 "hist.tally.open" = "aberto";
 "hist.tally.closed" = "fechado";

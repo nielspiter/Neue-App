@@ -403,9 +403,25 @@ final class DesignV31LogicTests: XCTestCase {
         XCTAssertEqual(NextPeriod.possibleEarly(f, today: d(2026, 12, 18)), [d(2026, 12, 23)])
         XCTAssertEqual(NextPeriod.possibleEarly(f, today: d(2026, 12, 24)), [], "der 23. ist vorbei")
         let inDecember: (Date) -> Bool = { CycleMath.calendar.isDate($0, equalTo: self.d(2026, 12, 1), toGranularity: .month) }
-        let kinds = CalendarLegend.kinds(period: [], possible: [d(2026, 12, 23)], forecast: [d(2026, 12, 24)], fertile: [],
-                                         ovulation: [], entries: [], periodInRibbon: true, inMonth: inDecember)
-        XCTAssertEqual(kinds, [.period, .possible, .forecast], "Periode erklärt, weil die Zeitleiste sie zeigt")
+        let kinds = CalendarLegend.kinds(period: [d(2026, 11, 25)], possible: [d(2026, 12, 23)], forecast: [d(2026, 12, 24)],
+                                         fertile: [], ovulation: [], entries: [], inMonth: inDecember)
+        XCTAssertEqual(kinds, [.possible, .forecast], "Blindtest v10: Periode des Vormonats steht nicht in der Legende")
+        // Zeitleiste der Tageskarte: dieselben Tage wie im Raster (Tag 29 = 23. Dez.), Beginn am Tag 30 (24. Dez.).
+        guard let model = RulerModel.current(spans: p, forecast: f, showFertile: false) else { return XCTFail("kein Modell") }
+        XCTAssertEqual(model.possible, 29...29)
+        XCTAssertEqual(model.next?.lowerBound, 30)
+    }
+
+    /// Blindtest v10: Intimes (Ausfluss, Lust) steht auf Heute nur als Anzahl, Blutung, Stimmung und Körper offen.
+    func testEntrySummaryHidesIntimateDetails() {
+        let s = EntrySummary.make(flow: .medium, isPeriod: true, symptoms: [.irritable, .cravings, .eggWhite, .libidoHigh],
+                                  temperature: 36.5, note: " ", declined: 1)
+        XCTAssertEqual(s.shown.count, 3, "Blutung, gereizt, Heißhunger")
+        XCTAssertEqual(s.hidden, 4, "Ausfluss, Lust, Temperatur, ein „nein“; leere Notiz zählt nicht")
+        let onlyPrivate = EntrySummary.make(flow: nil, isPeriod: false, symptoms: [.sexProtected], temperature: nil, note: "")
+        XCTAssertTrue(onlyPrivate.shown.isEmpty)
+        XCTAssertEqual(onlyPrivate.hidden, 1)
+        XCTAssertEqual(Flow.allCases.map(\.level), [1, 2, 3, 4])
     }
 
     // MARK: Heute: Bogen = genau ein Zyklus

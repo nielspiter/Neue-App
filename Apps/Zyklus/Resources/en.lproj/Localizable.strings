@@ -137,7 +137,6 @@
 "cal.edit" = "Edit period days";
 "cal.edit.hint" = "Tap the days of your period, then Save. You can also add earlier months.";
 "cal.day.empty" = "No entries on this day.";
-"cal.day.add" = "Log for this day";
 "legend.period" = "Period";
 "legend.forecast" = "Period (predicted)";
 "legend.fertile" = "Fertile days (estimated)";
@@ -232,6 +231,12 @@
 "today.ribbon.next" = "about %@";
 "today.entries" = "Recent entries";
 "today.entries.none" = "Today · nothing logged yet";
+"today.entries.more" = "+%d more";
+"today.entries.one" = "1 entry";
+"today.entries.count" = "%d entries";
+"cal.add.new" = "Log · %@";
+"cal.add.edit" = "Edit · %@";
+"cal.add.editToday" = "Edit today";
 "legend.fertile.plain" = "Fertile days";
 "legend.ovulation.plain" = "Ovulation";
 "cal.upcoming" = "Coming up · estimated";
@@ -257,7 +262,6 @@
 "entry.state.yes" = "logged";
 "cal.day.estimate" = "Estimated";
 "cal.day.no" = "No for";
-"cal.day.edit" = "Edit entry";
 "hist.tally.title" = "Symptoms around your period";
 "hist.tally.open" = "expanded";
 "hist.tally.closed" = "collapsed";
