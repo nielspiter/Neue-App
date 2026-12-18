@@ -8,8 +8,8 @@
   "aktualisiert": "2026-12-18",
   "von": "1 App-Programmierung › Medizin-Wissen (Konto 1)",
   "ampel": "gruen",
-  "fortschritt": 92,
-  "stand": "18.12.: Prüflauf grün, Testversion zu TestFlight hochgeladen. Bildschirmfotos laufen. BEGRUENDUNG.md und VORSTELLUNG.md fertig.",
+  "fortschritt": 95,
+  "stand": "18.12.: Prüflauf grün, Testversion zu TestFlight hochgeladen, Bildschirmfotos aller 11 Bildschirme fertig (docs/screenshots/MedizinWissen-*.jpg). BEGRUENDUNG.md und VORSTELLUNG.md fertig.",
   "stand_datum": "2026-12-18",
   "naechstes": "Testversion in TestFlight auf dem iPhone ausprobieren; danach die Punkte für die Einreichung (Preise, Marke, Anbieterangaben, Medizinprodukt-Abgrenzung).",
   "niels_muss": "Testversion „TintaTempo“ in der TestFlight-App ausprobieren. Vor der Einreichung: Preise, Markenprüfung, Name/Anschrift/E-Mail für die Datenschutzseite (koordination/FUER_NIELS_AM_ENDE.md › medizinwissen).",
@@ -557,6 +557,10 @@
     {
       "datum": "2026-12-18",
       "text": "Testversion zu TestFlight hochgeladen (Lauf 50271662920)."
+    },
+    {
+      "datum": "2026-12-18",
+      "text": "Bildschirmfotos (Lauf 50271659118) fertig, 11 Bilder."
     }
   ],
   "ergebnisse": [
