@@ -59,3 +59,12 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Datenschutz- und Hilfeseite: Name, Anschrift und E-Mail des Anbieters eintragen (Platzhalter in docs/handfest/privacy.html und support.html).
 - Freigabetest auf dem iPhone (10 Abläufe, Apps/Handfest/SOLL.md Abschnitt 0) und ein Testkauf in TestFlight.
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
+
+## boerse (Belego, Ordner Boerse)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** Die App ist gebaut und geprüft (Prüflauf grün), Apple hat die App-ID schon (Lauf „Apple einrichten“ 18.12.), es fehlt nur der Eintrag. appstoreconnect.apple.com/apps → oben links „+“ → „Neue App“ → Plattform iOS, Name „Belego: Depot verstehen“ (falls vergeben „Belego – Depot-Belege“), Primärsprache Deutsch, Bundle-ID `com.nielspiter.depotlupe`, SKU `depotlupe`, Zugriff „Voller Zugriff“ → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `depotlupe.plus.yearly` 19,99 €/Jahr mit 7 Tagen gratis, `depotlupe.plus.monthly` 2,99 €/Monat, kein Wochenabo.
+- **Rechtsprüfung der Texte** (keine Anlage- und keine Steuerberatung, WpHG/KWG): Empfehlung vor der Einreichung durch eine Anwältin/einen Anwalt für Bank- und Kapitalmarktrecht, ca. 1 Stunde. Die App zeigt nur eigene Belege, keine Kauf-/Verkaufsempfehlungen, keine Kurse.
+- **Markenprüfung „Belego“** (DPMA/EUIPO/USPTO Kl. 9/36; Zeichenfolge „LEGO“) – Empfehlung vor der Einreichung; Ersatzname Notavo liegt bereit.
+- **Laufende Kurse (später, optional):** braucht eine bezahlte Kurslizenz – Empfehlung: in Fassung 1 ohne (Werte aus den eigenen Auszügen, Datum sichtbar).
+- Datenschutz-/Hilfeseite: Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/belego/privacy.html`, `support.html`).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
