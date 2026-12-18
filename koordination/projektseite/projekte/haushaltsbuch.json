@@ -7,12 +7,12 @@
   "kurz": "Quedo: Haushaltsbuch ohne Bankzugang – Kassenbon fotografieren, KI ordnet ein, Daten bleiben auf dem iPhone.",
   "aktualisiert": "2026-12-18",
   "von": "1 App-Programmierung › Haushaltsbuch (Konto 2)",
-  "ampel": "gelb",
-  "fortschritt": 80,
-  "stand": "App-Eintrag bei Apple da → TestFlight-Upload läuft (Lauf 50296263418). Prüflauf grün (18 Tests). Bildschirmfotos laufen.",
+  "ampel": "gruen",
+  "fortschritt": 88,
+  "stand": "In TestFlight: Build 259 hochgeladen und verarbeitet (18.12.). Prüflauf grün (18 Tests). Begründung je Bildschirm und Vorstellung fertig.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Prüflauf grün → Bildschirmfotos → BEGRUENDUNG.md je Bildschirm mit Alternativen → VORSTELLUNG.md; TestFlight sofort nach dem App-Eintrag.",
-  "niels_muss": "Nichts Dringendes. Vor der Veröffentlichung: Preise bestätigen und Abos anlegen, Markenprüfung Quedo, Anbieter-Angaben (FUER_NIELS_AM_ENDE.md).",
+  "naechstes": "Bildschirmfotos ablegen; danach Ihre Rückmeldung aus TestFlight einarbeiten.",
+  "niels_muss": "Zum Ausprobieren: App Store Connect → Quedo → TestFlight → sich als internen Tester hinzufügen (1 Min.). Vor der Veröffentlichung: Preise/Abos, Markenprüfung Quedo, Anbieter-Angaben.",
   "aufgaben": [
     {
       "nr": 1,
@@ -249,9 +249,9 @@
       "nr": 24,
       "phase": "Test",
       "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "Bau für TestFlight klappt; Hochladen scheitert, weil der App-Eintrag bei Apple fehlt (Frage an Inhaber, Lauf 49389842436)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Build 259 in TestFlight (Lauf 50296263418), Verarbeitung VALID",
       "link": ""
     },
     {
@@ -391,8 +391,8 @@
     },
     {
       "titel": "Erste Testversion (TestFlight)",
-      "datum": "2026-12-19",
-      "status": "offen",
+      "datum": "2026-12-18",
+      "status": "erledigt",
       "schaetzung": true
     },
     {
@@ -427,6 +427,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-18",
+      "text": "TestFlight: Build 259 hochgeladen und verarbeitet. Vorstellung: Apps/Monatsrest/VORSTELLUNG.md, Begründung: Apps/Monatsrest/BEGRUENDUNG.md."
+    },
     {
       "datum": "2026-12-18",
       "text": "Konto-1-Chat übernimmt: Quedo, Symbol, App-Sperre, Beträge verbergen, BEGRUENDUNG.md, VORSTELLUNG.md; Prüflauf grün."
@@ -488,6 +492,13 @@
       "repo_pfad": "Apps/Monatsrest/marke/logos-vergleich.png",
       "zweig": "claude/haushaltsbuch-leitbild",
       "fassung": "18.12.2026",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "TestFlight Build 259",
+      "repo_pfad": "",
+      "zweig": "claude/haushaltsbuch-leitbild",
+      "fassung": "Build 259",
       "datum": "2026-12-18"
     }
   ],
