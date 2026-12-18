@@ -12,7 +12,7 @@
   "stand": "App fertig gebaut (alle Bildschirme Platz 1, 8 Sprachen, Store-Texte 8 Sprachen, BEGRUENDUNG.md, VORSTELLUNG.md). TestFlight-Upload scheiterte nur am fehlenden App-Eintrag bei Apple (App-ID ist angelegt).",
   "stand_datum": "2026-12-18",
   "naechstes": "Prüflauf mit neuen Bildschirmen auswerten; nach dem App-Eintrag TestFlight erneut.",
-  "niels_muss": "App-Eintrag „PlanDuo“ in App Store Connect anlegen (Frage partnersuche-appstore-eintrag, 3 Minuten). Danach lade ich sofort hoch.",
+  "niels_muss": "Am Ende (FUER_NIELS_AM_ENDE.md): App-Eintrag PlanDuo bei Apple (Abschnitt Apple-Einträge), Server/Moderation, Recht, Markenprüfung, Einreichen.",
   "aufgaben": [
     {
       "nr": 1,

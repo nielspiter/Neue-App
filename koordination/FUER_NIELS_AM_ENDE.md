@@ -242,3 +242,4 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - TintaTempo/Tintono (medizinwissen) · com.nielspiter.medizinwissen · medizinwissen · Deutsch
 - Avinota – Flug-Tracker (flugtracker) · com.nielspiter.avinota · avinota · Deutsch
 - Pictolex: Wörter aus Fotos (sprachen) · com.nielspiter.wortfang · pictolex · Deutsch
+- PlanDuo (partnersuche) · com.nielspiter.verabredet · planduo · Deutsch
