@@ -26,13 +26,14 @@ fairen Einmalkauf statt Wochenabo.
 - 18.12.: Fehler behoben – die App stand fest auf Dunkel, der helle Stil war nie zu sehen. Jetzt folgt sie der iPhone-Einstellung.
 
 ## Stand
-- Bau und Tests in der CI: grün (Prüflauf 49444630308 vom 15.12.; Prüflauf mit der Korrektur vom 18.12. siehe Projektseite).
+- Bau und Tests in der CI: grün (Prüflauf 50254176211 vom 18.12. mit der Hell/Dunkel-Korrektur).
 - Bildschirmfotos aller Bildschirme: `docs/screenshots/Schaltpult-*.jpg` (Lauf „Bildschirmfotos“ 50254222466).
-- TestFlight: Lauf 50254225541 gestartet. **Falls er beim Hochladen scheitert**, fehlt nur der App-Eintrag bei Apple (siehe unten, ca. 3 Minuten).
+- TestFlight: Lauf 50254225541 (18.12.) hat die App fertig gebaut und verpackt. **Das Hochladen scheitert nur am fehlenden App-Eintrag bei Apple** („Error Downloading App Information“) – siehe Punkt 1 unten. Danach wird der Lauf ohne weitere Änderung neu gestartet.
+- Übersetzungen in 7 Sprachen gegengelesen (11 kleine Korrekturen), Prüfung der Texte grün.
 
 ## Was nur Niels tun kann (auch in `koordination/FUER_NIELS_AM_ENDE.md`)
-1. **App-Eintrag in App Store Connect anlegen** (falls noch nicht da): appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Zapuno: TV Fernbedienung“
-   (falls vergeben „Zapuno – Fernbedienung für TV“), Sprache Deutsch, Bundle-ID `com.nielspiter.schaltpult`, SKU `schaltpult` → „Erstellen“. Danach lädt der Chat die Testversion hoch.
+1. **App-Eintrag in App Store Connect anlegen** (ca. 3 Minuten): appstoreconnect.apple.com/apps → blaues „+“ oben links → „Neue App“ → Haken bei iOS, Name „Zapuno“
+   (falls vergeben „Zapuno: TV-Fernbedienung“), Sprache Deutsch, Bundle-ID `com.nielspiter.schaltpult` aus der Liste, SKU `zapuno`, Uneingeschränkter Zugriff → „Erstellen“. Danach lädt der Chat die Testversion hoch.
 2. **Preise anlegen:** `schaltpult.voll.lifetime` 9,99 € (einmalig), `schaltpult.voll.yearly` 4,99 €/Jahr (Empfehlung, gilt bis dahin als Annahme).
 3. **Am echten Fernseher ausprobieren:** Gerät suchen, koppeln, Lautstärke-Rad, Tastatur – mit Ihrem Fernseher zu Hause (in der Cloud gibt es keinen).
 4. Multicast-Berechtigung bei Apple beantragen (kostenlos, Formular) – macht die Suche schneller; ohne geht es auch.
