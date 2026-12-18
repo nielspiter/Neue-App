@@ -27,7 +27,10 @@ Entscheidungsweg: `koordination/entscheidungen/sammelklagen.md` (Zweig `claude/p
 | Recht | Information + Rechnen nach Gesetz, Nutzer schickt selbst | so bleibt es keine Rechtsdienstleistung (Prüfung durch Anwalt empfohlen) |
 
 ## TestFlight
-Upload angestoßen am 18.12.2026 (GitHub-Lauf „TestFlight“, App „Restitu“). Ergebnis wird hier nachgetragen.
+18.12.2026: Der Bau für TestFlight ist gelungen (GitHub-Lauf 50254115638, Archiv fertig). Das Hochladen scheiterte nur mit „Error Downloading
+App Information“: Apple kennt die App noch nicht. Die App-ID `com.nielspiter.restitu` ist inzwischen angelegt (Lauf „Apple einrichten“ 50265998983).
+**Es fehlt nur der App-Eintrag in App Store Connect** (ca. 3 Minuten, Klick-Anleitung in der Frage `sammelklagen-appstore-eintrag` auf der Projektseite).
+Danach den Lauf „TestFlight“ mit App „Restitu“ auf Zweig `claude/sammelklagen-leitbild` erneut starten.
 
 ## Was noch bei Ihnen liegt (`koordination/FUER_NIELS_AM_ENDE.md`, Abschnitt sammelklagen)
 Anwalts-Prüfung (Rechtsdienstleistung, Brief-Vorlagen, Haftung), Abgleich der Klagen-Liste mit dem BfJ-Register, Abos anlegen, Markenprüfung „Restitu“,
