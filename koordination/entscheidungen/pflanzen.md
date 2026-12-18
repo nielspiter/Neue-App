@@ -1,5 +1,14 @@
 # Entscheidungen Pflanzen bestimmen
 
+Format (ENTSCHEIDUNGSWEG.md 3): Zeit Wien · Frage · Alternativen · gewählt + Begründung · Annahme · umgesetzt in. Neueste oben.
+
+## 18.12.2026 · Konto 1 (besitzer) · Durcharbeiten bis TestFlight
+- 2026-12-18 10:40 · **Grundstil** · A Lichtblatt (Hellgrau, weiße Karten, weicher Schatten; `Apps/Blattkunde/entwuerfe/leicht/tafeln/lichtblatt.png`), B Haarlinie (reines Weiß, nur Linien; `…/haarlinie.png`), C Kühlbogen (weiß, graue Flächen; `…/kuehlbogen.png`) · **gewählt A Lichtblatt**: Blindprüfung durch Claude-Unteragent ohne Stilnamen 7,5 / 6,5 / 6 von 10; A „am nächsten an Cal AI“, B „zu wenig gegliedert für ältere Nutzer“, C „wirkt wie iOS-Standardliste“. Der frühere Favorit des Entwerfers (B) unterlag. Umgesetzte Verbesserungen aus der Prüfung: Nebentext dunkler (#585E6B, Kontrast > 5:1), Fließtext 15 pt, unten Platz über dem Hauptknopf · Annahme: ja (Niels kann jederzeit B oder C wählen) · umgesetzt `claude/pflanzen-leitbild` 9e3f6f2d; B und C als Schalter im Code (`HerbStyle`, Startargument `-grundstil haarlinie|kuehlbogen`).
+- 2026-12-18 10:20 · **Startbildschirm** · A Entwurf „Entdecken“: vier Foto-Plätze (Blatt, Blüte, Stamm, ganze Pflanze) + „Foto aufnehmen“ + Heute + Lichtmesser; B bisheriger Start (großer Knopf, letzter Beleg, Wochenstreifen); C PictureThis-Nachzeichnung (Fotokarten, Banner; `entwuerfe/alt/`) · **gewählt A**: zeigt vor dem ersten Foto, dass mehrere Fotos sicherer machen (eigener Nutzen „ehrliche Sicherheit“), nur Aufgaben von heute statt Wochenraster (ruhiger), Lichtmesser direkt erreichbar · Annahme: ja · umgesetzt 75566db4; B lebt im Garten-Reiter weiter (Wochenstreifen).
+- 2026-12-18 10:10 · **App-Ordner umbenennen (Blattkunde → Sepalio)?** · A Ordner bleibt „Blattkunde“, Name nur sichtbar (CFBundleDisplayName); B umbenennen · **gewählt A**: Bundle-ID `com.nielspiter.pflanzen` ist namensunabhängig, Kunden sehen nur „Sepalio“; Umbenennen ohne Mac birgt Bau-Risiko ohne Nutzen (so auch Wegbuch/Kilovia, Paketlotse/Pakuno) · Annahme: ja · umgesetzt: keine Änderung.
+- 2026-12-18 10:05 · **Video-Auswertung (Aufgabe 6)** · keine Gemini-Auswertung für PictureThis vorhanden, Video-Bremse 250 $ (14.12. 23:10) · gewählt: Lücke mit vorhandener Websuche (LEITBILD.md) geschlossen, keine bezahlten Videos · Annahme: ja.
+
+
 - 14.12.2026 19:00 Inhaber: App wird gebaut wie alle anderen (Auftrag „die letzten 23 Apps“).
 - 14.12.2026 19:00 Steuerung: Foto geht zur Auswertung an die KI (wie bei den anderen Foto-Apps, Datenblatt).
 - 14.12.2026 21:30 Annahme (Konto 1): Branchenführer = PictureThis (DE- und US-Führer laut Rangliste). Arbeitsname „Blattkunde“, Ordner Apps/Blattkunde, Zweig claude/pflanzen-leitbild.

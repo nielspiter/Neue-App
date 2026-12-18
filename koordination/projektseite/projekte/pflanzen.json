@@ -2,17 +2,17 @@
   "id": "pflanzen",
   "name": "Pflanzen bestimmen (Sepalio)",
   "bereich_id": "apps",
-  "zustaendig": "Konto 2",
+  "zustaendig": "Konto 1",
   "leitbild": "PictureThis (Glority)",
   "kurz": "Neue App aus dem Branchenreport (aussortiert (voll, Foto-KI)).",
-  "aktualisiert": "2026-12-15T00:00",
-  "von": "1 App-Programmierung › Pflanzen bestimmen (Teil 2, Konto 2)",
-  "ampel": "gelb",
-  "fortschritt": 45,
-  "stand": "Testversion gebaut, Prüflauf läuft; Name Sepalio gewählt (blind Claude + Astra); Design Projektstandard, Akzent Veilchen-Violett; Astra-Entwürfe v2 angefragt.",
-  "stand_datum": "2026-12-14",
-  "naechstes": "Prüflauf auswerten und Fehler beheben, Astra-Entwürfe v2 abstimmen, dann Lichtmesser und iCloud.",
-  "niels_muss": "",
+  "aktualisiert": "2026-12-18T11:00",
+  "von": "1 App-Programmierung › Pflanzen bestimmen (Konto 1)",
+  "ampel": "gruen",
+  "fortschritt": 70,
+  "stand": "Bevorzugte Fassung gebaut: Grundstil „Lichtblatt“ nach Blindprüfung (Alternativen Haarlinie/Kühlbogen als Schalter), neuer Start mit vier Foto-Plätzen, 8 Sprachen. Begründung je Bildschirm und Vorstellung liegen vor; Prüflauf und TestFlight laufen.",
+  "stand_datum": "2026-12-18",
+  "naechstes": "Prüflauf grün + Bildschirmfotos, dann TestFlight-Upload; danach Ihre Rückmeldung am iPhone.",
+  "niels_muss": "Nichts nötig zum Weiterbauen. Am Ende gebündelt: koordination/FUER_NIELS_AM_ENDE.md, Abschnitt pflanzen.",
   "aufgaben": [
     {
       "nr": 1,
@@ -68,10 +68,10 @@
       "nr": 6,
       "phase": "Leitbild",
       "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": ""
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Keine Video-Auswertung vorhanden (Video-Bremse); Lücke mit Websuche im LEITBILD geschlossen",
+      "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/BEGRUENDUNG.md"
     },
     {
       "nr": 7,
@@ -127,10 +127,10 @@
       "nr": 12,
       "phase": "Entwürfe",
       "titel": "Entwürfe Satz B von einem zweiten Modell",
-      "status": "in_arbeit",
-      "datum": "2026-12-14",
-      "ergebnis": "Astra entwirft selbst: Lauf frage-design-pflanzen-entwurf-1 eingetragen",
-      "link": ""
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Astra ausgefallen (Inhaber 17.12.: egal) → Blindprüfung durch Claude-Unteragent 18.12.",
+      "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/BEGRUENDUNG.md"
     },
     {
       "nr": 13,
@@ -213,38 +213,38 @@
     {
       "phase": "Bau",
       "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "8 Sprachen über texte/, check_strings grün; Muttersprachler-Prüfung der Store-Texte empfohlen (FUER_NIELS)",
+      "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/BEGRUENDUNG.md",
       "nr": 21
     },
     {
       "nr": 22,
       "phase": "Bau",
       "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": ""
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "check_strings, Proxy-Tests grün",
+      "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/BEGRUENDUNG.md"
     },
     {
       "nr": 23,
       "phase": "Test",
       "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
       "status": "in_arbeit",
-      "datum": "",
-      "ergebnis": "CI-Lauf 49405366420",
-      "link": ""
+      "datum": "2026-12-18",
+      "ergebnis": "Prüflauf mit Grundstil Lichtblatt läuft (18.12.)",
+      "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/BEGRUENDUNG.md"
     },
     {
       "nr": 24,
       "phase": "Test",
       "titel": "Testversion auf TestFlight für Ihr iPhone",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": ""
+      "status": "in_arbeit",
+      "datum": "2026-12-18",
+      "ergebnis": "Upload nach grünem Prüflauf (testflight.yml, app=Blattkunde)",
+      "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/BEGRUENDUNG.md"
     },
     {
       "nr": 25,
@@ -259,10 +259,10 @@
       "nr": 26,
       "phase": "Veröffentlichung",
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": ""
+      "status": "in_arbeit",
+      "datum": "2026-12-18",
+      "ergebnis": "Store-Texte 8 Sprachen (STORE.md), Bildschirmfotos über Foto-Ablauf, Datenblatt in APP.md",
+      "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/BEGRUENDUNG.md"
     },
     {
       "nr": 27,
@@ -295,10 +295,10 @@
       "nr": 30,
       "phase": "Entwürfe",
       "titel": "Astra-Abstimmung bis 3 Runden, Runde 2 mit Verbesserungen (Lesbarkeit, Foto-Einstieg, Giftband, Nutzerfoto mit Merkmalen)",
-      "status": "in_arbeit",
-      "datum": "2026-12-14",
-      "ergebnis": "Runde 2 der eigenen Entwürfe fertig (entwuerfe/v2: Lesbarkeit, Foto-Knopf, Giftband, Nutzerfoto); Astra-Entwürfe in der Warteschlange",
-      "link": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Grundstil-Wahl Lichtblatt 7,5 / Haarlinie 6,5 / Kühlbogen 6 (Blindprüfung), Platz 1 eingebaut",
+      "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/BEGRUENDUNG.md",
       "stunden": 2
     },
     {
@@ -320,6 +320,33 @@
       "ergebnis": "",
       "link": "",
       "stunden": 1
+    },
+    {
+      "nr": 33,
+      "phase": "Abschluss",
+      "titel": "Begründung je Bildschirm mit Alternativen (BEGRUENDUNG.md)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Ganze App + 8 Bildschirme, je Alternativen mit Bildern und was vorbereitet ist",
+      "link": "Apps/Blattkunde/BEGRUENDUNG.md (Zweig claude/pflanzen-leitbild)"
+    },
+    {
+      "nr": 34,
+      "phase": "Abschluss",
+      "titel": "Vorstellung der App (VORSTELLUNG.md)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Was die App kann, wichtigste Entscheidungen, Links",
+      "link": "Apps/Blattkunde/VORSTELLUNG.md (Zweig claude/pflanzen-leitbild)"
+    },
+    {
+      "nr": 35,
+      "phase": "Bau",
+      "titel": "iCloud-Abgleich des Gartens (Soll P11)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "bewusst zweiter Schritt (Entscheidungsweg 18.12.)",
+      "link": ""
     }
   ],
   "meilensteine": [
@@ -327,19 +354,19 @@
       "titel": "Leitbild und Soll fertig",
       "datum": "2026-12-17",
       "schaetzung": true,
-      "status": "offen"
+      "status": "erledigt"
     },
     {
       "titel": "Entwürfe + Astra-Wahl, Platz 1",
-      "datum": "2026-12-20",
-      "schaetzung": true,
-      "status": "in_arbeit"
+      "datum": "2026-12-18",
+      "schaetzung": false,
+      "status": "erledigt"
     },
     {
       "titel": "Erste Testversion (TestFlight), 8 Sprachen",
-      "datum": "2027-01-05",
+      "datum": "2026-12-18",
       "schaetzung": true,
-      "status": "offen"
+      "status": "in_arbeit"
     },
     {
       "titel": "Rückmeldung Inhaber eingearbeitet",
@@ -362,6 +389,10 @@
   ],
   "verlauf": [
     {
+      "datum": "2026-12-18",
+      "text": "Grundstil Lichtblatt nach Blindprüfung eingebaut (Haarlinie/Kühlbogen umschaltbar), Start neu, BEGRUENDUNG.md und VORSTELLUNG.md, Entscheidungsweg ergänzt."
+    },
+    {
       "datum": "2026-12-14",
       "text": "Name Sepalio gewählt (blinde gemeinsame Bewertung); Akzent Veilchen-Violett; Astra-Entwürfe v2 angefragt."
     },
@@ -379,6 +410,12 @@
     }
   ],
   "ergebnisse": [
+    {
+      "datum": "2026-12-18",
+      "titel": "Begründung je Bildschirm + Vorstellung",
+      "link": "Apps/Blattkunde/BEGRUENDUNG.md, Apps/Blattkunde/VORSTELLUNG.md (Zweig claude/pflanzen-leitbild)",
+      "entscheidungsweg": "koordination/entscheidungen/pflanzen.md"
+    },
     {
       "titel": "App-Store-Texte 8 Sprachen",
       "fassung": "1",
@@ -469,5 +506,6 @@
     "icloud_abgleich": "Konto-Sicherung beim Anbieter (Fotos in „Me“)",
     "webversion": "nur Enzyklopädie im Netz",
     "soll_schritt_2": "Abgleich über iCloud des Nutzers"
-  }
+  },
+  "besitzer": "Konto 1"
 }

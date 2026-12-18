@@ -191,3 +191,11 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Markenprüfung „Rondaro“** (EUIPO, DPMA, USPTO, WIPO, Klassen 9 und 42) vor dem Einreichen; Ersatzname Panelo.
 - **Datenschutzerklärung:** Name und Anschrift des Verantwortlichen eintragen (docs/autolupe/privacy.html).
 - **Einreichen bei Apple** nur mit Ihrem Ja (Messlatte Nr. 11). Empfehlung vorher: ein Test an echten Autos; Spanisch/Italienisch von Muttersprachlern lesen lassen.
+## pflanzen (Sepalio, Ordner Blattkunde)
+- **App-Eintrag in App Store Connect** (ca. 3 Min., nur falls der TestFlight-Upload „Error Downloading App Information“ meldet): appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Sepalio – Pflanzen bestimmen“ (falls vergeben „Sepalio: Pflanzen & Pflege“), Sprache Deutsch, Bundle-ID `com.nielspiter.pflanzen`, SKU `pflanzen` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `pflanzen.premium.yearly` 24,99 €/Jahr mit 7 Tagen gratis, `pflanzen.premium.monthly` 3,99 €/Monat, kein Wochenabo. Gratis: 3 KI-Auswertungen; Gift, Pflege, Garten, Erinnerungen immer frei.
+- **Gift-Hinweise rechtlich prüfen lassen** (Kinder/Hund/Katze aus KI-Auswertung): Empfehlung vor der Einreichung; in der App steht überall „kein Ersatz für Giftnotruf/Tierarzt“, keine Essbarkeit, keine Pilze.
+- **Markenprüfung „Sepalio“** (DPMA/EUIPO/USPTO Kl. 9/42), App-Store-Name, Domains – bis dahin wird mit Sepalio gebaut.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/pflanzen/privacy.html`, `support.html`).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung der Store-Texte PL/NL/PT empfohlen.
+
