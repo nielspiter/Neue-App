@@ -11,7 +11,7 @@
   "fortschritt": 90,
   "stand": "Testversion ist bei Apple (TestFlight Build 248, 18.12.). Alle Bildschirme nach Platz 1, Prüflauf grün, Beleg-Leser für DE/AT/CH und Neobroker. Begründung je Bildschirm mit Alternativen und Vorstellung liegen bereit; Ersatz-Grundstile umschaltbar.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Bildschirmfotos ablegen (Lauf wartet auf Mac), danach Ihre Rückmeldung aus TestFlight einarbeiten.",
+  "naechstes": "Restliche 8 Bildschirmfotos (Lauf 50307630528) werden automatisch abgelegt; nächster TestFlight-Build mit Ihrer Rückmeldung (enthält schon den kurzen Reiter „Erträge“).",
   "niels_muss": "Testversion in der TestFlight-App ausprobieren (sobald Apple sie freigibt). Vor der Veröffentlichung: Abo-Preise anlegen, Rechts- und Markenprüfung (FUER_NIELS_AM_ENDE.md, Abschnitt boerse).",
   "aufgaben": [
     {
@@ -277,7 +277,7 @@
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
       "status": "in_arbeit",
       "datum": "",
-      "ergebnis": "App-Store-Texte 8 Sprachen (STORE.md), Bildschirmfotos laufen (18.12.)",
+      "ergebnis": "App-Store-Texte 8 Sprachen (STORE.md); 8 von 16 Bildschirmfotos abgelegt, Rest läuft",
       "link": "",
       "stunden": 3
     },
