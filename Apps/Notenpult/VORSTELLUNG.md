@@ -41,4 +41,4 @@ meist innerhalb weniger Minuten bis Stunden, bevor sie dort auftauchen).
 
 ## Stand TestFlight
 - 18.12.2026: Erste Testversion hochgeladen (Lauf 50271923599, erfolgreich): Stil Kammerton, Wochen-Fahrplan, Sprach-Blatt.
-- Danach noch kleine Feinheiten (Beispiel-Notenfoto, Titel auf „Üben“, Hauptknopf in der Stückliste); sie kommen mit der nächsten Testversion.
+- 18.12.2026: Zweite Testversion hochgeladen (Lauf 50295418743, erfolgreich) mit den Feinheiten aus der Blindprüfung: Beispiel-Notenfoto, Titel auf „Üben“, Hauptknopf in der Stückliste, Zustand „offen“ kräftiger.
