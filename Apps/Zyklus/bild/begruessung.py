@@ -9,9 +9,10 @@ Stück = (erster Tag − 1)/29 + 0,006 bis letzter Tag/29 − 0,006, Raute in de
 Die Ringelblume hat dieselben Maße wie das App-Symbol (icon_motif.py) und `CalendulaMark`.
 
 Blindtest v11 (19.12.): Heute ist wie in der App ein Punkt mit Ring in Tinte auf einem Hof in Grundfarbe statt eines
-Strichs. Die Spanne des Beginns (Beispiel 23.–25. Dez. = Tag 29–31, erwartet Tag 30 = rundes Ende) ist ein gepunkteter
-Abschnitt außen neben dem Bogenende wie in der App: vom Anfang von Tag 29 (28/29) bis zum Anfang von Tag 31 (30/29, ein
-kurzes Stück unter der Waagrechten)."""
+Strichs.
+
+Blindtest v13 (19.12.): Das rechte Ende ist nur noch rund und hohl (= nächste Periode). Die Punkt-Spur für die Spanne
+daneben ist weg: ohne Beschriftung war das Zeichen rätselhaft; die App nennt die Spanne nur als Text."""
 import math, os, json, sys
 from PIL import Image, ImageDraw
 
@@ -25,7 +26,6 @@ W, H, S = 1080, 480, 3  # Endgröße, Überabtastung
 
 # Beispiel-Zyklus wie auf „Heute“ (Fotolauf 18.12.: Tag 24 von ca. 29).
 DAYS, PERIOD, FERTILE, OVULATION, TODAY = 29, (1, 5), (11, 17), 16, 24
-WINDOW = (29, 31)  # möglicher Beginn 23.–25. Dez. als Tage des Zyklus (wie `ArcDays.window`)
 GAP = 0.006  # Abstand an den Enden eines Stücks wie `span` in CycleArc
 
 
@@ -56,21 +56,11 @@ def draw(bg, track, today, period, fertile, ovul, petal, core):
         a0, a1 = ang(t0), ang(t1)
         d.arc(box, a0, a1, fill=hexrgb(col), width=lw)
         disc(a0, lw / 2, col); disc(a1, lw / 2, col)
-    t_win0, t_win1 = (WINDOW[0] - 1) / DAYS, (WINDOW[1] - 1) / DAYS
     seg(0, 1, track)
     seg(*span(*FERTILE), fertile)
     seg(*span(*PERIOD), period)
-    # Möglicher Beginn: eigene Punkt-Spur außen neben dem Bogen (App: 4 pt Punkte alle 7 pt, 6 pt neben dem Bogen,
-    # Bogenbreite 14 pt).
-    k = lw / 14
-    lane = rm + lw / 2 + 6 * k
-    dot_r, step = 2 * k, 7 * k
-    length = math.radians(180 * (t_win1 - t_win0)) * lane
-    for i in range(int(length // step) + 1):
-        a = math.radians(ang(t_win0)) + i * step / lane
-        x, y = cx + lane * math.cos(a), cy + lane * math.sin(a)
-        d.ellipse((x - dot_r, y - dot_r, x + dot_r, y + dot_r), fill=hexrgb(period))
-    # Rechtes Ende: rund und hohl mit orangem Rand = hier beginnt die nächste Periode (wie in der App).
+    k = lw / 14  # Maßstab: Bogenbreite 14 pt in der App
+    # Rechtes Ende: rund und hohl mit orangem Rand = hier beginnt die nächste Periode (wie in der App), ohne Zeichen daneben.
     disc(ang(1), lw / 2 + 2 * S, period); disc(ang(1), lw / 2 - 1.5 * S, bg)
     # Eisprung als Raute in der Mitte seines Tages (wie `middle` in CycleArc).
     def diamond(t, rad, col):

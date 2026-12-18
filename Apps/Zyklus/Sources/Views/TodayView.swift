@@ -151,17 +151,15 @@ struct TodayView: View {
                      todayLabel: T("arc.today"),
                      centerTop: T("arc.cycleDay"),
                      centerNumber: "\(arc.today)", centerBottom: T("arc.of", f.cycleLength),
-                     endCap: arc.endCap, window: arc.window)
+                     endCap: arc.endCap)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(arcAccessibility(arc, f))
         }
     }
 
-    /// „Zyklusbogen: Tag 24 von etwa 29, Spanne 23.–25. Dez.“ (die Spanne nur, wenn der Bogen sie gepunktet zeigt).
+    /// „Zyklusbogen: Tag 24 von etwa 29“. Die Spanne steht in der Zeile darunter (eigenes VoiceOver-Element).
     private func arcAccessibility(_ arc: ArcDays, _ f: Forecast) -> String {
-        var text = T("arc.a11y", arc.today, f.cycleLength)
-        if arc.window != nil, let w = NextPeriod.window(f) { text += ", " + T("today.window", DayRange.text(w)) }
-        return text
+        T("arc.a11y", arc.today, f.cycleLength)
     }
 
     /// Kleine Zeile „Wie berechnet?“: klappt den Satz auf, worauf die Schätzung beruht.

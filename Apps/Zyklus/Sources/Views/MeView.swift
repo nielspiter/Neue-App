@@ -82,23 +82,19 @@ struct MeView: View {
 
     // MARK: Ziel (Kopf-Karte)
 
-    /// Ein Symbol je Ziel, dieselben wie im Fragebogen: Kalender (Zyklus verfolgen), Blatt (Kinderwunsch).
-    private func goalSymbol(_ goal: CycleSettings.Goal) -> String {
-        goal == .conceive ? "leaf" : "calendar"
-    }
-
-    /// Kurze Namen für den Umschalter (Blindtest v7: „Zyklus verfolgen“ brach um, die Felder waren ungleich hoch).
+    /// Dieselben Namen wie im Fragebogen: „Zyklus verfolgen“ / „Kinderwunsch“ (Blindtest v13: „Zyklus“ allein ist kein
+    /// Ziel). Eine Zeile je Feld, ohne Verkleinern; passen beide nicht nebeneinander, stehen sie untereinander.
     private func goalTitle(_ goal: CycleSettings.Goal) -> String {
-        goal == .conceive ? T("me.goal.conceive") : T("me.goal.track")
+        goal == .conceive ? T("q.goal.conceive") : T("q.goal.track")
     }
 
-    /// Ziel: Symbol in der Farbe des Ziels (ohne getönten Kreis) und zwei gleich breite Felder nebeneinander als
-    /// Umschalter (Blindtest v6: vorher zwei gestapelte Knöpfe unterschiedlicher Breite, gewählt schwarz).
+    /// Ziel als Frage „Wofür nutzt du Calendula?“ mit der Ringelblume davor (Blindtest v13: Kalender-Symbol und „Mein
+    /// Ziel“ sagten wenig) und zwei gleich breiten Feldern als Umschalter (Blindtest v6).
     private var goalGroup: some View {
         Card(spacing: 14) {
             HStack(spacing: 12) {
-                LineIcon(systemImage: goalSymbol(settings.goal),
-                         color: settings.goal == .conceive ? Palette.fertileText : Palette.marigoldText)
+                CalendulaMark(size: 24)
+                    .frame(width: 26, height: 26)
                 // Das gewählte Ziel steht nur einmal: als markierter Knopf darunter (Blindtest v4, Ich 1).
                 Text(T("me.goal"))
                     .font(Typo.sheetTitle)
@@ -109,7 +105,10 @@ struct MeView: View {
             }
             // Nebeneinander, gleich breit und gleich hoch: je eine Zeile ohne Haken. Gewählt wie ein Segment getönt mit orangem
             // Rand und oranger Schrift, nicht voll gefüllt (Blindtest v10: sah aus wie zwei Aktionsknöpfe).
-            HStack(spacing: 10) { goalChips }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { goalChips }
+                VStack(spacing: 10) { goalChips }
+            }
         }
     }
 
@@ -221,7 +220,8 @@ struct MeView: View {
             MeToggle(title: T("me.rem.period"), systemImage: "drop", isOn: $plan.periodSoon)
             if FertileWindow.enabled, settings.showFertile {
                 MeDivider()
-                MeToggle(title: T("me.rem.fertile"), systemImage: "leaf", isOn: $plan.fertile)
+                // Zeichen der App für fruchtbare Tage (blaues Band mit Raute) statt Blatt (Blindtest v13).
+                MeToggle(title: T("me.rem.fertile"), systemImage: nil, isOn: $plan.fertile)
             }
             MeDivider()
             MeToggle(title: T("me.rem.pill"), systemImage: "pills", isOn: $plan.pill)
@@ -418,15 +418,20 @@ struct MeDivider: View {
 }
 
 /// Schalter-Zeile mit feinem Symbol und Schalter im Handlungs-Orange wie die Knöpfe (Blindtest v10; mindestens 48 pt hoch).
+/// Ohne `systemImage` steht das Zeichen der fruchtbaren Tage (`FertileMark`) davor.
 struct MeToggle: View {
     let title: String
-    let systemImage: String
+    let systemImage: String?
     @Binding var isOn: Bool
 
     var body: some View {
         Toggle(isOn: $isOn) {
             HStack(spacing: 14) {
-                LineIcon(systemImage: systemImage, color: Palette.mute)
+                if let systemImage {
+                    LineIcon(systemImage: systemImage, color: Palette.mute)
+                } else {
+                    FertileMark()
+                }
                 Text(title)
                     .font(Typo.body)
                     .foregroundStyle(Palette.ink)
@@ -435,5 +440,21 @@ struct MeToggle: View {
         }
         .tint(Palette.action)
         .frame(minHeight: 48)
+    }
+}
+
+/// Zeichen der fruchtbaren Tage wie im Kalender und auf dem Bogen: schmales himmelblaues Band mit der Eisprung-Raute,
+/// so groß wie ein `LineIcon` (26 × 26 pt). Nur Schmuck, für VoiceOver verborgen.
+struct FertileMark: View {
+    var body: some View {
+        ZStack {
+            Capsule().fill(Palette.fertile).frame(width: 22, height: 5)
+            Diamond()
+                .fill(Palette.ovulation)
+                .overlay(Diamond().stroke(Palette.surface, lineWidth: 1.5))
+                .frame(width: 11, height: 11)
+        }
+        .frame(width: 26, height: 26)
+        .accessibilityHidden(true)
     }
 }

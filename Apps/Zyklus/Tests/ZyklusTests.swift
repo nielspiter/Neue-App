@@ -432,9 +432,10 @@ final class DesignV31LogicTests: XCTestCase {
         XCTAssertEqual(CycleBar.labelCenter(50, labelWidth: 300, width: 200), 100, "breiter als die Zeile: mittig")
     }
 
-    /// Blindtest v9 und v11: Spanne 23.–25. Dez., erwartet 24. Dez. → alle drei Tage sind „möglicher Beginn“ (wie der Text
-    /// „Spanne 23.–25. Dez.“ auf Heute), vergangene Tage nicht.
-    func testPossibleStartMarksWholeWindowFromToday() {
+    /// Blindtest v13: Spanne 23.–25. Dez., erwartet 24. Dez. → die Spanne nennt alle drei Tage (Text auf Heute), die
+    /// Punktlinie „möglicher Beginn“ im Kalender und in der Zeitleiste nur den 23. (vor dem gestreiften Balken); vergangene
+    /// Tage nicht.
+    func testPossibleEarlyStopsBeforeExpectedDay() {
         let p = [PeriodSpan(start: d(2026, 7, 4), length: 5), PeriodSpan(start: d(2026, 8, 1), length: 5),
                  PeriodSpan(start: d(2026, 8, 30), length: 5), PeriodSpan(start: d(2026, 9, 29), length: 5),
                  PeriodSpan(start: d(2026, 10, 27), length: 5), PeriodSpan(start: d(2026, 11, 25), length: 5)]
@@ -443,18 +444,19 @@ final class DesignV31LogicTests: XCTestCase {
         XCTAssertEqual(NextPeriod.window(f), d(2026, 12, 23)...d(2026, 12, 25))
         XCTAssertEqual(NextPeriod.possibleStart(f, today: d(2026, 12, 18)), [d(2026, 12, 23), d(2026, 12, 24), d(2026, 12, 25)])
         XCTAssertEqual(NextPeriod.possibleStart(f, today: d(2026, 12, 24)), [d(2026, 12, 24), d(2026, 12, 25)], "der 23. ist vorbei")
+        XCTAssertEqual(NextPeriod.possibleEarly(f, today: d(2026, 12, 18)), [d(2026, 12, 23)], "nur vor dem erwarteten Tag")
+        XCTAssertEqual(NextPeriod.possibleEarly(f, today: d(2026, 12, 24)), [], "am erwarteten Tag nichts mehr davor")
         let inDecember: (Date) -> Bool = { CycleMath.calendar.isDate($0, equalTo: self.d(2026, 12, 1), toGranularity: .month) }
         let kinds = CalendarLegend.kinds(period: [d(2026, 11, 25)], possible: [d(2026, 12, 23)], forecast: [d(2026, 12, 24)],
                                          fertile: [], ovulation: [], entries: [], inMonth: inDecember)
         XCTAssertEqual(kinds, [.possible, .forecast], "Blindtest v10: Periode des Vormonats steht nicht in der Legende")
-        // Zeitleiste der Tageskarte: dieselben Tage wie im Raster (Tag 29–31 = 23.–25. Dez.), Beginn am Tag 30 (24. Dez.).
+        // Zeitleiste der Tageskarte: dieselben Tage wie im Raster (Tag 29 = 23. Dez.), Beginn am Tag 30 (24. Dez.).
         guard let model = RulerModel.current(spans: p, forecast: f, showFertile: false) else { return XCTFail("kein Modell") }
-        XCTAssertEqual(model.possible, 29...31)
+        XCTAssertEqual(model.possible, 29...29)
         XCTAssertEqual(model.next?.lowerBound, 30)
-        // Bogen auf Heute: dieselben Tage gepunktet; Tag 30 (erwartet) liegt genau am runden Ende, Tag 31 einen Tag dahinter.
+        // Bogen auf Heute: kein eigenes Zeichen für die Spanne; Tag 30 (erwartet) liegt genau am runden Ende.
         let arc = ArcDays.make(model: model, forecast: f)
-        XCTAssertEqual(arc.window, 29...31)
-        XCTAssertEqual(arc.tailDays, 1)
+        XCTAssertTrue(arc.endCap)
         XCTAssertEqual(arc.startFraction(30), 1, accuracy: 0.0001)
         XCTAssertEqual(arc.startFraction(29), 28.0 / 29.0, accuracy: 0.0001)
     }
@@ -491,14 +493,15 @@ final class DesignV31LogicTests: XCTestCase {
         XCTAssertEqual(arc.days, 29, "die Spanne verlängert den Bogen nicht: heute bleibt bei 24/29")
     }
 
-    /// Blindtest v11: Eine sehr breite Spanne läuft höchstens `maxTailDays` Tage hinter das runde Ende.
-    func testArcWindowTailIsCapped() {
-        let model = RulerModel(days: 40, periodDays: 5, marker: 20, next: 30...34, possible: 26...36,
-                               start: d(2026, 11, 1), nextStart: d(2026, 11, 30), isCompleted: false)
-        let f = Forecast(cycleDay: 20, nextStart: d(2026, 11, 30), cycleLength: 29, periodLength: 5, basedOnHistory: true)
-        let arc = ArcDays.make(model: model, forecast: f)
-        XCTAssertEqual(arc.window, 26...33)
-        XCTAssertEqual(arc.tailDays, ArcDays.maxTailDays)
+    /// Blindtest v13: Am erwarteten Tag gibt es keinen „möglichen früheren Beginn“ mehr in der Zeitleiste.
+    func testRulerPossibleEmptyOnExpectedDay() {
+        let p = [PeriodSpan(start: d(2026, 7, 4), length: 5), PeriodSpan(start: d(2026, 8, 1), length: 5),
+                 PeriodSpan(start: d(2026, 8, 30), length: 5), PeriodSpan(start: d(2026, 9, 29), length: 5),
+                 PeriodSpan(start: d(2026, 10, 27), length: 5), PeriodSpan(start: d(2026, 11, 25), length: 5)]
+        let f = CycleMath.forecast(periods: p, today: d(2026, 12, 24))
+        guard let model = RulerModel.current(spans: p, forecast: f, showFertile: false) else { return XCTFail("kein Modell") }
+        XCTAssertNil(model.possible)
+        XCTAssertEqual(model.next?.lowerBound, 30)
     }
 
     func testArcGrowsWhenLate() {
