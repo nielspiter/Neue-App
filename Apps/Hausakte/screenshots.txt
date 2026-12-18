@@ -10,3 +10,4 @@ dark
 light
 8-en-akte -shotStage 2 -seedDemo YES -startTab archive -app.language en
 9-en-fristen -shotStage 2 -seedDemo YES -startTab deadlines -app.language en
+10-akte-liste -shotStage 2 -seedDemo YES -startTab archive -akte.folderLayout list

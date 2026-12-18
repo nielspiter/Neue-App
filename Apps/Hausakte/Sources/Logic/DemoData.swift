@@ -51,6 +51,13 @@ enum DemoData {
                           pageCount: 1, pageTexts: draft.pageTexts, deadline: draft.deadline)
             _ = try? store.add(doc, pdf: pdf)
         }
+        // Eine schon abgehakte Frist, damit „Erledigt“ auf den Fotos zu sehen ist.
+        let oldLines = ["Kfz-Versicherung · Kündigungsbestätigung", "Vertrag endet zum " + d(date(months: 1))]
+        var done = Deadline(kind: .cancelBy, date: date(months: 0, day: 12), quote: oldLines[1], page: 1, line: 2, certainty: .sure)
+        done.doneAt = date(months: 0, day: -2)
+        _ = try? store.add(Doc(title: "Kfz-Versicherung (alt)", kind: .carInsurance, folder: .car, personID: tobias,
+                               created: cal.date(byAdding: .day, value: -40, to: now) ?? now, pageCount: 1,
+                               pageTexts: [oldLines.joined(separator: "\n")], deadline: done), pdf: page(oldLines))
         store.setContacts(["Hausarzt Dr. Kraus · 089 123 456", "Nachbarin Frau Öztürk · 0170 555 0101"])
     }
 

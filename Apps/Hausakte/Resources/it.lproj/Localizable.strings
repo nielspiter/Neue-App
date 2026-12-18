@@ -237,3 +237,8 @@
 "deadline.markDone" = "Segna come fatto";
 "deadlines.done" = "Fatto (%d)";
 "deadline.undoDone" = "Ripristina";
+
+/* Mappen-Ansicht */
+"archive.layout.list" = "Mostra come elenco";
+"archive.layout.tiles" = "Mostra come riquadri";
+"archive.layout.complete" = "completo";

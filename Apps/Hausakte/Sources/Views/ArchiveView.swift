@@ -8,6 +8,9 @@ struct ArchiveView: View {
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
     @State private var query = ""
+    /// Mappen als Kacheln (Platz 1) oder als Aktenplan-Liste mit allen 7 Mappen (vorbereitete Alternative, umschaltbar).
+    /// Startargument für Bildschirmfotos: `-akte.folderLayout list`.
+    @AppStorage("akte.folderLayout") private var folderLayout = "tiles"
 
     var body: some View {
         NavigationStack {
@@ -81,18 +84,42 @@ struct ArchiveView: View {
         }
 
         let complete = Folder.allCases.filter { store.completeness(of: $0).isComplete && !store.docs(in: $0).isEmpty }.count
-        SectionLabel(title: T("archive.folders"), detail: T("archive.complete", complete, Folder.allCases.count))
-            .padding(.top, 26)
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                ForEach(Folder.allCases) { folder in
-                    NavigationLink(value: folder) { FolderTile(folder: folder) }
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            SectionLabel(title: T("archive.folders"), detail: T("archive.complete", complete, Folder.allCases.count))
+                .padding(.trailing, -20)
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) { folderLayout = folderLayout == "list" ? "tiles" : "list" }
+            } label: {
+                Image(systemName: folderLayout == "list" ? "square.grid.2x2" : "list.bullet")
+                    .font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.tab)
+                    .frame(width: 44, height: 32)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(folderLayout == "list" ? T("archive.layout.tiles") : T("archive.layout.list"))
+            .padding(.trailing, 8)
+        }
+        .padding(.top, 26)
+        if folderLayout == "list" {
+            VStack(spacing: 0) {
+                ForEach(Array(Folder.allCases.enumerated()), id: \.element) { i, folder in
+                    NavigationLink(value: folder) { FolderRow(folder: folder, divider: i > 0) }
                         .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 20)
+            .surfaceBox()
+            .padding(.horizontal, 20).padding(.top, 12)
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(Folder.allCases) { folder in
+                        NavigationLink(value: folder) { FolderTile(folder: folder) }
+                            .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 20)
+            }
+            .padding(.top, 12)
         }
-        .padding(.top, 12)
 
         let recent = store.docs.sorted { $0.created > $1.created }.prefix(3)
         if !recent.isEmpty {
@@ -189,6 +216,43 @@ struct FolderTile: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(folder.title + ", " + T("me.papers", docs.count))
+    }
+}
+
+/// Mappe als Zeile im Aktenplan: Nummer, Name, Anzahl oder erste Lücke, Vollständig-Haken.
+struct FolderRow: View {
+    let folder: Folder
+    let divider: Bool
+    @Environment(DocStore.self) private var store
+
+    var body: some View {
+        let docs = store.docs(in: folder).sorted { $0.created > $1.created }
+        let completeness = store.completeness(of: folder)
+        HStack(spacing: 12) {
+            PageThumb(url: docs.first.map { store.pdfURL(for: $0) }, width: 30, height: 40, marked: !docs.isEmpty)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(folder.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                if let gap = completeness.missing.first {
+                    Text(T("folder.missing", gap.title)).font(Typo.text(13, .medium, .footnote)).foregroundStyle(Palette.warn)
+                        .lineLimit(1)
+                } else {
+                    Text(docs.isEmpty ? T("folder.empty") : T("me.papers", docs.count))
+                        .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub).lineLimit(1)
+                }
+            }
+            Spacer(minLength: 0)
+            if completeness.isComplete && !docs.isEmpty {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.tab)
+                    .accessibilityLabel(T("archive.layout.complete"))
+            }
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .contentShape(Rectangle())
+        .overlay(alignment: .top) {
+            if divider { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 16) }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

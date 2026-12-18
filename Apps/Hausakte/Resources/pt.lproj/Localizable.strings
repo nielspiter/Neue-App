@@ -237,3 +237,8 @@
 "deadline.markDone" = "Marcar como tratado";
 "deadlines.done" = "Tratado (%d)";
 "deadline.undoDone" = "Repor";
+
+/* Mappen-Ansicht */
+"archive.layout.list" = "Mostrar em lista";
+"archive.layout.tiles" = "Mostrar em mosaico";
+"archive.layout.complete" = "completo";

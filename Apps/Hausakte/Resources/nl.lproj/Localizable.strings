@@ -237,3 +237,8 @@
 "deadline.markDone" = "Afgehandeld";
 "deadlines.done" = "Afgehandeld (%d)";
 "deadline.undoDone" = "Terugzetten";
+
+/* Mappen-Ansicht */
+"archive.layout.list" = "Als lijst tonen";
+"archive.layout.tiles" = "Als tegels tonen";
+"archive.layout.complete" = "volledig";
