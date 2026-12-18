@@ -1,8 +1,8 @@
 {
  "id": "zutatenklar",
  "leitbild": "Yuka",
- "stand": "Bevorzugte Fassung von Listinta auf TestFlight (17.12.): leichter Grundstil mit Blindtest-Verbesserungen, 8 Sprachen, Store-Texte und Datenschutzangaben als Entwurf. Vorstellung und Begründung mit Alternativen liegen vor.",
- "stand_datum": "2026-12-16",
+ "stand": "Listinta auf TestFlight (18.12.): leichter Grundstil mit eigenem Textmarker-Element, 8 Sprachen, Tabelle erkennt Etiketten in 8 Sprachen, Store-Bilder je Sprache, Begründung und Vorstellung fertig.",
+ "stand_datum": "2026-12-18",
  "ampel": "gruen",
  "fortschritt": 68,
  "naechstes": "Ihre Rückmeldung am iPhone; offen für Sie: Gegenlesen der Zutaten-Tabelle, Markenprüfung, Abo-Preise, Einreichen",
@@ -686,6 +686,26 @@
    "repo_pfad": "Apps/Zutatenklar/VORSTELLUNG.md",
    "zweig": "claude/zutatenklar-leitbild",
    "beschreibung": "Was die App kann, wichtigste Entscheidungen, was bei Ihnen liegt; verlinkt BEGRUENDUNG.md"
+  },
+  {
+   "titel": "Testversion Listinta (18.12.)",
+   "art": "Testversion",
+   "version": "18.12.2026",
+   "datum": "2026-12-18",
+   "url": "https://github.com/nielspiter/Neue-App/actions/runs/50276208981",
+   "repo_pfad": "Apps/Zutatenklar",
+   "zweig": "claude/zutatenklar-leitbild",
+   "beschreibung": "Textmarker-Element, mehrsprachige Etiketten, Textlinks je Zutat nebeneinander"
+  },
+  {
+   "titel": "App-Store-Bilder je Sprache (7 Sprachen × Start, Ergebnis)",
+   "art": "Bildschirme",
+   "version": "1",
+   "datum": "2026-12-18",
+   "url": "https://github.com/nielspiter/Neue-App/tree/claude/zutatenklar-leitbild/docs/screenshots",
+   "repo_pfad": "docs/screenshots/Zutatenklar-s-*.jpg",
+   "zweig": "claude/zutatenklar-leitbild",
+   "beschreibung": "mit übersetzten Beispielprodukten"
   }
  ],
  "festlegungen": [
