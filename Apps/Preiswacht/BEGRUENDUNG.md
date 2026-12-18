@@ -97,6 +97,8 @@ Alle Farben stehen zentral in `Sources/Views/Brand.swift` (Palette), hell und du
 ---
 
 ## Prüfungen
-- Prüflauf (Bau + Tests) grün: 49938066068 (17.12.); Lauf mit Astra Runde 3 + Bildschirmfotos: siehe `VERLAUF.md`.
+- Prüflauf (Bau + Tests) grün: 49938066068 (17.12.) und 50254559889 (18.12., mit Astra Runde 3 + Beispieldaten für Fotos).
+- Bildschirmfotos aus dem Simulator: Lauf 50254687180 grün, alle Bilder in `screenshots/` (dazu englische Fassung `Preiswacht-9-wache-en.jpg` und Bezahlseite in größter Schrift).
+- TestFlight: Archiv baut (Lauf 50254228474); Hochladen wartet auf den App-Eintrag bei Apple (nur Niels).
 - Texte: `scripts/check_strings.py` grün (8 Sprachen).
 - Offen vor der Einreichung (nicht vor TestFlight): AGB der Shops zum Preisabruf, Markenprüfung LimitBell, Muttersprachler-Prüfung der Store-Texte (koordination/FUER_NIELS_AM_ENDE.md).

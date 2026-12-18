@@ -28,4 +28,4 @@
 - Was Niels noch tun muss: `koordination/FUER_NIELS_AM_ENDE.md`, Abschnitt „preisalarme“
 
 ## Stand
-Gebaut und getestet (Prüflauf grün). TestFlight-Upload angestoßen; App-Store-Einreichung erst mit Niels' Ja.
+Gebaut und getestet (Prüflauf 50254559889 grün), echte Bildschirmfotos in `screenshots/`. TestFlight-Archiv baut; der Upload wartet nur noch auf den App-Eintrag bei Apple (Niels). App-Store-Einreichung erst mit Niels' Ja.
