@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil: Sprache (9 zur Wahl), Haushalt für die Gift-Hervorhebung, Gieß-Erinnerung, Abzeichen; Abo, Datenschutz und Löschen kommen vom Kern.
+/// Profil: Haushalt für die Gift-Hervorhebung ganz oben (Entwurf), dann Sprache (9 zur Wahl), Gieß-Erinnerung, Abzeichen; Abo, Datenschutz und Löschen kommen vom Kern.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -15,11 +15,6 @@ struct ProfileScreen: View {
         NavigationStack {
             CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 Section {
-                    LanguagePicker()
-                } header: {
-                    Text(T("profile.language.header"))
-                }
-                Section {
                     memberToggle("kids", T("q.household.kids"))
                     memberToggle("dog", T("q.household.dog"))
                     memberToggle("cat", T("q.household.cat"))
@@ -27,6 +22,11 @@ struct ProfileScreen: View {
                     Text(T("profile.household"))
                 } footer: {
                     Text(T("profile.household.footer"))
+                }
+                Section {
+                    LanguagePicker()
+                } header: {
+                    Text(T("profile.language.header"))
                 }
                 Section {
                     Toggle(T("profile.reminders"), isOn: $reminders)
