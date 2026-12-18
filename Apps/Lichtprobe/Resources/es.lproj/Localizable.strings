@@ -14,8 +14,8 @@
 "befund.keiner.text" = "Luz, color y horizonte están bien. La nitidez es correcta.";
 "befund.nichtReparierbar" = "no tiene arreglo, la verdad";
 "befund.unscharf" = "Desenfocada o movida";
-"befund.zuBlau" = "Algo demasiado azul";
-"befund.zuWarm" = "Algo demasiado amarilla";
+"befund.zuBlau" = "Algo azulada";
+"befund.zuWarm" = "Algo amarillenta";
 "ergebnis.bild" = "Foto corregida. Mantén pulsado para ver el original.";
 "ergebnis.gesichert" = "Guardada. El original no cambia.";
 "ergebnis.halten" = "Mantener = antes";
@@ -48,7 +48,7 @@
 "profil.abschnitt.daten" = "Tus datos";
 "profil.abschnitt.hilfe" = "Ayuda";
 "profil.archivLoeschen" = "Borrar archivo";
-"profil.archivLoeschen.frage" = "¿Borrar todo el archivo? Tus fotos en la app Fotos se quedan.";
+"profil.archivLoeschen.frage" = "¿Borrar todo el archivo? Tus fotos en la app Fotos se conservan.";
 "profil.bedingungen" = "Condiciones de uso";
 "profil.daten.text" = "Gradino no sube ninguna foto: tu iPhone hace el diagnóstico y la corrección. Sin cuenta ni anuncios. El archivo está solo en esta app.";
 "profil.datenschutz" = "Política de privacidad";
@@ -71,7 +71,7 @@
 "q.motiv.verein" = "Club y trabajo";
 "q.motiv.verkauf" = "Vender algo";
 "q.welcome.b1" = "Horizonte, luz, color y nitidez, medidos en segundos";
-"q.welcome.b2" = "Tira de prueba en vez de reguladores: cinco pasos, elige uno";
+"q.welcome.b2" = "Tira de prueba en vez de reguladores: cinco niveles, elige uno";
 "q.welcome.b3" = "Sin subir nada, sin cuenta, sin marca de agua";
 "q.welcome.sub" = "Gradino te dice qué falla en una foto y lo corrige con un toque.";
 "q.welcome.title" = "Entra la foto, sale el diagnóstico.";
@@ -79,10 +79,10 @@
 "serie.arbeitet" = "Revisando %1$d de %2$d …";
 "serie.bild" = "Foto %1$d, %2$@";
 "serie.gesichert" = "%d copias guardadas en Fotos.";
-"serie.lage.ansehen" = "revísala";
+"serie.lage.ansehen" = "por ver";
 "serie.lage.gerichtet" = "corregida";
 "serie.lage.gut" = "ya estaba bien";
-"serie.leer" = "Una serie entera de una vez: hasta 50 fotos, cada una con su diagnóstico, todas en la misma dirección.";
+"serie.leer" = "Una serie entera de una vez: hasta 50 fotos, cada una con su diagnóstico, todas corregidas igual.";
 "serie.neu" = "Nueva serie";
 "serie.sichern" = "Guardar %1$d · ver %2$d";
 "serie.stand" = "%1$d fotos · %2$d corregidas · %3$d por ver";
@@ -92,7 +92,7 @@
 "serie.waehlen" = "Elegir serie (hasta %d)";
 "start.leer.p1" = "¿Horizonte torcido? Se endereza.";
 "start.leer.p2" = "¿Cara en sombra? Se aclara.";
-"start.leer.p3" = "Tira de prueba en vez de reguladores: cinco pasos, toca uno.";
+"start.leer.p3" = "Tira de prueba en vez de reguladores: cinco niveles, toca uno.";
 "start.leer.text" = "Elige una foto. Gradino mide luz, color, horizonte y nitidez y te dice exactamente qué falla.";
 "start.leer.titel" = "¿Qué falla en tu foto?";
 "start.rest" = "Te quedan %d gratis esta semana";
@@ -107,7 +107,7 @@
 "streifen.erklaerung.dunkel" = "Medio paso más claro u oscuro por nivel. Fíjate en el cielo y las caras.";
 "streifen.erklaerung.gesichtImSchatten" = "Solo se aclaran las sombras, el cielo conserva el detalle.";
 "streifen.erklaerung.hell" = "Medio paso más claro u oscuro por nivel. Fíjate en el cielo y las caras.";
-"streifen.erklaerung.horizont" = "Un grado por paso. Al girar se recorta un poco el borde.";
+"streifen.erklaerung.horizont" = "Un grado por nivel. Al girar se recorta un poco el borde.";
 "streifen.erklaerung.unscharf" = "El desenfoque no se puede reparar de verdad.";
 "streifen.erklaerung.zuBlau" = "De frío a cálido. La piel debe verse natural, no naranja.";
 "streifen.erklaerung.zuWarm" = "De frío a cálido. El blanco debe volver a verse blanco.";
@@ -115,7 +115,7 @@
 "streifen.fertig" = "Listo";
 "streifen.kopf" = "Punto %1$d · %2$@";
 "streifen.mini" = "Abrir tira de prueba";
-"streifen.stufe" = "Paso %@";
+"streifen.stufe" = "Nivel %@";
 "streifen.uebernehmen" = "Aplicar";
 "streifen.wahl" = "%@ queda mejor";
 "streifen.weiter" = "Aplicar · ir al punto %d";
@@ -129,4 +129,4 @@
 "wert.unscharf" = "—";
 "wert.waermer" = "más cálida";
 "start.beispiel" = "Probar con una foto de ejemplo";
-"serie.ansehenKnopf" = "Revisar %d";
+"serie.ansehenKnopf" = "Ver %d";

@@ -335,3 +335,13 @@ Ocenę i poprawki wykonuje sam iPhone. Bez konta, bez wysyłania, bez reklam, be
 ZA DARMO I PEŁNA WERSJA
 Za darmo: 5 ocen tygodniowo, bez znaku wodnego. Gradino Pełna: bez limitu i serie – abonament miesięczny, roczny lub jednorazowy zakup. Ceny widzisz przed zakupem; anulujesz w każdej chwili w ustawieniach iPhone’a.
 ```
+## Hinweis für die Apple-Prüfung (App Review Notes, EN) – gegen Regel 4.3
+
+```text
+Gradino is not a general photo or video editor. It answers one question: "What is wrong with this photo?"
+It measures the photo on-device (Vision + Core Image): horizon tilt in degrees, exposure in stops, face in shadow, colour cast and blur,
+lists each finding, and fixes the repairable ones in one tap. Instead of sliders, a five-step "test strip" lets the user choose the strength.
+Blurry photos are flagged honestly and never "enhanced". Nothing is uploaded: no account, no server, no analytics.
+How to test: open the app, tap "Try with a sample photo" on the first screen (works without photo access and without a purchase).
+Batches (up to 50 photos) are part of Gradino Full; the paywall shows prices, the free weekly limit and a restore button.
+```

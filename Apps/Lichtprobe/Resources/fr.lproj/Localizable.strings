@@ -33,7 +33,7 @@
 "fertig.unscharf" = "Floue – impossible à sauver, mieux vaut la reprendre.";
 "fertig.zuBlau" = "Dominante bleue – réchauffée.";
 "fertig.zuWarm" = "Dominante jaune – refroidie.";
-"fertig.farbeGelassen" = "%@ – laissée telle quelle (question de goût, à choisir dans la bande d’essai).";
+"fertig.farbeGelassen" = "%@ – laissée telle quelle (question de goût, à choisir dans la bande test).";
 "paywall.b.archiv" = "Archives avant/après";
 "paywall.b.befund" = "Constats et corrections";
 "paywall.b.befund.free" = "5 par semaine";
@@ -79,13 +79,13 @@
 "serie.arbeitet" = "Vérification %1$d sur %2$d …";
 "serie.bild" = "Photo %1$d, %2$@";
 "serie.gesichert" = "%d copies enregistrées dans Photos.";
-"serie.lage.ansehen" = "à vérifier";
+"serie.lage.ansehen" = "à revoir";
 "serie.lage.gerichtet" = "corrigée";
 "serie.lage.gut" = "déjà bonne";
-"serie.leer" = "Toute une série d'un coup : jusqu'à 50 photos, chacune a son propre constat, toutes dans la même direction.";
+"serie.leer" = "Toute une série d'un coup : jusqu'à 50 photos, chacune a son propre constat, toutes corrigées de la même façon.";
 "serie.neu" = "Nouvelle série";
-"serie.sichern" = "Enregistrer %1$d · voir %2$d";
-"serie.stand" = "%1$d photos · %2$d corrigées · %3$d à voir";
+"serie.sichern" = "Enregistrer %1$d · revoir %2$d";
+"serie.stand" = "%1$d photos · %2$d corrigées · %3$d à revoir";
 "serie.titel" = "Séries";
 "serie.voll" = "Les séries sont incluses dans Gradino Complet.";
 "serie.vollAnsehen" = "Voir Complet";
@@ -95,7 +95,7 @@
 "start.leer.p3" = "Bande test au lieu de curseurs : cinq niveaux, touches-en un.";
 "start.leer.text" = "Choisis une photo. Gradino mesure la lumière, la couleur, l'horizon et la netteté et te dit précisément ce qui ne va pas.";
 "start.leer.titel" = "Qu'est-ce qui cloche sur ta photo ?";
-"start.rest" = "Encore %d gratuites cette semaine";
+"start.rest" = "Encore %d gratuits cette semaine";
 "start.zeile" = "Dernière photo · %@ · vérifiée";
 "streifen.art.dunkel" = "Éclaircir";
 "streifen.art.gesichtImSchatten" = "Éclaircir les ombres";
@@ -118,7 +118,7 @@
 "streifen.stufe" = "Niveau %@";
 "streifen.uebernehmen" = "Appliquer";
 "streifen.wahl" = "%@ convient le mieux";
-"streifen.weiter" = "Appliquer · point %d suivant";
+"streifen.weiter" = "Appliquer · passer au point %d";
 "tab.archiv" = "Archives";
 "tab.licht" = "Lumière";
 "tab.profil" = "Profil";
@@ -129,4 +129,4 @@
 "wert.unscharf" = "—";
 "wert.waermer" = "plus chaud";
 "start.beispiel" = "Essayer avec une photo d’exemple";
-"serie.ansehenKnopf" = "Examiner %d";
+"serie.ansehenKnopf" = "Revoir %d";
