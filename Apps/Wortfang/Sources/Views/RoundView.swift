@@ -288,17 +288,18 @@ struct Rueckmeldung: View {
 struct AntwortStreifen: View {
     let word: WordCard
     let gewaehlt: Bool
-    /// Nach dem Prüfen: richtig (blau mit Haken), falsch gewählt (rot), sonst neutral.
+    /// Nach dem Prüfen: richtig (grün), falsch gewählt (Graphit, ohne Strafrot), sonst neutral.
+    /// Vor dem Prüfen zeigt die Wahl nur Rahmen und zarte Tönung (Blindprüfung 18.12.: gefüllte Akzentfläche wirkte wie „falsch“).
     let ergebnis: Bool?
     let action: () -> Void
 
     private var flaeche: Color {
         if let ergebnis { return ergebnis ? Stil.richtig : Stil.rot }
-        return gewaehlt ? Stil.akzent : Stil.karte
+        return gewaehlt ? Stil.hauch : Stil.karte
     }
 
     private var textFarbe: Color {
-        (gewaehlt || ergebnis != nil) ? Stil.aufAkzent : Stil.tinte
+        ergebnis != nil ? Stil.aufAkzent : Stil.tinte
     }
 
     var body: some View {
@@ -340,7 +341,7 @@ struct AntwortStreifen: View {
         }
         .frame(minHeight: Stil.kachelHoehe)
         .background(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).fill(flaeche))
-        .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(gewaehlt ? Stil.tinte : Stil.linie, lineWidth: gewaehlt ? 2 : Stil.strich))
+        .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(gewaehlt && ergebnis == nil ? Stil.akzent : Stil.linie, lineWidth: gewaehlt && ergebnis == nil ? 2 : Stil.strich))
     }
 }
 
@@ -684,10 +685,10 @@ struct SatzAufgabe: View {
         Button(action: action) {
             Text(text)
                 .schrift(.textStark)
-                .foregroundStyle(gelegt ? Stil.aufAkzent : Stil.tinte)
+                .foregroundStyle(gelegt ? Stil.aufKnopf : Stil.tinte)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 44)
-                .background(BandForm().fill(gelegt ? Stil.akzent : Stil.karte))
+                .background(BandForm().fill(gelegt ? Stil.knopf : Stil.karte))
                 .overlay(BandForm().stroke(Stil.linie, lineWidth: Stil.strich))
         }
         .buttonStyle(.plain)
@@ -763,8 +764,8 @@ struct PaarAufgabe: View {
 
     private func paarKnopf(_ text: String, id: UUID, gewaehlt: Bool, falsch: Bool = false, action: @escaping () -> Void) -> some View {
         let fertigesPaar = erledigt.contains(id)
-        let flaeche: Color = fertigesPaar ? Stil.papier : (falsch ? Stil.rot : (gewaehlt ? Stil.akzent : Stil.karte))
-        let textFarbe: Color = fertigesPaar ? Stil.leise : ((gewaehlt || falsch) ? Stil.aufAkzent : Stil.tinte)
+        let flaeche: Color = fertigesPaar ? Stil.papier : (falsch ? Stil.rot : (gewaehlt ? Stil.hauch : Stil.karte))
+        let textFarbe: Color = fertigesPaar ? Stil.leise : (falsch ? Stil.aufAkzent : Stil.tinte)
         return Button(action: action) {
             Text(text)
                 .schrift(.textStark)
@@ -772,7 +773,7 @@ struct PaarAufgabe: View {
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, 10)
                 .frame(maxWidth: .infinity, minHeight: Stil.kachelHoehe, alignment: .leading)
-                .wortFlaeche(flaeche, rand: fertigesPaar ? Stil.regel : Stil.linie)
+                .wortFlaeche(flaeche, rand: fertigesPaar ? Stil.regel : (gewaehlt ? Stil.akzent : Stil.linie))
         }
         .buttonStyle(.plain)
         .disabled(fertigesPaar)

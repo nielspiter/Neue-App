@@ -100,13 +100,13 @@ struct ScenesView: View {
         } label: {
             Text(titel)
                 .schrift(.notizStark)
-                .foregroundStyle(aktiv ? Stil.aufAkzent : Stil.tinte)
+                .foregroundStyle(aktiv ? Stil.aufKnopf : Stil.tinte)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .frame(minHeight: 36)
-                .background(aktiv ? Stil.akzent : Stil.karte)
-                .overlay(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).stroke(Stil.linie, lineWidth: Stil.strich))
+                .background(Capsule(style: .continuous).fill(aktiv ? Stil.knopf : Stil.karte))
+                .overlay(Capsule(style: .continuous).stroke(aktiv ? Color.clear : Stil.linie, lineWidth: Stil.strich))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(aktiv ? .isSelected : [])

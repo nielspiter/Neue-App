@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Merktreppe: fünf nach rechts ansteigende Stufen (1 – 3 – 7 – 14 – 30 Tage), auf jeder eine Kapsel mit der Wortzahl.
-/// Stufe 1 Graphit (kommt morgen wieder), die anderen in der Akzentfarbe; oben angekommen sitzt ein Wort. Ersetzt Ring und Balken.
+/// Zahlen als zart getönte Kapseln, die oberste Stufe (sitzt) in Mohnrot. Ersetzt Ring und Balken.
 struct MerktreppeBild: View {
     let stufen: [Int]
     let faellig: Int
@@ -30,8 +30,16 @@ struct MerktreppeBild: View {
 
     private func stufe(index: Int, zahl: Int) -> some View {
         VStack(spacing: 4) {
-            PraegeBand(text: "\(zahl)", farbe: index == 0 ? Stil.rot : Stil.akzent, rolle: .bandZahl, breit: true)
-                .padding(.horizontal, -1)
+            // Zahl als Kapsel: oberste Stufe (sitzt) in Mohnrot, die anderen zart getönt – Rot heißt hier nie „falsch“.
+            Text("\(zahl)")
+                .schrift(.bandZahl)
+                .monospacedDigit()
+                .foregroundStyle(index == 4 ? Stil.aufAkzent : Stil.tinte)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity, minHeight: 32)
+                .background(Capsule(style: .continuous).fill(index == 4 ? Stil.akzent : Stil.hauch))
+                .padding(.horizontal, 4)
             Text(T("stair.step", index + 1))
                 .schrift(.notizStark)
                 .foregroundStyle(Stil.leise)

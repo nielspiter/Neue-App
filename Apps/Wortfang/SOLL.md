@@ -51,7 +51,7 @@ Zurückstellen, wenn nach 4 Wochen Test weniger als 25 % der Testnutzer an 4 von
 | V1 | Eigene Fotos als Szenen (Abschnitt 3.1) |
 | V2 | Keine Energie, keine Herzen, keine Werbung; gratis: Startpaket + 3 Fotos/Tag + Tagesrunde |
 | V3 | Text-Fotos (Speisekarte, Schild) mit Merken-Knopf |
-| V4 | „Reise-Modus“: vor einem Datum Szenen für den Zielort priorisieren |
+| V4 | „Reise-Modus“: bis 60 Tage vor dem Reisedatum kommen Wörter aus Reise-Szenen zuerst in die Runde (gebaut 18.12.) |
 
 ## 8. Vermeiden
 Energie/Herzen, Ranglisten mit Fremden (Daten verlassen das Handy), Werbung, Maskottchen-Schuld-Mitteilungen, Konto-Pflicht.
@@ -69,10 +69,14 @@ Oberflächensprache), Startpaket je Lernsprache. App-Store-Texte in 8 Sprachen.
 Duolingo hat Webversion und Konto-Abgleich → später: Abgleich über die iCloud des Nutzers (CloudKit privat) + „Mit Apple anmelden“ nur falls nötig; Webversion
 als Lesezugriff auf eigene Szenen (nachrangig).
 
-## 12. Kein KI-Look (Inhaber 14.12. 18:15 B, Pflicht)
-Keine verbotenen Muster (runde Karten mit Schatten, 2×2-Kacheln, Symbol im Farbkreis, „Guten Morgen“, Fortschrittsring als Hauptelement, Verläufe, Emoji,
-Funkel-Symbole). Stattdessen: eigenes Raster mit Ungleichheit, 3 Schriftstufen, eigene Symbole, ein zur Sache erfundenes Fortschrittsbild
-(Idee: „Fangnetz“/Wortsammlung als Karteikasten-Fächer statt Ring), echte Beispielwörter. Blindprüfung Claude-Unter-Agent + Astra.
+## 12. Kein KI-Look und Projektstandard Design (Inhaber 14.12. 18:15 B, 22:55, 23:00, 23:25; Pflicht)
+Gilt in der Fassung des Projektstandards (`koordination/DESIGN_STANDARD.md`, Vorrang vor der früheren Sperre gegen runde Karten):
+leicht und modern wie Cal AI, kühles Hellgrau `#F6F7F9`, weiße Karten mit feiner Linie (Radius 20 bzw. 12), Systemschrift SF Pro, keine Versalien-Etiketten,
+keine dicken Rahmen, keine Stempel. Eine Akzentfarbe: **Mohnrot `#D52B23`** (aus dem „LEX“-Band des ersten Logos; dunkel `#E5443A`, Tönung `#FDECEA`),
+Haupttaste schwarze Pille. „Richtig“ grün, „noch nicht“ ruhiges Graphit statt Strafrot (passt zu „ohne Strafe“).
+Markenzeichen: Merktreppe (Fortschrittsbild statt Ring) und Wort-Marken direkt im eigenen Foto. Alter Grundstil „Prägeband“ (Blau/Rot, Staatliches, 2-pt-Rahmen)
+fällt nach dem Standard durch und liegt als Alternative in `entwuerfe/bilder/`; Umschalter für die Farbe: Startargument `-stil mohn|tinte|blau` (`Sources/Stil.swift`).
+Blindprüfung: Claude-Unteragent (Astra ohne Guthaben, Inhaber 17.12.: spielt keine Rolle).
 
 ## 13. Aufbau-Variante (docs/VARIANTEN.md)
 Menü floating · Fortschritt counter · Antworten tiles · Titel links · Bezahlseite calm · Analyse rings (Kombination noch frei; eigene 5er-Leiste wie Bibel).
@@ -87,6 +91,7 @@ Markenname „Wortfang“ prüfen; Fotos an KI-Anbieter (Datenblatt, Zustimmung)
 ## 16. Marke und Gestaltung (Inhaber 14.12. 19:40/19:50, Pflicht)
 1. Internationaler Name: „Wortfang“ fällt durch (nur Deutsch). **Gewählt: Pictolex** (Einigung Claude + Astra in Runde 2, 14.12.2026; Ersatz Etivoca); Prüfung in `marke/namen.md`. Untertitel im App Store je Sprache übersetzt, Name bleibt gleich.
 2. Mehrsprachig von Anfang an: 8 Sprachen + Sprachumschalter (umgesetzt in L10n.swift).
-3. Reihenfolge: Name → Markenidee („Pictolex macht deine Welt zu deinem eigenen Wörterbuch: Prägebänder auf deinen Alltagsfotos“) → Logo (Prägeband-Etikett) → Grundstile (Prägeband passt
-   bereits zur Markenidee) → Bildschirme. Ergebnis und verworfene Vorschläge in `marke/`.
+3. Reihenfolge: Name → Markenidee („Pictolex macht deine Welt zu deinem eigenen Wörterbuch: Wort-Marken auf deinen Alltagsfotos“) → Logo
+   (18.12.: Sucher-Ecken + mohnrote Wort-Marke auf Weiß, `marke/logo/v2/`; früher Prägeband-Etikett) → Grundstil „Mohn leicht“ → Bildschirme.
+   Ergebnis und verworfene Vorschläge in `marke/`.
 4. Jede Stufe Claude + Astra, blind, bis zu 3 Runden; Zusatzkriterium „passt zu Name und Markenidee“.
