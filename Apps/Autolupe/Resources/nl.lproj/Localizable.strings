@@ -47,8 +47,8 @@
 "garage.empty.text" = "Ga voor de auto staan en start de keuring. Gegevens uit de advertentie zijn optioneel.";
 "garage.saved" = "Bewaard";
 "garage.newCar" = "Nieuwe auto";
-"garage.lastWalk" = "Laatste ronde";
-"garage.newWalk" = "Nieuwe ronde starten";
+"garage.lastWalk" = "Laatste rondgang";
+"garage.newWalk" = "Nieuwe rondgang starten";
 "garage.details" = "Details";
 "ms.vin" = "VIN";
 "ms.walk" = "Rondgang";
@@ -220,7 +220,7 @@
 "form.discard" = "Auto afwijzen";
 "form.restore" = "Terug in de garage";
 "vin.label" = "VIN · ontcijferd op de iPhone";
-"vin.title" = "Tik de chassisnummer in";
+"vin.title" = "Tik het chassisnummer in";
 "vin.where" = "17 tekens, onder aan de voorruit, op de B-stijl en op het kentekenbewijs (veld E). Zonder internet, zonder AI, gratis.";
 "vin.count" = "%ld van 17 tekens";
 "vin.invalid" = "Positie %@: een VIN bevat nooit I, O of Q. Meestal is 1 of 0 bedoeld.";
@@ -311,21 +311,21 @@
 "vin.scan.hint" = "Richt de camera op de streepjescode in de bestuurdersdeur, het plaatje onderaan de voorruit of veld E van het kentekenbewijs.";
 
 /* Beispiel-Bestand für Bildschirmfotos */
-"demo.1.t" = "Lak voorspatbord rechts wijkt af";
+"demo.1.t" = "Lak spatbord rechtsvoor wijkt af";
 "demo.1.r" = "In tegenlicht lichter dan de deur, fijner oppervlak – waarschijnlijk overgespoten.";
 "demo.1.q" = "Is het spatbord gespoten of vervangen? Is er een factuur?";
 "demo.2.t" = "Banden voor nog maar 3,0 mm";
 "demo.2.r" = "Binnenkort zijn twee nieuwe zomerbanden nodig.";
 "demo.2.q" = "Horen er winterbanden bij?";
-"demo.3.t" = "Kier motorkap rechts 2 mm breder";
-"demo.3.r" = "Kan afstelling zijn; samen met station 2 navragen.";
+"demo.3.t" = "Naad motorkap rechts 2 mm breder";
+"demo.3.r" = "Kan afstelling zijn; samen met punt 2 navragen.";
 "demo.3.q" = "Heeft de auto rechtsvoor schade gehad?";
-"demo.4.t" = "Kras zijpaneel linksachter";
+"demo.4.t" = "Kras achterscherm links";
 "demo.4.r" = "Oppervlakkig, grondverf niet zichtbaar.";
 "demo.4.q" = "Is de kras al in de prijs verwerkt?";
 "demo.5.t" = "Steenslag op motorkap";
 "demo.5.r" = "Veel kleine inslagen, typisch voor snelweg.";
-"demo.6.t" = "Deuk voorspatbord rechts";
+"demo.6.t" = "Deuk spatbord rechtsvoor";
 "demo.6.r" = "De lichtreflectie knikt.";
 "demo.6.q" = "Waar komt de deuk vandaan?";
 "demo.7.t" = "Deur linksachter andere tint";

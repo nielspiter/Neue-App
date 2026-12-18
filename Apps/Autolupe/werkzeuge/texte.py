@@ -1,3 +1,6 @@
+# VERALTET (18.12.2026): Die .strings-Dateien werden direkt gepflegt und sind gegengelesen (UEBERSETZUNG_GEPRUEFT.md).
+# NICHT ausführen - es würde 32 neuere Texte und die Korrekturen überschreiben.
+import sys; sys.exit("texte.py ist veraltet, siehe Kopfzeile")
 """Erzeugt Resources/<sprache>.lproj/Localizable.strings und InfoPlist.strings für Autolupe (8 Sprachen).
 Aufruf: python3 Apps/Autolupe/werkzeuge/texte.py   (Reihenfolge je Zeile: de, en, fr, es, it, pt, nl, pl)
 Prüft danach selbst: jeder Text-Schlüssel, der im Quelltext als Zeichenkette steht, ist vorhanden (auch solche,

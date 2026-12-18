@@ -1,4 +1,4 @@
-# Autolupe (Projekt „fahrzeugcheck“) – Steckbrief
+# Rondaro (intern Autolupe, Projekt „fahrzeugcheck“) – Steckbrief
 
 Arbeitsname: **Autolupe** · Untertitel (Vorschlag): „Gebrauchtwagen prüfen mit Fotos“ · Projekt-id `fahrzeugcheck`
 Start: 14.12.2026 (Inhaber: „die letzten 23 Apps … genauso abarbeiten“), Konto 2, Zweig `claude/fahrzeugcheck-leitbild` (von `claude/project-thread-hebc7k`).
@@ -14,3 +14,19 @@ Start: 14.12.2026 (Inhaber: „die letzten 23 Apps … genauso abarbeiten“), K
 - **Preis (Vorschlag, Geld entscheidet der Inhaber):** Monat 6,99 €, Jahr 24,99 €, 3 Tage gratis; gratis immer: eine vollständige
   Besichtigung, Fahrgestellnummer entschlüsseln, Checklisten.
 - **Sprachen:** DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil.
+
+## Standardabfrage des Inhabers (koordination/INNOVATIONS_CHECKLISTE.md, beantwortet 18.12.2026)
+
+1. **Worum geht es?** Wer einen Gebrauchtwagen anschaut, geht mit Rondaro einmal ums Auto, macht an 12 Stellen Fotos und bekommt einen verständlichen Prüfbericht: was auffällt, wie sicher das ist, was man fragen sollte, wie viel man nachverhandeln kann.
+2. **Problem:** Privatkäufer erkennen Unfallschäden, Rost, abgefahrene Reifen oder einen zurückgedrehten Tacho oft nicht. Eine Prüfung beim Sachverständigen kostet 100–200 € und braucht einen Termin; Historien-Berichte (carVertical, CARFAX) kosten 25–40 € je Auto und sagen nichts über den Zustand heute.
+3. **Schwierigkeiten:** Aufregung beim Termin, Verkäufer drängt, man weiß nicht, wo man hinschauen soll, und vergisst Fragen.
+4. **Wen betrifft es?** Privatleute, die gebraucht kaufen (in Deutschland rund 6–7 Mio. Halterwechsel im Jahr, KBA), meist 3–6 Autos in wenigen Wochen.
+5. **Besondere Fragen:** Wie sicher ist ein Befund aus einem Handyfoto? Wie zeigt man Unsicherheit ehrlich? Wie rechnet man eine Verhandlungsspanne, ohne etwas zu versprechen?
+6. **Fehler und Unsicherheiten:** Die KI kann Schäden übersehen oder Spiegelungen für Kratzer halten; schlechtes Licht; Fahrgestellnummern mit Lesefehlern (O/0, I/1). Abgefangen durch Sicherheitsstufe und Begründung je Befund, „nachsehen“ statt „Schaden“ bei Unsicherheit, Prüfziffer bei der Nummer, klaren Hinweis „kein Gutachten“.
+7. **Lösung:** geführter Rundgang mit Schablone je Station, Auswertung pro Station, Bericht mit Urteil zuerst, Verhandlungsliste, Vergleich von bis zu 3 Autos, Checklisten für Probefahrt und Vertrag, Nummer offline entschlüsselt.
+8. **Wer profitiert?** Käufer (weniger Fehlkäufe, Argumente beim Preis), auch faire Verkäufer (nachvollziehbarer Zustand).
+9. **Aufwand:** Kern (Kamera, Bezahlseite, Profil, Sprachen) ist vorhanden; app-eigener Teil ca. 60–80 Stunden Claude-Arbeit (Leitbild, Entwürfe, Bau, 8 Sprachen, Tests).
+10. **Kosten:** KI-Auswertung ca. 0,5–2 Cent je Foto-Station über den Vermittler; Apple-Gebühr; keine Datenkäufe.
+11. **Dauer:** Testversion seit 15.12. baubar; bis zur Einreichung noch Markenprüfung, Bildschirmfotos und Store-Texte (Plan: Januar 2027).
+
+**Ergänzung (kurz):** Neu ist die Zustandsprüfung vor Ort mit dem Handy statt eingekaufter Vergangenheit; Marktführer verkaufen Historien-Daten, Klagen in Bewertungen: „teuer, leere Berichte“. Bezahlt wird vom Nutzer (Abo, 1 Besichtigung gratis). Größtes Risiko: falsche Sicherheit – deshalb überall Spanne, Sicherheitsstufe und „ersetzt keine Prüfung durch eine Werkstatt“. Wachstum: weitere Länder (8 Sprachen vorhanden), später Partner für Historien-Daten (Hürde Geld/Vertrag).

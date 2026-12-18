@@ -47,8 +47,8 @@
 "garage.empty.text" = "Stand in front of the car and start the inspection. Details from the ad are optional.";
 "garage.saved" = "Saved";
 "garage.newCar" = "New car";
-"garage.lastWalk" = "Last walk-around";
-"garage.newWalk" = "Start a new walk-around";
+"garage.lastWalk" = "Last walk-round";
+"garage.newWalk" = "Start a new walk-round";
 "garage.details" = "Details";
 "ms.vin" = "VIN";
 "ms.walk" = "Walk-round";
@@ -194,7 +194,7 @@
 "reports.row.km" = "Kilometres";
 "reports.row.miles" = "Miles";
 "reports.row.findings" = "Findings";
-"reports.row.range" = "Room to negotiate €";
+"reports.row.range" = "Leeway €";
 "reports.row.tread" = "Front tyres mm";
 "reports.row.realistic" = "Realistic, estimated €";
 "reports.best.note" = "Highlighted: fewest findings, then lowest realistic price. Tyres and paint already deducted.";

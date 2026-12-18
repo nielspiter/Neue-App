@@ -48,7 +48,7 @@
 "garage.saved" = "Zapisane";
 "garage.newCar" = "Nowe auto";
 "garage.lastWalk" = "Ostatni obchód";
-"garage.newWalk" = "Nowy obchód auta";
+"garage.newWalk" = "Rozpocznij nowy obchód";
 "garage.details" = "Szczegóły";
 "ms.vin" = "VIN";
 "ms.walk" = "Obchód";
@@ -275,7 +275,7 @@
 "cl.papers.4" = "Badanie techniczne ważne, bez poważnych usterek";
 "cl.papers.5" = "Wymiana rozrządu i oleju udokumentowana";
 "cl.papers.6" = "Oba kluczyki są i działają";
-"cl.contract" = "Umowa kupna";
+"cl.contract" = "Umowa kupna-sprzedaży";
 "cl.contract.1" = "Pisemna umowa z VIN, przebiegiem i ceną";
 "cl.contract.2" = "Znane usterki i szkody powypadkowe na piśmie";
 "cl.contract.3" = "„Bezwypadkowy” tylko z pisemnym zapewnieniem sprzedawcy";
