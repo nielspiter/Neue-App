@@ -74,7 +74,7 @@ blind geprüft**. Die Prüfung nach Abschnitt 4 des Standards ist damit **noch n
   - Grund kühles Hellgrau #F6F7F9, weiße Karten, Systemschrift SF Pro, große Zahlen leicht und gerundet, ein schwarzer Hauptknopf.
   - **Koralle #F2655A** ist die einzige Akzentfarbe. Sie färbt nur Flächen und Markierungen (Periode, Bogen, Schalter). Text in Koralle
     ist dunkler (#B8392F), damit er gut lesbar bleibt.
-  - **Türkis** steht für die fruchtbaren Tage (geschätzt).
+  - **Himmelblau** #3B8FE8 steht für die fruchtbaren Tage (geschätzt). **Geändert 18.12.:** vorher Türkis; Türkis nutzt Flo für dieselbe Bedeutung (Liste „nie ähnlich“), darum eigene Farbe. Bilder unten zeigen teils noch Türkis.
   - **Ringelblumen-Orange #F5A524** taucht nur klein auf: beim Eisprung-Punkt und beim Symbol für Stimmung.
   - Der Dunkelmodus wird mit gebaut.
 - **Warum:**
@@ -86,7 +86,7 @@ blind geprüft**. Die Prüfung nach Abschnitt 4 des Standards ist damit **noch n
   - Das Orange stammt aus dem Blindtest 17.12. („Leitfarbe aus der Ringelblume“). Es ist nur klein eingesetzt, weil der Standard eine
     einzige Akzentfarbe je App vorsieht.
 - **Annahmen und Spannungen (ehrlich):**
-  - Laut Leitbild, Liste „nie ähnlich“, nutzt Flo Türkis für fruchtbare Tage. Die Bedeutung ist also gleich, und das ist ein Risiko für
+  - Laut Leitbild, Liste „nie ähnlich“, nutzt Flo Türkis für fruchtbare Tage (deshalb seit 18.12. Himmelblau). Das war ein Risiko für
     die Abgrenzung. Wir halten es für vertretbar, weil Form, Grundfarbe und Aufbau klar anders sind (Blindtest 17.12.: „Flo: nein“).
     Das ist eine **Annahme**.
   - Der Blindtest 17.12. wollte Orange als Hauptfarbe. Das widerspricht der Koralle-Reservierung, deshalb ist Orange nur zweite Farbe.

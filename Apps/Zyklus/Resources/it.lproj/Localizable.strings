@@ -186,7 +186,7 @@
 "me.showFertile" = "Mostra giorni fertili";
 "me.reminders" = "Promemoria";
 "me.reminders.footer" = "I promemoria funzionano solo su questo iPhone.";
-"me.rem.period" = "Mestruazioni tra 2 giorni";
+"me.rem.period" = "Avvisami 2 giorni prima delle mestruazioni";
 "me.rem.fertile" = "Inizio dei giorni fertili";
 "me.rem.pill" = "Pillola quotidiana";
 "me.rem.pill.time" = "Ora";

@@ -21,7 +21,7 @@ def draw(bg, track, today):
     def ang(day): return 180 + 180 * (day - 1) / 28
     d.arc(box, 180, 360, fill=hexrgb(track), width=lw)
     d.arc(box, ang(1), ang(5), fill=hexrgb("F2655A"), width=lw)       # Periode
-    d.arc(box, ang(10), ang(16), fill=hexrgb("2BB3A3"), width=lw)     # fruchtbar
+    d.arc(box, ang(10), ang(16), fill=hexrgb("3B8FE8"), width=lw)     # fruchtbar
     d.arc(box, ang(27), 360, fill=hexrgb("F8CDC8") if bg == "FFFFFF" else hexrgb("6A3632"), width=lw)  # nächste Periode
     def dot(day, rad, col, ring=None):
         a = math.radians(ang(day)); x = cx + (r - lw / 2) * math.cos(a); y = cy + (r - lw / 2) * math.sin(a)

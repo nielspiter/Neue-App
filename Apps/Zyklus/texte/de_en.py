@@ -203,7 +203,7 @@ S = {
  "me.showFertile": ("Fruchtbare Tage zeigen", "Show fertile days"),
  "me.reminders": ("Erinnerungen", "Reminders"),
  "me.reminders.footer": ("Erinnerungen laufen nur auf diesem iPhone.", "Reminders run only on this iPhone."),
- "me.rem.period": ("Periode in 2 Tagen", "Period in 2 days"),
+ "me.rem.period": ("2 Tage vor der Periode erinnern", "Remind me 2 days before my period"),
  "me.rem.fertile": ("Beginn der fruchtbaren Tage", "Start of fertile days"),
  "me.rem.pill": ("Pille täglich", "Daily pill"),
  "me.rem.pill.time": ("Uhrzeit", "Time"),

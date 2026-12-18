@@ -186,7 +186,7 @@
 "me.showFertile" = "Afficher les jours fertiles";
 "me.reminders" = "Rappels";
 "me.reminders.footer" = "Les rappels fonctionnent uniquement sur cet iPhone.";
-"me.rem.period" = "Règles dans 2 jours";
+"me.rem.period" = "Me rappeler 2 jours avant les règles";
 "me.rem.fertile" = "Début des jours fertiles";
 "me.rem.pill" = "Pilule quotidienne";
 "me.rem.pill.time" = "Heure";

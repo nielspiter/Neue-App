@@ -186,7 +186,7 @@
 "me.showFertile" = "Fruchtbare Tage zeigen";
 "me.reminders" = "Erinnerungen";
 "me.reminders.footer" = "Erinnerungen laufen nur auf diesem iPhone.";
-"me.rem.period" = "Periode in 2 Tagen";
+"me.rem.period" = "2 Tage vor der Periode erinnern";
 "me.rem.fertile" = "Beginn der fruchtbaren Tage";
 "me.rem.pill" = "Pille täglich";
 "me.rem.pill.time" = "Uhrzeit";

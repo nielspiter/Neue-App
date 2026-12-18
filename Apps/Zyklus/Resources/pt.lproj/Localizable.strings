@@ -186,7 +186,7 @@
 "me.showFertile" = "Mostrar dias férteis";
 "me.reminders" = "Lembretes";
 "me.reminders.footer" = "Os lembretes funcionam só neste iPhone.";
-"me.rem.period" = "Menstruação daqui a 2 dias";
+"me.rem.period" = "Lembrar 2 dias antes da menstruação";
 "me.rem.fertile" = "Início dos dias férteis";
 "me.rem.pill" = "Pílula diária";
 "me.rem.pill.time" = "Hora";

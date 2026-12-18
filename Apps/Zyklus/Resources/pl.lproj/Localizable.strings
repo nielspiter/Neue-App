@@ -186,7 +186,7 @@
 "me.showFertile" = "Pokaż dni płodne";
 "me.reminders" = "Przypomnienia";
 "me.reminders.footer" = "Przypomnienia działają tylko na tym iPhonie.";
-"me.rem.period" = "Okres za 2 dni";
+"me.rem.period" = "Przypomnij 2 dni przed okresem";
 "me.rem.fertile" = "Początek dni płodnych";
 "me.rem.pill" = "Codzienna tabletka";
 "me.rem.pill.time" = "Godzina";
