@@ -1,471 +1,475 @@
 {
- "id": "astrologie",
- "name": "Aspekta (Astrologie)",
- "bereich_id": "apps",
- "zustaendig": "Konto 1",
- "leitbild": "Co–Star (Vergleich: Nebula)",
- "kurz": "Neue App aus dem Branchenreport (aussortiert (4.3 Wahrsagen)).",
- "aktualisiert": "2026-12-18 09:45 Wien",
- "von": "1 App-Programmierung › Astrologie (Konto 1)",
- "ampel": "gelb",
- "fortschritt": 62,
- "stand": "Design nach Projektstandard entschieden (Grundstil Mitternacht, Platz 1 je Bildschirm per Blindprüfung) und eingebaut; Alternativen Dämmerung/Sternkarte umschaltbar; Store-Texte 8 Sprachen; Prüflauf und Bildschirmfotos laufen.",
- "stand_datum": "2026-12-18",
- "naechstes": "Prüflauf grün → TestFlight-Upload → BEGRUENDUNG.md + VORSTELLUNG.md.",
- "niels_muss": "Nur am Ende (FUER_NIELS_AM_ENDE.md): App-Eintrag „Aspekta“ in App Store Connect anlegen (3 Min.), Abo-Preise, Markenprüfung, Anbieterangaben, Einreichen.",
- "aufgaben": [
-  {
-   "nr": 1,
-   "phase": "Leitbild",
-   "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Co–Star Branchenführer (ca. 4,3 Mio. aktive Nutzer, Marke); Nebula Vergleich (Umsatzführer)",
-   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
-   "stunden": 2
-  },
-  {
-   "nr": 2,
-   "phase": "Leitbild",
-   "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "aus Suchauszügen; App Store selbst nicht abrufbar – Menü/Preise ungeprüft",
-   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
-   "stunden": 2
-  },
-  {
-   "nr": 3,
-   "phase": "Leitbild",
-   "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "FAQ zusammengefasst in LEITBILD.md",
-   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
-   "stunden": 2
-  },
-  {
-   "nr": 4,
-   "phase": "Leitbild",
-   "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "je 5 Lob-/Kritikpunkte in LEITBILD.md",
-   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
-   "stunden": 2
-  },
-  {
-   "nr": 5,
-   "phase": "Leitbild",
-   "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "7 Videos beauftragt (docs/leitbild/videos/auftraege.md)",
-   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
-   "stunden": 2
-  },
-  {
-   "nr": 6,
-   "phase": "Leitbild",
-   "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 7,
-   "phase": "Leitbild",
-   "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Funktionsliste in LEITBILD.md Abschnitt 6",
-   "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
-   "stunden": 2
-  },
-  {
-   "nr": 8,
-   "phase": "Leitbild",
-   "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 9,
-   "phase": "Soll",
-   "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "SOLL.md Fassung 1: Himmel per Kamera, Foto-Tagebuch mit Transit-Abgleich, alles auf dem Gerät, Kein KI-Look, Marke und Gestaltung, Datenblatt",
-   "link": "Apps/Astrologie/SOLL.md (Zweig claude/astrologie-leitbild)",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 10,
-   "phase": "Soll",
-   "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "Eigene Aufbau-Variante: Menü Heute · Horoskop · [Tagebuch] · Himmel · Profil; Himmelsuhr, Horizont-Streifen, Messkreis als Markenzeichen",
-   "link": "Apps/Astrologie/entwuerfe/abstimmung.md",
-   "stunden": 2
-  },
-  {
-   "nr": 11,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "5 Grundstile + Co–Star-Nachzeichnung, 5 Bildschirme × 5 Varianten (HTML + Bilder)",
-   "link": "Apps/Astrologie/entwuerfe/bilder/",
-   "stunden": 2
-  },
-  {
-   "nr": 12,
-   "phase": "Entwürfe",
-   "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "Astra ausgefallen (Inhaber 17.12.: egal) – zweite Sicht durch blinden Claude-Unteragenten",
-   "link": "Apps/Astrologie/entwuerfe/abstimmung.md",
-   "stunden": 2
-  },
-  {
-   "nr": 13,
-   "phase": "Entwürfe",
-   "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "Rangliste je Bildschirm: Mitternacht; Heute v3, Horoskop v3, Himmel v5+v3, Tagebuch v4, Bezahlseite v3",
-   "link": "Apps/Astrologie/entwuerfe/abstimmung.md",
-   "stunden": 2
-  },
-  {
-   "nr": 14,
-   "phase": "Entwürfe",
-   "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "Von Claude entschieden (Empfehlung, ENTSCHEIDUNGSWEG) – Alternativen bleiben wählbar",
-   "link": "koordination/entscheidungen/astrologie.md",
-   "stunden": 2
-  },
-  {
-   "nr": 15,
-   "phase": "Bau",
-   "titel": "App-Ordner, Bauplan und Rezept anlegen",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "project.yml, Recipe, Proxy-Rezept astrologie",
-   "link": "Apps/Astrologie/project.yml",
-   "stunden": 2
-  },
-  {
-   "nr": 16,
-   "phase": "Bau",
-   "titel": "Menü und Startseite bauen",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "Heute mit Himmelsuhr, Tun/Lassen mit Warum, Teilen",
-   "link": "Apps/Astrologie/Sources/Views/TodayView.swift",
-   "stunden": 2
-  },
-  {
-   "nr": 17,
-   "phase": "Bau",
-   "titel": "Kernablauf bauen",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "Tagebuch-Foto über den Kern-Ablauf, Muster-Bericht auf dem Gerät",
-   "link": "Apps/Astrologie/Sources/Views/DiaryViews.swift",
-   "stunden": 2
-  },
-  {
-   "nr": 18,
-   "phase": "Bau",
-   "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "Horoskop (3 Pfeiler, Tabelle, Kreis), Vergleiche, Himmel, Profil",
-   "link": "Apps/Astrologie/Sources/Views/",
-   "stunden": 2
-  },
-  {
-   "nr": 19,
-   "phase": "Bau",
-   "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "Kern-Bezahlseite mit Gratis/Plus-Tabelle, Altersgrenze, Hinweis Unterhaltung",
-   "link": "Apps/Astrologie/Sources/Recipe.swift",
-   "stunden": 2
-  },
-  {
-   "nr": 20,
-   "phase": "Bau",
-   "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "8 Sprachen + Sprachauswahl im Profil",
-   "link": "Apps/Astrologie/texte/",
-   "stunden": 2
-  },
-  {
-   "phase": "Bau",
-   "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "Astra ausgefallen – Muttersprachler-Prüfung in FUER_NIELS_AM_ENDE",
-   "link": "",
-   "nr": 21,
-   "stunden": 2
-  },
-  {
-   "nr": 22,
-   "phase": "Bau",
-   "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "check_strings grün, Proxy-Test grün",
-   "link": "scripts/check_strings.py",
-   "stunden": 2
-  },
-  {
-   "nr": 23,
-   "phase": "Test",
-   "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Prüflauf mit Platz-1-Fassung läuft",
-   "link": "Zweig claude/astrologie-leitbild",
-   "stunden": 2
-  },
-  {
-   "nr": 24,
-   "phase": "Test",
-   "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 25,
-   "phase": "Test",
-   "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 26,
-   "phase": "Veröffentlichung",
-   "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Store-Texte 8 Sprachen + Prüfnotiz für Apple fertig; Bildschirmfotos laufen; Datenschutz-/Hilfeseite",
-   "link": "Apps/Astrologie/STORE.md",
-   "stunden": 2
-  },
-  {
-   "nr": 27,
-   "phase": "Veröffentlichung",
-   "titel": "Freigabe nach der Messlatte und Ihr Ja",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 28,
-   "phase": "Veröffentlichung",
-   "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 29,
-   "phase": "Veröffentlichung",
-   "titel": "Veröffentlichung im App Store",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
-   "stunden": 2
-  },
-  {
-   "nr": 30,
-   "phase": "Leitbild",
-   "titel": "Recherche Videos: mind. 15 (Hauptabläufe Bild für Bild) – bisher 7 beauftragt",
-   "status": "offen",
-   "stunden": 3,
-   "ergebnis": "Video-Bremse (Inhaber 14.12.): Lücke wird kostenlos mit Internet-Recherche geschlossen (läuft)",
-   "link": ""
-  },
-  {
-   "nr": 31,
-   "phase": "Leitbild",
-   "titel": "Recherche Internet: App Store DE/US, alle Hilfeartikel, ≥ 40 Bewertungen (Hälfte 1–3 ★), Foren",
-   "status": "in Arbeit",
-   "stunden": 3,
-   "ergebnis": "Internet-Recherche Bewertungen/Hilfeseiten läuft",
-   "link": ""
-  },
-  {
-   "nr": 32,
-   "phase": "Marke",
-   "titel": "Name international (Claude ≥ 8 + Astra ≥ 8, blind bewertet, bis 3 Runden)",
-   "status": "erledigt",
-   "datum": "2026-12-15",
-   "ergebnis": "Name „Aspekta“ (App Store: „Aspekta – Astro-Tagebuch“): höchste Summe beider Blindbewertungen (Claude-Prüfer 24 + Astra 25 = 49), Runde 3 wegen Engstellen-Regel entfallen; Apps/Astrologie/marke/abstimmung.md",
-   "stunden": 2,
-   "stunden_ist": 2
-  },
-  {
-   "nr": 33,
-   "phase": "Marke",
-   "titel": "Markenidee + Logo/App-Symbol (je ≥ 3 SVG Claude und Astra)",
-   "status": "erledigt",
-   "stunden": 2,
-   "datum": "2026-12-18",
-   "ergebnis": "Symbol aspekt-a (Claude v2) als App-Symbol",
-   "link": "Apps/Astrologie/marke/logo-v2/"
-  },
-  {
-   "nr": 34,
-   "phase": "Entwürfe",
-   "titel": "Astra entwirft mit: je Bildschirm ≥ 2 Astra-Varianten + 1 Grundstil, gemeinsame Wahl bis 3 Runden, KI-Look-Prüfung",
-   "status": "erledigt",
-   "stunden": 3,
-   "ergebnis": "entfällt: Astra-Ausfall (Inhaber 17.12.), Blindprüfung durch Claude-Unteragent",
-   "link": "",
-   "datum": "2026-12-18"
-  },
-  {
-   "nr": 35,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Apple 4.3 (Astrologie = volle Kategorie) – eigener Nutzen (Himmel per Kamera, Foto-Tagebuch, Gerät-only) in Prüfnotiz belegen",
-   "status": "offen",
-   "stunden": 1
-  },
-  {
-   "nr": 36,
-   "phase": "Veröffentlichung",
-   "titel": "Hürde: Name/Marke prüfen (DPMA/EUIPO/USPTO, App-Store-Name)",
-   "status": "offen",
-   "stunden": 1
-  },
-  {
-   "nr": 37,
-   "phase": "Bau",
-   "titel": "Horoskop-Rechnung auf dem Gerät (Planeten, Mond, Mondknoten, Aszendent, MC, Häuser Placidus/ganze Zeichen, Aspekte)",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Swift-Rechnung + Tests; Python-Referenz gegen PyEphem an 400 Zeitpunkten 1925–2045: max. 0,17° (Saturn), Mond 0,085°, Aszendent 0,007°. Swift noch nicht in der CI übersetzt (kommt mit dem App-Ordner).",
-   "link": "Apps/Astrologie/Sources/Astro (Zweig claude/astrologie-leitbild)",
-   "stunden": 3,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 38,
-   "phase": "Bau",
-   "titel": "Himmel per Kamera: Rechnung (Höhe/Azimut, Mond-Parallaxe, Projektion aufs Kamerabild) + Tagestransite",
-   "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "gegen PyEphem: Höhe max. 0,16°, Mond 0,12°; Kamera-Ansicht folgt mit dem App-Ordner",
-   "link": "Apps/Astrologie/Sources/Astro/Sky.swift (Zweig claude/astrologie-leitbild)",
-   "stunden": 2,
-   "stunden_ist": 1
-  },
-  {
-   "nr": 39,
-   "phase": "Bau",
-   "titel": "App-Ordner Aspekta (project.yml, 6 Bildschirme, Proxy-Rezept astrologie, 8 Sprachen)",
-   "status": "erledigt",
-   "datum": "2026-12-18",
-   "ergebnis": "App-Ordner vollständig, erster Bau-Fehler (SkyScreen) behoben",
-   "link": "Apps/Astrologie/",
-   "stunden": 4,
-   "stunden_ist": 2
-  }
- ],
- "meilensteine": [
-  {
-   "titel": "Leitbild + Soll fertig",
-   "datum": "2026-12-14",
-   "erledigt": true
-  },
-  {
-   "titel": "Name, Logo, Grundstile gewählt (mit Astra)",
-   "datum": "2026-12-16",
-   "schaetzung": true
-  },
-  {
-   "titel": "Entwürfe Platz 1 je Bildschirm",
-   "datum": "2026-12-18",
-   "schaetzung": true
-  },
-  {
-   "titel": "Erste Testversion (TestFlight)",
-   "datum": "2026-12-28",
-   "schaetzung": true
-  },
-  {
-   "titel": "8 Sprachen, Prüfung nach Messlatte",
-   "datum": "2027-01-08",
-   "schaetzung": true
-  },
-  {
-   "titel": "Veröffentlichung im App Store (Endziel; 4.3-Risiko)",
-   "datum": "2027-01-25",
-   "schaetzung": true
-  }
- ],
- "festlegungen": [
-  {
-   "datum": "2026-12-14",
-   "text": "Apple nennt die Kategorie voll (4.3) – Einreichung riskant; trotzdem bauen, Risiko auf der Projektseite."
-  }
- ],
- "verlauf": [
-  {
-   "datum": "2026-12-18",
-   "text": "Konto-1-Chat übernimmt als Besitzer; CI-Fehler behoben, Entwürfe + Blindprüfung, Platz 1 eingebaut, Store-Texte."
-  }
- ],
- "ergebnisse": [
-  {
-   "titel": "Leitbild Astrologie (Co–Star)",
-   "fassung": "1",
-   "datum": "2026-12-14",
-   "repo_pfad": "Apps/Astrologie/LEITBILD.md",
-   "zweig": "claude/astrologie-leitbild"
-  },
-  {
-   "titel": "Soll-Konzept Fassung 1",
-   "repo_pfad": "Apps/Astrologie/SOLL.md",
-   "zweig": "claude/astrologie-leitbild",
-   "datum": "2026-12-14"
-  },
-  {
-   "titel": "Design-Entwürfe Aspekta (Grundstile + 5 Bildschirme × 5 Varianten)",
-   "repo_pfad": "Apps/Astrologie/entwuerfe/bilder/",
-   "zweig": "claude/astrologie-leitbild",
-   "fassung": "1",
-   "datum": "2026-12-18"
-  }
- ],
- "besitzer": "Konto 1 (1 App-Programmierung › Astrologie)"
+  "id": "astrologie",
+  "name": "Aspekta (Astrologie)",
+  "bereich_id": "apps",
+  "zustaendig": "Konto 1",
+  "leitbild": "Co–Star (Vergleich: Nebula)",
+  "kurz": "Neue App aus dem Branchenreport (aussortiert (4.3 Wahrsagen)).",
+  "aktualisiert": "2026-12-18 09:45 Wien",
+  "von": "1 App-Programmierung › Astrologie (Konto 1)",
+  "ampel": "gelb",
+  "fortschritt": 68,
+  "stand": "Design nach Projektstandard entschieden (Grundstil Mitternacht, Platz 1 je Bildschirm per Blindprüfung) und eingebaut; Alternativen Dämmerung/Sternkarte umschaltbar; Store-Texte 8 Sprachen; Prüflauf und Bildschirmfotos laufen.",
+  "stand_datum": "2026-12-18",
+  "naechstes": "Prüflauf grün → TestFlight-Upload → BEGRUENDUNG.md + VORSTELLUNG.md.",
+  "niels_muss": "Nur am Ende (FUER_NIELS_AM_ENDE.md): App-Eintrag „Aspekta“ in App Store Connect anlegen (3 Min.), Abo-Preise, Markenprüfung, Anbieterangaben, Einreichen.",
+  "aufgaben": [
+    {
+      "nr": 1,
+      "phase": "Leitbild",
+      "titel": "Marktberichte (docs/branche) lesen, Branchenführer mit Umsatz, Bewertungen DE/US bestätigen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Co–Star Branchenführer (ca. 4,3 Mio. aktive Nutzer, Marke); Nebula Vergleich (Umsatzführer)",
+      "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
+      "stunden": 2
+    },
+    {
+      "nr": 2,
+      "phase": "Leitbild",
+      "titel": "App-Store-Seite des Branchenführers auswerten: Bildschirmfotos, Beschreibung, „Neu“-Texte",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "aus Suchauszügen; App Store selbst nicht abrufbar – Menü/Preise ungeprüft",
+      "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
+      "stunden": 2
+    },
+    {
+      "nr": 3,
+      "phase": "Leitbild",
+      "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "FAQ zusammengefasst in LEITBILD.md",
+      "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
+      "stunden": 2
+    },
+    {
+      "nr": 4,
+      "phase": "Leitbild",
+      "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "je 5 Lob-/Kritikpunkte in LEITBILD.md",
+      "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
+      "stunden": 2
+    },
+    {
+      "nr": 5,
+      "phase": "Leitbild",
+      "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "7 Videos beauftragt (docs/leitbild/videos/auftraege.md)",
+      "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
+      "stunden": 2
+    },
+    {
+      "nr": 6,
+      "phase": "Leitbild",
+      "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 7,
+      "phase": "Leitbild",
+      "titel": "Funktionsliste des Branchenführers aufstellen (jede Funktion mit Quelle)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Funktionsliste in LEITBILD.md Abschnitt 6",
+      "link": "Apps/Astrologie/LEITBILD.md (Zweig claude/astrologie-leitbild)",
+      "stunden": 2
+    },
+    {
+      "nr": 8,
+      "phase": "Leitbild",
+      "titel": "Menüleiste, Startseite, Kernabläufe Schritt für Schritt und Bezahlseite beschreiben (LEITBILD.md)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 9,
+      "phase": "Soll",
+      "titel": "Soll-Konzept: welche Funktionen übernommen, welche weggelassen (Daten bleiben auf dem Handy, Apple 4.1/4.3), eigener Nutzen",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "SOLL.md Fassung 1: Himmel per Kamera, Foto-Tagebuch mit Transit-Abgleich, alles auf dem Gerät, Kein KI-Look, Marke und Gestaltung, Datenblatt",
+      "link": "Apps/Astrologie/SOLL.md (Zweig claude/astrologie-leitbild)",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 10,
+      "phase": "Soll",
+      "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Eigene Aufbau-Variante: Menü Heute · Horoskop · [Tagebuch] · Himmel · Profil; Himmelsuhr, Horizont-Streifen, Messkreis als Markenzeichen",
+      "link": "Apps/Astrologie/entwuerfe/abstimmung.md",
+      "stunden": 2
+    },
+    {
+      "nr": 11,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz A je Bildschirm (Start, Kernablauf, Menü, Liste, Fortschritt, Profil, Gesamtbild)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "5 Grundstile + Co–Star-Nachzeichnung, 5 Bildschirme × 5 Varianten (HTML + Bilder)",
+      "link": "Apps/Astrologie/entwuerfe/bilder/",
+      "stunden": 2
+    },
+    {
+      "nr": 12,
+      "phase": "Entwürfe",
+      "titel": "Entwürfe Satz B von einem zweiten Modell",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Astra ausgefallen (Inhaber 17.12.: egal) – zweite Sicht durch blinden Claude-Unteragenten",
+      "link": "Apps/Astrologie/entwuerfe/abstimmung.md",
+      "stunden": 2
+    },
+    {
+      "nr": 13,
+      "phase": "Entwürfe",
+      "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Rangliste je Bildschirm: Mitternacht; Heute v3, Horoskop v3, Himmel v5+v3, Tagebuch v4, Bezahlseite v3",
+      "link": "Apps/Astrologie/entwuerfe/abstimmung.md",
+      "stunden": 2
+    },
+    {
+      "nr": 14,
+      "phase": "Entwürfe",
+      "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Von Claude entschieden (Empfehlung, ENTSCHEIDUNGSWEG) – Alternativen bleiben wählbar",
+      "link": "koordination/entscheidungen/astrologie.md",
+      "stunden": 2
+    },
+    {
+      "nr": 15,
+      "phase": "Bau",
+      "titel": "App-Ordner, Bauplan und Rezept anlegen",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "project.yml, Recipe, Proxy-Rezept astrologie",
+      "link": "Apps/Astrologie/project.yml",
+      "stunden": 2
+    },
+    {
+      "nr": 16,
+      "phase": "Bau",
+      "titel": "Menü und Startseite bauen",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Heute mit Himmelsuhr, Tun/Lassen mit Warum, Teilen",
+      "link": "Apps/Astrologie/Sources/Views/TodayView.swift",
+      "stunden": 2
+    },
+    {
+      "nr": 17,
+      "phase": "Bau",
+      "titel": "Kernablauf bauen",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Tagebuch-Foto über den Kern-Ablauf, Muster-Bericht auf dem Gerät",
+      "link": "Apps/Astrologie/Sources/Views/DiaryViews.swift",
+      "stunden": 2
+    },
+    {
+      "nr": 18,
+      "phase": "Bau",
+      "titel": "Liste/Verlauf, Fortschritt und Profil bauen",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Horoskop (3 Pfeiler, Tabelle, Kreis), Vergleiche, Himmel, Profil",
+      "link": "Apps/Astrologie/Sources/Views/",
+      "stunden": 2
+    },
+    {
+      "nr": 19,
+      "phase": "Bau",
+      "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Kern-Bezahlseite mit Gratis/Plus-Tabelle, Altersgrenze, Hinweis Unterhaltung",
+      "link": "Apps/Astrologie/Sources/Recipe.swift",
+      "stunden": 2
+    },
+    {
+      "nr": 20,
+      "phase": "Bau",
+      "titel": "Alle Texte in allen Sprachen der ersten Fassung (DE, EN, FR, ES, IT, PT, NL, PL), Datenblatt der App",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "8 Sprachen + Sprachauswahl im Profil",
+      "link": "Apps/Astrologie/texte/",
+      "stunden": 2
+    },
+    {
+      "phase": "Bau",
+      "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "Astra ausgefallen – Muttersprachler-Prüfung in FUER_NIELS_AM_ENDE",
+      "link": "",
+      "nr": 21,
+      "stunden": 2
+    },
+    {
+      "nr": 22,
+      "phase": "Bau",
+      "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "check_strings grün, Proxy-Test grün",
+      "link": "scripts/check_strings.py",
+      "stunden": 2
+    },
+    {
+      "nr": 23,
+      "phase": "Test",
+      "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "Prüflauf mit Platz-1-Fassung läuft",
+      "link": "Zweig claude/astrologie-leitbild",
+      "stunden": 2
+    },
+    {
+      "nr": 24,
+      "phase": "Test",
+      "titel": "Testversion auf TestFlight für Ihr iPhone",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 25,
+      "phase": "Test",
+      "titel": "Ihre Rückmeldung einarbeiten (nächste Runde)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 26,
+      "phase": "Veröffentlichung",
+      "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
+      "status": "in Arbeit",
+      "datum": "",
+      "ergebnis": "Store-Texte 8 Sprachen + Prüfnotiz für Apple fertig; Bildschirmfotos laufen; Datenschutz-/Hilfeseite",
+      "link": "Apps/Astrologie/STORE.md",
+      "stunden": 2
+    },
+    {
+      "nr": 27,
+      "phase": "Veröffentlichung",
+      "titel": "Freigabe nach der Messlatte und Ihr Ja",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 28,
+      "phase": "Veröffentlichung",
+      "titel": "Einreichen bei Apple (nur mit Ihrem Ja)",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 29,
+      "phase": "Veröffentlichung",
+      "titel": "Veröffentlichung im App Store",
+      "status": "offen",
+      "datum": "",
+      "ergebnis": "",
+      "link": "",
+      "stunden": 2
+    },
+    {
+      "nr": 30,
+      "phase": "Leitbild",
+      "titel": "Recherche Videos: mind. 15 (Hauptabläufe Bild für Bild) – bisher 7 beauftragt",
+      "status": "offen",
+      "stunden": 3,
+      "ergebnis": "Video-Bremse (Inhaber 14.12.): Lücke wird kostenlos mit Internet-Recherche geschlossen (läuft)",
+      "link": ""
+    },
+    {
+      "nr": 31,
+      "phase": "Leitbild",
+      "titel": "Recherche Internet: App Store DE/US, alle Hilfeartikel, ≥ 40 Bewertungen (Hälfte 1–3 ★), Foren",
+      "status": "in Arbeit",
+      "stunden": 3,
+      "ergebnis": "Internet-Recherche Bewertungen/Hilfeseiten läuft",
+      "link": ""
+    },
+    {
+      "nr": 32,
+      "phase": "Marke",
+      "titel": "Name international (Claude ≥ 8 + Astra ≥ 8, blind bewertet, bis 3 Runden)",
+      "status": "erledigt",
+      "datum": "2026-12-15",
+      "ergebnis": "Name „Aspekta“ (App Store: „Aspekta – Astro-Tagebuch“): höchste Summe beider Blindbewertungen (Claude-Prüfer 24 + Astra 25 = 49), Runde 3 wegen Engstellen-Regel entfallen; Apps/Astrologie/marke/abstimmung.md",
+      "stunden": 2,
+      "stunden_ist": 2
+    },
+    {
+      "nr": 33,
+      "phase": "Marke",
+      "titel": "Markenidee + Logo/App-Symbol (je ≥ 3 SVG Claude und Astra)",
+      "status": "erledigt",
+      "stunden": 2,
+      "datum": "2026-12-18",
+      "ergebnis": "Symbol aspekt-a (Claude v2) als App-Symbol",
+      "link": "Apps/Astrologie/marke/logo-v2/"
+    },
+    {
+      "nr": 34,
+      "phase": "Entwürfe",
+      "titel": "Astra entwirft mit: je Bildschirm ≥ 2 Astra-Varianten + 1 Grundstil, gemeinsame Wahl bis 3 Runden, KI-Look-Prüfung",
+      "status": "erledigt",
+      "stunden": 3,
+      "ergebnis": "entfällt: Astra-Ausfall (Inhaber 17.12.), Blindprüfung durch Claude-Unteragent",
+      "link": "",
+      "datum": "2026-12-18"
+    },
+    {
+      "nr": 35,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Apple 4.3 (Astrologie = volle Kategorie) – eigener Nutzen (Himmel per Kamera, Foto-Tagebuch, Gerät-only) in Prüfnotiz belegen",
+      "status": "offen",
+      "stunden": 1
+    },
+    {
+      "nr": 36,
+      "phase": "Veröffentlichung",
+      "titel": "Hürde: Name/Marke prüfen (DPMA/EUIPO/USPTO, App-Store-Name)",
+      "status": "offen",
+      "stunden": 1
+    },
+    {
+      "nr": 37,
+      "phase": "Bau",
+      "titel": "Horoskop-Rechnung auf dem Gerät (Planeten, Mond, Mondknoten, Aszendent, MC, Häuser Placidus/ganze Zeichen, Aspekte)",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "Swift-Rechnung + Tests; Python-Referenz gegen PyEphem an 400 Zeitpunkten 1925–2045: max. 0,17° (Saturn), Mond 0,085°, Aszendent 0,007°. Swift noch nicht in der CI übersetzt (kommt mit dem App-Ordner).",
+      "link": "Apps/Astrologie/Sources/Astro (Zweig claude/astrologie-leitbild)",
+      "stunden": 3,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 38,
+      "phase": "Bau",
+      "titel": "Himmel per Kamera: Rechnung (Höhe/Azimut, Mond-Parallaxe, Projektion aufs Kamerabild) + Tagestransite",
+      "status": "erledigt",
+      "datum": "2026-12-14",
+      "ergebnis": "gegen PyEphem: Höhe max. 0,16°, Mond 0,12°; Kamera-Ansicht folgt mit dem App-Ordner",
+      "link": "Apps/Astrologie/Sources/Astro/Sky.swift (Zweig claude/astrologie-leitbild)",
+      "stunden": 2,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 39,
+      "phase": "Bau",
+      "titel": "App-Ordner Aspekta (project.yml, 6 Bildschirme, Proxy-Rezept astrologie, 8 Sprachen)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "App-Ordner vollständig, erster Bau-Fehler (SkyScreen) behoben",
+      "link": "Apps/Astrologie/",
+      "stunden": 4,
+      "stunden_ist": 2
+    }
+  ],
+  "meilensteine": [
+    {
+      "titel": "Leitbild + Soll fertig",
+      "datum": "2026-12-14",
+      "erledigt": true
+    },
+    {
+      "titel": "Name, Logo, Grundstile gewählt (mit Astra)",
+      "datum": "2026-12-16",
+      "schaetzung": true
+    },
+    {
+      "titel": "Entwürfe Platz 1 je Bildschirm",
+      "datum": "2026-12-18",
+      "schaetzung": true
+    },
+    {
+      "titel": "Erste Testversion (TestFlight)",
+      "datum": "2026-12-28",
+      "schaetzung": true
+    },
+    {
+      "titel": "8 Sprachen, Prüfung nach Messlatte",
+      "datum": "2027-01-08",
+      "schaetzung": true
+    },
+    {
+      "titel": "Veröffentlichung im App Store (Endziel; 4.3-Risiko)",
+      "datum": "2027-01-25",
+      "schaetzung": true
+    }
+  ],
+  "festlegungen": [
+    {
+      "datum": "2026-12-14",
+      "text": "Apple nennt die Kategorie voll (4.3) – Einreichung riskant; trotzdem bauen, Risiko auf der Projektseite."
+    }
+  ],
+  "verlauf": [
+    {
+      "datum": "2026-12-18",
+      "text": "Konto-1-Chat übernimmt als Besitzer; CI-Fehler behoben, Entwürfe + Blindprüfung, Platz 1 eingebaut, Store-Texte."
+    },
+    {
+      "datum": "2026-12-18",
+      "text": "Bau auf dem Mac gelingt (Foto-Lauf). App-Datei in Astrologie.app umbenannt, damit Bildschirmfotos entstehen; TestFlight-Lauf 50289211040 und CI 50289205839 in der Warteschlange (über 35 Läufe vor Mac-Rechnern)."
+    }
+  ],
+  "ergebnisse": [
+    {
+      "titel": "Leitbild Astrologie (Co–Star)",
+      "fassung": "1",
+      "datum": "2026-12-14",
+      "repo_pfad": "Apps/Astrologie/LEITBILD.md",
+      "zweig": "claude/astrologie-leitbild"
+    },
+    {
+      "titel": "Soll-Konzept Fassung 1",
+      "repo_pfad": "Apps/Astrologie/SOLL.md",
+      "zweig": "claude/astrologie-leitbild",
+      "datum": "2026-12-14"
+    },
+    {
+      "titel": "Design-Entwürfe Aspekta (Grundstile + 5 Bildschirme × 5 Varianten)",
+      "repo_pfad": "Apps/Astrologie/entwuerfe/bilder/",
+      "zweig": "claude/astrologie-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-18"
+    }
+  ],
+  "besitzer": "Konto 1 (1 App-Programmierung › Astrologie)"
 }
