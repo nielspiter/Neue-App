@@ -3,8 +3,9 @@ import SwiftData
 import PhotoCore
 
 /// Verlauf (Entwürfe v3, Verlauf-b, Design v3.1): oben die Zusammenfassung ohne Kacheln („Ø 28 Tage“, Spanne, Ø Periode,
-/// nur abgeschlossene Zyklen), darunter jeder Zyklus als waagrechter Balken auf gemeinsamer Skala (Zykluslineal: gefüllt =
-/// Periode, Länge exakt skaliert, feiner Strich = Durchschnitt; der laufende Zyklus erkennbar, aber nicht mitgezählt).
+/// nur abgeschlossene Zyklen), darunter jeder Zyklus als waagrechter Balken auf gemeinsamer Achse ab 20 Tagen (Länge
+/// exakt skaliert, Punkt am Ende = nächste Periode, feiner Strich = Durchschnitt; der laufende Zyklus erkennbar, aber nicht
+/// mitgezählt).
 /// Die Zahlen bleiben als Tabelle aufklappbar, die Beschwerden ebenfalls („in 4 von 6 Zyklen notiert“ – fehlend ist
 /// nicht nein). Der Bericht ist eine ruhige Zeile mit Vorschau vor dem Teilen.
 struct HistoryView: View {
@@ -40,6 +41,7 @@ struct HistoryView: View {
                 .padding(.top, PremiumMetrics.tight)
                 .padding(.bottom, Leicht.pageBottom)
             }
+            .fadesAboveTabBar()
             .appBackground()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showReport) { ReportSheet(values: values) }
@@ -63,7 +65,7 @@ struct HistoryView: View {
 
     private func cyclesCard(_ rows: [CycleReport.Row]) -> some View {
         let bars = CycleBar.make(rows: rows, today: CycleMath.day(.now))
-        let scale = CycleBar.scale(bars)
+        let axis = CycleBar.axis(bars)
         let average = CycleSummary.make(completed: rows.compactMap(\.cycleLength))?.average
         return Card(padding: 16) {
             CardHeader(T("hist.cycles")) {
@@ -75,9 +77,10 @@ struct HistoryView: View {
             }
             .padding(.bottom, 8)
             ForEach(Array(bars.enumerated()), id: \.offset) { index, bar in
-                CycleBarRow(bar: bar, scale: scale, average: average)
+                CycleBarRow(bar: bar, axis: axis, average: average)
                     .overlay(alignment: .bottom) { if index < bars.count - 1 { Hairline() } }
             }
+            CycleAxisRow(axis: axis)
             if bars.count == 1 {
                 Text(T("hist.cycles.oneOnly"))
                     .font(Typo.label)
@@ -148,7 +151,7 @@ struct HistoryView: View {
         let before = SymptomTally.make(values: values, periods: shown, before: true, days: Self.daysBefore)
         let during = SymptomTally.make(values: values, periods: shown, before: false, days: Self.daysBefore)
         let top: String? = before.items.first.flatMap { item in
-            before.base > 0 ? T("hist.tally.top", item.symptom.title, item.count, before.base) : nil
+            before.base > 0 ? T("hist.tally.top", item.symptom.standaloneTitle, item.count, before.base) : nil
         }
         return Card(padding: 0) {
             Button {
@@ -290,17 +293,18 @@ struct HistorySummaryLine: View {
 
 // MARK: Ein Zyklus als Balken
 
-/// „24. Okt. ▬▬▬━━━━━━━━━ 28“: Balkenlänge = Zykluslänge, darin gefüllt = Periode, deutlich getönt = übrige Zyklustage,
-/// feiner Strich = Durchschnitt.
-/// Alle Balken auf derselben Skala (Länge vergleichbar). Laufender Zyklus grau („läuft · 24“), Lücke mit Hinweis.
+/// „27. Okt. ━━━━━━━━━● 29“: Balkenlänge = Zykluslänge auf einer Achse ab 20 Tagen (Blindtest v7), der Punkt am Ende =
+/// hier begann die nächste Periode, feiner Strich = Durchschnitt, blasse Spur = ganze Achse.
+/// Alle Zeilen haben dieselbe Spaltenbreite, also dieselbe Achse; der laufende Zyklus („läuft“ unter dem Datum) ist
+/// blasser und ohne Endpunkt (Blindtest v7: vorher stand „läuft · 24“ in der Zahlenspalte und verkürzte seine Achse).
 /// Bei sehr großer Schrift steht der Balken unter Datum und Länge.
 struct CycleBarRow: View {
     let bar: CycleBar
-    let scale: Int
+    let axis: ClosedRange<Int>
     let average: Int?
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var dateColumn: CGFloat = 70
-    @ScaledMetric(relativeTo: .body) private var valueColumn: CGFloat = 40
+    @ScaledMetric(relativeTo: .body) private var valueColumn: CGFloat = 32
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -315,7 +319,7 @@ struct CycleBarRow: View {
                 HStack(alignment: .center, spacing: 12) {
                     dateText.frame(width: dateColumn, alignment: .leading)
                     track
-                    valueText.frame(minWidth: valueColumn, alignment: .trailing)
+                    valueText.frame(width: valueColumn, alignment: .trailing)
                 }
             }
             if bar.isGap {
@@ -332,40 +336,51 @@ struct CycleBarRow: View {
     }
 
     private var dateText: some View {
-        Text(bar.start.dayMonth)
-            .font(Typo.body)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(bar.start.dayMonth)
+                .font(Typo.body)
+                .foregroundStyle(bar.isRunning ? Palette.mute : Palette.ink)
+            if bar.isRunning {
+                Text(T("hist.running"))
+                    .font(Typo.note)
+                    .foregroundStyle(Palette.mute)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+    }
+
+    private var valueText: some View {
+        Text(verbatim: "\(bar.length)")
+            .font(bar.isRunning ? Typo.body : Typo.bodyStrong)
             .foregroundStyle(bar.isRunning ? Palette.mute : Palette.ink)
+            .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.7)
     }
 
-    private var valueText: some View {
-        Text(bar.isRunning ? T("hist.running.days", bar.length) : "\(bar.length)")
-            .font(bar.isRunning ? Typo.label : Typo.bodyStrong)
-            .foregroundStyle(bar.isRunning ? Palette.mute : Palette.ink)
-            .monospacedDigit()
-            .lineLimit(1)
-            .fixedSize()
-    }
-
     private var track: some View {
-        let length = bar.length, period = bar.periodLength, total = max(scale, 1)
         let running = bar.isRunning
-        let avg = average
+        let fraction = CycleBar.fraction(bar.length, axis: axis)
+        let avg = average.map { CycleBar.fraction($0, axis: axis) }
         return Canvas { context, size in
-            let unit = size.width / CGFloat(total)
             let h: CGFloat = 10
             let y = (size.height - h) / 2
-            let w = min(size.width, unit * CGFloat(length))
-            let rest = Path(roundedRect: CGRect(x: 0, y: y, width: w, height: h), cornerRadius: h / 2)
-            context.fill(rest, with: .color(running ? Palette.track : Palette.barRest))
-            let pw = min(w, unit * CGFloat(period))
-            if pw > 0 {
-                context.fill(Path(roundedRect: CGRect(x: 0, y: y, width: pw, height: h), cornerRadius: h / 2),
-                             with: .color(running ? Palette.coral.opacity(0.6) : Palette.coral))
+            // Blasse Spur über die ganze Achse: zeigt, dass alle Zeilen denselben Maßstab haben.
+            context.fill(Path(roundedRect: CGRect(x: 0, y: y + 3, width: size.width, height: h - 6), cornerRadius: (h - 6) / 2),
+                         with: .color(Palette.track))
+            let w = size.width * CGFloat(fraction)
+            if w > 0 {
+                let body = CGRect(x: 0, y: y, width: max(w, h), height: h)
+                context.fill(Path(roundedRect: body, cornerRadius: h / 2),
+                             with: .color(running ? Palette.barRest.opacity(0.6) : Palette.barRest))
+                if !running {
+                    // Punkt am Ende: Hier begann die nächste (eingetragene) Periode.
+                    context.fill(Path(ellipseIn: CGRect(x: body.maxX - h, y: y, width: h, height: h)), with: .color(Palette.coral))
+                }
             }
-            if let avg, avg <= total {
-                let x = unit * CGFloat(avg)
+            if let avg {
+                let x = size.width * CGFloat(avg)
                 var guide = Path()
                 guide.move(to: CGPoint(x: x, y: y - 4))
                 guide.addLine(to: CGPoint(x: x, y: y + h + 4))
@@ -382,6 +397,33 @@ struct CycleBarRow: View {
         var text = T("hist.bar.a11y", bar.start.dayMonth, bar.length, bar.periodLength)
         if bar.isGap { text += ". " + T("hist.gap") }
         return text
+    }
+}
+
+/// Beschriftung der Achse unter den Balken: „ab 20“ links, letzter Tag rechts, in denselben Spalten wie die Balken.
+struct CycleAxisRow: View {
+    let axis: ClosedRange<Int>
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var dateColumn: CGFloat = 70
+    @ScaledMetric(relativeTo: .body) private var valueColumn: CGFloat = 32
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if !typeSize.isAccessibilitySize { Color.clear.frame(width: dateColumn, height: 1) }
+            HStack {
+                Text(T("hist.axis.from", axis.lowerBound))
+                Spacer(minLength: 8)
+                Text(verbatim: "\(axis.upperBound)")
+            }
+            .font(Typo.note)
+            .foregroundStyle(Palette.mute)
+            .monospacedDigit()
+            .frame(maxWidth: .infinity)
+            if !typeSize.isAccessibilitySize { Color.clear.frame(width: valueColumn, height: 1) }
+        }
+        .padding(.top, 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("hist.axis.a11y", axis.lowerBound, axis.upperBound))
     }
 }
 
@@ -517,7 +559,7 @@ struct HistoryLedger: View {
     /// Erste Notiz im Zyklus, sonst die häufigsten Merkmale, sonst „–“.
     private func noteText(_ row: CycleReport.Row) -> String {
         if !row.note.isEmpty { return row.note }
-        let top = row.topSymptoms.prefix(2).map(\.title)
+        let top = row.topSymptoms.prefix(2).map(\.standaloneTitle)
         return top.isEmpty ? "–" : top.joined(separator: ", ")
     }
 }
@@ -555,7 +597,7 @@ struct HistoryTallyList: View {
     private func row(_ item: SymptomTally.Item) -> some View {
         let countText = T("hist.tally.noted", item.count, tally.base)
         return HStack(spacing: 12) {
-            Text(item.symptom.title)
+            Text(item.symptom.standaloneTitle)
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -571,7 +613,7 @@ struct HistoryTallyList: View {
         .padding(.vertical, 6)
         .frame(minHeight: 44)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(item.symptom.title + ", " + countText)
+        .accessibilityLabel(item.symptom.standaloneTitle + ", " + countText)
     }
 }
 

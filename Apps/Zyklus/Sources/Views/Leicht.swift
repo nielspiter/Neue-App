@@ -15,6 +15,8 @@ enum Leicht {
     /// Freiraum am Ende jeder Seite mit Menüleiste (zusätzlich zum Platz, den der Kern für die schwebende Leiste
     /// freihält): letzte Karte und letzte Zeile enden sichtbar über Leiste und Ausblendung (Blindtest v6, Kalender und Ich).
     static let pageBottom: CGFloat = 48
+    /// Höhe der weichen Ausblendung am unteren Rand des sichtbaren Bereichs (über der Menüleiste).
+    static let fadeHeight: CGFloat = 28
 }
 
 // MARK: Grund und Karten
@@ -23,6 +25,22 @@ extension View {
     /// Kühles Hellgrau als Hintergrund eines Bildschirms.
     func appBackground() -> some View {
         background(Palette.bg.ignoresSafeArea())
+    }
+
+    /// Scrollender Inhalt endet weich am unteren Rand des sichtbaren Bereichs, also über dem Platz, den der Kern für
+    /// die schwebende Menüleiste freihält (`safeAreaInset` in `TabShell`). Vorher lief der Inhalt hinter der halb
+    /// durchsichtigen Ausblendung der Leiste weiter und schimmerte grau durch (Blindtest v7: Heute, Kalender, Verlauf,
+    /// Ich). Nach oben bleibt der Inhalt unbegrenzt (läuft wie gewohnt unter die Statusleiste).
+    func fadesAboveTabBar() -> some View {
+        mask {
+            VStack(spacing: 0) {
+                Rectangle().fill(Color.black)
+                LinearGradient(colors: [Color.black, Color.black.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: Leicht.fadeHeight)
+            }
+            .padding(.top, -2000)
+            .padding(.horizontal, -40)
+        }
     }
 
     /// Weiße Karte: Radius 20, sehr leichter Schatten (hell) bzw. feine Kante (dunkel).
@@ -331,28 +349,38 @@ enum GroupTone {
 
 /// Rundes Auswahlfeld (Kapsel, mindestens 44 pt hoch). Gewählt: voll gefüllt im Ton der Gruppe mit Haken.
 /// `fills`: so breit wie möglich (zwei gleich breite Felder nebeneinander als Umschalter).
+/// `singleLine`: Umschalter mit genau einer Zeile und ohne Haken (beide Felder gleich hoch, Blindtest v7 „Mein Ziel“);
+/// zu lange Wörter werden leicht verkleinert statt umzubrechen.
 struct ChoiceChip: View {
     let title: String
     let isOn: Bool
     var tone: GroupTone = .neutral
     var fills: Bool = false
+    var singleLine: Bool = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                if isOn {
+                if isOn, !singleLine {
                     Image(systemName: "checkmark")
                         .font(.system(size: 13, weight: .semibold))
                         .accessibilityHidden(true)
                 }
-                Text(title)
-                    .font(isOn ? Typo.bodyStrong : Typo.body)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                if singleLine {
+                    Text(title)
+                        .font(isOn ? Typo.bodyStrong : Typo.body)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                } else {
+                    Text(title)
+                        .font(isOn ? Typo.bodyStrong : Typo.body)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .foregroundStyle(isOn ? tone.onFill : Palette.ink)
-            .padding(.horizontal, 18)
+            .padding(.horizontal, singleLine ? 12 : 18)
             .padding(.vertical, 8)
             .frame(maxWidth: fills ? .infinity : nil)
             .frame(minWidth: 44, minHeight: 46)
@@ -606,7 +634,7 @@ struct CycleRibbon: View {
     }
 }
 
-/// Legende unter Band und Kalender. Jede Art hat eine eigene Form (gefüllt, gestreift mit Rand, Linie, Raute, Punkt),
+/// Legende unter Band und Kalender. Jede Art hat eine eigene Form (gefüllt, gestreift mit Rand, schmales Band, Raute, Punkt),
 /// damit sie auch ohne Farbe unterscheidbar ist.
 struct LegendItem: View {
     enum Kind { case period, forecast, fertile, ovulation, entry }
@@ -641,9 +669,8 @@ struct LegendSwatch: View {
                 .overlay(Capsule().strokeBorder(Palette.coral, lineWidth: 1.2))
                 .frame(height: 9)
         case .fertile:
-            RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Palette.fertileTint)
-                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Palette.fertile, lineWidth: 1))
-                .frame(height: 10)
+            // Schmales himmelblaues Band wie im Kalender und auf der Zeitleiste (alle Zeiträume als Band, Blindtest v7).
+            Capsule().fill(Palette.fertile).frame(height: 5)
         case .ovulation:
             Diamond().fill(Palette.ovulation).frame(width: 10, height: 10)
         case .entry:
@@ -655,7 +682,8 @@ struct LegendSwatch: View {
 // MARK: Zyklus-Bogen
 
 /// Der laufende Zyklus als Bogen (Markenzeichen auf „Heute“, Blindtest 15.12.2026): ein Halbkreis von Tag 1 (links
-/// unten) bis zum Ende der erwarteten nächsten Periode (rechts unten), kein voller Ring. Periode (eingetragen) Koralle,
+/// unten) bis zum Ende des Zyklus (rechts unten, Blindtest v7; mit `endCap` rundes hohles Ende = nächste Periode), kein
+/// voller Ring. Ohne `endCap` kann `nextPeriod` als hohles Stück auf dem Bogen liegen. Periode (eingetragen) Koralle,
 /// fruchtbare Tage Himmelblau, Eisprung als dunkelblauer Punkt, erwartete Periode als hohles Stück mit Korallen-Rand
 /// (dieselben Tage wie im Kalender), heute als dunkler Punkt. Beschriftet direkt an der Grafik statt mit Legende; in der Mitte
 /// „Tag 24 · von ca. 29“. Beschriftungen überlappen nie (wer keinen Platz hat, entfällt). Alle Tage 1-basiert.
@@ -673,6 +701,9 @@ struct CycleArc: View {
     var centerTop: String? = nil
     var centerNumber: String? = nil
     var centerBottom: String? = nil
+    /// Rundes, hohles Ende mit Korallen-Rand am rechten Bogenende: Hier beginnt die nächste Periode. Der Bogen ist dann
+    /// genau ein Zyklus (Tag 1 bis Ø-Länge), damit „heute“ bei Tag/Länge steht (24/29 = 83 %, Blindtest v7).
+    var endCap: Bool = false
     @ScaledMetric(relativeTo: .footnote) private var labelLine: CGFloat = 18
     /// Höhe des Mitteltexts (Zahl und Zusatz), wächst mit der Schriftgröße.
     @ScaledMetric(relativeTo: .largeTitle) private var centerHeight: CGFloat = 86
@@ -770,8 +801,17 @@ struct CycleArc: View {
             context.fill(dot, with: .color(Palette.ovulation))
             context.stroke(dot, with: .color(Palette.surface), lineWidth: 2)
         }
+        if endCap {
+            // Hohles rundes Ende (wie die erwartete Periode im Kalender: Korallen-Rand, innen Kartenfarbe).
+            let p = point(1, r)
+            let d = lw + 4
+            context.fill(Path(ellipseIn: CGRect(x: p.x - d / 2, y: p.y - d / 2, width: d, height: d)), with: .color(Palette.coral))
+            context.fill(Path(ellipseIn: CGRect(x: p.x - d / 2 + 2.5, y: p.y - d / 2 + 2.5, width: d - 5, height: d - 5)),
+                         with: .color(Palette.surface))
+        }
         if let today, today >= 1 {
-            let p = point(middle(min(today, n)), r)
+            // Genau bei Tag/Länge (Tag 24 von 29 = 24/29 des Bogens), nicht in der Mitte des Tages.
+            let p = point(CGFloat(min(today, n)) / CGFloat(n), r)
             context.fill(Path(ellipseIn: CGRect(x: p.x - 12, y: p.y - 12, width: 24, height: 24)), with: .color(Palette.surface))
             context.fill(Path(ellipseIn: CGRect(x: p.x - 8, y: p.y - 8, width: 16, height: 16)), with: .color(Palette.ink))
         }
@@ -803,7 +843,7 @@ struct CycleArc: View {
         }
         let below = cy + lw / 2 + 4
         if periodDays > 0 { place(periodLabel, at: CGPoint(x: cx - r, y: below), anchor: .top, color: Palette.coralText) }
-        if nextPeriod != nil { place(nextLabel, at: CGPoint(x: cx + r, y: below), anchor: .top, color: Palette.mute) }
+        if nextPeriod != nil || endCap { place(nextLabel, at: CGPoint(x: cx + r, y: below), anchor: .top, color: Palette.mute) }
         if let fertile {
             let s = span(fertile)
             radial(fertileLabel, t: (s.0 + s.1) / 2, inside: false, color: Palette.fertileText)

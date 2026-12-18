@@ -51,7 +51,7 @@ enum CycleReport {
             let year = CycleMath.calendar.component(.year, from: row.start)
             let start: String = "\(row.start.dayMonth) \(year)"
             let cycle: String = row.cycleLength.map { "\($0)" } ?? T("report.running")
-            return [start, cycle, "\(row.periodLength)", row.topSymptoms.map(\.title).joined(separator: ", ")]
+            return [start, cycle, "\(row.periodLength)", row.topSymptoms.map(\.standaloneTitle).joined(separator: ", ")]
         }
         var blocks: [ReportBlock] = [
             .keyValues([(T("report.avgCycle"), avgCycle), (T("report.avgPeriod"), avgPeriod),
@@ -81,7 +81,7 @@ enum CycleReport {
         for l in logs.sorted(by: { $0.day < $1.day }) {
             let note = l.note.replacingOccurrences(of: ";", with: ",").replacingOccurrences(of: "\n", with: " ")
             lines.append([iso.string(from: l.day), l.isPeriod ? "1" : "0", l.flow?.title ?? "",
-                          Symptom.allCases.filter(l.symptoms.contains).map(\.title).joined(separator: ", "),
+                          Symptom.allCases.filter(l.symptoms.contains).map(\.standaloneTitle).joined(separator: ", "),
                           l.temperature.map { $0.twoDecimals } ?? "", note].joined(separator: ";"))
         }
         return lines.joined(separator: "\n") + "\n"

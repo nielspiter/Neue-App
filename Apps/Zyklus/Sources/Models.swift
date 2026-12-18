@@ -174,6 +174,11 @@ enum Symptom: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
     var title: String { T("sym.\(rawValue)") }
+    /// Titel außerhalb des Eintragen-Blatts, wo keine Gruppenüberschrift steht: Ausfluss mit Etikett
+    /// („Ausfluss: wie Eiweiß“ statt nur „wie Eiweiß“, Blindtest v7). „kein Ausfluss“ ist schon eindeutig.
+    var standaloneTitle: String {
+        group == .discharge && self != .dischargeNone ? T("sym.discharge.labeled", title) : title
+    }
 
     var group: SymptomGroup {
         switch self {

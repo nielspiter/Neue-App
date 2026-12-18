@@ -186,7 +186,7 @@
 "me.showFertile" = "Fruchtbare Tage zeigen";
 "me.reminders" = "Erinnerungen";
 "me.reminders.footer" = "Erinnerungen laufen nur auf diesem iPhone.";
-"me.rem.period" = "2 Tage vor der Periode erinnern";
+"me.rem.period" = "2 Tage vor der Periode";
 "me.rem.fertile" = "Beginn der fruchtbaren Tage";
 "me.rem.pill" = "Pille täglich";
 "me.rem.pill.time" = "Uhrzeit";
@@ -327,3 +327,13 @@
 "hist.summary.count" = "%d abgeschlossene Zyklen";
 "me.display.note" = "Geschätzt · nicht zur Verhütung geeignet";
 "me.about.note" = "Ein Tagebuch, kein Medizinprodukt · keine Diagnose";
+"sym.discharge.labeled" = "Ausfluss: %@";
+"arc.cycleDay" = "Zyklustag";
+"hist.running" = "läuft";
+"hist.axis.from" = "ab %d";
+"hist.axis.a11y" = "Achse von %1$d bis %2$d Tagen";
+"me.goal.track" = "Zyklus";
+"me.goal.conceive" = "Kinderwunsch";
+"entry.save.empty" = "Erst etwas auswählen.";
+"paywall.ctaTrial" = "%d Tage gratis testen";
+"paywall.charge" = "Die ersten %d Tage kosten nichts.";

@@ -14,7 +14,8 @@ struct CalendarView: View {
     @State private var editing = false
     @State private var editDays: Set<Date> = []
     @State private var selected: Date? = CycleMath.day(.now)
-    @ScaledMetric(relativeTo: .title3) private var rowHeight: CGFloat = 64
+    /// Zeilenhöhe des Rasters (Blindtest v7: kompakter, damit die Tageskarte früher sichtbar ist).
+    @ScaledMetric(relativeTo: .title3) private var rowHeight: CGFloat = 58
     let onAdd: (Date) -> Void
 
     private var settings: CycleSettings { CycleSettings.load() }
@@ -41,6 +42,7 @@ struct CalendarView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, Leicht.pageBottom)
             }
+            .fadesAboveTabBar()
             .appBackground()
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -204,7 +206,13 @@ struct CalendarView: View {
         let fertileBefore = column > 0 && m.fertile.contains(prev)
         let fertileAfter = column < 6 && m.fertile.contains(next)
         let isFuture = d > today
-        let inMonth = CycleMath.calendar.isDate(d, equalTo: month, toGranularity: .month)
+        let inMonth = isInMonth(d)
+        // Tage des Nachbarmonats zeigen nur die Ziffer, keine Markierung (Blindtest v7: der 3. Jan. war blau, weil dort
+        // das nächste fruchtbare Fenster beginnt; ohne die übrigen Tage dieses Fensters wirkte das wie ein Fehler).
+        // Die Bänder enden am Monatsrand.
+        let shows = editing || inMonth
+        let prevShown = editing || isInMonth(prev)
+        let nextShown = editing || isInMonth(next)
         return Button {
             if editing {
                 guard !isFuture else { return }
@@ -215,15 +223,15 @@ struct CalendarView: View {
             }
         } label: {
             DayCell(day: CycleMath.calendar.component(.day, from: d),
-                    isPeriod: isPeriod,
-                    isForecast: !editing && !isPeriod && m.forecast.contains(d),
-                    isFertile: !editing && m.fertile.contains(d),
-                    joinsBefore: isPeriod ? periodBefore : forecastBefore,
-                    joinsAfter: isPeriod ? periodAfter : forecastAfter,
-                    fertileJoinsBefore: fertileBefore,
-                    fertileJoinsAfter: fertileAfter,
-                    isOvulation: !editing && m.ovulation.contains(d),
-                    hasEntry: !editing && m.entries.contains(d),
+                    isPeriod: shows && isPeriod,
+                    isForecast: shows && !editing && !isPeriod && m.forecast.contains(d),
+                    isFertile: shows && !editing && m.fertile.contains(d),
+                    joinsBefore: prevShown && (isPeriod ? periodBefore : forecastBefore),
+                    joinsAfter: nextShown && (isPeriod ? periodAfter : forecastAfter),
+                    fertileJoinsBefore: prevShown && fertileBefore,
+                    fertileJoinsAfter: nextShown && fertileAfter,
+                    isOvulation: shows && !editing && m.ovulation.contains(d),
+                    hasEntry: shows && !editing && m.entries.contains(d),
                     isToday: d == today,
                     isSelected: !editing && selected == d,
                     dimmed: !inMonth || (editing && isFuture))
@@ -234,8 +242,13 @@ struct CalendarView: View {
         .accessibilityAddTraits(selected == d ? [.isSelected] : [])
     }
 
+    private func isInMonth(_ d: Date) -> Bool {
+        CycleMath.calendar.isDate(d, equalTo: month, toGranularity: .month)
+    }
+
     private func accessibility(_ d: Date, _ m: Marks, isPeriod: Bool) -> String {
         var parts = [d.longDay]
+        guard editing || isInMonth(d) else { return parts[0] }
         if isPeriod { parts.append(T("legend.measured")) }
         if m.forecast.contains(d) { parts.append(T("legend.forecast")) }
         if m.ovulation.contains(d) { parts.append(T("legend.ovulation")) } else if m.fertile.contains(d) { parts.append(T("legend.fertile")) }
@@ -243,20 +256,32 @@ struct CalendarView: View {
         return parts.joined(separator: ", ")
     }
 
-    private var legend: some View {
-        let showFertile = settings.showFertile && FertileWindow.enabled
-        return FlowRows(spacing: 14) {
-            LegendItem(kind: .period, title: T("legend.measured"))
-            LegendItem(kind: .forecast, title: T("legend.forecast"))
-            if showFertile {
-                // Nur „vorausberechnet“ bleibt als Zusatz; „geschätzt“ steht im Hinweis unten, nicht an jedem Eintrag (Blindtest v4).
-                LegendItem(kind: .fertile, title: T("legend.fertile.plain"))
-                LegendItem(kind: .ovulation, title: T("legend.ovulation.plain"))
+    /// Legende nur mit dem, was im gezeigten Monat vorkommt (Blindtest v7: „Periode (eingetragen)“ stand da, obwohl im
+    /// Monat keine eingetragene Periode lag). Ohne Markierung im Monat entfällt sie ganz.
+    @ViewBuilder private var legend: some View {
+        let m = marks
+        let kinds = CalendarLegend.kinds(period: m.period, forecast: m.forecast, fertile: m.fertile, ovulation: m.ovulation,
+                                         entries: m.entries, inMonth: isInMonth)
+        if !kinds.isEmpty {
+            FlowRows(spacing: 14) {
+                ForEach(kinds, id: \.self) { kind in
+                    LegendItem(kind: kind, title: legendTitle(kind))
+                }
             }
-            LegendItem(kind: .entry, title: T("legend.entry"))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 4)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 4)
+    }
+
+    /// Nur „vorausberechnet“ bleibt als Zusatz; „geschätzt“ steht im Hinweis unten, nicht an jedem Eintrag (Blindtest v4).
+    private func legendTitle(_ kind: LegendItem.Kind) -> String {
+        switch kind {
+        case .period: return T("legend.measured")
+        case .forecast: return T("legend.forecast")
+        case .fertile: return T("legend.fertile.plain")
+        case .ovulation: return T("legend.ovulation.plain")
+        case .entry: return T("legend.entry")
+        }
     }
 
     // MARK: Bearbeiten
@@ -382,7 +407,7 @@ struct CalendarView: View {
         }
         let symptoms = Symptom.allCases.filter(log.symptoms.contains)
         if !symptoms.isEmpty {
-            RuledRow(T("csv.symptoms")) { valueText(symptoms.map(\.title).joined(separator: " · ")) }
+            RuledRow(T("csv.symptoms")) { valueText(symptoms.map(\.standaloneTitle).joined(separator: " · ")) }
         }
         let declined = declinedTitles(log.declined)
         if !declined.isEmpty {
@@ -489,9 +514,10 @@ struct CalendarView: View {
     }
 }
 
-/// Ein Tag im Monatsraster: Ziffer mittig (heute schwarzer Kreis, gewählt helle Tönung), fruchtbare Tage als himmelblaue
-/// Fläche hinter der Ziffer, Eintrag als Punkt, Bänder unten (durchgehend, weil die Zellen ohne Abstand stehen;
-/// abgerundet am Anfang und Ende einer Folge).
+/// Ein Tag im Monatsraster: Ziffer mittig (heute schwarzer Kreis, gewählt helle Tönung), Eintrag als Punkt, alle
+/// Zeiträume als Bänder unten (Blindtest v7: vorher fruchtbare Tage als Fläche hinter der Ziffer und Perioden als Band,
+/// zwei Formsprachen für dasselbe). Gefüllt = Periode, gestreift mit Rand = erwartete Periode, schmal himmelblau =
+/// fruchtbar, Raute = Eisprung. Durchgehend, weil die Zellen ohne Abstand stehen; abgerundet am Anfang und Ende.
 struct DayCell: View {
     let day: Int
     let isPeriod: Bool
@@ -506,28 +532,15 @@ struct DayCell: View {
     let isToday: Bool
     let isSelected: Bool
     let dimmed: Bool
-    private static let circle: CGFloat = 40
+    private static let circle: CGFloat = 38
 
     var body: some View {
         VStack(spacing: 2) {
-            ZStack {
-                if isFertile {
-                    UnevenRoundedRectangle(topLeadingRadius: fertileJoinsBefore ? 0 : 14,
-                                           bottomLeadingRadius: fertileJoinsBefore ? 0 : 14,
-                                           bottomTrailingRadius: fertileJoinsAfter ? 0 : 14,
-                                           topTrailingRadius: fertileJoinsAfter ? 0 : 14, style: .continuous)
-                        .fill(Palette.fertileTint)
-                        .frame(height: Self.circle - 4)
-                        .padding(.leading, fertileJoinsBefore ? 0 : 2)
-                        .padding(.trailing, fertileJoinsAfter ? 0 : 2)
-                        .opacity(dimmed ? 0.5 : 1)
-                }
-                dayNumber
-            }
-            .frame(maxWidth: .infinity)
+            dayNumber
+                .frame(maxWidth: .infinity)
             Circle()
                 .fill(hasEntry ? Palette.mute : Color.clear)
-                .frame(width: 7, height: 7)
+                .frame(width: 6, height: 6)
                 .accessibilityHidden(true)
             bands
                 .frame(height: 12)
@@ -562,8 +575,20 @@ struct DayCell: View {
                                style: .continuous)
     }
 
+    private var fertileShape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(topLeadingRadius: fertileJoinsBefore ? 0 : 3, bottomLeadingRadius: fertileJoinsBefore ? 0 : 3,
+                               bottomTrailingRadius: fertileJoinsAfter ? 0 : 3, topTrailingRadius: fertileJoinsAfter ? 0 : 3,
+                               style: .continuous)
+    }
+
     @ViewBuilder private var bands: some View {
         ZStack {
+            if isFertile, !isPeriod, !isForecast {
+                fertileShape.fill(Palette.fertile)
+                    .frame(height: 5)
+                    .padding(.leading, fertileJoinsBefore ? 0 : 4)
+                    .padding(.trailing, fertileJoinsAfter ? 0 : 4)
+            }
             if isPeriod {
                 shape.fill(Palette.coral)
                     .frame(height: 8)
