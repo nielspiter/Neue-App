@@ -11,3 +11,4 @@
 - 15.12.2026 03:10 · Konto 2 (Teil 2) · Übergabe an Teil 3 (session_017o49zEAC5oGu8E13ppKja5), Wecker Teil 3 angelegt; alter Wecker Teil 2 noch zu löschen (Steuerung).
 
 - 15.12.2026 (Teil 3): Namensvorschläge (Lapio), Entwürfe v2 leicht (3 Stile), Claude-Blindprüfung → „Reflex“ vorläufig in Style.swift + neues Symbol. Astra-Aufträge liegen (Guthaben leer).
+- 2026-12-18 · Konto 1 · „Durcharbeiten bis TestFlight“ (ENTSCHEIDUNGSWEG) · Name Lapio, Umriss + Teilen-Bild mit Schutzzone, STORE/BEGRUENDUNG/VORSTELLUNG, TestFlight + Fotos gestartet

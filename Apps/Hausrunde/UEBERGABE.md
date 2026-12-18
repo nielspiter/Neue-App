@@ -42,6 +42,13 @@ Stand 14.12.2026 22:15 Wien. Zweig claude/laufen-leitbild (von claude/project-th
 - OpenAI-Guthaben (Astra) seit 15.12. ~03:00 UTC wieder leer (HTTP 429 insufficient_quota) → beide Astra-Aufträge liegen; an Steuerung gemeldet. Nicht neu einreichen, sie laufen nach.
 - Name-Entscheidung „Lapio“ erst nach Astra (oder wenn Guthaben lange fehlt: als Annahme übernehmen und in entscheidungen/laufen.md eintragen).
 
+## Stand 18.12.2026 (Konto-1-Chat, besitzer) – Durcharbeiten bis TestFlight
+- Name **Lapio** übernommen (Empfehlung, Astra-Ausfall ignoriert): Anzeigename, Ortungstext, Rezept, GPX, docs/hausrunde/*.html. Ordner/Bundle bleiben `Hausrunde`/`com.nielspiter.hausrunde`.
+- Auswertung: Streckenumriss (ohne Kartendienst) + „Als Bild teilen“ mit 200-m-Schutzzone (`Views/ShareCard.swift`, Test `testPrivacyZoneTrimsStartAndEnd`).
+- Neu: STORE.md (8 Sprachen, Datenblatt, Prüfnotiz), BEGRUENDUNG.md (je Bildschirm, Alternativen), VORSTELLUNG.md.
+- TestFlight-Lauf 50254114382 + Foto-Lauf 50254111315 gestartet (auf 5d0734d7); CI 50254301798 auf 62b48843.
+- Offen danach: Live Activity (Sperrbildschirm), Apple Health, iCloud-Abgleich; Fotos nach neuem Stand nochmal (`6-`).
+
 ## Nächste Schritte (Teil 2/3)
 1. Sobald die Frage „Erledigt“ hat (koordination/projektseite/antworten/) oder „Apple einrichten“ den Eintrag meldet:
 2. TestFlight-Lauf (einmal am Tag): Workflow „TestFlight“ mit Ordner Hausrunde. Abo-IDs/App-ID in App Store Connect = Teil des Inhabers (docs/EINRICHTUNG.md).
