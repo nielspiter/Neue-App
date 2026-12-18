@@ -2,8 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Menü wie im Leitbild, eigene Namen: Heute · Kalender · Verlauf · Ich, Eintragen als runder Knopf rechts neben der
-/// schwebenden Leiste (Kern-`floating`, Entwurf Leiste-A2).
+/// Menü wie im Leitbild, eigene Namen: Heute · Kalender · Verlauf · Ich. Ruhige Leiste über die ganze Breite (Kern-`quiet`,
+/// Blindtest v9): zwei Reiter links, zwei rechts, Eintragen („+“) als flache orange Taste in der Mitte, auf jedem
+/// Reiter erreichbar. Vorher schwebende Pille mit rundem Extraknopf rechts (`floating`), gleich wie bei Leichtraum.
+/// `scanTitle` und `labelsAllTabs` wirken nur bei anderen Leisten und bleiben für einen Wechsel zurück stehen.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges

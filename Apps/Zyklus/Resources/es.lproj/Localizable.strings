@@ -245,6 +245,8 @@
 "today.start.done" = "Regla registrada desde hoy.";
 "today.undo" = "Deshacer";
 "legend.measured" = "Regla (registrada)";
+"legend.possible" = "inicio posible";
+"arc.today" = "hoy";
 "entry.tristate.hint" = "Dejarlo vacío significa «sin registrar». «Nada de esto» o «sin sangrado» significa «no».";
 "entry.more.pill" = "Más: píldora";
 "entry.no.flow" = "sin sangrado";
@@ -330,10 +332,10 @@
 "sym.discharge.labeled" = "Flujo: %@";
 "arc.cycleDay" = "Día del ciclo";
 "hist.running" = "en curso";
-"hist.axis.from" = "desde %d";
 "hist.axis.a11y" = "Eje de %1$d a %2$d días";
 "me.goal.track" = "Ciclo";
 "me.goal.conceive" = "Embarazo";
 "entry.save.empty" = "Elige algo primero.";
-"paywall.ctaTrial" = "Prueba gratis de %d días";
-"paywall.charge" = "Los primeros %d días no cuestan nada.";
+"paywall.ctaTrial" = "Probar gratis";
+"paywall.charge" = "No pagas nada hasta el primer cobro.";
+"paywall.badge" = "Ahorra más del %d %%";

@@ -245,6 +245,8 @@
 "today.start.done" = "Periode ab heute eingetragen.";
 "today.undo" = "Rückgängig";
 "legend.measured" = "Periode (eingetragen)";
+"legend.possible" = "möglicher Beginn";
+"arc.today" = "heute";
 "entry.tristate.hint" = "Leer lassen heißt „nicht erfasst“. „Nichts davon“ bzw. „keine Blutung“ heißt „nein“.";
 "entry.more.pill" = "Mehr: Pille";
 "entry.no.flow" = "keine Blutung";
@@ -330,10 +332,10 @@
 "sym.discharge.labeled" = "Ausfluss: %@";
 "arc.cycleDay" = "Zyklustag";
 "hist.running" = "läuft";
-"hist.axis.from" = "ab %d";
 "hist.axis.a11y" = "Achse von %1$d bis %2$d Tagen";
 "me.goal.track" = "Zyklus";
 "me.goal.conceive" = "Kinderwunsch";
 "entry.save.empty" = "Erst etwas auswählen.";
-"paywall.ctaTrial" = "%d Tage gratis testen";
-"paywall.charge" = "Die ersten %d Tage kosten nichts.";
+"paywall.ctaTrial" = "Gratis testen";
+"paywall.charge" = "Bis zur ersten Abbuchung zahlst du nichts.";
+"paywall.badge" = "Über %d %% günstiger";

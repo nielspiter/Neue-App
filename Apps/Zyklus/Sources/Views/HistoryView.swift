@@ -66,7 +66,9 @@ struct HistoryView: View {
     private func cyclesCard(_ rows: [CycleReport.Row]) -> some View {
         let bars = CycleBar.make(rows: rows, today: CycleMath.day(.now))
         let axis = CycleBar.axis(bars)
-        let average = CycleSummary.make(completed: rows.compactMap(\.cycleLength))?.average
+        // Genauer Durchschnitt (28,8), nicht der gerundete (29): Die Ø-Linie steht dort, wo sie rechnerisch liegt, damit
+        // der Punkt für 29 Tage rechts von ihr sitzt (Blindtest v9).
+        let average = CycleBar.mean(rows.compactMap(\.cycleLength))
         return Card(padding: 16) {
             CardHeader(T("hist.cycles")) {
                 Text(T("hist.cycles.legend"))
@@ -99,12 +101,12 @@ struct HistoryView: View {
             HStack(spacing: 8) {
                 Text(showTable ? T("hist.table.hide") : T("hist.table.show"))
                     .font(Typo.body)
-                    .foregroundStyle(Palette.coralText)
+                    .foregroundStyle(Palette.marigoldText)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: showTable ? "chevron.up" : "chevron.down")
                     .font(.system(size: 14, weight: .regular))
-                    .foregroundStyle(Palette.coralText)
+                    .foregroundStyle(Palette.marigoldText)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, 4)
@@ -257,9 +259,10 @@ struct HistorySummaryLine: View {
     }
 
     private func average(_ s: CycleSummary) -> some View {
-        (Text(verbatim: "Ø ").font(Typo.emphasis).foregroundColor(Palette.mute)
+        // „Ø“, Zahl und „Tage“ in derselben Serife (Blindtest v9: vorher Zahl Serife, Einheit fette Sans).
+        (Text(verbatim: "Ø ").font(Typo.figureUnit).foregroundColor(Palette.mute)
          + Text(verbatim: "\(s.average)").font(Typo.stampNumber).foregroundColor(Palette.ink)
-         + Text(verbatim: " " + T("unit.days")).font(Typo.emphasis).foregroundColor(Palette.ink))
+         + Text(verbatim: " " + T("unit.days")).font(Typo.figureUnit).foregroundColor(Palette.ink))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
     }
@@ -294,14 +297,16 @@ struct HistorySummaryLine: View {
 // MARK: Ein Zyklus als Balken
 
 /// „27. Okt. ━━━━━━━━━● 29“: Balkenlänge = Zykluslänge auf einer Achse ab 20 Tagen (Blindtest v7), der Punkt am Ende =
-/// hier begann die nächste Periode, feiner Strich = Durchschnitt, blasse Spur = ganze Achse.
+/// hier begann die nächste Periode, feiner Strich = genauer Durchschnitt, blasse Spur = ganze Achse. Punkt und Strich
+/// sitzen mit ihrer Mitte genau auf dem Wert (`CycleBar.position`, Blindtest v9: vorher endete der Punkt am Wert und
+/// stand dadurch einen halben Punkt, etwa 0,3 Tage, zu weit links).
 /// Alle Zeilen haben dieselbe Spaltenbreite, also dieselbe Achse; der laufende Zyklus („läuft“ unter dem Datum) ist
 /// blasser und ohne Endpunkt (Blindtest v7: vorher stand „läuft · 24“ in der Zahlenspalte und verkürzte seine Achse).
 /// Bei sehr großer Schrift steht der Balken unter Datum und Länge.
 struct CycleBarRow: View {
     let bar: CycleBar
     let axis: ClosedRange<Int>
-    let average: Int?
+    let average: Double?
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var dateColumn: CGFloat = 70
     @ScaledMetric(relativeTo: .body) private var valueColumn: CGFloat = 32
@@ -361,26 +366,29 @@ struct CycleBarRow: View {
 
     private var track: some View {
         let running = bar.isRunning
-        let fraction = CycleBar.fraction(bar.length, axis: axis)
-        let avg = average.map { CycleBar.fraction($0, axis: axis) }
+        let length = bar.length
+        let scale = axis
+        let avg = average
         return Canvas { context, size in
             let h: CGFloat = 10
             let y = (size.height - h) / 2
             // Blasse Spur über die ganze Achse: zeigt, dass alle Zeilen denselben Maßstab haben.
             context.fill(Path(roundedRect: CGRect(x: 0, y: y + 3, width: size.width, height: h - 6), cornerRadius: (h - 6) / 2),
                          with: .color(Palette.track))
-            let w = size.width * CGFloat(fraction)
-            if w > 0 {
-                let body = CGRect(x: 0, y: y, width: max(w, h), height: h)
+            // Achse von h/2 bis Breite − h/2: Der Punkt passt am Achsenende ganz hinein, seine Mitte liegt auf dem Wert.
+            let width = Double(size.width), inset = Double(h / 2)
+            if CycleBar.fraction(length, axis: scale) > 0 {
+                let x = CGFloat(CycleBar.position(Double(length), axis: scale, width: width, inset: inset))
+                let body = CGRect(x: 0, y: y, width: max(x + h / 2, h), height: h)
                 context.fill(Path(roundedRect: body, cornerRadius: h / 2),
                              with: .color(running ? Palette.barRest.opacity(0.6) : Palette.barRest))
                 if !running {
-                    // Punkt am Ende: Hier begann die nächste (eingetragene) Periode.
-                    context.fill(Path(ellipseIn: CGRect(x: body.maxX - h, y: y, width: h, height: h)), with: .color(Palette.coral))
+                    // Punkt am Ende, Mitte genau auf dem Wert: Hier begann die nächste (eingetragene) Periode.
+                    context.fill(Path(ellipseIn: CGRect(x: x - h / 2, y: y, width: h, height: h)), with: .color(Palette.marigold))
                 }
             }
             if let avg {
-                let x = size.width * CGFloat(avg)
+                let x = CGFloat(CycleBar.position(avg, axis: scale, width: width, inset: inset))
                 var guide = Path()
                 guide.move(to: CGPoint(x: x, y: y - 4))
                 guide.addLine(to: CGPoint(x: x, y: y + h + 4))
@@ -400,7 +408,8 @@ struct CycleBarRow: View {
     }
 }
 
-/// Beschriftung der Achse unter den Balken: „ab 20“ links, letzter Tag rechts, in denselben Spalten wie die Balken.
+/// Beschriftung der Achse unter den Balken: „20“ links, „33 Tage“ rechts (Blindtest v9: vorher „ab 20“ … „33“, ungleich
+/// formuliert), in denselben Spalten wie die Balken.
 struct CycleAxisRow: View {
     let axis: ClosedRange<Int>
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -411,9 +420,9 @@ struct CycleAxisRow: View {
         HStack(spacing: 12) {
             if !typeSize.isAccessibilitySize { Color.clear.frame(width: dateColumn, height: 1) }
             HStack {
-                Text(T("hist.axis.from", axis.lowerBound))
+                Text(verbatim: "\(axis.lowerBound)")
                 Spacer(minLength: 8)
-                Text(verbatim: "\(axis.upperBound)")
+                Text(T("hist.days", axis.upperBound))
             }
             .font(Typo.note)
             .foregroundStyle(Palette.mute)
@@ -659,7 +668,11 @@ struct ReportSheet: View {
             .appBackground()
             .navigationTitle(T("hist.report"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } } }
+            .toolbar {
+                // Titel in der App-Serife wie alle Seitentitel (Blindtest v9: eine Schrift-Linie).
+                ToolbarItem(placement: .principal) { SheetTitle(text: T("hist.report")) }
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
+            }
         }
     }
 

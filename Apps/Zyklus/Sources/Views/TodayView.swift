@@ -5,7 +5,8 @@ import PhotoCore
 /// Startseite „Heute“ (Design v3.1, Blindtest 15.12.2026, v6 18.12.): Datum, Titel und Zyklustag, eine Karte mit dem
 /// Zyklus-Bogen (Tag 24 von ca. 29, Periode/fruchtbar/Eisprung direkt beschriftet) und darunter eine Zeile
 /// („Periode in 6 Tagen · ca. 24. Dez.“) plus knapp Spanne und Dauer. Worauf die Schätzung beruht, steht hinter „Wie berechnet?“. Eintragen
-/// geht über den runden Knopf der Menüleiste (kein zweiter großer Knopf). „Periode hat begonnen“ ist nur um den
+/// geht über die Taste in der Mitte der Menüleiste und über die Zeile „Heute“ in „Letzte Einträge“ (kein zweiter großer
+/// Knopf). „Periode hat begonnen“ ist nur um den
 /// erwarteten Beginn (±3 Tage) hervorgehoben, sonst eine ruhige Zeile. Alles geschätzt, nicht zur Verhütung.
 struct TodayView: View {
     @Environment(CoreServices.self) private var core
@@ -45,7 +46,7 @@ struct TodayView: View {
                         if updatedNote {
                             Text(T("today.updated"))
                                 .font(Typo.label)
-                                .foregroundStyle(Palette.coralText)
+                                .foregroundStyle(Palette.marigoldText)
                                 .padding(.horizontal, 4)
                                 .transition(.opacity)
                         }
@@ -140,6 +141,7 @@ struct TodayView: View {
                      fertileLabel: arc.fertile == nil ? nil : T("arc.fertile"),
                      ovulationLabel: arc.ovulation == nil ? nil : T("arc.ovulation"),
                      nextLabel: arc.endCap ? T("arc.next") : nil,
+                     todayLabel: T("arc.today"),
                      centerTop: T("arc.cycleDay"),
                      centerNumber: "\(arc.today)", centerBottom: T("arc.of", f.cycleLength),
                      endCap: arc.endCap)
@@ -221,7 +223,7 @@ struct TodayView: View {
 
     private func quietRowLabel(_ title: String) -> some View {
         HStack(spacing: 12) {
-            LineIcon(systemImage: "drop", color: Palette.coralText)
+            LineIcon(systemImage: "drop", color: Palette.marigoldText)
             Text(title)
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
@@ -239,7 +241,7 @@ struct TodayView: View {
         HStack(spacing: 10) {
             Image(systemName: "drop")
                 .font(.system(size: 17, weight: .light))
-                .foregroundStyle(Palette.coralText)
+                .foregroundStyle(Palette.marigoldText)
                 .accessibilityHidden(true)
             Text(title)
         }
@@ -276,37 +278,26 @@ struct TodayView: View {
         }
     }
 
-    /// Zeile „Heute ……… Kopfschmerz, gereizt ›“.
+    /// Zeile „Heute“ mit den Stichworten darunter („Kopfschmerz · gereizt“) und Pfeil rechts. Immer zweizeilig (Datum
+    /// oben, Stichworte darunter, beliebig viele Zeilen): Blindtest v9 – „Ausfluss: wie Eiweiß · viel Lust“ stand
+    /// rechts bündig am Kartenrand und wäre bei großer Schrift abgeschnitten worden.
     private func entryRow(_ label: String, text: String, muted: Bool, chevron: Bool) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(label).font(Typo.body).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
-                if text.isEmpty {
-                    Spacer(minLength: 0)
-                } else {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label)
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !text.isEmpty {
                     Text(text)
-                        .font(Typo.body)
+                        .font(Typo.label)
                         .foregroundStyle(muted ? Palette.mute : Palette.ink)
-                        .lineLimit(2)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .multilineTextAlignment(.trailing)
-                }
-                if chevron { Chevron() }
-            }
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(label).font(Typo.body).foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                    if !text.isEmpty {
-                        Text(text)
-                            .font(Typo.body)
-                            .foregroundStyle(muted ? Palette.mute : Palette.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if chevron { Chevron() }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if chevron { Chevron() }
         }
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
@@ -376,7 +367,7 @@ struct TodayView: View {
             } label: {
                 Text(T("today.undo"))
                     .font(Typo.bodyStrong)
-                    .foregroundStyle(Palette.coralText)
+                    .foregroundStyle(Palette.marigoldText)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -447,7 +438,7 @@ struct FirstPeriodPicker: View {
                 Section {
                     DatePicker(T("first.start"), selection: $start, in: CycleMath.add(-90, to: .now)...Date.now, displayedComponents: .date)
                         .datePickerStyle(.graphical)
-                        .tint(Palette.coralText)
+                        .tint(Palette.marigoldText)
                 } footer: { Text(T("first.footer", usualPeriod)).font(Typo.note) }
             }
             .scrollContentBackground(.hidden)
@@ -455,6 +446,7 @@ struct FirstPeriodPicker: View {
             .navigationTitle(T("today.first.button"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) { SheetTitle(text: T("today.first.button")) }
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {

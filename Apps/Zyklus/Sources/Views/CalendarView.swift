@@ -4,8 +4,8 @@ import PhotoCore
 
 /// Kalender (Entwürfe v3, Kalender-a): Monatskopf mit zwei runden Pfeilen und Wischen (Abstimmung Einbau Nr. 3), ein
 /// ruhiges Monatsraster ohne Linien, darunter durchgehende Bänder (gefüllt = eingetragen, gestreift = erwartet ab dem
-/// erwarteten Beginn für die Ø-Dauer, wie auf „Heute“), fruchtbare Tage als himmelblaue Fläche hinter den Ziffern, Eisprung
-/// als dunkelblaue Raute; Legende, Karte für den gewählten Tag mit dem Zykluslineal seines
+/// erwarteten Beginn für die Ø-Dauer, wie auf „Heute“; blass gestreift = möglicher Beginn davor, Spanne wie auf „Heute“),
+/// fruchtbare Tage als schmales himmelblaues Band, Eisprung als dunkelblaue Raute; Legende, Karte für den gewählten Tag mit dem Zykluslineal seines
 /// Zyklus (Design v3.1) und „Was kommt“ (eine Datenquelle mit „Heute“). Alles Geschätzte ist als „geschätzt“ beschriftet.
 struct CalendarView: View {
     @Environment(\.modelContext) private var context
@@ -21,7 +21,8 @@ struct CalendarView: View {
     private var settings: CycleSettings { CycleSettings.load() }
     private var today: Date { CycleMath.day(.now) }
 
-    typealias Marks = (period: Set<Date>, forecast: Set<Date>, fertile: Set<Date>, ovulation: Set<Date>, entries: Set<Date>)
+    typealias Marks = (period: Set<Date>, possible: Set<Date>, forecast: Set<Date>, fertile: Set<Date>, ovulation: Set<Date>,
+                       entries: Set<Date>)
 
     var body: some View {
         NavigationStack {
@@ -80,7 +81,7 @@ struct CalendarView: View {
                     } label: {
                         Text(T("cal.backToday"))
                             .font(Typo.bodyStrong)
-                            .foregroundStyle(Palette.coralText)
+                            .foregroundStyle(Palette.marigoldText)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
@@ -148,13 +149,17 @@ struct CalendarView: View {
         let entries = Set(logs.filter { log in
             !log.symptomsRaw.isEmpty || !log.note.isEmpty || log.temperature != nil || !(log.declinedRaw ?? "").isEmpty
         }.map(\.day))
-        guard !spans.isEmpty, !s.paused else { return (period, [], [], [], entries) }
+        guard !spans.isEmpty, !s.paused else { return (period, [], [], [], [], entries) }
         let p = CycleMath.projected(periods: spans, today: today, usualCycle: s.usualCycle, usualPeriod: s.usualPeriod, cycles: 3)
         let showFertile = s.showFertile && FertileWindow.enabled
         // Erwartete Periode genau wie auf „Heute“: ab dem erwarteten Beginn, so viele Tage wie die Ø-Dauer
         // (`NextPeriod`, Blindtest v6: vorher ab dem frühesten Beginn der Spanne, dadurch ein Tag zu lang).
         let forecast = p.period
-        return (period, forecast.subtracting(period), showFertile ? p.fertile : [], showFertile ? p.ovulation : [], entries)
+        // Möglicher Beginn: Spanne vor dem erwarteten Tag (Blindtest v9: „Spanne 23.–25.“, gezeichnet erst ab 24.).
+        let f = CycleMath.forecast(periods: spans, today: today, usualCycle: s.usualCycle, usualPeriod: s.usualPeriod)
+        let possible = NextPeriod.possibleEarly(f, today: today).subtracting(period)
+        return (period, possible, forecast.subtracting(period), showFertile ? p.fertile : [], showFertile ? p.ovulation : [],
+                entries)
     }
 
     private var weekGrid: some View {
@@ -203,6 +208,9 @@ struct CalendarView: View {
         let periodAfter = column < 6 && (editing ? editDays.contains(next) : m.period.contains(next))
         let forecastBefore = column > 0 && m.forecast.contains(prev)
         let forecastAfter = column < 6 && m.forecast.contains(next)
+        let isPossible = !isPeriod && m.possible.contains(d)
+        let possibleBefore = column > 0 && m.possible.contains(prev)
+        let possibleAfter = column < 6 && m.possible.contains(next)
         let fertileBefore = column > 0 && m.fertile.contains(prev)
         let fertileAfter = column < 6 && m.fertile.contains(next)
         let isFuture = d > today
@@ -225,9 +233,10 @@ struct CalendarView: View {
             DayCell(day: CycleMath.calendar.component(.day, from: d),
                     isPeriod: shows && isPeriod,
                     isForecast: shows && !editing && !isPeriod && m.forecast.contains(d),
+                    isPossible: shows && !editing && isPossible,
                     isFertile: shows && !editing && m.fertile.contains(d),
-                    joinsBefore: prevShown && (isPeriod ? periodBefore : forecastBefore),
-                    joinsAfter: nextShown && (isPeriod ? periodAfter : forecastAfter),
+                    joinsBefore: prevShown && (isPeriod ? periodBefore : isPossible ? possibleBefore : forecastBefore),
+                    joinsAfter: nextShown && (isPeriod ? periodAfter : isPossible ? possibleAfter : forecastAfter),
                     fertileJoinsBefore: prevShown && fertileBefore,
                     fertileJoinsAfter: nextShown && fertileAfter,
                     isOvulation: shows && !editing && m.ovulation.contains(d),
@@ -250,6 +259,7 @@ struct CalendarView: View {
         var parts = [d.longDay]
         guard editing || isInMonth(d) else { return parts[0] }
         if isPeriod { parts.append(T("legend.measured")) }
+        if m.possible.contains(d) { parts.append(T("legend.possible")) }
         if m.forecast.contains(d) { parts.append(T("legend.forecast")) }
         if m.ovulation.contains(d) { parts.append(T("legend.ovulation")) } else if m.fertile.contains(d) { parts.append(T("legend.fertile")) }
         if m.entries.contains(d) { parts.append(T("legend.entry")) }
@@ -257,11 +267,13 @@ struct CalendarView: View {
     }
 
     /// Legende nur mit dem, was im gezeigten Monat vorkommt (Blindtest v7: „Periode (eingetragen)“ stand da, obwohl im
-    /// Monat keine eingetragene Periode lag). Ohne Markierung im Monat entfällt sie ganz.
+    /// Monat keine eingetragene Periode lag). Ohne Markierung im Monat entfällt sie ganz. „Periode“ steht auch da, wenn
+    /// nur die Zeitleiste des gewählten Tages eine eingetragene Periode zeigt (Blindtest v9).
     @ViewBuilder private var legend: some View {
         let m = marks
-        let kinds = CalendarLegend.kinds(period: m.period, forecast: m.forecast, fertile: m.fertile, ovulation: m.ovulation,
-                                         entries: m.entries, inMonth: isInMonth)
+        let kinds = CalendarLegend.kinds(period: m.period, possible: m.possible, forecast: m.forecast, fertile: m.fertile,
+                                         ovulation: m.ovulation, entries: m.entries,
+                                         periodInRibbon: selected.map { ribbonShowsPeriod($0) } ?? false, inMonth: isInMonth)
         if !kinds.isEmpty {
             FlowRows(spacing: 14) {
                 ForEach(kinds, id: \.self) { kind in
@@ -277,6 +289,7 @@ struct CalendarView: View {
     private func legendTitle(_ kind: LegendItem.Kind) -> String {
         switch kind {
         case .period: return T("legend.measured")
+        case .possible: return T("legend.possible")
         case .forecast: return T("legend.forecast")
         case .fertile: return T("legend.fertile.plain")
         case .ovulation: return T("legend.ovulation.plain")
@@ -343,6 +356,15 @@ struct CalendarView: View {
         }
     }
 
+    /// Zeigt die Zeitleiste des Tages `d` eine eingetragene Periode (gefülltes Stück am Anfang)?
+    private func ribbonShowsPeriod(_ d: Date) -> Bool {
+        let s = settings
+        let spans = Diary.periodSpans(logs)
+        let f = CycleMath.forecast(periods: spans, today: today, usualCycle: s.usualCycle, usualPeriod: s.usualPeriod)
+        guard let model = RulerModel.containing(d, spans: spans, forecast: f, showFertile: false) else { return false }
+        return model.periodDays > 0
+    }
+
     /// Zykluslineal des Zyklus, in dem der gewählte Tag liegt (Markenzeichen wie auf „Heute“): Strich = gewählter Tag.
     @ViewBuilder private func dayRuler(_ d: Date) -> some View {
         let s = settings
@@ -352,7 +374,7 @@ struct CalendarView: View {
         if let model = RulerModel.containing(d, spans: spans, forecast: f, showFertile: showFertile) {
             let showsForecast = !model.isCompleted && !s.paused
             let endLabel = rulerEndLabel(model, showsForecast: showsForecast)
-            let markerLabel = d == today ? T("tab.today").lowercased(with: AppLanguageChoice.locale) : d.dayMonth
+            let markerLabel = d == today ? T("arc.today") : d.dayMonth
             CycleRibbon(days: model.days, periodDays: model.periodDays, today: model.marker,
                         fertile: showsForecast ? model.fertile : nil, ovulation: showsForecast ? model.ovulation : nil,
                         nextPeriod: showsForecast ? model.next : nil, startLabel: model.start.dayMonth,
@@ -389,6 +411,7 @@ struct CalendarView: View {
         let m = marks
         var parts: [String] = []
         // Die Zeile heißt schon „Geschätzt“: die Werte ohne zweiten Zusatz.
+        if m.possible.contains(d) { parts.append(T("legend.possible")) }
         if m.forecast.contains(d) { parts.append(T("legend.period")) }
         if m.ovulation.contains(d) {
             parts.append(T("legend.ovulation.plain"))
@@ -516,12 +539,15 @@ struct CalendarView: View {
 
 /// Ein Tag im Monatsraster: Ziffer mittig (heute schwarzer Kreis, gewählt helle Tönung), Eintrag als Punkt, alle
 /// Zeiträume als Bänder unten (Blindtest v7: vorher fruchtbare Tage als Fläche hinter der Ziffer und Perioden als Band,
-/// zwei Formsprachen für dasselbe). Gefüllt = Periode, gestreift mit Rand = erwartete Periode, schmal himmelblau =
+/// zwei Formsprachen für dasselbe). Gefüllt = Periode, gestreift mit Rand = erwartete Periode, blass gestreift ohne Rand =
+/// möglicher Beginn, schmal himmelblau =
 /// fruchtbar, Raute = Eisprung. Durchgehend, weil die Zellen ohne Abstand stehen; abgerundet am Anfang und Ende.
 struct DayCell: View {
     let day: Int
     let isPeriod: Bool
     let isForecast: Bool
+    /// Möglicher Beginn vor dem erwarteten Tag: blassere Streifen ohne Rand.
+    var isPossible: Bool = false
     let isFertile: Bool
     var joinsBefore: Bool = false
     var joinsAfter: Bool = false
@@ -560,11 +586,11 @@ struct DayCell: View {
                 if isToday {
                     Circle().fill(Palette.ink)
                 } else if isSelected {
-                    Circle().fill(Palette.coralTint)
+                    Circle().fill(Palette.marigoldTint)
                 }
             }
             .overlay {
-                if isSelected, !isToday { Circle().strokeBorder(Palette.coral, lineWidth: 1.5) }
+                if isSelected, !isToday { Circle().strokeBorder(Palette.marigold, lineWidth: 1.5) }
             }
             .opacity(dimmed ? 0.4 : 1)
     }
@@ -583,28 +609,34 @@ struct DayCell: View {
 
     @ViewBuilder private var bands: some View {
         ZStack {
-            if isFertile, !isPeriod, !isForecast {
+            if isFertile, !isPeriod, !isForecast, !isPossible {
                 fertileShape.fill(Palette.fertile)
                     .frame(height: 5)
                     .padding(.leading, fertileJoinsBefore ? 0 : 4)
                     .padding(.trailing, fertileJoinsAfter ? 0 : 4)
             }
             if isPeriod {
-                shape.fill(Palette.coral)
+                shape.fill(Palette.marigold)
                     .frame(height: 8)
                     .padding(.leading, joinsBefore ? 0 : 4)
                     .padding(.trailing, joinsAfter ? 0 : 4)
             } else if isForecast {
-                Stripes(color: Palette.coral, spacing: 4, lineWidth: 1.2)
+                Stripes(color: Palette.marigold, spacing: 4, lineWidth: 1.2)
                     .clipShape(shape)
-                    .overlay(alignment: .top) { Rectangle().fill(Palette.coral).frame(height: 1.2) }
-                    .overlay(alignment: .bottom) { Rectangle().fill(Palette.coral).frame(height: 1.2) }
+                    .overlay(alignment: .top) { Rectangle().fill(Palette.marigold).frame(height: 1.2) }
+                    .overlay(alignment: .bottom) { Rectangle().fill(Palette.marigold).frame(height: 1.2) }
                     .overlay(alignment: .leading) {
-                        if !joinsBefore { Rectangle().fill(Palette.coral).frame(width: 1.2) }
+                        if !joinsBefore { Rectangle().fill(Palette.marigold).frame(width: 1.2) }
                     }
                     .overlay(alignment: .trailing) {
-                        if !joinsAfter { Rectangle().fill(Palette.coral).frame(width: 1.2) }
+                        if !joinsAfter { Rectangle().fill(Palette.marigold).frame(width: 1.2) }
                     }
+                    .clipShape(shape)
+                    .frame(height: 10)
+                    .padding(.leading, joinsBefore ? 0 : 4)
+                    .padding(.trailing, joinsAfter ? 0 : 4)
+            } else if isPossible {
+                Stripes(color: Palette.marigold.opacity(0.5), spacing: 4, lineWidth: 1.2)
                     .clipShape(shape)
                     .frame(height: 10)
                     .padding(.leading, joinsBefore ? 0 : 4)

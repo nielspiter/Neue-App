@@ -372,6 +372,42 @@ final class DesignV31LogicTests: XCTestCase {
         XCTAssertEqual(CycleBar.axis(short).lowerBound, 15)
     }
 
+    /// Blindtest v9: Ø-Linie beim genauen Durchschnitt (28,8), der Punkt für 29 Tage mit seiner Mitte genau auf 29,
+    /// also rechts der Linie; 28 links davon. Vorher endete der Punkt am Wert (Mitte 5 pt ≈ 0,3 Tage zu weit links).
+    func testCycleBarDotSitsOnValueRightOfAverage() throws {
+        let lengths = [28, 29, 30, 28, 29]
+        let mean = try XCTUnwrap(CycleBar.mean(lengths))
+        XCTAssertEqual(mean, 28.8, accuracy: 0.0001)
+        XCTAssertNil(CycleBar.mean([]))
+        let axis = 20...33, width = 200.0, inset = 5.0
+        let avgX = CycleBar.position(mean, axis: axis, width: width, inset: inset)
+        let x29 = CycleBar.position(29, axis: axis, width: width, inset: inset)
+        let x28 = CycleBar.position(28, axis: axis, width: width, inset: inset)
+        XCTAssertGreaterThan(x29, avgX, "29 liegt rechts der Ø-Linie 28,8")
+        XCTAssertLessThan(x28, avgX)
+        // Ein Tag = (200 − 10) ÷ 13 Punkte; 0,2 Tage Abstand zwischen 28,8 und 29.
+        XCTAssertEqual(x29 - avgX, 0.2 * 190.0 / 13.0, accuracy: 0.0001)
+        XCTAssertEqual(CycleBar.position(20, axis: axis, width: width, inset: inset), inset, "Achsenanfang")
+        XCTAssertEqual(CycleBar.position(33, axis: axis, width: width, inset: inset), width - inset, "Achsenende: Punkt ganz sichtbar")
+        XCTAssertEqual(CycleBar.position(40, axis: axis, width: width, inset: inset), width - inset, "außerhalb = Rand")
+    }
+
+    /// Blindtest v9: Spanne 23.–25. Dez., erwartet 24. Dez. → der 23. ist „möglicher Beginn“, vergangene Tage nicht.
+    func testPossibleEarlyStartMarksWindowBeforeExpectedDay() {
+        let p = [PeriodSpan(start: d(2026, 7, 4), length: 5), PeriodSpan(start: d(2026, 8, 1), length: 5),
+                 PeriodSpan(start: d(2026, 8, 30), length: 5), PeriodSpan(start: d(2026, 9, 29), length: 5),
+                 PeriodSpan(start: d(2026, 10, 27), length: 5), PeriodSpan(start: d(2026, 11, 25), length: 5)]
+        let f = CycleMath.forecast(periods: p, today: d(2026, 12, 18))
+        XCTAssertEqual(f.nextStart, d(2026, 12, 24))
+        XCTAssertEqual(NextPeriod.window(f), d(2026, 12, 23)...d(2026, 12, 25))
+        XCTAssertEqual(NextPeriod.possibleEarly(f, today: d(2026, 12, 18)), [d(2026, 12, 23)])
+        XCTAssertEqual(NextPeriod.possibleEarly(f, today: d(2026, 12, 24)), [], "der 23. ist vorbei")
+        let inDecember: (Date) -> Bool = { CycleMath.calendar.isDate($0, equalTo: self.d(2026, 12, 1), toGranularity: .month) }
+        let kinds = CalendarLegend.kinds(period: [], possible: [d(2026, 12, 23)], forecast: [d(2026, 12, 24)], fertile: [],
+                                         ovulation: [], entries: [], periodInRibbon: true, inMonth: inDecember)
+        XCTAssertEqual(kinds, [.period, .possible, .forecast], "Periode erklärt, weil die Zeitleiste sie zeigt")
+    }
+
     // MARK: Heute: Bogen = genau ein Zyklus
 
     /// Blindtest v7: Tag 24 von ca. 29 steht bei 24/29 des Bogens (vorher bei 69 %, weil der Bogen bis zum Ende der

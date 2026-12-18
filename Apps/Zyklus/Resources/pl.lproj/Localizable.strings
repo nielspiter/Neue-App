@@ -245,6 +245,8 @@
 "today.start.done" = "Okres zapisany od dziś.";
 "today.undo" = "Cofnij";
 "legend.measured" = "Okres (zapisany)";
+"legend.possible" = "możliwy początek";
+"arc.today" = "dziś";
 "entry.tristate.hint" = "Puste pole oznacza „nie zapisano”. „Nic z tego” lub „brak krwawienia” oznacza „nie”.";
 "entry.more.pill" = "Więcej: tabletka";
 "entry.no.flow" = "brak krwawienia";
@@ -330,10 +332,10 @@
 "sym.discharge.labeled" = "Wydzielina: %@";
 "arc.cycleDay" = "Dzień cyklu";
 "hist.running" = "trwa";
-"hist.axis.from" = "od %d";
 "hist.axis.a11y" = "Oś od %1$d do %2$d dni";
 "me.goal.track" = "Cykl";
 "me.goal.conceive" = "Starania o dziecko";
 "entry.save.empty" = "Najpierw coś wybierz.";
-"paywall.ctaTrial" = "%d dni za darmo";
-"paywall.charge" = "Pierwsze %d dni nic nie kosztują.";
+"paywall.ctaTrial" = "Wypróbuj za darmo";
+"paywall.charge" = "Do pierwszego obciążenia nic nie płacisz.";
+"paywall.badge" = "Taniej o ponad %d%%";

@@ -245,6 +245,8 @@
 "today.start.done" = "Menstruatie vanaf vandaag ingevoerd.";
 "today.undo" = "Ongedaan maken";
 "legend.measured" = "Menstruatie (ingevoerd)";
+"legend.possible" = "mogelijk begin";
+"arc.today" = "vandaag";
 "entry.tristate.hint" = "Leeg laten betekent ‘niet ingevuld’. ‘Niets hiervan’ of ‘geen bloeding’ betekent ‘nee’.";
 "entry.more.pill" = "Meer: pil";
 "entry.no.flow" = "geen bloeding";
@@ -330,10 +332,10 @@
 "sym.discharge.labeled" = "Afscheiding: %@";
 "arc.cycleDay" = "Cyclusdag";
 "hist.running" = "loopt";
-"hist.axis.from" = "vanaf %d";
 "hist.axis.a11y" = "As van %1$d tot %2$d dagen";
 "me.goal.track" = "Cyclus";
 "me.goal.conceive" = "Kinderwens";
 "entry.save.empty" = "Kies eerst iets.";
-"paywall.ctaTrial" = "%d dagen gratis proberen";
-"paywall.charge" = "De eerste %d dagen kosten niets.";
+"paywall.ctaTrial" = "Gratis proberen";
+"paywall.charge" = "Tot de eerste afschrijving betaal je niets.";
+"paywall.badge" = "Meer dan %d%% voordeliger";

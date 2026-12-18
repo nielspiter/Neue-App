@@ -8,15 +8,18 @@ enum AppRecipe {
     static let appID = "zyklus"
 
     /// Stil „Calendula hell“ (Entwürfe v3, entwuerfe/v3/stil.json; Projektstandard Design 14.12.2026): kühles Hellgrau,
-    /// weiße Karten mit Radius 20 und sehr leichtem Schatten, Systemschrift, Hauptknopf in Pillenform. Koralle ist die
-    /// einzige Handlungsfarbe (Blindtest v6, 18.12.): Der Kern bekommt die Handlungs-Koralle als Akzent, damit Weiter,
-    /// „+“, gewählter Reiter und Bezahl-Knopf Koralle statt Schwarz sind.
-    /// Aufbau-Variante (SOLL.md Nr. 11): floating · counter · tiles · mittig · planThenMain · calm · calm · none · cards ·
+    /// weiße Karten mit Radius 20 und sehr leichtem Schatten, Systemschrift, Hauptknopf in Pillenform. Ringelblumen-Orange
+    /// ist die einzige Handlungsfarbe (Blindtest v9, 18.12.; vorher Koralle): Der Kern bekommt das Handlungs-Orange als
+    /// Akzent, damit Weiter, „+“ und Bezahl-Knopf orange statt schwarz sind.
+    /// Menüleiste `quiet` (Blindtest v9): ruhige Leiste über die ganze Breite, Eintragen als flache Taste in der Mitte,
+    /// kein getrennter runder Extraknopf mehr (die schwebende Pille mit rundem Knopf glich Leichtraum). `quiet` nutzt
+    /// sonst nur GainPlate (Code) und Mitklage (VARIANTEN.md); Abstand zu beiden je 7 Einstellungen.
+    /// Aufbau-Variante (SOLL.md Nr. 11): quiet · counter · tiles · mittig · planThenMain · calm · calm · none · cards ·
     /// filled · capsule, solid · grouped · default, semibold.
     static let theme: Theme = {
         var theme = Theme(
             accent: Palette.action,
-            accentSecondary: Palette.coralText,
+            accentSecondary: Palette.marigoldText,
             onAccent: Palette.onAction,
             fontDesign: .default,
             cornerRadius: 20,
@@ -27,7 +30,7 @@ enum AppRecipe {
             backdrop: .grouped,
             headingWeight: .semibold,
             layout: LayoutVariants(
-                shell: .floating,
+                shell: .quiet,
                 onboardingProgress: .counter,
                 onboardingOptions: .tiles,
                 onboardingCentered: true,
@@ -54,8 +57,8 @@ enum AppRecipe {
             // Bewusst kein Wochenabo (Messlatte Nr. 23).
             weeklyID: nil,
             trialDays: 7,
-            sampleYearlyPrice: 35.99,
-            sampleMonthlyPrice: 6.99
+            sampleYearlyPrice: sampleYearly,
+            sampleMonthlyPrice: sampleMonthly
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/zyklus/privacy.html")!,
@@ -65,14 +68,29 @@ enum AppRecipe {
         minimumAge: 16,
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: true,
-        // Eigene Wortwahl für Kern-Texte (Blindtest v7, Bezahlseite): überall „gratis“ wie auf der Tarif-Karte, und der
-        // Abbuchungstag steht nur noch einmal (im Kleingedruckten unter dem Knopf), nicht zusätzlich als eigene Zeile.
+        // Eigene Wortwahl für Kern-Texte (Blindtest v7 und v9, Bezahlseite): überall „gratis“, der Abbuchungstag steht nur
+        // einmal (Kleingedrucktes). „7 Tage gratis“ nur noch zweimal (Tarif-Karte und Kleingedrucktes): Knopf „Gratis
+        // testen“ und die Zeile darüber ohne Zahl. Der Kern formatiert diese Texte weiter mit Tagen und Datum; Werte
+        // am Ende der Liste ohne Platzhalter werden dabei einfach nicht verwendet.
+        // Abzeichen am Jahresabo mit Zahl statt nur „Günstiger pro Monat“ (Kern-Schlüssel ohne Platzhalter, daher fertig
+        // eingesetzt, siehe `yearlySavingFloor`).
         texts: [
             "paywall.calm.cancel": T("paywall.cancel"),
             "paywall.cta.trial": T("paywall.ctaTrial"),
-            "paywall.calm.charge": T("paywall.charge")
+            "paywall.calm.charge": T("paywall.charge"),
+            "plan.cheaperPerMonth": T("paywall.badge", yearlySavingFloor)
         ]
     )
+
+    /// Ersparnis des Jahresabos gegenüber zwölf Monatsabos, abgerundet auf volle 10 %: 35,99 € ÷ 12 = 3,00 € statt
+    /// 6,99 € = 57 % günstiger, angezeigt „über 50 %“. Abgerundet, weil die echten Preise je Land leicht anders gestuft
+    /// sein können; das Abzeichen erscheint im Kern nur, wenn das Jahr ÷ 12 wirklich unter dem Monatspreis liegt.
+    static let yearlySavingFloor: Int = {
+        let saving = (1 - sampleYearly / 12 / sampleMonthly) * 100
+        return max(0, Int(saving / 10) * 10)
+    }()
+    static let sampleYearly = 35.99
+    static let sampleMonthly = 6.99
 
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
@@ -141,12 +159,16 @@ enum AppRecipe {
 }
 
 /// Farben „Calendula hell“ (entwuerfe/v3/stil.json) je Ansicht (hell, dunkel) getrennt gewählt. Alle Farben nur hier.
-/// Kontraste (WCAG, gerechnet): Tinte auf Grund 17,6:1 (dunkel 17,9:1); Nebentext auf Karte 4,8:1, auf Grund 4,5:1
-/// (dunkel 6,2:1 bzw. 6,8:1). Design v3.1 (Astra H5): Koralle #F2655A nur für Flächen und Markierungen (auf Weiß nur
-/// 3,1:1), nie für Text. Text in dunkler Koralle #B8392F: auf Weiß 5,7:1, auf Grund 5,4:1, auf Tönung 5,1:1; dunkel
-/// #F47A70: auf Karte 6,7:1, auf Grund 7,4:1, auf Tönung 5,5:1. Hauptknöpfe in Handlungs-Koralle (Blindtest v6):
-/// hell #C9463C mit weißer Schrift 4,8:1, dunkel #F2655A mit dunkler Schrift 6,3:1. Drei Farben: Koralle, Himmelblau
-/// (fruchtbar, Eisprung), neutral.
+/// Markenfarbe aus dem Namen (Blindtest v9, 18.12.): Calendula = Ringelblume, also EIN warmes Ringelblumen-Orange für
+/// Handlungen UND Periode statt Koralle/Ziegelrot (glich dem Rot von Rotstift, dazu liefen zwei Rottöne nebeneinander).
+/// Kontraste (WCAG 2.1, gerechnet mit relativer Leuchtdichte):
+/// - Tinte auf Grund 17,6:1 (dunkel 17,9:1); Nebentext auf Karte 4,8:1, auf Grund 4,5:1 (dunkel 6,2:1 bzw. 6,8:1).
+/// - Fläche `marigold` hell #E8731C: auf Weiß 3,0:1, auf Grund 2,8:1 – nur Fläche und Strich (Periode, Bogen, Schalter,
+///   Streifen), nie Text; dunkel #F07F2A auf Karte #16171C 6,6:1.
+/// - Knopf `action` hell #B4520E mit weißer Schrift 5,1:1; dunkel #F28A2E mit dunkler Schrift #0B0B0F 7,9:1.
+/// - Text `marigoldText` hell #A34A0B: auf Weiß 5,9:1, auf Grund 5,5:1, auf Tönung #FDF0E4 5,3:1; dunkel #F59A4A: auf Karte
+///   8,2:1, auf Grund 9,0:1, auf Tönung #3A2614 6,6:1.
+/// Drei Farben: Ringelblumen-Orange, Himmelblau (fruchtbar, Eisprung), neutral. Kein zweites Rot.
 enum Palette {
     static func dyn(_ light: UInt32, _ dark: UInt32, alpha: CGFloat = 1, darkAlpha: CGFloat? = nil) -> Color {
         Color(uiColor: UIColor { traits in
@@ -163,7 +185,7 @@ enum Palette {
     static let surface = dyn(0xFFFFFF, 0x16171C)
     /// Helle Fläche in einer Karte oder auf einem weißen Blatt (z. B. Kinderwunsch-Karte beim Eintragen).
     static let inset = dyn(0xF6F7F9, 0x202127)
-    /// Tinte: Schrift, heutiger Tag im Kalender.
+    /// Tinte: Schrift, heutiger Tag im Kalender, Heute-Marker.
     static let ink = dyn(0x111114, 0xF4F4F6)
     /// Schrift auf Tinte.
     static let onInk = dyn(0xFFFFFF, 0x0B0B0F)
@@ -173,28 +195,29 @@ enum Palette {
     static let line = dyn(0xECEDF0, 0x26272E)
     /// Leere Spur im Zyklus-Band.
     static let track = dyn(0xE6E7EB, 0x2C2D34)
-    /// Koralle als Fläche und Strich: Periode, Band, Punkte, Schalter.
-    static let coral = dyn(0xF2655A, 0xF2655A)
-    /// Dunkle Koralle für Text und Links (mindestens 4,5:1 auf Weiß, Grund und Tönung, siehe oben).
-    static let coralText = dyn(0xB8392F, 0xF47A70)
-    /// Handlungs-Koralle: einzige Farbe für Hauptknöpfe, „+“, gewählte Felder und den gewählten Reiter (hell etwas
-    /// tiefer als #F2655A, damit weiße Knopfschrift 4,8:1 erreicht).
-    static let action = dyn(0xC9463C, 0xF2655A)
-    /// Schrift auf `action` (hell 4,8:1, dunkel 6,3:1).
+    /// Ringelblumen-Orange als Fläche und Strich: Periode, Bogen, Streifen, Punkte, Schalter (nie Text, siehe oben).
+    static let marigold = dyn(0xE8731C, 0xF07F2A)
+    /// Dunkles Orange für Text und Links (mindestens 4,5:1 auf Weiß, Grund und Tönung, siehe oben).
+    static let marigoldText = dyn(0xA34A0B, 0xF59A4A)
+    /// Handlungs-Orange: einzige Farbe für Hauptknöpfe, „+“, gewählte Felder (hell tiefer als `marigold`, damit weiße
+    /// Knopfschrift 5,1:1 erreicht; dunkel heller Ton mit dunkler Schrift 7,9:1).
+    static let action = dyn(0xB4520E, 0xF28A2E)
+    /// Schrift auf `action`.
     static let onAction = dyn(0xFFFFFF, 0x0B0B0F)
-    /// Helle Korallen-Tönung: gewählter Kalendertag, Zyklustag-Kapsel (hell und dunkel blass, Schrift `coralText`).
-    static let coralTint = dyn(0xFDEDEB, 0x3A2120)
-    /// Rest des Zyklus im Verlauf-Balken (deutlich sichtbar neben der Periode).
-    static let barRest = dyn(0xF8CDC8, 0x4A2826)
+    /// Helle Orange-Tönung: gewählter Kalendertag (hell und dunkel blass, Schrift `marigoldText`).
+    static let marigoldTint = dyn(0xFDF0E4, 0x3A2614)
+    /// Rest des Zyklus im Verlauf-Balken (deutlich sichtbar neben dem Endpunkt in `marigold`).
+    static let barRest = dyn(0xF8D5B8, 0x4A3220)
     /// Fruchtbare Tage (geschätzt): eigene kühle Farbe Himmelblau (18.12.: statt Türkis, Abstand zu Flo), nur Fläche und Strich.
     static let fertile = dyn(0x3B8FE8, 0x5AA8F5)
     /// Helle Himmelblau-Fläche (fruchtbare Tage im Kalender, Symbol-Grund).
     static let fertileTint = dyn(0xE3F0FD, 0x142A40)
     /// Himmelblau für Schrift und gefüllte Auswahl (#1D5FAF auf Weiß ca. 6:1; dunkel hell auf dunkel).
     static let fertileText = dyn(0x1D5FAF, 0x8CC4FA)
-    /// Eisprung (geschätzt): kräftiges, dunkles Himmelblau im Ton der fruchtbaren Tage (statt Orange, Blindtest v6);
-    /// dunkel hell, damit der Punkt auf dem Band und der Fläche sichtbar bleibt.
-    static let ovulation = dyn(0x1D5FAF, 0xCFE6FD)
+    /// Eisprung (geschätzt, überall eine Raute): kräftiges, dunkles Himmelblau im Ton der fruchtbaren Tage; dunkel ein
+    /// klares Hellblau (#8CC4FA, nicht fast Weiß wie vorher #CFE6FD), damit es sich vom weißen Heute-Marker unterscheidet
+    /// (Blindtest v9: zwei weiße Punkte auf dem Bogen).
+    static let ovulation = dyn(0x1D5FAF, 0x8CC4FA)
     /// Schrift auf `fertileText`.
     static let onFertile = dyn(0xFFFFFF, 0x0B0B0F)
     /// Sehr leichter Schatten der Karten (nur hell; dunkel zeichnet `cardEdge` die Kante).
@@ -203,9 +226,9 @@ enum Palette {
     static let cardEdge = dyn(0x1F2026, 0x1F2026, alpha: 0, darkAlpha: 1)
 }
 
-/// Schrift-Rangordnung „Calendula hell“. Eigene Bildsprache ohne neue Farbe (Blindtest v7, Maßnahme 1): Titel und große
-/// Zahlen in der Serifen-Variante der Systemschrift (New York), Fließtext, Knöpfe und Beschriftungen in SF Pro. Serif statt
-/// Rounded, weil Rounded nah an Flo und an Leichtraum (gleiche Menüleiste, Schrift rounded) liegt; die Serife wirkt wie ein
+/// Schrift-Rangordnung „Calendula hell“. Eigene Bildsprache (Blindtest v7, Maßnahme 1): Titel, Kalender-Ziffern und große
+/// Zahlen samt Einheit in der Serifen-Variante der Systemschrift (New York), Fließtext, Knöpfe und Beschriftungen in SF Pro. Serif statt
+/// Rounded, weil Rounded nah an Flo und an Leichtraum (Schrift rounded) liegt; die Serife wirkt wie ein
 /// gedrucktes Tagebuch und passt zum Pflanzennamen. Keine eingebettete Schrift: kostet nichts, wächst mit der Schriftgröße.
 /// Alle Stufen wachsen mit der eingestellten Schriftgröße.
 enum Typo {
@@ -214,10 +237,6 @@ enum Typo {
         UIFontMetrics(forTextStyle: style).scaledValue(for: size)
     }
 
-    /// Große Zahl in der Vorausschau („4“), Serife.
-    static var display: Font { .system(size: scaled(56, .largeTitle), weight: .regular, design: .serif) }
-    /// Zeitraum der Vorausschau („18.–20. Dez.“), Serife, normal (nicht zu dünn, Astra N2).
-    static var rangeDisplay: Font { .system(size: scaled(40, .largeTitle), weight: .regular, design: .serif) }
     /// Zahl in der Mitte des Zyklus-Bogens („24“).
     static var arcNumber: Font { .system(size: scaled(56, .largeTitle), weight: .regular, design: .serif) }
     /// Titel eines Bildschirms („Heute“, „Verlauf“, „Ich“).
@@ -228,8 +247,10 @@ enum Typo {
     static var stampNumber: Font { .system(size: scaled(56, .largeTitle), weight: .regular, design: .serif) }
     /// Kennzahl in Zeilen (Temperatur).
     static let figure = Font.system(.title, design: .serif, weight: .regular)
-    /// Ziffern im Kalender.
-    static let calendarDay = Font.system(.title3, design: .default, weight: .regular)
+    /// Wort neben einer großen Zahl („Ø 29 Tage“): dieselbe Serife wie die Zahl (Blindtest v9: „29“ Serife, „Tage“ Sans).
+    static let figureUnit = Font.system(.title3, design: .serif, weight: .regular)
+    /// Ziffern im Kalender, Serife wie alle Zahlen der App (Blindtest v9: eine Schrift-Linie).
+    static let calendarDay = Font.system(.title3, design: .serif, weight: .regular)
     /// Hervorgehobene Zeile in Karten („Beginn etwa 18.–20. Dez.“) und Text neben großen Zahlen.
     static let emphasis = Font.system(.title3, design: .default, weight: .medium)
     /// Fließtext.

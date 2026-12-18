@@ -98,7 +98,7 @@ struct MeView: View {
         Card(spacing: 14) {
             HStack(spacing: 12) {
                 LineIcon(systemImage: goalSymbol(settings.goal),
-                         color: settings.goal == .conceive ? Palette.fertileText : Palette.coralText)
+                         color: settings.goal == .conceive ? Palette.fertileText : Palette.marigoldText)
                 // Das gewählte Ziel steht nur einmal: als markierter Knopf darunter (Blindtest v4, Ich 1).
                 Text(T("me.goal"))
                     .font(Typo.sheetTitle)
@@ -199,7 +199,7 @@ struct MeView: View {
                         Text(T("me.showFertile")).font(Typo.body).foregroundStyle(Palette.ink)
                     }
                 }
-                .tint(Palette.coral)
+                .tint(Palette.marigold)
                 .frame(minHeight: 48)
             }
         }
@@ -221,7 +221,7 @@ struct MeView: View {
                 timePicker(T("me.rem.pill.time"), hour: $plan.pillHour, minute: $plan.pillMinute)
                     .font(Typo.body)
                     .foregroundStyle(Palette.ink)
-                    .tint(Palette.coralText)
+                    .tint(Palette.marigoldText)
                     .frame(minHeight: 48)
             }
         }
@@ -280,8 +280,8 @@ struct MeView: View {
     private var deleteGroup: some View {
         MeGroup(nil, footer: T("me.delete.note")) {
             Button { confirmDelete = true } label: {
-                MeRowLabel(title: T("me.delete"), value: nil, systemImage: "trash", color: Palette.coralText,
-                           iconColor: Palette.coralText, chevron: false)
+                MeRowLabel(title: T("me.delete"), value: nil, systemImage: "trash", color: Palette.marigoldText,
+                           iconColor: Palette.marigoldText, chevron: false)
             }
             .buttonStyle(.plain)
         }
@@ -298,7 +298,7 @@ struct MeView: View {
                     .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             } else {
                 Button { core.isPaywallPresented = true } label: {
-                    MeRowLabel(title: T("me.premium.get"), value: nil, color: Palette.coralText)
+                    MeRowLabel(title: T("me.premium.get"), value: nil, color: Palette.marigoldText)
                 }
                 .buttonStyle(.plain)
             }
@@ -408,7 +408,7 @@ struct MeDivider: View {
     }
 }
 
-/// Schalter-Zeile mit feinem Symbol und Korallen-Schalter (mindestens 48 pt hoch).
+/// Schalter-Zeile mit feinem Symbol und orangem Schalter (mindestens 48 pt hoch).
 struct MeToggle: View {
     let title: String
     let systemImage: String
@@ -424,7 +424,7 @@ struct MeToggle: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .tint(Palette.coral)
+        .tint(Palette.marigold)
         .frame(minHeight: 48)
     }
 }
