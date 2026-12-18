@@ -199,3 +199,12 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/pflanzen/privacy.html`, `support.html`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung der Store-Texte PL/NL/PT empfohlen.
 
+
+## hausaufgaben (Margino, Ordner Rotstift)
+- **App-Name in App Store Connect ändern** (ca. 1 Min.): appstoreconnect.apple.com/apps → „Rotstift: Hausaufgaben prüfen“ → links „App-Informationen“ → Name „Margino: Hausaufgaben prüfen“ → „Sichern“. Der App-Eintrag besteht schon, TestFlight läuft darüber.
+- **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `rotstift.premium.yearly` 29,99 €/Jahr mit 7 Tagen gratis, `rotstift.premium.monthly` 5,99 €/Monat, kein Wochenabo. Gratis: 3 Korrekturen.
+- **Rechtsprüfung** (Fachanwalt IT-/Datenschutzrecht, ca. 1–2 Std.): Fotos von Kinderarbeiten an einen KI-Dienst in den USA. Gebaut ist die Empfehlung: App nur für Erwachsene, Namen werden vor dem Senden auf dem iPhone geschwärzt, Zustimmung nennt OpenAI, nichts wird gespeichert, nicht an Schulen vermarkten (KI-Verordnung). Unterlagen: `Apps/Rotstift/docs/recherche-bewertungen-2026-12-18.md` Abschnitt 3.
+- **Markenprüfung „Margino“** (DPMA/EUIPO/USPTO Kl. 9/41), Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Margino gebaut.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, E-Mail eintragen (Platzhalter in `docs/rotstift/privacy.html`, `support.html`).
+- Muttersprachler-Prüfung der Store-Texte PL/NL/PT empfohlen; Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
+

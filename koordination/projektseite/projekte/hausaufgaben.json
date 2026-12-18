@@ -2,17 +2,17 @@
  "id": "hausaufgaben",
  "name": "Margino (Hausaufgaben-Hilfe)",
  "bereich_id": "apps",
- "zustaendig": "Konto 2",
+ "zustaendig": "Konto 1",
  "leitbild": "Gauth (ByteDance; US 4,8 bei ca. 1,4 Mio. Bewertungen); Nachbar für Eltern: GradeUp",
  "kurz": "Neue App aus dem Branchenreport (Rangliste Platz 11).",
- "aktualisiert": "2026-12-15 07:40 Wien",
- "von": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Teil 2) (Konto 2)",
+ "aktualisiert": "2026-12-18 11:00 Wien",
+ "von": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Konto 1)",
  "ampel": "gelb",
- "fortschritt": 47,
- "stand": "Name Margino und Design Graphit + Marker (Claude + Astra einig) eingebaut, neues App-Symbol. Feinschliff nach Astra gebaut: Fehler zuerst, Notenschlüssel neben dem Notenvorschlag, Strichliste mit Bezugsgröße, Filter „Nur offene Stellen“, Beispielprüfung vor dem ersten Foto. Letzter fertiger Prüflauf grün.",
- "stand_datum": "2026-12-15",
- "naechstes": "Prüflauf für Filter und Beispielprüfung; Astra-Urteil zum Symbol; Kinderansicht nach Astra; Übersetzungen gegenlesen; App-Store-Untertitel; TestFlight.",
- "niels_muss": "",
+ "fortschritt": 85,
+ "stand": "Bevorzugte Fassung fertig: Kinderansicht nach Astra (Haken statt Sterne), Übersetzungen gegengelesen (30 Korrekturen), Recherche 68 Bewertungen, BEGRUENDUNG.md mit Alternativen je Bildschirm, VORSTELLUNG.md. TestFlight-Upload läuft (App-Eintrag besteht).",
+ "stand_datum": "2026-12-18",
+ "naechstes": "TestFlight-Upload und Bildschirmfotos der neuen Fassung abwarten; danach Ihre Rückmeldung.",
+ "niels_muss": "Am Ende gebündelt (FUER_NIELS_AM_ENDE.md): App-Name in App Store Connect auf Margino, Abos, Rechtsprüfung, Marke, Anschrift auf der Datenschutzseite, Einreichen.",
  "aufgaben": [
   {
    "nr": 1,
@@ -37,18 +37,18 @@
    "nr": 3,
    "phase": "Leitbild",
    "titel": "Hilfe-Seiten und Anleitungen des Anbieters lesen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Hilfe-/FAQ-Seiten Gauth: kein offizielles Hilfecenter; Abo, Kündigung, Alter 13+, Löschung per E-Mail (Recherche 18.12.)",
    "link": ""
   },
   {
    "nr": 4,
    "phase": "Leitbild",
    "titel": "Bewertungen auswerten: was gelobt, was beklagt, was gewünscht wird",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Hauptklagen: falsche Antworten, Abo-Abbuchung in Probezeit; ≥ 40 Einzelbewertungen noch offen.",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "68 Einzelbewertungen (Gauth 40, Photomath 28): Abo/Abbuchung 22×, falsche Antworten 20×",
    "link": ""
   },
   {
@@ -119,9 +119,9 @@
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Auftrag frage-design-hausaufgaben-entwurf-1 eingereiht.",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Astra-Entwürfe 1-a, 2-a, 2-b, 3-a, 3-b bewertet und eingebaut (entwuerfe/abstimmung.md)",
    "link": ""
   },
   {
@@ -199,9 +199,9 @@
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "Gegenlesen durch Astra steht aus.",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Zweites Modell las 7 Sprachen gegen: 34 Befunde, 30 eingebaut, nl Fach „Wiskunde“",
    "link": "",
    "nr": 21
   },
@@ -227,9 +227,9 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-18",
+   "ergebnis": "TestFlight-Lauf 50254155323 gestartet (App-Eintrag besteht)",
    "link": ""
   },
   {
@@ -246,8 +246,8 @@
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
    "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Store-Paket (Name, Untertitel, Werbetext, Stichwörter) in 8 Sprachen, Längen geprüft; Astra liest gegen",
+   "datum": "2026-12-18",
+   "ergebnis": "Store-Texte 8 Sprachen (STORE.md), Datenschutzseite auf Margino; Bildschirmfotos der neuen Fassung laufen (50254185984)",
    "link": "Apps/Rotstift/STORE.md"
   },
   {
@@ -292,9 +292,9 @@
    "nr": 31,
    "phase": "Marke",
    "titel": "Markenidee und App-Symbol (Claude ≥ 3 + Astra ≥ 3)",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Symbol v2 Graphit + Marker (Blatt mit Randspalte, Haken, Textmarker-Zeile) eingebaut; Astra-Prüfung eingereiht",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Name Margino, Symbol Graphit + Marker eingebaut",
    "link": "Apps/Rotstift/marke/symbole",
    "stunden": 2
   },
@@ -312,9 +312,9 @@
    "nr": 33,
    "phase": "Leitbild",
    "titel": "Recherche Internet (Store DE/US, Hilfeartikel, ≥ 40 Bewertungen, Tests/Foren)",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Nachbarn RedMarker, SnapGrade, Click&Correct gefunden.",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Recherche-Mindestumfang: 15 Videos, Store DE/US, 68 Bewertungen, Rechtslage",
    "link": "Apps/Rotstift/LEITBILD.md",
    "stunden": 3
   },
@@ -332,9 +332,9 @@
    "nr": 35,
    "phase": "Veröffentlichung",
    "titel": "Hürde: Recht (Jugendschutz, Schulrecht, Kinderarbeiten an KI-Dienst)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-18",
+   "ergebnis": "Empfehlung gebaut (nur Erwachsene, Schwärzen, Zustimmung mit Anbieter); Fachprüfung in FUER_NIELS_AM_ENDE.md",
    "link": "koordination/HUERDEN.md",
    "stunden": 1
   },
@@ -352,32 +352,44 @@
    "nr": 37,
    "phase": "Design",
    "titel": "Design v2 nach Projektstandard 23:25 (Grundstile + alle Bildschirme leicht und modern, Claude + Astra, bis 3 Runden)",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Abstimmung fertig; Grundstil, Name, Symbol und Feinschliff (Fehler zuerst, Schlüssel, Strichliste, Filter, Beispielprüfung) eingebaut",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Design v2 eingebaut, Astra-Feinschliff inkl. Kinderansicht 2-b (18.12.)",
    "link": "Apps/Rotstift/entwuerfe/bewertung.md",
    "stunden": 4
+  },
+  {
+   "nr": 38,
+   "phase": "Veröffentlichung",
+   "titel": "Begründung je Bildschirm mit Alternativen (BEGRUENDUNG.md) und Vorstellung (VORSTELLUNG.md)",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "beide fertig, verlinkt",
+   "link": "Apps/Rotstift/BEGRUENDUNG.md"
   }
  ],
  "meilensteine": [
   {
    "titel": "Name + Symbol festgelegt (Claude + Astra)",
    "datum": "2026-12-15",
-   "schaetzung": true
+   "schaetzung": true,
+   "erledigt": true
   },
   {
    "titel": "Recherche-Mindestumfang erfüllt",
    "datum": "2026-12-16",
-   "schaetzung": true
+   "schaetzung": true,
+   "erledigt": true
   },
   {
    "titel": "Entwürfe + Abstimmung, Platz 1 gewählt",
    "datum": "2026-12-17",
-   "schaetzung": true
+   "schaetzung": true,
+   "erledigt": true
   },
   {
    "titel": "Platz 1 eingebaut, 8 Sprachen, Testversion (TestFlight)",
-   "datum": "2026-12-20",
+   "datum": "2026-12-18",
    "schaetzung": true
   },
   {
@@ -393,11 +405,19 @@
  ],
  "festlegungen": [
   {
+   "datum": "2026-12-18",
+   "text": "Von Claude entschieden (Empfehlung): Kinderansicht zeigt Haken bei dem, was stimmt, statt Sterne (Alternative als Schalter vorbereitet)."
+  },
+  {
    "datum": "2026-12-14",
    "text": "Rechtsfrage (Jugendschutz, Schul-Recht) vor der Veröffentlichung prüfen lassen, bis dahin mit Annahmen bauen."
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-18",
+   "text": "Kinderansicht nach Astra, 30 Übersetzungskorrekturen, 68 Bewertungen, BEGRUENDUNG + VORSTELLUNG, TestFlight gestartet."
+  },
   {
    "datum": "2026-12-14",
    "text": "Prüflauf grün (Bau). Name: Runde 1 ohne Einigung, Runde 2 mit Markenbefunden angestoßen."
@@ -462,8 +482,29 @@
    "zweig": "claude/hausaufgaben-leitbild",
    "fassung": "2",
    "datum": "2026-12-15"
+  },
+  {
+   "titel": "Begründung je Bildschirm mit Alternativen",
+   "repo_pfad": "Apps/Rotstift/BEGRUENDUNG.md",
+   "zweig": "claude/hausaufgaben-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-18"
+  },
+  {
+   "titel": "Vorstellung der App",
+   "repo_pfad": "Apps/Rotstift/VORSTELLUNG.md",
+   "zweig": "claude/hausaufgaben-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-18"
+  },
+  {
+   "titel": "Recherche 68 Bewertungen + Rechtslage",
+   "repo_pfad": "Apps/Rotstift/docs/recherche-bewertungen-2026-12-18.md",
+   "zweig": "claude/hausaufgaben-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-18"
   }
  ],
  "leitbild_info": "Gauth: Webversion ja (gauth.com); Konto mit Google/Apple/E-Mail (Annahme, Video prüft); Abgleich über Gauth-Konto, nicht iCloud → Soll 2. Schritt: Web + Mit Apple anmelden + iCloud-Abgleich",
- "besitzer": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Teil 2) (Konto 2)"
+ "besitzer": "1 App-Programmierung › Hausaufgaben-Hilfe (Rotstift) (Konto 1)"
 }

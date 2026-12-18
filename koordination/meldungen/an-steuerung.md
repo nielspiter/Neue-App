@@ -498,3 +498,5 @@ claude/project-thread-cznay1 (vorher fetch + rebase). Chats im Repo apotheken-ge
 - 2026-12-18 10:45 Wien · medizinwissen (Konto 1): Begründung + Vorstellung fertig, Store-Texte 8 Sprachen; TestFlight wartet auf App-Eintrag „TintaTempo“ (FUER_NIELS_AM_ENDE.md).
 - 2026-12-18 09:45 Wien · fahrzeugcheck (Konto 1, besitzer) · Übernommen ohne Wecker. Übersetzungen gegengelesen, Store-Texte 8 Sprachen, BEGRUENDUNG.md + VORSTELLUNG.md, App-ID angelegt; TestFlight wartet nur auf den App-Eintrag (FUER_NIELS_AM_ENDE.md).
 - 2026-12-18 10:30 Wien · 1 App-Programmierung › Preisalarme (Konto 1, Besitzer) · INFO · Auftrag 18.12. 09:00 umgesetzt (kein Wecker). LimitBell: Astra Runde 3 eingebaut, BEGRUENDUNG.md + VORSTELLUNG.md, TestFlight-Lauf 50254228474 angestoßen, Bildschirmfotos laufen; Für-Niels-Liste (preisalarme) ergänzt.
+
+- 2026-12-18 11:00 Wien · hausaufgaben/Margino (Konto 1, besitzer) · Übernommen ohne Wecker; Kinderansicht nach Astra 2-b, Übersetzungen gegengelesen (30 Korrekturen), 68 Bewertungen, BEGRUENDUNG.md + VORSTELLUNG.md fertig; App-Eintrag besteht, TestFlight 50254155323 läuft. · claude/hausaufgaben-leitbild

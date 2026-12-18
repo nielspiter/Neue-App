@@ -1,5 +1,10 @@
 # Entscheidungen Hausaufgaben-Hilfe (Rotstift)
 
+- 2026-12-18 11:00 Wien · Konto 1 (besitzer) · Frage: Kinderansicht mit Sternen oder konkret „stimmt schon“? · Alternativen: A Sterne je Aufgabe (bisher), B Haken bei richtigen Aufgaben (Astra 2-b), C Leitfrage „Überlege mal“ mit Tipp vor der Lösung (Astra 2-b ganz) · gewählt B: Sterne wären eine versteckte zweite Note (Astra), Haken sagen konkret, was stimmt; C braucht altersabhängige KI-Fragen → nächste Fassung · Annahme ja · umgesetzt claude/hausaufgaben-leitbild a7e97c52 (A als Schalter -childStars).
+- 2026-12-18 11:00 Wien · Konto 1 · Frage: Übersetzungen – Gegenlesen durch zweites Modell · 34 Befunde, 30 sicher eingebaut (u. a. pl Note 5 „niedostateczny“ statt „mierny“), nl Fach „Wiskunde“ statt „Rekenen“ (gilt für alle Schulstufen) · Annahme ja · 428596de, Bericht Apps/Rotstift/docs/uebersetzung-pruefung-2026-12-18.md.
+- 2026-12-18 11:00 Wien · Konto 1 · Frage: Rechtsweg Kinderfotos/Jugendschutz · Alternativen: A App für Erwachsene, Schwärzen auf dem Gerät, Zustimmung nennt KI-Dienst, nichts gespeichert (gebaut); B Schüler als Nutzer mit Alterskontrolle; C Kinder-Kategorie · gewählt A (DSGVO Art. 8 greift bei Angebot an Erwachsene nicht unmittelbar; Apple 5.1.2(i) seit 11/2025 erfüllt durch Zustimmung mit Anbietername; KI-Verordnung: nicht an Schulen vermarkten) · Annahme ja, Prüfung durch Fachmann in FUER_NIELS_AM_ENDE.md · Recherche Apps/Rotstift/docs/recherche-bewertungen-2026-12-18.md.
+- 2026-12-18 11:00 Wien · Konto 1 · Bevorzugte Fassung fertig: BEGRUENDUNG.md (je Bildschirm mit Alternativen) + VORSTELLUNG.md; TestFlight-Upload gestartet (Lauf 50254155323; App-Eintrag in App Store Connect besteht als „Rotstift: Hausaufgaben prüfen“) · b57a3452.
+
 - 14.12.2026 19:00 Inhaber: App wird gebaut wie alle anderen (Auftrag „die letzten 23 Apps“).
 - 14.12.2026 19:00 Steuerung: Rechtsfrage (Jugendschutz, Schul-Recht) vor der Veröffentlichung prüfen lassen, bis dahin mit Annahmen bauen.
 
