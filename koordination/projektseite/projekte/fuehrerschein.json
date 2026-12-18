@@ -8,10 +8,10 @@
   "aktualisiert": "2026-12-18",
   "von": "1 App-Programmierung › Führerschein-Theorie (Konto 1)",
   "ampel": "gruen",
-  "fortschritt": 92,
-  "stand": "Etavo fertig gebaut, CI grün, 251 Übungsfragen, 8 Sprachen. Begründung je Bildschirm (BEGRUENDUNG.md) und Vorstellung (VORSTELLUNG.md) fertig, Datenschutz- und Hilfeseite angelegt. TestFlight-Upload erneut versucht: scheitert nur am fehlenden App-Eintrag bei Apple.",
+  "fortschritt": 94,
+  "stand": "Etavo fertig gebaut, CI grün, 251 Übungsfragen, 8 Sprachen. Store-Bildschirmfotos (8 Bildschirme + 7 Sprachen) liegen vor und sind geprüft; Bezahlseite nennt jetzt ehrlich „Kein Abo, nichts zu kündigen“. Begründung und Vorstellung fertig. TestFlight scheitert nur am fehlenden App-Eintrag bei Apple.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Store-Bildschirmfotos (Lauf 50253993083) prüfen und ablegen; nach Ihrem App-Eintrag sofort TestFlight.",
+  "naechstes": "Prüflauf 50307128239 (Bezahlseiten-Satz) abwarten; nach Ihrem App-Eintrag sofort TestFlight.",
   "niels_muss": "App-Eintrag „Etavo: Führerschein Theorie“ in App Store Connect anlegen (3 Minuten, Bundle-ID com.nielspiter.vorfahrt, SKU etavo) – siehe FUER_NIELS_AM_ENDE.md.",
   "aufgaben": [
     {
@@ -490,6 +490,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-18",
+      "text": "Store-Bildschirmfotos fertig (Lauf 50256225321) und geprüft; Abo-Kündigungssatz auf der Bezahlseite durch Einmalkauf-Satz ersetzt (8 Sprachen)."
+    },
     {
       "datum": "2026-12-18",
       "text": "Übersetzungen gegengelesen, 27 Stellen verbessert; Prüflauf und Store-Fotos warten auf freie Macs."

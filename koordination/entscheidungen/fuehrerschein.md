@@ -29,3 +29,7 @@
 - 2026-12-15 ~04:10 Wien (Teil 4): **Name endgültig Etavo + Symbol Etappen-E** (Astra Runde 3 stimmt zu; nur Markenprüfung offen = Hürde).
   **Design v2:** Astra-Blindbewertung + Claude-Blindbewertung, Runde 2 = Summe beider: Heute → V4, Themen → Astra-a „Lernstrecke“, Kamera → Astra-a „Schild verstanden“;
   Frage, Ergebnis, Ich bleiben V2 (Frage: kein klarer Sieger, ≤ 2 Punkte). Grundstil Etappe bleibt (kein Violett). Store-Texte Fassung 2 nach Astra übernommen.
+
+- 18.12.2026 ~15:00 Wien: **Store-Fotos geprüft.** Befund: Kern-Bezahlseite „ruhig“ zeigt bei Einmalkauf den Abo-Satz „Kündigen … während der Gratis-Tage“ (irreführend) → App ersetzt ihn über `AppConfig(texts:)` durch „Kein Abo, also nichts zu kündigen. Du zahlst einmal über Apple.“ (8 Sprachen, Kern unverändert).
+  Alternativen: andere Kern-Variante `.comparison` (ändert Aufbau-Zuteilung, verworfen) · Kern ändern (verboten für App-Chats, als Meldung an Steuerung).
+  Beispielpreis 19,99 € auf dem Bezahlseiten-Foto ist fest im Kern → Foto nicht für den Store; echter Preis kommt von Apple (9,99 €).
