@@ -62,9 +62,9 @@ extension Double {
 }
 
 extension Date {
-    /// Kurzes Datum in der gewählten Sprache, z. B. „Mo., 14. Dez.“.
+    /// Datum mit Wochentag in der gewählten Sprache, z. B. „Mo., 14. Dezember“ (Monat ausgeschrieben: kein doppelter Punkt am Satzende).
     var shortDay: String {
-        formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLang.locale))
+        formatted(.dateTime.weekday(.abbreviated).day().month(.wide).locale(AppLang.locale))
     }
 
     var dayAndTime: String {

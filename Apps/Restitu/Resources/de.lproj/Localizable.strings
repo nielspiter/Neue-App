@@ -199,7 +199,10 @@
 "letter.subject.proceeding" = "Anmeldung: Verfahren gegen %@";
 "letter.greeting" = "Sehr geehrte Damen und Herren,";
 "letter.reminder.intro" = "mit Schreiben vom %@ habe ich Sie zur Zahlung aufgefordert. Eine Zahlung ist bisher nicht eingegangen.";
-"letter.flight.facts" = "ich war Fluggast auf Flug %1$@ am %2$@ von %3$@ nach %4$@. Der Flug war erheblich verspätet bzw. ist ausgefallen.";
+"letter.flight.facts" = "ich war Fluggast auf Flug %1$@ am %2$@ von %3$@ nach %4$@.";
+"letter.flight.what.delay" = "Der Flug kam mit mehr als drei Stunden Verspätung am Ziel an.";
+"letter.flight.what.cancel" = "Der Flug wurde annulliert.";
+"letter.flight.what.denied" = "Mir wurde die Beförderung verweigert.";
 "letter.flight.claim" = "Ich fordere eine Ausgleichszahlung von %1$@ nach %2$@.";
 "letter.ground.facts" = "ich bin mit %1$@ am %2$@ gereist. Die Ankunft war erheblich verspätet.";
 "letter.ground.claim" = "Ich fordere eine Fahrpreisentschädigung von %1$@ nach %2$@.";

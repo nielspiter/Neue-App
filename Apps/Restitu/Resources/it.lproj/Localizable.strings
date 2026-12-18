@@ -199,7 +199,10 @@
 "letter.subject.proceeding" = "Iscrizione: azione contro %@";
 "letter.greeting" = "Gentili Signore e Signori,";
 "letter.reminder.intro" = "Con la mia lettera del %@ Vi ho chiesto il pagamento. Finora non è pervenuto alcun pagamento.";
-"letter.flight.facts" = "Ero passeggero del volo %1$@ del %2$@ da %3$@ a %4$@. Il volo ha subito un ritardo considerevole o è stato cancellato.";
+"letter.flight.facts" = "Ero passeggero del volo %1$@ del %2$@ da %3$@ a %4$@.";
+"letter.flight.what.delay" = "Il volo è arrivato a destinazione con oltre tre ore di ritardo.";
+"letter.flight.what.cancel" = "Il volo è stato cancellato.";
+"letter.flight.what.denied" = "Mi è stato negato l’imbarco.";
 "letter.flight.claim" = "Chiedo una compensazione di %1$@ ai sensi del %2$@.";
 "letter.ground.facts" = "Il %2$@ ho viaggiato con %1$@. L’arrivo ha subito un ritardo considerevole.";
 "letter.ground.claim" = "Chiedo un indennizzo sul biglietto di %1$@ ai sensi del %2$@.";

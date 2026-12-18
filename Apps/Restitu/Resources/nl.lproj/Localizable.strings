@@ -199,7 +199,10 @@
 "letter.subject.proceeding" = "Aanmelding: vordering tegen %@";
 "letter.greeting" = "Geachte heer, mevrouw,";
 "letter.reminder.intro" = "In mijn brief van %@ heb ik u om betaling verzocht. Tot nu toe is er geen betaling ontvangen.";
-"letter.flight.facts" = "Ik was passagier op vlucht %1$@ op %2$@ van %3$@ naar %4$@. De vlucht had aanzienlijke vertraging of werd geannuleerd.";
+"letter.flight.facts" = "Ik was passagier op vlucht %1$@ op %2$@ van %3$@ naar %4$@.";
+"letter.flight.what.delay" = "De vlucht kwam met meer dan drie uur vertraging aan op de bestemming.";
+"letter.flight.what.cancel" = "De vlucht werd geannuleerd.";
+"letter.flight.what.denied" = "Mij werd het instappen geweigerd.";
 "letter.flight.claim" = "Ik vorder compensatie van %1$@ op grond van %2$@.";
 "letter.ground.facts" = "Ik reisde op %2$@ met %1$@. De aankomst had aanzienlijke vertraging.";
 "letter.ground.claim" = "Ik vorder compensatie van de ticketprijs van %1$@ op grond van %2$@.";

@@ -199,7 +199,10 @@
 "letter.subject.proceeding" = "Registration: action against %@";
 "letter.greeting" = "Dear Sir or Madam,";
 "letter.reminder.intro" = "In my letter of %@ I asked you for payment. No payment has been received so far.";
-"letter.flight.facts" = "I was a passenger on flight %1$@ on %2$@ from %3$@ to %4$@. The flight was significantly delayed or cancelled.";
+"letter.flight.facts" = "I was a passenger on flight %1$@ on %2$@ from %3$@ to %4$@.";
+"letter.flight.what.delay" = "The flight arrived at its destination more than three hours late.";
+"letter.flight.what.cancel" = "The flight was cancelled.";
+"letter.flight.what.denied" = "I was denied boarding.";
 "letter.flight.claim" = "I claim compensation of %1$@ under %2$@.";
 "letter.ground.facts" = "I travelled on %1$@ on %2$@. The arrival was significantly delayed.";
 "letter.ground.claim" = "I claim fare compensation of %1$@ under %2$@.";

@@ -199,7 +199,10 @@
 "letter.subject.proceeding" = "Zgłoszenie: powództwo przeciwko %@";
 "letter.greeting" = "Szanowni Państwo,";
 "letter.reminder.intro" = "W piśmie z dnia %@ zwróciłem/zwróciłam się o zapłatę. Do tej pory płatność nie wpłynęła.";
-"letter.flight.facts" = "Byłem/byłam pasażerem lotu %1$@ w dniu %2$@ z %3$@ do %4$@. Lot był znacznie opóźniony lub odwołany.";
+"letter.flight.facts" = "Byłem/byłam pasażerem lotu %1$@ w dniu %2$@ z %3$@ do %4$@.";
+"letter.flight.what.delay" = "Lot dotarł do celu z opóźnieniem ponad trzech godzin.";
+"letter.flight.what.cancel" = "Lot został odwołany.";
+"letter.flight.what.denied" = "Odmówiono mi przyjęcia na pokład.";
 "letter.flight.claim" = "Żądam odszkodowania w wysokości %1$@ na podstawie: %2$@.";
 "letter.ground.facts" = "W dniu %2$@ podróżowałem/podróżowałam: %1$@. Przyjazd był znacznie opóźniony.";
 "letter.ground.claim" = "Żądam odszkodowania za bilet w wysokości %1$@ na podstawie: %2$@.";

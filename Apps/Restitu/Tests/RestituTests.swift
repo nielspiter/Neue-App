@@ -204,4 +204,14 @@ final class RestituTests: XCTestCase {
         XCTAssertTrue(text.contains("400"))
         XCTAssertEqual(LetterBuilder.fields(c).count, 4)
     }
+
+    func testLetterNamesTheDisruptionPrecisely() {
+        let c = CaseFile(kind: .flight, counterparty: "Lufthansa", reference: "LH 1172")
+        c.reasonKeys = ["why.flight.scope", "why.flight.over3h"]
+        XCTAssertEqual(LetterBuilder.flightWhatKey(c), "letter.flight.what.delay")
+        c.reasonKeys = ["why.flight.scope", "why.flight.cancelShortNotice"]
+        XCTAssertEqual(LetterBuilder.flightWhatKey(c), "letter.flight.what.cancel")
+        c.reasonKeys = ["why.flight.denied"]
+        XCTAssertEqual(LetterBuilder.flightWhatKey(c), "letter.flight.what.denied")
+    }
 }

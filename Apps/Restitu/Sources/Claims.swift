@@ -280,7 +280,7 @@ enum LetterBuilder {
         let date = c.travelDate?.formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale)) ?? "–"
         switch c.kind {
         case .flight:
-            lines.append(T("letter.flight.facts", c.reference, date, c.origin, c.destination))
+            lines.append(T("letter.flight.facts", c.reference, date, c.origin, c.destination) + " " + T(flightWhatKey(c)))
             lines.append(T("letter.flight.claim", c.claimAmount.money(), T(c.sourceKey.isEmpty ? "src.eu261" : c.sourceKey)))
         case .rail, .bus:
             lines.append(T("letter.ground.facts", c.reference.isEmpty ? c.counterparty : c.reference, date))
@@ -293,6 +293,13 @@ enum LetterBuilder {
         lines.append(T("letter.closing"))
         lines.append(c.passengerName.isEmpty ? T("letter.name.placeholder") : c.passengerName)
         return lines.joined(separator: "\n\n")
+    }
+
+    /// Was passiert ist, aus den Gründen der Prüfung (keine Sammelformel „verspätet bzw. ausgefallen“).
+    static func flightWhatKey(_ c: CaseFile) -> String {
+        if c.reasonKeys.contains("why.flight.denied") { return "letter.flight.what.denied" }
+        if c.reasonKeys.contains(where: { $0.hasPrefix("why.flight.cancel") || $0 == "why.flight.notice14" }) { return "letter.flight.what.cancel" }
+        return "letter.flight.what.delay"
     }
 
     static func full(_ c: CaseFile, reminder: Bool = false, now: Date = .now) -> String {

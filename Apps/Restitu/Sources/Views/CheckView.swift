@@ -51,7 +51,7 @@ struct CheckView: View {
     /// Nur für automatische Bildschirmfotos (`-shotCheckDemo YES`): ein typischer Fall wie im Entwurf (Flug FRA → LIS, 3:40 h später).
     private func shotDemo() {
         guard UserDefaults.standard.bool(forKey: "shotCheckDemo"), !hasInput else { return }
-        input.mode = .flight; input.carrier = "Lufthansa"; input.flightNumber = "LH 1172"
+        input.mode = .flight; input.carrier = "LH"; input.flightNumber = "1172"
         input.from = "FRA"; input.to = "LIS"
         input.date = Calendar.current.date(byAdding: .day, value: -12, to: .now) ?? .now
         input.disruption = .delay; input.delayMinutes = 220
