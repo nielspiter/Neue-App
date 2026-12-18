@@ -181,7 +181,7 @@
 "csv.temp" = "Temperatura °C";
 "csv.note" = "Notatka";
 "me.goal" = "Mój cel";
-"me.cycle" = "Cykl";
+"me.lengths" = "Długości";
 "me.showFertile" = "Pokaż dni płodne";
 "me.reminders" = "Przypomnienia";
 "me.reminders.footer" = "Przypomnienia działają tylko na tym iPhonie.";
@@ -287,6 +287,7 @@
 "me.calc.periods" = "obliczone z %d okresów";
 "me.calc.own" = "ustawione przez ciebie";
 "me.calc.note" = "Obliczone z twoich wpisów, inaczej obowiązuje twoje ustawienie.";
+"me.calc.note.all" = "Obliczone z twoich wpisów, dokładniejsze z każdym cyklem.";
 "me.less" = "Mniej";
 "me.more" = "Więcej";
 "me.display" = "Wyświetlanie";

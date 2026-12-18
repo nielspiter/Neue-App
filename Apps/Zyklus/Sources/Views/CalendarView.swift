@@ -30,13 +30,17 @@ struct CalendarView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     monthHeader
-                    weekGrid
-                        .simultaneousGesture(swipe)
-                    if !editing { addButton }
+                    // Legende direkt am Raster, der Knopf danach (Blindtest v12: der Knopf trennte das Raster von
+                    // seiner Legende). Abstand Raster–Legende 12 statt 20 pt, damit beide als eins gelesen werden.
+                    VStack(alignment: .leading, spacing: 12) {
+                        weekGrid
+                            .simultaneousGesture(swipe)
+                        if !editing { legend }
+                    }
                     if editing {
                         editBar
                     } else {
-                        legend
+                        addButton
                         if let selected { dayBlock(selected) }
                         upcoming
                         EstimateNote()
@@ -355,7 +359,8 @@ struct CalendarView: View {
 
     // MARK: Eintragen
 
-    /// Der eine Weg zum Eintragen im Kalender: oranger Pillenknopf direkt unter dem Raster (ein Tipp), für den gewählten
+    /// Der eine Weg zum Eintragen im Kalender: getönter Pillenknopf unter Raster und Legende (ein Tipp; Blindtest v12:
+    /// leichter als die volle Fläche, Legende direkt am Raster), für den gewählten
     /// Tag („Eintragen · 17. Dez.“), bei einem Tag in der Zukunft für heute. Mit Eintrag „Bearbeiten · 17. Dez.“.
     /// Ersetzt die Textzeile unten in der Tageskarte (lag unter dem sichtbaren Bereich).
     private var addButton: some View {
@@ -373,7 +378,7 @@ struct CalendarView: View {
                 Text(title)
             }
         }
-        .buttonStyle(PillButtonStyle())
+        .buttonStyle(PillButtonStyle(kind: .tinted))
     }
 
     /// Zykluslineal des Zyklus, in dem der gewählte Tag liegt (Markenzeichen wie auf „Heute“): Strich = gewählter Tag.

@@ -181,7 +181,7 @@
 "csv.temp" = "Temperature °C";
 "csv.note" = "Note";
 "me.goal" = "My goal";
-"me.cycle" = "Cycle";
+"me.lengths" = "Lengths";
 "me.showFertile" = "Show fertile days";
 "me.reminders" = "Reminders";
 "me.reminders.footer" = "Reminders run only on this iPhone.";
@@ -287,6 +287,7 @@
 "me.calc.periods" = "calculated from %d periods";
 "me.calc.own" = "set by you";
 "me.calc.note" = "Calculated from your entries, otherwise your setting applies.";
+"me.calc.note.all" = "Calculated from your entries, more accurate with every cycle.";
 "me.less" = "Less";
 "me.more" = "More";
 "me.display" = "Display";

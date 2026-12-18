@@ -11,7 +11,7 @@ import math
 from PIL import Image, ImageDraw
 
 BG = (255, 255, 255, 255)
-MARIGOLD = (232, 115, 28, 255)  # Palette.marigold (#E8731C), nur Fläche
+MARIGOLD = (226, 121, 0, 255)  # Palette.marigold (#E27900, Blindtest v12: gelblicher als #E8731C), nur Fläche
 CORE = (122, 54, 8, 255)  # Palette.bloomCore (#7A3608)
 
 PETALS = 14

@@ -198,7 +198,7 @@ S = {
  "csv.note": ("Notiz", "Note"),
  # Ich
  "me.goal": ("Mein Ziel", "My goal"),
- "me.cycle": ("Zyklus", "Cycle"),
+ "me.lengths": ("Längen", "Lengths"),
  "me.showFertile": ("Fruchtbare Tage zeigen", "Show fertile days"),
  "me.reminders": ("Erinnerungen", "Reminders"),
  "me.reminders.footer": ("Erinnerungen laufen nur auf diesem iPhone.", "Reminders run only on this iPhone."),
@@ -309,6 +309,7 @@ S = {
  "me.calc.periods": ("berechnet aus %d Perioden", "calculated from %d periods"),
  "me.calc.own": ("selbst gesetzt", "set by you"),
  "me.calc.note": ("Aus deinen Einträgen berechnet, sonst gilt deine Angabe.", "Calculated from your entries, otherwise your setting applies."),
+ "me.calc.note.all": ("Aus deinen Einträgen berechnet, mit jedem Zyklus genauer.", "Calculated from your entries, more accurate with every cycle."),
  "me.less": ("Weniger", "Less"),
  "me.more": ("Mehr", "More"),
  "me.display": ("Anzeige", "Display"),

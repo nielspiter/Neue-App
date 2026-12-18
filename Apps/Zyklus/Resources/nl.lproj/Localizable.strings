@@ -181,7 +181,7 @@
 "csv.temp" = "Temperatuur °C";
 "csv.note" = "Notitie";
 "me.goal" = "Mijn doel";
-"me.cycle" = "Cyclus";
+"me.lengths" = "Lengtes";
 "me.showFertile" = "Vruchtbare dagen tonen";
 "me.reminders" = "Herinneringen";
 "me.reminders.footer" = "Herinneringen werken alleen op deze iPhone.";
@@ -287,6 +287,7 @@
 "me.calc.periods" = "berekend uit %d menstruaties";
 "me.calc.own" = "zelf ingesteld";
 "me.calc.note" = "Berekend uit je invoer, anders geldt jouw instelling.";
+"me.calc.note.all" = "Berekend uit je invoer, nauwkeuriger met elke cyclus.";
 "me.less" = "Minder";
 "me.more" = "Meer";
 "me.display" = "Weergave";

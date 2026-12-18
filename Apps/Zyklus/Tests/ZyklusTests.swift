@@ -1,4 +1,6 @@
 import XCTest
+import SwiftUI
+import UIKit
 @testable import Zyklus
 
 final class CycleMathTests: XCTestCase {
@@ -390,6 +392,44 @@ final class DesignV31LogicTests: XCTestCase {
         XCTAssertEqual(CycleBar.position(20, axis: axis, width: width, inset: inset), inset, "Achsenanfang")
         XCTAssertEqual(CycleBar.position(33, axis: axis, width: width, inset: inset), width - inset, "Achsenende: Punkt ganz sichtbar")
         XCTAssertEqual(CycleBar.position(40, axis: axis, width: width, inset: inset), width - inset, "außerhalb = Rand")
+    }
+
+    /// Kontrast nach WCAG zweier App-Farben in heller oder dunkler Darstellung.
+    private func contrast(_ a: Color, _ b: Color, _ style: UIUserInterfaceStyle) -> Double {
+        func lum(_ c: Color) -> Double {
+            var r: CGFloat = 0, g: CGFloat = 0, bl: CGFloat = 0, al: CGFloat = 0
+            _ = UIColor(c).resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getRed(&r, green: &g, blue: &bl, alpha: &al)
+            func lin(_ v: CGFloat) -> Double {
+                let x = Double(min(max(v, 0), 1))
+                return x <= 0.03928 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(bl)
+        }
+        let x = lum(a), y = lum(b)
+        return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+    }
+
+    /// Blindtest v12: helles Knopf-Orange mit dunkler Schrift, Kern-Akzent mit weißer bzw. dunkler Schrift und als Text
+    /// auf Weiß, Text-Orange auf Karte, Grund und Tönungen – alles mindestens 4,5:1, hell und dunkel.
+    func testMarigoldContrastsAfterBlindtestV12() {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            XCTAssertGreaterThanOrEqual(contrast(Palette.action, Palette.onAction, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Palette.onCoreAccent, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.marigoldText, Palette.surface, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.marigoldText, Palette.bg, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.marigoldText, Palette.marigoldTint, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.marigoldSelectText, Palette.marigoldSelect, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.mute, Palette.surface, style), 4.5)
+        }
+        XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Palette.surface, .light), 4.5, "Kern schreibt Akzent-Text auf Weiß")
+    }
+
+    /// Blindtest v12: „Ø 29“ steht über der Ø-Linie und bleibt ganz in der Zeile.
+    func testCycleAverageLabelStaysOverLineAndInside() {
+        XCTAssertEqual(CycleBar.labelCenter(100, labelWidth: 30, width: 200), 100, "mittig über der Linie")
+        XCTAssertEqual(CycleBar.labelCenter(5, labelWidth: 30, width: 200), 15, "am Anfang nach innen geschoben")
+        XCTAssertEqual(CycleBar.labelCenter(198, labelWidth: 30, width: 200), 185, "am Ende nach innen geschoben")
+        XCTAssertEqual(CycleBar.labelCenter(50, labelWidth: 300, width: 200), 100, "breiter als die Zeile: mittig")
     }
 
     /// Blindtest v9 und v11: Spanne 23.–25. Dez., erwartet 24. Dez. → alle drei Tage sind „möglicher Beginn“ (wie der Text

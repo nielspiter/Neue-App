@@ -16,7 +16,7 @@ geschätzt sehen und der Frauenärztin einen Bericht (PDF/CSV) mitgeben. Nur Tag
 | Abo | Muster rund um die Periode, Bericht über alle Zyklen |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Auswahl unter Ich → Sprache (sofort) |
 | Aufbau | classic (ohne Mittelknopf) · counter · tiles · mittig · planThenMain · calm · calm · none · cards · filled · capsule, solid · grouped · default, semibold |
-| Farben | hell (Weiß/kühles Grau), Ringelblumen-Orange #E8731C (Periode, Fläche) mit Knopf-Orange #B4520E und Text-Orange #A34A0B (eine Markenfarbe, seit 18.12. statt Koralle), Himmelblau #3B8FE8 (fruchtbar), Eisprung #1D5FAF (Raute) – gültig: Sources/Recipe.swift (Palette) |
+| Farben | hell (Weiß/kühles Grau), Ringelblumen-Orange #E27900 (Periode, Fläche), App-Knöpfe #F39320 mit dunkler Schrift, Text-Orange #9D4F00, Kern-Akzent #B35C00 mit weißer Schrift (Bezahlseite, Fragebogen; dunkel #F39320); eine Markenfarbe, seit 18.12. statt Koralle, seit 19.12. gelblicher (Blindtest v12); Himmelblau #3B8FE8 (fruchtbar), Eisprung #1D5FAF (Raute) – gültig: Sources/Recipe.swift (Palette) |
 
 ## Eigener Nutzen (Apple 4.3)
 Nichts verlässt das iPhone (kein Konto, keine Cloud, keine Gemeinschaft), Bericht für die Frauenärztin gratis,

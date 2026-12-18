@@ -5,7 +5,7 @@ import PhotoCore
 
 /// Profil „Ich“ (Entwürfe v3, Ich-a, Abstimmung Einbau Nr. 5, Blindtest 15.12.2026): oben das Ziel als Kopf-Karte,
 /// darunter Gruppen wie in den iPhone-Einstellungen als weiße Karten mit einer Symbolfamilie (feine SF Symbols, je
-/// Bedeutung ein Symbol) – Zyklus, Anzeige, Erinnerungen, Bericht, Sprache, Daten, Abo, Über. Erklärtexte je eine
+/// Bedeutung ein Symbol) – Längen, Anzeige, Erinnerungen, Bericht, Sprache, Daten, Abo, Über. Erklärtexte je eine
 /// kurze Zeile.
 /// „Sichern/Übertragen“ steht getrennt von „Alle Daten löschen“ (mit Rückfrage). Zyklus- und Periodenlänge als eigene Zeilen, jeweils mit „berechnet“ oder „selbst gesetzt“.
 /// Eigene Ansicht statt `CoreSettingsView`, weil dessen Datenschutz-Block von Fotos und KI spricht – Calendula
@@ -129,7 +129,15 @@ struct MeView: View {
         let f = forecast
         let cycles = Array(CycleMath.cycleLengths(spans).suffix(CycleMath.maxCyclesForAverage)).count
         let periods = min(spans.filter { $0.start <= CycleMath.day(.now) }.count, CycleMath.maxCyclesForAverage)
-        return MeGroup(T("me.cycle"), footer: (cycles > 0 || periods > 0) ? T("me.calc.note") : nil) {
+        // Abschnitt „Längen“ statt „Zyklus“ (Blindtest v12: direkt unter dem Ziel-Feld „Zyklus“ stand die Überschrift
+        // „Zyklus“ – ein Wort, zwei Bedeutungen). Die Zeilen sind nur dann bedienbar, wenn der Wert selbst gesetzt ist; dann
+        // stehen [−][+] daneben. Berechnete Zeilen sind reine Anzeige, daher kein Pfeil; der Fußtext sagt dann nicht mehr
+        // „sonst gilt deine Angabe“ (legte Bearbeiten nahe), sondern nur, woher die Werte kommen.
+        let footer: String? = {
+            if cycles > 0, periods > 0 { return T("me.calc.note.all") }
+            return (cycles > 0 || periods > 0) ? T("me.calc.note") : nil
+        }()
+        return MeGroup(T("me.lengths"), footer: footer) {
             lengthRow(T("me.cycle.value", f.cycleLength), systemImage: "arrow.triangle.2.circlepath",
                       source: cycles > 0 ? T("me.calc.cycles", cycles) : T("me.calc.own"),
                       value: cycles > 0 ? nil : $settings.usualCycle, range: 21...45)

@@ -269,8 +269,9 @@ struct TodayView: View {
 
     // MARK: Eintragen
 
-    /// Der eine Weg zum Eintragen auf Heute: oranger Pillenknopf (ein Tipp). Vor der ersten Periode ruhig, weil dort
-    /// „Erste Periode eintragen“ der Hauptknopf ist.
+    /// Der eine Weg zum Eintragen auf Heute: getönter Pillenknopf (ein Tipp; Blindtest v12: die volle orange Fläche war
+    /// das schwerste Element der Seite und drückte den Bogen). Vor der ersten Periode ruhig, weil dort „Erste Periode
+    /// eintragen“ der Hauptknopf ist.
     private var addButton: some View {
         Button(action: onAdd) {
             HStack(spacing: 8) {
@@ -280,7 +281,7 @@ struct TodayView: View {
                 Text(T("entry.add"))
             }
         }
-        .buttonStyle(PillButtonStyle(kind: spans.isEmpty && !settings.paused ? .quiet : .marigold))
+        .buttonStyle(PillButtonStyle(kind: spans.isEmpty && !settings.paused ? .quiet : .tinted))
     }
 
     // MARK: Letzte Einträge

@@ -78,6 +78,7 @@ struct HistoryView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.bottom, 8)
+            if let average { CycleAverageRow(axis: axis, average: average) }
             ForEach(Array(bars.enumerated()), id: \.offset) { index, bar in
                 CycleBarRow(bar: bar, axis: axis, average: average)
                     .overlay(alignment: .bottom) { if index < bars.count - 1 { Hairline() } }
@@ -405,6 +406,50 @@ struct CycleBarRow: View {
         var text = T("hist.bar.a11y", bar.start.dayMonth, bar.length, bar.periodLength)
         if bar.isGap { text += ". " + T("hist.gap") }
         return text
+    }
+}
+
+/// Beschriftung „Ø 29“ über der Ø-Linie, klein in Nebentext-Grau (Blindtest v12: der senkrechte Strich war
+/// unbeschriftet). Steht über der ersten Zeile in denselben Spalten wie die Balken; die Zahl ist der gerundete genaue
+/// Durchschnitt (28,8 → 29), die Mitte liegt genau über der Linie (`CycleBar.position`, `CycleBar.labelCenter`).
+/// Ein kurzer Strich darunter führt zur Linie. Gezeichnet im Canvas, ohne Messen über Präferenzen.
+struct CycleAverageRow: View {
+    let axis: ClosedRange<Int>
+    let average: Double
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var dateColumn: CGFloat = 70
+    @ScaledMetric(relativeTo: .body) private var valueColumn: CGFloat = 32
+    @ScaledMetric(relativeTo: .footnote) private var labelLine: CGFloat = 18
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if !typeSize.isAccessibilitySize { Color.clear.frame(width: dateColumn, height: 1) }
+            label
+            if !typeSize.isAccessibilitySize { Color.clear.frame(width: valueColumn, height: 1) }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var label: some View {
+        let scale = axis
+        let avg = average
+        let line = labelLine
+        return Canvas { context, size in
+            let text = context.resolve(Text(verbatim: "Ø \(Int(avg.rounded()))")
+                .font(Typo.note)
+                .foregroundColor(Palette.mute))
+            let measured = text.measure(in: CGSize(width: size.width, height: line * 2))
+            // Gleiche Achse wie die Balken: Punkt-Durchmesser 10 pt, also 5 pt Rand (siehe `CycleBarRow.track`).
+            let x = CycleBar.position(avg, axis: scale, width: Double(size.width), inset: 5)
+            let center = CycleBar.labelCenter(x, labelWidth: Double(measured.width), width: Double(size.width))
+            context.draw(text, at: CGPoint(x: CGFloat(center), y: 0), anchor: .top)
+            var tick = Path()
+            tick.move(to: CGPoint(x: CGFloat(x), y: measured.height + 2))
+            tick.addLine(to: CGPoint(x: CGFloat(x), y: size.height))
+            context.stroke(tick, with: .color(Palette.ink.opacity(0.35)), lineWidth: 1)
+        }
+        .frame(height: labelLine + 6)
+        .frame(maxWidth: .infinity)
     }
 }
 

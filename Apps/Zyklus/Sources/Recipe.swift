@@ -9,8 +9,11 @@ enum AppRecipe {
 
     /// Stil „Calendula hell“ (Entwürfe v3, entwuerfe/v3/stil.json; Projektstandard Design 14.12.2026): kühles Hellgrau,
     /// weiße Karten mit Radius 20 und sehr leichtem Schatten, Systemschrift, Hauptknopf in Pillenform. Ringelblumen-Orange
-    /// ist die einzige Handlungsfarbe (Blindtest v9, 18.12.; vorher Koralle): Der Kern bekommt das Handlungs-Orange als
-    /// Akzent, damit Weiter und Bezahl-Knopf orange statt schwarz sind.
+    /// ist die einzige Handlungsfarbe (Blindtest v9, 18.12.; vorher Koralle). Der Kern bekommt NICHT das helle App-Orange,
+    /// sondern `Palette.coreAccent` (Blindtest v12, 19.12.): Der Kern schreibt mit `theme.accent` auch Text auf Weiß
+    /// („7 Tage gratis“ in der Tarif-Zeile der Bezahlseite, Links, „Fertig“ über `tint`). Ein helles Orange hätte dort nur
+    /// 2,3:1. Deshalb hell ein tiefes Amber #B35C00 (Text auf Weiß 4,7:1, weiße Knopfschrift 4,7:1), dunkel das helle
+    /// Ringelblumen-Orange #F39320 mit dunkler Schrift (8,4:1; Leuchtdichte 0,40, der Kern hellt erst unter 0,26 auf).
     /// Menüleiste `classic` ohne Mittelknopf (Blindtest v10, 18./19.12.): Die Leiste `quiet` zeigt im Kern immer eine
     /// eckige Taste in der Mitte (Form und Größe fest, nur das Zeichen wählbar) und glich damit GainPlate fast deckungsgleich.
     /// `classic` erlaubt, den Knopf auf allen Reitern auszublenden (`hidesScanButtonOn` in RootView): eine ruhige Leiste
@@ -21,9 +24,9 @@ enum AppRecipe {
     /// (knappste: Menüwahl, Rasenrat, Hausakte je 7).
     static let theme: Theme = {
         var theme = Theme(
-            accent: Palette.action,
+            accent: Palette.coreAccent,
             accentSecondary: Palette.marigoldText,
-            onAccent: Palette.onAction,
+            onAccent: Palette.onCoreAccent,
             fontDesign: .default,
             cornerRadius: 20,
             scanSymbol: "plus",
@@ -167,14 +170,19 @@ enum AppRecipe {
 
 /// Farben „Calendula hell“ (entwuerfe/v3/stil.json) je Ansicht (hell, dunkel) getrennt gewählt. Alle Farben nur hier.
 /// Markenfarbe aus dem Namen (Blindtest v9, 18.12.): Calendula = Ringelblume, also EIN warmes Ringelblumen-Orange für
-/// Handlungen UND Periode statt Koralle/Ziegelrot (glich dem Rot von Rotstift, dazu liefen zwei Rottöne nebeneinander).
-/// Kontraste (WCAG 2.1, gerechnet mit relativer Leuchtdichte):
+/// Handlungen UND Periode statt Koralle/Ziegelrot. Blindtest v12 (19.12.): Das bisherige Knopf-Orange #B4520E las sich
+/// als Rost/Braun (fast der Ton von Ketoblick); jetzt gelblicher (Farbton 31–33° statt 22–26°) und die App-eigenen
+/// Knopfflächen hell mit dunkler Schrift.
+/// Kontraste (WCAG 2.1, gerechnet mit relativer Leuchtdichte, nachgerechnet 19.12.):
 /// - Tinte auf Grund 17,6:1 (dunkel 17,9:1); Nebentext auf Karte 4,8:1, auf Grund 4,5:1 (dunkel 6,2:1 bzw. 6,8:1).
-/// - Fläche `marigold` hell #E8731C: auf Weiß 3,0:1, auf Grund 2,8:1 – nur Fläche und Strich (Periode, Bogen, Schalter,
-///   Streifen), nie Text; dunkel #F07F2A auf Karte #16171C 6,6:1.
-/// - Knopf `action` hell #B4520E mit weißer Schrift 5,1:1; dunkel #DE6E2C mit dunkler Schrift #0B0B0F 6,0:1.
-/// - Text `marigoldText` hell #A34A0B: auf Weiß 5,9:1, auf Grund 5,5:1, auf Tönung #FDF0E4 5,3:1; dunkel #F59A4A: auf Karte
-///   8,2:1, auf Grund 9,0:1, auf Tönung #3A2614 6,6:1.
+/// - Knopf `action` hell und dunkel #F39320 mit dunkler Schrift `onAction`: hell #111114 8,1:1, dunkel #0B0B0F 8,4:1.
+///   Die Fläche hat auf Weiß 2,3:1 und trägt deshalb nie orange Schrift; Knöpfe erkennt man an der Schrift darauf.
+/// - Fläche `marigold` hell #E27900: auf Weiß 3,0:1, auf Grund 2,8:1 – nur Fläche und Strich (Periode, Bogen, Streifen,
+///   Punkte, Rand), nie Text; dunkel #F39320 auf Karte #16171C 7,7:1.
+/// - Text `marigoldText` hell #9D4F00: auf Weiß 5,9:1, auf Grund 5,5:1, auf Tönung #FEF1E0 5,3:1; dunkel #F7A94A: auf
+///   Karte 9,1:1, auf Grund 10,0:1, auf Tönung #3B2912 7,1:1.
+/// - Kern-Akzent `coreAccent` (Weiter, Gratis testen, Tarifwahl, Kern-Texte in Akzentfarbe): hell #B35C00, weiße Schrift
+///   4,7:1 und als Text auf Weiß 4,7:1; dunkel #F39320 mit dunkler Schrift 8,4:1.
 /// Drei Farben: Ringelblumen-Orange, Himmelblau (fruchtbar, Eisprung), neutral. Kein zweites Rot.
 enum Palette {
     static func dyn(_ light: UInt32, _ dark: UInt32, alpha: CGFloat = 1, darkAlpha: CGFloat? = nil) -> Color {
@@ -203,30 +211,38 @@ enum Palette {
     /// Leere Spur im Zyklus-Band. Dunkel #3A3C45 statt #2C2D34 (Blindtest v10: Spur auf der fast schwarzen Karte kaum zu
     /// sehen; jetzt 1,6:1 zur Karte statt 1,3:1, bleibt ruhiger als Periode und fruchtbar).
     static let track = dyn(0xE6E7EB, 0x3A3C45)
-    /// Ringelblumen-Orange als Fläche und Strich: Periode, Bogen, Streifen, Punkte, Schalter (nie Text, siehe oben).
-    static let marigold = dyn(0xE8731C, 0xF07F2A)
+    /// Ringelblumen-Orange als Fläche und Strich: Periode, Bogen, Streifen, Punkte, Ränder (nie Text, siehe oben). Hell
+    /// #E27900 statt #E8731C (Blindtest v12: gelblicher, Farbton 32° statt 26°, weiter 3,0:1 auf Weiß); dunkel #F39320.
+    static let marigold = dyn(0xE27900, 0xF39320)
     /// Dunkles Orange für Text und Links (mindestens 4,5:1 auf Weiß, Grund und Tönung, siehe oben).
-    static let marigoldText = dyn(0xA34A0B, 0xF59A4A)
-    /// Handlungs-Orange: einzige Farbe für Hauptknöpfe und Schalter (hell tiefer als `marigold`, damit weiße Knopfschrift
-    /// 5,1:1 erreicht). Dunkel #DE6E2C statt #F28A2E (Blindtest v10: hell Braun-Orange, dunkel leuchtendes Orange wirkten
-    /// wie zwei Markenfarben): gleicher Farbton wie hell (22° statt 28°), weniger grell, dunkle Schrift 6,0:1. Bewusst nicht
-    /// noch tiefer: Der Kern hellt Akzente unter Leuchtdichte 0,26 im Dunkeln auf (#DE6E2C liegt bei 0,27), und weiße
-    /// Schrift bräuchte unter 0,18.
-    static let action = dyn(0xB4520E, 0xDE6E2C)
-    /// Schrift auf `action`.
-    static let onAction = dyn(0xFFFFFF, 0x0B0B0F)
-    /// Helle Orange-Tönung: gewählter Kalendertag (hell und dunkel blass, Schrift `marigoldText`).
-    static let marigoldTint = dyn(0xFDF0E4, 0x3A2614)
+    static let marigoldText = dyn(0x9D4F00, 0xF7A94A)
+    /// Handlungs-Orange der App-eigenen Knöpfe und Schalter: hell und dunkel dasselbe helle Ringelblumen-Orange #F39320
+    /// mit dunkler Schrift (Blindtest v12: #B4520E mit weißer Schrift las sich als Rost/Braun wie Ketoblick). Hell und
+    /// dunkel gleich, damit es nur eine Markenfarbe gibt (Blindtest v10). Leuchtdichte 0,40: Weiß wäre nur 2,3:1, daher
+    /// immer `onAction`.
+    static let action = dyn(0xF39320, 0xF39320)
+    /// Schrift auf `action`: dunkel in beiden Ansichten (hell 8,1:1, dunkel 8,4:1).
+    static let onAction = dyn(0x111114, 0x0B0B0F)
+    /// Akzent für den Kern (Theme `accent`): hell tiefes Amber #B35C00, weil der Kern damit auch Text auf Weiß schreibt
+    /// und weiße Knopfschrift setzt (beides 4,7:1); dunkel wie `action`. Nur dort, wo der Kern zeichnet (Begrüßung,
+    /// Fragebogen, Bezahlseite, Menüleiste, System-`tint`); App-eigene Flächen nehmen `action`.
+    static let coreAccent = dyn(0xB35C00, 0xF39320)
+    /// Schrift auf `coreAccent`: hell Weiß (4,7:1), dunkel fast Schwarz (8,4:1).
+    static let onCoreAccent = dyn(0xFFFFFF, 0x0B0B0F)
+    /// Helle Orange-Tönung: gewählter Kalendertag und der getönte Knopf „Eintragen“ (Schrift `marigoldText` 5,3:1 bzw.
+    /// dunkel 7,1:1).
+    static let marigoldTint = dyn(0xFEF1E0, 0x3B2912)
     /// Gewähltes Auswahlfeld im Eintragen-Blatt und bei „Mein Ziel“ (Blindtest v11: die blasse Tönung war kaum von
-    /// ungewählt zu unterscheiden). Fläche hell #FADCC2 (Rand `marigold` 3,0:1 zu Weiß), dunkel #4F2E12.
-    static let marigoldSelect = dyn(0xFADCC2, 0x4F2E12)
-    /// Schrift auf `marigoldSelect`: hell #8A3D07 5,9:1, dunkel #F59A4A 5,5:1.
-    static let marigoldSelectText = dyn(0x8A3D07, 0xF59A4A)
+    /// ungewählt zu unterscheiden). Fläche hell #FCE1BE (Rand `marigold` 3,0:1 zu Weiß), dunkel #50340F (Blindtest v12:
+    /// gelblicher wie das Orange).
+    static let marigoldSelect = dyn(0xFCE1BE, 0x50340F)
+    /// Schrift auf `marigoldSelect`: hell #874400 5,8:1, dunkel #F7A94A 5,8:1.
+    static let marigoldSelectText = dyn(0x874400, 0xF7A94A)
     /// Gewähltes Auswahlfeld in Himmelblau (Ausfluss, Kinderwunsch): hell #D6E7FB, Schrift `fertileText` 5,0:1; dunkel
     /// #1A3A5C, Schrift 6,3:1.
     static let fertileSelect = dyn(0xD6E7FB, 0x1A3A5C)
     /// Rest des Zyklus im Verlauf-Balken (deutlich sichtbar neben dem Endpunkt in `marigold`).
-    static let barRest = dyn(0xF8D5B8, 0x4A3220)
+    static let barRest = dyn(0xF9DBB5, 0x4A3418)
     /// Fruchtbare Tage (geschätzt): eigene kühle Farbe Himmelblau (18.12.: statt Türkis, Abstand zu Flo), nur Fläche und Strich.
     static let fertile = dyn(0x3B8FE8, 0x5AA8F5)
     /// Helle Himmelblau-Fläche (fruchtbare Tage im Kalender, Symbol-Grund).

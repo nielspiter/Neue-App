@@ -181,7 +181,7 @@
 "csv.temp" = "Temperatur °C";
 "csv.note" = "Notiz";
 "me.goal" = "Mein Ziel";
-"me.cycle" = "Zyklus";
+"me.lengths" = "Längen";
 "me.showFertile" = "Fruchtbare Tage zeigen";
 "me.reminders" = "Erinnerungen";
 "me.reminders.footer" = "Erinnerungen laufen nur auf diesem iPhone.";
@@ -287,6 +287,7 @@
 "me.calc.periods" = "berechnet aus %d Perioden";
 "me.calc.own" = "selbst gesetzt";
 "me.calc.note" = "Aus deinen Einträgen berechnet, sonst gilt deine Angabe.";
+"me.calc.note.all" = "Aus deinen Einträgen berechnet, mit jedem Zyklus genauer.";
 "me.less" = "Weniger";
 "me.more" = "Mehr";
 "me.display" = "Anzeige";
