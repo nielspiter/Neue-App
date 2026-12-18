@@ -20,7 +20,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - willhaben/Kleinanzeigen: Partner-Zugang nur über Vertrag – Empfehlung: vorerst ohne, sicherer Weg Kopieren + Börse öffnen.
 
 ## bibel (Lucevia, früher Bibel & Glaube)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** TestFlight-Lauf 50079340810 (17.12.) hat die App fertig gebaut, der Upload scheiterte mit „Error Downloading App Information“ = es gibt noch keinen App-Eintrag. Anleitung: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Lucevia: Bibel & Lesepläne“ (falls vergeben „Lucevia – Bibel lesen“), Sprache Deutsch, Bundle-ID com.nielspiter.bibelglaube, SKU bibelglaube → „Erstellen“. Danach lädt der Chat sofort hoch.
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: TestFlight-Lauf 50079340810 (17.12.) hat die App fertig gebaut, der Upload scheiterte mit „Error Downloading App Information“ = es gibt noch keinen App-Eintrag. Anleitung: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Lucevia: Bibel & Lesepläne“ (falls vergeben „Lucevia – Bibel lesen“), Sprache Deutsch, Bundle-ID com.nielspiter.bibelglaube, SKU bibelglaube → „Erstellen“. Danach lädt der Chat sofort hoch.
 - Markenprüfung „Lucevia“ (DPMA/EUIPO/USPTO Kl. 9/41), App-Store-Name weltweit, Domains lucevia.com/.app/.de – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Lucevia gebaut (HUERDEN.md).
 - Datenschutz-/Hilfeseite: Name, Anschrift, E-Mail des Anbieters eintragen (Platzhalter in docs/bibelglaube/*.html).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung PL/NL/PT der Store-Texte empfohlen.
@@ -42,7 +42,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Einreichen zur App-Store-Prüfung (nach Ihrem Ja).
 
 ## paket (Pakuno, Ordner Paketlotse)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Pakuno: Paketverfolgung“ (falls vergeben „Pakuno – Pakete & Retouren“), Sprache Deutsch, Bundle-ID `com.nielspiter.paketlotse` (schon bei Apple angelegt), SKU `paketlotse` → „Erstellen“. Danach lädt der Chat die Testversion sofort hoch (Frage `paket-appstore-eintrag`).
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Pakuno: Paketverfolgung“ (falls vergeben „Pakuno – Pakete & Retouren“), Sprache Deutsch, Bundle-ID `com.nielspiter.paketlotse` (schon bei Apple angelegt), SKU `paketlotse` → „Erstellen“. Danach lädt der Chat die Testversion sofort hoch (Frage `paket-appstore-eintrag`).
 - **Abos anlegen** – Empfehlung (gilt als Annahme): `paketlotse.plus.yearly` 9,99 €/Jahr mit 7 Tagen gratis, `paketlotse.plus.monthly` 1,99 €/Monat, kein Wochenabo. Gratis: 5 offene Sendungen, 2 offene Rücksendungen.
 - **Automatische Statusabfrage (später, optional):** braucht einen Abfrage-Schlüssel (DHL-Schnittstelle kostenlos, aber nur 250 Abfragen/Tag für Dritte; für viele Nutzer ein bezahlter Sammeldienst ab ca. 119 $/Jahr). Empfehlung: erst nach den ersten Nutzern entscheiden; bis dahin öffnet die App die Seite des Paketdienstes (Frage `paket-schluessel`).
 - **Markenprüfung „Pakuno“** (DPMA/EUIPO/USPTO Kl. 9/39), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Pakuno gebaut.
@@ -50,7 +50,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 
 ## mitschrift (Fonotinta, Ordner Wortlaut)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** Uploads scheiterten mit „Error Downloading App Information“ = kein App-Eintrag. appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Fonotinta – Gespräche abschreiben“ (falls vergeben „Fonotinta: Mitschrift“), Sprache Deutsch, Bundle-ID `com.nielspiter.wortlaut`, SKU `wortlaut` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: Uploads scheiterten mit „Error Downloading App Information“ = kein App-Eintrag. appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Fonotinta – Gespräche abschreiben“ (falls vergeben „Fonotinta: Mitschrift“), Sprache Deutsch, Bundle-ID `com.nielspiter.wortlaut`, SKU `wortlaut` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
 - **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `wortlaut.premium.yearly` 29,99 €/Jahr mit 7 Tagen gratis, `wortlaut.premium.monthly` 4,99 €/Monat.
 - **Markenprüfung „Fonotinta“** (DPMA/EUIPO/USPTO Kl. 9/42), Domains – Websuche 17.12. ohne Treffer; bis dahin wird mit Fonotinta gebaut.
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/wortlaut/privacy.html`, `support.html`).
@@ -87,7 +87,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja); Prüfnotiz zu Apple 4.3(b) liegt in Apps/Verabredet/SOLL.md Abschnitt 3.
 
 ## haushaltsbuch (Quedo, Ordner Monatsrest)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Quedo: Haushaltsbuch“ (falls vergeben „Quedo – Haushaltsbuch ohne Bank“), Sprache Deutsch, Bundle-ID `com.nielspiter.monatsrest` (bei Apple schon angelegt), SKU `monatsrest` → „Erstellen“. Danach lädt der Chat die Testversion sofort hoch (Frage `haushaltsbuch-appstore-eintrag`).
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Quedo: Haushaltsbuch“ (falls vergeben „Quedo – Haushaltsbuch ohne Bank“), Sprache Deutsch, Bundle-ID `com.nielspiter.monatsrest` (bei Apple schon angelegt), SKU `monatsrest` → „Erstellen“. Danach lädt der Chat die Testversion sofort hoch (Frage `haushaltsbuch-appstore-eintrag`).
 - **Abos anlegen** – Empfehlung (gilt als Annahme): `monatsrest.premium.yearly` 29,99 €/Jahr mit 7 Tagen gratis, `monatsrest.premium.monthly` 3,99 €/Monat. Gratis: Eingabe von Hand ohne Grenze, 3 Töpfe, 10 Bon-Fotos im Monat; Premium bis 150 Bon-Fotos.
 - **Markenprüfung „Quedo“** (DPMA/EUIPO/USPTO Kl. 9/36), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Quedo gebaut.
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail des Anbieters eintragen (Platzhalter in `docs/monatsrest/privacy.html`, `support.html`).
@@ -102,7 +102,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung PL/NL/PT der Store-Texte empfohlen.
 
 ## flugtracker (Avinota, Ordner Startbahn)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Avinota – Flug-Tracker“ (falls vergeben „Avinota: Flüge & Rechte“), Sprache Deutsch, Bundle-ID `com.nielspiter.avinota` (am 18.12. bei Apple angelegt), SKU `avinota` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Avinota – Flug-Tracker“ (falls vergeben „Avinota: Flüge & Rechte“), Sprache Deutsch, Bundle-ID `com.nielspiter.avinota` (am 18.12. bei Apple angelegt), SKU `avinota` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
 - **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `avinota.plus.yearly` 19,99 €/Jahr mit 7 Tagen gratis, `avinota.plus.monthly` 2,99 €/Monat.
 - **Flugdaten-Anbieter (Geld/Vertrag):** Empfehlung AeroDataBox (über API-Marktplatz, ab ca. 0–30 $/Monat); Alternative FlightAware AeroAPI. Bis zu Ihrem Ja zeigt die App Beispielflüge (überall „Beispiel“) und Eingabe von Hand. Ohne echte Daten ist eine Einreichung im App Store nicht sinnvoll.
 - **Rechtstexte Fluggastrechte-Prüfer** (EU 261) vor Veröffentlichung von einer Fachperson prüfen lassen (keine Rechtsberatung, „voraussichtlich“).
@@ -118,27 +118,27 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Markenprüfung „Zapuno“** (DPMA/EUIPO/USPTO Kl. 9), Domains; Datenschutz-/Hilfeseite mit Name, Anschrift, E-Mail des Anbieters.
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Begründung je Bildschirm: Apps/Schaltpult/BEGRUENDUNG.md, Vorstellung: Apps/Schaltpult/VORSTELLUNG.md (Zweig claude/fernbedienung-leitbild).
 ## laufen (Lapio, Ordner Hausrunde)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** TestFlight-Lauf 50254228474 (18.12.) hat die App fertig gebaut, der Upload scheiterte mit „Error Downloading App Information“ = es gibt noch keinen App-Eintrag. Anleitung: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Lapio – Lauf & Rad privat“ (falls vergeben „Lapio: Lauf & Rad“), Sprache Deutsch, Bundle-ID `com.nielspiter.hausrunde` (schon bei Apple angelegt), SKU `hausrunde` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: TestFlight-Lauf 50254228474 (18.12.) hat die App fertig gebaut, der Upload scheiterte mit „Error Downloading App Information“ = es gibt noch keinen App-Eintrag. Anleitung: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Lapio – Lauf & Rad privat“ (falls vergeben „Lapio: Lauf & Rad“), Sprache Deutsch, Bundle-ID `com.nielspiter.hausrunde` (schon bei Apple angelegt), SKU `hausrunde` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
 - **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `hausrunde.premium.yearly` 24,99 €/Jahr mit 7 Tagen gratis, `hausrunde.premium.monthly` 3,99 €/Monat.
 - **Markenprüfung „Lapio“** (DPMA/EUIPO/USPTO Kl. 9/42), Domains – Websuche 18.12. ohne App gleichen Namens; bis dahin wird mit Lapio gebaut.
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/hausrunde/privacy.html`, `support.html`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung der Store-Texte (`Apps/Hausrunde/STORE.md`) PL/NL/PT empfohlen.
 
 ## scanner (Folenda, Ordner Hausakte)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Folenda – Papiere & Fristen“ (falls vergeben „Folenda: Hausakte“), Sprache Deutsch, Bundle-ID `com.nielspiter.hausakte` (am 18.12. bei Apple angelegt), SKU `hausakte` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Folenda – Papiere & Fristen“ (falls vergeben „Folenda: Hausakte“), Sprache Deutsch, Bundle-ID `com.nielspiter.hausakte` (am 18.12. bei Apple angelegt), SKU `hausakte` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
 - **Kauf-Angebote anlegen** – Empfehlung (gilt als Annahme): Jahresabo `hausakte.voll.yearly` 9,99 €/Jahr, Einmalkauf `hausakte.voll.lifetime` 19,99 € (nicht verbrauchbar). Gratis: 15 Papiere + Notfallmappe für die Familie. Kein Wochenabo.
 - **Markenprüfung „Folenda“** (DPMA/EUIPO/USPTO Kl. 9/42), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Folenda gebaut.
 - **Recht Ausweis-Kopien:** Die App weist darauf hin, Kopien nur für eigene Zwecke aufzubewahren. Empfehlung: so lassen; kurze anwaltliche Prüfung vor der Einreichung optional.
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/hausakte/privacy.html`, `support.html`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung der Store-Texte FR/ES/IT/PT/NL/PL empfohlen.
 ## fotobearbeitung (Gradino, Ordner Lichtprobe)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Gradino“ (falls vergeben „Gradino: Foto richten“), Sprache Deutsch, Bundle-ID `com.nielspiter.lichtprobe`, SKU `gradino` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Gradino“ (falls vergeben „Gradino: Foto richten“), Sprache Deutsch, Bundle-ID `com.nielspiter.lichtprobe`, SKU `gradino` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
 - **Preise anlegen** – Empfehlung (gilt als Annahme): `lichtprobe.voll.monthly` 3,99 €/Monat, `lichtprobe.voll.yearly` 24,99 €/Jahr, `lichtprobe.voll.lifetime` 49,99 € einmal; gratis 5 Befunde pro Woche, kein Wasserzeichen.
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/lichtprobe/privacy.html`, `support.html`, Zweig claude/fotobearbeitung-leitbild).
 - **Markenprüfung „Gradino“** (DPMA/EUIPO/USPTO Kl. 9), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Gradino gebaut.
 - Store-Texte (8 Sprachen, `Apps/Lichtprobe/docs/store-texte.md`) vor dem Einreichen von Muttersprachlern gegenlesen lassen (Empfehlung).
 ## sammelklagen (Restitu, Ordner Restitu)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** TestFlight-Lauf 50254115638 (18.12.) hat die App fertig gebaut, der Upload scheiterte mit „Error Downloading App Information“ = kein App-Eintrag; die App-ID `com.nielspiter.restitu` ist schon bei Apple angelegt (Frage `sammelklagen-appstore-eintrag`). appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Restitu: Fahrgastrechte“ (falls vergeben „Restitu – Geld zurück ohne Provision“), Sprache Deutsch, Bundle-ID `com.nielspiter.restitu`, SKU `restitu` → „Erstellen“.
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: TestFlight-Lauf 50254115638 (18.12.) hat die App fertig gebaut, der Upload scheiterte mit „Error Downloading App Information“ = kein App-Eintrag; die App-ID `com.nielspiter.restitu` ist schon bei Apple angelegt (Frage `sammelklagen-appstore-eintrag`). appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Restitu: Fahrgastrechte“ (falls vergeben „Restitu – Geld zurück ohne Provision“), Sprache Deutsch, Bundle-ID `com.nielspiter.restitu`, SKU `restitu` → „Erstellen“.
 - **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `restitu.plus.yearly` 19,99 €/Jahr mit 7 Tagen gratis, `restitu.plus.monthly` 2,99 €/Monat. Gratis bleiben Prüfen, Klagen-Liste und eine offene Akte.
 - **Rechtsprüfung durch eine Anwältin/einen Anwalt** (Empfehlung: Fachanwalt IT-/Verbraucherrecht, ca. 1–2 Stunden): (1) Ist die App reine Information nach RDG § 2 (keine Einzelfallprüfung, Nutzer schickt selbst)? (2) Brief-Vorlagen (Flug, Bahn, Bus, Erinnerung) in 8 Sprachen; (3) Haftungshinweis bei falscher Frist/Berechnung; (4) Nennung von Unternehmen in der Klagen-Liste. Gebaut ist die empfohlene Lösung: Information + Rechnen nach festen Gesetzessätzen, Hinweis „keine Rechtsberatung“, nichts wird im Namen des Nutzers eingereicht.
 - **Klagen-Liste mit dem BfJ-Verbandsklageregister abgleichen** (7 Einträge, `Apps/Restitu/Resources/verfahren.json`; das Register ist aus der Arbeitsumgebung gesperrt). Bis dahin steht bei jedem Eintrag „Angaben prüfen“.
@@ -148,7 +148,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 
 ## sprachen (Pictolex, Ordner Apps/Wortfang)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** Bundle-ID `com.nielspiter.wortfang` ist seit 18.12. bei Apple angelegt (Lauf „Apple einrichten“ 50254701869), der App-Eintrag fehlt. Anleitung: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Pictolex: Wörter aus Fotos“ (falls vergeben „Pictolex – Sprachen lernen“), Sprache Deutsch, Bundle-ID com.nielspiter.wortfang, SKU pictolex → „Erstellen“ (Frage sprachen-appstore-eintrag). Danach lädt der Chat sofort hoch.
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: Bundle-ID `com.nielspiter.wortfang` ist seit 18.12. bei Apple angelegt (Lauf „Apple einrichten“ 50254701869), der App-Eintrag fehlt. Anleitung: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Pictolex: Wörter aus Fotos“ (falls vergeben „Pictolex – Sprachen lernen“), Sprache Deutsch, Bundle-ID com.nielspiter.wortfang, SKU pictolex → „Erstellen“ (Frage sprachen-appstore-eintrag). Danach lädt der Chat sofort hoch.
 - Abos anlegen: `wortfang.premium.yearly` 49,99 €, `wortfang.premium.monthly` 8,99 €, 7 Tage gratis (Empfehlung; Geld entscheiden Sie).
 - Markenprüfung „Pictolex“ (DPMA/EUIPO/USPTO Kl. 9/41; ähnlich klingende App „LexPix“), Domains – Empfehlung: vor der Einreichung prüfen; Ersatzname Etivoca.
 - Datenschutz-/Hilfeseite: Name, Anschrift, E-Mail des Anbieters eintragen.
@@ -156,7 +156,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 
 ## fuehrerschein (Etavo, Ordner Vorfahrt)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Etavo: Führerschein Theorie“ (falls vergeben „Etavo – Theorie Klasse B“), Sprache Deutsch, Bundle-ID `com.nielspiter.vorfahrt`, SKU `etavo` → „Erstellen“. Danach lädt der Chat die Testversion sofort hoch (Frage `fuehrerschein-appstore-eintrag`).
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Etavo: Führerschein Theorie“ (falls vergeben „Etavo – Theorie Klasse B“), Sprache Deutsch, Bundle-ID `com.nielspiter.vorfahrt`, SKU `etavo` → „Erstellen“. Danach lädt der Chat die Testversion sofort hoch (Frage `fuehrerschein-appstore-eintrag`).
 - **Einmalkauf anlegen** – Empfehlung (gilt als Annahme): „Bis zur Prüfung“ 9,99 € einmalig, kein Abo. Gratis: 15 Fragen und 1 Übungsprüfung am Tag, alle Schilder, 3 Schild-Fotos.
 - **Lizenz amtlicher Fragenkatalog** (TÜV|DEKRA arge tp 21, Vertrag + Geld) – Empfehlung: erst nach den ersten Nutzern entscheiden; bis dahin 251 eigene Übungsfragen, nie „amtlich“ genannt.
 - **Markenprüfung „Etavo“** (DPMA/EUIPO, Kl. 9/41), Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Etavo gebaut.
@@ -168,7 +168,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Markenprüfung „Homevia“ (DPMA/EUIPO/USPTO Kl. 9/38/42), Datenschutz- und Hilfeseite im Netz (Entwurf docs/homevia/privacy.html + support.html: Name, Anschrift, E-Mail eintragen), Werbeaussagen zur FRITZ!Box rechtlich prüfen.
 - Anbieter-Server (Geld/Vertrag): Empfehlung nicht nötig – Homevia nutzt den eigenen Router; nur falls später „Streaming im Ausland“ gewünscht.
 ## uebersetzer (ManuLinea, Ordner Zeilenweise)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ (oben links neben „Apps“) → „Neue App“ → Plattform iOS, Name „ManuLinea“ (falls vergeben „ManuLinea – Handschrift“), Primärsprache Deutsch, Bundle-ID `com.nielspiter.zeilenweise`, SKU `zeilenweise` → „Erstellen“. Der Bau ist grün; ohne diesen Eintrag lehnt Apple den Upload ab. Danach lädt der Chat die Testversion selbst hoch.
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: appstoreconnect.apple.com/apps → „+“ (oben links neben „Apps“) → „Neue App“ → Plattform iOS, Name „ManuLinea“ (falls vergeben „ManuLinea – Handschrift“), Primärsprache Deutsch, Bundle-ID `com.nielspiter.zeilenweise`, SKU `zeilenweise` → „Erstellen“. Der Bau ist grün; ohne diesen Eintrag lehnt Apple den Upload ab. Danach lädt der Chat die Testversion selbst hoch.
 - **Abos und Paket anlegen** – Empfehlung (gilt als Annahme): `zeilenweise.premium.yearly` 39,99 €/Jahr mit 7 Tagen gratis, `zeilenweise.premium.monthly` 6,99 €/Monat (beide bis 300 Seiten im Monat), `zeilenweise.pages100` 9,99 € einmalig (100 Seiten). Kein Wochenabo.
 - **OpenAI-Guthaben für die App:** Das Lesen der Handschrift läuft über OpenAI. Vor dem Ausprobieren und vor der Erkennungs-Probe mit echten Kurrent-Seiten (Hürde „Erkennungsgüte“) muss Guthaben da sein. Kosten je Seite werden dann gemessen.
 - **Markenprüfung „ManuLinea“** (DPMA/EUIPO/USPTO, Klassen 9 und 42), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit ManuLinea gebaut.
@@ -181,7 +181,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Markenprüfung „TintaTempo“** (DPMA/EUIPO/USPTO Kl. 9/41/42, Nähe zu „Tempo“), Domains – Empfehlung: vor der Einreichung prüfen; Prüfungsnamen (Physikum, USMLE, MIR, LEK) nur als Suchwörter.
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/medizinwissen/privacy.html`, `support.html`, Zweig claude/medizinwissen-leitbild).
 ## preisalarme (LimitBell, Ordner Preiswacht)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** TestFlight-Lauf 50254228474 (18.12.) hat die App fertig gebaut, der Upload scheiterte mit „Error Downloading App Information“ = es gibt noch keinen App-Eintrag. Anleitung: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „LimitBell: Preisalarm“ (falls vergeben „LimitBell – Wunschpreis“), Sprache Deutsch, Bundle-ID `com.nielspiter.preiswacht`, SKU `preiswacht` → „Erstellen“.
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: TestFlight-Lauf 50254228474 (18.12.) hat die App fertig gebaut, der Upload scheiterte mit „Error Downloading App Information“ = es gibt noch keinen App-Eintrag. Anleitung: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „LimitBell: Preisalarm“ (falls vergeben „LimitBell – Wunschpreis“), Sprache Deutsch, Bundle-ID `com.nielspiter.preiswacht`, SKU `preiswacht` → „Erstellen“.
 - **Abos anlegen** – Empfehlung (gilt als Annahme): `preiswacht.plus.yearly` 12,99 €/Jahr mit 7 Tagen gratis, `preiswacht.plus.monthly` 1,99 €/Monat. Gratis: 3 Wachen.
 - **Recht: AGB der Shops** zum Preisabruf vom iPhone (einzelne gespeicherte Seiten, höchstens etwa stündlich) – Empfehlung: vor der Einreichung kurz anwaltlich prüfen lassen; bis dahin so gebaut, Hinweis „Preise ohne Gewähr“ in der App.
 - **Markenprüfung „LimitBell“** (DPMA/EUIPO/USPTO Kl. 9/35), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen.
@@ -220,7 +220,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 
 
 ## astrologie (Aspekta, Ordner Astrologie)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Aspekta – Astro-Tagebuch“ (falls vergeben „Aspekta: Himmel & Tagebuch“), Sprache Deutsch, Bundle-ID `com.nielspiter.aspekta` (schon bei Apple angelegt, 18.12.), SKU `astrologie` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Aspekta – Astro-Tagebuch“ (falls vergeben „Aspekta: Himmel & Tagebuch“), Sprache Deutsch, Bundle-ID `com.nielspiter.aspekta` (schon bei Apple angelegt, 18.12.), SKU `astrologie` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
 - **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `astrologie.premium.yearly` 34,99 €/Jahr mit 7 Tagen gratis, `astrologie.premium.monthly` 4,99 €/Monat, kein Wochenabo.
 - **Apple 4.3 (Astrologie gilt als „voll“):** Einreichen nur mit der Prüfnotiz aus `Apps/Astrologie/STORE.md` (Himmel per Kamera + ehrliches Tagebuch zuerst). Risiko einer Ablehnung bleibt – Empfehlung: trotzdem einreichen, bei Ablehnung einmal mit Video der Kamera-Funktion nachreichen.
 - **Markenprüfung „Aspekta“** (DPMA/EUIPO/USPTO Kl. 9/41; es gibt eine Schrift „Aspekta“) und Domains – bis dahin wird mit Aspekta gebaut.
@@ -229,7 +229,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 
 ## eltern (Alternio, Ordner Pendelplan – getrennte Eltern)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** Die App-ID `com.nielspiter.alternio` hat der Lauf „Apple einrichten“ am 18.12. angelegt, es fehlt nur der Eintrag. appstoreconnect.apple.com/apps → oben links „+“ → „Neue App“ → Plattform iOS, Name „Alternio – Betreuungsplan“ (falls vergeben „Alternio: Mein Betreuungsplan“), Primärsprache Deutsch, Bundle-ID `com.nielspiter.alternio`, SKU `alternio`, Zugriff „Voller Zugriff“ → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch (Frage `eltern-appstore-eintrag`).
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: Die App-ID `com.nielspiter.alternio` hat der Lauf „Apple einrichten“ am 18.12. angelegt, es fehlt nur der Eintrag. appstoreconnect.apple.com/apps → oben links „+“ → „Neue App“ → Plattform iOS, Name „Alternio – Betreuungsplan“ (falls vergeben „Alternio: Mein Betreuungsplan“), Primärsprache Deutsch, Bundle-ID `com.nielspiter.alternio`, SKU `alternio`, Zugriff „Voller Zugriff“ → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch (Frage `eltern-appstore-eintrag`).
 - **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `pendelplan.premium.yearly` 29,99 €/Jahr mit 7 Tagen gratis, `pendelplan.premium.monthly` 3,99 €/Monat. Nur ein Elternteil braucht Plus.
 - **Markenprüfung „Alternio“** (DPMA/EUIPO/USPTO Kl. 9/45) und Domains – Empfehlung: vor der Einreichung; Ersatzname Pontio liegt bereit.
 - **Schulferien prüfen:** In der App stehen nur die Sommerferien 2027 aller 16 Länder (aus übereinstimmenden Ferienportalen, kmk.org war gesperrt). Empfehlung: vor der Einreichung einmal mit kmk.org vergleichen (10 Min.) oder den Chat mit Netzfreigabe für kmk.org laufen lassen.
@@ -239,6 +239,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 
 ## Apple-Einträge (App Store Connect, je App einmal)
 Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus eine einzige Klick-Anleitung.
+- Lucevia: Bibel & Lesepläne (bibel) · com.nielspiter.bibelglaube · bibelglaube · Deutsch
 - TintaTempo/Tintono (medizinwissen) · com.nielspiter.medizinwissen · medizinwissen · Deutsch
 - Avinota – Flug-Tracker (flugtracker) · com.nielspiter.avinota · avinota · Deutsch
 - Pictolex: Wörter aus Fotos (sprachen) · com.nielspiter.wortfang · pictolex · Deutsch
@@ -247,7 +248,7 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - Etapio: Einrichten mit KI (einrichten, Ordner Wohnidee; falls vergeben „Etapio – Raum planen“) · com.nielspiter.wohnidee · wohnidee · Deutsch
 
 ## speicher (FotoSaldo, Ordner Lichtung)
-- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „FotoSaldo“ (falls vergeben „FotoSaldo – Fotos ausmisten“), Sprache Deutsch, Bundle-ID `com.nielspiter.lichtung`, SKU `lichtung` → „Erstellen“. Die App-ID ist schon angelegt (Apple einrichten, 18.12.). Danach lädt der Chat sofort hoch.
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „FotoSaldo“ (falls vergeben „FotoSaldo – Fotos ausmisten“), Sprache Deutsch, Bundle-ID `com.nielspiter.lichtung`, SKU `lichtung` → „Erstellen“. Die App-ID ist schon angelegt (Apple einrichten, 18.12.). Danach lädt der Chat sofort hoch.
 - Zwei Abos anlegen – Empfehlung (gilt als Annahme): `lichtung.premium.yearly` 19,99 €/Jahr mit 7 Tagen gratis, `lichtung.premium.monthly` 2,99 €/Monat, kein Wochenabo.
 - Markenprüfung „FotoSaldo“ (DPMA/EUIPO/USPTO Kl. 9), App-Store-Name – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit FotoSaldo gebaut.
 - Datenschutz-/Hilfeseite: Name, Anschrift, E-Mail des Anbieters eintragen (Platzhalter in `docs/lichtung/*.html`).
