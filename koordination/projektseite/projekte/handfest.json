@@ -16,7 +16,7 @@
   "zustaendig": "Konto 1 (Besitzer seit 16.12.)",
   "ampel": "gruen",
   "fortschritt": 88,
-  "stand": "Testversion 1.0.0 (17) auf TestFlight: E-Rechnung (geprüft), Mail-Versand, Zahlcode, Kontakte, Fälligkeits-Mitteilung, CSV für den Steuerberater, Storno, Barrierefreiheit; 8 Sprachen, 54 Tests grün.",
+  "stand": "Testversion 1.0.0 (18) auf TestFlight: E-Rechnung (geprüft), Mail-Versand, Zahlcode, Kontakte, Fälligkeits-Mitteilung, CSV für den Steuerberater, Storno, Barrierefreiheit; 8 Sprachen, 54 Tests grün.",
   "stand_datum": "2026-12-17",
   "soll_ist": "Kernfunktionen K1–K9 gebaut und getestet; es fehlen Fotos/Unterschrift im Dokument, Logo im PDF, Erinnerung.",
   "naechstes": "Store-Texte (8 Sprachen, Entwurf fertig) gegenlesen lassen, neue Bildschirmfotos, XRechnung-Prüfung mit KoSIT-Prüfer.",
@@ -633,6 +633,14 @@
   ],
   "ergebnisse": [
     {
+      "titel": "Testversion 1.0.0 (18) auf TestFlight",
+      "art": "Testversion",
+      "version": "1.0.0 (18)",
+      "datum": "2026-12-18",
+      "url": "https://github.com/nielspiter/Neue-App/actions/runs/50191844204",
+      "beschreibung": "Bevorzugte Fassung mit Begründung je Bildschirm und Vorstellung; 54 Tests grün."
+    },
+    {
       "titel": "Vorstellung Metriva",
       "art": "Bericht",
       "version": "18.12.",
@@ -1017,7 +1025,7 @@
     "Apps/Handfest/UEBERGABE.md",
     "koordination/entscheidungen/handfest.md"
   ],
-  "aktualisiert": "2026-12-18T00:30:00Z",
+  "aktualisiert": "2026-12-18T00:55:00Z",
   "von": "Konto 2 · 1 App-Programmierung › Angebote & E-Rechnung (Teil 5)",
   "besitzer": {
     "konto": "Konto 1",
