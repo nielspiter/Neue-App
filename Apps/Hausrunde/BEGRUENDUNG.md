@@ -27,14 +27,14 @@ Alle Farben, Schriften und Radien stehen zentral in `Sources/Views/Style.swift`;
 ## 2. Heute (`4-heute`, `11-heute-dunkel`)
 ![Heute](../../docs/screenshots/Hausrunde-4-heute.jpg)
 - **Nutzerziel:** auf einen Blick: Wie steht meine Woche? Welche Runde laufe ich heute? Ein Tipp zum Start.
-- **Warum so:** Platz 1 der Abstimmung „Drei Startfelder“ (Heute-5, Mittelwert beider Bewerter), in Reflex neu gezeichnet: Wochenband (Markenzeichen) oben, darunter die wahrscheinliche Runde mit Bestzeit, unten „Zuletzt gegen Bestzeit“. Strava zeigt hier einen Feed fremder Leute – genau das, was Bewertungen als Ablenkung beklagen.
+- **Warum so:** Platz 1 der Abstimmung „Drei Startfelder“ (Heute-5, Mittelwert beider Bewerter), in Reflex neu gezeichnet: oben drei Startfelder (Lauf/Rad/Gehen) mit der heute wahrscheinlichen Runde und Start mit einem Tipp, darunter das Wochenband (Markenzeichen) mit Ziel, unten die Hausrunden mit Bestzeit und letzter Zeit. Strava zeigt hier einen Feed fremder Leute – genau das, was Bewertungen als Ablenkung beklagen.
 - **Alternativen:** `entwuerfe/v2/bilder/A-Heute.jpg` (Morgenlauf, blau – freundlicher), `C-Heute.jpg` (Tartan – kräftiger); Aufbau-Varianten `entwuerfe/alt/bilder/Heute-1…4.jpg` (z. B. Heute-2 großer Kartenkopf: besser, wenn später doch eine Karte kommt; Heute-3 nur Liste: besser für sehr viele Runden).
 - **Vorbereitet:** Bilder + HTML-Quellen (`entwuerfe/v2/quellen/`), Stilwerte zentral.
 
 ## 3. Aufzeichnen (`5-aufzeichnen`, `12-aufzeichnen-dunkel`)
 ![Aufzeichnen](../../docs/screenshots/Hausrunde-5-aufzeichnen.jpg)
 - **Nutzerziel:** beim Laufen mit einem Blick: Zeit, Strecke, Tempo – und liege ich vor oder hinter meiner Bestzeit?
-- **Warum so:** größte Zahl ist der Abstand („+12 s“), weil das die Frage beim Laufen ist; darunter die Bestzeit-Ich-Leiste (Du-Punkt gegen gelben Geisterpunkt). Pause als großer Block, Beenden nur durch 1,5 s Halten (verhindert versehentliches Beenden – häufige Klage in Lauf-Apps). Start bis gespeichert: Start · Halten zum Beenden · Speichern (Strava: 5 Tipps).
+- **Warum so:** größte Zahl ist der Abstand („+12 s“), weil das die Frage beim Laufen ist; darunter die Bestzeit-Ich-Leiste (Du-Punkt gegen gelben Geisterpunkt). Pause als großer Block, Beenden nur durch kurzes Halten (Anzeige „2 s halten“) (verhindert versehentliches Beenden – häufige Klage in Lauf-Apps). Start bis gespeichert: Start · Halten zum Beenden · Speichern (Strava: 5 Tipps).
 - **Annahmen:** GPS-Genauigkeit reicht ab 400 m für die Live-Erkennung (Toleranz in `RouteMatcher`, Tests grün).
 - **Alternativen:** `A-/C-Aufzeichnen.jpg`; `alt/Aufzeichnen-1.jpg` (Zeit als größte Zahl – besser für Leute ohne feste Runden), `Aufzeichnen-4.jpg` (Karte oben – besser für fremde Strecken).
 - **Noch nicht gebaut (bewusst):** Anzeige auf dem Sperrbildschirm (Live Activity) – braucht eine eigene Erweiterung; für die erste Testversion zu riskant ohne Mac, steht als nächster Schritt in `UEBERGABE.md`.
