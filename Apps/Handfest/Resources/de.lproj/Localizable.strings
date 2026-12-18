@@ -142,6 +142,7 @@
 "customers.empty.message" = "Kunden landen automatisch hier, sobald Sie ein Angebot oder eine Rechnung schreiben.";
 "customers.none" = "Kein Kunde gefunden";
 "customers.docs" = "%d Dokumente";
+"customers.doc.one" = "1 Dokument";
 "customers.open" = "offen";
 "party.name" = "Name oder Firma";
 "party.contact" = "Ansprechpartner (optional)";

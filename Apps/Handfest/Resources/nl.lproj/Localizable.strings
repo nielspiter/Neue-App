@@ -142,6 +142,7 @@
 "customers.empty.message" = "Klanten verschijnen hier automatisch zodra je een offerte of factuur maakt.";
 "customers.none" = "Geen klant gevonden";
 "customers.docs" = "Documenten: %d";
+"customers.doc.one" = "Documenten: 1";
 "customers.open" = "open";
 "party.name" = "Naam of bedrijf";
 "party.contact" = "Contactpersoon (optioneel)";

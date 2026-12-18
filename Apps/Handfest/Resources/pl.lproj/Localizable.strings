@@ -142,6 +142,7 @@
 "customers.empty.message" = "Klienci pojawią się tu automatycznie po utworzeniu oferty lub faktury.";
 "customers.none" = "Nie znaleziono klienta";
 "customers.docs" = "Dokumenty: %d";
+"customers.doc.one" = "Dokumenty: 1";
 "customers.open" = "otwarte";
 "party.name" = "Nazwa lub firma";
 "party.contact" = "Osoba kontaktowa (opcjonalnie)";

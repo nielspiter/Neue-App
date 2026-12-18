@@ -142,6 +142,7 @@
 "customers.empty.message" = "Clients appear here automatically once you write a quote or invoice.";
 "customers.none" = "No client found";
 "customers.docs" = "%d documents";
+"customers.doc.one" = "1 document";
 "customers.open" = "open";
 "party.name" = "Name or company";
 "party.contact" = "Contact person (optional)";

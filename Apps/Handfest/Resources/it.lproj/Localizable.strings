@@ -142,6 +142,7 @@
 "customers.empty.message" = "I clienti compaiono qui automaticamente quando crei un preventivo o una fattura.";
 "customers.none" = "Nessun cliente trovato";
 "customers.docs" = "%d documenti";
+"customers.doc.one" = "1 documento";
 "customers.open" = "da incassare";
 "party.name" = "Nome o azienda";
 "party.contact" = "Persona di contatto (facoltativa)";

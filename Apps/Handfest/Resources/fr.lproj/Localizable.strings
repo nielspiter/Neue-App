@@ -142,6 +142,7 @@
 "customers.empty.message" = "Les clients apparaissent ici automatiquement dès que vous rédigez un devis ou une facture.";
 "customers.none" = "Aucun client trouvé";
 "customers.docs" = "%d documents";
+"customers.doc.one" = "1 document";
 "customers.open" = "non réglé";
 "party.name" = "Nom ou entreprise";
 "party.contact" = "Personne de contact (facultatif)";

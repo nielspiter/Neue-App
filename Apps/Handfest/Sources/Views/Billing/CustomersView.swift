@@ -76,7 +76,7 @@ struct CustomerRow: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(customer.party.name).font(.body.weight(.semibold))
-                Text([customer.party.city, T("customers.docs", docs.count)].filter { !$0.isEmpty }.joined(separator: " · "))
+                Text([customer.party.city, (docs.count == 1 ? T("customers.doc.one") : T("customers.docs", docs.count))].filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
