@@ -383,8 +383,7 @@ struct CheckResultContent: View {
 
     private func markedList(results: [IngredientResult], flagged: [IngredientResult]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("result.read.marked")).font(ZKStyle.text(15, weight: .semibold)).foregroundStyle(ZKStyle.ink)
-                .accessibilityAddTraits(.isHeader)
+            SectionTitle(T("result.read.marked"))
             Self.markedText(results, flagged: flagged)
                 .font(ZKStyle.text(16))
                 .lineSpacing(6)

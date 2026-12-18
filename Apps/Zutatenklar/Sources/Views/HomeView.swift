@@ -269,7 +269,13 @@ struct SectionTitle: View {
     let text: String
     init(_ text: String) { self.text = text }
     var body: some View {
+        // Blindtest v3 Nr. 4 (18.12.2026): eigenes Formelement – der Textmarker aus der Zutatenliste als Strich unter dem
+        // unteren Drittel des Titels, wie mit dem Leuchtstift angestrichen. Wiederkehrend auf Start, Verlauf und Ergebnis.
         Text(text).font(ZKStyle.text(15, weight: .semibold)).foregroundStyle(ZKStyle.ink)
+            .padding(.horizontal, 2)
+            .background(alignment: .bottom) {
+                Rectangle().fill(ZKStyle.marker).frame(height: 7).offset(y: -1).accessibilityHidden(true)
+            }
             .padding(.bottom, 4)
             .accessibilityAddTraits(.isHeader)
     }

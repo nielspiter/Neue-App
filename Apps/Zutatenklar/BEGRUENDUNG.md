@@ -56,6 +56,14 @@ umschaltbare Vorschau `entwuerfe/auswahl.html` und `auswahl2.html`). Entscheidun
 ## Bezahlseite – `docs/screenshots/Zutatenklar-8-bezahlseite.jpg` (Kern, Aufbau „Zeitleiste“)
 - **Warum so:** ehrlich (Preis und Probezeit sichtbar, Kündigung erklärt), kein Wochenabo (Messlatte Nr. 23). **Alternative:** Preisauswahl „Zahle, was du willst“.
 
+## Eigenes Formelement (Blindtest v3 Nr. 4, 18.12.)
+- Der Textmarker aus der gelesenen Zutatenliste kehrt als Leuchtstift-Strich unter den Abschnittstiteln wieder (Start, Ergebnis).
+  **Warum:** trennt Listinta sichtbar von GainPlate, ohne neue Farben. **Alternative:** Fußnoten-Zahlen als Zeichen in Überschriften (ruhiger, weniger erkennbar).
+- Verlauf mit mehr Zeilenabstand (Nr. 5); Profil liegt im Kern und bleibt unverändert.
+
+## Mehrsprachige Etiketten (18.12.)
+- Die Zutaten-Tabelle erkennt neben DE/EN auch die übersetzten Namen (FR, ES, IT, PT, NL, PL) und übliche Mehrzahlformen bei Aromen.
+  **Warum:** Hauptnutzen ist Importware; ein italienisches „Aromi“ darf nicht als unbekannt gelten. Store-Bilder je Sprache mit übersetzten Beispielprodukten.
+
 ## Offen (in `UEBERGABE.md` geführt)
-- Blindtest v3 Nr. 4 (Textmarker als wiederkehrende Handschrift) und Nr. 5 (Verlauf/Profil beruhigen).
 - Fachkundiges Gegenlesen der Zutaten-Tabelle halal/koscher (braucht Ja des Inhabers, ggf. Kosten) → `koordination/FUER_NIELS_AM_ENDE.md`.
