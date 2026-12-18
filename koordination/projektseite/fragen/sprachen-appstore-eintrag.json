@@ -3,18 +3,23 @@
  "projekt": "sprachen",
  "art": "aufgabe",
  "frage": "Für die erste Testversion von „Pictolex“ (Sprachen lernen) auf Ihrem iPhone braucht Apple einen App-Eintrag. Können Sie ihn anlegen (ca. 3 Minuten)?",
- "warum": "Die App baut bei GitHub fehlerfrei (Bau und Tests grün, auch mit dem neuen Design). Hochladen zu TestFlight geht nur mit diesem Eintrag, und anlegen kann ihn nur Ihr Apple-Konto. Bis dahin arbeite ich an Astra-Abstimmung, Logo und Feinschliff weiter.",
- "optionen": ["Erledigt", "Geht nicht – ich brauche Hilfe", "Später"],
+ "warum": "Die App ist fertig für die Testversion (neues helles Design, 8 Sprachen, Store-Texte). Die Bundle-ID com.nielspiter.wortfang habe ich am 18.12. bei Apple angelegt – sie steht jetzt in der Liste. Es fehlt nur noch der App-Eintrag, und den kann nur Ihr Apple-Konto anlegen. Danach lädt der Chat die Testversion sofort selbst hoch.",
+ "optionen": [
+  "Erledigt",
+  "Geht nicht – ich brauche Hilfe",
+  "Später"
+ ],
  "empfehlung": 0,
  "anleitung": [
   "Auf dem Computer https://appstoreconnect.apple.com/apps öffnen und mit Ihrer Apple-ID anmelden.",
   "Oben links neben „Apps“ auf das blaue „+“ klicken, dann „Neue App“.",
   "Plattform: Haken bei „iOS“. Name: „Pictolex: Wörter aus Fotos“ (falls vergeben: „Pictolex – Sprachen lernen“).",
-  "Primäre Sprache: Deutsch. Bundle-ID: „com.nielspiter.wortfang“ aus der Liste wählen (fehlt sie, bitte „Geht nicht“ wählen).",
+  "Primäre Sprache: Deutsch. Bundle-ID: „com.nielspiter.wortfang“ aus der Liste wählen (seit 18.12. vorhanden; fehlt sie doch, bitte „Geht nicht“ wählen).",
   "SKU: pictolex. Benutzerzugriff: Uneingeschränkter Zugriff. Unten rechts auf „Erstellen“ klicken."
  ],
  "prio": 2,
  "status": "offen",
  "quelle": "docs/EINRICHTUNG.md Abschnitt 1d",
- "erstellt": "2026-12-15T02:10:00Z"
+ "erstellt": "2026-12-15T02:10:00Z",
+ "aktualisiert": "2026-12-18T11:00:00Z"
 }

@@ -136,3 +136,12 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/restitu/privacy.html`, `support.html`, Zweig claude/sammelklagen-leitbild).
 - Muttersprachler-Prüfung der Store-Texte FR/ES/IT/PT/NL/PL empfohlen (`Apps/Restitu/docs/store-texte.md`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
+
+## sprachen (Pictolex, Ordner Apps/Wortfang)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** Bundle-ID `com.nielspiter.wortfang` ist seit 18.12. bei Apple angelegt (Lauf „Apple einrichten“ 50254701869), der App-Eintrag fehlt. Anleitung: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Pictolex: Wörter aus Fotos“ (falls vergeben „Pictolex – Sprachen lernen“), Sprache Deutsch, Bundle-ID com.nielspiter.wortfang, SKU pictolex → „Erstellen“ (Frage sprachen-appstore-eintrag). Danach lädt der Chat sofort hoch.
+- Abos anlegen: `wortfang.premium.yearly` 49,99 €, `wortfang.premium.monthly` 8,99 €, 7 Tage gratis (Empfehlung; Geld entscheiden Sie).
+- Markenprüfung „Pictolex“ (DPMA/EUIPO/USPTO Kl. 9/41; ähnlich klingende App „LexPix“), Domains – Empfehlung: vor der Einreichung prüfen; Ersatzname Etivoca.
+- Datenschutz-/Hilfeseite: Name, Anschrift, E-Mail des Anbieters eintragen.
+- Muttersprachler-Prüfung der Store-Texte und des Startpakets PT/NL/PL empfohlen (`Apps/Wortfang/docs/store-texte.md`).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
+
