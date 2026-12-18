@@ -2,17 +2,17 @@
  "id": "sprachen",
  "name": "Sprachen lernen (Pictolex)",
  "bereich_id": "apps",
- "zustaendig": "Konto 2",
+ "zustaendig": "Konto 1",
  "leitbild": "Duolingo (Abgleich Babbel)",
  "kurz": "Pictolex: Sprachen lernen aus dem eigenen Alltag – Foto rein, Wörter mit Satz und Aussprache raus, tägliche Runde ohne Energie-Sperre.",
- "aktualisiert": "2026-12-15 08:10 Wien",
- "von": "1 App-Programmierung › Sprachen lernen (Konto 2)",
+ "aktualisiert": "2026-12-18 09:40 Wien",
+ "von": "1 App-Programmierung › Sprachen lernen (Konto 1)",
  "ampel": "gelb",
- "fortschritt": 72,
- "stand": "Pictolex baut komplett grün mit allen Abstimmungs-Siegern, ehrlicheren Texten und vorläufigem App-Symbol. Astra ist wieder ohne Guthaben (letzte Runde 3 wartet). TestFlight wartet auf Ihren App-Eintrag bei Apple.",
- "stand_datum": "2026-12-14",
- "naechstes": "Nach App-Eintrag: TestFlight. Astra Runde 3 nachholen, Muttersprachler-Prüfung pt/nl/pl, App-Store-Texte in 8 Sprachen.",
- "niels_muss": "1) App-Eintrag bei Apple anlegen (Frage sprachen-appstore-eintrag, 3 Minuten). 2) OpenAI-Guthaben (Frage astra-guthaben-1512).",
+ "fortschritt": 84,
+ "stand": "Pictolex ist auf den Projektstandard Design umgestellt (hell, Systemschrift, schwarze Pillen-Taste, Akzent Mohnrot, neues App-Symbol), Reise-Modus fertig, App-Store-Texte in 8 Sprachen, Begründung je Bildschirm mit Alternativen. Bundle-ID bei Apple angelegt; TestFlight wartet nur noch auf den App-Eintrag in App Store Connect.",
+ "stand_datum": "2026-12-18",
+ "naechstes": "CI-Prüflauf grün, Bildschirmfotos aus der App, Übersetzungen PT/NL/PL gegenlesen; sobald der App-Eintrag da ist: TestFlight-Upload und Vorstellung.",
+ "niels_muss": "App-Eintrag bei Apple anlegen (Frage sprachen-appstore-eintrag, 3 Minuten) – das ist das Einzige, was die Testversion noch aufhält.",
  "aufgaben": [
   {
    "nr": 1,
@@ -128,9 +128,9 @@
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "läuft",
-   "datum": "2026-12-14",
-   "ergebnis": "Blinder Claude-Prüfer fertig (alle 7 „klar andere App“, „Agentur“); Astra-Entwurfslauf 49336021762 gestartet",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Astra-Runden 1–2 eingebaut; Astra ohne Guthaben, Inhaber 17.12.: spielt keine Rolle → Blindprüfung durch Claude-Unteragent (18.12.).",
    "link": "Apps/Wortfang/entwuerfe/bewertung.md (claude/sprachen-leitbild)",
    "stunden": 1
   },
@@ -217,9 +217,9 @@
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "läuft",
+   "datum": "2026-12-18",
+   "ergebnis": "Zweiter Prüfer liest PT/NL/PL gegen.",
    "link": "",
    "nr": 21,
    "stunden": 1
@@ -249,8 +249,8 @@
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
    "status": "wartet",
-   "datum": "2026-12-15",
-   "ergebnis": "Bereit; braucht App-Eintrag bei Apple (Frage sprachen-appstore-eintrag).",
+   "datum": "2026-12-18",
+   "ergebnis": "Bundle-ID am 18.12. angelegt; fehlt nur der App-Eintrag (Frage sprachen-appstore-eintrag).",
    "link": "",
    "stunden": 1
   },
@@ -268,10 +268,10 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "läuft",
+   "datum": "2026-12-18",
+   "ergebnis": "Store-Texte 8 Sprachen fertig (Apps/Wortfang/docs/store-texte.md); Bildschirmfotos je Sprache im Bildschirmfoto-Lauf; Datenblatt SOLL.md 9.",
+   "link": "Apps/Wortfang/docs/store-texte.md (claude/sprachen-leitbild)",
    "stunden": 1
   },
   {
@@ -368,11 +368,12 @@
    "nr": 36,
    "phase": "Bau",
    "titel": "Reise-Modus",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Bis 60 Tage vor Abreise kommen Wörter aus Reise-Szenen zuerst in die Runde (mit Test).",
    "link": "",
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 1
   },
   {
    "nr": 37,
@@ -388,10 +389,10 @@
    "nr": 38,
    "phase": "Marke",
    "titel": "Logo/App-Symbol „PICTOLEX“ als Prägeband mit Astra (≥ 3 + 3 Entwürfe)",
-   "status": "läuft",
-   "datum": "2026-12-15",
-   "ergebnis": "Vorläufig: Sucher + Prägeband „LEX“ (Claude blind Runde 3), als App-Symbol eingebaut; Astra Runde 3 nachholen (Guthaben leer)",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Neues helles Symbol: Sucher-Ecken + mohnrote Wort-Marke (Blindprüfung 18.12. umgesetzt); Alternativen in marke/logo/v2/.",
+   "link": "Apps/Wortfang/marke/logo/v2/pictolex-mohn.png (claude/sprachen-leitbild)",
    "stunden": 2
   },
   {
@@ -408,11 +409,51 @@
    "nr": 40,
    "phase": "Entwürfe",
    "titel": "Nachholen: Astra Runde 3 (Startseite + Logo), sobald OpenAI-Guthaben aufgeladen",
-   "status": "wartet",
-   "datum": "2026-12-15",
-   "ergebnis": "Auftrag frage-design-wortfang-r3 liegt",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Entfällt (Inhaber 17.12.: Astra-Ausfall spielt keine Rolle); Blindprüfung Claude-Unteragent stattdessen.",
    "link": "",
    "stunden": 0.5
+  },
+  {
+   "nr": 41,
+   "phase": "Fertigstellung",
+   "titel": "Design nach Projektstandard umstellen (Grundstil, alle Bildschirme, App-Symbol) mit Blindprüfung",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "„Mohn leicht“ eingebaut, Blindprüfung umgesetzt (Auswahl nur Rahmen, Merktreppe zart, Symbol klarer); Schalter -stil blau|tinte.",
+   "link": "Apps/Wortfang/Sources/Stil.swift (claude/sprachen-leitbild)",
+   "stunden": 2
+  },
+  {
+   "nr": 42,
+   "phase": "Fertigstellung",
+   "titel": "Begründung je Bildschirm mit Alternativen (BEGRUENDUNG.md)",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Ganze App + 9 Bildschirme, je Alternativen mit Bild und Schalter.",
+   "link": "Apps/Wortfang/BEGRUENDUNG.md (claude/sprachen-leitbild)",
+   "stunden": 2
+  },
+  {
+   "nr": 43,
+   "phase": "Fertigstellung",
+   "titel": "Bildschirmfotos aus der echten App (hell, dunkel, Alternativen, 8 Sprachen)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
+  },
+  {
+   "nr": 44,
+   "phase": "Fertigstellung",
+   "titel": "Vorstellung der App (VORSTELLUNG.md)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 2
   }
  ],
  "meilensteine": [
@@ -422,28 +463,28 @@
    "status": "erledigt"
   },
   {
-   "titel": "Entwürfe + Astra-Abstimmung, Platz 1",
-   "datum": "2026-12-16",
-   "schaetzung": true
+   "titel": "Entwürfe + Abstimmung, Platz 1",
+   "datum": "2026-12-15",
+   "status": "erledigt"
   },
   {
    "titel": "Bau erste Fassung (8 Sprachen)",
-   "datum": "2026-12-21",
-   "schaetzung": true
+   "datum": "2026-12-15",
+   "status": "erledigt"
   },
   {
-   "titel": "Prüflauf + TestFlight",
-   "datum": "2026-12-23",
+   "titel": "Design nach Projektstandard + Begründung",
+   "datum": "2026-12-18",
+   "status": "erledigt"
+  },
+  {
+   "titel": "TestFlight (nach App-Eintrag durch Sie)",
+   "datum": "2026-12-19",
    "schaetzung": true
   },
   {
    "titel": "Rückmeldung eingearbeitet",
    "datum": "2027-01-08",
-   "schaetzung": true
-  },
-  {
-   "titel": "App-Store-Texte und Bilder in 8 Sprachen",
-   "datum": "2027-01-15",
    "schaetzung": true
   },
   {
@@ -463,6 +504,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-18",
+   "text": "Konto 1 übernimmt: Design nach Projektstandard, neues Symbol, Reise-Modus, Store-Texte 8 Sprachen, BEGRUENDUNG.md; Bundle-ID bei Apple angelegt."
+  },
   {
    "datum": "2026-12-14",
    "text": "Start, Leitbild und Soll erstellt."
@@ -485,6 +530,34 @@
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "App-Symbol neu",
+   "repo_pfad": "Apps/Wortfang/marke/logo/v2/pictolex-mohn.png",
+   "zweig": "claude/sprachen-leitbild",
+   "fassung": "2",
+   "datum": "2026-12-18"
+  },
+  {
+   "titel": "Stil-Alternativen (Bilder)",
+   "repo_pfad": "Apps/Wortfang/entwuerfe/v2/",
+   "zweig": "claude/sprachen-leitbild",
+   "fassung": "2",
+   "datum": "2026-12-18"
+  },
+  {
+   "titel": "App-Store-Texte 8 Sprachen",
+   "repo_pfad": "Apps/Wortfang/docs/store-texte.md",
+   "zweig": "claude/sprachen-leitbild",
+   "fassung": "2",
+   "datum": "2026-12-18"
+  },
+  {
+   "titel": "Begründung je Bildschirm",
+   "repo_pfad": "Apps/Wortfang/BEGRUENDUNG.md",
+   "zweig": "claude/sprachen-leitbild",
+   "fassung": "2",
+   "datum": "2026-12-18"
+  },
   {
    "titel": "Leitbild Duolingo",
    "repo_pfad": "Apps/Wortfang/LEITBILD.md",
@@ -512,5 +585,7 @@
   "icloud_abgleich": "nein (eigenes Duolingo-Konto mit Server-Abgleich)",
   "webversion": "ja (duolingo.com)",
   "folge": "Soll Schritt 2: Abgleich über iCloud des Nutzers, Webversion nachrangig"
- }
+ },
+ "besitzer": "Konto 1",
+ "entscheidungsweg": "koordination/entscheidungen/sprachen.md"
 }
