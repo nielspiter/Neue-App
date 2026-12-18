@@ -1,4 +1,11 @@
 # Aufträge der Steuerung an alle Chats (beide Konten)
+## 2026-12-18 Inhaber: DURCHLAUF STATT RUNDEN (gilt für alle Chats, sofort)
+Niels: „Ich will, dass jedes Softwareprojekt immer bis zu Ende fertiggestellt wird … nach einer fertig gemeldeten Teilaufgabe wird die nächste Aufgabe angestoßen … Ich will keine Meldung an mich, das ist überflüssig.“
+- Jeder Chat arbeitet seine Aufgabenliste **am Stück** ab: Teilaufgabe fertig → sofort die nächste, ohne die Runde zu beenden, bis die App in TestFlight ist (BEGRUENDUNG.md + VORSTELLUNG.md).
+- **Keine Zwischenmeldungen an Niels**, keine Fragen, keine Berichte. Fortschritt nur in Dateien (projekte/<id>.json, entscheidungen/<id>.md).
+- Warten auf die CI: in derselben Runde abwarten (z. B. alle paar Minuten Status abfragen) und solange an der nächsten Aufgabe arbeiten.
+- Der stündliche Wecker ist nur noch Sicherheitsnetz (falls ein Chat technisch neu startet oder die Nutzungsgrenze erreicht war). Er unterbricht nie laufende Arbeit; „nichts zu tun“ gibt es erst, wenn die App fertig ist.
+
 ## 2026-12-18 09:00 Wien · Neue Chats legen KEINEN Wecker an
 Die 23 neuen App-Chats, Milchglas und Technik hingen seit 17.12. 00:08 an einem Erlauben-Fenster für create_trigger/add_repo. Ab sofort für alle neu gestarteten Chats verboten: create_trigger, send_later, send_message, add_repo, ArtifactData, Workflow, get_environment. Stattdessen die Runde nicht beenden, sondern durchgehend bis zum Ziel (ENTSCHEIDUNGSWEG.md) weiterarbeiten. Bleibt ein Chat stehen, startet die Steuerung einen Nachfolger.
 
