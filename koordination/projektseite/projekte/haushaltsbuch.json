@@ -8,8 +8,8 @@
   "aktualisiert": "2026-12-18",
   "von": "1 App-Programmierung › Haushaltsbuch (Konto 2)",
   "ampel": "gelb",
-  "fortschritt": 70,
-  "stand": "Name Quedo (8 Sprachen), neues App-Symbol, App-Sperre und „Beträge verbergen“ eingebaut; Prüflauf mit Bildschirmfotos läuft. TestFlight wartet nur auf den App-Eintrag bei Apple.",
+  "fortschritt": 80,
+  "stand": "Prüflauf 50254256485 grün (18 Tests): Name Quedo, neues Symbol, App-Sperre und „Beträge verbergen“. Begründung und Vorstellung geschrieben. Bildschirmfotos laufen. TestFlight wartet nur auf den App-Eintrag bei Apple.",
   "stand_datum": "2026-12-18",
   "naechstes": "Prüflauf grün → Bildschirmfotos → BEGRUENDUNG.md je Bildschirm mit Alternativen → VORSTELLUNG.md; TestFlight sofort nach dem App-Eintrag.",
   "niels_muss": "App-Eintrag „Quedo: Haushaltsbuch“ in App Store Connect anlegen (ca. 3 Minuten, Frage auf der Projektseite).",
@@ -426,7 +426,12 @@
       "text": "Daten nur auf dem Gerät; Bankanbindung nur mit Ja des Inhabers."
     }
   ],
-  "verlauf": [],
+  "verlauf": [
+    {
+      "datum": "2026-12-18",
+      "text": "Konto-1-Chat übernimmt: Quedo, Symbol, App-Sperre, Beträge verbergen, BEGRUENDUNG.md, VORSTELLUNG.md; Prüflauf grün."
+    }
+  ],
   "ergebnisse": [
     {
       "titel": "Leitbild Finanzguru",
