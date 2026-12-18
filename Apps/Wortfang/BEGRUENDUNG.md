@@ -47,7 +47,8 @@ Entscheidungsweg: `koordination/entscheidungen/sprachen.md`.
 ## Fangen (Kamera und Ergebnis) – `docs/screenshots/Wortfang-9-fangen-ergebnis.jpg`, Zustimmung `-9-zustimmung.jpg`
 - **Ziel:** Foto → fertige Szene in höchstens 3 Tipps; jedes Wort prüfen, ändern oder löschen; unsichere Wörter sichtbar.
 - **Warum so:** Bewertung Platz 1 V2 „Nummern am Foto + Wortliste“ (91): Nummer im Bild ↔ Zeile in der Liste; Vertrauens-Bausteine des Kerns (Sicherheitsstufe,
-  „bitte prüfen“ als zarte Pille). Zustimmung vor dem ersten Senden (Kern). Kamera ist der Kern-Ablauf aller Apps (`ScanFlowView`).
+  „bitte prüfen“ als zarte Pille). Zusätzlich feste Artikel-Prüfung auf dem iPhone (`Artikelpruefung` in `Sources/Lernlogik.swift`): eindeutig falsche
+  Artikel (z. B. „il orario“, „la addition“, „der tisch“) werden automatisch „bitte prüfen“. Zustimmung vor dem ersten Senden (Kern). Kamera ist der Kern-Ablauf aller Apps (`ScanFlowView`).
 - **Alternativen:** Marken direkt am Bild ohne Liste (`entwuerfe/bilder/fangen-3.jpg`; schöner, bei vielen Wörtern unübersichtlich), Text-Foto Zeile für Zeile (`fangen-4.jpg`),
   Wörterbuch-Einträge (`fangen-5.jpg`, 81), Astra 3-a/3-b.
 - **Vorbereitet:** Kern-Varianten `captureFrame`, `consent`, `privacyLine` in `Sources/Recipe.swift`.
