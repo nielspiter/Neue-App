@@ -1,6 +1,8 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Detail und Datumswahl brauchen noch eigene Startargumente.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Detail: -openNext YES.
 1-fragebogen -shotStage 0
 2-fluege -shotStage 2 -seedDemo YES -startTab flights
+2b-detail -shotStage 2 -seedDemo YES -startTab flights -openNext YES
+2c-start-alternative-b -shotStage 2 -seedDemo YES -startTab flights -startVariant board
 3-suche -shotStage 2 -seedDemo YES -startTab add
 4-rechte -shotStage 2 -seedDemo YES -startTab rights
 5-logbuch -shotStage 2 -seedDemo YES -startTab logbook

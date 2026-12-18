@@ -17,7 +17,15 @@ struct FlightsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if let next = upcoming.first {
-                        hero(next)
+                        if StartVariant.boardFirst {
+                            // Alternative B (BEGRUENDUNG.md, Start): Abflugtafel zuerst, ohne große Zeit und Bordkarte.
+                            HStack {
+                                PageTitle(text: T("flights.board"))
+                                if next.isSample { SampleTag() }
+                            }
+                        } else {
+                            hero(next)
+                        }
                     } else {
                         PageTitle(text: T("flights.empty.title"))
                         Text(T("flights.empty.text")).font(Typo.text(15)).foregroundStyle(Palette.ink)
@@ -26,7 +34,7 @@ struct FlightsView: View {
                     }
 
                     if !upcoming.isEmpty {
-                        SectionRow(title: T("flights.board"), trailing: "\(upcoming.count)")
+                        if !StartVariant.boardFirst { SectionRow(title: T("flights.board"), trailing: "\(upcoming.count)") }
                         ForEach(Array(upcoming.enumerated()), id: \.element.uuid) { i, f in
                             NavigationLink(value: f.uuid) { boardRow(f, strong: i == 0) }.buttonStyle(.plain)
                         }
@@ -45,6 +53,12 @@ struct FlightsView: View {
             .navigationDestination(for: UUID.self) { id in
                 if let f = flights.first(where: { $0.uuid == id }) { FlightDetailView(flight: f) }
             }
+        }
+        .task {
+            // Nur für Bildschirmfotos in der CI (`-openNext YES`): nächsten Flug gleich im Detail öffnen.
+            guard UserDefaults.standard.bool(forKey: "openNext"), path.isEmpty else { return }
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            if let next = upcoming.first { path = [next.uuid] }
         }
     }
 
@@ -128,4 +142,10 @@ struct FlightsView: View {
         if cal.isDateInTomorrow(d) { return T("day.tomorrow") }
         return d.shortDay
     }
+}
+
+/// Vorbereitete Alternative für den Start (ENTSCHEIDUNGSWEG Nr. 10): `startVariant = board` zeigt die Abflugtafel zuerst
+/// (Entwurf B), Standard ist Entwurf A (große Abflugzeit + Bordkarte + Umstieg). Umschalten per Startargument `-startVariant board`.
+enum StartVariant {
+    static var boardFirst: Bool { UserDefaults.standard.string(forKey: "startVariant") == "board" }
 }
