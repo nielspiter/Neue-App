@@ -1,5 +1,8 @@
 # Entscheidungen Medizin-Wissen
 
+- 2026-12-18 10:00 Wien · Aufbau-Variante zu nah an Briefklar (nur Einstieg anders)? · A Bezahlseite Zeitleiste + Analyse Checkliste (alt) · B **Vergleich Gratis/Premium + Ring + Zustimmungs-Karten** · C ruhige Apple-Art `.calm` · gewählt B: eigene Kombination, Vergleich zeigt ehrlich „Lernen bleibt gratis“ · Annahme ja · Commit 25505444
+- 2026-12-18 10:20 Wien · Design-Runde 3 (statt Astra, kein Guthaben): blinder Claude-Prüfer X v2.1 7,5 > Z Astra-Fundspur 7 > Y v2.2 6 · Alternativen: grüne Hauptknöpfe (v2.2, entwuerfe/v2/v22.png), Astra-Fundspur (astra-leicht/), Himmelblau/Orchidee (v2/bilder/) · gewählt: Funktionen von v2.2 behalten, Aussehen wie X: **Hauptknöpfe in Tinte (Schwarz)**, Grün nur für Richtig/Fortschritt/Lernpuls, „Gezielt üben“ als Textlink, Antworten weiß mit feiner Linie, Karten ohne Schatten · Annahme ja · Commits 75b5c8fe, e44db689 (Zweig claude/medizinwissen-leitbild); BLINDTEST.md Runde 3
+- 2026-12-18 10:40 Wien · App-Store-Texte 8 Sprachen + Datenblatt, Datenschutz-/Hilfeseite, BEGRUENDUNG.md und VORSTELLUNG.md · Annahmen: Altersfreigabe 12+, Kategorie Bildung/Medizin, Prüfungsnamen nur als Suchwörter · Commit 5c763ee9
 - 14.12.2026 19:00 Inhaber: App wird gebaut wie alle anderen (Auftrag „die letzten 23 Apps“).
 - 14.12.2026 19:00 Steuerung: Keine Diagnose (Recht, Medizinprodukt); Quellen belegen.
 - 14.12.2026 19:45 Annahme (Chat): Leitbild AMBOSS (DE-Führer, US Ø 4,9). Eigene Nische: Lernhilfe aus dem eigenen Lernmaterial (Foto → Karteikarten + Prüfungsfragen mit Quelle), keine eigene Bibliothek, keine Diagnose, keine Patientenfragen. Grund: Haftung, Lizenzen, Apple 4.3.

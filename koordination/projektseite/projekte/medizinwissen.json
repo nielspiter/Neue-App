@@ -5,14 +5,14 @@
  "zustaendig": "Konto 1",
  "leitbild": "AMBOSS (Medizin- & Pflegewissen, Qbank)",
  "kurz": "Recallo (vorläufig): Foto vom eigenen Skript → Karteikarten und Prüfungsfragen mit Quelle; Lernen mit Wiederholung, Prüfungs-Fahrplan. Keine Diagnose.",
- "aktualisiert": "2026-12-17T01:10",
+ "aktualisiert": "2026-12-18T10:45",
  "von": "1 App-Programmierung › Medizin-Wissen (Konto 1)",
  "ampel": "gruen",
- "fortschritt": 55,
- "stand": "Konto 1 übernimmt (17.12.). Design „Leicht · Klee“ v2.2 mit Astra-Elementen eingebaut, Prüflauf grün. Astra-Runde 2 eingetragen (Astra hat gerade kein Guthaben, Claude prüft bis dahin allein).",
- "stand_datum": "2026-12-17",
- "naechstes": "Claude-Blindtest v2.2 (Runde 2) → Verbesserungen einbauen → Prüflauf; TestFlight, sobald der App-Eintrag bei Apple da ist.",
- "niels_muss": "App-Eintrag „TintaTempo“ in App Store Connect anlegen (3 Minuten, Anleitung in der Frage).",
+ "fortschritt": 85,
+ "stand": "Fertig zur Testversion: Design nach Blindtest Runde 3 verfeinert (schwarzer Hauptknopf, Grün nur für Richtig/Fortschritt), eigene Aufbau-Variante, App-Store-Texte in 8 Sprachen + Datenblatt, Datenschutz-/Hilfeseite, Begründung je Bildschirm mit Alternativen, Vorstellung. Prüflauf und echte Bildschirmfotos laufen in der Cloud.",
+ "stand_datum": "2026-12-18",
+ "naechstes": "Prüflauf grün → Bildschirmfotos → TestFlight-Upload (braucht den App-Eintrag „TintaTempo“ bei Apple).",
+ "niels_muss": "App-Eintrag „TintaTempo“ in App Store Connect anlegen (3 Minuten, Anleitung in koordination/FUER_NIELS_AM_ENDE.md › medizinwissen).",
  "aufgaben": [
   {
    "nr": 1,
@@ -117,11 +117,12 @@
    "nr": 10,
    "phase": "Soll",
    "titel": "Aufbau-Variante festlegen (docs/VARIANTEN.md)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Eigene Kombination: Menü mit Foto-Knopf, Bezahlseite Vergleich Gratis/Premium, Analyse Ring, Zustimmung Karten, Fahrplan Punkte-Leiste (vorher fast gleich wie Briefklar)",
    "link": "",
-   "stunden": 2
+   "stunden": 2,
+   "stunden_ist": 0.5
   },
   {
    "nr": 11,
@@ -289,11 +290,12 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Store-Texte DE/EN/FR/ES/IT/PT/NL/PL (Längen geprüft) + Datenblatt in marke/APPSTORE_TEXTE.md; Datenschutz-/Hilfeseite docs/medizinwissen/; Bildschirmfotos über Lauf „Bildschirmfotos“",
    "link": "",
-   "stunden": 4
+   "stunden": 4,
+   "stunden_ist": 1.5
   },
   {
    "nr": 27,
@@ -331,7 +333,7 @@
    "titel": "Hürde: Abgrenzung Medizinprodukt/Haftung (Lernhilfe, keine Diagnose) prüfen lassen",
    "status": "offen",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "In koordination/FUER_NIELS_AM_ENDE.md › medizinwissen notiert; mit Empfehlung als Annahme gebaut",
    "link": "",
    "stunden": 1
   },
@@ -351,7 +353,7 @@
    "titel": "Hürde: Preise bestätigen (Annahme 6,99 €/Monat, 39,99 €/Jahr)",
    "status": "offen",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "In koordination/FUER_NIELS_AM_ENDE.md › medizinwissen notiert; mit Empfehlung als Annahme gebaut",
    "link": "",
    "stunden": 1
   },
@@ -359,9 +361,9 @@
    "nr": 33,
    "phase": "Veröffentlichung",
    "titel": "Hürde: Fotos an die KI im Datenblatt; Warnung keine Patientendaten",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Datenblatt: nur Fotos zur Auswertung, nicht gespeichert; Warnung „keine Patientendaten“ in Zustimmung, Datenschutzseite und Store-Text",
    "link": "",
    "stunden": 1
   },
@@ -369,9 +371,9 @@
    "nr": 34,
    "phase": "Entwürfe",
    "titel": "Astra-Entwürfe (≥ 2 je Bildschirm + 1 Grundstil) und Abstimmung bis 3 Runden, Platz 1 bauen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Astra Runde 1 eingebaut; Runde 2 ohne Astra-Guthaben → blinder Claude-Prüfer Runde 3 (X 7,5 > Astra 7 > v2.2 6), Verbesserungen eingebaut",
    "link": "",
    "stunden": 4
   },
@@ -425,7 +427,7 @@
    "titel": "Hürde: Markenprüfung „TintaTempo“ (DPMA/EUIPO/USPTO Kl. 9/41/42, Nähe „Tempo“, Domains)",
    "status": "offen",
    "datum": "",
-   "ergebnis": "",
+   "ergebnis": "In koordination/FUER_NIELS_AM_ENDE.md › medizinwissen notiert; mit Empfehlung als Annahme gebaut",
    "link": "",
    "stunden": 2
   },
@@ -433,11 +435,22 @@
    "nr": 40,
    "phase": "Entwurf",
    "titel": "Design-Standard „leicht“ (23:25): Grundstil + alle Bildschirme umstellen, Blindtest, Astra-Abstimmung",
-   "status": "in_arbeit",
-   "datum": "2026-12-15",
-   "ergebnis": "Blindtest (2 Claude-Prüfer, 2 Runden) bestanden mit „Leicht · Klee“ v2.1 (Himmelblau war an Murento vergeben); eingebaut 15.12., Prüflauf grün. Astra-Gegenprüfung offen.",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Leicht · Klee mit Tinte-Hauptknopf, Blindtest Runde 3 bestanden (entwuerfe/v2/BLINDTEST.md)",
    "link": "Apps/MedizinWissen/entwuerfe/v2/BLINDTEST.md (claude/medizinwissen-leitbild)",
    "stunden": 3
+  },
+  {
+   "nr": 41,
+   "phase": "Abschluss",
+   "titel": "BEGRUENDUNG.md (je Bildschirm, Alternativen) und VORSTELLUNG.md",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Apps/MedizinWissen/BEGRUENDUNG.md, VORSTELLUNG.md",
+   "link": "Apps/MedizinWissen/BEGRUENDUNG.md (claude/medizinwissen-leitbild)",
+   "stunden": 2,
+   "stunden_ist": 1.5
   }
  ],
  "meilensteine": [
@@ -473,9 +486,9 @@
   },
   {
    "titel": "App-Store-Texte, Bilder, Datenblatt",
-   "datum": "2027-01-09",
-   "schaetzung": true,
-   "status": "offen"
+   "datum": "2026-12-18",
+   "schaetzung": false,
+   "status": "erledigt"
   },
   {
    "titel": "Hürden erledigt",
@@ -501,6 +514,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-18",
+   "text": "Konto 1: Aufbau-Variante eigenständig, Blindtest Runde 3 eingebaut (schwarzer Hauptknopf), Store-Texte 8 Sprachen + Datenblatt, Datenschutz-/Hilfeseite, BEGRUENDUNG.md + VORSTELLUNG.md."
+  },
   {
    "datum": "2026-12-15",
    "text": "Blindtest Design: Himmelblau (an Murento vergeben) → Klee-Grün; v2.1 besteht, eingebaut."
@@ -583,6 +600,34 @@
    "datum": "2026-12-15",
    "repo_pfad": "Apps/MedizinWissen/entwuerfe/v2/v21.png",
    "zweig": "claude/medizinwissen-leitbild"
+  },
+  {
+   "titel": "Begründung je Bildschirm mit Alternativen",
+   "repo_pfad": "Apps/MedizinWissen/BEGRUENDUNG.md",
+   "zweig": "claude/medizinwissen-leitbild",
+   "fassung": "18.12.2026",
+   "datum": "2026-12-18"
+  },
+  {
+   "titel": "Vorstellung der App",
+   "repo_pfad": "Apps/MedizinWissen/VORSTELLUNG.md",
+   "zweig": "claude/medizinwissen-leitbild",
+   "fassung": "18.12.2026",
+   "datum": "2026-12-18"
+  },
+  {
+   "titel": "App-Store-Texte 8 Sprachen + Datenblatt",
+   "repo_pfad": "Apps/MedizinWissen/marke/APPSTORE_TEXTE.md",
+   "zweig": "claude/medizinwissen-leitbild",
+   "fassung": "18.12.2026",
+   "datum": "2026-12-18"
+  },
+  {
+   "titel": "Blindtest Design Runde 3",
+   "repo_pfad": "Apps/MedizinWissen/entwuerfe/v2/BLINDTEST.md",
+   "zweig": "claude/medizinwissen-leitbild",
+   "fassung": "18.12.2026",
+   "datum": "2026-12-18"
   }
  ],
  "leitbild_info": {

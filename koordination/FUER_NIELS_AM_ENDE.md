@@ -163,6 +163,13 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **OpenAI-Guthaben für die App:** Das Lesen der Handschrift läuft über OpenAI. Vor dem Ausprobieren und vor der Erkennungs-Probe mit echten Kurrent-Seiten (Hürde „Erkennungsgüte“) muss Guthaben da sein. Kosten je Seite werden dann gemessen.
 - **Markenprüfung „ManuLinea“** (DPMA/EUIPO/USPTO, Klassen 9 und 42), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit ManuLinea gebaut.
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail des Anbieters eintragen (Platzhalter in `docs/zeilenweise/privacy.html`, `support.html`).
+
+## medizinwissen (TintaTempo, Ordner Apps/MedizinWissen)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert den TestFlight-Upload):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „TintaTempo: Lernkarten“ (falls vergeben „TintaTempo – Medizin lernen“), Primärsprache Deutsch, Bundle-ID `com.nielspiter.medizinwissen`, SKU `medizinwissen` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- **Abos anlegen** – Empfehlung (gilt als Annahme): `medizinwissen.premium.yearly` 39,99 €/Jahr mit 7 Tagen gratis, `medizinwissen.premium.monthly` 6,99 €/Monat. Gratis bleibt: Lernen mit allen Karten + 3 Fotos/Monat.
+- **Rechtliche Abgrenzung Medizinprodukt:** gebaut als reine Lernhilfe (keine Diagnose, keine Behandlungsempfehlung, Hinweise in App/Store, Warnung „keine Patientendaten“). Empfehlung: vor der Einreichung kurz von einer Medizinrechts-Stelle bestätigen lassen (ca. 1 Std.).
+- **Markenprüfung „TintaTempo“** (DPMA/EUIPO/USPTO Kl. 9/41/42, Nähe zu „Tempo“), Domains – Empfehlung: vor der Einreichung prüfen; Prüfungsnamen (Physikum, USMLE, MIR, LEK) nur als Suchwörter.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/medizinwissen/privacy.html`, `support.html`, Zweig claude/medizinwissen-leitbild).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 ## instrument (NotaVolta, Ordner Notenpult)
 - **App-Eintrag in App Store Connect anlegen (ca. 3 Minuten, blockiert TestFlight):** Die App-ID ist seit 18.12. angelegt (Lauf 50254804708), der App-Eintrag fehlt. Anleitung: appstoreconnect.apple.com/apps → oben links neben „Apps“ das blaue „+“ → „Neue App“ → Plattform iOS, Name „NotaVolta: Eigene Noten üben“ (falls vergeben „NotaVolta – Noten üben“), Primärsprache Deutsch, Bundle-ID „com.nielspiter.notenpult“ aus der Liste, SKU „notenpult“, Zugriff „Voller Zugriff“ → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
