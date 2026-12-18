@@ -1,32 +1,141 @@
-# App-Store-Texte TintaTempo – Entwurf 1 (Teil 5, 15.12.2026)
+# App-Store-Texte TintaTempo – Fassung 2, 8 Sprachen (18.12.2026)
 
-Stand: Entwurf, noch nicht mit Astra gegengelesen. Grenzen aus SOLL.md: keine Diagnose, keine Heilversprechen, keine Garantie auf Richtigkeit,
-kein pauschales „alles bleibt auf dem Gerät“ (Fotos gehen zur Auswertung an den Dienst, siehe Datenblatt).
+Grenzen (SOLL.md): keine Diagnose, keine Heilversprechen, keine Garantie auf Richtigkeit, kein pauschales „alles bleibt auf dem Gerät“ (Fotos gehen zur Auswertung, Datenblatt).
+Längen automatisch geprüft (Untertitel ≤ 30, Werbetext ≤ 170, Schlüsselwörter ≤ 100 Zeichen). Name in allen Sprachen: **TintaTempo** (App-Store-Name: „TintaTempo: Lernkarten“ bzw. Übersetzung, falls „TintaTempo“ allein vergeben).
+Prüfungsnamen (Physikum, USMLE, MIR, LEK …) nur als Schlüsselwort, nie im Namen – Markenhinweis in FUER_NIELS_AM_ENDE.md.
 
-## Deutsch
-- Name (30): TintaTempo
-- Untertitel (30): Medizin lernen mit Lernkarten
-- Werbetext (170): Fotografiere dein Skript – TintaTempo macht daraus Karteikarten und Fallfragen. Jede Karte zeigt die Stelle in deinem Foto, aus der sie stammt.
-- Schlüsselwörter (100): Karteikarten,Physikum,Staatsexamen,Pflege,Anatomie,Pharmakologie,Skript,Prüfung,Fallfragen,lernen
+## DE
+- Untertitel (29): Medizin lernen mit Lernkarten
+- Werbetext (143): Fotografiere dein Skript – TintaTempo macht daraus Karteikarten und Fallfragen. Jede Karte zeigt die Stelle in deinem Foto, aus der sie stammt.
+- Schlüsselwörter (97): Karteikarten,Physikum,Staatsexamen,Pflege,Anatomie,Pharmakologie,Skript,Prüfung,Fallfragen,lernen
 - Beschreibung:
+
   Aus deinem Skript werden Prüfungsfragen.
   • Seite fotografieren: Karteikarten und Fallfragen mit fünf Antworten entstehen aus deinen eigenen Unterlagen.
   • Fundstelle: Jede Karte zeigt, aus welchem Foto und welchem Abschnitt sie stammt – zum schnellen Nachprüfen.
   • Vor dem Speichern prüfen: Karten bearbeiten oder verwerfen; unsichere Karten sind markiert.
   • Wiederholen im richtigen Abstand, abgestimmt auf deinen Prüfungstermin.
-  • Gezielt üben: das Fach, in dem du zuletzt die meisten Fehler hattest. Fehlerspur je Fach.
+  • Gezielt üben: das Fach mit den meisten Fehlern zuletzt, mit Fehlerspur.
   • Fallfragen mit zweiter Chance und Antworten zum Durchstreichen.
-  • Export für Anki.
-  • 8 Sprachen.
-  TintaTempo ist eine Lernhilfe für Ausbildung und Studium. Karten können Fehler enthalten – prüfe sie mit der angegebenen Quelle.
-  TintaTempo stellt keine Diagnosen und ersetzt keine ärztliche Beratung. Bitte keine Patientendaten fotografieren.
+  • Export für Anki. 8 Sprachen. Kein Konto nötig.
+  TintaTempo ist eine Lernhilfe für Ausbildung und Studium. Karten können Fehler enthalten – prüfe sie mit der angegebenen Quelle. TintaTempo stellt keine Diagnosen und ersetzt keine ärztliche Beratung. Bitte keine Patientendaten fotografieren.
 
-## English
-- Subtitle (30): Med school flashcards from notes
-- Promotional text (170): Photograph your notes – TintaTempo turns them into flashcards and case questions. Every card shows the spot in your photo it came from.
-- Keywords (100): flashcards,USMLE,nursing,anatomy,pharmacology,med school,exam,study,case questions,notes
-- Description: wie Deutsch, übersetzt (Zeilen 1:1).
+## EN
+- Untertitel (30): Med flashcards from your notes
+- Werbetext (135): Photograph your notes – TintaTempo turns them into flashcards and case questions. Every card shows the spot in your photo it came from.
+- Schlüsselwörter (88): flashcards,USMLE,nursing,anatomy,pharmacology,med school,exam,study,case questions,notes
+- Beschreibung:
 
-## Offen
-- Astra gegenlesen (Werbeaussagen, Rechtsgrenzen), dann FR/ES/IT/PT/NL/PL über texte_gen-Weg oder Unter-Agent.
-- „Physikum“/„USMLE“ als Schlüsselwort: Markenrecht prüfen (Hürde Name/Marken).
+  Your own notes become exam questions.
+  • Snap a page: flashcards and five-option case questions are created from your own material.
+  • Source spot: every card shows which photo and passage it came from – easy to double-check.
+  • Review before saving: edit or discard cards; uncertain cards are flagged.
+  • Spaced repetition, paced to your exam date.
+  • Focused practice: the subject you missed most recently, with an error trail.
+  • Case questions with a second chance and answers you can strike out.
+  • Export to Anki. 8 languages. No account needed.
+  TintaTempo is a study aid for school and university. Cards may contain errors – check them against the source shown. TintaTempo does not diagnose and does not replace medical advice. Please do not photograph patient data.
+
+## FR
+- Untertitel (28): Fiches médecine de tes cours
+- Werbetext (135): Photographie ton cours – TintaTempo en fait des fiches et des cas cliniques. Chaque fiche montre l’endroit de ta photo d’où elle vient.
+- Schlüsselwörter (72): fiches,révision,ECN,EDN,PASS,LAS,infirmier,anatomie,pharmacologie,examen
+- Beschreibung:
+
+  Ton cours devient des questions d’examen.
+  • Photographie une page : fiches et cas cliniques à cinq réponses, créés à partir de tes propres supports.
+  • Source : chaque fiche indique la photo et le passage d’origine – pour vérifier en un instant.
+  • Vérifier avant d’enregistrer : modifier ou écarter des fiches ; les fiches incertaines sont signalées.
+  • Répétition espacée, calée sur ta date d’examen.
+  • Entraînement ciblé : la matière où tu t’es le plus trompé récemment, avec la trace des erreurs.
+  • Cas cliniques avec seconde chance et réponses à barrer.
+  • Export vers Anki. 8 langues. Aucun compte nécessaire.
+  TintaTempo est une aide à l’apprentissage pour la formation et les études. Les fiches peuvent contenir des erreurs – vérifie-les avec la source indiquée. TintaTempo ne pose aucun diagnostic et ne remplace pas un avis médical. Ne photographie pas de données de patients.
+
+## ES
+- Untertitel (30): Tarjetas de medicina y apuntes
+- Werbetext (136): Fotografía tus apuntes: TintaTempo los convierte en tarjetas y casos clínicos. Cada tarjeta muestra el lugar de tu foto del que procede.
+- Schlüsselwörter (88): tarjetas,MIR,EIR,enfermería,anatomía,farmacología,examen,estudiar,apuntes,casos clínicos
+- Beschreibung:
+
+  Tus apuntes se convierten en preguntas de examen.
+  • Fotografía una página: tarjetas y casos clínicos de cinco opciones a partir de tu propio material.
+  • Fuente: cada tarjeta muestra de qué foto y pasaje procede, para comprobarla al momento.
+  • Revisa antes de guardar: edita o descarta tarjetas; las dudosas están marcadas.
+  • Repaso espaciado según la fecha de tu examen.
+  • Práctica dirigida: la asignatura con más fallos recientes, con rastro de errores.
+  • Casos clínicos con segunda oportunidad y respuestas para tachar.
+  • Exportación a Anki. 8 idiomas. Sin cuenta.
+  TintaTempo es una ayuda para el estudio en formación y universidad. Las tarjetas pueden contener errores: compruébalas con la fuente indicada. TintaTempo no diagnostica ni sustituye el consejo médico. No fotografíes datos de pacientes.
+
+## IT
+- Untertitel (29): Flashcard medicina da appunti
+- Werbetext (134): Fotografa i tuoi appunti: TintaTempo li trasforma in flashcard e casi clinici. Ogni scheda mostra il punto della foto da cui proviene.
+- Schlüsselwörter (98): flashcard,medicina,infermieristica,anatomia,farmacologia,esame,studio,appunti,casi clinici,ripasso
+- Beschreibung:
+
+  I tuoi appunti diventano domande d’esame.
+  • Fotografa una pagina: flashcard e casi clinici a cinque risposte dal tuo materiale.
+  • Fonte: ogni scheda mostra da quale foto e passaggio proviene, per verificarla subito.
+  • Controlla prima di salvare: modifica o scarta le schede; quelle incerte sono segnalate.
+  • Ripasso distanziato in base alla data dell’esame.
+  • Esercizio mirato: la materia con più errori recenti, con traccia degli errori.
+  • Casi clinici con seconda possibilità e risposte da barrare.
+  • Esportazione per Anki. 8 lingue. Nessun account.
+  TintaTempo è un aiuto allo studio per formazione e università. Le schede possono contenere errori: verificale con la fonte indicata. TintaTempo non fa diagnosi e non sostituisce il parere medico. Non fotografare dati di pazienti.
+
+## PT
+- Untertitel (30): Flashcards de medicina e saúde
+- Werbetext (125): Fotografe seus apontamentos – o TintaTempo cria flashcards e casos clínicos. Cada cartão mostra o ponto da foto de onde veio.
+- Schlüsselwörter (99): flashcards,medicina,enfermagem,anatomia,farmacologia,residência,prova,estudo,resumos,casos clínicos
+- Beschreibung:
+
+  Seus apontamentos viram questões de prova.
+  • Fotografe uma página: flashcards e casos clínicos de cinco alternativas a partir do seu material.
+  • Fonte: cada cartão mostra de que foto e trecho veio, para conferir na hora.
+  • Revise antes de salvar: edite ou descarte cartões; os incertos ficam marcados.
+  • Revisão espaçada de acordo com a data da sua prova.
+  • Treino focado: a matéria com mais erros recentes, com rastro de erros.
+  • Casos clínicos com segunda chance e alternativas para riscar.
+  • Exportação para o Anki. 8 idiomas. Sem conta.
+  O TintaTempo é um apoio ao estudo para formação e faculdade. Os cartões podem conter erros – confira com a fonte indicada. O TintaTempo não faz diagnósticos nem substitui orientação médica. Não fotografe dados de pacientes.
+
+## NL
+- Untertitel (25): Medische flashcards maken
+- Werbetext (134): Fotografeer je dictaat – TintaTempo maakt er flashcards en casusvragen van. Elke kaart toont de plek in je foto waar hij vandaan komt.
+- Schlüsselwörter (95): flashcards,geneeskunde,verpleegkunde,anatomie,farmacologie,tentamen,studeren,samenvatting,casus
+- Beschreibung:
+
+  Je eigen dictaat wordt tentamenvragen.
+  • Fotografeer een pagina: flashcards en casusvragen met vijf antwoorden uit je eigen materiaal.
+  • Bron: elke kaart toont uit welke foto en passage hij komt – snel na te kijken.
+  • Controleer vóór opslaan: kaarten bewerken of weggooien; onzekere kaarten zijn gemarkeerd.
+  • Gespreide herhaling, afgestemd op je tentamendatum.
+  • Gericht oefenen: het vak met de meeste recente fouten, met foutenspoor.
+  • Casusvragen met een tweede kans en antwoorden om door te strepen.
+  • Export naar Anki. 8 talen. Geen account nodig.
+  TintaTempo is een leerhulp voor opleiding en studie. Kaarten kunnen fouten bevatten – controleer ze met de aangegeven bron. TintaTempo stelt geen diagnoses en vervangt geen medisch advies. Fotografeer geen patiëntgegevens.
+
+## PL
+- Untertitel (25): Fiszki medyczne z notatek
+- Werbetext (138): Zrób zdjęcie notatek – TintaTempo zamieni je w fiszki i przypadki kliniczne. Każda fiszka pokazuje miejsce na zdjęciu, z którego pochodzi.
+- Schlüsselwörter (84): fiszki,LEK,LDEK,pielęgniarstwo,anatomia,farmakologia,egzamin,nauka,notatki,przypadki
+- Beschreibung:
+
+  Twoje notatki stają się pytaniami egzaminacyjnymi.
+  • Sfotografuj stronę: fiszki i przypadki kliniczne z pięcioma odpowiedziami z własnych materiałów.
+  • Źródło: każda fiszka pokazuje, z którego zdjęcia i fragmentu pochodzi – łatwo sprawdzić.
+  • Sprawdź przed zapisaniem: edytuj lub odrzuć fiszki; niepewne są oznaczone.
+  • Powtórki w odstępach, dopasowane do daty egzaminu.
+  • Ćwiczenie celowane: przedmiot z największą liczbą ostatnich błędów, ze śladem błędów.
+  • Przypadki kliniczne z drugą szansą i odpowiedziami do skreślenia.
+  • Eksport do Anki. 8 języków. Bez konta.
+  TintaTempo to pomoc w nauce na studiach i w szkole. Fiszki mogą zawierać błędy – sprawdzaj je ze wskazanym źródłem. TintaTempo nie stawia diagnoz i nie zastępuje porady lekarskiej. Nie fotografuj danych pacjentów.
+
+## Datenblatt (App Store „App-Datenschutz“)
+- Daten, die mit dir verknüpft sind: **keine**. Tracking: **nein**.
+- Gesammelte Daten: **Fotos** (Skriptseiten) – Zweck „App-Funktionalität“, nicht mit der Identität verknüpft, nicht zum Tracking; nur für die einzelne Auswertung übertragen, nicht gespeichert (Proxy speichert nichts).
+- Gerätekennung: zufällige Kennung nur zur Begrenzung der Anfragen, nicht gespeichert → nicht angabepflichtig als „Identifiers“ laut Apple, da nicht gesammelt; vorsichtshalber wie bei den anderen Apps der Familie angeben.
+- Käufe: über Apple, keine Zahlungsdaten bei uns. Keine Werbung, keine Analyse-Werkzeuge.
+- Datenschutz-URL: https://nielspiter.github.io/Neue-App/medizinwissen/privacy.html · Hilfe: …/medizinwissen/support.html (Anbieter-Angaben trägt Niels ein).
+- Altersfreigabe: 12+ (medizinische Informationen, Lerninhalte); Kategorie Bildung, Zweitkategorie Medizin.
