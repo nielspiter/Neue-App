@@ -46,6 +46,7 @@
 "paywall.b.legs" = "Vragen per dag";
 "paywall.b.photos" = "Bordfoto’s";
 "paywall.b.signs" = "Alle borden en uitleg";
+"paywall.cancel.own" = "Geen abonnement, dus niets op te zeggen. Je betaalt één keer via Apple.";
 "paywall.free" = "Gratis blijft: 15 vragen en 1 proefexamen per dag, alle borden.";
 "paywall.headline" = "Tot je examen – één keer betalen";
 "paywall.sub" = "Geen abonnement. Tot je slaagt, ook als je datum verschuift.";

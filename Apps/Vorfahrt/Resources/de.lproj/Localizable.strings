@@ -46,6 +46,7 @@
 "paywall.b.legs" = "Fragen am Tag";
 "paywall.b.photos" = "Schild-Fotos";
 "paywall.b.signs" = "Alle Schilder und Erklärungen";
+"paywall.cancel.own" = "Kein Abo, also nichts zu kündigen. Du zahlst einmal über Apple.";
 "paywall.free" = "Gratis bleibt: 15 Fragen und 1 Übungsprüfung am Tag, alle Schilder.";
 "paywall.headline" = "Bis zur Prüfung – einmal zahlen";
 "paywall.sub" = "Kein Abo. Gilt, bis du bestanden hast – auch wenn sich dein Termin verschiebt.";

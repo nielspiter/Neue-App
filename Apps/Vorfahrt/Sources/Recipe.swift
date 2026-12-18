@@ -53,7 +53,9 @@ enum AppRecipe {
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/vorfahrt/privacy.html")!,
             terms: LegalLinks.appleStandardTerms,
             support: URL(string: "https://nielspiter.github.io/Neue-App/vorfahrt/support.html")
-        )
+        ),
+        // Die ruhige Bezahlseite des Kerns nennt sonst „Kündigen … während der Gratis-Tage“ – bei einem Einmalkauf falsch.
+        texts: ["paywall.calm.cancel": T("paywall.cancel.own")]
     )
 
     static var paywall: PaywallContent { PaywallContent(

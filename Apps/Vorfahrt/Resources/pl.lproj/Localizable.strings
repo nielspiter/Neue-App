@@ -46,6 +46,7 @@
 "paywall.b.legs" = "Pytania dziennie";
 "paywall.b.photos" = "Zdjęcia znaków";
 "paywall.b.signs" = "Wszystkie znaki i wyjaśnienia";
+"paywall.cancel.own" = "Bez subskrypcji, więc nie ma czego anulować. Płacisz raz przez Apple.";
 "paywall.free" = "Za darmo: 15 pytań i 1 egzamin próbny dziennie, wszystkie znaki.";
 "paywall.headline" = "Do egzaminu – płacisz raz";
 "paywall.sub" = "Bez subskrypcji. Do zdania, nawet jeśli termin się zmieni.";

@@ -46,6 +46,7 @@
 "paywall.b.legs" = "Perguntas por dia";
 "paywall.b.photos" = "Fotos de sinais";
 "paywall.b.signs" = "Todos os sinais e explicações";
+"paywall.cancel.own" = "Sem assinatura, por isso não há nada para cancelar. Pagas uma única vez através da Apple.";
 "paywall.free" = "Continua grátis: 15 perguntas e 1 exame de treino por dia, todos os sinais.";
 "paywall.headline" = "Até ao exame – pagas uma vez";
 "paywall.sub" = "Sem assinatura. Até passares, mesmo que a data mude.";

@@ -46,6 +46,7 @@
 "paywall.b.legs" = "Preguntas al día";
 "paywall.b.photos" = "Fotos de señales";
 "paywall.b.signs" = "Todas las señales y explicaciones";
+"paywall.cancel.own" = "Sin suscripción, así que no hay nada que cancelar. Pagas una sola vez a través de Apple.";
 "paywall.free" = "Sigue gratis: 15 preguntas y 1 examen de prueba al día, todas las señales.";
 "paywall.headline" = "Hasta el examen: un solo pago";
 "paywall.sub" = "Sin suscripción. Hasta que apruebes, aunque cambie tu fecha.";

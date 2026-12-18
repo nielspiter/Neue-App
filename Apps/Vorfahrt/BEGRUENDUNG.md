@@ -85,6 +85,7 @@ Hinweis „Foto wird nicht gespeichert“, Zustimmung vor dem ersten Foto. Keine
 **Warum so:** Kern-`PaywallView`, eine Stufe, kein Abo, kein Countdown; Satz „Terminverschiebung oder Nichtbestehen kostet nichts extra, Kauf wiederherstellbar“ (Astra-Idee).
 **Alternativen:** Bezahlseite erst nach der ersten Übungsprüfung (mehr Vertrauen, später Umsatz) · Zwei Stufen „Bis zur Prüfung“ / „Ein Jahr“.
 **Vorbereitet:** Kern-Varianten der Bezahlseite (`LayoutVariants`).
+**Hinweis zum Foto:** Der Preis 19,99 € auf dem Bildschirmfoto ist der feste Beispielpreis des Kerns (Simulator ohne Apple-Preise, „Beispielpreise“ steht klein darunter). In der echten App steht der Preis aus App Store Connect (geplant 9,99 €, wie unter „Ich“). Den Satz „Kündigen geht jederzeit … Gratis-Tage“ (nur für Abos richtig) ersetzt die App seit 18.12. durch „Kein Abo, also nichts zu kündigen. Du zahlst einmal über Apple.“ Dieses Foto ist deshalb nicht für den App Store gedacht.
 
 ---
 

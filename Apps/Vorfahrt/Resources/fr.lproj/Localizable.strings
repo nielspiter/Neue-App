@@ -46,6 +46,7 @@
 "paywall.b.legs" = "Questions par jour";
 "paywall.b.photos" = "Photos de panneaux";
 "paywall.b.signs" = "Tous les panneaux et explications";
+"paywall.cancel.own" = "Pas d’abonnement, donc rien à résilier. Tu paies une seule fois via Apple.";
 "paywall.free" = "Reste gratuit : 15 questions et 1 examen blanc par jour, tous les panneaux.";
 "paywall.headline" = "Jusqu’à l’examen – un seul paiement";
 "paywall.sub" = "Sans abonnement. Jusqu’à la réussite – même si ta date change.";

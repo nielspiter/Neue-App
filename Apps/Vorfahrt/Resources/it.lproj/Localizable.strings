@@ -46,6 +46,7 @@
 "paywall.b.legs" = "Domande al giorno";
 "paywall.b.photos" = "Foto di cartelli";
 "paywall.b.signs" = "Tutti i cartelli e le spiegazioni";
+"paywall.cancel.own" = "Nessun abbonamento, quindi niente da disdire. Paghi una sola volta tramite Apple.";
 "paywall.free" = "Resta gratis: 15 domande e 1 esame di prova al giorno, tutti i cartelli.";
 "paywall.headline" = "Fino all’esame – paghi una volta";
 "paywall.sub" = "Nessun abbonamento. Fino a quando passi, anche se la data cambia.";

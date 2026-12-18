@@ -46,6 +46,7 @@
 "paywall.b.legs" = "Questions per day";
 "paywall.b.photos" = "Sign photos";
 "paywall.b.signs" = "All signs and explanations";
+"paywall.cancel.own" = "No subscription, so nothing to cancel. You pay once through Apple.";
 "paywall.free" = "Stays free: 15 questions and 1 practice exam a day, all signs.";
 "paywall.headline" = "Until your exam – pay once";
 "paywall.sub" = "No subscription. Lasts until you pass – even if your exam date moves.";
