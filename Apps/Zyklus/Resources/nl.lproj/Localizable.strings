@@ -137,7 +137,6 @@
 "cal.edit" = "Menstruatiedagen bewerken";
 "cal.edit.hint" = "Tik op de dagen van je menstruatie en daarna op Bewaar. Je kunt ook eerdere maanden aanvullen.";
 "cal.day.empty" = "Geen invoer op deze dag.";
-"cal.day.add" = "Invoeren voor deze dag";
 "legend.period" = "Menstruatie";
 "legend.forecast" = "Menstruatie (voorspeld)";
 "legend.fertile" = "Vruchtbare dagen (geschat)";
@@ -232,6 +231,12 @@
 "today.ribbon.next" = "ca. %@";
 "today.entries" = "Laatste invoer";
 "today.entries.none" = "Vandaag · nog niets ingevuld";
+"today.entries.more" = "+%d meer";
+"today.entries.one" = "1 invoer";
+"today.entries.count" = "%d invoeren";
+"cal.add.new" = "Invoeren · %@";
+"cal.add.edit" = "Bewerken · %@";
+"cal.add.editToday" = "Vandaag bewerken";
 "legend.fertile.plain" = "Vruchtbare dagen";
 "legend.ovulation.plain" = "Eisprong";
 "cal.upcoming" = "Wat komt · geschat";
@@ -257,7 +262,6 @@
 "entry.state.yes" = "ingevuld";
 "cal.day.estimate" = "Geschat";
 "cal.day.no" = "Nee bij";
-"cal.day.edit" = "Invoer bewerken";
 "hist.tally.title" = "Klachten rond je menstruatie";
 "hist.tally.open" = "uitgeklapt";
 "hist.tally.closed" = "ingeklapt";

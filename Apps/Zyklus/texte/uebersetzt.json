@@ -135,7 +135,6 @@
   "cal.edit": "Modifier les jours de règles",
   "cal.edit.hint": "Touche les jours de tes règles, puis Enregistrer. Tu peux aussi compléter les mois précédents.",
   "cal.day.empty": "Aucune saisie ce jour-là.",
-  "cal.day.add": "Noter pour ce jour",
   "legend.period": "Règles",
   "legend.forecast": "Règles (prévues)",
   "legend.fertile": "Jours fertiles (estimés)",
@@ -252,7 +251,6 @@
   "entry.state.yes": "noté",
   "cal.day.estimate": "Estimé",
   "cal.day.no": "Non pour",
-  "cal.day.edit": "Modifier la saisie",
   "hist.tally.title": "Symptômes autour des règles",
   "hist.tally.open": "déplié",
   "hist.tally.closed": "replié",
@@ -339,7 +337,13 @@
   "paywall.charge": "Rien à payer avant le premier prélèvement.",
   "paywall.badge": "Plus de %d %% d’économie",
   "legend.possible": "début possible",
-  "arc.today": "aujourd’hui"
+  "arc.today": "aujourd’hui",
+  "today.entries.more": "+%d autres",
+  "today.entries.one": "1 saisie",
+  "today.entries.count": "%d saisies",
+  "cal.add.new": "Noter · %@",
+  "cal.add.edit": "Modifier · %@",
+  "cal.add.editToday": "Modifier aujourd’hui"
  },
  "es": {
   "tab.today": "Hoy",
@@ -477,7 +481,6 @@
   "cal.edit": "Editar días de regla",
   "cal.edit.hint": "Toca los días de tu regla y luego Guardar. También puedes añadir meses anteriores.",
   "cal.day.empty": "No hay registros este día.",
-  "cal.day.add": "Registrar para este día",
   "legend.period": "Regla",
   "legend.forecast": "Regla (prevista)",
   "legend.fertile": "Días fértiles (estimados)",
@@ -594,7 +597,6 @@
   "entry.state.yes": "registrado",
   "cal.day.estimate": "Estimado",
   "cal.day.no": "No en",
-  "cal.day.edit": "Editar registro",
   "hist.tally.title": "Síntomas en torno a la regla",
   "hist.tally.open": "desplegado",
   "hist.tally.closed": "plegado",
@@ -681,7 +683,13 @@
   "paywall.charge": "No pagas nada hasta el primer cobro.",
   "paywall.badge": "Ahorra más del %d %%",
   "legend.possible": "inicio posible",
-  "arc.today": "hoy"
+  "arc.today": "hoy",
+  "today.entries.more": "+%d más",
+  "today.entries.one": "1 registro",
+  "today.entries.count": "%d registros",
+  "cal.add.new": "Registrar · %@",
+  "cal.add.edit": "Editar · %@",
+  "cal.add.editToday": "Editar hoy"
  },
  "it": {
   "tab.today": "Oggi",
@@ -819,7 +827,6 @@
   "cal.edit": "Modifica giorni di mestruazioni",
   "cal.edit.hint": "Tocca i giorni delle tue mestruazioni, poi Salva. Puoi anche aggiungere mesi precedenti.",
   "cal.day.empty": "Nessuna registrazione in questo giorno.",
-  "cal.day.add": "Registra per questo giorno",
   "legend.period": "Mestruazioni",
   "legend.forecast": "Mestruazioni (previste)",
   "legend.fertile": "Giorni fertili (stimati)",
@@ -936,7 +943,6 @@
   "entry.state.yes": "registrato",
   "cal.day.estimate": "Stimato",
   "cal.day.no": "No per",
-  "cal.day.edit": "Modifica registrazione",
   "hist.tally.title": "Sintomi intorno alle mestruazioni",
   "hist.tally.open": "aperto",
   "hist.tally.closed": "chiuso",
@@ -1023,7 +1029,13 @@
   "paywall.charge": "Non paghi nulla fino al primo addebito.",
   "paywall.badge": "Risparmi oltre il %d%%",
   "legend.possible": "inizio possibile",
-  "arc.today": "oggi"
+  "arc.today": "oggi",
+  "today.entries.more": "+%d altre",
+  "today.entries.one": "1 voce",
+  "today.entries.count": "%d voci",
+  "cal.add.new": "Registra · %@",
+  "cal.add.edit": "Modifica · %@",
+  "cal.add.editToday": "Modifica oggi"
  },
  "pt": {
   "tab.today": "Hoje",
@@ -1161,7 +1173,6 @@
   "cal.edit": "Editar dias de menstruação",
   "cal.edit.hint": "Toca nos dias da tua menstruação e depois em Guardar. Também podes acrescentar meses anteriores.",
   "cal.day.empty": "Sem registos neste dia.",
-  "cal.day.add": "Registar para este dia",
   "legend.period": "Menstruação",
   "legend.forecast": "Menstruação (prevista)",
   "legend.fertile": "Dias férteis (estimados)",
@@ -1278,7 +1289,6 @@
   "entry.state.yes": "registado",
   "cal.day.estimate": "Estimado",
   "cal.day.no": "Não em",
-  "cal.day.edit": "Editar registo",
   "hist.tally.title": "Sintomas à volta da menstruação",
   "hist.tally.open": "aberto",
   "hist.tally.closed": "fechado",
@@ -1365,7 +1375,13 @@
   "paywall.charge": "Não pagas nada até à primeira cobrança.",
   "paywall.badge": "Poupa mais de %d%%",
   "legend.possible": "início possível",
-  "arc.today": "hoje"
+  "arc.today": "hoje",
+  "today.entries.more": "+%d mais",
+  "today.entries.one": "1 registo",
+  "today.entries.count": "%d registos",
+  "cal.add.new": "Registar · %@",
+  "cal.add.edit": "Editar · %@",
+  "cal.add.editToday": "Editar hoje"
  },
  "nl": {
   "tab.today": "Vandaag",
@@ -1503,7 +1519,6 @@
   "cal.edit": "Menstruatiedagen bewerken",
   "cal.edit.hint": "Tik op de dagen van je menstruatie en daarna op Bewaar. Je kunt ook eerdere maanden aanvullen.",
   "cal.day.empty": "Geen invoer op deze dag.",
-  "cal.day.add": "Invoeren voor deze dag",
   "legend.period": "Menstruatie",
   "legend.forecast": "Menstruatie (voorspeld)",
   "legend.fertile": "Vruchtbare dagen (geschat)",
@@ -1620,7 +1635,6 @@
   "entry.state.yes": "ingevuld",
   "cal.day.estimate": "Geschat",
   "cal.day.no": "Nee bij",
-  "cal.day.edit": "Invoer bewerken",
   "hist.tally.title": "Klachten rond je menstruatie",
   "hist.tally.open": "uitgeklapt",
   "hist.tally.closed": "ingeklapt",
@@ -1707,7 +1721,13 @@
   "paywall.charge": "Tot de eerste afschrijving betaal je niets.",
   "paywall.badge": "Meer dan %d%% voordeliger",
   "legend.possible": "mogelijk begin",
-  "arc.today": "vandaag"
+  "arc.today": "vandaag",
+  "today.entries.more": "+%d meer",
+  "today.entries.one": "1 invoer",
+  "today.entries.count": "%d invoeren",
+  "cal.add.new": "Invoeren · %@",
+  "cal.add.edit": "Bewerken · %@",
+  "cal.add.editToday": "Vandaag bewerken"
  },
  "pl": {
   "tab.today": "Dziś",
@@ -1845,7 +1865,6 @@
   "cal.edit": "Edytuj dni okresu",
   "cal.edit.hint": "Stuknij dni swojego okresu, a potem Zapisz. Możesz też uzupełnić wcześniejsze miesiące.",
   "cal.day.empty": "Brak wpisów w tym dniu.",
-  "cal.day.add": "Zapisz dla tego dnia",
   "legend.period": "Okres",
   "legend.forecast": "Okres (prognoza)",
   "legend.fertile": "Dni płodne (szacowane)",
@@ -1962,7 +1981,6 @@
   "entry.state.yes": "zapisano",
   "cal.day.estimate": "Szacunkowo",
   "cal.day.no": "Nie dla",
-  "cal.day.edit": "Edytuj wpis",
   "hist.tally.title": "Dolegliwości wokół okresu",
   "hist.tally.open": "rozwinięte",
   "hist.tally.closed": "zwinięte",
@@ -2049,6 +2067,12 @@
   "paywall.charge": "Do pierwszego obciążenia nic nie płacisz.",
   "paywall.badge": "Taniej o ponad %d%%",
   "legend.possible": "możliwy początek",
-  "arc.today": "dziś"
+  "arc.today": "dziś",
+  "today.entries.more": "+%d więcej",
+  "today.entries.one": "1 wpis",
+  "today.entries.count": "Wpisy: %d",
+  "cal.add.new": "Zapisz · %@",
+  "cal.add.edit": "Edytuj · %@",
+  "cal.add.editToday": "Edytuj dziś"
  }
 }

@@ -137,7 +137,6 @@
 "cal.edit" = "Edytuj dni okresu";
 "cal.edit.hint" = "Stuknij dni swojego okresu, a potem Zapisz. Możesz też uzupełnić wcześniejsze miesiące.";
 "cal.day.empty" = "Brak wpisów w tym dniu.";
-"cal.day.add" = "Zapisz dla tego dnia";
 "legend.period" = "Okres";
 "legend.forecast" = "Okres (prognoza)";
 "legend.fertile" = "Dni płodne (szacowane)";
@@ -232,6 +231,12 @@
 "today.ribbon.next" = "ok. %@";
 "today.entries" = "Ostatnie wpisy";
 "today.entries.none" = "Dziś · jeszcze nic nie zapisano";
+"today.entries.more" = "+%d więcej";
+"today.entries.one" = "1 wpis";
+"today.entries.count" = "Wpisy: %d";
+"cal.add.new" = "Zapisz · %@";
+"cal.add.edit" = "Edytuj · %@";
+"cal.add.editToday" = "Edytuj dziś";
 "legend.fertile.plain" = "Dni płodne";
 "legend.ovulation.plain" = "Owulacja";
 "cal.upcoming" = "Co nadchodzi · szacunkowo";
@@ -257,7 +262,6 @@
 "entry.state.yes" = "zapisano";
 "cal.day.estimate" = "Szacunkowo";
 "cal.day.no" = "Nie dla";
-"cal.day.edit" = "Edytuj wpis";
 "hist.tally.title" = "Dolegliwości wokół okresu";
 "hist.tally.open" = "rozwinięte";
 "hist.tally.closed" = "zwinięte";

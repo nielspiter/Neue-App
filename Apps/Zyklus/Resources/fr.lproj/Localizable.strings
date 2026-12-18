@@ -137,7 +137,6 @@
 "cal.edit" = "Modifier les jours de règles";
 "cal.edit.hint" = "Touche les jours de tes règles, puis Enregistrer. Tu peux aussi compléter les mois précédents.";
 "cal.day.empty" = "Aucune saisie ce jour-là.";
-"cal.day.add" = "Noter pour ce jour";
 "legend.period" = "Règles";
 "legend.forecast" = "Règles (prévues)";
 "legend.fertile" = "Jours fertiles (estimés)";
@@ -232,6 +231,12 @@
 "today.ribbon.next" = "vers le %@";
 "today.entries" = "Dernières saisies";
 "today.entries.none" = "Aujourd’hui · rien de noté";
+"today.entries.more" = "+%d autres";
+"today.entries.one" = "1 saisie";
+"today.entries.count" = "%d saisies";
+"cal.add.new" = "Noter · %@";
+"cal.add.edit" = "Modifier · %@";
+"cal.add.editToday" = "Modifier aujourd’hui";
 "legend.fertile.plain" = "Jours fertiles";
 "legend.ovulation.plain" = "Ovulation";
 "cal.upcoming" = "À venir · estimé";
@@ -257,7 +262,6 @@
 "entry.state.yes" = "noté";
 "cal.day.estimate" = "Estimé";
 "cal.day.no" = "Non pour";
-"cal.day.edit" = "Modifier la saisie";
 "hist.tally.title" = "Symptômes autour des règles";
 "hist.tally.open" = "déplié";
 "hist.tally.closed" = "replié";

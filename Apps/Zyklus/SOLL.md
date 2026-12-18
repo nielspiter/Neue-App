@@ -71,8 +71,9 @@ Trustpilot DE nennt Abbuchungen über 39,99 €. Umfeld Clue Plus 9 €/Jahr. Ge
 **Monat 6,99 €**, 7 Tage Test, kein Wochenabo. Nachprüfen, sobald die Video-Auswertung die Bezahlseite zeigt.
 
 ## 11. Aufbau-Variante (Abstand ≥ 7 von 15 zu jeder vergebenen Zeile in `docs/VARIANTEN.md` cznay1 und Pulsbuch)
-floating · counter · tiles · mittig · planThenMain · calm · calm · none · cards · outlined · capsule, solid · tinted · default, semibold.
-Knappste: Stilfaden (7). Geprüft mit Skript (Abstand je Zeile), Meldung zum Eintragen an die Steuerung.
+classic · counter · tiles · mittig · planThenMain · calm · calm · none · cards · filled · capsule, solid · grouped · default, semibold
+(Stand 19.12., Blindtest v10: Menüleiste `classic` ohne Mittelknopf statt `quiet`, das GainPlate glich; gültig: Sources/Recipe.swift).
+Knappste: Menüwahl, Rasenrat, Hausakte (je 7). Geprüft mit Skript (Abstand je Zeile), Meldung zum Eintragen an die Steuerung.
 
 ## 12. Heikle Punkte (Frage an den Inhaber auf der Projektseite; bis zur Antwort gilt die Empfehlung)
 - Fruchtbare Tage anzeigen: Empfehlung **ja**, immer „geschätzt“ und „nicht zur Verhütung“ (wie Flo und Clue). Hinter einem

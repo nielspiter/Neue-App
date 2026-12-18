@@ -137,7 +137,6 @@
 "cal.edit" = "Periodentage bearbeiten";
 "cal.edit.hint" = "Tippe auf die Tage deiner Periode und dann auf Speichern. Du kannst auch frühere Monate nachtragen.";
 "cal.day.empty" = "Keine Einträge an diesem Tag.";
-"cal.day.add" = "Für diesen Tag eintragen";
 "legend.period" = "Periode";
 "legend.forecast" = "Periode (vorausberechnet)";
 "legend.fertile" = "Fruchtbare Tage (geschätzt)";
@@ -232,6 +231,12 @@
 "today.ribbon.next" = "ca. %@";
 "today.entries" = "Letzte Einträge";
 "today.entries.none" = "Heute · noch nichts eingetragen";
+"today.entries.more" = "+%d weitere";
+"today.entries.one" = "1 Angabe";
+"today.entries.count" = "%d Angaben";
+"cal.add.new" = "Eintragen · %@";
+"cal.add.edit" = "Bearbeiten · %@";
+"cal.add.editToday" = "Heute bearbeiten";
 "legend.fertile.plain" = "Fruchtbare Tage";
 "legend.ovulation.plain" = "Eisprung";
 "cal.upcoming" = "Was kommt · geschätzt";
@@ -257,7 +262,6 @@
 "entry.state.yes" = "eingetragen";
 "cal.day.estimate" = "Geschätzt";
 "cal.day.no" = "Nein bei";
-"cal.day.edit" = "Eintrag bearbeiten";
 "hist.tally.title" = "Beschwerden rund um die Periode";
 "hist.tally.open" = "aufgeklappt";
 "hist.tally.closed" = "zugeklappt";

@@ -10,12 +10,15 @@ enum AppRecipe {
     /// Stil „Calendula hell“ (Entwürfe v3, entwuerfe/v3/stil.json; Projektstandard Design 14.12.2026): kühles Hellgrau,
     /// weiße Karten mit Radius 20 und sehr leichtem Schatten, Systemschrift, Hauptknopf in Pillenform. Ringelblumen-Orange
     /// ist die einzige Handlungsfarbe (Blindtest v9, 18.12.; vorher Koralle): Der Kern bekommt das Handlungs-Orange als
-    /// Akzent, damit Weiter, „+“ und Bezahl-Knopf orange statt schwarz sind.
-    /// Menüleiste `quiet` (Blindtest v9): ruhige Leiste über die ganze Breite, Eintragen als flache Taste in der Mitte,
-    /// kein getrennter runder Extraknopf mehr (die schwebende Pille mit rundem Knopf glich Leichtraum). `quiet` nutzt
-    /// sonst nur GainPlate (Code) und Mitklage (VARIANTEN.md); Abstand zu beiden je 7 Einstellungen.
-    /// Aufbau-Variante (SOLL.md Nr. 11): quiet · counter · tiles · mittig · planThenMain · calm · calm · none · cards ·
-    /// filled · capsule, solid · grouped · default, semibold.
+    /// Akzent, damit Weiter und Bezahl-Knopf orange statt schwarz sind.
+    /// Menüleiste `classic` ohne Mittelknopf (Blindtest v10, 18./19.12.): Die Leiste `quiet` zeigt im Kern immer eine
+    /// eckige Taste in der Mitte (Form und Größe fest, nur das Zeichen wählbar) und glich damit GainPlate fast deckungsgleich.
+    /// `classic` erlaubt, den Knopf auf allen Reitern auszublenden (`hidesScanButtonOn` in RootView): eine ruhige Leiste
+    /// mit vier beschrifteten Reitern und Strich über dem aktiven. Eintragen geht über den Knopf „Eintragen“ auf Heute und
+    /// im Kalender (je ein Tipp). Vorher: schwebende Pille (glich Leichtraum), dann `quiet` (glich GainPlate).
+    /// Aufbau-Variante (SOLL.md Nr. 11): classic · counter · tiles · mittig · planThenMain · calm · calm · none · cards ·
+    /// filled · capsule, solid · grouped · default, semibold. Abstand zu jeder Zeile in VARIANTEN.md mindestens 7 von 15
+    /// (knappste: Menüwahl, Rasenrat, Hausakte je 7).
     static let theme: Theme = {
         var theme = Theme(
             accent: Palette.action,
@@ -30,7 +33,7 @@ enum AppRecipe {
             backdrop: .grouped,
             headingWeight: .semibold,
             layout: LayoutVariants(
-                shell: .quiet,
+                shell: .classic,
                 onboardingProgress: .counter,
                 onboardingOptions: .tiles,
                 onboardingCentered: true,
@@ -102,8 +105,10 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "chart.bar", text: T("paywall.b.patterns"), premiumValue: "✓"),
             PaywallBenefit(systemImage: "doc.richtext", text: T("paywall.b.reportAll"), premiumValue: "✓")
         ],
-        // Blüte (Calendula = Ringelblume) statt Kalender-Symbol (Blindtest 15.12.).
-        symbol: "chart.bar.doc.horizontal",
+        // Blüte (Calendula = Ringelblume) statt Dokument-Symbol (Blindtest v10). Der Kern nimmt hier nur ein SF-Symbol,
+        // kein Bild aus den Assets: `camera.macro` ist die Blüte der SF Symbols. Die eigene Ringelblume (CalendulaMark)
+        // auf der Bezahlseite braucht eine Kern-Änderung (offen, BEGRUENDUNG.md).
+        symbol: "camera.macro",
         freeNote: T("paywall.free")
     )
 
@@ -165,7 +170,7 @@ enum AppRecipe {
 /// - Tinte auf Grund 17,6:1 (dunkel 17,9:1); Nebentext auf Karte 4,8:1, auf Grund 4,5:1 (dunkel 6,2:1 bzw. 6,8:1).
 /// - Fläche `marigold` hell #E8731C: auf Weiß 3,0:1, auf Grund 2,8:1 – nur Fläche und Strich (Periode, Bogen, Schalter,
 ///   Streifen), nie Text; dunkel #F07F2A auf Karte #16171C 6,6:1.
-/// - Knopf `action` hell #B4520E mit weißer Schrift 5,1:1; dunkel #F28A2E mit dunkler Schrift #0B0B0F 7,9:1.
+/// - Knopf `action` hell #B4520E mit weißer Schrift 5,1:1; dunkel #DE6E2C mit dunkler Schrift #0B0B0F 6,0:1.
 /// - Text `marigoldText` hell #A34A0B: auf Weiß 5,9:1, auf Grund 5,5:1, auf Tönung #FDF0E4 5,3:1; dunkel #F59A4A: auf Karte
 ///   8,2:1, auf Grund 9,0:1, auf Tönung #3A2614 6,6:1.
 /// Drei Farben: Ringelblumen-Orange, Himmelblau (fruchtbar, Eisprung), neutral. Kein zweites Rot.
@@ -193,15 +198,19 @@ enum Palette {
     static let mute = dyn(0x6B7280, 0x9298A3)
     /// Feine Linien und Ränder.
     static let line = dyn(0xECEDF0, 0x26272E)
-    /// Leere Spur im Zyklus-Band.
-    static let track = dyn(0xE6E7EB, 0x2C2D34)
+    /// Leere Spur im Zyklus-Band. Dunkel #3A3C45 statt #2C2D34 (Blindtest v10: Spur auf der fast schwarzen Karte kaum zu
+    /// sehen; jetzt 1,6:1 zur Karte statt 1,3:1, bleibt ruhiger als Periode und fruchtbar).
+    static let track = dyn(0xE6E7EB, 0x3A3C45)
     /// Ringelblumen-Orange als Fläche und Strich: Periode, Bogen, Streifen, Punkte, Schalter (nie Text, siehe oben).
     static let marigold = dyn(0xE8731C, 0xF07F2A)
     /// Dunkles Orange für Text und Links (mindestens 4,5:1 auf Weiß, Grund und Tönung, siehe oben).
     static let marigoldText = dyn(0xA34A0B, 0xF59A4A)
-    /// Handlungs-Orange: einzige Farbe für Hauptknöpfe, „+“, gewählte Felder (hell tiefer als `marigold`, damit weiße
-    /// Knopfschrift 5,1:1 erreicht; dunkel heller Ton mit dunkler Schrift 7,9:1).
-    static let action = dyn(0xB4520E, 0xF28A2E)
+    /// Handlungs-Orange: einzige Farbe für Hauptknöpfe und Schalter (hell tiefer als `marigold`, damit weiße Knopfschrift
+    /// 5,1:1 erreicht). Dunkel #DE6E2C statt #F28A2E (Blindtest v10: hell Braun-Orange, dunkel leuchtendes Orange wirkten
+    /// wie zwei Markenfarben): gleicher Farbton wie hell (22° statt 28°), weniger grell, dunkle Schrift 6,0:1. Bewusst nicht
+    /// noch tiefer: Der Kern hellt Akzente unter Leuchtdichte 0,26 im Dunkeln auf (#DE6E2C liegt bei 0,27), und weiße
+    /// Schrift bräuchte unter 0,18.
+    static let action = dyn(0xB4520E, 0xDE6E2C)
     /// Schrift auf `action`.
     static let onAction = dyn(0xFFFFFF, 0x0B0B0F)
     /// Helle Orange-Tönung: gewählter Kalendertag (hell und dunkel blass, Schrift `marigoldText`).
@@ -222,8 +231,11 @@ enum Palette {
     static let onFertile = dyn(0xFFFFFF, 0x0B0B0F)
     /// Sehr leichter Schatten der Karten (nur hell; dunkel zeichnet `cardEdge` die Kante).
     static let shadow = dyn(0x000000, 0x000000, alpha: 0.05, darkAlpha: 0)
-    /// Feine Kante der Karten (nur dunkel).
-    static let cardEdge = dyn(0x1F2026, 0x1F2026, alpha: 0, darkAlpha: 1)
+    /// Feine Kante der Karten (nur dunkel; Blindtest v10: #1F2026 war fast unsichtbar).
+    static let cardEdge = dyn(0x2A2B33, 0x2A2B33, alpha: 0, darkAlpha: 1)
+    /// Dunkle Mitte der Ringelblume (Markenzeichen, nur Fläche): hell Tiefbraun, dunkel etwas heller, damit sie sich von
+    /// der fast schwarzen Karte und den orangen Blättern abhebt.
+    static let bloomCore = dyn(0x7A3608, 0x8E4410)
 }
 
 /// Schrift-Rangordnung „Calendula hell“. Eigene Bildsprache (Blindtest v7, Maßnahme 1): Titel, Kalender-Ziffern und große

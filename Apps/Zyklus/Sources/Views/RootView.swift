@@ -2,10 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Menü wie im Leitbild, eigene Namen: Heute · Kalender · Verlauf · Ich. Ruhige Leiste über die ganze Breite (Kern-`quiet`,
-/// Blindtest v9): zwei Reiter links, zwei rechts, Eintragen („+“) als flache orange Taste in der Mitte, auf jedem
-/// Reiter erreichbar. Vorher schwebende Pille mit rundem Extraknopf rechts (`floating`), gleich wie bei Leichtraum.
-/// `scanTitle` und `labelsAllTabs` wirken nur bei anderen Leisten und bleiben für einen Wechsel zurück stehen.
+/// Menü wie im Leitbild, eigene Namen: Heute · Kalender · Verlauf · Ich. Klassische Leiste über die ganze Breite (Kern
+/// `classic`, Blindtest v10) ohne Eintragen-Knopf: Er ist auf allen vier Reitern ausgeblendet (`hidesScanButtonOn`).
+/// Eintragen geht über den Knopf „Eintragen“ auf Heute und im Kalender (ein Tipp). Vorher: schwebende Pille mit rundem
+/// Knopf (glich Leichtraum), dann `quiet` mit eckigem orangem „+“ in der Mitte (glich GainPlate).
+/// `scanLabel`, `scanTitle` und `labelsAllTabs` wirken hier nicht und bleiben für einen Wechsel zurück stehen.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -13,6 +14,8 @@ struct RootView: View {
     @State private var tab = "today"
     @State private var entryDay: Date?
     @State private var draft = EntryDraft()
+    /// Alle Reiter: Der Knopf der Leiste fehlt überall (Eintragen nur auf Heute und im Kalender).
+    private static let allTabs: Set<String> = ["today", "calendar", "history", "me"]
 
     var body: some View {
         TabShell(
@@ -33,6 +36,7 @@ struct RootView: View {
             selection: $tab,
             scanLabel: T("entry.add"),
             scanTitle: T("tab.add"),
+            hidesScanButtonOn: Self.allTabs,
             labelsAllTabs: true,
             onScan: { entryDay = .now }
         )

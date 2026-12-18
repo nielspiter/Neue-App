@@ -15,6 +15,9 @@ struct RulerModel: Equatable, Sendable {
     var ovulation: Int?
     /// Erwartete nächste Periode (gestreift).
     var next: ClosedRange<Int>?
+    /// Möglicher Beginn vor dem erwarteten Tag (Punktlinie): dieselben Tage wie `NextPeriod.possibleEarly` im Kalender,
+    /// damit Raster und Zeitleiste übereinstimmen (Blindtest v10).
+    var possible: ClosedRange<Int>?
     /// Erster Tag des Zyklus.
     var start: Date
     /// Erwarteter Beginn der nächsten Periode (nur im laufenden Zyklus).
@@ -37,6 +40,11 @@ struct RulerModel: Equatable, Sendable {
                                start: last.start, nextStart: f.nextStart, isCompleted: false)
         if let nextIndex, nextIndex >= 1, nextIndex <= days {
             model.next = nextIndex...min(days, nextIndex + max(0, f.periodLength - 1))
+            if let w = NextPeriod.window(f) {
+                let lo = max(CycleMath.days(from: last.start, to: w.lowerBound) + 1, f.cycleDay ?? 1, 1)
+                let hi = min(nextIndex - 1, days)
+                if lo <= hi { model.possible = lo...hi }
+            }
         }
         if showFertile, let o = f.ovulation {
             let idx = CycleMath.days(from: last.start, to: o) + 1
@@ -190,8 +198,8 @@ extension CycleMath {
 
 /// Erwartete nächste Periode aus genau einer Quelle (`Forecast.nextStart` und `Forecast.periodLength`), damit Heute,
 /// Bogen, Kalender, Zeitleiste und „Was kommt“ dieselben Tage nennen (Blindtest v6: 23./24. Dez. und 5/6 Tage liefen
-/// auseinander). Die Spanne `startWindow` ist nur die Unsicherheit des Beginns: als Text genannt, im Kalender die Tage davor
-/// blass gestreift (`possibleEarly`).
+/// auseinander). Die Spanne `startWindow` ist nur die Unsicherheit des Beginns: als Text genannt, im Kalender und in der
+/// Zeitleiste die Tage davor als Punktlinie (`possibleEarly`, `RulerModel.possible`).
 enum NextPeriod {
     /// Erwartete Periodentage: Beginn bis Beginn + Dauer − 1 (bei Ø 5 Tagen genau 5 Tage).
     static func days(_ f: Forecast) -> ClosedRange<Date>? {
@@ -211,7 +219,7 @@ enum NextPeriod {
     }
 
     /// Möglicher Beginn vor dem erwarteten Tag: die Tage der Spanne vor `nextStart`, ab heute (vergangene Tage ohne
-    /// Periode sind nicht mehr möglich). Der Kalender zeichnet sie blasser gestreift, damit die Spanne auf „Heute“
+    /// Periode sind nicht mehr möglich). Der Kalender zeichnet sie als Punktlinie, damit die Spanne auf „Heute“
     /// („Spanne 23.–25. Dez.“) auch im Kalender ab dem 23. sichtbar ist (Blindtest v9). Tage nach dem erwarteten Beginn
     /// liegen ohnehin in der erwarteten Periode.
     static func possibleEarly(_ f: Forecast, today: Date) -> Set<Date> {
@@ -274,15 +282,15 @@ struct ForecastText {
 
 /// Legende des Kalenders: nur die Arten, die im gezeigten Monat vorkommen, in fester Reihenfolge (Blindtest v7).
 /// `possible`: Tage, an denen die Periode schon beginnen kann (Spanne vor dem erwarteten Tag, Blindtest v9).
-/// `periodInRibbon`: Die Zeitleiste des gewählten Tages zeigt eine eingetragene Periode (gefüllt) – dann erklärt die
-/// Legende „Periode“ auch, wenn im Monat selbst keine liegt (Blindtest v9: volles Orange in der Zeitleiste ohne Legende).
+/// Die Zeitleiste der Tageskarte zählt nicht mit (Blindtest v10: „Periode (eingetragen)“ stand in der Legende, war im
+/// Monat aber nirgends zu sehen).
 enum CalendarLegend {
     static func kinds(period: Set<Date>, possible: Set<Date> = [], forecast: Set<Date>, fertile: Set<Date>,
-                      ovulation: Set<Date>, entries: Set<Date>, periodInRibbon: Bool = false,
+                      ovulation: Set<Date>, entries: Set<Date>,
                       inMonth: (Date) -> Bool) -> [LegendItem.Kind] {
         func occurs(_ days: Set<Date>) -> Bool { days.contains(where: inMonth) }
         var result: [LegendItem.Kind] = []
-        if occurs(period) || periodInRibbon { result.append(.period) }
+        if occurs(period) { result.append(.period) }
         if occurs(possible) { result.append(.possible) }
         if occurs(forecast) { result.append(.forecast) }
         // Eisprung liegt immer in den fruchtbaren Tagen; die Raute erklärt sich nur zusammen mit dem Band.
@@ -290,5 +298,42 @@ enum CalendarLegend {
         if occurs(ovulation) { result.append(.ovulation) }
         if occurs(entries) { result.append(.entry) }
         return result
+    }
+}
+
+/// Kurzfassung eines Tages für „Letzte Einträge“ auf Heute. Offen stehen nur Blutung, Stimmung und Körper & Schmerzen;
+/// Intimes und Persönliches (Ausfluss, Sex & Lust, Kinderwunsch-Tests, Pille, Schlaf, Verdauung, Temperatur, Notiz,
+/// ausdrückliche „nein“) nur als Anzahl („+2 weitere“), Einzelheiten im Kalender (Blindtest v10: „Ausfluss: wie Eiweiß ·
+/// viel Lust“ stand offen auf der Startseite).
+struct EntrySummary: Equatable, Sendable {
+    /// Offen gezeigte Stichworte in fester Reihenfolge.
+    var shown: [String]
+    /// Anzahl der nicht gezeigten Angaben.
+    var hidden: Int
+
+    /// Gruppen, deren Merkmale auf Heute offen stehen dürfen.
+    static let openGroups: Set<SymptomGroup> = [.mood, .body]
+
+    static func make(flow: Flow?, isPeriod: Bool, symptoms: Set<Symptom>, temperature: Double?, note: String,
+                     declined: Int = 0) -> EntrySummary {
+        var shown: [String] = []
+        if let flow { shown.append(flow.title) } else if isPeriod { shown.append(T("legend.period")) }
+        let ordered = Symptom.allCases.filter(symptoms.contains)
+        shown += ordered.filter { openGroups.contains($0.group) }.map(\.standaloneTitle)
+        var hidden = ordered.filter { !openGroups.contains($0.group) }.count + max(0, declined)
+        if temperature != nil { hidden += 1 }
+        if !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { hidden += 1 }
+        return EntrySummary(shown: shown, hidden: hidden)
+    }
+
+    /// „mittel · gereizt · +2 weitere“; nur Verborgenes: „1 Angabe“ bzw. „3 Angaben“.
+    var text: String {
+        guard !shown.isEmpty else {
+            if hidden == 0 { return "" }
+            return hidden == 1 ? T("today.entries.one") : T("today.entries.count", hidden)
+        }
+        var parts = shown
+        if hidden > 0 { parts.append(T("today.entries.more", hidden)) }
+        return parts.joined(separator: " · ")
     }
 }
