@@ -2,17 +2,17 @@
   "id": "uebersetzer",
   "name": "ManuLinea (Übersetzer für alte Handschrift)",
   "bereich_id": "apps",
-  "zustaendig": "Konto 2",
+  "zustaendig": "Konto 1",
   "leitbild": "iTranslate (Übersetzer-Führer US/DE); Nische-Abgleich Transkribus",
   "kurz": "Alte Handschrift (Kurrent, Sütterlin, Kirchenbuch-Latein, Feldpost) fotografieren und Zeile für Zeile lesen, in heutige Schreibweise bringen und übersetzen – Nische, die Apple Übersetzen nicht kann.",
-  "aktualisiert": "2026-12-15 04:15 Wien",
-  "von": "1 App-Programmierung › Übersetzer (Teil 4), Konto 2",
+  "aktualisiert": "2026-12-18 09:45 Wien",
+  "von": "1 App-Programmierung › Übersetzer (Konto 1)",
   "ampel": "gruen",
-  "fortschritt": 32,
-  "stand": "Name ManuLinea eingebaut (Anzeige, 8 Sprachen, Hilfeseiten, Store-Untertitel). Stil „UV-Licht“ (Weiß, UV-Orchidee) gebaut; Bau-Läufe 1 und 2 grün; Bildschirmfotos laufen. TestFlight scheiterte nur am fehlenden App-Eintrag bei Apple. Logo Runde 1: 5 Symbole, blinde Bewertung, vorläufiges App-Symbol eingesetzt; Astra bewertet. Astras inhaltliche Punkte eingebaut (Latein „Aufgelöst“, keine automatische Namens-Verschmelzung, ehrlicher Abo-Text, Paket 100 Seiten, Wörterbuch mit Fundstellen).",
-  "stand_datum": "2026-12-15",
-  "naechstes": "Bau-Lauf prüfen (Fehler beheben), Bildschirmfotos für Design-Blindtest, Astra-Logo-Ergebnis einarbeiten, TestFlight.",
-  "niels_muss": "App-Eintrag „ManuLinea“ bei Apple anlegen (Frage uebersetzer-appstore-eintrag), damit die Testversion hochgeladen werden kann.",
+  "fortschritt": 78,
+  "stand": "Bevorzugte Fassung fertig: ManuLinea mit Stil UV-Licht, 8 Sprachen, Bezahlseite ehrlich (300 Seiten/Monat), Blindtest-Befunde vom 18.12. eingebaut. BEGRUENDUNG.md je Bildschirm mit 2–3 Alternativen als Bild (35 Entwürfe neu im aktuellen Stil), STORE.md in 8 Sprachen. TestFlight neu gestartet – scheitert, solange der App-Eintrag bei Apple fehlt.",
+  "stand_datum": "2026-12-18",
+  "naechstes": "Bau-Lauf + Bildschirmfotos prüfen, TestFlight-Ergebnis prüfen, VORSTELLUNG.md.",
+  "niels_muss": "App-Eintrag „ManuLinea“ in App Store Connect anlegen (ca. 3 Min., Anleitung in FUER_NIELS_AM_ENDE.md, Abschnitt uebersetzer). Danach lädt der Chat die Testversion selbst hoch.",
   "aufgaben": [
     {
       "nr": 1,
@@ -58,9 +58,9 @@
       "nr": 5,
       "phase": "Leitbild",
       "titel": "YouTube-Videos zum Branchenführer suchen, Auftrag an den Video-Chat (Gemini) stellen",
-      "status": "läuft",
-      "datum": "2026-12-14",
-      "ergebnis": "Auftrag an Video-Chat gestellt",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Ersetzt durch kostenlose Recherche (Video-Bremse 250 $, SOLL 23:10); Abläufe aus Hilfe-Seiten und Bewertungen in LEITBILD.md",
       "link": "Apps/Zeilenweise/LEITBILD.md (Zweig claude/uebersetzer-leitbild)",
       "stunden_ist": 0.5
     },
@@ -68,9 +68,9 @@
       "nr": 6,
       "phase": "Leitbild",
       "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "kostenlos über Hilfe/Testberichte; keine bezahlten Video-Auswertungen (Bremse)",
       "link": ""
     },
     {
@@ -127,9 +127,9 @@
       "nr": 12,
       "phase": "Entwürfe",
       "titel": "Entwürfe Satz B von einem zweiten Modell",
-      "status": "läuft",
-      "datum": "2026-12-14",
-      "ergebnis": "Astra-Entwurfsauftrag in der Warteschlange (Konzept-Gegenlesen)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Astra Runde 2: eigener Grundstil + 14 Varianten, gleicher Aufbau 7/7 (entwuerfe/abstimmung.md)",
       "link": ""
     },
     {
@@ -218,9 +218,9 @@
       "nr": 22,
       "phase": "Bau",
       "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "check_strings grün (8 Sprachen); Kern-Import und Wächter laufen in der CI",
       "link": ""
     },
     {
@@ -237,8 +237,8 @@
       "phase": "Test",
       "titel": "Testversion auf TestFlight für Ihr iPhone",
       "status": "läuft",
-      "datum": "",
-      "ergebnis": "TestFlight-Lauf 49443494803 gestartet 15.12. ~03:05",
+      "datum": "2026-12-18",
+      "ergebnis": "Bau grün (15.12.); Upload scheitert am fehlenden App-Eintrag bei Apple; neuer Lauf 50254051739 gestartet 18.12.",
       "link": ""
     },
     {
@@ -254,10 +254,10 @@
       "nr": 26,
       "phase": "Veröffentlichung",
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
-      "link": ""
+      "status": "läuft",
+      "datum": "2026-12-18",
+      "ergebnis": "STORE.md: Werbetext, Beschreibung, Stichwörter, Bildschirmfoto-Reihenfolge, Datenschutz-Angaben in 8 Sprachen",
+      "link": "Apps/Zeilenweise/STORE.md (Zweig claude/uebersetzer-leitbild)"
     },
     {
       "nr": 27,
@@ -330,7 +330,35 @@
       "titel": "Name international (Claude + Astra, bis 3 Runden)",
       "status": "erledigt",
       "stunden": 2,
-      "ergebnis": "ManuLinea – gemeinsam mit Astra und blindem Zweitbewerter gewählt, 15.12. (Registerprüfung als Hürde offen)"
+      "ergebnis": "ManuLinea – gemeinsam mit Astra und blindem Zweitbewerter gewählt, 15.12. (Registerprüfung als Hürde offen)",
+      "nr": 34
+    },
+    {
+      "nr": 35,
+      "phase": "Abschluss",
+      "titel": "Blindtest der gebauten App (Cal-AI-Bezug) und Befunde einbauen",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Noten 4–8; Wort-Ausschnitt, Umbruch, verdeckte Listen, Preistabelle, „unbegrenzt“ behoben",
+      "link": "Apps/Zeilenweise/BEGRUENDUNG.md (Zweig claude/uebersetzer-leitbild)"
+    },
+    {
+      "nr": 36,
+      "phase": "Abschluss",
+      "titel": "BEGRUENDUNG.md je Bildschirm mit Alternativen (Bilder)",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "9 Bildschirme + App-Gesamtentscheidungen, 35 Alternativen im Stil UV-Licht",
+      "link": "Apps/Zeilenweise/BEGRUENDUNG.md (Zweig claude/uebersetzer-leitbild)"
+    },
+    {
+      "nr": 37,
+      "phase": "Abschluss",
+      "titel": "VORSTELLUNG.md (vorläufiger Abschluss)",
+      "status": "läuft",
+      "datum": "2026-12-18",
+      "ergebnis": "",
+      "link": ""
     }
   ],
   "meilensteine": [
@@ -342,9 +370,9 @@
     },
     {
       "titel": "Entwürfe + Astra-Abstimmung, Platz 1",
-      "datum": "2026-12-17",
-      "status": "offen",
-      "schaetzung": true
+      "datum": "2026-12-15",
+      "status": "erledigt",
+      "schaetzung": false
     },
     {
       "titel": "Erkennungs-Probe Kurrent/Latein",
@@ -391,6 +419,10 @@
   ],
   "verlauf": [
     {
+      "datum": "2026-12-18 09:45",
+      "text": "Konto 1 übernimmt als Besitzer: Blindtest, Korrekturen, Begründung mit Alternativen, Store-Texte, TestFlight neu gestartet."
+    },
+    {
       "datum": "2026-12-14 20:20",
       "text": "Gestartet: Leitbild iTranslate, Soll-Konzept, Hürden eingetragen"
     }
@@ -416,6 +448,34 @@
       "datum": "2026-12-14",
       "repo_pfad": "Apps/Zeilenweise",
       "zweig": "claude/uebersetzer-leitbild"
+    },
+    {
+      "titel": "Begründung je Bildschirm mit Alternativen",
+      "fassung": "1",
+      "datum": "2026-12-18",
+      "repo_pfad": "Apps/Zeilenweise/BEGRUENDUNG.md",
+      "zweig": "claude/uebersetzer-leitbild"
+    },
+    {
+      "titel": "Alternativ-Entwürfe im Stil UV-Licht (35 Bilder)",
+      "fassung": "2",
+      "datum": "2026-12-18",
+      "repo_pfad": "Apps/Zeilenweise/entwuerfe/bilder-uv/",
+      "zweig": "claude/uebersetzer-leitbild"
+    },
+    {
+      "titel": "Store-Texte 8 Sprachen",
+      "fassung": "1",
+      "datum": "2026-12-18",
+      "repo_pfad": "Apps/Zeilenweise/STORE.md",
+      "zweig": "claude/uebersetzer-leitbild"
+    },
+    {
+      "titel": "Bildschirmfotos der Testversion",
+      "fassung": "1.0.0",
+      "datum": "2026-12-18",
+      "repo_pfad": "docs/screenshots/ (Zeilenweise-*.jpg)",
+      "zweig": "claude/uebersetzer-leitbild"
     }
   ],
   "leitbild_info": {
@@ -423,5 +483,6 @@
     "icloud_abgleich": "Verlauf/Favoriten über Konto (vermutet)",
     "webversion": "ja (Text-Übersetzer)",
     "folge": "2. Schritt: Mappe über iCloud des Nutzers; Web nur bei Nachfrage"
-  }
+  },
+  "besitzer": "Konto 1 · 1 App-Programmierung › Übersetzer"
 }
