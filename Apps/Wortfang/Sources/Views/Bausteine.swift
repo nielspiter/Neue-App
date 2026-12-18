@@ -50,8 +50,10 @@ struct MerktreppeBild: View {
                 .foregroundStyle(Stil.leise)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            Spacer(minLength: 0)
         }
+        // Ohne Spacer und mit fester Höhe je Stufe: sonst zieht die Zeile alle Stufen auf die Höhe der höchsten
+        // (Bildschirmfotos 18.12.: fünf gleich hohe Kästen statt einer Treppe).
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, minHeight: grundHoehe + stufenHoehe * CGFloat(index), alignment: .top)
         .padding(.top, 6)
         .background(RoundedRectangle(cornerRadius: Stil.radiusKlein, style: .continuous).fill(Stil.karte))
