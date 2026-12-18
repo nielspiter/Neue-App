@@ -1,4 +1,4 @@
-# Rotstift (Korrekturhilfe)
+# Margino (Korrekturhilfe, Ordner Rotstift)
 
 **Zweck:** Hausaufgabe, Test oder Klassenarbeit fotografieren und in einer Minute sehen, was richtig ist, mit Punkten,
 Notenvorschlag, kindgerechten Erklärungen und passenden Übungsaufgaben.
@@ -8,19 +8,19 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 
 | Was | Wert |
 |---|---|
-| Name | Rotstift (Arbeitsname) |
+| Name | **Margino** (Claude + Astra, 15.12.2026); Ordner und Bundle-ID bleiben intern „Rotstift“ |
 | Bundle-ID | `com.nielspiter.rotstift` |
 | Proxy-ID | `correction` (`proxy/src/recipes/correction.ts`) |
 | Abos | `rotstift.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `rotstift.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
 | Gratis | 3 Korrekturen (unlesbare Fotos zählen nicht) |
 | Aufbau | Menü klassisch, Fragebogen mit Abschnitten, Antworten als Zeilen, linksbündig, direkt zur Kamera, Bezahlseite „Vergleich“, Analyse als Liste zum Abhaken, Hochformat-Rahmen, Fahrplan als nummerierte Karten |
-| Aussehen | Rotstift-Rot `#C62F3A`, Tinten-Blau `#2D4E9E`, Schrift mit Serifen, Karten mit Rand |
+| Aussehen | Grundstil „Graphit + Marker“: Weiß, Graphit `#14151A` als Hauptknopf und Zeichen, Textmarker-Gelb `#FFE45C` nur unter Fehlern, Systemschrift, Radius 20 (Projektstandard Design 14.12.) |
 
 ## Eigener Nutzen
 - Bis zu vier Seiten pro Arbeit.
 - Aufgabe für Aufgabe: Randzeichen wie mit dem Rotstift (Haken, halber Haken, Kreuz), Punkte, Antwort und richtige Lösung.
-- Zwei Ansichten: **„Für mich“** (Notenvorschlag als Stempel, Punkte, Fehlerart, Rat für Erwachsene) und
-  **„Fürs Kind“** (keine Note, Sterne, ermutigende Erklärung je Aufgabe).
+- Zwei Ansichten: **„Für mich“** (Notenvorschlag mit Notenschlüssel daneben, Punkte, Fehlerart, Rat für Erwachsene) und
+  **„Fürs Kind“** (keine Note, „stimmt schon“ mit Haken je richtiger Aufgabe, ermutigende Erklärung je Aufgabe; Astra 2-b, 18.12.).
 - Note wird auf dem Gerät berechnet: Deutschland 1 bis 6 mit Tendenz, Österreich 1 bis 5, Oberstufe 0 bis 15 Punkte.
   Bestehensgrenze einstellbar (40 bis 60 %), ganzer Schlüssel einsehbar.
 - Nachbereitung je Arbeit als Fahrplan: gemeinsam ansehen → Fehler verstehen → drei Übungsaufgaben → nach einer Woche wiederholen.
@@ -34,7 +34,7 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 - App-Store-Einstufung: 4+; Kategorie Bildung. Nicht für die Kinder-Kategorie gedacht (Nutzer sind Erwachsene).
 
 ## Offene Punkte
-- Name „Rotstift“ vor dem Start auf Markenrechte und App-Store-Verfügbarkeit prüfen.
+- Name „Margino“ vor dem Start auf Markenrechte und App-Store-Verfügbarkeit prüfen (koordination/FUER_NIELS_AM_ENDE.md).
 - Notenschlüssel unterscheiden sich je Bundesland und Schule; der eingebaute ist ein üblicher Vorschlag.
 - Qualität mit echten Fotos von Handschrift prüfen (besonders Grundschule) und den Prompt danach schärfen.
 - Später möglich: Schweiz (Noten 6 bis 1), Lehrplan-Themen je Klassenstufe, Klassensatz-Modus für Lehrkräfte.

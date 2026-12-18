@@ -71,7 +71,7 @@
 "result.tasks.count" = "%d/%d dobrze";
 "result.strengths" = "Już to umie";
 "result.focus" = "To jeszcze ćwiczymy";
-"result.practice.title" = "Czeka %d ćwiczeń";
+"result.practice.title" = "Ćwiczenia do zrobienia: %d";
 "result.practice.body" = "Dopasowane do błędów, ze wskazówką i rozwiązaniem.";
 "result.disclaimer" = "Propozycja AI, bez gwarancji. Obowiązuje ocena nauczyciela.";
 "result.save" = "Zapisz i omów";
@@ -131,14 +131,14 @@
 "grade.de.2" = "dobry";
 "grade.de.3" = "zadowalający";
 "grade.de.4" = "dostateczny";
-"grade.de.5" = "mierny";
-"grade.de.6" = "niedostateczny";
+"grade.de.5" = "niedostateczny";
+"grade.de.6" = "całkowicie niedostateczny";
 "grade.at.1" = "Bardzo dobry";
 "grade.at.2" = "Dobry";
 "grade.at.3" = "Zadowalający";
 "grade.at.4" = "Dostateczny";
 "grade.at.5" = "Niedostateczny";
-"grade.points" = "%d punktów";
+"grade.points" = "%d pkt";
 "key.from" = "od %@ %%";
 "key.below" = "poniżej %@ %%";
 "key.footer" = "Typowa propozycja, stan na listopad 2026. Skale ocen różnią się w zależności od kraju, landu, szkoły i nauczyciela; z opcją „Własna skala mojej szkoły” Margino liczy według twoich progów.";
@@ -149,7 +149,7 @@
 "follow.discuss.d" = "Najpierw pochwal to, co poszło dobrze. Potem spokojnie omówcie błędy.";
 "follow.discuss.action" = "Omówione";
 "follow.understand" = "Zrozumieć błędy";
-"follow.understand.d" = "%d zadań z błędami: przeczytajcie razem wyjaśnienie dla dziecka.";
+"follow.understand.d" = "Zadania z błędami: %d. Przeczytajcie razem wyjaśnienie dla dziecka.";
 "follow.understand.none" = "Bez błędów, tylko chwalić!";
 "follow.understand.action" = "Zrozumiane";
 "follow.practice" = "Ćwiczyć";
@@ -221,8 +221,8 @@
 "progress.subjects" = "Przedmioty";
 "progress.count" = "Prace: %d";
 "progress.count.one" = "1 praca";
-"progress.trend.up" = "%@ punktów procentowych więcej";
-"progress.trend.down" = "%@ punktów procentowych mniej";
+"progress.trend.up" = "Więcej o %@ pkt proc.";
+"progress.trend.down" = "Mniej o %@ pkt proc.";
 "progress.errors" = "Typowe błędy";
 "progress.errors.tip" = "Wskazówka na „%@”";
 "progress.badges" = "Odznaki";
@@ -335,11 +335,11 @@
 
 "ask.title" = "Zapytaj";
 "ask.body" = "Coś niejasne? Zapytaj Margino o dokładnie tę pracę. Odpowiedź pojawi się na górze wyniku.";
-"ask.placeholder" = "np. Dlaczego zadanie 3 jest źle?";
+"ask.placeholder" = "np. Dlaczego zadanie 3 jest źle rozwiązane?";
 "ask.send" = "Wyślij pytanie";
 "ask.left" = "Pozostałe pytania do tej pracy: %d";
 "ask.none" = "Do tej pracy nie można już zadawać pytań. Aby zadać nowe pytanie, po prostu zrób zdjęcie jeszcze raz.";
-"ask.suggest.why" = "Dlaczego zadanie %@ jest źle?";
+"ask.suggest.why" = "Dlaczego zadanie %@ jest źle rozwiązane?";
 "ask.suggest.rule" = "Wyjaśnij mi regułę przy „%@”";
 "ask.suggest.simpler" = "Wyjaśnij prościej, dla dziecka";
 "ask.suggest.similar" = "Daj mi trzy podobne ćwiczenia";
@@ -413,11 +413,11 @@
 "collection.sheet.name" = "Imię:";
 "collection.sheet.date" = "Data:";
 "task.decide.exclude" = "Oceń bez tego zadania";
-"task.excluded.body" = "Nie wliczone: ocena wynika z pozostałych zadań. Możesz o tym zadaniu zdecydować w każdej chwili.";
+"task.excluded.body" = "Niewliczone: ocena wynika z pozostałych zadań. Możesz o tym zadaniu zdecydować w każdej chwili.";
 "child.excluded.detail" = "To zadanie tym razem się nie liczy.";
-"excluded.one" = "1 zadanie nie wliczone";
-"excluded.many" = "Zadania nie wliczone: %d";
-"excluded.short" = "nie wliczone";
+"excluded.one" = "1 zadanie niewliczone";
+"excluded.many" = "Zadania niewliczone: %d";
+"excluded.short" = "niewliczone";
 "progress.excluded" = "W pracach z niewliczonymi zadaniami liczy się tylko reszta.";
 "folder.open" = "Sprawdź odczyt (%d)";
 "result.next" = "Sfotografuj następną pracę";

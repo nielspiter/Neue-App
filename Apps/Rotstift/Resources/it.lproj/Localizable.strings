@@ -10,7 +10,7 @@
 
 /* Fragebogen */
 "q.welcome.title" = "Fotografa i compiti. Capisci gli errori.";
-"q.welcome.sub" = "Foto di compiti, verifica o di qualche frase: Margino controlla, spiega ed esercita con voi. Decidi tu cosa conta.";
+"q.welcome.sub" = "Foto di compiti, verifica o di qualche frase: Margino controlla, spiega e si esercita con voi. Decidi tu cosa conta.";
 "q.welcome.b1" = "Matematica, lingue e altro: errori segnati, corretti e spiegati";
 "q.welcome.b2" = "Errori spiegati a misura di bambino, con esercizi adatti";
 "q.welcome.l1" = "go → went";
@@ -431,7 +431,7 @@
 "profile.language.footer" = "Vale subito per tutti i testi dell'app.";
 "result.key.link" = "Vedi la scala dei voti";
 "progress.errors.of" = "%d su %d esercizi";
-"result.onlyOpen" = "Solo punti aperti";
+"result.onlyOpen" = "Solo da controllare";
 "home.example.title" = "Ecco come appare una correzione";
 "home.example.right" = "la risposta giusta: %@";
 "home.example.half" = "Calcolo giusto, manca la semplificazione";

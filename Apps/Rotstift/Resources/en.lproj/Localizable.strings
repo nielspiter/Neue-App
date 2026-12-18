@@ -149,7 +149,7 @@
 "follow.discuss.d" = "First praise what went well. Then talk calmly about the mistakes.";
 "follow.discuss.action" = "We talked about it";
 "follow.understand" = "Understand the mistakes";
-"follow.understand.d" = "%d tasks with mistakes: read the child's explanation together.";
+"follow.understand.d" = "%d tasks with mistakes: read the explanation for the child together.";
 "follow.understand.none" = "No mistakes, just praise!";
 "follow.understand.action" = "Understood";
 "follow.practice" = "Practise";
@@ -242,7 +242,7 @@
 "paywall.headline" = "Margino Premium";
 "paywall.sub" = "Unlimited correcting, explaining and practising.";
 "paywall.b.scans" = "Corrections";
-"paywall.b.pages" = "Up to 4 pages per work";
+"paywall.b.pages" = "Up to 4 pages per assignment";
 "paywall.b.child" = "Explanations for the child";
 "paywall.b.practice" = "Matching exercises";
 "paywall.b.progress" = "Progress and follow-up";
@@ -253,20 +253,20 @@
 "badge.five" = "Busy folder";
 "badge.five.d" = "Five pieces of work corrected.";
 "badge.discussed" = "Well discussed";
-"badge.discussed.d" = "Looked at a work together.";
+"badge.discussed.d" = "Looked at a piece of work together.";
 "badge.practice_1" = "First exercise";
 "badge.practice_1.d" = "Solved the first exercise.";
 "badge.practice_10" = "Practice pro";
 "badge.practice_10.d" = "Solved ten exercises.";
 "badge.followup" = "Fully followed up";
-"badge.followup.d" = "Finished all four steps for a work.";
+"badge.followup.d" = "Finished all four steps for a piece of work.";
 "badge.improved" = "On the rise";
 "badge.improved.d" = "Improved by 10 percentage points in a subject.";
 "badge.perfect" = "All correct";
-"badge.perfect.d" = "A work without mistakes.";
+"badge.perfect.d" = "A piece of work without mistakes.";
 
 /* Runde 1 Schleife */
-"task.check.badge" = "Please check yourself";
+"task.check.badge" = "Please check this yourself";
 "task.reading" = "Hard to read. Read as: “%@”";
 "task.edit.points" = "Points: %@";
 "task.edit.max" = "Maximum: %@";
@@ -345,7 +345,7 @@
 "ask.suggest.similar" = "Give me three similar exercises";
 
 "shot.ask.question" = "Why is it \"went\" and not \"go\"?";
-"sheet.preview.title" = "Correction sheet";
+"sheet.preview.title" = "Marking sheet";
 "task.origin.confirmed" = "Checked and confirmed by you.";
 "task.origin.ai" = "AI suggestion, read clearly. %@";
 "task.origin.unsure" = "AI suggestion, read with doubt. %@";
@@ -377,7 +377,7 @@
 "source.done" = "Done";
 "result.counts" = "%d correct · %d wrong · %d open";
 "result.save.child" = "Practise together";
-"sheet.title.draft" = "Correction sheet (draft)";
+"sheet.title.draft" = "Marking sheet (draft)";
 "sheet.open" = "Reading open – not graded yet";
 "ask.resend" = "For this, the blacked-out photos of this work are sent to the AI service again.";
 "consent.note" = "Purpose: only correcting this work. The blacked-out photo is sent without location data. OpenAI may keep requests for up to 30 days to detect abuse and does not use them for training. With “Ask” the same blacked-out photos are sent again.";

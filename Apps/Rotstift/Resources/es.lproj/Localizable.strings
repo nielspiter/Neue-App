@@ -94,7 +94,7 @@
 "practice.hint" = "Pista";
 "practice.answer" = "Ver solución";
 "practice.done" = "Marcar como hecho";
-"practice.undo" = "Al final no hecho";
+"practice.undo" = "Marcar como no hecho";
 
 /* Fächer */
 "subject.math" = "Mates";
@@ -431,7 +431,7 @@
 "profile.language.footer" = "Se aplica al instante a todos los textos de la app.";
 "result.key.link" = "Ver la escala de notas";
 "progress.errors.of" = "%d de %d ejercicios";
-"result.onlyOpen" = "Solo puntos abiertos";
+"result.onlyOpen" = "Solo lo pendiente";
 "home.example.title" = "Así se ve una revisión";
 "home.example.right" = "lo correcto sería %@";
 "home.example.half" = "Cálculo bien, falta simplificar";

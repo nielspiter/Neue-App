@@ -97,7 +97,7 @@
 "practice.undo" = "Toch niet gelukt";
 
 /* Fächer */
-"subject.math" = "Rekenen";
+"subject.math" = "Wiskunde";
 "subject.german" = "Duits";
 "subject.english" = "Engels";
 "subject.french" = "Frans";
@@ -217,7 +217,7 @@
 "progress.date" = "Datum";
 "progress.percent" = "Procent";
 "progress.pass" = "Voldoendegrens";
-"progress.pass.caption" = "Gestreept: voldoendegrens (%@ %%)";
+"progress.pass.caption" = "Stippellijn: voldoendegrens (%@ %%)";
 "progress.subjects" = "Vakken";
 "progress.count" = "%d werken";
 "progress.count.one" = "1 werk";
@@ -430,8 +430,8 @@
 "profile.language.system" = "Zoals de iPhone";
 "profile.language.footer" = "Geldt meteen voor alle teksten in de app.";
 "result.key.link" = "Cijfersleutel bekijken";
-"progress.errors.of" = "%d van %d opgaven";
-"result.onlyOpen" = "Alleen open punten";
+"progress.errors.of" = "%d van %d opdrachten";
+"result.onlyOpen" = "Alleen open plekken";
 "home.example.title" = "Zo ziet een controle eruit";
 "home.example.right" = "goed zou zijn: %@";
 "home.example.half" = "Berekening klopt, vereenvoudigen ontbreekt";
