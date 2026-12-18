@@ -12,3 +12,4 @@
 | 14.12. 23:10 | Konto 2 Teil 4 | Wecker-Runde | Astra-Logo-Ergebnis gelesen; Meldelicht (Astra Platz 1, Claude einverstanden) als App-Symbol eingesetzt |
 | 15.12. 03:45 | Konto 2 Teil 4 | Wecker-Runden | Design v2 nach Projektstandard eingebaut, Blindtest Claude-Prüfer, Astra beauftragt; Übergabe an Teil 5 |
 | 15.12. 03:45–04:10 | Konto 2 Teil 5 | Übernahme + Wecker-Runde | Blindtest-Befunde a–g gebaut, Prüflauf 49444630308 grün; App-ID angelegt, App-Eintrag als Inhaber-Frage; Vorschau v2.1; Store-Texte 8 Sprachen, Astra-Gegenlesen beauftragt |
+| 2026-12-18 09:10 Wien | Konto 1 | „Du bist der Konto-1-Chat und besitzer der App fernbedienung … durchgehend bis TestFlight + BEGRUENDUNG.md + VORSTELLUNG.md“ | Dunkel-Sperre entfernt (heller Stil war nie sichtbar), Startargumente + screenshots.txt für Bildschirmfotos, BEGRUENDUNG.md und VORSTELLUNG.md geschrieben; CI, Bildschirmfotos und TestFlight gestartet |
