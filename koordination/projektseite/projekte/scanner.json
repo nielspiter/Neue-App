@@ -5,11 +5,11 @@
  "zustaendig": "Konto 1",
  "leitbild": "CamScanner (INTSIG); Abgleich Adobe Scan, Genius Scan",
  "kurz": "Hausakte: wichtige Papiere des Haushalts scannen, automatisch in Mappen ablegen, an Ablaufdaten und Kündigungsfristen erinnern, Notfallmappe als ein PDF. Alles auf dem Gerät.",
- "aktualisiert": "2026-12-18T08:40:00Z",
+ "aktualisiert": "2026-12-18T11:30:00Z",
  "von": "1 App-Programmierung › Scanner & PDF (Konto 1)",
  "ampel": "gruen",
- "fortschritt": 80,
- "stand": "Bevorzugte Fassung fast fertig: Stil „Klammer“ eingebaut; neu: Fristen abhaken („Erledigt“), Mappen als Kacheln oder Liste umschaltbar, Notfallmappen-PDF in Systemschrift. Store-Texte DE/EN fertig, 6 weitere Sprachen in Arbeit. Begründung je Bildschirm mit Alternativen liegt vor. App-ID bei Apple angelegt; Prüflauf läuft.",
+ "fortschritt": 88,
+ "stand": "Bevorzugte Fassung fertig: Prüflauf 50254641065 grün (Bau + Tests inkl. neuer Test „Fristen abhaken“). Store-Texte in 8 Sprachen, BEGRUENDUNG.md und VORSTELLUNG.md liegen vor. TestFlight-Upload 50267148066 gestartet (wartet auf Mac-Rechner).",
  "stand_datum": "2026-12-18",
  "naechstes": "Prüflauf + Bildschirmfotos grün → Upload zu TestFlight (scheitert ohne App-Eintrag in App Store Connect, siehe niels_muss) → VORSTELLUNG.md.",
  "niels_muss": "App-Eintrag in App Store Connect anlegen (ca. 3 Min.): Name „Folenda – Papiere & Fristen“, Bundle-ID com.nielspiter.hausakte, SKU hausakte. Danach lädt der Chat die Testversion hoch. Details: koordination/FUER_NIELS_AM_ENDE.md.",
@@ -265,8 +265,8 @@
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
    "status": "erledigt",
-   "datum": "2026-12-14",
-   "ergebnis": "Lauf 49393067677 (Zweig scanner-lauf): Bau + 19 Tests grün",
+   "datum": "2026-12-18",
+   "ergebnis": "Lauf 50254641065 (18.12.) grün: Bau + Tests",
    "link": "",
    "stunden": 2
   },
@@ -296,7 +296,7 @@
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
    "status": "in Arbeit",
    "datum": "2026-12-18",
-   "ergebnis": "Store-Texte DE/EN fertig (docs/store-texte.md), 6 Sprachen in Arbeit; Bildschirmfotos über CI",
+   "ergebnis": "Store-Texte 8 Sprachen (docs/store-texte.md, store-texte-sprachen.md); Bildschirmfotos-Lauf 50259653473",
    "link": "Apps/Hausakte/docs/store-texte.md",
    "stunden": 2
   },
@@ -400,10 +400,10 @@
    "nr": 38,
    "phase": "Abschluss",
    "titel": "VORSTELLUNG.md",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Apps/Hausakte/VORSTELLUNG.md",
+   "link": "Apps/Hausakte/VORSTELLUNG.md",
    "stunden": 1
   }
  ],
@@ -544,6 +544,13 @@
   {
    "titel": "App-Store-Texte DE/EN",
    "repo_pfad": "Apps/Hausakte/docs/store-texte.md",
+   "zweig": "claude/scanner-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-18"
+  },
+  {
+   "titel": "Vorstellung Folenda",
+   "repo_pfad": "Apps/Hausakte/VORSTELLUNG.md",
    "zweig": "claude/scanner-leitbild",
    "fassung": "1",
    "datum": "2026-12-18"
