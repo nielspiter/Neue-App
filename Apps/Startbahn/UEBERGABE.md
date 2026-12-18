@@ -76,6 +76,13 @@ Kein Wecker (auftraege.md 18.12. 09:00): Chat arbeitet durchgehend; bleibt er st
 - Astra entfällt (Inhaber 17.12.): Rollfeld-Grün ist endgültig (Entscheidungsweg 18.12.).
 - Daten-/Hilfeseiten `docs/avinota/` liegen nur auf diesem Zweig; GitHub Pages zeigt sie erst nach Übernahme in den Sammelzweig.
 
+## Stand 18.12.2026 15:15 Wien – vorläufiger Abschluss
+- Prüfläufe grün (50261317787, 50294595013: Bau + 60 Tests). Bildschirmfotos `docs/screenshots/Startbahn-*.jpg` (Läufe 50273749475, 50294836474).
+- Größte Schrift: Bordkarte und Rechte-Betrag repariert; ganze Beträge ohne Nachkommastellen.
+- App-Eintrag in App Store Connect existiert („Avinota – Flug-Tracker“). **TestFlight Build 261 hochgeladen** (Lauf 50297557755, Commit 4dfb19b4).
+- Offen bei Niels (FUER_NIELS_AM_ENDE.md): Flugdaten-Anbieter, Abos, Rechtstexte, Markenprüfung, Anbieter-Angaben, Einreichen.
+- Nächster Schritt danach: echte Flugdaten-Quelle als neue Datei neben `SampleFlightSource` (Protokoll `FlightDataSource`), Datenblatt „Flugnummer + Datum“.
+
 ## Nächste Schritte (in dieser Reihenfolge)
 1. Astra-Ergebnis `frage-design-flugtracker-3` abholen (sobald Guthaben), einarbeiten; Store-Texte FR–PL nach Astra korrigieren.
 2. Marke: Vorprüfung ✓; amtliche EUIPO/USPTO-Recherche bleibt Hürde. Abschnitt „Marke und Gestaltung“ in SOLL.md ausbauen.

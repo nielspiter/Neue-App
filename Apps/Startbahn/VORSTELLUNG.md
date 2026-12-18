@@ -1,6 +1,6 @@
 # Avinota – kurz vorgestellt
 
-Stand 18.12.2026 · Ordner `Apps/Startbahn` · Leitbild: Flighty (Umsatzführer bei Flug-Trackern)
+Stand 18.12.2026 · **in TestFlight (Build 261)** · Ordner `Apps/Startbahn` · Leitbild: Flighty (Umsatzführer bei Flug-Trackern)
 
 ## Was die App macht
 Für alle, die fliegen – Urlauber, Vielflieger, und wer jemanden am Flughafen abholt.
@@ -31,12 +31,13 @@ Ausführliche Begründung mit Bildern und Alternativen je Bildschirm: [BEGRUENDU
 Entscheidungsweg: [koordination/entscheidungen/flugtracker.md](https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/koordination/entscheidungen/flugtracker.md).
 
 ## Wo die App steht
-Alle Bildschirme gebaut, 8 Sprachen, Bezahlseite, Datenblatt, Store-Texte (gegengelesen), Hilfe- und Datenschutzseite, Tests für Rechner, Bordkarte, Logbuch und Erinnerungen.
-Die drei Baufehler aus dem letzten Prüflauf sind behoben; der neue Prüflauf wartet auf einen freien Mac in GitHub.
-**TestFlight:** Die App-Kennung bei Apple ist angelegt (18.12.); der Upload klappt, sobald der App-Eintrag in App Store Connect existiert (Punkt 1 unten).
+**Testversion 1.0 (Build 261) ist auf TestFlight** (Lauf 50297557755, 18.12.2026). Bau und alle 60 Tests sind grün (Prüflauf 50261317787 und 50294595013).
+Fertig: alle Bildschirme, 8 Sprachen mit Sprachwahl, hell/dunkel, größte Schrift geprüft, Bezahlseite, Datenblatt, Store-Texte (gegengelesen),
+Hilfe- und Datenschutzseite, Bildschirmfotos (`docs/screenshots/Startbahn-*.jpg`).
+**Einreichen geht noch nicht:** Ohne Flugdaten-Anbieter zeigt die App nur Beispielflüge – für den App Store braucht es echte Daten (Punkt 1 unten).
 
 ## Was Sie tun müssten (gebündelt, `koordination/FUER_NIELS_AM_ENDE.md`)
-1. **App-Eintrag in App Store Connect anlegen** (ca. 3 Min.): Name „Avinota – Flug-Tracker“, Bundle-ID `com.nielspiter.avinota`, SKU `avinota`. Ohne ihn nimmt Apple die Testversion nicht an.
-2. **Flugdaten-Anbieter** (Geld): Empfehlung AeroDataBox (ab ca. 0–30 $/Monat). Erst damit zeigt die App echte Zeiten.
+1. **Flugdaten-Anbieter** (Geld): Empfehlung AeroDataBox (ab ca. 0–30 $/Monat). Erst damit zeigt die App echte Zeiten.
+2. **Abos** in App Store Connect: `avinota.plus.yearly` 19,99 €/Jahr (7 Tage gratis), `avinota.plus.monthly` 2,99 €/Monat.
 3. **Rechtstexte** des Rechte-Prüfers prüfen lassen, **Markenprüfung** „Avinota“, Anbieter-Angaben auf der Datenschutzseite.
 4. Ihr **Ja zum Einreichen** im App Store.
