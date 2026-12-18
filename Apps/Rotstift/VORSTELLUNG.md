@@ -9,7 +9,7 @@ Entscheidungsweg: `koordination/entscheidungen/hausaufgaben.md` (Zweig `claude/p
 - **Notenvorschlag mit sichtbarem Schlüssel:** Deutschland 1–6 mit Tendenz, Österreich 1–5, Oberstufe 0–15 Punkte; Bestehensgrenze einstellbar.
   Immer mit dem Hinweis: Vorschlag, es gilt die Bewertung der Lehrkraft.
 - **Ehrlich bei Unsicherheit:** schlecht lesbare Stellen werden nicht gewertet, bis Sie am Blatt entscheiden; Punkte sind änderbar.
-- **Zwei Ansichten:** „Für mich“ (Note, Punkte, Fehlerart, Rat) und „Fürs Kind“ (keine Note, was schon stimmt, kindgerechte Erklärung).
+- **Zwei Ansichten:** „Für mich“ (Note, Punkte, Fehlerart, Rat) und „Fürs Kind“ (keine Note, was schon stimmt, je Fehler erst eine Denkfrage, dann die Erklärung).
 - **Nachbereitung:** Fehlersammlung, Übungsblatt mit drei ähnlichen Aufgaben, Erinnerung zum Wiederholen nach einer Woche.
 - **Mappe und Lernstand:** Arbeiten nach Fach, mehrere Kinder als Tier-Symbole ohne Namen, Fehler-Strichliste („7 von 12 Aufgaben“), Notenverlauf.
 - **Korrekturbogen als PDF** (frei, ohne Namen), „Frag nach“ zu einer einzelnen Aufgabe.

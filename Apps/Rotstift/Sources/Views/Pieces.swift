@@ -166,6 +166,8 @@ struct TaskCard: View {
     var maxEditable = false
     var onChange: (() -> Void)?
     @State private var expanded = false
+    /// Kinderansicht: Erklärung nach der Denkfrage aufgedeckt.
+    @State private var revealed = UserDefaults.standard.bool(forKey: "shotReveal")
 
     init(task: Binding<TaskResult>, audience: Audience, editable: Bool = true, maxEditable: Bool = false, onChange: (() -> Void)? = nil) {
         _task = task
@@ -174,7 +176,8 @@ struct TaskCard: View {
         self.maxEditable = maxEditable
         self.onChange = onChange
         // Nur für Bildschirmfotos (`-shotExpand YES`): unsichere Aufgaben aufgeklappt zeigen.
-        _expanded = State(initialValue: UserDefaults.standard.bool(forKey: "shotExpand") && task.wrappedValue.needsCheck)
+        _expanded = State(initialValue: (UserDefaults.standard.bool(forKey: "shotExpand") && task.wrappedValue.needsCheck)
+            || (UserDefaults.standard.bool(forKey: "shotExpandWrong") && !task.wrappedValue.needsCheck && task.wrappedValue.verdict == .wrong))
     }
 
     var body: some View {
@@ -275,6 +278,18 @@ struct TaskCard: View {
             } else if task.needsCheck {
                 Text(T("child.open.detail")).font(theme.font(.body))
                     .fixedSize(horizontal: false, vertical: true)
+            } else if task.verdict != .correct && !task.thinkQuestion.isEmpty && !revealed {
+                // Astra 2-b: erst selbst überlegen, dann die Erklärung.
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T("child.think.title")).font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
+                    Text(task.thinkQuestion).font(theme.font(.body))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button {
+                        withAnimation(.easeOut(duration: 0.2)) { revealed = true }
+                    } label: { Label(T("child.think.reveal"), systemImage: "lightbulb") }
+                        .font(.system(.subheadline, weight: .semibold))
+                        .buttonStyle(.bordered).tint(.primary)
+                }
             } else {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: task.verdict == .correct ? "checkmark" : "lightbulb")

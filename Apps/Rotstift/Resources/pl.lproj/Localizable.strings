@@ -435,3 +435,5 @@
 "home.example.title" = "Tak wygląda sprawdzenie";
 "home.example.right" = "poprawnie: %@";
 "home.example.half" = "Rachunek dobry, brak skrócenia";
+"child.think.title" = "Zastanów się";
+"child.think.reveal" = "Pokaż wyjaśnienie";

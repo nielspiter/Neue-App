@@ -57,13 +57,12 @@ Entscheidungsweg: `koordination/entscheidungen/hausaufgaben.md` (cznay1).
   ganz umgesetzt besser für Eltern mit wenig Zeit), `s2-v5.jpg` D „Zwei Spalten“ (6,8; besser auf dem iPad), Marktführer `s2-v1.jpg`.
 - **Vorbereitet:** Filter „Nur offene Stellen“ und Fehler-zuerst-Reihenfolge im Code; „Frag nach“ (Rückfrage zu einer Aufgabe, `-4d-fragnach.jpg`).
 
-## Ergebnis „Fürs Kind“ – `-4f-fuerskind.jpg`, `-4g-entschieden-richtig.jpg`, `-4k-ohne-aufgabe-kind.jpg`
+## Ergebnis „Fürs Kind“ – `-4f-fuerskind.jpg`, `-4m-kind-denkfrage.jpg`, `-4g-entschieden-richtig.jpg`, `-4k-ohne-aufgabe-kind.jpg`
 - **Ziel:** das Kind sieht ohne Note, was schon stimmt und wie es den Fehler selbst versteht.
 - **Warum so:** Astra 2-b „Gemeinsam verstehen“ (18.12. eingebaut): oben „7 von 9 stimmen“, darunter **konkret, welche Aufgaben stimmen** (Haken je Aufgabe) statt Sterne –
-  Astra: Sterne wären eine zweite, versteckte Note. Je Fehler eine kindgerechte Erklärung mit Glühbirne, die richtige Lösung erst danach. Offene Stellen heißen „schauen wir
+  Astra: Sterne wären eine zweite, versteckte Note. Je Fehler zuerst eine **Denkfrage** („Überlege mal: Wie viel ist 8 · 8? Und was passiert, wenn du davon einmal 8 wegnimmst?“), passend zur Schulstufe und ohne die Lösung; erst auf „Erklärung ansehen“ folgen Regel und richtige Lösung (Astra 2-b vollständig, 18.12.). Offene Stellen heißen „schauen wir
   gemeinsam an“, nicht „falsch“. Eltern sehen standardmäßig diese Ansicht, wenn sie „Eltern“ gewählt haben.
-- **Alternativen:** Sterne je Aufgabe (frühere Fassung; motivierender für Grundschule 1./2. Klasse), Leitfrage „Überlege mal …“ mit Tipp-Knopf vor der Lösung (Astra 2-b ganz;
-  besser für ältere Kinder, braucht altersabhängige Fragen vom KI-Dienst).
+- **Alternativen:** Sterne je Aufgabe (frühere Fassung; motivierender für Grundschule 1./2. Klasse); Erklärung sofort ohne Denkfrage (schneller, wenn Eltern wenig Zeit haben – ältere Ergebnisse ohne Denkfrage zeigen automatisch so).
 - **Vorbereitet:** Sterne als Schalter (Startargument `-childStars YES`, `CorrectionResultView.swift`).
 
 ## Mappe – `-5-mappe.jpg`, `-5d-mappe-ohne-aufgabe.jpg`
@@ -96,4 +95,4 @@ Entscheidungsweg: `koordination/entscheidungen/hausaufgaben.md` (cznay1).
 ## Offen (in `UEBERGABE.md` und `koordination/FUER_NIELS_AM_ENDE.md` geführt)
 - Rechtsprüfung (Jugendschutz, Kinderfotos an KI-Dienst, Schulrecht): Empfehlung gebaut (Erwachsene als Nutzer, Schwärzen auf dem Gerät, Zustimmung, nichts gespeichert).
 - Markenprüfung „Margino“, App-Eintrag in App Store Connect, Abo-Preise, Muttersprachler-Prüfung der Store-Texte, Einreichen bei Apple.
-- Leitfrage mit Tipp vor der Lösung (Astra 2-b ganz) braucht altersabhängige Fragen vom KI-Dienst → nächste Fassung.
+- Denkfrage kommt vom KI-Dienst (neues Feld `think_question_child` in `proxy/src/recipes/correction.ts`); wirksam, sobald der Vermittler aus dem Sammelzweig neu veröffentlicht ist. Bis dahin erscheint die Erklärung direkt (Rückfall eingebaut).

@@ -435,3 +435,5 @@
 "home.example.title" = "Ecco come appare una correzione";
 "home.example.right" = "la risposta giusta: %@";
 "home.example.half" = "Calcolo giusto, manca la semplificazione";
+"child.think.title" = "Pensaci";
+"child.think.reveal" = "Vedi spiegazione";

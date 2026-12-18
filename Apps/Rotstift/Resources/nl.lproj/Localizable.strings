@@ -435,3 +435,5 @@
 "home.example.title" = "Zo ziet een controle eruit";
 "home.example.right" = "goed zou zijn: %@";
 "home.example.half" = "Berekening klopt, vereenvoudigen ontbreekt";
+"child.think.title" = "Denk eens na";
+"child.think.reveal" = "Uitleg bekijken";
