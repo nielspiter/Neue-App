@@ -5,15 +5,31 @@
   "zustaendig": "Konto 1",
   "leitbild": "Flighty – Live Flight Tracker",
   "kurz": "Eigene Flüge verfolgen, Logbuch, und bei Verspätung sofort sehen, ob Entschädigung (EU 261) zusteht.",
-  "aktualisiert": "2026-12-18T11:15",
+  "aktualisiert": "2026-12-18T15:15",
   "von": "1 App-Programmierung › Flug-Tracker (Konto 1)",
   "ampel": "gruen",
-  "fortschritt": 85,
-  "stand": "Prüflauf grün (Bau + 60 Tests, Lauf 50261317787). Bildschirmfotos und TestFlight-Upload laufen; der Upload braucht noch den App-Eintrag in App Store Connect (Niels). BEGRUENDUNG.md, VORSTELLUNG.md, Store-Texte 8 Sprachen gegengelesen.",
+  "fortschritt": 95,
+  "stand": "In TestFlight: Testversion 1.0 (Build 261), Bau + 60 Tests grün. Begründung je Bildschirm mit Alternativen und Vorstellung fertig. Für den App Store fehlt ein Flugdaten-Anbieter (bis dahin Beispielflüge).",
   "stand_datum": "2026-12-18",
-  "naechstes": "Bildschirmfotos in BEGRUENDUNG.md einsetzen; TestFlight-Upload wiederholen, sobald der App-Eintrag existiert",
-  "niels_muss": "App-Eintrag „Avinota“ in App Store Connect anlegen (Bundle com.nielspiter.avinota, ca. 3 Min.); später Ja zu Kosten der Flugdaten.",
+  "naechstes": "Nach Niels' Ja zum Flugdaten-Anbieter: echte Flugdaten anbinden (neue Datenquelle, Datenblatt)",
+  "niels_muss": "Flugdaten-Anbieter (Empfehlung AeroDataBox), Abos anlegen, Rechtstexte + Markenprüfung, Ja zum Einreichen.",
   "aufgaben": [
+    {
+      "titel": "VORSTELLUNG.md",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Apps/Startbahn/VORSTELLUNG.md",
+      "stunden": 0.5,
+      "stunden_ist": 0.3
+    },
+    {
+      "titel": "Größte Schrift: Bordkarte und Rechte-Betrag",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "aus den Bildschirmfotos gefunden und behoben",
+      "stunden": 0.5,
+      "stunden_ist": 0.3
+    },
     {
       "titel": "Store-Texte FR–PL gegenlesen",
       "status": "erledigt",
@@ -40,10 +56,11 @@
     },
     {
       "titel": "Prüflauf grün + Bildschirmfotos + TestFlight",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "Prüflauf grün 18.12. (50261317787); Fotos + TestFlight laufen",
-      "stunden": 2
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Prüflauf grün, Fotos, TestFlight Build 261 (Lauf 50297557755)",
+      "stunden": 2,
+      "stunden_ist": 1
     },
     {
       "titel": "Grundstil leicht und modern (22:55/23:00): 3 neue Claude-Stile, Platz 1 eingebaut, Astra ≥ 3 Stile + Blindurteil",
@@ -460,10 +477,10 @@
     {
       "titel": "Testversion (TestFlight)",
       "soll": "auf Ihrem iPhone",
-      "ist": "Prüflauf läuft; App-Eintrag in App Store Connect fehlt",
-      "status": "offen",
-      "datum": "2026-12-21",
-      "schaetzung": true,
+      "ist": "Build 261 in TestFlight",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "schaetzung": false,
       "niels": "ansehen"
     },
     {
@@ -494,6 +511,10 @@
   "verlauf": [
     {
       "datum": "2026-12-18",
+      "text": "Testversion 1.0 (Build 261) in TestFlight; Vorstellung und Begründung je Bildschirm fertig"
+    },
+    {
+      "datum": "2026-12-18",
       "text": "Erster grüner Prüflauf: App baut, 60 Tests bestanden"
     },
     {
@@ -518,6 +539,22 @@
     }
   ],
   "ergebnisse": [
+    {
+      "titel": "Testversion 1.0 (Build 261) in TestFlight",
+      "datum": "2026-12-18",
+      "link": "https://github.com/nielspiter/Neue-App/actions/runs/50297557755",
+      "fassung": "1"
+    },
+    {
+      "titel": "Vorstellung der App",
+      "datum": "2026-12-18",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/flugtracker-leitbild/Apps/Startbahn/VORSTELLUNG.md"
+    },
+    {
+      "titel": "Begründung je Bildschirm mit Alternativen",
+      "datum": "2026-12-18",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/flugtracker-leitbild/Apps/Startbahn/BEGRUENDUNG.md"
+    },
     {
       "titel": "Prüflauf grün (Bau + Tests)",
       "datum": "2026-12-18",
@@ -560,6 +597,13 @@
     "begruendung": "https://github.com/nielspiter/Neue-App/blob/claude/flugtracker-leitbild/Apps/Startbahn/BEGRUENDUNG.md",
     "vorstellung": "https://github.com/nielspiter/Neue-App/blob/claude/flugtracker-leitbild/Apps/Startbahn/VORSTELLUNG.md",
     "uebergabe": "https://github.com/nielspiter/Neue-App/blob/claude/flugtracker-leitbild/Apps/Startbahn/UEBERGABE.md",
+    "entscheidungsweg": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/koordination/entscheidungen/flugtracker.md"
+  },
+  "vorstellung": {
+    "datum": "2026-12-18",
+    "text": "Avinota: Flüge mit großer Abflugzeit, Bordkarte und Umsteige-Zeitachse; Bordkarte scannen; kostenloser Fluggastrechte-Prüfer (EU 261) mit fertigem Schreiben; Logbuch; 8 Sprachen; ohne Konto. In TestFlight (Build 261).",
+    "link": "https://github.com/nielspiter/Neue-App/blob/claude/flugtracker-leitbild/Apps/Startbahn/VORSTELLUNG.md",
+    "begruendung": "https://github.com/nielspiter/Neue-App/blob/claude/flugtracker-leitbild/Apps/Startbahn/BEGRUENDUNG.md",
     "entscheidungsweg": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/koordination/entscheidungen/flugtracker.md"
   }
 }

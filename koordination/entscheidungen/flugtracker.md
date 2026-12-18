@@ -1,5 +1,9 @@
 # Entscheidungen Flug-Tracker
 
+- 2026-12-18 15:15 Wien · Frage: Darstellung bei größter Schrift (Bordkarte bricht um, Betrag abgeschnitten) · Alternativen: A verkleinern bis 50 % + breiterer Abriss, B Bordkarte untereinander, C Schrift begrenzen · gewählt A (Bordkarte bleibt als Markenzeichen erkennbar; C wäre gegen Barrierefreiheit), Rechte-Betrag untereinander per ViewThatFits · Annahme ja · claude/flugtracker-leitbild 4dfb19b4.
+- 2026-12-18 15:15 Wien · Frage: Beträge mit oder ohne Nachkommastellen · gewählt ganze Beträge ohne (600 € wie in der Verordnung), sonst 2 Stellen · Annahme ja · 4dfb19b4.
+- 2026-12-18 15:15 Wien · TestFlight Build 261 hochgeladen (ungefragt, ENTSCHEIDUNGSWEG Nr. 4) · Lauf 50297557755.
+
 - 2026-12-18 09:30 Wien · Frage: Akzentfarbe endgültig (Astra-Urteil fehlt) · Alternativen: A Rollfeld-Grün #2F7A14, B Schwarz/Monochrom, C Fuchsia #C0177A, D Bernstein #B45309 (Bilder Apps/Startbahn/entwuerfe/farben/start-*.png, rechte-*.png) · gewählt A: größte freie Lücke im Stilregister, Bedeutung „freie Fahrt“, Grün nur als Akzent (DESIGN_STANDARD 2); Astra entfällt (Inhaber 17.12.) · Annahme ja · umgesetzt claude/flugtracker-leitbild 60661d86 (bereits im Code seit c3b9fdb9).
 - 2026-12-18 09:30 Wien · Frage: Start-Bildschirm A (große Zeit + Bordkarte) oder B (Abflugtafel zuerst) · gewählt A (87 vs. 83, eigenes Markenzeichen Zeit), B als Schalter `-startVariant board` im Code vorbereitet · Annahme ja · 60661d86.
 - 2026-12-18 09:30 Wien · Frage: Bezahlseite Ausführung · Alternativen A Liste + Preis (84, eigene Ausführung nötig), B Vergleichstabelle (Kern `.comparison`) · gewählt B: Kern fertig und geprüft, zeigt Gratis-Rechte-Prüfer deutlich · Annahme ja · Recipe.swift.
