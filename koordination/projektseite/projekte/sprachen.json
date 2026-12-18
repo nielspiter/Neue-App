@@ -9,9 +9,9 @@
   "von": "1 App-Programmierung › Sprachen lernen (Konto 1)",
   "ampel": "gelb",
   "fortschritt": 84,
-  "stand": "Pictolex ist auf den Projektstandard Design umgestellt (hell, Systemschrift, schwarze Pillen-Taste, Akzent Mohnrot, neues App-Symbol), Reise-Modus fertig, App-Store-Texte in 8 Sprachen, Begründung je Bildschirm mit Alternativen. Bundle-ID bei Apple angelegt; TestFlight wartet nur noch auf den App-Eintrag in App Store Connect. Prüflauf 50254871250 grün (App baut, Tests grün); Artikel-Prüfung für KI-Wörter eingebaut, Übersetzungen PT/NL/PL gegengelesen.",
+  "stand": "Pictolex ist auf den Projektstandard Design umgestellt (hell, Systemschrift, schwarze Pillen-Taste, Akzent Mohnrot, neues App-Symbol), Reise-Modus fertig, App-Store-Texte in 8 Sprachen, Begründung je Bildschirm mit Alternativen. Bundle-ID bei Apple angelegt; TestFlight wartet nur noch auf den App-Eintrag in App Store Connect. Prüfläufe 50254871250 und 50265004249 (Stand 16a9d45d, mit Artikel-Prüfung) grün (App baut, Tests grün); Artikel-Prüfung für KI-Wörter eingebaut, Übersetzungen PT/NL/PL gegengelesen.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Prüflauf für Artikel-Prüfung abwarten, Bildschirmfotos prüfen; sobald der App-Eintrag da ist: TestFlight-Upload.",
+  "naechstes": "Bildschirmfotos (Lauf 50284555274) prüfen; sobald der App-Eintrag in App Store Connect da ist: TestFlight-Upload.",
   "niels_muss": "App-Eintrag bei Apple anlegen (Frage sprachen-appstore-eintrag, 3 Minuten) – das ist das Einzige, was die Testversion noch aufhält.",
   "aufgaben": [
     {
