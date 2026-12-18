@@ -116,6 +116,7 @@ Bild: `docs/screenshots/Schaltpult-10-typenschild.jpg`, `docs/screenshots/Schalt
 - **Annahme:** Ein Typenschild-Foto reicht für Marke und Baujahr in den meisten Fällen; sonst „näher ran / weniger Spiegelung“ als Hinweis.
 - **Alternativen:** **Prüfschein** (alle Angaben als Tabelle zuerst – besser für Technik-Interessierte) `typenschild-2.jpg`; **Gelesen | Bedeutet** (zwei Spalten, 81) `typenschild-5.jpg`;
   der Fall **„Geht nicht – ehrlich“** ist gebaut (`typenschild-4.jpg`).
+- **Zum Bild:** Die Seite heißt „Prüfschein“, zeigt aber das Urteil („Geht“) ganz oben, darunter die Angaben – also die Fassung „Urteil zuerst“. Im Bild steht „Beispiel-Ergebnis“, weil in den Bildschirmfotos keine echte Auswertung läuft.
 - **Vorbereitet:** Kopf und Faktenblock sind getrennte Teile in `LabelResultView`; Reihenfolge tauschen = Prüfschein.
 
 ## 9. Bezahlseite
@@ -127,6 +128,8 @@ Bild: `docs/screenshots/Schaltpult-13-bezahlseite.jpg` (dunkel: `Schaltpult-16-b
 - **Entscheidung mit Abwägung:** Blindprüfer lag bei „Ein Satz“ vorn (86,5 gegen 84,5). Gebaut ist die Vergleichs-Fassung des Kerns, weil sie geprüft ist (Kern-Tests, größte Schrift)
   und die Gratis-Grenzen (1 Fernseher, 3 Fotos) zeigt, die sonst unklar blieben.
 - **Alternativen:** **Ein Satz** („Einmal 9,99 €, alles für immer“ – besser, wenn Einmalkauf allein bleibt) `bezahlseite-5.jpg`; **Beleg** (wie ein Kassenzettel, 85) `bezahlseite-4.jpg`.
+- **Hinweis zum Bild:** Das Bildschirmfoto zeigt beim Einmalkauf **19,99 €**. Das ist ein fester Beispielpreis des gemeinsamen Kerns (nur ohne Verbindung zum App Store, Hinweis „Beispielpreise“ unten auf der Seite).
+  Geplant bleiben **9,99 € einmalig**; der echte Preis kommt aus App Store Connect und erscheint in der fertigen App automatisch.
 - **Vorbereitet:** Bezahlseiten-Variante des Kerns ist ein Wert (`LayoutVariants.paywall`); Inhalte in `AppRecipe.paywall`.
 
 ## 10. Ich (Profil)
@@ -143,3 +146,5 @@ Bild: `docs/screenshots/Schaltpult-12-profil.jpg`
 - Astra (zweites Modell) konnte den hellen Stil nicht mehr bewerten (Guthaben leer, Inhaber 17.12.: spielt keine Rolle) → Blindtest durch Claude-Prüfer.
 - Echte Fernseher konnten nicht geprüft werden (keine Geräte in der Cloud). Alle Abläufe laufen mit dem Beispiel-Fernseher; echte Tests am Gerät stehen in `VORSTELLUNG.md` als Bitte an Niels.
 - Entwurfsbilder der Alternativen sind im alten Stil; beim Wechsel einer Variante wird sie im aktuellen Stil gebaut.
+- Der Hinweis vor dem ersten Foto (Zustimmung zur Auswertung, `Schaltpult-10-typenschild.jpg`) kommt aus dem gemeinsamen Kern und sagt „du“, die App sonst „Sie“. Den Kern ändert diese App nicht; als Vorschlag an die Steuerung gemeldet.
+- Alle 16 Bildschirmfotos sind am 18.12. erzeugt und angesehen (Lauf 50254222466): jede Seite zeigt das Richtige, hell und dunkel.
