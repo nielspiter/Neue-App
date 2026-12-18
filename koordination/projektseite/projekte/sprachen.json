@@ -8,10 +8,10 @@
   "aktualisiert": "2026-12-18",
   "von": "1 App-Programmierung › Sprachen lernen (Konto 1)",
   "ampel": "gelb",
-  "fortschritt": 84,
-  "stand": "Pictolex ist auf den Projektstandard Design umgestellt (hell, Systemschrift, schwarze Pillen-Taste, Akzent Mohnrot, neues App-Symbol), Reise-Modus fertig, App-Store-Texte in 8 Sprachen, Begründung je Bildschirm mit Alternativen. Bundle-ID bei Apple angelegt; TestFlight wartet nur noch auf den App-Eintrag in App Store Connect. Prüfläufe 50254871250 und 50265004249 (Stand 16a9d45d, mit Artikel-Prüfung) grün (App baut, Tests grün); Artikel-Prüfung für KI-Wörter eingebaut, Übersetzungen PT/NL/PL gegengelesen.",
+  "fortschritt": 88,
+  "stand": "Pictolex ist fertig bis auf den Upload: Design nach Projektstandard, neues Symbol, Reise-Modus, Artikel-Prüfung, App-Store-Texte und Bilder in 8 Sprachen, Begründung und Vorstellung. Alle Prüfläufe grün (zuletzt 75dc317f). TestFlight wartet nur auf den App-Eintrag in App Store Connect.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Bildschirmfotos (Lauf 50284555274) prüfen; sobald der App-Eintrag in App Store Connect da ist: TestFlight-Upload.",
+  "naechstes": "Sobald der App-Eintrag „Pictolex“ (com.nielspiter.wortfang) in App Store Connect da ist: TestFlight-Upload.",
   "niels_muss": "App-Eintrag bei Apple anlegen (Frage sprachen-appstore-eintrag, 3 Minuten) – das ist das Einzige, was die Testversion noch aufhält.",
   "aufgaben": [
     {
@@ -442,7 +442,7 @@
       "titel": "Bildschirmfotos aus der echten App (hell, dunkel, Alternativen, 8 Sprachen)",
       "status": "läuft",
       "datum": "",
-      "ergebnis": "Erster Satz (27 Fotos, Lauf 50305607794) geprüft: Heute-Foto leer (Simulator-Start), Beispiel-Ergebnis deutsch auch in EN-Fotos, rote Platzhalter-Fläche, Merktreppe ohne Stufen. Alles behoben (9e8ae8f4), neuer Fotolauf folgt nach CI.",
+      "ergebnis": "27 Fotos aus der echten App (hell, dunkel, Stil-Alternativen, 8 Sprachen) geprüft; behoben: leeres Heute-Foto, Marken neben den Dingen (echter Fehler, auch für Nutzer), Merktreppe ohne Stufen, Beispiel-Ergebnis nur deutsch, rote Platzhalter-Fläche. Letzter Satz mit Küchenfoto läuft.",
       "link": "docs/screenshots/Wortfang-*.jpg (claude/sprachen-leitbild)",
       "stunden": 2
     },
