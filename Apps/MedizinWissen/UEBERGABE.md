@@ -1,10 +1,18 @@
-# Übergabe Medizin-Wissen / „TintaTempo“ (für Nachfolger-Chat oder Konto 1)
+# Übergabe Medizin-Wissen / „TintaTempo“ (für Nachfolger-Chat)
 
-Stand 15.12.2026 ~04:00 Wien: Teil 4 → Übergabe an „1 App-Programmierung › Medizin-Wissen (Teil 5)“ (session_017o49zDRre37m11FWSgKk58). Wecker trig_01MTYkJDQnwidScSHFcrBuNX (stündlich :52) weckt Teil 5; alter Wecker trig_018so9P1C539AAMDoyGmSwZ2 gelöscht.
-Konto 2. Zweig: claude/medizinwissen-leitbild. Ordner Apps/MedizinWissen. Projektseite: koordination/projektseite/projekte/medizinwissen.json (cznay1).
-Keinen weiteren Wecker anlegen. Verboten: send_message, send_later, ArtifactData, Workflow. Commits mit [skip ci] + Mitautor-Zeile; Code-Prüflauf = Push ohne [skip ci].
+Stand 18.12.2026 ~11:00 Wien · **Konto 1 ist `besitzer`.** Kein Wecker (verboten), keine send_message/send_later/ArtifactData/Workflow/create_trigger/add_repo.
+Zweig: claude/medizinwissen-leitbild (hebc7k am 18.12. eingemischt). Projektseite: koordination/projektseite/projekte/medizinwissen.json (cznay1).
 
-## Kurzstand (wichtigste Fakten)
+## Stand 18.12. (Konto 1)
+- Erledigt: eigene Aufbau-Variante (Recipe.swift), Blindtest Runde 3 eingebaut (`InkButtonStyle`/`.ink` in Palette.swift, Gezielt üben als Textlink),
+  screenshots.txt (+ `-shotLearn YES` in StartView), docs/medizinwissen/privacy.html + support.html, marke/APPSTORE_TEXTE.md (8 Sprachen + Datenblatt),
+  BEGRUENDUNG.md, VORSTELLUNG.md; Entscheidungsweg, FUER_NIELS_AM_ENDE.md, Projektseite auf cznay1.
+- Apple: App-ID com.nielspiter.medizinwissen angelegt (Lauf 50255273216). **App-Eintrag fehlt** → Niels (FUER_NIELS_AM_ENDE.md).
+- Prüflauf CI 50254702455 (Commit e44db689) – Ergebnis prüfen. Danach: Bildschirmfotos
+  `gh api -X POST repos/nielspiter/neue-app/actions/workflows/screenshots.yml/dispatches -f ref=claude/medizinwissen-leitbild -f inputs[apps]=MedizinWissen`
+  und TestFlight (`... testflight.yml/dispatches -f ref=claude/medizinwissen-leitbild -f inputs[app]=MedizinWissen`); Upload klappt erst mit App-Eintrag.
+
+## Kurzstand früher (15.12.)
 - **Teil 5 (15.12. ~04:10 Wien):** Astra-Elemente Runde 1 EINGEBAUT (Commit 25b3bc7f): ResultView Umschalter Karten/Fallfragen + Fundklammer + Bearbeiten/Verwerfen,
   Start „Gezielt üben“, Ich „Fehlerspur“ (StudyCard.lastAnswer neu, Repetition.errorTrail/focusSubject, Test testErrorTrailAndFocus), 173 Texte.
   Prüflauf **49451440276** GRÜN (Bau + Tests). App-Store-Texte Entwurf 1 DE/EN: marke/APPSTORE_TEXTE.md. HTML-Nachbau entwuerfe/v2/v22.html + v22.png (render22.js).
