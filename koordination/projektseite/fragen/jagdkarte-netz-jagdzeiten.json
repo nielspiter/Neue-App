@@ -1,0 +1,14 @@
+{
+ "id": "jagdkarte-netz-jagdzeiten",
+ "projekt": "jagdkarte",
+ "art": "aufgabe",
+ "frage": "Für geprüfte Jagdzeiten in VentoMap muss ich die amtlichen Gesetzesseiten lesen. Dürfen die Chats diese zwei Seiten aufrufen?",
+ "warum": "Die Netz-Einstellungen der Cloud-Umgebung sperren www.gesetze-im-internet.de (Bundes-Jagdzeitenverordnung) und www.rv.hessenrecht.hessen.de (Hessische Jagdverordnung). Ohne diese Quellen zeigt die App keine Jagdzeiten an (keine Werte aus dem Gedächtnis). Später kommen die übrigen Länder dazu.",
+ "optionen": ["Ja, freigeben (Steuerung richtet es ein)", "Nein, ohne Jagdzeiten veröffentlichen", "Später"],
+ "empfehlung": 0,
+ "anleitung": [],
+ "prio": 3,
+ "status": "offen",
+ "quelle": "Apps/JagdKarte/UEBERGABE.md (Zweig claude/jagdkarte-leitbild)",
+ "erstellt": "2026-12-18T07:45:00Z"
+}
