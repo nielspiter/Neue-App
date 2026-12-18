@@ -210,7 +210,7 @@ struct PieceDetailView: View {
                 // Zustand mit Zeichen und Wort, nicht nur mit Farbe (Verbesserung Zweitprüfer).
                 Label(StaffStrip.statusText(section.state.status), systemImage: StaffStrip.statusSymbol(section.state.status))
                     .font(Stil.label)
-                    .foregroundStyle(section.state.status == .clean ? Stil.ink : (section.state.status == .shaky ? Stil.accent : Stil.muted))
+                    .foregroundStyle(Stil.color(section.state.status))
             }
             HStack(spacing: 10) {
                 DifficultyMarks(value: section.difficulty)
@@ -246,7 +246,13 @@ struct PlanBlock: View {
         VStack(alignment: .leading, spacing: 10) {
             PultLabel(T("plan.title"))
             if core.purchases.hasAccess {
-                RoadmapView(steps: PlanSteps.steps(piece, now: CoreClock.now), style: .timeline)
+                let weeks = WeekPlan.weeks(piece, from: CoreClock.now)
+                // Platz 1 (v2 6-3): Wochen-Zeitachse ab zwei Wochen; vorbereitete Alternative Tag für Tag mit `-plan days`.
+                if !weeks.isEmpty && UserDefaults.standard.string(forKey: "plan") != "days" {
+                    PlanWeeksView(piece: piece, weeks: weeks)
+                } else {
+                    RoadmapView(steps: PlanSteps.steps(piece, now: CoreClock.now), style: .timeline)
+                }
             } else {
                 Text(T("plan.locked"))
                     .font(Stil.text(.subheadline))
@@ -259,6 +265,97 @@ struct PlanBlock: View {
         .fullScreenCover(isPresented: $showPaywall) {
             PaywallView(content: core.paywall) { showPaywall = false }
         }
+    }
+}
+
+/// Fahrplan in Wochen (v2 Bildschirm 6, Variante 3 „Fahrplan-Zeitachse“, Einigung Claude + Astra):
+/// erledigte Abschnitte oben (nur „sauber“ im Zieltempo), dann je Woche die Ziel-Tempi, zuletzt Puffer und der Auftritt.
+struct PlanWeeksView: View {
+    let piece: Piece
+    let weeks: [PlanWeek]
+
+    var body: some View {
+        let done = piece.sections.filter { $0.state.status == .clean }
+        VStack(alignment: .leading, spacing: 0) {
+            if let date = piece.performanceDate {
+                let left = PracticePlan.daysLeft(until: date, from: CoreClock.now)
+                Text(T("plan.daysLeft", left))
+                    .font(Stil.text(.subheadline, weight: .medium))
+                    .foregroundStyle(Stil.accent)
+                    .padding(.bottom, 12)
+            }
+            if !done.isEmpty {
+                row(dot: .done, label: T("plan.done"),
+                    text: done.map { T("plan.done.line", $0.barsText, piece.targetBpm) }.joined(separator: " · "))
+            }
+            ForEach(Array(weeks.enumerated()), id: \.offset) { _, week in
+                row(dot: week.isCurrent ? .current : .upcoming, label: label(week), text: text(week), highlighted: week.isCurrent)
+            }
+            if let date = piece.performanceDate {
+                Hairline().padding(.vertical, 12)
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(date.local(.dateTime.day()))
+                        .font(Stil.figure(.largeTitle, weight: .light))
+                        .foregroundStyle(Stil.ink)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(date.local(.dateTime.month(.wide))) · \(T("plan.performance"))")
+                            .font(Stil.text(.body, weight: .medium))
+                            .foregroundStyle(Stil.ink)
+                        Text(T("plan.goal.final", piece.displayTitle, piece.targetBpm))
+                            .font(Stil.text(.footnote))
+                            .foregroundStyle(Stil.muted)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private enum Dot { case done, current, upcoming }
+
+    private func label(_ week: PlanWeek) -> String {
+        let range = "\(week.start.local(.dateTime.day().month(.abbreviated)))–\(week.end.local(.dateTime.day().month(.abbreviated)))"
+        return week.isCurrent ? "\(T("plan.week.current")) · \(range)" : range
+    }
+
+    private func text(_ week: PlanWeek) -> String {
+        if week.isBuffer { return T("plan.buffer") }
+        if week.goals.isEmpty { return T("plan.runThrough") }
+        return week.goals.compactMap { goal in
+            piece.section(goal.sectionID).map { T("plan.goal", $0.barsText, goal.bpm) }
+        }.joined(separator: " · ")
+    }
+
+    private func row(dot: Dot, label: String, text: String, highlighted: Bool = false) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            ZStack {
+                Rectangle().fill(Stil.hairline).frame(width: 1).frame(maxHeight: .infinity)
+                Circle()
+                    .fill(dot == .current ? Stil.accent : (dot == .done ? Stil.hairline : Stil.paper))
+                    .overlay(Circle().stroke(dot == .current ? Stil.accent.opacity(0.25) : Stil.hairline, lineWidth: dot == .current ? 4 : 1))
+                    .frame(width: 11, height: 11)
+                    .padding(.top, highlighted ? 18 : 6)
+                    .frame(maxHeight: .infinity, alignment: .top)
+            }
+            .frame(width: 14)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(label)
+                    .font(Stil.text(.footnote))
+                    .foregroundStyle(Stil.muted)
+                Text(text)
+                    .font(Stil.text(.body, weight: highlighted ? .medium : .regular))
+                    .foregroundStyle(dot == .done ? Stil.muted : Stil.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.vertical, highlighted ? 12 : 0)
+            .padding(.horizontal, highlighted ? 14 : 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(highlighted ? Stil.paperShade : Color.clear, in: RoundedRectangle(cornerRadius: Stil.corner, style: .continuous))
+            .padding(.bottom, 14)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 }
 

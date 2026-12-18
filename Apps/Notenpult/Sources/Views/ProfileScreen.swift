@@ -12,6 +12,7 @@ struct ProfileScreen: View {
     @AppStorage(ProfileScreen.reminderHourKey) private var reminderHour = 18
     @AppStorage(ProfileScreen.reminderMinuteKey) private var reminderMinute = 0
     @AppStorage(AppSprache.key) private var language = ""
+    @State private var showLanguage = UserDefaults.standard.string(forKey: "shotOpen") == "language"
 
     static let reminderKey = "reminder.on"
     static let reminderHourKey = "reminder.hour"
@@ -67,18 +68,27 @@ struct ProfileScreen: View {
                 }
 
                 Section {
-                    Picker(T("profile.language"), selection: $language) {
-                        Text(T("language.system")).tag("")
-                        ForEach(AppSprache.supported, id: \.self) { code in
-                            Text(AppSprache.nativeName(code)).tag(code)
+                    // Platz 1 v2 Bildschirm 7 (Variante 4 „Sprach-Blatt“): Zeile mit aktuellem Wert, Auswahl als Blatt.
+                    Button { showLanguage = true } label: {
+                        HStack {
+                            Text(T("profile.language")).foregroundStyle(Stil.ink)
+                            Spacer()
+                            Text(language.isEmpty ? T("language.system") : AppSprache.nativeName(language))
+                                .foregroundStyle(Stil.muted)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Stil.muted.opacity(0.6))
                         }
                     }
-                    .onChange(of: language) { _, code in AppSprache.applyToSystem(code) }
+                    .accessibilityValue(language.isEmpty ? T("language.system") : AppSprache.nativeName(language))
                 } header: {
                     Text(T("profile.language"))
                 } footer: {
                     Text(T("profile.language.footer"))
                 }
+            }
+            .sheet(isPresented: $showLanguage) {
+                LanguageSheet(language: $language)
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
             }
             .navigationTitle(T("tab.profile"))
         }
@@ -105,6 +115,61 @@ struct ProfileScreen: View {
 }
 
 /// Seite nach dem Fragebogen: der persönliche Übe-Plan in drei Schritten.
+/// Sprach-Blatt: „Wie das iPhone“ (mit der Sprache, die gerade gilt) und die acht Sprachen in ihrer eigenen Schreibweise.
+struct LanguageSheet: View {
+    @Binding var language: String
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                PultTitle(T("profile.language"), style: .title2)
+                    .padding(.top, 24)
+                Text(T("profile.language.footer"))
+                    .font(Stil.text(.subheadline))
+                    .foregroundStyle(Stil.muted)
+                    .padding(.top, 4)
+                    .padding(.bottom, 12)
+                row("", title: T("language.system"),
+                    detail: language.isEmpty ? AppSprache.nativeName(AppSprache.code) : nil)
+                ForEach(AppSprache.supported, id: \.self) { code in
+                    row(code, title: AppSprache.nativeName(code), detail: nil)
+                }
+            }
+            .pultMargins()
+        }
+        .pultBackground()
+    }
+
+    private func row(_ code: String, title: String, detail: String?) -> some View {
+        Button {
+            language = code
+            AppSprache.applyToSystem(code)
+            dismiss()
+        } label: {
+            VStack(spacing: 0) {
+                HStack {
+                    Text(title)
+                        .font(Stil.text(.body, weight: code.isEmpty ? .medium : .regular))
+                        .foregroundStyle(code.isEmpty ? Stil.accent : Stil.ink)
+                    Spacer()
+                    if let detail {
+                        Text(T("language.now", detail)).font(Stil.text(.subheadline)).foregroundStyle(Stil.muted)
+                    }
+                    if language == code {
+                        Image(systemName: "checkmark").foregroundStyle(Stil.accent)
+                    }
+                }
+                .frame(minHeight: 52)
+                Hairline()
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(language == code ? .isSelected : [])
+    }
+}
+
 struct PlanView: View {
     let answers: OnboardingAnswers
     let onContinue: () -> Void

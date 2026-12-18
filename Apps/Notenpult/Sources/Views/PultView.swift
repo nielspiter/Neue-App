@@ -63,14 +63,43 @@ struct PultView: View {
                 .padding(.top, 18)
 
             if let section {
-                VStack(alignment: .leading, spacing: 8) {
-                    PultLabel(T("pult.ladder"))
-                    Text(section.title)
-                        .font(Stil.text(.subheadline, weight: .semibold))
-                        .foregroundStyle(Stil.ink)
-                    LadderView(ladder: piece.ladder(for: section), state: section.state)
+                if Stil.stripPills {
+                    // Kammerton (Platz 1 v2 1-2): „Heute dran“ links, heutiges Tempo groß und leicht rechts, darunter die Treppe.
+                    VStack(alignment: .leading, spacing: 12) {
+                        Hairline()
+                        HStack(alignment: .lastTextBaseline) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(T("pult.now"))
+                                    .font(Stil.text(.subheadline))
+                                    .foregroundStyle(Stil.muted)
+                                Text(section.title)
+                                    .font(Stil.title(.title2))
+                                    .foregroundStyle(Stil.ink)
+                                Text(T("pult.goal", piece.targetBpm))
+                                    .font(Stil.text(.subheadline))
+                                    .foregroundStyle(Stil.muted)
+                            }
+                            Spacer(minLength: 8)
+                            Text("\(section.state.currentBpm)")
+                                .font(Stil.figure(size: 72))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                                .foregroundStyle(Stil.ink)
+                                .accessibilityLabel(T("ladder.now", section.state.currentBpm))
+                        }
+                        LadderView(ladder: piece.ladder(for: section), state: section.state, height: 72)
+                    }
+                    .padding(.top, Stil.gap)
+                } else {
+                    VStack(alignment: .leading, spacing: 8) {
+                        PultLabel(T("pult.ladder"))
+                        Text(section.title)
+                            .font(Stil.text(.subheadline, weight: .semibold))
+                            .foregroundStyle(Stil.ink)
+                        LadderView(ladder: piece.ladder(for: section), state: section.state)
+                    }
+                    .padding(.top, Stil.gap)
                 }
-                .padding(.top, Stil.gap)
             }
 
             toolRow
@@ -112,9 +141,9 @@ struct PultView: View {
                     Text(T("pult.example"))
                         .font(Stil.label)
                         .foregroundStyle(Stil.accent)
-                        .padding(.horizontal, 6)
+                        .padding(.horizontal, 8)
                         .padding(.vertical, 2)
-                        .overlay(RoundedRectangle(cornerRadius: Stil.corner).stroke(Stil.accent, lineWidth: 1))
+                        .overlay(Capsule().stroke(Stil.accent, lineWidth: 1))
                 }
             }
             NavigationLink(value: piece.id) {

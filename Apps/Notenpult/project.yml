@@ -39,7 +39,7 @@ targets:
         NSCameraUsageDescription: "NotaVolta fotografiert dein Notenblatt, um Tonart, Tempo und Abschnitte für deinen Übeplan zu erkennen."
         NSMicrophoneUsageDescription: "NotaVolta hört über das Mikrofon zu, damit das Stimmgerät die Tonhöhe erkennt und du einen Durchgang aufnehmen kannst. Das bleibt auf deinem iPhone."
         ITSAppUsesNonExemptEncryption: false
-        UIAppFonts: [BodoniModa.ttf, HankenGrotesk.ttf, MonaSans-Light.ttf, MonaSans-Regular.ttf, MonaSans-Medium.ttf, MonaSans-SemiBold.ttf]
+        UIAppFonts: [ReadexPro-Light.ttf, ReadexPro-Regular.ttf, ReadexPro-Medium.ttf, ReadexPro-SemiBold.ttf, MonaSans-Light.ttf, MonaSans-Regular.ttf, MonaSans-Medium.ttf, MonaSans-SemiBold.ttf]
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
     settings:

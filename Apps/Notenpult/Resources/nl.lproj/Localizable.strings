@@ -298,3 +298,13 @@
 "practice.log" = "Doorspeelbeurten";
 "practice.log.clean" = "zuiver · %d";
 "practice.log.again" = "nog eens · %d";
+"plan.daysLeft" = "nog %d dagen";
+"plan.done" = "Klaar";
+"plan.done.line" = "%1$@ schoon op ♩ %2$d";
+"plan.week.current" = "Deze week";
+"plan.buffer" = "Buffer · helemaal doorspelen, één keer voor publiek";
+"plan.goal" = "%1$@ op ♩ %2$d";
+"plan.goal.final" = "%1$@, helemaal, ♩ %2$d";
+"language.now" = "nu %@";
+"pult.now" = "Vandaag aan de beurt";
+"pult.goal" = "Doel ♩ %d";

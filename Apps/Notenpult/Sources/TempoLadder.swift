@@ -177,3 +177,59 @@ struct TapTempo {
 
     mutating func reset() { taps = [] }
 }
+
+// MARK: - Wochen-Fahrplan (Bildschirm 6, Platz 1 v2: Fahrplan-Zeitachse)
+
+/// Eine Woche im Fahrplan: Ziel-Tempo je noch nicht sauberem Abschnitt, oder Puffer (letzte Woche vor dem Auftritt).
+struct PlanWeek: Equatable {
+    struct Goal: Equatable {
+        var sectionID: UUID
+        var bpm: Int
+    }
+    var start: Date
+    /// Letzter Tag der Woche (höchstens der Tag vor dem Auftritt).
+    var end: Date
+    var goals: [Goal]
+    /// Puffer: ganz durchspielen, einmal vor Publikum.
+    var isBuffer: Bool
+    /// Die laufende Woche.
+    var isCurrent: Bool
+}
+
+enum WeekPlan {
+    /// Ab so vielen Tagen bis zum Auftritt plant NotaVolta in Wochen, darunter Tag für Tag (`PracticePlan.schedule`).
+    static let minimumDays = 14
+
+    /// Wochen von heute bis zum Tag vor dem Auftritt. Die letzte Woche ist Puffer; davor steigt das Ziel-Tempo jedes
+    /// offenen oder wackeligen Abschnitts gleichmäßig vom heutigen Stand bis zum Zieltempo (auf Stufen der Tempo-Leiter
+    /// abgerundet, die vorletzte Woche erreicht das Zieltempo). Ehrlich: Ziele, keine Vorhersage.
+    static func weeks(_ piece: Piece, from now: Date, calendar: Calendar = .current) -> [PlanWeek] {
+        guard let performance = piece.performanceDate else { return [] }
+        let days = PracticePlan.daysLeft(until: performance, from: now, calendar: calendar)
+        guard days >= minimumDays else { return [] }
+        let today = calendar.startOfDay(for: now)
+        let count = Int((Double(days) / 7).rounded(.up))
+        let practiceWeeks = max(1, count - 1)
+        let pending = PracticePlan.pendingSections(piece).sorted { $0.fromBar < $1.fromBar }
+        var result: [PlanWeek] = []
+        for index in 0..<count {
+            let start = calendar.date(byAdding: .day, value: index * 7, to: today) ?? today
+            let lastDay = min(index * 7 + 6, days - 1)
+            let end = calendar.date(byAdding: .day, value: lastDay, to: today) ?? start
+            let isBuffer = index == count - 1 && count > 1
+            var goals: [PlanWeek.Goal] = []
+            if !isBuffer {
+                goals = pending.map { section in
+                    let ladder = piece.ladder(for: section)
+                    let now = min(max(section.state.currentBpm, ladder.startBpm), ladder.targetBpm)
+                    let share = Double(index + 1) / Double(practiceWeeks)
+                    let raw = Double(now) + Double(ladder.targetBpm - now) * min(share, 1)
+                    let bpm = index + 1 >= practiceWeeks ? ladder.targetBpm : ladder.steps.last { Double($0) <= raw } ?? now
+                    return PlanWeek.Goal(sectionID: section.id, bpm: max(bpm, now))
+                }
+            }
+            result.append(PlanWeek(start: start, end: end, goals: goals, isBuffer: isBuffer, isCurrent: index == 0))
+        }
+        return result
+    }
+}

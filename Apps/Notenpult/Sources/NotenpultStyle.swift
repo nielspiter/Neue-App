@@ -28,6 +28,12 @@ struct NotenpultStyle {
     var accentFill: Color
     /// Schrift auf `accentFill`.
     var onAccent: Color
+    /// Zustand „sauber“ (Abschnitts-Streifen, Protokoll). Immer zusammen mit Zeichen oder Text, nie Farbe allein.
+    var good: Color? = nil
+    /// Zustand „wackelig“. Immer zusammen mit Zeichen oder Text.
+    var warn: Color? = nil
+    /// Abschnitts-Streifen: als Notensystem mit Taktstrichen (Volta) oder als runde Balken (Kammerton, Platz 1 v2).
+    var stripPills: Bool = false
 
     // MARK: Schriften
     var titleDesign: Font.Design
@@ -102,6 +108,11 @@ struct NotenpultStyle {
         if let f = titleFamily { return Font.custom(f, size: Self.baseSize(style), relativeTo: style).weight(weight).monospacedDigit() }
         return Font.system(style, design: figureDesign, weight: weight).monospacedDigit()
     }
+    /// Sehr große Ziffer mit fester Grundgröße (wächst mit der Schriftgröße mit), z. B. das heutige Tempo auf dem Pult.
+    func figure(size: CGFloat, weight: Font.Weight = .light) -> Font {
+        if let f = face(weight) { return Font.custom(f, size: size, relativeTo: .largeTitle).monospacedDigit() }
+        return Font.system(size: size, weight: weight, design: figureDesign).monospacedDigit()
+    }
     /// Kleine Überschrift über einem Abschnitt (wie eine Satzbezeichnung im Notentext).
     var label: Font { text(.caption, weight: .semibold) }
 
@@ -147,18 +158,6 @@ struct NotenpultStyle {
         buttonHeight: 50
     )
 
-    /// Grundstil „Stichplatte“ (Platz 1 der Abstimmung 14.12.2026, Apps/Notenpult/entwuerfe/bewertung.md):
-    /// reines Papierweiß, Notenlinien, Zinnober #D9381E, Titel Bodoni Moda, Text Hanken Grotesk, eckig.
-    static let stichplatte: NotenpultStyle = {
-        var s = vorlaeufig
-        s.accent = .np(0xD9381E, 0xFF6A4A)
-        s.accentFill = .np(0xC2301A, 0xD9381E)
-        s.titleFamily = "BodoniModa-Regular"
-        s.textFamily = "HankenGrotesk-Regular"
-        s.corner = 0
-        return s
-    }()
-
     /// Grundstil „Volta“ (v2, leicht und modern nach SOLL.md 22:55/23:00, entwuerfe/v2/stile.json): reines Weiß, kühles Hellgrau
     /// für Flächen, Mona Sans mit großen leichten Ziffern, Tomatenrot nur für „jetzt dran“, Knöpfe als dunkle Pille, feine Linien.
     static let volta: NotenpultStyle = {
@@ -190,8 +189,45 @@ struct NotenpultStyle {
         return s
     }()
 
-    /// Gültiger Stil. Grundstil später nur hier austauschen.
-    static let current = volta
+    /// Grundstil „Kammerton“ (Platz 1, Einigung Claude + Astra nach Runde 2, entwuerfe/abstimmung.md, 15.12.2026):
+    /// kühles Hellgrau als Grund, weiße Flächen darauf, Readex Pro mit großen leichten Ziffern, klares Blau führt,
+    /// Dunkelgrau = sauber, Bernstein = wackelig. Blau #2A62EB statt #2E6BFF, damit weiße Schrift sicher 5:1 erreicht.
+    static let kammerton: NotenpultStyle = {
+        var s = volta
+        s.paper = .np(0xF3F5F8, 0x0B0E13)
+        s.paperShade = .np(0xFFFFFF, 0x161A21)
+        s.ink = .np(0x10151C, 0xF1F3F6)
+        s.muted = .np(0x56606D, 0x9AA4B1)
+        s.staff = .np(0xC3CAD3, 0x3A424D)
+        s.hairline = .np(0xDFE4EA, 0x262C35)
+        s.accent = .np(0x2A62EB, 0x6B97FF)
+        s.accentFill = .np(0x2A62EB, 0x6B97FF)
+        s.onAccent = .np(0xFFFFFF, 0x0B0E13)
+        s.good = .np(0x3B4350, 0xC9D0D9)
+        s.warn = .np(0xE39B12, 0xF0B23A)
+        s.faces = [300: "ReadexPro-Light", 400: "ReadexPro-Regular", 500: "ReadexPro-Medium", 600: "ReadexPro-SemiBold"]
+        s.corner = 16
+        s.stripPills = true
+        return s
+    }()
+
+    /// Gültiger Stil: Kammerton. Vorbereitete Alternative „Volta“ (Weiß, Tomatenrot, Notensystem-Streifen) per Startargument
+    /// `-stil volta` (Bildschirmfotos der Alternativen, BEGRUENDUNG.md). Ein Wechsel für alle: nur hier umstellen.
+    static let current: NotenpultStyle = {
+        switch UserDefaults.standard.string(forKey: "stil") {
+        case "volta": return volta
+        default: return kammerton
+        }
+    }()
+
+    /// Farbe für einen Abschnitts-Zustand (Stile ohne eigene Zustandsfarben: Tinte, Akzent, Grau).
+    func color(_ status: SectionStatus) -> Color {
+        switch status {
+        case .clean: return good ?? ink
+        case .shaky: return warn ?? accent
+        case .open: return muted
+        }
+    }
 }
 
 /// Kurzer Zugriff für alle Ansichten.
@@ -276,23 +312,21 @@ struct DeskEdge: View {
     }
 }
 
-/// Kleine Überschrift über einem Abschnitt, in Versalien mit Sperrung.
+/// Kleine Überschrift über einem Abschnitt, in normaler Schreibweise (DESIGN_STANDARD 3: keine Versal-Etiketten).
 struct PultLabel: View {
     let text: String
     init(_ text: String) { self.text = text }
 
     var body: some View {
         Text(text)
-            .font(Stil.label)
-            .textCase(.uppercase)
-            .tracking(1.2)
+            .font(Stil.text(.subheadline, weight: .medium))
             .foregroundStyle(Stil.muted)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Seitentitel in Serifenschrift.
+/// Seitentitel in der Titelschrift des Grundstils.
 struct PultTitle: View {
     let text: String
     var style: Font.TextStyle = .largeTitle

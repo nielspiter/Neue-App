@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- NotaVolta, Fassung Kammerton (18.12.2026): gleiches Motiv wie logo-gemeinsam-1 (Wiederholungszeichen + Tempo-Treppe),
+       leichter gezeichnet: kühles Hellgrau, feine Notenlinien, Treppe im Kammerton-Blau #2A62EB. -->
+  <rect width="1024" height="1024" fill="#F3F5F8"/>
+  <g fill="#10151C">
+    <rect x="120" y="248" width="784" height="14" rx="7"/>
+    <rect x="120" y="377" width="784" height="14" rx="7"/>
+    <rect x="120" y="506" width="784" height="14" rx="7"/>
+    <rect x="120" y="635" width="784" height="14" rx="7"/>
+    <rect x="120" y="764" width="784" height="14" rx="7"/>
+    <rect x="120" y="248" width="34" height="530" rx="4"/>
+    <rect x="178" y="248" width="12" height="530" rx="6"/>
+    <circle cx="236" cy="448" r="26"/>
+    <circle cx="236" cy="577" r="26"/>
+  </g>
+  <path d="M 300 771 H 420 V 642 H 540 V 513 H 660 V 384 H 780 V 255 H 904" fill="none" stroke="#F3F5F8" stroke-width="104" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 300 771 H 420 V 642 H 540 V 513 H 660 V 384 H 780 V 255 H 904" fill="none" stroke="#2A62EB" stroke-width="60" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

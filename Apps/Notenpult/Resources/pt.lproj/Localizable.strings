@@ -298,3 +298,13 @@
 "practice.log" = "Passagens";
 "practice.log.clean" = "limpo · %d";
 "practice.log.again" = "outra vez · %d";
+"plan.daysLeft" = "faltam %d dias";
+"plan.done" = "Concluído";
+"plan.done.line" = "%1$@ limpo a ♩ %2$d";
+"plan.week.current" = "Esta semana";
+"plan.buffer" = "Folga · tocar tudo seguido, uma vez para alguém ouvir";
+"plan.goal" = "%1$@ a ♩ %2$d";
+"plan.goal.final" = "%1$@, completa, ♩ %2$d";
+"language.now" = "agora %@";
+"pult.now" = "Hoje é a vez de";
+"pult.goal" = "Meta ♩ %d";

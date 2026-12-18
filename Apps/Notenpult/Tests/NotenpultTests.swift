@@ -215,6 +215,39 @@ final class PracticePlanTests: XCTestCase {
         XCTAssertTrue(PracticePlan.schedule(piece, from: date(14), calendar: calendar).isEmpty)
     }
 
+    func testWeekPlanOnlyFromTwoWeeks() throws {
+        var piece = Piece.from(try SheetMusicFixture.analysis())
+        piece.performanceDate = date(27)  // 13 Tage: Tag-für-Tag-Plan
+        XCTAssertTrue(WeekPlan.weeks(piece, from: date(14), calendar: calendar).isEmpty)
+        piece.performanceDate = date(28)  // 14 Tage: zwei Wochen
+        XCTAssertEqual(WeekPlan.weeks(piece, from: date(14), calendar: calendar).count, 2)
+    }
+
+    func testWeekPlanRisesToTargetAndEndsWithBuffer() throws {
+        var piece = Piece.from(try SheetMusicFixture.analysis())
+        piece.performanceDate = calendar.date(byAdding: .day, value: 41, to: date(14))
+        piece.sections[0].state.status = .clean
+        let weeks = WeekPlan.weeks(piece, from: date(14), calendar: calendar)
+        XCTAssertEqual(weeks.count, 6)
+        XCTAssertTrue(weeks[0].isCurrent)
+        XCTAssertTrue(weeks.last?.isBuffer ?? false)
+        XCTAssertTrue(weeks.last?.goals.isEmpty ?? false)
+        XCTAssertFalse(weeks[0].goals.contains { $0.sectionID == piece.sections[0].id }, "Saubere Abschnitte haben kein Wochenziel")
+        let lastPractice = weeks[weeks.count - 2]
+        for goal in lastPractice.goals {
+            XCTAssertEqual(goal.bpm, piece.targetBpm, "Vorletzte Woche: Zieltempo")
+        }
+        // Ziele steigen nie und liegen auf Stufen der Tempo-Leiter.
+        for section in piece.sections.dropFirst() {
+            let ladder = piece.ladder(for: section)
+            let bpms = weeks.dropLast().compactMap { $0.goals.first { $0.sectionID == section.id }?.bpm }
+            XCTAssertEqual(bpms, bpms.sorted())
+            XCTAssertTrue(bpms.allSatisfy { ladder.steps.contains($0) })
+        }
+        // Die letzte Übewoche endet am Tag vor dem Auftritt.
+        XCTAssertEqual(PracticePlan.daysLeft(until: piece.performanceDate!, from: weeks.last!.end, calendar: calendar), 1)
+    }
+
     func testTodayPiecePrefersSelectionThenNextPerformance() throws {
         var a = Piece.from(try SheetMusicFixture.analysis(), now: date(1))
         var b = Piece.from(try SheetMusicFixture.analysis(), now: date(2))

@@ -2,14 +2,73 @@ import SwiftUI
 
 /// Takt-Streifen: das Stück als fünf Notenlinien, jeder Abschnitt ein Kästchen zwischen zwei Taktstrichen
 /// (Breite nach Taktzahl). Gefüllt = sauber, schraffiert = wackelig, leer = offen. Markenzeichen 1 (SOLL.md Abschnitt 6).
+/// Im Grundstil Kammerton (`Stil.stripPills`) werden die Abschnitte als runde Balken gezeichnet (Dunkelgrau = sauber,
+/// Bernstein = wackelig, hell = offen) mit Legende darunter; der gewählte Abschnitt bekommt einen blauen Ring.
 struct StaffStrip: View {
     let sections: [PieceSection]
     var selected: UUID?
     var height: CGFloat = 56
     var showsBarNumbers = true
+    var showsLegend = true
     var onSelect: ((PieceSection) -> Void)?
 
     var body: some View {
+        if Stil.stripPills { pills } else { staff }
+    }
+
+    /// Kammerton: runde Balken mit kleiner Lücke, Taktzahlen „von–bis“ darunter, Legende.
+    private var pills: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            GeometryReader { geometry in
+                let total = max(1, sections.reduce(0) { $0 + $1.bars })
+                let gaps = CGFloat(max(sections.count - 1, 0)) * 4
+                let usable = max(0, geometry.size.width - gaps)
+                HStack(spacing: 4) {
+                    ForEach(sections) { section in
+                        cell(section)
+                            .frame(width: max(14, usable * CGFloat(section.bars) / CGFloat(total)))
+                    }
+                }
+            }
+            .frame(height: 24)
+            if showsBarNumbers {
+                GeometryReader { geometry in
+                    let total = max(1, sections.reduce(0) { $0 + $1.bars })
+                    let gaps = CGFloat(max(sections.count - 1, 0)) * 4
+                    let usable = max(0, geometry.size.width - gaps)
+                    HStack(spacing: 4) {
+                        ForEach(sections) { section in
+                            let width = max(14, usable * CGFloat(section.bars) / CGFloat(total))
+                            Text(width > 44 && section.toBar != section.fromBar ? "\(section.fromBar)–\(section.toBar)" : "\(section.fromBar)")
+                                .font(Stil.text(.caption, weight: section.id == selected ? .semibold : .regular))
+                                .monospacedDigit()
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                                .foregroundStyle(section.id == selected ? Stil.accent : Stil.muted)
+                                .frame(width: width, alignment: .leading)
+                        }
+                    }
+                }
+                .frame(height: 16)
+                .accessibilityHidden(true)
+            }
+            if showsLegend {
+                HStack(spacing: 16) {
+                    ForEach([SectionStatus.clean, .shaky, .open], id: \.self) { status in
+                        HStack(spacing: 6) {
+                            Circle().fill(status == .open ? Stil.hairline : Stil.color(status)).frame(width: 9, height: 9)
+                            Text(Self.statusText(status))
+                        }
+                    }
+                }
+                .font(Stil.text(.footnote))
+                .foregroundStyle(Stil.muted)
+                .accessibilityHidden(true)
+            }
+        }
+    }
+
+    private var staff: some View {
         VStack(alignment: .leading, spacing: 4) {
             GeometryReader { geometry in
                 let total = max(1, sections.reduce(0) { $0 + $1.bars })
@@ -88,6 +147,22 @@ private struct StaffCell: View {
     let isSelected: Bool
 
     var body: some View {
+        if Stil.stripPills { pill } else { staffCell }
+    }
+
+    /// Kammerton: runder Balken, gewählter Abschnitt mit blauem Ring.
+    private var pill: some View {
+        ZStack {
+            Capsule().fill(status == .open ? Stil.hairline.opacity(0.7) : Stil.color(status))
+                .padding(isSelected ? 4 : 2)
+            if isSelected {
+                Capsule().stroke(Stil.accent, lineWidth: 2)
+            }
+        }
+        .contentShape(Rectangle())
+    }
+
+    private var staffCell: some View {
         Canvas { context, size in
             let top = size.height * 0.1
             let bottom = size.height * 0.9
@@ -185,7 +260,7 @@ struct LadderView: View {
                     let isCurrent = index == current && state.status != .clean
                     // Trittfläche
                     let tread = CGRect(x: x, y: y, width: width, height: isCurrent ? 4 : 2)
-                    context.fill(Path(tread), with: .color(isCurrent ? Stil.accent : (reached ? Stil.ink : Stil.hairline)))
+                    context.fill(Path(tread), with: .color(isCurrent ? Stil.accent : (reached ? (Stil.stripPills ? Stil.accent : Stil.ink) : Stil.hairline)))
                     // Setzstufe (senkrecht) zur nächsten Stufe
                     if index + 1 < count {
                         let nextRise = CGFloat(index + 1) / CGFloat(count - 1)
@@ -193,7 +268,7 @@ struct LadderView: View {
                         var riser = Path()
                         riser.move(to: CGPoint(x: x + width, y: y + 1))
                         riser.addLine(to: CGPoint(x: x + width, y: nextY))
-                        context.stroke(riser, with: .color(reached ? Stil.ink : Stil.hairline), lineWidth: 1)
+                        context.stroke(riser, with: .color(reached ? (Stil.stripPills ? Stil.accent : Stil.ink) : Stil.hairline), lineWidth: 1)
                     }
                 }
                 // Grundlinie

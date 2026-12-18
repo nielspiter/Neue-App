@@ -298,3 +298,13 @@
 "practice.log" = "Przebiegi";
 "practice.log.clean" = "czysto · %d";
 "practice.log.again" = "jeszcze raz · %d";
+"plan.daysLeft" = "jeszcze %d dni";
+"plan.done" = "Gotowe";
+"plan.done.line" = "%1$@ czysto przy ♩ %2$d";
+"plan.week.current" = "Ten tydzień";
+"plan.buffer" = "Zapas · zagrać całość, raz przed publicznością";
+"plan.goal" = "%1$@ przy ♩ %2$d";
+"plan.goal.final" = "%1$@, w całości, ♩ %2$d";
+"language.now" = "teraz %@";
+"pult.now" = "Dziś ćwiczysz";
+"pult.goal" = "Cel ♩ %d";

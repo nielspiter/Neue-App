@@ -223,7 +223,7 @@ struct PracticeView: View {
                             .font(Stil.figure(.body, weight: .semibold))
                             .frame(width: 22, alignment: .leading)
                         Image(systemName: pass.clean ? "checkmark" : "arrow.counterclockwise")
-                            .foregroundStyle(pass.clean ? Stil.ink : Stil.accent)
+                            .foregroundStyle(Stil.color(pass.clean ? .clean : .shaky))
                             .frame(width: 18)
                         Text(pass.clean ? T("practice.log.clean", pass.bpm) : T("practice.log.again", pass.bpm))
                             .font(Stil.text(.body))
