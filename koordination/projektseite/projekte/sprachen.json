@@ -5,7 +5,7 @@
  "zustaendig": "Konto 1",
  "leitbild": "Duolingo (Abgleich Babbel)",
  "kurz": "Pictolex: Sprachen lernen aus dem eigenen Alltag – Foto rein, Wörter mit Satz und Aussprache raus, tägliche Runde ohne Energie-Sperre.",
- "aktualisiert": "2026-12-18 09:40 Wien",
+ "aktualisiert": "2026-12-18 11:10 Wien",
  "von": "1 App-Programmierung › Sprachen lernen (Konto 1)",
  "ampel": "gelb",
  "fortschritt": 84,
@@ -217,12 +217,13 @@
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "läuft",
+   "status": "erledigt",
    "datum": "2026-12-18",
-   "ergebnis": "Zweiter Prüfer liest PT/NL/PL gegen.",
+   "ergebnis": "Zweiter Prüfer: Platzhalter in PT/NL/PL alle korrekt; 25 Wort-/Grammatikfehler korrigiert (Qualität 4–4,5/5); Tage-Zählung („1 Tage“) in allen 8 Sprachen neutral formuliert. Startpaket 576 Einträge geprüft: 0 Fehler.",
    "link": "",
    "nr": 21,
-   "stunden": 1
+   "stunden": 1,
+   "stunden_ist": 1
   },
   {
    "nr": 22,
@@ -328,9 +329,9 @@
    "nr": 32,
    "phase": "Veröffentlichung",
    "titel": "Hürde: KI-Wortqualität – Prüfliste 200 Alltagswörter je Lernsprache vor Freigabe",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "läuft",
+   "datum": "2026-12-18",
+   "ergebnis": "Startpaket (72 Wörter × 8 Sprachen) geprüft: 0 Fehler. KI-Wörter aus Fotos: Prüfung mit echten Fotos nach TestFlight.",
    "link": "",
    "stunden": 1
   },
