@@ -184,7 +184,6 @@ struct PassView: View {
                 }
                 .buttonStyle(LButtonStyle(kind: .red))
                 .disabled(trashItems.isEmpty || busy)
-                .opacity(trashItems.isEmpty ? 0.4 : 1)
             }
             .padding(.horizontal, LStyle.gutter)
             .padding(.vertical, 12)

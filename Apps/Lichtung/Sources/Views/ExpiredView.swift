@@ -86,7 +86,6 @@ struct ExpiredView: View {
             }
             .buttonStyle(LButtonStyle(kind: .red))
             .disabled(!enabled)
-            .opacity(enabled ? 1 : 0.4)
         }
         .padding(.horizontal, LStyle.gutter)
         .padding(.vertical, 12)

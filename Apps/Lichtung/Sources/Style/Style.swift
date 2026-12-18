@@ -205,12 +205,26 @@ struct LButtonStyle: ButtonStyle {
     var kind: Kind = .black
 
     func makeBody(configuration: Configuration) -> some View {
+        LButtonBody(configuration: configuration, kind: kind)
+    }
+}
+
+/// Aussehen des Knopfs; gesperrt = graue Fläche mit gut lesbarer grauer Schrift statt blasser Akzentfarbe.
+private struct LButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    let kind: LButtonStyle.Kind
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        let fill: Color = !isEnabled && kind != .outline ? LStyle.tint
+            : kind == .black ? LStyle.fg : kind == .red ? LStyle.ac : Color.clear
+        let text: Color = !isEnabled ? LStyle.mute : kind == .outline ? LStyle.fg : LStyle.onDark
         configuration.label
             .textRole(.bodyStrong)
             .padding(.horizontal, 22)
             .frame(minHeight: 52)
-            .foregroundStyle(kind == .outline ? LStyle.fg : LStyle.onDark)
-            .background(Capsule().fill(kind == .black ? LStyle.fg : kind == .red ? LStyle.ac : Color.clear))
+            .foregroundStyle(text)
+            .background(Capsule().fill(fill))
             .overlay(Capsule().strokeBorder(kind == .outline ? LStyle.line : Color.clear, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.75 : 1)
             .contentShape(Capsule())
@@ -236,7 +250,6 @@ struct DeleteBar: View {
                 Button(T("action.delete"), action: action)
                     .buttonStyle(LButtonStyle(kind: .red))
                     .disabled(!enabled)
-                    .opacity(enabled ? 1 : 0.4)
             }
             .padding(.horizontal, LStyle.gutter)
             .padding(.vertical, 12)
