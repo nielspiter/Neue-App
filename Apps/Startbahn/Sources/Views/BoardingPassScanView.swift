@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotoCore
 import PhotosUI
 import Vision
 import VisionKit

@@ -200,7 +200,7 @@ struct ConnectionStrip: View {
                 .font(Typo.text(15, .semibold, .headline)).foregroundStyle(tone)
             GeometryReader { geo in
                 let total = max(1, departure.timeIntervalSince(arrival))
-                func x(_ d: Date) -> CGFloat { geo.size.width * CGFloat(min(1, max(0, d.timeIntervalSince(arrival) / total))) }
+                let x: (Date) -> CGFloat = { d in geo.size.width * CGFloat(min(1, max(0, d.timeIntervalSince(arrival) / total))) }
                 ZStack(alignment: .leading) {
                     Capsule().fill(Palette.hair).frame(height: 2)
                     Capsule().fill(tone).frame(width: max(0, x(gateClose) - x(atGate)), height: 4).offset(x: x(atGate))
