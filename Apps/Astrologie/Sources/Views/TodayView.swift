@@ -202,12 +202,22 @@ struct MoonDayArc: View {
         var nowFraction: Double
     }
 
-    private var plan: DayPlan {
+    /// Ergebnis je Tag und Ort merken: 97 Himmelsrechnungen nicht bei jedem Neuzeichnen wiederholen.
+    @MainActor private static var cache: (key: String, plan: DayPlan)?
+
+    @MainActor private var plan: DayPlan {
         let storedLat = UserDefaults.standard.object(forKey: "sky.lastLat") as? Double
         let storedLon = UserDefaults.standard.object(forKey: "sky.lastLon") as? Double
         let lat: Double = storedLat ?? birth.latitude
         let lon: Double = storedLon ?? birth.longitude
         let start = Calendar.current.startOfDay(for: .now)
+        let fraction = min(1, max(0, Date.now.timeIntervalSince(start) / 86_400))
+        let key = "\(start.timeIntervalSince1970)|\(Int(lat * 10))|\(Int(lon * 10))"
+        if let cached = Self.cache, cached.key == key {
+            var p = cached.plan
+            p.nowFraction = fraction
+            return p
+        }
         var up: [Bool] = []
         var rise: Date?
         var set: Date?
@@ -220,8 +230,9 @@ struct MoonDayArc: View {
             }
             up.append(isUp)
         }
-        let fraction = min(1, max(0, Date.now.timeIntervalSince(start) / 86_400))
-        return DayPlan(up: up, rise: rise, set: set, nowFraction: fraction)
+        let result = DayPlan(up: up, rise: rise, set: set, nowFraction: fraction)
+        Self.cache = (key, result)
+        return result
     }
 
     var body: some View {

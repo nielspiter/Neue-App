@@ -428,6 +428,8 @@ struct HorizonStrip: View {
                 context.draw(Text(T(key)).font(.system(size: 10, weight: .medium)).foregroundColor(Ink.mute),
                              at: CGPoint(x: x, y: size.height - 10))
             }
+            // Beschriftungen, die sich überdecken würden, weglassen (die höher stehende behält ihre).
+            var labelled: [CGPoint] = []
             for row in rows {
                 let body = row.body
                 let pos = row.pos
@@ -438,9 +440,11 @@ struct HorizonStrip: View {
                 let color = body == .sun ? Ink.sun : Ink.midnight
                 context.fill(Path(ellipseIn: CGRect(x: x - dot / 2, y: clampedY - dot / 2, width: dot, height: dot)),
                              with: .color(color.opacity(pos.altitude < 0 ? 0.3 : 1)))
-                if pos.altitude >= 0 {
-                    context.draw(Text(TransitText.body(body)).font(.system(size: 10)).foregroundColor(Ink.ink),
-                                 at: CGPoint(x: x, y: clampedY - 11))
+                let labelAt = CGPoint(x: x, y: clampedY - 11)
+                let free = !labelled.contains { abs($0.x - labelAt.x) < 46 && abs($0.y - labelAt.y) < 14 }
+                if pos.altitude >= 0 && free {
+                    labelled.append(labelAt)
+                    context.draw(Text(TransitText.body(body)).font(.system(size: 10)).foregroundColor(Ink.ink), at: labelAt)
                 }
             }
         }
