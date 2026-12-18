@@ -5,14 +5,14 @@
   "zustaendig": "Konto 1 (Konto 2 hilft)",
   "leitbild": "CapCut: Video- und Fotoeditor (ByteDance)",
   "kurz": "Gradino: Foto/Video rein – Befund (schief, zu dunkel, Farbstich) und Reparatur mit einem Tipp, Probestreifen statt Regler, alles auf dem Gerät.",
-  "aktualisiert": "2026-12-17 01:20 Wien",
+  "aktualisiert": "2026-12-18 10:30 Wien",
   "von": "1 App-Programmierung › Fotobearbeitung (Konto 1)",
   "ampel": "gruen",
-  "fortschritt": 64,
-  "stand": "App „Gradino“ gebaut, helles Design mit Astra abgestimmt. Neu: „Alles richten“ ändert die Farbe nicht mehr ungefragt – Farbe nur über den Probestreifen. TestFlight wartet auf den App-Eintrag bei Apple.",
-  "stand_datum": "2026-12-17",
-  "naechstes": "Serie: „5 prüfen“ als Hauptaktion; erster Start mit Beispielfoto; Lehren aus der Recherche; TestFlight sobald App-Eintrag da.",
-  "niels_muss": "App-Eintrag „Gradino“ in App Store Connect anlegen (ca. 3 Min., Anleitung in der Frage).",
+  "fortschritt": 78,
+  "stand": "Gradino ist fertig gebaut: Beispielfoto beim ersten Start, Serie zeigt Problemfotos zuerst. Store-Texte in 8 Sprachen, Datenschutzseite, Begründung je Bildschirm mit Alternativen und Vorstellung liegen bereit. Prüflauf und Bildschirmfotos laufen; danach TestFlight.",
+  "stand_datum": "2026-12-18",
+  "naechstes": "Prüflauf grün → TestFlight-Upload. Scheitert er wieder am fehlenden App-Eintrag, steht die 3-Minuten-Anleitung in FUER_NIELS_AM_ENDE.md.",
+  "niels_muss": "Nur am Ende (gebündelt): App-Eintrag „Gradino“ in App Store Connect anlegen, Preise bestätigen, Name/Anschrift für die Datenschutzseite.",
   "aufgaben": [
     {
       "nr": 1,
@@ -73,11 +73,12 @@
       "nr": 6,
       "phase": "Leitbild",
       "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "wartet auf Video-Chat",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Ersatz nach Video-Bremse (Inhaber 14.12. 23:10): Hilfeseiten, 54 Bewertungen, 8 Tests (RECHERCHE.md)",
       "link": "",
-      "stunden": 1
+      "stunden": 1,
+      "stunden_ist": 1
     },
     {
       "nr": 7,
@@ -138,11 +139,12 @@
       "nr": 12,
       "phase": "Entwürfe",
       "titel": "Entwürfe Satz B von einem zweiten Modell",
-      "status": "in Arbeit",
+      "status": "erledigt",
       "datum": "2026-12-14",
-      "ergebnis": "Astra-Entwurfs-Auftrag in anfrage.txt (frage-design-lichtprobe-entwurf-1)",
+      "ergebnis": "Astra lieferte 3 Grundstile (Peillinie, Kontaktreihe, Stufenmaß), Runde 1 15.12.",
       "link": "",
-      "stunden": 2
+      "stunden": 2,
+      "stunden_ist": 2
     },
     {
       "nr": 13,
@@ -170,11 +172,12 @@
       "nr": 34,
       "phase": "Entwürfe",
       "titel": "Astra-Abstimmung bis 3 Runden, Platz 1 bauen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Einigung Runde 1: Stufenlicht/Peillinie v2.1 eingebaut (bewertung.md)",
       "link": "",
-      "stunden": 2
+      "stunden": 2,
+      "stunden_ist": 2
     },
     {
       "nr": 15,
@@ -220,11 +223,12 @@
       "nr": 19,
       "phase": "Bau",
       "titel": "Ehrliche Bezahlseite und Schutz-Bausteine einbauen",
-      "status": "in Arbeit",
-      "datum": "",
-      "ergebnis": "Kern-Bezahlseite „Vergleich“ eingebaut (5 gratis/Woche, Monat/Jahr/Dauerkauf); eigener Preiszettel folgt",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Kern-Bezahlseite „calm“, 5 gratis/Woche, kein Wochenabo",
       "link": "",
-      "stunden": 3
+      "stunden": 3,
+      "stunden_ist": 3
     },
     {
       "nr": 20,
@@ -250,11 +254,12 @@
       "nr": 22,
       "phase": "Bau",
       "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "check_strings grün (18.12.)",
       "link": "",
-      "stunden": 2
+      "stunden": 2,
+      "stunden_ist": 2
     },
     {
       "nr": 23,
@@ -290,9 +295,9 @@
       "nr": 26,
       "phase": "Veröffentlichung",
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-      "status": "offen",
+      "status": "in Arbeit",
       "datum": "",
-      "ergebnis": "",
+      "ergebnis": "Store-Texte 8 Sprachen + Prüfer-Hinweis (Apps/Lichtprobe/docs/store-texte.md), Datenschutz-/Hilfeseite (docs/lichtprobe/), Datenblatt „keine Daten erfasst“; Bildschirmfotos laufen",
       "link": "",
       "stunden": 4
     },
@@ -330,11 +335,12 @@
       "nr": 30,
       "phase": "Veröffentlichung",
       "titel": "Hürde: Apple 4.3 – Nische im Prüfer-Text klar machen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Prüfer-Hinweis gegen 4.3 in docs/store-texte.md; Beispielfoto zum Testen ohne Kauf",
       "link": "",
-      "stunden": 0.5
+      "stunden": 0.5,
+      "stunden_ist": 0.5
     },
     {
       "nr": 31,
@@ -350,21 +356,23 @@
       "nr": 32,
       "phase": "Veröffentlichung",
       "titel": "Hürde: Schriften-Lizenzen (OFL) beilegen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "entfällt: Systemschrift SF Pro nach Projektstandard",
       "link": "",
-      "stunden": 0.5
+      "stunden": 0.5,
+      "stunden_ist": 0.5
     },
     {
       "nr": 33,
       "phase": "Veröffentlichung",
       "titel": "Hürde: Zugriffstexte Fotomediathek ehrlich formulieren",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "nur „Fotos hinzufügen“-Recht, ehrlicher Text; Auswahl über Apple-Fotoauswahl",
       "link": "",
-      "stunden": 0.5
+      "stunden": 0.5,
+      "stunden_ist": 0.5
     },
     {
       "nr": 35,
@@ -380,11 +388,12 @@
       "nr": 36,
       "phase": "Leitbild",
       "titel": "Recherche Videos (mind. 15, SOLL.md 19:30)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "bisher 5 beauftragt",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Ersatz: Internet-Recherche statt bezahlter Videos (Video-Bremse 23:10)",
       "link": "",
-      "stunden": 2
+      "stunden": 2,
+      "stunden_ist": 2
     },
     {
       "nr": 37,
@@ -416,6 +425,39 @@
       "link": "",
       "stunden": 4,
       "stunden_ist": 3
+    },
+    {
+      "nr": 40,
+      "phase": "Bau",
+      "titel": "Bau: erster Start mit Beispielfoto, Serie „ansehen“ zuerst",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Commit c9ee978a",
+      "link": "",
+      "stunden": 1,
+      "stunden_ist": 1
+    },
+    {
+      "nr": 41,
+      "phase": "Bau",
+      "titel": "BEGRUENDUNG.md je Bildschirm mit Alternativen",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Apps/Lichtprobe/BEGRUENDUNG.md",
+      "link": "",
+      "stunden": 1.5,
+      "stunden_ist": 1.5
+    },
+    {
+      "nr": 42,
+      "phase": "Bau",
+      "titel": "VORSTELLUNG.md",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Apps/Lichtprobe/VORSTELLUNG.md",
+      "link": "",
+      "stunden": 0.5,
+      "stunden_ist": 0.5
     }
   ],
   "meilensteine": [
@@ -431,9 +473,8 @@
     },
     {
       "titel": "Astra-Abstimmung",
-      "datum": "2026-12-16",
-      "status": "offen",
-      "schaetzung": true
+      "datum": "2026-12-15",
+      "status": "erledigt"
     },
     {
       "titel": "Erste Testversion (TestFlight)",
@@ -467,6 +508,10 @@
     "Preise 3,99 €/Monat, 24,99 €/Jahr, 49,99 € einmal (Annahme)"
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-18",
+      "text": "Letzte Bau-Punkte, Store-Texte, Begründung und Vorstellung fertig; Prüflauf gestartet."
+    },
     {
       "datum": "2026-12-14 17:20",
       "text": "Konto 2 übernimmt (Konto 1 hatte als „Feinschnitt“ begonnen). Leitbild, Soll, Entwürfe Runde 1 fertig."
@@ -533,6 +578,34 @@
       "zweig": "claude/fotobearbeitung-leitbild",
       "fassung": "1",
       "datum": "2026-12-15"
+    },
+    {
+      "titel": "Begründung je Bildschirm mit Alternativen",
+      "repo_pfad": "Apps/Lichtprobe/BEGRUENDUNG.md",
+      "zweig": "claude/fotobearbeitung-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "Vorstellung",
+      "repo_pfad": "Apps/Lichtprobe/VORSTELLUNG.md",
+      "zweig": "claude/fotobearbeitung-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "App-Store-Texte 8 Sprachen",
+      "repo_pfad": "Apps/Lichtprobe/docs/store-texte.md",
+      "zweig": "claude/fotobearbeitung-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "Datenschutzseite",
+      "repo_pfad": "docs/lichtprobe/privacy.html",
+      "zweig": "claude/fotobearbeitung-leitbild",
+      "fassung": "1",
+      "datum": "2026-12-18"
     }
   ],
   "leitbild_info": {

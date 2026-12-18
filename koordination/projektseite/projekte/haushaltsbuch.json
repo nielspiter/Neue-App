@@ -353,9 +353,9 @@
       "nr": 35,
       "phase": "Abschluss",
       "titel": "Abschlussbericht BEGRUENDUNG.md je Bildschirm mit Alternativen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "BEGRUENDUNG.md (Bildschirmfotos folgen mit dem Prüflauf)",
       "link": "",
       "stunden": 1
     },
@@ -363,9 +363,9 @@
       "nr": 36,
       "phase": "Abschluss",
       "titel": "Vorstellung der App (VORSTELLUNG.md)",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "VORSTELLUNG.md (Bildschirmfotos folgen mit dem Prüflauf)",
       "link": "",
       "stunden": 1
     }
@@ -463,6 +463,27 @@
       "repo_pfad": "Apps/Monatsrest/STORE.md",
       "zweig": "claude/haushaltsbuch-leitbild",
       "datum": "2026-12-15"
+    },
+    {
+      "titel": "Begründung je Bildschirm mit Alternativen",
+      "repo_pfad": "Apps/Monatsrest/BEGRUENDUNG.md",
+      "zweig": "claude/haushaltsbuch-leitbild",
+      "fassung": "18.12.2026",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "Vorstellung der App",
+      "repo_pfad": "Apps/Monatsrest/VORSTELLUNG.md",
+      "zweig": "claude/haushaltsbuch-leitbild",
+      "fassung": "18.12.2026",
+      "datum": "2026-12-18"
+    },
+    {
+      "titel": "Name und App-Symbol (Vergleich)",
+      "repo_pfad": "Apps/Monatsrest/marke/logos-vergleich.png",
+      "zweig": "claude/haushaltsbuch-leitbild",
+      "fassung": "18.12.2026",
+      "datum": "2026-12-18"
     }
   ],
   "leitbild_info": "Finanzguru: Apple-Anmeldung nicht belegt (eher nein), kein iCloud-Abgleich (eigenes Konto auf Anbieter-Servern), keine Webversion (iOS, Android, Mac-App, Chrome-Erweiterung). Money Manager: keine Anmeldung, iCloud nur Sicherung, Geräte-Abgleich kostenpflichtig, PC-Manager im WLAN statt Web.",

@@ -107,6 +107,44 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Multicast-Berechtigung** bei Apple beantragen (kostenlos, Formular) – Suche wird schneller; ohne geht es auch.
 - **Markenprüfung „Zapuno“** (DPMA/EUIPO/USPTO Kl. 9), Domains; Datenschutz-/Hilfeseite mit Name, Anschrift, E-Mail des Anbieters.
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Begründung je Bildschirm: Apps/Schaltpult/BEGRUENDUNG.md, Vorstellung: Apps/Schaltpult/VORSTELLUNG.md (Zweig claude/fernbedienung-leitbild).
+## laufen (Lapio, Ordner Hausrunde)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., nur falls der TestFlight-Upload daran scheitert):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Lapio – Lauf & Rad privat“ (falls vergeben „Lapio: Lauf & Rad“), Sprache Deutsch, Bundle-ID `com.nielspiter.hausrunde` (schon bei Apple angelegt), SKU `hausrunde` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `hausrunde.premium.yearly` 24,99 €/Jahr mit 7 Tagen gratis, `hausrunde.premium.monthly` 3,99 €/Monat.
+- **Markenprüfung „Lapio“** (DPMA/EUIPO/USPTO Kl. 9/42), Domains – Websuche 18.12. ohne App gleichen Namens; bis dahin wird mit Lapio gebaut.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/hausrunde/privacy.html`, `support.html`).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung der Store-Texte (`Apps/Hausrunde/STORE.md`) PL/NL/PT empfohlen.
+
+## scanner (Folenda, Ordner Hausakte)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Folenda – Papiere & Fristen“ (falls vergeben „Folenda: Hausakte“), Sprache Deutsch, Bundle-ID `com.nielspiter.hausakte` (am 18.12. bei Apple angelegt), SKU `hausakte` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- **Kauf-Angebote anlegen** – Empfehlung (gilt als Annahme): Jahresabo `hausakte.voll.yearly` 9,99 €/Jahr, Einmalkauf `hausakte.voll.lifetime` 19,99 € (nicht verbrauchbar). Gratis: 15 Papiere + Notfallmappe für die Familie. Kein Wochenabo.
+- **Markenprüfung „Folenda“** (DPMA/EUIPO/USPTO Kl. 9/42), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Folenda gebaut.
+- **Recht Ausweis-Kopien:** Die App weist darauf hin, Kopien nur für eigene Zwecke aufzubewahren. Empfehlung: so lassen; kurze anwaltliche Prüfung vor der Einreichung optional.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/hausakte/privacy.html`, `support.html`).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung der Store-Texte FR/ES/IT/PT/NL/PL empfohlen.
+## fotobearbeitung (Gradino, Ordner Lichtprobe)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Gradino“ (falls vergeben „Gradino: Foto richten“), Sprache Deutsch, Bundle-ID `com.nielspiter.lichtprobe`, SKU `gradino` → „Erstellen“. Danach lädt der Chat die Testversion selbst hoch.
+- **Preise anlegen** – Empfehlung (gilt als Annahme): `lichtprobe.voll.monthly` 3,99 €/Monat, `lichtprobe.voll.yearly` 24,99 €/Jahr, `lichtprobe.voll.lifetime` 49,99 € einmal; gratis 5 Befunde pro Woche, kein Wasserzeichen.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/lichtprobe/privacy.html`, `support.html`, Zweig claude/fotobearbeitung-leitbild).
+- **Markenprüfung „Gradino“** (DPMA/EUIPO/USPTO Kl. 9), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Gradino gebaut.
+- Store-Texte (8 Sprachen, `Apps/Lichtprobe/docs/store-texte.md`) vor dem Einreichen von Muttersprachlern gegenlesen lassen (Empfehlung).
+## sammelklagen (Restitu, Ordner Restitu)
+- **App-Eintrag in App Store Connect** (nur falls der TestFlight-Lauf mit „Error Downloading App Information“ scheitert – Stand wird hier nachgetragen): appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Restitu: Fahrgastrechte“ (falls vergeben „Restitu – Geld zurück ohne Provision“), Sprache Deutsch, Bundle-ID `com.nielspiter.restitu`, SKU `restitu` → „Erstellen“.
+- **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `restitu.plus.yearly` 19,99 €/Jahr mit 7 Tagen gratis, `restitu.plus.monthly` 2,99 €/Monat. Gratis bleiben Prüfen, Klagen-Liste und eine offene Akte.
+- **Rechtsprüfung durch eine Anwältin/einen Anwalt** (Empfehlung: Fachanwalt IT-/Verbraucherrecht, ca. 1–2 Stunden): (1) Ist die App reine Information nach RDG § 2 (keine Einzelfallprüfung, Nutzer schickt selbst)? (2) Brief-Vorlagen (Flug, Bahn, Bus, Erinnerung) in 8 Sprachen; (3) Haftungshinweis bei falscher Frist/Berechnung; (4) Nennung von Unternehmen in der Klagen-Liste. Gebaut ist die empfohlene Lösung: Information + Rechnen nach festen Gesetzessätzen, Hinweis „keine Rechtsberatung“, nichts wird im Namen des Nutzers eingereicht.
+- **Klagen-Liste mit dem BfJ-Verbandsklageregister abgleichen** (7 Einträge, `Apps/Restitu/Resources/verfahren.json`; das Register ist aus der Arbeitsumgebung gesperrt). Bis dahin steht bei jedem Eintrag „Angaben prüfen“.
+- **Markenprüfung „Restitu“** (DPMA/EUIPO/USPTO Kl. 9/45), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Restitu gebaut.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/restitu/privacy.html`, `support.html`, Zweig claude/sammelklagen-leitbild).
+- Muttersprachler-Prüfung der Store-Texte FR/ES/IT/PT/NL/PL empfohlen (`Apps/Restitu/docs/store-texte.md`).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
+
+## sprachen (Pictolex, Ordner Apps/Wortfang)
+- **App-Eintrag in App Store Connect anlegen (ca. 3 Min., blockiert TestFlight):** Bundle-ID `com.nielspiter.wortfang` ist seit 18.12. bei Apple angelegt (Lauf „Apple einrichten“ 50254701869), der App-Eintrag fehlt. Anleitung: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Pictolex: Wörter aus Fotos“ (falls vergeben „Pictolex – Sprachen lernen“), Sprache Deutsch, Bundle-ID com.nielspiter.wortfang, SKU pictolex → „Erstellen“ (Frage sprachen-appstore-eintrag). Danach lädt der Chat sofort hoch.
+- Abos anlegen: `wortfang.premium.yearly` 49,99 €, `wortfang.premium.monthly` 8,99 €, 7 Tage gratis (Empfehlung; Geld entscheiden Sie).
+- Markenprüfung „Pictolex“ (DPMA/EUIPO/USPTO Kl. 9/41; ähnlich klingende App „LexPix“), Domains – Empfehlung: vor der Einreichung prüfen; Ersatzname Etivoca.
+- Datenschutz-/Hilfeseite: Name, Anschrift, E-Mail des Anbieters eintragen.
+- Muttersprachler-Prüfung der Store-Texte und des Startpakets PT/NL/PL empfohlen (`Apps/Wortfang/docs/store-texte.md`).
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
+
 
 ## vpn (Homevia, Ordner Heimtunnel)
 - **App-Eintrag in App Store Connect anlegen (ca. 3 Min., einziger Blocker für TestFlight):** appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Homevia: VPN nach Hause“ (falls vergeben „Homevia – VPN nach Hause“), Sprache Deutsch, Bundle-ID com.nielspiter.heimtunnel (seit 18.12. in der Liste, mit VPN-Berechtigungen), SKU heimtunnel → „Erstellen“ (Frage fragen/vpn-appstore-eintrag). Danach lädt der Chat sofort hoch.

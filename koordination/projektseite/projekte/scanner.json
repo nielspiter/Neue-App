@@ -2,17 +2,17 @@
  "id": "scanner",
  "name": "Scanner & PDF (Folenda)",
  "bereich_id": "apps",
- "zustaendig": "Konto 2",
+ "zustaendig": "Konto 1",
  "leitbild": "CamScanner (INTSIG); Abgleich Adobe Scan, Genius Scan",
  "kurz": "Hausakte: wichtige Papiere des Haushalts scannen, automatisch in Mappen ablegen, an Ablaufdaten und Kündigungsfristen erinnern, Notfallmappe als ein PDF. Alles auf dem Gerät.",
- "aktualisiert": "2026-12-15T03:15:00Z",
- "von": "1 App-Programmierung › Scanner & PDF (Konto 2)",
+ "aktualisiert": "2026-12-18T08:40:00Z",
+ "von": "1 App-Programmierung › Scanner & PDF (Konto 1)",
  "ampel": "gruen",
- "fortschritt": 58,
- "stand": "Runde 2 Design: drei eigene Claude-Stile mit je 7 Bildschirmen. Blind gewinnt „Klammer“ (6 von 7 Bildschirmen) – wird gerade eingebaut; Astra prüft dieselben Tafeln blind. Übersetzungen nach Astra-Prüfung verbessert (353 Änderungen). Notfallmappe startet jetzt ohne Vorauswahl.",
- "stand_datum": "2026-12-15",
- "naechstes": "Stil „Klammer“ einbauen und prüfen lassen, Astra-Urteil abwarten und einarbeiten, dann Bildschirmfotos und Testversion (TestFlight).",
- "niels_muss": "",
+ "fortschritt": 80,
+ "stand": "Bevorzugte Fassung fast fertig: Stil „Klammer“ eingebaut; neu: Fristen abhaken („Erledigt“), Mappen als Kacheln oder Liste umschaltbar, Notfallmappen-PDF in Systemschrift. Store-Texte DE/EN fertig, 6 weitere Sprachen in Arbeit. Begründung je Bildschirm mit Alternativen liegt vor. App-ID bei Apple angelegt; Prüflauf läuft.",
+ "stand_datum": "2026-12-18",
+ "naechstes": "Prüflauf + Bildschirmfotos grün → Upload zu TestFlight (scheitert ohne App-Eintrag in App Store Connect, siehe niels_muss) → VORSTELLUNG.md.",
+ "niels_muss": "App-Eintrag in App Store Connect anlegen (ca. 3 Min.): Name „Folenda – Papiere & Fristen“, Bundle-ID com.nielspiter.hausakte, SKU hausakte. Danach lädt der Chat die Testversion hoch. Details: koordination/FUER_NIELS_AM_ENDE.md.",
  "aufgaben": [
   {
    "nr": 1,
@@ -154,30 +154,30 @@
    "nr": 12,
    "phase": "Entwürfe",
    "titel": "Entwürfe Satz B von einem zweiten Modell",
-   "status": "in Arbeit",
-   "datum": "2026-12-14",
-   "ergebnis": "Astra-Entwurf eingereiht (frage-design-hausakte-entwurf-1); zusätzlich Zweitbewerter (Claude-Unter-Agent, blind) fertig",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Claude-Unteragent blind: Stil „Klammer“ 6/7 Platz 1; Astra entfällt (Inhaber 17.12.); Rangliste in BEGRUENDUNG.md",
+   "link": "Apps/Hausakte/BEGRUENDUNG.md · Zweig claude/scanner-leitbild",
    "stunden": 2
   },
   {
    "nr": 13,
    "phase": "Entwürfe",
    "titel": "Rangliste Platz 1–4 je Bildschirm mit Begründung, Entwurfsseite veröffentlichen",
-   "status": "in Arbeit",
-   "datum": "",
-   "ergebnis": "Zwischenstand aus Claude + blindem Zweitbewerter (Graustufen alle bestanden): Akte Aktenplan, Scannen Kamera mit Seitenstreifen, Ablegen Laufzettel, Dokument Deckblatt, Fristen Zeitstrahl, Notfallmappe „Für wen?“, Ich „Datenschutz zuerst“; Astra-Stimme folgt (Apps/Hausakte/entwuerfe/bewertung.md)",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Claude-Unteragent blind: Stil „Klammer“ 6/7 Platz 1; Astra entfällt (Inhaber 17.12.); Rangliste in BEGRUENDUNG.md",
+   "link": "Apps/Hausakte/BEGRUENDUNG.md · Zweig claude/scanner-leitbild",
    "stunden": 2
   },
   {
    "nr": 14,
    "phase": "Entwürfe",
    "titel": "Ihre Wahl je Bildschirm (Frage auf der Projektseite; bis dahin wird mit Platz 1 gebaut)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Von Claude entschieden (Empfehlung): Klammer; Alternativen Stapel/Zeitband/Fundlinie als Bilder, Mappen-Liste umschaltbar",
+   "link": "Apps/Hausakte/BEGRUENDUNG.md",
    "stunden": 2
   },
   {
@@ -274,9 +274,9 @@
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-18",
+   "ergebnis": "App-ID bei Apple angelegt (Lauf 50254338555); App-Eintrag in App Store Connect fehlt noch",
    "link": "",
    "stunden": 2
   },
@@ -294,10 +294,10 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-18",
+   "ergebnis": "Store-Texte DE/EN fertig (docs/store-texte.md), 6 Sprachen in Arbeit; Bildschirmfotos über CI",
+   "link": "Apps/Hausakte/docs/store-texte.md",
    "stunden": 2
   },
   {
@@ -375,6 +375,36 @@
    "titel": "Hürde: Name – Markenprüfung DPMA/EUIPO/USPTO, App-Store-Name, Domains (von der Cloud aus gesperrt)",
    "status": "offen",
    "stunden": 1
+  },
+  {
+   "nr": 36,
+   "phase": "Bau",
+   "titel": "Fristen abhaken (Erledigt/Zurückholen) + Mappen-Liste umschaltbar",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Commit 3d98024a, c600160c; Test testDoneDeadline",
+   "link": "Zweig claude/scanner-leitbild",
+   "stunden": 2
+  },
+  {
+   "nr": 37,
+   "phase": "Abschluss",
+   "titel": "BEGRUENDUNG.md je Bildschirm mit Alternativen",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Apps/Hausakte/BEGRUENDUNG.md",
+   "link": "Apps/Hausakte/BEGRUENDUNG.md",
+   "stunden": 1
+  },
+  {
+   "nr": 38,
+   "phase": "Abschluss",
+   "titel": "VORSTELLUNG.md",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "",
+   "stunden": 1
   }
  ],
  "meilensteine": [
@@ -385,12 +415,12 @@
   },
   {
    "titel": "Entwürfe + Abstimmung mit Astra, Platz 1",
-   "datum": "2026-12-16",
-   "schaetzung": true
+   "datum": "2026-12-15",
+   "status": "erledigt"
   },
   {
    "titel": "Erste Testversion (TestFlight)",
-   "datum": "2026-12-21",
+   "datum": "2026-12-19",
    "schaetzung": true
   },
   {
@@ -428,6 +458,10 @@
   }
  ],
  "verlauf": [
+  {
+   "datum": "2026-12-18",
+   "text": "Konto 1 übernimmt als besitzer. Fristen abhaken, Mappen-Liste, PDF-Schrift, Store-Texte, BEGRUENDUNG.md; App-ID bei Apple angelegt."
+  },
   {
    "datum": "2026-12-14",
    "text": "Start Konto 2; Leitbild CamScanner und Soll Hausakte."
@@ -499,11 +533,26 @@
    "datum": "2026-12-15",
    "repo_pfad": "Apps/Hausakte/entwuerfe/claude-v2/uebersicht.png",
    "zweig": "claude/scanner-leitbild"
+  },
+  {
+   "titel": "Begründung je Bildschirm mit Alternativen",
+   "repo_pfad": "Apps/Hausakte/BEGRUENDUNG.md",
+   "zweig": "claude/scanner-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-18"
+  },
+  {
+   "titel": "App-Store-Texte DE/EN",
+   "repo_pfad": "Apps/Hausakte/docs/store-texte.md",
+   "zweig": "claude/scanner-leitbild",
+   "fassung": "1",
+   "datum": "2026-12-18"
   }
  ],
  "leitbild_info": {
   "apple_anmeldung": "nicht belegt (eigenes Konto)",
   "icloud": "nein, eigene Wolke „CS sync“",
   "webversion": "ja"
- }
+ },
+ "besitzer": "Konto 1"
 }

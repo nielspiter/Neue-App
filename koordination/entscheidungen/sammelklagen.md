@@ -1,5 +1,11 @@
 # Entscheidungen Sammelklagen
 
+- 2026-12-18 09:40 Wien · Frage: Name der Schlichtungsstelle · Alternativen A „söp“ (alter Name, alter Link soep-online.de), B „Schlichtungsstelle Reise & Verkehr“ (neuer Name seit 2024, schlichtung-reise-und-verkehr.de) · gewählt B: offizielle Seite und EU-Liste nennen den neuen Namen (Astra-Einwand R1) · Annahme nein · umgesetzt in claude/sammelklagen-leitbild caccfc3e (8 Sprachen).
+- 2026-12-18 09:45 Wien · Frage: Datenweg · A nichts verlässt das iPhone (Strichcode per VisionKit), B Foto-KI über Proxy für Bahn-Tickets/Rechnungen · gewählt A: Inhaber 14.12. 19:00 (nur senden, wenn Kernfunktion), Strichcode reicht für Flüge · Annahme ja · Datenschutz-Angabe „Keine Daten erfasst“ (Apps/Restitu/docs/datenschutz-angaben.md).
+- 2026-12-18 09:50 Wien · Frage: Akten-Darstellung (Astra R1 wollte V2 ohne Bogen) · A V3 Treppe übers Jahr, B V2 Rückhol-Bogen, C V4 Säule · gewählt A (Blindtest 1: 81 vor 72), Astra ohne Guthaben → Claude entscheidet (Inhaber 17.12.) · Annahme ja · Alternativen in Apps/Restitu/BEGRUENDUNG.md.
+- 2026-12-18 09:55 Wien · Frage: Rechtsrahmen (RDG) · A reine Information + Rechnen nach Gesetzessätzen, Nutzer schickt selbst, Hinweis „keine Rechtsberatung“; B Partner-Kanzlei; C Einreichen im Namen des Nutzers · gewählt A (empfohlene Lösung gebaut, Prüfung durch Anwalt in FUER_NIELS_AM_ENDE.md) · Annahme ja.
+- 2026-12-18 10:00 Wien · Frage: Store-Name · A „Restitu: Fahrgastrechte“, B „Restitu: Sammelklagen“, C „Restitu – Geld zurück“ · gewählt A: Fahrgastrechte sind der häufige Anlass, Sammelklagen im Untertitel/Text; C wäre Lockversprechen (Apple 1.1.6) · Annahme ja · Apps/Restitu/docs/store-texte.md.
+- 2026-12-18 10:00 Wien · TestFlight-Upload angestoßen (Lauf 50254115638), Übersetzungen durch Unteragent gegengelesen (5 Korrekturen IT/NL/PL).
 - 14.12.2026 19:00 Inhaber: App wird gebaut wie alle anderen (Auftrag „die letzten 23 Apps“).
 - 14.12.2026 19:00 Steuerung: Rechtsfragen (Rechtsberatung) vor Veröffentlichung prüfen lassen; Fassung für Europa (Verbandsklagen) prüfen.
 - 14.12.2026 17:15 Annahme (Konto 1): Arbeitsname „Mitklage“; Leitbild Bedienung Catch (Kikoff, 4,8★/1.700, gratis), Umsatzführer Settlemate (Abo). Fassung 1 für Europa (DE/AT zuerst): laufende Verbandsklagen (Abhilfe-, Musterfeststellungsklage) + Anmeldung im BfJ-Register; US-Vergleiche nicht.

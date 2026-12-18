@@ -1,5 +1,15 @@
 # Entscheidungen Foto-/Video-Bearbeitung
 
+
+## Entscheidungsweg (Format ENTSCHEIDUNGSWEG.md, neueste oben)
+- 2026-12-18 10:30 Wien · Bezahlseite: eigener „Preiszettel“ oder Kern-Variante? · A Preiszettel (Platz 1 Entwurf, braucht Kern-Haken), B Kern `.calm`, C Kern `.comparison` (entwuerfe/bilder/A-5-*.jpg) · **B** – kommt dem Preiszettel am nächsten, geprüft, neue Apps ändern den Kern nicht · Annahme ja · Zweig claude/fotobearbeitung-leitbild (Recipe.swift)
+- 2026-12-18 10:30 Wien · Preise · A 3,99 €/Monat + 24,99 €/Jahr + 49,99 € einmal, 5 gratis/Woche; B nur Jahr mit 7 Tagen gratis; C 3 gratis/Woche · **A** – unter CapCut, Dauerkauf für Gelegenheitsnutzer, Gratis ohne Wasserzeichen (Klage Nr. 1 bei CapCut) · Annahme ja (Geld → FUER_NIELS_AM_ENDE) · Recipe.swift
+- 2026-12-18 10:30 Wien · App-Datenschutz-Angabe · A „Keine Daten erfasst“; B „Fotos, nicht verknüpft“ · **A** – nichts verlässt das Gerät (Code: Fotoauswahl, Sichern nur hinzufügen, SwiftData lokal) · Annahme nein (aus Code belegt) · docs/lichtprobe/privacy.html
+- 2026-12-18 10:30 Wien · Serie: wie Problemfotos zeigen? · A „ansehen“ zuerst + gelbes Ausrufezeichen + Knopf „N ansehen“; B Reihenfolge wie gewählt mit Punkt (bisher); C Filter-Umschalter · **A** – Zweitprüfer + Astra Runde 1 („5 ansehen gelb und zuerst“) · Annahme nein · Commit c9ee978a
+- 2026-12-18 10:30 Wien · Erster Start · A Befund-Karte + „Mit Beispielfoto ausprobieren“ (zählt nicht gegen Gratis); B nur Fotoauswahl; C Beispiel automatisch laden · **A** – Astra-Wunsch „Prüfauftrag mit Beispiel“, ohne ungefragt etwas zu zeigen; hilft auch der Apple-Prüfung · Annahme nein · Commit c9ee978a
+- 2026-12-18 10:30 Wien · Videos (Aufgabe 6/36) · A Internet-Recherche als Ersatz; B bezahlte Video-Auswertung · **A** – Video-Bremse des Inhabers (14.12. 23:10) · Annahme nein · Apps/Lichtprobe/RECHERCHE.md
+
+## Frühere Einträge
 - 14.12.2026 19:00 Inhaber: App wird gebaut wie alle anderen (Auftrag „die letzten 23 Apps“).
 - 14.12.2026 19:00 Steuerung: Bearbeitung möglichst auf dem Gerät.
 - 14.12.2026 17:15 Chat (Annahme): Branchenführer CapCut (US-Führer und DE Platz 1 laut Report; Nebenquelle Lightroom für Regler-Logik). Grund: Report 4.12. und App-Store-Daten.
