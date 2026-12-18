@@ -8,10 +8,10 @@
  "aktualisiert": "2026-12-18",
  "von": "1 App-Programmierung › Handy-Speicher aufräumen (Konto 1, 18.12.)",
  "ampel": "gruen",
- "fortschritt": 85,
- "stand": "Erster echter Bau auf dem Mac der CI ist grün: die App kompiliert, alle 34 Tests bestehen. Begründung je Bildschirm mit Alternativen und Store-Texte in 8 Sprachen sind fertig. TestFlight-Upload und Bildschirmfotos laufen.",
+ "fortschritt": 90,
+ "stand": "FotoSaldo baut grün (34+1 Tests). Bildschirmfotos echt, Beispielbilder jetzt als farbige Fotos. Blindprüfung Runde 1 (6/10) ausgewertet und Fehler behoben (Löschknopf hinter der Menüleiste, Umbrüche, Symbole). Archiv für TestFlight gebaut; Upload wartet nur auf den App-Eintrag bei Apple.",
  "stand_datum": "2026-12-18",
- "naechstes": "TestFlight-Ergebnis abwarten; Bildschirmfotos in BEGRUENDUNG.md; Vorstellung schreiben.",
+ "naechstes": "Fotos der Korrektur prüfen, Blindprüfung Runde 2, dann Abschluss (Vorstellung steht).",
  "niels_muss": "Am Ende (gebündelt, koordination/FUER_NIELS_AM_ENDE.md): App-Eintrag „FotoSaldo“ in App Store Connect anlegen (3 Minuten), sonst lehnt Apple den Upload ab.",
  "aufgaben": [
   {
@@ -268,7 +268,7 @@
    "titel": "Testversion auf TestFlight für Ihr iPhone",
    "status": "läuft",
    "datum": "",
-   "ergebnis": "TestFlight-Lauf 50260265847 gestartet; App-Eintrag in App Store Connect fehlt noch (Niels, 3 Min.)",
+   "ergebnis": "Archiv gebaut (TestFlight-Lauf 50260265847: ARCHIVE SUCCEEDED); Upload scheitert nur am fehlenden App-Eintrag „FotoSaldo“ (Niels, 3 Min.)",
    "link": "",
    "stunden": 1
   },
@@ -286,9 +286,9 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "läuft",
-   "datum": "",
-   "ergebnis": "Store-Texte 8 Sprachen fertig (Apps/Lichtung/STORE.md), Bildschirmfotos laufen",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Store-Texte 8 Sprachen (STORE.md), Bildschirmfotos docs/screenshots/Lichtung-*.jpg, Datenblatt „keine Daten erfasst“",
    "link": "",
    "stunden": 3
   },
@@ -488,6 +488,10 @@
  "verlauf": [
   {
    "datum": "2026-12-18",
+   "text": "Blindprüfung der echten Fotos (6/10), Fehler behoben; VORSTELLUNG.md geschrieben."
+  },
+  {
+   "datum": "2026-12-18",
    "text": "Erster echter Bau grün (34 Tests), BEGRUENDUNG.md und STORE.md fertig, TestFlight gestartet."
   },
   {
@@ -508,6 +512,13 @@
   }
  ],
  "ergebnisse": [
+  {
+   "titel": "Vorstellung der App",
+   "repo_pfad": "Apps/Lichtung/VORSTELLUNG.md",
+   "zweig": "claude/speicher-leitbild",
+   "datum": "2026-12-18",
+   "fassung": "1"
+  },
   {
    "titel": "Store-Texte 8 Sprachen",
    "repo_pfad": "Apps/Lichtung/STORE.md",
