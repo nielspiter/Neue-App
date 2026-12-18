@@ -2,7 +2,7 @@
 
 So ist die App gebaut, warum, und welche Alternativen fertig bereitliegen. Regel: `koordination/ENTSCHEIDUNGSWEG.md` Nr. 8–11.
 Kurzliste aller Entscheidungen: `koordination/entscheidungen/boerse.md` (Zweig `claude/project-thread-cznay1`).
-Bilder der gebauten App: `docs/screenshots/Boerse-*.jpg` (Simulator, Beispiel-Depot). Entwürfe: `Apps/Boerse/entwuerfe/`.
+Bilder der gebauten App: `docs/screenshots/Boerse-*.jpg` (Simulator, Beispiel-Depot). Stand 18.12.: 8 Fotos liegen vor (Depot, Depot Österreich/dunkel, Fragebogen, Ausschüttungen, Ich, Grafit-Alternative); die übrigen 8 legt der Foto-Lauf 50307630528 automatisch ab, sobald ein Mac frei ist. Die Fotos zeigen noch die alte Reiter-Beschriftung „Ausschüttungen“ (jetzt kurz „Erträge“, siehe Menü). Entwürfe: `Apps/Boerse/entwuerfe/`.
 
 Belege, auf die sich alles stützt:
 - **Markt** (`LEITBILD.md`): TradingView (Branchenführer, DE 4,8 bei 38.734 Bewertungen, US 4,8 bei ~382.000), getquin (DACH-Depot-Tracker, DE 4,5 / 7.688), Parqet (DE 4,6 / 6.733).
@@ -24,7 +24,7 @@ Belege, auf die sich alles stützt:
 | **Gratis-Teil** | Handeingabe, Wörterbuch, 10 Positionen, 3 gelesene Dokumente | „Ehrliche Bezahlseite“: erst ausprobieren, dann zahlen | 5 Dokumente gratis (mehr Probe, weniger Abschlüsse) | Zahlen in `Recipe.swift` (`gratisDokumente`, `gratisPositionen`) |
 | **Datenweg** | Alles auf dem iPhone: Texterkennung mit Apple Vision, Speicher SwiftData; kein Konto, keine Bank-Anbindung, nichts wird übertragen | Bankdokumente sind heikel; Bewertungen der Großen klagen über abbrechende Bank-Anbindung und Cloud-Zwang; Apple 4.3: klar eigene Nische | KI-Auslesen über den Proxy (genauer bei schlechten Fotos), nur mit Zustimmung und geschwärzt | Proxy-Rezept-ID `depot` reserviert, Fassung 1 nutzt ihn nicht |
 | **Kurse** | Keine laufenden Kurse; Werte laut letztem Auszug, Datum immer sichtbar | Keine Lizenzkosten, keine Verträge; passt zur Nische „eigene Belege verstehen“ | Kursdienst mit Lizenz (später, Geld = Niels) | Hürde in `koordination/HUERDEN.md` |
-| **Menü** | 5 Reiter unten: Depot · Ausschüttungen · **Erfassen (Mitte)** · Wissen · Ich | Erfassen ist die häufigste Handlung (Video-Auswertung); Mitte = mit dem Daumen erreichbar | Reiter mit Pille (s3-v2), schwebende Leiste (s3-v3), Reiter oben (s3-v5) | Bilder `entwuerfe/bilder/s3-v*.jpg`; Leiste kommt aus dem Kern (`LayoutVariants`, Variante „dock“) |
+| **Menü** | 5 Reiter unten: Depot · Erträge · **Erfassen (Mitte)** · Wissen · Ich (Reiter „Erträge“, weil „Ausschüttungen“ in der Leiste umbrach; der Bildschirm heißt weiter „Ausschüttungen“) | Erfassen ist die häufigste Handlung (Video-Auswertung); Mitte = mit dem Daumen erreichbar | Reiter mit Pille (s3-v2), schwebende Leiste (s3-v3), Reiter oben (s3-v5) | Bilder `entwuerfe/bilder/s3-v*.jpg`; Leiste kommt aus dem Kern (`LayoutVariants`, Variante „dock“) |
 | **Sprachen** | 8 (DE, EN, FR, ES, IT, NL, PL, PT) + „Wie das iPhone“ | Projektregel; Astra hat 322 Textstellen gegengelesen (307 übernommen) | – | `Resources/*.lproj`, `scripts/check_strings.py` grün |
 
 ---
