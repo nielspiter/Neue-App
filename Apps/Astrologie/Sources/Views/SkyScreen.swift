@@ -13,7 +13,7 @@ struct SkyScreen: View {
     @State private var cameraAllowed = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
     @State private var started = false
 
-    @State private var focus: Body = .moon
+    @State private var focus: Planet = .moon
 
     var body: some View {
         ZStack {
@@ -54,8 +54,8 @@ struct SkyScreen: View {
 
     /// Platz 1 s3-v5 (Blindprüfung): Startseite ohne Kamera – wer gerade oben steht, Höhe, Richtung; auch tagsüber und bei Wolken nützlich.
     private var intro: some View {
-        let lat = sensors.location?.latitude ?? UserDefaults.standard.object(forKey: "sky.lastLat") as? Double ?? birth?.latitude ?? 48.2
-        let lon = sensors.location?.longitude ?? UserDefaults.standard.object(forKey: "sky.lastLon") as? Double ?? birth?.longitude ?? 16.37
+        let lat: Double = sensors.location?.latitude ?? Self.stored("sky.lastLat") ?? birth?.latitude ?? 48.2
+        let lon: Double = sensors.location?.longitude ?? Self.stored("sky.lastLon") ?? birth?.longitude ?? 16.37
         let now = Sky.now(.now, latitude: lat, longitude: lon)
         var rows: [SkyRow] = []
         for b in DailyReading.bodies {
@@ -75,9 +75,7 @@ struct SkyScreen: View {
                             Text(TransitText.body(row.body)).font(InkFont.text(16, weight: .medium))
                                 .foregroundStyle(row.pos.altitude < 0 ? Ink.mute : Ink.ink)
                             Spacer()
-                            Text(row.pos.altitude < 0
-                                 ? T("sky.row.below", SkyText.direction(row.pos.azimuth))
-                                 : T("sky.row", Int(row.pos.altitude.rounded()), SkyText.direction(row.pos.azimuth)))
+                            Text(SkyText.row(row.pos))
                                 .font(InkFont.mono(14))
                                 .foregroundStyle(Ink.mute)
                         }
@@ -94,6 +92,10 @@ struct SkyScreen: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
+    }
+
+    private static func stored(_ key: String) -> Double? {
+        UserDefaults.standard.object(forKey: key) as? Double
     }
 
     /// Blatt unten in der Kamera (aus s3-v3): Planet wählen, Satz „steht gerade dort“ mit Höhe, Richtung und Geburtsstand.
@@ -120,9 +122,7 @@ struct SkyScreen: View {
                 }
             }
             if let h {
-                Text(h.altitude < 0
-                     ? T("sky.focus.below", TransitText.body(focus), SkyText.direction(h.azimuth))
-                     : T("sky.focus.up", TransitText.body(focus), Int(h.altitude.rounded()), SkyText.direction(h.azimuth)))
+                Text(SkyText.focus(focus, h))
                     .font(InkFont.text(15))
                     .foregroundStyle(Ink.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -249,15 +249,15 @@ struct SkyPose: Equatable {
 /// Einblendung: Horizont-Linie, Himmelsrichtungen, Planeten (eigene Geburts-Stellung als Ring dazu).
 struct SkyOverlay: View {
     let sensors: SkySensors
-    let natal: [Body: EclipticPosition]?
+    let natal: [Planet: EclipticPosition]?
 
     /// Ein sichtbarer Himmelskörper mit Bildschirm-Position (0…1).
     private struct Placed: Identifiable {
-        let body: Body
+        let body: Planet
         let x: Double
         let y: Double
         let below: Bool
-        var id: Body { body }
+        var id: Planet { body }
     }
 
     var body: some View {
@@ -315,14 +315,14 @@ struct SkyOverlay: View {
         }
     }
 
-    private func markerColor(_ body: Body) -> Color { body == .sun ? Ink.sun : Color.white }
+    private func markerColor(_ body: Planet) -> Color { body == .sun ? Ink.sun : Color.white }
 
-    private func markerSize(_ body: Body) -> CGFloat {
+    private func markerSize(_ body: Planet) -> CGFloat {
         let big: Bool = body == .sun || body == .moon
         return big ? 18 : 10
     }
 
-    private func marker(body: Body, below: Bool) -> some View {
+    private func marker(body: Planet, below: Bool) -> some View {
         VStack(spacing: 4) {
             Circle()
                 .fill(markerColor(body))
@@ -379,13 +379,30 @@ struct CameraPreview: UIViewRepresentable {
 
 /// Eine Zeile der Liste „Wer ist gerade oben?“.
 struct SkyRow: Identifiable {
-    let body: Body
+    let body: Planet
     let pos: Horizontal
-    var id: Body { body }
+    var id: Planet { body }
 }
 
 /// Himmelsrichtung in 8 Stufen (Kürzel je Sprache).
 enum SkyText {
+    /// „32° hoch · SO“ bzw. „unter dem Horizont · NW“.
+    static func row(_ pos: Horizontal) -> String {
+        let dir = direction(pos.azimuth)
+        if pos.altitude < 0 { return T("sky.row.below", dir) }
+        let height = Int(pos.altitude.rounded())
+        return T("sky.row", height, dir)
+    }
+
+    /// „Mars steht gerade 32° über dem Horizont, Richtung SO.“
+    static func focus(_ body: Planet, _ pos: Horizontal) -> String {
+        let name = TransitText.body(body)
+        let dir = direction(pos.azimuth)
+        if pos.altitude < 0 { return T("sky.focus.below", name, dir) }
+        let height = Int(pos.altitude.rounded())
+        return T("sky.focus.up", name, height, dir)
+    }
+
     static func direction(_ azimuth: Double) -> String {
         let keys = ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
         let i = Int(((Ephemeris.norm(azimuth) + 22.5) / 45).rounded(.down)) % 8

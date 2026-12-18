@@ -203,3 +203,7 @@ public enum Ephemeris {
                 norm(asc + 180), norm(c2 + 180), norm(c3 + 180), mc, c11, c12]
     }
 }
+
+/// Planeten-Typ unter eigenem Namen für SwiftUI-Ansichten: In einer `View` bedeutet `Body` den Ansichts-Typ,
+/// deshalb schreiben die Ansichten `Planet`.
+typealias Planet = Body

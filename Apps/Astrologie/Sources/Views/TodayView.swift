@@ -203,8 +203,10 @@ struct MoonDayArc: View {
     }
 
     private var plan: DayPlan {
-        let lat = UserDefaults.standard.object(forKey: "sky.lastLat") as? Double ?? birth.latitude
-        let lon = UserDefaults.standard.object(forKey: "sky.lastLon") as? Double ?? birth.longitude
+        let storedLat = UserDefaults.standard.object(forKey: "sky.lastLat") as? Double
+        let storedLon = UserDefaults.standard.object(forKey: "sky.lastLon") as? Double
+        let lat: Double = storedLat ?? birth.latitude
+        let lon: Double = storedLon ?? birth.longitude
         let start = Calendar.current.startOfDay(for: .now)
         var up: [Bool] = []
         var rise: Date?

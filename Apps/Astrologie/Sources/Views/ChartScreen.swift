@@ -7,7 +7,7 @@ import PhotoCore
 struct ChartScreen: View {
     let birth: BirthData?
     let onSetup: () -> Void
-    @State private var selected: Body?
+    @State private var selected: Planet?
     @State private var showWheel = false
 
     var body: some View {
@@ -163,8 +163,8 @@ struct ChartScreen: View {
 /// Horoskop-Kreis: Zeichen-Ring mit Gradstrichen, Aszendent links (wenn bekannt), Planetenpunkte, feine Aspekt-Linien.
 struct ChartWheel: View {
     let chart: NatalChart
-    var selected: Body?
-    var other: [Body: EclipticPosition]? = nil
+    var selected: Planet?
+    var other: [Planet: EclipticPosition]? = nil
 
     var body: some View {
         Canvas { context, size in
