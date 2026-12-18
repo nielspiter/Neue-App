@@ -78,6 +78,7 @@ struct WordDetailView: View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(reading.text).font(Typo.bold(30, .title)).foregroundStyle(Ink.text)
+                    .lineLimit(1).minimumScaleFactor(0.6)
                 HStack(spacing: 8) {
                     HStack(spacing: 3) {
                         ForEach(0..<5, id: \.self) { i in
