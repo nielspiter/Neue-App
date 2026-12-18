@@ -126,3 +126,11 @@ HONEST
 - Erhobene Daten: **Fotos** (Benutzerinhalte) – zur App-Funktion, nicht mit der Identität verknüpft, kein Tracking.
 - Keine Kontaktdaten, keine Kennungen, keine Nutzungsdaten, keine Werbung. Käufe über Apple (nicht von uns erhoben).
 - Datenschutzerklärung und Hilfe: `docs/zeilenweise/privacy.html`, `docs/zeilenweise/support.html` (Anbieter-Angaben fehlen noch, siehe FUER_NIELS_AM_ENDE).
+
+## Notiz für die App-Prüfung (App Review Notes, EN) – Hürde Apple 4.3
+ManuLinea is not a general translator. It reads historical handwriting that system translation and live text cannot read: German Kurrent and Sütterlin
+script (used until 1941), Latin parish register entries and faded 19th/20th-century letters. Each line shows the image strip of the original line above a
+letter-exact transcription, a modernised spelling and a translation, with uncertain words marked and alternative readings offered. It adds a per-person
+folder that extracts names and dates (baptism, marriage, death) for family history, and an offline dictionary of historical terms. No account is needed.
+To test without a camera: open the app, finish the two onboarding steps, then tap "See an example" on the start screen (sample wartime letter from 1916).
+Photos are sent only after explicit consent, via our relay to OpenAI for reading, and are not stored; all results stay on the device.
