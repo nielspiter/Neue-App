@@ -1,6 +1,6 @@
 # Homevia – Vorstellung (Ordner Heimtunnel, Projekt `vpn`)
 
-Stand 18.12.2026 · Bau und 62 Tests grün · **TestFlight wartet auf den App-Eintrag bei Apple** (nur Sie können ihn anlegen, siehe unten) ·
+Stand 18.12.2026 · Bau und 62 Tests grün · **Testversion auf TestFlight** (hochgeladen 18.12. 14:18, Lauf 50309035453) ·
 Begründung je Bildschirm mit Alternativen: `BEGRUENDUNG.md` · Entscheidungsweg: `koordination/entscheidungen/vpn.md` (Zweig `claude/project-thread-cznay1`).
 
 ## Was die App kann
@@ -27,8 +27,7 @@ Begründung je Bildschirm mit Alternativen: `BEGRUENDUNG.md` · Entscheidungsweg
 | Technik | IPSec, IKEv2 und WireGuard | FRITZ!Box empfiehlt WireGuard ab FRITZ!OS 7.50, ältere Boxen brauchen IPSec |
 
 ## Was noch bei Ihnen liegt (`koordination/FUER_NIELS_AM_ENDE.md`)
-1. **App-Eintrag in App Store Connect anlegen** (Neue App, Bundle-ID `com.nielspiter.heimtunnel`, Name „Homevia“). Ohne ihn lehnt Apple das Hochladen ab;
-   danach startet der Chat TestFlight sofort.
+1. **Testversion ausprobieren** (TestFlight-App auf dem iPhone): am besten mit Ihrer FRITZ!Box einmal „Mit WireGuard einrichten“ und einmal unterwegs im fremden WLAN.
 2. **Apple-Regel 5.4:** VPN-Apps dürfen nur Entwickler veröffentlichen, die als Firma/Organisation angemeldet sind. Interne TestFlight-Tests auf Ihrem iPhone sind davon nach unserem Stand nicht betroffen;
    vor dem Einreichen klären (Apple fragen oder Konto auf Organisation umstellen).
 3. Markenprüfung „Homevia“, Datenschutzseite im Netz (Entwurf `docs/homevia/privacy.html`, Name/Anschrift/E-Mail eintragen), Einreichen bei Apple.

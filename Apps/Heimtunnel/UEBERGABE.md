@@ -10,6 +10,11 @@
 - Sobald der App-Eintrag existiert: `gh api -X POST repos/nielspiter/Neue-App/actions/workflows/testflight.yml/dispatches -f ref=claude/vpn-leitbild -f inputs[app]=Heimtunnel`,
   danach Ergebnis in vpn.json + VORSTELLUNG.md („Testversion auf TestFlight“).
 
+- 14:18: **Testversion auf TestFlight** (Lauf 50309035453). Erster Versuch 50296487951 scheiterte an „missing entitlement …networkextension“ →
+  neuer Schritt in .github/workflows/testflight.yml (nur dieser Zweig): signiert die in Config/archiv_berechtigungen.txt genannten Bundles vorläufig mit
+  ihren Berechtigungen, dann exportiert Xcode normal. Beim Einmischen in hebc7k mitnehmen (Meldung an die Steuerung ist raus).
+- CI 50277737589 (Commit a479b226) grün, 62 Tests. Bildschirmfotos 7-/9c- (Bezahlseite) nach dem letzten Umbau neu angestoßen.
+
 ## Früher (Teil 5/6)
 Übergabe Heimtunnel / „Homevia“ (Projekt vpn) – Stand 15.12.2026 ca. 03:15 Wien (Teil 5, session_017o49zEavNyRo44MjDZQn4N)
 Nachfolger: „1 App-Programmierung › VPN (Teil 6)“ = session_017o49zErx2y9ZtBNYkrThvx. Wecker NEU trig_01QSXGcx71rxDS3WZU1KUGzP (stündlich :50, weckt Teil 6). Alter Wecker trig_01CW7zjcep5VoU94adVJcvKe pausiert (Löschen vom Auto-Modus blockiert) – keinen weiteren anlegen.
