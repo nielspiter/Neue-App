@@ -1,2 +1,3 @@
 "CFBundleDisplayName" = "Quedo";
 "NSCameraUsageDescription" = "Quedo fotografeert je kassabon zodat je totaal, winkel en datum niet hoeft in te tikken.";
+"NSFaceIDUsageDescription" = "Quedo gebruikt Face ID alleen om de app-vergrendeling te openen, als je die hebt aangezet.";

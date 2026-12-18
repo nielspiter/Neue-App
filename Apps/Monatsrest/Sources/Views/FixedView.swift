@@ -44,7 +44,7 @@ struct FixedView: View {
                 if due.booked {
                     Button(T("fix.unbook")) { store.unbookFixed(due); asking = nil }
                 } else {
-                    Button(T("fix.book", due.cost.amount.money(store.currency))) {
+                    Button(T("fix.book", due.cost.amount.shown(store.currency))) {
                         store.bookFixed(due)
                         Haptics.success()
                         asking = nil
@@ -83,12 +83,12 @@ struct FixedView: View {
         return VStack(alignment: .leading, spacing: 4) {
             Text(T("fix.counted", month.start.monthName)).mr(.body).foregroundStyle(MR.sub)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(thisMonth.money(store.currency)).mr(.figure).foregroundStyle(MR.ink)
+            Text(thisMonth.shown(store.currency)).mr(.figure).foregroundStyle(MR.ink)
                 .lineLimit(1).minimumScaleFactor(0.5)
-            Text(T("fix.countYear", costs.count, yearly.money(store.currency))).mr(.body).foregroundStyle(MR.sub)
+            Text(T("fix.countYear", costs.count, yearly.shown(store.currency))).mr(.body).foregroundStyle(MR.sub)
                 .fixedSize(horizontal: false, vertical: true)
             if (average - thisMonth).double.magnitude >= 0.01 {
-                Text(T("fix.average", average.money(store.currency))).mr(.note).foregroundStyle(MR.sub)
+                Text(T("fix.average", average.shown(store.currency))).mr(.note).foregroundStyle(MR.sub)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -146,7 +146,7 @@ struct FixedView: View {
                         FixedTrackRow(date: due.due.dayMonth,
                                       name: due.cost.name,
                                       detail: detail(due),
-                                      amount: due.cost.amount.money(store.currency),
+                                      amount: due.cost.amount.shown(store.currency),
                                       status: status(due),
                                       isFirst: index == 0,
                                       isLast: index == dues.count - 1)
@@ -171,7 +171,7 @@ struct FixedView: View {
     private func footer(_ month: BudgetMonth, dues: [FixedDue]) -> some View {
         let open = dues.filter { !$0.booked }.reduce(Decimal(0)) { $0 + $1.cost.amount }
         return VStack(alignment: .leading, spacing: 6) {
-            Text(T("fix.stillDue", month.start.monthName, open.money(store.currency)))
+            Text(T("fix.stillDue", month.start.monthName, open.shown(store.currency)))
                 .mr(.pill).foregroundStyle(MR.sub)
                 .fixedSize(horizontal: false, vertical: true)
             Text(T("fix.legend")).mr(.note).foregroundStyle(MR.sub)
@@ -186,7 +186,7 @@ struct FixedView: View {
         let rest = store.fixed.filter { !$0.isIncome && !dueIDs.contains($0.id) }
         if !rest.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text(T("fix.reserved", rest.map { $0.name + " " + $0.monthlyShare.money(store.currency) }.joined(separator: " · ")))
+                Text(T("fix.reserved", rest.map { $0.name + " " + $0.monthlyShare.shown(store.currency) }.joined(separator: " · ")))
                     .mr(.note).foregroundStyle(MR.sub)
                     .fixedSize(horizontal: false, vertical: true)
                 FlowLayout(spacing: 6) {
@@ -413,7 +413,7 @@ struct FixedEditView: View {
                         Text(T("fix.notice", deadline.dayMonthYear)).mr(.noteStrong)
                     }
                 } footer: {
-                    Text(T("fix.yearly", yearly.money(store.currency))).mr(.note)
+                    Text(T("fix.yearly", yearly.shown(store.currency))).mr(.note)
                 }
                 if !isNew {
                     Section {

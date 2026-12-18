@@ -298,4 +298,13 @@
 "profile.export.sub" = "CSV pour tableurs";
 "profile.share" = "Partager";
 "profile.privacy" = "Vos écritures, enveloppes et frais fixes sont enregistrés sur cet iPhone. Pour lire un ticket, la photo est envoyée à notre service de reconnaissance et n'y est pas conservée.";
+"lock.reason" = "Déverrouillez Quedo pour voir vos écritures.";
+"lock.title" = "Quedo est verrouillé";
+"lock.unlock" = "Déverrouiller";
+"privacy.hide" = "Masquer les montants";
+"privacy.show" = "Afficher les montants";
+"profile.lock" = "Verrouillage de l'app";
+"profile.lock.sub" = "Demander Face ID ou le code de l'iPhone à l'ouverture";
+"profile.hide" = "Masquer les montants";
+"profile.hide.sub" = "Les vues affichent ••• au lieu des montants, p. ex. en déplacement. Aussi via l'œil en haut de « Mois ».";
 "style.tagspur" = "Fil du jour";

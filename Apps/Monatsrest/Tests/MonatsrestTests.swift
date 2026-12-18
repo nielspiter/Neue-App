@@ -206,4 +206,19 @@ final class MonatsrestTests: XCTestCase {
         XCTAssertEqual(store.monthlyIncome, 0)
         store.eraseAll()
     }
+
+    func testHideAmountsMasksOverviewsOnly() {
+        let defaults = UserDefaults.standard
+        let old = defaults.object(forKey: MRPrivacy.hideKey)
+        defer { defaults.set(old, forKey: MRPrivacy.hideKey) }
+        let amount = Decimal(string: "12.5")!
+        defaults.set(false, forKey: MRPrivacy.hideKey)
+        XCTAssertEqual(amount.shown("EUR"), amount.money("EUR"))
+        defaults.set(true, forKey: MRPrivacy.hideKey)
+        XCTAssertEqual(amount.shown("EUR"), MRPrivacy.mask)
+        XCTAssertEqual(amount.plainShown, MRPrivacy.mask)
+        XCTAssertEqual(amount.signedShown("EUR", income: true), MRPrivacy.mask)
+        // Eingabe und Bon zeigen immer echte Zahlen.
+        XCTAssertNotEqual(amount.money("EUR"), MRPrivacy.mask)
+    }
 }

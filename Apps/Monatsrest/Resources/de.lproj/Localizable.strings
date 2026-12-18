@@ -298,4 +298,13 @@
 "profile.export.sub" = "CSV für Tabellenprogramme";
 "profile.share" = "Teilen";
 "profile.privacy" = "Deine Buchungen, Töpfe und Fixkosten werden auf diesem iPhone gespeichert. Zur Bon-Erkennung wird das Foto an unseren Erkennungsdienst gesendet und dort nicht gespeichert.";
+"lock.reason" = "Entsperre Quedo, um deine Buchungen zu sehen.";
+"lock.title" = "Quedo ist gesperrt";
+"lock.unlock" = "Entsperren";
+"privacy.hide" = "Beträge verbergen";
+"privacy.show" = "Beträge zeigen";
+"profile.lock" = "App-Sperre";
+"profile.lock.sub" = "Beim Öffnen Face ID oder iPhone-Code verlangen";
+"profile.hide" = "Beträge verbergen";
+"profile.hide.sub" = "Übersichten zeigen ••• statt Zahlen, z. B. unterwegs. Auch über das Auge oben auf „Monat“.";
 "style.tagspur" = "Tagspur";

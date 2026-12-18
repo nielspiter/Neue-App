@@ -298,4 +298,13 @@
 "profile.export.sub" = "CSV para hojas de cálculo";
 "profile.share" = "Compartir";
 "profile.privacy" = "Tus movimientos, sobres y gastos fijos se guardan en este iPhone. Para leer un tique, la foto se envía a nuestro servicio de reconocimiento y no se guarda allí.";
+"lock.reason" = "Desbloquea Quedo para ver tus movimientos.";
+"lock.title" = "Quedo está bloqueado";
+"lock.unlock" = "Desbloquear";
+"privacy.hide" = "Ocultar importes";
+"privacy.show" = "Mostrar importes";
+"profile.lock" = "Bloqueo de la app";
+"profile.lock.sub" = "Pedir Face ID o el código del iPhone al abrir";
+"profile.hide" = "Ocultar importes";
+"profile.hide.sub" = "Las vistas muestran ••• en lugar de cifras, p. ej. fuera de casa. También con el ojo arriba en «Mes».";
 "style.tagspur" = "Hilo del día";

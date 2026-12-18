@@ -45,7 +45,7 @@ struct PotsView: View {
         let total = pots.reduce(Decimal(0)) { $0 + $1.limit }
         let free = pots.reduce(Decimal(0)) { $0 + max(0, store.remaining($1)) }
         return MRHeader(title: T("tab.pots"),
-                        subtitle: T("pots.summary", total.money(store.currency), free.money(store.currency))) {
+                        subtitle: T("pots.summary", total.shown(store.currency), free.shown(store.currency))) {
             Button { addPot() } label: { MRRoundIcon(glyph: .plus) }
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("pots.add"))
@@ -59,7 +59,7 @@ struct PotsView: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Circle().fill(MR.over).frame(width: 6, height: 6)
                     .alignmentGuide(.firstTextBaseline) { d in d[.bottom] + 3 }
-                Text(T("month.tight", pot.category.title, max(0, store.remaining(pot)).money(store.currency),
+                Text(T("month.tight", pot.category.title, max(0, store.remaining(pot)).shown(store.currency),
                        store.currentMonth.end.addingTimeInterval(-1).dayMonth))
                     .mr(.note).foregroundStyle(MR.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -112,8 +112,8 @@ struct PotRow: View {
         let overdrawn = remaining < 0
         let low = overdrawn || fraction < 0.25
         let amount: String = overdrawn
-            ? T("pots.over", (-remaining).money(currency))
-            : T("pots.row", remaining.money(currency), pot.limit.money(currency))
+            ? T("pots.over", (-remaining).shown(currency))
+            : T("pots.row", remaining.shown(currency), pot.limit.shown(currency))
         VStack(alignment: .leading, spacing: 8) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .firstTextBaseline) {
@@ -131,7 +131,7 @@ struct PotRow: View {
             PotBar(fraction: fraction, todayFraction: todayFraction, low: low)
                 .frame(height: 14)
             if !overdrawn && remaining > 0 {
-                Text(T("pots.perDayShort", (remaining / Decimal(daysLeft)).money(currency)))
+                Text(T("pots.perDayShort", (remaining / Decimal(daysLeft)).shown(currency)))
                     .mr(.caption).foregroundStyle(MR.mute)
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
@@ -141,7 +141,7 @@ struct PotRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(overdrawn
             ? pot.category.title + ": " + amount
-            : T("pots.a11y", pot.category.title, max(0, remaining).money(currency), pot.limit.money(currency)))
+            : T("pots.a11y", pot.category.title, max(0, remaining).shown(currency), pot.limit.shown(currency)))
         .accessibilityHint(T("pots.edit"))
     }
 }
@@ -218,7 +218,7 @@ struct PotJar: View {
             JarGlass(fraction: fraction, todayFraction: todayFraction, low: low)
                 .frame(width: 56, height: glassHeight)
                 .padding(.bottom, 8)
-            Text(max(0, remaining).plain)
+            Text(max(0, remaining).plainShown)
                 .mr(.money)
                 .foregroundStyle(low ? MR.over : MR.ink)
                 .lineLimit(1)
@@ -230,13 +230,13 @@ struct PotJar: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.75)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("pots.of", pot.limit.whole))
+            Text(T("pots.of", pot.limit.wholeShown))
                 .mr(.caption).foregroundStyle(MR.mute)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("pots.a11y", pot.category.title, max(0, remaining).money(currency), pot.limit.money(currency)))
+        .accessibilityLabel(T("pots.a11y", pot.category.title, max(0, remaining).shown(currency), pot.limit.shown(currency)))
     }
 }
 
@@ -319,7 +319,7 @@ struct PotEditView: View {
                         .font(MR.font(.moneyLarge))
                     Text(MRCurrency.symbol(store.currency)).mr(.money)
                 }
-                Text(T("pots.hint", store.spent(category).money(store.currency))).mr(.note).foregroundStyle(MR.sub)
+                Text(T("pots.hint", store.spent(category).shown(store.currency))).mr(.note).foregroundStyle(MR.sub)
                 if !isNew {
                     Button(T("pots.delete"), role: .destructive) {
                         store.setPot(category, limit: nil)

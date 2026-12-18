@@ -8,6 +8,7 @@ struct MonthView: View {
     @Environment(BudgetStore.self) private var store
     @Environment(\.mrActions) private var actions
     @State private var showCalc = false
+    @AppStorage(MRPrivacy.hideKey) private var hideAmounts = false
 
     var body: some View {
         NavigationStack {
@@ -48,6 +49,17 @@ struct MonthView: View {
                 .minimumScaleFactor(0.8)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
+            Button {
+                hideAmounts.toggle()
+            } label: {
+                Image(systemName: hideAmounts ? "eye.slash" : "eye")
+                    .font(.system(size: 17, weight: .regular))
+                    .foregroundStyle(MR.sub)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T(hideAmounts ? "privacy.show" : "privacy.hide"))
             NavigationLink {
                 ProfileView()
             } label: {
@@ -69,7 +81,7 @@ struct MonthView: View {
                 restNumber(s)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(T("month.rest") + ": " + s.rest.money(code))
+            .accessibilityLabel(T("month.rest") + ": " + s.rest.shown(code))
             .accessibilityHint(T("month.calc.hint"))
             if s.rest < 0 {
                 missingRow(s)
@@ -84,7 +96,7 @@ struct MonthView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
             if showCalc {
-                Text(T("month.calc", s.income.money(code), s.fixed.money(code), s.spent.money(code)))
+                Text(T("month.calc", s.income.shown(code), s.fixed.shown(code), s.spent.shown(code)))
                     .mr(.note)
                     .foregroundStyle(MR.sub)
                     .fixedSize(horizontal: false, vertical: true)
@@ -98,7 +110,7 @@ struct MonthView: View {
 
     private func restNumber(_ s: MonthSummary) -> some View {
         let negative = s.rest < 0
-        let text = negative ? "−" + abs(s.rest).plain : s.rest.plain
+        let text = negative ? "−" + abs(s.rest).plainShown : s.rest.plainShown
         return HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(verbatim: text)
                 .mr(.big)
@@ -111,7 +123,7 @@ struct MonthView: View {
     }
 
     private func perDayRow(_ s: MonthSummary) -> some View {
-        let amount = s.perDay.money(store.currency)
+        let amount = s.perDay.shown(store.currency)
         let mark = MRDayMark()
             .stroke(MR.ac, lineWidth: 1)
             .frame(width: 17, height: 29)
@@ -138,7 +150,7 @@ struct MonthView: View {
     /// Monat im Minus: „Es fehlen 327,80 €“ und ein ruhiger Hilfe-Hinweis, kein negativer Tagesbetrag.
     private func missingRow(_ s: MonthSummary) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("month.missing", abs(s.rest).money(store.currency)))
+            Text(T("month.missing", abs(s.rest).shown(store.currency)))
                 .mr(.perDay)
                 .foregroundStyle(MR.over)
                 .fixedSize(horizontal: false, vertical: true)
@@ -157,7 +169,7 @@ struct MonthView: View {
     private func stripBlock(_ month: BudgetMonth, spent: Decimal) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             MRSectionHead(title: T("month.strip")) {
-                Text(spent.money(store.currency)).mr(.note).foregroundStyle(MR.sub).lineLimit(1)
+                Text(spent.shown(store.currency)).mr(.note).foregroundStyle(MR.sub).lineLimit(1)
             }
             DayStrip(month: month)
         }
@@ -182,7 +194,7 @@ struct MonthView: View {
                 Text(T("month.fixedNone")).mr(.body).foregroundStyle(MR.sub).padding(.vertical, 8)
             } else {
                 ForEach(coming) { due in
-                    MonthDueRow(date: due.due.dayMonth, name: due.cost.name, amount: due.cost.amount.money(store.currency))
+                    MonthDueRow(date: due.due.dayMonth, name: due.cost.name, amount: due.cost.amount.shown(store.currency))
                 }
             }
         }
@@ -213,7 +225,7 @@ struct MonthView: View {
 
     private func recentRow(_ entry: Entry) -> some View {
         let title = Text(store.title(of: entry)).mr(.bodyLarge).foregroundStyle(MR.ink)
-        let amount = Text(entry.amount.signedMoney(store.currency, income: entry.isIncome))
+        let amount = Text(entry.amount.signedShown(store.currency, income: entry.isIncome))
             .mr(.money).foregroundStyle(entry.isIncome ? MR.ok : MR.ink)
         return ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -304,7 +316,7 @@ struct DayStrip: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("month.strip"))
-        .accessibilityValue(T("month.strip.a11y", Decimal(spent.reduce(0, +)).money(store.currency), days.count))
+        .accessibilityValue(T("month.strip.a11y", Decimal(spent.reduce(0, +)).shown(store.currency), days.count))
     }
 
     /// Achse: 1. · 7. · Heute · 21. · letzter Tag (Marken nahe „Heute“ entfallen).

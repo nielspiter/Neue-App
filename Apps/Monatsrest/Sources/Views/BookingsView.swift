@@ -31,7 +31,7 @@ struct BookingsView: View {
                     .padding(.top, 20)
                 monthRow(month)
                     .padding(.top, 10)
-                Text(T("book.monthSum", month.start.monthName, spent.money(store.currency)))
+                Text(T("book.monthSum", month.start.monthName, spent.shown(store.currency)))
                     .mr(.note).foregroundStyle(MR.sub)
                     .fixedSize(horizontal: false, vertical: true)
                 if days.isEmpty {
@@ -171,7 +171,7 @@ struct BookingsView: View {
         return VStack(alignment: .leading, spacing: 0) {
             MRSectionHead(title: dayTitle(day)) {
                 if spentToday > 0 {
-                    Text("−" + spentToday.money(store.currency)).mr(.pill).foregroundStyle(over ? MR.over : MR.sub)
+                    Text("−" + spentToday.shown(store.currency)).mr(.pill).foregroundStyle(over ? MR.over : MR.sub)
                         .lineLimit(1)
                 }
             }
@@ -186,7 +186,7 @@ struct BookingsView: View {
     private func row(_ entry: Entry) -> some View {
         Button { actions.edit(entry) } label: {
             BookingRow(title: store.title(of: entry), detail: detail(entry),
-                       amount: entry.amount.signedMoney(store.currency, income: entry.isIncome), income: entry.isIncome)
+                       amount: entry.amount.signedShown(store.currency, income: entry.isIncome), income: entry.isIncome)
         }
         .buttonStyle(.plain)
         .contextMenu {

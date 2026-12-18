@@ -298,4 +298,13 @@
 "profile.export.sub" = "CSV per fogli di calcolo";
 "profile.share" = "Condividi";
 "profile.privacy" = "I tuoi movimenti, buste e spese fisse sono salvati su questo iPhone. Per leggere uno scontrino, la foto viene inviata al nostro servizio di riconoscimento e non viene salvata lì.";
+"lock.reason" = "Sblocca Quedo per vedere i tuoi movimenti.";
+"lock.title" = "Quedo è bloccato";
+"lock.unlock" = "Sblocca";
+"privacy.hide" = "Nascondi importi";
+"privacy.show" = "Mostra importi";
+"profile.lock" = "Blocco app";
+"profile.lock.sub" = "Chiedi Face ID o il codice dell'iPhone all'apertura";
+"profile.hide" = "Nascondi importi";
+"profile.hide.sub" = "Le panoramiche mostrano ••• al posto delle cifre, ad es. fuori casa. Anche con l'occhio in alto su «Mese».";
 "style.tagspur" = "Traccia del giorno";

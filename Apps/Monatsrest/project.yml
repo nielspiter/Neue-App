@@ -39,6 +39,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         # Übersetzt in Resources/<sprache>.lproj/InfoPlist.strings.
         NSCameraUsageDescription: "Quedo fotografiert deinen Kassenbon, damit Summe, Geschäft und Datum nicht getippt werden müssen."
+        NSFaceIDUsageDescription: "Quedo nutzt Face ID nur, um die App-Sperre zu öffnen, wenn du sie eingeschaltet hast."
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
         # Schriften „Tagspur“ (Manrope, DM Sans) und „Frühlicht“ (Onest, Figtree); OFL, Lizenz: Resources/Fonts/OFL.txt.

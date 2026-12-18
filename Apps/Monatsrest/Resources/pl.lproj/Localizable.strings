@@ -298,4 +298,13 @@
 "profile.export.sub" = "CSV do arkuszy kalkulacyjnych";
 "profile.share" = "Udostępnij";
 "profile.privacy" = "Twoje wpisy, koperty i koszty stałe są zapisywane na tym iPhonie. Aby odczytać paragon, zdjęcie jest wysyłane do naszej usługi rozpoznawania i nie jest tam przechowywane.";
+"lock.reason" = "Odblokuj Quedo, aby zobaczyć swoje wpisy.";
+"lock.title" = "Quedo jest zablokowane";
+"lock.unlock" = "Odblokuj";
+"privacy.hide" = "Ukryj kwoty";
+"privacy.show" = "Pokaż kwoty";
+"profile.lock" = "Blokada aplikacji";
+"profile.lock.sub" = "Wymagaj Face ID lub kodu iPhone'a przy otwieraniu";
+"profile.hide" = "Ukryj kwoty";
+"profile.hide.sub" = "Przeglądy pokazują ••• zamiast kwot, np. w drodze. Także przez oko u góry „Miesiąc”.";
 "style.tagspur" = "Ślad dnia";

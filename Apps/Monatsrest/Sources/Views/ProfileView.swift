@@ -10,6 +10,8 @@ struct ProfileView: View {
     @AppStorage(MRLanguage.key) private var language = ""
     @AppStorage(MRStil.key) private var stil = ""
     @State private var csvURL: URL?
+    @AppStorage(MRPrivacy.lockKey) private var lockOn = false
+    @AppStorage(MRPrivacy.hideKey) private var hideAmounts = false
     @State private var monthSheet: MonthValue?
 
     /// Welcher Wert geändert werden soll.
@@ -140,6 +142,12 @@ struct ProfileView: View {
                     .padding(.vertical, 12)
             }
             MRRule()
+            if MRPrivacy.canLock {
+                toggleRow(T("profile.lock"), T("profile.lock.sub"), isOn: $lockOn)
+                MRRule()
+            }
+            toggleRow(T("profile.hide"), T("profile.hide.sub"), isOn: $hideAmounts)
+            MRRule()
             HStack(alignment: .top, spacing: 10) {
                 MRIcon(glyph: .lock, size: 18).foregroundStyle(MR.ac)
                 Text(T("profile.privacy")).mr(.note).foregroundStyle(MR.sub)
@@ -148,6 +156,19 @@ struct ProfileView: View {
             .padding(.vertical, 14)
             .accessibilityElement(children: .combine)
         }
+    }
+
+    /// Schalter-Zeile (App-Sperre, Beträge verbergen).
+    private func toggleRow(_ title: String, _ sub: String, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).mr(.bodyLarge).foregroundStyle(MR.ink)
+                Text(sub).mr(.note).foregroundStyle(MR.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .tint(MR.ac)
+        .frame(minHeight: 56)
     }
 
     private var exportRow: some View {

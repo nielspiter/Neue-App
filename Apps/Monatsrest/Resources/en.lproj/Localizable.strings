@@ -298,4 +298,13 @@
 "profile.export.sub" = "CSV for spreadsheets";
 "profile.share" = "Share";
 "profile.privacy" = "Your entries, pots and fixed costs are saved on this iPhone. To read a receipt, the photo is sent to our recognition service and is not stored there.";
+"lock.reason" = "Unlock Quedo to see your entries.";
+"lock.title" = "Quedo is locked";
+"lock.unlock" = "Unlock";
+"privacy.hide" = "Hide amounts";
+"privacy.show" = "Show amounts";
+"profile.lock" = "App lock";
+"profile.lock.sub" = "Ask for Face ID or iPhone passcode when opening";
+"profile.hide" = "Hide amounts";
+"profile.hide.sub" = "Overviews show ••• instead of numbers, e.g. on the go. Also via the eye at the top of “Month”.";
 "style.tagspur" = "Day track";

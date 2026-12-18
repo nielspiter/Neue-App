@@ -298,4 +298,13 @@
 "profile.export.sub" = "CSV voor spreadsheets";
 "profile.share" = "Delen";
 "profile.privacy" = "Je boekingen, potjes en vaste lasten worden op deze iPhone bewaard. Om een bon te lezen gaat de foto naar onze herkenningsdienst en wordt daar niet bewaard.";
+"lock.reason" = "Ontgrendel Quedo om je boekingen te zien.";
+"lock.title" = "Quedo is vergrendeld";
+"lock.unlock" = "Ontgrendelen";
+"privacy.hide" = "Bedragen verbergen";
+"privacy.show" = "Bedragen tonen";
+"profile.lock" = "App-vergrendeling";
+"profile.lock.sub" = "Vraag bij openen om Face ID of iPhone-code";
+"profile.hide" = "Bedragen verbergen";
+"profile.hide.sub" = "Overzichten tonen ••• in plaats van bedragen, bv. onderweg. Ook via het oog bovenaan „Maand”.";
 "style.tagspur" = "Dagspoor";

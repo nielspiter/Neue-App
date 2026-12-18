@@ -79,6 +79,12 @@ extension Decimal {
         formatted(.currency(code: code).locale(MRLanguage.locale))
     }
 
+    // Sichtschutz (`MRPrivacy.hidden`): Übersichten zeigen „•••“ statt Beträgen. Eingabe- und Bon-Blätter zeigen immer echte Zahlen.
+    func shown(_ code: String) -> String { MRPrivacy.hidden ? MRPrivacy.mask : money(code) }
+    func signedShown(_ code: String, income: Bool) -> String { MRPrivacy.hidden ? MRPrivacy.mask : signedMoney(code, income: income) }
+    var plainShown: String { MRPrivacy.hidden ? MRPrivacy.mask : plain }
+    var wholeShown: String { MRPrivacy.hidden ? MRPrivacy.mask : whole }
+
     /// Betrag mit Vorzeichen für Buchungen („−4,60 €“ / „+2.340,00 €“).
     func signedMoney(_ code: String, income: Bool) -> String {
         (income ? "+" : "−") + abs(self).money(code)

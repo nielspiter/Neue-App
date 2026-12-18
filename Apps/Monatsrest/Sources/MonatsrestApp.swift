@@ -19,7 +19,7 @@ struct MonatsrestApp: App {
                 plan: { answers, next in
                     FirstSetupView(answers: answers, onContinue: next)
                 },
-                main: { RootView() }
+                main: { MRLockGate { RootView() } }
             )
             .environment(core)
             .environment(store)

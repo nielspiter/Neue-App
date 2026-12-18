@@ -326,8 +326,25 @@ X = {
 "profile.export.sub": ["CSV für Tabellenprogramme", "CSV for spreadsheets", "CSV pour tableurs", "CSV para hojas de cálculo", "CSV per fogli di calcolo", "CSV para folhas de cálculo", "CSV voor spreadsheets", "CSV do arkuszy kalkulacyjnych"],
 "profile.share": ["Teilen", "Share", "Partager", "Compartir", "Condividi", "Partilhar", "Delen", "Udostępnij"],
 "profile.privacy": ["Deine Buchungen, Töpfe und Fixkosten werden auf diesem iPhone gespeichert. Zur Bon-Erkennung wird das Foto an unseren Erkennungsdienst gesendet und dort nicht gespeichert.", "Your entries, pots and fixed costs are saved on this iPhone. To read a receipt, the photo is sent to our recognition service and is not stored there.", "Vos écritures, enveloppes et frais fixes sont enregistrés sur cet iPhone. Pour lire un ticket, la photo est envoyée à notre service de reconnaissance et n'y est pas conservée.", "Tus movimientos, sobres y gastos fijos se guardan en este iPhone. Para leer un tique, la foto se envía a nuestro servicio de reconocimiento y no se guarda allí.", "I tuoi movimenti, buste e spese fisse sono salvati su questo iPhone. Per leggere uno scontrino, la foto viene inviata al nostro servizio di riconoscimento e non viene salvata lì.", "Os seus movimentos, envelopes e despesas fixas são guardados neste iPhone. Para ler um talão, a foto é enviada ao nosso serviço de reconhecimento e não é guardada lá.", "Je boekingen, potjes en vaste lasten worden op deze iPhone bewaard. Om een bon te lezen gaat de foto naar onze herkenningsdienst en wordt daar niet bewaard.", "Twoje wpisy, koperty i koszty stałe są zapisywane na tym iPhonie. Aby odczytać paragon, zdjęcie jest wysyłane do naszej usługi rozpoznawania i nie jest tam przechowywane."],
+"lock.reason": ["Entsperre Quedo, um deine Buchungen zu sehen.", "Unlock Quedo to see your entries.", "Déverrouillez Quedo pour voir vos écritures.", "Desbloquea Quedo para ver tus movimientos.", "Sblocca Quedo per vedere i tuoi movimenti.", "Desbloqueie o Quedo para ver os seus movimentos.", "Ontgrendel Quedo om je boekingen te zien.", "Odblokuj Quedo, aby zobaczyć swoje wpisy."],
+"lock.title": ["Quedo ist gesperrt", "Quedo is locked", "Quedo est verrouillé", "Quedo está bloqueado", "Quedo è bloccato", "O Quedo está bloqueado", "Quedo is vergrendeld", "Quedo jest zablokowane"],
+"lock.unlock": ["Entsperren", "Unlock", "Déverrouiller", "Desbloquear", "Sblocca", "Desbloquear", "Ontgrendelen", "Odblokuj"],
+"privacy.hide": ["Beträge verbergen", "Hide amounts", "Masquer les montants", "Ocultar importes", "Nascondi importi", "Ocultar valores", "Bedragen verbergen", "Ukryj kwoty"],
+"privacy.show": ["Beträge zeigen", "Show amounts", "Afficher les montants", "Mostrar importes", "Mostra importi", "Mostrar valores", "Bedragen tonen", "Pokaż kwoty"],
+"profile.lock": ["App-Sperre", "App lock", "Verrouillage de l'app", "Bloqueo de la app", "Blocco app", "Bloqueio da app", "App-vergrendeling", "Blokada aplikacji"],
+"profile.lock.sub": ["Beim Öffnen Face ID oder iPhone-Code verlangen", "Ask for Face ID or iPhone passcode when opening", "Demander Face ID ou le code de l'iPhone à l'ouverture", "Pedir Face ID o el código del iPhone al abrir", "Chiedi Face ID o il codice dell'iPhone all'apertura", "Pedir Face ID ou o código do iPhone ao abrir", "Vraag bij openen om Face ID of iPhone-code", "Wymagaj Face ID lub kodu iPhone'a przy otwieraniu"],
+"profile.hide": ["Beträge verbergen", "Hide amounts", "Masquer les montants", "Ocultar importes", "Nascondi importi", "Ocultar valores", "Bedragen verbergen", "Ukryj kwoty"],
+"profile.hide.sub": ["Übersichten zeigen ••• statt Zahlen, z. B. unterwegs. Auch über das Auge oben auf „Monat“.", "Overviews show ••• instead of numbers, e.g. on the go. Also via the eye at the top of “Month”.", "Les vues affichent ••• au lieu des montants, p. ex. en déplacement. Aussi via l'œil en haut de « Mois ».", "Las vistas muestran ••• en lugar de cifras, p. ej. fuera de casa. También con el ojo arriba en «Mes».", "Le panoramiche mostrano ••• al posto delle cifre, ad es. fuori casa. Anche con l'occhio in alto su «Mese».", "As vistas mostram ••• em vez de valores, p. ex. na rua. Também pelo olho no topo de «Mês».", "Overzichten tonen ••• in plaats van bedragen, bv. onderweg. Ook via het oog bovenaan „Maand”.", "Przeglądy pokazują ••• zamiast kwot, np. w drodze. Także przez oko u góry „Miesiąc”."],
 "style.tagspur": ["Tagspur", "Day track", "Fil du jour", "Hilo del día", "Traccia del giorno", "Rasto do dia", "Dagspoor", "Ślad dnia"],
 }
+FACEID = ["Quedo nutzt Face ID nur, um die App-Sperre zu öffnen, wenn du sie eingeschaltet hast.",
+          "Quedo uses Face ID only to open the app lock, if you turned it on.",
+          "Quedo utilise Face ID uniquement pour ouvrir le verrouillage de l'app, si vous l'avez activé.",
+          "Quedo usa Face ID solo para abrir el bloqueo de la app, si lo has activado.",
+          "Quedo usa Face ID solo per aprire il blocco dell'app, se l'hai attivato.",
+          "O Quedo usa o Face ID apenas para abrir o bloqueio da app, se o tiver ativado.",
+          "Quedo gebruikt Face ID alleen om de app-vergrendeling te openen, als je die hebt aangezet.",
+          "Quedo używa Face ID tylko do otwarcia blokady aplikacji, jeśli ją włączysz."]
 CAMERA = ["Quedo fotografiert deinen Kassenbon, damit Summe, Geschäft und Datum nicht getippt werden müssen.",
           "Quedo photographs your receipt so you don't have to type the total, shop and date.",
           "Quedo photographie votre ticket pour que vous n'ayez pas à saisir le total, le magasin et la date.",
@@ -347,5 +364,6 @@ for i, lang in enumerate(L):
     (d / "Localizable.strings").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (d / "InfoPlist.strings").write_text(
         '"CFBundleDisplayName" = "Quedo";\n'
-        f'"NSCameraUsageDescription" = "{esc(CAMERA[i])}";\n', encoding="utf-8")
+        f'"NSCameraUsageDescription" = "{esc(CAMERA[i])}";\n'
+        f'"NSFaceIDUsageDescription" = "{esc(FACEID[i])}";\n', encoding="utf-8")
 print(len(X), "Schlüssel ×", len(L))

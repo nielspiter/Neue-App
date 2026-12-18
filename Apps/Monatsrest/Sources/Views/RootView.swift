@@ -64,6 +64,8 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BudgetStore.self) private var store
     @State private var tab: MRTab = .month
+    /// Sichtschutz: Übersichten neu aufbauen, wenn „Beträge verbergen“ umgeschaltet wird.
+    @AppStorage(MRPrivacy.hideKey) private var hideAmounts = false
     @State private var sheet: MRSheet?
     @State private var cover: MRSheet?
     @State private var showScan = false
@@ -77,15 +79,19 @@ struct RootView: View {
         VStack(spacing: 0) {
             TabView(selection: $tab) {
                 MonthView()
+                    .id(hideAmounts)
                     .tag(MRTab.month)
                     .toolbar(.hidden, for: .tabBar)
                 BookingsView()
+                    .id(hideAmounts)
                     .tag(MRTab.bookings)
                     .toolbar(.hidden, for: .tabBar)
                 PotsView()
+                    .id(hideAmounts)
                     .tag(MRTab.pots)
                     .toolbar(.hidden, for: .tabBar)
                 FixedView()
+                    .id(hideAmounts)
                     .tag(MRTab.fixed)
                     .toolbar(.hidden, for: .tabBar)
             }
