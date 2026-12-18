@@ -74,7 +74,7 @@ Bildpfade sind relativ zu diesem Ordner. „L“ bedeutet: so macht es der Markt
   - `entwuerfe/v4/bilder/MeineRäume-L.jpg`: Galerie der erzeugten Bilder.
   - `entwuerfe/astra/bilder/grundriss-MeineRäume-Astra-A1.jpg`: Musterbuch-Seiten.
   - `entwuerfe/bilder/Raeume-A2.jpg`: alle Räume als gleich große Kacheln.
-- **Offen aus Blindtest 5:** Bei Beispielräumen ohne eigene Schätzung stehen gleiche Preisspannen, und die Zeilen sind überladen.
+- **Aus Blindtest 5:** Die Beispielräume für die Bildschirmfotos haben jetzt eigene Preisspannen passend zum Budget (Bau am 19.12.). Noch offen: Die Zeilen der weiteren Räume sind dicht.
 
 ### 6. Fahrplan
 ![gewählt](../../docs/screenshots/Wohnidee-6-fahrplan.jpg)

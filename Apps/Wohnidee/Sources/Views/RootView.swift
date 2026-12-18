@@ -93,13 +93,21 @@ struct RootView: View {
               let url = Bundle.main.url(forResource: "DemoProposal", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let proposal = try? JSONDecoder().decode(InteriorProposal.self, from: data) else { return }
-        let samples: [(String, Style, Int, Set<Int>, Double)] = [
-            (T("demo.room.1"), .japandi, 800, [0, 1], 0),
-            (T("demo.room.2"), .scandinavian, 500, [], 2),
-            (T("demo.room.3"), .minimal, 300, [0], 5)
+        // Letzter Wert: Preisfaktor je Beispielraum, damit nicht alle Räume dieselbe Spanne zeigen (Blindtest 5).
+        let samples: [(String, Style, Int, Set<Int>, Double, Double)] = [
+            (T("demo.room.1"), .japandi, 800, [0, 1], 0, 1.0),
+            (T("demo.room.2"), .scandinavian, 500, [], 2, 0.6),
+            (T("demo.room.3"), .minimal, 300, [0], 5, 0.35)
         ]
-        for (name, style, budget, done, daysAgo) in samples {
-            let room = SavedRoom(name: name, tool: .room, style: style, budget: budget, photo: nil, proposal: proposal)
+        for (name, style, budget, done, daysAgo, factor) in samples {
+            var scaled = proposal
+            scaled.changes = proposal.changes.map { change in
+                var c = change
+                c.priceMin = Int((Double(change.priceMin) * factor / 10).rounded()) * 10
+                c.priceMax = Int((Double(change.priceMax) * factor / 10).rounded()) * 10
+                return c
+            }
+            let room = SavedRoom(name: name, tool: .room, style: style, budget: budget, photo: nil, proposal: scaled)
             room.done = done
             room.createdAt = Date().addingTimeInterval(-86_400 * (daysAgo + 1))
             room.editedAt = Date().addingTimeInterval(-86_400 * daysAgo)
