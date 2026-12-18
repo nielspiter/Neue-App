@@ -127,4 +127,12 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/lichtprobe/privacy.html`, `support.html`, Zweig claude/fotobearbeitung-leitbild).
 - **Markenprüfung „Gradino“** (DPMA/EUIPO/USPTO Kl. 9), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Gradino gebaut.
 - Store-Texte (8 Sprachen, `Apps/Lichtprobe/docs/store-texte.md`) vor dem Einreichen von Muttersprachlern gegenlesen lassen (Empfehlung).
+## sammelklagen (Restitu, Ordner Restitu)
+- **App-Eintrag in App Store Connect** (nur falls der TestFlight-Lauf mit „Error Downloading App Information“ scheitert – Stand wird hier nachgetragen): appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „Restitu: Fahrgastrechte“ (falls vergeben „Restitu – Geld zurück ohne Provision“), Sprache Deutsch, Bundle-ID `com.nielspiter.restitu`, SKU `restitu` → „Erstellen“.
+- **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `restitu.plus.yearly` 19,99 €/Jahr mit 7 Tagen gratis, `restitu.plus.monthly` 2,99 €/Monat. Gratis bleiben Prüfen, Klagen-Liste und eine offene Akte.
+- **Rechtsprüfung durch eine Anwältin/einen Anwalt** (Empfehlung: Fachanwalt IT-/Verbraucherrecht, ca. 1–2 Stunden): (1) Ist die App reine Information nach RDG § 2 (keine Einzelfallprüfung, Nutzer schickt selbst)? (2) Brief-Vorlagen (Flug, Bahn, Bus, Erinnerung) in 8 Sprachen; (3) Haftungshinweis bei falscher Frist/Berechnung; (4) Nennung von Unternehmen in der Klagen-Liste. Gebaut ist die empfohlene Lösung: Information + Rechnen nach festen Gesetzessätzen, Hinweis „keine Rechtsberatung“, nichts wird im Namen des Nutzers eingereicht.
+- **Klagen-Liste mit dem BfJ-Verbandsklageregister abgleichen** (7 Einträge, `Apps/Restitu/Resources/verfahren.json`; das Register ist aus der Arbeitsumgebung gesperrt). Bis dahin steht bei jedem Eintrag „Angaben prüfen“.
+- **Markenprüfung „Restitu“** (DPMA/EUIPO/USPTO Kl. 9/45), App-Store-Name, Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit Restitu gebaut.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/restitu/privacy.html`, `support.html`, Zweig claude/sammelklagen-leitbild).
+- Muttersprachler-Prüfung der Store-Texte FR/ES/IT/PT/NL/PL empfohlen (`Apps/Restitu/docs/store-texte.md`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).

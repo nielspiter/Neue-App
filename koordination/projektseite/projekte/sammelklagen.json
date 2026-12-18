@@ -5,13 +5,13 @@
  "zustaendig": "Konto 1 (Besitzer), Konto 2 hilft",
  "leitbild": "Catch: Class Action Finder (Kikoff; Bedienung) · Settlemate (Umsatz)",
  "kurz": "Mitklage (Arbeitsname): Beleg fotografieren, passende laufende Sammelklage in Europa finden, Frist und kopierfertige Anmeldung beim Bundesamt für Justiz.",
- "aktualisiert": "2026-12-17 Wien",
+ "aktualisiert": "2026-12-18 10:05 Wien",
  "von": "1 App-Programmierung › Sammelklagen (Konto 1)",
- "ampel": "gelb",
- "fortschritt": 60,
- "stand": "Restitu: Liste der Sammelklagen auf 7 laufende Klagen erweitert (1&1, Vodafone, Meta, Debeka, Fernwärme Avacon, Neubrandenburg, HanseWerk), mit Stand der Anmeldung (offen, bald, beendet) und Filter nach Land. Astra hat kein Guthaben; Claude entscheidet das Design bis dahin allein: Tintenblau bleibt.",
- "stand_datum": "2026-12-17",
- "naechstes": "Prüflauf abwarten, dann Testversion (TestFlight) vorbereiten; Astra Runde 2 nachholen, sobald Guthaben da ist.",
+ "ampel": "gruen",
+ "fortschritt": 85,
+ "stand": "Restitu ist fertig gebaut (8 Sprachen, Bezahlseite, Datenblatt, Prüflauf grün). Testversion für TestFlight ist angestoßen, Bildschirmfotos laufen. Begründung je Bildschirm mit Alternativen, Store-Texte in 8 Sprachen und Datenschutzseite liegen vor. Alles bleibt auf dem iPhone, keine KI.",
+ "stand_datum": "2026-12-18",
+ "naechstes": "TestFlight-Lauf und Bildschirmfotos abwarten, Vorstellung schreiben.",
  "niels_muss": "",
  "aufgaben": [
   {
@@ -206,9 +206,9 @@
   {
    "phase": "Bau",
    "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Unteragent hat alle 7 Sprachen gegen DE gelesen: 5 Korrekturen (IT, NL, PL), Textprüfung grün",
    "link": "",
    "nr": 21
   },
@@ -216,9 +216,9 @@
    "nr": 22,
    "phase": "Bau",
    "titel": "Prüfungen ohne Mac: Kern-Import, Quelltext-Wächter, Texte",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Textprüfung grün, keine Netzwerkaufrufe (nur Links), Datenschutz-Manifest ohne erfasste Daten",
    "link": ""
   },
   {
@@ -226,17 +226,17 @@
    "phase": "Test",
    "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
    "status": "erledigt",
-   "datum": "2026-12-15",
-   "ergebnis": "Prüflauf läuft (CI 49411874100)",
+   "datum": "2026-12-18",
+   "ergebnis": "Prüflauf grün (CI 49938897338), neuer Lauf mit Foto-Schaltern läuft",
    "link": ""
   },
   {
    "nr": 24,
    "phase": "Test",
    "titel": "Testversion auf TestFlight für Ihr iPhone",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-18",
+   "ergebnis": "TestFlight-Lauf 50254115638 angestoßen (wartet auf Mac)",
    "link": ""
   },
   {
@@ -252,9 +252,9 @@
    "nr": 26,
    "phase": "Veröffentlichung",
    "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-18",
+   "ergebnis": "Store-Texte 8 Sprachen, Datenschutz-Angaben, Datenschutz-/Hilfeseite fertig; Bildschirmfotos laufen",
    "link": ""
   },
   {
@@ -309,27 +309,27 @@
    "nr": 32,
    "phase": "Veröffentlichung",
    "titel": "Hürde: Rechtsdienstleistungsgesetz (Information vs. Rechtsberatung), Anschreiben-Vorlagen prüfen lassen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-18",
+   "ergebnis": "Empfohlene Lösung gebaut (Information, kein Einreichen im Namen); Anwalts-Prüfung in FUER_NIELS_AM_ENDE.md",
    "link": "koordination/HUERDEN.md"
   },
   {
    "nr": 33,
    "phase": "Veröffentlichung",
    "titel": "Hürde: Haftung bei falscher Frist oder Berechnung (Hinweise, AGB)",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-18",
+   "ergebnis": "Hinweis „keine Rechtsberatung“, Quelle je Betrag; Prüfung in FUER_NIELS_AM_ENDE.md",
    "link": "koordination/HUERDEN.md"
   },
   {
    "nr": 34,
    "phase": "Veröffentlichung",
    "titel": "Hürde: Fallkatalog-Quelle (BfJ-Register, US-Verwalter) Nutzungsrechte und Pflege",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
+   "status": "in Arbeit",
+   "datum": "2026-12-18",
+   "ergebnis": "Katalog in der App, „Angaben prüfen“ bis BfJ-Abgleich; in FUER_NIELS_AM_ENDE.md",
    "link": "koordination/HUERDEN.md"
   },
   {
@@ -389,6 +389,24 @@
    "ergebnis": "7 Klagen mit Quelle; Anmeldung offen/bald/beendet; Land-Filter (Astra-Einwand Runde 1); 8 Sprachen",
    "link": "Apps/Restitu/Resources/verfahren.json",
    "stunden_ist": 0.6
+  },
+  {
+   "nr": 41,
+   "phase": "Veröffentlichung",
+   "titel": "Begründung je Bildschirm mit Alternativen (BEGRUENDUNG.md)",
+   "status": "erledigt",
+   "datum": "2026-12-18",
+   "ergebnis": "Ganze App + 8 Bildschirme, je Alternativen mit Bild und „vorbereitet“",
+   "link": "Apps/Restitu/BEGRUENDUNG.md"
+  },
+  {
+   "nr": 42,
+   "phase": "Veröffentlichung",
+   "titel": "Vorstellung der App (VORSTELLUNG.md)",
+   "status": "offen",
+   "datum": "",
+   "ergebnis": "",
+   "link": "Apps/Restitu/VORSTELLUNG.md"
   }
  ],
  "meilensteine": [
@@ -442,6 +460,10 @@
   {
    "datum": "2026-12-14",
    "text": "Konto 2 übernimmt; Soll um Fahrgastrechte-Modul ergänzt (Annahme A-K2-1)."
+  },
+  {
+   "datum": "2026-12-18",
+   "text": "Durcharbeiten bis TestFlight: Schlichtungsstelle umbenannt, Übersetzungen gegengelesen, Begründung, Store-Texte, Datenschutzseite, TestFlight angestoßen."
   }
  ],
  "ergebnisse": [
@@ -485,6 +507,18 @@
    "zweig": "claude/sammelklagen-leitbild",
    "fassung": "0.1",
    "datum": "2026-12-15"
+  },
+  {
+   "titel": "Begründung je Bildschirm mit Alternativen",
+   "repo_pfad": "Apps/Restitu/BEGRUENDUNG.md",
+   "zweig": "claude/sammelklagen-leitbild",
+   "datum": "2026-12-18"
+  },
+  {
+   "titel": "Store-Texte in 8 Sprachen",
+   "repo_pfad": "Apps/Restitu/docs/store-texte.md",
+   "zweig": "claude/sammelklagen-leitbild",
+   "datum": "2026-12-18"
   }
  ],
  "leitbild_info": {
