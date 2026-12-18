@@ -160,12 +160,14 @@ struct SerieView: View {
     }
 
     /// Nur für Bildschirmfotos (`-seedDemo YES -startTab serien`): zwölf Abwandlungen des Beispielbildes.
-    /// Bild für Bild mit Pause dazwischen: alles auf einmal hielt den Bildschirm leer (Bildschirmfoto dunkel, 18.12.).
+    /// Klein (320 Punkte) und erst nach dem ersten Bild des Bildschirms: in voller Größe blieb der Bildschirm leer,
+    /// Stück für Stück zeigte das Foto eine halbe Serie (Bildschirmfotos 18.12.). Alle zwölf erscheinen zusammen.
     private func beispielSerie() async {
         guard UserDefaults.standard.bool(forKey: "seedDemo"), bilder.isEmpty, core.purchases.hasAccess else { return }
-        let basis = Bildwerk.verkleinert(Bildwerk.beispiel(), kante: 600)
+        try? await Task.sleep(for: .milliseconds(150))
+        let basis = Bildwerk.verkleinert(Bildwerk.beispiel(), kante: 320)
+        var neu: [SerienBild] = []
         for i in 0..<12 {
-            try? await Task.sleep(for: .milliseconds(40))
             var abwandlung = Korrektur()
             abwandlung.belichtung = [-1.2, 0, -0.6, 0.9, 0, -0.3][i % 6]
             abwandlung.waerme = i % 4 == 0 ? -900 : 0
@@ -174,8 +176,9 @@ struct SerieView: View {
             let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(bild))
             let k = Korrektur.vorschlag(fuer: befunde)
             guard let vor = Bildwerk.ui(bild), let nach = Bildwerk.ui(Bildwerk.labor.anwenden(k, auf: bild)) else { continue }
-            bilder.append(SerienBild(item: nil, vorher: vor, nachher: nach, befunde: befunde, korrektur: k))
+            neu.append(SerienBild(item: nil, vorher: vor, nachher: nach, befunde: befunde, korrektur: k))
         }
+        bilder = neu
     }
 
     /// Jedes Foto bekommt seinen eigenen Befund und Vorschlag.
