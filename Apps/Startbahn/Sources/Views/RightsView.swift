@@ -22,10 +22,12 @@ struct RightsView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     PageTitle(text: T("rights.title"))
                     let total = open.reduce(0) { $0 + $1.rights.amount }
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(Double(total).money()).font(Typo.light(48)).foregroundStyle(total > 0 ? Palette.signal : Palette.ink)
-                            .minimumScaleFactor(0.6).lineLimit(1)
-                        Text(T("rights.fromFlights", open.count)).font(Typo.text(14)).foregroundStyle(Palette.muted)
+                    let amount = Text(Double(total).money()).font(Typo.light(48)).foregroundStyle(total > 0 ? Palette.signal : Palette.ink)
+                    let from = Text(T("rights.fromFlights", open.count)).font(Typo.text(14)).foregroundStyle(Palette.muted)
+                    // Bei sehr großer Schrift Betrag und Zusatz untereinander, damit der Betrag nie abgeschnitten wird (Bildschirmfoto 18.12.).
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) { amount.lineLimit(1); from.lineLimit(1) }
+                        VStack(alignment: .leading, spacing: 2) { amount.lineLimit(1).minimumScaleFactor(0.5); from }
                     }
                     Text(T("rights.intro")).font(Typo.text(14)).foregroundStyle(Palette.ink).padding(.top, 6)
                     if let first = open.first {
