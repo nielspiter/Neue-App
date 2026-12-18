@@ -1,5 +1,7 @@
 # Entscheidungen Führerschein-Theorie
 
+- 2026-12-18 10:00 Wien · Frage: Übersetzungen gegenlesen (Aufgabe 21) · A Astra (Guthaben leer) · B Claude-Unteragent · gewählt B: 30 Befunde, 27 übernommen (u. a. Zeichen 286 in 6 Sprachen „Parkverbot“ statt „eingeschränktes Halten“, EN „Stays free“ statt „Free forever“ = ehrlicher, PL „punkty ujemne“ statt „punkty karne“ = Strafpunkte). Nicht übernommen: IT „cartelli“→„segnali“ überall (beides üblich), ES „simulacro“ (optional), PL-Mehrzahlformen über .stringsdict (Umbau von T(); nach TestFlight-Rückmeldung) · Annahme ja · umgesetzt in claude/fuehrerschein-leitbild 07d9eeeb.
+
 - 2026-12-18 09:20 Wien · Konto-1-Chat übernimmt als `besitzer` (Auftrag 18.12.: durcharbeiten bis TestFlight, kein Wecker).
 - 2026-12-18 09:20 Wien · Frage: Weiter warten auf den App-Eintrag bei Apple oder neu versuchen? · A neu hochladen (falls Niels ihn angelegt hat) · B nur notieren · gewählt A + B: TestFlight-Lauf erneut angestoßen, Eintrag in FUER_NIELS_AM_ENDE.md · Annahme ja · umgesetzt: testflight.yml auf claude/fuehrerschein-leitbild.
 - 2026-12-18 09:30 Wien · Frage: Bezahlseite – Termin verschoben? · A nichts sagen · B Satz „gilt, bis du bestanden hast – auch wenn sich dein Termin verschiebt“ (Astra-Idee 6) · gewählt B (ehrliche Bezahlseite, häufige Sorge in Bewertungen) · Annahme ja · umgesetzt in claude/fuehrerschein-leitbild (paywall.sub, 8 Sprachen).

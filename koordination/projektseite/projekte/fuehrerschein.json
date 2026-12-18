@@ -8,7 +8,7 @@
   "aktualisiert": "2026-12-18",
   "von": "1 App-Programmierung › Führerschein-Theorie (Konto 1)",
   "ampel": "gruen",
-  "fortschritt": 90,
+  "fortschritt": 92,
   "stand": "Etavo fertig gebaut, CI grün, 251 Übungsfragen, 8 Sprachen. Begründung je Bildschirm (BEGRUENDUNG.md) und Vorstellung (VORSTELLUNG.md) fertig, Datenschutz- und Hilfeseite angelegt. TestFlight-Upload erneut versucht: scheitert nur am fehlenden App-Eintrag bei Apple.",
   "stand_datum": "2026-12-18",
   "naechstes": "Store-Bildschirmfotos (Lauf 50253993083) prüfen und ablegen; nach Ihrem App-Eintrag sofort TestFlight.",
@@ -232,12 +232,13 @@
     {
       "phase": "Bau",
       "titel": "Übersetzungen prüfen lassen (zweites Modell liest gegen, Fachbegriffe je Land), Sprache des Geräts wird automatisch genommen",
-      "status": "offen",
-      "datum": "",
-      "ergebnis": "",
+      "status": "erledigt",
+      "datum": "2026-12-18",
+      "ergebnis": "Claude-Unteragent las 7 Sprachen gegen: 27 Korrekturen übernommen (Entscheidungsweg 18.12. 10:00); offen nur PL-Mehrzahlformen",
       "link": "",
       "nr": 21,
-      "stunden": 2
+      "stunden": 2,
+      "stunden_ist": 1
     },
     {
       "nr": 22,
@@ -489,6 +490,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-18",
+      "text": "Übersetzungen gegengelesen, 27 Stellen verbessert; Prüflauf und Store-Fotos warten auf freie Macs."
+    },
     {
       "datum": "2026-12-18",
       "text": "Konto 1 übernimmt: BEGRUENDUNG.md (jeder Bildschirm mit Alternativen), VORSTELLUNG.md, Datenschutz-/Hilfeseite, Bezahlseite nennt Terminverschiebung. TestFlight-Lauf 50253976320: App-Eintrag fehlt weiterhin."
