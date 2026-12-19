@@ -11,7 +11,7 @@
   "fortschritt": 80,
   "stand": "Bevorzugte Fassung fertig und geprüft (Prüflauf grün): Grundstil „Lichtblatt“, neuer Start, 8 Sprachen, Begründung und Vorstellung liegen vor. TestFlight-Upload gebaut, aber von Apple abgelehnt: der App-Eintrag in App Store Connect fehlt noch.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Sobald Niels den App-Eintrag angelegt hat: TestFlight-Upload neu starten (fertig vorbereitet).",
+  "naechstes": "Bildschirmfotos neu (Lauf 50463624291), dann Store-Fassung prüfen. TestFlight-Upload neu starten, sobald der App-Eintrag bei Apple angelegt ist (vorbereitet).",
   "niels_muss": "Einmalig den App-Eintrag in App Store Connect anlegen (ca. 3 Min.), Anleitung: koordination/FUER_NIELS_AM_ENDE.md, Abschnitt pflanzen. Danach lädt der Chat die App sofort hoch.",
   "aufgaben": [
     {
@@ -343,10 +343,11 @@
       "nr": 35,
       "phase": "Bau",
       "titel": "iCloud-Abgleich des Gartens (Soll P11)",
-      "status": "offen",
+      "status": "wartet",
       "datum": "",
       "ergebnis": "bewusst zweiter Schritt (Entscheidungsweg 18.12.)",
-      "link": ""
+      "link": "",
+      "notiz": "Gemeinsame Linie „Nutzerdaten nur lokal“ (wie GainPlate D315, docs/icloud-ipad-mac.md): iCloud erst mit Ihrem Ja; dann iCloud-Container iCloud.com.nielspiter.pflanzen."
     }
   ],
   "meilensteine": [

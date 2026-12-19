@@ -1,4 +1,5 @@
 # Entscheidungen Pflanzen bestimmen
+- 19.12.2026 09:20 Entscheidung (Zugang 2): iCloud-Abgleich (P11) zurückgestellt. Empfehlung: gemeinsame Linie „Nutzerdaten nur lokal“ beibehalten, bis Niels die iCloud-Linie freigibt (docs/icloud-ipad-mac.md, GainPlate D315). Alternative: SwiftData + CloudKit mit eigenem Container (braucht Apple-Freigabe). Notiert in FUER_NIELS_AM_ENDE.md.
 
 Format (ENTSCHEIDUNGSWEG.md 3): Zeit Wien · Frage · Alternativen · gewählt + Begründung · Annahme · umgesetzt in. Neueste oben.
 

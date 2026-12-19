@@ -208,7 +208,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Markenprüfung „Sepalio“** (DPMA/EUIPO/USPTO Kl. 9/42), App-Store-Name, Domains – bis dahin wird mit Sepalio gebaut.
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/pflanzen/privacy.html`, `support.html`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung der Store-Texte PL/NL/PT empfohlen.
-
+- **iCloud-Abgleich des Gartens** (Soll P11, wahlweise): gilt erst mit Ihrem Ja (gemeinsame Linie „nur lokal“). Bis dahin bleibt alles auf dem iPhone.
 
 ## hausaufgaben (Margino, Ordner Rotstift)
 - **App-Name in App Store Connect ändern** (ca. 1 Min.): appstoreconnect.apple.com/apps → „Rotstift: Hausaufgaben prüfen“ → links „App-Informationen“ → Name „Margino: Hausaufgaben prüfen“ → „Sichern“. Der App-Eintrag besteht schon, TestFlight läuft darüber.
