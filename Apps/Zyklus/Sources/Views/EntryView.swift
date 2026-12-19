@@ -63,7 +63,7 @@ struct EntryDraft: Equatable {
 
 /// Eintragen (Entwürfe v3, Eintragen-a, Blindtest 15.12.2026, v6 18.12. und v10 18./19.12.): eine Datumszeile (antippen =
 /// Tag wählen), Blutung als Tropfen-Stufen (1–4 Tropfen in einer Reihe), je weitere Frage ein Gruppen-Symbol und runde
-/// Auswahlfelder (44 pt, gewählt deutlich getönt mit Rand 2 pt in Ringelblumen-Orange bzw. Himmelblau), Stimmungen mit
+/// Auswahlfelder (44 pt, gewählt deutlich getönt mit Rand 2 pt in Koralle bzw. Himmelblau), Stimmungen mit
 /// kleinem Wetter-Symbol. „keine Blutung“/„nichts davon“ als schlichter Textknopf am Ende der Gruppe (Blindtest v11).
 /// Kinderwunsch mit Temperatur und LH-Test in einer eigenen hellen Karte. Eigene Kopfleiste
 /// statt der System-Leiste (Blindtest v10: dort war „Speichern“ hellgrau und rechts enger am Rand als „Abbrechen“ links):
@@ -225,7 +225,7 @@ struct EntryView: View {
     /// v14: gleichförmige Liste ohne Gewichtung; so sieht man beim Scrollen, wo schon etwas gewählt ist). Für VoiceOver
     /// verborgen, die Gruppe nennt ihre Antwort schon als Wert.
     private func section<Content: View>(_ title: String, systemImage: String? = nil, count: Int = 0,
-                                        tone: GroupTone = .marigold,
+                                        tone: GroupTone = .coral,
                                         @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
@@ -267,11 +267,11 @@ struct EntryView: View {
         }
     }
 
-    /// Ton der gewählten Felder je Gruppe: Himmelblau für Ausfluss und Kinderwunsch, sonst Handlungs-Orange (Blutung,
+    /// Ton der gewählten Felder je Gruppe: Himmelblau für Ausfluss und Kinderwunsch, sonst Koralle (Blutung,
     /// Körper, Sex, Stimmung, Schlaf, Verdauung, Pille).
     private func tone(_ g: SymptomGroup) -> GroupTone {
         switch g {
-        case .body, .sex: return .marigold
+        case .body, .sex: return .coral
         case .discharge, .fertility: return .teal
         case .mood, .sleep, .digestion, .pill: return .neutral
         }
@@ -294,13 +294,13 @@ struct EntryView: View {
                     ForEach(Flow.allCases) { f in flowLevel(f, stacked: false) }
                 }
             }
-            noButton(.flow, title: T("entry.no.flow"), tone: .marigold)
+            noButton(.flow, title: T("entry.no.flow"), tone: .coral)
         }
         .accessibilityValue(answerText(draft.answer(.flow)))
         .accessibilityHint(T("entry.tristate.hint"))
     }
 
-    /// Eine Stufe: Tropfen (Anzahl = Stärke) und Wort, gewählt getönt mit orangem Rand.
+    /// Eine Stufe: Tropfen (Anzahl = Stärke) und Wort, gewählt getönt mit Koralle-Rand.
     private func flowLevel(_ f: Flow, stacked: Bool) -> some View {
         let isOn = draft.flow == f
         let drops = HStack(spacing: 1) {
@@ -309,14 +309,14 @@ struct EntryView: View {
                     .font(.system(size: 13, weight: .regular))
             }
         }
-        .foregroundStyle(Palette.marigold)
+        .foregroundStyle(Palette.coral)
         .accessibilityHidden(true)
         // In der Reihe etwas kleinere Schrift (Beschriftung statt Fließtext), damit „Schmierblutung“ und drei kurze Wörter
         // auf 353 pt passen (ca. 330 pt); sonst greift die umbrechende Darstellung.
         let font: Font = stacked
             ? (isOn ? Font.system(.subheadline, design: .default, weight: .semibold) : Typo.label)
             : (isOn ? Typo.bodyStrong : Typo.body)
-        let selTone = GroupTone.marigold
+        let selTone = GroupTone.coral
         let title = Text(f.title)
             .font(font)
             .foregroundStyle(isOn ? selTone.text : Palette.ink)
@@ -437,7 +437,7 @@ struct EntryView: View {
                 Text(verbatim: "°C").font(Typo.label).foregroundStyle(Palette.mute)
             }
             if !draft.temperature.isEmpty, draft.temperatureValue == nil {
-                Text(T("entry.temp.invalid")).font(Typo.note).foregroundStyle(Palette.marigoldText)
+                Text(T("entry.temp.invalid")).font(Typo.note).foregroundStyle(Palette.coralText)
             }
         }
     }
@@ -454,8 +454,8 @@ struct EntryView: View {
         }
     }
 
-    /// „Speichern“ oben rechts: mit Angaben orange gefüllt mit Zahl („Speichern (2)“, dunkle Schrift auf hellem Orange
-    /// #F39320 8,1:1, dunkel 8,4:1; Blindtest v12), ohne Angaben
+    /// „Speichern“ oben rechts: mit Angaben in Koralle gefüllt mit Zahl („Speichern (2)“, hell weiße Schrift auf #C24036
+    /// 5,2:1, dunkel dunkle Schrift auf #F2655A 6,4:1), ohne Angaben
     /// weiß mit feinem Rand und Nebentext-Grau (4,8:1 auf Weiß, dunkel 6,2:1). Bleibt bedienbar und tut ohne Angaben nichts
     /// (VoiceOver-Hinweis: erst etwas auswählen), weil das System-Grau deaktivierter Knöpfe kaum lesbar ist (Blindtest v7, v10).
     private var saveButton: some View {

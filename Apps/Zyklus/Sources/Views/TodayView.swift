@@ -46,7 +46,7 @@ struct TodayView: View {
                         if updatedNote {
                             Text(T("today.updated"))
                                 .font(Typo.label)
-                                .foregroundStyle(Palette.marigoldText)
+                                .foregroundStyle(Palette.coralText)
                                 .padding(.horizontal, 4)
                                 .transition(.opacity)
                         }
@@ -235,7 +235,7 @@ struct TodayView: View {
 
     private func quietRowLabel(_ title: String) -> some View {
         HStack(spacing: 12) {
-            LineIcon(systemImage: "drop", color: Palette.marigoldText)
+            LineIcon(systemImage: "drop", color: Palette.coralText)
             Text(title)
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
@@ -253,7 +253,7 @@ struct TodayView: View {
         HStack(spacing: 10) {
             Image(systemName: "drop")
                 .font(.system(size: 17, weight: .light))
-                .foregroundStyle(Palette.marigoldText)
+                .foregroundStyle(Palette.coralText)
                 .accessibilityHidden(true)
             Text(title)
         }
@@ -267,9 +267,9 @@ struct TodayView: View {
 
     // MARK: Eintragen
 
-    /// Der eine Weg zum Eintragen auf Heute: getönter Pillenknopf (ein Tipp; Blindtest v12: die volle orange Fläche war
-    /// das schwerste Element der Seite und drückte den Bogen). Vor der ersten Periode ruhig, weil dort „Erste Periode
-    /// eintragen“ der Hauptknopf ist.
+    /// Der eine Weg zum Eintragen auf Heute: schlanke, gefüllte Pille in Koralle, mittig (ein Tipp; Prüfung Zugang 2,
+    /// 19.12.: vorher über die ganze Breite getönt mit Rand, zwei gleich starke Blöcke neben dem Bogen). Vor der ersten
+    /// Periode ruhig, weil dort „Erste Periode eintragen“ der Hauptknopf ist.
     private var addButton: some View {
         Button(action: onAdd) {
             HStack(spacing: 8) {
@@ -279,7 +279,7 @@ struct TodayView: View {
                 Text(T("entry.add"))
             }
         }
-        .buttonStyle(PillButtonStyle(kind: spans.isEmpty && !settings.paused ? .quiet : .tinted))
+        .buttonStyle(PillButtonStyle(kind: spans.isEmpty && !settings.paused ? .quiet : .slim))
     }
 
     // MARK: Letzte Einträge
@@ -394,7 +394,7 @@ struct TodayView: View {
             } label: {
                 Text(T("today.undo"))
                     .font(Typo.bodyStrong)
-                    .foregroundStyle(Palette.marigoldText)
+                    .foregroundStyle(Palette.coralText)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -465,7 +465,7 @@ struct FirstPeriodPicker: View {
                 Section {
                     DatePicker(T("first.start"), selection: $start, in: CycleMath.add(-90, to: .now)...Date.now, displayedComponents: .date)
                         .datePickerStyle(.graphical)
-                        .tint(Palette.marigoldText)
+                        .tint(Palette.coralText)
                 } footer: { Text(T("first.footer", usualPeriod)).font(Typo.note) }
             }
             .scrollContentBackground(.hidden)

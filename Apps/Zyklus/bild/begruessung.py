@@ -14,7 +14,10 @@ Strichs.
 Blindtest v13 (19.12.): Das rechte Ende ist nur noch rund und hohl (= nächste Periode). Die Punkt-Spur für die Spanne
 daneben ist weg: ohne Beschriftung war das Zeichen rätselhaft; die App nennt die Spanne nur als Text.
 
-Blindtest v14 (19.12.): Heute ist ein gefüllter Kreis in Tinte wie im Kalender (vorher Punkt mit Ring)."""
+Blindtest v14 (19.12.): Heute ist ein gefüllter Kreis in Tinte wie im Kalender (vorher Punkt mit Ring).
+
+Prüfung Zugang 2 (19.12.): Koralle statt Ringelblumen-Orange (STILREGISTER, Orange ist an Setfolio und Estimaro vergeben)
+und die feinere, zweifarbige Blume ohne braune Mitte aus icon_motif.py."""
 import math, os, json, sys
 from PIL import Image, ImageDraw
 
@@ -40,7 +43,7 @@ def span(lo, hi):
     return t0, max(hi / DAYS - GAP, t0 + 0.001)
 
 
-def draw(bg, track, today, period, fertile, ovul, petal, core):
+def draw(bg, track, today, period, fertile, ovul, petal, inner, core):
     """Farben wie `Palette` in Sources/Recipe.swift (hell bzw. dunkel)."""
     w, h = W * S, H * S
     im = Image.new("RGB", (w, h), hexrgb(bg))
@@ -62,7 +65,7 @@ def draw(bg, track, today, period, fertile, ovul, petal, core):
     seg(*span(*FERTILE), fertile)
     seg(*span(*PERIOD), period)
     k = lw / 14  # Maßstab: Bogenbreite 14 pt in der App
-    # Rechtes Ende: rund und hohl mit orangem Rand = hier beginnt die nächste Periode (wie in der App), ohne Zeichen daneben.
+    # Rechtes Ende: rund und hohl mit Koralle-Rand = hier beginnt die nächste Periode (wie in der App), ohne Zeichen daneben.
     disc(ang(1), lw / 2 + 2 * S, period); disc(ang(1), lw / 2 - 1.5 * S, bg)
     # Eisprung als Raute in der Mitte seines Tages (wie `middle` in CycleArc).
     def diamond(t, rad, col):
@@ -76,12 +79,12 @@ def draw(bg, track, today, period, fertile, ovul, petal, core):
     disc(a, 12 * k, bg)
     disc(a, 8 * k, today)
     # Ringelblume in der Mitte des Bogens (dort steht auf „Heute“ die Zahl): Markenzeichen statt leerem Kreis.
-    flower(d, cx, cy - r * 0.40, r * 0.36, petal=hexrgb(petal), core=hexrgb(core))
+    flower(d, cx, cy - r * 0.40, r * 0.36, petal=hexrgb(petal), inner=hexrgb(inner), core=hexrgb(core))
     return im.resize((W, H), Image.LANCZOS)
 
-# Orange seit Blindtest v12 gelblicher: hell #E27900, dunkel #F39320 (Palette.marigold).
-draw("FFFFFF", "E6E7EB", "111114", "E27900", "3B8FE8", "1D5FAF", "E27900", "7A3608").save(os.path.join(OUT, "begruessung.png"))
-draw("1C1C1E", "3A3C45", "F4F4F6", "F39320", "5AA8F5", "8CC4FA", "F39320", "8E4410").save(os.path.join(OUT, "begruessung-dunkel.png"))
+# Koralle (Palette.coral #F2655A hell und dunkel; Blume: Palette.bloomInner und Palette.bloomCore), Prüfung Zugang 2.
+draw("FFFFFF", "E6E7EB", "111114", "F2655A", "3B8FE8", "1D5FAF", "F2655A", "FAB4AC", "B8392F").save(os.path.join(OUT, "begruessung.png"))
+draw("1C1C1E", "3A3C45", "F4F4F6", "F2655A", "5AA8F5", "8CC4FA", "F2655A", "F59A90", "C24036").save(os.path.join(OUT, "begruessung-dunkel.png"))
 json.dump({"images": [
     {"filename": "begruessung.png", "idiom": "universal"},
     {"filename": "begruessung-dunkel.png", "idiom": "universal", "appearances": [{"appearance": "luminosity", "value": "dark"}]}],

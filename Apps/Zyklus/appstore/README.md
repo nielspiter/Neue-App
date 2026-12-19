@@ -1,6 +1,6 @@
 # Calendula: App-Store-Texte (Entwurf)
 
-Stand 15.12.2026, abgeglichen mit den gegengelesenen App-Texten am 17.12.2026. Nichts davon ist eingereicht. Eingereicht wird nur nach der Freigaberegel der Messlatte und mit dem Ja des Inhabers.
+Stand 15.12.2026, abgeglichen mit den gegengelesenen App-Texten am 17.12.2026; Vorausschau-Beispiel, Abgrenzung und Grenzen nachgezählt am 19.12.2026 (Prüfung Zugang 2). Nichts davon ist eingereicht. Eingereicht wird nur nach der Freigaberegel der Messlatte und mit dem Ja des Inhabers.
 Eine Datei je Sprache mit Name, Untertitel, Werbetext, Beschreibung, Stichwörtern, „Neu in dieser Version“, Datenschutz-Etiketten,
 Alterseinstufung und Zeichenzählung. Aufbau angelehnt an `Apps/Fundwert/STORE.md` (eine Datei je Sprache, weil es acht Sprachen sind).
 
@@ -10,14 +10,14 @@ Gezählt mit Python (`len(text)`; Stichwörter als UTF-8-Bytes, ohne Leerzeichen
 
 | Sprache | Name (≤ 30) | Untertitel (≤ 30) | Werbetext (≤ 170) | Beschreibung (≤ 4000) | Stichwörter (≤ 100 Bytes) | Neu in dieser Version (≤ 4000) |
 |---|---|---|---|---|---|---|
-| [Deutsch (de-DE)](de.md) | 9 | 30 | 148 | 3965 | 99 | 190 |
-| [Englisch (en-GB/en-US)](en.md) | 9 | 26 | 167 | 3711 | 100 | 193 |
-| [Französisch (fr-FR)](fr.md) | 9 | 30 | 156 | 3997 | 100 | 195 |
-| [Spanisch (es-ES)](es.md) | 9 | 30 | 146 | 3913 | 98 | 191 |
-| [Italienisch (it-IT)](it.md) | 9 | 29 | 159 | 3981 | 97 | 195 |
-| [Portugiesisch (pt-PT)](pt.md) | 9 | 28 | 152 | 3960 | 94 | 195 |
-| [Niederländisch (nl-NL)](nl.md) | 9 | 26 | 154 | 3874 | 100 | 186 |
-| [Polnisch (pl-PL)](pl.md) | 9 | 26 | 141 | 3856 | 99 | 173 |
+| [Deutsch (de-DE)](de.md) | 9 | 30 | 148 | 3968 | 99 | 196 |
+| [Englisch (en-GB/en-US)](en.md) | 9 | 26 | 165 | 3815 | 100 | 196 |
+| [Französisch (fr-FR)](fr.md) | 9 | 30 | 156 | 3973 | 100 | 191 |
+| [Spanisch (es-ES)](es.md) | 9 | 30 | 148 | 3907 | 98 | 200 |
+| [Italienisch (it-IT)](it.md) | 9 | 29 | 154 | 3952 | 97 | 199 |
+| [Portugiesisch (pt-PT)](pt.md) | 9 | 28 | 154 | 3952 | 94 | 207 |
+| [Niederländisch (nl-NL)](nl.md) | 9 | 26 | 158 | 3922 | 100 | 194 |
+| [Polnisch (pl-PL)](pl.md) | 9 | 26 | 137 | 3938 | 99 | 178 |
 
 ## Regeln, nach denen die Texte geschrieben sind
 - Name überall „Calendula“; Untertitel je Sprache eigen formuliert, nicht wörtlich übersetzt.
@@ -26,7 +26,7 @@ Gezählt mit Python (`len(text)`; Stichwörter als UTF-8-Bytes, ohne Leerzeichen
 - Datenschutz genau: Einträge nur auf dem iPhone und in der eigenen Geräte-Sicherung (iCloud-Backup oder Computer); kein Konto, kein Server,
   keine Cloud-Synchronisierung, keine KI. Bericht und CSV verlassen das Gerät nur, wenn die Nutzerin sie teilt. Darum nicht „nichts verlässt je das Gerät“.
 - Knopf- und Menünamen wörtlich wie in der App (`texte/de_en.py`, `texte/uebersetzt.json`): z. B. „Periode hat heute begonnen“, „Ich → Sprache“,
-  „Abo verwalten oder kündigen“, Ziel „Kinderwunsch“ (FR „Désir d'enfant“, ES „Buscar embarazo“, IT „Cerco una gravidanza“,
+  „Abo verwalten oder kündigen“, Ziel „Kinderwunsch“ (FR „Désir d'enfant“, ES „Buscar embarazo“, IT „Voglio un figlio“,
   PT „Tentar engravidar“, PL „Staranie o dziecko“).
 - Preise: 35,99 €/Jahr mit 7 Tagen gratis, 6,99 €/Monat, kein Wochenabo. In Euro-Sprachen mit Betrag; EN nennt Euro „in euro countries“,
   PL nennt keinen Betrag (Złoty-Preis legt App Store Connect fest). Abo-Pflichtangaben (automatische Verlängerung, 24 Stunden, Kündigen, Apple-Konto,
@@ -45,3 +45,14 @@ Gezählt mit Python (`len(text)`; Stichwörter als UTF-8-Bytes, ohne Leerzeichen
 4. Jede genannte Funktion auf Bildschirmfotos belegen (`screenshots.txt`), besonders Zyklusbogen (Heute), Zykluslineal (Kalender), Premium „Beschwerden rund um die Periode“ (Verlauf) und Pause nach positivem Test.
    Premium enthält bewusst keine Kinderwunsch-Auswertung (Stand 17.12.2026: nur Häufigkeiten rund um die Periode und Bericht über alle Zyklen).
 5. Muttersprachliche Durchsicht von FR, ES, IT, PT, NL, PL (Texte sind natürlich formuliert, aber nicht von Muttersprachlern gegengelesen).
+
+## Prüfnotiz für Apple (App Review, Feld „Notes“, Englisch)
+
+Abgrenzung zu Apple Health (Richtlinie 4.3, Prüfung Zugang 2 vom 19.12.2026). Im Store-Text steht dieselbe Abgrenzung ohne fremden
+Produktnamen („mehr als eine einfache Zyklus-Anzeige“), weil die Texte keine fremden Namen nennen (Regel oben).
+
+> Calendula is a private cycle diary, not a copy of the cycle tracking built into Apple Health. What it adds: a diary with almost
+> 40 symptoms in groups plus notes; a PDF report for the user's gynaecologist (last 3 cycles free, all cycles with Premium) and a
+> CSV export; every cycle as a bar on one scale in the history; a trying-to-conceive mode with basal temperature, LH tests and
+> pregnancy tests (the forecast pauses after a positive test). All data stays on the device (SwiftData), no account, no server,
+> no AI. Forecasts are calendar-based estimates, marked as such, not for contraception, no diagnosis. Age 16+.

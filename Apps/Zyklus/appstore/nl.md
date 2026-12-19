@@ -12,11 +12,11 @@ Cyclus & kinderwens, privé
 
 ## Werbetext
 
-Voer je menstruatie in met één tik, zie de volgende als eerlijke marge en neem een pdf-rapport mee naar je gynaecoloog. Geen account, geen cloud, geen AI.
+Voer je menstruatie in met één tik, zie de volgende als eerlijke schatting en neem een pdf-rapport mee naar je gynaecoloog. Geen account, geen cloud, geen AI.
 
 ## Beschreibung
 
-Calendula is een dagboek voor je menstruatie en je kinderwens. Jij voert in wat je merkt; Calendula berekent op een navolgbare manier wanneer je volgende menstruatie ongeveer komt en maakt een rapport voor je gynaecoloog. Geen account, geen cloud, geen AI, geen server.
+Calendula is een dagboek voor je menstruatie en je kinderwens, en meer dan een eenvoudige cyclusweergave: bijna 40 kenmerken om in te voeren, een rapport voor je gynaecoloog, elke cyclus als balk in je overzicht en een eigen kinderwensmodus met basale temperatuur en LH-tests. Geen account, geen cloud, geen AI, geen server.
 
 SNEL INGEVOERD
 • 'Mijn menstruatie is vandaag begonnen': één tik op het startscherm.
@@ -25,11 +25,11 @@ SNEL INGEVOERD
 • Eerdere menstruaties in de kalender toevoegen of corrigeren.
 
 CYCLUSBOOG EN CYCLUSLINEAAL
-Op het startscherm laat de cyclusboog zien waar je vandaag staat, wanneer je menstruatie was en wanneer de volgende ongeveer komt. In de kalender zie je hetzelfde als cycluslineaal, en in het overzicht staat elke cyclus als balk op dezelfde schaal. Zo zie je in één oogopslag hoe lang je cycli zijn en hoeveel ze schommelen.
+Op het startscherm laat de cyclusboog zien waar je vandaag staat, wanneer je menstruatie was en wanneer de volgende ongeveer komt. In de kalender zie je hetzelfde als cycluslineaal, en in het overzicht staat elke cyclus als balk op dezelfde schaal.
 
-VOORSPELLING ALS MARGE
-• Je volgende menstruatie als marge, bijvoorbeeld 'Begin verwacht 18–20 dec.', in plaats van één schijnbaar precieze dag.
-• Berekend uit het gemiddelde van je laatste zes cycli of minder. Schommelen je cycli sterk, dan wordt de marge groter en zegt de app dat ook.
+EERLIJKE VOORSPELLING
+• De verwachte dag van je volgende menstruatie en het vroegst mogelijke begin, bijvoorbeeld 'ca. 25 dec.' en 'Vanaf 24 dec. mogelijk', altijd aangeduid als schatting.
+• Berekend uit het gemiddelde van je laatste zes cycli of minder. Schommelen je cycli sterk, dan schuift het vroegst mogelijke begin naar voren en zegt de app dat ook.
 • Vruchtbare dagen en eisprong, altijd aangeduid als 'geschat'.
 • Kalender met legenda: menstruatie, voorspelling, vruchtbare dagen, eisprong en je invoer.
 
@@ -71,7 +71,7 @@ menstruatie,ongesteld,kalender,ovulatie,vruchtbaar,dagboek,temperatuur,basaal,lh
 
 ## Neu in dieser Version
 
-De eerste versie van Calendula: menstruatie invoeren met één tik, de cyclusboog, een voorspelling als marge, een pdf-rapport voor je gynaecoloog en acht talen. Alles blijft op je iPhone.
+De eerste versie van Calendula: menstruatie invoeren met één tik, de cyclusboog, een eerlijk geschatte voorspelling, een pdf-rapport voor je gynaecoloog en acht talen. Alles blijft op je iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 17.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 19.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 26 | 30 | ja |
-| Werbetext | 154 | 170 | ja |
-| Beschreibung | 3874 | 4000 | ja |
+| Werbetext | 158 | 170 | ja |
+| Beschreibung | 3922 | 4000 | ja |
 | Schlüsselwörter | 100 Bytes | 100 | ja |
-| Neu in dieser Version | 186 | 4000 | ja |
+| Neu in dieser Version | 194 | 4000 | ja |

@@ -422,19 +422,35 @@ final class DesignV31LogicTests: XCTestCase {
         return (max(x, y) + 0.05) / (min(x, y) + 0.05)
     }
 
-    /// Blindtest v12: helles Knopf-Orange mit dunkler Schrift, Kern-Akzent mit weißer bzw. dunkler Schrift und als Text
-    /// auf Weiß, Text-Orange auf Karte, Grund und Tönungen – alles mindestens 4,5:1, hell und dunkel.
-    func testMarigoldContrastsAfterBlindtestV12() {
+    /// Prüfung Zugang 2 (19.12.): Koralle-Familie (STILREGISTER). Knopf-Koralle mit weißer bzw. dunkler Schrift,
+    /// Kern-Akzent als Knopf und als Text auf Weiß und Grund, Text-Koralle auf Karte, Grund und Tönung, Auswahlfeld –
+    /// alles mindestens 4,5:1, hell und dunkel.
+    func testCoralContrastsAfterReviewZ2() {
         for style in [UIUserInterfaceStyle.light, .dark] {
             XCTAssertGreaterThanOrEqual(contrast(Palette.action, Palette.onAction, style), 4.5)
             XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Palette.onCoreAccent, style), 4.5)
-            XCTAssertGreaterThanOrEqual(contrast(Palette.marigoldText, Palette.surface, style), 4.5)
-            XCTAssertGreaterThanOrEqual(contrast(Palette.marigoldText, Palette.bg, style), 4.5)
-            XCTAssertGreaterThanOrEqual(contrast(Palette.marigoldText, Palette.marigoldTint, style), 4.5)
-            XCTAssertGreaterThanOrEqual(contrast(Palette.marigoldSelectText, Palette.marigoldSelect, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.coralText, Palette.surface, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.coralText, Palette.bg, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.coralText, Palette.coralTint, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.coralSelectText, Palette.coralSelect, style), 4.5)
             XCTAssertGreaterThanOrEqual(contrast(Palette.mute, Palette.surface, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Palette.surface, style), 4.5, "Kern schreibt Akzent-Text auf Karten")
+            XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Palette.bg, style), 4.5, "Kern schreibt Akzent-Text auf den Grund")
         }
-        XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Palette.surface, .light), 4.5, "Kern schreibt Akzent-Text auf Weiß")
+    }
+
+    /// Prüfung Zugang 2 (19.12.): Jeder Kern-Text, den Calendula setzt, kommt aus den App-Texten (8 Sprachen) und ist
+    /// nicht leer. Fehlt ein Schlüssel in Localizable.strings, gäbe `T()` den Schlüssel selbst zurück („core.…“).
+    func testCoreTextsComeFromAppStrings() {
+        let texts = AppRecipe.coreTexts
+        XCTAssertGreaterThanOrEqual(texts.count, 40)
+        for (key, text) in texts {
+            XCTAssertFalse(text.isEmpty, key)
+            XCTAssertFalse(text.hasPrefix("core."), "fehlt in Localizable.strings: \(key)")
+            XCTAssertFalse(text.hasPrefix("paywall.") && !text.contains(" "), "fehlt in Localizable.strings: \(key)")
+        }
+        XCTAssertEqual(texts["onboarding.counter"], T("core.onboarding.counter"))
+        XCTAssertEqual(String(format: texts["onboarding.counter"] ?? "", 1, 5).contains("1"), true)
     }
 
     /// Blindtest v12: „Ø 29“ steht über der Ø-Linie und bleibt ganz in der Zeile.

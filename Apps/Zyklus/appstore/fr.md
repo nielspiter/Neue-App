@@ -12,26 +12,26 @@ Règles & projet bébé, en privé
 
 ## Werbetext
 
-Note tes règles en un geste, vois les prochaines sous forme d'intervalle honnête et emporte un rapport PDF chez ta gynéco. Sans compte, sans cloud, sans IA.
+Note tes règles en un geste, vois les prochaines sous forme d'estimation honnête et emporte un rapport PDF chez ta gynéco. Sans compte, sans cloud, sans IA.
 
 ## Beschreibung
 
-Calendula est un journal pour tes règles et ton projet bébé. Tu notes ce que tu observes ; Calendula en déduit, de façon transparente, la date approximative de tes prochaines règles et te prépare un rapport pour ta gynécologue. Sans compte, sans cloud, sans IA, sans serveur.
+Calendula est un journal pour tes règles et ton projet bébé, plus qu'un simple affichage du cycle : près de 40 symptômes à noter, un rapport pour ta gynécologue, chaque cycle en barre dans l'historique et un mode désir d'enfant avec température basale et tests LH. Sans compte, sans cloud, sans IA, sans serveur.
 
 NOTER EN QUELQUES SECONDES
 • « Mes règles ont commencé aujourd'hui » : un seul geste sur l'écran d'accueil.
 • Saignement sur quatre niveaux, spotting compris.
-• Près de 40 symptômes par thème : humeur, corps et douleurs, pertes, sommeil et énergie, digestion et appétit, sexe et désir, pilule. Plus une note.
+• Symptômes par thème : humeur, corps et douleurs, pertes, sommeil et énergie, digestion et appétit, sexe et désir, pilule. Plus une note.
 • Ajoute ou corrige tes règles passées dans le calendrier.
 
 L'ARC ET LA RÉGLETTE DU CYCLE
 Sur l'accueil, l'arc du cycle montre où tu en es aujourd'hui, quand tes règles ont eu lieu et quand les prochaines devraient arriver. Le calendrier montre la même chose sous forme de réglette du cycle, et l'historique chaque cycle comme une barre sur la même échelle.
 
-UNE PRÉVISION SOUS FORME D'INTERVALLE
-• Tes prochaines règles annoncées sur un intervalle, p. ex. « Début prévu du 18 au 20 déc. », plutôt qu'un jour faussement précis.
-• Calculée sur la moyenne de tes six derniers cycles au plus. Si tes cycles varient beaucoup, l'intervalle s'élargit et l'app te le dit.
+UNE PRÉVISION HONNÊTE
+• Le jour attendu de tes prochaines règles et le début le plus tôt possible, p. ex. « vers le 25 déc. » et « Possible dès le 24 déc. », toujours indiqués comme estimation.
+• Calculée sur la moyenne de tes six derniers cycles au plus. Si tes cycles varient beaucoup, le début possible avance et l'app te le dit.
 • Jours fertiles et ovulation, toujours indiqués comme « estimés ».
-• Un calendrier avec légende : règles, prévision, jours fertiles, ovulation et tes saisies.
+• Un calendrier avec légende pour tout cela.
 
 DÉSIR D'ENFANT
 • Choisis l'objectif « Désir d'enfant » et note ta température basale, tes tests d'ovulation (LH) et tes tests de grossesse.
@@ -50,7 +50,7 @@ HUIT LANGUES
 Français, allemand, anglais, espagnol, italien, portugais, néerlandais et polonais. Change de langue à tout moment dans l'app, sous Moi → Langue.
 
 TES DONNÉES
-• Ni compte, ni serveur, ni synchronisation cloud, ni IA, ni publicité, ni pistage.
+• Ni synchronisation cloud, ni publicité, ni pistage.
 • Tes saisies restent uniquement sur cet iPhone et, si tu l'as activée, dans ta propre sauvegarde de l'appareil (sauvegarde iCloud ou ordinateur).
 • Nous ne voyons aucune de tes données. Tu peux tout exporter ou supprimer toi-même sous Moi.
 
@@ -71,7 +71,7 @@ cycle,menstruel,calendrier,ovulation,fertilité,journal,température,basale,pilu
 
 ## Neu in dieser Version
 
-Première version de Calendula : noter ses règles en un geste, l'arc du cycle, une prévision sous forme d'intervalle, un rapport PDF pour ta gynécologue et huit langues. Tout reste sur ton iPhone.
+Première version de Calendula : noter ses règles en un geste, l'arc du cycle, une prévision honnêtement estimée, un rapport PDF pour ta gynécologue et huit langues. Tout reste sur ton iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 17.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 19.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 30 | 30 | ja |
 | Werbetext | 156 | 170 | ja |
-| Beschreibung | 3997 | 4000 | ja |
+| Beschreibung | 3973 | 4000 | ja |
 | Schlüsselwörter | 100 Bytes | 100 | ja |
-| Neu in dieser Version | 195 | 4000 | ja |
+| Neu in dieser Version | 191 | 4000 | ja |

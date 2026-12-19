@@ -8,12 +8,14 @@ enum AppRecipe {
     static let appID = "zyklus"
 
     /// Stil „Calendula hell“ (Entwürfe v3, entwuerfe/v3/stil.json; Projektstandard Design 14.12.2026): kühles Hellgrau,
-    /// weiße Karten mit Radius 20 und sehr leichtem Schatten, Systemschrift, Hauptknopf in Pillenform. Ringelblumen-Orange
-    /// ist die einzige Handlungsfarbe (Blindtest v9, 18.12.; vorher Koralle). Der Kern bekommt NICHT das helle App-Orange,
-    /// sondern `Palette.coreAccent` (Blindtest v12, 19.12.): Der Kern schreibt mit `theme.accent` auch Text auf Weiß
-    /// („7 Tage gratis“ in der Tarif-Zeile der Bezahlseite, Links, „Fertig“ über `tint`). Ein helles Orange hätte dort nur
-    /// 2,3:1. Deshalb hell ein tiefes Amber #B35C00 (Text auf Weiß 4,7:1, weiße Knopfschrift 4,7:1), dunkel das helle
-    /// Ringelblumen-Orange #F39320 mit dunkler Schrift (8,4:1; Leuchtdichte 0,40, der Kern hellt erst unter 0,26 auf).
+    /// weiße Karten mit Radius 20 und sehr leichtem Schatten, Systemschrift SF Pro, Hauptknopf in Pillenform. Koralle ist
+    /// die einzige Handlungsfarbe: die im STILREGISTER für Calendula eingetragene Familie #F2655A (Tönung #FDEDEB). Prüfung
+    /// Zugang 2 (19.12.): Das Ringelblumen-Orange der Blindtests v9–v16 lag in der Familie Orange, die an Setfolio und
+    /// Estimaro vergeben ist (DESIGN_STANDARD §2: keine Doppelungen), Bernstein gehört Tintono. Der Kern bekommt
+    /// `Palette.coreAccent`, weil er mit `theme.accent` auch Text auf Weiß schreibt („7 Tage gratis“ in der Tarif-Zeile,
+    /// Links, „Fertig“ über `tint`) und weiße Knopfschrift setzt: hell tiefe Koralle #C24036 (Text auf Weiß 5,2:1, auf
+    /// Grund 4,8:1, weiße Knopfschrift 5,2:1), dunkel die Marken-Koralle #F2655A mit dunkler Schrift (6,4:1; Leuchtdichte
+    /// 0,29, der Kern hellt erst unter 0,26 auf).
     /// Menüleiste `classic` ohne Mittelknopf (Blindtest v10, 18./19.12.): Die Leiste `quiet` zeigt im Kern immer eine
     /// eckige Taste in der Mitte (Form und Größe fest, nur das Zeichen wählbar) und glich damit GainPlate fast deckungsgleich.
     /// `classic` erlaubt, den Knopf auf allen Reitern auszublenden (`hidesScanButtonOn` in RootView): eine ruhige Leiste
@@ -25,7 +27,7 @@ enum AppRecipe {
     static let theme: Theme = {
         var theme = Theme(
             accent: Palette.coreAccent,
-            accentSecondary: Palette.marigoldText,
+            accentSecondary: Palette.coralText,
             onAccent: Palette.onCoreAccent,
             fontDesign: .default,
             cornerRadius: 20,
@@ -51,7 +53,9 @@ enum AppRecipe {
         return theme
     }()
 
-    static let config = AppConfig(
+    /// Berechnet statt fest gespeichert: Die `T()`-Texte (auch die Kern-Texte in `texts:`) kommen so in der gerade
+    /// gewählten App-Sprache. `ZyklusApp` baut beim Umschalten unter „Ich“ die Kern-Dienste damit neu auf.
+    static var config: AppConfig { AppConfig(
         id: appID,
         displayName: "Calendula",
         theme: theme,
@@ -74,23 +78,81 @@ enum AppRecipe {
         minimumAge: 16,
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: true,
-        // Eigene Wortwahl für Kern-Texte (Blindtest v7 und v9, Bezahlseite): überall „gratis“, der Abbuchungstag steht nur
-        // einmal (Kleingedrucktes). „7 Tage gratis“ nur noch zweimal (Tarif-Karte und Kleingedrucktes): Knopf „Gratis
-        // testen“ und die Zeile darüber ohne Zahl. Der Kern formatiert diese Texte weiter mit Tagen und Datum; Werte
-        // am Ende der Liste ohne Platzhalter werden dabei einfach nicht verwendet.
-        // Abzeichen am Jahresabo mit Zahl statt nur „Günstiger pro Monat“ (Kern-Schlüssel ohne Platzhalter, daher fertig
-        // eingesetzt, siehe `yearlySavingFloor`).
-        texts: [
+        texts: coreTexts
+    ) }
+
+    /// Kern-Texte in der Wortwahl und Sprache von Calendula. Der Kern hat nur Deutsch und Englisch; ohne diese Liste
+    /// stünden in FR/ES/IT/PT/NL/PL Bezahlseite, Fragebogen, Altersgrenze und Hinweise auf Deutsch oder Englisch, und die
+    /// Sprachwahl unter „Ich“ wirkte auf sie nicht (Prüfung Zugang 2, 19.12.). Gesetzt sind alle Kern-Schlüssel, die
+    /// Calendula zeigen kann (gesucht über `L("…")` in Fragebogen, Altersprüfung, Bezahlseite samt Tarif-Zeilen,
+    /// Kauf-Meldungen, Abzeichen-Banner und Test-Erinnerung). Nicht gezeigt und daher nicht gesetzt: Kamera, KI-Zustimmung,
+    /// Preis-Bausteine, Kern-Profil (`CoreSettingsView`, Calendula hat `MeView`), Fristen, Einmalkäufe.
+    /// Der Kern setzt Werte mit `String(format:)` ein (`CoreText.template`, Platzhalter wie im Kern, auch %1$@ …);
+    /// `T(key)` ohne Werte gibt die Vorlage samt Platzhaltern zurück. Werte am Ende der Liste ohne Platzhalter werden
+    /// einfach nicht verwendet (z. B. „paywall.calm.charge“). Texte ohne Werte enthalten kein „%“.
+    static var coreTexts: [String: String] {
+        var texts: [String: String] = [
+            // Eigene Wortwahl für die Bezahlseite (Blindtest v7 und v9): überall „gratis“, der Abbuchungstag steht nur
+            // einmal (Kleingedrucktes). „7 Tage gratis“ nur zweimal (Tarif-Karte und Kleingedrucktes): Knopf „Gratis
+            // testen“ und die Zeile darüber ohne Zahl. Abzeichen am Jahresabo mit Zahl statt nur „Günstiger pro Monat“
+            // (Kern-Schlüssel ohne Platzhalter, daher fertig eingesetzt, siehe `yearlySavingFloor`).
             "paywall.calm.cancel": T("paywall.cancel"),
             "paywall.cta.trial": T("paywall.ctaTrial"),
             "paywall.calm.charge": T("paywall.charge"),
             "plan.cheaperPerMonth": T("paywall.badge", yearlySavingFloor),
-            // Erinnerung vor Testende kurz genug für eine Zeile (Blindtest v15: der Satz brach an der festen Fußfläche
-            // mitten ab). Platzhalter %d wie im Kern (Tag der Erinnerung), der Kern setzt die Zahl ein.
+            // Erinnerung vor Testende kurz genug für eine Zeile (Blindtest v15). Platzhalter %d wie im Kern.
             "paywall.trialNote": T("paywall.trialNote"),
             "paywall.trialNote.ask": T("paywall.trialNote.ask")
         ]
-    )
+        // Übrige Kern-Texte: App-Schlüssel „core.<Kern-Schlüssel>“. Jeder Schlüssel steht wörtlich da, damit
+        // scripts/check_strings.py ihn in allen Sprachen prüft.
+        let core: [(String, String)] = [
+            ("common.back", T("core.common.back")),
+            ("common.continue", T("core.common.continue")),
+            ("common.close", T("core.common.close")),
+            ("common.ok", T("core.common.ok")),
+            ("common.retry", T("core.common.retry")),
+            ("onboarding.progress", T("core.onboarding.progress")),
+            ("onboarding.counter", T("core.onboarding.counter")),
+            ("onboarding.skip", T("core.onboarding.skip")),
+            ("onboarding.birthYear.hint", T("core.onboarding.birthYear.hint")),
+            ("onboarding.birthYear.choose", T("core.onboarding.birthYear.choose")),
+            ("onboarding.price.nofree.trial", T("core.onboarding.price.nofree.trial")),
+            ("onboarding.price.nofree", T("core.onboarding.price.nofree")),
+            ("onboarding.price.nofree.unknown", T("core.onboarding.price.nofree.unknown")),
+            ("age.blocked.title", T("core.age.blocked.title")),
+            ("age.blocked.body", T("core.age.blocked.body")),
+            ("age.blocked.back", T("core.age.blocked.back")),
+            ("disclaimer.medical", T("core.disclaimer.medical")),
+            ("period.year", T("core.period.year")),
+            ("period.month", T("core.period.month")),
+            ("plan.yearly", T("core.plan.yearly")),
+            ("plan.monthly", T("core.plan.monthly")),
+            ("plan.per", T("core.plan.per")),
+            ("plan.trialNote", T("core.plan.trialNote")),
+            ("plan.perWeek", T("core.plan.perWeek")),
+            ("paywall.unavailable", T("core.paywall.unavailable")),
+            ("paywall.devUnlock", T("core.paywall.devUnlock")),
+            ("paywall.cta.start", T("core.paywall.cta.start")),
+            ("paywall.cta.then", T("core.paywall.cta.then")),
+            ("paywall.cta.price", T("core.paywall.cta.price")),
+            ("paywall.fine.sample", T("core.paywall.fine.sample")),
+            ("paywall.fine.trialDate", T("core.paywall.fine.trialDate")),
+            ("paywall.fine.plain", T("core.paywall.fine.plain")),
+            ("paywall.restore", T("core.paywall.restore")),
+            ("paywall.terms", T("core.paywall.terms")),
+            ("paywall.privacy", T("core.paywall.privacy")),
+            ("paywall.pending.title", T("core.paywall.pending.title")),
+            ("paywall.pending.message", T("core.paywall.pending.message")),
+            ("paywall.error.title", T("core.paywall.error.title")),
+            ("paywall.restore.none.title", T("core.paywall.restore.none.title")),
+            ("paywall.restore.none.message", T("core.paywall.restore.none.message")),
+            ("badge.new", T("core.badge.new")),
+            ("trial.notification", T("core.trial.notification"))
+        ]
+        for (key, text) in core { texts[key] = text }
+        return texts
+    }
 
     /// Ersparnis des Jahresabos gegenüber zwölf Monatsabos, abgerundet auf volle 10 %: 35,99 € ÷ 12 = 3,00 € statt
     /// 6,99 € = 57 % günstiger, angezeigt „über 50 %“. Abgerundet, weil die echten Preise je Land leicht anders gestuft
@@ -102,7 +164,8 @@ enum AppRecipe {
     static let sampleYearly = 35.99
     static let sampleMonthly = 6.99
 
-    static let paywall = PaywallContent(
+    /// Berechnet wie `config`, damit die Bezahlseite nach dem Umschalten der Sprache in der neuen Sprache steht.
+    static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
@@ -120,7 +183,7 @@ enum AppRecipe {
         // Kern-Änderung (offen, BEGRUENDUNG.md).
         symbol: "rosette",
         freeNote: T("paywall.free")
-    )
+    ) }
 
     static let badges: [Badge] = [
         Badge(id: "first", title: T("badge.first"), detail: T("badge.first.d"), systemImage: "drop.fill"),
@@ -174,26 +237,22 @@ enum AppRecipe {
 }
 
 /// Farben „Calendula hell“ (entwuerfe/v3/stil.json) je Ansicht (hell, dunkel) getrennt gewählt. Alle Farben nur hier.
-/// Markenfarbe aus dem Namen (Blindtest v9, 18.12.): Calendula = Ringelblume, also EIN warmes Ringelblumen-Orange für
-/// Handlungen UND Periode statt Koralle/Ziegelrot. Blindtest v12 (19.12.): Das bisherige Knopf-Orange #B4520E las sich
-/// als Rost/Braun (fast der Ton von Ketoblick); jetzt gelblicher (Farbton 31–33° statt 22–26°) und die App-eigenen
-/// Knopfflächen hell mit dunkler Schrift.
+/// Akzent-Familie Koralle, wie im STILREGISTER für Calendula eingetragen („#F2655A Koralle (Tönung #FDEDEB)“, GEWÄHLT).
+/// Prüfung Zugang 2 (19.12.): Das Ringelblumen-Orange der Blindtests v9–v16 (#E27900/#F39320/#B35C00) war die Familie
+/// Orange, vergeben an Setfolio (#BE450F) und Estimaro (#CC3F0B); DESIGN_STANDARD §2 verbietet Doppelungen. Zurück zur
+/// Regel, nicht zu einem Blindtest-Wunsch. Koralle für Handlungen UND Periode, Himmelblau für Fruchtbares, sonst neutral.
 /// Kontraste (WCAG 2.1, gerechnet mit relativer Leuchtdichte, nachgerechnet 19.12.):
 /// - Tinte auf Grund 17,6:1 (dunkel 17,9:1); Nebentext auf Karte 4,8:1, auf Grund 4,5:1 (dunkel 6,2:1 bzw. 6,8:1).
-/// - Knopf `action` hell und dunkel #F39320 mit dunkler Schrift `onAction`: hell #111114 8,1:1, dunkel #0B0B0F 8,4:1.
-///   Die Fläche hat auf Weiß 2,3:1 und trägt deshalb nie orange Schrift; Knöpfe erkennt man an der Schrift darauf.
-/// - Fläche `marigold` hell #E27900: auf Weiß 3,0:1, auf Grund 2,8:1 – nur Fläche und Strich (Periode, Bogen, Streifen,
-///   Punkte, Rand), nie Text; dunkel #F39320 auf Karte #16171C 7,7:1.
-/// - Text `marigoldText` hell #9D4F00: auf Weiß 5,9:1, auf Grund 5,5:1, auf Tönung #FEF1E0 5,3:1; dunkel #F7A94A: auf
-///   Karte 9,1:1, auf Grund 10,0:1, auf der neutralen dunklen Tönung #1E1F25 8,4:1 (Blindtest v13, vorher #3B2912).
-/// Abstand zu Ketoblick (Blindtest v13, nachgerechnet CIELAB ΔE76): Ketoblicks Akzent #8A4B2A (Kakao-Braun, L 39,
-///   Buntheit 39) liegt zu `coreAccent` #B35C00 bei ΔE 29, zu `marigold` #E27900 bei 45, zu `action` #F39320 bei 49.
-///   Gelber geht `coreAccent` nur mit gleicher Helligkeit (weiße Schrift und Text auf Weiß je ≥ 4,5:1): #A86200 (35°)
-///   hätte ΔE 27 – also näher, nicht ferner. Darum keine Farbänderung; getrennt wird über Zeichen (Menüleiste,
-///   Bezahlseiten-Symbol) und die neutrale dunkle Knopffläche.
-/// - Kern-Akzent `coreAccent` (Weiter, Gratis testen, Tarifwahl, Kern-Texte in Akzentfarbe): hell #B35C00, weiße Schrift
-///   4,7:1 und als Text auf Weiß 4,7:1; dunkel #F39320 mit dunkler Schrift 8,4:1.
-/// Drei Farben: Ringelblumen-Orange, Himmelblau (fruchtbar, Eisprung), neutral. Kein zweites Rot.
+/// - Fläche `coral` hell und dunkel #F2655A: auf Weiß 3,1:1, auf Grund 2,9:1 – nur Fläche und Strich (Periode, Bogen,
+///   Streifen, Punkte, Rand), nie Text auf Hell; dunkel auf Karte #16171C 5,8:1.
+/// - Knopf `action` hell #C24036 mit weißer Schrift 5,2:1; dunkel #F2655A mit dunkler Schrift #0B0B0F 6,4:1.
+/// - Text `coralText` hell #B8392F: auf Weiß 5,7:1, auf Grund 5,4:1, auf Tönung #FDEDEB 5,1:1; dunkel #FF8A80: auf Karte
+///   7,8:1, auf Grund 8,6:1, auf der neutralen dunklen Tönung #1E1F25 7,2:1.
+/// - Kern-Akzent `coreAccent` (Weiter, Gratis testen, Tarifwahl, Kern-Texte in Akzentfarbe) = `action`: hell #C24036,
+///   weiße Schrift 5,2:1, als Text auf Weiß 5,2:1 und auf Grund 4,8:1; dunkel #F2655A mit dunkler Schrift 6,4:1.
+/// - Auswahl `coralSelect` hell #FBD9D5 mit Schrift #A8322A 5,1:1; dunkel #4A2220 mit Schrift #FF9A90 6,7:1.
+/// Abstand zu anderen Apps: Koralle ist im STILREGISTER nur für Calendula gewählt (Wohnidee „Terrazzo“ #E2553F und
+/// Pulsbuch „Wochendose“ #FF6F59 sind nur verworfene Vorschläge). Himmelblau bleibt nur für fruchtbare Tage.
 enum Palette {
     static func dyn(_ light: UInt32, _ dark: UInt32, alpha: CGFloat = 1, darkAlpha: CGFloat? = nil) -> Color {
         Color(uiColor: UIColor { traits in
@@ -221,39 +280,34 @@ enum Palette {
     /// Leere Spur im Zyklus-Band. Dunkel #3A3C45 statt #2C2D34 (Blindtest v10: Spur auf der fast schwarzen Karte kaum zu
     /// sehen; jetzt 1,6:1 zur Karte statt 1,3:1, bleibt ruhiger als Periode und fruchtbar).
     static let track = dyn(0xE6E7EB, 0x3A3C45)
-    /// Ringelblumen-Orange als Fläche und Strich: Periode, Bogen, Streifen, Punkte, Ränder (nie Text, siehe oben). Hell
-    /// #E27900 statt #E8731C (Blindtest v12: gelblicher, Farbton 32° statt 26°, weiter 3,0:1 auf Weiß); dunkel #F39320.
-    static let marigold = dyn(0xE27900, 0xF39320)
-    /// Dunkles Orange für Text und Links (mindestens 4,5:1 auf Weiß, Grund und Tönung, siehe oben).
-    static let marigoldText = dyn(0x9D4F00, 0xF7A94A)
-    /// Handlungs-Orange der App-eigenen Knöpfe und Schalter: hell und dunkel dasselbe helle Ringelblumen-Orange #F39320
-    /// mit dunkler Schrift (Blindtest v12: #B4520E mit weißer Schrift las sich als Rost/Braun wie Ketoblick). Hell und
-    /// dunkel gleich, damit es nur eine Markenfarbe gibt (Blindtest v10). Leuchtdichte 0,40: Weiß wäre nur 2,3:1, daher
-    /// immer `onAction`.
-    static let action = dyn(0xF39320, 0xF39320)
-    /// Schrift auf `action`: dunkel in beiden Ansichten (hell 8,1:1, dunkel 8,4:1).
-    static let onAction = dyn(0x111114, 0x0B0B0F)
-    /// Akzent für den Kern (Theme `accent`): hell tiefes Amber #B35C00, weil der Kern damit auch Text auf Weiß schreibt
-    /// und weiße Knopfschrift setzt (beides 4,7:1); dunkel wie `action`. Nur dort, wo der Kern zeichnet (Begrüßung,
-    /// Fragebogen, Bezahlseite, Menüleiste, System-`tint`); App-eigene Flächen nehmen `action`.
-    static let coreAccent = dyn(0xB35C00, 0xF39320)
-    /// Schrift auf `coreAccent`: hell Weiß (4,7:1), dunkel fast Schwarz (8,4:1).
-    static let onCoreAccent = dyn(0xFFFFFF, 0x0B0B0F)
-    /// Helle Orange-Tönung: gewählter Kalendertag und der getönte Knopf „Eintragen“ (Schrift `marigoldText` 5,3:1).
-    /// Dunkel neutral #1E1F25 statt Braun #3B2912 (Blindtest v13: „Eintragen“ wirkte schmutzig-braun): eine Stufe
-    /// heller als die Karte, Farbe tragen nur der orange Rand `marigold` (7,1:1) und die Schrift #F7A94A (8,4:1).
-    static let marigoldTint = dyn(0xFEF1E0, 0x1E1F25)
+    /// Koralle als Fläche und Strich: Periode, Bogen, Streifen, Punkte, Ränder (auf Hell nie Text, siehe oben).
+    static let coral = dyn(0xF2655A, 0xF2655A)
+    /// Dunkle Koralle für Text und Links (mindestens 4,5:1 auf Weiß, Grund und Tönung, siehe oben).
+    static let coralText = dyn(0xB8392F, 0xFF8A80)
+    /// Handlungs-Koralle der App-eigenen Knöpfe und Schalter (Hauptknopf, „+ Eintragen“, Speichern): hell tiefe Koralle
+    /// #C24036 mit weißer Schrift (5,2:1), dunkel die Marken-Koralle #F2655A mit dunkler Schrift (6,4:1).
+    static let action = dyn(0xC24036, 0xF2655A)
+    /// Schrift auf `action`: hell Weiß, dunkel fast Schwarz.
+    static let onAction = dyn(0xFFFFFF, 0x0B0B0F)
+    /// Akzent für den Kern (Theme `accent`): derselbe Ton wie `action`, damit Kern- und App-Knöpfe gleich aussehen. Der
+    /// Kern schreibt damit auch Text auf Weiß und Grund (5,2:1 bzw. 4,8:1). Nur dort, wo der Kern zeichnet (Begrüßung,
+    /// Fragebogen, Bezahlseite, Menüleiste, System-`tint`).
+    static let coreAccent = action
+    /// Schrift auf `coreAccent`: hell Weiß (5,2:1), dunkel fast Schwarz (6,4:1).
+    static let onCoreAccent = onAction
+    /// Helle Koralle-Tönung #FDEDEB (STILREGISTER): gewählter Kalendertag (Schrift `coralText` 5,1:1). Dunkel neutral
+    /// #1E1F25 statt einer bräunlichen Tönung (Blindtest v13): eine Stufe heller als die Karte, Farbe trägt der Rand.
+    static let coralTint = dyn(0xFDEDEB, 0x1E1F25)
     /// Gewähltes Auswahlfeld im Eintragen-Blatt und bei „Mein Ziel“ (Blindtest v11: die blasse Tönung war kaum von
-    /// ungewählt zu unterscheiden). Fläche hell #FCE1BE (Rand `marigold` 3,0:1 zu Weiß), dunkel #50340F (Blindtest v12:
-    /// gelblicher wie das Orange).
-    static let marigoldSelect = dyn(0xFCE1BE, 0x50340F)
-    /// Schrift auf `marigoldSelect`: hell #874400 5,8:1, dunkel #F7A94A 5,8:1.
-    static let marigoldSelectText = dyn(0x874400, 0xF7A94A)
+    /// ungewählt zu unterscheiden). Fläche hell #FBD9D5 (Rand `coral`), dunkel #4A2220.
+    static let coralSelect = dyn(0xFBD9D5, 0x4A2220)
+    /// Schrift auf `coralSelect`: hell #A8322A 5,1:1, dunkel #FF9A90 6,7:1.
+    static let coralSelectText = dyn(0xA8322A, 0xFF9A90)
     /// Gewähltes Auswahlfeld in Himmelblau (Ausfluss, Kinderwunsch): hell #D6E7FB, Schrift `fertileText` 5,0:1; dunkel
     /// #1A3A5C, Schrift 6,3:1.
     static let fertileSelect = dyn(0xD6E7FB, 0x1A3A5C)
-    /// Rest des Zyklus im Verlauf-Balken (deutlich sichtbar neben dem Endpunkt in `marigold`).
-    static let barRest = dyn(0xF9DBB5, 0x4A3418)
+    /// Rest des Zyklus im Verlauf-Balken (deutlich sichtbar neben dem Endpunkt in `coral`).
+    static let barRest = dyn(0xF9CFCA, 0x4A2522)
     /// Fruchtbare Tage (geschätzt): eigene kühle Farbe Himmelblau (18.12.: statt Türkis, Abstand zu Flo), nur Fläche und Strich.
     static let fertile = dyn(0x3B8FE8, 0x5AA8F5)
     /// Helle Himmelblau-Fläche (fruchtbare Tage im Kalender, Symbol-Grund).
@@ -270,36 +324,37 @@ enum Palette {
     static let shadow = dyn(0x000000, 0x000000, alpha: 0.05, darkAlpha: 0)
     /// Feine Kante der Karten (nur dunkel; Blindtest v10: #1F2026 war fast unsichtbar).
     static let cardEdge = dyn(0x2A2B33, 0x2A2B33, alpha: 0, darkAlpha: 1)
-    /// Dunkle Mitte der Ringelblume (Markenzeichen, nur Fläche): hell Tiefbraun, dunkel etwas heller, damit sie sich von
-    /// der fast schwarzen Karte und den orangen Blättern abhebt.
-    static let bloomCore = dyn(0x7A3608, 0x8E4410)
+    /// Innerer Blätterkranz der Ringelblume (Markenzeichen, nur Fläche): helle Koralle, zweite Farbe der Blüte.
+    static let bloomInner = dyn(0xFAB4AC, 0xF59A90)
+    /// Kleiner Punkt in der Mitte der Ringelblume: dunkle Koralle (hell #B8392F, dunkel #C24036), keine braune Mitte mehr.
+    static let bloomCore = dyn(0xB8392F, 0xC24036)
 }
 
-/// Schrift-Rangordnung „Calendula hell“. Eigene Bildsprache (Blindtest v7, Maßnahme 1): Titel, Kalender-Ziffern und große
-/// Zahlen samt Einheit in der Serifen-Variante der Systemschrift (New York), Fließtext, Knöpfe und Beschriftungen in SF Pro. Serif statt
-/// Rounded, weil Rounded nah an Flo und an Leichtraum (Schrift rounded) liegt; die Serife wirkt wie ein
-/// gedrucktes Tagebuch und passt zum Pflanzennamen. Keine eingebettete Schrift: kostet nichts, wächst mit der Schriftgröße.
-/// Alle Stufen wachsen mit der eingestellten Schriftgröße.
+/// Schrift-Rangordnung „Calendula hell“: überall SF Pro (Systemschrift, `design: .default`). Prüfung Zugang 2 (19.12.):
+/// DESIGN_STANDARD §1 und §3 „Keine Serifen-Titel“; die Serife (New York) aus Blindtest v7/v9 widersprach dem Standard
+/// und brach mit Begrüßung und Bezahlseite (Kern, Sans). Nicht SF Pro Rounded: zu nah an Leichtraum (Schrift rounded)
+/// und Flo. Titel halbfett, große Zahlen leicht, Fließtext normal. Keine eingebettete Schrift: kostet nichts, wächst mit
+/// der Schriftgröße. Alle Stufen wachsen mit der eingestellten Schriftgröße.
 enum Typo {
     /// Feste Größe, die mit der eingestellten Schriftgröße mitwächst.
     private static func scaled(_ size: CGFloat, _ style: UIFont.TextStyle) -> CGFloat {
         UIFontMetrics(forTextStyle: style).scaledValue(for: size)
     }
 
-    /// Zahl in der Mitte des Zyklus-Bogens („24“).
-    static var arcNumber: Font { .system(size: scaled(56, .largeTitle), weight: .regular, design: .serif) }
+    /// Zahl in der Mitte des Zyklus-Bogens („24“), groß und leicht.
+    static var arcNumber: Font { .system(size: scaled(56, .largeTitle), weight: .light, design: .default) }
     /// Titel eines Bildschirms („Heute“, „Verlauf“, „Ich“).
-    static let title = Font.system(.largeTitle, design: .serif, weight: .semibold)
+    static let title = Font.system(.largeTitle, design: .default, weight: .semibold)
     /// Titel im Eintragen-Blatt (Tag) und Kartentitel.
-    static let sheetTitle = Font.system(.title3, design: .serif, weight: .semibold)
-    /// Große Kennzahl („Ø 28“), Serife.
-    static var stampNumber: Font { .system(size: scaled(56, .largeTitle), weight: .regular, design: .serif) }
+    static let sheetTitle = Font.system(.title3, design: .default, weight: .semibold)
+    /// Große Kennzahl („Ø 28“), groß und leicht.
+    static var stampNumber: Font { .system(size: scaled(56, .largeTitle), weight: .light, design: .default) }
     /// Kennzahl in Zeilen (Temperatur).
-    static let figure = Font.system(.title, design: .serif, weight: .regular)
-    /// Wort neben einer großen Zahl („Ø 29 Tage“): dieselbe Serife wie die Zahl (Blindtest v9: „29“ Serife, „Tage“ Sans).
-    static let figureUnit = Font.system(.title3, design: .serif, weight: .regular)
-    /// Ziffern im Kalender, Serife wie alle Zahlen der App (Blindtest v9: eine Schrift-Linie).
-    static let calendarDay = Font.system(.title3, design: .serif, weight: .regular)
+    static let figure = Font.system(.title, design: .default, weight: .regular)
+    /// Wort neben einer großen Zahl („Ø 29 Tage“): dieselbe Schrift wie die Zahl, normal.
+    static let figureUnit = Font.system(.title3, design: .default, weight: .regular)
+    /// Ziffern im Kalender.
+    static let calendarDay = Font.system(.title3, design: .default, weight: .regular)
     /// Hervorgehobene Zeile in Karten („Beginn etwa 18.–20. Dez.“) und Text neben großen Zahlen.
     static let emphasis = Font.system(.title3, design: .default, weight: .medium)
     /// Fließtext.

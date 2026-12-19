@@ -103,8 +103,8 @@ struct MeView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
             }
-            // Nebeneinander, gleich breit und gleich hoch: je eine Zeile ohne Haken. Gewählt wie ein Segment getönt mit orangem
-            // Rand und oranger Schrift, nicht voll gefüllt (Blindtest v10: sah aus wie zwei Aktionsknöpfe).
+            // Nebeneinander, gleich breit und gleich hoch: je eine Zeile ohne Haken. Gewählt wie ein Segment getönt mit Koralle-
+            // Rand und Koralle-Schrift, nicht voll gefüllt (Blindtest v10: sah aus wie zwei Aktionsknöpfe).
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) { goalChips }
                 VStack(spacing: 10) { goalChips }
@@ -138,11 +138,11 @@ struct MeView: View {
         }()
         return MeGroup(T("me.lengths"), footer: footer) {
             lengthRow(T("me.cycle.value", f.cycleLength), systemImage: "arrow.triangle.2.circlepath",
-                      source: cycles > 0 ? T("me.calc.cycles", cycles) : T("me.calc.own"),
+                      source: cycles == 1 ? T("me.calc.cycles.one") : cycles > 0 ? T("me.calc.cycles", cycles) : T("me.calc.own"),
                       value: cycles > 0 ? nil : $settings.usualCycle, range: 21...45)
             MeDivider()
             lengthRow(T("me.period.value", f.periodLength), systemImage: "drop",
-                      source: periods > 0 ? T("me.calc.periods", periods) : T("me.calc.own"),
+                      source: periods == 1 ? T("me.calc.periods.one") : periods > 0 ? T("me.calc.periods", periods) : T("me.calc.own"),
                       value: periods > 0 ? nil : $settings.usualPeriod, range: 2...10)
             if settings.paused {
                 MeDivider()
@@ -231,7 +231,7 @@ struct MeView: View {
                 timePicker(T("me.rem.pill.time"), hour: $plan.pillHour, minute: $plan.pillMinute)
                     .font(Typo.body)
                     .foregroundStyle(Palette.ink)
-                    .tint(Palette.marigoldText)
+                    .tint(Palette.coralText)
                     .frame(minHeight: 48)
             }
         }
@@ -290,8 +290,8 @@ struct MeView: View {
     private var deleteGroup: some View {
         MeGroup(nil, footer: T("me.delete.note")) {
             Button { confirmDelete = true } label: {
-                MeRowLabel(title: T("me.delete"), value: nil, systemImage: "trash", color: Palette.marigoldText,
-                           iconColor: Palette.marigoldText, chevron: false)
+                MeRowLabel(title: T("me.delete"), value: nil, systemImage: "trash", color: Palette.coralText,
+                           iconColor: Palette.coralText, chevron: false)
             }
             .buttonStyle(.plain)
         }
@@ -308,7 +308,7 @@ struct MeView: View {
                     .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             } else {
                 Button { core.isPaywallPresented = true } label: {
-                    MeRowLabel(title: T("me.premium.get"), value: nil, color: Palette.marigoldText)
+                    MeRowLabel(title: T("me.premium.get"), value: nil, color: Palette.coralText)
                 }
                 .buttonStyle(.plain)
             }
@@ -418,7 +418,7 @@ struct MeDivider: View {
     }
 }
 
-/// Schalter-Zeile mit feinem Symbol und Schalter im Handlungs-Orange wie die Knöpfe (Blindtest v10; mindestens 48 pt hoch).
+/// Schalter-Zeile mit feinem Symbol und Schalter in Handlungs-Koralle wie die Knöpfe (Blindtest v10; mindestens 48 pt hoch).
 struct MeToggle: View {
     let title: String
     let systemImage: String

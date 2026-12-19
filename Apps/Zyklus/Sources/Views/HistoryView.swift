@@ -102,12 +102,12 @@ struct HistoryView: View {
             HStack(spacing: 8) {
                 Text(showTable ? T("hist.table.hide") : T("hist.table.show"))
                     .font(Typo.body)
-                    .foregroundStyle(Palette.marigoldText)
+                    .foregroundStyle(Palette.coralText)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: showTable ? "chevron.up" : "chevron.down")
                     .font(.system(size: 14, weight: .regular))
-                    .foregroundStyle(Palette.marigoldText)
+                    .foregroundStyle(Palette.coralText)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, 4)
@@ -260,7 +260,7 @@ struct HistorySummaryLine: View {
     }
 
     private func average(_ s: CycleSummary) -> some View {
-        // „Ø“, Zahl und „Tage“ in derselben Serife (Blindtest v9: vorher Zahl Serife, Einheit fette Sans).
+        // „Ø“, Zahl und „Tage“ in derselben Schrift SF Pro (Blindtest v9: eine Schrift-Linie; seit 19.12. ohne Serife).
         (Text(verbatim: "Ø ").font(Typo.figureUnit).foregroundColor(Palette.mute)
          + Text(verbatim: "\(s.average)").font(Typo.stampNumber).foregroundColor(Palette.ink)
          + Text(verbatim: " " + T("unit.days")).font(Typo.figureUnit).foregroundColor(Palette.ink))
@@ -342,7 +342,7 @@ struct CycleBarRow: View {
     }
 
     /// Datum in Tinte auch beim laufenden Zyklus (Blindtest v13: grau mit grauer Zahl war deutlich schwächer als die
-    /// anderen Zeilen); „läuft“ darunter in Nebentext-Grau (4,8:1), die Zahl in Text-Orange (5,9:1, dunkel 9,1:1)
+    /// anderen Zeilen); „läuft“ darunter in Nebentext-Grau (4,8:1), die Zahl in Text-Koralle (5,7:1, dunkel 7,8:1)
     /// statt fett: gleich lesbar, aber als „noch nicht fertig“ erkennbar.
     private var dateText: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -362,7 +362,7 @@ struct CycleBarRow: View {
     private var valueText: some View {
         Text(verbatim: "\(bar.length)")
             .font(bar.isRunning ? Typo.body : Typo.bodyStrong)
-            .foregroundStyle(bar.isRunning ? Palette.marigoldText : Palette.ink)
+            .foregroundStyle(bar.isRunning ? Palette.coralText : Palette.ink)
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -388,7 +388,7 @@ struct CycleBarRow: View {
                              with: .color(running ? Palette.barRest.opacity(0.6) : Palette.barRest))
                 if !running {
                     // Punkt am Ende, Mitte genau auf dem Wert: Hier begann die nächste (eingetragene) Periode.
-                    context.fill(Path(ellipseIn: CGRect(x: x - h / 2, y: y, width: h, height: h)), with: .color(Palette.marigold))
+                    context.fill(Path(ellipseIn: CGRect(x: x - h / 2, y: y, width: h, height: h)), with: .color(Palette.coral))
                 }
             }
             if let avg {
@@ -717,7 +717,7 @@ struct ReportSheet: View {
             .navigationTitle(T("hist.report"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                // Titel in der App-Serife wie alle Seitentitel (Blindtest v9: eine Schrift-Linie).
+                // Titel in der App-Titelschrift (SF Pro halbfett) wie alle Seitentitel (Blindtest v9: eine Schrift-Linie).
                 ToolbarItem(placement: .principal) { SheetTitle(text: T("hist.report")) }
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
             }
@@ -751,7 +751,7 @@ struct ReportSheet: View {
         let shown = rows
         return Card(padding: 16) {
             CardHeader(T("report.preview"))
-            Text(csv ? T("report.preview.csv", rangeValues.count) : T("report.preview.pdf", shown.count))
+            Text(previewSummary(csv: csv, days: rangeValues.count, cycles: shown.count))
                 .font(Typo.body)
                 .foregroundStyle(Palette.mute)
                 .fixedSize(horizontal: false, vertical: true)
@@ -767,12 +767,18 @@ struct ReportSheet: View {
                 }
             }
             if shown.count > 12 {
-                Text(T("report.preview.more", shown.count - 12))
+                Text(shown.count - 12 == 1 ? T("report.preview.more.one") : T("report.preview.more", shown.count - 12))
                     .font(Typo.note)
                     .foregroundStyle(Palette.mute)
                     .padding(.vertical, 8)
             }
         }
+    }
+
+    /// Satz über dem Vorschau-Inhalt, mit Einzahl für genau einen Tag oder Zyklus (Prüfung Zugang 2: „1 Zyklen“).
+    private func previewSummary(csv: Bool, days: Int, cycles: Int) -> String {
+        if csv { return days == 1 ? T("report.preview.csv.one") : T("report.preview.csv", days) }
+        return cycles == 1 ? T("report.preview.pdf.one") : T("report.preview.pdf", cycles)
     }
 
     private func yearDay(_ d: Date) -> String {

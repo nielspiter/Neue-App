@@ -12,11 +12,11 @@ Ciclo e fertilità, in privato
 
 ## Werbetext
 
-Registra le mestruazioni con un tocco, vedi le prossime come intervallo onesto e porta un report PDF alla tua ginecologa. Senza account, senza cloud, senza IA.
+Registra le mestruazioni con un tocco, vedi le prossime come stima onesta e porta un report PDF alla tua ginecologa. Senza account, senza cloud, senza IA.
 
 ## Beschreibung
 
-Calendula è un diario per il tuo ciclo e per la ricerca di una gravidanza. Tu registri ciò che noti; Calendula calcola, in modo comprensibile, quando arriveranno più o meno le prossime mestruazioni e ti prepara un report per la tua ginecologa. Senza account, senza cloud, senza IA, senza server.
+Calendula è un diario per il tuo ciclo e per la ricerca di una gravidanza, più di una semplice vista del ciclo: quasi 40 sintomi da registrare, un report per la tua ginecologa, ogni ciclo come barra nello storico e una modalità dedicata a chi vuole un figlio, con temperatura basale e test LH. Senza account, senza cloud, senza IA, senza server.
 
 REGISTRARE IN POCHI SECONDI
 • «Le mestruazioni sono iniziate oggi»: un solo tocco nella schermata principale.
@@ -27,14 +27,14 @@ REGISTRARE IN POCHI SECONDI
 ARCO E RIGHELLO DEL CICLO
 Nella schermata principale l'arco del ciclo mostra dove sei oggi, quando hai avuto le mestruazioni e quando arriveranno più o meno le prossime. Nel calendario vedi lo stesso come righello del ciclo, nello storico ogni ciclo è una barra sulla stessa scala.
 
-PREVISIONE COME INTERVALLO
-• Le prossime mestruazioni come intervallo, per esempio «Inizio previsto 18–20 dic.», invece di un giorno solo apparentemente preciso.
-• Calcolata sulla media dei tuoi ultimi sei cicli al massimo. Se i tuoi cicli variano molto, l'intervallo si allarga e l'app te lo dice.
+PREVISIONE ONESTA
+• Il giorno atteso delle prossime mestruazioni e l'inizio più precoce possibile, per esempio «circa 25 dic.» e «Possibile dal 24 dic.», sempre indicati come stima.
+• Calcolata sulla media dei tuoi ultimi sei cicli al massimo. Se i tuoi cicli variano molto, l'inizio possibile si anticipa e l'app te lo dice.
 • Giorni fertili e ovulazione, sempre indicati come «stimati».
-• Calendario con legenda: mestruazioni, previsione, giorni fertili, ovulazione e le tue registrazioni.
+• Calendario con legenda per tutto questo.
 
 RICERCA DI UNA GRAVIDANZA
-• Scegli l'obiettivo «Cerco una gravidanza» e registra temperatura basale, test di ovulazione (LH) e test di gravidanza.
+• Scegli l'obiettivo «Voglio un figlio» e registra temperatura basale, test di ovulazione (LH) e test di gravidanza.
 • La temperatura basale compare anche nel report. Calendula non analizza temperatura e test.
 • Dopo un test di gravidanza positivo, Calendula mette in pausa la previsione.
 
@@ -50,7 +50,7 @@ OTTO LINGUE
 Italiano, tedesco, inglese, francese, spagnolo, portoghese, olandese e polacco. Cambi lingua quando vuoi nell'app, in Io → Lingua.
 
 I TUOI DATI
-• Niente account, niente server, nessuna sincronizzazione cloud, niente IA, niente pubblicità, nessun tracciamento.
+• Nessuna sincronizzazione cloud, niente pubblicità, nessun tracciamento.
 • Le tue registrazioni restano solo su questo iPhone e, se l'hai attivato, nel tuo backup del dispositivo (backup iCloud o computer).
 • Noi non vediamo nessuno dei tuoi dati. Puoi esportare o cancellare tutto da sola in Io.
 
@@ -71,7 +71,7 @@ mestruazioni,mestruale,calendario,ovulazione,fertili,diario,temperatura,basale,p
 
 ## Neu in dieser Version
 
-Prima versione di Calendula: registra le mestruazioni con un tocco, l'arco del ciclo, la previsione come intervallo, un report PDF per la tua ginecologa e otto lingue. Tutto resta sul tuo iPhone.
+Prima versione di Calendula: registra le mestruazioni con un tocco, l'arco del ciclo, una previsione stimata con onestà, un report PDF per la tua ginecologa e otto lingue. Tutto resta sul tuo iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 17.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 19.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 29 | 30 | ja |
-| Werbetext | 159 | 170 | ja |
-| Beschreibung | 3981 | 4000 | ja |
+| Werbetext | 154 | 170 | ja |
+| Beschreibung | 3952 | 4000 | ja |
 | Schlüsselwörter | 97 Bytes | 100 | ja |
-| Neu in dieser Version | 195 | 4000 | ja |
+| Neu in dieser Version | 199 | 4000 | ja |

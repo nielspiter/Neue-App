@@ -36,7 +36,17 @@ struct CalendarView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         weekGrid
                             .simultaneousGesture(swipe)
-                        if !editing { legend }
+                        if !editing {
+                            legend
+                            // Kurzer Hinweis direkt an der Legende (Prüfung Zugang 2, 19.12.: im Kalender stand
+                            // „geschätzt“ erst ganz unten): Vorausschau und fruchtbare Tage sind geschätzt.
+                            Text(T("cal.legend.note"))
+                                .font(Typo.note)
+                                .foregroundStyle(Palette.mute)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 4)
+                        }
                     }
                     if editing {
                         editBar
@@ -88,7 +98,7 @@ struct CalendarView: View {
                     } label: {
                         Text(T("cal.backToday"))
                             .font(Typo.bodyStrong)
-                            .foregroundStyle(Palette.marigoldText)
+                            .foregroundStyle(Palette.coralText)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
@@ -380,8 +390,8 @@ struct CalendarView: View {
 
     // MARK: Eintragen
 
-    /// Der eine Weg zum Eintragen im Kalender: getönter Pillenknopf unter Raster und Legende (ein Tipp; Blindtest v12:
-    /// leichter als die volle Fläche, Legende direkt am Raster), für den gewählten
+    /// Der eine Weg zum Eintragen im Kalender: schlanke, gefüllte Pille in Koralle unter Raster und Legende (ein Tipp;
+    /// Prüfung Zugang 2, 19.12.: nicht mehr vollbreit getönt), für den gewählten
     /// Tag („Eintragen · 17. Dez.“), bei einem Tag in der Zukunft für heute. Mit Eintrag „Bearbeiten · 17. Dez.“.
     /// Ersetzt die Textzeile unten in der Tageskarte (lag unter dem sichtbaren Bereich).
     private var addButton: some View {
@@ -399,11 +409,11 @@ struct CalendarView: View {
                 Text(title)
             }
         }
-        .buttonStyle(PillButtonStyle(kind: .tinted))
+        .buttonStyle(PillButtonStyle(kind: .slim))
     }
 
     /// Zykluslineal des Zyklus, in dem der gewählte Tag liegt (Markenzeichen wie auf „Heute“): Kreis = gewählter Tag,
-    /// gefüllt in Tinte, wenn es heute ist, sonst getönt mit orangem Rand wie im Raster.
+    /// gefüllt in Tinte, wenn es heute ist, sonst getönt mit Koralle-Rand wie im Raster.
     @ViewBuilder private func dayRuler(_ d: Date) -> some View {
         let s = settings
         let spans = Diary.periodSpans(logs)
@@ -631,11 +641,11 @@ struct DayCell: View {
                 if isToday {
                     Circle().fill(Palette.ink)
                 } else if isSelected {
-                    Circle().fill(Palette.marigoldTint)
+                    Circle().fill(Palette.coralTint)
                 }
             }
             .overlay {
-                if isSelected, !isToday { Circle().strokeBorder(Palette.marigold, lineWidth: 1.5) }
+                if isSelected, !isToday { Circle().strokeBorder(Palette.coral, lineWidth: 1.5) }
             }
             .overlay(alignment: .bottom) {
                 // Eintrag: Punkt unter der Ziffer im Kreis (wie im Kalender des iPhones), am heutigen Tag hell.
@@ -667,7 +677,7 @@ struct DayCell: View {
             if isPossible, !isForecast {
                 // Möglicher früherer Beginn: Punktlinie auf der Höhe der Bänder, endet am Zellrand vor dem Balken.
                 DotLine()
-                    .stroke(Palette.marigold, style: DotLine.style)
+                    .stroke(Palette.coral, style: DotLine.style)
                     .frame(height: 4)
                     .padding(.leading, possibleJoinsBefore ? -2 : 3)
                     .padding(.trailing, possibleJoinsAfter ? 0 : 3)
@@ -679,20 +689,20 @@ struct DayCell: View {
                     .padding(.trailing, fertileJoinsAfter ? 0 : 4)
             }
             if isPeriod {
-                shape.fill(Palette.marigold)
+                shape.fill(Palette.coral)
                     .frame(height: 8)
                     .padding(.leading, joinsBefore ? 0 : 4)
                     .padding(.trailing, joinsAfter ? 0 : 4)
             } else if isForecast {
-                Stripes(color: Palette.marigold, spacing: 4, lineWidth: 1.2)
+                Stripes(color: Palette.coral, spacing: 4, lineWidth: 1.2)
                     .clipShape(shape)
-                    .overlay(alignment: .top) { Rectangle().fill(Palette.marigold).frame(height: 1.2) }
-                    .overlay(alignment: .bottom) { Rectangle().fill(Palette.marigold).frame(height: 1.2) }
+                    .overlay(alignment: .top) { Rectangle().fill(Palette.coral).frame(height: 1.2) }
+                    .overlay(alignment: .bottom) { Rectangle().fill(Palette.coral).frame(height: 1.2) }
                     .overlay(alignment: .leading) {
-                        if !joinsBefore { Rectangle().fill(Palette.marigold).frame(width: 1.2) }
+                        if !joinsBefore { Rectangle().fill(Palette.coral).frame(width: 1.2) }
                     }
                     .overlay(alignment: .trailing) {
-                        if !joinsAfter { Rectangle().fill(Palette.marigold).frame(width: 1.2) }
+                        if !joinsAfter { Rectangle().fill(Palette.coral).frame(width: 1.2) }
                     }
                     .clipShape(shape)
                     .frame(height: 9)
