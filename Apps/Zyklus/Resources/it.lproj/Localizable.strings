@@ -230,7 +230,7 @@
 "today.reason.usual" = "Calcolato con il tuo dato: ciclo di %d giorni.";
 "today.ribbon.next" = "circa %@";
 "today.entries" = "Ultime registrazioni";
-"today.entries.none" = "Ancora niente registrato";
+"today.entries.none" = "Oggi ancora niente registrato";
 "today.entries.more" = "+%d altre";
 "today.entries.more.one" = "+1 altra";
 "today.entries.one" = "1 voce";
@@ -252,6 +252,10 @@
 "today.undo" = "Annulla";
 "legend.measured" = "Mestruazioni (registrate)";
 "legend.possible" = "forse prima";
+"legend.forecastEarly" = "Mestruazioni (previste · forse prima)";
+"legend.fertileOvulation" = "Giorni fertili · ovulazione";
+"paywall.trialNote" = "Ti avvisiamo il giorno %d della prova.";
+"paywall.trialNote.ask" = "Con le notifiche ti avvisiamo il giorno %d della prova.";
 "arc.today" = "oggi";
 "entry.tristate.hint" = "Lasciare vuoto significa «non registrato». «Niente di questo» o «nessun flusso» significa «no».";
 "entry.more.pill" = "Altro: pillola";

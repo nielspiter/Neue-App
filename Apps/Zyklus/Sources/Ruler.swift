@@ -303,24 +303,62 @@ struct ForecastText {
     }
 }
 
-/// Legende des Kalenders: nur die Arten, die im gezeigten Monat vorkommen, in fester Reihenfolge (Blindtest v7).
+/// Legende des Kalenders: nur die Arten, die im Raster zu sehen sind, in fester Reihenfolge (Blindtest v7).
 /// `possible`: Tage vor dem erwarteten Tag, an denen die Periode schon beginnen kann (`NextPeriod.possibleEarly`).
 /// Die Zeitleiste der Tageskarte zählt nicht mit (Blindtest v10: „Periode (eingetragen)“ stand in der Legende, war im
-/// Monat aber nirgends zu sehen).
+/// Monat aber nirgends zu sehen). Eingetragenes (Periode, Eintrag) zählt an allen sichtbaren Tagen (`inGrid`, auch der
+/// 30. Nov. im Dezember), Vorausberechnetes nur im Monat (`inMonth`), wie im Raster (`CalendarBands.visible`).
+/// Blindtest v15 (fünf Einträge waren zu viel): „früher möglich“ und Vorausberechnung sind ein Eintrag (`forecastEarly`),
+/// fruchtbare Tage und Eisprung ebenso (`fertileOvulation`).
 enum CalendarLegend {
     static func kinds(period: Set<Date>, possible: Set<Date> = [], forecast: Set<Date>, fertile: Set<Date>,
                       ovulation: Set<Date>, entries: Set<Date>,
-                      inMonth: (Date) -> Bool) -> [LegendItem.Kind] {
+                      inMonth: (Date) -> Bool, inGrid: ((Date) -> Bool)? = nil) -> [LegendItem.Kind] {
         func occurs(_ days: Set<Date>) -> Bool { days.contains(where: inMonth) }
+        func visible(_ days: Set<Date>) -> Bool { days.contains(where: { inGrid?($0) ?? inMonth($0) }) }
         var result: [LegendItem.Kind] = []
-        if occurs(period) { result.append(.period) }
-        if occurs(possible) { result.append(.possible) }
-        if occurs(forecast) { result.append(.forecast) }
+        if visible(period) { result.append(.period) }
+        switch (occurs(possible), occurs(forecast)) {
+        case (true, true): result.append(.forecastEarly)
+        case (false, true): result.append(.forecast)
+        case (true, false): result.append(.possible)
+        case (false, false): break
+        }
         // Eisprung liegt immer in den fruchtbaren Tagen; die Raute erklärt sich nur zusammen mit dem Band.
-        if occurs(fertile) { result.append(.fertile) }
-        if occurs(ovulation) { result.append(.ovulation) }
-        if occurs(entries) { result.append(.entry) }
+        switch (occurs(fertile), occurs(ovulation)) {
+        case (true, true): result.append(.fertileOvulation)
+        case (true, false): result.append(.fertile)
+        case (false, true): result.append(.ovulation)
+        case (false, false): break
+        }
+        if visible(entries) { result.append(.entry) }
         return result
+    }
+}
+
+/// Regeln für die Bänder im Monatsraster (Blindtest v15).
+enum CalendarBands {
+    /// Eingetragenes (Periode, Eintrags-Punkt) oder Vorausberechnetes (erwartete Periode, früher möglich, fruchtbar,
+    /// Eisprung).
+    enum Layer: Equatable { case logged, estimate }
+
+    /// Regel Nachbarmonat: Eingetragenes steht auch an Tagen des Nachbarmonats (gedimmt) – es ist geschehen, und ohne den
+    /// 30. Nov. fehlte im Dezember ein Teil der Periode, die die Tageskarte „26. Nov.“ nennt. Vorausberechnetes nur im
+    /// gezeigten Monat: Sonst stünde am 3. Jan. ein einzelnes Stück eines fruchtbaren Fensters, dessen übrige Tage im
+    /// Januar liegen (Blindtest v7). Beim Bearbeiten zählt jeder Tag.
+    static func visible(_ layer: Layer, inMonth: Bool, editing: Bool) -> Bool {
+        editing || inMonth || layer == .logged
+    }
+
+    /// Läuft das Band in die Zelle davor weiter? Nie über den Wochenanfang (Spalte 0 = Montag): Jede Zeile trägt nur ihre
+    /// eigenen Tage und beginnt mit runder Kappe unter ihrer ersten markierten Ziffer, nie links am Rand davor.
+    static func joinsBefore(column: Int, previousMarked: Bool) -> Bool {
+        column > 0 && previousMarked
+    }
+
+    /// Läuft das Band in die Zelle danach weiter? Nie über das Wochenende (Spalte 6 = Sonntag) hinaus.
+    static func joinsAfter(column: Int, nextMarked: Bool) -> Bool {
+        column < 6 && nextMarked
     }
 }
 

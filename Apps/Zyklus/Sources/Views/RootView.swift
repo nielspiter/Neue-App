@@ -8,9 +8,9 @@ import PhotoCore
 /// Knopf (glich Leichtraum), dann `quiet` mit eckigem orangem „+“ in der Mitte (glich GainPlate).
 /// `scanLabel`, `scanTitle` und `labelsAllTabs` wirken hier nicht und bleiben für einen Wechsel zurück stehen.
 /// Symbole (Blindtest v13: `sun.max`, `chart.bar` und `person.crop.circle` sind genau die Leistensymbole von Ketoblick,
-/// nebeneinander wirkten beide Apps wie Geschwister): Heute = gefüllter Kreis (`circle.fill`), dasselbe Zeichen wie
-/// „heute“ im Kalender, auf dem Bogen und in der Zeitleiste (Blindtest v14: vorher Punkt mit Ring, im Kalender ein
-/// gefüllter Kreis – zwei Zeichen für heute); Kalender = `calendar` (Ketoblick hat keinen Kalender-Reiter); Verlauf = Uhr mit
+/// nebeneinander wirkten beide Apps wie Geschwister): Heute = Ring mit Punkt (`smallcircle.filled.circle`, gewählt
+/// gefüllt): der Punkt ist der Heute-Kreis von Kalender, Bogen und Zeitleiste, der Ring macht ein Umriss-Zeichen daraus wie
+/// die drei anderen (Blindtest v15: `circle.fill` wirkte als einziges gefülltes Zeichen wie ein Platzhalter); Kalender = `calendar` (Ketoblick hat keinen Kalender-Reiter); Verlauf = Uhr mit
 /// Pfeil (`clock.arrow.circlepath`, „Verlauf“) statt senkrechter Balken; Ich = `person` ohne Kreis. Vorher: Sonne
 /// (v11, davor gepunkteter Kreis = Lade-Kreisel). Nicht die Ringelblume: Sie steht schon klein vor dem Datum auf Heute.
 struct RootView: View {
@@ -26,7 +26,7 @@ struct RootView: View {
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "today", title: T("tab.today"), systemImage: "circle.fill") {
+                ShellTab(id: "today", title: T("tab.today"), systemImage: "smallcircle.filled.circle") {
                     TodayView(onAdd: { entryDay = .now })
                 },
                 ShellTab(id: "calendar", title: T("tab.calendar"), systemImage: "calendar") {

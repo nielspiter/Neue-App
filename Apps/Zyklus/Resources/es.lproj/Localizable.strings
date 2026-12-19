@@ -230,7 +230,7 @@
 "today.reason.usual" = "Calculado con tu dato: ciclo de %d días.";
 "today.ribbon.next" = "aprox. %@";
 "today.entries" = "Últimos registros";
-"today.entries.none" = "Nada registrado todavía";
+"today.entries.none" = "Nada registrado hoy todavía";
 "today.entries.more" = "+%d más";
 "today.entries.more.one" = "+1 más";
 "today.entries.one" = "1 registro";
@@ -252,6 +252,10 @@
 "today.undo" = "Deshacer";
 "legend.measured" = "Regla (registrada)";
 "legend.possible" = "posiblemente antes";
+"legend.forecastEarly" = "Regla (prevista · posiblemente antes)";
+"legend.fertileOvulation" = "Días fértiles · ovulación";
+"paywall.trialNote" = "Te avisamos el día %d de la prueba.";
+"paywall.trialNote.ask" = "Con notificaciones, te avisamos el día %d de la prueba.";
 "arc.today" = "hoy";
 "entry.tristate.hint" = "Dejarlo vacío significa «sin registrar». «Nada de esto» o «sin sangrado» significa «no».";
 "entry.more.pill" = "Más: píldora";

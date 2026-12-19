@@ -230,7 +230,7 @@
 "today.reason.usual" = "Berekend met jouw opgave: cyclus van %d dagen.";
 "today.ribbon.next" = "ca. %@";
 "today.entries" = "Laatste invoer";
-"today.entries.none" = "Nog niets ingevuld";
+"today.entries.none" = "Vandaag nog niets ingevuld";
 "today.entries.more" = "+%d meer";
 "today.entries.more.one" = "+1 meer";
 "today.entries.one" = "1 invoer";
@@ -252,6 +252,10 @@
 "today.undo" = "Ongedaan maken";
 "legend.measured" = "Menstruatie (ingevoerd)";
 "legend.possible" = "mogelijk eerder";
+"legend.forecastEarly" = "Menstruatie (voorspeld · mogelijk eerder)";
+"legend.fertileOvulation" = "Vruchtbare dagen · eisprong";
+"paywall.trialNote" = "We herinneren je op proefdag %d.";
+"paywall.trialNote.ask" = "Met meldingen herinneren we je op proefdag %d.";
 "arc.today" = "vandaag";
 "entry.tristate.hint" = "Leeg laten betekent ‘niet ingevuld’. ‘Niets hiervan’ of ‘geen bloeding’ betekent ‘nee’.";
 "entry.more.pill" = "Meer: pil";

@@ -230,7 +230,7 @@
 "today.reason.usual" = "Calculé avec ton indication : cycle de %d jours.";
 "today.ribbon.next" = "vers le %@";
 "today.entries" = "Dernières saisies";
-"today.entries.none" = "Rien de noté pour l’instant";
+"today.entries.none" = "Rien de noté pour aujourd’hui";
 "today.entries.more" = "+%d autres";
 "today.entries.more.one" = "+1 autre";
 "today.entries.one" = "1 saisie";
@@ -252,6 +252,10 @@
 "today.undo" = "Annuler";
 "legend.measured" = "Règles (notées)";
 "legend.possible" = "peut-être plus tôt";
+"legend.forecastEarly" = "Règles (prévues · peut-être plus tôt)";
+"legend.fertileOvulation" = "Jours fertiles · ovulation";
+"paywall.trialNote" = "Nous te le rappelons le jour %d de l’essai.";
+"paywall.trialNote.ask" = "Avec les notifications, rappel le jour %d de l’essai.";
 "arc.today" = "aujourd’hui";
 "entry.tristate.hint" = "Laisser vide signifie « non noté ». « Rien de tout ça » ou « pas de saignement » signifie « non ».";
 "entry.more.pill" = "Plus : pilule";

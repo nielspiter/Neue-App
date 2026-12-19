@@ -230,7 +230,7 @@
 "today.reason.usual" = "Obliczone z twojej odpowiedzi: cykl %d dni.";
 "today.ribbon.next" = "ok. %@";
 "today.entries" = "Ostatnie wpisy";
-"today.entries.none" = "Jeszcze nic nie zapisano";
+"today.entries.none" = "Dziś jeszcze nic nie zapisano";
 "today.entries.more" = "+%d więcej";
 "today.entries.more.one" = "+1 więcej";
 "today.entries.one" = "1 wpis";
@@ -252,6 +252,10 @@
 "today.undo" = "Cofnij";
 "legend.measured" = "Okres (zapisany)";
 "legend.possible" = "możliwie wcześniej";
+"legend.forecastEarly" = "Okres (prognoza · możliwie wcześniej)";
+"legend.fertileOvulation" = "Dni płodne · owulacja";
+"paywall.trialNote" = "Przypomnimy ci w %d. dniu próby.";
+"paywall.trialNote.ask" = "Z powiadomieniami przypomnimy ci w %d. dniu próby.";
 "arc.today" = "dziś";
 "entry.tristate.hint" = "Puste pole oznacza „nie zapisano”. „Nic z tego” lub „brak krwawienia” oznacza „nie”.";
 "entry.more.pill" = "Więcej: tabletka";
