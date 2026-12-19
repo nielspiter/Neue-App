@@ -1,6 +1,7 @@
 /* Calendula – pt (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
 "tab.today" = "Hoje";
-"tab.calendar" = "Agenda";
+"today.title" = "Hoje";
+"tab.calendar" = "Calendário";
 "tab.history" = "Histórico";
 "tab.me" = "Eu";
 "tab.add" = "Registar";
@@ -395,3 +396,7 @@
 "report.preview.more.one" = "… e mais 1 ciclo";
 "report.preview.pdf.one" = "1 ciclo com início, duração, menstruação e sintomas mais frequentes, além de médias e temperatura basal. Sem notas.";
 "report.preview.csv.one" = "1 dia com data, menstruação, sangramento, sintomas, temperatura e notas.";
+"cal.legend.period" = "Menstruação";
+"cal.legend.forecast" = "prevista";
+"cal.legend.fertile" = "fértil";
+"cal.legend.fertileOvulation" = "fértil · ovulação";

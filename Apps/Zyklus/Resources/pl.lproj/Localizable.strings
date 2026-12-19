@@ -1,5 +1,6 @@
 /* Calendula – pl (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
 "tab.today" = "Dziś";
+"today.title" = "Dzisiaj";
 "tab.calendar" = "Kalendarz";
 "tab.history" = "Historia";
 "tab.me" = "Ja";
@@ -395,3 +396,7 @@
 "report.preview.more.one" = "… i jeszcze 1 cykl";
 "report.preview.pdf.one" = "1 cykl: początek, długość, okres i najczęstsze objawy, a także średnie i temperatura podstawowa. Bez notatek.";
 "report.preview.csv.one" = "1 dzień z datą, okresem, krwawieniem, objawami, temperaturą i notatkami.";
+"cal.legend.period" = "Okres";
+"cal.legend.forecast" = "prognoza";
+"cal.legend.fertile" = "dni płodne";
+"cal.legend.fertileOvulation" = "dni płodne · owulacja";

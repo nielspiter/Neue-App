@@ -443,7 +443,8 @@ struct NoneChip: View {
 /// `slim` (Prüfung Zugang 2, 19.12.; DESIGN_STANDARD §1 „ein klarer Hauptknopf (schwarz oder Akzentfarbe, Pillenform)“):
 /// „+ Eintragen“ auf Heute und im Kalender als schlanke, ganz gefüllte Pille in Koralle, so breit wie ihr Text und mittig,
 /// 48 pt hoch. Vorher über die ganze Breite getönt mit Rand: wirkte schwer und stand als zweiter gleich starker Block
-/// neben dem Bogen. Schrift wie beim Hauptknopf (`onAction`, hell Weiß 5,2:1, dunkel fast Schwarz 6,4:1).
+/// neben dem Bogen. Schrift wie beim Hauptknopf (`onAction`, hell Weiß 4,52:1, dunkel fast Schwarz 6,4:1; Blindtest v19
+/// las im Dunkelfoto „Weiß auf #F1675A“ – die Bildpunkte der Schrift sind dort fast schwarz, um #010000–#0D0000).
 struct PillButtonStyle: ButtonStyle {
     enum Kind { case coral, slim, quiet }
     var kind: Kind = .coral
@@ -1011,32 +1012,61 @@ struct CycleArc: View {
         // Freifläche für den Mitteltext plus 12 pt Luft nach oben, damit „Eisprung“ nicht an der Zahl klebt.
         let reserved = centerHeight + (centerTop == nil ? 0 : centerTopLine) + 12
         var placed: [CGRect] = [CGRect(x: cx - 80, y: cy - reserved, width: 160, height: reserved)]
-        func place(_ string: String?, at p: CGPoint, anchor: UnitPoint, color: Color, font: Font = Typo.note) {
-            guard let string, !string.isEmpty else { return }
+        /// Setzt die Beschriftung, wenn sie frei ist; `avoiding` ist eine Fläche, die sie nicht berühren darf (Hof des
+        /// Heute-Kreises). Gibt zurück, ob sie gesetzt wurde.
+        @discardableResult
+        func place(_ string: String?, at p: CGPoint, anchor: UnitPoint, color: Color, font: Font = Typo.note,
+                   avoiding: CGRect? = nil) -> Bool {
+            guard let string, !string.isEmpty else { return false }
             let t = context.resolve(Text(string).font(font).foregroundColor(color))
             let s = t.measure(in: CGSize(width: size.width / 2, height: labelLine * 2))
             let minX = min(max(p.x - s.width * anchor.x, 0), max(0, size.width - s.width))
             let minY = min(max(p.y - s.height * anchor.y, 0), max(0, size.height - s.height))
             let rect = CGRect(x: minX, y: minY, width: s.width, height: s.height)
-            guard !placed.contains(where: { $0.insetBy(dx: -6, dy: -2).intersects(rect) }) else { return }
+            guard !placed.contains(where: { $0.insetBy(dx: -6, dy: -2).intersects(rect) }) else { return false }
+            if let avoiding, avoiding.intersects(rect) { return false }
             placed.append(rect)
             context.draw(t, at: CGPoint(x: minX, y: minY), anchor: .topLeading)
+            return true
         }
         /// Beschriftung am Bogen: außen bzw. innen, die Ecke des Textes zeigt auf den Bogen.
-        func radial(_ string: String?, t: CGFloat, inside: Bool, color: Color, font: Font = Typo.note, gap: CGFloat = 8) {
+        @discardableResult
+        func radial(_ string: String?, t: CGFloat, inside: Bool, color: Color, font: Font = Typo.note, gap: CGFloat = 8,
+                    avoiding: CGRect? = nil) -> Bool {
             let a = Double.pi * (1 + Double(min(max(t, 0), 1)))
             let c = CGFloat(cos(a)), s = CGFloat(sin(a))
             let radius = inside ? r - lw / 2 - gap : r + lw / 2 + gap
             let p = CGPoint(x: cx + radius * c, y: cy + radius * s)
             let anchor = inside ? UnitPoint(x: 0.5 + 0.5 * c, y: 0.5 + 0.5 * s) : UnitPoint(x: 0.5 - 0.5 * c, y: 0.5 - 0.5 * s)
-            place(string, at: p, anchor: anchor, color: color, font: font)
+            return place(string, at: p, anchor: anchor, color: color, font: font, avoiding: avoiding)
         }
         // „heute“ zuerst (wichtigste Beschriftung), außen am Punkt: 8 pt Luft hinter dem Hof (Hof reicht 5 pt über den
         // Bogen, Blindtest v10/v11: das Wort klebte am Zeichen).
         // Alle Beschriftungen in einem Stil (Blindtest v12: „heute“ fett, die anderen normal wirkte unruhig): gleiche
         // Schrift `Typo.note`, gleiches Gewicht; nur die Farbe trägt Bedeutung (Tinte = heute, Koralle = Periode,
         // Blau = fruchtbar, Grau = Geschätztes ohne eigene Farbe).
-        if let todayT { radial(todayLabel, t: todayT, inside: false, color: Palette.ink, gap: 13) }
+        // Blindtest v19 (Französisch „aujourd’hui“): Ein langes Wort passt außen nicht neben den Punkt, der Kartenrand
+        // schob es zurück auf den Punkt. Dann steht es über dem Punkt, mindestens 6 pt über dem Hof und 4 pt über dem
+        // Bogen an der Kante des Wortes, die der Mitte am nächsten ist (dort liegt der Bogen am höchsten). Kurze Wörter
+        // („heute“, „today“) bleiben außen daneben wie bisher.
+        if let todayT {
+            let dot = point(todayT, r)
+            // Sperrfläche: Punkt 16 pt plus 2 pt Rand. Außen liegt die Ecke des Wortes 20 pt vom Punkt entfernt; nur ein
+            // vom Kartenrand zurückgeschobenes Wort reicht hinein.
+            let keepClear = CGRect(x: dot.x - 10, y: dot.y - 10, width: 20, height: 20)
+            if !radial(todayLabel, t: todayT, inside: false, color: Palette.ink, gap: 13, avoiding: keepClear),
+               let todayLabel, !todayLabel.isEmpty {
+                let word = context.resolve(Text(todayLabel).font(Typo.note).foregroundColor(Palette.ink))
+                let w = word.measure(in: CGSize(width: size.width / 2, height: labelLine * 2)).width
+                let minX = min(max(dot.x - w / 2, 0), max(0, size.width - w))
+                let nearestX = min(max(cx, minX), minX + w)
+                let dx = min(abs(nearestX - cx), r)
+                let arcTop = cy - (r * r - dx * dx).squareRoot() - lw / 2
+                let bottom = min(dot.y - 12 - 6, arcTop - 4)
+                place(todayLabel, at: CGPoint(x: dot.x, y: bottom), anchor: .bottom, color: Palette.ink,
+                      avoiding: keepClear)
+            }
+        }
         let below = cy + lw / 2 + 4
         // Schrift der Bogen-Beschriftungen nur in Text-Tönen (Blindtest v11, kleine Schrift ≥ 4,5:1): `coralText` hell
         // 5,7:1 auf Weiß, dunkel 7,8:1 auf der Karte; `fertileText` 6,4:1 bzw. 9,7:1; `mute` 4,8:1 bzw. 6,2:1; Tinte

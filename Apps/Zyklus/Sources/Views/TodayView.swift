@@ -98,7 +98,7 @@ struct TodayView: View {
                     .font(Typo.body)
                     .foregroundStyle(Palette.mute)
             }
-            Text(T("tab.today"))
+            Text(T("today.title"))
                 .font(Typo.title)
                 .foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
@@ -295,11 +295,11 @@ struct TodayView: View {
                 .padding(.bottom, 10)
             Hairline()
             if let text = summary(todayLog) {
-                entryRow(T("tab.today"), text: text, muted: false)
+                entryRow(T("today.title"), text: text, muted: false)
             } else {
                 // Blindtest v15: „Noch nichts eingetragen“ allein las sich wie ein leerer Zustand über den Einträgen
                 // darunter. Jetzt wie jede Zeile: Tag oben („Heute“), darunter grau „Noch nichts für heute eingetragen“.
-                entryRow(T("tab.today"), text: T("today.entries.none"), muted: true)
+                entryRow(T("today.title"), text: T("today.entries.none"), muted: true)
             }
             ForEach(earlier, id: \.day) { log in
                 Hairline()

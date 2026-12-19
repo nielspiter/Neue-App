@@ -1,5 +1,6 @@
 /* Calendula – en (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
 "tab.today" = "Today";
+"today.title" = "Today";
 "tab.calendar" = "Calendar";
 "tab.history" = "History";
 "tab.me" = "Me";
@@ -395,3 +396,7 @@
 "report.preview.more.one" = "… and 1 more cycle";
 "report.preview.pdf.one" = "1 cycle with start, length, period and most common symptoms, plus averages and basal temperature. No notes.";
 "report.preview.csv.one" = "1 day with date, period, bleeding, symptoms, temperature and notes.";
+"cal.legend.period" = "Period";
+"cal.legend.forecast" = "expected";
+"cal.legend.fertile" = "fertile";
+"cal.legend.fertileOvulation" = "fertile · ovulation";

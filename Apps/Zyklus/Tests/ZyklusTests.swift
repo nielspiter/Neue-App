@@ -209,8 +209,11 @@ final class LeitbildLogicTests: XCTestCase {
         // Blindtest v16: Heute nennt denselben frühesten Tag, den der Kalender als „früher möglich“ zeigt.
         XCTAssertEqual(NextPeriod.possibleEarly(f, today: today).min(), d(2026, 11, 24))
         let text = ForecastText(f, today: today, showFertile: false, conceive: false)
-        let earliest = T("today.earliest", d(2026, 11, 24).dayMonth)
+        let earliest = T("today.earliest", NoBreak.all(d(2026, 11, 24).dayMonth))
         XCTAssertEqual(text.detail?.hasPrefix(earliest), true)
+        // Blindtest v19: Datum und „Zahl Einheit“ ohne normales Leerzeichen dazwischen.
+        XCTAssertEqual(text.detail?.contains("5 "), false)
+        XCTAssertEqual(NextPeriod.dateText(f)?.contains(" "), false)
     }
 
     // MARK: Eintragen: dreiwertig (nicht erfasst / nein / ja)
@@ -423,20 +426,45 @@ final class DesignV31LogicTests: XCTestCase {
     }
 
     /// Prüfung Zugang 2 (19.12.): Koralle-Familie (STILREGISTER). Knopf-Koralle mit weißer bzw. dunkler Schrift,
-    /// Kern-Akzent als Knopf und als Text auf Weiß und Grund, Text-Koralle auf Karte, Grund und Tönung, Auswahlfeld –
-    /// alles mindestens 4,5:1, hell und dunkel.
+    /// Kern-Akzent als Knopf und als Text auf Weiß, Text-Koralle auf Karte, Grund und Tönung, Auswahlfeld – alles
+    /// mindestens 4,5:1, hell und dunkel. Blindtest v19: Knopf-Koralle hell #D0473C (heller, weniger Rotstift), dunkel
+    /// #F2655A mit dunkler Schrift; Akzent-Text auf dem Grund kommt aus `coralText` (System-`tint` in RootView), der
+    /// Kern-Akzent steht auf dem Grund nur als Zeichen (mindestens 3:1).
     func testCoralContrastsAfterReviewZ2() {
         for style in [UIUserInterfaceStyle.light, .dark] {
-            XCTAssertGreaterThanOrEqual(contrast(Palette.action, Palette.onAction, style), 4.5)
-            XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Palette.onCoreAccent, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.action, Palette.onAction, style), 4.5, "Knopfschrift \(style.rawValue)")
+            XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Palette.onCoreAccent, style), 4.5, "Kern-Knopfschrift")
             XCTAssertGreaterThanOrEqual(contrast(Palette.coralText, Palette.surface, style), 4.5)
-            XCTAssertGreaterThanOrEqual(contrast(Palette.coralText, Palette.bg, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.coralText, Palette.bg, style), 4.5, "tint-Text auf dem Grund")
             XCTAssertGreaterThanOrEqual(contrast(Palette.coralText, Palette.coralTint, style), 4.5)
             XCTAssertGreaterThanOrEqual(contrast(Palette.coralSelectText, Palette.coralSelect, style), 4.5)
             XCTAssertGreaterThanOrEqual(contrast(Palette.mute, Palette.surface, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.mute, Palette.bg, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.ink, Palette.bg, style), 4.5)
             XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Palette.surface, style), 4.5, "Kern schreibt Akzent-Text auf Karten")
-            XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Palette.bg, style), 4.5, "Kern schreibt Akzent-Text auf den Grund")
+            XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Palette.bg, style), 3.0, "Akzent-Zeichen auf dem Grund")
+            XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Color(.sRGB, red: 0xF2 / 255, green: 0xF2 / 255,
+                                                                           blue: 0xF7 / 255), style), 3.0,
+                                        "Akzent-Zeichen auf dem Kern-Grund #F2F2F7")
         }
+    }
+
+    /// Blindtest v19: Die Knopf-Koralle ist im Hellen die hellste, die weiße Schrift noch trägt (Leuchtdichte höchstens
+    /// 0,183), und nicht mehr Rotstift-Karmin #C24036; App-Flächen (Periode, Bogen) bleiben die Marken-Koralle #F2655A.
+    func testButtonCoralIsLighterThanBefore() {
+        func lum(_ c: Color) -> Double {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            _ = UIColor(c).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)).getRed(&r, green: &g, blue: &b, alpha: &a)
+            func lin(_ v: CGFloat) -> Double {
+                let x = Double(v)
+                return x <= 0.03928 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+        }
+        let action = lum(Palette.action)
+        XCTAssertGreaterThan(action, 0.175, "heller als #C24036 (0,154)")
+        XCTAssertLessThanOrEqual(action, 0.1834, "weiße Schrift mindestens 4,5:1")
+        XCTAssertEqual(lum(Palette.coral), lum(Color(.sRGB, red: 0xF2 / 255, green: 0x65 / 255, blue: 0x5A / 255)), accuracy: 0.0001)
     }
 
     /// Prüfung Zugang 2 (19.12.): Jeder Kern-Text, den Calendula setzt, kommt aus den App-Texten (8 Sprachen) und ist

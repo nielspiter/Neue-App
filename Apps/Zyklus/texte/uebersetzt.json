@@ -395,7 +395,12 @@
   "me.calc.periods.one": "calculé à partir d’une seule période de règles",
   "report.preview.more.one": "… et 1 autre cycle",
   "report.preview.pdf.one": "1 cycle avec début, durée, règles et symptômes les plus fréquents, plus les moyennes et la température basale. Aucune note.",
-  "report.preview.csv.one": "1 jour avec date, règles, saignement, symptômes, température et notes."
+  "report.preview.csv.one": "1 jour avec date, règles, saignement, symptômes, température et notes.",
+  "today.title": "Aujourd’hui",
+  "cal.legend.period": "Règles",
+  "cal.legend.forecast": "prévues",
+  "cal.legend.fertile": "fertile",
+  "cal.legend.fertileOvulation": "fertile · ovulation"
  },
  "es": {
   "tab.today": "Hoy",
@@ -793,11 +798,16 @@
   "me.calc.periods.one": "calculado a partir de 1 regla",
   "report.preview.more.one": "… y 1 ciclo más",
   "report.preview.pdf.one": "1 ciclo con inicio, duración, regla y síntomas más frecuentes, además de medias y temperatura basal. Sin notas.",
-  "report.preview.csv.one": "1 día con fecha, regla, sangrado, síntomas, temperatura y notas."
+  "report.preview.csv.one": "1 día con fecha, regla, sangrado, síntomas, temperatura y notas.",
+  "today.title": "Hoy",
+  "cal.legend.period": "Regla",
+  "cal.legend.forecast": "prevista",
+  "cal.legend.fertile": "fértil",
+  "cal.legend.fertileOvulation": "fértil · ovulación"
  },
  "it": {
   "tab.today": "Oggi",
-  "tab.calendar": "Agenda",
+  "tab.calendar": "Calendario",
   "tab.history": "Storico",
   "tab.me": "Io",
   "tab.add": "Registra",
@@ -1191,11 +1201,16 @@
   "me.calc.periods.one": "calcolato da 1 mestruazione",
   "report.preview.more.one": "… e 1 altro ciclo",
   "report.preview.pdf.one": "1 ciclo con inizio, durata, mestruazioni e sintomi più frequenti, più medie e temperatura basale. Nessuna nota.",
-  "report.preview.csv.one": "1 giorno con data, mestruazioni, sanguinamento, sintomi, temperatura e note."
+  "report.preview.csv.one": "1 giorno con data, mestruazioni, sanguinamento, sintomi, temperatura e note.",
+  "today.title": "Oggi",
+  "cal.legend.period": "Mestruazioni",
+  "cal.legend.forecast": "previste",
+  "cal.legend.fertile": "fertile",
+  "cal.legend.fertileOvulation": "fertile · ovulazione"
  },
  "pt": {
   "tab.today": "Hoje",
-  "tab.calendar": "Agenda",
+  "tab.calendar": "Calendário",
   "tab.history": "Histórico",
   "tab.me": "Eu",
   "tab.add": "Registar",
@@ -1589,7 +1604,12 @@
   "me.calc.periods.one": "calculado a partir de 1 menstruação",
   "report.preview.more.one": "… e mais 1 ciclo",
   "report.preview.pdf.one": "1 ciclo com início, duração, menstruação e sintomas mais frequentes, além de médias e temperatura basal. Sem notas.",
-  "report.preview.csv.one": "1 dia com data, menstruação, sangramento, sintomas, temperatura e notas."
+  "report.preview.csv.one": "1 dia com data, menstruação, sangramento, sintomas, temperatura e notas.",
+  "today.title": "Hoje",
+  "cal.legend.period": "Menstruação",
+  "cal.legend.forecast": "prevista",
+  "cal.legend.fertile": "fértil",
+  "cal.legend.fertileOvulation": "fértil · ovulação"
  },
  "nl": {
   "tab.today": "Vandaag",
@@ -1987,7 +2007,12 @@
   "me.calc.periods.one": "berekend uit 1 menstruatie",
   "report.preview.more.one": "… en nog 1 cyclus",
   "report.preview.pdf.one": "1 cyclus met begin, lengte, menstruatie en meest voorkomende klachten, plus gemiddelden en basale temperatuur. Geen notities.",
-  "report.preview.csv.one": "1 dag met datum, menstruatie, bloeding, klachten, temperatuur en notities."
+  "report.preview.csv.one": "1 dag met datum, menstruatie, bloeding, klachten, temperatuur en notities.",
+  "today.title": "Vandaag",
+  "cal.legend.period": "Menstruatie",
+  "cal.legend.forecast": "verwacht",
+  "cal.legend.fertile": "vruchtbaar",
+  "cal.legend.fertileOvulation": "vruchtbaar · eisprong"
  },
  "pl": {
   "tab.today": "Dziś",
@@ -2385,6 +2410,11 @@
   "me.calc.periods.one": "obliczone z 1 okresu",
   "report.preview.more.one": "… i jeszcze 1 cykl",
   "report.preview.pdf.one": "1 cykl: początek, długość, okres i najczęstsze objawy, a także średnie i temperatura podstawowa. Bez notatek.",
-  "report.preview.csv.one": "1 dzień z datą, okresem, krwawieniem, objawami, temperaturą i notatkami."
+  "report.preview.csv.one": "1 dzień z datą, okresem, krwawieniem, objawami, temperaturą i notatkami.",
+  "today.title": "Dzisiaj",
+  "cal.legend.period": "Okres",
+  "cal.legend.forecast": "prognoza",
+  "cal.legend.fertile": "dni płodne",
+  "cal.legend.fertileOvulation": "dni płodne · owulacja"
  }
 }

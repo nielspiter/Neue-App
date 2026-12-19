@@ -5,6 +5,7 @@ die Dateien Resources/<sprache>.lproj/Localizable.strings. Anrede in der App: du
 S = {
  # Menü
  "tab.today": ("Heute", "Today"),
+ "today.title": ("Heute", "Today"),
  "tab.calendar": ("Kalender", "Calendar"),
  "tab.history": ("Verlauf", "History"),
  "tab.me": ("Ich", "Me"),
@@ -421,4 +422,8 @@ S = {
  "report.preview.more.one": ("… und 1 weiterer Zyklus", "… and 1 more cycle"),
  "report.preview.pdf.one": ("1 Zyklus mit Beginn, Länge, Periode und häufigsten Merkmalen, dazu Durchschnittswerte und Basaltemperatur. Keine Notizen.", "1 cycle with start, length, period and most common symptoms, plus averages and basal temperature. No notes."),
  "report.preview.csv.one": ("1 Tag mit Datum, Periode, Blutung, Merkmalen, Temperatur und Notizen.", "1 day with date, period, bleeding, symptoms, temperature and notes."),
+ "cal.legend.period": ("Periode", "Period"),
+ "cal.legend.forecast": ("erwartet", "expected"),
+ "cal.legend.fertile": ("fruchtbar", "fertile"),
+ "cal.legend.fertileOvulation": ("fruchtbar · Eisprung", "fertile · ovulation"),
 }
