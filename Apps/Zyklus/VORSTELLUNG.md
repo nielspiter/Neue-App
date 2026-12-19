@@ -29,11 +29,11 @@ Geschwister-App „Schwangerschaft“.
 
 **Stand 19.12.2026:**
 - Alle Bildschirme sind gebaut, in 8 Sprachen.
-- Die Prüfläufe in der CI sind grün (zuletzt Prüflauf 25, Build und alle Tests).
-- 11 blinde Prüfungen (v6–v16); zuletzt hochwertig ja (knapp), überwiegend menschlich, keine Verwechslung mit Flo, Clue oder den
-  eigenen Apps. Fotos: `entwuerfe/app-fotos-v25/` (noch mit Orange und Serifen).
+- Die Prüfläufe in der CI sind grün (zuletzt Prüflauf 34, Build und alle Tests).
 - Prüfung durch Zugang 2 am 19.12. übernommen: Farbe zurück auf Koralle und Schrift zurück auf die iPhone-Schrift (beides war gegen
-  die Regeln), Bezahlseite und Fragebogen jetzt in allen 8 Sprachen, schlanker Knopf „Eintragen“. Neue Fotos stehen noch aus.
+  die Regeln), Bezahlseite und Fragebogen jetzt in allen 8 Sprachen, schlanker Knopf „Eintragen“.
+- Blinde Prüfungen v6–v24; zuletzt (v24, nach den Regeln) hochwertig ja, menschlich, keine Verwechslung mit Flo, Clue, Apple Health
+  oder den eigenen Apps. Fotos: `entwuerfe/app-fotos-v25/` (auch Französisch, Italienisch, Niederländisch, Portugiesisch).
 - Bildschirmfotos und App-Store-Texte sind fertig.
 - **TestFlight wartet auf den App-Eintrag bei Apple**: Calendula · com.nielspiter.zyklus. Den Eintrag kann nur Niels anlegen.
 - Offen sind die Marke „Calendula“, das Ja zu den fruchtbaren Tagen und Name und Anschrift in der Datenschutzerklärung.
