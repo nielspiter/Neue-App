@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Lapio";
 "NSLocationWhenInUseUsageDescription" = "Lapio records your route only during a run or ride. The points are saved only on this iPhone.";
+"NSHealthShareUsageDescription" = "Lapio reads runs, rides and walks with their route from Apple Health so sessions from Apple Watch also form home loops and best times. They are kept on this iPhone.";
+"NSHealthUpdateUsageDescription" = "Lapio writes each saved session to Apple Health as a workout with distance and route.";

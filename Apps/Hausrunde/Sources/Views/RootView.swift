@@ -5,6 +5,7 @@ import PhotoCore
 /// Menüleiste: Heute · Runden · [Start] · Verlauf · Ich.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(Recorder.self) private var recorder
     @Environment(\.modelContext) private var context
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
@@ -49,6 +50,9 @@ struct RootView: View {
                 .interactiveDismissDisabled()
         }
         .onAppear(perform: prepare)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { importFromHealth() }
+        }
         .reviewPrompt(core: core, isBusy: showRecord || finished != nil)
     }
 
@@ -62,7 +66,14 @@ struct RootView: View {
         showRecord = true
     }
 
+    /// Neue Trainings aus Apple Health übernehmen (nur wenn im Profil eingeschaltet, nie für Bildschirmfotos).
+    private func importFromHealth() {
+        guard HealthLink.isOn, !DemoData.requested, !recorder.isActive else { return }
+        Task { await HealthLink.importNew(context: context) }
+    }
+
     private func prepare() {
+        importFromHealth()
         // Nach einem Neustart der App kann keine Aufzeichnung mehr laufen: alte Sperrbildschirm-Anzeigen weg.
         if !recorder.isActive { LiveRun.end() }
         DemoData.seedIfRequested(context: context)

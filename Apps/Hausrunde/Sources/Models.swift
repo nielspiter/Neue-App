@@ -29,6 +29,8 @@ enum Sport: String, Codable, CaseIterable, Identifiable {
 /// Woher eine Einheit stammt (Anzeige „Lauf · iPhone“).
 enum ActivitySource: String, Codable {
     case iphone
+    /// Aus Apple Health übernommen (z. B. Apple Watch).
+    case health
     var title: String { T("source.\(rawValue)") }
 }
 
@@ -49,6 +51,8 @@ final class Activity {
     var routeID: UUID?
     var note: String?
     @Attribute(.externalStorage) var pointsData: Data?
+    /// Kennung des Trainings in Apple Health (geschrieben oder übernommen), sonst `nil`.
+    var healthID: UUID?
 
     init(id: UUID = UUID(), start: Date, sport: Sport, distance: Double, moving: Double, ascent: Double = 0,
          source: ActivitySource = .iphone, routeID: UUID? = nil, points: [GeoPoint] = []) {

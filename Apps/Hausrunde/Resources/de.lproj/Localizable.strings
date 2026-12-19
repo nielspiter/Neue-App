@@ -107,7 +107,6 @@
 "me.export" = "Daten sichern";
 "me.export.detail" = "Alle Einheiten als CSV; jede Einheit einzeln als GPX";
 "me.health" = "Apple Health";
-"me.health.later" = "Abgleich kommt in einer der nächsten Fassungen";
 "me.plus.active" = "Plus aktiv";
 "me.plus.body" = "Live-Abstand zur Bestzeit auf jeder Hausrunde · Vergleich je Abschnitt · Monats- und Jahresbilanz";
 "me.plus.year" = "/ Jahr";
@@ -167,3 +166,8 @@
 "live.ahead" = "vor Bestzeit-Ich";
 "me.live" = "Auf dem Sperrbildschirm";
 "me.live.detail" = "Zeit, Strecke und Abstand zur Bestzeit, solange du unterwegs bist";
+
+/* Apple Health */
+"me.health.detail" = "Einheiten dorthin schreiben und Läufe der Apple Watch übernehmen";
+"me.health.imported" = "%d Einheiten aus Health übernommen";
+"source.health" = "Apple Health";

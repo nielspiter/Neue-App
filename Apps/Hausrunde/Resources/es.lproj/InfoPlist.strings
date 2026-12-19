@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Lapio";
 "NSLocationWhenInUseUsageDescription" = "Lapio graba tu recorrido solo durante una salida. Los puntos se guardan solo en este iPhone.";
+"NSHealthShareUsageDescription" = "Lapio lee de Apple Salud carreras, rutas en bici y paseos con su recorrido, para que las sesiones del Apple Watch también formen rutas habituales y mejores marcas. Se guardan en este iPhone.";
+"NSHealthUpdateUsageDescription" = "Lapio guarda cada sesión en Apple Salud como entrenamiento con distancia y recorrido.";

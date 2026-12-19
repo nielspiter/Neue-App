@@ -29,6 +29,12 @@ targets:
     dependencies:
       - package: PhotoCore
       - target: LapioWidget
+    # Apple Health (Sources/HealthLink.swift): Trainings mit Strecke schreiben und lesen, ab Werk aus.
+    entitlements:
+      path: Config/Hausrunde.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
     info:
       path: Generated/Info.plist
       properties:
@@ -43,6 +49,8 @@ targets:
         UIBackgroundModes: [location]
         # Sperrbildschirm-Anzeige während einer Aufzeichnung (Sources/LiveRun.swift; kein Push, kein Netz).
         NSSupportsLiveActivities: true
+        NSHealthShareUsageDescription: "Lapio liest Läufe, Radfahrten und Spaziergänge mit ihrer Strecke aus Apple Health, damit auch Einheiten der Apple Watch Hausrunden und Bestzeiten bilden. Sie bleiben auf diesem iPhone."
+        NSHealthUpdateUsageDescription: "Lapio schreibt jede gespeicherte Einheit als Training mit Strecke und Spur in Apple Health."
         NSLocationWhenInUseUsageDescription: "Lapio zeichnet deine Strecke nur während eines Laufs oder einer Fahrt auf. Die Punkte werden nur auf diesem iPhone gespeichert."
         # Schrift Jost (moderne Grotesk, OFL, Lizenz in Resources/Fonts), Grundstil leicht und modern (SOLL 22:55). Feste Schnitte aus den variablen Google-Fonts-Dateien.
         UIAppFonts:

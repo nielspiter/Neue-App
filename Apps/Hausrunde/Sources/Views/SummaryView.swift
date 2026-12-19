@@ -226,7 +226,10 @@ struct SummaryView: View {
             }
             Button {
                 if case .new(let r) = mode {
-                    Library.save(r, context: context)
+                    let saved = Library.save(r, context: context)
+                    Task {
+                        if await HealthLink.write(saved) != nil { try? context.save() }
+                    }
                     Haptics.success()
                     core.notePositiveMoment()
                 }

@@ -107,7 +107,6 @@
 "me.export" = "Sauvegarder";
 "me.export.detail" = "Toutes les sorties en CSV ; chacune en GPX";
 "me.health" = "Apple Santé";
-"me.health.later" = "Synchronisation dans une prochaine version";
 "me.plus.active" = "Plus actif";
 "me.plus.body" = "Écart en direct sur chaque boucle · comparaison par tronçon · bilans mensuels et annuels";
 "me.plus.year" = "/ an";
@@ -167,3 +166,8 @@
 "live.ahead" = "devant ton record";
 "me.live" = "Sur l’écran verrouillé";
 "me.live.detail" = "Temps, distance et écart avec ton record pendant ta sortie";
+
+/* Apple Health */
+"me.health.detail" = "Y enregistrer tes sorties et reprendre les courses de l’Apple Watch";
+"me.health.imported" = "%d sorties reprises de Santé";
+"source.health" = "Apple Santé";

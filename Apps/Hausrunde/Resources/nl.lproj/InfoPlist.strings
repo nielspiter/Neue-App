@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Lapio";
 "NSLocationWhenInUseUsageDescription" = "Lapio neemt je route alleen tijdens een loop of rit op. De punten worden alleen op deze iPhone bewaard.";
+"NSHealthShareUsageDescription" = "Lapio leest hardlooprondes, fietstochten en wandelingen met hun route uit Apple Gezondheid, zodat ook sessies van je Apple Watch vaste rondes en records vormen. Ze worden op deze iPhone bewaard.";
+"NSHealthUpdateUsageDescription" = "Lapio slaat elke bewaarde sessie in Apple Gezondheid op als training met afstand en route.";

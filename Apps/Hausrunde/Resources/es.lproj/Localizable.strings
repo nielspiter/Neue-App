@@ -107,7 +107,6 @@
 "me.export" = "Copia de datos";
 "me.export.detail" = "Todas las salidas en CSV; cada una en GPX";
 "me.health" = "Apple Salud";
-"me.health.later" = "La sincronización llega en una próxima versión";
 "me.plus.active" = "Plus activo";
 "me.plus.body" = "Diferencia en directo en cada ruta · comparación por tramos · resúmenes mensuales y anuales";
 "me.plus.year" = "/ año";
@@ -167,3 +166,8 @@
 "live.ahead" = "por delante de tu mejor marca";
 "me.live" = "En la pantalla bloqueada";
 "me.live.detail" = "Tiempo, distancia y diferencia con tu mejor marca mientras estás fuera";
+
+/* Apple Health */
+"me.health.detail" = "Guardar ahí tus sesiones y traer las carreras del Apple Watch";
+"me.health.imported" = "%d sesiones traídas de Salud";
+"source.health" = "Apple Salud";

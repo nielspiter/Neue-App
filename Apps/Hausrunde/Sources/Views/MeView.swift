@@ -14,6 +14,8 @@ struct MeView: View {
     @AppStorage(Prefs.goalKey) private var goal = 20.0
     @AppStorage(Prefs.milesKey) private var miles = false
     @AppStorage(LiveRun.defaultsKey) private var live = true
+    @AppStorage(HealthLink.defaultsKey) private var health = false
+    @State private var healthNote: String?
     @State private var showManage = false
     @State private var confirmDelete = false
     @State private var restoreNote: String?
@@ -109,7 +111,25 @@ struct MeView: View {
                     .buttonStyle(.plain)
             }
             line
-            rowContent(T("me.health"), detail: T("me.health.later"), chevron: false)
+            if HealthLink.isAvailable {
+                Toggle(isOn: $health) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(T("me.health")).font(S.text(16, weight: .medium)).foregroundStyle(S.ink)
+                        Text(healthNote ?? T("me.health.detail")).font(S.text(13)).foregroundStyle(S.sub).lineLimit(3)
+                    }
+                }
+                .tint(S.ink)
+                .padding(.horizontal, 14).padding(.vertical, 10).frame(minHeight: 52)
+                .onChange(of: health) { _, on in
+                    healthNote = nil
+                    guard on else { return }
+                    Task {
+                        guard await HealthLink.requestAccess() else { health = false; return }
+                        let added = await HealthLink.importNew(context: context)
+                        healthNote = added > 0 ? T("me.health.imported", added) : nil
+                    }
+                }
+            }
         }
         .background(S.card)
         .hrCardEdge()

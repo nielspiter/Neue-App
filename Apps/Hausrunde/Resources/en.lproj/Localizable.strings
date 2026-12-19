@@ -107,7 +107,6 @@
 "me.export" = "Back up data";
 "me.export.detail" = "All workouts as CSV; each one as GPX";
 "me.health" = "Apple Health";
-"me.health.later" = "Sync arrives in an upcoming version";
 "me.plus.active" = "Plus active";
 "me.plus.body" = "Live gap to your best on every home loop · split-by-split comparison · monthly and yearly totals";
 "me.plus.year" = "/ year";
@@ -167,3 +166,8 @@
 "live.ahead" = "ahead of your best";
 "me.live" = "On the Lock Screen";
 "me.live.detail" = "Time, distance and gap to your best while you are out";
+
+/* Apple Health */
+"me.health.detail" = "Write your sessions there and bring in runs from Apple Watch";
+"me.health.imported" = "%d sessions brought in from Health";
+"source.health" = "Apple Health";

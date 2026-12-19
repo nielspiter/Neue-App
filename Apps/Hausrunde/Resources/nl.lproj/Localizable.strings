@@ -107,7 +107,6 @@
 "me.export" = "Gegevens bewaren";
 "me.export.detail" = "Alle activiteiten als CSV; elk apart als GPX";
 "me.health" = "Apple Gezondheid";
-"me.health.later" = "Synchronisatie komt in een volgende versie";
 "me.plus.active" = "Plus actief";
 "me.plus.body" = "Live verschil op elke thuisronde · vergelijking per stuk · maand- en jaaroverzicht";
 "me.plus.year" = "/ jaar";
@@ -167,3 +166,8 @@
 "live.ahead" = "voor op je record";
 "me.live" = "Op het toegangsscherm";
 "me.live.detail" = "Tijd, afstand en verschil met je record zolang je onderweg bent";
+
+/* Apple Health */
+"me.health.detail" = "Je sessies daar opslaan en hardlooprondes van je Apple Watch overnemen";
+"me.health.imported" = "%d sessies overgenomen uit Gezondheid";
+"source.health" = "Apple Gezondheid";

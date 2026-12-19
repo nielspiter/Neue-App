@@ -44,7 +44,7 @@ enum LiveRun {
         let gap = rec.liveShowsGap ? rec.gap : nil
         let step = LiveRunStep(paused: rec.phase == .paused, autoPaused: rec.phase == .autoPaused,
                                meters: rec.distance, gap: gap, routeID: rec.target?.id)
-        let running = Activity<RunActivityAttributes>.activities
+        let running = ActivityKit.Activity<RunActivityAttributes>.activities
         guard step.needsUpdate(since: last) || running.isEmpty else { return }
         last = step
         let content = ActivityContent(state: state(rec, gap: gap), staleDate: nil)
@@ -53,14 +53,14 @@ enum LiveRun {
             for extra in running.dropFirst() { Task { await extra.end(nil, dismissalPolicy: .immediate) } }
         } else if systemAllows {
             let attributes = RunActivityAttributes(sportSymbol: rec.sport.symbol, sportTitle: rec.sport.title)
-            _ = try? Activity<RunActivityAttributes>.request(attributes: attributes, content: content, pushType: nil)
+            _ = try? ActivityKit.Activity<RunActivityAttributes>.request(attributes: attributes, content: content, pushType: nil)
         }
     }
 
     /// Beendet alle Anzeigen sofort (Einheit gespeichert oder verworfen, Schalter aus, App neu gestartet).
     static func end() {
         last = nil
-        for activity in Activity<RunActivityAttributes>.activities {
+        for activity in ActivityKit.Activity<RunActivityAttributes>.activities {
             Task { await activity.end(nil, dismissalPolicy: .immediate) }
         }
     }

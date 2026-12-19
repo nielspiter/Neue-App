@@ -107,7 +107,6 @@
 "me.export" = "Kopia danych";
 "me.export.detail" = "Wszystkie treningi jako CSV; każdy jako GPX";
 "me.health" = "Apple Zdrowie";
-"me.health.later" = "Synchronizacja w jednej z kolejnych wersji";
 "me.plus.active" = "Plus aktywny";
 "me.plus.body" = "Różnica na żywo na każdej pętli · porównanie odcinków · podsumowania miesiąca i roku";
 "me.plus.year" = "/ rok";
@@ -167,3 +166,8 @@
 "live.ahead" = "przed twoim rekordem";
 "me.live" = "Na ekranie blokady";
 "me.live.detail" = "Czas, dystans i różnica do rekordu, dopóki jesteś w trasie";
+
+/* Apple Health */
+"me.health.detail" = "Zapisuj tam treningi i przenoś biegi z Apple Watch";
+"me.health.imported" = "Przeniesiono %d treningów ze Zdrowia";
+"source.health" = "Apple Zdrowie";
