@@ -128,7 +128,7 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
   Heute-Punkt einheitlich, Kalender-Bänder je Woche, Bericht-Text wahrheitsgemäß). Prüfläufe 17–25 grün (19 einmal Build-Fehler, sofort behoben).
 - **Gestaltungsziel erreicht (Blindtest v16): hochwertig ja (knapp) / überwiegend menschlich / keine Verwechslung.** Letzte Fehler danach behoben (3f5427390), Fotos v17.
 - VORSTELLUNG.md auf Stand 19.12. Bewusst beibehalten (Hin-und-her der Blindtests): Eintragen-Knopf getönt, Verlauf-Achse ab 20.
-- TestFlight erneut versucht (Lauf 50424105044).
+- TestFlight erneut versucht (Lauf 50424105044): Archiv gebaut, Upload scheitert weiter an „Error Downloading App Information“ (Apple-Eintrag fehlt).
 
 ## Nächster Schritt
 1. TestFlight-Ergebnis prüfen. Scheitert der Upload wieder an „Error Downloading App Information“: Apple-Eintrag fehlt noch (FUER_NIELS_AM_ENDE, Abschnitt Apple-Einträge) → später erneut (testflight.yml, app=Zyklus, ref claude/zyklus-lauf).
