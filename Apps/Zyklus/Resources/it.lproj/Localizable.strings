@@ -1,5 +1,6 @@
 /* Calendula – it (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
 "tab.today" = "Oggi";
+"today.title" = "Oggi";
 "tab.calendar" = "Agenda";
 "tab.history" = "Storico";
 "tab.me" = "Io";

@@ -5,6 +5,7 @@ die Dateien Resources/<sprache>.lproj/Localizable.strings. Anrede in der App: du
 S = {
  # Menü
  "tab.today": ("Heute", "Today"),
+ "today.title": ("Heute", "Today"),
  "tab.calendar": ("Kalender", "Calendar"),
  "tab.history": ("Verlauf", "History"),
  "tab.me": ("Ich", "Me"),
