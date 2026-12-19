@@ -230,7 +230,7 @@
 "today.reason.usual" = "Based on what you told us: a %d-day cycle.";
 "today.ribbon.next" = "about %@";
 "today.entries" = "Recent entries";
-"today.entries.none" = "Nothing logged yet";
+"today.entries.none" = "Nothing logged for today yet";
 "today.entries.more" = "+%d more";
 "today.entries.more.one" = "+1 more";
 "today.entries.one" = "1 entry";
@@ -252,6 +252,10 @@
 "today.undo" = "Undo";
 "legend.measured" = "Period (logged)";
 "legend.possible" = "possibly earlier";
+"legend.forecastEarly" = "Period (predicted · possibly earlier)";
+"legend.fertileOvulation" = "Fertile days · ovulation";
+"paywall.trialNote" = "We'll remind you on trial day %d.";
+"paywall.trialNote.ask" = "With notifications on, we'll remind you on trial day %d.";
 "arc.today" = "today";
 "entry.tristate.hint" = "Leaving a row empty means “not recorded”. “None of these” or “no bleeding” means “no”.";
 "entry.more.pill" = "More: pill";

@@ -457,7 +457,7 @@ final class DesignV31LogicTests: XCTestCase {
         let inDecember: (Date) -> Bool = { CycleMath.calendar.isDate($0, equalTo: self.d(2026, 12, 1), toGranularity: .month) }
         let kinds = CalendarLegend.kinds(period: [d(2026, 11, 25)], possible: [d(2026, 12, 23)], forecast: [d(2026, 12, 24)],
                                          fertile: [], ovulation: [], entries: [], inMonth: inDecember)
-        XCTAssertEqual(kinds, [.possible, .forecast], "Blindtest v10: Periode des Vormonats steht nicht in der Legende")
+        XCTAssertEqual(kinds, [.forecastEarly], "Blindtest v10: Periode des Vormonats ohne sichtbaren Tag steht nicht in der Legende; v15: früher möglich und Vorausberechnung als ein Eintrag")
         // Zeitleiste der Tageskarte: dieselben Tage wie im Raster (Tag 29 = 23. Dez.), Beginn am Tag 30 (24. Dez.).
         guard let model = RulerModel.current(spans: p, forecast: f, showFertile: false) else { return XCTFail("kein Modell") }
         XCTAssertEqual(model.possible, 29...29)
@@ -530,9 +530,46 @@ final class DesignV31LogicTests: XCTestCase {
         let kinds = CalendarLegend.kinds(period: [d(2026, 11, 25), d(2026, 11, 29)], forecast: [d(2026, 12, 24)],
                                          fertile: [d(2026, 12, 5), d(2027, 1, 3)], ovulation: [d(2026, 12, 10)],
                                          entries: [], inMonth: inDecember)
-        XCTAssertEqual(kinds, [.forecast, .fertile, .ovulation])
+        XCTAssertEqual(kinds, [.forecast, .fertileOvulation], "Blindtest v15: fruchtbar und Eisprung als ein Eintrag")
         XCTAssertTrue(CalendarLegend.kinds(period: [], forecast: [], fertile: [d(2027, 1, 3)], ovulation: [], entries: [],
                                            inMonth: inDecember).isEmpty)
+    }
+
+    /// Blindtest v15: Die Periode vom 26. bis 30. Nov. ist im Dezember-Raster am 30. Nov. (Nachbarmonat) zu sehen, also
+    /// steht sie in der Legende; das fruchtbare Fenster ab 3. Jan. bleibt draußen.
+    func testCalendarLegendCountsLoggedPeriodOnVisibleNeighbourDays() {
+        let inDecember: (Date) -> Bool = { CycleMath.calendar.isDate($0, equalTo: self.d(2026, 12, 1), toGranularity: .month) }
+        let gridStart = d(2026, 11, 30), gridEnd = d(2027, 1, 3)
+        let period: Set<Date> = Set((26...30).map { d(2026, 11, $0) })
+        let kinds = CalendarLegend.kinds(period: period, forecast: [d(2026, 12, 25)], fertile: [d(2027, 1, 3)],
+                                         ovulation: [], entries: [d(2026, 12, 18)], inMonth: inDecember,
+                                         inGrid: { $0 >= gridStart && $0 <= gridEnd })
+        XCTAssertEqual(kinds, [.period, .forecast, .entry])
+    }
+
+    /// Blindtest v15, Regel Nachbarmonat: Eingetragenes überall sichtbar (gedimmt), Vorausberechnetes nur im Monat.
+    func testNeighbourMonthShowsLoggedButNoEstimates() {
+        XCTAssertTrue(CalendarBands.visible(.logged, inMonth: false, editing: false), "30. Nov.: Periode sichtbar")
+        XCTAssertFalse(CalendarBands.visible(.estimate, inMonth: false, editing: false), "3. Jan.: kein Blau")
+        XCTAssertTrue(CalendarBands.visible(.estimate, inMonth: true, editing: false))
+        XCTAssertTrue(CalendarBands.visible(.estimate, inMonth: false, editing: true))
+    }
+
+    /// Blindtest v15: Fruchtbar 6.–12. Dez. 2026 (So.–Sa.). Der 7. (Montag, Spalte 0) verbindet nicht zum 6. in der Zeile
+    /// darüber – das Band beginnt unter der 7 mit runder Kappe, nicht links am Rand; der 6. (Sonntag) endet rund.
+    func testBandsNeverJoinAcrossWeekRows() {
+        let fertile: Set<Date> = Set((6...12).map { d(2026, 12, $0) })
+        func column(_ day: Date) -> Int { (CycleMath.calendar.component(.weekday, from: day) + 5) % 7 }
+        let sixth = d(2026, 12, 6), seventh = d(2026, 12, 7), twelfth = d(2026, 12, 12)
+        XCTAssertEqual(column(sixth), 6)
+        XCTAssertEqual(column(seventh), 0)
+        XCTAssertFalse(CalendarBands.joinsAfter(column: column(sixth), nextMarked: fertile.contains(seventh)))
+        XCTAssertFalse(CalendarBands.joinsBefore(column: column(seventh), previousMarked: fertile.contains(sixth)))
+        XCTAssertTrue(CalendarBands.joinsAfter(column: column(seventh), nextMarked: fertile.contains(d(2026, 12, 8))))
+        XCTAssertFalse(CalendarBands.joinsAfter(column: column(twelfth), nextMarked: fertile.contains(d(2026, 12, 13))))
+        XCTAssertTrue(CalendarBands.joinsBefore(column: column(twelfth), previousMarked: fertile.contains(d(2026, 12, 11))))
+        // Erster markierter Tag mitten in der Woche: kein Anschluss nach links.
+        XCTAssertFalse(CalendarBands.joinsBefore(column: 3, previousMarked: false))
     }
 
     // MARK: Eintragen: Verwerfen nur bei echten Änderungen

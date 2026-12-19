@@ -885,6 +885,55 @@ Quelle: `entwuerfe/app-fotos-v14/blindtest.md`. Noch nicht neu fotografiert, Swi
 - **Offen, nur im Kern lösbar (wie v9–v13):** Serifen-Titel auf Begrüßung und Bezahlseite, Leerraum auf der Begrüßung,
   Ringelblume statt `rosette` auf der Bezahlseite, Rechtslinks in einer Zeile, weiche Kante über der Fußfläche.
 
+### Korrekturen nach Blindtest v15 (19.12.)
+
+Quelle: `entwuerfe/app-fotos-v15/blindtest.md`, nur die fünf objektiven Fehler. Noch nicht neu fotografiert, Swift nur in
+der CI übersetzt.
+
+- **Heute, „Letzte Einträge“ (Fehler 1).** Die erste Zeile ist jetzt wie jede andere aufgebaut: Tag oben („Heute“,
+  `tab.today`), darunter grau „Noch nichts für heute eingetragen“ (`today.entries.none`, 8 Sprachen, z. B. nl „Vandaag
+  nog niets ingevuld“). Vorher stand „Noch nichts eingetragen“ allein über den Einträgen vom 18. und 10. Dez. und las sich
+  wie ein leerer Zustand der ganzen Liste. **Gedreht gegenüber v14** („heute“ seltener): Dort fehlte dafür der Tagesbezug.
+- **Kalender: Bänder gehören zur eigenen Zeile (Fehler 2).**
+  - Bänder stehen 2 pt unter dem Ziffernkreis (38 pt), darunter 12 pt Luft plus 4 pt Zeilenabstand. Vom Band zur eigenen
+    Ziffer ≈ 14 pt, zur Ziffer der nächsten Woche ≈ 28 pt (vorher ≈ 20 zu ≈ 12 – die Linie lag näher an der falschen Zeile).
+    Zeilenhöhe 62 statt 60 pt (6 Wochen: +12 pt).
+  - Der Eintrags-Punkt (5 pt) sitzt im Ziffernkreis unter der Ziffer wie im Kalender des iPhones (am heutigen Tag hell
+    auf Tinte), nicht mehr zwischen Ziffer und Band – nur so passt das Band direkt unter die Ziffer.
+  - **Kein Band mehr über den Wochenumbruch.** Ursache des Randstücks: `joinsBefore` war am Montag wahr, sobald der Sonntag
+    davor markiert war (fruchtbar 6.–12. Dez.: 6. = Sonntag), und die weiche Ausblendung von v13 ließ die Linie am linken
+    Rand vor der 7 beginnen. Jetzt `CalendarBands.joinsBefore/After`: nie in Spalte 0 bzw. 6, jede Woche beginnt und endet
+    rund unter ihren eigenen Ziffern; Maske und `DayCell.wrapsBefore/After` entfernt. **Gedreht gegenüber v13** (dort
+    wirkte das runde Stück unter der 6 abgeschnitten): Zwei kurze runde Stücke sind eindeutig, eine Linie ab dem Rand nicht.
+    So machen es auch die Monatsansichten von Apple Kalender und Google Kalender bei mehrtägigen Terminen.
+  - **Legende kürzer:** höchstens vier Einträge. „früher möglich“ und die Vorausberechnung sind ein Eintrag (Zeichen Punkte
+    vor Streifen, „Periode (vorausberechnet · früher möglich)“, `legend.forecastEarly`), fruchtbare Tage und Eisprung
+    ebenso (Band mit Raute, „Fruchtbare Tage · Eisprung“, `legend.fertileOvulation`). Steht nur eins von beiden im Monat,
+    bleibt der einfache Eintrag. Im Dezember-Bild: Periode, Vorausberechnung, Fruchtbar · Eisprung, Eintrag (vorher 5).
+    „Eintrag“ bleibt (Blindtest v15 hat ihn selbst unter den drei nötigen genannt).
+- **Kalender: Nachbarmonat (Fehler 3). Regel:** Eingetragenes (Periode, Eintrags-Punkt) steht auch an Tagen des
+  Nachbarmonats, gedimmt wie die Ziffer (40 %); Vorausberechnetes (Periode, früher möglich, fruchtbar, Eisprung) nur im
+  gezeigten Monat (`CalendarBands.visible`). Begründung: Eine eingetragene Periode ist geschehen; ohne den 30. Nov. fehlte
+  ein Teil der Periode, die die Tageskarte mit „26. Nov.“ nennt. Ein vorausberechnetes Stück im Nachbarmonat wäre ohne
+  seine übrigen Tage unverständlich (v7: einzelnes Blau am 3. Jan.). Legende zählt Eingetragenes an allen sichtbaren Tagen
+  (`CalendarLegend.kinds(…, inGrid:)`), VoiceOver nennt am 30. Nov. „Periode (eingetragen)“. Die Bänder laufen über den
+  Monatsrand in derselben Woche weiter, wenn beide Tage eingetragen sind. Beispieldaten: Periode 26.–30. Nov.
+  (`DemoData`, unverändert).
+- **Menüleiste: Heute im Umriss-Stil (Fehler 4).** `smallcircle.filled.circle` (Ring mit Punkt, gewählt gefüllt) statt
+  `circle.fill`. Der Punkt ist der Heute-Kreis aus Kalender, Bogen und Zeitleiste, der Ring macht daraus ein Umriss-Zeichen
+  wie Kalender, Uhr und Person. Nicht `sun.max` (Ketoblick). **Gedreht gegenüber v14** (dort `circle.fill`, Risiko
+  „Platzhalter/Aufnahmeknopf“ war genannt und hat sich bestätigt).
+- **Bezahlseite: Erinnerungssatz (Fehler 5).** Der Satz ist ein Kern-Text, aber überschreibbar (`AppConfig.texts`,
+  `CoreText.overrides`). Jetzt eigene Wortlaute mit gleichem Platzhalter: „Mit Mitteilungen erinnern wir dich an Testtag
+  %d.“ (49 Zeichen mit Zahl statt 87) bzw. „Wir erinnern dich an Testtag %d per Mitteilung.“ (`paywall.trialNote.ask`,
+  `paywall.trialNote`, 8 Sprachen). Er passt in eine Zeile, die im Foto noch über der Fußfläche lag. **Offen (Kern):** Die
+  Lage der festen Fußfläche selbst; bei großer Schrift oder kleinerem iPhone kann die Zeile wieder darunter rutschen.
+- **Tests:** `testBandsNeverJoinAcrossWeekRows` (6./7. Dez. ohne Anschluss, 7.→8. mit), `testNeighbourMonthShowsLoggedButNoEstimates`,
+  `testCalendarLegendCountsLoggedPeriodOnVisibleNeighbourDays`; `testPossibleEarlyStopsBeforeExpectedDay` und
+  `testCalendarLegendOnlyListsKindsInMonth` auf die zusammengelegten Legenden-Einträge angepasst.
+- **Bewusst beibehalten:** „Eintragen“ getönt (v12/v13), Verlauf-Achse ab 20 (v14). Geschmacksthemen aus v15 (Fettsatz und
+  Serife auf Begrüßung/Bezahlseite, Rechtslinks in einer Zeile) liegen weiter im Kern.
+
 ---
 
 ## Teil C – Sprachen und offene Hürden

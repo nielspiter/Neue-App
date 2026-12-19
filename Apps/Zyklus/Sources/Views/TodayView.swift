@@ -297,7 +297,9 @@ struct TodayView: View {
             if let text = summary(todayLog) {
                 entryRow(T("tab.today"), text: text, muted: false)
             } else {
-                entryRow(T("today.entries.none"), text: "", muted: true)
+                // Blindtest v15: „Noch nichts eingetragen“ allein las sich wie ein leerer Zustand über den Einträgen
+                // darunter. Jetzt wie jede Zeile: Tag oben („Heute“), darunter grau „Noch nichts für heute eingetragen“.
+                entryRow(T("tab.today"), text: T("today.entries.none"), muted: true)
             }
             ForEach(earlier, id: \.day) { log in
                 Hairline()

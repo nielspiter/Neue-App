@@ -230,7 +230,7 @@
 "today.reason.usual" = "Gerechnet mit deiner Angabe: %d Tage Zyklus.";
 "today.ribbon.next" = "ca. %@";
 "today.entries" = "Letzte Einträge";
-"today.entries.none" = "Noch nichts eingetragen";
+"today.entries.none" = "Noch nichts für heute eingetragen";
 "today.entries.more" = "+%d weitere Angaben";
 "today.entries.more.one" = "+1 weitere Angabe";
 "today.entries.one" = "1 Angabe";
@@ -252,6 +252,10 @@
 "today.undo" = "Rückgängig";
 "legend.measured" = "Periode (eingetragen)";
 "legend.possible" = "früher möglich";
+"legend.forecastEarly" = "Periode (vorausberechnet · früher möglich)";
+"legend.fertileOvulation" = "Fruchtbare Tage · Eisprung";
+"paywall.trialNote" = "Wir erinnern dich an Testtag %d per Mitteilung.";
+"paywall.trialNote.ask" = "Mit Mitteilungen erinnern wir dich an Testtag %d.";
 "arc.today" = "heute";
 "entry.tristate.hint" = "Leer lassen heißt „nicht erfasst“. „Nichts davon“ bzw. „keine Blutung“ heißt „nein“.";
 "entry.more.pill" = "Mehr: Pille";

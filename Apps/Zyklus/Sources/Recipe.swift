@@ -84,7 +84,11 @@ enum AppRecipe {
             "paywall.calm.cancel": T("paywall.cancel"),
             "paywall.cta.trial": T("paywall.ctaTrial"),
             "paywall.calm.charge": T("paywall.charge"),
-            "plan.cheaperPerMonth": T("paywall.badge", yearlySavingFloor)
+            "plan.cheaperPerMonth": T("paywall.badge", yearlySavingFloor),
+            // Erinnerung vor Testende kurz genug für eine Zeile (Blindtest v15: der Satz brach an der festen Fußfläche
+            // mitten ab). Platzhalter %d wie im Kern (Tag der Erinnerung), der Kern setzt die Zahl ein.
+            "paywall.trialNote": T("paywall.trialNote"),
+            "paywall.trialNote.ask": T("paywall.trialNote.ask")
         ]
     )
 

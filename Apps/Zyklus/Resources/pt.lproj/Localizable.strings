@@ -230,7 +230,7 @@
 "today.reason.usual" = "Calculado com a tua indicação: ciclo de %d dias.";
 "today.ribbon.next" = "aprox. %@";
 "today.entries" = "Últimos registos";
-"today.entries.none" = "Nada registado ainda";
+"today.entries.none" = "Ainda nada registado hoje";
 "today.entries.more" = "+%d mais";
 "today.entries.more.one" = "+1 mais";
 "today.entries.one" = "1 registo";
@@ -252,6 +252,10 @@
 "today.undo" = "Anular";
 "legend.measured" = "Menstruação (registada)";
 "legend.possible" = "possivelmente antes";
+"legend.forecastEarly" = "Menstruação (prevista · possivelmente antes)";
+"legend.fertileOvulation" = "Dias férteis · ovulação";
+"paywall.trialNote" = "Avisamos-te no dia %d do teste.";
+"paywall.trialNote.ask" = "Com notificações, avisamos-te no dia %d do teste.";
 "arc.today" = "hoje";
 "entry.tristate.hint" = "Deixar vazio significa «não registado». «Nada disto» ou «sem sangramento» significa «não».";
 "entry.more.pill" = "Mais: pílula";

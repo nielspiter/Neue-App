@@ -776,7 +776,9 @@ struct CycleRibbon: View {
 /// Band, Raute, Punkt),
 /// damit sie auch ohne Farbe unterscheidbar ist.
 struct LegendItem: View {
-    enum Kind { case period, possible, forecast, fertile, ovulation, entry }
+    /// `forecastEarly`: Vorausberechnung mit „früher möglich“ davor, `fertileOvulation`: fruchtbar mit Eisprung – je ein
+    /// Eintrag mit beiden Zeichen (Blindtest v15: Legende kürzer).
+    enum Kind { case period, possible, forecast, forecastEarly, fertile, fertileOvulation, ovulation, entry }
     let kind: Kind
     let title: String
 
@@ -788,18 +790,35 @@ struct LegendItem: View {
     }
 }
 
-/// Nur das Zeichen der Legende (18 × 10 pt).
+/// Nur das Zeichen der Legende (18 × 10 pt, zusammengesetzte Zeichen 30 × 10 pt).
 struct LegendSwatch: View {
     let kind: LegendItem.Kind
 
     var body: some View {
         swatch
-            .frame(width: 18, height: 10)
+            .frame(width: kind == .forecastEarly || kind == .fertileOvulation ? 30 : 18, height: 10)
             .accessibilityHidden(true)
     }
 
     @ViewBuilder private var swatch: some View {
         switch kind {
+        case .forecastEarly:
+            // Punkte, dann Streifen – wie im Kalender: früher möglich, mündet in die vorausberechnete Periode.
+            HStack(spacing: 2) {
+                DotLine().stroke(Palette.marigold, style: DotLine.style).frame(width: 10, height: 4)
+                Stripes(color: Palette.marigold, spacing: 3, lineWidth: 1)
+                    .clipShape(Capsule())
+                    .overlay(Capsule().strokeBorder(Palette.marigold, lineWidth: 1.2))
+                    .frame(width: 18, height: 9)
+            }
+        case .fertileOvulation:
+            // Band mit Raute, wie im Kalender am Eisprung-Tag.
+            ZStack {
+                Capsule().fill(Palette.fertile).frame(height: 5)
+                Diamond().fill(Palette.ovulation)
+                    .overlay(Diamond().stroke(Palette.bg, lineWidth: 1))
+                    .frame(width: 10, height: 10)
+            }
         case .period:
             Capsule().fill(Palette.marigold).frame(height: 8)
         case .possible:

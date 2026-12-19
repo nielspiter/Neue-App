@@ -323,7 +323,7 @@
   "hist.summary.count": "%d cycles terminés",
   "me.display.note": "Estimation · ne convient pas à la contraception",
   "me.about.note": "Un journal, pas un dispositif médical · aucun diagnostic",
-  "today.entries.none": "Rien de noté pour l’instant",
+  "today.entries.none": "Rien de noté pour aujourd’hui",
   "legend.fertile.plain": "Jours fertiles",
   "legend.ovulation.plain": "Ovulation",
   "today.late.one": "1 jour plus tard que prévu",
@@ -343,7 +343,11 @@
   "today.entries.count": "%d saisies",
   "cal.add.new": "Noter · %@",
   "cal.add.edit": "Modifier · %@",
-  "cal.add.editToday": "Modifier aujourd’hui"
+  "cal.add.editToday": "Modifier aujourd’hui",
+  "legend.forecastEarly": "Règles (prévues · peut-être plus tôt)",
+  "legend.fertileOvulation": "Jours fertiles · ovulation",
+  "paywall.trialNote": "Nous te le rappelons le jour %d de l’essai.",
+  "paywall.trialNote.ask": "Avec les notifications, rappel le jour %d de l’essai."
  },
  "es": {
   "tab.today": "Hoy",
@@ -669,7 +673,7 @@
   "hist.summary.count": "%d ciclos completos",
   "me.display.note": "Estimado · no apto como anticonceptivo",
   "me.about.note": "Un diario, no un producto sanitario · sin diagnóstico",
-  "today.entries.none": "Nada registrado todavía",
+  "today.entries.none": "Nada registrado hoy todavía",
   "legend.fertile.plain": "Días fértiles",
   "legend.ovulation.plain": "Ovulación",
   "today.late.one": "1 día más tarde de lo previsto",
@@ -689,7 +693,11 @@
   "today.entries.count": "%d registros",
   "cal.add.new": "Registrar · %@",
   "cal.add.edit": "Editar · %@",
-  "cal.add.editToday": "Editar hoy"
+  "cal.add.editToday": "Editar hoy",
+  "legend.forecastEarly": "Regla (prevista · posiblemente antes)",
+  "legend.fertileOvulation": "Días fértiles · ovulación",
+  "paywall.trialNote": "Te avisamos el día %d de la prueba.",
+  "paywall.trialNote.ask": "Con notificaciones, te avisamos el día %d de la prueba."
  },
  "it": {
   "tab.today": "Oggi",
@@ -1015,7 +1023,7 @@
   "hist.summary.count": "%d cicli completi",
   "me.display.note": "Stima · non adatto alla contraccezione",
   "me.about.note": "Un diario, non un dispositivo medico · nessuna diagnosi",
-  "today.entries.none": "Ancora niente registrato",
+  "today.entries.none": "Oggi ancora niente registrato",
   "legend.fertile.plain": "Giorni fertili",
   "legend.ovulation.plain": "Ovulazione",
   "today.late.one": "1 giorno più tardi del previsto",
@@ -1035,7 +1043,11 @@
   "today.entries.count": "%d voci",
   "cal.add.new": "Registra · %@",
   "cal.add.edit": "Modifica · %@",
-  "cal.add.editToday": "Modifica oggi"
+  "cal.add.editToday": "Modifica oggi",
+  "legend.forecastEarly": "Mestruazioni (previste · forse prima)",
+  "legend.fertileOvulation": "Giorni fertili · ovulazione",
+  "paywall.trialNote": "Ti avvisiamo il giorno %d della prova.",
+  "paywall.trialNote.ask": "Con le notifiche ti avvisiamo il giorno %d della prova."
  },
  "pt": {
   "tab.today": "Hoje",
@@ -1361,7 +1373,7 @@
   "hist.summary.count": "%d ciclos completos",
   "me.display.note": "Estimativa · não serve para contraceção",
   "me.about.note": "Um diário, não um dispositivo médico · sem diagnóstico",
-  "today.entries.none": "Nada registado ainda",
+  "today.entries.none": "Ainda nada registado hoje",
   "legend.fertile.plain": "Dias férteis",
   "legend.ovulation.plain": "Ovulação",
   "today.late.one": "1 dia mais tarde do que o previsto",
@@ -1381,7 +1393,11 @@
   "today.entries.count": "%d registos",
   "cal.add.new": "Registar · %@",
   "cal.add.edit": "Editar · %@",
-  "cal.add.editToday": "Editar hoje"
+  "cal.add.editToday": "Editar hoje",
+  "legend.forecastEarly": "Menstruação (prevista · possivelmente antes)",
+  "legend.fertileOvulation": "Dias férteis · ovulação",
+  "paywall.trialNote": "Avisamos-te no dia %d do teste.",
+  "paywall.trialNote.ask": "Com notificações, avisamos-te no dia %d do teste."
  },
  "nl": {
   "tab.today": "Vandaag",
@@ -1707,7 +1723,7 @@
   "hist.summary.count": "%d afgeronde cycli",
   "me.display.note": "Geschat · niet geschikt als anticonceptie",
   "me.about.note": "Een dagboek, geen medisch hulpmiddel · geen diagnose",
-  "today.entries.none": "Nog niets ingevuld",
+  "today.entries.none": "Vandaag nog niets ingevuld",
   "legend.fertile.plain": "Vruchtbare dagen",
   "legend.ovulation.plain": "Eisprong",
   "today.late.one": "1 dag later dan verwacht",
@@ -1727,7 +1743,11 @@
   "today.entries.count": "%d invoeren",
   "cal.add.new": "Invoeren · %@",
   "cal.add.edit": "Bewerken · %@",
-  "cal.add.editToday": "Vandaag bewerken"
+  "cal.add.editToday": "Vandaag bewerken",
+  "legend.forecastEarly": "Menstruatie (voorspeld · mogelijk eerder)",
+  "legend.fertileOvulation": "Vruchtbare dagen · eisprong",
+  "paywall.trialNote": "We herinneren je op proefdag %d.",
+  "paywall.trialNote.ask": "Met meldingen herinneren we je op proefdag %d."
  },
  "pl": {
   "tab.today": "Dziś",
@@ -2053,7 +2073,7 @@
   "hist.summary.count": "Zakończone cykle: %d",
   "me.display.note": "Szacunkowo · nie nadaje się do antykoncepcji",
   "me.about.note": "Dziennik, nie wyrób medyczny · bez diagnozy",
-  "today.entries.none": "Jeszcze nic nie zapisano",
+  "today.entries.none": "Dziś jeszcze nic nie zapisano",
   "legend.fertile.plain": "Dni płodne",
   "legend.ovulation.plain": "Owulacja",
   "today.late.one": "1 dzień później niż szacowano",
@@ -2073,6 +2093,10 @@
   "today.entries.count": "Wpisy: %d",
   "cal.add.new": "Zapisz · %@",
   "cal.add.edit": "Edytuj · %@",
-  "cal.add.editToday": "Edytuj dziś"
+  "cal.add.editToday": "Edytuj dziś",
+  "legend.forecastEarly": "Okres (prognoza · możliwie wcześniej)",
+  "legend.fertileOvulation": "Dni płodne · owulacja",
+  "paywall.trialNote": "Przypomnimy ci w %d. dniu próby.",
+  "paywall.trialNote.ask": "Z powiadomieniami przypomnimy ci w %d. dniu próby."
  }
 }
