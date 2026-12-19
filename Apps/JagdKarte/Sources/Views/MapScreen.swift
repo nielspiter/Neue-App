@@ -92,7 +92,7 @@ struct MapScreen: View {
                     if showHarvests {
                         ForEach(harvests) { h in
                             Annotation(h.displayName, coordinate: h.coord.clCoordinate) {
-                                EntryDot(color: AppRecipe.signal, symbol: "xmark", foreground: AppRecipe.onSignal)
+                                EntryDot(color: AppRecipe.signal, symbol: "scope", foreground: AppRecipe.onSignal, size: 18)  // Blindtest R5: kein „x“ (wirkte wie Schließen)
                             }
                             .annotationTitles(.hidden)
                         }
@@ -100,7 +100,7 @@ struct MapScreen: View {
                     if showSightings {
                         ForEach(sightings) { s in
                             Annotation(s.species.title, coordinate: s.coord.clCoordinate) {
-                                EntryDot(color: AppRecipe.onSignal, symbol: "eye")
+                                EntryDot(color: AppRecipe.onSignal.opacity(0.7), symbol: "eye", size: 16)
                             }
                             .annotationTitles(.hidden)
                         }

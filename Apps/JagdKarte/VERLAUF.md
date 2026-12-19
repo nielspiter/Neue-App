@@ -65,3 +65,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 18.12.2026 ~03:00 · Konto 1 (Besitzer) · Blindtest Runde 5 bestanden (7/10, menschlich); Windrosen-Sektoren immer grün; Entwurfs-Frage v2 erledigt (vorab freigegeben).
 - 18.12.2026 ~03:45 · Konto 1 (Besitzer) · Prüflauf 50203302370 grün; bereit für TestFlight (wartet auf App-Eintrag bei Apple).
 - 18.12.2026 ~07:00 · Konto 1 (Besitzer) · Aufgabe 30 · Wind aus Apple Wetter (WeatherKit, Schalter Vorgabe aus, gerundeter Ort, Attribution, Hand-Eingabe hat Vorrang), Berechtigung in project.yml, Test Beaufort, Texte 8 Sprachen, Datenblatt ergänzt. Prüflauf gestartet.
+- 19.12.2026 ~01:45 · Konto 1 (Besitzer) · Restkritik Blindtest R5 · Karte: Abschuss-Marker als Fadenkreuz (18 pt) statt „x“, Sichtungen kleiner und leiser.

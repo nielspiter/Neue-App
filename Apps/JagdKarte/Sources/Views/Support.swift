@@ -166,12 +166,13 @@ struct EntryDot: View {
     let color: Color
     let symbol: String
     var foreground: Color = .white
+    var size: CGFloat = 22
 
     var body: some View {
         Image(systemName: symbol)
-            .font(.system(size: 10, weight: .bold))
+            .font(.system(size: size * 0.45, weight: .bold))
             .foregroundStyle(foreground)
-            .frame(width: 22, height: 22)
+            .frame(width: size, height: size)
             .background(color, in: Circle())
             .overlay(Circle().stroke(.white, lineWidth: 2))
     }
