@@ -71,5 +71,5 @@ Alle Farben, Schriften und Radien stehen zentral in `Sources/Views/Style.swift`;
 - **Alternativen:** Bezahlseiten-Ausführungen des Kerns (`LayoutVariants`); Einmalkauf-Variante (siehe Bezahlmodell).
 
 ## Was bewusst später kommt (mit Begründung)
-- **Apple Health** (seit 19.12. gebaut, ab Werk aus): schreibt Einheiten als Training mit Spur, übernimmt Läufe der Apple Watch mit Spur, damit auch sie Hausrunden bilden (häufigster Wunsch in Strava-Bewertungen: „Uhr-Läufe ohne Abo“). Aus statt an, weil die Freigabe ein iOS-Blatt zeigt, das beim ersten Start stören würde.
+- **Apple Health** (seit 19.12. gebaut, ab Werk aus): schreibt Einheiten als Training mit Spur, übernimmt Läufe der Apple Watch mit Spur, damit auch sie Hausrunden bilden. Aus statt an, weil die Freigabe ein iOS-Blatt zeigt, das beim ersten Start stören würde.
 - **Webansicht + iCloud-Abgleich** (Aufgabe 37): erst mit Niels' Ja (Projektregel „Nutzerdaten nur lokal“); Bauplan in `UEBERGABE.md` Teil 4.
