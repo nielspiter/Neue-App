@@ -1217,5 +1217,34 @@ statt Schleife (Kern). Neue Fotos stehen aus.
 | **Marke „Calendula“** (Klassen 9/44) | Nur Websuche, nicht rechtlich geprüft. In Klasse 3 gibt es Kosmetik-Marken, calendula.com ist belegt. | Recherche bei DPMA, EUIPO und USPTO vor der Veröffentlichung (`koordination/HUERDEN.md`). |
 | **Kern-Zeile „Beispielpreise, nur für Bildschirmfotos.“** auf der Bezahlseite | Erscheint nur in der Testfassung für Fotos, ist aber auf den Fotos sichtbar (B7). Der Kern darf von dieser App aus nicht geändert werden. | Store-Fotos der Bezahlseite ohne diese Zeile machen (Kern-Strang) oder die Bezahlseite nicht als Store-Foto verwenden. |
 | Datenschutzerklärung | Name, Anschrift und E-Mail fehlen in `docs/zyklus/privacy.html`. | Niels trägt die Angaben ein. |
-| Design-Prüfung | Die Fotos v5 sind nicht erneut blind geprüft. Der letzte Stand ist „teilweise / eher KI-Standard / nein“. | Neuer Blindtest. Offene Punkte aus B3, B4, B6 und B7 beheben (Tulpe, Kalender-Schraffur, Wortwahl). |
+| Design-Prüfung | Erledigt (19.12.): Blindtest v24 „ja / menschlich / nein“, App Store mit kleinen Korrekturen; Feinschliff danach umgesetzt. Offen nur im Kern [B]: Begrüßung fett, Grund #F2F2F7, Links der Bezahlseite untereinander. | – |
 | Medizinprodukt-Abgrenzung | Einschätzung „kein Medizinprodukt“ ohne Fachprüfung (`APP.md`). | Bleibt Annahme. Rechtsfrage liegt beim Inhaber. |
+
+## Abschluss nach Blindtest v24 (19.12.)
+
+Blindtest: `entwuerfe/app-fotos-v24/blindtest.md` (unabhängig, nur Fotos).
+
+**Ziel erreicht:**
+- Leicht, modern, hochwertig: **ja** (auf dem Niveau von Clue und Cal AI).
+- Menschlich: **menschlich**, mit Resten von Schablone (Ich-Liste, Chip-Raster).
+- Zu ähnlich: **nein** (Halbbogen mit Raute unterscheidet sich von Flo, Clue und Apple Health).
+- App Store (Gestaltung): mit kleinen Korrekturen, nichts blockiert.
+
+**Letzte Korrekturen:**
+- **Kalender, Legende (F1):** „früher möglich“ (Punktlinie) und „erwartet“ (Strichelung) stehen jetzt als zwei Einträge mit je
+  eigenem Zeichen da. Jeder Eintrag erscheint nur, wenn sein Zeichen im Monat vorkommt (`CalendarLegend.kinds` in
+  `Sources/Ruler.swift`, Test `ZyklusTests`). Die Texte gab es schon in 8 Sprachen (`legend.possible`, `cal.legend.forecast`).
+- **Eintragen (F4):** „Erst etwas auswählen.“ hing rechts unter dem Speichern-Knopf. Jetzt steht der Satz in einer eigenen,
+  zentrierten Zeile unter der Kopfzeile, innerhalb der 20 pt Rand. Das ist ruhiger, weil der Satz nicht an einem einzelnen Knopf hängt.
+- **Ich, „Wofür nutzt du Calendula?“ (F5):** Die gewählte Option hat jetzt zusätzlich einen 1,5-pt-Rand in Koralle. Damit ist die
+  Auswahl nicht nur an der Farbe erkennbar. Der Rand liegt innen und ändert die Breite nicht. Kontrast der Schrift #A8322A auf
+  #FBD9D5: 5,1:1 (dunkel #FF9A90 auf #4A2220: 6,7:1).
+
+**Bewusst nicht geändert:**
+- **„heute“ am Bogen (F2):** Die Beschriftung bleibt weg. In v22 hat sie in Französisch Probleme gemacht (Platz und Überlappung mit
+  den anderen Beschriftungen am Bogen). Die große Zahl in der Mitte („Tag 24“) erklärt den Punkt: Er steht an genau diesem Tag.
+
+**Offen im Kern (nicht von dieser App aus änderbar, [B]):**
+- Begrüßung: Nutzen-Texte fett. Gewünscht ist Fließtext regular, nur der Anfang fett.
+- Begrüßung und Bezahlseite: Grund #F2F2F7 (iOS-Gruppengrau) statt App-Grau #F4F8FB.
+- Bezahlseite: drei Links untereinander. Gewünscht ist eine Zeile „Wiederherstellen · Bedingungen · Datenschutz“.

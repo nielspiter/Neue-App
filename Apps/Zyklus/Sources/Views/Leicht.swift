@@ -376,7 +376,8 @@ enum GroupTone {
 /// erkennbar. Vorher grauer Rand ungewählt und Koralle-Rand 2 pt gewählt (Blindtest v22: „nur Fläche oder nur Rand“). Keine Symbole vor dem Wort (Blindtest v13: Stimmungen mit
 /// Wetter-Bildchen, Beschwerden ohne – uneinheitlich; Bildzeichen trägt nur die Blutungsstärke als Tropfen-Stufe).
 /// `fills`: so breit wie möglich (zwei gleich breite Felder nebeneinander als Umschalter).
-/// `singleLine`: Umschalter mit genau einer Zeile und ohne Haken (beide Felder gleich hoch, Blindtest v7 „Mein Ziel“).
+/// `singleLine`: Umschalter mit genau einer Zeile und ohne Haken (beide Felder gleich hoch, Blindtest v7 „Mein Ziel“);
+/// gewählt mit 1,5 pt Koralle-Rand statt Haken (Blindtest v24: nicht nur an der Farbe erkennbar).
 /// Passen beide nicht nebeneinander, stellt „Ich“ sie untereinander (`ViewThatFits`), ohne die Schrift zu verkleinern.
 struct ChoiceChip: View {
     let title: String
@@ -415,6 +416,11 @@ struct ChoiceChip: View {
             .frame(maxWidth: fills ? .infinity : nil)
             .frame(minWidth: 44, minHeight: 46)
             .background(isOn ? tone.tint : fill, in: Capsule())
+            // Blindtest v24 (F5, „Ich“): Der Umschalter ohne Haken war nur an der Farbe erkennbar. Gewählt jetzt zusätzlich
+            // mit 1,5 pt Rand im Ton der Gruppe (Koralle #F2655A; Rand an Weiß 3,1:1, also als Kontur ≥ 3:1 sichtbar).
+            // Der Rand liegt innen (`strokeBorder`), ändert also weder Breite noch Höhe. Schrift #A8322A auf #FBD9D5
+            // 5,1:1, dunkel #FF9A90 auf #4A2220 6,7:1.
+            .overlay(Capsule().strokeBorder(isOn && singleLine ? tone.border : Color.clear, lineWidth: 1.5))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

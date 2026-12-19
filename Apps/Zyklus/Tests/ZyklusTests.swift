@@ -564,7 +564,7 @@ final class DesignV31LogicTests: XCTestCase {
         let inDecember: (Date) -> Bool = { CycleMath.calendar.isDate($0, equalTo: self.d(2026, 12, 1), toGranularity: .month) }
         let kinds = CalendarLegend.kinds(period: [d(2026, 11, 25)], possible: [d(2026, 12, 23)], forecast: [d(2026, 12, 24)],
                                          fertile: [], ovulation: [], entries: [], inMonth: inDecember)
-        XCTAssertEqual(kinds, [.forecastEarly], "Blindtest v10: Periode des Vormonats ohne sichtbaren Tag steht nicht in der Legende; v15: früher möglich und Vorausberechnung als ein Eintrag")
+        XCTAssertEqual(kinds, [.possible, .forecast], "Blindtest v10: Periode des Vormonats ohne sichtbaren Tag steht nicht in der Legende; v24: früher möglich und erwartet als zwei Einträge")
         // Zeitleiste der Tageskarte: dieselben Tage wie im Raster (Tag 29 = 23. Dez.), Beginn am Tag 30 (24. Dez.).
         guard let model = RulerModel.current(spans: p, forecast: f, showFertile: false) else { return XCTFail("kein Modell") }
         XCTAssertEqual(model.possible, 29...29)

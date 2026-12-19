@@ -294,8 +294,8 @@ struct CalendarView: View {
     /// Legende nur mit dem, was im Raster zu sehen ist (Blindtest v7 und v10: „Periode (eingetragen)“ stand da, obwohl im
     /// Monat keine eingetragene Periode lag; die Zeitleiste der Tageskarte zählt nicht mit). Eingetragenes zählt auch an
     /// den sichtbaren Tagen des Nachbarmonats (30. Nov.), Vorausberechnetes nur im Monat – dieselbe Regel wie im Raster.
-    /// Höchstens vier Einträge (Blindtest v15): „früher möglich“ steckt im Zeichen der Vorausberechnung (Punkte vor den
-    /// Streifen), der Eisprung im Zeichen der fruchtbaren Tage (Raute auf dem Band). Ohne Markierung entfällt sie.
+    /// Blindtest v15: der Eisprung steckt im Zeichen der fruchtbaren Tage (Raute auf dem Band). Seit Blindtest v24 sind
+    /// „früher möglich“ (Punktlinie) und „erwartet“ (Strichelung) zwei Einträge. Ohne Markierung entfällt sie.
     /// Blindtest v19 (vier Zeilen waren schwer): knappe Wörter neben den Zeichen („Periode“, „erwartet“, „fruchtbar ·
     /// Eisprung“, „Eintrag“ nur mit Eintrag im Raster); der Hinweis „Geschätzt · nicht zur Verhütung“ steht seit
     /// Blindtest v21 immer in eigener Zeile darunter. Seit Blindtest v22 stehen die Einträge fest in zwei Spalten

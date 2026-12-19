@@ -322,8 +322,10 @@ struct ForecastText {
 /// Die Zeitleiste der Tageskarte zählt nicht mit (Blindtest v10: „Periode (eingetragen)“ stand in der Legende, war im
 /// Monat aber nirgends zu sehen). Eingetragenes (Periode, Eintrag) zählt an allen sichtbaren Tagen (`inGrid`, auch der
 /// 30. Nov. im Dezember), Vorausberechnetes nur im Monat (`inMonth`), wie im Raster (`CalendarBands.visible`).
-/// Blindtest v15 (fünf Einträge waren zu viel): „früher möglich“ und Vorausberechnung sind ein Eintrag (`forecastEarly`),
-/// fruchtbare Tage und Eisprung ebenso (`fertileOvulation`).
+/// Blindtest v15 (fünf Einträge waren zu viel): fruchtbare Tage und Eisprung sind ein Eintrag (`fertileOvulation`).
+/// Blindtest v24 (F1): „früher möglich“ (Punktlinie) und „erwartet“ (Strichelung) wieder als zwei getrennte Einträge mit
+/// je eigenem Zeichen – ein Eintrag für zwei Zeichen ließ offen, was die Punkte bedeuten. Jeder nur, wenn sein Zeichen
+/// im Monat vorkommt.
 enum CalendarLegend {
     static func kinds(period: Set<Date>, possible: Set<Date> = [], forecast: Set<Date>, fertile: Set<Date>,
                       ovulation: Set<Date>, entries: Set<Date>,
@@ -332,12 +334,8 @@ enum CalendarLegend {
         func visible(_ days: Set<Date>) -> Bool { days.contains(where: { inGrid?($0) ?? inMonth($0) }) }
         var result: [LegendItem.Kind] = []
         if visible(period) { result.append(.period) }
-        switch (occurs(possible), occurs(forecast)) {
-        case (true, true): result.append(.forecastEarly)
-        case (false, true): result.append(.forecast)
-        case (true, false): result.append(.possible)
-        case (false, false): break
-        }
+        if occurs(possible) { result.append(.possible) }
+        if occurs(forecast) { result.append(.forecast) }
         // Eisprung liegt immer in den fruchtbaren Tagen; die Raute erklärt sich nur zusammen mit dem Band.
         switch (occurs(fertile), occurs(ovulation)) {
         case (true, true): result.append(.fertileOvulation)

@@ -68,8 +68,8 @@ struct EntryDraft: Equatable {
 /// Kinderwunsch mit Temperatur und LH-Test in einer eigenen hellen Karte. Eigene Kopfleiste
 /// statt der System-Leiste (Blindtest v10: dort war „Speichern“ hellgrau und rechts enger am Rand als „Abbrechen“ links):
 /// „Abbrechen“ links und „Speichern“ rechts als gleich große Pillen mit 20 pt Rand wie der Inhalt; ohne Angaben
-/// „Speichern“ in Nebentext-Grau auf Weiß (4,8:1) mit der Zeile „Erst etwas auswählen.“ darunter (Blindtest v11: grau ohne
-/// Grund). „Abbrechen“ fragt bei Änderungen, ob sie verworfen werden sollen.
+/// „Speichern“ in Nebentext-Grau auf Weiß (4,8:1) mit der Zeile „Erst etwas auswählen.“ zentriert unter der Kopfzeile
+/// (Blindtest v11: grau ohne Grund; v24: zentriert statt rechts unter dem Knopf). „Abbrechen“ fragt bei Änderungen, ob sie verworfen werden sollen.
 /// Nichts gewählt heißt „nicht erfasst“, „keine“/„nichts davon“ heißt bewusst nein (Hinweis nur für VoiceOver).
 struct EntryView: View {
     @Environment(\.modelContext) private var context
@@ -151,15 +151,19 @@ struct EntryView: View {
     // MARK: Kopfleiste
 
     /// „Abbrechen“ links, „Speichern“ rechts: gleich hohe Pillen, gleicher Rand links und rechts (20 pt wie der Inhalt).
+    /// Blindtest v24 (F4): „Erst etwas auswählen.“ hing klein rechts unter dem Knopf und wirkte wie aus der Kopfzeile
+    /// gerutscht. Jetzt eine eigene, zentrierte Zeile über die ganze Breite der Kopfzeile (innerhalb der 20 pt Rand) –
+    /// ruhiger als rechtsbündig, weil sie nicht an einem einzelnen Knopf hängt.
     private var topBar: some View {
-        VStack(alignment: .trailing, spacing: 2) {
+        VStack(alignment: .center, spacing: 6) {
             topButtons
             if draft.count == 0 {
                 Text(T("entry.save.empty"))
                     .font(Typo.note)
                     .foregroundStyle(Palette.mute)
-                    .multilineTextAlignment(.trailing)
+                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .center)
                     .accessibilityHidden(true)
             }
         }
