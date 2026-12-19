@@ -155,7 +155,16 @@ enum SymptomGroup: String, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
     var title: String { T("group.\(rawValue)") }
     /// Kinderwunsch-Gruppe nur im Ziel Kinderwunsch oben, sonst am Ende.
-    var symptoms: [Symptom] { Symptom.allCases.filter { $0.group == self } }
+    /// Reihenfolge im Eintragen-Blatt. Körper & Schmerzen: häufigste Beschwerden rund um die Periode zuerst (Blindtest
+    /// v14: gleichförmige Liste ohne Gewichtung). Eine Häufigkeitslogik aus den eigenen Einträgen gibt es nicht; die
+    /// Reihenfolge ist fest, damit Felder nicht unter dem Finger wandern.
+    var symptoms: [Symptom] {
+        let members = Symptom.allCases.filter { $0.group == self }
+        guard self == .body else { return members }
+        return Self.bodyCommonFirst.filter { members.contains($0) } + members.filter { !Self.bodyCommonFirst.contains($0) }
+    }
+    /// Krämpfe, Blähbauch, Brust empfindlich, Kopfschmerzen, Rückenschmerzen, Heißhunger, Pickel, Übelkeit.
+    static let bodyCommonFirst: [Symptom] = [.cramps, .bloating, .tenderBreasts, .headache, .backPain, .cravings, .acne, .nausea]
     /// Nur ein Merkmal je Gruppe (z. B. eine Art Ausfluss, ein LH-Ergebnis).
     var isExclusive: Bool { self == .discharge }
     /// Eigenes „nein“-Merkmal der Gruppe (Ausfluss: „kein Ausfluss“); sonst gibt es den Knopf „nichts davon“.

@@ -15,7 +15,7 @@
 "q.welcome.sub" = "Il tuo ciclo, solo con te: registra mestruazioni, sintomi e umore in pochi secondi.";
 "q.welcome.b1" = "Nessun account, nessun cloud, nessuna pubblicità: il tuo storico resta su questo iPhone.";
 "q.welcome.b2" = "Previsione del prossimo ciclo e dei giorni fertili, sempre come stima.";
-"q.welcome.b3" = "Un report in PDF per la tua ginecologa, quando vuoi.";
+"q.welcome.b3" = "Un report in PDF per la tua ginecologa: ultimi 3 cicli gratis, tutti i cicli con Premium.";
 "q.welcome.b4" = "Non adatto alla contraccezione, nessuna diagnosi.";
 "q.goal.title" = "Per cosa vuoi usare Calendula?";
 "q.goal.sub" = "Puoi cambiarlo quando vuoi in «Io».";
@@ -181,7 +181,7 @@
 "csv.temp" = "Temperatura °C";
 "csv.note" = "Nota";
 "me.goal" = "Per cosa usi Calendula?";
-"me.lengths" = "Durate";
+"me.lengths" = "I tuoi valori";
 "me.showFertile" = "Mostra giorni fertili";
 "me.reminders" = "Promemoria";
 "me.reminders.footer" = "I promemoria funzionano solo su questo iPhone.";
@@ -230,8 +230,9 @@
 "today.reason.usual" = "Calcolato con il tuo dato: ciclo di %d giorni.";
 "today.ribbon.next" = "circa %@";
 "today.entries" = "Ultime registrazioni";
-"today.entries.none" = "Oggi · ancora niente registrato";
+"today.entries.none" = "Ancora niente registrato";
 "today.entries.more" = "+%d altre";
+"today.entries.more.one" = "+1 altra";
 "today.entries.one" = "1 voce";
 "today.entries.count" = "%d voci";
 "cal.add.new" = "Registra · %@";
@@ -250,7 +251,7 @@
 "today.start.done" = "Mestruazioni registrate da oggi.";
 "today.undo" = "Annulla";
 "legend.measured" = "Mestruazioni (registrate)";
-"legend.possible" = "inizio possibile";
+"legend.possible" = "forse prima";
 "arc.today" = "oggi";
 "entry.tristate.hint" = "Lasciare vuoto significa «non registrato». «Niente di questo» o «nessun flusso» significa «no».";
 "entry.more.pill" = "Altro: pillola";
@@ -297,7 +298,7 @@
 "me.about" = "Informazioni";
 "me.privacy.short" = "Nessun account, nessun cloud: le tue registrazioni sono su questo iPhone e nel backup del tuo dispositivo.";
 "today.next" = "Mestruazioni %1$@ · %2$@";
-"today.window" = "Intervallo %@";
+"today.window" = "Inizio %@";
 "today.inAbout" = "tra %d giorni";
 "today.rel.today" = "oggi";
 "today.rel.tomorrow" = "domani";

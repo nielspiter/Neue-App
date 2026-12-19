@@ -286,7 +286,7 @@ struct TodayView: View {
 
     /// Nur Anzeige (eintragen über `addButton`). Intimes steht nicht offen auf der Startseite (Blindtest v10: „Ausfluss: wie
     /// Eiweiß · viel Lust“ sah jede, der man das Handy zeigt): offen nur Blutung, Stimmung und Körper, der Rest als Zahl
-    /// („+2 weitere“), Einzelheiten im Kalender.
+    /// („+2 weitere Angaben“), Einzelheiten im Kalender.
     private var entriesBlock: some View {
         let todayLog = logs.first { $0.day == today }
         let earlier = Array(logs.filter { $0.day < today && !$0.isEmpty }.suffix(2).reversed())

@@ -15,7 +15,7 @@
 "q.welcome.sub" = "Jouw cyclus, alleen bij jou: houd je menstruatie, klachten en stemming in seconden bij.";
 "q.welcome.b1" = "Geen account, geen cloud, geen reclame: je overzicht blijft op deze iPhone.";
 "q.welcome.b2" = "Voorspelling van je volgende menstruatie en vruchtbare dagen, altijd als schatting.";
-"q.welcome.b3" = "Een rapport als PDF voor je gynaecoloog, wanneer je wilt.";
+"q.welcome.b3" = "Een rapport als PDF voor je gynaecoloog: laatste 3 cycli gratis, alle cycli met Premium.";
 "q.welcome.b4" = "Niet geschikt als anticonceptie, geen diagnose.";
 "q.goal.title" = "Waarvoor wil je Calendula gebruiken?";
 "q.goal.sub" = "Je kunt dit altijd wijzigen onder ‘Ik’.";
@@ -181,7 +181,7 @@
 "csv.temp" = "Temperatuur °C";
 "csv.note" = "Notitie";
 "me.goal" = "Waarvoor gebruik je Calendula?";
-"me.lengths" = "Lengtes";
+"me.lengths" = "Jouw waarden";
 "me.showFertile" = "Vruchtbare dagen tonen";
 "me.reminders" = "Herinneringen";
 "me.reminders.footer" = "Herinneringen werken alleen op deze iPhone.";
@@ -230,8 +230,9 @@
 "today.reason.usual" = "Berekend met jouw opgave: cyclus van %d dagen.";
 "today.ribbon.next" = "ca. %@";
 "today.entries" = "Laatste invoer";
-"today.entries.none" = "Vandaag · nog niets ingevuld";
+"today.entries.none" = "Nog niets ingevuld";
 "today.entries.more" = "+%d meer";
+"today.entries.more.one" = "+1 meer";
 "today.entries.one" = "1 invoer";
 "today.entries.count" = "%d invoeren";
 "cal.add.new" = "Invoeren · %@";
@@ -250,7 +251,7 @@
 "today.start.done" = "Menstruatie vanaf vandaag ingevoerd.";
 "today.undo" = "Ongedaan maken";
 "legend.measured" = "Menstruatie (ingevoerd)";
-"legend.possible" = "mogelijk begin";
+"legend.possible" = "mogelijk eerder";
 "arc.today" = "vandaag";
 "entry.tristate.hint" = "Leeg laten betekent ‘niet ingevuld’. ‘Niets hiervan’ of ‘geen bloeding’ betekent ‘nee’.";
 "entry.more.pill" = "Meer: pil";
@@ -297,7 +298,7 @@
 "me.about" = "Over";
 "me.privacy.short" = "Geen account, geen cloud: je invoer staat op deze iPhone en in je eigen apparaat-back-up.";
 "today.next" = "Menstruatie %1$@ · %2$@";
-"today.window" = "Marge %@";
+"today.window" = "Begin %@";
 "today.inAbout" = "over %d dagen";
 "today.rel.today" = "vandaag";
 "today.rel.tomorrow" = "morgen";

@@ -349,14 +349,15 @@ struct EntrySummary: Equatable, Sendable {
         return EntrySummary(shown: shown, hidden: hidden)
     }
 
-    /// „mittel · gereizt · +2 weitere“; nur Verborgenes: „1 Angabe“ bzw. „3 Angaben“.
+    /// „mittel · gereizt · +2 weitere Angaben“; nur Verborgenes: „1 Angabe“ bzw. „3 Angaben“.
     var text: String {
         guard !shown.isEmpty else {
             if hidden == 0 { return "" }
             return hidden == 1 ? T("today.entries.one") : T("today.entries.count", hidden)
         }
         var parts = shown
-        if hidden > 0 { parts.append(T("today.entries.more", hidden)) }
+        // Einzahl eigens (Blindtest v14: „+1 weitere“ las sich falsch): „+1 weitere Angabe“, „+2 weitere Angaben“.
+        if hidden == 1 { parts.append(T("today.entries.more.one")) } else if hidden > 1 { parts.append(T("today.entries.more", hidden)) }
         return parts.joined(separator: " · ")
     }
 }

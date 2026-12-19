@@ -221,7 +221,11 @@ struct EntryView: View {
 
     /// Frage als Überschrift mit Gruppen-Symbol, darunter die Auswahlfelder. Alle Symbole in einem Stil (Blindtest v9):
     /// Umriss, gleiche Strichstärke und Größe (`LineIcon`), alle in Tinte; Farbe tragen nur die gewählten Felder.
-    private func section<Content: View>(_ title: String, systemImage: String? = nil,
+    /// `count` > 0: kleine Zahl der gewählten Angaben hinter der Überschrift, getönt wie die gewählten Felder (Blindtest
+    /// v14: gleichförmige Liste ohne Gewichtung; so sieht man beim Scrollen, wo schon etwas gewählt ist). Für VoiceOver
+    /// verborgen, die Gruppe nennt ihre Antwort schon als Wert.
+    private func section<Content: View>(_ title: String, systemImage: String? = nil, count: Int = 0,
+                                        tone: GroupTone = .marigold,
                                         @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
@@ -231,6 +235,16 @@ struct EntryView: View {
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
+                if count > 0 {
+                    Text(verbatim: "\(count)")
+                        .font(Typo.kicker)
+                        .monospacedDigit()
+                        .foregroundStyle(tone.text)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(tone.tint, in: Capsule())
+                        .accessibilityHidden(true)
+                }
             }
             content()
         }
@@ -341,7 +355,8 @@ struct EntryView: View {
     }
 
     private func groupRow(_ g: SymptomGroup) -> some View {
-        section(g.title, systemImage: symbol(g)) {
+        let chosen = draft.symptoms.filter { $0.group == g && $0 != g.noneSymptom }.count
+        return section(g.title, systemImage: symbol(g), count: chosen, tone: tone(g)) {
             if g == .fertility {
                 Text(T("entry.lh.note"))
                     .font(Typo.note)

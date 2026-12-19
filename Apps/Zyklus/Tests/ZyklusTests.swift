@@ -122,6 +122,14 @@ final class SymptomTests: XCTestCase {
     func testEveryGroupHasSymptoms() {
         for g in SymptomGroup.allCases { XCTAssertFalse(g.symptoms.isEmpty, g.rawValue) }
     }
+
+    /// Blindtest v14: Körper & Schmerzen mit den häufigsten Beschwerden zuerst, ohne ein Merkmal zu verlieren.
+    func testBodySymptomsCommonFirstAndComplete() {
+        let body = SymptomGroup.body.symptoms
+        XCTAssertEqual(Array(body.prefix(2)), [.cramps, .bloating])
+        XCTAssertEqual(Set(body), Set(Symptom.allCases.filter { $0.group == .body }))
+        XCTAssertEqual(body.count, Set(body).count)
+    }
 }
 
 final class LeitbildLogicTests: XCTestCase {

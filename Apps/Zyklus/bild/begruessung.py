@@ -12,7 +12,9 @@ Blindtest v11 (19.12.): Heute ist wie in der App ein Punkt mit Ring in Tinte auf
 Strichs.
 
 Blindtest v13 (19.12.): Das rechte Ende ist nur noch rund und hohl (= nächste Periode). Die Punkt-Spur für die Spanne
-daneben ist weg: ohne Beschriftung war das Zeichen rätselhaft; die App nennt die Spanne nur als Text."""
+daneben ist weg: ohne Beschriftung war das Zeichen rätselhaft; die App nennt die Spanne nur als Text.
+
+Blindtest v14 (19.12.): Heute ist ein gefüllter Kreis in Tinte wie im Kalender (vorher Punkt mit Ring)."""
 import math, os, json, sys
 from PIL import Image, ImageDraw
 
@@ -69,12 +71,10 @@ def draw(bg, track, today, period, fertile, ovul, petal, core):
     t_ov = (OVULATION - 0.5) / DAYS
     diamond(t_ov, lw * 0.62 + lw * 0.16, bg)
     diamond(t_ov, lw * 0.62, ovul)
-    # Heute als Punkt mit Ring bei Tag/Länge wie in der App (Hof 24, Ring 17 mit 2,5 Strich, Punkt 8 bei Bogen 14).
+    # Heute als gefüllter Kreis bei Tag/Länge wie in der App (Hof 24, Kreis 16 bei Bogen 14).
     a = ang(TODAY / DAYS)
     disc(a, 12 * k, bg)
-    disc(a, (17 + 2.5) / 2 * k, today)
-    disc(a, (17 - 2.5) / 2 * k, bg)
-    disc(a, 4 * k, today)
+    disc(a, 8 * k, today)
     # Ringelblume in der Mitte des Bogens (dort steht auf „Heute“ die Zahl): Markenzeichen statt leerem Kreis.
     flower(d, cx, cy - r * 0.40, r * 0.36, petal=hexrgb(petal), core=hexrgb(core))
     return im.resize((W, H), Image.LANCZOS)

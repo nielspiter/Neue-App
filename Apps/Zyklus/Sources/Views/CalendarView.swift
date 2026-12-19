@@ -389,7 +389,8 @@ struct CalendarView: View {
         .buttonStyle(PillButtonStyle(kind: .tinted))
     }
 
-    /// Zykluslineal des Zyklus, in dem der gewählte Tag liegt (Markenzeichen wie auf „Heute“): Strich = gewählter Tag.
+    /// Zykluslineal des Zyklus, in dem der gewählte Tag liegt (Markenzeichen wie auf „Heute“): Kreis = gewählter Tag,
+    /// gefüllt in Tinte, wenn es heute ist, sonst getönt mit orangem Rand wie im Raster.
     @ViewBuilder private func dayRuler(_ d: Date) -> some View {
         let s = settings
         let spans = Diary.periodSpans(logs)
@@ -404,7 +405,7 @@ struct CalendarView: View {
                         nextPeriod: showsForecast ? model.next : nil, possible: showsForecast ? model.possible : nil,
                         startLabel: model.start.dayMonth,
                         ovulationLabel: nil, endLabel: endLabel,
-                        todayLabel: markerLabel)
+                        todayLabel: markerLabel, markerIsToday: d == today)
                 .accessibilityRepresentation {
                     Text(model.isCompleted ? T("ruler.a11y.completed", model.marker ?? 1, model.days)
                                            : T("ruler.a11y.current", model.marker ?? 1, model.days))

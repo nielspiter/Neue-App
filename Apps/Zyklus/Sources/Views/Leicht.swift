@@ -636,7 +636,7 @@ struct CalendulaMark: View {
 
 /// Ein Zyklus als feines Band (Kalender: Zyklus des gewählten Tages). Formen statt nur Farben: gefüllter Balken =
 /// Periode (eingetragen), gestreifter Balken mit Rand = erwartet, himmelblaue Linie = fruchtbar (geschätzt), Raute =
-/// Eisprung (geschätzt, dunkles Himmelblau), senkrechter Strich = heute. Alle Tage 1-basiert. Beschriftungen überlappen nie (wer keinen Platz
+/// Eisprung (geschätzt, dunkles Himmelblau), gefüllter Kreis in Tinte = heute (wie im Kalender und auf dem Bogen). Alle Tage 1-basiert. Beschriftungen überlappen nie (wer keinen Platz
 /// hat, entfällt).
 struct CycleRibbon: View {
     let days: Int
@@ -654,10 +654,13 @@ struct CycleRibbon: View {
     /// Beschriftung am Ende: mit `nextPeriod` am Anfang des gestreiften Balkens („ca. 24. Dez.“, Blindtest v10: stand
     /// vorher rechtsbündig unter dem Balken-Ende), sonst rechts am Ende (letzter Tag eines abgeschlossenen Zyklus).
     let endLabel: String?
-    /// Wort über dem Heute-Strich („heute“).
+    /// Wort über dem Heute-Kreis („heute“).
     let todayLabel: String
-    /// Datum unter dem Heute-Strich.
+    /// Datum unter dem Heute-Kreis.
     var todayDateLabel: String? = nil
+    /// false: Die Marke zeigt einen anderen gewählten Tag (Kalender) und sieht aus wie der gewählte Tag im Raster
+    /// (getönter Kreis mit orangem Rand), nicht wie heute.
+    var markerIsToday: Bool = true
     @ScaledMetric(relativeTo: .footnote) private var labelLine: CGFloat = 18
 
     var body: some View {
@@ -672,7 +675,7 @@ struct CycleRibbon: View {
         let n = max(days, 1)
         let width = size.width
         let unit = width / CGFloat(n)
-        // Wort über dem Heute-Strich vorab messen: der Strich beginnt erst 6 pt unter dem Wort (Blindtest v4, Kalender).
+        // Wort über dem Heute-Kreis vorab messen: das Band liegt 18 pt unter dem Wort (Blindtest v4, Kalender).
         let todayText = context.resolve(Text(todayLabel).font(Typo.kicker).foregroundColor(Palette.ink))
         let todaySize = todayLabel.isEmpty ? CGSize.zero : todayText.measure(in: CGSize(width: size.width, height: labelLine * 2))
         let top = max(labelLine, todaySize.height) + 6
@@ -721,15 +724,20 @@ struct CycleRibbon: View {
             context.stroke(diamond, with: .color(Palette.surface), lineWidth: 1.5)
         }
 
-        // Heute: senkrechter Strich mit Wort darüber.
+        // Heute: gefüllter Kreis in Tinte auf dem Band mit Hof in Kartenfarbe, Wort darüber (Blindtest v14: ein Zeichen
+        // für heute wie im Kalender und auf dem Bogen; vorher ein senkrechter Strich).
         var todayX: CGFloat?
         if let today, today >= 1 {
             let x = center(min(today, n))
             todayX = x
-            var line = Path()
-            line.move(to: CGPoint(x: x, y: top))
-            line.addLine(to: CGPoint(x: x, y: barY + 12))
-            context.stroke(line, with: .color(Palette.ink), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            context.fill(Path(ellipseIn: CGRect(x: x - 9, y: barY - 9, width: 18, height: 18)), with: .color(Palette.surface))
+            let dot = Path(ellipseIn: CGRect(x: x - 6, y: barY - 6, width: 12, height: 12))
+            if markerIsToday {
+                context.fill(dot, with: .color(Palette.ink))
+            } else {
+                context.fill(dot, with: .color(Palette.marigoldTint))
+                context.stroke(dot, with: .color(Palette.marigold), lineWidth: 1.5)
+            }
             if !todayLabel.isEmpty {
                 let lx = min(max(x - todaySize.width / 2, 0), max(0, width - todaySize.width))
                 context.draw(todayText, at: CGPoint(x: lx, y: 0), anchor: .topLeading)
@@ -820,10 +828,10 @@ struct LegendSwatch: View {
 /// unten) bis zum Ende des Zyklus (rechts unten, Blindtest v7; mit `endCap` rundes hohles Ende = nächste Periode), kein
 /// voller Ring. Ohne `endCap` kann `nextPeriod` als hohles Stück auf dem Bogen liegen. Periode (eingetragen) Orange,
 /// fruchtbare Tage Himmelblau, Eisprung als blaue Raute (wie im Kalender und im Begrüßungsbild), erwartete Periode als
-/// hohles Stück mit orangem Rand (dieselben Tage wie im Kalender). Heute ist ein Punkt mit Ring in Tinte auf einem Hof in
-/// Kartenfarbe, das Wort „heute“ außen mit Luft daneben (Blindtest v11: der Strich quer über den Bogen wirkte wie ein
-/// Fremdstrich; v9: ein unbeschrifteter Punkt war im Dunkeln weiß wie der Eisprung). Drei Zeichen, drei Formen: Punkt mit
-/// Ring = heute, Raute = Eisprung, hohler oranger Ring = nächste Periode. Die Spanne des Beginns (z. B. 23.–25.) steht
+/// hohles Stück mit orangem Rand (dieselben Tage wie im Kalender). Heute ist ein gefüllter Kreis in Tinte auf einem Hof
+/// in Kartenfarbe wie der Heute-Kreis im Kalender (Blindtest v14: vorher Punkt mit Ring, zwei Zeichen für heute), das
+/// Wort „heute“ außen mit Luft daneben (Blindtest v11: der Strich quer über den Bogen wirkte wie ein Fremdstrich). Drei
+/// Zeichen, drei Formen: gefüllter Kreis = heute, Raute = Eisprung, hohler oranger Ring = nächste Periode. Die Spanne des Beginns (z. B. 23.–25.) steht
 /// nur als Text unter dem Bogen (Blindtest v13: Ring plus drei Pünktchen daneben war rätselhaft).
 /// Beschriftet direkt an der Grafik statt mit Legende; in der Mitte
 /// „Tag 24 · von ca. 29“. Beschriftungen überlappen nie (wer keinen Platz hat, entfällt). Alle Tage 1-basiert.
@@ -838,7 +846,7 @@ struct CycleArc: View {
     var fertileLabel: String? = nil
     var ovulationLabel: String? = nil
     var nextLabel: String? = nil
-    /// Wort am Heute-Strich („heute“).
+    /// Wort am Heute-Kreis („heute“).
     var todayLabel: String? = nil
     var centerTop: String? = nil
     var centerNumber: String? = nil
@@ -958,9 +966,10 @@ struct CycleArc: View {
             context.fill(Path(ellipseIn: CGRect(x: p.x - d / 2 + 2.5, y: p.y - d / 2 + 2.5, width: d - 5, height: d - 5)),
                          with: .color(Palette.surface))
         }
-        // Heute: Punkt mit Ring in Tinte genau bei Tag/Länge (Tag 24 von 29 = 24/29 des Bogens), auf einem Hof in
-        // Kartenfarbe, damit er sich von Bogen, Raute und Punkten abhebt (Blindtest v11: vorher ein Strich quer über den
-        // Bogen). Durchmesser 24 pt (Hof), Ring 17 pt, Punkt 8 pt; dunkel ist Tinte fast weiß, der Hof fast schwarz.
+        // Heute: gefüllter Kreis in Tinte genau bei Tag/Länge (Tag 24 von 29 = 24/29 des Bogens), auf einem Hof in
+        // Kartenfarbe, damit er sich von Bogen, Raute und Punkten abhebt. Dieselbe Form wie der Heute-Kreis im Kalender
+        // und der Reiter „Heute“ (Blindtest v14: vorher Punkt mit Ring). Hof 24 pt, Kreis 16 pt (größer als die Bogenbreite
+        // 14 pt, damit er nicht wie ein Stück Bogen wirkt); dunkel ist Tinte fast weiß, der Hof fast schwarz.
         var todayT: CGFloat?
         if let today, today >= 1 {
             let t = CGFloat(min(today, n)) / CGFloat(n)
@@ -968,8 +977,7 @@ struct CycleArc: View {
             let p = point(t, r)
             func circle(_ d: CGFloat) -> Path { Path(ellipseIn: CGRect(x: p.x - d / 2, y: p.y - d / 2, width: d, height: d)) }
             context.fill(circle(24), with: .color(Palette.surface))
-            context.stroke(circle(17), with: .color(Palette.ink), lineWidth: 2.5)
-            context.fill(circle(8), with: .color(Palette.ink))
+            context.fill(circle(16), with: .color(Palette.ink))
         }
 
         // Beschriftungen: Mitteltext freihalten, dann Periode und nächste Periode unter den Enden, fruchtbar außen,

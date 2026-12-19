@@ -15,7 +15,7 @@
 "q.welcome.sub" = "Your cycle, only with you: log your period, symptoms and mood in seconds.";
 "q.welcome.b1" = "No account, no cloud, no ads: your history stays on this iPhone.";
 "q.welcome.b2" = "Forecast of your next period and fertile days, always as an estimate.";
-"q.welcome.b3" = "A report for your gynaecologist as a PDF, whenever you want.";
+"q.welcome.b3" = "A PDF report for your gynaecologist: last 3 cycles free, all cycles with Premium.";
 "q.welcome.b4" = "Not suitable for contraception, no diagnosis.";
 "q.goal.title" = "What would you like to use Calendula for?";
 "q.goal.sub" = "You can change this any time under “Me”.";
@@ -181,7 +181,7 @@
 "csv.temp" = "Temperature °C";
 "csv.note" = "Note";
 "me.goal" = "What do you use Calendula for?";
-"me.lengths" = "Lengths";
+"me.lengths" = "Your values";
 "me.showFertile" = "Show fertile days";
 "me.reminders" = "Reminders";
 "me.reminders.footer" = "Reminders run only on this iPhone.";
@@ -230,8 +230,9 @@
 "today.reason.usual" = "Based on what you told us: a %d-day cycle.";
 "today.ribbon.next" = "about %@";
 "today.entries" = "Recent entries";
-"today.entries.none" = "Today · nothing logged yet";
+"today.entries.none" = "Nothing logged yet";
 "today.entries.more" = "+%d more";
+"today.entries.more.one" = "+1 more";
 "today.entries.one" = "1 entry";
 "today.entries.count" = "%d entries";
 "cal.add.new" = "Log · %@";
@@ -250,7 +251,7 @@
 "today.start.done" = "Period logged from today.";
 "today.undo" = "Undo";
 "legend.measured" = "Period (logged)";
-"legend.possible" = "possible start";
+"legend.possible" = "possibly earlier";
 "arc.today" = "today";
 "entry.tristate.hint" = "Leaving a row empty means “not recorded”. “None of these” or “no bleeding” means “no”.";
 "entry.more.pill" = "More: pill";
@@ -297,7 +298,7 @@
 "me.about" = "About";
 "me.privacy.short" = "No account, no cloud: your entries are on this iPhone and in your own device backup.";
 "today.next" = "Period %1$@ · %2$@";
-"today.window" = "Range %@";
+"today.window" = "Starts %@";
 "today.inAbout" = "in %d days";
 "today.rel.today" = "today";
 "today.rel.tomorrow" = "tomorrow";

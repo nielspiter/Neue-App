@@ -15,7 +15,7 @@
 "q.welcome.sub" = "O teu ciclo, só contigo: regista a menstruação, os sintomas e o humor em segundos.";
 "q.welcome.b1" = "Sem conta, sem nuvem, sem anúncios: o teu histórico fica neste iPhone.";
 "q.welcome.b2" = "Previsão da próxima menstruação e dos dias férteis, sempre como estimativa.";
-"q.welcome.b3" = "Um relatório em PDF para a tua ginecologista, quando quiseres.";
+"q.welcome.b3" = "Um relatório em PDF para a tua ginecologista: últimos 3 ciclos grátis, todos os ciclos com Premium.";
 "q.welcome.b4" = "Não adequado para contraceção, sem diagnóstico.";
 "q.goal.title" = "Para que queres usar a Calendula?";
 "q.goal.sub" = "Podes mudar isto a qualquer momento em «Eu».";
@@ -181,7 +181,7 @@
 "csv.temp" = "Temperatura °C";
 "csv.note" = "Nota";
 "me.goal" = "Para que usas a Calendula?";
-"me.lengths" = "Durações";
+"me.lengths" = "Os teus valores";
 "me.showFertile" = "Mostrar dias férteis";
 "me.reminders" = "Lembretes";
 "me.reminders.footer" = "Os lembretes funcionam só neste iPhone.";
@@ -230,8 +230,9 @@
 "today.reason.usual" = "Calculado com a tua indicação: ciclo de %d dias.";
 "today.ribbon.next" = "aprox. %@";
 "today.entries" = "Últimos registos";
-"today.entries.none" = "Hoje · nada registado ainda";
+"today.entries.none" = "Nada registado ainda";
 "today.entries.more" = "+%d mais";
+"today.entries.more.one" = "+1 mais";
 "today.entries.one" = "1 registo";
 "today.entries.count" = "%d registos";
 "cal.add.new" = "Registar · %@";
@@ -250,7 +251,7 @@
 "today.start.done" = "Menstruação registada a partir de hoje.";
 "today.undo" = "Anular";
 "legend.measured" = "Menstruação (registada)";
-"legend.possible" = "início possível";
+"legend.possible" = "possivelmente antes";
 "arc.today" = "hoje";
 "entry.tristate.hint" = "Deixar vazio significa «não registado». «Nada disto» ou «sem sangramento» significa «não».";
 "entry.more.pill" = "Mais: pílula";
@@ -297,7 +298,7 @@
 "me.about" = "Sobre";
 "me.privacy.short" = "Sem conta, sem nuvem: os teus registos estão neste iPhone e na tua própria cópia de segurança do dispositivo.";
 "today.next" = "Menstruação %1$@ · %2$@";
-"today.window" = "Intervalo %@";
+"today.window" = "Início %@";
 "today.inAbout" = "daqui a %d dias";
 "today.rel.today" = "hoje";
 "today.rel.tomorrow" = "amanhã";
