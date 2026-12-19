@@ -2,10 +2,10 @@
  "id": "laufen",
  "name": "Laufen & Rad",
  "bereich_id": "apps",
- "zustaendig": "Konto 1",
+ "zustaendig": "Zugang 2 (1 App-Programmierung › Laufen & Rad, Teil 4)",
  "leitbild": "Strava (Lauf & Rad; 415–490 Mio. $ Umsatz 2025, US-Führer, DE Top-3)",
  "kurz": "Lapio (Ordner Hausrunde): privates Lauf- und Rad-Tagebuch ohne Konto; erkennt wiederholte Runden und vergleicht nur mit dir selbst.",
- "aktualisiert": "2026-12-18",
+ "aktualisiert": "2026-12-19",
  "von": "1 App-Programmierung › Laufen & Rad (Konto 1)",
  "ampel": "gruen",
  "fortschritt": 92,
@@ -484,6 +484,10 @@
  ],
  "verlauf": [
   {
+   "datum": "2026-12-19",
+   "text": "Übernahme durch Zugang 2 (Auftrag 18.12. 10:40); weiter: Sperrbildschirm-Anzeige, Apple Health, iCloud, neue Bildschirmfotos"
+  },
+  {
    "datum": "2026-12-18",
    "text": "Fassung Lapio auf TestFlight; vorläufiger Abschluss (BEGRUENDUNG + VORSTELLUNG)"
   },
@@ -581,7 +585,7 @@
   "webversion": "ja (strava.com)",
   "zweiter_schritt": "Webansicht + Apple-ID + iCloud-Abgleich"
  },
- "besitzer": "Konto 1",
+ "besitzer": "Zugang 2",
  "begruendung": "Apps/Hausrunde/BEGRUENDUNG.md",
  "vorstellung": "Apps/Hausrunde/VORSTELLUNG.md",
  "entscheidungsweg": "koordination/entscheidungen/laufen.md"
