@@ -15,7 +15,7 @@
 "q.welcome.sub" = "Dein Zyklus, nur bei dir: Periode, Symptome und Stimmung in Sekunden eintragen.";
 "q.welcome.b1" = "Kein Konto, keine Cloud, keine Werbung: Dein Verlauf bleibt auf diesem iPhone.";
 "q.welcome.b2" = "Vorausschau der nächsten Periode und fruchtbarer Tage, immer als Schätzung.";
-"q.welcome.b3" = "Bericht für deine Frauenärztin als PDF, wann du willst.";
+"q.welcome.b3" = "Bericht für deine Frauenärztin als PDF: letzte 3 Zyklen gratis, alle Zyklen mit Premium.";
 "q.welcome.b4" = "Nicht zur Verhütung geeignet, keine Diagnose.";
 "q.goal.title" = "Wofür möchtest du Calendula nutzen?";
 "q.goal.sub" = "Du kannst das jederzeit unter „Ich“ ändern.";
@@ -181,7 +181,7 @@
 "csv.temp" = "Temperatur °C";
 "csv.note" = "Notiz";
 "me.goal" = "Wofür nutzt du Calendula?";
-"me.lengths" = "Längen";
+"me.lengths" = "Deine Werte";
 "me.showFertile" = "Fruchtbare Tage zeigen";
 "me.reminders" = "Erinnerungen";
 "me.reminders.footer" = "Erinnerungen laufen nur auf diesem iPhone.";
@@ -230,8 +230,9 @@
 "today.reason.usual" = "Gerechnet mit deiner Angabe: %d Tage Zyklus.";
 "today.ribbon.next" = "ca. %@";
 "today.entries" = "Letzte Einträge";
-"today.entries.none" = "Heute · noch nichts eingetragen";
-"today.entries.more" = "+%d weitere";
+"today.entries.none" = "Noch nichts eingetragen";
+"today.entries.more" = "+%d weitere Angaben";
+"today.entries.more.one" = "+1 weitere Angabe";
 "today.entries.one" = "1 Angabe";
 "today.entries.count" = "%d Angaben";
 "cal.add.new" = "Eintragen · %@";
@@ -250,7 +251,7 @@
 "today.start.done" = "Periode ab heute eingetragen.";
 "today.undo" = "Rückgängig";
 "legend.measured" = "Periode (eingetragen)";
-"legend.possible" = "möglicher Beginn";
+"legend.possible" = "früher möglich";
 "arc.today" = "heute";
 "entry.tristate.hint" = "Leer lassen heißt „nicht erfasst“. „Nichts davon“ bzw. „keine Blutung“ heißt „nein“.";
 "entry.more.pill" = "Mehr: Pille";
@@ -297,7 +298,7 @@
 "me.about" = "Über";
 "me.privacy.short" = "Kein Konto, keine Cloud: Deine Einträge liegen auf diesem iPhone und in deiner eigenen Geräte-Sicherung.";
 "today.next" = "Periode %1$@ · %2$@";
-"today.window" = "Spanne %@";
+"today.window" = "Beginn %@";
 "today.inAbout" = "in %d Tagen";
 "today.rel.today" = "heute";
 "today.rel.tomorrow" = "morgen";

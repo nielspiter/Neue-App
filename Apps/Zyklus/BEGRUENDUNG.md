@@ -838,6 +838,53 @@ Quelle: `entwuerfe/app-fotos-v13/blindtest.md`. Noch nicht neu fotografiert, Swi
 - **Offen, nur im Kern lösbar (wie v9–v12):** Serifen-Titel und Leerraum auf der Begrüßung, Beschriftung des
   Begrüßungsbilds, Ringelblume als Bild auf der Bezahlseite, drei Rechtslinks in einer Zeile.
 
+### Korrekturen nach Blindtest v14 (19.12.)
+
+Quelle: `entwuerfe/app-fotos-v14/blindtest.md`. Noch nicht neu fotografiert, Swift nur in der CI übersetzt.
+
+- **Bericht: Begrüßung und Bezahlseite sagen dasselbe.** Geprüft im Code: Der Bericht (`ReportSheet` in
+  `Sources/Views/HistoryView.swift`) teilt gratis die letzten 3 Zyklen als PDF (`limit: 3`); „Alle“ öffnet ohne Abo die
+  Bezahlseite (`core.purchases.hasAccess`). Der CSV-Export aller Einträge unter Ich → Daten ist ohne Abo. Die Begrüßung
+  versprach „Bericht … als PDF, wann du willst“ ohne Einschränkung, die Bezahlseite nannte „Bericht über alle Zyklen“ als
+  Premium. Jetzt Begrüßung (`q.welcome.b3`, 8 Sprachen): „Bericht für deine Frauenärztin als PDF: letzte 3 Zyklen gratis,
+  alle Zyklen mit Premium.“ Bezahlseite (Vorteile „Bericht der letzten 3 Zyklen“ gratis, „Bericht über alle Zyklen“
+  Premium) und Store-Texte (`appstore/*.md`: „Immer gratis: … Bericht der letzten drei Zyklen“, „Mit Premium: … Bericht
+  über alle Zyklen“) stimmten schon und bleiben. `APP.md` („Bericht gratis“) präzisiert.
+- **Ich: ein Symbolstil.** „Beginn der fruchtbaren Tage“ hat jetzt eine graue Umriss-Raute (`diamond`, `LineIcon` wie
+  alle Zeilen, 26 pt) statt des blauen gefüllten Zeichens; die Raute ist zugleich das Eisprung-Zeichen. `FertileMark`
+  entfernt, `MeToggle.systemImage` ist jetzt Pflicht.
+- **Ein Zeichen für heute: gefüllter Kreis in Tinte.** Gewählt, weil der Kalender den Tag als Ziffer im gefüllten Kreis
+  zeigt und die Ziffer keinen Ring mit Punkt zulässt. Bogen: Kreis 16 pt auf Hof 24 pt (vorher Ring 17 pt mit Punkt
+  8 pt). Zeitleiste der Tageskarte: Kreis 12 pt auf Hof 18 pt auf dem Band (vorher senkrechter Strich); ist dort ein
+  anderer Tag gewählt, sieht die Marke aus wie der gewählte Tag im Raster (getönt, oranger Rand, `markerIsToday`).
+  Reiter „Heute“: `circle.fill` statt `smallcircle.filled.circle`. Begrüßungsbild hell und dunkel neu erzeugt.
+  - **Alternative:** Ring mit Punkt überall, im Kalender als Ring um die Ziffer. Nicht gewählt: Ein dünner Ring um die
+    Ziffer gleicht dem Rand des gewählten Tags (oranger Ring) und ist auf dem Handy schwächer als der volle Kreis.
+  - **Risiko:** Ein gefüllter Kreis als Reitersymbol kann an einen Aufnahme-Knopf erinnern; im Leistenkontext mit
+    Beschriftung „Heute“ als Annahme vertretbar, der nächste Blindtest soll es prüfen.
+- **Spanne eindeutig, ohne neues Zeichen.** Heute: „Beginn 23.–25. Dez. · Dauer Ø 5 Tage“ statt „Spanne …“ – sagt, dass
+  die Periode irgendwann zwischen 23. und 25. beginnt. Kalender-Legende: Punktlinie „früher möglich“ statt „möglicher
+  Beginn“ (der 23. vor dem gestreiften Balken). Damit liest sich der Kalender nicht mehr so, als sei nur der 23. ein
+  möglicher Beginn. Gleiche Tage, gleiche Zeichen, nur Text (`today.window`, `legend.possible`, 8 Sprachen).
+- **Texte.** „+1 weitere“ → eigener Text für die Einzahl: „+1 weitere Angabe“ / „+2 weitere Angaben“ (passend zu
+  „1 Angabe“ / „3 Angaben“; `today.entries.more.one`, in allen Sprachen, z. B. it „+1 altra“, fr „+1 autre“).
+  Ich: „Längen“ → „Deine Werte“ (nicht „Zyklus“, das doppelte das Feld „Zyklus verfolgen“ darüber, v12).
+- **„heute“ auf Heute seltener.** „Heute · noch nichts eingetragen“ → „Noch nichts eingetragen“ (erste Zeile unter
+  „Letzte Einträge“, die Seite heißt Heute und nennt das Datum). Bleiben: Titel, Reiter und das Wort am Bogen.
+  **Bewusst behalten:** „heute“ am Bogen. Alle Zeichen am Bogen sind beschriftet (Periode, fruchtbar, Eisprung, nächste
+  Periode); der Kreis ist neu und wird nur dort erklärt – Begrüßungsbild und Kalender haben keine Beschriftung.
+- **Eintragen leicht gewichtet, ohne neue Symbole.** Hinter jeder Gruppen-Überschrift steht klein die Zahl der gewählten
+  Angaben in der Tönung der gewählten Felder (verschwindet bei 0, für VoiceOver verborgen, die Gruppe nennt ihre
+  Antwort schon). Körper & Schmerzen mit den häufigsten Beschwerden zuerst: Krämpfe, Blähbauch, Brust empfindlich,
+  Kopfschmerzen, Rückenschmerzen, Heißhunger, Pickel, Übelkeit (`SymptomGroup.bodyCommonFirst`; fest, weil eine
+  Häufigkeitslogik aus den eigenen Einträgen fehlt und wandernde Felder Fehltipps erzeugen). Test
+  `testBodySymptomsCommonFirstAndComplete`. Reihenfolge in CSV, Bericht und „Letzte Einträge“ unverändert.
+- **Bewusst beibehalten: Verlauf-Achse ab 20** (Blindtest v14 Fehler 2). Bei 28, 29 und 30 Tagen trennt eine Achse ab 0
+  die Punkte um je ≈ 2,9 % der Breite, ab 20 um ≈ 7,7 % (v7). Die Achse ist mit „20“ und „33 Tage“ beschriftet, die
+  Ø-Linie zeigt den Bezug; gelesen werden soll der Abstand zum Schnitt, nicht die Länge des Balkens.
+- **Offen, nur im Kern lösbar (wie v9–v13):** Serifen-Titel auf Begrüßung und Bezahlseite, Leerraum auf der Begrüßung,
+  Ringelblume statt `rosette` auf der Bezahlseite, Rechtslinks in einer Zeile, weiche Kante über der Fußfläche.
+
 ---
 
 ## Teil C – Sprachen und offene Hürden

@@ -15,7 +15,7 @@
 "q.welcome.sub" = "Tu ciclo, solo contigo: registra tu regla, síntomas y estado de ánimo en segundos.";
 "q.welcome.b1" = "Sin cuenta, sin nube, sin anuncios: tu historial se queda en este iPhone.";
 "q.welcome.b2" = "Previsión de tu próxima regla y de tus días fértiles, siempre como estimación.";
-"q.welcome.b3" = "Un informe en PDF para tu ginecóloga, cuando quieras.";
+"q.welcome.b3" = "Un informe en PDF para tu ginecóloga: últimos 3 ciclos gratis, todos los ciclos con Premium.";
 "q.welcome.b4" = "No apto como anticonceptivo, sin diagnóstico.";
 "q.goal.title" = "¿Para qué quieres usar Calendula?";
 "q.goal.sub" = "Puedes cambiarlo cuando quieras en «Yo».";
@@ -181,7 +181,7 @@
 "csv.temp" = "Temperatura °C";
 "csv.note" = "Nota";
 "me.goal" = "¿Para qué usas Calendula?";
-"me.lengths" = "Duraciones";
+"me.lengths" = "Tus valores";
 "me.showFertile" = "Mostrar días fértiles";
 "me.reminders" = "Recordatorios";
 "me.reminders.footer" = "Los recordatorios funcionan solo en este iPhone.";
@@ -230,8 +230,9 @@
 "today.reason.usual" = "Calculado con tu dato: ciclo de %d días.";
 "today.ribbon.next" = "aprox. %@";
 "today.entries" = "Últimos registros";
-"today.entries.none" = "Hoy · nada registrado todavía";
+"today.entries.none" = "Nada registrado todavía";
 "today.entries.more" = "+%d más";
+"today.entries.more.one" = "+1 más";
 "today.entries.one" = "1 registro";
 "today.entries.count" = "%d registros";
 "cal.add.new" = "Registrar · %@";
@@ -250,7 +251,7 @@
 "today.start.done" = "Regla registrada desde hoy.";
 "today.undo" = "Deshacer";
 "legend.measured" = "Regla (registrada)";
-"legend.possible" = "inicio posible";
+"legend.possible" = "posiblemente antes";
 "arc.today" = "hoy";
 "entry.tristate.hint" = "Dejarlo vacío significa «sin registrar». «Nada de esto» o «sin sangrado» significa «no».";
 "entry.more.pill" = "Más: píldora";
@@ -297,7 +298,7 @@
 "me.about" = "Acerca de";
 "me.privacy.short" = "Sin cuenta ni nube: tus registros están en este iPhone y en tu propia copia de seguridad del dispositivo.";
 "today.next" = "Regla %1$@ · %2$@";
-"today.window" = "Margen %@";
+"today.window" = "Inicio %@";
 "today.inAbout" = "en %d días";
 "today.rel.today" = "hoy";
 "today.rel.tomorrow" = "mañana";

@@ -15,7 +15,7 @@
 "q.welcome.sub" = "Ton cycle, rien que chez toi : note tes règles, tes symptômes et ton humeur en quelques secondes.";
 "q.welcome.b1" = "Pas de compte, pas de cloud, pas de pub : ton historique reste sur cet iPhone.";
 "q.welcome.b2" = "Prévision de tes prochaines règles et de tes jours fertiles, toujours sous forme d’estimation.";
-"q.welcome.b3" = "Un rapport pour ta gynécologue en PDF, quand tu veux.";
+"q.welcome.b3" = "Un rapport PDF pour ta gynécologue : 3 derniers cycles gratuits, tous les cycles avec Premium.";
 "q.welcome.b4" = "Ne convient pas à la contraception, aucun diagnostic.";
 "q.goal.title" = "Que veux-tu faire avec Calendula ?";
 "q.goal.sub" = "Tu peux changer cela à tout moment sous « Moi ».";
@@ -181,7 +181,7 @@
 "csv.temp" = "Température °C";
 "csv.note" = "Note";
 "me.goal" = "Pourquoi utilises-tu Calendula ?";
-"me.lengths" = "Durées";
+"me.lengths" = "Tes valeurs";
 "me.showFertile" = "Afficher les jours fertiles";
 "me.reminders" = "Rappels";
 "me.reminders.footer" = "Les rappels fonctionnent uniquement sur cet iPhone.";
@@ -230,8 +230,9 @@
 "today.reason.usual" = "Calculé avec ton indication : cycle de %d jours.";
 "today.ribbon.next" = "vers le %@";
 "today.entries" = "Dernières saisies";
-"today.entries.none" = "Aujourd’hui · rien de noté";
+"today.entries.none" = "Rien de noté pour l’instant";
 "today.entries.more" = "+%d autres";
+"today.entries.more.one" = "+1 autre";
 "today.entries.one" = "1 saisie";
 "today.entries.count" = "%d saisies";
 "cal.add.new" = "Noter · %@";
@@ -250,7 +251,7 @@
 "today.start.done" = "Règles notées à partir d’aujourd’hui.";
 "today.undo" = "Annuler";
 "legend.measured" = "Règles (notées)";
-"legend.possible" = "début possible";
+"legend.possible" = "peut-être plus tôt";
 "arc.today" = "aujourd’hui";
 "entry.tristate.hint" = "Laisser vide signifie « non noté ». « Rien de tout ça » ou « pas de saignement » signifie « non ».";
 "entry.more.pill" = "Plus : pilule";
@@ -297,7 +298,7 @@
 "me.about" = "À propos";
 "me.privacy.short" = "Pas de compte, pas de cloud : tes saisies se trouvent sur cet iPhone et dans ta propre sauvegarde de l’appareil.";
 "today.next" = "Règles %1$@ · %2$@";
-"today.window" = "Fourchette %@";
+"today.window" = "Début %@";
 "today.inAbout" = "dans %d jours";
 "today.rel.today" = "aujourd’hui";
 "today.rel.tomorrow" = "demain";

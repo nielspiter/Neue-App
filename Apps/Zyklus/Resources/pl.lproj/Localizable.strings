@@ -15,7 +15,7 @@
 "q.welcome.sub" = "Twój cykl, tylko u ciebie: zapisuj okres, objawy i nastrój w kilka sekund.";
 "q.welcome.b1" = "Bez konta, bez chmury, bez reklam: twoja historia zostaje na tym iPhonie.";
 "q.welcome.b2" = "Prognoza następnego okresu i dni płodnych, zawsze szacunkowa.";
-"q.welcome.b3" = "Raport w PDF dla ginekologa, kiedy chcesz.";
+"q.welcome.b3" = "Raport w PDF dla ginekologa: ostatnie 3 cykle za darmo, wszystkie cykle z Premium.";
 "q.welcome.b4" = "Nie nadaje się do antykoncepcji, bez diagnozy.";
 "q.goal.title" = "Do czego chcesz używać aplikacji Calendula?";
 "q.goal.sub" = "Możesz to zmienić w każdej chwili w zakładce „Ja”.";
@@ -181,7 +181,7 @@
 "csv.temp" = "Temperatura °C";
 "csv.note" = "Notatka";
 "me.goal" = "Do czego używasz aplikacji Calendula?";
-"me.lengths" = "Długości";
+"me.lengths" = "Twoje wartości";
 "me.showFertile" = "Pokaż dni płodne";
 "me.reminders" = "Przypomnienia";
 "me.reminders.footer" = "Przypomnienia działają tylko na tym iPhonie.";
@@ -230,8 +230,9 @@
 "today.reason.usual" = "Obliczone z twojej odpowiedzi: cykl %d dni.";
 "today.ribbon.next" = "ok. %@";
 "today.entries" = "Ostatnie wpisy";
-"today.entries.none" = "Dziś · jeszcze nic nie zapisano";
+"today.entries.none" = "Jeszcze nic nie zapisano";
 "today.entries.more" = "+%d więcej";
+"today.entries.more.one" = "+1 więcej";
 "today.entries.one" = "1 wpis";
 "today.entries.count" = "Wpisy: %d";
 "cal.add.new" = "Zapisz · %@";
@@ -250,7 +251,7 @@
 "today.start.done" = "Okres zapisany od dziś.";
 "today.undo" = "Cofnij";
 "legend.measured" = "Okres (zapisany)";
-"legend.possible" = "możliwy początek";
+"legend.possible" = "możliwie wcześniej";
 "arc.today" = "dziś";
 "entry.tristate.hint" = "Puste pole oznacza „nie zapisano”. „Nic z tego” lub „brak krwawienia” oznacza „nie”.";
 "entry.more.pill" = "Więcej: tabletka";
@@ -297,7 +298,7 @@
 "me.about" = "Informacje";
 "me.privacy.short" = "Bez konta, bez chmury: twoje wpisy są na tym iPhonie i w twojej własnej kopii zapasowej urządzenia.";
 "today.next" = "Okres %1$@ · %2$@";
-"today.window" = "Zakres %@";
+"today.window" = "Początek %@";
 "today.inAbout" = "za %d dni";
 "today.rel.today" = "dzisiaj";
 "today.rel.tomorrow" = "jutro";

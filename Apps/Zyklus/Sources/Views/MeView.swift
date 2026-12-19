@@ -128,8 +128,8 @@ struct MeView: View {
         let f = forecast
         let cycles = Array(CycleMath.cycleLengths(spans).suffix(CycleMath.maxCyclesForAverage)).count
         let periods = min(spans.filter { $0.start <= CycleMath.day(.now) }.count, CycleMath.maxCyclesForAverage)
-        // Abschnitt „Längen“ statt „Zyklus“ (Blindtest v12: direkt unter dem Ziel-Feld „Zyklus“ stand die Überschrift
-        // „Zyklus“ – ein Wort, zwei Bedeutungen). Die Zeilen sind nur dann bedienbar, wenn der Wert selbst gesetzt ist; dann
+        // Abschnitt „Deine Werte“ (Blindtest v12: „Zyklus“ doppelte das Ziel-Feld „Zyklus verfolgen“; v14: „Längen“ klang
+        // technisch). Die Zeilen sind nur dann bedienbar, wenn der Wert selbst gesetzt ist; dann
         // stehen [−][+] daneben. Berechnete Zeilen sind reine Anzeige, daher kein Pfeil; der Fußtext sagt dann nicht mehr
         // „sonst gilt deine Angabe“ (legte Bearbeiten nahe), sondern nur, woher die Werte kommen.
         let footer: String? = {
@@ -220,8 +220,9 @@ struct MeView: View {
             MeToggle(title: T("me.rem.period"), systemImage: "drop", isOn: $plan.periodSoon)
             if FertileWindow.enabled, settings.showFertile {
                 MeDivider()
-                // Zeichen der App für fruchtbare Tage (blaues Band mit Raute) statt Blatt (Blindtest v13).
-                MeToggle(title: T("me.rem.fertile"), systemImage: nil, isOn: $plan.fertile)
+                // Graue Umriss-Raute wie alle Zeilen-Symbole (Blindtest v14: das blaue gefüllte Zeichen fiel aus dem Stil);
+                // die Raute ist zugleich das Eisprung-Zeichen der App.
+                MeToggle(title: T("me.rem.fertile"), systemImage: "diamond", isOn: $plan.fertile)
             }
             MeDivider()
             MeToggle(title: T("me.rem.pill"), systemImage: "pills", isOn: $plan.pill)
@@ -418,20 +419,15 @@ struct MeDivider: View {
 }
 
 /// Schalter-Zeile mit feinem Symbol und Schalter im Handlungs-Orange wie die Knöpfe (Blindtest v10; mindestens 48 pt hoch).
-/// Ohne `systemImage` steht das Zeichen der fruchtbaren Tage (`FertileMark`) davor.
 struct MeToggle: View {
     let title: String
-    let systemImage: String?
+    let systemImage: String
     @Binding var isOn: Bool
 
     var body: some View {
         Toggle(isOn: $isOn) {
             HStack(spacing: 14) {
-                if let systemImage {
-                    LineIcon(systemImage: systemImage, color: Palette.mute)
-                } else {
-                    FertileMark()
-                }
+                LineIcon(systemImage: systemImage, color: Palette.mute)
                 Text(title)
                     .font(Typo.body)
                     .foregroundStyle(Palette.ink)
@@ -440,21 +436,5 @@ struct MeToggle: View {
         }
         .tint(Palette.action)
         .frame(minHeight: 48)
-    }
-}
-
-/// Zeichen der fruchtbaren Tage wie im Kalender und auf dem Bogen: schmales himmelblaues Band mit der Eisprung-Raute,
-/// so groß wie ein `LineIcon` (26 × 26 pt). Nur Schmuck, für VoiceOver verborgen.
-struct FertileMark: View {
-    var body: some View {
-        ZStack {
-            Capsule().fill(Palette.fertile).frame(width: 22, height: 5)
-            Diamond()
-                .fill(Palette.ovulation)
-                .overlay(Diamond().stroke(Palette.surface, lineWidth: 1.5))
-                .frame(width: 11, height: 11)
-        }
-        .frame(width: 26, height: 26)
-        .accessibilityHidden(true)
     }
 }
