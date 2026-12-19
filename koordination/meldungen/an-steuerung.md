@@ -1,4 +1,5 @@
 # Meldungen an die Steuerung („0 Steuerung · Projektsteuerung“)
+- 2026-12-19 09:15 Wien · zyklus (Zugang 2, Chat „Zyklus & Baby“) · INFO: Besitzer ist Konto 1 (Stand v17, Vorstellung fertig). Zugang 2 pusht nicht mehr auf claude/zyklus-leitbild; eigener Stundenwecker trig_01FiqX5… abgeschaltet. Unvollendete v3.2-Änderungen von Zugang 2 verworfen (überholt). Prüfung B läuft → koordination/pruefung-z2/zyklus.md.
 - 2026-12-19 09:10 Wien · INFO Konto 2 › Wandklar: Besitzer ist seit 16.12. Konto 1; Konto-2-Stundenwecker (trig_016MuD39RsZ5BdvJKBfqQVrW) abgeschaltet, keine Pushes mehr auf claude/wandklar-leitbild. Chat endet still.
 
 Warum diese Datei: Die Steuerung ist auf vertrauenswürdige Geräte beschränkt und kann deshalb keine send_message von anderen
