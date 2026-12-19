@@ -38,14 +38,6 @@ struct CalendarView: View {
                             .simultaneousGesture(swipe)
                         if !editing {
                             legend
-                            // Kurzer Hinweis direkt an der Legende (Prüfung Zugang 2, 19.12.: im Kalender stand
-                            // „geschätzt“ erst ganz unten): Vorausschau und fruchtbare Tage sind geschätzt.
-                            Text(T("cal.legend.note"))
-                                .font(Typo.note)
-                                .foregroundStyle(Palette.mute)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.horizontal, 4)
                         }
                     }
                     if editing {
@@ -231,7 +223,7 @@ struct CalendarView: View {
         let isFuture = d > today
         let inMonth = isInMonth(d)
         // Regel Nachbarmonat (Blindtest v15, `CalendarBands.visible`): Eingetragenes (Periode, Eintrags-Punkt) steht auch
-        // an Tagen des Nachbarmonats, gedimmt wie die Ziffer; Vorausberechnetes (Periode, früher möglich, fruchtbar,
+        // an Tagen des Nachbarmonats, das Band in voller Farbe, nur die Ziffer gedimmt (Blindtest v19); Vorausberechnetes (Periode, früher möglich, fruchtbar,
         // Eisprung) nur im gezeigten Monat (Blindtest v7: sonst stand am 3. Jan. ein einzelnes Blau).
         let showsLogged = CalendarBands.visible(.logged, inMonth: inMonth, editing: editing)
         let showsEstimate = !editing && CalendarBands.visible(.estimate, inMonth: inMonth, editing: editing)
@@ -303,6 +295,11 @@ struct CalendarView: View {
     /// den sichtbaren Tagen des Nachbarmonats (30. Nov.), Vorausberechnetes nur im Monat – dieselbe Regel wie im Raster.
     /// Höchstens vier Einträge (Blindtest v15): „früher möglich“ steckt im Zeichen der Vorausberechnung (Punkte vor den
     /// Streifen), der Eisprung im Zeichen der fruchtbaren Tage (Raute auf dem Band). Ohne Markierung entfällt sie.
+    /// Blindtest v19 (vier Zeilen waren schwer): knappe Wörter neben den Zeichen („Periode“, „erwartet“, „fruchtbar ·
+    /// Eisprung“, „Eintrag“ nur mit Eintrag im Raster) und der Hinweis „Geschätzt · nicht zur Verhütung“ als letzter
+    /// Eintrag im selben Fluss. Deutsch: Zeile 1 die drei Zeichen, Zeile 2 Eintrag und Hinweis (vorher 4 Zeilen); in
+    /// längeren Sprachen bricht der Fluss zwischen den Einträgen um, nie mitten in einem. Den Hinweis gibt es auch ohne
+    /// Zeichen (Prüfung Zugang 2: „geschätzt“ gehört an die Legende, nicht erst ganz unten).
     @ViewBuilder private var legend: some View {
         let m = marks
         let starts = weekStarts
@@ -311,26 +308,27 @@ struct CalendarView: View {
         let kinds = CalendarLegend.kinds(period: m.period, possible: m.possible, forecast: m.forecast, fertile: m.fertile,
                                          ovulation: m.ovulation, entries: m.entries, inMonth: isInMonth,
                                          inGrid: { $0 >= gridStart && $0 <= gridEnd })
-        if !kinds.isEmpty {
-            FlowRows(spacing: 14) {
-                ForEach(kinds, id: \.self) { kind in
-                    LegendItem(kind: kind, title: legendTitle(kind))
-                }
+        FlowRows(spacing: 14) {
+            ForEach(kinds, id: \.self) { kind in
+                LegendItem(kind: kind, title: legendTitle(kind))
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 4)
+            Text(T("cal.legend.note"))
+                .font(Typo.note)
+                .foregroundStyle(Palette.mute)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 4)
     }
 
-    /// Nur „vorausberechnet“ bleibt als Zusatz; „geschätzt“ steht im Hinweis unten, nicht an jedem Eintrag (Blindtest v4).
+    /// Knappe Wörter (Blindtest v19): Das Zeichen sagt gefüllt = eingetragen, gestreift = erwartet, Punkte = früher
+    /// möglich; „geschätzt“ steht einmal im Hinweis am Ende der Legende, nicht an jedem Eintrag (Blindtest v4).
     private func legendTitle(_ kind: LegendItem.Kind) -> String {
         switch kind {
-        case .period: return T("legend.measured")
+        case .period: return T("cal.legend.period")
         case .possible: return T("legend.possible")
-        case .forecast: return T("legend.forecast")
-        case .forecastEarly: return T("legend.forecastEarly")
-        case .fertile: return T("legend.fertile.plain")
-        case .fertileOvulation: return T("legend.fertileOvulation")
+        case .forecast, .forecastEarly: return T("cal.legend.forecast")
+        case .fertile: return T("cal.legend.fertile")
+        case .fertileOvulation: return T("cal.legend.fertileOvulation")
         case .ovulation: return T("legend.ovulation.plain")
         case .entry: return T("legend.entry")
         }
@@ -367,14 +365,8 @@ struct CalendarView: View {
         let log = logs.first { $0.day == d }
         let hasLog = log.map { !$0.isEmpty } ?? false
         return Card {
-            CardHeader(d.longDay) {
-                if let cd = cycleDay(d) {
-                    Text(T("today.cycleDay", cd))
-                        .font(Typo.label)
-                        .foregroundStyle(Palette.mute)
-                }
-            }
-            .padding(.bottom, 6)
+            dayHeader(d)
+                .padding(.bottom, 6)
             dayRuler(d)
             estimateRow(d)
             if let log, hasLog {
@@ -385,6 +377,42 @@ struct CalendarView: View {
                     .foregroundStyle(Palette.mute)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
+        }
+    }
+
+    /// Kopf der Tageskarte: Datum und „Zyklustag 24“ in einer Zeile, wenn beides ungekürzt passt, sonst der Zyklustag
+    /// unter dem Datum (Blindtest v19, Portugiesisch: „sábado, 19 de / dezembro“ brach neben „Dia do ciclo 24“ um).
+    /// Ohne Verkleinern der Schrift: In `ViewThatFits` kein `minimumScaleFactor` (Fotolauf 26: leere Seiten).
+    @ViewBuilder private func dayHeader(_ d: Date) -> some View {
+        if let cd = cycleDay(d) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(d.longDay)
+                        .font(Typo.sheetTitle)
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 0)
+                    Text(T("today.cycleDay", cd))
+                        .font(Typo.label)
+                        .foregroundStyle(Palette.mute)
+                        .lineLimit(1)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(d.longDay)
+                        .font(Typo.sheetTitle)
+                        .foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(T("today.cycleDay", cd))
+                        .font(Typo.label)
+                        .foregroundStyle(Palette.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            CardHeader(d.longDay)
         }
     }
 
@@ -441,7 +469,7 @@ struct CalendarView: View {
     private func rulerEndLabel(_ model: RulerModel, showsForecast: Bool) -> String? {
         if model.isCompleted { return CycleMath.add(model.days - 1, to: model.start).dayMonth }
         guard showsForecast, model.next != nil, let next = model.nextStart else { return nil }
-        return T("today.ribbon.next", next.dayMonth)
+        return NoBreak.all(T("today.ribbon.next", next.dayMonth))
     }
 
     private func valueText(_ s: String) -> some View {
@@ -620,10 +648,13 @@ struct DayCell: View {
         VStack(spacing: 0) {
             dayNumber
                 .frame(maxWidth: .infinity)
+            // Bänder immer in voller Farbe, auch im Nachbarmonat (Blindtest v19: der 30. Nov. stand blassrosa da, die Legende
+            // zeigt kräftiges Koralle). Gedimmt ist nur die Ziffer: Sie sagt „anderer Monat“, das Band „Periode“ – wie im
+            // Kalender des iPhones, wo Termine im Nachbarmonat ihre Farbe behalten. Im Nachbarmonat stehen nur eingetragene
+            // Bänder (`CalendarBands.visible`), keine Vorausberechnung; beim Bearbeiten sind künftige Tage leer.
             bands
                 .frame(height: 10)
                 .padding(.top, 2)
-                .opacity(dimmed ? 0.4 : 1)
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -636,6 +667,8 @@ struct DayCell: View {
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .foregroundStyle(isToday ? Palette.onInk : Palette.ink)
+            // Nur die Ziffer gedimmt (Blindtest v19), nicht Eintrags-Punkt und Auswahlkreis.
+            .opacity(dimmed ? 0.4 : 1)
             .frame(width: Self.circle, height: Self.circle)
             .background {
                 if isToday {
@@ -657,7 +690,6 @@ struct DayCell: View {
                         .accessibilityHidden(true)
                 }
             }
-            .opacity(dimmed ? 0.4 : 1)
     }
 
     private var shape: UnevenRoundedRectangle {

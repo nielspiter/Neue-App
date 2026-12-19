@@ -225,7 +225,8 @@ enum NextPeriod {
 
     /// „ca. 24. Dez.“ – dieselbe Schreibweise wie am Ende der Zeitleiste im Kalender.
     static func dateText(_ f: Forecast) -> String? {
-        f.nextStart.map { T("today.ribbon.next", $0.dayMonth) }
+        // „ca. 25. Dez.“ als eine Gruppe (Blindtest v19, NL „ca. / 25 dec“).
+        f.nextStart.map { NoBreak.all(T("today.ribbon.next", $0.dayMonth)) }
     }
 
     /// Spanne des Beginns, nur wenn sie mehr als einen Tag umfasst.
@@ -271,12 +272,12 @@ struct ForecastText {
         let t = CycleMath.day(today)
         if let p = f.periodDay {
             main = T("today.periodDay", p)
-            detail = f.nextStart.map { T("today.nextAfter", $0.shortDay) }
+            detail = f.nextStart.map { T("today.nextAfter", NoBreak.all($0.shortDay)) }
             return
         }
         if f.lateDays > 0 {
             main = f.lateDays == 1 ? T("today.late.one") : T("today.late", f.lateDays)
-            detail = f.startWindow.map { T("today.expectedWas", DayRange.text($0)) }
+            detail = f.startWindow.map { T("today.expectedWas", NoBreak.all(DayRange.text($0))) }
             return
         }
         if let days = f.daysUntilNext(from: t), let date = NextPeriod.dateText(f) {
@@ -287,11 +288,14 @@ struct ForecastText {
         var parts: [String] = []
         // Blindtest v16: „Beginn 24.–26. Dez.“ passte nicht zum Kalender (dort nur der 24. als „früher möglich“, der 26.
         // liegt im gestreiften Balken). Jetzt nennt Heute genau den frühesten Tag, den der Kalender als möglich zeigt.
-        if let early = NextPeriod.possibleEarly(f, today: today).min() { parts.append(T("today.earliest", early.dayMonth)) }
-        parts.append(T("today.duration", f.periodLength))
+        // Geschützte Leerzeichen im Datum und zwischen Zahl und Einheit (Blindtest v19, NL „5 / dagen“).
+        if let early = NextPeriod.possibleEarly(f, today: today).min() {
+            parts.append(T("today.earliest", NoBreak.all(early.dayMonth)))
+        }
+        parts.append(NoBreak.numbers(T("today.duration", f.periodLength)))
         detail = parts.joined(separator: " · ")
         if showFertile, let upcoming = CycleMath.upcomingFertile(f, today: t), conceive || upcoming.window.contains(t) {
-            fertile = T("today.fertileWindow", DayRange.text(upcoming.window))
+            fertile = T("today.fertileWindow", NoBreak.all(DayRange.text(upcoming.window)))
         }
     }
 
@@ -300,7 +304,8 @@ struct ForecastText {
         switch days {
         case ...0: return T("today.rel.today")
         case 1: return T("today.rel.tomorrow")
-        default: return T("today.inAbout", days)
+        // „in 6 Tagen“ als eine Gruppe (Blindtest v19, NL „over 6 / dagen“ möglich).
+        default: return NoBreak.all(T("today.inAbout", days))
         }
     }
 }
@@ -344,7 +349,7 @@ enum CalendarBands {
     /// Eisprung).
     enum Layer: Equatable { case logged, estimate }
 
-    /// Regel Nachbarmonat: Eingetragenes steht auch an Tagen des Nachbarmonats (gedimmt) – es ist geschehen, und ohne den
+    /// Regel Nachbarmonat: Eingetragenes steht auch an Tagen des Nachbarmonats (Band in voller Farbe, Ziffer gedimmt; Blindtest v19) – es ist geschehen, und ohne den
     /// 30. Nov. fehlte im Dezember ein Teil der Periode, die die Tageskarte „26. Nov.“ nennt. Vorausberechnetes nur im
     /// gezeigten Monat: Sonst stünde am 3. Jan. ein einzelnes Stück eines fruchtbaren Fensters, dessen übrige Tage im
     /// Januar liegen (Blindtest v7). Beim Bearbeiten zählt jeder Tag.

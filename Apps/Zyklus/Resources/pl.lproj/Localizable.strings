@@ -396,3 +396,7 @@
 "report.preview.more.one" = "… i jeszcze 1 cykl";
 "report.preview.pdf.one" = "1 cykl: początek, długość, okres i najczęstsze objawy, a także średnie i temperatura podstawowa. Bez notatek.";
 "report.preview.csv.one" = "1 dzień z datą, okresem, krwawieniem, objawami, temperaturą i notatkami.";
+"cal.legend.period" = "Okres";
+"cal.legend.forecast" = "prognoza";
+"cal.legend.fertile" = "dni płodne";
+"cal.legend.fertileOvulation" = "dni płodne · owulacja";

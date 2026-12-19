@@ -396,3 +396,7 @@
 "report.preview.more.one" = "… und 1 weiterer Zyklus";
 "report.preview.pdf.one" = "1 Zyklus mit Beginn, Länge, Periode und häufigsten Merkmalen, dazu Durchschnittswerte und Basaltemperatur. Keine Notizen.";
 "report.preview.csv.one" = "1 Tag mit Datum, Periode, Blutung, Merkmalen, Temperatur und Notizen.";
+"cal.legend.period" = "Periode";
+"cal.legend.forecast" = "erwartet";
+"cal.legend.fertile" = "fruchtbar";
+"cal.legend.fertileOvulation" = "fruchtbar · Eisprung";

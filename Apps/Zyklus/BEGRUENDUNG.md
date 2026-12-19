@@ -1022,6 +1022,62 @@ Grundlage: `koordination/pruefung-z2/zyklus.md` (Stand e6922215d, Zweig cznay1),
   (STILREGISTER-Zeile „Calendula … Koralle GEWÄHLT“ gibt es schon; die App folgt ihr jetzt).
 - **Neue Fotos** (alle Bildschirme, ES/PL, Bezahlseite in PL/FR): stehen aus; `entwuerfe/app-fotos-v17/` zeigt noch Orange und Serife.
 
+### Korrekturen nach Blindtest v19 (19.12.)
+
+Grundlage: `entwuerfe/app-fotos-v19/blindtest.md` (Urteil „teilweise / eher menschlich / teilweise zu ähnlich / 3 Verstöße / mit
+kleinen Korrekturen“), `koordination/DESIGN_STANDARD.md` und `koordination/STILREGISTER.md` (cznay1, Calendula = Koralle #F2655A GEWÄHLT).
+
+- **Eine Markenfarbe, Knopf heller.** Knopf und Kern-Akzent hell #C24036 → **#D0473C** (`Palette.action` = `coreAccent`). Grund:
+  #C24036 lag mit ΔE2000 4,7 fast auf Rotstift #C62E3A (anderes Projekt, nicht änderbar). Gerechnet (WCAG, relative Leuchtdichte):
+  weiße Schrift braucht Leuchtdichte ≤ 0,183; #D0473C hat 0,182 → **4,52:1** mit Weiß, als Text auf Weiß ebenfalls 4,52:1. Farbton
+  (Lab) 34° wie #F2655A (32°), Rotstift 27°. Abstand ΔE2000: zu Rotstift **6,7** (vorher 4,7), zu #F2655A **10,4** (vorher 14,1).
+  Der vorgeschlagene Bereich #D2473C–#D64B40 ist zu hell (4,46–4,25:1 mit Weiß). Heller geht mit weißer Schrift nicht.
+  App-Flächen (Periode, Bogen, Streifen, Punkte) bleiben #F2655A.
+  - Akzent-Text auf dem Grund: #D0473C hätte auf #F6F7F9 nur 4,21:1. Darum schreibt die App System-Akzent-Text (Leisten-Knöpfe,
+    Auswahlen) in Text-Koralle #B8392F: `.tint(Palette.coralText)` in `RootView` (5,35:1 auf dem Grund) und `AccentColor` #B8392F /
+    dunkel #FF8A80 (vorher #C24036 / #F2655A). Der Kern schreibt Akzent-Text in Calendula nur auf weiße Karten (Tarif-Zeile „7 Tage
+    gratis“, Abzeichen-Banner; geprüft in `PaywallView`, `OnboardingFlow`, `Gamification`); auf seinem Grund #F2F2F7 nur Zeichen
+    (4,05:1, Grenze für Zeichen 3:1).
+  - Grenzfall im Kern (nur lesen, nicht änderbar): Untertitel einer gewählten Fragebogen-Kachel ist Weiß mit 85 % Deckkraft auf dem
+    Akzent: mit #C24036 4,1:1, mit #D0473C 3,7:1. War schon vorher unter 4,5:1; Lösung nur im Kern (volle Deckkraft).
+  - **Dunkelmodus:** Der Blindtest las „Weiß auf #F1675A (3,1:1)“. Gemessen in `Zyklus-9-heute-dunkel.jpg`: Die Schrift im Knopf ist
+    fast schwarz (Bildpunkte #010000–#0D0000). `PillButtonStyle` (.coral und .slim) nimmt `Palette.onAction` = dunkel #0B0B0F,
+    der Kern `theme.onAccent` = `onCoreAccent` = dasselbe; `readableInDarkMode` hellt #F2655A nicht auf (Leuchtdichte 0,29 > 0,26).
+    Kontrast **6,35:1**. Keine Änderung nötig.
+  - Test `testCoralContrastsAfterReviewZ2` angepasst (alle Text-Paare hell und dunkel ≥ 4,5:1, dazu Tinte und Nebentext auf dem
+    Grund; Akzent auf dem Grund und auf #F2F2F7 als Zeichen ≥ 3:1), neu `testButtonCoralIsLighterThanBefore` (Leuchtdichte 0,175 bis
+    0,1834, Fläche `coral` = #F2655A).
+- **Hintergrund.** DESIGN_STANDARD §1 wörtlich: „Hintergrund: Weiß #FFFFFF oder sehr helles kühles Grau (#F6F7F9 … #FAFAFB).“
+  `Palette.bg` ist schon #F6F7F9 (der Blindtest maß #F4F8FB, JPEG ±3). Der Kern-Grund (Begrüßung, Bezahlseite) kommt aus
+  `backdrop: .grouped` = System-Grau #F2F2F7 und lässt sich über Rezept/Theme nicht auf #F6F7F9 stellen: Die einzige andere Wahl ist
+  `.plain` = Weiß, dann stünden die weißen Kern-Karten (Tarife, Kacheln) ohne Kante auf Weiß, und die Aufbau-Variante änderte sich.
+  App-Grund bleibt #F6F7F9, der erlaubte Wert am nächsten am Kern-Grund. **Offen (Kern-Strang):** eigene Grundfarbe im `Theme`.
+- **Kalender, Periode im Nachbarmonat.** Der 30. Nov. stand blassrosa, die Legende zeigt kräftiges Koralle. Jetzt ist das Band in
+  voller Farbe und nur die Ziffer gedimmt (`DayCell`: Deckkraft 0,4 nur auf der Ziffer, nicht auf Bändern, Eintrags-Punkt und
+  Auswahlkreis). Begründung: Die Ziffer sagt „anderer Monat“, das Band „Periode“ – eine Bedeutung je Zeichen, wie im iPhone-Kalender.
+  Im Nachbarmonat stehen ohnehin nur eingetragene Bänder (Regel v15), keine Vorausberechnung, also nichts, was blass bleiben müsste.
+- **Kalender-Legende auf 2 Zeilen.** Knappe Wörter neben den Zeichen: „Periode“, „erwartet“ (Punkte + Streifen), „fruchtbar ·
+  Eisprung“, „Eintrag“ (nur mit Eintrag im Raster, wie bisher), dazu „Geschätzt · nicht zur Verhütung“ als letzter Eintrag im selben
+  Fluss statt eigener Zeile. Deutsch: Zeile 1 die drei Zeichen, Zeile 2 Eintrag und Hinweis (vorher 4 Zeilen). Neue Schlüssel
+  `cal.legend.period`, `cal.legend.forecast`, `cal.legend.fertile`, `cal.legend.fertileOvulation` (8 Sprachen). Bedienungshilfe
+  (VoiceOver je Tag) behält die langen Wörter.
+- **Geschützte Leerzeichen** (NL „ca. / 25 dec“, „5 / dagen“): `NoBreak` in `L10n.swift`, beim Zusammensetzen in allen Sprachen –
+  „ca. 25. Dez.“ (`NextPeriod.dateText`, auch Zeitleiste im Kalender), „in 6 Tagen“, das Datum in „Frühestens …“, „Erwartet war …“,
+  „Geschätztes fruchtbares Fenster: …“, „… ab Sa., 19. Dez.“, und Zahl + Einheit sowie „Ø 5“ in „Dauer Ø 5 Tage“. Die Übersetzungen selbst behalten normale
+  Leerzeichen. Test in `testNextPeriodIsOneSourceForAllScreens`.
+- **PT Kartentitel** („sábado, 19 de / dezembro“ neben „Dia do ciclo 24“): `dayHeader` in `CalendarView` – Datum und Zyklustag in
+  einer Zeile, wenn beides ungekürzt passt (`ViewThatFits`, ohne `minimumScaleFactor`), sonst der Zyklustag unter dem vollen Datum.
+  Kein gekürztes Datum: der Wochentag bleibt ausgeschrieben, wie in DE.
+- **IT/PT Reiter** „Agenda“ → „Calendario“ / „Calendário“ (10 Zeichen wie FR „Calendrier“, das in der Leiste ohne Umbruch steht).
+- **FR Bogen-Label** „aujourd’hui“ berührte den Heute-Punkt: Der Kartenrand schob das Wort zurück auf den Punkt. Jetzt prüft
+  `CycleArc` eine Sperrfläche um den Punkt (Punkt + 2 pt); reicht das Wort hinein, steht es über dem Punkt, mindestens 6 pt über dem
+  Hof und 4 pt über dem Bogen. Kein Kürzel („auj.“). DE „heute“ und EN „today“ bleiben außen daneben.
+- **FR „Accueil“ in der Liste** (Fehler 3): seit `133bdd62a` eigener Schlüssel `today.title` („Aujourd’hui“) für Titel und
+  Listenzeile; die FR-Fotos v19 stammen von davor. Der Reiter bleibt bewusst „Accueil“ (kurz, Leiste).
+
+**Nicht in dieser Runde:** Reiter-Markierung auf der Kante (Fehler 8, Kern `TabShell`), Begrüßung fett/Rosette (Kern), Eintragen-Kopf
+als Textknöpfe, „Als Tabelle anzeigen“ in Grau. Neue Fotos stehen aus.
+
 ---
 
 ## Teil C – Sprachen und offene Hürden

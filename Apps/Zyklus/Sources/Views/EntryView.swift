@@ -454,8 +454,8 @@ struct EntryView: View {
         }
     }
 
-    /// „Speichern“ oben rechts: mit Angaben in Koralle gefüllt mit Zahl („Speichern (2)“, hell weiße Schrift auf #C24036
-    /// 5,2:1, dunkel dunkle Schrift auf #F2655A 6,4:1), ohne Angaben
+    /// „Speichern“ oben rechts: mit Angaben in Koralle gefüllt mit Zahl („Speichern (2)“, hell weiße Schrift auf #D0473C
+    /// 4,52:1, dunkel dunkle Schrift auf #F2655A 6,4:1), ohne Angaben
     /// weiß mit feinem Rand und Nebentext-Grau (4,8:1 auf Weiß, dunkel 6,2:1). Bleibt bedienbar und tut ohne Angaben nichts
     /// (VoiceOver-Hinweis: erst etwas auswählen), weil das System-Grau deaktivierter Knöpfe kaum lesbar ist (Blindtest v7, v10).
     private var saveButton: some View {

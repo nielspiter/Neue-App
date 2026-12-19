@@ -46,6 +46,10 @@ struct RootView: View {
             labelsAllTabs: true,
             onScan: { entryDay = .now }
         )
+        // System-Akzent (Leisten-Knöpfe wie „Fertig“, Auswahlen ohne eigene Farbe) in Text-Koralle statt Knopf-Koralle
+        // (Blindtest v19): Die hellere Knopf-Koralle #D0473C trägt weiße Schrift mit 4,5:1, als Text auf dem Grund #F6F7F9
+        // aber nur 4,2:1. `coralText` hat dort 5,4:1. Gilt auch in den Blättern, die von hier aus aufgehen.
+        .tint(Palette.coralText)
         .badgeCelebration(store: badges)
         .sheet(isPresented: Binding(get: { entryDay != nil }, set: { if !$0 { entryDay = nil } })) {
             EntryView(day: entryDay ?? .now, draft: $draft) { entryDay = nil }

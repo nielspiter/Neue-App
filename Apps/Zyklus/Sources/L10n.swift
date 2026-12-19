@@ -114,3 +114,22 @@ enum DayRange {
         return f.string(from: a, to: b)
     }
 }
+
+/// Geschützte Leerzeichen (U+00A0) für Wortgruppen, die nie getrennt werden sollen (Blindtest v19, Niederländisch:
+/// „Menstruatie over 6 dagen · ca. / 25 dec“ und „Duur gemiddeld 5 / dagen“). Gilt in allen Sprachen, beim
+/// Zusammensetzen der Texte, damit die Übersetzungen selbst normale Leerzeichen behalten.
+enum NoBreak {
+    static let space = "\u{00A0}"
+
+    /// Alle Leerzeichen geschützt: kurze Gruppen wie „ca. 25. Dez.“, „25 dec“, „in 6 Tagen“, „18.–20. Dez.“.
+    static func all(_ s: String) -> String {
+        s.replacingOccurrences(of: " ", with: space)
+    }
+
+    /// Nur Zahl und folgendes Wort („5 Tage“, „5 dagen“) sowie „Ø“ und Zahl („Ø 5“) zusammen; sonst darf die Zeile
+    /// an jedem Leerzeichen umbrechen.
+    static func numbers(_ s: String) -> String {
+        s.replacingOccurrences(of: "([0-9]) ", with: "$1" + space, options: .regularExpression)
+            .replacingOccurrences(of: "Ø ", with: "Ø" + space)
+    }
+}

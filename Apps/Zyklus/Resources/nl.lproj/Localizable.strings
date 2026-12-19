@@ -396,3 +396,7 @@
 "report.preview.more.one" = "… en nog 1 cyclus";
 "report.preview.pdf.one" = "1 cyclus met begin, lengte, menstruatie en meest voorkomende klachten, plus gemiddelden en basale temperatuur. Geen notities.";
 "report.preview.csv.one" = "1 dag met datum, menstruatie, bloeding, klachten, temperatuur en notities.";
+"cal.legend.period" = "Menstruatie";
+"cal.legend.forecast" = "verwacht";
+"cal.legend.fertile" = "vruchtbaar";
+"cal.legend.fertileOvulation" = "vruchtbaar · eisprong";

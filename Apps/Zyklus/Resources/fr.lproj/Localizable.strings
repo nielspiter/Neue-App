@@ -396,3 +396,7 @@
 "report.preview.more.one" = "… et 1 autre cycle";
 "report.preview.pdf.one" = "1 cycle avec début, durée, règles et symptômes les plus fréquents, plus les moyennes et la température basale. Aucune note.";
 "report.preview.csv.one" = "1 jour avec date, règles, saignement, symptômes, température et notes.";
+"cal.legend.period" = "Règles";
+"cal.legend.forecast" = "prévues";
+"cal.legend.fertile" = "fertile";
+"cal.legend.fertileOvulation" = "fertile · ovulation";

@@ -12,10 +12,11 @@ enum AppRecipe {
     /// die einzige Handlungsfarbe: die im STILREGISTER für Calendula eingetragene Familie #F2655A (Tönung #FDEDEB). Prüfung
     /// Zugang 2 (19.12.): Das Ringelblumen-Orange der Blindtests v9–v16 lag in der Familie Orange, die an Setfolio und
     /// Estimaro vergeben ist (DESIGN_STANDARD §2: keine Doppelungen), Bernstein gehört Tintono. Der Kern bekommt
-    /// `Palette.coreAccent`, weil er mit `theme.accent` auch Text auf Weiß schreibt („7 Tage gratis“ in der Tarif-Zeile,
-    /// Links, „Fertig“ über `tint`) und weiße Knopfschrift setzt: hell tiefe Koralle #C24036 (Text auf Weiß 5,2:1, auf
-    /// Grund 4,8:1, weiße Knopfschrift 5,2:1), dunkel die Marken-Koralle #F2655A mit dunkler Schrift (6,4:1; Leuchtdichte
-    /// 0,29, der Kern hellt erst unter 0,26 auf).
+    /// `Palette.coreAccent`, weil er mit `theme.accent` auch Text auf Weiß schreibt („7 Tage gratis“ auf den weißen
+    /// Tarif-Karten) und weiße Knopfschrift setzt: hell Knopf-Koralle #D0473C (weiße Knopfschrift und Text auf Weiß je
+    /// 4,52:1; Blindtest v19: #C24036 wirkte wie Rotstift #C62E3A), dunkel die Marken-Koralle #F2655A mit dunkler Schrift
+    /// (6,4:1; Leuchtdichte 0,29, der Kern hellt erst unter 0,26 auf). System-`tint` in den App-Bildschirmen ist
+    /// `coralText` (RootView), damit Akzent-Text nie auf dem Grund steht.
     /// Menüleiste `classic` ohne Mittelknopf (Blindtest v10, 18./19.12.): Die Leiste `quiet` zeigt im Kern immer eine
     /// eckige Taste in der Mitte (Form und Größe fest, nur das Zeichen wählbar) und glich damit GainPlate fast deckungsgleich.
     /// `classic` erlaubt, den Knopf auf allen Reitern auszublenden (`hidesScanButtonOn` in RootView): eine ruhige Leiste
@@ -245,11 +246,19 @@ enum AppRecipe {
 /// - Tinte auf Grund 17,6:1 (dunkel 17,9:1); Nebentext auf Karte 4,8:1, auf Grund 4,5:1 (dunkel 6,2:1 bzw. 6,8:1).
 /// - Fläche `coral` hell und dunkel #F2655A: auf Weiß 3,1:1, auf Grund 2,9:1 – nur Fläche und Strich (Periode, Bogen,
 ///   Streifen, Punkte, Rand), nie Text auf Hell; dunkel auf Karte #16171C 5,8:1.
-/// - Knopf `action` hell #C24036 mit weißer Schrift 5,2:1; dunkel #F2655A mit dunkler Schrift #0B0B0F 6,4:1.
+/// - Knopf `action` hell #D0473C mit weißer Schrift 4,52:1; dunkel #F2655A mit dunkler Schrift #0B0B0F 6,4:1.
+///   Blindtest v19 (19.12.): #C24036 lag mit ΔE2000 4,7 fast auf Rotstift #C62E3A. #D0473C ist die hellste, korallen-
+///   ähnlichste Fläche, die weiße Schrift noch mit 4,5:1 trägt (Leuchtdichte 0,182, Grenze 0,183; Farbton Lab 34° wie
+///   #F2655A 32°, Rotstift 27°): ΔE2000 zu Rotstift 6,7 (vorher 4,7), zu #F2655A 10,4 (vorher 14,1). Heller geht mit
+///   weißer Schrift nicht; #F2655A selbst trägt Weiß nur mit 3,1:1. Der vorgeschlagene Bereich #D2473C–#D64B40 liegt bei
+///   4,46–4,25:1 und ist daher zu hell.
 /// - Text `coralText` hell #B8392F: auf Weiß 5,7:1, auf Grund 5,4:1, auf Tönung #FDEDEB 5,1:1; dunkel #FF8A80: auf Karte
 ///   7,8:1, auf Grund 8,6:1, auf der neutralen dunklen Tönung #1E1F25 7,2:1.
-/// - Kern-Akzent `coreAccent` (Weiter, Gratis testen, Tarifwahl, Kern-Texte in Akzentfarbe) = `action`: hell #C24036,
-///   weiße Schrift 5,2:1, als Text auf Weiß 5,2:1 und auf Grund 4,8:1; dunkel #F2655A mit dunkler Schrift 6,4:1.
+/// - Kern-Akzent `coreAccent` (Weiter, Gratis testen, Tarifwahl, Kern-Texte in Akzentfarbe) = `action`: hell #D0473C,
+///   weiße Schrift 4,52:1, als Text auf Weiß (Tarif-Karten „7 Tage gratis“) 4,52:1; dunkel #F2655A mit dunkler Schrift
+///   6,4:1. Auf dem Grund steht er nur als Zeichen (Kern-Grund #F2F2F7 4,05:1, App-Grund #F6F7F9 4,21:1, Grenze für
+///   Zeichen 3:1): Text auf dem Grund schreibt die App in `coralText`, auch über `tint` (RootView). Der Kern schreibt
+///   Akzent-Text in Calendula nur auf weiße Karten (Tarif-Zeilen, Abzeichen-Banner).
 /// - Auswahl `coralSelect` hell #FBD9D5 mit Schrift #A8322A 5,1:1; dunkel #4A2220 mit Schrift #FF9A90 6,7:1.
 /// Abstand zu anderen Apps: Koralle ist im STILREGISTER nur für Calendula gewählt (Wohnidee „Terrazzo“ #E2553F und
 /// Pulsbuch „Wochendose“ #FF6F59 sind nur verworfene Vorschläge). Himmelblau bleibt nur für fruchtbare Tage.
@@ -263,7 +272,11 @@ enum Palette {
         })
     }
 
-    /// Grund aller Bildschirme: kühles Hellgrau, dunkel echtes Dunkel.
+    /// Grund aller Bildschirme: kühles Hellgrau #F6F7F9 (DESIGN_STANDARD §1: „Weiß #FFFFFF oder sehr helles kühles Grau
+    /// (#F6F7F9 … #FAFAFB)“), dunkel echtes Dunkel. Blindtest v19 maß #F4F8FB (JPEG ±3, im Rahmen). Der Kern-Grund
+    /// (Begrüßung, Bezahlseite) ist mit `backdrop: .grouped` das System-Grau #F2F2F7 und lässt sich über Theme/Rezept nicht
+    /// auf #F6F7F9 stellen (nur `.plain` = Weiß, dann stünden die weißen Kern-Karten ohne Kante auf Weiß). #F6F7F9 ist
+    /// der erlaubte Wert, der dem Kern-Grund am nächsten liegt. Angleichen braucht eine Kern-Änderung (BEGRUENDUNG.md).
     static let bg = dyn(0xF6F7F9, 0x0B0B0F)
     /// Karten und Blätter.
     static let surface = dyn(0xFFFFFF, 0x16171C)
@@ -284,16 +297,16 @@ enum Palette {
     static let coral = dyn(0xF2655A, 0xF2655A)
     /// Dunkle Koralle für Text und Links (mindestens 4,5:1 auf Weiß, Grund und Tönung, siehe oben).
     static let coralText = dyn(0xB8392F, 0xFF8A80)
-    /// Handlungs-Koralle der App-eigenen Knöpfe und Schalter (Hauptknopf, „+ Eintragen“, Speichern): hell tiefe Koralle
-    /// #C24036 mit weißer Schrift (5,2:1), dunkel die Marken-Koralle #F2655A mit dunkler Schrift (6,4:1).
-    static let action = dyn(0xC24036, 0xF2655A)
+    /// Handlungs-Koralle der App-eigenen Knöpfe und Schalter (Hauptknopf, „+ Eintragen“, Speichern): hell Knopf-Koralle
+    /// #D0473C mit weißer Schrift (4,52:1), dunkel die Marken-Koralle #F2655A mit dunkler Schrift (6,4:1).
+    static let action = dyn(0xD0473C, 0xF2655A)
     /// Schrift auf `action`: hell Weiß, dunkel fast Schwarz.
     static let onAction = dyn(0xFFFFFF, 0x0B0B0F)
-    /// Akzent für den Kern (Theme `accent`): derselbe Ton wie `action`, damit Kern- und App-Knöpfe gleich aussehen. Der
-    /// Kern schreibt damit auch Text auf Weiß und Grund (5,2:1 bzw. 4,8:1). Nur dort, wo der Kern zeichnet (Begrüßung,
-    /// Fragebogen, Bezahlseite, Menüleiste, System-`tint`).
+    /// Akzent für den Kern (Theme `accent`): derselbe Ton wie `action`, damit Kern- und App-Knöpfe gleich aussehen (eine
+    /// Markenfarbe, Blindtest v19). Der Kern schreibt damit auch Text auf weißen Karten (4,52:1). Nur dort, wo der Kern
+    /// zeichnet (Begrüßung, Fragebogen, Bezahlseite, Menüleiste).
     static let coreAccent = action
-    /// Schrift auf `coreAccent`: hell Weiß (5,2:1), dunkel fast Schwarz (6,4:1).
+    /// Schrift auf `coreAccent`: hell Weiß (4,52:1), dunkel fast Schwarz (6,4:1).
     static let onCoreAccent = onAction
     /// Helle Koralle-Tönung #FDEDEB (STILREGISTER): gewählter Kalendertag (Schrift `coralText` 5,1:1). Dunkel neutral
     /// #1E1F25 statt einer bräunlichen Tönung (Blindtest v13): eine Stufe heller als die Karte, Farbe trägt der Rand.
