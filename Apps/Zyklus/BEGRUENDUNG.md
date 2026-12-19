@@ -934,6 +934,29 @@ der CI übersetzt.
 - **Bewusst beibehalten:** „Eintragen“ getönt (v12/v13), Verlauf-Achse ab 20 (v14). Geschmacksthemen aus v15 (Fettsatz und
   Serife auf Begrüßung/Bezahlseite, Rechtslinks in einer Zeile) liegen weiter im Kern.
 
+### Abschluss nach Blindtest v16 (19.12.)
+
+Quelle: `entwuerfe/app-fotos-v16/blindtest.md`. **Gestaltungsziel erreicht:** leicht, modern, hochwertig: ja (knapp);
+menschlich oder KI-Standard: überwiegend menschlich; zu ähnlich: nein. Danach nur noch zwei objektive Fehler und ein Text:
+
+- **Menüleiste: Inhalt endet sichtbar vor der Leiste.** Die bisherige Ausblendung (`fadesAboveTabBar()` als Maske) wirkte
+  nicht: Der scrollende Bereich reicht bis unter die Leiste, die Ausblendung lag dort verdeckt, und angeschnittener Text
+  stand direkt unter dem Strich des aktiven Reiters (Heute: „Do. 17. Dez.“). Jetzt sitzt über dem Platz, den der Kern für
+  die Leiste freihält, eine zweite Einlage der App (`safeAreaInset`): 28 pt Verlauf zum Grund, darunter 12 pt voller Grund
+  (`Leicht.fadeHeight`, `Leicht.barGap`). Gilt für Heute, Kalender, Verlauf und Ich, hell und dunkel. Weil die Einlage den
+  Platz am Listenende schon mitbringt, ist `Leicht.pageBottom` von 48 auf 16 pt gesenkt. **Offen (Kern):** Strich und
+  Trennlinie selbst (`TabShell.classicBar`).
+- **Spanne: Heute und Kalender nennen denselben Tag.** „Beginn 24.–26. Dez.“ passte nicht zum Kalender, der nur den 24. als
+  „früher möglich“ zeigt (der 26. liegt im gestreiften Balken). Jetzt: „Frühestens 24. Dez. · Dauer Ø 5 Tage“
+  (`today.earliest`, 8 Sprachen), berechnet aus derselben Quelle wie der Kalender (`NextPeriod.possibleEarly`). Gibt es
+  keinen früheren Tag, entfällt der Zusatz. Kein „±“: neues Zeichen, und die Spanne ist nicht immer symmetrisch.
+  Test: `testNextPeriodIsOneSourceForAllScreens` erweitert.
+- **Bezahlseite: „am 6. Testtag“.** „Wir erinnern dich am %d. Testtag per Mitteilung.“ bzw. „Mit Mitteilungen erinnern wir
+  am %d. Testtag.“ (46 Zeichen mit Zahl, vorher 49); EN „on day %d of your trial“, NL „op dag %d van je proefperiode“;
+  FR, ES, IT, PT („le jour 6 de l’essai“ usw.) und PL („w 6. dniu próby“) waren schon natürlich.
+- **Bewusst beibehalten:** Verlauf-Achse ab 20 (v14), „Eintragen“ getönt (v12/v13), Kern-Seiten (Begrüßung, Bezahlseite)
+  ohne Serife **[Kern]**.
+
 ---
 
 ## Teil C – Sprachen und offene Hürden

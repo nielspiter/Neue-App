@@ -254,8 +254,8 @@
 "legend.possible" = "mogelijk eerder";
 "legend.forecastEarly" = "Menstruatie (voorspeld · mogelijk eerder)";
 "legend.fertileOvulation" = "Vruchtbare dagen · eisprong";
-"paywall.trialNote" = "We herinneren je op proefdag %d.";
-"paywall.trialNote.ask" = "Met meldingen herinneren we je op proefdag %d.";
+"paywall.trialNote" = "We herinneren je op dag %d van je proefperiode.";
+"paywall.trialNote.ask" = "Met meldingen herinneren we je op dag %d van de proef.";
 "arc.today" = "vandaag";
 "entry.tristate.hint" = "Leeg laten betekent ‘niet ingevuld’. ‘Niets hiervan’ of ‘geen bloeding’ betekent ‘nee’.";
 "entry.more.pill" = "Meer: pil";
@@ -302,7 +302,7 @@
 "me.about" = "Over";
 "me.privacy.short" = "Geen account, geen cloud: je invoer staat op deze iPhone en in je eigen apparaat-back-up.";
 "today.next" = "Menstruatie %1$@ · %2$@";
-"today.window" = "Begin %@";
+"today.earliest" = "Vanaf %@ mogelijk";
 "today.inAbout" = "over %d dagen";
 "today.rel.today" = "vandaag";
 "today.rel.tomorrow" = "morgen";

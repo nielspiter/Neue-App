@@ -12,15 +12,15 @@ enum Leicht {
     static let padding: CGFloat = 20
     /// Seitenrand der Bildschirme.
     static let gutter: CGFloat = 16
-    /// Freiraum am Ende jeder Seite mit Menüleiste (zusätzlich zum Platz, den der Kern für die schwebende Leiste
-    /// freihält): letzte Karte und letzte Zeile enden sichtbar über Leiste und Ausblendung (Blindtest v6, Kalender und Ich).
-    static let pageBottom: CGFloat = 48
+    /// Freiraum am Ende jeder Seite mit Menüleiste, zusätzlich zum Platz für Leiste und Ausblendung (beide als
+    /// Einlage, siehe `fadesAboveTabBar()`): letzte Karte und letzte Zeile enden sichtbar darüber (Blindtest v6, v16).
+    static let pageBottom: CGFloat = 16
     /// Höhe der weichen Ausblendung am unteren Rand des sichtbaren Bereichs (über der Menüleiste).
     static let fadeHeight: CGFloat = 28
-    /// Freier Streifen zwischen dem ausgeblendeten Inhalt und der Menüleiste (Blindtest v11: der Strich über dem aktiven
-    /// Reiter stieß an „Mi. 9. Dez.“ bzw. an die Kalender-Karte). Der Strich selbst sitzt im Kern an der Oberkante der
-    /// Leiste und ist von der App aus nicht verschiebbar.
-    static let barGap: CGFloat = 10
+    /// Freier Streifen (voller Grund) zwischen dem ausgeblendeten Inhalt und der Menüleiste (Blindtest v11, v16: der
+    /// Strich über dem aktiven Reiter lag auf angeschnittenem Text). Der Strich selbst sitzt im Kern an der Oberkante
+    /// der Leiste und ist von der App aus nicht verschiebbar.
+    static let barGap: CGFloat = 12
 }
 
 // MARK: Grund und Karten
@@ -31,21 +31,22 @@ extension View {
         background(Palette.bg.ignoresSafeArea())
     }
 
-    /// Scrollender Inhalt endet weich am unteren Rand des sichtbaren Bereichs, also über dem Platz, den der Kern für
-    /// die schwebende Menüleiste freihält (`safeAreaInset` in `TabShell`). Vorher lief der Inhalt hinter der halb
-    /// durchsichtigen Ausblendung der Leiste weiter und schimmerte grau durch (Blindtest v7: Heute, Kalender, Verlauf,
-    /// Ich). Nach oben bleibt der Inhalt unbegrenzt (läuft wie gewohnt unter die Statusleiste).
+    /// Scrollender Inhalt endet weich und sichtbar getrennt über der Menüleiste. Der Kern hält unter jeder Seite Platz
+    /// für die Leiste frei (`safeAreaInset` in `TabShell`); diese zweite, innere Einlage sitzt direkt darüber: oben
+    /// `Leicht.fadeHeight` Verlauf von durchsichtig zum Grund, darunter `Leicht.barGap` voller Grund. So steht nie Text
+    /// direkt unter dem Strich des aktiven Reiters. Blindtest v16: Die frühere Maske wirkte nicht, weil der scrollende
+    /// Bereich bis unter die Leiste reicht und die Ausblendung dort verdeckt lag. Die Einlage vergrößert zugleich den
+    /// Scroll-Abstand am Listenende, die letzte Zeile bleibt erreichbar.
     func fadesAboveTabBar() -> some View {
-        mask {
+        safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
-                Rectangle().fill(Color.black)
-                LinearGradient(colors: [Color.black, Color.black.opacity(0)], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [Palette.bg.opacity(0), Palette.bg], startPoint: .top, endPoint: .bottom)
                     .frame(height: Leicht.fadeHeight)
-                Color.clear
+                Palette.bg
                     .frame(height: Leicht.barGap)
             }
-            .padding(.top, -2000)
-            .padding(.horizontal, -40)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
     }
 

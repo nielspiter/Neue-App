@@ -260,7 +260,7 @@ enum NextPeriod {
 
 /// Texte der Vorausschau auf „Heute“ aus einer Datenquelle (`Forecast`, über `NextPeriod`): eine Hauptzeile
 /// („Periode in 6 Tagen · ca. 24. Dez.“ – die Tage zählen bis zu genau diesem Datum) und eine knappe Nebenzeile
-/// („Spanne 23.–25. Dez. · Dauer Ø 5 Tage“), im Kinderwunsch oder während des Fensters zusätzlich das fruchtbare Fenster
+/// („Frühestens 23. Dez. · Dauer Ø 5 Tage“, derselbe Tag wie „früher möglich“ im Kalender), im Kinderwunsch oder während des Fensters zusätzlich das fruchtbare Fenster
 /// (immer das laufende oder nächste, nie „vorbei“).
 struct ForecastText {
     var main: String
@@ -285,7 +285,9 @@ struct ForecastText {
             main = "–"
         }
         var parts: [String] = []
-        if let w = NextPeriod.window(f) { parts.append(T("today.window", DayRange.text(w))) }
+        // Blindtest v16: „Beginn 24.–26. Dez.“ passte nicht zum Kalender (dort nur der 24. als „früher möglich“, der 26.
+        // liegt im gestreiften Balken). Jetzt nennt Heute genau den frühesten Tag, den der Kalender als möglich zeigt.
+        if let early = NextPeriod.possibleEarly(f, today: today).min() { parts.append(T("today.earliest", early.dayMonth)) }
         parts.append(T("today.duration", f.periodLength))
         detail = parts.joined(separator: " · ")
         if showFertile, let upcoming = CycleMath.upcomingFertile(f, today: t), conceive || upcoming.window.contains(t) {

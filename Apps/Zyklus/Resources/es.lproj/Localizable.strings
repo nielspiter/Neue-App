@@ -302,7 +302,7 @@
 "me.about" = "Acerca de";
 "me.privacy.short" = "Sin cuenta ni nube: tus registros están en este iPhone y en tu propia copia de seguridad del dispositivo.";
 "today.next" = "Regla %1$@ · %2$@";
-"today.window" = "Inicio %@";
+"today.earliest" = "Posible desde el %@";
 "today.inAbout" = "en %d días";
 "today.rel.today" = "hoy";
 "today.rel.tomorrow" = "mañana";
