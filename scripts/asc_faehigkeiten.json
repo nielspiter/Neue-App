@@ -7,6 +7,10 @@
     {
       "identifier": "com.nielspiter.haarbild.widget",
       "name": "Haarbild Widget"
+    },
+    {
+      "identifier": "com.nielspiter.hausrunde.widget",
+      "name": "Lapio Widget"
     }
   ],
   "faehigkeiten": {
@@ -22,6 +26,9 @@
     ],
     "com.nielspiter.haarbild.widget": [
       "APP_GROUPS"
+    ],
+    "com.nielspiter.hausrunde": [
+      "HEALTHKIT"
     ]
   }
 }
