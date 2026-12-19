@@ -14,3 +14,4 @@
 - 2026-12-18 · Konto 1 · „Durcharbeiten bis TestFlight“ (ENTSCHEIDUNGSWEG) · Name Lapio, Umriss + Teilen-Bild mit Schutzzone, STORE/BEGRUENDUNG/VORSTELLUNG, TestFlight + Fotos gestartet
 - 2026-12-18 · Konto 1 · Fassung Lapio auf TestFlight (50283968528), CI grün, Fotos neu – vorläufiger Abschluss
 - 2026-12-19 · Zugang 2 (Teil 4) · Sperrbildschirm-Anzeige (Live-Aktivität, Dynamic Island), Apple Health (schreiben + Uhr-Läufe übernehmen), Kern-Texte in 8 Sprachen, Datenschutz-Manifest C617.1; CI grün (50466202920), TestFlight 50464912515 grün, Fotos neu (50464893334). iCloud wartet auf Niels' Ja.
+- 2026-12-20 00:10 Wien · Zugang 2 (Teil 4) · TestFlight 50551508334 grün (Kern-Texte in 8 Sprachen, Health-Absicherung).
