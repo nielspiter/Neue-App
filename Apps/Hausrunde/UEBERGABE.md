@@ -65,3 +65,13 @@ Entwürfe fertig 14.12. (erledigt) · TestFlight 22.12. · Rückmeldung/Sprachen
 „Wecker › Laufen & Rad (Teil 3) (stündlich)“ (trig_01TxCGrwAqtoqADXn7zjfAme, Minute 4) weckt Teil 3 (session_017o49zEAC5oGu8E13ppKja5).
 Alter Wecker Teil 2 (trig_015zt4jhhn3sYSy5SGkX5xWf) konnte nicht gelöscht werden (Freigabe verweigert) → Steuerung bitte löschen; Teil 2 beendet Runden still.
 Ältester Wecker Teil 1 (trig_01MjEYe1LXAUKADEAsBxz1ri) ebenfalls durch die Steuerung löschen. Keinen weiteren anlegen.
+
+## Übernahme Zugang 2 (19.12.2026 ~09:10 Wien, Teil 3 → Teil 4)
+Laut auftraege.md (18.12. 10:40) gehört Laufen ab 19.12. 9:00 ganz Zugang 2 (besitzer in projekte/laufen.json gesetzt). Teil 3 hatte das Kontext-Limit erreicht → Nachfolger „Laufen & Rad (Teil 4)“.
+Stand: Name **Lapio**, Grundstil Reflex, Teilen-Bild mit 200-m-Schutzzone, Store-Texte 8 Sprachen, BEGRUENDUNG/VORSTELLUNG, TestFlight 50283968528 grün (18.12.).
+Nächste Schritte (Teil 4, durchlaufend, keine Fragen an Niels – nur FUER_NIELS_AM_ENDE.md):
+1. Zuerst koordination/zugang2-beitraege.md und koordination/pruefung-z2/laufen.md (falls vorhanden) lesen, Passendes übernehmen.
+2. Sperrbildschirm-Anzeige (Live Activity: Zeit, km, Abstand zum Bestzeit-Ich) – Widget-Erweiterung in project.yml, nur App-Dateien.
+3. Apple Health (Workouts schreiben/lesen; Berechtigung → Hürde, als Annahme bauen), danach iCloud-Abgleich (CloudKit privat).
+4. Bildschirmfotos neu (Workflow „Bildschirmfotos“), dann TestFlight höchstens einmal am Tag.
+5. Astra-Aufträge frage-name-laufen-1 / frage-prio-design-laufen-v2-1 sind durch die Entscheidung 18.12. erledigt – nur noch nachholen, falls Guthaben da und es Neues bringt.
