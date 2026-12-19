@@ -2,10 +2,10 @@
   "id": "pflanzen",
   "name": "Pflanzen bestimmen (Sepalio)",
   "bereich_id": "apps",
-  "zustaendig": "Konto 1",
+  "zustaendig": "Zugang 2 (1 App-Programmierung › Pflanzen bestimmen, Konto 2)",
   "leitbild": "PictureThis (Glority)",
   "kurz": "Neue App aus dem Branchenreport (aussortiert (voll, Foto-KI)).",
-  "aktualisiert": "2026-12-18T11:45",
+  "aktualisiert": "2026-12-19T09:15",
   "von": "1 App-Programmierung › Pflanzen bestimmen (Konto 1)",
   "ampel": "gelb",
   "fortschritt": 80,
@@ -389,6 +389,10 @@
   ],
   "verlauf": [
     {
+      "datum": "2026-12-19",
+      "text": "Übernahme durch Zugang 2 (Auftrag 18.12. 10:40); weiter: TestFlight erneut versuchen, iCloud-Abgleich prüfen, Store-Fassung abschließen"
+    },
+    {
       "datum": "2026-12-18",
       "text": "TestFlight-Lauf 50265594227: App gebaut, Hochladen scheiterte am fehlenden App-Eintrag bei Apple; wartet auf Niels."
     },
@@ -511,5 +515,5 @@
     "webversion": "nur Enzyklopädie im Netz",
     "soll_schritt_2": "Abgleich über iCloud des Nutzers"
   },
-  "besitzer": "Konto 1"
+  "besitzer": "Zugang 2"
 }
