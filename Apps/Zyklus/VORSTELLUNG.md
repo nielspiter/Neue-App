@@ -1,6 +1,6 @@
 # Calendula – Vorstellung
 
-![Heute](entwuerfe/app-fotos-v5/Zyklus-3-heute.jpg)
+![Heute](entwuerfe/app-fotos-v17/Zyklus-3-heute.jpg) ![Kalender](entwuerfe/app-fotos-v17/Zyklus-5-kalender.jpg) ![Eintragen](entwuerfe/app-fotos-v17/Zyklus-4-eintragen.jpg)
 
 **Was die App kann:** Periode, Stimmung und Beschwerden eintragen. Die Periode braucht dafür 1 Tipp, drei Beschwerden 5 Tipps. Die App
 schätzt, wann die nächste Periode und die fruchtbaren Tage ungefähr kommen. Sie zeigt alles im Kalender und im Verlauf und erstellt einen
@@ -16,20 +16,23 @@ Geschwister-App „Schwangerschaft“.
    selbst. Das ist die Antwort auf das größte Misstrauen gegenüber dem Marktführer Flo.
 2. **Name „Calendula“** (Ringelblume, von lat. *calendae*, „erster Tag des Monats“). Er funktioniert in allen 8 Sprachen. Astra hat
    blind abgestimmt: Calendula 20 Punkte, Platz 1.
-3. **Hell und leicht** nach dem Design-Standard. Die einzige Akzentfarbe ist Koralle. Türkis steht für die fruchtbaren Tage,
-   Ringelblumen-Orange taucht nur klein auf. Auf der Startseite steht ein eigener Zyklus-Bogen statt Flos rosa Kreis.
+3. **Hell und leicht, mit eigener Marke.** Ringelblumen-Orange ist die einzige warme Farbe (Knöpfe und Periode), Himmelblau steht für
+   die fruchtbaren Tage. Eine eigene Ringelblume ist das Zeichen (App-Symbol, Begrüßung, Startseite), Titel und große Zahlen in
+   Serifenschrift. Auf der Startseite steht ein offener Zyklus-Bogen statt Flos rosa Kreis; die Menüleiste hat keinen Extraknopf.
 4. **Ehrlich bei der Vorausschau.** Sie nennt einen Zeitraum statt eines Tages und ist immer als „geschätzt“ markiert. Die fruchtbaren
    Tage sind sichtbar (Annahme „ja“, braucht das Ja von Niels) und lassen sich abschalten.
 5. **Faires Abo.** 35,99 € im Jahr mit 7 Tagen Test oder 6,99 € im Monat, kein Wochenabo. Eintragen, Kalender, Vorausschau,
    Erinnerungen und der Bericht über 3 Zyklen bleiben gratis. Premium enthält Muster rund um die Periode und den Bericht über alle Zyklen.
 
-**Stand 18.12.2026:**
+**Stand 19.12.2026:**
 - Alle Bildschirme sind gebaut, in 8 Sprachen.
-- Die Prüfläufe in der CI sind grün (zuletzt Prüflauf 11).
+- Die Prüfläufe in der CI sind grün (zuletzt Prüflauf 25, Build und alle Tests).
+- Gestaltungsziel erreicht: 11 blinde Prüfungen (v6–v16); zuletzt hochwertig ja (knapp), überwiegend menschlich, keine
+  Verwechslung mit Flo, Clue oder den eigenen Apps. Fotos: `entwuerfe/app-fotos-v17/`.
 - Bildschirmfotos und App-Store-Texte sind fertig.
 - **TestFlight wartet auf den App-Eintrag bei Apple**: Calendula · com.nielspiter.zyklus. Den Eintrag kann nur Niels anlegen.
-- Offen sind die Marke „Calendula“, das Ja zu den fruchtbaren Tagen, Name und Anschrift in der Datenschutzerklärung und ein neuer
-  Blindtest des Designs.
+- Offen sind die Marke „Calendula“, das Ja zu den fruchtbaren Tagen und Name und Anschrift in der Datenschutzerklärung.
+- Nur im gemeinsamen Kern lösbar (bewusst nicht angefasst): Serifenschrift und eigene Blüte auf Begrüßung und Bezahlseite.
 
 **Mehr dazu:**
 - Jeder Bildschirm mit Begründung, Alternativen und dem, was schon vorbereitet ist: [BEGRUENDUNG.md](BEGRUENDUNG.md)

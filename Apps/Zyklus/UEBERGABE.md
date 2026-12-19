@@ -123,8 +123,14 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 - Verdacht: ChoiceChip singleLine mit minimumScaleFactor (Layout-Schleife) → entfernt 613e05226. Prüflauf 15 (50377304055) zweimal an GitHub-Störung gescheitert (git fetch abgebrochen), nicht weiter wiederholt.
 - Versehentlich Zweig `x` angelegt, Löschen hier 403 → an Steuerung gemeldet.
 
+## Stand 19.12. ca. 02:30 Wien (Konto 1)
+- Blindtests v9–v16 mit je einer Korrekturrunde (Ringelblumen-Orange, eigene Blüte, Menüleiste classic ohne Mittelknopf, Tropfen-Stufen,
+  Heute-Punkt einheitlich, Kalender-Bänder je Woche, Bericht-Text wahrheitsgemäß). Prüfläufe 17–25 grün (19 einmal Build-Fehler, sofort behoben).
+- **Gestaltungsziel erreicht (Blindtest v16): hochwertig ja (knapp) / überwiegend menschlich / keine Verwechslung.** Letzte Fehler danach behoben (3f5427390), Fotos v17.
+- VORSTELLUNG.md auf Stand 19.12. Bewusst beibehalten (Hin-und-her der Blindtests): Eintragen-Knopf getönt, Verlauf-Achse ab 20.
+- TestFlight erneut versucht (Lauf 50424105044).
+
 ## Nächster Schritt
-1. Prüflauf 15 neu starten (neuer Merge-Commit auf claude/zyklus-lauf mit [fotos]). Ist „Ich“ weiter leer: fadesAboveTabBar auf MeView entfernen, sonst nächste Verdächtige in MeView.
-2. Danach Fotos v9 + Blindtest v8 (Pflicht DESIGN_STANDARD 4: ja/menschlich/nein). Offen laut BEGRUENDUNG: Bogen ohne Karte, weniger Karten Verlauf/Ich, Menüleiste wie Leichtraum, Bezahlseite (nur Kern).
-2. TestFlight 50266432458: Archiv gebaut und signiert, Upload scheitert an fehlendem App-Eintrag („Error Downloading App Information“). Erneut, sobald Calendula in FUER_NIELS_AM_ENDE als angelegt markiert ist (testflight.yml, app=Zyklus, ref claude/zyklus-lauf).
-3. BEGRUENDUNG.md nach neuen Fotos aktualisieren (Bilder mit Himmelblau).
+1. TestFlight-Ergebnis prüfen. Scheitert der Upload wieder an „Error Downloading App Information“: Apple-Eintrag fehlt noch (FUER_NIELS_AM_ENDE, Abschnitt Apple-Einträge) → später erneut (testflight.yml, app=Zyklus, ref claude/zyklus-lauf).
+2. Offen nur im Kern: Serifenschrift und Blüte auf Begrüßung/Bezahlseite, Leerraum Begrüßung, Fußfläche Bezahlseite.
+3. Offen bei Niels: Apple-Eintrag, Marke, Ja zu fruchtbaren Tagen, Anschrift in der Datenschutzerklärung.
