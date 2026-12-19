@@ -260,13 +260,20 @@ enum NextPeriod {
 }
 
 /// Texte der Vorausschau auf „Heute“ aus einer Datenquelle (`Forecast`, über `NextPeriod`): eine Hauptzeile
-/// („Periode in 6 Tagen · ca. 24. Dez.“ – die Tage zählen bis zu genau diesem Datum) und eine knappe Nebenzeile
-/// („Frühestens 23. Dez. · Dauer Ø 5 Tage“, derselbe Tag wie „früher möglich“ im Kalender), im Kinderwunsch oder während des Fensters zusätzlich das fruchtbare Fenster
-/// (immer das laufende oder nächste, nie „vorbei“).
+/// („Periode in 6 Tagen · ca. 24. Dez.“ – die Tage zählen bis zu genau diesem Datum), die Zusatzzeilen „Frühestens
+/// 23. Dez.“ (derselbe Tag wie „früher möglich“ im Kalender) und „Dauer Ø 5 Tage“ für den Ausklapper, im Kinderwunsch
+/// oder während des Fensters zusätzlich das fruchtbare Fenster (immer das laufende oder nächste, nie „vorbei“).
+/// Blindtest v22 (Maßnahme 3, F2): Im Normalfall (vor der nächsten Periode) steht unter der Hauptzeile keine graue Zeile
+/// mehr; „Frühestens …“ und „Dauer Ø …“ stehen als eigene Zeilen (`more`) im Ausklapper „Wie berechnet?“, ohne „·“.
+/// Vorher bildete die NL-Zeile „Vanaf 24 dec mogelijk · Duur gemiddeld / 5 dagen“ eine Waise: „5 dagen“ war richtig
+/// geschützt und brach deshalb als Ganzes um. In eigener Zeile passt „Duur gemiddeld 5 dagen“.
+/// `detail` gibt es nur noch während der Periode und bei Verspätung (dann die einzige graue Zeile).
 struct ForecastText {
     var main: String
     var detail: String?
     var fertile: String?
+    /// Zusatzzeilen für den Ausklapper „Wie berechnet?“ (frühester Beginn, Dauer), je eine Zeile.
+    var more: [String] = []
 
     init(_ f: Forecast, today: Date, showFertile: Bool, conceive: Bool) {
         let t = CycleMath.day(today)
@@ -293,7 +300,7 @@ struct ForecastText {
             parts.append(T("today.earliest", NoBreak.all(early.dayMonth)))
         }
         parts.append(NoBreak.numbers(T("today.duration", f.periodLength)))
-        detail = parts.joined(separator: NoBreak.dot)
+        more = parts
         if showFertile, let upcoming = CycleMath.upcomingFertile(f, today: t), conceive || upcoming.window.contains(t) {
             fertile = T("today.fertileWindow", NoBreak.all(DayRange.text(upcoming.window)))
         }

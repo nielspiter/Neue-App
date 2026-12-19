@@ -210,9 +210,13 @@ final class LeitbildLogicTests: XCTestCase {
         XCTAssertEqual(NextPeriod.possibleEarly(f, today: today).min(), d(2026, 11, 24))
         let text = ForecastText(f, today: today, showFertile: false, conceive: false)
         let earliest = T("today.earliest", NoBreak.all(d(2026, 11, 24).dayMonth))
-        XCTAssertEqual(text.detail?.hasPrefix(earliest), true)
+        // Blindtest v22: „Frühestens“ und „Dauer“ stehen als eigene Zeilen im Ausklapper, keine graue Zeile darunter.
+        XCTAssertNil(text.detail)
+        XCTAssertEqual(text.more.count, 2)
+        XCTAssertEqual(text.more.first, earliest)
         // Blindtest v19: Datum und „Zahl Einheit“ ohne normales Leerzeichen dazwischen.
-        XCTAssertEqual(text.detail?.contains("5 "), false)
+        XCTAssertFalse(text.more.joined(separator: "|").contains("5 "))
+        XCTAssertFalse(text.more.joined().contains("·"), "keine Trennpunkte in den Zusatzzeilen")
         XCTAssertEqual(NextPeriod.dateText(f)?.contains(" "), false)
     }
 
@@ -408,6 +412,57 @@ final class DesignV31LogicTests: XCTestCase {
         XCTAssertEqual(CycleBar.position(20, axis: axis, width: width, inset: inset), inset, "Achsenanfang")
         XCTAssertEqual(CycleBar.position(33, axis: axis, width: width, inset: inset), width - inset, "Achsenende: Punkt ganz sichtbar")
         XCTAssertEqual(CycleBar.position(40, axis: axis, width: width, inset: inset), width - inset, "außerhalb = Rand")
+    }
+
+    /// Blindtest v22 (F2): Die Hauptzeile zerfällt am Trennpunkt in genau zwei Teile (für die Darstellung in zwei Zeilen
+    /// ohne Punkt, wenn sie nicht in eine Zeile passt); in keinem Teil bleibt ein „·“. 8 Sprachen.
+    func testMainLineSplitsAtDotInAllLanguages() {
+        let key = AppLanguageChoice.storageKey
+        let before = UserDefaults.standard.string(forKey: key)
+        defer {
+            if let before { UserDefaults.standard.set(before, forKey: key) } else { UserDefaults.standard.removeObject(forKey: key) }
+        }
+        let p = [PeriodSpan(start: d(2026, 9, 28), length: 5), PeriodSpan(start: d(2026, 10, 28), length: 5),
+                 PeriodSpan(start: d(2026, 11, 26), length: 5)]
+        let today = d(2026, 12, 19)
+        let f = CycleMath.forecast(periods: p, today: today)
+        for code in AppLanguageChoice.supported {
+            UserDefaults.standard.set(code, forKey: key)
+            let text = ForecastText(f, today: today, showFertile: false, conceive: false)
+            let parts = NoBreak.parts(text.main)
+            XCTAssertEqual(parts.count, 2, "\(code): \(text.main)")
+            XCTAssertFalse(parts.joined().contains("·"), code)
+            XCTAssertEqual(parts.last, NextPeriod.dateText(f), code)
+            XCTAssertNil(text.detail, code)
+        }
+        XCTAssertEqual(NoBreak.parts("ohne Punkt"), ["ohne Punkt"])
+    }
+
+    /// Blindtest v22 (F3): Reiter und Seitentitel heißen auf Französisch gleich („Aujourd’hui“), wie in DE/IT/NL/PT.
+    /// Polnisch bleibt bewusst kürzer im Reiter („Dziś“, Seite „Dzisiaj“) und ist hier nicht dabei.
+    func testTodayTabMatchesPageTitle() {
+        let key = AppLanguageChoice.storageKey
+        let before = UserDefaults.standard.string(forKey: key)
+        defer {
+            if let before { UserDefaults.standard.set(before, forKey: key) } else { UserDefaults.standard.removeObject(forKey: key) }
+        }
+        for code in ["de", "en", "fr", "es", "it", "pt", "nl"] {
+            UserDefaults.standard.set(code, forKey: key)
+            XCTAssertEqual(T("tab.today"), T("today.title"), code)
+        }
+    }
+
+    /// Blindtest v22 (Maßnahme 2): randlose Auswahlfelder. Schrift auf der ruhigen Fläche und auf der Koralle-Tönung
+    /// mindestens 4,5:1, hell und dunkel; die Fläche hebt sich sichtbar vom Blatt ab, bleibt aber ruhig.
+    func testBorderlessChipsKeepContrast() {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            XCTAssertGreaterThanOrEqual(contrast(Palette.ink, Palette.chipFill, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.coralSelectText, Palette.coralSelect, style), 4.5)
+            XCTAssertGreaterThanOrEqual(contrast(Palette.fertileText, Palette.fertileSelect, style), 4.5)
+            let edge = contrast(Palette.chipFill, Palette.surface, style)
+            XCTAssertGreaterThan(edge, 1.05, "Fläche sichtbar")
+            XCTAssertLessThan(edge, 1.5, "Fläche ruhig")
+        }
     }
 
     /// Kontrast nach WCAG zweier App-Farben in heller oder dunkler Darstellung.

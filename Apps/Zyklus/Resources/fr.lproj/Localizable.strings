@@ -1,5 +1,5 @@
 /* Calendula – fr (erzeugt von texte/gen_strings.py, nicht von Hand ändern) */
-"tab.today" = "Accueil";
+"tab.today" = "Aujourd’hui";
 "today.title" = "Aujourd’hui";
 "tab.calendar" = "Calendrier";
 "tab.history" = "Historique";

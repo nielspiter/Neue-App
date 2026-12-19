@@ -186,10 +186,12 @@ enum AppRecipe {
         freeNote: T("paywall.free")
     ) }
 
+    /// Abzeichen-Symbole als Umriss wie alle Symbole der App (Blindtest v22, Maßnahme 3: ein Symbolstil; vorher
+    /// `drop.fill` und `doc.text.fill`).
     static let badges: [Badge] = [
-        Badge(id: "first", title: T("badge.first"), detail: T("badge.first.d"), systemImage: "drop.fill"),
+        Badge(id: "first", title: T("badge.first"), detail: T("badge.first.d"), systemImage: "drop"),
         Badge(id: "cycle", title: T("badge.cycle"), detail: T("badge.cycle.d"), systemImage: "arrow.triangle.2.circlepath"),
-        Badge(id: "report", title: T("badge.report"), detail: T("badge.report.d"), systemImage: "doc.text.fill")
+        Badge(id: "report", title: T("badge.report"), detail: T("badge.report.d"), systemImage: "doc.text")
     ]
 
     /// Fragebogen: Begrüßung mit Grenzen, Ziel, übliche Längen, Geburtsjahr (ab 16).
@@ -316,6 +318,10 @@ enum Palette {
     static let coralSelect = dyn(0xFBD9D5, 0x4A2220)
     /// Schrift auf `coralSelect`: hell #A8322A 5,1:1, dunkel #FF9A90 6,7:1.
     static let coralSelectText = dyn(0xA8322A, 0xFF9A90)
+    /// Ungewähltes Auswahlfeld ohne Rand (Blindtest v22, Maßnahme 2: graue Ränder wirkten wie ein Web-Formular): ruhige
+    /// helle Fläche auf dem weißen Blatt, hell #F0F1F4, dunkel #24252B (Blatt #16171C). Schrift Tinte (hell 17:1, dunkel
+    /// 13:1).
+    static let chipFill = dyn(0xF0F1F4, 0x24252B)
     /// Gewähltes Auswahlfeld in Himmelblau (Ausfluss, Kinderwunsch): hell #D6E7FB, Schrift `fertileText` 5,0:1; dunkel
     /// #1A3A5C, Schrift 6,3:1.
     static let fertileSelect = dyn(0xD6E7FB, 0x1A3A5C)

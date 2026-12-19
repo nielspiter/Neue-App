@@ -220,7 +220,8 @@ struct EntryView: View {
     // MARK: Fragen
 
     /// Frage als Überschrift mit Gruppen-Symbol, darunter die Auswahlfelder. Alle Symbole in einem Stil (Blindtest v9):
-    /// Umriss, gleiche Strichstärke und Größe (`LineIcon`), alle in Tinte; Farbe tragen nur die gewählten Felder.
+    /// Umriss, gleiche Strichstärke und Größe (`LineIcon`), alle in Nebentext-Grau wie unter „Ich“ (Blindtest v22);
+    /// Farbe tragen nur die gewählten Felder.
     /// `count` > 0: kleine Zahl der gewählten Angaben hinter der Überschrift, getönt wie die gewählten Felder (Blindtest
     /// v14: gleichförmige Liste ohne Gewichtung; so sieht man beim Scrollen, wo schon etwas gewählt ist). Für VoiceOver
     /// verborgen, die Gruppe nennt ihre Antwort schon als Wert.
@@ -300,7 +301,7 @@ struct EntryView: View {
         .accessibilityHint(T("entry.tristate.hint"))
     }
 
-    /// Eine Stufe: Tropfen (Anzahl = Stärke) und Wort, gewählt getönt mit Koralle-Rand.
+    /// Eine Stufe: Tropfen (Anzahl = Stärke) und Wort, gewählt in Koralle-Tönung (ohne Rand, Blindtest v22).
     private func flowLevel(_ f: Flow, stacked: Bool) -> some View {
         let isOn = draft.flow == f
         let drops = HStack(spacing: 1) {
@@ -343,10 +344,9 @@ struct EntryView: View {
             }
             .padding(.horizontal, stacked ? 10 : 14)
             .frame(minWidth: 44, minHeight: 46)
-            .background(isOn ? selTone.tint : Palette.surface,
+            // Ohne Rand wie die Auswahlfelder (Blindtest v22, Maßnahme 2): ruhige Fläche, gewählt Koralle-Tönung.
+            .background(isOn ? selTone.tint : Palette.chipFill,
                         in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(isOn ? selTone.border : Palette.line, lineWidth: isOn ? 2 : 1))
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -397,7 +397,9 @@ struct EntryView: View {
     private func chip(_ s: Symptom, tone: GroupTone) -> some View {
         // Alle Merkmale als reine Wort-Kapseln (Blindtest v13: Wetter-Bildchen nur bei Stimmungen, Beschwerden ohne –
         // uneinheitlich; für Krämpfe, Brust, Pickel, Blähbauch gibt es keine eindeutigen SF-Symbole).
-        ChoiceChip(title: s.title, isOn: draft.symptoms.contains(s), tone: tone) {
+        // In der hellen Kinderwunsch-Karte (#F6F7F9) weiße Felder, sonst die ruhige Fläche auf dem weißen Blatt.
+        ChoiceChip(title: s.title, isOn: draft.symptoms.contains(s), tone: tone,
+                   fill: s.group == .fertility ? Palette.surface : Palette.chipFill) {
             draft.toggle(s)
             Haptics.tick()
         }
