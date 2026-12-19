@@ -1046,25 +1046,15 @@ struct CycleArc: View {
         // Schrift `Typo.note`, gleiches Gewicht; nur die Farbe trägt Bedeutung (Tinte = heute, Koralle = Periode,
         // Blau = fruchtbar, Grau = Geschätztes ohne eigene Farbe).
         // Blindtest v19 (Französisch „aujourd’hui“): Ein langes Wort passt außen nicht neben den Punkt, der Kartenrand
-        // schob es zurück auf den Punkt. Dann steht es über dem Punkt, mindestens 6 pt über dem Hof und 4 pt über dem
-        // Bogen an der Kante des Wortes, die der Mitte am nächsten ist (dort liegt der Bogen am höchsten). Kurze Wörter
-        // („heute“, „today“) bleiben außen daneben wie bisher.
+        // schob es zurück auf den Punkt. Dann steht es innen am Punkt (gleiche Regel wie die anderen Beschriftungen).
+        // Die Fassung „über dem Punkt“ (Rechnung über die Bogenhöhe) ließ die französische Heute-Seite im Fotolauf 28/29
+        // leer und ist wieder entfernt.
         if let todayT {
             let dot = point(todayT, r)
-            // Sperrfläche: Punkt 16 pt plus 2 pt Rand. Außen liegt die Ecke des Wortes 20 pt vom Punkt entfernt; nur ein
-            // vom Kartenrand zurückgeschobenes Wort reicht hinein.
+            // Sperrfläche: Punkt 16 pt plus 2 pt Rand.
             let keepClear = CGRect(x: dot.x - 10, y: dot.y - 10, width: 20, height: 20)
-            if !radial(todayLabel, t: todayT, inside: false, color: Palette.ink, gap: 13, avoiding: keepClear),
-               let todayLabel, !todayLabel.isEmpty {
-                let word = context.resolve(Text(todayLabel).font(Typo.note).foregroundColor(Palette.ink))
-                let w = word.measure(in: CGSize(width: size.width / 2, height: labelLine * 2)).width
-                let minX = min(max(dot.x - w / 2, 0), max(0, size.width - w))
-                let nearestX = min(max(cx, minX), minX + w)
-                let dx = min(abs(nearestX - cx), r)
-                let arcTop = cy - (r * r - dx * dx).squareRoot() - lw / 2
-                let bottom = min(dot.y - 12 - 6, arcTop - 4)
-                place(todayLabel, at: CGPoint(x: dot.x, y: bottom), anchor: .bottom, color: Palette.ink,
-                      avoiding: keepClear)
+            if !radial(todayLabel, t: todayT, inside: false, color: Palette.ink, gap: 13, avoiding: keepClear) {
+                radial(todayLabel, t: todayT, inside: true, color: Palette.ink, gap: 13, avoiding: keepClear)
             }
         }
         let below = cy + lw / 2 + 4
