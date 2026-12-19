@@ -105,7 +105,8 @@ struct MeView: View {
                     .accessibilityAddTraits(.isHeader)
             }
             // Nebeneinander, gleich breit und gleich hoch: je eine Zeile ohne Haken. Gewählt wie ein Segment getönt mit Koralle-
-            // Rand und Koralle-Schrift, nicht voll gefüllt (Blindtest v10: sah aus wie zwei Aktionsknöpfe).
+            // Rand 1,5 pt (Blindtest v24: Auswahl nicht nur an der Farbe) und Koralle-Schrift, nicht voll gefüllt
+            // (Blindtest v10: sah aus wie zwei Aktionsknöpfe).
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) { goalChips }
                 VStack(spacing: 10) { goalChips }
