@@ -55,3 +55,10 @@ Astra-Gesamtrangliste über alle 16: 1 Estimaro 17, 2 Valoro 17, 3 Erafolio 16; 
 Reserve: Valoro, dann Erafolio. Markenprüfung (DPMA/EUIPO/USPTO, App Store) als Hürde vor Veröffentlichung.
 Auftrag cznay1 `docs/qualitaet/gegenlesen/eingabe/name-fundwert-auftrag.md`, Zeile `frage-name-fundwert-1`. Danach gemeinsame blinde Bewertung, bis 3 Runden,
 Ergebnis ohne Rückfrage übernehmen (SOLL.md 19:40 Nr. 4). Bis dahin bleibt „Fundwert“ als Arbeitsname in der App.
+
+## Vorprüfung Name per Websuche (19.12.2026, Konto 1)
+- Erweiterte Websuche „Estimaro“ und „Estimaro app OR trademark OR company“: **kein Treffer** für eine App, Firma oder Marke dieses Namens.
+  Nächste Treffer nur ähnliche, andere Namen (ESTIMAKER, 1988 aufgegeben; IGS ESTIMATOR; ESTIMATOR'S ADVANTAGE, Bau-App) – keine Verwechslungsgefahr erkennbar.
+- Wortherkunft: spanisch „estimar“ = Wert ungefähr schätzen (RAE), lat. „aestimare“ – passt zur App in allen 8 Sprachen.
+- Grenze: Websuche ersetzt keine Registerprüfung. Offen bleibt die amtliche Recherche (DPMA, EUIPO, WIPO, USPTO, Klassen 9 und 42) und die App-Store-Suche;
+  aus der Arbeitsumgebung nicht erreichbar → Hürde 14.9 bleibt bis zur Einreichung offen.
