@@ -238,6 +238,13 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/pendelplan/privacy.html`, `support.html` auf `claude/eltern-leitbild`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja).
 
+## zyklus (Calendula, Ordner Zyklus)
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Archiv wird gebaut, Upload scheitert nur daran – zuletzt 19.12.).
+- **Datenschutzseite ausfüllen:** in `docs/zyklus/privacy.html` stehen noch Platzhalter für Name, Anschrift und E-Mail. Die Seite ist auf der Bezahlseite, unter „Ich“ und im Store verlinkt; vor dem Einreichen nötig.
+- **Ja zu den fruchtbaren Tagen** (Anzeige als Schätzung, abschaltbar, „nicht zur Verhütung geeignet“). Empfehlung: ja – gilt bis dahin als Annahme.
+- **Markenprüfung „Calendula“** (DPMA/EUIPO/USPTO Kl. 9/44) vor der Einreichung. Empfehlung: prüfen lassen.
+- **Abos anlegen** (Empfehlung, gilt als Annahme): `zyklus.premium.yearly` 35,99 €/Jahr mit 7 Tagen gratis, `zyklus.premium.monthly` 6,99 €/Monat, kein Wochenabo.
+
 ## Apple-Einträge (App Store Connect, je App einmal)
 Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus eine einzige Klick-Anleitung.
 - Fonotinta – Gespräche abschreiben · com.nielspiter.wortlaut · wortlaut · Deutsch (Projekt mitschrift)

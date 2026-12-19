@@ -682,7 +682,7 @@
   },
   {
    "datum": "2026-12-16",
-   "text": "19.12. früh: Gestaltungsziel erreicht – Blindtest v16: hochwertig ja (knapp), überwiegend menschlich, keine Verwechslung (Flo/Clue/Firmen-Apps). Seit 18.12.: Ringelblumen-Orange, eigene Blüte als Zeichen, Menüleiste ohne Mittelknopf, Tropfen-Stufen, eine Vorhersage-Quelle. Prüfläufe 17–24 grün. Letzte Kleinkorrekturen laufen; TestFlight wartet nur auf den Apple-Eintrag (FUER_NIELS_AM_ENDE)."
+   "text": "19.12.: Blindtest v16 bestanden; danach Prüfung Zugang 2: Orange und Serifen-Titel verstoßen gegen Stilregister bzw. Design-Standard, Kern-Texte in 6 Sprachen unübersetzt. Wird umgesetzt (Koralle, Sans, 8 Sprachen), danach Prüflauf + Blindtest. TestFlight wartet auf den Apple-Eintrag."
   },
   {
    "datum": "2026-12-15",
