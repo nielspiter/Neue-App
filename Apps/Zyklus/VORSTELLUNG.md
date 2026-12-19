@@ -1,10 +1,11 @@
 # Calendula – Vorstellung
 
-![Heute](entwuerfe/app-fotos-v5/Zyklus-3-heute.jpg)
+![Heute](entwuerfe/app-fotos-v17/Zyklus-3-heute.jpg) ![Kalender](entwuerfe/app-fotos-v17/Zyklus-5-kalender.jpg) ![Eintragen](entwuerfe/app-fotos-v17/Zyklus-4-eintragen.jpg)
 
-**Was die App kann:** Periode, Stimmung und Beschwerden eintragen. Die Periode braucht dafür 1 Tipp, drei Beschwerden 5 Tipps. Die App
+**Was die App kann:** Periode, Stimmung und Beschwerden eintragen (fast 40 Merkmale). Die Periode braucht dafür 1 Tipp, drei Beschwerden 5 Tipps. Die App
 schätzt, wann die nächste Periode und die fruchtbaren Tage ungefähr kommen. Sie zeigt alles im Kalender und im Verlauf und erstellt einen
-Bericht für die Frauenärztin (PDF/CSV).
+Bericht für die Frauenärztin (PDF/CSV). Das unterscheidet sie von der Zyklus-Anzeige in Apple Health: Tagebuch mit vielen Merkmalen,
+Bericht für die Frauenärztin, Verlauf je Zyklus als Balken und ein eigener Kinderwunsch-Modus (Temperatur, LH-Tests).
 
 **Was sie nicht kann:** Sie hilft nicht bei der Verhütung, stellt keine Diagnose und begleitet keine Schwangerschaft. Dafür gibt es die
 Geschwister-App „Schwangerschaft“.
@@ -16,20 +17,27 @@ Geschwister-App „Schwangerschaft“.
    selbst. Das ist die Antwort auf das größte Misstrauen gegenüber dem Marktführer Flo.
 2. **Name „Calendula“** (Ringelblume, von lat. *calendae*, „erster Tag des Monats“). Er funktioniert in allen 8 Sprachen. Astra hat
    blind abgestimmt: Calendula 20 Punkte, Platz 1.
-3. **Hell und leicht** nach dem Design-Standard. Die einzige Akzentfarbe ist Koralle. Türkis steht für die fruchtbaren Tage,
-   Ringelblumen-Orange taucht nur klein auf. Auf der Startseite steht ein eigener Zyklus-Bogen statt Flos rosa Kreis.
-4. **Ehrlich bei der Vorausschau.** Sie nennt einen Zeitraum statt eines Tages und ist immer als „geschätzt“ markiert. Die fruchtbaren
+3. **Hell und leicht, mit eigener Marke.** Koralle ist die einzige warme Farbe (Knöpfe und Periode), so wie sie im Stilregister für
+   Calendula eingetragen ist; Himmelblau steht für die fruchtbaren Tage. Eine feine, zweifarbige Ringelblume in Koralle ist das Zeichen
+   (App-Symbol, Begrüßung, Startseite). Die Schrift ist überall die iPhone-Schrift ohne Serifen, wie es der Design-Standard verlangt.
+   Auf der Startseite steht ein offener Zyklus-Bogen statt Flos rosa Kreis; die Menüleiste hat keinen Extraknopf.
+4. **Ehrlich bei der Vorausschau.** Sie nennt den erwarteten Tag und den frühesten möglichen Beginn (z. B. „ca. 25. Dez.“ und
+   „Frühestens 24. Dez.“) und ist immer als Schätzung markiert, auch direkt unter der Legende im Kalender. Die fruchtbaren
    Tage sind sichtbar (Annahme „ja“, braucht das Ja von Niels) und lassen sich abschalten.
 5. **Faires Abo.** 35,99 € im Jahr mit 7 Tagen Test oder 6,99 € im Monat, kein Wochenabo. Eintragen, Kalender, Vorausschau,
    Erinnerungen und der Bericht über 3 Zyklen bleiben gratis. Premium enthält Muster rund um die Periode und den Bericht über alle Zyklen.
 
-**Stand 18.12.2026:**
+**Stand 19.12.2026:**
 - Alle Bildschirme sind gebaut, in 8 Sprachen.
-- Die Prüfläufe in der CI sind grün (zuletzt Prüflauf 11).
+- Die Prüfläufe in der CI sind grün (zuletzt Prüflauf 25, Build und alle Tests).
+- 11 blinde Prüfungen (v6–v16); zuletzt hochwertig ja (knapp), überwiegend menschlich, keine Verwechslung mit Flo, Clue oder den
+  eigenen Apps. Fotos: `entwuerfe/app-fotos-v17/` (noch mit Orange und Serifen).
+- Prüfung durch Zugang 2 am 19.12. übernommen: Farbe zurück auf Koralle und Schrift zurück auf die iPhone-Schrift (beides war gegen
+  die Regeln), Bezahlseite und Fragebogen jetzt in allen 8 Sprachen, schlanker Knopf „Eintragen“. Neue Fotos stehen noch aus.
 - Bildschirmfotos und App-Store-Texte sind fertig.
 - **TestFlight wartet auf den App-Eintrag bei Apple**: Calendula · com.nielspiter.zyklus. Den Eintrag kann nur Niels anlegen.
-- Offen sind die Marke „Calendula“, das Ja zu den fruchtbaren Tagen, Name und Anschrift in der Datenschutzerklärung und ein neuer
-  Blindtest des Designs.
+- Offen sind die Marke „Calendula“, das Ja zu den fruchtbaren Tagen und Name und Anschrift in der Datenschutzerklärung.
+- Nur im gemeinsamen Kern lösbar (bewusst nicht angefasst): eigene Blüte statt Rosette auf der Bezahlseite.
 
 **Mehr dazu:**
 - Jeder Bildschirm mit Begründung, Alternativen und dem, was schon vorbereitet ist: [BEGRUENDUNG.md](BEGRUENDUNG.md)

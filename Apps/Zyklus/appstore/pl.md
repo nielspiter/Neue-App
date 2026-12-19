@@ -12,11 +12,11 @@ Okres i starania o dziecko
 
 ## Werbetext
 
-Zapisz okres jednym dotknięciem, zobacz kolejny jako uczciwy przedział dni i zabierz raport PDF do ginekologa. Bez konta, bez chmury, bez AI.
+Zapisz okres jednym dotknięciem, zobacz kolejny jako uczciwą prognozę i zabierz raport PDF do ginekolożki. Bez konta, bez chmury, bez AI.
 
 ## Beschreibung
 
-Calendula to dziennik okresu i starań o dziecko. Zapisujesz to, co zauważasz, a Calendula w zrozumiały sposób oblicza, kiedy mniej więcej wypadnie kolejny okres, i przygotowuje raport dla Twojego ginekologa. Bez konta, bez chmury, bez AI, bez serwera.
+Calendula to dziennik okresu i starań o dziecko, a nie tylko prosty podgląd cyklu: prawie 40 objawów do zapisania, raport dla Twojej ginekolożki, każdy cykl jako pasek w historii i osobny tryb starań o dziecko z temperaturą podstawową i testami LH. Bez konta, bez chmury, bez AI, bez serwera.
 
 ZAPIS W KILKA SEKUND
 • „Okres zaczął się dziś”: jedno dotknięcie na ekranie głównym.
@@ -27,9 +27,9 @@ ZAPIS W KILKA SEKUND
 ŁUK I LINIJKA CYKLU
 Na ekranie głównym łuk cyklu pokazuje, gdzie jesteś dziś, kiedy był okres i kiedy mniej więcej wypadnie kolejny. W kalendarzu to samo widzisz jako linijkę cyklu, a w historii każdy cykl jest paskiem na tej samej skali. Jednym spojrzeniem widzisz, jak długie są Twoje cykle i jak bardzo się różnią.
 
-PROGNOZA JAKO PRZEDZIAŁ
-• Kolejny okres jako przedział, np. „Początek przewidywany 18–20 gru”, zamiast jednego, pozornie dokładnego dnia.
-• Liczona ze średniej z maksymalnie sześciu ostatnich cykli. Jeśli Twoje cykle mocno się wahają, przedział się poszerza, a aplikacja Ci o tym mówi.
+UCZCIWA PROGNOZA
+• Oczekiwany dzień kolejnego okresu i najwcześniejszy możliwy początek, np. „ok. 25 gru” i „Możliwe od 24 gru”, zawsze oznaczone jako szacunek.
+• Liczona ze średniej z maksymalnie sześciu ostatnich cykli. Jeśli Twoje cykle mocno się wahają, możliwy początek przesuwa się wcześniej, a aplikacja Ci o tym mówi.
 • Dni płodne i owulacja, zawsze oznaczone jako „szacowane”.
 • Kalendarz z legendą: okres, prognoza, dni płodne, owulacja i Twoje wpisy.
 
@@ -38,7 +38,7 @@ STARANIA O DZIECKO
 • Temperatura podstawowa trafia też do raportu. Calendula nie analizuje temperatury ani testów.
 • Po pozytywnym teście ciążowym Calendula wstrzymuje prognozę.
 
-RAPORT DLA GINEKOLOGA
+RAPORT DLA GINEKOLOŻKI
 • PDF z długością cykli, długością okresu i częstymi objawami. Trzy ostatnie cykle za darmo.
 • Wszystkie wpisy wyeksportujesz w każdej chwili jako tabelę (CSV), również za darmo.
 • Raport opuszcza Twojego iPhone’a tylko wtedy, gdy sama go udostępnisz.
@@ -71,7 +71,7 @@ miesiączka,cykl,kalendarz,owulacja,płodne,dni,dziennik,temperatura,tabletka,gi
 
 ## Neu in dieser Version
 
-Pierwsza wersja Calendula: zapis okresu jednym dotknięciem, łuk cyklu, prognoza jako przedział, raport PDF dla ginekologa i osiem języków. Wszystko zostaje na Twoim iPhonie.
+Pierwsza wersja Calendula: zapis okresu jednym dotknięciem, łuk cyklu, uczciwie szacowana prognoza, raport PDF dla ginekolożki i osiem języków. Wszystko zostaje na Twoim iPhonie.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 17.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 19.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 26 | 30 | ja |
-| Werbetext | 141 | 170 | ja |
-| Beschreibung | 3856 | 4000 | ja |
+| Werbetext | 137 | 170 | ja |
+| Beschreibung | 3938 | 4000 | ja |
 | Schlüsselwörter | 99 Bytes | 100 | ja |
-| Neu in dieser Version | 173 | 4000 | ja |
+| Neu in dieser Version | 178 | 4000 | ja |

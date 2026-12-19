@@ -5,7 +5,7 @@ import PhotoCore
 /// Menü wie im Leitbild, eigene Namen: Heute · Kalender · Verlauf · Ich. Klassische Leiste über die ganze Breite (Kern
 /// `classic`, Blindtest v10) ohne Eintragen-Knopf: Er ist auf allen vier Reitern ausgeblendet (`hidesScanButtonOn`).
 /// Eintragen geht über den Knopf „Eintragen“ auf Heute und im Kalender (ein Tipp). Vorher: schwebende Pille mit rundem
-/// Knopf (glich Leichtraum), dann `quiet` mit eckigem orangem „+“ in der Mitte (glich GainPlate).
+/// Knopf (glich Leichtraum), dann `quiet` mit eckigem farbigem „+“ in der Mitte (glich GainPlate).
 /// `scanLabel`, `scanTitle` und `labelsAllTabs` wirken hier nicht und bleiben für einen Wechsel zurück stehen.
 /// Symbole (Blindtest v13: `sun.max`, `chart.bar` und `person.crop.circle` sind genau die Leistensymbole von Ketoblick,
 /// nebeneinander wirkten beide Apps wie Geschwister): Heute = Ring mit Punkt (`smallcircle.filled.circle`, gewählt

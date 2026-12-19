@@ -13,11 +13,11 @@ Private period & TTC diary
 
 ## Werbetext
 
-Log your period in one tap, see the next one as an honest date range and take a PDF report to your gynaecologist. No account, no cloud, no AI. It stays on your iPhone.
+Log your period in one tap, see the next one as an honest estimate and take a PDF report to your gynaecologist. No account, no cloud, no AI. It stays on your iPhone.
 
 ## Beschreibung
 
-Calendula is a diary for your period and for trying to conceive. You note what you notice; Calendula works out, in a way you can follow, roughly when your next period is due, and gives you a report to take to your gynaecologist. No account, no cloud, no AI, no server.
+Calendula is a diary for your period and for trying to conceive, and more than a simple cycle display: almost 40 things to log, a report for your gynaecologist, every cycle as a bar in your history and a dedicated trying-to-conceive mode with basal temperature and LH tests. No account, no cloud, no AI, no server.
 
 QUICK TO LOG
 • "My period started today": one tap on the home screen.
@@ -28,9 +28,9 @@ QUICK TO LOG
 CYCLE ARC AND CYCLE RULER
 On the home screen, the cycle arc shows where you are today, when your period was and roughly when the next one is due. The calendar shows the same as a cycle ruler, and in your history every cycle sits as a bar on the same scale. One glance shows how long your cycles are and how much they vary.
 
-FORECAST AS A RANGE
-• Your next period as a range, for example "Expected to start 18–20 Dec", rather than one falsely precise day.
-• Based on the average of your last six cycles or fewer. If your cycles vary a lot, the range gets wider and the app tells you so.
+HONEST FORECAST
+• The expected day of your next period and the earliest possible start, for example "about 25 Dec" and "Earliest 24 Dec", always marked as an estimate.
+• Based on the average of your last six cycles or fewer. If your cycles vary a lot, the earliest possible start moves earlier and the app tells you so.
 • Fertile days and ovulation, always marked as "estimated".
 • A calendar with a key: period, forecast, fertile days, ovulation and your entries.
 
@@ -72,7 +72,7 @@ cycle,tracker,menstrual,calendar,ovulation,fertile,fertility,bbt,temperature,lh,
 
 ## Neu in dieser Version
 
-The first version of Calendula: log your period in one tap, the cycle arc, a forecast shown as a range, a PDF report for your gynaecologist and eight languages. Everything stays on your iPhone.
+The first version of Calendula: log your period in one tap, the cycle arc, an honestly estimated forecast, a PDF report for your gynaecologist and eight languages. Everything stays on your iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -95,13 +95,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 17.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 19.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 26 | 30 | ja |
-| Werbetext | 167 | 170 | ja |
-| Beschreibung | 3711 | 4000 | ja |
+| Werbetext | 165 | 170 | ja |
+| Beschreibung | 3815 | 4000 | ja |
 | Schlüsselwörter | 100 Bytes | 100 | ja |
-| Neu in dieser Version | 193 | 4000 | ja |
+| Neu in dieser Version | 196 | 4000 | ja |

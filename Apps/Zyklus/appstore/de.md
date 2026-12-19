@@ -12,11 +12,11 @@ Periode & Kinderwunsch, privat
 
 ## Werbetext
 
-Periode mit einem Tipp eintragen, die nächste als ehrlichen Zeitraum sehen, Bericht für die Frauenärztin als PDF. Kein Konto, keine Cloud, keine KI.
+Periode mit einem Tipp eintragen, die nächste als ehrliche Schätzung sehen, Bericht für die Frauenärztin als PDF. Kein Konto, keine Cloud, keine KI.
 
 ## Beschreibung
 
-Calendula ist ein Tagebuch für deine Periode und deinen Kinderwunsch. Du trägst ein, was du an dir bemerkst. Calendula rechnet daraus nachvollziehbar, wann die nächste Periode ungefähr kommt, und gibt dir einen Bericht für deine Frauenärztin mit. Ohne Konto, ohne Cloud, ohne KI, ohne Server.
+Calendula ist ein Tagebuch für deine Periode und deinen Kinderwunsch, mehr als eine einfache Zyklus-Anzeige: fast 40 Merkmale zum Eintragen, ein Bericht für deine Frauenärztin, der Verlauf jedes Zyklus als Balken und ein eigener Kinderwunsch-Modus mit Basaltemperatur und LH-Tests. Ohne Konto, ohne Cloud, ohne KI, ohne Server.
 
 SCHNELL EINGETRAGEN
 • „Periode hat heute begonnen“: ein Tipp auf der Startseite.
@@ -25,11 +25,11 @@ SCHNELL EINGETRAGEN
 • Frühere Perioden im Kalender nachtragen oder korrigieren.
 
 ZYKLUSBOGEN UND ZYKLUSLINEAL
-Auf der Startseite zeigt der Zyklusbogen, wo du heute stehst, wann die Periode war und wann die nächste ungefähr kommt. Im Kalender siehst du dasselbe als Zykluslineal, im Verlauf liegt jeder Zyklus als Balken auf derselben Skala. So siehst du auf einen Blick, wie lang deine Zyklen sind und wie stark sie schwanken.
+Auf der Startseite zeigt der Zyklusbogen, wo du heute stehst, wann die Periode war und wann die nächste ungefähr kommt. Im Kalender siehst du dasselbe als Zykluslineal, im Verlauf liegt jeder Zyklus als Balken auf derselben Skala.
 
-VORAUSSCHAU ALS ZEITRAUM
-• Die nächste Periode als Zeitraum, zum Beispiel „Beginn voraussichtlich 18.–20. Dez.“, statt eines scheinbar genauen Tages.
-• Gerechnet aus dem Mittel deiner letzten bis zu sechs Zyklen. Schwanken deine Zyklen stark, wird der Zeitraum breiter, und die App sagt dir das.
+EHRLICHE VORAUSSCHAU
+• Der erwartete Tag der nächsten Periode und der früheste mögliche Beginn, zum Beispiel „ca. 25. Dez.“ und „Frühestens 24. Dez.“, immer als Schätzung gekennzeichnet.
+• Gerechnet aus dem Mittel deiner letzten bis zu sechs Zyklen. Schwanken deine Zyklen stark, rückt der früheste Beginn weiter nach vorn, und die App sagt dir das.
 • Fruchtbare Tage und Eisprung, überall als „geschätzt“ gekennzeichnet.
 • Kalender mit Legende: Periode, Vorausschau, fruchtbare Tage, Eisprung und deine Einträge.
 
@@ -71,7 +71,7 @@ zyklus,periodenkalender,menstruation,eisprung,fruchtbare,tage,tagebuch,basaltemp
 
 ## Neu in dieser Version
 
-Die erste Fassung von Calendula: Periode mit einem Tipp eintragen, Zyklusbogen, Vorausschau als Zeitraum, Bericht als PDF für die Frauenärztin, acht Sprachen. Alles bleibt auf deinem iPhone.
+Die erste Fassung von Calendula: Periode mit einem Tipp eintragen, Zyklusbogen, ehrlich geschätzte Vorausschau, Bericht als PDF für die Frauenärztin, acht Sprachen. Alles bleibt auf deinem iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 17.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 19.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 30 | 30 | ja |
 | Werbetext | 148 | 170 | ja |
-| Beschreibung | 3965 | 4000 | ja |
+| Beschreibung | 3968 | 4000 | ja |
 | Schlüsselwörter | 99 Bytes | 100 | ja |
-| Neu in dieser Version | 190 | 4000 | ja |
+| Neu in dieser Version | 196 | 4000 | ja |

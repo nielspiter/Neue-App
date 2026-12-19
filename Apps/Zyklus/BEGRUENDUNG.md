@@ -1,6 +1,6 @@
 # Calendula – warum die App so aussieht und was es sonst noch gab
 
-Stand 18.12.2026 · App-Ordner `Apps/Zyklus` · nach dem Entscheidungsweg (Zweig `claude/project-thread-cznay1`, Datei
+Stand 19.12.2026 (Prüfung Zugang 2 übernommen, Teil B Ende) · App-Ordner `Apps/Zyklus` · nach dem Entscheidungsweg (Zweig `claude/project-thread-cznay1`, Datei
 `koordination/ENTSCHEIDUNGSWEG.md`, Punkte 8–11). Alle Entscheidungen hier hat Claude als Empfehlung getroffen. Niels kann jede davon
 anders wählen; dann wird umgebaut. Das Protokoll mit Datum steht in `koordination/entscheidungen/zyklus.md` (gleicher Zweig).
 
@@ -956,6 +956,71 @@ menschlich oder KI-Standard: überwiegend menschlich; zu ähnlich: nein. Danach 
   FR, ES, IT, PT („le jour 6 de l’essai“ usw.) und PL („w 6. dniu próby“) waren schon natürlich.
 - **Bewusst beibehalten:** Verlauf-Achse ab 20 (v14), „Eintragen“ getönt (v12/v13), Kern-Seiten (Begrüßung, Bezahlseite)
   ohne Serife **[Kern]**.
+
+### Prüfung Zugang 2 übernommen (19.12.)
+
+Grundlage: `koordination/pruefung-z2/zyklus.md` (Stand e6922215d, Zweig cznay1), geprüft gegen `koordination/DESIGN_STANDARD.md` und
+`koordination/STILREGISTER.md`. Regel: Die Regeln gehen vor Wünschen aus Blindtests.
+
+**Rückkehr zu den Regeln (keine neue Geschmacksentscheidung).** Zwei Blindtest-Wünsche hatten gegen die Regeln geführt:
+- **Farbe Koralle statt Ringelblumen-Orange.** Blindtest v9 (18.12.) wünschte eine Farbe „aus dem Namen“; daraus wurde Orange
+  (#E27900, Knöpfe #F39320, Kern #B35C00). Das STILREGISTER führt für Calendula aber „#F2655A Koralle (Tönung #FDEDEB) GEWÄHLT“, Orange
+  ist an Setfolio (#BE450F) und Estimaro (#CC3F0B) vergeben, Bernstein an Tintono; DESIGN_STANDARD §2 verbietet Doppelungen. Jetzt:
+  Fläche/Periode #F2655A, Knöpfe und Kern-Akzent #C24036 mit weißer Schrift (5,2:1; als Text auf Weiß 5,2:1, auf Grund 4,8:1), dunkel
+  #F2655A mit dunkler Schrift (6,4:1), Text-Koralle #B8392F (5,7:1 auf Weiß, 5,1:1 auf Tönung; dunkel #FF8A80, 7,8:1), Tönung #FDEDEB,
+  Auswahl #FBD9D5/#A8322A (5,1:1). Himmelblau für fruchtbare Tage bleibt. Namen im Code `marigold…` → `coral…`. Test
+  `testCoralContrastsAfterReviewZ2` (ersetzt `testMarigoldContrastsAfterBlindtestV12`): alle Paare ≥ 4,5:1, hell und dunkel.
+  Der Einwand „Knopf braun-ocker“ (Z2, Inhaber) entfällt damit ohne helles Orange mit dunkler Schrift.
+- **Schrift SF Pro statt Serife.** Blindtest v7 (Maßnahme 1) und v9 wünschten eine eigene Bildsprache in Serife (New York).
+  DESIGN_STANDARD §1 und §3: „Keine Serifen-Titel“. Jetzt alle Stufen in `Typo` SF Pro (`design: .default`): Titel halbfett, große
+  Zahlen (Bogen, Ø) leicht, Text normal. Nicht Rounded (Nähe Leichtraum und Flo). Damit ist auch der Bruch zu Begrüßung und
+  Bezahlseite (Kern, Sans) weg.
+
+**Weiter übernommen:**
+- **Ringelblume feiner und flacher** (Z2: „wie Sonnenblumen-Clipart“): außen 14 schmale Blätter in Koralle (16 % statt 27 % des
+  Radius breit), dazwischen 14 kürzere in heller Koralle #FAB4AC, in der Mitte nur ein Punkt in dunkler Koralle #B8392F (15 % statt
+  36 % des Durchmessers, keine braune Mitte). Gleich in App (`CalendulaMark`), App-Symbol (`icon_motif.py`, neu erzeugt, auch
+  `marke/calendula-icon*.png`), Begrüßungsbild (`bild/begruessung.py`, neu erzeugt) und `AccentColor` (#C24036 / dunkel #F2655A).
+  Bei 60 px geprüft: zweifarbige Blüte bleibt lesbar.
+- **Kern-Texte in 8 Sprachen.** Der Kern hat nur de/en. Calendula setzt jetzt über `texts:` alle Kern-Schlüssel, die sie zeigen kann:
+  6 bisherige plus 42 neue (`core.*` in `texte/de_en.py` und `texte/uebersetzt.json`): Fragebogen (Zurück, Fortschritt, „1 von 5“,
+  Weiter, Überspringen, Geburtsjahr, Preis-Satz am Ende in App-Wortwahl „Eintragen bleibt immer gratis“ statt „Auswertungen gehören zu
+  Premium“), Altersgrenze `age.blocked.*`, `disclaimer.medical`, Bezahlseite (Jährlich/Monatlich, „pro Jahr/Monat“, Probezeit-Zeile,
+  „entspricht … pro Woche“, Knopf-Zeilen, Kleingedrucktes, Wiederherstellen, Nutzungsbedingungen, Datenschutz, Lade-Fehler,
+  Kauf-Meldungen), Abzeichen-Banner, Mitteilung vor Testende. Platzhalter wie im Kern (auch %1$@ … %4$@), geprüft gegen die
+  Kern-Dateien; `CoreText.template` formatiert mit `String(format:)`, Texte ohne Werte enthalten kein „%“. **Sprachwahl unter „Ich“:**
+  Der Kern liest seine Wortlaute nur beim Anlegen von `CoreServices`; darum legt `ZyklusApp` die Dienste beim Umschalten neu an
+  (`config` und `paywall` sind jetzt berechnet, `T()` liefert die App-Sprache). Test `testCoreTextsComeFromAppStrings`.
+  Hinweis: `disclaimer.medical` zeigt nur `CoreSettingsView`, die Calendula nicht nutzt (Z2 nahm an, er sei sichtbar); gesetzt ist er
+  trotzdem, falls der Kern ihn später woanders zeigt.
+- **Datenschutz-Manifest:** `NSPrivacyAccessedAPICategoryFileTimestamp` mit Grund C617.1 (Kern `ResultCache`, Vorbild GainPlate).
+- **Store-Texte (8 Sprachen) und VORSTELLUNG:** Beispiel jetzt wie die App („ca. 25. Dez.“ und „Frühestens 24. Dez.“, immer als
+  Schätzung). Abgrenzung zu Apple Health im ersten Absatz („mehr als eine einfache Zyklus-Anzeige“: fast 40 Merkmale, Bericht für die
+  Frauenärztin, Verlauf je Zyklus, Kinderwunsch-Modus) ohne fremden Produktnamen (Regel der Store-Texte); mit Namen in der neuen
+  Prüfnotiz für Apple (`appstore/README.md`). FR (vorher 3997/4000) zuerst gekürzt. Neu gezählt: Beschreibung DE 3968, EN 3815,
+  FR 3973, ES 3907, IT 3952, PT 3952, NL 3922, PL 3938 (alle ≤ 4000); Werbetexte ≤ 165 von 170.
+- **Kalender:** „Geschätzt · nicht zur Verhütung“ direkt unter der Legende (`cal.legend.note`, 8 Sprachen).
+- **Mehrzahl:** eigene Einzahl-Texte und Auswahl im Code für `me.calc.cycles`, `me.calc.periods`, `report.preview.more`,
+  `report.preview.pdf` und `report.preview.csv` (je `.one`).
+- **Wortlaute:** `today.end` DE „Periode beendet“, EN „Period ended“, FR „Règles terminées“, ES „Regla terminada“, IT „Mestruazioni
+  finite“, PT „Menstruação terminou“, NL „Menstruatie voorbij“, PL „Okres zakończony“. PL „dla ginekolożki“ (Begrüßung, Plan,
+  Verlauf) und „PDF dla lekarki“. IT Ziel „Voglio un figlio“ (16 statt 20 Zeichen; Store-Text IT angepasst).
+- **„+ Eintragen“** auf Heute und im Kalender: schlanke, ganz gefüllte Pille in Koralle, mittig, 48 pt hoch (`PillButtonStyle.slim`),
+  statt vollbreit getönt mit Rand (DESIGN_STANDARD §1: „ein klarer Hauptknopf … Pillenform“).
+
+**Nicht übernommen (mit Grund):**
+- **Verlauf-Achse ab 20:** bleibt (v7/v14: bei 28, 29 und 30 Tagen trennt eine Achse ab 0 die Balken nicht sichtbar; die Achse ist
+  beschriftet).
+- **Menüleiste `classic`:** bleibt (`quiet` glich GainPlate, die schwebende Pille Leichtraum). Angeschnittener Inhalt ist seit v16
+  durch die eigene Einlage über der Leiste gelöst; Strich und Trennlinie der Leiste sind Kern.
+- **„Erst etwas auswählen.“** bleibt: Blindtest v11 wollte eine Erklärung, warum „Speichern“ ohne Auswahl nichts tut; ein nur
+  ausgegrauter Knopf wirkte dort kaputt. Der Satz steht klein in Nebentext-Grau, nicht als Fehlermeldung in Rot.
+- **Heller Orange-Knopf mit dunkler Schrift** (Z2-Vorschlag): nicht, weil Orange nicht erlaubt ist; gelöst über Koralle (oben).
+- **Kalender-Schraffur / Legende auf 2 Zeilen, Begrüßung (fette Absätze, Lücke), Rosette auf der Bezahlseite:** nicht in dieser Runde;
+  Begrüßung und Bezahlseite zeichnet der Kern.
+- **Datenschutzseite (Platzhalter), Ja zu fruchtbaren Tagen, Eintrag in VARIANTEN.md:** liegen bei Niels bzw. beim Handbuch-Strang
+  (STILREGISTER-Zeile „Calendula … Koralle GEWÄHLT“ gibt es schon; die App folgt ihr jetzt).
+- **Neue Fotos** (alle Bildschirme, ES/PL, Bezahlseite in PL/FR): stehen aus; `entwuerfe/app-fotos-v17/` zeigt noch Orange und Serife.
 
 ---
 

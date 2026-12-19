@@ -32,6 +32,13 @@ struct ZyklusApp: App {
             .environment(\.locale, AppLanguageChoice.locale)
             // Sprache sofort umschalten: alle Ansichten neu zeichnen (SOLL-Nachtrag 04:40).
             .id(language)
+            // Kern-Texte (Bezahlseite, Fragebogen, Hinweise) folgen der App-Sprache: Der Kern liest seine eigenen Wortlaute
+            // nur beim Anlegen der Dienste (`CoreServices.init` setzt `CoreText.overrides` aus `config.texts`). Darum beim
+            // Umschalten neu anlegen, mit den Texten in der neuen Sprache (Prüfung Zugang 2, 19.12.). Kaufstand und
+            // Erinnerungen liegen bei Apple bzw. im System und gehen dabei nicht verloren.
+            .onChange(of: language) { _, _ in
+                core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+            }
         }
         .modelContainer(for: DayLog.self)
     }

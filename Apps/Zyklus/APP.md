@@ -16,15 +16,19 @@ geschätzt sehen und der Frauenärztin einen Bericht (PDF/CSV) mitgeben. Nur Tag
 | Abo | Muster rund um die Periode, Bericht über alle Zyklen |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Auswahl unter Ich → Sprache (sofort) |
 | Aufbau | classic (ohne Mittelknopf) · counter · tiles · mittig · planThenMain · calm · calm · none · cards · filled · capsule, solid · grouped · default, semibold |
-| Farben | hell (Weiß/kühles Grau), Ringelblumen-Orange #E27900 (Periode, Fläche), App-Knöpfe #F39320 mit dunkler Schrift, Text-Orange #9D4F00, Kern-Akzent #B35C00 mit weißer Schrift (Bezahlseite, Fragebogen; dunkel #F39320); eine Markenfarbe, seit 18.12. statt Koralle, seit 19.12. gelblicher (Blindtest v12); Himmelblau #3B8FE8 (fruchtbar), Eisprung #1D5FAF (Raute) – gültig: Sources/Recipe.swift (Palette) |
+| Farben | hell (Weiß/kühles Grau), Koralle #F2655A (Periode, Fläche, Blume; STILREGISTER „Calendula … GEWÄHLT“), Knöpfe und Kern-Akzent #C24036 mit weißer Schrift (dunkel #F2655A mit dunkler Schrift), Text-Koralle #B8392F (dunkel #FF8A80), Tönung #FDEDEB; seit 19.12. zurück von Ringelblumen-Orange auf Koralle (Prüfung Zugang 2: Orange ist an Setfolio und Estimaro vergeben); Himmelblau #3B8FE8 (fruchtbar), Eisprung #1D5FAF (Raute) – gültig: Sources/Recipe.swift (Palette) |
+| Schrift | SF Pro (Systemschrift) überall: Titel halbfett, große Zahlen leicht, Text normal; keine Serife, kein Rounded (seit 19.12., DESIGN_STANDARD §1 „Keine Serifen-Titel“) – gültig: Sources/Recipe.swift (Typo) |
 
 ## Eigener Nutzen (Apple 4.3)
 Nichts verlässt das iPhone (kein Konto, keine Cloud, keine Gemeinschaft), Bericht für die Frauenärztin (letzte 3 Zyklen gratis, alle mit Premium),
 Periode in 1 Tipp, keine Kaufaufforderung vor dem ersten Eintrag. Klar getrennt von „Schwangerschaft“ (andere Lebensphase).
+Abgrenzung zu Apple Health (Zyklusprotokoll, gratis, auf dem Gerät): Tagebuch mit fast 40 Merkmalen, Bericht für die Frauenärztin,
+Verlauf je Zyklus als Balken, Kinderwunsch-Modus mit Basaltemperatur und LH-Tests (Prüfnotiz in appstore/README.md).
 
 ## Datenblatt
 Perioden, Merkmale, Notizen, Temperaturen nur auf dem iPhone (SwiftData). Kein Server, keine KI, kein Konto.
-Bericht verlässt das Gerät nur, wenn die Nutzerin ihn selbst teilt. `PrivacyInfo.xcprivacy`: keine erhobenen Daten.
+Bericht verlässt das Gerät nur, wenn die Nutzerin ihn selbst teilt. `PrivacyInfo.xcprivacy`: keine erhobenen Daten; Gründe für
+UserDefaults (CA92.1) und Datei-Zeitstempel (C617.1, `ResultCache` im Kern).
 
 ## Restrisiko ohne Prüfung
 Vorausschau nur nach dem Kalender, überall „geschätzt“ und „nicht zur Verhütung“; keine Krankheitsnamen. Damit kein

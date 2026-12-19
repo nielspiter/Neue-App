@@ -12,11 +12,11 @@ Regla y fertilidad, en privado
 
 ## Werbetext
 
-Registra tu regla con un toque, mira la próxima como un intervalo honesto y lleva un informe en PDF a tu ginecóloga. Sin cuenta, sin nube, sin IA.
+Registra tu regla con un toque, mira la próxima como una estimación honesta y lleva un informe en PDF a tu ginecóloga. Sin cuenta, sin nube, sin IA.
 
 ## Beschreibung
 
-Calendula es un diario para tu regla y para cuando buscas embarazo. Tú registras lo que notas; Calendula calcula, de forma que puedas seguirlo, cuándo llegará aproximadamente tu próxima regla y te prepara un informe para tu ginecóloga. Sin cuenta, sin nube, sin IA, sin servidor.
+Calendula es un diario para tu regla y para cuando buscas embarazo, y más que una simple vista del ciclo: casi 40 síntomas para registrar, un informe para tu ginecóloga, cada ciclo como barra en el historial y un modo propio para buscar embarazo con temperatura basal y tests de LH. Sin cuenta, sin nube, sin IA, sin servidor.
 
 REGISTRAR EN SEGUNDOS
 • «Mi regla ha empezado hoy»: un solo toque en la pantalla de inicio.
@@ -25,11 +25,11 @@ REGISTRAR EN SEGUNDOS
 • Añade o corrige reglas anteriores en el calendario.
 
 ARCO Y ESCALA DEL CICLO
-En el inicio, el arco del ciclo muestra dónde estás hoy, cuándo tuviste la regla y cuándo llegará aproximadamente la próxima. En el calendario lo ves como escala del ciclo, y en el historial cada ciclo aparece como una barra en la misma escala. De un vistazo ves cuánto duran tus ciclos y cuánto varían.
+En el inicio, el arco del ciclo muestra dónde estás hoy, cuándo tuviste la regla y cuándo llegará aproximadamente la próxima. En el calendario lo ves como escala del ciclo, y en el historial cada ciclo aparece como una barra en la misma escala.
 
-PREVISIÓN COMO INTERVALO
-• Tu próxima regla como intervalo, por ejemplo «Inicio previsto del 18 al 20 dic.», en lugar de un día aparentemente exacto.
-• Calculada con la media de tus últimos seis ciclos como máximo. Si tus ciclos varían mucho, el intervalo se amplía y la app te lo indica.
+PREVISIÓN HONESTA
+• El día esperado de tu próxima regla y el inicio más temprano posible, por ejemplo «aprox. 25 dic.» y «Posible desde el 24 dic.», siempre marcados como estimación.
+• Calculada con la media de tus últimos seis ciclos como máximo. Si tus ciclos varían mucho, el inicio posible se adelanta y la app te lo indica.
 • Días fértiles y ovulación, siempre marcados como «estimados».
 • Calendario con leyenda: regla, previsión, días fértiles, ovulación y tus registros.
 
@@ -50,7 +50,7 @@ OCHO IDIOMAS
 Español, alemán, inglés, francés, italiano, portugués, neerlandés y polaco. Cambia el idioma cuando quieras en la app, en Yo → Idioma.
 
 TUS DATOS
-• Sin cuenta, sin servidor, sin sincronización en la nube, sin IA, sin publicidad, sin rastreo.
+• Sin sincronización en la nube, sin publicidad, sin rastreo.
 • Tus registros se guardan solo en este iPhone y, si la tienes activada, en tu propia copia de seguridad del dispositivo (copia de iCloud u ordenador).
 • Nosotros no vemos ninguno de tus datos. Puedes exportarlo o borrarlo todo tú misma en Yo.
 
@@ -71,7 +71,7 @@ periodo,ciclo,menstrual,calendario,ovulación,fértiles,temperatura,basal,píldo
 
 ## Neu in dieser Version
 
-Primera versión de Calendula: registra tu regla con un toque, el arco del ciclo, una previsión como intervalo, un informe en PDF para tu ginecóloga y ocho idiomas. Todo se queda en tu iPhone.
+Primera versión de Calendula: registra tu regla con un toque, el arco del ciclo, una previsión estimada con honestidad, un informe en PDF para tu ginecóloga y ocho idiomas. Todo se queda en tu iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -94,13 +94,13 @@ in der App (ab 16, SOLL.md). Entscheidung des Inhabers; das genaue Ergebnis zeig
 
 ## Zeichenzählung
 
-Gezählt mit Python am 17.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
+Gezählt mit Python am 19.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-Bytes).
 
 | Feld | Länge | Grenze | ok |
 |---|---|---|---|
 | Name | 9 | 30 | ja |
 | Untertitel | 30 | 30 | ja |
-| Werbetext | 146 | 170 | ja |
-| Beschreibung | 3913 | 4000 | ja |
+| Werbetext | 148 | 170 | ja |
+| Beschreibung | 3907 | 4000 | ja |
 | Schlüsselwörter | 98 Bytes | 100 | ja |
-| Neu in dieser Version | 191 | 4000 | ja |
+| Neu in dieser Version | 200 | 4000 | ja |
