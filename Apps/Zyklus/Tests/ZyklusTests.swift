@@ -533,6 +533,34 @@ final class DesignV31LogicTests: XCTestCase {
         XCTAssertEqual(Flow.allCases.map(\.level), [1, 2, 3, 4])
     }
 
+    /// Blindtest v21 (F3, NL „Menstruatie over 6 dagen ·“ / „ca. 25 dec“): Vor jedem Trennpunkt „·“ steht ein geschütztes
+    /// Leerzeichen, nie ein normales – in allen acht Sprachen, in Texten aus `T()` und in zusammengesetzten Zeilen.
+    func testDotSeparatorNeverEndsALine() {
+        XCTAssertEqual(NoBreak.dots("a · b · c"), "a\u{00A0}· b\u{00A0}· c")
+        XCTAssertEqual(NoBreak.dot, "\u{00A0}· ")
+        let key = AppLanguageChoice.storageKey
+        let before = UserDefaults.standard.string(forKey: key)
+        defer {
+            if let before { UserDefaults.standard.set(before, forKey: key) } else { UserDefaults.standard.removeObject(forKey: key) }
+        }
+        let p = [PeriodSpan(start: d(2026, 9, 28), length: 5), PeriodSpan(start: d(2026, 10, 28), length: 5),
+                 PeriodSpan(start: d(2026, 11, 26), length: 5)]
+        let today = d(2026, 12, 19)
+        let f = CycleMath.forecast(periods: p, today: today)
+        for code in AppLanguageChoice.supported {
+            UserDefaults.standard.set(code, forKey: key)
+            let text = ForecastText(f, today: today, showFertile: true, conceive: true)
+            let summary = EntrySummary.make(flow: .medium, isPeriod: true, symptoms: [.irritable, .cravings, .eggWhite],
+                                            temperature: nil, note: "").text
+            let lines = [text.main, text.detail ?? "", text.fertile ?? "", summary, T("cal.legend.note"),
+                         T("cal.legend.fertileOvulation"), T("note.estimate"), T("today.next", "x", "y")]
+            for line in lines {
+                XCTAssertFalse(line.contains(" ·"), "\(code): normales Leerzeichen vor „·“ in „\(line)“")
+            }
+            XCTAssertTrue(T("cal.legend.note").contains("\u{00A0}·"), code)
+        }
+    }
+
     // MARK: Heute: Bogen = genau ein Zyklus
 
     /// Blindtest v7: Tag 24 von ca. 29 steht bei 24/29 des Bogens (vorher bei 69 %, weil der Bogen bis zum Ende der

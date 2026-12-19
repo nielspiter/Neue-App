@@ -62,8 +62,10 @@ enum LocalizedBundle {
 }
 
 /// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.
+/// Trennpunkte „ · “ bekommen davor ein geschütztes Leerzeichen (`NoBreak.dots`, Blindtest v21): der Punkt steht nie
+/// am Zeilenende.
 func T(_ key: String) -> String {
-    LocalizedBundle.current.localizedString(forKey: key, value: nil, table: nil)
+    NoBreak.dots(LocalizedBundle.current.localizedString(forKey: key, value: nil, table: nil))
 }
 
 func T(_ key: String, _ args: CVarArg...) -> String {
@@ -120,6 +122,14 @@ enum DayRange {
 /// Zusammensetzen der Texte, damit die Übersetzungen selbst normale Leerzeichen behalten.
 enum NoBreak {
     static let space = "\u{00A0}"
+    /// Trennpunkt zwischen zwei Teilen einer Zeile: geschütztes Leerzeichen VOR dem „·“, normales danach. So bricht die
+    /// Zeile nur nach dem Punkt um, nie davor (Blindtest v21, NL: „Menstruatie over 6 dagen ·“ / „ca. 25 dec“).
+    static let dot = "\u{00A0}· "
+
+    /// Jeder Trennpunkt „ · “ im Text wird zu `dot`. Gilt für alle Texte aus `T()` und für zusammengesetzte Zeilen.
+    static func dots(_ s: String) -> String {
+        s.replacingOccurrences(of: " · ", with: dot)
+    }
 
     /// Alle Leerzeichen geschützt: kurze Gruppen wie „ca. 25. Dez.“, „25 dec“, „in 6 Tagen“, „18.–20. Dez.“.
     static func all(_ s: String) -> String {

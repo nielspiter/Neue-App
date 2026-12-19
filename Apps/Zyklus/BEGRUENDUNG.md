@@ -1078,6 +1078,52 @@ kleinen Korrekturen“), `koordination/DESIGN_STANDARD.md` und `koordination/STI
 **Nicht in dieser Runde:** Reiter-Markierung auf der Kante (Fehler 8, Kern `TabShell`), Begrüßung fett/Rosette (Kern), Eintragen-Kopf
 als Textknöpfe, „Als Tabelle anzeigen“ in Grau. Neue Fotos stehen aus.
 
+### Korrekturen nach Blindtest v21 (19.12.)
+
+Grundlage: `entwuerfe/app-fotos-v21/blindtest.md` (Urteil „teilweise / eher KI-Standard (knapp) / teilweise zu ähnlich /
+4 Verstöße / mit kleinen Korrekturen“), Maßnahme 3 (Kleinfehler F1–F5) ganz, Maßnahme 2 zum ersten Teil.
+
+- **F1 Kalender-Legende:** „Geschätzt · nicht zur Verhütung“ stand im selben Fluss direkt hinter „Eintrag“ (DE, PT: las sich
+  wie „Eintrag geschätzt“), in IT in eigener Zeile. Jetzt in allen Sprachen immer eigene Zeile unter den Legenden-Einträgen
+  (`CalendarView.legend`: VStack aus `FlowRows` mit den Zeichen und darunter der Hinweis, klein, Nebentext-Grau).
+- **F2 Menüleiste:** Auf allen Heute-Fotos (hell und dunkel) lief Text bis an den roten Reiter-Strich („Do. 10. Dez.“ wirkte
+  durchgestrichen) – die Einlage `fadesAboveTabBar()` aus v16 war auf den Fotos nicht zu sehen. Sie hing am `ScrollView`
+  innerhalb des `NavigationStack`; vermutlich kam die Einlage des Kerns (Platz für die Leiste) dort nicht an, und der Streifen
+  lag hinter der Leiste. Jetzt hängt sie außen am `NavigationStack` (Heute, Kalender, Verlauf, Ich), direkt in der Kette mit
+  der Einlage des Kerns. Deckender Grund `Palette.bg` direkt über der Leiste von 12 auf **16 pt** (`Leicht.barGap`), darüber
+  20 pt Verlauf (`Leicht.fadeHeight`, vorher 28). Strich und Trennlinie selbst bleiben Kern (`TabShell.classicBar`).
+  Am nächsten Fotolauf prüfen.
+- **F3 Trennpunkt nie am Zeilenende:** NL „Menstruatie over 6 dagen ·“ / „ca. 25 dec“. Jetzt steht vor jedem „·“ ein
+  geschütztes Leerzeichen, danach ein normales (`NoBreak.dot` = „\u{00A0}· “): in allen Texten aus `T()` (`NoBreak.dots`,
+  also auch übersetzte Vorlagen wie `today.next` „Menstruatie %1$@ · %2$@“, `cal.legend.note`, `note.estimate`) und beim
+  Zusammensetzen (`ForecastText`, `EntrySummary`, Tageskarte im Kalender, Verlauf-Kopfzeile und Tabelle). Die Übersetzungen
+  selbst behalten normale Leerzeichen. Test `testDotSeparatorNeverEndsALine` (8 Sprachen: nie „ ·“ mit normalem Leerzeichen).
+- **F4 „heute“ am Bogen:** DE „heute“ stand rechts neben dem Punkt, NL „vandaag“ darüber (der Kartenrand schob es), FR
+  „aujourd’hui“ fehlte auf dem v21-Foto ganz (außen kein Platz, innen sperrt der Mitteltext). Nachgerechnet (Karte 321 und
+  358 pt breit, Tag 24 von 29): außen neben dem Punkt passen nur Wörter bis etwa 40–50 pt, innen nie (Mitteltext 160 pt
+  breit). Einheitliche Regel für alle Sprachen: immer außen, die Lage auf dem Bogen auf 26 % bis 74 % begrenzt
+  (`labelT = min(max(todayT, 0.26), 0.74)`). Auf den flachen Enden steht das Wort damit außen schräg über dem Punkt, in jeder
+  Sprache an derselben Stelle; dort ist auch für „aujourd’hui“ Platz. Bei Tag 24/29 (83 %) steht „heute“ jetzt oben rechts
+  über dem Punkt statt daneben. Eine Zeile, keine neue Rechnung; „innen“ bleibt nur als Notfall, falls außen etwas im Weg ist.
+- **F5 Verlauf-Achse:** rechts stand „33 Tage“, die Zahl damit gut 45 pt vor dem Balkenende. Jetzt nur „33“, rechtsbündig am
+  Ende der Balkenfläche (gleiche Spalten wie die Balken); die Einheit „Tage“ steht schon im Kopf der Karte. Die
+  Bedienungshilfe sagt weiter „Achse von 20 bis 33 Tagen“.
+- **Heute neu geordnet (Maßnahme 2, Teil 1):** „+ Eintragen“ ist die letzte Zeile der Bogen-Karte (unter „Wie berechnet?“),
+  nicht mehr eine Pille zwischen zwei Karten. Ohne Vorausschau (Pause, noch keine Periode) bleibt der Knopf unter der
+  ersten Karte. **Kalender:** Raster und Legende liegen nicht in einer Karte; der Knopf steht schon direkt unter der Legende
+  und bleibt dort.
+
+**Bewusst nicht geändert (Regeln/Register, oben begründet):**
+- Knopf-Koralle **#D0473C** mit weißer Schrift (Blindtest: „#D1493B statt #F2655A“): heller geht mit weißer Schrift nicht
+  (4,52:1, Grenze Leuchtdichte 0,183; Abschnitt „Korrekturen nach Blindtest v19“). Flächen bleiben #F2655A.
+- **Himmelblau für fruchtbare Tage** (Maßnahme 1, Verstoß 2): Datenfarbe, Branchenkonvention, kein zweiter Akzent; Orange ist
+  im STILREGISTER an andere Apps vergeben (Abschnitt „Prüfung Zugang 2 übernommen“).
+- **Verlauf-Achse ab 20** (v7/v14): bei 28, 29 und 30 Tagen trennt eine Achse ab 0 die Balken nicht sichtbar.
+- **Menüleiste `classic`** (Strich über dem Reiter): Kern; `quiet` glich GainPlate, die schwebende Pille Leichtraum.
+
+**Nicht in dieser Runde:** 7-Tage-Streifen statt „Letzte Einträge“ und Bogen-Tagesstriche (Maßnahme 2, Teil 2), Punkt
+„heute“ in Akzent (F6), Fußlinks der Bezahlseite (F7, Kern), Eintragen als Chip-Wand, Begrüßung (Kern). Neue Fotos stehen aus.
+
 ---
 
 ## Teil C – Sprachen und offene Hürden

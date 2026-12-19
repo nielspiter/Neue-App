@@ -52,10 +52,11 @@ struct CalendarView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, Leicht.pageBottom)
             }
-            .fadesAboveTabBar()
             .appBackground()
             .toolbar(.hidden, for: .navigationBar)
         }
+        // Blindtest v21 (F2): Grund-Streifen über der Leiste außen am NavigationStack, nicht am ScrollView.
+        .fadesAboveTabBar()
     }
 
     // MARK: Kopf
@@ -296,9 +297,9 @@ struct CalendarView: View {
     /// Höchstens vier Einträge (Blindtest v15): „früher möglich“ steckt im Zeichen der Vorausberechnung (Punkte vor den
     /// Streifen), der Eisprung im Zeichen der fruchtbaren Tage (Raute auf dem Band). Ohne Markierung entfällt sie.
     /// Blindtest v19 (vier Zeilen waren schwer): knappe Wörter neben den Zeichen („Periode“, „erwartet“, „fruchtbar ·
-    /// Eisprung“, „Eintrag“ nur mit Eintrag im Raster) und der Hinweis „Geschätzt · nicht zur Verhütung“ als letzter
-    /// Eintrag im selben Fluss. Deutsch: Zeile 1 die drei Zeichen, Zeile 2 Eintrag und Hinweis (vorher 4 Zeilen); in
-    /// längeren Sprachen bricht der Fluss zwischen den Einträgen um, nie mitten in einem. Den Hinweis gibt es auch ohne
+    /// Eisprung“, „Eintrag“ nur mit Eintrag im Raster); der Hinweis „Geschätzt · nicht zur Verhütung“ steht seit
+    /// Blindtest v21 immer in eigener Zeile darunter. In längeren Sprachen bricht der Fluss zwischen den Einträgen um,
+    /// nie mitten in einem. Den Hinweis gibt es auch ohne
     /// Zeichen (Prüfung Zugang 2: „geschätzt“ gehört an die Legende, nicht erst ganz unten).
     @ViewBuilder private var legend: some View {
         let m = marks
@@ -308,13 +309,20 @@ struct CalendarView: View {
         let kinds = CalendarLegend.kinds(period: m.period, possible: m.possible, forecast: m.forecast, fertile: m.fertile,
                                          ovulation: m.ovulation, entries: m.entries, inMonth: isInMonth,
                                          inGrid: { $0 >= gridStart && $0 <= gridEnd })
-        FlowRows(spacing: 14) {
-            ForEach(kinds, id: \.self) { kind in
-                LegendItem(kind: kind, title: legendTitle(kind))
+        // Blindtest v21 (F1): Der Hinweis stand im Fluss direkt hinter „Eintrag“ und las sich wie „Eintrag geschätzt“
+        // (DE, PT), in IT dagegen in eigener Zeile. Jetzt in allen Sprachen immer eigene Zeile unter den Einträgen.
+        VStack(alignment: .leading, spacing: 8) {
+            if !kinds.isEmpty {
+                FlowRows(spacing: 14) {
+                    ForEach(kinds, id: \.self) { kind in
+                        LegendItem(kind: kind, title: legendTitle(kind))
+                    }
+                }
             }
             Text(T("cal.legend.note"))
                 .font(Typo.note)
                 .foregroundStyle(Palette.mute)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 4)
@@ -480,7 +488,7 @@ struct CalendarView: View {
     @ViewBuilder private func estimateRow(_ d: Date) -> some View {
         let parts = estimateParts(d)
         if !parts.isEmpty {
-            RuledRow(T("cal.day.estimate")) { valueText(parts.joined(separator: " · ")) }
+            RuledRow(T("cal.day.estimate")) { valueText(parts.joined(separator: NoBreak.dot)) }
         }
     }
 
@@ -507,11 +515,11 @@ struct CalendarView: View {
         }
         let symptoms = Symptom.allCases.filter(log.symptoms.contains)
         if !symptoms.isEmpty {
-            RuledRow(T("csv.symptoms")) { valueText(symptoms.map(\.standaloneTitle).joined(separator: " · ")) }
+            RuledRow(T("csv.symptoms")) { valueText(symptoms.map(\.standaloneTitle).joined(separator: NoBreak.dot)) }
         }
         let declined = declinedTitles(log.declined)
         if !declined.isEmpty {
-            RuledRow(T("cal.day.no")) { valueText(declined.joined(separator: " · ")) }
+            RuledRow(T("cal.day.no")) { valueText(declined.joined(separator: NoBreak.dot)) }
         }
         if let t = log.temperature {
             RuledRow(T("report.col.temp")) { valueText(t.twoDecimals + " °C") }

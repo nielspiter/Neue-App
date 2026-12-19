@@ -2,10 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite „Heute“ (Design v3.1, Blindtest 15.12.2026, v6 18.12.): Datum, Titel und Zyklustag, eine Karte mit dem
+/// Startseite „Heute“ (Design v3.1, Blindtest 15.12.2026, v6 18.12., v21 19.12.): Datum, Titel und Zyklustag, eine Karte mit dem
 /// Zyklus-Bogen (Tag 24 von ca. 29, Periode/fruchtbar/Eisprung direkt beschriftet) und darunter eine Zeile
 /// („Periode in 6 Tagen · ca. 24. Dez.“) plus knapp Spanne und Dauer. Worauf die Schätzung beruht, steht hinter „Wie berechnet?“. Eintragen
-/// geht über genau einen Knopf „Eintragen“ unter dem Bogen (Blindtest v10: die Menüleiste hat keinen Mittelknopf mehr).
+/// geht über genau einen Knopf „Eintragen“ unten in der Bogen-Karte (Blindtest v10: die Menüleiste hat keinen
+/// Mittelknopf mehr; v21: der Knopf steht in der Karte, nicht mehr zwischen zwei Karten).
 /// Vor dem Datum steht klein die Ringelblume (Markenzeichen, Blindtest v11). „Periode hat begonnen“ ist nur um den
 /// erwarteten Beginn (±3 Tage) hervorgehoben, sonst eine ruhige Zeile. Alles geschätzt, nicht zur Verhütung.
 struct TodayView: View {
@@ -56,7 +57,9 @@ struct TodayView: View {
                         }
                     }
                     if startUndo != nil { undoRow }
-                    addButton
+                    // Blindtest v21 (Maßnahme 2): Mit Vorausschau steht „+ Eintragen“ unten in der Bogen-Karte, nicht
+                    // mehr als einzelne Pille zwischen zwei Karten. Vor der ersten Periode und in der Pause bleibt er hier.
+                    if settings.paused || spans.isEmpty { addButton }
                     entriesBlock
                     notesBlock
                     if !settings.paused, !spans.isEmpty, !startEmphasized { quietPeriodRow }
@@ -66,10 +69,11 @@ struct TodayView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, Leicht.pageBottom)
             }
-            .fadesAboveTabBar()
             .appBackground()
             .toolbar(.hidden, for: .navigationBar)
         }
+        // Blindtest v21 (F2): Grund-Streifen über der Leiste außen am NavigationStack, nicht am ScrollView.
+        .fadesAboveTabBar()
         .onAppear {
             settings = CycleSettings.load()
             Diary.continueOpenPeriod(today: today, usualPeriod: settings.usualPeriod, in: context)
@@ -133,6 +137,9 @@ struct TodayView: View {
             .accessibilityElement(children: .combine)
             reasonToggle(f)
                 .padding(.top, 2)
+            // „+ Eintragen“ als letzte Zeile der Karte (Blindtest v21, Maßnahme 2: vorher „Karte – Knopf – Liste“).
+            addButton
+                .padding(.top, 8)
         }
     }
 
@@ -269,7 +276,8 @@ struct TodayView: View {
 
     /// Der eine Weg zum Eintragen auf Heute: schlanke, gefüllte Pille in Koralle, mittig (ein Tipp; Prüfung Zugang 2,
     /// 19.12.: vorher über die ganze Breite getönt mit Rand, zwei gleich starke Blöcke neben dem Bogen). Vor der ersten
-    /// Periode ruhig, weil dort „Erste Periode eintragen“ der Hauptknopf ist.
+    /// Periode ruhig, weil dort „Erste Periode eintragen“ der Hauptknopf ist. Seit Blindtest v21 unten in der
+    /// Bogen-Karte (unter „Wie berechnet?“), nur ohne Vorausschau (Pause, keine Periode) einzeln unter der Karte.
     private var addButton: some View {
         Button(action: onAdd) {
             HStack(spacing: 8) {

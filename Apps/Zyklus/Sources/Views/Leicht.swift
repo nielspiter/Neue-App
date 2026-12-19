@@ -16,11 +16,12 @@ enum Leicht {
     /// Einlage, siehe `fadesAboveTabBar()`): letzte Karte und letzte Zeile enden sichtbar darüber (Blindtest v6, v16).
     static let pageBottom: CGFloat = 16
     /// Höhe der weichen Ausblendung am unteren Rand des sichtbaren Bereichs (über der Menüleiste).
-    static let fadeHeight: CGFloat = 28
-    /// Freier Streifen (voller Grund) zwischen dem ausgeblendeten Inhalt und der Menüleiste (Blindtest v11, v16: der
-    /// Strich über dem aktiven Reiter lag auf angeschnittenem Text). Der Strich selbst sitzt im Kern an der Oberkante
-    /// der Leiste und ist von der App aus nicht verschiebbar.
-    static let barGap: CGFloat = 12
+    static let fadeHeight: CGFloat = 20
+    /// Freier Streifen (voller, deckender Grund) zwischen dem ausgeblendeten Inhalt und der Menüleiste (Blindtest v11,
+    /// v16, v21: der Strich über dem aktiven Reiter lag auf angeschnittenem Text und wirkte wie eine Durchstreichung).
+    /// Mindestens 16 pt. Der Strich selbst sitzt im Kern an der Oberkante der Leiste und ist von der App aus nicht
+    /// verschiebbar.
+    static let barGap: CGFloat = 16
 }
 
 // MARK: Grund und Karten
@@ -35,8 +36,11 @@ extension View {
     /// für die Leiste frei (`safeAreaInset` in `TabShell`); diese zweite, innere Einlage sitzt direkt darüber: oben
     /// `Leicht.fadeHeight` Verlauf von durchsichtig zum Grund, darunter `Leicht.barGap` voller Grund. So steht nie Text
     /// direkt unter dem Strich des aktiven Reiters. Blindtest v16: Die frühere Maske wirkte nicht, weil der scrollende
-    /// Bereich bis unter die Leiste reicht und die Ausblendung dort verdeckt lag. Die Einlage vergrößert zugleich den
-    /// Scroll-Abstand am Listenende, die letzte Zeile bleibt erreichbar.
+    /// Bereich bis unter die Leiste reicht und die Ausblendung dort verdeckt lag. Blindtest v21: Auch die Einlage am
+    /// ScrollView war auf den Fotos nicht zu sehen (Text lief bis an den Strich); vermutlich kam die Einlage des Kerns
+    /// nicht durch den NavigationStack, und der Streifen lag hinter der Leiste. Darum jetzt außen am NavigationStack
+    /// anbringen, direkt in der Kette mit der Einlage des Kerns. Die Einlage vergrößert zugleich den Scroll-Abstand am
+    /// Listenende, die letzte Zeile bleibt erreichbar.
     func fadesAboveTabBar() -> some View {
         safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
@@ -1040,7 +1044,7 @@ struct CycleArc: View {
             let anchor = inside ? UnitPoint(x: 0.5 + 0.5 * c, y: 0.5 + 0.5 * s) : UnitPoint(x: 0.5 - 0.5 * c, y: 0.5 - 0.5 * s)
             return place(string, at: p, anchor: anchor, color: color, font: font, avoiding: avoiding)
         }
-        // „heute“ zuerst (wichtigste Beschriftung), außen am Punkt: 8 pt Luft hinter dem Hof (Hof reicht 5 pt über den
+        // „heute“ zuerst (wichtigste Beschriftung), außen am Punkt (seit v21 mit fester Grenze, siehe unten): 8 pt Luft hinter dem Hof (Hof reicht 5 pt über den
         // Bogen, Blindtest v10/v11: das Wort klebte am Zeichen).
         // Alle Beschriftungen in einem Stil (Blindtest v12: „heute“ fett, die anderen normal wirkte unruhig): gleiche
         // Schrift `Typo.note`, gleiches Gewicht; nur die Farbe trägt Bedeutung (Tinte = heute, Koralle = Periode,
@@ -1049,11 +1053,16 @@ struct CycleArc: View {
         // schob es zurück auf den Punkt. Dann steht es innen am Punkt (gleiche Regel wie die anderen Beschriftungen).
         // Die Fassung „über dem Punkt“ (Rechnung über die Bogenhöhe) ließ die französische Heute-Seite im Fotolauf 28/29
         // leer und ist wieder entfernt.
+        // Blindtest v21 (F4): „vandaag“ stand über dem Punkt, „heute“ rechts daneben, „aujourd’hui“ fehlte ganz (innen
+        // ist neben der großen Zahl kein Platz). Einheitliche Regel für alle Sprachen: immer außen, und zwar höchstens bei
+        // 74 % bzw. mindestens 26 % des Bogens. Auf den flachen Enden des Bogens ist außen neben dem Kartenrand kein Platz
+        // für lange Wörter; dort steht das Wort außen schräg über dem Punkt statt daneben. Gleiche Stelle in jeder Sprache.
         if let todayT {
             let dot = point(todayT, r)
             // Sperrfläche: Punkt 16 pt plus 2 pt Rand.
             let keepClear = CGRect(x: dot.x - 10, y: dot.y - 10, width: 20, height: 20)
-            if !radial(todayLabel, t: todayT, inside: false, color: Palette.ink, gap: 13, avoiding: keepClear) {
+            let labelT = min(max(todayT, 0.26), 0.74)
+            if !radial(todayLabel, t: labelT, inside: false, color: Palette.ink, gap: 13, avoiding: keepClear) {
                 radial(todayLabel, t: todayT, inside: true, color: Palette.ink, gap: 13, avoiding: keepClear)
             }
         }

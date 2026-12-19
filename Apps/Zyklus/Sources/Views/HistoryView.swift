@@ -41,11 +41,12 @@ struct HistoryView: View {
                 .padding(.top, PremiumMetrics.tight)
                 .padding(.bottom, Leicht.pageBottom)
             }
-            .fadesAboveTabBar()
             .appBackground()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showReport) { ReportSheet(values: values) }
         }
+        // Blindtest v21 (F2): Grund-Streifen über der Leiste außen am NavigationStack, nicht am ScrollView.
+        .fadesAboveTabBar()
     }
 
     // MARK: Kopf
@@ -285,7 +286,7 @@ struct HistorySummaryLine: View {
     private func line(_ s: CycleSummary, avgPeriod: Int?) -> String {
         let base = s.count == 1 ? T("hist.summary.one", s.average) : T("hist.summary.count", s.count)
         guard let avgPeriod else { return base }
-        return base + " · " + T("hist.summary.period", avgPeriod)
+        return base + NoBreak.dot + T("hist.summary.period", avgPeriod)
     }
 
     private func note(_ s: CycleSummary?) -> String? {
@@ -458,8 +459,10 @@ struct CycleAverageRow: View {
     }
 }
 
-/// Beschriftung der Achse unter den Balken: „20“ links, „33 Tage“ rechts (Blindtest v9: vorher „ab 20“ … „33“, ungleich
-/// formuliert), in denselben Spalten wie die Balken.
+/// Beschriftung der Achse unter den Balken: „20“ links, „33“ rechts, in denselben Spalten wie die Balken (Blindtest v9:
+/// vorher „ab 20“ … „33“, ungleich formuliert). Blindtest v21 (F5): Bei „33 Tage“ stand die Zahl gut 45 pt vor dem
+/// Balkenende, die Skala war rechts nicht ablesbar. Jetzt steht nur die Zahl, rechtsbündig am Ende der Balkenfläche;
+/// die Einheit „Tage“ steht schon im Kopf der Karte über der Zahlenspalte. Die Bedienungshilfe nennt beides.
 struct CycleAxisRow: View {
     let axis: ClosedRange<Int>
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -472,7 +475,7 @@ struct CycleAxisRow: View {
             HStack {
                 Text(verbatim: "\(axis.lowerBound)")
                 Spacer(minLength: 8)
-                Text(T("hist.days", axis.upperBound))
+                Text(verbatim: "\(axis.upperBound)")
             }
             .font(Typo.note)
             .foregroundStyle(Palette.mute)
@@ -566,11 +569,11 @@ struct HistoryLedger: View {
 
     private func stackedRow(_ row: CycleReport.Row) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(row.start.dayMonthColumn + " · " + T("report.col.cycle") + " " + cycleText(row))
+            Text(row.start.dayMonthColumn + NoBreak.dot + T("report.col.cycle") + " " + cycleText(row))
                 .font(Typo.body)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("report.col.period") + " " + "\(row.periodLength)" + " · " + noteText(row))
+            Text(T("report.col.period") + " " + "\(row.periodLength)" + NoBreak.dot + noteText(row))
                 .font(Typo.body)
                 .foregroundStyle(Palette.mute)
                 .fixedSize(horizontal: false, vertical: true)
