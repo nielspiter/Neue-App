@@ -1217,7 +1217,7 @@ statt Schleife (Kern). Neue Fotos stehen aus.
 | **Marke „Calendula“** (Klassen 9/44) | Nur Websuche, nicht rechtlich geprüft. In Klasse 3 gibt es Kosmetik-Marken, calendula.com ist belegt. | Recherche bei DPMA, EUIPO und USPTO vor der Veröffentlichung (`koordination/HUERDEN.md`). |
 | **Kern-Zeile „Beispielpreise, nur für Bildschirmfotos.“** auf der Bezahlseite | Erscheint nur in der Testfassung für Fotos, ist aber auf den Fotos sichtbar (B7). Der Kern darf von dieser App aus nicht geändert werden. | Store-Fotos der Bezahlseite ohne diese Zeile machen (Kern-Strang) oder die Bezahlseite nicht als Store-Foto verwenden. |
 | Datenschutzerklärung | Name, Anschrift und E-Mail fehlen in `docs/zyklus/privacy.html`. | Niels trägt die Angaben ein. |
-| Design-Prüfung | Die Fotos v5 sind nicht erneut blind geprüft. Der letzte Stand ist „teilweise / eher KI-Standard / nein“. | Neuer Blindtest. Offene Punkte aus B3, B4, B6 und B7 beheben (Tulpe, Kalender-Schraffur, Wortwahl). |
+| Design-Prüfung | Erledigt (19.12.): Blindtest v24 „ja / menschlich / nein“, App Store mit kleinen Korrekturen; Feinschliff danach umgesetzt. Offen nur im Kern [B]: Begrüßung fett, Grund #F2F2F7, Links der Bezahlseite untereinander. | – |
 | Medizinprodukt-Abgrenzung | Einschätzung „kein Medizinprodukt“ ohne Fachprüfung (`APP.md`). | Bleibt Annahme. Rechtsfrage liegt beim Inhaber. |
 
 ## Abschluss nach Blindtest v24 (19.12.)
