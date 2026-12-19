@@ -2,7 +2,7 @@
 
 ## Stand 19.12.2026 (Zugang 2 = Konto 2, besitzer seit 9:00 Wien) – neueste oben
 - Übernahme nach auftraege.md 18.12. 10:40 (projekte/pflanzen.json `besitzer: Zugang 2`). Konto 1 arbeitet hier nicht mehr.
-- TestFlight: Upload 50265594227 scheiterte an „Error Downloading App Information“ (App-Eintrag fehlt, steht in FUER_NIELS_AM_ENDE.md).
+- TestFlight: Uploads 50265594227 (18.12.) und 50466173104 (19.12. 09:38) scheiterten an „Error Downloading App Information“ (App-Eintrag fehlt, steht in FUER_NIELS_AM_ENDE.md).
   Andere Apps scheitern am 19.12. früh genauso → erneut starten, sobald dort ein Upload klappt: `gh api -X POST …/workflows/testflight.yml/dispatches -f ref=claude/pflanzen-leitbild -f inputs[app]=Blattkunde`.
 - iCloud (P11) zurückgestellt bis Niels' Ja (gemeinsame Linie „nur lokal“, entscheidungen/pflanzen.md 19.12.).
 - Bildschirmfotos vollständig (Lauf 50463624291, 16 Fotos in docs/screenshots/Blattkunde-*). Danach Ergebnis-Bildschirm verbessert (Commit „Beispiel-Marke lesbar …“, CI 50464957179 grün, Fotos 50465037275): „Beispiel“ jetzt im Akzent lesbar, Gift-Hinweis „… Rachen. Im Zweifel …“.
