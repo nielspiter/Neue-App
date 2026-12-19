@@ -1,6 +1,6 @@
 # Calendula – Vorstellung
 
-![Heute](entwuerfe/app-fotos-v17/Zyklus-3-heute.jpg) ![Kalender](entwuerfe/app-fotos-v17/Zyklus-5-kalender.jpg) ![Eintragen](entwuerfe/app-fotos-v17/Zyklus-4-eintragen.jpg)
+![Heute](entwuerfe/app-fotos-v25/Zyklus-3-heute.jpg) ![Kalender](entwuerfe/app-fotos-v25/Zyklus-5-kalender.jpg) ![Eintragen](entwuerfe/app-fotos-v25/Zyklus-4-eintragen.jpg)
 
 **Was die App kann:** Periode, Stimmung und Beschwerden eintragen (fast 40 Merkmale). Die Periode braucht dafür 1 Tipp, drei Beschwerden 5 Tipps. Die App
 schätzt, wann die nächste Periode und die fruchtbaren Tage ungefähr kommen. Sie zeigt alles im Kalender und im Verlauf und erstellt einen
@@ -31,7 +31,7 @@ Geschwister-App „Schwangerschaft“.
 - Alle Bildschirme sind gebaut, in 8 Sprachen.
 - Die Prüfläufe in der CI sind grün (zuletzt Prüflauf 25, Build und alle Tests).
 - 11 blinde Prüfungen (v6–v16); zuletzt hochwertig ja (knapp), überwiegend menschlich, keine Verwechslung mit Flo, Clue oder den
-  eigenen Apps. Fotos: `entwuerfe/app-fotos-v17/` (noch mit Orange und Serifen).
+  eigenen Apps. Fotos: `entwuerfe/app-fotos-v25/` (noch mit Orange und Serifen).
 - Prüfung durch Zugang 2 am 19.12. übernommen: Farbe zurück auf Koralle und Schrift zurück auf die iPhone-Schrift (beides war gegen
   die Regeln), Bezahlseite und Fragebogen jetzt in allen 8 Sprachen, schlanker Knopf „Eintragen“. Neue Fotos stehen noch aus.
 - Bildschirmfotos und App-Store-Texte sind fertig.

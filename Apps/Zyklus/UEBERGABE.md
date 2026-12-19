@@ -130,6 +130,14 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 - VORSTELLUNG.md auf Stand 19.12. Bewusst beibehalten (Hin-und-her der Blindtests): Eintragen-Knopf getönt, Verlauf-Achse ab 20.
 - TestFlight erneut versucht (Lauf 50424105044): Archiv gebaut, Upload scheitert weiter an „Error Downloading App Information“ (Apple-Eintrag fehlt).
 
+## Stand 19.12. ca. 13:30 Wien (Konto 1)
+- Prüfung Zugang 2 übernommen: Koralle laut Stilregister (Orange war vergeben), Titel ohne Serifen (Design-Standard), Kern-Texte in 8 Sprachen,
+  FileTimestamp im Datenschutz-Manifest, Store-Texte an die Vorausschau angepasst, Abgrenzung zu Apple Health.
+- Blindtests v19–v24; **v24: hochwertig ja / menschlich / keine Verwechslung** (Ziel innerhalb der Regeln erreicht), Feinschliff danach.
+- Viermal leere Seite im Fotolauf (Ich, Verlauf, FR-Heute, Eintragen) = Layout-Schleifen (minimumScaleFactor in ViewThatFits, ViewThatFits
+  bei wechselnder Breite, Canvas-Ausweichrechnung). Regel: so etwas nicht mehr verwenden; Fotos immer selbst ansehen. An Steuerung gemeldet.
+- Prüflauf 34 grün, Fotos v25 (alle 12 vollständig). Kern-Befund BarHeightKey (72 pt) an Steuerung gemeldet.
+
 ## Nächster Schritt
 1. TestFlight-Ergebnis prüfen. Scheitert der Upload wieder an „Error Downloading App Information“: Apple-Eintrag fehlt noch (FUER_NIELS_AM_ENDE, Abschnitt Apple-Einträge) → später erneut (testflight.yml, app=Zyklus, ref claude/zyklus-lauf).
 2. Offen nur im Kern: Serifenschrift und Blüte auf Begrüßung/Bezahlseite, Leerraum Begrüßung, Fußfläche Bezahlseite.
