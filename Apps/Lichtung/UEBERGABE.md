@@ -13,6 +13,11 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
   bis 3 Runden, Ergebnis abstimmung.md, Platz 1 ggf. tauschen (Stil zentral in Sources/Style.swift), (3) CI grün machen, TestFlight (1×/Tag),
   (4) Übersetzungen gegenlesen lassen, (5) Lichtung in scripts/aktive_apps.txt + docs/VARIANTEN.md: bei der Steuerung beantragt (Meldung), nicht selbst ändern.
 
+## Stand 19.12.2026 ~10:05 Wien (Konto 2, Teil 4)
+- Nichts Neues zu bauen: Konto-1-Chat hat FotoSaldo am 18.12. fertig gemacht (siehe unten). Einziger Blocker bleibt der App-Eintrag in App Store Connect (Niels).
+- Stündlicher Wecker Konto 2 (trig_012ujHAPivswSKgX2ycCndVr, Ziel war „bis 16.12. 9:00“) lief weiter und hatte sich 102-mal aufgestaut → abgeschaltet
+  (enabled=false, nicht gelöscht). Besitzer ist jetzt der Konto-1-Chat.
+
 ## Stand 18.12.2026 ~19:15 Wien (Konto 1) – ZUERST LESEN
 - FERTIG bis auf den Upload: CI grün (Lauf 50350338063, 35 Tests), Lichtung in scripts/aktive_apps.txt NUR auf diesem Zweig.
   TestFlight-Lauf 50260265847: ARCHIVE SUCCEEDED, Upload „Error Downloading App Information“ = App-Eintrag fehlt in App Store Connect

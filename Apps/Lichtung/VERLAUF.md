@@ -16,3 +16,4 @@
 - 15.12.2026 ~04:45 · Konto 2 (Teil 3) · Start im Saldo-Aufbau, Serie als Raster; Übergabe an Teil 4.
 - 15.12.2026 ~03:45 · Konto 2 (Teil 4) · Weckauftrag Teil 4 (Astra abholen, Umbau Rest, Entwurfs-Frage, Bau-Liste) · Bilanz, Abgelaufen, Durchgang, Ich, Serie „Alle behalten“ nach Platz 1 umgebaut (8 Sprachen, check_strings grün); Startsumme eindeutig; Entwurfs-Frage v2 + Projektstand gepusht. Astra-Ergebnisse noch nicht da, Lichtung nicht in Bau-Liste.
 - 15.12.2026 ~04:10 · Konto 2 (Teil 4) · Stündlicher Wecker · Astra-Guthaben leer gemeldet; Symbol blind (Claude-Prüfer) → Waage C2b vorläufig als App-Symbol eingebaut.
+- 19.12.2026 ~10:05 · Konto 2 (Teil 4) · Aufgestaute Wecker (102×) · Stand geprüft: App fertig bis auf App-Store-Connect-Eintrag (Konto 1, 18.12.); eigener Wecker abgeschaltet (lief über sein Ende 16.12. hinaus).
