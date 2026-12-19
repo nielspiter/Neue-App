@@ -22,6 +22,14 @@ enum Leicht {
     /// Mindestens 16 pt. Der Strich selbst sitzt im Kern an der Oberkante der Leiste und ist von der App aus nicht
     /// verschiebbar.
     static let barGap: CGFloat = 16
+    /// So weit reicht der deckende Grund unter der Einlage nach unten weiter (Blindtest v22, F1). Der Kern hält unter
+    /// jeder Seite `barHeight` frei; der Wert startet bei 72 pt, und `BarHeightKey.reduce` nimmt das Maximum mit diesem
+    /// Startwert, darum bleibt er bei der klassischen Leiste ohne Knopf (gemessen ca. 50 pt) auf 72 pt. Die Einlage der
+    /// App sitzt dadurch gut 20 pt über der Leiste, dazwischen lief der Inhalt scharf weiter (Fotos v22: Einlage endet
+    /// bei ca. 740 pt, Leiste beginnt bei ca. 760 pt). Der Grund reicht deshalb nach unten bis unter die Leiste; dort
+    /// deckt ihn die undurchsichtige Leiste ab. So schließt er in jedem Fall an die Leiste an, auch wenn der Kern die
+    /// Höhe später genau misst oder die Leiste bei großer Schrift höher wird.
+    static let underBar: CGFloat = 120
 }
 
 // MARK: Grund und Karten
@@ -40,7 +48,9 @@ extension View {
     /// ScrollView war auf den Fotos nicht zu sehen (Text lief bis an den Strich); vermutlich kam die Einlage des Kerns
     /// nicht durch den NavigationStack, und der Streifen lag hinter der Leiste. Darum jetzt außen am NavigationStack
     /// anbringen, direkt in der Kette mit der Einlage des Kerns. Die Einlage vergrößert zugleich den Scroll-Abstand am
-    /// Listenende, die letzte Zeile bleibt erreichbar.
+    /// Listenende, die letzte Zeile bleibt erreichbar. Blindtest v22 (F1): Die Einlage war zu sehen, endete aber gut
+    /// 20 pt über der Leiste (Lücke aus dem Kern, siehe `Leicht.underBar`); der deckende Grund reicht jetzt nach unten
+    /// bis unter die Leiste. Nur eine überstehende Fläche, keine Messung.
     func fadesAboveTabBar() -> some View {
         safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
@@ -48,6 +58,11 @@ extension View {
                     .frame(height: Leicht.fadeHeight)
                 Palette.bg
                     .frame(height: Leicht.barGap)
+                    // Steht nach unten über (Hintergrund größer als die Ansicht, oben bündig): deckt die Lücke bis zur
+                    // Leiste; unter der Leiste verdeckt sie die Leiste selbst.
+                    .background(alignment: .top) {
+                        Palette.bg.frame(height: Leicht.barGap + Leicht.underBar)
+                    }
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -158,10 +173,12 @@ struct Chevron: View {
 }
 
 /// Feines Linien-Symbol: eine Strichstärke, eine Größe (26 × 26 pt), immer Umriss und einfarbig (Blindtest v9: Umriss,
-/// Umriss in Schwarz und gefülltes Männchen in Rot standen nebeneinander).
+/// Umriss in Schwarz und gefülltes Männchen in Rot standen nebeneinander). Blindtest v22 (ein Symbolstil): Standardfarbe
+/// Nebentext-Grau wie unter „Ich“, auch an den Überschriften beim Eintragen (vorher dort Tinte – las sich als zweiter
+/// Stil). Gleiche Strichstärke `.light` überall, wo die App Zeilen-Symbole setzt.
 struct LineIcon: View {
     let systemImage: String
-    var color: Color = Palette.ink
+    var color: Color = Palette.mute
 
     var body: some View {
         Image(systemName: systemImage)
@@ -353,8 +370,10 @@ enum GroupTone {
     }
 }
 
-/// Rundes Auswahlfeld (Kapsel, mindestens 44 pt hoch). Gewählt: getönt im Ton der Gruppe mit Rand 2 pt, halbfett und
-/// mit Haken – Auswahl ist also auch ohne Farbe erkennbar. Keine Symbole vor dem Wort (Blindtest v13: Stimmungen mit
+/// Rundes Auswahlfeld (Kapsel, mindestens 44 pt hoch), ohne Rand (Blindtest v22, Maßnahme 2): ungewählt ruhige helle
+/// Fläche `fill` (Standard `Palette.chipFill`, auf heller Fläche wie der Kinderwunsch-Karte Weiß), gewählt getönt im Ton
+/// der Gruppe (Koralle #FBD9D5 mit Schrift #A8322A 5,1:1), halbfett und mit Haken – Auswahl ist also auch ohne Farbe
+/// erkennbar. Vorher grauer Rand ungewählt und Koralle-Rand 2 pt gewählt (Blindtest v22: „nur Fläche oder nur Rand“). Keine Symbole vor dem Wort (Blindtest v13: Stimmungen mit
 /// Wetter-Bildchen, Beschwerden ohne – uneinheitlich; Bildzeichen trägt nur die Blutungsstärke als Tropfen-Stufe).
 /// `fills`: so breit wie möglich (zwei gleich breite Felder nebeneinander als Umschalter).
 /// `singleLine`: Umschalter mit genau einer Zeile und ohne Haken (beide Felder gleich hoch, Blindtest v7 „Mein Ziel“).
@@ -365,6 +384,8 @@ struct ChoiceChip: View {
     var tone: GroupTone = .neutral
     var fills: Bool = false
     var singleLine: Bool = false
+    /// Fläche im ungewählten Zustand.
+    var fill: Color = Palette.chipFill
     let action: () -> Void
 
     var body: some View {
@@ -393,8 +414,7 @@ struct ChoiceChip: View {
             .padding(.vertical, 8)
             .frame(maxWidth: fills ? .infinity : nil)
             .frame(minWidth: 44, minHeight: 46)
-            .background(isOn ? tone.tint : Palette.surface, in: Capsule())
-            .overlay(Capsule().strokeBorder(isOn ? tone.border : Palette.line, lineWidth: isOn ? 2 : 1))
+            .background(isOn ? tone.tint : fill, in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -405,8 +425,9 @@ struct ChoiceChip: View {
 /// „nein“ einer Frage („keine Blutung“, „nichts davon“, „kein Ausfluss“) als echte, aber zurückhaltende Kapsel am Ende
 /// der Gruppe (Blindtest v12: der kleine graue Kreis-Knopf war deutlich schwächer als die Felder und leicht zu übersehen;
 /// v11: als gleiche Kapsel zwischen den Merkmalen sah es aus wie ein Merkmal). Gleiche Form und Höhe wie `ChoiceChip`,
-/// aber gestrichelter Rand in Nebentext-Grau und Schrift in Nebentext-Grau (#6B7280 auf Weiß 4,8:1, dunkel 6,2:1).
-/// Gewählt wie jedes Feld: getönt mit Rand 2 pt (durchgezogen), halbfett und mit Haken.
+/// aber gestrichelter Rand in Nebentext-Grau und Schrift in Nebentext-Grau (#6B7280 auf Weiß 4,8:1, dunkel 6,2:1), ohne
+/// Fläche – bleibt damit neben den randlosen Feldern (Blindtest v22) die zurückhaltende Text-Kapsel.
+/// Gewählt wie jedes Feld: getönt ohne Rand, halbfett und mit Haken.
 struct NoneChip: View {
     let title: String
     let isOn: Bool
@@ -430,10 +451,10 @@ struct NoneChip: View {
             .padding(.horizontal, 18)
             .padding(.vertical, 8)
             .frame(minWidth: 44, minHeight: 46)
-            .background(isOn ? tone.tint : Palette.surface, in: Capsule())
+            .background(isOn ? tone.tint : Color.clear, in: Capsule())
             .overlay(
-                Capsule().strokeBorder(isOn ? tone.border : Palette.mute.opacity(0.7),
-                                       style: StrokeStyle(lineWidth: isOn ? 2 : 1, dash: isOn ? [] : [4, 3]))
+                Capsule().strokeBorder(isOn ? Color.clear : Palette.mute.opacity(0.7),
+                                       style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
             )
             .contentShape(Capsule())
         }

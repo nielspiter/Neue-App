@@ -131,6 +131,12 @@ enum NoBreak {
         s.replacingOccurrences(of: " · ", with: dot)
     }
 
+    /// Teile einer Zeile mit Trennpunkt einzeln („Periode in 6 Tagen“, „ca. 25. Dez.“), für die Darstellung in zwei
+    /// Zeilen ohne „·“, wenn die Zeile nicht in eine Zeile passt (Blindtest v22, F2: sonst hängt der Punkt am Zeilenende).
+    static func parts(_ s: String) -> [String] {
+        dots(s).components(separatedBy: dot).filter { !$0.isEmpty }
+    }
+
     /// Alle Leerzeichen geschützt: kurze Gruppen wie „ca. 25. Dez.“, „25 dec“, „in 6 Tagen“, „18.–20. Dez.“.
     static func all(_ s: String) -> String {
         s.replacingOccurrences(of: " ", with: space)

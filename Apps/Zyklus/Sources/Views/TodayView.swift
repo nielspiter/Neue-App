@@ -113,8 +113,8 @@ struct TodayView: View {
     // MARK: Zyklus-Bogen und Vorausschau (eine Quelle: `NextPeriod`)
 
     /// Bogen mit einer Hauptzahl und einer Zeile („24“ · „von ca. 29“), darunter genau eine Hauptzeile
-    /// („Periode in 6 Tagen · ca. 24. Dez.“) und eine knappe Nebenzeile (Spanne, Dauer); „Wie berechnet?“ klein darunter
-    /// (Blindtest v6: vorher 7 Zeilen um den Bogen).
+    /// („Periode in 6 Tagen · ca. 24. Dez.“), höchstens eine graue Zeile und „Wie berechnet?“ klein darunter
+    /// (Blindtest v6: vorher 7 Zeilen um den Bogen; v22: frühester Beginn und Dauer in den Ausklapper).
     private var forecastCard: some View {
         let f = forecast
         let text = ForecastText(f, today: today, showFertile: showFertile, conceive: settings.goal == .conceive)
@@ -122,10 +122,11 @@ struct TodayView: View {
             arcBlock(f)
                 .padding(.bottom, 8)
             VStack(spacing: 4) {
-                Text(text.main)
-                    .font(Typo.emphasis)
-                    .foregroundStyle(Palette.ink)
-                ForEach([text.detail, text.fertile].compactMap { $0 }, id: \.self) { line in
+                mainLine(text.main)
+                // Höchstens eine graue Zeile (Blindtest v22, Maßnahme 3): während der Periode oder bei Verspätung
+                // `detail`, im Kinderwunsch oder im fruchtbaren Fenster das Fenster; „Frühestens“ und „Dauer“ stehen im
+                // Ausklapper.
+                ForEach([text.detail, text.fertile].compactMap { $0 }.prefix(1), id: \.self) { line in
                     Text(line)
                         .font(Typo.label)
                         .foregroundStyle(Palette.mute)
@@ -135,7 +136,7 @@ struct TodayView: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
-            reasonToggle(f)
+            reasonToggle(f, more: text.more)
                 .padding(.top, 2)
             // „+ Eintragen“ als letzte Zeile der Karte (Blindtest v21, Maßnahme 2: vorher „Karte – Knopf – Liste“).
             addButton
@@ -143,9 +144,41 @@ struct TodayView: View {
         }
     }
 
+    /// Hauptzeile „Periode in 6 Tagen · ca. 25. Dez.“: passt sie in eine Zeile, mit Trennpunkt; sonst die Teile
+    /// untereinander ohne Punkt (Blindtest v22, F2, NL: „Menstruatie over 6 dagen ·“ / „ca. 25 dec“ – der geschützte
+    /// Punkt hing am Ende der ersten Zeile). `ViewThatFits` misst nur die Breite, ohne Verkleinern der Schrift.
+    @ViewBuilder private func mainLine(_ main: String) -> some View {
+        let parts = NoBreak.parts(main)
+        if parts.count > 1 {
+            ViewThatFits(in: .horizontal) {
+                Text(main)
+                    .lineLimit(1)
+                VStack(spacing: 2) {
+                    ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
+                        Text(part)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .font(Typo.emphasis)
+            .foregroundStyle(Palette.ink)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(main)
+        } else {
+            Text(main)
+                .font(Typo.emphasis)
+                .foregroundStyle(Palette.ink)
+        }
+    }
+
     /// Zyklus-Bogen des laufenden Zyklus (eine Datenquelle mit Kalender und Vorausschau: `Forecast`). Der Bogen ist
     /// genau ein Zyklus (Tag 1 bis Ø-Länge, bei Verspätung bis heute): „heute“ steht bei Tag/Länge, wie die Mitte sagt
     /// („24 von ca. 29“, Blindtest v7). Wo die nächste Periode beginnt, zeigt das hohle runde Ende rechts.
+    /// Blindtest v22 (Maßnahme 3): drei statt vier Beschriftungen. Das Wort „heute“ am Punkt entfällt: Die große Zahl in
+    /// der Mitte („Zyklustag 24“) sagt schon, wo heute ist, und der Punkt ist überall in der App der Heute-Kreis
+    /// (Kalender, Zeitleiste, Menüleisten-Zeichen). „nächste Periode“ bleibt: Nur dieses Wort erklärt den hohlen Ring;
+    /// die Zeile darunter nennt zwar das Datum, aber nicht, wo es auf dem Bogen liegt. Nebenbei entfällt die
+    /// Platzsuche für lange Wörter wie „aujourd’hui“ (v19–v21). VoiceOver liest weiter „Tag 24 von etwa 29“.
     @ViewBuilder private func arcBlock(_ f: Forecast) -> some View {
         if let model = RulerModel.current(spans: spans, forecast: f, showFertile: showFertile) {
             let arc = ArcDays.make(model: model, forecast: f)
@@ -155,7 +188,6 @@ struct TodayView: View {
                      fertileLabel: arc.fertile == nil ? nil : T("arc.fertile"),
                      ovulationLabel: arc.ovulation == nil ? nil : T("arc.ovulation"),
                      nextLabel: arc.endCap ? T("arc.next") : nil,
-                     todayLabel: T("arc.today"),
                      centerTop: T("arc.cycleDay"),
                      centerNumber: "\(arc.today)", centerBottom: T("arc.of", f.cycleLength),
                      endCap: arc.endCap)
@@ -169,8 +201,9 @@ struct TodayView: View {
         T("arc.a11y", arc.today, f.cycleLength)
     }
 
-    /// Kleine Zeile „Wie berechnet?“: klappt den Satz auf, worauf die Schätzung beruht.
-    private func reasonToggle(_ f: Forecast) -> some View {
+    /// Kleine Zeile „Wie berechnet?“: klappt den Satz auf, worauf die Schätzung beruht, darunter je eine Zeile
+    /// „Frühestens …“ und „Dauer Ø …“ (`more`, Blindtest v22: vorher als „·“-Kette unter der Hauptzeile).
+    private func reasonToggle(_ f: Forecast, more: [String]) -> some View {
         VStack(spacing: 4) {
             Button {
                 withAnimation(Motion.selectAnimation) { showReason.toggle() }
@@ -192,12 +225,18 @@ struct TodayView: View {
             .buttonStyle(.plain)
             .accessibilityValue(showReason ? T("hist.tally.open") : T("hist.tally.closed"))
             if showReason {
-                Text(reasonLine(f))
-                    .font(Typo.label)
-                    .foregroundStyle(Palette.mute)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .transition(.opacity)
+                VStack(spacing: 4) {
+                    ForEach(more, id: \.self) { line in
+                        Text(line)
+                    }
+                    Text(reasonLine(f))
+                        .padding(.top, more.isEmpty ? 0 : 4)
+                }
+                .font(Typo.label)
+                .foregroundStyle(Palette.mute)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .transition(.opacity)
             }
         }
         .frame(maxWidth: .infinity)

@@ -1124,6 +1124,70 @@ Grundlage: `entwuerfe/app-fotos-v21/blindtest.md` (Urteil „teilweise / eher KI
 **Nicht in dieser Runde:** 7-Tage-Streifen statt „Letzte Einträge“ und Bogen-Tagesstriche (Maßnahme 2, Teil 2), Punkt
 „heute“ in Akzent (F6), Fußlinks der Bezahlseite (F7, Kern), Eintragen als Chip-Wand, Begrüßung (Kern). Neue Fotos stehen aus.
 
+### Korrekturen nach Blindtest v22 (19.12.)
+
+Grundlage: `entwuerfe/app-fotos-v22/blindtest.md` (Urteil „teilweise / menschlich (knapp) / nein / 4 leichte Verstöße /
+mit kleinen Korrekturen“). Behoben: F1, F2, F3, F5, Maßnahme 2 (Auswahlfelder) und Maßnahme 3 (Nebentext, Bogen, Symbole).
+
+- **F1 Ausblendung endete über der Leiste – Ursache im Kern gefunden.** `TabShell` hält unter jeder Seite `barHeight` frei
+  (`safeAreaInset`). Der Wert kommt aus `BarHeightKey`: Startwert 72 pt, `reduce` nimmt das Maximum. Die Seiten im
+  `TabView` setzen keinen Wert und bringen den Startwert 72 mit, die klassische Leiste ohne Knopf misst ca. 50 pt (Strich 3 +
+  5 + Zeichen + 5 + Wort, `minHeight: 50`) – es bleibt bei **72 pt**. Die Einlage der App saß damit ca. 22 pt über der
+  Leiste. Gemessen auf `Zyklus-3-heute.jpg` (900 px = 844 pt): deckender Grund bis ca. 740 pt, Leiste ab ca. 760 pt,
+  dazwischen „Do. 10. Dez.“ scharf. Lösung (nur App, eine Zeile Layout): Der deckende Grund unter der Ausblendung steht
+  nach unten **120 pt** über (`Leicht.underBar`, Hintergrund größer als die Ansicht, oben bündig) und reicht damit in
+  jedem Fall bis unter die undurchsichtige Leiste (`systemBackground`), die ihn dort abdeckt. Keine Messung, keine
+  Preference, keine GeometryReader. Folge: über der Leiste jetzt 20 pt Verlauf + 16 pt Grund + 22 pt Lücke = ca. 58 pt
+  ruhiger Grund; misst der Kern einmal genau, schrumpft das von selbst auf 36 pt. **Für den Kern-Strang:** `BarHeightKey`
+  sollte als Startwert 0 haben (oder `reduce` den Startwert nicht einrechnen); sonst ist der Platz bei jeder Leiste unter
+  72 pt zu groß.
+- **F2 NL „Menstruatie over 6 dagen ·“ / „ca. 25 dec“.** Geprüft: Der Satz kommt aus `today.next` („Menstruatie %1$@ ·
+  %2$@“) über `T(key, args)` = `String(format: T(key))`, läuft also durch `NoBreak.dots`; der Punkt war richtig an „dagen“
+  gebunden (geschütztes Leerzeichen davor). Genau das erzeugt bei zu langer Zeile den Punkt am Zeilenende – Schutz allein
+  kann es nicht lösen. Jetzt: Passt die Hauptzeile in eine Zeile, steht sie mit „·“; sonst stehen die Teile untereinander
+  **ohne** Punkt (`TodayView.mainLine`, `ViewThatFits` nur über die Breite, ohne `minimumScaleFactor`; Teile aus
+  `NoBreak.parts`). VoiceOver liest den ganzen Satz.
+  **Waise „5 dagen“:** Der Schutz griff – „5 dagen“ war gebunden und brach deshalb als Ganzes um. Ursache war die
+  „·“-Kette „Vanaf 24 dec mogelijk · Duur gemiddeld 5 dagen“ in einer Zeile. Gelöst mit Maßnahme 3 (unten): beide Teile
+  stehen als eigene Zeilen im Ausklapper.
+- **F3 FR Reiter:** `tab.today` FR „Accueil“ → **„Aujourd’hui“** (gleich dem Seitentitel). Breite geschätzt (11 pt
+  halbfett): „Aujourd’hui“ ca. 62 pt, „Calendrier“ ca. 54 pt, Reiter (390 − 16) ÷ 4 = 93 pt (iPhone SE 90 pt). Passt bei
+  Standardschrift mit ca. 30 pt Luft. Grenzfall: größte normale Textgröße (xxxL, 17 pt) auf 375-pt-Geräten ca. 95 pt –
+  dort kann der Reiter zweizeilig werden (Kern `TabTitle`, `lineLimit(2)`); ab Bedienungshilfe-Größen zeigt der Kern nur
+  das Zeichen. Test `testTodayTabMatchesPageTitle` (DE, EN, FR, ES, IT, PT, NL; PL bleibt „Dziś“/„Dzisiaj“).
+- **F5 Kalender-Legende:** fest **zwei Spalten** in allen Sprachen (`Grid`, Zeile für Zeile ausgerichtet; ein langes Wort
+  bricht in seiner Spalte um). Vier Arten = 2 × 2, drei Arten = 2 + 1 links. Der Hinweis „Geschätzt · nicht zur
+  Verhütung“ bleibt eigene Zeile darunter.
+- **Maßnahme 3 – Nebentext:**
+  - Heute: höchstens **eine** graue Zeile unter der Hauptzeile. „Frühestens 24. Dez.“ und „Dauer Ø 5 Tage“ stehen als
+    zwei eigene Zeilen (ohne „·“) im Ausklapper „Wie berechnet?“ über der Begründung (`ForecastText.more`). Die graue Zeile
+    bleibt nur, wo sie die Lage erklärt: während der Periode („Nächste Periode voraussichtlich ab …“), bei Verspätung
+    („Erwartet war …“) oder im Kinderwunsch / fruchtbaren Fenster.
+  - Bogen: **drei** statt vier Beschriftungen. Entschieden: „heute“ entfällt, „nächste Periode“ bleibt. Grund: Die Zahl in
+    der Mitte sagt schon, wo heute ist (Blindtest: „doppelt“), und der schwarze Punkt ist überall der Heute-Kreis; den
+    hohlen Ring erklärt nur „nächste Periode“, die Zeile darunter nennt das Datum, nicht die Stelle. Nebenbei entfällt die
+    Platzsuche für „aujourd’hui“, die in v19–v21 dreimal Ärger machte.
+  - Nicht geändert: „Deine Werte“ unter Ich (je Wert eine Quelle: „berechnet aus 5 Zyklen“ oder „selbst gesetzt“ – das
+    ist je Zeile echte Information), Verlauf-Kopf (schon nur eine graue Zeile).
+- **Maßnahme 3 – ein Symbolstil:** `LineIcon` (Umriss, `.light`, 19 pt, 26 × 26) jetzt überall in Nebentext-Grau, auch an
+  den Überschriften beim Eintragen (vorher Tinte, Ich Grau – las sich als zwei Stile). Abzeichen `drop.fill` /
+  `doc.text.fill` → `drop` / `doc.text`. Nicht von der App aus: gefüllte rote Symbole der Begrüßung und die Schleife der
+  Bezahlseite zeichnet der Kern. Die Tropfen der Blutungs-Stufen bleiben gefüllt (Datenzeichen, Koralle).
+- **Maßnahme 2 – Eintragen:** Auswahlfelder **ohne Rand**: ungewählt ruhige Fläche `Palette.chipFill` hell #F0F1F4 (zum
+  weißen Blatt 1,13:1), dunkel #24252B (1,17:1); Tinte darauf 16,7:1 bzw. 13,9:1. Gewählt Koralle-Tönung `coralSelect`
+  #FBD9D5 mit Schrift #A8322A (**5,07:1**), dunkel #4A2220 / #FF9A90 (6,67:1), weiter mit Haken und halbfett (Auswahl
+  auch ohne Farbe erkennbar). Himmelblau-Gruppen ebenso ohne Rand. Blutung bleibt die Tropfen-Stufe (1–4 Tropfen),
+  ebenfalls randlos. In der hellen Kinderwunsch-Karte (#F6F7F9) sind die Felder weiß. „keine Blutung“ / „nichts davon“
+  bleiben die zurückhaltende Text-Kapsel mit gestricheltem Rand, jetzt ohne Fläche; gewählt getönt ohne Rand.
+  Gilt auch für „Mein Ziel“ unter Ich (Blindtest: „nur Fläche oder nur Rand“) und die Auswahl im Bericht. Test
+  `testBorderlessChipsKeepContrast`.
+- **Tests:** `testNextPeriodIsOneSourceForAllScreens` angepasst (keine graue Zeile, zwei Zusatzzeilen ohne „·“, „5“ mit
+  geschütztem Leerzeichen), neu `testMainLineSplitsAtDotInAllLanguages` (8 Sprachen: genau zwei Teile, zweiter Teil =
+  Datum), `testTodayTabMatchesPageTitle`, `testBorderlessChipsKeepContrast`.
+
+**Nicht in dieser Runde:** F4 Bezahlseite (Kern), Begrüßung fett/Symbole (Kern), Schalter-Farbe unter Ich, Ringelblume
+statt Schleife (Kern). Neue Fotos stehen aus.
+
 ---
 
 ## Teil C – Sprachen und offene Hürden
@@ -1138,7 +1202,7 @@ Grundlage: `entwuerfe/app-fotos-v21/blindtest.md` (Urteil „teilweise / eher KI
   - Muttersprachler haben die Texte **nicht** gelesen. Das ist eine offene Prüfung, siehe `appstore/README.md` Punkt 5.
 - **Sprachfotos** (Heute und Kalender) gibt es für Französisch, Italienisch, Portugiesisch und Niederländisch. Für Spanisch, Polnisch und
   Englisch gibt es keine eigenen Fotos in diesem Ordner.
-  - In Französisch, Italienisch und Portugiesisch brachen die Menüpunkte um. Sie sind deshalb gekürzt: fr „Accueil“, it/pt „Agenda“.
+  - In Französisch, Italienisch und Portugiesisch brachen die Menüpunkte früher (schwebende Leiste) um und waren gekürzt. Mit der klassischen Leiste stehen wieder die vollen Wörter: fr „Aujourd’hui“ (seit v22), it/pt „Calendario“/„Calendário“ (seit v19).
   - Ein neuer Fotolauf zeigt: Die Menüpunkte brechen nicht mehr um (`UEBERGABE.md`).
 
   ![fr Heute](entwuerfe/app-fotos-sprachen/Zyklus-L-fr-heute.jpg) ![it Kalender](entwuerfe/app-fotos-sprachen/Zyklus-L-it-kalender.jpg) ![nl Heute](entwuerfe/app-fotos-sprachen/Zyklus-L-nl-heute.jpg) ![pt Kalender](entwuerfe/app-fotos-sprachen/Zyklus-L-pt-kalender.jpg)

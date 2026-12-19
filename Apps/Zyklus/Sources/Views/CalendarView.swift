@@ -298,8 +298,8 @@ struct CalendarView: View {
     /// Streifen), der Eisprung im Zeichen der fruchtbaren Tage (Raute auf dem Band). Ohne Markierung entfällt sie.
     /// Blindtest v19 (vier Zeilen waren schwer): knappe Wörter neben den Zeichen („Periode“, „erwartet“, „fruchtbar ·
     /// Eisprung“, „Eintrag“ nur mit Eintrag im Raster); der Hinweis „Geschätzt · nicht zur Verhütung“ steht seit
-    /// Blindtest v21 immer in eigener Zeile darunter. In längeren Sprachen bricht der Fluss zwischen den Einträgen um,
-    /// nie mitten in einem. Den Hinweis gibt es auch ohne
+    /// Blindtest v21 immer in eigener Zeile darunter. Seit Blindtest v22 stehen die Einträge fest in zwei Spalten
+    /// (vorher freier Fluss, der je Sprache anders umbrach). Den Hinweis gibt es auch ohne
     /// Zeichen (Prüfung Zugang 2: „geschätzt“ gehört an die Legende, nicht erst ganz unten).
     @ViewBuilder private var legend: some View {
         let m = marks
@@ -312,10 +312,21 @@ struct CalendarView: View {
         // Blindtest v21 (F1): Der Hinweis stand im Fluss direkt hinter „Eintrag“ und las sich wie „Eintrag geschätzt“
         // (DE, PT), in IT dagegen in eigener Zeile. Jetzt in allen Sprachen immer eigene Zeile unter den Einträgen.
         VStack(alignment: .leading, spacing: 8) {
+            // Blindtest v22 (F5): Der freie Fluss brach ungleich um (DE/PT: dritte Zeile nur „Eintrag“, IT anders).
+            // Jetzt fest zwei Spalten in allen Sprachen, Zeile für Zeile ausgerichtet (`Grid`); ein langes Wort bricht
+            // innerhalb seiner Spalte um, die Ordnung bleibt.
             if !kinds.isEmpty {
-                FlowRows(spacing: 14) {
-                    ForEach(kinds, id: \.self) { kind in
-                        LegendItem(kind: kind, title: legendTitle(kind))
+                Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
+                    ForEach(Array(stride(from: 0, to: kinds.count, by: 2)), id: \.self) { i in
+                        GridRow {
+                            legendCell(kinds[i])
+                            if i + 1 < kinds.count {
+                                legendCell(kinds[i + 1])
+                            } else {
+                                Color.clear
+                                    .gridCellUnsizedAxes([.horizontal, .vertical])
+                            }
+                        }
                     }
                 }
             }
@@ -326,6 +337,12 @@ struct CalendarView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 4)
+    }
+
+    /// Eine Zelle der zweispaltigen Legende: so breit wie die halbe Zeile, oben bündig.
+    private func legendCell(_ kind: LegendItem.Kind) -> some View {
+        LegendItem(kind: kind, title: legendTitle(kind))
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Knappe Wörter (Blindtest v19): Das Zeichen sagt gefüllt = eingetragen, gestreift = erwartet, Punkte = früher
