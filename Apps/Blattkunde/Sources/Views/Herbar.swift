@@ -277,8 +277,12 @@ struct ToxicBand: View {
     }
 
     private var detail: String {
-        let note = toxicity.note.isEmpty ? "" : toxicity.note + " · "
-        return note + T("tox.band.help")
+        let help = T("tox.band.help")
+        guard !toxicity.note.isEmpty else { return help }
+        // Nach einem ganzen Satz beginnt der Hinweis groß („… Rachen. Im Zweifel …“).
+        let note = toxicity.note.trimmingCharacters(in: .whitespaces)
+        let endsSentence = note.last.map { ".!?".contains($0) } ?? false
+        return endsSentence ? note + " " + help.prefix(1).uppercased() + help.dropFirst() : note + " · " + help
     }
 }
 

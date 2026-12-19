@@ -243,7 +243,7 @@ struct PlantResultView: View {
 /// Kleines Etikett „Beispiel“ im Demo-Modus.
 struct DemoMark: View {
     var body: some View {
-        Stamp(text: T("demo.pill"), color: Herb.ochre)
+        Stamp(text: T("demo.pill"), color: Herb.violet)
     }
 }
 
