@@ -159,3 +159,11 @@
 "share.zone" = "Ohne Karte und ohne die ersten und letzten 200 m – so bleibt verborgen, wo du wohnst.";
 "share.mark" = "Lapio · nur mit mir selbst verglichen";
 "sum.shape.a11y" = "Umriss der Strecke";
+
+/* Sperrbildschirm-Anzeige (Live-Aktivität) */
+"live.paused" = "Pausiert";
+"live.autoPaused" = "Auto-Pause";
+"live.behind" = "hinter Bestzeit-Ich";
+"live.ahead" = "vor Bestzeit-Ich";
+"me.live" = "Auf dem Sperrbildschirm";
+"me.live.detail" = "Zeit, Strecke und Abstand zur Bestzeit, solange du unterwegs bist";

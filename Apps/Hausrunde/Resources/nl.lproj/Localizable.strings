@@ -159,3 +159,11 @@
 "share.zone" = "Zonder kaart en zonder de eerste en laatste 200 m – zo blijft verborgen waar je woont.";
 "share.mark" = "Lapio · alleen met mezelf vergeleken";
 "sum.shape.a11y" = "Omtrek van de route";
+
+/* Sperrbildschirm-Anzeige (Live-Aktivität) */
+"live.paused" = "Gepauzeerd";
+"live.autoPaused" = "Autopauze";
+"live.behind" = "achter je record";
+"live.ahead" = "voor op je record";
+"me.live" = "Op het toegangsscherm";
+"me.live.detail" = "Tijd, afstand en verschil met je record zolang je onderweg bent";

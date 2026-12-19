@@ -159,3 +159,11 @@
 "share.zone" = "Sem mapa e sem os primeiros e últimos 200 m – assim ninguém vê onde você mora.";
 "share.mark" = "Lapio · comparado só comigo";
 "sum.shape.a11y" = "Contorno do percurso";
+
+/* Sperrbildschirm-Anzeige (Live-Aktivität) */
+"live.paused" = "Em pausa";
+"live.autoPaused" = "Pausa automática";
+"live.behind" = "atrás do seu recorde";
+"live.ahead" = "à frente do seu recorde";
+"me.live" = "Na tela bloqueada";
+"me.live.detail" = "Tempo, distância e diferença para o seu recorde enquanto você treina";

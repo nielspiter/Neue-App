@@ -159,3 +159,11 @@
 "share.zone" = "No map, and without the first and last 200 m – so where you live stays hidden.";
 "share.mark" = "Lapio · only compared with myself";
 "sum.shape.a11y" = "Route outline";
+
+/* Sperrbildschirm-Anzeige (Live-Aktivität) */
+"live.paused" = "Paused";
+"live.autoPaused" = "Auto-pause";
+"live.behind" = "behind your best";
+"live.ahead" = "ahead of your best";
+"me.live" = "On the Lock Screen";
+"me.live.detail" = "Time, distance and gap to your best while you are out";

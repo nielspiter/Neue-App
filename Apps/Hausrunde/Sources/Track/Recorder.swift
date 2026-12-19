@@ -43,6 +43,10 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     private(set) var authorization: CLAuthorizationStatus = .notDetermined
     /// Sekundentakt für die Anzeige.
     private(set) var tick = Date()
+    /// Abstand zum Bestzeit-Ich auch auf dem Sperrbildschirm zeigen (nur mit Plus, wie in der App).
+    var liveShowsGap = false
+    /// Erfundener Zwischenstand für Bildschirmfotos (keine Sperrbildschirm-Anzeige).
+    private(set) var isDemo = false
 
     private var candidates: [RouteTarget] = []
     private var movingBefore: TimeInterval = 0
@@ -102,6 +106,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         }
         manager.startUpdatingLocation()
         startTimer()
+        isDemo = false
+        LiveRun.sync(self)
     }
 
     func pause() {
@@ -109,6 +115,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         if phase == .running, let resumedAt { movingBefore += Date().timeIntervalSince(resumedAt) }
         resumedAt = nil
         phase = .paused
+        LiveRun.sync(self)
     }
 
     func resume() {
@@ -116,6 +123,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         resumedAt = Date()
         slowSince = nil
         phase = .running
+        LiveRun.sync(self)
     }
 
     /// Beendet die Einheit und gibt sie zum Speichern zurück (nil, wenn zu kurz).
@@ -143,6 +151,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         points = []
         distance = 0
         movingBefore = 0
+        isDemo = false
+        LiveRun.end()
     }
 
     private func startTimer() {
@@ -202,6 +212,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
             points.append(p)
         }
         detectRoute()
+        if isActive { LiveRun.sync(self) }
     }
 
     private func autoPause(speed: Double, at time: Date) {
@@ -254,6 +265,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         // Läuft scheinbar, steht aber still (ohne Takt und ohne GPS).
         resumedAt = nil
         gpsQuality = 3
+        isDemo = true
         phase = .running
     }
 }

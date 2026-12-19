@@ -56,12 +56,15 @@ struct RootView: View {
     private func start(_ sport: Sport, _ route: HomeRoute?) {
         guard !recorder.isActive else { showRecord = true; return }
         let target = route.flatMap { Library.target(for: $0, activities: activities) }
+        recorder.liveShowsGap = core.purchases.hasAccess
         recorder.start(sport: sport, target: target, candidates: Library.targets(routes: routes, activities: activities))
         Haptics.success()
         showRecord = true
     }
 
     private func prepare() {
+        // Nach einem Neustart der App kann keine Aufzeichnung mehr laufen: alte Sperrbildschirm-Anzeigen weg.
+        if !recorder.isActive { LiveRun.end() }
         DemoData.seedIfRequested(context: context)
         if let start = UserDefaults.standard.string(forKey: "startTab") { tab = start }
         switch UserDefaults.standard.string(forKey: "shotOpen") {

@@ -24,8 +24,11 @@ targets:
     sources:
       - Sources
       - Resources
+      # Gemeinsam mit der Sperrbildschirm-Anzeige (LapioWidget).
+      - Shared
     dependencies:
       - package: PhotoCore
+      - target: LapioWidget
     info:
       path: Generated/Info.plist
       properties:
@@ -38,6 +41,8 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         # Standort nur während einer Aufzeichnung (auch bei gesperrtem Bildschirm). Texte je Sprache in Resources/<sprache>.lproj/InfoPlist.strings.
         UIBackgroundModes: [location]
+        # Sperrbildschirm-Anzeige während einer Aufzeichnung (Sources/LiveRun.swift; kein Push, kein Netz).
+        NSSupportsLiveActivities: true
         NSLocationWhenInUseUsageDescription: "Lapio zeichnet deine Strecke nur während eines Laufs oder einer Fahrt auf. Die Punkte werden nur auf diesem iPhone gespeichert."
         # Schrift Jost (moderne Grotesk, OFL, Lizenz in Resources/Fonts), Grundstil leicht und modern (SOLL 22:55). Feste Schnitte aus den variablen Google-Fonts-Dateien.
         UIAppFonts:
@@ -57,6 +62,33 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+  # Sperrbildschirm-Anzeige und Dynamic Island (Live-Aktivität). Zeigt nur, was die App setzt; kein Netz, keine Ablage.
+  LapioWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+      - sdk: ActivityKit.framework
+    info:
+      path: Generated/Widget-Info.plist
+      properties:
+        CFBundleDisplayName: Lapio
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.hausrunde.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        SKIP_INSTALL: YES
   HausrundeTests:
     type: bundle.unit-test
     platform: iOS

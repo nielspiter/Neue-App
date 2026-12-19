@@ -13,6 +13,7 @@ struct MeView: View {
     @Query(sort: \HomeRoute.created) private var routes: [HomeRoute]
     @AppStorage(Prefs.goalKey) private var goal = 20.0
     @AppStorage(Prefs.milesKey) private var miles = false
+    @AppStorage(LiveRun.defaultsKey) private var live = true
     @State private var showManage = false
     @State private var confirmDelete = false
     @State private var restoreNote: String?
@@ -87,6 +88,16 @@ struct MeView: View {
             }
             line
             row(T("me.language")) { LanguagePicker().tint(S.ink) }
+            line
+            Toggle(isOn: $live) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(T("me.live")).font(S.text(16, weight: .medium)).foregroundStyle(S.ink)
+                    Text(T("me.live.detail")).font(S.text(13)).foregroundStyle(S.sub).lineLimit(3)
+                }
+            }
+            .tint(S.ink)
+            .padding(.horizontal, 14).padding(.vertical, 10).frame(minHeight: 52)
+            .onChange(of: live) { _, on in if !on { LiveRun.end() } }
             line
             NavigationLink { BestsView() } label: {
                 rowContent(T("me.bests"), detail: bestsLine)

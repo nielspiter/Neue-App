@@ -159,3 +159,11 @@
 "share.zone" = "Sans carte et sans les 200 premiers et derniers mètres – votre domicile reste caché.";
 "share.mark" = "Lapio · comparé seulement à moi-même";
 "sum.shape.a11y" = "Tracé du parcours";
+
+/* Sperrbildschirm-Anzeige (Live-Aktivität) */
+"live.paused" = "En pause";
+"live.autoPaused" = "Pause auto";
+"live.behind" = "derrière ton record";
+"live.ahead" = "devant ton record";
+"me.live" = "Sur l’écran verrouillé";
+"me.live.detail" = "Temps, distance et écart avec ton record pendant ta sortie";
