@@ -682,7 +682,7 @@
   },
   {
    "datum": "2026-12-16",
-   "text": "19.12.: Blindtest v16 bestanden; danach Prüfung Zugang 2: Orange und Serifen-Titel verstoßen gegen Stilregister bzw. Design-Standard, Kern-Texte in 6 Sprachen unübersetzt. Wird umgesetzt (Koralle, Sans, 8 Sprachen), danach Prüflauf + Blindtest. TestFlight wartet auf den Apple-Eintrag."
+   "text": "19.12. mittags: Prüfung Zugang 2 umgesetzt (Koralle laut Stilregister, Titel ohne Serifen, Kern-Texte in 8 Sprachen, Datenschutz-Manifest, Store-Texte). Blindtest v24: hochwertig ja, menschlich, keine Verwechslung – Gestaltungsziel innerhalb der Regeln erreicht. Prüfläufe bis 33 grün. Letzter Feinschliff läuft; TestFlight wartet nur auf den Apple-Eintrag."
   },
   {
    "datum": "2026-12-15",
