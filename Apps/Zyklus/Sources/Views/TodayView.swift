@@ -144,20 +144,18 @@ struct TodayView: View {
         }
     }
 
-    /// Hauptzeile „Periode in 6 Tagen · ca. 25. Dez.“: passt sie in eine Zeile, mit Trennpunkt; sonst die Teile
-    /// untereinander ohne Punkt (Blindtest v22, F2, NL: „Menstruatie over 6 dagen ·“ / „ca. 25 dec“ – der geschützte
-    /// Punkt hing am Ende der ersten Zeile). `ViewThatFits` misst nur die Breite, ohne Verkleinern der Schrift.
+    /// Hauptzeile „Periode in 6 Tagen“ / „ca. 25. Dez.“: die Teile immer untereinander ohne Trennpunkt (Blindtest v22,
+    /// F2, NL: „Menstruatie over 6 dagen ·“ – der Punkt hing am Zeilenende). Feste Anordnung statt `ViewThatFits`: Die
+    /// Umschaltung zwischen einer und zwei Zeilen ließ im Fotolauf 32 das Eintragen-Blatt über „Heute“ leer (Verdacht
+    /// Layout-Schleife, wie zuvor bei „Ich“, „Verlauf“ und FR-Heute).
     @ViewBuilder private func mainLine(_ main: String) -> some View {
         let parts = NoBreak.parts(main)
         if parts.count > 1 {
-            ViewThatFits(in: .horizontal) {
-                Text(main)
-                    .lineLimit(1)
-                VStack(spacing: 2) {
-                    ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
-                        Text(part)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+            VStack(spacing: 2) {
+                ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
+                    Text(part)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .font(Typo.emphasis)
