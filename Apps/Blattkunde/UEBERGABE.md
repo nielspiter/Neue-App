@@ -1,5 +1,12 @@
 # Übergabe Blattkunde (Pflanzen bestimmen, Projekt-id „pflanzen“)
 
+## Stand 19.12.2026 (Zugang 2 = Konto 2, besitzer seit 9:00 Wien) – neueste oben
+- Übernahme nach auftraege.md 18.12. 10:40 (projekte/pflanzen.json `besitzer: Zugang 2`). Konto 1 arbeitet hier nicht mehr.
+- TestFlight: Upload 50265594227 scheiterte an „Error Downloading App Information“ (App-Eintrag fehlt, steht in FUER_NIELS_AM_ENDE.md).
+  Andere Apps scheitern am 19.12. früh genauso → erneut starten, sobald dort ein Upload klappt: `gh api -X POST …/workflows/testflight.yml/dispatches -f ref=claude/pflanzen-leitbild -f inputs[app]=Blattkunde`.
+- iCloud (P11) zurückgestellt bis Niels' Ja (gemeinsame Linie „nur lokal“, entscheidungen/pflanzen.md 19.12.).
+- Bildschirmfotos: Lauf 50283111201 war abgebrochen (fehlten u. a. Start, Ergebnis, Profil) → neu gestartet 50463624291.
+
 ## Stand 18.12.2026 (Konto 1, besitzer) – neueste oben
 - Grundstil „Lichtblatt“ nach Blindprüfung (7,5 vor Haarlinie 6,5, Kühlbogen 6), Schalter `HerbStyle` (`-grundstil haarlinie|kuehlbogen`).
 - Start neu nach Entwurf: vier Foto-Plätze, Heute, letzter Beleg, Doktor, Lichtmesser. 11 neue Texte in 8 Sprachen.
