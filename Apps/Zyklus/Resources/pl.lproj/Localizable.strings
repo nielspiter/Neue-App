@@ -302,7 +302,7 @@
 "me.about" = "Informacje";
 "me.privacy.short" = "Bez konta, bez chmury: twoje wpisy są na tym iPhonie i w twojej własnej kopii zapasowej urządzenia.";
 "today.next" = "Okres %1$@ · %2$@";
-"today.window" = "Początek %@";
+"today.earliest" = "Możliwe od %@";
 "today.inAbout" = "za %d dni";
 "today.rel.today" = "dzisiaj";
 "today.rel.tomorrow" = "jutro";

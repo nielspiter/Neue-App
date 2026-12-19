@@ -254,8 +254,8 @@
 "legend.possible" = "früher möglich";
 "legend.forecastEarly" = "Periode (vorausberechnet · früher möglich)";
 "legend.fertileOvulation" = "Fruchtbare Tage · Eisprung";
-"paywall.trialNote" = "Wir erinnern dich an Testtag %d per Mitteilung.";
-"paywall.trialNote.ask" = "Mit Mitteilungen erinnern wir dich an Testtag %d.";
+"paywall.trialNote" = "Wir erinnern dich am %d. Testtag per Mitteilung.";
+"paywall.trialNote.ask" = "Mit Mitteilungen erinnern wir am %d. Testtag.";
 "arc.today" = "heute";
 "entry.tristate.hint" = "Leer lassen heißt „nicht erfasst“. „Nichts davon“ bzw. „keine Blutung“ heißt „nein“.";
 "entry.more.pill" = "Mehr: Pille";
@@ -302,7 +302,7 @@
 "me.about" = "Über";
 "me.privacy.short" = "Kein Konto, keine Cloud: Deine Einträge liegen auf diesem iPhone und in deiner eigenen Geräte-Sicherung.";
 "today.next" = "Periode %1$@ · %2$@";
-"today.window" = "Beginn %@";
+"today.earliest" = "Frühestens %@";
 "today.inAbout" = "in %d Tagen";
 "today.rel.today" = "heute";
 "today.rel.tomorrow" = "morgen";

@@ -206,6 +206,11 @@ final class LeitbildLogicTests: XCTestCase {
         let model = RulerModel.current(spans: p, forecast: f, showFertile: false)
         XCTAssertEqual(model?.next?.count, 5)
         XCTAssertEqual(NextPeriod.window(f), d(2026, 11, 24)...d(2026, 11, 27))
+        // Blindtest v16: Heute nennt denselben frühesten Tag, den der Kalender als „früher möglich“ zeigt.
+        XCTAssertEqual(NextPeriod.possibleEarly(f, today: today).min(), d(2026, 11, 24))
+        let text = ForecastText(f, today: today, showFertile: false, conceive: false)
+        let earliest = T("today.earliest", d(2026, 11, 24).dayMonth)
+        XCTAssertEqual(text.detail?.hasPrefix(earliest), true)
     }
 
     // MARK: Eintragen: dreiwertig (nicht erfasst / nein / ja)

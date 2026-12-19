@@ -302,7 +302,7 @@
 "me.about" = "Informazioni";
 "me.privacy.short" = "Nessun account, nessun cloud: le tue registrazioni sono su questo iPhone e nel backup del tuo dispositivo.";
 "today.next" = "Mestruazioni %1$@ · %2$@";
-"today.window" = "Inizio %@";
+"today.earliest" = "Possibile dal %@";
 "today.inAbout" = "tra %d giorni";
 "today.rel.today" = "oggi";
 "today.rel.tomorrow" = "domani";

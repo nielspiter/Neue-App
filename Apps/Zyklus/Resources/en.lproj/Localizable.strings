@@ -254,8 +254,8 @@
 "legend.possible" = "possibly earlier";
 "legend.forecastEarly" = "Period (predicted · possibly earlier)";
 "legend.fertileOvulation" = "Fertile days · ovulation";
-"paywall.trialNote" = "We'll remind you on trial day %d.";
-"paywall.trialNote.ask" = "With notifications on, we'll remind you on trial day %d.";
+"paywall.trialNote" = "We'll remind you on day %d of your trial.";
+"paywall.trialNote.ask" = "With notifications, we'll remind you on day %d of your trial.";
 "arc.today" = "today";
 "entry.tristate.hint" = "Leaving a row empty means “not recorded”. “None of these” or “no bleeding” means “no”.";
 "entry.more.pill" = "More: pill";
@@ -302,7 +302,7 @@
 "me.about" = "About";
 "me.privacy.short" = "No account, no cloud: your entries are on this iPhone and in your own device backup.";
 "today.next" = "Period %1$@ · %2$@";
-"today.window" = "Starts %@";
+"today.earliest" = "Earliest %@";
 "today.inAbout" = "in %d days";
 "today.rel.today" = "today";
 "today.rel.tomorrow" = "tomorrow";
