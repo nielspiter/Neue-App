@@ -120,6 +120,7 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 ## laufen (Lapio, Ordner Hausrunde)
 - App-Eintrag besteht; Testversion „Lapio“ liegt in TestFlight (Lauf 50283968528, 18.12.). Den angezeigten App-Namen in App Store Connect bei Gelegenheit auf „Lapio – Lauf & Rad privat“ ändern.
 - **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `hausrunde.premium.yearly` 24,99 €/Jahr mit 7 Tagen gratis, `hausrunde.premium.monthly` 3,99 €/Monat.
+- **iCloud-Abgleich (wahlweise, zwischen eigenen Geräten)**: gilt erst mit Ihrem Ja (gemeinsame Linie „nur lokal“). Bis dahin bleibt alles auf dem iPhone; Bauplan liegt bereit.
 - **Markenprüfung „Lapio“** (DPMA/EUIPO/USPTO Kl. 9/42), Domains – Websuche 18.12. ohne App gleichen Namens; bis dahin wird mit Lapio gebaut.
 - **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail eintragen (Platzhalter in `docs/hausrunde/privacy.html`, `support.html`).
 - Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung der Store-Texte (`Apps/Hausrunde/STORE.md`) PL/NL/PT empfohlen.
