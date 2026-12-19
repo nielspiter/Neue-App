@@ -137,6 +137,7 @@ Astra-Abstimmung, kein KI-Look). Zyklus steht nicht in der Bau-Liste der CI → 
 - Viermal leere Seite im Fotolauf (Ich, Verlauf, FR-Heute, Eintragen) = Layout-Schleifen (minimumScaleFactor in ViewThatFits, ViewThatFits
   bei wechselnder Breite, Canvas-Ausweichrechnung). Regel: so etwas nicht mehr verwenden; Fotos immer selbst ansehen. An Steuerung gemeldet.
 - Prüflauf 34 grün, Fotos v25 (alle 12 vollständig). Kern-Befund BarHeightKey (72 pt) an Steuerung gemeldet.
+- TestFlight 50484684645 (19.12. 13:00): Archiv gebaut, Upload wieder „Error Downloading App Information“ – Apple-Eintrag fehlt weiter.
 
 ## Nächster Schritt
 1. TestFlight-Ergebnis prüfen. Scheitert der Upload wieder an „Error Downloading App Information“: Apple-Eintrag fehlt noch (FUER_NIELS_AM_ENDE, Abschnitt Apple-Einträge) → später erneut (testflight.yml, app=Zyklus, ref claude/zyklus-lauf).
