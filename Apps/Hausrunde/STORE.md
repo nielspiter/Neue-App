@@ -29,6 +29,8 @@ fills sample workouts. Background location is used only while a recording is run
   • Auswertung je Kilometer gegen deine Bestzeit, Höhenprofil, Streckenumriss
   • Wochenband: deine Woche auf einen Blick, mit eigenem Ziel
   • Teilen als Bild – ohne Karte und ohne die ersten und letzten 200 m, damit niemand sieht, wo du wohnst
+  • Sperrbildschirm und Dynamic Island: Zeit, Strecke und Abstand zur Bestzeit, ohne das iPhone zu entsperren
+  • Apple Health (wenn du willst): Einheiten dorthin schreiben, Läufe der Apple Watch übernehmen
   • Export als GPX und CSV, jederzeit
 
   PRIVAT
@@ -54,6 +56,8 @@ fills sample workouts. Background location is used only while a recording is run
   • Per-kilometre comparison with your best, elevation profile, route outline
   • Week band: your week at a glance, with your own goal
   • Share as an image – no map and without the first and last 200 m, so nobody sees where you live
+  • Lock Screen and Dynamic Island: time, distance and gap to your best without unlocking
+  • Apple Health (if you want): write your sessions there and bring in runs from Apple Watch
   • Export as GPX and CSV at any time
 
   PRIVATE

@@ -18,7 +18,7 @@ schon kennst. Ab dem zweiten Mal ist sie deine „Hausrunde“ mit Bestzeit, und
 1. Leitbild Strava, aber bewusst ohne Feed, Konto und Ranglisten gegen Fremde – nur Vergleich mit sich selbst.
 2. Name **Lapio** (statt Arbeitsname Hausrunde), Grundstil **Reflex** (Weiß/Schwarz, Reflexgelb nur für das Bestzeit-Ich).
 3. Kein Kartendienst: Strecken als eigener Umriss – dadurch echtes „Keine Daten erfasst“.
-4. Apple Health und Sperrbildschirm-Anzeige kommen nach der ersten Rückmeldung.
+4. Seit 19.12.: Sperrbildschirm-Anzeige (Zeit, Strecke, Abstand zum Bestzeit-Ich; ab Werk an) und Apple Health (ab Werk aus: Einheiten schreiben, Läufe der Apple Watch übernehmen). iCloud-Abgleich erst mit Ihrem Ja (Regel „nur lokal“).
 
 **Stand:** fertig zum Ausprobieren über TestFlight, sobald der App-Eintrag in App Store Connect besteht (siehe `koordination/FUER_NIELS_AM_ENDE.md`, Abschnitt laufen).
 Store-Texte 8 Sprachen: [STORE.md](STORE.md).

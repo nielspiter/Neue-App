@@ -37,7 +37,7 @@ Alle Farben, Schriften und Radien stehen zentral in `Sources/Views/Style.swift`;
 - **Warum so:** größte Zahl ist der Abstand („+12 s“), weil das die Frage beim Laufen ist; darunter die Bestzeit-Ich-Leiste (Du-Punkt gegen gelben Geisterpunkt). Pause als großer Block, Beenden nur durch kurzes Halten (Anzeige „2 s halten“) (verhindert versehentliches Beenden – häufige Klage in Lauf-Apps). Start bis gespeichert: Start · Halten zum Beenden · Speichern (Strava: 5 Tipps).
 - **Annahmen:** GPS-Genauigkeit reicht ab 400 m für die Live-Erkennung (Toleranz in `RouteMatcher`, Tests grün).
 - **Alternativen:** `A-/C-Aufzeichnen.jpg`; `alt/Aufzeichnen-1.jpg` (Zeit als größte Zahl – besser für Leute ohne feste Runden), `Aufzeichnen-4.jpg` (Karte oben – besser für fremde Strecken).
-- **Noch nicht gebaut (bewusst):** Anzeige auf dem Sperrbildschirm (Live Activity) – braucht eine eigene Erweiterung; für die erste Testversion zu riskant ohne Mac, steht als nächster Schritt in `UEBERGABE.md`.
+- **Sperrbildschirm-Anzeige (seit 19.12.):** Live Activity + Dynamic Island mit Uhr, Strecke und Abstand zum Bestzeit-Ich (Strava/Runna zeigen dort Zeit und Tempo; Lapios Markenzeichen ist der Abstand). Ab Werk an, weil Läufer das Handy meist gesperrt in der Tasche tragen; im Profil abschaltbar. Alternative: nur Zeit + Strecke ohne Abstand (ruhiger), umschaltbar über denselben Schalter-Ort.
 
 ## 4. Auswertung (`6-auswertung`)
 ![Auswertung](../../docs/screenshots/Hausrunde-6-auswertung.jpg)
@@ -71,6 +71,5 @@ Alle Farben, Schriften und Radien stehen zentral in `Sources/Views/Style.swift`;
 - **Alternativen:** Bezahlseiten-Ausführungen des Kerns (`LayoutVariants`); Einmalkauf-Variante (siehe Bezahlmodell).
 
 ## Was bewusst später kommt (mit Begründung)
-- **Apple Health** lesen/schreiben: braucht eine zusätzliche Fähigkeit der App-ID und einen weiteren Datenblatt-Eintrag; der Kernnutzen (Runden erkennen) braucht es nicht. Nach der ersten Rückmeldung.
-- **Sperrbildschirm-Anzeige** (Live Activity): eigene Erweiterung, nach TestFlight.
-- **Webansicht + iCloud-Abgleich** (Aufgabe 37): zweiter Schritt.
+- **Apple Health** (seit 19.12. gebaut, ab Werk aus): schreibt Einheiten als Training mit Spur, übernimmt Läufe der Apple Watch mit Spur, damit auch sie Hausrunden bilden (häufigster Wunsch in Strava-Bewertungen: „Uhr-Läufe ohne Abo“). Aus statt an, weil die Freigabe ein iOS-Blatt zeigt, das beim ersten Start stören würde.
+- **Webansicht + iCloud-Abgleich** (Aufgabe 37): erst mit Niels' Ja (Projektregel „Nutzerdaten nur lokal“); Bauplan in `UEBERGABE.md` Teil 4.
