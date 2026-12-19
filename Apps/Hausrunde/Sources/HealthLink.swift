@@ -16,6 +16,7 @@ enum HealthLink {
     static var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
     private static let store = HKHealthStore()
+    @MainActor private static var isImporting = false
 
     static var shareTypes: Set<HKSampleType> {
         [HKObjectType.workoutType(), HKSeriesType.workoutRoute(),
@@ -124,7 +125,10 @@ enum HealthLink {
     @MainActor
     @discardableResult
     static func importNew(context: ModelContext, now: Date = .now) async -> Int {
-        guard isOn, isAvailable else { return 0 }
+        // Start der App und Rückkehr in den Vordergrund fallen oft zusammen: nur eine Übernahme zur Zeit (keine Doppelten).
+        guard isOn, isAvailable, !isImporting else { return 0 }
+        isImporting = true
+        defer { isImporting = false }
         let last = UserDefaults.standard.object(forKey: lastImportKey) as? Date
         let since = last ?? now.addingTimeInterval(-firstImportDays * 86_400)
         let types: [HKWorkoutActivityType] = [.running, .cycling, .walking, .hiking]
