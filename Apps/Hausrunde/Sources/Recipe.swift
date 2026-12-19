@@ -61,7 +61,7 @@ enum AppRecipe {
         minimumAge: nil,
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: false,
-        texts: [:]
+        texts: CoreTexts.all
     )
 
     /// Ehrliche Bezahlseite: Aufzeichnen, Verlauf, Hausrunden-Liste und Export bleiben gratis.
