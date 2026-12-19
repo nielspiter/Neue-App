@@ -5,13 +5,13 @@
   "zustaendig": "Zugang 2 (1 App-Programmierung › Pflanzen bestimmen, Konto 2)",
   "leitbild": "PictureThis (Glority)",
   "kurz": "Neue App aus dem Branchenreport (aussortiert (voll, Foto-KI)).",
-  "aktualisiert": "2026-12-19T09:15",
+  "aktualisiert": "2026-12-19T09:50",
   "von": "1 App-Programmierung › Pflanzen bestimmen (Konto 1)",
   "ampel": "gelb",
   "fortschritt": 80,
-  "stand": "Bevorzugte Fassung fertig und geprüft (Prüflauf grün): Grundstil „Lichtblatt“, neuer Start, 8 Sprachen, Begründung und Vorstellung liegen vor. TestFlight-Upload gebaut, aber von Apple abgelehnt: der App-Eintrag in App Store Connect fehlt noch.",
+  "stand": "Fertige Fassung, Prüflauf grün (19.12.), alle 16 Bildschirmfotos neu; Ergebnis-Bildschirm verfeinert (Beispiel-Marke lesbar, Gift-Hinweis). TestFlight wartet nur noch auf den App-Eintrag bei Apple.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Bildschirmfotos neu (Lauf 50463624291), dann Store-Fassung prüfen. TestFlight-Upload neu starten, sobald der App-Eintrag bei Apple angelegt ist (vorbereitet).",
+  "naechstes": "TestFlight-Upload neu starten, sobald der App-Eintrag angelegt ist (vorbereitet). iCloud erst mit Ihrem Ja.",
   "niels_muss": "Einmalig den App-Eintrag in App Store Connect anlegen (ca. 3 Min.), Anleitung: koordination/FUER_NIELS_AM_ENDE.md, Abschnitt pflanzen. Danach lädt der Chat die App sofort hoch.",
   "aufgaben": [
     {
@@ -232,7 +232,7 @@
       "nr": 23,
       "phase": "Test",
       "titel": "Ein Prüflauf auf GitHub (Bau und Tests)",
-      "status": "in_arbeit",
+      "status": "erledigt",
       "datum": "2026-12-18",
       "ergebnis": "Prüflauf mit Grundstil Lichtblatt läuft (18.12.)",
       "link": "Zweig claude/pflanzen-leitbild, Apps/Blattkunde/BEGRUENDUNG.md"
@@ -389,6 +389,10 @@
     }
   ],
   "verlauf": [
+    {
+      "datum": "2026-12-19",
+      "text": "Bildschirmfotos vollständig, Ergebnis-Bildschirm verfeinert, Prüflauf grün"
+    },
     {
       "datum": "2026-12-19",
       "text": "Übernahme durch Zugang 2 (Auftrag 18.12. 10:40); weiter: TestFlight erneut versuchen, iCloud-Abgleich prüfen, Store-Fassung abschließen"
