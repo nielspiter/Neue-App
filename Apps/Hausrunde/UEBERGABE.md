@@ -75,3 +75,5 @@ Nächste Schritte (Teil 4, durchlaufend, keine Fragen an Niels – nur FUER_NIEL
 3. Apple Health (Workouts schreiben/lesen; Berechtigung → Hürde, als Annahme bauen), danach iCloud-Abgleich (CloudKit privat).
 4. Bildschirmfotos neu (Workflow „Bildschirmfotos“), dann TestFlight höchstens einmal am Tag.
 5. Astra-Aufträge frage-name-laufen-1 / frage-prio-design-laufen-v2-1 sind durch die Entscheidung 18.12. erledigt – nur noch nachholen, falls Guthaben da und es Neues bringt.
+
+Wecker: „Wecker › Laufen & Rad (Teil 4) (stündlich)“ trig_017NqR96bhiUmNaCgCmEmFhj (Minute 4) → Teil 4 (session_017o49zEZtN7TUcjoQkKMpDb). Alter Wecker Teil 3 trig_01TxCGrwAqtoqADXn7zjfAme: Löschen verweigert → Steuerung löscht; Teil 3 endet still.
