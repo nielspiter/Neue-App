@@ -443,9 +443,12 @@ final class DesignV31LogicTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(contrast(Palette.ink, Palette.bg, style), 4.5)
             XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Palette.surface, style), 4.5, "Kern schreibt Akzent-Text auf Karten")
             XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Palette.bg, style), 3.0, "Akzent-Zeichen auf dem Grund")
-            XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Color(.sRGB, red: 0xF2 / 255, green: 0xF2 / 255,
-                                                                           blue: 0xF7 / 255), style), 3.0,
-                                        "Akzent-Zeichen auf dem Kern-Grund #F2F2F7")
+            // #F2F2F7 ist der helle Kern-Grund (.grouped); im Dunkelmodus ist der Kern-Grund dunkel, daher nur hell prüfen.
+            if style == .light {
+                XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Color(.sRGB, red: 0xF2 / 255, green: 0xF2 / 255,
+                                                                               blue: 0xF7 / 255), style), 3.0,
+                                            "Akzent-Zeichen auf dem Kern-Grund #F2F2F7")
+            }
         }
     }
 
