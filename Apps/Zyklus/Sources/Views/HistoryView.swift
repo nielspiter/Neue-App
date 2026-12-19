@@ -265,7 +265,9 @@ struct HistorySummaryLine: View {
          + Text(verbatim: "\(s.average)").font(Typo.stampNumber).foregroundColor(Palette.ink)
          + Text(verbatim: " " + T("unit.days")).font(Typo.figureUnit).foregroundColor(Palette.ink))
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            // Kein minimumScaleFactor: in ViewThatFits blieb „Verlauf“ damit im Fotolauf 26 leer (Layout-Schleife);
+            // passt die Zeile nicht, wählt ViewThatFits die gestapelte Fassung.
+            .fixedSize(horizontal: true, vertical: false)
     }
 
     private func range(_ s: CycleSummary, alignment: HorizontalAlignment) -> some View {
