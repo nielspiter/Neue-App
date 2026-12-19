@@ -44,7 +44,6 @@ struct MeView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, Leicht.pageBottom)
             }
-            .fadesAboveTabBar()
             .appBackground()
             .toolbar(.hidden, for: .navigationBar)
             .manageSubscriptionsSheet(isPresented: $showManage)
@@ -65,6 +64,8 @@ struct MeView: View {
                 Button(T("common.cancel"), role: .cancel) {}
             }
         }
+        // Blindtest v21 (F2): Grund-Streifen über der Leiste außen am NavigationStack, nicht am ScrollView.
+        .fadesAboveTabBar()
     }
 
     // MARK: Kopf

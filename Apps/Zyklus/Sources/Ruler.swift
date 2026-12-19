@@ -293,7 +293,7 @@ struct ForecastText {
             parts.append(T("today.earliest", NoBreak.all(early.dayMonth)))
         }
         parts.append(NoBreak.numbers(T("today.duration", f.periodLength)))
-        detail = parts.joined(separator: " · ")
+        detail = parts.joined(separator: NoBreak.dot)
         if showFertile, let upcoming = CycleMath.upcomingFertile(f, today: t), conceive || upcoming.window.contains(t) {
             fertile = T("today.fertileWindow", NoBreak.all(DayRange.text(upcoming.window)))
         }
@@ -403,6 +403,6 @@ struct EntrySummary: Equatable, Sendable {
         var parts = shown
         // Einzahl eigens (Blindtest v14: „+1 weitere“ las sich falsch): „+1 weitere Angabe“, „+2 weitere Angaben“.
         if hidden == 1 { parts.append(T("today.entries.more.one")) } else if hidden > 1 { parts.append(T("today.entries.more", hidden)) }
-        return parts.joined(separator: " · ")
+        return parts.joined(separator: NoBreak.dot)
     }
 }
