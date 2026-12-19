@@ -367,10 +367,10 @@
    "nr": "14.9",
    "phase": "Veröffentlichung",
    "titel": "Hürde: Name/Marke EU/USA und App-Store-Name prüfen",
-   "status": "offen",
-   "datum": "",
-   "ergebnis": "",
-   "link": "",
+   "status": "laeuft",
+   "datum": "2026-12-19",
+   "ergebnis": "Websuche: kein Treffer für „Estimaro“ als App, Firma oder Marke. Amtliche Registerprüfung (DPMA/EUIPO/USPTO) und App-Store-Suche noch offen.",
+   "link": "https://github.com/nielspiter/Neue-App/blob/claude/fundwert-leitbild/Apps/Fundwert/marke/NAME.md",
    "stunden": 1
   },
   {
@@ -543,7 +543,7 @@
    "stunden": 1.5
   }
  ],
- "aktualisiert": "2026-12-16T23:00:00Z",
+ "aktualisiert": "2026-12-19T09:45:00Z",
  "von": "1 App-Programmierung › Fundwert (Antiquitäten), Konto 1",
  "links": [
   {
