@@ -51,6 +51,7 @@ targets:
         NSSupportsLiveActivities: true
         NSHealthShareUsageDescription: "Lapio liest Läufe, Radfahrten und Spaziergänge mit ihrer Strecke aus Apple Health, damit auch Einheiten der Apple Watch Hausrunden und Bestzeiten bilden. Sie bleiben auf diesem iPhone."
         NSHealthUpdateUsageDescription: "Lapio schreibt jede gespeicherte Einheit als Training mit Strecke und Spur in Apple Health."
+        NSCameraUsageDescription: "Lapio nutzt die Kamera nur, wenn du selbst ein Foto aufnimmst. Fotos bleiben auf diesem iPhone."
         NSLocationWhenInUseUsageDescription: "Lapio zeichnet deine Strecke nur während eines Laufs oder einer Fahrt auf. Die Punkte werden nur auf diesem iPhone gespeichert."
         # Schrift Jost (moderne Grotesk, OFL, Lizenz in Resources/Fonts), Grundstil leicht und modern (SOLL 22:55). Feste Schnitte aus den variablen Google-Fonts-Dateien.
         UIAppFonts:

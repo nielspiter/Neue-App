@@ -2,3 +2,4 @@
 "NSLocationWhenInUseUsageDescription" = "Lapio registra il percorso solo durante un’uscita. I punti si salvano solo su questo iPhone.";
 "NSHealthShareUsageDescription" = "Lapio legge da Apple Salute corse, uscite in bici e camminate con il loro percorso, così anche le sessioni dell’Apple Watch formano giri abituali e record. Restano salvate su questo iPhone.";
 "NSHealthUpdateUsageDescription" = "Lapio salva ogni sessione in Apple Salute come allenamento con distanza e percorso.";
+"NSCameraUsageDescription" = "Lapio usa la fotocamera solo quando scatti tu una foto. Le foto restano su questo iPhone.";

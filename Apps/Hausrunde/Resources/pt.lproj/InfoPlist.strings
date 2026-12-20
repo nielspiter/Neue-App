@@ -2,3 +2,4 @@
 "NSLocationWhenInUseUsageDescription" = "Lapio grava seu percurso só durante um treino. Os pontos são salvos apenas neste iPhone.";
 "NSHealthShareUsageDescription" = "O Lapio lê do Apple Saúde corridas, pedaladas e caminhadas com o percurso, para que os treinos do Apple Watch também formem voltas habituais e recordes. Eles ficam guardados neste iPhone.";
 "NSHealthUpdateUsageDescription" = "O Lapio grava cada treino salvo no Apple Saúde como exercício com distância e percurso.";
+"NSCameraUsageDescription" = "O Lapio só usa a câmara quando tu próprio tiras uma foto. As fotos ficam neste iPhone.";
