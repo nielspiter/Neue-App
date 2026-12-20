@@ -1,0 +1,1 @@
+- 2026-12-20 · hausaufgaben (Margino): Upload alter Stand 50629194011 ok; neue Fassung mit Tipp-Stufe 50630678306 ok (Zweig claude/hausaufgaben-leitbild). Für echte Tipps muss der Proxy (correction.ts, Feld hint_child) veröffentlicht werden.
