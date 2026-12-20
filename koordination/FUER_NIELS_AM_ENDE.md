@@ -286,3 +286,8 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - Datenschutz-/Hilfeseite: Name, Anschrift, E-Mail des Anbieters eintragen (docs/gainplate/privacy.html, support.html); Seiten veröffentlichen.
 - Markenprüfung „Kalorama“ (DPMA/EUIPO, Klassen 9/42/44) – Websuche 17.12. ohne Treffer in App Store und US-Klasse 9 (Apps/GainPlate/marke/LIESMICH.md); Empfehlung: vor dem Einreichen TMview prüfen, bis dahin Kalorama.
 - Einreichen bei Apple: erst nach Freigaberegel der Messlatte, dann Ihr Ja.
+
+## Apple-Einträge über Ihren Mac (Zugang 2, 20.12.2026 14:20 Wien)
+- Die 16 App-Einträge aus koordination/APPLE_EINTRAEGE_ANLEITUNG.md konnte Zugang 2 nicht anlegen: Ihr Mac war für den Cloud-Chat nicht erreichbar (kein Ordner über Remote Control freigegeben, die Liste war leer).
+- Was nötig ist, damit wir es selbst machen: auf dem Mac in der Claude-App unter Einstellungen → Claude Code → Remote Control den Ordner „Bauplatz“ freigeben und die App offen lassen. Danach legt der Chat die Einträge im Browser an; Sie bestätigen nur die eine Verbindungsanfrage.
+- Alternative ohne Verbindung: die Tabelle in APPLE_EINTRAEGE_ANLEITUNG.md in App Store Connect abtippen (ca. 2 Minuten je App).
