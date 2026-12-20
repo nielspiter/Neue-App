@@ -106,3 +106,4 @@ Wortlaut/Fonotinta, BibelGlaube/Lucevia, Blattkunde/Sepalio, Zyklus/Calendula, W
 Sobald ein Eintrag da ist: `env -u GH_TOKEN gh workflow run testflight.yml --repo nielspiter/Neue-App --ref <zweig> -f app=<Ordner>`, danach
 asc-builds.yml auf claude/z2-testflight-sechs mit scripts/asc_sechs_pruefen.py (NUR=<bundle-id>) – legt Gruppe Niels + Tester an und lädt ein.
 Abgelehnte Uploads: scripts/asc_ohne_build.py zeigt den Apple-Fehlertext (GET /v1/apps/{id}/buildUploads).
+- Prüfung 20.12. 15:30 UTC (Lauf 50638004694): weiter 43 App-Einträge, alle mit Build; von den 8 fehlenden noch keiner angelegt.
