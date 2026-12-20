@@ -9,7 +9,7 @@ for a in sorted(apps, key=lambda x: x["attributes"]["name"]):
     n, bid, aid = a["attributes"]["name"], a["attributes"]["bundleId"], a["id"]
     s, d = call("GET", f"/v1/builds?filter[app]={aid}&sort=-uploadedDate&limit=1&include=buildBetaDetail")
     b = (d.get("data") or [None])[0]
-    if b:
+    if b and not __import__("os").environ.get("NUR"):
         det = next((i["attributes"] for i in d.get("included", []) if i["type"] == "buildBetaDetails"), {})
         print(f"BUILD  {n} | {bid} | {b['attributes'].get('version')} {b['attributes'].get('processingState')} {det.get('internalBuildState')}")
         continue
@@ -17,4 +17,4 @@ for a in sorted(apps, key=lambda x: x["attributes"]["name"]):
     s, d = call("GET", f"/v1/buildUploads?filter[app]={aid}&limit=5")
     for u in d.get("data", []):
         at = u.get("attributes", {})
-        print("     upload:", json.dumps({k: at.get(k) for k in ("cfBundleVersion", "state", "uploadedDate", "createdDate")}, ensure_ascii=False)[:600])
+        print("     upload:", json.dumps(at, ensure_ascii=False)[:2500])
