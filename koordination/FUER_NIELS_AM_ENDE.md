@@ -245,6 +245,14 @@ Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreic
 - **Markenprüfung „Calendula“** (DPMA/EUIPO/USPTO Kl. 9/44) vor der Einreichung. Empfehlung: prüfen lassen.
 - **Abos anlegen** (Empfehlung, gilt als Annahme): `zyklus.premium.yearly` 35,99 €/Jahr mit 7 Tagen gratis, `zyklus.premium.monthly` 6,99 €/Monat, kein Wochenabo.
 
+## jagdkarte (VentoMap, Ordner JagdKarte)
+- App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Stand 20.12. „Apple einrichten“: App-ID besteht, App-Eintrag fehlt). Danach lädt der Chat die Testversion selbst hoch.
+- **Zwei Abos anlegen** (Empfehlung, gilt als Annahme): `jagdkarte.premium.yearly` 22,99 €/Jahr mit 7 Tagen gratis, `jagdkarte.premium.monthly` 2,99 €/Monat (Leitbild Jagdgefährte 24,99 €/Jahr), kein Wochenabo.
+- **Netzfreigabe für Gesetzestexte** (gesetze-im-internet.de, Landesrecht-Seiten), damit die Jagdzeiten je Bundesland geprüft eingebaut werden können (Frage `jagdkarte-netz-jagdzeiten`). Bis dahin zeigt die App keine Jagdzeiten.
+- **Markenprüfung „VentoMap“** (DPMA/EUIPO/USPTO Kl. 9/42), Domains – Empfehlung: vor der Einreichung prüfen; bis dahin wird mit VentoMap gebaut.
+- **Datenschutz-/Hilfeseite:** Name, Anschrift, Support-E-Mail des Anbieters eintragen.
+- Einreichen zur App-Store-Prüfung (nach TestFlight und Ihrem Ja). Muttersprachler-Prüfung der Store-Texte (FR/ES/IT/PT/NL/PL) empfohlen.
+
 ## Apple-Einträge (App Store Connect, je App einmal)
 Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus eine einzige Klick-Anleitung.
 - Fonotinta – Gespräche abschreiben · com.nielspiter.wortlaut · wortlaut · Deutsch (Projekt mitschrift)
@@ -257,6 +265,7 @@ Format: `App-Name · Bundle-ID · SKU · Sprache`. Die Steuerung macht daraus ei
 - Etapio: Einrichten mit KI (einrichten, Ordner Wohnidee; falls vergeben „Etapio – Raum planen“) · com.nielspiter.wohnidee · wohnidee · Deutsch
 - ~~Homevia: VPN nach Hause (vpn) · com.nielspiter.heimtunnel · heimtunnel · Deutsch~~ – angelegt, Testversion hochgeladen 18.12.
 - ✓ erledigt (18.12., angelegt als „Alternio – Betreuungsplan“) · Alternio (eltern, Ordner Pendelplan) · com.nielspiter.alternio · alternio · Deutsch
+- VentoMap – Revierkarte & Wind (jagdkarte; falls vergeben „VentoMap: Jagd-Revierkarte“) · com.nielspiter.jagdkarte · jagdkarte · Deutsch
 
 ## speicher (FotoSaldo, Ordner Lichtung)
 - App-Eintrag: siehe Abschnitt „Apple-Einträge“ (blockiert TestFlight; Upload wird danach erneut versucht). Bisher: appstoreconnect.apple.com/apps → „+“ → „Neue App“ → iOS, Name „FotoSaldo“ (falls vergeben „FotoSaldo – Fotos ausmisten“), Sprache Deutsch, Bundle-ID `com.nielspiter.lichtung`, SKU `lichtung` → „Erstellen“. Die App-ID ist schon angelegt (Apple einrichten, 18.12.). Danach lädt der Chat sofort hoch.
