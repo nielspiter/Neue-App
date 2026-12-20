@@ -94,7 +94,10 @@ enum AppRecipe {
             monthlyID: "jagdkarte.premium.monthly",
             // Kein Wochenabo (Messlatte Nr. 23).
             weeklyID: nil,
-            trialDays: 7
+            trialDays: 7,
+            // Nur für Bildschirmfotos im Simulator; echte Preise kommen von Apple (APP.md).
+            sampleYearlyPrice: 22.99,
+            sampleMonthlyPrice: 2.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/jagdkarte/privacy.html")!,

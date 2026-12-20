@@ -18,6 +18,8 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
     }
 
     func request() {
+        // Bildschirmfotos in der CI: keine Standortfrage, sie würde jedes Foto verdecken.
+        guard UserDefaults.standard.object(forKey: "shotStage") == nil else { return }
         if status == .notDetermined { manager.requestWhenInUseAuthorization() }
         manager.startUpdatingLocation()
     }

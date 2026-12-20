@@ -324,12 +324,16 @@ struct MapScreen: View {
             }
             HStack(spacing: PremiumMetrics.tight) {
                 if f.kind.isSeat {
-                    Toggle(isOn: $showRings) { Text(T("seat.rings")).jkRole(.note) }
+                    Toggle(isOn: $showRings) { Text(T("seat.rings")).jkRole(.note).lineLimit(1).minimumScaleFactor(0.8) }
                         .toggleStyle(.button)
                 }
-                Spacer()
-                Button { onEntry(.harvest, f.coord, f.id) } label: { Label(T("seat.harvest"), systemImage: "scope") }
+                Spacer(minLength: 0)
+                Button { onEntry(.harvest, f.coord, f.id) } label: {
+                    // Eine Zeile, auch in langen Sprachen (Foto 20.12.: „Ab-schus s hier“ brach um).
+                    Label(T("seat.harvest"), systemImage: "scope").lineLimit(1).minimumScaleFactor(0.75)
+                }
                     .buttonStyle(.bordered)
+                    .layoutPriority(1)
                 Button { moving = f; selectedID = nil } label: { Image(systemName: "arrow.up.and.down.and.arrow.left.and.right") }
                     .buttonStyle(.bordered)
                     .accessibilityLabel(T("move.button"))
