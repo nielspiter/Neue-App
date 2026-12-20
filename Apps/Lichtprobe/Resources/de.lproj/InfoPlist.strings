@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Gradino";
 "NSPhotoLibraryAddUsageDescription" = "Gradino sichert das gerichtete Foto als Kopie in deine Fotos. Das Original bleibt unverändert.";
+"NSCameraUsageDescription" = "Gradino nimmt keine Fotos auf. Die Kamera wird nicht verwendet; du wählst nur vorhandene Bilder aus deinen Fotos.";
+"NSPhotoLibraryUsageDescription" = "Gradino öffnet nur die Fotos, die du selbst auswählst, um sie zu richten.";

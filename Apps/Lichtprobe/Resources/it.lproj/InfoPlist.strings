@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Gradino";
 "NSPhotoLibraryAddUsageDescription" = "Gradino salva la foto corretta come copia nelle tue Foto. L'originale resta invariato.";
+"NSCameraUsageDescription" = "Gradino non scatta foto. La fotocamera non viene usata; scegli solo immagini già presenti nelle tue Foto.";
+"NSPhotoLibraryUsageDescription" = "Gradino apre solo le foto che scegli tu, per correggerle.";

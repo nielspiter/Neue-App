@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Gradino";
 "NSPhotoLibraryAddUsageDescription" = "Gradino bewaart de gecorrigeerde foto als kopie in je Foto's. Het origineel blijft onveranderd.";
+"NSCameraUsageDescription" = "Gradino maakt geen foto’s. De camera wordt niet gebruikt; je kiest alleen bestaande afbeeldingen uit je Foto’s.";
+"NSPhotoLibraryUsageDescription" = "Gradino opent alleen de foto’s die je zelf kiest, om ze recht te zetten.";

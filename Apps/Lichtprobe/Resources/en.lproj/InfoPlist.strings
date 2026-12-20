@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Gradino";
 "NSPhotoLibraryAddUsageDescription" = "Gradino saves the fixed photo as a copy to your Photos. The original stays unchanged.";
+"NSCameraUsageDescription" = "Gradino does not take photos. The camera is not used; you only pick existing pictures from your Photos.";
+"NSPhotoLibraryUsageDescription" = "Gradino only opens the photos you choose yourself, to fix them.";

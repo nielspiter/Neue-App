@@ -1,2 +1,4 @@
 "CFBundleDisplayName" = "Gradino";
 "NSPhotoLibraryAddUsageDescription" = "Gradino zapisuje poprawione zdjęcie jako kopię w Zdjęciach. Oryginał pozostaje bez zmian.";
+"NSCameraUsageDescription" = "Gradino nie robi zdjęć. Aparat nie jest używany; wybierasz tylko istniejące obrazy ze swoich Zdjęć.";
+"NSPhotoLibraryUsageDescription" = "Gradino otwiera tylko zdjęcia, które sam wybierzesz, aby je poprawić.";
