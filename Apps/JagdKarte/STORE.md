@@ -1,4 +1,4 @@
-# Jagd-Karte: Store-Paket (Entwurf, Stand 14.12.2026)
+# VentoMap (Arbeitsname Jagd-Karte): Store-Paket (Entwurf, Stand 14.12.2026)
 
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
 Grundlage: App-Stand auf `claude/jagdkarte-leitbild` (14.12.2026: `Sources/`, `strings_gen.py`, `i18n/<sprache>.json`),
@@ -44,7 +44,7 @@ Beschreibungen: 2.484 (EN) bis 2.792 (FR) Zeichen, davon rund 130 für die beide
 
 ## Deutsch
 
-**Name, Vorschlag (25):** Jagd-Karte: Revier & Wind
+**Name, Vorschlag (23):** VentoMap: Revier & Wind
 
 **Untertitel (28):** Sitze, Strecke, Büchsenlicht
 
@@ -52,7 +52,7 @@ Beschreibungen: 2.484 (EN) bis 2.792 (FR) Zeichen, davon rund 130 für die beide
 
 **Beschreibung:**
 
-Jagd-Karte bringt dein Revier aufs iPhone: Grenze, Hochsitze, Strecke und Sichtungen auf einer Apple-Karte. Vor dem Ansitz siehst du, welcher Sitz heute zum Wind passt. Ohne Konto, alle Einträge bleiben auf deinem iPhone.
+VentoMap bringt dein Revier aufs iPhone: Grenze, Hochsitze, Strecke und Sichtungen auf einer Apple-Karte. Vor dem Ansitz siehst du, welcher Sitz heute zum Wind passt. Ohne Konto, alle Einträge bleiben auf deinem iPhone.
 
 DIE KARTE
 • Revier zeichnen: Ecken der Grenze antippen, die App nennt die Fläche in Hektar.
@@ -92,7 +92,7 @@ PREMIUM
 
 ## English (UK)
 
-**Name, proposal (25):** Jagd-Karte: Stands & Wind
+**Name, proposal (23):** VentoMap: Stands & Wind
 
 **Subtitle (30):** Hunting ground, harvest, light
 
@@ -100,7 +100,7 @@ PREMIUM
 
 **Description:**
 
-Jagd-Karte puts your hunting ground on your iPhone: boundary, high seats, harvests and sightings on one Apple map. Before you go out, you see which stand fits today's wind. No account; all entries stay on your iPhone.
+VentoMap puts your hunting ground on your iPhone: boundary, high seats, harvests and sightings on one Apple map. Before you go out, you see which stand fits today's wind. No account; all entries stay on your iPhone.
 
 THE MAP
 • Draw your hunting ground: tap the boundary corners and the app shows the area in hectares.
@@ -140,7 +140,7 @@ PREMIUM
 
 ## Français
 
-**Nom, proposition (29):** Jagd-Karte: Territoire & vent
+**Nom, proposition (27):** VentoMap: Territoire & vent
 
 **Sous-titre (26):** Miradors, tableau, lumière
 
@@ -148,7 +148,7 @@ PREMIUM
 
 **Description :**
 
-Jagd-Karte met ton territoire sur l'iPhone : limite, miradors, tableau et observations sur une carte Apple. Avant l'affût, tu vois quel poste convient au vent du jour. Sans compte, toutes tes entrées restent sur ton iPhone.
+VentoMap met ton territoire sur l'iPhone : limite, miradors, tableau et observations sur une carte Apple. Avant l'affût, tu vois quel poste convient au vent du jour. Sans compte, toutes tes entrées restent sur ton iPhone.
 
 LA CARTE
 • Dessiner le territoire : touche les angles de la limite, l'app indique la surface en hectares.
@@ -188,7 +188,7 @@ PREMIUM
 
 ## Español
 
-**Nombre, propuesta (25):** Jagd-Karte: Coto y viento
+**Nombre, propuesta (23):** VentoMap: Coto y viento
 
 **Subtítulo (25):** Torretas, capturas y luna
 
@@ -196,7 +196,7 @@ PREMIUM
 
 **Descripción:**
 
-Jagd-Karte lleva tu coto al iPhone: límite, torretas, capturas y avistamientos en un mapa de Apple. Antes de la espera ves qué puesto encaja con el viento de hoy. Sin cuenta; todas tus entradas se quedan en tu iPhone.
+VentoMap lleva tu coto al iPhone: límite, torretas, capturas y avistamientos en un mapa de Apple. Antes de la espera ves qué puesto encaja con el viento de hoy. Sin cuenta; todas tus entradas se quedan en tu iPhone.
 
 EL MAPA
 • Dibujar el coto: toca las esquinas del límite y la app indica la superficie en hectáreas.
@@ -236,7 +236,7 @@ PREMIUM
 
 ## Italiano
 
-**Nome, proposta (27):** Jagd-Karte: Riserva e vento
+**Nome, proposta (25):** VentoMap: Riserva e vento
 
 **Sottotitolo (30):** Altane, carniere, luce di tiro
 
@@ -244,7 +244,7 @@ PREMIUM
 
 **Descrizione:**
 
-Jagd-Karte porta la tua riserva sull'iPhone: confine, altane, carniere e avvistamenti su una mappa Apple. Prima dell'aspetto vedi quale postazione va bene con il vento di oggi. Senza account; tutte le voci restano sul tuo iPhone.
+VentoMap porta la tua riserva sull'iPhone: confine, altane, carniere e avvistamenti su una mappa Apple. Prima dell'aspetto vedi quale postazione va bene con il vento di oggi. Senza account; tutte le voci restano sul tuo iPhone.
 
 LA MAPPA
 • Disegna la riserva: tocca gli angoli del confine e l'app indica la superficie in ettari.
@@ -284,7 +284,7 @@ PREMIUM
 
 ## Português (Portugal)
 
-**Nome, proposta (24):** Jagd-Karte: Caça e vento
+**Nome, proposta (22):** VentoMap: Caça e vento
 
 **Subtítulo (27):** Torres, abates, luz de tiro
 
@@ -292,7 +292,7 @@ PREMIUM
 
 **Descrição:**
 
-A Jagd-Karte leva a tua zona de caça para o iPhone: limite, torres de caça, abates e avistamentos num mapa da Apple. Antes da espera vês que posto serve com o vento de hoje. Sem conta; todos os registos ficam no teu iPhone.
+A VentoMap leva a tua zona de caça para o iPhone: limite, torres de caça, abates e avistamentos num mapa da Apple. Antes da espera vês que posto serve com o vento de hoje. Sem conta; todos os registos ficam no teu iPhone.
 
 O MAPA
 • Desenhar zona de caça: toca nos cantos do limite e a app indica a área em hectares.
@@ -332,7 +332,7 @@ PREMIUM
 
 ## Nederlands
 
-**Naam, voorstel (28):** Jagd-Karte: Jachtveld & wind
+**Naam, voorstel (26):** VentoMap: Jachtveld & wind
 
 **Ondertitel (29):** Hoogzit, afschot, schietlicht
 
@@ -340,7 +340,7 @@ PREMIUM
 
 **Beschrijving:**
 
-Jagd-Karte zet je jachtveld op je iPhone: grens, hoogzitten, afschot en waarnemingen op één Apple-kaart. Voor de aanzit zie je welke hoogzit vandaag bij de wind past. Geen account; al je invoer blijft op je iPhone.
+VentoMap zet je jachtveld op je iPhone: grens, hoogzitten, afschot en waarnemingen op één Apple-kaart. Voor de aanzit zie je welke hoogzit vandaag bij de wind past. Geen account; al je invoer blijft op je iPhone.
 
 DE KAART
 • Jachtveld tekenen: tik de hoeken van de grens aan, de app toont de oppervlakte in hectare.
@@ -380,7 +380,7 @@ PREMIUM
 
 ## Polski
 
-**Nazwa, propozycja (27):** Jagd-Karte: Łowisko i wiatr
+**Nazwa, propozycja (25):** VentoMap: Łowisko i wiatr
 
 **Podtytuł (30):** Ambony, pokot, świt i zmierzch
 
@@ -388,7 +388,7 @@ PREMIUM
 
 **Opis:**
 
-Jagd-Karte przenosi twoje łowisko na iPhone'a: granica, ambony, pokot i obserwacje na jednej mapie Apple. Przed zasiadką widzisz, która ambona pasuje dziś do wiatru. Bez konta; wszystkie wpisy zostają na twoim iPhonie.
+VentoMap przenosi twoje łowisko na iPhone'a: granica, ambony, pokot i obserwacje na jednej mapie Apple. Przed zasiadką widzisz, która ambona pasuje dziś do wiatru. Bez konta; wszystkie wpisy zostają na twoim iPhonie.
 
 MAPA
 • Narysuj łowisko: stuknij narożniki granicy, a aplikacja poda powierzchnię w hektarach.
@@ -446,9 +446,7 @@ PREMIUM
 
 ## Offene Punkte (vor dem Einreichen)
 
-- Name im App Store und Marke prüfen (Inhaber): „Jagd-Karte“ ist Arbeitsname. Ob der Name in allen 8 Ländern frei ist, ob der
-  deutsche Markenteil in den anderen Sprachen bleiben soll, und französische Schreibweise (Leerzeichen vor dem Doppelpunkt
-  würde „Jagd-Karte : …“ ergeben, dann 31 Zeichen, also Zusatz kürzen).
+- Name im App Store und Marke prüfen (Inhaber): „VentoMap“ (entschieden 14.12., `marke/NAME.md`). Markenprüfung DPMA/EUIPO/USPTO und Domains vor dem Einreichen (koordination/FUER_NIELS_AM_ENDE.md).
 - Preis in App Store Connect anlegen und abgleichen (Vorschlag 22,99 €/Jahr mit 7 Tagen gratis, 2,99 €/Monat, `APP.md`); erst
   danach Preise in andere Unterlagen übernehmen. Im Store-Text bleiben Beträge weg.
 - Bildschirmfotos je Sprache (8 Sprachen × hell/dunkel nach `screenshots.txt`) erzeugen und prüfen; Überschriften der Bilder

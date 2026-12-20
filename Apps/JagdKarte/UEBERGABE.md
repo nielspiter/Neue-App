@@ -167,6 +167,10 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 - 18.12. ~08:45 Wien (Konto 1): Aufgabe 31 (geprüfte Jagdzeiten) **blockiert**: Netz der Sitzung sperrt www.gesetze-im-internet.de und
   www.rv.hessenrecht.hessen.de. Frage `jagdkarte-netz-jagdzeiten` (cznay1) und Meldung an Steuerung; keine Werte aus dem Gedächtnis.
 
+- 20.12. ~03:00 Wien (Konto 1): Aufträge 18.12. (ENTSCHEIDUNGSWEG 8–17) nachgeholt: `BEGRUENDUNG.md`, `VORSTELLUNG.md`, `STORE.md` auf VentoMap,
+  Abschnitt „jagdkarte“ + Apple-Eintrag in `koordination/FUER_NIELS_AM_ENDE.md`, Skills übernommen, Bildschirmfotos (`docs/screenshots/JagdKarte-*`) angestoßen.
+  apple-setup 50566396185: App-Eintrag fehlt weiter → TestFlight bei jedem Wecken erneut prüfen (apple-setup, dann testflight.yml app=JagdKarte).
+
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
    der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
