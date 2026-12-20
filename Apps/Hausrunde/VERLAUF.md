@@ -15,3 +15,4 @@
 - 2026-12-18 · Konto 1 · Fassung Lapio auf TestFlight (50283968528), CI grün, Fotos neu – vorläufiger Abschluss
 - 2026-12-19 · Zugang 2 (Teil 4) · Sperrbildschirm-Anzeige (Live-Aktivität, Dynamic Island), Apple Health (schreiben + Uhr-Läufe übernehmen), Kern-Texte in 8 Sprachen, Datenschutz-Manifest C617.1; CI grün (50466202920), TestFlight 50464912515 grün, Fotos neu (50464893334). iCloud wartet auf Niels' Ja.
 - 2026-12-20 00:10 Wien · Zugang 2 (Teil 4) · TestFlight 50551508334 grün (Kern-Texte in 8 Sprachen, Health-Absicherung).
+- 2026-12-20 14:10 Wien · Zugang 2 (andere Sitzung 017o49zDRhUT74s6TJWXb8gc) · Apple lehnte Upload 20.12. ab (NSCameraUsageDescription fehlte, Kamera-Code im Kern) → Text ergänzt, TestFlight 50630882736 grün.
