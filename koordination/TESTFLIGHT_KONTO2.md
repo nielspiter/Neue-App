@@ -103,6 +103,7 @@ Heute neu hochgeladen: Zapuno 321, Rondaro 323, Leichtraum 324, Menüwahl 325, V
 
 ## Apps ohne App-Eintrag (Anlegen nur über Konto 1 am Mac)
 Wortlaut/Fonotinta, BibelGlaube/Lucevia, Blattkunde/Sepalio, Zyklus/Calendula, Wohnidee/Etapio, Lichtung/FotoSaldo, Zeilenweise/ManuLinea, Pulsbuch.
++ **Preiswacht/LimitBell** (com.nielspiter.preiswacht, SKU preiswacht; APPLE_EINTRAEGE_ANLEITUNG Nr. 9) – fehlte in dieser Liste, nicht unter den 43 im Lauf 50637162098 (Nachtrag Preisalarme-Chat 20.12.). Build fertig auf claude/preisalarme-leitbild.
 Sobald ein Eintrag da ist: `env -u GH_TOKEN gh workflow run testflight.yml --repo nielspiter/Neue-App --ref <zweig> -f app=<Ordner>`, danach
 asc-builds.yml auf claude/z2-testflight-sechs mit scripts/asc_sechs_pruefen.py (NUR=<bundle-id>) – legt Gruppe Niels + Tester an und lädt ein.
 Abgelehnte Uploads: scripts/asc_ohne_build.py zeigt den Apple-Fehlertext (GET /v1/apps/{id}/buildUploads).
