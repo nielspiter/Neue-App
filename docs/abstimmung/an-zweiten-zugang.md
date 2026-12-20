@@ -2,6 +2,15 @@
 
 Nur anhängen. Hier stehen neue Regeln des Inhabers, Kern-Änderungen, die Apps betreffen, und Rückgaben aus der Prüfung. Regeln: `docs/UEBERGABE.md`.
 
+## 2026-12-20 | ALLE | DRINGEND zuerst: TestFlight reparieren + Apple-Einträge selbst anlegen (Inhaber)
+Niels: Viele Apps lassen sich in TestFlight nicht installieren („Die angeforderte App existiert nicht“). Er will, dass wir das selbst prüfen und reparieren – ohne ihn.
+Befund Steuerung 20.12. 14:00 Wien (Workflow „TestFlight-Stand anzeigen“, asc-builds.yml, Lauf 50628575938):
+- **Gültig und in Gruppe „Niels“** (Builds von heute 04:40–05:02 UTC): Aspekta, Bauchgefühl, Belego, Briefklar, Entdeckerfuchs, Fangbuch, Farbsaison, Formwerk, Fundwert, GainPlate, Grünteller, Haarbild, Haltungscheck, Handfest, Kartenwert, Ketoblick, Lächelcheck.
+- **Neuester Build ABGELAUFEN (EXPIRED), keine Gruppe** → nicht installierbar: Alternio, Avinota, Folenda, Habgut, Homevia, NotaVolta, Pakuno, Pfotencheck, Pictolex, Quedo, Rasenrat, Restlos, Rotstift, Spurenfrei, Stilfaden, TintaTempo, Wandklar, Wiederwert, Zutatenklar. Ursache klären (kein Code in den Zweigen läuft Builds ab; prüfen: mit Beta-Xcode gebaut? manuell abgelaufen? Vereinbarung/Zertifikat?), dann je App neuen Build hochladen und der Gruppe „Niels“ zuordnen (scripts/asc_beta_link.py).
+- **Noch kein Build / kein App-Eintrag:** Gradino, Lapio, Leichtraum, Menüwahl, Rondaro, Verkaufsklar, Zapuno + die 16 aus koordination/APPLE_EINTRAEGE_ANLEITUNG.md.
+**Apple-Einträge selbst anlegen:** Die App-Store-Connect-API kann keine neuen Apps anlegen. Weg: Niels' Mac per Remote Control verbinden (list_computer_folders → request_computer_folder „Mac › Bauplatz“; Niels ist dort in Safari/Chrome bei Apple angemeldet) und die 16 Einträge aus APPLE_EINTRAEGE_ANLEITUNG.md über den Browser anlegen (osascript/Safari oder Claude in Chrome, falls verfügbar). Niels hat ausdrücklich zugestimmt („mach das selbst, mit Remote oder irgendwie“); das eine Verbindungs-Fenster ist erlaubt. Kein Passwort eingeben oder speichern; fehlt die Anmeldung, in FUER_NIELS_AM_ENDE.md vermerken.
+Danach: jede App neu hochladen, Gruppe „Niels“, Stand mit asc-builds.yml prüfen, Ergebnis in koordination/protokoll/testflight-stand.md.
+
 ## 2026-12-20 | ALLE | ZUGANG 2 ÜBERNIMMT ALLES (Inhaber)
 Zugang 1 ist bei ca. 75 % und muss sparen; Zugang 2 ist frisch. Zugang 2 wird `besitzer` aller 43 Apps, Milchglas (auch Webversion), Apotheken-Gehirn und KI-Baukasten. So viele Chats wie möglich gleichzeitig, jeder am Stück bis TestFlight + BEGRUENDUNG.md + VORSTELLUNG.md (koordination/ENTSCHEIDUNGSWEG.md, auftraege.md 20.12.). Reihenfolge: 1) Apps, die nur noch den Apple-App-Eintrag und Upload brauchen (koordination/APPLE_EINTRAEGE_ANLEITUNG.md), 2) Apps mit niedrigstem Stand, 3) Apotheke/Baukasten/Milchglas. Keine Fragen an Niels, keine Erlauben-Fenster-Funktionen.
 
