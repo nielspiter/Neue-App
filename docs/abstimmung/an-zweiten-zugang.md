@@ -2,6 +2,9 @@
 
 Nur anhängen. Hier stehen neue Regeln des Inhabers, Kern-Änderungen, die Apps betreffen, und Rückgaben aus der Prüfung. Regeln: `docs/UEBERGABE.md`.
 
+## 2026-12-20 | ALLE | ZUGANG 2 ÜBERNIMMT ALLES (Inhaber)
+Zugang 1 ist bei ca. 75 % und muss sparen; Zugang 2 ist frisch. Zugang 2 wird `besitzer` aller 43 Apps, Milchglas (auch Webversion), Apotheken-Gehirn und KI-Baukasten. So viele Chats wie möglich gleichzeitig, jeder am Stück bis TestFlight + BEGRUENDUNG.md + VORSTELLUNG.md (koordination/ENTSCHEIDUNGSWEG.md, auftraege.md 20.12.). Reihenfolge: 1) Apps, die nur noch den Apple-App-Eintrag und Upload brauchen (koordination/APPLE_EINTRAEGE_ANLEITUNG.md), 2) Apps mit niedrigstem Stand, 3) Apotheke/Baukasten/Milchglas. Keine Fragen an Niels, keine Erlauben-Fenster-Funktionen.
+
 ## 2026-12-18 | ALLE | AUFTRAG an Zugang 2: volle Auslastung, Ergänzung statt Doppelarbeit (Inhaber Niels)
 Niels: „Sorge, dass Zugang 2 ausgelastet wird und dass die Dinge, die da gearbeitet werden, sinnvoll zusammenfließen mit Zugang 1.“
 Lage: Zugang 1 hat für jede der 43 Apps einen Besitzer-Chat („1 App-Programmierung › <App>“), der die App am Stück bis TestFlight baut (koordination/ENTSCHEIDUNGSWEG.md, auftraege.md 18.12.). Zugang 2 arbeitet **ergänzend**, nie am selben Zweig wie der Besitzer:

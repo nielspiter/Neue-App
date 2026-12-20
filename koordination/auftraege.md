@@ -1,4 +1,10 @@
 # Aufträge der Steuerung an alle Chats (beide Konten)
+## 2026-12-20 Inhaber: ZUGANG 1 SPARMODUS – ZUGANG 2 ÜBERNIMMT ALLES
+Niels: Zugang 2 ist frisch (Token zurückgesetzt), Zugang 1 hat ca. 3/4 verbraucht und muss stark zurückfahren.
+- **Zugang 2 ist ab sofort `besitzer` aller Apps und Projekte** (43 Apps, Milchglas inkl. Webversion, Apotheken-Gehirn, KI-Baukasten, Technik-Werkzeuge). Er arbeitet sie nach ENTSCHEIDUNGSWEG.md am Stück bis TestFlight ab, Stau zuerst (zuerst Apps, die nur noch den Upload brauchen, siehe koordination/APPLE_EINTRAEGE_ANLEITUNG.md).
+- Zugang-1-Chats sind angehalten, ihre Wecker aus. Stand liegt auf den Zweigen claude/<id>-* und in projekte/<id>.json.
+- Zugang 1 macht nur noch Steuerung auf Zuruf von Niels.
+
 ## 2026-12-18 10:40 Wien · 6 Apps an Zugang 2
 Medizinwissen, Führerschein, Pflanzen, Laufen, Fotobearbeitung, Preisalarme: bei Zugang 1 ist die Höchstzahl gleichzeitiger Chats erreicht; ab 19.12. 9:00 übernimmt Zugang 2 sie ganz (besitzer: Zugang 2). Zugang 1 arbeitet dort nicht.
 
