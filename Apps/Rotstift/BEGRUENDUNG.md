@@ -60,7 +60,7 @@ Entscheidungsweg: `koordination/entscheidungen/hausaufgaben.md` (cznay1).
 ## Ergebnis „Fürs Kind“ – `-4f-fuerskind.jpg`, `-4m-kind-denkfrage.jpg`, `-4g-entschieden-richtig.jpg`, `-4k-ohne-aufgabe-kind.jpg`
 - **Ziel:** das Kind sieht ohne Note, was schon stimmt und wie es den Fehler selbst versteht.
 - **Warum so:** Astra 2-b „Gemeinsam verstehen“ (18.12. eingebaut): oben „7 von 9 stimmen“, darunter **konkret, welche Aufgaben stimmen** (Haken je Aufgabe) statt Sterne –
-  Astra: Sterne wären eine zweite, versteckte Note. Je Fehler zuerst eine **Denkfrage** („Überlege mal: Wie viel ist 8 · 8? Und was passiert, wenn du davon einmal 8 wegnimmst?“), passend zur Schulstufe und ohne die Lösung; erst auf „Erklärung ansehen“ folgen Regel und richtige Lösung (Astra 2-b vollständig, 18.12.). Offene Stellen heißen „schauen wir
+  Astra: Sterne wären eine zweite, versteckte Note. Je Fehler zuerst eine **Denkfrage** („Überlege mal: Wie viel ist 8 · 8? Und was passiert, wenn du davon einmal 8 wegnimmst?“), passend zur Schulstufe und ohne die Lösung; dazwischen auf „Tipp zeigen“ ein Tipp mit dem ersten Schritt (ohne Lösung, die App blendet ihn aus, falls er die Lösung enthält; 20.12.); erst auf „Erklärung ansehen“ folgen Regel und richtige Lösung (Astra 2-b vollständig). Offene Stellen heißen „schauen wir
   gemeinsam an“, nicht „falsch“. Eltern sehen standardmäßig diese Ansicht, wenn sie „Eltern“ gewählt haben.
 - **Alternativen:** Sterne je Aufgabe (frühere Fassung; motivierender für Grundschule 1./2. Klasse); Erklärung sofort ohne Denkfrage (schneller, wenn Eltern wenig Zeit haben – ältere Ergebnisse ohne Denkfrage zeigen automatisch so).
 - **Vorbereitet:** Sterne als Schalter (Startargument `-childStars YES`, `CorrectionResultView.swift`).

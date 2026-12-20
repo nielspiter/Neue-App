@@ -7,7 +7,8 @@
   Knopf „Tipp zeigen“, Tipp wird ausgeblendet, wenn er die Lösung enthält (PracticeSheet.safeHint), Test testThinkQuestionAndHintDecode. Demo-Daten mit Tipps.
   Ohne neu veröffentlichten Proxy fehlt der Tipp einfach (Feld leer), sonst nichts.
 - nl: „Lezing open“ → „Handschrift nog onduidelijk“.
-- Nächste Schritte: Prüflauf abwarten; danach neuer TestFlight-Upload mit Tipp; Proxy veröffentlichen (proxy.yml) gehört zur Steuerung/Technik.
+- Prüflauf 50629752351 GRÜN (Bau, Kern-Tests, Übersetzungen, Proxy). Upload alter Stand 50629194011 erfolgreich; neue Fassung mit Tipp: TestFlight-Lauf 50630678306 erfolgreich.
+- Offen: Proxy veröffentlichen (proxy.yml, Steuerung/Technik), damit echte Tipps kommen; Umbenennung des App-Eintrags „Rotstift“ → „Margino“ (FUER_NIELS_AM_ENDE.md).
 
 ## Konto 1 (besitzer), Stand 2026-12-18 ca. 11:00 Wien – ohne Wecker, durchgehend (ENTSCHEIDUNGSWEG.md)
 - Kinderansicht nach Astra 2-b: „stimmt schon“ mit Haken je Aufgabe statt Sterne (Sterne als Schalter `-childStars YES`), Commit a7e97c52.
