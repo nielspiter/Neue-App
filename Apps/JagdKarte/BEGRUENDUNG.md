@@ -41,7 +41,8 @@ Abschuss-Marker als Fadenkreuz, Sichtungen als blasser Punkt (Restkritik Runde 5
 - `entwuerfe/bilder/Karte-B2.jpg` – dunkle Karte mit offenem Ebenen-Feld; besser für Nachtnutzung.
 - `entwuerfe/bilder/Karte-A2.jpg` – Büchsenlicht-Kasten auf der Karte; besser für reine Abendansitze.
 
-**Vorbereitet:** Kartenart umschaltbar in der App (Standard / Hybrid / Satellit, `MapKind`); dunkles Aussehen folgt dem iPhone.
+**Vorbereitet:** Kartenart umschaltbar in der App (Standard / Hybrid / Satellit, `MapKind`); dunkles Aussehen folgt dem iPhone
+(`docs/screenshots/JagdKarte-9-karte-dunkel.jpg`, `JagdKarte-9-ansitz-dunkel.jpg`).
 
 ## 2 · Plus-Menü (Neu eintragen)
 
@@ -132,7 +133,7 @@ weil die Seite selten geöffnet wird.
 
 ## Fragebogen, Plan, Bezahlseite
 
-![Begrüßung](../../docs/screenshots/JagdKarte-1-begruessung.jpg) ![Plan](../../docs/screenshots/JagdKarte-2-plan.jpg)
+![Begrüßung](../../docs/screenshots/JagdKarte-1-begruessung.jpg) ![Plan](../../docs/screenshots/JagdKarte-2-plan.jpg) ![Bezahlseite](../../docs/screenshots/JagdKarte-8-bezahlseite.jpg)
 
 Kern-Bausteine (`OnboardingFlow` Kacheln zentriert, Einstieg „Plan, dann App“, Bezahlseite „Zeitleiste“ mit ehrlicher Gratis-Zeile).
 Fragebogen kurz (Begrüßung, Bundesland, Anzahl Reviere), weil Jäger sofort zur Karte wollen. Alternativen sind die übrigen

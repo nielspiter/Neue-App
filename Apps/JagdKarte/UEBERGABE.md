@@ -171,6 +171,10 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   Abschnitt „jagdkarte“ + Apple-Eintrag in `koordination/FUER_NIELS_AM_ENDE.md`, Skills übernommen, Bildschirmfotos (`docs/screenshots/JagdKarte-*`) angestoßen.
   apple-setup 50566396185: App-Eintrag fehlt weiter → TestFlight bei jedem Wecken erneut prüfen (apple-setup, dann testflight.yml app=JagdKarte).
 
+- 20.12. ~03:25 Wien (Konto 1): Bildschirmfotos ausgewertet und 5 Mängel behoben (Standortfrage im Fotomodus aus, Beispielpreis 22,99 €, Sitz-Karte einzeilig,
+  Ringe-Symbol, Beispiel-Einträge versetzt). CI 50567630297 grün (Stand 240ad692b; danach nur Symbol/Beispieldaten, im Fotolauf 50568928088 fehlerfrei gebaut).
+  Kartenfoto 3-karte zeigte einmal ungeladene Kartenkacheln (Simulator) → vor Store-Fotos neu aufnehmen.
+
 ## Nächster Schritt (Reihenfolge, jede Runde: fetch cznay1, `koordination/auftraege.md` lesen, dann hier weiter)
 0. **Solange Astra blockiert ist: Aufgabe 40 bauen** (Platz 1 aus `entwuerfe/bewertung.md`, Kein-KI-Look-Befunde SOLL 6a, Schriften 36) –
    der Name bleibt bis zur Abstimmung „Jagd-Karte“ (zentral tauschbar). Jede Runde prüfen, ob Astra wieder läuft (`gh api …/workflows/gegenlesen.yml/runs`).
