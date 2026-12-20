@@ -2,4 +2,4 @@
 "NSLocationWhenInUseUsageDescription" = "Lapio enregistre votre parcours uniquement pendant une sortie. Les points sont enregistrés seulement sur cet iPhone.";
 "NSHealthShareUsageDescription" = "Lapio lit dans Apple Santé les courses, sorties vélo et marches avec leur tracé, pour que les sorties de l’Apple Watch forment aussi des boucles et des records. Elles sont conservées sur cet iPhone.";
 "NSHealthUpdateUsageDescription" = "Lapio enregistre chaque sortie sauvegardée dans Apple Santé comme entraînement avec distance et tracé.";
-"NSCameraUsageDescription" = "Lapio n’utilise l’appareil photo que lorsque tu prends toi-même une photo. Les photos restent sur cet iPhone.";
+"NSCameraUsageDescription" = "Lapio n’utilise pas l’appareil photo pour le moment. Si une future fonction en a besoin, Lapio te le demandera d’abord.";

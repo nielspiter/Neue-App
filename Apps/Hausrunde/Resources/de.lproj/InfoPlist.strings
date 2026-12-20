@@ -2,4 +2,4 @@
 "NSLocationWhenInUseUsageDescription" = "Lapio zeichnet deine Strecke nur während eines Laufs oder einer Fahrt auf. Die Punkte werden nur auf diesem iPhone gespeichert.";
 "NSHealthShareUsageDescription" = "Lapio liest Läufe, Radfahrten und Spaziergänge mit ihrer Strecke aus Apple Health, damit auch Einheiten der Apple Watch Hausrunden und Bestzeiten bilden. Sie bleiben auf diesem iPhone.";
 "NSHealthUpdateUsageDescription" = "Lapio schreibt jede gespeicherte Einheit als Training mit Strecke und Spur in Apple Health.";
-"NSCameraUsageDescription" = "Lapio nutzt die Kamera nur, wenn du selbst ein Foto aufnimmst. Fotos bleiben auf diesem iPhone.";
+"NSCameraUsageDescription" = "Lapio verwendet die Kamera derzeit nicht. Sollte eine spätere Funktion sie brauchen, fragt Lapio vorher.";
