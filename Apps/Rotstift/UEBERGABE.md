@@ -8,6 +8,7 @@
   Ohne neu veröffentlichten Proxy fehlt der Tipp einfach (Feld leer), sonst nichts.
 - nl: „Lezing open“ → „Handschrift nog onduidelijk“.
 - Prüflauf 50629752351 GRÜN (Bau, Kern-Tests, Übersetzungen, Proxy). Upload alter Stand 50629194011 erfolgreich; neue Fassung mit Tipp: TestFlight-Lauf 50630678306 erfolgreich.
+- Bildschirmfoto Tipp-Stufe: docs/screenshots/Rotstift-4n-kind-tipp.jpg (Lauf 50635631835), sieht richtig aus.
 - Offen: Proxy veröffentlichen (proxy.yml, Steuerung/Technik), damit echte Tipps kommen; Umbenennung des App-Eintrags „Rotstift“ → „Margino“ (FUER_NIELS_AM_ENDE.md).
 
 ## Konto 1 (besitzer), Stand 2026-12-18 ca. 11:00 Wien – ohne Wecker, durchgehend (ENTSCHEIDUNGSWEG.md)
