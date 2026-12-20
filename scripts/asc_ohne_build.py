@@ -14,7 +14,8 @@ for a in sorted(apps, key=lambda x: x["attributes"]["name"]):
         print(f"BUILD  {n} | {bid} | {b['attributes'].get('version')} {b['attributes'].get('processingState')} {det.get('internalBuildState')}")
         continue
     print(f"OHNE   {n} | {bid}")
-    s, d = call("GET", f"/v1/buildUploads?filter[app]={aid}&limit=5")
+    for pth in (f"/v1/buildUploads?filter[app]={aid}&limit=5", f"/v1/apps/{aid}/buildUploads?limit=5", f"/v1/builds?filter[app]={aid}&limit=5&filter[processingState]=PROCESSING,FAILED,INVALID"):
+        s, d = call("GET", pth); print("    ", pth, s, json.dumps(d.get("errors") or [x.get("attributes") for x in d.get("data", [])], ensure_ascii=False)[:3000])
     for u in d.get("data", []):
         at = u.get("attributes", {})
         print("     upload:", json.dumps(at, ensure_ascii=False)[:2500])
