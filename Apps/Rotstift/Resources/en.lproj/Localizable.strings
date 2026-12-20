@@ -437,3 +437,4 @@
 "home.example.half" = "Calculation right, simplifying missing";
 "child.think.title" = "Think about it";
 "child.think.reveal" = "Show explanation";
+"child.think.hint" = "Show a tip";

@@ -352,7 +352,7 @@
 "task.origin.pointsPrinted" = "Maximum punten van het blad overgenomen.";
 "task.origin.pointsEstimated" = "Maximum punten geschat, omdat er geen op het blad stonden.";
 "state.open" = "open";
-"state.open.read" = "Lezing open";
+"state.open.read" = "Handschrift nog onduidelijk";
 "state.notGraded" = "Nog niet beoordeeld";
 "state.notGraded.short" = "open";
 "child.open" = "Kijken we nog naar";
@@ -378,7 +378,7 @@
 "result.counts" = "%d goed · %d fout · %d open";
 "result.save.child" = "Samen oefenen";
 "sheet.title.draft" = "Nakijkblad (concept)";
-"sheet.open" = "Lezing open – nog niet beoordeeld";
+"sheet.open" = "Handschrift nog onduidelijk – nog niet beoordeeld";
 "ask.resend" = "Hiervoor worden de zwartgemaakte foto's van dit werk nog een keer naar de AI-dienst gestuurd.";
 "consent.note" = "Doel: alleen het nakijken van dit werk. Verstuurd wordt de zwartgemaakte foto zonder locatiegegevens. OpenAI kan verzoeken tot 30 dagen bewaren om misbruik te herkennen en gebruikt ze niet voor training. Bij “Vraag het” worden dezelfde zwartgemaakte foto's nog een keer verstuurd.";
 
@@ -437,3 +437,4 @@
 "home.example.half" = "Berekening klopt, vereenvoudigen ontbreekt";
 "child.think.title" = "Denk eens na";
 "child.think.reveal" = "Uitleg bekijken";
+"child.think.hint" = "Toon een tip";

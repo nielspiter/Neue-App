@@ -22,6 +22,18 @@ final class RotstiftTests: XCTestCase {
         XCTAssertEqual(analysis.tasks[4].verdict, .partly)
     }
 
+    /// Denkfrage und Tipp kommen an; der Tipp verrät die Lösung nicht (Astra 2-b).
+    func testThinkQuestionAndHintDecode() throws {
+        let analysis = try demo()
+        let withHint = analysis.tasks.filter { !$0.hintChild.isEmpty }
+        XCTAssertFalse(withHint.isEmpty)
+        for task in withHint {
+            XCTAssertFalse(task.thinkQuestion.isEmpty)
+            XCTAssertEqual(PracticeSheet.safeHint(task.hintChild, answer: task.correctAnswer), task.hintChild)
+        }
+        XCTAssertEqual(PracticeSheet.safeHint("Das Ergebnis ist 56.", answer: "56"), "")
+    }
+
     func testUnusableWithoutTasks() throws {
         var analysis = try demo()
         analysis.tasks = []

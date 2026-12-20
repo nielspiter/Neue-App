@@ -116,6 +116,8 @@ struct TaskResult: Codable, Equatable, Identifiable {
     var explanationChild: String
     /// Denkfrage fürs Kind vor der Erklärung (Astra 2-b); leer bei älteren Ergebnissen.
     var thinkQuestion: String = ""
+    /// Tipp nach der Denkfrage, vor der Lösung (Astra 2-b vollständig); leer bei älteren Ergebnissen.
+    var hintChild: String = ""
     var noteAdult: String
     /// "sure" oder "check" (Handschrift unklar, Bewertung Ermessenssache).
     var certainty: String = "sure"
@@ -133,7 +135,7 @@ struct TaskResult: Codable, Equatable, Identifiable {
     enum CodingKeys: String, CodingKey {
         case number, question, studentAnswer = "student_answer", correctAnswer = "correct_answer", verdictRaw = "verdict"
         case pointsAwarded = "points_awarded", pointsMax = "points_max", errorType = "error_type"
-        case explanationChild = "explanation_child", thinkQuestion = "think_question_child", noteAdult = "note_adult"
+        case explanationChild = "explanation_child", thinkQuestion = "think_question_child", hintChild = "hint_child", noteAdult = "note_adult"
         case certainty, readingNote = "reading_note", confirmed, unreadable, excluded
     }
 
@@ -149,6 +151,7 @@ struct TaskResult: Codable, Equatable, Identifiable {
         errorType = try c.decodeIfPresent(String.self, forKey: .errorType) ?? "none"
         explanationChild = try c.decodeIfPresent(String.self, forKey: .explanationChild) ?? ""
         thinkQuestion = try c.decodeIfPresent(String.self, forKey: .thinkQuestion) ?? ""
+        hintChild = try c.decodeIfPresent(String.self, forKey: .hintChild) ?? ""
         noteAdult = try c.decodeIfPresent(String.self, forKey: .noteAdult) ?? ""
         certainty = try c.decodeIfPresent(String.self, forKey: .certainty) ?? "sure"
         readingNote = try c.decodeIfPresent(String.self, forKey: .readingNote) ?? ""

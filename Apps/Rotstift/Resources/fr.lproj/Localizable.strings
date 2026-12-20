@@ -437,3 +437,4 @@
 "home.example.half" = "Calcul juste, simplification manquante";
 "child.think.title" = "Réfléchis";
 "child.think.reveal" = "Voir l’explication";
+"child.think.hint" = "Voir un indice";

@@ -1,5 +1,14 @@
 # Übergabe Hausaufgaben-Hilfe (Rotstift) · Projekt-id „hausaufgaben“
 
+## Teil 2 (Konto 2, besitzer seit 20.12.), Stand 2026-12-20 ca. 14:45 Wien
+- Auftrag Inhaber 20.12.: Zugang 2 übernimmt alle Apps. besitzer in projekte/hausaufgaben.json umgestellt.
+- TestFlight: Steuerung hat Lauf 50629194011 (Zweigstand 17494682) gestartet, weil alle alten Builds abgelaufen waren. Ergebnis prüfen.
+- Gebaut: Kinderansicht Stufe „Tipp“ zwischen Denkfrage und Erklärung (Astra 2-b vollständig): Feld `hint_child` im Proxy-Rezept correction.ts und in TaskResult,
+  Knopf „Tipp zeigen“, Tipp wird ausgeblendet, wenn er die Lösung enthält (PracticeSheet.safeHint), Test testThinkQuestionAndHintDecode. Demo-Daten mit Tipps.
+  Ohne neu veröffentlichten Proxy fehlt der Tipp einfach (Feld leer), sonst nichts.
+- nl: „Lezing open“ → „Handschrift nog onduidelijk“.
+- Nächste Schritte: Prüflauf abwarten; danach neuer TestFlight-Upload mit Tipp; Proxy veröffentlichen (proxy.yml) gehört zur Steuerung/Technik.
+
 ## Konto 1 (besitzer), Stand 2026-12-18 ca. 11:00 Wien – ohne Wecker, durchgehend (ENTSCHEIDUNGSWEG.md)
 - Kinderansicht nach Astra 2-b: „stimmt schon“ mit Haken je Aufgabe statt Sterne (Sterne als Schalter `-childStars YES`), Commit a7e97c52.
 - Übersetzungen von zweitem Modell gegengelesen: 30 Korrekturen (docs/uebersetzung-pruefung-2026-12-18.md), nl „Wiskunde“.

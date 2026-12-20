@@ -12,3 +12,4 @@
 - 2026-12-15 früh (Konto 2, Teil 2): App-Symbol Graphit + Marker, Filter „Nur offene Stellen“, Beispielprüfung auf dem Start.
 
 | 2026-12-18 11:00 | Konto 1 | Steuerung: „Durcharbeiten bis TestFlight + BEGRUENDUNG + VORSTELLUNG, kein Wecker“ | Kinderansicht 2-b, 30 Übersetzungskorrekturen, 68 Bewertungen, BEGRUENDUNG/VORSTELLUNG, TestFlight gestartet |
+| 2026-12-20 14:45 | Konto 2 (Teil 2) | Inhaber: Zugang 2 übernimmt alles | besitzer zurück; Tipp-Stufe vor der Lösung, nl-Text, Test |

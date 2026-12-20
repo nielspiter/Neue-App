@@ -28,6 +28,7 @@ export const recipe: AnalysisRecipe = {
         error_type: oneOf("none", "careless", "calculation", "understanding", "spelling", "grammar", "incomplete", "method"),
         explanation_child: str,
         think_question_child: str,
+        hint_child: str,
         note_adult: str,
         certainty: oneOf("sure", "check"),
         reading_note: str,
@@ -91,6 +92,7 @@ Rules:
 - explanation_child: speak directly to the child (informal "du" in German), warm and encouraging. One learning step: first one short sentence with the rule, then the child's own example from the sheet done right. At most 2 short sentences, no extra examples. For correct answers one short praise that names what was done well.
 - answer: empty string, unless the user asks a follow-up question about this work. Then answer it here like a patient tutor: concrete, about this very work (name the task or the word), step by step where it helps, at most about 120 words, in the requested language. Start with the rule in one or two plain sentences (e.g. "Last week means the past. The past of see is saw."), then one example sentence from the work. Further examples or tips only after a line that says "Mehr:" / "More:". If they ask for exercises, give them here with solutions at the end.
 - think_question_child: only for "wrong" or "partly" tasks that are "sure": one short question to the child (informal "du" in German) that leads them to find the mistake themselves, matched to the school level (simple and concrete for primary school, more abstract later). It must NOT contain the correct answer or the corrected word; it points at the first step or the rule (e.g. "Du hast weniger als eine ganze Pizza und gibst etwas ab. Kannst du danach zwei ganze haben?"). Empty string for correct, unanswered or "check" tasks.
+- hint_child: only when think_question_child is filled: one short tip that shows the child the first concrete step or the rule to apply (informal "du" in German), matched to the school level. Still must NOT contain the correct answer or the corrected word (e.g. "7 · 8 ist dasselbe wie 8 · 8 minus einmal 8."). Empty string otherwise.
 - note_adult: one short factual sentence for the parent or teacher (what went wrong, typical misconception). Empty if correct.
 - error_type: the main cause. "careless" = slip despite knowing it, "understanding" = concept not yet understood.
 - strengths: 1 to 3 concrete things the pupil can already do. practice_focus: 1 to 3 concrete skills to practise.

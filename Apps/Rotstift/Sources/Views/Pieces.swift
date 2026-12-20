@@ -168,6 +168,9 @@ struct TaskCard: View {
     @State private var expanded = false
     /// Kinderansicht: Erklärung nach der Denkfrage aufgedeckt.
     @State private var revealed = UserDefaults.standard.bool(forKey: "shotReveal")
+    @State private var hintShown = UserDefaults.standard.bool(forKey: "shotHint")
+    /// Tipp nur, wenn er die Lösung nicht verrät.
+    private var childHint: String { PracticeSheet.safeHint(task.hintChild, answer: task.correctAnswer) }
 
     init(task: Binding<TaskResult>, audience: Audience, editable: Bool = true, maxEditable: Bool = false, onChange: (() -> Void)? = nil) {
         _task = task
@@ -284,11 +287,28 @@ struct TaskCard: View {
                     Text(T("child.think.title")).font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
                     Text(task.thinkQuestion).font(theme.font(.body))
                         .fixedSize(horizontal: false, vertical: true)
-                    Button {
-                        withAnimation(.easeOut(duration: 0.2)) { revealed = true }
-                    } label: { Label(T("child.think.reveal"), systemImage: "lightbulb") }
-                        .font(.system(.subheadline, weight: .semibold))
-                        .buttonStyle(.bordered).tint(.primary)
+                    // Stufe 2: ein Tipp, der den ersten Schritt zeigt, aber nicht die Lösung.
+                    if hintShown && !childHint.isEmpty {
+                        Label(childHint, systemImage: "lightbulb.fill")
+                            .font(theme.font(.body))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(10)
+                            .background(AppRecipe.marker.opacity(0.25), in: RoundedRectangle(cornerRadius: 10))
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        if !childHint.isEmpty && !hintShown {
+                            Button {
+                                withAnimation(.easeOut(duration: 0.2)) { hintShown = true }
+                            } label: { Label(T("child.think.hint"), systemImage: "lightbulb.fill") }
+                                .font(.system(.subheadline, weight: .semibold))
+                                .buttonStyle(.bordered).tint(.primary)
+                        }
+                        Button {
+                            withAnimation(.easeOut(duration: 0.2)) { revealed = true }
+                        } label: { Label(T("child.think.reveal"), systemImage: "eye") }
+                            .font(.system(.subheadline, weight: .semibold))
+                            .buttonStyle(.bordered).tint(.primary)
+                    }
                 }
             } else {
                 HStack(alignment: .top, spacing: 10) {

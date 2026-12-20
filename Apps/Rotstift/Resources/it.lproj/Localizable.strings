@@ -437,3 +437,4 @@
 "home.example.half" = "Calcolo giusto, manca la semplificazione";
 "child.think.title" = "Pensaci";
 "child.think.reveal" = "Vedi spiegazione";
+"child.think.hint" = "Mostra un suggerimento";
