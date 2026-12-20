@@ -11,6 +11,7 @@
 4d-fragnach -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text -shotAsk YES -shotFocus answer
 4f-fuerskind -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child
 4m-kind-denkfrage -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child -shotExpandWrong YES -shotFocus tasks
+4n-kind-tipp -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child -shotExpandWrong YES -shotFocus tasks -shotHint YES
 4e-korrekturbogen -shotStage 2 -seedDemo YES -shotScan YES -shotOpen bogen
 4g-entschieden-richtig -shotStage 2 -seedDemo YES -shotScan YES -shotDecide correct -shotAudience child
 4h-entschieden-falsch -shotStage 2 -seedDemo YES -shotScan YES -shotDecide wrong -shotFocus tasks
