@@ -5,13 +5,13 @@
   "zustaendig": "Konto 1",
   "leitbild": "idealo (Preiswecker, DE 4,7 / ca. 146.000 Bewertungen); Keepa für Preisverlauf",
   "kurz": "Preisalarm für jeden Preis: Foto vom Preisschild, Shop-Link oder Hand-Eingabe; Wunschpreis-Mitteilung; Nachkauf-Wache (Geld zurück bei Preissenkung).",
-  "aktualisiert": "2026-12-18T14:00:00Z",
+  "aktualisiert": "2026-12-20T14:00:00Z",
   "von": "1 App-Programmierung › Preisalarme (Konto 1)",
   "ampel": "gelb",
   "fortschritt": 88,
   "stand": "LimitBell fertig gebaut und getestet (Prüflauf 50254559889 grün), Astra Runde 3 eingebaut, echte Bildschirmfotos (Lauf 50254687180) in der Begründung, Vorstellung fertig. TestFlight-Archiv baut, Upload wartet nur auf den App-Eintrag bei Apple.",
   "stand_datum": "2026-12-18",
-  "naechstes": "Sobald Niels den App-Eintrag angelegt hat: TestFlight-Upload sofort neu starten.",
+  "naechstes": "App-Eintrag bei Apple (zentral über die Anleitung, Platz 9), dann Upload und Gruppe „Niels“.",
   "niels_muss": "App-Eintrag in App Store Connect anlegen (Name „LimitBell: Preisalarm“, Bundle-ID com.nielspiter.preiswacht, SKU preiswacht) – blockiert TestFlight. Rest am Ende: Abo-Preise, Markenprüfung, AGB-Prüfung, Einreichen.",
   "aufgaben": [
     {
@@ -530,5 +530,5 @@
     "webversion": "ja (idealo.de)",
     "folge": "Soll 9: 2. Schritt Webversion + Apple-ID + iCloud-Abgleich"
   },
-  "besitzer": "Konto 1"
+  "besitzer": "Zugang 2 (Konto 2, Chat „1 App-Programmierung › Preisalarme (Teil 5)“)"
 }
