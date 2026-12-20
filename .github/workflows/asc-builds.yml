@@ -20,7 +20,7 @@ jobs:
       - run: python3 -u scripts/asc_sechs_pruefen.py
         env:
           PYTHONPATH: scripts
-          NUR: com.nielspiter.lichtprobe
+          NUR: ""
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
