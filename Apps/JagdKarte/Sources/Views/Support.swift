@@ -48,14 +48,15 @@ enum DemoData {
         func day(_ m: Int, _ d: Int, _ h: Int, _ min: Int) -> Date {
             cal.date(from: DateComponents(year: 2026, month: m, day: d, hour: h, minute: min)) ?? Date()
         }
+        // Einträge über bzw. unter dem Namen des Sitzes, damit sie ihn auf dem Foto nicht verdecken (Fotos 20.12.).
         let harvests: [(Species, Sex, AgeClass, Double?, Date, String, Coord, HuntType)] = [
-            (.reh, .male, .yearling, 14, day(12, 2, 16, 31), "Eichenkanzel", p(0.0040, -0.0052), .stand),
-            (.schwarzwild, .male, .yearling, 38, day(11, 28, 17, 5), "Bachsitz", p(-0.0024, 0.0048), .stand),
-            (.fuchs, .male, .adult, nil, day(11, 21, 7, 40), "Dickungsrand", p(-0.0050, -0.0064), .stand),
-            (.reh, .female, .adult, 16, day(11, 9, 16, 50), "Wiesenleiter", p(0.0055, 0.0078), .stand),
-            (.reh, .female, .young, 9, day(11, 9, 16, 58), "Wiesenleiter", p(0.0057, 0.0074), .stand),
-            (.schwarzwild, .female, .young, 21, day(10, 17, 19, 20), "Bachsitz", p(-0.0016, 0.0036), .stand),
-            (.reh, .male, .adult, 17, day(5, 12, 5, 50), "Eichenkanzel", p(0.0049, -0.0066), .stand)
+            (.reh, .male, .yearling, 14, day(12, 2, 16, 31), "Eichenkanzel", p(0.0061, -0.0047), .stand),
+            (.schwarzwild, .male, .yearling, 38, day(11, 28, 17, 5), "Bachsitz", p(-0.0004, 0.0054), .stand),
+            (.fuchs, .male, .adult, nil, day(11, 21, 7, 40), "Dickungsrand", p(-0.0039, -0.0056), .stand),
+            (.reh, .female, .adult, 16, day(11, 9, 16, 50), "Wiesenleiter", p(0.0076, 0.0083), .stand),
+            (.reh, .female, .young, 9, day(11, 9, 16, 58), "Wiesenleiter", p(0.0078, 0.0058), .stand),
+            (.schwarzwild, .female, .young, 21, day(10, 17, 19, 20), "Bachsitz", p(-0.0003, 0.0026), .stand),
+            (.reh, .male, .adult, 17, day(5, 12, 5, 50), "Eichenkanzel", p(0.0063, -0.0075), .stand)
         ]
         for (s, x, a, w, d, seat, coord, hunt) in harvests {
             let h = Harvest(species: s, sex: x, age: a, date: d, at: coord)
@@ -66,10 +67,10 @@ enum DemoData {
             context.insert(h)
         }
         let sightings: [(Species, Int, Date, String, Coord)] = [
-            (.reh, 3, day(12, 8, 16, 10), "Eichenkanzel", p(0.0035, -0.0040)),
-            (.schwarzwild, 2, day(12, 8, 17, 20), "Bachsitz", p(-0.0010, 0.0060)),
-            (.rotwild, 1, day(12, 1, 7, 30), "Dickungsrand", p(-0.0070, -0.0040)),
-            (.fuchs, 1, day(11, 30, 16, 45), "Wiesenleiter", p(0.0070, 0.0090))
+            (.reh, 3, day(12, 8, 16, 10), "Eichenkanzel", p(0.0016, -0.0045)),
+            (.schwarzwild, 2, day(12, 8, 17, 20), "Bachsitz", p(-0.0050, 0.0028)),
+            (.rotwild, 1, day(12, 1, 7, 30), "Dickungsrand", p(-0.0040, -0.0090)),
+            (.fuchs, 1, day(11, 30, 16, 45), "Wiesenleiter", p(0.0030, 0.0088))
         ]
         for (s, n, d, seat, coord) in sightings {
             let v = Sighting(species: s, count: n, date: d, at: coord)

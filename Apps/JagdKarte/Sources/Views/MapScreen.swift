@@ -324,8 +324,10 @@ struct MapScreen: View {
             }
             HStack(spacing: PremiumMetrics.tight) {
                 if f.kind.isSeat {
-                    Toggle(isOn: $showRings) { Text(T("seat.rings")).jkRole(.note).lineLimit(1).minimumScaleFactor(0.8) }
+                    // Nur Symbol (Foto 20.12.: Text wurde zu „Ring…“ gekürzt); der volle Name steht für VoiceOver bereit.
+                    Toggle(isOn: $showRings) { Image(systemName: "circle.circle") }
                         .toggleStyle(.button)
+                        .accessibilityLabel(T("seat.rings"))
                 }
                 Spacer(minLength: 0)
                 Button { onEntry(.harvest, f.coord, f.id) } label: {
