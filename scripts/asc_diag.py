@@ -1,26 +1,21 @@
 #!/usr/bin/env python3
-"""Tester der internen Gruppen vergleichen und fehlende Zuordnung mit dem Tester einer funktionierenden Gruppe versuchen."""
+"""Fehlenden internen Tester je App anlegen (Daten vom GainPlate-Tester, nichts davon wird ausgegeben). Inhaber 20.12."""
 from asc_abos import get_all, call, err
 apps, _ = get_all("/v1/apps?limit=200&fields[apps]=name,bundleId")
-ids = {}
-groups = {}
-for a in apps:
+ref = next(a for a in apps if a["attributes"]["bundleId"] == "com.nielspiter.gainplate")
+g0 = [g for g in get_all(f"/v1/betaGroups?filter[app]={ref['id']}")[0] if g["attributes"].get("isInternalGroup")][0]
+s, d = call("GET", f"/v1/betaGroups/{g0['id']}/betaTesters?limit=5&fields[betaTesters]=email,firstName,lastName")
+t = d["data"][0]["attributes"]
+for a in sorted(apps, key=lambda x: x["attributes"]["name"]):
     gs, _ = get_all(f"/v1/betaGroups?filter[app]={a['id']}")
-    for g in gs:
-        if g["attributes"].get("isInternalGroup"):
-            s, d = call("GET", f"/v1/betaGroups/{g['id']}/betaTesters?limit=50")
-            t = [x["id"] for x in d.get("data", [])]
-            groups[a["attributes"]["name"]] = (g["id"], t)
-            for x in t: ids[x] = ids.get(x, 0) + 1
-print("Tester-Kennungen und in wie vielen Gruppen:", {k[:8]: v for k, v in ids.items()})
-leer = [n for n, (g, t) in groups.items() if not t]
-print("Gruppen ohne Tester:", len(leer))
-for x in ids:
-    s, d = call("GET", f"/v1/betaTesters/{x}?fields[betaTesters]=inviteType,state")
-    print(" tester", x[:8], s, d.get("data", {}).get("attributes") if s == 200 else err(d))
-for n in leer[:3]:
-    for x in ids:
-        s, d = call("POST", f"/v1/betaGroups/{groups[n][0]}/relationships/betaTesters", {"data": [{"type": "betaTesters", "id": x}]})
-        print(" Versuch", n, x[:8], s, "" if s < 300 else err(d))
-s, d = call("GET", "/v1/users?limit=20")
-print("users", s, [(u["id"][:8], u["attributes"].get("roles"), u["attributes"].get("allAppsVisible"), u["attributes"].get("provisioningAllowed")) for u in d.get("data", [])] if s == 200 else err(d))
+    intern = [g for g in gs if g["attributes"].get("isInternalGroup")]
+    if not intern:
+        print(a["attributes"]["name"], ": keine interne Gruppe"); continue
+    gid = intern[0]["id"]
+    s, d = call("GET", f"/v1/betaGroups/{gid}/betaTesters?limit=5")
+    if d.get("data"):
+        continue
+    s, d = call("POST", "/v1/betaTesters", {"data": {"type": "betaTesters", "attributes": {
+        "email": t["email"], "firstName": t.get("firstName") or "Niels", "lastName": t.get("lastName") or ""},
+        "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": gid}]}}}})
+    print(a["attributes"]["name"], ": Tester", s, "" if s < 300 else err(d).replace(t["email"], "<adresse>"))
