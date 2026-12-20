@@ -13,3 +13,4 @@
 dark
 9-karte-dunkel -shotStage 2 -seedDemo YES -shotWind sw
 9-ansitz-dunkel -shotStage 2 -seedDemo YES -shotWind sw -startTab sit
+7-ich -shotStage 2 -seedDemo YES -startTab me
