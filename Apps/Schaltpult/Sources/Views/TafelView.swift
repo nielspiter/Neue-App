@@ -5,16 +5,14 @@ import SwiftUI
 struct TafelView: View {
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
-    @AppStorage(Prefs.favouritesKey) private var favouritesRaw = "1,2,3"
+    @AppStorage(Prefs.favouritesKey) private var favouritesRaw = ""
     @State private var unlocked = false
     @State private var holding = false
     @State private var editing: Int?
     @State private var draft = ""
+    @State private var draftName = ""
 
-    private var favourites: [String] {
-        let list = favouritesRaw.split(separator: ",").map(String.init)
-        return Array((list + ["1", "2", "3"]).prefix(3))
-    }
+    private var favourites: [Favourite] { Favourite.list(from: favouritesRaw) }
 
     var body: some View {
         ScrollView {
@@ -22,18 +20,18 @@ struct TafelView: View {
                 PageTitle(text: T("tab.tafel"))
                 lockBand
                 if let e = store.lastError { ErrorBar(error: e) { nav.showCheck = true } }
-                sign(T("tafel.power"), symbol: "power", danger: true) { store.press(.power) }
+                sign(store.powerTitle, symbol: "power", danger: true) { store.press(.power) }
                 HStack(spacing: 12) {
                     sign(T("tafel.quieter"), symbol: "speaker.minus", repeats: true) { store.press(.volumeDown) }
                     sign(T("tafel.louder"), symbol: "speaker.plus", repeats: true) { store.press(.volumeUp) }
                 }
                 FieldTitle(text: T("tafel.favourites"))
                 HStack(spacing: 12) {
-                    ForEach(Array(favourites.enumerated()), id: \.offset) { i, ch in
-                        PultKey(ch, height: 110) {
-                            if unlocked { editing = i; draft = ch } else { tune(ch) }
-                        }
-                        .font(StyleFont.number(34))
+                    ForEach(Array(favourites.enumerated()), id: \.offset) { i, f in
+                        PultKey(height: 110, action: {
+                            // Leeres Feld: gleich einrichten, da gibt es nichts zu schützen.
+                            if unlocked || f.isEmpty { draft = f.number; draftName = f.name; editing = i } else { tune(f.number) }
+                        }) { favouriteLabel(f) }
                     }
                 }
                 HStack(spacing: 12) {
@@ -47,7 +45,8 @@ struct TafelView: View {
             .padding(16)
         }
         .alert(T("tafel.editTitle"), isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
-            TextField("12", text: $draft).keyboardType(.numberPad)
+            TextField(T("tafel.editName"), text: $draftName)
+            TextField(T("tafel.editNumber"), text: $draft).keyboardType(.numberPad)
             Button(T("common.save")) { save() }
             Button(T("common.cancel"), role: .cancel) { editing = nil }
         }
@@ -75,9 +74,10 @@ struct TafelView: View {
     }
 
     private func sign(_ title: String, symbol: String, danger: Bool = false, repeats: Bool = false, action: @escaping () -> Void) -> some View {
-        PultKey(danger: danger, height: 96, action: action, repeats: repeats) {
+        PultKey(height: 96, action: action, repeats: repeats) {
             VStack(spacing: 6) {
                 Image(systemName: symbol).font(.system(size: 30, weight: .semibold))
+                    .foregroundStyle(danger ? Palette.power : Palette.ink)
                 Text(title).font(StyleFont.label(22))
             }
         }
@@ -94,9 +94,52 @@ struct TafelView: View {
     private func save() {
         guard let i = editing else { return }
         var list = favourites
-        let clean = draft.filter(\.isNumber)
-        if !clean.isEmpty { list[i] = String(clean.prefix(4)) }
-        favouritesRaw = list.joined(separator: ",")
+        list[i] = Favourite(name: draftName, number: draft)
+        favouritesRaw = Favourite.raw(list)
         editing = nil
+    }
+
+    @ViewBuilder
+    private func favouriteLabel(_ f: Favourite) -> some View {
+        if f.isEmpty {
+            VStack(spacing: 6) {
+                Image(systemName: "plus").font(.system(size: 22, weight: .semibold)).foregroundStyle(Palette.accent)
+                Text(T("tafel.choose")).font(StyleFont.text(15)).multilineTextAlignment(.center)
+            }
+        } else if f.name.isEmpty {
+            Text(f.number).font(StyleFont.number(34))
+        } else {
+            VStack(spacing: 4) {
+                Text(f.name).font(StyleFont.label(22)).lineLimit(1).minimumScaleFactor(0.6)
+                Text(f.number).font(StyleFont.number(15)).foregroundStyle(Palette.sub)
+            }
+            .padding(.horizontal, 6)
+        }
+    }
+}
+
+/// Lieblingssender: Name (frei gewählt) und Sendernummer. Gespeichert als „1|ARD,2|ZDF,“ (ältere Fassung: nur Nummern).
+struct Favourite: Equatable {
+    var name: String
+    var number: String
+
+    var isEmpty: Bool { number.isEmpty }
+
+    init(name: String = "", number: String = "") {
+        self.number = String(number.filter(\.isNumber).prefix(4))
+        self.name = String(name.filter { $0 != "," && $0 != "|" }.trimmingCharacters(in: .whitespaces).prefix(20))
+    }
+
+    /// Immer genau drei Felder.
+    static func list(from raw: String) -> [Favourite] {
+        let list = raw.split(separator: ",", omittingEmptySubsequences: false).map { part -> Favourite in
+            let bits = part.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
+            return Favourite(name: bits.count > 1 ? bits[1] : "", number: bits.first ?? "")
+        }
+        return Array((list + [Favourite(), Favourite(), Favourite()]).prefix(3))
+    }
+
+    static func raw(_ list: [Favourite]) -> String {
+        list.map { $0.isEmpty ? "" : "\($0.number)|\($0.name)" }.joined(separator: ",")
     }
 }

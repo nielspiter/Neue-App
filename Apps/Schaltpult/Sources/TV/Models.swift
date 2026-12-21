@@ -35,7 +35,6 @@ enum TVBrand: String, Codable, CaseIterable, Identifiable {
     var probePort: UInt16 {
         switch self {
         case .samsung: 8001
-        case .lg: 3000
         default: controlPort
         }
     }
@@ -50,6 +49,13 @@ enum TVBrand: String, Codable, CaseIterable, Identifiable {
     }
 
     enum Pairing: String, Codable { case none, allowOnTV, pin }
+
+    /// Verrät oder startet die Marke Apps? Sonst entfällt der Bereich „Apps“.
+    var hasApps: Bool { [.samsung, .lg, .roku, .androidTV, .demo].contains(self) }
+    /// Nimmt die Marke Text vom iPhone an?
+    var canType: Bool { self != .sony && self != .philips }
+    /// Kann ein Fernseher im Bereitschafts-WLAN wieder eingeschaltet werden? Bei LG und Philips nur ausschalten.
+    var canPowerOn: Bool { self != .lg && self != .philips }
 
     /// Steuerbar (Google/Android TV seit Teil 3 über Protokoll v2).
     var supported: Bool { true }
@@ -95,6 +101,8 @@ enum TVError: Error, Equatable {
     case needsPairing          // noch nicht gekoppelt / Schlüssel abgelaufen
     case unsupportedKey        // Marke kennt die Taste nicht
     case unsupportedBrand
+    case unsupportedModel      // Marke ja, aber dieses Gerät verlangt eine Kopplung, die Zapuno nicht kann
+    case powerOff              // ausgeschaltet und nicht erreichbar: Einschalten geht nicht
     case timeout
     case protocolError(String)
 }

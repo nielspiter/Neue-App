@@ -21,6 +21,9 @@ struct SchaltpultApp: App {
                 finishTitle: T("q.finish"),
                 onAnswers: { answers in
                     if let brand = answers["brand"] { UserDefaults.standard.set(brand, forKey: Prefs.brandKey) }
+                    // Marke bekannt: diese zuerst suchen. „Weiß ich nicht“: gleich das Typenschild fotografieren.
+                    if answers["brand"] == "unknown" { nav.showLabelScan = true }
+                    else if let b = answers["brand"].flatMap(TVBrand.init(rawValue:)) { nav.expectedBrand = b }
                 },
                 plan: { _, next in Color.clear.onAppear(perform: next) },
                 main: { RootView() }
@@ -65,7 +68,12 @@ final class AppNav {
             }
         }
     }
+    /// Bereiche der Leiste: „Apps“ nur, wenn der Fernseher Apps starten kann.
+    static func tabs(for brand: TVBrand?) -> [Tab] { Tab.allCases.filter { $0 != .apps || brand?.hasApps == true } }
+
     var tab: Tab = .pult
+    /// „Fernseher hinzufügen“ im Bereich Geräte geöffnet.
+    var addDevice = false
     var showKeyboard = false
     var showCheck = false
     var showLabelScan = false

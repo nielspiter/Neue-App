@@ -52,10 +52,10 @@ TASTATUR UND APPS
 Text über die iPhone-Tastatur eingeben. Bei Roku startet Zapuno Ihre installierten Apps direkt.
 
 FÜR WELCHE FERNSEHER
-Smart-TVs im eigenen WLAN: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips und Google TV / Android TV. Ältere Fernseher ohne WLAN-Steuerung erkennt das Typenschild-Foto und sagt es ehrlich. Zapuno ist eine unabhängige App und gehört zu keinem dieser Hersteller.
+Smart-TVs im eigenen WLAN: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips (ältere Modelle) und Google TV / Android TV. Ältere Fernseher ohne WLAN-Steuerung erkennt das Typenschild-Foto und sagt es ehrlich. Zapuno ist eine unabhängige App und gehört zu keinem dieser Hersteller.
 
 PREIS
-Grundtasten für einen Fernseher gratis und ohne Werbung. „Zapuno Voll“ (alle Fernseher, Tafel, Tastatur, App-Starter, Typenschild-Prüfung unbegrenzt) als Einmalkauf oder Jahresabo. Kein Wochenabo, kein Konto.
+Ein Fernseher mit allen Tasten, Tafel, Tastatur und Apps ist gratis und ohne Werbung. „Zapuno Voll“ (beliebig viele Fernseher, Typenschild-Prüfung unbegrenzt) als Einmalkauf oder Jahresabo. Kein Wochenabo, kein Konto.
 
 DATENSCHUTZ
 Tastenbefehle gehen nur in Ihrem WLAN direkt an den Fernseher, nie ins Internet. Geräteliste und Kopplungs-Schlüssel bleiben auf dem iPhone. Nur das Typenschild-Foto wird auf Wunsch zur Auswertung übertragen.
@@ -105,10 +105,10 @@ KEYBOARD AND APPS
 Type with the iPhone keyboard. On Roku, Zapuno opens your installed apps directly.
 
 WHICH TVS
-Smart TVs on your own Wi-Fi: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips and Google TV / Android TV. Older TVs without Wi-Fi control are recognised from the label photo, and Zapuno says so honestly. Zapuno is an independent app and not affiliated with any of these manufacturers.
+Smart TVs on your own Wi-Fi: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips (older models) and Google TV / Android TV. Older TVs without Wi-Fi control are recognised from the label photo, and Zapuno says so honestly. Zapuno is an independent app and not affiliated with any of these manufacturers.
 
 PRICE
-Basic keys for one TV free and without ads. “Zapuno Full” (all TVs, big board, keyboard, app launcher, unlimited label checks) as a one-time purchase or yearly subscription. No weekly subscription, no account.
+One TV with all buttons, big board, keyboard and apps is free and without ads. “Zapuno Full” (as many TVs as you like, unlimited label checks) as a one-time purchase or yearly subscription. No weekly subscription, no account.
 
 PRIVACY
 Key commands go directly to your TV within your Wi-Fi, never over the internet. Your device list and pairing keys stay on your iPhone. Only the label photo is sent for analysis, and only when you choose to.
@@ -132,10 +132,10 @@ CLAVIER ET APPS
 Saisissez du texte avec le clavier de l'iPhone. Sur Roku, Zapuno ouvre directement vos applications installées.
 
 QUELS TÉLÉVISEURS
-Smart TV sur votre propre Wi-Fi : Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips et Google TV / Android TV. Les anciens téléviseurs sans commande Wi-Fi sont reconnus grâce à la photo de l'étiquette, et Zapuno le dit franchement. Zapuno est une application indépendante, sans lien avec ces fabricants.
+Smart TV sur votre propre Wi-Fi : Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips (modèles anciens) et Google TV / Android TV. Les anciens téléviseurs sans commande Wi-Fi sont reconnus grâce à la photo de l'étiquette, et Zapuno le dit franchement. Zapuno est une application indépendante, sans lien avec ces fabricants.
 
 PRIX
-Touches de base pour un téléviseur gratuites et sans publicité. « Zapuno Complet » (tous les téléviseurs, grand tableau, clavier, lanceur d'apps, vérifications illimitées) en achat unique ou en abonnement annuel. Pas d'abonnement hebdomadaire, pas de compte.
+Un téléviseur avec toutes les touches, le grand tableau, le clavier et les apps : gratuit et sans publicité. « Zapuno Complet » (autant de téléviseurs que vous voulez, vérifications illimitées) en achat unique ou en abonnement annuel. Pas d'abonnement hebdomadaire, pas de compte.
 
 CONFIDENTIALITÉ
 Les commandes vont directement au téléviseur dans votre Wi-Fi, jamais sur Internet. La liste des appareils et les clés d'appairage restent sur l'iPhone. Seule la photo de l'étiquette est transmise pour analyse, et seulement si vous le souhaitez.
@@ -159,10 +159,10 @@ TECLADO Y APPS
 Escriba con el teclado del iPhone. En Roku, Zapuno abre directamente sus apps instaladas.
 
 QUÉ TELEVISORES
-Smart TV en su propia wifi: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips y Google TV / Android TV. Los televisores antiguos sin control por wifi se reconocen por la foto de la etiqueta y Zapuno lo dice con franqueza. Zapuno es una app independiente y no está vinculada a ninguno de estos fabricantes.
+Smart TV en su propia wifi: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips (modelos antiguos) y Google TV / Android TV. Los televisores antiguos sin control por wifi se reconocen por la foto de la etiqueta y Zapuno lo dice con franqueza. Zapuno es una app independiente y no está vinculada a ninguno de estos fabricantes.
 
 PRECIO
-Teclas básicas para un televisor gratis y sin anuncios. «Zapuno Completo» (todos los televisores, panel grande, teclado, lanzador de apps, comprobaciones ilimitadas) como compra única o suscripción anual. Sin suscripción semanal, sin cuenta.
+Un televisor con todas las teclas, panel grande, teclado y apps, gratis y sin anuncios. «Zapuno Completo» (tantos televisores como quiera, comprobaciones ilimitadas) como compra única o suscripción anual. Sin suscripción semanal, sin cuenta.
 
 PRIVACIDAD
 Las órdenes van directamente al televisor dentro de su wifi, nunca por internet. La lista de dispositivos y las claves de emparejamiento se quedan en el iPhone. Solo la foto de la etiqueta se envía para su análisis, y solo si usted quiere.
@@ -186,10 +186,10 @@ TASTIERA E APP
 Scrivi con la tastiera dell'iPhone. Su Roku, Zapuno apre direttamente le app installate.
 
 QUALI TELEVISORI
-Smart TV sul tuo Wi-Fi: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips e Google TV / Android TV. I televisori più vecchi senza controllo Wi-Fi vengono riconosciuti dalla foto dell'etichetta e Zapuno lo dice con onestà. Zapuno è un'app indipendente e non è affiliata a nessuno di questi produttori.
+Smart TV sul tuo Wi-Fi: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips (modelli meno recenti) e Google TV / Android TV. I televisori più vecchi senza controllo Wi-Fi vengono riconosciuti dalla foto dell'etichetta e Zapuno lo dice con onestà. Zapuno è un'app indipendente e non è affiliata a nessuno di questi produttori.
 
 PREZZO
-Tasti di base per un televisore gratis e senza pubblicità. «Zapuno Completo» (tutti i televisori, tavola grande, tastiera, avvio app, verifiche illimitate) come acquisto unico o abbonamento annuale. Nessun abbonamento settimanale, nessun account.
+Un televisore con tutti i tasti, tavola grande, tastiera e app è gratis e senza pubblicità. «Zapuno Completo» (tutti i televisori che vuole, verifiche illimitate) come acquisto unico o abbonamento annuale. Nessun abbonamento settimanale, nessun account.
 
 PRIVACY
 I comandi vanno direttamente al televisore nella tua rete Wi-Fi, mai su internet. L'elenco dei dispositivi e le chiavi di abbinamento restano sull'iPhone. Solo la foto dell'etichetta viene inviata per l'analisi, e solo se lo scegli tu.
@@ -213,10 +213,10 @@ TECLADO E APPS
 Escreva com o teclado do iPhone. No Roku, o Zapuno abre diretamente as suas apps instaladas.
 
 QUE TELEVISORES
-Smart TV na sua própria rede Wi-Fi: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips e Google TV / Android TV. Os televisores mais antigos sem controlo por Wi-Fi são reconhecidos pela foto da etiqueta, e o Zapuno di-lo com franqueza. O Zapuno é uma app independente, sem ligação a nenhum destes fabricantes.
+Smart TV na sua própria rede Wi-Fi: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips (modelos mais antigos) e Google TV / Android TV. Os televisores mais antigos sem controlo por Wi-Fi são reconhecidos pela foto da etiqueta, e o Zapuno di-lo com franqueza. O Zapuno é uma app independente, sem ligação a nenhum destes fabricantes.
 
 PREÇO
-Teclas básicas para um televisor gratuitas e sem anúncios. «Zapuno Completo» (todos os televisores, painel grande, teclado, lançador de apps, verificações ilimitadas) como compra única ou subscrição anual. Sem subscrição semanal, sem conta.
+Um televisor com todas as teclas, painel grande, teclado e apps, grátis e sem anúncios. «Zapuno Completo» (quantos televisores quiser, verificações ilimitadas) como compra única ou subscrição anual. Sem subscrição semanal, sem conta.
 
 PRIVACIDADE
 Os comandos vão diretamente para o televisor dentro da sua rede Wi-Fi, nunca pela internet. A lista de dispositivos e as chaves de emparelhamento ficam no iPhone. Só a foto da etiqueta é enviada para análise, e apenas se o desejar.
@@ -240,10 +240,10 @@ TOETSENBORD EN APPS
 Typ met het iPhone-toetsenbord. Op Roku opent Zapuno je geïnstalleerde apps direct.
 
 WELKE TV'S
-Smart-tv's in je eigen wifi: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips en Google TV / Android TV. Oudere tv's zonder wifi-bediening herkent Zapuno aan de foto van het typeplaatje, en zegt dat eerlijk. Zapuno is een onafhankelijke app en is niet verbonden aan deze fabrikanten.
+Smart-tv's in je eigen wifi: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips (oudere modellen) en Google TV / Android TV. Oudere tv's zonder wifi-bediening herkent Zapuno aan de foto van het typeplaatje, en zegt dat eerlijk. Zapuno is een onafhankelijke app en is niet verbonden aan deze fabrikanten.
 
 PRIJS
-Basistoetsen voor één tv gratis en zonder reclame. "Zapuno Volledig" (alle tv's, groot bord, toetsenbord, app-starter, onbeperkt controleren) als eenmalige aankoop of jaarabonnement. Geen weekabonnement, geen account.
+Eén tv met alle toetsen, groot bord, toetsenbord en apps is gratis en zonder reclame. "Zapuno Volledig" (zoveel tv's als je wilt, onbeperkt controleren) als eenmalige aankoop of jaarabonnement. Geen weekabonnement, geen account.
 
 PRIVACY
 Toetsopdrachten gaan binnen je wifi rechtstreeks naar de tv, nooit via internet. De apparatenlijst en koppelsleutels blijven op je iPhone. Alleen de foto van het typeplaatje wordt verzonden voor analyse, en alleen als jij dat wilt.
@@ -267,10 +267,10 @@ KLAWIATURA I APLIKACJE
 Pisz klawiaturą iPhone'a. Na Roku Zapuno otwiera zainstalowane aplikacje bezpośrednio.
 
 JAKIE TELEWIZORY
-Smart TV we własnej sieci Wi-Fi: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips oraz Google TV / Android TV. Starsze telewizory bez sterowania przez Wi-Fi Zapuno rozpozna po zdjęciu tabliczki i uczciwie to powie. Zapuno jest niezależną aplikacją, niezwiązaną z żadnym z tych producentów.
+Smart TV we własnej sieci Wi-Fi: Samsung (Tizen), LG (webOS), Roku, Sony Bravia, Philips (starsze modele) oraz Google TV / Android TV. Starsze telewizory bez sterowania przez Wi-Fi Zapuno rozpozna po zdjęciu tabliczki i uczciwie to powie. Zapuno jest niezależną aplikacją, niezwiązaną z żadnym z tych producentów.
 
 CENA
-Podstawowe przyciski dla jednego telewizora za darmo i bez reklam. „Zapuno Pełny” (wszystkie telewizory, duża tablica, klawiatura, uruchamianie aplikacji, bez limitu sprawdzeń) jako jednorazowy zakup lub subskrypcja roczna. Bez subskrypcji tygodniowej, bez konta.
+Jeden telewizor ze wszystkimi przyciskami, dużą tablicą, klawiaturą i aplikacjami za darmo i bez reklam. „Zapuno Pełny” (dowolna liczba telewizorów, bez limitu sprawdzeń) jako jednorazowy zakup lub subskrypcja roczna. Bez subskrypcji tygodniowej, bez konta.
 
 PRYWATNOŚĆ
 Polecenia trafiają bezpośrednio do telewizora w Twojej sieci Wi-Fi, nigdy przez internet. Lista urządzeń i klucze parowania zostają na iPhonie. Do analizy wysyłane jest tylko zdjęcie tabliczki i tylko wtedy, gdy tego chcesz.
@@ -287,3 +287,6 @@ Polecenia trafiają bezpośrednio do telewizora w Twojej sieci Wi-Fi, nigdy prze
 - Produkte `schaltpult.voll.lifetime` / `schaltpult.voll.yearly` in App Store Connect anlegen (asc-abos.yml); Kennungen bleiben intern.
 - Google TV erst nach Test am echten Gerät in Beschreibung und Bildern nennen.
 - Beschreibungen EN/FR/ES/IT/PT/NL/PL ausformuliert (15.12.); Gegenlesen durch Astra (frage-texte-zapuno-store-1) offen. Freie Modelle sind aus der Cloud-Umgebung gesperrt.
+
+## Vor dem Einreichen (Prüfung 21.12.2026)
+Marken nur nennen, wenn sie an einem echten Gerät geprüft sind (suchen, koppeln, 20 Tasten, 5 Min. Ruhe, Taste): offen für alle Marken; mindestens Samsung, LG und Google TV.

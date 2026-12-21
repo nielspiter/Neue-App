@@ -5,7 +5,6 @@ struct PultKey<Label: View>: View {
     var lit = false
     /// Zustand „an“ (z. B. Zahlenblock offen): nur farbiger Rahmen. Volle Akzentfarbe bleibt der einen Hauptaktion vorbehalten.
     var selected = false
-    var danger = false
     var height: CGFloat = 52
     let action: () -> Void
     var repeats = false
@@ -13,9 +12,9 @@ struct PultKey<Label: View>: View {
     @State private var timer: Timer?
     @State private var pressed = false
 
-    init(lit: Bool = false, danger: Bool = false, height: CGFloat = 52, action: @escaping () -> Void, repeats: Bool = false,
+    init(lit: Bool = false, height: CGFloat = 52, action: @escaping () -> Void, repeats: Bool = false,
          @ViewBuilder label: @escaping () -> Label) {
-        self.lit = lit; self.danger = danger; self.height = height; self.action = action; self.repeats = repeats; self.label = label
+        self.lit = lit; self.height = height; self.action = action; self.repeats = repeats; self.label = label
     }
 
     var body: some View {
@@ -46,8 +45,8 @@ struct PultKey<Label: View>: View {
             .foregroundStyle(lit ? Palette.onAccent : Palette.ink)
             .frame(maxWidth: .infinity, minHeight: height)
             .background(lit ? Palette.accent : (down ? Palette.tint : Palette.card), in: RoundedRectangle(cornerRadius: Palette.keyRadius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Palette.keyRadius, style: .continuous).stroke(danger ? Palette.warn : (selected ? Palette.accent : Palette.hair),
-                                lineWidth: danger || selected ? 2 : 1))
+            .overlay(RoundedRectangle(cornerRadius: Palette.keyRadius, style: .continuous).stroke(selected ? Palette.accent : Palette.hair,
+                                lineWidth: selected ? 2 : 1))
             .shadow(color: Palette.shadow, radius: 8, y: 4)
             .contentShape(RoundedRectangle(cornerRadius: Palette.keyRadius, style: .continuous))
             .accessibilityAddTraits(selected ? .isSelected : [])
@@ -62,9 +61,9 @@ struct PressDim: ButtonStyle {
 }
 
 extension PultKey where Label == AnyView {
-    init(_ title: String, symbol: String? = nil, lit: Bool = false, selected: Bool = false, danger: Bool = false, height: CGFloat = 52,
+    init(_ title: String, symbol: String? = nil, lit: Bool = false, selected: Bool = false, height: CGFloat = 52,
          repeats: Bool = false, action: @escaping () -> Void) {
-        self.lit = lit; self.selected = selected; self.danger = danger; self.height = height; self.repeats = repeats; self.action = action
+        self.lit = lit; self.selected = selected; self.height = height; self.repeats = repeats; self.action = action
         self.label = {
             AnyView(HStack(spacing: 6) {
                 if let symbol { Image(systemName: symbol).font(.system(size: 15, weight: .semibold)) }
@@ -119,7 +118,7 @@ struct PageTitle: View {
     }
 }
 
-/// Hauptknopf: schwarze Pille (eine je Bildschirm); `filled: false` = feine Pille.
+/// Hauptknopf: grüne Pille (eine je Bildschirm); `filled: false` = feine Pille.
 struct SignalButton: View {
     let title: String
     var symbol: String? = nil
@@ -133,8 +132,8 @@ struct SignalButton: View {
             }
             .font(StyleFont.label(17))
             .frame(maxWidth: .infinity, minHeight: 54)
-            .foregroundStyle(filled ? Palette.onPrimary : Palette.ink)
-            .background(filled ? Palette.primary : Palette.card, in: Capsule())
+            .foregroundStyle(filled ? Palette.onAccent : Palette.ink)
+            .background(filled ? Palette.accent : Palette.card, in: Capsule())
             .overlay(Capsule().stroke(filled ? Color.clear : Palette.hair, lineWidth: 1))
             .contentShape(Capsule())
         }

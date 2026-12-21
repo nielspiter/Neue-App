@@ -34,6 +34,8 @@ enum Guide {
         var verdict: Verdict {
             if found == "other" || confidence < 0.35 { return .unsure }
             guard let b = tvBrand, b.supported else { return wifi_control == "unlikely" ? .no : .notYet }
+            // Philips mit Saphi verlangt eine Kopplung, die Zapuno noch nicht kann.
+            if platform == "saphi" { return .notYet }
             if wifi_control == "unlikely" || platform == "netcast" { return .no }
             return confidence >= 0.6 ? .yes : .unsure
         }
@@ -45,7 +47,7 @@ enum Guide {
     static func steps(for brand: TVBrand) -> [String] {
         switch brand {
         case .samsung: (1...3).map { "guide.samsung.\($0)" }
-        case .lg: (1...3).map { "guide.lg.\($0)" }
+        case .lg: (1...2).map { "guide.lg.\($0)" }
         case .roku: (1...2).map { "guide.roku.\($0)" }
         case .sony: (1...4).map { "guide.sony.\($0)" }
         case .philips: (1...2).map { "guide.philips.\($0)" }

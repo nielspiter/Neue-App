@@ -48,6 +48,7 @@ final class TVStore {
     }
 
     func select(_ id: UUID) {
+        if currentID != id { volume = nil; lastError = nil }
         currentID = id
         defaults.set(id.uuidString, forKey: Self.currentKey)
     }
@@ -63,23 +64,67 @@ final class TVStore {
         return c
     }
 
+    /// Echte Lautstärke, falls der Fernseher sie verrät (sonst nil: kein Schein-Wert).
+    private(set) var volume: TVVolume?
+    /// Tasten laufen nacheinander: Reihenfolge bleibt erhalten, und nie verbinden zwei Tasten gleichzeitig.
+    private var queue: Task<Void, Never>?
+    private var pending = 0
+
     /// Taste senden mit Tippgefühl; Fehler bleiben sichtbar (kein stilles Versagen, SOLL 4).
     func press(_ key: TVKey) {
         guard let d = current else { lastError = .needsPairing; return }
+        // Festhalten bei langsamem Fernseher: nicht aufstauen, sonst läuft die Lautstärke nach dem Loslassen weiter.
+        if key.repeats && pending >= 3 { return }
         UIImpactFeedbackGenerator(style: key == .ok ? .medium : .light).impactOccurred()
         let c = client(for: d)
-        Task {
-            do { try await c.send(key); lastError = nil } catch let e as TVError { lastError = e; UINotificationFeedbackGenerator().notificationOccurred(.error) }
-            catch { lastError = .notReachable }
+        let before = queue
+        pending += 1
+        queue = Task {
+            await before?.value
+            if let e = await attempt({ try await c.send(key) }) {
+                lastError = key == .power && (e == .notReachable || e == .timeout) ? .powerOff : e
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+            } else if [.volumeUp, .volumeDown].contains(key), pending == 1 {
+                await refreshVolume()
+            }
+            pending -= 1
         }
     }
 
-    func type(_ text: String) {
-        guard let d = current, !text.isEmpty else { return }
+    /// Text senden. `true` erst, wenn der Fernseher ihn angenommen hat.
+    func type(_ text: String) async -> Bool {
+        guard let d = current, !text.isEmpty else { return false }
         let c = client(for: d)
-        Task {
-            do { try await c.type(text); lastError = nil } catch let e as TVError { lastError = e } catch { lastError = .notReachable }
-        }
+        return await attempt { try await c.type(text) } == nil
+    }
+
+    /// App auf dem Fernseher starten; Fehler erscheinen in `lastError`.
+    func launch(_ app: TVApp) async {
+        guard let d = current else { return }
+        let c = client(for: d)
+        _ = await attempt { try await c.launch(app.id) }
+    }
+
+    func refreshVolume() async {
+        guard let d = current else { volume = nil; return }
+        let v = try? await client(for: d).volume()
+        if d.id == current?.id { volume = v }
+    }
+
+    /// Führt einen Befehl aus und merkt sich den Fehler (nil = geklappt).
+    private func attempt(_ work: () async throws -> Void) async -> TVError? {
+        do { try await work(); lastError = nil } catch let e as TVError { lastError = e } catch { lastError = .notReachable }
+        return lastError
+    }
+
+    /// Beschriftung der Ein/Aus-Taste: „Ein / Aus“ nur, wo Einschalten übers WLAN überhaupt möglich ist.
+    var powerTitle: String { T(current?.brand.canPowerOn == false ? "key.power" : "tafel.power") }
+
+    /// Zählt gegen den Gratis-Platz? Der Beispiel-Fernseher nicht.
+    var realDevices: Int { devices.filter { $0.brand != .demo }.count }
+
+    func needsPurchase(for brand: TVBrand, hasAccess: Bool) -> Bool {
+        brand != .demo && !hasAccess && realDevices >= Self.freeDevices
     }
 
     /// Laufende Google-TV-Kopplungen je Adresse (Code wird am Fernseher gezeigt).
@@ -113,6 +158,7 @@ final class TVStore {
         let c = TVClients.make(for: d, pin: pin)
         do {
             try await c.connect()
+            clients[d.id]?.disconnect()
             clients[d.id] = c
             return nil
         } catch let e as TVError { return e } catch { return .notReachable }
@@ -131,13 +177,19 @@ final class TVStore {
         let ms = Int(Date().timeIntervalSince(start) * 1000)
         var allowed: Bool? = nil
         if open {
-            switch d.brand.pairing {
-            case .none: allowed = true
-            case .allowOnTV, .pin: allowed = PairingStore.secret(for: d) != nil ? true : nil
-            }
+            allowed = await isAllowed(d)
         }
         return ConnectionCheck.evaluate(onWifi: own != nil, sameSubnet: same, reachable: open, allowed: allowed, ms: open ? ms : nil)
     }
+
+    /// Fragt den Fernseher wirklich: true = nimmt Befehle an, false = abgelehnt, nil = noch nicht gekoppelt oder unklar.
+    private func isAllowed(_ d: TVDevice) async -> Bool? {
+        if d.brand.pairing != .none && PairingStore.secret(for: d) == nil { return nil }
+        let c = client(for: d)
+        do { try await withTimeout(seconds: 8) { try await c.verify() }; return true } catch let e as TVError { return Self.allowed(after: e) } catch { return nil }
+    }
+
+    static func allowed(after e: TVError) -> Bool? { e == .denied || e == .unsupportedModel ? false : nil }
 }
 
 extension TVError {
@@ -149,6 +201,8 @@ extension TVError {
         case .needsPairing: "err.pair"
         case .unsupportedKey: "err.key"
         case .unsupportedBrand: "err.brand"
+        case .unsupportedModel: "err.model"
+        case .powerOff: "err.power"
         case .timeout: "err.timeout"
         case .protocolError: "err.protocol"
         }

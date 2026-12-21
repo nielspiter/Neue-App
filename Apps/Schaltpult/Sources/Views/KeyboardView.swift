@@ -7,12 +7,17 @@ struct KeyboardView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var text = ""
     @State private var sent = false
+    @State private var sending = false
     @FocusState private var focused: Bool
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 12) {
                 FieldTitle(text: T("kb.write"))
+                if store.current?.brand.canType == false {
+                    Text(T("kb.notSupported")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
                 HStack(spacing: 8) {
                     TextField(T("kb.placeholder"), text: $text)
                         .focused($focused)
@@ -22,7 +27,8 @@ struct KeyboardView: View {
                         .foregroundStyle(Palette.ink)
                         .padding(12)
                         .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
-                    PultKey(T("kb.send"), lit: !text.isEmpty) { send() }.frame(width: 96)
+                    PultKey(T("kb.send"), lit: !text.isEmpty) { send() }.frame(width: 96).disabled(sending)
+                }
                 }
                 if store.current?.brand == .androidTV {
                     Text(T("kb.atvHint")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
@@ -82,9 +88,14 @@ struct KeyboardView: View {
     }
 
     private func send() {
-        guard !text.isEmpty else { return }
-        store.type(text)
-        text = ""
-        sent = true
+        guard !text.isEmpty, !sending else { return }
+        sending = true
+        sent = false
+        Task {
+            // „Gesendet“ erst, wenn der Fernseher den Text angenommen hat; sonst bleibt er stehen.
+            sent = await store.type(text)
+            if sent { text = "" }
+            sending = false
+        }
     }
 }

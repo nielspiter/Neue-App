@@ -435,13 +435,18 @@ final class ATVLink: @unchecked Sendable {
     func receive() async throws -> Data {
         while true {
             if let m = Proto.unframe(&buffer) { return m }
-            let chunk: Data = try await withCheckedThrowingContinuation { cont in
-                conn.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { data, _, done, e in
-                    if let e { cont.resume(throwing: Self.map(e)) }
-                    else if let data, !data.isEmpty { cont.resume(returning: data) }
-                    else if done { cont.resume(throwing: TVError.notReachable) }
-                    else { cont.resume(returning: Data()) }
+            // Bei Zeitablauf die Leitung schließen: Sonst wartet der Empfang für immer und blockiert alle weiteren Tasten.
+            let chunk: Data = try await withTaskCancellationHandler {
+                try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Data, Error>) in
+                    conn.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { data, _, done, e in
+                        if let e { cont.resume(throwing: Self.map(e)) }
+                        else if let data, !data.isEmpty { cont.resume(returning: data) }
+                        else if done { cont.resume(throwing: TVError.notReachable) }
+                        else { cont.resume(returning: Data()) }
+                    }
                 }
+            } onCancel: { [conn] in
+                conn.cancel()
             }
             buffer.append(chunk)
         }
@@ -532,7 +537,8 @@ final class AndroidTVClient: TVClient {
         let ime = self.ime
         loop = Task.detached {
             while !Task.isCancelled {
-                guard let m = try? await l.receive() else { return }
+                // Getrennt: Leitung schließen, damit die nächste Taste neu verbindet.
+                guard let m = try? await l.receive() else { l.close(); return }
                 switch ATVMessage.remoteKind(m) {
                 case let .ping(v): try? await l.send(ATVMessage.pong(v))
                 case let .ime(i, f): ime.update(ime: i, field: f)
@@ -544,26 +550,32 @@ final class AndroidTVClient: TVClient {
 
     func send(_ key: TVKey) async throws {
         guard let code = Keymap.androidTV(key) else { throw TVError.unsupportedKey }
-        if link == nil { try await connect() }
-        guard let l = link else { throw TVError.notReachable }
-        do { try await l.send(ATVMessage.key(code)) } catch {
-            disconnect()
-            throw TVError.notReachable
-        }
+        try await deliver { ATVMessage.key(code) }
     }
 
-    func launch(link url: String) async throws {
-        if link == nil { try await connect() }
-        guard let l = link else { throw TVError.notReachable }
-        try await l.send(ATVMessage.appLink(url))
-    }
+    /// Google TV verrät seine App-Liste nicht: feste Liste bekannter Apps, Start per Link.
+    func apps() async throws -> [TVApp] { ATVMessage.commonApps.map { TVApp(id: $0.link, name: $0.name) } }
+
+    func launch(_ id: String) async throws { try await deliver { ATVMessage.appLink(id) } }
 
     /// Text in das Suchfeld am Fernseher (die Bildschirmtastatur dort muss offen sein).
     func type(_ text: String) async throws {
-        if link == nil { try await connect() }
+        try await deliver { [ime] in
+            let c = ime.value
+            return ATVMessage.imeText(text, ime: c.ime, field: c.field)
+        }
+    }
+
+    func verify() async throws { if link == nil { try await connect() } }
+
+    /// Senden; hat der Fernseher inzwischen getrennt, einmal neu verbinden und wiederholen.
+    private func deliver(_ message: () -> Data) async throws {
+        if let l = link {
+            do { try await l.send(message()); return } catch { disconnect() }
+        }
+        try await connect()
         guard let l = link else { throw TVError.notReachable }
-        let c = ime.value
-        do { try await l.send(ATVMessage.imeText(text, ime: c.ime, field: c.field)) } catch {
+        do { try await l.send(message()) } catch {
             disconnect()
             throw TVError.notReachable
         }

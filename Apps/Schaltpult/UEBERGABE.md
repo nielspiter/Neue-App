@@ -163,3 +163,10 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
 | Alle 6 Marken im Test am echten Fernseher (Inhaber, Rückmeldung) | 10.01.2027 | ja |
 | Einreichen bei Apple (nach Hürden H1–H5 und Ja) | 25.01.2027 | ja |
 | Veröffentlichung im App Store | 08.02.2027 | ja |
+
+## 21.12.2026: Funktionsprüfung und Design umgesetzt
+- Suche bestätigt jede Marke an ihrer Antwort (kein Router als „Sony“); Philips mit Google TV läuft über Google TV, neuere Philips ohne Google TV werden ehrlich abgelehnt.
+- Samsung/LG: Leitung mit Dauer-Empfang (`TV/TVSocket.swift`), 45 s Zeit für „Zulassen“, einmal neu verbinden nach Trennung; Fehlerantworten werden sichtbar.
+- Einschalten: kein Versprechen mehr bei LG und Philips; bei ausgeschaltetem Gerät klarer Satz. Wake-on-LAN per Rundruf bräuchte einen Apple-Antrag (Inhaber).
+- Gratis bleibt gratis: Tafel, Tastatur, Apps. Bezahlt sind nur weitere Fernseher und mehr als 3 Typenschild-Prüfungen. Das Beispiel zählt nicht mit.
+- Tests gegen nachgebaute Fernseher: `Tests/FakeTV.swift`, `Tests/WirkungTests.swift`. Offen: Test an echten Geräten (P8); LG-Rechte ohne gültige Signatur sind ungeprüft.

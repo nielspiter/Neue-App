@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// „Gleisplan der Fernseher“ (Platz 1): eigene Fernseher als Stationen an einer Linie mit Raum, Modell und Zustand;
-/// „Typenschild fotografieren“ als Hauptweg für neue Geräte, daneben Suche im WLAN und IP von Hand.
+/// Eigene Fernseher als Stationen an einer Linie; darunter eine Handlung: „Fernseher hinzufügen“.
+/// Hinzufügen heißt: Die Suche im WLAN startet von selbst, Typenschild-Foto und Adresse sind Nebenwege.
 struct DevicesView: View {
     @Environment(CoreServices.self) private var core
     @Environment(TVStore.self) private var store
@@ -12,6 +12,8 @@ struct DevicesView: View {
     @State private var found: [FoundTV] = []
     @State private var searched = false
     @State private var manualIP = ""
+    @State private var showManual = false
+    @State private var connecting: TVBrand?
     @State private var manualFailed = false
     @State private var pairing: FoundTV?
     @State private var pin = ""
@@ -24,19 +26,19 @@ struct DevicesView: View {
             VStack(alignment: .leading, spacing: 14) {
                 PageTitle(text: T("tab.devices"))
                 if !store.devices.isEmpty { track }
-                SignalButton(title: T("devices.label"), symbol: "camera.viewfinder") { nav.showLabelScan = true }
-                Text(T("devices.label.sub")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
-                search
-                manual
                 if let pairError { ErrorBar(error: pairError) { nav.showCheck = true } }
-                Button(T("devices.demo")) { add(FoundTV(host: "demo", brand: .demo, name: T("devices.demo.name"), model: "")) }
-                    .font(StyleFont.label(14)).foregroundStyle(Palette.sub)
+                if store.devices.isEmpty || nav.addDevice {
+                    search
+                    otherWays
+                } else {
+                    SignalButton(title: T("devices.add"), symbol: "plus") { nav.addDevice = true }
+                }
             }
             .padding(16)
         }
         .disabled(store.busy)
         .overlay { if store.busy { pairingOverlay } }
-        .task(id: nav.expectedBrand) { if nav.expectedBrand != nil && !scanning && !searched { await scan() } }
+        .task(id: autoSearch) { if autoSearch != nil && !scanning { await scan() } }
         .alert(T("devices.pin.title"), isPresented: Binding(get: { pairing?.brand.pairing == .pin }, set: { if !$0 { pairing = nil } })) {
             TextField(pairing?.brand == .androidTV ? "A1B2C3" : "0000", text: $pin)
                 .keyboardType(pairing?.brand == .androidTV ? .asciiCapable : .numberPad)
@@ -49,6 +51,11 @@ struct DevicesView: View {
             Button(T("common.save")) { if let r = renaming { store.rename(r.id, to: newName) }; renaming = nil }
             Button(T("common.cancel"), role: .cancel) { renaming = nil }
         }
+    }
+
+    /// Wann die Suche von selbst startet: leere Liste oder „Fernseher hinzufügen“, erneut bei neuer Marke vom Typenschild.
+    private var autoSearch: String? {
+        store.devices.isEmpty || nav.addDevice ? "suche-" + (nav.expectedBrand?.rawValue ?? "") : nil
     }
 
     /// Geräteliste als feine Zeitleiste: jede Station ein Punkt (grün = in Gebrauch) mit Raum und Modell.
@@ -68,7 +75,6 @@ struct DevicesView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(d.name).font(StyleFont.label(20)).foregroundStyle(Palette.ink)
                         Text(d.subtitle).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
-                        Text(d.host).font(StyleFont.number(13)).foregroundStyle(Palette.sub)
                         if on {
                             Text(T("devices.active")).font(StyleFont.label(13)).foregroundStyle(Palette.accent).padding(.top, 4)
                         }
@@ -97,15 +103,12 @@ struct DevicesView: View {
 
     private var search: some View {
         Panel {
-            FieldTitle(text: T("devices.search"))
             if scanning {
                 ProgressView(value: progress).tint(Palette.accent)
                 Text(T("devices.searching")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
                 if let b = nav.expectedBrand {
                     Text(T("devices.search.for", b.name)).font(StyleFont.text(15, bold: true)).foregroundStyle(Palette.accent)
                 }
-            } else {
-                SignalButton(title: T("devices.search.start"), symbol: "wifi", filled: false) { Task { await scan() } }
             }
             ForEach(found) { tv in
                 HStack {
@@ -122,12 +125,42 @@ struct DevicesView: View {
             if searched && found.isEmpty && !scanning {
                 Text(T("devices.none")).font(StyleFont.text(15)).foregroundStyle(Palette.sub)
             }
+            if !scanning {
+                SignalButton(title: T(searched ? "devices.search.again" : "devices.search.start"), symbol: "wifi",
+                             filled: found.isEmpty) { Task { await scan() } }
+            }
         }
+    }
+
+    /// Nebenwege als ruhige Textlinks.
+    private var otherWays: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            link(T("devices.label"), "camera.viewfinder") { nav.showLabelScan = true }
+            link(T("devices.manual"), "number") { showManual.toggle() }
+            if showManual { manual }
+            if !store.devices.contains(where: { $0.brand == .demo }) {
+                link(T("devices.demo"), "play.tv") { add(FoundTV(host: "demo", brand: .demo, name: T("devices.demo.name"), model: "")) }
+            }
+        }
+    }
+
+    private func link(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: symbol).frame(width: 24)
+                Text(title).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .font(StyleFont.label(16))
+            .foregroundStyle(Palette.accent)
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var manual: some View {
         Panel {
-            FieldTitle(text: T("devices.manual"))
             HStack {
                 TextField("192.168.178.40", text: $manualIP)
                     .keyboardType(.decimalPad)
@@ -147,7 +180,7 @@ struct DevicesView: View {
     private var pairingOverlay: some View {
         VStack(spacing: 12) {
             ProgressView().tint(Palette.accent)
-            Text(T("devices.allowOnTV")).font(StyleFont.text(16, bold: true)).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
+            Text(T(connecting?.pairing == .allowOnTV ? "devices.allowOnTV" : "devices.connecting")).font(StyleFont.text(16, bold: true)).foregroundStyle(Palette.ink).multilineTextAlignment(.center)
         }
         .padding(24)
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
@@ -170,11 +203,12 @@ struct DevicesView: View {
     /// Hinzufügen: Gratis 1 Fernseher, danach Bezahlseite. Koppeln je nach Marke.
     private func add(_ tv: FoundTV) {
         let isNew = !store.devices.contains { $0.host == tv.host && $0.brand == tv.brand }
-        if isNew && store.devices.count >= TVStore.freeDevices && !core.purchases.hasAccess {
+        if isNew && store.needsPurchase(for: tv.brand, hasAccess: core.purchases.hasAccess) {
             core.isPaywallPresented = true
             return
         }
         pairError = nil
+        connecting = tv.brand
         if tv.brand == .androidTV {
             // Erst verbinden, dann zeigt der Fernseher den Code; danach fragen wir ihn ab.
             Task {
@@ -189,12 +223,16 @@ struct DevicesView: View {
     private func connect(_ tv: FoundTV, pin: String?) async {
         let name = tv.name.isEmpty ? tv.brand.name : tv.name
         let device = TVDevice(name: name, brand: tv.brand, host: tv.host, model: tv.model, lastSeen: Date())
-        if tv.brand.pairing != .none, let e = await store.pair(device, pin: pin) {
+        connecting = tv.brand
+        // Immer wirklich verbinden, auch ohne Kopplung: Sonst stünde ein Gerät in der Liste, das keine Taste annimmt.
+        if tv.brand != .demo, let e = await store.pair(device, pin: pin) {
             pairError = e
             return
         }
         store.add(device)
         found.removeAll { $0.id == tv.id }
+        nav.addDevice = false
+        showManual = false
         nav.tab = .pult
     }
 }

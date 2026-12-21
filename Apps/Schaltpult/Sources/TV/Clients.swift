@@ -9,7 +9,35 @@ protocol TVClient: AnyObject {
     func send(_ key: TVKey) async throws
     /// Text an den Fernseher (Suche in Apps). Nicht jede App nimmt Text an (Hinweis in der Oberfläche).
     func type(_ text: String) async throws
+    /// Nimmt der Fernseher Befehle wirklich an? (Verbindungs-Prüfung)
+    func verify() async throws
+    /// Installierte Apps und Start per Kennung (nur Marken mit `TVBrand.hasApps`).
+    func apps() async throws -> [TVApp]
+    func launch(_ id: String) async throws
+    /// Aktuelle Lautstärke; nil, wenn die Marke sie nicht verrät.
+    func volume() async throws -> TVVolume?
     func disconnect()
+}
+
+extension TVClient {
+    func verify() async throws { try await connect() }
+    func apps() async throws -> [TVApp] { throw TVError.unsupportedKey }
+    func launch(_ id: String) async throws { throw TVError.unsupportedKey }
+    func volume() async throws -> TVVolume? { nil }
+}
+
+/// Eine App auf dem Fernseher.
+struct TVApp: Identifiable, Hashable, Sendable {
+    let id: String
+    let name: String
+}
+
+/// Lautstärke, wie der Fernseher sie meldet.
+struct TVVolume: Equatable, Sendable {
+    var level: Int
+    var max: Int
+    /// Füllstand 0…1.
+    var share: Double { max > 0 ? Swift.min(1, Swift.max(0, Double(level) / Double(max))) : 0 }
 }
 
 enum TVClients {
@@ -75,6 +103,16 @@ final class LocalTrust: NSObject, URLSessionDelegate {
     }
 }
 
+/// HTTP im eigenen Netz: Antwort und Status, Netzfehler als `.notReachable`.
+enum LocalHTTP {
+    static func data(for r: URLRequest) async throws -> (Data, Int) {
+        do {
+            let (d, resp) = try await LocalTrust.session.data(for: r)
+            return (d, (resp as? HTTPURLResponse)?.statusCode ?? 0)
+        } catch { throw TVError.notReachable }
+    }
+}
+
 // MARK: Roku (External Control Protocol, ohne Kopplung)
 
 final class RokuClient: TVClient {
@@ -101,10 +139,11 @@ final class RokuClient: TVClient {
     }
 
     /// Installierte Kanäle/Apps (für den App-Starter) und Start per Kennung.
-    func apps() async throws -> [(id: String, name: String)] {
+    func apps() async throws -> [TVApp] {
         guard let u = Self.url(host: device.host, path: "query/apps") else { return [] }
-        let (data, _) = try await LocalTrust.session.data(from: u)
-        return RokuApps.parse(data)
+        let (data, status) = try await LocalHTTP.data(for: URLRequest(url: u))
+        if status == 403 { throw TVError.denied }
+        return RokuApps.parse(data).map { TVApp(id: $0.id, name: $0.name) }
     }
 
     func launch(_ id: String) async throws { try await post("launch/\(id)") }
@@ -146,14 +185,22 @@ enum RokuApps {
 
 final class SamsungClient: TVClient {
     let device: TVDevice
-    private var socket: URLSessionWebSocketTask?
-    init(device: TVDevice) { self.device = device }
+    private let base: String
+    private var socket: TVSocket?
+
+    /// `base` nur für Tests (nachgebauter Fernseher).
+    init(device: TVDevice, base: String? = nil) {
+        self.device = device
+        self.base = base ?? "wss://\(device.host):8002"
+    }
 
     static let appName = "Zapuno"
 
-    static func url(host: String, token: String?) -> URL? {
+    static func url(host: String, token: String?) -> URL? { url(base: "wss://\(host):8002", token: token) }
+
+    static func url(base: String, token: String?) -> URL? {
         let name = Data(appName.utf8).base64EncodedString()
-        var s = "wss://\(host):8002/api/v2/channels/samsung.remote.control?name=\(name)"
+        var s = "\(base)/api/v2/channels/samsung.remote.control?name=\(name)"
         if let token, !token.isEmpty { s += "&token=\(token)" }
         return URL(string: s)
     }
@@ -167,27 +214,44 @@ final class SamsungClient: TVClient {
         return #"{"method":"ms.remote.control","params":{"Cmd":"\#(b64)","DataOfCmd":"base64","TypeOfRemote":"SendInputString"}}"#
     }
 
+    static let appListMessage = #"{"method":"ms.channel.emit","params":{"event":"ed.installedApp.get","to":"host"}}"#
+
+    static func launchMessage(_ id: String) -> String {
+        #"{"method":"ms.channel.emit","params":{"event":"ed.apps.launch","to":"host","data":{"appId":"\#(id)","action_type":"DEEP_LINK"}}}"#
+    }
+
     /// Antwort „ms.channel.connect“ enthält beim ersten Mal den Token (nach „Zulassen“ am Fernseher).
     static func token(from message: String) -> String? {
-        guard let d = message.data(using: .utf8),
-              let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
-              (o["event"] as? String) == "ms.channel.connect",
-              let data = o["data"] as? [String: Any] else { return nil }
+        let o = TVMessage(text: message).object
+        guard (o["event"] as? String) == "ms.channel.connect", let data = o["data"] as? [String: Any] else { return nil }
         return data["token"] as? String
     }
 
     func connect() async throws {
-        guard let u = Self.url(host: device.host, token: PairingStore.secret(for: device)) else { throw TVError.notReachable }
-        let ws = LocalTrust.session.webSocketTask(with: u)
+        disconnect()
+        guard let u = Self.url(base: base, token: PairingStore.secret(for: device)) else { throw TVError.notReachable }
+        let ws = TVSocket(url: u)
+        await ws.start()
+        do {
+            // Bis zu 45 s warten, solange am Fernseher „Zulassen“ steht.
+            let msg = try await ws.wait(seconds: 45) { m in
+                let e = m.object["event"] as? String ?? ""
+                return ["ms.channel.connect", "ms.channel.unauthorized", "ms.channel.timeOut"].contains(e)
+            }
+            switch msg.object["event"] as? String {
+            case "ms.channel.unauthorized": throw TVError.denied
+            case "ms.channel.timeOut": throw TVError.timeout
+            default: break
+            }
+            if let t = Self.token(from: msg.text) { PairingStore.save(t, for: device) }
+        } catch {
+            ws.close()
+            throw error
+        }
         socket = ws
-        ws.resume()
-        // Warten auf „ms.channel.connect“ (bis zu 30 s, solange am Fernseher „Zulassen“ angezeigt wird).
-        let msg = try await withTimeout(seconds: 30) { try await ws.receive() }
-        guard case .string(let text) = msg else { throw TVError.protocolError("binary") }
-        if text.contains("ms.channel.unauthorized") { throw TVError.denied }
-        if let t = Self.token(from: text) { PairingStore.save(t, for: device) }
-        else if !text.contains("ms.channel.connect") { throw TVError.protocolError(String(text.prefix(80))) }
     }
+
+    func verify() async throws { _ = try await ready() }
 
     func send(_ key: TVKey) async throws {
         guard let code = Keymap.samsung(key) else { throw TVError.unsupportedKey }
@@ -196,22 +260,52 @@ final class SamsungClient: TVClient {
 
     func type(_ text: String) async throws { try await write(Self.textMessage(text)) }
 
-    private func write(_ s: String) async throws {
-        if socket == nil { try await connect() }
-        do { try await socket?.send(.string(s)) } catch { socket = nil; throw TVError.notReachable }
+    /// Installierte Apps. Manche neueren Geräte antworten darauf nicht (dann `.timeout`).
+    func apps() async throws -> [TVApp] {
+        try await write(Self.appListMessage)
+        guard let ws = socket else { throw TVError.notReachable }
+        let m = try await ws.wait(seconds: 6) { $0.object["event"] as? String == "ed.installedApp.get" }
+        let list = (m.object["data"] as? [String: Any])?["data"] as? [[String: Any]] ?? []
+        return list.compactMap { a in
+            guard let id = a["appId"] as? String, let name = a["name"] as? String else { return nil }
+            return TVApp(id: id, name: name)
+        }
     }
 
-    func disconnect() { socket?.cancel(with: .goingAway, reason: nil); socket = nil }
+    func launch(_ id: String) async throws { try await write(Self.launchMessage(id)) }
+
+    private func ready() async throws -> TVSocket {
+        if let s = socket, await s.isOpen { return s }
+        try await connect()
+        guard let s = socket else { throw TVError.notReachable }
+        return s
+    }
+
+    /// Hat der Fernseher inzwischen getrennt, einmal neu verbinden und die Taste wiederholen.
+    private func write(_ s: String) async throws {
+        do { try await ready().send(s) } catch TVError.notReachable {
+            disconnect()
+            try await ready().send(s)
+        }
+    }
+
+    func disconnect() { socket?.close(); socket = nil }
 }
 
 // MARK: LG webOS (SSAP über WebSocket, client-key nach „Zulassen“)
 
 final class LGClient: TVClient {
     let device: TVDevice
-    private var socket: URLSessionWebSocketTask?
-    private var pointer: URLSessionWebSocketTask?
+    private let base: String
+    private var socket: TVSocket?
+    private var pointer: TVSocket?
     private var counter = 0
-    init(device: TVDevice) { self.device = device }
+
+    /// `base` nur für Tests (nachgebauter Fernseher).
+    init(device: TVDevice, base: String? = nil) {
+        self.device = device
+        self.base = base ?? "wss://\(device.host):3001"
+    }
 
     /// Rechte, die beim Koppeln erbeten werden (nur Steuerung, keine Kamera/Mikrofon).
     static let permissions = ["LAUNCH", "CONTROL_AUDIO", "CONTROL_POWER", "CONTROL_INPUT_TEXT", "CONTROL_INPUT_MEDIA_PLAYBACK",
@@ -244,66 +338,131 @@ final class LGClient: TVClient {
         }
     }
 
-    func connect() async throws {
-        guard let u = URL(string: "wss://\(device.host):3001") else { throw TVError.notReachable }
-        let ws = LocalTrust.session.webSocketTask(with: u)
-        socket = ws
-        ws.resume()
-        try await ws.send(.string(Self.registerMessage(clientKey: PairingStore.secret(for: device))))
-        // Erst „PROMPT“ (Zulassen am Fernseher), dann „registered“ mit client-key.
-        for _ in 0..<3 {
-            let msg = try await withTimeout(seconds: 30) { try await ws.receive() }
-            guard case .string(let text) = msg, let d = text.data(using: .utf8),
-                  let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { continue }
-            if (o["type"] as? String) == "error" { throw TVError.denied }
-            if (o["type"] as? String) == "registered" {
-                if let key = (o["payload"] as? [String: Any])?["client-key"] as? String { PairingStore.save(key, for: device) }
-                return
-            }
+    /// Fehlerantwort des Fernsehers → Klartext-Fehler (nil = Befehl angenommen).
+    static func failure(in m: TVMessage) -> TVError? {
+        let o = m.object
+        if o["type"] as? String == "error" {
+            let text = o["error"] as? String ?? ""
+            if text.hasPrefix("401") || text.hasPrefix("403") { return .denied }
+            if text.hasPrefix("404") { return .unsupportedKey }
+            return .protocolError(String(text.prefix(80)))
         }
-        throw TVError.needsPairing
+        if m.payload["returnValue"] as? Bool == false {
+            return .protocolError(String((m.payload["errorText"] as? String ?? "").prefix(80)))
+        }
+        return nil
     }
 
+    func connect() async throws {
+        disconnect()
+        guard let u = URL(string: base) else { throw TVError.notReachable }
+        let ws = TVSocket(url: u)
+        await ws.start()
+        do {
+            try await ws.send(Self.registerMessage(clientKey: PairingStore.secret(for: device)))
+            // Erst „PROMPT“ (Zulassen am Fernseher), dann „registered“ mit client-key oder eine Ablehnung.
+            let m = try await ws.wait(seconds: 45) { ["registered", "error"].contains($0.object["type"] as? String ?? "") }
+            if m.object["type"] as? String == "error" { throw TVError.denied }
+            if let key = m.payload["client-key"] as? String { PairingStore.save(key, for: device) }
+        } catch {
+            ws.close()
+            throw error
+        }
+        socket = ws
+    }
+
+    func verify() async throws { _ = try await ready() }
+
     func send(_ key: TVKey) async throws {
-        if socket == nil { try await connect() }
-        if let uri = Self.ssapURI(key) { return try await request(uri) }
+        if key == .power { return try await powerOff() }
+        if let uri = Self.ssapURI(key) { _ = try await request(uri); return }
         guard let name = Keymap.lgButton(key) else { throw TVError.unsupportedKey }
-        if pointer == nil { try await openPointer() }
-        do { try await pointer?.send(.string("type:button\nname:\(name)\n\n")) } catch { pointer = nil; throw TVError.notReachable }
+        let line = "type:button\nname:\(name)\n\n"
+        do { try await openPointer().send(line) } catch TVError.notReachable {
+            // Zeiger-Kanal war geschlossen: einmal neu öffnen und die Taste wiederholen.
+            pointer?.close(); pointer = nil
+            try await openPointer().send(line)
+        }
     }
 
     func type(_ text: String) async throws {
         let payload = String(data: (try? JSONSerialization.data(withJSONObject: ["text": text, "replace": false])) ?? Data(), encoding: .utf8) ?? "{}"
-        try await request("ssap://com.webos.service.ime/insertText", payload: payload)
+        _ = try await request("ssap://com.webos.service.ime/insertText", payload: payload)
     }
 
-    private func request(_ uri: String, payload: String = "{}") async throws {
-        counter += 1
-        let msg = #"{"type":"request","id":"c\#(counter)","uri":"\#(uri)","payload":\#(payload)}"#
-        do { try await socket?.send(.string(msg)) } catch { socket = nil; throw TVError.notReachable }
-    }
-
-    private func openPointer() async throws {
-        try await request("ssap://com.webos.service.networkinput/getPointerInputSocket")
-        guard let ws = socket else { throw TVError.notReachable }
-        for _ in 0..<5 {
-            let msg = try await withTimeout(seconds: 5) { try await ws.receive() }
-            guard case .string(let text) = msg, let d = text.data(using: .utf8),
-                  let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
-                  let path = (o["payload"] as? [String: Any])?["socketPath"] as? String,
-                  let u = URL(string: path.replacingOccurrences(of: "ws://", with: "wss://").replacingOccurrences(of: ":3000", with: ":3001"))
-            else { continue }
-            let p = LocalTrust.session.webSocketTask(with: u)
-            p.resume()
-            pointer = p
-            return
+    func apps() async throws -> [TVApp] {
+        let m = try await request("ssap://com.webos.applicationManager/listLaunchPoints")
+        let list = m.payload["launchPoints"] as? [[String: Any]] ?? []
+        return list.compactMap { a in
+            guard let id = a["id"] as? String, let title = a["title"] as? String else { return nil }
+            return TVApp(id: id, name: title)
         }
-        throw TVError.protocolError("pointer")
+    }
+
+    func launch(_ id: String) async throws { _ = try await request("ssap://system.launcher/launch", payload: #"{"id":"\#(id)"}"#) }
+
+    func volume() async throws -> TVVolume? {
+        let p = try await request("ssap://audio/getVolume").payload
+        let v = p["volumeStatus"] as? [String: Any] ?? p
+        guard let level = v["volume"] as? Int, level >= 0 else { return nil }
+        return TVVolume(level: level, max: v["maxVolume"] as? Int ?? 100)
+    }
+
+    private func ready() async throws -> TVSocket {
+        if let s = socket, await s.isOpen { return s }
+        try await connect()
+        guard let s = socket else { throw TVError.notReachable }
+        return s
+    }
+
+    /// Befehl senden und die Antwort mit derselben Kennung abwarten. Bei getrennter Leitung einmal neu verbinden.
+    private func request(_ uri: String, payload: String = "{}") async throws -> TVMessage {
+        do { return try await ask(uri, payload) } catch TVError.notReachable {
+            disconnect()
+            return try await ask(uri, payload)
+        }
+    }
+
+    private func ask(_ uri: String, _ payload: String) async throws -> TVMessage {
+        let ws = try await ready()
+        counter += 1
+        let id = "c\(counter)"
+        try await ws.send(#"{"type":"request","id":"\#(id)","uri":"\#(uri)","payload":\#(payload)}"#)
+        let m = try await ws.wait(seconds: 5) { $0.object["id"] as? String == id }
+        if let e = Self.failure(in: m) { throw e }
+        return m
+    }
+
+    /// Beim Ausschalten trennt der Fernseher oft, bevor er antwortet: Das ist kein Fehler.
+    private func powerOff() async throws {
+        let ws = try await ready()
+        counter += 1
+        let id = "c\(counter)"
+        try await ws.send(#"{"type":"request","id":"\#(id)","uri":"ssap://system/turnOff","payload":{}}"#)
+        do {
+            let m = try await ws.wait(seconds: 3) { $0.object["id"] as? String == id }
+            if let e = Self.failure(in: m) { throw e }
+        } catch TVError.notReachable {} catch TVError.timeout {}
+        disconnect()
+    }
+
+    private func openPointer() async throws -> TVSocket {
+        if let p = pointer, await p.isOpen { return p }
+        let m = try await request("ssap://com.webos.service.networkinput/getPointerInputSocket")
+        guard var path = m.payload["socketPath"] as? String else { throw TVError.protocolError("pointer") }
+        if base.hasPrefix("wss://") {
+            path = path.replacingOccurrences(of: "ws://", with: "wss://").replacingOccurrences(of: ":3000", with: ":3001")
+        }
+        guard let u = URL(string: path) else { throw TVError.protocolError("pointer") }
+        let p = TVSocket(url: u)
+        await p.start()
+        pointer = p
+        return p
     }
 
     func disconnect() {
-        pointer?.cancel(with: .goingAway, reason: nil); pointer = nil
-        socket?.cancel(with: .goingAway, reason: nil); socket = nil
+        pointer?.close(); pointer = nil
+        socket?.close(); socket = nil
     }
 }
 
@@ -312,7 +471,13 @@ final class LGClient: TVClient {
 final class SonyClient: TVClient {
     let device: TVDevice
     let psk: String
-    init(device: TVDevice, psk: String) { self.device = device; self.psk = psk }
+    private let base: String
+
+    init(device: TVDevice, psk: String, base: String? = nil) {
+        self.device = device
+        self.psk = psk
+        self.base = base ?? "http://\(device.host)"
+    }
 
     static func soap(_ code: String) -> String {
         """
@@ -320,55 +485,118 @@ final class SonyClient: TVClient {
         """
     }
 
+    /// Prüft den Vorab-Schlüssel mit einer geschützten Abfrage; gemerkt wird er erst, wenn er stimmt.
     func connect() async throws {
         if psk.isEmpty { throw TVError.needsPairing }
+        _ = try await Self.call(base: base, service: "system", method: "getSystemInformation", psk: psk)
         PairingStore.save(psk, for: device)
-        try await send(.info)
     }
 
     func send(_ key: TVKey) async throws {
         guard let code = Keymap.sony(key) else { throw TVError.unsupportedKey }
-        guard let u = URL(string: "http://\(device.host)/sony/IRCC") else { throw TVError.notReachable }
+        guard let u = URL(string: "\(base)/sony/IRCC") else { throw TVError.notReachable }
         var r = URLRequest(url: u)
         r.httpMethod = "POST"
         r.setValue("text/xml; charset=UTF-8", forHTTPHeaderField: "Content-Type")
         r.setValue("\"urn:schemas-sony-com:service:IRCC:1#X_SendIRCC\"", forHTTPHeaderField: "SOAPACTION")
         r.setValue(psk, forHTTPHeaderField: "X-Auth-PSK")
         r.httpBody = Data(Self.soap(code).utf8)
-        do {
-            let (_, resp) = try await LocalTrust.session.data(for: r)
-            let status = (resp as? HTTPURLResponse)?.statusCode ?? 0
-            if status == 403 || status == 401 { throw TVError.denied }
-        } catch let e as TVError { throw e } catch { throw TVError.notReachable }
+        let (_, status) = try await LocalHTTP.data(for: r)
+        if status == 401 || status == 403 { throw TVError.denied }
+        if status >= 400 { throw TVError.protocolError("\(status)") }
     }
 
     func type(_ text: String) async throws { throw TVError.unsupportedKey }
+
+    func volume() async throws -> TVVolume? {
+        let result = try await Self.call(base: base, service: "audio", method: "getVolumeInformation", psk: psk)
+        guard let v = (result.first as? [[String: Any]])?.first, let level = v["volume"] as? Int else { return nil }
+        return TVVolume(level: level, max: v["maxVolume"] as? Int ?? 100)
+    }
+
     func disconnect() {}
+
+    /// Abfrage der Bravia-Schnittstelle (JSON). Liefert das Feld „result“.
+    static func call(base: String, service: String, method: String, psk: String?) async throws -> [Any] {
+        guard let u = URL(string: "\(base)/sony/\(service)") else { throw TVError.notReachable }
+        var r = URLRequest(url: u)
+        r.httpMethod = "POST"
+        r.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let psk { r.setValue(psk, forHTTPHeaderField: "X-Auth-PSK") }
+        r.httpBody = Data(#"{"method":"\#(method)","params":[],"id":1,"version":"1.0"}"#.utf8)
+        let (data, status) = try await LocalHTTP.data(for: r)
+        let o = (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
+        let code = (o["error"] as? [Any])?.first as? Int
+        if [401, 403].contains(status) || code == 401 || code == 403 { throw TVError.denied }
+        guard status == 200, let result = o["result"] as? [Any] else { throw TVError.protocolError("\(status)") }
+        return result
+    }
 }
 
-// MARK: Philips (JointSpace, ältere Geräte ohne Kopplung über Port 1925)
+// MARK: Philips (JointSpace, Geräte ohne Kopplung über Port 1925)
 
 final class PhilipsClient: TVClient {
     let device: TVDevice
-    init(device: TVDevice) { self.device = device }
+    private let base: String
+    private var version: Int?
+
+    init(device: TVDevice, base: String? = nil) {
+        self.device = device
+        self.base = base ?? "http://\(device.host):1925"
+    }
+
+    /// Geräte-Auskunft: Schnittstelle 6, 5 oder 1, je nach Baujahr.
+    static func system(base: String) async throws -> (version: Int, info: [String: Any]) {
+        var last: TVError = .protocolError("philips")
+        for v in [6, 5, 1] {
+            guard let u = URL(string: "\(base)/\(v)/system") else { throw TVError.notReachable }
+            let (data, status) = try await LocalHTTP.data(for: URLRequest(url: u))
+            if status == 401 || status == 403 { last = .unsupportedModel; continue }
+            if status == 200, let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               o["name"] != nil || o["model"] != nil || o["menulanguage"] != nil || o["api_version"] != nil {
+                return (v, o)
+            }
+        }
+        throw last
+    }
+
+    /// Verlangt das Gerät die verschlüsselte Kopplung (Port 1926)? Die kann Zapuno nicht.
+    static func isSecured(_ info: [String: Any]) -> Bool {
+        let f = (info["featuring"] as? [String: Any])?["systemfeatures"] as? [String: Any]
+        return f?["pairing_type"] as? String == "digest_auth_pairing"
+    }
 
     func connect() async throws {
-        guard let u = URL(string: "http://\(device.host):1925/6/system") else { throw TVError.notReachable }
-        do {
-            let (_, resp) = try await LocalTrust.session.data(from: u)
-            if (resp as? HTTPURLResponse)?.statusCode == 401 { throw TVError.needsPairing }
-        } catch let e as TVError { throw e } catch { throw TVError.notReachable }
+        let s = try await Self.system(base: base)
+        if Self.isSecured(s.info) { throw TVError.unsupportedModel }
+        version = s.version
     }
 
     func send(_ key: TVKey) async throws {
-        guard let name = Keymap.philips(key), let u = URL(string: "http://\(device.host):1925/6/input/key") else { throw TVError.unsupportedKey }
+        guard let name = Keymap.philips(key) else { throw TVError.unsupportedKey }
+        if version == nil { try await connect() }
+        guard let v = version, let u = URL(string: "\(base)/\(v)/input/key") else { throw TVError.notReachable }
         var r = URLRequest(url: u)
         r.httpMethod = "POST"
+        r.setValue("application/json", forHTTPHeaderField: "Content-Type")
         r.httpBody = Data(#"{"key":"\#(name)"}"#.utf8)
-        do { _ = try await LocalTrust.session.data(for: r) } catch { throw TVError.notReachable }
+        let (_, status) = try await LocalHTTP.data(for: r)
+        if status == 401 || status == 403 { throw TVError.unsupportedModel }
+        if status == 404 { throw TVError.unsupportedKey }
+        if status >= 400 { throw TVError.protocolError("\(status)") }
     }
 
     func type(_ text: String) async throws { throw TVError.unsupportedKey }
+
+    func volume() async throws -> TVVolume? {
+        if version == nil { try await connect() }
+        guard let v = version, let u = URL(string: "\(base)/\(v)/audio/volume") else { return nil }
+        let (data, status) = try await LocalHTTP.data(for: URLRequest(url: u))
+        guard status == 200, let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let level = o["current"] as? Int else { return nil }
+        return TVVolume(level: level, max: o["max"] as? Int ?? 60)
+    }
+
     func disconnect() {}
 }
 
@@ -378,10 +606,18 @@ final class DemoClient: TVClient {
     let device: TVDevice
     private(set) var log: [TVKey] = []
     private(set) var typed = ""
+    private var level = 18
     init(device: TVDevice) { self.device = device }
     func connect() async throws {}
-    func send(_ key: TVKey) async throws { log.append(key) }
+    func send(_ key: TVKey) async throws {
+        log.append(key)
+        if key == .volumeUp { level = min(100, level + 1) }
+        if key == .volumeDown { level = max(0, level - 1) }
+    }
     func type(_ text: String) async throws { typed += text }
+    func apps() async throws -> [TVApp] { ATVMessage.commonApps.map { TVApp(id: $0.link, name: $0.name) } }
+    func launch(_ id: String) async throws {}
+    func volume() async throws -> TVVolume? { TVVolume(level: level, max: 100) }
     func disconnect() {}
 
     static let device = TVDevice(name: "Demo", brand: .demo, host: "127.0.0.1", model: "Beispiel-Fernseher", year: 2026)

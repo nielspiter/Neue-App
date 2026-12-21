@@ -30,11 +30,14 @@ struct RootView: View {
             ShotArgs.apply(store: store, nav: nav)
             if store.devices.isEmpty { nav.tab = .devices }
         }
+        .onChange(of: store.current?.brand) { _, brand in
+            if !AppNav.tabs(for: brand).contains(nav.tab) { nav.tab = .pult }
+        }
     }
 
     private var bar: some View {
         HStack(spacing: 0) {
-            ForEach(AppNav.Tab.allCases) { tab in
+            ForEach(AppNav.tabs(for: store.current?.brand)) { tab in
                 let on = nav.tab == tab
                 Button {
                     nav.tab = tab
@@ -74,6 +77,7 @@ enum ShotArgs {
         guard d.object(forKey: "shotStage") != nil else { return }
         if d.bool(forKey: "seedDemo"), !store.devices.contains(where: { $0.brand == .demo }) {
             store.add(TVDevice(name: T("devices.demo.name"), brand: .demo, host: "demo", model: "OLED55", year: 2023))
+            d.set("1|ARD,2|ZDF,", forKey: Prefs.favouritesKey)
         }
         if let raw = d.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
         switch d.string(forKey: "shotSheet") {

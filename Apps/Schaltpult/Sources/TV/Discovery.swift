@@ -76,7 +76,12 @@ enum TVFinder {
     static func identify(host: String, prefer: TVBrand? = nil) async -> FoundTV? {
         let order = prefer.map { p in [p] + probes.filter { $0 != p } } ?? probes
         for brand in order where await isOpen(host: host, port: brand.probePort) {
-            if let tv = await confirm(host: host, brand: brand) { return tv }
+            guard let tv = await confirm(host: host, brand: brand) else { continue }
+            // Philips mit Google TV: über Google steuern (die eigene Philips-Schnittstelle verlangt dort eine andere Kopplung).
+            if tv.brand == .philips, await isOpen(host: host, port: TVBrand.androidTV.probePort) {
+                return FoundTV(host: host, brand: .androidTV, name: tv.name, model: tv.model)
+            }
+            return tv
         }
         return nil
     }
@@ -105,30 +110,40 @@ enum TVFinder {
         }
     }
 
-    /// Bestätigt Marke und liest Namen/Modell, wo die Marke das ohne Kopplung verrät.
-    static func confirm(host: String, brand: TVBrand) async -> FoundTV? {
+    /// Bestätigt Marke und liest Namen/Modell, wo die Marke das ohne Kopplung verrät. Ein offener Port allein genügt nicht:
+    /// Router, Drucker und Netzspeicher dürfen nie als Fernseher erscheinen. `base` nur für Tests.
+    static func confirm(host: String, brand: TVBrand, base: String? = nil) async -> FoundTV? {
         switch brand {
         case .roku:
-            guard let u = URL(string: "http://\(host):8060/query/device-info"),
-                  case let (d, _)? = try? await LocalTrust.session.data(from: u), let s = String(data: d, encoding: .utf8) else { return nil }
+            guard let u = URL(string: "\(base ?? "http://\(host):8060")/query/device-info"),
+                  case let (d, _)? = try? await LocalTrust.session.data(from: u), let s = String(data: d, encoding: .utf8),
+                  s.contains("<device-info") else { return nil }
             return FoundTV(host: host, brand: .roku, name: XMLTag.value("user-device-name", in: s) ?? XMLTag.value("friendly-device-name", in: s) ?? "Roku",
                            model: XMLTag.value("model-name", in: s) ?? "")
         case .samsung:
-            guard let u = URL(string: "http://\(host):8001/api/v2/"),
+            guard let u = URL(string: "\(base ?? "http://\(host):8001")/api/v2/"),
                   case let (d, _)? = try? await LocalTrust.session.data(from: u),
                   let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
                   let dev = o["device"] as? [String: Any] else { return nil }
             return FoundTV(host: host, brand: .samsung, name: (dev["name"] as? String) ?? "Samsung", model: (dev["modelName"] as? String) ?? "")
         case .lg:
+            // „hello“ beantwortet webOS auch ohne Kopplung.
+            guard let u = URL(string: base ?? "wss://\(host):3001") else { return nil }
+            let ws = TVSocket(url: u)
+            await ws.start()
+            defer { ws.close() }
+            do { try await ws.send(#"{"type":"hello","id":"hello_0"}"#) } catch { return nil }
+            guard let m = try? await ws.wait(seconds: 3, { $0.object["id"] as? String == "hello_0" }),
+                  m.object["type"] as? String == "hello" else { return nil }
             return FoundTV(host: host, brand: .lg, name: "LG webOS", model: "")
         case .philips:
-            guard let u = URL(string: "http://\(host):1925/6/system"), case let (d, _)? = try? await LocalTrust.session.data(from: u) else { return nil }
-            let o = (try? JSONSerialization.jsonObject(with: d) as? [String: Any]) ?? [:]
+            guard let o = try? await PhilipsClient.system(base: base ?? "http://\(host):1925").info else { return nil }
             return FoundTV(host: host, brand: .philips, name: (o["name"] as? String) ?? "Philips", model: (o["model"] as? String) ?? "")
         case .sony:
-            guard let u = URL(string: "http://\(host)/sony/system"), case let (_, r)? = try? await LocalTrust.session.data(from: u),
-                  ((r as? HTTPURLResponse)?.statusCode ?? 0) > 0 else { return nil }
-            return FoundTV(host: host, brand: .sony, name: "Sony Bravia", model: "")
+            guard let result = try? await SonyClient.call(base: base ?? "http://\(host)", service: "system", method: "getInterfaceInformation", psk: nil),
+                  let info = result.first as? [String: Any],
+                  (info["productName"] as? String ?? "").uppercased().contains("BRAVIA") else { return nil }
+            return FoundTV(host: host, brand: .sony, name: "Sony Bravia", model: info["modelName"] as? String ?? "")
         case .androidTV:
             // Port 6466 offen = Google TV / Android TV (Sony wird vorher über /sony/system erkannt).
             return FoundTV(host: host, brand: .androidTV, name: "Google TV", model: "")
