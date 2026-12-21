@@ -75,3 +75,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 21.12. ~14:30 Wien: Apple-Prüfung (Lauf 50811252252): App-Eintrag fehlt weiter; keine neue Anweisung.
 - 21.12. ~17:30 Wien: Apple-Prüfung (Lauf 50846316751): App-Eintrag fehlt weiter; keine neue Anweisung.
 - 21.12. ~20:30 Wien: Apple-Prüfung (Lauf 50880732566): App-Eintrag fehlt weiter; keine neue Anweisung.
+- 21.12. ~23:30 Wien: Apple-Prüfung (Lauf 50914651604): App-Eintrag fehlt weiter; keine neue Anweisung.
