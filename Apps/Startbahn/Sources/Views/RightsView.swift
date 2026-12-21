@@ -10,9 +10,9 @@ struct RightsView: View {
     @Query(sort: \Flight.scheduledDeparture, order: .reverse) private var flights: [Flight]
     @State private var path: [UUID] = []
 
-    /// Vergangene oder gestörte Flüge, die geprüft werden können.
+    /// Vergangene oder gestörte eigene Flüge, die geprüft werden können. Beispiele bleiben draußen: Hier geht es um echtes Geld.
     private var candidates: [Flight] {
-        flights.filter { !$0.isUpcoming() || $0.status == .cancelled || $0.arrivalDelayMinutes >= 15 }
+        flights.filter { !$0.isSample }.filter { !$0.isUpcoming() || $0.status == .cancelled || $0.arrivalDelayMinutes >= 15 }
     }
     private var open: [Flight] { candidates.filter { $0.rights.amount > 0 && $0.claimedAt == nil } }
 
@@ -78,6 +78,8 @@ struct RightsView: View {
                 OutlineTag(text: T("rights.claimed", claimed.formatted(.dateTime.day().month(.twoDigits).locale(AppLang.locale))))
             } else if r.amount > 0 {
                 OutlineTag(text: T("rights.notClaimed"), color: Palette.signal)
+            } else if r.verdict == .needsAirline {
+                OutlineTag(text: T("rights.airlineAsk"), color: Palette.signal)
             } else {
                 Text(T("rights.noClaim")).font(Typo.mono(11, .caption)).foregroundStyle(Palette.muted)
             }
@@ -114,13 +116,31 @@ struct RightsDetailView: View {
                 .padding(.top, 4)
                 PageTitle(text: T(headlineKey(r.verdict)), size: 28)
                 HStack(alignment: .bottom, spacing: 12) {
-                    Text(Double(r.amount).money()).font(Typo.light(64)).foregroundStyle(r.amount > 0 ? Palette.signal : Palette.ink)
-                        .lineLimit(1).minimumScaleFactor(0.5)
+                    if r.verdict != .needsAirline {
+                        Text(Double(r.amount).money()).font(Typo.light(64)).foregroundStyle(r.amount > 0 ? Palette.signal : Palette.ink)
+                            .lineLimit(1).minimumScaleFactor(0.5)
+                    }
                     Stamp(text: "EU 261").padding(.bottom, 10)
                 }
                 if r.amount > 0 {
                     Text(T("rights.perPerson") + (r.reduced ? " · " + T("rights.reduced", Double(r.tier).money()) : ""))
                         .font(Typo.text(13)).foregroundStyle(Palette.muted)
+                }
+                // Kennt die App das Kürzel nicht, entscheidet der Sitz der Airline: fragen statt „kein Anspruch“.
+                if r.verdict == .needsAirline || (flight.airlineInEU != nil && flight.airline == nil) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(T("rights.airlineQuestion", flight.airlineCode)).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
+                        Picker(T("rights.airlineQuestion", flight.airlineCode), selection: $flight.airlineInEU) {
+                            Text(T("answer.open")).tag(Bool?.none)
+                            Text(T("answer.yes")).tag(Bool?.some(true))
+                            Text(T("answer.no")).tag(Bool?.some(false))
+                        }
+                        .pickerStyle(.segmented)
+                        .accessibilityIdentifier("airlineSeat")
+                    }
+                    .padding(12)
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .padding(.top, 10)
                 }
                 // Verbesserung Astra Runde 2: offene Ursache direkt unter dem Betrag, nicht erst in der Liste.
                 if case .depends = r.verdict {
@@ -179,6 +199,7 @@ struct RightsDetailView: View {
         case .likely: return "rights.head.likely"
         case .depends: return "rights.head.depends"
         case .none: return "rights.head.none"
+        case .needsAirline: return "rights.head.airline"
         case .unknown: return "rights.head.unknown"
         }
     }

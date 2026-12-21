@@ -142,7 +142,7 @@ struct BoardingPassCard<Main: View, Stub: View>: View {
     }
 }
 
-/// Bordkarte eines Flugs (Start, Hinzufügen): Kürzel groß, Zeiten in Ortszeit, rechts Sitz/Terminal oder Tag.
+/// Bordkarte eines Flugs (Start): Kürzel groß, Dauer und Ankunft in Ortszeit, rechts Sitz/Terminal oder Tag.
 struct FlightPass: View {
     let number: String
     let from: String
@@ -165,8 +165,7 @@ struct FlightPass: View {
                     Text(to).font(Typo.light(36)).lineLimit(1).minimumScaleFactor(0.5).layoutPriority(1)
                 }
                 HStack {
-                    Text(dep.clock(in: Airports.find(from)?.timeZone)).font(Typo.text(15).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
-                    Spacer()
+                    // Die Abflugzeit steht schon groß darüber (Design-Abnahme D1), hier nur Dauer und Ankunft.
                     Text(Int(arr.timeIntervalSince(dep) / 60).hoursMinutes).font(Typo.text(12)).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.5)
                     Spacer()
                     Text(arr.clock(in: Airports.find(to)?.timeZone)).font(Typo.text(15).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
@@ -187,46 +186,52 @@ struct FlightPass: View {
     }
 }
 
-/// Umstieg als Zeitachse (SOLL.md V2, Verbesserung Astra Runde 2): Ankunft → am Gate (Weg angenommen) → Gateschluss (angenommen),
-/// darüber der Puffer bis zum Gateschluss. Die Achse ist maßstäblich; Annahmen stehen darunter.
+/// Umstieg als Hauptfigur (Design-Abnahme D1): maßstäbliche Linie, 6 pt hoch, der Puffer als grüner Abschnitt mit „45 min Luft“ darüber.
+/// Was angenommen ist (Weg, Gateschluss), steht erst nach Antippen da.
 struct ConnectionStrip: View {
     let connection: Plan.Connection
     var arrival: Date
     var departure: Date
     var timeZone: TimeZone?
+    @State private var showAssumptions = false
 
     var body: some View {
         let atGate = arrival.addingTimeInterval(TimeInterval(connection.walkMinutes * 60))
         let gateClose = departure.addingTimeInterval(TimeInterval(-Plan.gateCloseMinutes * 60))
+        let good = connection.buffer != .missed
         let tone: Color = connection.buffer == .good ? Palette.good : Palette.signal
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T(bufferKey) + " · " + T("conn.spare", max(connection.spareMinutes, 0).hoursMinutes))
-                .font(Typo.text(15, .semibold, .headline)).foregroundStyle(tone)
+        VStack(alignment: .leading, spacing: 6) {
             GeometryReader { geo in
                 let total = max(1, departure.timeIntervalSince(arrival))
-                let x: (Date) -> CGFloat = { d in geo.size.width * CGFloat(min(1, max(0, d.timeIntervalSince(arrival) / total))) }
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Palette.hair).frame(height: 2)
-                    Capsule().fill(tone).frame(width: max(0, x(gateClose) - x(atGate)), height: 4).offset(x: x(atGate))
-                    ForEach([arrival, atGate, gateClose], id: \.self) { d in
-                        Circle().fill(Palette.card).frame(width: 9, height: 9)
-                            .overlay(Circle().stroke(Palette.ink, lineWidth: 1.5)).offset(x: x(d) - 4.5)
-                    }
+                let from = geo.size.width * CGFloat(min(1, max(0, atGate.timeIntervalSince(arrival) / total)))
+                let to = geo.size.width * CGFloat(min(1, max(0, gateClose.timeIntervalSince(arrival) / total)))
+                ZStack(alignment: .topLeading) {
+                    Text(good ? T("conn.air", connection.spareMinutes.hoursMinutes) : T("conn.missed"))
+                        .font(Typo.text(17, .semibold, .headline)).foregroundStyle(tone).lineLimit(1).minimumScaleFactor(0.7)
+                        .frame(width: geo.size.width)
+                        // Mittig über dem Abschnitt, aber nie über den Rand hinaus.
+                        .offset(x: good ? min(max((from + to) / 2 - geo.size.width / 2, -geo.size.width / 4), geo.size.width / 4) : 0)
+                    Capsule().fill(Palette.hair).frame(height: 6).offset(y: 28)
+                    if good { Capsule().fill(tone).frame(width: max(6, to - from), height: 6).offset(x: from, y: 28) }
                 }
-                .frame(height: 12)
             }
-            .frame(height: 12)
+            .frame(height: 36)
             HStack(alignment: .top) {
                 moment(arrival, T("conn.arrive"), .leading)
                 Spacer()
-                moment(atGate, T("conn.atGate"), .center)
-                Spacer()
-                moment(gateClose, T("conn.gateClose"), .trailing)
+                moment(departure, T("detail.departure"), .trailing)
             }
-            Text(T("conn.assume", connection.walkMinutes, Plan.gateCloseMinutes))
-                .font(Typo.text(11.5, .regular, .caption)).foregroundStyle(Palette.muted)
+            if showAssumptions {
+                Text(T("conn.assume", connection.walkMinutes, Plan.gateCloseMinutes))
+                    .font(Typo.text(13)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .contentShape(Rectangle())
+        .onTapGesture { withAnimation(.snappy) { showAssumptions.toggle() } }
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint(T("conn.assume", connection.walkMinutes, Plan.gateCloseMinutes))
     }
 
     private func moment(_ d: Date, _ label: String, _ align: HorizontalAlignment) -> some View {
@@ -236,12 +241,51 @@ struct ConnectionStrip: View {
         }
     }
 
-    var bufferKey: String {
-        switch connection.buffer {
-        case .good: return "conn.good"
-        case .tight: return "conn.tight"
-        case .missed: return "conn.missed"
+}
+
+/// Markenzeichen „Flug auf der Startbahn“ (Design-Abnahme D2): Mittelstriche einer Bahn über die volle Breite, darauf das Flugzeug
+/// von oben. Auf dem Start rückt es mit der Restzeit vor, im Flug und im Logbuch zeigt dieselbe Bahn die Strecke.
+struct RunwayLine: View {
+    /// 0 = Bahnanfang, 1 = Bahnende.
+    let progress: Double
+
+    private static let dash = dynamicDash
+    private static var dynamicDash: Color { Palette.dynamic(0xAEBBC8, 0x4A586A) }
+
+    /// Fortschritt bis zum Abflug: Das Flugzeug rollt in den letzten 24 Stunden los.
+    static func untilDeparture(_ departure: Date, now: Date) -> Double {
+        min(1, max(0, 1 - departure.timeIntervalSince(now) / 86_400))
+    }
+
+    /// Fortschritt auf der Strecke nach den eingetragenen Zeiten.
+    static func enRoute(departure: Date, arrival: Date, now: Date) -> Double {
+        guard arrival > departure else { return now < departure ? 0 : 1 }
+        return min(1, max(0, now.timeIntervalSince(departure) / arrival.timeIntervalSince(departure)))
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let plane: CGFloat = 28
+            let x = CGFloat(min(1, max(0, progress))) * max(0, geo.size.width - plane)
+            ZStack(alignment: .leading) {
+                Canvas { ctx, size in
+                    var left: CGFloat = 0
+                    while left + 14 <= size.width {
+                        // Unter dem Flugzeug bleibt die Bahn frei.
+                        if left + 14 < x - 4 || left > x + plane + 4 {
+                            ctx.fill(Path(CGRect(x: left, y: size.height / 2 - 1.5, width: 14, height: 3)), with: .color(Self.dash))
+                        }
+                        left += 24
+                    }
+                }
+                Image(systemName: "airplane").resizable().scaledToFit()
+                    .foregroundStyle(Palette.ink)
+                    .frame(width: plane, height: plane)
+                    .offset(x: x)
+            }
         }
+        .frame(height: 30)
+        .accessibilityHidden(true)
     }
 }
 
@@ -252,6 +296,20 @@ struct SampleTag: View {
             .font(Typo.text(11, .regular, .caption2))
             .foregroundStyle(Palette.muted)
             .accessibilityLabel(T("sample.a11y"))
+    }
+}
+
+/// Woher die Zeiten eines Flugs kommen: „Beispiel“ oder „von Hand“. Ohne Flugdaten-Quelle steht hier nie „planmäßig“.
+struct SourceTag: View {
+    let source: FlightSource
+    var body: some View {
+        switch source {
+        case .sample: SampleTag()
+        case .user:
+            Text(T("source.hand")).font(Typo.text(13, .regular, .caption)).foregroundStyle(Palette.muted)
+                .accessibilityLabel(T("detail.source.user"))
+        case .provider: EmptyView()
+        }
     }
 }
 
@@ -316,7 +374,7 @@ struct BlockButtonStyle: ButtonStyle {
         configuration.label
             // Blindprüfung 3: schlanker Hauptknopf; Zweitaktionen als Textverweis ohne Rahmen.
             .font(Typo.text(16, outlined ? .regular : .semibold, .headline))
-            .frame(maxWidth: .infinity, minHeight: outlined ? 44 : 50)
+            .frame(maxWidth: .infinity, minHeight: outlined ? 44 : 56)
             .foregroundStyle(outlined ? Palette.accent : Palette.onAccent)
             .background(outlined ? Color.clear : Palette.accent, in: Capsule())
             .opacity(configuration.isPressed ? 0.75 : 1)

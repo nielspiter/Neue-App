@@ -6,13 +6,14 @@ import PhotoCore
 /// „Einmal um die Erde“-Band, Flughäfen/Länder/Airlines, Liste der letzten Flüge, Export als Tabelle (Plus).
 struct LogbookView: View {
     @Environment(CoreServices.self) private var core
+    @Environment(AppNav.self) private var nav
     @Query(sort: \Flight.scheduledDeparture, order: .reverse) private var flights: [Flight]
     @State private var year = Calendar.current.component(.year, from: .now)
     @State private var allYears = false
 
     private var stats: LogbookStats { LogbookStats.make(flights, year: allYears ? nil : year) }
     private var flown: [Flight] {
-        flights.filter { $0.arrival <= .now && $0.status != .cancelled }
+        flights.filter { !$0.isSample && $0.arrival <= .now && $0.status != .cancelled }
             .filter { allYears || Calendar.current.component(.year, from: $0.scheduledDeparture) == year }
     }
 
@@ -49,9 +50,13 @@ struct LogbookView: View {
                             Text("\(f.origin)–\(f.destination)").font(Typo.mono(15)).foregroundStyle(Palette.ink)
                             Text(f.displayNumber).font(Typo.text(12)).foregroundStyle(Palette.muted)
                             Spacer()
+                            if f.rights.amount > 0, f.claimedAt == nil {
+                                Button(T("flights.check", f.rights.amount)) { nav.rightsFlight = f.uuid; nav.tab = .rights }
+                                    .font(Typo.text(13, .semibold)).foregroundStyle(Palette.accent)
+                            }
                             Text(f.distanceKm.map(\.whole) ?? "–").font(Typo.mono(14)).foregroundStyle(Palette.ink)
                         }
-                        .accessibilityElement(children: .combine)
+                        .accessibilityElement(children: .contain)
                     }
                     exportButton.padding(.top, 16)
                 }
@@ -63,12 +68,12 @@ struct LogbookView: View {
     }
 
     private var years: [Int] {
-        let ys = Set(flights.map { Calendar.current.component(.year, from: $0.scheduledDeparture) })
+        let ys = Set(flights.filter { !$0.isSample }.map { Calendar.current.component(.year, from: $0.scheduledDeparture) })
         return ys.sorted(by: >)
     }
 
     /// Große leichte Kilometerzahl frei auf dem Grund, darunter Flüge und Stunden als Satz, dann „Einmal um die Erde“
-    /// als feine Linie mit einem Strich je Flug (Blindprüfung 15.12.: kein Zahlenkasten).
+    /// als Startbahn mit Flugzeug (Design-Abnahme D2).
     private var counters: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -88,32 +93,10 @@ struct LogbookView: View {
                            : T("log.earthLeft", (LogbookStats.earthCircumferenceKm - stats.km).whole))
             }
             .padding(.top, 22)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Palette.hair).frame(height: 3)
-                    Capsule().fill(Palette.accent).frame(width: max(4, geo.size.width * share), height: 3)
-                    ForEach(Array(flightMarks.enumerated()), id: \.offset) { _, x in
-                        Rectangle().fill(Palette.ink).frame(width: 1.5, height: 11)
-                            .offset(x: min(geo.size.width - 1, geo.size.width * x))
-                    }
-                }
-                .frame(maxHeight: .infinity)
-            }
-            .frame(height: 12)
-            .padding(.top, 6)
+            RunwayLine(progress: share).padding(.top, 6)
         }
         .padding(.bottom, 6)
         .accessibilityElement(children: .combine)
-    }
-
-    /// Lage jedes Flugs auf der Erdumrundung (aufsummierte Kilometer, Anteil 0…1).
-    private var flightMarks: [Double] {
-        var sum = 0.0
-        return flown.reversed().compactMap { f in
-            guard let km = f.distanceKm else { return nil }
-            sum += km
-            return min(1, sum / LogbookStats.earthCircumferenceKm)
-        }
     }
 
     private func fact(_ label: String, _ n: Int, strong: Bool = false) -> some View {

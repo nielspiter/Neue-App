@@ -1,6 +1,7 @@
 import Foundation
 
-/// Flughafen aus der eingebauten Tabelle (nur auf dem Gerät; Quelle: öffentliche Koordinaten, gerundet auf 4 Stellen).
+/// Flughafen aus der eingebauten Tabelle (nur auf dem Gerät). Die häufigsten stehen hier im Code, alle übrigen mit IATA-Kürzel in
+/// `Resources/airports.tsv` (Quelle: Datensatz „airportsdata“ 2026-12-07, MIT-Lizenz, Koordinaten auf 4 Stellen gerundet).
 struct Airport: Hashable, Identifiable, Sendable {
     let iata: String
     let city: String
@@ -8,6 +9,8 @@ struct Airport: Hashable, Identifiable, Sendable {
     let lat: Double
     let lon: Double
     let timeZoneID: String
+    /// Name des Flughafens, wenn er sich von der Stadt unterscheidet.
+    var name: String = ""
 
     var id: String { iata }
     var timeZone: TimeZone { TimeZone(identifier: timeZoneID) ?? .gmt }
@@ -16,13 +19,15 @@ struct Airport: Hashable, Identifiable, Sendable {
 }
 
 enum Airports {
-    /// EU-Staaten + EWR + Schweiz (Geltungsbereich der Verordnung 261/2004).
+    /// EU-Staaten + EWR + Schweiz (Geltungsbereich der Verordnung 261/2004), dazu die Gebiete in äußerster Randlage Frankreichs
+    /// und Åland mit eigenem Länderkürzel.
     static let eu261Countries: Set<String> = [
         "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU",
-        "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "NO", "LI", "CH"
+        "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "NO", "LI", "CH",
+        "GP", "MQ", "GF", "RE", "YT", "MF", "AX"
     ]
 
-    static let all: [Airport] = [
+    static let common: [Airport] = [
         Airport(iata: "VIE", city: "Wien", country: "AT", lat: 48.1103, lon: 16.5697, timeZoneID: "Europe/Vienna"),
         Airport(iata: "SZG", city: "Salzburg", country: "AT", lat: 47.7933, lon: 13.0043, timeZoneID: "Europe/Vienna"),
         Airport(iata: "INN", city: "Innsbruck", country: "AT", lat: 47.2602, lon: 11.3440, timeZoneID: "Europe/Vienna"),
@@ -86,7 +91,36 @@ enum Airports {
         Airport(iata: "CPT", city: "Kapstadt", country: "ZA", lat: -33.9715, lon: 18.6021, timeZoneID: "Africa/Johannesburg")
     ]
 
-    private static let byCode: [String: Airport] = Dictionary(uniqueKeysWithValues: all.map { ($0.iata, $0) })
+    static let all: [Airport] = common + loadTable()
+
+    private static let byCode: [String: Airport] = Dictionary(all.map { ($0.iata, $0) }, uniquingKeysWith: { a, _ in a })
+
+    private static func loadTable(bundle: Bundle = .main) -> [Airport] {
+        guard let url = bundle.url(forResource: "airports", withExtension: "tsv"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        return text.split(separator: "\n").compactMap { line in
+            let p = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+            guard p.count == 7, let lat = Double(p[4]), let lon = Double(p[5]) else { return nil }
+            return Airport(iata: p[0], city: p[1], country: p[3], lat: lat, lon: lon, timeZoneID: p[6], name: p[2])
+        }
+    }
+
+    /// Treffer zu Kürzel, Stadt oder Name; genaues Kürzel zuerst, dann die häufigen. Ohne Eingabe die häufigen nach Stadt.
+    static func search(_ query: String, limit: Int = 40) -> [Airport] {
+        let q = fold(query.trimmingCharacters(in: .whitespaces))
+        guard !q.isEmpty else { return common.sorted { $0.city < $1.city } }
+        var ranked: [(Int, Airport)] = []
+        for a in all {
+            let city = fold(a.city)
+            if a.iata.lowercased() == q { ranked.append((0, a)) }
+            else if city.hasPrefix(q) { ranked.append((1, a)) }
+            else if q.count >= 3, city.contains(q) || fold(a.name).contains(q) { ranked.append((2, a)) }
+        }
+        // `common` steht vorn in `all`; die Sortierung nach Rang ist über den Index stabil.
+        return ranked.enumerated().sorted { ($0.element.0, $0.offset) < ($1.element.0, $1.offset) }.prefix(limit).map(\.element.1)
+    }
+
+    private static func fold(_ s: String) -> String { s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased() }
 
     static func find(_ iata: String) -> Airport? { byCode[iata.uppercased()] }
 
@@ -137,6 +171,54 @@ enum Airlines {
         Airline(code: "A3", name: "Aegean", euCarrier: true),
         Airline(code: "SN", name: "Brussels Airlines", euCarrier: true),
         Airline(code: "EI", name: "Aer Lingus", euCarrier: true),
+        Airline(code: "EN", name: "Air Dolomiti", euCarrier: true),
+        Airline(code: "CL", name: "Lufthansa CityLine", euCarrier: true),
+        Airline(code: "VL", name: "Lufthansa City Airlines", euCarrier: true),
+        Airline(code: "WK", name: "Edelweiss", euCarrier: true),
+        Airline(code: "2L", name: "Helvetic", euCarrier: true),
+        Airline(code: "LG", name: "Luxair", euCarrier: true),
+        Airline(code: "HV", name: "Transavia", euCarrier: true),
+        Airline(code: "UX", name: "Air Europa", euCarrier: true),
+        Airline(code: "NT", name: "Binter", euCarrier: true),
+        Airline(code: "I2", name: "Iberia Express", euCarrier: true),
+        Airline(code: "V7", name: "Volotea", euCarrier: true),
+        Airline(code: "DY", name: "Norwegian", euCarrier: true),
+        Airline(code: "D8", name: "Norwegian Sweden", euCarrier: true),
+        Airline(code: "FI", name: "Icelandair", euCarrier: true),
+        Airline(code: "OG", name: "Play", euCarrier: true),
+        Airline(code: "BT", name: "airBaltic", euCarrier: true),
+        Airline(code: "OU", name: "Croatia Airlines", euCarrier: true),
+        Airline(code: "FB", name: "Bulgaria Air", euCarrier: true),
+        Airline(code: "RO", name: "TAROM", euCarrier: true),
+        Airline(code: "QS", name: "Smartwings", euCarrier: true),
+        Airline(code: "OK", name: "Czech Airlines", euCarrier: true),
+        Airline(code: "EC", name: "easyJet Europe", euCarrier: true),
+        Airline(code: "OE", name: "Laudamotion", euCarrier: true),
+        Airline(code: "LW", name: "Lauda Europe", euCarrier: true),
+        Airline(code: "KM", name: "KM Malta Airlines", euCarrier: true),
+        Airline(code: "GQ", name: "Sky Express", euCarrier: true),
+        Airline(code: "OA", name: "Olympic Air", euCarrier: true),
+        Airline(code: "TB", name: "TUI fly Belgium", euCarrier: true),
+        Airline(code: "OR", name: "TUI fly Netherlands", euCarrier: true),
+        Airline(code: "SS", name: "Corsair", euCarrier: true),
+        Airline(code: "TX", name: "Air Caraïbes", euCarrier: true),
+        Airline(code: "BF", name: "French bee", euCarrier: true),
+        Airline(code: "A5", name: "HOP!", euCarrier: true),
+        Airline(code: "XK", name: "Air Corsica", euCarrier: true),
+        Airline(code: "S4", name: "Azores Airlines", euCarrier: true),
+        Airline(code: "SP", name: "SATA Air Açores", euCarrier: true),
+        Airline(code: "DX", name: "DAT", euCarrier: true),
+        Airline(code: "RC", name: "Atlantic Airways", euCarrier: true),
+        Airline(code: "E4", name: "Enter Air", euCarrier: true),
+        Airline(code: "LV", name: "Level", euCarrier: true),
+        Airline(code: "CY", name: "Cyprus Airways", euCarrier: true),
+        Airline(code: "H7", name: "HiSky Europe", euCarrier: true),
+        Airline(code: "A2", name: "Animawings", euCarrier: true),
+        Airline(code: "YW", name: "Air Nostrum", euCarrier: true),
+        Airline(code: "W4", name: "Wizz Air Malta", euCarrier: true),
+        Airline(code: "TO", name: "Transavia France", euCarrier: true),
+        Airline(code: "NO", name: "Neos", euCarrier: true),
+        Airline(code: "WF", name: "Widerøe", euCarrier: true),
         Airline(code: "BA", name: "British Airways", euCarrier: false),
         Airline(code: "TK", name: "Turkish Airlines", euCarrier: false),
         Airline(code: "EK", name: "Emirates", euCarrier: false),
@@ -144,7 +226,92 @@ enum Airlines {
         Airline(code: "UA", name: "United", euCarrier: false),
         Airline(code: "DL", name: "Delta", euCarrier: false),
         Airline(code: "AA", name: "American", euCarrier: false),
-        Airline(code: "PC", name: "Pegasus", euCarrier: false)
+        Airline(code: "PC", name: "Pegasus", euCarrier: false),
+        Airline(code: "XQ", name: "SunExpress", euCarrier: false),
+        Airline(code: "VF", name: "AJet", euCarrier: false),
+        Airline(code: "XC", name: "Corendon", euCarrier: false),
+        Airline(code: "LS", name: "Jet2", euCarrier: false),
+        Airline(code: "BY", name: "TUI Airways", euCarrier: false),
+        Airline(code: "VS", name: "Virgin Atlantic", euCarrier: false),
+        Airline(code: "LM", name: "Loganair", euCarrier: false),
+        Airline(code: "EY", name: "Etihad", euCarrier: false),
+        Airline(code: "SV", name: "Saudia", euCarrier: false),
+        Airline(code: "GF", name: "Gulf Air", euCarrier: false),
+        Airline(code: "WY", name: "Oman Air", euCarrier: false),
+        Airline(code: "KU", name: "Kuwait Airways", euCarrier: false),
+        Airline(code: "RJ", name: "Royal Jordanian", euCarrier: false),
+        Airline(code: "ME", name: "Middle East Airlines", euCarrier: false),
+        Airline(code: "LY", name: "El Al", euCarrier: false),
+        Airline(code: "MS", name: "EgyptAir", euCarrier: false),
+        Airline(code: "AT", name: "Royal Air Maroc", euCarrier: false),
+        Airline(code: "TU", name: "Tunisair", euCarrier: false),
+        Airline(code: "AH", name: "Air Algérie", euCarrier: false),
+        Airline(code: "ET", name: "Ethiopian", euCarrier: false),
+        Airline(code: "KQ", name: "Kenya Airways", euCarrier: false),
+        Airline(code: "SA", name: "South African Airways", euCarrier: false),
+        Airline(code: "AC", name: "Air Canada", euCarrier: false),
+        Airline(code: "WS", name: "WestJet", euCarrier: false),
+        Airline(code: "TS", name: "Air Transat", euCarrier: false),
+        Airline(code: "B6", name: "JetBlue", euCarrier: false),
+        Airline(code: "AS", name: "Alaska", euCarrier: false),
+        Airline(code: "WN", name: "Southwest", euCarrier: false),
+        Airline(code: "F9", name: "Frontier", euCarrier: false),
+        Airline(code: "NK", name: "Spirit", euCarrier: false),
+        Airline(code: "HA", name: "Hawaiian", euCarrier: false),
+        Airline(code: "AM", name: "Aeroméxico", euCarrier: false),
+        Airline(code: "CM", name: "Copa", euCarrier: false),
+        Airline(code: "AV", name: "Avianca", euCarrier: false),
+        Airline(code: "LA", name: "LATAM", euCarrier: false),
+        Airline(code: "G3", name: "GOL", euCarrier: false),
+        Airline(code: "AD", name: "Azul", euCarrier: false),
+        Airline(code: "AR", name: "Aerolíneas Argentinas", euCarrier: false),
+        Airline(code: "SQ", name: "Singapore Airlines", euCarrier: false),
+        Airline(code: "TR", name: "Scoot", euCarrier: false),
+        Airline(code: "CX", name: "Cathay Pacific", euCarrier: false),
+        Airline(code: "TG", name: "Thai Airways", euCarrier: false),
+        Airline(code: "MH", name: "Malaysia Airlines", euCarrier: false),
+        Airline(code: "AK", name: "AirAsia", euCarrier: false),
+        Airline(code: "D7", name: "AirAsia X", euCarrier: false),
+        Airline(code: "GA", name: "Garuda", euCarrier: false),
+        Airline(code: "VN", name: "Vietnam Airlines", euCarrier: false),
+        Airline(code: "VJ", name: "VietJet", euCarrier: false),
+        Airline(code: "PR", name: "Philippine Airlines", euCarrier: false),
+        Airline(code: "5J", name: "Cebu Pacific", euCarrier: false),
+        Airline(code: "JL", name: "Japan Airlines", euCarrier: false),
+        Airline(code: "NH", name: "ANA", euCarrier: false),
+        Airline(code: "KE", name: "Korean Air", euCarrier: false),
+        Airline(code: "OZ", name: "Asiana", euCarrier: false),
+        Airline(code: "CA", name: "Air China", euCarrier: false),
+        Airline(code: "MU", name: "China Eastern", euCarrier: false),
+        Airline(code: "CZ", name: "China Southern", euCarrier: false),
+        Airline(code: "HU", name: "Hainan Airlines", euCarrier: false),
+        Airline(code: "BR", name: "EVA Air", euCarrier: false),
+        Airline(code: "CI", name: "China Airlines", euCarrier: false),
+        Airline(code: "AI", name: "Air India", euCarrier: false),
+        Airline(code: "6E", name: "IndiGo", euCarrier: false),
+        Airline(code: "UL", name: "SriLankan", euCarrier: false),
+        Airline(code: "PK", name: "PIA", euCarrier: false),
+        Airline(code: "QF", name: "Qantas", euCarrier: false),
+        Airline(code: "JQ", name: "Jetstar", euCarrier: false),
+        Airline(code: "NZ", name: "Air New Zealand", euCarrier: false),
+        Airline(code: "VA", name: "Virgin Australia", euCarrier: false),
+        Airline(code: "JU", name: "Air Serbia", euCarrier: false),
+        Airline(code: "YM", name: "Air Montenegro", euCarrier: false),
+        Airline(code: "PS", name: "Ukraine International", euCarrier: false),
+        Airline(code: "SU", name: "Aeroflot", euCarrier: false),
+        Airline(code: "HY", name: "Uzbekistan Airways", euCarrier: false),
+        Airline(code: "KC", name: "Air Astana", euCarrier: false),
+        Airline(code: "J2", name: "Azerbaijan Airlines", euCarrier: false),
+        Airline(code: "FZ", name: "flydubai", euCarrier: false),
+        Airline(code: "G9", name: "Air Arabia", euCarrier: false),
+        Airline(code: "3O", name: "Air Arabia Maroc", euCarrier: false),
+        Airline(code: "SM", name: "Air Cairo", euCarrier: false),
+        Airline(code: "MK", name: "Air Mauritius", euCarrier: false),
+        Airline(code: "HM", name: "Air Seychelles", euCarrier: false),
+        Airline(code: "W9", name: "Wizz Air UK", euCarrier: false),
+        Airline(code: "5W", name: "Wizz Air Abu Dhabi", euCarrier: false),
+        Airline(code: "H4", name: "HiSky", euCarrier: false),
+        Airline(code: "RK", name: "Ryanair UK", euCarrier: false)
     ]
 
     private static let byCode: [String: Airline] = Dictionary(uniqueKeysWithValues: all.map { ($0.code, $0) })

@@ -47,22 +47,51 @@ final class AppNav {
     var tab: Tab = .flights
     /// Flug, der im Rechte-Reiter geöffnet werden soll.
     var rightsFlight: UUID?
+    /// Mitteilungen sind in den iPhone-Einstellungen aus, obwohl Erinnerungen gebraucht werden.
+    var remindersDenied = false
+}
+
+/// Mitteilungen des iPhones hinter einer kleinen Schnittstelle, damit Tests Frage und Planung mitzählen können.
+protocol ReminderCenter: Sendable {
+    func promise() async -> Reminders.Promise
+    func ask() async -> Bool
+    func schedule(id: String, at date: Date, title: String, body: String) async
+    func removePending(prefix: String) async
+}
+
+struct SystemReminderCenter: ReminderCenter {
+    func promise() async -> Reminders.Promise { await Reminders.promise() }
+    func ask() async -> Bool { await Reminders.requestPermission() }
+    func schedule(id: String, at date: Date, title: String, body: String) async {
+        await Reminders.scheduleOnce(id: id, at: date, title: title, body: body)
+    }
+    func removePending(prefix: String) async {
+        let ids = await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
+        Reminders.cancel(ids)
+    }
 }
 
 /// Lokale Erinnerungen (SOLL.md P4): Check-in (24 h) und 3 h vor Abflug. Alles bleibt auf dem iPhone.
 enum ReminderPlanner {
     static let prefix = "flug."
 
+    /// Ergebnis der Planung: ob Mitteilungen gerade fehlen, damit die App darauf hinweisen kann.
+    enum Outcome: Equatable { case planned(Int), off, denied }
+
+    /// Alles neu planen. Mit Plus und einem eigenen kommenden Flug fragt die App beim ersten Mal nach der Erlaubnis.
     @MainActor
-    static func refresh(flights: [Flight], hasAccess: Bool) async {
-        let center = UNUserNotificationCenter.current()
-        let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
-        center.removePendingNotificationRequests(withIdentifiers: pending)
-        guard hasAccess, UserDefaults.standard.object(forKey: Prefs.remindersKey) as? Bool ?? true else { return }
-        guard await Reminders.isAuthorized() else { return }
-        for plan in plans(flights: flights) {
-            await Reminders.scheduleOnce(id: plan.id, at: plan.date, title: plan.title, body: plan.body)
+    @discardableResult
+    static func refresh(flights: [Flight], hasAccess: Bool, center: ReminderCenter = SystemReminderCenter(), now: Date = .now) async -> Outcome {
+        let items = plans(flights: flights, now: now)
+        await center.removePending(prefix: prefix)
+        guard hasAccess, !items.isEmpty, UserDefaults.standard.object(forKey: Prefs.remindersKey) as? Bool ?? true else { return .off }
+        switch await center.promise() {
+        case .sure: break
+        case .ifAllowed: guard await center.ask() else { return .denied }
+        case .none: return .denied
         }
+        for plan in items { await center.schedule(id: plan.id, at: plan.date, title: plan.title, body: plan.body) }
+        return .planned(items.count)
     }
 
     struct Item: Equatable {
@@ -72,10 +101,10 @@ enum ReminderPlanner {
         let body: String
     }
 
-    /// Welche Erinnerungen gelten (ohne Seiteneffekte, testbar). Nur kommende, nicht annullierte Flüge; nichts in der Vergangenheit.
+    /// Welche Erinnerungen gelten (ohne Seiteneffekte, testbar). Nur eigene, kommende, nicht annullierte Flüge; nichts in der Vergangenheit.
     static func plans(flights: [Flight], now: Date = .now) -> [Item] {
         var out: [Item] = []
-        for f in flights where f.status != .cancelled && f.departure > now {
+        for f in flights where !f.isSample && f.status != .cancelled && f.departure > now {
             let key = f.uuid.uuidString
             let tz = f.originAirport?.timeZone
             let title = "\(f.displayNumber) · \(f.origin) → \(f.destination)"

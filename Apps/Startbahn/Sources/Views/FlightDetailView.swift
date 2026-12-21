@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Flug im Detail (Entwurf A „Bordkarte mit Klappziffern“, SOLL.md P3): geplant und erwartet nebeneinander als Klappziffern,
-/// Verspätung rot; Gate, Sitz, Terminal, Band, Flugzeug; Zubringer als Tabellenzeile; Herkunft der Angaben.
+/// Verspätung rot; Gate, Sitz, Terminal, Band, Flugzeug; Herkunft der Angaben.
 struct FlightDetailView: View {
     @Bindable var flight: Flight
     @Environment(AppNav.self) private var nav
@@ -21,7 +21,7 @@ struct FlightDetailView: View {
                     FieldLabel(text: flight.displayNumber + " · " + flight.scheduledDeparture.formatted(
                         .dateTime.weekday(.wide).day().month(.twoDigits).locale(AppLang.locale)))
                     Spacer()
-                    if flight.isSample { SampleTag() }
+                    SourceTag(source: flight.source)
                 }
                 .padding(.top, 4)
                 PageTitle(text: T("detail.route", flight.origin, flight.destination), size: 30)
@@ -30,6 +30,9 @@ struct FlightDetailView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     timeBlock(T("detail.departure"), planned: flight.scheduledDeparture, actual: flight.departure,
                               late: flight.departureDelayMinutes, tz: depTZ)
+                    TimelineView(.everyMinute) { tick in
+                        RunwayLine(progress: RunwayLine.enRoute(departure: flight.departure, arrival: flight.arrival, now: tick.date))
+                    }
                     timeBlock(T("detail.arrival"), planned: flight.scheduledArrival, actual: flight.arrival,
                               late: flight.arrivalDelayMinutes, tz: arrTZ)
                     if flight.status == .cancelled {
@@ -40,7 +43,7 @@ struct FlightDetailView: View {
                         infoCell(T("detail.terminal"), flight.terminal)
                         infoCell(T("detail.gate"), flight.gate)
                         infoCell(T("detail.seat"), flight.seat)
-                        infoCell(T("detail.belt"), flight.baggageBelt)
+                        if !flight.baggageBelt.isEmpty { infoCell(T("detail.belt"), flight.baggageBelt) }
                     }
                 }
                 .padding(16)
@@ -49,26 +52,11 @@ struct FlightDetailView: View {
                 .shadow(color: Palette.shadow, radius: 10, y: 4)
 
                 SectionRow(title: T("detail.facts"))
-                fact(T("detail.arrTerminal"), flight.arrivalTerminal.ifEmpty("–"), strong: true)
-                fact(T("detail.aircraft"), [flight.aircraft, flight.registration].filter { !$0.isEmpty }.joined(separator: " · ").ifEmpty("–"))
-                fact(T("detail.distance"), flight.distanceKm.map { $0.whole + " km" } ?? "–")
+                fact(T("detail.distance"), flight.distanceKm.map { $0.whole + " km" } ?? "–", strong: true)
                 fact(T("detail.duration"), flight.durationMinutes.hoursMinutes)
+                if !flight.arrivalTerminal.isEmpty { fact(T("detail.arrTerminal"), flight.arrivalTerminal) }
+                if !flight.aircraft.isEmpty { fact(T("detail.aircraft"), flight.aircraft) }
                 if !flight.bookingCode.isEmpty { fact(T("detail.booking"), flight.bookingCode) }
-
-                SectionRow(title: T("detail.inbound"), trailing: flight.aircraft)
-                TableRow(strong: true) {
-                    if flight.inboundNumber.isEmpty {
-                        Text(T("detail.inbound.unknown")).font(Typo.text(14)).foregroundStyle(Palette.muted)
-                    } else {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("detail.inbound.from", flight.inboundOrigin)).font(Typo.text(15, .bold, .headline))
-                            Text(FlightNumber.display(flight.inboundNumber)).font(Typo.mono(12, .caption)).foregroundStyle(Palette.muted)
-                        }
-                        Spacer()
-                        OutlineTag(text: T(flight.inboundLanded ? "detail.inbound.landed" : "detail.inbound.air"),
-                                   color: flight.inboundLanded ? Palette.good : Palette.ink)
-                    }
-                }
 
                 if flight.rights.amount > 0 {
                     SectionRow(title: T("tab.rights"))
@@ -119,8 +107,6 @@ struct FlightDetailView: View {
                 if late >= 15 {
                     Text(T("detail.planned", planned.clock(in: tz)) + " · +" + late.hoursMinutes)
                         .font(Typo.text(13)).foregroundStyle(Palette.signal)
-                } else {
-                    Text(T("detail.asPlanned")).font(Typo.text(13)).foregroundStyle(Palette.muted)
                 }
             }
         }
@@ -168,13 +154,17 @@ struct FlightEditView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var arrived = Date()
     @State private var knowsArrival = false
+    @State private var draft: FlightDraft?
 
     var body: some View {
         NavigationStack {
             Form {
                 Section(T("edit.mine")) {
+                    Button(T("edit.route")) { draft = FlightDraft(flight: flight) }
+                        .accessibilityIdentifier("editRoute")
                     TextField(T("detail.seat"), text: $flight.seat).textInputAutocapitalization(.characters)
                     TextField(T("detail.booking"), text: $flight.bookingCode).textInputAutocapitalization(.characters)
+                    TextField(T("detail.terminal"), text: $flight.terminal).textInputAutocapitalization(.characters)
                     TextField(T("detail.gate"), text: $flight.gate).textInputAutocapitalization(.characters)
                     TextField(T("edit.notes"), text: $flight.notes, axis: .vertical)
                 }
@@ -185,6 +175,7 @@ struct FlightEditView: View {
                     Toggle(T("edit.knowsArrival"), isOn: $knowsArrival)
                     if knowsArrival {
                         DatePicker(T("edit.arrived"), selection: $arrived)
+                            .environment(\.timeZone, flight.destinationAirport?.timeZone ?? .current)
                     }
                     if flight.disruption == .cancellation {
                         Stepper(T("edit.notice", flight.cancellationNoticeDays ?? 0),
@@ -201,6 +192,9 @@ struct FlightEditView: View {
                 }
             }
             .navigationTitle(flight.displayNumber)
+            .sheet(item: $draft) { d in
+                ManualFlightView(draft: d, step: nil) { $0.apply(to: flight) }
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

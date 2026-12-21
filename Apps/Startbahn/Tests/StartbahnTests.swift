@@ -96,20 +96,6 @@ final class Eu261Tests: XCTestCase {
 }
 
 final class FlightTests: XCTestCase {
-    func testSampleSourceIsStableAndMarked() async throws {
-        let src = SampleFlightSource()
-        let a = try await src.search(number: "lh 400", day: .now)
-        XCTAssertEqual(a.first?.origin, "FRA")
-        XCTAssertEqual(a.first?.destination, "JFK")
-        XCTAssertEqual(a.first?.source, .sample)
-        let x1 = try await src.search(number: "AB1234", day: .now)
-        let x2 = try await src.search(number: "AB1234", day: .now)
-        XCTAssertEqual(x1.first?.origin, x2.first?.origin)
-        XCTAssertNotEqual(x1.first?.origin, x1.first?.destination)
-        let none = try await src.search(number: "x", day: .now)
-        XCTAssertTrue(none.isEmpty)
-    }
-
     func testRightsFromFlight() {
         let dep = Date(timeIntervalSince1970: 1_790_000_000)
         let f = Flight(number: "EW9581", origin: "PMI", destination: "VIE", scheduledDeparture: dep,
@@ -140,7 +126,7 @@ final class FlightTests: XCTestCase {
     }
 
     func testLogbookAndCSV() {
-        let flights = DemoData.flights()
+        let flights = DemoData.flights(source: .user)
         let s = LogbookStats.make(flights)
         XCTAssertEqual(s.flights, 2) // annullierter Flug zählt nicht, kommende nicht
         XCTAssertTrue(s.airports.contains("PMI"))
@@ -151,7 +137,7 @@ final class FlightTests: XCTestCase {
     }
 
     func testReminderPlans() {
-        let flights = DemoData.flights()
+        let flights = DemoData.flights(source: .user)
         let plans = ReminderPlanner.plans(flights: flights)
         XCTAssertFalse(plans.isEmpty)
         XCTAssertTrue(plans.allSatisfy { $0.date > .now })

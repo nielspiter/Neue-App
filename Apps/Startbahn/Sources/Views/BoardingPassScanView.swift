@@ -1,6 +1,7 @@
 import SwiftUI
 import PhotoCore
 import PhotosUI
+import AVFoundation
 import Vision
 import VisionKit
 
@@ -9,11 +10,16 @@ import VisionKit
 struct BoardingPassScanView: View {
     var onPass: (BoardingPass) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @State private var message: String?
     @State private var photo: PhotosPickerItem?
     @State private var done = false
 
-    private var liveAvailable: Bool { DataScannerViewController.isSupported && DataScannerViewController.isAvailable }
+    @State private var camera = CameraAccess.unknown
+
+    private var liveAvailable: Bool {
+        camera == .allowed && DataScannerViewController.isSupported && DataScannerViewController.isAvailable
+    }
 
     var body: some View {
         NavigationStack {
@@ -25,7 +31,15 @@ struct BoardingPassScanView: View {
                     } else {
                         VStack(spacing: 10) {
                             Image(systemName: "barcode.viewfinder").font(.system(size: 40, weight: .light))
-                            Text(T("scan.noCamera")).font(Typo.text(15)).multilineTextAlignment(.center)
+                            if camera == .denied {
+                                Text(T("scan.denied")).font(Typo.text(15)).multilineTextAlignment(.center)
+                                Button(T("remind.settings")) {
+                                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                                }
+                                .font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent).frame(minHeight: 44)
+                            } else if camera == .allowed {
+                                Text(T("scan.noCamera")).font(Typo.text(15)).multilineTextAlignment(.center)
+                            }
                         }
                         .foregroundStyle(Palette.muted)
                         .padding(24)
@@ -55,6 +69,7 @@ struct BoardingPassScanView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } }
             }
+            .task { camera = await CameraAccess.request() }
             .onChange(of: photo) { _, item in
                 guard let item else { return }
                 Task { await read(item) }
@@ -105,6 +120,19 @@ struct BoardingPassScanView: View {
                 let found = (request.results ?? []).compactMap(\.payloadStringValue)
                 cont.resume(returning: found)
             }
+        }
+    }
+}
+
+/// Kamera-Erlaubnis: erst fragen, dann den Sucher öffnen. (`DataScannerViewController.isAvailable` ist ohne Erlaubnis immer falsch.)
+enum CameraAccess: Equatable {
+    case unknown, allowed, denied
+
+    static func request() async -> CameraAccess {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized: return .allowed
+        case .notDetermined: return await AVCaptureDevice.requestAccess(for: .video) ? .allowed : .denied
+        default: return .denied
         }
     }
 }

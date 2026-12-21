@@ -80,3 +80,9 @@ classic · counter · rows · links · planThenMain · comparison · checklist �
 - **Symbol:** Fallblatt-„A“ in Outfit Light mit feiner Fuge und zwei grünen Strichen (`marke/symbol-avinota.svg`, Astra-Idee).
 - **Markenzeichen in der App:** Zweistrich-Doppelpunkt in allen Zeiten; Umstieg als maßstäbliche Zeitachse; Betrag im Rechte-Reiter groß und leicht.
 - **Ton:** Sie-Form, ruhig, sachlich, „voraussichtlich“ statt Versprechen; nie „Live“, solange Beispieldaten laufen.
+
+## Nachtrag 22.12.2026 (Funktions- und Design-Prüfung, Entscheidung „keine erfundenen Flüge“)
+- Keine Suche in Beispieldaten mehr. Der Nutzer trägt Strecke und Zeiten selbst ein oder scannt die Bordkarte und ergänzt die Uhrzeiten; Anzeige „von Hand“.
+- Beispiele nur auf „Beispiel ansehen“; sie zählen nicht auf Gratis-Plätze, Rechte, Logbuch, Erinnerungen und verschwinden mit dem ersten eigenen Flug.
+- P2/P3/P7 (Suche, Live-Stand, Datenquelle) ruhen, bis der Inhaber einen Datenanbieter bestellt. „Planmäßig“, „wie geplant“ und Zubringer sind entfernt.
+- Flughafen-Tabelle: rund 7.960 Flughäfen (`Resources/airports.tsv`, airportsdata, MIT). Unbekannte Airline: Frage nach dem Sitz statt „kein Anspruch“.

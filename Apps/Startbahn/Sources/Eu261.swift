@@ -39,6 +39,8 @@ enum Eu261 {
         var cancellationNoticeDays: Int?
         var cause: Cause = .unknown
         var flightDate: Date
+        /// Sitz der Airline in der EU/EWR/Schweiz, wie ihn der Nutzer angegeben hat; `nil` = nicht angegeben.
+        var airlineInEU: Bool?
     }
 
     enum Verdict: Equatable, Sendable {
@@ -48,6 +50,8 @@ enum Eu261 {
         case depends(amount: Int)
         /// Voraussichtlich kein Anspruch.
         case none
+        /// Hängt am Sitz der Airline, und den kennt die App nicht: nachfragen statt „kein Anspruch“.
+        case needsAirline
         /// Nicht zu prüfen (Flughafen unbekannt).
         case unknown
     }
@@ -71,7 +75,7 @@ enum Eu261 {
         var amount: Int {
             switch verdict {
             case .likely(let a), .depends(let a): return a
-            case .none, .unknown: return 0
+            case .none, .unknown, .needsAirline: return 0
             }
         }
     }
@@ -90,10 +94,11 @@ enum Eu261 {
         return 240
     }
 
-    /// Gilt die Verordnung für diesen Flug?
-    static func applies(from: Airport, to: Airport, airlineCode: String) -> Bool {
+    /// Gilt die Verordnung für diesen Flug? `nil` = hängt am unbekannten Sitz der Airline.
+    static func applies(from: Airport, to: Airport, airlineCode: String, airlineInEU: Bool? = nil) -> Bool? {
         if from.inEU261Area { return true }
-        return to.inEU261Area && (Airlines.find(airlineCode)?.euCarrier ?? false)
+        guard to.inEU261Area else { return false }
+        return airlineInEU ?? Airlines.find(airlineCode)?.euCarrier
     }
 
     /// Frist zum Einfordern (Deutschland): 31.12. des dritten Jahres nach dem Flugjahr.
@@ -113,12 +118,18 @@ enum Eu261 {
         let full = tier(distanceKm: d, intraEU: intraEU)
         var checks: [Check] = []
 
-        let applies = Self.applies(from: a, to: b, airlineCode: input.airlineCode)
+        let applies = Self.applies(from: a, to: b, airlineCode: input.airlineCode, airlineInEU: input.airlineInEU)
         checks.append(Check(key: a.inEU261Area ? "rights.check.departEU" : "rights.check.arriveEU",
-                            value: applies ? "✓" : "✗", passed: applies))
+                            value: applies.map { $0 ? "✓" : "✗" } ?? "?", passed: applies))
         checks.append(Check(key: "rights.check.distance", value: "\(Int(d.rounded()))", passed: nil))
         func done(_ v: Verdict, reduced: Bool = false) -> Result {
             Result(verdict: v, distanceKm: d, tier: full, reduced: reduced, checks: checks, deadline: deadline)
+        }
+        guard let applies else {
+            // Nur nachfragen, wenn die Antwort etwas ändert.
+            var asEU = input
+            asEU.airlineInEU = true
+            return done(evaluate(asEU, calendar: calendar).amount > 0 ? .needsAirline : .none)
         }
         guard applies else { return done(.none) }
 

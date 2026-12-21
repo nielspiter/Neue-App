@@ -30,7 +30,8 @@ enum AppRecipe {
             paywall: .comparison,
             discovery: .checklist,
             captureFrame: .none,
-            roadmap: .stepper
+            roadmap: .stepper,
+            profile: .list
         )
     )
 
@@ -50,8 +51,18 @@ enum AppRecipe {
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/avinota/privacy.html")!,
             terms: LegalLinks.appleStandardTerms,
             support: URL(string: "https://nielspiter.github.io/Neue-App/avinota/support.html")
-        )
+        ),
+        texts: plusTexts
     )
+
+    /// Das Abo heißt überall „Plus“: Kern-Texte mit „Premium“ in der Sprache des iPhones umschreiben.
+    static var plusTexts: [String: String] {
+        let keys = ["settings.premiumActive", "settings.getPremium", "paywall.col.premium", "paywall.pending.message", "settings.cancel.help",
+                    "onboarding.price", "onboarding.price.trial", "onboarding.price.free", "onboarding.price.nofree", "onboarding.price.nofree.trial",
+                    "onboarding.price.nofree.unknown", "settings.noFree", "settings.getPremium.card"]
+        return Dictionary(uniqueKeysWithValues: keys.map { ($0, CoreText.current($0).replacingOccurrences(of: "Premium", with: "Plus")
+            .replacingOccurrences(of: "premium", with: "Plus")) })
+    }
 
     static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),

@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Hauptbereich (Entwurf Runde 2: helle Leiste mit feiner Linie oben, Beschriftung immer sichtbar, Auswahl in Akzentfarbe):
-/// Flüge · Suche · Rechte · Logbuch · Ich. Eigene Leiste, weil `TabShell` des Kerns einen Kamera-Knopf mit Foto-Auswertung startet.
+/// Flüge · Neu · Rechte · Logbuch · Ich. Eigene Leiste, weil `TabShell` des Kerns einen Kamera-Knopf mit Foto-Auswertung startet.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
@@ -39,7 +39,7 @@ struct RootView: View {
     private var bar: some View {
         HStack(spacing: 0) {
             tabButton(.flights, "tab.flights", "airplane")
-            tabButton(.add, "tab.add", "magnifyingglass")
+            tabButton(.add, "tab.add", "plus")
             tabButton(.rights, "tab.rights", "scalemass")
             tabButton(.logbook, "tab.logbook", "book.closed")
             tabButton(.me, "tab.me", "person")
@@ -74,49 +74,61 @@ struct RootView: View {
     private func start() {
         let defaults = UserDefaults.standard
         if let raw = defaults.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
-        // Beim ersten Start Beispielflüge zeigen (als „Beispiel“ gekennzeichnet), solange es keine Flugdaten-Quelle gibt.
-        DemoData.seed(into: context, force: defaults.bool(forKey: "seedDemo"))
+        DemoData.removeAutomaticSamples(context)
+        // Nur für Bildschirmfotos in der CI: Flüge, wie sie jemand von Hand eingetragen hätte.
+        if defaults.bool(forKey: "seedDemo") { DemoData.seed(into: context, source: .user) }
         replan()
     }
 
     private func replan() {
         let f = flights, access = core.purchases.hasAccess
-        Task { await ReminderPlanner.refresh(flights: f, hasAccess: access) }
+        Task { nav.remindersDenied = await ReminderPlanner.refresh(flights: f, hasAccess: access) == .denied }
     }
 }
 
-/// Beispielflüge (Fassung 1 ohne Flugdaten-Quelle; auch für Bildschirmfotos in der CI mit `-seedDemo YES`).
-/// Alle als `sample` markiert und in der App mit „BEISPIEL“ gekennzeichnet.
+/// Beispielflüge zum Ansehen: nur auf Tipp („Beispiel ansehen“), mit „Beispiel“ gekennzeichnet, ohne Einfluss auf Gratis-Plätze,
+/// Rechte, Logbuch und Erinnerungen. Mit dem ersten eigenen Flug verschwinden sie.
 enum DemoData {
+    /// Merker älterer Fassungen, die beim ersten Start von selbst Beispiele angelegt haben.
     static let seededKey = "flug.seeded"
+    private static let cleanedKey = "flug.samplesCleaned"
 
     @MainActor
-    static func seed(into context: ModelContext, force: Bool = false, now: Date = .now) {
-        let defaults = UserDefaults.standard
-        guard force || !defaults.bool(forKey: seededKey) else { return }
-        defaults.set(true, forKey: seededKey)
+    static func seed(into context: ModelContext, source: FlightSource = .sample, now: Date = .now) {
         let existing = (try? context.fetch(FetchDescriptor<Flight>())) ?? []
-        if force { existing.filter(\.isSample).forEach { context.delete($0) } } else if !existing.isEmpty { return }
-        for f in flights(now: now) { context.insert(f) }
+        if source == .sample { existing.filter(\.isSample).forEach { context.delete($0) } } else if !existing.isEmpty { return }
+        for f in flights(now: now, source: source) { context.insert(f) }
         try? context.save()
     }
 
+    @MainActor
+    static func removeSamples(from context: ModelContext) {
+        let existing = (try? context.fetch(FetchDescriptor<Flight>())) ?? []
+        existing.filter(\.isSample).forEach { context.delete($0) }
+        try? context.save()
+    }
+
+    /// Einmalig die von einer älteren Fassung ungefragt angelegten Beispiele entfernen.
+    @MainActor
+    static func removeAutomaticSamples(_ context: ModelContext, defaults: UserDefaults = .standard) {
+        guard defaults.bool(forKey: seededKey), !defaults.bool(forKey: cleanedKey) else { return }
+        defaults.set(true, forKey: cleanedKey)
+        removeSamples(from: context)
+    }
+
     /// Reise nach New York mit Umstieg in Frankfurt (morgen), Rückflug, und drei vergangene Flüge (einer mit Anspruch).
-    static func flights(now: Date = .now, calendar: Calendar = .current) -> [Flight] {
-        let src = SampleFlightSource(calendar: calendar)
-        func day(_ n: Int) -> Date { calendar.date(byAdding: .day, value: n, to: calendar.startOfDay(for: now)) ?? now }
-        func make(_ n: String, _ d: Int) -> Flight {
-            let r = SampleFlightSource.routes.first { $0.number == n } ?? SampleFlightSource.invented(n)
-            return Flight(info: src.info(r, day: day(d)))
+    static func flights(now: Date = .now, calendar: Calendar = .current, source: FlightSource = .sample) -> [Flight] {
+        func make(_ r: SampleFlights.Route, _ d: Int) -> Flight {
+            let day = calendar.date(byAdding: .day, value: d, to: calendar.startOfDay(for: now)) ?? now
+            return SampleFlights.flight(r, day: day, source: source, calendar: calendar)
         }
-        let a = make("OS111", 1); a.seat = "14A"; a.inboundNumber = "OS112"; a.inboundOrigin = "Frankfurt"; a.inboundLanded = true
-        let b = make("LH400", 1); b.seat = "32K"; b.arrivalTerminal = "1"; b.estimatedArrival = b.scheduledArrival.addingTimeInterval(15 * 60)
-        b.registration = "D-AIXP"; b.inboundNumber = "LH107"; b.inboundOrigin = "München"; b.inboundLanded = true
-        let c = make("OS88", 6)
-        let p1 = make("EW9581", -42); p1.status = .landed; p1.actualArrival = p1.scheduledArrival.addingTimeInterval(221 * 60)
+        let a = make(SampleFlights.connectionOut, 1); a.seat = "14A"
+        let b = make(SampleFlights.longOut, 1); b.seat = "32K"; b.arrivalTerminal = "1"
+        let c = make(SampleFlights.longBack, 6)
+        let p1 = make(SampleFlights.palma, -42); p1.actualArrival = p1.scheduledArrival.addingTimeInterval(221 * 60)
         p1.bookingCode = "K7Q2MX"
-        let p2 = make("TP1271", -185); p2.status = .landed; p2.actualArrival = p2.scheduledArrival.addingTimeInterval(12 * 60)
-        let p3 = make("LX1571", -120); p3.status = .cancelled; p3.cancellationNoticeDays = 2; p3.cause = .airline
+        let p2 = make(SampleFlights.lisbon, -185); p2.actualArrival = p2.scheduledArrival.addingTimeInterval(12 * 60)
+        let p3 = make(SampleFlights.zurich, -120); p3.status = .cancelled; p3.cancellationNoticeDays = 2; p3.cause = .airline
         return [a, b, c, p1, p2, p3]
     }
 }

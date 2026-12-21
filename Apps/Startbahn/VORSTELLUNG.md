@@ -7,7 +7,7 @@ Für alle, die fliegen – Urlauber, Vielflieger, und wer jemanden am Flughafen 
 Der Hauptweg:
 1. **Flug hinzufügen:** Flugnummer + Tag eintippen oder die **Bordkarte scannen** (Kamera oder Bildschirmfoto, alles auf dem iPhone).
 2. **Start-Bildschirm:** die nächste Abflugzeit groß, Gate, Sitz, Terminal, und bei Umstiegen eine **Zeitachse**, ob der Puffer reicht.
-3. **Detail:** geplant und erwartet, Gate, Band, Flugzeug und woher das Flugzeug kommt (Zubringer).
+3. **Detail:** Zeiten, Startbahn mit Flugzeug, Gate, Sitz, Strecke und voraussichtliche Entschädigung.
 4. **Rechte:** Nach Verspätung oder Ausfall rechnet die App aus, ob **Entschädigung nach EU 261** zusteht (250/400/600 €), bis wann, und kopiert ein fertiges Schreiben an die Airline.
 
 Dazu: **Logbuch** (Kilometer, Stunden, Flughäfen, Länder, „einmal um die Erde“), Erinnerungen 24 h und 3 h vor Abflug, CSV-Export, 8 Sprachen mit Sprachwahl, hell/dunkel.
@@ -25,7 +25,7 @@ Dazu: **Logbuch** (Kilometer, Stunden, Flughäfen, Länder, „einmal um die Erd
 - **Farbe Rollfeld-Grün:** nach drei Blindprüfungen die einzige freie Farbe, die sich von unseren anderen Apps abhebt; nur als Akzent.
 - **Start = große Zeit + Bordkarte** (Alternative „Abflugtafel zuerst“ liegt als Schalter im Code).
 - **Preis (Vorschlag):** gratis 3 kommende Flüge + Rechte-Prüfer + Logbuch; Plus 19,99 €/Jahr oder 2,99 €/Monat, 7 Tage gratis, kein Wochenabo.
-- **Daten:** Fassung 1 verlässt nichts das iPhone; Flugzeiten sind bis zu Ihrem Ja zu einem Datenanbieter **Beispiele** (überall so markiert).
+- **Daten:** Nichts verlässt das iPhone; Flugzeiten trägt der Nutzer selbst ein (mit „von Hand“ markiert). Beispielflüge gibt es nur auf Tipp und nur als „Beispiel“.
 
 Ausführliche Begründung mit Bildern und Alternativen je Bildschirm: [BEGRUENDUNG.md](BEGRUENDUNG.md).
 Entscheidungsweg: [koordination/entscheidungen/flugtracker.md](https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/koordination/entscheidungen/flugtracker.md).
@@ -34,7 +34,7 @@ Entscheidungsweg: [koordination/entscheidungen/flugtracker.md](https://github.co
 **Testversion 1.0 (Build 261) ist auf TestFlight** (Lauf 50297557755, 18.12.2026). Bau und alle 60 Tests sind grün (Prüflauf 50261317787 und 50294595013).
 Fertig: alle Bildschirme, 8 Sprachen mit Sprachwahl, hell/dunkel, größte Schrift geprüft, Bezahlseite, Datenblatt, Store-Texte (gegengelesen),
 Hilfe- und Datenschutzseite, Bildschirmfotos (`docs/screenshots/Startbahn-*.jpg`).
-**Einreichen geht noch nicht:** Ohne Flugdaten-Anbieter zeigt die App nur Beispielflüge – für den App Store braucht es echte Daten (Punkt 1 unten).
+**Einreichen geht noch nicht:** Ohne Flugdaten-Anbieter gibt es keine Live-Zeiten; die App sagt das offen (Punkt 1 unten).
 
 ## Was Sie tun müssten (gebündelt, `koordination/FUER_NIELS_AM_ENDE.md`)
 1. **Flugdaten-Anbieter** (Geld): Empfehlung AeroDataBox (ab ca. 0–30 $/Monat). Erst damit zeigt die App echte Zeiten.

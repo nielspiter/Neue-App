@@ -7,6 +7,8 @@ import PhotoCore
 struct ProfileView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
+    @Environment(AppNav.self) private var nav
+    @Environment(\.openURL) private var openURL
     @Query private var flights: [Flight]
     @AppStorage(AppLang.key) private var language = ""
     @AppStorage(Prefs.remindersKey) private var reminders = true
@@ -17,8 +19,9 @@ struct ProfileView: View {
             CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]),
                              onDeleteAllData: deleteAll) {
                 Section {
-                    LabeledContent(T("me.flights"), value: "\(flights.count)")
-                    LabeledContent(T("me.upcoming"), value: "\(flights.filter { $0.isUpcoming() }.count)")
+                    plusRow
+                    LabeledContent(T("me.flights"), value: "\(own.count)")
+                    LabeledContent(T("me.upcoming"), value: "\(own.filter { $0.isUpcoming() }.count)")
                 } header: {
                     VStack(alignment: .leading, spacing: 14) {
                         Text(T("tab.me")).font(Typo.head(30)).foregroundStyle(Palette.ink)
@@ -41,8 +44,14 @@ struct ProfileView: View {
                     .onChange(of: reminders) { _, on in
                         Task {
                             if on { _ = await Reminders.requestPermission() }
-                            await ReminderPlanner.refresh(flights: flights, hasAccess: core.purchases.hasAccess)
+                            nav.remindersDenied = await ReminderPlanner.refresh(flights: flights, hasAccess: core.purchases.hasAccess) == .denied
                         }
+                    }
+                    if nav.remindersDenied {
+                        Button(T("remind.denied") + " " + T("remind.settings")) {
+                            if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                        }
+                        .font(Typo.text(14))
                     }
                     Picker(selection: $appearance) {
                         Text(T("settings.appearance.system")).tag(0)
@@ -60,7 +69,14 @@ struct ProfileView: View {
                     NavigationLink { DataSheetView() } label: {
                         Label(T("me.datasheet"), systemImage: "list.bullet.rectangle")
                     }
-                    Button(T("me.sample")) { DemoData.seed(into: context, force: true) }
+                    if flights.contains(where: \.isSample) {
+                        Button(T("sample.remove")) { DemoData.removeSamples(from: context) }
+                    } else {
+                        Button(T("sample.show")) {
+                            DemoData.seed(into: context)
+                            nav.tab = .flights
+                        }
+                    }
                 } footer: {
                     Text(T("me.datasheet.footer"))
                 }
@@ -71,6 +87,30 @@ struct ProfileView: View {
             .background(Palette.paper)
             .toolbar(.hidden, for: .navigationBar)
         }
+    }
+
+    private var own: [Flight] { flights.filter { !$0.isSample } }
+
+    /// „Avinota Plus“ als schlichte weiße Zeile ganz oben, Preis rechts (Design-Abnahme D4).
+    private var plusRow: some View {
+        Button { if !core.purchases.hasAccess { core.isPaywallPresented = true } } label: {
+            HStack {
+                Text("Avinota Plus").font(Typo.text(17, .semibold)).foregroundStyle(Palette.accent)
+                Spacer()
+                Group {
+                    if core.purchases.hasAccess {
+                        Text(T("plus.active"))
+                    } else if let price = core.purchases.yearly?.displayPrice {
+                        Text(T("plus.perYear", price))
+                    }
+                }
+                .font(Typo.text(15)).foregroundStyle(Palette.muted)
+            }
+            .frame(minHeight: 60)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("plusRow")
     }
 
     private func deleteAll() {
@@ -90,7 +130,7 @@ struct DataSheetView: View {
                 row("bell", T("sheet.local.3"))
             }
             Section(T("sheet.out.title")) {
-                row("airplane", T("sheet.out.1"))
+                row("wifi.slash", T("sheet.out.1"))
             }
             Section(T("sheet.never.title")) {
                 row("person.crop.circle.badge.xmark", T("sheet.never.1"))

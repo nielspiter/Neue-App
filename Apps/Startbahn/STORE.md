@@ -14,18 +14,18 @@ Längen nachgezählt mit `len()`: Name/Untertitel ≤ 30, Werbetext ≤ 170, Sti
 
 **Untertitel (29):** Flüge, Umstieg, Entschädigung
 
-**Werbetext (149):** Ihre Flüge mit Zeiten, Gate und Umstieg – und bei Verspätung sofort der voraussichtliche Betrag nach EU-Recht, mit fertigem Schreiben an die Airline.
+**Werbetext (151):** Ihre Flüge mit Restzeit, Sitz und Umstieg – und bei Verspätung sofort der voraussichtliche Betrag nach EU-Recht, mit fertigem Schreiben an die Airline.
 
-**Stichwörter (88):** flug,flugstatus,verspätung,entschädigung,fluggastrechte,eu261,logbuch,umstieg,gate,reise
+**Stichwörter (87):** flug,bordkarte,verspätung,entschädigung,fluggastrechte,eu261,logbuch,umstieg,gate,reise
 
 **Beschreibung:**
 Avinota ordnet Ihre Flüge – und sagt Ihnen bei Verspätung, was Ihnen zusteht.
 
 NÄCHSTER ABFLUG AUF EINEN BLICK
-Abflugzeit groß wie auf der Anzeigetafel, darunter Ihre Bordkarte mit Gate, Sitz und Terminal. Bei Umstieg zeigt ein Zeitstreifen, wie viel Puffer bleibt.
+Abflugzeit groß wie auf der Anzeigetafel, darunter Ihre Bordkarte mit Sitz und, wenn Sie es eintragen, Gate und Terminal. Bei Umstieg zeigt ein Zeitstreifen, wie viel Puffer bleibt.
 
 FLUG EINTRAGEN
-Flugnummer und Tag, fertig. Oder von Hand mit Start, Ziel und Zeit.
+Bordkarte scannen, Uhrzeiten ergänzen, fertig. Oder alles von Hand mit Nummer, Strecke und Zeit.
 
 FLUGGASTRECHTE-PRÜFER (IMMER GRATIS)
 Kam Ihr Flug 3 Stunden später an, wurde er annulliert oder wurden Sie nicht mitgenommen? Avinota rechnet nach EU-Verordnung 261 aus, ob voraussichtlich 250, 400 oder 600 € pro Person zustehen – mit Begründung, Frist und einem fertigen Schreiben an die Airline. Ohne Portal, ohne Anteil am Geld. Keine Rechtsberatung.
@@ -36,7 +36,7 @@ Flüge, Kilometer, Stunden in der Luft, Flughäfen, Länder und Airlines. Mit Pl
 EHRLICH
 Kein Konto, keine Werbung, kein Zugriff auf Ihr Postfach. Ihre Flüge werden nur in der App auf Ihrem iPhone gespeichert.
 
-Hinweis zur ersten Fassung: Flugzeiten kommen noch nicht automatisch; Beispielflüge sind als „Beispiel“ gekennzeichnet.
+Hinweis: Avinota ruft keine Live-Flugdaten ab. Alle Zeiten tragen Sie selbst ein; sie ändern sich nicht von selbst.
 
 Gratis: 3 kommende Flüge, Rechte-Prüfer und Logbuch. Avinota Plus (Jahr oder Monat, 7 Tage gratis testen): unbegrenzt viele Flüge, Erinnerungen vor Abflug, Logbuch-Export. Kein Wochenabo. Kündbar jederzeit in den iPhone-Einstellungen.
 
@@ -52,7 +52,7 @@ In 8 Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugies
 
 **Werbetext (149):** Your flights with times, gate and connection – and if you are delayed, the likely amount under EU law right away, with a ready letter to the airline.
 
-**Stichwörter (86):** flight,status,delay,compensation,passenger,rights,eu261,logbook,connection,gate,travel
+**Stichwörter (79):** flight,delay,compensation,passenger,rights,eu261,logbook,connection,gate,travel
 
 **Description:**
 Avinota keeps your flights in order – and tells you what you are owed when you are delayed.
@@ -61,7 +61,7 @@ NEXT DEPARTURE AT A GLANCE
 Departure time large, like on the airport board, with your boarding pass below: gate, seat and terminal. For connections, a time strip shows how much buffer is left.
 
 ADD A FLIGHT
-Flight number and day, done. Or by hand with origin, destination and time.
+Scan your boarding pass, add the times, done. Or enter number, route and times by hand.
 
 PASSENGER RIGHTS CHECKER (ALWAYS FREE)
 Arrived 3 hours late, cancelled or denied boarding? Avinota works out under EU Regulation 261 whether €250, €400 or €600 per person is likely due – with reasons, deadline and a ready letter to the airline. No claim portal, no cut of your money. Not legal advice.
@@ -72,7 +72,7 @@ Flights, kilometres, hours in the air, airports, countries and airlines. Share a
 HONEST
 No account, no ads, no access to your mailbox. Your flights are saved only in the app on your iPhone.
 
-Note on the first version: flight times are not fetched automatically yet; sample flights are marked “Sample”.
+Note: Avinota fetches no live flight data. You enter all times yourself; they do not update by themselves.
 
 Free: 3 upcoming flights, rights checker and logbook. Avinota Plus (yearly or monthly, 7-day free trial): unlimited flights, reminders before departure, logbook export. No weekly plan. Cancel any time in iPhone Settings.
 
@@ -97,7 +97,7 @@ PROCHAIN DÉPART EN UN COUP D'ŒIL
 L'heure de départ en grand, comme sur le tableau de l'aéroport, avec votre carte d'embarquement : porte, siège et terminal. En cas de correspondance, une frise horaire indique la marge restante.
 
 AJOUTER UN VOL
-Numéro de vol et date, c'est tout. Ou à la main avec départ, arrivée et heure.
+Scannez la carte d'embarquement, ajoutez les horaires, c'est tout. Ou saisissez tout à la main.
 
 VÉRIFICATEUR DES DROITS DES PASSAGERS (TOUJOURS GRATUIT)
 Arrivé avec 3 heures de retard, vol annulé ou refus d'embarquement ? Avinota calcule selon le règlement UE 261 si une indemnité de 250, 400 ou 600 € par personne vous est probablement due – avec justification, délai et une lettre prête à envoyer à la compagnie. Sans plateforme de réclamation, sans commission sur votre argent. Ceci ne constitue pas un conseil juridique.
@@ -108,7 +108,7 @@ Vols, kilomètres, heures en l'air, aéroports, pays et compagnies. Partagez-le 
 HONNÊTE
 Pas de compte, pas de publicité, pas d'accès à votre messagerie. Vos vols sont enregistrés uniquement dans l'app sur votre iPhone.
 
-Remarque sur la première version : les horaires ne sont pas encore récupérés automatiquement ; les vols d'exemple sont marqués « Exemple ».
+Remarque : Avinota ne récupère pas de données de vol en direct. Vous saisissez vous-même tous les horaires ; ils ne se mettent pas à jour seuls.
 
 Gratuit : 3 vols à venir, vérificateur des droits et carnet. Avinota Plus (annuel ou mensuel, 7 jours d'essai gratuit) : vols illimités, rappels avant le départ, export du carnet. Pas d'abonnement hebdomadaire. Résiliable à tout moment dans les réglages de l'iPhone.
 
@@ -135,7 +135,7 @@ PRÓXIMA SALIDA DE UN VISTAZO
 La hora de salida en grande, como en el panel del aeropuerto, con su tarjeta de embarque debajo: puerta, asiento y terminal. En las conexiones, una franja horaria muestra el margen que queda.
 
 AÑADIR UN VUELO
-Número de vuelo y día, listo. O a mano con origen, destino y hora.
+Escanee la tarjeta de embarque, añada los horarios y listo. O introdúzcalo todo a mano.
 
 COMPROBADOR DE DERECHOS DEL PASAJERO (SIEMPRE GRATIS)
 ¿Llegó con 3 horas de retraso, le cancelaron el vuelo o le denegaron el embarque? Avinota calcula según el Reglamento UE 261 si probablemente le corresponden 250, 400 o 600 € por persona, con justificación, plazo y un escrito listo para enviar a la aerolínea. Sin plataformas de reclamación ni comisiones sobre su dinero. No constituye asesoramiento jurídico.
@@ -146,7 +146,7 @@ Vuelos, kilómetros, horas en el aire, aeropuertos, países y aerolíneas. Comp�
 HONESTO
 Sin cuenta, sin anuncios, sin acceso a su correo. Sus vuelos se guardan solo en la app de su iPhone.
 
-Nota sobre la primera versión: los horarios aún no se obtienen automáticamente; los vuelos de ejemplo están marcados como «Ejemplo».
+Nota: Avinota no consulta datos de vuelos en directo. Usted introduce todos los horarios; no se actualizan solos.
 
 Gratis: 3 próximos vuelos, comprobador de derechos y diario. Avinota Plus (anual o mensual, 7 días de prueba gratis): vuelos ilimitados, recordatorios antes de la salida, exportación del diario. Sin suscripción semanal. Cancelable en cualquier momento en los Ajustes del iPhone.
 
@@ -173,7 +173,7 @@ PROSSIMA PARTENZA A COLPO D'OCCHIO
 L'orario di partenza in grande, come sul tabellone dell'aeroporto, con la carta d'imbarco sotto: gate, posto e terminal. In caso di coincidenza, una barra temporale mostra quanto margine resta.
 
 AGGIUNGERE UN VOLO
-Numero del volo e data, fatto. Oppure a mano con partenza, arrivo e orario.
+Scansioni la carta d'imbarco, aggiunga gli orari, fatto. Oppure inserisca tutto a mano.
 
 VERIFICA DEI DIRITTI DEL PASSEGGERO (SEMPRE GRATIS)
 Arrivato con 3 ore di ritardo, volo cancellato o imbarco negato? Avinota calcola secondo il regolamento UE 261 se le spettano probabilmente 250, 400 o 600 € a persona, con motivazione, termine e una lettera pronta per la compagnia. Senza intermediari e senza percentuali sui suoi soldi. Non è consulenza legale.
@@ -184,7 +184,7 @@ Voli, chilometri, ore in volo, aeroporti, paesi e compagnie. Con Plus può condi
 ONESTO
 Nessun account, nessuna pubblicità, nessun accesso alla sua posta. I suoi voli sono salvati solo nell'app sul suo iPhone.
 
-Nota sulla prima versione: gli orari non vengono ancora recuperati automaticamente; i voli di esempio sono contrassegnati con «Esempio».
+Nota: Avinota non recupera dati di volo in tempo reale. Tutti gli orari li inserisce lei; non si aggiornano da soli.
 
 Gratis: 3 prossimi voli, verifica dei diritti e diario. Avinota Plus (annuale o mensile, 7 giorni di prova gratuita): voli illimitati, promemoria prima della partenza, esportazione del diario. Nessun abbonamento settimanale. Disdicibile in qualsiasi momento nelle Impostazioni dell'iPhone.
 
@@ -211,7 +211,7 @@ PRÓXIMA PARTIDA DE RELANCE
 A hora de partida em grande, como no painel do aeroporto, com o seu cartão de embarque por baixo: porta, lugar e terminal. Em caso de ligação, uma faixa horária mostra a margem que resta.
 
 ADICIONAR UM VOO
-Número do voo e dia, pronto. Ou à mão com origem, destino e hora.
+Digitalize o cartão de embarque, acrescente os horários, pronto. Ou introduza tudo à mão.
 
 VERIFICADOR DE DIREITOS DOS PASSAGEIROS (SEMPRE GRÁTIS)
 Chegou com 3 horas de atraso, o voo foi cancelado ou foi-lhe recusado o embarque? O Avinota calcula segundo o Regulamento UE 261 se provavelmente tem direito a 250, 400 ou 600 € por pessoa – com fundamentação, prazo e uma carta pronta para a companhia. Sem portal e sem comissão sobre o seu dinheiro. Não é aconselhamento jurídico.
@@ -222,7 +222,7 @@ Voos, quilómetros, horas no ar, aeroportos, países e companhias. Partilhe como
 HONESTO
 Sem conta, sem publicidade, sem acesso ao seu e-mail. Os seus voos ficam guardados apenas na app do seu iPhone.
 
-Nota sobre a primeira versão: os horários ainda não são obtidos automaticamente; os voos de exemplo estão marcados como «Exemplo».
+Nota: o Avinota não consulta dados de voo em direto. Todos os horários são introduzidos por si; não se atualizam sozinhos.
 
 Grátis: 3 próximos voos, verificador de direitos e diário. Avinota Plus (anual ou mensal, 7 dias de avaliação gratuita): voos ilimitados, lembretes antes da partida, exportação do diário. Sem subscrição semanal. Cancele quando quiser nas Definições do iPhone.
 
@@ -249,7 +249,7 @@ VOLGEND VERTREK IN ÉÉN OOGOPSLAG
 De vertrektijd groot, zoals op het vertrekbord, met daaronder uw instapkaart: gate, stoel en terminal. Bij een overstap laat een tijdbalk zien hoeveel speling er overblijft.
 
 VLUCHT TOEVOEGEN
-Vluchtnummer en dag, klaar. Of handmatig met vertrek, bestemming en tijd.
+Scan uw instapkaart, vul de tijden aan, klaar. Of voer alles handmatig in.
 
 PASSAGIERSRECHTENCHECK (ALTIJD GRATIS)
 3 uur te laat aangekomen, vlucht geannuleerd of instappen geweigerd? Avinota berekent volgens EU-verordening 261 of u waarschijnlijk recht hebt op 250, 400 of 600 € per persoon – met uitleg, termijn en een kant-en-klare brief aan de airline. Zonder claimbureau en zonder commissie op uw geld. Geen juridisch advies.
@@ -260,7 +260,7 @@ Vluchten, kilometers, uren in de lucht, luchthavens, landen en airlines. Met Plu
 EERLIJK
 Geen account, geen reclame, geen toegang tot uw mailbox. Uw vluchten worden alleen in de app op uw iPhone bewaard.
 
-Over de eerste versie: vluchttijden worden nog niet automatisch opgehaald; voorbeeldvluchten zijn gemarkeerd met „Voorbeeld”.
+Let op: Avinota haalt geen live vluchtgegevens op. Alle tijden vult u zelf in; ze worden niet vanzelf bijgewerkt.
 
 Gratis: 3 komende vluchten, rechtencheck en logboek. Avinota Plus (per jaar of per maand, 7 dagen gratis proberen): onbeperkt aantal vluchten, herinneringen vóór vertrek, logboekexport. Geen weekabonnement. Altijd opzegbaar in de iPhone-instellingen.
 
@@ -287,7 +287,7 @@ NAJBLIŻSZY ODLOT NA PIERWSZY RZUT OKA
 Godzina odlotu dużymi cyframi, jak na tablicy na lotnisku, a pod nią Twoja karta pokładowa: bramka, miejsce i terminal. Przy przesiadce pasek czasu pokazuje, ile czasu zostaje w zapasie.
 
 DODAJ LOT
-Numer lotu i dzień – gotowe. Albo ręcznie: skąd, dokąd i o której.
+Zeskanuj kartę pokładową, uzupełnij godziny – gotowe. Albo wpisz wszystko ręcznie.
 
 SPRAWDZANIE PRAW PASAŻERA (ZAWSZE ZA DARMO)
 Przylot z 3-godzinnym opóźnieniem, odwołany lot lub odmowa wejścia na pokład? Avinota oblicza według rozporządzenia UE 261, czy prawdopodobnie przysługuje Ci 250, 400 lub 600 € na osobę – z uzasadnieniem, terminem i gotowym pismem do linii lotniczej. Bez portalu i bez prowizji od Twoich pieniędzy. Nie stanowi porady prawnej.
@@ -298,7 +298,7 @@ Loty, kilometry, godziny w powietrzu, lotniska, kraje i linie lotnicze. W wersji
 UCZCIWIE
 Bez konta, bez reklam, bez dostępu do Twojej skrzynki pocztowej. Twoje loty są zapisywane tylko w aplikacji na Twoim iPhonie.
 
-Uwaga do pierwszej wersji: godziny lotów nie są jeszcze pobierane automatycznie; przykładowe loty są oznaczone jako „Przykład”.
+Uwaga: Avinota nie pobiera danych lotów na żywo. Wszystkie godziny wpisujesz samodzielnie; nie aktualizują się same.
 
 Za darmo: 3 nadchodzące loty, sprawdzanie praw i dziennik. Avinota Plus (rocznie lub miesięcznie, 7 dni bezpłatnego okresu próbnego): nieograniczona liczba lotów, przypomnienia przed odlotem, eksport dziennika. Bez abonamentu tygodniowego. Możesz zrezygnować w każdej chwili w Ustawieniach iPhone'a.
 

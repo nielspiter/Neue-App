@@ -77,3 +77,13 @@ extension Int {
     /// Minuten als „1 h 25 min“.
     var hoursMinutes: String { Eu261.hm(self) }
 }
+
+extension Date {
+    /// Restzeit, z. B. „in 21 Std.“ / „in 21 hr.“.
+    func until(from now: Date) -> String {
+        let f = RelativeDateTimeFormatter()
+        f.locale = AppLang.locale
+        f.unitsStyle = .short
+        return f.localizedString(for: self, relativeTo: now)
+    }
+}

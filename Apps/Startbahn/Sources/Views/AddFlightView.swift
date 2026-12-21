@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Flug hinzufügen (Entwurf A „Nummer, Tag, fertig“, SOLL.md P2: ≤ 3 Tipps): Nummer eingeben, Tag wählen, Treffer als
-/// Bordkarte, ein Knopf. Fassung 1 sucht in den Beispieldaten; ohne Treffer kann man den Flug von Hand eintragen.
+/// Flug eintragen (Design-Abnahme D3): Bordkarte scannen als Karte, sonst Nummer und Tag; „Weiter“ fest am unteren Rand.
+/// Die App hat keine Flugdaten-Quelle. Strecke und Zeiten trägt der Nutzer selbst ein, nichts wird erfunden.
 struct AddFlightView: View {
     @Environment(CoreServices.self) private var core
     @Environment(AppNav.self) private var nav
@@ -13,15 +13,16 @@ struct AddFlightView: View {
     @State private var number = ""
     @State private var day = Calendar.current.startOfDay(for: .now)
     @State private var showDatePicker = false
-    @State private var results: [FlightInfo] = []
-    @State private var searched = ""
-    @State private var showManual = false
     @State private var showScanner = false
-    /// Vorbelegung für „Von Hand“ nach einem Scan ohne passenden Treffer.
-    @State private var scanned: BoardingPass.Leg?
+    /// Strecken, die noch einzutragen sind (eine Bordkarte kann bis zu vier haben).
+    @State private var queue: [FlightDraft] = []
+    @State private var total = 0
+    @State private var current: FlightDraft?
+    @State private var goOn = false
+    @State private var scannedPass: BoardingPass?
+    /// Fertiger Flug, der auf Plus wartet: Nach dem Kauf wird er ohne neue Eingabe gespeichert.
+    @State private var waiting: FlightDraft?
     @FocusState private var focused: Bool
-
-    var source: FlightDataSource = SampleFlightSource()
 
     private var days: [Date] {
         let cal = Calendar.current
@@ -30,79 +31,109 @@ struct AddFlightView: View {
         return (-1..<7).compactMap { cal.date(byAdding: .day, value: $0, to: today) }
     }
 
+    private var ready: Bool { !FlightNumber.normalize(number).isEmpty }
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     PageTitle(text: T("add.title"))
-                    FieldLabel(text: T("add.number"))
+                    scanCard
+                    Text(T("add.number")).font(Typo.text(14)).foregroundStyle(Palette.muted).padding(.top, 24)
                     TextField(T("add.number.hint"), text: $number)
-                        .font(Typo.light(26, .title2))
+                        .font(Typo.light(40, .largeTitle))
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                         .focused($focused)
-                        .submitLabel(.search)
-                        .onSubmit(search)
-                        .padding(.vertical, 10)
+                        .submitLabel(.continue)
+                        .onSubmit(enter)
+                        .padding(.vertical, 8)
                         .overlay(alignment: .bottom) { Rectangle().fill(focused ? Palette.accent : Palette.hair).frame(height: focused ? 1.5 : 1) }
-                        .padding(.top, 2)
                         .accessibilityIdentifier("flightNumber")
-                    Button { showScanner = true } label: {
-                        Label(T("scan.button"), systemImage: "barcode.viewfinder")
-                            .font(Typo.text(15, .semibold))
-                            .foregroundStyle(Palette.accent)
-                            .padding(.vertical, 10)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("scanPass")
 
-                    FieldLabel(text: T("add.day")).padding(.top, 14)
-                    ScrollViewReader { proxy in
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
-                                ForEach(days, id: \.self) { d in
-                                    dayCard(top: label(d), date: d.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)),
-                                            on: Calendar.current.isDate(d, inSameDayAs: day)) { day = d; showDatePicker = false; search() }
-                                        .id(d)
-                                }
-                                dayCard(top: T("add.otherDay"), date: isOtherDay ? day.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)) : nil,
-                                        on: isOtherDay) { withAnimation(.snappy) { showDatePicker.toggle() } }
-                            }
-                            .padding(.vertical, 6)
-                        }
-                        .onAppear {
-                            if let today = days.first(where: { Calendar.current.isDateInToday($0) }) { proxy.scrollTo(today, anchor: .leading) }
-                        }
-                    }
+                    Text(T("add.day")).font(Typo.text(14)).foregroundStyle(Palette.muted).padding(.top, 20)
+                    dayRow
                     if showDatePicker {
                         DatePicker(T("add.day"), selection: $day, displayedComponents: .date)
                             .datePickerStyle(.graphical)
                             .tint(Palette.accent)
-                            .onChange(of: day) { _, _ in if showDatePicker { showDatePicker = false; search() } }
+                            .onChange(of: day) { _, _ in showDatePicker = false }
                     }
-
-                    if !searched.isEmpty {
-                        SectionRow(title: T("add.found"), trailing: results.isEmpty ? "0" : "\(results.count)")
-                        if results.isEmpty {
-                            Text(T("add.none", searched)).font(Typo.text(15)).foregroundStyle(Palette.ink)
-                        }
-                        ForEach(results) { r in result(r) }
-                    }
-
-                    SectionRow(title: T("add.or"))
-                    Button(T("add.manual")) { showManual = true }.buttonStyle(BlockButtonStyle(outlined: true))
-                    Text(source.isSample ? T("add.sampleNote") : T("add.privacy"))
-                        .font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted).padding(.top, 8)
                 }
                 .padding(.horizontal, 18).padding(.bottom, 24)
             }
+            .scrollDismissesKeyboard(.interactively)
             .background(Palette.paper)
-            .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showManual, onDismiss: { scanned = nil }) {
-                ManualFlightView(prefillNumber: scanned?.number ?? number, day: day, prefillFrom: scanned?.origin ?? "",
-                                 prefillTo: scanned?.destination ?? "", prefillSeat: scanned?.seat ?? "", onSave: { save($0) })
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 8) {
+                    Button(T("add.next"), action: enter)
+                        .buttonStyle(BlockButtonStyle())
+                        .disabled(!ready)
+                        .opacity(ready ? 1 : 0.4)
+                        .accessibilityIdentifier("addNext")
+                    Text(T("add.handNote")).font(Typo.text(13)).foregroundStyle(Palette.muted)
+                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 18).padding(.vertical, 10)
+                .background(Palette.paper)
             }
-            .fullScreenCover(isPresented: $showScanner) { BoardingPassScanView(onPass: take) }
+            .toolbar(.hidden, for: .navigationBar)
+            .sheet(item: $current, onDismiss: next) { draft in
+                ManualFlightView(draft: draft, step: total > 1 ? (total - queue.count, total) : nil, onSave: save)
+            }
+            .fullScreenCover(isPresented: $showScanner, onDismiss: {
+                // Erst wenn die Kamera zu ist, das erste Eingabeblatt öffnen.
+                guard let pass = scannedPass else { return }
+                scannedPass = nil
+                start(FlightDraft.queue(from: pass))
+            }) {
+                BoardingPassScanView { scannedPass = $0 }
+            }
+            .onChange(of: core.purchases.hasAccess) { _, on in
+                guard on, let draft = waiting else { return }
+                waiting = nil
+                save(draft)
+                next()
+            }
+        }
+    }
+
+    /// Karte mit Bordkarten-Umriss, 120 pt hoch: der schnellste Weg steht oben.
+    private var scanCard: some View {
+        Button { showScanner = true } label: {
+            BoardingPassCard {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("scan.button")).font(Typo.text(18, .semibold, .headline)).foregroundStyle(Palette.ink)
+                    Text(T("scan.what")).font(Typo.text(14)).foregroundStyle(Palette.muted).multilineTextAlignment(.leading)
+                }
+                .frame(minHeight: 96)
+            } stub: {
+                Image(systemName: "barcode.viewfinder").font(.system(size: 34, weight: .light)).foregroundStyle(Palette.accent)
+                    .frame(maxHeight: .infinity)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("scanPass")
+    }
+
+    private var dayRow: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(days, id: \.self) { d in
+                        dayCard(top: label(d), date: d.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)),
+                                on: Calendar.current.isDate(d, inSameDayAs: day)) { day = d; showDatePicker = false }
+                            .id(d)
+                    }
+                    dayCard(top: T("add.otherDay"), date: isOtherDay ? day.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)) : nil,
+                            on: isOtherDay) { withAnimation(.snappy) { showDatePicker.toggle() } }
+                }
+                .padding(.vertical, 6)
+            }
+            .onAppear {
+                if let today = days.first(where: { Calendar.current.isDateInToday($0) }) { proxy.scrollTo(today, anchor: .leading) }
+            }
         }
     }
 
@@ -121,7 +152,7 @@ struct AddFlightView: View {
         Button(action: action) {
             VStack(spacing: 4) {
                 Text(top)
-                    .font(Typo.text(12, .regular, .caption))
+                    .font(Typo.text(13, .regular, .caption))
                     .foregroundStyle(on ? Palette.accent : Palette.muted)
                     .lineLimit(1)
                 if let date {
@@ -147,123 +178,82 @@ struct AddFlightView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    @ViewBuilder
-    private func result(_ r: FlightInfo) -> some View {
-        // Blindprüfung 3: Treffer als schlichte Zeile, die Bordkarte erscheint erst auf dem Start.
-        let fromTz = Airports.find(r.origin)?.timeZone, toTz = Airports.find(r.destination)?.timeZone
-        TableRow(strong: true) {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 8) {
-                    Text(FlightNumber.display(r.number)).font(Typo.text(15, .semibold, .headline)).foregroundStyle(Palette.ink)
-                    if r.source == .sample { SampleTag() }
-                }
-                Text("\(Airports.find(r.origin)?.city ?? r.origin) → \(Airports.find(r.destination)?.city ?? r.destination)")
-                    .font(Typo.text(14)).foregroundStyle(Palette.muted)
-            }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 3) {
-                Text(r.scheduledDeparture.clock(in: fromTz) + " – " + r.scheduledArrival.clock(in: toTz))
-                    .font(Typo.text(15, .semibold, .headline)).foregroundStyle(Palette.ink)
-                Text("\(r.origin) · \(r.destination)").font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .padding(.top, 6)
-        Button(T("add.button")) { add(r) }
-            .buttonStyle(BlockButtonStyle()).padding(.top, 14)
-            .accessibilityIdentifier("addFlight")
-    }
-
-    /// Ergebnis eines Bordkarten-Scans: jede Teilstrecke suchen. Treffer nur, wenn Start und Ziel zur Bordkarte passen;
-    /// sonst „Von Hand“ mit Nummer, Strecke, Tag und Sitz vorbelegt (nie eine falsche Strecke übernehmen).
-    private func take(_ pass: BoardingPass) {
-        Task {
-            for leg in pass.legs {
-                let legDay = BoardingPass.date(dayOfYear: leg.dayOfYear) ?? day
-                let found = (try? await source.search(number: leg.number, day: legDay)) ?? []
-                let match = found.first { $0.origin == leg.origin && $0.destination == leg.destination }
-                let ok: Bool = await MainActor.run {
-                    if let match {
-                        let f = Flight(info: match)
-                        f.seat = leg.seat
-                        f.bookingCode = leg.bookingCode
-                        return save(f)
-                    }
-                    number = FlightNumber.display(leg.number)
-                    day = legDay
-                    scanned = leg
-                    showManual = true
-                    return false
-                }
-                if !ok { break }
-            }
-        }
-    }
-
-    private func search() {
-        let n = FlightNumber.normalize(number)
-        guard !n.isEmpty else { searched = number; results = []; return }
+    private func enter() {
+        guard ready else { return }
         focused = false
-        Task {
-            let found = (try? await source.search(number: n, day: day)) ?? []
-            await MainActor.run { results = found; searched = FlightNumber.display(n) }
+        start([FlightDraft(number: FlightNumber.display(FlightNumber.normalize(number)), day: day)])
+    }
+
+    /// Eine oder mehrere Strecken nacheinander eintragen.
+    private func start(_ drafts: [FlightDraft]) {
+        waiting = nil
+        queue = drafts
+        total = drafts.count
+        goOn = true
+        next()
+    }
+
+    /// Nächste Strecke zeigen; bei „Abbrechen“ endet die Reihe, nach der letzten geht es zu den Flügen.
+    private func next() {
+        // Vierter kommender Flug ohne Plus: Eingabe behalten, dann erst die Bezahlseite (nicht über dem offenen Blatt).
+        if waiting != nil { core.isPaywallPresented = true; return }
+        guard goOn else { queue = []; total = 0; return }
+        goOn = false
+        if queue.isEmpty {
+            if total > 0 { number = ""; total = 0; nav.tab = .flights }
+        } else {
+            current = queue.removeFirst()
         }
     }
 
-    private func add(_ r: FlightInfo) {
-        save(Flight(info: r))
-    }
-
-    @discardableResult
-    private func save(_ f: Flight) -> Bool {
-        let upcoming = flights.filter { $0.isUpcoming() }.count
-        if f.isUpcoming(), !Plan.canAdd(upcomingCount: upcoming, hasAccess: core.purchases.hasAccess) {
-            core.isPaywallPresented = true
-            return false
+    private func save(_ draft: FlightDraft) {
+        guard let f = draft.flight() else { return }
+        guard Plan.canSave(f, among: flights, hasAccess: core.purchases.hasAccess) else {
+            waiting = draft
+            return
         }
+        // Mit dem ersten eigenen Flug verschwinden die Beispiele.
+        DemoData.removeSamples(from: context)
         context.insert(f)
         try? context.save()
         Haptics.success()
-        number = ""; results = []; searched = ""
-        nav.tab = .flights
-        return true
+        goOn = true
     }
 }
 
-/// Flug von Hand eintragen (ohne Flugdaten-Quelle): Nummer, von, nach, Abflug, Dauer.
+/// Strecke und Zeiten von Hand eintragen oder ändern. Uhrzeiten wie auf der Buchung, also jeweils in Ortszeit.
 struct ManualFlightView: View {
-    var prefillNumber: String
-    var day: Date
-    var prefillFrom = ""
-    var prefillTo = ""
-    var prefillSeat = ""
-    var onSave: (Flight) -> Void
+    @State var draft: FlightDraft
+    /// (Nummer, Gesamtzahl) bei mehreren Strecken.
+    let step: (Int, Int)?
+    let onSave: (FlightDraft) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var number = ""
-    @State private var from = ""
-    @State private var to = ""
-    @State private var departure = Date()
-    @State private var hours = 2
-    @State private var minutes = 0
-    @State private var seat = ""
-
-    private var valid: Bool {
-        !FlightNumber.normalize(number).isEmpty && Airports.find(from) != nil && Airports.find(to) != nil && from != to
-    }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(T("add.number.hint"), text: $number).textInputAutocapitalization(.characters).autocorrectionDisabled()
-                    Picker(T("manual.from"), selection: $from) { airportOptions }
-                    Picker(T("manual.to"), selection: $to) { airportOptions }
-                    DatePicker(T("manual.departure"), selection: $departure)
-                    Stepper(T("manual.duration", (hours * 60 + minutes).hoursMinutes),
-                            onIncrement: { step(15) }, onDecrement: { step(-15) })
-                    TextField(T("detail.seat"), text: $seat).textInputAutocapitalization(.characters)
+                    TextField(T("add.number.hint"), text: $draft.number).textInputAutocapitalization(.characters).autocorrectionDisabled()
+                    airportRow(T("manual.from"), code: $draft.from)
+                    airportRow(T("manual.to"), code: $draft.to)
+                    DatePicker(T("add.day"), selection: $draft.day, displayedComponents: .date)
+                } header: {
+                    if let step { Text(T("manual.step", step.0, step.1)) }
+                } footer: {
+                    if draft.fromPass { Text(T("manual.fromPass")) }
+                }
+                Section {
+                    timeRow(T("detail.departure"), text: $draft.depText, place: draft.from, id: "depTime")
+                    timeRow(T("detail.arrival"), text: $draft.arrText, place: draft.to, id: "arrTime")
+                    if let t = draft.times() {
+                        LabeledContent(T("detail.duration"), value: Int(t.arrival.timeIntervalSince(t.departure) / 60).hoursMinutes)
+                    }
                 } footer: {
                     Text(T("manual.footer"))
+                }
+                Section {
+                    TextField(T("detail.seat"), text: $draft.seat).textInputAutocapitalization(.characters)
+                    TextField(T("detail.booking"), text: $draft.bookingCode).textInputAutocapitalization(.characters)
                 }
             }
             .navigationTitle(T("add.manual"))
@@ -272,34 +262,81 @@ struct ManualFlightView: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("action.save")) {
-                        let f = Flight(number: number, origin: from, destination: to, scheduledDeparture: departure,
-                                       scheduledArrival: departure.addingTimeInterval(TimeInterval((hours * 60 + minutes) * 60)))
-                        f.seat = seat.uppercased()
+                        onSave(draft)
                         dismiss()
-                        onSave(f)
                     }
-                    .disabled(!valid)
+                    .disabled(!draft.isValid)
+                    .accessibilityIdentifier("saveFlight")
                 }
-            }
-            .onAppear {
-                number = prefillNumber
-                if Airports.find(prefillFrom) != nil { from = prefillFrom }
-                if Airports.find(prefillTo) != nil { to = prefillTo }
-                seat = prefillSeat
-                let cal = Calendar.current
-                departure = cal.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day
             }
         }
     }
 
-    @ViewBuilder
-    private var airportOptions: some View {
-        Text("–").tag("")
-        ForEach(Airports.all.sorted { $0.city < $1.city }) { a in Text("\(a.city) · \(a.iata)").tag(a.iata) }
+    private func airportRow(_ label: String, code: Binding<String>) -> some View {
+        NavigationLink {
+            AirportPicker(title: label, code: code)
+        } label: {
+            HStack {
+                Text(label)
+                Spacer()
+                if let a = Airports.find(code.wrappedValue) {
+                    Text("\(a.city) · \(a.iata)").foregroundStyle(.secondary)
+                } else {
+                    // Kürzel von der Bordkarte, das die Tabelle nicht kennt: sagen statt still leeren.
+                    Text(code.wrappedValue.isEmpty ? T("manual.choose") : T("manual.unknownAirport", code.wrappedValue)).foregroundStyle(Palette.muted)
+                }
+            }
+        }
     }
 
-    private func step(_ delta: Int) {
-        let total = min(20 * 60, max(15, hours * 60 + minutes + delta))
-        hours = total / 60; minutes = total % 60
+    private func timeRow(_ label: String, text: Binding<String>, place: String, id: String) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label)
+                if let a = Airports.find(place) { Text(T("manual.localTime", a.city)).font(.footnote).foregroundStyle(.secondary) }
+            }
+            Spacer()
+            TextField("00:00", text: text)
+                .keyboardType(.numberPad)
+                .multilineTextAlignment(.trailing)
+                .font(Typo.light(26, .title2))
+                .frame(maxWidth: 110)
+                .onChange(of: text.wrappedValue) { _, new in
+                    let pretty = ClockTime.pretty(new)
+                    if pretty != new { text.wrappedValue = pretty }
+                }
+                .accessibilityLabel(label)
+                .accessibilityIdentifier(id)
+        }
+    }
+}
+
+/// Flughafen suchen: Stadt, Name oder Kürzel.
+struct AirportPicker: View {
+    let title: String
+    @Binding var code: String
+    @State private var query = ""
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        List(Airports.search(query)) { a in
+            Button {
+                code = a.iata
+                dismiss()
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(a.city).foregroundStyle(Palette.ink)
+                        if !a.name.isEmpty { Text(a.name).font(.footnote).foregroundStyle(.secondary) }
+                    }
+                    Spacer()
+                    Text(a.iata).font(Typo.mono(15)).foregroundStyle(a.iata == code ? Palette.accent : Palette.muted)
+                }
+            }
+        }
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: T("manual.search"))
+        .autocorrectionDisabled()
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
