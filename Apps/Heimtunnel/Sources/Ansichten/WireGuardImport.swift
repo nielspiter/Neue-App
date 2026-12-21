@@ -15,6 +15,9 @@ struct WireGuardImportAnsicht: View {
     let fertig: (WireGuardKonfig, String) -> Void
     /// Läuft das Anlegen gerade (Knopf gesperrt).
     var speichert = false
+    /// Beim Bearbeiten: die gespeicherten Einstellungen, damit sich auch nur der Name ändern lässt.
+    var vorhanden: WireGuardKonfig?
+    var vorhandenerName = ""
     @State private var sucherOffen = false
     @State private var dateiOffen = false
     @State private var fehler: String?
@@ -23,14 +26,16 @@ struct WireGuardImportAnsicht: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: HTStyle.Mass.abstand) {
-            Text(T("wg.import.title"))
+            Text(T(vorhandenerName.isEmpty ? "wg.import.title" : "homes.edit.title"))
                 .font(HTStyle.Schrift.titel)
                 .foregroundStyle(HTStyle.Farbe.text)
                 .accessibilityAddTraits(.isHeader)
-            Text(T("wg.import.help"))
-                .font(HTStyle.Schrift.zeile)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
+            if gelesen == nil {
+                Text(T("wg.import.help"))
+                    .font(HTStyle.Schrift.zeile)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if let k = gelesen {
                 zusammenfassung(k)
                 namensFeld
@@ -38,7 +43,7 @@ struct WireGuardImportAnsicht: View {
                     .font(HTStyle.Schrift.klein)
                     .foregroundStyle(HTStyle.Farbe.leise)
                     .fixedSize(horizontal: false, vertical: true)
-                Button(T("wg.import.use")) { fertig(k, name) }
+                Button(T(vorhandenerName.isEmpty ? "wg.import.use" : "homes.edit.save")) { fertig(k, name) }
                     .buttonStyle(HTHauptKnopf(aktiv: !speichert))
                     .disabled(speichert)
                 Button(T("wg.import.again")) {
@@ -63,6 +68,12 @@ struct WireGuardImportAnsicht: View {
             }
         }
         .padding(HTStyle.Mass.rand)
+        .onAppear {
+            if gelesen == nil, let vorhanden {
+                gelesen = vorhanden
+                name = vorhandenerName
+            }
+        }
         .sheet(isPresented: $sucherOffen) {
             WireGuardQRSucher { text in
                 sucherOffen = false

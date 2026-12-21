@@ -143,6 +143,12 @@ struct TagebuchAnsicht: View {
                         .font(HTStyle.Schrift.zeile)
                         .foregroundStyle(HTStyle.Farbe.leise)
                         .fixedSize(horizontal: false, vertical: true)
+                } else if g.eintraege.contains(where: \.geschuetzt) {
+                    Text(dauerSatz(g) + " · " + T("diary.duration.unknown"))
+                        .font(HTStyle.Schrift.zeile)
+                        .foregroundStyle(HTStyle.Farbe.leise)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 6)
                 } else {
                     Text(T("diary.day.none"))
                         .font(HTStyle.Schrift.zeile)
@@ -167,7 +173,7 @@ struct TagebuchAnsicht: View {
         d.formatted(.dateTime.hour().minute().locale(AppLanguageChoice.locale))
     }
 
-    /// „12:06 – 12:48“; ohne Dauer (fremdes WLAN ohne Tunnel) nur die Uhrzeit.
+    /// „12:06 – 12:48“; mit unbekanntem Ende oder ohne Dauer (fremdes WLAN ohne Tunnel) nur die Uhrzeit.
     private func zeitspanne(_ e: TagebuchEintrag) -> String {
         guard e.dauer > 0 else { return uhrzeit(e.beginn) }
         return uhrzeit(e.beginn) + " – " + uhrzeit(e.beginn.addingTimeInterval(e.dauer))
@@ -179,6 +185,7 @@ struct TagebuchAnsicht: View {
         var teile: [String] = []
         if let name = e.zuhauseName { teile.append(name) }
         if let auto = e.automatisch { teile.append(auto ? T("diary.mode.auto") : T("diary.mode.manual")) }
+        if e.nurHeimnetz == true { teile.append(T("diary.homeonly")) }
         if teile.isEmpty { return T("diary.legend.on") }
         return teile.joined(separator: " · ")
     }
@@ -192,7 +199,7 @@ struct TagebuchAnsicht: View {
                     .lineLimit(1)
                 Spacer(minLength: HTStyle.Mass.eng)
                 if e.geschuetzt {
-                    Text(e.dauer.dauerText)
+                    Text(e.dauerUnbekannt == true ? T("diary.duration.unknown") : e.dauer.dauerText)
                         .font(HTStyle.Schrift.klein)
                         .foregroundStyle(HTStyle.Farbe.leise)
                         .lineLimit(1)

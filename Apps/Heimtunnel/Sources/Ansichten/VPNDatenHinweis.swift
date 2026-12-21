@@ -20,9 +20,10 @@ struct VPNDatenHinweisText: View {
     }
 }
 
-/// Ganze Seite mit Titel und „Weiter“.
+/// Ganze Seite: drei fette Aussagen in fünf Sekunden lesbar, der volle Text hinter „Alles lesen“, darunter „Weiter“.
 struct VPNDatenHinweisSeite: View {
     let weiter: () -> Void
+    @State private var allesLesen = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -33,8 +34,23 @@ struct VPNDatenHinweisSeite: View {
                         .foregroundStyle(HTStyle.Farbe.text)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
-                    Haarlinie()
-                    VPNDatenHinweisText()
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(["vpninfo.short.1", "vpninfo.short.2", "vpninfo.short.3"], id: \.self) { key in
+                            Haarlinie()
+                            Text(T(key))
+                                .font(HTStyle.Schrift.aussage)
+                                .foregroundStyle(HTStyle.Farbe.text)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                        }
+                        Haarlinie()
+                    }
+                    Button(T(allesLesen ? "vpninfo.less" : "vpninfo.more")) { allesLesen.toggle() }
+                        .font(HTStyle.Schrift.zeileMittel)
+                        .foregroundStyle(HTStyle.Farbe.text)
+                        .underline()
+                        .frame(minHeight: HTStyle.Mass.minZiel)
+                    if allesLesen { VPNDatenHinweisText() }
                 }
                 .padding(.horizontal, HTStyle.Mass.rand)
                 .padding(.top, HTStyle.Mass.abstand)

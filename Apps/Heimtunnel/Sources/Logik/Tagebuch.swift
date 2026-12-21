@@ -11,6 +11,10 @@ struct TagebuchEintrag: Codable, Identifiable, Equatable {
     var zuhauseName: String? = nil
     /// true = vom Auto-Schutz gestartet, false = von Hand, nil = unbekannt (ältere Einträge, Start aus den iOS-Einstellungen).
     var automatisch: Bool? = nil
+    /// true = das Ende hat niemand gesehen (App war zu): `dauer` ist dann 0 und die Ansicht sagt „Dauer unbekannt“.
+    var dauerUnbekannt: Bool? = nil
+    /// true = nur das Heimnetz lief durch den Tunnel, das Internet direkt.
+    var nurHeimnetz: Bool? = nil
 }
 
 /// Tagebuch mit fester Obergrenze; neueste Einträge zuerst.
@@ -30,6 +34,27 @@ struct Tagebuch: Codable, Equatable {
         if eintraege.count > Self.maximum {
             eintraege.removeLast(eintraege.count - Self.maximum)
         }
+    }
+
+    /// Dieselbe Verbindung kann zweimal gemeldet werden (App und Tunnel-Erweiterung): dann ergänzen statt doppelt eintragen.
+    mutating func eintragenOderErgaenzen(_ e: TagebuchEintrag) {
+        guard e.geschuetzt, let i = eintraege.firstIndex(where: { $0.geschuetzt && abs($0.beginn.timeIntervalSince(e.beginn)) < 60 }) else {
+            hinzufuegen(e)
+            return
+        }
+        var alt = eintraege[i]
+        if alt.dauerUnbekannt == true, e.dauerUnbekannt != true {
+            alt.dauer = e.dauer
+            alt.dauerUnbekannt = nil
+        } else if alt.dauerUnbekannt != true, e.dauerUnbekannt != true {
+            // Das frühere Ende ist das echte: Die App erfährt es höchstens später.
+            alt.dauer = Swift.min(alt.dauer, e.dauer)
+        }
+        alt.wlanName = alt.wlanName ?? e.wlanName
+        alt.zuhauseName = alt.zuhauseName ?? e.zuhauseName
+        alt.automatisch = alt.automatisch == false || e.automatisch == false ? false : (alt.automatisch ?? e.automatisch)
+        alt.nurHeimnetz = alt.nurHeimnetz ?? e.nurHeimnetz
+        eintraege[i] = alt
     }
 
     mutating func leeren() { eintraege = [] }
@@ -153,7 +178,7 @@ extension Tagebuch {
         let f = ISO8601DateFormatter()
         var zeilen = [kopf.map(Self.zelle).joined(separator: ";")]
         for e in eintraege {
-            let minuten = String(Int((e.dauer / 60).rounded()))
+            let minuten = e.dauerUnbekannt == true ? "" : String(Int((e.dauer / 60).rounded()))
             zeilen.append([f.string(from: e.beginn), e.wlanName ?? ohneWLAN, minuten, e.geschuetzt ? ja : nein]
                 .map(Self.zelle).joined(separator: ";"))
         }

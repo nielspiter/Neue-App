@@ -78,15 +78,15 @@ extension HTStilSatz {
         name: "Stillgrau",
         grund: HTFarbPaar(0xFFFFFF, 0x0B0B0F),
         text: HTFarbPaar(0x17181B, 0xF2F2F4),
-        leise: HTFarbPaar(0x6B7280, 0x9CA0A8),
+        leise: HTFarbPaar(0x5A636B, 0xA6ABB3),
         akzent: HTFarbPaar(0x17181B, 0xF2F2F4),
         aufAkzent: HTFarbPaar(0xFFFFFF, 0x0B0B0F),
         feld: HTFarbPaar(0xF6F7F9, 0x16171C),
         linie: HTFarbPaar(0xE2E3E6, 0x2A2B31),
         haar: HTFarbPaar(0xECEDF0, 0x1F2026),
-        gut: HTFarbPaar(0x6FAE12, 0xB8E04A),
+        gut: HTFarbPaar(0x5FA80F, 0xB8E04A),
         vorsicht: HTFarbPaar(0xE8A33D, 0xF0B455),
-        schlecht: HTFarbPaar(0xE5484D, 0xFF6B6F),
+        schlecht: HTFarbPaar(0xD92D2A, 0xFF6B6F),
         titelFett: "System-Semibold",
         titelHalbfett: "System-Medium",
         textNormal: "System-Regular",
@@ -229,6 +229,8 @@ enum HTStyle {
         static let warnung = farbe(HTStyle.aktiv.vorsicht)
         static let schlecht = farbe(HTStyle.aktiv.schlecht)
         static let streckeAus = farbe(HTStyle.aktiv.haar)
+        /// Leere Röhre (Markenzeichen, D1).
+        static let roehre = farbe(HTFarbPaar(0xE6EAEE, 0x26282E))
         /// Weicher Schatten (nur Hauptknopf und die nachgebaute iOS-Abfrage).
         static let schatten = Color.black.opacity(0.08)
 
@@ -279,17 +281,17 @@ enum HTStyle {
         static let regelStark = textSchrift(HTStyle.aktiv.textFett, 16, .body, .bold)
         static let klein = textSchrift(HTStyle.aktiv.textNormal, 13, .footnote, .regular)
         static let kleinStark = textSchrift(HTStyle.aktiv.textFett, 13, .footnote, .bold)
-        static let mini = textSchrift(HTStyle.aktiv.textNormal, 12, .caption, .regular)
-        static let miniStark = textSchrift(HTStyle.aktiv.textFett, 12, .caption, .bold)
+        static let mini = textSchrift(HTStyle.aktiv.textNormal, 13, .caption, .regular)
+        static let miniStark = textSchrift(HTStyle.aktiv.textFett, 13, .caption, .bold)
         static let abschnitt = textSchrift(HTStyle.aktiv.textMittel, 14, .subheadline, .medium)
-        static let station = textSchrift(HTStyle.aktiv.textFett, 13, .footnote, .bold)
-        static let streckenText = textSchrift(HTStyle.aktiv.textFett, 11, .caption2, .bold)
-        static let reiter = textSchrift(HTStyle.aktiv.textMittel, 11, .caption2, .medium)
-        static let reiterAktiv = textSchrift(HTStyle.aktiv.textFett, 11, .caption2, .bold)
+        static let station = textSchrift(HTStyle.aktiv.textMittel, 15, .subheadline, .medium)
+        static let streckenText = textSchrift(HTStyle.aktiv.textFett, 13, .footnote, .bold)
+        static let reiter = textSchrift(HTStyle.aktiv.textMittel, 13, .caption2, .medium)
+        static let reiterAktiv = textSchrift(HTStyle.aktiv.textFett, 13, .caption2, .bold)
         static let wippeUnter = textSchrift(HTStyle.aktiv.textMittel, 13, .footnote, .medium)
 
         // Zahlen und Herkunft (Sometype Mono)
-        static let etikett = monoSchrift(HTStyle.aktiv.monoNormal, 11, .caption2, .regular)
+        static let etikett = monoSchrift(HTStyle.aktiv.monoNormal, 13, .caption2, .regular)
         static let uhrzeit = monoSchrift(HTStyle.aktiv.monoNormal, 13, .footnote, .regular)
         static let zahl = monoSchrift(HTStyle.aktiv.monoHalbfett, 20, .title3, .semibold)
         static let zaehlwerk = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 64, .largeTitle, .light) }
@@ -303,6 +305,7 @@ enum HTStyle {
         /// Urteil in einem Satz (WLAN-Prüfung).
         static let urteil = kopfSchrift(HTStyle.aktiv.titelHalbfett, 20, .title3, .semibold)
         /// Titel einer Zeile (Befund, Schritt, weiteres Zuhause).
+        static let aussage = textSchrift(HTStyle.aktiv.textFett, 17, .body, .bold)
         static let zeilenTitel = textSchrift(HTStyle.aktiv.textMittel, 16, .body, .medium)
         /// Herkunft einer Aussage („gemessen“, „vermutet“) in Grotesk statt Mono, gut lesbar.
         static let herkunft = textSchrift(HTStyle.aktiv.textMittel, 13, .footnote, .medium)

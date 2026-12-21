@@ -9,6 +9,7 @@ struct ZuhauseAnsicht: View {
     @EnvironmentObject private var plus: PlusStore
     let zeigeEinrichten: () -> Void
     let zeigeBezahlseite: () -> Void
+    let bearbeiten: (HomeTunnel) -> Void
     @State private var zuLoeschen: HomeTunnel?
 
     var body: some View {
@@ -129,11 +130,24 @@ struct ZuhauseAnsicht: View {
             }
             .accessibilityElement(children: .combine)
             .padding(.top, 18)
+            if let rat = ursache(home) {
+                Text(rat)
+                    .font(HTStyle.Schrift.zeile)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
+            }
             grosserKnopf(home, nutzbar: nutzbar)
                 .padding(.top, 22)
-            loeschKnopf(home)
+            Button(T("homes.edit")) { bearbeiten(home) }
+                .font(HTStyle.Schrift.zeileMittel)
+                .foregroundStyle(HTStyle.Farbe.text)
+                .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
+                .accessibilityLabel(Text(T("homes.edit.a11y", home.name)))
+                .padding(.top, 6)
         }
         .contextMenu {
+            Button(T("homes.edit")) { bearbeiten(home) }
             Button(T("homes.delete"), role: .destructive) { zuLoeschen = home }
         }
     }
@@ -165,7 +179,11 @@ struct ZuhauseAnsicht: View {
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 12) {
                 Button {
-                    if nutzbar { daten.aktiveID = home.id } else { zeigeBezahlseite() }
+                    if nutzbar {
+                        Task { await TunnelBedienung.zielWaehlen(home, daten: daten, tunnel: tunnel, plus: plus) }
+                    } else {
+                        zeigeBezahlseite()
+                    }
                 } label: {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(home.name)
@@ -189,20 +207,19 @@ struct ZuhauseAnsicht: View {
                 .accessibilityHint(Text(T("homes.select.hint")))
                 wortKnopf(home, nutzbar: nutzbar)
             }
-            .padding(.top, 14)
-            loeschKnopf(home)
+            .padding(.vertical, 10)
+            .frame(minHeight: 72)
         }
         .contextMenu {
+            Button(T("homes.edit")) { bearbeiten(home) }
             Button(T("homes.delete"), role: .destructive) { zuLoeschen = home }
         }
     }
 
-    private func loeschKnopf(_ home: HomeTunnel) -> some View {
-        Button(T("homes.delete")) { zuLoeschen = home }
-            .font(HTStyle.Schrift.mini)
-            .foregroundStyle(HTStyle.Farbe.leise)
-            .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
-            .accessibilityLabel(Text(T("homes.delete.a11y", home.name)))
+    /// Ein Satz zur wahrscheinlichen Ursache, solange das Zuhause nicht erreichbar ist.
+    private func ursache(_ home: HomeTunnel) -> String? {
+        guard daten.aktivesZuhause?.id == home.id, daten.letzterBefund?.zuhause == .nichtGefunden else { return nil }
+        return T(daten.letzterBefund?.anmeldeseite == .keinInternet ? "check.portal.offline" : "homes.cause.notfound")
     }
 
     private func zielZustand(_ home: HomeTunnel, nutzbar: Bool, aktiv: Bool) -> (LeuchtenFarbe, String) {
@@ -270,8 +287,8 @@ struct ZuhauseAnsicht: View {
             Button(T("homes.button.disconnect")) { ausfuehren(a, home) }
                 .buttonStyle(HTNebenKnopf())
         case .pruefen:
-            Button(T("homes.button.check")) { ausfuehren(a, home) }
-                .buttonStyle(HTNebenKnopf())
+            Button(T("homes.check.connection")) { ausfuehren(a, home) }
+                .buttonStyle(HTHauptKnopf(aktiv: !gesperrt(a)))
                 .disabled(gesperrt(a))
         case .plus:
             Button(T("homes.button.plus")) { ausfuehren(a, home) }
@@ -306,12 +323,6 @@ struct ZuhauseAnsicht: View {
     }
 
     private func loeschen(_ home: HomeTunnel) async {
-        let warEingerichtet = tunnel.eingerichteteID == home.id
-        daten.entfernen(home)
-        if warEingerichtet {
-            await tunnel.entfernen()
-        } else if home.art == .wireGuard {
-            await tunnel.wireGuardAufraeumen(home.id)
-        }
+        await TunnelBedienung.loeschen(home, daten: daten, tunnel: tunnel)
     }
 }

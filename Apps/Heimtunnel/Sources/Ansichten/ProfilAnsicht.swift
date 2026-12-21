@@ -144,10 +144,6 @@ struct ProfilAnsicht: View {
         return wahl.nativeName
     }
 
-    private var sprachKuerzel: String {
-        AppLanguageChoice.supported.map { $0.uppercased() }.joined(separator: " · ")
-    }
-
     private var aufDiesemIPhone: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("profile.onphone"))
@@ -160,14 +156,7 @@ struct ProfilAnsicht: View {
                     ForEach(AppLanguageChoice.allCases) { Text($0.nativeName).tag($0.rawValue) }
                 }
             } label: {
-                VStack(alignment: .leading, spacing: 0) {
-                    zeile(T("profile.language"), wert: spracheName)
-                    Text(verbatim: sprachKuerzel)
-                        .font(HTStyle.Schrift.etikett)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                        .padding(.top, -6)
-                        .padding(.bottom, 10)
-                }
+                zeile(T("profile.language"), wert: spracheName)
             }
             .accessibilityLabel(Text(T("profile.language")))
             .accessibilityValue(Text(spracheName))

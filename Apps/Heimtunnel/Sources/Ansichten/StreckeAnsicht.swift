@@ -1,12 +1,17 @@
 import SwiftUI
 
-/// Markenzeichen 1: die Strecke iPhone · WLAN · Zuhause als gezeichnete Leitung mit drei Stationen im Anzeige-Feld.
-/// Ungeschützt: Abschnitt 1 rot gestrichelt, Abschnitt 2 grau („Tunnel aus“). Verbunden: beide schwarz durchgezogen.
+/// Markenzeichen: der Tunnel als Röhre vom iPhone über das WLAN bis nach Hause.
+/// Getrennt: gestrichelter Rand bis zum WLAN, dahinter leer. Beim Verbinden füllt sich die Röhre von links bis zum Zuhause.
+/// Der Zustand ist auch ohne Farbe erkennbar (gestrichelt gegen gefüllt).
 struct StreckeAnsicht: View {
     let zustand: TunnelZustand
     let befund: WLANBefund?
     let zuhauseName: String?
-    let autoText: String
+    /// Nur das Heimnetz läuft durch den Tunnel, das Internet direkt: schmale Füllung in der Röhre.
+    var nurHeimnetz = false
+    @Environment(\.accessibilityReduceMotion) private var wenigBewegung
+
+    private let hoehe: CGFloat = 28
 
     private var geschuetzt: Bool { zustand == .verbunden }
 
@@ -15,197 +20,84 @@ struct StreckeAnsicht: View {
         return b.sicherheit == .offen || b.sicherheit == .wep
     }
 
+    /// Wie weit die Röhre gefüllt ist (0 = leer, 1 = bis nach Hause).
+    static func fuellung(_ z: TunnelZustand) -> CGFloat {
+        switch z {
+        case .verbunden: return 1
+        case .verbindet: return 0.5
+        case .aus, .nichtEingerichtet, .trennt: return 0
+        }
+    }
+
     var body: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 0) {
-                Color.clear.frame(width: HTStyle.Mass.station / 2)
-                abschnittsText(T(abschnitt1Key), warn: !geschuetzt && wlanOffen, gut: geschuetzt)
-                abschnittsText(T(abschnitt2Key), warn: false, gut: geschuetzt)
-                Color.clear.frame(width: HTStyle.Mass.station / 2)
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                symbol("iphone", farbe: HTStyle.Farbe.text)
+                roehre
+                symbol(zuhauseName == nil ? "house" : "house.fill",
+                       farbe: zuhauseName == nil ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
             }
-            HStack(spacing: 0) {
-                station(.iphone, gefuellt: false, leuchte: nil)
-                linie(stil: abschnitt1Stil)
-                station(.wlan, gefuellt: false, leuchte: wlanLeuchte)
-                linie(stil: abschnitt2Stil)
-                station(.zuhause, gefuellt: zuhauseName != nil, leuchte: zuhauseLeuchte)
+            HStack(alignment: .top, spacing: 6) {
+                name(T("route.phone"), .leading)
+                name(befund?.name ?? T("route.network"), .center)
+                name(zuhauseName ?? T("route.home"), .trailing)
             }
-            .frame(height: HTStyle.Mass.station)
-            HStack(alignment: .top, spacing: 4) {
-                beschriftung(T("route.phone"), autoText, ausrichtung: .leading)
-                beschriftung(befund?.name ?? T("route.network"), T(sicherheitKey), ausrichtung: .center)
-                beschriftung(T("route.home"), zuhauseName ?? T("route.home.none"), ausrichtung: .trailing)
-            }
-            .padding(.top, 4)
         }
-        // Leicht: frei auf dem Grund, ohne Feld und Rahmen (Entwurf Start 2).
-        .padding(.horizontal, HTStyle.aktiv.leicht ? 0 : HTStyle.Mass.abstand)
-        .padding(.top, HTStyle.aktiv.leicht ? 0 : 14)
-        .padding(.bottom, HTStyle.aktiv.leicht ? 0 : 12)
-        .background(HTStyle.aktiv.leicht ? Color.clear : HTStyle.Farbe.flaeche)
-        // Im leichten Stil ohne Feld: kein Zuschnitt, sonst schneiden die runden Ecken die äußeren Beschriftungen ab.
-        .clipShape(RoundedRectangle(cornerRadius: HTStyle.aktiv.leicht ? 0 : HTStyle.Mass.radius))
-        .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius)
-            .stroke(HTStyle.aktiv.leicht ? Color.clear : HTStyle.Farbe.haar, lineWidth: HTStyle.Mass.linie))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(geschuetzt ? T("route.a11y.on", zuhauseName ?? T("route.home")) : T("route.a11y.off"))
+        .accessibilityLabel(vorleseText)
     }
 
-    // MARK: Zustand → Darstellung
-
-    private enum LinienStil { case durchgezogen, warnGestrichelt, gestrichelt, aus }
-
-    private var abschnitt1Stil: LinienStil {
-        if geschuetzt { return .durchgezogen }
-        return wlanOffen ? .warnGestrichelt : .gestrichelt
+    private var vorleseText: String {
+        guard geschuetzt else { return T("route.a11y.off") }
+        if nurHeimnetz { return T("start.sentence.homeonly", zuhauseName ?? T("route.home")) }
+        return T("route.a11y.on", zuhauseName ?? T("route.home"))
     }
 
-    private var abschnitt2Stil: LinienStil {
-        switch zustand {
-        case .verbunden: return .durchgezogen
-        case .verbindet: return .gestrichelt
-        default: return .aus
-        }
-    }
-
-    private var abschnitt1Key: String {
-        if geschuetzt { return "route.tunnel.on" }
-        return wlanOffen ? "route.unprotected" : "route.notunnel"
-    }
-
-    private var abschnitt2Key: String {
-        switch zustand {
-        case .verbunden: return "route.tunnel.on"
-        case .verbindet: return "start.state.connecting"
-        default: return "route.tunnel.off"
-        }
-    }
-
-    private var sicherheitKey: String {
-        guard let b = befund else { return "route.sec.unchecked" }
-        switch b.sicherheit {
-        case .offen: return "route.sec.open"
-        case .wep: return "route.sec.weak"
-        case .wpaPersonal, .wpaEnterprise: return "route.sec.ok"
-        case .unbekannt: return "route.sec.unknown"
-        case .keinWLAN: return "route.sec.cellular"
-        }
-    }
-
-    private var wlanLeuchte: LeuchtenFarbe? {
-        if geschuetzt { return .gruen }
-        guard let b = befund else { return nil }
-        return LeuchtenFarbe(WLANBewertung.verschluesselung(b).ampel)
-    }
-
-    private var zuhauseLeuchte: LeuchtenFarbe? {
-        guard zuhauseName != nil else { return nil }
-        if befund?.zuhause == .nichtGefunden { return .rot }
-        return .gruen
-    }
-
-    // MARK: Bausteine
-
-    private enum Halt { case iphone, wlan, zuhause }
-
-    @ViewBuilder
-    private func station(_ halt: Halt, gefuellt: Bool, leuchte: LeuchtenFarbe?) -> some View {
-        if HTStyle.aktiv.leicht {
-            stationLeicht(halt, gefuellt: gefuellt, leuchte: leuchte)
-        } else {
-            stationSchwer(gefuellt: gefuellt, leuchte: leuchte)
-        }
-    }
-
-    /// Leicht: iPhone voller kleiner Punkt, WLAN feiner Ring in Statusfarbe, Zuhause etwas größerer voller Punkt.
-    @ViewBuilder
-    private func stationLeicht(_ halt: Halt, gefuellt: Bool, leuchte: LeuchtenFarbe?) -> some View {
-        switch halt {
-        case .iphone:
-            Circle()
-                .fill(HTStyle.Farbe.text)
-                .frame(width: 10, height: 10)
-                .frame(width: HTStyle.Mass.station, height: HTStyle.Mass.station)
-        case .wlan:
-            Circle()
-                .fill(HTStyle.Farbe.grund)
-                .overlay(Circle().stroke(leuchte?.farbe ?? HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.stationRahmen))
-                .frame(width: 10, height: 10)
-                .frame(width: HTStyle.Mass.station, height: HTStyle.Mass.station)
-        case .zuhause:
-            Circle()
-                .fill(gefuellt ? (leuchte?.farbe ?? HTStyle.Farbe.linie) : HTStyle.Farbe.grund)
-                .overlay(Circle().stroke(gefuellt ? Color.clear : HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.stationRahmen))
-                .frame(width: 14, height: 14)
-                .frame(width: HTStyle.Mass.station, height: HTStyle.Mass.station)
-        }
-    }
-
-    private func stationSchwer(gefuellt: Bool, leuchte: LeuchtenFarbe?) -> some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste)
-                .fill(gefuellt ? HTStyle.Farbe.linie : HTStyle.Farbe.grund)
-            RoundedRectangle(cornerRadius: HTStyle.Mass.radiusTaste)
-                .stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.stationRahmen)
-            if let leuchte {
-                Leuchte(farbe: leuchte, groesse: 10)
+    private var roehre: some View {
+        GeometryReader { geo in
+            let breite = geo.size.width
+            let randFarbe: Color = wlanOffen ? HTStyle.Farbe.schlecht : HTStyle.Farbe.leise
+            ZStack(alignment: .leading) {
+                Capsule().fill(HTStyle.Farbe.roehre)
+                if Self.fuellung(zustand) == 0 {
+                    // Bis zum WLAN läuft der Verkehr offen: gestrichelter Rand ohne Füllung.
+                    ZStack {
+                        Capsule().fill(HTStyle.Farbe.grund)
+                        Capsule().strokeBorder(randFarbe, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [6, 6]))
+                    }
+                    .frame(width: breite / 2)
+                }
+                Capsule()
+                    .fill(HTStyle.Farbe.gut)
+                    .frame(width: breite * Self.fuellung(zustand), height: nurHeimnetz ? 10 : hoehe)
+                    .padding(.leading, nurHeimnetz && geschuetzt ? 4 : 0)
+                // Halt „WLAN“ in der Mitte.
+                Circle()
+                    .fill(HTStyle.Farbe.grund)
+                    .overlay(Circle().stroke(geschuetzt ? HTStyle.Farbe.gut : randFarbe, lineWidth: 2.5))
+                    .frame(width: 14, height: 14)
+                    .position(x: breite / 2, y: hoehe / 2)
             }
+            .animation(wenigBewegung ? nil : .easeInOut(duration: 0.8), value: zustand)
         }
-        .frame(width: HTStyle.Mass.station, height: HTStyle.Mass.station)
+        .frame(height: hoehe)
     }
 
-    @ViewBuilder
-    private func linie(stil: LinienStil) -> some View {
-        switch stil {
-        case .durchgezogen:
-            // Leicht: geschützte Strecke in der Markenfarbe (Stillgrau: Grafit), schwer: schwarz.
-            GestrichelteLinie()
-                .stroke(HTStyle.aktiv.leicht ? HTStyle.Farbe.akzent : HTStyle.Farbe.linie, style: StrokeStyle(lineWidth: HTStyle.Mass.strecke, lineCap: .round))
-                .frame(maxWidth: .infinity)
-        case .warnGestrichelt:
-            GestrichelteLinie()
-                .stroke(HTStyle.Farbe.schlecht, style: StrokeStyle(lineWidth: HTStyle.Mass.strecke, lineCap: .round, dash: HTStyle.Mass.strichMuster))
-                .frame(maxWidth: .infinity)
-        case .gestrichelt:
-            GestrichelteLinie()
-                .stroke(HTStyle.Farbe.leise, style: StrokeStyle(lineWidth: HTStyle.Mass.strecke, lineCap: .round, dash: HTStyle.Mass.strichMuster))
-                .frame(maxWidth: .infinity)
-        case .aus:
-            GestrichelteLinie()
-                .stroke(HTStyle.aktiv.leicht ? HTStyle.Farbe.linie : HTStyle.Farbe.haar,
-                        style: StrokeStyle(lineWidth: HTStyle.aktiv.leicht ? HTStyle.Mass.linie : HTStyle.Mass.strecke, lineCap: .round))
-                .frame(maxWidth: .infinity)
-        }
-    }
-
-    private func abschnittsText(_ text: String, warn: Bool, gut: Bool) -> some View {
-        let farbe: Color = warn ? HTStyle.Farbe.schlecht : ((gut && HTStyle.aktiv.leicht) ? HTStyle.Farbe.text : HTStyle.Farbe.leise)
-        return Text(text)
-            .font(HTStyle.Schrift.streckenText)
+    private func symbol(_ name: String, farbe: Color) -> some View {
+        Image(systemName: name)
+            .resizable()
+            .scaledToFit()
             .foregroundStyle(farbe)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity)
+            .frame(width: 28, height: 28)
     }
 
-    private func beschriftung(_ name: String, _ unter: String, ausrichtung: TextAlignment) -> some View {
-        let rahmen: Alignment = ausrichtung == .leading ? .leading : (ausrichtung == .trailing ? .trailing : .center)
-        return VStack(alignment: ausrichtung == .leading ? .leading : (ausrichtung == .trailing ? .trailing : .center), spacing: 2) {
-            // Jede Zeile bekommt genau die Spaltenbreite: lange Wörter umbrechen oder verkleinern sich, statt über den Rand zu ragen.
-            Text(name)
-                .font(HTStyle.Schrift.station)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .minimumScaleFactor(0.75)
-                .frame(maxWidth: .infinity, alignment: rahmen)
-            Text(unter)
-                .font(HTStyle.Schrift.mini)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .minimumScaleFactor(0.75)
-                .frame(maxWidth: .infinity, alignment: rahmen)
-        }
-        .multilineTextAlignment(ausrichtung)
-        .lineLimit(3)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: rahmen)
+    private func name(_ text: String, _ seite: Alignment) -> some View {
+        Text(text)
+            .font(HTStyle.Schrift.station)
+            .foregroundStyle(HTStyle.Farbe.text)
+            .lineLimit(2)
+            .minimumScaleFactor(0.85)
+            .multilineTextAlignment(seite == .leading ? .leading : (seite == .trailing ? .trailing : .center))
+            .frame(maxWidth: .infinity, alignment: seite)
     }
 }

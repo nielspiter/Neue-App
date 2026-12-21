@@ -34,8 +34,13 @@ final class TunnelController: ObservableObject {
     /// Ende einer Pause mit Zeitwahl (nil = bis zum nächsten „Nach Hause tunneln“).
     @Published private(set) var pauseBis: Date? = UserDefaults.standard.object(forKey: AutoPause.speicherSchluessel) as? Date
 
-    /// Wird beim Ende einer Verbindung aufgerufen (Beginn, Dauer) – für das Tagebuch.
-    var beiVerbindungsende: ((Date, TimeInterval) -> Void)?
+    /// Wird für jede beendete Verbindung aufgerufen – für das Tagebuch.
+    var beiVerbindungsende: ((VerbindungsEnde) -> Void)?
+    /// Eine neue Verbindung steht (Beginn): WLAN-Name und Startart ergänzen, solange sie frisch sind.
+    var beiVerbindungsbeginn: ((Date) -> Void)?
+    /// Solange die App im Hintergrund war, ist unbekannt, wann eine Verbindung endete.
+    var imHintergrund = false
+    private var uhr = VerbindungsUhr.laden()
 
     /// Die gerade eingerichtete Konfiguration: das iOS-eigene VPN oder die WireGuard-Erweiterung.
     private var manager: NEVPNManager = NEVPNManager.shared()
@@ -44,7 +49,14 @@ final class TunnelController: ObservableObject {
     private var beobachter: NSObjectProtocol?
     private var geladen = false
 
+    /// Nur für Bildschirmfotos (`-demoVerbunden YES`): zeigt den verbundenen Zustand, ohne zu verbinden.
+    private let demoVerbunden = UserDefaults.standard.bool(forKey: "demoVerbunden")
+
     init() {
+        if demoVerbunden {
+            zustand = .verbunden
+            verbundenSeit = Date(timeIntervalSinceNow: -42 * 60)
+        }
         beobachter = NotificationCenter.default.addObserver(forName: .NEVPNStatusDidChange, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.statusUebernehmen() }
         }
@@ -70,6 +82,7 @@ final class TunnelController: ObservableObject {
 
     /// Liest die gespeicherte Konfiguration (beim Start und nach Rückkehr in die App).
     func laden() async {
+        guard !demoVerbunden else { return }
         do {
             // Ist eine WireGuard-Konfiguration von Homevia eingeschaltet, gilt sie; sonst das iOS-eigene VPN.
             if let wg = try await wireGuard.eingeschaltet() {
@@ -85,6 +98,7 @@ final class TunnelController: ObservableObject {
                                                  eingeschaltet: manager.isOnDemandEnabled)
             if !autoPausiert { pauseSetzen(nil) }
             statusUebernehmen()
+            protokollUebernehmen()
         } catch {
             fehlerKey = Fehlertexte.schluessel(fuer: error)
         }
@@ -189,6 +203,12 @@ final class TunnelController: ObservableObject {
         fehlerKey = nil
         do {
             if !geladen { try await ladenRoh(); geladen = true }
+            // Hat zwischendurch eine andere VPN-App übernommen, ist Homevia abgewählt: wieder wählen.
+            if !manager.isEnabled {
+                manager.isEnabled = true
+                try await speichernRoh()
+                try await ladenRoh()
+            }
             // Auto-Schutz nach einer Pause von Hand wieder einschalten.
             let sollAuto = autoSchutz.map { !AutoSchutzRegeln.beschreibung($0).isEmpty } ?? false
             if manager.isOnDemandEnabled != sollAuto {
@@ -199,7 +219,11 @@ final class TunnelController: ObservableObject {
             }
             autoPausiert = false
             pauseSetzen(nil)
-            try manager.connection.startVPNTunnel()
+            if manager is NETunnelProviderManager {
+                try manager.connection.startVPNTunnel(options: ["vonHand": NSNumber(value: true)])
+            } else {
+                try manager.connection.startVPNTunnel()
+            }
         } catch {
             fehlerKey = Fehlertexte.schluessel(fuer: error)
         }
@@ -264,20 +288,42 @@ final class TunnelController: ObservableObject {
     // MARK: Zustand
 
     private func statusUebernehmen() {
+        guard !demoVerbunden else { return }
         let vorher = zustand
         let neu = TunnelZustand(manager.connection.status)
         zustand = neu
         if neu == .verbunden {
-            verbundenSeit = manager.connection.connectedDate ?? verbundenSeit ?? Date()
-        } else if neu == .aus || neu == .nichtEingerichtet {
-            if let seit = verbundenSeit, vorher == .verbunden || vorher == .trennt {
-                beiVerbindungsende?(seit, Date().timeIntervalSince(seit))
+            let seit = manager.connection.connectedDate ?? verbundenSeit ?? Date()
+            verbundenSeit = seit
+            let meldung = uhr.verbunden(seit: seit, zuhauseID: eingerichteteID)
+            uhr.sichern()
+            if let vorige = meldung.vorige { beiVerbindungsende?(vorige) }
+            if meldung.neu { beiVerbindungsbeginn?(seit) }
+        } else if geladen && (neu == .aus || neu == .nichtEingerichtet) {
+            // Nur wenn die App das Ende selbst gesehen hat, ist die Dauer bekannt.
+            let gesehen = !imHintergrund && (vorher == .verbunden || vorher == .trennt)
+            if let ende = uhr.beendet(jetzt: Date(), gesehen: gesehen) {
+                uhr.sichern()
+                beiVerbindungsende?(ende)
             }
             verbundenSeit = nil
+            protokollUebernehmen()
             if vorher == .verbindet || vorher == .verbunden {
                 letztenFehlerHolen()
             }
         }
+    }
+
+    func beginnErgaenzen(wlan: String?, vonHand: Bool?) {
+        uhr.ergaenzen(wlan: wlan, vonHand: vonHand)
+        uhr.sichern()
+    }
+
+    /// WireGuard: abgeschlossene Verbindungen aus dem Protokoll der Erweiterung ins Tagebuch (mit echtem Ende).
+    private func protokollUebernehmen() {
+        guard let melden = beiVerbindungsende else { return }
+        let laeuft = manager is NETunnelProviderManager && [.connected, .connecting, .reasserting].contains(manager.connection.status)
+        VerbindungsProtokoll.abholen(laeuft: laeuft).map(VerbindungsEnde.init).forEach(melden)
     }
 
     /// Warum die Verbindung zuletzt endete (iOS 16+), als einfacher Satz.

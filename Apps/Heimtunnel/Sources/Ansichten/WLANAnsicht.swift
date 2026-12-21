@@ -10,6 +10,9 @@ struct WLANAnsicht: View {
     @EnvironmentObject private var plus: PlusStore
     let zeigeEinrichten: () -> Void
     let zeigeBezahlseite: () -> Void
+    /// Aufgeklappte Prüfpunkte (Titel).
+    @State private var offen: Set<String> = []
+    @State private var wieOffen = false
 
     var body: some View {
         ScrollView {
@@ -53,12 +56,21 @@ struct WLANAnsicht: View {
                     .padding(.horizontal, HTStyle.Mass.rand)
                     .padding(.top, HTStyle.Mass.eng)
 
-                Abschnitt(titel: T("check.how")) {
-                    erklaerung("check.how.enc")
-                    erklaerung("check.how.portal")
-                    erklaerung("check.how.home")
-                    erklaerung("check.how.name")
+                DisclosureGroup(isExpanded: $wieOffen) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        erklaerung("check.how.enc")
+                        erklaerung("check.how.portal")
+                        erklaerung("check.how.home")
+                        erklaerung("check.how.name")
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } label: {
+                    Text(T("check.how"))
+                        .font(HTStyle.Schrift.zeileMittel)
+                        .foregroundStyle(HTStyle.Farbe.text)
+                        .frame(minHeight: HTStyle.Mass.minZiel)
                 }
+                .tint(HTStyle.Farbe.leise)
                 .padding(.horizontal, HTStyle.Mass.rand)
             }
             .padding(.bottom, HTStyle.Mass.abstand)
@@ -212,11 +224,12 @@ struct WLANAnsicht: View {
                 Haarlinie()
                 protokollZeile(leuchte: LeuchtenFarbe(zeile.ampel),
                                titel: T(WLANBewertung.titelKey(zeile.thema)),
+                               kurz: T(WLANBewertung.kurzKey(zeile)),
                                text: T(zeile.textKey),
                                herkunft: WLANBewertung.herkunft(zeile, befund: befund))
             }
             Haarlinie()
-            protokollZeile(leuchte: .aus, titel: T("check.row.reading"), text: T("check.row.reading.text"),
+            protokollZeile(leuchte: .aus, titel: T("check.row.reading"), kurz: nil, text: T("check.row.reading.text"),
                            herkunft: .nichtPruefbar)
             Haarlinie()
             besucheZeile(befund)
@@ -255,24 +268,45 @@ struct WLANAnsicht: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func protokollZeile(leuchte: LeuchtenFarbe, titel: String, text: String, herkunft: Herkunft) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Leuchte(farbe: leuchte)
-                .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(titel)
-                    .font(HTStyle.Schrift.zeilenTitel)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                Text(text)
-                    .font(HTStyle.Schrift.klein)
-                    .foregroundStyle(HTStyle.Farbe.leise)
+    /// Prüfpunkt mit kurzem Befund in einer Zeile; Antippen klappt die Erklärung auf.
+    private func protokollZeile(leuchte: LeuchtenFarbe, titel: String, kurz: String?, text: String, herkunft: Herkunft) -> some View {
+        let auf = offen.contains(titel)
+        return Button {
+            withAnimation(.easeOut(duration: 0.2)) {
+                if auf { offen.remove(titel) } else { offen.insert(titel) }
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            HerkunftsMarke(herkunft: herkunft)
-                .frame(maxWidth: 110, alignment: .trailing)
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Leuchte(farbe: leuchte)
+                    .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(titel)
+                        .font(HTStyle.Schrift.zeilenTitel)
+                        .foregroundStyle(HTStyle.Farbe.text)
+                    if auf {
+                        Text(text)
+                            .font(HTStyle.Schrift.klein)
+                            .foregroundStyle(HTStyle.Farbe.leise)
+                    } else if let kurz {
+                        Text(kurz)
+                            .font(HTStyle.Schrift.klein)
+                            .foregroundStyle(HTStyle.Farbe.leise)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                HerkunftsMarke(herkunft: herkunft)
+                    .frame(maxWidth: 110, alignment: .trailing)
+                Image(systemName: auf ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, 13)
+            .contentShape(Rectangle())
         }
-        .padding(.vertical, 13)
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
     }
 

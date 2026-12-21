@@ -40,12 +40,17 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 self?.log.error("Start fehlgeschlagen: \(String(describing: fehler), privacy: .public)")
                 completionHandler(TunnelStartFehler.start)
             } else {
+                // Beginn festhalten: Das Tagebuch kennt so auch Verbindungen, die bei beendeter App entstehen.
+                VerbindungsProtokoll.sichern(VerbindungsProtokoll.gestartet(
+                    VerbindungsProtokoll.laden(), jetzt: Date(), zuhauseID: proto.providerConfiguration?["id"] as? String,
+                    vonHand: (options?["vonHand"] as? NSNumber)?.boolValue ?? false))
                 completionHandler(nil)
             }
         }
     }
 
     override func stopTunnel(with reason: NEProviderStopReason, completionHandler: @escaping () -> Void) {
+        VerbindungsProtokoll.sichern(VerbindungsProtokoll.beendet(VerbindungsProtokoll.laden(), jetzt: Date()))
         adapter.stop { _ in completionHandler() }
     }
 

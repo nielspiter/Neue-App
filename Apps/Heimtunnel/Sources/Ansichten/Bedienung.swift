@@ -19,6 +19,30 @@ enum TunnelBedienung {
         if tunnel.fehlerKey != nil { vonHandGestartet = false }
     }
 
+    static func loeschen(_ home: HomeTunnel, daten: AppDaten, tunnel: TunnelController) async {
+        let warEingerichtet = tunnel.eingerichteteID == home.id
+        daten.entfernen(home)
+        if warEingerichtet {
+            await tunnel.entfernen()
+        } else if home.art == .wireGuard {
+            await tunnel.wireGuardAufraeumen(home.id)
+        }
+    }
+
+    /// Neues Ziel gewählt: Auch der Auto-Schutz soll dorthin führen. Eine laufende Verbindung wird dafür nicht gekappt.
+    static func zielWaehlen(_ home: HomeTunnel, daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
+        daten.aktiveID = home.id
+        guard autoSchutzZeigtAufAnderes(ziel: home.id, eingerichtet: tunnel.eingerichteteID, autoAn: plus.hatPlus && daten.autoSchutz.aktiv),
+              tunnel.zustand == .aus, !tunnel.autoPausiert else { return }
+        await tunnel.uebernehmen(home, autoSchutz: daten.autoSchutz)
+    }
+
+    /// iOS verbindet von selbst noch zu einem anderen Zuhause als dem gewählten.
+    static func autoSchutzZeigtAufAnderes(ziel: UUID?, eingerichtet: UUID?, autoAn: Bool) -> Bool {
+        guard autoAn, let ziel, let eingerichtet else { return false }
+        return ziel != eingerichtet
+    }
+
     static func pruefen(daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
         await daten.wlanPruefen(tunnelAn: tunnel.zustand == .verbunden, tagebuchAn: plus.freischaltung.erlaubt(.tagebuch))
     }

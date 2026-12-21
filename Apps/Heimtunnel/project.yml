@@ -87,6 +87,7 @@ targets:
           - "Info.plist"
       - path: Sources/Logik/WireGuardKonfig.swift
       - path: Sources/Modell/HomeTunnel.swift
+      - path: Sources/Logik/VerbindungsProtokoll.swift
     dependencies:
       - target: WireGuardGoBridge
         link: false

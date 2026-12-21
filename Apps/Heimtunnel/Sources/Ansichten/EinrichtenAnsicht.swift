@@ -33,6 +33,9 @@ struct EinrichtenAnsicht: View {
     @State private var speichert = false
     @State private var speicherFehler: String?
     @State private var zeigeWireGuard = false
+    @State private var loeschenFragen = false
+    /// Gesetzt = vorhandenes Zuhause ändern statt neu anlegen.
+    var bearbeiten: HomeTunnel?
     /// Aufklärung (VPNDatenHinweisSeite) einmal vor der ersten Einrichtung.
     @AppStorage(VPNDatenHinweisSpeicher.schluessel) private var hinweisGesehen = false
 
@@ -42,7 +45,9 @@ struct EinrichtenAnsicht: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if schritt == .anleitung {
+                    if let home = bearbeiten, home.art == .wireGuard {
+                        wireGuardBearbeiten(home)
+                    } else if schritt == .anleitung {
                         anleitungSeite
                             .padding(.top, HTStyle.Mass.eng)
                     } else {
@@ -51,6 +56,7 @@ struct EinrichtenAnsicht: View {
                         datenLinie
                             .padding(.top, 26)
                     }
+                    if let home = bearbeiten { loeschKnopf(home).padding(.top, 28) }
                     if let speicherFehler {
                         Text(speicherFehler)
                             .font(HTStyle.Schrift.klein)
@@ -64,11 +70,26 @@ struct EinrichtenAnsicht: View {
             }
             .background(HTStyle.Farbe.grund)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                knoepfe
-                    .padding(.horizontal, HTStyle.Mass.randFeld)
-                    .padding(.top, 6)
-                    .padding(.bottom, HTStyle.Mass.eng)
-                    .background(HTStyle.Farbe.grund)
+                if bearbeiten?.art != .wireGuard {
+                    knoepfe
+                        .padding(.horizontal, HTStyle.Mass.randFeld)
+                        .padding(.top, 6)
+                        .padding(.bottom, HTStyle.Mass.eng)
+                        .background(HTStyle.Farbe.grund)
+                }
+            }
+            .onAppear(perform: vorbelegen)
+            .confirmationDialog(T("homes.delete.title"), isPresented: $loeschenFragen, titleVisibility: .visible) {
+                Button(T("homes.delete.confirm"), role: .destructive) {
+                    guard let home = bearbeiten else { return }
+                    Task {
+                        await TunnelBedienung.loeschen(home, daten: daten, tunnel: tunnel)
+                        schliessen()
+                    }
+                }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("homes.delete.message"))
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(HTStyle.Farbe.grund, for: .navigationBar)
@@ -78,13 +99,15 @@ struct EinrichtenAnsicht: View {
                         .foregroundStyle(HTStyle.Farbe.text)
                 }
                 ToolbarItem(placement: .primaryAction) {
-                    Text(T("setup.step", String(schritt.rawValue + 1), String(Schritt.allCases.count)))
-                        .font(HTStyle.Schrift.abschnitt)
-                        .foregroundStyle(HTStyle.Farbe.leise)
+                    if bearbeiten == nil {
+                        Text(T("setup.step", String(schritt.rawValue + 1), String(Schritt.allCases.count)))
+                            .font(HTStyle.Schrift.abschnitt)
+                            .foregroundStyle(HTStyle.Farbe.leise)
+                    }
                 }
             }
             .overlay {
-                if !hinweisGesehen {
+                if !hinweisGesehen && bearbeiten == nil {
                     VPNDatenHinweisSeite { hinweisGesehen = true }
                 }
             }
@@ -196,7 +219,7 @@ struct EinrichtenAnsicht: View {
 
     private var datenKopf: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("setup.title"))
+            Text(T(bearbeiten == nil ? "setup.title" : "homes.edit.title"))
                 .font(HTStyle.Schrift.ortGross)
                 .foregroundStyle(HTStyle.Farbe.text)
                 .fixedSize(horizontal: false, vertical: true)
@@ -425,16 +448,18 @@ struct EinrichtenAnsicht: View {
             }
         } else {
             VStack(spacing: 2) {
-                Button(schritt == .name ? T("setup.finish") : T("common.next")) { weiter() }
+                Button(schritt == .name ? T(bearbeiten == nil ? "setup.finish" : "homes.edit.save") : T("common.next")) { weiter() }
                     .buttonStyle(HTHauptKnopf(aktiv: !speichert))
                     .disabled(speichert)
-                Button(T("common.back")) {
-                    fehlerAnzeigen = false
-                    if let s = Schritt(rawValue: schritt.rawValue - 1) { schritt = s }
+                if bearbeiten == nil || schritt != .adresse {
+                    Button(T("common.back")) {
+                        fehlerAnzeigen = false
+                        if let s = Schritt(rawValue: schritt.rawValue - 1) { schritt = s }
+                    }
+                    .font(HTStyle.Schrift.zeileMittel)
+                    .foregroundStyle(HTStyle.Farbe.leise)
+                    .frame(minHeight: HTStyle.Mass.minZiel)
                 }
-                .font(HTStyle.Schrift.zeileMittel)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .frame(minHeight: HTStyle.Mass.minZiel)
             }
         }
     }
@@ -452,7 +477,49 @@ struct EinrichtenAnsicht: View {
         }
     }
 
+    // MARK: Bearbeiten
+
+    private func vorbelegen() {
+        guard let home = bearbeiten, home.art != .wireGuard, schritt == .anleitung else { return }
+        eingabe = daten.eingabe(fuer: home)
+        schritt = .adresse
+    }
+
+    private func wireGuardBearbeiten(_ home: HomeTunnel) -> some View {
+        WireGuardImportAnsicht(fertig: { konfig, name in
+            Task { await aenderungSichern { try daten.aendernWireGuard(home.id, name: name, konfig: konfig) } }
+        }, speichert: speichert, vorhanden: daten.wireGuardKonfig(home), vorhandenerName: home.name)
+        .padding(.horizontal, -HTStyle.Mass.rand)
+    }
+
+    private func loeschKnopf(_ home: HomeTunnel) -> some View {
+        Button(T("homes.delete.confirm")) { loeschenFragen = true }
+            .font(HTStyle.Schrift.zeileMittel)
+            .foregroundStyle(HTStyle.Farbe.schlecht)
+            .frame(minHeight: HTStyle.Mass.minZiel, alignment: .leading)
+            .accessibilityLabel(Text(T("homes.delete.a11y", home.name)))
+    }
+
+    /// Ändern und, wenn iOS dieses Zuhause schon kennt, die VPN-Einstellungen gleich mit erneuern.
+    private func aenderungSichern(_ aendern: () throws -> HomeTunnel?) async {
+        speichert = true
+        defer { speichert = false }
+        do {
+            guard let home = try aendern() else { return }
+            if tunnel.eingerichteteID == home.id {
+                _ = await tunnel.uebernehmen(home, autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
+            }
+            schliessen()
+        } catch {
+            speicherFehler = T("setup.error.keychain")
+        }
+    }
+
     private func fertig() async {
+        if let home = bearbeiten {
+            await aenderungSichern { try daten.aendern(home.id, eingabe) }
+            return
+        }
         guard plus.freischaltung.darfZuhauseAnlegen(vorhanden: daten.zuhause.count) else { return }
         speichert = true
         defer { speichert = false }

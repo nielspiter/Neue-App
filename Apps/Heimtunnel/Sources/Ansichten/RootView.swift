@@ -11,6 +11,8 @@ struct RootView: View {
     @State private var zeigePruefung = false
     @State private var zeigeEinrichten = false
     @State private var zeigeBezahlseite = false
+    @State private var bearbeiten: HomeTunnel?
+    @StateObject private var netz = NetzWaechter()
 
     let reiter: [MenueEintrag] = [
         MenueEintrag(id: "start", titelKey: "tab.start", symbol: .weg),
@@ -24,7 +26,8 @@ struct RootView: View {
             ZStack {
                 switch tab {
                 case "homes":
-                    ZuhauseAnsicht(zeigeEinrichten: einrichten, zeigeBezahlseite: { zeigeBezahlseite = true })
+                    ZuhauseAnsicht(zeigeEinrichten: einrichten, zeigeBezahlseite: { zeigeBezahlseite = true },
+                                   bearbeiten: { bearbeiten = $0 })
                 case "diary":
                     TagebuchAnsicht(zeigeBezahlseite: { zeigeBezahlseite = true })
                 case "profile":
@@ -44,18 +47,32 @@ struct RootView: View {
         .background(HTStyle.Farbe.grund.ignoresSafeArea())
         .tint(HTStyle.Farbe.text)
         .sheet(isPresented: $zeigeEinrichten) { EinrichtenAnsicht() }
+        .sheet(item: $bearbeiten) { EinrichtenAnsicht(bearbeiten: $0) }
         .sheet(isPresented: $zeigeBezahlseite) { BezahlAnsicht() }
         .task {
             let d = daten
             let p = plus
-            tunnel.beiVerbindungsende = { [weak d, weak p] beginn, dauer in
-                // Von Hand oder automatisch (Auto-Schutz) gestartet? Unklar bleibt unklar (nil).
+            let t = tunnel
+            // WLAN und Startart gleich beim Beginn merken: Am Ende ist das iPhone vielleicht schon woanders.
+            tunnel.beiVerbindungsbeginn = { [weak t] seit in
                 let vonHand = TunnelBedienung.vonHandGestartet
                 TunnelBedienung.vonHandGestartet = false
+                Task { @MainActor in
+                    let frisch = Date().timeIntervalSince(seit) < 120
+                    var wlan: String?
+                    if frisch { wlan = await WLANPruefung.aktuellesWLAN()?.name }
+                    t?.beginnErgaenzen(wlan: wlan, vonHand: vonHand ? true : nil)
+                }
+            }
+            tunnel.beiVerbindungsende = { [weak d, weak p] ende in
                 guard let d, let p, p.freischaltung.erlaubt(.tagebuch) else { return }
-                let art: Bool? = Tagebuch.automatisch(vonHand: vonHand, autoSchutzAn: d.autoSchutz.aktiv)
-                d.eintragen(TagebuchEintrag(beginn: beginn, wlanName: d.letzterBefund?.name, dauer: dauer, geschuetzt: true,
-                                            zuhauseName: d.aktivesZuhause?.name, automatisch: art))
+                // Von Hand oder automatisch (Auto-Schutz) gestartet? Unklar bleibt unklar (nil).
+                let art: Bool? = Tagebuch.automatisch(vonHand: ende.vonHand == true, autoSchutzAn: d.autoSchutz.aktiv)
+                let home = d.zuhause.first { $0.id == ende.zuhauseID }
+                d.eintragen(TagebuchEintrag(beginn: ende.beginn, wlanName: ende.wlan, dauer: ende.dauer ?? 0, geschuetzt: true,
+                                            zuhauseName: home?.name, automatisch: art,
+                                            dauerUnbekannt: ende.dauer == nil ? true : nil,
+                                            nurHeimnetz: home?.nurHeimnetz == true ? true : nil))
             }
             await tunnel.laden()
             await plus.laden()
@@ -76,16 +93,29 @@ struct RootView: View {
             if d.bool(forKey: "showSetup") { zeigeEinrichten = true }
         }
         .onChange(of: phase) { _, neu in
+            if neu == .background { tunnel.imHintergrund = true }
             if neu == .active {
                 Task {
                     await tunnel.laden()
+                    tunnel.imHintergrund = false
+                    await neuPruefen()
                     await tunnel.pauseBeendenWennVorbei(autoSchutz: plus.hatPlus ? daten.autoSchutz : nil)
                 }
             }
         }
+        .onChange(of: netz.wechsel) { _, _ in
+            guard phase == .active else { return }
+            Task { await neuPruefen() }
+        }
         .onChange(of: daten.autoSchutz) { _, neu in
             Task { await autoSchutzUebernehmen(neu) }
         }
+    }
+
+    /// Nach Netzwechsel oder Rückkehr in die App: Name, Befund und „geprüft um“ sollen zum jetzigen Ort gehören.
+    private func neuPruefen() async {
+        guard !UserDefaults.standard.bool(forKey: "seedDemo"), daten.letztePruefung != nil else { return }
+        await TunnelBedienung.pruefen(daten: daten, tunnel: tunnel, plus: plus)
     }
 
     private func einrichten() {

@@ -171,3 +171,11 @@ Apple 5.4 (VPN nur Organisation; Inhaber Einzelperson) · Personal-VPN-Berechtig
 
 ## Meilensteine (Schätzung)
 Entwürfe + Astra 16.12. · Testversion 1 21.12. · WireGuard 28.12. · Sprachen geprüft 30.12. · Freigabe-Prüfung 08.01.2027 · App Store 15.01.2027 (nach Ja + Klärung 5.4).
+
+## 21.12.2026: Funktionsprüfung und Design umgesetzt
+- Tagebuch: Beginn/Ende von WireGuard schreibt die Erweiterung in den gemeinsamen Schlüsselbund (`Logik/VerbindungsProtokoll.swift`, keine App-Gruppe nötig). IPsec/IKEv2: Dauer nur, wenn die App das Ende gesehen hat, sonst „Dauer unbekannt“ (`Logik/VerbindungsUhr.swift`).
+- WLAN-Name wird beim Verbindungsbeginn gemerkt; bei Netzwechsel und Rückkehr prüft Homevia neu (`Dienste/NetzWaechter.swift`).
+- „Nur Heimnetz“ (AllowedIPs ohne 0.0.0.0/0) hat eigenen Satz und schmale Röhre. Zielwechsel nimmt den Auto-Schutz mit oder sagt, wohin er noch führt. Nach einer anderen VPN-App wählt sich Homevia selbst wieder.
+- Zuhause lässt sich bearbeiten (auch WireGuard); Löschen steckt im Bearbeiten-Blatt.
+- Design: Röhre statt dünner Linie, Start gekürzt, Schrift ab 13 pt, Datenhinweis in drei Aussagen. `-demoVerbunden YES` zeigt den verbundenen Zustand für Bildschirmfotos.
+- Offen: P1 Tunnel am echten Router (Inhaber), Gerätetest zu P2 (Eintrag bei beendeter App) und P6.

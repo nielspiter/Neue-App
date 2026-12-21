@@ -28,6 +28,7 @@ final class AppDaten: ObservableObject {
             zuhause = g.zuhause
             aktiveID = g.aktiveID
             autoSchutz = g.autoSchutz
+            heimnetzNachtragen()
         }
         tagebuch = ablage.laden("tagebuch", als: Tagebuch.self) ?? Tagebuch()
         if UserDefaults.standard.bool(forKey: "seedDemo") { beispielDaten() }
@@ -64,6 +65,53 @@ final class AppDaten: ObservableObject {
         home.passwortRef = try keychain.speichern(konfig.wgQuickText, konto: WireGuardVerwaltung.konto(fuer: home.id))
         zuhause.append(home)
         aktiveID = home.id
+        sichern()
+        return home
+    }
+
+    /// Ältere WireGuard-Zuhause kennen das Feld noch nicht: einmal aus den gespeicherten Einstellungen nachlesen.
+    private func heimnetzNachtragen() {
+        for i in zuhause.indices where zuhause[i].art == .wireGuard && zuhause[i].nurHeimnetz == nil {
+            zuhause[i].nurHeimnetz = wireGuardKonfig(zuhause[i]).map { !$0.allesUeberZuhause }
+        }
+    }
+
+    func wireGuardKonfig(_ home: HomeTunnel) -> WireGuardKonfig? {
+        guard let ref = home.passwortRef, let text = keychain.lesen(ref), case .success(let k) = WireGuardKonfig.lesen(text) else { return nil }
+        return k
+    }
+
+    // MARK: Bearbeiten
+
+    /// Vorbelegte Eingaben für „Bearbeiten“, mit Kennwort und Schlüssel aus dem Schlüsselbund.
+    func eingabe(fuer home: HomeTunnel) -> EinrichtungsEingabe {
+        EinrichtungsEingabe(name: home.name, art: home.art, serverAdresse: home.serverAdresse, konto: home.konto,
+                            kennwort: home.passwortRef.flatMap(keychain.lesen) ?? "", gruppe: home.gruppe,
+                            geheimnis: home.geheimnisRef.flatMap(keychain.lesen) ?? "")
+    }
+
+    /// Ändert ein Zuhause, ohne es neu anzulegen: gleiche Kennung, Schlüsselbund-Einträge werden ersetzt.
+    func aendern(_ id: UUID, _ e: EinrichtungsEingabe) throws -> HomeTunnel? {
+        guard let i = zuhause.firstIndex(where: { $0.id == id }) else { return nil }
+        var home = zuhause[i].geaendert(mit: e)
+        home.passwortRef = try keychain.speichern(e.kennwort, konto: home.passwortKonto)
+        if e.art == .fritzIPSec {
+            home.geheimnisRef = try keychain.speichern(e.geheimnis, konto: home.geheimnisKonto)
+        } else {
+            keychain.loeschen(home.geheimnisRef)
+            home.geheimnisRef = nil
+        }
+        zuhause[i] = home
+        sichern()
+        return home
+    }
+
+    func aendernWireGuard(_ id: UUID, name: String, konfig: WireGuardKonfig) throws -> HomeTunnel? {
+        guard let i = zuhause.firstIndex(where: { $0.id == id }) else { return nil }
+        var home = HomeTunnel.wireGuard(name: name, ersatzName: T("wg.name.default"), konfig: konfig, id: id)
+        home.angelegt = zuhause[i].angelegt
+        home.passwortRef = try keychain.speichern(konfig.wgQuickText, konto: WireGuardVerwaltung.konto(fuer: id))
+        zuhause[i] = home
         sichern()
         return home
     }
@@ -107,7 +155,7 @@ final class AppDaten: ObservableObject {
     // MARK: Tagebuch
 
     func eintragen(_ e: TagebuchEintrag) {
-        tagebuch.hinzufuegen(e)
+        tagebuch.eintragenOderErgaenzen(e)
         ablage.speichern(tagebuch, als: "tagebuch")
     }
 

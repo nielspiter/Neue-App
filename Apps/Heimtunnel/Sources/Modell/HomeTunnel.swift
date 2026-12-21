@@ -42,6 +42,8 @@ struct HomeTunnel: Codable, Identifiable, Equatable, Hashable {
     /// Gemeinsamer Schlüssel (Shared Secret, nur IPSec) – nur als Schlüsselbund-Verweis.
     var geheimnisRef: KeychainRef?
     var angelegt: Date
+    /// WireGuard: true = nur das Heimnetz läuft durch den Tunnel, das Internet direkt. nil = alles oder (ältere Einträge) unbekannt.
+    var nurHeimnetz: Bool?
 
     init(id: UUID = UUID(), name: String, art: TunnelArt, serverAdresse: String, konto: String, gruppe: String,
          passwortRef: KeychainRef? = nil, geheimnisRef: KeychainRef? = nil, angelegt: Date = Date()) {
@@ -60,8 +62,21 @@ struct HomeTunnel: Codable, Identifiable, Equatable, Hashable {
     /// Leerer Name → `ersatzName` (die App gibt „Zuhause“ in der gewählten Sprache; diese Datei läuft auch in der Erweiterung ohne Texte).
     static func wireGuard(name: String, ersatzName: String, konfig: WireGuardKonfig, id: UUID = UUID()) -> HomeTunnel {
         let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return HomeTunnel(id: id, name: n.isEmpty ? ersatzName : n, art: .wireGuard,
-                          serverAdresse: konfig.serverName ?? "", konto: "", gruppe: "")
+        var home = HomeTunnel(id: id, name: n.isEmpty ? ersatzName : n, art: .wireGuard,
+                              serverAdresse: konfig.serverName ?? "", konto: "", gruppe: "")
+        home.nurHeimnetz = !konfig.allesUeberZuhause
+        return home
+    }
+
+    /// Neue Angaben, gleiche Kennung (Schlüsselbund-Verweise setzt `AppDaten`).
+    func geaendert(mit e: EinrichtungsEingabe) -> HomeTunnel {
+        var neu = self
+        neu.name = e.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        neu.art = e.art
+        neu.serverAdresse = HomeTunnel.bereinigteAdresse(e.serverAdresse)
+        neu.konto = e.konto.trimmingCharacters(in: .whitespacesAndNewlines)
+        neu.gruppe = e.wirksameGruppe
+        return neu
     }
 
     /// Schlüsselbund-Namen für die Geheimnisse dieses Zuhauses.
