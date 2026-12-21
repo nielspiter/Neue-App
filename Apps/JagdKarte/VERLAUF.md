@@ -72,3 +72,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 21.12.2026 ~08:15 · Zugang 2 (Besitzer) · Übernahme nach Auftrag 20.12.; App-Eintrag fehlt weiter (Lauf 50746188343); Fotos je Sprache (35) angelegt und Fotolauf gestartet; Jagdzeiten weiter ohne Netzfreigabe.
 - 21.12.2026 ~10:00 · Zugang 2 (Besitzer) · Fadenkreuz beim Zeichnen/Verschieben (Video-Abgleich); Sprach-Fotos 7×5 fertig; Befund: Kern-Bezahlseite nur DE/EN, in anderen Sprachen Deutsch – an Steuerung gemeldet.
 - 21.12. ~11:30 Wien: Apple-Prüfung erneut (Lauf 50780517764): App-Eintrag fehlt weiter; keine neue Anweisung. Upload folgt, sobald der Eintrag da ist.
+- 21.12. ~14:30 Wien: Apple-Prüfung (Lauf 50811252252): App-Eintrag fehlt weiter; keine neue Anweisung.
