@@ -61,6 +61,21 @@ jobs:
           xcodebuild archive -project "$APP.xcodeproj" -scheme "$APP" -configuration Release -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/$APP.xcarchive" CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -n 25
+      - name: Berechtigungen ins Archiv eintragen
+        # Das unsignierte Archiv enthält keine Berechtigungen (Apple Health, Apple Wetter, VPN …). Wie auf vpn-leitbild.
+        working-directory: Apps/${{ matrix.ziel.app }}
+        run: |
+          base="$RUNNER_TEMP/$APP.xcarchive/Products/Applications"; cp -R "$RUNNER_TEMP/$APP.xcarchive" "$RUNNER_TEMP/ohne.xcarchive"
+          liste="$RUNNER_TEMP/liste.txt"; : > "$liste"
+          if [ -f Config/archiv_berechtigungen.txt ]; then grep -v '^#' Config/archiv_berechtigungen.txt > "$liste"
+          else e=$(xcodebuild -project "$APP.xcodeproj" -target "$APP" -configuration Release -showBuildSettings 2>/dev/null | awk -F' = ' '/ CODE_SIGN_ENTITLEMENTS = /{print $2; exit}'); [ -n "$e" ] && echo "$APP.app $e" > "$liste"; fi
+          [ -s "$liste" ] || { echo "Keine besonderen Berechtigungen."; exit 0; }
+          find "$base" \( -name "*.framework" -o -name "*.dylib" \) -prune -print | while read -r f; do codesign --force --sign - "$f"; done
+          while read -r ziel datei; do
+            [ -n "$ziel" ] || continue
+            sed -e "s/\$(AppIdentifierPrefix)/$APPLE_TEAM_ID./g" -e "s/\$(TeamIdentifierPrefix)/$APPLE_TEAM_ID./g" "$datei" > "$RUNNER_TEMP/ber.plist"
+            codesign --force --sign - --entitlements "$RUNNER_TEMP/ber.plist" --generate-entitlement-der "$base/$ziel"; echo "eingetragen: $ziel"
+          done < "$liste"
       - name: Für die angemeldeten iPhones signieren
         run: |
           cat > "$RUNNER_TEMP/e.plist" <<PLIST
@@ -70,8 +85,9 @@ jobs:
           <key>teamID</key><string>$APPLE_TEAM_ID</string><key>signingStyle</key><string>automatic</string><key>thinning</key><string>&lt;none&gt;</string></dict></plist>
           PLIST
           set -o pipefail
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/$APP.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/e.plist" -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -n 25
+          signieren() { xcodebuild -exportArchive -archivePath "$1" -exportOptionsPlist "$RUNNER_TEMP/e.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -n 25; }
+          signieren "$RUNNER_TEMP/$APP.xcarchive" || { echo "::warning::Mit Berechtigungen nicht signierbar, Fassung ohne sie (Health, Wetter, VPN fehlen darin)"; rm -rf "$RUNNER_TEMP/export"; signieren "$RUNNER_TEMP/ohne.xcarchive"; }
       - name: Auf die private Seite legen
         run: |
           set -euo pipefail

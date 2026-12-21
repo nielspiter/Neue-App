@@ -230,5 +230,9 @@
 {
 "app": "Zyklus",
 "zweig": "claude/zyklus-leitbild"
+},
+{
+"app": "Restitu",
+"zweig": "claude/sammelklagen-leitbild"
 }
 ]
