@@ -24,8 +24,14 @@ targets:
     sources:
       - Sources
       - Resources
+      - Shared
     dependencies:
       - package: PhotoCore
+      - target: PreiswachtTeilen
+    entitlements:
+      path: Config/Preiswacht.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nielspiter.preiswacht]
     info:
       path: Generated/Info.plist
       properties:
@@ -51,6 +57,39 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+  # Teilen aus Safari und Shop-Apps: legt nur den Link in die App-Gruppe, die App macht daraus eine Wache. Kein Netz.
+  PreiswachtTeilen:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Share
+      - Shared
+    entitlements:
+      path: Config/PreiswachtTeilen.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nielspiter.preiswacht]
+    info:
+      path: Generated/Teilen-Info.plist
+      properties:
+        CFBundleDisplayName: LimitBell
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.preiswacht.teilen
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        SKIP_INSTALL: YES
   PreiswachtTests:
     type: bundle.unit-test
     platform: iOS

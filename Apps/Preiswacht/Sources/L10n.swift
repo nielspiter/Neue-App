@@ -61,6 +61,11 @@ extension Double {
     }
 }
 
+extension Double {
+    /// Betrag zum Bearbeiten, ohne Währung und Tausenderpunkt, in der Schreibweise des Nutzers, z. B. „279,00“.
+    var editable: String { formatted(.number.precision(.fractionLength(2)).grouping(.never).locale(AppLang.locale)) }
+}
+
 extension Date {
     /// Kurzes Datum in der gewählten Sprache, z. B. „Mo., 14. Dez.“.
     var shortDay: String {

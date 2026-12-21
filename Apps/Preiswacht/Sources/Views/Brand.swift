@@ -5,11 +5,11 @@ import UIKit
 /// Haarlinien statt schwerer Karten, große leichte Differenzbeträge, Türkis des App-Symbols als einziger Akzent, Gelb nur für die Schwelle.
 /// Alle Farben und Maße nur hier.
 enum Palette {
-    static let accent = dynamic(0x007C89, 0x3CC8D6)
+    static let accent = dynamic(0x007C85, 0x3CC8D6)
     static let onAccent = dynamic(0xFFFFFF, 0x04191B)
     static let ink = dynamic(0x14243B, 0xEEF3F6)
     /// Wunschpreis-Schwelle (nur dafür).
-    static let mark = hex(0xF5C400)
+    static let mark = hex(0xF2C200)
     static let onMark = hex(0x14243B)
     static let down = dynamic(0x007463, 0x4FD6B5)
     static let up = dynamic(0xAD3B55, 0xFF8AA0)
@@ -19,8 +19,11 @@ enum Palette {
     static let paper = dynamic(0xFFFFFF, 0x0B1116)
     static let wash = dynamic(0xF5F8FC, 0x141C22)
     static let soft = dynamic(0xE3F2F4, 0x123038)
-    static let radius: CGFloat = 16
+    static let radius: CGFloat = 14
     static let rule: CGFloat = 1
+    /// Kartenrand und knappe Frist (Design-Abnahme D4).
+    static let border = dynamic(0xE1E8EE, 0x2C3740)
+    static let soon = dynamic(0xB45F00, 0xFFB45E)
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -63,26 +66,6 @@ enum Typo {
     static let label = text(13, .regular, .caption)
 }
 
-/// Kerben-Leiste: feine runde Spur, gefüllt bis zum aktuellen Stand, gelbe Kerbe am Ende = Wunschpreis (Markenzeichen 1).
-struct PegelBar: View {
-    /// 0 … 1, 1 = Wunschpreis erreicht.
-    let fill: Double
-    var height: CGFloat = 6
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Palette.hair)
-                Capsule().fill(Palette.accent).frame(width: max(height, geo.size.width * CGFloat(min(max(fill, 0), 1))))
-                RoundedRectangle(cornerRadius: 1.5).fill(Palette.mark).frame(width: 3, height: height + 10)
-                    .offset(x: geo.size.width - 2)
-            }
-        }
-        .frame(height: height)
-        .accessibilityHidden(true)
-    }
-}
-
 /// Feine Trennlinie (ersetzt die Teilstrich-Leiste der schweren Fassung).
 struct GaugeRule: View {
     var body: some View {
@@ -90,24 +73,64 @@ struct GaugeRule: View {
     }
 }
 
-/// Trend-Pfeil als Treppenstufe statt Standard-Pfeil.
-struct TrendMark: View {
-    let trend: PriceRules.Trend
+/// Markenzeichen „Preistreppe“ (Design-Abnahme D1): die letzten Preise als eine durchgehende Treppe, heutiger Preis als Punkt am Ende,
+/// Wunschpreis als gelbe Linie. Der Abstand zwischen Punkt und gelber Linie zeigt, wie viel noch fehlt.
+struct StairLine: View {
+    /// Preise in zeitlicher Folge (mit Versand).
+    let prices: [Double]
+    let target: Double?
+
+    /// Eckpunkte der Treppe in einer Fläche; jede Stufe schließt an die vorige an.
+    static func corners(_ prices: [Double], target: Double?, in size: CGSize, inset: CGFloat = 5) -> [CGPoint] {
+        guard let first = prices.first else { return [] }
+        let all = prices + (target.map { [$0] } ?? [])
+        let low = all.min() ?? first, high = all.max() ?? first
+        func y(_ v: Double) -> CGFloat {
+            high - low < 0.005 ? size.height / 2 : inset + CGFloat((high - v) / (high - low)) * (size.height - 2 * inset)
+        }
+        let end = size.width - inset
+        let step = end / CGFloat(prices.count)
+        var out = [CGPoint(x: 1, y: y(first))]
+        for (i, v) in prices.enumerated() {
+            let x = i == prices.count - 1 ? end : step * CGFloat(i + 1)
+            if i > 0, let last = out.last { out.append(CGPoint(x: last.x, y: y(v))) }
+            out.append(CGPoint(x: x, y: y(v)))
+        }
+        return out
+    }
+
+    static func targetY(_ prices: [Double], target: Double?, in size: CGSize, inset: CGFloat = 5) -> CGFloat? {
+        guard let target, let first = prices.first else { return nil }
+        let all = prices + [target]
+        let low = all.min() ?? first, high = all.max() ?? first
+        return high - low < 0.005 ? size.height / 2 : inset + CGFloat((high - target) / (high - low)) * (size.height - 2 * inset)
+    }
 
     var body: some View {
-        Path { p in
-            switch trend {
-            case .down:
-                p.move(to: CGPoint(x: 0, y: 2)); p.addLine(to: CGPoint(x: 6, y: 2)); p.addLine(to: CGPoint(x: 6, y: 12)); p.addLine(to: CGPoint(x: 14, y: 12))
-            case .up:
-                p.move(to: CGPoint(x: 0, y: 12)); p.addLine(to: CGPoint(x: 6, y: 12)); p.addLine(to: CGPoint(x: 6, y: 2)); p.addLine(to: CGPoint(x: 14, y: 2))
-            case .flat:
-                p.move(to: CGPoint(x: 0, y: 7)); p.addLine(to: CGPoint(x: 14, y: 7))
+        Canvas { ctx, size in
+            if let y = Self.targetY(prices, target: target, in: size) {
+                var line = Path()
+                line.move(to: CGPoint(x: 0, y: y))
+                line.addLine(to: CGPoint(x: size.width, y: y))
+                ctx.stroke(line, with: .color(Palette.mark), lineWidth: 2)
             }
+            let points = Self.corners(prices, target: target, in: size)
+            guard let start = points.first, let end = points.last else { return }
+            var stairs = Path()
+            stairs.move(to: start)
+            for p in points.dropFirst() { stairs.addLine(to: p) }
+            ctx.stroke(stairs, with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            ctx.fill(Path(ellipseIn: CGRect(x: end.x - 3.5, y: end.y - 3.5, width: 7, height: 7)), with: .color(Palette.accent))
         }
-        .stroke(trend == .down ? Palette.down : trend == .up ? Palette.up : Palette.muted, style: StrokeStyle(lineWidth: 2.5, lineCap: .square))
-        .frame(width: 14, height: 14)
-        .accessibilityLabel(T(trend == .down ? "trend.down" : trend == .up ? "trend.up" : "trend.flat"))
+        .accessibilityHidden(true)
+    }
+}
+
+extension StairLine {
+    /// Die letzten zehn Preise einer Wache, mit Versand wie der Wunschpreis.
+    init(watch: Watch) {
+        let ship = max(0, watch.shipping ?? 0)
+        self.init(prices: watch.sortedMarks.suffix(10).map { $0.price + ship }, target: watch.targetPrice)
     }
 }
 
@@ -152,38 +175,7 @@ struct TagMark: View {
     }
 }
 
-/// Zielspalt (Markenzeichen 2, nach Astra „Tiefenlot“): zwei feine Pfeile, die aufeinander zuzeigen.
-/// Je kleiner der Abstand zum Wunschpreis, desto enger der Spalt; am Ziel berühren sie sich mit einem Punkt.
-struct ZielSpalt: View {
-    /// 0 … 1, 1 = Wunschpreis erreicht.
-    let fill: Double
-    var width: CGFloat = 110
-
-    var body: some View {
-        let f = CGFloat(min(max(fill, 0), 1))
-        let gap = (1 - f) * width * 0.5
-        let reached = f >= 1
-        let color = reached ? Palette.down : Palette.accent
-        Canvas { ctx, size in
-            let y = size.height / 2
-            let mid = size.width / 2
-            let l = mid - gap / 2, rgt = mid + gap / 2
-            var p = Path()
-            p.move(to: CGPoint(x: 1, y: y)); p.addLine(to: CGPoint(x: l, y: y))
-            p.move(to: CGPoint(x: l - 5, y: y + 5)); p.addLine(to: CGPoint(x: l, y: y))
-            p.move(to: CGPoint(x: size.width - 1, y: y)); p.addLine(to: CGPoint(x: rgt, y: y))
-            p.move(to: CGPoint(x: rgt + 5, y: y - 5)); p.addLine(to: CGPoint(x: rgt, y: y))
-            ctx.stroke(p, with: .color(color), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
-            if reached {
-                ctx.fill(Path(ellipseIn: CGRect(x: mid - 3, y: y - 3, width: 6, height: 6)), with: .color(Palette.mark))
-            }
-        }
-        .frame(width: width, height: 20)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Großer Knopf: Pille; gefüllt in Tinte (Hauptaktion) oder zart getönt (Nebenaktion).
+/// Großer Knopf, überall gleich: 56 pt hoch, Radius 14; gefüllt in Türkis (Hauptaktion) oder zart getönt (Nebenaktion).
 struct BlockButton: View {
     let title: String
     var symbol: String? = nil
@@ -191,17 +183,39 @@ struct BlockButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                if let symbol { Image(systemName: symbol) }
-                Text(title)
-            }
-            .font(Typo.text(16, .medium, .headline))
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .foregroundStyle(filled ? Palette.paper : Palette.ink)
-            .background(filled ? Palette.ink : Palette.soft, in: Capsule())
+        Button(action: action) { BlockLabel(title: title, symbol: symbol, filled: filled) }
+            .buttonStyle(.plain)
+    }
+}
+
+/// Aussehen des großen Knopfs, auch für Bilder-Auswahl und Teilen.
+struct BlockLabel: View {
+    let title: String
+    var symbol: String? = nil
+    var filled = true
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if let symbol { Image(systemName: symbol) }
+            Text(title).multilineTextAlignment(.center)
         }
-        .buttonStyle(.plain)
+        .font(Typo.text(16, .medium, .headline))
+        .padding(.horizontal, 10).padding(.vertical, 6)
+        .frame(maxWidth: .infinity, minHeight: 56)
+        .foregroundStyle(filled ? Palette.onAccent : Palette.ink)
+        .background(filled ? Palette.accent : Palette.soft, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .contentShape(Rectangle())
+    }
+}
+
+/// Wunschpreis-Schild: die einzige gelbe Fläche der App.
+struct TargetTag: View {
+    let text: String
+
+    var body: some View {
+        Text(text).font(Typo.label).foregroundStyle(Palette.onMark).lineLimit(1)
+            .padding(.horizontal, 6).padding(.vertical, 3)
+            .background(Palette.mark, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
     }
 }
 

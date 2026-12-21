@@ -68,3 +68,9 @@ Webversion + Anmeldung mit Apple-ID + Abgleich über die iCloud des Nutzers (Clo
 - Runde 2: 3 Claude-Grundstile (Klarwasser, Mintkante, Abendindigo) + 24 Bildschirme (entwuerfe/gen_v2.py, auswahl.html); alte in entwuerfe/alt/.
 - Blindprüfung (Unter-Agent): Klarwasser 8,0 – leicht & modern ja, KI-Look nein; Abendindigo fällt (KI-Look ja). Astra Fassung 2 läuft (3 Stile + 12 Varianten).
 - Eingebaut (vorläufig Platz 1): Klarwasser in Brand.swift (Farben, Onest, Kerben-Leiste, Pillen-Knöpfe, keine Großbuchstaben).
+
+## 13. Nachtrag 22.12.2026 (Funktions- und Design-Prüfung)
+- Treffer werden sofort zugestellt (auch bei offener App) und gelten erst dann als gemeldet; Ausführung passend zum Link, sonst Rückfrage; nicht lieferbar = kein Alarm.
+- Mehrere Shops je Produkt, Teilen aus Safari (App-Gruppe `group.com.nielspiter.preiswacht`), drei Seiten gleichzeitig, 8 s je Seite.
+- Nachkauf-Wache bleibt gratis (so war das Verhalten schon immer); die Bezahlseite sagt das jetzt. Plus = unbegrenzte Wachen und Fotos, Prüfung im Hintergrund.
+- Offen: Prüfung an 20 echten Shop-Seiten (Shop-Bedingungen klärt der Inhaber).

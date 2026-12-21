@@ -1,53 +1,187 @@
 import Foundation
 import SwiftData
+import UserNotifications
 import PhotoCore
+
+/// Mitteilungen des iPhones, hinter einer kleinen Schnittstelle, damit Tests die Zustellung mitzählen können.
+protocol AlertCenter: Sendable {
+    func isAuthorized() async -> Bool
+    /// Sofort zustellen. `true` erst, wenn iOS die Mitteilung angenommen hat.
+    func deliver(id: String, title: String, body: String) async -> Bool
+    func schedule(id: String, at date: Date, title: String, body: String) async
+    /// Alle geplanten Mitteilungen, deren Kennung so beginnt, zurücknehmen.
+    func removePending(prefix: String) async
+}
+
+struct SystemAlertCenter: AlertCenter {
+    func isAuthorized() async -> Bool { await Reminders.isAuthorized() }
+
+    func deliver(id: String, title: String, body: String) async -> Bool {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        do {
+            try await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+            return true
+        } catch { return false }
+    }
+
+    func schedule(id: String, at date: Date, title: String, body: String) async {
+        await Reminders.scheduleOnce(id: id, at: date, title: title, body: body)
+    }
+
+    func removePending(prefix: String) async {
+        let ids = await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
+        Reminders.cancel(ids)
+    }
+}
+
+/// Zeigt Mitteilungen auch dann, wenn die App gerade offen ist (sonst verschluckt iOS sie).
+final class AlertPresenter: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = AlertPresenter()
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .list, .sound])
+    }
+}
 
 /// Prüft die Wachen: lädt die gespeicherten Produktseiten (höchstens stündlich je Seite), trägt Preise ein und meldet Treffer.
 @MainActor
 enum WatchService {
-    static let notifyPrefix = "preis."
+    nonisolated static let notifyPrefix = "preis."
+    nonisolated static let deadlinePrefix = "preis.frist."
+    /// So viele Seiten lädt die App gleichzeitig.
+    nonisolated static let parallel = 3
 
-    /// Alle fälligen Wachen prüfen. `force` ignoriert die Stunden-Grenze (Knopf „Jetzt prüfen“ bei einer einzelnen Wache).
+    private struct Job: Sendable {
+        let watch: Int
+        let link: UUID
+        let url: URL
+        let variantKey: String
+    }
+
+    private struct Page: Sendable {
+        let job: Job
+        let result: Result<PriceParser.Found, PriceFetcher.Failure>
+    }
+
+    private static var alarmsOn: Bool { UserDefaults.standard.object(forKey: Prefs.alarmsKey) as? Bool ?? true }
+
+    /// Alle fälligen Wachen prüfen, am längsten ungeprüfte zuerst, drei Seiten gleichzeitig.
+    /// `force` ignoriert die Stunden-Grenze (Knopf „Jetzt prüfen“ bei einer einzelnen Wache).
+    /// `afterEach` läuft nach jeder Seite (Speichern), damit bei einem Abbruch nichts verloren geht.
     @discardableResult
-    static func checkAll(_ watches: [Watch], force: Bool = false, fetcher: PriceFetcher = PriceFetcher()) async -> Int {
+    static func checkAll(_ watches: [Watch], force: Bool = false, fetcher: PriceFetcher = PriceFetcher(),
+                         center: AlertCenter = SystemAlertCenter(), afterEach: () -> Void = {}) async -> Int {
+        let due = watches.filter { !$0.archived && $0.url != nil && (force || PriceRules.isDue(lastCheck: $0.lastCheck)) }
+            .sorted { ($0.lastCheck ?? .distantPast) < ($1.lastCheck ?? .distantPast) }
+        // Eine Wache, die während des Ladens gelöscht wird, darf nicht mehr beschrieben werden.
+        let stored = due.map { $0.modelContext != nil }
+        var jobs: [Job] = []
+        for (i, w) in due.enumerated() {
+            w.adoptLegacyLink()
+            for l in w.links {
+                if let url = l.url { jobs.append(Job(watch: i, link: l.id, url: url, variantKey: l.variantKey)) }
+            }
+        }
         var found = 0
-        for w in watches where !w.archived && w.url != nil && (force || PriceRules.isDue(lastCheck: w.lastCheck)) {
-            if await check(w, fetcher: fetcher) { found += 1 }
+        var next = 0
+        await withTaskGroup(of: Page.self) { group in
+            while next < min(parallel, jobs.count) {
+                let job = jobs[next]
+                next += 1
+                group.addTask { Page(job: job, result: await fetcher.result(job.url, variantKey: job.variantKey)) }
+            }
+            for await done in group {
+                let job = done.job, result = done.result
+                let w = due[job.watch]
+                if !(stored[job.watch] && w.modelContext == nil), !w.isDeleted {
+                    if await apply(result, link: job.link, to: w, center: center) { found += 1 }
+                    afterEach()
+                }
+                if next < jobs.count, !Task.isCancelled {
+                    let following = jobs[next]
+                    next += 1
+                    group.addTask { Page(job: following, result: await fetcher.result(following.url, variantKey: following.variantKey)) }
+                }
+            }
         }
         return found
     }
 
-    /// Eine Wache prüfen. Gibt `true` zurück, wenn ein Preis gelesen wurde.
+    /// Eine Wache mit allen ihren Shops prüfen. `true`, wenn mindestens ein Preis gelesen wurde.
     @discardableResult
-    static func check(_ watch: Watch, fetcher: PriceFetcher = PriceFetcher()) async -> Bool {
-        guard let url = watch.url else { return false }
-        watch.lastCheck = Date()
-        do {
-            let found = try await fetcher.fetch(url)
-            watch.lastError = ""
-            if let cur = found.currency, cur.count == 3 { watch.currency = cur.uppercased() }
-            if watch.title.isEmpty, let t = found.title { watch.title = t }
-            // Versand nur übernehmen, wenn der Nutzer keinen eingetragen hat.
-            if watch.shipping == nil, let ship = found.shipping { watch.shipping = ship }
-            // Gleicher Preis wie zuletzt: kein neuer Messpunkt, damit die Treppe nur echte Stufen zeigt.
-            if watch.current.map({ abs($0 - found.price) > 0.004 }) ?? true {
-                watch.add(price: found.price, source: .web)
-            }
-            await notifyIfNeeded(watch, price: found.price)
-            return true
-        } catch let f as PriceFetcher.Failure {
-            watch.lastError = f == .noPrice ? "noPrice" : f == .blocked ? "blocked" : "network"
-            return false
-        } catch {
-            watch.lastError = "network"
-            return false
-        }
+    static func check(_ watch: Watch, fetcher: PriceFetcher = PriceFetcher(), center: AlertCenter = SystemAlertCenter()) async -> Bool {
+        await checkAll([watch], force: true, fetcher: fetcher, center: center) > 0
     }
 
-    static func notifyIfNeeded(_ watch: Watch, price: Double) async {
-        guard let alert = PriceRules.alert(for: watch, newPrice: price) else { return }
-        watch.notifiedPrice = price
-        guard UserDefaults.standard.object(forKey: Prefs.alarmsKey) as? Bool ?? true, await Reminders.isAuthorized() else { return }
+    /// Ergebnis einer Seite übernehmen: Shop-Zeile, Treppe, Alarm.
+    static func apply(_ result: Result<PriceParser.Found, PriceFetcher.Failure>, link id: UUID, to watch: Watch,
+                      center: AlertCenter, now: Date = Date()) async -> Bool {
+        guard let i = watch.links.firstIndex(where: { $0.id == id }) else { return false }
+        var link = watch.links[i]
+        switch result {
+        case .failure(.cancelled):
+            return false
+        case .failure(let f):
+            link.error = f == .noPrice ? "noPrice" : f == .blocked ? "blocked" : f == .variants ? "variants" : "network"
+        case .success(let found) where found.needsChoice:
+            link.error = "variants"
+        case .success(let found):
+            link.error = ""
+            link.price = found.price
+            link.shipping = found.shipping
+            link.inStock = found.inStock
+            link.readAt = now
+            if !found.variantKey.isEmpty { link.variantKey = found.variantKey }
+            if let cur = found.currency, cur.count == 3 { watch.currency = cur.uppercased() }
+            if watch.title.isEmpty, let t = found.title { watch.title = PriceParser.decodeEntities(t) }
+        }
+        link.checkedAt = now
+        watch.links[i] = link
+        watch.lastCheck = now
+        let ok = link.error.isEmpty
+        watch.lastError = watch.links.contains { $0.error.isEmpty && $0.price != nil } ? "" : link.error
+        guard ok, let best = settle(watch, now: now), best.id == id, let price = best.price else { return ok }
+        if best.inStock != false { await notifyIfNeeded(watch, price: price, center: center) }
+        return true
+    }
+
+    /// Günstigsten Shop nach vorn holen und bei neuem Preis eine Stufe eintragen.
+    @discardableResult
+    static func settle(_ watch: Watch, now: Date = Date()) -> ShopLink? {
+        let usable = watch.rankedLinks.filter {
+            $0.price != nil && $0.error != "variants" && now.timeIntervalSince($0.readAt ?? .distantPast) < PriceRules.linkFreshness
+        }
+        guard let best = usable.first, let price = best.price else { return nil }
+        watch.urlString = best.urlString
+        if watch.links.count > 1 || watch.shop.isEmpty { watch.shop = best.displayShop }
+        // Versand nur übernehmen, wenn der Nutzer keinen eingetragen hat.
+        if watch.shippingFromShop || (watch.shipping == nil && best.shipping != nil) {
+            watch.shipping = best.shipping
+            watch.shippingFromShop = best.shipping != nil
+        }
+        // Gleicher Preis wie zuletzt: kein neuer Messpunkt, damit die Treppe nur echte Stufen zeigt.
+        let isFirst = watch.marks.isEmpty
+        if watch.current.map({ abs($0 - price) > 0.004 }) ?? true { watch.add(price: price, source: .web, at: now) }
+        // Geteilter Link ohne Preis: Beim ersten Preis kommt der übliche Vorschlag dazu.
+        if isFirst, watch.targetPrice == nil, !watch.isPurchased, let sum = watch.currentTotal {
+            watch.targetPrice = PriceRules.suggestedTarget(sum)
+        }
+        return best
+    }
+
+    /// Treffer sofort melden. Der Preis gilt erst als gemeldet, wenn iOS die Mitteilung angenommen hat;
+    /// sonst versucht es die nächste Prüfung noch einmal.
+    static func notifyIfNeeded(_ watch: Watch, price: Double, center: AlertCenter = SystemAlertCenter()) async {
+        guard let alert = PriceRules.alert(for: watch, newPrice: price) else {
+            // Wieder teurer als das Ziel: Der nächste Treffer zählt neu.
+            if PriceRules.isAboveGoal(watch, price: price) { watch.notifiedPrice = nil }
+            return
+        }
+        guard alarmsOn, await center.isAuthorized() else { return }
         let body: String
         switch alert {
         case .reached(let p):
@@ -55,29 +189,56 @@ enum WatchService {
         case .droppedAfterPurchase(let p, let saving):
             body = T("alarm.after", p.money(watch.currency), saving.money(watch.currency))
         }
-        await Reminders.scheduleOnce(id: notifyPrefix + watch.uuid.uuidString + "." + String(Int(price * 100)),
-                                     at: Date().addingTimeInterval(2), title: watch.title, body: body)
+        let id = notifyPrefix + watch.uuid.uuidString + "." + String(Int((price * 100).rounded()))
+        if await center.deliver(id: id, title: watch.title, body: body) { watch.notifiedPrice = price }
     }
 
-    /// Erinnerung zwei Tage vor Ende der Nachkauf-Frist (P6).
-    static func planDeadlines(_ watches: [Watch]) async {
-        let ids = watches.map { notifyPrefix + "frist." + $0.uuid.uuidString }
-        Reminders.cancel(ids)
-        guard UserDefaults.standard.object(forKey: Prefs.alarmsKey) as? Bool ?? true, await Reminders.isAuthorized() else { return }
+    /// Erinnerung zwei Tage vor Ende der Nachkauf-Frist (P6). Räumt vorher alle alten Fristen ab, auch die gelöschter Käufe.
+    static func planDeadlines(_ watches: [Watch], center: AlertCenter = SystemAlertCenter(), now: Date = Date()) async {
+        // Werte vorab lesen: Während des Wartens könnte eine Wache gelöscht werden.
         let cal = Calendar.current
-        for w in watches where w.isPurchased && !w.archived {
+        let plans: [(String, Date, String, String)] = watches.filter { $0.isPurchased && !$0.archived }.compactMap { w in
             guard let d = w.deadline, let at = cal.date(byAdding: .day, value: -2, to: cal.startOfDay(for: d)),
-                  let when = cal.date(bySettingHour: 10, minute: 0, second: 0, of: at), when > Date() else { continue }
-            await Reminders.scheduleOnce(id: notifyPrefix + "frist." + w.uuid.uuidString, at: when,
-                                         title: w.title, body: T("alarm.deadline", d.shortDay))
+                  let when = cal.date(bySettingHour: 10, minute: 0, second: 0, of: at), when > now else { return nil }
+            return (deadlinePrefix + w.uuid.uuidString, when, w.title, T("alarm.deadline", d.shortDay))
         }
+        await center.removePending(prefix: deadlinePrefix)
+        guard !plans.isEmpty, alarmsOn, await center.isAuthorized() else { return }
+        for p in plans { await center.schedule(id: p.0, at: p.1, title: p.2, body: p.3) }
+    }
+
+    /// Nach jedem Speichern oder Löschen eines Kaufs: Fristen neu planen.
+    static func replanDeadlines(_ context: ModelContext, center: AlertCenter = SystemAlertCenter()) async {
+        await planDeadlines((try? context.fetch(FetchDescriptor<Watch>())) ?? [], center: center)
+    }
+
+    /// Aus anderen Apps geteilte Links als Wachen anlegen. Gibt die Links zurück, für die kein Gratis-Platz mehr frei war.
+    static func adoptShared(_ links: [String], context: ModelContext, hasAccess: Bool,
+                            fetcher: PriceFetcher = PriceFetcher(), center: AlertCenter = SystemAlertCenter()) async -> [String] {
+        var waiting: [String] = []
+        var added: [Watch] = []
+        for text in links {
+            guard let url = PriceRules.normalizedURL(text) else { continue }
+            let all = (try? context.fetch(FetchDescriptor<Watch>())) ?? []
+            if all.contains(where: { w in w.links.contains { $0.urlString == url.absoluteString } }) { continue }
+            let active = all.filter { !$0.archived && !$0.isPurchased }.count
+            guard PriceRules.canAdd(activeCount: active, hasAccess: hasAccess) else { waiting.append(text); continue }
+            let w = Watch(title: "", shop: url.host().map(PriceRules.shortHost) ?? "", urlString: url.absoluteString, price: nil, source: .web)
+            context.insert(w)
+            added.append(w)
+        }
+        try? context.save()
+        await checkAll(added, force: true, fetcher: fetcher, center: center) { try? context.save() }
+        for w in added where w.modelContext != nil && w.title.isEmpty { w.title = w.displayShop }
+        try? context.save()
+        return waiting
     }
 
     /// Hintergrundprüfung (BGAppRefresh): eigener Speicher-Zugang, weil sie ohne Oberfläche läuft.
     static func backgroundRefresh(container: ModelContainer) async {
         let context = container.mainContext
         let watches = (try? context.fetch(FetchDescriptor<Watch>())) ?? []
-        await checkAll(watches)
+        await checkAll(watches) { try? context.save() }
         try? context.save()
     }
 }

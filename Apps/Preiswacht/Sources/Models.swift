@@ -19,6 +19,26 @@ struct PriceMark: Codable, Hashable, Identifiable {
     var source: Source
 }
 
+/// Ein Shop, in dem dasselbe Produkt angeboten wird (SOLL.md P2). Merkt sich den zuletzt gelesenen Stand dieser Seite.
+struct ShopLink: Codable, Hashable, Identifiable {
+    var id = UUID()
+    var urlString: String
+    var shop: String = ""
+    var price: Double?
+    var shipping: Double?
+    /// `nil` = der Shop sagt nichts zur Lieferbarkeit.
+    var inStock: Bool?
+    /// Wann zuletzt ein Preis gelesen wurde.
+    var readAt: Date?
+    var checkedAt: Date?
+    var error: String = ""
+    /// Gewählte Variante der Seite (Artikelnummer), leer = Seite hat nur eine.
+    var variantKey: String = ""
+
+    var url: URL? { PriceRules.normalizedURL(urlString) }
+    var displayShop: String { shop.isEmpty ? (url?.host().map(PriceRules.shortHost) ?? "") : shop }
+}
+
 /// Ein bewachtes Produkt (SOLL.md P1–P6). Alles nur auf dem iPhone (SwiftData).
 @Model
 final class Watch {
@@ -31,6 +51,10 @@ final class Watch {
     var targetPrice: Double?
     /// Versandkosten (optional, `nil` = unbekannt). Wunschpreis-Vergleich und Anzeige rechnen Preis + Versand.
     var shipping: Double?
+    /// Der Versand kam von der Shop-Seite (dann wechselt er mit dem Shop), nicht vom Nutzer.
+    var shippingFromShop: Bool = false
+    /// Alle Shops zu diesem Produkt. `urlString`/`shop` zeigen immer auf den derzeit günstigsten.
+    var links: [ShopLink] = []
     var createdAt: Date = Date()
     var marks: [PriceMark] = []
     var lastCheck: Date?
@@ -53,6 +77,10 @@ final class Watch {
         self.createdAt = now
         self.shipping = shipping
         if let price { marks = [PriceMark(date: now, price: price, source: source)] }
+        if PriceRules.normalizedURL(urlString) != nil {
+            links = [ShopLink(urlString: urlString, shop: shop, price: source == .web ? price : nil, shipping: source == .web ? shipping : nil,
+                              readAt: source == .web && price != nil ? now : nil)]
+        }
         self.targetPrice = targetPrice ?? PriceRules.total(price: price, shipping: shipping).map(PriceRules.suggestedTarget)
     }
 
@@ -65,6 +93,52 @@ final class Watch {
     /// Kennzahlen aus den Messpunkten (Durchschnitt, Tiefster, Höchster).
     var stats: PriceRules.Stats? { PriceRules.stats(marks) }
     var isPurchased: Bool { purchasedAt != nil }
+    /// Shop, auf den `url` gerade zeigt.
+    var currentLink: ShopLink? { links.first { $0.urlString == urlString } }
+    /// Der günstigste Shop meldet „nicht lieferbar“.
+    var isSoldOut: Bool { currentLink?.inStock == false }
+    /// Shops nach Gesamtpreis, günstigster lieferbarer oben.
+    var rankedLinks: [ShopLink] {
+        links.sorted { a, b in
+            let sa = a.inStock != false, sb = b.inStock != false
+            if (a.price != nil) != (b.price != nil) { return a.price != nil }
+            if sa != sb { return sa }
+            return (linkTotal(a) ?? .infinity) < (linkTotal(b) ?? .infinity)
+        }
+    }
+
+    /// Preis plus Versand in einem Shop. Ein vom Nutzer eingetragener Versand gilt für alle Shops.
+    func linkTotal(_ link: ShopLink) -> Double? {
+        let own = shipping != nil && !shippingFromShop
+        return PriceRules.total(price: link.price, shipping: own ? shipping : link.shipping)
+    }
+
+    /// Wachen aus älteren Fassungen haben nur `urlString`: einmal in die Shop-Liste übernehmen.
+    func adoptLegacyLink() {
+        guard links.isEmpty, url != nil else { return }
+        links = [ShopLink(urlString: urlString, shop: shop)]
+    }
+
+    /// Weiteren Shop hinzufügen. `false`, wenn der Link ungültig ist oder schon in der Liste steht.
+    @discardableResult
+    func addLink(_ text: String) -> Bool {
+        guard let new = PriceRules.normalizedURL(text) else { return false }
+        adoptLegacyLink()
+        guard !links.contains(where: { $0.urlString == new.absoluteString }) else { return false }
+        links.append(ShopLink(urlString: new.absoluteString, shop: new.host().map(PriceRules.shortHost) ?? ""))
+        if links.count == 1 { urlString = new.absoluteString }
+        return true
+    }
+
+    func removeLink(_ id: UUID) {
+        links.removeAll { $0.id == id }
+        if !links.contains(where: { $0.urlString == urlString }) {
+            let next = rankedLinks.first
+            urlString = next?.urlString ?? ""
+            if let next { shop = next.displayShop }
+        }
+    }
+
     var displayShop: String { shop.isEmpty ? (url?.host().map(PriceRules.shortHost) ?? "") : shop }
 
     /// Vorletzter zu letzter Preis: fällt, steigt oder gleich.
@@ -199,9 +273,29 @@ enum PriceRules {
         return .reached(price: sum)
     }
 
+    /// Liegt der Preis über dem Ziel (Wunschpreis bzw. bezahlter Preis)?
+    static func isAboveGoal(_ watch: Watch, price: Double) -> Bool {
+        if watch.isPurchased { return watch.purchasePrice.map { price >= $0 - 0.004 } ?? false }
+        guard let target = watch.targetPrice, let sum = total(price: price, shipping: watch.shipping) else { return false }
+        return sum > target + 0.004
+    }
+
     /// Verbleibende ganze Tage bis zur Frist (0 = heute, negativ = vorbei).
     static func daysLeft(until deadline: Date, now: Date = Date(), calendar: Calendar = .current) -> Int {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: deadline)).day ?? 0
+    }
+
+    /// So lange zählt ein gelesener Shop-Preis, wenn die Seite danach nicht mehr erreichbar ist.
+    static let linkFreshness: TimeInterval = 3 * 86_400
+
+    /// Schrittweite der Plus/Minus-Knöpfe am Wunschpreis.
+    static func targetStep(_ value: Double) -> Double { value < 20 ? 0.5 : value < 200 ? 1 : 5 }
+
+    /// Wunschpreis um eine Stufe ändern, auf die Stufe gerundet, nie unter eine Stufe.
+    static func stepTarget(_ value: Double, up: Bool) -> Double {
+        let step = targetStep(value)
+        let raw = up ? (value / step + 0.001).rounded(.down) * step + step : (value / step - 0.001).rounded(.up) * step - step
+        return max(step, (raw * 100).rounded() / 100)
     }
 
     static func isDue(lastCheck: Date?, now: Date = Date()) -> Bool {
@@ -226,6 +320,7 @@ enum PriceRules {
         switch code {
         case "noPrice": return T("status.error.noPrice")
         case "blocked": return T("status.error.blocked")
+        case "variants": return T("status.error.variants")
         default: return T("status.error.network")
         }
     }

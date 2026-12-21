@@ -7,6 +7,10 @@
     {
       "identifier": "com.nielspiter.haarbild.widget",
       "name": "Haarbild Widget"
+    },
+    {
+      "identifier": "com.nielspiter.preiswacht.teilen",
+      "name": "Preiswacht Teilen"
     }
   ],
   "faehigkeiten": {
@@ -21,6 +25,12 @@
       "APP_GROUPS"
     ],
     "com.nielspiter.haarbild.widget": [
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.preiswacht": [
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.preiswacht.teilen": [
       "APP_GROUPS"
     ]
   }

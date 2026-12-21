@@ -54,7 +54,7 @@ struct WatchListView: View {
                 .padding(.horizontal, 20)
             }
             .refreshable {
-                await WatchService.checkAll(watches, force: true)
+                await WatchService.checkAll(watches, force: true) { try? context.save() }
                 try? context.save()
             }
             .background(Palette.paper)
@@ -90,7 +90,7 @@ struct WatchListView: View {
                 if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
             } label: {
                 Text(T("list.notif.open").upper).font(Typo.label).foregroundStyle(Palette.onAccent)
-                    .padding(.horizontal, 10).padding(.vertical, 8).background(Palette.accent)
+                    .padding(.horizontal, 10).padding(.vertical, 8).background(Palette.accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("openNotificationSettings")
@@ -103,7 +103,6 @@ struct WatchListView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                TagMark(width: watches.isEmpty ? 22 : 16)
                 Text(T("tab.watch")).font(Typo.head(watches.isEmpty ? 44 : 30)).foregroundStyle(Palette.ink)
             }
             let reached = watches.filter { PriceRules.gap(current: $0.currentTotal, target: $0.targetPrice) == 0 }.count
@@ -133,6 +132,7 @@ struct WatchListView: View {
     private func delete(_ w: Watch) {
         context.delete(w)
         try? context.save()
+        Task { await WatchService.replanDeadlines(context) }
     }
 }
 
@@ -143,47 +143,47 @@ struct WatchRow: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(watch.displayShop.upper).font(Typo.label).foregroundStyle(Palette.muted).lineLimit(1)
-                    Text(watch.title).font(Typo.text(16, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(2)
+                    Text(watch.displayShop).font(Typo.label).foregroundStyle(Palette.muted).lineLimit(1)
+                    Text(watch.title.isEmpty ? watch.displayShop : watch.title)
+                        .font(Typo.text(16, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(2)
                 }
                 Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 2) {
-                    HStack(spacing: 6) {
-                        TrendMark(trend: watch.trend)
-                        Text(watch.current.map { $0.money(watch.currency) } ?? "–")
-                            .font(Typo.price(18)).foregroundStyle(Palette.ink)
-                    }
-                    status
-                }
+                Text(watch.current.map { $0.money(watch.currency) } ?? "–")
+                    .font(Typo.price(20)).foregroundStyle(Palette.ink)
             }
-            HStack {
-                ZielSpalt(fill: PriceRules.fill(current: watch.currentTotal, target: watch.targetPrice))
-                Spacer()
+            HStack(alignment: .center, spacing: 12) {
+                if watch.current != nil { StairLine(watch: watch).frame(width: 100, height: 32) }
+                Spacer(minLength: 0)
+                status.multilineTextAlignment(.trailing)
             }
             if watch.url != nil, let last = watch.lastCheck {
-                Text(T("status.checked", last.ago())).font(Typo.text(11.5, .medium, .caption)).foregroundStyle(Palette.muted)
+                Text(T("status.checked", last.ago())).font(Typo.text(12, .medium, .caption)).foregroundStyle(Palette.muted)
             }
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 14)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private var status: some View {
-        if let gap = PriceRules.gap(current: watch.currentTotal, target: watch.targetPrice), let target = watch.targetPrice {
+        if watch.isSoldOut {
+            Text(T("status.soldOut")).font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.up)
+        } else if watch.lastError == "variants" {
+            Text(T("status.error.variants")).font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.up)
+        } else if let gap = PriceRules.gap(current: watch.currentTotal, target: watch.targetPrice), let target = watch.targetPrice {
             if gap == 0 {
-                Text(T("status.reached")).font(Typo.text(12.5, .medium, .caption)).foregroundStyle(Palette.down)
+                Text(T("status.reached")).font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.down)
             } else {
                 Text(T("status.gap", gap.money(watch.currency), target.money(watch.currency)))
-                    .font(Typo.text(12.5, .medium, .caption)).foregroundStyle(Palette.muted)
+                    .font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.muted)
             }
         } else if !watch.lastError.isEmpty {
-            Text(PriceRules.errorText(watch.lastError)).font(Typo.text(12.5, .medium, .caption)).foregroundStyle(Palette.up)
+            Text(PriceRules.errorText(watch.lastError)).font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.up)
         }
     }
 }
 
-/// Entwurf „Nächster Treffer“ (Platz 1, Runde 1): die Wache, die dem Wunschpreis am nächsten ist, riesig mit Preistreppe;
+/// Entwurf „Nächster Treffer“: die Wache, die dem Wunschpreis am nächsten ist, riesig mit ihrer Treppe über die volle Breite;
 /// alle übrigen als schmale Zeilen darunter – bewusste Ungleichheit statt gleich großer Karten.
 struct NextHitHero: View {
     let watch: Watch
@@ -192,20 +192,14 @@ struct NextHitHero: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T(reached ? "list.next.reached" : "list.next").upper).font(Typo.label).foregroundStyle(reached ? Palette.down : Palette.muted)
-            Text(watch.title).font(Typo.text(18, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(2)
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(watch.current.map { $0.money(watch.currency) } ?? "–")
-                    .font(Typo.price(60, .bold, .largeTitle)).foregroundStyle(Palette.ink)
-                    .minimumScaleFactor(0.5).lineLimit(1)
-                if reached {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(T("status.reached")).font(Typo.text(14, .medium)).foregroundStyle(Palette.down)
-                        ZielSpalt(fill: 1, width: 70)
-                    }
-                } else {
-                    TrendMark(trend: watch.trend)
-                }
+            Text(T(reached ? "list.next.reached" : "list.next")).font(Typo.label).foregroundStyle(reached ? Palette.down : Palette.muted)
+            Text(watch.title.isEmpty ? watch.displayShop : watch.title)
+                .font(Typo.text(18, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(2)
+            Text(watch.current.map { $0.money(watch.currency) } ?? "–")
+                .font(Typo.price(60, .bold, .largeTitle)).foregroundStyle(Palette.ink)
+                .minimumScaleFactor(0.5).lineLimit(1)
+            if watch.current != nil {
+                StairLine(watch: watch).frame(maxWidth: .infinity).frame(height: 96).padding(.vertical, 6)
             }
             Group {
                 if let target = watch.targetPrice {
@@ -215,11 +209,11 @@ struct NextHitHero: View {
                 }
             }
             .font(Typo.text(14, .medium)).foregroundStyle(Palette.muted)
-            if let gap = PriceRules.gap(current: watch.currentTotal, target: watch.targetPrice), gap > 0 {
+            if watch.isSoldOut {
+                Text(T("status.soldOut")).font(Typo.text(14, .medium)).foregroundStyle(Palette.up)
+            } else if let gap = PriceRules.gap(current: watch.currentTotal, target: watch.targetPrice), gap > 0 {
                 Text(T("detail.gap", gap.money(watch.currency))).font(Typo.text(14, .medium)).foregroundStyle(Palette.ink)
-            }
-            // Astra Runde 3: kein Verlauf auf der Wache, der Abstand zum Wunschpreis ist die Hauptinfo.
-            if reached, let target = watch.targetPrice, let total = watch.currentTotal, target - total > 0.004 {
+            } else if reached, let target = watch.targetPrice, let total = watch.currentTotal, target - total > 0.004 {
                 Text(T("list.next.below", (target - total).money(watch.currency))).font(Typo.text(14, .medium)).foregroundStyle(Palette.ink)
             }
         }

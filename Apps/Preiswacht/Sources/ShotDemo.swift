@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 /// Nur für automatische Bildschirmfotos (scripts/screenshots.sh, Apps/Preiswacht/screenshots.txt):
-/// `-seedDemo YES` legt Beispiel-Wachen ohne Shop-Link an (kein Abruf im Netz),
+/// `-seedDemo YES` legt Beispiel-Wachen an (kein Abruf im Netz),
 /// `-shotTab watch|bought|me` wählt den Reiter, `-shotAdd YES` öffnet „Preis hinzufügen“,
 /// `-shotDetail YES` öffnet die erste Wache. Im normalen Gebrauch wirkungslos.
 @MainActor
@@ -22,6 +22,12 @@ enum ShotDemo {
 
         let headphones = Watch(title: T("demo.w1"), shop: "shop-a.example", price: 349, source: .manual, targetPrice: 279, now: day(40))
         for (d, p) in [(32, 329.0), (21, 319.0), (12, 299.0), (3, 284.0)] { headphones.add(price: p, source: .web, at: day(d)) }
+
+        // Zwei Shops, frisch geprüft (also kein Abruf): zeigt die Shop-Liste im Detail.
+        headphones.links = [ShopLink(urlString: "https://shop-a.example/p/1", shop: "shop-a.example", price: 284, inStock: true, readAt: now, checkedAt: now),
+                            ShopLink(urlString: "https://shop-d.example/p/7", shop: "shop-d.example", price: 299, inStock: true, readAt: now, checkedAt: now)]
+        headphones.urlString = "https://shop-a.example/p/1"
+        headphones.lastCheck = now
 
         let coffee = Watch(title: T("demo.w2"), shop: "shop-b.example", price: 529, source: .manual, targetPrice: 449, now: day(30))
         for (d, p) in [(18, 499.0), (6, 489.0)] { coffee.add(price: p, source: .web, at: day(d)) }

@@ -6,6 +6,7 @@ import PhotoCore
 struct BoughtView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Watch.createdAt, order: .reverse) private var all: [Watch]
+    @State private var showAdd = false
 
     private var bought: [Watch] {
         all.filter { $0.isPurchased && !$0.archived }.sorted { ($0.deadline ?? .distantFuture) < ($1.deadline ?? .distantFuture) }
@@ -20,23 +21,22 @@ struct BoughtView: View {
                         Text(T("bought.lead")).font(Typo.text(15, .medium)).foregroundStyle(Palette.muted).padding(.top, 4)
                         GaugeRule().padding(.vertical, 12)
                     } else {
-                        totalBlock
+                        header
                     }
                     if bought.isEmpty {
                         Text(T("bought.empty")).font(Typo.text(16)).foregroundStyle(Palette.ink).padding(.top, 8)
                     }
                     ForEach(bought) { w in
-                        VStack(spacing: 10) {
-                            NavigationLink(value: w.uuid) { ReceiptRow(watch: w) }
-                                .buttonStyle(.plain)
-                                .contextMenu {
-                                    Button { w.archived = true; try? context.save() } label: { Label(T("bought.done"), systemImage: "checkmark") }
-                                    Button(role: .destructive) { context.delete(w); try? context.save() } label: { Label(T("action.delete"), systemImage: "trash") }
-                                }
-                            if Claim.saving(w) != nil, !Claim.expired(w) { ClaimButton(watch: w) }
-                        }
-                        .padding(.bottom, 22)
+                        ReceiptCard(watch: w)
+                            .contextMenu {
+                                Button { w.archived = true; saveAndReplan() } label: { Label(T("bought.done"), systemImage: "checkmark") }
+                                Button(role: .destructive) { context.delete(w); saveAndReplan() } label: { Label(T("action.delete"), systemImage: "trash") }
+                            }
+                            .padding(.bottom, 16)
                     }
+                    BlockButton(title: T("bought.add"), symbol: "plus", filled: bought.isEmpty) { showAdd = true }
+                        .padding(.top, bought.isEmpty ? 20 : 4).padding(.bottom, 24)
+                        .accessibilityIdentifier("addPurchase")
                 }
                 .padding(.horizontal, 20)
             }
@@ -45,28 +45,29 @@ struct BoughtView: View {
                 if let w = all.first(where: { $0.uuid == id }) { WatchDetailView(watch: w) }
             }
             .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $showAdd) { AddPurchaseSheet() }
         }
     }
 
-    /// Entwurf „Summe zuerst“ (Platz 1, Runde 1): was jetzt zurückgeholt werden kann, riesig oben.
-    private var totalBlock: some View {
+    private func saveAndReplan() {
+        try? context.save()
+        Task { await WatchService.replanDeadlines(context) }
+    }
+
+    /// Überschrift; die Summe steht nur da, wenn sie mehr sagt als eine einzelne Karte (mindestens zwei günstigere Käufe).
+    private var header: some View {
         let open = bought.filter { Claim.saving($0) != nil && !Claim.expired($0) }
-        let total = open.compactMap(Claim.saving).reduce(0, +)
-        let currency = open.first?.currency ?? bought.first?.currency ?? "EUR"
-        let next = bought.compactMap(\.deadline).filter { $0 >= Calendar.current.startOfDay(for: Date()) }.min()
+        let currencies = Set(open.map(\.currency))
         return VStack(alignment: .leading, spacing: 4) {
-            Text(T("bought.total").upper).font(Typo.label).foregroundStyle(Palette.muted)
-            Text(total.money(currency))
-                .font(Typo.price(68, .bold, .largeTitle))
-                .foregroundStyle(Palette.ink)
-                .minimumScaleFactor(0.5).lineLimit(1)
-            Text(T("bought.total.count", open.count, bought.count)).font(Typo.text(14, .medium)).foregroundStyle(Palette.muted)
-            if let next {
-                Text(T("bought.total.next", PriceRules.daysLeft(until: next))).font(Typo.text(14, .medium)).foregroundStyle(Palette.ink)
+            Text(T("tab.bought")).font(Typo.head(30)).foregroundStyle(Palette.ink)
+            if open.count > 1, currencies.count == 1, let currency = currencies.first {
+                Text(T("bought.total.sum", open.compactMap(Claim.saving).reduce(0, +).money(currency)))
+                    .font(Typo.text(15, .medium)).foregroundStyle(Palette.muted)
+            } else {
+                Text(T("bought.lead")).font(Typo.text(15, .medium)).foregroundStyle(Palette.muted)
             }
-            Rectangle().fill(Palette.hair).frame(height: 1).padding(.top, 14).padding(.bottom, 16)
         }
-        .padding(.top, 16)
+        .padding(.top, 16).padding(.bottom, 16)
         .accessibilityElement(children: .combine)
     }
 }
@@ -99,7 +100,7 @@ struct ClaimButton: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let url = watch.url {
-                BlockButton(title: T("bought.back"), symbol: "arrow.uturn.backward") {
+                BlockButton(title: T("bought.back")) {
                     UIPasteboard.general.string = Claim.message(watch)
                     Haptics.success()
                     openURL(url)
@@ -107,77 +108,113 @@ struct ClaimButton: View {
                 .accessibilityIdentifier("claimButton")
                 Text(T("bought.claim.copied")).font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted)
             } else {
-                ShareLink(item: Claim.message(watch)) {
-                    HStack(spacing: 8) { Image(systemName: "arrow.uturn.backward"); Text(T("bought.back")) }
-                        .font(Typo.text(16, .bold, .headline))
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                        .foregroundStyle(Palette.onAccent)
-                        .background(Palette.accent)
-                }
-                .accessibilityIdentifier("claimButton")
+                ShareLink(item: Claim.message(watch)) { BlockLabel(title: T("bought.back")) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("claimButton")
                 Text(T("bought.claim.share")).font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted)
             }
         }
     }
 }
 
-/// Ein Kauf als Kassenbon: gezackte Unterkante, bezahlt / heute / Differenz in Festbreite.
-struct ReceiptRow: View {
+/// Ein Kauf als Karte (Design-Abnahme D4): bezahlt durchgestrichen, heute groß, Frist, Knopf – jede Aussage einmal.
+struct ReceiptCard: View {
     let watch: Watch
 
-    private var saving: Double? { Claim.saving(watch) }
+    private var saving: Double? { Claim.expired(watch) ? nil : Claim.saving(watch) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(watch.displayShop.upper).font(Typo.label).foregroundStyle(Palette.muted)
-                Spacer()
+        VStack(alignment: .leading, spacing: 14) {
+            NavigationLink(value: watch.uuid) { summary }.buttonStyle(.plain)
+            if saving != nil { ClaimButton(watch: watch) }
+        }
+        .padding(16)
+        .background(Palette.paper, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.border, lineWidth: 1))
+    }
+
+    private var summary: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(watch.displayShop).font(Typo.label).foregroundStyle(Palette.muted).lineLimit(1)
+                Spacer(minLength: 8)
                 if let d = watch.deadline {
                     let left = PriceRules.daysLeft(until: d)
-                    Text(left < 0 ? T("bought.expired") : T("bought.left", left)).font(Typo.label)
-                        .foregroundStyle(left >= 0 && left <= 3 ? Palette.up : Palette.muted)
+                    Text(left < 0 ? T("bought.expired") : T("bought.left", left)).font(Typo.text(13, .medium, .caption))
+                        .foregroundStyle(left < 0 ? Palette.muted : Palette.soon)
                 }
             }
             Text(watch.title).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
-            line(T("bought.paid"), watch.purchasePrice)
-            line(T("bought.today"), watch.current)
-            if let saving {
-                HStack {
-                    Text(T("bought.back").upper).font(Typo.label).foregroundStyle(Palette.onMark)
-                        .padding(.horizontal, 6).padding(.vertical, 2).background(Palette.mark)
-                    Spacer()
-                    Text(saving.money(watch.currency)).font(Typo.price(22)).foregroundStyle(Palette.ink)
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text((watch.current ?? watch.purchasePrice).map { $0.money(watch.currency) } ?? "–")
+                    .font(Typo.price(28)).foregroundStyle(Palette.ink)
+                if saving != nil, let paid = watch.purchasePrice {
+                    Text(paid.money(watch.currency)).strikethrough().font(Typo.price(16)).foregroundStyle(Palette.muted)
+                        .accessibilityLabel(T("bought.paid") + " " + paid.money(watch.currency))
                 }
             }
         }
-        .padding(14)
-        .background(Palette.wash)
-        .overlay(alignment: .bottom) { ZigZag().fill(Palette.paper).frame(height: 6).offset(y: 3) }
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-    }
-
-    private func line(_ label: String, _ value: Double?) -> some View {
-        HStack {
-            Text(label).font(Typo.text(14)).foregroundStyle(Palette.muted)
-            Text(String(repeating: ".", count: 30)).font(Typo.price(12, .regular)).foregroundStyle(Palette.hair).lineLimit(1)
-            Text(value.map { $0.money(watch.currency) } ?? "–").font(Typo.price(15, .semibold)).foregroundStyle(Palette.ink)
-        }
     }
 }
 
-/// Gezackte Abrisskante eines Kassenbons.
-struct ZigZag: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        let w: CGFloat = 8
-        p.move(to: CGPoint(x: 0, y: rect.maxY))
-        var x: CGFloat = 0
-        while x < rect.width {
-            p.addLine(to: CGPoint(x: x + w / 2, y: 0))
-            p.addLine(to: CGPoint(x: min(x + w, rect.width), y: rect.maxY))
-            x += w
+/// Einen Kauf eintragen, der vorher nicht bewacht wurde.
+struct AddPurchaseSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    @State private var title = ""
+    @State private var shop = ""
+    @State private var link = ""
+    @State private var price = ""
+    @State private var date = Date()
+    @State private var days = PriceRules.defaultDeadlineDays
+
+    private var ready: Bool { !title.trimmingCharacters(in: .whitespaces).isEmpty && PriceParser.number(price) != nil }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField(T("add.product"), text: $title)
+                    TextField(T("bought.price"), text: $price).keyboardType(.decimalPad)
+                    TextField(T("add.shop"), text: $shop)
+                    TextField(T("add.linkOptional"), text: $link).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    DatePicker(T("bought.date"), selection: $date, in: ...Date(), displayedComponents: .date)
+                    Stepper(T("bought.days", days), value: $days, in: 1...365)
+                } footer: {
+                    Text(T("bought.hint")).font(Typo.text(13))
+                }
+            }
+            .navigationTitle(T("bought.add"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(T("action.save"), action: save).disabled(!ready) }
+            }
         }
-        p.closeSubpath()
-        return p
+    }
+
+    private func save() {
+        guard let paid = PriceParser.number(price) else { return }
+        let url = PriceRules.normalizedURL(link)
+        let name = shop.trimmingCharacters(in: .whitespaces)
+        let w = Watch(title: title.trimmingCharacters(in: .whitespaces), shop: name.isEmpty ? (url?.host().map(PriceRules.shortHost) ?? "") : name,
+                      urlString: url?.absoluteString ?? "", price: paid, source: .manual, now: date)
+        w.purchasedAt = date
+        w.purchasePrice = paid
+        w.deadline = Calendar.current.date(byAdding: .day, value: days, to: date)
+        context.insert(w)
+        try? context.save()
+        Haptics.success()
+        dismiss()
+        Task {
+            _ = await Reminders.requestPermission()
+            await WatchService.replanDeadlines(context)
+            if url != nil {
+                await WatchService.check(w)
+                try? context.save()
+            }
+        }
     }
 }

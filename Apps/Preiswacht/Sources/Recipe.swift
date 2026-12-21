@@ -4,10 +4,13 @@ import PhotoCore
 
 /// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
 /// Aufbau-Variante: quiet · counter · rows · planThenMain · comparison · checklist · corners · stepper · panel,
-/// elevated · capsule · solid · plain, medium (Grundstil „Klarwasser“, leicht und modern, Runde 2; Astra-Abstimmung läuft, Brand.swift).
+/// elevated · rounded · solid · plain, medium (Grundstil „Klarwasser“, leicht und modern, Runde 2; Astra-Abstimmung läuft, Brand.swift).
 enum AppRecipe {
     /// Kennung für Kern und Proxy-Rezept (proxy/src/recipes/preiswacht.ts: Preisschild/Angebot auslesen).
     static let appID = "preiswacht"
+
+    /// Gratis ausgelesene Fotos ohne Abo (steht so auf der Bezahlseite).
+    static let freePhotos = 5
 
     static let theme: Theme = Theme(
         accent: Palette.accent,
@@ -17,7 +20,7 @@ enum AppRecipe {
         cornerRadius: Palette.radius,
         scanSymbol: "tag",
         surface: .elevated,
-        buttonShape: .capsule,
+        buttonShape: .rounded,
         buttonFill: .solid,
         backdrop: .plain,
         headingWeight: .medium,
@@ -40,7 +43,7 @@ enum AppRecipe {
         id: appID,
         displayName: "LimitBell",
         theme: theme,
-        freeScans: 5,
+        freeScans: freePhotos,
         subscriptions: SubscriptionConfig(
             yearlyID: "preiswacht.plus.yearly",
             monthlyID: "preiswacht.plus.monthly",
@@ -61,12 +64,13 @@ enum AppRecipe {
         benefits: [
             PaywallBenefit(systemImage: "tag", text: T("paywall.b.unlimited"),
                            freeValue: "\(PriceRules.freeWatches)", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "arrow.uturn.backward", text: T("paywall.b.after")),
+            PaywallBenefit(systemImage: "camera", text: T("paywall.b.photos"), freeValue: "\(freePhotos)", premiumValue: "∞"),
             PaywallBenefit(systemImage: "clock.arrow.circlepath", text: T("paywall.b.background")),
-            PaywallBenefit(systemImage: "hand.raised", text: T("paywall.b.noads"))
+            PaywallBenefit(systemImage: "arrow.uturn.backward", text: T("paywall.b.after"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "hand.raised", text: T("paywall.b.noads"), freeValue: "✓")
         ],
         symbol: "tag",
-        freeNote: T("paywall.free", PriceRules.freeWatches)
+        freeNote: T("paywall.free", PriceRules.freeWatches, freePhotos)
     ) }
 
     static var questions: [OnboardingQuestion] {

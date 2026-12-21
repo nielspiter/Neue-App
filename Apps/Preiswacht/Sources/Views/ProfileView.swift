@@ -29,8 +29,6 @@ struct ProfileView: View {
                         sheetLine(T("sheet.out.title"), T("me.sheet.out"))
                         sheetLine(T("sheet.never.title"), T("me.sheet.never"))
                     }
-                    .padding(.leading, 12)
-                    .overlay(alignment: .leading) { Rectangle().fill(Palette.mark).frame(width: 4) }
                     .padding(.vertical, 6)
                     .accessibilityElement(children: .combine)
                     NavigationLink { DataSheetView() } label: {
@@ -70,43 +68,36 @@ struct ProfileView: View {
         }
     }
 
-    private var watchingCount: Int { watches.filter { !$0.isPurchased && !$0.archived }.count }
-    private var boughtCount: Int { watches.filter(\.isPurchased).count }
+    /// Kleinster Abstand zu einem Wunschpreis: So weit ist die erste Ersparnis entfernt.
+    private var nextGap: (Double, String)? {
+        watches.filter { !$0.isPurchased && !$0.archived }.compactMap { w -> (Double, String)? in
+            guard let gap = PriceRules.gap(current: w.currentTotal, target: w.targetPrice), gap > 0 else { return nil }
+            return (gap, w.currency)
+        }
+        .min { $0.0 < $1.0 }
+    }
 
-    /// Kopf „Gespart“ groß (statt in der Fußzeile), darunter „Auf Wache / Gekauft“ als schmale Pegelbalken.
+    /// Kopf: „Gespart“ groß, sobald es etwas zu zeigen gibt; bei null der Weg dorthin statt „0,00 €“ (Design-Abnahme D6).
     /// Gespart = erster gemessener Preis minus Kaufpreis, nur bei gekauften Wachen, die billiger als am Anfang gekauft wurden.
     private var savedHeader: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(T("tab.me")).font(Typo.head(28)).foregroundStyle(Palette.ink)
-            Text(T("me.saved").upper).font(Typo.label).foregroundStyle(Palette.muted).padding(.top, 8)
-            Text(saved.money())
-                .font(Typo.price(56, .bold, .largeTitle))
-                .foregroundStyle(saved > 0 ? Palette.down : Palette.ink)
-                .minimumScaleFactor(0.5).lineLimit(1)
-            Text(T("me.saved.hint")).font(Typo.text(13, .medium)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 8) {
-                countBar(T("me.watching"), watchingCount)
-                countBar(T("me.bought"), boughtCount)
+            if saved > 0 {
+                Text(T("me.saved")).font(Typo.label).foregroundStyle(Palette.muted).padding(.top, 8)
+                Text(saved.money())
+                    .font(Typo.price(56, .bold, .largeTitle)).foregroundStyle(Palette.down)
+                    .minimumScaleFactor(0.5).lineLimit(1)
+                Text(T("me.saved.hint")).font(Typo.text(13, .medium)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(nextGap.map { T("me.saved.next", $0.0.money($0.1)) } ?? T("me.saved.none"))
+                    .font(Typo.head(24, .title)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
             }
-            .padding(.top, 10).padding(.bottom, 8)
         }
+        .padding(.bottom, 10)
         .accessibilityElement(children: .combine)
-    }
-
-    private func countBar(_ label: String, _ value: Int) -> some View {
-        let most = max(1, watchingCount, boughtCount)
-        return HStack(spacing: 10) {
-            Text(label.upper).font(Typo.label).foregroundStyle(Palette.muted).frame(width: 96, alignment: .leading)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Rectangle().fill(Palette.hair)
-                    Rectangle().fill(Palette.ink).frame(width: geo.size.width * CGFloat(value) / CGFloat(most))
-                }
-            }
-            .frame(height: 6)
-            Text("\(value)").font(Typo.price(15, .bold)).foregroundStyle(Palette.ink).frame(minWidth: 28, alignment: .trailing)
-        }
     }
 
     private func sheetLine(_ title: String, _ text: String) -> some View {
@@ -118,6 +109,8 @@ struct ProfileView: View {
     private func deleteAll() {
         try? context.delete(model: Watch.self)
         try? context.save()
+        UserDefaults.standard.set([String](), forKey: Prefs.waitingLinksKey)
+        _ = ShareInbox.shared.drain()
         Task { await WatchService.planDeadlines([]) }
     }
 }

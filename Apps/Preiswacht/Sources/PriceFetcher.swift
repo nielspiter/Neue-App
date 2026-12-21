@@ -3,28 +3,57 @@ import Foundation
 /// Liest den Preis aus einer Produktseite (SOLL.md 4): nur aus den Strukturdaten, die Shops für Suchmaschinen
 /// mitliefern (schema.org „Offer“ in JSON-LD, Open-Graph-/Produkt-Meta, `itemprop="price"`). Kein Server dazwischen.
 enum PriceParser {
-    struct Found: Equatable {
+    struct Found: Equatable, Sendable {
         var price: Double
         var currency: String?
         var title: String?
         /// Versandkosten aus schema.org `shippingDetails.shippingRate`, falls der Shop sie mitliefert.
         var shipping: Double? = nil
+        /// schema.org `availability`; `nil` = keine Angabe.
+        var inStock: Bool? = nil
+        /// Die Seite nennt nur einen „ab“-Preis über mehrere Ausführungen.
+        var isFromPrice = false
+        /// Artikelnummer der gelesenen Ausführung (leer, wenn es nur eine gibt).
+        var variantKey = ""
+        /// Mehrere Ausführungen mit verschiedenen Preisen und keine passt eindeutig zum Link: Der Nutzer muss wählen.
+        var variants: [Variant] = []
+
+        var needsChoice: Bool { !variants.isEmpty }
     }
 
-    static func extract(html: String) -> Found? {
+    /// Eine Ausführung (Farbe, Größe …) auf einer Produktseite.
+    struct Variant: Equatable, Identifiable, Sendable {
+        var key: String
+        var name: String
+        var price: Double
+        var currency: String?
+        var shipping: Double?
+        var inStock: Bool?
+        var id: String { key }
+    }
+
+    /// - Parameters:
+    ///   - url: Adresse der Seite; damit wird die Ausführung getroffen, die der Link meint.
+    ///   - variantKey: früher gewählte Ausführung.
+    static func extract(html: String, url: URL? = nil, variantKey: String = "") -> Found? {
         let title = jsonLDName(html) ?? meta(html, "og:title")
-        if let f = jsonLD(html) { return Found(price: f.price, currency: f.currency, title: f.title ?? title, shipping: f.shipping) }
+        if var f = jsonLD(html, url: url, variantKey: variantKey) {
+            if f.title == nil { f.title = title }
+            return f
+        }
+        let stock = stockValue(meta(html, "product:availability") ?? meta(html, "og:availability")
+            ?? firstMatch(html, #"itemprop=["']availability["'][^>]*(?:href|content)=["']([^"']+)["']"#))
         for key in ["product:price:amount", "og:price:amount"] {
             if let raw = meta(html, key), let p = number(raw) {
                 let cur = meta(html, "product:price:currency") ?? meta(html, "og:price:currency")
-                return Found(price: p, currency: cur, title: title)
+                return Found(price: p, currency: cur, title: title, inStock: stock)
             }
         }
         if let raw = firstMatch(html, #"itemprop=["']price["'][^>]*content=["']([^"']+)["']"#)
             ?? firstMatch(html, #"content=["']([^"']+)["'][^>]*itemprop=["']price["']"#),
            let p = number(raw) {
             let cur = firstMatch(html, #"itemprop=["']priceCurrency["'][^>]*content=["']([A-Za-z]{3})["']"#)
-            return Found(price: p, currency: cur, title: title)
+            return Found(price: p, currency: cur, title: title, inStock: stock)
         }
         return nil
     }
@@ -36,7 +65,10 @@ enum PriceParser {
         guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive, .dotMatchesLineSeparators]) else { return [] }
         let ns = html as NSString
         return re.matches(in: html, range: NSRange(location: 0, length: ns.length)).compactMap { m in
-            let body = ns.substring(with: m.range(at: 1)).trimmingCharacters(in: .whitespacesAndNewlines)
+            // Zeilenumbrüche mitten in Texten sind in JSON verboten, kommen in Shop-Seiten aber vor.
+            let body = ns.substring(with: m.range(at: 1)).components(separatedBy: .controlCharacters).joined(separator: " ")
+                .replacingOccurrences(of: "<!--", with: "").replacingOccurrences(of: "-->", with: "")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
             guard let data = body.data(using: .utf8) else { return nil }
             return try? JSONSerialization.jsonObject(with: data)
         }
@@ -54,34 +86,96 @@ enum PriceParser {
         return out
     }
 
-    private static func offerPrice(_ offers: Any?) -> (Double, String?)? {
-        if let arr = offers as? [Any] {
-            let all = arr.compactMap { offerPrice($0) }
-            return all.min { $0.0 < $1.0 }
-        }
-        guard let o = offers as? [String: Any] else { return nil }
-        let cur = o["priceCurrency"] as? String
-        for key in ["price", "lowPrice"] {
-            if let p = o[key] as? Double { return (p, cur) }
-            if let p = o[key] as? Int { return (Double(p), cur) }
-            if let s = o[key] as? String, let p = number(s) { return (p, cur) }
-        }
-        if let spec = o["priceSpecification"] { return offerPrice(spec) }
-        if let nested = o["offers"] { return offerPrice(nested) }
+    /// Ein Angebot der Seite, mit allem, was die Ausführung erkennbar macht.
+    private struct Offer {
+        var price: Double
+        var currency: String?
+        var shipping: Double?
+        var inStock: Bool?
+        var url: String
+        var sku: String
+        var name: String
+        /// Woran zwei Ausführungen unterschieden werden. Gleicher Schlüssel = gleiche Ware (auch bei mehreren Händlern).
+        var key: String
+        var isFrom = false
+    }
+
+    private static func text(_ any: Any?) -> String {
+        if let s = any as? String { return s.trimmingCharacters(in: .whitespacesAndNewlines) }
+        if let n = any as? NSNumber { return n.stringValue }
+        return ""
+    }
+
+    private static func amount(_ any: Any?) -> Double? {
+        if let n = any as? NSNumber { return n.doubleValue > 0 ? n.doubleValue : nil }
+        if let s = any as? String { return number(s) }
         return nil
     }
 
+    /// „https://schema.org/InStock“, „in stock“, „OutOfStock“ … → lieferbar ja/nein; Unbekanntes = `nil`.
+    static func stockValue(_ value: Any?) -> Bool? {
+        guard let raw = (value as? String) ?? ((value as? [Any])?.first as? String) else { return nil }
+        let word = (raw.split(separator: "/").last.map(String.init) ?? raw).lowercased().filter(\.isLetter)
+        if ["outofstock", "soldout", "discontinued", "oos", "unavailable"].contains(word) { return false }
+        if ["instock", "limitedavailability", "onlineonly", "instoreonly", "preorder", "presale", "backorder", "madetoorder", "available"]
+            .contains(word) { return true }
+        return nil
+    }
+
+    /// Alle Angebote eines `offers`-Blocks. Adresse, Artikelnummer und Name kommen vom umgebenden Produkt;
+    /// `variant` ist gesetzt, wenn der Block schon zu genau einer Ausführung gehört.
+    private static func offers(_ any: Any?, url: String, sku: String, name: String, variant: String = "") -> [Offer] {
+        if let arr = any as? [Any] { return arr.flatMap { offers($0, url: url, sku: sku, name: name, variant: variant) } }
+        guard let o = any as? [String: Any] else { return [] }
+        let item = o["itemOffered"] as? [String: Any]
+        func first(_ values: String...) -> String { values.first { !$0.isEmpty } ?? "" }
+        let ownURL = first(text(o["url"]), text(item?["url"]), url)
+        let itemSKU = first(text(o["sku"]), text(item?["sku"]))
+        let ownSKU = first(itemSKU, sku)
+        let itemName = first(text(o["name"]), text(item?["name"]))
+        let ownName = first(itemName, name)
+        let key: String
+        if !variant.isEmpty { key = variant }
+        else if !itemSKU.isEmpty { key = itemSKU }
+        else if o["seller"] == nil, ownURL != url { key = ownURL }
+        else if !itemName.isEmpty, itemName != name { key = itemName }
+        else { key = first(sku, url, name) }
+        if let nested = o["offers"] {
+            let list = offers(nested, url: ownURL, sku: ownSKU, name: ownName, variant: variant)
+            if !list.isEmpty { return list }
+        }
+        let spec = (o["priceSpecification"] as? [Any])?.first as? [String: Any] ?? o["priceSpecification"] as? [String: Any]
+        let currency = [text(o["priceCurrency"]), text(spec?["priceCurrency"])].first { !$0.isEmpty }
+        let stock = stockValue(o["availability"])
+        if let p = amount(o["price"]) ?? amount(spec?["price"]) {
+            return [Offer(price: p, currency: currency, shipping: offerShipping(o), inStock: stock, url: ownURL, sku: ownSKU, name: ownName, key: key)]
+        }
+        if let low = amount(o["lowPrice"]) {
+            let high = amount(o["highPrice"]) ?? low
+            return [Offer(price: low, currency: currency, shipping: offerShipping(o), inStock: stock, url: ownURL, sku: ownSKU, name: ownName, key: key,
+                          isFrom: high > low + 0.004)]
+        }
+        return []
+    }
+
+    private static func offers(ofProduct p: [String: Any]) -> [Offer] {
+        let url = text(p["url"]), sku = text(p["sku"]), name = text(p["name"])
+        var out: [Offer] = []
+        for case let v as [String: Any] in (p["hasVariant"] as? [Any]) ?? [] {
+            let parts = [text(v["sku"]), text(v["url"]), text(v["name"])]
+            out += offers(v["offers"], url: parts[1], sku: parts[0], name: parts[2].isEmpty ? name : parts[2],
+                          variant: parts.first { !$0.isEmpty } ?? "")
+        }
+        return out.isEmpty ? offers(p["offers"], url: url, sku: sku, name: name) : out
+    }
+
     /// Günstigster Versand aus `offers[].shippingDetails[].shippingRate.value` (0 = versandkostenfrei).
-    private static func offerShipping(_ offers: Any?) -> Double? {
-        if let arr = offers as? [Any] { return arr.compactMap { offerShipping($0) }.min() }
-        guard let o = offers as? [String: Any] else { return nil }
-        if let nested = o["offers"] { return offerShipping(nested) }
+    private static func offerShipping(_ o: [String: Any]) -> Double? {
         let details = o["shippingDetails"]
         let list: [Any] = (details as? [Any]) ?? (details.map { [$0] } ?? [])
         let rates: [Double] = list.compactMap { d in
             guard let rate = (d as? [String: Any])?["shippingRate"] as? [String: Any] else { return nil }
-            if let v = rate["value"] as? Double { return v }
-            if let v = rate["value"] as? Int { return Double(v) }
+            if let v = rate["value"] as? NSNumber { return v.doubleValue }
             if let s = rate["value"] as? String {
                 let t = s.trimmingCharacters(in: .whitespaces)
                 return t == "0" || t == "0.00" || t == "0,00" ? 0 : number(t)
@@ -91,17 +185,68 @@ enum PriceParser {
         return rates.min()
     }
 
-    private static func jsonLD(_ html: String) -> Found? {
-        for block in jsonLDBlocks(html) {
-            for p in products(in: block) {
-                let variantOffers = ((p["hasVariant"] as? [Any])?.first as? [String: Any])?["offers"]
-                if let hit = offerPrice(p["offers"]) ?? offerPrice(variantOffers), hit.0 > 0 {
-                    return Found(price: hit.0, currency: hit.1, title: p["name"] as? String,
-                                 shipping: offerShipping(p["offers"]) ?? offerShipping(variantOffers))
-                }
-            }
+    /// Passt die Adresse des Angebots zur Seite? 2 = gleiche Seite und gleiche Ausführung in der Adresse, 1 = gleiche Seite, 0 = nein.
+    static func urlMatch(_ offer: String, page: URL) -> Int {
+        guard !offer.isEmpty, let o = URL(string: offer, relativeTo: page)?.absoluteURL,
+              let a = URLComponents(url: o, resolvingAgainstBaseURL: true), let b = URLComponents(url: page, resolvingAgainstBaseURL: true) else { return 0 }
+        func path(_ c: URLComponents) -> String { c.path.hasSuffix("/") ? String(c.path.dropLast()) : c.path }
+        guard path(a).lowercased() == path(b).lowercased() else { return 0 }
+        let wanted = a.queryItems ?? []
+        if wanted.isEmpty { return 1 }
+        let have = b.queryItems ?? []
+        return wanted.allSatisfy { w in have.contains { $0.name == w.name && $0.value == w.value } } ? 2 : 0
+    }
+
+    /// Steht die Artikelnummer als eigenes Stück in der Adresse (…/p/12345 oder ?sku=12345)?
+    static func skuInURL(_ sku: String, page: URL) -> Bool {
+        guard sku.count >= 4 else { return false }
+        let parts = page.absoluteString.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted)
+        return parts.contains(sku.lowercased())
+    }
+
+    private static func jsonLD(_ html: String, url: URL?, variantKey: String) -> Found? {
+        let groups = jsonLDBlocks(html).flatMap(products).map(offers(ofProduct:)).filter { !$0.isEmpty }
+        guard let main = groups.first else { return nil }
+        let all = groups.flatMap { $0 }
+        if !variantKey.isEmpty {
+            let chosen = all.filter { $0.key == variantKey }
+            if let best = cheapest(chosen) { return found(best, key: variantKey) }
         }
-        return nil
+        var pool = main
+        if let url {
+            let scored = all.map { ($0, urlMatch($0.url, page: url)) }
+            let exact = scored.filter { $0.1 == 2 }.map(\.0)
+            let bySKU = all.filter { skuInURL($0.sku, page: url) }
+            let samePage = scored.filter { $0.1 == 1 }.map(\.0)
+            if !exact.isEmpty { pool = exact } else if !bySKU.isEmpty { pool = bySKU } else if !samePage.isEmpty { pool = samePage }
+        }
+        // Gleiche Ware bei mehreren Händlern: je Ausführung das günstigste lieferbare Angebot.
+        var order: [String] = []
+        for o in pool where !order.contains(o.key) { order.append(o.key) }
+        let perVariant = order.compactMap { k in cheapest(pool.filter { $0.key == k }) }
+        guard let best = cheapest(perVariant) else { return nil }
+        let prices = Set(perVariant.map { Int(($0.price * 100).rounded()) })
+        if perVariant.count > 1, prices.count > 1 {
+            let variants = perVariant.map {
+                Variant(key: $0.key, name: $0.name.isEmpty ? $0.sku : decodeEntities($0.name), price: $0.price, currency: $0.currency,
+                        shipping: $0.shipping, inStock: $0.inStock)
+            }
+            var f = found(best, key: "")
+            f.variants = variants
+            return f
+        }
+        return found(best, key: "")
+    }
+
+    private static func found(_ o: Offer, key: String) -> Found {
+        Found(price: o.price, currency: o.currency, title: o.name.isEmpty ? nil : o.name, shipping: o.shipping, inStock: o.inStock,
+              isFromPrice: o.isFrom, variantKey: key)
+    }
+
+    /// Günstigstes Angebot; nicht lieferbare nur, wenn es kein anderes gibt.
+    private static func cheapest(_ list: [Offer]) -> Offer? {
+        let available = list.filter { $0.inStock != false }
+        return (available.isEmpty ? list : available).min { $0.price + ($0.shipping ?? 0) < $1.price + ($1.shipping ?? 0) }
     }
 
     private static func jsonLDName(_ html: String) -> String? {
@@ -156,19 +301,42 @@ enum PriceParser {
 
 /// Ruft eine Produktseite ab, so wie Safari sie laden würde, und gibt den Preis zurück.
 struct PriceFetcher: Sendable {
-    enum Failure: Error, Equatable { case badURL, network, noPrice, blocked }
+    enum Failure: Error, Equatable { case badURL, network, noPrice, blocked, variants, cancelled }
 
-    var session: URLSession = .shared
+    typealias Loader = @Sendable (URLRequest) async throws -> (Data, URLResponse)
 
-    func fetch(_ url: URL) async throws -> PriceParser.Found {
-        var request = URLRequest(url: url, timeoutInterval: 20)
+    let load: Loader
+
+    /// Höchstens 8 Sekunden je Seite, damit im kurzen Hintergrund-Zeitfenster viele Wachen drankommen.
+    private static let session: URLSession = {
+        let c = URLSessionConfiguration.default
+        c.timeoutIntervalForRequest = 8
+        c.timeoutIntervalForResource = 8
+        return URLSession(configuration: c)
+    }()
+
+    init(load: Loader? = nil) {
+        self.load = load ?? { try await PriceFetcher.session.data(for: $0) }
+    }
+
+    func fetch(_ url: URL, variantKey: String = "") async throws -> PriceParser.Found {
+        var request = URLRequest(url: url, timeoutInterval: 8)
         request.setValue("text/html,application/xhtml+xml", forHTTPHeaderField: "Accept")
         request.setValue(Locale.preferredLanguages.prefix(2).joined(separator: ","), forHTTPHeaderField: "Accept-Language")
         let data: Data, response: URLResponse
-        do { (data, response) = try await session.data(for: request) } catch { throw Failure.network }
+        do { (data, response) = try await load(request) } catch {
+            // Vom System abgebrochen (Hintergrundzeit vorbei): kein Fehler des Shops.
+            if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled { throw Failure.cancelled }
+            throw Failure.network
+        }
         if let http = response as? HTTPURLResponse, [401, 403, 429, 503].contains(http.statusCode) { throw Failure.blocked }
         let html = String(data: data.prefix(3_000_000), encoding: .utf8) ?? String(decoding: data.prefix(3_000_000), as: UTF8.self)
-        guard let found = PriceParser.extract(html: html) else { throw Failure.noPrice }
+        guard let found = PriceParser.extract(html: html, url: url, variantKey: variantKey) else { throw Failure.noPrice }
         return found
+    }
+
+    /// Wie `fetch`, mit Ergebnis statt Fehler (für mehrere Seiten gleichzeitig).
+    func result(_ url: URL, variantKey: String) async -> Result<PriceParser.Found, Failure> {
+        do { return .success(try await fetch(url, variantKey: variantKey)) } catch { return .failure((error as? Failure) ?? .network) }
     }
 }

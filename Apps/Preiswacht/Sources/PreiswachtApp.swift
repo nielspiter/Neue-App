@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import BackgroundTasks
+import UserNotifications
 import PhotoCore
 
 @main
@@ -13,6 +14,8 @@ struct PreiswachtApp: App {
     static let container: ModelContainer = {
         do { return try ModelContainer(for: Watch.self) } catch { fatalError("Speicher nicht verfügbar: \(error)") }
     }()
+
+    init() { UNUserNotificationCenter.current().delegate = AlertPresenter.shared }
 
     var body: some Scene {
         WindowGroup {
@@ -60,6 +63,8 @@ enum Prefs {
     static let appearanceKey = "preis.appearance"
     /// Wird gesetzt, solange Plus aktiv ist (Hintergrundprüfung).
     static let backgroundKey = "preis.background"
+    /// Geteilte Links, für die gerade kein Gratis-Platz frei ist.
+    static let waitingLinksKey = "preis.waitingLinks"
 }
 
 /// Navigation zwischen den Reitern.

@@ -10,7 +10,7 @@
 - **Nachkauf-Wache („Gekauft“):** Frist (Standard 14 Tage), Meldung bei Preissenkung, fertiger Text „Erstattung anfragen“.
 - **Mitteilungen** bei Treffern; Prüfung beim Öffnen und mit Plus im Hintergrund (iOS bestimmt die Zeiten).
 - **8 Sprachen** (DE, EN, FR, ES, IT, PT, NL, PL) mit Auswahl im Profil; hell und dunkel.
-- **Ehrliche Bezahlseite:** 3 Wachen gratis; Plus 1,99 €/Monat oder 12,99 €/Jahr, 7 Tage Probe (Preise noch von Niels festzulegen).
+- **Ehrliche Bezahlseite:** 3 Wachen, 5 Fotos und die Nachkauf-Wache gratis; Plus 1,99 €/Monat oder 12,99 €/Jahr, 7 Tage Probe (Preise noch von Niels festzulegen).
 - **Daten:** alles bleibt auf dem iPhone. Nur das Foto zum Auslesen geht kurz an die KI (nichts gespeichert); die Preise holt das iPhone selbst von der gespeicherten Shop-Seite.
 
 ## Wichtigste Entscheidungen (alle mit Alternativen in BEGRUENDUNG.md)

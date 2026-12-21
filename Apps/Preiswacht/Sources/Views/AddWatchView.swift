@@ -35,6 +35,17 @@ struct AddWatchView: View {
     @State private var working = false
     @State private var message = ""
     @State private var consent = false
+    @State private var showConsent = false
+    /// Felder erst zeigen, wenn es etwas zu prüfen gibt (nach dem Auslesen) oder beim Weg „Von Hand“.
+    @State private var hasDraft = false
+    @State private var variantChoice: VariantChoice?
+    @State private var variantKey = ""
+    @State private var inStock: Bool?
+    /// Versand, wie ihn die Shop-Seite nannte (vom Nutzer geänderter Versand zählt als eigener).
+    @State private var shopShipping = ""
+    /// Was nach der Zustimmung geöffnet wird.
+    @State private var afterConsent: (() -> Void)?
+    @State private var showLibrary = false
     @State private var clipHasURL = false
 
     var body: some View {
@@ -42,8 +53,8 @@ struct AddWatchView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(T("add.title")).font(Typo.head(34)).foregroundStyle(Palette.ink)
-                    if clipHasURL { clipBox }
                     picker
+                    if clipHasURL, way == .link { clipBox }
                     switch way {
                     case .photo: photoPart
                     case .link: linkPart
@@ -52,12 +63,13 @@ struct AddWatchView: View {
                     if !message.isEmpty {
                         Text(message).font(Typo.text(14, .medium)).foregroundStyle(Palette.up)
                     }
-                    GaugeRule()
-                    form
-                    BlockButton(title: T("add.save"), symbol: "binoculars", action: save)
-                        .disabled(!canSave)
-                        .opacity(canSave ? 1 : 0.4)
-                        .accessibilityIdentifier("saveWatch")
+                    if way == .hand || hasDraft {
+                        form
+                        BlockButton(title: T("add.save"), symbol: "binoculars", action: save)
+                            .disabled(!canSave)
+                            .opacity(canSave ? 1 : 0.4)
+                            .accessibilityIdentifier("saveWatch")
+                    }
                 }
                 .padding(20)
             }
@@ -66,7 +78,8 @@ struct AddWatchView: View {
             .onAppear {
                 consent = AIConsent.isGiven(for: core.config.aiService)
                 // Nur prüfen, OB ein Link kopiert ist (ohne Einfüge-Rückfrage); gelesen wird erst beim Tippen auf „Einfügen“.
-                clipHasURL = UIPasteboard.general.hasURLs
+                clipHasURL = !ShotDemo.isOn && UIPasteboard.general.hasURLs
+                if clipHasURL, !hasDraft { way = .link }
             }
             .onChange(of: pickerItem) { _, item in
                 guard let item else { return }
@@ -77,6 +90,19 @@ struct AddWatchView: View {
             }
             .fullScreenCover(isPresented: $showCamera) {
                 CameraPicker { data in Task { await read(data) } }.ignoresSafeArea()
+            }
+            .photosPicker(isPresented: $showLibrary, selection: $pickerItem, matching: .images)
+            .sheet(isPresented: $showConsent, onDismiss: {
+                if consent { afterConsent?() }
+                afterConsent = nil
+            }) { consentSheet }
+            .sheet(item: $variantChoice) { choice in
+                VariantSheet(variants: choice.variants) { v in
+                    variantKey = v.key
+                    take(price: v.price, currency: v.currency, shipping: v.shipping, stock: v.inStock)
+                    if !v.name.isEmpty { title = v.name }
+                    message = ""
+                }
             }
         }
     }
@@ -125,41 +151,64 @@ struct AddWatchView: View {
         }
     }
 
+    /// Reiter Foto: nur die Kamerafläche und der Knopf (Design-Abnahme D5).
     @ViewBuilder private var photoPart: some View {
-        if !consent {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("consent.short.title", core.config.aiService.name)).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
-                Text(T("consent.short.body", core.config.aiService.name)).font(Typo.text(14)).foregroundStyle(Palette.muted)
-                BlockButton(title: T("consent.short.agree"), filled: false) {
-                    AIConsent.give(for: core.config.aiService)
-                    consent = true
-                }
-            }
-            .padding(14)
-            .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)).overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
-        } else if working {
+        if working {
             HStack(spacing: 10) {
                 ProgressView()
                 Text(T("add.reading")).font(Typo.text(15, .medium)).foregroundStyle(Palette.ink)
             }
+            .frame(maxWidth: .infinity, minHeight: 120)
+        } else if hasDraft {
+            BlockButton(title: T("add.camera.again"), symbol: "camera", filled: false) { ask { showCamera = true } }
         } else {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("add.photo.hint")).font(Typo.text(14)).foregroundStyle(Palette.muted)
-                HStack(spacing: 10) {
-                    BlockButton(title: T("add.camera"), symbol: "camera") { showCamera = true }
-                    PhotosPicker(selection: $pickerItem, matching: .images) {
-                        HStack(spacing: 8) { Image(systemName: "photo"); Text(T("add.library")) }
-                            .font(Typo.text(16, .bold, .headline))
-                            .frame(maxWidth: .infinity, minHeight: 50)
-                            .foregroundStyle(Palette.ink)
-                            .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)).overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
+            VStack(alignment: .leading, spacing: 12) {
+                Button { ask { showCamera = true } } label: {
+                    VStack(spacing: 14) {
+                        Image(systemName: "viewfinder").font(.system(size: 54, weight: .light)).foregroundStyle(Palette.accent)
+                        Text(T("add.photo.short")).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink)
+                            .multilineTextAlignment(.center).padding(.horizontal, 24)
                     }
+                    .frame(maxWidth: .infinity, minHeight: 300)
+                    .background(Palette.wash, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("cameraArea")
+                BlockButton(title: T("add.camera"), symbol: "camera") { ask { showCamera = true } }
+                Button(T("add.library")) { ask { showLibrary = true } }
+                    .font(Typo.text(15, .medium)).foregroundStyle(Palette.accent)
+                    .frame(maxWidth: .infinity, minHeight: 44)
                 if core.analysis.isDemo {
                     Text(T("add.demo")).font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted)
                 }
             }
         }
+    }
+
+    /// Einmalig vor dem ersten Foto um Zustimmung fragen, als eigenes Blatt.
+    private func ask(_ next: @escaping () -> Void) {
+        if consent { next() } else {
+            afterConsent = next
+            showConsent = true
+        }
+    }
+
+    private var consentSheet: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(T("consent.short.title", core.config.aiService.name)).font(Typo.head(24, .title)).foregroundStyle(Palette.ink)
+            Text(T("consent.short.body", core.config.aiService.name)).font(Typo.text(16)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            BlockButton(title: T("consent.short.agree")) {
+                core.giveAIConsent()
+                consent = true
+                showConsent = false
+            }
+            Button(T("action.cancel")) { showConsent = false }
+                .font(Typo.text(15, .medium)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .padding(24)
+        .presentationDetents([.medium, .large])
     }
 
     private var linkPart: some View {
@@ -193,8 +242,8 @@ struct AddWatchView: View {
             field(T("detail.target"), text: $target, decimal: true, marked: true)
                 .onChange(of: target) { _, new in if new != autoTarget { targetEdited = true } }
             if let base = totalToday {
-                QuickTargets(base: base, currency: currency, target: PriceParser.number(target)) { v in
-                    target = String(format: "%.2f", v)
+                if let t = PriceParser.number(target), t < base - 0.004 {
+                    Text(T("target.quick.saving", (base - t).money(currency))).font(Typo.text(13, .medium)).foregroundStyle(Palette.muted)
                 }
             }
             if way != .link {
@@ -210,7 +259,7 @@ struct AddWatchView: View {
 
     private func suggestTarget() {
         guard !targetEdited, let t = totalToday else { return }
-        autoTarget = String(format: "%.2f", PriceRules.suggestedTarget(t))
+        autoTarget = PriceRules.suggestedTarget(t).editable
         target = autoTarget
     }
 
@@ -239,11 +288,12 @@ struct AddWatchView: View {
         let jpeg = UIImage(data: data)?.jpegData(compressionQuality: 0.7) ?? data
         do {
             let r = try await core.analysis.analyze(TagReading.self, imageJPEG: jpeg)
-            guard r.is_offer, r.price > 0 else { message = T("add.notOffer"); return }
+            guard r.is_offer, r.price > 0 else { message = T("add.notOffer"); way = .hand; return }
             core.gate.recordSuccessfulScan()
+            hasDraft = true
             title = r.title
             shop = r.shop
-            price = String(format: "%.2f", r.price)
+            price = r.price.editable
             if r.currency.count == 3 { currency = r.currency.uppercased() }
             if !r.url.isEmpty, link.isEmpty { link = r.url }
             Haptics.success()
@@ -261,13 +311,31 @@ struct AddWatchView: View {
         if shop.isEmpty, let host = url.host() { shop = PriceRules.shortHost(host) }
         do {
             let found = try await PriceFetcher().fetch(url)
-            price = String(format: "%.2f", found.price)
-            if let c = found.currency, c.count == 3 { currency = c.uppercased() }
             if title.isEmpty, let t = found.title { title = PriceParser.decodeEntities(t) }
-            if shipping.isEmpty, let ship = found.shipping { shipping = String(format: "%.2f", ship) }
+            hasDraft = true
+            if found.needsChoice {
+                variantChoice = VariantChoice(variants: found.variants)
+                message = T("status.error.variants")
+            } else {
+                variantKey = found.variantKey
+                take(price: found.price, currency: found.currency, shipping: found.shipping, stock: found.inStock)
+                if found.isFromPrice { message = T("add.fromPrice") }
+            }
         } catch {
-            message = T("add.linkNoPrice")
+            hasDraft = true
+            message = (error as? PriceFetcher.Failure) == .network ? T("status.error.network") : T("add.linkNoPrice")
         }
+    }
+
+    /// Gelesene Werte in die Felder übernehmen.
+    private func take(price value: Double, currency code: String?, shipping ship: Double?, stock: Bool?) {
+        price = value.editable
+        if let c = code, c.count == 3 { currency = c.uppercased() }
+        if shipping.isEmpty, let ship {
+            shipping = ship.editable
+            shopShipping = shipping
+        }
+        inStock = stock
     }
 
     private func save() {
@@ -277,11 +345,26 @@ struct AddWatchView: View {
                       urlString: url?.absoluteString ?? "", currency: currency, price: p,
                       source: way == .photo ? .photo : way == .link ? .web : .manual,
                       targetPrice: PriceParser.number(target), shipping: PriceRules.shippingValue(shipping))
-        if url != nil, way == .link { w.lastCheck = Date() }
+        w.shippingFromShop = !shopShipping.isEmpty && shipping == shopShipping
+        if url != nil, way == .link, p != nil {
+            w.lastCheck = Date()
+            if !w.links.isEmpty {
+                w.links[0].variantKey = variantKey
+                w.links[0].inStock = inStock
+                w.links[0].checkedAt = Date()
+            }
+        }
         context.insert(w)
         try? context.save()
         Haptics.success()
-        Task { _ = await Reminders.requestPermission() }
+        Task {
+            _ = await Reminders.requestPermission()
+            // Foto oder Handeingabe mit Link: gleich einmal nachsehen, was die Shop-Seite sagt.
+            if url != nil, w.lastCheck == nil {
+                await WatchService.check(w)
+                try? context.save()
+            }
+        }
         dismiss()
     }
 }

@@ -44,19 +44,20 @@ struct RootView: View {
         .onChange(of: phase) { _, now in if now == .active { refresh() } }
         .onChange(of: core.purchases.hasAccess) { _, on in
             UserDefaults.standard.set(on, forKey: Prefs.backgroundKey)
+            if on { Task { await takeShared() } }
         }
     }
 
-    /// Flache Leiste: Tusche-Linie oben, Beschriftung immer sichtbar, Plus als eckiger Block in Pegel-Petrol.
+    /// Flache Leiste: Haarlinie oben, Beschriftung immer sichtbar, Plus 48 × 48 pt mit Radius 14.
     private var bar: some View {
         HStack(spacing: 0) {
             tab(.watch, "tab.watch", badge: reachedCount)
             Button(action: openAdd) {
                 Image(systemName: "plus")
-                    .font(.system(size: 24, weight: .bold))
+                    .font(.system(size: 22, weight: .medium))
                     .foregroundStyle(Palette.onAccent)
-                    .frame(width: 64, height: 46)
-                    .background(Palette.accent)
+                    .frame(width: 48, height: 48)
+                    .background(Palette.accent, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
             }
             .buttonStyle(.plain)
             .frame(maxWidth: .infinity)
@@ -84,8 +85,8 @@ struct RootView: View {
                     .frame(height: 24)
                     .overlay(alignment: .topTrailing) {
                         if badge > 0 {
-                            Text("\(badge)").font(Typo.price(11, .bold, .caption2)).foregroundStyle(Palette.onMark)
-                                .padding(.horizontal, 4).background(Palette.mark).offset(x: 10, y: -6)
+                            Text("\(badge)").font(Typo.price(11, .bold, .caption2)).foregroundStyle(Palette.onAccent)
+                                .padding(.horizontal, 5).background(Palette.accent, in: Capsule()).offset(x: 10, y: -6)
                         }
                     }
                 Text(T(key).upper).font(Typo.label).lineLimit(1).minimumScaleFactor(0.7)
@@ -112,10 +113,25 @@ struct RootView: View {
         UserDefaults.standard.set(core.purchases.hasAccess, forKey: Prefs.backgroundKey)
         let list = watches
         Task {
-            await WatchService.checkAll(list)
+            await takeShared()
+            await WatchService.checkAll(list) { try? context.save() }
             try? context.save()
-            await WatchService.planDeadlines(list)
+            await WatchService.replanDeadlines(context)
         }
+    }
+
+    /// Links, die aus Safari oder einer Shop-App geteilt wurden, als Wachen anlegen. Ohne freien Gratis-Platz warten sie,
+    /// und die Bezahlseite erscheint einmal.
+    private func takeShared() async {
+        let new = ShareInbox.shared.drain()
+        let waiting = UserDefaults.standard.stringArray(forKey: Prefs.waitingLinksKey) ?? []
+        guard !new.isEmpty || !waiting.isEmpty else { return }
+        UserDefaults.standard.set([String](), forKey: Prefs.waitingLinksKey)
+        if !new.isEmpty { nav.tab = .watch }
+        let left = await WatchService.adoptShared(waiting + new, context: context, hasAccess: core.purchases.hasAccess)
+        UserDefaults.standard.set(left, forKey: Prefs.waitingLinksKey)
+        if left.contains(where: { new.contains($0) }) { core.isPaywallPresented = true }
+        if !new.isEmpty { _ = await Reminders.requestPermission() }
     }
 }
 
