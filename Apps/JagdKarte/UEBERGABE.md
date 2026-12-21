@@ -15,7 +15,9 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   steht in `koordination/FUER_NIELS_AM_ENDE.md`. Jede Runde erneut prüfen (`apple-setup.yml` per dispatch, ubuntu, billig); sobald da: `testflight.yml` app=JagdKarte.
 - Jagdzeiten (31) blockiert: gesetze-im-internet.de vom Netz abgewiesen (403), Netzfreigabe steht bei Niels.
 - 21.12.: Bildschirmfotos je Sprache (26): `screenshots.txt` Zeilen `L-<sprache>-…` (7 Sprachen × 5, Sprache über `-jk.language`);
-  Lauf screenshots.yml mit auswahl `L-` gestartet – Ergebnis prüfen, Fotos landen in `docs/screenshots/JagdKarte-L-*`.
+  fertig (Lauf 50748767756, mit `-AppleLanguages`), Fotos in `docs/screenshots/JagdKarte-L-*`. Bezahlseite nur DE/EN (Kern) → gemeldet;
+  Bezahlseiten-Fotos nur DE/EN im Store verwenden.
+- 21.12.: Video-Abgleich (6) erledigt; neu Fadenkreuz in der Kartenmitte beim Zeichnen/Verschieben (baute im Fotolauf fehlerfrei; Tests vor TestFlight im CI).
 
 ## Stand
 - 14.12.: Zweig angelegt, Regeln gelesen, Recherche Branchenführer läuft (Kandidaten: onX Hunt US, Jagdgefährte und Waidly DACH;
