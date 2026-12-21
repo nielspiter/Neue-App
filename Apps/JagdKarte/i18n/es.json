@@ -304,5 +304,7 @@
  "wind.forecast.footer": "Solo se envía a Apple la ubicación de tu coto, redondeada a 1 km aprox. Sin conexión, se mantiene la entrada manual.",
  "wind.legal": "Fuentes de datos",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap muestra tu ubicación en el mapa y la usa para nuevas entradas. Solo se guarda en tu iPhone.",
- "plist.NSPhotoLibraryUsageDescription": "Para fotos de una captura (solo en tu iPhone)."
+ "plist.NSPhotoLibraryUsageDescription": "Para fotos de una captura (solo en tu iPhone).",
+ "move.here": "Aquí (retícula)",
+ "draw.setHere": "Añadir punto en la retícula"
 }

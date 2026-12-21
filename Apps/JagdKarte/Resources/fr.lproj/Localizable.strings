@@ -303,3 +303,5 @@
 "move.button" = "Déplacer";
 "move.title" = "Déplacer l’installation";
 "move.hint" = "Touche le nouvel emplacement de « %@ ».";
+"move.here" = "Ici (réticule)";
+"draw.setHere" = "Ajouter un point au réticule";

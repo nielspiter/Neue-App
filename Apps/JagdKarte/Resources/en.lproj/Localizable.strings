@@ -303,3 +303,5 @@
 "move.button" = "Move";
 "move.title" = "Move facility";
 "move.hint" = "Tap the new spot for “%@”.";
+"move.here" = "Move here (crosshair)";
+"draw.setHere" = "Add point at crosshair";

@@ -1215,6 +1215,14 @@
   "de": "Tippe auf die neue Stelle von „%@“.",
   "en": "Tap the new spot for “%@”."
  },
+ "move.here": {
+  "de": "Hierher (Fadenkreuz)",
+  "en": "Move here (crosshair)"
+ },
+ "draw.setHere": {
+  "de": "Punkt am Fadenkreuz setzen",
+  "en": "Add point at crosshair"
+ },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
   "en": "VentoMap shows your location on the map and uses it for new entries. It is saved on your iPhone only."

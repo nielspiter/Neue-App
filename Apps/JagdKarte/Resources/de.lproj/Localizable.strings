@@ -303,3 +303,5 @@
 "move.button" = "Verschieben";
 "move.title" = "Einrichtung verschieben";
 "move.hint" = "Tippe auf die neue Stelle von „%@“.";
+"move.here" = "Hierher (Fadenkreuz)";
+"draw.setHere" = "Punkt am Fadenkreuz setzen";

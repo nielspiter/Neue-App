@@ -52,6 +52,7 @@ struct MapScreen: View {
     @State private var showWind = false
     /// Gesetzt: nächster Tipp auf die Karte setzt diese Einrichtung an die neue Stelle.
     @State private var moving: Facility?
+    @State private var mapCenter: Coord?  // Kartenmitte = Fadenkreuz (Video-Abgleich: Finger verdeckt die Stelle nicht)
 
     private var kind: MapKind { MapKind(rawValue: kindRaw) ?? .standard }
     private var selected: Facility? { facilities.first { $0.id == selectedID } }
@@ -122,6 +123,10 @@ struct MapScreen: View {
                     MapCompass()
                     MapScaleView()
                     MapUserLocationButton()
+                }
+                .onMapCameraChange(frequency: .continuous) { ctx in mapCenter = Coord(ctx.region.center) }
+                .overlay {
+                    if drawing || moving != nil { Crosshair().allowsHitTesting(false) }
                 }
                 .onTapGesture(coordinateSpace: .local) { point in
                     if let f = moving {
@@ -373,6 +378,11 @@ struct MapScreen: View {
         VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
             Text(T("draw.title")).jkRole(.bodyStrong)
             Text(T("draw.hint", draft.count)).jkRole(.note).foregroundStyle(.secondary)
+            Button { if let c = mapCenter { draft.append(c) } } label: {
+                Label(T("draw.setHere"), systemImage: "scope").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .disabled(mapCenter == nil)
             HStack {
                 Button(T("common.cancel")) { drawing = false; draft = [] }
                     .buttonStyle(.bordered)
@@ -394,8 +404,14 @@ struct MapScreen: View {
         VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
             Text(T("move.title")).jkRole(.bodyStrong)
             Text(T("move.hint", f.name)).jkRole(.note).foregroundStyle(.secondary)
-            Button(T("common.cancel")) { moving = nil; selectedID = f.id }
-                .buttonStyle(.bordered)
+            HStack {
+                Button(T("common.cancel")) { moving = nil; selectedID = f.id }
+                    .buttonStyle(.bordered)
+                Spacer()
+                Button { if let c = mapCenter { move(f, to: c) } } label: { Label(T("move.here"), systemImage: "scope") }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(mapCenter == nil)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(PremiumMetrics.outer)
@@ -492,5 +508,18 @@ struct WindPicker: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } } }
         }
+    }
+}
+
+/// Fadenkreuz in der Kartenmitte beim Zeichnen und Verschieben (hell und dunkel lesbar).
+private struct Crosshair: View {
+    var body: some View {
+        ZStack {
+            Circle().stroke(.white, lineWidth: 5).frame(width: 30, height: 30)
+            Circle().stroke(AppRecipe.ink, lineWidth: 2).frame(width: 30, height: 30)
+            Image(systemName: "plus").font(.system(size: 14, weight: .semibold)).foregroundStyle(AppRecipe.ink)
+        }
+        .shadow(color: .black.opacity(0.15), radius: 2, y: 1)
+        .accessibilityHidden(true)
     }
 }

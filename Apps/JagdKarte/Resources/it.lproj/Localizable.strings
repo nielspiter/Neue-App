@@ -303,3 +303,5 @@
 "move.button" = "Sposta";
 "move.title" = "Sposta struttura";
 "move.hint" = "Tocca il nuovo punto per «%@».";
+"move.here" = "Qui (mirino)";
+"draw.setHere" = "Aggiungi punto al mirino";

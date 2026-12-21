@@ -303,3 +303,5 @@
 "move.button" = "Verplaatsen";
 "move.title" = "Voorziening verplaatsen";
 "move.hint" = "Tik op de nieuwe plek voor ‘%@’.";
+"move.here" = "Hierheen (vizier)";
+"draw.setHere" = "Punt bij het vizier zetten";

@@ -304,5 +304,7 @@
  "wind.forecast.footer": "Do Apple trafia tylko położenie twojego łowiska zaokrąglone do ok. 1 km. Bez sieci zostaje ręczne ustawienie.",
  "wind.legal": "Źródła danych",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap pokazuje twoją lokalizację na mapie i używa jej w nowych wpisach. Jest zapisywana tylko na twoim iPhonie.",
- "plist.NSPhotoLibraryUsageDescription": "Do zdjęć odstrzału (tylko na twoim iPhonie)."
+ "plist.NSPhotoLibraryUsageDescription": "Do zdjęć odstrzału (tylko na twoim iPhonie).",
+ "move.here": "Tutaj (celownik)",
+ "draw.setHere": "Dodaj punkt w celowniku"
 }

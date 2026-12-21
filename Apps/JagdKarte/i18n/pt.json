@@ -304,5 +304,7 @@
  "wind.forecast.footer": "Só a localização da tua zona de caça, arredondada a cerca de 1 km, é enviada à Apple. Sem rede, fica a introdução manual.",
  "wind.legal": "Fontes de dados",
  "plist.NSLocationWhenInUseUsageDescription": "A VentoMap mostra a tua localização no mapa e usa-a em novos registos. Só é guardada no teu iPhone.",
- "plist.NSPhotoLibraryUsageDescription": "Para fotos de um abate (só no teu iPhone)."
+ "plist.NSPhotoLibraryUsageDescription": "Para fotos de um abate (só no teu iPhone).",
+ "move.here": "Aqui (mira)",
+ "draw.setHere": "Adicionar ponto na mira"
 }

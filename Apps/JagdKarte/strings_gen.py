@@ -170,6 +170,8 @@ S = {
  "me.import.fail": ("Diese Datei ist keine Sicherung der VentoMap.", "This file is not a VentoMap backup."),
  "move.button": ("Verschieben", "Move"), "move.title": ("Einrichtung verschieben", "Move facility"),
  "move.hint": ("Tippe auf die neue Stelle von „%@“.", "Tap the new spot for “%@”."),
+ "move.here": ("Hierher (Fadenkreuz)", "Move here (crosshair)"),
+ "draw.setHere": ("Punkt am Fadenkreuz setzen", "Add point at crosshair"),
 }
 
 PLIST = {

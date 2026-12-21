@@ -304,5 +304,7 @@
  "wind.forecast.footer": "Seule la position de ta zone de chasse, arrondie à environ 1 km, est envoyée à Apple. Sans connexion, la saisie manuelle reste.",
  "wind.legal": "Sources de données",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap affiche ta position sur la carte et la reprend pour les nouvelles entrées. Elle est enregistrée uniquement sur ton iPhone.",
- "plist.NSPhotoLibraryUsageDescription": "Pour les photos d’un prélèvement (uniquement sur ton iPhone)."
+ "plist.NSPhotoLibraryUsageDescription": "Pour les photos d’un prélèvement (uniquement sur ton iPhone).",
+ "move.here": "Ici (réticule)",
+ "draw.setHere": "Ajouter un point au réticule"
 }

@@ -304,5 +304,7 @@
  "wind.forecast.footer": "Alleen de locatie van je jachtveld, afgerond op ongeveer 1 km, gaat naar Apple. Zonder verbinding blijft de handmatige invoer.",
  "wind.legal": "Gegevensbronnen",
  "plist.NSLocationWhenInUseUsageDescription": "VentoMap toont je locatie op de kaart en neemt die over voor nieuwe invoer. Hij wordt alleen op je iPhone bewaard.",
- "plist.NSPhotoLibraryUsageDescription": "Voor foto's bij een afschot (alleen op je iPhone)."
+ "plist.NSPhotoLibraryUsageDescription": "Voor foto's bij een afschot (alleen op je iPhone).",
+ "move.here": "Hierheen (vizier)",
+ "draw.setHere": "Punt bij het vizier zetten"
 }
