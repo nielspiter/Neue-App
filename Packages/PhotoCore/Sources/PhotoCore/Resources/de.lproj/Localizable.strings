@@ -288,3 +288,5 @@
 "report.chain.ok" = "Prüfsummen-Kette geprüft: unverändert. Kopf-Prüfsumme %@";
 "report.chain.broken" = "Prüfsummen-Kette geprüft: ab Zeile %d verändert oder beschädigt.";
 "due.many" = "%d Fristen";
+"onboarding.birthYear.choose" = "Bitte wählen";
+"onboarding.birthYear.hint" = "Erst ein Geburtsjahr wählen, dann geht es weiter.";

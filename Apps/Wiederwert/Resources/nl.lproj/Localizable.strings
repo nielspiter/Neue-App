@@ -594,7 +594,7 @@
 "week.earned" = "verdiend";
 "result.open.platform" = "Foto opslaan en %@ openen";
 "common.done" = "Klaar";
-"tab.bargain" = "Aanbod checken";
+"tab.bargain" = "Checken";
 /* WW-0096: eine große Zahl */
 "stack.ready.money" = "som van je prijzen (nog niet verkocht, geen tegoed)";
 /* WW-0091: Preise für mehrere Teile */
@@ -1573,3 +1573,5 @@
 "result.crate.count" = "%1$d / %2$d foto's";
 "profile.boerse.stamp" = "verbonden";
 "stack.receipt.title" = "deze week verkocht";
+"bargain.scale.low" = "laag";
+"bargain.scale.high" = "hoog";

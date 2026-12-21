@@ -194,22 +194,15 @@ struct BargainResultView: View {
                     if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
                         FakeChecklist()
                     }
+                    // Zwei Zahlen nebeneinander, darunter die Skala. Ohne Vergleichspreis bleibt sie grau: kein Urteil ohne Beleg.
                     BargainBox(padding: 16) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(T("bargain.asking")).font(theme.font(.body, weight: .semibold)).foregroundStyle(Color.quietText)
-                            HStack {
-                                TextField(T("bargain.asking.placeholder"), text: $askingText)
-                                    .keyboardType(.decimalPad)
-                                    .textRole(.figure)
-                                    .focused($focused)
-                                Text(Locale.current.currencySymbol ?? "€").font(.body).foregroundStyle(Color.quietText)
+                        VStack(alignment: .leading, spacing: 16) {
+                            HStack(alignment: .top, spacing: 16) {
+                                priceField(T("bargain.asking"), text: $askingText, hint: T("bargain.asking.placeholder"))
+                                priceField(T("bargain.compare"), text: $comparisonText, hint: T("bargain.compare.placeholder"))
                             }
-                        }
-                    }
-                    // Vergleichspreis: verkaufte Artikel ansehen und eintragen. Erst damit gibt es ein Urteil.
-                    BargainBox(padding: 16) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(T("bargain.compare")).font(theme.font(.body, weight: .semibold)).foregroundStyle(Color.quietText)
+                            BargainScale(position: BargainScale.position(asking: asking, comparison: comparison))
+                            // Vergleichspreis: verkaufte Artikel ansehen und eintragen. Erst damit gibt es ein Urteil.
                             if let url = Marketplaces.ebay.searchURL(for: Selling.soldSearchQuery(analysis)) {
                                 Link(destination: url) {
                                     Label(T("result.soldProof"), systemImage: "checkmark.seal")
@@ -218,15 +211,10 @@ struct BargainResultView: View {
                                 }
                                 .tint(theme.accent)
                             }
-                            HStack {
-                                TextField(T("bargain.compare.placeholder"), text: $comparisonText)
-                                    .keyboardType(.decimalPad)
-                                    .textRole(.figure)
-                                    .focused($focused)
-                                Text(Locale.current.currencySymbol ?? "€").font(.body).foregroundStyle(Color.quietText)
+                            if comparison == nil {
+                                Text(T("bargain.compare.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
-                            Text(T("bargain.compare.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     if let asking {
@@ -323,6 +311,24 @@ struct BargainResultView: View {
         }
     }
 
+    /// Eine große Zahl mit Währung; der Platzhalter ist eine kurze „0“, damit nichts abgeschnitten wird.
+    private func priceField(_ label: String, text: Binding<String>, hint: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(Color.quietText)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                TextField(text: text, prompt: Text(verbatim: "0")) { Text(label) }
+                    .keyboardType(.decimalPad)
+                    .font(.system(.largeTitle, design: .rounded, weight: .medium).monospacedDigit())
+                    .minimumScaleFactor(0.5)
+                    .focused($focused)
+                    .accessibilityHint(hint)
+                Text(Locale.current.currencySymbol ?? "€").font(.body).foregroundStyle(Color.quietText)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     private func save() {
         guard !saved, let asking else { return }
         saved = true
@@ -332,6 +338,58 @@ struct BargainResultView: View {
             offer: Selling.counterOffer(asking: asking, comparison: comparison), date: .now, comparison: comparison
         ))
     }
+}
+
+/// Skala von günstig bis teuer mit Zeiger; grau und ohne Zeiger, solange der Vergleichspreis fehlt.
+struct BargainScale: View {
+    @Environment(\.theme) private var theme
+    /// 0 = halb so teuer wie der Vergleich oder günstiger, 0,5 = genau gleich, 1 = anderthalbmal so teuer oder mehr.
+    let position: Double?
+
+    static func position(asking: Double?, comparison: Double?) -> Double? {
+        guard let asking, let comparison, asking > 0, comparison > 0 else { return nil }
+        return min(1, max(0, asking / comparison - 0.5))
+    }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    HStack(spacing: 3) {
+                        segment(.goodText)
+                        segment(.openText)
+                        segment(.badText)
+                    }
+                    .frame(height: 8)
+                    .clipShape(Capsule())
+                    if let position {
+                        Capsule()
+                            .fill(Color.primary)
+                            .frame(width: 5, height: 24)
+                            .offset(x: (geo.size.width - 5) * position)
+                    }
+                }
+                .frame(maxHeight: .infinity)
+            }
+            .frame(height: 24)
+            HStack {
+                Text(T("bargain.scale.low"))
+                Spacer(minLength: 8)
+                Text(T("bargain.scale.high"))
+            }
+            .font(theme.font(.footnote))
+            .foregroundStyle(Color.quietText)
+        }
+        // Das Urteil steht darunter in Worten; VoiceOver liest dieses.
+        .accessibilityHidden(true)
+    }
+
+    private func segment(_ color: Color) -> some View {
+        Rectangle().fill(position == nil ? BargainScale.empty : color.opacity(0.75))
+    }
+
+    /// Bis zur Eingabe neutral (#D9DEE6).
+    private static let empty = SurfaceColor(light: 0xD9DEE6, dark: 0x3A3F4B).color
 }
 
 struct BargainCard: View {

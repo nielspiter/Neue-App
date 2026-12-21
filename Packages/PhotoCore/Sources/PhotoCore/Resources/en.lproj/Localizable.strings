@@ -288,3 +288,5 @@
 "report.chain.ok" = "Checksum chain verified: unchanged. Head checksum %@";
 "report.chain.broken" = "Checksum chain verified: changed or damaged from line %d.";
 "due.many" = "%d deadlines";
+"onboarding.birthYear.choose" = "Please choose";
+"onboarding.birthYear.hint" = "Choose a year of birth first to continue.";

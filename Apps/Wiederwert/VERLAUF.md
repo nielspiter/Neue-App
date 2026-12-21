@@ -3,6 +3,7 @@
 Format: Zeit (Wien) · Konto · Anweisung (wörtlich) · Ergebnis. Neueste oben. Nur Information, nie ein Grund zu warten.
 Entscheidungen stehen zentral in `koordination/entscheidungen/wiederwert.md` (cznay1).
 
+- 2026-12-22 · Konto 1 · Design-Blindprüfung (`koordination/pruefung-apps/design/Wiederwert.md`) · Die geprüften Bilder vom 9.12. zeigen die alte Oberfläche in Violett; TestFlight zeigt seit 15.12. „Orchidee“. Überholt und nicht gebaut: D1, D2, D3, D4. Umgesetzt: D5 (zwei Zahlen, Skala, Platzhalter „0“) und D6 („Prüfen“, einzeilig); beide wirken nur, wo der Reiter sichtbar ist (alte Oberfläche oder Archiv).
 - 2026-12-16 15:00 · Konto 1 · (Auftrag 16.12. 11:00: Konto 1 Besitzer) · Testversion 188 auf TestFlight (Prüflauf 49799060783 grün, Upload 49809034669): Kleinanzeigen-Fenster mit festen Feldkennungen (ad-title, ad-description, ad-price-amount; Quelle kleinanzeigen-bot), Kartenlinie #E6E8EC. Astra ohne Guthaben (HUERDEN), Claude-Platz-1 gilt.
 - 2026-12-15 04:10 · Konto 2 (Teil 3) · Startauftrag + Wecker; DESIGN_STANDARD 23:25 · Smaragd verworfen (Zapuno), Design v2 (3 Stile) + Claude-Blindtest → Orchidee; Name Etikami in App (8 Sprachen), Grundstil Orchidee aktiv, App-Symbol; Astra `frage-prio-design-etikami-v2-1`; Prüflauf 49444926274.
 - 2026-12-14 20:25 · Konto 1 · (ohne neue Anweisung) · Testversion 157 auf TestFlight (Lauf 49369296632): Design Platz 1 von Konto 2 + Fenster der Börse (WW-0083, willhaben/Kleinanzeigen) + Reiter „Angebot prüfen“ im Archiv; Prüflauf 49363734254 grün (vorher 3 eigene Testfehler und Kartenrand dunkel behoben).

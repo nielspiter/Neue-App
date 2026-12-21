@@ -594,7 +594,7 @@
 "week.earned" = "gagnés";
 "result.open.platform" = "Enregistrer la photo et ouvrir %@";
 "common.done" = "Terminé";
-"tab.bargain" = "Vérifier une offre";
+"tab.bargain" = "Vérifier";
 /* WW-0096: eine große Zahl */
 "stack.ready.money" = "total de tes prix (pas encore vendus, pas un solde)";
 /* WW-0091: Preise für mehrere Teile */
@@ -1573,3 +1573,5 @@
 "result.crate.count" = "%1$d / %2$d photos";
 "profile.boerse.stamp" = "connecté";
 "stack.receipt.title" = "vendu cette semaine";
+"bargain.scale.low" = "bas";
+"bargain.scale.high" = "élevé";

@@ -37,4 +37,20 @@ final class BargainLookTests: XCTestCase {
         XCTAssertFalse(source.contains("forKey: \"newSurface\""))
         XCTAssertFalse(source.contains("defaultsKey"))
     }
+
+    /// Design 21.12.2026 (D5): Zeiger nur mit Vergleichspreis, in der Mitte bei gleichem Preis.
+    func testScalePointsOnlyWithComparison() {
+        XCTAssertNil(BargainScale.position(asking: 45, comparison: nil))
+        XCTAssertNil(BargainScale.position(asking: nil, comparison: 40))
+        XCTAssertEqual(BargainScale.position(asking: 40, comparison: 40) ?? -1, 0.5, accuracy: 0.001)
+        XCTAssertEqual(BargainScale.position(asking: 10, comparison: 40), 0)
+        XCTAssertEqual(BargainScale.position(asking: 100, comparison: 40), 1)
+        XCTAssertLessThan(BargainScale.position(asking: 38, comparison: 45) ?? 1, 0.5)
+    }
+
+    /// D6: kurzer Name in der Menüleiste, damit alle Einträge einzeilig bleiben.
+    func testTabNameIsOneShortWord() {
+        XCTAssertFalse(T("tab.bargain").contains(" "))
+        XCTAssertLessThanOrEqual(T("tab.bargain").count, 10)
+    }
 }

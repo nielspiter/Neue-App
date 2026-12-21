@@ -52,7 +52,7 @@ final class PruefBedienhilfenUITests: XCTestCase {
         "Nicht angeben",
     ]
 
-    private static let tabLabels: Set<String> = ["„\(UIAreaName.tab)“", "„Angebot prüfen“", "„Fotografieren“", "„Einnahmen“", "„Profil“"]
+    private static let tabLabels: Set<String> = ["„\(UIAreaName.tab)“", "„Prüfen“", "„Fotografieren“", "„Einnahmen“", "„Profil“"]
 
     override class func tearDown() {
         // WW-0192: Zeiten „Foto bis Ergebnis“ der Rundgänge (höchstens 8 Zeilen).
