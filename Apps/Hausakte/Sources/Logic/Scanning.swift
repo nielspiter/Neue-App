@@ -2,14 +2,20 @@ import UIKit
 import Vision
 import PDFKit
 
+/// Eine erkannte Zeile mit ihrer Lage auf der Seite (0…1, Ursprung oben links).
+struct TextLine: Equatable, Sendable {
+    var text: String
+    var box: CGRect
+}
+
 /// Texterkennung auf dem Gerät (Vision, SOLL.md P4). Die Bilder verlassen das iPhone nicht.
 enum TextRecognizer {
     /// Sprachen der Erkennung (die 8 Sprachen der App); Vision nimmt nur, was es auf dem Gerät kann.
     static let languages = ["de-DE", "en-US", "fr-FR", "es-ES", "it-IT", "pt-BR", "nl-NL", "pl-PL"]
 
-    /// Text einer Seite, Zeile für Zeile von oben nach unten.
-    static func recognize(_ image: UIImage) async -> String {
-        guard let cg = image.cgImage else { return "" }
+    /// Zeilen einer Seite mit ihrer Lage, von oben nach unten.
+    static func lines(in image: UIImage) async -> [TextLine] {
+        guard let cg = image.cgImage else { return [] }
         let orientation = image.cgOrientation
         return await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
@@ -22,15 +28,40 @@ enum TextRecognizer {
                 }
                 let handler = VNImageRequestHandler(cgImage: cg, orientation: orientation, options: [:])
                 try? handler.perform([request])
-                let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-                continuation.resume(returning: lines.joined(separator: "\n"))
+                let found: [TextLine] = (request.results ?? []).compactMap { r in
+                    guard let text = r.topCandidates(1).first?.string else { return nil }
+                    let b = r.boundingBox
+                    return TextLine(text: text, box: CGRect(x: b.minX, y: 1 - b.maxY, width: b.width, height: b.height))
+                }
+                continuation.resume(returning: found)
             }
         }
+    }
+
+    /// Text einer Seite, Zeile für Zeile von oben nach unten.
+    static func recognize(_ image: UIImage) async -> String {
+        await lines(in: image).map(\.text).joined(separator: "\n")
     }
 
     static func recognize(pages: [UIImage]) async -> [String] {
         var out: [String] = []
         for page in pages { out.append(await recognize(page)) }
+        return out
+    }
+
+    /// Text aller Seiten einer PDF: Hat eine Seite schon eine Textebene (eingelesenes PDF), wird sie genommen, sonst
+    /// wird das Seitenbild gelesen. Seite für Seite, damit auch lange PDFs wenig Speicher brauchen.
+    static func recognize(pdf: PDFDocument) async -> [String] {
+        var out: [String] = []
+        for i in 0..<pdf.pageCount {
+            guard let page = pdf.page(at: i) else { out.append(""); continue }
+            let layer = page.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if layer.count >= 20 {
+                out.append(layer)
+            } else {
+                out.append(await recognize(PDFMaker.image(of: page, width: 1700)))
+            }
+        }
         return out
     }
 }
@@ -74,16 +105,91 @@ enum PDFMaker {
 
     static func pageCount(_ data: Data) -> Int { PDFDocument(data: data)?.pageCount ?? 0 }
 
-    /// Erste Seite als kleines Bild (Deckblatt, Seitenstreifen).
-    static func thumbnail(of url: URL, page: Int = 0, width: CGFloat = 240) -> UIImage? {
-        guard let doc = PDFDocument(url: url), let p = doc.page(at: page) else { return nil }
-        let bounds = p.bounds(for: .mediaBox)
-        let height = bounds.width > 0 ? width * bounds.height / bounds.width : width * 1.414
-        return p.thumbnail(of: CGSize(width: width, height: height), for: .mediaBox)
+    /// Bild einer Seite in der gewünschten Breite (Pixel), auf weißem Grund.
+    static func image(of page: PDFPage, width: CGFloat) -> UIImage {
+        let bounds = page.bounds(for: .mediaBox)
+        let turned = abs(page.rotation) % 180 == 90
+        let w = turned ? bounds.height : bounds.width, h = turned ? bounds.width : bounds.height
+        guard w > 0, h > 0, let ref = page.pageRef else { return UIImage() }
+        let size = CGSize(width: width, height: (width * h / w).rounded())
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+            UIColor.white.setFill()
+            ctx.fill(CGRect(origin: .zero, size: size))
+            let cg = ctx.cgContext
+            cg.interpolationQuality = .high
+            cg.translateBy(x: 0, y: size.height)
+            cg.scaleBy(x: size.width / w, y: -size.height / h)
+            // Berücksichtigt Drehung und Ursprung der Seite.
+            cg.concatenate(ref.getDrawingTransform(.mediaBox, rect: CGRect(x: 0, y: 0, width: w, height: h), rotate: 0,
+                                                   preserveAspectRatio: true))
+            cg.drawPDFPage(ref)
+        }
     }
 }
 
-/// Gescannte Seiten sofort sichern, bevor die Erkennung läuft: Bricht die App ab, öffnet der Laufzettel beim
+/// Was abgelegt werden soll: gescannte Seiten oder ein eingelesenes PDF (bleibt unverändert, mit seiner Textebene).
+enum PageSource {
+    case images([UIImage])
+    case pdf(Data)
+
+    var pageCount: Int {
+        switch self {
+        case .images(let images): return images.count
+        case .pdf(let data): return PDFMaker.pageCount(data)
+        }
+    }
+
+    func pdfData() -> Data {
+        switch self {
+        case .images(let images): return PDFMaker.pdf(from: images)
+        case .pdf(let data): return data
+        }
+    }
+
+    /// Bis zu drei Seiten als Vorschau.
+    func previews() -> [UIImage] {
+        switch self {
+        case .images(let images): return Array(images.prefix(3))
+        case .pdf(let data):
+            guard let pdf = PDFDocument(data: data) else { return [] }
+            return (0..<min(3, pdf.pageCount)).compactMap { pdf.page(at: $0) }.map { PDFMaker.image(of: $0, width: 320) }
+        }
+    }
+
+    func texts() async -> [String] {
+        switch self {
+        case .images(let images): return await TextRecognizer.recognize(pages: images)
+        case .pdf(let data):
+            guard let pdf = PDFDocument(data: data) else { return [] }
+            return await TextRecognizer.recognize(pdf: pdf)
+        }
+    }
+
+    enum ReadError: Error { case unreadable, locked }
+
+    /// Datei aus „Dateien“ einlesen: PDF (ohne Passwort) oder Bild.
+    static func read(_ url: URL) throws -> PageSource {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url) else { throw ReadError.unreadable }
+        return try read(data)
+    }
+
+    static func read(_ data: Data) throws -> PageSource {
+        if let pdf = PDFDocument(data: data) {
+            if pdf.isLocked { throw ReadError.locked }
+            guard pdf.pageCount > 0 else { throw ReadError.unreadable }
+            return .pdf(data)
+        }
+        if let image = UIImage(data: data) { return .images([image]) }
+        throw ReadError.unreadable
+    }
+}
+
+/// Seiten sofort sichern, bevor die Erkennung läuft: Bricht die App ab, öffnet der Laufzettel beim
 /// nächsten Start wieder mit denselben Seiten (nur auf dem Gerät, `Application Support/Inbox`).
 enum ScanInbox {
     static var directory: URL {
@@ -92,20 +198,30 @@ enum ScanInbox {
         return base.appendingPathComponent("Inbox", isDirectory: true)
     }
 
-    static func save(_ images: [UIImage], in dir: URL = directory) {
+    static func save(_ source: PageSource, in dir: URL = directory) {
         clear(in: dir)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        for (i, image) in images.enumerated() {
-            guard let data = image.jpegData(compressionQuality: 0.9) else { continue }
-            let url = dir.appendingPathComponent(String(format: "page-%03d.jpg", i + 1))
-            try? data.write(to: url, options: [.atomic, .completeFileProtection])
+        switch source {
+        case .images(let images):
+            for (i, image) in images.enumerated() {
+                guard let data = image.jpegData(compressionQuality: 0.9) else { continue }
+                write(data, dir.appendingPathComponent(String(format: "page-%03d.jpg", i + 1)))
+            }
+        case .pdf(let data):
+            write(data, dir.appendingPathComponent("source.pdf"))
         }
     }
 
-    static func load(from dir: URL = directory) -> [UIImage] {
+    private static func write(_ data: Data, _ url: URL) {
+        try? data.write(to: url, options: [.atomic, .completeFileProtection])
+    }
+
+    static func load(from dir: URL = directory) -> PageSource? {
+        if let data = try? Data(contentsOf: dir.appendingPathComponent("source.pdf")) { return .pdf(data) }
         let files = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
-        return files.filter { $0.hasSuffix(".jpg") }.sorted()
+        let images = files.filter { $0.hasSuffix(".jpg") }.sorted()
             .compactMap { UIImage(contentsOfFile: dir.appendingPathComponent($0).path) }
+        return images.isEmpty ? nil : .images(images)
     }
 
     static func clear(in dir: URL = directory) {
@@ -114,14 +230,36 @@ enum ScanInbox {
 }
 
 extension DocStore {
-    /// Texterkennung für ein schon abgelegtes Papier im Hintergrund zu Ende führen (Teilen und Ansehen warten nie darauf).
-    func recognizeLater(_ id: UUID, pages: [UIImage]) {
-        Task { @MainActor in
-            let texts = await TextRecognizer.recognize(pages: pages)
-            guard var doc = docs.first(where: { $0.id == id }) else { return }
-            doc.pageTexts = texts
-            if doc.deadline == nil, let hit = DeadlineFinder.find(pages: texts) { doc.deadline = hit.deadline }
-            update(doc)
+    /// Texterkennung für schon abgelegte Papiere im Hintergrund zu Ende führen (Teilen und Ansehen warten nie darauf).
+    /// Läuft nach dem Ablegen und bei jedem Start, falls die App vorher beendet wurde.
+    func recognizePending() async {
+        for doc in docs.filter(\.needsText) { await readText(of: doc.id) }
+    }
+
+    /// Text eines Papiers aus seiner PDF lesen und eintragen.
+    func readText(of id: UUID) async {
+        guard let doc = docs.first(where: { $0.id == id }), let pdf = PDFDocument(url: pdfURL(for: doc)) else { return }
+        let texts = await TextRecognizer.recognize(pdf: pdf)
+        applyText(texts, to: id)
+    }
+
+    /// Trägt erkannten Text ein und füllt nur Felder, die der Nutzer nicht selbst gesetzt hat.
+    func applyText(_ texts: [String], to id: UUID, now: Date = .now) {
+        guard var doc = docs.first(where: { $0.id == id }) else { return }
+        // Papiere aus früheren Fassungen ohne Vermerk: „Sonstiges“ war dort nie eine bewusste Wahl.
+        let again = doc.openFields == nil
+        let open = Set(doc.openFields ?? (doc.pageTexts.isEmpty && doc.kind == .other ? Doc.OpenField.allCases : []))
+        let draft = FilingDraft.make(pageTexts: texts, pdf: Data(), pageCount: doc.pageCount, now: now)
+        doc.pageTexts = texts.isEmpty ? [""] : texts
+        doc.openFields = nil
+        if open.contains(.kind), draft.kind != .other { doc.kind = draft.kind }
+        if open.contains(.folder), draft.kind != .other { doc.folder = draft.folder }
+        if open.contains(.title) {
+            let parts = Classifier.titleParts(text: texts.joined(separator: "\n"), kind: doc.kind)
+            let title = parts.prefix(2).joined(separator: " · ")
+            if !title.isEmpty { doc.title = title }
         }
+        if doc.deadline == nil, open.contains(.deadline) || again { doc.deadline = draft.deadline }
+        update(doc)
     }
 }

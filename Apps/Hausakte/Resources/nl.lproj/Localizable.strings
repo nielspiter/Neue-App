@@ -68,7 +68,6 @@
 "archive.col.count" = "Aant.";
 "archive.more" = "+%d";
 "archive.recent" = "Onlangs gearchiveerd";
-"folder.missing" = "%@ ontbreekt";
 "folder.empty" = "nog leeg";
 "folder.complete" = "compleet";
 "folder.gaps" = "%d ontbreken";
@@ -125,12 +124,9 @@
 "emergency.custom" = "Zelf samenstellen";
 "emergency.custom.detail" = "Mappen afzonderlijk aanvinken";
 "emergency.pages" = "%d pagina's";
-"emergency.pagesShort" = "%d p.";
 "emergency.papers" = "%d documenten";
-"emergency.withToc" = "met inhoudsopgave en contactenlijst.";
 "emergency.addContacts" = "Contactenlijst invullen";
 "emergency.editContacts" = "Contacten wijzigen (%d)";
-"emergency.share" = "Delen als pdf · %d pagina's";
 "emergency.unlock" = "Ontgrendelen met ‘Volledig’";
 "emergency.voll" = "Volledige versie";
 "emergency.note" = "De pdf wordt pas gemaakt bij het delen. Tot die tijd blijven de documenten op deze iPhone. U kiest waarheen u de pdf stuurt.";
@@ -164,7 +160,6 @@
 "me.meta" = "Documenten: %d · Termijnen: %d";
 "me.stamp.title" = "Alleen op deze iPhone";
 "me.stamp.body" = "Uw documenten, termijnen en herkende tekst staan op deze iPhone. Geen Folenda-account, geen eigen cloud, geen reclame.";
-"me.stamp.ai" = "AI leest een document alleen op uw verzoek.";
 "me.stamp.stats" = "Documenten: %d · Geen automatische uploads";
 "me.household" = "Huishouden";
 "me.householdName" = "Naam van het huishouden, bijv. Berger";
@@ -174,8 +169,6 @@
 "me.settings" = "Instellingen";
 "me.faceID" = "Vergrendelen met Face ID";
 "me.reminders" = "Herinneringen aan termijnen";
-"me.icloud" = "iCloud-reservekopie";
-"me.later" = "volgt later";
 "me.voll" = "Volledig";
 "me.price.yearly" = "%@ per jaar · geen documentlimiet";
 "me.price.both" = "%@ per jaar of %@ eenmalig";
@@ -225,11 +218,7 @@
 "certainty.sureShort" = "zeker herkend";
 "filing.fileInto" = "Opbergen in ‘%@’";
 "deadlines.all" = "Alle";
-"emergency.chosen" = "mappen gekozen";
-"emergency.chosenOne" = "map gekozen";
-"emergency.noPreselect" = "Er is niets vooraf gekozen.";
 "emergency.whatInside" = "Wat moet erin?";
-"emergency.pickFirst" = "Mappen kiezen";
 "me.freeUsed" = "van %d gratis documenten";
 "me.view" = "Bekijken";
 
@@ -238,7 +227,32 @@
 "deadlines.done" = "Afgehandeld (%d)";
 "deadline.undoDone" = "Terugzetten";
 
-/* Mappen-Ansicht */
-"archive.layout.list" = "Als lijst tonen";
-"archive.layout.tiles" = "Als tegels tonen";
-"archive.layout.complete" = "volledig";
+/* Einlesen, Export, Schutz vor Datenverlust (22.12.2026) */
+"import.title" = "Importeren";
+"import.camera" = "Scannen met de camera";
+"import.photos" = "Foto’s kiezen";
+"import.files" = "Pdf of afbeelding uit Bestanden";
+"import.failed" = "Importeren lukt niet. Pdf’s en afbeeldingen zijn mogelijk.";
+"import.locked" = "Deze pdf is beveiligd met een wachtwoord. Verwijder de beveiliging en importeer hem opnieuw.";
+"camera.denied.title" = "Geen toegang tot de camera";
+"camera.denied.body" = "Sta de camera toe in de iPhone-instellingen, of importeer een foto of pdf.";
+"camera.settings" = "Instellingen openen";
+"camera.failed" = "Scannen is niet gelukt. Probeer het opnieuw.";
+"store.unreadable.title" = "Uw overzicht is nu niet te lezen";
+"store.unreadable.body" = "De opgeslagen pdf’s zijn er nog. Folenda wijzigt niets tot het lezen weer lukt.";
+"store.retry" = "Opnieuw proberen";
+"store.rebuild" = "Opnieuw opbouwen uit de pdf’s";
+"store.rebuildConfirm" = "Folenda leest alle opgeslagen pdf’s opnieuw. Eigen titels, personen, contacten en zelf ingevoerde termijnen gaan verloren. Een kopie van het oude overzicht blijft bewaard.";
+"store.saveFailed" = "De wijziging is niet opgeslagen. Is de opslagruimte van uw iPhone vol?";
+"remind.tooLate" = "te laat voor een herinnering";
+"doc.reread" = "Tekst opnieuw lezen";
+"doc.rereading" = "Tekst wordt gelezen …";
+"emergency.create" = "Pdf maken";
+"emergency.nothing" = "Deze selectie bevat nog geen documenten.";
+"me.export" = "Alle documenten exporteren";
+"me.export.detail" = "Eén zipbestand met alle pdf’s, gesorteerd per map";
+"me.export.working" = "Zipbestand wordt gemaakt …";
+"me.export.failed" = "Exporteren is niet gelukt. Is de opslagruimte van uw iPhone vol?";
+"export.index" = "Overzicht";
+"export.filed" = "Gearchiveerd op";
+"sheet.out.3" = "Het zipbestand met alle documenten, als u het exporteert en zelf doorgeeft.";

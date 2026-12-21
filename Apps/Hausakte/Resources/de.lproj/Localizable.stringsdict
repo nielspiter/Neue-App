@@ -98,22 +98,6 @@
 			<string>%d Seiten</string>
 		</dict>
 	</dict>
-	<key>emergency.pagesShort</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>%d S.</string>
-			<key>other</key>
-			<string>%d S.</string>
-		</dict>
-	</dict>
 	<key>emergency.papers</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -128,22 +112,6 @@
 			<string>%d Papier</string>
 			<key>other</key>
 			<string>%d Papiere</string>
-		</dict>
-	</dict>
-	<key>emergency.share</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>Als PDF teilen · %#@n@</string>
-		<key>n</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>d</string>
-			<key>one</key>
-			<string>%d Seite</string>
-			<key>other</key>
-			<string>%d Seiten</string>
 		</dict>
 	</dict>
 	<key>filing.pages</key>

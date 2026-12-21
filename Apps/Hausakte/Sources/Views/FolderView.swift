@@ -19,7 +19,7 @@ struct FolderView: View {
                         GlyphView(glyph: .back, size: 16, weight: 2)
                         Text(T("tab.archive")).font(Typo.text(16))
                     }
-                    .foregroundStyle(Palette.tab)
+                    .foregroundStyle(Palette.quiet)
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 20).padding(.top, 8)
@@ -46,12 +46,15 @@ struct FolderView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 20).padding(.top, 8)
                 }
-                VStack(spacing: 0) {
-                    ForEach(docs) { doc in
-                        Button { nav.openDoc = doc } label: { docRow(doc) }.buttonStyle(.plain)
+                if !docs.isEmpty {
+                    VStack(spacing: 0) {
+                        ForEach(Array(docs.enumerated()), id: \.element.id) { i, doc in
+                            Button { nav.openDoc = doc } label: { docRow(doc, divider: i > 0) }.buttonStyle(.plain)
+                        }
                     }
+                    .surfaceBox()
+                    .padding(.horizontal, 20).padding(.top, 10)
                 }
-                .padding(.horizontal, 20).padding(.top, 6)
             }
             .padding(.bottom, 24)
         }
@@ -64,21 +67,21 @@ struct FolderView: View {
         return HStack(spacing: 12) {
             Text(present ? "✓" : dismissed ? "–" : "!")
                 .font(Typo.text(17, .bold))
-                .foregroundStyle(present ? Palette.ok : dismissed ? Palette.sub : Palette.warn)
+                .foregroundStyle(present ? Palette.ok : dismissed ? Palette.sub : Palette.missing)
                 .frame(width: 22)
             VStack(alignment: .leading, spacing: 1) {
                 Text(kind.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
                 Text(present ? T("check.present") : dismissed ? T("check.notNeeded") : T("check.missing"))
                     .font(Typo.text(14, .regular, .subheadline))
-                    .foregroundStyle(present || dismissed ? Palette.sub : Palette.warn)
+                    .foregroundStyle(present || dismissed ? Palette.sub : Palette.missing)
             }
             Spacer()
             if !present {
                 Menu {
-                    Button(T("tab.scan")) { nav.scanRequest += 1 }
+                    Button(T("tab.scan")) { nav.request = .scan }
                     Button(dismissed ? T("check.needAgain") : T("check.markNotNeeded")) { store.toggleDismissed(kind) }
                 } label: {
-                    Text(T("common.change")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.tab)
+                    Text(T("common.change")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.quiet)
                 }
             }
         }
@@ -89,9 +92,9 @@ struct FolderView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func docRow(_ doc: Doc) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            PageThumb(url: store.pdfURL(for: doc), width: 40, height: 54, marked: false)
+    private func docRow(_ doc: Doc, divider: Bool) -> some View {
+        HStack(alignment: .top, spacing: 14) {
+            PageThumb(url: store.pdfURL(for: doc))
             VStack(alignment: .leading, spacing: 2) {
                 Text(doc.title).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
                 let person = store.person(doc.personID)?.name ?? T("person.household")
@@ -99,15 +102,17 @@ struct FolderView: View {
                     .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                 if let d = doc.deadline {
                     Text(d.kind.label + " " + d.date.numeric).font(Typo.text(14, .semibold, .subheadline))
-                        .foregroundStyle(daysUntil(d.date) <= 30 ? Palette.warn : Palette.tab)
+                        .foregroundStyle(daysUntil(d.date) <= 30 ? Palette.warn : Palette.quiet)
                 } else if doc.missingDeadline {
                     Text(T("deadline.enter")).font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(Palette.warn)
                 }
             }
             Spacer()
         }
-        .padding(.vertical, 10)
+        .padding(.horizontal, 16).padding(.vertical, 12)
         .contentShape(Rectangle())
-        .hairline()
+        .overlay(alignment: .top) {
+            if divider { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 16) }
+        }
     }
 }

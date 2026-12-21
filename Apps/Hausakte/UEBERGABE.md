@@ -2,6 +2,11 @@
 
 Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › Scanner & PDF“ · Zweig `claude/scanner-leitbild`
 
+## Stand 22.12.2026 (Prüfaufgaben P1–P8, D1–D5) – ZUERST LESEN
+- Umgesetzt laut koordination/pruefung-apps/Hausakte.md und design/Hausakte.md (cznay1): Fristen-Rechnung, Erinnerung sofort und nachgeholt, Sperre als eigenes Fenster, Schutz vor Datenverlust mit Neuaufbau, Erkennung nachholen, Einlesen aus Fotos/Dateien, ZIP-Export, Ausschnitt mit Klammer.
+- Offen: Unterschrift (braucht den Inhaber); mehrere Fristen je Papier, Seiten nachträglich ändern und Schwärzen haben keine Aufgabe und fehlen weiter.
+- Prüfläufe weiter über `claude/scanner-lauf`: diesen Zweig dorthin mergen.
+
 ## Erledigt
 - Leitbild CamScanner (Aufgaben 1, 2 über Store-Auszüge, 3 teilweise, 4, 7, 8) – `LEITBILD.md`.
 - Soll mit eigener Nische gegen Apple 4.3 („Hausakte“: Ablage + Fristen + Notfallmappe, alles auf dem Gerät) – `SOLL.md` (Aufgabe 9).

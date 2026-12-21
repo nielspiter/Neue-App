@@ -13,7 +13,8 @@ und im Notfall alles Nötige als ein PDF für Angehörige. Nichts davon verläss
 - **Fristen mit Beleg:** Ablaufdatum, TÜV, Vertragsende, Kündigungsfrist, Garantieende – immer mit der Textstelle aus dem Papier („Gültig bis 03.03.2029“). Unsicheres steht als „bitte eintragen“ da; Folenda rät nie.
 - **Erinnerungen** vor jeder Frist (Vorlauf je Art, änderbar); Fristen **abhaken** und bei Bedarf zurückholen.
 - **Vollständigkeit:** je Mappe sichtbar, welches übliche Papier fehlt (z. B. Übergabeprotokoll).
-- **Notfallmappe:** „Für wen?“ wählen (Familie, Hausarztpraxis, Nachbarn, selbst zusammenstellen) → ein PDF mit Inhaltsverzeichnis und Kontaktblatt, teilen über das iPhone. Nichts ist vorausgewählt.
+- **Notfallmappe:** „Für wen?“ wählen (Familie, Hausarztpraxis, Nachbarn, selbst zusammenstellen) → ein PDF mit Inhaltsverzeichnis und Kontaktblatt, teilen über das iPhone. „Für die Familie“ ist vorgewählt.
+- **Einlesen** vorhandener Fotos und PDFs, **Export** aller Papiere als ZIP (nach Mappen, mit Verzeichnis).
 - **Suche** im ganzen erkannten Text, Personen im Haushalt, Face-ID-Sperre, Dunkelmodus, 8 Sprachen mit Sprachwahl.
 - **Ehrlich:** gratis 15 Papiere + Notfallmappe für die Familie; danach Jahresabo oder Einmalkauf. Kein Wasserzeichen, keine Werbung, kein Wochenabo.
 
@@ -27,7 +28,7 @@ CamScanner (47 Videos ausgewertet) erkennt weder Fristen noch sortiert er nach I
 | Nische | Hausakte statt Scanner | eigener Nutzen gegen Apple 4.3 und gegen den eingebauten iPhone-Scanner |
 | Name, Logo | Folenda, „Fristmappe“ in Amethyst | blind von zwei Prüfern bevorzugt, in 8 Sprachen sprechbar |
 | Aussehen | Stil „Klammer“: Weiß, Systemschrift, Amethyst, Textstelle in der Klammer | Ihr Projektstandard Design; blind 6 von 7 Bildschirmen Platz 1 |
-| Mappen auf dem Start | Kacheln, Liste umschaltbar | beide fertig gebaut – Wechsel ohne Umbau |
+| Mappen auf dem Start | Liste mit allen 7 Mappen | nichts abgeschnitten, Fehlendes sofort sichtbar (Design-Prüfung 22.12.) |
 | Datenweg | alles auf dem iPhone, kein KI-Auslesen | Ausweise und Gesundheitspapiere gehören nicht auf fremde Server; die App funktioniert ohne |
 | Preis | 15 Papiere gratis, dann 9,99 €/Jahr oder 19,99 € einmalig | ein Archiv öffnet man selten – Einmalkauf ist fair |
 

@@ -168,7 +168,7 @@ struct Deadline: Codable, Hashable, Sendable {
         self.remind = remind
     }
 
-    /// Tag der Erinnerung (9 Uhr), nie vor heute geplant (der Planer überspringt Vergangenes).
+    /// Gewünschter Tag der Erinnerung (9 Uhr). Liegt er schon zurück, holt `ReminderPlanner` sie am nächsten Tag nach.
     func reminderDate(calendar: Calendar = .current) -> Date {
         let day = calendar.date(byAdding: .day, value: -leadDays, to: calendar.startOfDay(for: date)) ?? date
         return calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day
@@ -190,9 +190,14 @@ struct Doc: Codable, Identifiable, Hashable, Sendable {
     var deadline: Deadline?
     /// Laufende Nummer in der Mappe (für das Aktenzeichen).
     var serial: Int
+    /// Felder, die die Texterkennung noch setzen darf (vor ihrem Ende abgelegt); `nil` = nichts offen.
+    var openFields: [OpenField]?
+
+    enum OpenField: String, Codable, CaseIterable, Sendable { case title, kind, folder, deadline }
 
     init(id: UUID = UUID(), title: String, kind: DocKind, folder: Folder, personID: UUID? = nil, created: Date = .now,
-         pageCount: Int, pageTexts: [String], deadline: Deadline? = nil, serial: Int = 0) {
+         pageCount: Int, pageTexts: [String], deadline: Deadline? = nil, serial: Int = 0,
+         openFields: [OpenField]? = nil) {
         self.id = id
         self.title = title
         self.kind = kind
@@ -203,9 +208,13 @@ struct Doc: Codable, Identifiable, Hashable, Sendable {
         self.pageTexts = pageTexts
         self.deadline = deadline
         self.serial = serial
+        self.openFields = openFields
     }
 
     var fileName: String { id.uuidString + ".pdf" }
+
+    /// Text noch nicht gelesen (App vor dem Ende der Erkennung beendet)? Dann wird das beim Start nachgeholt.
+    var needsText: Bool { openFields != nil || pageTexts.isEmpty }
 
     var fullText: String { pageTexts.joined(separator: "\n") }
 

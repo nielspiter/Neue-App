@@ -3,7 +3,7 @@ import PDFKit
 import PhotoCore
 
 /// Ein Papier im Stil „Klammer“: Titel und Angaben, die Seiten in einer grauen Fläche (Umschalter „Original“ /
-/// „Text“), darunter die Frist mit großer Zahl in Amethyst und die Textstelle in der Klammer; Teilen als Pille.
+/// „Text“), darunter die Frist mit großer Zahl und die Textstelle in der Klammer; Teilen als Pille; Angaben zum Ändern.
 /// Kein Wasserzeichen.
 struct DocumentView: View {
     let docID: UUID
@@ -14,6 +14,7 @@ struct DocumentView: View {
     @State private var confirmDelete = false
     @State private var renaming = false
     @State private var newTitle = ""
+    @State private var reading = false
 
     private var doc: Doc? { store.docs.first { $0.id == docID } }
 
@@ -28,7 +29,7 @@ struct DocumentView: View {
         .background(Palette.paper.ignoresSafeArea())
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(T("common.close")) { dismiss() }.foregroundStyle(Palette.tab)
+                Button(T("common.close")) { dismiss() }.foregroundStyle(Palette.ink)
             }
         }
         .navigationBarTitleDisplayMode(.inline)
@@ -41,7 +42,7 @@ struct DocumentView: View {
     }
 
     private func metaLine(_ doc: Doc) -> Text {
-        let folder: Text = Text(doc.folder.title).foregroundColor(Palette.tab).bold()
+        let folder: Text = Text(doc.folder.title).foregroundColor(Palette.quiet).bold()
         let rest: String = " · " + T("doc.meta", doc.reference, doc.created.numeric)
         return folder + Text(rest).foregroundColor(Palette.sub)
     }
@@ -70,7 +71,7 @@ struct DocumentView: View {
                             .frame(height: 400)
                             .background(Palette.card)
                             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                            .shadow(color: Color.black.opacity(0.08), radius: 10, x: 0, y: 4)
+                            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Palette.hair, lineWidth: 1))
                             .accessibilityLabel(T("doc.original"))
                     }
                 }
@@ -89,25 +90,7 @@ struct DocumentView: View {
                 .buttonStyle(.slab)
                 .padding(.horizontal, 20).padding(.top, 22)
 
-                HStack(spacing: 18) {
-                    UnderlineLink(title: T("doc.editDeadline")) { editDeadline = true }
-                    Menu {
-                        ForEach(Folder.allCases) { f in
-                            Button(f.title) { var d = doc; d.folder = f; store.update(d) }
-                        }
-                    } label: {
-                        Text(T("doc.moveFolder")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.tab)
-                    }
-                    Menu {
-                        Button(T("person.household")) { var d = doc; d.personID = nil; store.update(d) }
-                        ForEach(store.people) { p in Button(p.name) { var d = doc; d.personID = p.id; store.update(d) } }
-                    } label: {
-                        Text(T("filing.person")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.tab)
-                    }
-                    UnderlineLink(title: T("doc.rename")) { newTitle = doc.title; renaming = true }
-                }
-                .lineLimit(1).minimumScaleFactor(0.8)
-                .padding(.horizontal, 20).padding(.top, 16)
+                details(doc).padding(.horizontal, 20).padding(.top, 18)
 
                 Button(T("doc.delete"), role: .destructive) { confirmDelete = true }
                     .font(Typo.text(15, .semibold))
@@ -122,7 +105,7 @@ struct DocumentView: View {
                 var d = doc
                 d.deadline = new
                 store.update(d)
-                if new?.remind == true { Task { _ = await Reminders.requestPermission() } }
+                if new?.remind == true { Task { await ReminderPlanner.askAndPlan(store: store) } }
             }
         }
         .confirmationDialog(T("doc.deleteConfirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -142,7 +125,62 @@ struct DocumentView: View {
         }
     }
 
-    /// Frist: Datum groß in Amethyst (dringend: Fristrot), Art und Erinnerung daneben, darunter die Textstelle.
+    /// Angaben zum Ändern: Art, Mappe, Person, Titel und Text neu lesen.
+    private func details(_ doc: Doc) -> some View {
+        VStack(spacing: 0) {
+            Menu {
+                ForEach(DocKind.allCases) { kind in
+                    Button(kind.title) { change(doc, to: kind) }
+                }
+            } label: { detailRow(T("filing.kind"), doc.kind.title, divider: false) }
+            Menu {
+                ForEach(Folder.allCases) { f in
+                    Button(f.title) { var d = doc; d.folder = f; store.update(d) }
+                }
+            } label: { detailRow(T("filing.folder"), doc.folder.title) }
+            Menu {
+                Button(T("person.household")) { var d = doc; d.personID = nil; store.update(d) }
+                ForEach(store.people) { p in Button(p.name) { var d = doc; d.personID = p.id; store.update(d) } }
+            } label: { detailRow(T("filing.person"), store.person(doc.personID)?.name ?? T("person.household")) }
+            Button { newTitle = doc.title; renaming = true } label: { detailRow(T("doc.rename"), "") }
+            Button {
+                reading = true
+                Task {
+                    await store.readText(of: doc.id)
+                    reading = false
+                }
+            } label: { detailRow(reading ? T("doc.rereading") : T("doc.reread"), "") }
+                .disabled(reading)
+        }
+        .buttonStyle(.plain)
+        .surfaceBox()
+    }
+
+    private func detailRow(_ label: String, _ value: String, divider: Bool = true) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(label).font(Typo.text(16)).foregroundStyle(value.isEmpty ? Palette.ink : Palette.sub)
+            Spacer(minLength: 8)
+            Text(value).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink).multilineTextAlignment(.trailing)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 14)
+        .contentShape(Rectangle())
+        .overlay(alignment: .top) {
+            if divider { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 16) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Andere Art: Die Mappe folgt, und ein Titel, der nur die alte Art nannte, auch.
+    private func change(_ doc: Doc, to kind: DocKind) {
+        var d = doc
+        if d.title == d.kind.title { d.title = kind.title }
+        d.kind = kind
+        if let folder = kind.folder { d.folder = folder }
+        store.update(d)
+    }
+
+    /// Frist: Datum groß (dringend: rot), Art und Erinnerung daneben, darunter die Textstelle.
     @ViewBuilder private func deadlineBlock(_ doc: Doc) -> some View {
         if let d = doc.deadline {
             let days = daysUntil(d.date)
@@ -153,7 +191,7 @@ struct DocumentView: View {
                     HStack(alignment: .center, spacing: 14) {
                         Text(d.date.dayMonth)
                             .font(Typo.hero(52))
-                            .foregroundStyle(urgent ? Palette.warn : Palette.tab)
+                            .foregroundStyle(urgent ? Palette.warn : Palette.ink)
                             .lineLimit(1).minimumScaleFactor(0.5)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(kindLabel)
@@ -161,7 +199,7 @@ struct DocumentView: View {
                             Text(d.date.yearString + " · " + daysLeftText(days))
                                 .font(Typo.text(14, .regular, .subheadline))
                                 .foregroundStyle(urgent ? Palette.warn : Palette.sub)
-                            Text(d.remind ? T("doc.remindOn", d.reminderDate().numeric) : T("remind.off"))
+                            Text(reminderText(d, docID: doc.id, "doc.remindOn"))
                                 .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                         }
                         Spacer(minLength: 4)
@@ -190,7 +228,7 @@ struct DocumentView: View {
                 }
                 .padding(14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .ruled(Palette.warn, dashed: true)
+                .dashedBox(Palette.warn)
             }
             .buttonStyle(.plain)
         }
@@ -203,15 +241,15 @@ struct DocumentView: View {
             segment(T("doc.text"), on: showText) { showText = true }
         }
         .padding(4)
-        .background(Palette.paper, in: Capsule())
+        .background(Palette.surface, in: Capsule())
     }
 
     private func segment(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(Typo.text(15, .semibold))
-                .foregroundStyle(on ? Palette.onTab : Palette.ink)
+                .foregroundStyle(on ? Palette.onInk : Palette.ink)
                 .frame(maxWidth: .infinity, minHeight: 38)
-                .background(on ? Palette.tab : Color.clear, in: Capsule())
+                .background(on ? Palette.ink : Color.clear, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])

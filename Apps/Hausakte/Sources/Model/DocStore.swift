@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import PDFKit
 
 /// Ablage aller Papiere, nur auf diesem iPhone (SOLL.md 10): ein Ordner in „Application Support“ mit
 /// `index.json` (Verzeichnis) und je Papier einer PDF-Datei. Nichts wird übertragen.
@@ -10,6 +11,10 @@ final class DocStore {
     static let freeDocuments = 15
 
     private(set) var index = ArchiveIndex()
+    /// Das Verzeichnis ist da, lässt sich aber nicht lesen: nichts überschreiben (Hinweis auf „Akte“).
+    private(set) var isUnreadable = false
+    /// Eine Änderung konnte nicht gesichert werden (Hinweis, wird nach dem Anzeigen zurückgesetzt).
+    var saveFailed = false
     let root: URL
 
     /// - Parameter root: Ordner der Ablage; `nil` = `Application Support/Archive` der App. Tests geben einen eigenen Ordner.
@@ -30,6 +35,7 @@ final class DocStore {
     var people: [Person] { index.people }
 
     var indexURL: URL { root.appendingPathComponent("index.json") }
+    var backupURL: URL { root.appendingPathComponent("index.bak") }
 
     func pdfURL(for doc: Doc) -> URL { root.appendingPathComponent(doc.fileName) }
 
@@ -109,84 +115,155 @@ final class DocStore {
 
     // MARK: Schreiben
 
-    /// Legt ein Papier ab: PDF schreiben, dann Verzeichnis sichern.
+    enum StoreError: Error { case unreadable, badPDF }
+
+    /// Legt ein Papier ab: PDF schreiben, dann Verzeichnis sichern. Erst wenn beides geklappt hat, steht es in der Akte.
     @discardableResult
     func add(_ doc: Doc, pdf: Data) throws -> Doc {
+        guard !isUnreadable else { throw StoreError.unreadable }
         var doc = doc
-        doc.serial = (index.docs.filter { $0.folder == doc.folder }.map(\.serial).max() ?? 0) + 1
+        doc.serial = nextSerial(in: doc.folder)
         try ensureRoot()
-        try pdf.write(to: pdfURL(for: doc), options: [.atomic, .completeFileProtection])
-        index.docs.append(doc)
-        try save()
+        let url = pdfURL(for: doc)
+        try pdf.write(to: url, options: [.atomic, .completeFileProtection])
+        var next = index
+        next.docs.append(doc)
+        do {
+            try write(next)
+        } catch {
+            try? FileManager.default.removeItem(at: url)
+            throw error
+        }
+        index = next
         return doc
     }
 
     func update(_ doc: Doc) {
-        guard let i = index.docs.firstIndex(where: { $0.id == doc.id }) else { return }
+        guard let i = index.docs.firstIndex(where: { $0.id == doc.id }), index.docs[i] != doc else { return }
         var doc = doc
-        if index.docs[i].folder != doc.folder {
-            doc.serial = (index.docs.filter { $0.folder == doc.folder }.map(\.serial).max() ?? 0) + 1
-        }
-        index.docs[i] = doc
-        try? save()
+        if index.docs[i].folder != doc.folder { doc.serial = nextSerial(in: doc.folder) }
+        change { $0.docs[i] = doc }
     }
 
     func delete(_ doc: Doc) {
-        index.docs.removeAll { $0.id == doc.id }
-        try? FileManager.default.removeItem(at: pdfURL(for: doc))
-        try? save()
+        // Erst das Verzeichnis: Scheitert es, bleibt auch die PDF.
+        if change({ $0.docs.removeAll { $0.id == doc.id } }) {
+            try? FileManager.default.removeItem(at: pdfURL(for: doc))
+        }
     }
 
-    func setHousehold(_ name: String) {
-        index.household = name
-        try? save()
-    }
+    func setHousehold(_ name: String) { change { $0.household = name } }
 
     func addPerson(_ name: String) {
         let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !clean.isEmpty else { return }
-        index.people.append(Person(name: clean))
-        try? save()
+        change { $0.people.append(Person(name: clean)) }
     }
 
     func removePerson(_ person: Person) {
-        index.people.removeAll { $0.id == person.id }
-        for i in index.docs.indices where index.docs[i].personID == person.id { index.docs[i].personID = nil }
-        try? save()
+        change { next in
+            next.people.removeAll { $0.id == person.id }
+            for i in next.docs.indices where next.docs[i].personID == person.id { next.docs[i].personID = nil }
+        }
     }
 
     func setContacts(_ lines: [String]) {
-        index.contacts = lines.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        try? save()
+        change { $0.contacts = lines.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }
     }
 
     func toggleDismissed(_ kind: DocKind) {
-        if let i = index.dismissedKinds.firstIndex(of: kind) {
-            index.dismissedKinds.remove(at: i)
-        } else {
-            index.dismissedKinds.append(kind)
+        change { next in
+            if let i = next.dismissedKinds.firstIndex(of: kind) {
+                next.dismissedKinds.remove(at: i)
+            } else {
+                next.dismissedKinds.append(kind)
+            }
         }
-        try? save()
     }
 
     /// Alles löschen (Ich › Alle Daten löschen).
     func wipe() {
         try? FileManager.default.removeItem(at: root)
         index = ArchiveIndex()
+        isUnreadable = false
+    }
+
+    private func nextSerial(in folder: Folder) -> Int {
+        (index.docs.filter { $0.folder == folder }.map(\.serial).max() ?? 0) + 1
+    }
+
+    /// Ändert das Verzeichnis: erst sichern, dann übernehmen. Scheitert das Sichern, bleibt alles, wie es war.
+    @discardableResult
+    private func change(_ edit: (inout ArchiveIndex) -> Void) -> Bool {
+        var next = index
+        edit(&next)
+        do {
+            try write(next)
+            index = next
+            return true
+        } catch {
+            saveFailed = true
+            return false
+        }
     }
 
     // MARK: Datei
 
+    /// Liest das Verzeichnis. Lässt es sich nicht lesen, bleibt die Datei unberührt (Kopie `index.bak`) und es wird
+    /// nichts mehr geschrieben, bis das Lesen klappt oder der Nutzer neu aufbauen lässt.
     func load() {
-        guard let data = try? Data(contentsOf: indexURL) else { return }
-        if let loaded = try? JSONDecoder().decode(ArchiveIndex.self, from: data) { index = loaded }
+        guard FileManager.default.fileExists(atPath: indexURL.path) else {
+            // Ohne Verzeichnis, aber mit PDFs: nicht so tun, als wäre die Akte leer.
+            isUnreadable = !storedPDFs.isEmpty
+            return
+        }
+        do {
+            index = try JSONDecoder().decode(ArchiveIndex.self, from: try Data(contentsOf: indexURL))
+            isUnreadable = false
+        } catch {
+            isUnreadable = true
+            if !FileManager.default.fileExists(atPath: backupURL.path) {
+                try? FileManager.default.copyItem(at: indexURL, to: backupURL)
+            }
+        }
     }
 
-    func save() throws {
+    /// Alle PDF-Dateien der Ablage (Name = Kennung des Papiers).
+    private var storedPDFs: [UUID] {
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []
+        return files.filter { $0.hasSuffix(".pdf") }.compactMap { UUID(uuidString: String($0.dropLast(4))) }
+    }
+
+    /// Verzeichnis aus den vorhandenen PDFs neu anlegen (nur auf Wunsch, wenn es unlesbar bleibt). Text, Art, Mappe
+    /// und Frist liest danach `recognizePending()` neu. Das alte Verzeichnis bleibt als `index.bak` liegen.
+    func rebuild() throws {
+        guard isUnreadable else { return }
+        var next = ArchiveIndex()
+        for id in storedPDFs {
+            let url = root.appendingPathComponent(id.uuidString + ".pdf")
+            guard let pdf = PDFDocument(url: url), pdf.pageCount > 0 else { continue }
+            let created = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.creationDate] as? Date
+            next.docs.append(Doc(id: id, title: DocKind.other.title, kind: .other, folder: .home, created: created ?? .now,
+                                 pageCount: pdf.pageCount, pageTexts: [], serial: next.docs.count + 1,
+                                 openFields: Doc.OpenField.allCases))
+        }
+        try ensureRoot()
+        isUnreadable = false
+        do {
+            try write(next)
+            index = next
+        } catch {
+            isUnreadable = true
+            throw error
+        }
+    }
+
+    private func write(_ next: ArchiveIndex) throws {
+        guard !isUnreadable else { throw StoreError.unreadable }
         try ensureRoot()
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        try encoder.encode(index).write(to: indexURL, options: [.atomic, .completeFileProtection])
+        try encoder.encode(next).write(to: indexURL, options: [.atomic, .completeFileProtection])
     }
 
     private func ensureRoot() throws {

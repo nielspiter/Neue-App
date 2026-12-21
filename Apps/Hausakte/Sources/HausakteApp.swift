@@ -44,6 +44,7 @@ final class AppNav {
     var tab: Tab = .archive
     /// Papier, das als Deckblatt geöffnet werden soll (aus Start, Fristen, Suche).
     var openDoc: Doc?
-    /// Scannen von überall starten.
-    var scanRequest = 0
+    /// Scannen oder Einlesen von überall starten.
+    enum Request { case scan, photos, files }
+    var request: Request?
 }
