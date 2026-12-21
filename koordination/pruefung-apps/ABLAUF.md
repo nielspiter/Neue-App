@@ -25,72 +25,79 @@ Muster: Wiederwert (Zweig claude/project-thread-e4wcma, `qa/boersen-formulare.js
 - **Ohne TestFlight testen:** private Installationsseite `testapps/` auf hebc7k (Lauf „Test-Apps · bauen“). Adresse kennt nur der Inhaber und die Steuerung.
 - Kamera-/Foto-Hinweistext in allen Sprachen Pflicht (Apple lehnte Gradino deshalb ab).
 
-## Reihenfolge und Verteilung
-Zugang 2 macht die Hauptarbeit (voll nutzen, frisch wieder Sa 26.12. 11:00). Zugang 1 spart bis Mi 23.12. und steigt danach von **unten** in die Tabelle ein; Zugang 2 arbeitet von **oben**. Vor Beginn „in Arbeit Z2/Z1 + Zeit“ in die Zeile schreiben und pushen.
-Ein Leit-Chat genügt: er arbeitet je 3–4 Apps gleichzeitig mit Unter-Agenten (Agent-Werkzeug, öffnet kein Fenster), je App eigener Arbeitsbaum.
+## Reihenfolge und Verteilung (Inhaber 22.12.: Zugang 2 bekommt mehr, er hat zu wenig zu tun)
+- **Zugang 1: nur Nr. 1–8.**
+- **Zugang 2: alles andere**: Nr. 9–59, dazu die weiteren Projekte (Repo nielspiter/apotheken-gehirn, Datei `aufgaben/ZUGANG2_AUFTRAG_2026-12-22.md`; dort, weil dieses Repo öffentlich ist).
+- Zugang 2 arbeitet mit 3–4 Unter-Agenten gleichzeitig, je App ein eigener Arbeitsbaum. Vor Beginn „in Arbeit Z2 + Zeit“ in die Zeile schreiben und pushen; belegte Zeilen überspringen.
+- Reihenfolge für Zugang 2: Nr. 10–18 (Funktionsbericht liegt vor, sofort umsetzen), dann 19–43 (Designbericht liegt vor, Funktion noch prüfen), dann 44–59 (alter Aufbau, neuer Grundstil).
+- Kern-Verbesserungen vom 22.12. (8 Sprachen, Sofort-Erinnerungen) in jeden App-Zweig holen: Commit 4e7bac5b8 auf hebc7k (`git cherry-pick`, nur Packages/).
+- Hilfen: `werkzeug/scan.py`, `werkzeug/holen.py` + `blatt.py` (Bildblätter), Aufträge für Prüfer `_AUFTRAG_FUNKTION.md`, `design/_AUFTRAG.md`.
 
 ## Stand
 
 | Nr. | App | Zweig claude/… | Auffällig (automatische Zählung 22.12., kein Urteil) | Stand |
 |---|---|---|---|---|
-| 1 | Wiederwert | project-thread-e4wcma | 2 abgeschaltete Teile | Einstellen bei Börsen neu gebaut 22.12., Mac-Lauf 50922007132; Rest der Funktionen offen |
-| 2 | Startbahn | flugtracker-leitbild | – | geprüft 22.12. (Bericht [Startbahn.md](Startbahn.md)): 7 Aufgaben offen, umsetzen |
-| 3 | Paketlotse | paket-leitbild | wenig Tests (12) | geprüft 22.12. (Bericht [Paketlotse.md](Paketlotse.md)): 8 Aufgaben offen, umsetzen |
-| 4 | Preiswacht | preisalarme-leitbild | – | geprüft 22.12. (Bericht [Preiswacht.md](Preiswacht.md)): 8 Aufgaben offen, umsetzen |
-| 5 | Boerse | boerse-leitbild | – | geprüft 22.12. (Bericht [Boerse.md](Boerse.md)): 8 Aufgaben offen, umsetzen |
-| 6 | Heimtunnel | vpn-leitbild | – | geprüft 22.12. (Bericht [Heimtunnel.md](Heimtunnel.md)): 7 Aufgaben offen, umsetzen |
-| 7 | Schaltpult | fernbedienung-leitbild | Text „noch nicht möglich“ | geprüft 22.12. (Bericht [Schaltpult.md](Schaltpult.md)): 8 Aufgaben offen, umsetzen |
-| 8 | Hausrunde | laufen-leitbild | – | geprüft 22.12. (Bericht [Hausrunde.md](Hausrunde.md)): 8 Aufgaben offen, umsetzen |
-| 9 | JagdKarte | jagdkarte-leitbild | wenig Tests (9) | geprüft 22.12. (Bericht [JagdKarte.md](JagdKarte.md)): 7 Aufgaben offen, umsetzen |
-| 10 | Hausakte | scanner-leitbild | 1 abgeschaltete Teile | geprüft 22.12. (Bericht [Hausakte.md](Hausakte.md)): 8 Aufgaben offen, umsetzen |
-| 11 | Lichtprobe | fotobearbeitung-leitbild | wenig Tests (14) | geprüft 22.12. (Bericht [Lichtprobe.md](Lichtprobe.md)): 8 Aufgaben offen, umsetzen |
-| 12 | Lichtung | speicher-leitbild | – | geprüft 22.12. (Bericht [Lichtung.md](Lichtung.md)): 8 Aufgaben offen, umsetzen |
-| 13 | Wortlaut | mitschrift-leitbild | wenig Tests (11) | geprüft 22.12. (Bericht [Wortlaut.md](Wortlaut.md)): 8 Aufgaben offen, umsetzen |
-| 14 | Monatsrest | haushaltsbuch-leitbild | – | geprüft 22.12. (Bericht [Monatsrest.md](Monatsrest.md)): 8 Aufgaben offen, umsetzen |
-| 15 | Notenpult | instrument-leitbild | – | geprüft 22.12. (Bericht [Notenpult.md](Notenpult.md)): 7 Aufgaben offen, umsetzen |
-| 16 | Sammelklagen | sammelklagen-leitbild | **kein Programm vorhanden** | geprüft 22.12. (Bericht [Sammelklagen.md](Sammelklagen.md)): 7 Aufgaben offen, umsetzen |
-| 17 | Zeilenweise | uebersetzer-leitbild | wenig Tests (12) | geprüft 22.12. (Bericht [Zeilenweise.md](Zeilenweise.md)): 7 Aufgaben offen, umsetzen |
-| 18 | Handfest | handfest-erechnung | 1 abgeschaltete Teile, Text „noch nicht möglich“ | geprüft 22.12. (Bericht [Handfest.md](Handfest.md)): 8 Aufgaben offen, umsetzen |
-| 19 | Astrologie | astrologie-leitbild | – | offen |
-| 20 | Autolupe | fahrzeugcheck-leitbild | Text „noch nicht möglich“ | offen |
-| 21 | Bauchgefuehl | schwangerschaft-leitbild | – | offen |
-| 22 | BibelGlaube | bibel-leitbild | – | offen |
-| 23 | Blattkunde | pflanzen-leitbild | wenig Tests (10) | offen |
-| 24 | Fangbuch | fangbuch-leitbild | 2 abgeschaltete Teile | offen |
-| 25 | Fundwert | fundwert-leitbild | – | offen |
-| 26 | GainPlate | gp-0356-auswahl | 8 abgeschaltete Teile, Text „noch nicht möglich“ | offen |
-| 27 | Haltungscheck | training-leitbild | – | offen |
-| 28 | Kartenwert | kartenwert-leitbild | – | offen |
-| 29 | MedizinWissen | medizinwissen-leitbild | wenig Tests (8) | offen |
-| 30 | Nachgefragt | kichat-leitbild | – | offen |
-| 31 | Pendelplan | eltern-leitbild | 2 abgeschaltete Teile | offen |
-| 32 | Pulsbuch | blutdruck-leitbild | wenig Tests (12) | offen |
-| 33 | Rezeptheft | rezepte-leitbild | – | offen |
-| 34 | Rotstift | hausaufgaben-leitbild | Text „noch nicht möglich“ | offen |
-| 35 | SchlafTagebuch | schlaf-leitbild | wenig Tests (11) | offen |
-| 36 | Verabredet | partnersuche-leitbild | – | offen |
-| 37 | Vorfahrt | fuehrerschein-leitbild | wenig Tests (10) | offen |
-| 38 | Wandklar | wandklar-leitbild | – | offen |
-| 39 | Wegbuch | fahrtenbuch-leitbild | 1 abgeschaltete Teile | offen |
-| 40 | Wohnidee | einrichten-leitbild | wenig Tests (5), Text „noch nicht möglich“ | offen |
-| 41 | Wortfang | sprachen-leitbild | – | offen |
-| 42 | Zutatenklar | zutatenklar-leitbild | 1 abgeschaltete Teile | offen |
-| 43 | Zyklus | zyklus-leitbild | – | offen |
-| 44 | Briefklar | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | offen |
-| 45 | Entdeckerfuchs | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | offen |
-| 46 | Farbsaison | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | offen |
-| 47 | Formwerk | project-thread-hebc7k | nur DE/EN, wenig Tests (11), alter Aufbau, nie nach neuem Maßstab überarbeitet | offen |
-| 48 | Gruenteller | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | offen |
-| 49 | Haarbild | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | offen |
-| 50 | Habgut | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | offen |
-| 51 | Ketoblick | project-thread-hebc7k | nur DE/EN, wenig Tests (13), alter Aufbau, nie nach neuem Maßstab überarbeitet | offen |
-| 52 | Laechelcheck | project-thread-hebc7k | nur DE/EN, wenig Tests (12), alter Aufbau, nie nach neuem Maßstab überarbeitet | offen |
-| 53 | Leichtraum | project-thread-hebc7k | nur DE/EN, wenig Tests (8), alter Aufbau, nie nach neuem Maßstab überarbeitet | offen |
-| 54 | Menuewahl | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | offen |
-| 55 | Pfotencheck | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | offen |
-| 56 | Rasenrat | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | offen |
-| 57 | Restlos | project-thread-hebc7k | nur DE/EN, wenig Tests (12), alter Aufbau, nie nach neuem Maßstab überarbeitet | offen |
-| 58 | Spurenfrei | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | offen |
-| 59 | Stilfaden | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | offen |
+| 1 | Wiederwert | project-thread-e4wcma | 2 abgeschaltete Teile | **Z1** · Einstellen bei Börsen neu gebaut 22.12., Mac-Lauf 50922007132; Rest der Funktionen offen · Design bewertet ([Bericht](design/Wiederwert.md)) |
+| 2 | Startbahn | flugtracker-leitbild | – | **Z1** · geprüft 22.12. (Bericht [Startbahn.md](Startbahn.md)): 7 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Startbahn.md)) |
+| 3 | Paketlotse | paket-leitbild | wenig Tests (12) | **Z1** · geprüft 22.12. (Bericht [Paketlotse.md](Paketlotse.md)): 8 Aufgaben offen, umsetzen · Design offen (keine Bilder) |
+| 4 | Preiswacht | preisalarme-leitbild | – | **Z1** · geprüft 22.12. (Bericht [Preiswacht.md](Preiswacht.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Preiswacht.md)) |
+| 5 | Boerse | boerse-leitbild | – | **Z1** · geprüft 22.12. (Bericht [Boerse.md](Boerse.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Boerse.md)) |
+| 6 | Heimtunnel | vpn-leitbild | – | **Z1** · geprüft 22.12. (Bericht [Heimtunnel.md](Heimtunnel.md)): 7 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Heimtunnel.md)) |
+| 7 | Schaltpult | fernbedienung-leitbild | Text „noch nicht möglich“ | **Z1** · geprüft 22.12. (Bericht [Schaltpult.md](Schaltpult.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Schaltpult.md)) |
+| 8 | Hausrunde | laufen-leitbild | – | **Z1** · geprüft 22.12. (Bericht [Hausrunde.md](Hausrunde.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Hausrunde.md)) |
+| 9 | JagdKarte | jagdkarte-leitbild | wenig Tests (9) | **Z2** · geprüft 22.12. (Bericht [JagdKarte.md](JagdKarte.md)): 7 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/JagdKarte.md)) |
+| 10 | Hausakte | scanner-leitbild | 1 abgeschaltete Teile | **Z2** · geprüft 22.12. (Bericht [Hausakte.md](Hausakte.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Hausakte.md)) |
+| 11 | Lichtprobe | fotobearbeitung-leitbild | wenig Tests (14) | **Z2** · geprüft 22.12. (Bericht [Lichtprobe.md](Lichtprobe.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Lichtprobe.md)) |
+| 12 | Lichtung | speicher-leitbild | – | **Z2** · geprüft 22.12. (Bericht [Lichtung.md](Lichtung.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Lichtung.md)) |
+| 13 | Wortlaut | mitschrift-leitbild | wenig Tests (11) | **Z2** · geprüft 22.12. (Bericht [Wortlaut.md](Wortlaut.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Wortlaut.md)) |
+| 14 | Monatsrest | haushaltsbuch-leitbild | – | **Z2** · geprüft 22.12. (Bericht [Monatsrest.md](Monatsrest.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Monatsrest.md)) |
+| 15 | Notenpult | instrument-leitbild | – | **Z2** · geprüft 22.12. (Bericht [Notenpult.md](Notenpult.md)): 7 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Notenpult.md)) |
+| 16 | Restitu | sammelklagen-leitbild | Programm liegt in Apps/Restitu | **Z2** · geprüft 22.12. (Bericht [Sammelklagen.md](Sammelklagen.md), App-Ordner Restitu): 7 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Restitu.md)) |
+| 17 | Zeilenweise | uebersetzer-leitbild | wenig Tests (12) | **Z2** · geprüft 22.12. (Bericht [Zeilenweise.md](Zeilenweise.md)): 7 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Zeilenweise.md)) |
+| 18 | Handfest | handfest-erechnung | 1 abgeschaltete Teile, Text „noch nicht möglich“ | **Z2** · geprüft 22.12. (Bericht [Handfest.md](Handfest.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Handfest.md)) |
+| 19 | Astrologie | astrologie-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Astrologie.md)) |
+| 20 | Autolupe | fahrzeugcheck-leitbild | Text „noch nicht möglich“ | **Z2** · offen · Design bewertet ([Bericht](design/Autolupe.md)) |
+| 21 | Bauchgefuehl | schwangerschaft-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Bauchgefuehl.md)) |
+| 22 | BibelGlaube | bibel-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/BibelGlaube.md)) |
+| 23 | Blattkunde | pflanzen-leitbild | wenig Tests (10) | **Z2** · offen · Design bewertet ([Bericht](design/Blattkunde.md)) |
+| 24 | Fangbuch | fangbuch-leitbild | 2 abgeschaltete Teile | **Z2** · offen · Design bewertet ([Bericht](design/Fangbuch.md)) |
+| 25 | Fundwert | fundwert-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Fundwert.md)) |
+| 26 | GainPlate | gp-0356-auswahl | 8 abgeschaltete Teile, Text „noch nicht möglich“ | **Z2** · offen · Design bewertet ([Bericht](design/GainPlate.md)) |
+| 27 | Haltungscheck | training-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Haltungscheck.md)) |
+| 28 | Kartenwert | kartenwert-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Kartenwert.md)) |
+| 29 | MedizinWissen | medizinwissen-leitbild | wenig Tests (8) | **Z2** · offen · Design bewertet ([Bericht](design/MedizinWissen.md)) |
+| 30 | Nachgefragt | kichat-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Nachgefragt.md)) |
+| 31 | Pendelplan | eltern-leitbild | 2 abgeschaltete Teile | **Z2** · offen · Design bewertet ([Bericht](design/Pendelplan.md)) |
+| 32 | Pulsbuch | blutdruck-leitbild | wenig Tests (12) | **Z2** · offen · Design bewertet ([Bericht](design/Pulsbuch.md)) |
+| 33 | Rezeptheft | rezepte-leitbild | – | **Z2** · offen · Design offen (keine Bilder) |
+| 34 | Rotstift | hausaufgaben-leitbild | Text „noch nicht möglich“ | **Z2** · offen · Design bewertet ([Bericht](design/Rotstift.md)) |
+| 35 | SchlafTagebuch | schlaf-leitbild | wenig Tests (11) | **Z2** · offen · Design bewertet ([Bericht](design/SchlafTagebuch.md)) |
+| 36 | Verabredet | partnersuche-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Verabredet.md)) |
+| 37 | Vorfahrt | fuehrerschein-leitbild | wenig Tests (10) | **Z2** · offen · Design bewertet ([Bericht](design/Vorfahrt.md)) |
+| 38 | Wandklar | wandklar-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Wandklar.md)) |
+| 39 | Wegbuch | fahrtenbuch-leitbild | 1 abgeschaltete Teile | **Z2** · offen · Design bewertet ([Bericht](design/Wegbuch.md)) |
+| 40 | Wohnidee | einrichten-leitbild | wenig Tests (5), Text „noch nicht möglich“ | **Z2** · offen · Design bewertet ([Bericht](design/Wohnidee.md)) |
+| 41 | Wortfang | sprachen-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Wortfang.md)) |
+| 42 | Zutatenklar | zutatenklar-leitbild | 1 abgeschaltete Teile | **Z2** · offen · Design bewertet ([Bericht](design/Zutatenklar.md)) |
+| 43 | Zyklus | zyklus-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Zyklus.md)) |
+| 44 | Briefklar | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Briefklar.md)) |
+| 45 | Entdeckerfuchs | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Entdeckerfuchs.md)) |
+| 46 | Farbsaison | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Farbsaison.md)) |
+| 47 | Formwerk | project-thread-hebc7k | nur DE/EN, wenig Tests (11), alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Formwerk.md)) |
+| 48 | Gruenteller | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Gruenteller.md)) |
+| 49 | Haarbild | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Haarbild.md)) |
+| 50 | Habgut | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Habgut.md)) |
+| 51 | Ketoblick | project-thread-hebc7k | nur DE/EN, wenig Tests (13), alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Ketoblick.md)) |
+| 52 | Laechelcheck | project-thread-hebc7k | nur DE/EN, wenig Tests (12), alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Laechelcheck.md)) |
+| 53 | Leichtraum | project-thread-hebc7k | nur DE/EN, wenig Tests (8), alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Leichtraum.md)) |
+| 54 | Menuewahl | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Menuewahl.md)) |
+| 55 | Pfotencheck | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Pfotencheck.md)) |
+| 56 | Rasenrat | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Rasenrat.md)) |
+| 57 | Restlos | project-thread-hebc7k | nur DE/EN, wenig Tests (12), alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Restlos.md)) |
+| 58 | Spurenfrei | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Spurenfrei.md)) |
+| 59 | Stilfaden | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Stilfaden.md)) |
 
 Verkaufsklar ist in Wiederwert aufgegangen (PORTFOLIO.md) und wird nicht einzeln geprüft.
+
+Hinweis zu den Stand-Texten: „Design bewertet“ heißt nur bewertet. Umgesetzt ist erst, was hier mit Nachprüfung „bestanden“ steht.
+Budget (Inhaber 22.12.): Zugang 1 behält 15 % seines Wochenkontingents übrig. Bleibt eine Zeile von Nr. 1–8 bis Mi 23.12. liegen, darf Zugang 2 sie übernehmen.
