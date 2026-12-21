@@ -1,4 +1,7 @@
 # Aufträge der Steuerung an alle Chats (beide Konten)
+## 2026-12-21 Inhaber: Überplanung mit neuestem Modell – beide Zugänge
+Die Überplanung aller Projekte mit dem neuesten Modell (Opus 5.6) gilt für beide Zugänge (Ablauf: docs/abstimmung/an-zweiten-zugang.md, Eintrag 21.12.). Jetzt beginnt Zugang 2 (frische Token). Zugang 1 steigt nach seinem Wochen-Reset (Mi 23.12. 11:00 Wien) mit ein: er übernimmt dann die Apps, die Zugang 2 noch nicht überplant hat (Liste in koordination/protokoll/ueberplanung-opus56.md), gleiche Regeln, neue Chats mit dem neuesten Modell.
+
 ## 2026-12-20 Inhaber: ZUGANG 1 SPARMODUS – ZUGANG 2 ÜBERNIMMT ALLES
 Niels: Zugang 2 ist frisch (Token zurückgesetzt), Zugang 1 hat ca. 3/4 verbraucht und muss stark zurückfahren.
 - **Zugang 2 ist ab sofort `besitzer` aller Apps und Projekte** (43 Apps, Milchglas inkl. Webversion, Apotheken-Gehirn, KI-Baukasten, Technik-Werkzeuge). Er arbeitet sie nach ENTSCHEIDUNGSWEG.md am Stück bis TestFlight ab, Stau zuerst (zuerst Apps, die nur noch den Upload brauchen, siehe koordination/APPLE_EINTRAEGE_ANLEITUNG.md).
