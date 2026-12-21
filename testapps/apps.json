@@ -1,0 +1,234 @@
+[
+{
+"app": "Astrologie",
+"zweig": "claude/astrologie-leitbild"
+},
+{
+"app": "Autolupe",
+"zweig": "claude/fahrzeugcheck-leitbild"
+},
+{
+"app": "Bauchgefuehl",
+"zweig": "claude/schwangerschaft-leitbild"
+},
+{
+"app": "BibelGlaube",
+"zweig": "claude/bibel-leitbild"
+},
+{
+"app": "Blattkunde",
+"zweig": "claude/pflanzen-leitbild"
+},
+{
+"app": "Boerse",
+"zweig": "claude/boerse-leitbild"
+},
+{
+"app": "Briefklar",
+"zweig": "claude/project-thread-hebc7k"
+},
+{
+"app": "Entdeckerfuchs",
+"zweig": "claude/project-thread-hebc7k"
+},
+{
+"app": "Fangbuch",
+"zweig": "claude/fangbuch-leitbild"
+},
+{
+"app": "Farbsaison",
+"zweig": "claude/project-thread-hebc7k"
+},
+{
+"app": "Formwerk",
+"zweig": "claude/project-thread-hebc7k"
+},
+{
+"app": "Fundwert",
+"zweig": "claude/fundwert-leitbild"
+},
+{
+"app": "GainPlate",
+"zweig": "claude/gp-0356-auswahl"
+},
+{
+"app": "Gruenteller",
+"zweig": "claude/project-thread-hebc7k"
+},
+{
+"app": "Haarbild",
+"zweig": "claude/project-thread-hebc7k"
+},
+{
+"app": "Habgut",
+"zweig": "claude/project-thread-hebc7k"
+},
+{
+"app": "Haltungscheck",
+"zweig": "claude/training-leitbild"
+},
+{
+"app": "Handfest",
+"zweig": "claude/handfest-erechnung"
+},
+{
+"app": "Hausakte",
+"zweig": "claude/scanner-leitbild"
+},
+{
+"app": "Hausrunde",
+"zweig": "claude/laufen-leitbild"
+},
+{
+"app": "Heimtunnel",
+"zweig": "claude/vpn-leitbild"
+},
+{
+"app": "JagdKarte",
+"zweig": "claude/jagdkarte-leitbild"
+},
+{
+"app": "Kartenwert",
+"zweig": "claude/kartenwert-leitbild"
+},
+{
+"app": "Ketoblick",
+"zweig": "claude/project-thread-hebc7k"
+},
+{
+"app": "Laechelcheck",
+"zweig": "claude/project-thread-hebc7k"
+},
+{
+"app": "Leichtraum",
+"zweig": "claude/project-thread-hebc7k"
+},
+{
+"app": "Lichtprobe",
+"zweig": "claude/fotobearbeitung-leitbild"
+},
+{
+"app": "Lichtung",
+"zweig": "claude/speicher-leitbild"
+},
+{
+"app": "MedizinWissen",
+"zweig": "claude/medizinwissen-leitbild"
+},
+{
+"app": "Menuewahl",
+"zweig": "claude/project-thread-hebc7k"
+},
+{
+"app": "Monatsrest",
+"zweig": "claude/haushaltsbuch-leitbild"
+},
+{
+"app": "Nachgefragt",
+"zweig": "claude/kichat-leitbild"
+},
+{
+"app": "Notenpult",
+"zweig": "claude/instrument-leitbild"
+},
+{
+"app": "Paketlotse",
+"zweig": "claude/paket-leitbild"
+},
+{
+"app": "Pendelplan",
+"zweig": "claude/eltern-leitbild"
+},
+{
+"app": "Pfotencheck",
+"zweig": "claude/project-thread-hebc7k"
+},
+{
+"app": "Preiswacht",
+"zweig": "claude/preisalarme-leitbild"
+},
+{
+"app": "Pulsbuch",
+"zweig": "claude/blutdruck-leitbild"
+},
+{
+"app": "Rasenrat",
+"zweig": "claude/project-thread-hebc7k"
+},
+{
+"app": "Restlos",
+"zweig": "claude/project-thread-hebc7k"
+},
+{
+"app": "Rezeptheft",
+"zweig": "claude/rezepte-leitbild"
+},
+{
+"app": "Rotstift",
+"zweig": "claude/hausaufgaben-leitbild"
+},
+{
+"app": "Schaltpult",
+"zweig": "claude/fernbedienung-leitbild"
+},
+{
+"app": "SchlafTagebuch",
+"zweig": "claude/schlaf-leitbild"
+},
+{
+"app": "Spurenfrei",
+"zweig": "claude/project-thread-hebc7k"
+},
+{
+"app": "Startbahn",
+"zweig": "claude/flugtracker-leitbild"
+},
+{
+"app": "Stilfaden",
+"zweig": "claude/project-thread-hebc7k"
+},
+{
+"app": "Verabredet",
+"zweig": "claude/partnersuche-leitbild"
+},
+{
+"app": "Vorfahrt",
+"zweig": "claude/fuehrerschein-leitbild"
+},
+{
+"app": "Wandklar",
+"zweig": "claude/wandklar-leitbild"
+},
+{
+"app": "Wegbuch",
+"zweig": "claude/fahrtenbuch-leitbild"
+},
+{
+"app": "Wiederwert",
+"zweig": "claude/project-thread-e4wcma"
+},
+{
+"app": "Wohnidee",
+"zweig": "claude/einrichten-leitbild"
+},
+{
+"app": "Wortfang",
+"zweig": "claude/sprachen-leitbild"
+},
+{
+"app": "Wortlaut",
+"zweig": "claude/mitschrift-leitbild"
+},
+{
+"app": "Zeilenweise",
+"zweig": "claude/uebersetzer-leitbild"
+},
+{
+"app": "Zutatenklar",
+"zweig": "claude/zutatenklar-leitbild"
+},
+{
+"app": "Zyklus",
+"zweig": "claude/zyklus-leitbild"
+}
+]

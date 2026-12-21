@@ -1,0 +1,89 @@
+# Baut Testfassungen zum direkten Installieren (ohne TestFlight) und legt sie auf die private Seite (testapps/).
+# Ohne KI-Adresse gebaut: Foto-Auswertungen zeigen Beispiel-Ergebnisse, alles andere ist echt.
+name: Test-Apps · bauen
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: "Nur diese Apps (Komma getrennt). Leer = alle aus testapps/apps.json"
+        default: ""
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      liste: ${{ steps.p.outputs.liste }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          NUR: ${{ inputs.apps }}
+        run: echo "liste=$(jq -c --arg n "$NUR" '[.[] | select($n=="" or ((","+($n|gsub(" ";""))+",") | contains(","+.app+",")))]' testapps/apps.json)" >> "$GITHUB_OUTPUT"
+  bauen:
+    needs: plan
+    name: ${{ matrix.ziel.app }}
+    runs-on: macos-26
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        ziel: ${{ fromJSON(needs.plan.outputs.liste) }}
+    env:
+      APP: ${{ matrix.ziel.app }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ziel.zweig }}
+      - uses: actions/checkout@v4
+        with:
+          path: _seite
+          sparse-checkout: |
+            testapps
+            scripts
+      - name: Projekt und Schlüssel
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          python3 -c 'import os,sys; sys.path.insert(0,"_seite/scripts"); from asc_clean import clean_p8; print(clean_p8(os.environ["ASC_KEY_P8"]), end="")' > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+          printf 'PROXY_BASE_URL =\nAPP_SHARED_SECRET =\nAPPLE_TEAM_ID = %s\n' "$APPLE_TEAM_ID" > "Apps/$APP/Config/Secrets.xcconfig"
+          brew install xcodegen >/dev/null && cd "Apps/$APP" && xcodegen generate
+      - name: Bauen
+        working-directory: Apps/${{ matrix.ziel.app }}
+        run: |
+          set -o pipefail
+          xcodebuild archive -project "$APP.xcodeproj" -scheme "$APP" -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/$APP.xcarchive" CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -n 25
+      - name: Für die angemeldeten iPhones signieren
+        run: |
+          cat > "$RUNNER_TEMP/e.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict><key>method</key><string>release-testing</string><key>destination</key><string>export</string>
+          <key>teamID</key><string>$APPLE_TEAM_ID</string><key>signingStyle</key><string>automatic</string><key>thinning</key><string>&lt;none&gt;</string></dict></plist>
+          PLIST
+          set -o pipefail
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/$APP.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/e.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -n 25
+      - name: Auf die private Seite legen
+        run: |
+          set -euo pipefail
+          ipa=$(ls "$RUNNER_TEMP"/export/*.ipa | head -1); info=$(ls -d "$RUNNER_TEMP/$APP.xcarchive"/Products/Applications/*.app | head -1)/Info.plist
+          pb() { /usr/libexec/PlistBuddy -c "Print :$1" "$info"; }
+          name=$(pb CFBundleDisplayName); bundle=$(pb CFBundleIdentifier); version=$(pb CFBundleShortVersionString)
+          kv="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces/$(_seite/testapps/kv.sh)/values"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"; zeit=$(date -u +%Y-%m-%dT%H%M%SZ)
+          split -b 20000000 "$ipa" "$RUNNER_TEMP/teil."; i=0
+          for t in "$RUNNER_TEMP"/teil.*; do curl -fsS -X PUT -H "$auth" --data-binary @"$t" "$kv/ipa%3A$APP%3A$zeit%3A$i?expiration_ttl=5184000" >/dev/null; i=$((i+1)); done
+          icon=$(find "Apps/$APP/Resources" -path '*AppIcon.appiconset*' -name '*.png' | head -1)
+          [ -n "$icon" ] && sips -Z 180 "$icon" --out "$RUNNER_TEMP/icon.png" >/dev/null && curl -fsS -X PUT -H "$auth" --data-binary @"$RUNNER_TEMP/icon.png" "$kv/icon%3A$APP" >/dev/null
+          meta=$(jq -cn --arg n "$name" --arg b "$bundle" --arg v "$version" --arg z "$zeit" --argjson g "$(stat -f%z "$ipa")" --argjson t "$i" '{name:$n,bundle:$b,version:$v,bytes:$g,teile:$t,zeit:$z}')
+          curl -fsS -X PUT -H "$auth" --form-string "value=x" --form-string "metadata=$meta" "$kv/app%3A$APP" >/dev/null
+          echo "$name liegt auf der Seite ($i Teil/e)"
