@@ -73,3 +73,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 21.12.2026 ~10:00 · Zugang 2 (Besitzer) · Fadenkreuz beim Zeichnen/Verschieben (Video-Abgleich); Sprach-Fotos 7×5 fertig; Befund: Kern-Bezahlseite nur DE/EN, in anderen Sprachen Deutsch – an Steuerung gemeldet.
 - 21.12. ~11:30 Wien: Apple-Prüfung erneut (Lauf 50780517764): App-Eintrag fehlt weiter; keine neue Anweisung. Upload folgt, sobald der Eintrag da ist.
 - 21.12. ~14:30 Wien: Apple-Prüfung (Lauf 50811252252): App-Eintrag fehlt weiter; keine neue Anweisung.
+- 21.12. ~17:30 Wien: Apple-Prüfung (Lauf 50846316751): App-Eintrag fehlt weiter; keine neue Anweisung.
