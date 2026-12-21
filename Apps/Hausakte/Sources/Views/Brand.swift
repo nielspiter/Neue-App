@@ -209,7 +209,7 @@ extension ScreenHeader where Trailing == EmptyView {
     }
 }
 
-/// Marke „Textstellen-Klammer“ als kleines Zeichen oben rechts.
+/// Marke „Textstellen-Klammer“ als Zeichen (Sperrbild).
 struct BrandMark: View {
     var size: CGFloat = 24
 
@@ -219,7 +219,7 @@ struct BrandMark: View {
     }
 }
 
-/// Abschnittstitel (halbfett 19) mit Nebenangabe rechts in Amethyst (z. B. „Mappen · 3 von 7 vollständig“).
+/// Abschnittstitel (halbfett 19) mit ruhiger Nebenangabe rechts (z. B. „Mappen · 3 von 7 vollständig“).
 struct SectionLabel: View {
     let title: String
     var detail: String? = nil
@@ -229,13 +229,13 @@ struct SectionLabel: View {
             Text(title).font(Typo.section).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
-            if let detail { Text(detail).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.tab) }
+            if let detail { Text(detail).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet) }
         }
         .padding(.horizontal, 20)
     }
 }
 
-/// Hauptknopf: Amethyst-Pille, Höhe 54. `filled: false` = weiße Pille mit Amethyst-Schrift (Nebenknopf).
+/// Hauptknopf: violette Pille, Höhe 56. `filled: false` = weiße Pille mit feinem Rand (Nebenknopf).
 /// Ausgeschaltet: graue Pille.
 struct SlabButtonStyle: ButtonStyle {
     var filled = true
@@ -244,10 +244,11 @@ struct SlabButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Typo.text(17, .semibold, .headline))
-            .foregroundStyle(!isEnabled ? Palette.sub : filled ? Palette.onTab : Palette.tab)
-            .frame(maxWidth: .infinity, minHeight: 54)
+            .foregroundStyle(!isEnabled ? Palette.sub : filled ? Palette.onTab : Palette.ink)
+            .frame(maxWidth: .infinity, minHeight: filled ? 56 : 48)
             .padding(.horizontal, 12)
             .background(!isEnabled ? Palette.off : filled ? Palette.tab : Palette.card, in: Capsule())
+            .overlay { if !filled { Capsule().stroke(Palette.hair, lineWidth: 1) } }
             .opacity(configuration.isPressed ? 0.75 : 1)
     }
 }
@@ -257,14 +258,14 @@ extension ButtonStyle where Self == SlabButtonStyle {
     static var slabOutline: SlabButtonStyle { SlabButtonStyle(filled: false) }
 }
 
-/// Textknopf in Amethyst („ändern“, „Umbenennen“).
+/// Ruhiger Textknopf („ändern“, „Umbenennen“).
 struct UnderlineLink: View {
     let title: String
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(title).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.tab)
+            Text(title).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.quiet)
         }
         .buttonStyle(.plain)
     }
@@ -290,14 +291,15 @@ struct BracketShape: Shape {
     }
 }
 
-/// Marke der App, die „Textstellen-Klammer“: eine wörtliche Stelle aus dem Papier, links von einer Amethyst-Klammer
-/// (2 pt, voll) und rechts von einer blassen Klammer (35 %) gefasst. Überall, wo die Quelle einer Frist steht.
+/// Marke der App, die „Textstellen-Klammer“: eine wörtliche Stelle aus dem Papier in eckigen Klammern. Violett nur an
+/// der einen wichtigsten Stelle je Bildschirm (`accent`), in Listen grau.
 struct QuoteBracket: View {
     let text: String
     /// Mit „…“ (Zitat) oder ohne (hervorgehobene Zeile im Textauszug).
     var quoted = true
     /// Größer und halbfett (Textauszug beim Ablegen).
     var emphasized = false
+    var accent = false
     /// Hintergrund in der Klammer (z. B. weiß auf der getönten Hauptkarte).
     var fill: Color? = nil
 
@@ -310,13 +312,13 @@ struct QuoteBracket: View {
             .background(fill ?? Color.clear, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
             .overlay(alignment: .leading) {
                 BracketShape(leading: true)
-                    .stroke(Palette.tab, lineWidth: 2)
+                    .stroke(accent ? Palette.tab : Palette.sub.opacity(0.55), lineWidth: 2)
                     .frame(width: 7)
                     .padding(.vertical, 1).padding(.leading, 1)
             }
             .overlay(alignment: .trailing) {
                 BracketShape(leading: false)
-                    .stroke(Palette.tab.opacity(0.35), lineWidth: 2)
+                    .stroke(accent ? Palette.tab : Palette.sub.opacity(0.55), lineWidth: 2)
                     .frame(width: 7)
                     .padding(.vertical, 1).padding(.trailing, 1)
             }
@@ -331,7 +333,7 @@ struct QuoteBox: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            QuoteBracket(text: quote, fill: fill)
+            QuoteBracket(text: quote, accent: true, fill: fill)
             Text(source).font(Typo.text(12.5, .regular, .caption)).foregroundStyle(Palette.sub)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -354,19 +356,18 @@ struct TagChip: View {
     }
 }
 
-/// Kästchen zum Ankreuzen (Notfallmappe): leer mit grauem Rand, gewählt in Amethyst mit Haken.
+/// Kästchen zum Ankreuzen (Notfallmappe): leer mit grauem Rand, gewählt dunkel mit Haken.
 struct CheckSquare: View {
     let on: Bool
-    var round = false
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: round ? 12 : 7, style: .continuous)
-                .fill(on ? Palette.tab : Color.clear)
-            RoundedRectangle(cornerRadius: round ? 12 : 7, style: .continuous)
-                .stroke(on ? Palette.tab : Palette.sub.opacity(0.45), lineWidth: 1.6)
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(on ? Palette.ink : Color.clear)
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .stroke(on ? Palette.ink : Palette.sub.opacity(0.45), lineWidth: 1.6)
             if on {
-                GlyphView(glyph: .check, size: 16, weight: 2.4).foregroundStyle(Palette.onTab)
+                GlyphView(glyph: .check, size: 16, weight: 2.4).foregroundStyle(Palette.onInk)
             }
         }
         .frame(width: 24, height: 24)
@@ -374,122 +375,242 @@ struct CheckSquare: View {
     }
 }
 
-/// Gezeichnete Mini-Seite (graue Zeilen, eine Zeile in Amethyst), wenn es kein Bild der Seite gibt.
-struct MiniPage: View {
-    let width: CGFloat
-    let height: CGFloat
-    var marked = true
-
-    var body: some View {
-        let pad = max(4, width / 11)
-        let inner = max(width - 2 * pad, 4)
-        let lineH: CGFloat = max(2, height / 36)
-        let gap: CGFloat = max(2, height / 36)
-        let count = max(2, Int((height - 2 * pad - lineH - 6) / (lineH + gap)))
-        let mark = min(3, count - 1)
-        return VStack(alignment: .leading, spacing: gap) {
-            RoundedRectangle(cornerRadius: 1)
-                .fill(Color(white: 0.62))
-                .frame(width: inner * 0.55, height: lineH + 1)
-                .padding(.bottom, 3)
-            ForEach(0..<count, id: \.self) { k in
-                RoundedRectangle(cornerRadius: 1)
-                    .fill(marked && k == mark ? Palette.tab : Color(white: 0.86))
-                    .frame(width: inner * (0.92 - CGFloat((k * 37) % 30) / 100), height: lineH)
-            }
-        }
-        .padding(pad)
-        .frame(width: width, height: height, alignment: .topLeading)
-    }
+/// Kopf eines Papiers als kleines Bild: der obere Teil der Seite, damit Ausweis, Police und Mietvertrag schon ohne
+/// Titel zu unterscheiden sind. Quer liegende Papiere (Ausweis, Karte) bleiben quer.
+final class HeadShot: @unchecked Sendable {
+    let image: UIImage
+    let isLandscape: Bool
+    init(image: UIImage, isLandscape: Bool) { self.image = image; self.isLandscape = isLandscape }
 }
 
 /// Kleine Bilder der ersten Seite einer abgelegten PDF (nur auf dem Gerät erzeugt, im Speicher zwischengelagert).
 enum PageThumbs {
-    private static let cache = NSCache<NSURL, UIImage>()
+    private static let cache = NSCache<NSURL, HeadShot>()
+    /// So viel der Seitenhöhe zeigt die Vorschau.
+    static let headPart: CGFloat = 0.35
+    static let aspect: CGFloat = 64.0 / 80.0
 
-    static func image(for url: URL) -> UIImage? {
-        let key = url as NSURL
-        if let hit = cache.object(forKey: key) { return hit }
-        guard let page = PDFDocument(url: url)?.page(at: 0) else { return nil }
-        let bounds = page.bounds(for: .mediaBox)
-        guard bounds.width > 0, bounds.height > 0 else { return nil }
-        let width: CGFloat = 220
-        let image = page.thumbnail(of: CGSize(width: width, height: width * bounds.height / bounds.width), for: .mediaBox)
-        cache.setObject(image, forKey: key)
-        return image
+    static func head(for url: URL) async -> HeadShot? {
+        if let hit = cache.object(forKey: url as NSURL) { return hit }
+        let made = await Task.detached(priority: .utility) { () -> HeadShot? in
+            guard let page = PDFDocument(url: url)?.page(at: 0) else { return nil }
+            return cut(PDFMaker.image(of: page, width: 900))
+        }.value
+        if let made { cache.setObject(made, forKey: url as NSURL) }
+        return made
+    }
+
+    static func cut(_ page: UIImage) -> HeadShot? {
+        guard let cg = page.cgImage else { return nil }
+        let (rect, landscape) = headRect(of: page)
+        guard rect.width > 1, rect.height > 1, let part = cg.cropping(to: rect) else { return nil }
+        return HeadShot(image: UIImage(cgImage: part), isLandscape: landscape)
+    }
+
+    /// Ausschnitt in Pixeln. Grundlage ist ein grobes Graubild: Was ist nicht weiß, und wo steht das meiste?
+    static func headRect(of page: UIImage) -> (rect: CGRect, isLandscape: Bool) {
+        let size = page.size
+        let cols = 60, rows = max(1, Int((60 * size.height / max(size.width, 1)).rounded()))
+        var gray = [UInt8](repeating: 255, count: cols * rows)
+        let drawn: Bool = gray.withUnsafeMutableBytes { buffer in
+            guard let cg = page.cgImage,
+                  let ctx = CGContext(data: buffer.baseAddress, width: cols, height: rows, bitsPerComponent: 8, bytesPerRow: cols,
+                                      space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+            ctx.interpolationQuality = .medium
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: cols, height: rows))
+            return true
+        }
+        let whole = CGRect(x: 0, y: 0, width: size.width, height: size.height)
+        guard drawn else { return (whole, false) }
+        var minX = cols, maxX = -1, minY = rows, maxY = -1
+        for y in 0..<rows {
+            for x in 0..<cols where gray[y * cols + x] < 246 {
+                minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
+            }
+        }
+        guard maxX >= minX, maxY >= minY else { return (whole, false) }
+        let unit = size.width / CGFloat(cols)
+        let ink = CGRect(x: CGFloat(minX) * unit, y: CGFloat(minY) * unit, width: CGFloat(maxX - minX + 1) * unit,
+                         height: CGFloat(maxY - minY + 1) * unit)
+        // Quer liegende Karte allein auf dem Blatt (eine gefüllte Fläche, kein Text auf Weiß): ganz zeigen.
+        var filled = 0
+        for y in minY...maxY { for x in minX...maxX where gray[y * cols + x] < 246 { filled += 1 } }
+        let isCard = Double(filled) > 0.75 * Double((maxX - minX + 1) * (maxY - minY + 1))
+        if isCard, ink.width > ink.height * 1.25, ink.width > size.width * 0.4, ink.height > size.height * 0.15 {
+            return (ink.intersection(whole), true)
+        }
+        // Oberer Teil der Seite; seitlich dort, wo am meisten steht.
+        let height = min(size.height * headPart, size.height)
+        let width = min(height * aspect, size.width)
+        let top = max(0, min(ink.minY - unit * 1.5, size.height - height))
+        let windowCols = max(1, Int(width / unit))
+        let rowRange = Int(top / unit)..<min(rows, Int((top + height) / unit))
+        var bestX = 0, bestInk = -1
+        for start in 0...max(0, cols - windowCols) {
+            var sum = 0
+            for y in rowRange { for x in start..<(start + windowCols) { sum += 255 - Int(gray[y * cols + x]) } }
+            if sum > bestInk { bestInk = sum; bestX = start }
+        }
+        let left = min(max(0, CGFloat(bestX) * unit), size.width - width)
+        return (CGRect(x: left, y: top, width: width, height: height).integral.intersection(whole), false)
     }
 }
 
-/// Echte Vorschau einer Seite (Bild oder erste PDF-Seite), sonst die gezeichnete Mini-Seite.
+/// Vorschau eines Papiers, 64 × 80: Kopf der ersten Seite (abgelegtes PDF) oder ein Bild. Ohne Papier ein leerer Platz.
 struct PageThumb: View {
     var url: URL? = nil
     var image: UIImage? = nil
-    let width: CGFloat
-    let height: CGFloat
-    var marked = true
-    @State private var loaded: UIImage?
+    var width: CGFloat = 64
+    var height: CGFloat = 80
+    @State private var head: HeadShot?
 
     var body: some View {
-        ZStack(alignment: .top) {
-            Color.white
-            if let shown = image ?? loaded {
-                Image(uiImage: shown).resizable().scaledToFill()
-                    .frame(width: width, height: height, alignment: .top)
-                    .clipped()
+        let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
+        ZStack {
+            if let image {
+                page(image).clipShape(shape).overlay(shape.stroke(Palette.hair, lineWidth: 1))
+            } else if let head, head.isLandscape {
+                Image(uiImage: head.image).resizable().scaledToFit()
+                    .frame(width: width)
+                    .clipShape(shape)
+                    .overlay(shape.stroke(Palette.hair, lineWidth: 1))
+            } else if let head {
+                page(head.image).clipShape(shape).overlay(shape.stroke(Palette.hair, lineWidth: 1))
+            } else if url != nil {
+                shape.fill(Palette.surface)
             } else {
-                MiniPage(width: width, height: height, marked: marked)
+                shape.stroke(Palette.sub.opacity(0.45), style: StrokeStyle(lineWidth: 1.2, dash: [4, 4]))
             }
         }
         .frame(width: width, height: height)
-        .clipShape(RoundedRectangle(cornerRadius: max(3, width / 13), style: .continuous))
-        .shadow(color: Color.black.opacity(0.10), radius: 6, x: 0, y: 3)
         .accessibilityHidden(true)
         .task(id: url) {
             guard image == nil, let url else { return }
-            loaded = PageThumbs.image(for: url)
+            head = await PageThumbs.head(for: url)
         }
+    }
+
+    private func page(_ image: UIImage) -> some View {
+        Image(uiImage: image).resizable().scaledToFill()
+            .frame(width: width, height: height, alignment: .top)
+            .background(Color.white)
+            .clipped()
+    }
+}
+
+/// Markenzeichen (design/Hausakte.md D1): der echte Ausschnitt des Papiers, 96 pt hoch, die Fundstelle von der
+/// violetten Klammer umfasst, die beim Öffnen einrastet. Lässt sich die Stelle nicht finden, steht der Text da.
+struct QuoteSnippet: View {
+    let url: URL
+    let quote: String
+    let page: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var snippet: QuoteLocator.Snippet?
+    @State private var missing = false
+    @State private var closed = false
+
+    var body: some View {
+        Group {
+            if missing {
+                QuoteBracket(text: quote, accent: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                GeometryReader { geo in
+                    ZStack(alignment: .topLeading) {
+                        Color.white
+                        if let snippet {
+                            Image(uiImage: snippet.image).resizable()
+                                .frame(width: geo.size.width, height: geo.size.height)
+                            bracket(snippet.box, in: geo.size)
+                        }
+                    }
+                    .task(id: "\(url.lastPathComponent)\(quote)\(Int(geo.size.width))") { await load(geo.size) }
+                }
+                .frame(height: 96)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Palette.hair, lineWidth: 1))
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(quote)
+    }
+
+    private func bracket(_ box: CGRect, in size: CGSize) -> some View {
+        let r = CGRect(x: box.minX * size.width, y: box.minY * size.height, width: box.width * size.width,
+                       height: box.height * size.height).insetBy(dx: -10, dy: -7)
+            .intersection(CGRect(origin: .zero, size: size).insetBy(dx: 3, dy: 3))
+        // Immer das helle Violett: Das Papier ist auch im Dunkelmodus weiß.
+        let violet = Color(red: 0x7A / 255.0, green: 0x2B / 255.0, blue: 0xC4 / 255.0)
+        return HStack {
+            BracketShape(leading: true).stroke(violet, lineWidth: 3).frame(width: 9)
+            Spacer(minLength: 0)
+            BracketShape(leading: false).stroke(violet, lineWidth: 3).frame(width: 9)
+        }
+        .frame(width: max(r.width, 20), height: max(r.height, 14))
+        .scaleEffect(x: closed ? 1 : 1.35, y: closed ? 1 : 1.2)
+        .opacity(closed ? 1 : 0)
+        .position(x: r.midX, y: r.midY)
+    }
+
+    private func load(_ size: CGSize) async {
+        guard size.width > 40 else { return }
+        let found = await QuoteLocator.snippet(url: url, quote: quote, page: page, size: size)
+        guard !Task.isCancelled else { return }
+        snippet = found
+        missing = found == nil
+        guard found != nil, !closed else { return }
+        if reduceMotion { closed = true } else { withAnimation(.easeOut(duration: 0.3)) { closed = true } }
+    }
+}
+
+/// Reiht Chips um, statt sie am Rand abzuschneiden.
+struct FlowRow: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let frames = arrange(proposal.width ?? .infinity, subviews)
+        return CGSize(width: proposal.width ?? (frames.map(\.maxX).max() ?? 0), height: frames.map(\.maxY).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (view, frame) in zip(subviews, arrange(bounds.width, subviews)) {
+            view.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                       proposal: ProposedViewSize(width: frame.width, height: frame.height))
+        }
+    }
+
+    private func arrange(_ width: CGFloat, _ subviews: Subviews) -> [CGRect] {
+        var out: [CGRect] = []
+        var x: CGFloat = 0, y: CGFloat = 0, line: CGFloat = 0
+        for view in subviews {
+            var size = view.sizeThatFits(.unspecified)
+            if size.width > width { size = view.sizeThatFits(ProposedViewSize(width: width, height: nil)) }
+            if x > 0, x + size.width > width { x = 0; y += line + spacing; line = 0 }
+            out.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
+            x += size.width + spacing
+            line = max(line, size.height)
+        }
+        return out
     }
 }
 
 extension View {
-    /// Frühere „Karte mit Linie“, jetzt im Stil „Klammer“: graue Fläche ohne Rahmen; gestrichelt = offener Rahmen
-    /// in der angegebenen Farbe (z. B. Fristrot für „Bitte eintragen“).
-    func ruled(_ color: Color = Palette.hair, dashed: Bool = false) -> some View {
-        modifier(RuledBox(color: color, dashed: dashed))
+    /// Offener, gestrichelter Rahmen in der angegebenen Farbe (z. B. Rot für „Bitte eintragen“).
+    func dashedBox(_ color: Color) -> some View {
+        background(Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(color, style: StrokeStyle(lineWidth: 1.2, dash: [6, 4])))
     }
 
-    /// Graue Fläche ohne Rahmen (Listen, Mappen, Felder).
+    /// Weiße Karte mit feinem Rand (Listen, Hauptkarte, Felder).
     func surfaceBox(_ radius: CGFloat = Palette.radius) -> some View {
-        background(Palette.surface, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-    }
-
-    /// Getönte Hauptkarte (nur eine je Bildschirm).
-    func heroCard() -> some View {
-        background(Palette.tint, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+        background(Palette.card, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
     }
 
     /// Haarlinie unter einer Zeile.
     func hairline() -> some View {
         overlay(alignment: .bottom) { Rectangle().fill(Palette.hair).frame(height: 1) }
-    }
-}
-
-struct RuledBox: ViewModifier {
-    var color: Color = Palette.hair
-    var dashed = false
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if dashed {
-            content
-                .background(Palette.paper, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(color, style: StrokeStyle(lineWidth: 1.2, dash: [6, 4]))
-                )
-        } else {
-            content.background(Palette.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
     }
 }
 

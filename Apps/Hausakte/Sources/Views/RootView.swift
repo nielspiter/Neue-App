@@ -1,17 +1,35 @@
 import SwiftUI
+import AVFoundation
 import PhotosUI
+import UniformTypeIdentifiers
 import VisionKit
 import PhotoCore
 
-/// Gescannte Seiten auf dem Weg zum Laufzettel.
+/// Seiten oder PDF auf dem Weg zum Laufzettel.
 struct ScannedPages: Identifiable {
     let id = UUID()
-    let images: [UIImage]
+    let source: PageSource
+}
+
+/// Hinweise beim Scannen und Einlesen.
+enum ScanNotice: String, Identifiable {
+    case cameraDenied, cameraFailed, unreadable, locked
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .cameraDenied: return T("camera.denied.title")
+        case .cameraFailed: return T("camera.failed")
+        case .unreadable: return T("import.failed")
+        case .locked: return T("import.locked")
+        }
+    }
 }
 
 /// Hauptbereich (SOLL.md P1): flache Leiste Akte · Fristen · [Scannen] · Notfallmappe · Ich, Scannen beschriftet in der Mitte.
 /// Eigene Leiste, weil `TabShell` des Kerns den Foto-Ablauf mit KI-Auswertung startet; hier öffnet Scannen die
-/// Dokumentkamera von VisionKit (SOLL.md P3) und danach den Laufzettel.
+/// Dokumentkamera von VisionKit (SOLL.md P3) und danach den Laufzettel. Langes Drücken auf Scannen (oder „Einlesen“ auf
+/// „Akte“) nimmt vorhandene Fotos und PDFs.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(DocStore.self) private var store
@@ -19,16 +37,67 @@ struct RootView: View {
     @State private var nav = AppNav()
     @State private var showCamera = false
     @State private var showPicker = false
+    @State private var showFiles = false
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var scanned: ScannedPages?
-    @State private var locked = UserDefaults.standard.bool(forKey: Prefs.lockKey)
+    @State private var notice: ScanNotice?
     @State private var wasInBackground = false
     @AppStorage(Prefs.lockKey) private var lockEnabled = false
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
     @MainActor private static var didSeed = false
     private static let barHeight: CGFloat = 64
+    private let guardian = LockGuard.shared
 
     var body: some View {
+        flows
+            .modifier(Notices(notice: $notice, onPhotos: pickPhotos, onFiles: pickFile))
+            .reviewPrompt(core: core, isBusy: scanned != nil || showCamera)
+            .onAppear(perform: start)
+            .onChange(of: core.wantsImmediateScan, initial: true) { _, want in
+                guard want else { return }
+                core.wantsImmediateScan = false
+                startScan()
+            }
+            .onChange(of: nav.request) { _, request in handle(request) }
+            .onChange(of: store.docs) { _, docs in replan(docs) }
+            .onChange(of: scenePhase) { _, phase in phaseChanged(phase) }
+    }
+
+    /// Bildschirme samt Kamera, Einlesen, Laufzettel und offenem Papier.
+    private var flows: some View {
+        screens
+            .fullScreenCover(isPresented: $showCamera) {
+                DocumentCamera { result in
+                    showCamera = false
+                    switch result {
+                    case .pages(let images): if !images.isEmpty { receive(.images(images)) }
+                    case .failed: notice = .cameraFailed
+                    }
+                }
+                .ignoresSafeArea()
+            }
+            .photosPicker(isPresented: $showPicker, selection: $pickerItems, maxSelectionCount: 10, matching: .images)
+            .onChange(of: pickerItems) { _, items in loadPicked(items) }
+            .fileImporter(isPresented: $showFiles, allowedContentTypes: [.pdf, .image]) { result in
+                if case .success(let url) = result { importFile(url) }
+            }
+            .fullScreenCover(item: $scanned) { pages in
+                FilingView(source: pages.source) {
+                    ScanInbox.clear()
+                    scanned = nil
+                }
+                .environment(store)
+                .environment(core)
+                .environment(nav)
+            }
+            .sheet(item: $nav.openDoc) { doc in
+                NavigationStack { DocumentView(docID: doc.id) }
+                    .environment(store)
+                    .environment(nav)
+            }
+    }
+
+    private var screens: some View {
         ZStack(alignment: .bottom) {
             Group {
                 switch nav.tab {
@@ -40,55 +109,38 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.paper.ignoresSafeArea())
-            // Platz für die Leiste, damit nichts verdeckt wird (Leiste 64 pt + Luft).
-            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: Self.barHeight + 8) }
+            // Platz für die Leiste, damit nichts verdeckt wird.
+            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: Self.barHeight) }
 
             bar
         }
         .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)
         .environment(nav)
-        .overlay { if locked { LockView(onUnlock: unlock) } }
-        .fullScreenCover(isPresented: $showCamera) {
-            DocumentCamera { images in
-                showCamera = false
-                if !images.isEmpty { receive(images) }
-            }
-            .ignoresSafeArea()
+        // Zusätzlich zum Sperrfenster: Auch die App darunter zeigt nichts.
+        .overlay { if guardian.isLocked { LockView(onUnlock: guardian.unlock) } }
+    }
+
+    private func phaseChanged(_ phase: ScenePhase) {
+        if phase == .background {
+            wasInBackground = true
+            if lockEnabled { guardian.lock() }
         }
-        .photosPicker(isPresented: $showPicker, selection: $pickerItems, maxSelectionCount: 10, matching: .images)
-        .onChange(of: pickerItems) { _, items in loadPicked(items) }
-        .fullScreenCover(item: $scanned) { pages in
-            FilingView(pages: pages.images) {
-                ScanInbox.clear()
-                scanned = nil
-            }
-                .environment(store)
-                .environment(core)
-                .environment(nav)
+        if phase == .active, wasInBackground {
+            wasInBackground = false
+            guardian.unlock()
+            // Verzeichnis war im gesperrten iPhone vielleicht nicht lesbar; Erlaubnis kann sich geändert haben.
+            if store.isUnreadable { store.load() }
+            replan(store.docs)
         }
-        .sheet(item: $nav.openDoc) { doc in
-            NavigationStack { DocumentView(docID: doc.id) }
-                .environment(store)
-                .environment(nav)
-        }
-        .reviewPrompt(core: core, isBusy: scanned != nil || showCamera)
-        .onAppear(perform: start)
-        .onChange(of: core.wantsImmediateScan, initial: true) { _, want in
-            guard want else { return }
-            core.wantsImmediateScan = false
-            startScan()
-        }
-        .onChange(of: nav.scanRequest) { _, _ in startScan() }
-        .onChange(of: store.docs) { _, docs in replan(docs) }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .background {
-                wasInBackground = true
-                if lockEnabled { locked = true }
-            }
-            if phase == .active, wasInBackground {
-                wasInBackground = false
-                if locked { unlock() }
-            }
+    }
+
+    private func handle(_ request: AppNav.Request?) {
+        guard let request else { return }
+        nav.request = nil
+        switch request {
+        case .scan: startScan()
+        case .photos: pickPhotos()
+        case .files: pickFile()
         }
     }
 
@@ -97,14 +149,19 @@ struct RootView: View {
         HStack(alignment: .center, spacing: 0) {
             tabButton(.archive, T("tab.archive"), .shelf)
             tabButton(.deadlines, T("tab.deadlines"), .deadlines)
-            Button(action: startScan) {
+            Menu {
+                Button(action: startScan) { Label(T("import.camera"), systemImage: "camera") }
+                Button(action: pickPhotos) { Label(T("import.photos"), systemImage: "photo") }
+                Button(action: pickFile) { Label(T("import.files"), systemImage: "folder") }
+            } label: {
                 GlyphView(glyph: .scan, size: 24, weight: 2)
                     .foregroundStyle(Palette.onTab)
                     .frame(width: 54, height: 54)
                     .background(Palette.tab, in: Circle())
-                    .shadow(color: Palette.tab.opacity(0.25), radius: 8, x: 0, y: 4)
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
+            } primaryAction: {
+                startScan()
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("tab.scan"))
@@ -115,7 +172,7 @@ struct RootView: View {
         .padding(.horizontal, 6)
         .frame(maxWidth: .infinity)
         .frame(height: Self.barHeight)
-        .background(Palette.paper.ignoresSafeArea(edges: .bottom))
+        .background(Palette.card.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
     }
 
@@ -129,7 +186,7 @@ struct RootView: View {
                 GlyphView(glyph: glyph, size: 24)
                 Text(title).font(Typo.text(11, .medium, .caption2)).lineLimit(1).minimumScaleFactor(0.6)
             }
-            .foregroundStyle(on ? Palette.tab : Palette.sub)
+            .foregroundStyle(on ? Palette.tab : Palette.quiet)
             .frame(maxWidth: .infinity, minHeight: 50)
             .contentShape(Rectangle())
         }
@@ -138,19 +195,36 @@ struct RootView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
+    /// Gratis-Grenze vor jedem neuen Papier (Scannen und Einlesen gleich).
+    private func mayAdd() -> Bool {
+        if store.canAdd(hasAccess: core.purchases.hasAccess) { return true }
+        core.isPaywallPresented = true
+        return false
+    }
+
     /// Scannen (Tipp 1 von höchstens 4, SOLL.md P2). Ohne Dokumentkamera (Simulator) aus Fotos wählen.
     private func startScan() {
-        guard store.canAdd(hasAccess: core.purchases.hasAccess) else {
-            core.isPaywallPresented = true
+        guard mayAdd() else { return }
+        if UserDefaults.standard.bool(forKey: "seedDemo") { return }
+        guard VNDocumentCameraViewController.isSupported else {
+            pickPhotos()
             return
         }
-        if UserDefaults.standard.bool(forKey: "seedDemo") { return }
-        if VNDocumentCameraViewController.isSupported {
-            showCamera = true
-        } else {
-            pickerItems = []
-            showPicker = true
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .denied, .restricted: notice = .cameraDenied
+        default: showCamera = true
         }
+    }
+
+    private func pickPhotos() {
+        guard mayAdd() else { return }
+        pickerItems = []
+        showPicker = true
+    }
+
+    private func pickFile() {
+        guard mayAdd() else { return }
+        showFiles = true
     }
 
     private func loadPicked(_ items: [PhotosPickerItem]) {
@@ -163,39 +237,93 @@ struct RootView: View {
                 }
             }
             pickerItems = []
-            if !images.isEmpty { receive(images) }
+            // Lieber sagen, dass etwas fehlt, als ein Papier mit fehlenden Seiten ablegen.
+            if images.count == items.count { receive(.images(images)) } else { notice = .unreadable }
+        }
+    }
+
+    private func importFile(_ url: URL) {
+        do {
+            receive(try PageSource.read(url))
+        } catch PageSource.ReadError.locked {
+            notice = .locked
+        } catch {
+            notice = .unreadable
         }
     }
 
     /// Seiten zuerst sichern, dann den Laufzettel öffnen.
-    private func receive(_ images: [UIImage]) {
-        ScanInbox.save(images)
-        scanned = ScannedPages(images: images)
-    }
-
-    private func unlock() {
-        Task {
-            if await AppLock.unlock() { locked = false }
-        }
+    private func receive(_ source: PageSource) {
+        ScanInbox.save(source)
+        scanned = ScannedPages(source: source)
     }
 
     private func start() {
         let defaults = UserDefaults.standard
         if let raw = defaults.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
-        if defaults.bool(forKey: "seedDemo"), !Self.didSeed {
-            Self.didSeed = true
-            DemoData.seed(into: store)
+        if defaults.bool(forKey: "seedDemo") {
+            if !Self.didSeed {
+                Self.didSeed = true
+                DemoData.seed(into: store)
+                showForPhoto(defaults.string(forKey: "shotScreen"))
+            }
+        } else if scanned == nil, let pending = ScanInbox.load() {
+            scanned = ScannedPages(source: pending)
         }
-        if locked { unlock() }
-        if !defaults.bool(forKey: "seedDemo"), scanned == nil {
-            let pending = ScanInbox.load()
-            if !pending.isEmpty { scanned = ScannedPages(images: pending) }
-        }
+        guardian.start(enabled: lockEnabled)
         replan(store.docs)
+        Task { await store.recognizePending() }
+    }
+
+    /// Nur für Bildschirmfotos der CI: Startargument `-shotScreen papier|ablegen|sperre` (`mappen` und `export` in den Ansichten) mit der Beispiel-Akte.
+    private func showForPhoto(_ name: String?) {
+        switch name {
+        case "papier": nav.openDoc = store.upcoming().first
+        case "ablegen": scanned = ScannedPages(source: .images([DemoPaper.scan()]))
+        case "sperre":
+            // Papier offen und gesperrt: Es darf nur das Sperrbild zu sehen sein.
+            nav.openDoc = store.upcoming().first
+            guardian.authenticate = { false }
+            Task {
+                try? await Task.sleep(for: .seconds(1))
+                guardian.lock()
+            }
+        default: break
+        }
     }
 
     private func replan(_ docs: [Doc]) {
         Task { await ReminderPlanner.refresh(docs: docs) }
+    }
+}
+
+/// Hinweise zu Kamera, Einlesen und Speichern an einer Stelle.
+private struct Notices: ViewModifier {
+    @Binding var notice: ScanNotice?
+    let onPhotos: () -> Void
+    let onFiles: () -> Void
+    @Environment(DocStore.self) private var store
+    @Environment(\.openURL) private var openURL
+
+    func body(content: Content) -> some View {
+        @Bindable var store = store
+        content
+            .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } }),
+                   presenting: notice) { item in
+                if item == .cameraDenied, let url = URL(string: UIApplication.openSettingsURLString) {
+                    Button(T("camera.settings")) { openURL(url) }
+                }
+                if item == .cameraDenied || item == .cameraFailed {
+                    Button(T("import.photos"), action: onPhotos)
+                    Button(T("import.files"), action: onFiles)
+                }
+                Button(T("common.close"), role: .cancel) {}
+            } message: { item in
+                if item == .cameraDenied { Text(T("camera.denied.body")) }
+            }
+            .alert(T("store.saveFailed"), isPresented: $store.saveFailed) {
+                Button(T("common.close"), role: .cancel) {}
+            }
     }
 }
 
@@ -220,7 +348,8 @@ struct LockView: View {
 
 /// VisionKit-Dokumentkamera: mehrseitig, Kanten erkennen, gerade ziehen, Filter (SOLL.md P3).
 struct DocumentCamera: UIViewControllerRepresentable {
-    let onFinish: ([UIImage]) -> Void
+    enum Outcome { case pages([UIImage]), failed }
+    let onFinish: (Outcome) -> Void
 
     func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
         let vc = VNDocumentCameraViewController()
@@ -233,21 +362,21 @@ struct DocumentCamera: UIViewControllerRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(onFinish: onFinish) }
 
     final class Coordinator: NSObject, VNDocumentCameraViewControllerDelegate {
-        let onFinish: ([UIImage]) -> Void
+        let onFinish: (Outcome) -> Void
 
-        init(onFinish: @escaping ([UIImage]) -> Void) { self.onFinish = onFinish }
+        init(onFinish: @escaping (Outcome) -> Void) { self.onFinish = onFinish }
 
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
             let images = (0..<scan.pageCount).map { scan.imageOfPage(at: $0) }
-            onFinish(images)
+            onFinish(.pages(images))
         }
 
         func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) {
-            onFinish([])
+            onFinish(.pages([]))
         }
 
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
-            onFinish([])
+            onFinish(.failed)
         }
     }
 }

@@ -12,7 +12,7 @@ enum AppBrand {
 /// Aufbau-Variante (APP.md): classic · counter · rows · links · straightToScan · calm · calm · portrait · stepper ·
 /// filled · block/solid · grouped · serif/semibold.
 enum AppRecipe {
-    /// Kennung für den Kern (Speicher-Schlüssel, Bezahlseite). KI-Auslesen (Proxy-Rezept) kommt in einer späteren Runde.
+    /// Kennung für den Kern (Speicher-Schlüssel, Bezahlseite). Kein KI-Dienst: Alles läuft auf dem iPhone.
     static let appID = "hausakte"
 
     static let theme: Theme = Theme(
@@ -96,30 +96,32 @@ enum AppRecipe {
     }
 }
 
-/// Grundstil „Klammer“ (Design Platz 1, Runde 2, `entwuerfe/claude-v2`, Stil K): weißer Grund, abgestufte graue Flächen
-/// ohne Rahmen, Amethyst-Tönung nur für die eine Hauptkarte je Bildschirm, Amethyst als einzige Akzentfarbe,
-/// Fristrot nur für dringende Fristen und „Bitte eintragen“. Alle Farben nur hier.
+/// Grundstil „Klammer“ (überarbeitet 22.12.2026, design/Hausakte.md D3): kühler heller Grund, weiße Karten mit feinem
+/// Rand. Violett steht nur für Klammer, Hauptknopf und aktiven Reiter, damit der Blick auf der Fundstelle landet.
+/// Rot nur für dringende Fristen, Bernstein für Fehlendes. Alle Farben nur hier.
 enum Palette {
     /// Grund jedes Bildschirms.
-    static let paper = dynamic(0xFFFFFF, 0x0B0B0F)
-    /// Graue Fläche für Listen, Mappen und Felder (ohne Rahmen).
-    static let surface = dynamic(0xF6F7F9, 0x16171C)
-    /// Weiße Karte auf Flächen (z. B. Zitat in der Hauptkarte, Knopf auf Tönung).
-    static let card = dynamic(0xFFFFFF, 0x1E1F25)
+    static let paper = dynamic(0xF7F8FB, 0x0B0B0F)
+    /// Kleine Flächen auf Karten und Grund (Etiketten, Chips).
+    static let surface = dynamic(0xEDEFF4, 0x24262E)
+    /// Karte mit Rand (`surfaceBox`).
+    static let card = dynamic(0xFFFFFF, 0x16171C)
     static let ink = dynamic(0x16171C, 0xF2F3F5)
     static let onInk = dynamic(0xFFFFFF, 0x0B0B0F)
-    static let sub = dynamic(0x6B7280, 0x9CA3AF)
-    static let hair = dynamic(0xECEDF0, 0x2A2C33)
-    /// Amethyst: einzige Akzentfarbe (Knöpfe, Klammer, aktive Stellen).
-    static let tab = dynamic(0x9A3BD9, 0xC58BF2)
+    static let sub = dynamic(0x646B79, 0x9CA3AF)
+    /// Nebenaktionen und Zählungen („alle 5“, „3 von 7 vollständig“, „ändern“).
+    static let quiet = dynamic(0x4A5060, 0xB9BFCC)
+    static let hair = dynamic(0xE4E6EC, 0x2A2C33)
+    /// Violett: nur Klammer, Hauptknopf und aktiver Reiter.
+    static let tab = dynamic(0x7A2BC4, 0xB784EE)
     static let onTab = dynamic(0xFFFFFF, 0x1A0E24)
-    /// Fristrot: nur für dringende Fristen und „Bitte eintragen“.
+    /// Rot: nur für dringende Fristen und „Bitte eintragen“.
     static let warn = dynamic(0xD92D45, 0xFF6B7F)
+    /// Bernstein: etwas fehlt noch in einer Mappe.
+    static let missing = dynamic(0xB45F00, 0xF0A450)
     static let ok = dynamic(0x1E8A5A, 0x5BD69B)
-    /// Amethyst-Tönung: nur für die eine Hauptkarte je Bildschirm.
-    static let tint = dynamic(0xF5ECFD, 0x2A1838)
     /// Ausgeschalteter Knopf.
-    static let off = dynamic(0xECEDF0, 0x24252B)
+    static let off = dynamic(0xE4E6EC, 0x24252B)
 
     static let radius: CGFloat = 20
     static let rule: CGFloat = 1

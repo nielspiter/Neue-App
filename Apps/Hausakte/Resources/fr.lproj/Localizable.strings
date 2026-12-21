@@ -68,7 +68,6 @@
 "archive.col.count" = "Nb";
 "archive.more" = "+%d";
 "archive.recent" = "Classés récemment";
-"folder.missing" = "Il manque : %@";
 "folder.empty" = "encore vide";
 "folder.complete" = "complet";
 "folder.gaps" = "%d manquants";
@@ -125,12 +124,9 @@
 "emergency.custom" = "Composer soi-même";
 "emergency.custom.detail" = "Cocher les dossiers un par un";
 "emergency.pages" = "%d pages";
-"emergency.pagesShort" = "%d p.";
 "emergency.papers" = "%d documents";
-"emergency.withToc" = "avec sommaire et fiche de contacts.";
 "emergency.addContacts" = "Remplir la fiche de contacts";
 "emergency.editContacts" = "Modifier les contacts (%d)";
-"emergency.share" = "Partager en PDF · %d pages";
 "emergency.unlock" = "Débloquer avec « Complet »";
 "emergency.voll" = "Version complète";
 "emergency.note" = "Le PDF est créé au moment du partage. Jusque-là, les documents restent sur cet iPhone. Vous choisissez où envoyer le PDF.";
@@ -164,7 +160,6 @@
 "me.meta" = "Documents : %d · Échéances : %d";
 "me.stamp.title" = "Uniquement sur cet iPhone";
 "me.stamp.body" = "Vos documents, échéances et textes reconnus sont stockés uniquement sur cet iPhone. Pas de compte Folenda, pas de stockage sur les serveurs de Folenda, pas de publicité.";
-"me.stamp.ai" = "Lecture par IA uniquement si vous la demandez pour un document.";
 "me.stamp.stats" = "Documents : %d · Aucun envoi automatique";
 "me.household" = "Foyer";
 "me.householdName" = "Nom du foyer, p. ex. Berger";
@@ -174,8 +169,6 @@
 "me.settings" = "Réglages";
 "me.faceID" = "Verrouiller avec Face ID";
 "me.reminders" = "Rappels d'échéances";
-"me.icloud" = "Sauvegarde iCloud";
-"me.later" = "plus tard";
 "me.voll" = "Complet";
 "me.price.yearly" = "%@ par an · documents illimités";
 "me.price.both" = "%@ par an ou %@ en une fois";
@@ -225,11 +218,7 @@
 "certainty.sureShort" = "reconnue avec certitude";
 "filing.fileInto" = "Classer dans « %@ »";
 "deadlines.all" = "Toutes";
-"emergency.chosen" = "dossiers choisis";
-"emergency.chosenOne" = "dossier choisi";
-"emergency.noPreselect" = "Rien n’est présélectionné.";
 "emergency.whatInside" = "Que faut-il y mettre ?";
-"emergency.pickFirst" = "Choisir des dossiers";
 "me.freeUsed" = "sur %d documents gratuits";
 "me.view" = "Voir";
 
@@ -238,7 +227,32 @@
 "deadlines.done" = "Terminé (%d)";
 "deadline.undoDone" = "Rétablir";
 
-/* Mappen-Ansicht */
-"archive.layout.list" = "Afficher en liste";
-"archive.layout.tiles" = "Afficher en vignettes";
-"archive.layout.complete" = "complet";
+/* Einlesen, Export, Schutz vor Datenverlust (22.12.2026) */
+"import.title" = "Importer";
+"import.camera" = "Scanner avec l’appareil photo";
+"import.photos" = "Choisir des photos";
+"import.files" = "PDF ou image depuis Fichiers";
+"import.failed" = "Importation impossible. Seuls les PDF et les images sont acceptés.";
+"import.locked" = "Ce PDF est protégé par un mot de passe. Veuillez retirer la protection, puis l’importer à nouveau.";
+"camera.denied.title" = "Pas d’accès à l’appareil photo";
+"camera.denied.body" = "Autorisez l’appareil photo dans les réglages de l’iPhone, ou importez une photo ou un PDF.";
+"camera.settings" = "Ouvrir les réglages";
+"camera.failed" = "La numérisation a échoué. Veuillez réessayer.";
+"store.unreadable.title" = "Votre index est illisible pour le moment";
+"store.unreadable.body" = "Les PDF enregistrés sont toujours là. Folenda ne modifie rien tant que la lecture échoue.";
+"store.retry" = "Réessayer";
+"store.rebuild" = "Reconstruire à partir des PDF";
+"store.rebuildConfirm" = "Folenda relit tous les PDF enregistrés. Vos titres, personnes, contacts et échéances saisies seront perdus. Une copie de l’ancien index est conservée.";
+"store.saveFailed" = "La modification n’a pas été enregistrée. Le stockage de l’iPhone est-il plein ?";
+"remind.tooLate" = "trop tard pour un rappel";
+"doc.reread" = "Relire le texte";
+"doc.rereading" = "Lecture du texte …";
+"emergency.create" = "Créer le PDF";
+"emergency.nothing" = "Cette sélection ne contient encore aucun document.";
+"me.export" = "Exporter tous les documents";
+"me.export.detail" = "Un fichier ZIP avec tous les PDF, classés par dossier";
+"me.export.working" = "Création du fichier ZIP …";
+"me.export.failed" = "L’export a échoué. Le stockage de l’iPhone est-il plein ?";
+"export.index" = "Index";
+"export.filed" = "Classé le";
+"sheet.out.3" = "Le fichier ZIP avec tous les documents, si vous l’exportez et le transmettez vous-même.";

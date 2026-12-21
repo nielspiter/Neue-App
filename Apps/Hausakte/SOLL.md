@@ -91,3 +91,6 @@ Schwärzen) – Recht · H3 Seitenbild an KI-Anbieter (Datenblatt, Zustimmung) �
 3. Reihenfolge: Name → Markenidee in einem Satz → Logo → Grundstile aus der Markenidee → Bildschirm-Varianten; alles sichtbar zusammengehörig.
 4. Jede Stufe: Claude und Astra unabhängig, blinde gemeinsame Bewertung, bis 3 Runden, Ergebnis ohne Rückfrage übernehmen; Zusatzkriterium „passt zu Name und Markenidee“ (in E).
 5. Stand: Claude-Vorschläge marke/namen-claude.md (Platz 1 Clasio, Symbol c1 Rückenschild), Astra-Auftrag frage-name-hausakte-1 eingereiht; Abstimmung marke/abstimmung.md.
+
+## Nachtrag 22.12.2026 (geht vor)
+Kein KI-Auslesen: Die App verspricht und enthält es nicht (Entscheidung 18.12.). Dafür Gesamt-Export als ZIP statt iCloud-Sicherung.

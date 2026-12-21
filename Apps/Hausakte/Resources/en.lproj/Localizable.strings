@@ -68,7 +68,6 @@
 "archive.col.count" = "Qty";
 "archive.more" = "+%d";
 "archive.recent" = "Recently filed";
-"folder.missing" = "%@ missing";
 "folder.empty" = "empty so far";
 "folder.complete" = "complete";
 "folder.gaps" = "%d missing";
@@ -125,12 +124,9 @@
 "emergency.custom" = "Custom selection";
 "emergency.custom.detail" = "Tick folders one by one";
 "emergency.pages" = "%d pages";
-"emergency.pagesShort" = "%d pp.";
 "emergency.papers" = "%d documents";
-"emergency.withToc" = "with a table of contents and contact list.";
 "emergency.addContacts" = "Add contacts";
 "emergency.editContacts" = "Edit contacts (%d)";
-"emergency.share" = "Share as PDF · %d pages";
 "emergency.unlock" = "Unlock with “Full”";
 "emergency.voll" = "Full version";
 "emergency.note" = "The PDF is created when you share it. Until then, the documents stay on this iPhone. You choose where to send the PDF.";
@@ -164,7 +160,6 @@
 "me.meta" = "Documents: %d · Deadlines: %d";
 "me.stamp.title" = "Only on this iPhone";
 "me.stamp.body" = "Your documents, deadlines and recognised text are stored on this iPhone. No Folenda account, no cloud storage by Folenda, no ads.";
-"me.stamp.ai" = "AI reads a document only when you request it.";
 "me.stamp.stats" = "Documents: %d · No automatic uploads";
 "me.household" = "Household";
 "me.householdName" = "Household name, e.g. Berger";
@@ -174,8 +169,6 @@
 "me.settings" = "Settings";
 "me.faceID" = "Lock with Face ID";
 "me.reminders" = "Deadline reminders";
-"me.icloud" = "iCloud Backup";
-"me.later" = "coming later";
 "me.voll" = "Full";
 "me.price.yearly" = "%@ per year · unlimited documents";
 "me.price.both" = "%@ per year or a one-time payment of %@";
@@ -225,11 +218,7 @@
 "certainty.sureShort" = "clearly recognised";
 "filing.fileInto" = "File in “%@”";
 "deadlines.all" = "All";
-"emergency.chosen" = "folders chosen";
-"emergency.chosenOne" = "folder chosen";
-"emergency.noPreselect" = "Nothing is preselected.";
 "emergency.whatInside" = "What should go in?";
-"emergency.pickFirst" = "Choose folders";
 "me.freeUsed" = "of %d free documents";
 "me.view" = "View";
 
@@ -238,7 +227,32 @@
 "deadlines.done" = "Done (%d)";
 "deadline.undoDone" = "Restore";
 
-/* Mappen-Ansicht */
-"archive.layout.list" = "Show as list";
-"archive.layout.tiles" = "Show as tiles";
-"archive.layout.complete" = "complete";
+/* Einlesen, Export, Schutz vor Datenverlust (22.12.2026) */
+"import.title" = "Import";
+"import.camera" = "Scan with the camera";
+"import.photos" = "Choose photos";
+"import.files" = "PDF or image from Files";
+"import.failed" = "This can’t be imported. PDFs and images are supported.";
+"import.locked" = "This PDF is password-protected. Please remove the protection and import it again.";
+"camera.denied.title" = "No access to the camera";
+"camera.denied.body" = "Allow the camera in iPhone Settings, or import a photo or PDF.";
+"camera.settings" = "Open Settings";
+"camera.failed" = "Scanning didn’t work. Please try again.";
+"store.unreadable.title" = "Your index can’t be read right now";
+"store.unreadable.body" = "The saved PDFs are still there. Folenda changes nothing until the index can be read again.";
+"store.retry" = "Try again";
+"store.rebuild" = "Rebuild from the PDFs";
+"store.rebuildConfirm" = "Folenda reads all saved PDFs again. Your own titles, people, contacts and deadlines you entered are lost. A copy of the old index is kept.";
+"store.saveFailed" = "The change wasn’t saved. Is your iPhone storage full?";
+"remind.tooLate" = "too late for a reminder";
+"doc.reread" = "Read the text again";
+"doc.rereading" = "Reading the text …";
+"emergency.create" = "Create PDF";
+"emergency.nothing" = "There is no document in this selection yet.";
+"me.export" = "Export all documents";
+"me.export.detail" = "One ZIP file with all PDFs, sorted by folder";
+"me.export.working" = "Creating the ZIP file …";
+"me.export.failed" = "The export didn’t work. Is your iPhone storage full?";
+"export.index" = "Index";
+"export.filed" = "Filed on";
+"sheet.out.3" = "The ZIP file with all documents, if you export it and pass it on yourself.";

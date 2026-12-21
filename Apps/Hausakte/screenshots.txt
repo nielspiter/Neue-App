@@ -5,9 +5,14 @@
 4-notfallmappe -shotStage 2 -seedDemo YES -startTab emergency
 5-ich -shotStage 2 -seedDemo YES -startTab me
 6-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+11-papier -shotStage 2 -seedDemo YES -shotScreen papier
+12-ablegen -shotStage 2 -seedDemo YES -shotScreen ablegen
+13-sperre -shotStage 2 -seedDemo YES -shotScreen sperre
+14-mappen -shotStage 2 -seedDemo YES -shotScreen mappen
+15-export -shotStage 2 -seedDemo YES -startTab me -shotScreen export
 dark
 7-akte-dunkel -shotStage 2 -seedDemo YES -startTab archive
 light
 8-en-akte -shotStage 2 -seedDemo YES -startTab archive -app.language en
 9-en-fristen -shotStage 2 -seedDemo YES -startTab deadlines -app.language en
-10-akte-liste -shotStage 2 -seedDemo YES -startTab archive -akte.folderLayout list
+16-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr)

@@ -1,24 +1,24 @@
 import SwiftUI
 import PhotoCore
 
-/// „Akte“ (Start) im Stil „Klammer“: oben die Suche, darunter die eine Hauptkarte mit der nächsten Frist (große Zahl,
-/// Textstelle in der Klammer, Seitenvorschau), dann die Mappen als Kacheln mit echten Seitenvorschauen und zuletzt
-/// Abgelegtes. Austauschbar: Hauptkarte (`NextDeadlineCard`), Kachel (`FolderTile`) und Zeile (`RecentRow`).
+/// „Akte“ (Start) im Stil „Klammer“: oben die Suche, darunter die eine Hauptkarte mit der nächsten Frist (großes
+/// Datum und die Fundstelle im echten Papier), dann alle Mappen als Liste und zuletzt Abgelegtes.
 struct ArchiveView: View {
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
     @State private var query = ""
-    /// Mappen als Kacheln (Platz 1) oder als Aktenplan-Liste mit allen 7 Mappen (vorbereitete Alternative, umschaltbar).
-    /// Startargument für Bildschirmfotos: `-akte.folderLayout list`.
-    @AppStorage("akte.folderLayout") private var folderLayout = "tiles"
+    @State private var confirmRebuild = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    ScreenHeader(meta: meta, title: T("tab.archive")) { BrandMark() }
+                    ScreenHeader(meta: meta, title: T("tab.archive")) { importMenu }
+                    if store.isUnreadable { unreadable }
                     searchField
-                    if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                    if store.isUnreadable {
+                        EmptyView()
+                    } else if query.trimmingCharacters(in: .whitespaces).isEmpty {
                         overview
                     } else {
                         SearchResults(query: query)
@@ -26,6 +26,8 @@ struct ArchiveView: View {
                 }
                 .padding(.bottom, 24)
             }
+            // Nur für Bildschirmfotos der CI: `-shotScreen mappen` zeigt das Ende der Seite.
+            .defaultScrollAnchor(UserDefaults.standard.string(forKey: "shotScreen") == "mappen" ? .bottom : nil)
             .background(Palette.paper.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Folder.self) { FolderView(folder: $0) }
@@ -53,8 +55,49 @@ struct ArchiveView: View {
         }
         .padding(.horizontal, 14)
         .frame(minHeight: 44)
-        .background(Palette.surface, in: Capsule())
+        .background(Palette.card, in: Capsule())
+        .overlay(Capsule().stroke(Palette.hair, lineWidth: 1))
         .padding(.horizontal, 20).padding(.top, 16)
+    }
+
+    /// Vorhandenes einlesen: Foto oder PDF, ohne neu zu scannen.
+    private var importMenu: some View {
+        Menu {
+            Button { nav.request = .photos } label: { Label(T("import.photos"), systemImage: "photo") }
+            Button { nav.request = .files } label: { Label(T("import.files"), systemImage: "folder") }
+        } label: {
+            Label(T("import.title"), systemImage: "square.and.arrow.down")
+                .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.quiet)
+                .lineLimit(1)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .accessibilityIdentifier("importButton")
+    }
+
+    /// Das Verzeichnis lässt sich nicht lesen: ehrlich sagen, nichts überschreiben, zwei Wege anbieten.
+    private var unreadable: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("store.unreadable.title")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+            Text(T("store.unreadable.body")).font(Typo.text(15)).foregroundStyle(Palette.quiet)
+            Button(T("store.retry")) { store.load() }.buttonStyle(.slab)
+            Button(T("store.rebuild")) { confirmRebuild = true }.buttonStyle(.slabOutline)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceBox()
+        .padding(.horizontal, 20).padding(.top, 16)
+        .confirmationDialog(T("store.rebuildConfirm"), isPresented: $confirmRebuild, titleVisibility: .visible) {
+            Button(T("store.rebuild")) {
+                do {
+                    try store.rebuild()
+                    Task { await store.recognizePending() }
+                } catch {
+                    store.saveFailed = true
+                }
+            }
+        }
     }
 
     @ViewBuilder private var overview: some View {
@@ -68,7 +111,7 @@ struct ArchiveView: View {
             if upcoming.count > 1 {
                 Button { nav.tab = .deadlines } label: {
                     Text(T("archive.allDeadlines", upcoming.count))
-                        .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.tab)
+                        .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 .buttonStyle(.plain)
@@ -84,42 +127,16 @@ struct ArchiveView: View {
         }
 
         let complete = Folder.allCases.filter { store.completeness(of: $0).isComplete && !store.docs(in: $0).isEmpty }.count
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            SectionLabel(title: T("archive.folders"), detail: T("archive.complete", complete, Folder.allCases.count))
-                .padding(.trailing, -20)
-            Button {
-                withAnimation(.easeOut(duration: 0.2)) { folderLayout = folderLayout == "list" ? "tiles" : "list" }
-            } label: {
-                Image(systemName: folderLayout == "list" ? "square.grid.2x2" : "list.bullet")
-                    .font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.tab)
-                    .frame(width: 44, height: 32)
+        SectionLabel(title: T("archive.folders"), detail: T("archive.complete", complete, Folder.allCases.count))
+            .padding(.top, 26)
+        VStack(spacing: 0) {
+            ForEach(Array(Folder.allCases.enumerated()), id: \.element) { i, folder in
+                NavigationLink(value: folder) { FolderRow(folder: folder, divider: i > 0) }
+                    .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(folderLayout == "list" ? T("archive.layout.tiles") : T("archive.layout.list"))
-            .padding(.trailing, 8)
         }
-        .padding(.top, 26)
-        if folderLayout == "list" {
-            VStack(spacing: 0) {
-                ForEach(Array(Folder.allCases.enumerated()), id: \.element) { i, folder in
-                    NavigationLink(value: folder) { FolderRow(folder: folder, divider: i > 0) }
-                        .buttonStyle(.plain)
-                }
-            }
-            .surfaceBox()
-            .padding(.horizontal, 20).padding(.top, 12)
-        } else {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(Folder.allCases) { folder in
-                        NavigationLink(value: folder) { FolderTile(folder: folder) }
-                            .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 20)
-            }
-            .padding(.top, 12)
-        }
+        .surfaceBox()
+        .padding(.horizontal, 20).padding(.top, 12)
 
         let recent = store.docs.sorted { $0.created > $1.created }.prefix(3)
         if !recent.isEmpty {
@@ -129,13 +146,15 @@ struct ArchiveView: View {
                     Button { nav.openDoc = doc } label: { RecentRow(doc: doc) }.buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 20).padding(.top, 6)
+            .padding(.horizontal, 16).padding(.vertical, 4)
+            .surfaceBox()
+            .padding(.horizontal, 20).padding(.top, 12)
         }
     }
 }
 
-/// Hauptkarte der Akte: „Nächste Frist · noch 3 Tage“, das Datum groß und leicht, Titel und Art der Frist,
-/// die Textstelle in der Klammer und rechts die erste Seite des Papiers.
+/// Hauptkarte der Akte: „Nächste Frist · noch 3 Tage“, das Datum groß, Titel und Art der Frist und darunter der
+/// echte Ausschnitt des Papiers mit der Fundstelle in der Klammer.
 struct NextDeadlineCard: View {
     let doc: Doc
     let pdfURL: URL
@@ -143,107 +162,67 @@ struct NextDeadlineCard: View {
     var body: some View {
         let d = doc.deadline
         let days = d.map { daysUntil($0.date) } ?? 0
-        HStack(alignment: .top, spacing: 14) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(T("archive.heroNext", daysLeftText(days)))
-                    .font(Typo.text(14, .semibold, .subheadline))
-                    .foregroundStyle(days <= 7 ? Palette.warn : Palette.tab)
-                Text(d?.date.dayMonthShort ?? "")
-                    .font(Typo.hero(62))
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.4)
-                Text(doc.title + " · " + (d?.kind.label ?? ""))
-                    .font(Typo.text(16, .semibold))
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let q = d?.quote {
-                    QuoteBracket(text: q, fill: Palette.card)
-                        .padding(.top, 2)
-                } else {
-                    Text(T("certainty.manual")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
-                }
-            }
-            Spacer(minLength: 0)
-            PageThumb(url: pdfURL, width: 74, height: 98)
-                .padding(.top, 4)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("archive.heroNext", daysLeftText(days)))
+                .font(Typo.text(14, .semibold, .subheadline))
+                .foregroundStyle(days <= 7 ? Palette.warn : Palette.quiet)
+            Text(d?.date.dayMonthShort ?? "")
+                .font(Typo.hero(56))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1).minimumScaleFactor(0.4)
+            Text(doc.title + " · " + (d?.kind.label ?? ""))
+                .font(Typo.text(16, .semibold))
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if let d { DeadlineProof(deadline: d, pdfURL: pdfURL).padding(.top, 8) }
         }
-        .padding(.vertical, 18).padding(.leading, 20).padding(.trailing, 16)
+        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .heroCard()
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Mappe als Kachel: zwei echte Seitenvorschauen (die neuesten Papiere), Name, Anzahl und die erste Lücke.
-struct FolderTile: View {
-    let folder: Folder
-    @Environment(DocStore.self) private var store
-
-    var body: some View {
-        let docs = store.docs(in: folder).sorted { $0.created > $1.created }
-        let gaps = store.completeness(of: folder).missing
-        let first = docs.first
-        let second = docs.dropFirst().first
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Spacer(minLength: 0)
-                ZStack {
-                    PageThumb(url: second.map { store.pdfURL(for: $0) }, width: 44, height: 58, marked: false)
-                        .rotationEffect(.degrees(4))
-                        .offset(x: 8, y: -2)
-                        .opacity(docs.count > 1 || docs.isEmpty ? 1 : 0)
-                    PageThumb(url: first.map { store.pdfURL(for: $0) }, width: 44, height: 58, marked: !docs.isEmpty)
-                        .rotationEffect(.degrees(-3))
-                }
-                .frame(width: 64, height: 66)
-            }
-            Spacer(minLength: 6)
-            Text(folder.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.8)
-            if let gap = gaps.first {
-                Text(T("folder.missing", gap.title)).font(Typo.text(13, .medium, .footnote)).foregroundStyle(Palette.warn)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-            } else {
-                Text(docs.isEmpty ? T("folder.empty") : T("me.papers", docs.count))
-                    .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                    .lineLimit(1)
-            }
-        }
-        .padding(14)
-        .frame(width: 150, height: 150, alignment: .topLeading)
         .surfaceBox()
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(folder.title + ", " + T("me.papers", docs.count))
     }
 }
 
-/// Mappe als Zeile im Aktenplan: Nummer, Name, Anzahl oder erste Lücke, Vollständig-Haken.
+/// Beleg einer Frist: Ausschnitt aus dem Papier, sonst ehrlich „von Ihnen eingetragen“.
+struct DeadlineProof: View {
+    let deadline: Deadline
+    let pdfURL: URL
+
+    var body: some View {
+        if let q = deadline.quote {
+            QuoteSnippet(url: pdfURL, quote: q, page: deadline.page ?? 1)
+        } else {
+            Text(T("certainty.manual")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
+        }
+    }
+}
+
+/// Mappe als Zeile: Kopf des neuesten Papiers, Name, Anzahl und was noch fehlt. Nichts wird abgeschnitten.
 struct FolderRow: View {
     let folder: Folder
     let divider: Bool
     @Environment(DocStore.self) private var store
 
     var body: some View {
-        let docs = store.docs(in: folder).sorted { $0.created > $1.created }
+        let docs = store.docs(in: folder)
         let completeness = store.completeness(of: folder)
-        HStack(spacing: 12) {
-            PageThumb(url: docs.first.map { store.pdfURL(for: $0) }, width: 30, height: 40, marked: !docs.isEmpty)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(folder.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
-                if let gap = completeness.missing.first {
-                    Text(T("folder.missing", gap.title)).font(Typo.text(13, .medium, .footnote)).foregroundStyle(Palette.warn)
-                        .lineLimit(1)
-                } else {
-                    Text(docs.isEmpty ? T("folder.empty") : T("me.papers", docs.count))
-                        .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub).lineLimit(1)
+        HStack(spacing: 14) {
+            PageThumb(url: docs.first.map { store.pdfURL(for: $0) })
+            VStack(alignment: .leading, spacing: 3) {
+                Text(folder.title).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                Text(docs.isEmpty ? T("folder.empty") : T("me.papers", docs.count))
+                    .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                if !completeness.missing.isEmpty {
+                    Text(T("folder.gaps", completeness.missing.count))
+                        .font(Typo.text(13, .medium, .footnote)).foregroundStyle(Palette.missing)
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             if completeness.isComplete && !docs.isEmpty {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.tab)
-                    .accessibilityLabel(T("archive.layout.complete"))
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.ok)
+                    .accessibilityLabel(T("folder.complete"))
             }
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
         }
@@ -263,11 +242,12 @@ struct RecentRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            PageThumb(url: store.pdfURL(for: doc), width: 36, height: 48, marked: false)
+            PageThumb(url: store.pdfURL(for: doc))
             VStack(alignment: .leading, spacing: 2) {
-                Text(doc.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(doc.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(doc.folder.title + " · " + doc.created.dayMonth)
-                    .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub).lineLimit(1)
+                    .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
             }
             Spacer(minLength: 6)
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.sub)
@@ -294,7 +274,7 @@ struct SearchResults: View {
             ForEach(hits) { doc in
                 Button { nav.openDoc = doc } label: {
                     HStack(alignment: .top, spacing: 12) {
-                        PageThumb(url: store.pdfURL(for: doc), width: 36, height: 48, marked: false)
+                        PageThumb(url: store.pdfURL(for: doc))
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(alignment: .firstTextBaseline) {
                                 Text(doc.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink).lineLimit(1)

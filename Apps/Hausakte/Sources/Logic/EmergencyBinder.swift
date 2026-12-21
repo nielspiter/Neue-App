@@ -147,7 +147,7 @@ enum EmergencyBinder {
         let margin: CGFloat = 56
         let ink = UIColor(red: 0.106, green: 0.118, blue: 0.141, alpha: 1)
         let sub = UIColor(red: 0.322, green: 0.349, blue: 0.4, alpha: 1)
-        let mark = UIColor(red: 0.604, green: 0.231, blue: 0.851, alpha: 1) // Amethyst #9A3BD9
+        let mark = UIColor(red: 0.478, green: 0.169, blue: 0.769, alpha: 1) // Violett #7A2BC4
         return renderer.pdfData { ctx in
             var remaining = plan.entries[...]
             for pageIndex in 0..<plan.tocPages {

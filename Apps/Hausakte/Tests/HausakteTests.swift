@@ -13,6 +13,25 @@ private func day(_ y: Int, _ m: Int, _ d: Int) -> Date {
     cal.date(from: DateComponents(year: y, month: m, day: d))!
 }
 
+private func nineOClock(_ y: Int, _ m: Int, _ d: Int) -> Date {
+    cal.date(bySettingHour: 9, minute: 0, second: 0, of: day(y, m, d))!
+}
+
+/// Bild einer Seite mit gedruckten Zeilen, ohne Textebene (wie ein Scan).
+private func scanImage(_ lines: [String]) -> UIImage {
+    let size = CGSize(width: 1240, height: 1754)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+        UIColor.white.setFill()
+        ctx.fill(CGRect(origin: .zero, size: size))
+        for (i, line) in lines.enumerated() {
+            (line as NSString).draw(at: CGPoint(x: 120, y: 160 + CGFloat(i) * 110),
+                                    withAttributes: [.font: UIFont.systemFont(ofSize: 52, weight: .semibold), .foregroundColor: UIColor.black])
+        }
+    }
+}
+
 /// Freigabetest „Fristen nie geraten“: nur mit Schlüsselwort und Datum, immer mit Textstelle.
 final class DeadlineFinderTests: XCTestCase {
     let now = day(2026, 12, 14)
@@ -80,6 +99,61 @@ final class DeadlineFinderTests: XCTestCase {
         XCTAssertNil(DeadlineFinder.find(pages: ["Gültig bis"], now: now))
         XCTAssertNil(DeadlineFinder.find(pages: [""], now: now))
         XCTAssertNil(DeadlineFinder.find(pages: ["Gültig bis 31.02.2029"], now: now), "kein 31. Februar")
+    }
+
+    /// Hausakte-P1: genau die vier Sätze aus dem Prüfbericht.
+    func testReportedWrongDeadlines() {
+        let weeks = DeadlineFinder.find(pages: ["Kündigungsfrist 6 Wochen zum 31.12.2027"], now: now)
+        XCTAssertEqual(weeks?.kind, .cancelBy)
+        XCTAssertEqual(weeks?.date, day(2027, 11, 19))
+        XCTAssertEqual(weeks?.certainty, .sure)
+
+        let years = DeadlineFinder.find(pages: ["Garantie 2 Jahre ab 14.12.2026"], now: now)
+        XCTAssertEqual(years?.kind, .warrantyEnd)
+        XCTAssertEqual(years?.date, day(2028, 12, 14))
+
+        XCTAssertNil(DeadlineFinder.find(pages: ["Vertragsbeginn 01.01.2024, Kündigungsfrist 3 Monate"], now: now))
+        XCTAssertNil(DeadlineFinder.find(pages: ["Zahlbar spätestens 15.01.2027"], now: now))
+    }
+
+    func testSpansInOtherUnitsAndLanguages() {
+        func date(_ s: String) -> Date? { DeadlineFinder.find(pages: [s], now: now)?.date }
+        XCTAssertEqual(date("Kündigungsfrist 30 Tage zum 31.12.2027"), day(2027, 12, 1))
+        XCTAssertEqual(date("Notice period: 3 months before end of contract 31 December 2027"), day(2027, 9, 30))
+        XCTAssertEqual(date("Préavis de 2 mois avant le 31.12.2027"), day(2027, 10, 31))
+        XCTAssertEqual(date("Opzegtermijn 4 weken voor 31-12-2027"), day(2027, 12, 3))
+        XCTAssertEqual(date("Garanzia 2 anni dal 01.03.2026"), day(2028, 3, 1))
+        XCTAssertEqual(date("Gwarancja 24 miesiące od 01.03.2026"), day(2028, 3, 1))
+        XCTAssertEqual(date("Garantie 2 Jahre bis 01.03.2028"), day(2028, 3, 1), "„bis“ gilt direkt, nichts wird addiert")
+        XCTAssertEqual(date("Kaufdatum 18.03.2026, Garantie 24 Monate"), day(2028, 3, 18))
+    }
+
+    /// Unklares und Vergangenes ergibt keine Frist.
+    func testUnclearOrPastGivesNothing() {
+        for text in ["Kündigungsfrist 3 Monate, Vertragsbeginn 01.01.2028", "Kündigungsfrist 3 Monate zum Quartalsende\nBeginn 01.01.2028",
+                     "Kündigungsfrist zum 31.12.2027 beträgt 6 Wochen", "Vertrag vom 01.02.2027 kann gekündigt werden",
+                     "Gültig bis 03.03.2019", "Garantie ab 01.03.2027", "Hauptuntersuchung vom 03.02.2027", "TÜV 02/25"] {
+            XCTAssertNil(DeadlineFinder.find(pages: [text], now: now), text)
+        }
+    }
+
+    func testRangeRenewalAndWrappedSentence() {
+        XCTAssertEqual(DeadlineFinder.find(pages: ["Gültigkeit 01.01.2027 – 01.01.2030"], now: now)?.date, day(2030, 1, 1))
+        XCTAssertEqual(DeadlineFinder.find(pages: ["Kündbar bis 30.06.2027, sonst Verlängerung um ein Jahr"], now: now)?.date, day(2027, 6, 30))
+        let end = DeadlineFinder.find(pages: ["Laufzeit bis 31.12.2027. Kündigungsfrist 3 Monate"], now: now)
+        XCTAssertEqual(end?.kind, .contractEnd)
+        XCTAssertEqual(end?.date, day(2027, 12, 31))
+        let wrapped = DeadlineFinder.find(pages: ["wenn er nicht spätestens drei Monate\nvor Ablauf (31.12.2027) gekündigt wird"], now: now)
+        XCTAssertEqual(wrapped?.date, day(2027, 9, 30))
+        XCTAssertEqual(wrapped?.quote, "wenn er nicht spätestens drei Monate vor Ablauf (31.12.2027) gekündigt wird")
+        XCTAssertEqual(wrapped?.certainty, .likely)
+    }
+
+    /// Datum vor dem Schlüsselwort ist nie „sicher“, ebenso 03/04 in englischen Papieren.
+    func testNeverSureWhenOrderOrFormatIsUnclear() {
+        XCTAssertEqual(DeadlineFinder.find(pages: ["31.12.2027 Vertragsende"], now: now)?.certainty, .likely)
+        XCTAssertEqual(DeadlineFinder.find(pages: ["Expiry date 03/04/2028"], now: now)?.certainty, .likely)
+        XCTAssertEqual(DeadlineFinder.find(pages: ["Expiry date 23/04/2028"], now: now)?.certainty, .sure)
     }
 
     func testDeadlineKeepsQuoteAndReminderDate() {
@@ -251,7 +325,8 @@ final class StoreTests: XCTestCase {
         XCTAssertTrue(ReminderPlanner.plans(docs: [doc], now: now, calendar: cal).isEmpty)
         let past = Doc(title: "Alt", kind: .passport, folder: .ids, pageCount: 1, pageTexts: [""],
                        deadline: Deadline(kind: .expires, date: day(2026, 12, 20), certainty: .sure))
-        XCTAssertTrue(ReminderPlanner.plans(docs: [past], now: now, calendar: cal).isEmpty, "Erinnerung läge vor heute")
+        // Vorlauf (90 Tage) schon vorbei: am nächsten Tag um 9 Uhr nachholen statt gar nicht erinnern.
+        XCTAssertEqual(ReminderPlanner.plans(docs: [past], now: now, calendar: cal).map(\.date), [nineOClock(2026, 12, 15)])
     }
 
     func testDraftFromText() {
@@ -260,5 +335,308 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(draft.kind, .passport)
         XCTAssertEqual(draft.folder, .ids)
         XCTAssertEqual(draft.deadline?.date, day(2027, 11, 14))
+    }
+}
+
+/// Attrappe der Mitteilungen: Erlaubnis erst nach der Frage, merkt sich Geplantes.
+private final class FakeCenter: ReminderCenter, @unchecked Sendable {
+    var allowed = false
+    var answer = true
+    var pending: [String: Date] = [:]
+    func isAuthorized() async -> Bool { allowed }
+    func requestPermission() async -> Bool { allowed = answer; return answer }
+    func pendingIDs() async -> [String] { Array(pending.keys) }
+    func remove(_ ids: [String]) { ids.forEach { pending[$0] = nil } }
+    func schedule(id: String, at date: Date, title: String, body: String) async { pending[id] = date }
+}
+
+@MainActor
+final class ReminderFlowTests: XCTestCase {
+    private var root: URL!
+    private var defaults: UserDefaults!
+    private var suite = ""
+
+    override func setUp() async throws {
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("akte-test-" + UUID().uuidString)
+        suite = "akte-test-" + UUID().uuidString
+        defaults = UserDefaults(suiteName: suite)
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: root)
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    private func storeWithDeadline(inDays days: Int) throws -> DocStore {
+        let store = DocStore(root: root)
+        let date = Calendar.current.date(byAdding: .day, value: days, to: Calendar.current.startOfDay(for: .now))!
+        try store.add(Doc(title: "Pass", kind: .passport, folder: .ids, pageCount: 1, pageTexts: [""],
+                          deadline: Deadline(kind: .expires, date: date, certainty: .sure)), pdf: PDFMaker.pdf(from: [scanImage(["Pass"])]))
+        return store
+    }
+
+    /// Hausakte-P2: frische App, ein Papier mit Frist, „Ja“ → sofort eine geplante Mitteilung.
+    func testPermissionPlansAtOnce() async throws {
+        let store = try storeWithDeadline(inDays: 400)
+        let center = FakeCenter()
+        await ReminderPlanner.refresh(docs: store.docs, center: center, defaults: defaults)
+        XCTAssertTrue(center.pending.isEmpty, "ohne Erlaubnis nichts")
+        await ReminderPlanner.askAndPlan(store: store, center: center, defaults: defaults)
+        XCTAssertEqual(center.pending.count, 1)
+        store.delete(try XCTUnwrap(store.docs.first))
+        await ReminderPlanner.refresh(docs: store.docs, center: center, defaults: defaults)
+        XCTAssertTrue(center.pending.isEmpty, "gelöschtes Papier erinnert nicht mehr")
+    }
+
+    func testRefusedPermissionPlansNothing() async throws {
+        let store = try storeWithDeadline(inDays: 400)
+        let center = FakeCenter()
+        center.answer = false
+        await ReminderPlanner.askAndPlan(store: store, center: center, defaults: defaults)
+        XCTAssertTrue(center.pending.isEmpty)
+    }
+
+    /// Hausakte-P2: Frist in 60 Tagen bei 90 Tagen Vorlauf → am nächsten Tag um 9 Uhr, und das nur einmal.
+    func testMissedLeadIsCaughtUpOnce() async throws {
+        let now = day(2026, 12, 14).addingTimeInterval(15 * 3600)
+        let deadline = Deadline(kind: .expires, date: day(2027, 2, 12), certainty: .sure)
+        let doc = Doc(title: "Pass", kind: .passport, folder: .ids, pageCount: 1, pageTexts: [""], deadline: deadline)
+        let plans = ReminderPlanner.plans(docs: [doc], now: now, calendar: cal)
+        XCTAssertEqual(plans.map(\.date), [nineOClock(2026, 12, 15)])
+        let ledger = [ReminderPlanner.key(doc.id, deadline): nineOClock(2026, 12, 15)]
+        XCTAssertEqual(ReminderPlanner.plans(docs: [doc], now: now, calendar: cal, ledger: ledger).count, 1, "bleibt am selben Tag")
+        XCTAssertTrue(ReminderPlanner.plans(docs: [doc], now: day(2026, 12, 20), calendar: cal, ledger: ledger).isEmpty, "nicht jeden Tag neu")
+        // Frist heute und 9 Uhr vorbei: zu spät, ehrlich nichts.
+        let today = Deadline(kind: .expires, date: day(2026, 12, 14), certainty: .sure)
+        XCTAssertNil(ReminderPlanner.date(for: today, docID: doc.id, now: now, calendar: cal))
+    }
+}
+
+@MainActor
+final class LockTests: XCTestCase {
+    /// Hausakte-P3: Papier (Blatt) offen, Sperre an, Face ID abgebrochen → das Sperrfenster liegt über allem.
+    func testLockCoversOpenSheet() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let main = try XCTUnwrap(scene.windows.first { $0.rootViewController != nil })
+        let sheet = UIViewController()
+        sheet.view.backgroundColor = .red
+        var top = try XCTUnwrap(main.rootViewController)
+        while let next = top.presentedViewController { top = next }
+        top.present(sheet, animated: false)
+
+        let lock = LockGuard()
+        var asked = 0
+        lock.authenticate = { asked += 1; return false }
+        lock.lock()
+        lock.unlock()
+        try await Task.sleep(for: .milliseconds(400))
+        XCTAssertEqual(asked, 1)
+        XCTAssertTrue(lock.isLocked, "abgebrochen bleibt gesperrt")
+        let cover = try XCTUnwrap(lock.window)
+        XCTAssertFalse(cover.isHidden)
+        XCTAssertEqual(cover.bounds.size, main.bounds.size)
+        for other in scene.windows where other !== cover && !other.isHidden {
+            XCTAssertGreaterThan(cover.windowLevel.rawValue, other.windowLevel.rawValue)
+        }
+
+        lock.authenticate = { true }
+        lock.unlock()
+        try await Task.sleep(for: .milliseconds(400))
+        XCTAssertFalse(lock.isLocked)
+        XCTAssertNil(lock.window)
+        sheet.dismiss(animated: false)
+    }
+}
+
+@MainActor
+final class SafetyTests: XCTestCase {
+    private var root: URL!
+
+    override func setUp() async throws {
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("akte-test-" + UUID().uuidString)
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: root)
+    }
+
+    /// Hausakte-P4: kaputtes Verzeichnis wird nie überschrieben; Kopie bleibt; Neuaufbau aus den PDFs auf Wunsch.
+    func testBrokenIndexIsNeverOverwritten() async throws {
+        let first = DocStore(root: root)
+        let pdf = PDFMaker.pdf(from: [scanImage(["REISEPASS", "Gültig bis 03.03.2039"])])
+        let saved = try first.add(Doc(title: "Pass", kind: .passport, folder: .ids, pageCount: 1, pageTexts: ["REISEPASS"]), pdf: pdf)
+        let broken = Data("{ kaputt".utf8)
+        try broken.write(to: first.indexURL)
+
+        let store = DocStore(root: root)
+        XCTAssertTrue(store.isUnreadable)
+        XCTAssertThrowsError(try store.add(Doc(title: "Neu", kind: .other, folder: .home, pageCount: 1, pageTexts: [""]), pdf: pdf))
+        store.setHousehold("Berger")
+        XCTAssertTrue(store.saveFailed)
+        XCTAssertTrue(store.docs.isEmpty, "nicht Gespeichertes steht nicht im Verzeichnis")
+        XCTAssertEqual(try Data(contentsOf: store.indexURL), broken)
+        XCTAssertEqual(try Data(contentsOf: store.backupURL), broken)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: store.pdfURL(for: saved).path))
+
+        try store.rebuild()
+        XCTAssertFalse(store.isUnreadable)
+        XCTAssertEqual(store.docs.map(\.id), [saved.id])
+        await store.recognizePending()
+        XCTAssertEqual(store.docs.first?.kind, .passport)
+        XCTAssertEqual(try Data(contentsOf: store.backupURL), broken, "alte Fassung bleibt als Kopie")
+        XCTAssertEqual(DocStore(root: root).docs.count, 1)
+    }
+
+    /// Schlägt das Schreiben fehl, steht das Papier nicht im Verzeichnis und es bleibt keine PDF übrig.
+    func testFailedSaveLeavesNothingBehind() throws {
+        let store = DocStore(root: root)
+        try FileManager.default.createDirectory(at: store.indexURL, withIntermediateDirectories: true) // index.json ist ein Ordner
+        XCTAssertThrowsError(try store.add(Doc(title: "Neu", kind: .other, folder: .home, pageCount: 1, pageTexts: [""]), pdf: Data("x".utf8)))
+        XCTAssertTrue(store.docs.isEmpty)
+        XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: root.path).filter { $0.hasSuffix(".pdf") }.isEmpty)
+    }
+
+    /// Hausakte-P5: vor dem Ende der Erkennung abgelegt, App beendet → beim nächsten Start Text, Art und Mappe.
+    func testPendingTextIsReadLater() async throws {
+        let first = DocStore(root: root)
+        let pdf = PDFMaker.pdf(from: [scanImage(["REISEPASS", "Berger Tobias"])])
+        try first.add(Doc(title: "Sonstiges", kind: .other, folder: .home, pageCount: 1, pageTexts: [],
+                          openFields: Doc.OpenField.allCases), pdf: pdf)
+        let store = DocStore(root: root)
+        XCTAssertEqual(store.docs.first?.needsText, true)
+        await store.recognizePending()
+        let doc = try XCTUnwrap(store.docs.first)
+        XCTAssertTrue(doc.fullText.uppercased().contains("REISEPASS"), doc.fullText)
+        XCTAssertEqual(doc.kind, .passport)
+        XCTAssertEqual(doc.folder, .ids)
+        XCTAssertFalse(doc.needsText)
+    }
+
+    /// Selbst gesetzte Felder überschreibt die Erkennung nicht.
+    func testLateTextKeepsOwnChoices() throws {
+        let store = DocStore(root: root)
+        let saved = try store.add(Doc(title: "Mein Titel", kind: .other, folder: .work, pageCount: 1, pageTexts: [],
+                                      openFields: [.kind]), pdf: PDFMaker.pdf(from: [scanImage(["x"])]))
+        store.applyText(["REISEPASS\nGültig bis 03.03.2039"], to: saved.id)
+        let doc = try XCTUnwrap(store.docs.first)
+        XCTAssertEqual(doc.title, "Mein Titel")
+        XCTAssertEqual(doc.folder, .work)
+        XCTAssertEqual(doc.kind, .passport)
+        XCTAssertNil(doc.deadline, "der Nutzer hatte die Frist selbst entfernt")
+    }
+
+    /// Hausakte-P6: ein PDF aus „Dateien“ wird ein Papier mit Text; das Original bleibt unverändert.
+    func testImportedPDFBecomesDocument() async throws {
+        let data = DemoPaper.pdf(.passport, ["REISEPASS / PASSPORT", "Berger, Tobias", "Date of expiry 03.03.2039"])
+        let file = root.appendingPathComponent("import.pdf")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        try data.write(to: file)
+        let source = try PageSource.read(file)
+        try FileManager.default.removeItem(at: root)
+        XCTAssertEqual(source.pageCount, 1)
+        XCTAssertEqual(source.previews().count, 1)
+        XCTAssertEqual(source.pdfData(), data)
+        let texts = await source.texts()
+        let draft = FilingDraft.make(pageTexts: texts, pdf: source.pdfData(), pageCount: source.pageCount, now: day(2026, 12, 14))
+        XCTAssertEqual(draft.kind, .passport)
+        XCTAssertEqual(draft.deadline?.date, day(2039, 3, 3))
+        let store = DocStore(root: root)
+        let saved = try store.add(Doc(title: draft.title, kind: draft.kind, folder: draft.folder, pageCount: 1,
+                                      pageTexts: draft.pageTexts, deadline: draft.deadline), pdf: draft.pdf)
+        XCTAssertEqual(store.search("reisepass").map(\.id), [saved.id])
+        XCTAssertThrowsError(try PageSource.read(Data("kein Bild".utf8)))
+    }
+
+    func testInboxKeepsPDFAndImages() throws {
+        let data = DemoPaper.pdf(.lease, ["Wohnraummietvertrag"])
+        ScanInbox.save(.pdf(data), in: root)
+        guard case .pdf(let back)? = ScanInbox.load(from: root) else { return XCTFail("PDF fehlt") }
+        XCTAssertEqual(back, data)
+        ScanInbox.save(.images([scanImage(["a"]), scanImage(["b"])]), in: root)
+        XCTAssertEqual(ScanInbox.load(from: root)?.pageCount, 2)
+        ScanInbox.clear(in: root)
+        XCTAssertNil(ScanInbox.load(from: root))
+    }
+
+    /// Hausakte-P8: Die ZIP enthält jede PDF im Ordner ihrer Mappe und das Verzeichnis.
+    func testExportContainsEveryPDF() throws {
+        let store = DocStore(root: root)
+        store.addPerson("Jana")
+        let jana = store.people.first?.id
+        let pdf = PDFMaker.pdf(from: [scanImage(["Papier"])])
+        try store.add(Doc(title: "Reisepass", kind: .passport, folder: .ids, personID: jana, pageCount: 1, pageTexts: [""]), pdf: pdf)
+        try store.add(Doc(title: "Reisepass", kind: .passport, folder: .ids, personID: jana, pageCount: 1, pageTexts: [""]), pdf: pdf)
+        try store.add(Doc(title: "Bon 1/2: \"TV\"", kind: .receipt, folder: .warranty, pageCount: 1, pageTexts: [""]), pdf: pdf)
+        let entries = ArchiveExport.entries(for: store.docs) { id in store.person(id)?.name }
+        XCTAssertEqual(entries.count, 3)
+        XCTAssertEqual(Set(entries.map(\.path)).count, 3, "gleiche Titel überschreiben sich nicht")
+        XCTAssertTrue(entries[0].path.hasSuffix("/Reisepass Jana.pdf"), entries[0].path)
+        XCTAssertTrue(entries[1].path.hasSuffix("/Reisepass Jana (2).pdf"), entries[1].path)
+        XCTAssertEqual(entries[2].path.filter { $0 == "/" }.count, 1, "Schrägstrich im Titel macht keinen Ordner")
+
+        let zip = try ArchiveExport.build(docs: store.docs, people: store.people) { store.pdfURL(for: $0) }
+        let bytes = try Data(contentsOf: zip)
+        XCTAssertEqual(Array(bytes.prefix(2)), Array("PK".utf8))
+        // Einträge im ZIP-Verzeichnis zählen (Kennung PK 01 02) und Namen suchen.
+        XCTAssertEqual(count(Data("Reisepass Jana.pdf".utf8), in: centralDirectory(bytes)), 1)
+        XCTAssertEqual(count(Data("Reisepass Jana (2).pdf".utf8), in: centralDirectory(bytes)), 1)
+        XCTAssertEqual(count(Data(".pdf".utf8), in: centralDirectory(bytes)), 3)
+        XCTAssertEqual(count(Data(".csv".utf8), in: centralDirectory(bytes)), 1)
+        XCTAssertGreaterThan(bytes.count, pdf.count, "Inhalt ist wirklich drin")
+        ArchiveExport.clear()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: zip.path))
+        XCTAssertThrowsError(try ArchiveExport.build(docs: [], people: []) { store.pdfURL(for: $0) })
+        // Fehlt eine PDF, scheitert der Export laut statt unvollständig zu sein.
+        let lost = try XCTUnwrap(store.docs.first)
+        try FileManager.default.removeItem(at: store.pdfURL(for: lost))
+        XCTAssertThrowsError(try ArchiveExport.build(docs: store.docs, people: store.people) { store.pdfURL(for: $0) })
+    }
+
+    private func centralDirectory(_ data: Data) -> Data {
+        guard let start = data.range(of: Data([0x50, 0x4B, 0x01, 0x02])) else { return Data() }
+        return Data(data[start.lowerBound...])
+    }
+
+    private func count(_ needle: Data, in data: Data) -> Int {
+        var n = 0
+        var from = data.startIndex
+        while let r = data.range(of: needle, in: from..<data.endIndex) { n += 1; from = r.upperBound }
+        return n
+    }
+}
+
+/// Design D1 und D2: Fundstelle im echten Papier, unterscheidbare Vorschau.
+@MainActor
+final class ProofTests: XCTestCase {
+    private func write(_ data: Data) throws -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".pdf")
+        try data.write(to: url)
+        return url
+    }
+
+    func testSnippetFromTextLayer() async throws {
+        let url = try write(DemoPaper.pdf(.registration, ["Zulassungsbescheinigung Teil I", "VW Golf", "Nächste HU 02/27"]))
+        let found = await QuoteLocator.snippet(url: url, quote: "Nächste HU 02/27", page: 1, size: CGSize(width: 317, height: 96))
+        let snippet = try XCTUnwrap(found)
+        XCTAssertGreaterThan(snippet.box.width, 0.2, "groß genug zum Lesen")
+        XCTAssertTrue(CGRect(x: 0, y: 0, width: 1, height: 1).contains(snippet.box))
+        XCTAssertEqual(snippet.image.size.width / snippet.image.size.height, 317.0 / 96.0, accuracy: 0.05)
+    }
+
+    func testSnippetFromScan() async throws {
+        let url = try write(PDFMaker.pdf(from: [scanImage(["Fahrzeugschein", "Gültig bis 03.03.2029", "Berger"])]))
+        let found = await QuoteLocator.snippet(url: url, quote: "Gültig bis 03.03.2029", page: 1, size: CGSize(width: 317, height: 96))
+        XCTAssertNotNil(found)
+        let wrong = await QuoteLocator.snippet(url: url, quote: "Kündigungsfrist 3 Monate", page: 1, size: CGSize(width: 317, height: 96))
+        XCTAssertNil(wrong, "lieber kein Ausschnitt als ein falscher")
+    }
+
+    func testHeadShotsKeepIDsLandscape() async throws {
+        let card = await PageThumbs.head(for: try write(DemoPaper.pdf(.idCard, ["BUNDESREPUBLIK", "PERSONALAUSWEIS", "Berger", "Gültig"])))
+        XCTAssertEqual(card?.isLandscape, true)
+        let policy = await PageThumbs.head(for: try write(DemoPaper.pdf(.insurance, ["Nordstern", "Police", "Berger"])))
+        XCTAssertEqual(policy?.isLandscape, false)
+        let size = try XCTUnwrap(policy?.image.size)
+        XCTAssertEqual(size.width / size.height, 0.8, accuracy: 0.03)
     }
 }

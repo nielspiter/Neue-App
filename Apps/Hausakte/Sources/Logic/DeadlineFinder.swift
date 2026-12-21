@@ -1,8 +1,9 @@
 import Foundation
 
-/// Fristen-Erkennung auf dem Gerät (SOLL.md P6, Freigabetest „Fristen nie geraten“): Eine Frist entsteht nur, wenn in
-/// derselben oder der nächsten Zeile ein Schlüsselwort („gültig bis“, „Kündigungsfrist“ …, 8 Sprachen) und ein Datum
-/// stehen. Jede Frist trägt die Zeile als Textstelle. Findet sich nichts, gibt es keine Frist („bitte eintragen“).
+/// Fristen-Erkennung auf dem Gerät (SOLL.md P6, Freigabetest „Fristen nie geraten“): Eine Frist entsteht nur, wenn ein
+/// Schlüsselwort („gültig bis“, „Kündigungsfrist“ …, 8 Sprachen) und ein Datum zusammengehören. Zeitspannen (Tage,
+/// Wochen, Monate, Jahre) werden nur gerechnet, wenn der Bezug klar ist („6 Wochen zum …“, „2 Jahre ab …“). Vergangenes
+/// und Unklares ergibt keine Frist („bitte eintragen“). Jede Frist trägt die Zeile als Textstelle.
 enum DeadlineFinder {
     struct Hit: Equatable {
         var kind: Deadline.Kind
@@ -18,8 +19,9 @@ enum DeadlineFinder {
     }
 
     /// Schlüsselwörter je Art der Frist, klein und ohne Akzente (wie `TextFold`). Reihenfolge = Vorrang in einer Zeile.
+    /// „Spätestens“ allein steht nicht darin: „Zahlbar spätestens 15.01.“ ist keine Kündigungsfrist.
     static let keywords: [(Deadline.Kind, [String])] = [
-        (.cancelBy, ["kundigungsfrist", "kundbar bis", "kundbar zum", "kundigung bis", "kundigung zum", "spatestens",
+        (.cancelBy, ["kundigungsfrist", "kundbar bis", "kundbar zum", "kundigung bis", "kundigung zum",
                      "gekundigt", "notice period", "cancel by", "cancellation", "terminate", "preavis", "resiliation",
                      "resilier", "plazo de preaviso", "preaviso", "rescindir", "disdetta", "preavviso", "recesso",
                      "rescisao", "aviso previo", "denuncia", "opzegtermijn", "opzeggen", "opzegging", "okres wypowiedzenia",
@@ -43,6 +45,14 @@ enum DeadlineFinder {
                         "garanzia", "garantia ate", "garantie tot", "gwarancja do", "gwarancja"])
     ]
 
+    /// Kündigungs-Wörter, die eine Zeitspanne meinen („Kündigungsfrist“, „notice period“): ein einzelnes Datum mit „zum“
+    /// ist dann ohne die Spanne wertlos.
+    private static let noticeWords: Set<String> = ["kundigungsfrist", "notice period", "preavis", "plazo de preaviso",
+                                                   "preaviso", "preavviso", "aviso previo", "opzegtermijn",
+                                                   "okres wypowiedzenia"]
+    /// Wörter, die auch den Beginn meinen können („Vertrag läuft ab 01.01.“) oder die Prüfung selbst.
+    private static let weakWords: Set<String> = ["lauft ab"]
+
     private static let kindPatterns: [(Deadline.Kind, NSRegularExpression)] = keywords.compactMap { entry in
         let alternation = entry.1.sorted { $0.count > $1.count }.map { NSRegularExpression.escapedPattern(for: $0) }
             .joined(separator: "|")
@@ -63,93 +73,312 @@ enum DeadlineFinder {
         }
     }
 
-    /// Alle Fristen, je Zeile höchstens eine.
+    /// Alle Fristen, je Zeile höchstens eine (die erste Art in der Reihenfolge, die ein klares Datum hat).
     static func findAll(pages: [String], now: Date = .now, calendar: Calendar = DateScan.calendar) -> [Hit] {
         var hits: [Hit] = []
         for (p, page) in pages.enumerated() {
             let lines = page.components(separatedBy: .newlines)
-            for (i, raw) in lines.enumerated() {
-                let line = TextFold.fold(raw)
-                guard let keyword = firstKeyword(in: line) else { continue }
-                let kind = keyword.0, keyEnd = keyword.1
-                let next = i + 1 < lines.count ? TextFold.fold(lines[i + 1]) : ""
-                guard let found = pickDate(line: line, after: keyEnd, next: next, kind: kind, now: now, calendar: calendar)
-                else { continue }
-                var date = found.date
-                let certainty: Certainty = found.sameLine && found.hasYear ? .sure : .likely
-                // „… drei Monate vor Ablauf (31.12.)“ → Kündigung bis 30.09.; „Garantie 24 Monate ab 18.03.2025“ → bis 18.03.2027.
-                if let months = monthOffset(in: line) {
-                    if kind == .cancelBy {
-                        date = calendar.date(byAdding: .month, value: -months, to: date) ?? date
-                        // Ohne Jahr im Papier: Ist die Kündigungsfrist dieses Jahr schon vorbei, gilt die nächste.
-                        if !found.hasYear, date < calendar.startOfDay(for: now) {
-                            let end = calendar.date(byAdding: .year, value: 1, to: found.date) ?? found.date
-                            date = calendar.date(byAdding: .month, value: -months, to: end) ?? date
-                        }
-                    } else if kind == .warrantyEnd {
-                        date = calendar.date(byAdding: .month, value: months, to: date) ?? date
+            let folded = lines.map(TextFold.fold)
+            for i in lines.indices {
+                let context = Context(prev: i > 0 ? folded[i - 1] : "", line: folded[i],
+                                      next: i + 1 < lines.count ? folded[i + 1] : "", now: now, calendar: calendar)
+                for (kind, regex) in kindPatterns {
+                    guard let r = context.evaluate(kind, regex) else { continue }
+                    var quote = lines[i].trimmingCharacters(in: .whitespaces)
+                    var first = i
+                    if r.usesPrev {
+                        quote = lines[i - 1].trimmingCharacters(in: .whitespaces) + " " + quote
+                        first = i - 1
                     }
-                } else if kind == .warrantyEnd && found.isPast(now: now, calendar: calendar) {
-                    // Ein vergangenes Kaufdatum ist kein Garantie-Ende: lieber nichts als geraten.
-                    continue
+                    if r.usesNext { quote += " " + lines[i + 1].trimmingCharacters(in: .whitespaces) }
+                    hits.append(Hit(kind: kind, date: r.date, quote: quote, page: p + 1, line: first + 1,
+                                    certainty: r.sure ? .sure : .likely))
+                    break
                 }
-                var quote = raw.trimmingCharacters(in: .whitespaces)
-                if !found.sameLine, i + 1 < lines.count {
-                    quote += " " + lines[i + 1].trimmingCharacters(in: .whitespaces)
-                }
-                hits.append(Hit(kind: kind, date: date, quote: quote, page: p + 1, line: i + 1, certainty: certainty))
             }
         }
         return hits
     }
 
-    /// Erstes Schlüsselwort der Zeile nach Vorrang der Art; liefert die Stelle hinter dem Wort.
-    static func firstKeyword(in folded: String) -> (Deadline.Kind, Int)? {
+    /// Steht in der Zeile irgendein Schlüsselwort?
+    static func hasKeyword(_ folded: String) -> Bool {
+        let range = NSRange(location: 0, length: (folded as NSString).length)
+        return kindPatterns.contains { $0.1.firstMatch(in: folded, range: range) != nil }
+    }
+
+    // MARK: Bezugswörter
+
+    /// Was das Wort vor einem Datum über das Datum sagt.
+    enum Cue { case start, until, end }
+
+    private static let startWords = [
+        "\\p{L}*beginn", "ab", "vom", "seit", "kauf", "kaufdatum", "gekauft", "rechnungsdatum", "ausgestellt",
+        "ausstellungsdatum", "geboren", "geburtsdatum", "gedruckt",
+        "start", "starts", "starting", "from", "since", "begin", "begins", "beginning", "commences", "commencing", "purchase",
+        "purchased", "bought", "issued", "issue", "born", "birth",
+        "debut", "partir", "depuis", "achat", "achete", "delivre", "delivree", "delivrance", "naissance",
+        "desde", "inicio", "compra", "comprado", "expedicion", "nacimiento",
+        "dal", "inizio", "partire", "acquisto", "acquistato", "rilasciato", "rilascio", "nascita",
+        "emissao", "emitido", "nascimento",
+        "vanaf", "sinds", "aanvang", "ingangsdatum", "begindatum", "aankoop", "aankoopdatum", "afgegeven", "afgifte", "geboorte",
+        "od", "poczatek", "zakup", "zakupu", "wydano", "wydania", "urodzenia"]
+    private static let untilWords = [
+        "bis", "spatestens", "until", "by", "no later than", "latest", "jusqu", "au plus tard", "hasta", "entro", "fino", "ate",
+        "uiterlijk", "tot", "najpozniej"]
+    private static let endWords = [
+        "vor", "zum", "ablauf", "ende", "vertragsende", "laufzeitende", "before", "prior", "end", "expiry", "avant", "echeance", "fin",
+        "terme", "antes", "vencimiento", "prima", "scadenza", "fine", "termine", "fim", "termo", "voor", "tegen", "einde",
+        "przed", "koniec", "koncem", "uplywem"]
+    /// Kurze, mehrdeutige Wörter zählen nur direkt vor dem Datum („umowa do 31.12.“, „fim do contrato“ nicht).
+    private static let directUntil = ["do", "au", "al", "to"]
+
+    private static func words(_ list: [String]) -> NSRegularExpression? {
+        try? NSRegularExpression(pattern: "(?<![\\p{L}\\p{N}])(?:" + list.joined(separator: "|") + ")(?![\\p{L}\\p{N}])")
+    }
+
+    private static let cuePatterns: [(Cue, NSRegularExpression?)] = [
+        (.start, words(startWords)), (.until, words(untilWords)), (.end, words(endWords)),
+        (.until, try? NSRegularExpression(pattern: "(?<![\\p{L}\\p{N}])(?:" + directUntil.joined(separator: "|") + ")[\\s(:]*$"))
+    ]
+    private static let prevContinues = try? NSRegularExpression(
+        pattern: "^[\\s,]*(?:vor|zum|before|prior|avant|antes|prima|voor|przed)(?![\\p{L}])")
+
+    /// Das letzte Bezugswort im Text (es steht dem Datum am nächsten).
+    static func lastCue(in text: String) -> Cue? {
+        let range = NSRange(location: 0, length: (text as NSString).length)
+        var best: (cue: Cue, end: Int)?
+        for (cue, regex) in cuePatterns {
+            guard let m = regex?.matches(in: text, range: range).last else { continue }
+            let end = m.range.location + m.range.length
+            if end > (best?.end ?? -1) { best = (cue, end) }
+        }
+        return best?.cue
+    }
+
+    private static func hasLetters(_ s: String) -> Bool { s.rangeOfCharacter(from: .letters) != nil }
+
+    // MARK: Zeitspannen
+
+    /// Eine Zeitspanne im Text („6 Wochen“, „drei Monate“, „2 Jahre“).
+    struct Span: Equatable {
+        var value: Int
+        var unit: Calendar.Component
+        var location: Int
+        var end: Int
+        /// „verlängert sich um ein Jahr“: Verlängerung, keine Kündigungsfrist.
+        var isRenewal: Bool
+
+        func apply(to date: Date, sign: Int, _ calendar: Calendar) -> Date? {
+            unit == .weekOfYear ? calendar.date(byAdding: .day, value: sign * 7 * value, to: date)
+                : calendar.date(byAdding: unit, value: sign * value, to: date)
+        }
+    }
+
+    private static let numberWords: [String: Int] = [
+        "ein": 1, "eine": 1, "einen": 1, "einem": 1, "einer": 1, "eines": 1, "one": 1, "un": 1, "une": 1, "una": 1, "uno": 1, "um": 1,
+        "uma": 1, "een": 1, "jeden": 1,
+        "zwei": 2, "two": 2, "deux": 2, "dos": 2, "due": 2, "dois": 2, "duas": 2, "twee": 2, "dwa": 2, "dwie": 2,
+        "drei": 3, "three": 3, "trois": 3, "tres": 3, "tre": 3, "drie": 3, "trzy": 3,
+        "vier": 4, "four": 4, "quatre": 4, "cuatro": 4, "quattro": 4, "quatro": 4, "cztery": 4,
+        "funf": 5, "five": 5, "cinq": 5, "cinco": 5, "cinque": 5, "vijf": 5, "piec": 5,
+        "sechs": 6, "six": 6, "seis": 6, "sei": 6, "zes": 6, "szesc": 6,
+        "zwolf": 12, "twelve": 12, "douze": 12, "doce": 12, "dodici": 12, "doze": 12, "twaalf": 12, "dwanascie": 12,
+        "vierzehn": 14, "fourteen": 14, "dreissig": 30, "thirty": 30, "trente": 30, "treinta": 30, "trenta": 30, "trinta": 30,
+        "dertig": 30, "trzydziesci": 30
+    ]
+
+    private static let units: [(Calendar.Component, [String])] = [
+        (.day, ["tag", "tage", "tagen", "day", "days", "jour", "jours", "dia", "dias", "giorno", "giorni", "dag", "dagen", "dzien", "dni"]),
+        (.weekOfYear, ["woche", "wochen", "week", "weeks", "weken", "semaine", "semaines", "semana", "semanas", "settimana",
+                       "settimane", "tydzien", "tygodnie", "tygodni"]),
+        (.month, ["monat", "monate", "monaten", "month", "months", "mois", "mes", "meses", "mese", "mesi", "maand", "maanden",
+                  "miesiac", "miesiace", "miesiecy", "miesiaca"]),
+        (.year, ["jahr", "jahre", "jahren", "year", "years", "an", "ans", "annee", "annees", "ano", "anos", "anno", "anni", "jaar",
+                 "jaren", "rok", "roku", "lat", "lata"])
+    ]
+
+    private static let spanPattern: NSRegularExpression? = {
+        let unit = units.flatMap { $0.1 }.sorted { $0.count > $1.count }.joined(separator: "|")
+        return try? NSRegularExpression(
+            pattern: "(?<![\\p{L}\\p{N}.,/])(\\d{1,3}|\\p{L}+)[\\s-]+(?:\\(\\p{L}+\\)\\s+)?(" + unit + ")(?![\\p{L}])")
+    }()
+    private static let renewalBefore = try? NSRegularExpression(
+        pattern: "(?<![\\p{L}])(?:um|jeweils|weitere|weiteres|another|further|by|for|pour|por|per|met|telkens|o|na|kolejny)\\s+$")
+
+    static func spans(in folded: String) -> [Span] {
+        guard let spanPattern else { return [] }
         let ns = folded as NSString
-        for (kind, regex) in kindPatterns {
-            if let m = regex.firstMatch(in: folded, range: NSRange(location: 0, length: ns.length)) {
-                return (kind, m.range.location + m.range.length)
+        return spanPattern.matches(in: folded, range: NSRange(location: 0, length: ns.length)).compactMap { m in
+            let token = ns.substring(with: m.range(at: 1)), word = ns.substring(with: m.range(at: 2))
+            guard let n = Int(token) ?? numberWords[token], (1...366).contains(n),
+                  let unit = units.first(where: { $0.1.contains(word) })?.0 else { return nil }
+            let before = ns.substring(to: m.range.location)
+            let renewal = renewalBefore?.firstMatch(in: before, range: NSRange(location: 0, length: (before as NSString).length)) != nil
+            return Span(value: n, unit: unit, location: m.range.location, end: m.range.location + m.range.length, isRenewal: renewal)
+        }
+    }
+
+    // MARK: Auswertung einer Zeile
+
+    struct Result: Equatable {
+        var date: Date
+        var sure: Bool
+        var usesPrev = false
+        var usesNext = false
+    }
+
+    /// Eine Zeile mit Nachbarzeilen; Stellen zählen im zusammengesetzten Text „vorige ⏎ Zeile ⏎ nächste“.
+    struct Context {
+        let now: Date
+        let calendar: Calendar
+        private let full: NSString
+        private let lineRange: NSRange
+        private let line: String
+        private let next: String
+
+        init(prev: String, line: String, next: String, now: Date, calendar: Calendar) {
+            self.now = now
+            self.calendar = calendar
+            self.line = line
+            self.next = next
+            full = (prev + "\n" + line + "\n" + next) as NSString
+            lineRange = NSRange(location: (prev as NSString).length + 1, length: (line as NSString).length)
+        }
+
+        private var today: Date { calendar.startOfDay(for: now) }
+        private var lineEnd: Int { lineRange.location + lineRange.length }
+
+        private func text(_ from: Int, _ to: Int) -> String {
+            from < to ? full.substring(with: NSRange(location: from, length: to - from)) : ""
+        }
+
+        /// Ein Datum, das zum Schlüsselwort gehören könnte, mit dem Text davor.
+        private struct Candidate {
+            var found: DateScan.Found
+            var gapStart: Int
+            var keyBefore: Bool
+            /// Nächstgelegenes Schlüsselwort derselben Art.
+            var key: String
+        }
+
+        func evaluate(_ kind: Deadline.Kind, _ regex: NSRegularExpression) -> Result? {
+            let keys = regex.matches(in: line, range: NSRange(location: 0, length: lineRange.length))
+                .map { NSRange(location: $0.range.location + lineRange.location, length: $0.range.length) }
+            guard let firstKey = keys.first else { return nil }
+            for candidate in candidates(kind, keys: keys, firstKey: firstKey) {
+                if let result = accept(kind, candidate) { return result }
             }
+            return nil
         }
-        return nil
-    }
 
-    private static func pickDate(line: String, after keyEnd: Int, next: String, kind: Deadline.Kind, now: Date,
-                                 calendar: Calendar) -> DateScan.Found? {
-        let allowShort = kind == .inspection || kind == .expires
-        let inLine = DateScan.scan(line, allowMonthYearShort: allowShort, now: now, calendar: calendar)
-        if let after = inLine.first(where: { $0.location >= keyEnd }) { return after }
-        if let nextFirst = DateScan.scan(next, allowMonthYearShort: allowShort, now: now, calendar: calendar).first {
-            var f = nextFirst
-            f.sameLine = false
-            return f
-        }
-        if var before = inLine.last {
-            before.sameLine = true
-            return before
-        }
-        return nil
-    }
+        private func candidates(_ kind: Deadline.Kind, keys: [NSRange], firstKey: NSRange) -> [Candidate] {
+            let short = kind == .inspection || kind == .expires
+            func scan(_ s: String, offset: Int, sameLine: Bool) -> [DateScan.Found] {
+                DateScan.scan(s, allowMonthYearShort: short, now: now, calendar: calendar).map {
+                    var f = $0
+                    f.location += offset
+                    f.sameLine = sameLine
+                    return f
+                }
+            }
+            let inLine = scan(line, offset: lineRange.location, sameLine: true)
+            // Die nächste Zeile zählt nur, wenn sie nicht selbst eine Frist beschreibt.
+            let below = DeadlineFinder.hasKeyword(next) ? [] : scan(next, offset: lineEnd + 1, sameLine: false)
 
-    /// Zahl der Monate in Sätzen wie „3 Monate“, „drei Monate“, „24 months“, „trois mois“.
-    static func monthOffset(in folded: String) -> Int? {
-        let numberWords: [String: Int] = [
-            "ein": 1, "einen": 1, "einem": 1, "one": 1, "un": 1, "une": 1, "uno": 1, "um": 1, "een": 1, "jeden": 1,
-            "zwei": 2, "two": 2, "deux": 2, "dos": 2, "due": 2, "dois": 2, "twee": 2, "dwa": 2,
-            "drei": 3, "three": 3, "trois": 3, "tres": 3, "tre": 3, "drie": 3, "trzy": 3,
-            "sechs": 6, "six": 6, "seis": 6, "sei": 6, "zes": 6, "szesc": 6,
-            "zwolf": 12, "twelve": 12, "douze": 12, "doce": 12, "dodici": 12, "doze": 12, "twaalf": 12, "dwanascie": 12
-        ]
-        let unit = "(?:monat|monate|monaten|month|months|mois|mes|meses|mese|mesi|maand|maanden|miesiac|miesiace|miesiecy)"
-        let pattern = "(?<![\\p{L}\\p{N}])(\\d{1,2}|[a-z]+)\\s+" + unit + "(?![\\p{L}])"
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
-        let ns = folded as NSString
-        for m in regex.matches(in: folded, range: NSRange(location: 0, length: ns.length)) {
-            let token = ns.substring(with: m.range(at: 1))
-            if let n = Int(token), (1...60).contains(n) { return n }
-            if let n = numberWords[token] { return n }
+            func make(_ list: [DateScan.Found], from start: Int, keyBefore: Bool) -> [Candidate] {
+                var out: [Candidate] = []
+                for (i, f) in list.enumerated() {
+                    // Zeitraum „01.01.2027 – 01.01.2030“: Es zählt das Ende.
+                    if i + 1 < list.count {
+                        let between = text(f.end, list[i + 1].location)
+                        if between.trimmingCharacters(in: .whitespaces).allSatisfy({ "-–—".contains($0) })
+                            || DeadlineFinder.lastCue(in: between) == .until { continue }
+                    }
+                    let nearest = keys.last { $0.location + $0.length <= f.location } ?? firstKey
+                    var gap = start
+                    if keyBefore { gap = nearest.location + nearest.length }
+                    if i > 0 { gap = max(gap, list[i - 1].end) }
+                    out.append(Candidate(found: f, gapStart: gap, keyBefore: keyBefore, key: full.substring(with: nearest)))
+                }
+                return out
+            }
+            let after = inLine.filter { $0.location >= firstKey.location + firstKey.length }
+            let before = inLine.filter { $0.location < firstKey.location }
+            return make(after, from: firstKey.location, keyBefore: true)
+                + make(below, from: firstKey.location, keyBefore: true)
+                + Array(make(before, from: lineRange.location, keyBefore: false).reversed())
         }
-        return nil
+
+        private func accept(_ kind: Deadline.Kind, _ c: Candidate) -> Result? {
+            let gap = text(c.gapStart, c.found.location)
+            let cue = DeadlineFinder.lastCue(in: gap)
+            let letters = DeadlineFinder.hasLetters(gap)
+            let clean = c.keyBefore && c.found.sameLine && c.found.hasYear && !c.found.isAmbiguous
+            var result: Result?
+            switch kind {
+            case .cancelBy: result = cancel(c, cue: cue, letters: letters, clean: clean)
+            case .warrantyEnd: result = warranty(c, cue: cue, letters: letters, clean: clean)
+            default:
+                if cue == .start { return nil }
+                if !c.found.sameLine && letters && cue == nil { return nil }
+                if kind == .inspection && c.found.date <= today { return nil }
+                result = Result(date: c.found.date, sure: clean && (!letters || cue != nil) && !DeadlineFinder.weakWords.contains(c.key))
+            }
+            // Vergangenes ist keine Frist mehr, an die man erinnern könnte.
+            guard var r = result, r.date >= today else { return nil }
+            r.usesNext = !c.found.sameLine
+            return r
+        }
+
+        /// Kündigung: nur mit klarem Bezug („3 Monate vor Ablauf …“, „6 Wochen zum …“, „kündbar bis …“).
+        private func cancel(_ c: Candidate, cue: Cue?, letters: Bool, clean: Bool) -> Result? {
+            let spans = DeadlineFinder.spans(in: full as String).filter { !$0.isRenewal }
+            let bound = spans.last { span in
+                guard span.end <= c.found.location else { return false }
+                let between = text(span.end, c.found.location)
+                guard DeadlineFinder.lastCue(in: between) == .end else { return false }
+                if span.location >= lineRange.location { return true }
+                // Spanne in der Zeile darüber: nur, wenn der Satz direkt weitergeht („drei Monate ⏎ vor Ablauf …“).
+                let range = NSRange(location: 0, length: (between as NSString).length)
+                return DeadlineFinder.prevContinues?.firstMatch(in: between, range: range) != nil
+            }
+            if let bound {
+                guard var date = bound.apply(to: c.found.date, sign: -1, calendar) else { return nil }
+                // Ohne Jahr im Papier: Ist die Kündigungsfrist dieses Jahr schon vorbei, gilt die nächste.
+                if !c.found.hasYear, date < today,
+                   let end = calendar.date(byAdding: .year, value: 1, to: c.found.date),
+                   let later = bound.apply(to: end, sign: -1, calendar) { date = later }
+                let usesPrev = bound.location < lineRange.location
+                return Result(date: date, sure: clean && !usesPrev, usesPrev: usesPrev)
+            }
+            // Eine Spanne ohne klaren Bezug zum Datum: nicht raten.
+            if spans.contains(where: { $0.location >= lineRange.location && $0.location < lineEnd }) { return nil }
+            if DeadlineFinder.noticeWords.contains(c.key) {
+                guard c.keyBefore, cue == .until || !letters else { return nil }
+                return Result(date: c.found.date, sure: clean)
+            }
+            let keyCue = DeadlineFinder.lastCue(in: c.key)
+            if cue == .until { return Result(date: c.found.date, sure: clean) }
+            if c.keyBefore, !letters, keyCue == .until { return Result(date: c.found.date, sure: clean) }
+            if c.keyBefore, !letters, keyCue == .end { return Result(date: c.found.date, sure: false) }
+            return nil
+        }
+
+        /// Garantie: „2 Jahre ab …“ wird gerechnet, „bis …“ gilt direkt, ein reines Kaufdatum ergibt keine Frist.
+        private func warranty(_ c: Candidate, cue: Cue?, letters: Bool, clean: Bool) -> Result? {
+            let inLine = DeadlineFinder.spans(in: full as String)
+                .filter { $0.location >= lineRange.location && $0.location < lineEnd }
+            let keyCue = DeadlineFinder.lastCue(in: c.key)
+            let ends = cue == .until || (cue == nil && (keyCue == .until || ["garantie endet", "warranty expires", "gwarancja do"].contains(c.key)))
+            if let span = inLine.first {
+                if ends { return Result(date: c.found.date, sure: clean) }
+                guard cue == .start || c.found.date <= today,
+                      let date = span.apply(to: c.found.date, sign: 1, calendar) else { return nil }
+                return Result(date: date, sure: clean && cue == .start)
+            }
+            if cue == .start || (!c.found.sameLine && letters && cue == nil) { return nil }
+            return Result(date: c.found.date, sure: clean && ends)
+        }
     }
 }
 
@@ -165,8 +394,13 @@ enum DateScan {
         var date: Date
         /// Stelle in der Zeile (UTF-16).
         var location: Int
+        var length: Int
         var hasYear: Bool
         var sameLine: Bool = true
+        /// „03/04/2028“ in einem englischen Papier: Tag und Monat lassen sich nicht unterscheiden.
+        var isAmbiguous = false
+
+        var end: Int { location + length }
 
         func isPast(now: Date, calendar: Calendar) -> Bool { date < calendar.startOfDay(for: now) }
     }
@@ -205,21 +439,25 @@ enum DateScan {
     private static let shortMY = regex("(?<![\\d./])(\\d{1,2})/(\\d{2})(?![\\d/])")
     private static let dayMonth = regex("(?<![\\d./])(\\d{1,2})\\.(\\d{1,2})\\.(?![\\d])")
 
+    private static let englishHint = regex(
+        "(?<![\\p{L}])(?:expiry|expires|expiration|valid|until|thru|warranty|notice|cancel|before|contract|inspection|by|end)(?![\\p{L}])")
+
     /// Alle Daten der Zeile, nach Stelle sortiert. Überlappende Treffer zählen einmal (genaueres Muster gewinnt).
     static func scan(_ folded: String, allowMonthYearShort: Bool = false, now: Date = .now,
                      calendar: Calendar = DateScan.calendar) -> [Found] {
         let ns = folded as NSString
         let full = NSRange(location: 0, length: ns.length)
+        let isEnglish = englishHint?.firstMatch(in: folded, range: full) != nil
         var taken: [NSRange] = []
         var out: [Found] = []
 
         func free(_ r: NSRange) -> Bool { !taken.contains { NSIntersectionRange($0, r).length > 0 } }
         func int(_ m: NSTextCheckingResult, _ i: Int) -> Int? { Int(ns.substring(with: m.range(at: i))) }
         func str(_ m: NSTextCheckingResult, _ i: Int) -> String { ns.substring(with: m.range(at: i)) }
-        func add(_ m: NSTextCheckingResult, _ date: Date?, hasYear: Bool = true) {
+        func add(_ m: NSTextCheckingResult, _ date: Date?, hasYear: Bool = true, ambiguous: Bool = false) {
             guard let date, free(m.range) else { return }
             taken.append(m.range)
-            out.append(Found(date: date, location: m.range.location, hasYear: hasYear))
+            out.append(Found(date: date, location: m.range.location, length: m.range.length, hasYear: hasYear, isAmbiguous: ambiguous))
         }
         func each(_ r: NSRegularExpression?, _ body: (NSTextCheckingResult) -> Void) {
             r?.matches(in: folded, range: full).forEach(body)
@@ -230,7 +468,8 @@ enum DateScan {
             guard var d = int(m, 1), var mo = int(m, 2), var y = int(m, 3) else { return }
             if y < 100 { y += 2000 }
             if mo > 12 && d <= 12 { swap(&d, &mo) }  // amerikanische Schreibweise 12/31/2027
-            add(m, make(d, mo, y, calendar))
+            let unclear = d <= 12 && mo <= 12 && d != mo && str(m, 0).contains("/") && isEnglish
+            add(m, make(d, mo, y, calendar), ambiguous: unclear)
         }
         each(writtenDMY) { m in add(m, make(int(m, 1), months[str(m, 2)], int(m, 3), calendar)) }
         each(writtenMDY) { m in add(m, make(int(m, 2), months[str(m, 1)], int(m, 3), calendar)) }

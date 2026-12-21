@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fristen“ im Stil „Klammer“: oben die eine Hauptkarte mit der nächsten Frist (Tage, Datum groß, Textstelle in der
-/// Klammer, Knöpfe), darunter ein Filter nach Fristart und alle weiteren Fristen mit Datum, Art, Erinnerung und
+/// „Fristen“ im Stil „Klammer“: oben die eine Hauptkarte mit der nächsten Frist (Tage, Datum groß, Ausschnitt aus dem
+/// Papier mit der Fundstelle in der Klammer, Knöpfe), darunter ein Filter nach Fristart und alle weiteren Fristen mit Datum, Art, Erinnerung und
 /// Textstelle; nicht Erkanntes ehrlich darunter (SOLL.md P6, Freigabetest „Fristen nie geraten“).
 struct DeadlinesView: View {
     @Environment(DocStore.self) private var store
@@ -11,6 +11,8 @@ struct DeadlinesView: View {
     @State private var kindFilter: Deadline.Kind?
     @State private var editing: Doc?
     @State private var showDone = false
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         let upcoming = store.upcoming()
@@ -25,13 +27,13 @@ struct DeadlinesView: View {
                 if promise != .sure && reminders > 0 {
                     Button {
                         Task {
-                            _ = await Reminders.requestPermission()
+                            if promise == .none, let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                            await ReminderPlanner.askAndPlan(store: store)
                             promise = await Reminders.promise()
-                            await ReminderPlanner.refresh(docs: store.docs)
                         }
                     } label: {
                         Text(promise == .none ? T("deadlines.notifDenied") : T("deadlines.allowNotif"))
-                            .font(Typo.text(15, .semibold)).foregroundStyle(Palette.tab)
+                            .font(Typo.text(15, .semibold)).foregroundStyle(Palette.quiet)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(14).surfaceBox(16)
@@ -51,16 +53,13 @@ struct DeadlinesView: View {
                 }
 
                 if kinds.count > 1 {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 6) {
-                            filterChip(T("deadlines.all"), on: active == nil) { kindFilter = nil }
-                            ForEach(kinds, id: \.self) { k in
-                                filterChip(capitalized(k.label), on: active == k) { kindFilter = k }
-                            }
+                    FlowRow(spacing: 8) {
+                        filterChip(T("deadlines.all"), on: active == nil) { kindFilter = nil }
+                        ForEach(kinds, id: \.self) { k in
+                            filterChip(capitalized(k.label), on: active == k) { kindFilter = k }
                         }
-                        .padding(.horizontal, 20)
                     }
-                    .padding(.top, 20)
+                    .padding(.horizontal, 20).padding(.top, 20)
                 }
 
                 if !shown.isEmpty {
@@ -71,7 +70,7 @@ struct DeadlinesView: View {
                                     .font(Typo.text(12.5, .regular, .caption)).foregroundStyle(Palette.sub)
                                     .padding(.vertical, 6)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.leading, 62)
+                                    .padding(.leading, 78)
                             }
                             Button { nav.openDoc = doc } label: { entry(doc, last: i == shown.count - 1) }
                                 .buttonStyle(.plain)
@@ -86,7 +85,8 @@ struct DeadlinesView: View {
                                 .accessibilityAction(named: T("deadline.markDone")) { markDone(doc) }
                         }
                     }
-                    .padding(.horizontal, 20).padding(.top, 10)
+                    .surfaceBox()
+                    .padding(.horizontal, 20).padding(.top, 12)
                 }
 
                 let missing = store.missingDeadlines
@@ -98,7 +98,7 @@ struct DeadlinesView: View {
                                 HStack(spacing: 10) {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(doc.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
-                                            .lineLimit(1)
+                                            .fixedSize(horizontal: false, vertical: true)
                                         Text(T("deadline.enter")).font(Typo.text(14, .semibold, .subheadline))
                                             .foregroundStyle(Palette.warn)
                                     }
@@ -138,16 +138,16 @@ struct DeadlinesView: View {
                         VStack(spacing: 0) {
                             ForEach(Array(done.enumerated()), id: \.element.id) { i, doc in
                                 HStack(spacing: 10) {
-                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.tab)
+                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.ok)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(doc.title).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
-                                            .strikethrough(true, color: Palette.sub).lineLimit(1)
+                                            .strikethrough(true, color: Palette.sub)
                                         Text(capitalized(doc.deadline?.kind.label ?? "") + " · " + (doc.deadline?.date.numeric ?? ""))
                                             .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                                     }
                                     Spacer()
                                     Button(T("deadline.undoDone")) { store.setDone(doc, false) }
-                                        .font(Typo.text(14, .semibold)).foregroundStyle(Palette.tab)
+                                        .font(Typo.text(14, .semibold)).foregroundStyle(Palette.quiet)
                                         .buttonStyle(.plain)
                                 }
                                 .padding(.horizontal, 16).padding(.vertical, 12)
@@ -164,13 +164,13 @@ struct DeadlinesView: View {
             .padding(.bottom, 24)
         }
         .background(Palette.paper.ignoresSafeArea())
-        .task { promise = await Reminders.promise() }
+        .task(id: scenePhase) { promise = await Reminders.promise() }
         .sheet(item: $editing) { doc in
             DeadlineEditor(deadline: doc.deadline, suggestedKind: doc.kind.usualDeadline) { new in
                 var d = doc
                 d.deadline = new
                 store.update(d)
-                if new?.remind == true { Task { _ = await Reminders.requestPermission() } }
+                if new?.remind == true { Task { await ReminderPlanner.askAndPlan(store: store); promise = await Reminders.promise() } }
             }
         }
     }
@@ -183,46 +183,47 @@ struct DeadlinesView: View {
         let person = store.person(doc.personID)?.name
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                TagChip(text: daysLeftText(days), color: urgent ? Palette.warn : Palette.tab, fill: Palette.card)
+                TagChip(text: daysLeftText(days), color: urgent ? Palette.warn : Palette.quiet)
                 Spacer()
                 Text(capitalized(d?.kind.label ?? "")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
             }
             Text(d?.date.dayMonthShort ?? "")
-                .font(Typo.hero(62))
+                .font(Typo.hero(56))
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1).minimumScaleFactor(0.4)
             Text(person.map { doc.title + " · " + $0 } ?? doc.title)
                 .font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let d {
-                Text(d.remind ? T("deadlines.reminds", d.reminderDate().numeric) : T("remind.off"))
+                Text(reminderText(d, docID: doc.id, "deadlines.reminds"))
                     .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                if let q = d.quote {
-                    QuoteBracket(text: q, fill: Palette.card)
-                } else {
-                    Text(T("certainty.manual")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
+                Button { nav.openDoc = doc } label: {
+                    DeadlineProof(deadline: d, pdfURL: store.pdfURL(for: doc)).contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityHint(T("doc.original"))
+                .padding(.top, 4)
             }
             HStack(spacing: 10) {
                 Button(T("doc.original")) { nav.openDoc = doc }
-                    .buttonStyle(.slab)
                 Button(T("doc.editDeadline")) { editing = doc }
-                    .buttonStyle(.slabOutline)
             }
+            .buttonStyle(.slabOutline)
             .lineLimit(1).minimumScaleFactor(0.7)
             .padding(.top, 6)
             if d != nil {
                 Button { markDone(doc) } label: {
                     Label(T("deadline.markDone"), systemImage: "checkmark.circle")
-                        .font(Typo.text(15, .semibold)).foregroundStyle(Palette.tab)
+                        .font(Typo.text(15, .semibold)).foregroundStyle(Palette.quiet)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .padding(.top, 4)
             }
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .heroCard()
+        .surfaceBox()
     }
 
     private func markDone(_ doc: Doc) {
@@ -235,7 +236,8 @@ struct DeadlinesView: View {
             Text(title).font(Typo.text(14, .medium, .subheadline))
                 .foregroundStyle(on ? Palette.onInk : Palette.ink)
                 .padding(.horizontal, 12).padding(.vertical, 6)
-                .background(on ? Palette.ink : Palette.surface, in: Capsule())
+                .background(on ? Palette.ink : Palette.card, in: Capsule())
+                .overlay { if !on { Capsule().stroke(Palette.hair, lineWidth: 1) } }
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -277,7 +279,7 @@ struct DeadlinesView: View {
                 if let d {
                     Text(capitalized(d.kind.label) + " · " + doc.folder.title)
                         .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                    Text(d.remind ? T("deadlines.reminds", d.reminderDate().numeric) : T("remind.off"))
+                    Text(reminderText(d, docID: doc.id, "deadlines.reminds"))
                         .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                     if let q = d.quote {
                         QuoteBracket(text: q).lineLimit(3).padding(.top, 4)
@@ -288,10 +290,10 @@ struct DeadlinesView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 14)
+        .padding(.horizontal, 16).padding(.vertical, 14)
         .contentShape(Rectangle())
         .overlay(alignment: .bottom) {
-            if !last { Rectangle().fill(Palette.hair).frame(height: 1) }
+            if !last { Rectangle().fill(Palette.hair).frame(height: 1).padding(.horizontal, 16) }
         }
         .accessibilityElement(children: .combine)
     }

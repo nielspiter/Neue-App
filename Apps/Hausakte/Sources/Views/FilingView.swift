@@ -25,17 +25,18 @@ struct FilingDraft {
 }
 
 /// „Ablegen“ im Stil „Klammer“: oben Titel und Seiten, darunter groß das gefundene Datum (z. B. „18.12.2026“,
-/// leicht) und der getönte Textauszug mit der gefundenen Stelle in der Klammer; dann die Angaben als Zeilen (Art,
+/// leicht) und der Textauszug mit der gefundenen Stelle in der Klammer; dann die Angaben als Zeilen (Art,
 /// Mappe, Person, Frist mit Sicherheit, Erinnerung als eigene Zeile). Ein Tipp auf „In „Wohnen“ ablegen“
 /// bestätigt alles (Tipp 4 von 4, SOLL.md P2).
 struct FilingView: View {
-    let pages: [UIImage]
+    let source: PageSource
     let onClose: () -> Void
 
     @Environment(DocStore.self) private var store
     @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var draft: FilingDraft?
+    @State private var previews: [UIImage] = []
     /// Texterkennung läuft noch; Ablegen geht trotzdem (die Erkennung läuft dann im Hintergrund weiter).
     @State private var recognizing = true
     /// Felder, die der Nutzer selbst geändert hat; die Erkennung überschreibt sie nicht.
@@ -56,7 +57,7 @@ struct FilingView: View {
             .background(Palette.paper.ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.discard"), action: onClose).foregroundStyle(Palette.tab)
+                    Button(T("common.discard"), action: onClose).foregroundStyle(Palette.ink)
                 }
             }
         }
@@ -75,8 +76,8 @@ struct FilingView: View {
     private var working: some View {
         VStack(spacing: 14) {
             Spacer()
-            ProgressView().tint(Palette.tab)
-            Text(T("filing.reading", pages.count)).font(Typo.text(16)).foregroundStyle(Palette.sub)
+            ProgressView().tint(Palette.quiet)
+            Text(T("filing.reading", source.pageCount)).font(Typo.text(16)).foregroundStyle(Palette.sub)
             Text(T("filing.onDevice")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
             Spacer()
         }
@@ -119,8 +120,8 @@ struct FilingView: View {
     private func header(_ d: FilingDraft) -> some View {
         HStack(alignment: .top, spacing: 14) {
             ZStack(alignment: .topLeading) {
-                ForEach(Array(pages.prefix(3).enumerated().reversed()), id: \.offset) { i, image in
-                    PageThumb(image: image, width: 52, height: 70, marked: false)
+                ForEach(Array(previews.enumerated().reversed()), id: \.offset) { i, image in
+                    PageThumb(image: image, width: 52, height: 70)
                         .offset(x: CGFloat(i) * 5, y: CGFloat(i) * 5)
                 }
             }
@@ -135,7 +136,7 @@ struct FilingView: View {
                 Text(T("filing.pages", d.pageCount)).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                 if recognizing {
                     HStack(spacing: 6) {
-                        ProgressView().controlSize(.small).tint(Palette.tab)
+                        ProgressView().controlSize(.small).tint(Palette.quiet)
                         Text(T("filing.recognizing")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -150,24 +151,21 @@ struct FilingView: View {
     /// Titel-Bausteine aus dem erkannten Text (Art, Aussteller, Datum) zum Antippen.
     @ViewBuilder private var titleChips: some View {
         if !titleParts.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    ForEach(titleParts, id: \.self) { part in
-                        let on = (draft?.title ?? "").contains(part)
-                        Button {
-                            toggleTitlePart(part)
-                        } label: {
-                            Text(on ? "✓ " + part : "+ " + part).font(Typo.text(14, .medium, .subheadline))
-                                .foregroundStyle(on ? Palette.onTab : Palette.ink)
-                                .padding(.horizontal, 12).padding(.vertical, 6)
-                                .background(on ? Palette.tab : Palette.surface, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
+            FlowRow(spacing: 8) {
+                ForEach(titleParts, id: \.self) { part in
+                    let on = (draft?.title ?? "").contains(part)
+                    Button {
+                        toggleTitlePart(part)
+                    } label: {
+                        Text(on ? "✓ " + part : "+ " + part).font(Typo.text(14, .medium, .subheadline))
+                            .foregroundStyle(on ? Palette.onInk : Palette.ink)
+                            .padding(.horizontal, 12).padding(.vertical, 6)
+                            .background(on ? Palette.ink : Palette.surface, in: Capsule())
                     }
+                    .buttonStyle(.plain)
                 }
-                .padding(.horizontal, 20)
             }
-            .padding(.top, 12)
+            .padding(.horizontal, 20).padding(.top, 12)
             .accessibilityLabel(T("filing.titleParts"))
         }
     }
@@ -182,25 +180,25 @@ struct FilingView: View {
         touched.insert("title")
     }
 
-    /// Die eine große Zahl: das gefundene Datum, darunter die Art der Frist in Amethyst (unsicher: in Fristrot).
+    /// Die eine große Zahl: das gefundene Datum, darunter die Art der Frist (unsicher: in Rot).
     @ViewBuilder private func hero(_ d: FilingDraft) -> some View {
         if let dl = d.deadline {
             let unsure = dl.certainty == .likely
             VStack(alignment: .leading, spacing: 0) {
                 Text(dl.date.numeric)
-                    .font(Typo.hero(60))
+                    .font(Typo.hero(56))
                     .foregroundStyle(unsure ? Palette.warn : Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.4)
                 Text(capitalized(dl.kind.label) + (unsure ? " · " + T("certainty.check") : ""))
                     .font(Typo.text(16, .semibold))
-                    .foregroundStyle(unsure ? Palette.warn : Palette.tab)
+                    .foregroundStyle(unsure ? Palette.warn : Palette.quiet)
             }
             .padding(.horizontal, 20).padding(.top, 18)
             .accessibilityElement(children: .combine)
         }
     }
 
-    /// Getönter Textauszug: Ort der Stelle, Zeilen davor, die gefundene Stelle in der Klammer, Zeile danach.
+    /// Textauszug: Ort der Stelle, Zeilen davor, die gefundene Stelle in der Klammer, Zeile danach.
     @ViewBuilder private func excerpt(_ d: FilingDraft) -> some View {
         if let dl = d.deadline, let quote = dl.quote {
             let ctx = context(d, dl)
@@ -209,14 +207,14 @@ struct FilingView: View {
                 ForEach(Array(ctx.before.enumerated()), id: \.offset) { _, line in
                     Text(line).font(Typo.text(15)).foregroundStyle(Palette.ink).lineLimit(2)
                 }
-                QuoteBracket(text: quote, quoted: false, emphasized: true, fill: Palette.card)
+                QuoteBracket(text: quote, quoted: false, emphasized: true, accent: true)
                 ForEach(Array(ctx.after.enumerated()), id: \.offset) { _, line in
                     Text(line).font(Typo.text(15)).foregroundStyle(Palette.ink).lineLimit(2)
                 }
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .heroCard()
+            .surfaceBox()
             .padding(.horizontal, 20).padding(.top, 14)
             .accessibilityElement(children: .combine)
         }
@@ -245,7 +243,7 @@ struct FilingView: View {
                 Menu {
                     ForEach(DocKind.allCases) { kind in
                         Button(kind.title) {
-                            touched.insert("kind")
+                            touched.formUnion(["kind", "folder"])
                             draft?.kind = kind
                             if let f = kind.folder { draft?.folder = f; draft?.folderCertainty = .manual }
                             if draft?.title.isEmpty ?? true || DocKind.allCases.map(\.title).contains(draft?.title ?? "") {
@@ -260,7 +258,7 @@ struct FilingView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(d.folder.title).font(Typo.text(17, .semibold))
                     if d.folderCertainty == .likely {
-                        TagChip(text: T("certainty.check"), color: Palette.warn, fill: Palette.card)
+                        TagChip(text: T("certainty.check"), color: Palette.warn)
                     }
                 }
             } change: {
@@ -286,15 +284,14 @@ struct FilingView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(dl.date.numeric).font(Typo.text(17, .semibold))
                             .foregroundStyle(dl.certainty == .likely ? Palette.warn : Palette.ink)
-                        TagChip(text: certaintyShort(dl.certainty), color: dl.certainty == .likely ? Palette.warn : Palette.sub,
-                                fill: Palette.card)
+                        TagChip(text: certaintyShort(dl.certainty), color: dl.certainty == .likely ? Palette.warn : Palette.sub)
                     }
                 } else if recognizing {
                     Text("…").foregroundStyle(Palette.sub)
                 } else {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(T("deadline.enter")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.warn)
-                        TagChip(text: T("deadlines.notFound"), fill: Palette.card)
+                        TagChip(text: T("deadlines.notFound"))
                     }
                 }
             } change: {
@@ -304,7 +301,7 @@ struct FilingView: View {
             // Erinnerung als eigene Zeile.
             if let dl = d.deadline {
                 row(T("filing.remind")) {
-                    Text(dl.remind ? T("remind.when", dl.reminderDate().numeric, leadText(dl.leadDays)) : T("remind.off"))
+                    Text(remindLine(dl))
                 } change: {
                     Menu {
                         ForEach([7, 14, 28, 60, 90], id: \.self) { days in
@@ -320,7 +317,7 @@ struct FilingView: View {
     }
 
     private var changeLabel: some View {
-        Text(T("common.change")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.tab)
+        Text(T("common.change")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.quiet)
     }
 
     private func capitalized(_ s: String) -> String {
@@ -366,6 +363,14 @@ struct FilingView: View {
         }
     }
 
+    /// Wann erinnert wird. Reicht der Vorlauf nicht mehr, steht hier der Tag, an dem es wirklich geschieht.
+    private func remindLine(_ d: Deadline) -> String {
+        guard d.remind else { return T("remind.off") }
+        guard let at = ReminderPlanner.date(for: d, docID: UUID()) else { return T("remind.tooLate") }
+        let onTime = Calendar.current.isDate(at, inSameDayAs: d.reminderDate())
+        return onTime ? T("remind.when", at.numeric, leadText(d.leadDays)) : at.numeric
+    }
+
     private func leadText(_ days: Int) -> String {
         days % 30 == 0 && days >= 60 ? T("lead.months", days / 30) : days % 7 == 0 ? T("lead.weeks", days / 7) : T("lead.days", days)
     }
@@ -374,10 +379,11 @@ struct FilingView: View {
     /// die der Nutzer nicht selbst geändert hat.
     private func process() async {
         guard draft == nil else { return }
-        let pdf = PDFMaker.pdf(from: pages)
-        draft = FilingDraft.make(pageTexts: [], pdf: pdf, pageCount: pages.count)
-        let texts = await TextRecognizer.recognize(pages: pages)
-        let fresh = FilingDraft.make(pageTexts: texts, pdf: pdf, pageCount: pages.count)
+        previews = source.previews()
+        let pdf = source.pdfData(), count = source.pageCount
+        draft = FilingDraft.make(pageTexts: [], pdf: pdf, pageCount: count)
+        let texts = await source.texts()
+        let fresh = FilingDraft.make(pageTexts: texts, pdf: pdf, pageCount: count)
         guard var d = draft else { return }
         d.pageTexts = texts
         if !touched.contains("kind") && !touched.contains("folder") {
@@ -397,8 +403,10 @@ struct FilingView: View {
 
     private func file() {
         guard let d = draft else { return }
+        // Was der Nutzer nicht selbst gesetzt hat, darf die Erkennung nach dem Ablegen noch füllen.
+        let open = Doc.OpenField.allCases.filter { !touched.contains($0.rawValue) }
         let doc = Doc(title: d.title.isEmpty ? d.kind.title : d.title, kind: d.kind, folder: d.folder, personID: d.personID,
-                      pageCount: d.pageCount, pageTexts: d.pageTexts, deadline: d.deadline)
+                      pageCount: d.pageCount, pageTexts: d.pageTexts, deadline: d.deadline, openFields: recognizing ? open : nil)
         let saved: Doc
         do {
             saved = try store.add(doc, pdf: d.pdf)
@@ -407,11 +415,11 @@ struct FilingView: View {
             return
         }
         // Erkennung noch nicht fertig: im Hintergrund zu Ende führen, das Papier ist schon abgelegt.
-        if recognizing { store.recognizeLater(saved.id, pages: pages) }
+        if recognizing { Task { [store] in await store.readText(of: saved.id) } }
         Haptics.success()
         core.notePositiveMoment()
         if doc.deadline?.remind == true {
-            Task { _ = await Reminders.requestPermission() }
+            Task { [store] in await ReminderPlanner.askAndPlan(store: store) }
         }
         onClose()
     }

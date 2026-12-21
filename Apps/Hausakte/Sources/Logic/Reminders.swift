@@ -3,26 +3,73 @@ import UserNotifications
 import LocalAuthentication
 import PhotoCore
 
+/// Zugriff auf die Mitteilungen des iPhones (in Tests durch eine Attrappe ersetzt).
+protocol ReminderCenter: Sendable {
+    func isAuthorized() async -> Bool
+    func requestPermission() async -> Bool
+    func pendingIDs() async -> [String]
+    func remove(_ ids: [String])
+    func schedule(id: String, at date: Date, title: String, body: String) async
+}
+
+struct SystemReminderCenter: ReminderCenter {
+    func isAuthorized() async -> Bool { await Reminders.isAuthorized() }
+    func requestPermission() async -> Bool { await Reminders.requestPermission() }
+    func pendingIDs() async -> [String] {
+        await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier)
+    }
+    func remove(_ ids: [String]) { Reminders.cancel(ids) }
+    func schedule(id: String, at date: Date, title: String, body: String) async {
+        await Reminders.scheduleOnce(id: id, at: date, title: title, body: body)
+    }
+}
+
 /// Lokale Erinnerungen an Fristen (SOLL.md P6). Alles bleibt auf dem iPhone, kein Server.
 enum ReminderPlanner {
     static let prefix = "akte."
     /// iOS hält höchstens 64 geplante Mitteilungen je App; die nächsten 60 reichen.
     static let limit = 60
+    /// Schon geplante Erinnerungen (Papier + Frist + Vorlauf → Zeitpunkt), damit eine nachgeholte nur einmal kommt.
+    static let ledgerKey = "akte.reminded"
 
     struct Plan: Equatable {
         let id: String
+        let key: String
         let date: Date
         let title: String
         let body: String
     }
 
+    static func key(_ docID: UUID, _ d: Deadline) -> String {
+        "\(docID.uuidString)|\(Int(d.date.timeIntervalSince1970))|\(d.leadDays)"
+    }
+
+    static func ledger(_ defaults: UserDefaults = .standard) -> [String: Date] {
+        defaults.dictionary(forKey: ledgerKey) as? [String: Date] ?? [:]
+    }
+
+    /// Wann wirklich erinnert wird: am gewünschten Tag um 9 Uhr. Ist der schon vorbei, am nächsten Tag um 9 Uhr
+    /// (einmal, spätestens am Tag der Frist). `nil` = dafür ist es zu spät oder es wurde schon erinnert.
+    static func date(for d: Deadline, docID: UUID, now: Date = .now, calendar: Calendar = .current,
+                     ledger: [String: Date] = [:]) -> Date? {
+        guard d.remind, !d.isDone else { return nil }
+        let wanted = d.reminderDate(calendar: calendar)
+        if wanted > now { return wanted }
+        if let planned = ledger[key(docID, d)] { return planned > now ? planned : nil }
+        let last = calendar.startOfDay(for: d.date)
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
+        // Frist ist schon heute: höchstens noch heute um 9 Uhr.
+        let day = min(tomorrow, last)
+        guard let at = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day), at > now else { return nil }
+        return at
+    }
+
     /// Welche Erinnerungen gelten (ohne Seiteneffekte, testbar).
-    static func plans(docs: [Doc], now: Date = .now, calendar: Calendar = .current) -> [Plan] {
+    static func plans(docs: [Doc], now: Date = .now, calendar: Calendar = .current, ledger: [String: Date] = [:]) -> [Plan] {
         docs.compactMap { doc -> Plan? in
-            guard let d = doc.deadline, d.remind, !d.isDone else { return nil }
-            let at = d.reminderDate(calendar: calendar)
-            guard at > now else { return nil }
-            return Plan(id: prefix + doc.id.uuidString, date: at, title: doc.title,
+            guard let d = doc.deadline, let at = date(for: d, docID: doc.id, now: now, calendar: calendar, ledger: ledger)
+            else { return nil }
+            return Plan(id: prefix + doc.id.uuidString, key: key(doc.id, d), date: at, title: doc.title,
                         body: T("remind.body", d.kind.label, d.date.numeric))
         }
         .sorted { $0.date < $1.date }
@@ -30,18 +77,55 @@ enum ReminderPlanner {
         .map { $0 }
     }
 
-    /// Alle Erinnerungen neu planen (nach jeder Änderung). Ohne Erlaubnis passiert nichts.
+    /// Läufe nacheinander, damit ein älterer Stand nie nach einem neueren plant.
+    @MainActor private static var last: Task<Void, Never>?
+
+    /// Alle Erinnerungen neu planen (nach jeder Änderung und bei der Rückkehr in die App). Ohne Erlaubnis passiert nichts.
     @MainActor
-    static func refresh(docs: [Doc]) async {
-        let center = UNUserNotificationCenter.current()
-        let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
-        center.removePendingNotificationRequests(withIdentifiers: pending)
-        guard UserDefaults.standard.object(forKey: Prefs.remindersKey) as? Bool ?? true else { return }
-        guard await Reminders.isAuthorized() else { return }
-        for plan in plans(docs: docs) {
-            await Reminders.scheduleOnce(id: plan.id, at: plan.date, title: plan.title, body: plan.body)
+    static func refresh(docs: [Doc], center: ReminderCenter = SystemReminderCenter(), defaults: UserDefaults = .standard) async {
+        let before = last
+        let task = Task { @MainActor in
+            await before?.value
+            await run(docs: docs, center: center, defaults: defaults)
         }
+        last = task
+        await task.value
     }
+
+    @MainActor
+    private static func run(docs: [Doc], center: ReminderCenter, defaults: UserDefaults) async {
+        center.remove(await center.pendingIDs().filter { $0.hasPrefix(prefix) })
+        let now = Date.now
+        // Schon Erinnertes merken, noch Geplantes neu eintragen, Gelöschtes vergessen.
+        let live = Set(docs.compactMap { doc in doc.deadline.map { key(doc.id, $0) } })
+        let known = ledger(defaults).filter { live.contains($0.key) }
+        var next = known.filter { $0.value <= now }
+        let wanted = defaults.object(forKey: Prefs.remindersKey) as? Bool ?? true
+        if wanted, await center.isAuthorized() {
+            for plan in plans(docs: docs, now: now, ledger: known) {
+                await center.schedule(id: plan.id, at: plan.date, title: plan.title, body: plan.body)
+                next[plan.key] = plan.date
+            }
+        }
+        defaults.set(next, forKey: ledgerKey)
+    }
+
+    /// Um Erlaubnis bitten und danach sofort planen: Die erste Erinnerung soll nicht erst beim nächsten Start entstehen.
+    @MainActor
+    static func askAndPlan(store: DocStore, center: ReminderCenter = SystemReminderCenter(),
+                           defaults: UserDefaults = .standard) async {
+        _ = await center.requestPermission()
+        await refresh(docs: store.docs, center: center, defaults: defaults)
+    }
+}
+
+/// Zeile zur Erinnerung einer Frist: das Datum, an dem wirklich erinnert wird, sonst ehrlich „keine“ oder „zu spät“.
+func reminderText(_ d: Deadline, docID: UUID, _ key: String) -> String {
+    guard d.remind else { return T("remind.off") }
+    let ledger = ReminderPlanner.ledger()
+    if let at = ReminderPlanner.date(for: d, docID: docID, ledger: ledger) { return T(key, at.numeric) }
+    if let sent = ledger[ReminderPlanner.key(docID, d)] { return T(key, sent.numeric) }
+    return T("remind.tooLate")
 }
 
 /// Sperre mit Face ID (SOLL.md P8). Fällt auf den iPhone-Code zurück, wenn Face ID nicht geht.
