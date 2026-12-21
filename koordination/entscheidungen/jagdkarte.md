@@ -2,6 +2,7 @@
 
 Zentral, unabhängig von Chats und Konten. Neueste oben. Format: `JJJJ-MM-TT HH:MM Wien · Entscheidung (wörtlich, wenn vom Inhaber) · Quelle (Chat/Seite/Datei)`.
 
+2026-12-21 09:00 Wien · Punkte auf der Karte setzen · A Fadenkreuz in der Kartenmitte + Knopf (neu) / B nur Tippen (bisher) / C nur langer Druck · A zusätzlich zu B: Videos zeigen, dass der Finger die Stelle verdeckt (Video 21–23); Tippen bleibt für Schnelle · Annahme ja · Zugang 2
 2026-12-20 03:00 Wien · Gesamtdokumentation nach ENTSCHEIDUNGSWEG 9–11 · Alternativen je Punkt mit Bildern in Apps/JagdKarte/BEGRUENDUNG.md · gewählt: Name VentoMap, Symbol Hochsitz mit Witterungskeil, heller Stil + Gelb #FFC700, Abo 22,99 €/Jahr bzw. 2,99 €/Monat, Daten nur lokal · Annahme ja (bis Niels anders wählt) · claude/jagdkarte-leitbild 74e7d5cfe
 2026-12-19 01:45 Wien · Abschuss-Marker auf der Karte · A Fadenkreuz / B „x“ (alt) / C Punkt · A, weil „x“ im Blindtest wie Schließen wirkte · Annahme ja · Lauf 50426911446
 2026-12-18 07:00 Wien · Woher kommt der Wind · A Hand / B Apple Wetter (WeatherKit, Schalter, Vorgabe aus) / C fremder Wetterdienst · A+B, B nur nach Einschalten, gerundeter Ort; C bräuchte Schlüssel/Vertrag · Annahme ja · Lauf 50234335782

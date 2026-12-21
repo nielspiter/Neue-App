@@ -156,10 +156,10 @@
       "nr": 6,
       "phase": "Leitbild",
       "titel": "Video-Auswertungen lesen: Menüführung, Abläufe, Tipps je Kernaufgabe",
-      "status": "laeuft",
-      "datum": "",
-      "ergebnis": "",
-      "link": "",
+      "status": "erledigt",
+      "datum": "2026-12-21",
+      "ergebnis": "25 Video-Auswertungen gegen die App geprüft: Sitz-Ampel nach Wind, flache Formulare, „Abschuss hier“ per GPS schon drin. Neu übernommen: Fadenkreuz in der Kartenmitte beim Zeichnen/Verschieben. Bewusst nicht: Flurstücke/ALKIS (Rahmen), Gruppen-Chat/Live-Ortung (Daten nur lokal). Später: PDF-Revierkarte zum Weitergeben.",
+      "link": "https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/docs/leitbild/videos/JagdKarte/ZUSAMMENFASSUNG.md",
       "stunden": 1
     },
     {
@@ -374,7 +374,7 @@
       "titel": "App-Store-Texte, Bildschirmfotos und Datenschutzangaben in allen Sprachen",
       "status": "laeuft",
       "datum": "2026-12-14",
-      "ergebnis": "Store-Texte in 8 Sprachen fertig und gegengelesen; Bildschirmfotos je Sprache offen",
+      "ergebnis": "Store-Texte in 8 Sprachen fertig; 21.12. Bildschirmfotos je Sprache (7 × 5) angelegt, Fotolauf läuft.",
       "link": "https://github.com/nielspiter/Neue-App/blob/claude/jagdkarte-leitbild/Apps/JagdKarte/STORE.md",
       "stunden": 6
     },
@@ -773,7 +773,7 @@
       "text": "Wind-Vorhersage aus Apple Wetter eingebaut (auf Wunsch), Prüflauf grün."
     }
   ],
-  "aktualisiert": "2026-12-21T08:00:00+01:00",
+  "aktualisiert": "2026-12-21T09:00:00+01:00",
   "von": "1 App-Programmierung › Jagd-Karte (Konto 2)",
   "besitzer": "Zugang 2"
 }
