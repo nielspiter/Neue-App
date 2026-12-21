@@ -532,6 +532,8 @@ Führerschein-Theorie (Fragen lizenzpflichtig; zurück auf die Liste nur mit Ja 
 
 ## Änderungen je Runde
 
+- **Runde 5 (21.12.):** Wochenprüfung 20.12. ohne neuen baubaren Markt, Rangliste unverändert, Portfolio ohne neuen
+  Beschluss. Keine Kandidaten, keine Recherche, kein OpenAI-Lauf.
 - **Runde 4 (14.12.):** Rangliste ohne Kapital unverändert (Stand 4.12., Wochenprüfung 13.12. ohne neuen baubaren
   Markt). Neu im Portfolio: Beschluss des Inhabers 13.12., alle bestehenden Apps nach dem Leitbild-Verfahren
   weiterzuführen; neue Apps bleiben damit nachrangig. Keine neuen Kandidaten, keine Recherche, kein OpenAI-Lauf.
