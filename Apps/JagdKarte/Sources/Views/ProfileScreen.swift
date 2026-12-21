@@ -4,7 +4,7 @@ import StoreKit
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Profil „Ich“ (Entwürfe v3 Platz 1 „Große Felder“ + Revierumriss aus „Revier-Kacheln mit Karte“, heller Stil): Reviere mit Größe, Region, Daten sichern, Abo verwalten und kündigen, Datenschutz.
+/// Profil „Ich“ (Entwürfe v3 Platz 1 „Große Felder“ + Revierumriss aus „Revier-Kacheln mit Karte“, heller Stil): Reviere mit Größe, Daten sichern, Abo verwalten und kündigen, Datenschutz.
 /// Eigene Seite statt `CoreSettingsView`, weil diese App keine KI-Auswertung hat (deren Zustimmungs-Zeilen wären falsch).
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
@@ -14,7 +14,7 @@ struct ProfileScreen: View {
     @Query private var facilities: [Facility]
     @Query private var harvests: [Harvest]
     @Query private var sightings: [Sighting]
-    @AppStorage("region") private var regionRaw = OnboardingStore.load()["region"] ?? HuntingRegion.he.rawValue
+    @Environment(SitPlan.self) private var plan
     @State private var manage = false
     @State private var confirmDelete = false
     @State private var renaming: Revier?
@@ -63,9 +63,6 @@ struct ProfileScreen: View {
                     Text(T("me.language.footer"))
                 }
                 Section {
-                    Picker(T("me.region"), selection: $regionRaw) {
-                        ForEach(HuntingRegion.allCases) { Text($0.title).tag($0.rawValue) }
-                    }
                     // Runde 3, Nr. 4: Sicherung als eine Zeile mit zwei Knöpfen.
                     HStack {
                         ShareLink(item: Backup.json(reviere: reviere, facilities: facilities, harvests: harvests, sightings: sightings),
@@ -145,29 +142,31 @@ struct ProfileScreen: View {
         try? context.delete(model: Facility.self)
         try? context.delete(model: Revier.self)
         try? context.save()
+        plan.clear()
     }
 }
 
 /// Sicherung als lesbare JSON-Datei (Text), zum Ablegen in „Dateien“ oder per Nachricht an sich selbst.
+/// Fassung 2 (22.12.2026) enthält zusätzlich letzte Kontrolle, Wind beim Abschuss und die Revier-Zuordnung; Fassung 1 lädt weiter.
 enum Backup {
     struct Payload: Codable {
-        var version = 1
+        var version = 2
         var reviere: [R]
         var facilities: [F]
         var harvests: [H]
         var sightings: [S]
     }
     struct R: Codable { var id: UUID; var name: String; var boundary: [Coord] }
-    struct F: Codable { var id: UUID; var name: String; var kind: String; var lat: Double; var lon: Double; var goodWinds: String; var note: String; var revierID: UUID? }
-    struct H: Codable { var species: String; var sex: String; var age: String; var weightKg: Double?; var date: Date; var lat: Double; var lon: Double; var facilityID: UUID?; var hunt: String; var note: String }
-    struct S: Codable { var species: String; var count: Int; var date: Date; var lat: Double; var lon: Double; var facilityID: UUID?; var note: String }
+    struct F: Codable { var id: UUID; var name: String; var kind: String; var lat: Double; var lon: Double; var goodWinds: String; var note: String; var revierID: UUID?; var lastCheck: Date? }
+    struct H: Codable { var species: String; var sex: String; var age: String; var weightKg: Double?; var date: Date; var lat: Double; var lon: Double; var facilityID: UUID?; var hunt: String; var note: String; var wind: String?; var revierID: UUID? }
+    struct S: Codable { var species: String; var count: Int; var date: Date; var lat: Double; var lon: Double; var facilityID: UUID?; var note: String; var revierID: UUID? }
 
     static func json(reviere: [Revier], facilities: [Facility], harvests: [Harvest], sightings: [Sighting]) -> String {
         let p = Payload(
             reviere: reviere.map { R(id: $0.id, name: $0.name, boundary: $0.boundary) },
-            facilities: facilities.map { F(id: $0.id, name: $0.name, kind: $0.kindRaw, lat: $0.lat, lon: $0.lon, goodWinds: $0.goodWindsRaw, note: $0.note, revierID: $0.revierID) },
-            harvests: harvests.map { H(species: $0.speciesRaw, sex: $0.sexRaw, age: $0.ageRaw, weightKg: $0.weightKg, date: $0.date, lat: $0.lat, lon: $0.lon, facilityID: $0.facilityID, hunt: $0.huntRaw, note: $0.note) },
-            sightings: sightings.map { S(species: $0.speciesRaw, count: $0.count, date: $0.date, lat: $0.lat, lon: $0.lon, facilityID: $0.facilityID, note: $0.note) }
+            facilities: facilities.map { F(id: $0.id, name: $0.name, kind: $0.kindRaw, lat: $0.lat, lon: $0.lon, goodWinds: $0.goodWindsRaw, note: $0.note, revierID: $0.revierID, lastCheck: $0.lastCheck) },
+            harvests: harvests.map { H(species: $0.speciesRaw, sex: $0.sexRaw, age: $0.ageRaw, weightKg: $0.weightKg, date: $0.date, lat: $0.lat, lon: $0.lon, facilityID: $0.facilityID, hunt: $0.huntRaw, note: $0.note, wind: $0.windRaw, revierID: $0.revierID) },
+            sightings: sightings.map { S(species: $0.speciesRaw, count: $0.count, date: $0.date, lat: $0.lat, lon: $0.lon, facilityID: $0.facilityID, note: $0.note, revierID: $0.revierID) }
         )
         let enc = JSONEncoder()
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -197,20 +196,26 @@ enum Backup {
             n.id = f.id
             n.goodWindsRaw = f.goodWinds
             n.note = f.note
+            n.lastCheck = f.lastCheck
             context.insert(n); added += 1
         }
+        // Fassung 1 nannte bei Einträgen kein Revier: aus der Stelle ableiten.
+        func home(_ lat: Double, _ lon: Double) -> UUID? { p.reviere.first { Geo.contains($0.boundary, Coord(lat: lat, lon: lon)) }?.id }
         for h in p.harvests where !harvests.contains(key(h.species, h.date, h.lat, h.lon)) {
             let n = Harvest(species: Species(rawValue: h.species) ?? .sonstige, sex: Sex(rawValue: h.sex) ?? .unknown,
                             age: AgeClass(rawValue: h.age) ?? .unknown, date: h.date, at: Coord(lat: h.lat, lon: h.lon))
             n.weightKg = h.weightKg
             n.facilityID = h.facilityID
             n.huntRaw = h.hunt
+            n.windRaw = h.wind
+            n.revierID = h.revierID ?? home(h.lat, h.lon)
             n.note = h.note
             context.insert(n); added += 1
         }
         for s in p.sightings where !sightings.contains(key(s.species, s.date, s.lat, s.lon)) {
             let n = Sighting(species: Species(rawValue: s.species) ?? .sonstige, count: s.count, date: s.date, at: Coord(lat: s.lat, lon: s.lon))
             n.facilityID = s.facilityID
+            n.revierID = s.revierID ?? home(s.lat, s.lon)
             n.note = s.note
             context.insert(n); added += 1
         }

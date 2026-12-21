@@ -23,7 +23,7 @@ enum AppRecipe {
     static let ink = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 0xF2 / 255, green: 0xF3 / 255, blue: 0xF5 / 255, alpha: 1)
-            : UIColor(red: 0x11 / 255, green: 0x12 / 255, blue: 0x14 / 255, alpha: 1)
+            : UIColor(red: 0x14 / 255, green: 0x18 / 255, blue: 0x1A / 255, alpha: 1)
     })
     /// Schrift auf `ink`-Flächen (Hauptknopf).
     static let onInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0x11 / 255, green: 0x12 / 255, blue: 0x14 / 255, alpha: 1) : .white })
@@ -31,6 +31,14 @@ enum AppRecipe {
     static let hairline = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0x26 / 255, green: 0x27 / 255, blue: 0x2C / 255, alpha: 1) : UIColor(red: 0xEC / 255, green: 0xED / 255, blue: 0xF0 / 255, alpha: 1) })
     static let cardRadius: CGFloat = 20
+    /// Rand nicht gewählter Auswahlfelder: #D5DADD.
+    static let chipEdge = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x3A / 255, green: 0x40 / 255, blue: 0x44 / 255, alpha: 1) : UIColor(red: 0xD5 / 255, green: 0xDA / 255, blue: 0xDD / 255, alpha: 1) })
+    /// Kartengrund, bis Apple die Karte geladen hat: kühles Hellgrau #EEF3F1 statt des beigen Rasters.
+    static let mapGround = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x1B / 255, green: 0x20 / 255, blue: 0x1E / 255, alpha: 1) : UIColor(red: 0xEE / 255, green: 0xF3 / 255, blue: 0xF1 / 255, alpha: 1) })
+    /// Büchsenlicht-Bogen: #FFC400.
+    static let light = Color(red: 0xFF / 255, green: 0xC4 / 255, blue: 0x00 / 255)
     static let good = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0.44, green: 0.85, blue: 0.62, alpha: 1) : UIColor(red: 0x00 / 255, green: 0x47 / 255, blue: 0x2E / 255, alpha: 1) })
     static let borderline = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
@@ -44,6 +52,16 @@ enum AppRecipe {
         case .borderline: return borderline
         case .bad: return bad
         case .unknown: return .secondary
+        }
+    }
+
+    /// Farbe der Geruchsfahne auf der Karte (Fläche, nie Schrift): passt #1F6B4A, knapp #C98200, heute nicht #C62828.
+    static func flag(_ fit: WindFit) -> Color {
+        switch fit {
+        case .good: return Color(red: 0x1F / 255, green: 0x6B / 255, blue: 0x4A / 255)
+        case .borderline: return Color(red: 0xC9 / 255, green: 0x82 / 255, blue: 0x00 / 255)
+        case .bad: return Color(red: 0xC6 / 255, green: 0x28 / 255, blue: 0x28 / 255)
+        case .unknown: return .gray
         }
     }
 
@@ -123,16 +141,13 @@ enum AppRecipe {
         freeNote: T("paywall.free")
     )
 
-    /// Fragebogen kurz: Begrüßung, Bundesland, wie viele Reviere.
+    /// Fragebogen kurz: Begrüßung und Jagdart; die Antwort bestimmt die Reihenfolge der Startseite (`PlanView`).
+    /// Die Frage nach dem Bundesland kommt erst mit geprüften Jagdzeiten zurück: Ohne sie hätte sie keine Wirkung.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
                 kind: .info(systemImage: "map", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
-                id: "region", title: T("q.region.title"), subtitle: T("q.region.sub"),
-                kind: .choice(HuntingRegion.allCases.map { OnboardingOption($0.rawValue, title: $0.title) })
             ),
             OnboardingQuestion(
                 id: "role", title: T("q.role.title"), subtitle: T("q.role.sub"),

@@ -30,9 +30,14 @@ struct EntryRequest: Identifiable {
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(LocationProvider.self) private var location
+    @Environment(WindStore.self) private var wind
+    @Environment(SitPlan.self) private var plan
     @Environment(\.modelContext) private var context
-    @Query private var reviere: [Revier]
-    @Query private var facilities: [Facility]
+    @Environment(\.scenePhase) private var scenePhase
+    @Query(sort: \Revier.created) private var reviere: [Revier]
+    @Query(sort: \Facility.name) private var facilities: [Facility]
+    @AppStorage(Ground.storageKey) private var revierRaw = ""
+    @State private var now = AppClock.now
     @State private var tab = ScreenshotSupport.startTab
     @State private var showMenu = false
     @State private var pendingKind: EntryKind?
@@ -43,7 +48,7 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "map", title: T("tab.map"), systemImage: "map") {
-                    MapScreen(drawRequest: drawRequest, onEntry: openEntry)
+                    MapScreen(drawRequest: drawRequest, onEntry: openEntry, onSit: { tab = "sit" })
                 },
                 ShellTab(id: "log", title: T("tab.log"), systemImage: "list.bullet") { LogView() },
                 ShellTab(id: "sit", title: T("tab.sit"), systemImage: "binoculars") { SitView() },
@@ -82,6 +87,27 @@ struct RootView: View {
             default: break
             }
         }
+        // Uhr, Verfall des Windes und Nachladen: jede halbe Minute und sofort bei der Rückkehr in die App.
+        .task {
+            while !Task.isCancelled {
+                await tick()
+                try? await Task.sleep(for: .seconds(30))
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await tick() } }
+        }
+        .onChange(of: revierRaw) { _, _ in Task { await tick() } }
+        .onChange(of: reviere.count + facilities.count) { _, _ in Task { await tick() } }
+        .environment(\.now, now)
+    }
+
+    private func tick() async {
+        let t = AppClock.now
+        if !Calendar.current.isDate(t, equalTo: now, toGranularity: .minute) { now = t }
+        plan.expire()
+        wind.expire()
+        if let place = Ground.place(Ground.current(reviere, revierRaw), facilities) { await wind.refresh(at: place) }
     }
 
     /// Öffnet ein Formular oder das Zeichnen. Gratis: ein Revier und `AppRecipe.freeFacilities` Einrichtungen.
@@ -100,9 +126,9 @@ struct RootView: View {
                 core.isPaywallPresented = true
                 return
             }
-            request = EntryRequest(kind: kind, coord: coord ?? location.last, facilityID: nil)
+            request = EntryRequest(kind: kind, coord: coord, facilityID: nil)
         case .harvest, .sighting:
-            request = EntryRequest(kind: kind, coord: coord ?? location.last, facilityID: facilityID)
+            request = EntryRequest(kind: kind, coord: coord, facilityID: facilityID)
         }
     }
 }

@@ -1,48 +1,58 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 1-begruessung -shotStage 0
-1-fragebogen-region -shotStage 0 -shotQuestion 1
+1-fragebogen-jagdart -shotStage 0 -shotQuestion 1
 2-plan -shotStage 1 -seedDemo YES
+2-ohne-ort-abschuss -shotStage 2 -shotEmpty YES -shotOpen harvest -shotSpecies reh -shotPiece YES
+2-ohne-ort-karte -shotStage 2 -shotEmpty YES
+2-ohne-ort-ansitz -shotStage 2 -shotEmpty YES -startTab sit
 3-karte -shotStage 2 -seedDemo YES -shotWind sw
 3-karte-sitz -shotStage 2 -seedDemo YES -shotWind sw -shotOpen seat
+3-karte-ost -shotStage 2 -seedDemo YES -shotWind e
+3-karte-nah -shotStage 2 -seedDemo YES -shotWind sw -shotZoom 0.35
+3-wind-fehler -shotStage 2 -seedDemo YES -wind.forecast YES -shotWindError YES -shotOpen wind
 4-plus -shotStage 2 -seedDemo YES -shotWind sw -shotOpen menu
 4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest
+4-abschuss-stueck -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -shotSpecies reh
+4-abschuss-ende -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -shotSpecies reh -shotPiece YES
 5-strecke -shotStage 2 -seedDemo YES -startTab log
+5-sichtungen -shotStage 2 -seedDemo YES -startTab log -shotSightings YES
 6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit
+6-ansitz-morgen -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -shotTomorrow YES
 7-ich -shotStage 2 -seedDemo YES -startTab me
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 # Bildschirmfotos je Sprache (Store, Aufgabe 26): App-eigene Sprachwahl jk.language, Auswahl „L-“
 L-en-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language en -AppleLanguages (en) -AppleLocale en_US
-L-en-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language en -AppleLanguages (en) -AppleLocale en_US
+L-en-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -shotSpecies reh -jk.language en -AppleLanguages (en) -AppleLocale en_US
 L-en-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language en -AppleLanguages (en) -AppleLocale en_US
 L-en-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language en -AppleLanguages (en) -AppleLocale en_US
 L-en-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language en -AppleLanguages (en) -AppleLocale en_US
 L-fr-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-L-fr-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+L-fr-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -shotSpecies reh -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 L-fr-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 L-fr-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 L-fr-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 L-es-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language es -AppleLanguages (es) -AppleLocale es_ES
-L-es-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language es -AppleLanguages (es) -AppleLocale es_ES
+L-es-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -shotSpecies reh -jk.language es -AppleLanguages (es) -AppleLocale es_ES
 L-es-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language es -AppleLanguages (es) -AppleLocale es_ES
 L-es-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language es -AppleLanguages (es) -AppleLocale es_ES
 L-es-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language es -AppleLanguages (es) -AppleLocale es_ES
 L-it-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language it -AppleLanguages (it) -AppleLocale it_IT
-L-it-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language it -AppleLanguages (it) -AppleLocale it_IT
+L-it-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -shotSpecies reh -jk.language it -AppleLanguages (it) -AppleLocale it_IT
 L-it-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language it -AppleLanguages (it) -AppleLocale it_IT
 L-it-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language it -AppleLanguages (it) -AppleLocale it_IT
 L-it-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language it -AppleLanguages (it) -AppleLocale it_IT
 L-pt-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language pt -AppleLanguages (pt) -AppleLocale pt_PT
-L-pt-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language pt -AppleLanguages (pt) -AppleLocale pt_PT
+L-pt-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -shotSpecies reh -jk.language pt -AppleLanguages (pt) -AppleLocale pt_PT
 L-pt-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language pt -AppleLanguages (pt) -AppleLocale pt_PT
 L-pt-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language pt -AppleLanguages (pt) -AppleLocale pt_PT
 L-pt-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language pt -AppleLanguages (pt) -AppleLocale pt_PT
 L-nl-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language nl -AppleLanguages (nl) -AppleLocale nl_NL
-L-nl-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language nl -AppleLanguages (nl) -AppleLocale nl_NL
+L-nl-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -shotSpecies reh -jk.language nl -AppleLanguages (nl) -AppleLocale nl_NL
 L-nl-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language nl -AppleLanguages (nl) -AppleLocale nl_NL
 L-nl-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language nl -AppleLanguages (nl) -AppleLocale nl_NL
 L-nl-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language nl -AppleLanguages (nl) -AppleLocale nl_NL
 L-pl-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-L-pl-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+L-pl-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -shotSpecies reh -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 L-pl-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 L-pl-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 L-pl-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL

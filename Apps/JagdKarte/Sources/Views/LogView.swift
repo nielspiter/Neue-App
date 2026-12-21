@@ -10,16 +10,23 @@ struct LogView: View {
     @Query(sort: \Harvest.date, order: .reverse) private var harvests: [Harvest]
     @Query(sort: \Sighting.date, order: .reverse) private var sightings: [Sighting]
     @Query(sort: \Facility.name) private var facilities: [Facility]
-    @State private var showSightings = false
-    @State private var year = HuntingYear.startYear(of: Date())
+    @State private var showSightings = UserDefaults.standard.bool(forKey: "shotSightings")
+    @State private var year = HuntingYear.startYear(of: AppClock.now)
     @State private var filter: Species?
     @State private var editingHarvest: Harvest?
+    @State private var editingSighting: Sighting?
+    @State private var revierID: UUID?
+    @Query(sort: \Revier.created) private var reviere: [Revier]
 
     private var yearRange: Range<Date> { HuntingYear.range(startYear: year) }
-    private var yearHarvests: [Harvest] { harvests.filter { yearRange.contains($0.date) && (filter == nil || $0.species == filter) } }
-    private var yearSightings: [Sighting] { sightings.filter { yearRange.contains($0.date) && (filter == nil || $0.species == filter) } }
+    private var yearHarvests: [Harvest] {
+        harvests.filter { yearRange.contains($0.date) && (filter == nil || $0.species == filter) && (revierID == nil || $0.revierID == revierID) }
+    }
+    private var yearSightings: [Sighting] {
+        sightings.filter { yearRange.contains($0.date) && (filter == nil || $0.species == filter) && (revierID == nil || $0.revierID == revierID) }
+    }
     private var years: [Int] {
-        let all = Set(harvests.map { HuntingYear.startYear(of: $0.date) } + sightings.map { HuntingYear.startYear(of: $0.date) } + [HuntingYear.startYear(of: Date())])
+        let all = Set(harvests.map { HuntingYear.startYear(of: $0.date) } + sightings.map { HuntingYear.startYear(of: $0.date) } + [HuntingYear.startYear(of: AppClock.now)])
         return all.sorted(by: >)
     }
     private var tally: [Tally.Line] { Tally.lines(yearHarvests.map { ($0.species, $0.sex, $0.age) }) }
@@ -37,6 +44,7 @@ struct LogView: View {
                     .listRowInsets(EdgeInsets())
                 }
                 if !showSightings, !yearHarvests.isEmpty { summary }
+                if showSightings, !yearSightings.isEmpty { dayParts }
                 if showSightings { sightingRows } else { harvestRows }
                 if (showSightings ? yearSightings.isEmpty : yearHarvests.isEmpty) {
                     Section {
@@ -76,10 +84,20 @@ struct LogView: View {
                         ForEach(Species.allCases.filter { s in harvests.contains { $0.species == s } || sightings.contains { $0.species == s } }) { s in
                             Button(s.title) { filter = s }
                         }
-                    } label: { Label(filter?.title ?? T("log.allSpecies"), systemImage: "line.3.horizontal.decrease.circle") }
+                        if reviere.count > 1 {
+                            Section(T("me.section.reviere")) {
+                                Button(T("log.allGrounds")) { revierID = nil }
+                                ForEach(reviere) { r in Button(r.name) { revierID = r.id } }
+                            }
+                        }
+                    } label: {
+                        Label([reviere.first { $0.id == revierID }?.name, filter?.title ?? T("log.allSpecies")].compactMap { $0 }.joined(separator: " · "),
+                              systemImage: filter == nil && revierID == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                    }
                 }
             }
             .sheet(item: $editingHarvest) { h in HarvestForm(start: nil, facilityID: nil, editing: h) }
+            .sheet(item: $editingSighting) { s in SightingForm(start: nil, facilityID: nil, editing: s) }
         }
     }
 
@@ -89,49 +107,42 @@ struct LogView: View {
         let perSpecies = Dictionary(grouping: yearHarvests, by: \.species)
             .map { SpeciesCount(species: $0.key, count: $0.value.count) }
             .sorted { $0.count > $1.count }
-        let maxCount = perSpecies.first?.count ?? 1
         return Section {
-            // Entwürfe v3 Platz 1 „Strecke · Große Zahlen“ im hellen Stil: Stückzahl groß und leicht, darunter je Wildart ein feiner
-            // Balken mit der Aufschlüsselung nach Geschlecht und Altersklasse (Vorlage für die Meldung, Verbesserung aus der Bewertung).
-            VStack(alignment: .leading, spacing: 14) {
+            // D6: keine Balken; je Wildart eine große Zahl, alle in einer Zeile, darunter die Aufschlüsselung als Text.
+            VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("\(yearHarvests.count)").font(JKFont.display(56)).monospacedDigit()
                     Text(T("log.pieces")).jkRole(.bodyStrong).foregroundStyle(.secondary)
                 }
-                ForEach(perSpecies) { item in
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Text(item.species.title).jkRole(.bodyStrong)
-                            Spacer()
-                            Text("\(item.count)").jkRole(.bodyStrong).monospacedDigit()
-                        }
-                        GeometryReader { g in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(Color(uiColor: .tertiarySystemFill))
-                                Capsule().fill(AppRecipe.signal).frame(width: max(8, g.size.width * CGFloat(item.count) / CGFloat(maxCount)))
-                            }
-                        }
-                        .frame(height: 8)
-                        .accessibilityHidden(true)
-                        // Runde 3, Nr. 3: Aufschlüsselung als kleine Zählfelder (weidmännischer Name + Zahl) statt grauem Fließtext.
-                        FlowLayout(spacing: 6) {
-                            ForEach(tally.filter { $0.species == item.species }) { line in
-                                HStack(spacing: 6) {
-                                    Text(countLabel(line)).jkRole(.note)
-                                    Text("\(line.count)").jkRole(.note).fontWeight(.semibold).monospacedDigit()
-                                }
-                                .padding(.horizontal, 10).padding(.vertical, 5)
-                                .overlay(Capsule().strokeBorder(Color(uiColor: .separator), lineWidth: 0.75))
-                            }
-                        }
-                        .accessibilityLabel(breakdown(item.species))
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: 28) {
+                        ForEach(perSpecies) { item in NumberColumn(count: item.count, title: item.species.title) }
                     }
-                    .accessibilityElement(children: .combine)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(perSpecies.filter { $0.species.isHoofed }) { item in
+                        Text(tally.filter { $0.species == item.species }.map { "\(countLabel($0)) \($0.count)" }.joined(separator: " · "))
+                            .jkRole(.note).foregroundStyle(.secondary)
+                            .accessibilityLabel(breakdown(item.species))
+                    }
                 }
             }
             .padding(.vertical, 6)
         } footer: {
             Text(T("log.year.footer", HuntingYear.title(startYear: year)))
+        }
+    }
+
+    /// Wann Wild zu sehen war: Stück je Tageszeit im gewählten Jagdjahr und Filter.
+    private var dayParts: some View {
+        let counts = DayPart.counts(yearSightings.map { (date: $0.date, count: $0.count) })
+        return Section(T("log.dayparts")) {
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(DayPart.allCases) { part in
+                    NumberColumn(count: counts[part] ?? 0, title: part.title).frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .padding(.vertical, 6)
         }
     }
 
@@ -181,8 +192,11 @@ struct LogView: View {
         ForEach(monthGroups(yearSightings.map(\.date)), id: \.self) { month in
             Section(month.formatted(.dateTime.month(.wide).year().locale(LanguageChoice.locale))) {
                 ForEach(yearSightings.filter { Calendar.current.isDate($0.date, equalTo: month, toGranularity: .month) }) { s in
-                    row(date: s.date, title: T("log.sighting.title", s.count, s.species.title),
-                        detail: [s.date.clock, seatName(s.facilityID)].compactMap { $0 }.joined(separator: " · "), tag: nil)
+                    Button { editingSighting = s } label: {
+                        row(date: s.date, title: T("log.sighting.title", s.count, s.species.title),
+                            detail: [s.date.clock, seatName(s.facilityID)].compactMap { $0 }.joined(separator: " · "), tag: nil)
+                    }
+                    .foregroundStyle(.primary)
                 }
                 .onDelete { idx in
                     let items = yearSightings.filter { Calendar.current.isDate($0.date, equalTo: month, toGranularity: .month) }
@@ -238,6 +252,20 @@ struct LogView: View {
         lines.append(T("log.share.total", yearHarvests.count))
         lines.append(T("log.share.note"))
         return lines.joined(separator: "\n")
+    }
+}
+
+/// Große Zahl mit Bezeichnung darunter.
+struct NumberColumn: View {
+    let count: Int
+    let title: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("\(count)").font(JKFont.display(28)).monospacedDigit()
+            Text(title).jkRole(.note).foregroundStyle(.secondary).lineLimit(2).minimumScaleFactor(0.8)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

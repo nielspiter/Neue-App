@@ -396,16 +396,12 @@
   "en": "Wind from"
  },
  "wind.footer": {
-  "de": "Von Hand gesetzt gilt bis Mitternacht und hat Vorrang vor Apple Wetter.",
-  "en": "Set by hand it is valid until midnight and takes priority over Apple Weather."
+  "de": "Von Hand gesetzt gilt bis Mitternacht und hat Vorrang vor Apple Wetter. Werte aus Apple Wetter gelten höchstens 3 Stunden.",
+  "en": "Set by hand it is valid until midnight and takes priority over Apple Weather. Apple Weather values are valid for 3 hours at most."
  },
  "wind.strength": {
   "de": "Stärke: %d Bft",
   "en": "Strength: %d Bft"
- },
- "wind.bft": {
-  "de": "%d Bft · von Hand",
-  "en": "%d Bft · set by hand"
  },
  "fit.good": {
   "de": "passt",
@@ -422,78 +418,6 @@
  "fit.unknown": {
   "de": "offen",
   "en": "open"
- },
- "region.bw": {
-  "de": "Baden-Württemberg",
-  "en": "Baden-Württemberg"
- },
- "region.by": {
-  "de": "Bayern",
-  "en": "Bavaria"
- },
- "region.be": {
-  "de": "Berlin",
-  "en": "Berlin"
- },
- "region.bb": {
-  "de": "Brandenburg",
-  "en": "Brandenburg"
- },
- "region.hb": {
-  "de": "Bremen",
-  "en": "Bremen"
- },
- "region.hh": {
-  "de": "Hamburg",
-  "en": "Hamburg"
- },
- "region.he": {
-  "de": "Hessen",
-  "en": "Hesse"
- },
- "region.mv": {
-  "de": "Mecklenburg-Vorpommern",
-  "en": "Mecklenburg-Vorpommern"
- },
- "region.ni": {
-  "de": "Niedersachsen",
-  "en": "Lower Saxony"
- },
- "region.nw": {
-  "de": "Nordrhein-Westfalen",
-  "en": "North Rhine-Westphalia"
- },
- "region.rp": {
-  "de": "Rheinland-Pfalz",
-  "en": "Rhineland-Palatinate"
- },
- "region.sl": {
-  "de": "Saarland",
-  "en": "Saarland"
- },
- "region.sn": {
-  "de": "Sachsen",
-  "en": "Saxony"
- },
- "region.st": {
-  "de": "Sachsen-Anhalt",
-  "en": "Saxony-Anhalt"
- },
- "region.sh": {
-  "de": "Schleswig-Holstein",
-  "en": "Schleswig-Holstein"
- },
- "region.th": {
-  "de": "Thüringen",
-  "en": "Thuringia"
- },
- "region.at": {
-  "de": "Österreich",
-  "en": "Austria"
- },
- "region.ch": {
-  "de": "Schweiz",
-  "en": "Switzerland"
  },
  "map.kind": {
   "de": "Kartenart",
@@ -535,10 +459,6 @@
   "de": "Erstes Revier zeichnen",
   "en": "Draw your first hunting ground"
  },
- "map.seatsGood": {
-  "de": "Heute passen %d Sitze zum Wind",
-  "en": "%d stands fit today's wind"
- },
  "map.press.title": {
   "de": "Hier eintragen",
   "en": "Add here"
@@ -562,14 +482,6 @@
  "seat.goodWinds": {
   "de": "Gute Windrichtungen: %@",
   "en": "Good wind directions: %@"
- },
- "seat.scentOnly": {
-  "de": "Wind %1$@ · dein Geruch zieht nach %2$@",
-  "en": "Wind %1$@ · your scent drifts %2$@"
- },
- "seat.windText": {
-  "de": "Wind %1$@ · dein Geruch zieht nach %2$@ · gut bei %3$@",
-  "en": "Wind %1$@ · your scent drifts %2$@ · good with %3$@"
  },
  "seat.lastHarvest": {
   "de": "Zuletzt: %1$@ am %2$@",
@@ -627,10 +539,6 @@
   "de": "Geschlecht",
   "en": "Sex"
  },
- "form.age": {
-  "de": "Altersklasse",
-  "en": "Age class"
- },
  "form.weight": {
   "de": "Gewicht (aufgebr.)",
   "en": "Weight (dressed)"
@@ -664,8 +572,8 @@
   "en": "Place"
  },
  "form.place.footer": {
-  "de": "Vom Sitz oder vom eigenen Standort übernommen. Lange auf die Karte drücken, um genau dort einzutragen.",
-  "en": "Taken from the stand or your location. Long-press the map to add exactly there."
+  "de": "Vom Sitz, vom eigenen Standort im Revier oder von der Kartenmitte übernommen. Tippe auf den Ort, um ihn zu ändern.",
+  "en": "Taken from the stand, your location in the ground or the map centre. Tap the place to change it."
  },
  "form.photo": {
   "de": "Foto hinzufügen",
@@ -712,8 +620,8 @@
   "en": "head"
  },
  "log.year.footer": {
-  "de": "Jagdjahr %@ (1. April bis 31. März)",
-  "en": "Hunting year %@ (1 April to 31 March)"
+  "de": "Jagdjahr %@ (1. April bis 31. März, nach deutschem Recht)",
+  "en": "Hunting year %@ (1 April to 31 March, German law)"
  },
  "log.empty.title": {
   "de": "Noch nichts eingetragen",
@@ -791,10 +699,6 @@
   "de": "Nachtzeit ab",
   "en": "Night from"
  },
- "sit.wind": {
-  "de": "Wind %@",
-  "en": "Wind %@"
- },
  "sit.wind.manual": {
   "de": "Tippen zum Wählen",
   "en": "Tap to set"
@@ -804,8 +708,8 @@
   "en": "%d %% lit"
  },
  "map.fitShort": {
-  "de": "%d Sitze passen heute",
-  "en": "%d stands fit today"
+  "de": "%d Sitze passen",
+  "en": "%d stands fit"
  },
  "sit.best": {
   "de": "Bester Sitz",
@@ -814,10 +718,6 @@
  "wind.forecast": {
   "de": "Wind aus Apple Wetter",
   "en": "Wind from Apple Weather"
- },
- "wind.bft.apple": {
-  "de": "%d Bft · Apple Wetter",
-  "en": "%d Bft · Apple Weather"
  },
  "wind.forecast.footer": {
   "de": "Dazu geht nur der auf etwa 1 km gerundete Ort deines Reviers an Apple. Ohne Netz bleibt die Eingabe von Hand.",
@@ -836,12 +736,12 @@
   "en": "Choose day"
  },
  "map.fitOne": {
-  "de": "1 Sitz passt heute",
-  "en": "1 stand fits today"
+  "de": "1 Sitz passt",
+  "en": "1 stand fits"
  },
  "map.fitNone": {
-  "de": "Heute passt kein Sitz",
-  "en": "No stand fits today"
+  "de": "kein Sitz passt",
+  "en": "no stand fits"
  },
  "sit.windNow": {
   "de": "Wind jetzt",
@@ -896,8 +796,8 @@
   "en": "With Premium: harvest per stand"
  },
  "sit.footer": {
-  "de": "Büchsenlicht als Richtwert aus der bürgerlichen Dämmerung, auf dem iPhone gerechnet. Nachtzeit nach § 19 BJagdG: 1,5 Stunden nach Sonnenuntergang. Maßgeblich sind Sicht und Landesrecht.",
-  "en": "Shooting light is a guide based on civil twilight, calculated on this iPhone. Night time per German hunting law: 1.5 hours after sunset. Visibility and local law decide."
+  "de": "Büchsenlicht als Richtwert aus der bürgerlichen Dämmerung, auf dem iPhone gerechnet. Nachtzeit nach deutschem Recht (§ 19 BJagdG): ab 1,5 Stunden nach Sonnenuntergang. In Österreich, der Schweiz und anderen Ländern gelten eigene Regeln. Maßgeblich sind Sicht und örtliches Recht.",
+  "en": "Shooting light is a guide based on civil twilight, calculated on this iPhone. Night time under German law (§ 19 BJagdG): from 1.5 hours after sunset. Austria, Switzerland and other countries have their own rules. Visibility and local law decide."
  },
  "moon.new": {
   "de": "Neumond",
@@ -931,18 +831,6 @@
   "de": "abnehmende Sichel",
   "en": "Waning crescent"
  },
- "me.reviere": {
-  "de": "Reviere",
-  "en": "Grounds"
- },
- "me.facilities": {
-  "de": "Einrichtungen",
-  "en": "Facilities"
- },
- "me.entries": {
-  "de": "Einträge",
-  "en": "Entries"
- },
  "me.section.reviere": {
   "de": "Meine Reviere",
   "en": "My hunting grounds"
@@ -964,12 +852,8 @@
   "en": "Rename hunting ground"
  },
  "me.section.hunt": {
-  "de": "Jagd",
-  "en": "Hunting"
- },
- "me.region": {
-  "de": "Bundesland/Land",
-  "en": "State/country"
+  "de": "Daten sichern",
+  "en": "Back up data"
  },
  "me.backup": {
   "de": "Sichern",
@@ -1090,14 +974,6 @@
  "q.welcome.b3": {
   "de": "Streckenliste zum Jagdjahresende teilen",
   "en": "Share the harvest list at the end of the season"
- },
- "q.region.title": {
-  "de": "Wo jagst du?",
-  "en": "Where do you hunt?"
- },
- "q.region.sub": {
-  "de": "Für Altersklassen und spätere Jagdzeiten.",
-  "en": "For age classes and, later, hunting seasons."
  },
  "q.role.title": {
   "de": "Wie jagst du?",
@@ -1222,6 +1098,190 @@
  "draw.setHere": {
   "de": "Punkt am Fadenkreuz setzen",
   "en": "Add point at crosshair"
+ },
+ "sex.dontKnow": {
+  "de": "weiß ich nicht",
+  "en": "not sure"
+ },
+ "part.morning": {
+  "de": "morgens 4–9",
+  "en": "morning 4–9"
+ },
+ "part.day": {
+  "de": "tagsüber 9–16",
+  "en": "daytime 9–16"
+ },
+ "part.evening": {
+  "de": "abends 16–22",
+  "en": "evening 16–22"
+ },
+ "part.night": {
+  "de": "nachts 22–4",
+  "en": "night 22–4"
+ },
+ "log.dayparts": {
+  "de": "Sichtungen nach Tageszeit",
+  "en": "Sightings by time of day"
+ },
+ "log.allGrounds": {
+  "de": "Alle Reviere",
+  "en": "All grounds"
+ },
+ "form.edit.sighting": {
+  "de": "Sichtung bearbeiten",
+  "en": "Edit sighting"
+ },
+ "place.choose": {
+  "de": "Ort auf der Karte wählen",
+  "en": "Choose place on the map"
+ },
+ "place.use": {
+  "de": "Diesen Ort nehmen",
+  "en": "Use this place"
+ },
+ "place.zoom": {
+  "de": "Zoome näher heran und schiebe die Stelle unter das Fadenkreuz.",
+  "en": "Zoom in and move the spot under the crosshair."
+ },
+ "place.missing": {
+  "de": "Ohne Ort lässt sich der Eintrag nicht sichern. Wähle ihn auf der Karte.",
+  "en": "The entry can't be saved without a place. Choose it on the map."
+ },
+ "place.picked": {
+  "de": "auf der Karte gewählt",
+  "en": "chosen on the map"
+ },
+ "place.stored": {
+  "de": "wie eingetragen",
+  "en": "as entered"
+ },
+ "place.here": {
+  "de": "mein Standort",
+  "en": "my location"
+ },
+ "place.center": {
+  "de": "Kartenmitte",
+  "en": "map centre"
+ },
+ "map.locate": {
+  "de": "Mein Standort",
+  "en": "My location"
+ },
+ "map.layer.note": {
+  "de": "Auch in der Übersicht zeigen",
+  "en": "Also show when zoomed out"
+ },
+ "location.off.title": {
+  "de": "Standort ist ausgeschaltet",
+  "en": "Location is turned off"
+ },
+ "location.off.message": {
+  "de": "Erlaube den Standort in den Einstellungen, damit die Karte zeigt, wo du bist. Alles andere geht auch ohne.",
+  "en": "Allow location in Settings so the map can show where you are. Everything else works without it."
+ },
+ "location.off.open": {
+  "de": "Einstellungen öffnen",
+  "en": "Open Settings"
+ },
+ "wind.stamp": {
+  "de": "Stand %1$@ · %2$@",
+  "en": "As of %1$@ · %2$@"
+ },
+ "wind.source.apple": {
+  "de": "Apple Wetter",
+  "en": "Apple Weather"
+ },
+ "wind.source.hand": {
+  "de": "von Hand",
+  "en": "set by hand"
+ },
+ "wind.loading": {
+  "de": "Wind wird geholt …",
+  "en": "Getting wind …"
+ },
+ "wind.failed": {
+  "de": "Apple Wetter nicht erreichbar",
+  "en": "Apple Weather not reachable"
+ },
+ "wind.failed.d": {
+  "de": "Wähle den Wind oben von Hand oder versuche es mit Netz noch einmal.",
+  "en": "Set the wind by hand above, or try again with a connection."
+ },
+ "wind.retry": {
+  "de": "Erneut versuchen",
+  "en": "Try again"
+ },
+ "wind.needsPlace": {
+  "de": "Zeichne zuerst ein Revier oder setze einen Sitz, damit klar ist, für welchen Ort.",
+  "en": "Draw a ground or place a stand first, so it is clear for which place."
+ },
+ "seat.sitHere": {
+  "de": "Hier ansitzen",
+  "en": "Sit here today"
+ },
+ "seat.sighting": {
+  "de": "Sichtung hier",
+  "en": "Sighting here"
+ },
+ "seat.more": {
+  "de": "Mehr",
+  "en": "More"
+ },
+ "seat.fits": {
+  "de": "Wind %@ passt",
+  "en": "Wind %@ fits"
+ },
+ "seat.betterAt": {
+  "de": "Besser bei %@",
+  "en": "Better with %@"
+ },
+ "seat.goodAt": {
+  "de": "Gut bei %@",
+  "en": "Good with %@"
+ },
+ "facility.checkNow": {
+  "de": "Heute kontrolliert",
+  "en": "Checked today"
+ },
+ "sit.yours": {
+  "de": "Dein Sitz heute",
+  "en": "Your stand today"
+ },
+ "sit.showBest": {
+  "de": "Besten Sitz zeigen",
+  "en": "Show best stand"
+ },
+ "sit.windThen": {
+  "de": "Wind zum Lichtende",
+  "en": "Wind at last light"
+ },
+ "sit.unknown": {
+  "de": "unbekannt",
+  "en": "unknown"
+ },
+ "sit.windUnknown": {
+  "de": "Wind für diesen Tag unbekannt",
+  "en": "Wind unknown for this day"
+ },
+ "sit.windUnknown.d": {
+  "de": "Mit „Wind aus Apple Wetter“ siehst du die nächsten neun Tage.",
+  "en": "With “Wind from Apple Weather” you see the next nine days."
+ },
+ "sit.noPlace": {
+  "de": "Dafür fehlt ein Ort: Revier zeichnen oder Standort erlauben.",
+  "en": "Needs a place: draw a ground or allow location."
+ },
+ "plan.s1.guest": {
+  "de": "Freiwillig: Deine Sitze gehen auch ohne Grenze.",
+  "en": "Optional: your stands work without a boundary."
+ },
+ "plan.why": {
+  "de": "Warum der Wind zählt",
+  "en": "Why the wind matters"
+ },
+ "plan.why.d": {
+  "de": "Wild riecht dich, lange bevor es dich sieht. „SW“ heißt: Der Wind kommt aus Südwest und trägt deinen Geruch nach Nordost.",
+  "en": "Game smells you long before it sees you. “SW” means the wind comes from the south-west and carries your scent north-east."
  },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",

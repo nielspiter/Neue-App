@@ -23,7 +23,7 @@ Regeln für diesen Text:
   (`weeklyID: nil`), 7 Tage gratis nur beim Jahresabo für neue Abonnenten (`trialDays: 7`).
 - Keine Konkurrenten, keine fremden App- oder Markennamen in Stichwörtern und Bildern (Richtlinie 2.3.7), keine Sterne, keine
   Nutzerzahlen (Messlatte Nr. 38). „Apple-Karten“ steht nur als Quelle des Kartenbilds in der Beschreibung.
-- Die App ist für die Jagd in Deutschland, Österreich und der Schweiz gebaut (Bundesland/Land-Auswahl, § 19 BJagdG). Das steht
+- Die App ist für die Jagd in Deutschland, Österreich und der Schweiz gebaut (Nachtzeit und Jagdjahr nach deutschem Recht, so gekennzeichnet). Das steht
   in jeder Sprache ehrlich dabei.
 - Stichwörter: höchstens 100 Zeichen, kommagetrennt ohne Leerzeichen nach Kommas, keine Wörter aus Name oder Untertitel doppelt.
 
@@ -61,15 +61,15 @@ DIE KARTE
 • Tipp auf einen Sitz: wohin dein Geruch beim heutigen Wind zieht, Entfernungsringe 100–300 m, letzte Erlegung und Sichtung.
 
 WELCHER SITZ PASST HEUTE?
-Für jeden Sitz wählst du die guten Windrichtungen, den Wind des Tages setzt du von Hand. Die Karte zeigt jeden Sitz grün, gelb oder rot, mit Begründung. Eine Wind-Vorhersage ist noch nicht eingebaut.
+Für jeden Sitz wählst du die guten Windrichtungen, den Wind des Tages setzt du von Hand. Die Karte zeigt an jedem Sitz, wohin dein Geruch zieht, in Grün, Gelb oder Rot, mit Begründung.
 
 ANSITZ HEUTE
-Sonnenauf- und -untergang, Büchsenlicht als Richtwert (bürgerliche Dämmerung), Nachtzeit nach § 19 BJagdG als Hinweis und die Mondphase. Auf dem iPhone gerechnet, auch ohne Netz. Maßgeblich sind Sicht und Landesrecht.
+Sonnenauf- und -untergang, Büchsenlicht als Richtwert (bürgerliche Dämmerung), Nachtzeit nach § 19 BJagdG als Hinweis, Mondphase, Mondauf- und -untergang. Auf dem iPhone gerechnet, auch ohne Netz. Maßgeblich sind Sicht und Landesrecht.
 
 STRECKE UND SICHTUNGEN
 • Abschuss mit wenigen Tipps: Wildart, Geschlecht, Altersklasse, Gewicht, Jagdart, Sitz, Foto und Notiz.
 • Weidmännische Namen wie Rehbock, Ricke oder Überläufer.
-• Strecke nach Jagdjahr, Filter nach Wildart; Sichtungen mit Anzahl und Uhrzeit.
+• Strecke nach Jagdjahr, Filter nach Wildart und Revier; Sichtungen mit Anzahl, Uhrzeit und Tageszeit-Übersicht.
 • Streckenliste teilen: eine Vorlage für deine eigene Meldung. Die App meldet nichts an Behörden.
 
 GUT ZU WISSEN
@@ -454,7 +454,7 @@ PREMIUM
   übrigen Sprachen nicht verwenden.
 - Store-Texte FR, ES, IT, PT, NL, PL von einem zweiten Modell oder Muttersprachlern gegenlesen lassen (Jagd-Fachwörter, Stichwörter
   je Markt). Klären, ob die Store-Einträge außerhalb von DE/AT/CH überhaupt veröffentlicht werden sollen, da die App für die Jagd in
-  Deutschland, Österreich und der Schweiz gebaut ist (Bundesland/Land-Auswahl, § 19 BJagdG).
+  Deutschland, Österreich und der Schweiz gebaut ist (Nachtzeit und Jagdjahr nach deutschem Recht, so gekennzeichnet).
 - Name und Anschrift in `docs/jagdkarte/privacy.html`, Support-Adresse in `support.html` (Inhaber); Datenschutz-Link vorher prüfen.
 - Später, erst nach Bau und Bildschirmfotos bewerben: Wind-Vorhersage (WeatherKit), geprüfte Jagdzeiten je Land, Heatmap nach
   Tageszeit, Webversion mit iCloud-Abgleich.

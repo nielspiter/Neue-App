@@ -45,6 +45,36 @@ enum Geo {
         return abs(sum) / 2 / 10_000
     }
 
+    /// Punkt in `meters` Entfernung Richtung `bearing` (0° = Norden, im Uhrzeigersinn).
+    static func offset(_ c: Coord, bearing: Double, meters: Double) -> Coord {
+        let b = bearing * .pi / 180
+        return Coord(lat: c.lat + meters * cos(b) / 111_320,
+                     lon: c.lon + meters * sin(b) / (111_320 * cos(c.lat * .pi / 180)))
+    }
+
+    /// Kreisbogen um `c`, `spread` Grad breit, in der Mitte Richtung `bearing`.
+    static func arc(_ c: Coord, bearing: Double, spread: Double, meters: Double, steps: Int = 10) -> [Coord] {
+        (0...steps).map { offset(c, bearing: bearing - spread / 2 + spread * Double($0) / Double(steps), meters: meters) }
+    }
+
+    /// Geruchsfahne: Keil vom Sitz in Richtung der Witterung.
+    static func wedge(_ c: Coord, bearing: Double, spread: Double = 40, meters: Double) -> [Coord] {
+        [c] + arc(c, bearing: bearing, spread: spread, meters: meters)
+    }
+
+    /// Abstand in Metern vom Punkt zur nächsten Stelle der Grenze.
+    static func distance(toBoundary polygon: [Coord], _ p: Coord) -> Double {
+        guard !polygon.isEmpty else { return .infinity }
+        let kLat = 111_320.0, kLon = 111_320.0 * cos(p.lat * .pi / 180)
+        let xy = polygon.map { (x: ($0.lon - p.lon) * kLon, y: ($0.lat - p.lat) * kLat) }
+        return xy.indices.map { i in
+            let a = xy[i], b = xy[(i + 1) % xy.count]
+            let dx = b.x - a.x, dy = b.y - a.y, len = dx * dx + dy * dy
+            let t = len == 0 ? 0 : min(max(-(a.x * dx + a.y * dy) / len, 0), 1)
+            return hypot(a.x + t * dx, a.y + t * dy)
+        }.min() ?? .infinity
+    }
+
     /// Liegt der Punkt im Vieleck? (Strahl-Verfahren)
     static func contains(_ polygon: [Coord], _ p: Coord) -> Bool {
         guard polygon.count >= 3 else { return false }
@@ -140,7 +170,7 @@ enum GameName {
 
     static func choices(for species: Species) -> [Choice] {
         guard species.isHoofed else {
-            return [Sex.male, .female].map { Choice(sex: $0, age: .unknown, title: $0.title) }
+            return Sex.allCases.map { Choice(sex: $0, age: .unknown, title: $0 == .unknown ? T("sex.dontKnow") : $0.title) }
         }
         var raw: [(Sex, AgeClass, String)] = []
         for age in [AgeClass.young, .yearling, .adult] {
@@ -247,7 +277,28 @@ enum WindFit: Int, Comparable, Sendable {
     }
 }
 
-/// Jagdjahr: 1. April bis 31. März (§ 11 Abs. 4 BJagdG).
+/// Tageszeit einer Sichtung nach der Uhr: morgens 4–9, tagsüber 9–16, abends 16–22, sonst nachts.
+enum DayPart: String, CaseIterable, Identifiable {
+    case morning, day, evening, night
+    var id: String { rawValue }
+    var title: String { T("part.\(rawValue)") }
+
+    static func of(_ date: Date, calendar: Calendar = .current) -> DayPart {
+        switch calendar.component(.hour, from: date) {
+        case 4..<9: return .morning
+        case 9..<16: return .day
+        case 16..<22: return .evening
+        default: return .night
+        }
+    }
+
+    /// Stück je Tageszeit, immer alle vier.
+    static func counts(_ items: [(date: Date, count: Int)], calendar: Calendar = .current) -> [DayPart: Int] {
+        items.reduce(into: Dictionary(uniqueKeysWithValues: allCases.map { ($0, 0) })) { $0[of($1.date, calendar: calendar), default: 0] += $1.count }
+    }
+}
+
+/// Jagdjahr: 1. April bis 31. März (deutsches Recht, § 11 Abs. 4 BJagdG).
 enum HuntingYear {
     /// Startjahr des Jagdjahres, in dem `date` liegt (Dezember 2026 → 2026, Februar 2027 → 2026).
     static func startYear(of date: Date, calendar: Calendar = .current) -> Int {
@@ -266,12 +317,4 @@ enum HuntingYear {
     static func title(startYear: Int) -> String {
         "\(startYear)/\(String(format: "%02d", (startYear + 1) % 100))"
     }
-}
-
-/// Bundesländer und Nachbarländer (für Altersklassen-Bezeichnungen und spätere Jagdzeiten-Tabellen).
-enum HuntingRegion: String, CaseIterable, Identifiable, Codable, Sendable {
-    case bw, by, be, bb, hb, hh, he, mv, ni, nw, rp, sl, sn, st, sh, th, at, ch
-
-    var id: String { rawValue }
-    var title: String { T("region.\(rawValue)") }
 }
