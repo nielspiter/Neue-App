@@ -38,6 +38,20 @@ enum AppRecipe {
     static let bad = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 1.0, green: 0.45, blue: 0.47, alpha: 1) : UIColor(red: 0xAD / 255, green: 0x0A / 255, blue: 0x22 / 255, alpha: 1) })
 
+    /// Feine Linie unausgewählter Auswahl-Knöpfe #D5DADD (Designprüfung D6).
+    static let chipLine = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x3A / 255, green: 0x3C / 255, blue: 0x42 / 255, alpha: 1) : UIColor(red: 0xD5 / 255, green: 0xDA / 255, blue: 0xDD / 255, alpha: 1) })
+
+    /// Farben der Geruchsfahne (Designprüfung D2): passt #1F6B4A, knapp #C98200, heute nicht #C62828.
+    static func flagColor(_ fit: WindFit) -> Color {
+        switch fit {
+        case .good: return Color(red: 0x1F / 255, green: 0x6B / 255, blue: 0x4A / 255)
+        case .borderline: return Color(red: 0xC9 / 255, green: 0x82 / 255, blue: 0x00 / 255)
+        case .bad: return Color(red: 0xC6 / 255, green: 0x28 / 255, blue: 0x28 / 255)
+        case .unknown: return Color.gray
+        }
+    }
+
     static func color(_ fit: WindFit) -> Color {
         switch fit {
         case .good: return good

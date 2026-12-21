@@ -38,6 +38,7 @@ struct RootView: View {
     @State private var pendingKind: EntryKind?
     @State private var request: EntryRequest?
     @State private var drawRequest = 0
+    @State private var focus = MapFocus()
 
     var body: some View {
         TabShell(
@@ -53,6 +54,7 @@ struct RootView: View {
             scanLabel: T("entry.title"),
             onScan: { showMenu = true }
         )
+        .environment(focus)
         .sheet(isPresented: $showMenu, onDismiss: {
             if let kind = pendingKind {
                 pendingKind = nil
@@ -84,6 +86,9 @@ struct RootView: View {
         }
     }
 
+    /// Ort für [+]: auf der Karte die Kartenmitte (dort schaut man hin), sonst der eigene Standort (P2).
+    private var here: Coord? { (tab == "map" ? focus.center : nil) ?? location.last }
+
     /// Öffnet ein Formular oder das Zeichnen. Gratis: ein Revier und `AppRecipe.freeFacilities` Einrichtungen.
     private func openEntry(_ kind: EntryKind, _ coord: Coord?, _ facilityID: UUID?) {
         let premium = core.purchases.hasAccess
@@ -100,9 +105,9 @@ struct RootView: View {
                 core.isPaywallPresented = true
                 return
             }
-            request = EntryRequest(kind: kind, coord: coord ?? location.last, facilityID: nil)
+            request = EntryRequest(kind: kind, coord: coord ?? here, facilityID: nil)
         case .harvest, .sighting:
-            request = EntryRequest(kind: kind, coord: coord ?? location.last, facilityID: facilityID)
+            request = EntryRequest(kind: kind, coord: coord ?? (facilityID == nil ? here : nil), facilityID: facilityID)
         }
     }
 }

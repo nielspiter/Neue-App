@@ -12,28 +12,39 @@ struct SitView: View {
     @Query(sort: \Revier.created) private var reviere: [Revier]
     @Query(sort: \Facility.name) private var facilities: [Facility]
     @Query private var harvests: [Harvest]
-    @State private var date = Date()
+    @AppStorage("map.revier") private var revierRaw = ""
+    @AppStorage("region") private var regionRaw = OnboardingStore.load()["region"] ?? HuntingRegion.he.rawValue
+    @State private var date = ScreenshotSupport.now
     @State private var showWind = false
     @State private var pickDay = false
 
-    private var place: Coord { reviere.first?.center ?? location.last ?? DemoData.center }
-    private var day: Astro.Day { Astro.day(date, lat: place.lat, lon: place.lon) }
+    /// Ort für Licht und Mond: gewähltes Revier, sonst eigener Standort. Ohne Ort kein erfundener Ort (Prüfung 22.12., P2).
+    private var place: Coord? { (reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first)?.center ?? location.last }
+    private var day: Astro.Day? { place.map { Astro.day(date, lat: $0.lat, lon: $0.lon) } }
     private var moon: Astro.Moon { Astro.moon(date) }
+    private var isToday: Bool { Calendar.current.isDate(date, inSameDayAs: ScreenshotSupport.now) }
+    /// Wind für den gewählten Tag: heute der aktuelle, sonst Apple-Stundenwert zum Lichtende – nie der heutige Handwert (P4).
+    private var shown: WindStore.HourWind? { wind.wind(at: isToday ? date : (day?.civilDusk ?? date), now: ScreenshotSupport.now) }
+    private var dir: WindDir? { shown?.direction }
     private var seats: [Facility] {
-        facilities.filter(\.kind.isSeat).sorted { ($0.fit(wind.direction), $0.name) < ($1.fit(wind.direction), $1.name) }
+        facilities.filter(\.kind.isSeat).sorted { ($0.fit(dir), $0.name) < ($1.fit(dir), $1.name) }
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                    headline
                     bestSeatDial
+                    headline
                     seatSection
-                    lightCard
+                    if day != nil {
+                        lightCard
+                    } else {
+                        JKHint(title: T("sit.noPlace.title"), message: T("sit.noPlace.message"))
+                    }
                     moonTile
                     perSeatSection
-                    Text(T("sit.footer")).jkRole(.note).foregroundStyle(.secondary)
+                    Text(footer).jkRole(.note).foregroundStyle(.secondary)
                 }
                 .padding(PremiumMetrics.outer)
             }
@@ -63,20 +74,47 @@ struct SitView: View {
         }
     }
 
-    // MARK: Markenzeichen: große Wind-Scheibe des besten Sitzes (Blindtest Runde 3, Nr. 1)
+    private var footer: String {
+        let region = HuntingRegion(rawValue: regionRaw)
+        return [T("sit.footer"), region == .at || region == .ch ? T("law.deOnly") : nil].compactMap { $0 }.joined(separator: " ")
+    }
+
+    /// Anteil des Büchsenlichts, der heute noch bleibt (für den Bogen um den Kompass).
+    private var lightLeft: Double {
+        guard let day, let dawn = day.civilDawn, let dusk = day.civilDusk, dusk > dawn else { return 0 }
+        guard isToday else { return 1 }
+        return min(max(dusk.timeIntervalSince(date) / dusk.timeIntervalSince(dawn), 0), 1)
+    }
+
+    // MARK: Markenzeichen: großer Kompass des besten Sitzes (Designprüfung D5: Kompass ist der Held)
 
     @ViewBuilder private var bestSeatDial: some View {
         if let best = seats.first {
-            let fit = best.fit(wind.direction)
-            HStack(spacing: 20) {
-                WindCompass(good: best.goodWinds, wind: wind.direction, size: 132)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(T("sit.best")).jkRole(.note).foregroundStyle(.secondary)
-                    Text(best.name).font(JKFont.heading(24)).lineLimit(2).minimumScaleFactor(0.7)
-                    Text(fit.title).jkRole(.bodyStrong).foregroundStyle(AppRecipe.color(fit))
+            let fit = best.fit(dir)
+            VStack(spacing: 12) {
+                ZStack {
+                    // Büchsenlicht als Außenbogen 6 pt in #FFC400: so viel Licht bleibt heute noch.
+                    Circle().stroke(AppRecipe.hairline, lineWidth: 6).frame(width: 244, height: 244)
+                    Circle().trim(from: 0, to: lightLeft)
+                        .stroke(Color(red: 1, green: 0xC4 / 255, blue: 0), style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .frame(width: 244, height: 244)
+                        .accessibilityHidden(true)
+                    WindCompass(good: best.goodWinds, wind: dir, size: 220)
                 }
-                Spacer(minLength: 0)
+                .padding(.top, 8)
+                VStack(spacing: 4) {
+                    Text(T("sit.best")).jkRole(.note).foregroundStyle(.secondary)
+                    Text(best.name).font(JKFont.heading(30)).lineLimit(1).minimumScaleFactor(0.6)
+                    if let symbol = fit.symbol {
+                        Label(fit.title, systemImage: symbol).jkRole(.bodyStrong).foregroundStyle(AppRecipe.color(fit))
+                    } else {
+                        Text(isToday ? T("sit.reason.noWind") : T("sit.wind.unknownDay")).jkRole(.bodyStrong).foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.bottom, 8)
             }
+            .frame(maxWidth: .infinity)
             .padding(16)
             .jkCard()
             .accessibilityElement(children: .combine)
@@ -89,29 +127,30 @@ struct SitView: View {
         HStack(spacing: 0) {
             Button { showWind = true } label: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("sit.windNow")).jkRole(.note).foregroundStyle(.secondary)
+                    Text(isToday ? T("sit.windNow") : T("sit.windAtDusk")).jkRole(.note).foregroundStyle(.secondary)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        if let w = wind.direction {
+                        if let shown {
                             Image(systemName: "location.north.fill")
-                                .rotationEffect(.degrees(w.scentDegrees))
+                                .rotationEffect(.degrees(shown.direction.scentDegrees))
                                 .accessibilityHidden(true)
-                            Text("\(w.title) \(wind.strength)").font(JKFont.display(40)).minimumScaleFactor(0.6).lineLimit(1)
+                            Text("\(shown.direction.title) \(shown.strength)").font(JKFont.display(40)).minimumScaleFactor(0.6).lineLimit(1)
                         } else {
-                            Text(T("wind.choose")).font(JKFont.heading(20))
+                            Text(isToday ? T("wind.choose") : T("sit.wind.unknownDay")).font(JKFont.heading(20)).fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    Text(wind.direction == nil ? T("sit.wind.manual") : (wind.fromForecast ? T("wind.bft.apple", wind.strength) : T("wind.bft", wind.strength))).jkRole(.note).foregroundStyle(.secondary)
+                    Text(windNote).jkRole(.note).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, minHeight: 96, alignment: .leading)
                 .padding(12)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .disabled(!isToday)
             Rectangle().fill(AppRecipe.hairline).frame(width: 1).padding(.vertical, 12).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("sit.lightUntil")).jkRole(.note).foregroundStyle(.secondary)
-                Text(day.civilDusk?.clock ?? "–").font(JKFont.display(40)).minimumScaleFactor(0.6).lineLimit(1)
-                if let dusk = day.civilDusk, dusk > date, Calendar.current.isDate(dusk, inSameDayAs: date) {
+                Text(day?.civilDusk?.clock ?? "–").font(JKFont.display(40)).minimumScaleFactor(0.6).lineLimit(1)
+                if let dusk = day?.civilDusk, dusk > date, Calendar.current.isDate(dusk, inSameDayAs: date) {
                     Text(T("sit.remaining", dusk.timeIntervalSince(date).hoursMinutes)).jkRole(.note).foregroundStyle(.secondary)
                 } else {
                     Text(T("sit.light")).jkRole(.note).foregroundStyle(.secondary)
@@ -124,9 +163,18 @@ struct SitView: View {
         .jkCard()
     }
 
+    /// Herkunft und Uhrzeit des Windes (P1/P4).
+    private var windNote: String {
+        guard let shown else { return isToday ? T("sit.wind.manual") : T("sit.wind.unknownDay.note") }
+        if !isToday { return T("wind.forecastHour", shown.date.clock) }
+        let source = wind.fromForecast ? T("wind.bft.apple", shown.strength) : T("wind.bft", shown.strength)
+        return wind.updatedAt.map { source + " · " + T("wind.asOf", $0.clock) } ?? source
+    }
+
     // MARK: Licht
 
-    private var lightCard: some View {
+    @ViewBuilder private var lightCard: some View {
+        if let day {
         VStack(alignment: .leading, spacing: PremiumMetrics.row) {
             Text(T("sit.light")).jkRole(.note).foregroundStyle(.secondary)
             if let dawn = day.civilDawn, let dusk = day.civilDusk {
@@ -148,6 +196,7 @@ struct SitView: View {
         }
         .padding(PremiumMetrics.outer)
         .jkCard()
+        }
     }
 
     private func labelled(_ title: String, _ value: String?) -> some View {
@@ -185,9 +234,9 @@ struct SitView: View {
             } else {
                 // Der beste Sitz steht schon groß in der Wind-Scheibe oben; hier nur die übrigen (v6-Nachbau: doppelt).
                 ForEach(Array(seats.dropFirst())) { f in
-                    let fit = f.fit(wind.direction)
+                    let fit = f.fit(dir)
                     HStack(spacing: 14) {
-                        WindCompass(good: f.goodWinds, wind: wind.direction, size: 52)
+                        WindCompass(good: f.goodWinds, wind: dir, size: 52)
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(alignment: .firstTextBaseline) {
                                 Text(f.name).font(JKFont.heading(20))
@@ -209,7 +258,7 @@ struct SitView: View {
     private func reason(_ f: Facility) -> String {
         let good = f.goodWinds.map(\.title).joined(separator: ", ")
         if f.goodWinds.isEmpty { return T("sit.reason.noWinds") }
-        guard let w = wind.direction else { return T("seat.goodWinds", good) }
+        guard let w = dir else { return isToday ? T("seat.goodWinds", good) : T("sit.wind.unknownDay") }
         switch f.fit(w) {
         case .good: return T("sit.reason.good", w.title, good)
         case .borderline: return T("sit.reason.borderline", good)

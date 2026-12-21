@@ -8,6 +8,7 @@ struct JagdKarteApp: App {
     @State private var wind = WindStore()
     @State private var location = LocationProvider()
     @AppStorage(LanguageChoice.storageKey) private var language = ""
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -27,7 +28,23 @@ struct JagdKarteApp: App {
             .textCase(nil)
             .environment(\.locale, LanguageChoice.locale)
             .id(language)
+            // Prüfung 22.12. (P1): beim Zurückkehren und alle 10 Minuten alten Wind verwerfen und Apple Wetter neu fragen.
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await refreshWind() } }
+            }
+            .task {
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(600))
+                    await refreshWind()
+                }
+            }
         }
         .modelContainer(for: [Revier.self, Facility.self, Harvest.self, Sighting.self])
+    }
+
+    @MainActor
+    private func refreshWind() async {
+        wind.revalidate()
+        if let place = wind.lastPlace ?? location.last { await wind.refresh(at: place) }
     }
 }

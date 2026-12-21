@@ -1,0 +1,3 @@
+# Für .github/workflows/testflight.yml: Berechtigungen vor dem Export ins Archiv eintragen (Apple Wetter).
+# Die Datei Config/JagdKarte.entitlements erzeugt XcodeGen aus project.yml.
+JagdKarte.app Config/JagdKarte.entitlements

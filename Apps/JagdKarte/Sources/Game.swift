@@ -237,6 +237,16 @@ enum WindFit: Int, Comparable, Sendable {
         }
     }
 
+    /// Zeichen für Farbenblinde: Haken, Welle, Kreuz.
+    var symbol: String? {
+        switch self {
+        case .good: return "checkmark"
+        case .borderline: return "water.waves"
+        case .bad: return "xmark"
+        case .unknown: return nil
+        }
+    }
+
     var title: String {
         switch self {
         case .good: return T("fit.good")
@@ -244,6 +254,33 @@ enum WindFit: Int, Comparable, Sendable {
         case .bad: return T("fit.bad")
         case .unknown: return T("fit.unknown")
         }
+    }
+}
+
+/// Geruchsfahne (Designprüfung D2): Keil von 40° in die Richtung, in die die Witterung zieht, außen in drei Stufen auslaufend.
+enum ScentFlag {
+    static let halfAngle = 20.0
+    /// Länge in Metern (bei Revier-Zoom etwa 90 pt).
+    static let length = 450.0
+    /// Stufen als Anteil der Länge mit Deckkraft (innen 28 %).
+    static let bands: [(inner: Double, outer: Double, opacity: Double)] = [(0, 0.6, 0.28), (0.6, 0.8, 0.17), (0.8, 1.0, 0.08)]
+
+    /// Ringstück zwischen `inner` und `outer` Metern um `bearing` (Grad, 0 = Nord, im Uhrzeigersinn).
+    static func polygon(from c: Coord, bearing: Double, inner: Double, outer: Double, steps: Int = 8) -> [Coord] {
+        let angles = (0...steps).map { bearing - halfAngle + Double($0) * 2 * halfAngle / Double(steps) }
+        let outerArc = angles.map { c.offset(meters: outer, bearing: $0) }
+        let innerArc = inner <= 0 ? [c] : angles.reversed().map { c.offset(meters: inner, bearing: $0) }
+        return outerArc + innerArc
+    }
+}
+
+extension Coord {
+    /// Punkt in `meters` Entfernung in Richtung `bearing` (flache Näherung, auf Reviergröße genau genug).
+    func offset(meters: Double, bearing: Double) -> Coord {
+        let b = bearing * .pi / 180
+        let dLat = meters * cos(b) / 111_320
+        let dLon = meters * sin(b) / (111_320 * cos(lat * .pi / 180))
+        return Coord(lat: lat + dLat, lon: lon + dLon)
     }
 }
 

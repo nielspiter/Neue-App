@@ -89,7 +89,6 @@ struct LogView: View {
         let perSpecies = Dictionary(grouping: yearHarvests, by: \.species)
             .map { SpeciesCount(species: $0.key, count: $0.value.count) }
             .sorted { $0.count > $1.count }
-        let maxCount = perSpecies.first?.count ?? 1
         return Section {
             // Entwürfe v3 Platz 1 „Strecke · Große Zahlen“ im hellen Stil: Stückzahl groß und leicht, darunter je Wildart ein feiner
             // Balken mit der Aufschlüsselung nach Geschlecht und Altersklasse (Vorlage für die Meldung, Verbesserung aus der Bewertung).
@@ -100,19 +99,12 @@ struct LogView: View {
                 }
                 ForEach(perSpecies) { item in
                     VStack(alignment: .leading, spacing: 6) {
-                        HStack {
+                        // Designprüfung D6: keine Balken mehr, je Wildart eine Zeile mit der Zahl in 28 pt.
+                        HStack(alignment: .firstTextBaseline) {
                             Text(item.species.title).jkRole(.bodyStrong)
                             Spacer()
-                            Text("\(item.count)").jkRole(.bodyStrong).monospacedDigit()
+                            Text("\(item.count)").font(JKFont.heading(28)).monospacedDigit()
                         }
-                        GeometryReader { g in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(Color(uiColor: .tertiarySystemFill))
-                                Capsule().fill(AppRecipe.signal).frame(width: max(8, g.size.width * CGFloat(item.count) / CGFloat(maxCount)))
-                            }
-                        }
-                        .frame(height: 8)
-                        .accessibilityHidden(true)
                         // Runde 3, Nr. 3: Aufschlüsselung als kleine Zählfelder (weidmännischer Name + Zahl) statt grauem Fließtext.
                         FlowLayout(spacing: 6) {
                             ForEach(tally.filter { $0.species == item.species }) { line in

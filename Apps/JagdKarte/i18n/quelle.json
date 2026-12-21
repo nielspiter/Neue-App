@@ -1096,8 +1096,8 @@
   "en": "Where do you hunt?"
  },
  "q.region.sub": {
-  "de": "Für Altersklassen und spätere Jagdzeiten.",
-  "en": "For age classes and, later, hunting seasons."
+  "de": "Für die Jagdzeiten, sobald sie geprüft in der App sind.",
+  "en": "For hunting seasons, once they are verified in the app."
  },
  "q.role.title": {
   "de": "Wie jagst du?",
@@ -1222,6 +1222,102 @@
  "draw.setHere": {
   "de": "Punkt am Fadenkreuz setzen",
   "en": "Add point at crosshair"
+ },
+ "wind.asOf": {
+  "de": "Stand %@",
+  "en": "as of %@"
+ },
+ "wind.asOf.apple": {
+  "de": "Apple Wetter · Stand %@",
+  "en": "Apple Weather · as of %@"
+ },
+ "wind.unavailable.short": {
+  "de": "Wind unbekannt – wählen",
+  "en": "Wind unknown – set it"
+ },
+ "wind.unavailable": {
+  "de": "Apple Wetter ist gerade nicht erreichbar. Wähle den Wind bitte von Hand.",
+  "en": "Apple Weather can’t be reached right now. Please set the wind by hand."
+ },
+ "wind.noPlace": {
+  "de": "Für Apple Wetter zuerst ein Revier zeichnen oder den Standort freigeben.",
+  "en": "For Apple Weather, first draw a hunting ground or allow location."
+ },
+ "wind.forecastHour": {
+  "de": "Apple Wetter · Vorhersage für %@",
+  "en": "Apple Weather · forecast for %@"
+ },
+ "sit.windAtDusk": {
+  "de": "Wind zum Lichtende",
+  "en": "Wind at last light"
+ },
+ "sit.wind.unknownDay": {
+  "de": "Wind für diesen Tag unbekannt",
+  "en": "Wind for this day unknown"
+ },
+ "sit.wind.unknownDay.note": {
+  "de": "Vorhersage nur mit Apple Wetter, bis 9 Tage",
+  "en": "Forecast only with Apple Weather, up to 9 days"
+ },
+ "sit.reason.noWind": {
+  "de": "Erst Wind wählen",
+  "en": "Set the wind first"
+ },
+ "sit.noPlace.title": {
+  "de": "Kein Ort für Licht und Mond",
+  "en": "No place for light and moon"
+ },
+ "sit.noPlace.message": {
+  "de": "Zeichne ein Revier oder gib den Standort frei, dann rechnet die App Büchsenlicht und Nachtzeit.",
+  "en": "Draw a hunting ground or allow location, then the app calculates shooting light and night time."
+ },
+ "law.deOnly": {
+  "de": "Nachtzeit und Jagdjahr folgen hier dem deutschen Bundesjagdgesetz; in Österreich und der Schweiz gelten eigene Regeln.",
+  "en": "Night time and hunting year follow German federal hunting law here; Austria and Switzerland have their own rules."
+ },
+ "place.pick": {
+  "de": "Ort auf der Karte wählen",
+  "en": "Choose place on map"
+ },
+ "place.missing": {
+  "de": "Ort fehlt",
+  "en": "No place"
+ },
+ "place.title": {
+  "de": "Ort wählen",
+  "en": "Choose place"
+ },
+ "place.hint": {
+  "de": "Karte verschieben, bis das Fadenkreuz auf der Stelle liegt.",
+  "en": "Move the map until the crosshair is on the spot."
+ },
+ "place.take": {
+  "de": "Ort übernehmen",
+  "en": "Use this place"
+ },
+ "seat.sighting": {
+  "de": "Sichtung hier",
+  "en": "Sighting here"
+ },
+ "seat.better": {
+  "de": "Besser bei %@",
+  "en": "Better with %@"
+ },
+ "seat.more": {
+  "de": "Weitere Aktionen",
+  "en": "More actions"
+ },
+ "map.locate": {
+  "de": "Mein Standort",
+  "en": "My location"
+ },
+ "list.or": {
+  "de": "oder",
+  "en": "or"
+ },
+ "form.whichGame": {
+  "de": "Welches Wild?",
+  "en": "Which game?"
  },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",

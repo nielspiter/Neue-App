@@ -3,53 +3,165 @@ import Observation
 import CoreLocation
 import WeatherKit
 
-/// Wind für heute: von Hand gewählt (gilt bis Mitternacht) oder – nur wenn der Nutzer es einschaltet – aus Apple Wetter
+/// Wind: von Hand gewählt (gilt bis Mitternacht) oder – nur wenn der Nutzer es einschaltet – aus Apple Wetter
 /// (Aufgabe 30). Dazu geht allein der auf ~1 km gerundete Ort des Reviers an Apple; die Hand-Eingabe bleibt Rückfall und hat Vorrang.
+/// Prüfung 22.12. (JagdKarte-P1): jeder Wert trägt seine Uhrzeit. Handwerte verfallen um Mitternacht, Apple-Werte nach 3 Stunden
+/// („unbekannt“ statt alter Wind), Apple wird nach 30 Minuten neu gefragt – auch wenn die App lange im Speicher lag.
 @MainActor
 @Observable
 final class WindStore {
     private static let dirKey = "wind.dir"
     private static let strengthKey = "wind.strength"
     private static let dayKey = "wind.day"
+    private static let timeKey = "wind.time"
     /// Schalter „Wind aus Apple Wetter“ (Vorgabe aus, Datenblatt).
     static let forecastKey = "wind.forecast"
     private static let sourceKey = "wind.source"
+
+    /// Apple-Werte gelten so lange, danach ist der Wind „unbekannt“.
+    nonisolated static let forecastMaxAge: TimeInterval = 3 * 3600
+    /// Nach dieser Zeit wird Apple Wetter neu gefragt.
+    nonisolated static let refreshAfter: TimeInterval = 30 * 60
+
+    /// Wind zu einer Stunde (aus der Apple-Vorhersage).
+    struct HourWind: Equatable, Sendable {
+        var date: Date
+        var direction: WindDir
+        var strength: Int
+    }
+
+    private let defaults: UserDefaults
+    private let calendar: Calendar
+    /// Fester Wind für Bildschirmfotos (`-shotWind sw`): verfällt nie.
+    private let pinned: Bool
 
     private(set) var direction: WindDir?
     /// Windstärke in Beaufort (0–8).
     private(set) var strength: Int = 2
     /// Wert stammt aus Apple Wetter (sonst von Hand).
     private(set) var fromForecast = false
+    /// Uhrzeit des Werts („Stand 16:40“).
+    private(set) var updatedAt: Date?
+    /// Letzte Anfrage an Apple Wetter schlug fehl (kein Netz, keine Berechtigung) – JagdKarte-P3.
+    private(set) var forecastFailed = false
+    /// Stundenwerte der nächsten Tage aus Apple Wetter (für „anderer Tag“ im Ansitz, JagdKarte-P4).
+    private(set) var hourly: [HourWind] = []
+    /// Zuletzt für Apple Wetter benutzter Ort (gerundet), damit beim Zurückkehren in die App neu gefragt werden kann.
+    private(set) var lastPlace: Coord?
     /// Pflicht-Hinweis von Apple Wetter (Logo + Rechtliches), sobald eine Vorhersage geladen wurde.
     private(set) var attribution: WeatherAttribution?
 
-    func set(direction: WindDir?) {
+    init(defaults: UserDefaults = .standard, now: Date = Date(), calendar: Calendar = .current) {
+        self.defaults = defaults
+        self.calendar = calendar
+        if let shot = defaults.string(forKey: "shotWind") {
+            pinned = true
+            direction = WindDir(rawValue: shot)
+            strength = 3
+            updatedAt = ScreenshotSupport.now
+            return
+        }
+        pinned = false
+        if let t = defaults.object(forKey: Self.timeKey) as? Double {
+            updatedAt = Date(timeIntervalSince1970: t)
+        } else if defaults.string(forKey: Self.dayKey) == Self.dayString(now, calendar) {
+            // Ältere Fassung speicherte nur den Tag: gilt als heute früh gesetzt.
+            updatedAt = calendar.startOfDay(for: now)
+        }
+        if updatedAt != nil {
+            direction = defaults.string(forKey: Self.dirKey).flatMap(WindDir.init(rawValue:))
+            strength = defaults.object(forKey: Self.strengthKey) as? Int ?? 2
+            fromForecast = defaults.string(forKey: Self.sourceKey) == "apple"
+        }
+        revalidate(now: now)
+    }
+
+    var forecastEnabled: Bool { defaults.bool(forKey: Self.forecastKey) }
+
+    func set(direction: WindDir?, now: Date = Date()) {
         self.direction = direction
         fromForecast = false
+        updatedAt = now
         save()
     }
 
-    func set(strength: Int) {
+    func set(strength: Int, now: Date = Date()) {
         self.strength = min(max(strength, 0), 8)
         fromForecast = false
+        updatedAt = now
         save()
     }
 
-    /// Holt den aktuellen Wind aus Apple Wetter, wenn eingeschaltet und heute nichts von Hand gesetzt wurde.
+    /// Wirft abgelaufene Werte weg: Handwert vom Vortag, Apple-Wert älter als 3 Stunden.
+    func revalidate(now: Date = Date()) {
+        guard !pinned, direction != nil else { return }
+        guard let t = updatedAt else { clear(); return }
+        if fromForecast {
+            if now.timeIntervalSince(t) > Self.forecastMaxAge { clear() }
+        } else if !calendar.isDate(t, inSameDayAs: now) {
+            clear()
+        }
+        hourly.removeAll { $0.date < calendar.startOfDay(for: now) }
+    }
+
+    /// Soll Apple Wetter jetzt gefragt werden? Nur wenn eingeschaltet und nicht heute von Hand gesetzt.
+    func needsRefresh(now: Date = Date()) -> Bool {
+        guard forecastEnabled, !pinned else { return false }
+        if direction != nil, !fromForecast { return false }
+        guard fromForecast, let t = updatedAt else { return true }
+        return now.timeIntervalSince(t) > Self.refreshAfter
+    }
+
+    /// Holt Wind jetzt und die Stundenwerte der nächsten 9 Tage aus Apple Wetter.
     func refresh(at coord: Coord, force: Bool = false) async {
-        guard UserDefaults.standard.bool(forKey: Self.forecastKey) else { return }
-        if !force, direction != nil, !fromForecast { return }
-        let loc = CLLocation(latitude: (coord.lat * 100).rounded() / 100, longitude: (coord.lon * 100).rounded() / 100)
+        let place = Coord(lat: (coord.lat * 100).rounded() / 100, lon: (coord.lon * 100).rounded() / 100)
+        lastPlace = place
+        revalidate()
+        guard forecastEnabled, !pinned else { return }
+        if !force, !needsRefresh() { return }
+        let loc = CLLocation(latitude: place.lat, longitude: place.lon)
+        let start = Date()
         do {
-            let current = try await WeatherService.shared.weather(for: loc, including: .current)
-            direction = WindDir.nearest(current.wind.direction.converted(to: .degrees).value)
-            strength = Self.beaufort(current.wind.speed.converted(to: .metersPerSecond).value)
-            fromForecast = true
-            save()
+            let (current, hours) = try await WeatherService.shared.weather(
+                for: loc, including: .current, .hourly(startDate: start, endDate: start.addingTimeInterval(9 * 86_400)))
+            // Hand-Eingabe während des Abrufs hat Vorrang.
+            if force || direction == nil || fromForecast {
+                applyForecast(WindDir.nearest(current.wind.direction.converted(to: .degrees).value),
+                              strength: Self.beaufort(current.wind.speed.converted(to: .metersPerSecond).value), at: current.date)
+            }
+            hourly = hours.forecast.map {
+                HourWind(date: $0.date, direction: WindDir.nearest($0.wind.direction.converted(to: .degrees).value),
+                         strength: Self.beaufort($0.wind.speed.converted(to: .metersPerSecond).value))
+            }
+            forecastFailed = false
             attribution = try? await WeatherService.shared.attribution
         } catch {
-            // Ohne Netz oder ohne Berechtigung bleibt die Hand-Eingabe.
+            // Ohne Netz oder ohne Berechtigung bleibt die Hand-Eingabe; die Wind-Auswahl sagt es (P3).
+            forecastFailed = true
         }
+    }
+
+    /// Übernimmt einen Apple-Wert (auch für Tests).
+    func applyForecast(_ dir: WindDir, strength: Int, at time: Date) {
+        direction = dir
+        self.strength = min(max(strength, 0), 8)
+        fromForecast = true
+        updatedAt = time
+        save()
+    }
+
+    /// Stundenwerte setzen (für Tests).
+    func setHourly(_ hours: [HourWind]) { hourly = hours }
+
+    /// Wind für einen Zeitpunkt: heute der aktuelle Wert, an anderen Tagen der Apple-Stundenwert (± 90 Min.), sonst nichts.
+    func wind(at target: Date, now: Date = Date()) -> HourWind? {
+        if calendar.isDate(target, inSameDayAs: now) {
+            guard let direction else { return nil }
+            return HourWind(date: updatedAt ?? now, direction: direction, strength: strength)
+        }
+        let near = hourly.min { abs($0.date.timeIntervalSince(target)) < abs($1.date.timeIntervalSince(target)) }
+        guard let near, abs(near.date.timeIntervalSince(target)) <= 90 * 60 else { return nil }
+        return near
     }
 
     /// Beaufort aus m/s (obere Grenzen 0–7, darüber 8).
@@ -58,31 +170,28 @@ final class WindStore {
         return limits.firstIndex { ms < $0 } ?? 8
     }
 
-    init() {
-        let d = UserDefaults.standard
-        if let shot = d.string(forKey: "shotWind") {
-            direction = WindDir(rawValue: shot)
-            strength = 3
-            return
-        }
-        if d.string(forKey: Self.dayKey) == Self.today {
-            direction = d.string(forKey: Self.dirKey).flatMap(WindDir.init(rawValue:))
-            strength = d.object(forKey: Self.strengthKey) as? Int ?? 2
-            fromForecast = d.string(forKey: Self.sourceKey) == "apple"
-        }
+    private func clear() {
+        direction = nil
+        fromForecast = false
+        updatedAt = nil
+        defaults.removeObject(forKey: Self.dirKey)
+        defaults.removeObject(forKey: Self.timeKey)
+        defaults.removeObject(forKey: Self.dayKey)
+        defaults.removeObject(forKey: Self.sourceKey)
     }
 
     private func save() {
-        let d = UserDefaults.standard
-        d.set(direction?.rawValue, forKey: Self.dirKey)
-        d.set(strength, forKey: Self.strengthKey)
-        d.set(Self.today, forKey: Self.dayKey)
-        d.set(fromForecast ? "apple" : "hand", forKey: Self.sourceKey)
+        defaults.set(direction?.rawValue, forKey: Self.dirKey)
+        defaults.set(strength, forKey: Self.strengthKey)
+        if let updatedAt {
+            defaults.set(updatedAt.timeIntervalSince1970, forKey: Self.timeKey)
+            defaults.set(Self.dayString(updatedAt, calendar), forKey: Self.dayKey)
+        }
+        defaults.set(fromForecast ? "apple" : "hand", forKey: Self.sourceKey)
     }
 
-    private static var today: String {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd"
-        return f.string(from: Date())
+    private static func dayString(_ date: Date, _ calendar: Calendar) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 }

@@ -151,23 +151,24 @@ struct ProfileScreen: View {
 /// Sicherung als lesbare JSON-Datei (Text), zum Ablegen in „Dateien“ oder per Nachricht an sich selbst.
 enum Backup {
     struct Payload: Codable {
-        var version = 1
+        /// 2 (22.12.): dazu letzte Kontrolle, Wind beim Abschuss und Revier je Eintrag; Fassung 1 lädt weiter.
+        var version = 2
         var reviere: [R]
         var facilities: [F]
         var harvests: [H]
         var sightings: [S]
     }
     struct R: Codable { var id: UUID; var name: String; var boundary: [Coord] }
-    struct F: Codable { var id: UUID; var name: String; var kind: String; var lat: Double; var lon: Double; var goodWinds: String; var note: String; var revierID: UUID? }
-    struct H: Codable { var species: String; var sex: String; var age: String; var weightKg: Double?; var date: Date; var lat: Double; var lon: Double; var facilityID: UUID?; var hunt: String; var note: String }
-    struct S: Codable { var species: String; var count: Int; var date: Date; var lat: Double; var lon: Double; var facilityID: UUID?; var note: String }
+    struct F: Codable { var id: UUID; var name: String; var kind: String; var lat: Double; var lon: Double; var goodWinds: String; var note: String; var revierID: UUID?; var lastCheck: Date? }
+    struct H: Codable { var species: String; var sex: String; var age: String; var weightKg: Double?; var date: Date; var lat: Double; var lon: Double; var facilityID: UUID?; var hunt: String; var note: String; var wind: String?; var revierID: UUID? }
+    struct S: Codable { var species: String; var count: Int; var date: Date; var lat: Double; var lon: Double; var facilityID: UUID?; var note: String; var revierID: UUID? }
 
     static func json(reviere: [Revier], facilities: [Facility], harvests: [Harvest], sightings: [Sighting]) -> String {
         let p = Payload(
             reviere: reviere.map { R(id: $0.id, name: $0.name, boundary: $0.boundary) },
-            facilities: facilities.map { F(id: $0.id, name: $0.name, kind: $0.kindRaw, lat: $0.lat, lon: $0.lon, goodWinds: $0.goodWindsRaw, note: $0.note, revierID: $0.revierID) },
-            harvests: harvests.map { H(species: $0.speciesRaw, sex: $0.sexRaw, age: $0.ageRaw, weightKg: $0.weightKg, date: $0.date, lat: $0.lat, lon: $0.lon, facilityID: $0.facilityID, hunt: $0.huntRaw, note: $0.note) },
-            sightings: sightings.map { S(species: $0.speciesRaw, count: $0.count, date: $0.date, lat: $0.lat, lon: $0.lon, facilityID: $0.facilityID, note: $0.note) }
+            facilities: facilities.map { F(id: $0.id, name: $0.name, kind: $0.kindRaw, lat: $0.lat, lon: $0.lon, goodWinds: $0.goodWindsRaw, note: $0.note, revierID: $0.revierID, lastCheck: $0.lastCheck) },
+            harvests: harvests.map { H(species: $0.speciesRaw, sex: $0.sexRaw, age: $0.ageRaw, weightKg: $0.weightKg, date: $0.date, lat: $0.lat, lon: $0.lon, facilityID: $0.facilityID, hunt: $0.huntRaw, note: $0.note, wind: $0.windRaw, revierID: $0.revierID) },
+            sightings: sightings.map { S(species: $0.speciesRaw, count: $0.count, date: $0.date, lat: $0.lat, lon: $0.lon, facilityID: $0.facilityID, note: $0.note, revierID: $0.revierID) }
         )
         let enc = JSONEncoder()
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -197,6 +198,7 @@ enum Backup {
             n.id = f.id
             n.goodWindsRaw = f.goodWinds
             n.note = f.note
+            n.lastCheck = f.lastCheck
             context.insert(n); added += 1
         }
         for h in p.harvests where !harvests.contains(key(h.species, h.date, h.lat, h.lon)) {
@@ -206,12 +208,15 @@ enum Backup {
             n.facilityID = h.facilityID
             n.huntRaw = h.hunt
             n.note = h.note
+            n.windRaw = h.wind
+            n.revierID = h.revierID
             context.insert(n); added += 1
         }
         for s in p.sightings where !sightings.contains(key(s.species, s.date, s.lat, s.lon)) {
             let n = Sighting(species: Species(rawValue: s.species) ?? .sonstige, count: s.count, date: s.date, at: Coord(lat: s.lat, lon: s.lon))
             n.facilityID = s.facilityID
             n.note = s.note
+            n.revierID = s.revierID
             context.insert(n); added += 1
         }
         try context.save()

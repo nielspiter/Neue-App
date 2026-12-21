@@ -13,6 +13,18 @@ enum ScreenshotSupport {
     static var seedDemo: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
     /// `-shotOpen menu|harvest|sighting|facility|seat|draw`
     static var open: String? { UserDefaults.standard.string(forKey: "shotOpen") }
+    /// Bildschirmfotos zeigen 9:41 in der Statusleiste: Restzeiten und „Stand“ damit rechnen (Designprüfung D5).
+    static var now: Date {
+        let d = Date()
+        guard UserDefaults.standard.object(forKey: "shotStage") != nil else { return d }
+        return Calendar.current.date(bySettingHour: 9, minute: 41, second: 0, of: d) ?? d
+    }
+}
+
+/// „W, NW oder SW“ in der App-Sprache.
+func orList(_ items: [String]) -> String {
+    guard items.count > 1 else { return items.first ?? "" }
+    return items.dropLast().joined(separator: ", ") + " " + T("list.or") + " " + items[items.count - 1]
 }
 
 /// Beispiel-Revier für Bildschirmfotos und den ersten Blick (Vogelsberg, Hessen; frei erfundene Namen und Zahlen).
@@ -97,10 +109,10 @@ struct SelectChip: View {
             }
             .padding(.horizontal, 14)
             .frame(minHeight: 44)
-            .foregroundStyle(Color.primary)
-            // Design-Standard (Blindtest Runde 2): unausgewählt nur feine Linie, ausgewählt zarte Akzent-Tönung mit Haken – keine Vollfarb-Kacheln.
-            .background(selected ? AnyShapeStyle(theme.accent.opacity(0.22)) : AnyShapeStyle(Color.clear), in: Capsule())
-            .overlay(Capsule().strokeBorder(selected ? theme.accent : Color(uiColor: .separator), lineWidth: selected ? 1.5 : 0.75))
+            // Designprüfung D6: ausgewählt Tinte mit weißer Schrift, sonst weiß mit Rand #D5DADD – die Wahl ist eindeutig, nichts wirkt gesperrt.
+            .foregroundStyle(selected ? AppRecipe.onInk : Color.primary)
+            .background(selected ? AppRecipe.ink : Color(uiColor: .systemBackground), in: Capsule())
+            .overlay(Capsule().strokeBorder(selected ? Color.clear : AppRecipe.chipLine, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -122,43 +134,53 @@ struct FitPill: View {
     }
 }
 
-/// Zeichen einer Einrichtung auf der Karte, Rand in der Wind-Farbe, Pfeil in Richtung der Witterung.
+/// Zeichen einer Einrichtung auf der Karte (Designprüfung D3): Sitz als runder Punkt 32 pt mit Rand in der Wind-Farbe,
+/// andere Einrichtungen kleiner. Name 13 pt mit weißem Rand; vor dem Sitznamen Haken, Welle oder Kreuz (lesbar ohne Farben, D2).
 struct FacilityPin: View {
     let facility: Facility
     let wind: WindDir?
     var selected = false
+    var showName = true
 
     var body: some View {
         let fit = facility.kind.isSeat ? facility.fit(wind) : .unknown
         let color = facility.kind.isSeat ? AppRecipe.color(fit) : AppRecipe.ink
-        VStack(spacing: 2) {
+        let size: CGFloat = facility.kind.isSeat ? (selected ? 38 : 32) : (selected ? 30 : 24)
+        VStack(spacing: 3) {
             ZStack {
-                if facility.kind.isSeat, let wind {
-                    Image(systemName: "arrow.up")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(color)
-                        .offset(y: -24)
-                        .rotationEffect(.degrees(wind.scentDegrees))
-                        .accessibilityHidden(true)
-                }
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                Circle()
                     .fill(Color(uiColor: .systemBackground))
-                    .frame(width: selected ? 36 : 30, height: selected ? 36 : 30)
-                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(color, lineWidth: selected ? 3.5 : 2.5))
+                    .frame(width: size, height: size)
+                    .overlay(Circle().stroke(color, lineWidth: facility.kind.isSeat ? 3 : 2))
+                    .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
                 Image(systemName: facility.kind.symbol)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: size * 0.42, weight: .semibold))
                     .foregroundStyle(color)
             }
-            // Runde 5, Nr. 1: Name frei auf der Karte (wie eine gedruckte Karte), heller Schein statt grauem Schildchen.
-            Text(facility.name)
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(.primary)
-                .shadow(color: Color(uiColor: .systemBackground), radius: 0, x: 0.8, y: 0.8)
-                .shadow(color: Color(uiColor: .systemBackground), radius: 0, x: -0.8, y: -0.8)
-                .shadow(color: Color(uiColor: .systemBackground).opacity(0.9), radius: 2)
+            if showName {
+                HStack(spacing: 3) {
+                    if facility.kind.isSeat, let symbol = fit.symbol {
+                        Image(systemName: symbol).font(.system(size: 10, weight: .heavy)).foregroundStyle(color)
+                    }
+                    Text(facility.name).font(.system(size: 13, weight: .bold)).foregroundStyle(.primary)
+                }
+                .lineLimit(1)
+                .modifier(Halo())
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(facility.name), \(facility.kind.title)\(facility.kind.isSeat ? ", " + fit.title : "")")
+    }
+}
+
+/// Weißer Rand (etwa 3 pt) um Schrift auf der Karte, wie auf gedruckten Karten.
+struct Halo: ViewModifier {
+    func body(content: Content) -> some View {
+        let bg = Color(uiColor: .systemBackground)
+        content
+            .shadow(color: bg, radius: 0, x: 1.5, y: 0).shadow(color: bg, radius: 0, x: -1.5, y: 0)
+            .shadow(color: bg, radius: 0, x: 0, y: 1.5).shadow(color: bg, radius: 0, x: 0, y: -1.5)
+            .shadow(color: bg, radius: 1.5)
     }
 }
 

@@ -1,0 +1,67 @@
+import SwiftUI
+import SwiftData
+import MapKit
+import PhotoCore
+
+/// Mitte der Hauptkarte: das [+] trägt neue Einträge dort ein, wo man gerade auf die Karte schaut (SOLL 5, Prüfung 22.12. P2).
+@MainActor
+@Observable
+final class MapFocus {
+    var center: Coord?
+}
+
+/// Ort auf der Karte wählen: Karte verschieben, bis das Fadenkreuz auf der Stelle liegt, dann „Ort übernehmen“.
+struct PlacePicker: View {
+    let start: Coord?
+    let onPick: (Coord) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @Query(sort: \Revier.created) private var reviere: [Revier]
+    @Query(sort: \Facility.name) private var facilities: [Facility]
+    @State private var position: MapCameraPosition = .userLocation(fallback: .automatic)
+    @State private var center: Coord?
+
+    var body: some View {
+        NavigationStack {
+            Map(position: $position) {
+                UserAnnotation()
+                ForEach(reviere) { r in
+                    if r.boundary.count >= 3 {
+                        MapPolygon(coordinates: r.boundary.map(\.clCoordinate))
+                            .foregroundStyle(AppRecipe.signal.opacity(0.08))
+                            .stroke(AppRecipe.ink, lineWidth: 2.5)
+                    }
+                }
+                ForEach(facilities.filter(\.kind.isSeat)) { f in
+                    Annotation(f.name, coordinate: f.coord.clCoordinate) {
+                        Circle().fill(AppRecipe.ink).frame(width: 10, height: 10).overlay(Circle().stroke(.white, lineWidth: 2))
+                    }
+                }
+            }
+            .mapStyle(.standard(elevation: .realistic, emphasis: .muted))
+            .onMapCameraChange(frequency: .continuous) { ctx in center = Coord(ctx.region.center) }
+            .overlay { Crosshair().allowsHitTesting(false) }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: PremiumMetrics.tight) {
+                    Text(T("place.hint")).jkRole(.note).foregroundStyle(.secondary)
+                    Button {
+                        if let center { onPick(center); dismiss() }
+                    } label: {
+                        Label(T("place.take"), systemImage: "scope").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.primary)
+                    .disabled(center == nil)
+                }
+                .padding(PremiumMetrics.outer)
+                .background(.bar)
+            }
+            .navigationTitle(T("place.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } } }
+            .onAppear {
+                if let c = start ?? reviere.first?.center {
+                    position = .region(MKCoordinateRegion(center: c.clCoordinate, latitudinalMeters: 900, longitudinalMeters: 900))
+                }
+            }
+        }
+    }
+}

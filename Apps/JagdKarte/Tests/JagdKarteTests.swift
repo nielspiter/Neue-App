@@ -95,9 +95,19 @@ final class JagdKarteTests: XCTestCase {
         let src = srcContainer.mainContext
         let r = Revier(name: "Eichwald", boundary: [Coord(lat: 50, lon: 8), Coord(lat: 50.01, lon: 8), Coord(lat: 50.01, lon: 8.01)])
         let f = Facility(name: "Eichenkanzel", kind: .pulpit, at: Coord(lat: 50.005, lon: 8.005), goodWinds: [.w, .sw], revierID: r.id)
+        f.lastCheck = date(2026, 4, 20)
+        f.note = "Leiter neu"
         let h = Harvest(species: .reh, sex: .male, age: .yearling, date: date(2026, 5, 3, 6), at: f.coord)
         h.weightKg = 14.5
+        h.wind = .sw
+        h.revierID = r.id
+        h.facilityID = f.id
+        h.hunt = .stalk
+        h.note = "Blattschuss"
         let s = Sighting(species: .schwarzwild, count: 4, date: date(2026, 5, 4, 21), at: f.coord)
+        s.revierID = r.id
+        s.facilityID = f.id
+        s.note = "Rotte"
         src.insert(r); src.insert(f); src.insert(h); src.insert(s)
         let json = Backup.json(reviere: [r], facilities: [f], harvests: [h], sightings: [s])
 
@@ -109,8 +119,127 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(facility.id, f.id)
         XCTAssertEqual(facility.goodWinds, [.sw, .w])
         XCTAssertEqual(try dst.fetch(FetchDescriptor<Harvest>()).first?.weightKg, 14.5)
+        // Prüfung 22.12. (P7): alle Felder kommen zurück.
+        XCTAssertEqual(facility.lastCheck, f.lastCheck)
+        XCTAssertEqual(facility.note, "Leiter neu")
+        XCTAssertEqual(facility.revierID, r.id)
+        XCTAssertEqual(facility.kind, .pulpit)
+        let harvest = try XCTUnwrap(dst.fetch(FetchDescriptor<Harvest>()).first)
+        XCTAssertEqual(harvest.wind, .sw)
+        XCTAssertEqual(harvest.revierID, r.id)
+        XCTAssertEqual(harvest.facilityID, f.id)
+        XCTAssertEqual(harvest.hunt, .stalk)
+        XCTAssertEqual(harvest.note, "Blattschuss")
+        XCTAssertEqual(harvest.sex, .male)
+        XCTAssertEqual(harvest.age, .yearling)
+        let sighting = try XCTUnwrap(dst.fetch(FetchDescriptor<Sighting>()).first)
+        XCTAssertEqual(sighting.revierID, r.id)
+        XCTAssertEqual(sighting.facilityID, f.id)
+        XCTAssertEqual(sighting.count, 4)
+        XCTAssertEqual(sighting.note, "Rotte")
+        let revier = try XCTUnwrap(dst.fetch(FetchDescriptor<Revier>()).first)
+        XCTAssertEqual(revier.boundary, r.boundary)
         XCTAssertThrowsError(try Backup.restore(Data("kein json".utf8), into: dst))
         withExtendedLifetime((srcContainer, dstContainer)) {}
+    }
+
+    /// Eine Sicherung der Fassung 1 (ohne die neuen Felder) lädt weiter.
+    @MainActor
+    func testBackupVersion1StillLoads() throws {
+        let schema = Schema([Revier.self, Facility.self, Harvest.self, Sighting.self])
+        let container = try ModelContainer(for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let old = """
+        {"version":1,"reviere":[],"facilities":[{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","name":"Alt","kind":"highSeat","lat":50,"lon":8,"goodWinds":"w","note":""}],
+         "harvests":[{"species":"reh","sex":"male","age":"adult","date":"2026-05-03T06:00:00Z","lat":50,"lon":8,"hunt":"stand","note":""}],
+         "sightings":[{"species":"fuchs","count":1,"date":"2026-05-04T21:00:00Z","lat":50,"lon":8,"note":""}]}
+        """
+        XCTAssertEqual(try Backup.restore(Data(old.utf8), into: container.mainContext), 3)
+        XCTAssertNil(try container.mainContext.fetch(FetchDescriptor<Facility>()).first?.lastCheck)
+        withExtendedLifetime(container) {}
+    }
+
+    private func windDefaults() -> UserDefaults {
+        let name = "jk.test.wind.\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: name)!
+        d.removePersistentDomain(forName: name)
+        return d
+    }
+
+    /// Prüfung 22.12. (P1): Handwind von gestern gilt heute nicht mehr – auch wenn die App im Speicher blieb.
+    @MainActor
+    func testHandWindExpiresAtMidnight() {
+        let d = windDefaults()
+        let evening = date(2026, 12, 21, 18), morning = date(2026, 12, 22, 7)
+        let w = WindStore(defaults: d, now: evening, calendar: berlin)
+        w.set(direction: .sw, now: evening)
+        XCTAssertEqual(WindStore(defaults: d, now: date(2026, 12, 21, 23), calendar: berlin).direction, .sw)
+        XCTAssertNil(WindStore(defaults: d, now: morning, calendar: berlin).direction, "neuer Start am nächsten Tag")
+        w.revalidate(now: morning)
+        XCTAssertNil(w.direction, "App lag über Nacht im Speicher")
+        XCTAssertNil(w.updatedAt)
+    }
+
+    /// Prüfung 22.12. (P1): Apple-Wind gilt 3 Stunden, danach „unbekannt“; nach 30 Minuten wird neu gefragt.
+    @MainActor
+    func testForecastWindExpires() {
+        let d = windDefaults()
+        d.set(true, forKey: WindStore.forecastKey)
+        let t = date(2026, 12, 22, 14)
+        let w = WindStore(defaults: d, now: t, calendar: berlin)
+        XCTAssertTrue(w.needsRefresh(now: t))
+        w.applyForecast(.w, strength: 4, at: t)
+        XCTAssertFalse(w.needsRefresh(now: t.addingTimeInterval(10 * 60)))
+        XCTAssertTrue(w.needsRefresh(now: t.addingTimeInterval(31 * 60)))
+        w.revalidate(now: t.addingTimeInterval(2 * 3600))
+        XCTAssertEqual(w.direction, .w)
+        w.revalidate(now: t.addingTimeInterval(3 * 3600 + 60))
+        XCTAssertNil(w.direction)
+        // Von Hand gesetzt hat Vorrang: keine neue Anfrage.
+        w.set(direction: .n, now: t)
+        XCTAssertFalse(w.needsRefresh(now: t.addingTimeInterval(3600)))
+    }
+
+    /// Prüfung 22.12. (P4): an einem anderen Tag nie den heutigen Wind zeigen; mit Stundenwerten den passenden.
+    @MainActor
+    func testWindForOtherDay() {
+        let d = windDefaults()
+        let now = date(2026, 12, 22, 9)
+        let w = WindStore(defaults: d, now: now, calendar: berlin)
+        w.set(direction: .sw, now: now)
+        let tomorrowDusk = date(2026, 12, 23, 16)
+        XCTAssertEqual(w.wind(at: now, now: now)?.direction, .sw)
+        XCTAssertNil(w.wind(at: tomorrowDusk, now: now), "ohne Vorhersage: unbekannt statt heutigem Handwert")
+        w.setHourly([.init(date: date(2026, 12, 23, 15), direction: .e, strength: 2),
+                     .init(date: tomorrowDusk, direction: .ne, strength: 3)])
+        XCTAssertEqual(w.wind(at: tomorrowDusk, now: now)?.direction, .ne)
+        XCTAssertNil(w.wind(at: date(2026, 12, 25, 16), now: now), "kein Stundenwert in der Nähe")
+    }
+
+    /// Prüfung 22.12. (P2): ohne Standort und ohne Revier gibt es keinen erfundenen Ort mehr.
+    @MainActor
+    func testNoInventedPlace() {
+        let none = startCoord(nil, location: LocationProvider(), reviere: [])
+        XCTAssertNil(none)
+        let r = Revier(name: "Eichwald", boundary: [Coord(lat: 50, lon: 8), Coord(lat: 50.01, lon: 8), Coord(lat: 50.01, lon: 8.01)])
+        XCTAssertEqual(startCoord(nil, location: LocationProvider(), reviere: [r]), r.center)
+        let given = Coord(lat: 51, lon: 9)
+        XCTAssertEqual(startCoord(given, location: LocationProvider(), reviere: [r]), given)
+    }
+
+    /// Designprüfung D2: die Geruchsfahne zeigt in die Richtung, in die die Witterung zieht, 40° breit.
+    func testScentFlag() {
+        let seat = Coord(lat: 50.5, lon: 9.24)
+        let wedge = ScentFlag.polygon(from: seat, bearing: WindDir.sw.scentDegrees, inner: 0, outer: 450)
+        XCTAssertEqual(wedge.last, seat)
+        // Spitze des Keils in der Mitte des Bogens: Nordosten (Wind aus Südwest).
+        let tip = wedge[4]
+        XCTAssertGreaterThan(tip.lat, seat.lat)
+        XCTAssertGreaterThan(tip.lon, seat.lon)
+        XCTAssertEqual(seat.distance(to: tip), 450, accuracy: 5)
+        XCTAssertEqual(seat.distance(to: wedge[0]), 450, accuracy: 5)
+        let band = ScentFlag.polygon(from: seat, bearing: 0, inner: 270, outer: 360)
+        XCTAssertEqual(band.count, 18)
+        XCTAssertEqual(seat.distance(to: band.last!), 270, accuracy: 5)
     }
 
     /// Beaufort-Umrechnung für die Wind-Vorhersage (Aufgabe 30).

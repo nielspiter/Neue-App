@@ -3,11 +3,32 @@ import SwiftData
 import PhotosUI
 import PhotoCore
 
-/// Ort für neue Einträge: übergeben, sonst eigener Standort, sonst Mitte des ersten Reviers, sonst Beispiel-Mitte.
+/// Ort für neue Einträge: übergeben (Sitz, langer Druck, Kartenmitte), sonst eigener Standort, sonst Mitte des ersten Reviers.
+/// Prüfung 22.12. (P2): kein erfundener Beispiel-Ort mehr – ohne Ort muss man ihn auf der Karte wählen.
 @MainActor
-func startCoord(_ given: Coord?, location: LocationProvider, reviere: [Revier]) -> Coord {
-    given ?? location.last ?? reviere.first?.center ?? DemoData.center
+func startCoord(_ given: Coord?, location: LocationProvider, reviere: [Revier]) -> Coord? {
+    given ?? location.last ?? reviere.first?.center
 }
+
+/// Ort-Zeile in Formularen: zeigt den Ort (Sitzname oder Koordinate) und öffnet die Kartenwahl.
+struct PlaceRow: View {
+    let text: String?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                Text(T("form.place")).foregroundStyle(.primary)
+                Spacer()
+                Text(text ?? T("place.pick")).foregroundStyle(text == nil ? AppRecipe.bad : .secondary).lineLimit(1)
+                Image(systemName: "map").foregroundStyle(.secondary).accessibilityHidden(true)
+            }
+        }
+        .accessibilityHint(T("place.pick"))
+    }
+}
+
+func coordText(_ c: Coord) -> String { String(format: "%.4f° N · %.4f° O", c.lat, c.lon) }
 
 /// Abschuss eintragen (Platz 1: Abschuss-B1): alles auf einer Seite, Speichern unten immer sichtbar.
 struct HarvestForm: View {
@@ -36,6 +57,10 @@ struct HarvestForm: View {
     @State private var showAll = false
     @State private var loaded = false
     @State private var showDetails = false
+    @State private var picked: Coord?
+    @State private var pickPlace = false
+    /// Designprüfung D6: je Schritt eine Frage – Geschlecht und Alter erst nach der Wildart.
+    @State private var speciesPicked = false
 
     var body: some View {
         NavigationStack {
@@ -43,7 +68,8 @@ struct HarvestForm: View {
                 // Runde 3, Nr. 2: der weidmännische Name groß oben – er wächst mit jeder Wahl (Wildart, Geschlecht, Alter).
                 Section {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(GameName.choices(for: species).first { $0.sex == sex && ($0.age == age || !species.isHoofed) }?.title
+                        Text(!speciesPicked ? T("form.whichGame")
+                             : GameName.choices(for: species).first { $0.sex == sex && ($0.age == age || !species.isHoofed) }?.title
                              ?? GameName.name(species, sex, age)).font(JKFont.display(34)).lineLimit(2).minimumScaleFactor(0.7)
                     }
                     .padding(.vertical, 4)
@@ -53,7 +79,7 @@ struct HarvestForm: View {
                 Section(T("form.species")) {
                     FlowLayout(spacing: 8) {
                         ForEach(Species.quick) { s in
-                            SelectChip(title: s.title, selected: species == s) { pick(s) }
+                            SelectChip(title: s.title, selected: speciesPicked && species == s) { pick(s) }
                         }
                         SelectChip(title: Species.quick.contains(species) ? T("form.more") : species.title,
                                    selected: !Species.quick.contains(species)) { showAll = true }
@@ -61,16 +87,18 @@ struct HarvestForm: View {
                     .padding(.vertical, 4)
                 }
                 // Runde 4, Nr. 1: Geschlecht und Alter in einem Schritt – große Wahlfelder mit dem weidmännischen Namen statt zwei Umschaltern.
-                Section(T("form.sexAge")) {
-                    FlowLayout(spacing: 8) {
-                        ForEach(GameName.choices(for: species)) { c in
-                            SelectChip(title: c.title, selected: sex == c.sex && (age == c.age || !species.isHoofed)) {
-                                sex = c.sex
-                                if species.isHoofed { age = c.age }
+                if speciesPicked {
+                    Section(T("form.sexAge")) {
+                        FlowLayout(spacing: 8) {
+                            ForEach(GameName.choices(for: species)) { c in
+                                SelectChip(title: c.title, selected: sex == c.sex && (age == c.age || !species.isHoofed)) {
+                                    sex = c.sex
+                                    if species.isHoofed { age = c.age }
+                                }
                             }
                         }
+                        .padding(.vertical, 4)
                     }
-                    .padding(.vertical, 4)
                 }
                 Section {
                     Stepper(value: $weight, in: 0...250, step: 0.5) {
@@ -92,13 +120,14 @@ struct HarvestForm: View {
                         Picker(T("form.hunt"), selection: $hunt) {
                             ForEach(HuntType.allCases) { Text($0.title).tag($0) }
                         }
-                        LabeledContent(T("form.place"), value: placeText)
+                        PlaceRow(text: placeText) { pickPlace = true }
                     } label: {
                         Text([Calendar.current.isDateInToday(date) ? date.clock
                               : date.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(LanguageChoice.locale)),
-                              placeText, hunt.title].joined(separator: " · "))
+                              placeText ?? T("place.missing"), hunt.title].joined(separator: " · "))
                             .jkRole(.bodyStrong).lineLimit(2)
                     }
+                    if coord == nil { PlaceRow(text: nil) { pickPlace = true } }
                 } footer: {
                     Text(T("form.place.footer"))
                 }
@@ -119,11 +148,13 @@ struct HarvestForm: View {
             .safeAreaInset(edge: .bottom) {
                 Button(action: save) { Text(editing == nil ? T("form.save.harvest") : T("form.update")).frame(maxWidth: .infinity) }
                     .buttonStyle(.primary)
+                    .disabled(coord == nil)
                     .padding(.horizontal, PremiumMetrics.outer)
                     .padding(.vertical, PremiumMetrics.tight)
                     .background(.bar)
             }
             .sheet(isPresented: $showAll) { SpeciesPicker(selection: Binding(get: { species }, set: { pick($0) })) }
+            .sheet(isPresented: $pickPlace) { PlacePicker(start: coord) { picked = $0 } }
             .onChange(of: photoItem) { _, item in
                 Task { photo = try? await item?.loadTransferable(type: Data.self) }
             }
@@ -138,6 +169,7 @@ struct HarvestForm: View {
             seat = facilityID ?? nearestSeat()?.id
             return
         }
+        speciesPicked = true
         species = h.species
         sex = h.sex
         age = h.age
@@ -149,31 +181,35 @@ struct HarvestForm: View {
         photo = h.photo
     }
 
-    private var coord: Coord {
+    private var coord: Coord? {
+        if let picked { return picked }
         if let h = editing, seat == h.facilityID { return h.coord }
         if let seat, let f = facilities.first(where: { $0.id == seat }), start == nil { return f.coord }
         return startCoord(start, location: location, reviere: reviere)
     }
 
-    private var placeText: String {
-        let name = seat.flatMap { id in facilities.first { $0.id == id }?.name }
-        return name ?? String(format: "%.4f° N · %.4f° O", coord.lat, coord.lon)
+    /// Sitzname, wenn der Ort der Sitz ist; sonst Koordinate; ohne Ort nil.
+    private var placeText: String? {
+        if picked == nil, let id = seat, let f = facilities.first(where: { $0.id == id }), coord == f.coord { return f.name }
+        return coord.map(coordText)
     }
 
     private func pick(_ s: Species) {
         species = s
+        speciesPicked = true
         if !s.isHoofed { age = .unknown }
         else if age == .unknown { age = .adult }
     }
 
     /// Nächster Sitz im Umkreis von 150 m wird vorgeschlagen (man sitzt meist darauf).
     private func nearestSeat() -> Facility? {
-        let here = startCoord(start, location: location, reviere: reviere)
+        guard let here = startCoord(start, location: location, reviere: reviere) else { return nil }
         return facilities.filter { $0.kind.isSeat && $0.coord.distance(to: here) < 150 }
             .min { $0.coord.distance(to: here) < $1.coord.distance(to: here) }
     }
 
     private func save() {
+        guard let coord else { pickPlace = true; return }
         let h = editing ?? Harvest(species: species, sex: sex, age: age, date: date, at: coord)
         h.species = species
         h.sex = sex
@@ -208,6 +244,8 @@ struct SightingForm: View {
     @State private var seat: UUID?
     @State private var note = ""
     @State private var showAll = false
+    @State private var picked: Coord?
+    @State private var pickPlace = false
 
     var body: some View {
         NavigationStack {
@@ -227,6 +265,7 @@ struct SightingForm: View {
                         Text(T("form.none")).tag(UUID?.none)
                         ForEach(facilities.filter { $0.kind.isSeat }) { f in Text(f.name).tag(Optional(f.id)) }
                     }
+                    PlaceRow(text: placeText) { pickPlace = true }
                     TextField(T("form.note"), text: $note, axis: .vertical)
                 }
             }
@@ -234,16 +273,27 @@ struct SightingForm: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(T("common.save"), action: save) }
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.save"), action: save).disabled(coord == nil) }
             }
             .sheet(isPresented: $showAll) { SpeciesPicker(selection: $species) }
+            .sheet(isPresented: $pickPlace) { PlacePicker(start: coord) { picked = $0 } }
             .onAppear { seat = facilityID }
         }
     }
 
+    private var coord: Coord? {
+        if let picked { return picked }
+        if start == nil, let seat, let f = facilities.first(where: { $0.id == seat }) { return f.coord }
+        return startCoord(start, location: location, reviere: reviere)
+    }
+
+    private var placeText: String? {
+        if picked == nil, start == nil, let id = seat, let f = facilities.first(where: { $0.id == id }) { return f.name }
+        return coord.map(coordText)
+    }
+
     private func save() {
-        var c = startCoord(start, location: location, reviere: reviere)
-        if start == nil, let seat, let f = facilities.first(where: { $0.id == seat }) { c = f.coord }
+        guard let c = coord else { pickPlace = true; return }
         let s = Sighting(species: species, count: count, date: date, at: c)
         s.facilityID = seat
         s.revierID = reviere.first { Geo.contains($0.boundary, c) }?.id
@@ -269,6 +319,10 @@ struct FacilityForm: View {
     @State private var checked = false
     @State private var lastCheck = Date()
     @State private var confirmDelete = false
+    @State private var picked: Coord?
+    @State private var pickPlace = false
+
+    private var newCoord: Coord? { picked ?? startCoord(start, location: location, reviere: reviere) }
 
     var body: some View {
         NavigationStack {
@@ -278,6 +332,7 @@ struct FacilityForm: View {
                     Picker(T("facility.kind"), selection: $kind) {
                         ForEach(FacilityKind.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
                     }
+                    if facility == nil { PlaceRow(text: newCoord.map(coordText)) { pickPlace = true } }
                 }
                 if kind.isSeat {
                     Section {
@@ -311,7 +366,8 @@ struct FacilityForm: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save"), action: save).disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    Button(T("common.save"), action: save)
+                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || (facility == nil && newCoord == nil))
                 }
             }
             .confirmationDialog(T("facility.delete.q"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -321,6 +377,7 @@ struct FacilityForm: View {
                     dismiss()
                 }
             }
+            .sheet(isPresented: $pickPlace) { PlacePicker(start: newCoord) { picked = $0 } }
             .onAppear(perform: load)
         }
     }
@@ -343,7 +400,7 @@ struct FacilityForm: View {
             f.note = note
             f.lastCheck = checked ? lastCheck : nil
         } else {
-            let c = startCoord(start, location: location, reviere: reviere)
+            guard let c = newCoord else { pickPlace = true; return }
             let f = Facility(name: trimmed, kind: kind, at: c, goodWinds: kind.isSeat ? winds : [],
                              revierID: reviere.first { Geo.contains($0.boundary, c) }?.id)
             f.note = note
