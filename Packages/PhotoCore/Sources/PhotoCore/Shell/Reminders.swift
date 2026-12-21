@@ -63,9 +63,14 @@ public enum Reminders {
         content.title = title
         content.body = body
         content.sound = .default
-        let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
-        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: onceComponents(date), repeats: false)
         try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+    }
+
+    /// Mit Sekunden: Ohne sie rutscht „in 2 Sekunden“ auf den Anfang der laufenden Minute, also in die Vergangenheit,
+    /// und die Mitteilung kommt nie.
+    static func onceComponents(_ date: Date, calendar: Calendar = .current) -> DateComponents {
+        calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
     }
 
     /// Einmalig in einigen Tagen zur angegebenen Stunde (z. B. Kontrollfoto in 3 Tagen um 18 Uhr).
