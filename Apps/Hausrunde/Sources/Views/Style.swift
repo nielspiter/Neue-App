@@ -25,9 +25,14 @@ enum S {
     static let ac = dyn(0x111318, 0xF2F4F7)
     static let onAc = dyn(0xFFFFFF, 0x0B0B0F)
     /// Reflexgelb: nur „Bestzeit-Ich“ (Fläche, nie Schrift).
-    static let flag = dyn(0xC8F031, 0xC8F031)
+    static let flag = dyn(0xB9E500, 0xC8F031)
     static let warn = dyn(0xE5484D, 0xFF6B70)
     static let ok = dyn(0x0F7F63, 0x3DD9A6)
+    /// Hinter bzw. vor der eigenen Bestzeit.
+    static let behind = dyn(0xD8453E, 0xFF6B70)
+    static let ahead = dyn(0x3E7D00, 0xA6E22E)
+    /// Noch nicht gelaufener Teil der Runde.
+    static let track = dyn(0xD9DFE4, 0x3A3E47)
     /// Sehr helle Akzent-Tönung für Flächen.
     static let tint = dyn(0xE9EBEF, 0x25272E)
 
@@ -115,11 +120,12 @@ struct PinHoles: View {
 /// Haupt-Knopf: Akzent, weich gerundet.
 struct StartButtonStyle: ButtonStyle {
     var color: Color = S.ac
+    var height: CGFloat = 54
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(S.text(17, weight: .medium))
             .foregroundStyle(S.onAc)
-            .frame(maxWidth: .infinity, minHeight: 54)
+            .frame(maxWidth: .infinity, minHeight: height)
             .background(color.opacity(configuration.isPressed ? 0.8 : 1))
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }

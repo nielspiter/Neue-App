@@ -22,7 +22,6 @@
 "demo.route.commute" = "Woon-werkroute";
 "route.default" = "Ronde %1$d · %2$@ %3$@";
 "today.title" = "Vandaag";
-"today.likely" = "Waarschijnlijk %@";
 "today.noRoute" = "nog geen ronde – gewoon gaan";
 "today.start.a11y" = "%@ starten";
 "today.week" = "Week";
@@ -47,14 +46,10 @@
 "rec.minimize" = "Verbergen, opname loopt door";
 "rec.gps.a11y" = "GPS-ontvangst %d van 3";
 "rec.recognized" = "%@ herkend";
-"rec.vsYou" = "tegen jezelf";
-"rec.behind" = "achter je beste tijd %1$@ · %2$d m";
-"rec.ahead" = "voor op je beste tijd %1$@ · %2$d m";
 "rec.behind.a11y" = "%d seconden achter je beste tijd";
 "rec.ahead.a11y" = "%d seconden voor op je beste tijd";
 "rec.legend.you" = "Jij";
 "rec.legend.best" = "Jij op je best";
-"rec.goal" = "Finish %1$@ %2$@";
 "rec.time" = "Tijd";
 "rec.pace" = "Tempo";
 "rec.speed" = "Snelheid";
@@ -119,7 +114,7 @@
 "me.restore.none" = "Geen aankoop gevonden.";
 "me.delete" = "Alle activiteiten verwijderen";
 "me.delete.confirm" = "Alle activiteiten en rondes van deze iPhone verwijderen? Dit kan niet ongedaan worden.";
-"me.privacy.body" = "Locatie wordt alleen tijdens het opnemen gebruikt. Kaarten komen van Apple Kaarten. Deze app heeft geen account en geen server.";
+"me.privacy.body" = "Locatie wordt alleen tijdens het opnemen gebruikt. Deze app heeft geen account en geen server.";
 "me.privacy.link" = "Privacy";
 "me.terms" = "Voorwaarden";
 "me.support" = "Hulp";
@@ -214,3 +209,23 @@
 "core.trial.start.title" = "Dag %d";
 "core.trial.start.detail" = "Het abonnement begint. Daarvoor opzeggen kost niets.";
 "core.trial.notification" = "Je gratis proefperiode eindigt morgen. Wil je doorgaan, dan hoef je niets te doen.";
+
+/* Funktionsprüfung 21.12.2026 */
+"rec.behindYou" = "achter op je beste tijd";
+"rec.aheadYou" = "voor op je beste tijd";
+"rec.even" = "gelijk met je beste tijd";
+"loc.title" = "Geen exacte locatie";
+"loc.denied" = "Lapio mag je locatie niet gebruiken. Zonder locatie is er geen route, dus de klok start niet.";
+"loc.reduced" = "‘Exacte locatie’ staat uit voor Lapio. Zo is geen route te meten, dus de klok start niet.";
+"loc.settings" = "Open Instellingen";
+"draft.title" = "Onderbroken sessie";
+"draft.body" = "%1$@ · %2$@ · %3$@. Lapio is gesloten voordat je opsloeg. Alles is er nog.";
+"draft.resume" = "Doorgaan";
+"me.health.failed" = "Verbinden met Apple Gezondheid lukte niet. Probeer het later opnieuw.";
+"today.best" = "Beste tijd %@";
+"today.start.run" = "Start hardlopen";
+"today.start.ride" = "Start fietsrit";
+"today.start.walk" = "Start wandeling";
+"today.running" = "Naar de lopende opname";
+"today.goal.left" = "nog %1$@ %2$@ tot en met %3$@";
+"today.goal.done" = "Weekdoel gehaald";

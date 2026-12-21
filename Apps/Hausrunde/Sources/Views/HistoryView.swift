@@ -59,14 +59,15 @@ struct HistoryView: View {
     }
 
     private var weeks: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        let strongest = weekStarts.prefix(6).flatMap { Library.weekBand(activities, weekOf: $0).kmPerDay }.max()
+        return VStack(alignment: .leading, spacing: 18) {
             // Gestapelte Bänder der letzten Wochen
             VStack(spacing: 6) {
                 ForEach(weekStarts.prefix(6), id: \.self) { start in
                     HStack(spacing: 8) {
                         Text(T("history.kw", cal.component(.weekOfYear, from: start)))
                             .font(S.text(11, weight: .semibold)).foregroundStyle(S.sub).frame(width: 44, alignment: .leading)
-                        WeekBandView(band: Library.weekBand(activities, weekOf: start), height: 18, showsDays: false)
+                        WeekBandView(band: Library.weekBand(activities, weekOf: start), height: 26, showsDays: false, maxKm: strongest)
                         Text(Units.distance(Library.weekBand(activities, weekOf: start).total * Units.unitMeters))
                             .font(S.num(15, bold: false)).foregroundStyle(S.ink).monospacedDigit()
                             .frame(width: 40, alignment: .trailing)

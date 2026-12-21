@@ -110,10 +110,15 @@ enum DemoData {
 
     static func line(from a: (Double, Double), to b: (Double, Double), meters: Double) -> [(Double, Double, Double)] {
         let n = max(60, Int(meters / 10))
-        return (0...n).map { k in
+        let raw: [GeoPoint] = (0...n).map { k in
             let f = Double(k) / Double(n)
-            let bend = 0.004 * sin(f * .pi)
-            return (a.0 + (b.0 - a.0) * f + bend, a.1 + (b.1 - a.1) * f, 260 + 25 * f + 4 * sin(f * 9))
+            return GeoPoint(lat: a.0 + (b.0 - a.0) * f + 0.004 * sin(f * .pi), lon: a.1 + (b.1 - a.1) * f)
+        }
+        // Auf die genannte Länge strecken, damit dieselbe Strecke überall dieselbe Länge zeigt.
+        let scale = meters / RouteMath.length(raw)
+        return raw.enumerated().map { k, p in
+            let f = Double(k) / Double(n)
+            return (a.0 + (p.lat - a.0) * scale, a.1 + (p.lon - a.1) * scale, 260 + 25 * f + 4 * sin(f * 9))
         }
     }
 }

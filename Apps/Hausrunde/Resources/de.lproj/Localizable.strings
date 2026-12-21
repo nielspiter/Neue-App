@@ -22,7 +22,6 @@
 "demo.route.commute" = "Arbeitsweg";
 "route.default" = "Runde %1$d · %2$@ %3$@";
 "today.title" = "Heute";
-"today.likely" = "%@ wahrscheinlich";
 "today.noRoute" = "ohne Runde – einfach los";
 "today.start.a11y" = "%@ starten";
 "today.week" = "Woche";
@@ -47,14 +46,10 @@
 "rec.minimize" = "Ausblenden, Aufzeichnung läuft weiter";
 "rec.gps.a11y" = "GPS-Empfang %d von 3";
 "rec.recognized" = "%@ erkannt";
-"rec.vsYou" = "gegen dich selbst";
-"rec.behind" = "hinter deiner Bestzeit %1$@ · %2$d m";
-"rec.ahead" = "vor deiner Bestzeit %1$@ · %2$d m";
 "rec.behind.a11y" = "%d Sekunden hinter deiner Bestzeit";
 "rec.ahead.a11y" = "%d Sekunden vor deiner Bestzeit";
 "rec.legend.you" = "Du";
 "rec.legend.best" = "Bestzeit-Ich";
-"rec.goal" = "Ziel %1$@ %2$@";
 "rec.time" = "Zeit";
 "rec.pace" = "Tempo";
 "rec.speed" = "Tempo";
@@ -119,7 +114,7 @@
 "me.restore.none" = "Kein Kauf gefunden.";
 "me.delete" = "Alle Einheiten löschen";
 "me.delete.confirm" = "Alle Einheiten und Hausrunden von diesem iPhone löschen? Das lässt sich nicht rückgängig machen.";
-"me.privacy.body" = "Standort wird nur während einer Aufzeichnung genutzt. Kartenbilder kommen von Apple Karten. Es gibt kein Konto und keinen Server dieser App.";
+"me.privacy.body" = "Standort wird nur während einer Aufzeichnung genutzt. Es gibt kein Konto und keinen Server dieser App.";
 "me.privacy.link" = "Datenschutz";
 "me.terms" = "Nutzungsbedingungen";
 "me.support" = "Hilfe";
@@ -214,3 +209,23 @@
 "core.trial.start.title" = "Tag %d";
 "core.trial.start.detail" = "Das Abo startet. Vorher kündigen kostet nichts.";
 "core.trial.notification" = "Dein Gratis-Test endet morgen. Wenn du weitermachen willst, musst du nichts tun.";
+
+/* Funktionsprüfung 21.12.2026 */
+"rec.behindYou" = "hinter deiner Bestzeit";
+"rec.aheadYou" = "vor deiner Bestzeit";
+"rec.even" = "gleichauf mit deiner Bestzeit";
+"loc.title" = "Kein genauer Standort";
+"loc.denied" = "Lapio darf den Standort nicht nutzen. Ohne ihn gibt es keine Strecke, deshalb startet die Uhr nicht.";
+"loc.reduced" = "„Genauer Standort“ ist für Lapio aus. Damit lässt sich keine Strecke messen, deshalb startet die Uhr nicht.";
+"loc.settings" = "Einstellungen öffnen";
+"draft.title" = "Unterbrochene Einheit";
+"draft.body" = "%1$@ · %2$@ · %3$@. Lapio wurde beendet, bevor du gespeichert hast. Es ist alles noch da.";
+"draft.resume" = "Fortsetzen";
+"me.health.failed" = "Apple Health ließ sich nicht verbinden. Bitte später noch einmal versuchen.";
+"today.best" = "Bestzeit %@";
+"today.start.run" = "Lauf starten";
+"today.start.ride" = "Fahrt starten";
+"today.start.walk" = "Gehen starten";
+"today.running" = "Zur laufenden Aufzeichnung";
+"today.goal.left" = "noch %1$@ %2$@ bis %3$@";
+"today.goal.done" = "Wochenziel geschafft";

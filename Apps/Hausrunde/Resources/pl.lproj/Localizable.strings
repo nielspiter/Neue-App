@@ -22,7 +22,6 @@
 "demo.route.commute" = "Droga do pracy";
 "route.default" = "Pętla %1$d · %2$@ %3$@";
 "today.title" = "Dziś";
-"today.likely" = "Pewnie: %@";
 "today.noRoute" = "jeszcze bez pętli – po prostu ruszaj";
 "today.start.a11y" = "Start: %@";
 "today.week" = "Tydzień";
@@ -47,14 +46,10 @@
 "rec.minimize" = "Ukryj, zapis trwa dalej";
 "rec.gps.a11y" = "Sygnał GPS %d z 3";
 "rec.recognized" = "%@ rozpoznana";
-"rec.vsYou" = "z samym sobą";
-"rec.behind" = "za rekordem %1$@ · %2$d m";
-"rec.ahead" = "przed rekordem %1$@ · %2$d m";
 "rec.behind.a11y" = "%d sekund za rekordem";
 "rec.ahead.a11y" = "%d sekund przed rekordem";
 "rec.legend.you" = "Ty";
 "rec.legend.best" = "Ty z rekordu";
-"rec.goal" = "Meta %1$@ %2$@";
 "rec.time" = "Czas";
 "rec.pace" = "Tempo";
 "rec.speed" = "Prędkość";
@@ -119,7 +114,7 @@
 "me.restore.none" = "Nie znaleziono zakupu.";
 "me.delete" = "Usuń wszystkie treningi";
 "me.delete.confirm" = "Usunąć wszystkie treningi i pętle z tego iPhone’a? Tego nie można cofnąć.";
-"me.privacy.body" = "Lokalizacja jest używana tylko podczas zapisu. Mapy pochodzą z Apple Mapy. Aplikacja nie ma konta ani serwera.";
+"me.privacy.body" = "Lokalizacja jest używana tylko podczas zapisu. Aplikacja nie ma konta ani serwera.";
 "me.privacy.link" = "Prywatność";
 "me.terms" = "Warunki";
 "me.support" = "Pomoc";
@@ -214,3 +209,23 @@
 "core.trial.start.title" = "Dzień %d";
 "core.trial.start.detail" = "Zaczyna się subskrypcja. Anulowanie wcześniej nic nie kosztuje.";
 "core.trial.notification" = "Twój darmowy okres próbny kończy się jutro. Jeśli chcesz kontynuować, nie musisz nic robić.";
+
+/* Funktionsprüfung 21.12.2026 */
+"rec.behindYou" = "za twoim najlepszym czasem";
+"rec.aheadYou" = "przed twoim najlepszym czasem";
+"rec.even" = "równo z twoim najlepszym czasem";
+"loc.title" = "Brak dokładnej lokalizacji";
+"loc.denied" = "Lapio nie ma dostępu do lokalizacji. Bez niej nie ma trasy, więc zegar nie rusza.";
+"loc.reduced" = "„Dokładna lokalizacja” jest wyłączona dla Lapio. Nie da się tak zmierzyć trasy, więc zegar nie rusza.";
+"loc.settings" = "Otwórz Ustawienia";
+"draft.title" = "Przerwany trening";
+"draft.body" = "%1$@ · %2$@ · %3$@. Lapio zamknięto przed zapisaniem. Wszystko nadal jest.";
+"draft.resume" = "Kontynuuj";
+"me.health.failed" = "Nie udało się połączyć z Apple Zdrowie. Spróbuj później.";
+"today.best" = "Najlepszy czas %@";
+"today.start.run" = "Rozpocznij bieg";
+"today.start.ride" = "Rozpocznij jazdę";
+"today.start.walk" = "Rozpocznij spacer";
+"today.running" = "Wróć do nagrywania";
+"today.goal.left" = "jeszcze %1$@ %2$@ (do: %3$@)";
+"today.goal.done" = "Cel tygodnia osiągnięty";

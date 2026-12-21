@@ -3,7 +3,7 @@ import CoreLocation
 import Observation
 
 /// Eine Hausrunde als Ziel während der Aufzeichnung (Bestzeit-Ich).
-struct RouteTarget: Equatable {
+struct RouteTarget: Equatable, Codable {
     var id: UUID
     var name: String
     var sport: Sport
@@ -15,7 +15,7 @@ struct RouteTarget: Equatable {
 }
 
 /// Ergebnis einer Aufzeichnung, bevor sie gespeichert wird.
-struct Recording: Equatable {
+struct Recording: Equatable, Codable {
     var sport: Sport
     var start: Date
     var points: [GeoPoint]
@@ -29,6 +29,8 @@ struct Recording: Equatable {
 @Observable
 final class Recorder: NSObject, CLLocationManagerDelegate {
     enum Phase: Equatable { case idle, running, paused, autoPaused }
+    /// Standort-Freigabe aus Sicht der Aufzeichnung.
+    enum Access: Equatable { case ready, ask, denied, reduced }
 
     private(set) var phase: Phase = .idle
     private(set) var sport: Sport = .run
@@ -41,6 +43,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     /// 0 = kein Signal … 3 = gut.
     private(set) var gpsQuality = 0
     private(set) var authorization: CLAuthorizationStatus = .notDetermined
+    private(set) var reducedAccuracy = false
     /// Sekundentakt für die Anzeige.
     private(set) var tick = Date()
     /// Abstand zum Bestzeit-Ich auch auf dem Sperrbildschirm zeigen (nur mit Plus, wie in der App).
@@ -55,24 +58,48 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     private var lastMatchCheck: Double = 0
     private var timer: Timer?
     private let manager = CLLocationManager()
+    /// Uhr und Freigabe lassen sich in Tests vorgeben.
+    @ObservationIgnored var now: () -> Date = { Date() }
+    @ObservationIgnored var forcedAccess: Access?
+    /// Einheit wartet auf die Antwort zur Standort-Freigabe; erst danach läuft die Uhr.
+    private var waitsForPermission = false
+    private var draftAt = Date.distantPast
+    private var draftMeters = 0.0
 
     override init() {
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyBest
-        manager.distanceFilter = 3
+        // Alle Punkte annehmen: Mit einem Mindestabstand meldet iOS im Stand nichts, und die Auto-Pause greift nie.
+        manager.distanceFilter = kCLDistanceFilterNone
         manager.activityType = .fitness
         manager.pausesLocationUpdatesAutomatically = false
         authorization = manager.authorizationStatus
+        reducedAccuracy = manager.accuracyAuthorization == .reducedAccuracy
     }
+
+    /// Ohne genauen Standort gibt es keine Strecke: Dann startet auch keine Uhr.
+    var access: Access {
+        if let forcedAccess { return forcedAccess }
+        switch authorization {
+        case .notDetermined: return .ask
+        case .denied, .restricted: return .denied
+        default: return reducedAccuracy ? .reduced : .ready
+        }
+    }
+    var isBlocked: Bool { access == .denied || access == .reduced }
 
     var isActive: Bool { phase != .idle }
 
     /// Bewegungszeit in Sekunden (ohne Pausen).
     var moving: TimeInterval {
         _ = tick
-        if phase == .running, let resumedAt { return movingBefore + Date().timeIntervalSince(resumedAt) }
-        return movingBefore
+        return moving(at: now())
+    }
+
+    private func moving(at date: Date) -> TimeInterval {
+        guard phase == .running, let resumedAt else { return movingBefore }
+        return movingBefore + max(0, date.timeIntervalSince(resumedAt))
     }
 
     /// Abstand zur Bestzeit an der aktuellen Stelle (positiv = langsamer).
@@ -86,7 +113,10 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     }
 
     /// Startet eine Einheit. `target` = auf einer Hausrunde gestartet; `candidates` = Runden zur Live-Erkennung.
-    func start(sport: Sport, target: RouteTarget?, candidates: [RouteTarget]) {
+    /// Ohne nutzbare Freigabe startet nichts (`false`); die Ansicht zeigt dann den Weg zu den Einstellungen.
+    @discardableResult
+    func start(sport: Sport, target: RouteTarget?, candidates: [RouteTarget]) -> Bool {
+        guard !isBlocked else { return false }
         self.sport = sport
         self.target = target
         self.recognizedLive = false
@@ -95,10 +125,40 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         distance = 0
         movingBefore = 0
         lastMatchCheck = 0
-        startDate = Date()
-        resumedAt = Date()
+        startDate = now()
         slowSince = nil
-        phase = .running
+        waitsForPermission = access == .ask
+        resumedAt = waitsForPermission ? nil : now()
+        phase = waitsForPermission ? .paused : .running
+        RunDraft.clear()
+        begin()
+        return true
+    }
+
+    /// Setzt eine unterbrochene Einheit fort (App war beendet). Die Zeit dazwischen zählt nicht.
+    @discardableResult
+    func resume(from draft: Recording, candidates: [RouteTarget]) -> Bool {
+        guard !isBlocked else { return false }
+        sport = draft.sport
+        target = draft.target
+        recognizedLive = draft.target != nil
+        self.candidates = candidates.filter { $0.best.count > 1 }
+        points = draft.points
+        distance = draft.distance
+        movingBefore = draft.moving
+        lastMatchCheck = draft.distance
+        startDate = draft.start
+        slowSince = nil
+        waitsForPermission = access == .ask
+        resumedAt = waitsForPermission ? nil : now()
+        phase = waitsForPermission ? .paused : .running
+        begin()
+        return true
+    }
+
+    private func begin() {
+        draftAt = now()
+        draftMeters = distance
         requestPermission()
         if manager.authorizationStatus == .authorizedWhenInUse || manager.authorizationStatus == .authorizedAlways {
             manager.allowsBackgroundLocationUpdates = true
@@ -112,15 +172,16 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
 
     func pause() {
         guard phase == .running || phase == .autoPaused else { return }
-        if phase == .running, let resumedAt { movingBefore += Date().timeIntervalSince(resumedAt) }
+        movingBefore = moving(at: now())
         resumedAt = nil
         phase = .paused
+        saveDraft()
         LiveRun.sync(self)
     }
 
     func resume() {
-        guard phase == .paused || phase == .autoPaused else { return }
-        resumedAt = Date()
+        guard phase == .paused || phase == .autoPaused, !waitsForPermission else { return }
+        resumedAt = now()
         slowSince = nil
         phase = .running
         LiveRun.sync(self)
@@ -128,14 +189,36 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
 
     /// Beendet die Einheit und gibt sie zum Speichern zurück (nil, wenn zu kurz).
     func finish() -> Recording? {
-        if phase == .running, let resumedAt { movingBefore += Date().timeIntervalSince(resumedAt) }
-        let result = Recording(sport: sport, start: startDate ?? Date(), points: points, moving: movingBefore,
-                               distance: distance, target: target)
+        let result = snapshot
         stopAll()
-        return result.distance >= 50 && result.points.count > 1 ? result : nil
+        guard result.distance >= 50, result.points.count > 1 else {
+            RunDraft.clear()
+            return nil
+        }
+        // Bleibt gesichert, bis in der Auswertung „Speichern“ oder „Verwerfen“ getippt wurde.
+        RunDraft.save(result)
+        return result
     }
 
-    func discard() { stopAll() }
+    func discard() {
+        stopAll()
+        RunDraft.clear()
+    }
+
+    private var snapshot: Recording {
+        Recording(sport: sport, start: startDate ?? now(), points: points, moving: moving(at: now()), distance: distance, target: target)
+    }
+
+    /// Zwischenstand gegen Absturz, leeren Akku und Beenden durch iOS: alle 50 m oder 10 s, bei langen Einheiten seltener.
+    private func saveDraft(force: Bool = true) {
+        guard isActive, !isDemo, points.count > 1 else { return }
+        let pause = points.count > 2000 ? 30.0 : 10.0
+        let due = now().timeIntervalSince(draftAt) >= pause || (points.count <= 2000 && distance - draftMeters >= 50)
+        guard force || due else { return }
+        draftAt = now()
+        draftMeters = distance
+        RunDraft.save(snapshot)
+    }
 
     private func stopAll() {
         manager.stopUpdatingLocation()
@@ -152,22 +235,47 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         distance = 0
         movingBefore = 0
         isDemo = false
+        waitsForPermission = false
         LiveRun.end()
     }
 
     private func startTimer() {
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.tick = Date() }
+            Task { @MainActor in self?.onTick() }
         }
+    }
+
+    /// Sekundentakt: Steht die Person seit 6 s, pausiert die Uhr auch dann, wenn iOS keine neuen Punkte liefert.
+    func onTick() {
+        tick = now()
+        guard phase == .running, let since = slowSince, now().timeIntervalSince(since) >= 6 else { return }
+        stopClock(at: since)
+        phase = .autoPaused
+        saveDraft()
+        LiveRun.sync(self)
+    }
+
+    /// Uhr bis zum Stillstand zurückrechnen.
+    private func stopClock(at time: Date) {
+        movingBefore = moving(at: time)
+        resumedAt = nil
+        slowSince = nil
     }
 
     // MARK: Standort
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus
+        let reduced = manager.accuracyAuthorization == .reducedAccuracy
         Task { @MainActor in
             self.authorization = status
+            self.reducedAccuracy = reduced
+            if self.waitsForPermission, self.access == .ready {
+                self.waitsForPermission = false
+                if self.points.isEmpty { self.startDate = self.now() }
+                self.resume()
+            }
             if self.isActive, status == .authorizedWhenInUse || status == .authorizedAlways {
                 self.manager.allowsBackgroundLocationUpdates = true
                 self.manager.showsBackgroundLocationIndicator = true
@@ -199,9 +307,11 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         for fix in fixes {
             gpsQuality = fix.accuracy < 0 ? 0 : (fix.accuracy <= 10 ? 3 : (fix.accuracy <= 25 ? 2 : 1))
             guard fix.accuracy >= 0, fix.accuracy <= 40 else { continue }
+            // Alte, zwischengespeicherte Orte von vor dem Start verwerfen.
+            if points.isEmpty, let startDate, fix.time < startDate.addingTimeInterval(-2) { continue }
             autoPause(speed: fix.speed, at: fix.time)
             guard phase == .running else { continue }
-            let p = GeoPoint(lat: fix.lat, lon: fix.lon, time: moving, altitude: fix.alt)
+            let p = GeoPoint(lat: fix.lat, lon: fix.lon, time: max(points.last?.time ?? 0, moving(at: fix.time)), altitude: fix.alt)
             if let last = points.last {
                 let d = last.distance(to: p)
                 guard d >= 3 else { continue }
@@ -212,6 +322,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
             points.append(p)
         }
         detectRoute()
+        saveDraft(force: false)
         if isActive { LiveRun.sync(self) }
     }
 
@@ -223,16 +334,20 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
             if slow {
                 if slowSince == nil { slowSince = time }
                 if let since = slowSince, time.timeIntervalSince(since) >= 6 {
-                    if let resumedAt { movingBefore += max(0, since.timeIntervalSince(resumedAt)) }
-                    resumedAt = nil
+                    stopClock(at: since)
                     phase = .autoPaused
                 }
             } else {
+                // Weiter nach einer Lücke ohne Punkte: Der Stillstand davor zählt nicht als Laufzeit.
+                if let since = slowSince, time.timeIntervalSince(since) >= 6 {
+                    stopClock(at: since)
+                    resumedAt = time
+                }
                 slowSince = nil
             }
         case .autoPaused:
             if !slow {
-                resumedAt = Date()
+                resumedAt = time
                 slowSince = nil
                 phase = .running
             }
@@ -243,8 +358,11 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
 
     /// Live-Erkennung: höchstens alle 200 m prüfen, nur bis eine Runde passt.
     private func detectRoute() {
-        guard target == nil, !candidates.isEmpty, distance >= 400, distance - lastMatchCheck >= 200 else { return }
+        guard distance >= 400, distance - lastMatchCheck >= 200 else { return }
         lastMatchCheck = distance
+        // Vorgewählte Runde nicht gelaufen: kein Abstand zu einer Strecke, auf der die Person gar nicht ist.
+        if let t = target, !recognizedLive, !RouteBook.liveMatch(sofar: points, shape: t.shape) { target = nil }
+        guard target == nil else { return }
         if let hit = candidates.first(where: { $0.sport == sport && RouteBook.liveMatch(sofar: points, shape: $0.shape) }) {
             target = hit
             recognizedLive = true

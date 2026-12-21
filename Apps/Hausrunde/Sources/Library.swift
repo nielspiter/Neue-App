@@ -86,6 +86,7 @@ enum Library {
     }
 
     static func deleteAll(context: ModelContext) {
+        HealthLink.ignore(((try? context.fetch(FetchDescriptor<Activity>())) ?? []).compactMap(\.healthID))
         try? context.delete(model: Activity.self)
         try? context.delete(model: HomeRoute.self)
         try? context.save()

@@ -89,3 +89,11 @@ Wecker: „Wecker › Laufen & Rad (Teil 4) (stündlich)“ trig_017NqR96bhiUmNa
 - 20.12. 00:10 Wien: TestFlight 50551508334 grün (enthält Kern-Texte 8 Sprachen + Health-Absicherung). Nächste frühestens 21.12., nur wenn es Neues gibt.
 - 20.12. 14:24 Wien: Apple-Ablehnung wegen fehlendem Kamera-Hinweistext (Kern enthält Kamera-Code) von anderer Zugang-2-Sitzung behoben, TestFlight 50630882736 grün. Lapio selbst nutzt die Kamera nicht; Text am 20.12. ehrlich gefasst („verwendet die Kamera derzeit nicht“), kommt mit der nächsten TestFlight.
 - 21.12. 00:10 Wien: TestFlight 50692354987 grün (Kamera-Hinweistext „derzeit ungenutzt“). Nächste nur, wenn es Neues gibt.
+
+## 21.12.2026: Funktionsprüfung und Design umgesetzt
+- Auto-Pause greift im Stand auch ohne neue Punkte; Punktzeiten stammen vom GPS, nicht vom Eintreffen. Tests: `Tests/RecorderTests.swift`.
+- Zwischenstand `RunDraft` (alle 50 m/10 s): Nach einem Abbruch bietet Lapio „Fortsetzen“, „Speichern“, „Verwerfen“ an.
+- Ohne genauen Standort startet keine Uhr. Wochen rechnen in der Zeitzone des iPhones. Health sucht mit 7 Tagen Überlappung, Gelöschtes kommt nicht wieder.
+- TestFlight-Ablauf trägt die Health-Berechtigung ins Archiv ein (`Config/archiv_berechtigungen.txt`). Am Gerät noch nicht geprüft.
+- Design: Rennen auf der Form der Runde mit Lupe, Wortlaut statt Vorzeichen, eine Hauptkarte auf Heute, Wochensäulen, Menüleiste „classic“ (Startknopf fehlt auf Heute).
+- Offen: Feldtest (30 Min. gesperrt, Ampel, zweimal dieselbe Runde), einfache Trainingspläne (SOLL 2).

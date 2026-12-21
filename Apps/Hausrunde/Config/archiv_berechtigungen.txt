@@ -1,0 +1,3 @@
+# Für .github/workflows/testflight.yml: Apple Health braucht die Berechtigung schon im Archiv (Erweiterung zuerst).
+Hausrunde.app/PlugIns/LapioWidget.appex Config/LapioWidget.entitlements
+Hausrunde.app Config/Hausrunde.entitlements

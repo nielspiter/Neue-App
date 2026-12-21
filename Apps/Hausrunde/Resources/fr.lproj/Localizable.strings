@@ -22,7 +22,6 @@
 "demo.route.commute" = "Trajet travail";
 "route.default" = "Boucle %1$d · %2$@ %3$@";
 "today.title" = "Aujourd’hui";
-"today.likely" = "Sans doute : %@";
 "today.noRoute" = "pas encore de boucle – partez";
 "today.start.a11y" = "Démarrer : %@";
 "today.week" = "Semaine";
@@ -47,14 +46,10 @@
 "rec.minimize" = "Masquer, l’enregistrement continue";
 "rec.gps.a11y" = "Signal GPS %d sur 3";
 "rec.recognized" = "%@ reconnue";
-"rec.vsYou" = "contre vous-même";
-"rec.behind" = "derrière votre record %1$@ · %2$d m";
-"rec.ahead" = "devant votre record %1$@ · %2$d m";
 "rec.behind.a11y" = "%d secondes derrière votre record";
 "rec.ahead.a11y" = "%d secondes devant votre record";
 "rec.legend.you" = "Vous";
 "rec.legend.best" = "Vous au record";
-"rec.goal" = "Arrivée %1$@ %2$@";
 "rec.time" = "Temps";
 "rec.pace" = "Allure";
 "rec.speed" = "Vitesse";
@@ -119,7 +114,7 @@
 "me.restore.none" = "Aucun achat trouvé.";
 "me.delete" = "Supprimer toutes les sorties";
 "me.delete.confirm" = "Supprimer toutes les sorties et boucles de cet iPhone ? Action irréversible.";
-"me.privacy.body" = "La position n’est utilisée que pendant l’enregistrement. Les cartes viennent d’Apple Plans. Cette app n’a ni compte ni serveur.";
+"me.privacy.body" = "La position n’est utilisée que pendant l’enregistrement. Cette app n’a ni compte ni serveur.";
 "me.privacy.link" = "Confidentialité";
 "me.terms" = "Conditions";
 "me.support" = "Aide";
@@ -162,10 +157,10 @@
 /* Sperrbildschirm-Anzeige (Live-Aktivität) */
 "live.paused" = "En pause";
 "live.autoPaused" = "Pause auto";
-"live.behind" = "derrière ton record";
-"live.ahead" = "devant ton record";
+"live.behind" = "derrière votre record";
+"live.ahead" = "devant votre record";
 "me.live" = "Sur l’écran verrouillé";
-"me.live.detail" = "Temps, distance et écart avec ton record pendant ta sortie";
+"me.live.detail" = "Temps, distance et écart avec votre record pendant ta sortie";
 
 /* Apple Health */
 "me.health.detail" = "Y enregistrer tes sorties et reprendre les courses de l’Apple Watch";
@@ -214,3 +209,23 @@
 "core.trial.start.title" = "Jour %d";
 "core.trial.start.detail" = "L’abonnement commence. Résilier avant ne coûte rien.";
 "core.trial.notification" = "Ton essai gratuit se termine demain. Pour continuer, tu n’as rien à faire.";
+
+/* Funktionsprüfung 21.12.2026 */
+"rec.behindYou" = "de retard sur votre record";
+"rec.aheadYou" = "d’avance sur votre record";
+"rec.even" = "à égalité avec votre record";
+"loc.title" = "Pas de position exacte";
+"loc.denied" = "Lapio n’a pas accès à votre position. Sans elle, pas de parcours : le chrono ne démarre donc pas.";
+"loc.reduced" = "« Position exacte » est désactivée pour Lapio. Impossible de mesurer un parcours : le chrono ne démarre donc pas.";
+"loc.settings" = "Ouvrir les réglages";
+"draft.title" = "Séance interrompue";
+"draft.body" = "%1$@ · %2$@ · %3$@. Lapio s’est fermée avant l’enregistrement. Tout est encore là.";
+"draft.resume" = "Continuer";
+"me.health.failed" = "Connexion à Apple Santé impossible. Réessayez plus tard.";
+"today.best" = "Record %@";
+"today.start.run" = "Lancer la course";
+"today.start.ride" = "Lancer la sortie vélo";
+"today.start.walk" = "Lancer la marche";
+"today.running" = "Revenir à l’enregistrement";
+"today.goal.left" = "encore %1$@ %2$@ d’ici %3$@";
+"today.goal.done" = "Objectif de la semaine atteint";

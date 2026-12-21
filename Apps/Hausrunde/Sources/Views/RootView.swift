@@ -13,6 +13,9 @@ struct RootView: View {
     @State private var tab = "today"
     @State private var showRecord = false
     @State private var finished: Recording?
+    @State private var showLocationHint = false
+    /// Unterbrochene Einheit (App war beendet), die noch gespeichert oder fortgesetzt werden kann.
+    @State private var interrupted: Recording?
 
     var body: some View {
         TabShell(
@@ -33,6 +36,7 @@ struct RootView: View {
             selection: $tab,
             scanLabel: T("start.label"),
             scanTitle: T("tab.start"),
+            hidesScanButtonOn: ["today"],
             onScan: { start(AppRecipe.mainSport, nil) }
         )
         .fullScreenCover(isPresented: $showRecord) {
@@ -46,8 +50,25 @@ struct RootView: View {
             .environment(core)
         }
         .sheet(item: $finished) { rec in
-            SummaryView(mode: .new(rec)) { finished = nil }
+            SummaryView(mode: .new(rec)) {
+                finished = nil
+                RunDraft.clear()
+            }
                 .interactiveDismissDisabled()
+        }
+        .alert(T("loc.title"), isPresented: $showLocationHint) {
+            Button(T("loc.settings"), action: LocationHint.openSettings)
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T(recorder.access == .reduced ? "loc.reduced" : "loc.denied"))
+        }
+        .alert(T("draft.title"), isPresented: Binding(get: { interrupted != nil }, set: { if !$0 { interrupted = nil } }),
+               presenting: interrupted) { draft in
+            Button(T("draft.resume")) { resume(draft) }
+            Button(T("sum.save")) { finished = draft }
+            Button(T("rec.discard"), role: .destructive) { RunDraft.clear() }
+        } message: { draft in
+            Text(T("draft.body", draft.sport.title, "\(Units.distance(draft.distance)) \(Units.distanceUnit)", RouteMath.durationText(draft.moving)))
         }
         .onAppear(perform: prepare)
         .onChange(of: scenePhase) { _, phase in
@@ -61,8 +82,20 @@ struct RootView: View {
         guard !recorder.isActive else { showRecord = true; return }
         let target = route.flatMap { Library.target(for: $0, activities: activities) }
         recorder.liveShowsGap = core.purchases.hasAccess
-        recorder.start(sport: sport, target: target, candidates: Library.targets(routes: routes, activities: activities))
+        guard recorder.start(sport: sport, target: target, candidates: Library.targets(routes: routes, activities: activities)) else {
+            showLocationHint = true
+            return
+        }
         Haptics.success()
+        showRecord = true
+    }
+
+    private func resume(_ draft: Recording) {
+        recorder.liveShowsGap = core.purchases.hasAccess
+        guard recorder.resume(from: draft, candidates: Library.targets(routes: routes, activities: activities)) else {
+            showLocationHint = true
+            return
+        }
         showRecord = true
     }
 
@@ -75,7 +108,12 @@ struct RootView: View {
     private func prepare() {
         importFromHealth()
         // Nach einem Neustart der App kann keine Aufzeichnung mehr laufen: alte Sperrbildschirm-Anzeigen weg.
-        if !recorder.isActive { LiveRun.end() }
+        if !recorder.isActive {
+            LiveRun.end()
+            if finished == nil, !DemoData.requested, let draft = RunDraft.load() {
+                if draft.distance >= 50 { interrupted = draft } else { RunDraft.clear() }
+            }
+        }
         DemoData.seedIfRequested(context: context)
         if let start = UserDefaults.standard.string(forKey: "startTab") { tab = start }
         switch UserDefaults.standard.string(forKey: "shotOpen") {

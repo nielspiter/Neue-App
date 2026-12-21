@@ -108,7 +108,7 @@ struct SummaryView: View {
                     .minimumScaleFactor(0.6).lineLimit(1)
                 if let target, core.purchases.hasAccess || DemoData.requested {
                     let d = moving - target.bestTime
-                    Text(Units.gap(d)).font(S.num(30)).foregroundStyle(d > 0 ? S.warn : S.ok).monospacedDigit()
+                    Text(Units.gap(d)).font(S.num(30)).foregroundStyle(d > 0 ? S.behind : S.ahead).monospacedDigit()
                 }
             }
             HStack(spacing: 14) {
@@ -255,6 +255,7 @@ struct SummaryView: View {
             }
             .confirmationDialog(T("sum.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("sum.delete"), role: .destructive) {
+                    HealthLink.ignore([a.healthID].compactMap { $0 })
                     context.delete(a)
                     try? context.save()
                     onDone()

@@ -121,10 +121,14 @@ struct MeView: View {
                 .tint(S.ink)
                 .padding(.horizontal, 14).padding(.vertical, 10).frame(minHeight: 52)
                 .onChange(of: health) { _, on in
-                    healthNote = nil
                     guard on else { return }
+                    healthNote = nil
                     Task {
-                        guard await HealthLink.requestAccess() else { health = false; return }
+                        guard await HealthLink.requestAccess() else {
+                            health = false
+                            healthNote = T("me.health.failed")
+                            return
+                        }
                         let added = await HealthLink.importNew(context: context)
                         healthNote = added > 0 ? T("me.health.imported", added) : nil
                     }

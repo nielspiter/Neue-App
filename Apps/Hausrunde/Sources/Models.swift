@@ -143,6 +143,12 @@ enum Units {
     static var paceUnit: String { Prefs.miles ? T("unit.pace.mi") : T("unit.pace.km") }
     static var speedUnit: String { Prefs.miles ? T("unit.speed.mi") : T("unit.speed.km") }
 
+    /// Abstand ohne Vorzeichen für die große Zahl („10 s“, „1:05“); das Wort darunter sagt, ob davor oder dahinter.
+    static func gapPlain(_ seconds: TimeInterval) -> String {
+        let a = abs(Int(seconds.rounded()))
+        return a >= 60 ? String(format: "%d:%02d", a / 60, a % 60) : "\(a) s"
+    }
+
     /// Abstand zur Bestzeit mit Vorzeichen („+12 s“, „−8 s“, „+1:05“).
     static func gap(_ seconds: TimeInterval) -> String {
         let s = Int(seconds.rounded())

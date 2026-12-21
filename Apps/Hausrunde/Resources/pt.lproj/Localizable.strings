@@ -22,7 +22,6 @@
 "demo.route.commute" = "Caminho do trabalho";
 "route.default" = "Volta %1$d · %2$@ %3$@";
 "today.title" = "Hoje";
-"today.likely" = "Provavelmente: %@";
 "today.noRoute" = "sem volta ainda – é só ir";
 "today.start.a11y" = "Iniciar: %@";
 "today.week" = "Semana";
@@ -47,14 +46,10 @@
 "rec.minimize" = "Ocultar, a gravação continua";
 "rec.gps.a11y" = "Sinal GPS %d de 3";
 "rec.recognized" = "%@ reconhecida";
-"rec.vsYou" = "contra você mesmo";
-"rec.behind" = "atrás do seu melhor %1$@ · %2$d m";
-"rec.ahead" = "à frente do seu melhor %1$@ · %2$d m";
 "rec.behind.a11y" = "%d segundos atrás do seu melhor";
 "rec.ahead.a11y" = "%d segundos à frente do seu melhor";
 "rec.legend.you" = "Você";
 "rec.legend.best" = "Você no recorde";
-"rec.goal" = "Chegada %1$@ %2$@";
 "rec.time" = "Tempo";
 "rec.pace" = "Ritmo";
 "rec.speed" = "Velocidade";
@@ -119,7 +114,7 @@
 "me.restore.none" = "Nenhuma compra encontrada.";
 "me.delete" = "Excluir todos os treinos";
 "me.delete.confirm" = "Excluir todos os treinos e voltas deste iPhone? Não dá para desfazer.";
-"me.privacy.body" = "A localização só é usada durante a gravação. Os mapas vêm do Apple Mapas. Este app não tem conta nem servidor.";
+"me.privacy.body" = "A localização só é usada durante a gravação. Este app não tem conta nem servidor.";
 "me.privacy.link" = "Privacidade";
 "me.terms" = "Termos";
 "me.support" = "Suporte";
@@ -214,3 +209,23 @@
 "core.trial.start.title" = "Dia %d";
 "core.trial.start.detail" = "A assinatura começa. Cancelar antes não custa nada.";
 "core.trial.notification" = "Seu teste grátis termina amanhã. Se quiser continuar, não precisa fazer nada.";
+
+/* Funktionsprüfung 21.12.2026 */
+"rec.behindYou" = "atrás do seu melhor tempo";
+"rec.aheadYou" = "à frente do seu melhor tempo";
+"rec.even" = "a par do seu melhor tempo";
+"loc.title" = "Sem localização exata";
+"loc.denied" = "O Lapio não pode usar a sua localização. Sem ela não há percurso, por isso o relógio não arranca.";
+"loc.reduced" = "A «Localização exata» está desligada para o Lapio. Assim não é possível medir o percurso, por isso o relógio não arranca.";
+"loc.settings" = "Abrir Ajustes";
+"draft.title" = "Sessão interrompida";
+"draft.body" = "%1$@ · %2$@ · %3$@. O Lapio foi fechado antes de salvar. Está tudo aqui.";
+"draft.resume" = "Continuar";
+"me.health.failed" = "Não foi possível ligar à Apple Saúde. Tente mais tarde.";
+"today.best" = "Melhor tempo %@";
+"today.start.run" = "Iniciar corrida";
+"today.start.ride" = "Iniciar volta de bicicleta";
+"today.start.walk" = "Iniciar caminhada";
+"today.running" = "Voltar à gravação";
+"today.goal.left" = "faltam %1$@ %2$@ até %3$@";
+"today.goal.done" = "Objetivo semanal atingido";

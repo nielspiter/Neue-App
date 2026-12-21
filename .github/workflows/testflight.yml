@@ -85,6 +85,28 @@ jobs:
           # Unsigniert archivieren: Ohne registriertes iPhone kann Apple kein Entwicklungsprofil erstellen.
           # Das Signieren für den App Store übernimmt der nächste Schritt (Cloud-Signierung über den API-Schlüssel).
 
+      - name: Berechtigungen ins Archiv eintragen (nur Apps mit Config/archiv_berechtigungen.txt)
+        # Das unsignierte Archiv enthält keine Berechtigungen. Apple prüft beim Hochladen aber z. B. die
+        # Network-Extension-Berechtigung (VPN). Deshalb hier jede genannte Datei im Archiv vorläufig (ad hoc) mit
+        # ihren Berechtigungen signieren; das Exportieren ersetzt die Signatur danach durch die echte.
+        # Zeilenformat: <Pfad im Archiv unter Products/Applications/> <Berechtigungsdatei relativ zu Apps/<App>/>
+        # Erweiterungen zuerst, die App zuletzt.
+        working-directory: Apps/${{ inputs.app }}
+        run: |
+          [ -f Config/archiv_berechtigungen.txt ] || { echo "Keine Liste – übersprungen."; exit 0; }
+          base="$RUNNER_TEMP/$APP.xcarchive/Products/Applications"
+          # Eingebettete Frameworks/Bibliotheken zuerst (ohne Berechtigungen), sonst lehnt codesign die äußere Hülle ab.
+          find "$base" \( -name "*.framework" -o -name "*.dylib" \) -prune -print | while read -r f; do
+            codesign --force --sign - "$f" && echo "signiert: ${f#$base/}"
+          done
+          grep -v '^#' Config/archiv_berechtigungen.txt | while read -r ziel datei; do
+            [ -n "$ziel" ] || continue
+            sed -e "s/\$(AppIdentifierPrefix)/$APPLE_TEAM_ID./g" -e "s/\$(TeamIdentifierPrefix)/$APPLE_TEAM_ID./g" "$datei" > "$RUNNER_TEMP/ber.plist"
+            plutil -lint "$RUNNER_TEMP/ber.plist"
+            codesign --force --sign - --entitlements "$RUNNER_TEMP/ber.plist" --generate-entitlement-der "$base/$ziel"
+            echo "== $ziel"; codesign -d --entitlements - --xml "$base/$ziel" 2>/dev/null | plutil -p - || true
+          done
+
       - name: Signieren und zu TestFlight hochladen
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST

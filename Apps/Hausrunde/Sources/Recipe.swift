@@ -7,7 +7,7 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "hausrunde"
 
-    /// Aufbau-Variante (APP.md): dock · counter · rows · planThenMain · timeline · beam · none · stepper · outlined · block, solid · plain · default, heavy.
+    /// Aufbau-Variante (APP.md): classic · counter · rows · planThenMain · timeline · beam · none · stepper · outlined · block, solid · plain · default, heavy.
     static let theme: Theme = {
         var theme = Theme(
             accent: S.ac,
@@ -22,7 +22,7 @@ enum AppRecipe {
             backdrop: .plain,
             headingWeight: .semibold,
             layout: LayoutVariants(
-                shell: .dock,
+                shell: .classic,
                 onboardingProgress: .counter,
                 onboardingOptions: .rows,
                 onboardingCentered: false,

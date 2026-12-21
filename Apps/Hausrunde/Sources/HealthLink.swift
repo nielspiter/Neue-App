@@ -121,6 +121,19 @@ enum HealthLink {
 
     // MARK: Übernehmen
 
+    /// Ab wann gesucht wird: 7 Tage Überlappung, weil die Uhr Trainings auch später nachreicht (Doppelte verhindert die Kennung).
+    static func importStart(last: Date?, now: Date) -> Date {
+        last.map { $0.addingTimeInterval(-7 * 86_400) } ?? now.addingTimeInterval(-firstImportDays * 86_400)
+    }
+
+    /// In Lapio gelöschte Trainings kommen nicht wieder.
+    private static let ignoredKey = "hr.health.ignored"
+    static var ignored: Set<UUID> { Set((UserDefaults.standard.stringArray(forKey: ignoredKey) ?? []).compactMap(UUID.init)) }
+    static func ignore(_ ids: [UUID]) {
+        guard !ids.isEmpty else { return }
+        UserDefaults.standard.set(ignored.union(ids).map(\.uuidString), forKey: ignoredKey)
+    }
+
     /// Übernimmt neue Trainings anderer Quellen (nicht die eigenen) seit der letzten Übernahme. Gibt die Anzahl zurück.
     @MainActor
     @discardableResult
@@ -130,7 +143,7 @@ enum HealthLink {
         isImporting = true
         defer { isImporting = false }
         let last = UserDefaults.standard.object(forKey: lastImportKey) as? Date
-        let since = last ?? now.addingTimeInterval(-firstImportDays * 86_400)
+        let since = importStart(last: last, now: now)
         let types: [HKWorkoutActivityType] = [.running, .cycling, .walking, .hiking]
         let byType = NSCompoundPredicate(orPredicateWithSubpredicates: types.map { HKQuery.predicateForWorkouts(with: $0) })
         let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
@@ -139,7 +152,7 @@ enum HealthLink {
         let query = HKSampleQueryDescriptor(predicates: [.workout(predicate)],
                                             sortDescriptors: [SortDescriptor(\.startDate, order: .forward)], limit: 200)
         guard let workouts = try? await query.result(for: store) else { return 0 }
-        let known = Set(((try? context.fetch(FetchDescriptor<Activity>())) ?? []).compactMap(\.healthID))
+        let known = Set(((try? context.fetch(FetchDescriptor<Activity>())) ?? []).compactMap(\.healthID)).union(ignored)
         var added = 0
         var newest = last
         for workout in workouts {

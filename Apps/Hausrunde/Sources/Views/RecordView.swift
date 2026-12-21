@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Aufzeichnen (Platz 1 „Aufzeichnen-2“): größte Zahl = Abstand zur Bestzeit (auf einer Hausrunde), Bestzeit-Ich-Leiste,
+/// Aufzeichnen: auf einer Hausrunde das Rennen gegen dich auf der Form der Runde, darunter der Abstand zur Bestzeit groß,
 /// Zeit · Tempo · Strecke, Pause-Block und Ende durch Halten (verhindert versehentliches Beenden in der Tasche).
 struct RecordView: View {
     let onClose: (Recording?) -> Void
@@ -16,6 +16,7 @@ struct RecordView: View {
             if let target = rec.target {
                 routeHeader(target)
             }
+            if rec.isBlocked { LocationHint(reduced: rec.access == .reduced).padding(.top, 10) }
             Spacer(minLength: 8)
             hero
             Spacer(minLength: 8)
@@ -75,25 +76,28 @@ struct RecordView: View {
     /// Größte Zahl: Abstand zur Bestzeit (mit Plus) oder die Zeit.
     @ViewBuilder private var hero: some View {
         if let target = rec.target, core.purchases.hasAccess || DemoData.requested, let gap = rec.gap {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(T("rec.vsYou")).font(S.label).foregroundStyle(S.sub)
-                Text(Units.gap(gap))
-                    .font(S.num(112)).foregroundStyle(gap > 0 ? S.ink : S.ok)
-                    .minimumScaleFactor(0.5).lineLimit(1).monospacedDigit()
-                    .accessibilityLabel(T(gap > 0 ? "rec.behind.a11y" : "rec.ahead.a11y", Int(abs(gap).rounded())))
-                let bestDist = RouteBook.distance(at: rec.moving, in: target.best)
-                Text(T(gap > 0 ? "rec.behind" : "rec.ahead", RouteMath.durationText(target.bestTime),
-                       Int(abs(bestDist - rec.distance).rounded())))
-                    .font(S.text(15)).foregroundStyle(S.sub)
-                GapTrack(progress: rec.distance / max(target.length, 1), bestProgress: bestDist / max(target.length, 1))
-                    .padding(.top, 14)
+            let same = Int(gap.rounded()) == 0
+            VStack(spacing: 8) {
+                RouteRace(shape: target.shape, mine: rec.distance, best: RouteBook.distance(at: rec.moving, in: target.best))
+                    .frame(maxWidth: 300, minHeight: 150, maxHeight: 260)
                 HStack(spacing: 16) {
                     legend(color: S.ink, text: T("rec.legend.you"))
                     legend(color: S.flag, text: T("rec.legend.best"))
-                    Spacer()
-                    Text(T("rec.goal", Units.distance(target.length), Units.distanceUnit)).font(S.text(12)).foregroundStyle(S.sub)
+                }
+                VStack(spacing: 8) {
+                    Text(Units.gapPlain(gap))
+                        .font(S.num(96)).lineLimit(1).minimumScaleFactor(0.5).monospacedDigit()
+                    Text(T(same ? "rec.even" : (gap > 0 ? "rec.behindYou" : "rec.aheadYou")))
+                        .font(S.text(24, weight: .medium)).multilineTextAlignment(.center)
+                }
+                .foregroundStyle(same ? S.ink : (gap > 0 ? S.behind : S.ahead))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(same ? T("rec.even") : T(gap > 0 ? "rec.behind.a11y" : "rec.ahead.a11y", Int(abs(gap).rounded())))
+                if rec.phase == .autoPaused {
+                    Text(T("rec.autoPaused")).font(S.text(15, weight: .medium)).foregroundStyle(S.sub)
                 }
             }
+            .frame(maxWidth: .infinity)
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 Text(T("rec.time")).font(S.label).foregroundStyle(S.sub)
@@ -171,13 +175,13 @@ struct RecordView: View {
                 Label(rec.phase == .running ? T("rec.pause") : T("rec.resume"),
                       systemImage: rec.phase == .running ? "pause.fill" : "play.fill")
             }
-            .buttonStyle(StartButtonStyle(color: S.ac))
+            .buttonStyle(StartButtonStyle(color: S.ac, height: 64))
 
             VStack(spacing: 3) {
                 Text(T("rec.end")).font(S.text(17, weight: .medium)).foregroundStyle(S.warn)
                 Text(T("rec.hold")).font(S.text(11)).foregroundStyle(S.sub)
             }
-            .frame(maxWidth: .infinity, minHeight: 54)
+            .frame(maxWidth: .infinity, minHeight: 64)
             .background(alignment: .leading) {
                 GeometryReader { geo in
                     Rectangle().fill(S.warn.opacity(0.15))
@@ -203,5 +207,26 @@ struct RecordView: View {
         }
         Haptics.success()
         onClose(rec.finish())
+    }
+}
+
+/// Hinweis ohne genauen Standort: Ohne Freigabe gibt es keine Strecke, deshalb läuft auch keine Uhr.
+struct LocationHint: View {
+    let reduced: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T(reduced ? "loc.reduced" : "loc.denied")).font(S.text(15)).foregroundStyle(S.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("loc.settings"), action: Self.openSettings).buttonStyle(OutlineButtonStyle())
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(S.card)
+        .hrCardEdge()
+    }
+
+    static func openSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
     }
 }

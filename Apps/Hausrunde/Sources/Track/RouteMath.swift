@@ -142,8 +142,10 @@ struct WeekBand: Equatable {
     var goalKm: Double
 
     var total: Double { kmPerDay.reduce(0, +) }
+    /// Fehlende Strecke bis zum Wochenziel (0 = geschafft).
+    var missing: Double { max(0, goalKm - total) }
     var goalShare: Double { goalKm > 0 ? min(total / goalKm, 1) : 0 }
-    /// Dicke des Bandes je Tag, 0…1 relativ zum stärksten Tag.
+    /// Höhe der Säule je Tag, 0…1 relativ zum stärksten Tag.
     var thickness: [Double] {
         let m = kmPerDay.max() ?? 0
         return kmPerDay.map { m > 0 ? $0 / m : 0 }
@@ -164,7 +166,7 @@ struct WeekBand: Equatable {
 
     static var isoCalendar: Calendar {
         var c = Calendar(identifier: .iso8601)
-        c.timeZone = TimeZone(identifier: "Europe/Berlin") ?? .current
+        c.timeZone = .current
         return c
     }
 }
