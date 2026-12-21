@@ -8,15 +8,15 @@ Niels: „Prüfe kritisch alle Funktionen … ob das wirklich umgesetzt wird, wa
    „geht“ gibt es nur mit Beleg aus dem Simulator (UI-Test, Bildschirmfoto oder Test der Wirkung). Quelltext allein = höchstens „halb“. Eigene Papiere der App sind kein Beleg.
    Auch prüfen: leerer Zustand, kein Netz, verweigerte Berechtigung, Neustart (Daten noch da?), lange Texte, 8 Sprachen, dunkel, große Schrift, Bezahlseite.
    Was der Simulator nicht kann (Kamera, Bluetooth, Hintergrund-GPS, echte Fremdseiten): nachbauen (Beispielfoto, Ersatzgerät, nachgebaute Seite) und als „am Gerät ungeprüft“ kennzeichnen.
-3. **Design:** Blindprüfung der echten Bildschirmfotos durch einen frischen Unter-Agenten ohne Vorwissen, neben Bildern des Marktführers: leicht/modern? von Menschen gemacht oder KI? woran erinnert es? Maßstab koordination/DESIGN_STANDARD.md. Unter 8 von 10 = Aufgabe.
+3. **Design:** Blindprüfung der echten Bildschirmfotos durch einen frischen Unter-Agenten ohne Vorwissen, neben Bildern des Marktführers: leicht/modern? von Menschen gemacht oder KI? woran erinnert es? Maßstab koordination/DESIGN_STANDARD.md. Unter 9 von 10 = Aufgabe (Inhaber 22.12.: „8 von 10 reicht nicht“).
 4. **Aufgaben** in `koordination/pruefung-apps/<App>.md`: ID, Problem, genaue Änderung (Datei), Abnahme (woran man es im Simulator erkennt), braucht Inhaber ja/nein. Schein zuerst, dann fehlende Kernfunktionen, dann Design, dann Feinheiten.
 5. **Umsetzen** auf dem App-Zweig, je Funktion mit Test der Wirkung. Änderungen bündeln: ein Mac-Lauf je App und Runde.
 6. **Unabhängiger Nachprüfer (Pflicht, beide Zugänge):** ein frischer Unter-Agent, der nicht gebaut hat. Er bekommt nur Aufgabenliste, Zweig, Testergebnis und **neue** Bildschirmfotos.
    a) Funktion: versucht jede Aufgabe zu widerlegen; je ID bestanden/durchgefallen mit Beleg.
-   b) Design: vergibt die fünf Noten neu, ohne die alten zu kennen (`design/_AUFTRAG.md`). Ziel: jede Note mindestens 8.
+   b) Design: vergibt die fünf Noten neu, ohne die alten zu kennen (`design/_AUFTRAG.md`). Ziel: jede Note mindestens **9**. Der Prüfer erfährt das Ziel nicht und begründet jede Note mit dem Bild, damit niemand Noten schönt.
    Nicht erreicht → **nächster Lauf**: neue Aufgaben, umsetzen, wieder ein anderer frischer Nachprüfer. So lange, bis erreicht (Inhaber 22.12.). Bringt ein Lauf bei einer Aufgabe keine Verbesserung mehr, den Weg wechseln statt wiederholen; geht es nur mit dem Inhaber weiter, genau das vermerken und mit der nächsten App weitermachen.
    Ergebnis jedes Laufs nach `nachpruefung/<App>.md` (Lauf-Nr., Datum, IDs, Noten vorher/nachher).
-7. Fertig = Nachprüfer hat alle Aufgaben bestanden gemeldet und alle Design-Noten sind mindestens 8, oder es fehlt nur noch, was „braucht Inhaber“ ist. Wer gebaut hat, darf nie selbst „bestanden“ eintragen. Stand in der Tabelle unten, neue TestFlight-Fassung hochladen, nächste App.
+7. Fertig = Nachprüfer hat alle Aufgaben bestanden gemeldet und alle Design-Noten sind mindestens 9, oder es fehlt nur noch, was „braucht Inhaber“ ist. Wer gebaut hat, darf nie selbst „bestanden“ eintragen. Stand in der Tabelle unten, neue TestFlight-Fassung hochladen, nächste App.
 Muster: Wiederwert (Zweig claude/project-thread-e4wcma, `qa/boersen-formulare.js`, `Tests/MarketWindowFormTests.swift`).
 
 ## Schon gefunden, gilt für alle
