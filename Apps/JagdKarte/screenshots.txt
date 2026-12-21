@@ -10,6 +10,42 @@
 6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit
 7-ich -shotStage 2 -seedDemo YES -startTab me
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# Bildschirmfotos je Sprache (Store, Aufgabe 26): App-eigene Sprachwahl jk.language, Auswahl „L-“
+L-en-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language en
+L-en-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language en
+L-en-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language en
+L-en-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language en
+L-en-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language en
+L-fr-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language fr
+L-fr-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language fr
+L-fr-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language fr
+L-fr-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language fr
+L-fr-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language fr
+L-es-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language es
+L-es-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language es
+L-es-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language es
+L-es-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language es
+L-es-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language es
+L-it-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language it
+L-it-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language it
+L-it-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language it
+L-it-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language it
+L-it-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language it
+L-pt-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language pt
+L-pt-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language pt
+L-pt-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language pt
+L-pt-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language pt
+L-pt-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language pt
+L-nl-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language nl
+L-nl-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language nl
+L-nl-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language nl
+L-nl-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language nl
+L-nl-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language nl
+L-pl-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language pl
+L-pl-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language pl
+L-pl-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language pl
+L-pl-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language pl
+L-pl-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language pl
 dark
 9-karte-dunkel -shotStage 2 -seedDemo YES -shotWind sw
 9-ansitz-dunkel -shotStage 2 -seedDemo YES -shotWind sw -startTab sit
