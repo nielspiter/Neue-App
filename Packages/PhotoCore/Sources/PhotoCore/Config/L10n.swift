@@ -9,6 +9,8 @@ public enum CoreText {
     /// Text des Kerns, wie ihn die App gerade zeigt (eigener Wortlaut oder Standard).
     public static func current(_ key: String) -> String { template(key) }
 
+    static var bundle: Bundle { .module }
+
     static func template(_ key: String) -> String {
         if let own = overrides[key], !own.isEmpty { return own }
         return NSLocalizedString(key, bundle: .module, comment: "")
