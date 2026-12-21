@@ -55,6 +55,10 @@ targets:
     platform: iOS
     sources:
       - Tests
+      # Gemeinfreie Fotos zum Eichen der Schärfe; nur im Testpaket, nicht in der App.
+      - path: ../../qa/beispielfotos
+        type: folder
+        buildPhase: resources
     dependencies:
       - target: Lichtprobe
     settings:

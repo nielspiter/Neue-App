@@ -3,6 +3,9 @@ import SwiftData
 import CoreImage
 import Photos
 import PhotosUI
+import CoreLocation
+import ImageIO
+import UniformTypeIdentifiers
 import UIKit
 
 /// Ein Eintrag im Archiv: kleine Vorher-/Nachher-Bilder und die gefundenen Punkte. Bleibt auf dem Gerät.
@@ -63,11 +66,26 @@ enum BefundText {
         }
     }
 
-    /// Ergebnis-Zeile nach dem Richten, z. B. „Horizont 2,4° gekippt – gerade gerichtet.“
-    /// Zeile im Ergebnis: ehrlich „gelassen“, wenn ein Farbstich nicht gerichtet wurde.
-    static func ergebnis(_ b: Befund, korrektur: Korrektur) -> String {
-        if b.art.istFarbe && korrektur.waerme == 0 { return T("fertig.farbeGelassen", titel(b.art)) }
+    /// Zeile im Ergebnis, z. B. „Horizont 2,4° gekippt – gerade gerichtet.“ Ehrlich „gelassen“, wenn die gewählte Stufe
+    /// den Punkt gar nicht verändert hat.
+    static func ergebnis(_ b: Befund, korrektur k: Korrektur) -> String {
+        if b.reparierbar && !gerichtet(b.art, k) {
+            return T(b.art.istFarbe ? "fertig.farbeGelassen" : "fertig.gelassen", titel(b.art))
+        }
         return erledigt(b)
+    }
+
+    /// Hat die Korrektur diesen Punkt in die richtige Richtung verändert?
+    static func gerichtet(_ art: BefundArt, _ k: Korrektur) -> Bool {
+        switch art {
+        case .horizont: return k.drehungGrad != 0
+        case .dunkel: return k.belichtung > 0
+        case .hell: return k.belichtung < 0
+        case .gesichtImSchatten: return k.schatten > 0
+        case .zuBlau: return k.waerme > 0
+        case .zuWarm: return k.waerme < 0
+        case .unscharf: return false
+        }
     }
 
     static func erledigt(_ b: Befund) -> String {
@@ -123,49 +141,143 @@ enum Bildwerk {
         ui(bild)?.jpegData(compressionQuality: qualitaet)
     }
 
-    /// Sichert ein Bild als neues Foto (Original bleibt unverändert). Fragt nur nach dem Recht zum Hinzufügen.
-    static func inFotosSichern(_ daten: Data) async -> Bool {
+    // MARK: Fertige Datei in voller Auflösung
+
+    /// Fertiges Foto mit den Angaben des Originals (Aufnahmedatum, Ort, Kamera) und dessen Farbraum.
+    struct Datei: Sendable {
+        let daten: Data
+        /// „heic“ oder „jpg“.
+        let endung: String
+        let aufnahme: Date?
+        let breitengrad: Double?
+        let laengengrad: Double?
+    }
+
+    /// Richtet das Original in voller Größe. `quelle` = Originaldaten, aus denen die Angaben übernommen werden.
+    /// Ein HEIC-Original bleibt HEIC (sonst oder falls das Gerät kein HEIC schreiben kann: JPEG).
+    static func datei(_ k: Korrektur, original: CIImage, quelle: Data?) -> Datei? {
+        let wunschraum = original.colorSpace.flatMap { $0.model == .rgb && $0.supportsOutput ? $0 : nil }
+        guard let farbraum = wunschraum ?? CGColorSpace(name: CGColorSpace.sRGB),
+              let roh = labor.context.createCGImage(labor.anwenden(k, auf: original), from: original.extent.integral,
+                                                    format: .RGBA8, colorSpace: farbraum) else { return nil }
+        let cg = ohneAlpha(roh)
+        let bildquelle = quelle.flatMap { CGImageSourceCreateWithData($0 as CFData, nil) }
+        let alt = bildquelle.flatMap { CGImageSourceCopyPropertiesAtIndex($0, 0, nil) as? [String: Any] } ?? [:]
+        let angaben = uebernommen(alt, breite: cg.width, hoehe: cg.height)
+        let typ = bildquelle.flatMap { CGImageSourceGetType($0) as String? }.flatMap { UTType($0) }
+        var ziele: [UTType] = [.jpeg]
+        if let typ, typ.conforms(to: .heic) || typ.conforms(to: .heif) { ziele.insert(.heic, at: 0) }
+        for ziel in ziele {
+            let puffer = NSMutableData()
+            guard let schreiber = CGImageDestinationCreateWithData(puffer, ziel.identifier as CFString, 1, nil) else { continue }
+            CGImageDestinationAddImage(schreiber, cg, angaben as CFDictionary)
+            guard CGImageDestinationFinalize(schreiber), puffer.length > 0 else { continue }
+            let ort = ortsangabe(alt)
+            return Datei(daten: puffer as Data, endung: ziel == .heic ? "heic" : "jpg",
+                         aufnahme: aufnahmeDatum(alt), breitengrad: ort?.breite, laengengrad: ort?.laenge)
+        }
+        return nil
+    }
+
+    /// Fotos haben keine Durchsichtigkeit; ohne diesen Schritt würde HEIC eine leere Durchsichtigkeits-Ebene mitspeichern.
+    private static func ohneAlpha(_ cg: CGImage) -> CGImage {
+        guard let daten = cg.dataProvider else { return cg }
+        let info = CGBitmapInfo(rawValue: (cg.bitmapInfo.rawValue & ~CGBitmapInfo.alphaInfoMask.rawValue) | CGImageAlphaInfo.noneSkipLast.rawValue)
+        return CGImage(width: cg.width, height: cg.height, bitsPerComponent: cg.bitsPerComponent, bitsPerPixel: cg.bitsPerPixel,
+                       bytesPerRow: cg.bytesPerRow, space: cg.colorSpace ?? CGColorSpaceCreateDeviceRGB(), bitmapInfo: info,
+                       provider: daten, decode: nil, shouldInterpolate: true, intent: .defaultIntent) ?? cg
+    }
+
+    /// Angaben des Originals ohne das, was nach dem Richten nicht mehr stimmt (Größe, Ausrichtung, Farbprofil, Apple-interne Verweise).
+    private static func uebernommen(_ alt: [String: Any], breite: Int, hoehe: Int) -> [String: Any] {
+        var neu = alt
+        for key in [kCGImagePropertyPixelWidth, kCGImagePropertyPixelHeight, kCGImagePropertyProfileName, kCGImagePropertyColorModel,
+                    kCGImagePropertyDepth, kCGImagePropertyHasAlpha, kCGImagePropertyMakerAppleDictionary] {
+            neu[key as String] = nil
+        }
+        neu[kCGImagePropertyOrientation as String] = 1
+        if var tiff = neu[kCGImagePropertyTIFFDictionary as String] as? [String: Any] {
+            tiff[kCGImagePropertyTIFFOrientation as String] = 1
+            neu[kCGImagePropertyTIFFDictionary as String] = tiff
+        }
+        if var exif = neu[kCGImagePropertyExifDictionary as String] as? [String: Any] {
+            exif[kCGImagePropertyExifPixelXDimension as String] = breite
+            exif[kCGImagePropertyExifPixelYDimension as String] = hoehe
+            exif[kCGImagePropertyExifColorSpace as String] = nil
+            neu[kCGImagePropertyExifDictionary as String] = exif
+        }
+        neu[kCGImageDestinationLossyCompressionQuality as String] = 0.95
+        return neu
+    }
+
+    /// Aufnahmezeit aus den Foto-Angaben („2026:07:14 18:30:00“, wenn vorhanden mit Zeitzone).
+    static func aufnahmeDatum(_ angaben: [String: Any]) -> Date? {
+        guard let exif = angaben[kCGImagePropertyExifDictionary as String] as? [String: Any],
+              let text = exif[kCGImagePropertyExifDateTimeOriginal as String] as? String else { return nil }
+        let form = DateFormatter()
+        form.locale = Locale(identifier: "en_US_POSIX")
+        form.calendar = Calendar(identifier: .gregorian)
+        if let zone = exif[kCGImagePropertyExifOffsetTimeOriginal as String] as? String {
+            form.dateFormat = "yyyy:MM:dd HH:mm:ssXXXXX"
+            if let datum = form.date(from: text + zone) { return datum }
+        }
+        form.dateFormat = "yyyy:MM:dd HH:mm:ss"
+        return form.date(from: text)
+    }
+
+    static func ortsangabe(_ angaben: [String: Any]) -> (breite: Double, laenge: Double)? {
+        guard let gps = angaben[kCGImagePropertyGPSDictionary as String] as? [String: Any],
+              let breite = gps[kCGImagePropertyGPSLatitude as String] as? Double,
+              let laenge = gps[kCGImagePropertyGPSLongitude as String] as? Double else { return nil }
+        let sued = gps[kCGImagePropertyGPSLatitudeRef as String] as? String == "S"
+        let west = gps[kCGImagePropertyGPSLongitudeRef as String] as? String == "W"
+        return (breite: sued ? -breite : breite, laenge: west ? -laenge : laenge)
+    }
+
+    enum Sicherung: Sendable { case gesichert, keinRecht, fehler }
+
+    /// Sichert als neues Foto (Original bleibt unverändert), mit Datum und Ort des Originals, damit die Kopie in Fotos daneben steht.
+    /// Fragt nur nach dem Recht zum Hinzufügen.
+    static func inFotosSichern(_ datei: Datei) async -> Sicherung {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
-        guard status == .authorized || status == .limited else { return false }
+        guard status == .authorized || status == .limited else { return .keinRecht }
         do {
             try await PHPhotoLibrary.shared().performChanges {
-                PHAssetCreationRequest.forAsset().addResource(with: .photo, data: daten, options: nil)
+                let anfrage = PHAssetCreationRequest.forAsset()
+                anfrage.addResource(with: .photo, data: datei.daten, options: nil)
+                if let aufnahme = datei.aufnahme { anfrage.creationDate = aufnahme }
+                if let b = datei.breitengrad, let l = datei.laengengrad { anfrage.location = CLLocation(latitude: b, longitude: l) }
             }
-            return true
+            return .gesichert
         } catch {
-            return false
+            return .fehler
         }
     }
 
-    /// Beispielbild für Bildschirmfotos und Vorschauen: Meer mit gekipptem Horizont, Person im Schatten, leichter Blaustich.
-    static func beispiel() -> CIImage {
-        let groesse = CGSize(width: 1200, height: 900)
-        let bild = UIGraphicsImageRenderer(size: groesse).image { ctx in
-            let c = ctx.cgContext
-            UIColor(red: 0.55, green: 0.66, blue: 0.78, alpha: 1).setFill()
-            c.fill(CGRect(origin: .zero, size: groesse))
-            let meer = UIBezierPath()
-            meer.move(to: CGPoint(x: 0, y: 520))
-            meer.addLine(to: CGPoint(x: 1200, y: 470))
-            meer.addLine(to: CGPoint(x: 1200, y: 900))
-            meer.addLine(to: CGPoint(x: 0, y: 900))
-            meer.close()
-            UIColor(red: 0.27, green: 0.37, blue: 0.47, alpha: 1).setFill()
-            meer.fill()
-            UIColor(red: 0.86, green: 0.85, blue: 0.78, alpha: 1).setFill()
-            c.fillEllipse(in: CGRect(x: 820, y: 150, width: 110, height: 110))
-            UIColor(red: 0.12, green: 0.14, blue: 0.17, alpha: 1).setFill()
-            c.fill(CGRect(x: 360, y: 300, width: 90, height: 330))
+    // MARK: Beispiele
+
+    /// Beispielfoto (gemeinfrei, docs/beispielfotos-lizenzen.md): Abend am Meer, absichtlich schief und zu dunkel.
+    static func beispiel(_ name: String = "meer") -> CIImage {
+        if let url = Bundle.main.url(forResource: "beispiel-\(name)", withExtension: "jpg"), let bild = CIImage(contentsOf: url) {
+            return bild
         }
-        return CIImage(image: bild) ?? CIImage(color: .gray).cropped(to: CGRect(origin: .zero, size: groesse))
+        return CIImage(color: .gray).cropped(to: CGRect(x: 0, y: 0, width: 1200, height: 900))
+    }
+
+    /// Fünf Fassungen eines Bildes nebeneinander (Probestreifen).
+    static func fassungen(_ stufen: [Korrektur], von bild: CIImage, kante: CGFloat) -> [UIImage] {
+        let klein = verkleinert(bild, kante: kante)
+        return stufen.compactMap { ui(labor.anwenden($0, auf: klein)) }
     }
 }
 
-/// Das gerade geprüfte Foto (Reiter „Licht“).
+/// Das gerade geprüfte Foto (Reiter „Licht“). Gerechnet wird im Hintergrund, damit nichts hängt.
 @MainActor
 @Observable
 final class Pruefung {
     var original: CIImage?
+    /// Originaldaten, für Aufnahmedatum, Ort und Format der Kopie.
+    var quelle: Data?
     var vorschau: CIImage?
     var vorschauBild: UIImage?
     var messung: Messung?
@@ -174,47 +286,88 @@ final class Pruefung {
     var gerichtet: UIImage?
     var zeit: Date?
     var arbeitet = false
+    /// Das Foto ließ sich nicht laden oder lesen (z. B. nur in iCloud und kein Internet).
+    var ladefehler = false
+    var istBeispiel = false
+    private var lauf = 0
+    private var fertigeDatei: (korrektur: Korrektur, datei: Bildwerk.Datei)?
 
     var hatFoto: Bool { vorschauBild != nil }
 
-    func laden(_ bild: CIImage) {
+    /// Holt Fotodaten und prüft sie. Klappt das Laden nicht, bleibt das bisherige Foto stehen und `ladefehler` wird gesetzt.
+    @discardableResult
+    func laden(_ holen: () async throws -> Data?) async -> Bool {
+        lauf += 1
+        let dieser = lauf
         arbeitet = true
+        ladefehler = false
+        let daten = try? await holen()
+        guard dieser == lauf else { return false }
+        guard let daten, let bild = Bildwerk.bild(aus: daten) else {
+            arbeitet = false
+            ladefehler = true
+            return false
+        }
+        return await pruefen(bild, quelle: daten, beispiel: false, dieser: dieser)
+    }
+
+    /// Prüft das mitgelieferte Beispielfoto (zählt nicht als Befund, kommt nicht ins Archiv).
+    func beispielLaden() async {
+        lauf += 1
+        arbeitet = true
+        ladefehler = false
+        await pruefen(Bildwerk.beispiel(), quelle: nil, beispiel: true, dieser: lauf)
+    }
+
+    @discardableResult
+    private func pruefen(_ bild: CIImage, quelle: Data?, beispiel: Bool, dieser: Int) async -> Bool {
+        let (klein, anzeige, m) = await Task.detached(priority: .userInitiated) {
+            let klein = Bildwerk.verkleinert(bild, kante: 1400)
+            return (klein, Bildwerk.ui(klein), Bildwerk.labor.messen(bild))
+        }.value
+        guard dieser == lauf else { return false }
+        arbeitet = false
+        guard let anzeige else { ladefehler = true; return false }
         original = bild
-        let klein = Bildwerk.verkleinert(bild, kante: 1400)
+        self.quelle = quelle
+        istBeispiel = beispiel
         vorschau = klein
-        vorschauBild = Bildwerk.ui(klein)
-        let m = Bildwerk.labor.messen(klein)
+        vorschauBild = anzeige
         messung = m
         befunde = BefundRegeln.befunde(aus: m)
         korrektur = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
         gerichtet = nil
+        fertigeDatei = nil
         zeit = .now
-        arbeitet = false
+        return true
     }
 
     /// Wendet die aktuelle Korrektur auf die Vorschau an.
-    func richten() {
+    func richten() async {
         guard let vorschau else { return }
-        gerichtet = Bildwerk.ui(Bildwerk.labor.anwenden(korrektur, auf: vorschau))
+        let k = korrektur
+        gerichtet = await Task.detached(priority: .userInitiated) { Bildwerk.ui(Bildwerk.labor.anwenden(k, auf: vorschau)) }.value
     }
 
-    /// Volle Auflösung für „In Fotos sichern“ und „Teilen“.
-    func vollbild() -> Data? {
+    /// Volle Auflösung für „In Fotos sichern“ und „Teilen“ (einmal gerechnet, dann gemerkt).
+    func datei() async -> Bildwerk.Datei? {
         guard let original else { return nil }
-        return Bildwerk.jpeg(Bildwerk.labor.anwenden(korrektur, auf: original))
+        let k = korrektur, quelle = self.quelle
+        if let fertigeDatei, fertigeDatei.korrektur == k { return fertigeDatei.datei }
+        let neu = await Task.detached(priority: .userInitiated) { Bildwerk.datei(k, original: original, quelle: quelle) }.value
+        if let neu, korrektur == k, self.original === original { fertigeDatei = (korrektur: k, datei: neu) }
+        return neu
     }
 
-    func zuruecksetzen() {
-        original = nil; vorschau = nil; vorschauBild = nil; messung = nil
-        befunde = []; korrektur = Korrektur(); gerichtet = nil; zeit = nil
-    }
-
-    /// Kleiner Archiv-Eintrag.
-    func abzug() -> Abzug? {
+    /// Kleiner Archiv-Eintrag (1200 px, zum Ansehen und Vergleichen).
+    func abzug() async -> Abzug? {
         guard let vorschau else { return nil }
-        let klein = Bildwerk.verkleinert(vorschau, kante: 480)
-        guard let vor = Bildwerk.jpeg(klein, qualitaet: 0.8),
-              let nach = Bildwerk.jpeg(Bildwerk.labor.anwenden(korrektur, auf: klein), qualitaet: 0.8) else { return nil }
+        let k = korrektur
+        let (vor, nach) = await Task.detached(priority: .utility) {
+            let klein = Bildwerk.verkleinert(vorschau, kante: 1200)
+            return (Bildwerk.jpeg(klein, qualitaet: 0.8), Bildwerk.jpeg(Bildwerk.labor.anwenden(k, auf: klein), qualitaet: 0.8))
+        }.value
+        guard let vor, let nach else { return nil }
         return Abzug(vorher: vor, nachher: nach, punkte: befunde.map(\.art.rawValue))
     }
 }

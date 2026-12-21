@@ -10,6 +10,8 @@ struct RootView: View {
     @State private var pruefung = Pruefung()
     @State private var zeigeAuswahl = false
     @State private var auswahl: PhotosPickerItem?
+    /// Zuletzt gewähltes Foto, für „Erneut versuchen“ nach einem Ladefehler.
+    @State private var letztes: PhotosPickerItem?
 
     private var kontingent: WochenKontingent { WochenKontingent(defaults: .standard) }
 
@@ -35,10 +37,19 @@ struct RootView: View {
             onScan: fotoWaehlen
         )
         .environment(pruefung)
-        .photosPicker(isPresented: $zeigeAuswahl, selection: $auswahl, matching: .images, photoLibrary: .shared())
+        .photosPicker(isPresented: $zeigeAuswahl, selection: $auswahl, matching: .images, preferredItemEncoding: .current)
         .onChange(of: auswahl) { _, neu in
             guard let neu else { return }
+            letztes = neu
+            auswahl = nil
             Task { await laden(neu) }
+        }
+        .alert(T("lade.fehler.titel"), isPresented: Binding(get: { pruefung.ladefehler }, set: { pruefung.ladefehler = $0 })) {
+            if let letztes { Button(T("lade.erneut")) { Task { await laden(letztes) } } }
+            Button(T("befund.anderes")) { fotoWaehlen() }
+            Button(T("allgemein.abbrechen"), role: .cancel) {}
+        } message: {
+            Text(T("lade.fehler.text"))
         }
         .onAppear(perform: vorbereiten)
     }
@@ -53,21 +64,23 @@ struct RootView: View {
         zeigeAuswahl = true
     }
 
+    /// Nur ein wirklich geprüftes Foto zählt für die Gratis-Grenze.
     private func laden(_ item: PhotosPickerItem) async {
-        defer { auswahl = nil }
-        guard let daten = try? await item.loadTransferable(type: Data.self),
-              let bild = Bildwerk.bild(aus: daten) else { return }
-        pruefung.laden(bild)
+        guard await pruefung.laden({ try await item.loadTransferable(type: Data.self) }) else { return }
         if !core.purchases.hasAccess { kontingent.zaehle() }
         core.notePositiveMoment()
     }
 
-    /// Nach dem Fragebogen direkt zur Auswahl; für Bildschirmfotos (`-seedDemo YES`, `-startTab serien`) ein Beispielbild.
+    /// Nach dem Fragebogen direkt zur Auswahl; für Bildschirmfotos (`-seedDemo YES`, `-startTab serien`, `-shotLadefehler YES`) Beispiele.
     private func vorbereiten() {
         let defaults = UserDefaults.standard
         if let start = defaults.string(forKey: "startTab") { tab = start }
         if defaults.bool(forKey: "seedDemo"), !pruefung.hatFoto {
-            pruefung.laden(Bildwerk.beispiel())
+            Task { await pruefung.beispielLaden() }
+            return
+        }
+        if defaults.bool(forKey: "shotLadefehler") {
+            Task { await pruefung.laden { throw URLError(.notConnectedToInternet) } }
             return
         }
         if core.wantsImmediateScan {

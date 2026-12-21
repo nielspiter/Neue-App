@@ -74,6 +74,10 @@ struct ProfileScreen: View {
             .navigationTitle(T("tab.profil"))
             .scrollContentBackground(.hidden)
             .laborGrund()
+            .onChange(of: language) { _, neu in
+                // Die Bezahlseite (Kern) richtet sich nach der Sprache der App bei iOS; gilt ab dem nächsten Öffnen.
+                if neu.isEmpty { UserDefaults.standard.removeObject(forKey: "AppleLanguages") } else { UserDefaults.standard.set([neu], forKey: "AppleLanguages") }
+            }
             .manageSubscriptionsSheet(isPresented: $showManage)
             .confirmationDialog(T("profil.archivLoeschen.frage"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("profil.archivLoeschen"), role: .destructive) {

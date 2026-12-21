@@ -1,7 +1,7 @@
 # Gradino – kurz vorgestellt
 
 **Was die App kann:** Du wählst ein Foto. Gradino sagt dir in Sekunden, was daran nicht stimmt – Horizont schief (in Grad), zu dunkel oder zu hell,
-Gesicht im Schatten, Farbstich, unscharf – und richtet es mit einem Tipp. Statt Reglern gibt es den **Probestreifen**: fünf Stufen nebeneinander,
+Gesicht im Schatten, kühle oder warme Farbe, unscharf – und richtet es mit einem Tipp. Statt Reglern gibt es den **Probestreifen**: fünf Stufen nebeneinander,
 du tippst die schönste an. Mit Gradino Voll richtest du ganze **Serien** bis 50 Fotos; die Fotos, die du dir selbst ansehen solltest, stehen zuerst.
 Das Original bleibt immer erhalten (Gradino speichert eine Kopie). **Alles passiert auf dem iPhone** – kein Konto, kein Hochladen, keine Werbung.
 
@@ -19,7 +19,7 @@ und repariert genau das – ohne Wasserzeichen, ohne Cloud.
 | Aussehen | Weiß, ein tiefes Laborcyan als Akzent, gelbes Stufen-G als Symbol | Graukeil (Schwarz + Gelb) |
 | Start | Befund-Karte + „Mit Beispielfoto ausprobieren“ | nur ein großer Knopf |
 | Befund | Foto mit Markierungen + nummerierte Liste | ein Punkt nach dem anderen |
-| Stärke wählen | Probestreifen mit 5 gleichen Ausschnitten | Regler wie bei CapCut |
+| Stärke wählen | ein Foto in 5 Stufen, Ziehen wählt, Loslassen füllt das Bild | Regler wie bei CapCut |
 | Farbe | „Alles richten“ ändert die Farbe nie ungefragt | Farbe automatisch mitrichten |
 | Daten | nichts verlässt das iPhone | Online-KI für schwierige Fotos |
 

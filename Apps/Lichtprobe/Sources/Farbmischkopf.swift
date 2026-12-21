@@ -16,11 +16,13 @@ enum Farbe {
     static let grund = dynamisch(0xFFFFFF, 0x0B0B0F)
     static let flaeche = dynamisch(0xF7F9FA, 0x16171C)
     static let tinte = dynamisch(0x17232C, 0xF2F3F5)
-    static let leise = dynamisch(0x596875, 0x9CA3AF)
+    static let leise = dynamisch(0x5B6673, 0x9CA3AF)
     static let linie = dynamisch(0xECEDF0, 0x2A2C33)
     static let cyan = dynamisch(0x006F91, 0x4FB3D6)
     static let magenta = dynamisch(0x17232C, 0xF2F3F5)
     static let gelb = dynamisch(0xFFC700, 0xFFC700)
+    /// Punkt „bitte ansehen“ in der Serie.
+    static let hinweis = dynamisch(0xE0A100, 0xE0A100)
     /// Hauptknopf: tiefes Laborcyan (Astra „Peillinie“), weiße Schrift.
     static let knopf = dynamisch(0x006F91, 0x4FB3D6)
     static let aufKnopf = dynamisch(0xFFFFFF, 0x06222D)
@@ -73,7 +75,7 @@ struct HauptKnopf: View {
         Button(action: aktion) {
             Text(titel)
                 .font(.headline)
-                .frame(maxWidth: .infinity, minHeight: 56)
+                .frame(maxWidth: .infinity, minHeight: 54)
                 .foregroundStyle(Farbe.aufKnopf)
                 .background(aktiv ? Farbe.knopf : Farbe.leise, in: Capsule())
         }

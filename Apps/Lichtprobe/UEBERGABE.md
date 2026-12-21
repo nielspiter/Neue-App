@@ -36,6 +36,13 @@ Stand 15.12.2026 ca. 03:35 Wien · Konto 2 · Chat „1 App-Programmierung › F
   `docs/store-texte.md` (8 Sprachen, Grenzen geprüft), `docs/lichtprobe/privacy.html` + `support.html` (Datenblatt: keine Daten erfasst),
   `BEGRUENDUNG.md` (je Bildschirm mit Alternativen), `VORSTELLUNG.md`. Commit c9ee978a: CI + Bildschirmfotos gestartet.
 
+- 22.12. (Zugang 2, Auftrag koordination/pruefung-apps/Lichtprobe.md + design/Lichtprobe.md): Horizont und Wärme wirkten verkehrt herum
+  (behoben, mit Gegenprobe in `Labor.horizont`), Belichtung rechnet linear, Schärfe neu in `Schaerfe.swift` (am Original, geeicht mit 29 gemeinfreien Fotos),
+  Farbe nur auf grauen Flächen gemessen, Serie ändert Farbe nur mit Schalter „Farbe mitrichten“ und hat Trotzdem sichern/Weglassen/Probestreifen,
+  Kopien behalten Datum, Ort, Farbraum und HEIC, Rechnen im Hintergrund, Ladefehler mit „Erneut versuchen“. EIN Baustein `Views/Streifen.swift`
+  (lebender Probestreifen) auf Start und beim Bearbeiten; echte Beispielfotos (docs/beispielfotos-lizenzen.md). Neue Tests: `Tests/WirkungTests.swift`
+  wenden Korrekturen wirklich an und messen nach. Offen: HDR-Zusatzbild geht beim Sichern verloren, Bearbeitung direkt am Original (SOLL 1.6), Video (1.1).
+
 ## Nächste Schritte (in dieser Reihenfolge)
 0. ERLEDIGT 15.12. ~04:00: Astra-Runde 1 abgeholt, Einigung „Stufenlicht/Peillinie“ v2.1 (#006F91, Cyan-Knopf, Gelb nur Symbol) eingebaut – CI-Lauf prüfen!
    Motivproben ERLEDIGT (b424c024). Danach die „Offenen Bau-Punkte“ aus entwuerfe/bewertung.md (Farbstich nicht in Alles richten, Serie 5 prüfen, erster Start mit Beispiel). Alt: Astra-Ergebnis docs/qualitaet/gegenlesen/frage-prio-design-gradino-v2-1.md abholen, mit bewertung.md zusammenführen

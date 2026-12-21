@@ -44,8 +44,17 @@ final class WerkstattTests: XCTestCase {
         XCTAssertEqual(stufen.map(\.belichtung), [0.5, 1.0, 1.5, 2.0, 2.5])
     }
 
-    func testBeispielbildHatBefund() {
+    func testBeispielfotoHatBefund() {
         let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(Bildwerk.beispiel()))
-        XCTAssertFalse(befunde.isEmpty, "Das Beispielbild für Bildschirmfotos soll etwas zu richten haben")
+        XCTAssertTrue(befunde.contains { $0.art == .dunkel }, "Das Beispielfoto ist absichtlich zu dunkel: \(befunde)")
+        XCTAssertTrue(befunde.contains { $0.art == .horizont }, "Das Beispielfoto ist absichtlich schief: \(befunde)")
+        XCTAssertFalse(befunde.contains { $0.art == .unscharf }, "Das Beispielfoto ist scharf: \(befunde)")
+    }
+
+    func testErgebnisZeileSagtNurWasPassiertIst() {
+        let dunkel = Befund(art: .dunkel, wert: 1)
+        XCTAssertTrue(BefundText.gerichtet(.dunkel, Korrektur(belichtung: 1)))
+        XCTAssertFalse(BefundText.gerichtet(.dunkel, Korrektur(belichtung: 0)))
+        XCTAssertNotEqual(BefundText.ergebnis(dunkel, korrektur: Korrektur()), BefundText.erledigt(dunkel))
     }
 }
