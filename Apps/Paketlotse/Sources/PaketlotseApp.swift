@@ -51,21 +51,47 @@ final class AppNav {
     var showPlus = false
 }
 
+/// Mitteilungen des iPhones hinter einer kleinen Schnittstelle, damit Tests Frage und Planung mitzählen können.
+protocol ReminderCenter: Sendable {
+    func isAuthorized() async -> Bool
+    func ask() async -> Bool
+    func schedule(id: String, at date: Date, title: String, body: String) async
+    func removePending(prefix: String) async
+}
+
+struct SystemReminderCenter: ReminderCenter {
+    func isAuthorized() async -> Bool { await Reminders.isAuthorized() }
+    func ask() async -> Bool { await Reminders.requestPermission() }
+    func schedule(id: String, at date: Date, title: String, body: String) async {
+        await Reminders.scheduleOnce(id: id, at: date, title: title, body: body)
+    }
+    func removePending(prefix: String) async {
+        let ids = await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
+        Reminders.cancel(ids)
+    }
+}
+
 /// Lokale Erinnerungen: Liefertag, Abholfrist, Rücksendefrist, Erstattung (SOLL.md P6). Alles bleibt auf dem iPhone.
 enum ReminderPlanner {
     static let prefix = "paket."
 
     /// Alle Erinnerungen neu planen (nach jeder Änderung). Ohne Erlaubnis passiert nichts.
     @MainActor
-    static func refresh(shipments: [Shipment], returns: [ReturnCase]) async {
-        let center = UNUserNotificationCenter.current()
-        let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
-        center.removePendingNotificationRequests(withIdentifiers: pending)
+    static func refresh(shipments: [Shipment], returns: [ReturnCase], center: ReminderCenter = SystemReminderCenter()) async {
+        // Vor dem Warten rechnen: Danach könnte eine Sendung schon gelöscht sein.
+        let items = plans(shipments: shipments, returns: returns, enabled: Kind.enabledNow)
+        await center.removePending(prefix: prefix)
         guard UserDefaults.standard.object(forKey: Prefs.remindersKey) as? Bool ?? true else { return }
-        guard await Reminders.isAuthorized() else { return }
-        for plan in plans(shipments: shipments, returns: returns, enabled: Kind.enabledNow) {
-            await Reminders.scheduleOnce(id: plan.id, at: plan.date, title: plan.title, body: plan.body)
-        }
+        guard await center.isAuthorized() else { return }
+        for plan in items { await center.schedule(id: plan.id, at: plan.date, title: plan.title, body: plan.body) }
+    }
+
+    /// Nach dem Speichern: erst um Erlaubnis fragen, dann planen. So geht die erste Erinnerung nicht verloren.
+    @MainActor
+    static func askAndRefresh(_ context: ModelContext, center: ReminderCenter = SystemReminderCenter()) async {
+        _ = await center.ask()
+        await refresh(shipments: (try? context.fetch(FetchDescriptor<Shipment>())) ?? [],
+                      returns: (try? context.fetch(FetchDescriptor<ReturnCase>())) ?? [], center: center)
     }
 
     struct Plan: Equatable {

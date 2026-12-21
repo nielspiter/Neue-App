@@ -28,6 +28,8 @@ struct ShipmentDetailView: View {
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                 if let url = shipment.carrier.trackingURL(for: shipment.number) {
                     Button {
+                        // Zeigt der Dienst nur seine Startseite, ist die Nummer schon zum Einfügen bereit.
+                        UIPasteboard.general.string = shipment.number
                         openURL(url)
                     } label: {
                         Label(T("detail.open", shipment.carrier.displayName), systemImage: "safari")

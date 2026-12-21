@@ -82,7 +82,8 @@ enum Carriers {
 
         // Eindeutige Muster
         if matches(n, #"^1Z[0-9A-Z]{16}$"#) { return [ups] }
-        if matches(n, #"^TBA[0-9]{9,15}$"#) { return [amazon] }
+        if matches(n, #"^TBA[0-9]{9,15}$"#) || matches(n, #"^DE[0-9]{10}$"#) { return [amazon] }
+        if matches(n, #"^H[0-9]{19}$"#) { return [hermes] }
         if matches(n, #"^JJD[0-9]{14,}$"#) || matches(n, #"^JVGL[0-9]{8,}$"#) || matches(n, #"^00340434[0-9]{12}$"#) { return [dhl] }
         if matches(n, #"^99[0-9]{16}$"#) { return [postCH] }
         if matches(n, #"^3S[0-9A-Z]{11,13}$"#) { return [postNL] }
@@ -99,7 +100,10 @@ enum Carriers {
         }
 
         // Nur Ziffern: hier überschneiden sich die Dienste, darum mehrere Kandidaten
-        guard n.allSatisfy(\.isNumber) else { return [] }
+        guard n.allSatisfy(\.isNumber) else {
+            // GLS druckt acht Zeichen aus Buchstaben und Ziffern. Das passt auf vieles: nur als Vorschlag, nie als sicher.
+            return matches(n, #"^[A-Z0-9]{8}$"#) && n.contains(where: \.isNumber) ? [gls] : []
+        }
         switch n.count {
         case 12: return [dhl, gls, fedex]
         case 14: return n.hasPrefix("0") ? [dpd, hermes] : [hermes, dpd]
@@ -112,8 +116,20 @@ enum Carriers {
         }
     }
 
-    /// Ist die Erkennung eindeutig?
-    static func isCertain(_ raw: String) -> Bool { detect(raw).count == 1 }
+    /// Ist die Erkennung eindeutig? Reine Ziffernfolgen sind es nie (11 Ziffern können auch eine Telefonnummer sein),
+    /// außer mit festem Vorspann: DHL „00340434…“ und Schweizer Post „99…“ mit 18 Stellen.
+    static func isCertain(_ raw: String) -> Bool {
+        let n = normalize(raw)
+        guard detect(n).count == 1 else { return false }
+        if n.allSatisfy(\.isNumber) { return matches(n, #"^00340434[0-9]{12}$"#) || matches(n, #"^99[0-9]{16}$"#) }
+        return n.count > 8
+    }
+
+    /// Was der Scanner ohne Tippen übernehmen darf: einen Strichcode mit passender Nummer oder eine eindeutige Nummer im Text.
+    static func autoPick(_ text: String, isBarcode: Bool) -> String? {
+        guard let n = extractNumber(from: text) else { return nil }
+        return isBarcode || isCertain(n) ? n : nil
+    }
 
     /// Sucht in einem Text (Zwischenablage, Versandmail, erkannter Etikett-Text) die erste Zeichenfolge,
     /// die wie eine Sendungsnummer aussieht. Bevorzugt eindeutige Treffer.

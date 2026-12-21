@@ -57,7 +57,7 @@
 "add.name.placeholder" = "ex.: sapatilhas de corrida";
 
 "detail.open" = "Ver em %@";
-"detail.open.footer" = "Abre a página de seguimento da transportadora. Só o número de seguimento é enviado à transportadora.";
+"detail.open.footer" = "Abre a página da transportadora; só o número de seguimento lhe é enviado. Fica também copiado, caso precise de o colar.";
 "detail.copied" = "Número copiado";
 "detail.setStatus" = "Indicar estado";
 "detail.expected" = "Prevista em";
@@ -70,7 +70,7 @@
 "pickup.place" = "Local";
 "pickup.address" = "Morada ou nome do local";
 "pickup.deadline" = "Levantar até";
-"pickup.footer" = "O app lembra você um dia antes do prazo.";
+"pickup.footer" = "O app lembra você um dia antes do prazo. As Packstation que só aceitam o app da DHL não abrem com este código.";
 "pickup.count" = "%d encomendas esperam por você";
 "pickup.empty.title" = "Nada para levantar";
 "pickup.empty.text" = "Se uma encomenda estiver num cacifo Packstation ou numa agência dos correios, mude o estado para “Pronta para levantar” e insira o código.";
@@ -208,3 +208,7 @@
 "settings.remind.pickup" = "Prazo de levantamento (véspera)";
 "settings.remind.returnBy" = "Prazo de devolução (2 dias antes)";
 "settings.remind.refund" = "Verificar reembolso";
+"group.overdue" = "Atrasado – verifique o estado";
+"add.carrier.maybe" = "Pode ser esta transportadora. Confirme:";
+"add.scan.denied" = "O Pakuno não tem acesso à câmara. Ative-a nas definições ou cole o número.";
+"add.scan.settings" = "Abrir definições";

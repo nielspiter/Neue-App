@@ -57,7 +57,7 @@
 "add.name.placeholder" = "bijv. hardloopschoenen";
 
 "detail.open" = "Bekijk bij %@";
-"detail.open.footer" = "Opent de trackingpagina van de vervoerder. Alleen het trackingnummer gaat naar de vervoerder.";
+"detail.open.footer" = "Opent de pagina van de vervoerder; alleen het trackingnummer gaat daarheen. Het is ook gekopieerd, mocht je het moeten plakken.";
 "detail.copied" = "Nummer gekopieerd";
 "detail.setStatus" = "Status invullen";
 "detail.expected" = "Verwacht op";
@@ -70,7 +70,7 @@
 "pickup.place" = "Plek";
 "pickup.address" = "Adres of naam van de plek";
 "pickup.deadline" = "Ophalen tot";
-"pickup.footer" = "De app herinnert je een dag voor de uiterste datum.";
+"pickup.footer" = "De app herinnert je een dag voor de uiterste datum. Packstations die alleen de DHL-app accepteren, openen niet met deze code.";
 "pickup.count" = "%d zendingen wachten op je";
 "pickup.empty.title" = "Niets op te halen";
 "pickup.empty.text" = "Ligt er een pakket in een Packstation of op het postkantoor, zet de status dan op “Klaar om op te halen” en vul de code in.";
@@ -208,3 +208,7 @@
 "settings.remind.pickup" = "Ophaaltermijn (dag ervoor)";
 "settings.remind.returnBy" = "Retourtermijn (2 dagen ervoor)";
 "settings.remind.refund" = "Terugbetaling controleren";
+"group.overdue" = "Te laat – controleer de status";
+"add.carrier.maybe" = "Dit zou de vervoerder kunnen zijn. Bevestig:";
+"add.scan.denied" = "Pakuno mag de camera niet gebruiken. Zet dit aan in Instellingen of plak het nummer.";
+"add.scan.settings" = "Instellingen openen";

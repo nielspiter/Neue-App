@@ -28,6 +28,7 @@ struct ShipmentsView: View {
                         EmptyHint(symbol: "shippingbox", title: T("empty.title"), text: T("empty.text"),
                                   button: T("add.title")) { nav.showAdd = true; nav.addReturn = false }
                     }
+                    section(.overdue, T("group.overdue"), tint: Palette.signal)
                     section(.today, T("group.today"), tint: Palette.accent)
                     pickupTickets
                     weekBand
@@ -50,7 +51,7 @@ struct ShipmentsView: View {
     /// die Listen darunter zeigen dieselben Pakete.
     @ViewBuilder
     private var weekBand: some View {
-        let expected = open.filter { !$0.needsPickup && $0.expectedDate != nil }
+        let expected = open.filter { !$0.needsPickup && $0.expectedDate != nil && Ledger.group(of: $0) != .overdue }
         if !expected.isEmpty && !typeSize.isAccessibilitySize {
             GroupHeader(title: T("band.title"))
             ArrivalBand(shipments: expected)

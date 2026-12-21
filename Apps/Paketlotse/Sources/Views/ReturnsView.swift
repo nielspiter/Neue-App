@@ -218,7 +218,7 @@ struct ReturnEditor: View {
         if existing == nil { context.insert(r) }
         try? context.save()
         Haptics.success()
-        Task { _ = await Reminders.requestPermission() }
+        Task { await ReminderPlanner.askAndRefresh(context) }
         dismiss()
     }
 }

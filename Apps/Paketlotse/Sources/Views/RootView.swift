@@ -52,8 +52,8 @@ struct RootView: View {
         .reviewPrompt(core: core, isBusy: nav.showAdd)
         .onAppear(perform: start)
         .onChange(of: core.wantsImmediateScan) { _, want in if want { openAdd() } }
-        .onChange(of: shipments.map(\.statusRaw) + shipments.map { $0.pickupDeadline?.description ?? "" }) { _, _ in replan() }
-        .onChange(of: returns.map { "\($0.phase.rawValue)\($0.returnBy?.description ?? "")\($0.refundBy?.description ?? "")" }) { _, _ in replan() }
+        // Verglichen werden die Erinnerungen selbst: Was sie ändert (Termin, Frist, Code, Name, Betrag), plant neu.
+        .onChange(of: ReminderPlanner.plans(shipments: shipments, returns: returns)) { _, _ in replan() }
     }
 
     /// Flache Leiste mit Linie oben, Beschriftung immer sichtbar, ＋ als Wertmarke in der Mitte (Entwurf Runde 2).
@@ -150,6 +150,8 @@ struct RootView: View {
             DemoData.seed(into: context)
         }
         if core.wantsImmediateScan { openAdd() }
+        // Nur für Bildschirmfotos (`-shotAdd YES`): Hinzufügen sofort öffnen.
+        if defaults.bool(forKey: "shotAdd") { openAddShipment() }
         replan()
     }
 

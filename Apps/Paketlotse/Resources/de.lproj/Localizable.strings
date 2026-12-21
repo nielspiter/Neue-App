@@ -57,7 +57,7 @@
 "add.name.placeholder" = "z. B. Laufschuhe";
 
 "detail.open" = "Bei %@ ansehen";
-"detail.open.footer" = "Öffnet die Verfolgungsseite des Paketdienstes. Dabei geht nur die Sendungsnummer an den Dienst.";
+"detail.open.footer" = "Öffnet die Seite des Paketdienstes; dabei geht nur die Sendungsnummer an den Dienst. Sie liegt auch in der Zwischenablage, falls du sie dort einfügen musst.";
 "detail.copied" = "Nummer kopiert";
 "detail.setStatus" = "Stand eintragen";
 "detail.expected" = "Erwartet am";
@@ -70,7 +70,7 @@
 "pickup.place" = "Ort";
 "pickup.address" = "Adresse oder Name des Orts";
 "pickup.deadline" = "Abholen bis";
-"pickup.footer" = "Einen Tag vor der Frist erinnert dich die App.";
+"pickup.footer" = "Einen Tag vor der Frist erinnert dich die App. Packstationen, die nur die DHL-App akzeptieren, öffnen sich mit diesem Code nicht.";
 "pickup.count" = "%d Sendungen warten auf dich";
 "pickup.empty.title" = "Nichts abzuholen";
 "pickup.empty.text" = "Liegt ein Paket in der Packstation oder Filiale, setze den Stand auf „Liegt zur Abholung“ und trage den Code ein.";
@@ -208,3 +208,7 @@
 "settings.remind.pickup" = "Abholfrist (Vortag)";
 "settings.remind.returnBy" = "Rücksendefrist (2 Tage vorher)";
 "settings.remind.refund" = "Erstattung prüfen";
+"group.overdue" = "Überfällig – Stand prüfen";
+"add.carrier.maybe" = "Könnte dieser Dienst sein. Bitte bestätigen:";
+"add.scan.denied" = "Die Kamera ist für Pakuno nicht erlaubt. Schalte sie in den Einstellungen ein oder füge die Nummer ein.";
+"add.scan.settings" = "Einstellungen öffnen";

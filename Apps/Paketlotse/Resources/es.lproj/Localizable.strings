@@ -57,7 +57,7 @@
 "add.name.placeholder" = "p. ej. zapatillas de running";
 
 "detail.open" = "Ver en %@";
-"detail.open.footer" = "Abre la página de seguimiento de la empresa de transporte. Solo se le envía el número de seguimiento.";
+"detail.open.footer" = "Abre la página de la empresa; solo se le envía el número de seguimiento. También queda copiado por si tienes que pegarlo allí.";
 "detail.copied" = "Número copiado";
 "detail.setStatus" = "Indicar estado";
 "detail.expected" = "Previsto el";
@@ -70,7 +70,7 @@
 "pickup.place" = "Lugar";
 "pickup.address" = "Dirección o nombre del lugar";
 "pickup.deadline" = "Recoger antes del";
-"pickup.footer" = "La app te avisa un día antes del plazo.";
+"pickup.footer" = "La app te avisa un día antes del plazo. Las Packstation que solo aceptan la app de DHL no se abren con este código.";
 "pickup.count" = "%d envíos te están esperando";
 "pickup.empty.title" = "Nada que recoger";
 "pickup.empty.text" = "Si un paquete te espera en una taquilla Packstation o en una oficina de correos, cambia el estado a «Listo para recoger» e introduce el código.";
@@ -208,3 +208,7 @@
 "settings.remind.pickup" = "Plazo de recogida (el día antes)";
 "settings.remind.returnBy" = "Plazo de devolución (2 días antes)";
 "settings.remind.refund" = "Comprobar reembolso";
+"group.overdue" = "Con retraso: comprueba el estado";
+"add.carrier.maybe" = "Podría ser esta empresa. Confírmalo:";
+"add.scan.denied" = "Pakuno no puede usar la cámara. Actívala en Ajustes o pega el número.";
+"add.scan.settings" = "Abrir ajustes";

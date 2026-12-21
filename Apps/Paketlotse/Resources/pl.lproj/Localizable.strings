@@ -57,7 +57,7 @@
 "add.name.placeholder" = "np. buty do biegania";
 
 "detail.open" = "Zobacz w %@";
-"detail.open.footer" = "Otwiera stronę śledzenia przewoźnika. Do przewoźnika trafia tylko numer przesyłki.";
+"detail.open.footer" = "Otwiera stronę przewoźnika; trafia do niego tylko numer przesyłki. Jest też skopiowany, gdyby trzeba było go wkleić.";
 "detail.copied" = "Skopiowano numer";
 "detail.setStatus" = "Ustaw status";
 "detail.expected" = "Oczekiwana dnia";
@@ -70,7 +70,7 @@
 "pickup.place" = "Miejsce";
 "pickup.address" = "Adres lub nazwa miejsca";
 "pickup.deadline" = "Odbierz do";
-"pickup.footer" = "Aplikacja przypomni ci o tym dzień przed terminem.";
+"pickup.footer" = "Aplikacja przypomni ci dzień przed terminem. Packstation obsługujące tylko aplikację DHL nie otworzą się tym kodem.";
 "pickup.count" = "Czeka na ciebie: %d";
 "pickup.empty.title" = "Nic do odbioru";
 "pickup.empty.text" = "Jeśli paczka czeka w Packstation (paczkomacie) lub w urzędzie pocztowym, ustaw status „Czeka na odbiór” i wpisz kod.";
@@ -208,3 +208,7 @@
 "settings.remind.pickup" = "Termin odbioru (dzień wcześniej)";
 "settings.remind.returnBy" = "Termin zwrotu (2 dni wcześniej)";
 "settings.remind.refund" = "Sprawdź zwrot";
+"group.overdue" = "Po terminie – sprawdź status";
+"add.carrier.maybe" = "To może być ten przewoźnik. Potwierdź:";
+"add.scan.denied" = "Pakuno nie ma dostępu do aparatu. Włącz go w Ustawieniach lub wklej numer.";
+"add.scan.settings" = "Otwórz ustawienia";

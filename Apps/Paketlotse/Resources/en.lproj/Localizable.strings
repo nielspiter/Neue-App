@@ -57,7 +57,7 @@
 "add.name.placeholder" = "e.g. running shoes";
 
 "detail.open" = "View on %@";
-"detail.open.footer" = "Opens the carrier’s tracking page. Only the tracking number is sent to the carrier.";
+"detail.open.footer" = "Opens the carrier's page; only the tracking number is sent to it. The number is also copied in case you need to paste it there.";
 "detail.copied" = "Number copied";
 "detail.setStatus" = "Set status";
 "detail.expected" = "Expected on";
@@ -70,7 +70,7 @@
 "pickup.place" = "Place";
 "pickup.address" = "Address or name of the place";
 "pickup.deadline" = "Pick up by";
-"pickup.footer" = "The app reminds you one day before the deadline.";
+"pickup.footer" = "The app reminds you one day before the deadline. Packstations that only accept the DHL app will not open with this code.";
 "pickup.count" = "%d shipments waiting for you";
 "pickup.empty.title" = "Nothing to pick up";
 "pickup.empty.text" = "If a parcel is waiting at a Packstation or post office, set the status to “Ready for pickup” and enter the code.";
@@ -208,3 +208,7 @@
 "settings.remind.pickup" = "Pickup deadline (day before)";
 "settings.remind.returnBy" = "Return deadline (2 days before)";
 "settings.remind.refund" = "Check refund";
+"group.overdue" = "Overdue – check status";
+"add.carrier.maybe" = "Could be this carrier. Please confirm:";
+"add.scan.denied" = "Pakuno is not allowed to use the camera. Turn it on in Settings or paste the number.";
+"add.scan.settings" = "Open settings";

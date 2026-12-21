@@ -76,3 +76,9 @@ default, heavy (unterscheidet sich in mind. 9 von 15 Einstellungen von jeder ver
 
 ## Nachtrag 14.12.2026 (Konto 1, aus Astra Runde 1 Punkt 4): Produktrisiko Abholcodes
 DHL zeigt für Packstationen teils dynamische Codes nur in der eigenen App (Post & DHL). Paketlotse speichert den Code, den der Nutzer einträgt; bei dynamischen Codes hilft nur der Weg „Beim Paketdienst ansehen“. Vor dem Einreichen prüfen und im Hilfetext erwähnen.
+
+## Nachtrag 22.12.2026 (Funktionsprüfung)
+- Erinnerungen werden nach der Erlaubnis und nach jeder Änderung, die sie betrifft, neu geplant. Sie sind gratis; die Bezahlseite sagt das jetzt.
+- Reine Ziffernfolgen gelten nie als sicher erkannt (Telefonnummern). Neu: Hermes H+19, Amazon DE+10, GLS 8-stellig als Rückfrage.
+- Verstrichene Termine stehen unter „Überfällig – Stand prüfen“. Beim Öffnen der Paketdienst-Seite liegt die Nummer in der Zwischenablage.
+- Offen: Adressen der 12 Dienste mit echten Nummern prüfen; automatische Abfrage (Vertrag, Kosten: Inhaber).

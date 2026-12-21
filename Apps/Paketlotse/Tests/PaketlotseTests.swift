@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 @testable import Paketlotse
 
 final class CarrierTests: XCTestCase {
@@ -124,5 +125,100 @@ final class ReminderTests: XCTestCase {
         XCTAssertTrue(plans.contains { $0.id.hasPrefix("paket.ret.") })
         let onlyPickup = ReminderPlanner.plans(shipments: [s], returns: [r, done], calendar: cal, enabled: [.pickup])
         XCTAssertEqual(onlyPickup.map { String($0.id.prefix(10)) }, ["paket.pick"])
+    }
+}
+
+private actor FakeCenter: ReminderCenter {
+    private var allowed: Bool
+    private(set) var planned: [String] = []
+    init(allowed: Bool) { self.allowed = allowed }
+    func isAuthorized() async -> Bool { allowed }
+    func ask() async -> Bool { allowed = true; return true }
+    func schedule(id: String, at date: Date, title: String, body: String) async { planned.append(id) }
+    func removePending(prefix: String) async { planned.removeAll { $0.hasPrefix(prefix) } }
+}
+
+@MainActor
+final class WirkungTests: XCTestCase {
+    override func setUp() async throws {
+        UserDefaults.standard.removeObject(forKey: Prefs.remindersKey)
+        for k in ReminderPlanner.Kind.allCases { UserDefaults.standard.removeObject(forKey: k.key) }
+    }
+
+    private func day(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: n, to: .now) ?? .now }
+
+    /// P1: Neuinstallation, erste Rücksendung mit Frist in 10 Tagen, erlauben → genau eine geplante Mitteilung.
+    func testFirstReturnIsPlannedAfterPermission() async throws {
+        let container = try ModelContainer(for: Shipment.self, ReturnCase.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let center = FakeCenter(allowed: false)
+        context.insert(ReturnCase(title: "Kleid", amount: 50, returnBy: day(10)))
+        try context.save()
+        await ReminderPlanner.askAndRefresh(context, center: center)
+        let planned = await center.planned
+        XCTAssertEqual(planned.count, 1)
+        XCTAssertTrue(planned.first?.hasPrefix("paket.ret.") ?? false)
+        withExtendedLifetime(container) {}
+    }
+
+    /// P1: Jede Angabe, die eine Erinnerung ändert, ändert auch den Vergleichswert der Startansicht.
+    func testEveryRelevantChangeTriggersReplanning() {
+        let s = Shipment(number: "1Z999AA10123456784", carrierID: "ups")
+        let r = ReturnCase(title: "Kleid", amount: 50)
+        r.sentAt = .now
+        r.refundBy = day(14)
+        func plans() -> [ReminderPlanner.Plan] { ReminderPlanner.plans(shipments: [s], returns: [r]) }
+        var last = plans()
+        func changed(_ what: String, _ change: () -> Void) {
+            change()
+            XCTAssertNotEqual(plans(), last, what)
+            last = plans()
+        }
+        changed("Liefertag") { s.expectedDate = day(3) }
+        XCTAssertTrue(last.contains { $0.id.hasPrefix("paket.exp.") })
+        changed("Name") { s.title = "Schuhe" }
+        changed("Betrag") { r.amount = 60 }
+        s.pickupDeadline = day(5)
+        changed("Abholcode") { s.pickupCode = "123" }
+        XCTAssertTrue(last.contains { $0.id.hasPrefix("paket.pick.") })
+    }
+
+    /// P2: Eine Telefonnummer wird nie ohne Tippen übernommen.
+    func testPhoneNumberIsNeverTakenAutomatically() {
+        XCTAssertFalse(Carriers.isCertain("0171 2345678"))
+        XCTAssertNil(Carriers.autoPick("Tel. 0171 2345678", isBarcode: false))
+        XCTAssertFalse(Carriers.isCertain("123456789012345"))
+        XCTAssertFalse(Carriers.isCertain("12345678901234567890"))
+        XCTAssertTrue(Carriers.isCertain("00340434161234567890"))
+        XCTAssertEqual(Carriers.autoPick("1Z999AA10123456784", isBarcode: false), "1Z999AA10123456784")
+        XCTAssertEqual(Carriers.autoPick("12345678901", isBarcode: true), "12345678901")
+    }
+
+    /// P3
+    func testMoreNumberFormats() {
+        XCTAssertEqual(Carriers.detect("H1001234567890123456").map(\.id), ["hermes"])
+        XCTAssertTrue(Carriers.isCertain("H1001234567890123456"))
+        XCTAssertEqual(Carriers.detect("DE1234567890").map(\.id), ["amazon"])
+        XCTAssertEqual(Carriers.detect("ZT4X1A2B").map(\.id), ["gls"])
+        XCTAssertFalse(Carriers.isCertain("ZT4X1A2B"))
+    }
+
+    /// P7
+    func testYesterdayIsOverdueNotToday() {
+        let s = Shipment(number: "1Z999AA10123456784", carrierID: "ups")
+        s.expectedDate = day(-1)
+        XCTAssertEqual(Ledger.group(of: s), .overdue)
+        s.record(.outForDelivery)
+        XCTAssertEqual(Ledger.group(of: s), .overdue)
+        s.expectedDate = nil
+        XCTAssertEqual(Ledger.group(of: s), .today)
+    }
+
+    /// P6
+    func testFreeFeaturesAreMarkedFree() {
+        let rows = AppRecipe.paywall.benefits
+        for key in ["paywall.b.reminders", "paywall.b.noads"] {
+            XCTAssertEqual(rows.first { $0.text == T(key) }?.freeValue, "✓", key)
+        }
     }
 }

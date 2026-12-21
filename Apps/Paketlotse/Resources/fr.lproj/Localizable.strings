@@ -57,7 +57,7 @@
 "add.name.placeholder" = "p. ex. chaussures de course";
 
 "detail.open" = "Voir chez %@";
-"detail.open.footer" = "Ouvre la page de suivi du transporteur. Seul le numéro de suivi lui est transmis.";
+"detail.open.footer" = "Ouvre la page du transporteur ; seul le numéro de suivi lui est transmis. Il est aussi copié, au cas où tu devrais le coller.";
 "detail.copied" = "Numéro copié";
 "detail.setStatus" = "Indiquer l’état";
 "detail.expected" = "Attendu le";
@@ -70,7 +70,7 @@
 "pickup.place" = "Lieu";
 "pickup.address" = "Adresse ou nom du lieu";
 "pickup.deadline" = "À retirer avant le";
-"pickup.footer" = "L’app te le rappelle un jour avant la date limite.";
+"pickup.footer" = "L'app te le rappelle un jour avant la date limite. Les Packstations qui n'acceptent que l'app DHL ne s'ouvrent pas avec ce code.";
 "pickup.count" = "%d colis t’attendent";
 "pickup.empty.title" = "Rien à retirer";
 "pickup.empty.text" = "Si un colis t’attend dans une consigne Packstation ou un bureau de poste, passe l’état sur « Disponible au retrait » et saisis le code.";
@@ -208,3 +208,7 @@
 "settings.remind.pickup" = "Délai de retrait (la veille)";
 "settings.remind.returnBy" = "Délai de retour (2 jours avant)";
 "settings.remind.refund" = "Vérifier le remboursement";
+"group.overdue" = "En retard – vérifie le statut";
+"add.carrier.maybe" = "C'est peut-être ce transporteur. Confirme :";
+"add.scan.denied" = "Pakuno n'a pas accès à la caméra. Active-la dans les réglages ou colle le numéro.";
+"add.scan.settings" = "Ouvrir les réglages";

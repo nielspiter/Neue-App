@@ -230,14 +230,19 @@ enum Ledger {
 
     /// Gruppen der Startseite.
     enum Group: String, CaseIterable, Sendable {
-        case today, pickup, onTheWay, problem
+        case overdue, today, pickup, onTheWay, problem
     }
 
     static func group(of s: Shipment, now: Date = .now, calendar: Calendar = .current) -> Group {
         if s.status.isException { return .problem }
         if s.needsPickup { return .pickup }
+        // Ein verstrichener Termin zählt nicht als heute: Der Nutzer soll den Stand nachsehen.
+        if let e = s.expectedDate {
+            let days = daysUntil(e, from: now, calendar: calendar)
+            if days < 0 { return .overdue }
+            if days == 0 { return .today }
+        }
         if s.status == .outForDelivery { return .today }
-        if let e = s.expectedDate, daysUntil(e, from: now, calendar: calendar) <= 0 { return .today }
         return .onTheWay
     }
 

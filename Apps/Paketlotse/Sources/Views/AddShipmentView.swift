@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import VisionKit
+import AVFoundation
 import PhotoCore
 
 /// Sendung hinzufügen in höchstens 3 Tipps (SOLL.md P2): ＋ → Nummer antippen (Scanner) oder Einfügen → Speichern.
@@ -13,16 +14,18 @@ struct AddShipmentView: View {
     @State private var carrierID: String?
     @State private var title = ""
     @State private var scanning = false
+    @State private var camera = CameraAccess.unknown
+    @Environment(\.openURL) private var openURL
     @FocusState private var numberFocused: Bool
 
-    @MainActor static var scannerAvailable: Bool {
-        DataScannerViewController.isSupported && DataScannerViewController.isAvailable
+    private var scannerAvailable: Bool {
+        camera == .allowed && DataScannerViewController.isSupported && DataScannerViewController.isAvailable
     }
 
     private var candidates: [Carrier] { Carriers.detect(number) }
     private var chosen: Carrier? {
         if let carrierID { return Carriers.carrier(carrierID) }
-        return candidates.count == 1 ? candidates[0] : nil
+        return Carriers.isCertain(number) ? candidates.first : nil
     }
     private var canSave: Bool { Carriers.normalize(number).count >= 6 && chosen != nil }
 
@@ -55,7 +58,14 @@ struct AddShipmentView: View {
                         .labelStyle(.iconOnly)
                         .buttonBorderShape(.capsule)
                     }
-                    if !AddShipmentView.scannerAvailable {
+                    if camera == .denied && DataScannerViewController.isSupported {
+                        Text(T("add.scan.denied")).font(.caption).foregroundStyle(Palette.muted)
+                        Button(T("add.scan.settings")) {
+                            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                        }
+                    } else if camera == .unknown {
+                        EmptyView()
+                    } else if !scannerAvailable {
                         Text(T("add.scan.unavailable")).font(.caption).foregroundStyle(Palette.muted)
                     } else if !scanning {
                         Button { scanning = true } label: { Label(T("add.scan"), systemImage: "barcode.viewfinder") }
@@ -71,7 +81,11 @@ struct AddShipmentView: View {
                     }
                 }
             }
-            .onAppear { scanning = AddShipmentView.scannerAvailable && number.isEmpty }
+            .task {
+                // Erst fragen, dann prüfen: Ohne Erlaubnis meldet der Scanner immer „nicht verfügbar“.
+                camera = DataScannerViewController.isSupported ? await CameraAccess.request() : .denied
+                scanning = scannerAvailable && number.isEmpty
+            }
             .navigationTitle(T("add.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -100,7 +114,7 @@ struct AddShipmentView: View {
                     Menu(T("action.change")) { carrierMenu }
                 }
             } else {
-                Text(candidates.isEmpty ? T("add.carrier.unknown") : T("add.carrier.ambiguous"))
+                Text(T(candidates.isEmpty ? "add.carrier.unknown" : candidates.count == 1 ? "add.carrier.maybe" : "add.carrier.ambiguous"))
                     .font(.subheadline).foregroundStyle(Palette.signal)
                 ForEach(candidates.isEmpty ? Carriers.all : candidates) { c in
                     Button {
@@ -142,14 +156,27 @@ struct AddShipmentView: View {
         context.insert(s)
         try? context.save()
         Haptics.success()
-        Task { _ = await Reminders.requestPermission() }
+        Task { await ReminderPlanner.askAndRefresh(context) }
         nav.tab = .shipments
         dismiss()
     }
 }
 
+/// Kamera-Erlaubnis: erst fragen, dann den Scanner öffnen.
+enum CameraAccess: Equatable {
+    case unknown, allowed, denied
+
+    static func request() async -> CameraAccess {
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized: return .allowed
+        case .notDetermined: return await AVCaptureDevice.requestAccess(for: .video) ? .allowed : .denied
+        default: return .denied
+        }
+    }
+}
+
 /// Kamera-Scanner für Etiketten (VisionKit). Tippen auf eine erkannte Zeile oder einen Strichcode übernimmt sie;
-/// eine eindeutige Sendungsnummer wird auch ohne Tippen übernommen.
+/// ohne Tippen nur Strichcodes und eindeutige Nummern (nie eine bloße Ziffernfolge wie eine Telefonnummer).
 struct LabelScanner: UIViewControllerRepresentable {
     let onText: (String) -> Void
 
@@ -198,7 +225,9 @@ struct LabelScanner: UIViewControllerRepresentable {
         func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
             guard !done else { return }
             for item in addedItems {
-                if let s = text(of: item), let n = Carriers.extractNumber(from: s), Carriers.isCertain(n) {
+                var isBarcode = false
+                if case .barcode = item { isBarcode = true }
+                if let s = text(of: item), let n = Carriers.autoPick(s, isBarcode: isBarcode) {
                     done = true
                     onText(n)
                     return
