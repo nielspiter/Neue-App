@@ -1,4 +1,4 @@
-# Prüfung und Verbesserung aller Apps (Inhaber, 22.12.2026)
+# Prüfung und Verbesserung aller Apps (Inhaber, 22.12.2026) – gilt gleich für Zugang 1 und Zugang 2
 Niels: „Prüfe kritisch alle Funktionen … ob das wirklich umgesetzt wird, was es machen soll … in Emulatoren … alle Funktionen des Branchenführers, dazu ein oder zwei gute von Nr. 2 und 3 … Design absolut top und nicht KI … Aufgaben präzise definieren, umsetzen, am Ende mit einem Prüfer nachprüfen … autonom bis zum Ende.“
 **Zwei getrennte Aufgaben:** A = TestFlight-Installation (liegt bei Apple, siehe protokoll/testflight-stand.md). B = diese Prüfung. B wartet nie auf A.
 
@@ -11,8 +11,12 @@ Niels: „Prüfe kritisch alle Funktionen … ob das wirklich umgesetzt wird, wa
 3. **Design:** Blindprüfung der echten Bildschirmfotos durch einen frischen Unter-Agenten ohne Vorwissen, neben Bildern des Marktführers: leicht/modern? von Menschen gemacht oder KI? woran erinnert es? Maßstab koordination/DESIGN_STANDARD.md. Unter 8 von 10 = Aufgabe.
 4. **Aufgaben** in `koordination/pruefung-apps/<App>.md`: ID, Problem, genaue Änderung (Datei), Abnahme (woran man es im Simulator erkennt), braucht Inhaber ja/nein. Schein zuerst, dann fehlende Kernfunktionen, dann Design, dann Feinheiten.
 5. **Umsetzen** auf dem App-Zweig, je Funktion mit Test der Wirkung. Änderungen bündeln: ein Mac-Lauf je App und Runde.
-6. **Nachprüfer:** ein frischer Unter-Agent, der nicht gebaut hat, bekommt nur Aufgabenliste + Zweig + Testergebnis und versucht jede Aufgabe zu widerlegen. Ergebnis je ID: bestanden/durchgefallen mit Beleg. Durchgefallen → zurück zu 5, höchstens 3 Runden, danach offen begründen.
-7. Fertig = alle Aufgaben bestanden oder nur noch „braucht Inhaber“. Stand in der Tabelle unten, neue TestFlight-Fassung hochladen, nächste App.
+6. **Unabhängiger Nachprüfer (Pflicht, beide Zugänge):** ein frischer Unter-Agent, der nicht gebaut hat. Er bekommt nur Aufgabenliste, Zweig, Testergebnis und **neue** Bildschirmfotos.
+   a) Funktion: versucht jede Aufgabe zu widerlegen; je ID bestanden/durchgefallen mit Beleg.
+   b) Design: vergibt die fünf Noten neu, ohne die alten zu kennen (`design/_AUFTRAG.md`). Ziel: jede Note mindestens 8.
+   Nicht erreicht → **nächster Lauf**: neue Aufgaben, umsetzen, wieder ein anderer frischer Nachprüfer. So lange, bis erreicht (Inhaber 22.12.). Bringt ein Lauf bei einer Aufgabe keine Verbesserung mehr, den Weg wechseln statt wiederholen; geht es nur mit dem Inhaber weiter, genau das vermerken und mit der nächsten App weitermachen.
+   Ergebnis jedes Laufs nach `nachpruefung/<App>.md` (Lauf-Nr., Datum, IDs, Noten vorher/nachher).
+7. Fertig = Nachprüfer hat alle Aufgaben bestanden gemeldet und alle Design-Noten sind mindestens 8, oder es fehlt nur noch, was „braucht Inhaber“ ist. Wer gebaut hat, darf nie selbst „bestanden“ eintragen. Stand in der Tabelle unten, neue TestFlight-Fassung hochladen, nächste App.
 Muster: Wiederwert (Zweig claude/project-thread-e4wcma, `qa/boersen-formulare.js`, `Tests/MarketWindowFormTests.swift`).
 
 ## Schon gefunden, gilt für alle
