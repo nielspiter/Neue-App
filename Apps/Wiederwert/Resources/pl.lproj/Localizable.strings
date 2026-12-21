@@ -1552,6 +1552,11 @@
 "ww.window.field.description" = "Opis";
 "ww.window.field.price" = "Cena";
 "ww.window.field.photos" = "Zdjęcia";
+"ww.window.login" = "Najpierw zaloguj się tutaj w %@. Gdy formularz się otworzy, Etikami wypełni wszystko.";
+"ww.window.missing" = "Jeszcze brakuje: %@.";
+"ww.window.field.condition" = "Stan";
+"ww.window.field.priceKind" = "Rodzaj ceny";
+"ww.window.field.location" = "Kod pocztowy";
 "ww277.offer.check.count" = "Ogłoszenia";
 "ww277.offer.check.scope" = "Rzeczy: %1$d · Platformy: %2$d";
 "ww277.offer.check.open" = "Do uzupełnienia (%d)";

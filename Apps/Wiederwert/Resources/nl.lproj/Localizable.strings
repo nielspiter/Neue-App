@@ -1552,6 +1552,11 @@
 "ww.window.field.description" = "Beschrijving";
 "ww.window.field.price" = "Prijs";
 "ww.window.field.photos" = "Foto's";
+"ww.window.login" = "Log hier eerst in bij %@. Zodra het formulier open is, vult Etikami alles in.";
+"ww.window.missing" = "Nog open: %@.";
+"ww.window.field.condition" = "Staat";
+"ww.window.field.priceKind" = "Prijstype";
+"ww.window.field.location" = "Postcode";
 "ww277.offer.check.count" = "Advertenties";
 "ww277.offer.check.scope" = "Spullen: %1$d · Platforms: %2$d";
 "ww277.offer.check.open" = "Nog aanvullen (%d)";

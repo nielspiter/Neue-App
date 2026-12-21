@@ -1552,6 +1552,11 @@
 "ww.window.field.description" = "Description";
 "ww.window.field.price" = "Price";
 "ww.window.field.photos" = "Photos";
+"ww.window.login" = "Please sign in to %@ here first. Once the form is open, Etikami fills everything in.";
+"ww.window.missing" = "Still open: %@.";
+"ww.window.field.condition" = "Condition";
+"ww.window.field.priceKind" = "Price type";
+"ww.window.field.location" = "Postcode";
 "ww277.offer.check.count" = "Listings";
 "ww277.offer.check.scope" = "Items: %1$d · Marketplaces: %2$d";
 "ww277.offer.check.open" = "Still missing (%d)";

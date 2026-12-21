@@ -8,6 +8,13 @@ Vor jeder Arbeit lesen (alle auf `claude/project-thread-cznay1`, mit `git fetch 
 `koordination/zugang1/wiederwert-uebergabe-2026-12-11.md` (Regeln und Restrisiken), `docs/LEITBILD_VERFAHREN.md`.
 Projektseite: https://claude.ai/artifact/PY2xeB2Wor974HWYvf41ii#p-wiederwert (Fragen: #p-wiederwert-fragen).
 
+## JETZT (22.12.2026, Steuerung Zugang 1): Einstellen bei den Börsen neu gebaut
+- Befund: Das alte Ausfüllen (WW-0083) war nie an einem Formular geprüft; Vinted, eBay, Flinkanzeigen, Ricardo, tutti fehlten ganz.
+- Neu (`Sources/MarketWindow.swift`): alle 7 Börsen; füllt von selbst, sobald das Formular da ist; lässt Such- und Anmeldefelder in Ruhe; überschreibt
+  nichts vom Nutzer; liest zurück, was wirklich steht, und nennt, was noch fehlt; dazu Zustand/Preisart (nur echte Auswahllisten) und Postleitzahl.
+- Prüfung: `node Apps/Wiederwert/qa/boersen-formulare.js Apps/Wiederwert/Sources/MarketWindow.swift` (7 nachgebaute Formulare) und `Tests/MarketWindowFormTests.swift` (iPhone-Browser im Simulator).
+- **Nicht geprüft:** die echten Seiten (Anmeldung nötig). Kategorie und Auswahlfelder aus eigenen Bausteinen wählt der Nutzer weiter selbst. eBay direkt braucht ein eBay-Entwicklerkonto (Inhaber).
+
 ## JETZT (16.12.2026 11:45 UTC, Konto 1 = Besitzer, session_01MbRKuDXfV4g4rgN44wMM37)
 - Pause beendet (auftraege 16.12. 11:00): Konto 1 macht die Hauptarbeit; Konto 2 nur unterstützend, keine Pushes auf diesen Zweig.
 - Prüflauf 49444926274 war grün; **Testversion 175** (TestFlight-Lauf 49453427262, 15.12. 03:15 UTC) = Etikami, Orchidee, Symbol.

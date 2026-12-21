@@ -1552,6 +1552,11 @@
 "ww.window.field.description" = "Descrizione";
 "ww.window.field.price" = "Prezzo";
 "ww.window.field.photos" = "Foto";
+"ww.window.login" = "Accedi prima qui a %@. Appena il modulo è aperto, Etikami compila tutto.";
+"ww.window.missing" = "Ancora da compilare: %@.";
+"ww.window.field.condition" = "Condizione";
+"ww.window.field.priceKind" = "Tipo di prezzo";
+"ww.window.field.location" = "CAP";
 "ww277.offer.check.count" = "Annunci";
 "ww277.offer.check.scope" = "Oggetti: %1$d · Piattaforme: %2$d";
 "ww277.offer.check.open" = "Da completare (%d)";

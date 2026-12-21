@@ -5,11 +5,11 @@ import PhotoCore
 /// WW-0083 (Inhaber 14.12.2026): Fenster der Börse in der App für willhaben und Kleinanzeigen; Wiederwert füllt das Formular,
 /// abschicken tut der Nutzer. Kein Passwort bei Wiederwert.
 final class WW0083MarketWindowTests: XCTestCase {
-    func testOnlyWillhabenAndKleinanzeigen() {
-        XCTAssertTrue(MarketWindow.supports(.willhaben))
-        XCTAssertTrue(MarketWindow.supports(.kleinanzeigen))
-        XCTAssertFalse(MarketWindow.supports(.ebay), "eBay bleibt beim vorhandenen Weg")
-        XCTAssertFalse(MarketWindow.supports(.vinted))
+    func testEveryMarketplaceHasAWindow() {
+        for boerse in Boerse.all {
+            XCTAssertTrue(MarketWindow.supports(boerse.id), boerse.name)
+            XCTAssertEqual(MarketWindow.startURL(boerse.id)?.scheme, "https", boerse.name)
+        }
         XCTAssertEqual(MarketWindow.startURL(.willhaben)?.host, "www.willhaben.at")
         XCTAssertEqual(MarketWindow.startURL(.kleinanzeigen)?.host, "www.kleinanzeigen.de")
     }
@@ -40,6 +40,15 @@ final class WW0083MarketWindowTests: XCTestCase {
         XCTAssertFalse(script.contains(".submit("), "nichts wird von selbst abgeschickt")
         XCTAssertFalse(script.contains(".click("), "nichts wird von selbst angetippt")
         XCTAssertTrue(script.contains(":not([type=password])"), "Passwort-Felder bleiben unberührt")
+    }
+
+    func testResultNamesWhatIsStillMissing() {
+        let payload = MarketWindow.Payload(title: "Pulli", description: "Warm", price: "28", photos: ["AA=="])
+        let boerse = Boerse.find(.kleinanzeigen)
+        let text = MarketWindow.resultText("title,description", boerse: boerse, payload: payload)
+        let open = [T("ww.window.field.price"), T("ww.window.field.photos")].joined(separator: ", ")
+        XCTAssertTrue(text.contains(T("ww.window.missing", open)))
+        XCTAssertEqual(MarketWindow.resultText("login", boerse: boerse), T("ww.window.login", boerse.name))
     }
 
     func testResultText() {
