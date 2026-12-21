@@ -19,6 +19,10 @@ Muster: Wiederwert (Zweig claude/project-thread-e4wcma, `qa/boersen-formulare.js
 - **KI-Dienst:** kannte 17 neue App-Anweisungen nicht (nur auf App-Zweigen). Am 22.12. alle 49 veröffentlicht (Lauf 50921348570). Neue/geänderte Anweisungen künftig immer sofort auf hebc7k; prüfen mit `ki-dienst-pruefen.yml`.
 - **OpenAI-Guthaben leer:** alle 49 antworten „paused“. Bis zum Aufladen (nur Niels) Foto-Abläufe mit Beispiel-Ergebnis prüfen und als „KI ungeprüft“ führen, nie als „geht“.
 - **Bezahlseite nur DE/EN:** bei FR/ES/IT/PT/NL/PL erscheint sie deutsch. Kern-Texte (Packages/PhotoCore/…/Resources) in alle 8 Sprachen übersetzen. **Erste Aufgabe für Zugang 2**, danach Kern in alle App-Zweige.
+- **Fotoerkennung zählt nicht (Inhaber 22.12.):** Sie ist ein Dienst von OpenAI, nicht die App. Sie wird später einmal gesammelt nachgetestet und hält nie eine Aufgabe auf. Alles andere durchgehend prüfen und verbessern, kein Leerlauf.
+- **Berechtigungen gehen beim Hochladen verloren:** `testflight.yml` baut unsigniert; Apple Health (Hausrunde), Apple Wetter (JagdKarte) u. a. fehlen dann sehr wahrscheinlich. Lösung steht auf vpn-leitbild, gehört nach hebc7k.
+- **`Reminders.scheduleOnce` im Kern streicht die Sekunden:** Meldungen „gleich“ kommen fast nie an (Preiswacht).
+- **Ohne TestFlight testen:** private Installationsseite `testapps/` auf hebc7k (Lauf „Test-Apps · bauen“). Adresse kennt nur der Inhaber und die Steuerung.
 - Kamera-/Foto-Hinweistext in allen Sprachen Pflicht (Apple lehnte Gradino deshalb ab).
 
 ## Reihenfolge und Verteilung
@@ -30,23 +34,23 @@ Ein Leit-Chat genügt: er arbeitet je 3–4 Apps gleichzeitig mit Unter-Agenten 
 | Nr. | App | Zweig claude/… | Auffällig (automatische Zählung 22.12., kein Urteil) | Stand |
 |---|---|---|---|---|
 | 1 | Wiederwert | project-thread-e4wcma | 2 abgeschaltete Teile | Einstellen bei Börsen neu gebaut 22.12., Mac-Lauf 50922007132; Rest der Funktionen offen |
-| 2 | Startbahn | flugtracker-leitbild | – | Funktionsprüfung läuft (Z1, 22.12.) |
-| 3 | Paketlotse | paket-leitbild | wenig Tests (12) | Funktionsprüfung läuft (Z1, 22.12.) |
-| 4 | Preiswacht | preisalarme-leitbild | – | Funktionsprüfung läuft (Z1, 22.12.) |
-| 5 | Boerse | boerse-leitbild | – | Funktionsprüfung läuft (Z1, 22.12.) |
-| 6 | Heimtunnel | vpn-leitbild | – | Funktionsprüfung läuft (Z1, 22.12.) |
-| 7 | Schaltpult | fernbedienung-leitbild | Text „noch nicht möglich“ | Funktionsprüfung läuft (Z1, 22.12.) |
-| 8 | Hausrunde | laufen-leitbild | – | Funktionsprüfung läuft (Z1, 22.12.) |
-| 9 | JagdKarte | jagdkarte-leitbild | wenig Tests (9) | Funktionsprüfung läuft (Z1, 22.12.) |
-| 10 | Hausakte | scanner-leitbild | 1 abgeschaltete Teile | Funktionsprüfung läuft (Z1, 22.12.) |
-| 11 | Lichtprobe | fotobearbeitung-leitbild | wenig Tests (14) | Funktionsprüfung läuft (Z1, 22.12.) |
-| 12 | Lichtung | speicher-leitbild | – | Funktionsprüfung läuft (Z1, 22.12.) |
-| 13 | Wortlaut | mitschrift-leitbild | wenig Tests (11) | Funktionsprüfung läuft (Z1, 22.12.) |
-| 14 | Monatsrest | haushaltsbuch-leitbild | – | Funktionsprüfung läuft (Z1, 22.12.) |
-| 15 | Notenpult | instrument-leitbild | – | Funktionsprüfung läuft (Z1, 22.12.) |
-| 16 | Sammelklagen | sammelklagen-leitbild | **kein Programm vorhanden** | Funktionsprüfung läuft (Z1, 22.12.) |
-| 17 | Zeilenweise | uebersetzer-leitbild | wenig Tests (12) | Funktionsprüfung läuft (Z1, 22.12.) |
-| 18 | Handfest | handfest-erechnung | 1 abgeschaltete Teile, Text „noch nicht möglich“ | Funktionsprüfung läuft (Z1, 22.12.) |
+| 2 | Startbahn | flugtracker-leitbild | – | geprüft 22.12. (Bericht [Startbahn.md](Startbahn.md)): 7 Aufgaben offen, umsetzen |
+| 3 | Paketlotse | paket-leitbild | wenig Tests (12) | geprüft 22.12. (Bericht [Paketlotse.md](Paketlotse.md)): 8 Aufgaben offen, umsetzen |
+| 4 | Preiswacht | preisalarme-leitbild | – | geprüft 22.12. (Bericht [Preiswacht.md](Preiswacht.md)): 8 Aufgaben offen, umsetzen |
+| 5 | Boerse | boerse-leitbild | – | geprüft 22.12. (Bericht [Boerse.md](Boerse.md)): 8 Aufgaben offen, umsetzen |
+| 6 | Heimtunnel | vpn-leitbild | – | geprüft 22.12. (Bericht [Heimtunnel.md](Heimtunnel.md)): 7 Aufgaben offen, umsetzen |
+| 7 | Schaltpult | fernbedienung-leitbild | Text „noch nicht möglich“ | geprüft 22.12. (Bericht [Schaltpult.md](Schaltpult.md)): 8 Aufgaben offen, umsetzen |
+| 8 | Hausrunde | laufen-leitbild | – | geprüft 22.12. (Bericht [Hausrunde.md](Hausrunde.md)): 8 Aufgaben offen, umsetzen |
+| 9 | JagdKarte | jagdkarte-leitbild | wenig Tests (9) | geprüft 22.12. (Bericht [JagdKarte.md](JagdKarte.md)): 7 Aufgaben offen, umsetzen |
+| 10 | Hausakte | scanner-leitbild | 1 abgeschaltete Teile | geprüft 22.12. (Bericht [Hausakte.md](Hausakte.md)): 8 Aufgaben offen, umsetzen |
+| 11 | Lichtprobe | fotobearbeitung-leitbild | wenig Tests (14) | geprüft 22.12. (Bericht [Lichtprobe.md](Lichtprobe.md)): 8 Aufgaben offen, umsetzen |
+| 12 | Lichtung | speicher-leitbild | – | geprüft 22.12. (Bericht [Lichtung.md](Lichtung.md)): 8 Aufgaben offen, umsetzen |
+| 13 | Wortlaut | mitschrift-leitbild | wenig Tests (11) | geprüft 22.12. (Bericht [Wortlaut.md](Wortlaut.md)): 8 Aufgaben offen, umsetzen |
+| 14 | Monatsrest | haushaltsbuch-leitbild | – | geprüft 22.12. (Bericht [Monatsrest.md](Monatsrest.md)): 8 Aufgaben offen, umsetzen |
+| 15 | Notenpult | instrument-leitbild | – | geprüft 22.12. (Bericht [Notenpult.md](Notenpult.md)): 7 Aufgaben offen, umsetzen |
+| 16 | Sammelklagen | sammelklagen-leitbild | **kein Programm vorhanden** | geprüft 22.12. (Bericht [Sammelklagen.md](Sammelklagen.md)): 7 Aufgaben offen, umsetzen |
+| 17 | Zeilenweise | uebersetzer-leitbild | wenig Tests (12) | geprüft 22.12. (Bericht [Zeilenweise.md](Zeilenweise.md)): 7 Aufgaben offen, umsetzen |
+| 18 | Handfest | handfest-erechnung | 1 abgeschaltete Teile, Text „noch nicht möglich“ | geprüft 22.12. (Bericht [Handfest.md](Handfest.md)): 8 Aufgaben offen, umsetzen |
 | 19 | Astrologie | astrologie-leitbild | – | offen |
 | 20 | Autolupe | fahrzeugcheck-leitbild | Text „noch nicht möglich“ | offen |
 | 21 | Bauchgefuehl | schwangerschaft-leitbild | – | offen |
