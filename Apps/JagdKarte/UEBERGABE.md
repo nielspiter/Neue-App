@@ -9,6 +9,14 @@ Wild-Sichtungen; keine Flurstücke/Katasterdaten. Daten bleiben auf dem Gerät.
 Arbeitszweig `claude/jagdkarte-leitbild` (von `claude/project-thread-hebc7k`). Commits nur `[skip ci]`; kein Prüflauf ohne Ja.
 Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
 
+## Aktuell (21.12.2026, Zugang 2 = Besitzer seit Auftrag 20.12. „Zugang 1 Sparmodus“)
+- App fertig gebaut, Prüflauf grün (CI 50567630297), Design-Blindtest bestanden, BEGRUENDUNG.md und VORSTELLUNG.md fertig.
+- **TestFlight blockiert:** App-Eintrag bei Apple fehlt (apple-setup Lauf 50746188343: „fehlt JagdKarte (com.nielspiter.jagdkarte)“);
+  steht in `koordination/FUER_NIELS_AM_ENDE.md`. Jede Runde erneut prüfen (`apple-setup.yml` per dispatch, ubuntu, billig); sobald da: `testflight.yml` app=JagdKarte.
+- Jagdzeiten (31) blockiert: gesetze-im-internet.de vom Netz abgewiesen (403), Netzfreigabe steht bei Niels.
+- 21.12.: Bildschirmfotos je Sprache (26): `screenshots.txt` Zeilen `L-<sprache>-…` (7 Sprachen × 5, Sprache über `-jk.language`);
+  Lauf screenshots.yml mit auswahl `L-` gestartet – Ergebnis prüfen, Fotos landen in `docs/screenshots/JagdKarte-L-*`.
+
 ## Stand
 - 14.12.: Zweig angelegt, Regeln gelesen, Recherche Branchenführer läuft (Kandidaten: onX Hunt US, Jagdgefährte und Waidly DACH;
   Branchenreport 4.12.: DE-Apps „Jagdgefährte: Offline Karten“, ERFAHRUNG: „Waidly deckt fast alles gratis ab“).
