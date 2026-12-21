@@ -45,7 +45,7 @@ Muster: Wiederwert (Zweig claude/project-thread-e4wcma, `qa/boersen-formulare.js
 | 6 | Heimtunnel | vpn-leitbild | – | **Z1** · geprüft 22.12. (Bericht [Heimtunnel.md](Heimtunnel.md)): 7 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Heimtunnel.md)) |
 | 7 | Schaltpult | fernbedienung-leitbild | Text „noch nicht möglich“ | **Z1** · geprüft 22.12. (Bericht [Schaltpult.md](Schaltpult.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Schaltpult.md)) |
 | 8 | Hausrunde | laufen-leitbild | – | **Z1** · geprüft 22.12. (Bericht [Hausrunde.md](Hausrunde.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Hausrunde.md)) |
-| 9 | JagdKarte | jagdkarte-leitbild | wenig Tests (9) | **Z2** · geprüft 22.12. (Bericht [JagdKarte.md](JagdKarte.md)): 7 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/JagdKarte.md)) |
+| 9 | JagdKarte | jagdkarte-leitbild | wenig Tests (9) | **Z2** · in Arbeit Z2 seit 22.12. 00:30 Wien (Jagd-Karte-Chat) · geprüft 22.12. (Bericht [JagdKarte.md](JagdKarte.md)): 7 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/JagdKarte.md)) |
 | 10 | Hausakte | scanner-leitbild | 1 abgeschaltete Teile | **Z2** · geprüft 22.12. (Bericht [Hausakte.md](Hausakte.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Hausakte.md)) |
 | 11 | Lichtprobe | fotobearbeitung-leitbild | wenig Tests (14) | **Z2** · geprüft 22.12. (Bericht [Lichtprobe.md](Lichtprobe.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Lichtprobe.md)) |
 | 12 | Lichtung | speicher-leitbild | – | **Z2** · geprüft 22.12. (Bericht [Lichtung.md](Lichtung.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Lichtung.md)) |
