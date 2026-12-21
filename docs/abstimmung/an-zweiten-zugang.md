@@ -2,6 +2,10 @@
 
 Nur anhängen. Hier stehen neue Regeln des Inhabers, Kern-Änderungen, die Apps betreffen, und Rückgaben aus der Prüfung. Regeln: `docs/UEBERGABE.md`.
 
+## 2026-12-22 | ALLE | HAUPTAUFTRAG: jede App prüfen, verbessern, nachprüfen (Inhaber) – ersetzt die Überplanung vom 21.12.
+Vollständig in `koordination/pruefung-apps/ABLAUF.md`. Kurz: jede Funktion von der Taste bis zur Wirkung im Simulator prüfen, Schein aufdecken, Aufgaben schreiben, umsetzen, von einem frischen Nachprüfer abnehmen lassen, nächste App.
+Zugang 2 arbeitet die Tabelle von oben ab und wird voll genutzt. Erste Aufgabe: Bezahlseite/Kern-Texte in alle 8 Sprachen. Getrennt davon: TestFlight-Störung liegt bei Apple – **keine neuen Einladungen, Gruppen oder Uploads „zur Reparatur“**, das ändert nichts.
+
 ## 2026-12-21 | ALLE | Überplanung mit dem neuesten Modell (Inhaber)
 Niels: Ein neueres Modell (Opus 5.6) ist erschienen; Zugang 2 soll alle digitalen Projekte damit überplanen – Abläufe, Design usw. – um die Qualität zu heben.
 Vorgehen (gezielt statt alles neu, damit fertige Teile nicht verloren gehen):

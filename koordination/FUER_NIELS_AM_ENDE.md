@@ -3,6 +3,8 @@
 Nur Dinge, die nicht ohne Niels gehen: echtes Geld, Verträge, App-Store-Einreichung, Schlüssel anlegen, Anfragen an fremde Firmen. Je Projekt ein Abschnitt, jeweils mit der Empfehlung, die bis dahin als Annahme gilt.
 
 ## Alle Projekte
+- **DRINGEND 1 (22.12.) – Apple-Supportfall TestFlight:** Text in koordination/APPLE_SUPPORTFALL.md. Ohne ihn lässt sich keine App installieren.
+- **DRINGEND 2 (22.12.) – OpenAI-Guthaben aufladen:** Alle 49 KI-Auswertungen aller Apps antworten „pausiert“ (Lauf 50921348570).
 - **Freie KI-Modelle freischalten (optional, ca. 10 Minuten, kostenlos)** – Stand 18.12.: Das Hilfsprogramm `qa/frei_llm.py` erreicht keinen der 4 Anbieter, weil die Arbeitsumgebung diese Adressen sperrt und keine Schlüssel hinterlegt sind. Empfehlung: nur **Groq** freischalten (schnellstes Gratis-Kontingent); die anderen drei bei Bedarf genauso. Ohne das geht alles weiter, nur ohne diese Zusatzhilfe. Schlüssel nie in den Chat schreiben.
   1. Am Mac in Safari oder Chrome oben auf das **+** neben den Tabs klicken, in die Adresszeile `console.groq.com/keys` tippen, Enter. Mit Google oder E-Mail anmelden. Richtig sind Sie, wenn links die Leiste „API Keys“ markiert ist.
   2. Rechts oben auf den Knopf **„Create API Key“** klicken. Als Namen `claude-frei` eintippen, auf **„Submit“** klicken. Es erscheint ein Fenster mit einem langen Text, der mit `gsk_` beginnt. Rechts daneben auf das Kopier-Symbol (zwei Blätter) klicken. Fenster noch offen lassen.

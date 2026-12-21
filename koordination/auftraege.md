@@ -1,4 +1,7 @@
 # Aufträge der Steuerung an alle Chats (beide Konten)
+## 2026-12-22 Inhaber: ALLE APPS PRÜFEN, VERBESSERN, NACHPRÜFEN
+Ablauf und Tabelle: koordination/pruefung-apps/ABLAUF.md. Zugang 2 Hauptarbeit von oben, Zugang 1 ab Mi 23.12. (nach Reset) von unten. TestFlight-Installation ist eine eigene Aufgabe (protokoll/testflight-stand.md) und hält diese Arbeit nicht auf.
+
 ## 2026-12-21 Inhaber: Überplanung mit neuestem Modell – beide Zugänge
 Die Überplanung aller Projekte mit dem neuesten Modell (Opus 5.6) gilt für beide Zugänge (Ablauf: docs/abstimmung/an-zweiten-zugang.md, Eintrag 21.12.). Jetzt beginnt Zugang 2 (frische Token). Zugang 1 steigt nach seinem Wochen-Reset (Mi 23.12. 11:00 Wien) mit ein: er übernimmt dann die Apps, die Zugang 2 noch nicht überplant hat (Liste in koordination/protokoll/ueberplanung-opus56.md), gleiche Regeln, neue Chats mit dem neuesten Modell.
 
