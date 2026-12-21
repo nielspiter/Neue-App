@@ -2,12 +2,14 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Menü: Depot · Ausschüttungen · [Erfassen] · Wissen · Ich. „Erfassen“ ist der Mittelknopf der Leiste.
+/// Menü: Depot · Erträge · [Erfassen] · Wissen · Ich. „Erfassen“ ist der Mittelknopf der Leiste.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @State private var tab = "depot"
     @State private var zeigeErfassen = false
+    /// PDF oder Bild, das aus einer anderen App (Teilen → Belego) kam.
+    @State private var geteilt: URL?
     @MainActor private static var didSeed = false
 
     var body: some View {
@@ -31,8 +33,22 @@ struct RootView: View {
             scanTitle: T("tab.capture"),
             onScan: { zeigeErfassen = true }
         )
-        .fullScreenCover(isPresented: $zeigeErfassen) {
-            ErfassenView(onClose: { zeigeErfassen = false })
+        .onOpenURL { url in
+            guard url.isFileURL else { return }
+            geteilt = url
+            if zeigeErfassen {
+                // Offenes Erfassen erst schließen, sonst bliebe die geteilte Datei liegen.
+                zeigeErfassen = false
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 700_000_000)
+                    zeigeErfassen = true
+                }
+            } else {
+                zeigeErfassen = true
+            }
+        }
+        .fullScreenCover(isPresented: $zeigeErfassen, onDismiss: { if !zeigeErfassen { geteilt = nil } }) {
+            ErfassenView(geteilt: geteilt, onClose: { zeigeErfassen = false })
                 .environment(core)
                 .environment(\.theme, AppRecipe.theme)
         }
@@ -47,7 +63,11 @@ struct RootView: View {
         if defaults.bool(forKey: "seedDemo"), !Self.didSeed,
            ((try? context.fetchCount(FetchDescriptor<Position>())) ?? 0) == 0 {
             Self.didSeed = true
-            DemoDaten.insert(into: context)
+            DemoDaten.insert(into: context, alsBeispiel: false)
+        }
+        if defaults.bool(forKey: StartplanView.gleichErfassenKey) {
+            defaults.removeObject(forKey: StartplanView.gleichErfassenKey)
+            zeigeErfassen = true
         }
         if defaults.string(forKey: "shotOpen") == "erfassen" { zeigeErfassen = true }
     }

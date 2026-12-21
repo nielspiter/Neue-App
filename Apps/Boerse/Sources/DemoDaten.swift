@@ -31,7 +31,13 @@ enum DemoDaten {
     ]
 
     /// Buchungen: (Tage zurück, Art, ISIN, Stück, Kurs, Betrag, Gebühren, Steuern)
+    /// Die ersten Käufe liegen über ein Jahr zurück; zusammen ergeben alle Buchungen genau den Bestand oben.
     static let buchungen: [(Int, BuchungsArt, String, Double, Double, Double, Double, Double)] = [
+        (520, .kauf, "IE00BK5BQT80", 60, 102.83, 6169.80, 4.90, 0),
+        (510, .kauf, "IE00B4L5Y983", 50, 92.344, 4617.20, 4.90, 0),
+        (500, .kauf, "DE0008404005", 15, 248.6733, 3730.10, 4.90, 0),
+        (490, .kauf, "DE0007236101", 10, 171.51, 1715.10, 4.90, 0),
+        (480, .kauf, "DE0008430026", 3, 466.7333, 1400.20, 4.90, 0),
         (300, .kauf, "IE00BK5BQT80", 20, 118.42, 2368.40, 4.90, 0),
         (240, .ausschuettung, "IE00BK5BQT80", 85, 0.21, 17.85, 0, 0),
         (215, .ausschuettung, "DE0007236101", 10, 5.20, 52.00, 0, 0),
@@ -57,18 +63,31 @@ enum DemoDaten {
         }
     }
 
-    static func insert(into context: ModelContext, heute: Date = .now) {
+    /// Beispieldepot entfernen (Knopf oder erster eigener Beleg).
+    static func entferne(aus context: ModelContext) {
+        ((try? context.fetch(FetchDescriptor<Position>())) ?? []).filter(\.beispiel).forEach { context.delete($0) }
+        ((try? context.fetch(FetchDescriptor<Buchung>())) ?? []).filter(\.beispiel).forEach { context.delete($0) }
+        try? context.save()
+    }
+
+    /// `alsBeispiel: false` nur für automatische Bildschirmfotos.
+    static func insert(into context: ModelContext, heute: Date = .now, alsBeispiel: Bool = true) {
         let standDatum = stand(heute)
         for e in positionen {
-            context.insert(Position(isin: e.isin, name: e.name, art: e.art, stueck: e.stueck, einstand: e.einstand, letzterKurs: e.kurs,
+            let position = Position(isin: e.isin, name: e.name, art: e.art, stueck: e.stueck, einstand: e.einstand, letzterKurs: e.kurs,
                                     kursStand: standDatum, laufendeKostenProzent: e.ter, land: e.land, branche: e.branche.rawValue,
-                                    anbieter: e.anbieter))
+                                    anbieter: e.anbieter)
+            position.kursVonHand = true
+            position.beispiel = alsBeispiel
+            context.insert(position)
         }
         let namen = Dictionary(uniqueKeysWithValues: positionen.map { ($0.isin, $0.name) })
         for b in buchungen {
             let datum = Calendar.current.date(byAdding: .day, value: -b.0, to: heute) ?? heute
-            context.insert(Buchung(datum: datum, art: b.1, isin: b.2, name: namen[b.2] ?? "", stueck: b.3, kurs: b.4, betrag: b.5,
-                                   gebuehren: b.6, steuern: b.7, quelle: .dokument))
+            let buchung = Buchung(datum: datum, art: b.1, isin: b.2, name: namen[b.2] ?? "", stueck: b.3, kurs: b.4, betrag: b.5,
+                                  gebuehren: b.6, steuern: b.7, quelle: .dokument)
+            buchung.beispiel = alsBeispiel
+            context.insert(buchung)
         }
         try? context.save()
     }

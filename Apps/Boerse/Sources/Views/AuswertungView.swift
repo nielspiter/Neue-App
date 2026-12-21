@@ -121,28 +121,49 @@ struct AuswertungView: View {
         let kosten = Rechner.kostenImJahr(positionen: daten, buchungen: buchungen.map(\.daten), depotgebuehr: depotgebuehr, stichtag: .now)
         let wert = Rechner.depotwert(daten)
         let jeHundert = wert > 0 ? kosten.laufend * 100 / wert : 0
+        let ter = Rechner.terFehlt(daten)
+        // Ohne eine einzige bekannte Angabe gibt es keinen Betrag, auch keine 0,00 €.
+        let nichtsBekannt = ter.fehlt > 0 && kosten.laufend < 0.005
         return VStack(alignment: .leading, spacing: 10) {
             Text(T("analysis.costs.hundred", Self.hundertText))
                 .font(stil.titel)
                 .foregroundStyle(stil.tinte)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(Self.euroText(jeHundert, stellen: 2))
-                .font(stil.gesamtwertStark)
-                .foregroundStyle(stil.tinte)
-            Text(T("analysis.costs.sum", kosten.laufend.geld, kosten.depotgebuehr.geld, kosten.fondskosten.geld))
-                .font(stil.text)
-                .foregroundStyle(stil.gedaempft)
-                .fixedSize(horizontal: false, vertical: true)
+            if nichtsBekannt {
+                Text(T("analysis.costs.unknown")).font(stil.abschnitt).foregroundStyle(stil.pruefen)
+            } else {
+                Text(ter.fehlt > 0 ? T("analysis.costs.atleast", Self.euroText(jeHundert, stellen: 2)) : Self.euroText(jeHundert, stellen: 2))
+                    .font(stil.gesamtwertStark)
+                    .foregroundStyle(stil.tinte)
+                Text(T("analysis.costs.sum", kosten.laufend.geld, kosten.depotgebuehr.geld, kosten.fondskosten.geld))
+                    .font(stil.text)
+                    .foregroundStyle(stil.gedaempft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if ter.fehlt > 0 {
+                Text(T("analysis.costs.missing", String(ter.fehlt), String(ter.fonds)))
+                    .font(stil.textStark)
+                    .foregroundStyle(stil.pruefen)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let offen = positionen.first(where: { ($0.art == .etf || $0.art == .fonds) && $0.laufendeKostenProzent == nil }) {
+                    NavigationLink { PositionAngabenView(position: offen) } label: {
+                        Text(T("analysis.costs.add", offen.name)).font(stil.textStark).foregroundStyle(stil.akzent)
+                            .multilineTextAlignment(.leading).frame(minHeight: 44)
+                    }
+                }
+            }
             Text(T("analysis.costs.once", kosten.ordergebuehren.geld))
                 .font(stil.text)
                 .foregroundStyle(stil.gedaempft)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("analysis.xray.funds", Rechner.fondskosten(daten).geld))
-                .font(stil.notiz)
-                .foregroundStyle(stil.gedaempft)
-                .fixedSize(horizontal: false, vertical: true)
+            if ter.fehlt == 0, kosten.fondskosten > 0 {
+                Text(T("analysis.xray.funds", kosten.fondskosten.geld))
+                    .font(stil.notiz)
+                    .foregroundStyle(stil.gedaempft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 
     // MARK: Klumpen

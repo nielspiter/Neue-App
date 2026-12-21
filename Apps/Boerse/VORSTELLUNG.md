@@ -1,9 +1,9 @@
 # Belego – Vorstellung
 
-**Belego erklärt das eigene Depot anhand der eigenen Bank-Belege.** Abrechnung, Depotauszug oder Dividenden-Gutschrift fotografieren
-oder als PDF teilen – die App liest Wertpapier, Stück, Kurs, Gebühren und Steuern direkt auf dem iPhone heraus und zeigt in einfachen Worten:
+**Belego erklärt das eigene Depot anhand der eigenen Bank-Belege.** Abrechnung oder Dividenden-Gutschrift fotografieren
+oder als PDF aus einer anderen App teilen – die App liest Wertpapier, Stück, Kurs, Gebühren und Steuern direkt auf dem iPhone heraus und zeigt in einfachen Worten:
 
-- **was das Depot laut letztem Auszug wert ist und was Sie dafür bezahlt haben** (ein ganzer Satz statt Kennzahlen-Kacheln),
+- **was das Depot laut letztem Beleg wert ist und was Sie dafür bezahlt haben** (ein ganzer Satz statt Kennzahlen-Kacheln),
 - **wie viel steuerfrei noch übrig ist** (Deutschland: Freibetrag 1.000 €/2.000 €; Österreich: einbehaltene KESt; Schweiz: Verrechnungssteuer),
 - **was das Depot im Jahr kostet** (Depotgebühr + laufende Fondskosten, Ordergebühren getrennt),
 - **wann wie viel Ausschüttung kam** (Monatsliste, netto und Steuer),

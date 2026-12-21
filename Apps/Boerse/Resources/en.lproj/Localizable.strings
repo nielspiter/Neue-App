@@ -28,7 +28,7 @@
 "q.goal.overview" = "Just an overview";
 "q.finish" = "Continue";
 "plan.title" = "How Belego helps";
-"plan.step1" = "Take a photo or select a PDF. Check each line Belego reads.";
+"plan.step1" = "Photograph a statement or choose a PDF: Belego reads the important lines, you check them.";
 "plan.goal.costs" = "Annual costs and one-off fees shown separately.";
 "plan.goal.allowance" = "Your tax overview for this year, estimated from your recorded data.";
 "plan.goal.payouts" = "Your recorded payouts, month by month.";
@@ -36,12 +36,7 @@
 "plan.tax.de" = "Germany: savings allowance €1,000 (€2,000 for jointly assessed couples).";
 "plan.tax.at" = "Austria: overview of tax withheld on investment income (KESt).";
 "plan.tax.ch" = "Switzerland: overview of Swiss withholding tax deducted.";
-"plan.private" = "Belego stores your portfolio data on this iPhone.";
 "plan.start" = "Go to portfolio";
-"depot.total" = "Total value";
-"depot.asof" = "Prices as of %@";
-"depot.sincebuy" = "Since purchase";
-"depot.positions" = "Holdings";
 "depot.empty.title" = "No holdings yet";
 "depot.empty.text" = "Photograph a purchase confirmation or enter a holding by hand. Or look at a sample portfolio first.";
 "depot.empty.capture" = "Add a trade confirmation";
@@ -87,11 +82,7 @@
 "cluster.country" = "%@ accounts for %@ of the portfolio (more than 60 %%).";
 "country.world" = "Worldwide";
 "common.unknown" = "Not given";
-"payouts.calendar" = "Month by month";
-"payouts.sum" = "Gross payouts";
 "payouts.tax" = "Tax withheld";
-"payouts.net" = "Net amount credited";
-"payouts.list" = "Payments received";
 "payouts.none" = "No payout added for this year yet.";
 "payouts.locked.title" = "Calendar with Plus";
 "payouts.locked.text" = "Plus shows your payouts for each month of the year.";
@@ -157,7 +148,7 @@
 "position.bookings" = "Transactions";
 "position.bookings.none" = "No transactions yet.";
 "position.delete" = "Delete holding";
-"position.delete.confirm" = "Delete this holding? Your transactions will be kept.";
+"position.delete.confirm" = "Delete this holding and all its transactions?";
 "capture.title" = "Add";
 "capture.intro" = "Select a trade confirmation or payment statement from your bank. Belego reads it on this iPhone. You check each line.";
 "capture.camera" = "Photograph document";
@@ -167,9 +158,6 @@
 "capture.reading" = "Reading document …";
 "capture.failed" = "Belego could not read enough information. Try a clearer photo or enter the details manually.";
 "capture.free.left" = "Free scans remaining: %@";
-"capture.tips" = "Tips";
-"capture.tip1" = "Even light, no shadow on the numbers.";
-"capture.tip2" = "Several pages: photograph all pages one after another in one go.";
 "capture.tip3" = "Text recognition runs on this iPhone. Name, address and IBAN are not saved.";
 "capture.check" = "Recognised – please check";
 "capture.check.footer" = "Tap a line to correct it. Nothing is saved until you tap Save.";
@@ -240,9 +228,6 @@
 "payouts.permonth" = "Average per month";
 "payouts.yoc" = "Yield on cost";
 "payouts.figures.note" = "Based on recorded payments. Not a recommendation.";
-"payouts.month.none" = "No payment recorded for this month.";
-"payouts.month.expected" = "A payment was recorded for this month last year, but none is recorded this year.";
-"payouts.expected.note" = "Dashed: possible payout based on last year’s payments. Not guaranteed. Tap a month for details.";
 "booking.corporate" = "Corporate action";
 "field.pieces.after" = "Units after the change";
 "field.price.optional" = "Price afterwards (if known)";
@@ -272,11 +257,6 @@
 "check.math.off" = "Shares × price = %@, the statement says %@. Please check.";
 
 /* Start: Kopf in einem Satz, Summenzeile */
-"depot.sentence.pre" = "Your portfolio is worth ";
-"depot.sentence.post" = ".";
-"depot.sentence.paid" = "You paid %@.";
-"depot.sentence.free" = "Tax-free in %@: %@ left.";
-"depot.sum" = "Total";
 
 /* Ich: Was die App von Ihnen weiß */
 "profile.data.title" = "What the app knows about you";
@@ -346,7 +326,29 @@
 "payouts.net.title" = "Net received";
 "payouts.summary" = "%@ gross · From %@ added credits · As of %@";
 "payouts.summary.one" = "%@ gross · From 1 added credit · As of %@";
-"payouts.months.header" = "Month · Credit · Net amount";
 "payouts.row.tax" = "%@ · Tax %@";
-"payouts.future" = "Not on a statement yet";
-"payouts.footnote" = "Empty rows: no credit added. Only documents you have added are shown.";
+"payouts.footnote" = "Only documents you have added are shown.";
+"analysis.costs.add" = "Enter ongoing costs for “%@”";
+"analysis.costs.atleast" = "at least %@";
+"analysis.costs.missing" = "Ongoing costs (TER) are missing for %@ of %@ funds and ETFs.";
+"analysis.costs.unknown" = "Cannot be calculated yet";
+"capture.duplicate.save" = "Save anyway";
+"capture.duplicate.skip" = "Do not save";
+"capture.duplicate.text" = "A transaction with the same security, day, amount and quantity is already saved.";
+"capture.duplicate.title" = "Already added?";
+"capture.foreign.converted" = "Document in %1$@. Converted: 1 %1$@ = %2$@ %3$@ as stated on it.";
+"capture.foreign.missing" = "Document in %1$@ without an exchange rate. Please enter the amounts in %2$@.";
+"capture.statement" = "This is a portfolio statement with several securities. Belego reads single trade confirmations and credits; please add those or enter your holdings by hand.";
+"capture.ter.later" = "Later";
+"capture.ter.text" = "In percent per year, e.g. 0.20. You find it in the fund's key information document, not on the confirmation.";
+"capture.ter.title" = "Ongoing costs of the fund (TER)?";
+"common.cancel" = "Cancel";
+"confirm.pick" = "Not found on the document. Please choose and confirm.";
+"demo.note" = "Sample portfolio to look at, not your own data.";
+"demo.remove" = "Remove";
+"depot.value.demo" = "Sample values · as of %@";
+"field.withholding" = "Withholding tax (foreign)";
+"payouts.possible.note" = "Dashed: possible payment based on last year. An assumption, not a promise.";
+"plan.start.first" = "Add first statement";
+"position.booking.edit" = "Correct transaction";
+"position.bookings.footer" = "Tap to correct, swipe left to delete. Your holding is then recalculated.";

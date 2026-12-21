@@ -1,7 +1,7 @@
 /* Belego – Texte (es) */
 "tab.depot" = "Cartera";
 "tab.capture" = "Añadir";
-"tab.payouts" = "Distribuciones";
+"tab.payouts" = "Dividendos";
 "tab.payouts.short" = "Dividendos";
 "tab.knowledge" = "Glosario";
 "tab.me" = "Yo";
@@ -28,7 +28,7 @@
 "q.goal.overview" = "Solo una visión general";
 "q.finish" = "Continuar";
 "plan.title" = "Cómo le ayuda Belego";
-"plan.step1" = "Fotografíe una liquidación o elija un PDF: usted revisa cada línea reconocida.";
+"plan.step1" = "Fotografíe una liquidación o elija un PDF: Belego lee las líneas importantes y usted las revisa.";
 "plan.goal.costs" = "Costes anuales y comisiones puntuales por separado.";
 "plan.goal.allowance" = "Su resumen fiscal del año, estimado a partir de sus datos registrados.";
 "plan.goal.payouts" = "Sus distribuciones registradas, mes a mes.";
@@ -36,12 +36,7 @@
 "plan.tax.de" = "Alemania: exención del ahorrador de 1.000 € (2.000 € en declaración conjunta).";
 "plan.tax.at" = "Austria: resumen del impuesto retenido sobre las rentas del capital (KESt).";
 "plan.tax.ch" = "Suiza: resumen del impuesto anticipado retenido.";
-"plan.private" = "Belego guarda los datos de su cartera en este iPhone.";
 "plan.start" = "Ir a la cartera";
-"depot.total" = "Valor total";
-"depot.asof" = "Cotizaciones a %@";
-"depot.sincebuy" = "Desde la compra";
-"depot.positions" = "Posiciones";
 "depot.empty.title" = "Aún sin posiciones";
 "depot.empty.text" = "Fotografíe una liquidación de compra o introduzca una posición a mano. O vea primero una cartera de ejemplo.";
 "depot.empty.capture" = "Añadir una liquidación";
@@ -87,11 +82,7 @@
 "cluster.country" = "%@ representa el %@ de la cartera (más del 60 %%).";
 "country.world" = "Mundial";
 "common.unknown" = "Sin indicar";
-"payouts.calendar" = "Mes a mes";
-"payouts.sum" = "Distribuciones brutas";
 "payouts.tax" = "Impuesto retenido";
-"payouts.net" = "Importe neto abonado";
-"payouts.list" = "Abonos";
 "payouts.none" = "Aún no hay distribuciones registradas este año.";
 "payouts.locked.title" = "Calendario con Plus";
 "payouts.locked.text" = "Plus muestra sus distribuciones mes a mes.";
@@ -157,7 +148,7 @@
 "position.bookings" = "Movimientos";
 "position.bookings.none" = "Aún no hay movimientos.";
 "position.delete" = "Eliminar posición";
-"position.delete.confirm" = "¿Eliminar esta posición? Los movimientos se conservan.";
+"position.delete.confirm" = "¿Eliminar esta posición y todos sus movimientos?";
 "capture.title" = "Añadir";
 "capture.intro" = "Elija una liquidación o un abono de su banco. Belego lee el documento en este iPhone. Usted revisa cada línea.";
 "capture.camera" = "Fotografiar documento";
@@ -167,9 +158,6 @@
 "capture.reading" = "Leyendo documento …";
 "capture.failed" = "No se pudo leer lo suficiente en este documento. Pruebe con una foto más nítida o introdúzcalo a mano.";
 "capture.free.left" = "Lecturas gratuitas disponibles: %@";
-"capture.tips" = "Consejos";
-"capture.tip1" = "Luz uniforme, sin sombras sobre las cifras.";
-"capture.tip2" = "Varias páginas: fotografíelas en orden, en una sola vez.";
 "capture.tip3" = "El reconocimiento de texto se hace en este iPhone. No se guardan nombre, dirección ni IBAN.";
 "capture.check" = "Reconocido: revíselo";
 "capture.check.footer" = "Toque una línea para corregirla. No se guarda nada hasta pulsar Guardar.";
@@ -240,9 +228,6 @@
 "payouts.permonth" = "Media por mes";
 "payouts.yoc" = "Rendimiento sobre el coste de compra";
 "payouts.figures.note" = "Cálculo basado en los abonos registrados. No es una recomendación.";
-"payouts.month.none" = "No hay abonos registrados para este mes.";
-"payouts.month.expected" = "El año pasado se registró un abono en este mes. Este año aún no se ha registrado ninguno para este mes.";
-"payouts.expected.note" = "Línea discontinua: posible distribución según el año anterior. El pago no está garantizado. Toque un mes para ver los detalles.";
 "booking.corporate" = "Operación corporativa";
 "field.pieces.after" = "Cantidad tras la operación";
 "field.price.optional" = "Precio después (si se conoce)";
@@ -272,11 +257,6 @@
 "check.math.off" = "Títulos × precio = %@, la liquidación indica %@. Revíselo.";
 
 /* Start: Kopf in einem Satz, Summenzeile */
-"depot.sentence.pre" = "Su cartera vale ";
-"depot.sentence.post" = ".";
-"depot.sentence.paid" = "Usted pagó %@.";
-"depot.sentence.free" = "Exento de impuestos en %@: quedan %@.";
-"depot.sum" = "Total";
 
 /* Ich: Was die App von Ihnen weiß */
 "profile.data.title" = "Lo que la app sabe de usted";
@@ -346,7 +326,29 @@
 "payouts.net.title" = "Neto recibido";
 "payouts.summary" = "%@ bruto · De %@ abonos registrados · A fecha %@";
 "payouts.summary.one" = "%@ bruto · De 1 abono registrado · A fecha %@";
-"payouts.months.header" = "Mes · Abono · Importe neto";
 "payouts.row.tax" = "%@ · Impuesto %@";
-"payouts.future" = "Aún no figura en un extracto";
-"payouts.footnote" = "Filas vacías: ningún abono registrado. Solo se muestran los justificantes registrados.";
+"payouts.footnote" = "Solo se muestran los justificantes registrados.";
+"analysis.costs.add" = "Introducir los gastos corrientes de «%@»";
+"analysis.costs.atleast" = "al menos %@";
+"analysis.costs.missing" = "Faltan los gastos corrientes (TER) en %@ de %@ fondos y ETF.";
+"analysis.costs.unknown" = "Aún no se puede calcular";
+"capture.duplicate.save" = "Guardar de todos modos";
+"capture.duplicate.skip" = "No guardar";
+"capture.duplicate.text" = "Ya hay guardado un movimiento con el mismo valor, día, importe y cantidad.";
+"capture.duplicate.title" = "¿Ya registrado?";
+"capture.foreign.converted" = "Documento en %1$@. Convertido: 1 %1$@ = %2$@ %3$@ según el documento.";
+"capture.foreign.missing" = "Documento en %1$@ sin tipo de cambio. Introduzca los importes en %2$@.";
+"capture.statement" = "Es un extracto de cartera con varios valores. Belego lee liquidaciones y abonos individuales; añádalos o introduzca sus posiciones a mano.";
+"capture.ter.later" = "Más tarde";
+"capture.ter.text" = "En porcentaje anual, p. ej. 0,20. Figura en el documento de datos fundamentales del fondo, no en la liquidación.";
+"capture.ter.title" = "¿Gastos corrientes del fondo (TER)?";
+"common.cancel" = "Cancelar";
+"confirm.pick" = "No encontrado en el documento. Elija y confirme.";
+"demo.note" = "Cartera de ejemplo, no son sus datos.";
+"demo.remove" = "Quitar";
+"depot.value.demo" = "Valores de ejemplo · a fecha %@";
+"field.withholding" = "Retención en origen (extranjero)";
+"payouts.possible.note" = "Discontinuo: posible pago según el año anterior. Un supuesto, no una promesa.";
+"plan.start.first" = "Añadir la primera liquidación";
+"position.booking.edit" = "Corregir movimiento";
+"position.bookings.footer" = "Toque para corregir, deslice a la izquierda para eliminar. La posición se recalcula después.";

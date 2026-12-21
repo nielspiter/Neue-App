@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import LocalAuthentication
 
 /// App-Sperre mit Face ID, Touch ID oder Gerätecode (Einstellung unter „Ich“). Nichts verlässt das iPhone.
@@ -17,45 +18,95 @@ enum AppSperre {
     }
 }
 
-/// Deckt die App ab, solange sie gesperrt ist; sperrt beim Wechsel in den Hintergrund.
-struct SperrSchicht: ViewModifier {
-    @AppStorage(AppSperre.key) private var aktiv = false
-    @Environment(\.scenePhase) private var phase
-    @State private var gesperrt = true
-    @State private var pruefe = false
+/// Stand der Sperre, für die ganze App gemeinsam.
+@MainActor
+@Observable
+final class SperrStand {
+    static let shared = SperrStand()
 
-    func body(content: Content) -> some View {
-        ZStack {
-            content
-            if aktiv && gesperrt {
-                VStack(spacing: 20) {
-                    Image(systemName: "lock")
-                        .font(.system(size: 40, weight: .regular))
-                        .foregroundStyle(stil.tinte)
-                    Text(T("lock.title"))
-                        .font(stil.text)
-                        .foregroundStyle(stil.tinte)
-                    Button(T("lock.unlock")) { Task { await entsperren() } }
-                        .buttonStyle(.borderedProminent)
-                        .tint(stil.tinte)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(stil.grund.ignoresSafeArea())
-            }
-        }
-        .task { if aktiv { await entsperren() } }
-        .onChange(of: phase) { _, neu in
-            if neu == .background { gesperrt = true }
-            if neu == .active, aktiv, gesperrt { Task { await entsperren() } }
-        }
+    private(set) var gesperrt = false
+    private var pruefe = false
+    private var fenster: UIWindow?
+
+    /// Sichtbar gesperrt (Fenster liegt über allem, auch über offenem „Erfassen“, Kamera und Bezahlseite).
+    var istAbgedeckt: Bool { fenster?.isHidden == false }
+
+    /// Beim Start: gesperrt beginnen, wenn die Einstellung an ist.
+    func beginne(aktiv: Bool) {
+        guard aktiv else { return }
+        sperre()
+        Task { await entsperren() }
     }
 
-    @MainActor
-    private func entsperren() async {
+    func wechsel(_ phase: ScenePhase, aktiv: Bool) {
+        guard aktiv else {
+            gesperrt = false
+            decke(auf: true)
+            return
+        }
+        if phase == .background { sperre() }
+        if phase == .active, gesperrt { Task { await entsperren() } }
+    }
+
+    func entsperren() async {
         guard !pruefe else { return }
         pruefe = true
         defer { pruefe = false }
-        if await AppSperre.entsperren() { gesperrt = false }
+        if await AppSperre.entsperren() {
+            gesperrt = false
+            decke(auf: true)
+        }
+    }
+
+    private func sperre() {
+        gesperrt = true
+        decke(auf: false)
+    }
+
+    /// Eigenes Fenster über der App: Eine Ansicht innerhalb der App läge unter jedem Vollbild.
+    private func decke(auf: Bool) {
+        if auf {
+            fenster?.isHidden = true
+            fenster = nil
+            return
+        }
+        guard fenster == nil, let szene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
+        let neu = UIWindow(windowScene: szene)
+        neu.windowLevel = .alert + 1
+        neu.rootViewController = UIHostingController(rootView: SperrAnsicht())
+        neu.isHidden = false
+        fenster = neu
+    }
+}
+
+/// Was man sieht, solange die App gesperrt ist.
+struct SperrAnsicht: View {
+    var body: some View {
+        VStack(spacing: 20) {
+            Image(systemName: "lock")
+                .font(.system(size: 40, weight: .regular))
+                .foregroundStyle(stil.tinte)
+            Text(T("lock.title"))
+                .font(stil.text)
+                .foregroundStyle(stil.tinte)
+            Button(T("lock.unlock")) { Task { await SperrStand.shared.entsperren() } }
+                .buttonStyle(HauptTaste())
+                .frame(maxWidth: 260)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(stil.grund.ignoresSafeArea())
+    }
+}
+
+/// Sperrt beim Wechsel in den Hintergrund und beim Start.
+struct SperrSchicht: ViewModifier {
+    @AppStorage(AppSperre.key) private var aktiv = false
+    @Environment(\.scenePhase) private var phase
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { SperrStand.shared.beginne(aktiv: aktiv) }
+            .onChange(of: phase) { _, neu in SperrStand.shared.wechsel(neu, aktiv: aktiv) }
     }
 }
 

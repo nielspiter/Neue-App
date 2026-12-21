@@ -27,6 +27,8 @@ struct ProfilView: View {
 
     var body: some View {
         NavigationStack {
+            VStack(spacing: 0) {
+            SeitenKopf(T("tab.me"))
             List {
                 Section {
                     datenBestand
@@ -46,6 +48,11 @@ struct ProfilView: View {
                     if landRaw == Steuerland.de.rawValue {
                         Toggle(isOn: $gemeinsam) {
                             Label(T("profile.joint"), systemImage: "person.2")
+                        }
+                        .onChange(of: gemeinsam) { _, an in
+                            // Wer den Betrag nie geändert hat, bekommt den passenden Höchstbetrag.
+                            freistellung = DepotEinstellung.freistellung(nachUmschalten: an, bisher: freistellung)
+                            freistellungText = freistellung.betragsEingabe
                         }
                         betragsZeile(T("profile.exemption"), symbol: "doc.text", text: $freistellungText) { wert in
                             freistellung = wert
@@ -147,7 +154,10 @@ struct ProfilView: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .contentMargins(.horizontal, stil.rand, for: .scrollContent)
+            }
             .grundFlaeche()
+            .toolbar(.hidden, for: .navigationBar)
             .manageSubscriptionsSheet(isPresented: $showManage)
             .confirmationDialog(T("profile.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("profile.delete"), role: .destructive, action: allesLoeschen)
@@ -155,11 +165,10 @@ struct ProfilView: View {
             .alert(restoreMessage ?? "", isPresented: Binding(get: { restoreMessage != nil }, set: { if !$0 { restoreMessage = nil } })) {
                 Button(T("common.done")) { restoreMessage = nil }
             }
-            .navigationTitle(T("tab.me"))
         }
         .onAppear {
-            freistellungText = freistellung.eingabe
-            depotgebuehrText = depotgebuehr.eingabe
+            freistellungText = freistellung.betragsEingabe
+            depotgebuehrText = depotgebuehr.betragsEingabe
             exportErstellen()
         }
         .onChange(of: buchungen.count) { _, _ in exportErstellen() }
@@ -178,10 +187,12 @@ struct ProfilView: View {
                 .onChange(of: text.wrappedValue) { _, neu in
                     if let wert = DokumentLeser.zahl(neu), wert >= 0 { speichern(wert) }
                 }
+            Text(Steuerland.aktuell.waehrung == "CHF" ? "CHF" : "€").font(stil.zahl).foregroundStyle(stil.gedaempft)
         }
     }
 
     private func exportErstellen() {
+        let positionen = positionen.filter { !$0.beispiel }, buchungen = buchungen.filter { !$0.beispiel }
         guard !positionen.isEmpty || !buchungen.isEmpty else {
             exportURL = nil
             return

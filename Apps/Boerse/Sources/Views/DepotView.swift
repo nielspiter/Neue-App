@@ -24,8 +24,11 @@ struct DepotView: View {
 
     var body: some View {
         NavigationStack {
+            VStack(spacing: 0) {
+            SeitenKopf(T("tab.depot")) { auge }
             ScrollView {
                 VStack(alignment: .leading, spacing: stil.abstandAbschnitt) {
+                    if positionen.contains(where: \.beispiel) { beispielHinweis }
                     if positionen.isEmpty {
                         leer
                     } else {
@@ -70,21 +73,39 @@ struct DepotView: View {
                 }
                 .padding(stil.rand)
             }
-            .grundFlaeche()
-            .navigationTitle(T("tab.depot"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        betraegeAus.toggle()
-                    } label: {
-                        Image(systemName: betraegeAus ? "eye.slash" : "eye")
-                    }
-                    .accessibilityLabel(T(betraegeAus ? "amounts.show" : "amounts.hide"))
-                }
             }
+            .grundFlaeche()
+            .toolbar(.hidden, for: .navigationBar)
             .tint(stil.tinte)
         }
+    }
+
+    private var auge: some View {
+        Button {
+            betraegeAus.toggle()
+        } label: {
+            Image(systemName: betraegeAus ? "eye.slash" : "eye")
+                .font(.system(size: 18))
+                .foregroundStyle(stil.tinte)
+                .frame(width: 44, height: 44)
+        }
+        .accessibilityLabel(T(betraegeAus ? "amounts.show" : "amounts.hide"))
+    }
+
+    private var beispielHinweis: some View {
+        HStack(spacing: 12) {
+            Text(T("demo.note"))
+                .font(stil.notiz)
+                .foregroundStyle(stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            Button(T("demo.remove")) { DemoDaten.entferne(aus: context) }
+                .font(stil.textStark)
+                .foregroundStyle(stil.akzent)
+                .frame(minHeight: 44)
+                .accessibilityIdentifier("removeDemo")
+        }
+        .depotKarte(innen: 12)
     }
 
     /// Datum der letzten erfassten Gutschrift oder des letzten Verkaufs im laufenden Jahr (sonst heute).
@@ -109,7 +130,7 @@ struct DepotView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             if let stand = Rechner.stand(daten) {
-                Text(T("depot.value.source", stand.local(date: .long, time: .omitted)))
+                Text(T(positionen.contains(where: \.beispiel) ? "depot.value.demo" : "depot.value.source", stand.local(date: .long, time: .omitted)))
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
             }
@@ -140,16 +161,23 @@ struct DepotView: View {
                 }
             }
             .padding(.bottom, 4)
-            ForEach(sortiert) { position in
+            DepotBand(teile: sortiert.enumerated().map { rang, position in
+                DepotBand.Teil(id: position.isin, name: position.name, wert: position.wert, farbe: Self.bandFarbe(rang))
+            })
+            .padding(.vertical, 10)
+            ForEach(Array(sortiert.enumerated()), id: \.element.persistentModelID) { rang, position in
                 NavigationLink {
                     PositionView(position: position)
                 } label: {
-                    PositionsZeile(position: position, prozent: gesamt > 0 ? position.wert * 100 / gesamt : 0)
+                    PositionsZeile(position: position, prozent: gesamt > 0 ? position.wert * 100 / gesamt : 0, farbe: Self.bandFarbe(rang))
                 }
                 .buttonStyle(.plain)
             }
         }
     }
+
+    /// Ab der sechsten Position bleibt es bei der hellsten Stufe.
+    static func bandFarbe(_ rang: Int) -> Color { stil.band[min(rang, stil.band.count - 1)] }
 
     private var leer: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -174,28 +202,90 @@ struct PositionsZeile: View {
     /// Anteil am Depotwert (0–100).
     let prozent: Double
 
+    /// Farbe des Abschnitts im Band.
+    let farbe: Color
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Circle().fill(farbe).frame(width: 10, height: 10)
+            VStack(alignment: .leading, spacing: 3) {
                 Text(position.name)
                     .font(stil.text)
                     .foregroundStyle(stil.tinte)
                     .lineLimit(2)
-                Spacer(minLength: 8)
-                Text(position.wert.geld)
-                    .font(stil.textStark)
+                Text(T("position.pieces", position.stueck.eingabe) + " · " + prozent.prozent)
+                    .font(stil.notiz)
                     .monospacedDigit()
-                    .foregroundStyle(stil.tinte)
+                    .foregroundStyle(stil.gedaempft)
             }
-            Skala(anteil: prozent / 100, hoehe: 3)
-            Text(T("position.pieces", position.stueck.eingabe) + " · " + prozent.prozent)
-                .font(stil.notiz)
+            Spacer(minLength: 8)
+            Text(position.wert.geld)
+                .font(stil.textStark)
                 .monospacedDigit()
-                .foregroundStyle(stil.gedaempft)
+                .foregroundStyle(stil.tinte)
         }
         .padding(.vertical, 10)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Markenzeichen: das ganze Depot als EIN Band, jeder Abschnitt so breit wie sein wahrer Anteil (Design-Abnahme D1).
+/// Tippen hebt einen Abschnitt an und zeigt Name und Betrag.
+struct DepotBand: View {
+    struct Teil: Identifiable {
+        let id: String
+        let name: String
+        let wert: Double
+        let farbe: Color
+    }
+
+    let teile: [Teil]
+    @State private var gewaehlt: String?
+
+    private static let fuge: CGFloat = 2
+
+    /// Breiten der Abschnitte: Die Fugen gehen anteilig ab, die Verhältnisse bleiben wahr.
+    static func breiten(_ werte: [Double], gesamt: CGFloat) -> [CGFloat] {
+        let summe = werte.reduce(0) { $0 + max(0, $1) }
+        guard summe > 0 else { return werte.map { _ in 0 } }
+        let platz = max(0, gesamt - fuge * CGFloat(max(0, werte.count - 1)))
+        return werte.map { platz * CGFloat(max(0, $0) / summe) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            GeometryReader { geo in
+                let breiten = Self.breiten(teile.map(\.wert), gesamt: geo.size.width)
+                HStack(alignment: .bottom, spacing: Self.fuge) {
+                    ForEach(Array(teile.enumerated()), id: \.element.id) { index, teil in
+                        Rectangle().fill(teil.farbe)
+                            .frame(width: breiten[index], height: 56)
+                            .offset(y: gewaehlt == teil.id ? -6 : 0)
+                            .contentShape(Rectangle())
+                            .onTapGesture { withAnimation(.snappy) { gewaehlt = gewaehlt == teil.id ? nil : teil.id } }
+                            .accessibilityElement()
+                            .accessibilityLabel(teil.name)
+                            .accessibilityValue(teil.wert.geld)
+                            .accessibilityAddTraits(.isButton)
+                    }
+                }
+                .frame(height: 62, alignment: .bottom)
+                // Oben 6 pt Luft für den angehobenen Abschnitt; die Rundung sitzt an den Enden des Bands.
+                .mask(alignment: .bottom) {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous).frame(height: gewaehlt == nil ? 56 : 62)
+                }
+            }
+            .frame(height: 62)
+            if let teil = teile.first(where: { $0.id == gewaehlt }) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(teil.name).font(stil.textStark).foregroundStyle(stil.tinte).lineLimit(1)
+                    Spacer(minLength: 8)
+                    Text(teil.wert.geld).font(stil.textStark).monospacedDigit().foregroundStyle(stil.tinte)
+                }
+                .accessibilityHidden(true)
+            }
+        }
     }
 }
 

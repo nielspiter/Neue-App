@@ -37,6 +37,13 @@ targets:
         NSCameraUsageDescription: Belego fotografiert Ihre Wertpapier-Abrechnung, um Wertpapier, Stückzahl, Kurs, Gebühren und Steuern auf dem iPhone auszulesen.
         NSFaceIDUsageDescription: Belego nutzt Face ID nur, um die App für Sie zu entsperren. Nichts verlässt das iPhone.
         UILaunchScreen: {}
+        # „Teilen → Belego“ für PDF und Bilder aus Dateien, Mail und Banking-Apps.
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Beleg
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [com.adobe.pdf, public.image]
+        LSSupportsOpeningDocumentsInPlace: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)

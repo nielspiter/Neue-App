@@ -22,7 +22,7 @@ struct PositionView: View {
                 wasHabeIch
                 wasHabeIchBezahlt
                 NavigationLink {
-                    PositionAngabenView(position: position)
+                    PositionAngabenView(position: position, onLeer: { dismiss() })
                 } label: {
                     HStack {
                         Text(T("position.more"))
@@ -43,9 +43,13 @@ struct PositionView: View {
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(T("position.delete.confirm"), isPresented: $loeschenFragen, titleVisibility: .visible) {
             Button(T("position.delete"), role: .destructive) {
-                context.delete(position)
-                try? context.save()
+                let weg = position
                 dismiss()
+                // Erst nach dem Zurückgehen löschen, damit die Ansicht nichts Gelöschtes mehr liest.
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    Verbuchung.loesche(weg, in: context)
+                }
             }
         }
     }
@@ -277,8 +281,11 @@ struct BestandsSchrittZeile: View {
 /// Angaben zum Nachtragen (Kurs, Art, TER, Land, Branche, Anbieter) und alle Buchungen dieser Position (löschbar).
 struct PositionAngabenView: View {
     @Bindable var position: Position
+    /// Wird gerufen, wenn mit der letzten Buchung auch die Position verschwindet.
+    var onLeer: () -> Void = {}
     @Environment(\.modelContext) private var context
     @Query(sort: \Buchung.datum, order: .reverse) private var alleBuchungen: [Buchung]
+    @State private var korrektur: Buchung?
     @State private var kursText = ""
     @State private var terText = ""
 
@@ -344,24 +351,42 @@ struct PositionAngabenView: View {
                     Text(T("position.bookings.none")).foregroundStyle(stil.gedaempft)
                 }
                 ForEach(buchungen) { buchung in
-                    BuchungsZeile(buchung: buchung)
+                    Button { korrektur = buchung } label: { BuchungsZeile(buchung: buchung).contentShape(Rectangle()) }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(T("position.booking.edit"))
                 }
                 .onDelete { indizes in
                     let liste = buchungen
-                    for index in indizes where index < liste.count { context.delete(liste[index]) }
-                    try? context.save()
+                    entferne(indizes.filter { $0 < liste.count }.map { liste[$0] })
                 }
             } header: {
                 Text(T("position.bookings"))
+            } footer: {
+                if !buchungen.isEmpty { Text(T("position.bookings.footer")) }
             }
         }
         .scrollContentBackground(.hidden)
         .grundFlaeche()
         .navigationTitle(T("position.more"))
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $korrektur) { buchung in
+            BuchungKorrektur(buchung: buchung, isin: position.isin, papierArt: position.art, onLeer: onLeer)
+        }
         .onAppear {
             kursText = position.letzterKurs.eingabe
             terText = position.laufendeKostenProzent?.eingabe ?? ""
+        }
+    }
+
+    private func entferne(_ weg: [Buchung]) {
+        if Verbuchung.bleibtBestand(position.isin, ohne: weg, in: context) {
+            Verbuchung.loesche(weg, in: context)
+        } else {
+            onLeer()
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                Verbuchung.loesche(weg, in: context)
+            }
         }
     }
 
@@ -369,6 +394,7 @@ struct PositionAngabenView: View {
         if let kurs = DokumentLeser.zahl(kursText), kurs > 0, kurs != position.letzterKurs {
             position.letzterKurs = kurs
             position.kursStand = .now
+            position.kursVonHand = true
         }
     }
 
@@ -377,6 +403,46 @@ struct PositionAngabenView: View {
         let ter = DokumentLeser.zahl(terText)
         position.laufendeKostenProzent = (ter ?? 0) > 0 ? ter : nil
         try? context.save()
+    }
+}
+
+/// Gespeicherte Buchung korrigieren; der Bestand wird danach neu gerechnet.
+struct BuchungKorrektur: View {
+    let buchung: Buchung
+    let isin: String
+    let papierArt: PapierArt
+    let onLeer: () -> Void
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var entwurf: Entwurf
+
+    init(buchung: Buchung, isin: String, papierArt: PapierArt, onLeer: @escaping () -> Void) {
+        self.buchung = buchung
+        self.isin = isin
+        self.onLeer = onLeer
+        self.papierArt = papierArt
+        _entwurf = State(initialValue: Entwurf(buchung: buchung, papierArt: papierArt))
+    }
+
+    var body: some View {
+        NavigationStack {
+            EntwurfFormular(entwurf: $entwurf, korrektur: true, onSpeichern: { fertig, _ in
+                let bleibt = Verbuchung.bleibtBestand(isin, ohne: [buchung], dafuer: fertig.buchung, in: context)
+                dismiss()
+                if bleibt {
+                    Verbuchung.aendere(buchung, auf: fertig.buchung, name: fertig.name, papierArt: fertig.papierArt, in: context)
+                } else {
+                    onLeer()
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 900_000_000)
+                        Verbuchung.aendere(buchung, auf: fertig.buchung, name: fertig.name, papierArt: fertig.papierArt, in: context)
+                    }
+                }
+            }, onVerwerfen: { dismiss() })
+            .grundFlaeche()
+            .navigationTitle(T("position.booking.edit"))
+            .navigationBarTitleDisplayMode(.inline)
+        }
     }
 }
 
@@ -401,8 +467,8 @@ struct BuchungsZeile: View {
                 Text(buchung.art == .kapitalmassnahme && buchung.betrag == 0 ? "–" : buchung.betrag.geld)
                     .font(stil.zahl)
                     .foregroundStyle(stil.tinte)
-                if buchung.gebuehren > 0 || buchung.steuern > 0 {
-                    Text(T("booking.fees.taxes", buchung.gebuehren.geld, buchung.steuern.geld))
+                if buchung.gebuehren > 0 || buchung.steuern + buchung.quellensteuer > 0 {
+                    Text(T("booking.fees.taxes", buchung.gebuehren.geld, (buchung.steuern + buchung.quellensteuer).geld))
                         .font(stil.notiz)
                         .foregroundStyle(stil.gedaempft)
                 }

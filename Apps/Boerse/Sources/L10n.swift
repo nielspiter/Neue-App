@@ -87,6 +87,9 @@ extension Double {
         return formatted(.currency(code: Steuerland.aktuell.waehrung).locale(AppSprache.locale))
     }
 
+    /// Wie `geld`, auch bei ausgeblendeten Beträgen (nur für Musterbilder ohne eigene Daten).
+    var geldImmer: String { formatted(.currency(code: Steuerland.aktuell.waehrung).locale(AppSprache.locale)) }
+
     /// Geldbetrag ohne Nachkommastellen, z. B. "26.275 €".
     var geldGanz: String {
         if BetraegeAusblenden.aktiv { return BetraegeAusblenden.platzhalter }
@@ -96,6 +99,16 @@ extension Double {
     /// Prozentwert (0–100) mit einer Nachkommastelle, z. B. "20,2 %".
     var prozent: String {
         (self / 100).formatted(.percent.precision(.fractionLength(1)).locale(AppSprache.locale))
+    }
+
+    /// Volle Genauigkeit zum Bearbeiten (Bruchstücke wie 0,587312).
+    var genau: String {
+        formatted(.number.precision(.fractionLength(0...8)).grouping(.never).locale(AppSprache.locale))
+    }
+
+    /// Betrag im Eingabefeld mit Tausenderpunkt, ohne Währung, z. B. „1.000“.
+    var betragsEingabe: String {
+        formatted(.number.precision(.fractionLength(0...2)).locale(AppSprache.locale))
     }
 
     /// Zahl zum Bearbeiten in einem Eingabefeld (ohne Tausenderpunkt), z. B. "118,42".

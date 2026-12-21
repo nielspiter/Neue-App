@@ -95,3 +95,10 @@ Grün/Rot, Stand-Datum vorne. Ausschüttungen als waagrechte Kontoauszug-Zeilen,
 - Folge: Der bisherige Stil „Sparbuch“ (Leinengrau, Petrol, Stempelviolett, Papier-Grund) und alle Varianten liegen in entwuerfe/alt/. Neu: Claude 4 Grundstile +
   je Bildschirm 5 Varianten, Astra 3 Grundstile + je Bildschirm 2 Varianten (frage-design-boerse-entwurf-2), blinde Abstimmung bis 3 Runden mit Sperrkriterium
   „leicht & modern“ und „kein KI-/Claude-Look“, dann Platz 1 in Stil.swift und Views. Ideen Beleg/Buchungszeile/Zählwerk bleiben, aber leicht umgesetzt.
+
+## Nachtrag 22.12.2026 (Funktions- und Design-Prüfung)
+- Der Bestand wird immer aus allen Buchungen neu gerechnet (zeitlich sortiert); Buchungen sind änderbar, Löschen wirkt, doppelte Belege werden gemeldet.
+- Fehlende TER, fehlendes Datum/Art und fremde Währung ohne Kurs werden gesagt statt überspielt. Quellensteuer steht getrennt.
+- Depotauszüge (mehrere Wertpapiere) werden abgelehnt, nicht als Kauf gebucht. Teilen: PDF und Bilder über „Teilen → Belego“.
+- Beispieldepot ist gekennzeichnet und verschwindet mit dem ersten eigenen Beleg. App-Sperre liegt als eigenes Fenster über allem.
+- Offen: Prüfung an 20 echten, geschwärzten Belegen (Inhaber).

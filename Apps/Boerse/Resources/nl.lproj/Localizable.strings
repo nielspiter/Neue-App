@@ -28,7 +28,7 @@
 "q.goal.overview" = "Gewoon een overzicht";
 "q.finish" = "Verder";
 "plan.title" = "Zo helpt Belego";
-"plan.step1" = "Fotografeer een nota of kies een pdf – u controleert elke herkende regel.";
+"plan.step1" = "Fotografeer een afrekening of kies een PDF: Belego leest de belangrijke regels, u controleert ze.";
 "plan.goal.costs" = "Jaarlijkse en eenmalige kosten apart weergegeven.";
 "plan.goal.allowance" = "Uw belastingoverzicht voor dit jaar, geschat op basis van uw vastgelegde gegevens.";
 "plan.goal.payouts" = "Uw vastgelegde uitkeringen per maand.";
@@ -36,12 +36,7 @@
 "plan.tax.de" = "Duitsland: vrijstelling voor inkomsten uit vermogen: € 1.000 (€ 2.000 bij gezamenlijke aangifte).";
 "plan.tax.at" = "Oostenrijk: overzicht van de ingehouden belasting op vermogensinkomsten (KESt).";
 "plan.tax.ch" = "Zwitserland: overzicht van de ingehouden Zwitserse bronbelasting.";
-"plan.private" = "Belego bewaart uw portefeuillegegevens op deze iPhone.";
 "plan.start" = "Naar de portefeuille";
-"depot.total" = "Totale waarde";
-"depot.asof" = "Koersen per %@";
-"depot.sincebuy" = "Sinds aankoop";
-"depot.positions" = "Posities";
 "depot.empty.title" = "Nog leeg";
 "depot.empty.text" = "Fotografeer een aankoopnota of voer een positie met de hand in. U kunt ook met een voorbeeldportefeuille beginnen.";
 "depot.empty.capture" = "Nota invoeren";
@@ -87,11 +82,7 @@
 "cluster.country" = "%@ vormt %@ van uw portefeuille (meer dan 60 %%).";
 "country.world" = "Wereldwijd";
 "common.unknown" = "Niet opgegeven";
-"payouts.calendar" = "Maand voor maand";
-"payouts.sum" = "Uitkeringen bruto";
 "payouts.tax" = "Belasting ingehouden";
-"payouts.net" = "Netto bijgeschreven";
-"payouts.list" = "Bijschrijvingen";
 "payouts.none" = "Dit jaar nog geen uitkering ingevoerd.";
 "payouts.locked.title" = "Kalender met Plus";
 "payouts.locked.text" = "Plus toont uw uitkeringen per maand.";
@@ -157,7 +148,7 @@
 "position.bookings" = "Transacties";
 "position.bookings.none" = "Nog geen transacties.";
 "position.delete" = "Positie verwijderen";
-"position.delete.confirm" = "Deze positie verwijderen? Transacties blijven bestaan.";
+"position.delete.confirm" = "Deze positie met alle transacties verwijderen?";
 "capture.title" = "Invoeren";
 "capture.intro" = "Kies een transactienota of een bewijs van bijschrijving van uw bank. Belego leest het document op deze iPhone. U controleert elke regel.";
 "capture.camera" = "Document fotograferen";
@@ -167,9 +158,6 @@
 "capture.reading" = "Document wordt gelezen …";
 "capture.failed" = "Op dit document was te weinig leesbaar. Probeer een scherpere foto of voer het met de hand in.";
 "capture.free.left" = "Gratis scans over: %@";
-"capture.tips" = "Tips";
-"capture.tip1" = "Gelijkmatig licht, geen schaduw op de cijfers.";
-"capture.tip2" = "Meerdere pagina’s: fotografeer ze op volgorde in één keer.";
 "capture.tip3" = "De tekstherkenning werkt op deze iPhone. Naam, adres en IBAN worden niet opgeslagen.";
 "capture.check" = "Herkend – controleer a.u.b.";
 "capture.check.footer" = "Tik op een regel om die te verbeteren. De gegevens worden pas opgeslagen als u op ‘Bewaren’ tikt.";
@@ -240,9 +228,6 @@
 "payouts.permonth" = "Gemiddeld per maand";
 "payouts.yoc" = "Uitkeringsrendement op aankoopwaarde";
 "payouts.figures.note" = "Gebaseerd op de vastgelegde bijschrijvingen. Geen aanbeveling.";
-"payouts.month.none" = "Geen bijschrijving vastgelegd voor deze maand.";
-"payouts.month.expected" = "Vorig jaar was er in deze maand een bijschrijving vastgelegd. Dit jaar nog niet.";
-"payouts.expected.note" = "Stippellijn: mogelijke uitkering op basis van vorig jaar. Geen garantie op betaling. Tik op een maand voor details.";
 "booking.corporate" = "Corporate action";
 "field.pieces.after" = "Aantal na de wijziging";
 "field.price.optional" = "Koers daarna (indien bekend)";
@@ -272,11 +257,6 @@
 "check.math.off" = "Aantal × koers = %@, de afrekening noemt %@. Controleer dit.";
 
 /* Start: Kopf in einem Satz, Summenzeile */
-"depot.sentence.pre" = "Uw portefeuille is ";
-"depot.sentence.post" = " waard.";
-"depot.sentence.paid" = "U betaalde %@.";
-"depot.sentence.free" = "Belastingvrij in %@: nog %@.";
-"depot.sum" = "Totaal";
 
 /* Ich: Was die App von Ihnen weiß */
 "profile.data.title" = "Wat de app van u weet";
@@ -346,7 +326,29 @@
 "payouts.net.title" = "Netto ontvangen";
 "payouts.summary" = "%@ bruto · Uit %@ ingevoerde bijschrijvingen · Stand %@";
 "payouts.summary.one" = "%@ bruto · Uit 1 ingevoerde bijschrijving · Stand %@";
-"payouts.months.header" = "Maand · Bijschrijving · Nettobedrag";
 "payouts.row.tax" = "%@ · Belasting %@";
-"payouts.future" = "Nog niet op een overzicht";
-"payouts.footnote" = "Lege regels: geen bijschrijving ingevoerd. Alleen ingevoerde stukken worden getoond.";
+"payouts.footnote" = "Alleen ingevoerde stukken worden getoond.";
+"analysis.costs.add" = "Lopende kosten voor “%@” invoeren";
+"analysis.costs.atleast" = "minstens %@";
+"analysis.costs.missing" = "Lopende kosten (TER) ontbreken bij %@ van %@ fondsen en ETF's.";
+"analysis.costs.unknown" = "Nog niet te berekenen";
+"capture.duplicate.save" = "Toch opslaan";
+"capture.duplicate.skip" = "Niet opslaan";
+"capture.duplicate.text" = "Er is al een transactie opgeslagen met hetzelfde effect, dezelfde dag, hetzelfde bedrag en aantal.";
+"capture.duplicate.title" = "Al ingevoerd?";
+"capture.foreign.converted" = "Document in %1$@. Omgerekend: 1 %1$@ = %2$@ %3$@ volgens het document.";
+"capture.foreign.missing" = "Document in %1$@ zonder wisselkoers. Vul de bedragen in %2$@ in.";
+"capture.statement" = "Dit is een portefeuilleoverzicht met meerdere effecten. Belego leest losse afrekeningen en bijschrijvingen; voeg die toe of voer uw posities met de hand in.";
+"capture.ter.later" = "Later";
+"capture.ter.text" = "In procent per jaar, bijv. 0,20. De waarde staat in het essentiële-informatiedocument van het fonds, niet op de afrekening.";
+"capture.ter.title" = "Lopende kosten van het fonds (TER)?";
+"common.cancel" = "Annuleren";
+"confirm.pick" = "Niet gevonden op het document. Kies en bevestig.";
+"demo.note" = "Voorbeeldportefeuille, niet uw eigen gegevens.";
+"demo.remove" = "Verwijderen";
+"depot.value.demo" = "Voorbeeldwaarden · stand %@";
+"field.withholding" = "Bronbelasting (buitenland)";
+"payouts.possible.note" = "Gestreept: mogelijke betaling op basis van vorig jaar. Een aanname, geen toezegging.";
+"plan.start.first" = "Eerste afrekening toevoegen";
+"position.booking.edit" = "Transactie corrigeren";
+"position.bookings.footer" = "Tik om te corrigeren, veeg naar links om te verwijderen. De positie wordt daarna herberekend.";

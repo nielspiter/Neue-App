@@ -1,7 +1,7 @@
 /* Belego – Texte (de) */
 "tab.depot" = "Depot";
 "tab.capture" = "Erfassen";
-"tab.payouts" = "Ausschüttungen";
+"tab.payouts" = "Erträge";
 "tab.payouts.short" = "Erträge";
 "tab.knowledge" = "Wissen";
 "tab.me" = "Ich";
@@ -28,7 +28,7 @@
 "q.goal.overview" = "Einfach einen Überblick";
 "q.finish" = "Weiter";
 "plan.title" = "So hilft Belego";
-"plan.step1" = "Abrechnung fotografieren oder PDF wählen – Sie prüfen jede erkannte Zeile.";
+"plan.step1" = "Abrechnung fotografieren oder PDF wählen: Belego liest die wichtigen Zeilen, Sie prüfen sie.";
 "plan.goal.costs" = "Jährliche Kosten und einmalige Gebühren getrennt im Überblick.";
 "plan.goal.allowance" = "Ihre Steuerübersicht für dieses Jahr, geschätzt aus Ihren erfassten Daten.";
 "plan.goal.payouts" = "Ihre erfassten Ausschüttungen nach Monaten.";
@@ -36,12 +36,7 @@
 "plan.tax.de" = "Deutschland: Sparer-Pauschbetrag 1.000 €; bei Zusammenveranlagung 2.000 €.";
 "plan.tax.at" = "Österreich: Übersicht der einbehaltenen Kapitalertragsteuer (KESt).";
 "plan.tax.ch" = "Schweiz: Übersicht der einbehaltenen Verrechnungssteuer.";
-"plan.private" = "Belego speichert Ihre Depotdaten auf diesem iPhone.";
 "plan.start" = "Zum Depot";
-"depot.total" = "Gesamtwert";
-"depot.asof" = "Stand der Kurse: %@";
-"depot.sincebuy" = "Seit Kauf";
-"depot.positions" = "Positionen";
 "depot.empty.title" = "Noch leer";
 "depot.empty.text" = "Fotografieren Sie eine Kaufabrechnung oder erfassen Sie eine Position von Hand. Sie können auch mit einem Beispieldepot beginnen.";
 "depot.empty.capture" = "Abrechnung erfassen";
@@ -87,11 +82,7 @@
 "cluster.country" = "%@ macht %@ des Depots aus (mehr als 60 %%).";
 "country.world" = "Weltweit";
 "common.unknown" = "Nicht angegeben";
-"payouts.calendar" = "Monat für Monat";
-"payouts.sum" = "Ausschüttungen brutto";
 "payouts.tax" = "Steuer einbehalten";
-"payouts.net" = "Gutgeschrieben netto";
-"payouts.list" = "Gutschriften";
 "payouts.none" = "In diesem Jahr noch keine Ausschüttung erfasst.";
 "payouts.locked.title" = "Kalender mit Plus";
 "payouts.locked.text" = "Plus zeigt Ihre Ausschüttungen für jeden Monat des Jahres.";
@@ -157,7 +148,7 @@
 "position.bookings" = "Buchungen";
 "position.bookings.none" = "Noch keine Buchungen.";
 "position.delete" = "Position löschen";
-"position.delete.confirm" = "Diese Position löschen? Buchungen bleiben erhalten.";
+"position.delete.confirm" = "Diese Position mit allen ihren Buchungen löschen?";
 "capture.title" = "Erfassen";
 "capture.intro" = "Wählen Sie eine Abrechnung oder Gutschrift Ihrer Bank. Belego liest sie auf diesem iPhone, Sie prüfen jede Zeile.";
 "capture.camera" = "Dokument fotografieren";
@@ -167,9 +158,6 @@
 "capture.reading" = "Dokument wird gelesen …";
 "capture.failed" = "Das Dokument war nicht gut lesbar. Versuchen Sie ein schärferes Foto oder geben Sie die Daten von Hand ein.";
 "capture.free.left" = "Kostenlose Auslesungen übrig: %@";
-"capture.tips" = "Tipps";
-"capture.tip1" = "Gleichmäßiges Licht, kein Schatten auf den Zahlen.";
-"capture.tip2" = "Bei mehreren Seiten: alle Seiten nacheinander in einem Durchgang fotografieren.";
 "capture.tip3" = "Die Texterkennung läuft auf diesem iPhone. Name, Adresse und IBAN werden nicht gespeichert.";
 "capture.check" = "Erkannt – bitte prüfen";
 "capture.check.footer" = "Tippen Sie auf eine Zeile, um sie zu korrigieren. Gespeichert wird erst mit „Speichern“.";
@@ -240,9 +228,6 @@
 "payouts.permonth" = "Im Schnitt pro Monat";
 "payouts.yoc" = "Ausschüttungen im Verhältnis zum Kaufwert";
 "payouts.figures.note" = "Berechnet aus den erfassten Gutschriften. Keine Empfehlung.";
-"payouts.month.none" = "Für diesen Monat ist keine Gutschrift erfasst.";
-"payouts.month.expected" = "Im Vorjahr gab es in diesem Monat eine Gutschrift. Dieses Jahr ist noch keine erfasst.";
-"payouts.expected.note" = "Gestrichelt: mögliche Ausschüttung nach dem Vorjahresmuster. Keine Zahlungszusage. Tippen Sie für Details auf einen Monat.";
 "booking.corporate" = "Kapitalmaßnahme";
 "field.pieces.after" = "Stück danach";
 "field.price.optional" = "Kurs danach (falls bekannt)";
@@ -272,11 +257,6 @@
 "check.math.off" = "Stück × Kurs = %@, die Abrechnung nennt %@. Bitte prüfen.";
 
 /* Start: Kopf in einem Satz, Summenzeile */
-"depot.sentence.pre" = "Ihr Depot ist ";
-"depot.sentence.post" = " wert.";
-"depot.sentence.paid" = "Bezahlt haben Sie %@.";
-"depot.sentence.free" = "Steuerfrei sind %@ noch %@.";
-"depot.sum" = "Summe";
 
 /* Ich: Was die App von Ihnen weiß */
 "profile.data.title" = "Was die App von Ihnen weiß";
@@ -346,7 +326,29 @@
 "payouts.net.title" = "Netto erhalten";
 "payouts.summary" = "%@ brutto · Aus %@ erfassten Gutschriften · Stand %@";
 "payouts.summary.one" = "%@ brutto · Aus 1 erfassten Gutschrift · Stand %@";
-"payouts.months.header" = "Monat · Gutschrift · Nettobetrag";
 "payouts.row.tax" = "%@ · Steuer %@";
-"payouts.future" = "Noch nicht im Auszug";
-"payouts.footnote" = "Leere Zeilen: keine Gutschrift erfasst. Es werden nur erfasste Belege gezeigt.";
+"payouts.footnote" = "Es werden nur erfasste Belege gezeigt.";
+"analysis.costs.add" = "Laufende Kosten für „%@“ eintragen";
+"analysis.costs.atleast" = "mindestens %@";
+"analysis.costs.missing" = "Laufende Kosten (TER) fehlen bei %@ von %@ Fonds und ETFs.";
+"analysis.costs.unknown" = "Noch nicht zu berechnen";
+"capture.duplicate.save" = "Trotzdem speichern";
+"capture.duplicate.skip" = "Nicht speichern";
+"capture.duplicate.text" = "Eine Buchung mit demselben Wertpapier, Tag, Betrag und derselben Stückzahl ist schon gespeichert.";
+"capture.duplicate.title" = "Schon erfasst?";
+"capture.foreign.converted" = "Beleg in %1$@. Umgerechnet: 1 %1$@ = %2$@ %3$@ laut Beleg.";
+"capture.foreign.missing" = "Beleg in %1$@ ohne Umrechnungskurs. Bitte die Beträge in %2$@ eintragen.";
+"capture.statement" = "Das ist ein Depotauszug mit mehreren Wertpapieren. Belego liest einzelne Abrechnungen und Gutschriften; bitte erfassen Sie diese oder geben Sie den Bestand von Hand ein.";
+"capture.ter.later" = "Später";
+"capture.ter.text" = "In Prozent pro Jahr, z. B. 0,20. Der Wert steht im Basisinformationsblatt des Fonds, nicht auf der Abrechnung.";
+"capture.ter.title" = "Laufende Kosten des Fonds (TER)?";
+"common.cancel" = "Abbrechen";
+"confirm.pick" = "Auf dem Beleg nicht gefunden. Bitte wählen und bestätigen.";
+"demo.note" = "Beispieldepot zum Ansehen, keine eigenen Daten.";
+"demo.remove" = "Entfernen";
+"depot.value.demo" = "Beispielwerte · Stand %@";
+"field.withholding" = "Quellensteuer (Ausland)";
+"payouts.possible.note" = "Gestrichelt: mögliche Zahlung nach dem Vorjahr. Eine Annahme, keine Zusage.";
+"plan.start.first" = "Erste Abrechnung erfassen";
+"position.booking.edit" = "Buchung korrigieren";
+"position.bookings.footer" = "Tippen zum Korrigieren, nach links wischen zum Löschen. Der Bestand wird danach neu gerechnet.";

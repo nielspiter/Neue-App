@@ -28,6 +28,8 @@ struct BuchungsDaten: Equatable {
     var betrag: Double = 0
     var gebuehren: Double = 0
     var steuern: Double = 0
+    /// Im Ausland einbehaltene Quellensteuer (getrennt von der heimischen Steuer).
+    var quellensteuer: Double = 0
 }
 
 /// Land für Steuer-Übersicht und Währung (Fragebogen und Profil).
@@ -58,6 +60,12 @@ enum DepotEinstellung {
     static let gemeinsamKey = "depot.gemeinsam"
     /// Betrag des Freistellungsauftrags bei dieser Bank.
     static let freistellungKey = "depot.freistellung"
+    /// Freistellungsauftrag nach dem Umschalten auf gemeinsame oder getrennte Veranlagung. Eigene Beträge bleiben stehen.
+    static func freistellung(nachUmschalten gemeinsam: Bool, bisher: Double) -> Double {
+        if gemeinsam, bisher == Rechner.pauschbetragDE { return Rechner.pauschbetragDEGemeinsam }
+        if !gemeinsam, bisher > Rechner.pauschbetragDE { return Rechner.pauschbetragDE }
+        return bisher
+    }
     /// Depotgebühr im Jahr.
     static let depotgebuehrKey = "depot.depotgebuehr"
     static let zielKey = "depot.ziel"
@@ -125,6 +133,12 @@ enum Rechner {
         return Kosten(ordergebuehren: Rechner.runde(order), depotgebuehr: max(0, depotgebuehr), fondskosten: fondskosten(positionen))
     }
 
+    /// Bei wie vielen Fonds und ETFs die laufenden Kosten (TER) fehlen. Fehlt etwas, darf die App keine fertige Summe behaupten.
+    static func terFehlt(_ positionen: [PositionsDaten]) -> (fehlt: Int, fonds: Int) {
+        let fonds = positionen.filter { $0.art == .etf || $0.art == .fonds }
+        return (fonds.filter { $0.ter == nil }.count, fonds.count)
+    }
+
     /// Laufende Fondskosten im Jahr: Summe(Wert × TER).
     static func fondskosten(_ positionen: [PositionsDaten]) -> Double {
         positionen.reduce(0.0) { $0 + $1.wert * max(0, $1.ter ?? 0) / 100 }
@@ -184,7 +198,7 @@ enum Rechner {
     static func verkaeufe(_ buchungen: [BuchungsDaten]) -> [Verkauf] {
         var bestand: [String: (stueck: Double, einstand: Double)] = [:]
         var ergebnis: [Verkauf] = []
-        let sortiert = buchungen.enumerated().sorted { ($0.element.datum, $0.offset) < ($1.element.datum, $1.offset) }.map { $0.element }
+        let sortiert = zeitlich(buchungen)
         for buchung in sortiert {
             let isin = buchung.isin.uppercased()
             switch buchung.art {
@@ -377,7 +391,7 @@ enum Rechner {
 
     /// Netto einer Gutschrift: Bruttobetrag minus einbehaltene Steuern (nicht unter 0).
     static func netto(_ buchung: BuchungsDaten) -> Double {
-        max(0, buchung.betrag - max(0, buchung.steuern))
+        max(0, buchung.betrag - max(0, buchung.steuern) - max(0, buchung.quellensteuer))
     }
 
     static func ausschuettungsJahr(_ buchungen: [BuchungsDaten], jahr: Int, calendar: Calendar = .current) -> AusschuettungsJahr {
@@ -390,7 +404,7 @@ enum Rechner {
             if (1...12).contains(monat) { monate[monat - 1].append(buchung) }
         }
         let brutto = imJahr.reduce(0.0) { $0 + max(0, $1.betrag) }
-        let steuer = imJahr.reduce(0.0) { $0 + max(0, $1.steuern) }
+        let steuer = imJahr.reduce(0.0) { $0 + max(0, $1.steuern) + max(0, $1.quellensteuer) }
         return AusschuettungsJahr(monate: monate, brutto: runde(brutto), steuer: runde(steuer), anzahl: imJahr.count,
                                   letzte: imJahr.last?.datum)
     }
@@ -451,10 +465,7 @@ enum Rechner {
     /// Spielt Käufe, Verkäufe und Kapitalmaßnahmen eines Wertpapiers in zeitlicher Reihenfolge nach.
     static func bestandsEntstehung(_ buchungen: [BuchungsDaten], isin: String) -> BestandsEntstehung {
         let schluessel = isin.uppercased()
-        let sortiert = buchungen.enumerated()
-            .filter { $0.element.isin.uppercased() == schluessel && $0.element.art.bewegtStuecke }
-            .sorted { ($0.element.datum, $0.offset) < ($1.element.datum, $1.offset) }
-            .map { $0.element }
+        let sortiert = zeitlich(buchungen.filter { $0.isin.uppercased() == schluessel && $0.art.bewegtStuecke })
         var bestand = 0.0
         var gebuehren = 0.0
         var schritte: [BestandsSchritt] = []
@@ -486,6 +497,22 @@ enum Rechner {
     }
 
     // MARK: Buchen
+
+    /// Buchungen in zeitlicher Reihenfolge. Am selben Tag zählt der Kauf vor der Kapitalmaßnahme und dem Verkauf
+    /// (Belege nennen oft nur das Datum), sonst die Reihenfolge der Erfassung.
+    static func zeitlich(_ buchungen: [BuchungsDaten]) -> [BuchungsDaten] {
+        func rang(_ art: BuchungsArt) -> Int { art == .kauf ? 0 : art == .kapitalmassnahme ? 1 : 2 }
+        return buchungen.enumerated()
+            .sorted { ($0.element.datum, rang($0.element.art), $0.offset) < ($1.element.datum, rang($1.element.art), $1.offset) }
+            .map { $0.element }
+    }
+
+    /// Bestand eines Wertpapiers allein aus seinen Buchungen, zeitlich nachgespielt. Die Reihenfolge des Erfassens spielt keine Rolle.
+    static func position(aus buchungen: [BuchungsDaten], isin: String, name: String, art: PapierArt) -> PositionsDaten? {
+        let schluessel = isin.uppercased()
+        return zeitlich(buchungen.filter { $0.isin.uppercased() == schluessel && $0.art.bewegtStuecke })
+            .reduce(nil as PositionsDaten?) { stand, buchung in nachBuchung(stand, buchung, name: name, art: art) }
+    }
 
     /// Position nach einem Kauf oder Verkauf. `nil`, wenn nach einem Verkauf nichts mehr übrig ist.
     static func nachBuchung(_ position: PositionsDaten?, _ buchung: BuchungsDaten, name: String, art: PapierArt) -> PositionsDaten? {
@@ -538,18 +565,25 @@ enum Rechner {
     /// CSV mit Semikolon (öffnet sich in deutschem Excel und Numbers richtig).
     static func csv(positionen: [PositionsDaten], buchungen: [BuchungsDaten], namen: [String: String] = [:]) -> String {
         func zahl(_ wert: Double) -> String { String(format: "%.2f", wert).replacingOccurrences(of: ".", with: ",") }
+        // Stückzahl und Kurs ungerundet: 0,5873 Anteile bleiben 0,5873.
+        func genau(_ wert: Double) -> String {
+            var t = String(format: "%.8f", wert)
+            while t.hasSuffix("0") { t.removeLast() }
+            if t.hasSuffix(".") { t.removeLast() }
+            return t.replacingOccurrences(of: ".", with: ",")
+        }
         func feld(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
         let datum = DateFormatter()
         datum.locale = Locale(identifier: "en_US_POSIX")
         datum.dateFormat = "yyyy-MM-dd"
-        var zeilen = ["Typ;Datum;ISIN;Name;Art;Stueck;Kurs;Betrag;Gebuehren;Steuern"]
+        var zeilen = ["Typ;Datum;ISIN;Name;Art;Stueck;Kurs;Betrag;Gebuehren;Steuern;Quellensteuer"]
         for p in positionen {
             zeilen.append(["Position", datum.string(from: p.kursStand), p.isin, feld(p.name), p.art.rawValue,
-                           zahl(p.stueck), zahl(p.kurs), zahl(p.wert), "", ""].joined(separator: ";"))
+                           genau(p.stueck), genau(p.kurs), zahl(p.wert), "", "", ""].joined(separator: ";"))
         }
         for b in buchungen.sorted(by: { $0.datum < $1.datum }) {
             zeilen.append(["Buchung", datum.string(from: b.datum), b.isin, feld(namen[b.isin] ?? ""), b.art.rawValue,
-                           zahl(b.stueck), zahl(b.kurs), zahl(b.betrag), zahl(b.gebuehren), zahl(b.steuern)].joined(separator: ";"))
+                           genau(b.stueck), genau(b.kurs), zahl(b.betrag), zahl(b.gebuehren), zahl(b.steuern), zahl(b.quellensteuer)].joined(separator: ";"))
         }
         return zeilen.joined(separator: "\n") + "\n"
     }

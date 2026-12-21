@@ -28,7 +28,7 @@
 "q.goal.overview" = "Po prostu przegląd";
 "q.finish" = "Dalej";
 "plan.title" = "Jak pomaga Belego";
-"plan.step1" = "Po dodaniu zdjęcia lub pliku PDF można sprawdzić każdy odczytany wiersz.";
+"plan.step1" = "Sfotografuj rozliczenie lub wybierz PDF: Belego odczyta ważne wiersze, a Ty je sprawdzisz.";
 "plan.goal.costs" = "Roczne koszty i opłaty jednorazowe pokazane osobno.";
 "plan.goal.allowance" = "Podsumowanie podatkowe za ten rok, oszacowane na podstawie zapisanych danych.";
 "plan.goal.payouts" = "Zarejestrowane wypłaty w podziale na miesiące.";
@@ -36,12 +36,7 @@
 "plan.tax.de" = "Niemcy: kwota wolna od podatku od dochodów kapitałowych 1000 € (2000 € przy wspólnym rozliczeniu).";
 "plan.tax.at" = "Austria: zestawienie podatku pobranego od dochodów kapitałowych (KESt).";
 "plan.tax.ch" = "Szwajcaria: zestawienie pobranego szwajcarskiego podatku u źródła.";
-"plan.private" = "Belego zapisuje dane portfela na tym iPhonie.";
 "plan.start" = "Przejdź do portfela";
-"depot.total" = "Wartość łączna";
-"depot.asof" = "Kursy na dzień %@";
-"depot.sincebuy" = "Od zakupu";
-"depot.positions" = "Pozycje";
 "depot.empty.title" = "Jeszcze pusto";
 "depot.empty.text" = "Można dodać zdjęcie potwierdzenia zakupu, wprowadzić pozycję ręcznie lub otworzyć przykładowy portfel.";
 "depot.empty.capture" = "Dodaj dokument";
@@ -87,11 +82,7 @@
 "cluster.country" = "%@ stanowi %@ wartości portfela (ponad 60 %%).";
 "country.world" = "Cały świat";
 "common.unknown" = "Nie podano";
-"payouts.calendar" = "Miesiąc po miesiącu";
-"payouts.sum" = "Wypłaty brutto";
 "payouts.tax" = "Pobrany podatek";
-"payouts.net" = "Kwota netto";
-"payouts.list" = "Wpływy";
 "payouts.none" = "W tym roku nie dodano jeszcze wypłaty.";
 "payouts.locked.title" = "Kalendarz w Plus";
 "payouts.locked.text" = "Plus pokazuje wypłaty w podziale na miesiące.";
@@ -157,7 +148,7 @@
 "position.bookings" = "Transakcje";
 "position.bookings.none" = "Brak transakcji.";
 "position.delete" = "Usuń pozycję";
-"position.delete.confirm" = "Usunąć tę pozycję? Transakcje pozostaną.";
+"position.delete.confirm" = "Usunąć tę pozycję wraz ze wszystkimi transakcjami?";
 "capture.title" = "Dodaj";
 "capture.intro" = "Można dodać potwierdzenie transakcji lub wpływu na rachunek. Belego odczyta dokument na tym iPhonie. Każdy wiersz wymaga sprawdzenia.";
 "capture.camera" = "Zdjęcie dokumentu";
@@ -167,9 +158,6 @@
 "capture.reading" = "Odczytywanie dokumentu …";
 "capture.failed" = "Nie udało się odczytać wystarczającej ilości danych. Można dodać wyraźniejsze zdjęcie lub wpisać dane ręcznie.";
 "capture.free.left" = "Pozostałe bezpłatne odczyty: %@";
-"capture.tips" = "Wskazówki";
-"capture.tip1" = "Równe światło, bez cienia na liczbach.";
-"capture.tip2" = "Kilka stron: należy fotografować je po kolei, w jednym podejściu.";
 "capture.tip3" = "Rozpoznawanie tekstu działa na tym iPhonie. Imię i nazwisko, adres oraz IBAN nie są zapisywane.";
 "capture.check" = "Dane do sprawdzenia";
 "capture.check.footer" = "Aby poprawić dane, należy wybrać odpowiedni wiersz. Dane zostaną zapisane po wybraniu przycisku „Zapisz”.";
@@ -240,9 +228,6 @@
 "payouts.permonth" = "Średnio miesięcznie";
 "payouts.yoc" = "Stopa wypłat względem kosztu zakupu";
 "payouts.figures.note" = "Obliczenia na podstawie zapisanych wpływów. To nie jest rekomendacja.";
-"payouts.month.none" = "Brak zapisanych wpływów w tym miesiącu.";
-"payouts.month.expected" = "W tym miesiącu ubiegłego roku zapisano wpływ. W tym roku nie ma jeszcze zapisanego wpływu za ten miesiąc.";
-"payouts.expected.note" = "Linia przerywana: możliwa wypłata na podstawie danych z ubiegłego roku. Wypłata nie jest gwarantowana. Szczegóły są dostępne po wybraniu miesiąca.";
 "booking.corporate" = "Zdarzenie korporacyjne";
 "field.pieces.after" = "Sztuk po zmianie";
 "field.price.optional" = "Kurs po zmianie (jeśli znany)";
@@ -272,11 +257,6 @@
 "check.math.off" = "Liczba × kurs = %@, rozliczenie podaje %@. Proszę sprawdzić.";
 
 /* Start: Kopf in einem Satz, Summenzeile */
-"depot.sentence.pre" = "Wartość portfela: ";
-"depot.sentence.post" = ".";
-"depot.sentence.paid" = "Zapłacono %@.";
-"depot.sentence.free" = "Wolne od podatku w %@: zostało %@.";
-"depot.sum" = "Suma";
 
 /* Ich: Was die App von Ihnen weiß */
 "profile.data.title" = "Co aplikacja wie o użytkowniku";
@@ -346,7 +326,29 @@
 "payouts.net.title" = "Otrzymano netto";
 "payouts.summary" = "%@ brutto · Z %@ dodanych uznań · Stan na %@";
 "payouts.summary.one" = "%@ brutto · Z 1 dodanego uznania · Stan na %@";
-"payouts.months.header" = "Miesiąc · Uznanie · Kwota netto";
 "payouts.row.tax" = "%@ · Podatek %@";
-"payouts.future" = "Jeszcze nie na wyciągu";
-"payouts.footnote" = "Puste wiersze: nie dodano uznania. Pokazywane są tylko dodane dokumenty.";
+"payouts.footnote" = "Pokazywane są tylko dodane dokumenty.";
+"analysis.costs.add" = "Wpisz koszty bieżące dla „%@”";
+"analysis.costs.atleast" = "co najmniej %@";
+"analysis.costs.missing" = "Brakuje kosztów bieżących (TER) dla %@ z %@ funduszy i ETF-ów.";
+"analysis.costs.unknown" = "Jeszcze nie można obliczyć";
+"capture.duplicate.save" = "Zapisz mimo to";
+"capture.duplicate.skip" = "Nie zapisuj";
+"capture.duplicate.text" = "Transakcja z tym samym papierem, dniem, kwotą i liczbą sztuk jest już zapisana.";
+"capture.duplicate.title" = "Już dodane?";
+"capture.foreign.converted" = "Dokument w %1$@. Przeliczono: 1 %1$@ = %2$@ %3$@ według dokumentu.";
+"capture.foreign.missing" = "Dokument w %1$@ bez kursu wymiany. Wpisz kwoty w %2$@.";
+"capture.statement" = "To wyciąg z portfela z kilkoma papierami. Belego odczytuje pojedyncze rozliczenia i uznania; dodaj je lub wpisz stan ręcznie.";
+"capture.ter.later" = "Później";
+"capture.ter.text" = "W procentach rocznie, np. 0,20. Wartość jest w dokumencie informacyjnym funduszu, nie na rozliczeniu.";
+"capture.ter.title" = "Koszty bieżące funduszu (TER)?";
+"common.cancel" = "Anuluj";
+"confirm.pick" = "Nie znaleziono na dokumencie. Wybierz i potwierdź.";
+"demo.note" = "Przykładowy portfel, to nie Twoje dane.";
+"demo.remove" = "Usuń";
+"depot.value.demo" = "Wartości przykładowe · stan na %@";
+"field.withholding" = "Podatek u źródła (zagranica)";
+"payouts.possible.note" = "Linia przerywana: możliwa wypłata według ubiegłego roku. To założenie, nie obietnica.";
+"plan.start.first" = "Dodaj pierwsze rozliczenie";
+"position.booking.edit" = "Popraw transakcję";
+"position.bookings.footer" = "Stuknij, aby poprawić, przesuń w lewo, aby usunąć. Stan zostanie potem przeliczony.";

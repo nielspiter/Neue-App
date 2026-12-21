@@ -1,5 +1,6 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 1-begruessung -shotStage 0
+2c-leer -shotStage 2 -startTab depot
 1-fragebogen-land -shotStage 0 -shotQuestion 1
 2-startplan -shotStage 1
 3-depot -shotStage 2 -seedDemo YES
@@ -13,7 +14,3 @@
 dark
 3-depot-dunkel -shotStage 2 -seedDemo YES
 light
-9-alt-weissraum-depot -shotStage 2 -seedDemo YES -stil.variante weissraum
-9-alt-grafit-depot -shotStage 2 -seedDemo YES -stil.variante grafit
-9-alt-weissraum-erfassen -shotStage 2 -seedDemo YES -shotOpen erfassen -stil.variante weissraum
-9-alt-grafit-erfassen -shotStage 2 -seedDemo YES -shotOpen erfassen -stil.variante grafit

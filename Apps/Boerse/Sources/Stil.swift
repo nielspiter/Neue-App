@@ -20,7 +20,7 @@ struct Stil {
     /// Fläche von Karten (zart wassergrün getönt).
     var karte: Color = Stil.farbe(0xF1F7F8, 0x172326)
     /// Der eine Akzent: Zählwerk-Skala, aktive Reiter, Links, Haupttaste.
-    var akzent: Color = Stil.farbe(0x005C6F, 0x5CC3D6)
+    var akzent: Color = Stil.farbe(0x00596B, 0x5CC3D6)
     /// Zarte Akzent-Fläche (aktiver Reiter, Auswahl).
     var akzentHell: Color = Stil.farbe(0xDDEFF2, 0x15343B)
     /// Nur für „bitte prüfen“ (unsichere gelesene Werte).
@@ -36,7 +36,7 @@ struct Stil {
     /// Verlust und Fehler.
     var minus: Color = Stil.farbe(0xA0282D, 0xF08A8D)
     /// Haupttaste: Fläche und Schrift darauf.
-    var taste: Color = Stil.farbe(0x005C6F, 0x5CC3D6)
+    var taste: Color = Stil.farbe(0x00596B, 0x5CC3D6)
     var aufTaste: Color = Stil.farbe(0xFFFFFF, 0x0E1014)
     /// Farben der Abschnitte im Streuungs-Balken (kühl, gut unterscheidbar, Reihenfolge fest).
     var streuung: [Color] = [
@@ -46,6 +46,15 @@ struct Stil {
         Stil.farbe(0x3C7DBF, 0x7FB2E6),
         Stil.farbe(0x9AA6B8, 0x6E7889),
         Stil.farbe(0xCDD3DC, 0x454C58)
+    ]
+
+    /// Das Depot als ein Band: fünf Abstufungen des Akzents, größte Position zuerst (Design-Abnahme D1).
+    var band: [Color] = [
+        Stil.farbe(0x00596B, 0x5CC3D6),
+        Stil.farbe(0x2C7C8C, 0x47A2B3),
+        Stil.farbe(0x64A3AF, 0x387F8D),
+        Stil.farbe(0x9BC5CD, 0x2C616C),
+        Stil.farbe(0xCDE3E7, 0x22474F)
     ]
 
     // MARK: Schriften (Sora für Zahlen/Titel, Figtree für Text; Rangordnung: Gesamtwert groß und leicht, Titel, Abschnitt, Text, Notiz)
@@ -231,6 +240,35 @@ struct Marke: View {
     }
 }
 
+/// Titel einer Hauptseite, auf allen Reitern gleich hoch: 16 pt unter der Statusleiste (Design-Abnahme D5).
+struct SeitenKopf<Zusatz: View>: View {
+    let titel: String
+    let zusatz: Zusatz
+
+    init(_ titel: String, @ViewBuilder zusatz: () -> Zusatz) {
+        self.titel = titel
+        self.zusatz = zusatz()
+    }
+
+    var body: some View {
+        HStack(alignment: .center) {
+            Text(titel)
+                .font(stil.titel)
+                .foregroundStyle(stil.tinte)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            zusatz
+        }
+        .frame(minHeight: 44)
+        .padding(.top, 8)
+        .padding(.horizontal, stil.rand)
+    }
+}
+
+extension SeitenKopf where Zusatz == EmptyView {
+    init(_ titel: String) { self.init(titel) { EmptyView() } }
+}
+
 /// Kleine Hinweis-Pille, z. B. „Stand 30.11.2026 · Depotauszug“.
 struct StandPille: View {
     let text: String
@@ -252,7 +290,7 @@ struct HauptTaste: ButtonStyle {
         configuration.label
             .font(stil.textStark)
             .foregroundStyle(stil.aufTaste)
-            .frame(maxWidth: .infinity, minHeight: 50)
+            .frame(maxWidth: .infinity, minHeight: 56)
             .padding(.horizontal, stil.rand)
             .background(stil.taste, in: RoundedRectangle(cornerRadius: stil.radiusTaste, style: .continuous))
             .opacity(configuration.isPressed ? 0.8 : 1)

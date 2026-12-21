@@ -38,6 +38,8 @@ struct WissenView: View {
 
     var body: some View {
         NavigationStack {
+            VStack(spacing: 0) {
+            SeitenKopf(T("tab.knowledge"))
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     suchfeld
@@ -64,8 +66,9 @@ struct WissenView: View {
                 }
                 .padding(stil.rand)
             }
+            }
             .grundFlaeche()
-            .navigationTitle(T("tab.knowledge"))
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 

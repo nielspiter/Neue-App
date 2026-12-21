@@ -137,7 +137,7 @@ final class BoerseTests: XCTestCase {
     """
 
     func testParserReadsNeobrokerSavingsPlanRow() {
-        let r = DokumentLeser.parse(text: sparplan)
+        let r = DokumentLeser.parse(text: sparplan, heim: "EUR")
         XCTAssertEqual(r.art, .kauf)
         XCTAssertEqual(r.isin, "IE00B4L5Y983")
         XCTAssertEqual(r.name, "iShares Core MSCI World USD (Acc)")
@@ -178,7 +178,7 @@ final class BoerseTests: XCTestCase {
     }
 
     func testParserReadsSwissDividendWithWithholdingTaxAndApostrophes() {
-        let r = DokumentLeser.parse(text: dividendeSchweiz)
+        let r = DokumentLeser.parse(text: dividendeSchweiz, heim: "CHF")
         XCTAssertEqual(r.art, .ausschuettung)
         XCTAssertEqual(r.isin, "CH0038863350")
         XCTAssertEqual(r.name, "Nestlé SA Namenaktien")

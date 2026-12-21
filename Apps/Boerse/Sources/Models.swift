@@ -111,6 +111,10 @@ final class Position {
     var branche: String?
     /// Anbieter oder Emittent, z. B. „Vanguard“ oder „Allianz“.
     var anbieter: String?
+    /// Kurs vom Nutzer nachgetragen: bleibt beim Neurechnen erhalten, solange kein neuerer Beleg kommt.
+    var kursVonHand: Bool = false
+    /// Teil des Beispieldepots (gekennzeichnet, mit einem Tipp entfernbar).
+    var beispiel: Bool = false
 
     init(isin: String, name: String, art: PapierArt, stueck: Double, einstand: Double, letzterKurs: Double, kursStand: Date,
          laufendeKostenProzent: Double? = nil, land: String? = nil, branche: String? = nil, anbieter: String? = nil) {
@@ -166,9 +170,11 @@ final class Buchung {
     var gebuehren: Double
     var steuern: Double
     var quelleRaw: String
+    var quellensteuer: Double = 0
+    var beispiel: Bool = false
 
     init(datum: Date, art: BuchungsArt, isin: String, name: String, stueck: Double = 0, kurs: Double = 0, betrag: Double = 0,
-         gebuehren: Double = 0, steuern: Double = 0, quelle: Erfassung = .hand) {
+         gebuehren: Double = 0, steuern: Double = 0, quellensteuer: Double = 0, quelle: Erfassung = .hand) {
         self.datum = datum
         self.artRaw = art.rawValue
         self.isin = isin
@@ -178,6 +184,7 @@ final class Buchung {
         self.betrag = betrag
         self.gebuehren = gebuehren
         self.steuern = steuern
+        self.quellensteuer = quellensteuer
         self.quelleRaw = quelle.rawValue
     }
 
@@ -192,31 +199,136 @@ final class Buchung {
     }
 
     var daten: BuchungsDaten {
-        BuchungsDaten(datum: datum, art: art, isin: isin, stueck: stueck, kurs: kurs, betrag: betrag, gebuehren: gebuehren, steuern: steuern)
+        BuchungsDaten(datum: datum, art: art, isin: isin, stueck: stueck, kurs: kurs, betrag: betrag, gebuehren: gebuehren, steuern: steuern,
+                      quellensteuer: quellensteuer)
+    }
+
+    /// Alle Werte aus einer korrigierten Buchung übernehmen (die Quelle bleibt).
+    func uebernehme(_ neu: BuchungsDaten, name neuerName: String) {
+        datum = neu.datum
+        art = neu.art
+        isin = neu.isin.uppercased()
+        name = neuerName
+        stueck = neu.stueck
+        kurs = neu.kurs
+        betrag = neu.betrag
+        gebuehren = neu.gebuehren
+        steuern = neu.steuern
+        quellensteuer = neu.quellensteuer
     }
 }
 
-/// Speichert eine geprüfte Buchung und passt die Position an.
+/// Speichert, ändert und löscht Buchungen. Der Bestand wird danach immer neu aus allen Buchungen gerechnet,
+/// darum ist die Reihenfolge des Erfassens egal und Löschen wirkt wirklich.
+@MainActor
 enum Verbuchung {
+    private static func alle(_ context: ModelContext) -> [Buchung] { (try? context.fetch(FetchDescriptor<Buchung>())) ?? [] }
+    private static func positionen(_ context: ModelContext) -> [Position] { (try? context.fetch(FetchDescriptor<Position>())) ?? [] }
+
     /// Gibt `false` zurück, wenn ohne Plus eine elfte Position entstehen würde (dann nichts gespeichert).
     @discardableResult
     static func speichere(_ buchung: BuchungsDaten, name: String, papierArt: PapierArt, quelle: Erfassung,
-                          positionen: [Position], darfNeuePosition: Bool, in context: ModelContext) -> Bool {
+                          darfNeuePosition: Bool, in context: ModelContext) -> Bool {
         let isin = buchung.isin.uppercased()
-        let vorhanden = positionen.first { $0.isin.uppercased() == isin && !isin.isEmpty }
-        if vorhanden == nil, buchung.art == .kauf || buchung.art == .kapitalmassnahme, !darfNeuePosition { return false }
+        let vorhanden = positionen(context).contains { !$0.beispiel && $0.isin.uppercased() == isin && !isin.isEmpty }
+        if !vorhanden, buchung.art == .kauf || buchung.art == .kapitalmassnahme, !darfNeuePosition { return false }
+        // Mit dem ersten eigenen Beleg verschwindet das Beispieldepot.
+        DemoDaten.entferne(aus: context)
         context.insert(Buchung(datum: buchung.datum, art: buchung.art, isin: isin, name: name, stueck: buchung.stueck, kurs: buchung.kurs,
-                               betrag: buchung.betrag, gebuehren: buchung.gebuehren, steuern: buchung.steuern, quelle: quelle))
-        if buchung.art.bewegtStuecke {
-            let neu = Rechner.nachBuchung(vorhanden?.daten, buchung, name: name, art: papierArt)
-            if let vorhanden {
-                if let neu { vorhanden.uebernehme(neu) } else { context.delete(vorhanden) }
-            } else if let neu {
-                context.insert(Position(isin: neu.isin, name: neu.name, art: neu.art, stueck: neu.stueck, einstand: neu.einstand,
-                                        letzterKurs: neu.kurs, kursStand: neu.kursStand))
-            }
-        }
+                               betrag: buchung.betrag, gebuehren: buchung.gebuehren, steuern: buchung.steuern,
+                               quellensteuer: buchung.quellensteuer, quelle: quelle))
+        if buchung.art.bewegtStuecke { rechneNeu(isin, papierArt: papierArt, in: context) }
         try? context.save()
         return true
+    }
+
+    /// Ist genau dieser Beleg schon erfasst (gleiches Papier, gleiche Art, gleicher Tag, gleiche Stückzahl und gleicher Betrag)?
+    static func istDublette(_ neu: BuchungsDaten, in context: ModelContext, calendar: Calendar = .current) -> Bool {
+        alle(context).contains { alt in
+            !alt.beispiel && alt.isin.uppercased() == neu.isin.uppercased() && alt.art == neu.art
+                && calendar.isDate(alt.datum, inSameDayAs: neu.datum)
+                && abs(alt.stueck - neu.stueck) < 0.000_01 && abs(alt.betrag - neu.betrag) < 0.005
+        }
+    }
+
+    /// Gespeicherte Buchung korrigieren und beide betroffenen Bestände neu rechnen.
+    static func aendere(_ buchung: Buchung, auf neu: BuchungsDaten, name: String, papierArt: PapierArt, in context: ModelContext) {
+        let alt = buchung.isin
+        buchung.uebernehme(neu, name: name)
+        rechneNeu(alt, papierArt: papierArt, in: context)
+        if alt.uppercased() != buchung.isin { rechneNeu(buchung.isin, papierArt: papierArt, in: context) }
+        try? context.save()
+    }
+
+    static func loesche(_ buchungen: [Buchung], in context: ModelContext) {
+        let kennungen = Set(buchungen.map(\.isin))
+        buchungen.forEach { context.delete($0) }
+        try? context.save()
+        for isin in kennungen { rechneNeu(isin, papierArt: nil, in: context) }
+        try? context.save()
+    }
+
+    /// Bliebe nach dem Löschen dieser Buchungen noch ein Bestand übrig?
+    /// `dafuer`: korrigierte Fassung, die an ihre Stelle tritt.
+    static func bleibtBestand(_ isin: String, ohne buchungen: [Buchung], dafuer: BuchungsDaten? = nil, in context: ModelContext) -> Bool {
+        let weg = Set(buchungen.map(\.persistentModelID))
+        let rest = alle(context).filter { !weg.contains($0.persistentModelID) }.map(\.daten) + (dafuer.map { [$0] } ?? [])
+        return Rechner.position(aus: rest, isin: isin, name: "", art: .aktie) != nil
+    }
+
+    /// Position mit allen ihren Buchungen löschen.
+    static func loesche(_ position: Position, in context: ModelContext) {
+        let isin = position.isin.uppercased()
+        alle(context).filter { $0.isin.uppercased() == isin }.forEach { context.delete($0) }
+        context.delete(position)
+        try? context.save()
+    }
+
+    /// Bestand, Einstand und letzter Belegkurs eines Papiers aus allen Buchungen. Angaben des Nutzers (TER, Land, Name …) bleiben.
+    static func rechneNeu(_ kennung: String, papierArt: PapierArt?, in context: ModelContext) {
+        let isin = kennung.uppercased()
+        guard !isin.isEmpty else { return }
+        let buchungen = alle(context).filter { $0.isin.uppercased() == isin }
+        let vorhanden = positionen(context).first { $0.isin.uppercased() == isin }
+        let name = vorhanden?.name ?? buchungen.last { !$0.name.isEmpty }?.name ?? ""
+        let art = vorhanden?.art ?? papierArt ?? .aktie
+        guard let neu = Rechner.position(aus: buchungen.map(\.daten), isin: isin, name: name, art: art) else {
+            if let vorhanden { context.delete(vorhanden) }
+            return
+        }
+        if let vorhanden {
+            vorhanden.stueck = neu.stueck
+            vorhanden.einstand = Rechner.runde(neu.einstand)
+            if vorhanden.name.isEmpty { vorhanden.name = neu.name }
+            if !(vorhanden.kursVonHand && vorhanden.kursStand >= neu.kursStand) {
+                vorhanden.letzterKurs = neu.kurs
+                vorhanden.kursStand = neu.kursStand
+                vorhanden.kursVonHand = false
+            }
+        } else {
+            context.insert(Position(isin: isin, name: neu.name, art: neu.art, stueck: neu.stueck, einstand: Rechner.runde(neu.einstand),
+                                    letzterKurs: neu.kurs, kursStand: neu.kursStand,
+                                    land: Vorschlag.land(isin: isin, art: neu.art), anbieter: Vorschlag.anbieter(name: neu.name, art: neu.art)))
+        }
+    }
+}
+
+/// Angaben, die sich aus dem Beleg ableiten lassen. Alles bleibt in der Position änderbar.
+enum Vorschlag {
+    /// Land aus der ISIN, nur für Aktien und Anleihen: Bei Fonds steht dort nur der Sitz des Fonds, nicht wo er anlegt.
+    static func land(isin: String, art: PapierArt) -> String? {
+        guard art == .aktie || art == .anleihe else { return nil }
+        let code = String(isin.prefix(2)).uppercased()
+        guard Locale.Region.isoRegions.contains(where: { $0.identifier == code }) else { return nil }
+        return code
+    }
+
+    /// Anbieter eines Fonds, wenn der Name mit einem bekannten Haus beginnt.
+    static func anbieter(name: String, art: PapierArt) -> String? {
+        guard art == .etf || art == .fonds else { return nil }
+        let bekannt = ["iShares", "Vanguard", "Xtrackers", "Amundi", "Lyxor", "Invesco", "SPDR", "UBS", "Deka", "DWS", "Union", "VanEck",
+                       "WisdomTree", "HSBC", "Fidelity", "Franklin", "JPMorgan", "Flossbach", "Allianz", "BNP Paribas", "L&G"]
+        let klein = name.lowercased()
+        return bekannt.first { klein.hasPrefix($0.lowercased()) }
     }
 }
