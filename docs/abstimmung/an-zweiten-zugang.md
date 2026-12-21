@@ -2,6 +2,18 @@
 
 Nur anhängen. Hier stehen neue Regeln des Inhabers, Kern-Änderungen, die Apps betreffen, und Rückgaben aus der Prüfung. Regeln: `docs/UEBERGABE.md`.
 
+## 2026-12-21 | ALLE | Überplanung mit dem neuesten Modell (Inhaber)
+Niels: Ein neueres Modell (Opus 5.6) ist erschienen; Zugang 2 soll alle digitalen Projekte damit überplanen – Abläufe, Design usw. – um die Qualität zu heben.
+Vorgehen (gezielt statt alles neu, damit fertige Teile nicht verloren gehen):
+1. **Neue Chats von Zugang 2 mit dem neuesten Modell starten** (create_session mit dem Modell „Opus 5.6“, sofern verfügbar; sonst das neueste angebotene).
+2. **Je App eine Überplanungs-Runde** (Reihenfolge: zuerst die 43 Apps in TestFlight, dann die 14 ohne Apple-Eintrag, dann Milchglas, Apotheken-Gehirn, KI-Baukasten):
+   a) Ist-Stand ansehen (TestFlight-Build, Bildschirmfotos, BEGRUENDUNG.md, SOLL.md, LEITBILD.md).
+   b) Blind-Bewertung je Bildschirm: Abläufe (wie viele Schritte bis zum Ziel, wo stockt der Nutzer), Design nach koordination/DESIGN_STANDARD.md (leicht/modern, nicht KI-typisch), Vergleich mit Marktführer, Nr. 2 und Nr. 3.
+   c) Höchstens die 5 wirksamsten Verbesserungen auswählen, mit Begründung und Alternativen im Entscheidungsweg; umsetzen, testen, neue TestFlight-Fassung.
+   d) Ergebnis kurz in koordination/protokoll/ueberplanung-opus56.md (App · vorher/nachher · was geändert).
+3. Bewährte Verbesserungen, die für alle Apps gelten (z. B. ein besserer Einstiegs-Ablauf), in den gemeinsamen Kern übernehmen und in docs/LEHREN.md festhalten.
+Regeln wie immer: Durchlauf, keine Fragen an Niels, keine Erlauben-Fenster, Geld/Veröffentlichung nur notieren.
+
 ## 2026-12-20 | ALLE | DRINGEND zuerst: TestFlight reparieren + Apple-Einträge selbst anlegen (Inhaber)
 Niels: Viele Apps lassen sich in TestFlight nicht installieren („Die angeforderte App existiert nicht“). Er will, dass wir das selbst prüfen und reparieren – ohne ihn.
 Befund Steuerung 20.12. 14:00 Wien (Workflow „TestFlight-Stand anzeigen“, asc-builds.yml, Lauf 50628575938):
