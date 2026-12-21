@@ -3,93 +3,100 @@ import Photos
 import Vision
 import UIKit
 import CoreGraphics
+import CoreML
 
 /// Liest die Fotos-Mediathek auf dem iPhone und findet abgelaufene Screenshots, Serien, Duplikate und große Videos.
 /// Alles läuft mit Apples Bilderkennung auf dem Gerät, ohne Internet.
 final class LibraryScanner {
-    /// Höchstzahl der Bilder, die angesehen werden (neueste zuerst), damit die Durchsicht nicht ewig dauert.
-    static let maxImages = 5000
-    static let maxScreenshotsForText = 400
+    /// Die ganze Mediathek wird angesehen, in Blöcken dieser Größe (Lichtung-P6).
+    static let blockSize = 500
+    /// So viele Screenshots werden je Durchsicht neu gelesen. Der Rest ist als „noch nicht gelesen“ gekennzeichnet (Lichtung-P4).
+    static let screenshotsPerRun = 400
     static let maxSeriesCandidates = 1500
     static let largeVideoBytes: Int64 = 100_000_000
+    /// Höchstens so lange auf ein einzelnes Bild warten (Lichtung-P7).
+    static let imageTimeout: TimeInterval = 10
 
     private let calendar = Calendar.current
+    private let videoLimit: Int64
+    /// Kommen viele Bilder gar nicht (nur in iCloud), wird je Bild nur noch kurz gewartet, damit die Durchsicht endet.
+    private var timeouts = 0
+    private var timeout: TimeInterval { timeouts >= 10 ? 1 : Self.imageTimeout }
+
+    init(videoLimit: Int64 = LibraryScanner.largeVideoBytes) {
+        self.videoLimit = videoLimit
+    }
+
+    private func load(_ asset: PHAsset, side: CGFloat) async -> TimedImage.Result {
+        let result = await Self.load(asset, side: side, timeout: timeout)
+        if result.timedOut { timeouts += 1 }
+        return result
+    }
 
     // MARK: Ablauf
 
     func scan(now: Date, progress: @escaping (Double) -> Void) async -> LibraryReport {
         var report = LibraryReport()
         report.scannedAt = now
+        report.passMonth = PassMonth.preset(now: now, calendar: calendar)
 
-        // 1. Bilder holen (neueste zuerst)
-        let imageOptions = PHFetchOptions()
-        imageOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-        imageOptions.fetchLimit = Self.maxImages
-        let imageResult = PHAsset.fetchAssets(with: .image, options: imageOptions)
-        var images: [PHAsset] = []
-        imageResult.enumerateObjects { asset, _, _ in images.append(asset) }
+        // 1. Alle Bilder und Videos holen (neueste zuerst)
+        let options = PHFetchOptions()
+        options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+        var all: [PHAsset] = []
+        PHAsset.fetchAssets(with: options).enumerateObjects { asset, _, _ in
+            if asset.mediaType == .image || asset.mediaType == .video { all.append(asset) }
+        }
 
-        let videoOptions = PHFetchOptions()
-        videoOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-        let videoResult = PHAsset.fetchAssets(with: .video, options: videoOptions)
-        var videos: [PHAsset] = []
-        videoResult.enumerateObjects { asset, _, _ in videos.append(asset) }
-
-        // 2. Echte Dateigrößen
+        // 2. Echte Dateigrößen, blockweise
         var items: [String: LibItem] = [:]
         var assetsByID: [String: PHAsset] = [:]
-        let all = images + videos
-        for (i, asset) in all.enumerated() {
-            let item = Self.item(for: asset)
-            items[asset.localIdentifier] = item
-            assetsByID[asset.localIdentifier] = asset
-            if i % 200 == 0 { progress(0.15 * Double(i) / Double(max(1, all.count))) }
+        items.reserveCapacity(all.count)
+        var start = 0
+        while start < all.count {
+            let end = min(all.count, start + Self.blockSize)
+            autoreleasepool {
+                for asset in all[start..<end] {
+                    let item = Self.item(for: asset)
+                    items[item.id] = item
+                    assetsByID[item.id] = asset
+                    report.items.append(item)
+                }
+            }
+            start = end
+            progress(0.2 * Double(end) / Double(max(1, all.count)))
+            await Task.yield()
         }
         report.scannedCount = all.count
-        report.scannedBytes = items.values.reduce(0) { $0 + $1.bytes }
+        report.scannedBytes = report.items.reduce(0) { $0 + $1.bytes }
 
-        // 3. Screenshots lesen
-        let screenshots = images.filter { $0.mediaSubtypes.contains(.photoScreenshot) }
-        let yearAgo = calendar.date(byAdding: .year, value: -1, to: now) ?? now
-        for (i, asset) in screenshots.enumerated() {
-            guard let item = items[asset.localIdentifier] else { continue }
-            if i < Self.maxScreenshotsForText, let cg = await Self.cgImage(for: asset, side: 1600) {
-                let text = Self.recognizeText(cg)
-                let captured = asset.creationDate ?? now
-                if let finding = ExpiryParser.evaluate(text: text, captured: captured, calendar: calendar),
-                   finding.isExpired(now: now, calendar: calendar) {
-                    report.expired.append(ExpiredShot(item: item, kind: finding.kind, expiresOn: finding.expiresOn,
-                                                      dateFromText: finding.dateFromText, confidence: finding.confidence,
-                                                      headline: Self.headline(text)))
-                    continue
-                }
-                if !text.isEmpty, ExpiryParser.evaluate(text: text, captured: captured, calendar: calendar) != nil { continue }
-            }
-            if let d = asset.creationDate, d < yearAgo { report.oldScreenshots.append(item) }
-            if i % 10 == 0 { progress(0.15 + 0.4 * Double(i) / Double(max(1, screenshots.count))) }
-        }
-        report.expired.sort { $0.expiresOn > $1.expiresOn }
+        // 3. Screenshots lesen: schon gelesene kommen aus dem Gedächtnis, neue höchstens `screenshotsPerRun` je Durchsicht
+        let known = Set(report.items.lazy.filter(\.isScreenshot).map(\.id))
+        report.readings = ReadingCache.load().filter { known.contains($0.key) }
+        report.placeScreenshots(now: now, calendar: calendar)
+        let next = report.nextUnread(limit: Self.screenshotsPerRun)
+        report.take(await read(next, assets: assetsByID) { progress(0.2 + 0.4 * $0) }, tried: next, now: now, calendar: calendar)
+        ReadingCache.save(report.readings)
 
         // 4. Serien: nur Bilder mit zeitlichem Nachbarn (≤ 10 s) brauchen Bild-Merkmale
-        let photos = images.filter { !$0.mediaSubtypes.contains(.photoScreenshot) }
-        let candidates = photos.compactMap { a -> SeriesCandidate? in
-            guard let d = a.creationDate else { return nil }
+        let candidates = all.compactMap { a -> SeriesCandidate? in
+            guard a.mediaType == .image, !a.mediaSubtypes.contains(.photoScreenshot), let d = a.creationDate else { return nil }
             return SeriesCandidate(id: a.localIdentifier, date: d, pixelWidth: a.pixelWidth, pixelHeight: a.pixelHeight)
         }
-        let near = Array(SeriesGrouping.neighbors(candidates).suffix(Self.maxSeriesCandidates))
+        let neighbors = SeriesGrouping.neighbors(candidates)
+        let near = Array(neighbors.suffix(Self.maxSeriesCandidates))
+        report.seriesUnchecked = neighbors.count - near.count
         var prints: [String: VNFeaturePrintObservation] = [:]
         var metrics: [String: ShotMetrics] = [:]
         for (i, c) in near.enumerated() {
-            guard let asset = assetsByID[c.id], let cg = await Self.cgImage(for: asset, side: 512) else { continue }
+            guard let asset = assetsByID[c.id] else { continue }
+            let loaded = await load(asset, side: 512)
+            guard let cg = loaded.image else { continue }
             if let p = Self.featurePrint(cg) { prints[c.id] = p }
-            metrics[c.id] = Self.metrics(cg)
-            if i % 10 == 0 { progress(0.55 + 0.3 * Double(i) / Double(max(1, near.count))) }
-        }
-        let distance: (SeriesCandidate, SeriesCandidate) -> Float? = { a, b in
-            guard let pa = prints[a.id], let pb = prints[b.id] else { return nil }
-            var d: Float = 0
-            do { try pa.computeDistance(&d, to: pb) } catch { return nil }
-            return d
+            var m = Self.metrics(cg)
+            m.reliable = !loaded.degraded
+            metrics[c.id] = m
+            if i % 10 == 0 { progress(0.6 + 0.3 * Double(i) / Double(max(1, near.count))) }
         }
 
         // 5. Exakte Duplikate: gleiche Pixelgröße und gleiche Dateigröße, dann Bild-Merkmale fast gleich
@@ -98,22 +105,32 @@ final class LibraryScanner {
             let bytes = items[c.id]?.bytes ?? 0
             buckets["\(c.pixelWidth)x\(c.pixelHeight)-\(bytes)", default: []].append(c)
         }
+        for (_, bucket) in buckets where bucket.count > 1 {
+            // Ältestes zuerst: Das Original bleibt.
+            for c in bucket.sorted(by: { $0.date < $1.date }).prefix(12) where prints[c.id] == nil {
+                guard let asset = assetsByID[c.id], let cg = await load(asset, side: 512).image else { continue }
+                if let p = Self.featurePrint(cg) { prints[c.id] = p }
+            }
+        }
+        let distance: (SeriesCandidate, SeriesCandidate) -> Float? = { a, b in
+            guard let pa = prints[a.id], let pb = prints[b.id] else { return nil }
+            var d: Float = 0
+            do { try pa.computeDistance(&d, to: pb) } catch { return nil }
+            return d
+        }
         var duplicateIDs = Set<String>()
         for (_, bucket) in buckets where bucket.count > 1 {
-            for c in bucket.prefix(12) where prints[c.id] == nil {
-                if let asset = assetsByID[c.id], let cg = await Self.cgImage(for: asset, side: 512), let p = Self.featurePrint(cg) {
-                    prints[c.id] = p
-                }
-            }
-            for group in SeriesGrouping.duplicates(Array(bucket.prefix(12)), distance: distance) {
-                let groupItems = group.compactMap { items[$0] }
-                if groupItems.count > 1 {
-                    report.duplicates.append(DuplicateGroup(items: groupItems))
-                    duplicateIDs.formUnion(group.dropFirst())
+            let oldestFirst = Array(bucket.sorted { $0.date < $1.date }.prefix(12))
+            for group in SeriesGrouping.duplicates(oldestFirst, distance: distance) {
+                let found = DuplicateGroup(items: group.compactMap { items[$0] })
+                if !found.extras.isEmpty {
+                    report.duplicates.append(found)
+                    duplicateIDs.formUnion(found.extras.map(\.id))
                 }
             }
         }
-        progress(0.9)
+        report.duplicates.sort { ($0.items.first?.date ?? .distantPast) > ($1.items.first?.date ?? .distantPast) }
+        progress(0.95)
 
         // 6. Serien bilden und bestes Bild wählen
         let groups = SeriesGrouping.group(near.filter { !duplicateIDs.contains($0.id) }, distance: distance)
@@ -122,24 +139,37 @@ final class LibraryScanner {
                 guard let item = items[c.id], let m = metrics[c.id] else { return nil }
                 return SeriesMember(item: item, metrics: m)
             }
-            guard members.count >= 2 else { continue }
-            let best = SeriesGrouping.best(members.map(\.metrics))
-            report.series.append(PhotoSeries(id: members[0].id, members: members, keepIndex: best.index, keepReasons: best.reasons))
+            if let first = members.first, let series = PhotoSeries.make(id: first.id, members: members) {
+                report.series.append(series)
+            }
         }
         report.series.sort { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
 
         // 7. Große Videos, größte zuerst
-        report.videos = videos.compactMap { items[$0.localIdentifier] }
-            .filter { $0.bytes >= Self.largeVideoBytes }
-            .sorted { $0.bytes > $1.bytes }
-
-        // 8. Durchgang: alles aus dem laufenden Monat
-        let monthStart = calendar.date(from: calendar.dateComponents([.year, .month], from: now)) ?? now
-        report.monthItems = all.filter { ($0.creationDate ?? .distantPast) >= monthStart }
-            .sorted { ($0.creationDate ?? .distantPast) > ($1.creationDate ?? .distantPast) }
-            .compactMap { items[$0.localIdentifier] }
+        report.videos = report.items.filter { $0.isVideo && $0.bytes >= videoLimit }.sorted { $0.bytes > $1.bytes }
         progress(1)
         return report
+    }
+
+    /// Liest weitere Screenshots („Weitere 400 lesen“). Gibt nur die neuen Ergebnisse zurück.
+    func readMore(_ items: [LibItem], progress: @escaping (Double) -> Void) async -> [String: ScreenshotReading] {
+        var assets: [String: PHAsset] = [:]
+        PHAsset.fetchAssets(withLocalIdentifiers: items.map(\.id), options: nil).enumerateObjects { a, _, _ in assets[a.localIdentifier] = a }
+        return await read(items, assets: assets, progress: progress)
+    }
+
+    /// Text erkennen und Ablauf bestimmen. Was nicht in voller Größe vorliegt (nur iCloud), bleibt „noch nicht gelesen“.
+    private func read(_ items: [LibItem], assets: [String: PHAsset], progress: (Double) -> Void) async -> [String: ScreenshotReading] {
+        var result: [String: ScreenshotReading] = [:]
+        for (i, item) in items.enumerated() {
+            if i % 5 == 0 { progress(Double(i) / Double(max(1, items.count))) }
+            guard let asset = assets[item.id] else { continue }
+            let loaded = await load(asset, side: 1600)
+            guard let cg = loaded.image, !loaded.degraded, let text = Self.recognizeText(cg) else { continue }
+            let finding = ExpiryParser.evaluate(text: text, captured: item.date ?? .now, calendar: calendar)
+            result[item.id] = ScreenshotReading(finding: finding, headline: finding == nil ? "" : Self.headline(text))
+        }
+        return result
     }
 
     // MARK: Einzelteile
@@ -148,7 +178,7 @@ final class LibraryScanner {
         LibItem(id: asset.localIdentifier, bytes: fileSize(asset), date: asset.creationDate,
                 isVideo: asset.mediaType == .video, duration: asset.duration,
                 pixelWidth: asset.pixelWidth, pixelHeight: asset.pixelHeight,
-                isScreenshot: asset.mediaSubtypes.contains(.photoScreenshot))
+                isScreenshot: asset.mediaSubtypes.contains(.photoScreenshot), isFavorite: asset.isFavorite)
     }
 
     /// Summe der echten Dateigrößen aller Teile (Foto, Live-Video, bearbeitete Fassung). Fehlt die Angabe, wird geschätzt.
@@ -164,30 +194,31 @@ final class LibraryScanner {
         return Int64(Double(asset.pixelWidth * asset.pixelHeight) * 0.3)
     }
 
-    private final class Once { var done = false }
-
-    /// Bild in kleiner Größe laden (nur was auf dem iPhone liegt, ohne iCloud-Download).
-    static func cgImage(for asset: PHAsset, side: CGFloat) async -> CGImage? {
-        await withCheckedContinuation { (continuation: CheckedContinuation<CGImage?, Never>) in
+    /// Bild in kleiner Größe laden, höchstens `timeout` Sekunden. Ohne `network` nur, was auf dem iPhone liegt.
+    static func load(_ asset: PHAsset, side: CGFloat, timeout: TimeInterval = imageTimeout, network: Bool = false) async -> TimedImage.Result {
+        await TimedImage.load(timeout: timeout) { deliver in
             let options = PHImageRequestOptions()
             options.deliveryMode = .highQualityFormat
             options.resizeMode = .fast
-            options.isNetworkAccessAllowed = false
+            options.isNetworkAccessAllowed = network
             options.isSynchronous = false
-            let once = Once()
-            PHImageManager.default().requestImage(for: asset, targetSize: CGSize(width: side, height: side),
-                                                  contentMode: .aspectFit, options: options) { image, info in
-                let degraded = (info?[PHImageResultIsDegradedKey] as? NSNumber)?.boolValue ?? false
-                if degraded && image != nil { return }
-                guard !once.done else { return }
-                once.done = true
-                continuation.resume(returning: image?.cgImage)
+            let manager = PHImageManager.default()
+            let request = manager.requestImage(for: asset, targetSize: CGSize(width: side, height: side),
+                                               contentMode: .aspectFit, options: options) { image, info in
+                func flag(_ key: String) -> Bool { (info?[key] as? NSNumber)?.boolValue ?? false }
+                let degraded = flag(PHImageResultIsDegradedKey)
+                // Liegt das Bild nur in iCloud (und darf nicht geladen werden), kommt nach der kleinen Fassung nichts mehr.
+                let ends = !degraded || info?[PHImageErrorKey] != nil || flag(PHImageCancelledKey)
+                    || (!network && flag(PHImageResultIsInCloudKey))
+                deliver(image?.cgImage, degraded, ends)
             }
+            return { manager.cancelImageRequest(request) }
         }
     }
 
     /// Text im Bild erkennen (8 Sprachen, soweit das iPhone sie kann).
-    static func recognizeText(_ image: CGImage) -> String {
+    /// nil = Erkennung ging nicht (der Screenshot gilt dann als nicht gelesen), leer = kein Text im Bild.
+    static func recognizeText(_ image: CGImage) -> String? {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.usesLanguageCorrection = true
@@ -196,7 +227,7 @@ final class LibraryScanner {
         let languages = supported.filter { wanted.contains(String($0.prefix(2))) }
         if !languages.isEmpty { request.recognitionLanguages = languages }
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
-        do { try handler.perform([request]) } catch { return "" }
+        do { try handler.perform([request]) } catch { return nil }
         let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
         return lines.joined(separator: "\n")
     }
@@ -208,9 +239,19 @@ final class LibraryScanner {
         return String((good ?? lines.first ?? "").prefix(40))
     }
 
+    /// Der Simulator hat keinen Bild-Beschleuniger; dort rechnet die Bilderkennung auf dem Prozessor. Auf dem iPhone ohne Wirkung.
+    private static func useCPUInSimulator(_ request: VNRequest) {
+        #if targetEnvironment(simulator)
+        for device in MLComputeDevice.allComputeDevices {
+            if case .cpu = device { request.setComputeDevice(device, for: .main); return }
+        }
+        #endif
+    }
+
     static func featurePrint(_ image: CGImage) -> VNFeaturePrintObservation? {
         let request = VNGenerateImageFeaturePrintRequest()
         request.revision = VNGenerateImageFeaturePrintRequestRevision2
+        useCPUInSimulator(request)
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
         do { try handler.perform([request]) } catch { return nil }
         return request.results?.first
@@ -224,6 +265,8 @@ final class LibraryScanner {
 
         let quality = VNDetectFaceCaptureQualityRequest()
         let landmarks = VNDetectFaceLandmarksRequest()
+        useCPUInSimulator(quality)
+        useCPUInSimulator(landmarks)
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
         try? handler.perform([quality, landmarks])
         let qualities: [Double] = (quality.results ?? []).compactMap { observation -> Double? in
@@ -263,5 +306,29 @@ final class LibraryScanner {
         }
         if ok { return (pixels, w, h) }
         return ([UInt8](), 0, 0)
+    }
+}
+
+/// Merkt sich gelesene Screenshots auf diesem iPhone (Zwischenspeicher, nicht im Backup), damit jeder nur einmal gelesen wird.
+enum ReadingCache {
+    /// Bei jeder Änderung an `ExpiryParser` erhöhen, dann wird neu gelesen.
+    static let version = 2
+
+    private static var url: URL? {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("gelesen-v\(version).json")
+    }
+
+    static func load(from file: URL? = nil) -> [String: ScreenshotReading] {
+        guard let url = file ?? url, let data = try? Data(contentsOf: url) else { return [:] }
+        return (try? JSONDecoder().decode([String: ScreenshotReading].self, from: data)) ?? [:]
+    }
+
+    static func save(_ readings: [String: ScreenshotReading], to file: URL? = nil) {
+        guard let url = file ?? url, let data = try? JSONEncoder().encode(readings) else { return }
+        try? data.write(to: url, options: [.atomic, .completeFileProtection])
+    }
+
+    static func clear() {
+        if let url { try? FileManager.default.removeItem(at: url) }
     }
 }

@@ -6,9 +6,9 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "lichtung"
 
-    /// Kern-Gestaltung „premium“ mit Azur #1D7CF2 als einziger Akzentfarbe (Grundstil „Saldo Karten“, DESIGN_STANDARD).
+    /// Kern-Gestaltung „premium“ mit Azur #1677F2 als einziger Akzentfarbe (Grundstil „Saldo Karten“, DESIGN_STANDARD).
     static let theme = Theme.premium(
-        accent: Color(hex: 0x1D7CF2),
+        accent: Color(hex: 0x1677F2),
         onAccent: .white,
         scanSymbol: "rectangle.stack",
         layout: LayoutVariants(
@@ -60,7 +60,11 @@ enum AppRecipe {
             "settings.noFree": T("kern.noFree"),
             "settings.demoMode": T("kern.demoMode"),
             "settings.delete.message": T("kern.delete.message"),
-            "paywall.calm.free": T("kern.paywall.free")
+            "paywall.calm.free": T("kern.paywall.free"),
+            // Kurze Verweise, damit alle drei unter dem Kaufknopf in eine Zeile passen (Lichtung-D6).
+            "paywall.restore": T("kern.paywall.restore"),
+            "paywall.terms": T("kern.paywall.terms"),
+            "paywall.privacy": T("kern.paywall.privacy")
         ]
     )
 

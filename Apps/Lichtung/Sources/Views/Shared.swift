@@ -64,21 +64,11 @@ extension AreaKind {
 }
 
 extension ExpiredShot {
-    /// Stempel: „ABGELAUFEN 3.11.“, „FRIST 30.11.“, „VORBEI 12.5.“ oder „VERMUTLICH 30.9.“.
-    var stampText: String {
-        let day = Fmt.dayMonth(expiresOn)
-        if !isSure { return T("stamp.probably", day) }
-        switch kind {
-        case .parcelCode: return T("stamp.deadline", day)
-        case .ticket: return T("stamp.over", day)
-        default: return T("stamp.expired", day)
-        }
-    }
-
     /// Grund in einem Satz: „Flug am 3.11. – vorbei“.
     var reasonText: String {
         let day = Fmt.dayMonth(expiresOn)
         if !dateFromText && kind != .oneTimeCode { return T("why.estimated", kind.title) }
+        if dateFromText && !isSure { return T("why.unsure", day) }
         switch kind {
         case .boardingPass: return T("why.boardingPass", day)
         case .parcelCode: return T("why.parcelCode", day)
@@ -148,6 +138,11 @@ struct LichtSheets: ViewModifier {
                 Button(T("action.ok"), role: .cancel) {}
             } message: {
                 Text(T("delete.failed.body"))
+            }
+            .alert(T("delete.changed.title"), isPresented: Binding(get: { active && store.libraryChanged }, set: { store.libraryChanged = $0 })) {
+                Button(T("action.ok"), role: .cancel) {}
+            } message: {
+                Text(T("delete.changed.body"))
             }
     }
 }

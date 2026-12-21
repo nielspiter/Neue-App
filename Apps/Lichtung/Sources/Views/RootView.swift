@@ -5,6 +5,7 @@ import PhotoCore
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(LibraryStore.self) private var store
+    @Environment(\.scenePhase) private var scenePhase
     @State private var tab = "start"
     @State private var showPass = false
 
@@ -37,7 +38,14 @@ struct RootView: View {
         }
         .lichtSheets(active: !showPass)
         .reviewPrompt(core: core, isBusy: showPass)
-        .task { await store.scanIfNeeded() }
+        .task { await store.refresh() }
+        // Zurück aus der Fotos-App oder den Einstellungen: abgleichen, bei neuen Bildern neu durchsehen.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await store.refresh() } }
+        }
+        #if DEBUG
+        .overlay(alignment: .top) { if UITestSupport.isOn { UITestPanel() } }
+        #endif
         .onAppear {
             switch ScreenshotSupport.startTab {
             case "expired": tab = "expired"

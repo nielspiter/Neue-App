@@ -179,10 +179,25 @@ struct LimitSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text(T("limit.title", FreeAllowance.limit - store.freeLeft, FreeAllowance.limit))
+                Text(store.freeLeft > 0 ? T("limit.title.partial", store.pending?.items.count ?? 0, store.freeLeft)
+                     : T("limit.title", FreeAllowance.limit - store.freeLeft, FreeAllowance.limit))
                     .lFont(.head(24)).foregroundStyle(LStyle.fg)
                 Text(T("limit.body", Fmt.month(.now), FreeAllowance.limit - store.freeLeft, Fmt.dayMonthShort(reset)))
                     .textRole(.body).foregroundStyle(LStyle.fg)
+                if store.freeLeft > 0, store.pending != nil {
+                    Button {
+                        dismiss()
+                        // Erst das Blatt schließen, dann fragt iOS nach.
+                        Task {
+                            try? await Task.sleep(nanoseconds: 600_000_000)
+                            if await store.deletePendingWithinLimit() { core.notePositiveMoment() }
+                        }
+                    } label: {
+                        Text(T("limit.partial", store.freeLeft)).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(LButtonStyle())
+                    .accessibilityIdentifier("limit.partial")
+                }
                 HStack(spacing: 8) {
                     Button { showPaywall = true } label: {
                         VStack(spacing: 2) {
@@ -192,7 +207,7 @@ struct LimitSheet: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                     }
-                    .buttonStyle(LButtonStyle(kind: .black))
+                    .buttonStyle(LButtonStyle(kind: store.freeLeft > 0 && store.pending != nil ? .outline : .filled))
                     Button { showPaywall = true } label: {
                         VStack(spacing: 2) {
                             Text(T("limit.monthly", monthlyPrice)).textRole(.bodyStrong)

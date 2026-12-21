@@ -31,16 +31,20 @@ enum DemoLibrary {
     static func report(now: Date = .now) -> LibraryReport {
         var r = LibraryReport()
         let year = Calendar.current.component(.year, from: now)
+        // Monat des Durchgangs: Bordkarte und Code liegen darin, damit sie dort vorkommen und sicher vorbei sind.
+        let passStart = PassMonth.preset(now: now)
+        r.passMonth = passStart
+        func inPass(_ day: Int) -> Date { Calendar.current.date(byAdding: .day, value: day - 1, to: passStart) ?? passStart }
 
         // Abgelaufene Screenshots (14)
         let expired: [(String, String, ScreenshotKind, Date, Bool, Double, Int64)] = [
-            ("OS 211 VIE-BER", T("demo.boarding"), .boardingPass, date(year, 11, 3), true, 0.95, 2_100),
+            ("OS 211 VIE-BER", T("demo.boarding"), .boardingPass, inPass(3), true, 0.95, 2_100),
             ("PAKETSHOP 418-22", T("demo.parcel"), .parcelCode, date(year, 11, 30), true, 0.9, 900),
             ("STADTHALLE 12.5.", T("demo.concert"), .ticket, date(year, 5, 12), true, 0.95, 3_000),
             ("HOTEL BERGEN", T("demo.hotel"), .reservation, date(year, 11, 6), true, 0.9, 1_400),
             ("SENDUNG 00340", T("demo.tracking"), .parcelCode, date(year, 11, 21), true, 0.9, 1_100),
             ("PARKSCHEIN", T("demo.parking"), .ticket, date(year, 9, 30), false, 0.55, 600),
-            ("CODE 482913", T("demo.code"), .oneTimeCode, date(year, 12, 2), false, 0.9, 400),
+            ("CODE 482913", T("demo.code"), .oneTimeCode, inPass(4), false, 0.9, 400),
             ("ÖBB WIEN-GRAZ", T("demo.train"), .ticket, date(year, 10, 18), true, 0.9, 1_800),
             ("KINO 7 REIHE F", T("demo.cinema"), .ticket, date(year, 10, 4), true, 0.9, 2_200),
             ("GUTSCHEIN -20 %", T("demo.voucher"), .voucher, date(year, 10, 31), true, 0.85, 1_300),
@@ -58,13 +62,13 @@ enum DemoLibrary {
         // 41 Serien, zusammen ca. 1,48 GB, die erste ist „Seeufer, 12. Okt.“ mit 7 Bildern.
         var series: [PhotoSeries] = []
         let seeufer: [ShotMetrics] = [
-            ShotMetrics(sharpness: 410, faceQuality: 0.41, eyesOpen: 3, faces: 3, brightness: 0.5),
-            ShotMetrics(sharpness: 820, faceQuality: 0.48, eyesOpen: 2, faces: 3, brightness: 0.5),
-            ShotMetrics(sharpness: 1260, faceQuality: 0.71, eyesOpen: 3, faces: 3, brightness: 0.52),
-            ShotMetrics(sharpness: 300, faceQuality: 0.35, eyesOpen: 3, faces: 3, brightness: 0.47),
-            ShotMetrics(sharpness: 1180, faceQuality: 0.66, eyesOpen: 3, faces: 3, brightness: 0.5),
-            ShotMetrics(sharpness: 990, faceQuality: 0.52, eyesOpen: 1, faces: 3, brightness: 0.49),
-            ShotMetrics(sharpness: 520, faceQuality: 0.44, eyesOpen: 3, faces: 3, brightness: 0.5),
+            ShotMetrics(sharpness: 410, faceQuality: 0.41, eyesOpen: 1, faces: 1, brightness: 0.5),
+            ShotMetrics(sharpness: 820, faceQuality: 0.48, eyesOpen: 0, faces: 1, brightness: 0.5),
+            ShotMetrics(sharpness: 1260, faceQuality: 0.71, eyesOpen: 1, faces: 1, brightness: 0.52),
+            ShotMetrics(sharpness: 300, faceQuality: 0.35, eyesOpen: 1, faces: 1, brightness: 0.47),
+            ShotMetrics(sharpness: 1180, faceQuality: 0.66, eyesOpen: 1, faces: 1, brightness: 0.5),
+            ShotMetrics(sharpness: 990, faceQuality: 0.52, eyesOpen: 0, faces: 1, brightness: 0.49),
+            ShotMetrics(sharpness: 520, faceQuality: 0.44, eyesOpen: 1, faces: 1, brightness: 0.5),
         ]
         func makeSeries(_ id: String, _ start: Date, _ metrics: [ShotMetrics], _ each: Int64) -> PhotoSeries {
             let members = metrics.enumerated().map { i, m in
@@ -72,7 +76,8 @@ enum DemoLibrary {
                                          tone: 0.35 + Double(i % 3) * 0.08), metrics: m)
             }
             let best = SeriesGrouping.best(metrics)
-            return PhotoSeries(id: id, members: members, keepIndex: best.index, keepReasons: best.reasons)
+            return PhotoSeries.make(id: id, members: members)
+                ?? PhotoSeries(id: id, members: members, keepIndex: best.index, keepReasons: best.reasons)
         }
         series.append(makeSeries("demo-ser-0", date(year, 10, 12, 16, 4), seeufer, 3_400_000))
         for k in 1..<41 {
@@ -115,19 +120,15 @@ enum DemoLibrary {
                     pixelHeight: v.3, isScreenRecording: v.5, demo: DemoLook(head: "", tone: 0.3, label: v.6, palette: palette(for: "demo-\(v.0)-x")))
         }
 
-        // Durchgang: 112 Bilder im laufenden Monat, die Bordkarte zuerst.
-        var month: [LibItem] = [r.expired[6].item]
-        let start = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: now)) ?? now
-        for i in 0..<111 {
-            month.append(photo("demo-month-\(i)", Int64(2_200_000 + (i % 7) * 400_000), start.addingTimeInterval(Double(i) * 3_600 * 5),
+        // Durchgang: 112 Bilder im Monat, Bordkarte und Code zuerst.
+        var month: [LibItem] = [r.expired[0].item, r.expired[6].item]
+        for i in 0..<110 {
+            month.append(photo("demo-month-\(i)", Int64(2_200_000 + (i % 7) * 400_000), passStart.addingTimeInterval(Double(110 - i) * 3_600 * 5),
                                tone: 0.3 + Double(i % 5) * 0.1))
         }
-        // Bordkarte ganz vorne zeigen
-        month.insert(r.expired[0].item, at: 0)
-        month.removeLast()
-        r.monthItems = month
+        r.items = month
         r.scannedCount = 8_412
-        r.scannedBytes = 118_000_000_000
+        r.scannedBytes = 38_000_000_000
         r.scannedAt = now
         return r
     }

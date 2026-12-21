@@ -1,0 +1,133 @@
+#if DEBUG
+import AVFoundation
+import Photos
+import SwiftUI
+import UIKit
+
+/// Nur für die Prüf-Läufe im Simulator (`-uiTestSeed YES`), nicht in der App aus dem Store: legt echte Bilder in der
+/// Fotos-Mediathek des Simulators an, damit Durchsicht, Schutz des letzten Bildes und Löschen wirklich ausgeführt werden.
+@MainActor
+enum UITestSupport {
+    static var isOn: Bool { UserDefaults.standard.bool(forKey: "uiTestSeed") }
+
+    static func seedIfAsked() async {
+        guard isOn, !UserDefaults.standard.bool(forKey: "uiTestSeeded") else { return }
+        let day: TimeInterval = 86_400
+        let base = Date.now.addingTimeInterval(-40 * day)
+        // Zwei Serien zu je drei Bildern (das mittlere ist das schärfste), eine exakte Kopie, ein Video.
+        for (n, start) in [base, base.addingTimeInterval(-5 * day)].enumerated() {
+            for i in 0..<3 {
+                await add(picture(seed: n + 1, shift: CGFloat(i) * 4, blurred: i != 1), at: start.addingTimeInterval(Double(i)))
+            }
+        }
+        let copy = picture(seed: 9, shift: 0, blurred: false)
+        await add(copy, at: base.addingTimeInterval(-10 * day))
+        await add(copy, at: base.addingTimeInterval(-9 * day))
+        if let movie = await video() {
+            try? await PHPhotoLibrary.shared().performChanges {
+                PHAssetCreationRequest.creationRequestForAssetFromVideo(atFileURL: movie)?.creationDate = base
+            }
+        }
+        UserDefaults.standard.set(true, forKey: "uiTestSeeded")
+    }
+
+    private static func add(_ data: Data, at date: Date) async {
+        try? await PHPhotoLibrary.shared().performChanges {
+            let request = PHAssetCreationRequest.forAsset()
+            request.addResource(with: .photo, data: data, options: nil)
+            request.creationDate = date
+        }
+    }
+
+    /// Buntes Muster; gleiche Zahl = gleiches Motiv.
+    private static func picture(seed: Int, shift: CGFloat, blurred: Bool) -> Data {
+        let size = CGSize(width: 1200, height: 900)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        var state = UInt64(seed) &* 7_919
+        func next(_ max: CGFloat) -> CGFloat {
+            state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return CGFloat((state >> 33) % 10_000) / 10_000 * max
+        }
+        let sharp = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            UIColor(hue: CGFloat(seed) * 0.23, saturation: 0.35, brightness: 0.9, alpha: 1).setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            for _ in 0..<60 {
+                UIColor(hue: next(1), saturation: 0.7, brightness: 0.3 + next(0.6), alpha: 1).setFill()
+                let r = 20 + next(120)
+                context.cgContext.fillEllipse(in: CGRect(x: next(1200) + shift, y: next(900), width: r, height: r))
+            }
+        }
+        guard blurred else { return sharp.jpegData(compressionQuality: 0.9) ?? Data() }
+        let small = CGSize(width: 150, height: 112)
+        let tiny = UIGraphicsImageRenderer(size: small, format: format).image { _ in sharp.draw(in: CGRect(origin: .zero, size: small)) }
+        let soft = UIGraphicsImageRenderer(size: size, format: format).image { _ in tiny.draw(in: CGRect(origin: .zero, size: size)) }
+        return soft.jpegData(compressionQuality: 0.9) ?? Data()
+    }
+
+    /// Drei Sekunden Farbwechsel als H.264.
+    private static func video() async -> URL? {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("test.mov")
+        try? FileManager.default.removeItem(at: url)
+        guard let writer = try? AVAssetWriter(outputURL: url, fileType: .mov) else { return nil }
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
+            AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 640, AVVideoHeightKey: 480,
+        ])
+        let adaptor = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [
+            kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+            kCVPixelBufferWidthKey as String: 640, kCVPixelBufferHeightKey as String: 480,
+        ])
+        writer.add(input)
+        guard writer.startWriting() else { return nil }
+        writer.startSession(atSourceTime: .zero)
+        for frame in 0..<90 {
+            while !input.isReadyForMoreMediaData { try? await Task.sleep(nanoseconds: 5_000_000) }
+            var buffer: CVPixelBuffer?
+            CVPixelBufferCreate(nil, 640, 480, kCVPixelFormatType_32BGRA, nil, &buffer)
+            guard let buffer else { continue }
+            CVPixelBufferLockBaseAddress(buffer, [])
+            if let base = CVPixelBufferGetBaseAddress(buffer) {
+                memset(base, Int32(frame * 2), CVPixelBufferGetBytesPerRow(buffer) * 480)
+            }
+            CVPixelBufferUnlockBaseAddress(buffer, [])
+            adaptor.append(buffer, withPresentationTime: CMTime(value: CMTimeValue(frame), timescale: 30))
+        }
+        input.markAsFinished()
+        await writer.finishWriting()
+        return writer.status == .completed ? url : nil
+    }
+
+    /// Löscht das bleibende Bild der ersten Serie an der App vorbei, so wie es die Fotos-App täte.
+    static func deleteKeeperOutside(_ store: LibraryStore) async {
+        guard let first = store.report?.series.first else { return }
+        let id = first.members[first.keepIndex].id
+        try? await PHPhotoLibrary.shared().performChanges {
+            PHAssetChangeRequest.deleteAssets(PHAsset.fetchAssets(withLocalIdentifiers: [id], options: nil))
+        }
+    }
+}
+
+/// Schmale Prüfleiste oben: Zahlen aus der echten Mediathek und das Löschen „von außen“.
+struct UITestPanel: View {
+    @Environment(LibraryStore.self) private var store
+    @State private var count = 0
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text("\(count)").accessibilityIdentifier("ui.count")
+            Text("\(store.report?.series.count ?? -1)").accessibilityIdentifier("ui.series")
+            Text("\(store.report?.duplicates.count ?? -1)").accessibilityIdentifier("ui.duplicates")
+            Text(store.isScanning ? "liest" : (store.report == nil ? "leer" : "fertig")).accessibilityIdentifier("ui.state")
+            Button("Außen löschen") { Task { await UITestSupport.deleteKeeperOutside(store) } }
+                .accessibilityIdentifier("ui.deleteKeeper")
+        }
+        .font(.system(size: 9))
+        .task {
+            while !Task.isCancelled {
+                if store.hasAccess { count = PHAsset.fetchAssets(with: nil).count }
+                try? await Task.sleep(nanoseconds: 500_000_000)
+            }
+        }
+    }
+}
+#endif

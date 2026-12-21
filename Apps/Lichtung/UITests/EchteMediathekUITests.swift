@@ -1,0 +1,116 @@
+import XCTest
+
+/// Läuft mit echten Bildern in der Fotos-Mediathek des Simulators: Zugriff, Durchsicht, Video abspielen, Abbruch und
+/// Bestätigung der iOS-Rückfrage, Schutz des letzten Bildes einer Serie, wenn das beste außerhalb der App gelöscht wurde.
+final class EchteMediathekUITests: XCTestCase {
+    private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    private let args = ["-shotStage", "2", "-uiTestSeed", "YES", "-uiTestVideoLimit", "1000",
+                        "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+
+    override func setUp() { continueAfterFailure = false }
+
+    private func launch(_ extra: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = args + extra
+        app.launch()
+        return app
+    }
+
+    /// Tippt in einer Systemabfrage auf den ersten passenden Knopf.
+    private func answer(_ labels: [String], in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let match = NSPredicate(format: "label IN %@", labels)
+        let end = Date().addingTimeInterval(20)
+        while Date() < end {
+            for host in [springboard, app] {
+                let button = host.buttons.matching(match).firstMatch
+                if button.exists, button.isHittable { button.tap(); return }
+            }
+            usleep(300_000)
+        }
+        let seen = springboard.buttons.allElementsBoundByIndex.prefix(20).map(\.label)
+        XCTFail("Systemabfrage nicht gefunden: \(labels), Knöpfe: \(seen)", file: file, line: line)
+    }
+
+    private func label(_ id: String, _ app: XCUIApplication) -> String { app.staticTexts[id].label }
+
+    private func wait(_ what: String, timeout: TimeInterval, _ condition: () -> Bool) {
+        let end = Date().addingTimeInterval(timeout)
+        while Date() < end { if condition() { return }; usleep(400_000) }
+        XCTFail(what)
+    }
+
+    private func photo(_ name: String) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    func testDurchsichtUndLoeschenMitEchtenBildern() throws {
+        var app = launch()
+        let allow = app.buttons["Zugriff erlauben"]
+        if allow.waitForExistence(timeout: 20) {
+            allow.tap()
+            answer(["Allow Full Access", "Vollen Zugriff erlauben", "Allow Access to All Photos", "Zugriff auf alle Fotos erlauben"], in: app)
+        }
+        wait("Durchsicht wird nicht fertig", timeout: 180) { label("ui.state", app) == "fertig" && label("ui.series", app) != "-1" }
+        XCTAssertGreaterThanOrEqual(Int(label("ui.series", app)) ?? 0, 2, "Zwei Serien angelegt")
+        XCTAssertGreaterThanOrEqual(Int(label("ui.duplicates", app)) ?? 0, 1, "Eine exakte Kopie angelegt")
+        let before = Int(label("ui.count", app)) ?? 0
+        XCTAssertGreaterThan(before, 8)
+
+        // P5: Video vor dem Löschen abspielen
+        app.buttons["start.area.videos"].tap()
+        let play = app.buttons["video.play"].firstMatch
+        XCTAssertTrue(play.waitForExistence(timeout: 10))
+        play.tap()
+        XCTAssertTrue(app.staticTexts["viewer.playing"].waitForExistence(timeout: 30), "Video spielt nicht")
+        photo("video-spielt")
+        app.buttons["viewer.close"].tap()
+
+        // Erste Serie: großes Bild öffnen, dann Löschen abbrechen – nichts gezählt, kein Fehler
+        app.buttons["Serien"].firstMatch.tap()
+        let row = app.buttons["series.row"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.tap()
+        let keeper = app.buttons["series.keeper"]
+        XCTAssertTrue(keeper.waitForExistence(timeout: 10))
+        keeper.tap()
+        XCTAssertTrue(app.buttons["viewer.close"].waitForExistence(timeout: 10))
+        app.buttons["viewer.close"].tap()
+        let delete = app.buttons["bar.delete"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 10))
+        delete.tap()
+        answer(["Don’t Allow", "Don't Allow", "Nicht erlauben"], in: app)
+        sleep(2)
+        XCTAssertFalse(app.alerts["Nicht gelöscht"].exists, "Abbruch ist kein Fehler")
+        XCTAssertEqual(Int(label("ui.count", app)), before)
+
+        // Bestätigen: zwei Bilder weg, die Bilanz zählt genau diese
+        delete.tap()
+        answer(["Delete", "Löschen"], in: app)
+        let count = app.staticTexts["2 Bilder und Videos"]
+        XCTAssertTrue(count.waitForExistence(timeout: 20), "Bilanz fehlt")
+        photo("bilanz")
+        app.buttons["balance.done"].tap()
+        wait("Zwei Bilder sollten weg sein", timeout: 20) { Int(label("ui.count", app)) == before - 2 }
+
+        // Zweite Serie: bestes Bild wird außerhalb gelöscht, die App erfährt davon nichts (Beobachter aus)
+        app.terminate()
+        app = launch(["-uiTestNoObserver", "YES"])
+        wait("Zweite Durchsicht", timeout: 180) { label("ui.state", app) == "fertig" && (Int(label("ui.series", app)) ?? 0) >= 1 }
+        app.buttons["Serien"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["series.row"].firstMatch.waitForExistence(timeout: 10))
+        app.buttons["series.row"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["series.keeper"].waitForExistence(timeout: 10))
+        app.buttons["ui.deleteKeeper"].tap()
+        answer(["Delete", "Löschen"], in: app)
+        wait("Bestes Bild sollte weg sein", timeout: 20) { Int(label("ui.count", app)) == before - 3 }
+        sleep(2)
+        if app.buttons["bar.delete"].firstMatch.exists { app.buttons["bar.delete"].firstMatch.tap() }
+        let changed = app.alerts["Nichts gelöscht"]
+        XCTAssertTrue(changed.waitForExistence(timeout: 15), "Hinweis fehlt")
+        photo("nichts-geloescht")
+        XCTAssertEqual(Int(label("ui.count", app)), before - 3, "Die übrigen Bilder der Serie müssen noch da sein")
+    }
+}

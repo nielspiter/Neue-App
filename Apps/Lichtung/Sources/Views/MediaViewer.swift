@@ -1,0 +1,148 @@
+import AVKit
+import Photos
+import PhotoCore
+import SwiftUI
+import UIKit
+
+/// Bild bildschirmfüllend mit Zoom, Video zum Abspielen: vor dem Löschen genau ansehen (Lichtung-P5).
+/// Liegt das Original nur in iCloud, lädt iOS es dafür auf dieses iPhone.
+struct MediaViewer: View {
+    let item: LibItem
+    @Environment(\.dismiss) private var dismiss
+    @State private var image: UIImage?
+    @State private var player: AVPlayer?
+    @State private var failed = false
+    @State private var isPlaying = false
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            if let player {
+                VideoPlayer(player: player)
+                    .ignoresSafeArea(edges: .bottom)
+            } else if let image {
+                ZoomableImage(image: image).ignoresSafeArea()
+                    .accessibilityLabel(caption)
+            } else if let demo = item.demo {
+                demoContent(demo)
+            } else if failed {
+                Text(T("viewer.failed")).textRole(.body).foregroundStyle(.white).multilineTextAlignment(.center).padding(32)
+            } else {
+                VStack(spacing: 12) {
+                    ProgressView().tint(.white)
+                    Text(T("viewer.loading")).textRole(.note).foregroundStyle(.white.opacity(0.8))
+                }
+            }
+        }
+        .overlay(alignment: .top) {
+            HStack {
+                Text(caption).font(.system(.subheadline)).foregroundStyle(.white)
+                    .accessibilityIdentifier(isPlaying ? "viewer.playing" : "viewer.caption")
+                Spacer()
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
+                        .frame(width: 44, height: 44).background(Circle().fill(Color.white.opacity(0.18)))
+                }
+                .accessibilityLabel(T("action.close"))
+                .accessibilityIdentifier("viewer.close")
+            }
+            .padding(.horizontal, LStyle.gutter)
+            .padding(.top, 8)
+        }
+        .task { await load() }
+        .onDisappear { player?.pause() }
+    }
+
+    private var caption: String {
+        [item.date.map(Fmt.dayMonthShort), item.isVideo ? ByteFormat.duration(item.duration) : nil, Fmt.bytes(item.bytes)]
+            .compactMap { $0 }.joined(separator: " · ")
+    }
+
+    @ViewBuilder private func demoContent(_ demo: DemoLook) -> some View {
+        if demo.head.isEmpty, let photo = DemoThumb.photo(demo.palette) {
+            ZoomableImage(image: photo).ignoresSafeArea()
+        } else {
+            DemoThumb(look: demo).aspectRatio(1179 / 2556, contentMode: .fit).padding(.top, 64)
+        }
+    }
+
+    private func load() async {
+        guard item.demo == nil else { return }
+        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [item.id], options: nil).firstObject else { failed = true; return }
+        if item.isVideo {
+            guard let playable = await Self.playerItem(asset) else { failed = true; return }
+            let p = AVPlayer(playerItem: playable)
+            player = p
+            p.play()
+            // Läuft es wirklich? Erst wenn die Zeit fortschreitet.
+            for _ in 0..<100 where !Task.isCancelled {
+                if p.currentTime().seconds > 0.1 { isPlaying = true; return }
+                try? await Task.sleep(nanoseconds: 200_000_000)
+            }
+        } else {
+            let result = await LibraryScanner.load(asset, side: 3000, timeout: 60, network: true)
+            if let cg = result.image { image = UIImage(cgImage: cg) } else { failed = true }
+        }
+    }
+
+    private static func playerItem(_ asset: PHAsset) async -> AVPlayerItem? {
+        await withCheckedContinuation { continuation in
+            let options = PHVideoRequestOptions()
+            options.isNetworkAccessAllowed = true
+            options.deliveryMode = .automatic
+            PHImageManager.default().requestPlayerItem(forVideo: asset, options: options) { item, _ in
+                continuation.resume(returning: item)
+            }
+        }
+    }
+}
+
+/// Bild mit Zwei-Finger-Zoom und Doppeltipp.
+private struct ZoomableImage: UIViewRepresentable {
+    let image: UIImage
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UIScrollView {
+        let scroll = UIScrollView()
+        scroll.delegate = context.coordinator
+        scroll.maximumZoomScale = 6
+        scroll.showsVerticalScrollIndicator = false
+        scroll.showsHorizontalScrollIndicator = false
+        scroll.contentInsetAdjustmentBehavior = .never
+        let view = context.coordinator.imageView
+        view.contentMode = .scaleAspectFit
+        view.frame = scroll.bounds
+        view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.isUserInteractionEnabled = true
+        scroll.addSubview(view)
+        let twice = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.toggleZoom(_:)))
+        twice.numberOfTapsRequired = 2
+        scroll.addGestureRecognizer(twice)
+        return scroll
+    }
+
+    func updateUIView(_ scroll: UIScrollView, context: Context) {
+        context.coordinator.imageView.image = image
+    }
+
+    final class Coordinator: NSObject, UIScrollViewDelegate {
+        let imageView = UIImageView()
+        func viewForZooming(in scrollView: UIScrollView) -> UIView? { imageView }
+
+        @objc func toggleZoom(_ tap: UITapGestureRecognizer) {
+            guard let scroll = tap.view as? UIScrollView else { return }
+            if scroll.zoomScale > 1 { scroll.setZoomScale(1, animated: true); return }
+            let point = tap.location(in: imageView)
+            let size = CGSize(width: scroll.bounds.width / 3, height: scroll.bounds.height / 3)
+            scroll.zoom(to: CGRect(x: point.x - size.width / 2, y: point.y - size.height / 2, width: size.width, height: size.height), animated: true)
+        }
+    }
+}
+
+extension View {
+    /// Öffnet das Bild oder Video bildschirmfüllend, sobald `item` gesetzt ist.
+    func mediaViewer(_ item: Binding<LibItem?>) -> some View {
+        fullScreenCover(item: item) { MediaViewer(item: $0) }
+    }
+}

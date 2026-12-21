@@ -8,12 +8,13 @@ enum StartRoute: Hashable {
     case series(String)
 }
 
-/// Start „Nächster Schritt zuerst“ (Entwurf 5) mit MB-Maßstab aus Entwurf 2: oben groß der nächste Bereich mit
-/// Megabyte und „Jetzt prüfen“, darunter der Maßstab und die übrigen Bereiche nummeriert mit MB, „zusammen 2,4 GB“.
+/// Start (Lichtung-D1/D2): große Zahl, eine Zeile, blau abgestufter Balken der Mediathek, darunter der eine gefüllte
+/// Knopf und die Bereiche als ruhige Zeilen.
 struct StartView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.openURL) private var openURL
     @State private var path: [StartRoute] = []
+    @State private var showsInfo = false
     let onPass: () -> Void
 
     var body: some View {
@@ -37,7 +38,13 @@ struct StartView: View {
                 }
             }
             .onAppear {
-                if ScreenshotSupport.startTab == "videos", path.isEmpty { path = [.area(.videos)] }
+                guard path.isEmpty else { return }
+                switch ScreenshotSupport.startTab {
+                case "videos": path = [.area(.videos)]
+                case "duplicates": path = [.area(.duplicates)]
+                case "old": path = [.area(.oldScreenshots)]
+                default: break
+                }
             }
         }
     }
@@ -65,28 +72,29 @@ struct StartView: View {
         return all
     }
 
-    /// Gruppen des Saldos: sicher weg · kurz prüfen · groß (Entwürfe Fassung 2, Start c2 „Kontoauszug“).
-    static let groups: [(key: String, areas: [AreaKind])] = [
-        ("start.group.safe", [.expired]),
-        ("start.group.check", [.series, .duplicates, .oldScreenshots]),
-        ("start.group.big", [.videos]),
-    ]
+    /// Beschriftung und Ziel des einen Hauptknopfs: sicher Abgelaufenes löschen, sonst den größten Bereich prüfen.
+    static func primary(_ report: LibraryReport, order: [AreaKind]) -> (title: String, area: AreaKind)? {
+        if report.bytes(.expired) > 0 { return (T("start.deleteSafe", Fmt.bytes(report.bytes(.expired))), .expired) }
+        guard let next = order.first else { return nil }
+        return (T("start.checkArea", next.title), next)
+    }
 
     private func content(_ report: LibraryReport) -> some View {
         let order = Self.order(report, goal: OnboardingStore.load()["goal"])
         let total = report.proposedBytes + report.bytes(.videos)
+        let rows = AreaKind.allCases.filter { report.count($0) > 0 }
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(T("start.kicker", Fmt.dayMonth(report.scannedAt))).lFont(.label).foregroundStyle(LStyle.mute)
+                    Text("FotoSaldo").lFont(.label).foregroundStyle(LStyle.fg)
                     Spacer()
                     if store.isScanning {
                         ProgressView().controlSize(.small)
                     } else {
-                        Text(T("start.asOf", Fmt.time(report.scannedAt))).lFont(.label).foregroundStyle(LStyle.mute)
+                        Text(T("start.asOf", Fmt.time(report.scannedAt))).textRole(.note).foregroundStyle(LStyle.mute)
                     }
                 }
-                .padding(.bottom, 10)
+                .padding(.bottom, 14)
 
                 if store.access == .limited {
                     limitedHint.padding(.bottom, 12)
@@ -96,65 +104,89 @@ struct StartView: View {
                     emptyBlock
                 } else {
                     Text(Fmt.bytes(total))
-                        .lFont(.display(52))
+                        .lFont(.display(60))
                         .foregroundStyle(LStyle.fg)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .accessibilityLabel(T("start.saldo.a11y", Fmt.bytes(total)))
-                    Text(T("start.saldo.note")).textRole(.note).foregroundStyle(LStyle.mute)
-                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 6) {
+                        Text(T("start.canGo")).font(.system(.body)).foregroundStyle(LStyle.sub)
+                        Button { showsInfo = true } label: {
+                            Image(systemName: "info.circle").font(.system(size: 17)).foregroundStyle(LStyle.sub)
+                                .frame(width: 32, height: 32).contentShape(Rectangle())
+                        }
+                        .accessibilityLabel(T("start.info"))
+                    }
+                    LibraryBar(report: report).padding(.top, 10)
+                    Text(T("start.ofTotal", Fmt.bytes(report.scannedBytes))).textRole(.note).foregroundStyle(LStyle.mute)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                         .padding(.top, 6)
-                    MBRuler(segments: (LibraryReport.counted + [.videos]).map { RulerSegment(area: $0, bytes: report.bytes($0)) })
-                        .padding(.top, 16)
 
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(Self.groups, id: \.key) { group in
-                            let areas = group.areas.filter { report.count($0) > 0 }
-                            if !areas.isEmpty {
-                                Text(T(group.key)).lFont(.label)
-                                    .foregroundStyle(group.key == "start.group.safe" ? LStyle.ac : LStyle.mute)
-                                    .padding(.top, 14)
-                                ForEach(areas, id: \.self) { area in
-                                    Button { path.append(.area(area)) } label: {
-                                        AreaRow(area: area, report: report)
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                            }
+                    if let main = Self.primary(report, order: order) {
+                        Button { path.append(.area(main.area)) } label: {
+                            Text(main.title).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
                         }
-                    }
-                    .lCard(padding: 16)
-                    .padding(.top, 20)
-
-                    if let next = order.first {
-                        Button { path.append(.area(next)) } label: {
-                            Text(T("start.check")).frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(LButtonStyle(kind: .black))
-                        .padding(.top, 16)
+                        .buttonStyle(LButtonStyle())
+                        .padding(.top, 14)
+                        .accessibilityIdentifier("start.primary")
                     }
                 }
 
-                Button(action: onPass) {
-                    HStack {
-                        Text(T("start.pass", report.passOrder.count, Fmt.month(.now))).textRole(.bodyStrong)
-                        Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(LStyle.ac)
+                VStack(spacing: 0) {
+                    ForEach(rows, id: \.self) { area in
+                        Button { path.append(.area(area)) } label: { row(area.title, Fmt.bytes(report.bytes(area))) }
+                            .buttonStyle(.plain)
+                            .accessibilityHint(AreaText.detail(area, report))
+                            .accessibilityIdentifier("start.area.\(area.rawValue)")
+                        ThinRule()
                     }
-                    .foregroundStyle(LStyle.fg)
-                    .lCard(padding: 16)
+                    Button(action: onPass) {
+                        row(T("start.passRow", Fmt.month(report.passMonth)), Fmt.number(passCount(report)))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
-                .padding(.top, 12)
+                .padding(.horizontal, 16)
+                .lCard(padding: 0)
+                .padding(.top, 20)
 
-                Text(T("start.footer", Fmt.number(report.scannedCount), Fmt.bytes(report.scannedBytes)))
-                    .textRole(.note).foregroundStyle(LStyle.mute)
-                    .padding(.top, 14)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("start.footer", Fmt.number(report.scannedCount), Fmt.bytes(report.scannedBytes)))
+                    if report.seriesUnchecked > 0 { Text(T("start.seriesUnchecked", Fmt.number(report.seriesUnchecked))) }
+                }
+                .textRole(.note).foregroundStyle(LStyle.mute)
+                .padding(.top, 14)
             }
             .padding(.horizontal, LStyle.gutter)
             .padding(.top, 12)
             .padding(.bottom, 24)
         }
         .refreshable { await store.scan() }
+        .alert(T("start.info"), isPresented: $showsInfo) {
+            Button(T("action.ok"), role: .cancel) {}
+        } message: {
+            Text(T("start.saldo.note") + "\n\n" + T("start.info.bar"))
+        }
+    }
+
+    /// Wie viele Bilder im Monat des Durchgangs noch zu entscheiden sind.
+    private func passCount(_ report: LibraryReport) -> Int {
+        let marked = Set(store.passTrash)
+        return report.monthItems.filter { !store.passKept.contains($0.id) && !marked.contains($0.id) }.count
+    }
+
+    /// Zeile von 60 Punkt Höhe: Name links, Größe rechts.
+    private func row(_ title: String, _ value: String) -> some View {
+        HStack(spacing: 12) {
+            Text(title).foregroundStyle(LStyle.fg)
+            Spacer(minLength: 8)
+            Text(value).foregroundStyle(LStyle.sub)
+            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(LStyle.edge)
+                .accessibilityHidden(true)
+        }
+        .textRole(.body)
+        .lineLimit(1).minimumScaleFactor(0.8)
+        .frame(minHeight: 60)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 
     private var limitedHint: some View {
@@ -182,52 +214,8 @@ struct StartView: View {
     }
 }
 
-/// Buchungszeile des Saldos: Titel, Grund, −MB; bei Abgelaufenem drei kleine Vorschaubilder darunter.
-private struct AreaRow: View {
-    let area: AreaKind
-    let report: LibraryReport
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(area.title).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
-                    Text(AreaText.detail(area, report)).textRole(.note).foregroundStyle(LStyle.mute)
-                }
-                Spacer(minLength: 8)
-                Text("−" + Fmt.bytes(report.bytes(area)))
-                    .lFont(.mono(16, .semibold))
-                    .foregroundStyle(area == .expired ? LStyle.ac : LStyle.fg)
-            }
-            if area == .expired {
-                HStack(spacing: 8) {
-                    ForEach(AreaText.previewItems(area, report).prefix(3)) { item in
-                        AssetThumb(item: item)
-                            .frame(width: 48, height: 64)
-                            .lEdge(radius: 8)
-                    }
-                }
-            }
-        }
-        .padding(.vertical, 12)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(T("start.check"))
-    }
-}
-
-/// Texte je Bereich (Titel, Grund, Aufwand) für Start und Kopfzeilen.
+/// Ein Satz je Bereich, wird bei den Zeilen des Starts vorgelesen.
 enum AreaText {
-    static func headline(_ area: AreaKind, _ r: LibraryReport) -> String {
-        switch area {
-        case .expired: return T("next.expired", r.count(.expired))
-        case .series: return T("next.series", r.count(.series))
-        case .duplicates: return T("next.duplicates", r.count(.duplicates))
-        case .oldScreenshots: return T("next.old", r.count(.oldScreenshots))
-        case .videos: return T("next.videos", r.count(.videos))
-        }
-    }
-
     static func detail(_ area: AreaKind, _ r: LibraryReport) -> String {
         switch area {
         case .expired: return T("detail.expired")
@@ -235,21 +223,6 @@ enum AreaText {
         case .duplicates: return T("detail.duplicates", r.count(.duplicates))
         case .oldScreenshots: return T("detail.old")
         case .videos: return T("detail.videos", Fmt.bytes(r.bytes(.videos)))
-        }
-    }
-
-    static func effort(_ area: AreaKind, _ r: LibraryReport) -> String {
-        let minutes = max(1, r.count(area) / 25)
-        return area == .videos ? T("effort.videos") : T("effort.minutes", minutes)
-    }
-
-    static func previewItems(_ area: AreaKind, _ r: LibraryReport) -> [LibItem] {
-        switch area {
-        case .expired: return r.expired.map(\.item)
-        case .series: return r.series.compactMap { $0.members[safe: $0.keepIndex]?.item }
-        case .duplicates: return r.duplicates.compactMap(\.items.first)
-        case .oldScreenshots: return r.oldScreenshots
-        case .videos: return r.videos
         }
     }
 }

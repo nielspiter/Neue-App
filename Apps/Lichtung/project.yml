@@ -58,12 +58,27 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+  # Läuft in jedem Prüf-Lauf mit: echte Bilder in der Mediathek des Simulators, echte iOS-Rückfrage beim Löschen.
+  LichtungUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: Lichtung
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        TEST_TARGET_NAME: Lichtung
 schemes:
   Lichtung:
     build:
       targets:
         Lichtung: all
         LichtungTests: [test]
+        LichtungUITests: [test]
     test:
       targets:
         - LichtungTests
+        - LichtungUITests

@@ -3,7 +3,7 @@ import UIKit
 import PhotoCore
 
 /// Grundstil „Saldo Karten“ (Entwürfe Fassung 2, Projektstandard Design 14.12.2026 23:25, Platz 1 blind):
-/// kühles Hellgrau, weiße Karten mit feinem Schatten, SF Pro, große Zahlen leicht, eine Akzentfarbe Azur #1D7CF2.
+/// kühles Hellgrau, weiße Karten mit feinem Schatten, SF Pro, große Zahlen leicht, eine Akzentfarbe Azur #1677F2.
 /// Alle Werte stehen nur hier, damit sich der Stil an einer Stelle tauschen lässt.
 enum LStyle {
     // MARK: Farben (hell / dunkel)
@@ -23,32 +23,33 @@ enum LStyle {
     /// Nebentext (≥ 4,5:1 auf `bg` und `card`)
     static let mute = dynamic(0x6B7280, 0x9CA3AF)
     /// Akzent Azur (einzige Markenfarbe)
-    static let ac = dynamic(0x1D7CF2, 0x4C9AFF)
+    static let ac = dynamic(0x1677F2, 0x4C9AFF)
     /// Helle Tönung des Akzents (Chips, Hinweisflächen)
     static let ac2 = dynamic(0xEAF3FE, 0x152437)
     static let card = dynamic(0xFFFFFF, 0x16171C)
     static let line = dynamic(0xECEDF0, 0x2A2C33)
-    static let ok = dynamic(0x0B0B0F, 0xF4F5F7)
-    static let warn = dynamic(0xB45309, 0xF59E0B)
     /// Neutrale Fläche für Bildplatzhalter und Balken-Grund
     static let tint = dynamic(0xF1F2F4, 0x23252B)
-    /// Text auf Akzent / Schwarz
-    static let onDark = dynamic(0xFFFFFF, 0x0B0B0F)
 
     static let radius: CGFloat = 20
     static let smallRadius: CGFloat = 12
     static let gutter: CGFloat = 20
 
-    /// Farbe eines Bereichs im MB-Maßstab.
+    /// Unterzeile zur großen Zahl
+    static let sub = dynamic(0x5B6673, 0xA7B0BC)
+    /// Rand heller Knöpfe
+    static let edge = dynamic(0xD6DEE6, 0x3A3D46)
+
+    /// Farbe eines Bereichs im Balken: sicher weg kräftig, kurz prüfen heller, Videos am hellsten. Kein Schwarz.
     static func color(_ area: AreaKind) -> Color {
         switch area {
         case .expired: return ac
-        case .series: return fg
-        case .duplicates: return mute
-        case .oldScreenshots: return Color(white: 0.79)
-        case .videos: return Color(white: 0.45)
+        case .series, .duplicates, .oldScreenshots: return dynamic(0x8DBDF8, 0x2F63A6)
+        case .videos: return dynamic(0xC9DDF5, 0x274160)
         }
     }
+    /// Rest der Mediathek im Balken
+    static let rest = dynamic(0xE9EEF3, 0x23252B)
 }
 
 // MARK: Schrift
@@ -107,49 +108,9 @@ extension View {
 
 // MARK: Bausteine
 
-/// Grund-Chip („Flug vorbei · 3.11.“, „Am schärfsten“): Akzent auf heller Tönung, Pillenform.
-/// Name `Stamp` bleibt aus Fassung 1; `dashed` = vermutet (grau), `rotation` wird nicht mehr genutzt.
-struct Stamp: View {
-    let text: String
-    var dashed = false
-    var rotation: Double = 0
-    var size: CGFloat = 12
-
-    var body: some View {
-        Text(text)
-            .lFont(.mono(size, .semibold))
-            .lineLimit(1)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 4)
-            .foregroundStyle(dashed ? LStyle.mute : LStyle.ac)
-            .background(Capsule().fill(dashed ? LStyle.tint : LStyle.ac2))
-    }
-}
-
-/// Trennlinie zur Summe (Name aus Fassung 1; jetzt fein).
-struct HeavyRule: View {
-    var body: some View { Rectangle().fill(LStyle.line).frame(height: 1) }
-}
-
 /// Feine Trennlinie.
 struct ThinRule: View {
     var body: some View { Rectangle().fill(LStyle.line).frame(height: 1) }
-}
-
-/// Kreuz über verworfenen Bildern (fein, Akzent).
-struct CrossMark: View {
-    var body: some View {
-        GeometryReader { geo in
-            Path { p in
-                p.move(to: .zero)
-                p.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height))
-                p.move(to: CGPoint(x: geo.size.width, y: 0))
-                p.addLine(to: CGPoint(x: 0, y: geo.size.height))
-            }
-            .stroke(Color.white.opacity(0.9), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-        }
-        .accessibilityHidden(true)
-    }
 }
 
 /// Längenbalken am gemeinsamen Maßstab.
@@ -170,39 +131,37 @@ struct LengthBar: View {
     }
 }
 
-/// MB-Maßstab: Striche wie ein Lineal, darunter Bereiche als Streifen nach Größe.
-struct RulerSegment: Identifiable {
-    let area: AreaKind
-    let bytes: Int64
-    var id: String { area.rawValue }
-}
+/// Balken der Mediathek: was weg kann in Blau-Stufen, der Rest hellgrau.
+struct LibraryBar: View {
+    let report: LibraryReport
 
-struct MBRuler: View {
-    let segments: [RulerSegment]
-
-    private var visible: [RulerSegment] { segments.filter { $0.bytes > 0 } }
-    private var total: Int64 { max(1, visible.reduce(0) { $0 + $1.bytes }) }
+    /// Sicher weg · kurz prüfen · groß, als Anteil an allem.
+    static func fractions(_ report: LibraryReport) -> [(area: AreaKind, share: Double)] {
+        let check = report.bytes(.series) + report.bytes(.duplicates) + report.bytes(.oldScreenshots)
+        let parts: [(AreaKind, Int64)] = [(.expired, report.bytes(.expired)), (.series, check), (.videos, report.bytes(.videos))]
+        let whole = max(1, report.scannedBytes, parts.reduce(0) { $0 + $1.1 })
+        return parts.filter { $0.1 > 0 }.map { ($0.0, Double($0.1) / Double(whole)) }
+    }
 
     var body: some View {
         GeometryReader { geo in
             HStack(spacing: 2) {
-                ForEach(visible) { seg in
-                    Rectangle().fill(LStyle.color(seg.area))
-                        .frame(width: max(3, (geo.size.width - CGFloat(visible.count) * 2) * CGFloat(seg.bytes) / CGFloat(total)))
+                ForEach(Self.fractions(report), id: \.area) { part in
+                    Rectangle().fill(LStyle.color(part.area)).frame(width: max(6, geo.size.width * part.share))
                 }
+                Rectangle().fill(LStyle.rest)
             }
-            .clipShape(Capsule())
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
-        .frame(height: 8)
+        .frame(height: 12)
         .accessibilityHidden(true)
     }
 }
 
-/// Knopf in Pillenform: Schwarz (Haupthandlung), Akzent (Löschen) oder feiner Umriss.
-/// `.red` heißt aus Fassung 1 so und ist jetzt die Akzentfarbe.
+/// Knopf in Pillenform: gefüllt im Akzent (Haupthandlung) oder weiß mit feinem Rand.
 struct LButtonStyle: ButtonStyle {
-    enum Kind { case black, red, outline }
-    var kind: Kind = .black
+    enum Kind { case filled, outline }
+    var kind: Kind = .filled
 
     func makeBody(configuration: Configuration) -> some View {
         LButtonBody(configuration: configuration, kind: kind)
@@ -217,15 +176,15 @@ private struct LButtonBody: View {
 
     var body: some View {
         let fill: Color = !isEnabled && kind != .outline ? LStyle.tint
-            : kind == .black ? LStyle.fg : kind == .red ? LStyle.ac : Color.clear
-        let text: Color = !isEnabled ? LStyle.mute : kind == .outline ? LStyle.fg : LStyle.onDark
+            : kind == .filled ? LStyle.ac : LStyle.card
+        let text: Color = !isEnabled ? LStyle.mute : kind == .outline ? LStyle.fg : Color.white
         configuration.label
             .textRole(.bodyStrong)
             .padding(.horizontal, 22)
-            .frame(minHeight: 52)
+            .frame(minHeight: 54)
             .foregroundStyle(text)
             .background(Capsule().fill(fill))
-            .overlay(Capsule().strokeBorder(kind == .outline ? LStyle.line : Color.clear, lineWidth: 1))
+            .overlay(Capsule().strokeBorder(kind == .outline ? LStyle.edge : Color.clear, lineWidth: 1))
             .opacity(configuration.isPressed ? 0.75 : 1)
             .contentShape(Capsule())
     }
@@ -248,8 +207,9 @@ struct DeleteBar: View {
                 }
                 Spacer(minLength: 8)
                 Button(T("action.delete"), action: action)
-                    .buttonStyle(LButtonStyle(kind: .red))
+                    .buttonStyle(LButtonStyle())
                     .disabled(!enabled)
+                    .accessibilityIdentifier("bar.delete")
             }
             .padding(.horizontal, LStyle.gutter)
             .padding(.vertical, 12)

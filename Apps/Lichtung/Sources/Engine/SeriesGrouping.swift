@@ -19,11 +19,15 @@ struct ShotMetrics: Hashable {
     var faces: Int
     /// Mittlere Helligkeit 0…1.
     var brightness: Double
+    /// false, wenn nur eine verkleinerte Fassung vorlag: Dann wird keine Aussage zur Schärfe gemacht.
+    var reliable: Bool = true
 }
 
 /// Grund, warum ein Bild bleibt oder weg kann.
 enum ShotReason: String, Hashable {
-    case sharpest, eyesOpen, bestFace
+    case sharpest, eyesOpen, bestFace, favorite
+    /// Kein belegter Grund: Die Bilder sind nur ähnlich.
+    case similar
     case blurry, eyesClosed, nearDuplicate, tooDark, tooBright
 }
 
@@ -86,11 +90,15 @@ enum SeriesGrouping {
             if s > bestScore { bestScore = s; bestIndex = i }
         }
         let b = metrics[bestIndex]
+        let others = metrics.enumerated().filter { $0.offset != bestIndex }.map(\.element)
         var reasons: [ShotReason] = []
-        if b.sharpness >= maxSharp { reasons.append(.sharpest) }
+        // „Schärfstes“ nur, wenn es messbar stimmt (mindestens 2 % vor dem nächsten, alle Bilder in voller Größe gelesen).
+        if metrics.allSatisfy(\.reliable), b.sharpness > 0, others.allSatisfy({ $0.sharpness <= b.sharpness * 0.98 }) {
+            reasons.append(.sharpest)
+        }
         if b.faces > 0 && b.eyesOpen == b.faces { reasons.append(.eyesOpen) }
-        if reasons.isEmpty, b.faceQuality != nil { reasons.append(.bestFace) }
-        if reasons.isEmpty { reasons.append(.sharpest) }
+        if reasons.isEmpty, let face = b.faceQuality, others.allSatisfy({ ($0.faceQuality ?? 0) < face }) { reasons.append(.bestFace) }
+        if reasons.isEmpty { reasons.append(.similar) }
         return (bestIndex, reasons)
     }
 
@@ -99,7 +107,7 @@ enum SeriesGrouping {
         if m.faces > 0 && m.eyesOpen < m.faces { return .eyesClosed }
         if m.brightness < 0.12 { return .tooDark }
         if m.brightness > 0.92 { return .tooBright }
-        if best.sharpness > 0 && m.sharpness < best.sharpness * 0.6 { return .blurry }
+        if m.reliable, best.reliable, best.sharpness > 0 && m.sharpness < best.sharpness * 0.6 { return .blurry }
         return .nearDuplicate
     }
 

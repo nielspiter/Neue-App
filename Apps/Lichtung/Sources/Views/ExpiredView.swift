@@ -10,6 +10,7 @@ struct ExpiredView: View {
     @State private var selected: Set<String> = []
     @State private var didPreselect = false
     @State private var busy = false
+    @State private var viewing: LibItem?
 
     private var shots: [ExpiredShot] { store.report?.expired ?? [] }
     private var chosen: [ExpiredShot] { shots.filter { selected.contains($0.id) } }
@@ -51,8 +52,12 @@ struct ExpiredView: View {
                             }
                         }
                     }
-                    if shots.contains(where: { !$0.isSure }) {
-                        Text(T("expired.footer")).textRole(.note).foregroundStyle(LStyle.mute)
+                    if !shots.isEmpty {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(T("viewer.hint.thumb"))
+                            if shots.contains(where: { !$0.isSure }) { Text(T("expired.footer")) }
+                        }
+                        .textRole(.note).foregroundStyle(LStyle.mute)
                     }
                 }
                 .padding(.horizontal, LStyle.gutter)
@@ -63,6 +68,7 @@ struct ExpiredView: View {
         }
         .lichtBackground()
         .toolbar(.hidden, for: .navigationBar)
+        .mediaViewer($viewing)
         .onAppear(perform: preselect)
         .onChange(of: shots.count) { _, _ in preselect() }
     }
@@ -84,7 +90,7 @@ struct ExpiredView: View {
             } label: {
                 Text(T("expired.deleteN", chosen.count, Fmt.bytes(bytes))).frame(maxWidth: .infinity)
             }
-            .buttonStyle(LButtonStyle(kind: .red))
+            .buttonStyle(LButtonStyle())
             .disabled(!enabled)
         }
         .padding(.horizontal, LStyle.gutter)
@@ -100,27 +106,34 @@ struct ExpiredView: View {
 
     private func row(_ shot: ExpiredShot) -> some View {
         let on = selected.contains(shot.id)
-        return Button {
-            if on { selected.remove(shot.id) } else { selected.insert(shot.id) }
-        } label: {
-            HStack(alignment: .center, spacing: 12) {
+        return HStack(alignment: .center, spacing: 12) {
+            Button { viewing = shot.item } label: {
                 AssetThumb(item: shot.item)
                     .frame(width: 44, height: 58)
                     .lEdge()
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(shot.displayTitle).textRole(.bodyStrong).foregroundStyle(LStyle.fg).lineLimit(2)
-                    Text(shot.reasonText).textRole(.note).foregroundStyle(LStyle.mute).lineLimit(2)
-                    Text(T(shot.isSure ? "expired.source.text" : "expired.source.guess", Fmt.bytes(shot.item.bytes)))
-                        .textRole(.note).foregroundStyle(shot.isSure ? LStyle.ac : LStyle.mute)
-                }
-                Spacer(minLength: 6)
-                CheckBox(on: on, dashed: !shot.isSure)
+                    .contentShape(Rectangle())
             }
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("viewer.open"))
+            Button {
+                if on { selected.remove(shot.id) } else { selected.insert(shot.id) }
+            } label: {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(shot.displayTitle).textRole(.bodyStrong).foregroundStyle(LStyle.fg).lineLimit(2)
+                        Text(shot.reasonText).textRole(.note).foregroundStyle(LStyle.mute).lineLimit(2)
+                        Text(T(shot.isSure ? "expired.source.text" : "expired.source.guess", Fmt.bytes(shot.item.bytes)))
+                            .textRole(.note).foregroundStyle(shot.isSure ? LStyle.ac : LStyle.mute)
+                    }
+                    Spacer(minLength: 6)
+                    CheckBox(on: on, dashed: !shot.isSure)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(on ? .isSelected : [])
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(on ? .isSelected : [])
+        .padding(.vertical, 10)
     }
 }

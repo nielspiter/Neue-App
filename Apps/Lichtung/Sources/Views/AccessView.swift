@@ -27,7 +27,7 @@ struct AccessView: View {
                     Button(T("access.settings")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                     }
-                    .buttonStyle(LButtonStyle(kind: .black))
+                    .buttonStyle(LButtonStyle())
                     .frame(maxWidth: .infinity)
                 } else if !store.hasAccess {
                     Button(T("access.allow")) {
@@ -36,11 +36,11 @@ struct AccessView: View {
                             if store.hasAccess { onContinue?() }
                         }
                     }
-                    .buttonStyle(LButtonStyle(kind: .red))
+                    .buttonStyle(LButtonStyle())
                 }
                 if let onContinue, store.hasAccess || store.access == .denied {
                     Button(T("access.continue"), action: onContinue)
-                        .buttonStyle(LButtonStyle(kind: store.hasAccess ? .red : .outline))
+                        .buttonStyle(LButtonStyle(kind: store.hasAccess ? .filled : .outline))
                 }
             }
             .padding(LStyle.gutter)

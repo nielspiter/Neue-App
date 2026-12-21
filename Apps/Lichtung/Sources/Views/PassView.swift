@@ -1,9 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Durchgang (Fassung 2, Platz 1 c1 + Astra-Übernahmen): Monat als Kopf, „noch 112 von 128 · 16 gesehen“ mit feinem
-/// Fortschritt, großes Bild mit Chips (Datum · MB, Grund), Pillen „← Weg“ / „Behalten →“, darunter der Weg-Stapel
-/// „vorgemerkt – noch nichts gelöscht“. Zuerst Abgelaufenes, dann Serien, dann der Rest. Gelöscht wird gesammelt.
+/// Durchgang (Lichtung-D3): Monat wählbar, das Bild füllt die Karte, eine Unterzeile, zwei gleich große Knöpfe,
+/// darunter der Weg-Stapel als Textzeile. Zuerst Abgelaufenes, dann Serien, dann der Rest. Gelöscht wird gesammelt.
 struct PassView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
@@ -11,118 +10,124 @@ struct PassView: View {
     @State private var drag: CGSize = .zero
     @State private var history: [(String, Bool)] = []
     @State private var busy = false
+    @State private var viewing: LibItem?
+    // Einmal je Bericht und Monat berechnet, nicht bei jeder Bewegung des Fingers.
+    @State private var all: [LibItem] = []
+    @State private var hints: [String: PassHint] = [:]
+    @State private var months: [Date] = []
+    @State private var byID: [String: LibItem] = [:]
 
-    private var report: LibraryReport? { store.report }
-    private var all: [LibItem] { report?.passOrder ?? [] }
+    private var month: Date { store.report?.passMonth ?? PassMonth.preset(now: .now) }
     private var queue: [LibItem] {
-        all.filter { !store.passKept.contains($0.id) && !store.passTrash.contains($0.id) }
+        let marked = Set(store.passTrash)
+        return all.filter { !store.passKept.contains($0.id) && !marked.contains($0.id) }
     }
-    private var trashItems: [LibItem] {
-        let ids = Set(store.passTrash)
-        return all.filter { ids.contains($0.id) }
-    }
+    /// Der Weg-Stapel gilt über alle Monate, damit nichts Vorgemerktes unbemerkt verschwindet.
+    private var trashItems: [LibItem] { store.passTrash.compactMap { byID[$0] } }
 
     var body: some View {
+        let queue = self.queue
         VStack(spacing: 0) {
-            header
+            header(queue)
             if let current = queue.first {
                 card(current)
                     .padding(.horizontal, LStyle.gutter)
-                    .padding(.top, 10)
+                    .padding(.top, 14)
                 buttons(current)
                     .padding(.horizontal, LStyle.gutter)
-                    .padding(.top, 10)
+                    .padding(.top, 14)
             } else {
                 done
             }
             Spacer(minLength: 0)
-            trashBar
+            trashLine
         }
         .lichtBackground()
         .lichtSheets(active: true)
+        .mediaViewer($viewing)
+        .onAppear(perform: rebuild)
+        .onChange(of: store.reportVersion) { _, _ in rebuild() }
     }
 
-    private var header: some View {
-        let seen = all.count - queue.count
-        return VStack(alignment: .leading, spacing: 8) {
+    private func rebuild() {
+        guard let report = store.report else { return }
+        hints = report.passHints()
+        all = report.passOrder(hints: hints)
+        months = report.months()
+        if !months.contains(report.passMonth) { months = ([report.passMonth] + months).sorted(by: >) }
+        byID = Dictionary(report.items.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+    }
+
+    private func header(_ queue: [LibItem]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center) {
-                Text(Fmt.month(.now)).lFont(.head(28)).foregroundStyle(LStyle.fg)
-                    .accessibilityAddTraits(.isHeader)
+                Menu {
+                    ForEach(months, id: \.self) { m in
+                        Button { choose(m) } label: {
+                            if m == month { Label(Fmt.monthYear(m), systemImage: "checkmark") } else { Text(Fmt.monthYear(m)) }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(Fmt.month(month)).lFont(.head(28)).foregroundStyle(LStyle.fg)
+                        Image(systemName: "chevron.down").font(.system(size: 14, weight: .semibold)).foregroundStyle(LStyle.sub)
+                    }
+                }
+                .accessibilityLabel(T("pass.month", Fmt.monthYear(month)))
+                .accessibilityIdentifier("pass.month")
                 Spacer()
                 if !history.isEmpty {
-                    Button(T("pass.undo")) { undo() }
-                        .textRole(.bodyStrong)
-                        .foregroundStyle(LStyle.ac)
-                        .buttonStyle(.plain)
+                    Button { undo() } label: {
+                        Image(systemName: "arrow.uturn.backward").font(.system(size: 16, weight: .semibold)).foregroundStyle(LStyle.fg)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel(T("pass.undo"))
                 }
                 Button(action: onClose) {
-                    Image(systemName: "xmark").font(.system(size: 15, weight: .semibold)).foregroundStyle(LStyle.fg)
+                    Image(systemName: "xmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(LStyle.fg)
                         .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel(T("action.close"))
             }
-            HStack {
-                Text(T("pass.progress", queue.count, all.count)).textRole(.note).foregroundStyle(LStyle.mute)
-                Spacer()
-                Text(T("pass.seen", seen)).textRole(.note).foregroundStyle(LStyle.mute)
-            }
-            .accessibilityElement(children: .combine)
-            LengthBar(fraction: all.isEmpty ? 1 : Double(seen) / Double(all.count), color: LStyle.ac, height: 4)
+            Text(T("pass.progress", queue.count, all.count)).font(.system(.subheadline)).foregroundStyle(LStyle.sub)
+            LengthBar(fraction: all.isEmpty ? 1 : Double(all.count - queue.count) / Double(all.count), color: LStyle.ac, height: 4)
         }
         .padding(.horizontal, LStyle.gutter)
         .padding(.top, 8)
     }
 
-    private func hint(_ item: LibItem) -> (chip: String?, reason: String) {
-        guard let found = report?.passReason(for: item.id) else {
-            let day = item.date.map(Fmt.dayMonth) ?? ""
-            return (nil, T("pass.reason.none", day, Fmt.bytes(item.bytes)))
+    /// Eine Zeile unter dem Bild: Datum, Größe und der Grund, falls es einen gibt.
+    private func line(_ item: LibItem) -> String {
+        var parts = [item.date.map(Fmt.dayMonth), Fmt.bytes(item.bytes)].compactMap { $0 }
+        if item.isFavorite { parts.append(T("reason.favorite")) }
+        switch hints[item.id] {
+        case .expired(let shot)?: parts.append(shot.reasonText)
+        case .series?: parts.append(T("pass.hint.series"))
+        case .duplicate?: parts.append(T("pass.hint.duplicate"))
+        case nil: break
         }
-        switch found {
-        case .expired(let shot):
-            return (shot.stampText, T("pass.reason.expired", shot.displayTitle, Fmt.bytes(item.bytes), shot.reasonText))
-        case .series:
-            return (T("pass.chip.series"), T("pass.reason.series", Fmt.bytes(item.bytes)))
-        case .duplicate:
-            return (T("reason.duplicate"), T("pass.reason.duplicate", Fmt.bytes(item.bytes)))
-        }
-    }
-
-    /// Weißer Chip auf dem Bild („16.11. · 4 MB“, „Teil einer Serie“).
-    private func photoChip(_ text: String) -> some View {
-        Text(text)
-            .lFont(.mono(13, .semibold))
-            .lineLimit(1)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .foregroundStyle(Color(white: 0.04))
-            .background(Capsule().fill(Color.white.opacity(0.92)))
+        return parts.joined(separator: " · ")
     }
 
     private func card(_ item: LibItem) -> some View {
-        let h = hint(item)
-        return VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             AssetThumb(item: item, contentMode: .fill)
-                .frame(maxWidth: .infinity)
-                .frame(height: 400)
+                .frame(maxWidth: .infinity, minHeight: 180, maxHeight: 440)
                 .background(LStyle.tint)
-                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-                .overlay(alignment: .bottom) {
-                    HStack(spacing: 8) {
-                        photoChip([item.date.map(Fmt.dayMonth), Fmt.bytes(item.bytes)].compactMap { $0 }.joined(separator: " · "))
-                        Spacer(minLength: 4)
-                        if let chip = h.chip { photoChip(chip) }
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay {
+                    if item.isVideo {
+                        Image(systemName: "play.fill").font(.system(size: 22)).foregroundStyle(.white)
+                            .frame(width: 56, height: 56).background(Circle().fill(Color.black.opacity(0.45)))
+                            .allowsHitTesting(false)
                     }
-                    .padding(14)
                 }
-                .overlay(alignment: .topLeading) {
-                    if drag.width < -40 { Stamp(text: T("pass.away"), size: 16).padding(16) }
-                }
-                .overlay(alignment: .topTrailing) {
-                    if drag.width > 40 { photoChip(T("pass.keep")).padding(16) }
-                }
+                .overlay(alignment: .topTrailing) { if drag.width < -40 { swipeMark(T("pass.away")) } }
+                .overlay(alignment: .topLeading) { if drag.width > 40 { swipeMark(T("pass.keep")) } }
                 .offset(x: drag.width)
                 .rotationEffect(.degrees(Double(drag.width / 40)))
+                .contentShape(Rectangle())
+                .onTapGesture { viewing = item }
                 .gesture(
                     DragGesture()
                         .onChanged { drag = $0.translation }
@@ -133,62 +138,73 @@ struct PassView: View {
                         }
                 )
                 .accessibilityElement()
-                .accessibilityLabel(h.reason)
+                .accessibilityLabel(line(item))
+                .accessibilityAddTraits(.isImage)
+                .accessibilityAction(named: Text(T("viewer.open"))) { viewing = item }
                 .accessibilityAction(named: Text(T("pass.away"))) { decide(item, keep: false) }
                 .accessibilityAction(named: Text(T("pass.keep"))) { decide(item, keep: true) }
-            Text(h.reason).textRole(.note).foregroundStyle(LStyle.mute).lineLimit(2)
+            Text(line(item)).font(.system(.subheadline)).foregroundStyle(LStyle.sub).lineLimit(2)
+                .accessibilityHidden(true)
         }
     }
 
+    private func swipeMark(_ text: String) -> some View {
+        Text(text).lFont(.mono(16, .semibold)).foregroundStyle(Color(white: 0.04))
+            .padding(.horizontal, 12).padding(.vertical, 6)
+            .background(Capsule().fill(Color.white.opacity(0.92)))
+            .padding(16)
+    }
+
     private func buttons(_ item: LibItem) -> some View {
-        HStack(spacing: 8) {
-            Button { decide(item, keep: false) } label: {
-                Text(T("pass.away.button")).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(LButtonStyle(kind: .outline))
-            Button { decide(item, keep: true) } label: {
-                Text(T("pass.keep.button")).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(LButtonStyle(kind: .black))
+        HStack(spacing: 10) {
+            Button { decide(item, keep: false) } label: { Text(T("pass.away")).frame(maxWidth: .infinity) }
+                .buttonStyle(LButtonStyle(kind: .outline))
+            Button { decide(item, keep: true) } label: { Text(T("pass.keep")).frame(maxWidth: .infinity) }
+                .buttonStyle(LButtonStyle())
         }
     }
 
     private var done: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("pass.done.title")).lFont(.head(26)).foregroundStyle(LStyle.fg)
-            Text(trashItems.isEmpty ? T("pass.done.nothing") : T("pass.done.body")).textRole(.body).foregroundStyle(LStyle.mute)
+            Text(T(all.isEmpty ? "pass.none.title" : "pass.done.title")).lFont(.head(26)).foregroundStyle(LStyle.fg)
+            Text(T(all.isEmpty ? "pass.none.body" : (trashItems.isEmpty ? "pass.done.nothing" : "pass.done.body")))
+                .textRole(.body).foregroundStyle(LStyle.mute)
         }
         .padding(LStyle.gutter)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Weg-Stapel: vorgemerkt, noch nichts gelöscht; Löschen erst auf Knopfdruck (eine iOS-Rückfrage).
-    private var trashBar: some View {
-        let bytes = trashItems.reduce(0) { $0 + $1.bytes }
-        return VStack(spacing: 0) {
-            ThinRule()
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("pass.stack", trashItems.count, Fmt.bytes(bytes))).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
-                        .lineLimit(1).minimumScaleFactor(0.8)
-                    Text(T("pass.marked")).textRole(.note).foregroundStyle(LStyle.mute)
-                }
+    /// Weg-Stapel: vorgemerkt, noch nichts gelöscht; gelöscht wird erst nach Tipp und iOS-Rückfrage.
+    @ViewBuilder private var trashLine: some View {
+        let trash = trashItems
+        if !trash.isEmpty {
+            HStack(spacing: 10) {
+                Text(T("pass.stackLine", trash.count, Fmt.bytes(trash.reduce(0) { $0 + $1.bytes })))
+                    .font(.system(.subheadline)).foregroundStyle(LStyle.sub)
                 Spacer(minLength: 8)
-                Button(T("action.delete")) {
+                Button {
                     busy = true
                     Task {
-                        let ok = await deleteItems(trashItems, area: nil, store: store, core: core)
+                        let ok = await deleteItems(trash, area: nil, store: store, core: core)
                         if ok { history = [] }
                         busy = false
                     }
+                } label: {
+                    Text(T("action.delete")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(LStyle.ac)
+                        .frame(minHeight: 44).contentShape(Rectangle())
                 }
-                .buttonStyle(LButtonStyle(kind: .red))
-                .disabled(trashItems.isEmpty || busy)
+                .disabled(busy)
+                .accessibilityIdentifier("pass.delete")
             }
+            .monospacedDigit()
             .padding(.horizontal, LStyle.gutter)
-            .padding(.vertical, 12)
+            .padding(.vertical, 6)
         }
-        .background(LStyle.card)
+    }
+
+    private func choose(_ month: Date) {
+        history = []
+        store.report?.passMonth = month
     }
 
     private func decide(_ item: LibItem, keep: Bool) {
