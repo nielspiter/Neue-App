@@ -320,7 +320,8 @@ struct RunwayLine: View {
     }
 
     /// Wie viele Mittelstriche schon hinter dem Flugzeug liegen.
-    static func passed(_ progress: Double) -> Int { Int((min(1, max(0, progress)) * Double(strokes)).rounded(.down)) }
+    /// Winziger Zuschlag: Genau auf dem Strich zählt der Strich als überrollt, auch wenn die Rechnung 1,9999999 ergibt.
+    static func passed(_ progress: Double) -> Int { Int((min(1, max(0, progress)) * Double(strokes) + 1e-6).rounded(.down)) }
 
     var body: some View {
         GeometryReader { geo in
