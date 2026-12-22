@@ -224,7 +224,7 @@ struct TrendView: View {
             Text(title).font(Typo.text(14)).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.6)
                 .frame(width: typeSize.isAccessibilitySize ? 96 : 56, alignment: .leading)
             GeometryReader { proxy in
-                Capsule().fill(color).frame(width: proxy.size.width * value / 5, height: 10)
+                Capsule().fill(color).frame(width: proxy.size.width * CGFloat(value / 5), height: 10)
                     .frame(maxHeight: .infinity)
             }
             .frame(height: 14)
@@ -256,9 +256,13 @@ struct SpanChart: View {
     private var rowHeight: CGFloat { big ? 44 : (dense ? 22 : 32) }
     private var barHeight: CGFloat { dense ? 10 : 14 }
 
+    /// Stunde auf der Achse als Punkt von links.
+    private func place(_ hour: Double, in domain: ClosedRange<Double>, width: CGFloat) -> CGFloat {
+        width * CGFloat((hour - domain.lowerBound) / (domain.upperBound - domain.lowerBound))
+    }
+
     var body: some View {
         let domain = BedSpan.domain(spans)
-        let length = domain.upperBound - domain.lowerBound
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 Color.clear.frame(width: labelWidth, height: 1)
@@ -267,7 +271,7 @@ struct SpanChart: View {
                         Text("\((Int(tick) + 18) % 24)")
                             .font(Typo.text(13)).monospacedDigit().foregroundStyle(Palette.muted)
                             .fixedSize()
-                            .position(x: proxy.size.width * (tick - domain.lowerBound) / length, y: 9)
+                            .position(x: place(tick, in: domain, width: proxy.size.width), y: 9)
                     }
                 }
                 .frame(height: big ? 30 : 18)
@@ -280,27 +284,27 @@ struct SpanChart: View {
                     GeometryReader { proxy in
                         ForEach(BedSpan.ticks(domain), id: \.self) { tick in
                             Rectangle().fill(Palette.line).frame(width: 1, height: proxy.size.height)
-                                .position(x: proxy.size.width * (tick - domain.lowerBound) / length, y: proxy.size.height / 2)
+                                .position(x: place(tick, in: domain, width: proxy.size.width), y: proxy.size.height / 2)
                         }
                     }
                     Color.clear.frame(width: valueWidth)
                 }
                 VStack(spacing: 0) {
-                    ForEach(spans) { span in row(span, domain: domain, length: length) }
+                    ForEach(spans) { span in row(span, domain: domain) }
                 }
             }
         }
     }
 
-    private func row(_ span: BedSpan, domain: ClosedRange<Double>, length: Double) -> some View {
+    private func row(_ span: BedSpan, domain: ClosedRange<Double>) -> some View {
         HStack(spacing: 8) {
             Text(span.label)
                 .font(Typo.text(dense ? 12 : 14, bold: span.isLast)).foregroundStyle(span.isLast ? Palette.ink : Palette.muted)
                 .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                 .frame(width: labelWidth, alignment: .leading)
             GeometryReader { proxy in
-                let start = proxy.size.width * (span.start - domain.lowerBound) / length
-                let width = max(barHeight, proxy.size.width * (span.end - span.start) / length)
+                let start = place(span.start, in: domain, width: proxy.size.width)
+                let width = max(barHeight, place(span.end, in: domain, width: proxy.size.width) - start)
                 Capsule().fill(span.isLast ? Palette.accent : Palette.quiet)
                     .frame(width: width, height: barHeight)
                     .position(x: start + width / 2, y: proxy.size.height / 2)

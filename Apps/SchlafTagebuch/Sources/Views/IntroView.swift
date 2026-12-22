@@ -15,6 +15,16 @@ struct IntroView: View {
     @State private var shown = 0
 
     static let pages = 3
+    static let needs = [420, 450, 480, 540]
+
+    static func needTitle(_ minutes: Int) -> String {
+        switch minutes {
+        case 420: return T("q.need.7")
+        case 450: return T("q.need.7h30")
+        case 480: return T("q.need.8")
+        default: return T("q.need.9")
+        }
+    }
 
     init(onDone: @escaping () -> Void) {
         self.onDone = onDone
@@ -118,11 +128,11 @@ struct IntroView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
             VStack(spacing: 0) {
-                ForEach([(420, "q.need.7"), (450, "q.need.7h30"), (480, "q.need.8"), (540, "q.need.9")], id: \.0) { value, key in
+                ForEach(Self.needs, id: \.self) { value in
                     let on = need == value
                     Button { need = value } label: {
                         HStack {
-                            Text(T(key)).font(Typo.text(18, bold: on))
+                            Text(Self.needTitle(value)).font(Typo.text(18, bold: on))
                             Spacer()
                             if on { Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(Palette.link) }
                         }
