@@ -2,28 +2,33 @@ import Foundation
 
 /// Neuaufbau (Inhaber 4.12.2026, Paket P0): Schalter für die neue, schmale Oberfläche.
 /// Alte Bereiche werden abgeschaltet, nicht gelöscht; Fassung 1 (454eb830) bleibt so jederzeit zurückholbar.
-/// App Store ab Werk aus, bis der Hauptablauf geprüft ist (Paket P16); TestFlight ab Werk ein (`testDefault`).
-/// Zum Ansehen in Entwicklungs-Läufen: Startargument `-newSurface YES`.
+/// GP-0370 (22.12.2026): Es gibt nur noch EINE gültige Fassung (neue Oberfläche, Stufe 2, „Kreide und Kobalt“). In jeder
+/// ausgelieferten App (TestFlight und App Store, also ohne DEBUG) ist sie immer an, auch wenn auf dem Gerät noch ein altes
+/// „aus“ gespeichert ist. Vorher hätte die App-Store-Fassung die alte orange Oberfläche gezeigt.
+/// Nur in Entwicklungs-Läufen (Tests, Bilder) schaltet das Startargument `-newSurface YES`.
 enum NewSurface {
     static let defaultsKey = "newSurface"
-    /// Freigabe für alle (P16). Bis dahin nur über das Startargument.
-    static let released = false
+    /// Freigabe für alle (P16): in jeder ausgelieferten Fassung an.
+    static let released: Bool = isReleased(debugBuild: isDebugBuild)
 
-    static var isOn: Bool { isOn(defaults: .standard) }
-
-    /// Ab Werk in der TestFlight-Fassung EIN (Koordinator 5.12.2026: Inhaber sah in Build 115 nur die alte Oberfläche),
-    /// der Schalter dient dort nur zum Zurückwechseln. App-Store-Fassung und Entwicklungs-Läufe (Tests, Bilder): AUS.
-    static var testDefault: Bool { testDefault(receipt: Bundle.main.appStoreReceiptURL) }
-
-    static func testDefault(receipt: URL?) -> Bool {
+    static var isDebugBuild: Bool {
         #if DEBUG
-        return false
+        return true
         #else
-        return receipt?.lastPathComponent == "sandboxReceipt"
+        return false
         #endif
     }
 
-    static func isOn(defaults: UserDefaults, fallback: Bool = NewSurface.testDefault) -> Bool {
+    /// Reine Regel (prüfbar): nur Entwicklungs-Läufe kennen noch den Schalter.
+    static func isReleased(debugBuild: Bool) -> Bool { !debugBuild }
+
+    static var isOn: Bool { isOn(defaults: .standard) }
+
+    /// Ab-Werk-Wert ohne gespeicherte Wahl: ausgelieferte Fassungen EIN, Entwicklungs-Läufe (Tests, Bilder) AUS.
+    static var testDefault: Bool { released }
+
+    static func isOn(defaults: UserDefaults, fallback: Bool = NewSurface.testDefault,
+                     released: Bool = NewSurface.released) -> Bool {
         // Startargument `-newSurface YES` kommt als Text „YES“, nicht als Wahrheitswert: darum `bool(forKey:)`,
         // das beides versteht. Nur wenn nichts gespeichert ist, gilt der Ab-Werk-Wert (Fehler bis 5.12. 18 Uhr UTC:
         // Bilder und UI-Läufe zeigten trotz Startargument die alte Oberfläche).

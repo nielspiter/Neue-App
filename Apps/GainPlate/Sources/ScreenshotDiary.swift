@@ -23,9 +23,21 @@ extension ScreenshotSupport {
     nonisolated static var showsCameraOff: Bool { UserDefaults.standard.bool(forKey: "shotCamOff") }
     nonisolated static var showsPhotoLimit: Bool { UserDefaults.standard.bool(forKey: "shotLimit") }
 
+    /// GP-0370: `-shotPlannedToday YES` plant ein Abendessen für heute („Geplant“ auf der neuen Seite „Heute“).
+    private static func seedPlannedToday(context: ModelContext) {
+        guard UserDefaults.standard.bool(forKey: "shotPlannedToday") else { return }
+        let existing = (try? context.fetch(FetchDescriptor<PlannedMeal>())) ?? []
+        guard existing.isEmpty else { return }
+        let date = Calendar.current.date(bySettingHour: 19, minute: 0, second: 0, of: .now) ?? .now
+        let meal = Meal(date: date, name: "Lachs mit Kartoffeln", kcal: 640, protein: 38, carbs: 55, fat: 26, confidence: "manual", origin: .own)
+        context.insert(PlannedMeal(values: MealValues(meal), date: date))
+        try? context.save()
+    }
+
     /// Geplante Einträge für morgen, eine Notiz und eine wöchentliche Planposition „Restaurant“ (nur mit
     /// `-diaryPlanned YES`, je nur einmal).
     static func seedDiaryPlanning(context: ModelContext) {
+        seedPlannedToday(context: context)
         guard diaryShowsPlanned else { return }
         let existing = (try? context.fetch(FetchDescriptor<PlannedMeal>())) ?? []
         let calendar = Calendar.current

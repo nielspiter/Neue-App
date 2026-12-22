@@ -13,6 +13,16 @@ enum PlanText {
         }
     }
 
+    /// Symbol im Bildfeld des Wochenplans (GP-0370).
+    static func slotSymbol(_ slot: PlanDish.Slot) -> String {
+        switch slot {
+        case .breakfast: return "sunrise"
+        case .lunch: return "sun.max"
+        case .dinner: return "moon"
+        case .snack: return "takeoutbag.and.cup.and.straw"
+        }
+    }
+
     /// Ein Ei in Gramm: USDA food_portion „1 large“ = 50 g (`Ingredients.json`, „egg.large“; Messlatte Nr. 38). Die
     /// Zahl hinter `??` gilt nur, wenn die Datei nicht lesbar ist, und ist derselbe USDA-Wert.
     static let eggGrams: Double = USDATables.portionGrams("egg.large") ?? 50

@@ -160,7 +160,12 @@ struct DayWidgetView: View {
     @Environment(\.showsWidgetContainerBackground) private var showsContainerBackground
     let entry: DayEntry
 
-    static let accent = Color(red: 1, green: 0.353, blue: 0.122)
+    /// GP-0370 (P9): Kobalt wie in der App (hell 2447D6, dunkel 8AA2FF), vorher Orange der alten Fassung.
+    static let accent = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0x8A / 255, green: 0xA2 / 255, blue: 1, alpha: 1)
+            : UIColor(red: 0x24 / 255, green: 0x47 / 255, blue: 0xD6 / 255, alpha: 1)
+    })
 
     var body: some View {
         content

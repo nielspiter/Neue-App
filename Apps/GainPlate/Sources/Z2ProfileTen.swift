@@ -221,13 +221,12 @@ enum Z2ProfileTen {
 
     /// GP-0355f (Nachtrag 10): Seiten unter „Weitere Einstellungen“ ohne Wirkung in der Werks-Ansicht (neue Oberfläche,
     /// Stufe 2). Geprüft, wo das Gespeicherte gelesen wird:
-    /// - Feste Mahlzeiten, Mahlzeit einplanen: legen `PlannedMeal` an; angezeigt und bestätigt werden sie nur in
-    ///   `TodayView` und `DiaryView` (alte Oberfläche, Tagebuch-Reiter ist in der neuen Oberfläche aus).
+    /// - Feste Mahlzeiten, Mahlzeit einplanen: seit GP-0370 nicht mehr hier, „Heute“ zeigt Geplantes und bestätigt es.
     /// - Apple Watch, Siri und Kurzbefehle: reine Erklärseiten ohne Einstellung.
     /// - Feineinstellungen zum Essen: „Ideen auf Heute“ (`TodayIdeas.pausedKey`) liest nur die Ideen-Karte (Archiv
     ///   `todayIdeas`) und die alte Oberfläche; die Plan-Vorlieben stehen auch im Wochenplan selbst (`PlanSetupSheet`).
     /// Schutz-Seiten (Untergrenze, Ziel und Phase, Essstörungs-Hilfe) stehen nicht darin.
-    static let noEffectPages: Set<SettingsPage> = [.fixedMeals, .planMeal, .watch, .siri, .foodFine]
+    static let noEffectPages: Set<SettingsPage> = [.watch, .siri, .foodFine]
 
     /// Seiten unter „Weitere Einstellungen“, die ins Archiv gehören (Programmstil, Zielverlauf, Seiten ohne Wirkung).
     static func hiddenMorePages(plan: GainPlan?, defaults: UserDefaults = .standard) -> Set<SettingsPage> {

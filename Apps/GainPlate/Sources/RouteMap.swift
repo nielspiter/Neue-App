@@ -173,6 +173,8 @@ struct FunctionRoute: Identifiable, Equatable {
 
     /// Darf diese Funktion als Zeile oder Treffer erscheinen? Offen nie; sonst Sichtbarkeit und Schutzprüfung.
     func isShown(for audience: SettingsAudience) -> Bool {
+        // GP-0370 (P6): keine Uhr-Seite, solange die Uhr-App nicht mitkommt.
+        if editor == .watch, !WatchDelivery.isIncluded { return false }
         guard status != .open, screen.isVisible, visibility.allows(audience) else { return false }
         guard let output else { return true }
         return ProtectionGate.display(output, audience.gate) != .hidden

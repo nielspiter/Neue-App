@@ -347,8 +347,10 @@ struct SurfaceStyle: Equatable {
 
     /// Ist Stufe 2 aktiv? Ohne gespeicherte Wahl gilt der Ab-Werk-Wert (TestFlight an). Alle Stufe-2-Stellen fragen hier,
     /// nie den Schlüssel roh ab (Befund B, abgleich-z2.md 6.12.2026: sechs Stellen waren ab Werk aus).
-    static func isStage2(defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default) -> Bool {
-        defaults.object(forKey: stage2DefaultsKey) == nil ? fallback : defaults.bool(forKey: stage2DefaultsKey)
+    /// GP-0370: in ausgelieferten Fassungen immer an (`NewSurface.released`), ein gespeichertes „aus“ gilt dort nicht mehr.
+    static func isStage2(defaults: UserDefaults = .standard, fallback: Bool = SurfaceStyle.stage2Default,
+                         released: Bool = NewSurface.released) -> Bool {
+        released || (defaults.object(forKey: stage2DefaultsKey) == nil ? fallback : defaults.bool(forKey: stage2DefaultsKey))
     }
 }
 
@@ -482,9 +484,11 @@ enum Z2Look: String, CaseIterable {
     /// GP-0356: Ab-Werk-Aussehen von Stufe 2 (Wahl des Inhabers 13.12.: Platz 4 „Kreide und Kobalt“).
     static let factory: Z2Look = .chalkCobalt
 
-    static func current(defaults: UserDefaults = .standard) -> Z2Look {
+    /// GP-0370: in ausgelieferten Fassungen nur noch dieses eine Aussehen; die übrigen gibt es nur in Entwicklungs-Läufen.
+    static func current(defaults: UserDefaults = .standard, released: Bool = NewSurface.released) -> Z2Look {
+        if released { return factory }
         // GP-0356 (Auswahl 13.12., Punkt 8): ohne gespeicherte Wahl gilt „Kreide und Kobalt“.
-        Z2Look(rawValue: defaults.string(forKey: key) ?? "") ?? factory
+        return Z2Look(rawValue: defaults.string(forKey: key) ?? "") ?? factory
     }
 
     var titleKey: String {

@@ -37,6 +37,8 @@ struct Z2MealsTabView: View {
     /// GP-0356 (Auswahl 13.12., Punkt 4): Reiter Alle, Zuletzt, Gemerkt unter dem Suchfeld (wie Platz 4).
     @State private var listTab: Z2MealsTab.ListTab = .all
     @State private var listTabOpen = false
+    /// GP-0370: geöffnete Planen-Seite.
+    @State private var planPage: SettingsPage?
     /// Ab Werk (ohne Vorschau-Plätze 2/3 und ohne „Zuletzt gegessen“-Vorschau) gilt die Auswahl des Inhabers vom 13.12.
     private var usesListTabs: Bool { !mealsRank2 && !mealsRank3 && !previewRecent }
     /// Frühere Gerichte für „Passt noch“: in Platz 3 nur aus dem gewählten Reiter.
@@ -192,6 +194,11 @@ struct Z2MealsTabView: View {
                                      action: query.isEmpty ? onAdd : nil)
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
+                // GP-0370 (P3): Wochenplan, Einkaufsliste und feste Mahlzeiten standen nur tief im Profil.
+                if usesListTabs, query.trimmingCharacters(in: .whitespaces).isEmpty, ProtectionGate.shows(.weekPlan, gate) {
+                    sectionTitle(T("gp370.plan.title"))
+                    planCard
+                }
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
@@ -199,10 +206,47 @@ struct Z2MealsTabView: View {
             .navigationTitle(T("gp294.tab"))
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                         prompt: T(usesListTabs ? "gp356.meals.search" : "gp294.search"))
+            .navigationDestination(item: $planPage) { page in SettingsDestination(page: page, anchor: nil) }
             .sheet(item: $mealAdd) { target in
                 QuickAddView(day: target.day, slotID: target.slotID)
             }
         }
+    }
+
+    // MARK: GP-0370 Planen
+
+    /// Drei Wege zum Vorplanen in einer Karte (Premium-Teil: `SettingsDestination` erklärt ihn ohne Abo).
+    private var planCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Z2MealsTab.planPages, id: \.self) { page in
+                Button {
+                    planPage = page
+                } label: {
+                    HStack(spacing: style.spacing.s) {
+                        Image(systemName: page.symbol)
+                            .font(.body)
+                            .foregroundColor(style.secondaryText.color)
+                            .frame(minWidth: 28)
+                            .accessibilityHidden(true)
+                        Text(T(Z2MealsTab.planTitleKey(page)))
+                            .font(.body)
+                            .foregroundColor(style.primaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: style.spacing.s)
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundColor(style.secondaryText.color)
+                            .accessibilityHidden(true)
+                    }
+                    .frame(minHeight: 52)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                if page != Z2MealsTab.planPages.last { Divider() }
+            }
+        }
+        .surfaceCard()
+        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
     }
 
     // MARK: GP-0356 Reiter Alle, Zuletzt, Gemerkt

@@ -93,14 +93,11 @@ enum BasicFoods {
     /// USDA-Quelldatei erzeugt hat (FoodData Central, SR Legacy 2018-04, Lauf 47184051124): jeder Eintrag trägt
     /// FDC-Nummer, Datentyp und Quelle. `P2FoodDataTests.testEveryRowComesFromTheGeneratedUSDAFile` prüft, dass der
     /// Schalter nur mit einer so erzeugten Datei an ist. Ist eine Datei wieder von Hand bearbeitet: zurück auf false.
-    /// Bleibt aus, bis der USDA-Lauf mit dem Schritt „Abgleich mit dem Repo“ grün ist (Prüfer-Bedingung 3.12.2026).
-    static let sourceVerified = false
+    /// An seit 22.12.2026: Der USDA-Lauf mit dem Schritt „Abgleich mit dem Repo“ ist grün (Lauf 50998872430, Prüfer-Bedingung
+    /// vom 3.12.2026 erfüllt). Vorher fehlten die Grundlebensmittel in der App-Store-Fassung.
+    static let sourceVerified = true
     static var isEnabled: Bool {
-        #if DEBUG
-        if UserDefaults.standard.bool(forKey: "p2BasicFoods") { return true }
-        #endif
-        // TestFlight-Fassung: schon an (Inhaber 5.12.2026: Suche zu schmal), App Store erst nach der Prüfer-Bedingung.
-        return sourceVerified || NewSurface.testDefault
+        sourceVerified
     }
 
     private struct File: Decodable {
@@ -108,10 +105,11 @@ enum BasicFoods {
         let foods: [BasicFood]
     }
 
-    /// Sprache der App (nur Deutsch und Englisch). Bestimmt, welcher Name angezeigt wird; gesucht wird in beiden.
-    static var appLanguage: String {
-        (Bundle.main.preferredLocalizations.first ?? "de").hasPrefix("en") ? "en" : "de"
-    }
+    /// Name eines Grundlebensmittels: Deutsch in der deutschen App, sonst Englisch (die Tabelle kennt nur diese zwei
+    /// Sprachen; vorher sahen Französisch, Spanisch usw. deutsche Namen). Gesucht wird in beiden.
+    static var appLanguage: String { tableLanguage(for: AppLanguage.effectiveCode() ?? "de") }
+
+    static func tableLanguage(for app: String) -> String { app.lowercased().hasPrefix("de") ? "de" : "en" }
 
     static func decode(_ data: Data) -> [BasicFood] {
         (try? JSONDecoder().decode(File.self, from: data))?.foods ?? []

@@ -2100,7 +2100,7 @@
 "help3.wish" = "Enviar uma sugestão";
 "help3.bug" = "Comunicar um erro";
 "help3.supportPage" = "Abrir a página de apoio";
-"help3.contact.pending" = "O endereço de e-mail estará disponível em breve. Até lá, podes contactar-nos pela página de apoio.";
+"help3.contact.pending" = "Podes contactar-nos pela página de apoio.";
 "help3.contact.footer" = "Abre a tua app de e-mail com o assunto e a versão da app. Não é anexado mais nada.";
 "help3.mail.wishSubject" = "Kalorama %@: sugestão";
 "help3.mail.bugSubject" = "Kalorama %@: erro";
@@ -2622,7 +2622,7 @@
 "prot4.help.link" = "Ajuda e suporte";
 "prot4.widget.calm" = "Registar";
 "prot4.widget.lock" = "Números no ecrã bloqueado";
-"prot4.widget.lock.d" = "Desativado por predefinição. Com a proteção ativa ou no modo com menos números, os widgets do Kalorama e as complicações do Apple Watch não mostram os valores de calorias ou de proteína, o nome da refeição nem o número de copos. O botão «Repetir» continua visível, sem o nome da refeição. Com a proteção ativa, o botão «+1 copo» não aparece. No modo com menos números, fica visível sem o número se o registo de água estiver ativo. No ecrã bloqueado do iPhone, no modo Em espera e no mostrador do Apple Watch, os valores de calorias e de proteína só aparecem se ativares esta opção. No modo Em espera, os widgets ocultam o nome da refeição, mas não o número de copos. Se o iOS não detetar o modo Em espera à luz do dia, um widget pode mostrar números e o nome da tua última refeição. Nesse caso, usa o modo com menos números. A Atividade em direto tem uma opção própria.";
+"prot4.widget.lock.d" = "Desativado por predefinição. Com a proteção ativa ou no modo com menos números, os widgets do Kalorama não mostram os valores de calorias ou de proteína, o nome da refeição nem o número de copos. O botão «Repetir» continua visível, sem o nome da refeição. Com a proteção ativa, o botão «+1 copo» não aparece. No modo com menos números, fica visível sem o número se o registo de água estiver ativo. No ecrã bloqueado do iPhone e no modo Em espera, os valores de calorias e de proteína só aparecem se ativares esta opção. No modo Em espera, os widgets ocultam o nome da refeição, mas não o número de copos. Se o iOS não detetar o modo Em espera à luz do dia, um widget pode mostrar números e o nome da tua última refeição. Nesse caso, usa o modo com menos números. A Atividade em direto tem uma opção própria.";
 "prot4.siri.none" = "Ainda não há registos de hoje.";
 "prot4.siri.one" = "Hoje foi registada uma refeição.";
 "prot4.siri.meals" = "Hoje foram registadas %d refeições.";
@@ -3213,7 +3213,7 @@
 "dec5.mode.none.title" = "Nada identificado";
 "dec5.mode.step.1" = "A ler o texto …";
 "dec5.mode.step.2" = "A estimar os valores nutricionais …";
-"dec5.mode.demo" = "Resultado de exemplo: a análise ainda não está configurada.";
+"dec5.mode.demo" = "Resultado de exemplo: a análise não está configurada.";
 "dec5.mode.pick.header" = "O que comeste?";
 "dec5.mode.pick.footer" = "Nada vem selecionado por predefinição.";
 "dec5.mode.pick.none" = "Seleciona primeiro uma opção";
@@ -4417,9 +4417,9 @@
 "p9.notice.handCapped" = "O objetivo diário que definiste criava um défice superior ao que Kalorama permite para perder peso. Por isso, Kalorama aumentou o objetivo até ao limite permitido.";
 "p9.notice.handProtected" = "O objetivo diário que definiste estava abaixo do teu gasto energético estimado. Com base no que nos disseste no início, o objetivo está agora ao nível desse gasto. Fala sobre possíveis alterações com o teu médico ou com a equipa de saúde que te acompanha.";
 "p9.notice.handHealth" = "O objetivo diário que definiste estava mais de 10 por cento abaixo do teu gasto energético estimado. Isso conta como perda de peso, mas falta responder à pergunta sobre saúde ou então a tua resposta ou a tua idade não o permite. Por isso, o objetivo foi ajustado para esse limite.";
-"p9.notice.handLeeway" = "O objetivo diário que definiste estava mais de 10 por cento abaixo do teu gasto energético estimado. Isso seria um plano de perda de peso, que Kalorama ainda não disponibiliza. Por isso, Kalorama aumentou o objetivo até esse limite, num ajuste pontual.";
+"p9.notice.handLeeway" = "O objetivo diário que definiste estava mais de 10 por cento abaixo do teu gasto energético estimado. Isso seria um plano de perda de peso, que Kalorama não disponibiliza. Por isso, Kalorama aumentou o objetivo até esse limite, num ajuste pontual.";
 "p9.notice.defineOff" = "A fase de definição está desativada de momento. O teu plano voltou à fase de ganho muscular com o teu objetivo diário anterior.";
-"p9.program.leeway" = "O teu objetivo diário pode ficar até 10 por cento abaixo do teu gasto energético estimado. Um défice maior corresponderia a um plano de perda de peso, que Kalorama ainda não disponibiliza.";
+"p9.program.leeway" = "O teu objetivo diário pode ficar até 10 por cento abaixo do teu gasto energético estimado. Um défice maior corresponderia a um plano de perda de peso, que Kalorama não disponibiliza.";
 "p9.program.protected" = "Com base no que nos disseste no início, o teu objetivo diário não fica abaixo do teu gasto energético estimado.";
 "p9.program.healthIntro" = "O teu objetivo diário pode ficar até 10 por cento abaixo do teu gasto energético estimado. Um défice maior conta como perda de peso, por isso precisamos que respondas primeiro a uma pergunta rápida.";
 "p9.program.released" = "Se o teu objetivo diário ficar mais de 10 por cento abaixo do teu gasto energético estimado, aplicam-se os mesmos limites que para a perda de peso.";
@@ -4560,7 +4560,7 @@
 "np13.delete.confirmTitle" = "Apagar todos os dados?";
 "np13.delete.confirm" = "Apagar tudo";
 "np13.delete.cancel" = "Cancelar";
-"np13.delete.message" = "Todos os registos, o teu plano e as tuas definições serão apagados deste dispositivo. Não podes desfazer esta ação.";
+"np13.delete.message" = "Todos os registos, pesos, fotos, refeições planeadas, o teu plano e as tuas definições serão apagados deste dispositivo. Não podes desfazer esta ação.";
 /* Paket P13 Neuaufbau Ende */
 /* Paket P14 Neuaufbau Anfang */
 "np14.training.title" = "Registar um treino";
@@ -5748,7 +5748,7 @@
 "gp355.archive.settingsExtras" = "Aspeto, widgets e mais";
 "gp355.archive.settingsExtras.note" = "Widgets, «Personalizar resumo», Atividade em direto, aspeto e transferência de calorias restantes. Se alguma destas opções estiver ativa, a linha continua a aparecer no perfil.";
 "gp355.archive.settingsNoEffect" = "Definições sem efeito";
-"gp355.archive.settingsNoEffect.note" = "Em «Mais definições»: refeições fixas, planear uma refeição, Apple Watch, Siri e Atalhos, e ajustes de alimentação. Nesta vista, estas opções não alteram nada.";
+"gp355.archive.settingsNoEffect.note" = "Em «Mais definições»: Apple Watch, Siri e Atalhos, e ajustes de alimentação. Nesta vista, estas opções não alteram nada.";
 "gp355.archive.healthBurned" = "Passos e calorias gastas em «Hoje»";
 "gp355.archive.healthBurned.note" = "Os cartões «Passos» e «Calorias gastas» da Apple Health. Não alteram o teu objetivo diário.";
 "gp355c.range.week" = "Semana";
@@ -5845,4 +5845,26 @@
 
 /* GP-0357: Sprache in der App wählen (Inhaber 14.12.2026) */
 "gp357.language.system" = "Igual ao iPhone";
-"gp357.language.hint" = "Escolhe o idioma da app. A alteração é imediata e só se aplica a este iPhone.";
+"gp357.language.hint" = "Escolhe o idioma da app. A alteração é imediata e só se aplica a este iPhone. A página de subscrição e a câmara mudam na próxima vez que abrires a app.";
+
+/* GP-0370: Kalorama Nr. 22 (Teller, Geplantes, Eintragen, Ergebnis, Wochenplan, Erinnerungen) */
+"gp370.plate.left" = "kcal restantes";
+"gp370.plate.over" = "kcal acima do objetivo";
+"gp370.plate.eaten" = "Consumido: %@ kcal";
+"gp370.plate.open" = "Abrir %@";
+"gp370.planned.eat" = "Comido";
+"gp370.planned.eat.a11y" = "Registar %@ como consumido";
+"gp370.planned.edit" = "Editar";
+"gp370.plan.title" = "Planear";
+"gp370.plan.week" = "Plano semanal";
+"gp370.plan.fixed" = "Refeições fixas";
+"gp370.check.paused" = "Em pausa. Podes reativá-lo aqui.";
+"gp370.check.next" = "Próxima verificação: %@.";
+"gp370.entry.often" = "Frequente a esta hora";
+"gp370.entry.more" = "Outras formas";
+"gp370.entry.search" = "Procurar alimento ou prato";
+"gp370.entry.menu" = "Ementa, embalagem ou texto";
+"gp370.result.why" = "Como se chega a este número";
+"gp370.week.line" = "%1$@ kcal · %2$@ g de proteína";
+"gp370.rem.off" = "As notificações de Kalorama estão desativadas, por isso não chega nenhum lembrete neste momento.";
+"gp370.rem.off.open" = "Ativar nas Definições";

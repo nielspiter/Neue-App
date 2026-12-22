@@ -2100,7 +2100,7 @@
 "help3.wish" = "Deel een idee";
 "help3.bug" = "Een fout melden";
 "help3.supportPage" = "Supportpagina openen";
-"help3.contact.pending" = "Ons e-mailadres volgt binnenkort. Tot die tijd bereik je ons via de supportpagina.";
+"help3.contact.pending" = "Je bereikt ons via de supportpagina.";
 "help3.contact.footer" = "Opent je mailapp met het onderwerp en de appversie. Er wordt niets anders toegevoegd.";
 "help3.mail.wishSubject" = "Kalorama %@: suggestie";
 "help3.mail.bugSubject" = "Kalorama %@: foutmelding";
@@ -2622,7 +2622,7 @@
 "prot4.help.link" = "Hulp en ondersteuning";
 "prot4.widget.calm" = "Invoeren";
 "prot4.widget.lock" = "Cijfers op het toegangsscherm";
-"prot4.widget.lock.d" = "Staat standaard uit. Als bescherming aanstaat of je de weergave met minder cijfers gebruikt, tonen Kalorama-widgets en Apple Watch-complicaties geen cijfers voor calorieën of eiwitten, geen maaltijdnaam en geen aantal glazen. De knop ‘Nog een keer’ blijft staan, zonder maaltijdnaam. Bij bescherming verdwijnt ‘+1 glas’. In de weergave met minder cijfers blijft die knop staan als je water bijhoudt, maar zonder het aantal glazen. Op het toegangsscherm van je iPhone, in StandBy en op de wijzerplaat van je Apple Watch zie je alleen cijfers voor calorieën en eiwitten als je dit aanzet. In StandBy verbergen widgets de maaltijdnaam, maar niet het aantal glazen. Als iOS StandBy bij daglicht niet herkent, kan een widget daar toch cijfers en de naam van je laatste maaltijd tonen. Gebruik dan de weergave met minder cijfers. De live activiteit heeft een eigen schakelaar.";
+"prot4.widget.lock.d" = "Staat standaard uit. Als bescherming aanstaat of je de weergave met minder cijfers gebruikt, tonen Kalorama-widgets geen cijfers voor calorieën of eiwitten, geen maaltijdnaam en geen aantal glazen. De knop ‘Nog een keer’ blijft staan, zonder maaltijdnaam. Bij bescherming verdwijnt ‘+1 glas’. In de weergave met minder cijfers blijft die knop staan als je water bijhoudt, maar zonder het aantal glazen. Op het toegangsscherm van je iPhone en in StandBy zie je alleen cijfers voor calorieën en eiwitten als je dit aanzet. In StandBy verbergen widgets de maaltijdnaam, maar niet het aantal glazen. Als iOS StandBy bij daglicht niet herkent, kan een widget daar toch cijfers en de naam van je laatste maaltijd tonen. Gebruik dan de weergave met minder cijfers. De live activiteit heeft een eigen schakelaar.";
 "prot4.siri.none" = "Vandaag nog niets ingevoerd.";
 "prot4.siri.one" = "Vandaag één maaltijd ingevoerd.";
 "prot4.siri.meals" = "Vandaag %d maaltijden ingevoerd.";
@@ -3213,7 +3213,7 @@
 "dec5.mode.none.title" = "Niets herkend";
 "dec5.mode.step.1" = "Tekst lezen …";
 "dec5.mode.step.2" = "Voedingswaarden schatten …";
-"dec5.mode.demo" = "Voorbeeldresultaat: de analyse is nog niet ingesteld.";
+"dec5.mode.demo" = "Voorbeeldresultaat: de analyse is niet ingesteld.";
 "dec5.mode.pick.header" = "Wat heb je gegeten?";
 "dec5.mode.pick.footer" = "Er is standaard niets aangevinkt.";
 "dec5.mode.pick.none" = "Vink eerst iets aan";
@@ -4417,9 +4417,9 @@
 "p9.notice.handCapped" = "Het dagdoel dat je zelf hebt ingesteld, lag verder onder je geschatte energieverbruik dan Kalorama toestaat bij afvallen. Daarom heeft Kalorama het verhoogd naar de toegestane ondergrens.";
 "p9.notice.handProtected" = "Het dagdoel dat je zelf hebt ingesteld, lag onder je geschatte energieverbruik. Op basis van wat je bij de start hebt aangegeven, is je dagdoel nu gelijk aan je geschatte energieverbruik. Bespreek wijzigingen met je arts of behandelteam.";
 "p9.notice.handHealth" = "Het dagdoel dat je zelf hebt ingesteld, lag meer dan 10 procent onder je geschatte energieverbruik. Dat telt als afvallen. Je hebt de korte gezondheidsvraag nog niet beantwoord, of je antwoord of leeftijd laat afvallen niet toe. Daarom is je dagdoel aangepast naar die grens.";
-"p9.notice.handLeeway" = "Het dagdoel dat je zelf hebt ingesteld, lag meer dan 10 procent onder je geschatte energieverbruik. Dat telt als afvallen, en die optie biedt Kalorama nog niet. Daarom heeft Kalorama je dagdoel eenmalig verhoogd naar die grens.";
+"p9.notice.handLeeway" = "Het dagdoel dat je zelf hebt ingesteld, lag meer dan 10 procent onder je geschatte energieverbruik. Dat telt als afvallen, en die optie biedt Kalorama niet. Daarom heeft Kalorama je dagdoel eenmalig verhoogd naar die grens.";
 "p9.notice.defineOff" = "De definitiefase staat voorlopig uit. Je plan gaat terug naar spieropbouw met je eerdere dagdoel.";
-"p9.program.leeway" = "Je dagdoel kan tot 10 procent onder je geschatte energieverbruik liggen. Een groter tekort telt als afvallen, en die optie biedt Kalorama nog niet.";
+"p9.program.leeway" = "Je dagdoel kan tot 10 procent onder je geschatte energieverbruik liggen. Een groter tekort telt als afvallen, en die optie biedt Kalorama niet.";
 "p9.program.protected" = "Op basis van wat je bij de start hebt aangegeven, blijft je dagdoel op of boven je geschatte energieverbruik.";
 "p9.program.healthIntro" = "Je dagdoel kan tot 10 procent onder je geschatte energieverbruik liggen. Een groter tekort telt als afvallen. Daarvoor stellen we je eerst één korte vraag.";
 "p9.program.released" = "Ligt je dagdoel meer dan 10 procent onder je geschatte energieverbruik? Dan gelden dezelfde grenzen als bij afvallen.";
@@ -4560,7 +4560,7 @@
 "np13.delete.confirmTitle" = "Alle gegevens wissen?";
 "np13.delete.confirm" = "Alles wissen";
 "np13.delete.cancel" = "Annuleren";
-"np13.delete.message" = "Alles wat je hebt ingevuld, je plan en je instellingen worden van dit apparaat gewist. Dit kun je niet ongedaan maken.";
+"np13.delete.message" = "Alles wat je hebt ingevuld, je gewicht, foto’s, geplande maaltijden, je plan en je instellingen worden van dit apparaat gewist. Dit kun je niet ongedaan maken.";
 /* Paket P13 Neuaufbau Ende */
 /* Paket P14 Neuaufbau Anfang */
 "np14.training.title" = "Training toevoegen";
@@ -5748,7 +5748,7 @@
 "gp355.archive.settingsExtras" = "Weergave, widgets en meer";
 "gp355.archive.settingsExtras.note" = "Widgets, ‘Overzicht aanpassen’, liveactiviteit, weergave en het meenemen van overgebleven calorieën. Staat een van deze opties aan? Dan blijft dit onderdeel in je profiel staan.";
 "gp355.archive.settingsNoEffect" = "Instellingen zonder effect";
-"gp355.archive.settingsNoEffect.note" = "Onder ‘Meer instellingen’: vaste maaltijden, een maaltijd plannen, Apple Watch, Siri en Opdrachten, en extra voedingsinstellingen. In deze weergave veranderen ze niets.";
+"gp355.archive.settingsNoEffect.note" = "Onder ‘Meer instellingen’: Apple Watch, Siri en Opdrachten, en extra voedingsinstellingen. In deze weergave veranderen ze niets.";
 "gp355.archive.healthBurned" = "Stappen en verbrande calorieën bij ‘Vandaag’";
 "gp355.archive.healthBurned.note" = "De kaarten ‘Stappen’ en ‘Verbrand’ gebruiken gegevens uit Apple Health. Ze hebben geen invloed op je dagdoel.";
 "gp355c.range.week" = "Week";
@@ -5845,4 +5845,26 @@
 
 /* GP-0357: Sprache in der App wählen (Inhaber 14.12.2026) */
 "gp357.language.system" = "Zelfde als iPhone";
-"gp357.language.hint" = "Kies de taal van de app. Je keuze gaat meteen in en geldt alleen op deze iPhone.";
+"gp357.language.hint" = "Kies de taal van de app. Je keuze gaat meteen in en geldt alleen op deze iPhone. De abonnementspagina en de camera volgen als je de app opnieuw opent.";
+
+/* GP-0370: Kalorama Nr. 22 (Teller, Geplantes, Eintragen, Ergebnis, Wochenplan, Erinnerungen) */
+"gp370.plate.left" = "kcal over";
+"gp370.plate.over" = "kcal boven je dagdoel";
+"gp370.plate.eaten" = "Gegeten: %@ kcal";
+"gp370.plate.open" = "%@ openen";
+"gp370.planned.eat" = "Gegeten";
+"gp370.planned.eat.a11y" = "%@ als gegeten toevoegen";
+"gp370.planned.edit" = "Wijzigen";
+"gp370.plan.title" = "Plannen";
+"gp370.plan.week" = "Weekplan";
+"gp370.plan.fixed" = "Vaste maaltijden";
+"gp370.check.paused" = "Gepauzeerd. Je kunt hem hier weer aanzetten.";
+"gp370.check.next" = "Volgende controle: %@.";
+"gp370.entry.often" = "Vaak rond deze tijd";
+"gp370.entry.more" = "Meer manieren";
+"gp370.entry.search" = "Voedingsmiddel of gerecht zoeken";
+"gp370.entry.menu" = "Menukaart, verpakking of tekst";
+"gp370.result.why" = "Zo komt dit getal tot stand";
+"gp370.week.line" = "%1$@ kcal · %2$@ g eiwit";
+"gp370.rem.off" = "Meldingen staan uit voor Kalorama. Daarom komt er nu geen herinnering aan.";
+"gp370.rem.off.open" = "Aanzetten in Instellingen";

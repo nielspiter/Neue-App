@@ -27,9 +27,12 @@ struct Z2GoalRangeSummaryCard: View {
                     .font(.subheadline)
                     .foregroundColor(style.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(T("gp300.progress.daysIn", daysInRange, loggedDays))
-                    .font(.footnote)
-                    .foregroundColor(style.secondaryText.color)
+                // GP-0370 (D5): „0 von 6 Tagen“ entmutigt nur; die Zeile steht ab dem ersten Tag im Bereich.
+                if daysInRange > 0 {
+                    Text(T("gp300.progress.daysIn", daysInRange, loggedDays))
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                }
                 // GP-0347 (Text-Runde, Bündel A, Schutzfall): nur die gute Nachricht. „Nicht näher als in der Woche davor“
                 // meldete einen Rückschritt und entfällt; ohne Annäherung steht hier nichts.
                 if approaching == true {

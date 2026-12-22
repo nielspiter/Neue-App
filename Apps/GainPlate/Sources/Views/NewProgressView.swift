@@ -39,6 +39,8 @@ struct NewProgressView: View {
 
     private var style: SurfaceStyle { SurfaceStyle.current }
 
+    /// GP-0370: Wochen-Abgleich aufgeklappt.
+    @State private var showsCheck = false
     private var gate: GateState {
         GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
     }
@@ -377,6 +379,10 @@ struct NewProgressView: View {
         }
         if ProtectionGate.shows(.bodyPhotos, gate) { ProgressPhotosCard() }
         if data.hasSuggestion { WeeklyCheckCard() }
+        // GP-0370 (P4): ohne Vorschlag eine Zeile mit dem nächsten Termin; Antippen zeigt den Abgleich.
+        if !data.hasSuggestion, planStore.plan != nil, ProtectionGate.showsNumbers(.weeklyCheck, gate) {
+            if showsCheck { WeeklyCheckCard() } else { Z2WeeklyCheckLine { Z2Motion.change { showsCheck = true } } }
+        }
         if archiveTraining && Z2TrainingEntry.shows(on: Z2TrainingEntry.isOn(), gate: gate) {
             Z2TrainingEntryCard(showsKcal: ExerciseRules.showsKcal(gate))
         }
@@ -386,6 +392,9 @@ struct NewProgressView: View {
         } else if data.showsWeekNumbers, data.showsWeightNumbers, let goal = targetGoal(data) {
             Z2AllNumbersCard(rows: targetNumbers(data, goal: goal))
         }
+        // GP-0370 (P4): Verbrauch, Alltag (Wasser, Schritte), Rückblick und Abzeichen hatten hier keinen Weg mehr; die
+        // Bezahlseite verspricht die Auswertungen.
+        if Z2MoreAreas.isOn() { Z2MoreAreasCard(gate: gate).id(Z2StoreShots.areasScrollID) }
     }
 
     /// Gerechneter Verbrauch (Mitte der Spanne) zu einem Zeitpunkt, wie für „Änderungen im Energieverbrauch“.

@@ -25,10 +25,13 @@ struct Z2TargetGoalSummaryCard: View {
                     .font(.subheadline)
                     .foregroundColor(style.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(T("gp351.goal.daysIn", summary.inTarget, summary.rated))
-                    .font(.footnote)
-                    .foregroundColor(style.secondaryText.color)
-                    .fixedSize(horizontal: false, vertical: true)
+                // GP-0370 (D5): wie beim Sollbereich erst ab dem ersten Tag im Ziel.
+                if summary.inTarget > 0 {
+                    Text(T("gp351.goal.daysIn", summary.inTarget, summary.rated))
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 // Wie GP-0347: nur die gute Nachricht; ohne Annäherung steht hier nichts.
                 if summary.approaching == true {
                     Text(T("gp351.goal.closer"))

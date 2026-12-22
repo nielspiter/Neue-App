@@ -5,6 +5,7 @@ sofort pushen. Bei jeder neuen Nachricht des Inhabers zuerst diese Datei lesen. 
 Format: `Zeit Wien · Konto · Anweisung (wörtlich bzw. Quelle) · Ergebnis`
 
 ## Einträge (neueste zuerst)
+- 22.12. · Konto 2 · Auftrag „Prüfen und vollständig ausbauen“ (Hauptchat 3 Prüfung) · GP-0370 gebaut: eine gültige Fassung, Teller, Geplantes, Eintragen, Wege, Texte in 8 Sprachen; alte orange Fotos entfernt, neue Fotos kalorama-01 bis 19.
 - 17.12. 00:30 · Konto 1 · (laufend) · GP-0361 Auswahl-Felder hell-kobalt; GP-0362 App-Symbol Panorama-K (Blindvergleich Platz 1); Markenrecherche Websuche; Testversion 207 auf TestFlight.
 - 16.12. 19:00 · Konto 1 · Steuerung 11:00 (Besitzer, Design nach DESIGN_STANDARD) · Claude-Blindprüfung (Astra: Guthaben leer); GP-0360 Foto-Knopf Kobalt, Fortschritt-Diagramm beschriftet, Datum einzeilig; Tests 2.743 grün; Testversion 194 auf TestFlight.
 - 14.12. 15:55 · Konto 1 · (laufend) · Testversion 143 auf TestFlight (Lauf Nr. 2), Tests 2.742/0 Fehler; Entwurfsseite neu (entwuerfe/auswahl.html, Empfehlung = Wahl 13.12.).

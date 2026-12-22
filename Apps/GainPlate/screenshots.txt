@@ -808,13 +808,26 @@ privat-s2-beleg-xxl-3-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfa
 privat-s2-beleg-xxl-4-korrigieren -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -shotCorrect YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-s2-beleg-xxl-5-abo -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -npRow subscription -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 privat-s2-beleg-xxl-6-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-# GP-0359 (16.12.): öffentliche Fotos der neuen Oberfläche (Stufe 2, Kreide und Kobalt) für die Design-Prüfung nach koordination/DESIGN_STANDARD.md
-s2pub-1-heute -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
-s2pub-2-eintragen -shotStage 2 -seedDemo YES -newSurface YES -shotEntryChoice YES -surfaceStage2 YES
-s2pub-3-foto-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -surfaceStage2 YES
-s2pub-4-mahlzeiten -shotStage 2 -seedDemo YES -newSurface YES -startTab meals -surfaceStage2 YES
-s2pub-5-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -startTab progress -surfaceStage2 YES
-s2pub-6-profil -shotStage 2 -seedDemo YES -newSurface YES -startTab profile -surfaceStage2 YES
+# GP-0370 (22.12.): die eine gültige Fassung (Stufe 2, Kreide und Kobalt), öffentlich. Ersetzt die s2pub-Fotos vom 16.12.; alle
+# älteren Fotos (orange Oberfläche) sind aus docs/screenshots entfernt. Auswahl: [fotos:kalorama-]
+kalorama-01-heute -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+kalorama-02-heute-geplant -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlannedToday YES -scrollTo planned
+kalorama-03-kalender -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotCalendarZoom month
+kalorama-04-eintragen -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES
+kalorama-05-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES
+kalorama-06-mahlzeiten -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab meals
+kalorama-07-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress
+kalorama-08-fortschritt-unten -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress -scrollTo areas
+kalorama-09-profil -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile
+kalorama-10-wochenplan -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -showWeekPlan YES
+kalorama-11-erinnerungen -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -adPage reminders
+kalorama-12-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES
+kalorama-13-schutz -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -seedED YES
+kalorama-14-heute-gross -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 dark
-s2pub-7-heute-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+kalorama-15-heute-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES
+kalorama-16-eintragen-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES
+kalorama-17-ergebnis-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES
+kalorama-18-fortschritt-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress
+kalorama-19-wochenplan-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -showWeekPlan YES
 light

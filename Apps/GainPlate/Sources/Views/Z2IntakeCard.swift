@@ -2,14 +2,90 @@ import SwiftUI
 
 /// GP-0355 (Video 10.12., C8): Kalorien-Karte auf „Heute“ mit genau zwei Zahlen, „Zugeführt“ und „Verbleibend“
 /// (bzw. „Über dem Tagesziel“, ruhig, ohne Warnfarbe). Regeln in `Z2Intake`; Farben und Maße nur aus `SurfaceStyle`.
-/// Antippen öffnet die Tagesübersicht wie bisher. Nur dort, wo `NewTodayView` Zahlen zeigt (nie im Schutzfall).
+/// GP-0370 (D1/D2): ab Werk als Teller (`Z2PlateDayView`): „Verbleibend“ groß in der Mitte, „Zugeführt“ darunter, jede Mahlzeit
+/// ein Stück des Rands. Ohne Tagesziel und bei Bedienungshilfen-Schriftgrößen die beiden Zahlen als Text wie bisher.
+/// Antippen öffnet die Tagesübersicht wie bisher, ein Stück des Tellers seine Mahlzeit. Nur dort, wo `NewTodayView` Zahlen zeigt (nie im Schutzfall).
 struct Z2IntakeCard: View {
     let values: Z2Intake.Values
+    var plate: Z2PlateDay? = nil
+    var range: Z2TargetRange.Range? = nil
+    var photos: [UUID: Data] = [:]
+    var onOpenMeal: ((UUID) -> Void)? = nil
     var onOpenDay: (() -> Void)? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .title) private var bigNumber: CGFloat = 30
     private var style: SurfaceStyle { SurfaceStyle.current }
 
-    var body: some View {
+    @ViewBuilder var body: some View {
+        if let plate, !typeSize.isAccessibilitySize {
+            plateCard(plate)
+        } else {
+            twoNumbers
+        }
+    }
+
+    private func plateCard(_ plate: Z2PlateDay) -> some View {
+        let eatenNumber: String = Z2Units.energyNumber(values.eaten)
+        let eaten: String = values.hasEstimates ? Z2Units.sentence("gp291.approx", eatenNumber) : eatenNumber
+        let second: String = Z2Intake.secondNumber(values).map { Z2Units.energyNumber($0) } ?? "–"
+        return VStack(spacing: style.spacing.m) {
+            Z2PlateDayView(plate: plate, number: second,
+                           label: Z2Units.sentence(Z2Intake.plateLabelKey(values)),
+                           photos: photos, onOpenMeal: { onOpenMeal?($0) }, onOpenDay: { onOpenDay?() })
+            VStack(spacing: style.spacing.xs) {
+                Text(Z2Units.sentence("gp370.plate.eaten", eaten))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(style.primaryText.color)
+                    .monospacedDigit()
+                // Legende: nebeneinander, wenn es passt, sonst untereinander.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: style.spacing.m) { legend(plate) }
+                    VStack(spacing: style.spacing.xs) { legend(plate) }
+                }
+            }
+            .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .surfaceCard()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+        .accessibilityAddTraits(onOpenDay == nil ? [] : .isButton)
+        .accessibilityAction { onOpenDay?() }
+        .accessibilityActions {
+            ForEach(plate.segments) { segment in
+                Button(T("gp370.plate.open", segment.name)) { onOpenMeal?(segment.id) }
+            }
+        }
+    }
+
+    @ViewBuilder private func legend(_ plate: Z2PlateDay) -> some View {
+        if !plate.segments.isEmpty {
+            legendItem(style.accent(for: .protein).color, T("gp291.macro.protein"))
+        }
+        if plate.bandStart != nil, let range {
+            legendItem(style.balanceGood.color,
+                       Z2Units.sentence("gp300.range.band", Z2Units.energyNumber(range.low), Z2Units.energyNumber(range.high)))
+        }
+    }
+
+    private func legendItem(_ color: Color, _ text: String) -> some View {
+        HStack(spacing: style.spacing.xs) {
+            Circle().fill(color).frame(width: 8, height: 8)
+            Text(text)
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .monospacedDigit()
+        }
+    }
+
+    /// Vorlesetext: beide Zahlen und, wenn gezeigt, der Sollbereich.
+    private var spoken: String {
+        let base: String = Z2Intake.accessibilityText(values)
+        guard plate?.bandStart != nil, let range else { return base }
+        return base + " " + Z2Units.sentence("gp300.range.band", Z2Units.energyNumber(range.low), Z2Units.energyNumber(range.high))
+    }
+
+    private var twoNumbers: some View {
         let titles: [String] = Z2Intake.titleKeys(values)
         let second: String = Z2Intake.secondNumber(values).map { Z2Units.energyNumber($0) } ?? "–"
         let eaten: String = Z2Units.energyNumber(values.eaten)

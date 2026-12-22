@@ -281,22 +281,22 @@ struct WeekPlanView: View {
                     }
                     Haptics.tick()
                 } label: {
-                    // Auswahl dunkel statt orange (Design Etappe 2, Regel 6).
+                    // Auswahl in der einen Akzentfarbe (Kobalt, GP-0370; vorher dunkel).
                     VStack(spacing: 3) {
                         Text(day.date.formatted(.dateTime.weekday(.short)))
                             .font(.caption2.weight(.semibold))
                         Text(day.date.formatted(.dateTime.day()))
                             .font(.callout.weight(.semibold).monospacedDigit())
                         Circle()
-                            .fill(isToday ? (isSelected ? Color(uiColor: .systemBackground) : Color.primary) : Color.clear)
+                            .fill(isToday ? (isSelected ? theme.onAccent : Color.primary) : Color.clear)
                             .frame(width: 5, height: 5)
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .foregroundStyle(isSelected ? Color(uiColor: .systemBackground) : (isPast ? Color.secondary : Color.primary))
+                    .foregroundStyle(isSelected ? theme.onAccent : (isPast ? Color.secondary : Color.primary))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
-                    .background(isSelected ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Color.secondary.opacity(0.08)),
+                    .background(isSelected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.08)),
                                 in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay {
                         if isToday && !isSelected {
@@ -322,20 +322,26 @@ struct WeekPlanView: View {
                 Button {
                     withAnimation(.snappy) { openDish = open ? nil : key }
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(PlanText.slotTitle(dish.slot)).font(.caption).foregroundStyle(.secondary)
-                        Text(PlanText.dishName(dish.id)).font(.subheadline.weight(.semibold))
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(PlanText.macroLine(kcal: dish.kcal * day.factor, protein: dish.protein * day.factor,
-                                                carbs: dish.carbs * day.factor, fat: dish.fat * day.factor))
-                            .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                        Text(RecipeText.infoLine(dish))
-                            .font(.caption).foregroundStyle(.secondary)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
+                    // GP-0370 (D6): ruhige Zeile mit Bildfeld, Name und einer Wertzeile; alles Weitere erst nach dem Antippen.
+                    HStack(spacing: 12) {
+                        Image(systemName: PlanText.slotSymbol(dish.slot))
+                            .font(.title2)
+                            .foregroundStyle(SurfaceStyle.current.accentTint.color)
+                            .frame(width: 56, height: 56)
+                            .background(SurfaceStyle.current.accentTint.color.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(PlanText.slotTitle(dish.slot)).font(.caption).foregroundStyle(.secondary)
+                            Text(PlanText.dishName(dish.id)).font(.body.weight(.semibold))
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(T("gp370.week.line", (dish.kcal * day.factor).whole, (dish.protein * day.factor).whole))
+                                .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -354,7 +360,7 @@ struct WeekPlanView: View {
                         logged = dish.id
                     } label: {
                         Image(systemName: logged == dish.id ? "checkmark.circle.fill" : "plus.circle.fill")
-                            .font(.title3).foregroundStyle(Color.primary)
+                            .font(.title2).foregroundStyle(SurfaceStyle.current.accentTint.color)
                             .frame(width: 44, height: 44)
                     }
                     .accessibilityLabel(T("week.log"))
@@ -362,6 +368,14 @@ struct WeekPlanView: View {
             }
             if open {
                 VStack(alignment: .leading, spacing: 4) {
+                    Text(PlanText.macroLine(kcal: dish.kcal * day.factor, protein: dish.protein * day.factor,
+                                            carbs: dish.carbs * day.factor, fat: dish.fat * day.factor))
+                        .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(RecipeText.infoLine(dish))
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.bottom, 4)
                     ForEach(dish.ingredients, id: \.id) { ing in
                         HStack {
                             Text(PlanText.ingredientName(ing.id)).font(.footnote)

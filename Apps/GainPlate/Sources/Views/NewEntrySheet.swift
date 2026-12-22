@@ -10,7 +10,12 @@ struct NewEntrySheet: View {
 
     let choices: [NewEntryChoice]
     let onPick: (NewEntryChoice) -> Void
+    /// GP-0370 (P8): „Speisekarte, Packung oder Text“ (Foto-Arten und Beschreiben, `QuickAddView` Reiter Foto/KI).
+    var onMoreWays: (() -> Void)? = nil
 
+    @Environment(\.modelContext) private var context
+    @Environment(PlanStore.self) private var planStore
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @Environment(\.dismiss) private var dismiss
     /// GP-0340: Foto als Hauptknopf nur, wenn die Schätzung ohne Kauf- oder Grenzen-Hinweis startet.
     @Environment(CoreServices.self) private var core
@@ -24,7 +29,8 @@ struct NewEntrySheet: View {
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: style.spacing.m) {
+        let quick: (items: [Z2PlusSheetContent.Quick], isOften: Bool) = quickEntries
+        return VStack(alignment: .leading, spacing: style.spacing.m) {
             Text(T("np45.sheet.title"))
                 .font(.title2.weight(.bold))
                 .foregroundColor(style.primaryText.color)
@@ -33,6 +39,8 @@ struct NewEntrySheet: View {
                     Z2PlusSheetContent(choices: choices, recentNames: z2RecentNames,
                                        onPick: { pick($0) },
                                        onRecent: { pick(.search) },
+                                       quick: quick.items, quickIsOften: quick.isOften, onQuick: { logAgain($0) },
+                                       onMore: onMoreWays.map { more in { more(); dismiss() } },
                                        photoAllowed: PremiumGate.estimateStart(core) == .allowed)
                 } else {
                 VStack(spacing: style.spacing.s) {
@@ -77,6 +85,30 @@ struct NewEntrySheet: View {
             onPick(choice)
             dismiss()
         }
+    }
+
+    /// GP-0370 (D4): was um diese Zeit oft gegessen wird (sonst das Letzte), je Zeile ein Plus zum sofortigen Eintragen.
+    private var quickEntries: (items: [Z2PlusSheetContent.Quick], isOften: Bool) {
+        guard Z2PlusSheet.isOn() else { return ([], false) }
+        let picked: Z2OftenNow.Result = Z2OftenNow.pick(names: meals.map(\.name), dates: meals.map(\.date),
+                                                        skip: meals.map(\.isDaySummary))
+        let showsNumbers: Bool = EntryNumbers.inRows(GateState(status: CareStatus.current(plan: planStore.plan),
+                                                               fewNumbersChosen: fewNumbers))
+        let items: [Z2PlusSheetContent.Quick] = picked.indices.map { index in
+            Z2PlusSheetContent.Quick(id: meals[index].id, name: meals[index].name,
+                                     detail: showsNumbers ? meals[index].kcalText : nil)
+        }
+        return (items, picked.isOften)
+    }
+
+    /// Dieselbe Mahlzeit noch einmal für jetzt; „Rückgängig“ steht danach auf „Heute“.
+    private func logAgain(_ id: UUID) {
+        guard let meal = meals.first(where: { $0.id == id }) else { return }
+        let copy: Meal = meal.repeated()
+        EntryService(context: context).logMeal(copy)
+        MealUndo.shared.registerSaved([copy])
+        Haptics.success()
+        dismiss()
     }
 
     /// GP-0101: zuletzt Eingetragenes wie „Zuletzt“ in der Suche (ohne Tagessummen); leer, wenn es nichts gibt.

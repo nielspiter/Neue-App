@@ -39,7 +39,8 @@ final class PlanNavigationTests: XCTestCase {
             let pages = SettingsIndex.pages(in: area)
             XCTAssertEqual(Set(pages).count, pages.count, area.rawValue)
         }
-        XCTAssertEqual(SettingsIndex.pages(in: .connections), [.health, .watch, .widgets, .siri])
+        XCTAssertEqual(SettingsIndex.pages(in: .connections), [.health, .widgets, .siri],
+                       "GP-0370: ohne ausgelieferte Uhr-App keine Uhr-Seite")
         // Jeder Bereich gehört zu genau einem Reiter, und die App-Karte zeigt alle fünf Reiter.
         XCTAssertEqual(SettingsIndex.Tab.allCases.count, 5)
         XCTAssertTrue(SettingsIndex.areas(of: .plan).contains(.goalFine))

@@ -48,6 +48,21 @@ enum Z2MealsTab {
     }
 }
 
+// MARK: GP-0370 Planen
+
+extension Z2MealsTab {
+    /// Wege zum Vorplanen unten auf „Mahlzeiten“.
+    static let planPages: [SettingsPage] = [.weekPlan, .shopping, .fixedMeals]
+
+    static func planTitleKey(_ page: SettingsPage) -> String {
+        switch page {
+        case .shopping: return "plan3.page.shopping"
+        case .fixedMeals: return "gp370.plan.fixed"
+        default: return "gp370.plan.week"
+        }
+    }
+}
+
 // MARK: GP-0300 (Rückmeldung Niels 9.12., Teil 2): Verbund „Passt noch in deinen Tag“ + „Nach Tageszeit“
 
 extension Z2MealsTab {

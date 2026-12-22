@@ -51,6 +51,8 @@ struct RootView: View {
     /// Neue Oberfläche (P5): Blatt „Eintragen“ mit fünf Wegen; die Wahl wird nach dem Schließen des Blatts ausgeführt.
     @State private var showEntryChoice = false
     @State private var pendingEntryChoice: NewEntryChoice?
+    /// GP-0370: „Speisekarte, Packung oder Text“ gewählt; öffnet nach dem Schließen des Blatts.
+    @State private var pendingMoreWays = false
     /// GP-0245: in der Kamera gewählter Weg ohne Foto; wird nach dem Schließen der Kamera geöffnet.
     @State private var cameraRowChoice: NewEntryChoice?
     @State private var showExerciseAdd = false
@@ -240,13 +242,20 @@ struct RootView: View {
             }
         }
         .sheet(isPresented: $showEntryChoice, onDismiss: {
+            if pendingMoreWays {
+                pendingMoreWays = false
+                quickAddStart = .estimate
+                showQuickAdd = true
+                return
+            }
             guard let choice = pendingEntryChoice else { return }
             pendingEntryChoice = nil
             performEntryChoice(choice)
         }) {
             NewEntrySheet(
                 choices: visibleEntryChoices,
-                onPick: { pendingEntryChoice = $0 })
+                onPick: { pendingEntryChoice = $0 },
+                onMoreWays: { pendingMoreWays = true })
         }
         .sheet(isPresented: $showExerciseAdd) {
             ExerciseAddSheet(day: .now, showsKcal: ExerciseRules.showsKcal(GateState.current(plan: planStore.plan)))

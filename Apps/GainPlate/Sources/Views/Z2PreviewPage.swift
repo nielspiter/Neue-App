@@ -57,9 +57,12 @@ struct Z2PreviewPage: View {
             }
             Section {
                 Toggle(T("gp317.targetRange"), isOn: $targetRange)
-                Picker(T("gp317.look"), selection: $look) {
-                    ForEach(Z2Look.allCases, id: \.rawValue) { item in
-                        Text(T(item.titleKey)).tag(item.rawValue)
+                // GP-0370: Es gibt nur noch ein gültiges Aussehen; die Auswahl steht nur noch in Entwicklungs-Läufen.
+                if !NewSurface.released {
+                    Picker(T("gp317.look"), selection: $look) {
+                        ForEach(Z2Look.allCases, id: \.rawValue) { item in
+                            Text(T(item.titleKey)).tag(item.rawValue)
+                        }
                     }
                 }
             } header: {

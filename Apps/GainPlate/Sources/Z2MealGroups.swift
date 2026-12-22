@@ -46,6 +46,9 @@ enum Z2MealGroups {
     struct AddTarget: Identifiable, Equatable {
         let day: Date
         let slotID: String
+        /// GP-0370: geplante Mahlzeit ohne Werte, die mit dieser Buchung erledigt wird.
+        var planItemID: UUID? = nil
+        var planDay: Date? = nil
         var id: String { slotID }
     }
 

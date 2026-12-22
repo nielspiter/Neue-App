@@ -213,7 +213,8 @@ struct NewProfileView: View {
     @Environment(BadgeStore.self) private var badges
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     /// Stufe 2 (GP-0026): Gruppen, einheitliche Symbole, Datenkarte. Ab Werk aus.
-    @AppStorage(SurfaceStyle.stage2DefaultsKey) private var stage2 = SurfaceStyle.stage2Default
+    /// GP-0370: über `isStage2` (in ausgelieferten Fassungen immer an), nie der rohe Schlüssel.
+    private var stage2: Bool { SurfaceStyle.isStage2() }
     @AppStorage(Z2PreviewFlags.profileGroupsKey) private var previewGroups = false
     @AppStorage(Z2PreviewFlags.profileVariantKey) private var previewProfile = ""
     /// GP-0357: in der App gewählte Sprache ("" = wie das iPhone); `.appLanguageRoot()` zeichnet danach alles neu.

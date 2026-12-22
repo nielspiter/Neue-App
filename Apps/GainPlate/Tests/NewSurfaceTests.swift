@@ -33,7 +33,7 @@ final class NewSurfaceTests: XCTestCase {
         XCTAssertTrue(NewSurface.isOn(defaults: defaults, fallback: true))
         defaults.set(false, forKey: NewSurface.defaultsKey)
         XCTAssertFalse(NewSurface.isOn(defaults: defaults, fallback: true))
-        XCTAssertFalse(NewSurface.testDefault(receipt: nil))
+        XCTAssertFalse(NewSurface.testDefault, "Entwicklungs-Läufe: aus")
     }
 
     /// D66: die Merker der neuen Oberfläche sind genannt (und werden mit „Alles löschen“ entfernt).

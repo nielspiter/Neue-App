@@ -343,9 +343,29 @@ struct RemindersSettingsView: View {
     @State private var suggestions: [AppetiteTimes.Suggestion] = AppetiteTimes.suggestions()
 
     private var paused: Bool { (pausedUntil ?? .distantPast) > .now }
+    /// GP-0370 (P10): Antwort von iOS; nil, solange nicht gefragt wurde.
+    @State private var authorized: Bool?
+    @AppStorage(WeeklyDigest.enabledKey) private var digestOn = WeeklyDigest.enabledDefault
+    @Environment(\.scenePhase) private var phase
+    private var anyReminderOn: Bool { mealReminders || weightReminder || digestOn }
 
     var body: some View {
+        page
+            .task(id: anyReminderOn) { authorized = await allowed() }
+            .onChange(of: phase) { _, now in
+                if now == .active { Task { authorized = await allowed() } }
+            }
+    }
+
+    /// Nur eine echte Ablehnung zählt; solange iOS noch nicht gefragt hat, steht kein Hinweis.
+    private func allowed() async -> Bool {
+        if case .none = await Reminders.promise() { return false }
+        return true
+    }
+
+    private var page: some View {
         SimpleSettingsPage(page: .reminders) {
+            if Z2NotificationsOff.shows(anyReminderOn: anyReminderOn, authorized: authorized) { Z2NotificationsOffSection() }
             if NewSurface.isOn {
                 // D89: Vorschau wie im Foto-Ergebnis (D48), damit klar ist, was ankommt.
                 Section {
@@ -373,7 +393,7 @@ struct RemindersSettingsView: View {
                     DatePicker(T("rem6.lunch"), selection: timeBinding($lunchMinutes), displayedComponents: .hourAndMinute)
                     DatePicker(T("rem6.dinner"), selection: timeBinding($dinnerMinutes), displayedComponents: .hourAndMinute)
                     // D97: wann die nächste kommt (nur Anzeige, nicht während einer Pause).
-                    if NewSurface.isOn && !paused {
+                    if NewSurface.isOn && !paused && authorized != false {
                         let next: Date = ReminderTimes.nextMeal(lunch: lunchMinutes, dinner: dinnerMinutes)
                         Text(T("ns.rem.next", next.formatted(.dateTime.weekday(.wide).hour().minute())))
                             .font(.footnote)

@@ -39,14 +39,14 @@ final class Z2Gp0355fFollowUpTests: XCTestCase {
     // MARK: 10 „Weitere Einstellungen“
 
     func testNoEffectPagesAreArchivedInFactoryOnly() {
-        XCTAssertEqual(Z2ProfileTen.noEffectPages, [.fixedMeals, .planMeal, .watch, .siri, .foodFine])
+        XCTAssertEqual(Z2ProfileTen.noEffectPages, [.watch, .siri, .foodFine])
         let d = fresh("gp355f-more")
         let hidden = Z2ProfileTen.hiddenMorePages(plan: nil, defaults: d)
         XCTAssertTrue(Z2ProfileTen.noEffectPages.isSubset(of: hidden))
         for page in kept { XCTAssertFalse(hidden.contains(page), "wirkt, bleibt: \(page)") }
         XCTAssertFalse(Z2Archive.isOn(.settingsNoEffect, defaults: d), "ab Werk aus")
         XCTAssertTrue(AppDataWipe.removes(Z2Archive.Item.settingsNoEffect.key))
-        // Archiv-Schalter holt alle fünf zurück.
+        // Archiv-Schalter holt alle zurück.
         d.set(true, forKey: Z2Archive.Item.settingsNoEffect.key)
         XCTAssertTrue(Z2ProfileTen.hiddenMorePages(plan: nil, defaults: d).isDisjoint(with: Z2ProfileTen.noEffectPages))
         // Ideen-Karte zurückgeholt: der Schalter „Ideen auf Heute“ wirkt wieder, die Seite steht da.
@@ -54,7 +54,10 @@ final class Z2Gp0355fFollowUpTests: XCTestCase {
         ideas.set(true, forKey: Z2Archive.Item.todayIdeas.key)
         let withIdeas = Z2ProfileTen.hiddenMorePages(plan: nil, defaults: ideas)
         XCTAssertFalse(withIdeas.contains(.foodFine))
-        XCTAssertTrue(withIdeas.contains(.fixedMeals))
+        XCTAssertTrue(withIdeas.contains(.siri))
+        // GP-0370: „Heute“ zeigt Geplantes, die Seiten wirken also und stehen da.
+        XCTAssertFalse(hidden.contains(.fixedMeals))
+        XCTAssertFalse(hidden.contains(.planMeal))
         // Stufe 1 und alte Oberfläche unverändert.
         XCTAssertTrue(Z2ProfileTen.hiddenMorePages(plan: nil, defaults: fresh("gp355f-s1", stage2: false))
             .isDisjoint(with: Z2ProfileTen.noEffectPages))
@@ -75,11 +78,11 @@ final class Z2Gp0355fFollowUpTests: XCTestCase {
         XCTAssertFalse(Z2ProfileTen.noEffectPages.contains(.fewNumbers))
     }
 
-    /// Belege: geplante Mahlzeiten zeigt nur die alte Oberfläche; „Ideen auf Heute“ liest nur die Ideen-Karte (Archiv) und
+    /// Belege: geplante Mahlzeiten zeigt seit GP-0370 auch „Heute“ (`NewTodayView`); „Ideen auf Heute“ liest nur die Ideen-Karte (Archiv) und
     /// die alte Oberfläche; Watch und Siri haben keine Einstellung.
     func testNoEffectEvidence() throws {
         XCTAssertEqual(try readers(of: "@Query(sort: \\PlannedMeal.date)"),
-                       ["DiaryView.swift", "TodayView.swift", "BookingViews.swift"])
+                       ["DiaryView.swift", "TodayView.swift", "BookingViews.swift", "NewTodayView.swift"])
         let booking = try source("Sources/Views/BookingViews.swift")
         XCTAssertTrue(booking.contains("struct DiaryCalendarSheet: View {"))
         XCTAssertEqual(try readers(of: "DiaryCalendarSheet("), ["DiaryView.swift"])

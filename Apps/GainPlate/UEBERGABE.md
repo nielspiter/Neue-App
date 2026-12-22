@@ -1,5 +1,10 @@
 # Übergabe GainPlate (Kalorama)
 
+**Stand 22.12.2026** · GP-0370 (Prüfung Nr. 22): eine gültige Fassung auch im App Store, Teller auf „Heute“, Geplantes, neues
+„Eintragen“, Wege zu Wochenplan und Auswertungen, Widgets in 8 Sprachen, keine Uhr-Versprechen. Einzelheiten: APP.md, Abschnitt GP-0370.
+- Offen beim Inhaber: Abnehmen freigeben (braucht Fachprüfung); Uhr-App ausliefern; Preis 29,99/8,99 oder 30,99/5,99 €.
+- Am Gerät ungeprüft: Kamera, Strichcode, Apple Health, Widgets, Mitteilungen. KI-Auswertung ungeprüft (Guthaben leer).
+
 **Stand 17.12.2026 12:15 Wien** · Besitzer Konto 1 · Zweig `claude/gp-0356-auswahl` · neueste Testversion **207** (TestFlight).
 - Seit 143: Design-Prüfung nach DESIGN_STANDARD (Claude-Blindtest), GP-0360 Foto-Knopf Kobalt / Fortschritt-Diagramm beschriftet / Datum einzeilig,
   GP-0361 Auswahl-Felder hell-kobalt, GP-0362 App-Symbol „Panorama-K“ (marke/), Datenschutzseite: Health-Absatz, Name Kalorama, kein Pauschalsatz.
@@ -30,7 +35,7 @@ Leitbild: Cal AI. Regeln: koordination/SOLL.md (Nachtrag 14:00 „Alles auf Auto
 
 ## Neu in dieser Runde
 - GP-0357 Sprache in der App: `Sources/AppLanguage.swift`, `T()` liest die gewählte Sprache, Profil-Zeile „Sprache“ ist ein Menü
-  (Wie das iPhone + mitgelieferte Sprachen im eigenen Namen), `.appLanguageRoot()` zeichnet bei Wechsel neu. Kern-Bildschirme folgen dem iPhone.
+  (Wie das iPhone + mitgelieferte Sprachen im eigenen Namen), `.appLanguageRoot()` zeichnet bei Wechsel neu. Kern-Bildschirme folgen seit GP-0370 beim nächsten Öffnen der App.
 - GP-0358 Sollbereich ab Werk an: `Z2TargetRange.seedFactoryOn()` beim Start (nur wenn nie gewählt; nicht im Test-Wirt).
 
 ## Meilensteine bis zum Endziel (Schätzungen „ca.“)

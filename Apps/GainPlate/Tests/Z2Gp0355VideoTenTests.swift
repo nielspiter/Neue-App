@@ -247,7 +247,7 @@ final class Z2Gp0355VideoTenTests: XCTestCase {
         }
         let today = try source("Sources/Views/NewTodayView.swift")
         let intake = try block(today, from: "private var intakeCard: some View {", to: "@ViewBuilder private var balanceCard: some View {")
-        let cardAt = try XCTUnwrap(intake.range(of: "Z2IntakeCard(values: Z2Intake.values(summary: summary))")).lowerBound
+        let cardAt = try XCTUnwrap(intake.range(of: "Z2IntakeCard(values: Z2Intake.values(summary: summary), plate: dayPlate")).lowerBound
         let macrosAt = try XCTUnwrap(intake.range(of: "Z2MacroInfoCard(summary: summary)")).lowerBound
         XCTAssertLessThan(cardAt, macrosAt, "Nährwerte als eigene Anzeige darunter")
         XCTAssertFalse(intake.contains("Z2BalanceCard("))

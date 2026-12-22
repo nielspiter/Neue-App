@@ -72,10 +72,24 @@ struct Z2PlusSheetContent: View {
     let recentNames: [String]
     let onPick: (NewEntryChoice) -> Void
     let onRecent: () -> Void
+    /// GP-0370 (D4): frühere Mahlzeiten mit Plus (`Z2OftenNow`); das Plus trägt sofort ein.
+    var quick: [Quick] = []
+    var quickIsOften: Bool = true
+    var onQuick: (UUID) -> Void = { _ in }
+    /// Speisekarte, Packung, Text (eigenes Blatt); nil = nicht anbieten.
+    var onMore: (() -> Void)? = nil
+
+    /// Eine Zeile „Oft um diese Zeit“.
+    struct Quick: Identifiable, Equatable {
+        let id: UUID
+        let name: String
+        /// „520 kcal“; nil, wenn keine Zahlen gezeigt werden (Schutzfall, zahlenarm).
+        let detail: String?
+    }
+
     /// GP-0340: Foto-Schätzung startet jetzt ohne Kauf- oder Tagesgrenzen-Hinweis.
     var photoAllowed: Bool = true
 
-    @Environment(\.dynamicTypeSize) private var typeSize
     /// GP-0340: Vorschau „Eintragen-Blatt mit Hauptknopf“.
     @AppStorage(Z2PreviewFlags.entrySheetKey) private var previewEntrySheet = false
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -84,8 +98,154 @@ struct Z2PlusSheetContent: View {
         if previewEntrySheet {
             listBody
         } else {
-            tileBody
+            searchFirstBody
         }
+    }
+
+    // MARK: GP-0370 (D4) Suche zuerst
+
+    /// Suchfeld mit Strichcode, Foto als Hauptknopf, dann „Oft um diese Zeit“ und „Weitere Wege“. Dieselben Wege und dieselbe
+    /// Wahl wie vorher die Kacheln. Startet eine Foto-Schätzung gerade nicht ohne Kaufhinweis, steht Foto unten bei den
+    /// weiteren Wegen: Gratis-Wege stehen nie hinter einem Kaufhinweis (`Z2PlusSheet.mainChoice`).
+    private var searchFirstBody: some View {
+        let tiles: [NewEntryChoice] = Z2PlusSheet.tiles(from: choices)
+        return VStack(alignment: .leading, spacing: style.spacing.m) {
+            searchBar(tiles)
+            if let main = Z2PlusSheet.mainChoice(from: tiles, photoAllowed: photoAllowed) {
+                Button { onPick(main) } label: {
+                    Label(T(Stage2Wording.key(main.titleKey)), systemImage: "camera.fill")
+                }
+                .buttonStyle(SurfacePrimaryButtonStyle())
+                .accessibilityHint(T(Stage2Wording.key(main.detailKey)))
+            }
+            if !quick.isEmpty {
+                heading(T(quickIsOften ? "gp370.entry.often" : "s2.np45.recent.title"))
+                VStack(spacing: 0) {
+                    ForEach(quick) { item in
+                        if item.id != quick.first?.id { Divider() }
+                        quickRow(item)
+                    }
+                }
+                .surfaceCard()
+            }
+            heading(T("gp370.entry.more"))
+            VStack(spacing: 0) {
+                ForEach(moreChoices(tiles)) { choice in
+                    if choice != moreChoices(tiles).first { Divider() }
+                    wayRow(T(Stage2Wording.key(choice.titleKey)), symbol: choice.systemImage) { onPick(choice) }
+                }
+                if let onMore {
+                    if !moreChoices(tiles).isEmpty { Divider() }
+                    wayRow(T("gp370.entry.menu"), symbol: "text.viewfinder", action: onMore)
+                }
+            }
+            .surfaceCard()
+        }
+    }
+
+    /// Alles, was nicht schon oben steht (Suche und Strichcode im Feld, Foto als Hauptknopf).
+    private func moreChoices(_ tiles: [NewEntryChoice]) -> [NewEntryChoice] {
+        let main: NewEntryChoice? = Z2PlusSheet.mainChoice(from: tiles, photoAllowed: photoAllowed)
+        return (tiles + Z2PlusSheet.rows(from: choices)).filter { $0 != .search && $0 != .barcode && $0 != main }
+    }
+
+    private func searchBar(_ tiles: [NewEntryChoice]) -> some View {
+        HStack(spacing: 0) {
+            if tiles.contains(.search) {
+                Button { onPick(.search) } label: {
+                    HStack(spacing: style.spacing.s) {
+                        Image(systemName: "magnifyingglass")
+                            .foregroundColor(style.secondaryText.color)
+                            .accessibilityHidden(true)
+                        Text(T("gp370.entry.search"))
+                            .foregroundColor(style.secondaryText.color)
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                    }
+                    .font(.body)
+                    .padding(.horizontal, style.spacing.m)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T(Stage2Wording.key(NewEntryChoice.search.titleKey)))
+                .accessibilityHint(T(Stage2Wording.key(NewEntryChoice.search.detailKey)))
+            }
+            if tiles.contains(.barcode) {
+                Button { onPick(.barcode) } label: {
+                    Image(systemName: "barcode.viewfinder")
+                        .font(.title2)
+                        .foregroundColor(style.accent(for: .protein).color)
+                        .frame(minWidth: 56, minHeight: 52)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T(Stage2Wording.key(NewEntryChoice.barcode.titleKey)))
+                .accessibilityHint(T(Stage2Wording.key(NewEntryChoice.barcode.detailKey)))
+            }
+        }
+        .background(style.card.color, in: RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous)
+            .strokeBorder(style.cardBorder.color, lineWidth: 1))
+    }
+
+    private func heading(_ text: String) -> some View {
+        Text(text)
+            .font(.headline)
+            .foregroundColor(style.primaryText.color)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func quickRow(_ item: Quick) -> some View {
+        HStack(spacing: style.spacing.s) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.name)
+                    .font(.body)
+                    .foregroundColor(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let detail = item.detail {
+                    Text(detail)
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button { onQuick(item.id) } label: {
+                Image(systemName: "plus.circle.fill")
+                    .font(.title2)
+                    .foregroundColor(style.accent(for: .protein).color)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("gp294.logAgain.a11y", item.name))
+        }
+        .frame(minHeight: 64)
+    }
+
+    private func wayRow(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: style.spacing.s) {
+                Image(systemName: symbol)
+                    .font(.body)
+                    .foregroundColor(style.secondaryText.color)
+                    .frame(minWidth: 28)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.body)
+                    .foregroundColor(style.primaryText.color)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: style.spacing.s)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(style.secondaryText.color)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     /// GP-0340 (Befund „zu nah am bekannten Vorbild“): Foto als großer Hauptknopf, darunter je Weg eine Zeile mit kurzer
@@ -163,87 +323,5 @@ struct Z2PlusSheetContent: View {
                 .accessibilityAddTraits(.isButton)
             }
         }
-    }
-
-    private var tileBody: some View {
-        let tiles = Z2PlusSheet.tiles(from: choices)
-        return VStack(alignment: .leading, spacing: style.spacing.m) {
-            if Z2PlusSheet.stacked(for: typeSize) {
-                VStack(spacing: style.spacing.s) {
-                    ForEach(tiles) { tile($0) }
-                }
-            } else {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: style.spacing.s), GridItem(.flexible(), spacing: style.spacing.s)],
-                          spacing: style.spacing.s) {
-                    ForEach(tiles) { tile($0) }
-                }
-            }
-            if Z2PlusSheet.showsRecent(recentNames) {
-                Button(action: onRecent) {
-                    VStack(alignment: .leading, spacing: style.spacing.xs) {
-                        Text(T("s2.np45.recent.title"))
-                            .font(.headline)
-                            .foregroundColor(style.primaryText.color)
-                        Text(Z2PlusSheet.recentLine(recentNames))
-                            .font(.subheadline)
-                            .foregroundColor(style.secondaryText.color)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: Z2PlusSheet.minTap, alignment: .leading)
-                    .surfaceCard()
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("s2.np45.recent.title") + ": " + Z2PlusSheet.recentLine(recentNames))
-                .accessibilityHint(T("s2.np45.recent.hint"))
-                .accessibilityAddTraits(.isButton)
-            }
-            ForEach(Z2PlusSheet.rows(from: choices)) { choice in
-                Button { onPick(choice) } label: {
-                    HStack(spacing: style.spacing.m) {
-                        Image(systemName: choice.systemImage)
-                            .font(.title3)
-                            .foregroundColor(style.kcalAccent.color)
-                            .accessibilityHidden(true)
-                        Text(T(Stage2Wording.key(choice.titleKey)))
-                            .font(.headline)
-                            .foregroundColor(style.primaryText.color)
-                        Spacer(minLength: style.spacing.s)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: Z2PlusSheet.minTap, alignment: .leading)
-                    .surfaceCard()
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T(Stage2Wording.key(choice.titleKey)))
-                .accessibilityHint(T(Stage2Wording.key(choice.detailKey)))
-                .accessibilityAddTraits(.isButton)
-            }
-        }
-    }
-
-    private func tile(_ choice: NewEntryChoice) -> some View {
-        Button { onPick(choice) } label: {
-            VStack(alignment: .leading, spacing: style.spacing.s) {
-                Image(systemName: choice.systemImage)
-                    .font(.title)
-                    .foregroundColor(style.kcalAccent.color)
-                    .accessibilityHidden(true)
-                Text(T(Stage2Wording.key(choice.titleKey)))
-                    .font(.headline)
-                    .foregroundColor(style.primaryText.color)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, minHeight: Z2PlusSheet.tileMinHeight, alignment: .leading)
-            .surfaceCard()
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T(Stage2Wording.key(choice.titleKey)))
-        .accessibilityHint(T(Stage2Wording.key(choice.detailKey)))
-        .accessibilityAddTraits(.isButton)
     }
 }

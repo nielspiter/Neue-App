@@ -48,6 +48,12 @@ struct MealResultView: View {
     /// GP-0339: Vorschau „Eigener Ergebnis-Kopf“ (nur Stufe 2).
     @AppStorage(Z2PreviewFlags.resultHeadKey) private var previewResultHead = false
     private var ownHead: Bool { previewResultHead && Z2PhotoContrast.isStage2 }
+    /// GP-0370 (D3): ab Werk in Stufe 2 das Foto groß über die ganze Breite, die Zahl groß darunter mit der Spanne als
+    /// Skala; Erklärungen (Woran gemessen, Quelle, „geschätzt, nicht gewogen“) erst auf Tipp am „i“.
+    private var bigPhoto: Bool { Z2PhotoContrast.isStage2 && !ownHead }
+    private var leadingHead: Bool { ownHead || bigPhoto }
+    @State private var showsExplanation = false
+    @ScaledMetric(relativeTo: .largeTitle) private var bigKcal: CGFloat = 56
     /// Testprotokoll Tiefensensor: dieses Ergebnis ist schon festgehalten (Kennung des Motivs).
     @State private var testLogged = false
     @State private var testMotifID: UUID?
@@ -256,7 +262,7 @@ struct MealResultView: View {
                     // Die eine Frage steht direkt darunter: Bei „niedrig“ zuerst die Frage, nicht eine geratene Zahl.
                     questionCard
                     // Grund der Unsicherheit (ohne Stufe), damit man ihn auf dem Foto nachprüfen kann.
-                    if let reason = confidenceReason {
+                    if !bigPhoto || showsExplanation, let reason = confidenceReason {
                         Text(reason)
                             .font(GPText.caption.font)
                             .foregroundStyle(.secondary)
@@ -266,8 +272,12 @@ struct MealResultView: View {
                     // Der Regler erst nach „Menge ändern“: bei „Hälfte“ stünde sonst „Portion 1 ×“ daneben.
                     if eaten == .custom { portionCard.id("portion") }
                     // GP-0225 (A13): Quelle (KI-Dienst) und Stand (Zeitpunkt der Auswertung) bei „geschätzt“.
-                    SourceNote(.estimated, source: Z2ResultSource.source(), asOf: analyzedAt)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if !bigPhoto || showsExplanation {
+                        SourceNote(.estimated, source: Z2ResultSource.source(), asOf: analyzedAt)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    // Zahlenarm und im Schutzfall steht oben keine Zahl mit „i“: dann hier.
+                    if bigPhoto, !showsNumbers { explanationButton.frame(maxWidth: .infinity, alignment: .leading) }
                 }
                 if showsNumbers { macroChips }
                 // DA-Z2-0016: Gesundheitswert je Mahlzeit (nur Stufe 2; nie im Schutzfall, nie zahlenarm).
@@ -390,7 +400,30 @@ struct MealResultView: View {
 
     /// Status und erkannter Teller: „Foto-Entwurf · noch nicht eingetragen“, nach der Buchung „Eingetragen in Mittag“.
     /// Das kleine Foto hilft beim Wiedererkennen, ohne die Mengenwahl vom Bildschirm zu schieben.
-    private var draftHeader: some View {
+    @ViewBuilder private var draftHeader: some View {
+        if bigPhoto, !saved, !typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: GPSpace.tight) {
+                // Fester Rahmen, das Bild füllt ihn: ein breites Foto macht die Seite nie breiter als den Bildschirm.
+                Color.clear
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 280)
+                    .overlay { Image(uiImage: image).resizable().scaledToFill() }
+                    .clipShape(RoundedRectangle(cornerRadius: SurfaceStyle.current.cardRadius, style: .continuous))
+                    // Ein hohes Foto ragt unsichtbar über den Rahmen und finge sonst Tipps auf „Schließen“ ab.
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                statusLabel
+                TextField(T("result.name"), text: $name, axis: .vertical)
+                    .font(GPText.title.font)
+                    .lineLimit(1...3)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            compactHeader
+        }
+    }
+
+    private var compactHeader: some View {
         let side: CGFloat = typeSize.isAccessibilitySize ? 64 : 84
         return HStack(alignment: .center, spacing: 14) {
             Image(uiImage: image)
@@ -616,36 +649,37 @@ struct MealResultView: View {
     }
 
     private var approxNumbers: some View {
-        VStack(alignment: ownHead ? .leading : .center, spacing: 6) {
+        VStack(alignment: leadingHead ? .leading : .center, spacing: 6) {
             approxFigure
             // Stufe 2 (GP-0022, D197): Spanne und Herkunft aus den vorhandenen Werten; ohne Schalter nichts.
             if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()),
-               ownHead, let band = Z2ResultHead.band(kcal: scaled.kcal, low: range.low, high: range.high) {
+               ownHead || bigPhoto, let band = Z2ResultHead.band(kcal: scaled.kcal, low: range.low, high: range.high) {
                 // GP-0339: Spanne als Band mit Marke beim Wert, Satz darunter.
                 Z2KcalBandLine(band: band, caption: rangeLine)
             } else if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()) {
                 Text(rangeLine)
                     .font(GPText.caption.font)
                     .foregroundStyle(hintColor)
-                    .multilineTextAlignment(ownHead ? .leading : .center)
+                    .multilineTextAlignment(leadingHead ? .leading : .center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // Eigener Knopf außerhalb der zusammengefassten Zahl, damit VoiceOver ihn erreicht.
             if smallShown && eaten != .custom { amountYourselfButton }
+            if bigPhoto { explanationButton }
         }
     }
 
     private var approxFigure: some View {
-        VStack(alignment: ownHead ? .leading : .center, spacing: 6) {
+        VStack(alignment: leadingHead ? .leading : .center, spacing: 6) {
             // Hauptzeile bezogen auf den gewählten Anteil (Gegenlesen Aufgaben-2, 4): „Für deine gewählte Hälfte:“.
             Text(ResultWording.prefix(eaten: eaten, portion: portion) + ":")
                 .font(GPText.section.font)
                 .foregroundStyle(headerColor)
-                .multilineTextAlignment(ownHead ? .leading : .center)
+                .multilineTextAlignment(leadingHead ? .leading : .center)
                 .fixedSize(horizontal: false, vertical: true)
             // Die eine große Kennzahl des Bildschirms (Leitfaden: Kennzahl 32 halbfett, wächst mit der Schrift).
             Text(resultKcalText)
-                .textRole(.figure)
+                .modifier(ResultFigure(big: bigPhoto ? bigKcal : nil))
                 .foregroundStyle(figureColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -655,17 +689,34 @@ struct MealResultView: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(hintColor)
             }
-            Text(resultHint)
-                .font(GPText.caption.font)
-                .foregroundStyle(hintColor)
-                .multilineTextAlignment(ownHead ? .leading : .center)
-                .fixedSize(horizontal: false, vertical: true)
+            if !bigPhoto || showsExplanation {
+                Text(resultHint)
+                    .font(GPText.caption.font)
+                    .foregroundStyle(hintColor)
+                    .multilineTextAlignment(leadingHead ? .leading : .center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .frame(maxWidth: .infinity, alignment: ownHead ? .leading : .center)
+        .frame(maxWidth: .infinity, alignment: leadingHead ? .leading : .center)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ResultWording.mainLine(eaten: eaten, portion: portion, kcal: scaled.kcal))
         .accessibilityValue(showsVeryRough ? T("one.rough") : "")
         .accessibilityHint(resultHint)
+    }
+
+    /// GP-0370 (D3): „So kommt die Zahl zustande“ mit „i“; zeigt Hinweis, Grund und Quelle an ihrer Stelle.
+    private var explanationButton: some View {
+        Button {
+            withAnimation(.snappy) { showsExplanation.toggle() }
+        } label: {
+            Label(T("gp370.result.why"), systemImage: "info.circle")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(hintColor)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityAddTraits(showsExplanation ? .isSelected : [])
     }
 
     /// „Menge selbst eingeben“ bei kleinen Zahlen: ein Tipp öffnet den Mengenregler (wie „Menge ändern“).
@@ -679,7 +730,7 @@ struct MealResultView: View {
                 .font(GPText.caption.font.weight(.semibold))
         }
         .buttonStyle(.borderless)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: leadingHead ? .leading : .center)
     }
 
     /// „War Öl, Butter oder Soße dabei?“ – das größte Loch jeder Foto-Schätzung (Messlatte B1.1).
@@ -1368,5 +1419,20 @@ struct ShareCardView: View {
         .frame(width: 360, height: 640)
         .background(theme.accent)
         .environment(\.colorScheme, .light)
+    }
+}
+
+/// GP-0370 (D3): die Kennzahl des Ergebnisses, groß und leicht (56 pt, wächst mit der Schrift) oder wie bisher.
+private struct ResultFigure: ViewModifier {
+    let big: CGFloat?
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if let big {
+            content
+                .font(.system(size: big, weight: .regular, design: SurfaceStyle.current.numberDesign))
+                .monospacedDigit()
+        } else {
+            content.textRole(.figure)
+        }
     }
 }

@@ -47,6 +47,9 @@ enum Z2Intake {
         return values.isOver ? values.over : values.remaining
     }
 
+    /// GP-0370: Zeile unter der großen Zahl in der Mitte des Tellers.
+    static func plateLabelKey(_ values: Values) -> String { values.isOver ? "gp370.plate.over" : "gp370.plate.left" }
+
     /// Vorlesetext (Zahlen schon in der gewählten Einheit, darum `Z2Units.sentence`).
     static func accessibilityText(_ values: Values) -> String {
         let number: String = Z2Units.energyNumber(values.eaten)
@@ -57,5 +60,6 @@ enum Z2Intake {
     }
 
     static let keys: [String] = [eatenKey, remainingKey, overKey, "gp355.intake.ax", "gp355.intake.ax.over",
-                                 "gp355.intake.ax.noGoal"]
+                                 "gp355.intake.ax.noGoal", "gp370.plate.left", "gp370.plate.over",
+                                 "gp370.plate.eaten", "gp370.plate.open"]
 }

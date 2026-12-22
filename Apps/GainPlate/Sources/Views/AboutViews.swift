@@ -227,7 +227,7 @@ struct WidgetSetupSteps: View {
                         }
                     }
                 } footer: {
-                    Text(T("widgets.lock") + "\n\n" + T("devsync.watch"))
+                    Text(T("widgets.lock") + (WatchDelivery.isIncluded ? "\n\n" + T("devsync.watch") : ""))
                 }
             }
             .navigationTitle(T("widgets.how"))

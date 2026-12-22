@@ -2099,7 +2099,7 @@
 "help3.wish" = "Wunsch senden";
 "help3.bug" = "Fehler melden";
 "help3.supportPage" = "Support-Seite öffnen";
-"help3.contact.pending" = "E-Mail-Adresse folgt. Bis dahin erreichst du uns über die Support-Seite.";
+"help3.contact.pending" = "Du erreichst uns über die Support-Seite.";
 "help3.contact.footer" = "Öffnet dein Mail-Programm mit Betreff und App-Version. Sonst wird nichts mitgeschickt.";
 "help3.mail.wishSubject" = "Kalorama %@: Wunsch";
 "help3.mail.bugSubject" = "Kalorama %@: Fehler";
@@ -2621,7 +2621,7 @@
 "prot4.help.link" = "Hilfe und Unterstützung";
 "prot4.widget.calm" = "Eintragen";
 "prot4.widget.lock" = "Zahlen auf dem Sperrbildschirm";
-"prot4.widget.lock.d" = "Ab Werk aus. Im Schutzfall und in der zahlenarmen Ansicht zeigen die Widgets von Kalorama und die Komplikationen der Apple Watch keine Kalorien- und Eiweißzahlen, keinen Mahlzeitnamen und keine Zahl der Gläser; der Knopf „Nochmal“ bleibt, ohne Namen. „+1 Glas“ gibt es im Schutzfall nicht, in der zahlenarmen Ansicht bleibt er, wenn Wasser an ist, ohne Zahl. Auf dem Sperrbildschirm des iPhones, im StandBy und auf dem Zifferblatt der Apple Watch zeigen sie Kalorien- und Eiweißzahlen nur, wenn du das hier einschaltest. Im StandBy blenden Widgets den Namen der Mahlzeit aus, die Zahl der Gläser nicht. Erkennt iOS den StandBy bei Tageslicht nicht, kann ein Widget dort Zahlen und den Namen der letzten Mahlzeit zeigen: Dann nimm die zahlenarme Ansicht. Die Live-Aktivität hat einen eigenen Schalter.";
+"prot4.widget.lock.d" = "Ab Werk aus. Im Schutzfall und in der zahlenarmen Ansicht zeigen die Widgets von Kalorama keine Kalorien- und Eiweißzahlen, keinen Mahlzeitnamen und keine Zahl der Gläser; der Knopf „Nochmal“ bleibt, ohne Namen. „+1 Glas“ gibt es im Schutzfall nicht, in der zahlenarmen Ansicht bleibt er, wenn Wasser an ist, ohne Zahl. Auf dem Sperrbildschirm des iPhones und im StandBy zeigen sie Kalorien- und Eiweißzahlen nur, wenn du das hier einschaltest. Im StandBy blenden Widgets den Namen der Mahlzeit aus, die Zahl der Gläser nicht. Erkennt iOS den StandBy bei Tageslicht nicht, kann ein Widget dort Zahlen und den Namen der letzten Mahlzeit zeigen: Dann nimm die zahlenarme Ansicht. Die Live-Aktivität hat einen eigenen Schalter.";
 "prot4.siri.none" = "Heute ist noch nichts eingetragen.";
 "prot4.siri.one" = "Heute ist eine Mahlzeit eingetragen.";
 "prot4.siri.meals" = "Heute sind %d Mahlzeiten eingetragen.";
@@ -3212,7 +3212,7 @@
 "dec5.mode.none.title" = "Nichts erkannt";
 "dec5.mode.step.1" = "Lese die Schrift …";
 "dec5.mode.step.2" = "Schätze die Nährwerte …";
-"dec5.mode.demo" = "Beispiel-Ergebnis: Die Auswertung ist noch nicht eingerichtet.";
+"dec5.mode.demo" = "Beispiel-Ergebnis: Die Auswertung ist nicht eingerichtet.";
 "dec5.mode.pick.header" = "Was hast du gegessen?";
 "dec5.mode.pick.footer" = "Ab Werk ist nichts angehakt.";
 "dec5.mode.pick.none" = "Erst etwas anhaken";
@@ -4416,9 +4416,9 @@
 "p9.notice.handCapped" = "Dein selbst gesetztes Tagesziel lag weiter unter deinem geschätzten Verbrauch, als Kalorama beim Abnehmen erlaubt. Darum hat Kalorama es auf diese Grenze angehoben.";
 "p9.notice.handProtected" = "Dein selbst gesetztes Tagesziel lag unter deinem geschätzten Verbrauch. Wegen deiner Angaben beim Start liegt es jetzt bei deinem Verbrauch. Besprich Änderungen bitte mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam.";
 "p9.notice.handHealth" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Das gilt wie Abnehmen, und dafür fehlt die kurze Gesundheitsfrage, oder deine Antwort oder dein Alter lassen es nicht zu. Darum liegt es jetzt an dieser Grenze.";
-"p9.notice.handLeeway" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Das wäre Abnehmen, und das bietet Kalorama noch nicht an. Darum hat Kalorama es einmal auf diese Grenze angehoben.";
+"p9.notice.handLeeway" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Das wäre Abnehmen, und das bietet Kalorama nicht an. Darum hat Kalorama es einmal auf diese Grenze angehoben.";
 "p9.notice.defineOff" = "Definieren ist im Moment ausgeschaltet. Dein Plan ist zurück beim Aufbau mit deinem früheren Tagesziel.";
-"p9.program.leeway" = "Dein Tagesziel kann bis zu 10 Prozent unter deinem geschätzten Verbrauch liegen. Weiter darunter wäre Abnehmen, und das bietet Kalorama noch nicht an.";
+"p9.program.leeway" = "Dein Tagesziel kann bis zu 10 Prozent unter deinem geschätzten Verbrauch liegen. Weiter darunter wäre Abnehmen, und das bietet Kalorama nicht an.";
 "p9.program.protected" = "Wegen deiner Angaben beim Start liegt dein Tagesziel nicht unter deinem geschätzten Verbrauch.";
 "p9.program.healthIntro" = "Dein Tagesziel kann bis zu 10 Prozent unter deinem geschätzten Verbrauch liegen. Weiter darunter wäre Abnehmen, dafür zuerst eine kurze Frage.";
 "p9.program.released" = "Liegt dein Tagesziel mehr als 10 Prozent unter deinem geschätzten Verbrauch, gelten dieselben Grenzen wie beim Abnehmen.";
@@ -4559,7 +4559,7 @@
 "np13.delete.confirmTitle" = "Alle Daten löschen?";
 "np13.delete.confirm" = "Alles löschen";
 "np13.delete.cancel" = "Abbrechen";
-"np13.delete.message" = "Alle Einträge, dein Plan und deine Einstellungen werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.";
+"np13.delete.message" = "Alle Einträge, Gewichte, Fotos, geplanten Mahlzeiten, dein Plan und deine Einstellungen werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen.";
 /* Paket P13 Neuaufbau Ende */
 /* Paket P14 Neuaufbau Anfang */
 "np14.training.title" = "Training eintragen";
@@ -5747,7 +5747,7 @@
 "gp355.archive.settingsExtras" = "Darstellung, Widgets und mehr";
 "gp355.archive.settingsExtras.note" = "Widgets, „Übersicht anpassen“, Live-Aktivität, Erscheinungsbild und Übertrag übriger Kalorien. Ist eine davon an, bleibt die Zeile im Profil.";
 "gp355.archive.settingsNoEffect" = "Einstellungen ohne Wirkung";
-"gp355.archive.settingsNoEffect.note" = "Unter „Weitere Einstellungen“: Feste Mahlzeiten, Mahlzeit einplanen, Apple Watch, Siri und Kurzbefehle, Feineinstellungen zum Essen. In dieser Ansicht bewirken sie nichts.";
+"gp355.archive.settingsNoEffect.note" = "Unter „Weitere Einstellungen“: Apple Watch, Siri und Kurzbefehle, Feineinstellungen zum Essen. In dieser Ansicht bewirken sie nichts.";
 "gp355.archive.healthBurned" = "Schritte und Verbrannt auf „Heute“";
 "gp355.archive.healthBurned.note" = "Die Karten „Schritte“ und „Verbrannt“ aus Apple Health. Sie ändern dein Tagesziel nicht.";
 "gp355c.range.week" = "Woche";
@@ -5844,4 +5844,26 @@
 
 /* GP-0357: Sprache in der App wählen (Inhaber 14.12.2026) */
 "gp357.language.system" = "Wie das iPhone";
-"gp357.language.hint" = "Wählt die Sprache der App. Die Wahl gilt sofort und bleibt nur auf diesem iPhone.";
+"gp357.language.hint" = "Wählt die Sprache der App. Die Wahl gilt sofort und bleibt nur auf diesem iPhone. Bezahlseite und Kamera folgen beim nächsten Öffnen der App.";
+
+/* GP-0370: Kalorama Nr. 22 (Teller, Geplantes, Eintragen, Ergebnis, Wochenplan, Erinnerungen) */
+"gp370.plate.left" = "kcal verbleibend";
+"gp370.plate.over" = "kcal über dem Tagesziel";
+"gp370.plate.eaten" = "Zugeführt: %@ kcal";
+"gp370.plate.open" = "%@ öffnen";
+"gp370.planned.eat" = "Gegessen";
+"gp370.planned.eat.a11y" = "%@ als gegessen eintragen";
+"gp370.planned.edit" = "Ändern";
+"gp370.plan.title" = "Planen";
+"gp370.plan.week" = "Wochenplan";
+"gp370.plan.fixed" = "Feste Mahlzeiten";
+"gp370.check.paused" = "Pausiert. Du kannst ihn hier wieder einschalten.";
+"gp370.check.next" = "Nächster Abgleich: %@.";
+"gp370.entry.often" = "Oft um diese Zeit";
+"gp370.entry.more" = "Weitere Wege";
+"gp370.entry.search" = "Lebensmittel oder Gericht suchen";
+"gp370.entry.menu" = "Speisekarte, Packung oder Text";
+"gp370.result.why" = "So kommt die Zahl zustande";
+"gp370.week.line" = "%1$@ kcal · %2$@ g Eiweiß";
+"gp370.rem.off" = "Mitteilungen sind für Kalorama ausgeschaltet. Darum kommt gerade keine Erinnerung an.";
+"gp370.rem.off.open" = "In den Einstellungen einschalten";

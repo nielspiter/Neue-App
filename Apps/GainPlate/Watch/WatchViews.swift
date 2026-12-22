@@ -1,6 +1,7 @@
 import SwiftUI
 
-private let accent = Color(red: 1, green: 0.353, blue: 0.122)
+/// Kobalt (dunkler Grund der Uhr) wie in der App, GP-0370.
+private let accent = Color(red: 0.541, green: 0.635, blue: 1)
 
 /// Startseite der Uhr: oben der Tag (gegessen, Eiweiß), darunter die vier Wege, jeder mit einer Zeile „wozu“.
 struct WatchHomeView: View {

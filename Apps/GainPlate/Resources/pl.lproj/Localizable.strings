@@ -2100,7 +2100,7 @@
 "help3.wish" = "Zgłoś pomysł";
 "help3.bug" = "Zgłoś błąd";
 "help3.supportPage" = "Otwórz stronę pomocy";
-"help3.contact.pending" = "Adres e-mail podamy wkrótce. Na razie możesz się z nami skontaktować przez stronę pomocy.";
+"help3.contact.pending" = "Możesz się z nami skontaktować przez stronę pomocy.";
 "help3.contact.footer" = "Otworzy się aplikacja pocztowa z uzupełnionym tematem i wersją aplikacji. Nic więcej nie zostanie dołączone.";
 "help3.mail.wishSubject" = "Kalorama %@: pomysł";
 "help3.mail.bugSubject" = "Kalorama %@: błąd";
@@ -2622,7 +2622,7 @@
 "prot4.help.link" = "Pomoc i wsparcie";
 "prot4.widget.calm" = "Dodaj wpis";
 "prot4.widget.lock" = "Liczby na ekranie blokady";
-"prot4.widget.lock.d" = "Domyślnie wyłączone. Gdy działa ochrona lub widok z mniejszą liczbą danych, widżety Kalorama i komplikacje Apple Watch nie pokazują ilości kalorii i białka, nazwy posiłku ani liczby szklanek. Przycisk „Jeszcze raz” zostaje, ale bez nazwy posiłku. Przy włączonej ochronie przycisk „+1 szklanka” znika. W widoku z mniejszą liczbą danych zostaje, jeśli masz włączone zapisywanie wody, ale bez liczby. Na ekranie blokady iPhone, w trybie StandBy i na tarczy Apple Watch ilości kalorii i białka pojawiają się tylko wtedy, gdy włączysz tę opcję. W trybie StandBy widżety ukrywają nazwę posiłku, ale nie liczbę szklanek. Jeśli iOS nie rozpozna trybu StandBy w świetle dziennym, widżet może pokazać liczby i nazwę ostatniego posiłku. Wtedy wybierz widok z mniejszą liczbą danych. Aktywność na żywo ma osobny przełącznik.";
+"prot4.widget.lock.d" = "Domyślnie wyłączone. Gdy działa ochrona lub widok z mniejszą liczbą danych, widżety Kalorama nie pokazują ilości kalorii i białka, nazwy posiłku ani liczby szklanek. Przycisk „Jeszcze raz” zostaje, ale bez nazwy posiłku. Przy włączonej ochronie przycisk „+1 szklanka” znika. W widoku z mniejszą liczbą danych zostaje, jeśli masz włączone zapisywanie wody, ale bez liczby. Na ekranie blokady iPhone i w trybie StandBy ilości kalorii i białka pojawiają się tylko wtedy, gdy włączysz tę opcję. W trybie StandBy widżety ukrywają nazwę posiłku, ale nie liczbę szklanek. Jeśli iOS nie rozpozna trybu StandBy w świetle dziennym, widżet może pokazać liczby i nazwę ostatniego posiłku. Wtedy wybierz widok z mniejszą liczbą danych. Aktywność na żywo ma osobny przełącznik.";
 "prot4.siri.none" = "Dziś nie ma jeszcze żadnych wpisów.";
 "prot4.siri.one" = "Dziś w dzienniku jest jeden posiłek.";
 "prot4.siri.meals" = "Liczba wpisanych dziś posiłków: %d.";
@@ -3213,7 +3213,7 @@
 "dec5.mode.none.title" = "Nic nie rozpoznano";
 "dec5.mode.step.1" = "Odczytuję tekst …";
 "dec5.mode.step.2" = "Szacuję wartości odżywcze …";
-"dec5.mode.demo" = "Przykładowy wynik: analiza nie jest jeszcze skonfigurowana.";
+"dec5.mode.demo" = "Przykładowy wynik: analiza nie jest skonfigurowana.";
 "dec5.mode.pick.header" = "Co było w Twoim posiłku?";
 "dec5.mode.pick.footer" = "Domyślnie nic nie jest zaznaczone.";
 "dec5.mode.pick.none" = "Najpierw coś zaznacz";
@@ -4417,9 +4417,9 @@
 "p9.notice.handCapped" = "Ustawiony przez ciebie cel dzienny był niższy od szacowanego wydatku energetycznego o więcej, niż Kalorama dopuszcza przy odchudzaniu. Dlatego Kalorama podniosła go do dozwolonego minimum.";
 "p9.notice.handProtected" = "Ustawiony przez ciebie cel dzienny był niższy niż twój szacowany wydatek energetyczny. Ze względu na informacje podane na początku cel jest teraz równy temu wydatkowi. Omów zmiany z lekarzem lub zespołem, który się tobą opiekuje.";
 "p9.notice.handHealth" = "Ustawiony przez ciebie cel dzienny był o ponad 10 procent niższy niż twój szacowany wydatek energetyczny. Taki deficyt oznacza odchudzanie, ale brakuje odpowiedzi na krótkie pytanie o zdrowie albo twoja odpowiedź lub wiek na to nie pozwalają. Dlatego cel jest teraz na granicy 10 procent.";
-"p9.notice.handLeeway" = "Ustawiony przez ciebie cel dzienny był o ponad 10 procent niższy niż twój szacowany wydatek energetyczny. Taki deficyt oznaczałby odchudzanie, którego Kalorama jeszcze nie obsługuje. Dlatego Kalorama jednorazowo podniosła cel do granicy 10 procent.";
+"p9.notice.handLeeway" = "Ustawiony przez ciebie cel dzienny był o ponad 10 procent niższy niż twój szacowany wydatek energetyczny. Taki deficyt oznaczałby odchudzanie, którego Kalorama nie obsługuje. Dlatego Kalorama jednorazowo podniosła cel do granicy 10 procent.";
 "p9.notice.defineOff" = "Rzeźbienie sylwetki jest na razie wyłączone. Twój plan wraca do budowania masy mięśniowej z poprzednim celem dziennym.";
-"p9.program.leeway" = "Twój cel dzienny może być do 10 procent niższy niż twój szacowany wydatek energetyczny. Większy deficyt oznaczałby odchudzanie, którego Kalorama jeszcze nie obsługuje.";
+"p9.program.leeway" = "Twój cel dzienny może być do 10 procent niższy niż twój szacowany wydatek energetyczny. Większy deficyt oznaczałby odchudzanie, którego Kalorama nie obsługuje.";
 "p9.program.protected" = "Ze względu na informacje podane na początku twój cel dzienny nie jest niższy niż twój szacowany wydatek energetyczny.";
 "p9.program.healthIntro" = "Twój cel dzienny może być do 10 procent niższy niż twój szacowany wydatek energetyczny. Większy deficyt oznaczałby odchudzanie, więc najpierw zadamy ci jedno krótkie pytanie.";
 "p9.program.released" = "Jeśli twój cel dzienny jest o ponad 10 procent niższy niż twój szacowany wydatek energetyczny, obowiązują te same limity co przy odchudzaniu.";
@@ -4560,7 +4560,7 @@
 "np13.delete.confirmTitle" = "Usunąć wszystkie dane?";
 "np13.delete.confirm" = "Usuń wszystko";
 "np13.delete.cancel" = "Anuluj";
-"np13.delete.message" = "Wszystkie wpisy, Twój plan i ustawienia zostaną usunięte z tego urządzenia. Nie da się tego cofnąć.";
+"np13.delete.message" = "Wszystkie wpisy, pomiary wagi, zdjęcia, zaplanowane posiłki, Twój plan i ustawienia zostaną usunięte z tego urządzenia. Nie da się tego cofnąć.";
 /* Paket P13 Neuaufbau Ende */
 /* Paket P14 Neuaufbau Anfang */
 "np14.training.title" = "Dodaj trening";
@@ -5748,7 +5748,7 @@
 "gp355.archive.settingsExtras" = "Wygląd, widżety i inne";
 "gp355.archive.settingsExtras.note" = "Widżety, „Dostosuj podsumowanie”, aktywność na żywo, wygląd i przenoszenie pozostałych kalorii. Jeśli choć jedna z tych opcji jest włączona, pozycja pozostaje w profilu.";
 "gp355.archive.settingsNoEffect" = "Ustawienia, które nic nie zmieniają";
-"gp355.archive.settingsNoEffect.note" = "W sekcji „Więcej ustawień”: stałe posiłki, planowanie posiłku, Apple Watch, Siri i Skróty oraz szczegółowe ustawienia żywienia. W tym widoku niczego nie zmieniają.";
+"gp355.archive.settingsNoEffect.note" = "W sekcji „Więcej ustawień”: Apple Watch, Siri i Skróty oraz szczegółowe ustawienia żywienia. W tym widoku niczego nie zmieniają.";
 "gp355.archive.healthBurned" = "Kroki i spalone kalorie w zakładce „Dziś”";
 "gp355.archive.healthBurned.note" = "Karty „Kroki” i „Spalone kalorie” z danymi z Apple Health. Nie zmieniają twojego dziennego celu.";
 "gp355c.range.week" = "Tydzień";
@@ -5845,4 +5845,26 @@
 
 /* GP-0357: Sprache in der App wählen (Inhaber 14.12.2026) */
 "gp357.language.system" = "Taki jak na iPhonie";
-"gp357.language.hint" = "Wybierz język aplikacji. Zmiana działa od razu i dotyczy tylko tego iPhone’a.";
+"gp357.language.hint" = "Wybierz język aplikacji. Zmiana działa od razu i dotyczy tylko tego iPhone’a. Strona subskrypcji i aparat zmienią się przy następnym otwarciu aplikacji.";
+
+/* GP-0370: Kalorama Nr. 22 (Teller, Geplantes, Eintragen, Ergebnis, Wochenplan, Erinnerungen) */
+"gp370.plate.left" = "kcal pozostało";
+"gp370.plate.over" = "kcal powyżej celu";
+"gp370.plate.eaten" = "Zjedzone: %@ kcal";
+"gp370.plate.open" = "Otwórz: %@";
+"gp370.planned.eat" = "Zjedzone";
+"gp370.planned.eat.a11y" = "Zapisz jako zjedzone: %@";
+"gp370.planned.edit" = "Edytuj";
+"gp370.plan.title" = "Planowanie";
+"gp370.plan.week" = "Plan tygodnia";
+"gp370.plan.fixed" = "Stałe posiłki";
+"gp370.check.paused" = "Wstrzymane. Możesz włączyć ponownie tutaj.";
+"gp370.check.next" = "Następne sprawdzenie: %@.";
+"gp370.entry.often" = "Często o tej porze";
+"gp370.entry.more" = "Inne sposoby";
+"gp370.entry.search" = "Szukaj produktu lub dania";
+"gp370.entry.menu" = "Menu, opakowanie lub tekst";
+"gp370.result.why" = "Skąd się wzięła ta liczba";
+"gp370.week.line" = "%1$@ kcal · %2$@ g białka";
+"gp370.rem.off" = "Powiadomienia dla Kalorama są wyłączone, więc teraz nie przyjdzie żadne przypomnienie.";
+"gp370.rem.off.open" = "Włącz w Ustawieniach";

@@ -46,6 +46,7 @@ enum LogTab: String, CaseIterable, Identifiable {
         // „Von Hand eintragen“ aus Tagesgrenze, Premium-Erklärung oder Fehler: gleich die eigenen Zahlen.
         if start == .manual { return .quick }
         if start == .barcode { return .scan }
+        if start == .estimate { return .ai }
         // „+“ im Tagebuch (Start „all“): der zuletzt benutzte Weg, sonst Suchen. Suche mit Tastatur bleibt Suchen.
         if start == .all { return lastUsed() ?? .search }
         return .search
@@ -74,7 +75,8 @@ struct QuickAddView: View {
     /// Womit das Blatt startet: alles, Suche mit Tastatur, gleich die Strichcode-Kamera (Eingabefeld auf „Heute“) oder
     /// die eigenen Zahlen (`manual`, Weg ohne KI nach Tagesgrenze, fehlendem Zugang oder Fehler, `NoEstimateWay`).
     enum Start: String, Identifiable {
-        case all, search, barcode, manual
+        /// `estimate` (GP-0370): Reiter Foto/KI mit Speisekarte, Packung und Text.
+        case all, search, barcode, manual, estimate
         var id: String { rawValue }
     }
 

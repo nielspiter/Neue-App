@@ -25,6 +25,9 @@ struct NewTodayView: View {
     @Query(sort: \ExerciseEntry.date) private var exercises: [ExerciseEntry]
     /// GP-0300: letzte Wiegung für den Tagesbedarf des Sollbereichs.
     @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
+    /// GP-0370 (P3): geplante und feste Mahlzeiten des gewählten Tags.
+    @Query(sort: \PlannedMeal.date) private var planned: [PlannedMeal]
+    @State private var planTarget: PlanEditorRoute?
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
 
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -123,6 +126,8 @@ struct NewTodayView: View {
 
     var body: some View {
         NavigationStack {
+            // GP-0370: nur für Bildschirmfotos (`-scrollTo planned`).
+            ScrollViewReader { proxy in
             List {
                 if Z2TodayHead.isOn() {
                     // GP-0298 (Rückmeldung Niels 9.12., Teil 1): Kopf, darunter die Wochenleiste (Tag wählen, für den man
@@ -190,6 +195,7 @@ struct NewTodayView: View {
                     .buttonStyle(SurfaceSecondaryButtonStyle())
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
+                plannedRows
                 Text(T("nt3.list.title"))
                     .font(.headline)
                     .foregroundColor(style.primaryText.color)
@@ -292,11 +298,18 @@ struct NewTodayView: View {
             .navigationDestination(isPresented: $showsGoalRange) { Z2GoalRangeView() }
             .task {
                 if UserDefaults.standard.bool(forKey: "shotNewDetail"), shotMeal == nil { shotMeal = todayMeals.first }
+                if ScreenshotSupport.scrollTarget == Z2StoreShots.plannedScrollID {
+                    try? await Task.sleep(nanoseconds: 500_000_000)
+                    proxy.scrollTo(Z2StoreShots.plannedScrollID, anchor: .top)
+                }
                 // GP-0349: Schutztage merken, damit sie später in keiner Zählung auftauchen.
                 Z2OneCount.noteProtectionDay(protection: gate.protection)
             }
             .sheet(item: $mealAdd) { target in
-                QuickAddView(day: target.day, slotID: target.slotID)
+                QuickAddView(day: target.day, slotID: target.slotID, planItemID: target.planItemID, planDay: target.planDay)
+            }
+            .sheet(item: $planTarget) { route in
+                PlanMealEditor(route: route, existing: planned.first { $0.id == route.existingID })
             }
             .sheet(isPresented: $showsDaySheet) {
                 NewDaySheet(summary: summary, plan: planStore.plan,
@@ -306,6 +319,7 @@ struct NewTodayView: View {
                             isRunningDay: isToday && Z2TargetRange.neutralToday(),
                             range: targetRange)
                     .presentationDetents([.medium, .large])
+            }
             }
         }
     }
@@ -356,11 +370,72 @@ struct NewTodayView: View {
             if rangeSyncNote {
                 Z2RangeSyncNoteCard { Z2Motion.change { rangeSyncNote = false } }
             }
-            Z2IntakeCard(values: Z2Intake.values(summary: summary)) { showsDaySheet = true }
+            Z2IntakeCard(values: Z2Intake.values(summary: summary), plate: dayPlate, range: targetRange, photos: platePhotos,
+                         onOpenMeal: { id in editMeal = todayMeals.first { $0.id == id } }) { showsDaySheet = true }
             Z2MacroInfoCard(summary: summary)
         }
         // Mit Sollbereich (Vorschau) rückt das Tagesziel wie bisher einmal in den Bereich; „Verbleibend“ rechnet danach.
         .onAppear { if let range = targetRange { syncTarget(range) } }
+    }
+
+    /// GP-0370 (D1/D2): der Tag als Teller, Mahlzeiten in der Reihenfolge des Tages.
+    private var dayPlate: Z2PlateDay? {
+        let values: Z2Intake.Values = Z2Intake.values(summary: summary)
+        let portions: [Z2PlateDay.Portion] = todayMeals.sorted { $0.date < $1.date }.map { meal in
+            Z2PlateDay.Portion(id: meal.id, name: NewTodayRows.displayName(meal.name, date: meal.date), kcal: meal.kcal,
+                               protein: meal.protein)
+        }
+        let range: Z2TargetRange.Range? = targetRange
+        return Z2PlateDay.make(portions: portions, shownEaten: values.eaten, goal: values.goal, low: range?.low, high: range?.high)
+    }
+
+    private var platePhotos: [UUID: Data] {
+        var out: [UUID: Data] = [:]
+        for meal in todayMeals { if let photo = meal.photo { out[meal.id] = photo } }
+        return out
+    }
+
+    // MARK: GP-0370 Geplantes
+
+    private var plannedToday: [PlanOccurrence] {
+        guard !planned.isEmpty else { return [] }
+        return DiaryPlanning.occurrences(on: day, items: planned, mealIDs: Set(meals.map(\.id)))
+    }
+
+    /// Geplantes für den gewählten Tag, vor dem, was schon eingetragen ist.
+    @ViewBuilder private var plannedRows: some View {
+        if isStage2, !plannedToday.isEmpty {
+            Text(T("plan3.block.title"))
+                .id(Z2StoreShots.plannedScrollID)
+                .font(.headline)
+                .foregroundColor(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
+                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+            ForEach(plannedToday) { occurrence in
+                Z2PlannedRow(occurrence: occurrence, showsNumbers: rowsShowNumbers,
+                             onEat: { eatPlanned(occurrence) }, onSkip: { skipPlanned(occurrence) },
+                             onReopen: { DiaryPlanning.reopen(occurrence.item, day: occurrence.day, context: context) },
+                             onEdit: { planTarget = .edit(from: .diary, occurrence: occurrence) })
+                    .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+            }
+        }
+    }
+
+    /// Mit Werten sofort als Mahlzeit eintragen; nur mit Namen („Restaurant“) öffnet „Eintragen“ für diese Planposition.
+    private func eatPlanned(_ occurrence: PlanOccurrence) {
+        let item: PlannedMeal = occurrence.item
+        if DiaryPlanning.confirm(item, day: occurrence.day, in: context) != nil {
+            Haptics.success()
+            return
+        }
+        let slotID: String = MealSlots.resolvedID(slotID: item.slotID, date: item.date, in: MealSlots.decode(slotsRaw))
+        mealAdd = Z2MealGroups.AddTarget(day: occurrence.day, slotID: slotID, planItemID: item.id, planDay: occurrence.day)
+    }
+
+    private func skipPlanned(_ occurrence: PlanOccurrence) {
+        let reopen = DiaryPlanning.skip(occurrence.item, day: occurrence.day, context: context)
+        MealUndo.shared.registerSkipped(occurrence.item.name, reopen: reopen)
+        Haptics.tick()
     }
 
     @ViewBuilder private var balanceCard: some View {

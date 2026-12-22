@@ -2099,7 +2099,7 @@
 "help3.wish" = "Send a wish";
 "help3.bug" = "Report a bug";
 "help3.supportPage" = "Open support page";
-"help3.contact.pending" = "Email address coming soon. Until then, reach us via the support page.";
+"help3.contact.pending" = "You can reach us via the support page.";
 "help3.contact.footer" = "Opens your mail app with subject and app version. Nothing else is attached.";
 "help3.mail.wishSubject" = "Kalorama %@: wish";
 "help3.mail.bugSubject" = "Kalorama %@: bug";
@@ -2621,7 +2621,7 @@
 "prot4.help.link" = "Help and support";
 "prot4.widget.calm" = "Log";
 "prot4.widget.lock" = "Numbers on the Lock Screen";
-"prot4.widget.lock.d" = "Off by default. With protection or fewer numbers, Kalorama widgets and Apple Watch complications show no calorie or protein numbers, no meal name and no number of glasses; the “Again” button stays, without a name. “+1 glass” is not there with protection; with fewer numbers it stays if water is on, without a number. On the iPhone Lock Screen, in StandBy and on the Apple Watch face, they show calorie and protein numbers only if you turn this on. In StandBy, widgets hide the meal name, but not the number of glasses. If iOS does not reveal StandBy in daylight, a widget may show numbers and the name of your last meal there: then use the fewer-numbers view. The Live Activity has its own switch.";
+"prot4.widget.lock.d" = "Off by default. With protection or fewer numbers, Kalorama widgets show no calorie or protein numbers, no meal name and no number of glasses; the “Again” button stays, without a name. “+1 glass” is not there with protection; with fewer numbers it stays if water is on, without a number. On the iPhone Lock Screen and in StandBy, they show calorie and protein numbers only if you turn this on. In StandBy, widgets hide the meal name, but not the number of glasses. If iOS does not reveal StandBy in daylight, a widget may show numbers and the name of your last meal there: then use the fewer-numbers view. The Live Activity has its own switch.";
 "prot4.siri.none" = "Nothing logged today yet.";
 "prot4.siri.one" = "One meal logged today.";
 "prot4.siri.meals" = "%d meals logged today.";
@@ -3212,7 +3212,7 @@
 "dec5.mode.none.title" = "Nothing recognised";
 "dec5.mode.step.1" = "Reading the text …";
 "dec5.mode.step.2" = "Estimating nutrients …";
-"dec5.mode.demo" = "Example result: analysis is not set up yet.";
+"dec5.mode.demo" = "Example result: analysis is not set up.";
 "dec5.mode.pick.header" = "What did you eat?";
 "dec5.mode.pick.footer" = "Nothing is ticked by default.";
 "dec5.mode.pick.none" = "Tick something first";
@@ -4416,9 +4416,9 @@
 "p9.notice.handCapped" = "The daily target you set yourself was further below your estimated expenditure than Kalorama allows when losing weight. That's why Kalorama has raised it to that limit.";
 "p9.notice.handProtected" = "The daily target you set yourself was below your estimated expenditure. Because of what you told us at the start, it is now at your expenditure. Please discuss changes with your doctor or your care team.";
 "p9.notice.handHealth" = "The daily target you set yourself was more than 10 percent below your estimated expenditure. That counts as losing weight, and for that the short health question is missing, or your answer or your age does not allow it. That is why it is now at that limit.";
-"p9.notice.handLeeway" = "The daily target you set yourself was more than 10 percent below your estimated expenditure. That would be losing weight, which Kalorama does not offer yet. That is why Kalorama raised it once to that limit.";
+"p9.notice.handLeeway" = "The daily target you set yourself was more than 10 percent below your estimated expenditure. That would be losing weight, which Kalorama does not offer. That is why Kalorama raised it once to that limit.";
 "p9.notice.defineOff" = "Defining is switched off for now. Your plan is back to building with your earlier daily target.";
-"p9.program.leeway" = "Your daily target can be up to 10 percent below your estimated expenditure. Further below would be losing weight, which Kalorama does not offer yet.";
+"p9.program.leeway" = "Your daily target can be up to 10 percent below your estimated expenditure. Further below would be losing weight, which Kalorama does not offer.";
 "p9.program.protected" = "Because of what you told us at the start, your daily target stays at or above your estimated expenditure.";
 "p9.program.healthIntro" = "Your daily target can be up to 10 percent below your estimated expenditure. Further below would be losing weight, so first one short question.";
 "p9.program.released" = "If your daily target is more than 10 percent below your estimated expenditure, the same limits as for losing weight apply.";
@@ -4559,7 +4559,7 @@
 "np13.delete.confirmTitle" = "Delete all data?";
 "np13.delete.confirm" = "Delete everything";
 "np13.delete.cancel" = "Cancel";
-"np13.delete.message" = "All entries, your plan and your settings will be removed from this device. This can't be undone.";
+"np13.delete.message" = "All entries, weights, photos, planned meals, your plan and your settings will be removed from this device. This can't be undone.";
 /* Paket P13 Neuaufbau Ende */
 /* Paket P14 Neuaufbau Anfang */
 "np14.training.title" = "Log a workout";
@@ -5747,7 +5747,7 @@
 "gp355.archive.settingsExtras" = "Appearance, widgets and more";
 "gp355.archive.settingsExtras.note" = "Widgets, “Customise overview”, Live Activity, appearance and carrying over remaining calories. If one of them is on, the row stays in the profile.";
 "gp355.archive.settingsNoEffect" = "Settings without effect";
-"gp355.archive.settingsNoEffect.note" = "Under “More settings”: fixed meals, plan a meal, Apple Watch, Siri and Shortcuts, food fine-tuning. In this view they change nothing.";
+"gp355.archive.settingsNoEffect.note" = "Under “More settings”: Apple Watch, Siri and Shortcuts, food fine-tuning. In this view they change nothing.";
 "gp355.archive.healthBurned" = "Steps and burned on “Today”";
 "gp355.archive.healthBurned.note" = "The “Steps” and “Burned” cards from Apple Health. They do not change your daily goal.";
 "gp355c.range.week" = "Week";
@@ -5844,4 +5844,26 @@
 
 /* GP-0357: Sprache in der App wählen (Inhaber 14.12.2026) */
 "gp357.language.system" = "Same as iPhone";
-"gp357.language.hint" = "Chooses the app language. It applies at once and stays on this iPhone only.";
+"gp357.language.hint" = "Chooses the app language. It applies at once and stays on this iPhone only. The subscription page and camera follow the next time you open the app.";
+
+/* GP-0370: Kalorama Nr. 22 (Teller, Geplantes, Eintragen, Ergebnis, Wochenplan, Erinnerungen) */
+"gp370.plate.left" = "kcal remaining";
+"gp370.plate.over" = "kcal over your daily target";
+"gp370.plate.eaten" = "Eaten: %@ kcal";
+"gp370.plate.open" = "Open %@";
+"gp370.planned.eat" = "Eaten";
+"gp370.planned.eat.a11y" = "Log %@ as eaten";
+"gp370.planned.edit" = "Edit";
+"gp370.plan.title" = "Plan ahead";
+"gp370.plan.week" = "Weekly plan";
+"gp370.plan.fixed" = "Fixed meals";
+"gp370.check.paused" = "Paused. You can turn it back on here.";
+"gp370.check.next" = "Next check: %@.";
+"gp370.entry.often" = "Often around this time";
+"gp370.entry.more" = "More ways";
+"gp370.entry.search" = "Search food or dish";
+"gp370.entry.menu" = "Menu, package or text";
+"gp370.result.why" = "How this number was made";
+"gp370.week.line" = "%1$@ kcal · %2$@ g protein";
+"gp370.rem.off" = "Notifications are turned off for Kalorama, so no reminder will arrive right now.";
+"gp370.rem.off.open" = "Turn on in Settings";

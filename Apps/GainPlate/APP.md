@@ -292,7 +292,7 @@ App-Store-Fassung (alte Oberfläche) und Stufe 1 sind unverändert.
 | „Ringfarben erklärt“ | I35 | `gp.archive.ringsExplained` | Archiv → „„Ringfarben erklärt““: die Zeile unter „Ziele und Tracking“ |
 | „Was möchtest du noch erreichen?“ (Ausgewogener essen, Mehr Energie im Alltag, Dranbleiben, Kräftiger werden) | I36 | `gp.archive.wishes` | Archiv → „„Was möchtest du noch erreichen?““: die vier Schalter unter „Meine Angaben“. Geprüft: Die Antwort (`wishes`) liest nur `NewPersonalDataView` (Anzeige) und `Z2StartTrim` (Frage im Fragebogen der Stufe 2 aus); kein Plan, kein Vorschlag, kein Proxy nutzt sie. Gespeicherte Antworten bleiben |
 | Darstellung, Widgets, „Übersicht anpassen“, Live-Aktivität, Erscheinungsbild, Übertrag übriger Kalorien (bisher „Darstellung und Einheiten“) | I37 | `gp.archive.settingsExtras` | Archiv → „Darstellung, Widgets und mehr“: eine Zeile unter „Einstellungen“. Ist Live-Aktivität, Übertrag oder ein eigenes Erscheinungsbild gerade an, steht die Zeile auch ohne Schalter da (damit es sich ausschalten lässt) |
-| Seiten ohne Wirkung unter „Weitere Einstellungen“: Feste Mahlzeiten, Mahlzeit einplanen, Apple Watch, Siri und Kurzbefehle, Feineinstellungen zum Essen | I37, Nachtrag 10 (GP-0355f) | `gp.archive.settingsNoEffect` | Archiv → „Einstellungen ohne Wirkung“: die fünf Zeilen wieder unter „Weitere Einstellungen“. Geprüft (`Z2ProfileTen.noEffectPages`): geplante Mahlzeiten (`PlannedMeal`) zeigen nur `TodayView` und `DiaryView` der alten Oberfläche; Watch und Siri sind reine Erklärseiten; „Ideen auf Heute“ liest nur die archivierte Ideen-Karte, die Plan-Vorlieben stehen auch im Wochenplan. Mit eingeschalteter Ideen-Karte (`gp.archive.todayIdeas`) steht „Feineinstellungen zum Essen“ von selbst wieder da. Es bleiben: Trainingstage, Ziel und Phase (mit Sperre), Feineinstellungen zum Ziel (Untergrenze, Wochenbudget, Abgleich), Wochenplan, Rezepte, Einkaufsliste (Premium), „Das esse ich nicht“, eigene Lebensmittel und Gerichte, Eintragen (Alkohol, Tiefensensor) |
+| Seiten ohne Wirkung unter „Weitere Einstellungen“: Apple Watch, Siri und Kurzbefehle, Feineinstellungen zum Essen | I37, Nachtrag 10 (GP-0355f) | `gp.archive.settingsNoEffect` | Archiv → „Einstellungen ohne Wirkung“: die Zeilen wieder unter „Weitere Einstellungen“ (Apple Watch erst, wenn die Uhr-App mitkommt, `WatchDelivery`). Feste Mahlzeiten und Mahlzeit einplanen stehen seit GP-0370 wieder da, weil „Heute“ Geplantes zeigt. Geprüft (`Z2ProfileTen.noEffectPages`): Watch und Siri sind reine Erklärseiten; „Ideen auf Heute“ liest nur die archivierte Ideen-Karte, die Plan-Vorlieben stehen auch im Wochenplan. Mit eingeschalteter Ideen-Karte (`gp.archive.todayIdeas`) steht „Feineinstellungen zum Essen“ von selbst wieder da. Es bleiben: Trainingstage, Ziel und Phase (mit Sperre), Feineinstellungen zum Ziel (Untergrenze, Wochenbudget, Abgleich), Wochenplan, Rezepte, Einkaufsliste (Premium), „Das esse ich nicht“, eigene Lebensmittel und Gerichte, Eintragen (Alkohol, Tiefensensor) |
 | Karten „Schritte“ und „Verbrannt“ aus Apple Health auf „Heute“ (dritte Wischseite, mit Knopf zur Freigabe) | H30, Nachtrag 11 (GP-0355f) | `gp.archive.healthBurned` | Archiv → „Schritte und Verbrannt auf „Heute““: die Karten wie bisher (Schutzfall und zahlenarme Ansicht wie bisher). Nur die Anzeige: Freigaben, Lesen aus Apple Health und Gespeichertes unverändert; verbrannte Kalorien kommen weiter nicht aufs Tagesziel (`Z2Activity.addsToGoal = false`) |
 | Fortschritt aus Video 10 (Ziel → Verlauf Gewicht → Verlauf Kalorien → Energiebilanz je Woche) | Auswahl 13.12., Punkt 5 (GP-0356) | `gp.archive.progressTen` | Archiv → „Fortschritt aus Video 10“: die Seite wie in Testversion 139 statt der Auswahl (Platz 1 oben, fünf Messstreifen, „Alle Zahlen“) |
 
@@ -361,3 +361,19 @@ Ebenso (G22, gleicher Lauf): belegte Haushaltsmaße aus food_portion.csv für 35
 Tasse 347, Stück 125, EL 73, Scheibe 41, TL 20; weggelassen u. a. oz, fl oz, NLEA serving, fillet). Rührei
 (`eggscrambled`): 1 EL 13,7 g, 1 Stück (groß) 61 g, 1 Tasse 220 g. Für später: Lebensmittel ohne belegtes Maß (z. B.
 Wachtelei, Wasser nur mit der Tasse aus `Ingredients.json`) zeigen weiter nur die Gramm-Eingabe.
+
+## GP-0370 (22.12.2026): eine gültige Fassung
+
+- Ausgelieferte Fassungen (TestFlight, App Store) zeigen immer neue Oberfläche, Stufe 2, „Kreide und Kobalt“
+  (`NewSurface.released`); gespeicherte alte Schalter wirken nur noch in Entwicklungs-Läufen.
+- Heute: der Tag als Teller (`Z2PlateDay`, `Z2PlateDayView`): Rand = Tagesziel, je Mahlzeit ein Stück, kräftiger Anfang = Eiweiß,
+  grüner Bogen = Sollbereich. Darunter „Geplant“ mit „Gegessen“ und „Entfällt“ (`Z2PlannedRow`).
+- Eintragen: Suchfeld mit Strichcode, Foto, „Oft um diese Zeit“ (`Z2OftenNow`), „Weitere Wege“ mit Speisekarte, Packung, Text.
+- Mahlzeiten: „Planen“ (Wochenplan, Einkaufsliste, feste Mahlzeiten). Fortschritt: Zeile Wochen-Abgleich, „Weitere Auswertungen“.
+- 475 Grundlebensmittel (USDA) an, Abgleich mit der Quelle grün (Lauf 50998872430); außerhalb von Deutsch englische Namen.
+- Apple Watch: Die Uhr-App ist nicht eingebettet, darum nennt die App sie nirgends (`WatchDelivery`).
+- Bleiben aus: Abnehmen (`LoseRules.released`), Prozentanzeige beim Auswerten, Sport auf das Tagesziel, Serien auf „Fortschritt“,
+  Tiefensensor ab Werk, Tagesnote.
+
+Kern-Wünsche (nicht selbst geändert): (1) öffentlicher Weg, die Kern-Texte bei einem Sprachwechsel sofort zu erneuern; bis dahin
+gibt `CoreLanguage` sie beim nächsten Öffnen mit. (2) `Reminders`: Zustand „abgelehnt“ als fertiger Hinweis-Baustein für alle Apps.

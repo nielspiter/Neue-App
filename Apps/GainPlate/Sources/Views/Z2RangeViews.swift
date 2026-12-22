@@ -188,13 +188,28 @@ struct Z2MacroInfoCard: View {
                     .font(.caption)
                     .foregroundColor(style.secondaryText.color)
             }
-            ForEach(style.macroOrder, id: \.self) { macro in
-                row(macro)
+            // GP-0370 (D1): drei schmale Spalten nebeneinander; bei Bedienungshilfen-Schriftgrößen untereinander.
+            Z2XxlStack(alignment: .top, spacing: style.spacing.m) {
+                ForEach(style.macroOrder, id: \.self) { macro in
+                    column(macro)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+    }
+
+    /// Vorgelesen mit dem Wort „Richtwert“ (sichtbar steht nur „82 / 140 g“ mit dem Etikett „Nur zur Orientierung“).
+    private var spoken: String {
+        let parts: [String] = style.macroOrder.map { macro in
+            let eaten: Int = Int(summary.eatenAmount(macro).rounded())
+            let value: String = summary.targetAmount(macro).map { T("gp300.macros.value", eaten, Int($0.rounded())) }
+                ?? T("gp291.grams", eaten)
+            return title(macro) + " " + value
+        }
+        return ([T("gp300.macros.title"), T("gp300.macros.note")] + parts).joined(separator: ", ")
     }
 
     private func title(_ macro: SurfaceMacro) -> String {
@@ -205,20 +220,23 @@ struct Z2MacroInfoCard: View {
         }
     }
 
-    private func row(_ macro: SurfaceMacro) -> some View {
+    private func column(_ macro: SurfaceMacro) -> some View {
         let eaten: Double = summary.eatenAmount(macro)
         let guide: Double? = summary.targetAmount(macro)
         let share: Double = (guide ?? 0) > 0 ? min(max(eaten / (guide ?? 1), 0), 1) : 0
         return VStack(alignment: .leading, spacing: style.spacing.xs) {
-            Z2TwoPart(minGap: style.spacing.s) {
-                Text(title(macro)).font(.subheadline).foregroundColor(style.primaryText.color)
-            } trailing: {
-                Text(guide.map { T("gp300.macros.value", Int(eaten.rounded()), Int($0.rounded())) }
-                     ?? T("gp291.grams", Int(eaten.rounded())))
-                    .font(.subheadline)
-                    .monospacedDigit()
-                    .foregroundColor(style.secondaryText.color)
-            }
+            Text(title(macro))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(guide.map { T("gp291.gramsOf", Int(eaten.rounded()), Int($0.rounded())) }
+                 ?? T("gp291.grams", Int(eaten.rounded())))
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .foregroundColor(style.primaryText.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(style.cardBorder.color)
