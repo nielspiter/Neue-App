@@ -11,7 +11,6 @@ struct AskSheet: View {
         return context
     }
 
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(CoreServices.self) private var core
     @Bindable var find: Find
@@ -28,7 +27,7 @@ struct AskSheet: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text(T("ask.lead")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        Text(T("ask.lead")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                             .fixedSize(horizontal: false, vertical: true)
                         ForEach(find.questions) { item in
                             QuestionBubble(item: item).id(item.id)
@@ -37,8 +36,7 @@ struct AskSheet: View {
                             FlowChips(keys: Self.suggestions) { key in question = T(key); focused = true }
                         }
                         if let errorText {
-                            Label(errorText, systemImage: "exclamationmark.triangle.fill")
-                                .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(.orange)
+                            StatusPunkt(text: errorText, color: Inv.warn)
                         }
                     }
                     .padding(20)
@@ -48,7 +46,7 @@ struct AskSheet: View {
                 }
             }
             .safeAreaInset(edge: .bottom) { composer }
-            .screenBackground()
+            .background(Inv.paper.ignoresSafeArea())
             .navigationTitle(T("ask.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -63,20 +61,22 @@ struct AskSheet: View {
             TextField(T("ask.placeholder"), text: $question, axis: .vertical)
                 .lineLimit(1...4)
                 .focused($focused)
-                .padding(10)
-                .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .font(InvFont.text(17))
+                .padding(.horizontal, 16).padding(.vertical, 11)
+                .background(Inv.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             Button {
                 Task { await send() }
             } label: {
-                if isWorking { ProgressView().frame(width: 36, height: 36) }
-                else { Image(systemName: "arrow.up.circle.fill").font(.system(size: 34)).foregroundStyle(theme.accent) }
+                if isWorking { ProgressView().frame(width: 44, height: 44) }
+                else { Image(systemName: "arrow.up.circle.fill").font(.system(size: 36)).foregroundStyle(Inv.stamp).frame(width: 44, height: 44) }
             }
             .disabled(question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isWorking || find.photo == nil)
             .accessibilityLabel(T("ask.send"))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(.bar)
+        .background(Inv.paper.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Rectangle().fill(Inv.line).frame(height: 1) }
     }
 
     private func send() async {
@@ -113,38 +113,34 @@ struct AskSheet: View {
     }
 }
 
+/// Frage rechts als ruhige Fläche, Antwort darunter als Text ohne Kasten.
 private struct QuestionBubble: View {
-    @Environment(\.theme) private var theme
     let item: PieceQuestion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Spacer(minLength: 40)
-                Text(item.question)
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .padding(12)
-                    .background(theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            }
+        VStack(alignment: .leading, spacing: 12) {
+            Text(item.question)
+                .font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 16).padding(.vertical, 12)
+                .background(Inv.card, in: RoundedRectangle.invCard)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             Text(item.answer)
-                .font(theme.font(.subheadline))
+                .font(InvFont.text(17)).foregroundStyle(Inv.ink)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             ShareLink(item: "\(item.question)\n\n\(item.answer)") {
-                Label(T("ask.share"), systemImage: "square.and.arrow.up").font(theme.font(.caption, weight: .semibold))
+                Text(T("ask.share")).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold))
+                    .foregroundStyle(Inv.stamp).frame(minHeight: 44)
             }
         }
         .accessibilityElement(children: .contain)
     }
 }
 
-/// Vorschläge als Knöpfe, die umbrechen.
+/// Vorschläge als Zeilen zum Antippen.
 struct FlowChips: View {
-    @Environment(\.theme) private var theme
     let keys: [String]
     let onPick: (String) -> Void
 
@@ -152,10 +148,12 @@ struct FlowChips: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(keys, id: \.self) { key in
                 Button { onPick(key) } label: {
-                    Label(T(key), systemImage: "text.bubble")
-                        .font(theme.font(.subheadline))
-                        .padding(.horizontal, 12).padding(.vertical, 8)
-                        .background(theme.accent.opacity(0.1), in: Capsule())
+                    Text(T(key))
+                        .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.ink)
+                        .multilineTextAlignment(.leading)
+                        .padding(.horizontal, 16).padding(.vertical, 10)
+                        .frame(minHeight: 44)
+                        .background(Inv.card, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }

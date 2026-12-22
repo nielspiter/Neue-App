@@ -113,5 +113,13 @@
       "title": "Moderne decoratieve vaas in oude stijl",
       "why": "Zulke vormen worden tot vandaag nagemaakt; scherpe gouden randen zouden daarop wijzen."
     }
+  ],
+  "rarity": "uncommon",
+  "damage_spots": [
+    {
+      "label": "Lichte slijtage van het verguldsel aan de voet",
+      "x": 0.42,
+      "y": 0.9
+    }
   ]
 }

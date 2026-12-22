@@ -27,61 +27,57 @@ struct AntiqueGuide: Identifiable, Hashable {
 }
 
 struct AntiqueGuidesView: View {
-    @Environment(\.theme) private var theme
-
     var body: some View {
-        List {
-            Section {
-                ForEach(AntiqueGuide.all) { guide in
-                    NavigationLink { AntiqueGuideDetail(guide: guide) } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: guide.symbol).foregroundStyle(theme.accent).frame(width: 28)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(guide.title).font(theme.font(.body, weight: .semibold))
-                                Text(guide.short).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                            }
-                        }
-                        .padding(.vertical, 4)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(spacing: 0) {
+                    ForEach(AntiqueGuide.all) { guide in
+                        NavigationLink { AntiqueGuideDetail(guide: guide) } label: { InvZeile(title: guide.title) }
+                            .buttonStyle(.plain)
                     }
                 }
-            } header: {
-                Text(T("guide.list.lead")).textCase(nil)
-            } footer: {
-                Text(T("guide.footer"))
+                Text(T("guide.footer")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.horizontal, Inv.edge)
+            .padding(.bottom, 24)
         }
-        .scrollContentBackground(.hidden)
-        .screenBackground()
+        .background(Inv.paper.ignoresSafeArea())
         .solidHeader()
         .navigationTitle(T("guide.list.title"))
+        .navigationBarTitleDisplayMode(.inline)
         .hidesShellScanButton()
     }
 }
 
 struct AntiqueGuideDetail: View {
-    @Environment(\.theme) private var theme
     let guide: AntiqueGuide
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                Label(guide.short, systemImage: guide.symbol)
-                    .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(guide.title).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
+                        .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                    Text(guide.short).font(InvFont.text(17)).foregroundStyle(Inv.blue)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 ForEach(Array(guide.sections.enumerated()), id: \.offset) { _, section in
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(section.heading).font(theme.font(.headline, weight: .semibold))
-                            .accessibilityAddTraits(.isHeader)
-                        Text(section.body).font(theme.font(.body)).fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(section.heading).font(InvFont.head(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
+                            .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                        Text(section.body).font(InvFont.text(17)).foregroundStyle(Inv.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                Text(T("guide.footer")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("guide.footer")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(16)
+            .padding(.horizontal, Inv.edge)
+            .padding(.bottom, 24)
         }
-        .screenBackground()
+        .background(Inv.paper.ignoresSafeArea())
         .solidHeader()
-        .navigationTitle(guide.title)
         .navigationBarTitleDisplayMode(.inline)
     }
 }

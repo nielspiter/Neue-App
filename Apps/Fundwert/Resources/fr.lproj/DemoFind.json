@@ -113,5 +113,13 @@
       "title": "Vase décoratif moderne dans un style ancien",
       "why": "Ces formes sont encore copiées aujourd'hui ; des arêtes dorées nettes iraient dans ce sens."
     }
+  ],
+  "rarity": "uncommon",
+  "damage_spots": [
+    {
+      "label": "Légère usure de la dorure au pied",
+      "x": 0.42,
+      "y": 0.9
+    }
   ]
 }

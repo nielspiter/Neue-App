@@ -5,9 +5,18 @@ import PhotoCore
 /// Verkaufte Stücke bei eBay: Suche ist vorbelegt, Seite öffnet in der App (nur beendete, verkaufte Angebote).
 /// Danach kann der Besitzer einen selbst nachgesehenen Wert eintragen, der die Schätzung ersetzt.
 enum SoldItems {
-    static func url(for analysis: AntiqueAnalysis) -> URL? {
+    /// eBay-Seite des Landes, in dem der Nutzer ist (gleiches Land wie die Währung der Schätzung); sonst die internationale.
+    static func host(region: String) -> String {
+        let hosts = ["DE": "www.ebay.de", "AT": "www.ebay.at", "CH": "www.ebay.ch", "FR": "www.ebay.fr", "IT": "www.ebay.it",
+                     "ES": "www.ebay.es", "NL": "www.ebay.nl", "BE": "www.ebay.be", "PL": "www.ebay.pl", "GB": "www.ebay.co.uk",
+                     "IE": "www.ebay.ie", "CA": "www.ebay.ca", "AU": "www.ebay.com.au"]
+        return hosts[region.uppercased()] ?? "www.ebay.com"
+    }
+
+    static func url(for analysis: AntiqueAnalysis, region: String = AppLanguage.region) -> URL? {
         let query = analysis.searchQuery.isEmpty ? analysis.object.title : analysis.searchQuery
-        var parts = URLComponents(string: "https://www.ebay.de/sch/i.html")
+        guard !query.isEmpty else { return nil }
+        var parts = URLComponents(string: "https://\(host(region: region))/sch/i.html")
         parts?.queryItems = [URLQueryItem(name: "_nkw", value: query),
                              URLQueryItem(name: "LH_Sold", value: "1"),
                              URLQueryItem(name: "LH_Complete", value: "1")]
@@ -22,19 +31,15 @@ enum SoldItems {
         return parts?.url
     }
 
-    /// Eingabe „1.250“, „1250,50“ oder „ 80 € “ in eine Zahl umwandeln (0 bei Unsinn).
+    /// Eingabe „1.250“, „1250,50“, „1,250.50“ oder „ 80 € “ in eine Zahl umwandeln (0 bei Unsinn). Nur ein letztes Trennzeichen mit
+    /// ein oder zwei Ziffern dahinter ist ein Komma für Cent; alle anderen trennen Tausender.
     static func parse(_ text: String) -> Double {
-        let cleaned = text.filter { $0.isNumber || $0 == "," || $0 == "." }
-        let normalized: String
-        if cleaned.contains(",") {
-            normalized = cleaned.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
-        } else if cleaned.filter({ $0 == "." }).count == 1, let dot = cleaned.firstIndex(of: "."),
-                  cleaned.distance(from: dot, to: cleaned.endIndex) == 4 {
-            normalized = cleaned.replacingOccurrences(of: ".", with: "")
-        } else {
-            normalized = cleaned
-        }
-        return max(Double(normalized) ?? 0, 0)
+        let cleaned = String(text.filter { $0.isASCII && $0.isNumber || $0 == "," || $0 == "." })
+        guard let last = cleaned.lastIndex(where: { $0 == "," || $0 == "." }) else { return Double(cleaned) ?? 0 }
+        let whole = cleaned[..<last].filter(\.isNumber)
+        let rest = cleaned[cleaned.index(after: last)...]
+        let isCents = rest.count == 1 || rest.count == 2
+        return Double(isCents ? "\(whole).\(rest)" : "\(whole)\(rest)") ?? 0
     }
 }
 
@@ -55,9 +60,8 @@ struct WebPage: Identifiable {
     var id: String { url.absoluteString }
 }
 
-/// Knopf „Verkaufte Stücke ansehen“ plus Eintrag „selbst nachgesehen“.
+/// Verkaufte Stücke ansehen, ähnliche Bilder suchen und danach den selbst nachgesehenen Wert eintragen.
 struct SoldItemsBox: View {
-    @Environment(\.theme) private var theme
     let analysis: AntiqueAnalysis
     /// Selbst nachgesehener Wert (0 = keiner).
     @Binding var checkedValue: Double
@@ -70,39 +74,21 @@ struct SoldItemsBox: View {
     @State private var entryText = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("sold.lead")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                .fixedSize(horizontal: false, vertical: true)
             if let url = SoldItems.url(for: analysis) {
-                Button { askAfterClose = true; page = WebPage(url: url) } label: {
-                    Label(T("sold.button"), systemImage: "tag.fill")
-                }
-                .buttonStyle(.secondary)
+                InvLink(title: T("sold.button")) { askAfterClose = true; page = WebPage(url: url) }
             }
             if let similar = SoldItems.similarImagesURL(for: analysis) {
-                Button { askAfterClose = false; page = WebPage(url: similar) } label: {
-                    Label(T("similar.button"), systemImage: "photo.on.rectangle.angled")
-                        .font(theme.font(.subheadline, weight: .semibold))
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(theme.accent)
+                InvLink(title: T("similar.button")) { askAfterClose = false; page = WebPage(url: similar) }
             }
             if checkedValue > 0 {
-                HStack(alignment: .firstTextBaseline) {
-                    Label(T("sold.checked", Money.format(checkedValue, currency: analysis.value.normalized.currency)),
-                          systemImage: "checkmark.circle.fill")
-                        .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.green)
-                    Spacer()
-                    Button(T("sold.change")) { startEntry() }
-                        .font(theme.font(.subheadline, weight: .semibold))
-                }
-                Text(T("sold.checked.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            } else {
-                Button { startEntry() } label: {
-                    Label(T("sold.enter"), systemImage: "square.and.pencil")
-                        .font(theme.font(.subheadline, weight: .semibold))
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(theme.accent)
+                StatusPunkt(text: T("sold.checked", Money.format(checkedValue, currency: analysis.value.normalized.currency)), color: Inv.good)
+                Text(T("sold.checked.hint")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            InvLink(title: checkedValue > 0 ? T("sold.change") : T("sold.enter")) { startEntry() }
         }
         .sheet(item: $page, onDismiss: {
             // Nach dem Nachsehen direkt fragen, was solche Stücke wirklich gebracht haben.
@@ -112,7 +98,7 @@ struct SoldItemsBox: View {
             SafariSheet(url: page.url).ignoresSafeArea()
         }
         .alert(T("sold.entry.title"), isPresented: $showEntry) {
-            TextField(T("sold.entry.field"), text: $entryText).keyboardType(.decimalPad)
+            TextField(T("flea.bought.field"), text: $entryText).keyboardType(.decimalPad)
             Button(T("common.save")) {
                 checkedValue = SoldItems.parse(entryText)
                 onChange()
@@ -130,48 +116,13 @@ struct SoldItemsBox: View {
     }
 
     private func startEntry() {
-        entryText = checkedValue > 0 ? String(Int(checkedValue.rounded())) : ""
+        entryText = checkedValue > 0 ? Money.plain(checkedValue) : ""
         showEntry = true
-    }
-}
-
-/// Nächster Schritt nach dem Wert: fertige Anfrage an ein Auktionshaus oder ein Anzeigentext,
-/// erst als Vorschau zum Lesen, dann senden oder kopieren.
-struct NextStepShare: View {
-    @Environment(\.theme) private var theme
-    let analysis: AntiqueAnalysis
-    var ownerFacts: String = ""
-    @State private var showPreview = false
-
-    private var inquiryFirst: Bool { Valuation.appraisalAdvised(analysis) }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            CatalogHeading(T("next.heading"))
-            Button { showPreview = true } label: {
-                Label(inquiryFirst ? T("inquiry.button") : T("listing.button"),
-                      systemImage: inquiryFirst ? "envelope.fill" : "text.badge.plus")
-            }
-            .buttonStyle(.secondary)
-            Text(inquiryFirst ? T("inquiry.hint") : T("listing.hint"))
-                .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .sheet(isPresented: $showPreview) {
-            NextStepPreview(analysis: analysis, ownerFacts: ownerFacts, inquiry: inquiryFirst)
-        }
-        .onAppear {
-            // Nur für automatische Bildschirmfotos: `-shotInquiry YES` zeigt die Anfrage ans Auktionshaus.
-            if UserDefaults.standard.bool(forKey: "shotInquiry") {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showPreview = true }
-            }
-        }
     }
 }
 
 /// Vorschau des Textes; oben umschaltbar zwischen Anfrage ans Auktionshaus und Anzeigentext.
 struct NextStepPreview: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     let analysis: AntiqueAnalysis
     let ownerFacts: String
@@ -198,27 +149,25 @@ struct NextStepPreview: View {
                     }
                     .pickerStyle(.segmented)
                     Text(inquiry ? T("inquiry.hint") : T("listing.hint"))
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                         .fixedSize(horizontal: false, vertical: true)
-                    Card {
-                        Text(text)
-                            .font(theme.font(.body))
-                            .textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    Text(text)
+                        .font(InvFont.text(17)).foregroundStyle(Inv.ink)
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(20)
             }
             .safeAreaInset(edge: .bottom) {
-                ShareLink(item: text, subject: Text(inquiry ? T("inquiry.subject", analysis.object.title) : analysis.object.title)) {
-                    Label(T("next.send"), systemImage: "square.and.arrow.up")
+                KnopfLeiste {
+                    ShareLink(item: text, subject: Text(inquiry ? T("inquiry.subject", analysis.object.title) : analysis.object.title)) {
+                        Text(T("next.send"))
+                    }
+                    .buttonStyle(.primary)
                 }
-                .buttonStyle(.primary)
-                .padding(.horizontal, 20).padding(.vertical, 10)
-                .background(.bar)
             }
-            .screenBackground()
+            .background(Inv.paper.ignoresSafeArea())
             .solidHeader()
             .navigationTitle(T("next.heading"))
             .navigationBarTitleDisplayMode(.inline)
@@ -229,16 +178,6 @@ struct NextStepPreview: View {
     }
 }
 
-/// Hauptknopf oder Nebenknopf, je nachdem, welcher Schritt jetzt dran ist (genau ein Hauptschritt).
-struct MainButton: ViewModifier {
-    let isMain: Bool
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if isMain { content.buttonStyle(.primary) } else { content.buttonStyle(.secondary) }
-    }
-}
-
 /// Fester Kopfbereich: Unter der oberen Leiste schimmert kein Inhalt durch. Ab iOS 26 blendet die Leiste
 /// Inhalte nur weich aus; die harte Kante deckt sie ganz ab. Davor reicht `toolbarBackground(.visible)`.
 struct SolidHeader: ViewModifier {
@@ -246,12 +185,12 @@ struct SolidHeader: ViewModifier {
     func body(content: Content) -> some View {
         #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
-            content.toolbarBackground(.visible, for: .navigationBar).scrollEdgeEffectStyle(.hard, for: .top)
+            content.toolbarBackground(Inv.paper, for: .navigationBar).toolbarBackground(.visible, for: .navigationBar).scrollEdgeEffectStyle(.hard, for: .top)
         } else {
-            content.toolbarBackground(.visible, for: .navigationBar)
+            content.toolbarBackground(Inv.paper, for: .navigationBar).toolbarBackground(.visible, for: .navigationBar)
         }
         #else
-        content.toolbarBackground(.visible, for: .navigationBar)
+        content.toolbarBackground(Inv.paper, for: .navigationBar).toolbarBackground(.visible, for: .navigationBar)
         #endif
     }
 }

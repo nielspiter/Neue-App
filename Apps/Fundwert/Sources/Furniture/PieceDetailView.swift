@@ -4,7 +4,6 @@ import PhotoCore
 
 /// Ein Stück unter „Meine Möbel“: Entscheidung treffen, Rechnung anpassen, Maße eintragen, Anzeige fertig machen.
 struct PieceDetailView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
@@ -16,6 +15,11 @@ struct PieceDetailView: View {
     @State private var copied = false
     @State private var confirmDelete = false
     @State private var editingListing = false
+    @State private var showListing = false
+    @State private var paidInput = ""
+    @State private var costInput = ""
+    /// Text und Termin der Erinnerung nur, wenn iOS sie wirklich geplant hat.
+    @State private var reminderSet = false
 
     private let answers = OnboardingStore.load()
     private var skill: Skill { Skill(answers: answers) }
@@ -27,24 +31,47 @@ struct PieceDetailView: View {
                 content(analysis)
             } else {
                 EmptyStateView(systemImage: "exclamationmark.triangle", title: T("mw.detail.broken"), message: T("mw.detail.broken.body"))
+                    .frame(maxHeight: .infinity)
             }
         }
-        .screenBackground()
-        .navigationTitle(piece.title)
+        .background(Inv.paper.ignoresSafeArea())
+        .solidHeader()
+        .hidesShellScanButton()
+        .navigationTitle(T("detail.title"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button(role: .destructive) { confirmDelete = true } label: { Label(T("mw.detail.delete"), systemImage: "trash") }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+                .accessibilityLabel(T("detail.more"))
+            }
+        }
+        .onAppear {
+            paidInput = piece.purchasePrice > 0 ? Money.plain(piece.purchasePrice) : ""
+            costInput = piece.ownCost > 0 ? Money.plain(piece.ownCost) : ""
+        }
         .onDisappear(perform: persist)
+        .sheet(isPresented: $showListing) {
+            if let analysis = piece.effectiveAnalysis { listingSheet(analysis) }
+        }
         .alert(T("mw.detail.sold.title"), isPresented: $showSold) {
             TextField(T("mw.detail.sold.placeholder"), text: $soldInput).keyboardType(.decimalPad)
             Button(T("mw.common.cancel"), role: .cancel) {}
             Button(T("mw.common.save")) {
-                piece.soldPrice = Double(soldInput.replacingOccurrences(of: ",", with: ".")) ?? 0
+                piece.soldPrice = SoldItems.parse(soldInput)
                 piece.soldAt = .now
                 piece.decision = .sold
+                Reminders.cancel(["listed-" + piece.id.uuidString])
+                reminderSet = false
                 persist()
             }
         }
         .confirmationDialog(T("mw.detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("mw.detail.delete"), role: .destructive) {
+                Reminders.cancel(["listed-" + piece.id.uuidString])
                 context.delete(piece)
                 try? context.save()
                 dismiss()
@@ -55,80 +82,46 @@ struct PieceDetailView: View {
     private func content(_ analysis: FurnitureAppraisal) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                HStack(alignment: .top, spacing: 14) {
-                    PieceThumb(data: piece.photo, size: 96)
-                    VStack(alignment: .leading, spacing: 8) {
-                        AttributionStamp(attribution: analysis.attribution)
-                        Text(Money.range(analysis.value.asIs.normalized))
-                            .font(theme.heading(.title2)).monospacedDigit()
-                        Text(T("mw.detail.valueNow")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                    }
+                StueckFoto(image: piece.photo.flatMap(UIImage.init(data:)), height: 260, key: piece.id.uuidString)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(piece.title).font(InvFont.head(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
+                        .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                    AttributionLine(attribution: analysis.attribution)
                 }
-
-                decisionPicker
                 DecisionCard(analysis: analysis, skill: skill, goal: goal, diy: $piece.doItYourself, ownCost: piece.ownCost)
-                ownCostRow
-                if Selling.needsAppraiser(analysis) { AppraiserNote() }
-
-                SectionHeader(T("mw.detail.next"))
-                RoadmapView(steps: steps(analysis))
-
-                ownFacts(analysis)
-                measurementsCard
-                if piece.decision == .sell || piece.decision == .sold || goal == .sell { listingCard(analysis) }
-
-                Button(role: .destructive) { confirmDelete = true } label: {
-                    Label(T("mw.detail.delete"), systemImage: "trash")
+                VStack(spacing: 0) {
+                    Rectangle().fill(Inv.line).frame(height: 1)
+                    decisionRow
+                    InvAbschnitt(title: T("detail.plan")) {
+                        RoadmapView(steps: steps(analysis))
+                        if reminderSet { StatusPunkt(text: T("mw.reminder.set"), color: Inv.good) }
+                    }
+                    InvAbschnitt(title: T("mw.detail.measure"), detail: piece.hasMeasurements ? piece.measurements.line : "") { measurements }
+                    InvAbschnitt(title: T("mw.detail.own")) { ownFacts(analysis) }
+                    Button { showListing = true } label: { InvZeile(title: T("mw.detail.listing")) }.buttonStyle(.plain)
                 }
-                .font(theme.font(.subheadline))
-                .padding(.top, 8)
+                if Selling.needsAppraiser(analysis) { AppraiserNote() }
+                Text(T("mw.result.disclaimer")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Inv.edge)
             .padding(.bottom, 28)
         }
     }
 
     // MARK: Entscheidung
 
-    private var decisionPicker: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("mw.detail.decision")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach([PieceDecision.keep, .refresh, .restore, .sell, .sold]) { option in
-                        Button {
-                            if option == .sold { showSold = true } else { piece.decision = option; persist() }
-                        } label: {
-                            Label(option.title, systemImage: option.symbol)
-                                .font(theme.font(.subheadline, weight: .semibold))
-                                .padding(.horizontal, 12).padding(.vertical, 8)
-                                .foregroundStyle(piece.decision == option ? theme.onAccent : theme.accent)
-                                .background(piece.decision == option ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.1)),
-                                            in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(piece.decision == option ? .isSelected : [])
-                    }
+    private var decisionRow: some View {
+        Menu {
+            ForEach([PieceDecision.keep, .refresh, .restore, .sell, .sold]) { option in
+                Button(option.title) {
+                    if option == .sold { soldInput = ""; showSold = true } else { piece.decision = option; persist() }
                 }
             }
+        } label: {
+            InvZeile(title: T("mw.detail.decision"), detail: piece.decision.title)
         }
-    }
-
-    private var ownCostRow: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("mw.detail.ownCost")).font(theme.font(.subheadline, weight: .semibold))
-                Text(T("mw.detail.ownCost.d")).font(theme.font(.caption)).foregroundStyle(.secondary)
-            }
-            Spacer()
-            TextField("0", value: $piece.ownCost, format: .number.precision(.fractionLength(0)))
-                .keyboardType(.numberPad)
-                .multilineTextAlignment(.trailing)
-                .frame(width: 90)
-                .textFieldStyle(.roundedBorder)
-        }
-        .padding(14)
-        .cardSurface()
+        .buttonStyle(.plain)
     }
 
     // MARK: Fahrplan je Entscheidung
@@ -164,7 +157,7 @@ struct PieceDetailView: View {
                             state: piece.hasMeasurements ? .done : .current),
                 RoadmapStep(id: "list", title: T("mw.step.list"), detail: T("mw.step.list.d", channel?.name ?? "Kleinanzeigen"),
                             state: piece.listedAt != nil ? .done : piece.hasMeasurements ? .current : .upcoming,
-                            actionTitle: piece.listedAt == nil && channel?.sellURL != nil ? T("mw.step.list.open") : nil,
+                            actionTitle: piece.listedAt == nil && channel?.sellLink() != nil ? T("mw.step.list.open") : nil,
                             action: { listNow(channel) }),
                 RoadmapStep(id: "sold", title: T("mw.step.sold"), detail: T("mw.step.sold.d"),
                             state: piece.decision == .sold ? .done : piece.listedAt != nil ? .current : .upcoming,
@@ -180,11 +173,12 @@ struct PieceDetailView: View {
         }
         piece.listedAt = .now
         persist()
-        if let url = channel?.sellURL { openURL(url) }
+        if let url = channel?.sellLink() { openURL(url) }
         let title = piece.title
         let id = "listed-" + piece.id.uuidString
         Task {
             if await Reminders.requestPermission() {
+                reminderSet = true
                 await Reminders.scheduleOnce(id: id, afterDays: 10, title: T("mw.reminder.title"),
                                              body: T("mw.reminder.body", title))
             }
@@ -194,61 +188,75 @@ struct PieceDetailView: View {
     // MARK: Eigene Angaben
 
     private func ownFacts(_ analysis: FurnitureAppraisal) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(T("mw.detail.own")).font(theme.font(.headline, weight: .bold))
-                Text(T("mw.detail.own.d")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                TextField(T("mw.detail.own.maker"), text: $piece.ownMaker).textFieldStyle(.roundedBorder)
-                TextField(T("mw.detail.own.era"), text: $piece.ownEra).textFieldStyle(.roundedBorder)
+        VStack(alignment: .leading, spacing: 14) {
+            Text(T("mw.detail.own.d")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                .fixedSize(horizontal: false, vertical: true)
+            field(T("mw.detail.own.maker"), text: $piece.ownMaker)
+            field(T("mw.detail.own.era"), text: $piece.ownEra)
+            field(T("mw.detail.own.note"), text: $piece.ownNote)
+            HStack {
+                Text(T("mw.detail.own.condition")).font(InvFont.text(17)).foregroundStyle(Inv.ink)
+                Spacer(minLength: 8)
                 Picker(T("mw.detail.own.condition"), selection: $piece.ownCondition) {
                     Text(T("mw.detail.own.condition.ai", piece.analysis?.condition.title ?? "")).tag("")
                     ForEach(ConditionAdjust.grades, id: \.self) { grade in
                         Text(T("mw.condition.\(grade)")).tag(grade)
                     }
                 }
+                .labelsHidden()
                 .onChange(of: piece.ownCondition) { _, _ in persist() }
-                HStack {
-                    Text(T("mw.detail.own.paid"))
-                    Spacer()
-                    TextField("0", value: $piece.purchasePrice, format: .number.precision(.fractionLength(0)))
-                        .keyboardType(.numberPad).multilineTextAlignment(.trailing).frame(width: 90)
-                        .textFieldStyle(.roundedBorder)
-                }
-                DatePicker(T("mw.detail.own.paidOn"), selection: Binding(
-                    get: { piece.purchaseDate ?? piece.createdAt },
-                    set: { piece.purchaseDate = $0 }
-                ), displayedComponents: .date)
-                TextField(T("mw.detail.own.note"), text: $piece.ownNote, axis: .vertical)
-                    .lineLimit(2...4).textFieldStyle(.roundedBorder)
-                if !piece.ownMaker.isEmpty || !piece.ownCondition.isEmpty {
-                    Label(T("mw.detail.own.marked"), systemImage: "person.fill.checkmark")
-                        .font(theme.font(.caption)).foregroundStyle(theme.accent)
-                }
             }
+            amount(T("mw.detail.own.paid"), text: $paidInput) { piece.purchasePrice = SoldItems.parse($0) }
+            amount(T("mw.detail.ownCost"), text: $costInput) { piece.ownCost = SoldItems.parse($0) }
+            DatePicker(T("mw.detail.own.paidOn"), selection: Binding(
+                get: { piece.purchaseDate ?? piece.createdAt },
+                set: { piece.purchaseDate = $0 }
+            ), displayedComponents: .date)
+            .font(InvFont.text(17))
         }
     }
 
-    private var measurementsCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Label(T("mw.detail.measure"), systemImage: "ruler").font(theme.font(.headline, weight: .bold))
-                HStack(spacing: 10) {
-                    measureField(T("mw.measure.w"), value: $piece.width)
-                    measureField(T("mw.measure.h"), value: $piece.height)
-                    measureField(T("mw.measure.d"), value: $piece.depth)
-                }
-                Text(T("mw.detail.measure.d")).font(theme.font(.caption)).foregroundStyle(.secondary)
+    private func field(_ label: String, text: Binding<String>) -> some View {
+        TextField(label, text: text, axis: .vertical)
+            .font(InvFont.text(17))
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .background(Inv.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private func amount(_ label: String, text: Binding<String>, set: @escaping (String) -> Void) -> some View {
+        HStack {
+            Text(label).font(InvFont.text(17)).foregroundStyle(Inv.ink).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            TextField("0", text: text)
+                .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                .font(InvFont.text(17)).monospacedDigit()
+                .padding(.horizontal, 14).frame(width: 110).frame(minHeight: 44)
+                .background(Inv.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .accessibilityLabel(label)
+                .onChange(of: text.wrappedValue) { _, new in set(new) }
+        }
+    }
+
+    private var measurements: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                measureField(T("mw.measure.w"), value: $piece.width)
+                measureField(T("mw.measure.h"), value: $piece.height)
+                measureField(T("mw.measure.d"), value: $piece.depth)
             }
+            Text(T("mw.detail.measure.d")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private func measureField(_ label: String, value: Binding<Double>) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+            Text(label).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
             TextField("0", value: value, format: .number.precision(.fractionLength(0)))
                 .keyboardType(.numberPad)
-                .textFieldStyle(.roundedBorder)
+                .font(InvFont.text(17)).monospacedDigit()
+                .padding(.horizontal, 14).frame(minHeight: 44)
+                .background(Inv.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .accessibilityLabel(label)
         }
     }
@@ -262,55 +270,59 @@ struct PieceDetailView: View {
         piece.listingEdited.isEmpty ? generatedListing(analysis) : piece.listingEdited
     }
 
-    private func listingCard(_ analysis: FurnitureAppraisal) -> some View {
+    /// Anzeigentext als eigenes Blatt: lesen, ändern, kopieren oder teilen.
+    private func listingSheet(_ analysis: FurnitureAppraisal) -> some View {
         let text = finalListing(analysis)
-        return VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("mw.detail.listing"))
-            Card {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(analysis.listing.title).font(theme.font(.headline, weight: .bold))
+        return NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(analysis.listing.title).font(InvFont.head(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                     if editingListing {
                         TextEditor(text: $piece.listingEdited)
-                            .font(theme.font(.subheadline))
-                            .frame(minHeight: 200)
+                            .font(InvFont.text(17))
+                            .frame(minHeight: 260)
                             .scrollContentBackground(.hidden)
-                            .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+                            .padding(10)
+                            .background(Inv.card, in: RoundedRectangle.invCard)
                             .accessibilityLabel(T("mw.detail.listing"))
                     } else {
-                        Text(text).font(theme.font(.subheadline)).textSelection(.enabled)
+                        Text(text).font(InvFont.text(17)).foregroundStyle(Inv.ink).textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    HStack(spacing: 16) {
-                        Button(editingListing ? T("mw.detail.listing.done") : T("mw.detail.listing.edit")) {
+                    if !piece.hasMeasurements { StatusPunkt(text: T("mw.detail.listing.measure"), color: Inv.warn) }
+                    HStack(spacing: 24) {
+                        InvLink(title: editingListing ? T("mw.detail.listing.done") : T("mw.detail.listing.edit")) {
                             if !editingListing && piece.listingEdited.isEmpty { piece.listingEdited = generatedListing(analysis) }
                             if editingListing { persist() }
                             editingListing.toggle()
                         }
                         if !piece.listingEdited.isEmpty {
-                            Button(T("mw.detail.listing.reset"), role: .destructive) {
+                            InvLink(title: T("mw.detail.listing.reset")) {
                                 piece.listingEdited = ""
                                 editingListing = false
                                 persist()
                             }
                         }
                     }
-                    .font(theme.font(.footnote, weight: .semibold))
-                    if !piece.hasMeasurements {
-                        Label(T("mw.detail.listing.measure"), systemImage: "ruler").font(theme.font(.caption)).foregroundStyle(.orange)
+                }
+                .padding(Inv.edge)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .background(Inv.paper.ignoresSafeArea())
+            .navigationTitle(T("mw.detail.listing"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { showListing = false } }
+            }
+            .safeAreaInset(edge: .bottom) {
+                KnopfLeiste {
+                    ShareLink(item: analysis.listing.title + "\n\n" + text) { Text(T("mw.detail.share")) }.buttonStyle(.primary)
+                    Button(copied ? T("mw.detail.copied") : T("mw.detail.copy")) {
+                        UIPasteboard.general.string = analysis.listing.title + "\n\n" + text
+                        copied = true
                     }
-                    HStack {
-                        Button {
-                            UIPasteboard.general.string = analysis.listing.title + "\n\n" + text
-                            copied = true
-                        } label: {
-                            Label(copied ? T("mw.detail.copied") : T("mw.detail.copy"), systemImage: copied ? "checkmark" : "doc.on.doc")
-                        }
-                        .buttonStyle(.secondary)
-                        ShareLink(item: analysis.listing.title + "\n\n" + text) {
-                            Label(T("mw.detail.share"), systemImage: "square.and.arrow.up")
-                        }
-                        .buttonStyle(.secondary)
-                    }
+                    .buttonStyle(.secondary)
                 }
             }
         }

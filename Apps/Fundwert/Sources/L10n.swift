@@ -48,6 +48,18 @@ enum FundLanguage {
     }
 }
 
+/// Texte der gemeinsamen Seiten (Bezahlseite, Kamera, Profil, Zustimmung) in einer bestimmten Sprache, gelesen aus dem Paket des Kerns.
+/// So folgen auch sie der Wahl in der App sofort. Leer, wenn die Datei fehlt; dann nimmt der Kern die Sprache des iPhones.
+enum CoreTexts {
+    static func table(_ code: String) -> [String: String] {
+        guard let url = Bundle.main.url(forResource: "PhotoCore_PhotoCore", withExtension: "bundle"),
+              let bundle = Bundle(url: url),
+              let file = bundle.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: code),
+              let table = NSDictionary(contentsOf: file) as? [String: String] else { return [:] }
+        return table
+    }
+}
+
 /// Merkt sich die geladenen Sprach-Bundles (T() wird sehr oft aufgerufen).
 final class BundleCache: @unchecked Sendable {
     static let shared = BundleCache()

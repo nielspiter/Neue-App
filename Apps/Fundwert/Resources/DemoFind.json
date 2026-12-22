@@ -113,5 +113,13 @@
       "title": "Moderne Dekorvase in altem Stil",
       "why": "Solche Formen werden bis heute nachgemacht; scharfe Goldkanten sprächen dafür."
     }
+  ],
+  "rarity": "uncommon",
+  "damage_spots": [
+    {
+      "label": "Leichter Abrieb der Vergoldung am Fuß",
+      "x": 0.42,
+      "y": 0.9
+    }
   ]
 }

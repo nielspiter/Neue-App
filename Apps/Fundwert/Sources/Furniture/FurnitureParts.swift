@@ -1,62 +1,22 @@
 import SwiftUI
 import PhotoCore
 
-/// Herkunfts-Stempel wie auf einem Gutachten: Original, Nachbau, im Stil von, unklar.
-struct AttributionStamp: View {
-    @Environment(\.theme) private var theme
+/// Herkunft in Worten mit Statuspunkt: Original, Nachbau, im Stil von, unklar.
+struct AttributionLine: View {
     let attribution: String
 
-    private var tint: Color {
-        switch attribution {
-        case "original": return theme.accentSecondary
-        case "licensed_reissue": return theme.accent
-        case "later_copy", "in_the_style_of": return .orange
-        default: return .secondary
-        }
+    private var known: String {
+        ["original", "licensed_reissue", "later_copy", "in_the_style_of"].contains(attribution) ? attribution : "unknown"
     }
 
     var body: some View {
-        Text(T("mw.attribution.\(["original", "licensed_reissue", "later_copy", "in_the_style_of"].contains(attribution) ? attribution : "unknown")").uppercased())
-            .font(.system(.caption, design: .serif, weight: .heavy))
-            .tracking(1.5)
-            .foregroundStyle(tint)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .overlay {
-                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .strokeBorder(tint, style: StrokeStyle(lineWidth: 2, dash: [5, 2]))
-            }
-            .background(.background.opacity(0.9), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .rotationEffect(.degrees(-4))
-            .accessibilityLabel(T("mw.result.stamp.a11y", T("mw.attribution.\(attribution)")))
-    }
-}
-
-/// "sicher / wahrscheinlich / unklar" als kleines Schild.
-struct CertaintyPill: View {
-    @Environment(\.theme) private var theme
-    let confidence: String
-    let photoCount: Int
-
-    var body: some View {
-        let level = FurnitureCertainty.level(confidence, photoCount: photoCount)
-        let filled = level == "high" ? 3 : level == "medium" ? 2 : 1
-        HStack(spacing: 4) {
-            ForEach(0..<3, id: \.self) { i in
-                Circle().fill(i < filled ? theme.accent : Color.secondary.opacity(0.25)).frame(width: 6, height: 6)
-            }
-            Text(FurnitureCertainty.title(confidence, photoCount: photoCount))
-                .font(theme.font(.caption2, weight: .semibold))
-                .foregroundStyle(.secondary)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(FurnitureCertainty.title(confidence, photoCount: photoCount))
+        StatusPunkt(text: T("mw.attribution.\(known)"), color: known == "original" || known == "licensed_reissue" ? Inv.good : Inv.warn)
+            .accessibilityLabel(T("mw.result.stamp.a11y", T("mw.attribution.\(known)")))
     }
 }
 
 /// Eine bestimmte Angabe (Hersteller, Epoche ...) mit Sicherheit und Grund.
 struct FactRow: View {
-    @Environment(\.theme) private var theme
     let label: String
     let value: String
     let confidence: String?
@@ -65,296 +25,195 @@ struct FactRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                Spacer()
-                if let confidence { CertaintyPill(confidence: confidence, photoCount: photoCount) }
-            }
-            Text(value).font(theme.font(.headline, weight: .bold)).fixedSize(horizontal: false, vertical: true)
+            Text(label).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+            Text(value).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).fixedSize(horizontal: false, vertical: true)
             if !reason.isEmpty {
-                Text(T("mw.result.because", reason))
-                    .font(theme.font(.footnote))
-                    .foregroundStyle(.secondary)
+                Text(T("mw.result.because", reason)).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                     .fixedSize(horizontal: false, vertical: true)
             }
-        }
-        .padding(.vertical, 4)
-    }
-}
-
-/// Foto eines Stücks oder Platzhalter.
-struct PieceThumb: View {
-    @Environment(\.theme) private var theme
-    let data: Data?
-    var size: CGFloat = 60
-
-    var body: some View {
-        Group {
-            if let data, let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                ZStack {
-                    theme.accent.opacity(0.12)
-                    Image(systemName: "chair.lounge.fill").font(.system(size: size * 0.4)).foregroundStyle(theme.accent)
-                }
+            if let confidence {
+                let level = FurnitureCertainty.level(confidence, photoCount: photoCount)
+                StatusPunkt(text: FurnitureCertainty.title(confidence, photoCount: photoCount),
+                            color: level == "high" ? Inv.good : level == "medium" ? Inv.stamp : Inv.warn)
             }
         }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-        .accessibilityHidden(true)
-    }
-}
-
-/// Zeile in Listen: Foto, Name, Epoche, Wert und Entscheidung.
-struct PieceRow: View {
-    @Environment(\.theme) private var theme
-    let piece: Piece
-
-    var body: some View {
-        HStack(spacing: 14) {
-            PieceThumb(data: piece.photo, size: 62)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(piece.title).font(theme.font(.headline, weight: .semibold)).lineLimit(2)
-                if let analysis = piece.effectiveAnalysis {
-                    Text(piece.ownEra.isEmpty ? analysis.piece.era : piece.ownEra)
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary).lineLimit(1)
-                }
-                Label(piece.decision.title, systemImage: piece.decision.symbol)
-                    .font(theme.font(.caption, weight: .semibold))
-                    .foregroundStyle(piece.decision == .open ? Color.secondary : theme.accent)
-            }
-            Spacer(minLength: 4)
-            if let v = piece.effectiveAnalysis?.value.asIs.normalized {
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(piece.decision == .sold ? Money.format(piece.soldPrice, currency: v.currency) : Money.range(v))
-                        .font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
-                    if piece.decision == .sold {
-                        Text(T("mw.pieces.sold.for")).font(theme.font(.caption2)).foregroundStyle(.secondary)
-                    } else if FurnitureCertainty.level(piece.effectiveAnalysis?.valueConfidence ?? "low", photoCount: piece.photoCount) == "low" {
-                        // Messlatte Nr. 37: unklarer Wert sieht auch in der Liste nicht sicher aus.
-                        Text(T("row.unclear")).font(theme.font(.caption2, weight: .semibold)).foregroundStyle(.orange)
-                    } else {
-                        Text(T("mw.pieces.worth")).font(theme.font(.caption2)).foregroundStyle(.secondary)
-                    }
-                }
-            }
-        }
-        .padding(12)
-        .cardSurface()
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Merkmal mit Ort und Stärke (Spurensuche).
-struct ClueRow: View {
-    @Environment(\.theme) private var theme
-    let clue: Clue
+/// Zeile in Listen: Foto, Name, Epoche, rechts Wert und Entscheidung.
+struct PieceRow: View {
+    let piece: Piece
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: clue.symbol)
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(theme.accent)
-                .frame(width: 32, height: 32)
-                .background(theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        HStack(spacing: 14) {
+            FindThumb(data: piece.photo, symbol: "chair.lounge", size: 64)
             VStack(alignment: .leading, spacing: 3) {
-                Text(clue.clue).font(theme.font(.subheadline, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
-                Text(T("mw.clue.points", clue.pointsTo)).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-            HStack(spacing: 2) {
-                ForEach(0..<3, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: 1).fill(i < clue.dots ? theme.accentSecondary : Color.secondary.opacity(0.2))
-                        .frame(width: 4, height: 12)
+                Text(piece.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
+                    .lineLimit(2).multilineTextAlignment(.leading)
+                if let analysis = piece.effectiveAnalysis {
+                    Text(piece.ownEra.isEmpty ? analysis.piece.era : piece.ownEra)
+                        .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).lineLimit(1)
                 }
             }
-            .accessibilityLabel(T("mw.clue.strength.\(clue.dots)"))
+            Spacer(minLength: 8)
+            if let v = piece.effectiveAnalysis?.value.asIs.normalized {
+                VStack(alignment: .trailing, spacing: 3) {
+                    Text(piece.decision == .sold ? Money.format(piece.soldPrice, currency: v.currency) : Money.range(v))
+                        .font(InvFont.text(17)).foregroundStyle(isUnclear ? Inv.blue : Inv.ink).monospacedDigit().lineLimit(1)
+                    Text(note).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                }
+                .layoutPriority(1)
+            }
         }
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
+        .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var isUnclear: Bool {
+        piece.decision != .sold
+            && FurnitureCertainty.level(piece.effectiveAnalysis?.valueConfidence ?? "low", photoCount: piece.photoCount) == "low"
+    }
+
+    /// Unklarer Wert sieht auch in der Liste nicht sicher aus (Messlatte Nr. 37).
+    private var note: String {
+        if piece.decision == .sold { return T("mw.pieces.sold.for") }
+        if isUnclear { return T("row.unclear") }
+        return piece.decision == .open ? T("row.estimate") : piece.decision.title
     }
 }
 
-/// Die Entscheidung mit Rechnung: Wert jetzt, Kosten, Wert danach, Empfehlung. Rechnet auf dem Gerät.
+/// Merkmal mit dem, was dafür spricht (Spurensuche).
+struct ClueRow: View {
+    let clue: Clue
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(clue.clue).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("mw.clue.points", clue.pointsTo)).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(T("mw.clue.strength.\(clue.dots)"))
+    }
+}
+
+/// Die Entscheidung für Möbel mit demselben Markenzeichen: Der Regler steht auf „so lassen“, „auffrischen“ oder „restaurieren“;
+/// Band und Preis gleiten mit, darunter Kosten und was übrig bleibt. Rechnet auf dem Gerät.
 struct DecisionCard: View {
-    @Environment(\.theme) private var theme
     let analysis: FurnitureAppraisal
     let skill: Skill
     let goal: Goal
     @Binding var diy: Bool
     var ownCost: Double = 0
+    /// Gewählter Weg; leer = empfohlener Weg.
+    @State private var planID = ""
+
+    private static let plans: [WorkPlan] = [.asIs, .refresh, .restore]
 
     private var outcomes: [RestoreMath.Outcome] { RestoreMath.outcomes(analysis, diy: diy, skill: skill, ownCost: ownCost) }
     private var recommended: WorkPlan { RestoreMath.recommendation(analysis, diy: diy, skill: skill, ownCost: ownCost) }
+    private var plan: WorkPlan { Self.plans.first { $0.rawValue == planID } ?? (goal == .buy ? .asIs : recommended) }
     private var currency: String { analysis.currency }
+    private var maxValue: Double {
+        Valuation.niceMax((Self.plans.map { analysis.value.estimate(for: $0).normalized.high }.max() ?? 0) * 1.2)
+    }
 
     var body: some View {
-        Card(padding: 18) {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(T("mw.decision.kicker")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                if analysis.keepOriginalFinish {
-                    Label(analysis.workWarning.isEmpty ? T("mw.decision.finish.warning") : analysis.workWarning,
-                          systemImage: "exclamationmark.triangle.fill")
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Text(headline).font(theme.heading(.title2)).fixedSize(horizontal: false, vertical: true)
-                Text(reason).font(theme.font(.subheadline)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 14) {
+            Vitrine(
+                value: analysis.value.estimate(for: plan).normalized, maxValue: maxValue, note: T("inv.stamp.estimated"),
+                stages: Self.plans.map { ($0.rawValue, $0.title) },
+                label: T("mw.plan.label"),
+                hint: goal == .buy ? "" : T("mw.plan.hint", recommended.title),
+                selection: Binding(get: { plan.rawValue }, set: { planID = $0 })
+            )
+            if let outcome = outcomes.first(where: { $0.plan == plan }) { result(outcome) }
+            if analysis.keepOriginalFinish {
+                StatusPunkt(text: analysis.workWarning.isEmpty ? T("mw.decision.finish.warning") : analysis.workWarning, color: Inv.warn)
+            }
+            if !analysis.work.isEmpty {
+                Toggle(isOn: $diy) { Text(T("mw.decision.diy")).font(InvFont.text(17)).foregroundStyle(Inv.ink) }
+                    .tint(Inv.stamp)
+                    .frame(minHeight: 44)
+            }
+        }
+    }
 
-                VStack(spacing: 0) {
-                    ForEach(outcomes, id: \.plan) { outcome in
-                        ladderRow(outcome)
-                        if outcome.plan != .restore { Divider() }
-                    }
-                }
-                .padding(.vertical, 2)
-
-                if !analysis.work.isEmpty {
-                    Toggle(isOn: $diy) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("mw.decision.diy")).font(theme.font(.subheadline, weight: .semibold))
-                            Text(T("mw.decision.diy.d")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                        }
-                    }
-                    .tint(theme.accent)
-                }
-                Text(T("mw.decision.footnote")).font(theme.font(.caption)).foregroundStyle(.secondary)
+    private func result(_ outcome: RestoreMath.Outcome) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(headline(outcome)).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if outcome.plan != .asIs {
+                Text(T("mw.decision.row.cost", Money.format(outcome.costLow, currency: currency), Money.format(outcome.costHigh, currency: currency))
+                    + (outcome.hours > 0 ? " · " + T("mw.decision.row.hours", outcome.hours.whole) : ""))
+                    .font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-    }
-
-    private var headline: String {
-        if goal == .buy { return T("mw.decision.buy.title", Money.format(analysis.value.asIs.normalized.typical, currency: currency)) }
-        switch recommended {
-        case .asIs: return goal == .restore ? T("mw.decision.rec.asIs.restore") : T("mw.decision.rec.asIs")
-        case .refresh: return T("mw.decision.rec.refresh")
-        case .restore: return T("mw.decision.rec.restore")
-        }
-    }
-
-    private var reason: String {
-        if goal == .buy { return T("mw.decision.buy.reason", Money.range(analysis.value.asIs.normalized)) }
-        let best = outcomes.first { $0.plan == recommended }
-        let other = outcomes.filter { $0.plan != .asIs }.max { $0.gain < $1.gain }
-        if recommended == .asIs, let other {
-            return other.gain <= 0
-                ? T("mw.decision.why.loss", Money.format(-other.gain, currency: currency))
-                : T("mw.decision.why.small", Money.format(other.gain, currency: currency))
-        }
-        return T("mw.decision.why.gain", Money.format(best?.gain ?? 0, currency: currency))
-    }
-
-    private func ladderRow(_ outcome: RestoreMath.Outcome) -> some View {
-        let estimate = analysis.value.estimate(for: outcome.plan)
-        let isRecommended = outcome.plan == recommended && goal != .buy
-        return HStack(alignment: .top, spacing: 12) {
-            Image(systemName: outcome.plan.symbol)
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(isRecommended ? theme.onAccent : theme.accent)
-                .frame(width: 30, height: 30)
-                .background(isRecommended ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.12)), in: Circle())
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(outcome.plan.title).font(theme.font(.subheadline, weight: .bold))
-                    if isRecommended {
-                        Text(T("mw.decision.recommended")).font(.caption2.weight(.bold)).foregroundStyle(theme.accent)
-                    }
-                }
-                Text(outcome.plan == .asIs
-                     ? T("mw.decision.row.asIs")
-                     : T("mw.decision.row.cost", Money.format(outcome.costLow, currency: currency), Money.format(outcome.costHigh, currency: currency))
-                        + (outcome.hours > 0 ? " · " + T("mw.decision.row.hours", outcome.hours.whole) : ""))
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 4)
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(Money.range(estimate)).font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
-                if outcome.plan != .asIs {
-                    Text(T("mw.decision.row.net", (outcome.gain >= 0 ? "+" : "−") + Money.format(abs(outcome.gain), currency: currency)))
-                        .font(theme.font(.caption, weight: .semibold))
-                        .foregroundStyle(outcome.gain >= 0 ? theme.accentSecondary : .orange)
-                        .monospacedDigit()
-                }
-            }
-        }
-        .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Ein Satz zum gewählten Weg; für den empfohlenen steht die Empfehlung da.
+    private func headline(_ outcome: RestoreMath.Outcome) -> String {
+        if goal == .buy, outcome.plan == .asIs {
+            return T("mw.decision.buy.title", Money.format(analysis.value.asIs.normalized.typical, currency: currency))
+        }
+        if outcome.plan == .asIs { return outcome.plan == recommended ? T("mw.decision.rec.asIs") : T("mw.decision.row.asIs") }
+        return T("mw.decision.row.net", (outcome.gain >= 0 ? "+" : "−") + Money.format(abs(outcome.gain), currency: currency))
     }
 }
 
 /// Verkaufswege mit Auszahlung nach Gebühr und Link zu verkauften Vergleichsstücken.
 struct ChannelList: View {
-    @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
     let analysis: FurnitureAppraisal
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: 16) {
             ForEach(Selling.orderedChannels(analysis)) { quote in
                 let channel = SaleChannel.find(quote.channel)
                 let estimate = PriceEstimate(low: quote.low, typical: quote.typical, high: quote.high, currency: analysis.currency).normalized
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 12) {
-                        Image(systemName: channel?.symbol ?? "storefront.fill")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(theme.accent)
-                            .frame(width: 34, height: 34)
-                            .overlay { RoundedRectangle(cornerRadius: 9).strokeBorder(theme.accent.opacity(0.5), lineWidth: 1.5) }
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack(spacing: 6) {
-                                Text(channel?.name ?? quote.channel.capitalized).font(theme.font(.headline, weight: .semibold))
-                                if quote.channel == analysis.bestChannel {
-                                    Text(T("mw.channel.best")).font(.caption2.weight(.bold)).foregroundStyle(theme.accentSecondary)
-                                }
-                            }
-                            Text(T("mw.channel.days", max(quote.sellDays, 1))).font(theme.font(.caption)).foregroundStyle(.secondary)
-                        }
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(channel?.name ?? quote.channel.capitalized).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
                         Spacer(minLength: 4)
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(Money.range(estimate)).font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
-                            if let channel, channel.fee > 0 {
-                                Text(T("mw.channel.payout", Money.format(channel.payout(estimate.typical), currency: analysis.currency)))
-                                    .font(theme.font(.caption2)).foregroundStyle(.secondary)
-                            }
-                        }
+                        Text(Money.range(estimate)).font(InvFont.text(17)).foregroundStyle(Inv.ink).monospacedDigit()
                     }
-                    if !quote.note.isEmpty {
-                        Text(quote.note).font(theme.font(.footnote)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                    }
+                    Text(line(quote, channel, estimate)).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                        .fixedSize(horizontal: false, vertical: true)
                     if let url = channel?.searchURL(for: analysis.searchQuery.isEmpty ? analysis.piece.title : analysis.searchQuery) {
-                        Button { openURL(url) } label: {
-                            Label(T("mw.channel.compare"), systemImage: "arrow.up.right.square").font(theme.font(.caption, weight: .semibold))
-                        }
-                        .tint(theme.accent)
+                        InvLink(title: T("mw.channel.compare")) { openURL(url) }
                     }
                 }
-                .padding(14)
-                .cardSurface()
             }
-            Text(T("mw.channel.feesNote", SaleChannel.feesAsOf))
-                .font(theme.font(.caption)).foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(T("mw.channel.feesNote", SaleChannel.feesAsOf)).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private func line(_ quote: ChannelQuote, _ channel: SaleChannel?, _ estimate: PriceEstimate) -> String {
+        var parts = [T("mw.channel.days", max(quote.sellDays, 1))]
+        if quote.channel == analysis.bestChannel { parts.insert(T("mw.channel.best"), at: 0) }
+        if let channel, channel.fee > 0 {
+            parts.append(T("mw.channel.payout", Money.format(channel.payout(estimate.typical), currency: analysis.currency)))
+        }
+        return parts.joined(separator: " · ")
     }
 }
 
 /// Hinweis auf Gutachter oder Auktionshaus bei möglicherweise hohem Wert.
 struct AppraiserNote: View {
-    @Environment(\.theme) private var theme
-
     var body: some View {
-        Label {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("mw.appraiser.title")).font(theme.font(.subheadline, weight: .bold))
-                Text(T("mw.appraiser.body")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        } icon: {
-            Image(systemName: "person.badge.shield.checkmark.fill").foregroundStyle(theme.accentSecondary)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("mw.appraiser.title")).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("mw.appraiser.body")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
     }
 }

@@ -2,15 +2,15 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Reiter „Fragen“ (Leitbild: eigener Helfer-Reiter). Alle Fragen zu eigenen Stücken an einem Ort; jede Frage gehört zu einem
-/// gespeicherten Stück, damit die Antwort sich auf dessen Fotos bezieht (Datenblatt APP.md, „Frage zum Stück“).
+/// Reiter „Fragen“ (Leitbild: eigener Helfer-Reiter). Jede Frage gehört zu einem gespeicherten Stück, damit die Antwort sich auf
+/// dessen Fotos bezieht (Datenblatt APP.md, „Frage zum Stück“). Darunter die Leitfäden zum Nachlesen, ohne KI und ohne Internet.
 struct QuestionsView: View {
-    @Environment(\.theme) private var theme
     @Query(sort: \Find.createdAt, order: .reverse) private var finds: [Find]
     let onScan: () -> Void
 
     @State private var asking: Find?
     @State private var choosing = false
+    @State private var showGuides = false
 
     /// Stücke mit Fragen, das mit der jüngsten Frage zuerst.
     private var withQuestions: [Find] {
@@ -23,130 +23,104 @@ struct QuestionsView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(T("questions.lead"))
-                        .font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if collection.isEmpty {
-                        empty
-                    } else {
-                        // Platz 1 nach Abstimmung mit Astra: Anfragezettel je Stück, freie Eingabe sofort erreichbar.
-                        if let current = withQuestions.first ?? collection.first {
-                            zettel(current)
-                        }
-                        if withQuestions.isEmpty {
-                            CatalogHeading(T("questions.suggestions"))
-                            FlowChips(keys: AskSheet.suggestions) { _ in choosing = true }
-                        } else {
-                            CatalogHeading(T("questions.recent"))
-                            ForEach(withQuestions) { find in
-                                Button { asking = find } label: { row(find) }
-                                    .buttonStyle(.plain)
+                VStack(alignment: .leading, spacing: 20) {
+                    if let current = withQuestions.first ?? collection.first {
+                        composer(current)
+                        if !withQuestions.isEmpty {
+                            VStack(alignment: .leading, spacing: 0) {
+                                CatalogHeading(T("questions.recent"))
+                                ForEach(withQuestions) { find in
+                                    Button { asking = find } label: { row(find) }.buttonStyle(.plain)
+                                }
                             }
                         }
+                    } else {
+                        Text(T("questions.empty")).font(InvFont.text(17)).foregroundStyle(Inv.blue)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(T("inv.start.capture"), action: onScan).buttonStyle(.primary)
+                    }
+                    VStack(spacing: 0) {
+                        Rectangle().fill(Inv.line).frame(height: 1)
+                        Button { showGuides = true } label: { InvZeile(title: T("guide.list.title")) }.buttonStyle(.plain)
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, Inv.edge)
+                .padding(.top, 4)
+                .padding(.bottom, 24)
             }
             .background(Inv.paper.ignoresSafeArea())
             .navigationTitle(T("tab.questions"))
             .solidHeader()
+            .navigationDestination(isPresented: $showGuides) { AntiqueGuidesView() }
             .sheet(item: $asking) { AskSheet(find: $0) }
             .sheet(isPresented: $choosing) { chooser }
+            .onAppear {
+                // Nur für automatische Bildschirmfotos: `-shotGuides YES` öffnet die Leitfäden.
+                if UserDefaults.standard.bool(forKey: "shotGuides") { showGuides = true }
+            }
         }
     }
 
-    /// Anfragezettel: Foto und Name des Stücks, darunter das Eingabefeld (öffnet das Gespräch mit Tastatur).
-    private func zettel(_ find: Find) -> some View {
+    /// Foto und Name des Stücks, darunter das Eingabefeld (öffnet das Gespräch mit Tastatur).
+    private func composer(_ find: Find) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox.fill", size: 64)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(find.title).font(InvFont.head(19, relativeTo: .title3)).foregroundStyle(Inv.ink).lineLimit(2)
-                    if let period = find.analysis?.period.label, !period.isEmpty { Text(period).font(InvFont.text(14, relativeTo: .footnote)).foregroundStyle(.secondary).lineLimit(1) }
+            HStack(spacing: 14) {
+                FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox", size: 64)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(find.title).font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink).lineLimit(2)
+                    if collection.count > 1 {
+                        InvLink(title: T("inv.ask.other")) { choosing = true }
+                    }
                 }
                 Spacer(minLength: 4)
             }
             Button { asking = find } label: {
-                HStack {
-                    Text(T("inv.ask.field")).font(InvFont.text(16)).foregroundStyle(.secondary)
-                        .multilineTextAlignment(.leading)
-                    Spacer(minLength: 8)
-                    Image(systemName: "square.and.pencil").foregroundStyle(Inv.ink)
-                }
-                .padding(12)
-                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                .background(Inv.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(RoundedRectangle.invCard.strokeBorder(Inv.line, lineWidth: 1))
-                .contentShape(Rectangle())
+                Text(T("inv.ask.field")).font(InvFont.text(17)).foregroundStyle(Inv.blue)
+                    .multilineTextAlignment(.leading)
+                    .padding(.horizontal, 18)
+                    .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                    .background(Inv.card, in: Capsule())
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(T("inv.ask.field"))
             .accessibilityHint(find.title)
-            if collection.count > 1 {
-                Button { choosing = true } label: {
-                    Text(T("inv.ask.other")).font(InvFont.text(15, weight: .semibold)).foregroundStyle(Inv.ink)
-                        .frame(minHeight: 44)
-                }
-                .buttonStyle(.plain)
-            }
         }
-        .padding(14)
-        .background(Inv.card, in: RoundedRectangle.invCard)
-        .overlay(RoundedRectangle.invCard.strokeBorder(Inv.line, lineWidth: 1))
     }
 
-    private var empty: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(T("questions.empty")).font(theme.font(.body)).fixedSize(horizontal: false, vertical: true)
-            Button(action: onScan) { Label(T("scan.button"), systemImage: "camera.fill") }
-                .buttonStyle(.primary)
-        }
-        .padding(16)
-        .cardSurface()
-    }
-
-    /// Gespräch je Stück als Karteikarte: Inventarnummer und Zahl der Fragen in Mono, letzte Frage als Titel.
+    /// Letzte Frage groß, darunter das Stück.
     private func row(_ find: Find) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(find.title).lineLimit(1)
-                Spacer(minLength: 8)
-                Text(T("questions.count", find.questions.count))
-            }
-            .font(InvFont.text(13, relativeTo: .footnote, weight: .semibold))
-            .foregroundStyle(.secondary)
-            HStack(spacing: 12) {
-                FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox.fill", size: 52)
-                Text(find.questions.last?.question ?? "")
-                    .font(InvFont.text(16, weight: .semibold)).foregroundStyle(Inv.ink)
+        HStack(spacing: 14) {
+            FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox", size: 52)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(find.questions.last?.question ?? "").font(InvFont.text(17, weight: .semibold)).foregroundStyle(Inv.ink)
                     .lineLimit(2).multilineTextAlignment(.leading)
-                Spacer(minLength: 4)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                Text(find.title).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).lineLimit(1)
             }
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Inv.blue).accessibilityHidden(true)
         }
-        .padding(12)
-        .frame(minHeight: 44)
-        .background(Inv.card, in: RoundedRectangle.invCard)
-        .overlay(RoundedRectangle.invCard.strokeBorder(Inv.line, lineWidth: 1))
+        .padding(.vertical, 12)
+        .contentShape(Rectangle())
+        .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(T("questions.row.meta", find.title, find.questions.count) + ". " + (find.questions.last?.question ?? ""))
     }
 
     /// Stück wählen, zu dem die neue Frage gehört.
     private var chooser: some View {
         NavigationStack {
-            List(collection) { find in
-                Button {
-                    choosing = false
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { asking = find }
-                } label: {
-                    HStack(spacing: 12) {
-                        FindThumb(data: find.photo, size: 44)
-                        Text(find.title).foregroundStyle(.primary)
+            ScrollView {
+                VStack(spacing: 0) {
+                    ForEach(collection) { find in
+                        Button {
+                            choosing = false
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { asking = find }
+                        } label: { FindRow(find: find) }
+                        .buttonStyle(.plain)
                     }
                 }
+                .padding(.horizontal, Inv.edge)
             }
+            .background(Inv.paper.ignoresSafeArea())
             .navigationTitle(T("questions.choose"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

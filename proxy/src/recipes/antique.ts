@@ -30,6 +30,8 @@ export const recipe: AnalysisRecipe = {
     marks: arr(obj({ name: str, location: str, meaning: str })),
     checklist: arr(obj({ id: oneOf(...CHECKS), title: str, where: str, why: str, status: oneOf("found", "not_visible", "unclear") })),
     condition: obj({ grade: oneOf("excellent", "good", "fair", "poor"), damages: arr(str), summary: str }),
+    damage_spots: arr(obj({ label: str, x: num, y: num })),
+    rarity: oneOf("common", "uncommon", "rare", "unknown"),
     value: priceEstimateSchema,
     value_confidence: oneOf("low", "medium", "high"),
     value_basis: str,
@@ -69,6 +71,8 @@ What to return:
 - marks: every mark, signature, stamp, hallmark or label you can actually read in the photos, with where it is and what it usually means. Empty list if none is visible. Never invent marks.
 - checklist: 3 to 6 things the owner should check next for THIS object, most useful first, each with a different id. title: what to check; where: exactly where to look on the object; why: how the answer changes date or value. status: "found" if already visible in the photos, "not_visible" if not in the photos, "unclear" if partly visible.
 - condition: grade from what is visible; list every visible damage (chips, cracks, repairs, missing parts, retouching, worm holes). If you cannot judge, choose "good" and say so in summary.
+- damage_spots: for each damage you can actually see in the FIRST photo, one entry (at most 3): label as in condition.damages, x and y as the position of its centre in the first photo, from 0 (left, top) to 1 (right, bottom). Empty list if no damage is visible in the first photo or you cannot place it. Never invent a position.
+- rarity: how often this type of object turns up in the trade: "common", "uncommon", "rare". Use "unknown" whenever maker, type or age are unclear. Rare does not mean valuable; never use it to make the result exciting.
 - value: realistic price range a private owner can get today (auction hammer price or private sale), not the insurance or retail value.
 - value_confidence: how reliable the price range is. "high" only with a readable mark AND a common, well-traded type; "low" for unclear maker, age or originality, unique pieces or art by unknown artists.
 - value_basis: one sentence on what the range is based on (type, maker, condition, typical German auction and private-sale results). Do not add that it is no real sales data: the app says that once itself.

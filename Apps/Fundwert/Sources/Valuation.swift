@@ -156,6 +156,106 @@ enum Valuation {
         }
     }
 
+    // MARK: Wertspanne mit Zustands-Regler
+
+    /// Rasten des Reglers von links (beschädigt) nach rechts (sehr gut).
+    static let stages = ["damaged", "used", "very_good"]
+
+    /// Regler nur, wenn die Auswertung für alle drei Zustände eine Spanne nennt.
+    static func hasStages(_ analysis: AntiqueAnalysis) -> Bool {
+        guard let ladder = analysis.valueByCondition else { return false }
+        return ladder.veryGood.high > 0 && ladder.used.high > 0 && ladder.damaged.high > 0
+    }
+
+    /// Spanne für eine Raste. Für den Zustand des Stücks gilt immer die Hauptschätzung, damit dieselbe Zahl überall steht.
+    static func range(for analysis: AntiqueAnalysis, stage: String) -> PriceEstimate {
+        let value = analysis.value.normalized
+        guard stage != conditionStage(analysis.condition), hasStages(analysis), let ladder = analysis.valueByCondition else { return value }
+        let step: DealerPrice
+        switch stage {
+        case "very_good": step = ladder.veryGood
+        case "damaged": step = ladder.damaged
+        default: step = ladder.used
+        }
+        let low = min(step.low, step.high), high = max(step.low, step.high)
+        return PriceEstimate(low: low, typical: (low + high) / 2, high: high, currency: value.currency)
+    }
+
+    /// Ende der Skala: fest für alle Rasten, damit sich nur das Band bewegt.
+    static func scaleMax(for analysis: AntiqueAnalysis, asking: Double = 0) -> Double {
+        var top = max(analysis.value.normalized.high, asking)
+        if hasStages(analysis) { for stage in stages { top = max(top, range(for: analysis, stage: stage).high) } }
+        return niceMax(top * 1.2)
+    }
+
+    /// Nächste runde Zahl: 1, 2, 4, 5, 8 oder 10 mal Zehnerpotenz.
+    static func niceMax(_ value: Double) -> Double {
+        guard value.isFinite, value > 0 else { return 10 }
+        let magnitude = pow(10, floor(log10(value)))
+        for step in [1.0, 2, 4, 5, 8, 10] where step * magnitude >= value - 0.0001 { return step * magnitude }
+        return 10 * magnitude
+    }
+
+    // MARK: Flohmarkt in einer Zeile
+
+    /// Bis zu diesem Betrag lohnt sich der Kauf: der untere Wert; liegt der verlangte Preis schon darüber, der übliche Wert.
+    static func fleaLimit(_ value: PriceEstimate, asking: Double) -> Double {
+        let value = value.normalized
+        return asking <= value.low ? value.low : value.typical
+    }
+
+    /// Das Urteil in einer Zeile.
+    static func fleaHeadline(for analysis: AntiqueAnalysis, asking: Double, call: PriceCall, checkedValue: Double = 0) -> String {
+        let currency = analysis.value.normalized.currency
+        switch call {
+        case .unclear: return T("verdict.unclear")
+        case .worth, .worthIfGenuine:
+            return T("flea.limit", Money.format(checkedValue > 0 ? checkedValue : fleaLimit(analysis.value, asking: asking), currency: currency))
+        case .leave:
+            return T("flea.max", Money.format(checkedValue > 0 ? checkedValue : analysis.value.normalized.typical, currency: currency))
+        }
+    }
+
+    // MARK: Kurze Texte
+
+    /// Höchstens `count` Sätze, damit unter dem Preis nie ein Textblock steht. Der volle Text bleibt in der ganzen Einschätzung.
+    static func sentences(_ text: String, _ count: Int = 2) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        var result: [String] = []
+        trimmed.enumerateSubstrings(in: trimmed.startIndex..., options: .bySentences) { part, _, _, stop in
+            if let part { result.append(part.trimmingCharacters(in: .whitespacesAndNewlines)) }
+            if result.count >= count { stop = true }
+        }
+        return result.isEmpty ? trimmed : result.joined(separator: " ")
+    }
+
+    /// „Woran erkannt“: sichtbare Merkmale, dann die Datierung.
+    static func whyText(_ analysis: AntiqueAnalysis) -> String {
+        let parts = [analysis.identification?.reason ?? "", analysis.periodReason ?? ""].filter { !$0.isEmpty }
+        let text = parts.map { sentences($0, 1) }.joined(separator: " ")
+        return text.isEmpty ? T("short.why.none") : text
+    }
+
+    /// „Was fehlt zur Sicherheit“: die wichtigste offene Prüfung mit Grund.
+    static func missingText(_ analysis: AntiqueAnalysis) -> String {
+        guard let item = analysis.checklist.first(where: { $0.status != "found" }) else { return T("auth.disclaimer") }
+        return sentences(item.title, 1).trimmingCharacters(in: CharacterSet(charactersIn: ".")) + ". " + sentences(item.why, 1)
+    }
+
+    /// „So verkaufen“: ein klarer Weg, ein Satz dazu.
+    static func sellText(_ analysis: AntiqueAnalysis) -> String {
+        let first: String
+        if appraisalAdvised(analysis) {
+            let who = analysis.appraisal.expert == "none" ? T("expert.certified_appraiser") : analysis.appraisal.expertTitle
+            first = T("rec.expert", who)
+        } else if analysis.selling.bestChannel == "keep" {
+            first = T("rec.keep")
+        } else {
+            first = T("rec.sell", analysis.selling.channelTitle)
+        }
+        return first + ". " + sentences(analysis.selling.note, 1)
+    }
+
     // MARK: Verkaufstext
 
     /// Ehrlicher Verkaufstext zum Einfügen in eine Anzeige: was es ist, Zeit, Material, Zustand mit Mängeln.
@@ -226,7 +326,7 @@ enum Valuation {
 
     /// Bestimmung unsicher: keine Wertspanne zeigen, erst ein weiteres Foto („noch nicht bestimmt“).
     static func isUndetermined(_ analysis: AntiqueAnalysis) -> Bool {
-        analysis.identification?.confidence == Certainty.low.rawValue
+        analysis.identification?.confidence == Certainty.low.rawValue || analysis.value.isZero
     }
 
     /// Ein eigener Wert (Gutachten oder selbst nachgesehen) ersetzt die Schätzung.

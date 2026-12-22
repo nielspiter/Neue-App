@@ -145,8 +145,13 @@ struct SaleChannel: Identifiable {
 
     func payout(_ price: Double) -> Double { max(0, price * (1 - fee)) }
 
-    func searchURL(for query: String) -> URL? {
-        guard let template = searchTemplate, !query.isEmpty else { return nil }
+    /// Verkaufsseite; bei eBay die des Landes, in dem der Nutzer ist.
+    func sellLink(region: String = AppLanguage.region) -> URL? {
+        id == "ebay" ? URL(string: "https://\(SoldItems.host(region: region))/sl/sell") : sellURL
+    }
+
+    func searchURL(for query: String, region: String = AppLanguage.region) -> URL? {
+        guard let template = searchTemplate?.replacingOccurrences(of: "www.ebay.de", with: SoldItems.host(region: region)), !query.isEmpty else { return nil }
         let dashed = query.lowercased().split(whereSeparator: { !$0.isLetter && !$0.isNumber }).joined(separator: "-")
         let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
         return URL(string: template.replacingOccurrences(of: "{q-dashed}", with: dashed).replacingOccurrences(of: "{q}", with: encoded))

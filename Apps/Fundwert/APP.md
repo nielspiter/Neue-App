@@ -14,8 +14,9 @@ Merkmale man prüfen sollte und was es grob wert ist.
 | Proxy-ID | `antique` (`proxy/src/recipes/antique.ts`) |
 | Abos | `fundwert.premium.yearly` (34,99 €, 7 Tage gratis), `fundwert.premium.monthly` (7,99 €), entschieden am 4.12.2026 (umkehrbar, Einspruch im Durchlauf). Bewusst **kein Wochenabo**: in dieser Nische der häufigste Grund für Ärger (`docs/branche/05-besitz-zuhause.md`). Faire Grenze mit Abo: 10 Auswertungen am Tag, 100 im Monat, nur auf dem iPhone gezählt (`Sources/FairUse.swift`, entschieden am 4.12.2026, umkehrbar) |
 | Gratis | 3 Einschätzungen (unbrauchbare Fotos zählen nicht) |
-| Aufbau (Zeile „Welle 2“ in `docs/VARIANTEN.md`) | Menü klassisch, Fragebogen mit Balken und Kacheln, linksbündig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Scan-Strahl, Ecken-Rahmen, Fahrplan als Stufen, gefüllte Karten, abgerundete einfarbige Knöpfe, getönter Hintergrund, Serifenschrift sehr fett |
-| Farben | Ochsenblut `#7A2836`, Messing `#B8862E` |
+| Aufbau (22.12.2026) | ruhige Leiste mit flacher Kamera-Taste, Fragebogen mit Balken und Zeilen, direkt zur Kamera, Bezahlseite „ruhig“, ruhiger Analyse-Moment, Fahrplan als Stufen, weißer Grund, Pillen-Knöpfe, SF Pro |
+| Farben | Porzellanblau `#1466B8` (dunkel `#5AA2EC`), Schrift `#14181F`, Nebentext `#5B6673`, Karten `#F5F7FA`, Statuspunkt `#E0A100` |
+| Markenzeichen | Wertspanne als Vitrinenglas: feste Skala, blaues Band, Regler „Zustand“ mit drei Rasten, Schadstelle leuchtet am Foto (`WertVitrine`, `StueckFoto`) |
 | Symbol | Amphore mit Lupe |
 
 ## Eigener Nutzen (Pflicht laut Welle 2)
@@ -60,6 +61,10 @@ Merkmale man prüfen sollte und was es grob wert ist.
 - App-ID, App in App Store Connect und zwei Abos (Jahr, Monat) wie in `docs/EINRICHTUNG.md`.
 
 ## Wünsche an den Kern
+- Sprache der KI-Antwort je App setzen (heute `Locale.preferredLanguages`, nach einem Wechsel in der App evtl. erst nach Neustart).
+- Zustimmungs-Seite ohne Schild-Kachel, ruhige Fassung ohne getönte Symbolflächen.
+- Profil: Bildschirmfoto-Einstieg für das Seitenende (`-shotScrollTo legal`), Abzeichen-Raster ohne Kreise.
+- Kern-Texte öffentlich in einer gewünschten Sprache lesbar machen; Fundwert liest dafür die Textdatei des Kern-Pakets (`CoreTexts`).
 - `PriceHero` als Spanne („180–380 €“) statt Einzelpreis; Fundwert nutzt dafür eine eigene Ansicht (`ValueRange`).
 - Kamera-Zusatzfoto direkt aus einer Checklisten-Zeile starten (heute über die Fotomediathek gelöst).
 - Öffentliche Funktion, um eine Neu-Einschätzung als Scan zu zählen (heute zählt „Neu einschätzen“ nicht, ist aber nur
@@ -106,6 +111,9 @@ den KI-Dienst (derzeit OpenAI). Der Vermittler speichert nichts.
 | Bereich Möbel: `context.goal` | wenn im Fragebogen ein Ziel gewählt ist (derzeit fragt Fundwert es nicht, also nie) | behalten / verkaufen / herrichten als englischer Satz | nur für Rat und Arbeiten, nicht für Bestimmung und Wert |
 | Bereich Möbel: `context.preferred_channels` | wenn im Fragebogen Verkaufswege gewählt sind (derzeit nie) | z. B. „kleinanzeigen, ebay“ | nur für die Reihenfolge der Verkaufswege |
 | Bereich Möbel: `context.description` | nur wenn eingetippt oder bei „Ich weiß mehr“ | eigene Angaben (Stempel, Hersteller) | ja, gewollt; Rezept wertet sie als Hinweis, nicht als Beleg |
+
+Von der KI zurück (22.12.2026, freiwillig): `rarity` (Seltenheit) und `damage_spots` (Ort sichtbarer Schäden im ersten Foto). Beides wird
+nur gezeigt, wenn es geliefert wurde. Das Freistellen des Stücks macht das iPhone selbst, dafür wird nichts gesendet.
 
 Nie gesendet: selbst nachgesehener Wert, Maße, Kaufpreis der Möbel, Notizen, gespeicherte Fragen und Antworten, Kaufpreis, Gutachten-Werte, Entscheidung, Sammlung, Belegfotos außer bei „Neu einschätzen“.
 „Verkaufte Stücke ansehen“ öffnet eBay in der App (Safari-Ansicht) mit dem Suchbegriff der Einschätzung; eBay sieht

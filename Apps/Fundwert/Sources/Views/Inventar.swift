@@ -1,10 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// Grundstil „Estimaro Wertklammer“ (Orange; Abstimmung Claude + Astra Runde 2, vorher „Auktionslicht“) nach Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026 23:25;
-/// Entwürfe `entwuerfe/v3`, Platz 1 nach drei Blindtest-Runden): Weiß, feine Karten mit großem Radius, SF Pro,
-/// Orange nur für das Wichtigste (Aufnahme-Knopf, Wert-Band), Schrift und Auswahl in Schwarz.
-/// Alle Stil-Werte stehen hier zentral (Namen aus dem früheren Grundstil „Inventarkarte“ beibehalten, damit ein Wechsel nur diese Datei betrifft).
+/// Grundstil „Porzellanblau“ (22.12.2026, design/Fundwert.md D1 bis D6 und koordination/DESIGN_STANDARD.md):
+/// Weiß, SF Pro, große leichte Zahlen, ein Akzent #1466B8. Keine Verläufe, keine Serifen, kein Weinrot, kein Orange.
+/// Markenzeichen ist die „Wertspanne als Vitrinenglas“ (`WertVitrine`). Alle Stil-Werte stehen nur hier.
 enum Inv {
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -12,28 +11,33 @@ enum Inv {
         })
     }
 
-    /// Hintergrund der Bildschirme: fast Weiß, kühl.
-    static let paper = dynamic(0xFAFAFB, 0x0B0B0F)
-    /// Fläche einer Karte.
-    static let card = dynamic(0xFFFFFF, 0x16171C)
-    /// Schrift, Hauptknopf.
-    static let ink = dynamic(0x111114, 0xF4F4F6)
+    /// Hintergrund aller Bildschirme.
+    static let paper = dynamic(0xFFFFFF, 0x0B0B0F)
+    /// Karten, nur wo nötig.
+    static let card = dynamic(0xF5F7FA, 0x16171C)
+    /// Schrift.
+    static let ink = dynamic(0x14181F, 0xF4F4F6)
     /// Feine Linien.
     static let line = dynamic(0xECEDF0, 0x2A2B31)
-    /// Akzent (Aufnahme-Knopf, Wertklammer, Links): Orange #CC3F0B (Weiß darauf 4,9:1, auf Weiß als Text ebenso), dunkel heller.
-    static let stamp = dynamic(0xCC3F0B, 0xFF7A45)
-    /// Zweitfarbe: Nebentext und Hinweise (dunkler als früher, besser lesbar).
-    static let blue = dynamic(0x4B5058, 0xA1A6AE)
-    /// Helle Tönung für Pillen und Skala (neutral, kein Pfirsich-Ton).
-    static let tint = dynamic(0xF1F2F4, 0x232429)
-    /// Studio-Grau hinter Fotos der Stücke (Markenzeichen: wie im Auktionskatalog).
-    static let studio = dynamic(0xECEEF1, 0x1D1E23)
+    /// Akzent Porzellanblau (Weiß darauf 5,9:1), dunkel heller.
+    static let stamp = dynamic(0x1466B8, 0x5AA2EC)
+    /// Schrift auf dem Akzent: im Dunkeln dunkel, weil der Akzent dort hell ist.
+    static let onStamp = dynamic(0xFFFFFF, 0x0B0B0F)
+    /// Nebentext.
+    static let blue = dynamic(0x5B6673, 0xA1A6AE)
+    /// Neutrale Fläche für Skala und Pillen.
+    static let tint = dynamic(0xEAEEF3, 0x26272D)
+    /// Statuspunkte (nur als Punkt, nie als Fläche).
+    static let warn = dynamic(0xE0A100, 0xF0B93A)
+    static let good = dynamic(0x1E8E5A, 0x45C486)
+    static let bad = dynamic(0xC8372D, 0xFF6B5E)
     /// Eckenradius der Karten.
     static let radius: CGFloat = 20
+    /// Seitenrand aller Bildschirme.
+    static let edge: CGFloat = 20
 }
 
-/// Schriften: iOS-Systemschrift (SF Pro), Zahlen in SF Pro Rounded mit gleich breiten Ziffern.
-/// Größen wachsen mit der Textgröße des iPhones.
+/// Schriften: iOS-Systemschrift (SF Pro). Größen wachsen mit der Textgröße des iPhones.
 enum InvFont {
     private static func scaled(_ size: CGFloat, _ style: Font.TextStyle) -> CGFloat {
         let ui: UIFont.TextStyle
@@ -61,13 +65,9 @@ enum InvFont {
         .system(size: scaled(size, style), weight: weight)
     }
 
-    /// Wertzahlen: SF Pro Regular mit gleich breiten Ziffern (kräftiger als Light, für Leser 40–70; Prüfer Runde 4).
+    /// Große Zahlen: leicht, mit gleich breiten Ziffern.
     static func wert(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
-        .system(size: scaled(size, style), weight: .regular).monospacedDigit()
-    }
-
-    static func mono(_ size: CGFloat, relativeTo style: Font.TextStyle = .footnote, bold: Bool = false) -> Font {
-        .system(size: scaled(size, style), weight: bold ? .semibold : .regular, design: .rounded).monospacedDigit()
+        .system(size: scaled(size, style), weight: size >= 30 ? .light : .regular).monospacedDigit()
     }
 }
 
@@ -76,302 +76,352 @@ extension Shape where Self == RoundedRectangle {
     static var invCard: RoundedRectangle { RoundedRectangle(cornerRadius: Inv.radius, style: .continuous) }
 }
 
-/// Kennzeichnung „Schätzung“ als leichte Pille (früher schräger Stempel; Stempel sind im Projektstandard verboten).
-struct Stempel: View {
-    let text: String
-    var color: Color = Inv.ink
+/// Wertspanne als große Zahl. Der ganze Betrag bleibt immer lesbar: erst kleiner, dann zweizeilig, nie abgeschnitten.
+struct WertZahl: View {
+    let estimate: PriceEstimate
+    var size: CGFloat = 48
+    var style: Font.TextStyle = .largeTitle
+
+    private var value: PriceEstimate { estimate.normalized }
+    private var text: String { Money.span(value) }
 
     var body: some View {
-        Text(text)
-            .font(InvFont.text(12, relativeTo: .caption, weight: .semibold))
-            .foregroundStyle(color)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(Inv.tint, in: Capsule())
-            .accessibilityLabel(text)
+        ViewThatFits(in: .horizontal) {
+            zahl(size)
+            zahl(size * 0.84)
+            zahl(size * 0.7)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("inv.value.from", Money.format(value.low, currency: value.currency)))
+                Text(T("inv.value.to", Money.format(value.high, currency: value.currency)))
+            }
+            .font(InvFont.wert(size * 0.62, relativeTo: style))
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(Inv.ink)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(value.low == value.high ? text
+            : T("inv.value.a11y", Money.format(value.low, currency: value.currency), Money.format(value.high, currency: value.currency)))
+    }
+
+    private func zahl(_ points: CGFloat) -> some View {
+        Text(text).font(InvFont.wert(points, relativeTo: style)).lineLimit(1).fixedSize()
+            .contentTransition(.numericText())
     }
 }
 
-/// Markenzeichen 2: Wert-Lineal. Die Spanne liegt als Band auf einer Skala mit Teilstrichen,
-/// ein Standpreis (Flohmarkt) erscheint als Dreieck darüber.
-struct WertLineal: View {
-    let estimate: PriceEstimate
-    var asking: Double = 0
-
-    /// Skala: von 0 bis zu einem runden Wert über dem höchsten Punkt.
-    private var scaleMax: Double {
-        let top = max(estimate.normalized.high, asking, 1) * 1.25
-        let magnitude = pow(10, floor(log10(top)))
-        let step = magnitude / 2
-        return (top / step).rounded(.up) * step
+extension Money {
+    /// Wie `range`, aber ein einzelner Betrag, wenn unterer und oberer Wert gleich sind (z. B. Gutachten).
+    static func span(_ estimate: PriceEstimate) -> String {
+        let value = estimate.normalized
+        return value.low == value.high ? format(value.high, currency: value.currency) : range(value)
     }
+}
+
+/// Markenzeichen „Wertspanne als Vitrinenglas“ (D3): eine Skala von 0 bis zu einer runden Zahl, darauf ein durchgehendes blaues Band
+/// wie eine Glasscheibe, durch die man die Teilstriche sieht. Der Regler „Zustand“ hat drei Rasten; Band und Preis gleiten mit.
+/// Alle Zahlen stammen aus der Schätzung; die Skala selbst bleibt stehen.
+struct WertVitrine: View {
+    let analysis: AntiqueAnalysis
+    /// Gewählte Raste: `damaged`, `used` oder `very_good`.
+    @Binding var stage: String
+    /// Verlangter Preis am Stand als Strich auf der Skala (0 = keiner).
+    var asking: Double = 0
+    var showsPrice = true
+    var showsControl = true
 
     var body: some View {
-        let value = estimate.normalized
-        let maxValue = scaleMax
-        VStack(alignment: .leading, spacing: 2) {
-            Canvas { context, size in
-                let left: CGFloat = 4, right = size.width - 4
-                let x: (Double) -> CGFloat = { left + CGFloat($0 / maxValue) * (right - left) }
-                let base: CGFloat = 26
-                var axis = Path()
-                axis.move(to: CGPoint(x: left, y: base))
-                axis.addLine(to: CGPoint(x: right, y: base))
-                context.stroke(axis, with: .color(Inv.line), lineWidth: 2)
-                // Teilstriche: 10 kleine, die Mitte und die Enden lang (Astra: weniger Striche, ruhiger).
-                for i in 0...10 {
-                    let tx = left + CGFloat(i) / 10 * (right - left)
-                    var tick = Path()
-                    tick.move(to: CGPoint(x: tx, y: base))
-                    tick.addLine(to: CGPoint(x: tx, y: base + (i % 5 == 0 ? 8 : 4)))
-                    context.stroke(tick, with: .color(Inv.blue.opacity(0.5)), lineWidth: 1)
-                }
-                let band = CGRect(x: x(value.low), y: base - 12, width: max(x(value.high) - x(value.low), 3), height: 12)
-                context.fill(Path(roundedRect: band, cornerRadius: 6), with: .color(Inv.stamp))
-                if asking > 0 {
-                    let ax = x(asking)
-                    var tri = Path()
-                    tri.move(to: CGPoint(x: ax, y: base - 13))
-                    tri.addLine(to: CGPoint(x: ax - 6, y: base - 21))
-                    tri.addLine(to: CGPoint(x: ax + 6, y: base - 21))
-                    tri.closeSubpath()
-                    context.fill(tri, with: .color(Inv.ink))
+        Vitrine(
+            value: Valuation.range(for: analysis, stage: stage),
+            maxValue: Valuation.scaleMax(for: analysis, asking: asking),
+            note: showsPrice ? (Valuation.isValueUnclear(analysis) ? T("row.unclear") : T("inv.stamp.estimated")) : nil,
+            stages: showsControl && Valuation.hasStages(analysis) ? Valuation.stages.map { ($0, T("vitrine.\($0)")) } : [],
+            label: T("result.condition"),
+            hint: T("vitrine.here", T("vitrine.\(Valuation.conditionStage(analysis.condition))")),
+            selection: $stage,
+            asking: asking
+        )
+    }
+}
+
+/// Preis, Skala mit Band und Regler mit festen Rasten (`WertVitrine` für Fundstücke, Möbel mit den drei Wegen).
+struct Vitrine: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let value: PriceEstimate
+    let maxValue: Double
+    /// Kleines Wort neben dem Preis; `nil` = Preis nicht zeigen.
+    var note: String?
+    /// Rasten des Reglers von links nach rechts; leer = kein Regler.
+    let stages: [(id: String, title: String)]
+    var label = ""
+    var hint = ""
+    @Binding var selection: String
+    var asking: Double = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let note {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    WertZahl(estimate: value, size: 48)
+                    Text(note).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                        .lineLimit(1).fixedSize()
+                    Spacer(minLength: 0)
                 }
             }
-            .frame(height: 36)
+            skala
+            if stages.count > 1 { regler }
+        }
+        .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.88), value: selection)
+    }
+
+    private var skala: some View {
+        VStack(spacing: 4) {
+            GeometryReader { geo in
+                let width = geo.size.width
+                let left = CGFloat(value.low / maxValue) * width
+                let band = max(CGFloat((value.high - value.low) / maxValue) * width, 8)
+                ZStack(alignment: .leading) {
+                    striche(width, color: Inv.blue.opacity(0.45))
+                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Inv.stamp)
+                        .frame(width: band, height: 30)
+                        .offset(x: left)
+                    striche(width, color: Inv.onStamp.opacity(0.55))
+                        .mask(alignment: .leading) {
+                            Rectangle().frame(width: max(band - 8, 0), height: 30).offset(x: left + 4)
+                        }
+                    if asking > 0 {
+                        Capsule().fill(Inv.ink)
+                            .overlay(Capsule().stroke(Inv.paper, lineWidth: 2))
+                            .frame(width: 7, height: 40)
+                            .offset(x: min(max(CGFloat(asking / maxValue) * width - 3.5, 0), width - 7))
+                    }
+                }
+                .frame(width: width, height: 40, alignment: .leading)
+            }
+            .frame(height: 40)
             HStack {
                 Text(Money.format(0, currency: value.currency))
                 Spacer()
-                Text(Money.format(maxValue / 2, currency: value.currency))
-                Spacer()
                 Text(Money.format(maxValue, currency: value.currency))
             }
-            .font(InvFont.mono(12))
-            .foregroundStyle(.secondary)
-            if asking > 0 {
-                Text(T("inv.ruler.asking", Money.format(asking, currency: value.currency)))
-                    .font(InvFont.mono(11))
-                    .foregroundStyle(Inv.ink)
-            }
+            .font(InvFont.text(13, relativeTo: .footnote)).monospacedDigit()
+            .foregroundStyle(Inv.blue)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(asking > 0
             ? T("inv.ruler.a11y.asking", Money.range(value), Money.format(asking, currency: value.currency))
             : T("inv.ruler.a11y", Money.range(value)))
     }
-}
 
-/// Markenzeichen „Wertklammer“ (Abstimmung mit Astra, Entwürfe v3 Runde 2): zwei offene Klammern umfassen NUR geschätzte Wertspannen.
-/// Bedeutung: möglicher Wertebereich, keine garantierte Zahl. Nie für Kaufpreise, Gratis-Zähler oder andere Zahlen verwenden.
-struct KlammerPaar: Shape {
-    func path(in rect: CGRect) -> Path {
-        let arm = min(rect.height * 0.22, 10)
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX + arm, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX + arm, y: rect.maxY))
-        path.move(to: CGPoint(x: rect.maxX - arm, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.maxX - arm, y: rect.maxY))
-        return path
-    }
-}
-
-/// Wertspanne in der Wertklammer – EIN gemeinsames, anpassungsfähiges Bauteil (verbindliche Regel aus der Abstimmung mit Astra, Runde 2):
-/// Vorrang hat immer der vollständige Betrag, dann Lesbarkeit, dann die verständliche Spanne, zuletzt die Klammer.
-/// Reihenfolge: „[ 80–140 € ]“ → ohne Klammern in einer Zeile → zweizeilig „von … / bis …“. Nie Ziffern abschneiden oder verkleinern.
-struct WertKlammer: View {
-    let estimate: PriceEstimate
-    var size: CGFloat = 44
-    var style: Font.TextStyle = .largeTitle
-
-    private var value: PriceEstimate { estimate.normalized }
-    private var range: String { Money.range(value) }
-
-    private var zahl: some View {
-        Text(range).font(InvFont.wert(size, relativeTo: style)).foregroundStyle(Inv.ink).lineLimit(1).fixedSize()
-    }
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            zahl
-                .padding(.horizontal, max(6, size * 0.28))
-                .padding(.vertical, max(1, size * 0.04))
-                .overlay(KlammerPaar().stroke(Inv.stamp, style: StrokeStyle(lineWidth: max(1.5, size * 0.045), lineCap: .square))
-                    .accessibilityHidden(true))
-            zahl
-            VStack(alignment: .leading, spacing: 0) {
-                Text(T("inv.value.from", Money.format(value.low, currency: value.currency)))
-                Text(T("inv.value.to", Money.format(value.high, currency: value.currency)))
+    /// Neun Teilstriche (Achtel der Skala), Mitte und Enden länger.
+    private func striche(_ width: CGFloat, color: Color) -> some View {
+        ZStack(alignment: .leading) {
+            ForEach(0..<9, id: \.self) { index in
+                Capsule().fill(color)
+                    .frame(width: 1.5, height: index % 4 == 0 ? 18 : 10)
+                    .offset(x: CGFloat(index) / 8 * (width - 1.5))
             }
-            .font(InvFont.wert(size * 0.8, relativeTo: style))
-            .foregroundStyle(Inv.ink)
-            .fixedSize(horizontal: false, vertical: true)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("inv.value.a11y", Money.format(value.low, currency: value.currency), Money.format(value.high, currency: value.currency)))
+        .frame(width: width, height: 40, alignment: .leading)
+    }
+
+    private var regler: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(label).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.ink)
+                Spacer(minLength: 8)
+                Text(hint).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+            }
+            Slider(value: position, in: 0...Double(stages.count - 1), step: 1)
+                .tint(Inv.stamp)
+                .accessibilityLabel(label)
+                .accessibilityValue((stages.first { $0.id == selection }?.title ?? "") + ", " + Money.range(value))
+            HStack(alignment: .top, spacing: 4) {
+                ForEach(stages.indices, id: \.self) { index in
+                    let item = stages[index]
+                    Button { select(index) } label: {
+                        Text(item.title)
+                            .font(InvFont.text(15, relativeTo: .subheadline, weight: item.id == selection ? .semibold : .regular))
+                            .foregroundStyle(item.id == selection ? Inv.ink : Inv.blue)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                            .frame(maxWidth: .infinity, alignment: index == 0 ? .leading : index == stages.count - 1 ? .trailing : .center)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            // VoiceOver bedient den Regler selbst.
+            .accessibilityHidden(true)
+        }
+    }
+
+    private func select(_ index: Int) {
+        let next = stages[min(max(index, 0), stages.count - 1)].id
+        if next != selection { Haptics.tick(); selection = next }
+    }
+
+    private var position: Binding<Double> {
+        Binding(
+            get: { Double(stages.firstIndex { $0.id == selection } ?? 0) },
+            set: { select(Int($0.rounded())) }
+        )
     }
 }
 
-/// Losnummer als kleine Auktionsmarke („Los 0042“), Markenzeichen des Grundstils Auktionslicht.
-struct LosMarke: View {
-    let nummer: String
-
-    var body: some View {
-        Text(T("inv.lot", nummer))
-            .font(InvFont.mono(13, relativeTo: .footnote, bold: true))
-            .foregroundStyle(Inv.ink)
-            .lineLimit(1)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 2)
-            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Inv.line, lineWidth: 1))
-            .accessibilityLabel(T("inv.lot.a11y", nummer))
-    }
-}
-
-/// Inventarnummern: fortlaufend nach Aufnahmezeit, vierstellig („0042“).
-enum Inventar {
-    static func nummer(_ find: Find, in finds: [Find]) -> String {
-        let sorted = finds.sorted { $0.createdAt < $1.createdAt }
-        let rank = (sorted.firstIndex { $0.id == find.id } ?? sorted.count) + 1
-        return String(format: "%04d", rank)
-    }
-}
-
-/// Waagrechte Karteireiter: der gewählte Reiter ist mit der Linie darunter verbunden (Karteikasten).
+/// Waagrechte Auswahl als Text, gewählter Punkt in Schwarz mit blauem Strich.
 struct RegisterTabs: View {
     @Binding var selection: String
     let tabs: [(id: String, title: String)]
 
     var body: some View {
-        // Leichte Pillen statt Karteireiter (Projektstandard Design).
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(tabs.indices, id: \.self) { index in
-                    let tab = tabs[index]
-                    let selected = tab.id == selection
-                    Button { selection = tab.id } label: {
-                        Text(tab.title)
-                            .font(InvFont.text(15, relativeTo: .subheadline, weight: selected ? .semibold : .regular))
-                            .lineLimit(1)
-                            .foregroundStyle(selected ? Inv.card : Inv.ink)
-                            .padding(.horizontal, 16)
-                            .frame(minHeight: 40)
-                            .background(selected ? Inv.ink : Inv.tint, in: Capsule())
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
+        HStack(spacing: 24) {
+            ForEach(tabs.indices, id: \.self) { index in
+                let tab = tabs[index]
+                let selected = tab.id == selection
+                Button { selection = tab.id } label: {
+                    Text(tab.title)
+                        .font(InvFont.text(17, weight: selected ? .semibold : .regular))
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .foregroundStyle(selected ? Inv.ink : Inv.blue)
+                        .frame(minHeight: 44)
+                        .overlay(alignment: .bottom) {
+                            Capsule().fill(selected ? Inv.stamp : Color.clear).frame(height: 3)
+                        }
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? [.isSelected, .isButton] : .isButton)
             }
-            .padding(.vertical, 2)
+            Spacer(minLength: 0)
         }
     }
 }
 
-/// Platz 1 Ergebnis: „Drei Märkte“ als Zeilen eines Karteiblatts. Jede Zeile nennt, wo der Preis gilt, die Spanne in Mono
-/// und die Sicherheit. Zahlen kommen nur aus der Schätzung (schnell = unterer Wert, mit Geduld = üblich bis oben,
-/// Händler = Händlerpreis, nur wenn die Auswertung einen nennt).
-struct DreiMaerkte: View {
-    let analysis: AntiqueAnalysis
-
-    private var rows: [(key: String, text: String)] {
-        let value = analysis.value.normalized
-        let currency = value.currency
-        var list: [(String, String)] = [
-            ("quick", T("inv.market.around", Money.format(value.low, currency: currency))),
-            ("patient", "\(Money.format(value.typical, currency: currency))–\(Money.format(value.high, currency: currency))")
-        ]
-        if let dealer = analysis.dealerPrice, dealer.high > 0 {
-            list.append(("dealer", "\(Money.format(min(dealer.low, dealer.high), currency: currency))–\(Money.format(max(dealer.low, dealer.high), currency: currency))"))
-        }
-        return list
-    }
-
-    var body: some View {
-        let certainty = Certainty(analysis.valueConfidence)
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(rows, id: \.key) { row in
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("inv.market.\(row.key)")).font(InvFont.text(15, weight: .semibold)).foregroundStyle(Inv.ink)
-                        Text(T("inv.market.\(row.key).d")).font(InvFont.text(12, relativeTo: .caption)).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 8)
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(row.text).font(InvFont.mono(15, relativeTo: .body, bold: true)).foregroundStyle(Inv.ink)
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                        Label(certainty.title, systemImage: certainty.symbol)
-                            .font(InvFont.mono(10, relativeTo: .caption2)).foregroundStyle(certainty.color)
-                    }
-                }
-                .padding(.vertical, 10)
-                .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
-                .accessibilityElement(children: .combine)
-            }
-        }
-        .padding(.horizontal, 16)
-        .background(Inv.card, in: RoundedRectangle.invCard)
-        .overlay(RoundedRectangle.invCard.strokeBorder(Inv.line, lineWidth: 1))
-    }
-}
-
-/// Zeile direkt unter der Spanne: wofür die Spanne gilt (Privatverkauf) und wie sicher sie ist.
-struct BezugsZeile: View {
-    let certainty: Certainty
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(T("inv.basis.private")).font(InvFont.text(15, weight: .semibold)).foregroundStyle(Inv.ink)
-            Text("·").foregroundStyle(.secondary).accessibilityHidden(true)
-            Label(certainty.title, systemImage: certainty.symbol)
-                .font(InvFont.text(15, weight: .semibold)).foregroundStyle(certainty.color)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Aufklappbarer Abschnitt des Ergebnisses: Überschrift mit Pfeil, Linie darunter, Inhalt erst nach Tippen.
-struct InvAbschnitt<Content: View>: View {
+/// Zeile von mindestens 56 pt mit Titel, kurzer Angabe und Pfeil; darunter eine feine Linie. Ohne Symbol.
+struct InvZeile: View {
     let title: String
-    let startsOpen: Bool
-    let content: () -> Content
-    @State private var open: Bool?
-
-    init(title: String, startsOpen: Bool = false, @ViewBuilder content: @escaping () -> Content) {
-        self.title = title
-        self.startsOpen = startsOpen
-        self.content = content
-    }
+    var detail: String = ""
+    var showsChevron = true
 
     var body: some View {
-        let isOpen = open ?? startsOpen
-        VStack(alignment: .leading, spacing: 12) {
+        HStack(spacing: 12) {
+            Text(title).font(InvFont.text(17)).foregroundStyle(Inv.ink)
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            if !detail.isEmpty {
+                Text(detail).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                    .lineLimit(1)
+            }
+            if showsChevron {
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Inv.blue)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.vertical, 8)
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
+        .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
+    }
+}
+
+/// Aufklappbare Zeile (56 pt): Titel mit Pfeil, Inhalt erst nach Tippen. Der Zustand kommt von außen.
+struct InvFach<Content: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let title: String
+    var detail: String = ""
+    @Binding var open: Bool
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
             Button {
-                withAnimation(.easeOut(duration: 0.2)) { open = !isOpen }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { open.toggle() }
             } label: {
-                HStack {
-                    Text(title).font(InvFont.head(19, relativeTo: .title3)).foregroundStyle(Inv.ink)
+                HStack(spacing: 12) {
+                    Text(title).font(InvFont.text(17, weight: open ? .semibold : .regular)).foregroundStyle(Inv.ink)
                         .multilineTextAlignment(.leading)
                     Spacer(minLength: 8)
-                    Image(systemName: "chevron.down").font(.subheadline.weight(.bold)).foregroundStyle(Inv.ink)
-                        .rotationEffect(.degrees(isOpen ? 180 : 0))
+                    if !detail.isEmpty {
+                        Text(detail).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue).lineLimit(1)
+                    }
+                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Inv.blue)
+                        .rotationEffect(.degrees(open ? 180 : 0))
+                        .accessibilityHidden(true)
                 }
-                .padding(.vertical, 14)
-                .frame(minHeight: 48)
+                .frame(minHeight: 56)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityValue(isOpen ? T("inv.section.open") : T("inv.section.closed"))
-            if isOpen {
-                VStack(alignment: .leading, spacing: 16) { content() }
+            .accessibilityValue(open ? T("inv.section.open") : T("inv.section.closed"))
+            if open {
+                VStack(alignment: .leading, spacing: 10) { content() }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, 14)
             }
         }
-        .overlay(alignment: .top) { Rectangle().fill(Inv.line).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(Inv.line).frame(height: 1) }
+    }
+}
+
+/// Wie `InvFach`, merkt sich den Zustand selbst.
+struct InvAbschnitt<Content: View>: View {
+    let title: String
+    let detail: String
+    let content: () -> Content
+    @State private var open: Bool
+
+    init(title: String, detail: String = "", startsOpen: Bool = false, @ViewBuilder content: @escaping () -> Content) {
+        self.title = title
+        self.detail = detail
+        self.content = content
+        _open = State(initialValue: startsOpen)
+    }
+
+    var body: some View {
+        InvFach(title: title, detail: detail, open: $open, content: content)
+    }
+}
+
+/// Statuspunkt mit kurzem Satz. Farbe nur im Punkt, die Aussage steht immer im Text.
+struct StatusPunkt: View {
+    let text: String
+    let color: Color
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Circle().fill(color).frame(width: 9, height: 9).accessibilityHidden(true)
+            Text(text).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// Text-Verweis im Akzent, mindestens 44 pt hoch.
+struct InvLink: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title).font(InvFont.text(15, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.stamp)
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Fester Knopfblock am unteren Rand: deckender Grund mit feiner Linie, nichts scheint durch.
+struct KnopfLeiste<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(spacing: 8) { content() }
+            .padding(.horizontal, Inv.edge)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity)
+            .background(Inv.paper.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) { Rectangle().fill(Inv.line).frame(height: 1) }
     }
 }

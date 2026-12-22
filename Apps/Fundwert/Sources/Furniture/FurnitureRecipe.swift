@@ -44,7 +44,7 @@ enum FurnitureRecipe {
         )
     }
 
-    static let badges: [Badge] = [
+    static var badges: [Badge] { [
         Badge(id: "first_piece", title: T("mw.badge.first_piece"), detail: T("mw.badge.first_piece.d"), systemImage: "chair.lounge.fill"),
         Badge(id: "detective", title: T("mw.badge.detective"), detail: T("mw.badge.detective.d"), systemImage: "magnifyingglass"),
         Badge(id: "decided", title: T("mw.badge.decided"), detail: T("mw.badge.decided.d"), systemImage: "checkmark.seal.fill"),
@@ -52,7 +52,7 @@ enum FurnitureRecipe {
         Badge(id: "first_sale", title: T("mw.badge.first_sale"), detail: T("mw.badge.first_sale.d"), systemImage: "banknote.fill"),
         Badge(id: "rescued", title: T("mw.badge.rescued"), detail: T("mw.badge.rescued.d"), systemImage: "hammer.fill"),
         Badge(id: "pieces_10", title: T("mw.badge.collection_10"), detail: T("mw.badge.collection_10.d"), systemImage: "square.grid.3x3.fill")
-    ]
+    ] }
 
 }
 

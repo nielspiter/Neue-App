@@ -377,7 +377,7 @@ final class FundwertTests: XCTestCase {
     }
 
     func testSoldItemsLinkAndPriceEntry() throws {
-        let url = try XCTUnwrap(SoldItems.url(for: try demo()))
+        let url = try XCTUnwrap(SoldItems.url(for: try demo(), region: "DE"))
         XCTAssertTrue(url.absoluteString.contains("LH_Sold=1"))
         XCTAssertTrue(url.absoluteString.contains("ebay.de"))
         XCTAssertEqual(SoldItems.parse("80 €"), 80)

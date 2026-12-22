@@ -113,5 +113,13 @@
       "title": "Jarra decorativa moderna em estilo antigo",
       "why": "Formas assim ainda são copiadas hoje; rebordos dourados nítidos apontariam nesse sentido."
     }
+  ],
+  "rarity": "uncommon",
+  "damage_spots": [
+    {
+      "label": "Ligeiro desgaste do dourado no pé",
+      "x": 0.42,
+      "y": 0.9
+    }
   ]
 }

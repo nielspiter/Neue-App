@@ -113,5 +113,13 @@
       "title": "Modern decorative vase in an old style",
       "why": "Shapes like this are still copied today; sharp gilded edges would point that way."
     }
+  ],
+  "rarity": "uncommon",
+  "damage_spots": [
+    {
+      "label": "Slight wear of the gilding on the foot",
+      "x": 0.42,
+      "y": 0.9
+    }
   ]
 }

@@ -6,7 +6,8 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
-    @State private var tab = "discover"
+    /// Liegt in der App, damit ein Sprachwechsel im Profil nicht zum Start springt.
+    @Binding var tab: String
     @State private var showScan = false
     /// Verlangter Preis am Flohmarkt-Stand für die nächste Einschätzung (0 = normale Einschätzung).
     @State private var askingPrice: Double = 0
@@ -39,7 +40,7 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
-            // Leitbild: runder Kamera-Knopf in der Mitte der Leiste, auf allen Seiten gleich (Recipe: shell .dock).
+            // Leitbild: Kamera in der Mitte der Leiste, auf allen Seiten gleich (Recipe: shell .quiet).
             labelsAllTabs: true,
             onScan: startScan
         )
@@ -70,7 +71,8 @@ struct RootView: View {
             ScanFlowView<AntiqueAnalysis, FindResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load(), askingPrice: askingPrice, markLookup: markLookup),
                 countsAsScan: { output in
-                    let usable = output.isUsable
+                    // Auch eine erkannte Marke ohne Wert ist ein Ergebnis und zählt.
+                    let usable = output.isShowable
                     if usable { FairUse.recordIfSubscribed(core) }
                     return usable
                 },
@@ -174,12 +176,20 @@ enum ScreenshotSupport {
     /// `-furnitureShot YES`: Demo-Ergebnis im Bereich Möbel zeigen.
     static var furnitureShot: Bool { UserDefaults.standard.bool(forKey: "furnitureShot") }
 
+    /// `-shotRows YES`: erste Zeile unter dem Ergebnis aufgeklappt.
+    static var opensRows: Bool { UserDefaults.standard.bool(forKey: "shotRows") }
+
+    /// Beispieldatei aus Resources/DemoPhotos.
+    static func demoData(_ name: String, _ ext: String) -> Data? {
+        let url = Bundle.main.url(forResource: name, withExtension: ext)
+            ?? Bundle.main.url(forResource: name, withExtension: ext, subdirectory: "DemoPhotos")
+        return url.flatMap { try? Data(contentsOf: $0) }
+    }
+
     /// Zwei Beispiel-Möbel aus `DemoPiece.json` (erfundene Stücke, keine echten Hersteller).
     /// Freies Beispielfoto (gemeinfrei, Herkunft in Resources/DemoPhotos/LIZENZEN.md).
     static func demoPhoto(_ name: String) -> Data? {
-        let url = Bundle.main.url(forResource: name, withExtension: "jpg")
-            ?? Bundle.main.url(forResource: name, withExtension: "jpg", subdirectory: "DemoPhotos")
-        return url.flatMap { try? Data(contentsOf: $0) }
+        demoData(name, "jpg")
     }
 
     /// Nur im Foto-Modus: Der Simulator behält die Daten zwischen den Bildern. Wechselt die Sprache, werden die Beispiele
@@ -188,15 +198,17 @@ enum ScreenshotSupport {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "seedDemo") else { return }
         let key = "fundwert.seedLanguage"
-        guard defaults.string(forKey: key) != FundLanguage.effective else { return }
+        // `-shotEmpty YES`: leerer Start; danach werden die Beispiele wieder angelegt.
+        let wanted = defaults.bool(forKey: "shotEmpty") ? "" : FundLanguage.effective
+        guard (defaults.string(forKey: key) ?? "-") != wanted else { return }
         try? context.delete(model: Find.self)
         try? context.delete(model: Piece.self)
         try? context.save()
-        defaults.set(FundLanguage.effective, forKey: key)
+        defaults.set(wanted, forKey: key)
     }
 
     static func seedPieces(context: ModelContext) {
-        guard UserDefaults.standard.bool(forKey: "seedDemo"),
+        guard UserDefaults.standard.bool(forKey: "seedDemo"), !UserDefaults.standard.bool(forKey: "shotEmpty"),
               ((try? context.fetchCount(FetchDescriptor<Piece>())) ?? 0) == 0,
               let url = FundLanguage.resource("DemoPiece", "json"),
               let data = try? Data(contentsOf: url),
@@ -213,7 +225,7 @@ enum ScreenshotSupport {
 
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
-        guard defaults.bool(forKey: "seedDemo"),
+        guard defaults.bool(forKey: "seedDemo"), !defaults.bool(forKey: "shotEmpty"),
               ((try? context.fetchCount(FetchDescriptor<Find>())) ?? 0) == 0,
               let url = FundLanguage.resource("DemoFind", "json"),
               let data = try? Data(contentsOf: url),
@@ -221,6 +233,8 @@ enum ScreenshotSupport {
         for (index, sample) in Sample.all.enumerated() {
             var analysis = demo
             analysis.object.title = sample.title
+            analysis.damageSpots = index == 0 ? demo.damageSpots : nil
+            analysis.valueByCondition = index == 0 ? demo.valueByCondition : nil
             analysis.object.category = sample.category
             // Beispiele erben sonst die Meissen-Marke der Demo; ohne Beleg keine Marke und kein Hersteller.
             analysis.object.maker = ""

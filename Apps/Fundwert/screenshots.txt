@@ -1,21 +1,25 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 1-begruessung -shotStage 0
-1-fragebogen-auswahl -shotStage 0 -shotQuestion 2
+1-fragebogen-auswahl -shotStage 0 -shotQuestion 1
 3-start -shotStage 2 -seedDemo YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4-ergebnis-wert -shotStage 2 -seedDemo YES -shotScan YES -shotScroll value
-4-ergebnis-rat -shotStage 2 -seedDemo YES -shotScan YES -shotScroll advice
+4-ergebnis-wert -shotStage 2 -seedDemo YES -shotScan YES -shotCondition damaged
+4-ergebnis-rat -shotStage 2 -seedDemo YES -shotScan YES -shotScroll rows -shotRows YES
 4-flohmarkt-urteil -shotStage 2 -seedDemo YES -shotScan YES -fleaShot YES
 4-moebel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -furnitureShot YES
 5-moebel -shotStage 2 -seedDemo YES -startTab collection -fundwert.collectionMode furniture
 5-sammlung -shotStage 2 -seedDemo YES -startTab collection
 5-flohmarkt -shotStage 2 -seedDemo YES -startTab flea
-6-stueck -shotStage 2 -seedDemo YES -startTab collection -shotDetail YES -shotScroll cards
+6-stueck -shotStage 2 -seedDemo YES -startTab collection -shotDetail YES
+6-stueck-pruefen -shotStage 2 -seedDemo YES -startTab collection -shotDetail YES -shotScroll cards
+6-fragen -shotStage 2 -seedDemo YES -startTab questions
+6-moebelstueck -shotStage 2 -seedDemo YES -startTab collection -fundwert.collectionMode furniture -shotPiece YES
 6-frage -shotStage 2 -seedDemo YES -startTab collection -shotDetail YES -shotAsk YES
 6-anfrage -shotStage 2 -seedDemo YES -startTab collection -shotDetail YES -shotInquiry YES
-6-leitfaeden -shotStage 2 -seedDemo YES -startTab discover -shotGuides YES
+6-leitfaeden -shotStage 2 -seedDemo YES -startTab questions -shotGuides YES
 6-profil -shotStage 2 -seedDemo YES -startTab profile
+6-profil-unten -shotStage 2 -seedDemo YES -startTab profile -shotBottom YES
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 # Store-Bilder je Sprache (16.12.2026): App-Texte über -fundwert.language, Beispieldaten je Sprache; Kern-Seiten nicht dabei.
 9s-de-1-start -shotStage 2 -seedDemo YES -startTab discover -fundwert.language de
@@ -45,4 +49,9 @@
 dark
 8-start-dunkel -shotStage 2 -seedDemo YES -startTab discover
 8-sammlung-dunkel -shotStage 2 -seedDemo YES -startTab collection
-8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotScroll value
+8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotCondition damaged
+8-flohmarkt-urteil-dunkel -shotStage 2 -seedDemo YES -shotScan YES -fleaShot YES
+8-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+light
+7-bezahlseite-franz -shotStage 2 -seedDemo YES -showPaywall YES -fundwert.language fr
+3-start-leer -shotStage 2 -seedDemo YES -shotEmpty YES -startTab discover

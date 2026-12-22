@@ -1,5 +1,38 @@
 import Foundation
 import SwiftData
+import PhotoCore
+
+/// Eigener Ordner für Dateien zum Teilen (PDF, Tabelle, Sicherung). Nach dem Teilen und beim Löschen aller Daten wird er geleert,
+/// damit keine Kopie der Sammlung liegen bleibt.
+enum Ablage {
+    static var folder: URL { FileManager.default.temporaryDirectory.appendingPathComponent("Ausgabe", isDirectory: true) }
+
+    static func file(_ name: String) throws -> URL {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder.appendingPathComponent(name.replacingOccurrences(of: "/", with: "-"))
+    }
+
+    static func clear() { try? FileManager.default.removeItem(at: folder) }
+}
+
+/// „Alle Daten löschen“: Stücke, Möbel, Fragen, Fotos, Regale, Abzeichen, eigene Einstellungen und Dateien zum Teilen.
+/// Bleiben: Sprache, Abo und die schon verbrauchten Gratis-Einschätzungen (steht in der Rückfrage).
+@MainActor
+enum Loeschen {
+    static let ownKeys = ["fundwert.collectionMode", "fundwert.sort", "fundwert.shelf"]
+
+    static func alles(context: ModelContext, badges: BadgeStore, defaults: UserDefaults = .standard) throws {
+        for find in try context.fetch(FetchDescriptor<Find>()) { context.delete(find) }
+        for piece in try context.fetch(FetchDescriptor<Piece>()) {
+            Reminders.cancel(["listed-" + piece.id.uuidString])
+            context.delete(piece)
+        }
+        try context.save()
+        badges.reset()
+        ownKeys.forEach { defaults.removeObject(forKey: $0) }
+        Ablage.clear()
+    }
+}
 
 /// Sicherung der Sammlung als eine Datei (kostenlos). Die Datei bleibt beim Nutzer: er legt sie selbst ab,
 /// z. B. in „Dateien“ oder iCloud Drive. Fundwert lädt sie nirgends hoch.
@@ -25,6 +58,8 @@ enum Backup {
         var checkedValue: Double?
         /// Ab 4.12.: eigenes Regal (fehlt in älteren Dateien).
         var shelf: String?
+        /// Ab 22.12.: eigene Rückmeldung zur Spanne (fehlt in älteren Dateien).
+        var valueFeedback: String?
     }
 
     /// Möbelstück aus dem Bereich Möbel (alle eigenen Angaben, Foto, Einschätzung).
@@ -81,7 +116,8 @@ enum Backup {
               photo: find.photo, evidenceData: find.evidenceData, checkedRaw: find.checkedRaw, stageRaw: find.stageRaw,
               decisionRaw: find.decisionRaw, inCollection: find.inCollection, askingPrice: find.askingPrice,
               paidPrice: find.paidPrice, appraisedValue: find.appraisedValue, notes: find.notes, ownerFacts: find.ownerFacts,
-              questionsData: find.questionsData, checkedValue: find.checkedValue, shelf: find.shelf)
+              questionsData: find.questionsData, checkedValue: find.checkedValue, shelf: find.shelf,
+              valueFeedback: find.valueFeedback)
     }
 
     static func encode(_ finds: [Find], pieces: [Piece] = [], now: Date = .now) throws -> Data {
@@ -102,7 +138,7 @@ enum Backup {
     /// Schreibt die Sicherung in eine Datei zum Teilen oder Ablegen.
     static func write(_ finds: [Find], pieces: [Piece] = [], now: Date = .now) throws -> URL {
         let day = now.formatted(.iso8601.year().month().day())
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Estimaro-Sicherung-\(day).json")
+        let url = try Ablage.file("Estimaro-Sicherung-\(day).json")
         try encode(finds, pieces: pieces, now: now).write(to: url, options: .atomic)
         return url
     }
@@ -144,6 +180,7 @@ enum Backup {
             find.questionsData = entry.questionsData
             find.checkedValue = entry.checkedValue ?? 0
             find.shelf = entry.shelf ?? ""
+            find.valueFeedback = entry.valueFeedback ?? ""
             context.insert(find)
             added += 1
         }

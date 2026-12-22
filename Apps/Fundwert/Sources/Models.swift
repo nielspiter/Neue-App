@@ -29,6 +29,10 @@ struct AntiqueAnalysis: Codable, Equatable {
     var valueByCondition: ConditionValues?
     /// Antwort auf eine Frage des Besitzers (nur bei „Frage zum Stück“).
     var answer: String?
+    /// 22.12.2026 (freiwillige Felder): wo ein sichtbarer Schaden auf dem ersten Foto liegt, und wie oft solche Stücke vorkommen.
+    /// Fehlen sie, zeigt die App nichts dazu.
+    var damageSpots: [DamageSpot]?
+    var rarity: String?
 
     enum CodingKeys: String, CodingKey {
         case isAntiqueOrArt = "is_antique_or_art", object, period, reproductionRisk = "reproduction_risk"
@@ -36,10 +40,35 @@ struct AntiqueAnalysis: Codable, Equatable {
         case careTips = "care_tips", searchQuery = "search_query", note
         case identification, valueConfidence = "value_confidence", valueBasis = "value_basis", dealerPrice = "dealer_price"
         case periodReason = "period_reason", alternatives, valueByCondition = "value_by_condition", answer
+        case damageSpots = "damage_spots", rarity
     }
 
     /// Brauchbar heißt: Fundstück erkannt und eine Wertspanne größer null.
     var isUsable: Bool { isAntiqueOrArt && !value.isZero }
+
+    /// Marke erkannt, aber kein Wert zu nennen (Foto nur von der Unterseite): Ergebnis ohne Preis statt „kein Fundstück“.
+    var isMarkOnly: Bool { isAntiqueOrArt && value.isZero && !marks.isEmpty }
+
+    /// Kann gezeigt und gespeichert werden.
+    var isShowable: Bool { isUsable || isMarkOnly }
+
+    /// Schadstellen mit brauchbarem Ort (0 bis 1 im Foto), höchstens drei.
+    var visibleSpots: [DamageSpot] { Array((damageSpots ?? []).filter(\.isValid).prefix(3)) }
+
+    /// Seltenheit in Worten; `nil`, wenn unbekannt oder nicht geliefert.
+    var rarityTitle: String? {
+        guard let rarity, ["common", "uncommon", "rare"].contains(rarity) else { return nil }
+        return T("rarity.\(rarity)")
+    }
+}
+
+/// Ort eines sichtbaren Schadens im ersten Foto (Anteile der Breite und Höhe, 0 bis 1).
+struct DamageSpot: Codable, Equatable, Hashable {
+    var label: String
+    var x: Double
+    var y: Double
+
+    var isValid: Bool { x.isFinite && y.isFinite && (0...1).contains(x) && (0...1).contains(y) && !(x == 0 && y == 0) }
 }
 
 /// Wie sicher die Bestimmung ist und woran das Stück erkannt wurde.

@@ -80,7 +80,7 @@ enum PDFReport {
     }
 
     private static func render(_ pages: [AnyView], name: String) -> URL? {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name + ".pdf")
+        guard let url = try? Ablage.file(name + ".pdf") else { return nil }
         var box = CGRect(origin: .zero, size: page)
         guard let pdf = CGContext(url as CFURL, mediaBox: &box, nil) else { return nil }
         for view in pages {
@@ -126,7 +126,7 @@ private struct PiecePage: View {
                     Image(uiImage: image).resizable().scaledToFill().frame(width: 200, height: 200).clipped()
                 }
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(find.title).font(.system(size: 20, weight: .bold, design: .serif)).foregroundStyle(.black)
+                    Text(find.title).font(.system(size: 20, weight: .bold)).foregroundStyle(.black)
                         .fixedSize(horizontal: false, vertical: true)
                     if let analysis {
                         Text(analysis.period.label).font(.system(size: 12)).foregroundStyle(.black.opacity(0.7))
@@ -181,7 +181,7 @@ private struct CollectionPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if pageNumber == 1 {
-                Text(T("export.pdf.collection.title")).font(.system(size: 22, weight: .bold, design: .serif)).foregroundStyle(.black)
+                Text(T("export.pdf.collection.title")).font(.system(size: 22, weight: .bold)).foregroundStyle(.black)
                 let totals = Valuation.totals(of: all)
                 Text(T("inventory.total", Money.range(totals.estimate), totals.count)).font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.black)

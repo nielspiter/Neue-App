@@ -113,5 +113,13 @@
       "title": "Jarrón decorativo moderno en estilo antiguo",
       "why": "Estas formas se siguen copiando hoy; cantos dorados nítidos apuntarían a ello."
     }
+  ],
+  "rarity": "uncommon",
+  "damage_spots": [
+    {
+      "label": "Ligero desgaste del dorado en el pie",
+      "x": 0.42,
+      "y": 0.9
+    }
   ]
 }

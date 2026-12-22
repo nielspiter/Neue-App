@@ -122,7 +122,7 @@ final class DataSheetTests: XCTestCase {
         var analysis = try XCTUnwrap(Bundle.main.url(forResource: "DemoFind", withExtension: "json")
             .flatMap { try? JSONDecoder().decode(AntiqueAnalysis.self, from: Data(contentsOf: $0)) })
         analysis.searchQuery = "Deckelvase Porzellan"
-        let url = try XCTUnwrap(SoldItems.url(for: analysis))
+        let url = try XCTUnwrap(SoldItems.url(for: analysis, region: "DE"))
         XCTAssertEqual(url.host, "www.ebay.de")
         let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
         XCTAssertEqual(Set(items.map(\.name)), ["_nkw", "LH_Sold", "LH_Complete"])

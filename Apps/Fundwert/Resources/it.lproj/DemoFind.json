@@ -113,5 +113,13 @@
       "title": "Vaso decorativo moderno in stile antico",
       "why": "Forme simili vengono copiate ancora oggi; spigoli dorati netti lo suggerirebbero."
     }
+  ],
+  "rarity": "uncommon",
+  "damage_spots": [
+    {
+      "label": "Leggera usura della doratura sul piede",
+      "x": 0.42,
+      "y": 0.9
+    }
   ]
 }

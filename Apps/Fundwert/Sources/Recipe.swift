@@ -5,43 +5,59 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "antique"
 
-    /// Grundstil „Estimaro Wertklammer“ in Orange (Projektstandard Design, Entwürfe v3 Runde 2): Weiß, feine Karten, Pillen-Knöpfe, Akzent Orange.
-    /// Werte zentral in `Inv` (Views/Inventar.swift).
+    /// Grundstil „Porzellanblau“ (22.12.2026): Weiß, wenige Karten, große leichte Zahlen, ein Akzent. Werte zentral in `Inv`.
     static let theme = Theme(
         accent: Inv.stamp,
-        accentSecondary: Inv.blue,
-        // Orange in beiden Modi: weiße Schrift darauf (#CC3F0B: 4,9:1).
-        onAccent: .white,
+        // Gleiche Farbe: So kann auch auf gemeinsamen Seiten nirgends ein Verlauf entstehen.
+        accentSecondary: Inv.stamp,
+        onAccent: Inv.onStamp,
         fontDesign: .default,
         cornerRadius: 20,
         scanSymbol: "camera.fill",
-        surface: .elevated,
+        surface: .outlined,
         buttonShape: .capsule,
         buttonFill: .solid,
-        backdrop: .grouped,
+        backdrop: .plain,
         headingWeight: .semibold,
         layout: LayoutVariants(
-            shell: .dock,
+            shell: .quiet,
             onboardingProgress: .bar,
-            onboardingOptions: .tiles,
+            onboardingOptions: .rows,
             onboardingCentered: false,
             entry: .straightToScan,
-            paywall: .spotlight,
-            discovery: .beam,
+            paywall: .calm,
+            discovery: .calm,
             captureFrame: .corners,
             roadmap: .stepper,
-            // Entwurf „Wertklammer“ (v3, Profil): Karte mit Zahl der freien Schätzungen, Balken und Abo-Knopf ganz oben.
-            profile: .card
+            profile: .list
         )
     )
 
-    /// Zweite Akzentfarbe (früher Messing, jetzt Tintenblau). Name bleibt, weil viele Stellen ihn nutzen.
-    static let brass = Inv.blue
+    /// Dienste der App in der gezeigten Sprache. Nach einem Sprachwechsel neu erzeugen: Die Texte stecken darin.
+    @MainActor
+    static func makeCore() -> CoreServices {
+        let demo = FundLanguage.resource("DemoFind", "json").flatMap { try? Data(contentsOf: $0) }
+        return CoreServices(config: config, paywall: paywall, demoResult: demo)
+    }
 
-    /// Hauptakzent (früher Ochsenblut, jetzt Stempelrot). Name bleibt, weil viele Stellen ihn nutzen.
-    static let oxblood = Inv.stamp
+    /// Eigene Wortlaute für Texte des Kerns.
+    static var ownTexts: [String: String] {
+        [
+            "consent.title": T("core.consent.title"),
+            "consent.what.title": T("core.consent.send.title"),
+            "consent.what.lead": T("core.consent.send.detail"),
+            "consent.stays.title": T("core.consent.local.title"),
+            "consent.stays.lead": T("core.consent.local.detail"),
+            "consent.agree": T("core.consent.agree"),
+            "capture.private": T("core.capture.private"),
+            "onboarding.price": T("core.onboarding.price"),
+            "onboarding.price.free": T("core.onboarding.price.free"),
+            "trial.today.detail": T("core.trial.today", FairUse.dailyCap, FairUse.monthlyCap),
+            "settings.delete.message": T("core.delete.message")
+        ]
+    }
 
-    static let config = AppConfig(
+    static var config: AppConfig { AppConfig(
         id: appID,
         displayName: "Estimaro",
         theme: theme,
@@ -63,33 +79,24 @@ enum AppRecipe {
         minimumAge: nil,
         showsEatingDisorderHelp: false,
         showsMedicalDisclaimer: false,
-        texts: [
-            "consent.title": T("core.consent.title"),
-            "consent.send.title": T("core.consent.send.title"),
-            "consent.send.detail": T("core.consent.send.detail"),
-            "consent.local.title": T("core.consent.local.title"),
-            "consent.local.detail": T("core.consent.local.detail"),
-            "consent.control.title": T("core.consent.control.title"),
-            "consent.agree": T("core.consent.agree"),
-            "capture.private": T("core.capture.private"),
-            "onboarding.price": T("core.onboarding.price"),
-            "onboarding.price.free": T("core.onboarding.price.free")
-        ]
-    )
+        // Unten liegen die Kern-Texte der in der App gewählten Sprache, darüber die eigenen Wortlaute.
+        texts: CoreTexts.table(FundLanguage.effective).merging(ownTexts) { _, own in own }
+    ) }
 
-    static let paywall = PaywallContent(
+    static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
+        subheadline: nil,
         benefits: [
-            // Ehrlich: begrenzt ist nur die Zahl der Einschätzungen, mit Abo die faire Grenze (`FairUse`).
-            // Sammlung, Checkliste, Leitfäden, Sicherung bleiben gratis.
-            PaywallBenefit(systemImage: "magnifyingglass", text: T("paywall.b.scans"), freeValue: "3×",
+            // Ehrlich: begrenzt ist nur die Zahl der Einschätzungen, mit Abo die faire Grenze (`FairUse`), am Tag und im Monat.
+            PaywallBenefit(systemImage: "camera", text: T("paywall.fair", FairUse.dailyCap, FairUse.monthlyCap), freeValue: "3×",
                            premiumValue: T("paywall.premium.fair", FairUse.dailyCap)),
-            PaywallBenefit(systemImage: "bubble.left.and.text.bubble.right.fill", text: T("paywall.b.ask"),
+            PaywallBenefit(systemImage: "bubble.left", text: T("paywall.b.ask"),
                            freeValue: T("paywall.free.whileScans"), premiumValue: T("paywall.premium.fair", FairUse.dailyCap))
         ],
-        symbol: "building.columns.fill"
-    )
+        symbol: "building.columns",
+        // Sammlung, Prüfliste, Leitfäden und Sicherung bleiben gratis.
+        freeNote: T("paywall.free.note", config.freeScans)
+    ) }
 
     /// Normale Einschätzung mit Zusatzfotos; am Flohmarkt (`askingPrice` > 0) nur ein schnelles Foto.
     static func scanConfig(answers: OnboardingAnswers, askingPrice: Double = 0, markLookup: Bool = false) -> ScanFlowConfig {
@@ -127,7 +134,7 @@ enum AppRecipe {
         )
     }
 
-    static let badges: [Badge] = [
+    static var badges: [Badge] { [
         Badge(id: "first_find", title: T("badge.first_find"), detail: T("badge.first_find.d"), systemImage: "magnifyingglass"),
         Badge(id: "first_mark", title: T("badge.first_mark"), detail: T("badge.first_mark.d"), systemImage: "seal.fill"),
         Badge(id: "checked", title: T("badge.checked"), detail: T("badge.checked.d"), systemImage: "checklist.checked"),
@@ -136,35 +143,24 @@ enum AppRecipe {
         Badge(id: "collection_10", title: T("badge.collection_10"), detail: T("badge.collection_10.d"), systemImage: "building.columns.fill"),
         Badge(id: "centuries_3", title: T("badge.centuries_3"), detail: T("badge.centuries_3.d"), systemImage: "hourglass"),
         Badge(id: "treasure", title: T("badge.treasure"), detail: T("badge.treasure.d"), systemImage: "crown.fill")
-    ]
+    ] }
 
-    /// Kurze Begrüßung: drei Seiten, dann direkt das erste Foto.
+    /// Kurze Begrüßung: ein Beispiel, eine Frage, dann direkt das erste Foto. Gefragt wird nur, was die Einschätzung ändert.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "building.columns.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .showcase(imageName: "demo-begruessung", lines: [
+                    ShowcaseLine(T("q.show.1")), ShowcaseLine(T("q.show.2")), ShowcaseLine(T("q.show.3"))
+                ], footnote: T("home.example"))
             ),
             OnboardingQuestion(
                 id: "situation", title: T("q.situation.title"), subtitle: T("q.situation.sub"),
                 kind: .choice([
-                    OnboardingOption("inherited", title: T("q.situation.inherited"), systemImage: "house.fill"),
-                    OnboardingOption("flea", title: T("q.situation.flea"), systemImage: "cart.fill"),
-                    OnboardingOption("collector", title: T("q.situation.collector"), systemImage: "building.columns.fill"),
-                    OnboardingOption("attic", title: T("q.situation.attic"), systemImage: "shippingbox.fill")
-                ])
-            ),
-            OnboardingQuestion(
-                id: "interests", title: T("q.interests.title"), subtitle: T("q.interests.sub"),
-                kind: .multiChoice([
-                    OnboardingOption("porcelain_ceramics", title: T("cat.porcelain_ceramics"), systemImage: "cup.and.saucer.fill"),
-                    OnboardingOption("furniture", title: T("cat.furniture"), systemImage: "chair.lounge.fill"),
-                    OnboardingOption("painting", title: T("cat.painting"), systemImage: "photo.artframe"),
-                    OnboardingOption("silver_metal", title: T("cat.silver_metal"), systemImage: "fork.knife"),
-                    OnboardingOption("clock_watch", title: T("cat.clock_watch"), systemImage: "clock.fill"),
-                    OnboardingOption("toy", title: T("cat.toy"), systemImage: "teddybear.fill"),
-                    OnboardingOption("jewelry", title: T("cat.jewelry"), systemImage: "sparkle"),
-                    OnboardingOption("other", title: T("cat.other"), systemImage: "shippingbox.fill")
+                    OnboardingOption("inherited", title: T("q.situation.inherited"), systemImage: "house"),
+                    OnboardingOption("flea", title: T("q.situation.flea"), systemImage: "cart"),
+                    OnboardingOption("collector", title: T("q.situation.collector"), systemImage: "building.columns"),
+                    OnboardingOption("attic", title: T("q.situation.attic"), systemImage: "shippingbox")
                 ])
             )
         ]

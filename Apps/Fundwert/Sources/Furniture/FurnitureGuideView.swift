@@ -32,61 +32,53 @@ struct GuideEntry: Identifiable, Hashable {
 
 /// Merkmal-Fibel: Woran man Alter, Bauweise und Nachbauten erkennt.
 struct FurnitureGuideView: View {
-    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    Text(T("mw.guide.intro")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        .listRowBackground(Color.clear)
-                }
-                Section {
-                    ForEach(GuideEntry.all) { entry in
-                        NavigationLink { GuideDetail(entry: entry) } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: entry.symbol).foregroundStyle(theme.accent).frame(width: 28)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(entry.title).font(theme.font(.headline, weight: .semibold))
-                                    Text(entry.short).font(theme.font(.footnote)).foregroundStyle(.secondary).lineLimit(2)
-                                }
-                            }
-                            .padding(.vertical, 4)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    VStack(spacing: 0) {
+                        ForEach(GuideEntry.all) { entry in
+                            NavigationLink { GuideDetail(entry: entry) } label: { InvZeile(title: entry.title) }.buttonStyle(.plain)
                         }
                     }
-                } footer: {
-                    Text(T("mw.guide.footer"))
+                    Text(T("mw.guide.footer")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .padding(.horizontal, Inv.edge)
+                .padding(.bottom, 24)
             }
-            .scrollContentBackground(.hidden)
-            .screenBackground()
+            .background(Inv.paper.ignoresSafeArea())
+            .solidHeader()
             .navigationTitle(T("mw.tab.guide"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
         }
     }
 }
 
 struct GuideDetail: View {
-    @Environment(\.theme) private var theme
     let entry: GuideEntry
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Image(systemName: entry.symbol).font(.system(size: 44)).foregroundStyle(theme.accent)
-                Text(entry.title).font(theme.heading(.title))
-                Text(entry.body).font(theme.font(.body)).fixedSize(horizontal: false, vertical: true)
-                Card {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label(T("mw.guide.look"), systemImage: "eye").font(theme.font(.headline, weight: .bold))
-                        Text(entry.look).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+            VStack(alignment: .leading, spacing: 20) {
+                Text(entry.title).font(InvFont.head(30, relativeTo: .largeTitle)).foregroundStyle(Inv.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(entry.body).font(InvFont.text(17)).foregroundStyle(Inv.ink).fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 6) {
+                    CatalogHeading(T("mw.guide.look"))
+                    Text(entry.look).font(InvFont.text(17)).foregroundStyle(Inv.ink).fixedSize(horizontal: false, vertical: true)
                 }
-                Text(T("mw.guide.footer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(T("mw.guide.footer")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(20)
+            .padding(.horizontal, Inv.edge)
+            .padding(.bottom, 24)
         }
-        .screenBackground()
+        .background(Inv.paper.ignoresSafeArea())
+        .solidHeader()
         .navigationBarTitleDisplayMode(.inline)
     }
 }

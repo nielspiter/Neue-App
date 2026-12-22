@@ -113,5 +113,13 @@
       "title": "Nowoczesna waza dekoracyjna w dawnym stylu",
       "why": "Takie formy kopiuje się do dziś; przemawiałyby za tym ostre złocone krawędzie."
     }
+  ],
+  "rarity": "uncommon",
+  "damage_spots": [
+    {
+      "label": "Lekkie otarcie złocenia na stopie",
+      "x": 0.42,
+      "y": 0.9
+    }
   ]
 }

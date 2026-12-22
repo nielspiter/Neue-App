@@ -4,7 +4,6 @@ import PhotoCore
 /// Eigenes Wissen eintragen (Marke, Stempel, Material, Maße, Herkunft) und das Stück neu einschätzen lassen.
 /// Nutzt das gespeicherte Foto und die Belegfotos; es wird kein neues Foto gebraucht.
 struct RefineSheet: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(CoreServices.self) private var core
     @Bindable var find: Find
@@ -28,36 +27,33 @@ struct RefineSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Text(T("refine.lead")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(T("refine.lead")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+                        .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
                 }
                 Section(T("refine.mark")) {
-                    TextField(T("refine.mark.placeholder"), text: $mark, axis: .vertical)
+                    TextField(T("refine.mark.placeholder"), text: $mark, axis: .vertical).listRowBackground(Inv.card)
                 }
                 Section(T("refine.material")) {
-                    TextField(T("refine.material.placeholder"), text: $material)
+                    TextField(T("refine.material.placeholder"), text: $material).listRowBackground(Inv.card)
                 }
                 Section(T("refine.size")) {
-                    TextField(T("refine.size.placeholder"), text: $size)
+                    TextField(T("refine.size.placeholder"), text: $size).listRowBackground(Inv.card)
                 }
                 Section(T("refine.history")) {
-                    TextField(T("refine.history.placeholder"), text: $history, axis: .vertical)
+                    TextField(T("refine.history.placeholder"), text: $history, axis: .vertical).listRowBackground(Inv.card)
                 }
                 if let errorText {
-                    Section { Label(errorText, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
+                    Section { StatusPunkt(text: errorText, color: Inv.warn) }
                 }
-                Section {
-                    Button {
-                        Task { await run() }
-                    } label: {
-                        HStack {
-                            if isWorking { ProgressView().padding(.trailing, 6) }
-                            Text(isWorking ? T("refine.working") : T("refine.run"))
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                    .disabled(facts.isEmpty || isWorking || find.photo == nil)
-                } footer: {
-                    Text(T("refine.footer"))
+                Section {} footer: { Text(T("refine.footer")) }
+            }
+            .scrollContentBackground(.hidden)
+            .background(Inv.paper.ignoresSafeArea())
+            .safeAreaInset(edge: .bottom) {
+                KnopfLeiste {
+                    Button(isWorking ? T("refine.working") : T("refine.run")) { Task { await run() } }
+                        .buttonStyle(.primary)
+                        .disabled(facts.isEmpty || isWorking || find.photo == nil)
                 }
             }
             .navigationTitle(T("refine.title"))
@@ -90,7 +86,7 @@ struct RefineSheet: View {
         errorText = nil
         defer { isWorking = false }
         let images = [photo] + find.evidence.sorted { $0.key < $1.key }.map(\.value).prefix(3)
-        var context: [String: String] = ["owner_facts": facts]
+        let context: [String: String] = ["owner_facts": facts]
         do {
             let result = try await core.analysis.analyze(AntiqueAnalysis.self, imagesJPEG: Array(images), context: context)
             guard result.isUsable else {
