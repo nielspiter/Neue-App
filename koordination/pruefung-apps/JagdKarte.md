@@ -70,3 +70,8 @@ Als Nächstes: Fotolauf 50927059105 (wartet auf Mac) → Design-Blindprüfung �
 Alle Lücken aus R1 bestanden (D3 nur am Gerät). Neu durchgefallen: stille Bundesland-Vorgabe Hessen (P6-Rückschritt), Rollen-Frage ohne Wirkung, STORE.md versprach AT/CH; D8-Foto (Uhrzeit, Koordinaten).
 Nachgebessert in ad5ddbf4b: Hinweis „deutsches Recht, AT/CH eigene Regeln“ immer; Bundesland- und Rollen-Frage entfernt; Ansitz-Uhr nach Mitternacht/Rückkehr; Abschuss-Foto mit 9:41 und Sitz; Plan-Karte dunkel; Ich-Knöpfe Tinte; STORE/BEGRUENDUNG angepasst.
 Offen: CI 50941661595 (wartet auf Mac), dann neuer Fotolauf + Design-Blindprüfung R3 + Nachprüfung R3 (letzte erlaubte Runde).
+
+### Nachprüfung Runde 3 (letzte, frischer Prüfer, 22.12.) – Bericht: [JagdKarte-nachpruefung3.md](JagdKarte-nachpruefung3.md)
+Alle R2-Befunde geschlossen außer Store-Text „gemacht für DE/AT/CH“ (8 Sprachen) → im selben Zug korrigiert (Rechtsangaben nach deutschem Recht, AT/CH eigene Regeln).
+**Endstand:** bestanden P1, P4, P6, P7, D2, D4, D5, D6, D9, D11, D12 · nur am Gerät P2, P3, D3 · braucht Inhaber P5 (Netzfreigabe Gesetzestexte), D1-Beige (Ladebild Apple-Karten) · Kern D7, D10 (gemeldet) · Rest D8: „— kg“ links vom Stepper (bewusst), Grau des gesperrten Knopfs ist Kern.
+Offen nur noch: Fotos Lauf 50944932473 (wartet auf Mac) + Design-Blindprüfung R3; TestFlight sobald App-Eintrag.
