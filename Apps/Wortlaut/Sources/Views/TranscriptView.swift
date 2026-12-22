@@ -272,6 +272,7 @@ struct TranscriptView: View {
                         }
                         Button(T("transcript.speaker"), systemImage: "person.crop.circle") { speakerFor = segment }
                         Button(T("transcript.edit"), systemImage: "pencil") { editing = segment }
+                        Button(T("transcript.copy"), systemImage: "doc.on.doc") { UIPasteboard.general.string = segment.text }
                     }
             }
         }
@@ -664,7 +665,9 @@ struct ParagraphRow: View {
                 Text(segment.text)
                     .textRole(.body)
                     .foregroundStyle(P.ink)
-                    .textSelection(.enabled)
+                    // Keine Silbentrennung: Sie macht manche Absätze eine Zeile länger als gemessen und schneidet sie ab.
+                    // Kopieren steht im Menü beim langen Druck (Textauswahl würde dieses Menü verdecken).
+                    .environment(\.locale, Locale(identifier: "en"))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

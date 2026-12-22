@@ -36,6 +36,13 @@ enum AppLanguageChoice {
         return own.localizedString(forLanguageCode: code)?.capitalized(with: own) ?? code
     }
 
+    /// Text in den Anführungszeichen der gewählten Sprache: „…“, “…”, « … ».
+    static func quoted(_ text: String) -> String {
+        let language = Locale(identifier: effective)
+        let space = effective == "fr" ? "\u{00A0}" : ""
+        return (language.quotationBeginDelimiter ?? "“") + space + text + space + (language.quotationEndDelimiter ?? "”")
+    }
+
     private static var cache: (code: String, bundle: Bundle)?
 
     /// Bündel mit den Texten der gewählten Sprache; ohne Wahl das normale App-Bündel (Sprache des iPhones).

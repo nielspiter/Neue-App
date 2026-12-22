@@ -249,3 +249,7 @@
 "me.language.loading" = "Sprachpaket wird geladen …";
 "me.language.loadFailed" = "Das Laden hat nicht geklappt. Bitte die Internetverbindung prüfen.";
 "demo.fill" = "Ja, genau.|Gut, das notiere ich mir.|Verstehe.|In Ordnung.|Und wie geht es danach weiter?";
+"transcript.copy" = "Kopieren";
+"kern.onboarding.price" = "Gratis: %1$d Gespräche je Woche. Fonotinta Plus danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
+"kern.onboarding.price.trial" = "Gratis: %1$d Gespräche je Woche. Fonotinta Plus: %4$d Tage gratis testen, danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
+"kern.onboarding.price.free" = "Gratis: %d Gespräche je Woche. Den Preis für Fonotinta Plus sehen Sie, bevor etwas abgebucht wird.";

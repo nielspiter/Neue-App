@@ -247,9 +247,9 @@ struct HitRow: View {
         .accessibilityHint(T("search.play"))
     }
 
-    /// Satz in Anführungszeichen, Fundstelle in der Markertönung.
+    /// Satz in Anführungszeichen der App-Sprache, Fundstelle in der Markertönung.
     private var highlighted: AttributedString {
-        var text = AttributedString("„" + hit.snippet + "“")
+        var text = AttributedString(AppLanguageChoice.quoted(hit.snippet))
         if !query.isEmpty, let range = text.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) {
             text[range].backgroundColor = P.marker
             text[range].font = .body.weight(.semibold)

@@ -249,3 +249,7 @@
 "me.language.loading" = "Descargando …";
 "me.language.loadFailed" = "La descarga falló. Compruebe la conexión a Internet.";
 "demo.fill" = "Sí, exacto.|Bien, lo apunto.|Entiendo.|De acuerdo.|¿Y después?";
+"transcript.copy" = "Copiar";
+"kern.onboarding.price" = "Gratis: %1$d conversaciones por semana. Después, Fonotinta Plus a %2$@ al %3$@, cancelable en cualquier momento. Antes no se cobra nada.";
+"kern.onboarding.price.trial" = "Gratis: %1$d conversaciones por semana. Fonotinta Plus: %4$d días de prueba gratuita y después %2$@ al %3$@, cancelable en cualquier momento. Antes no se cobra nada.";
+"kern.onboarding.price.free" = "Gratis: %d conversaciones por semana. Verá el precio de Fonotinta Plus antes de que se cobre nada.";

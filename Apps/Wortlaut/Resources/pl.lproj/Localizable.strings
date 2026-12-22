@@ -249,3 +249,7 @@
 "me.language.loading" = "Pobieranie …";
 "me.language.loadFailed" = "Pobieranie nie powiodło się. Sprawdź połączenie z internetem.";
 "demo.fill" = "Tak, dokładnie.|Dobrze, zanotuję.|Rozumiem.|W porządku.|A co potem?";
+"transcript.copy" = "Kopiuj";
+"kern.onboarding.price" = "Za darmo: %1$d rozmowy tygodniowo. Potem Fonotinta Plus za %2$@ za %3$@, w każdej chwili możesz zrezygnować. Wcześniej nic nie jest pobierane.";
+"kern.onboarding.price.trial" = "Za darmo: %1$d rozmowy tygodniowo. Fonotinta Plus: bezpłatny okres próbny %4$d dni, potem %2$@ za %3$@, w każdej chwili możesz zrezygnować. Wcześniej nic nie jest pobierane.";
+"kern.onboarding.price.free" = "Za darmo: %d rozmowy tygodniowo. Cenę Fonotinta Plus zobaczysz, zanim cokolwiek zostanie pobrane.";

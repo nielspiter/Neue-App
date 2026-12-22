@@ -53,12 +53,12 @@ struct ProfileView: View {
                         RecognitionLanguageView(selection: languageBinding)
                     } label: {
                         HStack(spacing: 8) {
-                            Label(T("me.language"), systemImage: "mic").layoutPriority(1)
+                            Label(T("me.language"), systemImage: "mic").minimumScaleFactor(0.7)
                             Spacer(minLength: 0)
                             Text(Self.shortLanguageName(languageBinding.wrappedValue)).foregroundStyle(P.muted)
+                                .fixedSize()
                         }
                         .lineLimit(1)
-                        .minimumScaleFactor(0.75)
                     }
                     NavigationLink {
                         ExportSettingsView(options: $options)

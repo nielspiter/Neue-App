@@ -249,3 +249,7 @@
 "me.language.loading" = "Wordt gedownload …";
 "me.language.loadFailed" = "Het downloaden is niet gelukt. Controleer de internetverbinding.";
 "demo.fill" = "Ja, precies.|Goed, dat noteer ik.|Ik begrijp het.|In orde.|En daarna?";
+"transcript.copy" = "Kopieer";
+"kern.onboarding.price" = "Gratis: %1$d gesprekken per week. Daarna Fonotinta Plus voor %2$@ per %3$@, op elk moment opzegbaar. Eerder wordt er niets afgeschreven.";
+"kern.onboarding.price.trial" = "Gratis: %1$d gesprekken per week. Fonotinta Plus: %4$d dagen gratis proberen, daarna %2$@ per %3$@, op elk moment opzegbaar. Eerder wordt er niets afgeschreven.";
+"kern.onboarding.price.free" = "Gratis: %d gesprekken per week. De prijs van Fonotinta Plus ziet u voordat er iets wordt afgeschreven.";

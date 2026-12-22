@@ -124,6 +124,9 @@ enum AppRecipe {
         showsMedicalDisclaimer: false,
         // Kern-Texte, die von „Auswertungen“ sprechen oder duzen, in der Sprache dieser App.
         texts: [
+            "onboarding.price": T("kern.onboarding.price"),
+            "onboarding.price.trial": T("kern.onboarding.price.trial"),
+            "onboarding.price.free": T("kern.onboarding.price.free"),
             "paywall.calm.free": T("kern.paywall.calm.free"),
             "paywall.calm.charge": T("kern.paywall.calm.charge"),
             "paywall.calm.cancel": T("kern.paywall.calm.cancel"),
