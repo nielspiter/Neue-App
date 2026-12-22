@@ -2,145 +2,203 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start „Lesen“ (Platz 1, Entwurf 1-2): zuletzt gelesene Seite mit Lesbarkeits-Lineal, drei Zeilen mit Bildstreifen,
-/// „Weiterlesen ab Zeile …“ und darunter die Personen-Reiter mit einer kurzen Liste (keine leere Fläche).
+/// Start „Lesen“: die zuletzt gelesene Seite mit einer einzigen großen Zeile Handschrift, „Weiterlesen“ und darunter die
+/// drei Seiten davor. Personen stehen nur in der Mappe.
 struct HomeView: View {
     @Query(sort: \SavedDocument.lastOpened, order: .reverse) private var documents: [SavedDocument]
     let onScan: () -> Void
-    @State private var person = ""
-    @State private var preview: (id: PersistentIdentifier, cache: StripCache)?
+    @State private var path = NavigationPath()
+    @State private var strips: (key: String, cache: PageStrips)?
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("ManuLinea").font(Typo.caps(22)).foregroundStyle(Ink.text).accessibilityAddTraits(.isHeader)
-                        Spacer()
-                        if let last = documents.first {
-                            Text(T("home.lastRead", last.lastOpened.formatted(.relative(presentation: .named).locale(AppLang.locale))))
-                                .font(Typo.mono(14, .caption)).foregroundStyle(Ink.muted).lineLimit(1)
-                        }
-                    }
-                    if let last = documents.first, let reading = last.reading {
-                        lastRead(last, reading)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("ManuLinea").font(Typo.bold(17, .headline)).foregroundStyle(Ink.accent).padding(.bottom, 14)
+                        .accessibilityAddTraits(.isHeader)
+                    if let last = documents.first, let page = last.page {
+                        lastRead(last, page)
                     } else {
                         firstVisit
                     }
-                    shelf
+                    recent
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, StyleMetrics.margin)
                 .padding(.top, 10)
-                .padding(.bottom, StyleMetrics.floatingClearance)
+                .padding(.bottom, StyleMetrics.endPadding)
             }
             .deskBackground()
             .toolbar(.hidden, for: .navigationBar)
-            .task(id: documents.first?.persistentModelID) {
-                if let last = documents.first { preview = (last.persistentModelID, StripCache(pages: last.images)) }
-            }
             .navigationDestination(for: SavedDocument.self) { DocumentScreen(document: $0) }
             .navigationDestination(for: String.self) { _ in DemoReadingScreen() }
+            .task(id: documents.count) {
+                guard ScreenshotSupport.opensPage, path.isEmpty, let last = documents.first else { return }
+                path.append(last)
+            }
         }
     }
 
-    private func lastRead(_ document: SavedDocument, _ reading: HandwritingReading) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(document.title).font(Typo.bold(30, .title)).foregroundStyle(Ink.text)
-            Text([document.person, reading.approximateYear, reading.scriptName].filter { !$0.isEmpty }.joined(separator: " · "))
-                .font(Typo.small).foregroundStyle(Ink.muted)
-            LegibilityRuler(lines: reading.lines, current: document.lastLine)
-            RulerLegend(lines: reading.lines)
-            let lines = Self.window(reading.lines, around: document.lastLine)
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(lines) { line in
-                    HStack(alignment: .top, spacing: 10) {
-                        Text("\(line.line)").font(Typo.monoSmall).foregroundStyle(Ink.muted).frame(minWidth: 20, alignment: .trailing).padding(.top, 10)
-                        VStack(alignment: .leading, spacing: 4) {
-                            LineStrip(image: preview?.id == document.persistentModelID ? preview?.cache.strip(for: line) : nil, height: 38)
-                            MarkedLineText(text: Readings.apply(line.modern, line: line, chosen: document.chosenReadings),
-                                           words: line.uncertainWords.filter { document.chosenReadings[Readings.key(line, $0)] == nil },
-                                           font: Typo.reading)
-                            if !line.uncertainWords.isEmpty {
-                                Text(T("reading.readings", line.uncertainWords.reduce(0) { $0 + max(1, $1.readings.count) }))
-                                    .font(Typo.monoSmall).foregroundStyle(Ink.unsure)
-                            }
-                        }
-                    }
-                }
-            }
-            .padding(.top, 4)
-            NavigationLink(value: document) {
-                HStack {
-                    Text(T("home.continue", document.lastLine)).font(Typo.bold(18))
-                    Spacer()
-                    Image(systemName: "arrow.right")
-                }
-                .foregroundStyle(Ink.text)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 54)
-                .background(Ink.tint, in: Capsule())
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
-
-    /// Drei Zeilen rund um die zuletzt gelesene Zeile.
-    static func window(_ lines: [ReadLine], around current: Int) -> [ReadLine] {
-        guard !lines.isEmpty else { return [] }
-        let index = lines.firstIndex { $0.line >= current } ?? lines.count - 1
-        let start = max(0, min(index - 1, lines.count - 3))
-        return Array(lines[start..<min(lines.count, start + 3)])
-    }
-
-    /// Erster Besuch: Beispiel zeigen statt leerer Fläche.
-    private var firstVisit: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(T("home.empty.title")).font(Typo.bold(30, .title)).foregroundStyle(Ink.text)
-            Text(T("home.empty.body", AppRecipe.freePages)).font(Typo.body).foregroundStyle(Ink.text)
+    private func lastRead(_ document: SavedDocument, _ page: PageText) -> some View {
+        let line = SavedDocument.current(in: page.reading.lines, page: document.lastPage, line: document.lastLine)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(document.title).font(Typo.bold(30, .title1)).foregroundStyle(Ink.text)
                 .fixedSize(horizontal: false, vertical: true)
-            if let demo = UIImage(named: "demo-feldpost.jpg") {
-                LineStrip(image: LineGeometry.strip(of: demo, top: 0.299, bottom: 0.381), height: 42)
-                Text(T("home.empty.sample")).font(Typo.reading).foregroundStyle(Ink.text)
-                Text(T("home.empty.sample.translation")).font(Typo.italic(18)).foregroundStyle(Ink.translation)
+            Text([document.person, page.reading.approximateYear, page.reading.scriptName].filter { !$0.isEmpty }.joined(separator: " · "))
+                .font(Typo.small).foregroundStyle(Ink.muted).padding(.top, 4)
+            LegibilityRuler(lines: page.reading.lines, current: line?.id).padding(.top, 14)
+            RulerLegend(lines: page.reading.lines).padding(.top, 8)
+            if let line {
+                LargeLine(strips: strips?.key == key(document, line) ? strips?.cache : nil, line: line).padding(.top, 20)
+                MarkedLineText(text: page.modern(line), line: line, words: page.openWords(line), font: Typo.reading).padding(.top, 10)
+                NavigationLink(value: document) {
+                    Text(Self.continueTitle(line, pages: page.reading.pageCount)).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(BlockButtonStyle(filled: true))
+                .padding(.top, 18)
+                .task(id: key(document, line)) {
+                    // Schon fertig ausgeschnitten (Rückkehr von einer Seite): nichts neu rechnen.
+                    if let strips, strips.key == key(document, line), strips.cache.isReady(line) { return }
+                    let cache = PageStrips(pages: document.images)
+                    strips = (key(document, line), cache)
+                    await cache.prepare([line], in: page)
+                }
             }
-            Button(action: onScan) {
-                Label(T("home.empty.scan"), systemImage: "text.viewfinder").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(BlockButtonStyle(filled: true))
-            NavigationLink(value: "demo") {
-                Text(T("home.empty.demo")).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(BlockButtonStyle())
         }
     }
 
-    @ViewBuilder private var shelf: some View {
-        let people = Folder.people(documents)
-        if !people.isEmpty {
+    /// Ändert sich die Zeile oder ihre Lage, wird neu ausgeschnitten.
+    private func key(_ document: SavedDocument, _ line: ReadLine) -> String {
+        "\(document.persistentModelID.hashValue)|\(line.id)|\(document.edits.offsets[line.id] ?? 0)"
+    }
+
+    static func continueTitle(_ line: ReadLine, pages: Int) -> String {
+        pages > 1 ? T("home.continue.page", line.page, line.line) : T("home.continue", line.line)
+    }
+
+    /// Erster Besuch: eine Zeile, die sich vor den Augen in Druckschrift verwandelt, statt leerer Fläche.
+    private var firstVisit: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("home.empty.title")).font(Typo.bold(30, .title1)).foregroundStyle(Ink.text)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("home.empty.body", AppRecipe.freePages)).font(Typo.body).foregroundStyle(Ink.muted)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+            SampleLine().padding(.top, 28)
+            Button(action: onScan) { Text(T("home.empty.scan")).frame(maxWidth: .infinity) }
+                .buttonStyle(BlockButtonStyle(filled: true)).padding(.top, 28)
+            NavigationLink(value: "demo") { Text(T("home.empty.demo")).frame(maxWidth: .infinity) }
+                .buttonStyle(BlockButtonStyle()).padding(.top, 12)
+        }
+    }
+
+    /// Bis zu drei weitere Seiten, zuletzt geöffnete zuerst.
+    @ViewBuilder private var recent: some View {
+        let others = documents.dropFirst().prefix(3)
+        if !others.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                IndexTabs(titles: people, selection: Binding(get: { person.isEmpty ? people[0] : person }, set: { person = $0 }))
-                VStack(spacing: 0) {
-                    ForEach(Folder.documents(of: person.isEmpty ? people[0] : person, in: documents).prefix(4)) { document in
-                        NavigationLink(value: document) {
-                            HStack(spacing: 10) {
-                                KindMark(kind: document.reading?.documentKind ?? "other")
-                                Text(document.title).font(Typo.body).foregroundStyle(Ink.text).lineLimit(2)
-                                Spacer(minLength: 8)
-                                Text(document.reading?.approximateYear ?? "").font(Typo.mono(15)).foregroundStyle(Ink.text)
-                            }
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 50)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        Rectangle().fill(Ink.hair).frame(height: 1).padding(.horizontal, 14)
+                RuleLabel(text: T("home.recent")).padding(.bottom, 2)
+                ForEach(others) { document in
+                    NavigationLink(value: document) { DocumentRow(document: document) }.buttonStyle(.plain)
+                }
+            }
+            .padding(.top, 28)
+        }
+    }
+}
+
+/// Eine Seite in einer Liste: Titel, Jahr, Pfeil, Haarlinie.
+struct DocumentRow: View {
+    let document: SavedDocument
+
+    var body: some View {
+        let reading = document.reading
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                KindMark(kind: reading?.documentKind ?? "other")
+                Text(document.title).font(Typo.body).foregroundStyle(Ink.text).lineLimit(2)
+                Spacer(minLength: 8)
+                Text(reading?.approximateYear ?? "").font(Typo.small.monospacedDigit()).foregroundStyle(Ink.muted)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.muted)
+            }
+            .frame(minHeight: 55)
+            Rectangle().fill(Ink.rule).frame(height: 0.5)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Eine Zeile Handschrift groß: lange Zeilen auf zwei Reihen verteilt, damit die Schrift wirklich zu sehen ist.
+struct LargeLine: View {
+    let strips: PageStrips?
+    let line: ReadLine
+    private static let height: CGFloat = 64
+
+    var body: some View {
+        Group {
+            if let ink = strips?.ink(of: line), !ink.words.isEmpty {
+                let layout = RulerLayout(ink: ink, parts: Self.parts(ink), width: StyleMetrics.contentWidth, height: Self.height)
+                VStack(spacing: 2) {
+                    ForEach(layout.rows.indices, id: \.self) { index in
+                        Canvas { context, size in Self.draw(layout, row: index, in: context, size: size) }.frame(height: Self.height)
                     }
                 }
-                .sheetBox()
+            } else {
+                HandwritingStrip(strips: strips, line: line, height: Self.height)
             }
-            .padding(.top, 8)
+        }
+        .accessibilityHidden(true)
+    }
+
+    /// Zwei Reihen, wenn die Schrift in einer deutlich kleiner als die Reihe wäre.
+    private static func parts(_ ink: InkLine) -> Int {
+        let scale = StyleMetrics.contentWidth / max(1, ink.right - ink.left)
+        return ink.height * scale < height * 0.85 && ink.words.count >= 4 ? 2 : 1
+    }
+
+    private static func draw(_ layout: RulerLayout, row index: Int, in context: GraphicsContext, size: CGSize) {
+        let row = layout.rows[index], ink = layout.ink
+        let left = ink.words[row.slots.lowerBound].start
+        let lean = ink.slant * size.height / 2
+        let from = row.slots.lowerBound == 0 ? -size.width : ((ink.words[row.slots.lowerBound - 1].end + left) / 2 - left) * row.scale
+        let last = row.slots.upperBound - 1
+        let to = last == ink.words.count - 1 ? 2 * size.width : ((ink.words[last].end + ink.words[last + 1].start) / 2 - left) * row.scale
+        var clip = Path()
+        clip.move(to: CGPoint(x: from + lean, y: 0)); clip.addLine(to: CGPoint(x: to + lean, y: 0))
+        clip.addLine(to: CGPoint(x: to - lean, y: size.height)); clip.addLine(to: CGPoint(x: from - lean, y: size.height)); clip.closeSubpath()
+        var writing = context
+        writing.clip(to: clip)
+        var image = writing.resolve(Image(uiImage: ink.image).renderingMode(.template))
+        image.shading = .color(Ink.text)
+        writing.draw(image, in: CGRect(x: -left * row.scale, y: (size.height - ink.height * row.scale) / 2, width: ink.width * row.scale, height: ink.height * row.scale))
+    }
+}
+
+/// Beispielzeile auf dem leeren Start: Das Lineal läuft einmal darüber und bleibt in der Mitte stehen.
+struct SampleLine: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var layout: RulerLayout?
+    @State private var progress = 0.0
+
+    var body: some View {
+        ZStack(alignment: .leading) {
+            if let layout {
+                RulerLineCanvas(layout: layout, progress: progress, showsRuler: true)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: StyleMetrics.line, alignment: .leading)
+        .overlay(alignment: .bottom) { Rectangle().fill(Ink.rule).frame(height: 0.5).offset(y: 6) }
+        .accessibilityElement()
+        .accessibilityLabel(T("home.empty.sample"))
+        .task {
+            guard layout == nil, let demo = UIImage(named: "demo-feldpost.jpg"), let line = ScreenshotSupport.demoReading()?.lines.dropFirst(2).first,
+                  let strip = LineGeometry.strip(of: demo, top: line.top, bottom: line.bottom) else { return }
+            let words = line.original
+            guard let ink = await Task.detached(operation: { InkMask.make(from: strip, text: words) }).value else { return }
+            let made = RulerLayout(ink: ink, printed: PrintLayout.assign(Words.tokens(line.modern), to: ink.words.count), kept: [], width: StyleMetrics.contentWidth)
+            layout = made
+            guard !reduceMotion, !ScreenshotSupport.isShot else { progress = made.half; return }
+            try? await Task.sleep(for: .milliseconds(500))
+            withAnimation(.easeInOut(duration: 1.6)) { progress = made.half }
         }
     }
 }
@@ -190,7 +248,7 @@ struct DocumentScreen: View {
                     Button(T("doc.person"), systemImage: "person.crop.rectangle") { newPerson = document.person; renaming = true }
                     Button(T("doc.delete"), systemImage: "trash", role: .destructive) { confirmDelete = true }
                 } label: {
-                    Image(systemName: "ellipsis.circle").accessibilityLabel(T("doc.more"))
+                    Image(systemName: "person.crop.rectangle").accessibilityLabel(T("doc.manage"))
                 }
             }
         }
@@ -215,7 +273,7 @@ struct DocumentScreen: View {
 struct DemoReadingScreen: View {
     var body: some View {
         if let reading = ScreenshotSupport.demoReading() {
-            ReadingView(reading: reading, images: [], isDemo: true, target: "en")
+            ReadingView(reading: reading, images: [], isDemo: true, target: ScreenshotSupport.demoLanguage)
         }
     }
 }

@@ -2,8 +2,8 @@ import Foundation
 import SwiftUI
 
 /// Sprache der App (Ich → „Sprache der App“): „Wie das iPhone“ oder eine der acht Sprachen, sofort wirksam.
-/// Die Texte der App kommen aus dem gewählten `<sprache>.lproj`. Texte des Kerns folgen der Wahl nach dem nächsten
-/// Start (über `AppleLanguages`), bis der Kern eine eigene Umschaltung hat (APP.md, Wünsche an den Kern).
+/// Die Texte der App kommen aus dem gewählten `<sprache>.lproj`, die des Kerns über `CoreWording`. Nur Dialoge von iOS selbst
+/// (z. B. die Frage nach der Kamera) folgen erst beim nächsten Start (über `AppleLanguages`).
 enum AppLang {
     static let codes = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
     static let key = "zeilenweise.appLanguage"
@@ -34,7 +34,7 @@ enum AppLang {
         return found
     }
 
-    /// Wählt die Sprache. Kern-Texte und Systemdialoge folgen beim nächsten Start.
+    /// Wählt die Sprache. Dialoge von iOS folgen beim nächsten Start.
     static func choose(_ code: String) {
         let defaults = UserDefaults.standard
         if code == system || !codes.contains(code) {
@@ -80,4 +80,32 @@ extension Date {
     var shortDay: String {
         formatted(Date.FormatStyle(date: .numeric, time: .omitted).locale(AppLang.locale))
     }
+}
+
+/// Wortlaut der Kern-Texte (Kamera, Bezahlseite, Einstellungen) für diese App: in der gewählten App-Sprache, auf Deutsch in der
+/// Sie-Form wie der Rest der App, und mit den Angaben, die nur hier stimmen (Seiten statt Auswertungen, was gelöscht wird).
+enum CoreWording {
+    static func texts(for language: String) -> [String: String] {
+        // Spricht die App eine andere Sprache als das iPhone, kommen alle Kern-Texte aus deren Übersetzung.
+        var out = AppLang.chosen == AppLang.system ? [:] : bundled(language)
+        if language == "de" { out.merge(formal) { _, own in own } }
+        for key in ["settings.delete.message", "settings.freeLeft", "plan.pack", "paywall.restore", "paywall.terms", "paywall.calm.free"] {
+            out[key] = T("core.\(key)")
+        }
+        return out
+    }
+
+    /// Übersetzung aus dem Paket des Kerns.
+    static func bundled(_ language: String) -> [String: String] {
+        guard let url = Bundle.main.url(forResource: "PhotoCore_PhotoCore", withExtension: "bundle"), let core = Bundle(url: url),
+              let table = core.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language),
+              let texts = NSDictionary(contentsOf: table) as? [String: String] else { return [:] }
+        return texts
+    }
+
+    /// Deutsche Kern-Texte in der Sie-Form (`Resources/core-sie.json`).
+    static let formal: [String: String] = {
+        guard let url = Bundle.main.url(forResource: "core-sie", withExtension: "json"), let data = try? Data(contentsOf: url) else { return [:] }
+        return (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
+    }()
 }

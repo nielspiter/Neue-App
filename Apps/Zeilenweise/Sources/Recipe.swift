@@ -6,19 +6,19 @@ enum AppRecipe {
     static let appID = "zeilenweise"
     static let freePages = 3
 
-    /// Aufbau-Variante aus APP.md (classic · counter · rows · straightToScan · comparison · beam · none · timeline ·
+    /// Aufbau-Variante aus APP.md (quiet · counter · rows · straightToScan · calm · beam · none · timeline ·
     /// outlined · capsule/solid · plain · semibold). Farben aus dem Grundstil „UV-Licht“ (Style.swift, Runde 2).
     static let theme: Theme = {
         var theme = Theme.premium(
             accent: Ink.accent,
             scanSymbol: "text.viewfinder",
             layout: LayoutVariants(
-                shell: .classic,
+                shell: .quiet,
                 onboardingProgress: .counter,
                 onboardingOptions: .rows,
                 onboardingCentered: false,
                 entry: .straightToScan,
-                paywall: .comparison,
+                paywall: .calm,
                 discovery: .beam,
                 captureFrame: .none,
                 roadmap: .timeline,
@@ -34,7 +34,8 @@ enum AppRecipe {
         return theme
     }()
 
-    static let config = AppConfig(
+    /// Neu berechnet, wenn die Sprache der App wechselt (auch die Texte des Kerns folgen dann sofort).
+    static var config: AppConfig { AppConfig(
         id: appID,
         displayName: "ManuLinea",
         theme: theme,
@@ -56,8 +57,9 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
-    )
+        showsMedicalDisclaimer: false,
+        texts: CoreWording.texts(for: AppLang.effective)
+    ) }
 
     /// Neu berechnet, wenn die Sprache der App wechselt.
     static var paywall: PaywallContent {
@@ -65,11 +67,11 @@ enum AppRecipe {
             headline: T("paywall.headline"),
             subheadline: T("paywall.sub"),
             benefits: [
-                PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.pages"), freeValue: "\(freePages)×", premiumValue: "300"),
-                PaywallBenefit(systemImage: "text.alignleft", text: T("paywall.b.lines"), freeValue: "✓"),
-                PaywallBenefit(systemImage: "questionmark.square.dashed", text: T("paywall.b.words"), freeValue: "✓"),
-                PaywallBenefit(systemImage: "person.text.rectangle", text: T("paywall.b.people"), freeValue: "✓"),
-                PaywallBenefit(systemImage: "book.closed", text: T("paywall.b.dictionary"), freeValue: "✓")
+                PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.pages", MonthlyPages.limit)),
+                PaywallBenefit(systemImage: "text.alignleft", text: T("paywall.b.lines")),
+                PaywallBenefit(systemImage: "questionmark.square.dashed", text: T("paywall.b.words")),
+                PaywallBenefit(systemImage: "person.text.rectangle", text: T("paywall.b.people")),
+                PaywallBenefit(systemImage: "book.closed", text: T("paywall.b.dictionary"))
             ],
             symbol: "text.viewfinder",
             freeNote: T("paywall.free", freePages)
@@ -89,6 +91,7 @@ enum AppRecipe {
             ],
             // Alte Tinte ist oft blass: die Prüfung „zu dunkel/unscharf“ bleibt an, damit schlechte Fotos nichts kosten.
             checksPhotoQuality: true,
+            consentNote: T("consent.note"),
             // Feine Handschrift braucht schärfere Fotos (Kosten je Seite: Hürde H4, SOLL.md 13).
             sendsFineDetail: true,
             context: { ["target_language": TargetLanguage.current] },

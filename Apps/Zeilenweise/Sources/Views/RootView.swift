@@ -9,16 +9,17 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @SceneStorage("zeilenweise.tab") private var tab = "home"
     @State private var showScan = false
+    @State private var showLimit = false
     let onLanguageChange: () -> Void
 
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "home", title: T("tab.home"), systemImage: "text.alignleft") {
-                    HomeView(onScan: { showScan = true })
+                ShellTab(id: "home", title: T("tab.home"), systemImage: "text.justify.left") {
+                    HomeView(onScan: scan)
                 },
                 ShellTab(id: "folder", title: T("tab.folder"), systemImage: "folder") {
-                    FolderView(onScan: { showScan = true })
+                    FolderView(onScan: scan)
                 },
                 ShellTab(id: "dictionary", title: T("tab.dictionary"), systemImage: "book") {
                     DictionaryView()
@@ -29,32 +30,62 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
-            onScan: { showScan = true }
+            onScan: scan
         )
         .badgeCelebration(store: badges)
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+            // Reste eines abgebrochenen Teilens vom letzten Mal.
+            ExportFolder.clear()
+        }
+        .alert(T("limit.title", MonthlyPages.limit), isPresented: $showLimit) {
+            Button(T("common.close"), role: .cancel) {}
+        } message: {
+            Text(T("limit.text", MonthlyPages().renewal.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))))
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<HandwritingReading, AnyView>(
                 config: AppRecipe.scanConfig(),
-                countsAsScan: { $0.isUsable },
+                countsAsScan: { output in
+                    // Im Abo zählt die App selbst (der Kern zählt nur Gratis- und Paket-Seiten).
+                    if output.isUsable, core.purchases.hasAccess { MonthlyPages().note(output.fingerprint) }
+                    return output.isUsable
+                },
                 rejection: { output in
                     output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("result.none.tip") : output.note)
                 },
                 onClose: { showScan = false }
             ) { scan in
-                AnyView(ResultScreen(scan: scan, onSaved: { tab = "home" }))
+                AnyView(ResultScreen(scan: scan, onSaved: { tab = "home" }, onLimit: { showScan = false; limitReached() }))
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            showScan = true
+            scan()
         }
     }
+
+    /// Im Abo sind 300 Seiten im Monat enthalten. Danach öffnet sich statt der Kamera ein Hinweis mit dem nächsten Termin.
+    private func scan() {
+        if MonthlyPages.blocks(core) { showLimit = true } else { showScan = true }
+    }
+
+    private func limitReached() {
+        Task { @MainActor in
+            // Warten, bis der Foto-Ablauf geschlossen ist.
+            try? await Task.sleep(for: .milliseconds(700))
+            showLimit = true
+        }
+    }
+}
+
+extension MonthlyPages {
+    /// Abo aktiv und Monatsmenge verbraucht. Seiten aus einem gekauften Paket gelten nur ohne Abo.
+    @MainActor
+    static func blocks(_ core: CoreServices) -> Bool { core.purchases.hasAccess && MonthlyPages().isUsedUp }
 }
 
 /// Frisches Ergebnis im Foto-Ablauf: Lesung zeilenweise, „In Mappe“ legt die Seite ab.
@@ -64,28 +95,41 @@ struct ResultScreen: View {
     @Environment(CoreServices.self) private var core
     let scan: ScanResult<HandwritingReading>
     let onSaved: () -> Void
+    let onLimit: () -> Void
     @State private var target = TargetLanguage.current
+    @State private var isSaved = false
+    @State private var asksToClose = false
 
     var body: some View {
         NavigationStack {
-            ReadingView(reading: scan.output, images: scan.images, isDemo: scan.isDemo, target: target,
-                        onSave: save, onRetake: scan.retake)
+            ReadingView(reading: scan.output, images: scan.images, isDemo: scan.isDemo, target: scan.isDemo ? ScreenshotSupport.demoLanguage : target,
+                        onSave: save, onRetake: retake, onDone: scan.close, onSavedChange: { isSaved = $0 })
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(T("common.close")) { scan.close() }
+                        Button(T("common.close")) { if isSaved { scan.close() } else { asksToClose = true } }
                     }
+                }
+                .confirmationDialog(T("result.close.title"), isPresented: $asksToClose, titleVisibility: .visible) {
+                    Button(T("result.close.discard"), role: .destructive) { scan.close() }
+                    Button(T("common.cancel"), role: .cancel) {}
+                } message: {
+                    Text(T("result.close.text"))
                 }
         }
     }
 
-    private func save(_ chosen: [String: String]) -> SavedDocument? {
+    private func retake() {
+        if MonthlyPages.blocks(core) { onLimit() } else { scan.retake() }
+    }
+
+    private func save(_ edits: PageEdits) -> SavedDocument? {
         let pages = (scan.isDemo ? [UIImage(named: "demo-feldpost.jpg")].compactMap { $0 } : scan.images)
-            .compactMap { ImagePrep.uploadJPEG(ImagePrep.resized($0, maxSide: 2048)) }
-        let document = SavedDocument(reading: scan.output, pages: pages, targetLanguage: target, chosen: chosen)
+            .compactMap { ImagePrep.uploadJPEG(ImagePrep.resized($0, maxSide: 2048), fine: true) }
+        let document = SavedDocument(reading: scan.output, pages: pages, targetLanguage: scan.isDemo ? ScreenshotSupport.demoLanguage : target, edits: edits)
         context.insert(document)
-        try? context.save()
+        guard (try? context.save()) != nil else { return nil }
         let all = (try? context.fetch(FetchDescriptor<SavedDocument>())) ?? []
-        Achievements.evaluate(documents: all, decidedWord: !chosen.isEmpty, badges: badges)
+        Achievements.evaluate(documents: all, decidedWord: !edits.chosen.isEmpty, badges: badges)
         core.notePositiveMoment()
         onSaved()
         return document
@@ -99,13 +143,31 @@ enum ScreenshotSupport {
     /// `-shotWord YES`: im Ergebnis gleich das Wort-Detail des ersten unsicheren Worts öffnen.
     static var opensWord: Bool { UserDefaults.standard.bool(forKey: "shotWord") }
 
+    /// `-shotEdit YES`: „Zeile ändern“ der ersten unsicheren Zeile öffnen.
+    static var opensEditor: Bool { UserDefaults.standard.bool(forKey: "shotEdit") }
+    /// `-shotPhoto YES`: das Originalfoto öffnen.
+    static var opensPhoto: Bool { UserDefaults.standard.bool(forKey: "shotPhoto") }
+    /// `-shotOpen YES`: vom Start aus die zuletzt gelesene Seite öffnen („Weiterlesen“).
+    static var opensPage: Bool { UserDefaults.standard.bool(forKey: "shotOpen") }
+    /// `-shotTranslation fr`: Übersetzung in dieser Sprache zeigen.
+    static var translation: String? { UserDefaults.standard.string(forKey: "shotTranslation") }
+    /// `-shotEnd YES`: „Ich“ gleich ganz nach unten rollen.
+    static var scrollsToEnd: Bool { UserDefaults.standard.bool(forKey: "shotEnd") }
+    /// `-shotSettings YES`: „Abo, Rechtliches, Daten löschen“ öffnen, ganz unten.
+    static var opensSettings: Bool { UserDefaults.standard.bool(forKey: "shotSettings") }
+    /// Beim Fotografieren keine Bewegung abwarten.
+    static var isShot: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
+
+    /// Sprache der mitgelieferten Übersetzung in `DemoReading.json`.
+    static let demoLanguage = "en"
+
     static func demoReading() -> HandwritingReading? {
         guard let url = Bundle.main.url(forResource: "DemoReading", withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(HandwritingReading.self, from: data)
     }
 
-    /// Drei Seiten zu zwei Personen, damit Start, Mappe und Wörterbuch echte Inhalte zeigen.
+    /// Vier Seiten zu drei Personen, damit Start, Mappe und Wörterbuch echte Inhalte zeigen.
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo"),
               ((try? context.fetchCount(FetchDescriptor<SavedDocument>())) ?? 0) == 0,
@@ -132,9 +194,16 @@ enum ScreenshotSupport {
         husum.people = [Person(name: "Johann Friedrich Hansen", role: "", uncertain: false)]
         husum.events = []
 
-        let samples: [(HandwritingReading, Int, Int)] = [(husum, -40, 5), (baptism, -12, 3), (demo, -1, 4)]
+        var postcard = demo
+        postcard.title = T("demo.postcard.title")
+        postcard.documentKind = "postcard"
+        postcard.approximateYear = "1909"
+        postcard.people = [Person(name: "Anna Petersen", role: "", uncertain: false)]
+        postcard.events = []
+
+        let samples: [(HandwritingReading, Int, Int)] = [(postcard, -55, 2), (husum, -40, 5), (baptism, -12, 3), (demo, -1, 4)]
         for (reading, days, lastLine) in samples {
-            let document = SavedDocument(reading: reading, pages: page, targetLanguage: "en")
+            let document = SavedDocument(reading: reading, pages: page, targetLanguage: demoLanguage)
             document.createdAt = calendar.date(byAdding: .day, value: days, to: .now) ?? .now
             document.lastOpened = calendar.date(byAdding: .day, value: days, to: .now) ?? .now
             document.lastLine = lastLine

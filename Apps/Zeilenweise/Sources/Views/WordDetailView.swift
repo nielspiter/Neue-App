@@ -1,147 +1,187 @@
 import SwiftUI
 import PhotoCore
 
-/// Wort-Detail (Platz 1, Entwurf 4-2): Ausschnitt groß, Lesarten mit Sicherheits-Balken, „nehmen“, Begriff erklärt.
+/// Wort-Detail: Ausschnitt groß, Lesarten als ganze antippbare Zeilen mit Haken, Vorschau der Zeile, Begriff erklärt.
 struct WordDetailView: View {
     let title: String
     let line: ReadLine
     let word: UncertainWord
-    let strip: UIImage?
-    let chosen: String?
+    let strips: PageStrips?
+    let page: PageText
     let onChoose: (String) -> Void
 
     @State private var ownReading = ""
-    @State private var zoom: CGFloat = 1
+    @FocusState private var isTyping: Bool
+
+    private var chosen: String? { page.edits.chosen[PageText.key(line, word)] }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text(T("word.where", title, line.line)).font(Typo.small).foregroundStyle(Ink.accent)
-                cutout
-                RuleLabel(text: T("word.readings", readings.count))
-                VStack(spacing: 0) {
-                    ForEach(Array(readings.enumerated()), id: \.element.id) { index, reading in
-                        readingRow(reading, primary: chosen.map { $0 == reading.text } ?? (index == 0))
-                        Rectangle().fill(Ink.rule).frame(height: 1)
-                    }
-                }
-                if let explanation {
-                    explained(explanation)
-                }
-                ownField
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("word.where", title, line.line)).font(Typo.small).foregroundStyle(Ink.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                cutout.padding(.top, 20)
+                RuleLabel(text: T("word.question")).padding(.top, 28).padding(.bottom, 4)
+                ForEach(options) { option in row(option) }
+                ownField.padding(.top, 14)
+                preview.padding(.top, 28)
+                if let explanation { explained(explanation).padding(.top, 28) }
             }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 12)
+            .padding(.horizontal, StyleMetrics.margin)
+            .padding(.top, 8)
+            .padding(.bottom, StyleMetrics.endPadding)
         }
+        .scrollDismissesKeyboard(.interactively)
         .deskBackground()
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private var readings: [WordReading] {
-        word.readings.isEmpty ? [WordReading(text: word.text, confidence: "low")] : word.readings
+    /// Lesarten der KI, dazu die selbst eingetippte, falls gewählt.
+    private var options: [WordReading] {
+        var list = word.readings.isEmpty ? [WordReading(text: word.text, confidence: "low")] : word.readings
+        if let chosen, !list.contains(where: { $0.text == chosen }) { list.append(WordReading(text: chosen, confidence: "own")) }
+        return list
     }
 
-    /// Ausschnitt: Zeilenstreifen groß und mittig, mit zwei Fingern vergrößerbar; Hinweis darunter statt über der Schrift.
-    private var cutout: some View {
-        VStack(alignment: .trailing, spacing: 6) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Ink.strip)
-                if let strip {
-                    Image(uiImage: strip)
-                        .resizable()
-                        .scaledToFit()
-                        .scaleEffect(zoom)
-                        .gesture(MagnificationGesture().onChanged { zoom = min(4, max(1, $0)) })
-                        .padding(8)
-                }
-            }
-            .frame(height: cutoutHeight)
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(Ink.unsure, style: StrokeStyle(lineWidth: 2, dash: [6, 4])))
-            .accessibilityLabel(T("word.a11y.cutout", word.text))
-            if strip != nil {
-                Text(T("word.zoom")).font(Typo.small).foregroundStyle(Ink.muted)
+    // MARK: Ausschnitt
+
+    /// Das fragliche Wort groß: Tinte freigestellt, rundum etwas von den Nachbarwörtern, gepunktete Linie darunter.
+    @ViewBuilder private var cutout: some View {
+        Group {
+            if let ink = strips?.ink(of: line), let slot, ink.words.indices.contains(slot) {
+                WordCutout(ink: ink, slot: slot)
+            } else {
+                HandwritingStrip(strips: strips, line: line, height: 64)
             }
         }
+        .accessibilityElement()
+        .accessibilityLabel(T("word.a11y.cutout", word.text))
     }
 
-    /// Höhe nach Seitenverhältnis des Streifens, damit kein leeres Feld entsteht (60–170 pt).
-    private var cutoutHeight: CGFloat {
-        guard let strip, strip.size.width > 0 else { return 90 }
-        let width = UIScreen.main.bounds.width - 36 - 16
-        return min(170, max(60, width * strip.size.height / strip.size.width + 16))
+    private var slot: Int? {
+        guard let place = Words.range(of: word.placeInOriginal(of: line), nth: word.nthOriginal, in: line.original) else { return nil }
+        let before = Words.tokens(String(line.original[..<place.lowerBound])).count
+        let glued = place.lowerBound > line.original.startIndex && !line.original[line.original.index(before: place.lowerBound)].isWhitespace
+        return glued ? max(0, before - 1) : before
     }
 
-    private func readingRow(_ reading: WordReading, primary: Bool) -> some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(reading.text).font(Typo.bold(30, .title)).foregroundStyle(Ink.text)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                HStack(spacing: 8) {
-                    HStack(spacing: 3) {
-                        ForEach(0..<5, id: \.self) { i in
-                            RoundedRectangle(cornerRadius: 2).fill(i < reading.bars ? Ink.text : Ink.hair).frame(width: 12, height: 10)
-                        }
+    // MARK: Lesarten
+
+    private func row(_ option: WordReading) -> some View {
+        let selected = option.text == chosen
+        return Button {
+            Haptics.tick()
+            onChoose(option.text)
+        } label: {
+            VStack(spacing: 0) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(option.text).font(Typo.bold(24, .title2)).foregroundStyle(Ink.text)
+                            .lineLimit(1).minimumScaleFactor(0.75)
+                        Text(T("word.confidence.\(["high", "medium", "own"].contains(option.confidence) ? option.confidence : "low")"))
+                            .font(Typo.small).foregroundStyle(Ink.muted).lineLimit(1).minimumScaleFactor(0.75)
                     }
-                    Text(T("word.confidence.\(["high", "medium"].contains(reading.confidence) ? reading.confidence : "low")"))
-                        .font(Typo.small).foregroundStyle(Ink.muted)
-                        .lineLimit(1).fixedSize()
+                    Spacer(minLength: 8)
+                    Image(systemName: "checkmark").font(.system(size: 20, weight: .semibold)).foregroundStyle(Ink.accent)
+                        .opacity(selected ? 1 : 0)
                 }
+                .frame(minHeight: 72)
+                Rectangle().fill(Ink.rule).frame(height: 0.5)
             }
-            Spacer(minLength: 8)
-            Button(T("word.take")) { onChoose(reading.text) }
-                .buttonStyle(BlockButtonStyle(filled: primary))
-                .accessibilityLabel(T("word.take.a11y", reading.text))
+            .contentShape(Rectangle())
         }
-        .padding(.vertical, 14)
-    }
-
-    private var explanation: (String, String, String?)? {
-        if let entry = readings.lazy.compactMap({ Glossary.entry(for: $0.text) }).first ?? Glossary.entry(for: word.text) {
-            return (entry.term, entry.meaningText(), entry.todayText())
-        }
-        if !word.term.isEmpty { return (word.text, word.term, nil) }
-        return nil
-    }
-
-    private func explained(_ item: (String, String, String?)) -> some View {
-        HStack(spacing: 0) {
-            Rectangle().fill(Ink.translation).frame(width: 4)
-            VStack(alignment: .leading, spacing: 6) {
-                RuleLabel(text: T("word.term"))
-                Text(item.0).font(Typo.bold(20)).foregroundStyle(Ink.text)
-                Text(item.1).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
-                if let today = item.2, !today.isEmpty {
-                    Text(T("dict.today", today)).font(Typo.italic(17)).foregroundStyle(Ink.translation)
-                }
-            }
-            .padding(.leading, 14)
-            .padding(.vertical, 4)
-        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
     private var ownField: some View {
-        HStack {
+        HStack(spacing: 8) {
             TextField(T("word.own"), text: $ownReading)
                 .font(Typo.body)
+                .focused($isTyping)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.done)
                 .onSubmit(takeOwn)
             if !ownReading.trimmingCharacters(in: .whitespaces).isEmpty {
-                Button(T("word.take"), action: takeOwn).buttonStyle(BlockButtonStyle(filled: true))
+                Button(T("word.take"), action: takeOwn).font(Typo.bold(17)).foregroundStyle(Ink.accent).frame(minHeight: 44)
             }
         }
-        .padding(12)
-        .frame(minHeight: 54)
-        .overlay(Rectangle().stroke(Ink.rule, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+        .padding(.horizontal, 16)
+        .frame(minHeight: StyleMetrics.pill)
+        .background(Ink.hair, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private func takeOwn() {
         let text = ownReading.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         onChoose(text)
+        ownReading = ""
+        isTyping = false
+    }
+
+    // MARK: Vorschau und Begriff
+
+    /// So steht die ganze Zeile mit der gewählten Lesart da.
+    private var preview: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            RuleLabel(text: T("word.preview"))
+            MarkedLineText(text: page.modern(line), line: line, words: page.openWords(line), font: Typo.reading)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var explanation: (String, String, String?)? {
+        let texts = word.readings.map(\.text) + [word.text]
+        if let entry = texts.lazy.compactMap({ Glossary.entry(for: $0) }).first { return (entry.term, entry.meaningText(), entry.todayText()) }
+        return word.term.isEmpty ? nil : (word.text, word.term, nil)
+    }
+
+    private func explained(_ item: (String, String, String?)) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            RuleLabel(text: T("word.term"))
+            Text(item.0).font(Typo.bold(17)).foregroundStyle(Ink.text)
+            Text(item.1).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+            if let today = item.2, !today.isEmpty { Text(T("dict.today", today)).font(Typo.small).foregroundStyle(Ink.muted) }
+        }
+    }
+}
+
+/// Ein Wort der Handschrift groß in der Mitte, die Nachbarn laufen blass aus.
+struct WordCutout: View {
+    let ink: InkLine
+    let slot: Int
+    var height: CGFloat = 104
+
+    var body: some View {
+        Canvas { context, size in
+            let word = ink.words[slot]
+            let length = max(1, word.end - word.start)
+            let scale = min((size.width - 56) / length, (size.height - 10) / ink.height)
+            let shift = size.width / 2 - word.center * scale
+            let rect = CGRect(x: shift, y: (size.height - 10 - ink.height * scale) / 2, width: ink.width * scale, height: ink.height * scale)
+            let from = word.start * scale + shift, to = word.end * scale + shift
+            let lean = ink.slant * rect.height / 2
+            let edgeL = slot == 0 ? from - size.width : (ink.words[slot - 1].end * scale + shift + from) / 2
+            let edgeR = slot == ink.words.count - 1 ? to + size.width : (ink.words[slot + 1].start * scale + shift + to) / 2
+            var own = Path()
+            own.move(to: CGPoint(x: edgeL + lean, y: rect.minY)); own.addLine(to: CGPoint(x: edgeR + lean, y: rect.minY))
+            own.addLine(to: CGPoint(x: edgeR - lean, y: rect.maxY)); own.addLine(to: CGPoint(x: edgeL - lean, y: rect.maxY)); own.closeSubpath()
+            var image = context.resolve(Image(uiImage: ink.image).renderingMode(.template))
+            image.shading = .color(Ink.text.opacity(0.18))
+            context.draw(image, in: rect)
+            var strong = context
+            strong.clip(to: own)
+            strong.fill(Path(rect.insetBy(dx: 0, dy: -4)), with: .color(Ink.desk))
+            image.shading = .color(Ink.text)
+            strong.draw(image, in: rect)
+            var line = Path()
+            line.move(to: CGPoint(x: from, y: size.height - 4)); line.addLine(to: CGPoint(x: to, y: size.height - 4))
+            context.stroke(line, with: .color(Ink.unsure), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.01, 7]))
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
     }
 }

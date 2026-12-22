@@ -1,0 +1,231 @@
+import SwiftUI
+import PhotoCore
+
+/// „Zeile ändern“ (lange auf eine Zeile drücken): Ausschnitt zurechtrücken und Abschrift, heutige Schreibweise und
+/// Übersetzung von Hand berichtigen.
+struct LineEditView: View {
+    @Environment(\.dismiss) private var dismiss
+    let line: ReadLine
+    let page: PageText
+    let language: String
+    let photo: UIImage?
+    let onSave: (PageText) -> Void
+
+    @State private var original: String
+    @State private var modern: String
+    @State private var translation: String
+    @State private var offset: Double
+    @State private var movesBelow = false
+
+    init(line: ReadLine, page: PageText, language: String, photo: UIImage?, onSave: @escaping (PageText) -> Void) {
+        self.line = line; self.page = page; self.language = language; self.photo = photo; self.onSave = onSave
+        let now = page.line(line, language: language)
+        _original = State(initialValue: now.original)
+        _modern = State(initialValue: now.modern)
+        _translation = State(initialValue: now.translation)
+        _offset = State(initialValue: page.edits.offsets[line.id] ?? 0)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    if let photo { position(photo) }
+                    field(T("layer.original"), $original)
+                    field(T(page.reading.sourceLanguage.lowercased().hasPrefix("la") ? "layer.resolved" : "layer.modern"), $modern)
+                    if String(page.reading.sourceLanguage.prefix(2)).lowercased() != language {
+                        field(T("translation.in", AppLang.name(language)), $translation)
+                    }
+                    if canReset {
+                        Button(T("line.reset")) { reset() }
+                            .font(Typo.medium(17)).foregroundStyle(Ink.accent).frame(minHeight: 44)
+                    }
+                }
+                .padding(.horizontal, StyleMetrics.margin)
+                .padding(.vertical, 16)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .deskBackground()
+            .navigationTitle(T("line.number", line.line))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.save")) { save() }.disabled(modern.trimmingCharacters(in: .whitespaces).isEmpty && original.trimmingCharacters(in: .whitespaces).isEmpty) }
+            }
+        }
+    }
+
+    // MARK: Ausschnitt
+
+    private var step: Double { max(0.004, (line.bottom - line.top) / 8) }
+
+    private func position(_ photo: UIImage) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            StripPositioner(photo: photo, top: line.top, bottom: line.bottom, offset: $offset)
+            HStack(spacing: 12) {
+                Text(T("line.move.hint")).font(Typo.small).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                nudge("chevron.up", T("line.move.up"), -step)
+                nudge("chevron.down", T("line.move.down"), step)
+            }
+            if page.reading.lines.contains(where: { $0.page == line.page && $0.line > line.line }) {
+                Toggle(isOn: $movesBelow) { Text(T("line.move.below")).font(Typo.body).foregroundStyle(Ink.text) }.tint(Ink.accent)
+            }
+        }
+    }
+
+    private func nudge(_ symbol: String, _ label: String, _ by: Double) -> some View {
+        Button {
+            offset = LineGeometry.limited(offset: offset + by, top: line.top, bottom: line.bottom)
+            Haptics.tick()
+        } label: {
+            Image(systemName: symbol).font(.system(size: 17, weight: .semibold)).foregroundStyle(Ink.text)
+                .frame(width: 44, height: 44).background(Ink.hair, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+
+    // MARK: Felder
+
+    private func field(_ title: String, _ text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(Typo.bold(15, .subheadline)).foregroundStyle(Ink.muted)
+            TextField(title, text: text, axis: .vertical)
+                .font(Typo.sans(19)).foregroundStyle(Ink.text)
+                .autocorrectionDisabled()
+                .padding(.horizontal, 16).padding(.vertical, 14)
+                .frame(minHeight: StyleMetrics.pill)
+                .background(Ink.hair, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .accessibilityLabel(title)
+        }
+    }
+
+    private var canReset: Bool { page.edits.lines[line.id] != nil || page.edits.offsets[line.id] != nil }
+
+    private func reset() {
+        var edited = page
+        edited.reset(line)
+        onSave(edited)
+        dismiss()
+    }
+
+    private func save() {
+        var edited = page
+        edited.move(line, to: offset, withLinesBelow: movesBelow)
+        // Eine Zeile bleibt eine Zeile: Umbrüche aus der Tastatur werden Leerzeichen.
+        func flat(_ text: String) -> String { text.replacingOccurrences(of: "\n", with: " ") }
+        edited.correct(line, original: flat(original), modern: flat(modern), translation: flat(translation), language: language)
+        onSave(edited)
+        dismiss()
+    }
+}
+
+/// Stück der Originalseite mit festem Rahmen in der Mitte; das Foto wird darunter nach oben oder unten geschoben.
+struct StripPositioner: View {
+    let photo: UIImage
+    let top: Double
+    let bottom: Double
+    @Binding var offset: Double
+    @State private var start: Double?
+
+    private var width: CGFloat { StyleMetrics.contentWidth }
+    private var full: CGFloat { width * photo.size.height / max(1, photo.size.width) }
+    private var frameHeight: CGFloat { min(150, max(26, CGFloat(bottom - top) * full)) }
+
+    var body: some View {
+        let shown = frameHeight + 88
+        let middle = CGFloat((top + bottom) / 2 + offset) * full
+        Image(uiImage: photo).resizable()
+            .frame(width: width, height: full)
+            .offset(y: shown / 2 - middle)
+            .frame(width: width, height: shown, alignment: .top)
+            .clipped()
+            .overlay {
+                VStack(spacing: 0) {
+                    Ink.desk.opacity(0.55)
+                    Color.clear.frame(height: frameHeight)
+                        .overlay { Rectangle().stroke(Ink.accent, lineWidth: 2) }
+                    Ink.desk.opacity(0.55)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(Rectangle())
+            .highPriorityGesture(
+                DragGesture(minimumDistance: 4)
+                    .onChanged { value in
+                        let from = start ?? offset
+                        start = from
+                        // Foto nach oben schieben heißt: Der Ausschnitt rückt auf der Seite nach unten.
+                        offset = LineGeometry.limited(offset: from - Double(value.translation.height / max(1, full)), top: top, bottom: bottom)
+                    }
+                    .onEnded { _ in start = nil }
+            )
+            .accessibilityElement()
+            .accessibilityLabel(T("line.move.hint"))
+            .accessibilityAdjustableAction { direction in
+                let by = (bottom - top) / 8
+                offset = LineGeometry.limited(offset: offset + (direction == .increment ? -by : by), top: top, bottom: bottom)
+            }
+    }
+}
+
+/// Das Originalfoto mit echtem Papier: ganzer Bildschirm, mit zwei Fingern vergrößern, bei mehreren Seiten blättern.
+struct OriginalPhotoView: View {
+    @Environment(\.dismiss) private var dismiss
+    let images: [UIImage]
+
+    var body: some View {
+        NavigationStack {
+            TabView {
+                ForEach(images.indices, id: \.self) { index in
+                    ZoomableImage(image: images[index])
+                        .accessibilityLabel(T("reading.page", index + 1, images.count))
+                }
+            }
+            .tabViewStyle(.page(indexDisplayMode: images.count > 1 ? .always : .never))
+            .indexViewStyle(.page(backgroundDisplayMode: .always))
+            .ignoresSafeArea(edges: .bottom)
+            .background(Ink.desk)
+            .navigationTitle(T("photo.original"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.close")) { dismiss() } } }
+        }
+    }
+}
+
+struct ZoomableImage: UIViewRepresentable {
+    let image: UIImage
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UIScrollView {
+        let scroll = UIScrollView()
+        scroll.maximumZoomScale = 6
+        scroll.showsHorizontalScrollIndicator = false
+        scroll.showsVerticalScrollIndicator = false
+        scroll.delegate = context.coordinator
+        let view = UIImageView(image: image)
+        view.contentMode = .scaleAspectFit
+        view.isAccessibilityElement = false
+        view.translatesAutoresizingMaskIntoConstraints = false
+        scroll.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+            view.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
+            view.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
+            view.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
+            view.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
+            view.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor)
+        ])
+        context.coordinator.view = view
+        return scroll
+    }
+
+    func updateUIView(_ scroll: UIScrollView, context: Context) {}
+
+    final class Coordinator: NSObject, UIScrollViewDelegate {
+        weak var view: UIImageView?
+        func viewForZooming(in scrollView: UIScrollView) -> UIView? { view }
+    }
+}

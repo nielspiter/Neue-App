@@ -1,5 +1,11 @@
 # Übergabe Zeilenweise (Übersetzer, Projekt-id uebersetzer)
 
+## Stand 22.12.2026 (gilt vor allem Älteren unten)
+- Prüfbericht P2–P6 und Designbericht D1–D6 umgesetzt, Einzelheiten in `APP.md` („Bau“). Tests: `Tests/PageLogicTests.swift`.
+- Offen, braucht den Inhaber: Erkennungstest mit echten Seiten (P1), App-Eintrag (P7).
+- Die Proxy-Rezepte (`zeilenweise.ts` Fassung 2, neu `zeilenweise_uebersetzen.ts`) müssen auf den Sammelzweig und veröffentlicht werden.
+  Bis dahin liest die App wie bisher; „Übersetzung in andere Sprache“ meldet einen Fehler.
+
 Stand 15.12.2026 ca. 03:45 Wien · Konto 2 · Chat „1 App-Programmierung › Übersetzer (Teil 4)“ (session_017o49zDpHGbiZ7AWfKZoS9p) · Zweig `claude/uebersetzer-leitbild` (von hebc7k)
 
 ## Stand 18.12.2026 ~12:45 Wien – Konto 1 (Besitzer), zuerst lesen

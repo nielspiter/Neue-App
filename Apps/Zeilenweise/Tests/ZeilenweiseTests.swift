@@ -58,9 +58,12 @@ final class ZeilenweiseTests: XCTestCase {
         let reading = try demo()
         let line = reading.lines[3]
         let word = try XCTUnwrap(line.uncertainWords.first)
-        let text = Readings.apply(line.modern, line: line, chosen: [Readings.key(line, word): "Paradiesplatz"])
-        XCTAssertTrue(text.contains("Paradiesplatz"))
-        XCTAssertEqual(Readings.apply(line.modern, line: line, chosen: [:]), line.modern)
+        var page = PageText(reading, baseLanguage: "en")
+        XCTAssertEqual(page.modern(line), line.modern)
+        page.choose("Paradiesplatz", line: line, word: word)
+        XCTAssertTrue(page.modern(line).contains("Paradiesplatz"))
+        XCTAssertTrue(page.original(line).contains("Paradiesplatz"))
+        XCTAssertFalse(page.modern(line).contains("Paradeplatz"))
     }
 
     func testDisplayDateKeepsPartialDates() {
@@ -87,7 +90,7 @@ final class ZeilenweiseTests: XCTestCase {
 
     func testEveryLanguageHasAllKeys() throws {
         let base = try XCTUnwrap(Bundle.main.path(forResource: "de", ofType: "lproj").flatMap(Bundle.init(path:)))
-        let keys = ["tab.home", "scan.title", "me.target", "reading.readings", "folder.facts"]
+        let keys = ["tab.home", "scan.title", "me.target", "reading.honest", "folder.facts"]
         for code in AppLang.codes {
             let bundle = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)), code)
             for key in keys {
@@ -111,11 +114,13 @@ final class ZeilenweiseTests: XCTestCase {
         XCTAssertEqual(AppLang.chosen, AppLang.system)
     }
 
-    func testWindowShowsThreeLinesAroundCurrent() throws {
+    /// Der Start zeigt genau die Zeile, an der es weitergeht.
+    func testHomeShowsTheLineToContinueAt() throws {
         let lines = try demo().lines
-        XCTAssertEqual(HomeView.window(lines, around: 4).map(\.line), [3, 4, 5])
-        XCTAssertEqual(HomeView.window(lines, around: 1).map(\.line), [1, 2, 3])
-        XCTAssertEqual(HomeView.window(lines, around: 99).map(\.line), [7, 8, 9])
+        XCTAssertEqual(SavedDocument.current(in: lines, page: 1, line: 4)?.line, 4)
+        XCTAssertEqual(SavedDocument.current(in: lines, page: 1, line: 1)?.line, 1)
+        XCTAssertEqual(SavedDocument.current(in: lines, page: 1, line: 99)?.line, 9)
+        XCTAssertTrue(HomeView.continueTitle(lines[3], pages: 1).contains("4"))
     }
 
     func testPersonMatchingDoesNotGuess() {

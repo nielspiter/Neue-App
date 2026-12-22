@@ -1,35 +1,34 @@
 import SwiftUI
 import UIKit
 
-/// Lesbarkeits-Lineal (Markenzeichen V2): je Zeile ein Segment. Sicher = Tinte, unsicher = Ocker mit Punkten,
-/// unlesbar = Rot mit Schraffur. Muster statt nur Farbe, damit es auch in Graustufen lesbar ist.
+/// Lesbarkeits-Band: je Zeile ein Abschnitt. Sicher = helles Graublau, unsicher = Bernstein mit Punkten, unlesbar = Umriss mit
+/// Schraffur. Muster statt nur Farbe, damit es auch in Graustufen lesbar ist.
 struct LegibilityRuler: View {
     let lines: [ReadLine]
-    var current: Int? = nil
-    var height: CGFloat = 14
-    var compact = false
+    /// Kennung der aktuellen Zeile (kleiner Zeiger über dem Band).
+    var current: String? = nil
+    var height: CGFloat = 10
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if let current, !compact {
+            if let current, let index = lines.firstIndex(where: { $0.id == current }) {
                 GeometryReader { geo in
-                    let count = max(1, lines.count)
-                    let index = lines.firstIndex { $0.line >= current } ?? 0
-                    let x = (CGFloat(index) + 0.5) * geo.size.width / CGFloat(count)
+                    let x = (CGFloat(index) + 0.5) * geo.size.width / CGFloat(max(1, lines.count))
                     Path { p in
-                        p.move(to: CGPoint(x: x - 6, y: 0)); p.addLine(to: CGPoint(x: x + 6, y: 0)); p.addLine(to: CGPoint(x: x, y: 7)); p.closeSubpath()
+                        p.move(to: CGPoint(x: x - 6, y: 0)); p.addLine(to: CGPoint(x: x + 6, y: 0))
+                        p.addLine(to: CGPoint(x: x, y: 7)); p.closeSubpath()
                     }
                     .fill(Ink.accent)
                 }
                 .frame(height: 7)
             }
             Canvas { context, size in
-                let count = max(1, lines.count)
-                let gap: CGFloat = compact ? 1 : 3
-                let width = (size.width - gap * CGFloat(count - 1)) / CGFloat(count)
+                let count = CGFloat(max(1, lines.count))
+                // Viele Zeilen: schmalere Fugen, damit die Abschnitte sichtbar bleiben.
+                let gap: CGFloat = lines.count > 24 ? 1 : 3
+                let width = max(1, (size.width - gap * (count - 1)) / count)
                 for (i, line) in lines.enumerated() {
-                    let rect = CGRect(x: CGFloat(i) * (width + gap), y: 0, width: width, height: size.height)
-                    Self.drawSegment(line.legibility, in: rect, context: &context)
+                    Self.drawSegment(line.legibility, in: CGRect(x: CGFloat(i) * (width + gap), y: 0, width: width, height: size.height), context: &context)
                 }
             }
             .frame(height: height)
@@ -39,106 +38,139 @@ struct LegibilityRuler: View {
     }
 
     static func drawSegment(_ legibility: Legibility, in rect: CGRect, context: inout GraphicsContext) {
+        let shape = Path(roundedRect: rect, cornerRadius: min(3, rect.width / 3))
         switch legibility {
         case .sure:
-            context.fill(Path(rect), with: .color(Ink.text))
+            context.fill(shape, with: .color(Ink.sure))
         case .unsure:
-            context.fill(Path(rect), with: .color(Ink.unsure))
+            context.fill(shape, with: .color(Ink.unsure))
             var dots = Path()
-            var y = rect.minY + 3
-            while y < rect.maxY - 1 {
-                var x = rect.minX + 3
-                while x < rect.maxX - 1 { dots.addEllipse(in: CGRect(x: x - 1, y: y - 1, width: 2, height: 2)); x += 5 }
-                y += 5
-            }
-            context.fill(dots, with: .color(.white.opacity(0.85)))
+            var x = rect.minX + 5
+            while x < rect.maxX - 3 { dots.addEllipse(in: CGRect(x: x - 1.2, y: rect.midY - 1.2, width: 2.4, height: 2.4)); x += 6 }
+            context.fill(dots, with: .color(.white))
         case .illegible:
-            context.stroke(Path(rect.insetBy(dx: 0.5, dy: 0.5)), with: .color(Ink.illegible), lineWidth: 1)
             var hatch = Path()
             var x = rect.minX - rect.height
             while x < rect.maxX {
-                hatch.move(to: CGPoint(x: x, y: rect.maxY)); hatch.addLine(to: CGPoint(x: x + rect.height, y: rect.minY)); x += 4
+                hatch.move(to: CGPoint(x: x, y: rect.maxY)); hatch.addLine(to: CGPoint(x: x + rect.height, y: rect.minY)); x += 5
             }
-            // Auf einer Kopie zuschneiden, sonst gilt der Zuschnitt auch für die folgenden Segmente.
+            // Auf einer Kopie zuschneiden, sonst gilt der Zuschnitt auch für die folgenden Abschnitte.
             var clipped = context
-            clipped.clip(to: Path(rect))
-            clipped.stroke(hatch, with: .color(Ink.illegible), lineWidth: 1.5)
+            clipped.clip(to: shape)
+            clipped.stroke(hatch, with: .color(Ink.illegible), lineWidth: 1.2)
+            context.stroke(Path(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), cornerRadius: min(3, rect.width / 3)), with: .color(Ink.illegible), lineWidth: 1)
         }
     }
 
     static func summary(_ lines: [ReadLine]) -> String {
-        let sure = lines.filter { $0.legibility == .sure }.count
-        let unsure = lines.filter { $0.legibility == .unsure }.count
-        let bad = lines.filter { $0.legibility == .illegible }.count
-        return T("ruler.a11y", sure, unsure, bad)
+        let n = count(lines)
+        return T("ruler.a11y", n.sure, n.unsure, n.illegible)
+    }
+
+    /// Legende als eine Zeile: „6 sicher · 2 unsicher · 1 unlesbar“.
+    static func legend(_ lines: [ReadLine]) -> String {
+        let n = count(lines)
+        var parts = [T("ruler.sure", n.sure)]
+        if n.unsure > 0 { parts.append(T("ruler.unsure", n.unsure)) }
+        if n.illegible > 0 { parts.append(T("ruler.illegible", n.illegible)) }
+        return parts.joined(separator: " · ")
+    }
+
+    private static func count(_ lines: [ReadLine]) -> (sure: Int, unsure: Int, illegible: Int) {
+        (lines.filter { $0.legibility == .sure }.count, lines.filter { $0.legibility == .unsure }.count,
+         lines.filter { $0.legibility == .illegible }.count)
     }
 }
 
-/// Legende unter dem Lineal: „11 sicher · 2 unsicher · 1 unlesbar“, jeweils mit Muster-Kästchen.
+/// Legende unter dem Band, eine Zeile in der Zweitschrift.
 struct RulerLegend: View {
     let lines: [ReadLine]
     var body: some View {
-        let sure = lines.filter { $0.legibility == .sure }.count
-        let unsure = lines.filter { $0.legibility == .unsure }.count
-        let bad = lines.filter { $0.legibility == .illegible }.count
-        HStack(spacing: 14) {
-            item(.sure, T("ruler.sure", sure))
-            if unsure > 0 { item(.unsure, T("ruler.unsure", unsure)) }
-            if bad > 0 { item(.illegible, T("ruler.illegible", bad)) }
-        }
-        .font(Typo.monoSmall)
-        .foregroundStyle(Ink.muted)
-        .accessibilityHidden(true)
-    }
-
-    private func item(_ legibility: Legibility, _ text: String) -> some View {
-        HStack(spacing: 5) {
-            Canvas { context, size in
-                LegibilityRuler.drawSegment(legibility, in: CGRect(origin: .zero, size: size), context: &context)
-            }
-            .frame(width: 13, height: 13)
-            Text(text)
-        }
+        Text(LegibilityRuler.legend(lines))
+            .font(Typo.small)
+            .foregroundStyle(Ink.muted)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .accessibilityHidden(true)
     }
 }
 
-/// Bildstreifen der Originalzeile (Markenzeichen V1) auf heller Unterlage.
-struct LineStrip: View {
-    let image: UIImage?
-    var height: CGFloat = 40
+/// Handschrift einer Zeile, freigestellt in der Schriftfarbe der App. Solange (oder falls) sich keine Tinte abheben lässt,
+/// steht der Ausschnitt in Graustufen da.
+struct HandwritingStrip: View {
+    let strips: PageStrips?
+    let line: ReadLine
+    var height: CGFloat = StyleMetrics.line
+    var color: Color = Ink.text
 
     var body: some View {
-        ZStack(alignment: .leading) {
-            Rectangle().fill(Ink.strip)
-            if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(height: height, alignment: .leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .clipped()
+        Group {
+            switch strips?.state(of: line) {
+            case .ink(let ink):
+                Image(uiImage: ink.image).renderingMode(.template).resizable().scaledToFit().foregroundStyle(color)
+            case .photo(let photo):
+                Image(uiImage: photo).resizable().scaledToFit().saturation(0)
+            case .loading, .missing, .none:
+                Color.clear
             }
         }
-        .frame(height: height)
-        .clipped()
+        .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .leading)
         .accessibilityHidden(true)
     }
 }
 
-/// Streifen einer Lesung einmal ausschneiden und behalten (Ausschneiden kostet Zeit bei großen Fotos).
+/// Streifen einer Seite: einmal ausschneiden, Tinte freistellen und behalten. Gerechnet wird im Hintergrund.
 @MainActor
-final class StripCache {
-    private var strips: [String: UIImage] = [:]
-    private let pages: [UIImage]
+@Observable
+final class PageStrips {
+    enum State {
+        case loading
+        /// Kein Foto zu dieser Zeile.
+        case missing
+        case ink(InkLine)
+        /// Tinte ließ sich nicht freistellen: Ausschnitt, wie er ist.
+        case photo(UIImage)
+    }
+
+    private var states: [String: State] = [:]
+    let pages: [UIImage]
+    /// Lage je Zeile (mit der Verschiebung des Nutzers).
+    @ObservationIgnored private var positions: [String: (top: Double, bottom: Double)] = [:]
 
     init(pages: [UIImage]) { self.pages = pages.map(LineGeometry.upright) }
 
-    func strip(for line: ReadLine) -> UIImage? {
-        if let hit = strips[line.id] { return hit }
-        guard line.page - 1 < pages.count, line.page >= 1 else { return nil }
-        let cut = LineGeometry.strip(of: pages[line.page - 1], top: line.top, bottom: line.bottom)
-        strips[line.id] = cut
-        return cut
+    func state(of line: ReadLine) -> State { states[line.id] ?? .loading }
+
+    func isReady(_ line: ReadLine) -> Bool { states[line.id] != nil }
+
+    func ink(of line: ReadLine) -> InkLine? {
+        if case .ink(let ink) = states[line.id] { return ink }
+        return nil
+    }
+
+    /// Ausschnitt aus dem Foto, unverändert.
+    func photo(of line: ReadLine) -> UIImage? {
+        guard pages.indices.contains(line.page - 1) else { return nil }
+        let place = positions[line.id] ?? (line.top, line.bottom)
+        return LineGeometry.strip(of: pages[line.page - 1], top: place.top, bottom: place.bottom)
+    }
+
+    /// Bereitet die Zeilen vor. Schon fertige Zeilen mit unveränderter Lage werden nicht noch einmal gerechnet.
+    func prepare(_ lines: [ReadLine], in text: PageText) async {
+        for line in lines {
+            let place = text.position(line)
+            if let old = positions[line.id], old == place, states[line.id] != nil { continue }
+            positions[line.id] = place
+            guard let strip = photo(of: line) else { states[line.id] = .missing; continue }
+            let words = line.original
+            let made = await Task.detached(priority: .userInitiated) { InkMask.make(from: strip, text: words) }.value
+            // Wurde die Zeile inzwischen weiter verschoben, gilt das neuere Ergebnis.
+            guard !Task.isCancelled, let now = positions[line.id], now == place else {
+                if Task.isCancelled { positions[line.id] = nil }
+                return
+            }
+            states[line.id] = made.map { .ink($0) } ?? .photo(strip)
+        }
     }
 }
 
@@ -155,7 +187,7 @@ struct IndexTabs: View {
                     selection = title
                 } label: {
                     Text(title)
-                        .font(Typo.caps(16))
+                        .font(Typo.bold(16))
                         .lineLimit(1)
                         .foregroundStyle(selected ? Ink.text : Ink.muted)
                         .padding(.horizontal, 12)
@@ -222,38 +254,33 @@ struct KindMark: View {
     }
 }
 
-/// Unsichere Wörter einer Zeile zum Antippen: gepunktete Unterstreichung + „?“, nicht nur Farbe.
+/// Druckschrift-Zeile mit gepunktet unterstrichenen unsicheren Wörtern (nicht nur Farbe).
 struct MarkedLineText: View {
     let text: String
+    let line: ReadLine
     let words: [UncertainWord]
     let font: Font
-    var color: Color = Ink.text
-    var onWord: (UncertainWord) -> Void = { _ in }
 
     var body: some View {
         Text(attributed)
             .font(font)
-            .foregroundStyle(color)
-            .tint(color)
-            .environment(\.openURL, OpenURLAction { url in
-                guard url.scheme == "zw", let index = Int(url.lastPathComponent), words.indices.contains(index) else { return .discarded }
-                onWord(words[index])
-                return .handled
-            })
+            .foregroundStyle(Ink.text)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     private var attributed: AttributedString {
-        var out = AttributedString(text)
-        for (index, word) in words.enumerated() where !word.text.isEmpty {
-            guard let range = out.range(of: word.text) else { continue }
-            out[range].link = URL(string: "zw://word/\(index)")
-            out[range].underlineStyle = Text.LineStyle(pattern: .dot, color: Ink.unsure)
-            var mark = AttributedString("?")
-            mark.foregroundColor = Ink.unsure
-            mark.link = URL(string: "zw://word/\(index)")
-            out.insert(mark, at: range.upperBound)
+        let places = words.compactMap { Words.range(of: $0.placeInModern(of: line), nth: $0.nthModern, in: text) }
+            .sorted { $0.lowerBound < $1.lowerBound }
+        var out = AttributedString()
+        var from = text.startIndex
+        for place in places where place.lowerBound >= from {
+            out += AttributedString(String(text[from..<place.lowerBound]))
+            var marked = AttributedString(String(text[place]))
+            marked.underlineStyle = Text.LineStyle(pattern: .dot, color: Ink.unsure)
+            out += marked
+            from = place.upperBound
         }
+        out += AttributedString(String(text[from...]))
         return out
     }
 }

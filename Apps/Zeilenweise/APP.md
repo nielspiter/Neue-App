@@ -15,27 +15,28 @@ Großeltern lesen möchten.
 |---|---|
 | Ordner / Anzeigename | `Apps/Zeilenweise` / „Zeilenweise“ |
 | Bundle-ID (Vorschlag) | `com.nielspiter.zeilenweise` |
-| Proxy-Rezept | `proxy/src/recipes/zeilenweise.ts` (Zielsprache aus `target_language`, 8 Sprachen) |
+| Proxy-Rezepte | `proxy/src/recipes/zeilenweise.ts` (Fassung 2: genaue Wortstellen, Zeile je Ereignis) und `zeilenweise_uebersetzen.ts` (nur Text, kein Foto) |
 | Abos (Annahme A4) | `zeilenweise.premium.monthly` 6,99 €, `zeilenweise.premium.yearly` 39,99 €, 7 Tage gratis; kein Wochenabo |
 | Einmalkauf | `zeilenweise.pages100`: 100 Seiten, 9,99 € (für Erben, die einmal eine Kiste lesen) |
 | Gratis | 3 Seiten |
+| Abo-Menge | bis 300 Seiten je Kalendermonat, auf dem iPhone gezählt (`MonthlyPages`); eine Lesung mit bis zu 4 Fotos = 1 Seite |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil |
 
 ## Aufbau-Variante (Vorschlag für docs/VARIANTEN.md, Eintrag durch die Steuerung)
 | App | Menü | Fortschritt | Antworten | Titel | Einstieg | Bezahlseite | Analyse | Rahmen | Fahrplan | Karten | Knöpfe | Hintergrund | Schrift |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Zeilenweise (alte Handschrift) | classic | counter | rows | links | straightToScan | comparison | beam | none | timeline | outlined | block, solid | plain | default, semibold |
+| Zeilenweise (alte Handschrift) | quiet | counter | rows | links | straightToScan | calm | beam | none | timeline | outlined | capsule, solid | plain | default, semibold |
 
-Begründung: beschrifteter Foto-Knopf (Zielgruppe 45–75), sofort zur ersten Seite (3 gratis), kein Rahmen (Briefe haben jedes Format),
+Begründung: Foto-Knopf in der Mitte des Menüs, verdeckt nichts (Designprüfung 21.12., D4), Bezahlseite ohne Verlaufssymbol, sofort zur ersten Seite (3 gratis), kein Rahmen (Briefe haben jedes Format),
 Scan-Strahl passt zum zeilenweisen Lesen; Kombination ist in VARIANTEN.md noch frei. Farben/Schriften kommen aus dem gewählten Grundstil (Theme zentral).
 
-## Bau (Stand 14.12.2026)
-Grundstil „Lichttisch“ zentral in `Sources/Style.swift` (Farben `Ink`, Schriften `Typo`: Alegreya Sans + SC, Sometype Mono, alle SIL OFL,
-in `Resources/Fonts`). Bildschirme nach Platz 1 (x-2): Lesen (`HomeView`), Ergebnis zeilenweise (`ReadingView`), Wort-Detail (`WordDetailView`),
-Mappe mit Personen-Reitern (`FolderView`), Wörterbuch mit Daumenindex (`DictionaryView`, 40 Begriffe offline, `Resources/glossary.json`),
-Ich als Formblatt mit Sprachauswahl (`MeView`). Beispielseite „Feldpost 1916“ erfunden, erzeugt mit `beispielseite.py`.
-Pflicht-Verbesserungen aus `entwuerfe/abstimmung.md` 1–5 eingebaut (Muster statt nur Farbe, ≥ 15 pt, Original einklappbar, umbrechende Reiter,
-einheitlicher Fotosatz, Start ohne leere Fläche).
+## Bau (Stand 22.12.2026)
+Grundstil zentral in `Sources/Style.swift` (Weiß, SF Pro, UV-Orchidee). Rechenlogik ohne Oberfläche in `Sources/PageLogic.swift`
+(ganze Wörter tauschen, Handänderungen, Verschiebung, Übersetzungen je Sprache, Lesestand, Monatsmenge).
+Handschrift freistellen und Wörter finden: `Sources/Ink.swift` (läuft auf dem iPhone). Leselineal: `Sources/Views/RulerLine.swift`.
+Zeile ändern und Originalfoto: `Sources/Views/LineEditView.swift`. Neu übersetzen: `Sources/LineTranslator.swift`
+(Beispielseite: `Resources/DemoTranslations.json`). Kern-Texte in der gewählten Sprache, Deutsch in Sie-Form: `CoreWording` in `L10n.swift`
+und `Resources/core-sie.json`. Beispielseite „Feldpost 1916“ erfunden, erzeugt mit `beispielseite.py`.
 
 ## Offene Punkte
 - Wörterbuch-Bedeutungen in allen 8 Sprachen (FR, ES, IT, PT, NL, PL am 14.12. ergänzt; Gegenlesen durch Astra beantragt).
@@ -43,6 +44,5 @@ einheitlicher Fotosatz, Start ohne leere Fläche).
 - Schärfere Fotos (`sendsFineDetail`) an: Kosten je Seite messen (Hürde H4).
 
 ## Wünsche an den Kern
-- Bildausschnitt einer Zeile aus dem Originalfoto (top/bottom-Anteil) als wiederverwendbare Ansicht – bis dahin in der App gelöst (`LineStrip`, `StripCache`).
-- Sprachauswahl für Kern-Texte zur Laufzeit (Schnittstelle, über die die App ihre Sprache an den Kern gibt). Bis dahin wechseln Kern-Texte erst beim nächsten Start (`AppleLanguages`).
-- `languageName` in `proxy/src/recipes/types.ts` kennt NL und PL nicht (fällt auf Englisch); im Rezept selbst gelöst.
+- Beispielpreis des Seiten-Pakets ist im Kern fest 4,99 € (`PlanOffer.samples`), hier kostet es 9,99 €. Betrifft nur Bildschirmfotos.
+- Umschaltung der Kern-Sprache zur Laufzeit als eigene Schnittstelle (bis dahin `CoreWording` über `AppConfig.texts`).

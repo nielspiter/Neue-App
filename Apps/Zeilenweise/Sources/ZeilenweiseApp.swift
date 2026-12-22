@@ -10,8 +10,12 @@ struct ZeilenweiseApp: App {
     @State private var languageStamp = AppLang.effective
 
     init() {
+        _core = State(initialValue: Self.makeCore())
+    }
+
+    private static func makeCore() -> CoreServices {
         let demo = Bundle.main.url(forResource: "DemoReading", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
     }
 
     var body: some Scene {
@@ -36,7 +40,9 @@ struct ZeilenweiseApp: App {
     }
 
     private func languageChanged() {
-        core.paywall = AppRecipe.paywall
+        // Neu aufbauen, damit auch Bezahlseite, Kamera und Einstellungen sofort die gewählte Sprache sprechen. Käufe,
+        // Zähler und Zustimmung liegen im Schlüsselbund bzw. auf dem iPhone und bleiben erhalten.
+        core = Self.makeCore()
         languageStamp = AppLang.effective
     }
 }

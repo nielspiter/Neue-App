@@ -1,75 +1,80 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
-import StoreKit
 
-/// „Ich“ (Platz 1, Entwurf 7-2): Formblatt mit Beschriftungsspalte (bei großer Schrift oder langen Wörtern untereinander),
-/// Zielsprache, Sprache der App, Seiten & Abo (Preise nur auf der Bezahlseite, Hinweis „kein Wochenabo“ bleibt), Ihre Daten.
+/// „Ich“: Sprachen als ruhige Zeilen mit Auswahl, Seiten und Abo (mit dem Stand des Monats), was mit den Daten geschieht.
+/// Preise stehen nur auf der Bezahlseite.
 struct MeView: View {
     @Environment(CoreServices.self) private var core
+    @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
-    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(AppLang.key) private var appLanguage = AppLang.system
     @AppStorage(TargetLanguage.key) private var target = ""
+    @State private var showsMore = false
     let onLanguageChange: () -> Void
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(T("tab.me")).font(Typo.screenTitle).foregroundStyle(Ink.text).padding(.bottom, 12)
-                        .accessibilityAddTraits(.isHeader)
-                    formRow(T("me.target")) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            FlowTabs(spacing: 6) {
-                                ForEach(AppLang.codes, id: \.self) { code in
-                                    chip(code == "de" ? T("lang.de.modern") : AppLang.name(code), selected: currentTarget == code) {
-                                        TargetLanguage.choose(code); target = code
-                                    }
-                                }
+            ScrollViewReader { reader in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(T("tab.me")).font(Typo.screenTitle).foregroundStyle(Ink.text).padding(.bottom, 20)
+                            .accessibilityAddTraits(.isHeader)
+                        RuleLabel(text: T("me.languages")).padding(.bottom, 4)
+                        choice(T("me.target"), value: name(currentTarget)) {
+                            ForEach(AppLang.codes, id: \.self) { code in
+                                option(name(code), selected: code == currentTarget) { TargetLanguage.choose(code); target = code }
                             }
-                            Text(T("me.target.hint")).font(Typo.small).foregroundStyle(Ink.muted)
                         }
-                    }
-                    formRow(T("me.appLanguage")) {
-                        VStack(alignment: .leading, spacing: 8) {
-                            FlowTabs(spacing: 6) {
-                                chip(T("lang.system"), selected: appLanguage == AppLang.system) { pick(AppLang.system) }
-                                ForEach(AppLang.codes, id: \.self) { code in
-                                    chip(code.uppercased(), selected: appLanguage == code, mono: true) { pick(code) }
-                                        .accessibilityLabel(AppLang.ownName(code))
-                                }
+                        choice(T("me.appLanguage"), value: appLanguage == AppLang.system ? T("lang.system") : AppLang.ownName(appLanguage)) {
+                            option(T("lang.system"), selected: appLanguage == AppLang.system) { pick(AppLang.system) }
+                            ForEach(AppLang.codes, id: \.self) { code in
+                                option(AppLang.ownName(code), selected: code == appLanguage) { pick(code) }
                             }
-                            Text(T("me.appLanguage.hint")).font(Typo.small).foregroundStyle(Ink.muted)
                         }
-                    }
-                    formRow(T("me.pages")) { pagesAndPlan }
-                    formRow(T("me.data")) { dataBlock }
-                    NavigationLink {
-                        CoreSettingsView(onDeleteAllData: deleteAll) { EmptyView() }
-                    } label: {
-                        HStack {
-                            Text(T("me.more")).font(Typo.bold(18))
-                            Spacer()
-                            Image(systemName: "chevron.right")
+                        note(T("me.target.hint")).padding(.top, 10)
+
+                        RuleLabel(text: T("me.pages")).padding(.top, 32)
+                        pagesAndPlan.padding(.top, 10)
+
+                        RuleLabel(text: T("me.data")).padding(.top, 32)
+                        dataBlock.padding(.top, 8)
+
+                        Rectangle().fill(Ink.rule).frame(height: 0.5).padding(.top, 20)
+                        Button { showsMore = true } label: {
+                            row { Text(T("me.more")).font(Typo.body).foregroundStyle(Ink.text) } trailing: {
+                                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.muted)
+                            }
                         }
-                        .foregroundStyle(Ink.text)
-                        .frame(minHeight: 56)
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
+                        .id("end")
                     }
-                    .buttonStyle(.plain)
-                    Rectangle().fill(Ink.rule).frame(height: 1)
+                    .padding(.horizontal, StyleMetrics.margin)
+                    .padding(.top, 10)
+                    .padding(.bottom, StyleMetrics.endPadding)
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 10)
-                .padding(.bottom, StyleMetrics.floatingClearance)
+                .task {
+                    if ScreenshotSupport.scrollsToEnd {
+                        try? await Task.sleep(for: .milliseconds(400))
+                        reader.scrollTo("end", anchor: .bottom)
+                    }
+                    if ScreenshotSupport.opensSettings { showsMore = true }
+                }
             }
             .deskBackground()
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(isPresented: $showsMore) {
+                CoreSettingsView(onDeleteAllData: deleteAll) { EmptyView() }
+                    .defaultScrollAnchor(ScreenshotSupport.opensSettings ? .bottom : .top)
+            }
         }
     }
 
+    // MARK: Sprachen
+
     private var currentTarget: String { AppLang.codes.contains(target) ? target : TargetLanguage.current }
+
+    private func name(_ code: String) -> String { code == "de" ? T("lang.de.modern") : AppLang.name(code) }
 
     private func pick(_ code: String) {
         AppLang.choose(code)
@@ -77,87 +82,98 @@ struct MeView: View {
         onLanguageChange()
     }
 
-    /// Beschriftung links, Inhalt rechts; bei großer Schrift untereinander (lange Wörter in FR, PL, NL).
-    private func formRow<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-            layout {
-                Text(label)
-                    .font(Typo.caps(16))
-                    .foregroundStyle(Ink.text)
-                    .frame(width: typeSize >= .xxLarge ? nil : 104, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 6)
-                    .accessibilityAddTraits(.isHeader)
-                content()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.vertical, 16)
-            Rectangle().fill(Ink.rule).frame(height: 1)
-        }
+    private func option(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) { if selected { Label(title, systemImage: "checkmark") } else { Text(title) } }
     }
 
-    private func chip(_ title: String, selected: Bool, mono: Bool = false, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(mono ? Typo.mono(16) : Typo.sans(17))
-                .foregroundStyle(selected ? Color.white : Ink.text)
-                .padding(.horizontal, 10)
-                .frame(minWidth: 44, minHeight: 44)
-                .background(selected ? (mono ? Ink.accent : Ink.text) : Ink.sheet, in: Capsule())
-                .overlay(Capsule().stroke(selected ? Color.clear : Ink.rule, lineWidth: 1))
+    /// Zeile mit Beschriftung links und gewähltem Wert rechts; ein Tipp öffnet die Auswahl.
+    private func choice<Options: View>(_ label: String, value: String, @ViewBuilder options: () -> Options) -> some View {
+        Menu(content: options) {
+            row { Text(label).font(Typo.body).foregroundStyle(Ink.text) } trailing: {
+                HStack(spacing: 6) {
+                    Text(value).font(Typo.body).foregroundStyle(Ink.accent)
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Ink.accent)
+                }
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
     }
+
+    private func row<Leading: View, Trailing: View>(@ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing) -> some View {
+        VStack(spacing: 0) {
+            // Passt beides nicht nebeneinander (große Schrift, lange Wörter), steht der Wert darunter.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { leading().fixedSize(); Spacer(minLength: 0); trailing().fixedSize() }
+                VStack(alignment: .leading, spacing: 4) { leading(); trailing() }.frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.vertical, 8)
+            .frame(minHeight: 55)
+            Rectangle().fill(Ink.rule).frame(height: 0.5)
+        }
+        .contentShape(Rectangle())
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text).font(Typo.small).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Seiten & Abo
 
     private var pagesAndPlan: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             if core.purchases.hasAccess {
-                Text(T("me.pages.premium")).font(Typo.body).foregroundStyle(Ink.text)
+                let pages = MonthlyPages()
+                meter(used: pages.used, of: MonthlyPages.limit, text: T("me.pages.month", pages.used, MonthlyPages.limit))
+                note(T("me.pages.rule", pages.renewal.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))))
             } else {
-                HStack(spacing: 8) {
-                    ForEach(0..<AppRecipe.freePages, id: \.self) { i in
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(i < used ? Ink.accent : Ink.hair)
-                            .frame(width: 26, height: 30)
-                    }
-                    Text(T("me.pages.left", core.gate.freeScansLeft, AppRecipe.freePages))
-                        .font(Typo.small).foregroundStyle(Ink.text)
-                }
-                .accessibilityElement(children: .combine)
-                if core.gate.paidScansLeft > 0 {
-                    Text(T("me.pages.pack", core.gate.paidScansLeft)).font(Typo.small).foregroundStyle(Ink.text)
-                }
-            }
-            Text(T("me.price.honest")).font(Typo.small).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
-            if !core.purchases.hasAccess {
-                Button(T("me.offers")) { core.isPaywallPresented = true }
+                meter(used: AppRecipe.freePages - core.gate.freeScansLeft, of: AppRecipe.freePages,
+                      text: T("me.pages.left", core.gate.freeScansLeft, AppRecipe.freePages))
+                note(T("me.price.honest"))
+                Button { core.isPaywallPresented = true } label: { Text(T("me.offers")).frame(maxWidth: .infinity) }
                     .buttonStyle(BlockButtonStyle())
             }
-        }
-    }
-
-    private var used: Int { max(0, AppRecipe.freePages - core.gate.freeScansLeft) }
-
-    private var dataBlock: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("me.data.text")).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
-            if core.hasAIConsent {
-                Button {
-                    core.withdrawAIConsent()
-                } label: {
-                    Text(T("me.data.withdraw")).font(Typo.small).underline().foregroundStyle(Ink.accent).frame(minHeight: 44)
-                }
-                .buttonStyle(.plain)
-            } else {
-                Text(T("me.data.noConsent")).font(Typo.small).foregroundStyle(Ink.muted)
+            if core.gate.paidScansLeft > 0 {
+                Text(T("me.pages.pack", core.gate.paidScansLeft)).font(Typo.body).foregroundStyle(Ink.text)
             }
         }
     }
 
+    private func meter(used: Int, of total: Int, text: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(text).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Ink.rule)
+                    Capsule().fill(Ink.accent).frame(width: geo.size.width * CGFloat(min(total, max(0, used))) / CGFloat(max(1, total)))
+                }
+            }
+            .frame(height: 6)
+            .accessibilityHidden(true)
+        }
+    }
+
+    // MARK: Daten
+
+    private var dataBlock: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("me.data.text")).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+            if core.hasAIConsent {
+                Button(T("me.data.withdraw")) { core.withdrawAIConsent() }
+                    .font(Typo.medium(17)).foregroundStyle(Ink.accent).frame(minHeight: 44)
+            } else {
+                note(T("me.data.noConsent")).padding(.top, 6)
+            }
+        }
+    }
+
+    /// Alles, was die App selbst ablegt. Fragebogen, zwischengespeicherte Ergebnisse und Zustimmung löscht der Kern.
     private func deleteAll() {
-        try? context.delete(model: SavedDocument.self)
+        for document in (try? context.fetch(FetchDescriptor<SavedDocument>())) ?? [] { context.delete(document) }
         try? context.save()
+        badges.reset()
+        UserDefaults.standard.removeObject(forKey: TargetLanguage.key)
+        UserDefaults.standard.removeObject(forKey: "zeilenweise.rulerUsed")
+        ExportFolder.clear()
     }
 }

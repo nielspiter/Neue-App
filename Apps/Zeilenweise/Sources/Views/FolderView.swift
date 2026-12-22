@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Mappe (Platz 1, Entwurf 5-2): Personen-Reiter, Karteikarte mit „Namen & Daten“ und den Seiten zu dieser Person.
+/// Mappe : Personen-Reiter, Karteikarte mit „Namen & Daten“ und den Seiten zu dieser Person.
 struct FolderView: View {
     @Query(sort: \SavedDocument.createdAt, order: .reverse) private var documents: [SavedDocument]
     let onScan: () -> Void
@@ -26,9 +26,9 @@ struct FolderView: View {
                         pages(of: selected)
                     }
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, StyleMetrics.margin)
                 .padding(.top, 10)
-                .padding(.bottom, StyleMetrics.floatingClearance)
+                .padding(.bottom, StyleMetrics.endPadding)
             }
             .deskBackground()
             .toolbar(.hidden, for: .navigationBar)
@@ -39,7 +39,7 @@ struct FolderView: View {
     private var empty: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(T("folder.empty")).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
-            Button(action: onScan) { Label(T("home.empty.scan"), systemImage: "text.viewfinder").frame(maxWidth: .infinity) }
+            Button(action: onScan) { Text(T("home.empty.scan")).frame(maxWidth: .infinity) }
                 .buttonStyle(BlockButtonStyle(filled: true))
         }
     }
@@ -51,10 +51,10 @@ struct FolderView: View {
         let events = Genealogy.events(of: name, in: own)
         let key = name.lowercased()
         let role = own.compactMap { document in
-            document.reading?.people.first(where: { person in Genealogy.matches(person.name, key) })?.role
+            document.page?.people.first(where: { person in Genealogy.matches(person.name, key) })?.role
         }.first ?? ""
         return VStack(alignment: .leading, spacing: 10) {
-            Text(name).font(Typo.bold(28, .title)).foregroundStyle(Ink.text)
+            Text(name).font(Typo.bold(26, .title1)).foregroundStyle(Ink.text)
             if !role.isEmpty { Text(role).font(Typo.small).foregroundStyle(Ink.muted) }
             HStack {
                 RuleLabel(text: T("folder.facts"))
@@ -70,16 +70,14 @@ struct FolderView: View {
                     .buttonStyle(.plain)
                 }
             }
-            Rectangle().fill(Ink.rule).frame(height: 1)
             if events.isEmpty {
                 Text(T("folder.facts.none")).font(Typo.small).foregroundStyle(Ink.muted)
             } else {
                 ForEach(events) { item in
                     EventRow(event: item.event, source: item.document.title)
-                    Rectangle().fill(Ink.hair).frame(height: 1)
                 }
                 if events.contains(where: { $0.event.uncertain }) {
-                    Text(T("folder.facts.unsure")).font(Typo.small).foregroundStyle(Ink.unsure)
+                    Text(T("folder.facts.unsure")).font(Typo.small).foregroundStyle(Ink.unsureText)
                 }
             }
         }
@@ -92,19 +90,7 @@ struct FolderView: View {
         return VStack(alignment: .leading, spacing: 0) {
             RuleLabel(text: T("folder.pages", own.count)).padding(.bottom, 4)
             ForEach(own) { document in
-                NavigationLink(value: document) {
-                    HStack(spacing: 12) {
-                        Text(document.title).font(Typo.body).foregroundStyle(Ink.text).lineLimit(2)
-                        Spacer(minLength: 8)
-                        if let lines = document.reading?.lines {
-                            LegibilityRuler(lines: lines, height: 10, compact: true).frame(width: 96)
-                        }
-                    }
-                    .frame(minHeight: 52)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                Rectangle().fill(Ink.hair).frame(height: 1)
+                NavigationLink(value: document) { DocumentRow(document: document) }.buttonStyle(.plain)
             }
         }
         .padding(.top, 6)
@@ -124,7 +110,7 @@ struct DictionaryView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(T("tab.dictionary")).font(Typo.screenTitle).foregroundStyle(Ink.text).accessibilityAddTraits(.isHeader)
                     Spacer()
-                    Text(T("dict.count", Glossary.all.count)).font(Typo.mono(14, .caption)).foregroundStyle(Ink.muted)
+                    Text(T("dict.count", Glossary.all.count)).font(Typo.small).foregroundStyle(Ink.muted)
                 }
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass").foregroundStyle(Ink.muted)
@@ -133,8 +119,9 @@ struct DictionaryView: View {
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                 }
+                .padding(.horizontal, 16)
                 .frame(minHeight: 48)
-                .overlay(alignment: .bottom) { Rectangle().fill(Ink.rule).frame(height: 1) }
+                .background(Ink.hair, in: Capsule())
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         if query.isEmpty {
@@ -144,16 +131,16 @@ struct DictionaryView: View {
                         }
                         ForEach(entries) { entry in
                             row(entry, pages: foundIn[entry.term] ?? [])
-                            Rectangle().fill(Ink.hair).frame(height: 1)
+                            Rectangle().fill(Ink.rule).frame(height: 0.5)
                         }
                         if entries.isEmpty {
                             Text(T("dict.none")).font(Typo.body).foregroundStyle(Ink.muted).padding(.vertical, 20)
                         }
-                        Color.clear.frame(height: StyleMetrics.floatingClearance)
+                        Color.clear.frame(height: StyleMetrics.endPadding)
                     }
                 }
             }
-            .padding(.horizontal, 18)
+            .padding(.horizontal, StyleMetrics.margin)
             .padding(.top, 10)
             .deskBackground()
             .toolbar(.hidden, for: .navigationBar)
@@ -168,8 +155,8 @@ struct DictionaryView: View {
     private var foundIn: [String: [String]] {
         var out: [String: [String]] = [:]
         for document in documents {
-            guard let reading = document.reading else { continue }
-            let texts = reading.lines.map(\.modern) + reading.terms.map(\.term)
+            guard let page = document.page else { continue }
+            let texts = page.reading.lines.map { page.modern($0) } + page.reading.terms.map(\.term)
             for term in Glossary.used(in: texts) where !(out[term] ?? []).contains(document.title) {
                 out[term, default: []].append(document.title)
             }
@@ -185,7 +172,7 @@ struct DictionaryView: View {
                 ForEach(found.keys.sorted(), id: \.self) { term in
                     Button { query = term } label: {
                         Text(term).font(Typo.medium(16)).foregroundStyle(Ink.accent)
-                            .padding(.horizontal, 14).frame(minHeight: 40)
+                            .padding(.horizontal, 14).frame(minHeight: 44)
                             .background(Ink.tint, in: Capsule())
                     }
                     .buttonStyle(.plain)
@@ -217,12 +204,12 @@ struct DictionaryView: View {
 
     private func row(_ entry: GlossaryEntry, pages: [String]) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(entry.term).font(Typo.bold(24, .title2)).foregroundStyle(Ink.text)
+            Text(entry.term).font(Typo.bold(20, .title3)).foregroundStyle(Ink.text)
             let also = [entry.also, entry.latin.isEmpty ? "" : "lat. \(entry.latin)"].filter { !$0.isEmpty }.joined(separator: " · ")
-            if !also.isEmpty { Text(T("dict.also", also)).font(Typo.monoSmall).foregroundStyle(Ink.muted) }
+            if !also.isEmpty { Text(T("dict.also", also)).font(Typo.small).foregroundStyle(Ink.muted) }
             Text(entry.meaningText()).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
             if !entry.todayText().isEmpty {
-                Text(T("dict.today", entry.todayText())).font(Typo.italic(17)).foregroundStyle(Ink.translation)
+                Text(T("dict.today", entry.todayText())).font(Typo.body).foregroundStyle(Ink.muted)
             }
             if !pages.isEmpty {
                 Label(T("dict.foundIn", pages.joined(separator: " · ")), systemImage: "doc.text")

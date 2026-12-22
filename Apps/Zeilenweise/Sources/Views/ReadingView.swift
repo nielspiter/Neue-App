@@ -12,357 +12,734 @@ struct WordFocus: Identifiable, Hashable {
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
 
-/// Ergebnis zeilenweise (Platz 1, Entwurf 3-2): je Zeile Bildstreifen, Abschrift, heute, Übersetzung.
+/// Stand des Leselineals einer Zeile (0 = Handschrift, 1 = Druckschrift). Eigener Merker je Zeile, damit beim Streichen nur
+/// diese Zeile neu gezeichnet wird.
+@MainActor
+@Observable
+final class RulerState {
+    var progress: Double = 0
+    /// Das Lineal steht mitten in dieser Zeile (halb Druckschrift, halb Handschrift).
+    var restsHalfway = false
+}
+
+/// Alles, was sich beim Rollen und Streichen ändert, ohne dass die ganze Seite neu gezeichnet wird.
+@MainActor
+final class ReadingDesk {
+    private var rulers: [String: RulerState] = [:]
+    var tracker = ReadingTracker()
+    var snapshot = ScrollSnapshot()
+
+    func ruler(_ id: String) -> RulerState {
+        if let known = rulers[id] { return known }
+        let new = RulerState()
+        rulers[id] = new
+        return new
+    }
+}
+
+/// Lage der Zeilen im Rollbereich.
+struct ScrollSnapshot: Equatable {
+    var offset: CGFloat = 0
+    var frames: [LineFrame] = []
+}
+
+private struct ScrollKey: PreferenceKey {
+    static let defaultValue = ScrollSnapshot()
+    static func reduce(value: inout ScrollSnapshot, nextValue: () -> ScrollSnapshot) {
+        let next = nextValue()
+        if next.offset != 0 { value.offset = next.offset }
+        value.frames += next.frames
+    }
+}
+
+/// Ergebnis zeilenweise: Handschrift freigestellt, darüber das Leselineal. Übersetzung nur auf Wunsch.
 /// Wird für ein frisches Ergebnis und für eine Seite aus der Mappe benutzt.
 struct ReadingView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
+    @AppStorage("zeilenweise.rulerUsed") private var knowsRuler = false
 
     let reading: HandwritingReading
     let images: [UIImage]
     let isDemo: Bool
     /// Gespeicherte Seite (Mappe) oder `nil` für ein frisches Ergebnis.
-    var document: SavedDocument? = nil
-    var target: String = TargetLanguage.current
+    let document: SavedDocument?
     /// Nur beim frischen Ergebnis: in die Mappe legen. Gibt die gespeicherte Seite zurück.
-    var onSave: (([String: String]) -> SavedDocument?)? = nil
-    var onRetake: (() -> Void)? = nil
+    var onSave: ((PageEdits) -> SavedDocument?)?
+    var onRetake: (() -> Void)?
+    /// Nur beim frischen Ergebnis: schließen, wenn die Seite gesichert ist.
+    var onDone: (() -> Void)?
+    /// Meldet dem Ablauf, ob beim Schließen etwas verloren ginge.
+    var onSavedChange: (Bool) -> Void = { _ in }
 
-    // Anfangs „heute + Übersetzung“, die buchstabengetreue Abschrift auf Wunsch (Pflicht-Verbesserung 2).
-    @State private var showOriginal = false
-    @State private var showModern = true
-    @State private var showTranslation = true
-    @State private var chosen: [String: String] = [:]
+    @State private var page: PageText
+    /// Gezeigte Übersetzung ("" = keine).
+    @State private var language: String
+    @State private var showsOriginal = false
+    @State private var desk: ReadingDesk
     @State private var focus: WordFocus?
-    @State private var strips: StripCache?
+    @State private var editing: ReadLine?
+    @State private var strips: PageStrips?
     @State private var speaker = Speaker()
-    @State private var shareItems: [Any]?
+    @State private var share: ShareItem?
+    @State private var showsPhoto = false
     @State private var saved: SavedDocument?
     @State private var copied = false
+    @State private var isTranslating = false
+    @State private var problem: String?
+    @State private var intro: Task<Void, Never>?
+
+    init(reading: HandwritingReading, images: [UIImage], isDemo: Bool, document: SavedDocument? = nil, target: String = TargetLanguage.current,
+         onSave: ((PageEdits) -> SavedDocument?)? = nil, onRetake: (() -> Void)? = nil, onDone: (() -> Void)? = nil,
+         onSavedChange: @escaping (Bool) -> Void = { _ in }, desk: ReadingDesk? = nil) {
+        self.reading = reading; self.images = images; self.isDemo = isDemo; self.document = document
+        self.onSave = onSave; self.onRetake = onRetake; self.onDone = onDone; self.onSavedChange = onSavedChange
+        _desk = State(initialValue: desk ?? ReadingDesk())
+        _page = State(initialValue: PageText(reading, edits: document?.edits ?? PageEdits(), baseLanguage: target))
+        _language = State(initialValue: document?.shownLanguage ?? "")
+    }
+
+    private var source: String { String(reading.sourceLanguage.prefix(2)).lowercased() }
+    private var isLatin: Bool { source == "la" }
+    /// Sehr große Schrift: Die gedruckte Zeile steht groß unter der Handschrift statt darüber.
+    private var printsBelow: Bool { typeSize >= .xxLarge }
 
     var body: some View {
         ScrollViewReader { reader in
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 0) {
                     header
-                    layerToggles
                     ForEach(Array(reading.lines.enumerated()), id: \.element.id) { index, line in
                         if reading.pageCount > 1 && (index == 0 || reading.lines[index - 1].page != line.page) {
-                            RuleLabel(text: T("reading.page", line.page, reading.pageCount)).padding(.top, 6)
+                            RuleLabel(text: T("reading.page", line.page, reading.pageCount)).padding(.top, 20).padding(.bottom, 4)
                         }
-                        lineRow(line).id(line.id)
-                        Rectangle().fill(Ink.hair).frame(height: 1)
+                        row(line).id(line.id)
                     }
                     extras
-                    if isDemo { DemoPill() }
+                    if isDemo { DemoPill().padding(.top, 16) }
                 }
-                .padding(.horizontal, 18)
-                .padding(.bottom, 24)
-            }
-            .task {
-                if let document, document.lastLine > 1,
-                   let line = reading.lines.first(where: { $0.line >= document.lastLine && $0.page == 1 }) ?? reading.lines.first(where: { $0.line >= document.lastLine }) {
-                    try? await Task.sleep(for: .milliseconds(250))
-                    reader.scrollTo(line.id, anchor: .top)
-                }
-                if ScreenshotSupport.opensWord, let line = reading.lines.first(where: { !$0.uncertainWords.isEmpty }), let word = line.uncertainWords.first {
-                    try? await Task.sleep(for: .milliseconds(400))
-                    focus = WordFocus(line: line, word: word)
+                .padding(.horizontal, StyleMetrics.margin)
+                .padding(.bottom, StyleMetrics.endPadding)
+                .background {
+                    GeometryReader { geo in
+                        Color.clear.preference(key: ScrollKey.self, value: ScrollSnapshot(offset: -geo.frame(in: .named("reading")).minY))
+                    }
                 }
             }
+            .coordinateSpace(name: "reading")
+            .onPreferenceChange(ScrollKey.self) { snapshot in
+                MainActor.assumeIsolated {
+                    desk.snapshot = snapshot
+                    if let id = desk.tracker.line(offset: snapshot.offset, frames: snapshot.frames) { remember(id) }
+                }
+            }
+            .task { await open(reader) }
         }
         .deskBackground()
-        .safeAreaInset(edge: .bottom) { actionBar }
+        .safeAreaInset(edge: .bottom, spacing: 0) { actionBar }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $focus) { item in
-            WordDetailView(title: reading.title, line: item.line, word: item.word, strip: strips?.strip(for: item.line),
-                           chosen: chosen[Readings.key(item.line, item.word)]) { pick in
+            WordDetailView(title: page.renamed(reading.title), line: item.line, word: item.word, strips: strips, page: page) { pick in
                 choose(pick, line: item.line, word: item.word)
             }
         }
-        .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
-            if let shareItems { ShareSheet(items: shareItems).ignoresSafeArea() }
+        .sheet(item: $editing) { line in
+            LineEditView(line: line, page: page, language: shownLanguage, photo: pagePhoto(line)) { edited in
+                commit(edited)
+            }
         }
-        .onAppear {
-            if strips == nil { strips = StripCache(pages: pageImages) }
-            chosen = document?.chosenReadings ?? chosen
-            document?.lastOpened = .now
+        .sheet(item: $share) { item in
+            ShareSheet(items: item.items) { ExportFolder.clear() }.ignoresSafeArea()
         }
-        .onDisappear { speaker.stop() }
+        .fullScreenCover(isPresented: $showsPhoto) { OriginalPhotoView(images: pageImages) }
+        .onDisappear {
+            speaker.stop()
+            intro?.cancel()
+            if document != nil { try? context.save() }
+        }
+        .onChange(of: scenePhase) { _, phase in if phase != .active, document != nil { try? context.save() } }
     }
 
-    /// Im Demo-Modus gehören die Zeilen zur mitgelieferten Beispielseite, nicht zum eigenen Foto.
+    /// Im Beispiel gehören die Zeilen zur mitgelieferten Seite, nicht zum eigenen Foto.
     private var pageImages: [UIImage] {
         if isDemo, let demo = UIImage(named: "demo-feldpost.jpg") { return [demo] }
         return images
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(reading.title.isEmpty ? T("doc.untitled") : reading.title)
-                    .font(Typo.bold(28, .title))
-                    .foregroundStyle(Ink.text)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                Text(T("reading.pages.short", reading.pageCount)).font(Typo.monoSmall).foregroundStyle(Ink.muted)
+    private func pagePhoto(_ line: ReadLine) -> UIImage? {
+        guard let pages = strips?.pages, pages.indices.contains(line.page - 1) else { return nil }
+        return pages[line.page - 1]
+    }
+
+    // MARK: Öffnen
+
+    private func open(_ reader: ScrollViewProxy) async {
+        // Nur beim ersten Erscheinen, nicht nach der Rückkehr vom Wort-Detail.
+        guard strips == nil else { return }
+        strips = PageStrips(pages: pageImages)
+        document?.lastOpened = .now
+        let start = document.flatMap { SavedDocument.current(in: reading.lines, page: $0.lastPage, line: $0.lastLine) }
+        rest(at: start ?? reading.lines.first)
+        if let shot = ScreenshotSupport.translation { toggleTranslation(to: shot) }
+        // Zuerst die Zeilen, die gleich zu sehen sind, dann der Rest.
+        let first = reading.lines.firstIndex { $0.id == start?.id } ?? 0
+        let order = Array(reading.lines[first...]) + Array(reading.lines[..<first])
+        let cache = strips, text = page
+        let prepared = Task { @MainActor in await cache?.prepare(order, in: text) }
+        try? await Task.sleep(for: .milliseconds(250))
+        if let start, start.id != reading.lines.first?.id { reader.scrollTo(start.id, anchor: .top) }
+        try? await Task.sleep(for: .milliseconds(350))
+        desk.tracker.settle(at: desk.snapshot.offset)
+        await openForScreenshot()
+        await prepared.value
+        if document == nil { runIntro() }
+    }
+
+    private func openForScreenshot() async {
+        if ScreenshotSupport.opensWord, let line = reading.lines.first(where: { !$0.uncertainWords.isEmpty }), let word = line.uncertainWords.first {
+            focus = WordFocus(line: line, word: word)
+        }
+        if ScreenshotSupport.opensEditor { editing = reading.lines.first { !$0.uncertainWords.isEmpty } ?? reading.lines.first }
+        if ScreenshotSupport.opensPhoto { showsPhoto = true }
+    }
+
+    /// Ruhezustand: Gelesenes ist Druckschrift, die aktuelle Zeile steht halb unter dem Lineal, der Rest ist Handschrift.
+    private func rest(at current: ReadLine?) {
+        var isBefore = true
+        for line in reading.lines {
+            let ruler = desk.ruler(line.id)
+            let isCurrent = line.id == current?.id
+            if isCurrent { isBefore = false }
+            ruler.restsHalfway = isCurrent
+            ruler.progress = isBefore && current != nil ? 1 : 0
+        }
+    }
+
+    /// Frisches Ergebnis: Das Lineal läuft einmal selbst über die ersten Zeilen und zeigt so, wie es geht.
+    private func runIntro() {
+        guard !reduceMotion, !ScreenshotSupport.isShot, intro == nil else { return }
+        intro = Task { @MainActor in
+            let lines = Array(reading.lines.prefix(10))
+            if let first = lines.first { desk.ruler(first.id).restsHalfway = false }
+            for line in lines {
+                guard !Task.isCancelled else { break }
+                let ruler = desk.ruler(line.id)
+                withAnimation(.linear(duration: 0.4)) { ruler.progress = 1 }
+                try? await Task.sleep(for: .milliseconds(430))
             }
-            Text(meta).font(Typo.small).foregroundStyle(Ink.muted)
-            LegibilityRuler(lines: reading.lines)
-            RulerLegend(lines: reading.lines)
+            guard !Task.isCancelled else { return }
+            try? await Task.sleep(for: .milliseconds(500))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: 0.5)) { for line in lines { desk.ruler(line.id).progress = 0 } }
+            if let first = lines.first { desk.ruler(first.id).restsHalfway = true }
+        }
+    }
+
+    /// Der Nutzer greift ein: Der Selbstlauf hört auf.
+    private func stopIntro() { intro?.cancel() }
+
+    /// Lesestand der gespeicherten Seite.
+    private func remember(_ id: String) {
+        guard let document = document ?? saved, document.lastLineID != id, let line = reading.lines.first(where: { $0.id == id }) else { return }
+        document.lastPage = line.page
+        document.lastLine = line.line
+    }
+
+    // MARK: Kopf
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(reading.title.isEmpty ? T("doc.untitled") : page.renamed(reading.title))
+                .font(Typo.bold(28, .title1))
+                .foregroundStyle(Ink.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(meta).font(Typo.small).foregroundStyle(Ink.muted).padding(.top, 4)
+            LegibilityRuler(lines: reading.lines).padding(.top, 16)
+            RulerLegend(lines: reading.lines).padding(.top, 8)
+            layers.padding(.top, 18)
+            translationStatus
+            if !knowsRuler {
+                Text(T("ruler.hint")).font(Typo.small).foregroundStyle(Ink.muted)
+                    .fixedSize(horizontal: false, vertical: true).padding(.top, 14)
+            }
         }
         .padding(.top, 4)
+        .padding(.bottom, 10)
     }
 
     private var meta: String {
-        [reading.mainPerson, reading.approximateYear, reading.scriptName].filter { !$0.isEmpty }.joined(separator: " · ")
+        [page.mainPerson, reading.approximateYear, reading.scriptName].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    private var layerToggles: some View {
+    private var layers: some View {
         FlowTabs(spacing: 8) {
-            toggle(T("layer.original"), isOn: $showOriginal)
-            // Latein: Abkürzungen aufgelöst statt „heute“ (Astra, abstimmung.md).
-            toggle(T(reading.sourceLanguage.lowercased().hasPrefix("la") ? "layer.resolved" : "layer.modern"), isOn: $showModern)
-            if target != reading.sourceLanguage.prefix(2).lowercased() || !showModern {
-                toggle(AppLang.name(target), isOn: $showTranslation)
-            }
+            pill(T(isLatin ? "layer.resolved" : "layer.modern"), selected: !showsOriginal) { showsOriginal = false }
+            pill(T("layer.original"), selected: showsOriginal) { showsOriginal = true }
+            translationMenu
+            RevealAllButton(rulers: reading.lines.map { desk.ruler($0.id) }, action: revealAll)
         }
     }
 
-    private func toggle(_ title: String, isOn: Binding<Bool>) -> some View {
-        Button {
-            isOn.wrappedValue.toggle()
-            // Nie alle Ebenen aus: dann bleibt „heute“ an.
-            if !showOriginal && !showModern && !showTranslation { showModern = true }
+    private func pill(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) { PillLabel(title: title, selected: selected) }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// Übersetzung nur auf Wunsch, in jede der acht Sprachen (außer der des Briefs).
+    private var translationMenu: some View {
+        Menu {
+            if !language.isEmpty { Button(T("translation.off"), systemImage: "xmark") { toggleTranslation(to: "") } }
+            ForEach(AppLang.codes.filter { $0 != source }, id: \.self) { code in
+                Button { toggleTranslation(to: code) } label: {
+                    if code == language { Label(AppLang.name(code), systemImage: "checkmark") } else { Text(AppLang.name(code)) }
+                }
+            }
         } label: {
-            HStack(spacing: 8) {
-                Image(systemName: isOn.wrappedValue ? "checkmark.square.fill" : "square")
-                    .foregroundStyle(Ink.text)
-                Text(title).font(Typo.bold(17))
-            }
-            .foregroundStyle(Ink.text)
-            .padding(.horizontal, 12)
-            .frame(minHeight: 44)
-            .background(Ink.hair, in: Capsule())
+            PillLabel(title: language.isEmpty ? T("translation.title") : AppLang.name(language), selected: !language.isEmpty, opens: true)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isOn.wrappedValue ? .isSelected : [])
+        .accessibilityLabel(T("translation.title"))
+        .accessibilityValue(language.isEmpty ? T("translation.off") : AppLang.name(language))
     }
 
-    private func lineRow(_ line: ReadLine) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Text("\(line.line)")
-                .font(Typo.monoSmall)
-                .foregroundStyle(Ink.muted)
-                .frame(minWidth: 22, alignment: .trailing)
+    /// Unter den Schaltern: läuft, gescheitert, oder Übersetzungen, die noch zum alten Wortlaut gehören.
+    @ViewBuilder private var translationStatus: some View {
+        if isTranslating {
+            HStack(spacing: 10) {
+                ProgressView()
+                Text(T("translation.running")).font(Typo.small).foregroundStyle(Ink.muted)
+            }
+            .padding(.top, 12)
+        } else if !language.isEmpty {
+            let open = page.untranslated(in: language).count
+            if problem != nil || open > 0 {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(problem ?? T("translation.outdated", open)).font(Typo.small).foregroundStyle(Ink.unsureText)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(T("translation.renew")) { Task { await translate(language) } }
+                        .font(Typo.bold(15, .subheadline)).foregroundStyle(Ink.accent).frame(minHeight: 44)
+                }
                 .padding(.top, 10)
-            VStack(alignment: .leading, spacing: 5) {
-                LineStrip(image: strips?.strip(for: line), height: 42)
-                if showOriginal {
-                    Text(line.original.isEmpty ? "—" : line.original)
-                        .font(Typo.monoSmall)
-                        .foregroundStyle(Ink.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if showModern {
-                    MarkedLineText(text: Readings.apply(line.modern, line: line, chosen: chosen), words: openWords(line),
-                                   font: Typo.reading) { word in focus = WordFocus(line: line, word: word) }
-                }
-                if showTranslation && !line.translation.isEmpty {
-                    Text(line.translation).font(Typo.italic(18)).foregroundStyle(Ink.translation)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if line.legibility == .illegible {
-                    illegibleTag
-                }
-                if !line.uncertainWords.isEmpty {
-                    Button {
-                        if let first = line.uncertainWords.first { focus = WordFocus(line: line, word: first) }
-                    } label: {
-                        Text(T("reading.readings", line.uncertainWords.reduce(0) { $0 + max(1, $1.readings.count) }))
-                            .font(Typo.monoSmall)
-                            .foregroundStyle(Ink.unsure)
-                            .frame(minHeight: 32)
-                    }
-                    .buttonStyle(.plain)
-                }
             }
         }
-        .padding(.vertical, 4)
-        .onAppear { if let document, line.page == 1 { document.lastLine = max(document.lastLine, line.line) } }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(T("reading.a11y.line", line.line, line.modern, line.translation))
     }
 
-    /// Unsichere Wörter, die noch nicht entschieden sind (entschiedene werden normal gezeigt).
-    private func openWords(_ line: ReadLine) -> [UncertainWord] {
-        line.uncertainWords.filter { chosen[Readings.key(line, $0)] == nil }
-    }
+    // MARK: Zeilen
 
-    private var illegibleTag: some View {
-        HStack(spacing: 6) {
-            Canvas { context, size in
-                LegibilityRuler.drawSegment(.illegible, in: CGRect(origin: .zero, size: size), context: &context)
+    private var shownLanguage: String { language.isEmpty ? page.baseLanguage : language }
+
+    private func row(_ line: ReadLine) -> some View {
+        let now = page.line(line, language: shownLanguage)
+        return ReadingRow(line: line, now: now, open: page.openWords(line), showsOriginal: showsOriginal, showsTranslation: !language.isEmpty,
+                          printsBelow: printsBelow, ruler: desk.ruler(line.id), strips: strips,
+                          onUse: { used(line) }, onWord: { focus = WordFocus(line: line, word: $0) }, onEdit: { stopIntro(); editing = line })
+            .background {
+                GeometryReader { geo in
+                    let frame = geo.frame(in: .named("reading"))
+                    Color.clear.preference(key: ScrollKey.self, value: ScrollSnapshot(frames: [LineFrame(id: line.id, top: frame.minY, bottom: frame.maxY)]))
+                }
             }
-            .frame(width: 28, height: 14)
-            Text(T("reading.illegible")).font(Typo.monoSmall).foregroundStyle(Ink.illegible)
+    }
+
+    /// Das Lineal wurde über eine Zeile geführt: Hier liest der Nutzer gerade.
+    private func used(_ line: ReadLine) {
+        stopIntro()
+        for other in reading.lines where other.id != line.id { desk.ruler(other.id).restsHalfway = false }
+        if !knowsRuler { knowsRuler = true }
+        remember(line.id)
+    }
+
+    private func revealAll(_ on: Bool) {
+        stopIntro()
+        Haptics.tap()
+        for line in reading.lines { desk.ruler(line.id).restsHalfway = false }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.6)) {
+            for line in reading.lines { desk.ruler(line.id).progress = on ? 1 : 0 }
         }
     }
 
     @ViewBuilder private var extras: some View {
-        if !reading.summary.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                RuleLabel(text: T("reading.summary"))
-                Text(reading.summary).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.top, 8)
-        }
-        if !reading.events.isEmpty {
-            VStack(alignment: .leading, spacing: 0) {
-                RuleLabel(text: T("folder.facts")).padding(.bottom, 6)
-                ForEach(reading.events) { event in
-                    EventRow(event: event, source: nil)
-                    Rectangle().fill(Ink.hair).frame(height: 1)
-                }
-                if reading.events.contains(where: \.uncertain) {
-                    Text(T("folder.facts.unsure")).font(Typo.small).foregroundStyle(Ink.unsure).padding(.top, 6)
+        VStack(alignment: .leading, spacing: 28) {
+            if !reading.summary.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    RuleLabel(text: T("reading.summary"))
+                    Text(page.renamed(reading.summary)).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.top, 8)
-        }
-        if !reading.terms.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                RuleLabel(text: T("reading.terms"))
-                ForEach(reading.terms) { term in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(term.term).font(Typo.bold(18)).foregroundStyle(Ink.text)
-                        Text(term.meaning).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+            if !page.events.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    RuleLabel(text: T("folder.facts")).padding(.bottom, 4)
+                    ForEach(Array(page.events.enumerated()), id: \.offset) { _, event in EventRow(event: event, source: nil) }
+                    if page.events.contains(where: \.uncertain) {
+                        Text(T("folder.facts.unsure")).font(Typo.small).foregroundStyle(Ink.unsureText).padding(.top, 8)
                     }
                 }
             }
-            .padding(.top, 8)
+            if !reading.terms.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
+                    RuleLabel(text: T("reading.terms"))
+                    ForEach(reading.terms) { term in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(term.term).font(Typo.bold(17)).foregroundStyle(Ink.text)
+                            Text(term.meaning).font(Typo.body).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                if !reading.note.isEmpty { Text(reading.note).fixedSize(horizontal: false, vertical: true) }
+                Text(T("reading.honest")).fixedSize(horizontal: false, vertical: true)
+            }
+            .font(Typo.small).foregroundStyle(Ink.muted)
         }
-        if !reading.note.isEmpty {
-            Label(reading.note, systemImage: "exclamationmark.triangle")
-                .font(Typo.small).foregroundStyle(Ink.muted).padding(.top, 4)
-        }
-        Text(T("reading.honest")).font(Typo.small).foregroundStyle(Ink.muted).padding(.top, 4)
-        if let onRetake, document == nil {
-            Button(T("reading.retake"), action: onRetake).buttonStyle(BlockButtonStyle()).padding(.top, 6)
-        }
+        .padding(.top, 28)
     }
+
+    // MARK: Leiste unten
 
     private var actionBar: some View {
-        HStack(spacing: 0) {
-            action(speaker.isSpeaking ? T("action.stop") : T("action.read"), speaker.isSpeaking ? "stop" : "speaker.wave.2") { speak() }
-            divider
-            action(copied ? T("action.copied") : T("action.copy"), copied ? "checkmark" : "doc.on.doc") { copy() }
-            divider
-            action(T("action.pdf"), "doc.richtext") { sharePDF() }
-            divider
-            if document == nil && onSave != nil {
-                action(saved == nil ? T("action.save") : T("action.saved"), saved == nil ? "folder.badge.plus" : "folder.fill", filled: saved == nil) { save() }
+        HStack(spacing: 12) {
+            if onSave != nil && saved == nil {
+                Button { save() } label: { Text(T("action.save")).frame(maxWidth: .infinity) }.buttonStyle(BlockButtonStyle(filled: true))
+            } else if let onDone, saved != nil {
+                Button(action: onDone) { Label(T("action.saved"), systemImage: "checkmark").frame(maxWidth: .infinity) }
+                    .buttonStyle(BlockButtonStyle(filled: true))
+                    .accessibilityHint(T("common.close"))
             } else {
-                action(T("action.share"), "square.and.arrow.up") { shareItems = [plainText] }
+                Button { speak() } label: {
+                    Label(speaker.isSpeaking ? T("action.stop") : T("action.read"), systemImage: speaker.isSpeaking ? "stop.fill" : "speaker.wave.2.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(BlockButtonStyle(filled: true))
+            }
+            moreMenu
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .padding(.horizontal, StyleMetrics.margin)
+        .padding(.vertical, 10)
+        .background(Ink.desk.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Rectangle().fill(Ink.rule).frame(height: 0.5) }
+        .overlay(alignment: .top) {
+            if copied {
+                Text(T("action.copied")).font(Typo.bold(15, .subheadline)).foregroundStyle(Ink.desk)
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .background(Ink.text, in: Capsule())
+                    .offset(y: -52)
+                    .transition(.opacity)
             }
         }
-        .frame(height: 64)
-        .background(Ink.sheet)
-        .overlay(alignment: .top) { Rectangle().fill(Ink.hair).frame(height: 1) }
     }
 
-    private var divider: some View { Rectangle().fill(Ink.hair).frame(width: 1) }
-
-    private func action(_ title: String, _ symbol: String, filled: Bool = false, _ run: @escaping () -> Void) -> some View {
-        Button(action: run) {
-            VStack(spacing: 4) {
-                Image(systemName: symbol).font(.system(size: 18))
-                Text(title).font(Typo.bold(14, .caption)).lineLimit(1).minimumScaleFactor(0.7)
+    private var moreMenu: some View {
+        Menu {
+            if onSave != nil {
+                Button(speaker.isSpeaking ? T("action.stop") : T("action.read"), systemImage: speaker.isSpeaking ? "stop" : "speaker.wave.2") { speak() }
             }
-            .foregroundStyle(filled ? Color.white : Ink.text)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(filled ? Ink.accent : Color.clear)
-            .contentShape(Rectangle())
+            Button(T("action.copy"), systemImage: "doc.on.doc") { copy() }
+            Button(T("action.share"), systemImage: "square.and.arrow.up") { share = ShareItem(items: [plainText]) }
+            Button(T("action.pdf"), systemImage: "doc.richtext") { Task { await sharePDF() } }
+            Divider()
+            Button(T("photo.original"), systemImage: "photo") { showsPhoto = true }
+            if let onRetake, document == nil { Button(T("reading.retake"), systemImage: "camera", action: onRetake) }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(Ink.text)
+                .frame(width: StyleMetrics.pill, height: StyleMetrics.pill)
+                .background(Ink.hair, in: Circle())
+                .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .accessibilityLabel(T("doc.more"))
     }
 
     // MARK: Handlungen
 
-    private func choose(_ pick: String, line: ReadLine, word: UncertainWord) {
-        chosen[Readings.key(line, word)] = pick
+    /// Änderungen übernehmen und, wenn die Seite schon in der Mappe liegt, sofort sichern.
+    private func commit(_ edited: PageText) {
+        page = edited
+        problem = nil
         if let target = document ?? saved {
-            target.chosenReadings = chosen
+            target.apply(edited.edits)
             try? context.save()
         }
-        badges.evaluate("word_decided", when: true)
-        focus = nil
+        Task { await strips?.prepare(reading.lines, in: edited) }
     }
 
-    /// Text aus den sichtbaren Ebenen, Zeile für Zeile.
-    private var plainText: String {
-        var out = [reading.title]
-        for line in reading.lines {
-            var parts: [String] = []
-            if showOriginal { parts.append(line.original) }
-            if showModern { parts.append(Readings.apply(line.modern, line: line, chosen: chosen)) }
-            if showTranslation && !line.translation.isEmpty { parts.append(line.translation) }
-            out.append("\(line.line)  " + parts.joined(separator: "\n    "))
+    private func choose(_ pick: String, line: ReadLine, word: UncertainWord) {
+        var edited = page
+        edited.choose(pick, line: line, word: word)
+        commit(edited)
+        badges.evaluate("word_decided", when: true)
+    }
+
+    private func toggleTranslation(to code: String) {
+        problem = nil
+        language = code
+        if let target = document ?? saved { target.shownLanguage = code; try? context.save() }
+        guard !code.isEmpty else { return }
+        // Andere Sprache als die der Lesung: gleich übersetzen. Nur Überholtes erneuert der Nutzer selbst.
+        let open = page.untranslated(in: code)
+        if open.count == reading.lines.filter({ !page.modern($0).isEmpty }).count, !open.isEmpty { Task { await translate(code) } }
+    }
+
+    private func translate(_ code: String) async {
+        guard !isTranslating else { return }
+        let lines = page.untranslated(in: code).map { LineTranslator.Line(id: $0.id, text: page.modern($0)) }
+        guard !lines.isEmpty else { problem = nil; return }
+        isTranslating = true
+        problem = nil
+        defer { isTranslating = false }
+        do {
+            let found = try await LineTranslator.translate(lines, from: source, to: code, client: core.analysis, isSample: isDemo)
+            var edited = page
+            edited.store(found, language: code)
+            commit(edited)
+        } catch is CancellationError {
+            return
+        } catch {
+            problem = error.localizedDescription
         }
-        out.append("— " + T("export.footer"))
-        return out.joined(separator: "\n")
+    }
+
+    private var activeLayers: PageText.Layers { PageText.Layers(original: showsOriginal, modern: !showsOriginal, translation: !language.isEmpty) }
+
+    private var plainText: String {
+        page.plainText(title: page.renamed(reading.title), layers: activeLayers, language: shownLanguage, footer: T("export.footer"))
     }
 
     private func copy() {
         UIPasteboard.general.string = plainText
         Haptics.success()
-        copied = true
-        Task { try? await Task.sleep(for: .seconds(2)); copied = false }
+        withAnimation { copied = true }
+        Task { try? await Task.sleep(for: .seconds(2)); withAnimation { copied = false } }
     }
 
     private func speak() {
         if speaker.isSpeaking { speaker.stop(); return }
-        let useTranslation = showTranslation && !showModern
-        let text = reading.lines.map { useTranslation ? $0.translation : Readings.apply($0.modern, line: $0, chosen: chosen) }
-            .map { $0.replacingOccurrences(of: "[...]", with: "…") }
-            .joined(separator: "\n")
-        speaker.speak(text, language: useTranslation ? target : reading.sourceLanguage)
+        let text = reading.lines.map { page.modern($0).replacingOccurrences(of: "[...]", with: "…") }.joined(separator: "\n")
+        speaker.speak(text, language: reading.sourceLanguage)
     }
 
-    private func sharePDF() {
-        if let url = PDFExport.make(reading: reading, strips: strips, chosen: chosen,
-                                    layers: (showOriginal, showModern, showTranslation)) {
-            shareItems = [url]
-        }
+    private func sharePDF() async {
+        await strips?.prepare(reading.lines, in: page)
+        if let url = PDFExport.make(page: page, strips: strips, layers: activeLayers, language: shownLanguage) { share = ShareItem(items: [url]) }
     }
 
     private func save() {
-        guard saved == nil, let onSave else { return }
-        saved = onSave(chosen)
+        guard saved == nil, let onSave, let document = onSave(page.edits) else { return }
+        document.shownLanguage = language
+        try? context.save()
+        saved = document
+        onSavedChange(true)
         Haptics.success()
     }
 }
 
-/// Eine Zeile „Namen & Daten“: Zeichen, Art, Ort, Datum (unsicher mit „?“ in Ocker).
+/// „Alles in Druckschrift“ und zurück. Eigene Ansicht, damit das Streichen über eine Zeile nicht die ganze Seite neu zeichnet.
+struct RevealAllButton: View {
+    let rulers: [RulerState]
+    let action: (Bool) -> Void
+
+    var body: some View {
+        let all = rulers.allSatisfy { $0.progress >= 1 }
+        Button(all ? T("ruler.hideAll") : T("ruler.revealAll")) { action(!all) }
+            .font(Typo.medium(15, .subheadline))
+            .foregroundStyle(Ink.accent)
+            .frame(minHeight: 44)
+            .padding(.horizontal, 6)
+    }
+}
+
+struct PillLabel: View {
+    let title: String
+    let selected: Bool
+    /// Öffnet eine Auswahl (kleiner Pfeil).
+    var opens = false
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(title).font(Typo.medium(15, .subheadline)).lineLimit(1)
+            if opens { Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)) }
+        }
+        .foregroundStyle(selected ? Ink.accent : Ink.text)
+        .padding(.horizontal, 14)
+        .frame(minHeight: 44)
+        .background(selected ? Ink.tint : Ink.hair, in: Capsule())
+        .contentShape(Capsule())
+    }
+}
+
+/// Eine Zeile: Nummer, Handschrift mit Leselineal, auf Wunsch die Übersetzung, darunter eine Haarlinie.
+struct ReadingRow: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let line: ReadLine
+    let now: EffectiveLine
+    let open: [UncertainWord]
+    let showsOriginal: Bool
+    let showsTranslation: Bool
+    let printsBelow: Bool
+    let ruler: RulerState
+    let strips: PageStrips?
+    let onUse: () -> Void
+    let onWord: (UncertainWord) -> Void
+    let onEdit: () -> Void
+    @State private var isDragging = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 0) {
+                Text("\(line.line)").font(Typo.tiny).foregroundStyle(Ink.muted).lineLimit(1).minimumScaleFactor(0.6)
+                    .frame(width: StyleMetrics.numberColumn, height: StyleMetrics.line, alignment: .leading)
+                writing
+            }
+            Group {
+                if showsPrintBelow {
+                    MarkedLineText(text: text, line: line, words: showsOriginal ? [] : open, font: Typo.reading).padding(.top, 2)
+                }
+                if showsTranslation && !now.translation.isEmpty {
+                    Text(now.translation).font(Typo.body).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
+                    if now.translationIsStale { Text(T("translation.stale")).font(Typo.tiny).foregroundStyle(Ink.unsureText) }
+                }
+                if now.isEdited { Text(T("line.edited")).font(Typo.tiny).foregroundStyle(Ink.muted) }
+            }
+            .padding(.leading, StyleMetrics.numberColumn)
+            Rectangle().fill(Ink.rule).frame(height: 0.5).padding(.top, 7)
+        }
+        .padding(.top, 7)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+        .accessibilityHint(T("line.a11y.hint"))
+        .accessibilityAction { reveal() }
+        .accessibilityAction(named: T("line.edit")) { onEdit() }
+        .accessibilityActions {
+            ForEach(open) { word in Button(T("word.a11y.open", word.text)) { onWord(word) } }
+        }
+    }
+
+    private var width: CGFloat { StyleMetrics.contentWidth - StyleMetrics.numberColumn }
+    private var text: String { showsOriginal ? now.original : now.modern }
+
+    @ViewBuilder private var writing: some View {
+        if let layout {
+            let progress = ruler.restsHalfway && ruler.progress == 0 ? layout.half : ruler.progress
+            RulerLineCanvas(layout: layout, progress: printsBelow ? 0 : progress, showsRuler: !printsBelow)
+                .overlay {
+                    RulerTouch(onDrag: { point, _ in drag(layout, point) }, onDragEnd: { endDrag(layout) },
+                               onTap: { point, _ in tap(layout, point) }, onHold: { Haptics.tap(); onEdit() })
+                }
+        } else {
+            HandwritingStrip(strips: strips, line: line)
+                .frame(width: width)
+                .overlay {
+                    RulerTouch(onDrag: { _, _ in }, onDragEnd: {}, onTap: { _, _ in reveal() }, onHold: { Haptics.tap(); onEdit() })
+                }
+        }
+    }
+
+    /// Ohne freigestellte Wörter kann das Lineal nichts ersetzen: Dann steht der Text auf Fingertipp darunter.
+    private var showsPrintBelow: Bool {
+        guard !text.isEmpty else { return false }
+        if printsBelow { return true }
+        switch strips?.state(of: line) {
+        case .photo, .missing: return true
+        case .ink(let ink): return ink.words.isEmpty
+        case .loading, .none: return false
+        }
+    }
+
+    private var layout: RulerLayout? {
+        guard let ink = strips?.ink(of: line), !ink.words.isEmpty else { return nil }
+        return Self.layout(ink: ink, line: line, now: now, open: open, showsOriginal: showsOriginal, width: width)
+    }
+
+    static func layout(ink: InkLine, line: ReadLine, now: EffectiveLine, open: [UncertainWord], showsOriginal: Bool, width: CGFloat) -> RulerLayout {
+        let slots = Words.tokens(line.original)
+        let printed = PrintLayout.assign(Words.tokens(showsOriginal ? now.original : now.modern), to: ink.words.count)
+        var kept = Set<Int>()
+        for word in open {
+            guard let place = Words.range(of: word.placeInOriginal(of: line), nth: word.nthOriginal, in: line.original) else { continue }
+            let before = Words.tokens(String(line.original[..<place.lowerBound])).count
+            // Beginnt das Wort mitten in einem Stück („(Hansen“), gehört es zu diesem Stück.
+            let glued = place.lowerBound > line.original.startIndex && !line.original[line.original.index(before: place.lowerBound)].isWhitespace
+            let count = max(1, Words.tokens(String(line.original[place])).count)
+            let first = glued ? max(0, before - 1) : before
+            for slot in first..<(first + count) where slot < ink.words.count { kept.insert(slot) }
+        }
+        // Unlesbare Stellen bleiben Handschrift, bis der Nutzer die Zeile berichtigt hat.
+        if !now.isEdited { for (slot, token) in slots.enumerated() where token.contains("[") && slot < ink.words.count { kept.insert(slot) } }
+        return RulerLayout(ink: ink, printed: printed, kept: kept, width: width)
+    }
+
+    private func drag(_ layout: RulerLayout, _ point: CGPoint) {
+        if !isDragging { isDragging = true; onUse(); Haptics.tick() }
+        ruler.restsHalfway = false
+        ruler.progress = max(0.001, layout.progress(at: point))
+    }
+
+    /// Losgelassen: Das Lineal bleibt liegen; ganz am Ende gilt die Zeile als aufgedeckt, ganz am Anfang wieder als Handschrift.
+    private func endDrag(_ layout: RulerLayout) {
+        isDragging = false
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) {
+            if ruler.progress > 0.96 { ruler.progress = 1 } else if ruler.progress < 0.04 { ruler.progress = 0 }
+        }
+    }
+
+    private func tap(_ layout: RulerLayout, _ point: CGPoint) {
+        if let slot = layout.slot(at: point), layout.kept.contains(slot) {
+            let tokens = Words.tokens(line.original)
+            if tokens.indices.contains(slot), let word = open.first(where: { Words.contains($0.placeInOriginal(of: line), in: tokens[slot]) || Words.contains(Words.bare(tokens[slot]), in: $0.placeInOriginal(of: line)) }) {
+                onWord(word)
+                return
+            }
+            // Unlesbare Stelle: von Hand ergänzen.
+            if tokens.indices.contains(slot), tokens[slot].contains("[") { onEdit(); return }
+        }
+        reveal()
+    }
+
+    private func reveal() {
+        onUse()
+        ruler.restsHalfway = false
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.45)) { ruler.progress = ruler.progress >= 1 ? 0 : 1 }
+    }
+
+    private var spoken: String {
+        var parts = [T("reading.a11y.line", line.line, text)]
+        if !open.isEmpty { parts.append(T("reading.a11y.unsure", open.map(\.text).joined(separator: ", "))) }
+        if showsTranslation && !now.translation.isEmpty { parts.append(T("reading.a11y.translation", now.translation)) }
+        return parts.joined(separator: " ")
+    }
+}
+
+/// Eine Zeile „Namen & Daten“: Zeichen, Art, Ort, Datum (unsicher mit „?“).
 struct EventRow: View {
     let event: LifeEvent
     let source: String?
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(event.sign).font(Typo.mono(20)).foregroundStyle(Ink.text).frame(width: 24)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(event.place.isEmpty ? event.label : "\(event.label) · \(event.place)")
-                    .font(Typo.bold(18)).foregroundStyle(Ink.text)
-                if let source { Text(T("folder.from", source)).font(Typo.small).foregroundStyle(Ink.muted) }
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(event.sign).font(Typo.sans(20)).foregroundStyle(Ink.muted).frame(width: 24)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(event.place.isEmpty ? event.label : "\(event.label) · \(event.place)")
+                        .font(Typo.medium(17)).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+                    if let source { Text(T("folder.from", source)).font(Typo.small).foregroundStyle(Ink.muted) }
+                }
+                Spacer(minLength: 8)
+                Text(event.displayDate + (event.uncertain ? " ?" : ""))
+                    .font(Typo.sans(17).monospacedDigit())
+                    .foregroundStyle(event.uncertain ? Ink.unsureText : Ink.text)
             }
-            Spacer(minLength: 8)
-            Text(event.displayDate + (event.uncertain ? " ?" : ""))
-                .font(Typo.mono(17))
-                .foregroundStyle(event.uncertain ? Ink.unsure : Ink.text)
+            .padding(.vertical, 12)
+            Rectangle().fill(Ink.rule).frame(height: 0.5)
         }
-        .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
     }
 }
@@ -401,34 +778,57 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     }
 }
 
+struct ShareItem: Identifiable {
+    let id = UUID()
+    let items: [Any]
+}
+
 struct ShareSheet: UIViewControllerRepresentable {
     let items: [Any]
+    /// Läuft, wenn geteilt oder abgebrochen wurde (Zwischendateien löschen).
+    let onDone: () -> Void
+
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: items, applicationActivities: nil)
+        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        controller.completionWithItemsHandler = { _, _, _, _ in onDone() }
+        return controller
     }
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
-/// PDF mit Bildstreifen und den gewählten Ebenen (A4).
+/// Zwischenablage für PDF-Dateien, die gerade geteilt werden. Wird nach dem Teilen, beim Start und bei „Daten löschen“ geleert.
+enum ExportFolder {
+    static var url: URL { FileManager.default.temporaryDirectory.appendingPathComponent("ManuLinea-Export", isDirectory: true) }
+
+    static func clear() { try? FileManager.default.removeItem(at: url) }
+
+    static func file(named name: String) -> URL? {
+        guard (try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)) != nil else { return nil }
+        return url.appendingPathComponent(name)
+    }
+}
+
+/// PDF mit der Handschrift und den gewählten Ebenen (A4).
 @MainActor
 enum PDFExport {
-    static func make(reading: HandwritingReading, strips: StripCache?, chosen: [String: String],
-                     layers: (original: Bool, modern: Bool, translation: Bool)) -> URL? {
+    static func make(page text: PageText, strips: PageStrips?, layers: PageText.Layers, language: String) -> URL? {
         let page = CGRect(x: 0, y: 0, width: 595, height: 842)
         let margin: CGFloat = 48
         let width = page.width - 2 * margin
-        let name = (reading.title.isEmpty ? "ManuLinea" : reading.title)
+        let title = text.renamed(text.reading.title)
+        let name = (title.isEmpty ? "ManuLinea" : title)
             .components(separatedBy: CharacterSet(charactersIn: "/\\:?*\"<>|")).joined(separator: "-")
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).pdf")
+        guard let url = ExportFolder.file(named: "\(name).pdf") else { return nil }
         let titleFont = UIFont.systemFont(ofSize: 22, weight: .semibold)
         let bodyFont = UIFont.systemFont(ofSize: 13)
-        let monoFont = UIFont.monospacedSystemFont(ofSize: 10, weight: .regular)
-        let italicFont = UIFont.italicSystemFont(ofSize: 12)
+        let smallFont = UIFont.systemFont(ofSize: 10)
+        let ink = UIColor(red: 0.106, green: 0.141, blue: 0.188, alpha: 1), muted = UIColor(red: 0.357, green: 0.4, blue: 0.451, alpha: 1)
         do {
             try UIGraphicsPDFRenderer(bounds: page).writePDF(to: url) { ctx in
                 ctx.beginPage()
                 var y = margin
-                func draw(_ text: String, _ font: UIFont, _ color: UIColor = .black) {
+                func draw(_ text: String, _ font: UIFont, _ color: UIColor) {
+                    guard !text.isEmpty else { return }
                     let attributed = NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color])
                     let height = ceil(attributed.boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude),
                                                              options: [.usesLineFragmentOrigin], context: nil).height)
@@ -436,23 +836,28 @@ enum PDFExport {
                     attributed.draw(with: CGRect(x: margin, y: y, width: width, height: height), options: [.usesLineFragmentOrigin], context: nil)
                     y += height + 2
                 }
-                draw(reading.title, titleFont)
+                draw(title, titleFont, ink)
                 y += 6
-                for line in reading.lines {
-                    if let strip = strips?.strip(for: line) {
-                        let h = min(36, width * strip.size.height / max(1, strip.size.width))
-                        if y + h > page.height - margin { ctx.beginPage(); y = margin }
+                for line in text.reading.lines {
+                    let now = text.line(line, language: language)
+                    if let strip = strips?.ink(of: line)?.image.withTintColor(ink, renderingMode: .alwaysOriginal) ?? strips?.photo(of: line) {
+                        let h = min(40, width * strip.size.height / max(1, strip.size.width))
+                        // Handschrift und ihre erste Textzeile bleiben zusammen auf einer Seite.
+                        if y + h + 20 > page.height - margin { ctx.beginPage(); y = margin }
                         strip.draw(in: CGRect(x: margin, y: y, width: h * strip.size.width / max(1, strip.size.height), height: h))
                         y += h + 2
                     }
-                    if layers.original { draw("\(line.line)  \(line.original)", monoFont, .darkGray) }
-                    if layers.modern { draw(Readings.apply(line.modern, line: line, chosen: chosen), bodyFont) }
-                    if layers.translation && !line.translation.isEmpty { draw(line.translation, italicFont, UIColor(red: 0.478, green: 0.122, blue: 0.451, alpha: 1)) }
-                    y += 6
+                    let number = "\(line.line)  "
+                    if layers.original { draw(number + now.original, bodyFont, ink) }
+                    if layers.modern { draw(number + now.modern, bodyFont, ink) }
+                    if layers.translation && !now.translation.isEmpty {
+                        draw(now.translationIsStale ? "\(now.translation) (\(T("translation.stale")))" : now.translation, bodyFont, muted)
+                    }
+                    y += 8
                 }
-                if !reading.summary.isEmpty { y += 6; draw(reading.summary, bodyFont) }
+                if !text.reading.summary.isEmpty { y += 6; draw(text.renamed(text.reading.summary), bodyFont, ink) }
                 y += 10
-                draw(T("export.footer"), monoFont, .gray)
+                draw(T("export.footer"), smallFont, muted)
             }
             return url
         } catch {
