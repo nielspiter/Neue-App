@@ -50,8 +50,8 @@ struct PultView: View {
             if showDigits { digits } else { dpad.padding(.vertical, 8) }
             Spacer(minLength: 0)
             HStack(spacing: 8) {
-                PultKey(T("key.back"), symbol: "arrow.uturn.backward") { store.press(.back) }
-                PultKey(T("key.home"), symbol: "house") { store.press(.home) }
+                PultKey(T("key.back"), symbol: "arrow.uturn.backward", size: 14) { store.press(.back) }
+                PultKey(T("key.home"), symbol: "house", size: 14) { store.press(.home) }
                 PultKey(height: 52, action: { store.press(.mute) }) {
                     Image(systemName: "speaker.slash.fill").font(.system(size: 22, weight: .semibold))
                 }

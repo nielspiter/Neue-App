@@ -36,21 +36,23 @@ struct FullView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: size.isAccessibilitySize ? 14 : 24) {
                 Button { dismiss() } label: {
                     Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.ink)
                         .frame(width: 44, height: 44, alignment: .leading)
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel(T("plus.close"))
-                Text(T("paywall.headline")).font(StyleFont.label(32)).foregroundStyle(Palette.ink)
+                Text(T("paywall.headline")).font(StyleFont.label(size.isAccessibilitySize ? 26 : 32)).foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
-                VStack(alignment: .leading, spacing: 14) {
-                    gain(T("plus.b1"))
-                    gain(T("plus.b2"))
+                // Bei sehr großer Schrift zählt zuerst der Preis; was dazukommt, steht dann darunter.
+                if size.isAccessibilitySize {
+                    offers
+                    gains
+                } else {
+                    gains
+                    offers
                 }
-                offers
-                // Bei sehr großer Schrift zählt der Preis; der Satz zum Gratis-Umfang steht dann weiter unten.
                 Text(T("plus.free")).font(StyleFont.text(15)).foregroundStyle(Palette.sub).fixedSize(horizontal: false, vertical: true)
                 if size.isAccessibilitySize { small }
             }
@@ -67,6 +69,13 @@ struct FullView: View {
         .stellwerkBackground()
         .task { await purchases.loadProducts() }
         .onChange(of: purchases.hasAccess) { _, on in if on { dismiss() } }
+    }
+
+    private var gains: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            gain(T("plus.b1"))
+            gain(T("plus.b2"))
+        }
     }
 
     private func gain(_ text: String) -> some View {
@@ -99,8 +108,8 @@ struct FullView: View {
 
     private func row(_ title: String, _ sub: String, _ price: String, on: Bool, action: @escaping () -> Void) -> some View {
         let names = VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(StyleFont.label(17)).foregroundStyle(Palette.ink)
-            Text(sub).font(StyleFont.text(13)).foregroundStyle(Palette.sub)
+            Text(title).font(StyleFont.button(17)).foregroundStyle(Palette.ink)
+            if !size.isAccessibilitySize { Text(sub).font(StyleFont.text(13)).foregroundStyle(Palette.sub) }
         }
         let amount = Text(price).font(StyleFont.number(24)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
         return Button(action: action) {

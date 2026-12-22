@@ -124,7 +124,6 @@
 "paywall.b.label" = "Stickercontroles";
 "paywall.free" = "Geen weekabonnement. Eén keer kopen en voor altijd houden.";
 "paywall.headline" = "Zapuno Volledig";
-"paywall.sub" = "Blijft gratis: één tv met alle toetsen, groot bord, toetsenbord en apps. Volledig voegt toe:";
 "pult.addFirst" = "Voeg uw eerste tv toe";
 "pult.status.off" = "%@ reageert niet – tik om te controleren";
 "pult.switch" = "Van tv wisselen";
@@ -241,3 +240,4 @@
 "core.settings.noFree" = "Analyses horen bij Zapuno Volledig";
 "core.onboarding.price" = "Gratis analyses om mee te beginnen: %1$d. Daarna Zapuno Volledig voor %2$@ per %3$@, op elk moment opzegbaar. Eerder wordt er niets afgeschreven.";
 "core.onboarding.price.free" = "Gratis analyses om mee te beginnen: %d. De prijs van Zapuno Volledig zie je voordat er iets wordt afgeschreven.";
+"core.paywall.calm.cancel" = "Het jaarabonnement zegt u op elk moment rechtstreeks bij Apple op.";

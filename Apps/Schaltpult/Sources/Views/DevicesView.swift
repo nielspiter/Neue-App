@@ -54,7 +54,7 @@ struct DevicesView: View {
         }
         .disabled(store.busy)
         .overlay { if store.busy || ShotArgs.state == "allow" { pairingOverlay } }
-        .task(id: autoSearch) { if autoSearch != nil && !scanning { await scan() } }
+        .task(id: autoSearch) { if autoSearch != nil && !scanning && ShotArgs.state != "found" { await scan() } }
         .onAppear(perform: showShotState)
         .alert(T(pairing?.brand == .sony ? "devices.psk.title" : "devices.pin.title"),
                isPresented: Binding(get: { pairing?.brand.pairing == .pin }, set: { if !$0 { pairing = nil } })) {
@@ -224,8 +224,11 @@ struct DevicesView: View {
         }
         .padding(24)
         .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.accent, lineWidth: 2))
+        .shadow(color: Palette.shadow, radius: 8, y: 4)
         .padding(32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Alles andere tritt zurück: Jetzt zählt nur der Blick zum Fernseher.
+        .background(Palette.bg.opacity(0.92).ignoresSafeArea())
     }
 
     private func scan() async {

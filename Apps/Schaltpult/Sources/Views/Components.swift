@@ -70,13 +70,14 @@ struct PressDim: ButtonStyle {
 }
 
 extension PultKey where Label == AnyView {
-    init(_ title: String, symbol: String? = nil, lit: Bool = false, selected: Bool = false, height: CGFloat = 52,
+    /// `size`: kleiner, wenn Symbol und Wort in eine schmale Taste müssen – für alle Tasten einer Reihe gleich.
+    init(_ title: String, symbol: String? = nil, size: CGFloat = 16, lit: Bool = false, selected: Bool = false, height: CGFloat = 52,
          repeats: Bool = false, action: @escaping () -> Void) {
         self.lit = lit; self.selected = selected; self.height = height; self.repeats = repeats; self.action = action
         self.label = {
-            AnyView(HStack(spacing: 6) {
-                if let symbol { Image(systemName: symbol).font(.system(size: 15, weight: .semibold)) }
-                if !title.isEmpty { Text(title).lineLimit(1).minimumScaleFactor(0.6) }
+            AnyView(HStack(spacing: size < 16 ? 4 : 6) {
+                if let symbol { Image(systemName: symbol).font(.system(size: size - 1, weight: .semibold)) }
+                if !title.isEmpty { Text(title).font(StyleFont.key(size)).lineLimit(1).minimumScaleFactor(0.6) }
             })
         }
     }
@@ -139,7 +140,9 @@ struct SignalButton: View {
                 if let symbol { Image(systemName: symbol) }
                 Text(title)
             }
-            .font(StyleFont.label(17))
+            .font(StyleFont.button(17))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 20)
             .frame(maxWidth: .infinity, minHeight: 54)
             .foregroundStyle(filled ? Palette.onAccent : Palette.ink)
             .background(filled ? Palette.accent : Palette.card, in: Capsule())

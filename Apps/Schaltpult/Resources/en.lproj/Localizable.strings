@@ -124,7 +124,6 @@
 "paywall.b.label" = "Label checks";
 "paywall.free" = "No weekly subscription. Buy once and keep it.";
 "paywall.headline" = "Zapuno Full";
-"paywall.sub" = "Stays free: one TV with all buttons, big board, keyboard and apps. Full adds:";
 "pult.addFirst" = "Add your first TV";
 "pult.status.off" = "%@ is not answering – tap to check";
 "pult.switch" = "Switch TV";
@@ -241,3 +240,4 @@
 "core.settings.noFree" = "Analyses are part of Zapuno Full";
 "core.onboarding.price" = "Free analyses to start: %1$d. Zapuno Full afterwards %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
 "core.onboarding.price.free" = "Free analyses to start: %d. You will see the Zapuno Full price before anything is charged.";
+"core.paywall.calm.cancel" = "You can cancel the yearly plan directly with Apple at any time.";

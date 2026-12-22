@@ -124,7 +124,6 @@
 "paywall.b.label" = "Sprawdzanie naklejek";
 "paywall.free" = "Bez subskrypcji tygodniowej. Jeden zakup na zawsze.";
 "paywall.headline" = "Zapuno Pełny";
-"paywall.sub" = "Bezpłatnie zostaje: jeden telewizor ze wszystkimi klawiszami, tablicą, klawiaturą i aplikacjami. Pełna wersja dodaje:";
 "pult.addFirst" = "Dodaj pierwszy telewizor";
 "pult.status.off" = "%@ nie odpowiada – dotknij, aby sprawdzić";
 "pult.switch" = "Zmień telewizor";
@@ -241,3 +240,4 @@
 "core.settings.noFree" = "Analizy są częścią Zapuno Pełny";
 "core.onboarding.price" = "Bezpłatne analizy na start: %1$d. Potem Zapuno Pełny za %2$@ za %3$@, w każdej chwili możesz zrezygnować. Wcześniej nic nie jest pobierane.";
 "core.onboarding.price.free" = "Bezpłatne analizy na start: %d. Cenę Zapuno Pełny zobaczysz, zanim cokolwiek zostanie pobrane.";
+"core.paywall.calm.cancel" = "Z subskrypcji rocznej można zrezygnować w każdej chwili bezpośrednio w Apple.";

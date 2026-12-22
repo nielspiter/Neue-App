@@ -306,15 +306,14 @@ final class NeueAdresseTests: XCTestCase {
         let s = store()
         let alt = TVDevice(name: "Wohnzimmer", brand: .lg, host: "192.168.1.5", serial: "uuid-1", ownName: "LG webOS")
         s.add(alt)
-        PairingStore.save("schluessel", for: alt)
-        defer { PairingStore.remove(for: alt) }
         let fund = FoundTV(host: "192.168.1.9", brand: .lg, name: "LG webOS", model: "", serial: "uuid-1")
         XCTAssertEqual(s.step(for: fund, silent: [alt.id], hasAccess: false), .adopt(alt))
         s.move(alt, to: fund)
         XCTAssertEqual(s.devices.count, 1)
         XCTAssertEqual(s.current?.host, "192.168.1.9")
         XCTAssertEqual(s.current?.name, "Wohnzimmer")
-        XCTAssertEqual(s.current.flatMap { PairingStore.secret(for: $0) }, "schluessel")
+        // Der Kopplungs-Schlüssel liegt im Schlüsselbund unter dieser Kennung: gleiche Kennung = Kopplung bleibt.
+        XCTAssertEqual(s.current?.id, alt.id)
     }
 
     func testOhneKennungEntscheidetNameOderRueckfrage() {

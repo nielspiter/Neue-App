@@ -93,7 +93,7 @@
 "key.up" = "Nach oben";
 "key.volDown" = "Leiser";
 "key.volUp" = "Lauter";
-"label.confidence" = "Sicherheit";
+"label.confidence" = "Erkennung";
 "label.demo" = "Beispiel-Ergebnis – die Auswertung ist noch nicht eingerichtet.";
 "label.find" = "Fernseher im WLAN suchen";
 "label.model" = "Modell";
@@ -124,7 +124,6 @@
 "paywall.b.label" = "Typenschild-Prüfungen";
 "paywall.free" = "Kein Wochenabo. Einmal kaufen genügt.";
 "paywall.headline" = "Zapuno Voll";
-"paywall.sub" = "Gratis bleibt: ein Fernseher mit allen Tasten, Tafel, Tastatur und Apps. Voll gibt dazu:";
 "pult.addFirst" = "Ersten Fernseher hinzufügen";
 "pult.status.off" = "%@ antwortet nicht – tippen für die Prüfung";
 "pult.switch" = "Gerät wechseln";
@@ -241,3 +240,4 @@
 "core.settings.noFree" = "Auswertungen gehören zu Zapuno Voll";
 "core.onboarding.price" = "Gratis-Auswertungen zum Start: %1$d. Zapuno Voll danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "core.onboarding.price.free" = "Gratis-Auswertungen zum Start: %d. Den Preis für Zapuno Voll sehen Sie, bevor irgendetwas abgebucht wird.";
+"core.paywall.calm.cancel" = "Das Jahresabo kündigen Sie jederzeit direkt bei Apple.";

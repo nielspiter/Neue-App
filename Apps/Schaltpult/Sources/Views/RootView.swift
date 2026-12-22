@@ -49,7 +49,7 @@ struct RootView: View {
                             .font(.system(size: 20, weight: on ? .semibold : .regular))
                             .frame(height: 24)
                         Text(T(tab.titleKey))
-                            .font(on ? StyleFont.label(13) : StyleFont.text(13))
+                            .font(StyleFont.tab(on))
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
@@ -88,7 +88,9 @@ enum ShotArgs {
     static func apply(store: TVStore, nav: AppNav) {
         let d = UserDefaults.standard
         guard d.object(forKey: "shotStage") != nil else { return }
-        if d.bool(forKey: "seedDemo"), !store.devices.contains(where: { $0.brand == .demo }) {
+        // Jedes Bild beginnt gleich, egal, was das vorige hinterlassen hat.
+        for old in store.devices { store.remove(old.id) }
+        if d.bool(forKey: "seedDemo") {
             store.add(TVDevice(name: T("devices.demo.name"), brand: .demo, host: "demo", model: "OLED55", year: 2023))
             d.set("1|ARD,2|ZDF,", forKey: Prefs.favouritesKey)
         }

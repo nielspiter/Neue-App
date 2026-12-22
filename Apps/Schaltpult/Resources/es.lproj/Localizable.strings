@@ -124,7 +124,6 @@
 "paywall.b.label" = "Comprobaciones de etiqueta";
 "paywall.free" = "Sin suscripción semanal. Compre una vez y es suyo.";
 "paywall.headline" = "Zapuno Completo";
-"paywall.sub" = "Sigue gratis: un televisor con todas las teclas, panel, teclado y apps. La versión completa añade:";
 "pult.addFirst" = "Añadir su primer televisor";
 "pult.status.off" = "%@ no responde: toque para comprobar";
 "pult.switch" = "Cambiar de televisor";
@@ -241,3 +240,4 @@
 "core.settings.noFree" = "Los análisis forman parte de Zapuno Completo";
 "core.onboarding.price" = "Análisis gratuitos al empezar: %1$d. Después, Zapuno Completo a %2$@ al %3$@, cancelable en cualquier momento. Antes no se cobra nada.";
 "core.onboarding.price.free" = "Análisis gratuitos al empezar: %d. Verás el precio de Zapuno Completo antes de que se cobre nada.";
+"core.paywall.calm.cancel" = "La suscripción anual se cancela cuando quiera directamente en Apple.";

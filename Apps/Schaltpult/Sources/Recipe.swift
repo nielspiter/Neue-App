@@ -58,7 +58,7 @@ enum AppRecipe {
     /// Sätze des Kerns, die in Zapuno anders lauten: durchgehend „Sie“, und der Kauf heißt überall „Zapuno Voll“.
     static let coreTexts = [
         "capture.denied", "capture.unavailable", "capture.loadFailed", "error.server", "error.consentMissing",
-        "paywall.unavailable", "paywall.pending.message", "paywall.calm.free", "paywall.col.premium",
+        "paywall.unavailable", "paywall.pending.message", "paywall.calm.free", "paywall.calm.cancel", "paywall.col.premium",
         "settings.premiumActive", "settings.getPremium", "settings.getPremium.card", "settings.delete.message",
         "settings.cancel.help", "settings.cancel.helpFree", "settings.consent.none", "settings.noFree",
         "onboarding.price", "onboarding.price.free"
@@ -67,7 +67,7 @@ enum AppRecipe {
     /// Preistafel (Platz 1): erst was gratis bleibt, dann nur, was „Voll“ wirklich dazugibt (Tafel, Tastatur und Apps sind gratis). Einmalkauf zuerst, kein Wochenabo.
     static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
+        subheadline: T("plus.free"),
         benefits: [
             PaywallBenefit(systemImage: "tv", text: T("paywall.b.devices"),
                            freeValue: "\(TVStore.freeDevices)", premiumValue: "∞"),
@@ -164,6 +164,10 @@ enum StyleFont {
     }
     /// Beschriftung von Tasten: Die Taste behält ihren Platz, ihr Text wächst höchstens um ein Drittel.
     static func key(_ size: CGFloat) -> Font { .system(size: min(scaled(size, .headline), size * 1.35), weight: .semibold) }
+    /// Hauptknopf: höchstens anderthalbfach, damit er in einer oder zwei Zeilen bleibt.
+    static func button(_ size: CGFloat) -> Font { .system(size: min(scaled(size, .headline), size * 1.5), weight: .semibold) }
+    /// Menüleiste: wie bei Apple fast fest, sonst stoßen die Wörter aneinander.
+    static func tab(_ on: Bool) -> Font { .system(size: min(scaled(13, .footnote), 15), weight: on ? .semibold : .regular) }
     static func keyNumber(_ size: CGFloat) -> Font { .system(size: min(scaled(size, .title1), size * 1.35), weight: .regular, design: .rounded) }
     static func text(_ size: CGFloat = 16, bold: Bool = false) -> Font {
         .system(size: scaled(size, .body), weight: bold ? .semibold : .regular)

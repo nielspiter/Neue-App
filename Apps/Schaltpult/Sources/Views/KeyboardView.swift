@@ -25,7 +25,8 @@ struct KeyboardView: View {
                         .onSubmit(send)
                         .font(StyleFont.text(18))
                         .foregroundStyle(Palette.ink)
-                        .padding(12)
+                        .padding(.horizontal, 14).frame(minHeight: 52)
+                        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.keyRadius, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
                     PultKey(T("kb.send"), lit: !text.isEmpty) { send() }.frame(width: 96).disabled(sending)
                 }
@@ -37,7 +38,7 @@ struct KeyboardView: View {
                 if sent { Text(T("kb.sent")).font(StyleFont.text(15)).foregroundStyle(Palette.ok).frame(maxWidth: .infinity, alignment: .leading) }
                 if let e = store.lastError { Text(T(e.messageKey)).font(StyleFont.text(15)).foregroundStyle(Palette.warn) }
                 FieldTitle(text: T("kb.pad"))
-                HStack(spacing: 12) {
+                HStack(alignment: .top, spacing: 12) {
                     pad
                     VStack(spacing: 8) {
                         PultKey("", symbol: "plus", height: 80, repeats: true) { store.press(.volumeUp) }.accessibilityLabel(T("key.volUp"))

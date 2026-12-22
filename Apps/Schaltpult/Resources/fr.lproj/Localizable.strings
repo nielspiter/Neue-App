@@ -124,7 +124,6 @@
 "paywall.b.label" = "Vérifications d'étiquette";
 "paywall.free" = "Pas d'abonnement hebdomadaire. Un seul achat, à vous pour toujours.";
 "paywall.headline" = "Zapuno Complet";
-"paywall.sub" = "Reste gratuit : un téléviseur avec toutes les touches, le tableau, le clavier et les apps. La version complète ajoute :";
 "pult.addFirst" = "Ajouter votre premier téléviseur";
 "pult.status.off" = "%@ ne répond pas – touchez pour vérifier";
 "pult.switch" = "Changer de téléviseur";
@@ -241,3 +240,4 @@
 "core.settings.noFree" = "Les analyses font partie de Zapuno Complet";
 "core.onboarding.price" = "Analyses gratuites au départ : %1$d. Ensuite Zapuno Complet à %2$@ par %3$@, résiliable à tout moment. Rien n'est prélevé avant.";
 "core.onboarding.price.free" = "Analyses gratuites au départ : %d. Vous verrez le prix de Zapuno Complet avant tout prélèvement.";
+"core.paywall.calm.cancel" = "L’abonnement annuel se résilie à tout moment directement auprès d’Apple.";
