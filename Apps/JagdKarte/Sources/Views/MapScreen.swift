@@ -72,6 +72,7 @@ struct MapScreen: View {
     var body: some View {
         ZStack(alignment: .top) {
             MapReader { proxy in
+                let hidden = hiddenNames(proxy)
                 Map(position: $position, scope: mapScope) {
                     UserAnnotation()
                     ForEach(reviere) { r in
@@ -134,7 +135,7 @@ struct MapScreen: View {
                             Annotation(f.name, coordinate: f.coord.clCoordinate) {
                                 Button { selectedID = f.id } label: {
                                     FacilityPin(facility: f, wind: wind.direction, selected: f.id == selectedID,
-                                                showName: f.kind.isSeat || near || f.id == selectedID)
+                                                showName: f.id == selectedID || ((f.kind.isSeat || near) && !hidden.contains(f.id)))
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -401,6 +402,20 @@ struct MapScreen: View {
         }
         .padding(PremiumMetrics.outer)
         .jkCard()
+    }
+
+    /// Nachprüfung D3: Namen, die sich auf dem Bildschirm überdecken würden, ausblenden – passende Sitze haben Vorrang.
+    private func hiddenNames(_ proxy: MapProxy) -> Set<UUID> {
+        let order = facilities.sorted { ($0.kind.isSeat ? 0 : 1, $0.fit(wind.direction)) < ($1.kind.isSeat ? 0 : 1, $1.fit(wind.direction)) }
+        var placed: [CGRect] = []
+        var hidden: Set<UUID> = []
+        for f in order {
+            guard let p = proxy.convert(f.coord.clCoordinate, to: .local) else { continue }
+            let w = CGFloat(f.name.count) * 7.5 + 16
+            let box = CGRect(x: p.x - w / 2, y: p.y + 16, width: w, height: 18)
+            if placed.contains(where: { $0.intersects(box) }) { hidden.insert(f.id) } else { placed.append(box) }
+        }
+        return hidden
     }
 
     /// Zweite Zeile der Sitzkarte: was der Wind für diesen Sitz heißt.
