@@ -117,6 +117,25 @@ extension View {
         background(Palette.paper.ignoresSafeArea())
     }
 
+    /// Hauptknopf fest 12 pt über dem unteren Rand (der Menüleiste); der Inhalt läuft mit weichem Verlauf dahinter aus.
+    /// Die Schrift im Knopf wächst mit, aber nur so weit, dass er ganz sichtbar bleibt.
+    func bottomAction<Action: View>(@ViewBuilder _ action: () -> Action) -> some View {
+        let button = action()
+        return safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 24)
+                    .allowsHitTesting(false)
+                button
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 12)
+                    .frame(maxWidth: .infinity)
+                    .background(Palette.paper)
+            }
+        }
+    }
+
     /// Haarlinie unter einer Zeile.
     func hairlineBelow() -> some View {
         overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
@@ -160,7 +179,7 @@ struct CheckCircle: View {
     var body: some View {
         ZStack {
             Circle().fill(done ? Palette.accent : Color.clear)
-            Circle().strokeBorder(done ? Palette.accent : Palette.line, lineWidth: 2)
+            Circle().strokeBorder(done ? Palette.accent : Palette.ring, lineWidth: 1.5)
             if done {
                 Image(systemName: "checkmark").font(.system(size: size * 0.5, weight: .bold)).foregroundStyle(Palette.onAccent)
             }
@@ -201,52 +220,6 @@ struct LineRow: View {
     }
 }
 
-/// Serien-Anzeige „6 Tage in Folge“ (Flamme in Gold, Schrift in Tinte).
-struct StreakBadge: View {
-    let days: Int
-    var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "flame").foregroundStyle(Palette.gold)
-            Text(T(days == 1 ? "streak.days1" : "streak.days", days)).foregroundStyle(Palette.ink)
-        }
-        .font(.subheadline.weight(.bold))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T(days == 1 ? "streak.days1" : "streak.days", days))
-    }
-}
-
-/// Wochenstreifen Mo–So mit Haken für Lesetage; künftige Tage gestrichelt.
-struct WeekStrip: View {
-    let readDays: Set<Date>
-    var now: Date = .now
-
-    var body: some View {
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: now)
-        let weekStart = cal.dateInterval(of: .weekOfYear, for: today)?.start ?? today
-        let days = (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: weekStart) }
-        HStack {
-            ForEach(days, id: \.self) { day in
-                let done = readDays.contains(cal.startOfDay(for: day))
-                VStack(spacing: 4) {
-                    Text(day.formatted(.dateTime.weekday(.abbreviated).locale(AppLang.locale)))
-                        .font(.footnote).foregroundStyle(Palette.muted)
-                    ZStack {
-                        Circle().fill(done ? Palette.accent : Color.clear)
-                        Circle().strokeBorder(done ? Color.clear : Palette.line,
-                                              style: StrokeStyle(lineWidth: 2, dash: day > today ? [3, 3] : []))
-                        if done { Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(Palette.onAccent) }
-                    }
-                    .frame(width: 34, height: 34)
-                }
-                .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(day.formatted(.dateTime.weekday(.wide).locale(AppLang.locale))) + Text(done ? ", " + T("week.read") : ""))
-            }
-        }
-    }
-}
-
 /// Haupt-Knopf: Indigo, fast eckig, Titelschrift.
 struct InkButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -272,16 +245,21 @@ struct LineButtonStyle: ButtonStyle {
     }
 }
 
-/// Dunkler Knopf (Tinte auf Grund), z. B. „Plan verschieben“.
-struct DarkButtonStyle: ButtonStyle {
+/// Neben dem Hauptknopf: gleiche Form, aber nur Umriss in Indigo. So bleibt je Seite genau ein gefüllter Knopf.
+struct OutlineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.bold))
-            .foregroundStyle(Palette.paper)
-            .padding(.horizontal, 14)
+            .font(AppFont.head(17, relativeTo: .body).weight(.semibold))
+            .foregroundStyle(Palette.accent)
+            .padding(.horizontal, 18)
             .frame(minHeight: 44)
-            .background(Palette.ink.opacity(configuration.isPressed ? 0.8 : 1), in: Capsule())
+            .background(configuration.isPressed ? Palette.selection : Color.clear, in: Capsule())
+            .overlay(Capsule().strokeBorder(Palette.accent, lineWidth: 1))
     }
+}
+
+extension ButtonStyle where Self == OutlineButtonStyle {
+    static var outline: OutlineButtonStyle { OutlineButtonStyle() }
 }
 
 extension ButtonStyle where Self == InkButtonStyle {
@@ -292,11 +270,7 @@ extension ButtonStyle where Self == LineButtonStyle {
     static var line: LineButtonStyle { LineButtonStyle() }
 }
 
-extension ButtonStyle where Self == DarkButtonStyle {
-    static var dark: DarkButtonStyle { DarkButtonStyle() }
-}
-
-/// Auswahl-Chip (gewählt: Indigo gefüllt wie die Haupt-Knöpfe; sonst Haarlinie).
+/// Auswahl-Chip (gewählt: Umriss und Schrift in Indigo auf zartem Grund, damit er nie wie der Hauptknopf aussieht).
 struct Chip: View {
     let title: String
     let on: Bool
@@ -309,11 +283,11 @@ struct Chip: View {
                 .font(.subheadline.weight(.bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .foregroundStyle(on ? Palette.onAccent : Palette.ink)
+                .foregroundStyle(on ? Palette.accent : Palette.ink)
                 .padding(.horizontal, 10)
                 .frame(maxWidth: stretch ? CGFloat.infinity : nil, minHeight: 36)
-                .background(on ? Palette.accent : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Color.clear : Palette.line, lineWidth: 1))
+                .background(on ? Palette.tint : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Palette.accent : Palette.line, lineWidth: 1))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -322,60 +296,51 @@ struct Chip: View {
     }
 }
 
-/// Lesetage für Serie und Wochenstreifen.
+/// Lesetage für die Serie, gerechnet mit Kalendertagen statt Zeitpunkten (Reisen über Zeitzonen).
 enum ReadingStats {
-    static func streak(_ days: [ReadingDay], now: Date = CoreClock.now) -> Int {
-        Streaks.compute(dates: days.map(\.day), now: now).current
-    }
-
-    static func daySet(_ days: [ReadingDay]) -> Set<Date> {
-        Set(days.map { Calendar.current.startOfDay(for: $0.day) })
+    static func streak(_ days: [ReadingDay], now: Date = CoreClock.now, zone: TimeZone = .current) -> Int {
+        guard let today = DayKey.date(DayKey.string(now, zone: zone)) else { return 0 }
+        return Streaks.compute(dates: days.compactMap { DayKey.date($0.dayKey) }, now: today, calendar: DayKey.calendar).current
     }
 }
 
 /// Das Bücherregal (Markenzeichen): die echten 66 Bücher der Bibel, so dick, wie sie lang sind. Gelesene sind gefüllt,
 /// angefangene von unten her, offene nur umrandet; das aktuelle Buch ist ein Stück herausgezogen und trägt seinen Namen.
-struct BookShelf: View {
+struct BookShelf: View, Animatable {
     let read: Set<ChapterRef>
     /// Kürzel des Buchs, in dem gerade gelesen wird.
     let current: String?
     var height: CGFloat = 72
+    /// Einmaliges Füllen von links (Begrüßung): 0 = nichts, 1 = alle Bücher gefüllt.
+    var sweep: Double = 0
+    /// Tipp auf ein Buch öffnet es (nur auf „Ich“).
+    var onOpen: ((ChapterRef) -> Void)?
     /// So weit steht das aktuelle Buch heraus.
     private let pull: CGFloat = 10
+
+    init(read: Set<ChapterRef>, current: String?, height: CGFloat = 72, sweep: Double = 0, onOpen: ((ChapterRef) -> Void)? = nil) {
+        self.read = read
+        self.current = current
+        self.height = height
+        self.sweep = sweep
+        self.onOpen = onOpen
+    }
+
+    var animatableData: Double {
+        get { sweep }
+        set { sweep = newValue }
+    }
 
     var body: some View {
         let fractions = Shelf.fractions(read: read)
         let index = current.flatMap { Bible.order[$0] }
         VStack(alignment: .leading, spacing: 5) {
-            Canvas { context, size in
-                let widths = Shelf.widths(total: Double(size.width))
-                var x = 0.0
-                for i in widths.indices {
-                    let isCurrent = i == index
-                    // Auf ganze Bildpunkte (1/3 pt) legen, damit die schmalen Rücken scharf bleiben.
-                    let left = (x * 3).rounded() / 3
-                    let right = ((x + widths[i]) * 3).rounded() / 3
-                    let book = CGRect(x: left, y: isCurrent ? 0 : Double(pull), width: right - left, height: Double(height))
-                    let corner = min(2, book.width / 3)
-                    let shape = Path(roundedRect: book, cornerRadius: corner)
-                    let share = fractions[i]
-                    if share >= 1 {
-                        context.fill(shape, with: .color(Palette.accent))
-                    } else {
-                        if isCurrent { context.fill(shape, with: .color(Palette.tint)) }
-                        if share > 0 {
-                            let filled = max(4, book.height * share)
-                            context.drawLayer { layer in
-                                layer.clip(to: shape)
-                                layer.fill(Path(CGRect(x: book.minX, y: book.maxY - filled, width: book.width, height: filled)),
-                                           with: .color(Palette.accent))
-                            }
-                        }
-                        let border = Path(roundedRect: book.insetBy(dx: 0.5, dy: 0.5), cornerRadius: corner)
-                        context.stroke(border, with: .color(isCurrent ? Palette.accent : Palette.spine), lineWidth: 1)
-                    }
-                    x += widths[i] + Shelf.gap
-                }
+            GeometryReader { geo in
+                spines(fractions, index: index)
+                    .contentShape(Rectangle())
+                    .gesture(SpatialTapGesture().onEnded { tap in
+                        open(Shelf.book(at: Double(tap.location.x), total: Double(geo.size.width), read: read))
+                    }, including: onOpen == nil ? .none : .all)
             }
             .frame(height: height + pull)
             if let index {
@@ -393,6 +358,47 @@ struct BookShelf: View {
         .accessibilityValue(index.map { i in
             T("shelf.value", Bible.books[i].name, Int((fractions[i] * Double(Bible.books[i].chapters)).rounded()), Bible.books[i].chapters)
         } ?? "")
+        .accessibilityAddTraits(onOpen == nil ? [] : .isButton)
+        .accessibilityAction { open(index) }
+    }
+
+    private func open(_ index: Int?) {
+        guard let onOpen, let index, Bible.books.indices.contains(index) else { return }
+        Haptics.tick()
+        onOpen(Shelf.nextChapter(in: Bible.books[index].code, read: read))
+    }
+
+    private func spines(_ fractions: [Double], index: Int?) -> some View {
+        Canvas { context, size in
+            let widths = Shelf.widths(total: Double(size.width))
+            var x = 0.0
+            for i in widths.indices {
+                let isCurrent = i == index
+                // Auf ganze Bildpunkte (1/3 pt) legen, damit die schmalen Rücken scharf bleiben.
+                let left = (x * 3).rounded() / 3
+                let right = ((x + widths[i]) * 3).rounded() / 3
+                let book = CGRect(x: left, y: isCurrent ? 0 : Double(pull), width: right - left, height: Double(height))
+                let corner = min(2, book.width / 3)
+                let shape = Path(roundedRect: book, cornerRadius: corner)
+                let share = max(fractions[i], Shelf.sweepShare(sweep, index: i))
+                if share >= 1 {
+                    context.fill(shape, with: .color(Palette.accent))
+                } else {
+                    if isCurrent { context.fill(shape, with: .color(Palette.tint)) }
+                    if share > 0 {
+                        let filled = max(4, book.height * share)
+                        context.drawLayer { layer in
+                            layer.clip(to: shape)
+                            layer.fill(Path(CGRect(x: book.minX, y: book.maxY - filled, width: book.width, height: filled)),
+                                       with: .color(Palette.accent))
+                        }
+                    }
+                    let border = Path(roundedRect: book.insetBy(dx: 0.5, dy: 0.5), cornerRadius: corner)
+                    context.stroke(border, with: .color(isCurrent ? Palette.accent : Palette.spine), lineWidth: 1)
+                }
+                x += widths[i] + Shelf.gap
+            }
+        }
     }
 }
 

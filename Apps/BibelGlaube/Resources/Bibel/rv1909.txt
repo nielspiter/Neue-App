@@ -6925,9 +6925,9 @@ JDG	14	14	Entonces les dijo: Del comedor salió comida, y del fuerte salió dulz
 JDG	14	15	Y al séptimo día dijeron á la mujer de Samsón: Induce á tu marido á que nos declare este enigma, porque no te quememos á ti y á la casa de tu padre. ¿Habéisnos llamado aquí para poseernos?
 JDG	14	16	Y lloró la mujer de Samsón delante de él, y dijo: Solamente me aborreces y no me amas, pues que no me declaras el enigma que propusiste á los hijos de mi pueblo. Y él respondió: He aquí que ni á mi padre ni á mi madre lo he declarado; y ¿habíalo de declarar á ti?
 JDG	14	17	Y ella lloró delante de él los siete días que ellos tuvieron banquete: mas al séptimo día él se lo declaró, porque le constriñó; y ella lo declaró á los hijos de su pueblo.
-JDG	14	18	Y al séptimo día, antes que el sol se pusiese, los de la ciudad le dijeron: ¿Qué cosa más dulce que la miel? ¿y qué cosa más fuerte que el león?
-JDG	14	19	Y él les respondió: Si no araseis con mi novilla, nunca hubierais descubierto mi enigma.
-JDG	14	20	Y el espíritu de Jehová cayó sobre él, y descendió á Ascalón, é hirió treinta hombres de ellos; y tomando sus despojos, dió las mudas de vestidos á los que habían explicado el enigma: y encendido en enojo fuése á casa de su padre. Y la mujer de Samsón fué dada á su compañero, con el cual él antes se acompañaba.
+JDG	14	18	Y al séptimo día, antes que el sol se pusiese, los de la ciudad le dijeron: ¿Qué cosa más dulce que la miel? ¿y qué cosa más fuerte que el león? Y él les respondió: Si no araseis con mi novilla, nunca hubierais descubierto mi enigma.
+JDG	14	19	Y el espíritu de Jehová cayó sobre él, y descendió á Ascalón, é hirió treinta hombres de ellos; y tomando sus despojos, dió las mudas de vestidos á los que habían explicado el enigma: y encendido en enojo fuése á casa de su padre.
+JDG	14	20	Y la mujer de Samsón fué dada á su compañero, con el cual él antes se acompañaba.
 JDG	15	1	Y aconteció después de días, que en el tiempo de la siega del trigo, Samsón visitó á su mujer con un cabrito, diciendo: Entraré á mi mujer á la cámara. Mas el padre de ella no lo dejó entrar.
 JDG	15	2	Y dijo el padre de ella: Persuadíme que la aborrecías, y díla á tu compañero. Mas su hermana menor, ¿no es más hermosa que ella? tómala, pues, en su lugar.
 JDG	15	3	Y Samsón les respondió: Yo seré sin culpa esta vez para con los Filisteos, si mal les hiciere.
@@ -9521,17 +9521,17 @@ RUT	4	22	Y Obed engendró á Isaí, é Isaí engendró á David.
 1KI	22	40	Y durmió Achâb con sus padres, y reinó en su lugar Ochôzías su hijo.
 1KI	22	41	Y Josaphat hijo de Asa comenzó á reinar sobre Judá en el cuarto año de Achâb rey de Israel.
 1KI	22	42	Y era Josaphat de treinta y cinco años cuando comenzó á reinar, y reinó veinticinco años en Jerusalem. El nombre de su madre fué Azuba hija de Silai.
-1KI	22	43	Y anduvo en todo el camino de Asa su padre, sin declinar de él, haciendo lo recto en los ojos de Jehová.
-1KI	22	44	Con todo eso los altos no fueron quitados; que el pueblo sacrificaba aún, y quemaba perfumes en los altos.
-1KI	22	45	Y Josaphat hizo paz con el rey de Israel.
-1KI	22	46	Lo demás de los hechos de Josaphat, y sus hazañas, y las guerras que hizo, ¿no está escrito en el libro de las crónicas de los reyes de Judá?
-1KI	22	47	Barrió también de la tierra el resto de los sodomitas que habían quedado en el tiempo de su padre Asa.
-1KI	22	48	No había entonces rey en Edom; presidente había en lugar de rey.
-1KI	22	49	Había Josaphat hecho navíos en Tharsis, los cuales habían de ir á Ophir por oro; mas no fueron, porque se rompieron en Ezion-geber.
-1KI	22	50	Entonces Ochôzías hijo de Achâb dijo á Josaphat: Vayan mis siervos con los tuyos en los navíos. Mas Josaphat no quiso.
-1KI	22	51	Y durmió Josaphat con sus padres, y fué sepultado con sus padres en la ciudad de David su padre; y en su lugar reinó Joram su hijo.
-1KI	22	52	Y Ochôzías hijo de Achâb comenzó á reinar sobre Israel en Samaria, el año diecisiete de Josaphat rey de Judá; y reinó dos años sobre Israel.
-1KI	22	53	E hizo lo malo en los ojos de Jehová, y anduvo en el camino de su padre, y en el camino de su madre, y en el camino de Jeroboam hijo de Nabat, que hizo pecar á Israel: Porque sirvió á Baal, y lo adoró, y provocó á ira á Jehová Dios de Israel, conforme á todas las cosas que su padre había hecho.
+1KI	22	43	Y anduvo en todo el camino de Asa su padre, sin declinar de él, haciendo lo recto en los ojos de Jehová. Con todo eso los altos no fueron quitados; que el pueblo sacrificaba aún, y quemaba perfumes en los altos.
+1KI	22	44	Y Josaphat hizo paz con el rey de Israel.
+1KI	22	45	Lo demás de los hechos de Josaphat, y sus hazañas, y las guerras que hizo, ¿no está escrito en el libro de las crónicas de los reyes de Judá?
+1KI	22	46	Barrió también de la tierra el resto de los sodomitas que habían quedado en el tiempo de su padre Asa.
+1KI	22	47	No había entonces rey en Edom; presidente había en lugar de rey.
+1KI	22	48	Había Josaphat hecho navíos en Tharsis, los cuales habían de ir á Ophir por oro; mas no fueron, porque se rompieron en Ezion-geber.
+1KI	22	49	Entonces Ochôzías hijo de Achâb dijo á Josaphat: Vayan mis siervos con los tuyos en los navíos. Mas Josaphat no quiso.
+1KI	22	50	Y durmió Josaphat con sus padres, y fué sepultado con sus padres en la ciudad de David su padre; y en su lugar reinó Joram su hijo.
+1KI	22	51	Y Ochôzías hijo de Achâb comenzó á reinar sobre Israel en Samaria, el año diecisiete de Josaphat rey de Judá; y reinó dos años sobre Israel.
+1KI	22	52	E hizo lo malo en los ojos de Jehová, y anduvo en el camino de su padre, y en el camino de su madre, y en el camino de Jeroboam hijo de Nabat, que hizo pecar á Israel:
+1KI	22	53	Porque sirvió á Baal, y lo adoró, y provocó á ira á Jehová Dios de Israel, conforme á todas las cosas que su padre había hecho.
 2KI	1	1	Después de la muerte de Achâb rebelóse Moab contra Israel.
 2KI	1	2	Y Ochôzías cayó por las celosías de una sala de la casa que tenía en Samaria; y estando enfermo envió mensajeros, y díjoles: Id, y consultad á Baal-zebub dios de Ecrón, si tengo de sanar de esta mi enfermedad.
 2KI	1	3	Entonces el ángel de Jehová habló á Elías Thisbita, diciendo: Levántate, y sube á encontrarte con los mensajeros del rey de Samaria, y les dirás: ¿No hay Dios en Israel, que vosotros vais á consultar á Baal-zebub dios de Ecrón?
@@ -10280,9 +10280,9 @@ RUT	4	22	Y Obed engendró á Isaí, é Isaí engendró á David.
 1CH	1	27	Y Abram, el cual es Abraham.
 1CH	1	28	Los hijos de Abraham: Isaac é Ismael.
 1CH	1	29	Y estas son sus descendencias: el primogénito de Ismael, Nabajoth; después Cedar, Adbeel, Misam,
-1CH	1	30	Misma, Duma, Maasa, Hadad, Thema, Jetur, Naphis, y Cedma. Estos son los hijos de Ismael.
-1CH	1	31	Y Cethura, concubina de Abraham, parió á Zimram, Jocsán, Medán, Madián, Isbac, y á Súa.
-1CH	1	32	Los hijos de Jobsán: Seba y Dedán.
+1CH	1	30	Misma, Duma, Maasa, Hadad, Thema,
+1CH	1	31	Jetur, Naphis, y Cedma. Estos son los hijos de Ismael.
+1CH	1	32	Y Cethura, concubina de Abraham, parió á Zimram, Jocsán, Medán, Madián, Isbac, y á Súa. Los hijos de Jobsán: Seba y Dedán.
 1CH	1	33	Los hijos de Madián: Epha, Epher, Henoch, Abida, y Eldaa; todos estos fueron hijos de Cethura.
 1CH	1	34	Y Abraham engendró á Isaac: y los hijos de Isaac fueron Esaú é Israel.
 1CH	1	35	Los hijos de Esaú: Eliphas, Rehuel, Jeus, Jalam, y Cora.
@@ -10947,22 +10947,22 @@ RUT	4	22	Y Obed engendró á Isaí, é Isaí engendró á David.
 1CH	21	12	Escógete, ó tres años de hambre; ó ser por tres meses deshecho delante de tus enemigos, y que la espada de tus adversarios te alcance; ó por tres días la espada de Jehová y pestilencia en la tierra, y que el ángel de Jehová destruya en todo el término de Israel: mira pues qué he de responder al que me ha enviado.
 1CH	21	13	Entonces David dijo á Gad: Estoy en grande angustia: ruego que yo caiga en la mano de Jehová; porque sus misericordias son muchas en extremo, y que no caiga yo en manos de hombres.
 1CH	21	14	Así Jehová dió pestilencia en Israel, y cayeron de Israel setenta mil hombres.
-1CH	21	15	Y envió Jehová el ángel á Jerusalem para destruirla: pero estando él destruyendo, miró Jehová, y arrepintióse de aquel mal,
-1CH	21	16	Y dijo al ángel que destruía: Basta ya; detén tu mano. Y el ángel de Jehová estaba junto á la era de Ornán Jebuseo.
-1CH	21	17	Y alzando David sus ojos, vió al ángel de Jehová, que estaba entre el cielo y la tierra, teniendo un espada desnuda en su mano, extendida contra Jerusalem. Entonces David y los ancianos se postraron sobre sus rostros, cubiertos de sacos.
-1CH	21	18	Y dijo David á Dios: ¿No soy yo el que hizo contar el pueblo? Yo mismo soy el que pequé, y ciertamente he hecho mal; mas estas ovejas, ¿qué han hecho? Jehová Dios mío, sea ahora tu mano contra mí, y contra la casa de mi padre, y no haya plaga en tu pueblo.
-1CH	21	19	Y el ángel de Jehová ordenó á Gad que dijese á David, que subiese y construyese un altar á Jehová en la era de Ornán Jebuseo.
-1CH	21	20	Entonces David subió, conforme á la palabra de Gad que le había dicho en nombre de Jehová.
-1CH	21	21	Y volviéndose Ornán vió al ángel; por lo que se escondieron cuatro hijos suyos que con él estaban. Y Ornán trillaba el trigo.
-1CH	21	22	Y viniendo David á Ornán, miró éste, y vió á David: y saliendo de la era, postróse en tierra á David.
-1CH	21	23	Entonces dijo David á Ornán: Dame este lugar de la era, en que edifique un altar á Jehová, y dámelo por su cabal precio, para que cese la plaga del pueblo.
-1CH	21	24	Y Ornán respondió á David: Tómalo para ti, y haga mi señor el rey lo que bien le pareciere: y aun los bueyes daré para el holocausto, y los trillos para leña, y trigo para el presente: yo lo doy todo.
-1CH	21	25	Entonces el rey David dijo á Ornán: No, sino que efectivamente la compraré por su justo precio: porque no tomaré para Jehová lo que es tuyo, ni sacrificaré holocausto que nada me cueste.
-1CH	21	26	Y dió David á Ornán por el lugar seiscientos siclos de oro por peso.
-1CH	21	27	Y edificó allí David un altar á Jehová, en el que ofreció holocaustos y sacrificios pacíficos, é invocó á Jehová, el cual le respondió por fuego de los cielos en el altar del holocausto.
-1CH	21	28	Y como Jehová habló al ángel, él volvió su espada á la vaina.
-1CH	21	29	Entonces viendo David que Jehová le había oído en la era de Ornán Jebuseo, sacrificó allí.
-1CH	21	30	Y el tabernáculo de Jehová que Moisés había hecho en el desierto, y el altar del holocausto, estaban entonces en el alto de Gabaón: Mas David no pudo ir allá á consultar á Dios, porque estaba espantado á causa de la espada del ángel de Jehová.
+1CH	21	15	Y envió Jehová el ángel á Jerusalem para destruirla: pero estando él destruyendo, miró Jehová, y arrepintióse de aquel mal, Y dijo al ángel que destruía: Basta ya; detén tu mano. Y el ángel de Jehová estaba junto á la era de Ornán Jebuseo.
+1CH	21	16	Y alzando David sus ojos, vió al ángel de Jehová, que estaba entre el cielo y la tierra, teniendo un espada desnuda en su mano, extendida contra Jerusalem. Entonces David y los ancianos se postraron sobre sus rostros, cubiertos de sacos.
+1CH	21	17	Y dijo David á Dios: ¿No soy yo el que hizo contar el pueblo? Yo mismo soy el que pequé, y ciertamente he hecho mal; mas estas ovejas, ¿qué han hecho? Jehová Dios mío, sea ahora tu mano contra mí, y contra la casa de mi padre, y no haya plaga en tu pueblo.
+1CH	21	18	Y el ángel de Jehová ordenó á Gad que dijese á David, que subiese y construyese un altar á Jehová en la era de Ornán Jebuseo.
+1CH	21	19	Entonces David subió, conforme á la palabra de Gad que le había dicho en nombre de Jehová.
+1CH	21	20	Y volviéndose Ornán vió al ángel; por lo que se escondieron cuatro hijos suyos que con él estaban. Y Ornán trillaba el trigo.
+1CH	21	21	Y viniendo David á Ornán, miró éste, y vió á David: y saliendo de la era, postróse en tierra á David.
+1CH	21	22	Entonces dijo David á Ornán: Dame este lugar de la era, en que edifique un altar á Jehová, y dámelo por su cabal precio, para que cese la plaga del pueblo.
+1CH	21	23	Y Ornán respondió á David: Tómalo para ti, y haga mi señor el rey lo que bien le pareciere: y aun los bueyes daré para el holocausto, y los trillos para leña, y trigo para el presente: yo lo doy todo.
+1CH	21	24	Entonces el rey David dijo á Ornán: No, sino que efectivamente la compraré por su justo precio: porque no tomaré para Jehová lo que es tuyo, ni sacrificaré holocausto que nada me cueste.
+1CH	21	25	Y dió David á Ornán por el lugar seiscientos siclos de oro por peso.
+1CH	21	26	Y edificó allí David un altar á Jehová, en el que ofreció holocaustos y sacrificios pacíficos, é invocó á Jehová, el cual le respondió por fuego de los cielos en el altar del holocausto.
+1CH	21	27	Y como Jehová habló al ángel, él volvió su espada á la vaina.
+1CH	21	28	Entonces viendo David que Jehová le había oído en la era de Ornán Jebuseo, sacrificó allí.
+1CH	21	29	Y el tabernáculo de Jehová que Moisés había hecho en el desierto, y el altar del holocausto, estaban entonces en el alto de Gabaón:
+1CH	21	30	Mas David no pudo ir allá á consultar á Dios, porque estaba espantado á causa de la espada del ángel de Jehová.
 1CH	22	1	Y dijo David: Esta es la casa de Jehová Dios, y este es el altar del holocausto para Israel.
 1CH	22	2	Después mandó David que se juntasen los extranjeros que estaban en la tierra de Israel, y señaló de ellos canteros que labrasen piedras para edificar la casa de Dios.
 1CH	22	3	Asimismo aparejó David mucho hierro para la clavazón de las puertas, y para las junturas; y mucho metal sin peso, y madera de cedro sin cuenta.
@@ -13628,7 +13628,7 @@ JOB	31	38	Si mi tierra clama contra mí, y lloran todos sus surcos;
 JOB	31	39	Si comí su sustancia sin dinero, ó afligí el alma de sus dueños;
 JOB	31	40	En lugar de trigo me nazcan abrojos, y espinas en lugar de cebada. Acábanse las palabras de Job.
 JOB	32	1	Y cesaron estos tres varones de responder á Job, por cuanto él era justo en sus ojos.
-JOB	32	2	Entonces Eliú hijo de Barachêl, Bucita,, de la familia de Ram, se enojó con furor contra Job: enojóse con furor, por cuanto justificaba su vida más que á Dios.
+JOB	32	2	Entonces Eliú hijo de Barachêl, Bucita, de la familia de Ram, se enojó con furor contra Job: enojóse con furor, por cuanto justificaba su vida más que á Dios.
 JOB	32	3	Enojóse asimismo con furor contra sus tres amigos, porque no hallaban qué responder, aunque habían condenado á Job.
 JOB	32	4	Y Eliú había esperado á Job en la disputa, porque eran más viejos de días que él.
 JOB	32	5	Empero viendo Eliú que no había respuesta en la boca de aquellos tres varones, su furor se encendió.
@@ -16245,7 +16245,7 @@ PSA	129	8	Ni dijeron los que pasaban: Bendición de Jehová sea sobre vosotros; 
 PSA	130	0	Cántico gradual.
 PSA	130	1	De los profundos, oh Jehová, á ti clamo.
 PSA	130	2	Señor, oye mi voz; estén atentos tus oídos á la voz de mi súplica.
-PSA	130	3	Jah, si mirares á los pecados, ¿quién, oh Señor, podrá mantenerse?
+PSA	130	3	JAH, si mirares á los pecados, ¿quién, oh Señor, podrá mantenerse?
 PSA	130	4	Empero hay perdón cerca de ti, para que seas temido.
 PSA	130	5	Esperé yo á Jehová, esperó mi alma; en su palabra he esperado.
 PSA	130	6	Mi alma espera á Jehová más que los centinelas á la mañana, más que los vigilantes á la mañana.
@@ -29171,7 +29171,7 @@ ROM	16	27	Al solo Dios sabio, sea gloria por Jesucristo para siempre. Amén. Fu�
 2CO	13	11	Resta, hermanos, que tengáis gozo, seáis perfectos, tengáis consolación, sintáis una misma cosa, tengáis paz; y el Dios de paz y de caridad será con vosotros.
 2CO	13	12	Saludaos los unos á los otros con ósculo santo.
 2CO	13	13	Todos los santos os saludan.
-2CO	13	14	La gracia del Señor Jesucristo, y el amor de Dios, y la participación del Espíritu Santo sea con vosotros todos. Amén.
+2CO	13	14	La gracia del Señor Jesucristo, y el amor de Dios, y la participación del Espíritu Santo sea con vosotros todos. Amén. La segunda Epístola á los Corintios fué enviada de Filipos de Macedonia con Tito y Lucas.
 GAL	1	1	Pablo, apóstol, (no de los hombres, ni por hombre, mas por Jesucristo y por Dios el Padre, que lo resucitó de los muertos),
 GAL	1	2	Y todos los hermanos que están conmigo, á las iglesias de Galacia:
 GAL	1	3	Gracia sea á vosotros, y paz de Dios el Padre, y de nuestro Señor Jesucristo,

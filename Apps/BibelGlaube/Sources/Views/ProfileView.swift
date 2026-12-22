@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil „Ich“ (Entwurf „Suchen und nach Buch“, Empfehlung): oben eine Suche über alle Notizen und Markierungen,
+/// Profil „Ich“ (Entwurf „Suchen und nach Buch“, Empfehlung): oben das eigene Regal, dann eine Suche über alle Notizen und Markierungen,
 /// darunter nach Bibelbuch geordnet (oder nach Datum, nach Farbe); jede Notiz in höchstens 2 Tipps.
 /// Darunter Lesezeichen, Gebete, Abzeichen, Einstellungen (mit Abo, Datenschutz, Hilfe aus dem Kern) und Herkunft der Texte.
 struct ProfileView: View {
@@ -10,6 +10,8 @@ struct ProfileView: View {
     @Environment(BadgeStore.self) private var badges
     @Query private var marks: [VerseMark]
     @Query private var prayers: [Prayer]
+    @Query private var enrollments: [PlanEnrollment]
+    @Query private var readChapters: [ReadChapter]
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
     @State private var query = ""
     @State private var grouping: Grouping = .book
@@ -30,11 +32,13 @@ struct ProfileView: View {
                         .foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader)
                         .padding(.top, 4)
-                        .padding(.bottom, 10)
-                    searchField
+                        .padding(.bottom, 6)
+                    shelf
+                    searchField.padding(.top, 16)
+                    Color.clear.frame(height: 20)
                     if trimmedQuery.isEmpty {
                         // Ordnen lohnt sich erst bei einer größeren Sammlung (Design-Aufgabe D3).
-                        if marks.count >= 10 { groupingChips.padding(.top, 10) }
+                        if marks.count >= 10 { groupingChips.padding(.bottom, 6) }
                         collection
                     } else {
                         searchResults
@@ -60,12 +64,24 @@ struct ProfileView: View {
         .onAppear { if ShotArgs.once("showSettings") { showSettings = true } }
     }
 
+    // MARK: Regal (Tipp auf ein Buch schlägt es auf)
+
+    private var shelf: some View {
+        let read = ReadingLog.allRead(chapters: readChapters, enrollments: enrollments)
+        return VStack(alignment: .leading, spacing: 6) {
+            BookShelf(read: read, current: nav.reader.book, height: 120) { nav.open($0) }
+            Text(T("shelf.started", Shelf.started(read: read), Bible.books.count))
+                .font(.subheadline)
+                .foregroundStyle(Palette.muted)
+        }
+    }
+
     // MARK: Suche
 
     private var searchField: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass").font(.body).foregroundStyle(Palette.muted).accessibilityHidden(true)
-            TextField(T("me.searchAll"), text: $query)
+            TextField(T("me.searchAll"), text: $query, prompt: Text(T("me.searchAll")).foregroundStyle(Palette.hint))
                 .font(AppFont.text(15))
                 .foregroundStyle(Palette.ink)
                 .submitLabel(.search)
@@ -101,9 +117,9 @@ struct ProfileView: View {
     private var searchResults: some View {
         let hits = searchHits(trimmedQuery)
         if hits.isEmpty {
-            Text(T("search.none")).font(AppFont.text(17)).foregroundStyle(Palette.muted).padding(.vertical, 14)
+            Text(T("search.none")).font(AppFont.text(17)).foregroundStyle(Palette.muted).padding(.bottom, 14)
         } else {
-            SectionLabel(T(hits.count == 1 ? "search.count1" : "search.count", hits.count)).padding(.top, 14).padding(.bottom, 4)
+            SectionLabel(T(hits.count == 1 ? "search.count1" : "search.count", hits.count)).padding(.bottom, 4)
             ForEach(hits) { m in entryButton(m) }
         }
     }
@@ -122,7 +138,7 @@ struct ProfileView: View {
     @ViewBuilder
     private var collection: some View {
         if marks.isEmpty {
-            Text(T("me.empty")).font(AppFont.text(15)).foregroundStyle(Palette.muted).padding(.vertical, 14)
+            Text(T("me.empty")).font(AppFont.text(15)).foregroundStyle(Palette.muted).padding(.bottom, 14)
         } else {
             switch marks.count >= 10 ? grouping : .book {
             case .book: byBook
@@ -353,112 +369,6 @@ struct PrayersPage: View {
             .paperBackground()
             .navigationTitle(T("discover.prayers"))
             .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-/// Einstellungen der App und die Blöcke des Kerns (Abo, Datenschutz, Hilfe, Rechtliches, alles löschen).
-struct SettingsPage: View {
-    @Environment(CoreServices.self) private var core
-    @Environment(\.modelContext) private var context
-    @Environment(BadgeStore.self) private var badges
-    @Environment(AppNav.self) private var nav
-    @Query private var marks: [VerseMark]
-    @AppStorage(Prefs.reminderBlockedKey) private var reminderBlocked = false
-    @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
-    @AppStorage(Prefs.fontSizeKey) private var fontSize = 18.0
-    @AppStorage(Prefs.reminderOnKey) private var reminderOn = false
-    @AppStorage(Prefs.reminderHourKey) private var reminderHour = 7
-    @AppStorage(Prefs.reminderMinuteKey) private var reminderMinute = 0
-    @AppStorage("bibel.appearance") private var appearance = 0
-    @AppStorage(AppLang.key) private var language = ""
-
-    private var notes: [VerseMark] { marks.filter(\.hasNote).sorted { $0.updated > $1.updated } }
-
-    private var reminderDate: Binding<Date> {
-        Binding {
-            Calendar.current.date(bySettingHour: reminderHour, minute: reminderMinute, second: 0, of: .now) ?? .now
-        } set: { new in
-            let c = Calendar.current.dateComponents([.hour, .minute], from: new)
-            reminderHour = c.hour ?? 7
-            reminderMinute = c.minute ?? 0
-            Task { await ReminderPlanner.refresh() }
-        }
-    }
-
-    var body: some View {
-        CoreSettingsView(layout: CoreSettingsLayout(order: [.subscription, .app, .privacy, .help, .legal]),
-                         onDeleteAllData: deleteAll) {
-            Section(T("me.settings")) {
-                Picker(selection: $language) {
-                    Text(T("settings.language.system")).tag("")
-                    ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
-                } label: {
-                    Label(T("settings.language"), systemImage: "character.bubble")
-                }
-                Picker(selection: $translationRaw) {
-                    ForEach(Translation.allCases) { Text($0.title).tag($0.rawValue) }
-                } label: {
-                    Label(T("settings.translation"), systemImage: "globe")
-                }
-                Stepper(value: $fontSize, in: 15...28, step: 1) {
-                    Label(T("settings.fontSize", Int(fontSize)), systemImage: "textformat.size")
-                }
-                Toggle(isOn: Binding(get: { reminderOn }, set: { on in
-                    ReminderPlanner.set(on)
-                    Task { await ReminderPlanner.refresh() }
-                })) {
-                    Label(T("settings.reminder"), systemImage: "bell")
-                }
-                if reminderBlocked && !reminderOn { ReminderBlockedNote() }
-                if reminderOn {
-                    DatePicker(T("settings.reminderTime"), selection: reminderDate, displayedComponents: .hourAndMinute)
-                }
-                Picker(selection: $appearance) {
-                    Text(T("settings.appearance.system")).tag(0)
-                    Text(T("settings.appearance.light")).tag(1)
-                    Text(T("settings.appearance.dark")).tag(2)
-                } label: {
-                    Label(T("settings.appearance"), systemImage: "moon")
-                }
-            }
-            .listRowBackground(Palette.card)
-
-            Section {
-                NavigationLink { MarkList(kind: .highlights) } label: {
-                    Label(T("me.highlights"), systemImage: "highlighter")
-                }
-                NavigationLink { MarkList(kind: .notes) } label: {
-                    Label(T("me.notes"), systemImage: "note.text")
-                }
-                if !notes.isEmpty {
-                    if core.purchases.hasAccess {
-                        ShareLink(item: NotesExport.text(notes, translation: Translation(rawValue: translationRaw) ?? .standard)) {
-                            Label(T("me.export"), systemImage: "square.and.arrow.up")
-                        }
-                    } else {
-                        Button { core.isPaywallPresented = true } label: {
-                            Label(T("me.export"), systemImage: "lock")
-                        }
-                    }
-                }
-            } header: {
-                Text(T("me.collection"))
-            } footer: {
-                Text(T("me.private"))
-            }
-            .listRowBackground(Palette.card)
-        }
-        .scrollContentBackground(.hidden)
-        .paperBackground()
-        .navigationTitle(T("me.settings"))
-        .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func deleteAll() {
-        AppReset.deleteEverything(in: context)
-        badges.reset()
-        nav.forgetPlace()
-        Task { await ReminderPlanner.refresh() }
     }
 }
 

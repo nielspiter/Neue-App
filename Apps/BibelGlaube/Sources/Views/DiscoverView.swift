@@ -52,25 +52,47 @@ struct VerseTopic: Identifiable, Hashable {
         VerseTopic(id: "fear", symbol: "shield", refs: [r("ISA", 41, 10), r("JOS", 1, 9), r("PSA", 27, 1), r("2TI", 1, 7), r("1JN", 4, 18), r("PSA", 56, 3)]),
         VerseTopic(id: "hope", symbol: "sun.max", refs: [r("ROM", 15, 13), r("JER", 29, 11), r("LAM", 3, 23), r("ISA", 40, 31), r("HEB", 11, 1), r("ROM", 5, 5)]),
         VerseTopic(id: "peace", symbol: "leaf", refs: [r("JHN", 14, 27), r("PHP", 4, 7), r("ISA", 26, 3), r("PSA", 4, 8), r("MAT", 5, 9), r("COL", 3, 15)]),
-        VerseTopic(id: "thanks", symbol: "sparkles", refs: [r("PSA", 103, 2), r("1TH", 5, 18), r("PSA", 118, 24), r("COL", 3, 17), r("PSA", 136, 1), r("EPH", 5, 20)]),
-        VerseTopic(id: "love", symbol: "heart.circle", refs: [r("JHN", 3, 16), r("1CO", 13, 4), r("1CO", 13, 13), r("ROM", 8, 38), r("1JN", 4, 8), r("JHN", 15, 13)])
+        VerseTopic(id: "thanks", symbol: "gift", refs: [r("PSA", 103, 2), r("1TH", 5, 18), r("PSA", 118, 24), r("COL", 3, 17), r("PSA", 136, 1), r("EPH", 5, 20)]),
+        VerseTopic(id: "love", symbol: "heart.circle", refs: [r("JHN", 3, 16), r("1CO", 13, 4), r("1CO", 13, 13), r("ROM", 8, 38), r("1JN", 4, 8), r("JHN", 15, 13)]),
+        VerseTopic(id: "forgive", symbol: "drop", refs: [r("PSA", 103, 12), r("1JN", 1, 9), r("COL", 3, 13), r("ISA", 1, 18), r("EPH", 4, 32), r("MIC", 7, 18)]),
+        VerseTopic(id: "trust", symbol: "mountain.2", refs: [r("PRO", 3, 5), r("PSA", 37, 5), r("PSA", 46, 1), r("ISA", 43, 2), r("1PE", 5, 7), r("MAT", 6, 26)])
     ]
 }
 
 struct TopicList: View {
+    @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
+    private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
                 ForEach(VerseTopic.all) { topic in
-                    NavigationLink { TopicDetail(topic: topic) } label: {
-                        LineRow(symbol: topic.symbol, title: topic.title, value: T(topic.refs.count == 1 ? "topic.verses1" : "topic.verses", topic.refs.count))
-                    }
+                    NavigationLink { TopicDetail(topic: topic) } label: { row(topic) }
                     .buttonStyle(.plain)
                     .hairlineBelow()
                 }
             }
             .padding(.horizontal, 20)
         }
+    }
+
+    /// Name des Themas, darunter der Anfang seines ersten Verses in der Leseschrift.
+    private func row(_ topic: VerseTopic) -> some View {
+        let text = topic.refs.first.flatMap { Bible.text(translation)?.text($0) }.map(Bible.quote) ?? ""
+        return HStack(spacing: 12) {
+            Image(systemName: topic.symbol).font(.body).foregroundStyle(Palette.accent).frame(width: 26)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(topic.title).font(AppFont.text(17).weight(.semibold)).foregroundStyle(Palette.ink)
+                Text(text).font(AppFont.scripture(15, relativeTo: .subheadline)).foregroundStyle(Palette.hint)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+                .accessibilityHidden(true)
+        }
+        .frame(minHeight: 72)
+        .contentShape(Rectangle())
     }
 }
 
@@ -110,13 +132,15 @@ struct PrayerList: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Prayer.created, order: .reverse) private var prayers: [Prayer]
     @State private var draft = ""
+    @State private var showPlus = false
     @FocusState private var focused: Bool
 
     var body: some View {
         List {
             Section {
                 HStack {
-                    TextField(T("prayer.placeholder"), text: $draft, axis: .vertical)
+                    TextField(T("prayer.placeholder"), text: $draft,
+                              prompt: Text(T("prayer.placeholder")).foregroundStyle(Palette.hint), axis: .vertical)
                         .focused($focused)
                     Button(T("prayer.add")) { add() }
                         .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -145,6 +169,7 @@ struct PrayerList: View {
         .scrollContentBackground(.hidden)
         .contentMargins(.top, 8, for: .scrollContent)
         .listSectionSpacing(.compact)
+        .plusPage($showPlus)
     }
 
     private func remove(_ offsets: IndexSet, from list: [Prayer]) {
@@ -174,7 +199,7 @@ struct PrayerList: View {
 
     private func add() {
         if !core.purchases.hasAccess && prayers.count >= FreeLimits.prayers {
-            core.isPaywallPresented = true
+            showPlus = true
             return
         }
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)

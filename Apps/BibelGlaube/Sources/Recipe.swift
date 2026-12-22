@@ -66,7 +66,7 @@ enum AppRecipe {
     static let ownCoreKeys = [
         "settings.privacy.title", "settings.privacy.body", "settings.consent.none", "settings.consent.withdraw", "consent.privacyOf",
         "settings.delete.message", "settings.noFree", "settings.getPremium", "settings.getPremium.card", "settings.language",
-        "settings.premiumActive", "trial.today.detail",
+        "settings.premiumActive", "trial.today.detail", "paywall.unavailable", "settings.cancel.help", "settings.cancel.helpFree",
         "onboarding.price.nofree", "onboarding.price.nofree.trial", "onboarding.price.nofree.unknown"
     ]
 
@@ -104,12 +104,9 @@ enum AppRecipe {
         freeNote: T("paywall.free")
     ) }
 
+    /// Fragebogen des Kerns; die Begrüßung davor ist eine eigene Seite (`WelcomeView`).
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "book.closed", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
             OnboardingQuestion(
                 id: "experience", title: T("q.experience.title"),
                 kind: .choice([
@@ -179,6 +176,14 @@ enum Palette {
     static let muted = dynamic(0x5B6170, 0xA1A6B3)
     /// Haarlinien (--line).
     static let line = dynamic(0xECEDF0, 0x26272E)
+    /// Leere Kreise und Ränder von Auswahlfeldern (3,1:1 auf Weiß, 6,3:1 auf Dunkel).
+    static let ring = dynamic(0x8A93A3, 0x8A93A3)
+    /// Platzhalter und Kleingedrucktes (4,8:1 auf Weiß, 8,1:1 auf Dunkel).
+    static let hint = dynamic(0x6B7280, 0xA1A6B3)
+    /// Karten der Einstellungen.
+    static let panel = dynamic(0xF5F7FA, 0x16171C)
+    /// Nur „Alle Daten löschen“.
+    static let danger = dynamic(0xB3261E, 0xFF8A80)
     /// Leerer Teil von Balken (Schrift 14 % auf Grund).
     static let track = dynamic(0xE5E7EB, 0x2A2B33)
     /// Indigo (--ac).

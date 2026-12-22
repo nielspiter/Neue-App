@@ -246,7 +246,7 @@ GEN	10	10	A początek królestwa jego był Babel, i Erech, i Achad, i Chalne w z
 GEN	10	11	Z tej ziemi wyszedł Assur, i zbudował Niniwe, i Rechobot miasto, i Chale.
 GEN	10	12	Także Resen, między Niniwe i między Chale; to miasto jest wielkie.
 GEN	10	13	Micraim też spłodził Ludyma, i Hananima, i Laubima, i Neftuhyma.
-GEN	10	14	I Patrusyma, i Chasluchyma, (z których poszli Filistynowie,)i Kaftoryma.
+GEN	10	14	I Patrusyma, i Chasluchyma, (z których poszli Filistynowie,) i Kaftoryma.
 GEN	10	15	Chanaan też spłodził Sydona pierworodnego swego, i Heta.
 GEN	10	16	I Jebusa, i Amorra, i Gergesa.
 GEN	10	17	I Hewa, i Archa, i Syma.
@@ -471,11 +471,11 @@ GEN	19	12	Tedy rzekli mężowie oni do Lota: Maszli tu jeszcze kogo, zięcia, al
 GEN	19	13	Skazimy bowiem to miejsce, przeto, że się wzmógł krzyk ich przed Panem, i posłał nas Pan, abyśmy je skazili.
 GEN	19	14	Tedy wyszedłszy Lot mówił do zięciów swoich, którzy mieli pojąć córki jego, i rzekł: Wstańcie, wynijdźcie z miejsca tego, bo skazi Pan to miasto; ale się zdało w oczach zięciów jego, jakoby żartował.
 GEN	19	15	A gdy weszła zorza, przymuszali Aniołowie Lota, mówiąc: Wstań, weźmij żonę twoję, i dwie córki twoje, które tu są, byś snać nie zginął w nieprawości miasta tego.
-GEN	19	16	A gdy się ociągał, ujęli mężowie oni rękę jego, i rękę żony jego, i rękę dwóch córek jego, (albowiem mu Pan folgował,)i wywiedli go, i postawili go przed miastem.
+GEN	19	16	A gdy się ociągał, ujęli mężowie oni rękę jego, i rękę żony jego, i rękę dwóch córek jego, (albowiem mu Pan folgował,) i wywiedli go, i postawili go przed miastem.
 GEN	19	17	I gdy je wywiedli precz, rzekł jeden: Jeźli chcesz, zachowaj duszę twoję, a nie oglądaj się nazad, ani stawaj na tej wszystkiej równinie; uchodź na górę, byś snać nie zginął.
 GEN	19	18	A Lot rzekł do nich: Nie tak, proszę, panowie moi;
 GEN	19	19	Oto teraz znalazł sługa twój łaskę w oczach twoich, i okazałeś obficie miłosierdzie twoje, któreś uczynił ze mną, zachowawszy duszę moję; aleć ja nie będę mógł ujść na tę górę, by mię snać nie zachwyciło to złe, i umarłbym.
-GEN	19	20	Ale oto tu jest miasto nie daleko, do którego bym uciekł, małeć jest; proszę niech tam ujdę, (wszak małe jest,)a będzie żywa dusza moja.
+GEN	19	20	Ale oto tu jest miasto nie daleko, do którego bym uciekł, małeć jest; proszę niech tam ujdę, (wszak małe jest,) a będzie żywa dusza moja.
 GEN	19	21	Tedy rzekł do niego: Oto, i wtem wysłuchałem cię, abym nie wywrócił miasta tego, o któremeś mówił.
 GEN	19	22	Śpieszże się a uchodź tam, bo nie będę mógł nic uczynić, aż ty tam dojdziesz; przetoż nazwane jest imię miasta onego Zoar.
 GEN	19	23	Wtem słońce weszło na ziemię, a Lot wszedł do Zoar.
@@ -688,7 +688,7 @@ GEN	25	28	I miłował Izaak Ezawa, iż jadał z łowu jego; Rebeka zaś miłowa�
 GEN	25	29	I uwarzył sobie Jakób potrawę, a na ten czas przyszedł Ezaw z pola spracowany.
 GEN	25	30	Tedy rzekł Ezaw do Jakóba: Daj mi jeść, proszę cię z tej czerwonej potrawy, bom się spracował: a przetoż nazwano imię jego Edom.
 GEN	25	31	Któremu rzekł Jakób: Przedajże mi dziś pierworodztwo twoje.
-GEN	25	32	I rzekł Ezaw: Otom ja bliski śmierci, cóż mi po pierworodztwie?.
+GEN	25	32	I rzekł Ezaw: Otom ja bliski śmierci, cóż mi po pierworodztwie?
 GEN	25	33	I rzekł Jakób: Przysiążże mi dziś, i przysiągł mu. I sprzedał pierworodztwo swoje Jakóbowi.
 GEN	25	34	Tedy Jakób dał Ezawowi chleba, i potrawę z soczewicy, a on jadł i pił, a potem powstawszy odszedł; i pogardził Ezaw pierworodztwem swojem.
 GEN	26	1	Potem był głód na ziemi, po onym głodzie pierwszym, który był za dni Abrahamowych; I poszedł Izaak do Abimelecha, do króla Filistyńskiego do Gerar.
@@ -1728,7 +1728,7 @@ EXO	8	16	I rzekł Pan do Mojżesza: Mów do Aarona: Wyciągnij laskę twoję, a 
 EXO	8	17	I uczynili tak; bo wyciągnął Aaron rękę swoję z laską swoją, i uderzył w proch ziemi; i były wszy na ludziach, i na bydle; wszystek proch ziemi obrócił się we wszy po wszystkiej ziemi Egipskiej.
 EXO	8	18	Czynili też także czarownicy, przez czary swoje, aby wywiedli wszy, ale nie mogli; i były wszy na ludziach i na bydle.
 EXO	8	19	Tedy rzekli czarownicy do Faraona: Palec to Boży jest. I zatwardziało serce Faraonowe, i nie usłuchał ich, jako powiedział Pan.
-EXO	8	20	I rzekł Pan do Mojżesza: Wstań rano, a stań przed Faraonem, (oto, wynijdzie do wody,)i rzeczesz do niego: Tak mówi Pan: Wypuść lud mój, aby mi służył;
+EXO	8	20	I rzekł Pan do Mojżesza: Wstań rano, a stań przed Faraonem, (oto, wynijdzie do wody,) i rzeczesz do niego: Tak mówi Pan: Wypuść lud mój, aby mi służył;
 EXO	8	21	Bo jeźli ty nie wypuścisz ludu mego, oto, Ja posyłam na cię, i na sługi twe, i na lud twój, i na domy twoje rozmaite robactwo; a będą napełnione domy Egipskie rozmaitem robactwem, nadto i ziemia, na której oni są.
 EXO	8	22	A oddzielę dnia onego ziemię Gosen, w której lud mój mieszka, aby tam nie było rozmaitego robactwa, abyś poznał, żem Ja Pan w pośrodku ziemi.
 EXO	8	23	I położę znak odkupienia między ludem moim i między ludem twoim; jutro będzie znak ten.
@@ -1768,7 +1768,7 @@ EXO	9	24	I był grad, i ogień zmieszany z gradem ciężkim bardzo, jakiemu nie 
 EXO	9	25	I potłukł on grad po wszystkiej ziemi Egipskiej, cokolwiek było na polu, od człowieka aż do bydlęcia; i wszystko ziele polne potłukł grad, i wszystko drzewo polne połamał;
 EXO	9	26	Tylko w ziemi Gosen, gdzie synowie Izraelscy mieszkali, nie było gradu.
 EXO	9	27	Posłał tedy Farao, a wezwał Mojżesza i Aarona, mówiąc do nich: Zgrzeszyłem i tym razem; Pan jest sprawiedliwy, ale ja i lud mój niezbożniśmy.
-EXO	9	28	Módlcież się Panu, (boć dosyć jest,)aby przestały gromy Boże i grad; a wypuszczę was, i nie będziecie tu mieszkać dalej.
+EXO	9	28	Módlcież się Panu, (boć dosyć jest,) aby przestały gromy Boże i grad; a wypuszczę was, i nie będziecie tu mieszkać dalej.
 EXO	9	29	I rzekł Mojżesz do niego: Gdy wynijdę z miasta, wyciągnę ręce swe do Pana, a gromy ustaną, i grad nie będzie więcej, abyś wiedział, że Pańska jest ziemia;
 EXO	9	30	Ale ty i słudzy twoi, wiem, że się jeszcze nie boicie oblicza Pana Boga.
 EXO	9	31	Len tedy i jęczmień potłuczony jest; bo jęczmień był niedostały, a len podrastał.
@@ -4096,7 +4096,7 @@ NUM	13	19	Jaka też jest ziemia, w której mieszkają, jeźli dobra, czyli zła?
 NUM	13	20	Także co za ziemia, jeźli urodzajna, czyli niepłodna? jeźli w niej są drzewa, czyli nie? a bądźcie mężnego serca i przynieście nam owocu tamtej ziemi; a było to w ten czas, gdy się wina dostawały.
 NUM	13	21	I szli, a przeszpiegowali ziemię od puszczy Syn aż do Rochob, którędy chodzą do Emat.
 NUM	13	22	A idąc ku południowi przyszli aż do Hebron, gdzie byli Ahiman, Sesai i Talmai, synowie Enakowi; a Hebron siedem lat było zbudowane przed Soan Egipskiem.
-NUM	13	23	Przyszli potem aż do rzeki Eschol, i urznęli tam Gałąź z gronem jednem jagód winnych, i nieśli ją na drążku, dwa także granatowe jabłka i figi.
+NUM	13	23	Przyszli potem aż do rzeki Eschol, i urznęli tam gałąź z gronem jednem jagód winnych, i nieśli ją na drążku, dwa także granatowe jabłka i figi.
 NUM	13	24	I nazwano miejsce ono Nachal Eschol, od grona winnego, które tam byli urznęli synowie Izraelscy.
 NUM	13	25	Zatem wrócili się od onego szpiegowania ziemi po wyjściu czterdziestu dni.
 NUM	13	26	A wróciwszy się, przyszli do Mojżesza i do Aarona, i do wszystkiego zgromadzenia synów Izraelskich na puszczą Faran, która jest w Kades; i dali im i wszystkiemu pospólstwu sprawę, ukazawszy im owoc onej ziemi.
@@ -4992,7 +4992,7 @@ DEU	3	15	Machirowi zaś dałem Galaad.
 DEU	3	16	A Rubenitom i Gadytom dałem krainę od Galaadu aż do potoku Arnon, pół potoku z pograniczem, aż do potoku Jabok, granicy synów Ammonowych;
 DEU	3	17	Przytem równinę i Jordan z pograniczem od Cyneret aż do morza pustego, które jest morze słone, pod górą Fazga na wschód słońca.
 DEU	3	18	I rozkazałem wam na on czas, mówiąc: Pan, Bóg wasz, dał wam tę ziemię, abyście ją dziedzicznie posiedli, a tak zbrojno pójdziecie przed bracią waszą, syny Izraelskimi, wszyscy mężowie duży.
-DEU	3	19	Tylko żony wasze, i dziatki wasze, i bydła wasze, (gdyż wiem, że dobytku siła macie,)zostaną w mieściech waszych, którem wam dał.
+DEU	3	19	Tylko żony wasze, i dziatki wasze, i bydła wasze, (gdyż wiem, że dobytku siła macie,) zostaną w mieściech waszych, którem wam dał.
 DEU	3	20	Aż da odpoczynek Pan braci waszej, jako i wam, że i oni posiędą ziemię onę, którą Pan, Bóg wasz, dawa im za Jordanem: tedy się wróci każdy do osiadłości swojej, którą wam dał.
 DEU	3	21	Jozuemu też przykazałem na on czas, mówiąc: Oczy twoje widziały wszystko, co uczynił Pan, Bóg wasz, onym dwom królom; toż uczyni Pan, wszystkim królestwom, do których ty pójdziesz.
 DEU	3	22	Nie bójcież się ich, ponieważ Pan, Bóg wasz, jest, który walczy za was.
@@ -5208,7 +5208,7 @@ DEU	10	20	Pana, Boga twego, będziesz się bał, jemu służył, przy nim trwał
 DEU	10	21	Onci jest chwałą twoją, i on Bogiem twoim, który uczynił z tobą wielmożne, i straszne rzeczy, które widziały oczy twoje.
 DEU	10	22	W siedmdziesiąt dusz zstąpili ojcowie twoi do Egiptu, a teraz rozmnożył cię Pan, Bóg twój, jako gwiazdy niebieskie, w mnóstwo.
 DEU	11	1	Miłujże tedy Pana, Boga twego, i przestrzegaj obrzędów jego, i ustaw jego, i sądów jego, i przykazań jego, po wszystkie dni.
-DEU	11	2	A poznajcie dziś(bo nie mówię do synów waszych, którzy nie znali, ani widzieli karania Pana, Boga waszego); wielmożność jego, rękę jego mocną, i ramię jego wyciągnione;
+DEU	11	2	A poznajcie dziś (bo nie mówię do synów waszych, którzy nie znali, ani widzieli karania Pana, Boga waszego); wielmożność jego, rękę jego mocną, i ramię jego wyciągnione;
 DEU	11	3	I cuda jego, i sprawy jego, które uczynił w pośród Egiptu, Faraonowi, królowi Egipskiemu, i wszystkiej ziemi jego;
 DEU	11	4	I co uczynił wojsku Egipskiemu, koniom jego, i wozom jego; który sprawił, że je okryły wody morza czerwonego, gdy was gonili, i wytracił je Pan aż do dnia tego;
 DEU	11	5	Także co wam uczynił na puszczy, ażeście przyszli na to miejsce;
@@ -5771,7 +5771,7 @@ DEU	32	11	Jako orzeł wybawia orlęta swoje, nad orlętami swojemi latając, roz
 DEU	32	12	Tak Pan sam prowadził go, a żaden obcy bóg nie był z nim.
 DEU	32	13	Wyniósł go na wysokie miejsca ziemi, aby używał urodzajów polnych, i uczynił, aby ssał miód z skały i oliwę z opoki twardej;
 DEU	32	14	Aby jadł masło od krów, i mleko od owiec, z tłustością jagniąt, i barany odchowane w Basan, i kozły z tłustością ziarn pszenicznych, a pił czerwone wino wyborne.
-DEU	32	15	I roztył Izrael, i wierzgał (otyłeś, stłuściałeś, zgrubiałeś, i opuściłeś Boga, który cię uczynił,)i lekce poważył Boga, opokę zbawienia swego.
+DEU	32	15	I roztył Izrael, i wierzgał (otyłeś, stłuściałeś, zgrubiałeś, i opuściłeś Boga, który cię uczynił,) i lekce poważył Boga, opokę zbawienia swego.
 DEU	32	16	Ku zapalczywości pobudzili go przez cudze bogi, i przez obrzydliwości rozdraźnili go.
 DEU	32	17	Ofiarowali dyjabłom, nie Bogu, bogom, których nie znali, nowym, którzy z bliska przyszli, których się nie bali ojcowie wasi.
 DEU	32	18	Opoki, która cię spłodziła, zapomniałeś, zapomniałeś Boga, Stworzyciela twego.
@@ -6063,7 +6063,7 @@ JOS	9	24	Którzy odpowiedzieli Jozuemu, i rzekli: Zapewne oznajmiono było sług
 JOS	9	25	A teraz otośmy w rękach twoich; coć się dobrego i słusznego widzi uczynić z nami, uczyń.
 JOS	9	26	I uczynił im tak, a wybawił je z rąk synów Izraelskich, że ich nie pobili.
 JOS	9	27	I postanowił je Jozue dnia onego, aby rąbali drwa, i nosili wodę zgromadzeniu, i do ołtarza Pańskiego aż do tego dnia, na miejscu, które by obrał.
-JOS	10	1	A gdy usłyszał Adonisedek, król Jerozolimski, iż wziął Jozue Haj, i zburzył je, (bo jako uczynił Jerychowi i królowi jego, tak uczynił Hajowi i królowi jego,)a iż uczynili pokój obywatele Gabaon z Izraelem, i mieszkają w pośrodku ich;
+JOS	10	1	A gdy usłyszał Adonisedek, król Jerozolimski, iż wziął Jozue Haj, i zburzył je, (bo jako uczynił Jerychowi i królowi jego, tak uczynił Hajowi i królowi jego,) a iż uczynili pokój obywatele Gabaon z Izraelem, i mieszkają w pośrodku ich;
 JOS	10	2	Tedy się uląkł bardzo, przeto że miasto wielkie było Gabaon, jako jedno z miast królewskich, a że było większe niż Haj, a wszyscy mężowie jego waleczni.
 JOS	10	3	Przetoż posłał Adonisedek, król Jerozolimski, do Hohama, króla Hebron, i do Faran, króla Jerymota, i do Jafija, króla Lachys, i do Dabir, króla Eglon, mówiąc:
 JOS	10	4	Przyjedźcie do mnie, a dajcie mi pomoc, abyśmy pobili Gabaonity, którzy uczynili pokój z Jozuem, i z syny Izraelskimi.
@@ -6520,7 +6520,7 @@ JDG	1	9	Potem ciągnęli synowie Juda, aby walczyli przeciw Chananejczykowi mies
 JDG	1	10	Ciągnął tedy Juda przeciwko Chananejczykowi, który mieszkał w Hebronie, (a imię Hebronu było przedtem Karyjatarbe) i poraził Sesai i Ahymana, i Talmaja.
 JDG	1	11	Stamtąd zasię ciągnęli do mieszkających w Dabir, (a imię Dabir było przedtem Karyjatsefer.)
 JDG	1	12	I rzekł Kaleb: Kto by dobył Karyjatsefer, a wziąłby je, dam mu Achsę, córkę moję, za żonę.
-JDG	1	13	I wziął je Otonijel, syn Keneza, młodszego brata Kalebowego.; a dał mu Achsę, córkę swą, za żonę.
+JDG	1	13	I wziął je Otonijel, syn Keneza, młodszego brata Kalebowego; a dał mu Achsę, córkę swą, za żonę.
 JDG	1	14	I stało się, gdy przyszła do niego, namawiała go, aby prosił ojca jej o pole; i zsiadła z osła, i rzekł do niej Kaleb: Cóż ci?
 JDG	1	15	A ona rzekła: Daj mi błogosławieństwo; gdyżeś mi dał ziemię suchą, daj mi też źródła wód. I dał jej Kaleb źródła wyższe i źródła dolne.
 JDG	1	16	Synowie też Ceni, świekra Mojżeszowego, wyszli z miasta Palm z synami Judowymi na puszczą Judowę, która jest na południe od Arad, i przyszedłszy mieszkali z ludem.
@@ -6586,7 +6586,7 @@ JDG	3	16	I uczynił sobie Aod miecz z obu stron ostry, na łokieć wzdłuż, i p
 JDG	3	17	I przyniósł dar Eglonowi, królowi Moabskiemu: a Eglon był człowiek bardzo otyły.
 JDG	3	18	A gdy oddał dar, odprawił lud, który był dar przyniósł;
 JDG	3	19	A sam wróciwszy się do gór kamiennych, które były w Galgal, rzekł: Rzecz tajemną mam do ciebie, o królu! któremu on odpowiedział: Milcz; i wyszli od niego wszyscy, którzy stali przed nim.
-JDG	3	20	I wszedłszy Aod do niego, (a on sam siedział na sali letniej, którą miał sam dla siebie,)i rzekł Aod: Mam rozkazanie Boże do ciebie. I powstał z stolicy swojej.
+JDG	3	20	I wszedłszy Aod do niego, (a on sam siedział na sali letniej, którą miał sam dla siebie,) i rzekł Aod: Mam rozkazanie Boże do ciebie. I powstał z stolicy swojej.
 JDG	3	21	Tedy Aod wyciągnąwszy lewą rękę swą, dobył miecza od prawego biodra swego, i wraził go w brzuch jego,
 JDG	3	22	Tak iż wpadła i rękojeść za żelazem, i zawarło się w sadle żelazo; bo był nie wyjął miecza z brzucha jego, aż się i gnój rzucił.
 JDG	3	23	Wyszedł potem Aod przez przysionek, a zamknął drzwi gmachu za sobą, i zawarł zamkiem.
@@ -6618,7 +6618,7 @@ JDG	4	17	A Sysara uciekł pieszo do namiotu Jaeli, żony Hebera Cynejczyka; albo
 JDG	4	18	A wyszedłszy Jael przeciwko Sysarze, rzekła do niego: Skłoń się panie mój, skłoń się do mnie, nie bój się; i skłonił się do niej do namiotu, i przykryła go kocem.
 JDG	4	19	Tedy rzekł do niej: Daj mi proszę, napić się trochę wody, bom upragnął; a ona otworzywszy łagiew mleka, dała mu się napić, i przykryła go.
 JDG	4	20	I rzekł do niej: Stój we drzwiach u namiotu; a jeźliby kto przyszedł, i pytał cię, mówiąc: Jestże tu kto? tedy rzeczesz: Nie masz.
-JDG	4	21	Potem wzięła Jael, żona Heberowa, gwóźdź od namiotu, wzięła też i młot w rękę swą, a wszedłszy do niego po cichu, przebiła gwoździem skroń jego aż utknął w ziemi, (bo był twardo usnął, będąc spracowanym,)i umarł.
+JDG	4	21	Potem wzięła Jael, żona Heberowa, gwóźdź od namiotu, wzięła też i młot w rękę swą, a wszedłszy do niego po cichu, przebiła gwoździem skroń jego aż utknął w ziemi, (bo był twardo usnął, będąc spracowanym,) i umarł.
 JDG	4	22	A oto, Barak gonił Sysarę, i wyszła Jael przeciwko niemu, i rzekła mu: Pójdź, a ukażęć męża, którego szukasz. I wyszedł do niej, a oto Sysara leżał umarły, a gwóźdź w skroni jego.
 JDG	4	23	A tak poniżył Bóg dnia onego Jabina, króla Chananejskiego, przed syny Izraelskimi.
 JDG	4	24	I nacierała ręka synów Izraelskich tem bardziej, a ciężka była Jabinowi, królowi Chananejskiemu, aż zgładzili tegoż Jabina, króla Chananejskiego.
@@ -6635,7 +6635,7 @@ JDG	5	10	Którzy jeździcie na oślicach białych, i zasiadacie na sądach, i kt
 JDG	5	11	Że ucichł trzask strzelców między miejscami, gdzie czerpią wodę; tam niech opowiadają sprawiedliwości Pańskie, sprawiedliwości we wsiach jego w Izraelu; tedy zstąpi do bram lud Pański.
 JDG	5	12	Powstań Deboro, powstań, powstań, a zaśpiewaj pieśń; powstań Baraku, a pojmaj więźnie twoje, synu Abinoemów.
 JDG	5	13	Teraz panować będzie potłoczony nad możnymi z ludu; Pan dopomógł mi panować nad mocarzami.
-JDG	5	14	Z Efraima wyszedł korzeń ich przeciw Amalekowi, za tobą (Efraimie,)Benjamin między ludem twoim; z Machyru wyszli zakonodawcy, a z Zabulonu pisarze.
+JDG	5	14	Z Efraima wyszedł korzeń ich przeciw Amalekowi, za tobą (Efraimie,) Benjamin między ludem twoim; z Machyru wyszli zakonodawcy, a z Zabulonu pisarze.
 JDG	5	15	Książęta też Isaschar były z Deborą; Isaschar też jako i Barak w dolinę posłan jest pieszo; ale w dziale Rubenitów byli ludzie wysokich myśli.
 JDG	5	16	Czemuś siedział między dwiema oborami, słuchając wrzasku trzód? w dziale Rubenitów byli ludzie wysokich myśli.
 JDG	5	17	Galaad za Jordanem odpoczynął, a Dan przecz się bawił okrętami? Aser czemu siedział na brzegu morskim, a w skałach swoich mieszkał?
@@ -6800,8 +6800,8 @@ JDG	9	44	Bo Abimelech i hufy, które z nim były, uderzyły na nie, i stanęli u
 JDG	9	45	A Abimelech dobywał miasta przez on wszystek dzień, i wziął je; a lud, który w niem był, pomordował, a zburzywszy miasto, posiał je solą.
 JDG	9	46	A usłyszawszy wszyscy mężowie, którzy byli na wieży Sychem, przyszli do twierdzy domu boga Beryt.
 JDG	9	47	I opowiedziano Abimelechowi, że się tam zgromadzili wszyscy mężowie wieży Sychem.
-JDG	9	48	Tedy szedł Abimelech na górę Salmon, on i wszystek lud, który był z nim; a nabrawszy z sobą siekier, uciął Gałąź z drzewa, a wziąwszy ją, włożył na ramiona swoje, i rzekł do ludu, który z nim był: Co widzicie, żem uczynił, prędko czyńcie tak, jak o ja.
-JDG	9	49	A tak uciąwszy z onego wszystkiego ludu każdy Gałąź swoję, szli za Abimelechem, a kładli je około twierdzy i spalili niemi twierdzą ogniem, i poginęło tam wszystkich mężów wieży Sychemskiej około tysiąca mężów i niewiast.
+JDG	9	48	Tedy szedł Abimelech na górę Salmon, on i wszystek lud, który był z nim; a nabrawszy z sobą siekier, uciął gałąź z drzewa, a wziąwszy ją, włożył na ramiona swoje, i rzekł do ludu, który z nim był: Co widzicie, żem uczynił, prędko czyńcie tak, jak o ja.
+JDG	9	49	A tak uciąwszy z onego wszystkiego ludu każdy gałąź swoję, szli za Abimelechem, a kładli je około twierdzy i spalili niemi twierdzą ogniem, i poginęło tam wszystkich mężów wieży Sychemskiej około tysiąca mężów i niewiast.
 JDG	9	50	Potem szedł Abimelech do Tebes, a położywszy się przeciwko Tebes, dobył go.
 JDG	9	51	Ale wieża była mocna w pośrodku miasta, na którą uciekli wszyscy mężowie, i niewiasty, i wszyscy przedniejsi miasta, a zamknąwszy ją za sobą, weszli na dach wieży.
 JDG	9	52	Tedy przyszedł Abimelech aż do samej wieży, i dobywał jej, a stanąwszy u samych drzwi wieży, chciał ją spalić ogniem.
@@ -6959,7 +6959,7 @@ JDG	16	8	I przyniosły jej książęta Filistyńskie siedem wici surowych, któr
 JDG	16	9	A oni się byli nań zasadzili w komorze, i rzekła mu: Filistynowie nad tobą, Samsonie; ale on zerwał wici, jakoby kto zerwał nić zgrzebną, ogniem napaloną; i nie poznano, w czem była moc jego.
 JDG	16	10	Rzekła potem Dalila do Samsona: Otoś mię oszukał, i skłamałeś przede mną; teraz powiedz mi proszę, czem by cię związać?
 JDG	16	11	A on jej odpowiedział: Jeźliby mię związano powrozami nowemi, których jeszcze nie używano, tedy osłabieję, i będę jako inny człowiek.
-JDG	16	12	A tak wzięła Dalila powrozy nowe, i związała go niemi, i rzekła do niego: Filistynowie nad tobą, Samsonie; (a oni się byli nań zasadzili w komorze,)ale porwał je na ramionach swych jako nici.
+JDG	16	12	A tak wzięła Dalila powrozy nowe, i związała go niemi, i rzekła do niego: Filistynowie nad tobą, Samsonie; (a oni się byli nań zasadzili w komorze,) ale porwał je na ramionach swych jako nici.
 JDG	16	13	Rzekła zatem Dalila do Samsona: Pókiż ze mnie szydzić będziesz, i kłamać przede mną? powiedzże mi, czem byś mógł być związany? I powiedział jej? Gdybyś przywiła siedem kędzierzy głowy mojej do wału tkackiego.
 JDG	16	14	Ona tedy przybiwszy gwoździem do wału tkackiego rzekła do niego: Filistynowie nad tobą, Samsonie; ale on ocuciwszy się ze snu swego, wyrwał gwóźdź z osnową i z wałem.
 JDG	16	15	Znowu rzekła do niego: Jakoż mówisz, miłuję cię? a serce twoje nie jest ze mną. Jużeś mię po trzy kroć oszukał, i nie powiedziałeś mi, w czem jest twoja moc wielka.
@@ -7080,10 +7080,10 @@ JDG	20	24	I ruszyli się synowie Izraelscy przeciwko synom Benjaminowym drugiego
 JDG	20	25	A wypadłszy synowie Benjaminowi przeciwko nim z Gabaa drugiego dnia, porazili synów Izraelskich znowu osiemnaście tysięcy mężów na głowę, wszystko mężów walecznych.
 JDG	20	26	Przetoż szli wszyscy synowie Izraelscy, i wszystek lud, a przyszli do domu Bożego, i płacząc trwali tam przed Panem, i pościli dnia onego aż do wieczora, ofiarując całopalenia, i ofiary spokojne przed obliczem Pańskiem.
 JDG	20	27	I pytali synowie Izraelscy Pana, (bo tam była skrzynia przymierza Bożego na on czas;
-JDG	20	28	A Finees, syn Eleazara, syna Aaronowego, stał przed nią na ten czas,)mówiąc: Mamyli jeszcze wynijść na wojnę przeciwko synom Benjamina, brata naszego, czyli zaniechać? I odpowiedział Pan: Idźcie; bo jutro dam je w ręce wasze.
+JDG	20	28	A Finees, syn Eleazara, syna Aaronowego, stał przed nią na ten czas,) mówiąc: Mamyli jeszcze wynijść na wojnę przeciwko synom Benjamina, brata naszego, czyli zaniechać? I odpowiedział Pan: Idźcie; bo jutro dam je w ręce wasze.
 JDG	20	29	Tedy poczynił Izrael zasadzki przeciw Gabaa zewsząd w około.
 JDG	20	30	A ruszywszy się synowie Izraelscy przeciwko synom Benjaminowym dnia trzeciego, uszykowali się przeciw Gabaa, jako pierwszy i wtóry raz.
-JDG	20	31	Wyszli też synowie Benjaminowi przeciwko ludowi, o odsadziwszy się od miasta, poczęli bić lud i siec, jako pierwszy i wtóry raz po drogach, (z których jedna szła do Betel, a druga do Gabaa,)i po polu, a zabili około trzydziestu mężów z Izraela.
+JDG	20	31	Wyszli też synowie Benjaminowi przeciwko ludowi, o odsadziwszy się od miasta, poczęli bić lud i siec, jako pierwszy i wtóry raz po drogach, (z których jedna szła do Betel, a druga do Gabaa,) i po polu, a zabili około trzydziestu mężów z Izraela.
 JDG	20	32	I rzekli synowie Benjaminowi: Porażeni będą od nas jako i pierwej; lecz synowie Izraelscy mówili: Uciekajmy, a uwiedźmy je od miasta, aż na wielkie drogi.
 JDG	20	33	Zatem wszyscy synowie Izraelscy wstawszy z miejsca swego uszykowali się w Baaltamar; zasadzki też Izraelskie wyszły z miejsca swego, z łąk Gabaa.
 JDG	20	34	A tak przeszło przez Gabaa dziesięć tysięcy mężów na wybór ze wszystkiego Izraela, i była bitwa sroga, a oni nie widzieli, że ich nieszczęście potkać miało.
@@ -7200,7 +7200,7 @@ RUT	4	8	Tedy rzekł on powinowaty do Booza: Otrzymajże ty; i zzuł trzewik swó
 RUT	4	9	Zatem rzekł Booz do onych starszych, i do wszystkiego ludu: Świadkami dziś jesteście wy, żem to wszystko otrzymał, co było Elimelechowe, i to wszystko, co było Chelijonowe, i Mahalonowe, z rąk Noemi.
 RUT	4	10	Do tego Rutę Moabitkę, żonę Machalonowę, wziąłem sobie za żonę, abym wzbudził imię zmarłego w dziedzictwie jego, iżby nie zginęło imię onego zmarłego między bracią jego, i z bramy miejsca jego; tego wyście dzisiaj świadkami.
 RUT	4	11	I rzekł wszystek lud, który był w bramie miasta, i starsi: Jesteśmy świadkami; niech ci da Pan, aby niewiasta, która wchodzi w dom twój, była jako Rachel i jako Lija, które obie zbudowały dom Izraelski. Poczynajże sobie mężnie w Efracie, zjednaj sobie imię w Betlehemie.
-RUT	4	12	Niechajże dom twój będzie jako dom Faresa, (którego porodziła Tamar Judzie,)z nasienia tego, któreć da Pan z tej to białej głowy.
+RUT	4	12	Niechajże dom twój będzie jako dom Faresa, (którego porodziła Tamar Judzie,) z nasienia tego, któreć da Pan z tej to białej głowy.
 RUT	4	13	A tak pojął sobie Booz Rutę, i była mu za żonę; a gdy wszedł do niej, tedy jej dał Pan, że poczęła, i porodziła syna.
 RUT	4	14	I rzekły niewiasty do Noemi: Błogosławiony Pan, który cię dziś nie chciał mieć bez powinowatego, aby zostało imię jego w Izraelu.
 RUT	4	15	Tenci ucieszy duszę twoję, i będzie cię żywił w starości twojej; albowiem synowa twoja, która cię miłuje, porodziła go, którać daleko jest lepsza, niżeli siedm synów.
@@ -7489,7 +7489,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 1SA	13	3	Tedy Jonatan pobił straż Filistyńską, która była w Gabaa, i usłyszeli Filistynowie. Zatem Saul zatrąbił w trąbę po wszystkiej ziemi, mówiąc: Niech usłyszą Hebrejczycy.
 1SA	13	4	A tak usłyszał wszystek Izrael, że powiadano: Pobił Saul straż Filistyńską, dla czego też obrzydłym był Izrael między Filistyny. I zwołano lud za Saulem do Galgal.
 1SA	13	5	Filistynowie też zebrali się, aby walczyli z Izraelem, mając trzydzieści tysięcy wozów, i sześć tysięcy jezdnych, a ludu bardzo wiele jako piasku, który jest na brzegu morskim, i ciągnęli a położyli się obozem w Machmas, na wschód słońca od Betawen.
-1SA	13	6	Ale mężowie Izraelscy widząc, iż byli ściśnieni, (bo był uciśniony lud,)pokryli się w jaskini, i w obronne miejsca, i w skały, i w wieże, i w jamy.
+1SA	13	6	Ale mężowie Izraelscy widząc, iż byli ściśnieni, (bo był uciśniony lud,) pokryli się w jaskini, i w obronne miejsca, i w skały, i w wieże, i w jamy.
 1SA	13	7	Niektórzy też Hebrejczykowie przeprawili się za Jordan, do ziemi Gad i Galaad; ale Saul jeszcze pozostał był w Galgal, a wszystek lud potrwożony szedł za nim.
 1SA	13	8	I czekał przez siedm dni według czasu zamierzonego od Samuela, a gdy nie przyszedł Samuel do Galgal, rozbieżał się lud od niego.
 1SA	13	9	Tedy rzekł Saul: Przynieście do mnie ofiarę całopalenia, i ofiary spokojne; tamże ofiarował całopalenie.
@@ -8086,7 +8086,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 2SA	3	4	A czwarty Adonijasz, syn Hagity, a piąty Sefatyjasz, syn Abitali;
 2SA	3	5	A szósty Jetraam z Egli, żony Dawidowej. Cić się urodzili Dawidowi w Hebronie.
 2SA	3	6	I stało się, gdy była wojna między domem Saulowym i między domem Dawidowym, a Abner się mężnie zastawiał o dom Saulowy.
-2SA	3	7	(A Saul miał założnicę, której imię było Resfa, córka Aje,)że rzekł Izboset do Abnera: Czemuś wszedł do założnicy ojca mojego?
+2SA	3	7	(A Saul miał założnicę, której imię było Resfa, córka Aje,) że rzekł Izboset do Abnera: Czemuś wszedł do założnicy ojca mojego?
 2SA	3	8	I rozgniewał się Abner bardzo o one słowa Izbosetowe, i rzekł: Izalim ja psia głowa, którym przeciw Judzie dziś uczynił miłosierdzie nad domem Saula, ojca twego, i nad bracią jego, i nad przyjaciółmi jego, i nie wydałem cię w rękę Dawidowę, a ty d ziś szukasz na mnie nieprawości tej niewiasty?
 2SA	3	9	To niech uczyni Bóg Abnerowi, i to niech mu przyczyni, jeźliże, jako przysiągł Pan Dawidowi, nie pomogę do tego.
 2SA	3	10	Aby przeniesione było królestwo od domu Saulowego, a wystawiona stolica Dawidowa nad Izraelem, i nad Judą od Dan aż do Beerseba.
@@ -8122,13 +8122,13 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 2SA	4	1	A usłyszawszy Izboset, syn Saula, że poległ Abner w Hebronie, zemdlały ręce jego, i wszystek Izrael był przestraszony.
 2SA	4	2	Miał też syn Saula dwóch mężów hetmanów nad hufcami, imię jednego Baana, a imię drugiego Rechab, synowie Remmona Berotczyka z synów Benjaminowych; bo też Berot policzon był w Benjaminie.
 2SA	4	3	Uciekli tedy Berotczykowie do Gietaim, i byli tam przychodniami aż do onego dnia.
-2SA	4	4	A Jonatan, syn Saula, miał jednego syna chromego na nogi, (bo gdy miał pięć lat, a przyszła wieść o śmierci Saulowej, i Jonatanowej z Jezreel, a wziąwszy go mamka jego uciekła, a gdy prędko uciekała, upadł i ochromiał,)a imię jego Mefiboset.
+2SA	4	4	A Jonatan, syn Saula, miał jednego syna chromego na nogi, (bo gdy miał pięć lat, a przyszła wieść o śmierci Saulowej, i Jonatanowej z Jezreel, a wziąwszy go mamka jego uciekła, a gdy prędko uciekała, upadł i ochromiał,) a imię jego Mefiboset.
 2SA	4	5	Poszli tedy synowie Remmona Berotczyka, Rechab i Baana, i weszli, gdy był najgorętszy dzień, do domu Izboseta, który spał na łóżku w południe.
 2SA	4	6	Ci tedy weszli w dom jego, jakoby kupować zboża; tamże go przebili pod piąte żebro Rechab i Baana, brat jego, i uciekli.
 2SA	4	7	Bo gdy byli weszli w dom, a on spał na łóżku swem w pokoju, kędy legał, tedy go przebili, i zabili go, a uciąwszy głowę jego, wzięli ją, i poszli drogą puszczy przez całą onę noc.
 2SA	4	8	I przynieśli głowę Izbosetowę do Dawida do Hebronu, i rzekli do króla; Oto, głowa Izboseta, syna Saulowego, nieprzyjaciela twego, który szukał duszy twojej; a dał Pan królowi, panu memu, pomstę dzisiaj nad Saulem i nad nasieniem jego.
 2SA	4	9	Tedy odpowiedział Dawid Rechabowi i Baanie, bratu jego, synom Remmona Berotczyka, i rzekł do nich: Jako żyw Pan, który wybawił duszę moję od wszelkiego ucisku:
-2SA	4	10	Jeźlim onego, który mi oznajmił, mówiąc: Oto umarł Saul, (choć mu się zdało, że wesołą nowinę przyniósł,)pojmawszy zabił w Syclegu, który rozumiał, żem mu miał dać zapłatę za poselstwo jego:
+2SA	4	10	Jeźlim onego, który mi oznajmił, mówiąc: Oto umarł Saul, (choć mu się zdało, że wesołą nowinę przyniósł,) pojmawszy zabił w Syclegu, który rozumiał, żem mu miał dać zapłatę za poselstwo jego:
 2SA	4	11	Jako daleko więcej ludzie niepobożne, gdyż zabili męża sprawiedliwego w domu jego, na łożu jego? A teraz, izali nie mam szukać krwi jego z ręki waszej, i wygładzić was z ziemi?
 2SA	4	12	A tak rozkazał Dawid sługom, i zabili je, a obciążywszy ręce ich, i nogi ich, zawiesili je nad stawem w Hebronie; ale głowę Izbosetową wziąwszy pogrzebali w grobie Abnerowym w Hebronie.
 2SA	5	1	Zeszły się tedy wszystkie pokolenia Izraelskie do Dawida do Hebronu, i rzekły, mówiąc: Oto, my jesteśmy kość twoja i ciało twoje.
@@ -8217,7 +8217,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 2SA	8	7	Pobrał też Dawid tarcze złote, które mieli słudzy Hadadezerowi, i wniósł je do Jeruzalemu.
 2SA	8	8	Przytem z Betachu i z Berotu, miast Hadadezerowych, przyniósł król Dawid bardzo wiele miedzi.
 2SA	8	9	To usłyszawszy Tohy, król Emat, iż poraził Dawid wszystko wojsko Hadadezerowe,
-2SA	8	10	Posłał Tohy Jorama, syna swego, do króla Dawida, aby go pozdrowił w pokoju, i winszował mu, przeto że zwalczył Hadadezera, i poraził go, (albowiem walczył z Tohym Hadadezer,)i przyniósł z sobą naczynia srebrne, i naczynia złote, i naczynia miedziane.
+2SA	8	10	Posłał Tohy Jorama, syna swego, do króla Dawida, aby go pozdrowił w pokoju, i winszował mu, przeto że zwalczył Hadadezera, i poraził go, (albowiem walczył z Tohym Hadadezer,) i przyniósł z sobą naczynia srebrne, i naczynia złote, i naczynia miedziane.
 2SA	8	11	Które też rzeczy poświęcił król Dawid Panu z innem srebrem i złotem, które był poświęcił, pobrawszy od wszystkich narodów, które sobie podbił.
 2SA	8	12	Jako od Syryjczyków, i od Moabczyków, i od synów Ammonowych, i od Filistynów, i od Amalekitów, i z łupów Hadadezera, syna Rochobowego, króla Soby.
 2SA	8	13	A tak uczynił sobie Dawid imię, gdy się wrócił poraziwszy Syryjczyki w dolinie solnej, gdzie pobił ośmnaście tysięcy ludu.
@@ -8243,7 +8243,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 2SA	10	2	Tedy rzekł Dawid: Uczynię miłosierdzie z Hanonem, synem Nahasowym, jako uczynił ojcec jego miłosierdzie ze mną. I posłał Dawid ciesząc go przez sługi swe po ojcu jego, a tak przyszli słudzy Dawidowi do ziemi synów Ammonowych.
 2SA	10	3	Ale książęta synów Ammonowych rzekły do Hanona, pana swego: I mniemasz, żeby to uczciwość czynił Dawid ojcu twemu, iż przysłał do ciebie tych, którzyby cię cieszyli? Azaż raczej nie dla tego posłał Dawid sługi swe do ciebie aby przepatrzyli miasto, i wyszpiegowali je, aby je potem zburzył?
 2SA	10	4	A tak wziąwszy Hanon sługi Dawidowe, ogolił im po połowie brody ich, i poobrzynał szaty ich aż do połowy, aż do zadków ich, i puścił je.
-2SA	10	5	A gdy to opwiedziano Dawidowi, posłał przeciwko nim, (ponieważ oni mężowie byli bardzo obelżeni,)i rzekł im król: Zostńcie w Jerycho, aż odrosną brody wasze, a potem się wrócicie.
+2SA	10	5	A gdy to opwiedziano Dawidowi, posłał przeciwko nim, (ponieważ oni mężowie byli bardzo obelżeni,) i rzekł im król: Zostńcie w Jerycho, aż odrosną brody wasze, a potem się wrócicie.
 2SA	10	6	Widząc tedy synowie Ammonowi, że się zbrzydzili Dawidowi posłali ciż synowie Ammonowi, i najęli za pieniądze Syryjczyka z domu Rechob, i Syryjczyka w Soba, dwadzieścia tysięcy pieszych, a od króla Maacha tysiąc mężów, a od Istoba dwanaście tysięcy mężów.
 2SA	10	7	Co gdy usłyszał Dawid, posłał Joaba ze wszystkiem wojskiem ludzi rycerskich.
 2SA	10	8	Tedy synowie Ammonowi wyciągnęli, a uszykowali się do bitwy przed samem wejściem w bramę; Syryjczyk zasię z Soby, i Rechob, i Istob, i Maacha byli osobno w polu.
@@ -8333,7 +8333,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 2SA	13	15	Potem nienawidział jej Amnon nienawiścią bardzo wielką, tak iż większa była nienawiść, którą ją nienawidział, niż miłość, którą ją pierwej miłował. I rzekł jej Amnon: Wstań, idź precz.
 2SA	13	16	Która mu odpowiedziała: Dlatego to większa złość, niż owa, którąś zemną popełnił, że mię wyganiasz. Ale jej on nie chciał usłuchać.
 2SA	13	17	Owszem zawoławszy chłopca swego, który mu posługiwał, rzekł: Wywiedźcie tę zaraz precz odemnie, a zamknij drzwi za nią.
-2SA	13	18	(Ale ona miała na sobie pstrą suknią; albowiem w takowych sukniach chadzały córki królewskie, panny,)i wywiódł ją precz sługa jego, i zawarł drzwi za nią.
+2SA	13	18	(Ale ona miała na sobie pstrą suknią; albowiem w takowych sukniach chadzały córki królewskie, panny,) i wywiódł ją precz sługa jego, i zawarł drzwi za nią.
 2SA	13	19	Tedy posypała Tamar popiołem głowę swą, a pstrą szatę, która była na niej, rozdarła, i włożywszy rękę swą na głowę swoję, poszła, a idąc krzyczała.
 2SA	13	20	I rzekł do niej Absalom, brat jej: Albo Amnon, brat twój, był z tobą? Milczże, siostro moja; brat twój jest, nie przypuszczaj tego do serca swego. A tak mieszkała Tamar będąc opuszczona, w domu Absaloma, brata swego.
 2SA	13	21	A król Dawid usłyszawszy o tem wszystkiem, rozgniewał się bardzo.
@@ -8380,7 +8380,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 2SA	14	23	Wstał tedy Joab, a szedł do Giessur, i przywiódł Absaloma do Jeruzalemu.
 2SA	14	24	I rzekł król: Niech się wróci do domu swego, ale oblicza mego niech nie widzi. A tak wrócił się Absalom do domu swego, ale oblicza królewskiego nie widział.
 2SA	14	25	A nie było męża tak krasnego, jako Absalom we wszystkim Izraelu, coby miał tak wielką chwałę; od stopy nogi jego aż do wierzchu głowy jego nie było na nim zmazy.
-2SA	14	26	A gdy strzygł głowę swoję, (a zwykł ją na każdy rok strzydz; bo mu ciążyła, przetoż ją strzygł,)ważyły włosy głowy jego dwieście syklów wagi królewskiej.
+2SA	14	26	A gdy strzygł głowę swoję, (a zwykł ją na każdy rok strzydz; bo mu ciążyła, przetoż ją strzygł,) ważyły włosy głowy jego dwieście syklów wagi królewskiej.
 2SA	14	27	I urodzili się Absalomowi trzej synowie, i córka jedna, której imię było Tamar, która niewiasta była piękna na wejrzeniu.
 2SA	14	28	I mieszkał Absalom w Jeruzalemie dwa lata, a twarzy królewskiej nie widział.
 2SA	14	29	Przetoż posłał Absalom do Joaba, chcąc go posłać do króla, ale on nie chciał przyjść do niego; posłał potem powtóre, i nie chciał przyjść.
@@ -8756,7 +8756,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 1KI	1	38	A tak szedł Sadok kapłan, i Natan prorok, i Banajas, syn Jojada, przytem Cheretczycy, i Feletczycy, i wsadzili Salomona na mulicę króla Dawida, a prowadzili go do Gihonu.
 1KI	1	39	Tedy wziął Sadok kapłan róg olejku z namiotu, i pomazał Salomona. Potem trąbili w trąbę, i zakrzyknął wszystek lud: Niech żyje król Salomon!
 1KI	1	40	I szedł wszystek lud za nim. Tenże lud grał na piszczałkach, weseląc się weselem wielkiem, tak iż drżała ziemia od głosu ich.
-1KI	1	41	Co gdy usłyszał Adonijasz, i wszyscy wezwani, którzy byli z nim, (a już się też była dokończyła uczta,)słysząc też i Joab głos trąby, rzekł: Cóż to za krzyk miasta huczącego?
+1KI	1	41	Co gdy usłyszał Adonijasz, i wszyscy wezwani, którzy byli z nim, (a już się też była dokończyła uczta,) słysząc też i Joab głos trąby, rzekł: Cóż to za krzyk miasta huczącego?
 1KI	1	42	A gdy on tego domawiał, oto Jonatan, syn Abijatara kapłana, przyszedł. Któremu rzekł Adonijasz: Wnijdź; boś ty mąż stateczny, a powiesz nam co dobrego.
 1KI	1	43	Tedy odpowiedział Jonatan, i rzekł Adonijaszowi: Dawid król, pan nasz, postanowił zapewne Salomona królem.
 1KI	1	44	Albowiem posłał z nim król Sadoka kapłana, i Natana proroka, i Banajasa, syna Jojadowego, do tego Cheretczyki i Feletczyki, którzy go wsadzili na mulicę królewską;
@@ -8785,7 +8785,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 1KI	2	14	Nadto rzekł: Mam nieco mówić z tobą. A ona rzekła: Mów.
 1KI	2	15	Tedy rzekł: Ty wiesz, iż moje było królestwo, a na mię obrócili byli wszyscy Izraelczycy twarz swoję, abym królował; ale przeniesione jest królestwo, i dostało się bratu memu; bo mu od Pana naznaczone było.
 1KI	2	16	Przetoż cię teraz proszę o jednę rzecz, a nie odmawiaj mi tego. A ona mu rzekła: Mów.
-1KI	2	17	Zatem on rzekł: Mów proszę do Salomona króla, (bo wiem, żeć nie odmówi,)aby mi dał Abisag Sunamitkę za żonę.
+1KI	2	17	Zatem on rzekł: Mów proszę do Salomona króla, (bo wiem, żeć nie odmówi,) aby mi dał Abisag Sunamitkę za żonę.
 1KI	2	18	I odpowiedziała Betsaba: Dobrze; będę mówiła o cię z królem.
 1KI	2	19	A tak szła Betsaba do króla Salomona, aby z nim mówiła za Adonijaszem; i wstał król przeciwko niej, a pokłoniwszy się jej usiadł na stolicy swej; kazał też postawić stolicę matce swej, która siadła po prawicy jego.
 1KI	2	20	I rzekła: Proszę cię o jednę małą rzecz, nie odmawiaj mi. I odpowiedział jej król: Proś matko moja; albowiem ci nie odmówię.
@@ -8796,7 +8796,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 1KI	2	25	A tak posłał król Salomon Banajasa, syna Jojadowego, który się nań targnął, i zabił go.
 1KI	2	26	A do Abijatara kapłana rzekł król: Idź do Anatot, do osiadłości twojej, albowiemeś mężem śmierci; wszakże cię dziś nie zabiję, gdyżeś nosił skrzynię Pańską przed Dawidem, ojcem moim, a iżeś to wszystko cierpiał, czem był trapiony ojciec mój.
 1KI	2	27	I wyrzucił Salomon Abijatara, aby nie był kapłanem Pańskim, żeby się wypełniło słowo Pańskie, które był wyrzekł nad domem Heli w Sylo.
-1KI	2	28	Ta wieść gdy przyszła do Joaba, (albowiem Joab przestawał z Adonijaszem, chociaż z Absalomem nie przestawał,)tedy uciekł Joab do namiotu Pańskiego, a uchwycił się rogów ołtarza.
+1KI	2	28	Ta wieść gdy przyszła do Joaba, (albowiem Joab przestawał z Adonijaszem, chociaż z Absalomem nie przestawał,) tedy uciekł Joab do namiotu Pańskiego, a uchwycił się rogów ołtarza.
 1KI	2	29	I oznajmiono królowi Salomonowi, że uciekł Joab do namiotu Pańskiego, a że jest u ołtarza: tedy posłał Salomon Banajasa, syna Jojadowego, mówiąc: Idź, zabij go.
 1KI	2	30	A przyszedłszy Banajas do namiotu Pańskiego, rzekł do niego: Tak mówi król: Wynijdź. Który odpowiedział: Nie wyjdę, ale tu umrę. I odniósł to Banajas królowi mówiąc: Tak mówił Joab, i tak mi odpowiedział.
 1KI	2	31	I rzekł mu król: Uczyńże, jako mówił, a zabij go, i pogrzeb go, a odejmiesz krew niewinną, którą wylał Joab, odemnie i od domu ojca mego.
@@ -8840,7 +8840,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 1KI	3	23	I rzekł król: Ta mówi: Ten żywy jest syn mój, a syn twój ten umarły; a ta zasię mówi: Nie tak; ale syn twój ten umarły, a syn mój ten żywy.
 1KI	3	24	Przetoż rzekł król: Przynieście mi miecz. I przyniesiono miecz przed króla.
 1KI	3	25	Tedy rzekł król: Rozetnijcie to żywe dziecię na dwoje, a dajcie połowę jednej, a połowę drugiej.
-1KI	3	26	Ale niewiasta, której był ten syn żywy, mówiła do króla, (bo się były poruszyły wnętrzności jej nad synem jej,)i rzekła: Proszę, panie mój, dajcie jej to dziecię żywe, a żadnym sposobem nie zabijajcie go. Ale druga rzekła: Niech nie będzie ani mnie, ani tobie, rozetnijcie je.
+1KI	3	26	Ale niewiasta, której był ten syn żywy, mówiła do króla, (bo się były poruszyły wnętrzności jej nad synem jej,) i rzekła: Proszę, panie mój, dajcie jej to dziecię żywe, a żadnym sposobem nie zabijajcie go. Ale druga rzekła: Niech nie będzie ani mnie, ani tobie, rozetnijcie je.
 1KI	3	27	Tedy odpowiedział król, i rzekł: Dajcież tej dziecię żywe, a żadną miarą nie zabijajcie go; tać jest matka jego.
 1KI	3	28	A usłyszawszy wszystek lud Izraelski ten sąd, który osądził król, bali się króla: albowiem wiedzieli, że mądrość Boża była w sercu jego ku czynieniu sądu.
 1KI	4	1	A tak król Salomon był królem nad wszystkim Izraelem.
@@ -8895,7 +8895,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 1KI	5	16	Oprócz przedniejszych urzędników Salomonowych, których było nad robotą trzy tysiące i trzy sta, którzy byli przełożeni nad ludem odprawującym robotę.
 1KI	5	17	Rozkazał też król, aby wożono kamienie wielkie, kamienie drogie, i kamienie ciosane, na założenie gruntów domu.
 1KI	5	18	Ciosali tedy rzemieślnicy Salomonowi, i rzemieślnicy Hiramowi, i Gimblimczycy. A tak gotowali drzewo i kamienie na budowanie domu.
-1KI	6	1	I stało się czterechsetnego i ośmdziesiątego roku po wyjściu synów Izraelskich z ziemi Egipskiej, miesiąca Kwietnia (ten jest miesiąc wtóry,)roku czwartego królowania Salomonowego nad Izraelem, że począł budować dom Panu.
+1KI	6	1	I stało się czterechsetnego i ośmdziesiątego roku po wyjściu synów Izraelskich z ziemi Egipskiej, miesiąca Kwietnia (ten jest miesiąc wtóry,) roku czwartego królowania Salomonowego nad Izraelem, że począł budować dom Panu.
 1KI	6	2	A ten dom, który budował król Salomon Panu, był wdłuż na sześćdziesiąt łokci, a wszerz na dwadzieścia, a wzwyż na trzydzieści łokci.
 1KI	6	3	Przysionek zasię przed kościołem był na dwadzieścia łokci wdłuż, jako był szeroki dom, a wszerz był na dziesięć łokci przed domem.
 1KI	6	4	I poczynił w domu okna wewnątrz przestronne, a z dworu wąskie.
@@ -8932,7 +8932,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 1KI	6	35	I wyrył na nich Cherubiny i palmy, i rozkwitłe kwiaty, a powlókł złotem ciągnionem to, co było wyryto.
 1KI	6	36	Przytem zbudował sień wnętrzną we trzy rzędy z kamienia ciosanego, a jednym rzędem z heblowanego drzewa cedrowego.
 1KI	6	37	Roku czwartego, miesiąca Kwietnia, założony jest dom Pański;
-1KI	6	38	A roku jedenastego, miesiąca Października, (ten jest miesiąc ósmy,)dokonany jest dom ze wszystkiem naczyniem jego i ze wszystkiem, co do niego należało. A budował go przez siedm lat.
+1KI	6	38	A roku jedenastego, miesiąca Października, (ten jest miesiąc ósmy,) dokonany jest dom ze wszystkiem naczyniem jego i ze wszystkiem, co do niego należało. A budował go przez siedm lat.
 1KI	7	1	Potem dom swój budował Salomon przez trzynaście lat, i dokonał wszystkiego domu swego.
 1KI	7	2	Zbudował też dom lasu Libanowego na sto łokci wdłuż, a na pięćdziesiąt łokci wszerz, a na trzydzieści łokci wzwyż, na czterech rzędach słupów cedrowych, a balki cedrowe leżały na onych słupach.
 1KI	7	3	A był nakryty cedrem z wierzchu na onych balkach, które były na czterdziestu i pięciu słupach, których było w każdym rzędzie piętnaście.
@@ -9025,11 +9025,11 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 1KI	8	39	Ty wysłuchaj z nieba, z miejsca mieszkania twego, a odpuść, i uczyń, i oddaj każdemu według wszelkich dróg jego, które znasz w sercu jego; bo ty, ty sam znasz serca wszystkich synów ludzkich;
 1KI	8	40	Aby się ciebie bali po wszystkie dni, które żyć będą na ziemi, którąś dał ojcom naszym.
 1KI	8	41	Nadto i cudzoziemiec, który nie jest z ludu twego Izraelskiego, przyjdzieli z ziemi dalekiej dla imienia twego;
-1KI	8	42	(Bo usłyszą o imieniu twojem wielkiem, i o ręce twojej możnej, i o ramieniu twojem wyciągnionem,)przyjdzieli tedy, a będzie się modlił w tym domu:
+1KI	8	42	(Bo usłyszą o imieniu twojem wielkiem, i o ręce twojej możnej, i o ramieniu twojem wyciągnionem,) przyjdzieli tedy, a będzie się modlił w tym domu:
 1KI	8	43	Ty wysłuchaj z nieba, z miejsca mieszkania twego, a uczyń wszystko, o co zawoła do ciebie on cudzoziemiec, aby poznali wszyscy narodowie ziemscy imię twoje, i bali się ciebie, jako lud twój Izraelski, a żeby wiedzieli, że imię twoje wzywane jest nad tym domem, którym zbudował.
 1KI	8	44	Gdyby wyszedł lud twój na wojnę przeciwko nieprzyjacielowi swemu drogą, którą je poślesz, a modliliby się Panu, obróciwszy się ku miastu, któreś obrał, i ku domowi, którym zbudował imieniowi twemu:
 1KI	8	45	Wysłuchajże z nieba modlitwę ich, i prośbę ich, a wykonaj sąd ich.
-1KI	8	46	Gdyby też zgrzeszyli przeciwko tobie, (bo niemasz człowieka, któryby nie grzeszył,)a rozgniewawszy się na nie, podałbyś je pod moc nieprzyjacielowi, któryby je pojmawszy, zawiódł je w niewolę, do ziemi nieprzyjacielskiej, dalekiej albo bliskiej:
+1KI	8	46	Gdyby też zgrzeszyli przeciwko tobie, (bo niemasz człowieka, któryby nie grzeszył,) a rozgniewawszy się na nie, podałbyś je pod moc nieprzyjacielowi, któryby je pojmawszy, zawiódł je w niewolę, do ziemi nieprzyjacielskiej, dalekiej albo bliskiej:
 1KI	8	47	A upamiętaliby się w sercu swojem w onej ziemi, do której są zaprowadzeni w niewolę, i nawróciliby się, a przepraszaliby cię w ziemi tych, którzy je pojmali, mówiąc: Zgrzeszyliśmy, i źleśmy uczynili, niepobożnieśmy się sprawowali;
 1KI	8	48	A tak nawróciliby się do ciebie z całego serca swego, i z całej duszy swej, w ziemi nieprzyjaciół swoich, którzy je pojmali, a modliliby się tobie, obróciwszy się ku ziemi swej, którąś dał ojcom ich, ku miastu, któreś obrał, i ku domowi, którym zbudował imieniowi twemu:
 1KI	8	49	Wysłuchajże tedy z nieba, z miejsca mieszkania twego, modlitwę ich i prośbę ich, a wykonaj sąd ich,
@@ -9132,7 +9132,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 1KI	11	23	Wzbudził także Bóg nań przeciwnika, Rezona, syna Elijadowego, który był uciekł od Adarezera, króla Soby, Pana swego.
 1KI	11	24	A zebrawszy do siebie męże, był książęciem roty, gdy je Dawid mordował; przetoż odszedłszy do Damaszku, mieszkali w nim, a królowali nad Damaszkiem.
 1KI	11	25	I był przeciwnikiem Izraelowi po wszystkie dni Salomonowe, a to oprócz szkód, które mu czynił Adad; bo się brzydził Izraelem, gdy królował w Syryi.
-1KI	11	26	Jeroboam też, syn Nabata Efratejczyka z Saredy, (a imię matki jego Serwa, która była wdową,)sługa Salomonowy, podniósł przeciwko królowi rękę.
+1KI	11	26	Jeroboam też, syn Nabata Efratejczyka z Saredy, (a imię matki jego Serwa, która była wdową,) sługa Salomonowy, podniósł przeciwko królowi rękę.
 1KI	11	27	A tać była przyczyna, dla której podniósł rękę swą przeciwko królowi, że Salomon zbudowawszy Mello, zaprawił dziurę w mieście Dawida, ojca swego.
 1KI	11	28	A Jeroboam był mąż mocny i możny. Przetoż widząc Salomon młodzieńca, że był sprawny, postanowił go nad podatkami wszystkiemi domu Józefowego.
 1KI	11	29	I stało się tegoż czasu, gdy Jeroboam wyszedł z Jeruzalemu, że go znalazł na drodze Achyjasz Sylonitczyk, prorok, będąc odziany płaszczem nowym; a tylko sami dwaj byli na polu.
@@ -9418,7 +9418,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 1KI	20	9	Przetoż odpowiedział posłom Benadadowym: Powiedzcie królowi, panu memu: wszystko, o coś posłał do sługi twego przedtem, uczynię: ale tej rzeczy uczynić nie mogę. A tak posłowie odeszli, i odnieśli mu odpowiedź.
 1KI	20	10	Znowu posłał do niego Benadad i rzekł: Niech mi to uczynią bogowie, i to niech przyczynią, jeźli się dostanie prochu Samaryi po garści wszystkiemu ludowi, który za mną idzie.
 1KI	20	11	I odpowiedział król Izraelski, a rzekł: Powiedzcie mu: Niech się nie chlubi zbrojny, jako ten, który złożył zbroję.
-1KI	20	12	A gdy Benadad usłyszał to słowo, (a on w tenczas z królmi pił w namiotach,)rzekł do sług swych: Ruszcie się. I ruszyli się ku miastu.
+1KI	20	12	A gdy Benadad usłyszał to słowo, (a on w tenczas z królmi pił w namiotach,) rzekł do sług swych: Ruszcie się. I ruszyli się ku miastu.
 1KI	20	13	A oto, niektóry prorok przyszedł do Achaba, króla Izraelskiego, i rzekł: Tak powiada Pan: Izażeś nie wiedział tego wszystkiego wielkiego mnóstwa? Oto Ja je dam w rękę twoję dzisiaj, abyś wiedział, żem Ja Pan.
 1KI	20	14	Tedy rzekł Achab: Przez kogoż? A on odpowiedział: Tak mówi Pan: przez sługi książąt powiatowych. I rzekł: Którz pocznie bitwę? Tedy mu on odpowiedział: Ty.
 1KI	20	15	Obliczył tedy sługi książąt powiatowych, których było dwieście trzydzieści i dwa; a po nich policzył wszystek lud, wszystkich synów Izraelskich siedm tysięcy.
@@ -9540,7 +9540,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 2KI	1	6	Odpowiedzieli mu: Mąż niektóry zaszedł nam drogę, i mówił do nas: Idźcie, wróćcie się do króla, który was posłał, i rzeczcie mu: Tak mówi Pan: Izaliż niemasz Boga w Izraelu, że się posyłasz radzić Beelzebuba, boga Akkarońskiego? Przetoż z łoża na któreś się położył, nie wstaniesz, ale pewnie umrzesz.
 2KI	1	7	I rzekł do nich: Cóż za osoba była tego męża, który wam zaszedł drogę, i mówił do was te słowa?
 2KI	1	8	I opowiedzieli mu: Mąż kosmaty, a pasem skórzanym przepasany na biodrach swych. I rzekł: Elijasz Tesbita jest.
-2KI	1	9	Przetoż posłał do niego pięćdziesiątnika z pięćdziesięcioma jego, który poszedł do niego, (a oto siedział na wierzchu góry,)i rzekł mu: Mężu Boży, król rozkazał, abyś zstąpił.
+2KI	1	9	Przetoż posłał do niego pięćdziesiątnika z pięćdziesięcioma jego, który poszedł do niego, (a oto siedział na wierzchu góry,) i rzekł mu: Mężu Boży, król rozkazał, abyś zstąpił.
 2KI	1	10	A odpowiadając Elijasz, rzekł pięćdziesiątnikowi: Jeźliżem jest mąż Boży, niech ogień zstąpi z nieba, a pożre ciebie i pięćdziesięciu twoich. Zstąpił tedy ogień z nieba, i pożarł go i pięćdziesięciu jego.
 2KI	1	11	Znowu posłał do niego pięćdziesiątnika drugiego z pięćdziesięcioma jego, który mówił do niego, i rzekł: Mężu Boży, tak mówi król: Rychło zstąp.
 2KI	1	12	I odpowiedział Elijasz, a rzekł mu: Jeźlim jest mąż Boży, niech zstąpi ogień z nieba, a pożre ciebie i pięćdziesiąt twoich. Tedy zstąpił ogień Boży z nieba, i pożarł go i pięćdziesięciu jego.
@@ -9562,12 +9562,12 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 2KI	2	10	Ale mu on odpowiedział: Trudnejś rzeczy pożądał; wszakże ujrzyszli mię, gdy będę wzięty od ciebie, tak ci się stanie; ale jeźli nie ujrzysz, nie stanieć się.
 2KI	2	11	I stało się, gdy oni przecię szli rozmawiając, oto wóz ognisty, i konie ogniste rozłączyły obydwóch. I wstąpił Elijasz w wichrze do nieba.
 2KI	2	12	Co Elizeusz widząc, wołał: Ojcze mój, ojcze mój! Wozie Izraelski i jazdo jego. I nie widział go więcej. A pochwyciwszy szaty swe rozdarł je na dwie części.
-2KI	2	13	I podniósł płaszcz Elijaszowy, który był spadł z niego, a wróciwszy się, stanął nad brzegiem Jordanu. A tak wziąwszy płaszcz Elijaszowy, który był spadł z niego, uderzył nim wody, mówiąc: Gdzież jest Pan, Bóg Elijaszowy?
-2KI	2	14	A tak i on uderzył nim wody, a rozdzieliły się tam i sam, i przeszedł Elizeusz.
+2KI	2	13	I podniósł płaszcz Elijaszowy, który był spadł z niego, a wróciwszy się, stanął nad brzegiem Jordanu.
+2KI	2	14	A tak wziąwszy płaszcz Elijaszowy, który był spadł z niego, uderzył nim wody, mówiąc: Gdzież jest Pan, Bóg Elijaszowy? A tak i on uderzył nim wody, a rozdzieliły się tam i sam, i przeszedł Elizeusz.
 2KI	2	15	Co widząc synowie proroccy, którzy byli w Jerycho, stojąc na przeciwko, rzekli: Odpoczął duch Elijaszowy nad Elizeuszem; a wyszedłszy przeciwko niemu pokłonili mu się aż do ziemi.
 2KI	2	16	I rzekli do niego: Oto teraz jest przy sługach twych pięćdziesiąt mężów mocnych. Proszę niech idą, a niech szukają Pana twego; by go snać nie zaniósł Duch Pański, a nie porzucił go na której górze, albo w której dolinie. Ale im on rzekł: Nie posyłajcie.
 2KI	2	17	A gdy nań nalegali aż do uprzykrzenia, rzekł: Poślijcież. A tak posłali onych pięćdziesiąt mężów, którzy szukając przez trzy dni nie znaleźli go.
-2KI	2	18	A gdy się wrócili do niego, (a on mieszkał w Jerycho,)rzekł do nich: Azażem wam nie mówił: Nie chodźcie?
+2KI	2	18	A gdy się wrócili do niego, (a on mieszkał w Jerycho,) rzekł do nich: Azażem wam nie mówił: Nie chodźcie?
 2KI	2	19	Rzekli też mężowie onego miasta do Elizeusza: Wej, oto mieszkanie miasta tego jest dobre, jako panie mój widzisz; ale wody złe i ziemia niepłodna.
 2KI	2	20	Tedy rzekł: Przynieście mi bańkę nową, a włóżcie w nię soli. I przynieśli mu.
 2KI	2	21	A poszedłszy do źródła wód, wrzucił tam soli, i rzekł: Tak mówi Pan: Uzdrowiłem te wody; nie będzie więcej stamtąd śmierci, ani niepłodności.
@@ -9606,7 +9606,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 2KI	4	2	Do której rzekł Elizeusz: Cóż ci mam uczynić? Powiedz, mi co masz w domu? A ona odpowiedziała: Nie ma służebnica twoja nic więcej w domu, jedno bańkę oliwy.
 2KI	4	3	I rzekł: Idźże, napożyczaj sobie naczynia z inąd u wszystkich sąsiadek twoich, naczynia próżnego nie mało.
 2KI	4	4	A wszedłszy zamknij drzwi za sobą i za synami twymi, a nalej we wszystkie te naczynia, a które będzie pełne, rozkaż odstawić.
-2KI	4	5	A tak odszedłszy od niego, zamknęła drzwi za sobą i za synami swymi.(Oni przynosili do niej, a ona nalewała.)
+2KI	4	5	A tak odszedłszy od niego, zamknęła drzwi za sobą i za synami swymi. (Oni przynosili do niej, a ona nalewała.)
 2KI	4	6	I stało się, gdy napełniła one naczynia, rzekła do syna swego: Przynieś mi jeszcze naczynie. A on jej odpowiedział: Niemasz więcej naczynia. I zastanowiła się oliwa.
 2KI	4	7	Potem ona przyszedłszy, oznajmiła to mężowi Bożemu, który do niej rzekł: Idźże sprzedaj tę oliwę, a oddaj pożyczalnikowi twemu, a ty i synowie twoi żywcie się ostatkiem.
 2KI	4	8	Stało się potem czasu niektórego, iż szedł Elizeusz przez Sunem, gdzie była niewiasta zacna, która go zatrzymywała, aby jadł chleb; a tak ile kroć tamtędy chodził, wstępował do niej, aby jadł chleb.
@@ -9718,7 +9718,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 2KI	7	10	A tak przyszedłszy zawołali na wrotnego miejskiego, i powiedzieli im mówiąc: Przyszliśmy do obozu Syryjskiego, a oto nie było tam nikogo, ani głosu ludzkiego, oprócz koni uwiązanych, i osłów uwiązanych, i namiotów, jako przedtem były.
 2KI	7	11	Tedy on zawołał na inne wrotne, a ci opowiedzieli to w domu królewskim.
 2KI	7	12	Wstawszy tedy król w nocy, rzekł do sług swoich: Powiem ja wam, co nam uczynili Syryjczycy; wiedzą, żeśmy zgłodniali, przetoż wyszli z obozu, a pokryli się w polu, mówiąc: Gdy wynijdą z miasta, pojmiemy je żywo, i miasto ubieżemy.
-2KI	7	13	Tedy odpowiedział jeden z sług jego, i rzekł: Proszę niech wezmą pięć koni pozostałych, które zostały w mieście; (oto one są jako wszystko mnóstwo Izraelskie, które zostało w niem; oto one są mówię jako wszystko mnóstwo Izraelskie, które ginie,)te wyślijmy a wywiedzmy się.
+2KI	7	13	Tedy odpowiedział jeden z sług jego, i rzekł: Proszę niech wezmą pięć koni pozostałych, które zostały w mieście; (oto one są jako wszystko mnóstwo Izraelskie, które zostało w niem; oto one są mówię jako wszystko mnóstwo Izraelskie, które ginie,) te wyślijmy a wywiedzmy się.
 2KI	7	14	A tak wziąwszy dwa wozy z końmi, posłał król do obozu Syryjskiego, mówiąc: Idźcie a obaczcie.
 2KI	7	15	I szli za nimi aż do Jordanu, a oto po wszystkiej drodze pełno było szat i naczynia, które porzucili Syryjczycy, kwapiąc się. Tedy wróciwszy się oni posłowie, oznajmili to królowi.
 2KI	7	16	Przeto wyszedłszy lud, rozchwycił obóz Syryjski; a była miara pszennej mąki za sykiel, a dwie miary jęczmienia za sykiel, według słowa Pańskiego.
@@ -10182,7 +10182,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 2KI	23	16	A obróciwszy się Jozyjasz, obaczył groby, które tam były na górze, a posławszy pobrał kości z onych grobów, i popalił je na tymże ołtarzu; a tak go splugawił według słowa Pańskiego, które mówił mąż Boży, który był te rzeczy przepowiedział.
 2KI	23	17	I rzekł: Cóż to jest za napis, który widzę? I odpowiedzieli mu mężowie miasta: Grób to męża Bożego, który przyszedłszy z Judy opowiedział te rzeczy, któreś uczynił nad ołtarzem w Betel.
 2KI	23	18	A on rzekł: Zaniechajcie go, niechaj nikt nie rucha kości jego. I wybawili kości jego, i kości proroka onego, który był przyszedł z Samaryi.
-2KI	23	19	Wszystkie też domy wyżyn, które były w miastach Samaryjskich, które byÜi pobudowali królowie Judzcy, draźniąc Pana, zniósł Jozyjasz, i uczynił im według wszystkiego, jako był uczynił w Betel.
+2KI	23	19	Wszystkie też domy wyżyn, które były w miastach Samaryjskich, które byli pobudowali królowie Judzcy, draźniąc Pana, zniósł Jozyjasz, i uczynił im według wszystkiego, jako był uczynił w Betel.
 2KI	23	20	Pozabijał także wszystkich kapłanów wyżyn, którzy tam byli na ołtarzach, i palił kości ludzkie na nich, potem się wrócił do Jeruzalemu.
 2KI	23	21	Rozkazał też król wszystkiemu ludowi, mówiąc: Obchodźcie święto przejścia Panu, Bogu waszemu, jako napisano w księgach przymierza tego.
 2KI	23	22	Bo nie obchodzono takiego święta przejścia ode dni sędziów, którzy sądzili Izraela, i przez wszystkie dni królów Izraelskich, i królów Judzkich.
@@ -10586,7 +10586,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 1CH	8	10	I Jehusa, i Sachyjasza, i Mirmę. Cić są synowiejego, książęta domów ojcowskich.
 1CH	8	11	A z Chysymą spłodził Abituba i Elfaala.
 1CH	8	12	A synowie Elfaalowi, Eber, i Misaam, i Samed, który zbudował Ono, i Lod i wsi jego.
-1CH	8	13	A Beryja i Sama byli książętami narodíw mieszkających w Ajalon; ci wygnali obywateli z Get.
+1CH	8	13	A Beryja i Sama byli książętami narodów mieszkających w Ajalon; ci wygnali obywateli z Get.
 1CH	8	14	A Achyjo, Sesak i Jerymot,
 1CH	8	15	I Zabadyjasz, i Arad, i Hader,
 1CH	8	16	I MIchael, i Isfa, i Jocha, synowie Berajaszowi.
@@ -10755,7 +10755,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 1CH	12	34	A z pokolenia Neftalimowego książąt tysiąc, a z nimi z tarczami i z kopijami trzydzieści i siedm tysięcy.
 1CH	12	35	A z pokolenia Danowego, gotowych do boju, dwadzieścia i ośm tysięcy i sześć set.
 1CH	12	36	A z pokolenia Aserowego, którzy wychodzili na wojnę, i umieli się szykować do bitwy, czterdzieści tysięcy.
-1CH	12	37	A z Za-Jordania z pokolenia Rubenowego i Gadowego, i z połowy pokolenia Manasesowego ze wszystkim orężemwojennym sto i dwadzieścia tysięcy.
+1CH	12	37	A z Za-Jordania z pokolenia Rubenowego i Gadowego, i z połowy pokolenia Manasesowego ze wszystkim orężem wojennym sto i dwadzieścia tysięcy.
 1CH	12	38	Ci wszyscy mężowie waleczni sprawni ku bitwie, sercem uprzejmem przyszl do Hebronu, aby postanowili Dawida królem nad wszystkim Izraelem. Nadto i wszyscy inni z Izraela jednego serca byli, aby postanowili królem Dawida.
 1CH	12	39	I byli tam z Dawidem przez trzy dni jedząc i pijąc, bo im byli nagotowali bracia ich.
 1CH	12	40	Także i którzy blisko ich byli aż do Isaschar i Zabulon i Neftalim, przynosili chleby na osłach, i na wielbłądach, i na mułach, i na wołach, potrawy, mąki, figi, rodzynki, i wino, i oliwę, i wołów, i owiec wielkim dostatkiem; bo była radość w Izraelu.
@@ -10817,7 +10817,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 1CH	15	25	A tak Dawid i starsi Izraelscy, i hetmani nad tysiącami szli, aby przeprowadzili skrzynię przymierza Pańskiego z domu Obededomowego z weselem.
 1CH	15	26	I stało się, gdy Bóg wspomógł Lewitów, niosących skrzynię przymierza Pańskiego, że ofiarowali siedm wołów, i siedm baranów.
 1CH	15	27	A Dawid był obleczony w szatę bisiorową, także i wszyscy Lewitowie, którzy nieśli skrzynię, i śpiewacy, i Kienanijasz, rządca tych, co nieśli między śpiewakami; a Dawid miał na sobie efod lniany.
-1CH	15	28	A tak wszystek Izrael prowadził skrzynię przymierza PaOskiego z weselem, i z hukiem kornetu, i trąby, i cymbałów, grając na lutniach i na cytrach.
+1CH	15	28	A tak wszystek Izrael prowadził skrzynię przymierza Pańskiego z weselem, i z hukiem kornetu, i trąby, i cymbałów, grając na lutniach i na cytrach.
 1CH	15	29	I stało się, gdy skrzynia przymierza Pańskiego wchodziła do miasta Dawidowego, że Michol, córka Saulowa, wyglądając oknem ujrzała króla Dawida skaczącego, i grającego, i wzgardziła go w sercu swojem.
 1CH	16	1	A gdy przynieśli skrzynię Bożą, i postawili ją w pośród namiotu, który był Dawid rozbił, tedy sprawowali całopalenia i ofiary spokojne przed Bogiem.
 1CH	16	2	A gdy dokończył Dawid ofiarować całopalenia, i ofiar spokojnych, błogosławił ludowi w imię Pańskie.
@@ -11067,7 +11067,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 1CH	25	20	Trzynasty na Subajela, na synów jego i na braci jego dwanaście.
 1CH	25	21	Czternasty na Matytyjasza, na synów jego i na braci jego dwanaście.
 1CH	25	22	Piętnasty na Jerymota, na synów jego i na braci jego dwanaście.
-1CH	25	23	Szesnasty naChananijasza, na synów jego i na braci jego dwanaście.
+1CH	25	23	Szesnasty na Chananijasza, na synów jego i na braci jego dwanaście.
 1CH	25	24	Siedemnasty na Jesbekassa, na synów jego i na braci jego dwanaście.
 1CH	25	25	Ośmnasty na Chananijego, na synów jego i na braci jego dwanaście.
 1CH	25	26	Dziewiętnasty na Mallotego, na synów jego i na braci jego dwanaście.
@@ -11169,7 +11169,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 1CH	29	4	To jest trzy tysiące talentów złota, złota z Ofir, i siedm tysięcy talentów srebra najczystszego na okrycie ścian gmachów;
 1CH	29	5	Złota na naczynie złote, a srebra na srebrne, i na wszystkie roboty rąk rzemieślniczych; i jeźliby jeszcze kto chciał co dobrowolnie dziś ofiarować Panu?
 1CH	29	6	Tedy dobrowolnie ofiarowali przedniejsi z domów i przedniejsi z pokoleń Izraelskich, i półkownicy, i rotmistrze, i przełożeni nad robotą królewską.
-1CH	29	7	I złożyli na usługą domu Bożego złota talentíw pięć tysięcy, i złotych dziesięć tysięcy, a srebra talentów dziesięć tysięcy, i midzi ośmnaście tysięcy talentów, a żelaza sto tysięcy talentów.
+1CH	29	7	I złożyli na usługą domu Bożego złota talentów pięć tysięcy, i złotych dziesięć tysięcy, a srebra talentów dziesięć tysięcy, i midzi ośmnaście tysięcy talentów, a żelaza sto tysięcy talentów.
 1CH	29	8	Ci też co mieli drogie kamienie, dawali je do sksarbu domu Pańskiego, do rąk Jehijela Giersończyka.
 1CH	29	9	I weselił się lud, że tak ochotnie ofiaroweali. Albowiem sercem doskonałem chętnie ofiarowali Panu; także i król Dawid weselił się weselem wielkiem.
 1CH	29	10	Przetoż błogosławił Dawid Panu przed obliczem wszystkiego zgromadzenia, i rzekł: Błogosławionyś ty Panie, Boże Izraela, ojca naszego, od wieku aż na wieki.
@@ -11882,7 +11882,7 @@ RUT	4	22	A Obed spłodził Isajego, a Isaj spłodził Dawida.
 2CH	32	6	Postanowił też hetmanów wojennych nad ludem, których zgromadził do siebie na ulicę bramy miejskiej, i mówił łaskawie do nich, a rzekł:
 2CH	32	7	Zmacniajcie się, i mężnie sobie poczynajcie; nie bójcie się, ani się lękajcie twarzy króla Assyryjskiego, ani twarzy wszystkiego mnóstwa, które jest z nim; bo większy jest z nami niżeli z nim.
 2CH	32	8	Z nimi jest ramię cielesne; ale z nami jest Pan, Bóg nasz, aby nas ratował i odprawiał wojny nasze. Tedy spoległ lud na słowach Ezechyjasza, króla Judzkiego.
-2CH	32	9	Potem posłał Sennacheryb, król Assyryjski, sługi swe do Jeruzalemu, (a sam dobywał Lachis, a wszystka moc jego była z nim,)do Ezechyjasza, króla Judzkiego, i do wszystkich z Judy, którzy byli w Jeruzalemie, mówiąc:
+2CH	32	9	Potem posłał Sennacheryb, król Assyryjski, sługi swe do Jeruzalemu, (a sam dobywał Lachis, a wszystka moc jego była z nim,) do Ezechyjasza, króla Judzkiego, i do wszystkich z Judy, którzy byli w Jeruzalemie, mówiąc:
 2CH	32	10	Tak mówi Sennacheryb, król Assyryjski: W czemże wżdy ufacie, że siedzicie w murach Jeruzalemskich?
 2CH	32	11	Izali Ezechyjasz nie zwodzi was, aby was pomorzył głodem i pragnieniem, mówiąc: Pan, Bóg nasz, wyrwie nas z ręki króla Assyryjskiego?
 2CH	32	12	Izali nie ten Ezechyjasz zniósł wyżyny jego, i ołtarze jego, i rozkazał Judzie i Jeruzalemczykom, mówiąc: Przy jednym tylko ołtarzu kłaniać się będziecie, i na nim kadzić?
@@ -12738,7 +12738,7 @@ EST	2	12	A gdy przychodził pewny czas każdej panny, aby weszła do króla Aswe
 EST	2	13	Zatem panna wchodziła do króla, a o cokolwiek rzekła, to jej dano, aby z tem poszła z domu białogłowskiego aż do pokoju królewskiego.
 EST	2	14	W wieczór wchadzała, a rano się zaś wracała do drugiego domu białogłowskiego pod straż Saasgazy, komornika królewskiego, stróża założnic; nie wchadzała więcej do króla, ale jeźli się upodobała królowi, przyzywano jej z imienia.
 EST	2	15	A gdy przyszedł czas pewny Esterze, córce Abihaila, stryja Mardocheuszowego, (który ją był sobie wziął za córkę.) aby weszła do króla, nie żądała niczego, tylko co jej rzekł Hegaj, komornik królewski, stróż białych głów. I miała Ester łaskę w ocz ach wszystkich, którzy ją widzieli.
-EST	2	16	A tak wzięta jest Ester do króla Aswerusa, do domu jego królewskiego, miesiąca dziesiątego, (ten jest miesiąc Tebet,)roku siódmego królowania jego.
+EST	2	16	A tak wzięta jest Ester do króla Aswerusa, do domu jego królewskiego, miesiąca dziesiątego, (ten jest miesiąc Tebet,) roku siódmego królowania jego.
 EST	2	17	I rozmiłował się król Estery nad wszystkie białe głowy, a miała łaskę i miłość u niego nad wszystkie panny, tak, iż włożył koronę królewską na głowę jej, a uczynił ją królową miasto Wasty.
 EST	2	18	Nadto sprawił król ucztę wielką na wszystkich książąt swoich, i sług swoich, to jest ucztę Estery, i dał odpoczynek krainom, i rozdawał dary, tak jako przystoi królowi.
 EST	2	19	A gdy powtóre zebrane były panny, a Mardocheusz siedział u bramy królewskiej;
@@ -12751,7 +12751,7 @@ EST	3	2	A wszyscy słudzy królewscy, którzy byli u bramy królewskiej, kłania
 EST	3	3	Przetoż rzekli słudzy królewscy, którzy byli w bramie królewskiej, do Mardocheusza: Czemuż ty przestępujesz rozkazanie królewskie?
 EST	3	4	A gdy tak do niego na każdy dzień mawiali, a nie usłuchał ich, oznajmili to Hamanowi, chcąc widzieć, jeźli się ostoją słowa Mardocheuszowe; bo im był powiedział, że był Żydem.
 EST	3	5	A widząc Haman, iż się Mardocheusz nie kłaniał, ani upadał przed nim, napełniony jest Haman popędliwością.
-EST	3	6	I miał to sobie za rzecz lekką, targnąć się na samego Mardocheusza; (bo mu było oznajmiono, z którego ludu był Mardocheusz,)przetoż się starał Haman, aby wytracił wszystkich Żydów, którzy byli po wszystkiem królestwie Aswerusowem, naród Mardocheu szowy.
+EST	3	6	I miał to sobie za rzecz lekką, targnąć się na samego Mardocheusza; (bo mu było oznajmiono, z którego ludu był Mardocheusz,) przetoż się starał Haman, aby wytracił wszystkich Żydów, którzy byli po wszystkiem królestwie Aswerusowem, naród Mardocheu szowy.
 EST	3	7	A tak miesiąca pierwszego (ten jest miesiąc Nisan) roku dwunastego króla Aswerusa rozkazał Haman miotać Pur (to jest los) przed sobą ode dnia do dnia, i od miesiąca aż do miesiąca dwunastego; (ten jest miesiąc Adar.)
 EST	3	8	Bo był rzekł Haman do króla Aswerusa: Jest lud niektóry rozproszony i rozsypany między ludem po wszystkich krainach królestwa twego, którego prawa różne są od praw wszystkich narodów, a praw królewskich nie przestrzegają; przetoż nie jest pożyteczno królowi, zaniechać ich.
 EST	3	9	Jeźli się tedy królowi zda, niech będzie napisano, aby byli wytraceni. A ja dziesięć tysięcy talentów srebra odważę do rąk przełożonych nad tą pracą, aby je odnieśli do skarbu królewskiego.
@@ -13290,7 +13290,7 @@ JOB	18	12	Wymorzy się głodem siła jego, a zginienie pogotowiu jest przy boku 
 JOB	18	13	Pożre żyły skóry jego, pożre członki jego pierworodny śmierci.
 JOB	18	14	Ufanie jego będzie wykorzenione z przybytku jego, a przywiedzie go do króla strachów.
 JOB	18	15	Będzie mieszkał strach w przybytku jego, chociaż nie był jego, a siarką będzie potrząśnione mieszkanie jego.
-JOB	18	16	Ze spodku korzeń jego uschnie, a z wierzchu będzie obcięta Gałąź jego.
+JOB	18	16	Ze spodku korzeń jego uschnie, a z wierzchu będzie obcięta gałąź jego.
 JOB	18	17	Pamiątka jego zginie z ziemi, a imienia jego nie wspomną po ulicach.
 JOB	18	18	Wypędzą go z światłości do ciemności, a z okręgu świata wyrzucą go.
 JOB	18	19	Nie będzie syn ani wnuk między ludem jego, i nikt nie pozostanie w mieszkaniach jego.
@@ -14165,7 +14165,7 @@ PSA	18	30	Droga Boża doskonała jest; słowo Pańskie jest ogniem wypławione. 
 PSA	18	31	Bo któż jest Bóg, oprócz Pana? a kto opoką, oprócz Boga naszego?
 PSA	18	32	On jest Bogiem, który mię opasuje mocą, a czyni prostą drogę moję.
 PSA	18	33	Krzepi nogi moje jako jelenie, a na wysokich miejscach moich stawia mię.
-PSA	18	34	Çwiczy ręce moje do boju, tak, iż kruszę łuk miedziany ramionami swemi.
+PSA	18	34	Ćwiczy ręce moje do boju, tak, iż kruszę łuk miedziany ramionami swemi.
 PSA	18	35	Dałeś mi też tarcz zbawienia twego, a prawica twoja podpierała mię, i dobrotliwość twoja uwielmożyła mię.
 PSA	18	36	Rozszerzyłeś kroki moje podemną, tak, że się nie zachwiały golenie moje.
 PSA	18	37	Goniłem nieprzyjaciół moich, a doścignąłem ich: i nie wróciłem się, ażem ich wytracił.
@@ -14573,7 +14573,7 @@ PSA	40	10	Sprawiedliwości twojej nie ukryłem w pośród serca mego, prawdę tw
 PSA	40	11	Przetoż ty, Panie! nie zawściągaj odemnie litości twoich; miłosierdzie twoje i prawda twoja niech mię zawżdy strzegą.
 PSA	40	12	Albowiem ogarnęły mię nieszczęścia, którym niemasz liczby; doścignęły mię nieprawości moje, tak, że przejrzeć nie mogę; rozmnożyły się nad włosy głowy mojej, a serce moje opuściło mię.
 PSA	40	13	Raczże mię, Panie! wyrwać; o Panie! na ratunek mój pospiesz.
-PSA	40	14	Niech będą pohańbieni, (a niech się zawstydzą wszyscy,)którzy szukają duszy mojej, aby ją zatracili; niechajże się na wstecz cofną, a niech się zawstydzą, którzy mi życzą złego.
+PSA	40	14	Niech będą pohańbieni, (a niech się zawstydzą wszyscy,) którzy szukają duszy mojej, aby ją zatracili; niechajże się na wstecz cofną, a niech się zawstydzą, którzy mi życzą złego.
 PSA	40	15	Niech będą spustoszeni za to, ze mię shańbić usiłują, mówiąc mi: Ehej! ehej!
 PSA	40	16	Ale niech się rozradują i rozweselą w tobie wszyscy, którzy cię szukają, i miłują zbawienie twoje; niech mówią zawżdy: Niechaj będzie Pan uwielbiony.
 PSA	40	17	Jamci wprawdzie ubogi i nędzny; aleć Pan myśli o mnie. Tyś jest pomocnikiem moim i wybawicielem moim; Boże mój! nie omieszkujże.
@@ -14898,7 +14898,7 @@ PSA	62	12	A że Panie! twoje jest miłosierdzie, a że ty oddasz każdemu wedłu
 PSA	63	0	Psalm Dawidowy, gdy był na puszczy Judzkiej.
 PSA	63	1	Boże! tyś jest Bogiem moim; z poranku cię szukam; pragnie cię dusza moja, tęskni po tobie ciało moje w ziemi suchej i upragnionej, w której nie masz wody;
 PSA	63	2	Abym cię oglądał w świątnicy twojej, i widział moc twoję i chwałę twoję.
-PSA	63	3	(Albowiem lepsze jest miłosierdzie twoje, niż żywot,)aby cię chwaliły wargi moje,
+PSA	63	3	(Albowiem lepsze jest miłosierdzie twoje, niż żywot,) aby cię chwaliły wargi moje,
 PSA	63	4	Abym cię błogosławił za żywota mego, a w imieniu twojem abym podnosił ręce moje.
 PSA	63	5	Jako tłustością i sadłem byłaby tu nasycona dusza moja, a radosnem warg śpiewaniem wychwalałyby cię usta moje.
 PSA	63	6	Zaprawdęć na cię wspominam, i na łożu mojem każdej straży nocnej rozmyślam o tobie.
@@ -15388,7 +15388,7 @@ PSA	87	4	Wspomnę na Egipt, i na Babilon przed swymi znajomymi; oto i Filistyńc
 PSA	87	5	Także i o Syonie mówić będą: Ten i ów urodził się w nim; a sam Najwyższy ugruntuje go.
 PSA	87	6	Pan policzy narody, gdy je popisywać będzie, mówiąc: Ten się tu urodził. Sela.
 PSA	87	7	Przetoż o tobie śpiewać będą z pląsaniem wszystkie siły żywota mego.
-PSA	88	0	Pieśń a psalm synów Korego przedniejszemu śpiewakowi na Machalat ku śpiewaniu, nauczający, (złożony)od Hemana Ezrahytczyka.
+PSA	88	0	Pieśń a psalm synów Korego przedniejszemu śpiewakowi na Machalat ku śpiewaniu, nauczający, (złożony) od Hemana Ezrahytczyka.
 PSA	88	1	Panie, Boże zbawienia mego! we dnie i w nocy wołam do ciebie.
 PSA	88	2	Niech przyjdzie przed oblicze twoje modlitwa moja; nakłoń ucha twego do wołania mego.
 PSA	88	3	Bo nasycona jest utrapieniem dusza moja, a żywot mój przybliżył się aż do grobu.
@@ -16331,7 +16331,7 @@ PSA	136	25	Który daje pokarm wszelkiemu ciału; albowiem na wieki miłosierdzie
 PSA	136	26	Wysławiajcież Boga niebios; albowiem na wieki miłosierdzie jego.
 PSA	137	1	Nad rzekami Babilońskiemi, tameśmy siadali i płakali, wspominając na Syon.
 PSA	137	2	Na wierzbach, które są w nim, zawieszaliśmy harfy nasze.
-PSA	137	3	A gdy nas tam pytali ci, którzy nas zawiedli w niewolę, o słowa pieśni, (chociażeśmy byli zawiesili pieśni radości,)mówiąc: Śpiewajcie nam pieśń z pieśni Syońskich,
+PSA	137	3	A gdy nas tam pytali ci, którzy nas zawiedli w niewolę, o słowa pieśni, (chociażeśmy byli zawiesili pieśni radości,) mówiąc: Śpiewajcie nam pieśń z pieśni Syońskich,
 PSA	137	4	Odpowiedzieliśmy: Jakoż mamy śpiewać pieśń Pańską w ziemi cudzoziemców?
 PSA	137	5	Jeźliże cię zapomnę, o Jeruzalemie! niech zapomni sama siebie prawica moja.
 PSA	137	6	Niech przylgnie język mój do podniebienia mego, jeźlibym na cię nie pomniał, jeźlibym nie przełożył Jeruzalemu nad najwiekszę wesele moje.
@@ -16529,7 +16529,7 @@ PRO	1	11	Jeźlićby rzekli: Pójdź z nami, czyhajmy na krew, zasadźmy się na 
 PRO	1	12	Pożremyż ich żywo, jako grób, a całkiem, jako zstępujących w dół;
 PRO	1	13	Wszelkiej majętności kosztownej nabędziemy, napełnimy domy nasze korzyścią;
 PRO	1	14	Rzuć między nas los twój; mieszek jeden wszyscy mieć będziemy.
-PRO	1	15	Synu mójâ nie chodźże z nimi w drogę; zawściągnij nogi twojej od ścieżek ich.
+PRO	1	15	Synu mój nie chodźże z nimi w drogę; zawściągnij nogi twojej od ścieżek ich.
 PRO	1	16	Albowiem nogi ich ku złemu bieżą, i spieszą się na wylanie krwi.
 PRO	1	17	Bo jako próżno zastawiają sieci przed oczyma wszelkiego ptaka skrzydlastego:
 PRO	1	18	Tak i ci na krew swoję czyhają, a zasadzają się na duszę swoję.
@@ -16616,14 +16616,14 @@ PRO	4	8	Wywyższaj ją, a wywyższy cię, rozsławi cię, gdy ją przyjmiesz.
 PRO	4	9	Przyda głowie twojej wdzięczności, koroną ozdoby obdarzy cię.
 PRO	4	10	Słuchaj, synu mój! a przyjmij powieści moje, a rozmnożąć lata żywota.
 PRO	4	11	Drogi mądrości nauczam cię; po ścieszkach prostych wiodę cię;
-PRO	4	12	Któremi gdy pójdziesz, nie będzie ściśniony chód twój; a jeźli pobieżysz, nie potkniesz sií.
+PRO	4	12	Któremi gdy pójdziesz, nie będzie ściśniony chód twój; a jeźli pobieżysz, nie potkniesz się.
 PRO	4	13	Przyjmij őwiczenie, nie puszczaj się go, strzeż go; albowiem ono jest żywotem twoim.
 PRO	4	14	Ścieszką niepobożnych nie chodź, a nie udawaj się drogą złośliwych.
 PRO	4	15	Opuść ją, nie chodź po niej; uchyl się od niej, a omiń ją.
 PRO	4	16	Boć oni nie zasną, aż co złego zbroją; ani się uspokoją, aż kogo do upadku przywiodą;
 PRO	4	17	Albowiem jedzą chleb niezbożności, a wino drapiestwa piją,
 PRO	4	18	Ale ścieszka sprawiedliwych jako światłość jasna, która im dalej tem bardziej świeci, aż do dnia doskonałego.
-PRO	4	19	Droga zaś niepobożnych jest jako ciemność; nie wiedzą, o co sií otrącić mogą.
+PRO	4	19	Droga zaś niepobożnych jest jako ciemność; nie wiedzą, o co się otrącić mogą.
 PRO	4	20	Synu mój! słów moich pilnuj; ku powieściom moim nakłoń ucha twojego.
 PRO	4	21	Niech nie odchodzą od oczów twoich, zachowaj je w pośród serca twego.
 PRO	4	22	Albowiem żywotem są tym, którzy je znajdują, a wszystkiemu ciału ich lekarstwem.
@@ -17442,7 +17442,7 @@ ECC	1	9	Co było, jest to, co być ma; a co się teraz dzieje, jest to, co się 
 ECC	1	10	Jestże jaka rzecz, o którejby kto rzec mógł: Wej! to coś nowego? I toć już było za onych wieków, które były przed nami.
 ECC	1	11	Niemasz pamiątki pierwszych rzeczy; także też i potomnych, które będą, nie będzie pamiątki u tych, którzy potem nastaną.
 ECC	1	12	Ja kaznodzieja byłem królem Izraelskim w Jeruzalemie;
-ECC	1	13	I przyłożyłem do tego serce swe, abym szukał, i doszedł mądrością swoją wszystkiego, co się dzieje pod niebem.(Tę zabawę trudną dał Bóg synom ludzkim, aby się nią trapili.)
+ECC	1	13	I przyłożyłem do tego serce swe, abym szukał, i doszedł mądrością swoją wszystkiego, co się dzieje pod niebem. (Tę zabawę trudną dał Bóg synom ludzkim, aby się nią trapili.)
 ECC	1	14	Widziałem wszystkie sprawy, które się dzieją pod słońcem, a oto wszystko jest marnością i utrapieniem ducha.
 ECC	1	15	Co jest krzywego, nie może być wyprostowane, a niedostatki nie mogą być policzone.
 ECC	1	16	Przetoż takiem myślał w sercu swem, mówiąc: Otom ja uwielbił i rozszerzył mądrość nad wszystkich, którzy byli przedemną w Jeruzalemie, a serce moje dostąpiło wielkiej mądrości i umiejętności.
@@ -17570,7 +17570,7 @@ ECC	7	23	Wszystkiegom tego doświadczył mądrością, i rzekłem: Będę mądry
 ECC	7	24	A co dalekiego, i co bardzo głębokiego jest, któż to znajdzie?
 ECC	7	25	Wszystkom ja przeszedł myślą swoją, abym poznał i wybadał się, i wynalazł mądrość i rozum, a żebym poznał niezbożność, głupstwo, i błąd, i szaleństwo.
 ECC	7	26	I znalazłem rzecz gorzciejszą nad śmierć, to jest, taką niewiastę, której serce jest jako sieci i sidło, a ręce jej jako pęta. Kto się Bogu podoba, wolny będzie od niej; ale grzesznik będzie od niej pojmany.
-ECC	7	27	Otom to znalazł, (mówi kaznodzieja,)stosując jedno z drugiem, abym doszedł umiejętności.
+ECC	7	27	Otom to znalazł, (mówi kaznodzieja,) stosując jedno z drugiem, abym doszedł umiejętności.
 ECC	7	28	Czego zaś nad to szukała dusza moja, tedym nie znalazł. Męża jednego z tysiąca znalazłem; alem niewiasty między temi wszystkiemi nie znalazł.
 ECC	7	29	To tylko obacz, com znalazł, że stworzył Bóg człowieka dobrego; ale oni udali się za rozmaitemi myślami.
 ECC	8	1	Któż może z mądrym porównać? a kto może wyłożyć każdą rzecz? Mądrość człowieka oświeca oblicze jego, a hardość twarzy jego odmienia.
@@ -17911,7 +17911,7 @@ ISA	7	11	Żądaj sobie znaku od Pana, Boga twego, bądź na dole nisko, bądź w
 ISA	7	12	Tedy odpowiedział Achaz: Nie będę żądał, ani będę kusił Pana.
 ISA	7	13	A prorok rzekł: Słuchaj teraz, domie Dawidowy! Małoż się wam zda, uprzykrzać się ludziom, że się uprzykrzacie i Bogu mojemu?
 ISA	7	14	Przetoż wam sam Pan znak da. Oto panna pocznie i porodzi syna, a nazwie imię jego Immanuel.
-ISA	7	15	Masło i miód jeść będzie, ażby umiał odrzucać złe, a obierać dobre. -
+ISA	7	15	Masło i miód jeść będzie, ażby umiał odrzucać złe, a obierać dobre.
 ISA	7	16	Owszem, pierwej niż będzie umiało to dziecię odrzucać złe i obierać dobre, ziemia, którą się ty brzydzisz, opuszczona będzie od dwóch królów swoich.
 ISA	7	17	Ale na cię Pan przywiedzie i na lud twój, i na dom ojca twego, dni, jakich nie było ode dnia, którego odstąpił Efraim od Judy, a to przez króla Assyryjskiego.
 ISA	7	18	Albowiem stanie się dnia onego, że zaświśnie Pan na muchy, które są na końcu rzek Egipskich, i na pszczoły, które są w ziemi Assyryjskiej.
@@ -17957,7 +17957,7 @@ ISA	9	10	Cegły upadły, ale my ciosanym kamieniem budować będziemy, podrąban
 ISA	9	11	Aleć Pan wywyższy nieprzyjaciół Rasynowych nadeń, a nieprzyjaciół jego zbierze;
 ISA	9	12	Syryjczyków z przodku, a Filistyńczyków z tyłu, i pożrą Izraela całą gębą. A wszakże w tem wszystkiem nie odwróci się zapalczywość jego, ale jeszcze ręka jego będzie wyciągniona.
 ISA	9	13	Przeto, że się lud ten nie nawraca do tego, który go bije, a Pana zastępów nie szuka:
-ISA	9	14	Dlatego Pan odetnie od Izraela głowę i ogon, Gałąź i sitowie, dnia jednego.
+ISA	9	14	Dlatego Pan odetnie od Izraela głowę i ogon, gałąź i sitowie, dnia jednego.
 ISA	9	15	(Starzec i uczciwy człowiek, ten jest głową, a prorok, który uczy kłamstwa, ten jest ogonem.)
 ISA	9	16	Albowiem wodzowie ludu tego są zwodziciele, a którzy się im wodzić dadzą, zginęli.
 ISA	9	17	Dlatego z młodzieńców jego Pan się nie ucieszy, a nad sierotami jego, i nad wdowami jego nie zmiłuje się; albowiem wszyscy są obłudni i złośliwi, a każde usta mówią sprosność. A wszakże w tem wszystkiem nie odwróci się zapalczywość jego; ale jeszcze ręka jego będzie wyciągniona.
@@ -18133,7 +18133,7 @@ ISA	19	11	Zaisteć zgłupieli książęta Soańscy, mądrych radców Faraonowych
 ISA	19	12	Gdzież teraz są mędrkowie twoi? niech ci teraz oznajmią, jeźli wiedzą, co uradził Pan zastępów przeciw Egiptowi.
 ISA	19	13	Zgłupieli książęta Soańscy, zwiedzieni są książęta Nofscy; zwiedli Egipt przedniejsi w pokoleniu jego.
 ISA	19	14	Pan puścił między nich ducha wichrowatego, i sprawi to, że pobłądzi Egipt w każdej sprawie swojej, tak jako błądzi pijany przy zwracaniu swojem.
-ISA	19	15	I nie będzie żadna sprawa w Egipcie, którąby uczynić miała głowa albo ogon, Gałąź albo sitowie
+ISA	19	15	I nie będzie żadna sprawa w Egipcie, którąby uczynić miała głowa albo ogon, gałąź albo sitowie
 ISA	19	16	Dnia onego będzie Egipt podobny niewiastom; bo się lękać i strachać będzie przed podniesieniem ręki Pana zastępów, którą on podniesie przeciwko niemu.
 ISA	19	17	I będzie ziemia Judzka Egiptowi na postrach; każdy, kto wspomni na nią, będzie się lękał dla rady Pana zastępów, którą postanowił o nim.
 ISA	19	18	Dnia onego będzie pięć miast w ziemi Egipskiej, mówiących językiem Chananejskim, a przysięgających przez Pana zastępów; lecz jedno z nich miastem spustoszenia nazwane będzie.
@@ -18534,7 +18534,7 @@ ISA	39	4	Nadto rzekł: Cóż widzieli w domu twoim? Odpowiedział Ezechyjasz: Ws
 ISA	39	5	Tedy rzekł Izajasz do Ezechyjasza: Słuchaj słowa Pana zastępów:
 ISA	39	6	Oto przyjdą te dni, w które zabiorą wszystko do Babilonu, cokolwiek jest w domu twoim, i cokolwiek zachowali ojcowie twoi aż do dnia tego; nie zostanie nic, mówi Pan;
 ISA	39	7	Ale i synów twoich, którzy wyjdą z ciebie, których spłodzisz, pobiorą, i będą komornikami na dworze króla Babilińskiego.
-ISA	39	8	Tedy rzekł Ezechyjasz do Izajasza: Dobre jest słowo Pańskie, któreś mówił; (i dołożył: Dobre,)przeto, że pokój i prawda będzie za dni moich.
+ISA	39	8	Tedy rzekł Ezechyjasz do Izajasza: Dobre jest słowo Pańskie, któreś mówił; (i dołożył: Dobre,) przeto, że pokój i prawda będzie za dni moich.
 ISA	40	1	Cieszcie, cieszcie lud mój! mówi Bóg wasz.
 ISA	40	2	Mówcie do serca Jeruzalemu: ogłaszajcie mu, że się już dopełnił czas postanowiony jego, że jest odpuszczona nieprawość jego, i że wziął z ręki Pańskiej w dwójnasób za wszystkie grzechy swoje.
 ISA	40	3	Głos wołającego na puszczy: Gotujcie drogę Pańską, prostą czyńcie na pustyni ścieszkę Boga naszego.
@@ -19001,7 +19001,7 @@ ISA	63	17	Przeczżeś nam, Panie! dopuścił błądzić z dróg twoich? przeczż
 ISA	63	18	Na mały czas posiadł ziemię lud świętobliwości twojej; nieprzyjaciele nasi podeptali świątnicę twoję.
 ISA	63	19	Myśmy twoi od wieku, a nad tymi nigdyś nie panował, ani wzywano imienia twego nad nimi.
 ISA	64	1	Obyś rozdarł niebiosa, i zstąpił, aby się od oblicza twego góry rozpłynęły!
-ISA	64	2	(Jako od gorejącego ognia, ognia roztapiającego, woda wre,)abyś oznajmił imię twoje nieprzyjaciołom twoim, ażeby się od oblicza twego narody zatrwożyły.
+ISA	64	2	(Jako od gorejącego ognia, ognia roztapiającego, woda wre,) abyś oznajmił imię twoje nieprzyjaciołom twoim, ażeby się od oblicza twego narody zatrwożyły.
 ISA	64	3	Jako gdyś czynił dziwy, którycheśmy się nie spodziewali; zstąpiłeś, a od oblicza twego góry się rozpływały.
 ISA	64	4	Czego od wieków nie słyszano ani to do uszów przychodziło; oko nie widziało Boga innego oprócz ciebie, coby tak uczynił temu, co nań oczekuje.
 ISA	64	5	Zabieżałeś weselącemu się i czyniącemu sprawiedliwość, i tym, którzy na drogach twoich wspominali na cię. Otoś się ty rozgniewał, przeto żeśmy grzeszyli na tych drogach ustawicznie, wszakże zachowani będziemy,
@@ -19211,7 +19211,7 @@ JER	6	4	Podnieście przeciwko niej wojnę, wstańcie, a wtargniemy w południe; 
 JER	6	5	Wstańcie, a wtargniemy w nocy, i rozwalmy pałace jej.
 JER	6	6	Bo tak mówi Pan zastępów: Narąbcie drzewa, a usypcie przeciw Jeruzalemowi szańce; toć to miasto jest, które ma być nawiedzione; jakożkolwiek wielkie, niemasz jedno ucisk w pośrodku jego.
 JER	6	7	Jako źródło wylewa wody swe, tak ono wylewa złość swoję; ucisk i spustoszenie słychać w niem przed obliczem mojem ustawicznie, boleść i bicie.
-JER	6	8	Çwicz się Jeruzalemie! by snać nie odstąpiła dusza moja od ciebie, bym cię snać nie obrócił w pustynię ziemi do mieszkania niesposobną,
+JER	6	8	Ćwicz się Jeruzalemie! by snać nie odstąpiła dusza moja od ciebie, bym cię snać nie obrócił w pustynię ziemi do mieszkania niesposobną,
 JER	6	9	Tak mówi Pan zastępów: Ostatek Izraela aż do grona wyzbierają, jako winnicę, i rzeką: Sięgaj ręką twoją, jako ten, co zbiera wino do kosza.
 JER	6	10	Do kogoż mówić będę, i kim oświadczę, aby słyszeli? Oto nieobrzezane są uszy ich, tak, że słuchać nie mogą; oto słowo Pańskie mają za hańbę i nie kochają się w niem.
 JER	6	11	Przetoż pełenem zapalczywości Pańskiej, upracowałem się, zawściągając ją w sobie. Wylana będzie tak na maluczkiego na ulicy, jako i na zebranie młodzieńców; owszem, i mąż z żoną, a starzec ze zgrzybiałym pojmany będzie.
@@ -19646,7 +19646,7 @@ JER	24	4	I stało się słowo Pańskie do mnie, mówiąc:
 JER	24	5	Tak mówi Pan, Bóg Izraelski: Jako te figi są dobre, tak mi przyjemni będą w niewolę zaprowadzeni z Judy, którychem wysłał z miejsca tego do ziemi Chaldejskiej ku dobremu.
 JER	24	6	I obrócę oko moje na nich ku dobremu, i przywiodę ich do tej ziemi, gdzie ich pobuduję, a nie skażę, i wszczepię ich, a nie wykorzenię.
 JER	24	7	Albowiem dam im serce, aby mię poznali, żem Ja Pan; i będą mi ludem moim, a Ja będę Bogiem ich, gdy się nawrócą do mnie całem sercem swojem.
-JER	24	8	A jako figi złe, których nie jadają, przeto, że są złe, tak zarzucę (toć zaiste mówi Pan,)Sedekijasza, króla Judzkiego, i książąt jego, i ostatki z Jeruzalemu, które pozostały w tej ziemi, i tych, którzy mieszkają w ziemi Egipskiej.
+JER	24	8	A jako figi złe, których nie jadają, przeto, że są złe, tak zarzucę (toć zaiste mówi Pan,) Sedekijasza, króla Judzkiego, i książąt jego, i ostatki z Jeruzalemu, które pozostały w tej ziemi, i tych, którzy mieszkają w ziemi Egipskiej.
 JER	24	9	Podam ich, mówię, na utrapienie, i na ucisk po wszystkich królestwach ziemi, na pohańbienie i na przypowieść, na przysłowie i na przeklęstwo po wszystkich miejscach, do których ich zapędzę;
 JER	24	10	I będę posyłał na nich miecz, głód i mór, aż do końca wytraceni będą z ziemi, którąm był dał im, i ojcom ich.
 JER	25	1	Słowo, które się stało do Jeremijasza przeciwko wszystkiemu ludowi Judzkiemu roku czwartego Joakima, syna Jozyjaszowego, króla Judzkiego, (który jest rok pierwszy Nabuchodonozora, króla Babilońskiego;)
@@ -19721,7 +19721,7 @@ JER	27	7	Przetoż będą mu służyły te wszystkie narody, i synowi jego i syno
 JER	27	8	A ten naród i to królestwo, któreby mu nie służyło, to jest Nabuchodonozorowi, królowi Babilońskiemu, i któryby nie poddał szyi swojej pod jarzmo króla Babilońskiego, mieczem, i głodem, i morem nawiedzę ten naród, mówi Pan, dokądbym ich do końca nie wytracił ręką jego.
 JER	27	9	Przetoż wy nie słuchajcie proroków swoich, i wieszczków swoich, ani snów swoich, ani wróżków swoich, i czarowników swoich, którzy wam powiadają, mówiąc: Nie będziecie służyli królowi Babilońskiemu;
 JER	27	10	Bo wam oni kłamstwo prorokują, abym was oddalił od ziemi waszej, a wygnał was, abyście poginęli.
-JER	27	11	A naród, który poddał szyję swą pod jarzmo króla Babilońskiego, a któryby mu służył, ten zaiste zostawię w ziemi jego, (mówi Pan,)aby ją sprawował, i mieszkał w niej.
+JER	27	11	A naród, który poddał szyję swą pod jarzmo króla Babilońskiego, a któryby mu służył, ten zaiste zostawię w ziemi jego, (mówi Pan,) aby ją sprawował, i mieszkał w niej.
 JER	27	12	A do Sedekijasza, króla Judzkiego, rzekłem według tych wszystkich słów, mówiąc: Poddajcie szyje wasze pod jarzmo króla Babilońskiego, a służcie mu i ludowi jego, a żyć będziecie.
 JER	27	13	Przeczże macie zginąć, ty i lud twój, od miecza, od głodu i od powietrza, jako mówił Pan o narodzie, któryby nie służył królowi Babilońskiemu?
 JER	27	14	Nie słuchajcież tedy słów tych proroków, którzy mówiąc do was powiadają: Nie będziecie służyli królowi Babilońskiemu; albowiem wam oni kłamstwo prorokują.
@@ -19843,7 +19843,7 @@ JER	31	34	I nie będzie więcej uczył żaden bliźniego swego, i żaden brata s
 JER	31	35	Tak mówi Pan, który daje słońce na światłość we dnie, postanowienie miesiąca i gwiazd na światłość w nocy; który rozdziela morze, a huczą nawałności jego; Pan zastępów imię jego.
 JER	31	36	Jeźli odstąpią te ustawy od oblicza mego, mówi Pan, tedyć i nasienie Izraelskie przestanie być narodem przed obliczem mojem po wszystkie dni.
 JER	31	37	Tak mówi Pan: Jeźli mogą być rozmierzone niebiosa z góry, a doścignione grunty ziemi na dole, tedyć i Ja cale odrzucę nasienie Izraelskie dla tego wszystkiego, co uczynili, mówi Pan.
-JER	31	38	Oto idą dni (mówi Pan,)których będzie zbudowane to miasto Panu od wieży Chananeel aż do bramy narożnej;
+JER	31	38	Oto idą dni (mówi Pan,) których będzie zbudowane to miasto Panu od wieży Chananeel aż do bramy narożnej;
 JER	31	39	A pójdzie jeszcze sznur pomiaru na przeciwko niej ku pagórkowi Gareb, a uda się ku Goa.
 JER	31	40	I wszystka dolina trupów i popiołu, i to wszystko pole aż do potoku Cedron, aż do węgła bramy końskiej wschodniej, poświęcone będą Panu; nie będzie wykorzenione ani zepsute więcej na wieki.
 JER	32	1	Słowo, które się stało do Jeremijasza od Pana roku dziesiątego Sedekijasza, króla Judzkiego, który jest rok ośmnasty Nabuchodonozora.
@@ -19916,7 +19916,7 @@ JER	33	23	Znowu się stało słowo Pańskie do Jeremijasza, mówiąc:
 JER	33	24	Aza nie widzisz, co ten lud powiada, mówiąc: Że dwa domy, które był Pan obrał, te już odrzucił, a że ludem moim pogardzają, jakoby nie był więcej narodem przed obliczem ich?
 JER	33	25	Tak mówi Pan: Nie będzieli przymierze moje ze dniem i z nocą stałe, a jeźlim początku niebios i ziemi nie postanowił:
 JER	33	26	Tedyć i nasienie Jakóbowe i Dawida sługi mego odrzucę, abym nie brał z nasienia jego tych, którzyby panować mieli nad nasieniem Abrahamowem, Izaakowem, i Jakóbowem, gdyż przywrócę więźniów ich, a zlituję się nad nimi.
-JER	34	1	Słowo, które się stało do Jeremijasza od Pana, (gdy Nabuchodonozor, król Babiloński, i wszystko wojsko jego, i wszystkie królestwa ziemi, które były pod władzą ręki jego, i wszystkie narody walczyły przeciwko Jeruzalemowi i przeciwko wszystkim miastom jego,)mówiąc:
+JER	34	1	Słowo, które się stało do Jeremijasza od Pana, (gdy Nabuchodonozor, król Babiloński, i wszystko wojsko jego, i wszystkie królestwa ziemi, które były pod władzą ręki jego, i wszystkie narody walczyły przeciwko Jeruzalemowi i przeciwko wszystkim miastom jego,) mówiąc:
 JER	34	2	Tak mówi Pan, Bóg Izraelski: Idź, a mów Sedekijaszowi, królowi Judzkiemu, i powiedz mu: Tak mówi Pan: Oto Ja to miasto podam w rękę króla Babilońskiego, aby je ogniem spalił;
 JER	34	3	I ty nie ujdziesz ręki jego, ale zapewne będziesz pojmany, i w ręce jego podany, a oczy twoje oglądają oczy króla Babilońskiego, i usta jego z usty twemi mówić będą, a do Babilonu wnijdziesz.
 JER	34	4	A wszakże słuchaj słowa Pańskiego, Sedekijaszu, królu Judzki! Tak mówi Pan o tobie: Nie umrzesz od miecza:
@@ -20397,7 +20397,7 @@ JER	52	3	Albowiem się to stało dla rozgniewania Pańskiego przeciwko Jeruzalem
 JER	52	4	I stało się roku dziewiątego królestwa jego, miesiąca dziesiątego, dnia dziesiątego tegoż miesiąca, że przyciągnął Nabuchodonozor, król Babiloński, on i wszystko wojsko jego przeciwko Jeruzalemowi, i położył się obozem u niego, i porobił przeciwko niemu szańce w około.
 JER	52	5	A tak było miasto oblężone aż do jedenastego roku króla Sedekijasza.
 JER	52	6	Tedy miesiąca czwartego, dziewiątego dnia tegoż miesiąca, był wielki głód w mieście, i nie miał chleba lud onej ziemi.
-JER	52	7	I przełamano mur miejski, a wszyscy ludzie rycerscy pouciekali, i wyszli z miasta w nocy drogą do bramy, która jest między dwoma murami podle ogrodu królewskiego; (ale Chaldejczycy leżeli około miasta,)i poszli drogą ku pustyni.
+JER	52	7	I przełamano mur miejski, a wszyscy ludzie rycerscy pouciekali, i wyszli z miasta w nocy drogą do bramy, która jest między dwoma murami podle ogrodu królewskiego; (ale Chaldejczycy leżeli około miasta,) i poszli drogą ku pustyni.
 JER	52	8	I goniło wojsko Chaldejskie króla, a doścignęli Sedekijasza na polach u Jerycha, a wszystko wojsko jego rozpierzchnęło się od niego.
 JER	52	9	A tak pojmawszy króla przywiedli go do króla Babilońskiego do Ryblaty w ziemi Eamat, kędy o nim uczynił sąd.
 JER	52	10	I pozabijał król Babiloński synów Sedekijaszowych przed oczyma jego, także też wszystkich książąt Judzkich pozabijał w Ryblacie.
@@ -21903,7 +21903,7 @@ DAN	2	27	Odpowiedział Danijel królowi, i rzekł: Tajemnicy, o której się kr�
 DAN	2	28	A wszakże jest Bóg na niebie, który objawia tajemnice, a on okazał królowi Nabuchodonozorowi, co ma być potomnych dni. Sen twój i widzenia, któreś widział na łożu twojem, te są:
 DAN	2	29	Tobie o królu! przychodziło na myśl na łożu twojem, coby miało być na potem, a ten, który odkrywa tajemnice, oznajmił ci to, co ma być.
 DAN	2	30	Mnie też nie przez mądrość, któraby przy mnie była nad wszystkich ludzi, tajemnica ta objawiona jest, ale przez modlitwę, aby ten wykład królowi oznajmiony był, a iżbyś się myśli serca twego dowiedział.
-DAN	2	31	Tyś, królu! widział, a oto obraz jeden wielki(obraz to był wielki, a blask jego znaczny)stał przeciwko tobie, który na wejrzeniu był straszny.
+DAN	2	31	Tyś, królu! widział, a oto obraz jeden wielki (obraz to był wielki, a blask jego znaczny) stał przeciwko tobie, który na wejrzeniu był straszny.
 DAN	2	32	Tego obrazu głowa była ze złota szczerego, piersi jego i ramiona jego ze srebra, brzuch jego i biodra jego z miedzi;
 DAN	2	33	Golenie jego z żelaza, nogi jego częścią z żelaza, a częścią z gliny.
 DAN	2	34	Patrzałeś na to, aż odcięty był kamień, który nie bywał w ręku, a uderzył ten obraz w nogi jego żelazne i gliniane, i skruszył je.
@@ -21972,7 +21972,7 @@ DAN	4	17	Ta rzecz według wyroku stróżów, a to żądanie według mowy święt
 DAN	4	18	Ten sen widziałem ja król Nabuchodonozor; a ty, Baltazarze! powiedz wykład jego, gdyż wszyscy mędrcy królestwa mego nie mogli mi tego wykładu oznajmić; ale ty możesz, bo duch bogów świętych jest w tobie.
 DAN	4	19	Tedy Danijel, którego imię Baltazar, zdumiewał się przez jednę godzinę, a myśli jego trwożyły go. A odpowiadając król rzekł: Baltazarze! sen i wykład jego niech cię nie trwoży. Odpowiedział Baltazar, i rzekł: Panie mój! ten sen niech przyjdzie na tych, którzy cię nienawidzą, a wykład jego na nieprzyjaciół twoich.
 DAN	4	20	Drzewo, któreś widział rosłe i mocne, którego wysokość dosięgała nieba, a które okazałe było wszystkiej ziemi,
-DAN	4	21	Którego Gałąź piękna, a owoc jego obfity, a pokarm dla wszystkich na niem, pod którem mieszkał zwierz polny, a na gałęziach jego przebywało ptastwo niebieskie,
+DAN	4	21	Którego gałąź piękna, a owoc jego obfity, a pokarm dla wszystkich na niem, pod którem mieszkał zwierz polny, a na gałęziach jego przebywało ptastwo niebieskie,
 DAN	4	22	Tyś jest tym, o królu! któryś się rozwielmożył i zmocnił, a wielkość twoja urosła, i podniosła się aż do nieba, a władza twoja aż do kończyn ziemi.
 DAN	4	23	A iż król widział stróża i Świętego zstępującego z nieba a mówiącego: Podrąbcie to drzewo, a zepsujcie je, wszakże pień i z korzeniem jego w ziemi zostawcie, aby rosą niebieską był skrapiany a z zwierzętami polnemi niech się pasie, ażby się wypeł niło siedm lat nad nim;
 DAN	4	24	Tenci jest wykład, o królu! i ten dekret Najwyższego, który wyszedł na króla, pana mego;
@@ -22962,7 +22962,7 @@ HAG	1	4	Izali wam jest czas, abyście mieszkali w domach waszych listwowanych, a
 HAG	1	5	Teraz tedy tak mówi Pan zastępów: Uważajcież, jako się wam powodzi;
 HAG	1	6	Siejecie wiele, a mało zbieracie; jecie, ale się nie nasycacie; pijecie, ale nie ugaszacie pragnienia; obłóczycie się, ale się nikt nie może zagrzać, a ten, co sobie zapłatę zgromadza, zgromadza ją do worka dziurawego.
 HAG	1	7	Tak mówi Pan zastępów: Uważajcie, jako się wam powodzi;
-HAG	1	8	Wstąpcie na tę górę, i zwoźcie drzewo; budujcie ten dom, a zakocham się w nim, i będę uwielbiony, mówiPan.
+HAG	1	8	Wstąpcie na tę górę, i zwoźcie drzewo; budujcie ten dom, a zakocham się w nim, i będę uwielbiony, mówi Pan.
 HAG	1	9	Poglądacie na wiele, a oto, mało dostawacie, a co wnosicie do domu, to Ja rozdmuchywam; dlaczego? mówi Pan zastępów; dlatego, że dom mój jest pusty, a międzytem się każdy z was stara o dom swój.
 HAG	1	10	Przetoż się nad wami niebo zawarło, aby rosy nie dawało; ziemia także zawarła się, aby nie wydawała urodzaju swego.
 HAG	1	11	A tak przyzwałem suszę na tę ziemię, i na te góry, i na pszenicę, i na moszcz, i na oliwę, i na to, coby miała wydać ziemia, i na ludzi i na bydło, i na wszystkę pracę ręczną.
@@ -24103,7 +24103,7 @@ MAT	24	28	Bo gdziekolwiek będzie ścierw, tam się zgromadzą i orły.
 MAT	24	29	A zaraz po utrapieniu onych dni słońce się zaćmi, a księżyc nie da jasności swojej, i gwiazdy będą padać z nieba, i mocy niebieskie poruszą się.
 MAT	24	30	Tedyć się ukaże znamię Syna człowieczego na niebie, a tedy będą narzekać wszystkie pokolenia ziemi, i ujrzą Syna człowieczego, przychodzącego na obłokach niebieskich, z mocą i z chwałą wielką;
 MAT	24	31	I pośle Anioły swoje z trąbą głosu wielkiego, i zgromadzą wybrane jego od czterech wiatrów, od krajów niebios aż do krajów ich.
-MAT	24	32	A od drzewa figowego nauczcie się tego podobieństwa: Gdy się już Gałąź jego odmładza i liście wypuszcza, poznajecie, iż blisko jest lato.
+MAT	24	32	A od drzewa figowego nauczcie się tego podobieństwa: Gdy się już gałąź jego odmładza i liście wypuszcza, poznajecie, iż blisko jest lato.
 MAT	24	33	Także i wy, gdy ujrzycie to wszystko, poznawajcie, iż blisko jest, a we drzwiach.
 MAT	24	34	Zaprawdę powiadam wam, że nie przeminie ten wiek, ażby się to wszystko stało.
 MAT	24	35	Niebo i ziemia przeminą, ale słowa moje nie przeminą.
@@ -24491,7 +24491,7 @@ MRK	5	9	Tedy go pytał: Co masz za imię? A on odpowiadając, rzekł: Imię moje
 MRK	5	10	I prosił go bardzo, aby ich nie wyganiał z onej krainy.
 MRK	5	11	A była tam przy górach wielka trzoda świni, która się pasła.
 MRK	5	12	I prosili go oni wszyscy dyjabli, mówiąc: Puść nas w te świnie, abyśmy w nie weszli.
-MRK	5	13	I pozwolił im zaraz Jezus. A wyszedłszy oni duchowie nieczyści, weszli w one świnie; i porwała się ona trzoda z przykra w morze (a było ich około dwóch tysięcy,)i potonęły w morzu.
+MRK	5	13	I pozwolił im zaraz Jezus. A wyszedłszy oni duchowie nieczyści, weszli w one świnie; i porwała się ona trzoda z przykra w morze (a było ich około dwóch tysięcy,) i potonęły w morzu.
 MRK	5	14	A oni, którzy świnie paśli, uciekli, i oznajmili to w mieście i we wsiach; i wyszli, aby oglądali to, co się stało.
 MRK	5	15	I przyszli do Jezusa, i ujrzeli onego, który był opętany, i siedział obleczony, będąc przy dobrem baczeniu; onego, mówię, w którym było wojsko dyjabłów; i bali się.
 MRK	5	16	A ci, którzy to widzieli, opowiedzieli im, co się działo z onym opętanym, i o świniach.
@@ -24535,7 +24535,7 @@ MRK	6	10	Zatem mówił do nich: Gdziekolwiek wnijdziecie w dom, tam zostańcie, 
 MRK	6	11	A którzykolwiek by was nie przyjęli, ani was słuchali, wyszedłszy stamtąd, otrząśnijcie proch z nóg waszych na świadectwo im; zaprawdę powiadam wam: Lżej będzie Sodomie i Gomorze w dzień sądny, niż miastu onemu.
 MRK	6	12	Tedy wyszedłszy kazali, aby ludzie pokutowali.
 MRK	6	13	I wyganiali wiele dyjabłów, i wiele chorych olejkiem mazali i uzdrawiali je.
-MRK	6	14	A usłyszał o tem król Herod, (bo się imię jego stało rozsławione,)i rzekł: Jan Chrzciciel zmartwychwstał, dlatego się cuda dzieją przez niego.
+MRK	6	14	A usłyszał o tem król Herod, (bo się imię jego stało rozsławione,) i rzekł: Jan Chrzciciel zmartwychwstał, dlatego się cuda dzieją przez niego.
 MRK	6	15	A drudzy mówili: Elijasz to jest; drudzy zaś mówili: Prorok to jest, albo jako jeden z onych proroków.
 MRK	6	16	Co usłyszawszy Herod, rzekł: Ten jest Jan, któregom ja ściął, on zmartwychwstał.
 MRK	6	17	Albowiem tenże Herod posławszy pojmał Jana, i wsadził go do więzienia dla Herodyjady, żony Filipa, brata swego, iż ją był pojął za żonę.
@@ -24569,7 +24569,7 @@ MRK	6	44	A było tych, którzy jedli chleby, około pięciu tysięcy mężów.
 MRK	6	45	I wnet przymusił ucznie swoje, aby wstąpili w łódź, i uprzedzili go na drugą stronę ku Betsaidzie, ażby on rozpuścił lud.
 MRK	6	46	A odprawiwszy je, odszedł na górę, aby się modlił.
 MRK	6	47	A gdy był wieczór, była łódź w pośród morza, a on sam był na ziemi.
-MRK	6	48	I widział, że się spracowali, wiosłami robiąc; (bo wiatr mieli przeciwny,)a tak około czwartej straży nocnej przyszedł do nich, chodząc po morzu, i chciał je wyminąć.
+MRK	6	48	I widział, że się spracowali, wiosłami robiąc; (bo wiatr mieli przeciwny,) a tak około czwartej straży nocnej przyszedł do nich, chodząc po morzu, i chciał je wyminąć.
 MRK	6	49	Ale oni ujrzawszy go chodzącego po morzu, mniemali, żeby była obłuda, i krzyknęli:
 MRK	6	50	(Bo go wszyscy widzieli, i wylękli się.) Ale zaraz przemówił do nich, i rzekł im: Ufajcie, jam jest; nie bójcie się!
 MRK	6	51	I wstąpił do nich w łódź, i uciszył się wiatr; a oni się sami w sobie nader zdumiewali i dziwowali.
@@ -24845,7 +24845,7 @@ MRK	13	10	Ale u wszystkich narodów musi być przedtem kazana Ewangielija.
 MRK	13	11	A gdy was powiodą wydawając, nie troszczcież się przed czasem, co byście mówić mieli, ani o tem myślcie, ale co wam będzie dano onejże godziny, to mówcie; albowiem nie wy jesteście, którzy mówicie, ale Duch Święty.
 MRK	13	12	I wyda brat brata na śmierć, a ojciec syna; i powstaną dzieci przeciwko rodzicom, i będą je zabijać.
 MRK	13	13	A będziecie w nienawiści u wszystkich dla imienia mego; ale kto wytrwa aż do końca, ten będzie zbawion.
-MRK	13	14	Gdy tedy ujrzycie onę obrzydliwość spustoszenia, opowiedzianą od Danijela proroka, stojącą, gdzie stać nie miała, (kto czyta, niechaj uważa,)tedy ci, którzy będą w Judzkiej ziemi, niech uciekają na góry.
+MRK	13	14	Gdy tedy ujrzycie onę obrzydliwość spustoszenia, opowiedzianą od Danijela proroka, stojącą, gdzie stać nie miała, (kto czyta, niechaj uważa,) tedy ci, którzy będą w Judzkiej ziemi, niech uciekają na góry.
 MRK	13	15	A kto będzie na dachu, niech nie zstępuje do domu, ani wchodzi, aby co wziął z domu swego;
 MRK	13	16	A kto będzie na roli, niech się nie wraca nazad, aby wziął szatę swoję.
 MRK	13	17	Lecz biada brzemiennym i piersiami karmiącym w one dni!
@@ -24859,7 +24859,7 @@ MRK	13	24	Ale w one dni po uciśnieniu onem, zaćmi się słońce, i księżyc n
 MRK	13	25	I gwiazdy niebieskie będą padały, a mocy, które są na niebie, poruszą się.
 MRK	13	26	A tedy ujrzą Syna człowieczego, przychodzącego w obłokach z mocą i z chwałą wielką.
 MRK	13	27	A tedy pośle Anioły swoje i zgromadzi wszystkie wybrane swoje od czterech wiatrów, od kończyn ziemi aż do kończyn nieba.
-MRK	13	28	A od figowego drzewa nauczcie się tego podobieństwa: Gdy się już Gałąź jego odmładza i puszcza liście, poznajecie, iż blisko jest lato.
+MRK	13	28	A od figowego drzewa nauczcie się tego podobieństwa: Gdy się już gałąź jego odmładza i puszcza liście, poznajecie, iż blisko jest lato.
 MRK	13	29	Także i wy, gdy ujrzycie, iż się to dziać będzie, poznawajcie, że blisko jest i we drzwiach.
 MRK	13	30	Zaprawdę powiadam wam, żeć nie przeminie ten rodzaj, ażby się to wszystko stało.
 MRK	13	31	Niebo i ziemia przeminą; ale słowa moje nie przeminą.
@@ -24908,7 +24908,7 @@ MRK	14	36	I rzekł: Abba Ojcze! wszystko tobie jest możno, przenieś ode mnie t
 MRK	14	37	Tedy przyszedł, i znalazł je śpiące, i rzekł Piotrowi: Szymonie, śpisz? nie mogłeś czuć jednej godziny?
 MRK	14	38	Czujcie, a módlcie się, abyście nie weszli w pokuszenie; duchci jest ochotny, ale ciało mdłe.
 MRK	14	39	I odszedłszy znowu, modlił się, też słowa mówiąc.
-MRK	14	40	A wróciwszy się znalazł je zasię śpiące, (bo oczy ich były obciążone,)a nie wiedzieli, co mu odpowiedzieć mieli.
+MRK	14	40	A wróciwszy się znalazł je zasię śpiące, (bo oczy ich były obciążone,) a nie wiedzieli, co mu odpowiedzieć mieli.
 MRK	14	41	I przyszedł po trzecie, a rzekł im: Śpijcież już i odpoczywajcie! Dosyćci! przyszłać ta godzina, oto wydany bywa Syn człowieczy w ręce grzeszników.
 MRK	14	42	Wstańcie, pójdźmy! oto który mię wydawa, blisko jest.
 MRK	14	43	A wnetże, gdy on jeszcze mówił, przyszedł Judasz, który był jeden ze dwunastu, a z nim wielka zgraja z mieczami i z kijami od przedniejszych kapłanów, i od nauczonych w Piśmie i od starszych.
@@ -24961,7 +24961,7 @@ MRK	15	17	A oblekłszy go w szarłat, i uplótłszy koronę z ciernia, włożyli
 MRK	15	18	I poczęli go pozdrawiać, mówiąc: Bądź pozdrowiony, królu żydowski!
 MRK	15	19	I bili głowę jego trzciną i plwali nań, a upadając na kolana, kłaniali mu się.
 MRK	15	20	A gdy się z niego naśmiali, zewlekli go z szarłatu, i oblekli go w szaty jego własne, i wiedli go, aby go ukrzyżowali.
-MRK	15	21	Tedy przymusili mimo idącego niektórego Szymona Cyrenejczyka, (który szedł z pola,)ojca Aleksandrowego i Rufowego, aby niósł krzyż jego.
+MRK	15	21	Tedy przymusili mimo idącego niektórego Szymona Cyrenejczyka, (który szedł z pola,) ojca Aleksandrowego i Rufowego, aby niósł krzyż jego.
 MRK	15	22	I przywiedli go na miejsce Golgota, co się wykłada: Miejsce trupich głów.
 MRK	15	23	I dawali mu pić wino z myrrą; ale go on nie przyjął.
 MRK	15	24	A gdy go ukrzyżowali, rozdzielili szaty jego, miecąc o nie los, co by kto wziąć miał.
@@ -24982,7 +24982,7 @@ MRK	15	38	I rozerwała się zasłona kościelna na dwoje, od wierzchu aż do do�
 MRK	15	39	Tedy widząc setnik, który stał przeciwko niemu, iż tak wołając oddał ducha, rzekł: Prawdziwie człowiek ten był Synem Bożym.
 MRK	15	40	Były też i niewiasty z daleka się przypatrując, między któremi była Maryja Magdalena, i Maryja, Jakóba małego i Jozesa matka, i Salome;
 MRK	15	41	Które gdy jeszcze były w Galilei, chodziły za nim, a posługowały mu; i wiele innych, które z nim były wstąpiły do Jeruzalemu.
-MRK	15	42	A gdy już był wieczór, (ponieważ był dzień przygotowania,)który jest przed sabatem,
+MRK	15	42	A gdy już był wieczór, (ponieważ był dzień przygotowania,) który jest przed sabatem,
 MRK	15	43	Przyszedłszy Józef z Arymatyi, poczesny radny pan, który też sam oczekiwał królestwa Bożego, śmiele wszedł do Piłata, i prosił o ciało Jezusowe.
 MRK	15	44	A Piłat się dziwował, jeźliby już umarł; i zawoławszy setnika, pytał go, dawnoli umarł?
 MRK	15	45	A dowiedziawszy się od setnika, darował ciało Józefowi.
@@ -25122,7 +25122,7 @@ LUK	2	31	Któreś zgotował przed obliczem wszystkich ludzi;
 LUK	2	32	Światłość ku objawieniu poganom, a chwałę ludu twego Izraelskiego.
 LUK	2	33	A ojciec i matka jego dziwowali się temu, co powiadano o nim.
 LUK	2	34	I błogosławił im Symeon, i rzekł do Maryi, matki jego: Oto ten położony jest na upadek i na powstanie wielu ich w Izraelu, i na znak, przeciw któremu mówić będą.
-LUK	2	35	(I twoję własną duszę miecz przeniknie,)aby myśli z wielu serc objawione były.
+LUK	2	35	(I twoję własną duszę miecz przeniknie,) aby myśli z wielu serc objawione były.
 LUK	2	36	A była Anna prorokini, córka Fanuelowa, z pokolenia Asser, która była bardzo podeszła w latach, i żyła siedm lat z mężem od panieństwa swego.
 LUK	2	37	A ta była wdową, około ośmdziesiąt i czterech lat; która nie wychodziła z kościoła, w postach i w modlitwach służąc Bogu w nocy i we dnie.
 LUK	2	38	Ta też onejże godziny nadszedłszy, wyznawała Pana, i mówiła o nim wszystkim, którzy oczekiwali odkupienia w Jeruzalemie.
@@ -25162,7 +25162,7 @@ LUK	3	19	A Herod Tetrarcha, będąc strofowany od niego dla Herodyjady, żony Fi
 LUK	3	20	Przydał i to nade wszystko, iż wsadził Jana do więzienia.
 LUK	3	21	I stało się, gdy był ochrzczony wszystek lud, i gdy Jezus był ochrzczony, i modlił się, że się niebo otworzyło;
 LUK	3	22	I zstąpił nań Duch Święty w kształcie cielesnym jako gołębica, i stał się głos z nieba, mówiąc: Tyś jest on Syn mój miły; w tobie mi się upodobało.
-LUK	3	23	A Jezus poczynał być jakoby w trzydziestu latach, będąc (jako mniemano,)synem Józefa, syna Helego,
+LUK	3	23	A Jezus poczynał być jakoby w trzydziestu latach, będąc (jako mniemano,) synem Józefa, syna Helego,
 LUK	3	24	Syna Matatowego, syna Lewiego, syna Melchyjego, syna Jannego, syna Józefowego,
 LUK	3	25	Syna Matatyjaszowego, syna Amosowego, syna Naumowego, syna Eslego, syna Naggiego,
 LUK	3	26	Syna Maatowego, syna Mattatyjaszowego, syna Semejego, syna Józefowego, syna Judowego,
@@ -25229,7 +25229,7 @@ LUK	5	4	A gdy przestał mówić, rzekł do Szymona: Zajedź na głębię, a zapu
 LUK	5	5	A odpowiadając Szymon, rzekł mu: Mistrzu! przez całą noc robiąc, niceśmy nie pojmali, wszakże na słowo twoje zapuszczę sieć.
 LUK	5	6	A gdy to uczynili, zagarnęli ryb mnóstwo wielkie, tak że się rwała sieć ich.
 LUK	5	7	I skinęli na towarzysze, którzy byli w drugiej łodzi, aby przybywszy ratowali ich; i przybyli i napełnili obie łodzi, aż się zanurzały.
-LUK	5	8	Co widząc Szymon Piotr, przypadł do kolan Jezusowych, mówiąc: Wynijdź ode mnie; bom jest człowiek grzeszny, Panie!.
+LUK	5	8	Co widząc Szymon Piotr, przypadł do kolan Jezusowych, mówiąc: Wynijdź ode mnie; bom jest człowiek grzeszny, Panie!
 LUK	5	9	Albowiem go był strach ogarnął, i wszystkie, co z nim byli, z onego obłowu ryb, które byli zagarnęli.
 LUK	5	10	Także i Jakóba i Jana, syny Zebedeuszowe, którzy byli towarzysze Szymonowi. I rzekł Jezus do Szymona: Nie bój się; od tego czasu ludzi łowić będziesz.
 LUK	5	11	A oni wyciągnąwszy łódź na brzeg, wszystko opuściwszy, poszli za nim.
@@ -25674,7 +25674,7 @@ LUK	14	3	A odpowiadając Jezus, rzekł do zakonników, i do Faryzeuszów, mówi�
 LUK	14	4	A oni milczeli. Tedy on ująwszy go, uzdrowił i odprawił.
 LUK	14	5	A odpowiadając rzekł do nich: Któregoż z was osieł albo wół wpadnie w studnię, a nie wnet go wyciągnie w dzień sabatu?
 LUK	14	6	I nie mogli mu na to odpowiedzieć.
-LUK	14	7	Powiedział też i wezwanym podobieństwo, (bacząc, jako przedniejsze miejsca obierali,)mówiąc do nich:
+LUK	14	7	Powiedział też i wezwanym podobieństwo, (bacząc, jako przedniejsze miejsca obierali,) mówiąc do nich:
 LUK	14	8	Gdybyś był od kogo wezwany na wesele, nie siadajże na przedniejszem miejscu, by snać zacniejszy nad cię nie był wezwany od niego;
 LUK	14	9	A przyszedłszy ten, który ciebie i onego wezwał, rzekłby tobie: Daj temu miejsce: a tedy byś ze wstydem począł siedzieć na pośledniem miejscu.
 LUK	14	10	Ale gdybyś był wezwany, szedłszy, usiądź na pośledniem miejscu; a gdyby przyszedł ten, który cię wezwał, rzekłby tobie: Przyjacielu! posiądź się wyżej; tedy będziesz miał cześć przed spółsiedzącymi z tobą.
@@ -26970,7 +26970,7 @@ JHN	19	27	Potem rzekł uczniowi: Oto matka twoja! a od onej godziny wziął ją 
 JHN	19	28	Potem widząc Jezus, iż się już wszystko wykonało, aby się wypełniło Pismo, rzekł: Pragnę.
 JHN	19	29	A było tam naczynie postawione octu pełne; tedy oni napełniwszy gąbkę octem, a obłożywszy (ją) hizopem podali do ust jego.
 JHN	19	30	A gdy Jezus skosztował octu, rzekł: Wykonało się; a nachyliwszy głowę, oddał ducha.
-JHN	19	31	Tedy Żydowie, aby ciała na krzyżu na sabat nie zostały, ponieważ był dzień przygotowania, (albowiem był wielki on dzień sabatu,)prosili Piłata, aby im golenie połamano, i zdjęto je.
+JHN	19	31	Tedy Żydowie, aby ciała na krzyżu na sabat nie zostały, ponieważ był dzień przygotowania, (albowiem był wielki on dzień sabatu,) prosili Piłata, aby im golenie połamano, i zdjęto je.
 JHN	19	32	Przyszli tedy żołnierze, a pierwszemu wprawdzie złamali golenie i drugiemu, który z nim był ukrzyżowany.
 JHN	19	33	Ale do Jezusa przyszedłszy, gdy ujrzeli, że już umarł, nie łamali goleni jego.
 JHN	19	34	Lecz jeden z żołnierzy włócznią otworzył bok jego, a zarazem wyszła krew i woda.
@@ -30559,7 +30559,7 @@ JAS	5	20	Niechże wie, że kto by odwrócił grzesznika od błędnej drogi jego,
 1PE	3	18	Bo i Chrystus raz za grzechy cierpiał, sprawiedliwy za niesprawiedliwych, aby nas przywiódł do Boga, umartwiony będąc ciałem, ale ożywiony duchem;
 1PE	3	19	Przez którego i tym duchom, którzy są w więzieniu, przyszedłszy kazał.
 1PE	3	20	Którzy niekiedy nieposłuszni byli, gdy raz oczekiwała Boża cierpliwość za dni Noego, kiedy korab gotowano, w którym mało (to jest ośm) dusz zachowane są w wodzie.
-1PE	3	21	Czego teraz chrzest wzorem będąc, zbawia nas (nie składanie cielesnego plugastwa, ale obietnica spólna sumienia dobrego u Boga,)przez zmartwychwstanie Jezusa Chrystusa,
+1PE	3	21	Czego teraz chrzest wzorem będąc, zbawia nas (nie składanie cielesnego plugastwa, ale obietnica spólna sumienia dobrego u Boga,) przez zmartwychwstanie Jezusa Chrystusa,
 1PE	3	22	Który jest na prawicy Bożej, szedłszy do nieba, podbiwszy sobie Aniołów i zwierzchności, i mocy.
 1PE	4	1	Ponieważ tedy Chrystus ucierpiał za nas w ciele, i wy też tąż myślą bądźcie uzbrojeni, że ten, co cierpiał w ciele, poprzestał grzechu,
 1PE	4	2	Aby już więcej nie cielesnym pożądliwościom, ale woli Bożej żył ostatek czasu w ciele.
@@ -31022,8 +31022,8 @@ REV	12	13	A gdy wiedział smok, iż był zrzucony na ziemię, prześladował nie
 REV	12	14	I dano niewieście dwa skrzydła orła wielkiego, aby leciała od obliczności wężowej na pustynię, na miejsce swoje, gdzie by ją żywiono przez czas i czasy, i połowę czasu.
 REV	12	15	I wypuścił wąż z gęby swojej za niewiastą wodę jako rzekę, chcąc sprawić, aby ją rzeka porwała.
 REV	12	16	Ale ziemia ratowała niewiastę; i otworzyła ziemia usta swoje, i wypiła rzekę, którą był wypuścił smok z gęby swojej.
-REV	12	17	I rozgniewał się smok na niewiastę, i poszedł, aby walczył z drugimi z nasienia jej, którzy zachowują przykazania Boże i mają świadectwo Jezusa Chrystusa.
-REV	13	1	I stanąłem na piasku morskim. I widziałem bestyję występującą z morza, mającą siedm głów i rogów dziesięć; a na rogach jej było dziesięć koron, a na głowach jej imię bluźnierstwa.
+REV	12	17	I rozgniewał się smok na niewiastę, i poszedł, aby walczył z drugimi z nasienia jej, którzy zachowują przykazania Boże i mają świadectwo Jezusa Chrystusa. I stanąłem na piasku morskim.
+REV	13	1	I widziałem bestyję występującą z morza, mającą siedm głów i rogów dziesięć; a na rogach jej było dziesięć koron, a na głowach jej imię bluźnierstwa.
 REV	13	2	A ta bestyja, którąm widział, podobna była rysiowi, a nogi jej jako niedźwiedzie, a gęba jej jako gęba lwia; i dał jej smok moc swoję i stolicę swoję, i moc wielką.
 REV	13	3	A widziałem jednę z głów jej, jakoby na śmierć zabitą; ale rana jej śmiertelna uleczona jest. Tedy się dziwowała wszystka ziemia i szła za oną bestyją.
 REV	13	4	I kłaniali się onemu smokowi, który dał moc bestyi; kłaniali się też bestyi, mówiąc: Któż podobny bestyi? Któż z nią walczyć może?

@@ -1,5 +1,10 @@
 # Übergabe Bibel & Glaube (Bau-Chat, Zugang 2) · Stand 14.12.2026
 
+## Stand 22.12.2026, Lauf 2 (gilt vor allem, was unten steht)
+- Bibeltexte neu aus den Quelldateien, Beweis und Prüfsummen in `LIZENZ.md`, Werkzeuge in `tools/bibel/`.
+- Eigene Begrüßung, Bezahlseite, Einstellungen; Umrechnung alter Markierungen; Serie nach Kalendertagen. Gründe und Startargumente: `APP.md`.
+- Offen: Name und Anschrift auf den Webseiten `docs/bibelglaube/` (Inhaber); alles, was nur am echten iPhone zu prüfen ist (Kauf, Anruf beim Vorlesen, Mitteilungen).
+
 Auftrag: Leitbild-Verfahren (`docs/LEITBILD_VERFAHREN.md` auf `claude/project-thread-cznay1`, Tabelle Nr. 7, Rang 12).
 Arbeitszweig `claude/bibel-leitbild`, abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[skip ci]`.
 Rahmen: Leitbild YouVersion (gratis), günstiger Versuch; nur gemeinfreie oder frei lizenzierte Bibeltexte (Lizenz in
@@ -14,7 +19,7 @@ Keine Foto-KI nötig (Rangliste: `foto_ki: false`).
   per Nachricht an die Steuerung; der Video-Auftrag steht als Text unten, bitte von der Steuerung eintragen lassen.
 - Erledigt: `LEITBILD.md` (YouVersion, Menü Home·Bible·Plans·Discover·More, Abläufe, nie-ähnlich), `LIZENZ.md` (Luther 1912 und
   Berean Standard Bible gemeinfrei, mit Prüfsummen; Schlachter 1951 und KJV ausgeschlossen), Texte als `Resources/Bibel/*.tsv`
-  (Werkzeug `werkzeuge/bibel_umwandeln.py`), `SOLL.md`, `APP.md` (Preis 24,99 €/Jahr, 3,99 €/Monat, 7 Tage Test).
+  (Werkzeug damals `werkzeuge/bibel_umwandeln.py`, ersetzt durch `tools/bibel/`), `SOLL.md`, `APP.md` (Preis 24,99 €/Jahr, 3,99 €/Monat, 7 Tage Test).
 - Entwürfe: Auftrag `entwuerfe/AUFTRAG.md`; Satz A (dieser Chat, `werkzeuge/gen_a.py`) fertig in `entwuerfe/quellen/a/`;
   Satz B (zweites Modell, Generator `werkzeuge/gen_b.py`) fertig in `entwuerfe/quellen/b/`.
 - **Entwurfsseite veröffentlicht: https://claude.ai/artifact/4RxgZeZDv8WHeQZ2EpJUVJ** (Quelle `entwuerfe/auswahl.html`,

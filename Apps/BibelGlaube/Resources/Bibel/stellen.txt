@@ -1,94 +1,3 @@
-gdanska1881	NUM	12	16	16	13	1
-gdanska1881	NUM	13	1	33	13	2
-gdanska1881	NUM	29	40	40	30	1
-gdanska1881	NUM	30	1	16	30	2
-gdanska1881	1SA	23	29	29	24	1
-gdanska1881	1SA	24	1	22	24	2
-gdanska1881	1KI	22	44	53	22	45
-gdanska1881	JOB	37	1	1	36	34
-gdanska1881	JOB	37	2	24	37	1
-gdanska1881	JOB	38	39	41	39	1
-gdanska1881	JOB	39	1	30	39	4
-gdanska1881	JOB	40	1	5	39	34
-gdanska1881	JOB	40	6	24	40	1
-gdanska1881	JOB	41	1	9	40	20
-gdanska1881	JOB	41	10	34	41	1
-gdanska1881	PSA	3	1	8	3	2
-gdanska1881	PSA	4	1	8	4	2
-gdanska1881	PSA	5	1	12	5	2
-gdanska1881	PSA	6	1	10	6	2
-gdanska1881	PSA	7	1	17	7	2
-gdanska1881	PSA	8	1	9	8	2
-gdanska1881	PSA	9	1	20	9	2
-gdanska1881	PSA	12	1	8	12	2
-gdanska1881	PSA	13	1	5	13	2
-gdanska1881	PSA	14	1	7	14	2
-gdanska1881	PSA	16	1	1	16	2
-gdanska1881	PSA	18	1	50	18	2
-gdanska1881	PSA	19	1	14	19	2
-gdanska1881	PSA	20	1	9	20	2
-gdanska1881	PSA	21	1	13	21	2
-gdanska1881	PSA	22	1	31	22	2
-gdanska1881	PSA	30	1	12	30	2
-gdanska1881	PSA	31	1	24	31	2
-gdanska1881	PSA	34	1	22	34	2
-gdanska1881	PSA	36	1	12	36	2
-gdanska1881	PSA	38	1	22	38	2
-gdanska1881	PSA	39	1	13	39	2
-gdanska1881	PSA	40	1	17	40	2
-gdanska1881	PSA	41	1	13	41	2
-gdanska1881	PSA	42	1	11	42	2
-gdanska1881	PSA	44	1	26	44	2
-gdanska1881	PSA	45	1	17	45	2
-gdanska1881	PSA	46	1	11	46	2
-gdanska1881	PSA	47	1	9	47	2
-gdanska1881	PSA	48	1	14	48	2
-gdanska1881	PSA	49	1	20	49	2
-gdanska1881	PSA	51	1	19	51	3
-gdanska1881	PSA	52	1	9	52	3
-gdanska1881	PSA	53	1	6	53	2
-gdanska1881	PSA	54	1	7	54	3
-gdanska1881	PSA	55	1	23	55	2
-gdanska1881	PSA	56	1	13	56	2
-gdanska1881	PSA	57	1	11	57	2
-gdanska1881	PSA	58	1	11	58	2
-gdanska1881	PSA	59	1	17	59	2
-gdanska1881	PSA	60	1	12	60	3
-gdanska1881	PSA	61	1	8	61	2
-gdanska1881	PSA	62	1	12	62	2
-gdanska1881	PSA	63	1	11	63	2
-gdanska1881	PSA	64	1	10	64	2
-gdanska1881	PSA	65	1	13	65	2
-gdanska1881	PSA	66	1	1	66	2
-gdanska1881	PSA	67	1	7	67	2
-gdanska1881	PSA	68	1	35	68	2
-gdanska1881	PSA	69	1	36	69	2
-gdanska1881	PSA	70	1	5	70	2
-gdanska1881	PSA	75	1	10	75	2
-gdanska1881	PSA	76	1	12	76	2
-gdanska1881	PSA	77	1	20	77	2
-gdanska1881	PSA	80	1	19	80	2
-gdanska1881	PSA	81	1	16	81	2
-gdanska1881	PSA	83	1	18	83	2
-gdanska1881	PSA	84	1	12	84	2
-gdanska1881	PSA	85	1	13	85	2
-gdanska1881	PSA	88	1	18	88	2
-gdanska1881	PSA	89	1	52	89	2
-gdanska1881	PSA	92	1	15	92	2
-gdanska1881	PSA	102	1	28	102	2
-gdanska1881	PSA	108	1	13	108	2
-gdanska1881	PSA	140	1	13	140	2
-gdanska1881	PSA	142	1	7	142	2
-gdanska1881	ECC	5	1	1	4	17
-gdanska1881	ECC	5	2	20	5	1
-gdanska1881	ECC	8	1	1	7	30
-gdanska1881	SNG	6	1	1	5	17
-gdanska1881	SNG	6	2	13	6	1
-gdanska1881	JON	1	17	17	2	1
-gdanska1881	JON	2	1	10	2	2
-gdanska1881	HAG	1	15	15	2	1
-gdanska1881	HAG	2	1	23	2	2
-gdanska1881	REV	13	1	1	12	18
 luther1912	GEN	31	55	55	32	1
 luther1912	GEN	32	1	32	32	2
 luther1912	EXO	8	1	4	7	26
@@ -107,6 +16,7 @@ luther1912	DEU	22	30	30	23	1
 luther1912	DEU	23	1	25	23	2
 luther1912	DEU	29	1	1	28	69
 luther1912	DEU	29	2	29	29	1
+luther1912	1SA	20	42	21:1
 luther1912	1SA	21	1	15	21	2
 luther1912	1SA	23	29	29	24	1
 luther1912	1SA	24	1	22	24	2
@@ -114,9 +24,11 @@ luther1912	2SA	18	33	33	19	1
 luther1912	2SA	19	1	43	19	2
 luther1912	1KI	4	21	34	5	1
 luther1912	1KI	5	1	18	5	15
-luther1912	1KI	22	43	53	22	44
+luther1912	1KI	22	43	22:44
+luther1912	1KI	22	44	53	22	45
 luther1912	2KI	11	21	21	12	1
 luther1912	2KI	12	1	21	12	2
+luther1912	2KI	15	38	15:39
 luther1912	1CH	6	1	15	5	27
 luther1912	1CH	6	16	81	6	1
 luther1912	2CH	2	1	1	1	18
@@ -224,67 +136,20 @@ luther1912	NAM	2	1	13	2	2
 luther1912	ZEC	1	18	21	2	1
 luther1912	ZEC	2	1	13	2	5
 luther1912	MAL	4	1	6	3	19
+luther1912	ACT	19	41	41	19	40
 luther1912	2CO	13	13	14	13	12
-riveduta1927	GEN	26	35	35	26	34
-riveduta1927	1SA	23	29	29	24	1
-riveduta1927	1SA	24	1	22	24	2
-riveduta1927	2SA	20	26	26	20	25
-riveduta1927	1KI	22	44	53	22	45
-riveduta1927	2KI	21	26	26	21	25
-riveduta1927	1CH	8	40	40	8	39
-riveduta1927	2CH	14	1	1	13	23
-riveduta1927	2CH	14	2	15	14	1
-riveduta1927	JOB	41	1	8	40	25
-riveduta1927	JOB	41	9	34	41	1
-riveduta1927	PSA	13	6	6	13	5
-riveduta1927	ECC	11	9	10	12	1
-riveduta1927	ECC	12	1	14	12	3
-riveduta1927	SNG	6	13	13	7	1
-riveduta1927	SNG	7	1	13	7	2
-riveduta1927	ISA	9	1	1	8	23
-riveduta1927	ISA	9	2	21	9	1
-riveduta1927	JER	15	21	21	15	20
-riveduta1927	EZK	20	45	49	21	1
-riveduta1927	EZK	21	1	32	21	6
-riveduta1927	HOS	11	12	12	12	1
-riveduta1927	HOS	12	1	14	12	2
-riveduta1927	AMO	3	14	15	3	13
-riveduta1927	JON	1	17	17	2	1
-riveduta1927	JON	2	1	10	2	2
-riveduta1927	MIC	5	1	1	4	14
-riveduta1927	MIC	5	2	15	5	1
-riveduta1927	2CO	13	13	14	13	12
-riveduta1927	REV	13	1	1	12	18
-rv1909	NUM	12	16	16	13	1
-rv1909	NUM	13	1	32	13	2
-rv1909	NUM	29	40	40	30	1
-rv1909	NUM	30	1	15	30	2
-rv1909	1SA	23	29	29	24	1
-rv1909	1SA	24	1	21	24	2
-rv1909	2CH	33	11	25	33	10
-rv1909	JOB	38	39	41	39	1
-rv1909	JOB	39	1	27	39	4
-rv1909	JOB	39	28	28	39	30
-rv1909	JOB	39	29	29	39	30
-rv1909	JOB	40	1	1	39	30
-rv1909	JOB	40	2	2	39	30
-rv1909	JOB	40	3	3	39	30
-rv1909	JOB	40	4	4	39	30
-rv1909	JOB	40	5	5	39	30
-rv1909	JOB	40	6	24	40	1
-rv1909	HOS	11	12	12	12	1
-rv1909	HOS	12	1	13	12	2
-rv1909	JON	1	17	17	2	1
-rv1909	JON	2	1	9	2	2
-rv1909	2CO	13	13	14	13	12
+luther1912	3JN	1	14	1:15
+luther1912	REV	12	17	12:18
 segond1910	EXO	8	1	4	7	26
 segond1910	EXO	8	5	32	8	1
 segond1910	LEV	6	1	7	5	20
 segond1910	LEV	6	8	30	6	1
 segond1910	NUM	29	40	40	30	1
 segond1910	NUM	30	1	16	30	2
+segond1910	1SA	20	42	20:43
 segond1910	1SA	23	29	29	24	1
 segond1910	1SA	24	1	22	24	2
+segond1910	1KI	22	43	22:44
 segond1910	1KI	22	44	53	22	45
 segond1910	2CH	14	1	1	13	23
 segond1910	2CH	14	2	15	14	1
@@ -379,10 +244,56 @@ segond1910	MIC	5	1	1	4	14
 segond1910	MIC	5	2	15	5	1
 segond1910	NAM	1	15	15	2	1
 segond1910	NAM	2	1	13	2	2
+segond1910	MRK	9	50	9:51
+segond1910	MRK	10	52	10:53
 segond1910	ACT	19	41	41	19	40
 segond1910	2CO	13	13	14	13	12
+segond1910	3JN	1	14	1:15
+rv1909	NUM	12	16	16	13	1
+rv1909	NUM	13	1	33	13	2
+rv1909	NUM	29	40	40	30	1
+rv1909	NUM	30	1	16	30	2
+rv1909	JDG	14	18	14:19
+rv1909	JDG	14	19	20	14	20
+rv1909	1SA	23	29	29	24	1
+rv1909	1SA	24	1	22	24	2
+rv1909	1KI	22	43	22:44
+rv1909	1KI	22	44	53	22	45
+rv1909	1CH	1	31	31	1	30
+rv1909	1CH	1	32	1:31
+rv1909	1CH	21	15	21:16
+rv1909	1CH	21	16	30	21	17
+rv1909	2CH	33	11	25	33	10
+rv1909	JOB	38	39	41	39	1
+rv1909	JOB	39	1	30	39	4
+rv1909	JOB	40	1	5	39	34
+rv1909	JOB	40	6	24	40	1
+rv1909	HOS	11	12	12	12	1
+rv1909	HOS	12	1	14	12	2
+rv1909	JON	1	17	17	2	1
+rv1909	JON	2	1	10	2	2
+rv1909	2CO	13	13	14	13	12
+riveduta1927	JOB	2	8	8	2	7
+riveduta1927	JOB	2	9	2:8
+arc1911	1KI	22	43	22:44
+arc1911	1KI	22	44	53	22	45
+arc1911	3JN	1	14	1:15
+arc1911	REV	12	17	12:18
+statenvertaling	EXO	6	1	1	5	24
+statenvertaling	EXO	6	2	30	6	1
+statenvertaling	1SA	20	42	20:43
 statenvertaling	1SA	23	29	29	24	1
 statenvertaling	1SA	24	1	22	24	2
+statenvertaling	1KI	22	43	22:44
+statenvertaling	1KI	22	44	53	22	45
+statenvertaling	NEH	7	73	8:1
+statenvertaling	NEH	8	1	18	8	2
+statenvertaling	JOB	38	39	41	39	1
+statenvertaling	JOB	39	1	30	39	4
+statenvertaling	JOB	40	1	5	39	34
+statenvertaling	JOB	40	6	24	40	1
+statenvertaling	JOB	41	1	9	40	20
+statenvertaling	JOB	41	10	34	41	1
 statenvertaling	PSA	3	1	8	3	2
 statenvertaling	PSA	4	1	8	4	2
 statenvertaling	PSA	5	1	12	5	2
@@ -446,3 +357,125 @@ statenvertaling	PSA	102	1	28	102	2
 statenvertaling	PSA	108	1	13	108	2
 statenvertaling	PSA	140	1	13	140	2
 statenvertaling	PSA	142	1	7	142	2
+statenvertaling	ECC	5	1	1	4	17
+statenvertaling	ECC	5	2	20	5	1
+statenvertaling	ISA	9	1	1	8	23
+statenvertaling	ISA	9	2	21	9	1
+statenvertaling	DAN	5	31	31	6	1
+statenvertaling	DAN	6	1	28	6	2
+statenvertaling	HOS	2	1	1	1	12
+statenvertaling	HOS	2	2	23	2	1
+statenvertaling	HOS	11	12	12	12	1
+statenvertaling	HOS	12	1	14	12	2
+statenvertaling	HOS	13	16	16	14	1
+statenvertaling	HOS	14	1	9	14	2
+statenvertaling	MIC	5	1	1	4	14
+statenvertaling	MIC	5	2	15	5	1
+statenvertaling	JHN	1	38	1:39
+statenvertaling	JHN	1	39	51	1	40
+statenvertaling	ROM	7	25	7:26
+statenvertaling	2CO	13	13	14	13	12
+statenvertaling	3JN	1	14	1:15
+statenvertaling	REV	12	17	12:18
+gdanska1881	LEV	16	34	16:35
+gdanska1881	LEV	24	23	24:24
+gdanska1881	NUM	12	16	16	13	1
+gdanska1881	NUM	13	1	33	13	2
+gdanska1881	NUM	29	40	40	30	1
+gdanska1881	NUM	30	1	16	30	2
+gdanska1881	1SA	20	42	20:43
+gdanska1881	1SA	23	29	29	24	1
+gdanska1881	1SA	24	1	22	24	2
+gdanska1881	1KI	22	43	22:44
+gdanska1881	1KI	22	44	53	22	45
+gdanska1881	2KI	2	14	2:13
+gdanska1881	JOB	37	1	1	36	34
+gdanska1881	JOB	37	2	24	37	1
+gdanska1881	JOB	38	39	41	39	1
+gdanska1881	JOB	39	1	30	39	4
+gdanska1881	JOB	40	1	5	39	34
+gdanska1881	JOB	40	6	24	40	1
+gdanska1881	JOB	41	1	9	40	20
+gdanska1881	JOB	41	10	34	41	1
+gdanska1881	PSA	3	1	8	3	2
+gdanska1881	PSA	4	1	8	4	2
+gdanska1881	PSA	5	1	12	5	2
+gdanska1881	PSA	6	1	10	6	2
+gdanska1881	PSA	7	1	17	7	2
+gdanska1881	PSA	8	1	9	8	2
+gdanska1881	PSA	9	1	20	9	2
+gdanska1881	PSA	12	1	8	12	2
+gdanska1881	PSA	13	1	5	13	2
+gdanska1881	PSA	14	1	7	14	2
+gdanska1881	PSA	16	1	1	16	2
+gdanska1881	PSA	18	1	50	18	2
+gdanska1881	PSA	19	1	14	19	2
+gdanska1881	PSA	20	1	9	20	2
+gdanska1881	PSA	21	1	13	21	2
+gdanska1881	PSA	22	1	31	22	2
+gdanska1881	PSA	30	1	12	30	2
+gdanska1881	PSA	31	1	24	31	2
+gdanska1881	PSA	34	1	22	34	2
+gdanska1881	PSA	36	1	12	36	2
+gdanska1881	PSA	38	1	22	38	2
+gdanska1881	PSA	39	1	13	39	2
+gdanska1881	PSA	40	1	17	40	2
+gdanska1881	PSA	41	1	13	41	2
+gdanska1881	PSA	42	1	11	42	2
+gdanska1881	PSA	44	1	26	44	2
+gdanska1881	PSA	45	1	17	45	2
+gdanska1881	PSA	46	1	11	46	2
+gdanska1881	PSA	47	1	9	47	2
+gdanska1881	PSA	48	1	14	48	2
+gdanska1881	PSA	49	1	20	49	2
+gdanska1881	PSA	51	1	19	51	3
+gdanska1881	PSA	52	1	9	52	3
+gdanska1881	PSA	53	1	6	53	2
+gdanska1881	PSA	54	1	7	54	3
+gdanska1881	PSA	55	1	23	55	2
+gdanska1881	PSA	56	1	13	56	2
+gdanska1881	PSA	57	1	11	57	2
+gdanska1881	PSA	58	1	11	58	2
+gdanska1881	PSA	59	1	17	59	2
+gdanska1881	PSA	60	1	12	60	3
+gdanska1881	PSA	61	1	8	61	2
+gdanska1881	PSA	62	1	12	62	2
+gdanska1881	PSA	63	1	11	63	2
+gdanska1881	PSA	64	1	10	64	2
+gdanska1881	PSA	65	1	13	65	2
+gdanska1881	PSA	66	1	1	66	2
+gdanska1881	PSA	67	1	7	67	2
+gdanska1881	PSA	68	1	35	68	2
+gdanska1881	PSA	69	1	36	69	2
+gdanska1881	PSA	70	1	5	70	2
+gdanska1881	PSA	75	1	10	75	2
+gdanska1881	PSA	76	1	12	76	2
+gdanska1881	PSA	77	1	20	77	2
+gdanska1881	PSA	80	1	19	80	2
+gdanska1881	PSA	81	1	16	81	2
+gdanska1881	PSA	83	1	18	83	2
+gdanska1881	PSA	84	1	12	84	2
+gdanska1881	PSA	85	1	13	85	2
+gdanska1881	PSA	88	1	18	88	2
+gdanska1881	PSA	89	1	52	89	2
+gdanska1881	PSA	92	1	15	92	2
+gdanska1881	PSA	102	1	28	102	2
+gdanska1881	PSA	108	1	13	108	2
+gdanska1881	PSA	140	1	13	140	2
+gdanska1881	PSA	142	1	7	142	2
+gdanska1881	ECC	5	1	1	4	17
+gdanska1881	ECC	5	2	20	5	1
+gdanska1881	ECC	8	1	7:30
+gdanska1881	SNG	6	1	1	5	17
+gdanska1881	SNG	6	2	13	6	1
+gdanska1881	JER	29	31	32	29	30
+gdanska1881	JON	1	17	17	2	1
+gdanska1881	JON	2	1	10	2	2
+gdanska1881	HAG	1	15	15	2	1
+gdanska1881	HAG	2	1	23	2	2
+gdanska1881	ACT	19	41	41	19	40
+gdanska1881	2CO	11	33	33	11	32
+gdanska1881	2CO	13	12	14	13	11
+gdanska1881	GAL	1	24	24	1	23
+gdanska1881	3JN	1	14	1:15
+gdanska1881	REV	12	17	12:18

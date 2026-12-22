@@ -216,6 +216,34 @@ enum Shelf {
         return widths(low)
     }
 
+    /// Bücher, in denen mindestens ein Kapitel gelesen ist.
+    static func started(read: Set<ChapterRef>) -> Int { Set(read.map(\.book)).count }
+
+    /// Welches Buch liegt unter dem Finger? Schmale Rücken sind nur 3 pt breit: Ein begonnenes Buch im Umkreis von 12 pt
+    /// geht vor, sonst gilt das nächstliegende.
+    static func book(at x: Double, total: Double, read: Set<ChapterRef>) -> Int? {
+        let started = Set(read.map(\.book))
+        var left = 0.0
+        var spots: [(index: Int, distance: Double)] = []
+        for (i, width) in widths(total: total).enumerated() {
+            spots.append((i, max(0, max(left - x, x - left - width))))
+            left += width + gap
+        }
+        let near = spots.filter { $0.distance <= 12 && Bible.books.indices.contains($0.index) && started.contains(Bible.books[$0.index].code) }
+        return (near.min { $0.distance < $1.distance } ?? spots.min { $0.distance < $1.distance })?.index
+    }
+
+    /// Kapitel, bei dem es im Buch weitergeht: das erste ungelesene, sonst das erste.
+    static func nextChapter(in code: String, read: Set<ChapterRef>) -> ChapterRef {
+        Bible.chapters(of: code).first { !read.contains($0) } ?? ChapterRef(book: code, chapter: 1)
+    }
+
+    /// Einmaliges Füllen von links nach rechts (Begrüßung): Anteil des Rückens `index` beim Fortschritt `sweep` (0 bis 1).
+    static func sweepShare(_ sweep: Double, index: Int) -> Double {
+        let soft = 8.0
+        return min(1, max(0, (sweep * (Double(lengths.count) + soft) - Double(index)) / soft))
+    }
+
     /// Gelesener Anteil je Buch (0 bis 1), Reihenfolge wie `Bible.books`.
     static func fractions(read: Set<ChapterRef>) -> [Double] {
         var counts: [String: Int] = [:]

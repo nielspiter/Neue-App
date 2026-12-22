@@ -44,9 +44,7 @@ struct VerseRef: Hashable, Codable, Sendable, Comparable {
     var label: String { label(in: Prefs.translation) }
 
     func label(in translation: Translation) -> String {
-        let name = bookInfo?.placeName ?? book
-        let local = Numbering.local(self, in: translation)
-        return "\(name) \(local.chapter)\(Bible.separator)\(local.verse)"
+        Numbering.label([self], in: translation)
     }
 
     static func < (a: VerseRef, b: VerseRef) -> Bool {
@@ -99,11 +97,12 @@ enum Translation: String, CaseIterable, Identifiable, Sendable {
         case .gdanska1881: return "Biblia Gdańska (1881)"
         }
     }
+    /// Herkunft der Textdatei (Prüfsummen und jede Bereinigung: LIZENZ.md).
     var source: String {
         switch self {
         case .luther1912: return "Lutherbibel 1912 – gemeinfrei, Text: open-bibles"
-        case .bsb: return "Berean Standard Bible – gemeinfrei (CC0), berean.bible"
-        case .segond1910: return "Louis Segond 1910 – domaine public"
+        case .bsb: return "Berean Standard Bible – public domain (CC0), text: berean.bible"
+        case .segond1910: return "Louis Segond 1910 – domaine public, texte : bible-corpus, eBible.org"
         case .rv1909: return "Reina-Valera 1909 – dominio público, texto: open-bibles"
         case .riveduta1927: return "Riveduta 1927 (Luzzi) – pubblico dominio, testo: open-bibles"
         case .arc1911: return "Almeida Revista e Corrigida 1911 – domínio público, texto: open-bibles"
@@ -251,7 +250,8 @@ final class BibleText: @unchecked Sendable {
 }
 
 /// Zählung der gedruckten Ausgaben. Mehrere Übersetzungen zählen Psalm-Überschriften als Vers 1 oder teilen Kapitel anders
-/// (Joel, Maleachi, 4. Mose ...). `Resources/Bibel/stellen.txt` nennt je Übersetzung nur die abweichenden Bereiche.
+/// (Joel, Maleachi, 4. Mose ...). `Resources/Bibel/stellen.txt` nennt je Übersetzung nur die Abweichungen: abweichende
+/// Bereiche (7 Felder) und Verse, die in der Ausgabe zwei Nummern tragen (5 Felder, z. B. 1. Samuel 20,42 = 20,42 und 21,1).
 enum Numbering {
     struct Span: Sendable {
         let chapter: Int
@@ -261,42 +261,78 @@ enum Numbering {
         let localFirst: Int
     }
 
-    private static let table: [String: [Span]] = load()
+    /// Eine gedruckte Nummer.
+    struct Place: Hashable, Comparable, Sendable {
+        let chapter: Int
+        let verse: Int
+        static func < (a: Place, b: Place) -> Bool { (a.chapter, a.verse) < (b.chapter, b.verse) }
+    }
+
+    /// Zusätzliche gedruckte Nummer eines Verses.
+    struct Extra: Sendable {
+        let chapter: Int
+        let verse: Int
+        let local: Place
+    }
+
+    struct Table: Sendable {
+        var spans: [String: [Span]] = [:]
+        var extras: [String: [Extra]] = [:]
+    }
+
+    private static let table: Table = load()
 
     private static func key(_ t: Translation, _ book: String) -> String { "\(t.rawValue).\(book)" }
 
-    static func load(bundle: Bundle = .main) -> [String: [Span]] {
+    static func load(bundle: Bundle = .main) -> Table {
         guard let url = bundle.url(forResource: "stellen", withExtension: "txt"),
-              let text = try? String(contentsOf: url, encoding: .utf8) else { return [:] }
-        var result: [String: [Span]] = [:]
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return Table() }
+        var result = Table()
         text.enumerateLines { line, _ in
-            let p = line.split(separator: "\t")
-            let n = p.dropFirst(2).compactMap { Int($0) }
-            guard p.count == 7, n.count == 5 else { return }
-            result["\(p[0]).\(p[1])", default: []].append(
-                Span(chapter: n[0], first: n[1], last: n[2], localChapter: n[3], localFirst: n[4]))
+            let p = line.split(separator: "\t").map(String.init)
+            if p.count == 7 {
+                let n = p.dropFirst(2).compactMap { Int($0) }
+                guard n.count == 5 else { return }
+                result.spans["\(p[0]).\(p[1])", default: []].append(
+                    Span(chapter: n[0], first: n[1], last: n[2], localChapter: n[3], localFirst: n[4]))
+            } else if p.count == 5 {
+                let local = p[4].split(separator: ":").compactMap { Int($0) }
+                guard let c = Int(p[2]), let v = Int(p[3]), local.count == 2 else { return }
+                result.extras["\(p[0]).\(p[1])", default: []].append(
+                    Extra(chapter: c, verse: v, local: Place(chapter: local[0], verse: local[1])))
+            }
         }
         return result
     }
 
     /// Kapitel und Vers, wie sie in dieser Übersetzung gedruckt sind.
-    static func local(_ ref: VerseRef, in t: Translation) -> (chapter: Int, verse: Int) {
-        for s in table[key(t, ref.book)] ?? [] where s.chapter == ref.chapter && ref.verse >= s.first && ref.verse <= s.last {
-            return (s.localChapter, s.localFirst + ref.verse - s.first)
+    static func local(_ ref: VerseRef, in t: Translation) -> Place {
+        for s in table.spans[key(t, ref.book)] ?? [] where s.chapter == ref.chapter && ref.verse >= s.first && ref.verse <= s.last {
+            return Place(chapter: s.localChapter, verse: s.localFirst + ref.verse - s.first)
         }
-        return (ref.chapter, ref.verse)
+        return Place(chapter: ref.chapter, verse: ref.verse)
+    }
+
+    /// Erste und letzte gedruckte Nummer des Verses (meist dieselbe).
+    static func printed(_ ref: VerseRef, in t: Translation) -> (first: Place, last: Place) {
+        let main = local(ref, in: t)
+        let more = (table.extras[key(t, ref.book)] ?? []).filter { $0.chapter == ref.chapter && $0.verse == ref.verse }.map(\.local)
+        return (more.reduce(main) { min($0, $1) }, more.reduce(main) { max($0, $1) })
     }
 
     /// Gegenrichtung: getippte Stelle der Ausgabe → gemeinsame Zählung. `nil`, wenn der gedruckte Vers eine Überschrift ist.
     static func shared(_ book: String, _ chapter: Int, _ verse: Int, in t: Translation) -> VerseRef? {
         var hits: [VerseRef] = []
-        for s in table[key(t, book)] ?? [] where s.localChapter == chapter {
+        for s in table.spans[key(t, book)] ?? [] where s.localChapter == chapter {
             let v = s.first + verse - s.localFirst
             if v >= s.first && v <= s.last { hits.append(VerseRef(book: book, chapter: s.chapter, verse: v)) }
         }
+        let typed = Place(chapter: chapter, verse: verse)
+        for e in table.extras[key(t, book)] ?? [] where e.local == typed {
+            hits.append(VerseRef(book: book, chapter: e.chapter, verse: e.verse))
+        }
         let same = VerseRef(book: book, chapter: chapter, verse: verse)
-        let printed = local(same, in: t)
-        if printed.chapter == chapter && printed.verse == verse { hits.append(same) }
+        if local(same, in: t) == typed { hits.append(same) }
         // Wo die Ausgabe zwei Verse unter einer Nummer druckt, gilt der erste.
         return hits.min()
     }
@@ -307,13 +343,17 @@ enum Numbering {
         return local(VerseRef(book: ref.book, chapter: ref.chapter, verse: ref.verse - 1), in: t) == local(ref, in: t)
     }
 
-    /// Nummer am Vers im Leser: „12“, bei anderem Kapitel „3,1“.
+    private static func text(_ p: Place) -> String { "\(p.chapter)\(Bible.separator)\(p.verse)" }
+
+    /// Nummer am Vers im Leser: „12“, bei anderem Kapitel „3,1“, bei zwei gedruckten Nummern „42–43“.
     static func shortLabel(_ ref: VerseRef, in t: Translation) -> String {
-        let l = local(ref, in: t)
-        return l.chapter == ref.chapter ? "\(l.verse)" : "\(l.chapter)\(Bible.separator)\(l.verse)"
+        let p = printed(ref, in: t)
+        let start = p.first.chapter == ref.chapter ? "\(p.first.verse)" : text(p.first)
+        guard p.first != p.last else { return start }
+        return "\(start)–" + (p.last.chapter == p.first.chapter ? "\(p.last.verse)" : text(p.last))
     }
 
-    /// Mehrere Verse eines Kapitels als eine Angabe: „Johannes 3,16–17, 19“.
+    /// Mehrere Verse eines Buchs als eine Angabe: „Johannes 3,16–17, 19“.
     static func label(_ refs: [VerseRef], in t: Translation) -> String {
         let sorted = refs.sorted()
         guard let first = sorted.first else { return "" }
@@ -323,20 +363,55 @@ enum Numbering {
         var i = 0
         while i < sorted.count {
             var j = i
-            let from = local(sorted[i], in: t)
+            let from = printed(sorted[i], in: t).first
             while j + 1 < sorted.count {
-                let a = local(sorted[j], in: t)
-                let b = local(sorted[j + 1], in: t)
-                guard sorted[j + 1].verse == sorted[j].verse + 1, a.chapter == b.chapter, (0...1).contains(b.verse - a.verse) else { break }
+                let a = printed(sorted[j], in: t).last
+                let b = printed(sorted[j + 1], in: t).first
+                guard sorted[j + 1].chapter == sorted[j].chapter, sorted[j + 1].verse == sorted[j].verse + 1,
+                      a.chapter == b.chapter, (0...1).contains(b.verse - a.verse) else { break }
                 j += 1
             }
-            var part = from.chapter == chapter ? "\(from.verse)" : "\(from.chapter)\(Bible.separator)\(from.verse)"
-            chapter = from.chapter
-            if j > i { part += "–\(local(sorted[j], in: t).verse)" }
+            let to = printed(sorted[j], in: t).last
+            var part = from.chapter == chapter ? "\(from.verse)" : text(from)
+            if to != from { part += "–" + (to.chapter == from.chapter ? "\(to.verse)" : text(to)) }
+            chapter = to.chapter
             parts.append(part)
             i = j + 1
         }
         return "\(name) " + parts.joined(separator: ", ")
+    }
+}
+
+/// Umrechnung alter Markierungen. Bis Dezember 2026 zählten die französische, spanische, niederländische und polnische
+/// Ausgabe an rund 3.800 Stellen anders; `Resources/Bibel/umrechnung.txt` nennt je Ausgabe alt → neu.
+enum Renumbering {
+    struct Span: Sendable {
+        let chapter: Int
+        let first: Int
+        let last: Int
+        let newChapter: Int
+        let newFirst: Int
+    }
+
+    static func load(_ t: Translation, bundle: Bundle = .main) -> [String: [Span]] {
+        guard let url = bundle.url(forResource: "umrechnung", withExtension: "txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return [:] }
+        var result: [String: [Span]] = [:]
+        text.enumerateLines { line, _ in
+            let p = line.split(separator: "\t").map(String.init)
+            let n = p.dropFirst(2).compactMap { Int($0) }
+            guard p.count == 7, n.count == 5, p[0] == t.rawValue else { return }
+            result[p[1], default: []].append(Span(chapter: n[0], first: n[1], last: n[2], newChapter: n[3], newFirst: n[4]))
+        }
+        return result
+    }
+
+    /// Dieselbe Stelle in der heutigen Zählung (unverändert, wenn die Tabelle nichts nennt).
+    static func convert(_ ref: VerseRef, table: [String: [Span]]) -> VerseRef {
+        for s in table[ref.book] ?? [] where s.chapter == ref.chapter && ref.verse >= s.first && ref.verse <= s.last {
+            return VerseRef(book: ref.book, chapter: s.newChapter, verse: s.newFirst + ref.verse - s.first)
+        }
+        return ref
     }
 }
 

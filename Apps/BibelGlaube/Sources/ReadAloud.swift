@@ -36,6 +36,9 @@ final class ReadAloud {
     @ObservationIgnored private var index = 0
     @ObservationIgnored private var language = "de-DE"
     @ObservationIgnored private var rate = 1.0
+    /// iOS hat den Ton weggenommen (Anruf, Wecker, Kopfhörer gezogen): beim Weiterhören den Vers von vorn sprechen.
+    @ObservationIgnored private var wasInterrupted = false
+    @ObservationIgnored private var observers: [NSObjectProtocol] = []
     /// Kapitel ganz vorgelesen.
     @ObservationIgnored var onChapterEnd: ((ChapterRef) -> Void)?
 
@@ -57,7 +60,33 @@ final class ReadAloud {
         self.language = language
         self.rate = rate
         index = lines.firstIndex { $0.0 == verse } ?? 0
+        listenForInterruptions()
         speakCurrent()
+    }
+
+    /// Anruf, Wecker, andere App oder gezogene Kopfhörer: sofort auf Pause. Weiter geht es nur auf Wunsch.
+    func interrupted() {
+        guard state == .playing else { return }
+        engine.pause()
+        state = .paused
+        wasInterrupted = true
+    }
+
+    private func listenForInterruptions() {
+        guard observers.isEmpty else { return }
+        let center = NotificationCenter.default
+        observers = [
+            center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: nil) { [weak self] note in
+                let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+                guard raw.flatMap(AVAudioSession.InterruptionType.init(rawValue:)) == .began else { return }
+                Task { @MainActor [weak self] in self?.interrupted() }
+            },
+            center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: nil) { [weak self] note in
+                let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+                guard raw.flatMap(AVAudioSession.RouteChangeReason.init(rawValue:)) == .oldDeviceUnavailable else { return }
+                Task { @MainActor [weak self] in self?.interrupted() }
+            },
+        ]
     }
 
     func togglePause() {
@@ -65,6 +94,9 @@ final class ReadAloud {
         case .playing:
             engine.pause()
             state = .paused
+        case .paused where wasInterrupted:
+            engine.stop()
+            speakCurrent()
         case .paused:
             engine.resume()
             state = .playing
@@ -96,11 +128,15 @@ final class ReadAloud {
         verse = nil
         lines = []
         index = 0
+        wasInterrupted = false
+        observers.forEach { NotificationCenter.default.removeObserver($0) }
+        observers = []
     }
 
     private func speakCurrent() {
         verse = lines[index].0
         state = .playing
+        wasInterrupted = false
         engine.speak(lines[index].1, language: language, rate: rate)
     }
 

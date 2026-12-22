@@ -75,7 +75,7 @@ GEN	3	18	Both thorns and thistles it will yield for you, and you will eat the pl
 GEN	3	19	By the sweat of your brow you will eat your bread, until you return to the ground— because out of it were you taken. For dust you are, and to dust you shall return.”
 GEN	3	20	And Adam named his wife Eve, because she would be the mother of all the living.
 GEN	3	21	And the LORD God made garments of skin for Adam and his wife, and He clothed them.
-GEN	3	22	Then the LORD God said, “Behold, the man has become like one of Us, knowing good and evil. And now, lest he reach out his hand and take also from the tree of life, and eat, and live forever…”
+GEN	3	22	Then the LORD God said, “Behold, the man has become like one of Us, knowing good and evil. And now, lest he reach out his hand and take also from the tree of life, and eat, and live forever...”
 GEN	3	23	Therefore the LORD God banished him from the Garden of Eden to work the ground from which he had been taken.
 GEN	3	24	So He drove out the man and stationed cherubim on the east side of the Garden of Eden, along with a whirling sword of flame to guard the way to the tree of life.
 GEN	4	1	And Adam had relations with his wife Eve, and she conceived and gave birth to Cain. “With the help of the LORD I have brought forth a man,” she said.
@@ -337,7 +337,7 @@ GEN	13	17	Get up and walk around the land, through its length and breadth, for I
 GEN	13	18	So Abram moved his tent and went to live near the Oaks of Mamre at Hebron, where he built an altar to the LORD.
 GEN	14	1	In those days Amraphel king of Shinar, Arioch king of Ellasar, Chedorlaomer king of Elam, and Tidal king of Goiim
 GEN	14	2	went to war against Bera king of Sodom, Birsha king of Gomorrah, Shinab king of Admah, Shemeber king of Zeboiim, and the king of Bela (that is, Zoar).
-GEN	14	3	The latter five came as allies to the Valley of Siddim (that is, the Salt Sea ).
+GEN	14	3	The latter five came as allies to the Valley of Siddim (that is, the Salt Sea).
 GEN	14	4	For twelve years they had been subject to Chedorlaomer, but in the thirteenth year they rebelled.
 GEN	14	5	In the fourteenth year, Chedorlaomer and the kings allied with him went out and defeated the Rephaites in Ashteroth-karnaim, the Zuzites in Ham, the Emites in Shaveh-kiriathaim,
 GEN	14	6	and the Horites in the area of Mount Seir, as far as El-paran, which is near the desert.
@@ -2468,7 +2468,7 @@ EXO	32	28	The Levites did as Moses commanded, and that day about three thousand 
 EXO	32	29	Afterward, Moses said, “Today you have been ordained for service to the LORD, since each man went against his son and his brother; so the LORD has bestowed a blessing on you this day.”
 EXO	32	30	The next day Moses said to the people, “You have committed a great sin. Now I will go up to the LORD; perhaps I can make atonement for your sin.”
 EXO	32	31	So Moses returned to the LORD and said, “Oh, what a great sin these people have committed! They have made gods of gold for themselves.
-EXO	32	32	Yet now, if You would only forgive their sin…. But if not, please blot me out of the book that You have written.”
+EXO	32	32	Yet now, if You would only forgive their sin.... But if not, please blot me out of the book that You have written.”
 EXO	32	33	The LORD replied to Moses, “Whoever has sinned against Me, I will blot out of My book.
 EXO	32	34	Now go, lead the people to the place I described. Behold, My angel shall go before you. But on the day I settle accounts, I will punish them for their sin.”
 EXO	32	35	And the LORD sent a plague on the people because of what they had done with the calf that Aaron had made.
@@ -4990,7 +4990,7 @@ DEU	3	13	To the half-tribe of Manasseh I gave the rest of Gilead and all of Bash
 DEU	3	14	Jair, a descendant of Manasseh, took the whole region of Argob as far as the border of the Geshurites and Maacathites. He renamed Bashan after himself, Havvoth-jair, by which it is called to this day.
 DEU	3	15	To Machir I gave Gilead,
 DEU	3	16	and to the Reubenites and Gadites I gave the territory from Gilead to the Arnon Valley (the middle of the valley was the border) and up to the Jabbok River, the border of the Ammonites.
-DEU	3	17	The Jordan River in the Arabah bordered it from Chinnereth to the Sea of the Arabah (the Salt Sea ) with the slopes of Pisgah to the east.
+DEU	3	17	The Jordan River in the Arabah bordered it from Chinnereth to the Sea of the Arabah (the Salt Sea) with the slopes of Pisgah to the east.
 DEU	3	18	At that time I commanded you: “The LORD your God has given you this land to possess. All your men of valor are to cross over, armed for battle, ahead of your brothers, the Israelites.
 DEU	3	19	But your wives, your children, and your livestock—I know that you have much livestock—may remain in the cities I have given you,
 DEU	3	20	until the LORD gives rest to your brothers as He has to you, and they too have taken possession of the land that the LORD your God is giving them across the Jordan. Then each of you may return to the possession I have given you.”
@@ -5907,7 +5907,7 @@ JOS	3	12	Now choose twelve men from the tribes of Israel, one from each tribe.
 JOS	3	13	When the feet of the priests who carry the ark of the LORD—the Lord of all the earth—touch down in the waters of the Jordan, its flowing waters will be cut off and will stand up in a heap.”
 JOS	3	14	So when the people broke camp to cross the Jordan, the priests carried the ark of the covenant ahead of them.
 JOS	3	15	Now the Jordan overflows its banks throughout the harvest season. But as soon as the priests carrying the ark reached the Jordan and their feet touched the water’s edge,
-JOS	3	16	the flowing water stood still. It backed up as far upstream as Adam, a city in the area of Zarethan, while the water flowing toward the Sea of the Arabah (the Salt Sea ) was completely cut off. So the people crossed over opposite Jericho.
+JOS	3	16	the flowing water stood still. It backed up as far upstream as Adam, a city in the area of Zarethan, while the water flowing toward the Sea of the Arabah (the Salt Sea) was completely cut off. So the people crossed over opposite Jericho.
 JOS	3	17	The priests carrying the ark of the covenant of the LORD stood firm on dry ground in the middle of the Jordan, while all Israel crossed over the dry ground, until the entire nation had crossed the Jordan.
 JOS	4	1	When the whole nation had finished crossing the Jordan, the LORD said to Joshua,
 JOS	4	2	“Choose twelve men from among the people, one from each tribe,
@@ -6131,7 +6131,7 @@ JOS	11	22	No Anakim were left in the land of the Israelites; only in Gaza, Gath,
 JOS	11	23	So Joshua took the entire land, in keeping with all that the LORD had spoken to Moses. And Joshua gave it as an inheritance to Israel according to the allotments to their tribes. Then the land had rest from war.
 JOS	12	1	Now these are the kings of the land whom the Israelites struck down and whose lands they took beyond the Jordan to the east, from the Arnon Valley to Mount Hermon, including all the Arabah eastward:
 JOS	12	2	Sihon king of the Amorites, who lived in Heshbon. He ruled from Aroer on the rim of the Arnon Valley, along the middle of the valley, up to the Jabbok River (the border of the Ammonites), that is, half of Gilead,
-JOS	12	3	as well as the Arabah east of the Sea of Chinnereth to the Sea of the Arabah (the Salt Sea ), eastward through Beth-jeshimoth, and southward below the slopes of Pisgah.
+JOS	12	3	as well as the Arabah east of the Sea of Chinnereth to the Sea of the Arabah (the Salt Sea), eastward through Beth-jeshimoth, and southward below the slopes of Pisgah.
 JOS	12	4	And Og king of Bashan, one of the remnant of the Rephaim, who lived in Ashtaroth and Edrei.
 JOS	12	5	He ruled over Mount Hermon, Salecah, all of Bashan up to the border of the Geshurites and Maacathites, and half of Gilead to the border of Sihon king of Heshbon.
 JOS	12	6	Moses, the servant of the LORD, and the Israelites had struck them down and given their land as an inheritance to the Reubenites, the Gadites, and the half-tribe of Manasseh.
@@ -6179,7 +6179,7 @@ JOS	13	23	And the border of the Reubenites was the bank of the Jordan. This was 
 JOS	13	24	This is what Moses had given to the clans of the tribe of Gad:
 JOS	13	25	The territory of Jazer, all the cities of Gilead, and half the land of the Ammonites as far as Aroer, near Rabbah;
 JOS	13	26	the territory from Heshbon to Ramath-mizpeh and Betonim, and from Mahanaim to the border of Debir;
-JOS	13	27	and in the valley, Beth-haram, Beth-nimrah, Succoth, and Zaphon, with the rest of the kingdom of Sihon king of Heshbon (the territory on the east side of the Jordan up to the edge of the Sea of Chinnereth ).
+JOS	13	27	and in the valley, Beth-haram, Beth-nimrah, Succoth, and Zaphon, with the rest of the kingdom of Sihon king of Heshbon (the territory on the east side of the Jordan up to the edge of the Sea of Chinnereth).
 JOS	13	28	This was the inheritance of the clans of the Gadites, including the cities and villages.
 JOS	13	29	This is what Moses had given to the clans of the half-tribe of Manasseh, that is, to half the tribe of the descendants of Manasseh:
 JOS	13	30	The territory from Mahanaim through all Bashan—all the kingdom of Og king of Bashan, including all the towns of Jair that are in Bashan, sixty cities;
@@ -8278,7 +8278,7 @@ RUT	4	22	Obed was the father of Jesse, and Jesse was the father of David.
 2SA	11	18	Joab sent to David a full account of the battle
 2SA	11	19	and instructed the messenger, “When you have finished giving the king all the details of the battle,
 2SA	11	20	if the king’s anger flares, he may ask you, ‘Why did you get so close to the city to fight? Did you not realize they would shoot from atop the wall?
-2SA	11	21	Who was the one to strike Abimelech son of Jerubbesheth ? Was it not a woman who dropped an upper millstone on him from the wall, so that he died in Thebez? Why did you get so close to the wall?’ If so, then you are to say, ‘Your servant Uriah the Hittite is dead as well.’”
+2SA	11	21	Who was the one to strike Abimelech son of Jerubbesheth? Was it not a woman who dropped an upper millstone on him from the wall, so that he died in Thebez? Why did you get so close to the wall?’ If so, then you are to say, ‘Your servant Uriah the Hittite is dead as well.’”
 2SA	11	22	So the messenger set out and reported to David all that Joab had sent him to say.
 2SA	11	23	The messenger said to David, “The men overpowered us and came out against us in the field, but we drove them back to the entrance of the gate.
 2SA	11	24	Then the archers shot at your servants from the wall, and some of the king’s servants were killed. And your servant Uriah the Hittite is dead as well.”
@@ -8982,7 +8982,7 @@ RUT	4	22	Obed was the father of Jesse, and Jesse was the father of David.
 1KI	7	47	Solomon left all these articles unweighed, because there were so many. The weight of the bronze could not be determined.
 1KI	7	48	Solomon also made all the furnishings for the house of the LORD: the golden altar; the golden table on which was placed the Bread of the Presence;
 1KI	7	49	the lampstands of pure gold in front of the inner sanctuary, five on the right side and five on the left; the gold flowers, lamps, and tongs;
-1KI	7	50	the pure gold basins, wick trimmers, sprinkling bowls, ladles, and censers; and the gold hinges for the doors of the inner temple (that is, the Most Holy Place ) as well as for the doors of the main hall of the temple.
+1KI	7	50	the pure gold basins, wick trimmers, sprinkling bowls, ladles, and censers; and the gold hinges for the doors of the inner temple (that is, the Most Holy Place) as well as for the doors of the main hall of the temple.
 1KI	7	51	So all the work that King Solomon had performed for the house of the LORD was completed. Then Solomon brought in the items his father David had dedicated—the silver, the gold, and the furnishings—and he placed them in the treasuries of the house of the LORD.
 1KI	8	1	At that time Solomon assembled before him in Jerusalem the elders of Israel—all the tribal heads and family leaders of the Israelites—to bring up the ark of the covenant of the LORD from Zion, the City of David.
 1KI	8	2	And all the men of Israel came together to King Solomon at the feast in the seventh month, the month of Ethanim.
@@ -9911,7 +9911,7 @@ RUT	4	22	Obed was the father of Jesse, and Jesse was the father of David.
 2KI	14	14	He took all the gold and silver and all the articles found in the house of the LORD and in the treasuries of the royal palace, as well as some hostages. Then he returned to Samaria.
 2KI	14	15	As for the rest of the acts of Jehoash, along with his accomplishments, his might, and how he waged war against Amaziah king of Judah, are they not written in the Book of the Chronicles of the Kings of Israel?
 2KI	14	16	And Jehoash rested with his fathers and was buried in Samaria with the kings of Israel. And his son Jeroboam reigned in his place.
-2KI	14	17	Amaziah son of Joash king of Judah lived for fifteen years after the death of Jehoash son of Jehoahaz king of Israel.
+2KI	14	17	Amaziah son of Joash king of Judah lived for fifteen years after the death of Joash son of Jehoahaz king of Israel.
 2KI	14	18	As for the rest of the acts of Amaziah, are they not written in the Book of the Chronicles of the Kings of Judah?
 2KI	14	19	And conspirators plotted against Amaziah in Jerusalem, and he fled to Lachish. But men were sent after him to Lachish, and they killed him there.
 2KI	14	20	They carried him back on horses and buried him in Jerusalem with his fathers in the City of David.
@@ -10514,7 +10514,7 @@ RUT	4	22	Obed was the father of Jesse, and Jesse was the father of David.
 1CH	6	59	Ashan, Juttah, and Beth-shemesh, together with their pasturelands.
 1CH	6	60	And from the tribe of Benjamin they were given Gibeon, Geba, Alemeth, and Anathoth, together with their pasturelands. So they had thirteen cities in all among their families.
 1CH	6	61	To the rest of the Kohathites, ten cities were allotted from the half-tribe of Manasseh.
-1CH	6	62	The Gershomites , according to their clans, were allotted thirteen cities from the tribes of Issachar, Asher, Naphtali, and Manasseh in Bashan.
+1CH	6	62	The Gershomites, according to their clans, were allotted thirteen cities from the tribes of Issachar, Asher, Naphtali, and Manasseh in Bashan.
 1CH	6	63	The Merarites, according to their families, were allotted twelve cities from the tribes of Reuben, Gad, and Zebulun.
 1CH	6	64	So the Israelites gave to the Levites these cities and their pasturelands.
 1CH	6	65	They assigned by lot the cities named above from the tribes of Judah, Simeon, and Benjamin.
@@ -11456,7 +11456,7 @@ RUT	4	22	Obed was the father of Jesse, and Jesse was the father of David.
 2CH	13	2	and he reigned in Jerusalem three years. His mother’s name was Micaiah daughter of Uriel; she was from Gibeah. And there was war between Abijah and Jeroboam.
 2CH	13	3	Abijah went into battle with an army of 400,000 chosen men, while Jeroboam drew up in formation against him with 800,000 chosen and mighty men of valor.
 2CH	13	4	Then Abijah stood on Mount Zemaraim in the hill country of Ephraim and said, “Hear me, O Jeroboam and all Israel!
-2CH	13	5	Do you not know that the LORD, the God of Israel, has given the kingship of Israel to David and his descendants forever by a covenant of salt ?
+2CH	13	5	Do you not know that the LORD, the God of Israel, has given the kingship of Israel to David and his descendants forever by a covenant of salt?
 2CH	13	6	Yet Jeroboam son of Nebat, a servant of Solomon son of David, rose up and rebelled against his master.
 2CH	13	7	Then worthless and wicked men gathered around him to resist Rehoboam son of Solomon when he was young, inexperienced, and unable to resist them.
 2CH	13	8	And now you think you can resist the kingdom of the LORD, which is in the hands of David’s descendants. You are indeed a vast army, and you have with you the golden calves that Jeroboam made for you as gods.
@@ -12065,7 +12065,7 @@ EZR	2	36	The priests: The descendants of Jedaiah (through the house of Jeshua), 
 EZR	2	37	the descendants of Immer, 1,052;
 EZR	2	38	the descendants of Pashhur, 1,247;
 EZR	2	39	and the descendants of Harim, 1,017.
-EZR	2	40	The Levites: the descendants of Jeshua and Kadmiel (through the line of Hodaviah ), 74.
+EZR	2	40	The Levites: the descendants of Jeshua and Kadmiel (through the line of Hodaviah), 74.
 EZR	2	41	The singers: the descendants of Asaph, 128.
 EZR	2	42	The gatekeepers: the descendants of Shallum, the descendants of Ater, the descendants of Talmon, the descendants of Akkub, the descendants of Hatita, and the descendants of Shobai, 139 in all.
 EZR	2	43	The temple servants: the descendants of Ziha, the descendants of Hasupha, the descendants of Tabbaoth,
@@ -12461,7 +12461,7 @@ NEH	7	39	The priests: the descendants of Jedaiah (through the house of Jeshua), 
 NEH	7	40	the descendants of Immer, 1,052;
 NEH	7	41	the descendants of Pashhur, 1,247;
 NEH	7	42	and the descendants of Harim, 1,017.
-NEH	7	43	The Levites: the descendants of Jeshua (through Kadmiel, through the line of Hodevah ), 74.
+NEH	7	43	The Levites: the descendants of Jeshua (through Kadmiel, through the line of Hodevah), 74.
 NEH	7	44	The singers: the descendants of Asaph, 148.
 NEH	7	45	The gatekeepers: the descendants of Shallum, the descendants of Ater, the descendants of Talmon, the descendants of Akkub, the descendants of Hatita, and the descendants of Shobai, 138 in all.
 NEH	7	46	The temple servants: the descendants of Ziha, the descendants of Hasupha, the descendants of Tabbaoth,
@@ -12824,7 +12824,7 @@ EST	8	5	“If it pleases the king,” she said, “and if I have found favor in 
 EST	8	6	For how could I bear to see the disaster that would befall my people? How could I bear to see the destruction of my kindred?”
 EST	8	7	So King Xerxes said to Esther the Queen and Mordecai the Jew, “Behold, I have given Haman’s estate to Esther, and he was hanged on the gallows because he attacked the Jews.
 EST	8	8	Now you may write in the king’s name as you please regarding the Jews, and seal it with the royal signet ring. For a decree that is written in the name of the king and sealed with the royal signet ring cannot be revoked.”
-EST	8	9	At once the royal scribes were summoned, and on the twenty-third day of the third month (the month of Sivan ), they recorded all of Mordecai’s orders to the Jews and to the satraps, governors, and princes of the 127 provinces from India to Cush —writing to each province in its own script, to every people in their own language, and to the Jews in their own script and language.
+EST	8	9	At once the royal scribes were summoned, and on the twenty-third day of the third month (the month of Sivan), they recorded all of Mordecai’s orders to the Jews and to the satraps, governors, and princes of the 127 provinces from India to Cush —writing to each province in its own script, to every people in their own language, and to the Jews in their own script and language.
 EST	8	10	Mordecai wrote in the name of King Xerxes and sealed it with the royal signet ring. He sent the documents by mounted couriers riding on swift horses bred from the royal mares.
 EST	8	11	By these letters the king permitted the Jews in each and every city the right to assemble and defend themselves, to destroy, kill, and annihilate all the forces of any people or province hostile to them, including women and children, and to plunder their possessions.
 EST	8	12	The single day appointed throughout all the provinces of King Xerxes was the thirteenth day of the twelfth month, the month of Adar.
@@ -12982,7 +12982,7 @@ JOB	6	2	“If only my grief could be weighed and placed with my calamity on the 
 JOB	6	3	For then it would outweigh the sand of the seas— no wonder my words have been rash.
 JOB	6	4	For the arrows of the Almighty have pierced me; my spirit drinks in their poison; the terrors of God are arrayed against me.
 JOB	6	5	Does a wild donkey bray over fresh grass, or an ox low over its fodder?
-JOB	6	6	Is tasteless food eaten without salt, or is there flavor in the white of an egg ?
+JOB	6	6	Is tasteless food eaten without salt, or is there flavor in the white of an egg?
 JOB	6	7	My soul refuses to touch them; they are loathsome food to me.
 JOB	6	8	If only my request were granted and God would fulfill my hope:
 JOB	6	9	that God would be willing to crush me, to unleash His hand and cut me off!
@@ -13026,7 +13026,7 @@ JOB	7	16	I loathe my life! I would not live forever. Leave me alone, for my days
 JOB	7	17	What is man that You should exalt him, that You should set Your heart upon him,
 JOB	7	18	that You attend to him every morning, and test him every moment?
 JOB	7	19	Will You never look away from me, or leave me alone to swallow my spittle?
-JOB	7	20	If I have sinned, what have I done to You, O watcher of mankind? Why have You made me Your target, so that I am a burden to You ?
+JOB	7	20	If I have sinned, what have I done to You, O watcher of mankind? Why have You made me Your target, so that I am a burden to You?
 JOB	7	21	Why do You not pardon my transgression and take away my iniquity? For soon I will lie down in the dust; You will seek me, but I will be no more.”
 JOB	8	1	Then Bildad the Shuhite replied:
 JOB	8	2	“How long will you go on saying such things? The words of your mouth are a blustering wind.
@@ -13068,7 +13068,7 @@ JOB	9	15	For even if I were right, I could not answer. I could only beg my Judge
 JOB	9	16	If I summoned Him and He answered me, I do not believe He would listen to my voice.
 JOB	9	17	For He would crush me with a tempest and multiply my wounds without cause.
 JOB	9	18	He does not let me catch my breath, but overwhelms me with bitterness.
-JOB	9	19	If it is a matter of strength, He is indeed mighty! If it is a matter of justice, who can summon Him ?
+JOB	9	19	If it is a matter of strength, He is indeed mighty! If it is a matter of justice, who can summon Him?
 JOB	9	20	Even if I were righteous, my mouth would condemn me; if I were blameless, it would declare me guilty.
 JOB	9	21	Though I am blameless, I have no concern for myself; I despise my own life.
 JOB	9	22	It is all the same, and so I say, ‘He destroys both the blameless and the wicked.’
@@ -13787,7 +13787,7 @@ JOB	37	16	Do you understand how the clouds float, those wonders of Him who is pe
 JOB	37	17	You whose clothes get hot when the land lies hushed under the south wind,
 JOB	37	18	can you, like Him, spread out the skies to reflect the heat like a mirror of bronze?
 JOB	37	19	Teach us what we should say to Him; we cannot draw up our case when our faces are in darkness.
-JOB	37	20	Should He be told that I want to speak? Would a man ask to be swallowed up ?
+JOB	37	20	Should He be told that I want to speak? Would a man ask to be swallowed up?
 JOB	37	21	Now no one can gaze at the sun when it is bright in the skies after the wind has swept them clean.
 JOB	37	22	Out of the north He comes in golden splendor; awesome majesty surrounds Him.
 JOB	37	23	The Almighty is beyond our reach; He is exalted in power! In His justice and great righteousness He does not oppress.
@@ -13967,7 +13967,7 @@ PSA	3	7	Arise, O LORD! Save me, O my God! Strike all my enemies on the jaw; brea
 PSA	3	8	Salvation belongs to the LORD; may Your blessing be on Your people. Selah
 PSA	4	0	For the choirmaster. With stringed instruments. A Psalm of David.
 PSA	4	1	Answer me when I call, O God of my righteousness! You have relieved my distress; show me grace and hear my prayer.
-PSA	4	2	How long, O men, will my honor be maligned? How long will you love vanity and seek after lies ? Selah
+PSA	4	2	How long, O men, will my honor be maligned? How long will you love vanity and seek after lies? Selah
 PSA	4	3	Know that the LORD has set apart the godly for Himself; the LORD hears when I call to Him.
 PSA	4	4	Be angry, yet do not sin; on your bed, search your heart and be still. Selah
 PSA	4	5	Offer the sacrifices of the righteous and trust in the LORD.
@@ -15399,7 +15399,7 @@ PSA	88	7	Your wrath weighs heavily upon me; all Your waves have submerged me. Se
 PSA	88	8	You have removed my friends from me; You have made me repulsive to them; I am confined and cannot escape.
 PSA	88	9	My eyes grow dim with grief. I call to You daily, O LORD; I spread out my hands to You.
 PSA	88	10	Do You work wonders for the dead? Do departed spirits rise up to praise You? Selah
-PSA	88	11	Can Your loving devotion be proclaimed in the grave, Your faithfulness in Abaddon ?
+PSA	88	11	Can Your loving devotion be proclaimed in the grave, Your faithfulness in Abaddon?
 PSA	88	12	Will Your wonders be known in the darkness, or Your righteousness in the land of oblivion?
 PSA	88	13	But to You, O LORD, I cry for help; in the morning my prayer comes before You.
 PSA	88	14	Why, O LORD, do You reject me? Why do You hide Your face from me?
@@ -17671,7 +17671,7 @@ SNG	1	16	How handsome you are, my beloved! Oh, how delightful! The soft grass is
 SNG	1	17	The beams of our house are cedars; our rafters are fragrant firs.
 SNG	2	1	I am a rose of Sharon, a lily of the valley.
 SNG	2	2	Like a lily among the thorns is my darling among the maidens.
-SNG	2	3	Like an apple tree among the trees of the forest is my beloved among the young men. I delight to sit in his shade, and his fruit is sweet to my taste.
+SNG	2	3	Like an apricot tree among the trees of the forest is my beloved among the young men. I delight to sit in his shade, and his fruit is sweet to my taste.
 SNG	2	4	He has brought me to the house of wine, and his banner over me is love.
 SNG	2	5	Sustain me with raisins; refresh me with apples, for I am faint with love.
 SNG	2	6	His left hand is under my head, and his right arm embraces me.
@@ -17741,7 +17741,7 @@ SNG	6	9	but my dove, my perfect one, is unique, the favorite of the mother who b
 SNG	6	10	Who is this who shines like the dawn, as fair as the moon, as bright as the sun, as majestic as the stars in procession?
 SNG	6	11	I went down to the walnut grove to see the blossoms of the valley, to see if the vines were budding or the pomegranates were in bloom.
 SNG	6	12	Before I realized it, my desire had set me among the royal chariots of my people.
-SNG	6	13	Come back, come back, O Shulammite! Come back, come back, that we may gaze upon you. Why do you look at the Shulammite, as on the dance of Mahanaim ?
+SNG	6	13	Come back, come back, O Shulammite! Come back, come back, that we may gaze upon you. Why do you look at the Shulammite, as on the dance of Mahanaim?
 SNG	7	1	How beautiful are your sandaled feet, O daughter of the prince! The curves of your thighs are like jewels, the handiwork of a master.
 SNG	7	2	Your navel is a rounded goblet; it never lacks blended wine. Your waist is a mound of wheat encircled by the lilies.
 SNG	7	3	Your breasts are like two fawns, twins of a gazelle.
@@ -17763,7 +17763,7 @@ SNG	8	5	Who is this coming up from the wilderness, leaning on her beloved? I rou
 SNG	8	6	Set me as a seal over your heart, as a seal upon your arm. For love is as strong as death, its jealousy as unrelenting as Sheol. Its sparks are fiery flames, the fiercest blaze of all.
 SNG	8	7	Mighty waters cannot quench love; rivers cannot sweep it away. If a man were to give all the wealth of his house for love, his offer would be utterly scorned.
 SNG	8	8	We have a little sister, and her breasts are not yet grown. What shall we do for our sister on the day she is spoken for?
-SNG	8	9	If she is a wall, we will build a tower of silver upon her. If she is a door, we will enclose her with panels of cedar.
+SNG	8	9	If she is a wall, we will build a tower of silver to protect her. If she is a door, we will enclose her with panels of cedar.
 SNG	8	10	I am a wall, and my breasts are like towers. So I have become in his eyes like one who brings peace.
 SNG	8	11	Solomon had a vineyard in Baal-hamon. He leased it to the tenants. For its fruit, each was to bring a thousand shekels of silver.
 SNG	8	12	But my own vineyard is mine to give; the thousand shekels are for you, O Solomon, and two hundred are for those who tend its fruit.
@@ -18567,7 +18567,7 @@ ISA	40	29	He gives power to the faint and increases the strength of the weak.
 ISA	40	30	Even youths grow tired and weary, and young men stumble and fall.
 ISA	40	31	But those who wait upon the LORD will renew their strength; they will mount up with wings like eagles; they will run and not grow weary, they will walk and not faint.
 ISA	41	1	“Be silent before Me, O islands, and let the peoples renew their strength. Let them come forward and testify; let us together draw near for judgment.
-ISA	41	2	Who has aroused one from the east and called him to his feet in righteousness ? He hands nations over to him and subdues kings before him. He turns them to dust with his sword, to windblown chaff with his bow.
+ISA	41	2	Who has aroused one from the east and called him to his feet in righteousness? He hands nations over to him and subdues kings before him. He turns them to dust with his sword, to windblown chaff with his bow.
 ISA	41	3	He pursues them, going on safely, hardly touching the path with his feet.
 ISA	41	4	Who has performed this and carried it out, calling forth the generations from the beginning? I, the LORD—the first and the last— I am He.”
 ISA	41	5	The islands see and fear; the ends of the earth tremble. They approach and come forward.
@@ -19097,7 +19097,7 @@ JER	2	14	Is Israel a slave? Was he born into slavery? Why then has he become pre
 JER	2	15	The young lions have roared at him; they have growled with a loud voice. They have laid waste his land; his cities lie in ruins, without inhabitant.
 JER	2	16	The men of Memphis and Tahpanhes have shaved the crown of your head.
 JER	2	17	Have you not brought this on yourself by forsaking the LORD your God when He led you in the way?
-JER	2	18	Now what will you gain on your way to Egypt to drink the waters of the Nile ? What will you gain on your way to Assyria to drink the waters of the Euphrates ?
+JER	2	18	Now what will you gain on your way to Egypt to drink the waters of the Nile? What will you gain on your way to Assyria to drink the waters of the Euphrates?
 JER	2	19	Your own evil will discipline you; your own apostasies will reprimand you. Consider and realize how evil and bitter it is for you to forsake the LORD your God and to have no fear of Me,” declares the Lord GOD of Hosts.
 JER	2	20	“For long ago you broke your yoke and tore off your chains, saying, ‘I will not serve!’ Indeed, on every high hill and under every green tree you lay down as a prostitute.
 JER	2	21	I had planted you like a choice vine from the very best seed. How could you turn yourself before Me into a rotten, wild vine?
@@ -22285,7 +22285,7 @@ HOS	5	15	Then I will return to My place until they admit their guilt and seek My
 HOS	6	1	Come, let us return to the LORD. For He has torn us to pieces, but He will heal us; He has wounded us, but He will bind up our wounds.
 HOS	6	2	After two days He will revive us; on the third day He will raise us up, that we may live in His presence.
 HOS	6	3	So let us know— let us press on to know the LORD. As surely as the sun rises, He will appear; He will come to us like the rain, like the spring showers that water the earth.
-HOS	6	4	What shall I do with you, O Ephraim ? What shall I do with you, O Judah? For your loyalty is like a morning mist, like the early dew that vanishes.
+HOS	6	4	What shall I do with you, O Ephraim? What shall I do with you, O Judah? For your loyalty is like a morning mist, like the early dew that vanishes.
 HOS	6	5	Therefore I have hewn them by the prophets; I have slain them by the words of My mouth, and My judgments go forth like lightning.
 HOS	6	6	For I desire mercy, not sacrifice, and the knowledge of God rather than burnt offerings.
 HOS	6	7	But they, like Adam, have transgressed the covenant; there they were unfaithful to Me.
@@ -23179,7 +23179,7 @@ ZEC	13	2	And on that day, declares the LORD of Hosts, I will erase the names of 
 ZEC	13	3	And if anyone still prophesies, his father and mother who bore him will say to him, ‘You shall not remain alive, because you have spoken falsely in the name of the LORD.’ When he prophesies, his father and mother who bore him will pierce him through.
 ZEC	13	4	And on that day every prophet who prophesies will be ashamed of his vision, and he will not put on a hairy cloak in order to deceive.
 ZEC	13	5	He will say, ‘I am not a prophet; I work the land, for I was purchased as a servant in my youth.’
-ZEC	13	6	If someone asks him, ‘What are these wounds on your chest ?’ he will answer, ‘These are the wounds I received in the house of my friends.’
+ZEC	13	6	If someone asks him, ‘What are these wounds on your chest?’ he will answer, ‘These are the wounds I received in the house of my friends.’
 ZEC	13	7	Awake, O sword, against My Shepherd, against the man who is My Companion, declares the LORD of Hosts. Strike the Shepherd, and the sheep will be scattered, and I will turn My hand against the little ones.
 ZEC	13	8	And in all the land, declares the LORD, two-thirds will be cut off and perish, but a third will be left in it.
 ZEC	13	9	This third I will bring through the fire; I will refine them like silver and test them like gold. They will call on My name, and I will answer them. I will say, ‘They are My people,’ and they will say, ‘The LORD is our God.’”
@@ -23210,7 +23210,7 @@ MAL	1	3	but Esau I have hated, and I have made his mountains a wasteland and lef
 MAL	1	4	Though Edom may say, “We have been devastated, but we will rebuild the ruins,” this is what the LORD of Hosts says: “They may build, but I will demolish. They will be called the Land of Wickedness, and a people with whom the LORD is indignant forever.
 MAL	1	5	You will see this with your own eyes, and you yourselves will say, ‘The LORD is great—even beyond the borders of Israel.’”
 MAL	1	6	“A son honors his father, and a servant his master. But if I am a father, where is My honor? And if I am a master, where is your fear of Me?” says the LORD of Hosts to you priests who despise My name. “But you ask, ‘How have we despised Your name?’
-MAL	1	7	By presenting defiled food on My altar. But you ask, ‘How have we defiled You ?’ By saying that the table of the LORD is contemptible.
+MAL	1	7	By presenting defiled food on My altar. But you ask, ‘How have we defiled You?’ By saying that the table of the LORD is contemptible.
 MAL	1	8	When you offer blind animals for sacrifice, is it not wrong? And when you present the lame and sick ones, is it not wrong? Try offering them to your governor! Would he be pleased with you or show you favor?” asks the LORD of Hosts.
 MAL	1	9	“But ask now for God’s favor. Will He be gracious? Since this has come from your hands, will He show you favor?” asks the LORD of Hosts.
 MAL	1	10	“Oh, that one of you would shut the temple doors, so that you would no longer kindle useless fires on My altar! I take no pleasure in you,” says the LORD of Hosts, “and I will accept no offering from your hands.
@@ -23499,7 +23499,7 @@ MAT	9	2	Just then some men brought to Him a paralytic lying on a mat. When Jesus
 MAT	9	3	On seeing this, some of the scribes said to themselves, “This man is blaspheming!”
 MAT	9	4	But Jesus knew what they were thinking and said, “Why do you harbor evil in your hearts?
 MAT	9	5	Which is easier: to say, ‘Your sins are forgiven,’ or to say, ‘Get up and walk?’
-MAT	9	6	But so that you may know that the Son of Man has authority on earth to forgive sins…” Then He said to the paralytic, “Get up, pick up your mat, and go home.”
+MAT	9	6	But so that you may know that the Son of Man has authority on earth to forgive sins...” Then He said to the paralytic, “Get up, pick up your mat, and go home.”
 MAT	9	7	And the man got up and went home.
 MAT	9	8	When the crowds saw this, they were filled with awe and glorified God, who had given such authority to men.
 MAT	9	9	As Jesus went on from there, He saw a man named Matthew sitting at the tax booth. “Follow Me,” He told him, and Matthew got up and followed Him.
@@ -24381,7 +24381,7 @@ MRK	2	6	But some of the scribes were sitting there and thinking in their hearts,
 MRK	2	7	“Why does this man speak like this? He is blaspheming! Who can forgive sins but God alone?”
 MRK	2	8	At once Jesus knew in His spirit that they were thinking this way within themselves. “Why are you thinking these things in your hearts?” He asked.
 MRK	2	9	“Which is easier: to say to a paralytic, ‘Your sins are forgiven,’ or to say, ‘Get up, pick up your mat, and walk’?
-MRK	2	10	But so that you may know that the Son of Man has authority on earth to forgive sins…” He said to the paralytic,
+MRK	2	10	But so that you may know that the Son of Man has authority on earth to forgive sins...” He said to the paralytic,
 MRK	2	11	“I tell you, get up, pick up your mat, and go home.”
 MRK	2	12	And immediately the man got up, picked up his mat, and walked out in front of them all. As a result, they were all astounded and glorified God, saying, “We have never seen anything like this!”
 MRK	2	13	Once again Jesus went out beside the sea. All the people came to Him, and He taught them there.
@@ -24779,7 +24779,7 @@ MRK	11	28	“By what authority are You doing these things?” they asked. “And
 MRK	11	29	“I will ask you one question,” Jesus replied, “and if you answer Me, I will tell you by what authority I am doing these things.
 MRK	11	30	John’s baptism—was it from heaven or from men? Answer Me!”
 MRK	11	31	They deliberated among themselves what they should answer: “If we say, ‘From heaven,’ He will ask, ‘Why then did you not believe him?’
-MRK	11	32	But if we say, ‘From men’…” they were afraid of the people, for they all held that John truly was a prophet.
+MRK	11	32	But if we say, ‘From men’...” they were afraid of the people, for they all held that John truly was a prophet.
 MRK	11	33	So they answered, “We do not know.” And Jesus replied, “Neither will I tell you by what authority I am doing these things.”
 MRK	12	1	Then Jesus began to speak to them in parables: “A man planted a vineyard. He put a wall around it, dug a wine vat, and built a watchtower. Then he rented it out to some tenants and went away on a journey.
 MRK	12	2	At harvest time, he sent a servant to the tenants to collect his share of the fruit of the vineyard.
@@ -25128,7 +25128,7 @@ LUK	2	45	When they could not find Him, they returned to Jerusalem to search for 
 LUK	2	46	Finally, after three days they found Him in the temple courts, sitting among the teachers, listening to them and asking them questions.
 LUK	2	47	And all who heard Him were astounded at His understanding and His answers.
 LUK	2	48	When His parents saw Him, they were astonished. “Child, why have You done this to us?” His mother asked. “Your father and I have been anxiously searching for You.”
-LUK	2	49	“Why were you looking for Me?” He asked. “Did you not know that I had to be in My Father’s house ?”
+LUK	2	49	“Why were you looking for Me?” He asked. “Did you not know that I had to be in My Father’s house?”
 LUK	2	50	But they did not understand the statement He was making to them.
 LUK	2	51	Then He went down to Nazareth with them and was obedient to them. But His mother treasured up all these things in her heart.
 LUK	2	52	And Jesus grew in wisdom and stature, and in favor with God and man.
@@ -25237,7 +25237,7 @@ LUK	5	20	When Jesus saw their faith, He said, “Friend, your sins are forgiven.
 LUK	5	21	But the scribes and Pharisees began thinking to themselves, “Who is this man who speaks blasphemy? Who can forgive sins but God alone?”
 LUK	5	22	Knowing what they were thinking, Jesus replied, “Why are you thinking these things in your hearts?
 LUK	5	23	Which is easier: to say, ‘Your sins are forgiven,’ or to say, ‘Get up and walk?’
-LUK	5	24	But so that you may know that the Son of Man has authority on the earth to forgive sins…” He said to the paralytic, “I tell you, get up, pick up your mat, and go home.”
+LUK	5	24	But so that you may know that the Son of Man has authority on the earth to forgive sins...” He said to the paralytic, “I tell you, get up, pick up your mat, and go home.”
 LUK	5	25	And immediately the man stood up before them, took what he had been lying on, and went home glorifying God.
 LUK	5	26	Everyone was taken with amazement and glorified God. They were filled with awe and said, “We have seen remarkable things today.”
 LUK	5	27	After this, Jesus went out and saw a tax collector named Levi sitting at the tax booth. “Follow Me,” He told him,
@@ -26578,7 +26578,7 @@ JHN	9	31	We know that God does not listen to sinners, but He does listen to the 
 JHN	9	32	Never before has anyone heard of opening the eyes of a man born blind.
 JHN	9	33	If this man were not from God, He could do no such thing.”
 JHN	9	34	They replied, “You were born in utter sin, and you are instructing us?” And they threw him out.
-JHN	9	35	When Jesus heard that they had thrown him out, He found the man and said, “Do you believe in the Son of Man ?”
+JHN	9	35	When Jesus heard that they had thrown him out, He found the man and said, “Do you believe in the Son of Man?”
 JHN	9	36	“Who is He, Sir?” he replied. “Tell me so that I may believe in Him.”
 JHN	9	37	“You have already seen Him,” Jesus answered. “He is the One speaking with you.”
 JHN	9	38	“Lord, I believe,” he said. And he worshiped Jesus.
@@ -28974,7 +28974,7 @@ ROM	16	27	to the only wise God be glory forever through Jesus Christ! Amen.
 2CO	4	14	knowing that the One who raised the Lord Jesus will also raise us with Jesus and present us with you in His presence.
 2CO	4	15	All this is for your benefit, so that the grace that is extending to more and more people may overflow in thanksgiving, to the glory of God.
 2CO	4	16	Therefore we do not lose heart. Though our outer self is wasting away, yet our inner self is being renewed day by day.
-2CO	4	17	For our light and momentary affliction is producing for us an eternal weight of glory that is far beyond comparison.
+2CO	4	17	For our light and momentary affliction is producing for us an eternal glory that is far beyond comparison.
 2CO	4	18	So we fix our eyes not on what is seen, but on what is unseen. For what is seen is temporary, but what is unseen is eternal.
 2CO	5	1	Now we know that if the earthly tent we live in is dismantled, we have a building from God, an eternal house in heaven, not built by human hands.
 2CO	5	2	For in this tent we groan, longing to be clothed with our heavenly dwelling,
@@ -29350,7 +29350,7 @@ EPH	2	19	Therefore you are no longer strangers and foreigners, but fellow citize
 EPH	2	20	built on the foundation of the apostles and prophets, with Christ Jesus Himself as the cornerstone.
 EPH	2	21	In Him the whole building is fitted together and grows into a holy temple in the Lord.
 EPH	2	22	And in Him you too are being built together into a dwelling place for God in His Spirit.
-EPH	3	1	For this reason I, Paul, the prisoner of Christ Jesus for the sake of you Gentiles…
+EPH	3	1	For this reason I, Paul, the prisoner of Christ Jesus for the sake of you Gentiles...
 EPH	3	2	Surely you have heard about the stewardship of God’s grace that was given to me for you,
 EPH	3	3	that is, the mystery made known to me by revelation, as I have already written briefly.
 EPH	3	4	In reading this, then, you will be able to understand my insight into the mystery of Christ,
@@ -29363,7 +29363,7 @@ EPH	3	10	His purpose was that now, through the church, the manifold wisdom of Go
 EPH	3	11	according to the eternal purpose that He accomplished in Christ Jesus our Lord.
 EPH	3	12	In Him and through faith in Him we may enter God’s presence with boldness and confidence.
 EPH	3	13	So I ask you not to be discouraged because of my sufferings for you, which are your glory.
-EPH	3	14	… for this reason I bow my knees before the Father,
+EPH	3	14	... for this reason I bow my knees before the Father,
 EPH	3	15	from whom every family in heaven and on earth derives its name.
 EPH	3	16	I ask that out of the riches of His glory He may strengthen you with power through His Spirit in your inner being,
 EPH	3	17	so that Christ may dwell in your hearts through faith. Then you, being rooted and grounded in love,

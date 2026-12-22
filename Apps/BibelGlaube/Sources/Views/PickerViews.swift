@@ -45,7 +45,7 @@ struct BookPickerView: View {
             // Stelle eintippen (aus dem Entwurf „Stelle eintippen“, Bedingung der Design-Abstimmung).
             HStack(spacing: 8) {
                 Image(systemName: "text.cursor").foregroundStyle(Palette.muted).accessibilityHidden(true)
-                TextField(T("picker.goto"), text: $typed)
+                TextField(T("picker.goto"), text: $typed, prompt: Text(T("picker.goto")).foregroundStyle(Palette.hint))
                     .font(AppFont.text(17))
                     .textInputAutocapitalization(.words)
                     .autocorrectionDisabled()
@@ -288,7 +288,7 @@ struct SearchContent: View {
             Section {
                 HStack {
                     Image(systemName: "magnifyingglass").foregroundStyle(Palette.muted)
-                    TextField(T("search.placeholder"), text: $query)
+                    TextField(T("search.placeholder"), text: $query, prompt: Text(T("search.placeholder")).foregroundStyle(Palette.hint))
                         .submitLabel(.search)
                         .onSubmit(run)
                         .autocorrectionDisabled()

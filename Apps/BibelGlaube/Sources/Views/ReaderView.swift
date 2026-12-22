@@ -25,6 +25,7 @@ struct ReaderView: View {
     @State private var noteTarget: VerseRef?
     @State private var finished: FinishedDay?
     @State private var copied = false
+    @State private var showPlus = false
     @State private var compareTarget: VerseRef?
     @State private var audio = ReadAloud()
     /// Kapitel, dessen Ende zu sehen war, und Kapitel, das lange genug offen war. Beides zusammen heißt gelesen.
@@ -51,6 +52,7 @@ struct ReaderView: View {
             .sheet(isPresented: $showPicker) { BookPickerView(current: ref) { nav.open($0, verse: $1) } }
             .sheet(isPresented: $showSearch) { SearchSheet() }
             .sheet(item: $noteTarget) { target in NoteEditor(ref: target, translation: translation) }
+            .plusPage($showPlus)
             .sheet(item: $compareTarget) { target in CompareView(ref: target) }
             .fullScreenCover(item: $finished) { done in
                 DayDoneView(planID: done.planID, day: done.day) { finished = nil }
@@ -619,7 +621,7 @@ struct ReaderView: View {
         let noteCount = marks.filter(\.hasNote).count
         let hasNote = marks.first { $0.ref == first }?.hasNote ?? false
         if !core.purchases.hasAccess && !hasNote && noteCount >= FreeLimits.notes {
-            core.isPaywallPresented = true
+            showPlus = true
             return
         }
         noteTarget = first

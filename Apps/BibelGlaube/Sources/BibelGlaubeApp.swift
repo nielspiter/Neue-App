@@ -8,30 +8,23 @@ struct BibelGlaubeApp: App {
     @State private var badges = BadgeStore(badges: Achievements.badges)
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
+    /// Begrüßung gesehen? Danach folgt der Fragebogen des Kerns.
+    @AppStorage(WelcomeView.seenKey) private var welcomed = false
+    /// Stand des Einstiegs im Kern (0 = Fragebogen).
+    @AppStorage(WelcomeView.stageKey) private var stage = 0
     /// Steigt erst, wenn auch die Kern-Texte in der neuen Sprache geladen sind.
     @State private var textVersion = 0
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    let time = AppRecipe.reminderTime(answers)
-                    if let time {
-                        let d = UserDefaults.standard
-                        d.set(time.hour, forKey: Prefs.reminderHourKey)
-                        d.set(time.minute, forKey: Prefs.reminderMinuteKey)
-                    }
-                    // „Ohne Erinnerung“ schaltet eine früher gewählte auch wirklich aus.
-                    ReminderPlanner.set(time != nil)
-                    if time == nil { Task { await ReminderPlanner.refresh() } }
-                },
-                plan: { answers, next in
-                    FirstPlanView(plan: AppRecipe.suggestedPlan(answers), onContinue: next)
-                },
-                main: { RootView() }
-            )
+            Group {
+                // `-shotQuestions YES` (nur Bildschirmfotos): gleich der Fragebogen.
+                if stage == 0 && !welcomed && !UserDefaults.standard.bool(forKey: "shotQuestions") {
+                    WelcomeView { withAnimation { welcomed = true } }.transition(.opacity)
+                } else {
+                    root
+                }
+            }
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
@@ -45,6 +38,28 @@ struct BibelGlaubeApp: App {
             }
         }
         .modelContainer(for: [VerseMark.self, Prayer.self, PlanEnrollment.self, ReadingDay.self, ReadChapter.self])
+    }
+
+    private var root: some View {
+        CoreRoot(
+            questions: AppRecipe.questions,
+            finishTitle: T("q.finish"),
+            onAnswers: { answers in
+                let time = AppRecipe.reminderTime(answers)
+                if let time {
+                    let d = UserDefaults.standard
+                    d.set(time.hour, forKey: Prefs.reminderHourKey)
+                    d.set(time.minute, forKey: Prefs.reminderMinuteKey)
+                }
+                // „Ohne Erinnerung“ schaltet eine früher gewählte auch wirklich aus.
+                ReminderPlanner.set(time != nil)
+                if time == nil { Task { await ReminderPlanner.refresh() } }
+            },
+            plan: { answers, next in
+                FirstPlanView(plan: AppRecipe.suggestedPlan(answers), onContinue: next)
+            },
+            main: { RootView() }
+        )
     }
 }
 
@@ -63,7 +78,7 @@ enum Achievements {
         let plans = (try? context.fetch(FetchDescriptor<PlanEnrollment>())) ?? []
         let marks = (try? context.fetch(FetchDescriptor<VerseMark>())) ?? []
         badges.evaluate("first_day", when: !days.isEmpty)
-        badges.evaluate("streak_7", when: Streaks.compute(dates: days.map(\.day)).current >= 7)
+        badges.evaluate("streak_7", when: ReadingStats.streak(days) >= 7)
         badges.evaluate("first_plan", when: plans.contains { $0.finishedAt != nil })
         badges.evaluate("notes_10", when: marks.filter(\.hasNote).count >= 10)
         // Bildschirmfotos (`-seedDemo YES`): Abzeichen still freischalten, ohne Banner über der Tageszahl.

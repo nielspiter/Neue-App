@@ -9521,17 +9521,17 @@ RUT	4	22	E Obed gerou a Jessé, e Jessé gerou a David.
 1KI	22	40	Assim dormiu Achab com seus paes; e Achazias, seu filho, reinou em seu logar.
 1KI	22	41	E Josaphat, filho de Asa, começou a reinar sobre Judah no quarto anno d’Achab, rei d’Israel.
 1KI	22	42	E era Josaphat da edade de trinta e cinco annos quando começou a reinar; e vinte e cinco annos reinou em Jerusalem: e era o nome de sua mãe Azuba, filha de Silchi.
-1KI	22	43	E andou em todos os caminhos de seu pae Asa, não se desviou d’elles, fazendo o que era recto aos olhos do Senhor.
-1KI	22	44	Todavia os altos não se tiraram; ainda o povo sacrificava e queimava incenso nos altos.
-1KI	22	45	E Josaphat esteve em paz com o rei de Israel.
-1KI	22	46	Quanto ao mais dos successos de Josaphat, e ao poder que mostrou, e como guerreou, porventura não está escripto no livro das chronicas dos reis de Judah?
-1KI	22	47	Tambem desterrou da terra o resto dos rapazes escandalosos, que ficaram nos dias de seu pae Asa.
-1KI	22	48	Então não havia rei em Edom, porém um vice-rei.
-1KI	22	49	E fez Josaphat navios de Tarsis, para irem a Ophir por causa do oiro; porém não foram, porque os navios se quebraram em Ezion-geber.
-1KI	22	50	Então Achazias, filho de Achab, disse a Josaphat: Vão os meus servos com os teus servos nos navios. Porém Josaphat não quiz.
-1KI	22	51	E Josaphat dormiu com seus paes, e foi sepultado junto a seus paes, na cidade de David, seu pae: e Jorão, seu filho, reinou em seu logar.
-1KI	22	52	E Achazias, filho d’Achab, começou a reinar em Samaria, no anno, dezesete de Josaphat, rei de Judah: e reinou dois annos sobre Israel.
-1KI	22	53	E fez o que era mau aos olhos do Senhor; porque andou no caminho de seu pae, como tambem no caminho de sua mãe, e no caminho de Jeroboão, filho de Nebat, que fez peccar a Israel. E serviu a Baal, e se inclinou diante d’elle: e indignou ao Senhor Deus de Israel, conforme a tudo quanto fizera seu pae.
+1KI	22	43	E andou em todos os caminhos de seu pae Asa, não se desviou d’elles, fazendo o que era recto aos olhos do Senhor. Todavia os altos não se tiraram; ainda o povo sacrificava e queimava incenso nos altos.
+1KI	22	44	E Josaphat esteve em paz com o rei de Israel.
+1KI	22	45	Quanto ao mais dos successos de Josaphat, e ao poder que mostrou, e como guerreou, porventura não está escripto no livro das chronicas dos reis de Judah?
+1KI	22	46	Tambem desterrou da terra o resto dos rapazes escandalosos, que ficaram nos dias de seu pae Asa.
+1KI	22	47	Então não havia rei em Edom, porém um vice-rei.
+1KI	22	48	E fez Josaphat navios de Tarsis, para irem a Ophir por causa do oiro; porém não foram, porque os navios se quebraram em Ezion-geber.
+1KI	22	49	Então Achazias, filho de Achab, disse a Josaphat: Vão os meus servos com os teus servos nos navios. Porém Josaphat não quiz.
+1KI	22	50	E Josaphat dormiu com seus paes, e foi sepultado junto a seus paes, na cidade de David, seu pae: e Jorão, seu filho, reinou em seu logar.
+1KI	22	51	E Achazias, filho d’Achab, começou a reinar em Samaria, no anno, dezesete de Josaphat, rei de Judah: e reinou dois annos sobre Israel.
+1KI	22	52	E fez o que era mau aos olhos do Senhor; porque andou no caminho de seu pae, como tambem no caminho de sua mãe, e no caminho de Jeroboão, filho de Nebat, que fez peccar a Israel.
+1KI	22	53	E serviu a Baal, e se inclinou diante d’elle: e indignou ao Senhor Deus de Israel, conforme a tudo quanto fizera seu pae.
 2KI	1	1	E depois da morte de Achab, Moab se rebellou contra Israel.
 2KI	1	2	E caiu Achazias pelas grades d’um quarto alto, que tinha em Samaria, e adoeceu: e enviou mensageiros, e disse-lhes: Ide, e perguntae a Baal-zebub, deus de Ekron, se sararei d’esta doença.
 2KI	1	3	Mas o anjo do Senhor disse a Elias tesbita: Levanta-te, sobe para encontrar-te com os mensageiros do rei de Samaria: e dize-lhes: Porventura não ha Deus em Israel, que vades consultar a Baal-zebub, deus de Ekron?
@@ -15990,7 +15990,6 @@ PSA	118	26	Bemdito aquelle que vem em nome do Senhor: nós vos bemdizemos desde 
 PSA	118	27	Deus é o Senhor que nos mostrou a luz: atae a victima da festa com cordas, até aos cornos do altar.
 PSA	118	28	Tu és o meu Deus, e eu te louvarei; tu és o meu Deus, e eu te exaltarei.
 PSA	118	29	Louvae ao Senhor, porque elle é bom; porque a sua benignidade dura para sempre.
-PSA	119	0	Aleph.
 PSA	119	1	Bemaventurados os rectos em seus caminhos, que andam na lei do Senhor.
 PSA	119	2	Bemaventurados os que guardam os seus testemunhos, e que o buscam com todo o coração.
 PSA	119	3	E não obram iniquidade: andam nos seus caminhos.
@@ -16167,6 +16166,7 @@ PSA	119	173	Venha a tua mão soccorrer-me, pois elegi os teus preceitos.
 PSA	119	174	Tenho desejado a tua salvação, ó Senhor, a tua lei é todo o meu prazer.
 PSA	119	175	Viva a minha alma, e louvar-te-ha: ajudem-me os teus juizos.
 PSA	119	176	Desgarrei-me como a ovelha perdida; busca o teu servo, pois não me esqueci dos teus mandamentos.
+PSA	120	0	Cantico dos degraus.
 PSA	120	1	Na minha angustia clamei ao Senhor, e me ouviu.
 PSA	120	2	Senhor, livra a minha alma dos labios mentirosos e da lingua enganadora.
 PSA	120	3	Que te será dado, ou que te será accrescentado, lingua enganadora?

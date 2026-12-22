@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import CryptoKit
 import PhotoCore
 @testable import BibelGlaube
 
@@ -55,6 +56,143 @@ final class BibelGlaubeTests: XCTestCase {
         }
     }
 
+    /// Genau die Dateien, die `tools/bibel/pruefen.py` Zeichen für Zeichen gegen die Quellen geprüft hat (LIZENZ.md).
+    func testFilesAreTheProvenOnes() throws {
+        let proven = [
+            "arc1911": "197b4061cdd81bcd213a3d25882cde74b6a142e7f9c41f893ddd552ffb8c039e",
+            "bsb": "b15dfbc75a643a4d4d5f4f9ea3ba9a0ce77694d17ae4c273d113942fa71b0202",
+            "gdanska1881": "21b7336ad908fe56ac624ad6b26c9ab1e5798c8000fa7a4382e03d8251dcd05c",
+            "luther1912": "22f9d7da0244c71d68a7a801004b5e7a6030ebef184b677f14c826f70cbf9b99",
+            "riveduta1927": "c1d328fa910009178a08702fd5a1c1fc1b810fb6a439f21a54df20d10d33f0be",
+            "rv1909": "29700e0eba2acf8cd6bedd4a7c7e7319142da20f0b761991c2cedbd214b86dca",
+            "segond1910": "ad70cfd49a89bdafb7ca3f9cd32bc71b267150354b42a4692e9c2ccbbc0c537b",
+            "statenvertaling": "43dc5c8a47db427e2f46c7a7b3fb125db55c0edf669e6e15f179b67d6346dae5",
+            "stellen": "69cdf60b310d0b1f581e47ad807dd7a2389c80f8a5e6a4d4fc412da3d5fafc2d",
+            "umrechnung": "9d58faf226ba6cd8b2c26246e8a25c3c5842258cb587c01a9e83ff268734014e"
+        ]
+        for (name, sum) in proven {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "txt"), name)
+            let hash = SHA256.hash(data: try Data(contentsOf: url)).map { String(format: "%02x", $0) }.joined()
+            XCTAssertEqual(hash, sum, name)
+        }
+    }
+
+    /// Stellen, die in einer früheren Fassung falsch waren: fehlende, falsche oder verklebte Wörter.
+    func testKnownFormerTypos() throws {
+        let cases: [(Translation, String, Int, Int, String)] = [
+            (.luther1912, "JHN", 8, 12, "sondern wird das Licht des Lebens haben"),
+            (.luther1912, "PSA", 1, 1, "tritt auf den Weg der Sünder"),
+            (.luther1912, "MRK", 1, 13, "in der Wüste 40 Tage"),
+            (.luther1912, "JDG", 11, 25, "je gerechtet oder gestritten"),
+            (.luther1912, "JOS", 3, 5, "morgen wird der HERR"),
+            (.luther1912, "JOS", 13, 30, "nämlich sechzig Städte"),
+            (.luther1912, "PRO", 7, 18, "laß uns buhlen"),
+            (.luther1912, "GEN", 2, 13, "das fließt um das ganze Mohrenland"),
+            (.luther1912, "2SA", 5, 13, "von Hebron gekommen war"),
+            (.luther1912, "2CH", 9, 6, "bis ich gekommen bin"),
+            (.luther1912, "PSA", 119, 105, "meines Fußes"),
+            (.segond1910, "MAT", 6, 13, "délivre-nous du malin"),
+            (.segond1910, "MAT", 5, 44, "et priez pour ceux"),
+            (.segond1910, "JHN", 20, 17, "va trouver mes frères, et dis-leur que je monte"),
+            (.segond1910, "REV", 3, 5, "son nom du livre de vie, et je confesserai"),
+            (.segond1910, "GEN", 2, 5, "et il n’y avait point d’homme pour cultiver le sol"),
+            (.segond1910, "GEN", 27, 45, "la colère de ton frère se détourne de toi"),
+            (.segond1910, "PSA", 106, 46, "la compassion De tous ceux"),
+            (.segond1910, "JER", 31, 7, "Poussez des cris de joie sur Jacob"),
+            (.segond1910, "MAT", 19, 18, "honore ton père et ta mère"),
+            (.segond1910, "1PE", 1, 15, "selon qu’il est écrit"),
+            (.segond1910, "REV", 13, 1, "Et il se tint sur le sable de la mer"),
+            (.statenvertaling, "ECC", 5, 20, "in de blijdschap zijns harten"),
+            (.statenvertaling, "DAN", 6, 10, "hij nu had in zijn opperzaal open vensters tegen Jeruzalem aan"),
+            (.statenvertaling, "JOB", 41, 7, "zijn huid met haken vullen"),
+        ]
+        for (t, book, chapter, verse, words) in cases {
+            let line = try text(t).text(VerseRef(book: book, chapter: chapter, verse: verse)) ?? ""
+            XCTAssertTrue(line.contains(words), "\(t) \(book) \(chapter):\(verse): \(line)")
+        }
+        // Früher doppelt: Der Satz steht nur noch in einem der beiden Verse.
+        let french = try text(.segond1910)
+        XCTAssertFalse(french.text(VerseRef(book: "ACT", chapter: 19, verse: 40))?.contains("il congédia") ?? true)
+        XCTAssertFalse(french.text(VerseRef(book: "HEB", chapter: 12, verse: 28))?.contains("feu dévorant") ?? true)
+        // Zwei Wörter ohne Leerzeichen: kleiner Buchstabe, Satzzeichen, Buchstabe („Dieu,et“).
+        for t in Translation.allCases {
+            let bible = try text(t)
+            for book in Bible.books {
+                for c in 1...book.chapters {
+                    for (v, line) in bible.verses(book.code, c) {
+                        XCTAssertNil(line.range(of: #"\p{Ll}[,;:]\p{L}|\p{L}\d|\d\p{L}|  "#, options: .regularExpression), "\(t) \(book.code) \(c):\(v): \(line)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// Derselbe Schlüssel zeigt in allen acht Texten denselben Vers (früher um bis zu einen Vers verschoben).
+    func testSameVerseInEveryEdition() {
+        func check(_ book: String, _ chapter: Int, _ verse: Int, _ words: [Translation: String]) {
+            XCTAssertEqual(words.count, 8)
+            for (t, word) in words {
+                let line = BibleText.peek(VerseRef(book: book, chapter: chapter, verse: verse), in: t) ?? ""
+                XCTAssertTrue(line.contains(word), "\(t) \(book) \(chapter):\(verse): \(line)")
+            }
+        }
+        check("JHN", 1, 46, [.luther1912: "von Nazareth Gutes", .bsb: "good come from Nazareth", .segond1910: "venir de Nazareth",
+                                 .rv1909: "De Nazaret", .riveduta1927: "buono da Nazaret", .arc1911: "boa de Nazareth",
+                                 .statenvertaling: "uit Nazareth iets goeds", .gdanska1881: "z Nazaretu"])
+        check("NEH", 8, 1, [.luther1912: "versammelte sich das", .bsb: "before the Water Gate", .segond1910: "la porte des eaux",
+                                .rv1909: "la puerta de las Aguas", .riveduta1927: "tutto", .arc1911: "todo o povo se ajuntou",
+                                .statenvertaling: "voor de Waterpoort", .gdanska1881: "przed bramą wodną"])
+        check("1KI", 22, 50, [.luther1912: "Josaphat entschlief", .bsb: "Jehoshaphat rested", .segond1910: "Josaphat se coucha",
+                                  .rv1909: "durmió Josaphat", .riveduta1927: "Giosafat si addormentò", .arc1911: "Josaphat dormiu",
+                                  .statenvertaling: "Josafat ontsliep", .gdanska1881: "Zasnął tedy Jozafat"])
+        check("1CH", 21, 25, [.luther1912: "gab David Ornan", .bsb: "David paid Ornan", .segond1910: "David donna à Ornan",
+                                  .rv1909: "dió David á Ornán", .riveduta1927: "Davide diede ad Ornan", .arc1911: "David deu a Ornan",
+                                  .statenvertaling: "David gaf aan Ornan", .gdanska1881: "Dawid dał Ornanowi"])
+        check("2KI", 2, 14, [.luther1912: "nahm den Mantel", .bsb: "took the cloak", .segond1910: "prit le manteau",
+                                 .rv1909: "tomando el manto", .riveduta1927: "preso il mantello", .arc1911: "tomou a capa",
+                                 .statenvertaling: "nam den mantel", .gdanska1881: "wziąwszy płaszcz"])
+    }
+
+    /// Gedruckte Nummern einzelner Ausgaben und Verse mit zwei Nummern.
+    func testPrintedNumbers() {
+        func short(_ b: String, _ c: Int, _ v: Int, _ t: Translation) -> String { Numbering.shortLabel(VerseRef(book: b, chapter: c, verse: v), in: t) }
+        withLanguage("de") {
+            XCTAssertEqual(short("JOB", 41, 1, .statenvertaling), "40,20")
+            XCTAssertEqual(short("EXO", 6, 2, .statenvertaling), "1")
+            XCTAssertEqual(short("EXO", 6, 1, .statenvertaling), "5,24")
+            XCTAssertEqual((27...30).map { short("JOB", 39, $0, .rv1909) }, ["30", "31", "32", "33"])
+            XCTAssertEqual((1...5).map { short("JOB", 40, $0, .rv1909) }, ["39,34", "39,35", "39,36", "39,37", "39,38"])
+            XCTAssertEqual(short("JOB", 40, 6, .rv1909), "1")
+            // Ein Vers, zwei gedruckte Nummern: beide werden gezeigt, beide lassen sich eintippen.
+            let farewell = VerseRef(book: "1SA", chapter: 20, verse: 42)
+            XCTAssertEqual(Numbering.shortLabel(farewell, in: .luther1912), "42–21,1")
+            XCTAssertEqual(farewell.label(in: .luther1912), "1. Samuel 20,42–21,1")
+            XCTAssertEqual(Numbering.shared("1SA", 21, 1, in: .luther1912), farewell)
+            XCTAssertEqual(farewell.label(in: .segond1910), "1. Samuel 20,42–43")
+            XCTAssertEqual(farewell.label(in: .bsb), "1. Samuel 20,42")
+            XCTAssertEqual(VerseRef(book: "REV", chapter: 12, verse: 17).label(in: .luther1912), "Offenbarung 12,17–18")
+        }
+    }
+
+    /// Alte Zählung → heutige: Psalm 51,12 der französischen Ausgabe ist heute 51,10. Kein Ziel ohne Text.
+    func testRenumberingTable() throws {
+        let french = Renumbering.load(.segond1910)
+        XCTAssertEqual(Renumbering.convert(VerseRef(book: "PSA", chapter: 51, verse: 12), table: french), VerseRef(book: "PSA", chapter: 51, verse: 10))
+        XCTAssertEqual(Renumbering.convert(VerseRef(book: "JHN", chapter: 3, verse: 16), table: french), VerseRef(book: "JHN", chapter: 3, verse: 16))
+        XCTAssertTrue(Renumbering.load(.bsb).isEmpty)
+        for t in Translation.allCases {
+            let bible = try text(t)
+            for (book, spans) in Renumbering.load(t) {
+                for s in spans {
+                    for v in s.first...s.last {
+                        let ref = VerseRef(book: book, chapter: s.newChapter, verse: s.newFirst + v - s.first)
+                        XCTAssertNotNil(bible.text(ref), "\(t) \(ref)")
+                    }
+                }
+            }
+        }
+    }
+
     /// Überschriften stehen getrennt, nicht mehr im ersten Vers.
     func testPsalmTitles() throws {
         let luther = try text(.luther1912)
@@ -81,14 +219,22 @@ final class BibelGlaubeTests: XCTestCase {
         // Zwei Verse unter einer gedruckten Nummer: nur der erste trägt sie.
         XCTAssertTrue(Numbering.continuesPrevious(VerseRef(book: "2CO", chapter: 13, verse: 13), in: .luther1912))
         XCTAssertFalse(Numbering.continuesPrevious(VerseRef(book: "2CO", chapter: 13, verse: 12), in: .luther1912))
-        var merged = 0
+        // Wie viele Verse je Ausgabe unter der Nummer des vorigen stehen (gezählt mit tools/bibel, nicht geschätzt).
+        let expected: [Translation: Int] = [.luther1912: 60, .bsb: 0, .segond1910: 28, .rv1909: 8, .riveduta1927: 1, .arc1911: 0,
+                                            .statenvertaling: 16, .gdanska1881: 20]
         for t in Translation.allCases {
+            var merged = 0
+            var previous: Numbering.Place?
+            var run = 1
             let bible = try text(t)
             for book in Bible.books {
                 for c in 1...book.chapters {
                     for (v, _) in bible.verses(book.code, c) {
                         let ref = VerseRef(book: book.code, chapter: c, verse: v)
                         let l = Numbering.local(ref, in: t)
+                        run = v > 1 && l == previous ? run + 1 : 1
+                        previous = l
+                        XCTAssertLessThanOrEqual(run, 2, "\(t) \(ref): mehr als zwei Verse mit derselben Nummer")
                         // Wo zwei Verse unter einer Nummer stehen, führt die Nummer zum ersten der beiden.
                         let back = Numbering.shared(book.code, l.chapter, l.verse, in: t)
                         if back != ref {
@@ -98,8 +244,8 @@ final class BibelGlaubeTests: XCTestCase {
                     }
                 }
             }
+            XCTAssertEqual(merged, expected[t], "\(t)")
         }
-        XCTAssertLessThan(merged, 60, "nur einzelne zusammengezogene Verse")
     }
 
     func testRangeLabels() {
@@ -275,6 +421,28 @@ final class BibelGlaubeTests: XCTestCase {
             let chars = (1...book.chapters).reduce(0) { $0 + luther.verses(book.code, $1).reduce(0) { $0 + $1.1.count } }
             XCTAssertEqual(Shelf.lengths[i], Double(chars) / 1000, accuracy: 2.5, book.code)
         }
+    }
+
+    /// Tipp ins Regal: ein begonnenes Buch in Fingernähe geht vor, sonst das Buch unter dem Finger.
+    func testShelfTap() {
+        let widths = Shelf.widths(total: 353)
+        func middle(_ code: String) -> Double {
+            let i = Bible.order[code] ?? 0
+            return widths.prefix(i).reduce(0) { $0 + $1 + Shelf.gap } + widths[i] / 2
+        }
+        let read: Set<ChapterRef> = [ChapterRef(book: "RUT", chapter: 1)]
+        XCTAssertEqual(Shelf.book(at: middle("RUT") + 5, total: 353, read: read), Bible.order["RUT"])
+        XCTAssertEqual(Shelf.book(at: middle("PSA"), total: 353, read: read), Bible.order["PSA"])
+        XCTAssertEqual(Shelf.nextChapter(in: "RUT", read: read), ChapterRef(book: "RUT", chapter: 2))
+        XCTAssertEqual(Shelf.nextChapter(in: "JUD", read: [ChapterRef(book: "JUD", chapter: 1)]), ChapterRef(book: "JUD", chapter: 1))
+        XCTAssertEqual(Shelf.started(read: read), 1)
+    }
+
+    /// Begrüßung: Das Regal füllt sich von links, am Ende ist jedes Buch voll.
+    func testShelfSweep() {
+        XCTAssertEqual((0..<66).map { Shelf.sweepShare(0, index: $0) }.max(), 0)
+        XCTAssertEqual((0..<66).map { Shelf.sweepShare(1, index: $0) }.min(), 1)
+        XCTAssertGreaterThan(Shelf.sweepShare(0.5, index: 10), Shelf.sweepShare(0.5, index: 60))
     }
 
     func testShelfFractions() {
@@ -460,6 +628,105 @@ final class StorageTests: XCTestCase {
         XCTAssertEqual(plan.progress.currentDay, 1)
         let read = ReadingLog.allRead(chapters: try c.fetch(FetchDescriptor<ReadChapter>()), enrollments: [plan])
         XCTAssertEqual(read, Set(((1...6).map { ChapterRef(book: "PSA", chapter: $0) }) + [ChapterRef(book: "JUD", chapter: 1)]))
+    }
+
+    /// Reisen über Zeitzonen reißen die Serie nicht: gezählt werden Kalendertage, nicht Zeitpunkte.
+    func testStreakAcrossTimeZones() throws {
+        let berlin = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+        let newYork = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+        func date(_ day: Int, _ hour: Int, _ zone: TimeZone) throws -> Date {
+            var cal = Calendar(identifier: .gregorian)
+            cal.timeZone = zone
+            return try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour)))
+        }
+        for (home, away) in [(berlin, newYork), (newYork, berlin)] {
+            let c = try open()
+            for old in try c.fetch(FetchDescriptor<ReadingDay>()) { c.delete(old) }
+            try c.save()
+            for day in 17...21 { ReadingDay.markToday(in: c, now: try date(day, 8, home), zone: home) }
+            let morning = try date(22, 7, away)
+            XCTAssertEqual(ReadingStats.streak(try c.fetch(FetchDescriptor<ReadingDay>()), now: morning, zone: away), 5, away.identifier)
+            ReadingDay.markToday(in: c, now: morning, zone: away)
+            ReadingDay.markToday(in: c, now: try date(22, 23, away), zone: away)
+            let days = try c.fetch(FetchDescriptor<ReadingDay>())
+            XCTAssertEqual(days.count, 6, away.identifier)
+            XCTAssertEqual(ReadingStats.streak(days, now: morning, zone: away), 6, away.identifier)
+        }
+        // Einträge der alten Fassung (Mitternacht als Zeitpunkt) treffen auch von unterwegs den gemeinten Tag.
+        XCTAssertEqual(DayKey.fromMidnight(try date(21, 0, berlin), zone: newYork), "2026-12-21")
+        XCTAssertEqual(DayKey.fromMidnight(try date(21, 0, newYork), zone: berlin), "2026-12-21")
+    }
+
+    /// Erster Start nach dem Update: alte Lesetage bekommen ihren Kalendertag, alte Markierungen ihren heutigen Vers,
+    /// zusammenfallende Einträge verlieren nichts, und es passiert genau einmal.
+    func testUpgradeKeepsEverything() throws {
+        let suite = "upgrade.\(UUID().uuidString)"
+        let d = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { d.removePersistentDomain(forName: suite) }
+        func ref(_ v: Int) -> VerseRef { VerseRef(book: "PSA", chapter: 51, verse: v) }
+        do {
+            let c = try open()
+            let clean = VerseMark(ref: ref(12)); clean.colorIndex = 1; clean.note = "Reines Herz"
+            // Alte Zählung: 51,1 und 51,2 waren die Überschrift, 51,3 der heutige Vers 1.
+            let title = VerseMark(ref: ref(1)); title.note = "Überschrift"; title.updated = Date(timeIntervalSince1970: 1)
+            let first = VerseMark(ref: ref(3)); first.note = "Gnade"; first.colorIndex = 3; first.bookmarked = true
+            [clean, title, first].forEach { c.insert($0) }
+            let old = ReadingDay(day: Calendar.current.startOfDay(for: Date(timeIntervalSince1970: 1_797_000_000)))
+            old.key = ""
+            c.insert(old)
+            try c.save()
+            Upgrade.run(in: c, defaults: d, translation: .segond1910)
+        }
+        let c = try open()
+        let marks = try c.fetch(FetchDescriptor<VerseMark>()).sorted { $0.ref < $1.ref }
+        XCTAssertEqual(marks.map(\.ref), [ref(1), ref(10)])
+        XCTAssertEqual(marks.first?.note, "Überschrift\nGnade")
+        XCTAssertEqual(marks.first?.colorIndex, 3)
+        XCTAssertEqual(marks.first?.bookmarked, true)
+        XCTAssertEqual(marks.last?.note, "Reines Herz")
+        let bible = try XCTUnwrap(Bible.text(.segond1910))
+        for m in marks { XCTAssertFalse((bible.text(m.ref) ?? "").isEmpty, "\(m.ref)") }
+        XCTAssertEqual(try c.fetch(FetchDescriptor<ReadingDay>()).first?.key,
+                       DayKey.string(Date(timeIntervalSince1970: 1_797_000_000)))
+        Upgrade.run(in: c, defaults: d, translation: .segond1910)
+        XCTAssertEqual(try c.fetch(FetchDescriptor<VerseMark>()).map(\.ref).sorted(), [ref(1), ref(10)], "nur einmal umrechnen")
+    }
+
+    /// Neu installiert oder alles gelöscht: Danach gesetzte Markierungen werden beim nächsten Start nicht verschoben.
+    func testNoUpgradeForNewMarks() throws {
+        for deleteFirst in [false, true] {
+            let suite = "upgrade.\(UUID().uuidString)"
+            let d = try XCTUnwrap(UserDefaults(suiteName: suite))
+            defer { d.removePersistentDomain(forName: suite) }
+            let c = try open()
+            if deleteFirst { AppReset.deleteEverything(in: c, defaults: d) } else { Upgrade.run(in: c, defaults: d, translation: .segond1910) }
+            let place = VerseRef(book: "PSA", chapter: 51, verse: 12)
+            c.insert(VerseMark(ref: place))
+            try c.save()
+            Upgrade.run(in: c, defaults: d, translation: .segond1910)
+            XCTAssertEqual(try c.fetch(FetchDescriptor<VerseMark>()).map(\.ref), [place])
+        }
+    }
+
+    /// Letzten Tag versehentlich abgehakt: Der fertige Plan bleibt sichtbar, der Tag lässt sich zurücknehmen und der Plan läuft
+    /// mit allen Haken weiter. Beginnt man von vorn, zeigt die App den neuen Durchgang.
+    func testFinishedPlanStaysReachable() throws {
+        let c = try open()
+        let plan = PlanEnrollment(planID: "anfang5")
+        c.insert(plan)
+        for d in 0..<5 { plan.complete(day: d) }
+        XCTAssertNotNil(plan.finishedAt)
+        let shown = try XCTUnwrap(PlanEnrollment.shown("anfang5", in: [plan]))
+        XCTAssertTrue(shown === plan)
+        shown.reopen(day: 4)
+        XCTAssertNil(plan.finishedAt)
+        XCTAssertEqual(plan.completedDays.sorted(), [0, 1, 2, 3])
+        XCTAssertEqual(plan.progress.currentDay, 4)
+        plan.complete(day: 4)
+        let again = PlanEnrollment(planID: "anfang5")
+        c.insert(again)
+        XCTAssertTrue(PlanEnrollment.shown("anfang5", in: [plan, again]) === again)
+        XCTAssertNil(PlanEnrollment.shown("trost7", in: [plan, again]))
     }
 
     /// Lesen ohne Plan zählt als Lesetag; die Serie läuft über Tage und Neustart weiter und reißt nach einem Tag Pause.
@@ -683,6 +950,24 @@ final class ReadAloudTests: XCTestCase {
         XCTAssertNil(audio.verse)
     }
 
+    /// Anruf während des Vorlesens: Die App zeigt Pause, und „Weiter“ spricht den Vers von vorn.
+    func testInterruptionPauses() {
+        let speech = FakeSpeech()
+        let audio = ReadAloud(engine: speech)
+        audio.start(chapter, lines: [(1, "eins"), (2, "zwei")], language: "de-DE", rate: 1)
+        speech.onFinished?()
+        audio.interrupted()
+        XCTAssertEqual(audio.state, .paused)
+        XCTAssertTrue(speech.paused)
+        XCTAssertEqual(audio.verse, 2)
+        audio.togglePause()
+        XCTAssertEqual(audio.state, .playing)
+        XCTAssertEqual(speech.spoken, ["eins", "zwei", "zwei"])
+        audio.stop()
+        audio.interrupted()
+        XCTAssertEqual(audio.state, .idle)
+    }
+
     func testMissingVoiceIsSaid() {
         let speech = FakeSpeech()
         speech.hasVoice = false
@@ -716,6 +1001,22 @@ final class CoreTextTests: XCTestCase {
             }
         }
         XCTAssertEqual(AppRecipe.config.aiService.name, "Lucevia")
+    }
+
+    /// Bezahlseite: Datum in der Sprache der App, und Französisch duzt überall.
+    func testPlusPageLanguage() throws {
+        let d = UserDefaults.standard
+        let before = d.string(forKey: AppLang.key)
+        defer { d.set(before, forKey: AppLang.key) }
+        let now = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 12)))
+        d.set("fr", forKey: AppLang.key)
+        XCTAssertEqual(PlusText.charge(trialDays: 7, now: now), "7 jours gratuits. Premier prélèvement le 29 décembre.")
+        for key in ["plus.b1", "plus.b2", "plus.b3", "plus.fine", "plus.remind", "plus.remindAsk", "plus.cancel", "plus.reminderBody", "paywall.free",
+                    "core.paywall.unavailable", "core.settings.cancel.help", "core.settings.cancel.helpFree"] {
+            XCTAssertNil(T(key).range(of: #"\b(vous|votre|vos)\b"#, options: [.regularExpression, .caseInsensitive]), key)
+        }
+        d.set("de", forKey: AppLang.key)
+        XCTAssertEqual(PlusText.charge(trialDays: 7, now: now), "7 Tage gratis. Erste Abbuchung am 29. Dezember.")
     }
 
     /// Jede Antwort im Fragebogen ändert etwas: Umfang und Erfahrung führen zu verschiedenen Plänen.

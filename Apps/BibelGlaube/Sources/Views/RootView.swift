@@ -5,7 +5,7 @@ import PhotoCore
 
 /// Hauptbereich: fünf Reiter wie beim Leitbild (Heute · Bibel · Pläne · Entdecken · Ich).
 /// Eigene Leiste „Lesebändchen“ (Entwurf Menüleiste, Empfehlung): über dem aktiven Platz hängt ein Band wie das
-/// Lesebändchen einer Bibel; darüber auf „Pläne“ und „Entdecken“ die Zeile „Weiterlesen“. Beim Lesen blendet sich beides aus (Entwurf „Leiste im Text“).
+/// Lesebändchen einer Bibel; darüber auf „Entdecken“ die Zeile „Weiterlesen“. Beim Lesen blendet sich beides aus (Entwurf „Leiste im Text“).
 /// Eigene Leiste, weil `TabShell` des Kerns immer einen Kamera-Knopf hat (Wunsch an den Kern in APP.md).
 struct RootView: View {
     @Environment(CoreServices.self) private var core
@@ -14,6 +14,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var nav = AppNav()
     @AppStorage("bibel.appearance") private var appearance = 0
+    @State private var showPlus = false
     @MainActor private static var didSeed = false
 
     private struct TabItem: Identifiable {
@@ -43,17 +44,19 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             if nav.tab != "bible" {
-                // Nur wo kein eigener Hauptknopf zum Lesen steht (Design-Aufgabe D2).
-                if nav.tab == "plans" || nav.tab == "discover" { continueRow }
+                // Nur wo kein eigener Hauptknopf zum Lesen steht (Design-Aufgaben D2 und D4).
+                if nav.tab == "discover" { continueRow }
                 bar
             }
         }
         .environment(nav)
         .paperBackground()
         .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)
+        .plusPage($showPlus)
         .badgeCelebration(store: badges)
         .reviewPrompt(core: core, isBusy: nav.isCelebrating)
         .onAppear {
+            Upgrade.run(in: context)
             seedForScreenshots()
             Achievements.evaluate(context: context, badges: badges)
             Task { await ReminderPlanner.refresh() }
@@ -143,6 +146,16 @@ struct RootView: View {
         Self.didSeed = true
         DemoData.seed(into: context)
         nav.reader = ChapterRef(book: "JHN", chapter: 3)
+        // `-shotReminderBlocked YES`: Zustand nach einem Nein zu Mitteilungen; sonst sauberer Anfang für jedes Bild.
+        defaults.set(false, forKey: Prefs.reminderOnKey)
+        defaults.set(defaults.bool(forKey: "shotReminderBlocked"), forKey: Prefs.reminderBlockedKey)
+        // `-shotDeleted YES`: dieselben Beispieldaten, danach „Alle Daten löschen“ (Bild vom leeren Zustand).
+        if defaults.bool(forKey: "shotDeleted") {
+            AppReset.deleteEverything(in: context)
+            badges.reset()
+            nav.forgetPlace()
+        }
+        if ShotArgs.once("showPlus") { showPlus = true }
     }
 }
 
@@ -194,7 +207,11 @@ enum DemoData {
         john.completedDays = Array(0..<12)
         let year = PlanEnrollment(planID: "bibel365", startDate: daysAgo(42))
         year.completedDays = Array(0..<40)
-        [psalms, john, year].forEach { context.insert($0) }
+        // Ein fertiger Plan, damit „Abgeschlossen“ auf den Bildern zu sehen ist.
+        let short = PlanEnrollment(planID: "anfang5", startDate: daysAgo(60))
+        short.completedDays = Array(0..<5)
+        short.finishedAt = daysAgo(55)
+        [psalms, john, year, short].forEach { context.insert($0) }
 
         for c in 1...3 { context.insert(ReadChapter(ChapterRef(book: "PSA", chapter: c))) }
         for n in 0..<6 { context.insert(ReadingDay(day: daysAgo(n))) }

@@ -1,10 +1,10 @@
 # Lizenz der Bibeltexte · Lucevia
 
-## Gültiger Stand seit 22.12.2026 (ersetzt die Dateien und Verszahlen in den älteren Abschnitten unten)
+## Gültiger Stand seit 22.12.2026, zweite Fassung (ersetzt alles, was unten unter „Ältere Abschnitte“ steht)
 
-**Anlass:** Die bisherigen Dateien (Spiegel BibleNLP/ebible) waren unvollständig: In sechs von acht Texten fehlten 136 Verse, darunter
-Maleachi 4, Joel 2,28–32 und 3,6–21, 4. Mose 16,36–50. Dazu standen fremde Marken im Text („[32:2]“, „(H9-5)“), und die „Bíblia
-Portuguesa Mundial“ ist erkennbar maschinell übersetzt. Alle acht Texte sind aus vollständigen Quellen neu erzeugt.
+**Anlass:** In der ersten Neufassung vom 22.12. hatte unsere eigene Umwandlung Texte beschädigt: Sie verglich mehrere Abschriften und
+„verbesserte“ dabei Wörter (Luther, Segond), teilte Verse an falscher Stelle und ordnete einige Verse dem Nachbarn zu. Die Quellen waren
+sauber. Alle acht Texte sind jetzt neu erzeugt, je Ausgabe aus genau einer Datei, ohne Vergleich mit früheren Fassungen.
 
 | Text | Datei der Quelle (SHA-256) | Datei in der App | Verse |
 | --- | --- | --- | --- |
@@ -17,25 +17,109 @@ Portuguesa Mundial“ ist erkennbar maschinell übersetzt. Alle acht Texte sind 
 | Statenvertaling (Rechtschreibung 1888) | dut-statenvertaling.zefania.xml (`d2d2359a88179e308103b9cfca8b9cce101fcc321747700baa494672a562e752`) | `statenvertaling.txt` | 31.102 |
 | Biblia Gdańska (1881) | pol-gdanska.osis.xml (`d1d44b3c1dec732897c7043865530958f60f04f471e147bbe0525981c301b9ae`) | `gdanska1881.txt` | 31.102 |
 
-Quelle, wo nicht anders genannt: github.com/seven1m/open-bibles (Sammlung gemeinfreier Bibeln, jede Datei dort als „Public Domain“
-geführt), geladen über raw.githubusercontent.com am 22.12.2026. Begründung „gemeinfrei“ je Ausgabe: siehe unten. **Almeida 1911:** João Ferreira de Almeida
+Quelle, wo nicht anders genannt: github.com/seven1m/open-bibles (Sammlung gemeinfreier Bibeln, dort als „Public Domain“ geführt), geladen
+über raw.githubusercontent.com am 22.12.2026. Begründung „gemeinfrei“ je Ausgabe: siehe unten. **Almeida 1911:** João Ferreira de Almeida
 † 1691, Revision vor über 110 Jahren; nicht verwechseln mit den geschützten Fassungen von 1969, 1995, 2009 (Sociedade Bíblica do Brasil).
 
-**Was bearbeitet wurde (der Wortlaut bleibt):**
-- Zählung vereinheitlicht: Der Schlüssel ist in allen Texten derselbe (englische Zählung), damit Markierungen, Tagesvers und Vergleich denselben Vers
-  treffen. Die gedruckte Nummer der Ausgabe steht in `stellen.txt` und wird in der App angezeigt (Luther: Psalm 51,12; Joel 3,1; Maleachi 3,20).
-- Psalm-Überschriften stehen getrennt (Vers 0 in der Datei), nicht mehr im ersten Vers. 116 Überschriften je Text.
-- Zusammengezogene Verse der Quelle sind an der Satzgrenze geteilt (z. B. Psalm 13, Apostelgeschichte 19,40–41).
-- Bereinigt: fehlende Leerzeichen nach Satzzeichen, Zeichenfehler der Quelle, GROSS gedruckte Anfangswörter (Spanisch), Anführungszeichen
-  (Deutsch), ein Druckfehler der Quelle in Psalm 119,105 („meine Fußes“ → „meines Fußes“). Fußnoten und fremde Überschriften entfallen.
-- Erzeuger: `werkzeuge/bibel_vollstaendig/` (`fertig.py` mit den Hilfen `lib.py`, `titel.py`, `de2.py`, `bau.py`; danach `stellen.py` und `spanisch_anfang.py`). Prüfung:
-  `BibelGlaubeTests` zählt Bücher, Kapitel und jeden Vers und prüft bekannte Stellen in allen acht Texten.
+**Ausnahme Haggai, niederländisch:** In der Quelldatei steht im ganzen Buch 38-mal derselbe Vers (Zefanja 2,15). Haggai kommt deshalb aus
+`DutSVV.json` (github.com/scrollmapper/bible_databases, dieselbe gemeinfreie Statenvertaling, SHA-256 `3e26f268bfceb22ac99863f369351fc6c9c5fec3132a5d456fc005f705e73f4f`).
 
-Offen: Eine Prüfung Wort für Wort gegen eine gedruckte Ausgabe hat niemand gemacht; Druckfehler der Quellen bleiben möglich.
+### Beweis
+`tools/bibel/erzeugen.py` schreibt die Texte, `tools/bibel/pruefen.py` rechnet unabhängig davon nach (eigene Leseroutinen, kein gemeinsamer
+Code): Quelle und App-Datei laufen Zeichen für Zeichen nebeneinander, jede Abweichung muss auf der Liste stehen und wird gezählt; eine
+nicht gelistete bricht die Prüfung ab. Zugleich muss jede gedruckte Versnummer die der Quelle sein.
+
+    python3 -I tools/bibel/pruefen.py <Ordner mit den Quelldateien>
+
+Ergebnis 22.12.2026: alle acht Ausgaben bestanden, 7 × 31.102 und Berean 31.086 Verse, je 116 Überschriften. Prüfsummen (SHA-256) der App-Dateien
+(`Resources/Bibel/`), auch im Test `testFilesAreTheProvenOnes`:
+
+| Datei | SHA-256 |
+| --- | --- |
+| `luther1912.txt` | `22f9d7da0244c71d68a7a801004b5e7a6030ebef184b677f14c826f70cbf9b99` |
+| `bsb.txt` | `b15dfbc75a643a4d4d5f4f9ea3ba9a0ce77694d17ae4c273d113942fa71b0202` |
+| `segond1910.txt` | `ad70cfd49a89bdafb7ca3f9cd32bc71b267150354b42a4692e9c2ccbbc0c537b` |
+| `rv1909.txt` | `29700e0eba2acf8cd6bedd4a7c7e7319142da20f0b761991c2cedbd214b86dca` |
+| `riveduta1927.txt` | `c1d328fa910009178a08702fd5a1c1fc1b810fb6a439f21a54df20d10d33f0be` |
+| `arc1911.txt` | `197b4061cdd81bcd213a3d25882cde74b6a142e7f9c41f893ddd552ffb8c039e` |
+| `statenvertaling.txt` | `43dc5c8a47db427e2f46c7a7b3fb125db55c0edf669e6e15f179b67d6346dae5` |
+| `gdanska1881.txt` | `21b7336ad908fe56ac624ad6b26c9ab1e5798c8000fa7a4382e03d8251dcd05c` |
+| `stellen.txt` | `69cdf60b310d0b1f581e47ad807dd7a2389c80f8a5e6a4d4fc412da3d5fafc2d` |
+| `umrechnung.txt` | `9d58faf226ba6cd8b2c26246e8a25c3c5842258cb587c01a9e83ff268734014e` |
+
+### Jede Abweichung von der Quelle, gezählt
+
+| Ausgabe | Anzahl | Art | Erklärung |
+| --- | --- | --- | --- |
+| `luther1912` | 2.060 | Apostroph | gerades oder verkehrtes Zeichen (' ` und ein Windows-Sonderzeichen) → ’ bzw. ‘ |
+| `luther1912` | 1.075 | Anführungszeichen | gerade " → Zeichen der jeweiligen Sprache („ “, “ ”) |
+| `luther1912` | 85 | Fußnote des Bearbeiters | nicht Teil des Bibeltexts, weggelassen |
+| `luther1912` | 27 | Gedankenstrich | - als Gedankenstrich → – |
+| `luther1912` | 25 | Leerzeichen vor Satzzeichen entfernt | nur Leerraum |
+| `luther1912` | 13 | Leerzeichen an Satzzeichen ergänzt | nur Leerraum (Quelle: „Dieu,et“) |
+| `luther1912` | 2 | Korrektur: Zeichenfehler der Quelldatei | jede Stelle einzeln in `pruefen.py` (`WOERTER`) |
+| `luther1912` | 1 | doppeltes Satzzeichen | „,,“ oder „..“ → eines |
+| `bsb` | 4.846 | Fußnote des Bearbeiters | nicht Teil des Bibeltexts, weggelassen |
+| `bsb` | 3.097 | Zwischenüberschrift des Bearbeiters | nicht Teil des Bibeltexts, weggelassen (Psalm-Überschriften bleiben) |
+| `bsb` | 27 | Leerzeichen vor Satzzeichen entfernt | nur Leerraum |
+| `segond1910` | 47.890 | Apostroph | gerades oder verkehrtes Zeichen (' ` und ein Windows-Sonderzeichen) → ’ bzw. ‘ |
+| `segond1910` | 1.806 | œ | „oe“ → „œ“ (coeur → cœur) |
+| `segond1910` | 1.475 | Versnummer im Text | zweite Nummer in Klammern; steht jetzt in `stellen.txt` |
+| `segond1910` | 1.135 | Korrektur: Bindestrich | Liste `segond_korrekturen.tsv` |
+| `segond1910` | 440 | Absatzstrich | „-“ als Absatzmarke der Datei |
+| `segond1910` | 325 | Korrektur: Wort | Liste `segond_korrekturen.tsv` |
+| `segond1910` | 256 | Leerzeichen an Satzzeichen ergänzt | nur Leerraum (Quelle: „Dieu,et“) |
+| `segond1910` | 99 | Gedankenstrich | - als Gedankenstrich → – |
+| `segond1910` | 11 | Korrektur: Gedankenstrich | Liste `segond_korrekturen.tsv` |
+| `segond1910` | 4 | Anführungszeichen | gerade " → Zeichen der jeweiligen Sprache („ “, “ ”) |
+| `segond1910` | 2 | Korrektur: Apostroph | Liste `segond_korrekturen.tsv` |
+| `segond1910` | 1 | doppeltes Satzzeichen | „,,“ oder „..“ → eines |
+| `segond1910` | 1 | Leerzeichen vor Satzzeichen entfernt | nur Leerraum |
+| `rv1909` | 5.486 | Zierbuchstabe am Anfang klein gesetzt | „EN el principio“ → „En el principio“ |
+| `rv1909` | 16 | Versnummer erschlossen (in der Quelldatei an den vorigen Vers angehängt) | siehe unten |
+| `rv1909` | 1 | doppeltes Satzzeichen | „,,“ oder „..“ → eines |
+| `riveduta1927` | 33.992 | Apostroph | gerades oder verkehrtes Zeichen (' ` und ein Windows-Sonderzeichen) → ’ bzw. ‘ |
+| `riveduta1927` | 7.825 | Anführungszeichen | gerade " → Zeichen der jeweiligen Sprache („ “, “ ”) |
+| `riveduta1927` | 229 | Verweis auf hebräische/griechische Zählung | „(H9-5)“, „(G…)“ sind Verweise der Datei; daraus stammt die gedruckte Nummer |
+| `riveduta1927` | 26 | Trennzeichen nach Psalm-Überschrift | „}“ |
+| `riveduta1927` | 3 | Kapitelüberschrift im Text | „Matteo Capitolo N“ |
+| `riveduta1927` | 1 | doppeltes Satzzeichen | „,,“ oder „..“ → eines |
+| `arc1911` | 21.359 | Fußnote des Bearbeiters | nicht Teil des Bibeltexts, weggelassen |
+| `arc1911` | 2.635 | Zwischenüberschrift des Bearbeiters | nicht Teil des Bibeltexts, weggelassen (Psalm-Überschriften bleiben) |
+| `arc1911` | 1 | Korrektur: Zeichenfehler der Quelldatei | jede Stelle einzeln in `pruefen.py` (`WOERTER`) |
+| `arc1911` | 1 | Versnummer erschlossen (in der Quelldatei an den vorigen Vers angehängt) | siehe unten |
+| `statenvertaling` | 119 | Apostroph | gerades oder verkehrtes Zeichen (' ` und ein Windows-Sonderzeichen) → ’ bzw. ‘ |
+| `statenvertaling` | 94 | Versnummer im Text | zweite Nummer in Klammern; steht jetzt in `stellen.txt` |
+| `statenvertaling` | 94 | Klammer um den Vers | „[ … ]“ um Verse mit zweiter Nummer |
+| `statenvertaling` | 10 | doppeltes Satzzeichen | „,,“ oder „..“ → eines |
+| `gdanska1881` | 1.335 | Versnummer im Text | zweite Nummer in Klammern; steht jetzt in `stellen.txt` |
+| `gdanska1881` | 105 | Leerzeichen an Satzzeichen ergänzt | nur Leerraum (Quelle: „Dieu,et“) |
+| `gdanska1881` | 28 | Korrektur: Zeichenfehler der Quelldatei | jede Stelle einzeln in `pruefen.py` (`WOERTER`) |
+| `gdanska1881` | 8 | Anführungszeichen | gerade " → Zeichen der jeweiligen Sprache („ “, “ ”) |
+| `gdanska1881` | 6 | Leerzeichen vor Satzzeichen entfernt | nur Leerraum |
+| `gdanska1881` | 3 | doppeltes Satzzeichen | „,,“ oder „..“ → eines |
+
+### Einzelheiten
+- **Verszählung:** Der Schlüssel ist in allen Texten derselbe (englische Zählung, 31.102 Verse), damit Markierungen, Tagesvers und Vergleich
+  denselben Vers treffen. Die gedruckte Nummer der Ausgabe steht in `stellen.txt`; trägt ein Vers zwei Nummern, zeigt die App beide
+  („1. Samuel 20,42–21,1“). Wo eine Ausgabe zwei Verse unter einer Nummer führt, ist der Text an der Satzgrenze geteilt.
+- **Französisch, 1.473 Korrekturen:** Die Abschrift `French.xml` hat Tippfehler (fehlende Bindestriche, falsche Endungen). Berichtigt ist nur, was
+  eine zweite Abschrift derselben Ausgabe (eBible `fraLSG`, SHA-256 `238a9d145d1ffcc7b4aed63d27dd351c2ff0b7a31a7f2b2514507d094af4a271`) so
+  schreibt; jede Stelle steht mit vorher und nachher in `tools/bibel/segond_korrekturen.tsv`.
+- **Erschlossene Nummern:** In der spanischen Datei hängen 16 Verse, in der portugiesischen einer (1. Könige 22,54) ohne eigene Nummer am vorigen Vers. Ihre
+  gedruckte Nummer ist weitergezählt (4. Mose 13,34 und 30,17; Richter 14,21; 1. Samuel 24,23; 1. Könige 22,54; 1. Chronik 21,31; Hosea 12,15;
+  Jona 2,11; Hiob 39,31–38). Am gedruckten Buch nicht nachgesehen.
+- **Philipper 1,16/17:** Spanisch, Niederländisch und Polnisch haben die beiden Verse in anderer Reihenfolge (so in der Vorlage). Nicht vertauscht.
+- **Berean Standard Bible:** 16 Verse, die in den ältesten Handschriften fehlen, lässt die Ausgabe selbst weg.
+- `umrechnung.txt` ist kein Bibeltext: Sie nennt alte und neue Verszählung für Markierungen aus früheren Fassungen der App.
+
+**Offen:** Einen Vergleich mit einem gedruckten Buch hat niemand gemacht; Druckfehler der Quelldateien bleiben möglich.
 
 ---
 
-# Ältere Abschnitte (Herkunft und Rechtslage; Dateien und Verszahlen überholt)
+# Ältere Abschnitte (nur noch für Herkunft und Rechtslage)
+
+Überholt sind hier alle Dateinamen, Verszahlen, Werkzeuge (`werkzeuge/bibel_*.py`, gelöscht) und die Aussage „Wortlaut unverändert“.
 
 Stand 14.12.2026 · Recherche, keine Rechtsberatung. Vorgabe der Steuerung: nur gemeinfreie oder frei lizenzierte Texte.
 

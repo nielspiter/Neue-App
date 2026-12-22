@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Startseite „Heute“ (Design-Abstimmung v2, Sieger „Das offene Tagesblatt“, vorläufig nach Claude-Urteil):
 /// Kopf mit großer Tageszahl, Tagesvers links gesetzt in Literata, darunter der Leseplan mit dem Bücherregal
-/// (die echten 66 Bücher) als Markenzeichen, die Kapitel des Plan-Tags zum Abhaken (Plan-Tag in 2 Tipps erledigt) und ein Hauptknopf
+/// (die echten 66 Bücher) als Markenzeichen, die Kapitel des Plan-Tags zum Abhaken (Plan-Tag in 2 Tipps erledigt) und fest über der Leiste ein Hauptknopf
 /// „Psalm 24 lesen →“ für das nächste offene Kapitel. Gebete nur als eine Zeile „Gebetsliste · n Anliegen“.
 struct TodayView: View {
     @Environment(AppNav.self) private var nav
@@ -33,13 +33,14 @@ struct TodayView: View {
                 planSection
                     .padding(.top, 16)
                     .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
-                    .padding(.top, 12)
+                    .padding(.top, 7)
                 prayerRow.padding(.top, 18)
             }
             .padding(.horizontal, 20)
             .padding(.top, 6)
-            .padding(.bottom, 24)
+            .padding(.bottom, 8)
         }
+        .bottomAction { mainButton }
         .onChange(of: finished?.id) { _, id in nav.isCelebrating = id != nil }
         .fullScreenCover(item: $finished) { done in
             DayDoneView(planID: done.planID, day: done.day) { finished = nil }
@@ -123,14 +124,37 @@ struct TodayView: View {
         .accessibilityElement(children: .contain)
     }
 
-    // MARK: Mein Leseplan (Buchrücken + Kapitel zum Abhaken + ein Hauptknopf)
+    // MARK: Hauptknopf (fest über der Menüleiste)
+
+    /// Nächstes offenes Kapitel des Plan-Tags.
+    private var nextPart: (plan: ReadingPlan, day: Int, chapter: ChapterRef)? {
+        guard let enrollment = activePlan, let plan = enrollment.plan, let day = enrollment.progress.currentDay,
+              let chapter = plan.days[safe: day]?.chapters.first(where: { !enrollment.isPartDone(day: day, $0) }) else { return nil }
+        return (plan, day, chapter)
+    }
+
+    private var mainButton: some View {
+        let next = nextPart
+        return Button {
+            if let next { nav.open(next.chapter, plan: .init(planID: next.plan.id, day: next.day)) } else { nav.go("plans") }
+        } label: {
+            HStack {
+                Text(next.map { T("today.readPart", $0.chapter.label) } ?? T("today.choosePlan")).lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 8)
+                Image(systemName: "arrow.right").accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
+        }
+        .buttonStyle(.ink)
+    }
+
+    // MARK: Mein Leseplan (Buchrücken + Kapitel zum Abhaken)
 
     @ViewBuilder
     private var planSection: some View {
         if let enrollment = activePlan, let plan = enrollment.plan, let day = enrollment.progress.currentDay,
            let planDay = plan.days[safe: day] {
-            let progress = enrollment.progress
-            let due = progress.isDue(now: nav.today)
+            let due = enrollment.progress.isDue(now: nav.today)
             let next = planDay.chapters.first { !enrollment.isPartDone(day: day, $0) }
             VStack(alignment: .leading, spacing: 0) {
                 SectionLabel(due ? T("today.inPlan", day + 1, plan.length) : T("today.nextInPlan", day + 1, plan.length))
@@ -141,25 +165,9 @@ struct TodayView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 shelf(current: next?.book ?? planDay.chapters.last?.book)
                     .padding(.top, 12)
-                Text("\(T(progress.doneCount == 1 ? "today.dayRead" : "today.daysRead", progress.doneCount)) · \(planDay.label)")
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.muted)
-                    .padding(.top, 10)
-                    .padding(.bottom, 4)
+                    .padding(.bottom, 6)
                 ForEach(planDay.chapters, id: \.self) { chapter in
                     partRow(enrollment: enrollment, plan: plan, day: day, chapter: chapter)
-                }
-                if let next {
-                    Button { nav.open(next, plan: .init(planID: plan.id, day: day)) } label: {
-                        HStack {
-                            Text(T("today.readPart", next.label))
-                            Spacer(minLength: 8)
-                            Image(systemName: "arrow.right").accessibilityHidden(true)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                    }
-                    .buttonStyle(.ink)
-                    .padding(.top, 14)
                 }
             }
         } else {
@@ -167,10 +175,6 @@ struct TodayView: View {
                 SectionLabel(T("today.plan"))
                 Text(T("today.noPlan")).font(AppFont.text(17)).foregroundStyle(Palette.ink)
                 shelf(current: nav.reader.book).padding(.vertical, 8)
-                Button { nav.go("plans") } label: {
-                    Text(T("today.choosePlan")).frame(maxWidth: .infinity, minHeight: 52)
-                }
-                .buttonStyle(.ink)
             }
         }
     }

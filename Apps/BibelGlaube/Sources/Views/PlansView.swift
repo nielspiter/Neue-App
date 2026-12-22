@@ -5,7 +5,7 @@ import PhotoCore
 
 /// Pläne: oben der gewählte laufende Plan (Wechsel über den Titel), gleich darunter die Karte „Heute lesen“ mit einem
 /// Hauptknopf, dann die Woche als Reihe von sieben Kreisen; der ganze Plan öffnet sich nach Antippen (Design-Aufgabe D3).
-/// Rückstand ohne Druck mit zwei Wegen (verschieben oder nachlesen); weitere heute fällige Pläne; neue Pläne nach Länge.
+/// Rückstand ohne Druck als eine Zeile mit „Aufholen“ (verschieben oder nachlesen); weitere heute fällige Pläne; neue Pläne nach Länge.
 struct PlansView: View {
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
@@ -13,6 +13,7 @@ struct PlansView: View {
     @State private var path: [String] = []
     @State private var length: PlanLength = .week
     @State private var selectedID: String?
+    @State private var showCatchUp = false
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
 
     private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
@@ -45,7 +46,7 @@ struct PlansView: View {
                         }
                     }
                     if !otherDue.isEmpty {
-                        SectionLabel(T("plans.due")).padding(.top, 24).padding(.bottom, 4)
+                        SectionLabel(T("plans.more")).padding(.top, 14).padding(.bottom, 0)
                         ForEach(otherDue) { e in
                             if let plan = e.plan { dueRow(e, plan: plan) }
                         }
@@ -65,9 +66,13 @@ struct PlansView: View {
                     if !finished.isEmpty {
                         SectionLabel(T("plans.finished")).padding(.top, 22).padding(.bottom, 4)
                         ForEach(finished) { e in
-                            LineRow(symbol: "checkmark.seal", title: e.plan?.title ?? e.planID,
-                                    detail: e.finishedAt?.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)), chevron: false)
-                                .hairlineBelow()
+                            // Öffnet den fertigen Durchgang: ansehen, letzten Tag zurücknehmen oder noch einmal beginnen.
+                            Button { path.append(e.planID) } label: {
+                                LineRow(symbol: "checkmark.seal", title: e.plan?.title ?? e.planID,
+                                        detail: e.finishedAt?.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)))
+                            }
+                            .buttonStyle(.plain)
+                            .hairlineBelow()
                         }
                     }
                 }
@@ -170,9 +175,7 @@ struct PlansView: View {
                 .font(.subheadline)
                 .foregroundStyle(Palette.muted)
                 .padding(.top, 8)
-            if progress.behind(now: nav.today) > 0 {
-                backlogCard(e, plan: plan).padding(.top, 16)
-            }
+            if progress.behind(now: nav.today) > 0 { backlogRow(e, plan: plan) }
         }
     }
 
@@ -268,37 +271,42 @@ struct PlansView: View {
             }
             .buttonStyle(.plain)
             Button(T("action.read")) { open(plan, day: day) }
-                .buttonStyle(.ink)
+                .buttonStyle(.outline)
                 .frame(minWidth: 92)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 10)
         .hairlineBelow()
     }
 
-    /// Rückstand ohne Druck: verschieben (Startdatum rückt nach) oder die offenen Tage nachlesen.
-    private func backlogCard(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
+    /// Rückstand ohne Druck in einer Zeile: „Aufholen“ fragt, ob der Plan nachrückt oder die offenen Tage nachgelesen werden.
+    private func backlogRow(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
         let progress = e.progress
         let openDays = progress.behind(now: nav.today)
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(T(openDays == 1 ? "plans.open1" : "plans.open", plan.title, openDays)).font(.body.weight(.bold)).foregroundStyle(Palette.ink)
-            Text(T(openDays == 1 ? "plans.backlog1" : "plans.backlog", openDays)).font(.subheadline).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, 6)
-            HStack(spacing: 8) {
-                Button(T("plans.shift")) {
-                    e.startDate = progress.caughtUpStart(now: nav.today)
-                    try? context.save()
-                    Haptics.tap()
-                }
-                .buttonStyle(.line)
-                Button(T("plans.readMissed")) { open(plan, day: progress.currentDay ?? 0) }
-                    .buttonStyle(.line)
+        return HStack(spacing: 8) {
+            Text(T(openDays == 1 ? "plans.behind1" : "plans.behind", openDays))
+                .font(.subheadline)
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button { showCatchUp = true } label: {
+                Text(T("plans.catchUp"))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Palette.accent)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Palette.line, lineWidth: 1))
+        .frame(minHeight: 44)
+        .confirmationDialog(T("plans.catchUp"), isPresented: $showCatchUp, titleVisibility: .visible) {
+            Button(T("plans.shift")) {
+                e.startDate = progress.caughtUpStart(now: nav.today)
+                try? context.save()
+                Haptics.tap()
+            }
+            Button(T("plans.readMissed")) { open(plan, day: progress.currentDay ?? 0) }
+        } message: {
+            Text(T(openDays == 1 ? "plans.backlog1" : "plans.backlog", openDays))
+        }
     }
 
     private func open(_ plan: ReadingPlan, day: Int) {
@@ -316,8 +324,11 @@ struct PlanDetailView: View {
     @Environment(BadgeStore.self) private var badges
     @Query private var enrollments: [PlanEnrollment]
     @State private var confirmStop = false
+    @State private var showPlus = false
 
-    private var enrollment: PlanEnrollment? { enrollments.first { $0.planID == plan.id && $0.finishedAt == nil } }
+    /// Der laufende Durchgang, sonst der zuletzt beendete.
+    private var enrollment: PlanEnrollment? { PlanEnrollment.shown(plan.id, in: enrollments) }
+    private var isRunning: Bool { enrollment.map { $0.finishedAt == nil } ?? false }
     private var activeCount: Int { enrollments.filter { $0.finishedAt == nil }.count }
 
     var body: some View {
@@ -329,9 +340,17 @@ struct PlanDetailView: View {
                 Text(T("plans.days", plan.length)).font(.footnote).foregroundStyle(Palette.muted)
 
                 if let e = enrollment {
-                    let progress = e.progress
-                    ThinProgress(value: progress.fraction)
-                    if let day = progress.currentDay {
+                    let day = e.progress.currentDay
+                    BookShelf(read: e.readChapters, current: plan.days[safe: day ?? plan.length - 1]?.chapters.first?.book)
+                    if let done = e.finishedAt {
+                        Text(T("plan.finishedOn", done.formatted(Date.FormatStyle(date: .long, time: .omitted).locale(AppLang.locale))))
+                            .font(.subheadline)
+                            .foregroundStyle(Palette.muted)
+                        Button(action: start) {
+                            Text(T("plan.again")).frame(maxWidth: .infinity, minHeight: 48)
+                        }
+                        .buttonStyle(.ink)
+                    } else if let day {
                         Button { open(day) } label: {
                             Text(T("plan.readDay", day + 1)).frame(maxWidth: .infinity, minHeight: 48)
                         }
@@ -349,7 +368,7 @@ struct PlanDetailView: View {
                 LazyVStack(spacing: 0) {
                     ForEach(plan.days, id: \.index) { day in dayRow(day) }
                 }
-                if enrollment != nil {
+                if isRunning {
                     Button(T("plan.stop"), role: .destructive) { confirmStop = true }
                         .font(.footnote)
                         .padding(.top, 12)
@@ -360,9 +379,10 @@ struct PlanDetailView: View {
         }
         .paperBackground()
         .navigationBarTitleDisplayMode(.inline)
+        .plusPage($showPlus)
         .confirmationDialog(T("plan.stop.confirm"), isPresented: $confirmStop, titleVisibility: .visible) {
             Button(T("plan.stop"), role: .destructive) {
-                if let e = enrollment { context.delete(e) }
+                if let e = enrollment, e.finishedAt == nil { context.delete(e) }
                 try? context.save()
             }
         }
@@ -406,11 +426,12 @@ struct PlanDetailView: View {
             ReadingLog.read(day.chapters, in: context)
             Achievements.evaluate(context: context, badges: badges)
         }
+        try? context.save()
     }
 
     private func start() {
         if !core.purchases.hasAccess && activeCount >= FreeLimits.activePlans {
-            core.isPaywallPresented = true
+            showPlus = true
             return
         }
         context.insert(PlanEnrollment(planID: plan.id))
@@ -443,6 +464,7 @@ struct DayDoneView: View {
     @Environment(CoreServices.self) private var core
     @State private var thought = ""
     @State private var showThought = false
+    @State private var showPlus = false
 
     private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
     private var plan: ReadingPlan? { PlanCatalog.plan(planID) }
@@ -593,6 +615,7 @@ struct DayDoneView: View {
             .padding(.vertical, 12)
         }
         .paperBackground()
+        .plusPage($showPlus)
     }
 
     /// „5 Tage in Folge · seit dem 10. Dezember“ (seit-Datum nur ab 2 Tagen).
@@ -610,7 +633,7 @@ struct DayDoneView: View {
         guard !note.isEmpty, let ref = takeaway else { onClose(); return }
         let existing = marks.first { $0.ref == ref }
         if !core.purchases.hasAccess && existing?.hasNote != true && marks.filter(\.hasNote).count >= FreeLimits.notes {
-            core.isPaywallPresented = true
+            showPlus = true
             return
         }
         let m = existing ?? { let n = VerseMark(ref: ref); context.insert(n); return n }()
@@ -670,7 +693,7 @@ struct ReminderBlockedNote: View {
     }
 }
 
-/// Seite nach dem Fragebogen: vorgeschlagener erster Plan.
+/// Seite nach dem Fragebogen: vorgeschlagener erster Plan, das Regal zeigt schon sein erstes Buch.
 struct FirstPlanView: View {
     let plan: ReadingPlan
     let onContinue: () -> Void
@@ -678,39 +701,48 @@ struct FirstPlanView: View {
     @Query private var enrollments: [PlanEnrollment]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Spacer()
-            SectionLabel(T("first.label"))
-            Text(plan.title).font(AppFont.head(34, relativeTo: .largeTitle).weight(.bold)).foregroundStyle(Palette.ink)
-            Text(plan.detail).font(AppFont.text(17)).foregroundStyle(Palette.muted)
-            VStack(alignment: .leading, spacing: 10) {
-                ForEach(plan.days.prefix(3), id: \.index) { day in
-                    HStack(spacing: 12) {
-                        Text(T("plan.day", day.index + 1)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
-                            .frame(width: 70, alignment: .leading)
-                        Text(day.label).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                SectionLabel(T("first.label")).padding(.top, 40)
+                Text(plan.title).font(AppFont.head(34, relativeTo: .largeTitle).weight(.bold)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(plan.detail).font(AppFont.text(17)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                BookShelf(read: [], current: plan.days.first?.chapters.first?.book, height: 96)
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(plan.days.prefix(3), id: \.index) { day in
+                        HStack(spacing: 12) {
+                            Text(T("plan.day", day.index + 1)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
+                                .frame(minWidth: 70, alignment: .leading)
+                            Text(day.label).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                        }
                     }
+                    Text(T("plans.days", plan.length)).font(.footnote).foregroundStyle(Palette.muted)
                 }
-                Text(T("plans.days", plan.length)).font(.footnote).foregroundStyle(Palette.muted)
+                .paperCard()
+                Text(T("first.privacy")).font(.footnote).foregroundStyle(Palette.muted)
             }
-            .paperCard()
-            Text(T("first.privacy")).font(.footnote).foregroundStyle(Palette.muted)
-            Spacer()
-            Button {
-                if !enrollments.contains(where: { $0.finishedAt == nil }) { context.insert(PlanEnrollment(planID: plan.id)) }
-                try? context.save()
-                Task { await ReminderPlanner.refresh() }
-                onContinue()
-            } label: {
-                Text(T("first.start")).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.ink)
-            Button(T("first.skip"), action: onContinue)
-                .font(.subheadline)
-                .foregroundStyle(Palette.muted)
-                .frame(maxWidth: .infinity, minHeight: 44)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 16)
         }
-        .padding(24)
+        .scrollBounceBehavior(.basedOnSize)
+        .bottomAction {
+            VStack(spacing: 4) {
+                Button {
+                    if !enrollments.contains(where: { $0.finishedAt == nil }) { context.insert(PlanEnrollment(planID: plan.id)) }
+                    try? context.save()
+                    Task { await ReminderPlanner.refresh() }
+                    onContinue()
+                } label: {
+                    Text(T("first.start")).frame(maxWidth: .infinity, minHeight: 52)
+                }
+                .buttonStyle(.ink)
+                Button(T("first.skip"), action: onContinue)
+                    .font(.subheadline)
+                    .foregroundStyle(Palette.muted)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+        }
         .paperBackground()
     }
 }

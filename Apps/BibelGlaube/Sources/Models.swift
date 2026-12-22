@@ -58,6 +58,14 @@ final class PlanEnrollment {
 
     var plan: ReadingPlan? { PlanCatalog.plan(planID) }
 
+    /// Der Durchgang, den die App zu einem Plan zeigt: der laufende, sonst der zuletzt beendete. So bleibt ein fertiger Plan
+    /// sichtbar, und ein versehentlich abgehakter letzter Tag lässt sich zurücknehmen.
+    static func shown(_ planID: String, in all: [PlanEnrollment]) -> PlanEnrollment? {
+        let own = all.filter { $0.planID == planID }
+        return own.first { $0.finishedAt == nil }
+            ?? own.max { ($0.finishedAt ?? .distantPast) < ($1.finishedAt ?? .distantPast) }
+    }
+
     var progress: PlanProgress {
         PlanProgress(length: plan?.length ?? 0, startDate: startDate, completed: Set(completedDays))
     }
@@ -115,20 +123,58 @@ final class PlanEnrollment {
     }
 }
 
+/// Kalendertag als Text („2026-12-21“), unabhängig von der Zeitzone: Wer in Berlin am 21. liest und am 22. in New York,
+/// hat an zwei aufeinanderfolgenden Tagen gelesen.
+enum DayKey {
+    private static func gregorian(_ zone: TimeZone) -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        return calendar
+    }
+
+    /// Tag, der in dieser Zeitzone gerade im Kalender steht.
+    static func string(_ date: Date, zone: TimeZone = .current) -> String {
+        let c = gregorian(zone).dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    /// Alte Einträge speicherten Mitternacht als Zeitpunkt. Liest man sie in einer anderen Zeitzone, ist es dort noch der Vortag
+    /// oder schon Morgen; der Mittag danach (12 Stunden später) trifft fast überall den gemeinten Tag.
+    static func fromMidnight(_ date: Date, zone: TimeZone = .current) -> String {
+        string(date.addingTimeInterval(12 * 3600), zone: zone)
+    }
+
+    /// Fester Rechen-Kalender (Weltzeit) für Abstände zwischen Kalendertagen.
+    static let calendar: Calendar = gregorian(TimeZone(secondsFromGMT: 0) ?? .current)
+
+    static func date(_ key: String) -> Date? {
+        let p = key.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3 else { return nil }
+        return calendar.date(from: DateComponents(year: p[0], month: p[1], day: p[2]))
+    }
+}
+
 /// Ein Tag, an dem gelesen wurde (für die Serie „Tage in Folge“).
 @Model
 final class ReadingDay {
+    /// Zeitpunkt des Eintrags. Alte Fassung: Mitternacht des Lesetags.
     var day: Date = Date.now
+    /// Kalendertag „2026-12-21“; leer nur bei Einträgen der alten Fassung (`Upgrade` füllt ihn beim ersten Start).
+    var key: String = ""
 
-    init(day: Date) {
+    init(day: Date, zone: TimeZone = .current) {
         self.day = day
+        key = DayKey.string(day, zone: zone)
     }
 
-    /// Heute als Lesetag eintragen (einmal je Tag).
-    static func markToday(in context: ModelContext, now: Date = CoreClock.now) {
-        let start = Calendar.current.startOfDay(for: now)
-        let existing = (try? context.fetch(FetchDescriptor<ReadingDay>(predicate: #Predicate { $0.day == start }))) ?? []
-        if existing.isEmpty { context.insert(ReadingDay(day: start)) }
+    /// Kalendertag, auch für alte Einträge.
+    var dayKey: String { key.isEmpty ? DayKey.fromMidnight(day) : key }
+
+    /// Heute als Lesetag eintragen (einmal je Kalendertag).
+    static func markToday(in context: ModelContext, now: Date = CoreClock.now, zone: TimeZone = .current) {
+        let today = DayKey.string(now, zone: zone)
+        let known = ((try? context.fetch(FetchDescriptor<ReadingDay>())) ?? []).contains { $0.dayKey == today }
+        if !known { context.insert(ReadingDay(day: now, zone: zone)) }
     }
 }
 
@@ -152,10 +198,10 @@ final class ReadChapter {
 @MainActor
 enum ReadingLog {
     /// Kapitel gelesen: zählt für das Regal und macht den Tag zum Lesetag.
-    static func read(_ refs: [ChapterRef], in context: ModelContext, now: Date = CoreClock.now) {
+    static func read(_ refs: [ChapterRef], in context: ModelContext, now: Date = CoreClock.now, zone: TimeZone = .current) {
         let known = Set(((try? context.fetch(FetchDescriptor<ReadChapter>())) ?? []).map(\.ref))
         for ref in refs where !known.contains(ref) { context.insert(ReadChapter(ref, readAt: now)) }
-        ReadingDay.markToday(in: context, now: now)
+        ReadingDay.markToday(in: context, now: now, zone: zone)
         try? context.save()
     }
 
@@ -171,6 +217,59 @@ enum ReadingLog {
     /// Gelesene Kapitel aus dem Verlauf und aus allen Plänen.
     static func allRead(chapters: [ReadChapter], enrollments: [PlanEnrollment]) -> Set<ChapterRef> {
         enrollments.reduce(into: Set(chapters.map(\.ref))) { $0.formUnion($1.readChapters) }
+    }
+}
+
+/// Einmalige Umstellungen alter Daten beim ersten Start einer neuen Fassung. Nichts geht verloren.
+@MainActor
+enum Upgrade {
+    /// Bewusst ohne „bibel.“ am Anfang: „Alle Daten löschen“ lässt den Merker stehen, sonst würden danach gesetzte
+    /// Markierungen beim nächsten Start noch einmal umgerechnet.
+    static let numberingKey = "lucevia.numbering"
+    static let numbering = 2
+
+    static func run(in context: ModelContext, defaults: UserDefaults = .standard, translation: Translation = Prefs.translation) {
+        fillDayKeys(in: context)
+        guard defaults.integer(forKey: numberingKey) < numbering else { return }
+        renumberMarks(in: context, translation: translation)
+        do {
+            try context.save()
+            // Erst nach dem Speichern merken: Bricht der Start ab, läuft die Umrechnung beim nächsten Mal von vorn.
+            defaults.set(numbering, forKey: numberingKey)
+        } catch {
+            context.rollback()
+        }
+    }
+
+    private static func fillDayKeys(in context: ModelContext) {
+        let old = ((try? context.fetch(FetchDescriptor<ReadingDay>())) ?? []).filter { $0.key.isEmpty }
+        guard !old.isEmpty else { return }
+        for day in old { day.key = day.dayKey }
+        try? context.save()
+    }
+
+    /// Setzt alte Markierungen auf denselben Vers in der heutigen Zählung. Alt gezählt wurde wie in der Ausgabe, die
+    /// eingestellt ist. Fallen zwei Einträge auf einen Vers, werden sie zusammengeführt.
+    static func renumberMarks(in context: ModelContext, translation: Translation) {
+        let table = Renumbering.load(translation)
+        let marks = ((try? context.fetch(FetchDescriptor<VerseMark>())) ?? []).sorted { $0.updated < $1.updated }
+        guard !table.isEmpty, !marks.isEmpty else { return }
+        var kept: [VerseRef: VerseMark] = [:]
+        for mark in marks {
+            let ref = Renumbering.convert(mark.ref, table: table)
+            guard let other = kept[ref] else {
+                mark.chapter = ref.chapter
+                mark.verse = ref.verse
+                kept[ref] = mark
+                continue
+            }
+            if mark.isHighlighted { other.colorIndex = mark.colorIndex }
+            if mark.hasNote { other.note = other.hasNote ? other.note + "\n" + mark.note : mark.note }
+            other.bookmarked = other.bookmarked || mark.bookmarked
+            other.created = min(other.created, mark.created)
+            other.updated = max(other.updated, mark.updated)
+            context.delete(mark)
+        }
     }
 }
 
@@ -190,6 +289,7 @@ enum AppReset {
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("bibel.") {
             defaults.removeObject(forKey: key)
         }
+        defaults.set(Upgrade.numbering, forKey: Upgrade.numberingKey)
     }
 }
 
