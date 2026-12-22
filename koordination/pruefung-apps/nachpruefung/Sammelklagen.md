@@ -15,3 +15,8 @@ Nachprüfer: frischer Unter-Agent, hat nicht gebaut. Funktion; Design folgt mit 
 | P7 | braucht Inhaber | Rechtsprüfung Briefe/RDG, App-Eintrag |
 
 Design-Noten: offen (warten auf Fotos).
+
+### Lauf 1 · Design (frischer Prüfer, alte Noten unbekannt) · Fotos b71d88f35 (Lauf 50934340087, Teil 1 abgebrochen: 1, 9, 11 u. a. noch alter Stand)
+leicht/modern 8 · menschlich 7 · eigenständig 6 · Klarheit 7 · Handwerk 5 (vorher 8/8/7/9/7) → Ziel 9 nicht erreicht, Lauf 2.
+Neue Aufgaben (Prüfer): D1 Begrüßungsfoto leer · D2 Fristbalken doppelt (Linie + Striche), im Dunkelmodus fehlt er · D3 Hauptknopf in 3b und Summe in 2 von der Menüleiste angeschnitten · D4 Ich/Bezahlseite grau, Du/Sie gemischt, abgeschnittene Zeile, Testtext „Beispielpreise“ (Teil davon im Kern) · D5 „Angaben prüfen“ in jeder Klagen-Zeile · D6 Beispieldaten widersprüchlich („Dez..“, „LUFTHANSA Lufthansa“, drei Reisetage), Platzhalter zu blass.
+Hinweis: Marktführer-Bilder fehlen im Repo (Vergleich nur aus Kenntnis).
