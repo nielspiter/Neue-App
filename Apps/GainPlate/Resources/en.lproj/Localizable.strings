@@ -2324,7 +2324,7 @@
 "casc3.area.energy.d" = "Roughly what you burn and how your food compares.";
 "casc3.area.energy.c" = "Expenditure as a range, balance over week and month";
 "casc3.area.everyday" = "Movement and habits";
-"casc3.area.everyday.d" = "Steps and regularity at a glance, without pressure.";
+"casc3.area.everyday.d" = "Steps and regularity at a glance, without pressure.";
 "casc3.area.everyday.c" = "Steps from Apple Health, weighing and diary over the last 30 days";
 "casc3.area.review" = "Periods and reports";
 "casc3.area.review.d" = "Week, month and year in numbers.";
@@ -3053,7 +3053,7 @@
 "pay5.free.short" = "Always free: diary, logging by hand, search, barcode, weight and history.";
 "pay5.free.long" = "Diary, logging by hand, search, barcode, label, your own numbers and dishes, weight, history, goals, reminders, export, backup and deleting. Estimates by photo or text come with the trial and with Premium.";
 "pay5.free.note" = "Free forever, without a subscription: diary, logging by hand, search, barcode, label, your own numbers, weight, history, goals, reminders, export, backup and deleting. Estimates by photo or text come with the trial and with Premium. After the trial or the subscription ends, you can still read everything you logged.";
-"pay5.headline" = "Log with less effort, plan better";
+"pay5.headline" = "Log with less effort, plan better";
 "pay5.sub" = "Diary, logging by hand, barcode and weight are always free";
 "pay5.b.estimates" = "Estimate food by photo or text, fair use up to about %d a day";
 "pay5.b.weekplan" = "Week plan with shopping list and fixed meals";
@@ -5308,7 +5308,7 @@
 "gp26.dataCard.body" = "Your diary is kept on this iPhone. Photos and descriptions of your food (plate, menu, package, recipe) and, for a plate, rounded open day values (kcal and protein) are only sent for analysis if you choose that and have agreed. With the online food search and the barcode scan, the search term or barcode number goes to Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
 "z2.range.line" = "Usually between %1$@ and %2$@ kcal";
-"z2.range.origin" = "estimated from your photo";
+"z2.range.origin" = "estimated from your photo";
 "z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Days with entries: %d of %d";
 "s2.days.note" = "The last 7 days. A day off is not a setback.";
@@ -5861,9 +5861,11 @@
 "gp370.check.next" = "Next check: %@.";
 "gp370.entry.often" = "Often around this time";
 "gp370.entry.more" = "More ways";
-"gp370.entry.search" = "Search food or dish";
+"gp370.entry.search" = "Search food";
 "gp370.entry.menu" = "Menu, package or text";
 "gp370.result.why" = "How this number was made";
 "gp370.week.line" = "%1$@ kcal · %2$@ g protein";
 "gp370.rem.off" = "Notifications are turned off for Kalorama, so no reminder will arrive right now.";
 "gp370.rem.off.open" = "Turn on in Settings";
+"gp370.pay.restore" = "Restore purchases";
+"gp370.pay.terms" = "Terms";

@@ -377,3 +377,6 @@ Wachtelei, Wasser nur mit der Tasse aus `Ingredients.json`) zeigen weiter nur di
 
 Kern-Wünsche (nicht selbst geändert): (1) öffentlicher Weg, die Kern-Texte bei einem Sprachwechsel sofort zu erneuern; bis dahin
 gibt `CoreLanguage` sie beim nächsten Öffnen mit. (2) `Reminders`: Zustand „abgelehnt“ als fertiger Hinweis-Baustein für alle Apps.
+
+Nachbesserung nach den ersten Fotos (22.12.2026): Verweise auf der Bezahlseite in einer Zeile (`gp370.pay.*`), Mahlzeit-Karten auf „Heute“ ohne Listen-Pfeil und in voller Breite,
+kein Inhalt mehr unter der Uhrzeit („Heute“, „Fortschritt“), Ergebnis, Wochenplan und Rezepte mit demselben Seitenhintergrund wie die übrigen Seiten, Erklärsatz der Einstellungsseiten nicht mehr angeschnitten.

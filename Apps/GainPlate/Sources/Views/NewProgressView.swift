@@ -223,6 +223,7 @@ struct NewProgressView: View {
                 .gpReadableWidth()
             }
             .background(style.background.color)
+            .surfaceStatusBarCover()
             .toolbar(.hidden, for: .navigationBar)
             .progressDestinations()
             .onAppear {

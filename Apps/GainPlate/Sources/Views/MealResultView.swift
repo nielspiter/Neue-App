@@ -153,7 +153,7 @@ struct MealResultView: View {
             content
             if celebrate { ConfettiView() }
         }
-        .screenBackground()
+        .surfaceScreenBackground()
         .environment(draft)
         .onAppear {
             // Ziel aus „Eintragen“ ist übernommen; der nächste Mittel-Knopf startet wieder bei heute.

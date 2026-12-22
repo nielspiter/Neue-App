@@ -291,6 +291,7 @@ struct NewTodayView: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(style.background.color)
+            .surfaceStatusBarCover()
             .toolbar(.hidden, for: .navigationBar)
             .onDisappear { commitMealRemoval(); commitExerciseRemoval() }
             .navigationDestination(item: $shotMeal) { meal in MealDetailView(meal: meal) }
@@ -1359,11 +1360,13 @@ struct NewTodayView: View {
     /// Eine Mahlzeit in der Liste mit allen Wisch- und Druck-Aktionen (unverändert aus der bisherigen Liste).
     @ViewBuilder
     private func mealEntry(_ meal: Meal) -> some View {
-                NavigationLink {
-                    MealDetailView(meal: meal)
+                // GP-0370: Knopf statt Listen-Verweis: kein Pfeil neben der Karte, sie ist so breit wie alle anderen.
+                Button {
+                    editMeal = meal
                 } label: {
                     mealRow(meal)
                 }
+                .buttonStyle(.plain)
                 .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 .swipeActions(edge: .leading, allowsFullSwipe: true) {
                     let saved: Bool = Favorites.isFavorite(meal, in: favorites)
@@ -1482,7 +1485,7 @@ struct NewTodayView: View {
                     Text(NewTodayRows.displayName(meal.name, date: meal.date))
                         .font(.body.weight(.semibold))
                         .foregroundColor(style.primaryText.color)
-                        .lineLimit(2)
+                        .lineLimit(3)
                     if rowsShowNumbers {
                         macroLine(meal)
                     }

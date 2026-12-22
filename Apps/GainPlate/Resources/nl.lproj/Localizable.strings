@@ -2325,7 +2325,7 @@
 "casc3.area.energy.d" = "Hoeveel je ongeveer verbrandt en hoeveel je binnenkrijgt.";
 "casc3.area.energy.c" = "Geschat verbruik van laag tot hoog, energiebalans per week en maand";
 "casc3.area.everyday" = "Beweging en gewoontes";
-"casc3.area.everyday.d" = "Je stappen en gewoontes in één oogopslag, zonder druk.";
+"casc3.area.everyday.d" = "Je stappen en gewoontes in één oogopslag, zonder druk.";
 "casc3.area.everyday.c" = "Stappen uit Apple Health, wegingen en dagboek van de afgelopen 30 dagen";
 "casc3.area.review" = "Periodes en rapporten";
 "casc3.area.review.d" = "Je week, maand en jaar in cijfers.";
@@ -3054,7 +3054,7 @@
 "pay5.free.short" = "Altijd gratis: je dagboek, handmatig invoeren, zoeken, barcodes scannen en je gewicht en verloop bijhouden.";
 "pay5.free.long" = "Dagboek, handmatige invoer, zoeken, barcodes scannen, etiketten, eigen waarden en gerechten, gewicht, verloop, doelen, herinneringen, export, back-ups en gegevens wissen. Schatten via foto of tekst kan tijdens de proefperiode en met Premium.";
 "pay5.free.note" = "Altijd gratis, zonder abonnement: dagboek, handmatige invoer, zoeken, barcodes scannen, etiketten, eigen waarden, gewicht, verloop, doelen, herinneringen, export, back-ups en gegevens wissen. Schatten via foto of tekst kan tijdens de proefperiode en met Premium. Ook als je proefperiode of abonnement afloopt, kun je alles wat je hebt bijgehouden blijven bekijken.";
-"pay5.headline" = "Makkelijker bijhouden, beter plannen";
+"pay5.headline" = "Makkelijker bijhouden, beter plannen";
 "pay5.sub" = "Je dagboek, handmatig invoeren, barcodes scannen en je gewicht bijhouden zijn altijd gratis";
 "pay5.b.estimates" = "Schat je maaltijden via foto of tekst, tot ongeveer %d schattingen per dag voor eerlijk gebruik";
 "pay5.b.weekplan" = "Weekmenu met boodschappenlijst en vaste maaltijden";
@@ -5309,7 +5309,7 @@
 "gp26.dataCard.body" = "Je dagboek staat op deze iPhone. Foto’s en beschrijvingen van je eten (bord, menukaart, verpakking, recept) worden alleen voor analyse verstuurd als je daarvoor kiest en toestemming hebt gegeven. Bij een foto van je bord versturen we dan ook hoeveel kcal en eiwit je die dag nog over hebt, afgerond. Als je online naar een product zoekt of een barcode scant, gaat je zoekterm of barcodenummer naar Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
 "z2.range.line" = "Meestal tussen %1$@ en %2$@ kcal";
-"z2.range.origin" = "geschat op basis van je foto";
+"z2.range.origin" = "geschat op basis van je foto";
 "z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Dagen met invoer: %d van %d";
 "s2.days.note" = "De afgelopen 7 dagen. Een dag overslaan is geen stap terug.";
@@ -5862,9 +5862,11 @@
 "gp370.check.next" = "Volgende controle: %@.";
 "gp370.entry.often" = "Vaak rond deze tijd";
 "gp370.entry.more" = "Meer manieren";
-"gp370.entry.search" = "Voedingsmiddel of gerecht zoeken";
+"gp370.entry.search" = "Voedsel zoeken";
 "gp370.entry.menu" = "Menukaart, verpakking of tekst";
 "gp370.result.why" = "Zo komt dit getal tot stand";
 "gp370.week.line" = "%1$@ kcal · %2$@ g eiwit";
 "gp370.rem.off" = "Meldingen staan uit voor Kalorama. Daarom komt er nu geen herinnering aan.";
 "gp370.rem.off.open" = "Aanzetten in Instellingen";
+"gp370.pay.restore" = "Herstellen";
+"gp370.pay.terms" = "Voorwaarden";

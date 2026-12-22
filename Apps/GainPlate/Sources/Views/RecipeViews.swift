@@ -70,7 +70,7 @@ struct RecipeListSection: View {
                 }
             }
             if list.isEmpty {
-                Card(padding: GPSpace.outer) {
+                SurfaceOrCard(padding: GPSpace.outer) {
                     EmptyStateView(systemImage: "magnifyingglass", title: T("recipes.empty.title"), message: T("recipes.empty.body"))
                 }
             }
@@ -79,11 +79,11 @@ struct RecipeListSection: View {
                 if !items.isEmpty {
                     Text(PlanText.slotTitle(slot)).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
                         .accessibilityAddTraits(.isHeader)
-                    Card(padding: 0) {
+                    SurfaceOrCard(padding: 0) {
                         VStack(spacing: 0) {
                             ForEach(items) { dish in
                                 row(dish)
-                                if dish.id != items.last?.id { Divider().padding(.leading, 16) }
+                                if dish.id != items.last?.id { Divider().padding(.leading, NewSurface.isOn ? 0 : 16) }
                             }
                         }
                     }
@@ -137,7 +137,7 @@ struct RecipeListSection: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, NewSurface.isOn ? 0 : 16)
             .padding(.vertical, 12)
             .contentShape(Rectangle())
         }
@@ -175,7 +175,7 @@ struct RecipeDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
-                Card(padding: GPSpace.outer) {
+                SurfaceOrCard(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(route.forGoal ? T("recipe.portionGoal") : (route.factor == 1 ? T("dish.perPortion") : T("recipe.portionPlan")))
                             .font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
@@ -183,7 +183,7 @@ struct RecipeDetailView: View {
                                      carbs: dish.carbs * route.factor, fat: dish.fat * route.factor)
                     }
                 }
-                Card(padding: GPSpace.outer) {
+                SurfaceOrCard(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(T("dish.items")).font(theme.font(.headline, weight: .semibold))
                             .accessibilityAddTraits(.isHeader)
@@ -199,7 +199,7 @@ struct RecipeDetailView: View {
                         Text(T("recipe.spices")).font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                Card(padding: GPSpace.outer) {
+                SurfaceOrCard(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(T("recipe.steps")).font(theme.font(.headline, weight: .semibold))
                             .accessibilityAddTraits(.isHeader)
@@ -237,7 +237,7 @@ struct RecipeDetailView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .screenBackground()
+        .surfaceScreenBackground()
         .navigationTitle(T("recipe.title"))
         .navigationBarTitleDisplayMode(.inline)
     }

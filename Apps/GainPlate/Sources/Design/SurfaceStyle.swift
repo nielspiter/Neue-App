@@ -457,6 +457,25 @@ private struct SurfaceFormBackground: ViewModifier {
 extension View {
     /// Seitenhintergrund der neuen Oberfläche für Form und List; ohne neue Oberfläche unverändert.
     func surfaceFormBackground() -> some View { modifier(SurfaceFormBackground()) }
+
+    /// GP-0370: derselbe Seitenhintergrund für ScrollView-Seiten (Ergebnis, Wochenplan, Rezepte); sonst der des Kerns.
+    @ViewBuilder func surfaceScreenBackground() -> some View {
+        if NewSurface.isOn {
+            background(SurfaceStyle.current.background.color.ignoresSafeArea())
+        } else {
+            screenBackground()
+        }
+    }
+
+    /// GP-0370: Seiten ohne Titelleiste: Inhalt läuft beim Scrollen nicht unter Uhrzeit und Akkuanzeige.
+    func surfaceStatusBarCover() -> some View {
+        safeAreaInset(edge: .top, spacing: 0) {
+            Color.clear
+                .frame(height: 0)
+                .background(SurfaceStyle.current.background.color, ignoresSafeAreaEdges: .top)
+                .accessibilityHidden(true)
+        }
+    }
 }
 
 /// D117: Hauptknopf im Stil der neuen Oberfläche (schwarz wie im Leitbild), sonst der bisherige Kern-Knopf.

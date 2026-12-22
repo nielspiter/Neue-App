@@ -830,4 +830,6 @@ kalorama-16-eintragen-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surface
 kalorama-17-ergebnis-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES
 kalorama-18-fortschritt-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress
 kalorama-19-wochenplan-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -showWeekPlan YES
+kalorama-20-rezepte -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -showWeekPlan YES -weekTab 2
+kalorama-21-einkauf-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -showWeekPlan YES -weekTab 1
 light

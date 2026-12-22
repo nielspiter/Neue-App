@@ -2324,7 +2324,7 @@
 "casc3.area.energy.d" = "Was du etwa verbrauchst und wie dein Essen dazu steht.";
 "casc3.area.energy.c" = "Verbrauch als Spanne, Bilanz über Woche und Monat";
 "casc3.area.everyday" = "Bewegung und Gewohnheiten";
-"casc3.area.everyday.d" = "Schritte und Regelmäßigkeit im Blick, ohne Druck.";
+"casc3.area.everyday.d" = "Schritte und Regelmäßigkeit im Blick, ohne Druck.";
 "casc3.area.everyday.c" = "Schritte aus Apple Health, Wiegen und Tagebuch der letzten 30 Tage";
 "casc3.area.review" = "Zeiträume und Berichte";
 "casc3.area.review.d" = "Woche, Monat und Jahr in Zahlen.";
@@ -3053,7 +3053,7 @@
 "pay5.free.short" = "Immer gratis: Tagebuch, Eintragen von Hand, Suche, Strichcode, Gewicht und Verlauf.";
 "pay5.free.long" = "Tagebuch, Eintragen von Hand, Suche, Strichcode, Etikett, eigene Zahlen und Gerichte, Gewicht, Verlauf, Ziele, Erinnerungen, Export, Sicherung und Löschen. Schätzungen per Foto oder Text gibt es im Test und mit Premium.";
 "pay5.free.note" = "Für immer gratis, ohne Abo: Tagebuch, Eintragen von Hand, Suche, Strichcode, Etikett, eigene Zahlen, Gewicht, Verlauf, Ziele, Erinnerungen, Export, Sicherung und Löschen. Schätzungen per Foto oder Text gibt es im Test und mit Premium. Nach dem Test oder Abo-Ende kannst du alles Eingetragene weiter lesen.";
-"pay5.headline" = "Bequemer erfassen, besser planen";
+"pay5.headline" = "Bequemer erfassen, besser planen";
 "pay5.sub" = "Tagebuch, Eintragen von Hand, Strichcode und Gewicht sind immer kostenlos";
 "pay5.b.estimates" = "Essen per Foto oder Text schätzen, fair bis etwa %d am Tag";
 "pay5.b.weekplan" = "Wochenplan mit Einkaufsliste und festen Mahlzeiten";
@@ -5308,7 +5308,7 @@
 "gp26.dataCard.body" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) und beim Teller gerundete offene Tageswerte (kcal und Eiweiß) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Bei der Online-Lebensmittelsuche und beim Strichcode gehen Suchbegriff oder Strichcode-Nummer an Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
 "z2.range.line" = "Meist zwischen %1$@ und %2$@ kcal";
-"z2.range.origin" = "geschätzt aus deinem Foto";
+"z2.range.origin" = "geschätzt aus deinem Foto";
 "z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Tage mit Einträgen: %d von %d";
 "s2.days.note" = "Die letzten 7 Tage. Ein freier Tag ist kein Rückschritt.";
@@ -5861,9 +5861,11 @@
 "gp370.check.next" = "Nächster Abgleich: %@.";
 "gp370.entry.often" = "Oft um diese Zeit";
 "gp370.entry.more" = "Weitere Wege";
-"gp370.entry.search" = "Lebensmittel oder Gericht suchen";
+"gp370.entry.search" = "Lebensmittel suchen";
 "gp370.entry.menu" = "Speisekarte, Packung oder Text";
 "gp370.result.why" = "So kommt die Zahl zustande";
 "gp370.week.line" = "%1$@ kcal · %2$@ g Eiweiß";
 "gp370.rem.off" = "Mitteilungen sind für Kalorama ausgeschaltet. Darum kommt gerade keine Erinnerung an.";
 "gp370.rem.off.open" = "In den Einstellungen einschalten";
+"gp370.pay.restore" = "Wiederherstellen";
+"gp370.pay.terms" = "Bedingungen";

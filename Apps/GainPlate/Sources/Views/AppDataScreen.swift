@@ -35,7 +35,7 @@ struct AppDataScreen: View {
                     Section {
                         PurposeHeader(text: T("plan3.data.purpose"))
                             .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+                            .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 12, trailing: 12))
                     }
                     ForEach(groups) { area in
                         groupSection(area)

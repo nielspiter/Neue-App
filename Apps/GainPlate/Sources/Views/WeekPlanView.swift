@@ -107,7 +107,7 @@ struct WeekPlanView: View {
             // Paket P7 (Nr. 37): auf dem iPad eine lesbare Spalte statt der ganzen Breite.
             .gpReadableWidth()
         }
-        .screenBackground()
+        .surfaceScreenBackground()
         .onAppear {
             if ScreenshotSupport.opensFirstDish,
                let i = plan.dayIndex(of: .now),
@@ -161,7 +161,7 @@ struct WeekPlanView: View {
         let day = plan.days[index]
         let isToday = index == todayIndex
         daySelector(plan, selected: index, today: todayIndex)
-        Card(padding: GPSpace.outer) {
+        SurfaceOrCard(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(day.date.formatted(.dateTime.weekday(.wide).day().month()))
@@ -185,7 +185,7 @@ struct WeekPlanView: View {
             }
         }
         missingSlotsCard
-        Card(padding: GPSpace.outer) {
+        SurfaceOrCard(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(day.dishes) { dish in
                     dishRow(dish, day: day, dayIndex: index, isToday: isToday, plan: plan)
@@ -224,7 +224,7 @@ struct WeekPlanView: View {
             let slots: String = missing.map { PlanText.slotTitle($0) }.joined(separator: ", ")
             let saved: Set<FoodExclusion> = FoodExclusion.saved
             let reasons: String = FoodExclusion.allCases.filter { saved.contains($0) }.map(\.title).joined(separator: ", ")
-            Card(padding: GPSpace.outer) {
+            SurfaceOrCard(padding: GPSpace.outer) {
                 VStack(alignment: .leading, spacing: 10) {
                     Label(T("plan3.fix.noDish.title", slots), systemImage: "info.circle")
                         .font(.subheadline.weight(.semibold))
@@ -318,7 +318,7 @@ struct WeekPlanView: View {
         let key = "\(dayIndex)-\(dish.id)"
         let open = openDish == key
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .center, spacing: 10) {
+            HStack(alignment: .center, spacing: 0) {
                 Button {
                     withAnimation(.snappy) { openDish = open ? nil : key }
                 } label: {
@@ -327,7 +327,7 @@ struct WeekPlanView: View {
                         Image(systemName: PlanText.slotSymbol(dish.slot))
                             .font(.title2)
                             .foregroundStyle(SurfaceStyle.current.accentTint.color)
-                            .frame(width: 56, height: 56)
+                            .frame(width: 48, height: 48)
                             .background(SurfaceStyle.current.accentTint.color.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 3) {
@@ -422,7 +422,7 @@ struct WeekPlanView: View {
     }
 
     private func shoppingCard(_ items: [WeekPlan.ShoppingItem], checked: Set<String>, plan: WeekPlan) -> some View {
-        Card(padding: GPSpace.outer) {
+        SurfaceOrCard(padding: GPSpace.outer) {
             VStack(spacing: 0) {
                 ForEach(items) { item in
                     Button {

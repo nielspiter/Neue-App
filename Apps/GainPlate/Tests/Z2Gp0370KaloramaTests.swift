@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import UIKit
 import PhotoCore
 @testable import GainPlate
 
@@ -249,5 +250,31 @@ final class Z2Gp0370KaloramaTests: XCTestCase {
             let texts = try table("Resources", language)
             for key in german { XCTAssertFalse((texts[key] ?? "").isEmpty, "\(language) \(key)") }
         }
+    }
+
+    // MARK: Nachbesserung nach den ersten Fotos
+
+    /// Die drei Verweise unten auf der Bezahlseite passen in jeder Sprache in eine Zeile (402 pt breites iPhone, zwei Lücken je 18).
+    func testPaywallLinksFitOnOneLine() throws {
+        let font: UIFont = .systemFont(ofSize: 12, weight: .medium)
+        for language in AppLanguage.supported {
+            let own = try table("Resources", language)
+            let core = CoreLanguage.table(for: language)
+            let titles: [String] = [try XCTUnwrap(own["gp370.pay.restore"]), try XCTUnwrap(own["gp370.pay.terms"]),
+                                    try XCTUnwrap(core["paywall.privacy"])]
+            let width: CGFloat = titles.reduce(36) { sum, title in
+                sum + max(44, (title as NSString).size(withAttributes: [.font: font]).width)
+            }
+            XCTAssertLessThan(width, 350, "\(language): \(titles)")
+        }
+    }
+
+    /// Die Karte einer Mahlzeit öffnet die Einzelansicht über einen Knopf; kein Listen-Pfeil macht sie schmaler.
+    func testMealCardHasNoListArrow() throws {
+        let today = try source("Sources/Views/NewTodayView.swift")
+        let start = try XCTUnwrap(today.range(of: "private func mealEntry(_ meal: Meal)"))
+        let entry = String(today[start.lowerBound...].prefix(600))
+        XCTAssertTrue(entry.contains("editMeal = meal"))
+        XCTAssertFalse(entry.contains("NavigationLink {"))
     }
 }

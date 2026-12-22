@@ -79,7 +79,10 @@ enum Recipe {
             "consent.fine": T("kern.consent.fine"),
             // Nach einem Fehler: Hinweis auf den Weg ohne KI (der Kern zeigt Erneut versuchen, Neues Foto, Schließen).
             "failure.notCounted": T("kern.failure.notCounted"),
-            "capture.private": T("kern.capture.private")
+            "capture.private": T("kern.capture.private"),
+            // GP-0370: kurz, damit die drei Verweise unten auf der Bezahlseite in eine Zeile passen.
+            "paywall.restore": T("gp370.pay.restore"),
+            "paywall.terms": T("gp370.pay.terms")
         ]
     )
 

@@ -2325,7 +2325,7 @@
 "casc3.area.energy.d" = "Ile mniej więcej spalasz i jak to się ma do tego, co jesz.";
 "casc3.area.energy.c" = "Zakres wydatku energetycznego oraz bilans tygodniowy i miesięczny";
 "casc3.area.everyday" = "Ruch i nawyki";
-"casc3.area.everyday.d" = "Kroki i regularność w skrócie, bez presji.";
+"casc3.area.everyday.d" = "Kroki i regularność w skrócie, bez presji.";
 "casc3.area.everyday.c" = "Kroki z Apple Health, pomiary wagi i wpisy w dzienniku z ostatnich 30 dni";
 "casc3.area.review" = "Okresy i raporty";
 "casc3.area.review.d" = "Tydzień, miesiąc i rok w liczbach.";
@@ -3054,7 +3054,7 @@
 "pay5.free.short" = "Zawsze za darmo: dziennik, ręczne wpisy, wyszukiwanie, skanowanie kodów kreskowych, pomiary wagi i historia.";
 "pay5.free.long" = "Dziennik, ręczne wpisy, wyszukiwanie, skanowanie kodów i etykiet, własne wartości i dania, pomiary wagi, historia, cele, przypomnienia, eksport, kopie zapasowe i usuwanie danych. Szacowanie na podstawie zdjęcia lub opisu jest dostępne w okresie próbnym i w Premium.";
 "pay5.free.note" = "Zawsze za darmo, bez subskrypcji: dziennik, ręczne wpisy, wyszukiwanie, skanowanie kodów i etykiet, własne wartości, pomiary wagi, historia, cele, przypomnienia, eksport, kopie zapasowe i usuwanie danych. Szacowanie na podstawie zdjęcia lub opisu jest dostępne w okresie próbnym i w Premium. Po zakończeniu okresu próbnego lub subskrypcji nadal możesz przeglądać wszystkie swoje wpisy.";
-"pay5.headline" = "Dodawaj wpisy łatwiej i planuj lepiej";
+"pay5.headline" = "Dodawaj wpisy łatwiej i planuj lepiej";
 "pay5.sub" = "Dziennik, ręczne wpisy, skanowanie kodów i pomiary wagi są zawsze za darmo";
 "pay5.b.estimates" = "Szacowanie wartości posiłków ze zdjęcia lub opisu: do ok. %d razy dziennie";
 "pay5.b.weekplan" = "Plan tygodnia z listą zakupów i stałymi posiłkami";
@@ -5309,7 +5309,7 @@
 "gp26.dataCard.body" = "Twój dziennik jest przechowywany na tym iPhonie. Zdjęcia i opisy jedzenia (talerza, menu, opakowania lub przepisu), a przy zdjęciu talerza także zaokrąglone wartości pozostałe do dziennego celu (kcal i białko), wysyłamy do analizy tylko wtedy, gdy wybierzesz tę opcję i wyrazisz zgodę. Gdy szukasz produktu online lub skanujesz kod kreskowy, wyszukiwana fraza lub numer kodu trafia do Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
 "z2.range.line" = "Zwykle od %1$@ do %2$@ kcal";
-"z2.range.origin" = "szacunek na podstawie Twojego zdjęcia";
+"z2.range.origin" = "szacunek na podstawie Twojego zdjęcia";
 "z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Dni z wpisami: %d z %d";
 "s2.days.note" = "Ostatnie 7 dni. Dzień przerwy to nie krok wstecz.";
@@ -5862,9 +5862,11 @@
 "gp370.check.next" = "Następne sprawdzenie: %@.";
 "gp370.entry.often" = "Często o tej porze";
 "gp370.entry.more" = "Inne sposoby";
-"gp370.entry.search" = "Szukaj produktu lub dania";
+"gp370.entry.search" = "Szukaj produktu";
 "gp370.entry.menu" = "Menu, opakowanie lub tekst";
 "gp370.result.why" = "Skąd się wzięła ta liczba";
 "gp370.week.line" = "%1$@ kcal · %2$@ g białka";
 "gp370.rem.off" = "Powiadomienia dla Kalorama są wyłączone, więc teraz nie przyjdzie żadne przypomnienie.";
 "gp370.rem.off.open" = "Włącz w Ustawieniach";
+"gp370.pay.restore" = "Przywróć zakupy";
+"gp370.pay.terms" = "Warunki";

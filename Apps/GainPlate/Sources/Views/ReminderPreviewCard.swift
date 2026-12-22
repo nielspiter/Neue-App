@@ -24,7 +24,7 @@ struct ReminderPreviewCard: View {
             Spacer(minLength: 0)
         }
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 14).fill(.thinMaterial))
+        .background(RoundedRectangle(cornerRadius: 14).fill(SurfaceStyle.current.card.color))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(T("rem.preview.a11y") + " " + text)
     }

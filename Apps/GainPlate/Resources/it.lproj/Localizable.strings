@@ -2325,7 +2325,7 @@
 "casc3.area.energy.d" = "Quante calorie consumi, all’incirca, e quante ne assumi con il cibo.";
 "casc3.area.energy.c" = "Intervallo di dispendio energetico e bilancio settimanale e mensile";
 "casc3.area.everyday" = "Movimento e abitudini";
-"casc3.area.everyday.d" = "Passi e costanza a colpo d’occhio, senza pressioni.";
+"casc3.area.everyday.d" = "Passi e costanza a colpo d’occhio, senza pressioni.";
 "casc3.area.everyday.c" = "Passi da Apple Health, pesate e diario degli ultimi 30 giorni";
 "casc3.area.review" = "Periodi e resoconti";
 "casc3.area.review.d" = "Settimana, mese e anno in numeri.";
@@ -3054,7 +3054,7 @@
 "pay5.free.short" = "Sempre gratis: diario, inserimento a mano, ricerca, codice a barre, peso e storico.";
 "pay5.free.long" = "Diario, inserimento a mano, ricerca, codice a barre, etichette, valori e piatti personalizzati, peso, storico, obiettivi, promemoria, esportazione, backup ed eliminazione dei dati. Le stime da foto o testo sono incluse nella prova e in Premium.";
 "pay5.free.note" = "Gratis per sempre, senza abbonamento: diario, inserimento a mano, ricerca, codice a barre, etichette, valori personalizzati, peso, storico, obiettivi, promemoria, esportazione, backup ed eliminazione dei dati. Le stime da foto o testo sono incluse nella prova e in Premium. Quando la prova o l’abbonamento finiscono, puoi ancora consultare tutto quello che hai registrato.";
-"pay5.headline" = "Registra più facilmente, pianifica meglio";
+"pay5.headline" = "Registra più facilmente, pianifica meglio";
 "pay5.sub" = "Diario, inserimento a mano, codice a barre e peso sono sempre gratis";
 "pay5.b.estimates" = "Stime dei pasti da foto o testo, fino a circa %d al giorno";
 "pay5.b.weekplan" = "Piano settimanale con lista della spesa e pasti fissi";
@@ -5309,7 +5309,7 @@
 "gp26.dataCard.body" = "Il tuo diario è salvato su questo iPhone. Le foto e le descrizioni dei tuoi alimenti (piatto, menu, confezione, ricetta) e, nel caso di un piatto, le quantità rimanenti per la giornata (kcal e proteine, arrotondate) vengono inviate per l’analisi solo se scegli di farlo e dai il consenso. Quando cerchi un alimento online o scansioni un codice a barre, il termine di ricerca o il numero del codice a barre viene inviato a Open Food Facts.";
 /* GP-0022: Stufe 2, Spanne und Herkunft im Foto-Ergebnis (nur mit Schalter surfaceStage2) */
 "z2.range.line" = "Di solito tra %1$@ e %2$@ kcal";
-"z2.range.origin" = "stima basata sulla tua foto";
+"z2.range.origin" = "stima basata sulla tua foto";
 "z2.range.joined" = "%1$@ · %2$@";
 "s2.days.title" = "Giorni con registrazioni: %d su %d";
 "s2.days.note" = "Gli ultimi 7 giorni. Un giorno di pausa non è un passo indietro.";
@@ -5862,9 +5862,11 @@
 "gp370.check.next" = "Prossimo controllo: %@.";
 "gp370.entry.often" = "Spesso a quest’ora";
 "gp370.entry.more" = "Altri modi";
-"gp370.entry.search" = "Cerca un alimento o un piatto";
+"gp370.entry.search" = "Cerca un alimento";
 "gp370.entry.menu" = "Menu, confezione o testo";
 "gp370.result.why" = "Come nasce questo numero";
 "gp370.week.line" = "%1$@ kcal · %2$@ g di proteine";
 "gp370.rem.off" = "Le notifiche per Kalorama sono disattivate, quindi al momento non arriva nessun promemoria.";
 "gp370.rem.off.open" = "Attiva in Impostazioni";
+"gp370.pay.restore" = "Ripristina";
+"gp370.pay.terms" = "Condizioni";
