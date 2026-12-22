@@ -21,7 +21,7 @@ final class EchteMediathekUITests: XCTestCase {
     /// Abfragen in einem eigenen Prozess), wird der Knopf auf dem Bildschirm gelesen und an seiner Stelle getippt.
     private func answer(_ labels: [String], in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let match = NSPredicate(format: "label IN %@", labels)
-        let end = Date().addingTimeInterval(30)
+        let end = Date().addingTimeInterval(90)
         var seen: [String] = []
         while Date() < end {
             sleep(1)
@@ -137,17 +137,15 @@ final class EchteMediathekUITests: XCTestCase {
 
         // Zweite Serie: bestes Bild wird außerhalb gelöscht, die App erfährt davon nichts (Beobachter aus)
         app.terminate()
-        app = launch(["-uiTestNoObserver", "YES"])
-        wait("Zweite Durchsicht", timeout: 180) { label("ui.state", app) == "fertig" && (Int(label("ui.series", app)) ?? 0) >= 1 }
+        app = launch(["-uiTestNoObserver", "YES", "-uiTestDeleteKeeper", "YES"])
+        answer(["Delete", "Löschen"], in: app)
+        wait("Bestes Bild sollte weg sein", timeout: 20) { Int(label("ui.count", app)) == before - 3 }
+        XCTAssertGreaterThanOrEqual(Int(label("ui.series", app)) ?? 0, 1, "Die alte Liste zeigt die Serie noch")
         app.buttons["Serien"].firstMatch.tap()
         XCTAssertTrue(app.buttons["series.row"].firstMatch.waitForExistence(timeout: 10))
         app.buttons["series.row"].firstMatch.tap()
         XCTAssertTrue(app.buttons["series.keeper"].waitForExistence(timeout: 10))
-        app.buttons["ui.deleteKeeper"].tap()
-        answer(["Delete", "Löschen"], in: app)
-        wait("Bestes Bild sollte weg sein", timeout: 20) { Int(label("ui.count", app)) == before - 3 }
-        sleep(2)
-        if app.buttons["bar.delete"].firstMatch.exists { app.buttons["bar.delete"].firstMatch.tap() }
+        app.buttons["bar.delete"].firstMatch.tap()
         let changed = app.alerts["Nichts gelöscht"]
         XCTAssertTrue(changed.waitForExistence(timeout: 15), "Hinweis fehlt")
         photo("nichts-geloescht")

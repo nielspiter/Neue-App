@@ -124,10 +124,13 @@ struct UITestPanel: View {
             Text("\(store.report?.duplicates.count ?? -1)").accessibilityIdentifier("ui.duplicates")
             Text(store.isScanning ? "liest" : (store.report == nil ? "leer" : "fertig")).accessibilityIdentifier("ui.state")
             Text("F\(UITestSupport.asked)/\(UITestSupport.answered)/\(PHPhotoLibrary.authorizationStatus(for: .readWrite).rawValue)/\(tick)")
-            Button("Außen löschen") { Task { await UITestSupport.deleteKeeperOutside(store) } }
-                .accessibilityIdentifier("ui.deleteKeeper")
         }
         .font(.system(size: 9))
+        // `-uiTestDeleteKeeper YES`: gleich nach der Durchsicht das bleibende Bild der ersten Serie außerhalb löschen.
+        .task(id: store.report == nil) {
+            guard UserDefaults.standard.bool(forKey: "uiTestDeleteKeeper"), store.report != nil else { return }
+            await UITestSupport.deleteKeeperOutside(store)
+        }
         .task {
             while !Task.isCancelled {
                 tick += 1
