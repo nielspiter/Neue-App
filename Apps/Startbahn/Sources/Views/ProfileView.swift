@@ -106,7 +106,7 @@ struct ProfileView: View {
                 }
                 .font(Typo.text(15)).foregroundStyle(Palette.muted)
             }
-            .frame(minHeight: 60)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

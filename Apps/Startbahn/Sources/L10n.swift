@@ -84,6 +84,9 @@ extension Date {
         let f = RelativeDateTimeFormatter()
         f.locale = AppLang.locale
         f.unitsStyle = .short
+        // Bis zwei Tage vorher in Stunden: „in 27 Std.“ sagt mehr als „in 1 Tag“.
+        let hours = Int(timeIntervalSince(now) / 3600)
+        if (1..<48).contains(hours) { return f.localizedString(from: DateComponents(hour: hours)) }
         return f.localizedString(for: self, relativeTo: now)
     }
 }

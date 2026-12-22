@@ -179,6 +179,12 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(Eu261.evaluate(input).verdict, .likely(amount: 250))
     }
 
+    // D1: Restzeit in Stunden, auch über einen Tag.
+    func testCountdownUsesHours() {
+        let now = Date()
+        XCTAssertTrue(now.addingTimeInterval(27.5 * 3600).until(from: now).contains("27"))
+    }
+
     // D2: Flugzeug rückt mit der Zeit vor.
     func testRunwayProgress() {
         let now = Date()
