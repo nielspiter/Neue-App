@@ -10,6 +10,8 @@ final class FakeTV: @unchecked Sendable {
         case http(@Sendable (String, String) -> (Int, String))
         /// Nachricht → Antworten. Leerer Text = direkt nach dem Verbinden.
         case socket(@Sendable (String) -> [String])
+        /// Nimmt die Verbindung an und sagt nie etwas: ein Fernseher, der gerade einschläft.
+        case silent
     }
 
     private let listener: NWListener
@@ -67,6 +69,7 @@ final class FakeTV: @unchecked Sendable {
         lock.lock(); connections.append(c); opened += 1; lock.unlock()
         c.start(queue: queue)
         switch mode {
+        case .silent: break
         case .http(let answer): readHTTP(c, Data(), answer)
         case .socket(let answer):
             readSocket(c, answer)

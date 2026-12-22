@@ -12,8 +12,25 @@
 10-typenschild -shotStage 2 -seedDemo YES -shotSheet label
 11-typenschild-ergebnis -shotStage 2 -seedDemo YES -shotSheet label -shotScan YES
 12-profil -shotStage 2 -seedDemo YES -startTab me
-13-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+13-bezahlseite -shotStage 2 -seedDemo YES -shotSheet full
+17-pult-ziffern -shotStage 2 -seedDemo YES -startTab pult -shotState digits
+18-pult-aus -shotStage 2 -seedDemo YES -startTab pult -shotState off
+19-suche-fund -shotStage 2 -seedDemo YES -startTab devices -shotState found
+20-zulassen -shotStage 2 -seedDemo YES -startTab devices -shotState allow
+21-code -shotStage 2 -seedDemo YES -startTab devices -shotState code
+22-neue-adresse -shotStage 2 -seedDemo YES -startTab devices -shotState ask
+23-bezahlseite-kern -shotStage 2 -seedDemo YES -showPaywall YES
+25-pult-groesste-schrift -shotStage 2 -seedDemo YES -startTab pult -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+26-tafel-groesste-schrift -shotStage 2 -seedDemo YES -startTab tafel -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+27-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotSheet full -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+28-geraete-leer-groesste-schrift -shotStage 2 -startTab devices -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+29-pult-en -shotStage 2 -seedDemo YES -startTab pult -AppleLanguages (en) -AppleLocale en_US
+30-pult-pl -shotStage 2 -seedDemo YES -startTab pult -AppleLanguages (pl) -AppleLocale pl_PL
+31-tafel-pl -shotStage 2 -seedDemo YES -startTab tafel -AppleLanguages (pl) -AppleLocale pl_PL
+32-bezahlseite-pl -shotStage 2 -seedDemo YES -shotSheet full -AppleLanguages (pl) -AppleLocale pl_PL
+33-typenschild-en -shotStage 2 -seedDemo YES -shotSheet label -AppleLanguages (en) -AppleLocale en_US
 dark
 14-pult-dunkel -shotStage 2 -seedDemo YES -startTab pult
 15-geraete-dunkel -shotStage 2 -seedDemo YES -startTab devices
-16-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+16-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotSheet full
+24-tafel-dunkel -shotStage 2 -seedDemo YES -startTab tafel

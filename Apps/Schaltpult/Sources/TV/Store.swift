@@ -17,14 +17,63 @@ final class TVStore {
     var busy = false
     private var clients: [UUID: TVClient] = [:]
     private let defaults: UserDefaults
+    private let make: (TVDevice) -> TVClient
 
-    init(defaults: UserDefaults = .standard) {
+    /// `make` nur für Tests (nachgebauter Fernseher).
+    init(defaults: UserDefaults = .standard, make: @escaping (TVDevice) -> TVClient = { TVClients.make(for: $0) }) {
         self.defaults = defaults
+        self.make = make
         if let d = defaults.data(forKey: Self.key), let list = try? JSONDecoder().decode([TVDevice].self, from: d) { devices = list }
         currentID = defaults.string(forKey: Self.currentKey).flatMap(UUID.init) ?? devices.first?.id
     }
 
     var current: TVDevice? { devices.first { $0.id == currentID } ?? devices.first }
+
+    /// Bekannter Fernseher unter neuer Adresse: Name, Kopplung und Platz bleiben, nur die Adresse ändert sich.
+    func move(_ d: TVDevice, to tv: FoundTV) {
+        guard let i = devices.firstIndex(where: { $0.id == d.id }) else { return }
+        clients[d.id]?.disconnect(); clients[d.id] = nil
+        devices[i].host = tv.host
+        if devices[i].model.isEmpty { devices[i].model = tv.model }
+        devices[i].serial = tv.serial ?? devices[i].serial
+        devices[i].ownName = tv.name
+        devices[i].lastSeen = Date()
+        if currentID == d.id { lastError = nil }
+        save()
+    }
+
+    /// Welche gespeicherten Fernseher der Marke antworten unter ihrer Adresse nicht (mehr)?
+    func silent(_ brand: TVBrand) async -> Set<UUID> {
+        var out: Set<UUID> = []
+        for d in devices where d.brand == brand && d.brand != .demo {
+            if await !TVFinder.isOpen(host: d.host, port: d.brand.probePort, timeout: 1) { out.insert(d.id) }
+        }
+        return out
+    }
+
+    /// Der Fernseher antwortet nicht mehr: im eigenen WLAN nachsehen, ob er eine neue Adresse bekommen hat.
+    /// `true` = wiedergefunden und übernommen.
+    func findAgain(_ d: TVDevice) async -> Bool {
+        guard d.brand != .demo else { return false }
+        for tv in await TVFinder.scan(only: d.brand) where tv.host != d.host {
+            if case .same(let known) = tv.match(devices, silent: [d.id]), known.id == d.id {
+                move(d, to: tv)
+                return true
+            }
+        }
+        return false
+    }
+
+    /// Was geschieht beim Tippen auf „Verbinden“?
+    enum Step: Equatable { case adopt(TVDevice), ask(TVDevice), paywall, connect }
+
+    func step(for tv: FoundTV, silent: Set<UUID>, hasAccess: Bool) -> Step {
+        switch tv.match(devices, silent: silent) {
+        case .same(let d): .adopt(d)
+        case .ask(let d): .ask(d)
+        case .new: needsPurchase(for: tv.brand, hasAccess: hasAccess) ? .paywall : .connect
+        }
+    }
 
     func add(_ d: TVDevice) {
         devices.removeAll { $0.host == d.host && $0.brand == d.brand }
@@ -40,7 +89,11 @@ final class TVStore {
     }
 
     func remove(_ id: UUID) {
-        if let d = devices.first(where: { $0.id == id }) { PairingStore.remove(for: d) }
+        if let d = devices.first(where: { $0.id == id }) {
+            PairingStore.remove(for: d)
+            defaults.removeObject(forKey: Self.lastAppKey(d))
+            defaults.removeObject(forKey: Self.appOrderKey(d))
+        }
         clients[id]?.disconnect(); clients[id] = nil
         devices.removeAll { $0.id == id }
         if currentID == id { currentID = devices.first?.id }
@@ -48,7 +101,7 @@ final class TVStore {
     }
 
     func select(_ id: UUID) {
-        if currentID != id { volume = nil; lastError = nil }
+        if currentID != id { volume = nil; lastError = nil; shown = nil }
         currentID = id
         defaults.set(id.uuidString, forKey: Self.currentKey)
     }
@@ -59,13 +112,22 @@ final class TVStore {
 
     func client(for d: TVDevice) -> TVClient {
         if let c = clients[d.id] { return c }
-        let c = TVClients.make(for: d)
+        let c = make(d)
         clients[d.id] = c
         return c
     }
 
     /// Echte Lautstärke, falls der Fernseher sie verrät (sonst nil: kein Schein-Wert).
     private(set) var volume: TVVolume?
+
+    /// Was der Fernseher zuletzt selbst bestätigt hat, z. B. „Netflix“ oder „Lautstärke 18“ (nil: nichts bestätigt).
+    private(set) var shown: String?
+    /// Zählt Antworten des Fernsehers; der Umriss auf dem Pult leuchtet dabei kurz auf.
+    private(set) var answers = 0
+    /// Ein Befehl braucht spürbar lange (Fernseher wacht auf, WLAN schwach).
+    private(set) var isWaiting = false
+    /// Schlägt eine Taste fehl, sind alle hinter ihr wartenden hinfällig.
+    private var round = 0
     /// Tasten laufen nacheinander: Reihenfolge bleibt erhalten, und nie verbinden zwei Tasten gleichzeitig.
     private var queue: Task<Void, Never>?
     private var pending = 0
@@ -78,16 +140,24 @@ final class TVStore {
         UIImpactFeedbackGenerator(style: key == .ok ? .medium : .light).impactOccurred()
         let c = client(for: d)
         let before = queue
+        let mine = round
         pending += 1
         queue = Task {
             await before?.value
+            defer { pending -= 1 }
+            guard mine == round else { return }
             if let e = await attempt({ try await c.send(key) }) {
-                lastError = key == .power && (e == .notReachable || e == .timeout) ? .powerOff : e
+                let gone = e == .notReachable || e == .timeout
+                if gone { round += 1 }
+                lastError = key == .power && gone ? .powerOff : e
                 UINotificationFeedbackGenerator().notificationOccurred(.error)
-            } else if [.volumeUp, .volumeDown].contains(key), pending == 1 {
-                await refreshVolume()
+                return
             }
-            pending -= 1
+            if d.brand.answers { answers += 1 }
+            if [.volumeUp, .volumeDown, .mute].contains(key), pending == 1 {
+                await refreshVolume()
+                if let v = volume, d.id == current?.id { shown = v.muted ? T("key.mute") : T("tv.volume", v.level) }
+            }
         }
     }
 
@@ -102,8 +172,22 @@ final class TVStore {
     func launch(_ app: TVApp) async {
         guard let d = current else { return }
         let c = client(for: d)
-        _ = await attempt { try await c.launch(app.id) }
+        guard await attempt({ try await c.launch(app.id) }) == nil else { return }
+        defaults.set(app.id, forKey: Self.lastAppKey(d))
+        if d.brand.answers, d.id == current?.id {
+            answers += 1
+            shown = app.name
+        }
     }
+
+    /// Zuletzt gestartete App je Fernseher (steht im Bereich „Apps“ groß oben).
+    func lastApp(for d: TVDevice) -> String? { defaults.string(forKey: Self.lastAppKey(d)) }
+    private static func lastAppKey(_ d: TVDevice) -> String { "schaltpult.lastApp.\(d.id.uuidString)" }
+
+    /// Eigene Reihenfolge der Apps je Fernseher.
+    func appOrder(for d: TVDevice) -> [String] { defaults.stringArray(forKey: Self.appOrderKey(d)) ?? [] }
+    func setAppOrder(_ ids: [String], for d: TVDevice) { defaults.set(ids, forKey: Self.appOrderKey(d)) }
+    private static func appOrderKey(_ d: TVDevice) -> String { "schaltpult.appOrder.\(d.id.uuidString)" }
 
     func refreshVolume() async {
         guard let d = current else { volume = nil; return }
@@ -113,6 +197,11 @@ final class TVStore {
 
     /// Führt einen Befehl aus und merkt sich den Fehler (nil = geklappt).
     private func attempt(_ work: () async throws -> Void) async -> TVError? {
+        let slow = Task {
+            try await Task.sleep(for: .milliseconds(700))
+            isWaiting = true
+        }
+        defer { slow.cancel(); isWaiting = false }
         do { try await work(); lastError = nil } catch let e as TVError { lastError = e } catch { lastError = .notReachable }
         return lastError
     }
@@ -202,6 +291,7 @@ extension TVError {
         case .unsupportedKey: "err.key"
         case .unsupportedBrand: "err.brand"
         case .unsupportedModel: "err.model"
+        case .noField: "err.field"
         case .powerOff: "err.power"
         case .timeout: "err.timeout"
         case .protocolError: "err.protocol"

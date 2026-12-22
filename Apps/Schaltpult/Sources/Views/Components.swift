@@ -11,6 +11,8 @@ struct PultKey<Label: View>: View {
     let label: () -> Label
     @State private var timer: Timer?
     @State private var pressed = false
+    @State private var center = CGPoint.zero
+    @Environment(Spark.self) private var spark: Spark?
 
     init(lit: Bool = false, height: CGFloat = 52, action: @escaping () -> Void, repeats: Bool = false,
          @ViewBuilder label: @escaping () -> Label) {
@@ -25,7 +27,7 @@ struct PultKey<Label: View>: View {
                     pressed = down
                     timer?.invalidate(); timer = nil
                     if down {
-                        action()
+                        fire()
                         timer = Timer.scheduledTimer(withTimeInterval: 0.18, repeats: true) { _ in Task { @MainActor in action() } }
                     }
                 }, perform: {})
@@ -34,15 +36,22 @@ struct PultKey<Label: View>: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction { action() }
         } else {
-            Button(action: action) { face(false) }
+            Button(action: fire) { face(false) }
                 .buttonStyle(PressDim())
         }
     }
 
+    private func fire() {
+        spark?.fly(from: center)
+        action()
+    }
+
     private func face(_ down: Bool) -> some View {
         label()
-            .font(StyleFont.label(16))
+            .font(StyleFont.key(16))
             .foregroundStyle(lit ? Palette.onAccent : Palette.ink)
+            .padding(.horizontal, 10)
+            .center($center)
             .frame(maxWidth: .infinity, minHeight: height)
             .background(lit ? Palette.accent : (down ? Palette.tint : Palette.card), in: RoundedRectangle(cornerRadius: Palette.keyRadius, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Palette.keyRadius, style: .continuous).stroke(selected ? Palette.accent : Palette.hair,
@@ -67,7 +76,7 @@ extension PultKey where Label == AnyView {
         self.label = {
             AnyView(HStack(spacing: 6) {
                 if let symbol { Image(systemName: symbol).font(.system(size: 15, weight: .semibold)) }
-                if !title.isEmpty { Text(title) }
+                if !title.isEmpty { Text(title).lineLimit(1).minimumScaleFactor(0.6) }
             })
         }
     }
@@ -161,10 +170,11 @@ struct ErrorBar: View {
         HStack(alignment: .top, spacing: 10) {
             Lamp(state: .fail).padding(.top, 4)
             Text(T(error.messageKey)).font(StyleFont.text(15)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
-            Button(T("check.open"), action: onCheck).font(StyleFont.label(13)).foregroundStyle(Palette.accent)
+            Button(T("check.open"), action: onCheck).font(StyleFont.label(15)).foregroundStyle(Palette.accent)
         }
-        .padding(10)
+        .padding(12)
         .background(Palette.tint, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.warn.opacity(0.4), lineWidth: 1))
     }

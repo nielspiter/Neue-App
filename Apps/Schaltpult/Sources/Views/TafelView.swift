@@ -78,7 +78,7 @@ struct TafelView: View {
             VStack(spacing: 6) {
                 Image(systemName: symbol).font(.system(size: 30, weight: .semibold))
                     .foregroundStyle(danger ? Palette.power : Palette.ink)
-                Text(title).font(StyleFont.label(22))
+                Text(title).font(StyleFont.key(22)).lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center)
             }
         }
     }
@@ -104,16 +104,15 @@ struct TafelView: View {
         if f.isEmpty {
             VStack(spacing: 6) {
                 Image(systemName: "plus").font(.system(size: 22, weight: .semibold)).foregroundStyle(Palette.accent)
-                Text(T("tafel.choose")).font(StyleFont.text(15)).multilineTextAlignment(.center)
+                Text(T("tafel.choose")).font(StyleFont.key(15)).lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center)
             }
         } else if f.name.isEmpty {
-            Text(f.number).font(StyleFont.number(34))
+            Text(f.number).font(StyleFont.keyNumber(34)).lineLimit(1).minimumScaleFactor(0.5)
         } else {
             VStack(spacing: 4) {
-                Text(f.name).font(StyleFont.label(22)).lineLimit(1).minimumScaleFactor(0.6)
-                Text(f.number).font(StyleFont.number(15)).foregroundStyle(Palette.sub)
+                Text(f.name).font(StyleFont.key(22)).lineLimit(1).minimumScaleFactor(0.6)
+                Text(f.number).font(StyleFont.keyNumber(15)).foregroundStyle(Palette.sub)
             }
-            .padding(.horizontal, 6)
         }
     }
 }

@@ -3,7 +3,7 @@ import UIKit
 import PhotoCore
 
 /// Rezept der App: Aussehen, Kauf, Bezahlseite, Fragebogen, Typenschild-Foto.
-/// Aufbau-Variante (Vorschlag, Zeile bei der Steuerung erbeten): quiet · counter · rows · links · planThenMain · comparison ·
+/// Aufbau-Variante (Vorschlag, Zeile bei der Steuerung erbeten): quiet · counter · rows · links · planThenMain · calm (eigene Seite: FullView) ·
 /// checklist · corners · stepper · filled · capsule, solid · tinted · default, semibold. Die Menüleiste ist eigen (Leiste mit Punkt).
 enum AppRecipe {
     /// Kennung = Proxy-Rezept `proxy/src/recipes/schaltpult.ts` (Typenschild lesen).
@@ -27,7 +27,7 @@ enum AppRecipe {
             onboardingOptions: .rows,
             onboardingCentered: false,
             entry: .planThenMain,
-            paywall: .comparison,
+            paywall: .calm,
             discovery: .checklist,
             captureFrame: .corners,
             roadmap: .stepper,
@@ -51,8 +51,18 @@ enum AppRecipe {
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/schaltpult/privacy.html")!,
             terms: LegalLinks.appleStandardTerms,
             support: URL(string: "https://nielspiter.github.io/Neue-App/schaltpult/support.html")
-        )
+        ),
+        texts: Dictionary(uniqueKeysWithValues: coreTexts.map { ($0, T("core.\($0)")) })
     )
+
+    /// Sätze des Kerns, die in Zapuno anders lauten: durchgehend „Sie“, und der Kauf heißt überall „Zapuno Voll“.
+    static let coreTexts = [
+        "capture.denied", "capture.unavailable", "capture.loadFailed", "error.server", "error.consentMissing",
+        "paywall.unavailable", "paywall.pending.message", "paywall.calm.free", "paywall.col.premium",
+        "settings.premiumActive", "settings.getPremium", "settings.getPremium.card", "settings.delete.message",
+        "settings.cancel.help", "settings.cancel.helpFree", "settings.consent.none", "settings.noFree",
+        "onboarding.price", "onboarding.price.free"
+    ]
 
     /// Preistafel (Platz 1): erst was gratis bleibt, dann nur, was „Voll“ wirklich dazugibt (Tafel, Tastatur und Apps sind gratis). Einmalkauf zuerst, kein Wochenabo.
     static var paywall: PaywallContent { PaywallContent(
@@ -104,15 +114,18 @@ enum AppRecipe {
 /// weißer bzw. kühl-heller Grund, weiße Karten mit sehr leichtem Schatten, Systemschrift, grüner Pillenknopf,
 /// EIN Akzent Signalgrün (Bereitschafts-LED, nur Lampe/OK/verbunden). Hell und dunkel. Alle Farben und Schriften nur hier.
 enum Palette {
-    static let bg = dyn(0xF5F8FA, 0x0B0B0F)
+    /// Derselbe Grund wie Begrüßung, Fragebogen und Profil aus dem Kern: überall ein Ton.
+    static let bg = dyn(0xF2F2F7, 0x000000)
     static let card = dyn(0xFFFFFF, 0x1C1C1E)
     static let tint = dyn(0xEEF0F3, 0x26262A)
     static let ink = dyn(0x0B0B0F, 0xF5F5F7)
     /// Nebentexte (Blindtest e): neutrales Grau, nie kleiner als 13 pt.
     static let sub = dyn(0x6B6B70, 0x9CA3AF)
     static let hair = dyn(0xECEDF0, 0x2C2C2E)
+    /// Trennlinie direkt auf dem Grund (ohne Karte).
+    static let line = dyn(0xDCDFE4, 0x2C2C2E)
     /// Grund der Lautstärke-Schiene.
-    static let rail = dyn(0xE8EEF0, 0x26262A)
+    static let rail = dyn(0xE4E8EB, 0x26262A)
     /// Symbol der Ein/Aus-Taste.
     static let power = dyn(0xC9302C, 0xF97066)
     /// Akzent: Signalgrün (Tönung für Flächen dahinter: `accentTint`).
@@ -145,7 +158,13 @@ enum StyleFont {
     private static func scaled(_ size: CGFloat, _ style: UIFont.TextStyle) -> CGFloat {
         UIFontMetrics(forTextStyle: style).scaledValue(for: size)
     }
-    static func label(_ size: CGFloat) -> Font { .system(size: scaled(size, .headline), weight: .semibold) }
+    /// Überschriften wachsen wie bei Apple langsamer als Fließtext, sonst passt bei der größten Schrift kein Wort in die Zeile.
+    static func label(_ size: CGFloat) -> Font {
+        .system(size: scaled(size, size >= 28 ? .largeTitle : (size >= 20 ? .title1 : .headline)), weight: .semibold)
+    }
+    /// Beschriftung von Tasten: Die Taste behält ihren Platz, ihr Text wächst höchstens um ein Drittel.
+    static func key(_ size: CGFloat) -> Font { .system(size: min(scaled(size, .headline), size * 1.35), weight: .semibold) }
+    static func keyNumber(_ size: CGFloat) -> Font { .system(size: min(scaled(size, .title1), size * 1.35), weight: .regular, design: .rounded) }
     static func text(_ size: CGFloat = 16, bold: Bool = false) -> Font {
         .system(size: scaled(size, .body), weight: bold ? .semibold : .regular)
     }

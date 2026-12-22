@@ -26,9 +26,10 @@ struct RootView: View {
         .sheet(isPresented: $nav.showKeyboard) { KeyboardView() }
         .sheet(isPresented: $nav.showCheck) { CheckView() }
         .fullScreenCover(isPresented: $nav.showLabelScan) { LabelScanView() }
+        .fullScreenCover(isPresented: $nav.showFull) { FullView() }
         .onAppear {
             ShotArgs.apply(store: store, nav: nav)
-            if store.devices.isEmpty { nav.tab = .devices }
+            if store.devices.isEmpty && nav.tab != .me { nav.tab = .devices }
         }
         .onChange(of: store.current?.brand) { _, brand in
             if !AppNav.tabs(for: brand).contains(nav.tab) { nav.tab = .pult }
@@ -69,8 +70,20 @@ struct RootView: View {
 
 /// Nur für automatische Bildschirmfotos in der CI (Apps/Schaltpult/screenshots.txt):
 /// `-seedDemo YES` legt den Beispiel-Fernseher an, `-startTab pult|tafel|apps|devices|me` wählt den Bereich,
-/// `-shotSheet keyboard|check|label` öffnet Tastatur, Verbindungs-Prüfung oder Typenschild-Foto.
+/// `-shotSheet keyboard|check|label|full` öffnet Tastatur, Verbindungs-Prüfung, Typenschild-Foto oder Bezahlseite,
+/// `-shotState digits|off|allow|code|ask|found|error` zeigt Zustände, die sonst einen echten Fernseher brauchen.
 enum ShotArgs {
+    #if DEBUG
+    static var isActive: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
+    static var state: String? { isActive ? UserDefaults.standard.string(forKey: "shotState") : nil }
+    #else
+    static let isActive = false
+    static let state: String? = nil
+    #endif
+    static var showsDigits: Bool { state == "digits" }
+    /// Fund für die Bilder der Suche.
+    static let found = FoundTV(host: "192.168.178.49", brand: .lg, name: "LG webOS", model: "")
+
     @MainActor
     static func apply(store: TVStore, nav: AppNav) {
         let d = UserDefaults.standard
@@ -79,11 +92,17 @@ enum ShotArgs {
             store.add(TVDevice(name: T("devices.demo.name"), brand: .demo, host: "demo", model: "OLED55", year: 2023))
             d.set("1|ARD,2|ZDF,", forKey: Prefs.favouritesKey)
         }
+        if ["off", "ask"].contains(state) {
+            // Ein echter Fernseher, der ausgeschaltet ist (Adresse antwortet nie).
+            for old in store.devices { store.remove(old.id) }
+            store.add(TVDevice(name: T("devices.shot.name"), brand: .lg, host: "192.0.2.1", model: "OLED65C36LC", year: 2023))
+        }
         if let raw = d.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
         switch d.string(forKey: "shotSheet") {
         case "keyboard": nav.showKeyboard = true
         case "check": nav.showCheck = true
         case "label": nav.showLabelScan = true
+        case "full": nav.showFull = true
         default: break
         }
     }

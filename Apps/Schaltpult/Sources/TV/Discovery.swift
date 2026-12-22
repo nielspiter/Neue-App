@@ -46,6 +46,34 @@ struct FoundTV: Identifiable, Hashable {
     let brand: TVBrand
     var name: String
     var model: String
+    /// Feste Kennung des Geräts, falls die Marke sie verrät; bleibt gleich, auch wenn die Adresse wechselt.
+    var serial: String? = nil
+
+    /// Namen, die jedes Gerät der Marke meldet, sagen nichts über dieses eine Gerät.
+    static let commonNames: Set<String> = ["LG webOS", "Google TV", "Sony Bravia", "Roku", "Samsung", "Philips", ""]
+
+    /// Wie verhält sich ein Fund zu den gespeicherten Fernsehern?
+    enum Match: Equatable {
+        case same(TVDevice)     // sicher derselbe, nur mit neuer Adresse
+        case ask(TVDevice)      // könnte er sein: nachfragen
+        case new
+    }
+
+    /// `silent`: gespeicherte Fernseher, die unter ihrer alten Adresse nicht mehr antworten.
+    /// Antwortet der alte noch, ist der Fund ein anderes Gerät – außer die Kennung ist gleich.
+    func match(_ known: [TVDevice], silent: Set<UUID>) -> Match {
+        let own = known.filter { $0.brand == brand && brand != .demo }
+        if let d = own.first(where: { $0.host == host }) { return .same(d) }
+        if let serial, let d = own.first(where: { $0.serial == serial }) { return .same(d) }
+        // Zwei verschiedene Kennungen: sicher zwei Geräte.
+        let open = own.filter { silent.contains($0.id) && (serial == nil || $0.serial == nil) }
+        let named = open.filter {
+            (!Self.commonNames.contains(name) && ($0.ownName ?? $0.name) == name && $0.model == model) ||
+            (Self.commonNames.contains(name) && !model.isEmpty && $0.model == model)
+        }
+        if named.count == 1 { return .same(named[0]) }
+        return open.first.map(Match.ask) ?? .new
+    }
 }
 
 /// Sucht Fernseher im eigenen WLAN: offene Steuer-Ports abfragen, dann Marke und Namen bestätigen.
@@ -73,13 +101,13 @@ enum TVFinder {
     }
 
     /// Prüft eine Adresse (auch für „IP von Hand“).
-    static func identify(host: String, prefer: TVBrand? = nil) async -> FoundTV? {
-        let order = prefer.map { p in [p] + probes.filter { $0 != p } } ?? probes
+    static func identify(host: String, prefer: TVBrand? = nil, only: TVBrand? = nil) async -> FoundTV? {
+        let order = only.map { [$0] } ?? prefer.map { p in [p] + probes.filter { $0 != p } } ?? probes
         for brand in order where await isOpen(host: host, port: brand.probePort) {
             guard let tv = await confirm(host: host, brand: brand) else { continue }
             // Philips mit Google TV: über Google steuern (die eigene Philips-Schnittstelle verlangt dort eine andere Kopplung).
             if tv.brand == .philips, await isOpen(host: host, port: TVBrand.androidTV.probePort) {
-                return FoundTV(host: host, brand: .androidTV, name: tv.name, model: tv.model)
+                return FoundTV(host: host, brand: .androidTV, name: tv.name, model: tv.model, serial: tv.serial)
             }
             return tv
         }
@@ -87,13 +115,14 @@ enum TVFinder {
     }
 
     /// Ganzes /24-Netz, in Paketen zu 32 Adressen gleichzeitig.
-    static func scan(prefer: TVBrand? = nil, progress: @escaping @Sendable (Double) -> Void = { _ in }) async -> [FoundTV] {
+    /// `only`: nur nach dieser Marke sehen (schnell, für die Suche nach einem umgezogenen Fernseher).
+    static func scan(prefer: TVBrand? = nil, only: TVBrand? = nil, progress: @escaping @Sendable (Double) -> Void = { _ in }) async -> [FoundTV] {
         guard let own = LocalNet.wifiAddress() else { return [] }
         let hosts = LocalNet.neighbours(of: own)
         var found: [FoundTV] = []
         for (i, chunk) in stride(from: 0, to: hosts.count, by: 32).map({ Array(hosts[$0..<min($0 + 32, hosts.count)]) }).enumerated() {
             await withTaskGroup(of: FoundTV?.self) { g in
-                for h in chunk { g.addTask { await identify(host: h, prefer: prefer) } }
+                for h in chunk { g.addTask { await identify(host: h, prefer: prefer, only: only) } }
                 for await r in g { if let r { found.append(r) } }
             }
             progress(Double(i + 1) * 32 / Double(hosts.count))
@@ -119,23 +148,26 @@ enum TVFinder {
                   case let (d, _)? = try? await LocalTrust.session.data(from: u), let s = String(data: d, encoding: .utf8),
                   s.contains("<device-info") else { return nil }
             return FoundTV(host: host, brand: .roku, name: XMLTag.value("user-device-name", in: s) ?? XMLTag.value("friendly-device-name", in: s) ?? "Roku",
-                           model: XMLTag.value("model-name", in: s) ?? "")
+                           model: XMLTag.value("model-name", in: s) ?? "", serial: XMLTag.value("serial-number", in: s))
         case .samsung:
             guard let u = URL(string: "\(base ?? "http://\(host):8001")/api/v2/"),
                   case let (d, _)? = try? await LocalTrust.session.data(from: u),
                   let o = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
                   let dev = o["device"] as? [String: Any] else { return nil }
-            return FoundTV(host: host, brand: .samsung, name: (dev["name"] as? String) ?? "Samsung", model: (dev["modelName"] as? String) ?? "")
+            return FoundTV(host: host, brand: .samsung, name: (dev["name"] as? String) ?? "Samsung", model: (dev["modelName"] as? String) ?? "",
+                           serial: (dev["duid"] as? String) ?? (dev["id"] as? String))
         case .lg:
             // „hello“ beantwortet webOS auch ohne Kopplung.
             guard let u = URL(string: base ?? "wss://\(host):3001") else { return nil }
             let ws = TVSocket(url: u)
-            await ws.start()
             defer { ws.close() }
-            do { try await ws.send(#"{"type":"hello","id":"hello_0"}"#) } catch { return nil }
+            do {
+                try await ws.start()
+                try await ws.send(#"{"type":"hello","id":"hello_0"}"#)
+            } catch { return nil }
             guard let m = try? await ws.wait(seconds: 3, { $0.object["id"] as? String == "hello_0" }),
                   m.object["type"] as? String == "hello" else { return nil }
-            return FoundTV(host: host, brand: .lg, name: "LG webOS", model: "")
+            return FoundTV(host: host, brand: .lg, name: "LG webOS", model: "", serial: m.payload["deviceUUID"] as? String)
         case .philips:
             guard let o = try? await PhilipsClient.system(base: base ?? "http://\(host):1925").info else { return nil }
             return FoundTV(host: host, brand: .philips, name: (o["name"] as? String) ?? "Philips", model: (o["model"] as? String) ?? "")

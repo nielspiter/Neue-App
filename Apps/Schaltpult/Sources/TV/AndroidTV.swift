@@ -360,7 +360,37 @@ enum ATVIdentity {
 
 // MARK: TLS-Leitung mit gerahmten Nachrichten
 
-final class ATVLink: @unchecked Sendable {
+/// Leitung zum Fernseher, wie die Steuerung sie braucht (in Tests nachgebaut).
+protocol ATVWire: AnyObject, Sendable {
+    func send(_ message: Data) async throws
+    func receive() async throws -> Data
+    func close()
+}
+
+/// Was der Fernseher über sein Eingabefeld gemeldet hat (kommt über die Empfangsschleife), und wann er sich zuletzt meldete.
+final class ATVState: @unchecked Sendable {
+    private let lock = NSLock()
+    private var ime = 0, field = 0, seen = false
+    private var heard = Date()
+
+    func update(ime i: Int, field f: Int) {
+        lock.lock(); defer { lock.unlock() }
+        if i >= 0 { ime = i }
+        field = f
+        // -1 kommt auch bei jedem App-Wechsel; erst mit einem Feldzähler ist wirklich ein Feld offen.
+        if i >= 0 || f > 0 { seen = true }
+    }
+
+    func hear() { lock.lock(); heard = Date(); lock.unlock() }
+
+    /// Der Fernseher klopft alle paar Sekunden an. Bleibt das aus, ist die Leitung tot, auch wenn sie noch „offen“ heißt.
+    var quietFor: TimeInterval { lock.lock(); defer { lock.unlock() }; return Date().timeIntervalSince(heard) }
+
+    /// Zähler des offenen Eingabefelds; nil, solange der Fernseher nie eines gemeldet hat.
+    var openField: (ime: Int, field: Int)? { lock.lock(); defer { lock.unlock() }; return seen ? (ime, field) : nil }
+}
+
+final class ATVLink: ATVWire, @unchecked Sendable {
     let host: String
     private let conn: NWConnection
     private var buffer = Data()
@@ -502,46 +532,54 @@ final class AndroidTVPairing {
 
 final class AndroidTVClient: TVClient {
     let device: TVDevice
-    private var link: ATVLink?
+    private var link: ATVWire?
     private var loop: Task<Void, Never>?
-    private let ime = IMEState()
+    private var state = ATVState()
+    private let dial: (TVDevice) async throws -> ATVWire
 
-    /// Zähler der Bildschirmtastatur am Fernseher (kommen über die Empfangsschleife).
-    private final class IMEState: @unchecked Sendable {
-        private let lock = NSLock()
-        private var ime = 0, field = 0
-        func update(ime i: Int, field f: Int) { lock.lock(); if i >= 0 { ime = i }; field = f; lock.unlock() }
-        var value: (ime: Int, field: Int) { lock.lock(); defer { lock.unlock() }; return (ime, field) }
+    /// `dial` nur für Tests (nachgebaute Leitung).
+    init(device: TVDevice, dial: ((TVDevice) async throws -> ATVWire)? = nil) {
+        self.device = device
+        self.dial = dial ?? { d in
+            guard PairingStore.secret(for: d) != nil else { throw TVError.needsPairing }
+            let l = ATVLink(host: d.host, port: 6466, identity: try ATVIdentity.get())
+            try await l.open(timeout: 3)
+            return l
+        }
     }
 
-    init(device: TVDevice) { self.device = device }
-
     func connect() async throws {
-        guard PairingStore.secret(for: device) != nil else { throw TVError.needsPairing }
-        let l = ATVLink(host: device.host, port: 6466, identity: try ATVIdentity.get())
-        try await l.open()
+        disconnect()
+        let l = try await dial(device)
+        let state = ATVState()
         // Der Fernseher fragt erst nach unseren Fähigkeiten, dann schaltet er uns aktiv.
-        try await withTimeout(seconds: 6) { () async throws -> Void in
+        do { try await withTimeout(seconds: 6) { () async throws -> Void in
             while true {
                 switch ATVMessage.remoteKind(try await l.receive()) {
                 case .configure: try await l.send(ATVMessage.remoteConfigure())
                 case .setActive: try await l.send(ATVMessage.remoteSetActive()); return
                 case let .ping(v): try await l.send(ATVMessage.pong(v))
                 case .error: throw TVError.denied
-                case .ime, .other: break
+                case let .ime(i, f): state.update(ime: i, field: f)
+                case .other: break
                 }
             }
+        } } catch {
+            l.close()
+            throw error
         }
+        state.hear()
+        self.state = state
         link = l
         // Pings beantworten, sonst trennt der Fernseher nach einigen Sekunden; Tastatur-Zähler mitschreiben.
-        let ime = self.ime
         loop = Task.detached {
             while !Task.isCancelled {
                 // Getrennt: Leitung schließen, damit die nächste Taste neu verbindet.
                 guard let m = try? await l.receive() else { l.close(); return }
+                state.hear()
                 switch ATVMessage.remoteKind(m) {
                 case let .ping(v): try? await l.send(ATVMessage.pong(v))
-                case let .ime(i, f): ime.update(ime: i, field: f)
+                case let .ime(i, f): state.update(ime: i, field: f)
                 default: break
                 }
             }
@@ -559,18 +597,24 @@ final class AndroidTVClient: TVClient {
     func launch(_ id: String) async throws { try await deliver { ATVMessage.appLink(id) } }
 
     /// Text in das Suchfeld am Fernseher (die Bildschirmtastatur dort muss offen sein).
+    /// Hat er nie ein Feld gemeldet, ist auch keines offen: Dann nichts senden und nichts behaupten.
     func type(_ text: String) async throws {
-        try await deliver { [ime] in
-            let c = ime.value
-            return ATVMessage.imeText(text, ime: c.ime, field: c.field)
+        if !alive {
+            try await connect()
+            // Frisch verbunden: Ein schon offenes Feld meldet der Fernseher erst gleich danach.
+            for _ in 0..<10 where state.openField == nil { try? await Task.sleep(nanoseconds: 100_000_000) }
         }
+        guard let c = state.openField else { throw TVError.noField }
+        try await deliver { ATVMessage.imeText(text, ime: c.ime, field: c.field) }
     }
 
-    func verify() async throws { if link == nil { try await connect() } }
+    func verify() async throws { if !alive { try await connect() } }
+
+    private var alive: Bool { link != nil && state.quietFor < 16 }
 
     /// Senden; hat der Fernseher inzwischen getrennt, einmal neu verbinden und wiederholen.
     private func deliver(_ message: () -> Data) async throws {
-        if let l = link {
+        if let l = link, alive {
             do { try await l.send(message()); return } catch { disconnect() }
         }
         try await connect()

@@ -1,62 +1,76 @@
 import SwiftUI
 
-/// Start „Fernbedienung mit Daumen-Schiene“: eine Kopfzeile (Gerät und Ein/Aus), großes Steuerkreuz im Daumenbereich,
-/// Lautstärke-Schiene über die volle Höhe am rechten Rand.
+/// Start „Fernbedienung mit Daumen-Schiene“: Kopfzeile, darunter der Fernseher als Umriss mit dem, was er zuletzt gemeldet hat,
+/// großes Steuerkreuz im Daumenbereich, Lautstärke-Schiene über die volle Höhe am rechten Rand. Hell und dunkel gleich angeordnet.
 struct PultView: View {
     @Environment(TVStore.self) private var store
     @Environment(AppNav.self) private var nav
-    @State private var showDigits = false
+    @State private var showDigits = ShotArgs.showsDigits
     @State private var reachable: Bool?
+    @State private var spark = Spark()
+    @State private var screen = CGPoint.zero
+    @State private var okCenter = CGPoint.zero
+    private let rail: CGFloat = 72
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 28) {
-                if store.current == nil {
-                    SignalButton(title: T("pult.addFirst"), symbol: "plus") { nav.tab = .devices }
-                } else {
-                    header
-                }
-                if let e = store.lastError {
-                    ErrorBar(error: e) { nav.showCheck = true }
-                } else if reachable == false, let d = store.current {
-                    offline(d)
-                }
-                HStack(alignment: .top, spacing: 14) {
-                    VStack(spacing: 10) {
-                        // Selten gebrauchtes oben, damit das Steuerkreuz tiefer im Daumenbereich liegt.
-                        HStack(spacing: 8) {
-                            PultKey(T("key.source")) { store.press(.source) }
-                            PultKey("123", selected: showDigits) { showDigits.toggle() }
-                            PultKey(height: 52, action: { nav.showKeyboard = true }) {
-                                Image(systemName: "keyboard").font(.system(size: 20, weight: .medium))
-                            }
-                            .accessibilityLabel(T("key.keyboard"))
-                        }
-                        if showDigits { digits } else { dpad.padding(.vertical, 32) }
-                        HStack(spacing: 8) {
-                            PultKey(T("key.back"), symbol: "arrow.uturn.backward") { store.press(.back) }
-                            PultKey(T("key.home"), symbol: "house") { store.press(.home) }
-                            PultKey(height: 52, action: { store.press(.mute) }) {
-                                Image(systemName: "speaker.slash.fill").font(.system(size: 22, weight: .semibold))
-                            }
-                            .accessibilityLabel(T("key.mute"))
-                        }
-                        HStack(spacing: 8) {
-                            PultKey(T("key.chDown"), symbol: "chevron.down", repeats: true) { store.press(.channelDown) }
-                            PultKey(T("key.chUp"), symbol: "chevron.up", repeats: true) { store.press(.channelUp) }
-                        }
+        GeometryReader { geo in
+            ScrollView {
+                VStack(spacing: 16) {
+                    if let d = store.current {
+                        header
+                        TVFrame(device: d, isSilent: reachable == false) { nav.showCheck = true }
+                            .center($screen)
+                        if let e = store.lastError { ErrorBar(error: e) { nav.showCheck = true } }
+                    } else {
+                        SignalButton(title: T("pult.addFirst"), symbol: "plus") { nav.tab = .devices }
                     }
-                    VolumeRail()
-                        .frame(width: 72)
+                    // Die Schiene ist immer genau so hoch wie die Tasten daneben.
+                    keys
+                        .padding(.trailing, rail + 14)
+                        .overlay(alignment: .trailing) { VolumeRail().frame(width: rail) }
                 }
-                // Schiene so hoch wie das ganze Pult.
-                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
+                .frame(minHeight: geo.size.height)
+                .overlay { SparkDot(spark: spark, target: screen) }
+                .coordinateSpace(name: Spark.space)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 16)
+            .scrollBounceBehavior(.basedOnSize)
         }
+        .environment(spark)
         .task(id: store.currentID) { await probe() }
+        .onChange(of: store.answers) { _, _ in reachable = true }
+        .onChange(of: store.lastError) { _, e in if e == .notReachable || e == .powerOff { reachable = false } }
+    }
+
+    private var keys: some View {
+        VStack(spacing: 10) {
+            Spacer(minLength: 0)
+            if showDigits { digits } else { dpad.padding(.vertical, 8) }
+            Spacer(minLength: 0)
+            HStack(spacing: 8) {
+                PultKey(T("key.back"), symbol: "arrow.uturn.backward") { store.press(.back) }
+                PultKey(T("key.home"), symbol: "house") { store.press(.home) }
+                PultKey(height: 52, action: { store.press(.mute) }) {
+                    Image(systemName: "speaker.slash.fill").font(.system(size: 22, weight: .semibold))
+                }
+                .accessibilityLabel(T("key.mute"))
+            }
+            HStack(spacing: 8) {
+                PultKey(T("key.chDown"), symbol: "chevron.down", repeats: true) { store.press(.channelDown) }
+                PultKey(T("key.chUp"), symbol: "chevron.up", repeats: true) { store.press(.channelUp) }
+            }
+            // Selten gebraucht, aber immer am selben Ort.
+            HStack(spacing: 8) {
+                PultKey(T("key.source")) { store.press(.source) }
+                PultKey("123", selected: showDigits) { showDigits.toggle() }
+                PultKey(height: 52, action: { nav.showKeyboard = true }) {
+                    Image(systemName: "keyboard").font(.system(size: 20, weight: .medium))
+                }
+                .accessibilityLabel(T("key.keyboard"))
+            }
+        }
     }
 
     /// Eine Zeile: Lampe und Name (öffnet die Geräte-Auswahl), rechts Ein/Aus.
@@ -97,16 +111,6 @@ struct PultView: View {
         }
     }
 
-    private func offline(_ d: TVDevice) -> some View {
-        Button { nav.showCheck = true } label: {
-            Text(T("pult.status.off", d.name))
-                .font(StyleFont.text(15)).foregroundStyle(Palette.sub)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-        }
-        .buttonStyle(.plain)
-    }
-
     /// Steuerkreuz als EIN runder Körper wie im App-Symbol (Blindtest a): Ring 240 pt, grüner OK-Kern 92 pt, Pfeile ≥ 20 pt.
     private var dpad: some View {
         let ring: CGFloat = 240, core: CGFloat = 92, reach: CGFloat = 84
@@ -120,15 +124,16 @@ struct PultView: View {
             DpadArrow(symbol: "chevron.left", label: T("key.left")) { store.press(.left) }.offset(x: -reach)
             DpadArrow(symbol: "chevron.right", label: T("key.right")) { store.press(.right) }.offset(x: reach)
             // Runde grüne Lampe wie im App-Symbol: die eine Hauptaktion.
-            Button { store.press(.ok) } label: {
+            Button { spark.fly(from: okCenter); store.press(.ok) } label: {
                 Text("OK")
-                    .font(StyleFont.label(19))
+                    .font(StyleFont.key(19))
                     .foregroundStyle(Palette.onAccent)
                     .frame(width: core, height: core)
                     .background(Circle().fill(Palette.accent))
                     .contentShape(Circle())
             }
             .buttonStyle(PressDim())
+            .center($okCenter)
             .accessibilityLabel(T("key.ok"))
         }
         .frame(width: ring, height: ring)
@@ -145,7 +150,6 @@ struct PultView: View {
                 PultKey("0", height: 52) { store.press(.digit(0)) }
                 PultKey("", symbol: "line.3.horizontal", height: 52) { store.press(.menu) }.accessibilityLabel(T("key.menu"))
             }
-            .font(StyleFont.number(20))
             if store.current?.brand != .roku { colorKeys }
         }
     }
@@ -178,9 +182,12 @@ struct PultView: View {
         guard let d = store.current else { return }
         if d.brand == .demo { reachable = true } else {
             reachable = await TVFinder.isOpen(host: d.host, port: d.brand.probePort, timeout: 1.5)
+            // Hat der Router ihm eine neue Adresse gegeben, findet Zapuno ihn von selbst wieder.
+            if reachable == false, d.id == store.current?.id, await store.findAgain(d) { reachable = true }
         }
+        guard let now = store.current else { return }
         // Erst nach der Kopplung fragen, sonst erschiene am Fernseher ungefragt „Zulassen?“.
-        let paired = d.brand.pairing == .none || PairingStore.secret(for: d) != nil
+        let paired = now.brand.pairing == .none || PairingStore.secret(for: now) != nil
         if reachable == true && paired { await store.refreshVolume() }
     }
 }
@@ -192,6 +199,8 @@ struct DpadArrow: View {
     let action: () -> Void
     @State private var timer: Timer?
     @State private var pressed = false
+    @State private var center = CGPoint.zero
+    @Environment(Spark.self) private var spark: Spark?
 
     var body: some View {
         Image(systemName: symbol)
@@ -203,11 +212,13 @@ struct DpadArrow: View {
                 pressed = down
                 timer?.invalidate(); timer = nil
                 if down {
+                    spark?.fly(from: center)
                     action()
                     timer = Timer.scheduledTimer(withTimeInterval: 0.18, repeats: true) { _ in Task { @MainActor in action() } }
                 }
             }, perform: {})
             .onDisappear { timer?.invalidate(); timer = nil }
+            .center($center)
             .accessibilityElement()
             .accessibilityLabel(label)
             .accessibilityAddTraits(.isButton)
@@ -219,6 +230,8 @@ struct DpadArrow: View {
 /// Verrät der Fernseher seine Lautstärke, zeigen Füllung und Griff den echten Wert; sonst trägt der Griff nur Pfeile (kein Schein-Wert).
 struct VolumeRail: View {
     @Environment(TVStore.self) private var store
+    @Environment(Spark.self) private var spark: Spark?
+    @State private var center = CGPoint.zero
     @State private var lastStep: CGFloat = 0
     /// Verschiebung des Griffs ohne Rückmeldung; federt nach dem Loslassen zurück.
     @State private var pull: CGFloat = 0
@@ -257,6 +270,7 @@ struct VolumeRail: View {
         }
         .frame(minHeight: 300)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .center($center)
         .animation(.snappy, value: store.volume)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("pult.volume"))
@@ -273,7 +287,7 @@ struct VolumeRail: View {
     private var grip: some View {
         Group {
             if let v = store.volume {
-                Text("\(v.level)").font(StyleFont.number(28)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+                Text("\(v.level)").font(StyleFont.keyNumber(28)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
             } else {
                 VStack(spacing: 5) {
                     Image(systemName: "chevron.up")
@@ -301,5 +315,8 @@ struct VolumeRail: View {
         .accessibilityLabel(label)
     }
 
-    private func change(_ d: Int) { store.press(d > 0 ? .volumeUp : .volumeDown) }
+    private func change(_ d: Int) {
+        spark?.fly(from: center)
+        store.press(d > 0 ? .volumeUp : .volumeDown)
+    }
 }

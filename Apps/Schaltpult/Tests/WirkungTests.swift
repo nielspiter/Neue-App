@@ -238,6 +238,201 @@ final class AblaufTests: XCTestCase {
     }
 }
 
+/// Ein Fernseher, der nicht antwortet, darf die Tasten nicht minutenlang aufstauen.
+@MainActor
+final class StummerFernseherTests: XCTestCase {
+    private func dauer(_ arbeit: () async -> Void) async -> TimeInterval {
+        let start = Date()
+        await arbeit()
+        return Date().timeIntervalSince(start)
+    }
+
+    func testOhneHandschlagIstNachVierSekundenSchluss() async throws {
+        let tv = try FakeTV(.silent)
+        let port = try await tv.start()
+        defer { tv.stop() }
+        let samsung = SamsungClient(device: TVDevice(name: "t", brand: .samsung, host: "localhost"), base: "ws://localhost:\(port)")
+        let a = await dauer { await erwarte(.notReachable) { try await samsung.send(.mute) } }
+        XCTAssertLessThan(a, 4)
+        let lg = LGClient(device: TVDevice(name: "t", brand: .lg, host: "localhost"), base: "ws://localhost:\(port)")
+        let b = await dauer { await erwarte(.notReachable) { try await lg.send(.volumeUp) } }
+        XCTAssertLessThan(b, 4)
+        let c = await dauer { await erwarte(.notReachable) { try await lg.send(.right) } }
+        XCTAssertLessThan(c, 4)
+    }
+
+    func testFuenfTastenStauenSichNicht() async throws {
+        let tv = try FakeTV(.silent)
+        let port = try await tv.start()
+        defer { tv.stop() }
+        let s = TVStore(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!) { d in
+            LGClient(device: d, base: "ws://localhost:\(port)")
+        }
+        s.add(TVDevice(name: "LG", brand: .lg, host: "localhost"))
+        let start = Date()
+        for k in [TVKey.up, .down, .ok, .home, .back] { s.press(k) }
+        try await warte { await s.lastError == .notReachable }
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertLessThan(Date().timeIntervalSince(start), 5)
+        XCTAssertLessThanOrEqual(tv.connectionCount, 2, "wartende Tasten sind verworfen, nicht einzeln versucht")
+        // Eine neue Taste danach wird wieder versucht.
+        let before = tv.connectionCount
+        s.press(.ok)
+        try await warte { tv.connectionCount > before }
+    }
+
+    /// Das WLAN fällt weg, ohne dass sich der Fernseher abmeldet: Die Taste darf nicht als gesendet gelten.
+    func testToteLeitungFaelltVorDerTasteAuf() async throws {
+        let tv = try FakeTV(.socket { $0.isEmpty ? [#"{"event":"ms.channel.connect","data":{}}"#] : [] })
+        let port = try await tv.start()
+        let ws = TVSocket(url: try XCTUnwrap(URL(string: "ws://localhost:\(port)")))
+        try await ws.start()
+        let there = await ws.alive(quiet: 0)
+        XCTAssertTrue(there)
+        tv.stop()
+        try await Task.sleep(nanoseconds: 300_000_000)
+        let gone = await ws.alive(quiet: 0)
+        XCTAssertFalse(gone)
+        await erwarte(.notReachable) { try await ws.send("x") }
+    }
+}
+
+/// Der Router vergibt neue Adressen: Der eigene Fernseher bleibt der eigene Fernseher.
+@MainActor
+final class NeueAdresseTests: XCTestCase {
+    private func store() -> TVStore { TVStore(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!) }
+
+    func testSelberFernseherKostetNichtsUndBehaeltSeineKopplung() {
+        let s = store()
+        let alt = TVDevice(name: "Wohnzimmer", brand: .lg, host: "192.168.1.5", serial: "uuid-1", ownName: "LG webOS")
+        s.add(alt)
+        PairingStore.save("schluessel", for: alt)
+        defer { PairingStore.remove(for: alt) }
+        let fund = FoundTV(host: "192.168.1.9", brand: .lg, name: "LG webOS", model: "", serial: "uuid-1")
+        XCTAssertEqual(s.step(for: fund, silent: [alt.id], hasAccess: false), .adopt(alt))
+        s.move(alt, to: fund)
+        XCTAssertEqual(s.devices.count, 1)
+        XCTAssertEqual(s.current?.host, "192.168.1.9")
+        XCTAssertEqual(s.current?.name, "Wohnzimmer")
+        XCTAssertEqual(s.current.flatMap { PairingStore.secret(for: $0) }, "schluessel")
+    }
+
+    func testOhneKennungEntscheidetNameOderRueckfrage() {
+        let s = store()
+        // Gespeichert mit einer älteren Fassung, ohne Kennung.
+        let alt = TVDevice(name: "LG webOS", brand: .lg, host: "192.168.1.5")
+        s.add(alt)
+        let fund = FoundTV(host: "192.168.1.9", brand: .lg, name: "LG webOS", model: "", serial: "uuid-1")
+        XCTAssertEqual(s.step(for: fund, silent: [alt.id], hasAccess: false), .ask(alt), "nachfragen statt Bezahlseite")
+        XCTAssertEqual(s.step(for: fund, silent: [], hasAccess: false), .paywall, "der alte antwortet noch: wirklich ein zweiter")
+        XCTAssertEqual(s.step(for: fund, silent: [], hasAccess: true), .connect)
+
+        let samsung = TVDevice(name: "[TV] Schlafzimmer", brand: .samsung, host: "192.168.1.6", model: "UE50")
+        s.add(samsung)
+        let gleich = FoundTV(host: "192.168.1.7", brand: .samsung, name: "[TV] Schlafzimmer", model: "UE50")
+        XCTAssertEqual(s.step(for: gleich, silent: [samsung.id], hasAccess: false), .adopt(samsung))
+    }
+
+    func testAndereKennungIstEinAndererFernseher() {
+        let alt = TVDevice(name: "Küche", brand: .roku, host: "192.168.1.5", serial: "A")
+        let fund = FoundTV(host: "192.168.1.9", brand: .roku, name: "Küche", model: "", serial: "B")
+        XCTAssertEqual(fund.match([alt], silent: [alt.id]), .new)
+    }
+
+    func testAlteGespeicherteListeBleibtLesbar() throws {
+        let alt = #"[{"id":"7E1F0A52-3B3C-4E1E-9A54-0C7E8C0B7C11","name":"TV","brand":"lg","host":"192.168.1.5","model":""}]"#
+        let list = try JSONDecoder().decode([TVDevice].self, from: Data(alt.utf8))
+        XCTAssertNil(list.first?.serial)
+    }
+}
+
+/// Google TV: Text nur in ein wirklich offenes Feld.
+@MainActor
+final class GoogleTVTextTests: XCTestCase {
+    /// Nachgebaute Leitung: spielt vorgegebene Nachrichten ab und merkt sich, was gesendet wurde.
+    private final class FakeWire: ATVWire, @unchecked Sendable {
+        private let lock = NSLock()
+        private var script: [Data]
+        private var out: [Data] = []
+        init(_ script: [Data]) { self.script = script }
+        var sent: [Data] { lock.lock(); defer { lock.unlock() }; return out }
+        private func note(_ m: Data) { lock.lock(); out.append(m); lock.unlock() }
+        private func next() -> Data? { lock.lock(); defer { lock.unlock() }; return script.isEmpty ? nil : script.removeFirst() }
+        func send(_ message: Data) async throws { note(message) }
+        func receive() async throws -> Data {
+            if let m = next() { return m }
+            try await Task.sleep(nanoseconds: 60_000_000_000)
+            throw TVError.notReachable
+        }
+        func close() {}
+    }
+
+    private func store(_ wire: FakeWire) -> TVStore {
+        let s = TVStore(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!) { d in AndroidTVClient(device: d) { _ in wire } }
+        s.add(TVDevice(name: "Google TV", brand: .androidTV, host: "192.168.1.8"))
+        return s
+    }
+
+    func testOhneOffenesFeldNichtGesendet() async {
+        let wire = FakeWire([ATVMessage.remoteSetActive()])
+        let s = store(wire)
+        let ok = await s.type("Tatort")
+        XCTAssertFalse(ok)
+        XCTAssertEqual(s.lastError, .noField)
+        XCTAssertFalse(wire.sent.contains(ATVMessage.imeText("Tatort", ime: 0, field: 0)))
+    }
+
+    func testMitOffenemFeldKommtDerTextAn() async {
+        let wire = FakeWire([ATVMessage.remoteSetActive(), Proto.bytes(21, Proto.int(1, 3) + Proto.int(2, 5))])
+        let s = store(wire)
+        let ok = await s.type("Tatort")
+        XCTAssertTrue(ok)
+        XCTAssertTrue(wire.sent.contains(ATVMessage.imeText("Tatort", ime: 3, field: 5)))
+    }
+}
+
+/// Was das Pult zeigt, hat der Fernseher wirklich gemeldet.
+@MainActor
+final class AnzeigeTests: XCTestCase {
+    func testUmrissZeigtNurBestaetigtes() async throws {
+        let s = TVStore(defaults: UserDefaults(suiteName: "test-\(UUID().uuidString)")!)
+        s.add(TVDevice(name: "Beispiel", brand: .demo, host: "demo"))
+        XCTAssertNil(s.shown)
+        s.press(.volumeUp)
+        try await warte { await s.shown == T("tv.volume", 19) }
+        await s.launch(TVApp(id: "x", name: "Mediathek"))
+        XCTAssertEqual(s.shown, "Mediathek")
+        XCTAssertEqual(s.current.flatMap { s.lastApp(for: $0) }, "x")
+        s.press(.mute)
+        try await warte { await s.shown == T("key.mute") }
+        XCTAssertFalse(TVBrand.samsung.answers)
+        XCTAssertFalse(TVBrand.androidTV.answers)
+    }
+
+    func testAppReihenfolge() {
+        let a = TVApp(id: "a", name: "A"), b = TVApp(id: "b", name: "B"), c = TVApp(id: "c", name: "C")
+        XCTAssertEqual(TVApp.sorted([a, b, c], by: ["c", "weg", "a"]), [c, a, b])
+        XCTAssertEqual(TVApp.sorted([a, b, c], by: []), [a, b, c])
+    }
+
+    func testKaufHeisstUeberallGleich() {
+        for key in AppRecipe.coreTexts {
+            let text = AppRecipe.config.texts[key] ?? ""
+            XCTAssertNotEqual(text, "core.\(key)", key)
+            XCTAssertFalse(text.contains("Premium"), key)
+        }
+    }
+
+    func testSchildBleibtImBildausschnitt() {
+        let frame = CGSize(width: 360, height: 160)
+        let r = LabelPhoto.place(image: CGSize(width: 1200, height: 1600), in: frame, focus: CGRect(x: 0.2, y: 0.9, width: 0.3, height: 0.05))
+        XCTAssertEqual(r.width, 360, accuracy: 0.5)
+        XCTAssertGreaterThanOrEqual(r.maxY, 160 - 0.5)
+        let mid = r.minY + 0.925 * r.height
+        XCTAssertTrue((0...160).contains(mid))
+    }
+}
+
 /// Merkt sich den Port, den der Nachbau erst beim Start bekommt.
 private final class PortBox: @unchecked Sendable { var port: UInt16 = 0 }
 

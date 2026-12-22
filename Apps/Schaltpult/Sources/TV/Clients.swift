@@ -36,6 +36,7 @@ struct TVApp: Identifiable, Hashable, Sendable {
 struct TVVolume: Equatable, Sendable {
     var level: Int
     var max: Int
+    var muted = false
     /// Füllstand 0…1.
     var share: Double { max > 0 ? Swift.min(1, Swift.max(0, Double(level) / Double(max))) : 0 }
 }
@@ -229,12 +230,13 @@ final class SamsungClient: TVClient {
 
     func connect() async throws {
         disconnect()
-        guard let u = Self.url(base: base, token: PairingStore.secret(for: device)) else { throw TVError.notReachable }
+        let known = PairingStore.secret(for: device)
+        guard let u = Self.url(base: base, token: known) else { throw TVError.notReachable }
         let ws = TVSocket(url: u)
-        await ws.start()
+        try await ws.start()
         do {
-            // Bis zu 45 s warten, solange am Fernseher „Zulassen“ steht.
-            let msg = try await ws.wait(seconds: 45) { m in
+            // Beim ersten Mal bis zu 45 s warten, solange am Fernseher „Zulassen“ steht. Danach antwortet er sofort.
+            let msg = try await ws.wait(seconds: known == nil ? 45 : 6) { m in
                 let e = m.object["event"] as? String ?? ""
                 return ["ms.channel.connect", "ms.channel.unauthorized", "ms.channel.timeOut"].contains(e)
             }
@@ -243,7 +245,8 @@ final class SamsungClient: TVClient {
             case "ms.channel.timeOut": throw TVError.timeout
             default: break
             }
-            if let t = Self.token(from: msg.text) { PairingStore.save(t, for: device) }
+            // Ältere Geräte geben keinen Token aus: „schon gekoppelt“ trotzdem merken.
+            if let t = Self.token(from: msg.text) { PairingStore.save(t, for: device) } else if known == nil { PairingStore.save("", for: device) }
         } catch {
             ws.close()
             throw error
@@ -275,18 +278,18 @@ final class SamsungClient: TVClient {
     func launch(_ id: String) async throws { try await write(Self.launchMessage(id)) }
 
     private func ready() async throws -> TVSocket {
-        if let s = socket, await s.isOpen { return s }
+        if let s = socket, await s.alive() { return s }
         try await connect()
         guard let s = socket else { throw TVError.notReachable }
         return s
     }
 
-    /// Hat der Fernseher inzwischen getrennt, einmal neu verbinden und die Taste wiederholen.
+    /// Über die bestehende Leitung senden; ist sie inzwischen tot, genau einmal neu verbinden und die Taste wiederholen.
     private func write(_ s: String) async throws {
-        do { try await ready().send(s) } catch TVError.notReachable {
-            disconnect()
-            try await ready().send(s)
+        if let ws = socket, await ws.alive() {
+            do { try await ws.send(s); return } catch { disconnect() }
         }
+        try await ready().send(s)
     }
 
     func disconnect() { socket?.close(); socket = nil }
@@ -357,11 +360,12 @@ final class LGClient: TVClient {
         disconnect()
         guard let u = URL(string: base) else { throw TVError.notReachable }
         let ws = TVSocket(url: u)
-        await ws.start()
+        try await ws.start()
         do {
-            try await ws.send(Self.registerMessage(clientKey: PairingStore.secret(for: device)))
+            let known = PairingStore.secret(for: device)
+            try await ws.send(Self.registerMessage(clientKey: known))
             // Erst „PROMPT“ (Zulassen am Fernseher), dann „registered“ mit client-key oder eine Ablehnung.
-            let m = try await ws.wait(seconds: 45) { ["registered", "error"].contains($0.object["type"] as? String ?? "") }
+            let m = try await ws.wait(seconds: known == nil ? 45 : 6) { ["registered", "error"].contains($0.object["type"] as? String ?? "") }
             if m.object["type"] as? String == "error" { throw TVError.denied }
             if let key = m.payload["client-key"] as? String { PairingStore.save(key, for: device) }
         } catch {
@@ -378,11 +382,13 @@ final class LGClient: TVClient {
         if let uri = Self.ssapURI(key) { _ = try await request(uri); return }
         guard let name = Keymap.lgButton(key) else { throw TVError.unsupportedKey }
         let line = "type:button\nname:\(name)\n\n"
-        do { try await openPointer().send(line) } catch TVError.notReachable {
-            // Zeiger-Kanal war geschlossen: einmal neu öffnen und die Taste wiederholen.
-            pointer?.close(); pointer = nil
-            try await openPointer().send(line)
+        // Der Zeiger-Kanal antwortet nie: Ob der Fernseher noch da ist, zeigt die Hauptleitung.
+        if let s = socket, await s.alive(), let p = pointer, await p.isOpen {
+            do { try await p.send(line); return } catch {}
         }
+        // War geschlossen: genau einmal neu öffnen und die Taste wiederholen.
+        pointer?.close(); pointer = nil
+        try await openPointer().send(line)
     }
 
     func type(_ text: String) async throws {
@@ -405,11 +411,12 @@ final class LGClient: TVClient {
         let p = try await request("ssap://audio/getVolume").payload
         let v = p["volumeStatus"] as? [String: Any] ?? p
         guard let level = v["volume"] as? Int, level >= 0 else { return nil }
-        return TVVolume(level: level, max: v["maxVolume"] as? Int ?? 100)
+        return TVVolume(level: level, max: v["maxVolume"] as? Int ?? 100,
+                        muted: v["muteStatus"] as? Bool ?? p["muted"] as? Bool ?? false)
     }
 
     private func ready() async throws -> TVSocket {
-        if let s = socket, await s.isOpen { return s }
+        if let s = socket, await s.alive() { return s }
         try await connect()
         guard let s = socket else { throw TVError.notReachable }
         return s
@@ -417,18 +424,17 @@ final class LGClient: TVClient {
 
     /// Befehl senden und die Antwort mit derselben Kennung abwarten. Bei getrennter Leitung einmal neu verbinden.
     private func request(_ uri: String, payload: String = "{}") async throws -> TVMessage {
-        do { return try await ask(uri, payload) } catch TVError.notReachable {
-            disconnect()
-            return try await ask(uri, payload)
+        if let ws = socket, await ws.alive() {
+            do { return try await ask(uri, payload, on: ws) } catch TVError.notReachable { disconnect() }
         }
+        return try await ask(uri, payload, on: ready())
     }
 
-    private func ask(_ uri: String, _ payload: String) async throws -> TVMessage {
-        let ws = try await ready()
+    private func ask(_ uri: String, _ payload: String, on ws: TVSocket) async throws -> TVMessage {
         counter += 1
         let id = "c\(counter)"
         try await ws.send(#"{"type":"request","id":"\#(id)","uri":"\#(uri)","payload":\#(payload)}"#)
-        let m = try await ws.wait(seconds: 5) { $0.object["id"] as? String == id }
+        let m = try await ws.wait(seconds: 4) { $0.object["id"] as? String == id }
         if let e = Self.failure(in: m) { throw e }
         return m
     }
@@ -455,7 +461,7 @@ final class LGClient: TVClient {
         }
         guard let u = URL(string: path) else { throw TVError.protocolError("pointer") }
         let p = TVSocket(url: u)
-        await p.start()
+        try await p.start()
         pointer = p
         return p
     }
@@ -511,7 +517,7 @@ final class SonyClient: TVClient {
     func volume() async throws -> TVVolume? {
         let result = try await Self.call(base: base, service: "audio", method: "getVolumeInformation", psk: psk)
         guard let v = (result.first as? [[String: Any]])?.first, let level = v["volume"] as? Int else { return nil }
-        return TVVolume(level: level, max: v["maxVolume"] as? Int ?? 100)
+        return TVVolume(level: level, max: v["maxVolume"] as? Int ?? 100, muted: v["mute"] as? Bool ?? false)
     }
 
     func disconnect() {}
@@ -594,7 +600,7 @@ final class PhilipsClient: TVClient {
         let (data, status) = try await LocalHTTP.data(for: URLRequest(url: u))
         guard status == 200, let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let level = o["current"] as? Int else { return nil }
-        return TVVolume(level: level, max: o["max"] as? Int ?? 60)
+        return TVVolume(level: level, max: o["max"] as? Int ?? 60, muted: o["muted"] as? Bool ?? false)
     }
 
     func disconnect() {}
@@ -607,17 +613,19 @@ final class DemoClient: TVClient {
     private(set) var log: [TVKey] = []
     private(set) var typed = ""
     private var level = 18
+    private var muted = false
     init(device: TVDevice) { self.device = device }
     func connect() async throws {}
     func send(_ key: TVKey) async throws {
         log.append(key)
+        if key == .mute { muted.toggle() }
         if key == .volumeUp { level = min(100, level + 1) }
         if key == .volumeDown { level = max(0, level - 1) }
     }
     func type(_ text: String) async throws { typed += text }
     func apps() async throws -> [TVApp] { ATVMessage.commonApps.map { TVApp(id: $0.link, name: $0.name) } }
     func launch(_ id: String) async throws {}
-    func volume() async throws -> TVVolume? { TVVolume(level: level, max: 100) }
+    func volume() async throws -> TVVolume? { TVVolume(level: level, max: 100, muted: muted) }
     func disconnect() {}
 
     static let device = TVDevice(name: "Demo", brand: .demo, host: "127.0.0.1", model: "Beispiel-Fernseher", year: 2026)

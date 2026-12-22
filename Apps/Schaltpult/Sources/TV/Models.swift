@@ -57,6 +57,9 @@ enum TVBrand: String, Codable, CaseIterable, Identifiable {
     /// Kann ein Fernseher im Bereitschafts-WLAN wieder eingeschaltet werden? Bei LG und Philips nur ausschalten.
     var canPowerOn: Bool { self != .lg && self != .philips }
 
+    /// Bestätigt die Marke Befehle? Nur dann zeigt das Pult, was der Fernseher gemeldet hat.
+    var answers: Bool { self != .samsung && self != .androidTV }
+
     /// Steuerbar (Google/Android TV seit Teil 3 über Protokoll v2).
     var supported: Bool { true }
 }
@@ -88,6 +91,10 @@ struct TVDevice: Codable, Identifiable, Hashable {
     var model: String = ""      // z. B. „OLED65C3“
     var year: Int? = nil
     var lastSeen: Date? = nil
+    /// Wie sich der Fernseher selbst meldet: feste Kennung (falls er eine verrät) und sein eigener Name.
+    /// Daran erkennt Zapuno ihn wieder, wenn der Router ihm eine neue Adresse gegeben hat.
+    var serial: String? = nil
+    var ownName: String? = nil
 
     var subtitle: String {
         [brand.name, model, year.map(String.init) ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
@@ -102,6 +109,7 @@ enum TVError: Error, Equatable {
     case unsupportedKey        // Marke kennt die Taste nicht
     case unsupportedBrand
     case unsupportedModel      // Marke ja, aber dieses Gerät verlangt eine Kopplung, die Zapuno nicht kann
+    case noField               // Google TV: am Fernseher ist kein Eingabefeld offen
     case powerOff              // ausgeschaltet und nicht erreichbar: Einschalten geht nicht
     case timeout
     case protocolError(String)
