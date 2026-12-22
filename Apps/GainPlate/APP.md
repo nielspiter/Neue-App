@@ -379,4 +379,6 @@ Kern-Wünsche (nicht selbst geändert): (1) öffentlicher Weg, die Kern-Texte be
 gibt `CoreLanguage` sie beim nächsten Öffnen mit. (2) `Reminders`: Zustand „abgelehnt“ als fertiger Hinweis-Baustein für alle Apps.
 
 Nachbesserung nach den ersten Fotos (22.12.2026): Verweise auf der Bezahlseite in einer Zeile (`gp370.pay.*`), Mahlzeit-Karten auf „Heute“ ohne Listen-Pfeil und in voller Breite,
-kein Inhalt mehr unter der Uhrzeit („Heute“, „Fortschritt“), Ergebnis, Wochenplan und Rezepte mit demselben Seitenhintergrund wie die übrigen Seiten, Erklärsatz der Einstellungsseiten nicht mehr angeschnitten.
+kein Inhalt mehr unter der Uhrzeit („Heute“, „Fortschritt“), Ergebnis, Wochenplan und Rezepte mit demselben Seitenhintergrund wie die übrigen Seiten.
+Offen: Auf „Erinnerungen“ ist im Erklärsatz das „p“ von „pausierbar“ unten links weiter angeschnitten; größere Zeilenränder in `SimpleSettingsPage` haben laut Foto 11 nichts geändert, Ursache ungeklärt.
+Offen: Im Wochenplan wird ein langer Gerichtname getrennt („Nüs-sen“, Foto 10).
