@@ -17,13 +17,15 @@ struct DeadlinesView: View {
     var body: some View {
         let upcoming = store.upcoming()
         let reminders = upcoming.filter { $0.deadline?.remind == true }.count
+        // „Aktiv“ ist eine Erinnerung erst, wenn Mitteilungen erlaubt sind.
+        let active = promise == .sure ? ReminderPlanner.plans(docs: upcoming, ledger: ReminderPlanner.ledger()).count : 0
         let rest = Array(upcoming.dropFirst())
         let kinds = Deadline.Kind.allCases.filter { k in rest.contains { $0.deadline?.kind == k } }
-        let active: Deadline.Kind? = (kinds.count > 1 && kinds.contains(where: { $0 == kindFilter })) ? kindFilter : nil
-        let shown = rest.filter { active == nil || $0.deadline?.kind == active }
+        let filter: Deadline.Kind? = (kinds.count > 1 && kinds.contains(where: { $0 == kindFilter })) ? kindFilter : nil
+        let shown = rest.filter { filter == nil || $0.deadline?.kind == filter }
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                ScreenHeader(meta: T("deadlines.meta", upcoming.count, reminders), title: T("tab.deadlines"))
+                ScreenHeader(meta: T("deadlines.meta", upcoming.count, active), title: T("tab.deadlines"))
                 if promise != .sure && reminders > 0 {
                     Button {
                         Task {
@@ -54,9 +56,9 @@ struct DeadlinesView: View {
 
                 if kinds.count > 1 {
                     FlowRow(spacing: 8) {
-                        filterChip(T("deadlines.all"), on: active == nil) { kindFilter = nil }
+                        filterChip(T("deadlines.all"), on: filter == nil) { kindFilter = nil }
                         ForEach(kinds, id: \.self) { k in
-                            filterChip(capitalized(k.label), on: active == k) { kindFilter = k }
+                            filterChip(capitalized(k.label), on: filter == k) { kindFilter = k }
                         }
                     }
                     .padding(.horizontal, 20).padding(.top, 20)

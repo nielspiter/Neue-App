@@ -172,6 +172,7 @@ final class ClassifierTests: XCTestCase {
         XCTAssertEqual(Classifier.suggest(text: "Nordstern Versicherung AG\nHausratversicherung\nVersicherungsschein").kind, .contents)
         XCTAssertEqual(Classifier.suggest(text: "Zulassungsbescheinigung Teil I").folder, .car)
         XCTAssertEqual(Classifier.suggest(text: "Patientenverfügung").folder, .health)
+        XCTAssertEqual(Classifier.suggest(text: "Nordstern Versicherung AG\nPrivathaftpflichtversicherung\nVersicherungsschein").kind, .liability)
         XCTAssertEqual(Classifier.suggest(text: "Gehaltsabrechnung November").folder, .work)
         XCTAssertEqual(Classifier.suggest(text: "Kassenbon\nGarantie 2 Jahre").folder, .warranty)
     }

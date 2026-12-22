@@ -109,6 +109,8 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.paper.ignoresSafeArea())
+            // Beim Scrollen läuft nichts unter Uhrzeit und Akku hindurch.
+            .overlay(alignment: .top) { Color.clear.frame(height: 0).background(Palette.paper.ignoresSafeArea(edges: .top)) }
             // Platz für die Leiste, damit nichts verdeckt wird.
             .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: Self.barHeight) }
 

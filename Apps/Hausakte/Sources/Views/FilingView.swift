@@ -129,8 +129,9 @@ struct FilingView: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 TextField(T("filing.titlePlaceholder"), text: Binding(
-                    get: { draft?.title ?? "" }, set: { draft?.title = $0; touched.insert("title") }))
-                    .font(Typo.title)
+                    get: { draft?.title ?? "" }, set: { draft?.title = $0.replacingOccurrences(of: "\n", with: " "); touched.insert("title") }), axis: .vertical)
+                    .font(Typo.head(32))
+                    .lineLimit(1...4)
                     .textInputAutocapitalization(.words)
                     .foregroundStyle(Palette.ink)
                 Text(T("filing.pages", d.pageCount)).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
@@ -238,7 +239,7 @@ struct FilingView: View {
     private func slip(_ d: FilingDraft) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             row(T("filing.kind"), divider: false) {
-                Text(d.kind.title)
+                Text(d.kind.title).lineLimit(1).minimumScaleFactor(0.7)
             } change: {
                 Menu {
                     ForEach(DocKind.allCases) { kind in
@@ -350,7 +351,7 @@ struct FilingView: View {
                 }
             } else {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    labelText.frame(width: 104, alignment: .leading)
+                    labelText.frame(width: 96, alignment: .leading)
                     value().font(Typo.text(17)).foregroundStyle(Palette.ink)
                     Spacer(minLength: 8)
                     change()

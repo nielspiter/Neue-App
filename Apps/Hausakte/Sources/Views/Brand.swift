@@ -448,7 +448,7 @@ enum PageThumbs {
         var bestX = 0, bestInk = -1
         for start in 0...max(0, cols - windowCols) {
             var sum = 0
-            for y in rowRange { for x in start..<(start + windowCols) { sum += 255 - Int(gray[y * cols + x]) } }
+            for y in rowRange { for x in start..<(start + windowCols) where gray[y * cols + x] < 200 { sum += 255 - Int(gray[y * cols + x]) } }
             if sum > bestInk { bestInk = sum; bestX = start }
         }
         let left = min(max(0, CGFloat(bestX) * unit), size.width - width)
