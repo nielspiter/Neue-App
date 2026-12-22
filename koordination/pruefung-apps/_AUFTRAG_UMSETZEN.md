@@ -24,3 +24,6 @@ Zuerst lesen (auf origin/claude/project-thread-cznay1, mit `git show`): koordina
 - Schalter und Erlaubnis für Erinnerungen: Anzeige darf nie „aktiv“ sagen, wenn nichts geplant ist.
 - App-Sprache anders als iPhone-Sprache: Bezahlseite und Kern-Texte prüfen.
 - Bezahlseite, Begrüßung und Seiten mit festem Knopf: nichts verdeckt oder angeschnitten, Verweise in einer Zeile, kein Verlaufssymbol.
+- Keine nicht öffentlichen iOS-Felder (`value(forKey:)` auf Apple-Klassen) und keine undokumentierten Adressen: Ablehnungsrisiko.
+- Preise ohne Antwort von Apple nie als echte Preise zeigen (auch unter „Ich“ und in Grenz-Hinweisen); „7 Tage gratis“ nur bei Anspruch.
+- Datenschutzseite nennt alles, was die App speichert.
