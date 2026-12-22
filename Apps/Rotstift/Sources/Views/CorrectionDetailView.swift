@@ -8,6 +8,7 @@ struct CorrectionDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(BadgeStore.self) private var badges
+    @Environment(CoreServices.self) private var core
     @AppStorage(GradingScale.storageKey) private var scaleRaw = ""
     @AppStorage(GradingScale.passMarkKey) private var passMark = 0.0
     @Bindable var correction: Correction
@@ -15,6 +16,10 @@ struct CorrectionDetailView: View {
     @State private var audience: Audience = OnboardingStore.load()["role"] == "parent" ? .child : .adult
     @State private var confirmDelete = false
     @State private var celebrate = false
+    @State private var showSheet = false
+    /// „Frag nach“ aus der Mappe läuft (Rotstift-P3).
+    @State private var asking = false
+    @State private var askError: String?
 
     var body: some View {
         ZStack {
@@ -23,6 +28,9 @@ struct CorrectionDetailView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
                             header(analysis)
+                            if !correction.lastQuestion.isEmpty && !analysis.answer.isEmpty {
+                                AnswerCard(question: correction.lastQuestion, answer: analysis.answer)
+                            }
                             if let hold = analysis.gradeHold {
                                 Card {
                                     GradeHoldCard(hold: hold) {
@@ -41,6 +49,16 @@ struct CorrectionDetailView: View {
                             if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {
                                 StrengthsCard(strengths: analysis.strengths, focus: analysis.practiceFocus)
                             }
+                            // Frag nach wie im Ergebnis, mit den hier gespeicherten geschwärzten Seiten (ältere Arbeiten haben nur die Vorschau).
+                            if !correction.pages.isEmpty {
+                                AskCard(asksLeft: correction.asksLeft, suggestions: askSuggestions(analysis), onAsk: ask,
+                                        intro: T("folder.ask.intro"), busy: asking)
+                                if let askError {
+                                    Label(askError, systemImage: "exclamationmark.triangle")
+                                        .font(.system(.footnote)).foregroundStyle(Color.subtleText)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
                             Text(T("result.disclaimer")).font(.system(.caption)).foregroundStyle(Color.subtleText)
                         }
                         .padding(.horizontal, 20)
@@ -55,6 +73,13 @@ struct CorrectionDetailView: View {
         .screenBackground()
         .navigationTitle(correction.subject.title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Color(uiColor: .systemBackground), for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .sheet(isPresented: $showSheet) {
+            SourceCompareSheet(images: correction.sheetPages.compactMap { UIImage(data: $0) },
+                               lines: sourceLines,
+                               text: correction.analysis?.shownTextReview?.originalText ?? "")
+        }
         .toolbar {
             if let analysis = correction.analysis {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -74,9 +99,7 @@ struct CorrectionDetailView: View {
         }
         .confirmationDialog(T("detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("detail.delete"), role: .destructive) {
-                FollowUp.cancelRepeatReminder(for: correction)
-                context.delete(correction)
-                try? context.save()
+                FollowUp.delete([correction], in: context)
                 dismiss()
             }
         }
@@ -85,6 +108,7 @@ struct CorrectionDetailView: View {
 
     private func header(_ analysis: CorrectionAnalysis) -> some View {
         Card {
+            VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
                     SubjectLabel(subject: correction.subject)
@@ -103,6 +127,62 @@ struct CorrectionDetailView: View {
                 if let grade = correction.grade {
                     GradeStamp(grade: grade, size: 84)
                 }
+            }
+            // Lesungen später am Blatt prüfen: alle gespeicherten Seiten groß (Rotstift-P4).
+            if !correction.sheetPages.isEmpty {
+                Divider()
+                Button { showSheet = true } label: {
+                    Label(T("source.open"), systemImage: "doc.text.magnifyingglass")
+                        .font(.system(.subheadline, weight: .semibold))
+                        .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+                }
+                .foregroundStyle(Color.primary)
+            }
+            }
+        }
+    }
+
+    /// Abschrift unter dem Blatt: Nummer, Aufgabe, gelesene Antwort (bei freiem Text nur der Text).
+    private var sourceLines: [(String, String, String)] {
+        guard let analysis = correction.analysis, !analysis.isOpenWork else { return [] }
+        return analysis.tasks.map { ($0.number, $0.question, $0.studentAnswer) }
+    }
+
+    /// Vorschläge wie im Ergebnis.
+    private func askSuggestions(_ analysis: CorrectionAnalysis) -> [String] {
+        var list: [String] = []
+        if let wrong = analysis.mistakes.first { list.append(T("ask.suggest.why", wrong.number)) }
+        if let first = analysis.shownTextReview?.corrections.first { list.append(T("ask.suggest.rule", first.original)) }
+        list.append(T("ask.suggest.simpler"))
+        list.append(T("ask.suggest.similar"))
+        return Array(list.prefix(3))
+    }
+
+    /// Rückfrage aus der Mappe: dieselben Felder wie im Ergebnis (geschwärzte Seiten, Rolle, Stufe, Frage).
+    /// Die Antwort kommt dazu, Entscheidungen und Punkte bleiben (Rotstift-P3).
+    private func ask(_ question: String) {
+        let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !asking, correction.asksLeft > 0, !trimmed.isEmpty else { return }
+        let pages = correction.pages
+        guard !pages.isEmpty else { return }
+        let sent = FolderAsk.context(question: trimmed, answers: OnboardingStore.load())
+        let client = core.analysis
+        asking = true
+        askError = nil
+        Task { @MainActor in
+            defer { asking = false }
+            do {
+                let reply = try await client.analyze(CorrectionAnalysis.self, imagesJPEG: pages, context: sent)
+                guard let current = correction.analysis else { return }
+                correction.update(current.merging(reply: reply))
+                correction.lastQuestion = sent["user_question"] ?? trimmed
+                correction.asksUsed += 1
+                try? context.save()
+                Haptics.success()
+            } catch is CancellationError {
+                return
+            } catch {
+                askError = error.localizedDescription
             }
         }
     }

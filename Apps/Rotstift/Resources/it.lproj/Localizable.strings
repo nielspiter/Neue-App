@@ -59,7 +59,7 @@
 "audience.label" = "Vista";
 "audience.adult" = "Per me";
 "audience.child" = "Per il bambino";
-"result.grade.caption" = "VOTO PROPOSTO";
+"result.grade.caption" = "Voto proposto";
 "result.of.points" = "su %@ punti";
 "result.percent" = "%@ giusto · %@";
 "result.points.estimated" = "I punti non erano indicati sul foglio e sono stati stimati.";
@@ -280,7 +280,7 @@
 "hold.points.title" = "I punti sono stimati";
 "hold.points.body" = "Sul foglio non c'erano punti. Controlla i punti di ogni esercizio, poi Margino calcola un voto proposto.";
 "hold.points.confirm" = "I punti vanno bene";
-"result.points.caption" = "PUNTI";
+"result.points.caption" = "Punti";
 "result.tasks.edit" = "Tocca un esercizio per cambiare i punti. Il voto si ricalcola subito.";
 "result.teacher.hint" = "Per la lezione: se puoi usare strumenti di IA per lavoro lo decidono scuola e regione. Nel dubbio chiedi. Non fotografare nomi.";
 "reminder.repeat.title" = "È ora di ripassare";
@@ -294,8 +294,8 @@
 "sheet.footer" = "Creata con Margino. Senza nomi, generata sull'iPhone.";
 "key.custom" = "Scala della mia scuola";
 "key.custom.footer" = "Scuole, materie e regioni usano spesso soglie diverse. Attiva questa opzione e inserisci le soglie percentuali della tua scala. Il voto verrà calcolato con la tua scala.";
-"scan.key" = "Foglio delle soluzioni (facoltativo)";
-"scan.key.hint" = "Hai le soluzioni del libro o dell'insegnante? Fotografale insieme, così Margino si basa su quelle.";
+"scan.key" = "Pagina 4 o foglio delle soluzioni";
+"scan.key.hint" = "La quarta pagina del compito oppure, se le hai, le soluzioni del libro o dell'insegnante. Margino usa un foglio delle soluzioni come riferimento.";
 "text.title" = "Testo e lingua";
 "text.count" = "%d errori";
 "text.limit" = "Con la scrittura a mano l'IA può non vedere singoli errori, perché leggendo tende a correggere. Meglio rileggere il testo anche tu.";
@@ -338,7 +338,7 @@
 "ask.placeholder" = "es. Perché l'esercizio 3 è sbagliato?";
 "ask.send" = "Invia domanda";
 "ask.left" = "Ancora %d domande su questo compito";
-"ask.none" = "Su questo compito non si possono più fare domande. Per una nuova domanda basta fotografarlo di nuovo.";
+"ask.none" = "Hai già fatto tutte e 3 le domande su questo compito. Le tue decisioni e i punti restano salvati. Un'altra domanda richiede una nuova foto, che conta come nuova correzione.";
 "ask.suggest.why" = "Perché l'esercizio %@ è sbagliato?";
 "ask.suggest.rule" = "Spiegami la regola di «%@»";
 "ask.suggest.simpler" = "Spiegalo più semplice, per un bambino";
@@ -438,3 +438,17 @@
 "child.think.title" = "Pensaci";
 "child.think.reveal" = "Vedi spiegazione";
 "child.think.hint" = "Mostra un suggerimento";
+"result.score" = "%d su %d giuste";
+"result.score.open" = "%d ancora da controllare";
+"source.page" = "Pagina %d di %d";
+"close.title" = "Salvare questo compito?";
+"close.body" = "Questa correzione è già stata conteggiata. Senza salvare, il risultato e le tue decisioni vanno persi.";
+"close.save" = "Salva";
+"close.discard" = "Scarta";
+"close.keep" = "Continua a guardare";
+"task.decide.exclude.short" = "Senza voto";
+"ask.busy" = "Margino sta leggendo la tua domanda …";
+"folder.ask.intro" = "Qualcosa non è chiaro? Chiedi a Margino di questo compito. Le tue decisioni e i punti restano invariati; la risposta compare in alto.";
+"profile.pass.custom" = "Con la scala della tua scuola valgono le sue soglie, che includono già la sufficienza. Modificale in «Scala dei voti».";
+"home.todo" = "Da fare";
+"home.todo.goal" = "Esercitarsi: %@";

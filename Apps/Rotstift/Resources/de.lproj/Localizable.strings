@@ -59,7 +59,7 @@
 "audience.label" = "Ansicht";
 "audience.adult" = "Für mich";
 "audience.child" = "Fürs Kind";
-"result.grade.caption" = "NOTENVORSCHLAG";
+"result.grade.caption" = "Notenvorschlag";
 "result.of.points" = "von %@ Punkten";
 "result.percent" = "%@ richtig · %@";
 "result.points.estimated" = "Punkte standen nicht auf dem Blatt und wurden geschätzt.";
@@ -280,7 +280,7 @@
 "hold.points.title" = "Punkte sind geschätzt";
 "hold.points.body" = "Auf dem Blatt standen keine Punkte. Prüfe die Punkte je Aufgabe, dann rechnet Margino einen Notenvorschlag.";
 "hold.points.confirm" = "Punkte stimmen so";
-"result.points.caption" = "PUNKTE";
+"result.points.caption" = "Punkte";
 "result.tasks.edit" = "Tippe eine Aufgabe an, um Punkte zu ändern. Die Note rechnet sofort neu.";
 "result.teacher.hint" = "Für den Unterricht: Ob du KI-Hilfen dienstlich nutzen darfst, regeln Schule und Land. Frag im Zweifel nach. Keine Namen fotografieren.";
 "reminder.repeat.title" = "Zeit zum Wiederholen";
@@ -294,8 +294,8 @@
 "sheet.footer" = "Erstellt mit Margino. Ohne Namen, auf dem iPhone erzeugt.";
 "key.custom" = "Eigener Schlüssel meiner Schule";
 "key.custom.footer" = "Schulen, Fächer und Bundesländer nutzen oft andere Grenzen. Schalte das ein und trage die Prozent-Grenzen deines Notenschlüssels ein. Die Note rechnet dann mit deinem Schlüssel.";
-"scan.key" = "Lösungsblatt (freiwillig)";
-"scan.key.hint" = "Hast du die Lösungen aus dem Buch oder von der Lehrkraft? Fotografiere sie mit, dann richtet sich Margino danach.";
+"scan.key" = "Seite 4 oder Lösungsblatt";
+"scan.key.hint" = "Die vierte Seite der Arbeit oder, wenn du sie hast, die Lösungen aus dem Buch oder von der Lehrkraft. Ein Lösungsblatt nimmt Margino als Maßstab.";
 "text.title" = "Text und Sprache";
 "text.count" = "%d Fehler";
 "text.limit" = "Bei Handschrift kann die KI einzelne Fehler übersehen, weil sie beim Lesen glättet. Lies den Text am besten noch einmal selbst.";
@@ -338,7 +338,7 @@
 "ask.placeholder" = "z. B. Warum ist Aufgabe 3 falsch?";
 "ask.send" = "Frage senden";
 "ask.left" = "Noch %d Rückfragen zu dieser Arbeit";
-"ask.none" = "Zu dieser Arbeit sind keine Rückfragen mehr möglich. Für eine neue Frage einfach noch einmal fotografieren.";
+"ask.none" = "Zu dieser Arbeit sind alle 3 Rückfragen gestellt. Deine Entscheidungen und Punkte bleiben gespeichert. Eine weitere Frage geht nur mit einem neuen Foto, das zählt als neue Korrektur.";
 "ask.suggest.why" = "Warum ist Aufgabe %@ falsch?";
 "ask.suggest.rule" = "Erklär mir die Regel bei „%@“";
 "ask.suggest.simpler" = "Erklär es einfacher, für ein Kind";
@@ -438,3 +438,17 @@
 "child.think.title" = "Überlege mal";
 "child.think.reveal" = "Erklärung ansehen";
 "child.think.hint" = "Tipp zeigen";
+"result.score" = "%d von %d richtig";
+"result.score.open" = "%d noch offen";
+"source.page" = "Seite %d von %d";
+"close.title" = "Arbeit speichern?";
+"close.body" = "Diese Korrektur ist schon gezählt. Ohne Speichern sind Ergebnis und deine Entscheidungen weg.";
+"close.save" = "Speichern";
+"close.discard" = "Verwerfen";
+"close.keep" = "Weiter ansehen";
+"task.decide.exclude.short" = "Ohne Wertung";
+"ask.busy" = "Margino liest deine Frage …";
+"folder.ask.intro" = "Etwas unklar? Frag Margino zu dieser Arbeit. Deine Entscheidungen und Punkte bleiben, die Antwort steht dann oben.";
+"profile.pass.custom" = "Mit dem Schlüssel deiner Schule gelten dessen Grenzen, die Bestehensgrenze ist darin enthalten. Ändern unter „Notenschlüssel“.";
+"home.todo" = "Zu tun";
+"home.todo.goal" = "%@ üben";

@@ -35,7 +35,9 @@ enum AppRecipe {
             onboardingCentered: false,
             entry: .straightToScan,
             paywall: .comparison,
-            discovery: .checklist,
+            // Rotstift-D6: ruhig (großes Blatt, ein Satz, schmaler Balken) statt Liste mit Kreisformen. Hell ist keine
+            // Variante des Kerns: DiscoveryView legt immer Schwarz unter das Foto.
+            discovery: .calm,
             captureFrame: .portrait,
             roadmap: .cards
         )
@@ -84,7 +86,8 @@ enum AppRecipe {
             extraShots: [
                 ExtraShot(title: T("scan.page.2"), hint: T("scan.page.hint")),
                 ExtraShot(title: T("scan.page.3"), hint: T("scan.page.hint")),
-                // Freiwillig: Lösungsblatt der Lehrkraft oder aus dem Buch. Dann gilt es als Maßstab.
+                // Rotstift-P5: Der 4. Platz ist Seite 4 oder (freiwillig) das Lösungsblatt; „bis zu 4 Seiten“ stimmt so.
+                // Ein Lösungsblatt gilt als Maßstab, die KI erkennt es am Inhalt (proxy/src/recipes/correction.ts).
                 ExtraShot(title: T("scan.key"), hint: T("scan.key.hint"))
             ],
             // Schärfere Fotos (sendsFineDetail) erst nach der Modellentscheidung des Inhabers (Mehrkosten).

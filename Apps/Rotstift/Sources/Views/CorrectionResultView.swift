@@ -10,7 +10,12 @@ struct CorrectionResultView: View {
     @AppStorage(GradingScale.storageKey) private var scaleRaw = ""
     @AppStorage(GradingScale.passMarkKey) private var passMark = 0.0
 
-    let image: UIImage
+    /// Alle Seiten, geschwärzt, so wie sie gesendet wurden; die erste ist das Hauptfoto (Rotstift-P1).
+    let images: [UIImage]
+    /// Kennung der Aufnahme, für den Merker über Rückfragen hinweg.
+    let captureID: UUID
+    /// Arbeitskopie und gespeicherte Arbeit über eine Rückfrage hinweg (Rotstift-P2).
+    let draft: ResultDraft
     let isDemo: Bool
     let onRetake: () -> Void
     /// Rückfrage, die in diesem Ergebnis beantwortet ist.
@@ -25,11 +30,14 @@ struct CorrectionResultView: View {
     /// Arbeitskopie: Punkte lassen sich ändern, die Note rechnet sofort neu.
     @State private var analysis: CorrectionAnalysis
 
-    init(image: UIImage, analysis: CorrectionAnalysis, isDemo: Bool, onRetake: @escaping () -> Void,
+    init(images: [UIImage], analysis: CorrectionAnalysis, captureID: UUID, draft: ResultDraft, isDemo: Bool,
+         onRetake: @escaping () -> Void,
          question: String? = nil, asksLeft: Int = 0, onAsk: @escaping (String) -> Void = { _ in },
          onDone: @escaping (Bool) -> Void, onNext: (() -> Void)? = nil) {
         self.onNext = onNext
-        self.image = image
+        self.images = images
+        self.captureID = captureID
+        self.draft = draft
         self.isDemo = isDemo
         self.onRetake = onRetake
         self.question = question
@@ -41,9 +49,10 @@ struct CorrectionResultView: View {
 
     @State private var audience: Audience = ScreenshotSupport.audience ?? (OnboardingStore.load()["role"] == "parent" ? .child : .adult)
     @State private var learner: Learner = Learner.active.first ?? .hare
-    @State private var saved: Correction?
     @State private var showFollowUp = false
-    @State private var showSource = false
+    @State private var showSource = ScreenshotSupport.open == "source"
+    /// Rückfrage beim Schließen einer ungespeicherten Arbeit (Rotstift-P7).
+    @State private var confirmClose = false
     /// „Nur offene Stellen“ (Abstimmung mit Astra): blendet richtige Aufgaben aus, bei langen Arbeiten.
     @State private var onlyOpen = false
 
@@ -53,24 +62,46 @@ struct CorrectionResultView: View {
 
     private var isTeacher: Bool { OnboardingStore.load()["role"] == "teacher" }
 
+    /// Hauptfoto (für Leseprüfung und „nicht erkannt“).
+    private var image: UIImage { images.first ?? UIImage() }
+
+    /// Gespeicherte Arbeit dieser Aufnahme, auch über eine Rückfrage hinweg.
+    private var saved: Correction? { draft.savedCorrection }
+
+    /// Schon verbrauchte Rückfragen (zählen in der Mappe weiter).
+    private var asksUsed: Int { max(0, FolderAsk.perWork - asksLeft) }
+
     var body: some View {
         NavigationStack {
             Group {
                 if analysis.isUsable { content } else { notRecognised }
             }
             .screenBackground()
-            // Deckende Kopfleiste: „Schließen“ liegt nie über dem Text darunter.
+            .navigationTitle(analysis.isUsable ? analysis.subjectKind.title : "")
             .navigationBarTitleDisplayMode(.inline)
+            // Deckende weiße Kopfleiste bis unter die Statusleiste: beim Rollen scheint kein Text hinter Uhr und „Schließen“ durch.
+            .toolbarBackground(Color(uiColor: .systemBackground), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { onDone(saved != nil) }
+                    Button(T("common.close")) { close() }
                 }
                 if analysis.isUsable {
+                    ToolbarItem(placement: .topBarTrailing) { audienceMenu }
                     ToolbarItem(placement: .topBarTrailing) {
                         SheetShareButton(analysis: analysis, date: .now)
                     }
                 }
+            }
+            .confirmationDialog(T("close.title"), isPresented: $confirmClose, titleVisibility: .visible) {
+                Button(T("close.save")) {
+                    save()
+                    onDone(true)
+                }
+                Button(T("close.discard"), role: .destructive) { onDone(false) }
+                Button(T("close.keep"), role: .cancel) {}
+            } message: {
+                Text(T("close.body"))
             }
             .navigationDestination(isPresented: $showFollowUp) {
                 if let saved {
@@ -88,6 +119,40 @@ struct CorrectionResultView: View {
                         }
                 }
             }
+        }
+        .onAppear {
+            // Neue Aufnahme: Merker zurücksetzen. Antwort auf eine Rückfrage: die gespeicherte Arbeit bekommt die Antwort.
+            draft.begin(captureID: captureID, analysis: analysis)
+            syncSaved()
+            if ScreenshotSupport.asksOnClose {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { close() }
+            }
+        }
+        .onChange(of: analysis) { _, changed in draft.update(changed) }
+    }
+
+    /// „Für mich / Fürs Kind“ als Menü rechts oben statt einer zweiten Schaltflächenreihe.
+    private var audienceMenu: some View {
+        Menu {
+            Picker(T("audience.label"), selection: $audience.animation()) {
+                ForEach(Audience.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
+        } label: {
+            HStack(spacing: 3) {
+                Text(audience.title).font(.system(.subheadline, weight: .semibold))
+                Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+            }
+        }
+        .accessibilityLabel(T("audience.label") + ": " + audience.title)
+    }
+
+    /// Schließen: Ungespeichertes nicht stillschweigend verwerfen, die Korrektur ist schon verbraucht.
+    private func close() {
+        if saved == nil && analysis.isUsable {
+            Haptics.tick()
+            confirmClose = true
+        } else {
+            onDone(saved != nil)
         }
     }
 
@@ -126,14 +191,10 @@ struct CorrectionResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
-                Picker(T("audience.label"), selection: $audience.animation()) {
-                    ForEach(Audience.allCases, id: \.self) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
 
                 // Leseprüfung vor der Zusammenfassung: erst klären, was auf dem Blatt steht.
                 if audience == .adult, let open = analysis.tasksToCheck.first {
-                    OpenCheckCard(task: $analysis.tasks[open], image: image, remaining: analysis.openCount) { syncSaved() }
+                    OpenCheckCard(task: $analysis.tasks[open], images: images, remaining: analysis.openCount) { syncSaved() }
                         .id("open")
                 }
 
@@ -144,7 +205,7 @@ struct CorrectionResultView: View {
                         .font(.system(.subheadline, weight: .semibold))
                 }
                 .sheet(isPresented: $showSource) {
-                    SourceCompareSheet(image: image,
+                    SourceCompareSheet(images: images,
                                        lines: analysis.isOpenWork ? [] : analysis.tasks.map { ($0.number, $0.question, $0.studentAnswer) },
                                        text: analysis.shownTextReview?.originalText ?? "")
                 }
@@ -172,7 +233,9 @@ struct CorrectionResultView: View {
                 }
                 // Fehler nach oben (Entwürfe v2, Zweitprüfer): falsch und halb richtig zuerst, sonst Reihenfolge des Blatts.
                 ForEach(mistakesFirst(analysis.tasks).filter { !onlyOpen || analysis.tasks[$0].verdict != .correct || analysis.tasks[$0].needsCheck }, id: \.self) { index in
-                    TaskCard(task: $analysis.tasks[index], audience: audience, maxEditable: !analysis.pointsPrinted) {
+                    // „124 oder 144?“ genau einmal: steht die Stelle schon in der Leseprüfung oben, hier nicht noch einmal.
+                    TaskCard(task: $analysis.tasks[index], audience: audience, maxEditable: !analysis.pointsPrinted,
+                             showsReadingNote: !(audience == .adult && index == analysis.tasksToCheck.first)) {
                         syncSaved()
                     }
                 }
@@ -221,25 +284,30 @@ struct CorrectionResultView: View {
         }
     }
 
+    /// Oben das Blatt über die volle Breite, direkt darunter der Stand „4 von 6 richtig“ (Rotstift-D1, D5).
+    /// Rote Zeichen auf dem Foto gibt es nicht: Margino kennt keine verlässliche Position einer Aufgabe auf dem Blatt.
     private var header: some View {
-        HStack(alignment: .top, spacing: 16) {
-            Image(uiImage: image)
-                .resizable().scaledToFill()
-                .frame(width: 92, height: 122)
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.secondary.opacity(0.25)))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 6) {
-                SubjectLabel(subject: analysis.subjectKind)
-                Text(analysis.topic.isEmpty ? analysis.subjectKind.title : analysis.topic)
-                    .font(theme.heading(.title2))
-                    .fixedSize(horizontal: false, vertical: true)
-                if !analysis.levelGuess.isEmpty {
-                    Text(analysis.levelGuess).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
-                }
+        VStack(alignment: .leading, spacing: 8) {
+            SheetPhotoStrip(images: images, height: 300) { showSource = true }
+                .padding(.top, 8)
+            Text(T("result.score", analysis.correctCount, analysis.gradedCount))
+                .font(.system(size: 34, weight: .semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.top, 6)
+            if analysis.openCount > 0 {
+                Label(T("result.score.open", analysis.openCount), systemImage: "questionmark")
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(Color(hex: 0x8A5200))
+            }
+            Text(analysis.topic.isEmpty ? analysis.subjectKind.title : analysis.topic)
+                .font(theme.heading(.title3))
+                .fixedSize(horizontal: false, vertical: true)
+            if !analysis.levelGuess.isEmpty {
+                Text(analysis.levelGuess).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
             }
         }
-        .padding(.top, 4)
     }
 
     /// Für Erwachsene: Notenvorschlag groß, Punkte und Schlüssel daneben.
@@ -322,11 +390,7 @@ struct CorrectionResultView: View {
     private var childSummary: some View {
         Card(padding: 20) {
             VStack(alignment: .leading, spacing: 14) {
-                // Gleiche Grundmenge wie überall (alle Aufgaben); Offenes wird genannt, nicht abgezogen.
-                Text(analysis.openCount > 0
-                     ? T("result.child.count.open", analysis.correctCount, analysis.gradedCount, analysis.openCount)
-                     : T("result.child.count", analysis.correctCount, analysis.gradedCount))
-                    .font(theme.heading(.title2))
+                // Der Stand „x von y richtig“ steht schon groß unter dem Blatt.
                 if let note = analysis.excludedNote {
                     Label(note, systemImage: "minus.circle").font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                 }
@@ -446,24 +510,28 @@ struct CorrectionResultView: View {
     /// Speichert die Arbeit und öffnet die Nachbereitung.
     private func saveAndFollowUp() {
         Haptics.tap()
-        if saved == nil {
-            let item = Correction(analysis: analysis, photo: ImagePrep.thumbnailJPEG(image), learner: learner)
-            context.insert(item)
-            try? context.save()
-            saved = item
-            let all = (try? context.fetch(FetchDescriptor<Correction>())) ?? []
-            Achievements.evaluate(corrections: all, badges: badges)
-            FollowUp.scheduleRepeatReminder(for: item)
-        } else {
-            syncSaved()
-        }
+        save()
         showFollowUp = true
     }
 
-    /// Geänderte Punkte in die gespeicherte Arbeit übernehmen.
+    /// Speichern: einmal anlegen (mit allen geschwärzten Seiten, Rotstift-P4), danach nur aktualisieren (Rotstift-P2).
+    private func save() {
+        // Seiten nur beim ersten Speichern aufbereiten; in derselben Größe, in der sie zur Auswertung gingen.
+        let pages = saved == nil ? images.compactMap { ImagePrep.uploadJPEG($0) } : []
+        let result = draft.save(analysis, pages: pages, thumbnail: ImagePrep.thumbnailJPEG(image), learner: learner,
+                                asksUsed: asksUsed, question: question, in: context)
+        guard result.isNew else { return }
+        let all = (try? context.fetch(FetchDescriptor<Correction>())) ?? []
+        Achievements.evaluate(corrections: all, badges: badges)
+        FollowUp.scheduleRepeatReminder(for: result.correction)
+    }
+
+    /// Geänderte Punkte, Entscheidungen und die Antwort auf eine Rückfrage in die gespeicherte Arbeit übernehmen.
     private func syncSaved() {
         guard let saved else { return }
         saved.update(analysis)
+        saved.asksUsed = max(saved.asksUsed, asksUsed)
+        if let question, !question.isEmpty { saved.lastQuestion = question }
         try? context.save()
     }
 }

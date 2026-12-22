@@ -59,7 +59,7 @@
 "audience.label" = "Weergave";
 "audience.adult" = "Voor mij";
 "audience.child" = "Voor het kind";
-"result.grade.caption" = "CIJFERVOORSTEL";
+"result.grade.caption" = "Cijfervoorstel";
 "result.of.points" = "van %@ punten";
 "result.percent" = "%@ goed · %@";
 "result.points.estimated" = "Er stonden geen punten op het blad, ze zijn geschat.";
@@ -280,7 +280,7 @@
 "hold.points.title" = "Punten zijn geschat";
 "hold.points.body" = "Er stonden geen punten op het blad. Controleer de punten per opdracht, dan berekent Margino een cijfervoorstel.";
 "hold.points.confirm" = "Punten kloppen zo";
-"result.points.caption" = "PUNTEN";
+"result.points.caption" = "Punten";
 "result.tasks.edit" = "Tik op een opdracht om punten te wijzigen. Het cijfer wordt meteen herberekend.";
 "result.teacher.hint" = "Voor de les: of je AI-hulpmiddelen voor je werk mag gebruiken, bepalen school en land. Vraag het bij twijfel na. Fotografeer geen namen.";
 "reminder.repeat.title" = "Tijd om te herhalen";
@@ -294,8 +294,8 @@
 "sheet.footer" = "Gemaakt met Margino. Zonder namen, op de iPhone aangemaakt.";
 "key.custom" = "Eigen sleutel van mijn school";
 "key.custom.footer" = "Scholen, vakken en regio's gebruiken vaak andere grenzen. Zet dit aan en vul de procentgrenzen van je cijfersleutel in. Het cijfer rekent dan met jouw sleutel.";
-"scan.key" = "Antwoordblad (optioneel)";
-"scan.key.hint" = "Heb je de antwoorden uit het boek of van de leerkracht? Fotografeer ze mee, dan houdt Margino zich daaraan.";
+"scan.key" = "Pagina 4 of antwoordblad";
+"scan.key.hint" = "De vierde pagina van het werk of, als je ze hebt, de antwoorden uit het boek of van de leerkracht. Een antwoordblad gebruikt Margino als maatstaf.";
 "text.title" = "Tekst en taal";
 "text.count" = "%d fouten";
 "text.limit" = "Bij handschrift kan de AI losse fouten missen, omdat hij bij het lezen gladstrijkt. Lees de tekst het best nog één keer zelf.";
@@ -338,7 +338,7 @@
 "ask.placeholder" = "bijv. Waarom is opdracht 3 fout?";
 "ask.send" = "Vraag versturen";
 "ask.left" = "Nog %d vragen over dit werk";
-"ask.none" = "Over dit werk kun je geen vragen meer stellen. Voor een nieuwe vraag gewoon opnieuw fotograferen.";
+"ask.none" = "Alle 3 de vragen over dit werk zijn gesteld. Je beslissingen en punten blijven bewaard. Nog een vraag kan alleen met een nieuwe foto, en die telt als nieuwe correctie.";
 "ask.suggest.why" = "Waarom is opdracht %@ fout?";
 "ask.suggest.rule" = "Leg me de regel bij “%@” uit";
 "ask.suggest.simpler" = "Leg het eenvoudiger uit, voor een kind";
@@ -438,3 +438,17 @@
 "child.think.title" = "Denk eens na";
 "child.think.reveal" = "Uitleg bekijken";
 "child.think.hint" = "Toon een tip";
+"result.score" = "%d van %d goed";
+"result.score.open" = "%d nog open";
+"source.page" = "Pagina %d van %d";
+"close.title" = "Dit werk bewaren?";
+"close.body" = "Deze correctie is al geteld. Zonder bewaren zijn het resultaat en je beslissingen weg.";
+"close.save" = "Bewaren";
+"close.discard" = "Weggooien";
+"close.keep" = "Verder bekijken";
+"task.decide.exclude.short" = "Niet meetellen";
+"ask.busy" = "Margino leest je vraag …";
+"folder.ask.intro" = "Iets onduidelijk? Stel Margino een vraag over dit werk. Je beslissingen en punten blijven zoals ze zijn; het antwoord staat bovenaan.";
+"profile.pass.custom" = "Met de sleutel van je school gelden de grenzen daarvan; de voldoendegrens zit er al in. Wijzigen onder ‘Cijfersleutel’.";
+"home.todo" = "Te doen";
+"home.todo.goal" = "Oefenen: %@";

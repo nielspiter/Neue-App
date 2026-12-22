@@ -83,8 +83,6 @@ struct SubjectLabel: View {
         Label(subject.title, systemImage: subject.symbol)
             .font(.system(.caption, weight: .semibold))
             .foregroundStyle(theme.accentSecondary)
-            .textCase(.uppercase)
-            .tracking(0.6)
     }
 }
 
@@ -122,31 +120,39 @@ struct SheetThumb: View {
     }
 }
 
-/// Zeichen in der Randspalte (Markenzeichen): Haken, halber Haken und Kreuz in Graphit, unterscheidbar an der Form; das Kreuz auf Textmarker-Gelb.
+/// Farben für Urteile (Design-Standard: kleine Akzente, nie als Fläche oder Hintergrund).
+extension Color {
+    /// Richtig: Häkchen.
+    static let verdictRight = Color(hex: 0x1F9D55)
+    /// Falsch: Kreuz.
+    static let verdictWrong = Color(hex: 0xD7263D)
+    /// Offen: Fragezeichen, Warnpunkt.
+    static let verdictOpen = Color(hex: 0xD98200)
+}
+
+/// Zeichen in der Randspalte (Markenzeichen, Rotstift-D4): Häkchen grün, Kreuz rot, Fragezeichen orange, 22 pt, ohne Kreisfläche.
 struct VerdictMark: View {
     let verdict: Verdict
-    /// Offen (unsicher gelesen, noch nicht bewertet): gelbes Fragezeichen statt Haken oder Kreuz.
+    /// Offen (unsicher gelesen, noch nicht bewertet): Fragezeichen statt Haken oder Kreuz.
     var isOpen = false
 
     var body: some View {
         let (symbol, color): (String, Color) = {
-            if isOpen { return ("questionmark", Color(hex: 0xB86E00)) }
+            if isOpen { return ("questionmark", Color.verdictOpen) }
             switch verdict {
-            case .correct: return ("checkmark", Color.primary)
-            case .partly: return ("checkmark", Color.primary)
-            case .wrong: return ("xmark", Color(hex: 0x111317))
+            case .correct: return ("checkmark", Color.verdictRight)
+            case .partly: return ("checkmark", Color.verdictRight)
+            case .wrong: return ("xmark", Color.verdictWrong)
             case .unanswered: return ("minus", .secondary)
             }
         }()
         ZStack {
-            // Nur „falsch“ bekommt Textmarker-Gelb (Astra Runde 1: Gelb nur mit Bedeutung); alle Zeichen in Graphit, unterscheidbar an der Form.
-            Circle().fill(verdict == .wrong && !isOpen ? AppRecipe.marker : color.opacity(0.08))
             if verdict == .partly && !isOpen {
                 HalfCheck()
-                    .stroke(color, style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
-                    .frame(width: 15, height: 13)
+                    .stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    .frame(width: 22, height: 19)
             } else {
-                Image(systemName: symbol).font(.system(size: 15, weight: .heavy)).foregroundStyle(color)
+                Image(systemName: symbol).font(.system(size: 22, weight: .bold)).foregroundStyle(color)
             }
         }
         .frame(width: 34, height: 34)
@@ -165,6 +171,8 @@ struct TaskCard: View {
     /// Ändern auch der Höchstpunkte (wenn sie nicht auf dem Blatt standen).
     var maxEditable = false
     var onChange: (() -> Void)?
+    /// Hinweis zur Lesung („124 oder 144?“) zeigen; aus, wenn ihn die Leseprüfung darüber schon zeigt.
+    var showsReadingNote = true
     @State private var expanded = false
     /// Kinderansicht: Erklärung nach der Denkfrage aufgedeckt.
     @State private var revealed = UserDefaults.standard.bool(forKey: "shotReveal")
@@ -172,11 +180,13 @@ struct TaskCard: View {
     /// Tipp nur, wenn er die Lösung nicht verrät.
     private var childHint: String { PracticeSheet.safeHint(task.hintChild, answer: task.correctAnswer) }
 
-    init(task: Binding<TaskResult>, audience: Audience, editable: Bool = true, maxEditable: Bool = false, onChange: (() -> Void)? = nil) {
+    init(task: Binding<TaskResult>, audience: Audience, editable: Bool = true, maxEditable: Bool = false,
+         showsReadingNote: Bool = true, onChange: (() -> Void)? = nil) {
         _task = task
         self.audience = audience
         self.editable = editable
         self.maxEditable = maxEditable
+        self.showsReadingNote = showsReadingNote
         self.onChange = onChange
         // Nur für Bildschirmfotos (`-shotExpand YES`): unsichere Aufgaben aufgeklappt zeigen.
         _expanded = State(initialValue: (UserDefaults.standard.bool(forKey: "shotExpand") && task.wrappedValue.needsCheck)
@@ -240,7 +250,7 @@ struct TaskCard: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 10) {
             if audience == .adult {
-                if !task.readingNote.isEmpty {
+                if !task.readingNote.isEmpty && showsReadingNote {
                     Label(T("task.reading", task.readingNote), systemImage: "eye.trianglebadge.exclamationmark")
                         .font(theme.font(.subheadline)).foregroundStyle(Color(hex: 0xB86E00))
                         .fixedSize(horizontal: false, vertical: true)
@@ -360,24 +370,24 @@ struct TaskCard: View {
                 Button {
                     Haptics.tick(); task.decide(correct: true); onChange?()
                 } label: { Label(T("task.decide.correct"), systemImage: "checkmark") }
-                    .buttonStyle(.bordered).tint(Color(hex: 0x2E8B57))
+                    .buttonStyle(.bordered).tint(Color.verdictRight)
                 Button {
                     Haptics.tick(); task.decide(correct: false); onChange?()
                 } label: { Label(T("task.decide.wrong"), systemImage: "xmark") }
-                    .buttonStyle(.bordered).tint(Color(hex: 0xC62F3A))
+                    .buttonStyle(.bordered).tint(Color.verdictWrong)
             }
             if !task.unreadable {
                 Button {
                     Haptics.tick(); task.markUnreadable(); onChange?()
                 } label: { Label(T("task.decide.unreadable"), systemImage: "eye.slash") }
-                    .buttonStyle(.bordered).tint(.secondary)
+                    .buttonStyle(.bordered).tint(.primary)
             } else {
                 Text(T("task.unreadable.body")).font(.system(.caption)).foregroundStyle(Color.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     Haptics.tick(); task.exclude(); onChange?()
                 } label: { Label(T("task.decide.exclude"), systemImage: "minus.circle") }
-                    .buttonStyle(.bordered).tint(.secondary)
+                    .buttonStyle(.bordered).tint(.primary)
             }
         }
     }
@@ -557,8 +567,8 @@ struct TextReviewCard: View {
     let review: TextReview
     @State private var copied: String?
 
-    private let red = Color(hex: 0xC62F3A)
-    private let green = Color(hex: 0x2E8B57)
+    private let red = Color.verdictWrong
+    private let green = Color.verdictRight
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -727,6 +737,10 @@ struct AskCard: View {
     let asksLeft: Int
     let suggestions: [String]
     let onAsk: (String) -> Void
+    /// Eigener Einleitungssatz (in der Mappe steht die Antwort nicht „oben im Ergebnis“).
+    var intro: String? = nil
+    /// Die Frage ist unterwegs (nur in der Mappe; im Ergebnis zeigt der Kern den Warteschirm).
+    var busy = false
     @State private var text = ""
     @FocusState private var focused: Bool
 
@@ -735,8 +749,14 @@ struct AskCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 Label(T("ask.title"), systemImage: "bubble.left.and.text.bubble.right")
                     .font(theme.font(.headline, weight: .semibold))
-                if asksLeft > 0 {
-                    Text(T("ask.body")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
+                if busy {
+                    HStack(spacing: 10) {
+                        ProgressView()
+                        Text(T("ask.busy")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
+                    }
+                    .frame(minHeight: 44)
+                } else if asksLeft > 0 {
+                    Text(intro ?? T("ask.body")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                         .fixedSize(horizontal: false, vertical: true)
                     ForEach(suggestions, id: \.self) { suggestion in
                         Button { onAsk(suggestion) } label: {

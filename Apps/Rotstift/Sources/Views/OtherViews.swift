@@ -12,6 +12,8 @@ struct FolderView: View {
     @AppStorage(Learner.countKey) private var learnerCount = 1
     @Query(sort: \Correction.createdAt, order: .reverse) private var corrections: [Correction]
     @State private var learnerFilter: Learner?
+    /// Nur für Bildschirmfotos (`-shotDetail YES`): neueste Arbeit gleich öffnen.
+    @State private var shotDetail: Correction?
     let onScan: () -> Void
 
     private var shown: [Correction] {
@@ -56,8 +58,8 @@ struct FolderView: View {
                                 }
                                 .onDelete { offsets in
                                     let items = shown.filter { $0.subject == subject }
-                                    offsets.map { items[$0] }.forEach { context.delete($0) }
-                                    try? context.save()
+                                    // Erinnerung zur gelöschten Arbeit abbestellen (Rotstift-P6).
+                                    FollowUp.delete(offsets.map { items[$0] }, in: context)
                                 }
                             } header: {
                                 Label(subject.title, systemImage: subject.symbol)
@@ -82,6 +84,11 @@ struct FolderView: View {
                 if learnerCount > 1 {
                     ToolbarItem(placement: .topBarTrailing) { LearnerFilterMenu(selection: $learnerFilter) }
                 }
+            }
+            .navigationDestination(item: $shotDetail) { CorrectionDetailView(correction: $0) }
+            .onAppear {
+                guard ScreenshotSupport.opensDetail, shotDetail == nil else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { shotDetail = corrections.first }
             }
         }
     }
@@ -249,12 +256,16 @@ struct ProgressScreen: View {
         }
     }
 
+    /// Prozent, ab denen die schwächste bestandene Note beginnt.
+    private var passLine: Double { GradingScale.current.passLine(passMark: GradingScale.currentPassMark) }
+
     private var chart: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("progress.chart")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color.subtleText)
                 Chart {
-                    RuleMark(y: .value(T("progress.pass"), GradingScale.currentPassMark))
+                    // Linie aus dem gültigen Schlüssel: mit eigenem Schlüssel der Schule dessen Grenze (Rotstift-P8).
+                    RuleMark(y: .value(T("progress.pass"), passLine))
                         .foregroundStyle(Color.secondary.opacity(0.4))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                     // Nur Arbeiten mit feststehendem Ergebnis; Messpunkte nicht glatt verbinden.
@@ -276,7 +287,7 @@ struct ProgressScreen: View {
                     }
                 }
                 .frame(height: 180)
-                Text(T("progress.pass.caption", GradingScale.currentPassMark.points))
+                Text(T("progress.pass.caption", passLine.points))
                     .font(.system(.caption)).foregroundStyle(Color.subtleText)
                 if shown.contains(where: { $0.isSettled && $0.excludedTasks > 0 }) {
                     Text(T("progress.excluded")).font(.system(.caption)).foregroundStyle(Color.subtleText)
@@ -390,6 +401,16 @@ struct ProfileScreen: View {
     @AppStorage(GradingScale.passMarkKey) private var passMark = 0.0
     @AppStorage(Learner.countKey) private var learnerCount = 1
     @AppStorage(AppSprache.key) private var language = ""
+    // Eigene Schlüssel beobachten, damit Stepper und Hinweis nach dem Ändern im Notenschlüssel sofort stimmen.
+    @AppStorage("rotstift.limits.germany") private var limitsGermany: String?
+    @AppStorage("rotstift.limits.austria") private var limitsAustria: String?
+    @AppStorage("rotstift.limits.points") private var limitsPoints: String?
+
+    /// Ob ein eigener Schlüssel der Schule gilt; dann wirkt die Bestehensgrenze nicht (Rotstift-P8).
+    private var usesCustomKey: Bool {
+        _ = (limitsGermany, limitsAustria, limitsPoints)
+        return GradingScale.customLimits(for: scale.wrappedValue) != nil
+    }
 
     private var scale: Binding<GradingScale> {
         Binding(get: { GradingScale(rawValue: scaleRaw) ?? GradingScale.current }, set: { scaleRaw = $0.rawValue })
@@ -404,7 +425,12 @@ struct ProfileScreen: View {
                     Picker(T("profile.scale"), selection: scale) {
                         ForEach(GradingScale.allCases) { Text($0.title).tag($0) }
                     }
-                    if scale.wrappedValue.hasPassMark {
+                    if scale.wrappedValue.hasPassMark && usesCustomKey {
+                        // Mit eigenem Schlüssel stehen die Grenzen im Schlüssel; ein Regler ohne Wirkung wäre irreführend.
+                        Text(T("profile.pass.custom"))
+                            .font(.system(.footnote)).foregroundStyle(Color.subtleText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if scale.wrappedValue.hasPassMark {
                         Stepper(value: Binding(get: { pass }, set: { passMark = $0 }), in: 40...60, step: 5) {
                             HStack {
                                 Text(T("profile.pass"))
@@ -454,6 +480,9 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
+        // Erst alle Erinnerungen abbestellen (auch zu früher gelöschten Arbeiten) und das Lernziel-Protokoll leeren (Rotstift-P6).
+        FollowUp.delete((try? context.fetch(FetchDescriptor<Correction>())) ?? [], in: context)
+        FollowUp.cancelAllReminders()
         try? context.delete(model: Correction.self)
         try? context.save()
         badges.reset()

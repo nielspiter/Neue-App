@@ -59,7 +59,7 @@
 "audience.label" = "Widok";
 "audience.adult" = "Dla mnie";
 "audience.child" = "Dla dziecka";
-"result.grade.caption" = "PROPONOWANA OCENA";
+"result.grade.caption" = "Proponowana ocena";
 "result.of.points" = "z %@ punktów";
 "result.percent" = "%@ dobrze · %@";
 "result.points.estimated" = "Na kartce nie było punktów, więc zostały oszacowane.";
@@ -280,7 +280,7 @@
 "hold.points.title" = "Punkty są oszacowane";
 "hold.points.body" = "Na kartce nie było punktów. Sprawdź punkty w każdym zadaniu, a Margino obliczy proponowaną ocenę.";
 "hold.points.confirm" = "Punkty się zgadzają";
-"result.points.caption" = "PUNKTY";
+"result.points.caption" = "Punkty";
 "result.tasks.edit" = "Stuknij zadanie, aby zmienić punkty. Ocena od razu się przelicza.";
 "result.teacher.hint" = "Do zastosowania w szkole: czy możesz służbowo korzystać z narzędzi AI, decydują szkoła i kraj. W razie wątpliwości zapytaj. Nie fotografuj imion.";
 "reminder.repeat.title" = "Czas na powtórkę";
@@ -294,8 +294,8 @@
 "sheet.footer" = "Utworzono w Margino. Bez imion, wygenerowano na iPhonie.";
 "key.custom" = "Własna skala mojej szkoły";
 "key.custom.footer" = "Szkoły, przedmioty i regiony często mają inne progi. Włącz to i wpisz progi procentowe swojej skali ocen. Ocena będzie wtedy liczona według twojej skali.";
-"scan.key" = "Klucz odpowiedzi (opcjonalnie)";
-"scan.key.hint" = "Masz odpowiedzi z podręcznika albo od nauczyciela? Sfotografuj je również, a Margino się do nich dostosuje.";
+"scan.key" = "Strona 4 lub klucz odpowiedzi";
+"scan.key.hint" = "Czwarta strona pracy albo, jeśli je masz, odpowiedzi z podręcznika lub od nauczyciela. Klucz odpowiedzi Margino traktuje jako wzorzec.";
 "text.title" = "Tekst i język";
 "text.count" = "Błędy: %d";
 "text.limit" = "Przy piśmie odręcznym AI może przeoczyć pojedyncze błędy, bo podczas czytania wygładza tekst. Najlepiej przeczytaj tekst jeszcze raz samodzielnie.";
@@ -338,7 +338,7 @@
 "ask.placeholder" = "np. Dlaczego zadanie 3 jest źle rozwiązane?";
 "ask.send" = "Wyślij pytanie";
 "ask.left" = "Pozostałe pytania do tej pracy: %d";
-"ask.none" = "Do tej pracy nie można już zadawać pytań. Aby zadać nowe pytanie, po prostu zrób zdjęcie jeszcze raz.";
+"ask.none" = "Zadano już wszystkie 3 pytania do tej pracy. Twoje decyzje i punkty pozostają zapisane. Kolejne pytanie wymaga nowego zdjęcia, które liczy się jako nowa korekta.";
 "ask.suggest.why" = "Dlaczego zadanie %@ jest źle rozwiązane?";
 "ask.suggest.rule" = "Wyjaśnij mi regułę przy „%@”";
 "ask.suggest.simpler" = "Wyjaśnij prościej, dla dziecka";
@@ -438,3 +438,17 @@
 "child.think.title" = "Zastanów się";
 "child.think.reveal" = "Pokaż wyjaśnienie";
 "child.think.hint" = "Pokaż wskazówkę";
+"result.score" = "%d z %d dobrze";
+"result.score.open" = "%d do sprawdzenia";
+"source.page" = "Strona %d z %d";
+"close.title" = "Zapisać tę pracę?";
+"close.body" = "Ta korekta została już policzona. Bez zapisania wynik i twoje decyzje przepadną.";
+"close.save" = "Zapisz";
+"close.discard" = "Odrzuć";
+"close.keep" = "Oglądaj dalej";
+"task.decide.exclude.short" = "Bez oceny";
+"ask.busy" = "Margino czyta twoje pytanie …";
+"folder.ask.intro" = "Coś niejasne? Zapytaj Margino o tę pracę. Twoje decyzje i punkty pozostają bez zmian; odpowiedź pojawi się na górze.";
+"profile.pass.custom" = "Przy skali twojej szkoły obowiązują jej progi, w tym próg zaliczenia. Zmienisz je w „Skali ocen”.";
+"home.todo" = "Do zrobienia";
+"home.todo.goal" = "Ćwiczyć: %@";

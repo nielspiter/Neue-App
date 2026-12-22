@@ -1,4 +1,6 @@
 import Foundation
+import SwiftData
+import UserNotifications
 import PhotoCore
 
 /// Notenschlüssel. Die Note berechnet die App auf dem Gerät aus den Punkten der KI,
@@ -43,8 +45,27 @@ enum GradingScale: String, CaseIterable, Identifiable {
     /// Untere Grenzen in Prozent für die Noten 1, 2, 3 ... (die letzte Note hat keine Grenze).
     /// Deutschland: üblicher Schlüssel 92/81/67/50/30 bei Bestehensgrenze 50 %.
     /// Österreich: 89/76/63/50. Die Grenzen verschieben sich mit der Bestehensgrenze.
-    func thresholds(passMark: Double = GradingScale.defaultPassMark) -> [Double] {
-        GradingScale.customLimits(for: self) ?? defaultThresholds(passMark: passMark)
+    /// Mit eigenem Schlüssel der Schule gelten dessen Grenzen; die Bestehensgrenze wirkt dann nicht (Rotstift-P8).
+    func thresholds(passMark: Double = GradingScale.defaultPassMark, defaults: UserDefaults = .standard) -> [Double] {
+        GradingScale.customLimits(for: self, defaults: defaults) ?? defaultThresholds(passMark: passMark)
+    }
+
+    /// Ob die eingestellte Bestehensgrenze die Note verschiebt: nur ohne eigenen Schlüssel und nicht bei 0 bis 15 Punkten.
+    func usesPassMark(defaults: UserDefaults = .standard) -> Bool {
+        hasPassMark && GradingScale.customLimits(for: self, defaults: defaults) == nil
+    }
+
+    /// Prozent, ab denen die schwächste bestandene Note beginnt (4 in DE und AT, 5 Punkte in der Oberstufe),
+    /// aus dem tatsächlich gültigen Schlüssel. Für die gestrichelte Linie im Verlauf.
+    func passLine(passMark: Double = GradingScale.defaultPassMark, defaults: UserDefaults = .standard) -> Double {
+        let limits = thresholds(passMark: passMark, defaults: defaults)
+        let index: Int
+        switch self {
+        case .germany, .austria: index = 3
+        case .points: index = 10
+        }
+        guard !limits.isEmpty else { return passMark }
+        return limits[min(index, limits.count - 1)]
     }
 
     // MARK: Eigener Schlüssel der Schule
@@ -84,9 +105,9 @@ enum GradingScale: String, CaseIterable, Identifiable {
         }
     }
 
-    func grade(percent: Double, passMark: Double = GradingScale.defaultPassMark) -> Grade {
+    func grade(percent: Double, passMark: Double = GradingScale.defaultPassMark, defaults: UserDefaults = .standard) -> Grade {
         let p = min(max(percent, 0), 100)
-        let limits = thresholds(passMark: passMark)
+        let limits = thresholds(passMark: passMark, defaults: defaults)
         let index = limits.firstIndex { p >= $0 - 0.0001 } ?? limits.count
         switch self {
         case .germany:
@@ -138,10 +159,17 @@ enum FollowUp {
         Calendar.current.date(byAdding: .day, value: repeatAfterDays, to: correction.createdAt) ?? correction.createdAt
     }
 
+    /// Anfang der Kennung jeder Wiederhol-Erinnerung.
+    static let repeatReminderPrefix = "rotstift.repeat."
+
+    static func repeatReminderID(for correction: Correction) -> String {
+        repeatReminderPrefix + correction.id.uuidString
+    }
+
     /// Lokale Erinnerung zum Wiederholen nach einer Woche (nur auf dem iPhone, kein Server).
     @MainActor
     static func scheduleRepeatReminder(for correction: Correction) {
-        let id = "rotstift.repeat.\(correction.id.uuidString)"
+        let id = repeatReminderID(for: correction)
         let topic = correction.topic.isEmpty ? correction.subject.title : correction.topic
         Task {
             guard await Reminders.requestPermission() else { return }
@@ -151,7 +179,35 @@ enum FollowUp {
     }
 
     static func cancelRepeatReminder(for correction: Correction) {
-        Reminders.cancel(["rotstift.repeat.\(correction.id.uuidString)"])
+        Reminders.cancel([repeatReminderID(for: correction)])
+    }
+
+    /// Arbeiten löschen und vorher ihre Erinnerungen abbestellen (Rotstift-P6): Nach dem Löschen kommt keine
+    /// Erinnerung mehr für eine Arbeit, die es nicht mehr gibt. `cancel` ist nur für Tests austauschbar.
+    @MainActor
+    static func delete(_ corrections: [Correction], in context: ModelContext,
+                       cancel: ([String]) -> Void = { Reminders.cancel($0) }) {
+        guard !corrections.isEmpty else { return }
+        cancel(corrections.map { repeatReminderID(for: $0) })
+        corrections.forEach { context.delete($0) }
+        try? context.save()
+    }
+
+    /// Kennungen aus `pending`, die Wiederhol-Erinnerungen von Margino sind (auch zu längst gelöschten Arbeiten).
+    static func repeatReminderIDs(in pending: [String]) -> [String] {
+        pending.filter { $0.hasPrefix(repeatReminderPrefix) }
+    }
+
+    /// „Alle Daten löschen“: alle Wiederhol-Erinnerungen und Lernziel-Erinnerungen abbestellen, Lernziel-Protokoll leeren.
+    @MainActor
+    static func cancelAllReminders(cancel: @escaping ([String]) -> Void = { Reminders.cancel($0) }) {
+        cancel(GoalLog.ids)
+        GoalLog.clear()
+        Task { @MainActor in
+            let pending = await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier)
+            let ids = repeatReminderIDs(in: pending)
+            if !ids.isEmpty { cancel(ids) }
+        }
     }
 
     static func isDone(_ step: FollowUpStep, _ c: Correction) -> Bool {
@@ -290,6 +346,13 @@ enum GoalLog {
         var log = all()
         log[goal.id] = date.timeIntervalSince1970
         if let data = try? JSONEncoder().encode(log) { UserDefaults.standard.set(data, forKey: key) }
+    }
+
+    /// Kennungen aller als geübt markierten Ziele (dieselben wie ihre Erinnerungen).
+    static var ids: [String] { Array(all().keys) }
+
+    static func clear() {
+        UserDefaults.standard.removeObject(forKey: key)
     }
 
     private static func all() -> [String: Double] {

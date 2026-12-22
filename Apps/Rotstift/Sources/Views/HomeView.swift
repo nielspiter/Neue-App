@@ -27,29 +27,13 @@ struct HomeView: View {
                     if corrections.isEmpty {
                         firstTime
                     } else {
-                        // Wiederkehr: zuerst die Fotoaktion, dann die offene Stelle, dann der nächste Schritt.
-                        Button(action: onScan) { Label(T("home.scan"), systemImage: "camera.fill") }
-                            .buttonStyle(.primary)
-                        openCheck
-                        if let goal = Insights.goals(corrections).first {
-                            LearningGoalCard(goal: goal) {
-                                NavigationLink {
-                                    MistakeCollectionView(corrections: corrections.filter { $0.learner == goal.learner },
-                                                          initialSubject: goal.subject)
-                                } label: {
-                                    Label(T("goal.practice"), systemImage: "pencil.and.list.clipboard")
-                                        .font(.system(.body, weight: .semibold))
-                                        .frame(maxWidth: .infinity, minHeight: 36)
-                                }
-                                // Nur „Neue Arbeit fotografieren“ ist auf „Heute“ gefüllt; alles andere leiser.
-                                .buttonStyle(.bordered)
-                                .tint(theme.accent)
-                                .controlSize(.large)
-                            }
+                        // Wiederkehr (Rotstift-D2): nur der Hauptknopf, darunter „Zu tun“ und „Zuletzt korrigiert“ als ruhige Listen.
+                        Button(action: onScan) {
+                            Label(T("home.scan"), systemImage: "camera.fill").frame(minHeight: 56)
                         }
-                        nextUp
+                        .buttonStyle(.primary)
+                        todo
                         recent
-                        tiles
                     }
                 }
                 .padding(.horizontal, 20)
@@ -138,75 +122,54 @@ struct HomeView: View {
         .padding(.vertical, 8)
     }
 
-    // MARK: Offene Stelle (unsicher gelesen)
+    // MARK: Zu tun
 
+    /// Offene Lesung und Lernziel als Zeilen einer weißen Liste; ohne beides der nächste Schritt der Nachbereitung.
     @ViewBuilder
-    private var openCheck: some View {
-        if let correction = corrections.first(where: { !$0.isSettled }),
-           let analysis = correction.analysis, let index = analysis.tasksToCheck.first {
-            NavigationLink { CorrectionDetailView(correction: correction) } label: {
-                HStack(spacing: 14) {
-                    Image(systemName: "questionmark.circle.fill").font(.title2).foregroundStyle(Color(hex: 0xB86E00))
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(T("home.open.task", analysis.tasks[index].number)).font(.system(.headline))
-                            .multilineTextAlignment(.leading)
-                        Text("\(correction.subject.title) · \(correction.topic)")
-                            .font(.system(.subheadline)).foregroundStyle(Color.subtleText).lineLimit(2)
+    private var todo: some View {
+        let open = corrections.first { !$0.isSettled }
+        let openIndex = open?.analysis?.tasksToCheck.first
+        let goal = Insights.goals(corrections).first
+        let next = (open == nil && goal == nil) ? FollowUp.nextUp(corrections) : nil
+        if open != nil || goal != nil || next != nil {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionHeader(T("home.todo"))
+                VStack(spacing: 0) {
+                    if let open, let analysis = open.analysis, let openIndex {
+                        NavigationLink { CorrectionDetailView(correction: open) } label: {
+                            HomeRow(thumb: open.photo, subject: open.subject,
+                                    title: T("home.open.task", analysis.tasks[openIndex].number),
+                                    subtitle: "\(open.subject.title) · \(open.topic)", warning: true)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Color.subtleText)
-                }
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous).fill(Color(hex: 0xB86E00).opacity(0.08)))
-                .overlay(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous).strokeBorder(Color(hex: 0xB86E00).opacity(0.5), lineWidth: 1.2))
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
-    // MARK: Als Nächstes
-
-    @ViewBuilder
-    private var nextUp: some View {
-        if let correction = FollowUp.nextUp(corrections), let step = FollowUp.nextStep(correction) {
-            NavigationLink { CorrectionDetailView(correction: correction) } label: {
-                HStack(spacing: 14) {
-                    SheetThumb(data: correction.photo, subject: correction.subject, width: 50)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(T("next.label")).font(.system(.caption, weight: .bold)).foregroundStyle(theme.accent)
-                            .textCase(.uppercase)
-                        Text(T("next.\(step.key)")).font(theme.heading(.headline)).multilineTextAlignment(.leading)
-                        Text("\(correction.subject.title) · \(correction.topic)")
-                            .font(.system(.subheadline)).foregroundStyle(Color.subtleText).lineLimit(2)
+                    if let goal {
+                        if open != nil { HomeDivider() }
+                        NavigationLink {
+                            MistakeCollectionView(corrections: corrections.filter { $0.learner == goal.learner },
+                                                  initialSubject: goal.subject)
+                        } label: {
+                            HomeRow(thumb: corrections.first { $0.subject == goal.subject && $0.learner == goal.learner }?.photo,
+                                    subject: goal.subject,
+                                    title: T("home.todo.goal", goal.text),
+                                    subtitle: goal.works == 1 ? T("goal.works.one") : T("goal.works", goal.works), warning: false)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Color.subtleText)
+                    if let next, let step = FollowUp.nextStep(next) {
+                        NavigationLink { CorrectionDetailView(correction: next) } label: {
+                            HomeRow(thumb: next.photo, subject: next.subject, title: T("next.\(step.key)"),
+                                    subtitle: "\(next.subject.title) · \(next.topic)", warning: false)
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(
-                    RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
-                        .fill(theme.accent.opacity(0.07))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
-                        .strokeBorder(theme.accent.opacity(0.45), lineWidth: 1.2)
-                )
-            }
-            .buttonStyle(.plain)
-        } else {
-            Card {
-                VStack(alignment: .leading, spacing: 10) {
-                    Label(T("next.allDone"), systemImage: "checkmark.seal.fill")
-                        .font(theme.heading(.headline)).foregroundStyle(Color(hex: 0x2E8B57))
-                    Text(T("next.allDone.body")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
-                }
+                .homeList()
             }
         }
     }
 
-    // MARK: Zuletzt korrigiert (wie Blätter auf dem Schreibtisch)
+    // MARK: Zuletzt korrigiert
 
     private var recent: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -216,28 +179,84 @@ struct HomeView: View {
                     .font(theme.font(.subheadline, weight: .semibold))
                     .tint(theme.accent)
             }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
-                    ForEach(corrections.prefix(6)) { correction in
-                        NavigationLink { CorrectionDetailView(correction: correction) } label: {
-                            PaperCard(correction: correction)
-                        }
-                        .buttonStyle(.plain)
+            VStack(spacing: 0) {
+                ForEach(Array(corrections.prefix(3).enumerated()), id: \.element.id) { index, correction in
+                    if index > 0 { HomeDivider() }
+                    NavigationLink { CorrectionDetailView(correction: correction) } label: {
+                        HomeRow(thumb: correction.photo, subject: correction.subject,
+                                title: correction.topic.isEmpty ? correction.subject.title : correction.topic,
+                                subtitle: "\(correction.subject.title) · \(correction.createdAt.shortDay)",
+                                warning: !correction.isSettled, trailing: recentTrailing(correction))
                     }
+                    .buttonStyle(.plain)
                 }
-                .padding(.vertical, 6)
-                .padding(.horizontal, 2)
             }
+            .homeList()
         }
     }
 
-    private var tiles: some View {
-        HStack(spacing: 10) {
-            StatTile(value: "\(openPractice)", label: T("home.tile.practice"), systemImage: "pencil.and.list.clipboard")
-            StatTile(value: "\(corrections.filter { $0.createdAt > Date.now.addingTimeInterval(-7 * 86_400) }.count)",
-                     label: T("home.tile.week"), systemImage: "calendar")
-            StatTile(value: averageRecent.percentText, label: T("home.tile.average"), systemImage: "percent")
+    /// Rechts in der Zeile: Note, sonst Punkte, sonst „offen“.
+    private func recentTrailing(_ correction: Correction) -> String {
+        if let grade = correction.grade { return grade.short }
+        return correction.isSettled ? correction.percent.percentText : T("state.open")
+    }
+}
+
+/// Zeile der Listen auf „Heute“: kleines Blatt 40 pt, Titel, Unterzeile; Warnung nur als Punkt.
+struct HomeRow: View {
+    @Environment(\.theme) private var theme
+    let thumb: Data?
+    let subject: Subject
+    let title: String
+    let subtitle: String
+    let warning: Bool
+    var trailing: String? = nil
+
+    var body: some View {
+        HStack(spacing: 12) {
+            SheetThumb(data: thumb, subject: subject, width: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    if warning {
+                        Circle().fill(Color.verdictOpen).frame(width: 8, height: 8).accessibilityHidden(true)
+                    }
+                    Text(title).font(theme.font(.subheadline, weight: .semibold))
+                        .multilineTextAlignment(.leading).lineLimit(2)
+                }
+                Text(subtitle).font(.system(.caption)).foregroundStyle(Color.subtleText).lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            if let trailing {
+                Text(trailing).font(.system(.subheadline, weight: .semibold)).monospacedDigit()
+            }
+            Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.tertiary)
         }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Trennlinie #E6E8EB zwischen den Zeilen (im dunklen Modus eine leise helle Linie).
+struct HomeDivider: View {
+    var body: some View {
+        Rectangle()
+            .fill(Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.12)
+                                  : UIColor(red: 0xE6 / 255, green: 0xE8 / 255, blue: 0xEB / 255, alpha: 1) }))
+            .frame(height: 1)
+            .padding(.leading, 66)
+    }
+}
+
+extension View {
+    /// Weiße Liste mit feinem Rand, ohne Füllfarbe oder Schatten.
+    func homeList() -> some View {
+        background(Color(uiColor: .systemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.12)
+                                              : UIColor(red: 0xE6 / 255, green: 0xE8 / 255, blue: 0xEB / 255, alpha: 1) }), lineWidth: 1))
     }
 }
 

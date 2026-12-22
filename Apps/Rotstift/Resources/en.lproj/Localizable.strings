@@ -59,7 +59,7 @@
 "audience.label" = "View";
 "audience.adult" = "For me";
 "audience.child" = "For the child";
-"result.grade.caption" = "SUGGESTED GRADE";
+"result.grade.caption" = "Suggested grade";
 "result.of.points" = "of %@ points";
 "result.percent" = "%@ correct · %@";
 "result.points.estimated" = "Points weren't printed on the sheet and were estimated.";
@@ -280,7 +280,7 @@
 "hold.points.title" = "Points are estimated";
 "hold.points.body" = "No points were printed on the sheet. Check the points for each task, then Margino calculates a suggested grade.";
 "hold.points.confirm" = "Points are right";
-"result.points.caption" = "POINTS";
+"result.points.caption" = "Points";
 "result.tasks.edit" = "Tap a task to change its points. The grade updates right away.";
 "result.teacher.hint" = "For school use: your school and state decide whether you may use AI tools for marking. Ask if unsure. Don't photograph names.";
 "reminder.repeat.title" = "Time to review";
@@ -294,8 +294,8 @@
 "sheet.footer" = "Made with Margino. No names, created on the iPhone.";
 "key.custom" = "My school's own scale";
 "key.custom.footer" = "Schools, subjects and states often use different limits. Turn this on and enter the percentage limits of your grading scale. Grades are then calculated with your scale.";
-"scan.key" = "Answer key (optional)";
-"scan.key.hint" = "Do you have the answers from the book or the teacher? Add a photo and Margino will follow them.";
+"scan.key" = "Page 4 or answer key";
+"scan.key.hint" = "The fourth page of the work or, if you have it, the answers from the book or the teacher. Margino uses an answer key as the reference.";
 "text.title" = "Text and language";
 "text.count" = "%d mistakes";
 "text.limit" = "With handwriting the AI can miss single mistakes because it smooths words while reading. Best read the text once more yourself.";
@@ -338,7 +338,7 @@
 "ask.placeholder" = "e.g. Why is task 3 wrong?";
 "ask.send" = "Send question";
 "ask.left" = "%d follow-up questions left for this work";
-"ask.none" = "No more follow-up questions for this work. For a new question, just take another photo.";
+"ask.none" = "All 3 follow-up questions for this work have been asked. Your decisions and points stay saved. Another question needs a new photo, which counts as a new correction.";
 "ask.suggest.why" = "Why is task %@ wrong?";
 "ask.suggest.rule" = "Explain the rule for \"%@\"";
 "ask.suggest.simpler" = "Explain it more simply, for a child";
@@ -438,3 +438,17 @@
 "child.think.title" = "Think about it";
 "child.think.reveal" = "Show explanation";
 "child.think.hint" = "Show a tip";
+"result.score" = "%d of %d right";
+"result.score.open" = "%d still open";
+"source.page" = "Page %d of %d";
+"close.title" = "Save this work?";
+"close.body" = "This correction has already been counted. Without saving, the result and your decisions are lost.";
+"close.save" = "Save";
+"close.discard" = "Discard";
+"close.keep" = "Keep looking";
+"task.decide.exclude.short" = "Leave out";
+"ask.busy" = "Margino is reading your question …";
+"folder.ask.intro" = "Something unclear? Ask Margino about this work. Your decisions and points stay as they are; the answer appears at the top.";
+"profile.pass.custom" = "With your school's key, its limits apply and already include the pass mark. Change them under “Grading key”.";
+"home.todo" = "To do";
+"home.todo.goal" = "Practise: %@";

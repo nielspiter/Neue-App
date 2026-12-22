@@ -28,6 +28,9 @@
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 10-heute-grosse-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 10b-lernstand-grosse-schrift -shotStage 2 -seedDemo YES -startTab progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+4p-zwei-seiten -shotStage 2 -seedDemo YES -shotScan YES -shotPages 2 -shotOpen source
+4q-schliessen-rueckfrage -shotStage 2 -seedDemo YES -shotScan YES -shotCloseAsk YES
+5e-mappe-blatt -shotStage 2 -seedDemo YES -startTab folder -shotDetail YES
 dark
 9-heute-dunkel -shotStage 2 -seedDemo YES -startTab home
 light

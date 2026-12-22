@@ -8,6 +8,8 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "home"
     @State private var showScan = false
+    /// Arbeitskopie und gespeicherte Arbeit über eine Rückfrage hinweg (Rotstift-P2).
+    @State private var draft = ResultDraft()
 
     var body: some View {
         TabShell(
@@ -38,10 +40,14 @@ struct RootView: View {
             ScanFlowView<CorrectionAnalysis, AnyView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
                 countsAsScan: { $0.isUsable },
-                onClose: { showScan = false }
+                onClose: { draft.reset(); showScan = false }
             ) { scan in
                 AnyView(CorrectionResultView(
-                    image: ScreenshotSupport.shotImage ?? scan.image, analysis: scan.output,
+                    images: ScreenshotSupport.shotImages ?? scan.images,
+                    // Antwort auf eine Rückfrage: nur die Antwort kommt dazu, Entscheidungen und Punkte bleiben.
+                    analysis: draft.shownAnalysis(for: scan.output, question: scan.question, captureID: scan.captureID),
+                    captureID: scan.captureID,
+                    draft: draft,
                     isDemo: scan.isDemo && !ScreenshotSupport.showsAsk,
                     onRetake: scan.retake,
                     question: ScreenshotSupport.shotQuestion ?? scan.question,
@@ -49,11 +55,13 @@ struct RootView: View {
                     onAsk: scan.ask,
                     onDone: { saved in
                         if saved { tab = "home" }
+                        draft.reset()
                         scan.close()
                     },
                     onNext: {
                         // Mehrere Arbeiten am Stück: schließen und gleich wieder die Kamera öffnen.
                         tab = "home"
+                        draft.reset()
                         scan.close()
                         Task { @MainActor in
                             try? await Task.sleep(for: .milliseconds(600))
@@ -61,7 +69,7 @@ struct RootView: View {
                         }
                     }
                 )
-                // Neue Antwort (Rückfrage) = neues Ergebnis; sonst behielte die Ansicht die alte Arbeitskopie.
+                // Neue Antwort (Rückfrage): Ansicht neu aufbauen, mit der Arbeitskopie aus `draft` und der neuen Antwort.
                 .id(scan.question ?? ""))
             }
         }
@@ -122,8 +130,26 @@ enum ScreenshotSupport {
     static var shotImage: UIImage? {
         guard isShotScan else { return nil }
         let name = demoName == "DemoText" ? "demo-englisch" : "demo-rechnen"
-        return Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:))
+        return bundleImage(name)
     }
+
+    /// Wie `shotImage`, mit `-shotPages 2` zwei Seiten (Beleg für „alle Seiten im Vergleich“, Rotstift-P1).
+    static var shotImages: [UIImage]? {
+        guard let first = shotImage else { return nil }
+        guard UserDefaults.standard.integer(forKey: "shotPages") >= 2,
+              let second = bundleImage(demoName == "DemoText" ? "demo-aufsatz" : "demo-englisch") else { return [first] }
+        return [first, second]
+    }
+
+    private static func bundleImage(_ name: String) -> UIImage? {
+        Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:))
+    }
+
+    /// `-shotCloseAsk YES`: im Ergebnis gleich die Rückfrage beim Schließen zeigen (Rotstift-P7).
+    static var asksOnClose: Bool { isShotScan && UserDefaults.standard.bool(forKey: "shotCloseAsk") }
+
+    /// `-shotDetail YES`: in der Mappe gleich die neueste Arbeit öffnen (Knopf „Blatt ansehen“, Rotstift-P4).
+    static var opensDetail: Bool { UserDefaults.standard.bool(forKey: "shotDetail") }
 
     /// `-shotAsk YES`: Ergebnis mit beantworteter Rückfrage zeigen.
     static var showsAsk: Bool { isShotScan && UserDefaults.standard.bool(forKey: "shotAsk") }
@@ -198,7 +224,8 @@ enum ScreenshotSupport {
                                      PracticeItem(question: "6 · 8 =", hint: "", answer: "48"),
                                      PracticeItem(question: "9 · 7 =", hint: "", answer: "63")]
             }
-            let correction = Correction(analysis: analysis, photo: samplePhoto(for: sample.0), learner: .hare)
+            let photo = samplePhoto(for: sample.0)
+            let correction = Correction(analysis: analysis, photo: photo, learner: .hare, pages: photo.map { [$0] } ?? [])
             correction.createdAt = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
             correction.pointsMax = 20
             correction.pointsAwarded = (20 * sample.3 * 2).rounded() / 2

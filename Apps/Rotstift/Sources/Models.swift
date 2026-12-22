@@ -97,6 +97,14 @@ struct CorrectionAnalysis: Codable, Equatable {
 
     var subjectKind: Subject { Subject(rawValue: subject) ?? .other }
 
+    /// Antwort auf eine Rückfrage übernehmen, ohne die Arbeitskopie zu ersetzen (Rotstift-P2): Entscheidungen über
+    /// Lesungen, geänderte Punkte und bestätigte Höchstpunkte bleiben, neu ist nur die Antwort.
+    func merging(reply: CorrectionAnalysis) -> CorrectionAnalysis {
+        var merged = self
+        merged.answer = reply.answer
+        return merged
+    }
+
     /// Häufigste Fehlerart dieser Arbeit (ohne "keine").
     var mainErrorType: ErrorType? {
         let counts = Dictionary(grouping: mistakes.map(\.errorKind).filter { $0 != .none }, by: { $0 }).mapValues(\.count)
@@ -297,6 +305,13 @@ final class Correction {
     var learnerRaw: String = "hare"
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
+    /// Alle geschwärzten Seiten so, wie sie zur Auswertung gingen (JPEG, Reihenfolge des Blatts), als Liste gespeichert.
+    /// Nur auf dem iPhone; damit lassen sich Lesungen später in der Mappe am Blatt prüfen (Rotstift-P4).
+    @Attribute(.externalStorage) var pagesData: Data?
+    /// Schon gestellte Rückfragen zu dieser Arbeit (im Ergebnis und in der Mappe zusammen).
+    var asksUsed: Int = 0
+    /// Letzte Rückfrage; die Antwort steht in `analysis.answer`.
+    var lastQuestion: String = ""
     var pointsAwarded: Double = 0
     var pointsMax: Double = 0
     /// Noch offene (unsicher gelesene) Aufgaben. Solange es welche gibt, zählt die Arbeit nicht im Lernstand.
@@ -309,12 +324,13 @@ final class Correction {
     var understoodAt: Date?
     var repeatedAt: Date?
 
-    init(analysis: CorrectionAnalysis, photo: Data?, learner: Learner) {
+    init(analysis: CorrectionAnalysis, photo: Data?, learner: Learner, pages: [Data] = []) {
         self.subjectRaw = analysis.subject
         self.topic = analysis.topic
         self.learnerRaw = learner.rawValue
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.photo = photo
+        self.pagesData = Correction.encodePages(pages)
         self.pointsAwarded = analysis.pointsAwarded
         self.pointsMax = analysis.pointsMax
         self.openTasks = analysis.openCount
@@ -323,6 +339,29 @@ final class Correction {
 
     var analysis: CorrectionAnalysis? {
         analysisData.flatMap { try? JSONDecoder().decode(CorrectionAnalysis.self, from: $0) }
+    }
+
+    /// Gespeicherte Seiten (leer bei älteren Arbeiten, die nur die Vorschau haben).
+    var pages: [Data] {
+        get { pagesData.flatMap { try? PropertyListDecoder().decode([Data].self, from: $0) } ?? [] }
+        set { pagesData = Correction.encodePages(newValue) }
+    }
+
+    /// Was „Blatt ansehen“ zeigt: alle Seiten, bei älteren Arbeiten wenigstens die Vorschau.
+    var sheetPages: [Data] {
+        let stored = pages
+        if !stored.isEmpty { return stored }
+        return photo.map { [$0] } ?? []
+    }
+
+    /// Rückfragen, die zu dieser Arbeit noch möglich sind (gleiche Zahl wie im Ergebnis).
+    var asksLeft: Int { max(0, FolderAsk.perWork - asksUsed) }
+
+    static func encodePages(_ pages: [Data]) -> Data? {
+        guard !pages.isEmpty else { return nil }
+        let encoder = PropertyListEncoder()
+        encoder.outputFormat = .binary
+        return try? encoder.encode(pages)
     }
 
     var subject: Subject { Subject(rawValue: subjectRaw) ?? .other }

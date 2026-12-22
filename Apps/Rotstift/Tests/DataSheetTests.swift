@@ -101,6 +101,18 @@ final class DataSheetTests: XCTestCase {
         XCTAssertEqual(sent["user_question"], "Warum ist 7 · 8 falsch?")
     }
 
+    /// Rotstift-P3, „Rückfrage aus der Mappe“: dieselben Felder wie die Rückfrage im Ergebnis (gespeicherte, geschwärzte
+    /// Seiten, Rolle, Stufe, Frage), kein neues Feld wie `previous_result`, keine Angaben aus dem Fragebogen außerhalb des Datenblatts.
+    func testFolderAskSendsOnlyTheDataSheetFields() async throws {
+        let answers = OnboardingAnswers(values: ["role": "parent", "level": "primary", "name": "Lena Muster"])
+        let context = FolderAsk.context(question: "Warum ist Aufgabe e falsch?", answers: answers)
+        _ = try? await client().analyze(CorrectionAnalysis.self, imagesJPEG: [image, image], context: context)
+        let sent = try checkAnalysisRequest(expectImages: 2)
+        XCTAssertEqual(sent["user_question"], "Warum ist Aufgabe e falsch?")
+        XCTAssertNil(sent["previous_result"])
+        XCTAssertFalse(sent.values.contains { $0.contains("Lena") })
+    }
+
     func testContextFromAnswersHasOnlyRoleAndLevel() {
         let answers = OnboardingAnswers(values: ["role": "tutor", "level": "upper", "grading": "custom", "subject": "math"])
         XCTAssertTrue(Set(AppRecipe.context(answers: answers).keys).isSubset(of: ["role", "level"]))

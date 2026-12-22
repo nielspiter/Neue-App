@@ -59,7 +59,7 @@
 "audience.label" = "Affichage";
 "audience.adult" = "Pour moi";
 "audience.child" = "Pour l'enfant";
-"result.grade.caption" = "NOTE PROPOSÉE";
+"result.grade.caption" = "Note proposée";
 "result.of.points" = "sur %@ points";
 "result.percent" = "%@ juste · %@";
 "result.points.estimated" = "Les points n'étaient pas indiqués sur la feuille et ont été estimés.";
@@ -280,7 +280,7 @@
 "hold.points.title" = "Points estimés";
 "hold.points.body" = "Aucun point n'était indiqué sur la feuille. Vérifiez les points de chaque exercice, puis Margino calcule une note proposée.";
 "hold.points.confirm" = "Les points sont bons";
-"result.points.caption" = "POINTS";
+"result.points.caption" = "Points";
 "result.tasks.edit" = "Touchez un exercice pour modifier ses points. La note se recalcule aussitôt.";
 "result.teacher.hint" = "En classe : l'établissement et l'académie décident si vous pouvez utiliser des outils d'IA à titre professionnel. Renseignez-vous en cas de doute. Ne photographiez pas de noms.";
 "reminder.repeat.title" = "C'est l'heure de revoir";
@@ -294,8 +294,8 @@
 "sheet.footer" = "Créé avec Margino. Sans nom, généré sur l'iPhone.";
 "key.custom" = "Barème de mon établissement";
 "key.custom.footer" = "Établissements, matières et régions utilisent souvent d'autres seuils. Activez cette option et saisissez les seuils en pourcentage de votre barème. La note est alors calculée avec votre barème.";
-"scan.key" = "Corrigé (facultatif)";
-"scan.key.hint" = "Vous avez les solutions du manuel ou de l'enseignant ? Photographiez-les aussi, Margino s'y référera.";
+"scan.key" = "Page 4 ou corrigé";
+"scan.key.hint" = "La quatrième page du devoir ou, si vous l'avez, les solutions du manuel ou de l'enseignant. Margino prend un corrigé comme référence.";
 "text.title" = "Texte et langue";
 "text.count" = "%d erreurs";
 "text.limit" = "Avec l'écriture manuscrite, l'IA peut manquer certaines erreurs, car elle lisse en lisant. Relisez de préférence le texte vous-même.";
@@ -338,7 +338,7 @@
 "ask.placeholder" = "p. ex. Pourquoi l'exercice 3 est-il faux ?";
 "ask.send" = "Envoyer la question";
 "ask.left" = "Encore %d questions possibles sur ce devoir";
-"ask.none" = "Plus de questions possibles sur ce devoir. Pour une nouvelle question, reprenez simplement une photo.";
+"ask.none" = "Les 3 questions de suivi de ce devoir ont été posées. Vos décisions et vos points restent enregistrés. Une autre question nécessite une nouvelle photo, qui compte comme une nouvelle correction.";
 "ask.suggest.why" = "Pourquoi l'exercice %@ est-il faux ?";
 "ask.suggest.rule" = "Explique-moi la règle pour « %@ »";
 "ask.suggest.simpler" = "Explique-le plus simplement, pour un enfant";
@@ -438,3 +438,17 @@
 "child.think.title" = "Réfléchis";
 "child.think.reveal" = "Voir l’explication";
 "child.think.hint" = "Voir un indice";
+"result.score" = "%d sur %d justes";
+"result.score.open" = "%d encore à vérifier";
+"source.page" = "Page %d sur %d";
+"close.title" = "Enregistrer ce devoir ?";
+"close.body" = "Cette correction est déjà comptée. Sans enregistrer, le résultat et vos décisions sont perdus.";
+"close.save" = "Enregistrer";
+"close.discard" = "Supprimer";
+"close.keep" = "Continuer à regarder";
+"task.decide.exclude.short" = "Sans note";
+"ask.busy" = "Margino lit votre question …";
+"folder.ask.intro" = "Quelque chose n'est pas clair ? Interrogez Margino sur ce devoir. Vos décisions et vos points restent inchangés ; la réponse s'affiche en haut.";
+"profile.pass.custom" = "Avec le barème de votre école, ses seuils s'appliquent et incluent déjà le seuil de réussite. Modifiez-les dans « Barème ».";
+"home.todo" = "À faire";
+"home.todo.goal" = "S'entraîner : %@";
