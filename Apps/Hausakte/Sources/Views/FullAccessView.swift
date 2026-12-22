@@ -111,76 +111,63 @@ struct FullAccessView: View {
 
     // MARK: Vergleich
 
-    private enum Cell {
+    fileprivate enum Cell {
         case text(String), yes
+
+        /// Für VoiceOver und die gestapelte Fassung.
+        var spoken: String {
+            switch self {
+            case .text(let s): return s
+            case .yes: return T("access.included")
+            }
+        }
+    }
+
+    fileprivate struct Row: Identifiable {
+        let id: Int
+        let title: String
+        let free: Cell
+        let full: Cell
+
+        /// „Gratis: 15 · Voll: ohne Limit“.
+        var values: String {
+            let a: String = T("access.free") + ": " + free.spoken
+            let b: String = T("me.voll") + ": " + full.spoken
+            return [a, b].joined(separator: " · ")
+        }
+    }
+
+    private var rows: [Row] {
+        [Row(id: 0, title: T("access.papers"), free: .text(String(DocStore.freeDocuments)), full: .text(T("access.unlimited"))),
+         Row(id: 1, title: T("access.binders"), free: .text(T("access.family")), full: .text(T("access.all"))),
+         Row(id: 2, title: T("access.basics"), free: .yes, full: .yes),
+         Row(id: 3, title: T("access.clean"), free: .yes, full: .yes)]
     }
 
     private var comparison: some View {
-        let rows: [(title: String, free: Cell, full: Cell)] = [
-            (T("access.papers"), .text("\(DocStore.freeDocuments)"), .text(T("access.unlimited"))),
-            (T("access.binders"), .text(T("access.family")), .text(T("access.all"))),
-            (T("access.basics"), .yes, .yes),
-            (T("access.clean"), .yes, .yes)
-        ]
-        return VStack(spacing: 0) {
-            if !isLarge {
-                HStack(spacing: 0) {
-                    Spacer(minLength: 0)
-                    Text(T("access.free")).foregroundStyle(Palette.sub).frame(width: 76)
-                    Text(T("me.voll")).foregroundStyle(Palette.ink).frame(width: 84)
-                }
-                .font(Typo.text(14, .semibold, .subheadline))
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .padding(.vertical, 10)
-                .accessibilityHidden(true)
-            }
-            ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
-                Group {
-                    if isLarge {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(row.title).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink)
-                            Text(T("access.free") + ": " + spoken(row.free) + " · " + T("me.voll") + ": " + spoken(row.full))
-                                .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    } else {
-                        HStack(spacing: 0) {
-                            Text(row.title).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 8)
-                            cell(row.free, Palette.sub).frame(width: 76)
-                            cell(row.full, Palette.ink).frame(width: 84)
-                        }
+        VStack(spacing: 0) {
+            if !isLarge { comparisonHead }
+            ForEach(rows) { row in
+                ComparisonRow(row: row, stacked: isLarge)
+                    .overlay(alignment: .top) {
+                        if row.id > 0 || !isLarge { Rectangle().fill(Palette.hair).frame(height: 1) }
                     }
-                }
-                .padding(.vertical, 11)
-                .overlay(alignment: .top) {
-                    if i > 0 || !isLarge { Rectangle().fill(Palette.hair).frame(height: 1) }
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(row.title + ". " + T("access.free") + ": " + spoken(row.free) + ". " + T("me.voll") + ": " + spoken(row.full))
             }
         }
         .padding(.leading, 16).padding(.trailing, isLarge ? 16 : 6)
         .surfaceBox()
     }
 
-    @ViewBuilder private func cell(_ value: Cell, _ color: Color) -> some View {
-        switch value {
-        case .text(let s):
-            Text(s).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(color)
-                .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.7)
-        case .yes:
-            GlyphView(glyph: .check, size: 18, weight: 2).foregroundStyle(color)
+    private var comparisonHead: some View {
+        HStack(spacing: 0) {
+            Spacer(minLength: 0)
+            Text(T("access.free")).foregroundStyle(Palette.sub).frame(width: 76)
+            Text(T("me.voll")).foregroundStyle(Palette.ink).frame(width: 84)
         }
-    }
-
-    private func spoken(_ value: Cell) -> String {
-        switch value {
-        case .text(let s): return s
-        case .yes: return T("access.included")
-        }
+        .font(Typo.text(14, .semibold, .subheadline))
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .padding(.vertical, 10)
+        .accessibilityHidden(true)
     }
 
     // MARK: Käufe
@@ -213,10 +200,8 @@ struct FullAccessView: View {
     private func planRow(_ offer: AccessOffer) -> some View {
         let on = offer.kind == selected?.kind
         let isYear = offer.kind == .yearly
-        let price = VStack(alignment: isLarge ? .leading : .trailing, spacing: 0) {
-            Text(offer.price).font(Typo.text(18, .semibold).monospacedDigit()).foregroundStyle(Palette.ink)
-            Text(isYear ? T("access.perYear") : T("access.once")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
-        }
+        let title: String = isYear ? T("access.yearly") : T("access.lifetime")
+        let detail: String = isYear ? T("access.yearly.detail") : T("access.lifetime.detail")
         return Button {
             Haptics.tick()
             chosen = offer.kind
@@ -225,14 +210,13 @@ struct FullAccessView: View {
                 Image(systemName: on ? "largecircle.fill.circle" : "circle").font(.system(size: 21))
                     .foregroundStyle(on ? Palette.tab : Palette.sub)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(isYear ? T("access.yearly") : T("access.lifetime")).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
-                    Text(isYear ? T("access.yearly.detail") : T("access.lifetime.detail"))
-                        .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                    if isLarge { price.padding(.top, 4) }
+                    Text(title).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                    Text(detail).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                    if isLarge { priceBlock(offer).padding(.top, 4) }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                if !isLarge { price.fixedSize() }
+                if !isLarge { priceBlock(offer).fixedSize() }
             }
             .padding(.horizontal, 16).padding(.vertical, 13)
             .background(Palette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -242,6 +226,14 @@ struct FullAccessView: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func priceBlock(_ offer: AccessOffer) -> some View {
+        VStack(alignment: isLarge ? .leading : .trailing, spacing: 0) {
+            Text(offer.price).font(Typo.text(18, .semibold).monospacedDigit()).foregroundStyle(Palette.ink)
+            Text(offer.kind == .yearly ? T("access.perYear") : T("access.once"))
+                .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
+        }
     }
 
     private var buyButton: some View {
@@ -267,8 +259,7 @@ struct FullAccessView: View {
     private var terms: some View {
         VStack(spacing: 0) {
             if let selected {
-                Text((AccessOffer.isSample ? T("access.sample") + " " : "")
-                     + (selected.kind == .yearly ? T("access.fine.yearly", selected.price) : T("access.fine.lifetime")))
+                Text(fineText(selected))
                     .font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.sub)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -291,6 +282,11 @@ struct FullAccessView: View {
             .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func fineText(_ offer: AccessOffer) -> String {
+        let fine: String = offer.kind == .yearly ? T("access.fine.yearly", offer.price) : T("access.fine.lifetime")
+        return AccessOffer.isSample ? T("access.sample") + " " + fine : fine
     }
 
     private func linkLabel(_ title: String) -> some View {
@@ -334,6 +330,49 @@ struct FullAccessView: View {
             Haptics.success()
         } else {
             notice = Notice(title: T("access.none.title"), message: T("access.none.body"))
+        }
+    }
+}
+
+/// Eine Zeile des Vergleichs: Leistung, Wert gratis, Wert mit „Voll“. Bei großer Schrift stehen die Werte darunter.
+private struct ComparisonRow: View {
+    let row: FullAccessView.Row
+    let stacked: Bool
+
+    var body: some View {
+        content
+            .padding(.vertical, 11)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(row.title)
+            .accessibilityValue(row.values)
+    }
+
+    @ViewBuilder private var content: some View {
+        if stacked {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(row.title).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink)
+                Text(row.values).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(spacing: 0) {
+                Text(row.title).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                cell(row.free, Palette.sub).frame(width: 76)
+                cell(row.full, Palette.ink).frame(width: 84)
+            }
+        }
+    }
+
+    @ViewBuilder private func cell(_ value: FullAccessView.Cell, _ color: Color) -> some View {
+        switch value {
+        case .text(let s):
+            Text(s).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(color)
+                .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.7)
+        case .yes:
+            GlyphView(glyph: .check, size: 18, weight: 2).foregroundStyle(color)
         }
     }
 }
