@@ -63,7 +63,7 @@ Muster: Wiederwert (Zweig claude/project-thread-e4wcma, `qa/boersen-formulare.js
 | 20 | Autolupe | fahrzeugcheck-leitbild | Text „noch nicht möglich“ | **Z2** · offen · Design bewertet ([Bericht](design/Autolupe.md)) |
 | 21 | Bauchgefuehl | schwangerschaft-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Bauchgefuehl.md)) |
 | 22 | BibelGlaube | bibel-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/BibelGlaube.md)) |
-| 23 | Blattkunde | pflanzen-leitbild | wenig Tests (10) | **Z2** · **in Arbeit Z2 seit 22.12. 01:15 Wien** · geprüft 22.12. (Bericht [Blattkunde.md](Blattkunde.md)): P1–P8 und D1–D6 umgesetzt (Commit ea2b3a68, CI 50934408059 läuft), Nachprüfung folgt · Design bewertet ([Bericht](design/Blattkunde.md)) |
+| 23 | Blattkunde | pflanzen-leitbild | wenig Tests (10) | **Z2** · **in Arbeit Z2 (Lauf 2)** · Lauf 1 (Code ea2b3a68, CI 50934408059 grün, 18 Tests): bestanden P1 P5 P8 D2 D4 D5 D6, teilweise P2 P3 P4 P6 P7 D1 D3, Noten 8/7/7,5/7,5/6,5 → Lauf 2 ([Nachprüfung](nachpruefung/Blattkunde.md)) · D3/P2 brauchen Kern |
 | 24 | Fangbuch | fangbuch-leitbild | 2 abgeschaltete Teile | **Z2** · offen · Design bewertet ([Bericht](design/Fangbuch.md)) |
 | 25 | Fundwert | fundwert-leitbild | – | **Z2** · offen · Design bewertet ([Bericht](design/Fundwert.md)) |
 | 26 | GainPlate | gp-0356-auswahl | 8 abgeschaltete Teile, Text „noch nicht möglich“ | **Z2** · offen · Design bewertet ([Bericht](design/GainPlate.md)) |
