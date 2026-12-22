@@ -12,7 +12,7 @@
 "q.welcome.sub" = "Photograph your catch, the app does the rest.";
 "q.welcome.b3" = "The photo is sent for the check, not stored by us and not used for training; the AI service may keep requests briefly. Water names stay on your iPhone; for the weather only the approximate place goes to Apple.";
 "q.state.title" = "Where do you usually fish?";
-"q.state.sub" = "Rules differ by region. So far Bavaria, Baden-Württemberg, Hesse, Lower Saxony and North Rhine-Westphalia are checked.";
+"q.state.sub" = "Rules differ by region. There are tables for Bavaria, Baden-Württemberg, Hesse, Lower Saxony and North Rhine-Westphalia. We only show green for rules confirmed against the official text, so far mainly in Bavaria.";
 "q.finish" = "Create my logbook";
 "region.bw" = "Baden-Württemberg";
 "region.by" = "Bavaria";
@@ -50,13 +50,13 @@
 "plan.subtitle" = "Catch, verdict and logbook for %@.";
 "plan.how" = "How a catch works";
 "plan.how.1" = "Lay the fish flat, ideally next to a ruler, and take a photo.";
-"plan.how.2" = "The verdict checks length and date against the official table for your region. Measured yourself? Just enter it.";
+"plan.how.2" = "The verdict checks length and date against the table for your region. Green needs a confirmed rule and a length you measured.";
 "plan.how.3" = "Release or keep, then log water and bait.";
 "plan.cta" = "Open my logbook";
 "paywall.headline" = "Identify the fish, check the size";
 "paywall.sub" = "Without a subscription you identify 3 catches for free, with no expiry. With a subscription you identify up to %d catches a day and %d a month by photo. Logging without a photo and the verdict have no limit.";
 "paywall.b.scans" = "Identify species";
-"paywall.b.rules" = "Verdict for 5 German states";
+"paywall.b.rules" = "Verdict from the state table";
 "paywall.b.log" = "Logbook with water and bait";
 "paywall.b.records" = "Records and bait stats";
 "paywall.b.export" = "Catch list and backup";
@@ -87,7 +87,6 @@
 "result.weight" = "Weight";
 "result.weight.value" = "approx. %@";
 "result.measure.toggle" = "I measured it";
-"result.measure.value" = "Length: %@";
 "result.measure.hint" = "Measure from the tip of the snout to the end of the tail fin.";
 "board.min" = "Min. size %@";
 "board.a11y.length" = "Length %@";
@@ -116,7 +115,7 @@
 "result.saved" = "Saved to your logbook";
 "result.saved.record" = "New personal record!";
 "result.done" = "Done";
-"detail.measure.hint" = "Changing the length: after a short confirmation it counts as measured.";
+"detail.measure.hint" = "Only a number you measured yourself counts for the verdict and records.";
 "detail.date" = "Caught on";
 "detail.delete" = "Delete catch";
 "detail.delete.confirm" = "Really delete this catch?";
@@ -237,9 +236,8 @@
 "result.species.edit" = "Choose another species";
 "rules.allYear" = "protected all year";
 "rules.range" = "%@ to %@";
-"rules.source" = "Source: %@, %@. Checked on %@, valid until the next check on %@.";
 "rules.notVerified" = "We have not checked the rules for %@ yet. Please look them up with the fisheries authority or on your permit.";
-"rules.speciesNotListed" = "This species is not in our checked table. Please look it up yourself.";
+"rules.speciesNotListed" = "This species is not in our table. Please look it up yourself.";
 "rules.stricter" = "Club and water rules can be stricter. Please check yourself.";
 "area.by.erw" = "According to the regulation, this applies only in the Elbe, Rhine and Weser basins.";
 "area.by.d" = "According to the regulation, this applies only in the Danube basin.";
@@ -263,7 +261,7 @@
 "verdict.checkArea" = "Please check your water";
 "verdict.checkArea.d" = "A stricter rule applies only in certain waters.";
 "verdict.notVerified" = "Rules not checked";
-"verdict.notVerified.d" = "We have no checked table for this. Please look it up with the authority or on your permit.";
+"verdict.notVerified.d" = "We have no confirmed rule for this. Please look it up with the authority or on your permit.";
 "plan.region.verified" = "Rules for your region are checked";
 "plan.region.notVerified" = "Rules for your region not checked yet";
 "plan.today" = "Your target fish today";
@@ -279,7 +277,7 @@
 "reminder.end.title" = "Closed season over: %@";
 "reminder.end.body" = "The closed season per table for %@ is over. Minimum size and the rules of your water still apply.";
 "profile.section.targets" = "Target fish and reminders";
-"profile.targets.footer" = "Reminders are only available for regions with a checked table.";
+"profile.targets.footer" = "Reminders are only available for closed seasons confirmed against the official text.";
 "profile.reminders.denied" = "Notifications are off, so nothing is planned. You can allow them in iPhone Settings and switch this on again.";
 "plan.subtitle.other" = "Catch, verdict and logbook in one app.";
 "club.applied" = "According to your own club or water rule.";
@@ -314,7 +312,7 @@
 "calendar.min" = "Minimum size %@";
 "calendar.noSeason" = "no closed season";
 "calendar.areaOnly" = "%@ (only in certain waters)";
-"calendar.unlisted" = "We have not checked species missing here. Please look them up yourself.";
+"calendar.unlisted" = "Species missing here are not in our table. Please look them up yourself.";
 "moon.new" = "New moon";
 "moon.waxing" = "Waxing";
 "moon.full" = "Full moon";
@@ -360,8 +358,8 @@
 "records.estimated" = "estimated, no record";
 "q.welcome.l1" = "Pike, 78 cm, measured yourself";
 "q.welcome.l1.detail" = "Minimum size in Bavaria 50 cm, outside the closed season: legal size per table";
-"q.welcome.l2" = "Rule from the official table";
-"q.welcome.l2.detail" = "With source and check date, checked for 5 German states";
+"q.welcome.l2" = "Rule with its official source";
+"q.welcome.l2.detail" = "Green only if the rule is confirmed against the official text";
 "q.welcome.privacy" = "Your catch log stays on your iPhone. For the analysis we send the photo, your region, target species and a note if you write one – we don’t store them or use them for training. For the weather, only your approximate location goes to Apple.";
 "calendar.status.area" = "depends on water";
 "detail.measure.confirm" = "Measured yourself?";
@@ -398,7 +396,6 @@
 "season.today.none" = "Per table, none of your target fish has a statewide closed season today.";
 "season.today.one" = "%@ is closed.";
 "season.today.many" = "%@ are closed.";
-"season.today.source" = "According to the checked table, as of %@ · no guarantee";
 
 /* "Me" after design Profil-A1 */
 "me.section.rules" = "Rules";
@@ -496,7 +493,7 @@
 "cap.stillWorks" = "Logbook, records, bite times and catch list keep working as usual. Counting happens only on this iPhone.";
 "core.terms" = "Terms";
 "core.delete.message" = "Catches, photos, records, club rules, reminders and settings will be deleted from this iPhone. Backup files you stored yourself remain. Your subscription and the number of checks already used stay as they are.";
-"reminder.nothing" = "Nothing planned: the table has no closed season with fixed dates for your target fish.";
+"reminder.nothing" = "Nothing planned: there is no confirmed closed season date for your target fish within the time our table covers.";
 "reminder.planned" = "Reminders planned: %d · next on %@";
 "table.rig" = "Rig";
 "table.released" = "released";
@@ -531,3 +528,27 @@
 "band.area" = "Dashed: applies only in certain waters.";
 "settings.language.hint" = "The subscription page, consent and settings switch the next time you reopen the app.";
 "area.he.carp" = "The Hessian regulation only names the wild form of carp. Ask your club or the fishing authority whether your carp counts.";
+
+/* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */
+"rules.proof" = "Source: %@, %@. Compared with the official text on %@.";
+"rules.unproven" = "This value is not confirmed against the official text. Please look it up there.";
+"rules.official" = "Open the official text: %@, %@";
+"rules.coverage" = "Source: %@, %@. Species confirmed against the official text: %d of %d.";
+"rules.before" = "Our table did not apply on the day of this catch, so there is no answer for it.";
+"scope.lake" = "Does not apply to Lake Constance, which has its own rules.";
+"scope.lake.here" = "Lake Constance has its own regulations, which we do not have. Please check with the fisheries authority.";
+"scope.lake.whitefish" = "Lake Constance has its own rules for whitefish. Please check your water first.";
+"scope.inland" = "Applies to inland waters only, not to the coast or river mouths.";
+"scope.coast.here" = "The coast has its own rules, which we do not have. Please check with the fisheries authority.";
+"season.today.proven" = "Compared with the official text on %@ · no guarantee";
+"season.today.unproven" = "Not confirmed against the official text: %@";
+"season.today.noAnswer" = "No confirmed closed season information for today.";
+"plan.status.unproven" = "not confirmed";
+"region.partial" = "Rules partly confirmed";
+"region.unproven" = "Rules not confirmed yet";
+"measure.estimate" = "Estimate from the photo: %@. It does not count as a measurement.";
+"measure.apply" = "Save as measured";
+"backup.restore.failed" = "The backup is readable but could not be stored. Is there space left on the iPhone? Your logbook was not changed.";
+"delete.failed.title" = "Not deleted";
+"delete.failed.body" = "Deleting did not work, your catches are still there. Please try again.";
+"manual.photo.failed" = "The picture could not be loaded. Please choose another one.";

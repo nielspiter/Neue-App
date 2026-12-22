@@ -8,6 +8,8 @@ struct FangbuchApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(FangLanguage.key) private var language = ""
+    /// „Alle Daten löschen“ ist gescheitert. Der Kern wechselt danach zum Fragebogen, darum meldet sich die App hier oben.
+    @AppStorage(LocalData.deleteFailedKey) private var deleteFailed = false
 
     init() {
         FangLanguage.syncSystem()
@@ -31,6 +33,11 @@ struct FangbuchApp: App {
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, FangLanguage.locale)
             .id(language)
+            .alert(T("delete.failed.title"), isPresented: $deleteFailed) {
+                Button(T("common.close"), role: .cancel) {}
+            } message: {
+                Text(T("delete.failed.body"))
+            }
             .onChange(of: language) { _, _ in
                 FangLanguage.syncSystem()
                 badges = BadgeStore(badges: AppRecipe.badges)

@@ -101,7 +101,9 @@ struct WaterView: View {
 
     private var seasonToday: some View {
         let region = profile.region
-        let table = RulesTables.table(for: region)
+        // Am Bodensee und an der Küste sagt die Landestabelle nichts: dann kein Band, sondern der Hinweis.
+        let excluded = WaterScope.exclusion(water: water, region: region)
+        let table = excluded == nil ? RulesTables.table(for: region) : nil
         let closed = SeasonToday.closed(targets: profile.targets, region: region)
         let extra = SeasonToday.hints(targets: profile.targets, region: region)
         let shown = closed.isEmpty ? profile.targets : closed
@@ -115,7 +117,7 @@ struct WaterView: View {
                         HatchBox()
                             .frame(width: 22, height: 14)
                     }
-                    Text(table == nil ? T("calendar.title") : SeasonToday.sentence(closed, targets: profile.targets))
+                    Text(table == nil ? T("calendar.title") : SeasonToday.headline(closed, targets: profile.targets, region: region))
                         .font(FangStyle.text(.body, bold: true))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
@@ -130,11 +132,12 @@ struct WaterView: View {
                             .font(FangStyle.text(.footnote, bold: true))
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(T("season.today.source", table.checked))
+                    Text(SeasonToday.footer(shown, table: table))
                         .font(FangStyle.text(.footnote))
                         .foregroundStyle(FangStyle.sub)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text(T("rules.notVerified", region.phrase))
+                    Text(excluded.map { T($0) } ?? T("rules.notVerified", region.phrase))
                         .font(FangStyle.text(.footnote))
                         .foregroundStyle(FangStyle.sub)
                 }
@@ -298,6 +301,38 @@ enum SeasonToday {
         if !area.isEmpty { lines.append(T("season.today.area", names(area))) }
         if !unknown.isEmpty { lines.append(T("season.today.unknown", names(unknown))) }
         return lines
+    }
+
+    /// Woher die gezeigten Regeln kommen: der Vergleichstag nur für belegte Arten, die übrigen mit Namen als „nicht bestätigt“.
+    static func proofLines(_ species: [FishSpecies], table: RegionTable) -> [String] {
+        let listed = species.filter { table.rule(for: $0) != nil }
+        let open = listed.filter { table.proof(for: $0) == nil }
+        var lines: [String] = []
+        // Datumsangaben „22.12.2026“ sind nach Jahr, Monat, Tag zu vergleichen; genannt wird der älteste Vergleich.
+        let dates = listed.compactMap { table.proof(for: $0)?.checked }
+        let oldest = dates.min {
+            (RegionTable.date($0, endOfDay: false) ?? .distantPast) < (RegionTable.date($1, endOfDay: false) ?? .distantPast)
+        }
+        if let oldest { lines.append(T("season.today.proven", oldest)) }
+        if !open.isEmpty { lines.append(T("season.today.unproven", names(open))) }
+        return lines
+    }
+
+    /// Fußzeile unter dem Band: Stand der Belege und wo die Tabelle nicht gilt.
+    static func footer(_ species: [FishSpecies], table: RegionTable) -> String {
+        var lines = proofLines(species, table: table)
+        if let scope = table.scopeNote { lines.append(T(scope)) }
+        return lines.joined(separator: "\n")
+    }
+
+    /// Satz über dem Band. „Keiner hat Schonzeit“ nur, wenn jede gefragte Art belegt ist; sonst gibt es keine Auskunft statt einer
+    /// zu günstigen.
+    static func headline(_ closed: [FishSpecies], targets: [FishSpecies], region: FishingRegion, now: Date = .now) -> String {
+        guard closed.isEmpty else { return sentence(closed, targets: targets) }
+        guard let table = RulesTables.table(for: region, now: now) else { return T("season.today.noAnswer") }
+        let asked = targets.isEmpty ? Array(table.rules.keys) : targets
+        let sure = asked.allSatisfy { table.proof(for: $0) != nil }
+        return sure ? sentence([], targets: targets) : T("season.today.noAnswer")
     }
 
     static func names(_ species: [FishSpecies]) -> String {

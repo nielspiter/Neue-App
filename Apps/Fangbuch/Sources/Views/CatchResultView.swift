@@ -21,8 +21,8 @@ struct CatchResultView: View {
     let onDone: (Bool) -> Void
 
     @AppStorage(ClubRules.storageKey) private var clubRaw = ""
-    @State private var measuredOn = false
-    @State private var measuredLength: Double = 30
+    /// Eigene Messung: beginnt leer, die Schätzung steht nur daneben.
+    @State private var measure = MeasureDraft()
     @State private var water = ""
     @State private var bait: Bait = .other
     @State private var released = false
@@ -46,15 +46,14 @@ struct CatchResultView: View {
         return analysis.species.commonName
     }
     private var lengthInfo: LengthInfo {
-        guard measuredOn else { return analysis.lengthInfo }
-        return measuredLength > 0 ? .measured(measuredLength) : .unknown
+        measure.info(for: analysis)
     }
     private var outcome: RuleOutcome {
         if chosenSpecies != nil {
-            return RuleCheck.evaluate(species: species, region: region, date: now, length: lengthInfo, club: club)
+            return RuleCheck.evaluate(species: species, region: region, date: now, length: lengthInfo, water: water, club: club)
         }
         return RuleCheck.evaluate(species: species, confidence: analysis.species.confidence,
-                                  alternatives: analysis.alternativeSpecies, region: region, date: now, length: lengthInfo, club: club)
+                                  alternatives: analysis.alternativeSpecies, region: region, date: now, length: lengthInfo, water: water, club: club)
     }
     /// Eigene Vereinsregel; `clubRaw` sorgt dafür, dass die Ansicht nach einer Änderung neu rechnet.
     private var club: ClubRule? {
@@ -107,10 +106,11 @@ struct CatchResultView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     titleBlock
                     lengthBlock
-                    VerdictBanner(verdict: verdict, areaNote: outcome.areaNote, lookalike: outcome.lookalike)
+                    VerdictBanner(verdict: verdict, areaNote: outcome.areaNote, lookalike: outcome.lookalike,
+                                  unproven: outcome.unproven)
                         .animation(.easeInOut, value: verdict)
                     actionRow
-                    if measuredOn { measureBlock }
+                    if measure.isOn { measureBlock }
                     speciesBlock
                     rulesBlock
                     logBlock
@@ -172,7 +172,7 @@ struct CatchResultView: View {
                     .minimumScaleFactor(0.5)
                     .contentTransition(.numericText())
                 if lengthInfo.best != nil {
-                    Text(measuredOn ? T("result.unit.measured") : T("result.unit.estimated"))
+                    Text(measure.isMeasured ? T("result.unit.measured") : T("result.unit.estimated"))
                         .font(FangStyle.text(.subheadline, bold: true))
                 }
             }
@@ -193,7 +193,7 @@ struct CatchResultView: View {
                     .font(FangStyle.text(.footnote, bold: true))
                     .foregroundStyle(FangStyle.bad)
             }
-            if !measuredOn, !analysis.sizeBasis.isEmpty {
+            if !measure.isMeasured, !analysis.sizeBasis.isEmpty {
                 Text(analysis.sizeBasis).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
             }
         }
@@ -215,12 +215,12 @@ struct CatchResultView: View {
     private var actionRow: some View {
         HStack(spacing: 12) {
             Button {
-                withAnimation { measuredOn.toggle() }
+                withAnimation { measure.isOn.toggle() }
             } label: {
-                Label(measuredOn ? T("result.measure.off") : T("result.measure.action"), systemImage: "ruler")
+                Label(measure.isOn ? T("result.measure.off") : T("result.measure.action"), systemImage: "ruler")
             }
             .buttonStyle(FangOutlineButtonStyle())
-            .accessibilityAddTraits(measuredOn ? .isSelected : [])
+            .accessibilityAddTraits(measure.isOn ? .isSelected : [])
             Button { pickingSpecies = true } label: { Label(T("result.species.change"), systemImage: "fish") }
                 .buttonStyle(FangOutlineButtonStyle())
         }
@@ -231,8 +231,11 @@ struct CatchResultView: View {
     private var measureBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
             FangLabel(T("result.measure.toggle"), ruled: true)
-            LengthEntry(value: $measuredLength)
+            LengthEntry(value: $measure.typed)
                 .disabled(saved)
+            if !measure.isMeasured, let estimate = MeasureDraft.estimateText(analysis.lengthInfo) {
+                Text(T("measure.estimate", estimate)).font(FangStyle.text(.footnote, bold: true))
+            }
             Text(T("result.measure.hint")).font(FangStyle.text(.footnote)).foregroundStyle(FangStyle.sub)
         }
         .foregroundStyle(FangStyle.ink)
@@ -299,7 +302,7 @@ struct CatchResultView: View {
                 .disabled(saved)
             }
             Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair)
-            RulesSummary(species: species, region: region)
+            RulesSummary(species: species, region: region, water: water)
             Text(T("rules.stricter"))
                 .font(FangStyle.text(.footnote, bold: true))
                 .foregroundStyle(FangStyle.warn)
@@ -387,9 +390,9 @@ struct CatchResultView: View {
                         .buttonStyle(FangOutlineButtonStyle())
                 }
             } else {
-                if Self.asksForMeasure(verdict) && !measuredOn {
+                if Self.asksForMeasure(verdict) && !measure.isOn {
                     // Knapp oder Länge unklar: der eine Schritt zu Grün ist das Nachmessen (Prüfer v4).
-                    Button { withAnimation { measuredOn = true } } label: {
+                    Button { withAnimation { measure.isOn = true } } label: {
                         Label(T("result.measure.primary"), systemImage: "ruler")
                     }
                     .buttonStyle(FangPrimaryButtonStyle())
@@ -449,11 +452,11 @@ struct CatchResultView: View {
         prepared = true
         let profile = AnglerProfile(answers: OnboardingStore.load())
         region = profile.region
-        measuredLength = max((max(analysis.lengthCm, 30) * 2).rounded() / 2, 1)
-        if analysis.lengthCm > 0 { measuredLength = max((analysis.lengthCm * 2).rounded() / 2, 1) }
         water = defaultWater
         bait = Bait(rawValue: defaultBait) ?? profile.orderedBaits.first ?? .other
         released = !verdict.isGreen
+        // Bildschirmfoto des leeren Messfelds (`-shotOpen measure`).
+        if ScreenshotSupport.shotOpen == "measure" { measure.isOn = true }
     }
 
     private func setSpecies(_ new: FishSpecies) {
@@ -465,25 +468,19 @@ struct CatchResultView: View {
     private func save() {
         guard !saved, analysis.isUsable else { return }
         let existing = (try? context.fetch(FetchDescriptor<Catch>())) ?? []
-        let length = measuredOn ? measuredLength : (analysis.hasReference ? analysis.lengthCm : 0)
-        let isMeasured = measuredOn && length > 0
-        let record = isMeasured && chosenSpecies != nil && CatchInsights.isNewRecord(species: speciesName, lengthCm: length, among: existing)
-        let item = Catch(analysis: analysis, species: chosenSpecies, name: chosenSpecies == nil ? nil : speciesName,
-                         region: region, lengthCm: length, measured: isMeasured, bait: bait, water: water,
-                         released: released, photo: ImagePrep.thumbnailJPEG(image), date: now)
-        item.rig = rig.trimmingCharacters(in: .whitespacesAndNewlines)
-        item.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        context.insert(item)
+        let item = Self.makeCatch(analysis: analysis, chosen: chosenSpecies, name: speciesName, region: region, measure: measure,
+                                  bait: bait, rig: rig, water: water, note: note, released: released,
+                                  photo: ImagePrep.thumbnailJPEG(image), date: now)
+        let record = item.countsAsRecord && chosenSpecies != nil
+            && CatchInsights.isNewRecord(species: speciesName, lengthCm: item.lengthCm, among: existing)
         do {
-            try context.save()
+            try CatchStore.add(item, to: context)
         } catch {
-            // Nie „gespeichert“ zeigen, wenn es nicht stimmt.
-            context.delete(item)
             saveFailed = true
             return
         }
         Task { @MainActor in
-            await CatchWeather.attach(to: item)
+            await CatchWeather.attach(to: item, in: context)
             try? context.save()
         }
         let trimmed = water.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -498,12 +495,25 @@ struct CatchResultView: View {
         core.notePositiveMoment()
         Achievements.evaluate(context: context, badges: badges, newRecord: record)
     }
+
+    /// Fang aus dem Ergebnis: Als gemessen gilt nur eine selbst eingegebene Zahl (`MeasureDraft`), nie die Schätzung (getestet).
+    static func makeCatch(analysis: CatchAnalysis, chosen: FishSpecies?, name: String, region: FishingRegion, measure: MeasureDraft,
+                          bait: Bait, rig: String, water: String, note: String, released: Bool, photo: Data?, date: Date) -> Catch {
+        let length = measure.stored(for: analysis)
+        let item = Catch(analysis: analysis, species: chosen, name: chosen == nil ? nil : name, region: region, lengthCm: length.cm,
+                         measured: length.measured, bait: bait, water: water, released: released, photo: photo, date: date)
+        item.rig = rig.trimmingCharacters(in: .whitespacesAndNewlines)
+        item.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        return item
+    }
 }
 
 /// Regel einer Art in einer Region: Schonmaß, Schonzeit, Quelle und Stand, oder ehrlich "nicht geprüft".
 struct RulesSummary: View {
     let species: FishSpecies
     let region: FishingRegion
+    /// Gewässer des Fangs: Am Bodensee und an der Küste zeigen wir keine Zahlen aus der Landestabelle.
+    var water = ""
     @AppStorage(ClubRules.storageKey) private var clubRaw = ""
     @State private var editingClub = false
 
@@ -527,7 +537,9 @@ struct RulesSummary: View {
 
     @ViewBuilder private var tableRules: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let table = RulesTables.table(for: region) {
+            if let excluded = WaterScope.exclusion(water: water, region: region) {
+                Label(T(excluded), systemImage: "map").font(FangStyle.text(.subheadline))
+            } else if let table = RulesTables.table(for: region) {
                 if let rule = table.rule(for: species) {
                     KeyValueRow(T("result.rules.min"), value: minText(rule), systemImage: "ruler")
                     KeyValueRow(T("result.rules.season"), value: seasonText(rule), systemImage: "calendar")
@@ -537,8 +549,22 @@ struct RulesSummary: View {
                 } else {
                     Text(T("rules.speciesNotListed")).font(FangStyle.text(.subheadline))
                 }
+                let proof = table.proof(for: species)
+                if proof == nil, table.rule(for: species) != nil {
+                    Text(T("rules.unproven"))
+                        .font(FangStyle.text(.footnote, bold: true))
+                        .foregroundStyle(FangStyle.warn)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let scope = table.scopeNote {
+                    Text(T(scope))
+                        .font(FangStyle.text(.footnote, bold: true))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                // Prüftag nur bei belegten Einträgen, sonst nur der Weg zur amtlichen Stelle.
                 Link(destination: table.sourceURL) {
-                    Label(T("rules.source", table.source, table.version, table.checked, table.reviewBy), systemImage: "doc.text")
+                    Label(proof.map { T("rules.proof", table.source, table.version, $0.checked) }
+                          ?? T("rules.official", table.source, table.version), systemImage: "doc.text")
                         .font(FangStyle.text(.footnote))
                 }
             } else {
@@ -570,6 +596,7 @@ struct RulesSummary: View {
 /// Eigene Vereins- oder Gewässerregel für eine Art eintragen (bleibt auf dem iPhone).
 struct ClubRuleEditor: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
     let species: FishSpecies
     @State private var hasMin = false
     @State private var minSize: Double = 30
@@ -599,7 +626,7 @@ struct ClubRuleEditor: View {
                 if ClubRules.rule(for: species) != nil {
                     Section {
                         Button(T("club.delete"), role: .destructive) {
-                            ClubRules.set(nil, for: species)
+                            ClubRules.set(nil, for: species, context: context)
                             dismiss()
                         }
                     }
@@ -639,7 +666,7 @@ struct ClubRuleEditor: View {
             rule.toDay = calendar.component(.day, from: to)
             rule.toMonth = calendar.component(.month, from: to)
         }
-        ClubRules.set(rule, for: species)
+        ClubRules.set(rule, for: species, context: context)
         dismiss()
     }
 }

@@ -17,6 +17,8 @@
 10-vereinsregel -shotStage 2 -seedDemo YES -shotOpen club
 10-messwert-bestaetigen -shotStage 2 -seedDemo YES -startTab log -shotOpen confirm
 10-schonzeiten -shotStage 2 -seedDemo YES -shotOpen calendar
+10-schonzeiten-unbelegt -shotStage 2 -seedDemo YES -shotOpen calendarUnproven
+10-messen-leer -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg -shotOpen measure
 10-ohne-foto -shotStage 2 -seedDemo YES -shotOpen manual
 10-sichern -shotStage 2 -seedDemo YES -shotOpen backup
 10-beisszeit -shotStage 2 -seedDemo YES -startTab records -shotFocus bite

@@ -99,7 +99,7 @@ struct ProfileScreen: View {
                     Text(T("me.section.rules"))
                 } footer: {
                     if let table = RulesTables.table(for: profile.region) {
-                        Text(T("rules.source", table.source, table.version, table.checked, table.reviewBy))
+                        Text(table.coverageText)
                     } else {
                         Text(T("rules.notVerified", profile.region.phrase))
                     }
@@ -182,12 +182,12 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        try? context.delete(model: Catch.self)
-        try? context.save()
-        badges.reset()
-        SeasonReminders.cancelAll()
-        LocalData.clear()
-        FangLanguage.syncSystem()
+        do {
+            try CatchStore.deleteEverything(context: context, badges: badges)
+            FangLanguage.syncSystem()
+        } catch {
+            UserDefaults.standard.set(true, forKey: LocalData.deleteFailedKey)
+        }
     }
 }
 
@@ -195,6 +195,9 @@ struct ProfileScreen: View {
 enum LocalData {
     /// Wird mit „Alle Daten löschen“ entfernt. Die Zähler der Bestimmungen (`AnalysisQuota`) bleiben, das sagt der Löschdialog.
     static let keys = [WaterView.waterKey, Bait.storageKey, ClubRules.storageKey, SeasonReminders.enabledKey, FangLanguage.key]
+
+    /// Merker für die Meldung „Nicht gelöscht“ (nur bis zum Schließen der Meldung an).
+    static let deleteFailedKey = "fangbuch.deleteFailed"
 
     static func clear(_ defaults: UserDefaults = .standard) {
         for key in keys { defaults.removeObject(forKey: key) }

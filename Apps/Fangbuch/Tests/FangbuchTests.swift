@@ -24,6 +24,21 @@ final class FangbuchTests: XCTestCase {
         RuleCheck.evaluate(species: species, region: region, date: date, length: length, calendar: calendar).verdict
     }
 
+    /// Reine Rechnung der Tabelle, ohne Blick auf den Beleg: prüft, dass die eingetragenen Werte richtig angewendet werden.
+    private func computed(_ species: FishSpecies, _ region: FishingRegion, _ date: Date, _ length: LengthInfo) throws -> Verdict {
+        let rule = try XCTUnwrap(RulesTables.table(for: region, now: date)?.rule(for: species))
+        return RuleCheck.computed(rule, date: date, length: length, calendar: calendar).verdict
+    }
+
+    /// Die Rechnung ergäbe Grün, aber der Eintrag ist nicht am amtlichen Text belegt: Angezeigt wird nie Grün.
+    private func assertUnprovenGreen(_ species: FishSpecies, _ region: FishingRegion, _ date: Date, _ length: LengthInfo,
+                                     line: UInt = #line) throws {
+        XCTAssertEqual(try computed(species, region, date, length), .legal, line: line)
+        let shown = RuleCheck.evaluate(species: species, region: region, date: date, length: length, calendar: calendar)
+        XCTAssertEqual(shown.verdict, .notVerified, line: line)
+        XCTAssertTrue(shown.unproven, line: line)
+    }
+
     // MARK: KI-Antwort
 
     func testDemoDecodes() throws {
@@ -105,11 +120,11 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(verdict(.pike, .by, day(15, 11), .unknown), .measure)
     }
 
-    func testYearWrapAndProtected() {
+    func testYearWrapAndProtected() throws {
         XCTAssertEqual(verdict(.brown_trout, .by, day(1, 1), .measured(40)), .closedSeason)
         XCTAssertEqual(verdict(.brown_trout, .by, day(1, 6), .measured(40)), .legal)
         XCTAssertEqual(verdict(.sturgeon, .by, day(1, 6), .measured(100)), .protected)
-        XCTAssertEqual(verdict(.perch, .by, day(1, 6), .unknown), .legal)
+        try assertUnprovenGreen(.perch, .by, day(1, 6), .unknown)
     }
 
     func testOtherRegionsAreNotVerified() {
@@ -127,10 +142,11 @@ final class FangbuchTests: XCTestCase {
         XCTAssertNil(RulesTables.table(for: .nw, now: day(1, 1, 2028)))
     }
 
-    func testNorthRhineWestphalia() {
-        XCTAssertEqual(verdict(.zander, .nw, day(15, 4), .measured(60)), .closedSeason)
-        XCTAssertEqual(verdict(.zander, .nw, day(15, 6), .measured(41)), .legal)
-        XCTAssertEqual(verdict(.burbot, .nw, day(15, 6), .measured(41)), .protected)
+    func testNorthRhineWestphalia() throws {
+        // 2027: Die Fassung gilt erst ab 3.7.2026.
+        XCTAssertEqual(verdict(.zander, .nw, day(15, 4, 2027), .measured(60)), .closedSeason)
+        XCTAssertEqual(verdict(.zander, .nw, day(15, 6, 2027), .measured(41)), .legal)
+        XCTAssertEqual(verdict(.burbot, .nw, day(15, 6, 2027), .measured(41)), .protected)
         // Unlisted species are unknown to our table: never green.
         XCTAssertEqual(verdict(.perch, .nw, day(15, 6), .unknown), .notVerified)
         XCTAssertEqual(verdict(.perch, .nw, day(15, 6), .measured(30)), .notVerified)
@@ -138,38 +154,39 @@ final class FangbuchTests: XCTestCase {
         let eel = RuleCheck.evaluate(species: .eel, region: .nw, date: day(15, 10), length: .measured(60), calendar: calendar)
         XCTAssertEqual(eel.verdict, .checkArea)
         XCTAssertEqual(eel.areaNote, "area.nw.rhine")
-        XCTAssertEqual(verdict(.eel, .nw, day(15, 6), .measured(60)), .legal)
+        try assertUnprovenGreen(.eel, .nw, day(15, 6, 2027), .measured(60))
     }
 
-    func testLowerSaxony() {
+    func testLowerSaxony() throws {
         XCTAssertEqual(verdict(.pike, .ni, day(1, 2), .measured(60)), .closedSeason)
-        XCTAssertEqual(verdict(.pike, .ni, day(16, 4), .measured(42)), .legal)
+        try assertUnprovenGreen(.pike, .ni, day(16, 4), .measured(42))
         XCTAssertEqual(verdict(.zander, .ni, day(15, 6), .measured(34)), .undersized)
         XCTAssertEqual(verdict(.asp, .ni, day(15, 6), .measured(60)), .protected)
         // Eel 30 cm: undersized by the general 35 cm, but 28 cm applies in coastal districts.
         XCTAssertEqual(verdict(.eel, .ni, day(15, 6), .measured(30)), .checkArea)
         XCTAssertEqual(verdict(.brown_trout, .ni, day(1, 1), .measured(30)), .closedSeason)
         XCTAssertEqual(verdict(.perch, .ni, day(1, 1), .unknown), .notVerified)
-        XCTAssertTrue(FishingRegion.ni.isVerified)
+        XCTAssertEqual(FishingRegion.ni.coverage, .unproven)
+        XCTAssertFalse(FishingRegion.ni.hasProvenRules)
     }
 
-    func testBadenWuerttemberg() {
+    func testBadenWuerttemberg() throws {
         XCTAssertEqual(verdict(.pike, .bw, day(1, 3), .measured(60)), .closedSeason)
         // Main: pike closed from 1 February, elsewhere from 15 February.
         XCTAssertEqual(verdict(.pike, .bw, day(5, 2), .measured(60)), .checkArea)
-        XCTAssertEqual(verdict(.pike, .bw, day(1, 7), .measured(60)), .legal)
+        try assertUnprovenGreen(.pike, .bw, day(1, 7), .measured(60))
         XCTAssertEqual(verdict(.brown_trout, .bw, day(1, 7), .measured(30)), .checkArea)
-        XCTAssertEqual(verdict(.brown_trout, .bw, day(1, 7), .measured(40)), .legal)
+        try assertUnprovenGreen(.brown_trout, .bw, day(1, 7), .measured(40))
         XCTAssertEqual(verdict(.whitefish, .bw, day(5, 1), .measured(40)), .closedSeason)
         XCTAssertEqual(verdict(.sea_trout, .bw, day(1, 7), .measured(60)), .protected)
     }
 
-    func testHesseHarvestSlot() {
+    func testHesseHarvestSlot() throws {
         XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(70)), .legal)
         XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(95)), .oversized)
         XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(89.5)), .borderline)
         XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(45)), .undersized)
-        XCTAssertEqual(verdict(.zander, .he, day(1, 7), .measured(80)), .legal)
+        try assertUnprovenGreen(.zander, .he, day(1, 7), .measured(80))
         XCTAssertEqual(verdict(.burbot, .he, day(1, 7), .measured(40)), .protected)
         XCTAssertTrue(Verdict.oversized.suggestsRelease)
     }
@@ -189,11 +206,11 @@ final class FangbuchTests: XCTestCase {
         XCTAssertNil(chubConfirmed.lookalike)
         XCTAssertNotEqual(chubConfirmed.verdict, .closedSeason)
         // Even a well visible species needs confirmation before green.
-        let high = RuleCheck.evaluate(species: .roach, confidence: "high", alternatives: [], region: .by,
-                                      date: day(15, 3), length: .measured(20), calendar: calendar)
+        let high = RuleCheck.evaluate(species: .burbot, confidence: "high", alternatives: [], region: .by,
+                                      date: day(15, 3), length: .measured(60), calendar: calendar)
         XCTAssertEqual(high.verdict, .confirmSpecies)
-        let confirmed = RuleCheck.evaluate(species: .roach, confidence: "confirmed", alternatives: [.rudd], region: .by,
-                                           date: day(15, 3), length: .measured(20), calendar: calendar)
+        let confirmed = RuleCheck.evaluate(species: .burbot, confidence: "confirmed", alternatives: [.catfish], region: .by,
+                                           date: day(15, 3), length: .measured(60), calendar: calendar)
         XCTAssertEqual(confirmed.verdict, .legal)
         // A red verdict stays red.
         let closed = RuleCheck.evaluate(species: .pike, confidence: "low", alternatives: [], region: .by,
@@ -219,9 +236,9 @@ final class FangbuchTests: XCTestCase {
         // Club closed season across the year end.
         var season = ClubRule()
         season.fromDay = 1; season.fromMonth = 12; season.toDay = 31; season.toMonth = 1
-        XCTAssertEqual(RuleCheck.evaluate(species: .perch, region: .by, date: day(10, 1), length: .measured(25),
+        XCTAssertEqual(RuleCheck.evaluate(species: .burbot, region: .by, date: day(10, 1), length: .measured(60),
                                           club: season, calendar: calendar).verdict, .closedSeason)
-        XCTAssertEqual(RuleCheck.evaluate(species: .perch, region: .by, date: day(10, 3), length: .measured(25),
+        XCTAssertEqual(RuleCheck.evaluate(species: .burbot, region: .by, date: day(10, 3), length: .measured(60),
                                           club: season, calendar: calendar).verdict, .legal)
         XCTAssertTrue(ClubRule().isEmpty)
     }
@@ -255,8 +272,8 @@ final class FangbuchTests: XCTestCase {
         var back = OnboardingAnswers()
         profile.apply(to: &back)
         XCTAssertEqual(AnglerProfile(answers: back), profile)
-        XCTAssertTrue(FishingRegion.by.isVerified)
-        XCTAssertFalse(FishingRegion.sh.isVerified)
+        XCTAssertTrue(FishingRegion.by.hasProvenRules)
+        XCTAssertFalse(FishingRegion.sh.hasTable)
     }
 
     // MARK: Fangbuch

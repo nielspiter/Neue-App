@@ -96,8 +96,37 @@ enum FishingRegion: String, CaseIterable, Identifiable {
     case bw, by, be, bb, hb, hh, he, mv, ni, nw, rp, sl, sn, st, sh, th, at, ch, other
     var id: String { rawValue }
     var title: String { T("region.\(rawValue)") }
-    var symbol: String { RulesTables.table(for: self) == nil ? "mappin.circle" : "checkmark.seal.fill" }
-    var isVerified: Bool { RulesTables.table(for: self) != nil }
+    /// Wie viel der Tabelle dieser Region am amtlichen Text belegt ist.
+    enum Coverage: Equatable {
+        case none, unproven, partial, full
+        var title: String {
+            switch self {
+            case .none: return T("region.notVerified")
+            case .unproven: return T("region.unproven")
+            case .partial: return T("region.partial")
+            case .full: return T("region.verified")
+            }
+        }
+    }
+
+    static func coverage(of table: RegionTable?) -> Coverage {
+        guard let table else { return .none }
+        if table.provenCount == 0 { return .unproven }
+        return table.provenCount == table.rules.count ? .full : .partial
+    }
+
+    var coverage: Coverage { Self.coverage(of: RulesTables.table(for: self)) }
+    /// Das Siegel nur, wenn wirklich jeder Eintrag belegt ist.
+    var symbol: String {
+        switch coverage {
+        case .none: return "mappin.circle"
+        case .unproven, .partial: return "doc.text"
+        case .full: return "checkmark.seal.fill"
+        }
+    }
+    var hasTable: Bool { coverage != .none }
+    /// Mindestens ein belegter Eintrag: Nur dann gibt es Grün und Erinnerungen.
+    var hasProvenRules: Bool { coverage == .partial || coverage == .full }
     /// Für Sätze wie „Für … haben wir die Regeln noch nicht geprüft“ („dein Land“ statt „Anderes Land“).
     var phrase: String { self == .other ? T("region.other.phrase") : title }
 }
@@ -253,6 +282,8 @@ final class Catch {
     @discardableResult
     func changeLength(to value: Double) -> Bool {
         guard measured else { return false }
+        // Beim Löschen der Ziffern ist das Feld kurz leer: Der alte Messwert bleibt, bis eine neue Zahl dasteht.
+        guard value > 0 else { return true }
         lengthCm = value
         refreshVerdict()
         return true
@@ -260,6 +291,7 @@ final class Catch {
 
     /// Nach der Bestätigung „selbst gemessen“.
     func confirmMeasured(_ value: Double) {
+        guard value > 0 else { return }
         lengthCm = value
         measured = true
         refreshVerdict()
@@ -317,7 +349,7 @@ final class Catch {
     var outcome: RuleOutcome {
         RuleCheck.evaluate(species: fishSpecies, confidence: confidence,
                            alternatives: alternativesRaw.split(separator: ",").compactMap { FishSpecies(rawValue: String($0)) },
-                           region: region, date: date, length: lengthInfo, club: ClubRules.rule(for: fishSpecies))
+                           region: region, date: date, length: lengthInfo, water: water, club: ClubRules.rule(for: fishSpecies))
     }
 
     /// Nach einer Änderung (Länge, Art) die Einordnung neu berechnen und merken.

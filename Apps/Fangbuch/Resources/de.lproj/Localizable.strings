@@ -12,7 +12,7 @@
 "q.welcome.sub" = "Fang aufs Foto, Rest erledigt Finmetra.";
 "q.welcome.b3" = "Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Die Gewässernamen bleiben auf deinem iPhone; fürs Wetter geht nur der ungefähre Ort an Apple.";
 "q.state.title" = "Wo angelst du meistens?";
-"q.state.sub" = "Schonmaß und Schonzeit sind je Bundesland verschieden. Geprüft sind bisher Bayern, Baden-Württemberg, Hessen, Niedersachsen und Nordrhein-Westfalen.";
+"q.state.sub" = "Schonmaß und Schonzeit sind je Bundesland verschieden. Tabellen gibt es für Bayern, Baden-Württemberg, Hessen, Niedersachsen und Nordrhein-Westfalen. Grün zeigen wir nur bei Regeln, die am amtlichen Text bestätigt sind, bisher vor allem in Bayern.";
 "q.finish" = "Mein Fangbuch anlegen";
 "region.bw" = "Baden-Württemberg";
 "region.by" = "Bayern";
@@ -50,13 +50,13 @@
 "plan.subtitle" = "Fang, Ampel und Fangbuch für %@.";
 "plan.how" = "So läuft ein Fang";
 "plan.how.1" = "Fisch flach neben ein Maßband legen, dann ein Foto machen.";
-"plan.how.2" = "Die Ampel prüft Länge und Datum gegen die amtliche Tabelle deines Bundeslands. Selbst gemessen? Einfach eintragen.";
+"plan.how.2" = "Die Ampel prüft Länge und Datum gegen die Tabelle deines Bundeslands. Grün gibt es nur bei bestätigten Regeln und selbst gemessener Länge.";
 "plan.how.3" = "Zurücksetzen oder entnehmen, Gewässer und Köder ins Fangbuch.";
 "plan.cta" = "Zum Fangbuch";
 "paywall.headline" = "Fisch bestimmen, Schonmaß prüfen";
 "paywall.sub" = "Ohne Abo bestimmst du 3 Fänge gratis, ohne Ablaufdatum. Mit Abo bestimmst du bis zu %d Fänge am Tag und %d im Monat per Foto. Eintragen ohne Foto und die Ampel gehen ohne Grenze.";
 "paywall.b.scans" = "Fischart bestimmen";
-"paywall.b.rules" = "Ampel für 5 Bundesländer";
+"paywall.b.rules" = "Ampel nach Landestabelle";
 "paywall.b.log" = "Fangbuch mit Gewässer und Köder";
 "paywall.b.records" = "Rekorde und Köder-Statistik";
 "paywall.b.export" = "Fangliste und Sicherung";
@@ -87,7 +87,6 @@
 "result.weight" = "Gewicht";
 "result.weight.value" = "ca. %@";
 "result.measure.toggle" = "Selbst nachgemessen";
-"result.measure.value" = "Länge: %@";
 "result.measure.hint" = "Gemessen wird von der Maulspitze bis zum Ende der Schwanzflosse.";
 "board.min" = "Schonmaß %@";
 "board.a11y.length" = "Länge %@";
@@ -116,7 +115,7 @@
 "result.saved" = "Im Fangbuch gespeichert";
 "result.saved.record" = "Neuer persönlicher Rekord!";
 "result.done" = "Fertig";
-"detail.measure.hint" = "Länge ändern: nach kurzer Bestätigung zählt sie als selbst gemessen.";
+"detail.measure.hint" = "Nur eine Zahl, die du selbst gemessen hast, zählt für Ampel und Rekorde.";
 "detail.date" = "Gefangen am";
 "detail.delete" = "Fang löschen";
 "detail.delete.confirm" = "Diesen Fang wirklich löschen?";
@@ -237,9 +236,8 @@
 "result.species.edit" = "Andere Art wählen";
 "rules.allYear" = "ganzjährig geschont";
 "rules.range" = "%@ bis %@";
-"rules.source" = "Quelle: %@, %@. Geprüft am %@, gilt bis zur nächsten Prüfung am %@.";
 "rules.notVerified" = "Für %@ haben wir die Regeln noch nicht geprüft. Bitte bei der Fischereibehörde oder im Erlaubnisschein nachsehen.";
-"rules.speciesNotListed" = "Diese Art steht nicht in unserer geprüften Tabelle. Bitte selbst nachsehen.";
+"rules.speciesNotListed" = "Diese Art steht nicht in unserer Tabelle. Bitte selbst nachsehen.";
 "rules.stricter" = "Vereins- und Gewässerregeln können strenger sein. Bitte selbst prüfen.";
 "area.by.erw" = "Gilt laut Verordnung nur im Gebiet von Elbe, Rhein und Weser.";
 "area.by.d" = "Gilt laut Verordnung nur im Donau-Gebiet.";
@@ -263,7 +261,7 @@
 "verdict.checkArea" = "Bitte Gewässer prüfen";
 "verdict.checkArea.d" = "Eine strengere Regel gilt nur in bestimmten Gewässern.";
 "verdict.notVerified" = "Regeln nicht geprüft";
-"verdict.notVerified.d" = "Dafür haben wir keine geprüfte Tabelle. Bitte bei der Behörde oder im Erlaubnisschein nachsehen.";
+"verdict.notVerified.d" = "Dafür haben wir keine bestätigte Regel. Bitte bei der Behörde oder im Erlaubnisschein nachsehen.";
 "plan.region.verified" = "Regeln für dein Bundesland sind geprüft";
 "plan.region.notVerified" = "Regeln für dein Bundesland noch nicht geprüft";
 "plan.today" = "Deine Zielfische heute";
@@ -279,7 +277,7 @@
 "reminder.end.title" = "Schonzeit vorbei: %@";
 "reminder.end.body" = "Die Schonzeit laut Tabelle für %@ ist vorbei. Schonmaß und Regeln deines Gewässers gelten weiter.";
 "profile.section.targets" = "Zielfische und Erinnerungen";
-"profile.targets.footer" = "Erinnerungen gibt es nur für Bundesländer mit geprüfter Tabelle.";
+"profile.targets.footer" = "Erinnerungen gibt es nur für Schonzeiten, die am amtlichen Text bestätigt sind.";
 "profile.reminders.denied" = "Mitteilungen sind ausgeschaltet, darum ist nichts geplant. Du kannst sie in den iPhone-Einstellungen erlauben und hier wieder einschalten.";
 "plan.subtitle.other" = "Fang, Ampel und Fangbuch in einer App.";
 "club.applied" = "Nach deiner eigenen Vereins- oder Gewässerregel.";
@@ -314,7 +312,7 @@
 "calendar.min" = "Schonmaß %@";
 "calendar.noSeason" = "keine Schonzeit";
 "calendar.areaOnly" = "%@ (nur in bestimmten Gewässern)";
-"calendar.unlisted" = "Arten, die hier fehlen, haben wir nicht geprüft. Bitte selbst nachsehen.";
+"calendar.unlisted" = "Arten, die hier fehlen, stehen nicht in unserer Tabelle. Bitte selbst nachsehen.";
 "moon.new" = "Neumond";
 "moon.waxing" = "Zunehmend";
 "moon.full" = "Vollmond";
@@ -360,8 +358,8 @@
 "records.estimated" = "geschätzt, kein Rekord";
 "q.welcome.l1" = "Hecht, 78 cm, selbst gemessen";
 "q.welcome.l1.detail" = "Schonmaß in Bayern 50 cm, außerhalb der Schonzeit: laut Tabelle maßig";
-"q.welcome.l2" = "Regel aus der amtlichen Tabelle";
-"q.welcome.l2.detail" = "Mit Quelle und Prüfdatum, geprüft für 5 Bundesländer";
+"q.welcome.l2" = "Regel mit amtlicher Quelle";
+"q.welcome.l2.detail" = "Grün gibt es nur, wenn die Regel am amtlichen Text bestätigt ist";
 "q.welcome.privacy" = "Dein Fangbuch bleibt auf dem iPhone. Zur Auswertung gehen Foto, Bundesland, Zielfische und eine Notiz, falls du eine schreibst – von uns nicht gespeichert und nicht zum Training verwendet. Fürs Wetter nur der ungefähre Ort an Apple.";
 "calendar.status.area" = "je nach Gewässer";
 "detail.measure.confirm" = "Selbst gemessen?";
@@ -398,7 +396,6 @@
 "season.today.none" = "Laut Tabelle hat heute keiner deiner Zielfische landesweit Schonzeit.";
 "season.today.one" = "%@ ist geschont.";
 "season.today.many" = "%@ sind geschont.";
-"season.today.source" = "Laut geprüfter Tabelle, Stand %@ · ohne Gewähr";
 
 /* „Ich“ nach Entwurf Profil-A1 */
 "me.section.rules" = "Regeln";
@@ -496,7 +493,7 @@
 "cap.stillWorks" = "Fangbuch, Rekorde, Beißzeit und Fangliste gehen weiter wie immer. Gezählt wird nur auf diesem iPhone.";
 "core.terms" = "AGB";
 "core.delete.message" = "Fänge, Fotos, Rekorde, Vereinsregeln, Erinnerungen und Einstellungen werden von diesem iPhone gelöscht. Sicherungsdateien, die du selbst abgelegt hast, bleiben. Dein Abo und die Zahl der schon genutzten Bestimmungen bleiben bestehen.";
-"reminder.nothing" = "Nichts geplant: Für deine Zielfische steht keine Schonzeit mit festem Datum in der Tabelle.";
+"reminder.nothing" = "Nichts geplant: Für deine Zielfische gibt es keinen bestätigten Schonzeit-Termin in der Zeit, für die unsere Tabelle gilt.";
 "reminder.planned" = "Geplante Erinnerungen: %d · nächste am %@";
 "table.rig" = "Montage";
 "table.released" = "zurück";
@@ -531,3 +528,27 @@
 "band.area" = "Gestrichelt: gilt nur in bestimmten Gewässern.";
 "settings.language.hint" = "Bezahlseite, Zustimmung und Einstellungen wechseln, wenn du die App das nächste Mal neu öffnest.";
 "area.he.carp" = "Die hessische Verordnung nennt den Karpfen nur als Wildform. Ob dein Karpfen dazu zählt, sagt dir dein Verein oder die Fischereibehörde.";
+
+/* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */
+"rules.proof" = "Quelle: %@, %@. Mit dem amtlichen Text verglichen am %@.";
+"rules.unproven" = "Dieser Wert ist nicht am amtlichen Text bestätigt. Bitte dort nachsehen.";
+"rules.official" = "Zur amtlichen Stelle: %@, %@";
+"rules.coverage" = "Quelle: %@, %@. Am amtlichen Text bestätigte Arten: %d von %d.";
+"rules.before" = "An diesem Fangtag galt unsere Tabelle nicht. Darum gibt es dazu keine Auskunft.";
+"scope.lake" = "Gilt nicht für den Bodensee: Dort gibt es eigene Regeln.";
+"scope.lake.here" = "Am Bodensee gelten eigene Verordnungen, die wir nicht haben. Bitte bei der Fischereibehörde nachsehen.";
+"scope.lake.whitefish" = "Am Bodensee gelten für Felchen eigene Regeln. Bitte zuerst das Gewässer prüfen.";
+"scope.inland" = "Gilt nur für Binnengewässer, nicht für Küste und Flussmündungen.";
+"scope.coast.here" = "An der Küste gelten eigene Regeln, die wir nicht haben. Bitte bei der Fischereibehörde nachsehen.";
+"season.today.proven" = "Mit dem amtlichen Text verglichen am %@ · ohne Gewähr";
+"season.today.unproven" = "Nicht am amtlichen Text bestätigt: %@";
+"season.today.noAnswer" = "Für heute gibt es keine bestätigte Schonzeit-Auskunft.";
+"plan.status.unproven" = "nicht bestätigt";
+"region.partial" = "Regeln teilweise bestätigt";
+"region.unproven" = "Regeln noch nicht bestätigt";
+"measure.estimate" = "Schätzung aus dem Foto: %@. Sie zählt nicht als Messung.";
+"measure.apply" = "Als gemessen übernehmen";
+"backup.restore.failed" = "Die Sicherung ist lesbar, ließ sich aber nicht speichern. Ist auf dem iPhone noch Platz frei? An deinem Fangbuch wurde nichts geändert.";
+"delete.failed.title" = "Nicht gelöscht";
+"delete.failed.body" = "Das Löschen hat nicht geklappt, deine Fänge sind noch da. Bitte versuch es noch einmal.";
+"manual.photo.failed" = "Das Bild ließ sich nicht laden. Bitte wähle ein anderes.";

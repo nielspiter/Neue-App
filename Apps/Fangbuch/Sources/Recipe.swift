@@ -116,7 +116,7 @@ enum AppRecipe {
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
                 // Echtes Beispiel: gemeinfreies Hechtfoto, Ergebnis wie es die App für Bayern zeigt (Schonmaß 50 cm).
                 kind: .showcase(imageName: "demo-hecht.jpg", lines: [
-                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.detail"), systemImage: "checkmark.seal.fill"),
+                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.detail"), systemImage: "ruler"),
                     ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.detail"), systemImage: "doc.text")
                 ], footnote: T("q.welcome.privacy"))
             ),
@@ -124,7 +124,7 @@ enum AppRecipe {
                 id: "state", title: T("q.state.title"), subtitle: T("q.state.sub"),
                 kind: .choice(FishingRegion.allCases.map {
                     OnboardingOption($0.rawValue, title: $0.title,
-                                     subtitle: $0.isVerified ? T("region.verified") : T("region.notVerified"),
+                                     subtitle: $0.coverage.title,
                                      systemImage: $0.symbol)
                 })
             ),

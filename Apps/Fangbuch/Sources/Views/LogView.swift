@@ -12,7 +12,8 @@ struct LogView: View {
     @State private var showManual = false
     @State private var opened: Catch?
     @State private var showBackup = false
-    @State private var pendingDelete: Catch?
+    @State private var deletion = DeletionRequest()
+    @State private var deleteFailed = false
     let onScan: () -> Void
     /// `true`: im Bereich „Ich“ geöffnet (dort gibt es schon einen Navigationsstapel).
     var embedded = false
@@ -54,13 +55,17 @@ struct LogView: View {
         .fangTopBar()
         .navigationDestination(item: $opened) { item in CatchDetailView(item: item) }
         .navigationDestination(isPresented: $showBackup) { BackupView() }
-        .confirmationDialog(T("detail.delete.confirm"), isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
-                            titleVisibility: .visible) {
+        .confirmationDialog(T("detail.delete.confirm"), isPresented: Binding(get: { deletion.isAsking }, set: { if !$0 { deletion.cancel() } }),
+                            titleVisibility: .visible, presenting: deletion.item) { asked in
             Button(T("detail.delete"), role: .destructive) {
-                if let item = pendingDelete { delete([item]) }
-                pendingDelete = nil
+                do { try deletion.confirm(asked, in: context) } catch { deleteFailed = true }
             }
-            Button(T("common.cancel"), role: .cancel) { pendingDelete = nil }
+            Button(T("common.cancel"), role: .cancel) { deletion.cancel() }
+        }
+        .alert(T("delete.failed.title"), isPresented: $deleteFailed) {
+            Button(T("common.close"), role: .cancel) {}
+        } message: {
+            Text(T("delete.failed.body"))
         }
         .sheet(isPresented: $showManual) { ManualEntryView() }
         .toolbar {
@@ -98,7 +103,7 @@ struct LogView: View {
                             .buttonStyle(.plain)
                             .fangRow()
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                Button(T("detail.delete")) { pendingDelete = item }
+                                Button(T("detail.delete")) { deletion.ask(item) }
                                     .tint(FangStyle.bad)
                             }
                     }
@@ -201,10 +206,6 @@ struct LogView: View {
             .overlay(alignment: .bottom) { Rectangle().fill(FangStyle.hairline).frame(height: FangStyle.hair) }
     }
 
-    private func delete(_ items: [Catch]) {
-        for item in items { context.delete(item) }
-        try? context.save()
-    }
 }
 
 /// Seiten des Fangbuchs: Angeltage, neueste zuerst, mit Monatswechsel (reine Logik, getestet).

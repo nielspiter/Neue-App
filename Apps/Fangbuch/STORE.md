@@ -12,7 +12,7 @@ Grundlage: `APP.md`, `SOLL.md`, `LEITBILD.md` (Stand 14.12.2026), `Sources/Recip
 Regeln für diesen Text:
 - Art, Länge und Gewicht heißen überall „Schätzung“ bzw. „ca.“. Immer dazu: „bitte nachmessen“. Grün gibt es in der App erst mit
   bestätigter Art und selbst gemessener Länge; der Text verspricht nicht mehr.
-- Schonmaß und Schonzeit nur für die fünf geprüften Bundesländer (Bayern, Baden-Württemberg, Hessen, Niedersachsen,
+- Schonmaß und Schonzeit nur für fünf Bundesländer mit Tabelle (Bayern, Baden-Württemberg, Hessen, Niedersachsen,
   Nordrhein-Westfalen, Tabellen in `Sources/Rules.swift`, Prüfdatum 28.11.2026). Immer „ohne Gewähr, keine Erlaubnis,
   Gewässerordnung geht vor“. Andere Bundesländer, Österreich, die Schweiz und alle anderen Länder: „Regeln nicht geprüft“.
 - In den Texten für andere Länder steht ausdrücklich, dass die Regel-Prüfung derzeit nur fünf deutsche Bundesländer abdeckt
@@ -60,11 +60,11 @@ SO GEHT'S
 • Eintragen: Gewässer, Köder, entnommen oder zurückgesetzt.
 
 SCHONMASS UND SCHONZEIT
-• Geprüfte Tabellen für Bayern, Baden-Württemberg, Hessen, Niedersachsen und Nordrhein-Westfalen, mit Quelle und Stand. Die Regel kommt aus der Tabelle auf deinem iPhone, nicht von der KI.
+• Tabellen für Bayern, Baden-Württemberg, Hessen, Niedersachsen und Nordrhein-Westfalen mit amtlicher Quelle. Am amtlichen Text bestätigt sind bisher vor allem Arten in Bayern; alles andere ist als nicht bestätigt markiert und wird nie grün. Für Bodensee und Küste gibt es keine Auskunft. Die Regel kommt aus der Tabelle auf deinem iPhone, nicht von der KI.
 • Die Ampel zeigt: maßig, knapp (nachmessen), untermaßig, Schonzeit oder ganzjährig geschont.
 • Für die übrigen Bundesländer, Österreich und die Schweiz steht „Regeln nicht geprüft“. Fangbuch, Rekorde und Statistik gehen dort trotzdem.
 • Eigene Vereins- oder Gewässerregel eintragen; die strengere zählt.
-• Schonzeit-Erinnerungen für deine Zielfische (in den geprüften Bundesländern).
+• Schonzeit-Erinnerungen für deine Zielfische (nur für bestätigte Schonzeiten).
 • Alles ohne Gewähr und keine Erlaubnis: Gewässerordnung und Erlaubnisschein gehen vor.
 
 DEIN FANGBUCH
@@ -92,7 +92,7 @@ PREMIUM
 
 Nicht in den Stichwörtern, weil schon in Name oder Untertitel: Fische, bestimmen, Fangtagebuch, Schonmaß.
 
-**Neu in dieser Version (181):** Erste Version: Fang fotografieren, Art und Länge als Schätzung, Messbrett mit Schonmaß für fünf geprüfte Bundesländer, privates Fangbuch mit Rekorden, Köder-Statistik und Fangliste.
+**Neu in dieser Version (181):** Erste Version: Fang fotografieren, Art und Länge als Schätzung, Messbrett mit Schonmaß für fünf Bundesländer, privates Fangbuch mit Rekorden, Köder-Statistik und Fangliste.
 
 ## English (UK)
 
@@ -113,7 +113,7 @@ HOW IT WORKS
 • Log it: water, bait, kept or released.
 
 SIZE LIMITS AND CLOSED SEASONS
-Rule checks currently cover five German states only: Bavaria, Baden-Württemberg, Hesse, Lower Saxony and North Rhine-Westphalia, from checked tables with source and date. The rule comes from the table on your iPhone, never from the AI. Everywhere else the app shows "Rules not checked yet", while catch log, species estimate, measuring board and statistics work as usual. You can add your own club or water rule. Always without guarantee and not a permit: your local rules and licence come first.
+Rule checks currently cover five German states only: Bavaria, Baden-Württemberg, Hesse, Lower Saxony and North Rhine-Westphalia, from tables with their official source. So far mainly Bavarian species are confirmed against the official text; all other entries are marked as not confirmed and never show green. The rule comes from the table on your iPhone, never from the AI. Everywhere else the app shows "Rules not checked yet", while catch log, species estimate, measuring board and statistics work as usual. You can add your own club or water rule. Always without guarantee and not a permit: your local rules and licence come first.
 
 YOUR LOGBOOK
 • Catches by fishing day with water, bait and weather, filter by species, edit any time.
@@ -161,7 +161,7 @@ COMMENT ÇA MARCHE
 • Note-la : plan d'eau, appât, gardée ou relâchée.
 
 TAILLES ET PÉRIODES DE FERMETURE
-Pour l'instant, la vérification des règles ne couvre que cinq Länder allemands : Bavière, Bade-Wurtemberg, Hesse, Basse-Saxe et Rhénanie-du-Nord-Westphalie, à partir de tableaux vérifiés avec source et date. La règle vient du tableau sur ton iPhone, jamais de l'IA. Partout ailleurs, l'app affiche « règles non vérifiées » ; carnet, estimation de l'espèce, réglette et statistiques fonctionnent normalement. Tu peux ajouter la règle de ton club ou de ton plan d'eau. Sans garantie et sans valeur d'autorisation : la réglementation locale et ta carte de pêche priment.
+Pour l'instant, la vérification des règles ne couvre que cinq Länder allemands : Bavière, Bade-Wurtemberg, Hesse, Basse-Saxe et Rhénanie-du-Nord-Westphalie, à partir de tableaux avec leur source officielle. Pour l'instant, ce sont surtout des espèces de Bavière qui sont confirmées par le texte officiel ; le reste est signalé comme non confirmé et n'apparaît jamais en vert. La règle vient du tableau sur ton iPhone, jamais de l'IA. Partout ailleurs, l'app affiche « règles non vérifiées » ; carnet, estimation de l'espèce, réglette et statistiques fonctionnent normalement. Tu peux ajouter la règle de ton club ou de ton plan d'eau. Sans garantie et sans valeur d'autorisation : la réglementation locale et ta carte de pêche priment.
 
 TON CARNET
 • Prises par journée de pêche avec plan d'eau, appât et météo, filtre par espèce, modifiables à tout moment.
@@ -209,7 +209,7 @@ ASÍ FUNCIONA
 • Anótala: lugar de pesca, cebo, sacrificada o devuelta al agua.
 
 TALLAS MÍNIMAS Y VEDAS
-De momento, la comprobación de normas solo cubre cinco estados federados alemanes: Baviera, Baden-Wurtemberg, Hesse, Baja Sajonia y Renania del Norte-Westfalia, con tablas revisadas, fuente y fecha. La norma sale de la tabla de tu iPhone, nunca de la IA. En el resto de lugares la app muestra «normas no comprobadas»; el diario, la estimación de especie, la regla digital y las estadísticas funcionan igual. Puedes añadir la norma de tu club o de tu coto. Sin garantía y sin valor de permiso: mandan la normativa local y tu licencia.
+De momento, la comprobación de normas solo cubre cinco estados federados alemanes: Baviera, Baden-Wurtemberg, Hesse, Baja Sajonia y Renania del Norte-Westfalia, con tablas y su fuente oficial. Por ahora están confirmadas con el texto oficial sobre todo especies de Baviera; lo demás aparece como sin confirmar y nunca en verde. La norma sale de la tabla de tu iPhone, nunca de la IA. En el resto de lugares la app muestra «normas no comprobadas»; el diario, la estimación de especie, la regla digital y las estadísticas funcionan igual. Puedes añadir la norma de tu club o de tu coto. Sin garantía y sin valor de permiso: mandan la normativa local y tu licencia.
 
 TU DIARIO
 • Capturas por jornada con lugar, cebo y tiempo, filtro por especie, editables cuando quieras.
@@ -257,7 +257,7 @@ COME FUNZIONA
 • Registra: spot, esca, trattenuto o rilasciato.
 
 MISURE MINIME E PERIODI DI DIVIETO
-Per ora il controllo delle regole copre solo cinque Länder tedeschi: Baviera, Baden-Württemberg, Assia, Bassa Sassonia e Renania Settentrionale-Vestfalia, con tabelle verificate, fonte e data. La regola arriva dalla tabella sul tuo iPhone, mai dall'IA. Altrove l'app mostra «regole non verificate»; diario, stima della specie, metro digitale e statistiche funzionano lo stesso. Puoi aggiungere la regola del tuo club o del tuo spot. Senza garanzia e non vale come permesso: contano il regolamento locale e la tua licenza.
+Per ora il controllo delle regole copre solo cinque Länder tedeschi: Baviera, Baden-Württemberg, Assia, Bassa Sassonia e Renania Settentrionale-Vestfalia, con tabelle e la loro fonte ufficiale. Finora sono confermate sul testo ufficiale soprattutto specie della Baviera; il resto è indicato come non confermato e non è mai verde. La regola arriva dalla tabella sul tuo iPhone, mai dall'IA. Altrove l'app mostra «regole non verificate»; diario, stima della specie, metro digitale e statistiche funzionano lo stesso. Puoi aggiungere la regola del tuo club o del tuo spot. Senza garanzia e non vale come permesso: contano il regolamento locale e la tua licenza.
 
 IL TUO DIARIO
 • Catture per giornata con spot, esca e meteo, filtro per specie, modificabili quando vuoi.
@@ -305,7 +305,7 @@ COMO FUNCIONA
 • Regista: local, isco, levado ou devolvido à água.
 
 TAMANHOS MÍNIMOS E DEFESOS
-Por agora, a verificação de regras abrange apenas cinco estados federados alemães: Baviera, Bade-Vurtemberga, Hesse, Baixa Saxónia e Renânia do Norte-Vestefália, com tabelas verificadas, fonte e data. A regra vem da tabela no teu iPhone, nunca da IA. Nos outros sítios a app mostra «regras não verificadas»; o diário, a estimativa da espécie, a régua digital e as estatísticas funcionam na mesma. Podes acrescentar a regra do teu clube ou do teu local. Sem garantia e sem valor de licença: valem a regulamentação local e a tua licença.
+Por agora, a verificação de regras abrange apenas cinco estados federados alemães: Baviera, Bade-Vurtemberga, Hesse, Baixa Saxónia e Renânia do Norte-Vestefália, com tabelas e a respetiva fonte oficial. Por agora estão confirmadas no texto oficial sobretudo espécies da Baviera; o resto aparece como não confirmado e nunca a verde. A regra vem da tabela no teu iPhone, nunca da IA. Nos outros sítios a app mostra «regras não verificadas»; o diário, a estimativa da espécie, a régua digital e as estatísticas funcionam na mesma. Podes acrescentar a regra do teu clube ou do teu local. Sem garantia e sem valor de licença: valem a regulamentação local e a tua licença.
 
 O TEU DIÁRIO
 • Capturas por dia de pesca com local, isco e tempo, filtro por espécie, editáveis quando quiseres.
@@ -353,7 +353,7 @@ ZO WERKT HET
 • Noteer: water, aas, meegenomen of teruggezet.
 
 MINIMUMMATEN EN GESLOTEN TIJDEN
-Regelchecks gelden voorlopig alleen voor vijf Duitse deelstaten: Beieren, Baden-Württemberg, Hessen, Nedersaksen en Noordrijn-Westfalen, op basis van gecontroleerde tabellen met bron en datum. De regel komt uit de tabel op je iPhone, nooit van de AI. Overal elders toont de app „regels niet gecontroleerd”; logboek, soortschatting, meetlat en statistieken werken gewoon. Je kunt de regel van je vereniging of je water zelf toevoegen. Zonder garantie en geen vergunning: lokale regels en je vispas gaan voor.
+Regelchecks gelden voorlopig alleen voor vijf Duitse deelstaten: Beieren, Baden-Württemberg, Hessen, Nedersaksen en Noordrijn-Westfalen, op basis van tabellen met de officiële bron. Tot nu toe zijn vooral soorten in Beieren bevestigd aan de hand van de officiële tekst; de rest staat als niet bevestigd en wordt nooit groen. De regel komt uit de tabel op je iPhone, nooit van de AI. Overal elders toont de app „regels niet gecontroleerd”; logboek, soortschatting, meetlat en statistieken werken gewoon. Je kunt de regel van je vereniging of je water zelf toevoegen. Zonder garantie en geen vergunning: lokale regels en je vispas gaan voor.
 
 JE LOGBOEK
 • Vangsten per visdag met water, aas en weer, filter op soort, altijd te wijzigen.
@@ -401,7 +401,7 @@ JAK TO DZIAŁA
 • Zapisz: łowisko, przynęta, zabrana czy wypuszczona.
 
 WYMIARY OCHRONNE I OKRESY OCHRONNE
-Na razie sprawdzanie przepisów obejmuje tylko pięć krajów związkowych Niemiec: Bawarię, Badenię-Wirtembergię, Hesję, Dolną Saksonię i Nadrenię Północną-Westfalię, na podstawie sprawdzonych tabel ze źródłem i datą. Przepis pochodzi z tabeli w twoim iPhonie, nigdy od AI. W innych miejscach aplikacja pokazuje „przepisy niesprawdzone”; dziennik, szacowanie gatunku, miarka i statystyki działają normalnie. Możesz dodać własny przepis koła lub łowiska. Bez gwarancji i nie zastępuje zezwolenia: pierwszeństwo mają przepisy łowiska i twoja licencja.
+Na razie sprawdzanie przepisów obejmuje tylko pięć krajów związkowych Niemiec: Bawarię, Badenię-Wirtembergię, Hesję, Dolną Saksonię i Nadrenię Północną-Westfalię, na podstawie tabel z urzędowym źródłem. Na razie w tekście urzędowym potwierdzono głównie gatunki z Bawarii; reszta jest oznaczona jako niepotwierdzona i nigdy nie jest zielona. Przepis pochodzi z tabeli w twoim iPhonie, nigdy od AI. W innych miejscach aplikacja pokazuje „przepisy niesprawdzone”; dziennik, szacowanie gatunku, miarka i statystyki działają normalnie. Możesz dodać własny przepis koła lub łowiska. Bez gwarancji i nie zastępuje zezwolenia: pierwszeństwo mają przepisy łowiska i twoja licencja.
 
 TWÓJ DZIENNIK
 • Połowy według dni na rybach z łowiskiem, przynętą i pogodą, filtr według gatunku, edycja w każdej chwili.
@@ -480,7 +480,7 @@ Sechs Bilder, Hochformat. Die ersten drei stehen in der Suche neben dem Namen un
 | 2 | `10-messwert-bestaetigen` | Selbst gemessene Länge eintragen, Einordnung rechnet neu |
 | 3 | `5-fangbuch` | Fangbuch nach Angeltagen mit Gewässer und Köder |
 | 4 | `6-rekorde` | Persönliche Rekorde je Art und Köder-Statistik |
-| 5 | `10-schonzeiten` (DE) / `3-am-wasser` (alle anderen Sprachen) | DE: Schonzeiten-Kalender der geprüften Tabelle. Sonst: „Heute am Wasser“ mit Gewässer und Köder |
+| 5 | `10-schonzeiten` (DE) / `3-am-wasser` (alle anderen Sprachen) | DE: Schonzeiten-Kalender, unbestätigte Arten markiert. Sonst: „Heute am Wasser“ mit Gewässer und Köder |
 | 6 | `3-beisszeit` | Beißzeit aus den eigenen Fängen (Tageszeit, Luftdruck) |
 
 Überschriften je Sprache (höchstens etwa sechs Wörter; zweite Zeile klein, wo angegeben):
@@ -491,7 +491,7 @@ Sechs Bilder, Hochformat. Die ersten drei stehen in der Suche neben dem Namen un
 | 2 | Selbst messen, sofort neu prüfen | Measure it, check it again | Mesure, revérifie aussitôt | Mide y vuelve a comprobar |
 | 3 | Dein Fangbuch, nur auf dem iPhone | Your logbook, only on your iPhone | Ton carnet, sur ton iPhone | Tu diario, solo en tu iPhone |
 | 4 | Rekorde und was wirklich fängt | Personal bests and what works | Records et appâts qui marchent | Récords y cebos que funcionan |
-| 5 | Schonzeiten aus geprüfter Tabelle · *Fünf Bundesländer, ohne Gewähr* | Set water and bait once | Plan d'eau et appât en un geste | Lugar y cebo, una sola vez |
+| 5 | Schonzeiten im Überblick · *Fünf Bundesländer, ohne Gewähr* | Set water and bait once | Plan d'eau et appât en un geste | Lugar y cebo, una sola vez |
 | 6 | Beißzeit aus deinen Fängen · *Keine Vorhersage* | Bite times from your catches · *Not a forecast* | Heures de touche de tes prises · *Pas une prévision* | Picadas según tus capturas · *No es una previsión* |
 
 | Nr. | Italiano | Português | Nederlands | Polski |

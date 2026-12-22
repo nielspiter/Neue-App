@@ -101,8 +101,8 @@ struct SeasonReminderToggle: View {
                 Text(T("plan.reminders")).font(FangStyle.text(.body))
             }
             .tint(FangStyle.chartreuse)
-            .disabled(!profile.region.isVerified)
-            if let text = state?.text ?? (profile.region.isVerified ? nil : T("profile.targets.footer")) {
+            .disabled(!profile.region.hasProvenRules)
+            if let text = state?.text ?? (profile.region.hasProvenRules ? nil : T("profile.targets.footer")) {
                 Text(text)
                     .font(FangStyle.text(.footnote))
                     .foregroundStyle(FangStyle.sub)

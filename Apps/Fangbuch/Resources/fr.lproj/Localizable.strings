@@ -12,7 +12,7 @@
 "q.welcome.sub" = "Photographie ta prise, l'appli fait le reste.";
 "q.welcome.b3" = "La photo est envoyée pour la vérification, nous ne la stockons pas et elle ne sert pas à l'entraînement ; le service d'IA peut conserver brièvement les requêtes. Les noms de plans d'eau restent sur ton iPhone ; pour la météo, seul le lieu approximatif va à Apple.";
 "q.state.title" = "Où pêches-tu d'habitude ?";
-"q.state.sub" = "Les règles varient selon la région. Pour l'instant, la Bavière, le Bade-Wurtemberg, la Hesse, la Basse-Saxe et la Rhénanie-du-Nord-Westphalie sont vérifiés.";
+"q.state.sub" = "Les règles varient selon la région. Il y a des tableaux pour la Bavière, le Bade-Wurtemberg, la Hesse, la Basse-Saxe et la Rhénanie-du-Nord-Westphalie. Le vert n'apparaît que pour les règles confirmées par le texte officiel, pour l'instant surtout en Bavière.";
 "q.finish" = "Créer mon carnet";
 "region.bw" = "Bade-Wurtemberg";
 "region.by" = "Bavière";
@@ -50,13 +50,13 @@
 "plan.subtitle" = "Prise, verdict et carnet pour %@.";
 "plan.how" = "Comment ça marche";
 "plan.how.1" = "Pose le poisson à plat, si possible à côté d'une règle, et prends une photo.";
-"plan.how.2" = "Le verdict compare la longueur et la date au tableau officiel de ta région. Tu as mesuré toi-même ? Saisis simplement la valeur.";
+"plan.how.2" = "Le verdict compare la longueur et la date au tableau de ta région. Le vert demande une règle confirmée et une longueur que tu as mesurée.";
 "plan.how.3" = "Relâche ou garde, puis note le plan d'eau et l'appât.";
 "plan.cta" = "Ouvrir mon carnet";
 "paywall.headline" = "Identifier le poisson, vérifier la taille";
 "paywall.sub" = "Sans abonnement, tu identifies 3 prises gratuitement, sans date limite. Avec l'abonnement, tu identifies jusqu'à %d prises par jour et %d par mois par photo. La saisie sans photo et le verdict restent sans limite.";
 "paywall.b.scans" = "Identifier l'espèce";
-"paywall.b.rules" = "Verdict pour 5 Länder allemands";
+"paywall.b.rules" = "Verdict selon le tableau du Land";
 "paywall.b.log" = "Carnet avec plan d'eau et appât";
 "paywall.b.records" = "Records et stats des appâts";
 "paywall.b.export" = "Liste de prises et sauvegarde";
@@ -87,7 +87,6 @@
 "result.weight" = "Poids";
 "result.weight.value" = "env. %@";
 "result.measure.toggle" = "Je l'ai mesuré";
-"result.measure.value" = "Longueur : %@";
 "result.measure.hint" = "Mesure du bout du museau à l'extrémité de la nageoire caudale.";
 "board.min" = "Taille min. %@";
 "board.a11y.length" = "Longueur %@";
@@ -116,7 +115,7 @@
 "result.saved" = "Enregistré dans ton carnet";
 "result.saved.record" = "Nouveau record personnel !";
 "result.done" = "Terminé";
-"detail.measure.hint" = "Si tu modifies la longueur : après une courte confirmation, elle compte comme mesurée.";
+"detail.measure.hint" = "Seule une valeur que tu as mesurée compte pour le verdict et les records.";
 "detail.date" = "Pris le";
 "detail.delete" = "Supprimer la prise";
 "detail.delete.confirm" = "Supprimer vraiment cette prise ?";
@@ -237,9 +236,8 @@
 "result.species.edit" = "Choisir une autre espèce";
 "rules.allYear" = "protégé toute l'année";
 "rules.range" = "%@ au %@";
-"rules.source" = "Source : %@, %@. Vérifié le %@, valable jusqu'à la prochaine vérification le %@.";
 "rules.notVerified" = "Nous n'avons pas encore vérifié les règles pour %@. Renseigne-toi auprès de l'administration de la pêche ou sur ton permis.";
-"rules.speciesNotListed" = "Cette espèce ne figure pas dans notre tableau vérifié. Renseigne-toi par toi-même.";
+"rules.speciesNotListed" = "Cette espèce ne figure pas dans notre tableau. Renseigne-toi par toi-même.";
 "rules.stricter" = "Les règles du club et du plan d'eau peuvent être plus strictes. Vérifie par toi-même.";
 "area.by.erw" = "Selon la réglementation, cela ne s'applique que dans les bassins de l'Elbe, du Rhin et du Weser.";
 "area.by.d" = "Selon la réglementation, cela ne s'applique que dans le bassin du Danube.";
@@ -263,7 +261,7 @@
 "verdict.checkArea" = "Vérifie ton plan d'eau";
 "verdict.checkArea.d" = "Une règle plus stricte ne s'applique que dans certains plans d'eau.";
 "verdict.notVerified" = "Règles non vérifiées";
-"verdict.notVerified.d" = "Nous n'avons pas de tableau vérifié pour cela. Renseigne-toi auprès de l'administration ou sur ton permis.";
+"verdict.notVerified.d" = "Nous n'avons pas de règle confirmée pour cela. Renseigne-toi auprès de l'administration ou sur ton permis.";
 "plan.region.verified" = "Les règles de ta région sont vérifiées";
 "plan.region.notVerified" = "Règles de ta région pas encore vérifiées";
 "plan.today" = "Tes poissons cibles aujourd'hui";
@@ -279,7 +277,7 @@
 "reminder.end.title" = "Fin de la période de fermeture : %@";
 "reminder.end.body" = "La période de fermeture selon le tableau pour %@ est terminée. La taille minimale et les règles de ton plan d'eau restent valables.";
 "profile.section.targets" = "Poissons cibles et rappels";
-"profile.targets.footer" = "Les rappels ne sont disponibles que pour les régions avec un tableau vérifié.";
+"profile.targets.footer" = "Les rappels n'existent que pour les périodes de fermeture confirmées par le texte officiel.";
 "profile.reminders.denied" = "Les notifications sont désactivées, rien n'est donc prévu. Autorise-les dans les Réglages de l'iPhone puis réactive ici.";
 "plan.subtitle.other" = "Prise, verdict et carnet dans une seule appli.";
 "club.applied" = "Selon la règle de ton club ou de ton plan d'eau.";
@@ -314,7 +312,7 @@
 "calendar.min" = "Taille minimale %@";
 "calendar.noSeason" = "pas de période de fermeture";
 "calendar.areaOnly" = "%@ (seulement dans certains plans d'eau)";
-"calendar.unlisted" = "Nous n'avons pas vérifié les espèces absentes d'ici. Renseigne-toi par toi-même.";
+"calendar.unlisted" = "Les espèces absentes d'ici ne figurent pas dans notre tableau. Renseigne-toi par toi-même.";
 "moon.new" = "Nouvelle lune";
 "moon.waxing" = "Croissante";
 "moon.full" = "Pleine lune";
@@ -360,8 +358,8 @@
 "records.estimated" = "estimé, pas de record";
 "q.welcome.l1" = "Brochet, 78 cm, mesuré par toi";
 "q.welcome.l1.detail" = "Taille minimale en Bavière 50 cm, hors période de fermeture : maillée selon le tableau";
-"q.welcome.l2" = "Règle issue du tableau officiel";
-"q.welcome.l2.detail" = "Avec source et date de vérification, vérifié pour 5 Länder allemands";
+"q.welcome.l2" = "Règle avec sa source officielle";
+"q.welcome.l2.detail" = "Vert seulement si la règle est confirmée par le texte officiel";
 "q.welcome.privacy" = "Ton carnet de prises reste sur ton iPhone. Pour l’analyse, on envoie la photo, ta région, tes espèces cibles et une note si tu en écris une – nous ne les conservons pas et ne les utilisons pas pour l’entraînement. Pour la météo, seule ta position approximative est envoyée à Apple.";
 "calendar.status.area" = "selon le plan d'eau";
 "detail.measure.confirm" = "Mesuré par toi ?";
@@ -398,7 +396,6 @@
 "season.today.none" = "Selon le tableau, aucun de tes poissons cibles n'est en fermeture dans tout le Land aujourd'hui.";
 "season.today.one" = "%@ est fermé.";
 "season.today.many" = "%@ sont fermés.";
-"season.today.source" = "Selon le tableau vérifié, au %@ · sans garantie";
 
 /* "Me" after design Profil-A1 */
 "me.section.rules" = "Règles";
@@ -496,7 +493,7 @@
 "cap.stillWorks" = "Carnet, records, heures de touche et liste des prises fonctionnent comme d'habitude. Le comptage se fait uniquement sur cet iPhone.";
 "core.terms" = "Conditions";
 "core.delete.message" = "Les prises, photos, records, règles de club, rappels et réglages seront supprimés de cet iPhone. Les fichiers de sauvegarde que tu as enregistrés toi-même restent. Ton abonnement et le nombre d'identifications déjà utilisées sont conservés.";
-"reminder.nothing" = "Rien de prévu : le tableau ne contient pas de période de fermeture à dates fixes pour tes poissons cibles.";
+"reminder.nothing" = "Rien de prévu : aucune date de fermeture confirmée pour tes poissons cibles pendant la durée de validité de notre tableau.";
 "reminder.planned" = "Rappels prévus : %d · prochain le %@";
 "table.rig" = "Montage";
 "table.released" = "relâché";
@@ -531,3 +528,27 @@
 "band.area" = "Pointillé : ne vaut que dans certains plans d'eau.";
 "settings.language.hint" = "La page d'abonnement, le consentement et les réglages changent à la prochaine ouverture de l'app.";
 "area.he.carp" = "Le règlement de Hesse ne mentionne que la forme sauvage de la carpe. Demande à ton club ou à l'autorité de pêche si ta carpe en fait partie.";
+
+/* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */
+"rules.proof" = "Source : %@, %@. Comparé au texte officiel le %@.";
+"rules.unproven" = "Cette valeur n'est pas confirmée par le texte officiel. Consulte-le directement.";
+"rules.official" = "Ouvrir le texte officiel : %@, %@";
+"rules.coverage" = "Source : %@, %@. Espèces confirmées par le texte officiel : %d sur %d.";
+"rules.before" = "Notre tableau n'était pas valable le jour de cette prise, nous ne donnons donc pas de réponse.";
+"scope.lake" = "Ne vaut pas pour le lac de Constance, qui a ses propres règles.";
+"scope.lake.here" = "Le lac de Constance a ses propres règlements, que nous n'avons pas. Renseigne-toi auprès de l'administration de la pêche.";
+"scope.lake.whitefish" = "Au lac de Constance, le corégone a ses propres règles. Vérifie d'abord ton plan d'eau.";
+"scope.inland" = "Vaut seulement pour les eaux intérieures, pas pour la côte ni les estuaires.";
+"scope.coast.here" = "La côte a ses propres règles, que nous n'avons pas. Renseigne-toi auprès de l'administration de la pêche.";
+"season.today.proven" = "Comparé au texte officiel le %@ · sans garantie";
+"season.today.unproven" = "Non confirmé par le texte officiel : %@";
+"season.today.noAnswer" = "Pas d'information confirmée sur la fermeture pour aujourd'hui.";
+"plan.status.unproven" = "non confirmé";
+"region.partial" = "Règles en partie confirmées";
+"region.unproven" = "Règles pas encore confirmées";
+"measure.estimate" = "Estimation d'après la photo : %@. Elle ne compte pas comme mesure.";
+"measure.apply" = "Enregistrer comme mesuré";
+"backup.restore.failed" = "La sauvegarde est lisible mais n'a pas pu être enregistrée. Reste-t-il de la place sur l'iPhone ? Ton carnet n'a pas été modifié.";
+"delete.failed.title" = "Non supprimé";
+"delete.failed.body" = "La suppression a échoué, tes prises sont toujours là. Réessaie.";
+"manual.photo.failed" = "L'image n'a pas pu être chargée. Choisis-en une autre.";

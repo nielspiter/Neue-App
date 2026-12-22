@@ -143,7 +143,8 @@ enum CatchBackup {
     }
 
     /// Fänge einlesen. Vorhandene bleiben unverändert, Doppelte werden übersprungen.
-    static func restore(_ file: BackupFile, into context: ModelContext) throws -> Outcome {
+    static func restore(_ file: BackupFile, into context: ModelContext,
+                        commit: (ModelContext) throws -> Void = { try $0.save() }) throws -> Outcome {
         let existing = try context.fetch(FetchDescriptor<Catch>())
         var ids = Set(existing.map(\.uid).filter { !$0.isEmpty })
         var contents = Set(existing.filter { $0.uid.isEmpty }.map {
@@ -161,7 +162,7 @@ enum CatchBackup {
             if record.uid.isEmpty { contents.insert(content) }
         }
         do {
-            try context.save()
+            try commit(context)
         } catch {
             for item in added { context.delete(item) }
             throw error
@@ -340,8 +341,14 @@ struct BackupView: View {
     private func restore(_ url: URL) {
         let access = url.startAccessingSecurityScopedResource()
         defer { if access { url.stopAccessingSecurityScopedResource() } }
+        let file: BackupFile
         do {
-            let file = try CatchBackup.decode(Data(contentsOf: url))
+            file = try CatchBackup.decode(Data(contentsOf: url))
+        } catch {
+            message = Self.message(reading: error)
+            return
+        }
+        do {
             let wasEmpty = catches.isEmpty
             let outcome = try CatchBackup.restore(file, into: context)
             // Eigene Vereinsregeln und Angaben auf diesem iPhone gehen vor.
@@ -358,10 +365,15 @@ struct BackupView: View {
             Achievements.refreshVerdicts(context: context)
             Achievements.evaluate(context: context, badges: badges)
             message = T("backup.restored", outcome.added, outcome.skipped)
-        } catch CatchBackup.BackupError.tooNew {
-            message = T("backup.tooNew")
         } catch {
-            message = T("backup.unreadable")
+            // Die Datei war lesbar, nur das Speichern auf dem iPhone ist gescheitert.
+            message = T("backup.restore.failed")
         }
+    }
+
+    /// Meldung, wenn die Datei selbst nicht zu lesen ist.
+    static func message(reading error: Error) -> String {
+        if case CatchBackup.BackupError.tooNew = error { return T("backup.tooNew") }
+        return T("backup.unreadable")
     }
 }

@@ -24,7 +24,7 @@ struct SeasonPlanView: View {
                 }
                 VStack(alignment: .leading, spacing: 20) {
                     SeasonBandTable(region: profile.region, targets: profile.targets)
-                    if profile.region.isVerified {
+                    if profile.region.hasTable {
                         if !profile.targets.isEmpty { SeasonReminderToggle(profile: profile) }
                     } else {
                         Text(T("plan.unverified.still"))
@@ -72,6 +72,6 @@ struct SeasonPlanView: View {
 
     /// Den Satz über die amtliche Tabelle gibt es nur, wo wir eine haben.
     static func steps(for region: FishingRegion) -> [String] {
-        [T("plan.how.1"), region.isVerified ? T("plan.how.2") : "", T("plan.how.3")].filter { !$0.isEmpty }
+        [T("plan.how.1"), region.hasTable ? T("plan.how.2") : "", T("plan.how.3")].filter { !$0.isEmpty }
     }
 }

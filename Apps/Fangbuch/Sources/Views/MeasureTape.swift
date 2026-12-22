@@ -236,7 +236,7 @@ struct LengthEntry: View {
     }
 
     var body: some View {
-        Stepper {
+        HStack(spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 TextField("0", text: $text)
                     .keyboardType(.decimalPad)
@@ -249,10 +249,14 @@ struct LengthEntry: View {
                 Text(T("table.cm")).font(FangStyle.text(.body))
             }
             .foregroundStyle(FangStyle.ink)
-        } onIncrement: {
-            value = min((value * 2).rounded() / 2 + 0.5, 250)
-        } onDecrement: {
-            value = max((value * 2).rounded() / 2 - 0.5, 0.5)
+            Spacer(minLength: 0)
+            // Plus und Minus erst, wenn eine Zahl dasteht: Aus dem leeren Feld wird nie durch Tippen auf Plus ein Messwert.
+            if value > 0 {
+                Stepper(T("result.length.measured"),
+                        onIncrement: { value = min((value * 2).rounded() / 2 + 0.5, 250) },
+                        onDecrement: { value = max((value * 2).rounded() / 2 - 0.5, 0.5) })
+                .labelsHidden()
+            }
         }
         .onAppear { text = Self.format(value) }
         .onChange(of: text) { _, new in

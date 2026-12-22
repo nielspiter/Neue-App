@@ -29,6 +29,7 @@ struct ManualEntryView: View {
     @State private var note = ""
     @State private var pickedPhoto: PhotosPickerItem?
     @State private var photo: Data?
+    @State private var photoFailed = false
     @State private var saveFailed = false
     @AppStorage(ClubRules.storageKey) private var clubRaw = ""
 
@@ -39,7 +40,7 @@ struct ManualEntryView: View {
     private func outcome(for species: FishSpecies) -> RuleOutcome {
         RuleCheck.evaluate(species: species, region: region, date: date,
                            length: measuredLength > 0 ? .measured(measuredLength) : .unknown,
-                           club: clubRaw.isEmpty ? nil : ClubRules.rule(for: species))
+                           water: water, club: clubRaw.isEmpty ? nil : ClubRules.rule(for: species))
     }
 
     var body: some View {
@@ -48,7 +49,7 @@ struct ManualEntryView: View {
             Form {
                 Section {
                     if let current {
-                        VerdictBanner(verdict: current.verdict, areaNote: current.areaNote)
+                        VerdictBanner(verdict: current.verdict, areaNote: current.areaNote, unproven: current.unproven)
                             .listRowInsets(EdgeInsets())
                             .listRowBackground(Color.clear)
                     } else {
@@ -66,7 +67,7 @@ struct ManualEntryView: View {
                     Picker(T("profile.region"), selection: $region) {
                         ForEach(FishingRegion.allCases) { Text($0.title).tag($0) }
                     }
-                    if let species { RulesSummary(species: species, region: region) }
+                    if let species { RulesSummary(species: species, region: region, water: water) }
                 } header: {
                     Text(T("result.rules"))
                 } footer: {
@@ -89,6 +90,11 @@ struct ManualEntryView: View {
                 Button(T("common.close"), role: .cancel) {}
             } message: {
                 Text(T("save.failed.body"))
+            }
+            .alert(T("save.failed.title"), isPresented: $photoFailed) {
+                Button(T("common.close"), role: .cancel) {}
+            } message: {
+                Text(T("manual.photo.failed"))
             }
             .onAppear(perform: prepare)
             .onChange(of: current?.verdict) { _, new in
@@ -183,9 +189,17 @@ struct ManualEntryView: View {
     private func load(_ item: PhotosPickerItem?) {
         guard let item else { return }
         Task { @MainActor in
-            guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) else { return }
-            photo = ImagePrep.thumbnailJPEG(image)
+            guard let data = try? await item.loadTransferable(type: Data.self), let stored = Self.storedPhoto(from: data) else {
+                photoFailed = true
+                return
+            }
+            photo = stored
         }
+    }
+
+    /// Verkleinertes Bild ohne Kameradaten; keine lesbare Bilddatei ergibt `nil` (getestet).
+    static func storedPhoto(from data: Data) -> Data? {
+        UIImage(data: data).flatMap { ImagePrep.thumbnailJPEG($0) }
     }
 
     private func save() {
@@ -194,16 +208,14 @@ struct ManualEntryView: View {
         let record = length > 0 && CatchInsights.isNewRecord(species: species.title, lengthCm: length, among: catches)
         let item = Self.makeCatch(species: species, region: region, lengthCm: length, bait: bait, rig: rig, water: water, note: note,
                                   released: released, photo: photo, date: date)
-        context.insert(item)
         do {
-            try context.save()
+            try CatchStore.add(item, to: context)
         } catch {
-            context.delete(item)
             saveFailed = true
             return
         }
         Task { @MainActor in
-            await CatchWeather.attach(to: item)
+            await CatchWeather.attach(to: item, in: context)
             try? context.save()
         }
         let trimmed = water.trimmingCharacters(in: .whitespacesAndNewlines)

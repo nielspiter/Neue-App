@@ -280,11 +280,11 @@ Maßband; daneben die Angel App (Schonzeiten aller Länder, ohne Foto und ohne F
 
 | Tabelle | Quelle | Nutzungsrecht | Geltungsbereich | Stand | Ablaufdatum |
 | --- | --- | --- | --- | --- | --- |
-| Bayern | AVBayFiG, Anlage (gesetze-bayern.de) | amtliches Werk, frei (§ 5 UrhG) | Bayern; Gebietsregeln Donau / Elbe-Rhein-Weser als „Gewässer prüfen“ | gültig ab 01.06.2025, geprüft 28.11.2026 | 31.12.2027 |
-| Baden-Württemberg | LFischVO § 1 (landesrecht-bw.de, im Browser gelesen) | amtliches Werk, frei (§ 5 UrhG) | BW; Donau-, Rhein- und Main-Regeln sowie Bachforelle Hochrhein/über 800 m als „Gewässer prüfen“ | gültig ab 04.02.2022, geprüft 28.11.2026 | 31.12.2027 |
-| Hessen | HFischV §§ 1–2 (rv.hessenrecht.hessen.de, im Browser gelesen) | amtliches Werk, frei (§ 5 UrhG) | Hessen; Entnahmefenster (z. B. Hecht 50 bis 90 cm) mit eigener Einordnung „über dem Entnahmefenster“; Karpfen-Regel gilt laut Text für die Wildform, App wendet sie streng auf alle Karpfen an | gültig ab 29.04.2023 (Verordnung gilt bis 31.12.2030), geprüft 28.11.2026 | 31.12.2027 |
-| Niedersachsen | Binnenfischereiordnung §§ 2–4 (NI-VORIS, nicht das Verkündungsblatt) | amtliches Werk, frei (§ 5 UrhG) | Niedersachsen; Aal 28 cm in Küstenkreisen als „Gewässer prüfen“; Besatz-Ausnahme bei Lachs, Meerforelle, Nase, Rapfen, Stör nicht abgebildet (streng: geschont) | zuletzt geändert 22.12.2005, geprüft 28.11.2026 (Fassungsdatum auf den Seiten widersprüchlich) | 31.12.2027 |
-| Nordrhein-Westfalen | LFischVO §§ 1–3 (recht.nrw.de) | amtliches Werk, frei (§ 5 UrhG) | NRW; Rheinhauptstrom und Äschenstrecken als „Gewässer prüfen“ | gültig ab 03.07.2026, geprüft 28.11.2026 | 31.12.2027 |
+| Bayern | AVBayFiG, Anlage (gesetze-bayern.de) | amtliches Werk, frei (§ 5 UrhG) | Bayern; Gebietsregeln Donau / Elbe-Rhein-Weser als „Gewässer prüfen“ | gültig ab 01.06.2025, Beleg je Art siehe `APP.md` | 31.12.2027 |
+| Baden-Württemberg | LFischVO § 1 (landesrecht-bw.de, im Browser gelesen) | amtliches Werk, frei (§ 5 UrhG) | BW; Donau-, Rhein- und Main-Regeln sowie Bachforelle Hochrhein/über 800 m als „Gewässer prüfen“ | gültig ab 04.02.2022, Beleg je Art siehe `APP.md` | 31.12.2027 |
+| Hessen | HFischV §§ 1–2 (rv.hessenrecht.hessen.de, im Browser gelesen) | amtliches Werk, frei (§ 5 UrhG) | Hessen; Entnahmefenster (z. B. Hecht 50 bis 90 cm) mit eigener Einordnung „über dem Entnahmefenster“; Karpfen-Regel gilt laut Text für die Wildform, App wendet sie streng auf alle Karpfen an | gültig ab 29.04.2023 (Verordnung gilt bis 31.12.2030), Beleg je Art siehe `APP.md` | 31.12.2027 |
+| Niedersachsen | Binnenfischereiordnung §§ 2–4 (NI-VORIS, nicht das Verkündungsblatt) | amtliches Werk, frei (§ 5 UrhG) | Niedersachsen; Aal 28 cm in Küstenkreisen als „Gewässer prüfen“; Besatz-Ausnahme bei Lachs, Meerforelle, Nase, Rapfen, Stör nicht abgebildet (streng: geschont) | zuletzt geändert 22.12.2005, Beleg je Art siehe `APP.md` (Fassungsdatum auf den Seiten widersprüchlich) | 31.12.2027 |
+| Nordrhein-Westfalen | LFischVO §§ 1–3 (recht.nrw.de) | amtliches Werk, frei (§ 5 UrhG) | NRW; Rheinhauptstrom und Äschenstrecken als „Gewässer prüfen“ | gültig ab 03.07.2026, Beleg je Art siehe `APP.md` | 31.12.2027 |
 
 Nach dem Ablaufdatum gibt die App für diese Region „nicht geprüft“ aus (Code und Test `testExpiredTableGivesNoAnswer`).
 
@@ -327,7 +327,7 @@ Stand 28.11.2026. Vorlagen sind die drei besten gleichen Apps aus `docs/branche/
 | Eigene Vereinsregel, die strenger zählt | Fangzeit | gebaut | Ergebnis → Vereinsregel je Art |
 | Erinnerung vor Schonzeit-Ende | Fangzeit | gebaut | Saison-Plan mit Erinnerungen |
 | Foto, Art und Regel in einem Schritt | FishVerify | gebaut | Ampel am Wasser |
-| Alle 16 Bundesländer | Fangzeit | **fehlt teilweise** | geprüft: BY, BW, HE, NI, NW; die anderen zeigen „nicht geprüft“ |
+| Alle 16 Bundesländer | Fangzeit | **fehlt teilweise** | Tabelle für BY, BW, HE, NI, NW, belegt nur teilweise (`APP.md`); die anderen zeigen „nicht geprüft“ |
 | Beispiel-Einträge mit echten Fotos | Wiederwert-Prüfung | gebaut | Hecht, Barsch, Bachforelle mit gemeinfreien Fotos (`Resources/DemoPhotos/LIZENZEN.md`), nur im Demo-Modus |
 
 ### Bewusst weggelassene Schwächen

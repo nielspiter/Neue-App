@@ -18,10 +18,10 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 
 ## Eigener Nutzen
 - **Fangkarte mit Messbrett:** Länge als Balken auf einem Maßband, Schätzspanne dahinter, Schonmaß als rote Linie.
-  Ampel in Farbe, gerechnet auf dem iPhone aus der geprüften Tabelle: maßig, knapp (nachmessen), bitte nachmessen, untermaßig, Schonzeit, ganzjährig geschont, Art bestätigen, Gewässer prüfen, nicht geprüft.
+  Ampel in Farbe, gerechnet auf dem iPhone aus der Tabelle, Grün nur aus belegten Einträgen: maßig, knapp (nachmessen), bitte nachmessen, untermaßig, Schonzeit, ganzjährig geschont, Art bestätigen, Gewässer prüfen, nicht geprüft.
 - **Art berichtigen:** Verwechslungsarten mit Unterscheidungsmerkmal als Knöpfe oder Auswahl aus der Artenliste; die Ampel rechnet sofort neu.
-- **Geprüfte Regel-Tabellen** (`Sources/Rules.swift`): Bayern (AVBayFiG, Anlage), Baden-Württemberg (LFischVO § 1), Hessen (HFischV §§ 1–2, mit Entnahmefenstern), Niedersachsen (Binnenfischereiordnung) und Nordrhein-Westfalen (LFischVO), mit Quelle, Fassung und Prüfdatum 28.11.2026. Die KI liefert keine Regeln. Andere Regionen zeigen „nicht geprüft“. Tabelle bei jeder Verordnungsänderung neu prüfen.
-- **Schonzeit-Erinnerungen** für die Zielfische (nur geprüfte Regionen).
+- **Regel-Tabellen mit Beleg je Eintrag** (`Sources/Rules.swift`): Bayern (AVBayFiG, Anlage), Baden-Württemberg (LFischVO § 1), Hessen (HFischV §§ 1–2, mit Entnahmefenstern), Niedersachsen (Binnenfischereiordnung) und Nordrhein-Westfalen (LFischVO), mit Quelle und Fassung; Prüftag nur bei belegten Einträgen (siehe unten). Die KI liefert keine Regeln. Andere Regionen zeigen „nicht geprüft“. Tabelle bei jeder Verordnungsänderung neu prüfen.
+- **Schonzeit-Erinnerungen** für die Zielfische (nur belegte Schonzeiten, nie über das Ablaufdatum der Tabelle hinaus).
 - **Selbst nachgemessen:** Länge per Regler eintragen, die Einordnung rechnet auf dem iPhone sofort neu.
 - **Region aus dem Fragebogen:** alle 16 Bundesländer, Österreich, Schweiz. Datum geht mit, damit die Schonzeit passt.
 - **Zusatzfotos:** Foto auf dem Maßband (genauere Länge) und Detailfoto (sicherere Art).
@@ -37,9 +37,30 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 ## Regel-Tabellen: Stand der Prüfung (22.12.2026)
 - Eine Art, die in der Tabelle fehlt, gilt überall als „nicht geprüft“ und wird nie grün. Der Karpfen in Hessen steht dort nur als Wildform
   und führt immer zu „Gewässer prüfen“.
-- Am 22.12. ließ sich die Tabelle nur über Suchergebnisse gegenlesen, die amtlichen Seiten waren aus der Arbeitsumgebung nicht erreichbar.
-  **Nicht bestätigt**: Bayern Seeforelle und Seesaibling; Hessen Quappe und Karausche; Nordrhein-Westfalen Schonzeiten (neuere
-  Fassungen der Verordnung bis 3.7.2026); Baden-Württemberg und Niedersachsen großteils nur gegen ältere Fassungen. Vor dem Einreichen am Original prüfen.
+
+Stand 22.12.2026. Jeder Eintrag trägt im Code, ob er am amtlichen Text belegt ist (`RegionTable.proofs`, Voreinstellung: nicht belegt).
+Verglichen wurde nur mit Auszügen der amtlichen Seiten aus der Websuche; die Seiten selbst waren aus der Arbeitsumgebung nicht
+erreichbar. **Eine Volltextprüfung durch einen Menschen steht für alle Tabellen noch aus.** Unbelegt heißt nicht falsch, sondern
+nicht bestätigt: nie Grün, kein Prüftag, keine Erinnerung, dafür Hinweis und Verweis auf die amtliche Stelle.
+
+| Land | belegt | belegte Arten | noch offen |
+|---|---|---|---|
+| Bayern | 20 von 38 | Äsche, Bachforelle, Barbe, Hecht, Huchen, Karpfen, Nase, Aland (Nerfling), Regenbogenforelle, Quappe (Rutte), Rapfen, Schleie, Seeforelle, Seesaibling, Zander, Lachs, Meerforelle, Stör, Bitterling, Karausche | Aal, Elritze, Hasel, Groppe (Koppe), Renke (Felchen, Maräne), Döbel (Aitel), Bachsaibling, Brachse (Blei), Flussbarsch, Giebel, Gründling, Güster, Kaulbarsch, Ukelei (Laube), Rotauge, Rotfeder, Wels, Zährte |
+| Baden-Württemberg | 0 von 24 | keine | Stör, Lachs, Meerforelle, Zährte, Bitterling, Groppe (Koppe), Seeforelle, Bachforelle, Regenbogenforelle, Huchen, Seesaibling, Bachsaibling, Äsche, Renke (Felchen, Maräne), Hecht, Zander, Aal, Quappe (Rutte), Karpfen, Schleie, Barbe, Rapfen, Nase, Aland (Nerfling) |
+| Hessen | 1 von 21 | Hecht | Lachs, Stör, Bitterling, Elritze, Karausche, Groppe (Koppe), Quappe (Rutte), Renke (Felchen, Maräne), Zährte, Aal, Äsche, Bachforelle, Meerforelle, Seeforelle, Barbe, Karpfen, Nase, Rotfeder, Schleie, Zander |
+| Niedersachsen | 0 von 17 | keine | Lachs, Meerforelle, Nase, Rapfen, Stör, Groppe (Koppe), Elritze, Bitterling, Hecht, Zander, Aal, Bachforelle, Regenbogenforelle, Äsche, Barbe, Quappe (Rutte), Wels |
+| Nordrhein-Westfalen | 1 von 19 | Zander | Stör, Groppe (Koppe), Quappe (Rutte), Elritze, Bitterling, Lachs, Meerforelle, Bachforelle, Seeforelle, Seesaibling, Aal, Äsche, Nase, Barbe, Hecht, Karpfen, Aland (Nerfling), Schleie |
+
+So wird ein Eintrag belegt: amtliche Seite öffnen (Adresse steht in `Rules.swift`), Schonzeit, Schonmaß und Fassung vergleichen,
+dann in `proofs` eine Zeile mit Tag und Fundstelle ergänzen. Weicht ein Wert ab, zuerst den Wert berichtigen.
+
+- Bodensee (Bayern, Baden-Württemberg) und Küste (Niedersachsen) haben eigene Verordnungen: Bei passendem Gewässernamen gibt es keine
+  Auskunft (`WaterScope`), sonst steht der Geltungsbereich an der Tabelle. Felchen/Renke heißt dort immer „Gewässer prüfen“.
+- Ein Fang von vor dem Beginn der Fassung (`validFrom`) oder nach ihrem Ablauf wird nicht beurteilt. Niedersachsen: Das Datum der
+  letzten Änderung ist als Beginn eingetragen.
+
+**Kern-Wunsch:** „Alle Daten löschen“ im Profil des Kerns setzt den Fragebogen auch dann zurück, wenn die App das Löschen der Fänge
+nicht schafft. `onDeleteAllData` sollte einen Fehler zurückgeben und den Kern dann anhalten. Bis dahin meldet die App „Nicht gelöscht“.
 
 ## Besonderheiten
 - Schonmaß und Schonzeit immer als Hinweis „ohne Gewähr, bitte selbst prüfen“; Gewässerordnung geht vor.
@@ -48,6 +69,7 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 - Standort nur „beim Benutzen“ und nur für das Wetter zum Fang (WeatherKit, ungefährer Ort an Apple, gespeichert nur im Fang auf dem iPhone); ohne Erlaubnis Wetter von Hand. Das Gewässer wird als Name eingetragen, die Fotoauswertung bekommt keinen Standort.
 
 ## Offene Punkte
+- Regel-Tabellen am Volltext der amtlichen Seiten vergleichen (Liste oben), dann `proofs` ergänzen.
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/fangbuch/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
 

@@ -12,7 +12,7 @@
 "q.welcome.sub" = "Fotografa la tua cattura, al resto pensa l'app.";
 "q.welcome.b3" = "La foto viene inviata per il controllo, non la conserviamo e non viene usata per l'addestramento; il servizio di IA può conservare brevemente le richieste. I nomi delle acque restano sul tuo iPhone; per il meteo va ad Apple solo il luogo approssimativo.";
 "q.state.title" = "Dove pesci di solito?";
-"q.state.sub" = "Le regole cambiano da regione a regione. Finora sono controllati Baviera, Baden-Württemberg, Assia, Bassa Sassonia e Renania Settentrionale-Vestfalia.";
+"q.state.sub" = "Le regole cambiano da regione a regione. Ci sono tabelle per Baviera, Baden-Württemberg, Assia, Bassa Sassonia e Renania Settentrionale-Vestfalia. Il verde compare solo per regole confermate sul testo ufficiale, finora soprattutto in Baviera.";
 "q.finish" = "Crea il mio diario";
 "region.bw" = "Baden-Württemberg";
 "region.by" = "Baviera";
@@ -50,13 +50,13 @@
 "plan.subtitle" = "Cattura, verdetto e diario per %@.";
 "plan.how" = "Come funziona una cattura";
 "plan.how.1" = "Appoggia il pesce in piano, possibilmente accanto a un righello, e scatta una foto.";
-"plan.how.2" = "Il verdetto confronta lunghezza e data con la tabella ufficiale della tua regione. L'hai misurato tu? Inseriscilo e basta.";
+"plan.how.2" = "Il verdetto confronta lunghezza e data con la tabella della tua regione. Per il verde servono una regola confermata e una lunghezza misurata da te.";
 "plan.how.3" = "Rilascialo o tienilo, poi annota acqua ed esca.";
 "plan.cta" = "Apri il mio diario";
 "paywall.headline" = "Riconosci il pesce, controlla la misura";
 "paywall.sub" = "Senza abbonamento riconosci 3 catture gratis, senza scadenza. Con l'abbonamento riconosci con la foto fino a %d catture al giorno e %d al mese. La registrazione senza foto e il verdetto non hanno limiti.";
 "paywall.b.scans" = "Riconoscere le specie";
-"paywall.b.rules" = "Verdetto per 5 Länder tedeschi";
+"paywall.b.rules" = "Verdetto secondo la tabella";
 "paywall.b.log" = "Diario con acqua ed esca";
 "paywall.b.records" = "Record e statistiche delle esche";
 "paywall.b.export" = "Elenco catture e backup";
@@ -87,7 +87,6 @@
 "result.weight" = "Peso";
 "result.weight.value" = "circa %@";
 "result.measure.toggle" = "L'ho misurato";
-"result.measure.value" = "Lunghezza: %@";
 "result.measure.hint" = "Misura dalla punta del muso all'estremità della pinna caudale.";
 "board.min" = "Misura min. %@";
 "board.a11y.length" = "Lunghezza %@";
@@ -116,7 +115,7 @@
 "result.saved" = "Salvato nel tuo diario";
 "result.saved.record" = "Nuovo record personale!";
 "result.done" = "Fatto";
-"detail.measure.hint" = "Se cambi la lunghezza: dopo una breve conferma conta come misurata.";
+"detail.measure.hint" = "Solo un numero misurato da te conta per il verdetto e i record.";
 "detail.date" = "Catturato il";
 "detail.delete" = "Elimina cattura";
 "detail.delete.confirm" = "Eliminare davvero questa cattura?";
@@ -237,9 +236,8 @@
 "result.species.edit" = "Scegli un'altra specie";
 "rules.allYear" = "protetto tutto l'anno";
 "rules.range" = "dal %@ al %@";
-"rules.source" = "Fonte: %@, %@. Controllato il %@, valido fino al prossimo controllo il %@.";
 "rules.notVerified" = "Non abbiamo ancora controllato le regole per %@. Informati presso l'ente competente per la pesca o sul tuo permesso.";
-"rules.speciesNotListed" = "Questa specie non è nella nostra tabella controllata. Informati per conto tuo.";
+"rules.speciesNotListed" = "Questa specie non è nella nostra tabella. Informati per conto tuo.";
 "rules.stricter" = "Le regole del club e dell'acqua possono essere più severe. Controlla tu stesso.";
 "area.by.erw" = "Secondo il regolamento vale solo nei bacini di Elba, Reno e Weser.";
 "area.by.d" = "Secondo il regolamento vale solo nel bacino del Danubio.";
@@ -263,7 +261,7 @@
 "verdict.checkArea" = "Controlla la tua acqua";
 "verdict.checkArea.d" = "Una regola più severa vale solo in certe acque.";
 "verdict.notVerified" = "Regole non controllate";
-"verdict.notVerified.d" = "Non abbiamo una tabella controllata per questo. Informati presso l'ente competente o sul tuo permesso.";
+"verdict.notVerified.d" = "Non abbiamo una regola confermata per questo. Informati presso l'ente competente o sul tuo permesso.";
 "plan.region.verified" = "Le regole della tua regione sono controllate";
 "plan.region.notVerified" = "Regole della tua regione non ancora controllate";
 "plan.today" = "I tuoi pesci target di oggi";
@@ -279,7 +277,7 @@
 "reminder.end.title" = "Finito il divieto di pesca: %@";
 "reminder.end.body" = "Il divieto secondo la tabella per %@ è finito. Misura minima e regole delle tue acque restano valide.";
 "profile.section.targets" = "Pesci target e promemoria";
-"profile.targets.footer" = "I promemoria sono disponibili solo per le regioni con una tabella controllata.";
+"profile.targets.footer" = "I promemoria ci sono solo per i divieti confermati sul testo ufficiale.";
 "profile.reminders.denied" = "Le notifiche sono disattivate, quindi nulla è in programma. Consentile nelle Impostazioni dell'iPhone e riattiva qui.";
 "plan.subtitle.other" = "Cattura, verdetto e diario in un'unica app.";
 "club.applied" = "Secondo la regola del tuo club o della tua acqua.";
@@ -314,7 +312,7 @@
 "calendar.min" = "Misura minima %@";
 "calendar.noSeason" = "nessun divieto di pesca";
 "calendar.areaOnly" = "%@ (solo in certe acque)";
-"calendar.unlisted" = "Le specie che mancano qui non sono state controllate. Informati per conto tuo.";
+"calendar.unlisted" = "Le specie che mancano qui non sono nella nostra tabella. Informati per conto tuo.";
 "moon.new" = "Luna nuova";
 "moon.waxing" = "Crescente";
 "moon.full" = "Luna piena";
@@ -360,8 +358,8 @@
 "records.estimated" = "stimato, nessun record";
 "q.welcome.l1" = "Luccio, 78 cm, misurato da te";
 "q.welcome.l1.detail" = "Misura minima in Baviera 50 cm, fuori dal divieto di pesca: a misura secondo la tabella";
-"q.welcome.l2" = "Regola dalla tabella ufficiale";
-"q.welcome.l2.detail" = "Con fonte e data di controllo, controllato per 5 Stati federati tedeschi";
+"q.welcome.l2" = "Regola con la fonte ufficiale";
+"q.welcome.l2.detail" = "Verde solo se la regola è confermata sul testo ufficiale";
 "q.welcome.privacy" = "Il tuo diario delle catture resta sull’iPhone. Per l’analisi inviamo la foto, la tua regione, le specie obiettivo e una nota se ne scrivi una: non le conserviamo e non le usiamo per l’addestramento. Per il meteo, ad Apple va solo la posizione approssimativa.";
 "calendar.status.area" = "dipende dall'acqua";
 "detail.measure.confirm" = "Misurato da te?";
@@ -398,7 +396,6 @@
 "season.today.none" = "Secondo la tabella oggi nessuno dei tuoi pesci target è in divieto in tutto il Land.";
 "season.today.one" = "%@ è in divieto.";
 "season.today.many" = "%@ sono in divieto.";
-"season.today.source" = "Secondo la tabella controllata, a oggi %@ · senza garanzia";
 
 /* "Me" after design Profil-A1 */
 "me.section.rules" = "Regole";
@@ -496,7 +493,7 @@
 "cap.stillWorks" = "Diario, record, orari di abboccata e lista delle catture funzionano come sempre. Il conteggio avviene solo su questo iPhone.";
 "core.terms" = "Condizioni";
 "core.delete.message" = "Catture, foto, record, regole del club, promemoria e impostazioni verranno eliminati da questo iPhone. I file di backup che hai salvato tu restano. Il tuo abbonamento e il numero di controlli già usati restano invariati.";
-"reminder.nothing" = "Nulla in programma: la tabella non contiene divieti con date fisse per i tuoi pesci target.";
+"reminder.nothing" = "Niente in programma: nessuna data di divieto confermata per i tuoi pesci target nel periodo coperto dalla tabella.";
 "reminder.planned" = "Promemoria pianificati: %d · prossimo il %@";
 "table.rig" = "Montatura";
 "table.released" = "rilasciato";
@@ -531,3 +528,27 @@
 "band.area" = "Tratteggiato: vale solo in determinate acque.";
 "settings.language.hint" = "La pagina dell'abbonamento, il consenso e le impostazioni cambiano alla prossima apertura dell'app.";
 "area.he.carp" = "Il regolamento dell'Assia cita solo la forma selvatica della carpa. Chiedi al club o all'autorità di pesca se la tua ne fa parte.";
+
+/* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */
+"rules.proof" = "Fonte: %@, %@. Confrontato con il testo ufficiale il %@.";
+"rules.unproven" = "Questo valore non è confermato sul testo ufficiale. Consultalo direttamente.";
+"rules.official" = "Apri il testo ufficiale: %@, %@";
+"rules.coverage" = "Fonte: %@, %@. Specie confermate sul testo ufficiale: %d su %d.";
+"rules.before" = "La nostra tabella non era valida il giorno di questa cattura, quindi non diamo una risposta.";
+"scope.lake" = "Non vale per il lago di Costanza, che ha regole proprie.";
+"scope.lake.here" = "Il lago di Costanza ha regolamenti propri che non abbiamo. Informati presso l'ente competente per la pesca.";
+"scope.lake.whitefish" = "Al lago di Costanza il coregone ha regole proprie. Controlla prima le tue acque.";
+"scope.inland" = "Vale solo per le acque interne, non per la costa e le foci dei fiumi.";
+"scope.coast.here" = "La costa ha regole proprie che non abbiamo. Informati presso l'ente competente per la pesca.";
+"season.today.proven" = "Confrontato con il testo ufficiale il %@ · senza garanzia";
+"season.today.unproven" = "Non confermato sul testo ufficiale: %@";
+"season.today.noAnswer" = "Per oggi non ci sono informazioni confermate sul divieto di pesca.";
+"plan.status.unproven" = "non confermato";
+"region.partial" = "Regole in parte confermate";
+"region.unproven" = "Regole non ancora confermate";
+"measure.estimate" = "Stima dalla foto: %@. Non conta come misura.";
+"measure.apply" = "Salva come misurata";
+"backup.restore.failed" = "Il backup è leggibile ma non è stato possibile salvarlo. C'è ancora spazio sull'iPhone? Il tuo diario non è cambiato.";
+"delete.failed.title" = "Non eliminato";
+"delete.failed.body" = "Eliminazione non riuscita, le tue catture ci sono ancora. Riprova.";
+"manual.photo.failed" = "Impossibile caricare l'immagine. Scegline un'altra.";

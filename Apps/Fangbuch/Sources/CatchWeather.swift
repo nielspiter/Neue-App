@@ -1,5 +1,6 @@
 import Foundation
 import CoreLocation
+import SwiftData
 import WeatherKit
 
 /// Wetter zum Fang: beim Speichern einmal Apples Wetterdienst fragen (ungefährer Standort, nur "beim Benutzen").
@@ -82,11 +83,14 @@ enum CatchWeather {
     }
 
     /// Beim Speichern aufrufen. Scheitert still: dann bleibt das Feld zum Selbst-Eintragen.
+    /// Der Nutzer kann den Fang löschen, während Ort oder Wetter noch unterwegs sind: Dann wird nichts mehr geschrieben.
     @MainActor
-    static func attach(to item: Catch) async {
+    static func attach(to item: Catch, in context: ModelContext) async {
+        let uid = item.uid
         guard isEnabled, abs(item.date.timeIntervalSinceNow) < freshWindow, !item.hasWeather else { return }
         guard let location = await OneShotLocation().fetch() else { return }
         let coordinate = rounded(location.coordinate)
+        guard CatchStore.exists(uid: uid, in: context) else { return }
         // Der Ort gehört zum Fang, auch wenn der Wetterdienst nicht antwortet (am Wasser oft kein Netz).
         item.store(place: coordinate)
         do {
@@ -99,6 +103,7 @@ enum CatchWeather {
             case .steady: trend = .steady
             @unknown default: trend = nil
             }
+            guard CatchStore.exists(uid: uid, in: context) else { return }
             item.apply(Snapshot(temperatureC: current.temperature.converted(to: .celsius).value,
                                 pressureHPa: current.pressure.converted(to: .hectopascals).value,
                                 sky: Sky.from(symbolName: current.symbolName), trend: trend),

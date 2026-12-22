@@ -240,6 +240,13 @@ struct BiteClock: View {
     }
 
     private var accessibilityText: String {
+        // Wie im Bild: keine „beste Zeit“ unter fünf Fängen, auch nicht beim Vorlesen.
+        Self.accessibilityText(counts)
+    }
+
+    static func accessibilityText(_ counts: [Int]) -> String {
+        let total = counts.reduce(0, +)
+        guard total >= CatchInsights.minimumForBest else { return T("bite.tooFew", total, CatchInsights.minimumForBest) }
         guard let best = CatchInsights.bestWindows(counts, limit: 1).first else { return T("bite.title") }
         return T("bite.clock.a11y", best.startLabel, best.endLabel, best.count)
     }
@@ -281,7 +288,7 @@ struct SeasonBandTable: View {
                 }
                 VStack(spacing: 6) {
                     ForEach(Self.species(table: table, targets: targets), id: \.self) { species in
-                        row(species: species, rule: table.rule(for: species))
+                        row(species: species, rule: table.rule(for: species), proven: table.proof(for: species) != nil)
                     }
                 }
                 .padding(.vertical, 4)
@@ -312,7 +319,8 @@ struct SeasonBandTable: View {
                         .font(FangStyle.text(.footnote))
                         .foregroundStyle(FangStyle.sub)
                 }
-                Text(T("season.today.source", table.checked) + " · " + T("rules.stricter"))
+                Text(SeasonToday.footer(Self.species(table: table, targets: targets), table: table) + "\n" + T("rules.stricter"))
+                    .fixedSize(horizontal: false, vertical: true)
                     .font(FangStyle.text(.footnote))
                     .foregroundStyle(FangStyle.sub)
             } else {
@@ -330,11 +338,11 @@ struct SeasonBandTable: View {
     }
 
     /// `rule` = `nil`: Art steht nicht in der geprüften Tabelle.
-    private func row(species: FishSpecies, rule: FishRule?) -> some View {
+    private func row(species: FishSpecies, rule: FishRule?, proven: Bool) -> some View {
         let seasons = rule?.seasons ?? []
         let segments = SeasonBandMath.segments(seasons)
         let area = SeasonBandMath.areaSegments(seasons)
-        let empty: String? = rule == nil ? T("plan.status.unknown") : (seasons.isEmpty ? T("calendar.noSeason") : nil)
+        let empty: String? = rule == nil ? T("plan.status.unknown") : (seasons.isEmpty ? (proven ? T("calendar.noSeason") : T("plan.status.unproven")) : nil)
         return HStack(spacing: Self.spacing) {
             Text(species.title)
                 .font(FangStyle.text(.subheadline, bold: true))
@@ -342,7 +350,7 @@ struct SeasonBandTable: View {
                 .minimumScaleFactor(0.7)
                 .frame(width: Self.nameWidth, alignment: .leading)
             SeasonBand(segments: segments, areaSegments: area, height: 24, emptyText: empty)
-            Text(sizeText(rule))
+            Text(sizeText(rule, proven: proven))
                 .font(FangStyle.display(17, relativeTo: .body))
                 .monospacedDigit()
                 .lineLimit(1)
@@ -351,20 +359,23 @@ struct SeasonBandTable: View {
         }
         .foregroundStyle(FangStyle.ink)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibility(species: species, rule: rule))
+        .accessibilityLabel(accessibility(species: species, rule: rule, proven: proven))
     }
 
-    private func sizeText(_ rule: FishRule?) -> String {
+    /// Unbelegte Maße stehen mit Fragezeichen da.
+    private func sizeText(_ rule: FishRule?, proven: Bool) -> String {
         guard let rule else { return "?" }
-        guard let min = rule.minSizeCm else { return "–" }
-        if let max = rule.maxSizeCm { return T("result.range.short", min.whole, max.whole) }
-        return min.whole
+        let mark = proven ? "" : "?"
+        guard let min = rule.minSizeCm else { return proven ? "–" : "?" }
+        if let max = rule.maxSizeCm { return T("result.range.short", min.whole, max.whole) + mark }
+        return min.whole + mark
     }
 
-    private func accessibility(species: FishSpecies, rule: FishRule?) -> String {
+    private func accessibility(species: FishSpecies, rule: FishRule?, proven: Bool) -> String {
         var parts = [species.title]
         guard let rule else { return species.title + ", " + T("plan.status.unknown") }
-        parts.append(rule.seasons.isEmpty ? T("calendar.noSeason") : rule.seasons.map { $0.area == nil ? $0.text : T("calendar.areaOnly", $0.text) }.joined(separator: ", "))
+        if !proven { parts.append(T("plan.status.unproven")) }
+        parts.append(rule.seasons.isEmpty ? (proven ? T("calendar.noSeason") : T("plan.status.unproven")) : rule.seasons.map { $0.area == nil ? $0.text : T("calendar.areaOnly", $0.text) }.joined(separator: ", "))
         if let min = rule.minSizeCm { parts.append(T("calendar.min", CatchInsights.cm(min))) }
         return parts.joined(separator: ", ")
     }

@@ -10,7 +10,10 @@ struct CatchDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(BadgeStore.self) private var badges
     @Bindable var item: Catch
-    @State private var confirmDelete = false
+    @State private var deletion = DeletionRequest()
+    @State private var deleteFailed = false
+    /// Neue eigene Messung für einen Fang ohne Messwert: beginnt leer, die Schätzung steht nur daneben.
+    @State private var typedLength: Double = 0
     @State private var pickingSpecies = false
     /// Neue Länge, die erst nach Bestätigung als „selbst gemessen“ gilt.
     @State private var pendingLength: Double?
@@ -31,7 +34,8 @@ struct CatchDetailView: View {
             CatchTapeHeader(image: item.photo.flatMap(UIImage.init(data:)), verdict: item.verdict, species: item.fishSpecies,
                             length: item.lengthInfo.best, range: range, minSize: item.minSizeCm)
             VStack(alignment: .leading, spacing: 16) {
-                VerdictBanner(verdict: item.verdict, areaNote: item.outcome.areaNote, lookalike: item.outcome.lookalike)
+                VerdictBanner(verdict: item.verdict, areaNote: item.outcome.areaNote, lookalike: item.outcome.lookalike,
+                              unproven: item.outcome.unproven)
                 header
                 Card {
                     VStack(alignment: .leading, spacing: 12) {
@@ -44,11 +48,19 @@ struct CatchDetailView: View {
                         } else {
                             Label(T("result.length.noReference"), systemImage: "ruler").foregroundStyle(.orange)
                         }
-                        Stepper(value: lengthBinding, in: 1...250, step: 0.5) {
-                            Text(T("result.measure.value", item.lengthCm > 0 ? CatchInsights.cm(item.lengthCm) : "–"))
-                                .font(theme.font(.body, weight: .semibold)).monospacedDigit()
+                        if item.lengthMeasured {
+                            LengthEntry(value: Binding(get: { item.lengthCm }, set: { _ = item.changeLength(to: $0) }))
+                        } else {
+                            if let estimate = MeasureDraft.estimateText(item.lengthInfo) {
+                                Text(T("measure.estimate", estimate)).font(theme.font(.footnote, weight: .semibold))
+                            }
+                            LengthEntry(value: $typedLength)
+                            Button(T("measure.apply")) { pendingLength = typedLength }
+                                .buttonStyle(FangOutlineButtonStyle())
+                                .disabled(typedLength <= 0)
                         }
-                        Text(T("detail.measure.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        Text(item.lengthMeasured ? T("result.measure.hint") : T("detail.measure.hint"))
+                            .font(theme.font(.caption)).foregroundStyle(.secondary)
                     }
                 }
                 Card {
@@ -95,14 +107,14 @@ struct CatchDetailView: View {
                             Spacer()
                             InfoPill(item.region.title, systemImage: "mappin", tint: .secondary)
                         }
-                        RulesSummary(species: item.fishSpecies, region: item.region)
+                        RulesSummary(species: item.fishSpecies, region: item.region, water: item.water)
                         Text(T("rules.stricter")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     }
                 }
                 if let tip = item.analysis?.tip, !tip.isEmpty {
                     Label(tip, systemImage: "lightbulb.fill").font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
-                Button(role: .destructive) { confirmDelete = true } label: {
+                Button(role: .destructive) { deletion.ask(item) } label: {
                     Label(T("detail.delete"), systemImage: "trash")
                 }
                 .buttonStyle(.secondary)
@@ -118,6 +130,8 @@ struct CatchDetailView: View {
         .navigationTitle(item.displaySpecies)
         .toolbar(.visible, for: .navigationBar)
         .onChange(of: clubRaw) { _, _ in item.refreshVerdict() }
+        // Der Gewässername entscheidet mit (Bodensee, Küste haben eigene Regeln).
+        .onChange(of: item.water) { _, _ in item.refreshVerdict() }
         .onAppear {
             // Bildschirmfoto der Bestätigung (`-shotOpen confirm`).
             if ScreenshotSupport.shotOpen == "confirm", !item.measured, item.lengthCm > 0 { pendingLength = item.lengthCm + 1 }
@@ -140,22 +154,31 @@ struct CatchDetailView: View {
             Achievements.evaluate(context: context, badges: badges)
         }
         .confirmationDialog(T("detail.measure.confirm"), isPresented: Binding(get: { pendingLength != nil }, set: { if !$0 { pendingLength = nil } }),
-                            titleVisibility: .visible) {
-            Button(T("detail.measure.confirm.yes", CatchInsights.cm(pendingLength ?? 0))) {
-                if let value = pendingLength { item.confirmMeasured(value) }
+                            titleVisibility: .visible, presenting: pendingLength) { value in
+            Button(T("detail.measure.confirm.yes", CatchInsights.cm(value))) {
+                item.confirmMeasured(value)
                 pendingLength = nil
             }
             Button(T("common.cancel"), role: .cancel) { pendingLength = nil }
-        } message: {
+        } message: { _ in
             Text(T("detail.measure.confirm.body"))
         }
-        .confirmationDialog(T("detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+        .confirmationDialog(T("detail.delete.confirm"), isPresented: Binding(get: { deletion.isAsking }, set: { if !$0 { deletion.cancel() } }),
+                            titleVisibility: .visible, presenting: deletion.item) { asked in
             Button(T("detail.delete"), role: .destructive) {
-                context.delete(item)
-                try? context.save()
-                dismiss()
+                do {
+                    try deletion.confirm(asked, in: context)
+                    dismiss()
+                } catch {
+                    deleteFailed = true
+                }
             }
-            Button(T("common.cancel"), role: .cancel) {}
+            Button(T("common.cancel"), role: .cancel) { deletion.cancel() }
+        }
+        .alert(T("delete.failed.title"), isPresented: $deleteFailed) {
+            Button(T("common.close"), role: .cancel) {}
+        } message: {
+            Text(T("delete.failed.body"))
         }
     }
 
@@ -246,16 +269,6 @@ struct CatchDetailView: View {
                 }
             }
         }
-    }
-
-    private var lengthBinding: Binding<Double> {
-        Binding(
-            get: { item.lengthCm > 0 ? item.lengthCm : 30 },
-            set: { value in
-                // Aus einer Schätzung wird erst nach kurzer Bestätigung ein Messwert (zählt dann für Rekorde).
-                if !item.changeLength(to: value) { pendingLength = value }
-            }
-        )
     }
 
     private var header: some View {

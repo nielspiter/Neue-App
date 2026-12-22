@@ -115,6 +115,8 @@ struct VerdictBanner: View {
     var areaNote: String? = nil
     /// Verwechslungsart, deren Regel gerade gilt.
     var lookalike: FishSpecies? = nil
+    /// Die verwendete Regel ist nicht am amtlichen Text belegt: Das steht immer mit da.
+    var unproven = false
 
     var tint: Color { Self.color(verdict) }
 
@@ -143,6 +145,9 @@ struct VerdictBanner: View {
                 }
                 if let areaNote {
                     Text(T(areaNote)).font(FangStyle.text(.footnote, bold: true)).foregroundStyle(tint)
+                }
+                if unproven {
+                    Text(T("rules.unproven")).font(FangStyle.text(.footnote, bold: true)).foregroundStyle(FangStyle.ink)
                 }
             }
             .padding(.vertical, 2)

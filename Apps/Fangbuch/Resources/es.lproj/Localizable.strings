@@ -12,7 +12,7 @@
 "q.welcome.sub" = "Fotografía tu captura, la app hace el resto.";
 "q.welcome.b3" = "La foto se envía para la comprobación, no la guardamos ni se usa para entrenar; el servicio de IA puede conservar las solicitudes brevemente. Los nombres de las aguas se quedan en tu iPhone; para el tiempo solo va a Apple el lugar aproximado.";
 "q.state.title" = "¿Dónde sueles pescar?";
-"q.state.sub" = "Las normas cambian según la región. Por ahora están comprobadas Baviera, Baden-Wurtemberg, Hesse, Baja Sajonia y Renania del Norte-Westfalia.";
+"q.state.sub" = "Las normas cambian según la región. Hay tablas para Baviera, Baden-Wurtemberg, Hesse, Baja Sajonia y Renania del Norte-Westfalia. Solo mostramos verde en normas confirmadas con el texto oficial, por ahora sobre todo en Baviera.";
 "q.finish" = "Crear mi cuaderno";
 "region.bw" = "Baden-Wurtemberg";
 "region.by" = "Baviera";
@@ -50,13 +50,13 @@
 "plan.subtitle" = "Captura, veredicto y cuaderno para %@.";
 "plan.how" = "Cómo funciona una captura";
 "plan.how.1" = "Pon el pez plano, a ser posible junto a una regla, y haz una foto.";
-"plan.how.2" = "El veredicto compara la longitud y la fecha con la tabla oficial de tu región. ¿Lo has medido tú? Simplemente introdúcelo.";
+"plan.how.2" = "El veredicto compara la longitud y la fecha con la tabla de tu región. Para el verde hace falta una norma confirmada y una longitud medida por ti.";
 "plan.how.3" = "Devuélvelo o quédatelo, y anota el agua y el cebo.";
 "plan.cta" = "Abrir mi cuaderno";
 "paywall.headline" = "Identifica el pez, comprueba la talla";
 "paywall.sub" = "Sin suscripción identificas 3 capturas gratis, sin caducidad. Con la suscripción identificas por foto hasta %d capturas al día y %d al mes. Registrar sin foto y el veredicto no tienen límite.";
 "paywall.b.scans" = "Identificar especies";
-"paywall.b.rules" = "Veredicto para 5 estados alemanes";
+"paywall.b.rules" = "Veredicto según la tabla";
 "paywall.b.log" = "Cuaderno con agua y cebo";
 "paywall.b.records" = "Récords y estadísticas de cebos";
 "paywall.b.export" = "Lista de capturas y copia";
@@ -87,7 +87,6 @@
 "result.weight" = "Peso";
 "result.weight.value" = "aprox. %@";
 "result.measure.toggle" = "Lo he medido";
-"result.measure.value" = "Longitud: %@";
 "result.measure.hint" = "Mide desde la punta del hocico hasta el final de la aleta caudal.";
 "board.min" = "Talla mín. %@";
 "board.a11y.length" = "Longitud %@";
@@ -116,7 +115,7 @@
 "result.saved" = "Guardado en tu cuaderno";
 "result.saved.record" = "¡Nuevo récord personal!";
 "result.done" = "Listo";
-"detail.measure.hint" = "Si cambias la longitud: tras una breve confirmación cuenta como medida.";
+"detail.measure.hint" = "Solo cuenta para el veredicto y los récords un número medido por ti.";
 "detail.date" = "Capturado el";
 "detail.delete" = "Eliminar captura";
 "detail.delete.confirm" = "¿Eliminar de verdad esta captura?";
@@ -237,9 +236,8 @@
 "result.species.edit" = "Elegir otra especie";
 "rules.allYear" = "protegido todo el año";
 "rules.range" = "del %@ al %@";
-"rules.source" = "Fuente: %@, %@. Comprobado el %@, válido hasta la próxima comprobación el %@.";
 "rules.notVerified" = "Aún no hemos comprobado las normas de %@. Consúltalas en la autoridad de pesca o en tu licencia.";
-"rules.speciesNotListed" = "Esta especie no está en nuestra tabla comprobada. Consúltalo tú mismo, por favor.";
+"rules.speciesNotListed" = "Esta especie no está en nuestra tabla. Consúltalo tú mismo, por favor.";
 "rules.stricter" = "Las normas del club y del agua pueden ser más estrictas. Compruébalo tú mismo.";
 "area.by.erw" = "Según el reglamento, esto solo se aplica en las cuencas del Elba, el Rin y el Weser.";
 "area.by.d" = "Según el reglamento, esto solo se aplica en la cuenca del Danubio.";
@@ -263,7 +261,7 @@
 "verdict.checkArea" = "Revisa tu agua";
 "verdict.checkArea.d" = "Una norma más estricta se aplica solo en ciertas aguas.";
 "verdict.notVerified" = "Normas sin comprobar";
-"verdict.notVerified.d" = "No tenemos una tabla comprobada para esto. Consúltalo en la autoridad o en tu licencia.";
+"verdict.notVerified.d" = "No tenemos una norma confirmada para esto. Consúltalo en la autoridad o en tu licencia.";
 "plan.region.verified" = "Las normas de tu región están comprobadas";
 "plan.region.notVerified" = "Normas de tu región aún sin comprobar";
 "plan.today" = "Tus peces objetivo de hoy";
@@ -279,7 +277,7 @@
 "reminder.end.title" = "Termina la veda: %@";
 "reminder.end.body" = "La veda según la tabla para %@ ha terminado. La talla mínima y las normas de tu agua siguen vigentes.";
 "profile.section.targets" = "Peces objetivo y recordatorios";
-"profile.targets.footer" = "Los recordatorios solo están disponibles para regiones con una tabla comprobada.";
+"profile.targets.footer" = "Solo hay recordatorios para vedas confirmadas con el texto oficial.";
 "profile.reminders.denied" = "Las notificaciones están desactivadas, así que no hay nada programado. Permítelas en los Ajustes del iPhone y actívalo aquí de nuevo.";
 "plan.subtitle.other" = "Captura, veredicto y cuaderno en una sola app.";
 "club.applied" = "Según tu norma de club o de agua.";
@@ -314,7 +312,7 @@
 "calendar.min" = "Talla mínima %@";
 "calendar.noSeason" = "sin veda";
 "calendar.areaOnly" = "%@ (solo en ciertas aguas)";
-"calendar.unlisted" = "No hemos comprobado las especies que faltan aquí. Consúltalas tú mismo.";
+"calendar.unlisted" = "Las especies que faltan aquí no están en nuestra tabla. Consúltalas tú mismo.";
 "moon.new" = "Luna nueva";
 "moon.waxing" = "Creciente";
 "moon.full" = "Luna llena";
@@ -360,8 +358,8 @@
 "records.estimated" = "estimado, sin récord";
 "q.welcome.l1" = "Lucio, 78 cm, medido por ti";
 "q.welcome.l1.detail" = "Talla mínima en Baviera 50 cm, fuera de la veda: talla legal según la tabla";
-"q.welcome.l2" = "Norma de la tabla oficial";
-"q.welcome.l2.detail" = "Con fuente y fecha de comprobación, comprobado para 5 estados federados alemanes";
+"q.welcome.l2" = "Norma con su fuente oficial";
+"q.welcome.l2.detail" = "Verde solo si la norma está confirmada con el texto oficial";
 "q.welcome.privacy" = "Tu diario de capturas se queda en tu iPhone. Para el análisis se envían la foto, tu región, tus especies objetivo y una nota si escribes una; no las guardamos ni las usamos para entrenamiento. Para el tiempo, solo tu ubicación aproximada va a Apple.";
 "calendar.status.area" = "según el agua";
 "detail.measure.confirm" = "¿Medido por ti?";
@@ -398,7 +396,6 @@
 "season.today.none" = "Según la tabla, hoy ninguno de tus peces objetivo está en veda en todo el estado.";
 "season.today.one" = "%@ está en veda.";
 "season.today.many" = "%@ están en veda.";
-"season.today.source" = "Según la tabla comprobada, a fecha de %@ · sin garantía";
 
 /* "Me" after design Profil-A1 */
 "me.section.rules" = "Normas";
@@ -496,7 +493,7 @@
 "cap.stillWorks" = "Cuaderno, récords, horas de picada y lista de capturas funcionan como siempre. El recuento se hace solo en este iPhone.";
 "core.terms" = "Condiciones";
 "core.delete.message" = "Se borrarán de este iPhone las capturas, fotos, récords, normas de club, recordatorios y ajustes. Las copias de seguridad que hayas guardado tú se conservan. Tu suscripción y el número de comprobaciones ya usadas se mantienen.";
-"reminder.nothing" = "Nada programado: la tabla no tiene vedas con fecha fija para tus peces objetivo.";
+"reminder.nothing" = "Nada previsto: no hay fecha de veda confirmada para tus peces objetivo en el periodo que cubre nuestra tabla.";
 "reminder.planned" = "Recordatorios programados: %d · próximo el %@";
 "table.rig" = "Montaje";
 "table.released" = "devuelto";
@@ -531,3 +528,27 @@
 "band.area" = "Discontinuo: solo en determinadas aguas.";
 "settings.language.hint" = "La página de suscripción, el consentimiento y los ajustes cambian la próxima vez que abras la app.";
 "area.he.carp" = "El reglamento de Hesse solo nombra la forma salvaje de la carpa. Pregunta a tu club o a la autoridad de pesca si la tuya cuenta.";
+
+/* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */
+"rules.proof" = "Fuente: %@, %@. Comparado con el texto oficial el %@.";
+"rules.unproven" = "Este valor no está confirmado con el texto oficial. Consúltalo allí.";
+"rules.official" = "Abrir el texto oficial: %@, %@";
+"rules.coverage" = "Fuente: %@, %@. Especies confirmadas con el texto oficial: %d de %d.";
+"rules.before" = "Nuestra tabla no era válida el día de esta captura, por eso no damos respuesta.";
+"scope.lake" = "No vale para el lago de Constanza, que tiene sus propias normas.";
+"scope.lake.here" = "El lago de Constanza tiene reglamentos propios que no tenemos. Consulta a la autoridad de pesca.";
+"scope.lake.whitefish" = "En el lago de Constanza el corégono tiene normas propias. Comprueba primero el lugar.";
+"scope.inland" = "Vale solo para aguas interiores, no para la costa ni las desembocaduras.";
+"scope.coast.here" = "La costa tiene normas propias que no tenemos. Consulta a la autoridad de pesca.";
+"season.today.proven" = "Comparado con el texto oficial el %@ · sin garantía";
+"season.today.unproven" = "Sin confirmar con el texto oficial: %@";
+"season.today.noAnswer" = "Hoy no hay información confirmada sobre la veda.";
+"plan.status.unproven" = "sin confirmar";
+"region.partial" = "Normas confirmadas en parte";
+"region.unproven" = "Normas aún sin confirmar";
+"measure.estimate" = "Estimación de la foto: %@. No cuenta como medida.";
+"measure.apply" = "Guardar como medida";
+"backup.restore.failed" = "La copia se puede leer, pero no se pudo guardar. ¿Queda espacio en el iPhone? Tu cuaderno no ha cambiado.";
+"delete.failed.title" = "No eliminado";
+"delete.failed.body" = "No se pudo eliminar, tus capturas siguen ahí. Inténtalo de nuevo.";
+"manual.photo.failed" = "No se pudo cargar la imagen. Elige otra.";
