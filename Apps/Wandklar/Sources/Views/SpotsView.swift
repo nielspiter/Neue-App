@@ -2,17 +2,19 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Verlauf nach dem Projektstandard Design, Aufbau aus dem Entwurf „Früher und heute + Stellenwahl“: oben die Stelle wählen, darunter
-/// das vorige und das neueste Foto nebeneinander, das Urteil in Worten („wirkt größer“) statt Zentimeter, dann die
-/// anderen Stellen kurz. Kontrollfoto und PDF für den Vermieter direkt darunter; Einzelheiten in der Stelle.
+/// Verlauf: Stelle wählen, darunter ein großes Foto mit zwei Umrissen (damals gestrichelt, heute durchgezogen), das Urteil in
+/// Worten mit seiner Grundlage, Kontrollfoto und PDF. Danach die anderen Stellen kurz.
 struct SpotsView: View {
     @Environment(\.modelContext) private var context
+    @Environment(ReminderCenter.self) private var reminders
     @Query(sort: \Spot.createdAt, order: .reverse) private var spots: [Spot]
     @Binding var openSpot: Spot?
     let onScan: () -> Void
     let onRecheck: (Spot) -> Void
     @State private var start: String?
     @State private var selectedID: UUID?
+    @State private var toDelete: Spot?
+    @State private var drawOn: SpotCheck?
 
     private var open: [Spot] { spots.filter { !$0.isResolved } }
     private var resolved: [Spot] { spots.filter(\.isResolved) }
@@ -32,7 +34,7 @@ struct SpotsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    SmallHeading(text: T("tab.spots"))
+                    PageTitle(text: T("tab.spots")).padding(.top, 8)
                     if spots.isEmpty {
                         EmptyStateView(systemImage: "square.grid.2x2", title: T("spots.empty.title"), message: T("spots.empty.body"),
                                        actionTitle: T("scan.button"), action: onScan)
@@ -50,6 +52,11 @@ struct SpotsView: View {
             }
             .wandBackground()
             .toolbar(.hidden, for: .navigationBar)
+            .confirmationDialog(T("spots.delete.title"), isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
+                                titleVisibility: .visible, presenting: toDelete) { spot in
+                Button(T("spots.delete"), role: .destructive) { delete(spot) }
+            } message: { _ in Text(T("spots.delete.message")) }
+            .fullScreenCover(item: $drawOn) { check in DrawOnCheck(check: check) }
             .navigationDestination(item: $openSpot) { spot in
                 SpotDetailView(spot: spot, onRecheck: { onRecheck(spot) }, start: start)
             }
@@ -94,111 +101,37 @@ struct SpotsView: View {
     @ViewBuilder private func comparison(_ spot: Spot) -> some View {
         let timeline = spot.timeline
         if let after = timeline.last {
-            let before = timeline.count >= 2 ? timeline[timeline.count - 2] : nil
-            Button { start = before == nil ? nil : "compare"; openSpot = spot } label: {
-                HStack(alignment: .top, spacing: 12) {
-                    if let before { tile(before) }
-                    tile(after)
+            if timeline.count >= 2 {
+                let before = timeline[timeline.count - 2]
+                CompareCard(before: ComparePhoto(check: before), after: ComparePhoto(check: after)).id(after.id)
+                OutlineRequest(checks: [before, after]) { drawOn = $0 }
+            } else {
+                KringelPhoto(image: after.photo.flatMap(UIImage.init(data:)), outline: after.outline, kind: spot.kind)
+                    .frame(height: 340)
+                    .clipShape(RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("spots.trend.single")).font(Style.heading(20, relativeTo: .title3)).foregroundStyle(Style.ink)
+                    Text(T("spots.single.note")).font(Style.text(14, relativeTo: .footnote)).foregroundStyle(Style.mute)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                OutlineRequest(checks: [after]) { drawOn = $0 }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("spots.compare"))
-            verdict(spot: spot, before: before, after: after)
         }
-    }
-
-    private func tile(_ check: SpotCheck) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Rectangle()
-                .fill(Style.soft)
-                .frame(maxWidth: .infinity)
-                .frame(height: 230)
-                .overlay {
-                    if let data = check.photo, let image = UIImage(data: data) {
-                        Image(uiImage: image).resizable().scaledToFill()
-                    }
-                }
-                .clipShape(RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
-                .accessibilityHidden(true)
-            Text(caption(check.date))
-                .font(Style.text(14, relativeTo: .footnote, bold: true)).foregroundStyle(Style.ink)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func caption(_ date: Date) -> String {
-        Calendar.current.isDateInToday(date) ? T("spots.today") : longDate(date)
-    }
-
-    private func longDate(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale))
-    }
-
-    /// Urteil in Worten: Zwei Schätzungen aus Fotos zählen nur, wenn sich die Größenklasse ändert (`Growth.trend`).
-    @ViewBuilder private func verdict(spot: Spot, before: SpotCheck?, after: SpotCheck) -> some View {
-        let trend = spot.trend
-        let level = spot.latestAnalysis.map { Rules.urgency($0, sensitive: AppRecipe.isSensitive) }
-        VStack(alignment: .leading, spacing: 4) {
-            Text(verdictText(trend: trend, before: before))
-                .font(Style.heading(20, relativeTo: .title3))
-                .foregroundStyle(verdictTint(trend: trend, level: level))
-                .fixedSize(horizontal: false, vertical: true)
-            Text(noteText(trend: trend, before: before, after: after))
-                .font(Style.text(14, relativeTo: .footnote)).foregroundStyle(Style.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.top, 4)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func verdictText(trend: Growth.Trend, before: SpotCheck?) -> String {
-        guard let before else { return T("spots.trend.single") }
-        let date = longDate(before.date)
-        switch trend {
-        case .growing: return T("spots.trend.growing", date)
-        case .shrinking: return T("spots.trend.shrinking", date)
-        case .stable: return T("spots.trend.stable", date)
-        case .gone: return T("spots.trend.gone", date)
-        case .notComparable, .unknown: return trend.title
-        }
-    }
-
-    private func verdictTint(trend: Growth.Trend, level: Urgency?) -> Color {
-        switch trend {
-        case .growing: return level?.tint ?? Style.warn
-        case .shrinking, .gone: return Style.ok
-        default: return Style.ink
-        }
-    }
-
-    private func noteText(trend: Growth.Trend, before: SpotCheck?, after: SpotCheck) -> String {
-        guard let before else { return T("spots.single.note") }
-        if trend == .notComparable { return T("result.compare.mixed") }
-        if before.isMeasured && after.isMeasured {
-            return T("spots.measured", before.areaText, after.areaText)
-        }
-        return T("spots.noScale")
     }
 
     // MARK: Knöpfe
 
     @ViewBuilder private func actions(_ spot: Spot) -> some View {
-        HStack(spacing: 10) {
-            Button(T("spots.recheck")) { onRecheck(spot) }
-                .buttonStyle(.chalkPrimary)
-            Button(T("spots.pdf.short")) { start = "pdf"; openSpot = spot }
-                .buttonStyle(.chalkOutline)
-        }
-        .padding(.top, 4)
-        Button { start = nil; openSpot = spot } label: {
-            HStack {
-                Text(T("spots.details")).font(Style.text(15, relativeTo: .subheadline, bold: true))
-                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).accessibilityHidden(true)
-            }
-            .foregroundStyle(Style.accentText)
-            .frame(minHeight: 44, alignment: .leading)
+        Button(T("spots.recheck")) { onRecheck(spot) }
+            .buttonStyle(.chalkPrimary)
+            .padding(.top, 4)
+        VStack(spacing: 0) {
+            Button { start = nil; openSpot = spot } label: { LinkRow(title: T("spots.details")) }
+            Button { start = "pdf"; openSpot = spot } label: { LinkRow(title: T("spots.pdf.short"), last: true) }
         }
         .buttonStyle(.plain)
+        .padding(.horizontal, 16)
+        .softCard(padding: 0)
     }
 
     // MARK: Andere Stellen
@@ -216,37 +149,52 @@ struct SpotsView: View {
         }
     }
 
-    /// Kurze Zeile: Raum fett · Stelle, rechts die Entwicklung in Worten. Antippen wählt die Stelle oben.
+    /// Antippen wählt die Stelle oben.
     private func shortRow(_ spot: Spot) -> some View {
-        let level = spot.latestAnalysis.map { Rules.urgency($0, sensitive: AppRecipe.isSensitive) }
-        let place = spot.label.isEmpty ? Text(spot.room.title).bold() : Text(spot.room.title).bold() + Text(" · " + spot.label)
-        return Button { selectedID = spot.id } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                place
-                    .font(Style.text(16)).foregroundStyle(Style.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Text(spot.isResolved ? T("spot.resolved") : spot.trend.word)
-                    .font(Style.text(15, relativeTo: .subheadline, bold: true))
-                    .foregroundStyle(spot.isResolved ? Style.ok : (spot.trend == .growing ? (level?.tint ?? Style.warn) : Style.mute))
-                    .multilineTextAlignment(.trailing)
-            }
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .bottom) { Hairline() }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .contextMenu {
-            Button(T("spots.delete"), role: .destructive) { delete(spot) }
-        }
+        Button { selectedID = spot.id } label: { SpotRow(spot: spot) }
+            .buttonStyle(.plain)
+            .contextMenu { Button(T("spots.delete"), role: .destructive) { toDelete = spot } }
     }
 
     private func delete(_ spot: Spot) {
-        Reminders.cancel(["wandklar.recheck.\(spot.id.uuidString)"])
+        reminders.cancel(spot: spot.id)
         if selectedID == spot.id { selectedID = nil }
         context.delete(spot)
         try? context.save()
+    }
+}
+
+/// Bitte um den fehlenden Umriss, solange auf einem der Fotos keiner ist: Erst mit zwei Umrissen lassen sich Flächen vergleichen.
+struct OutlineRequest: View {
+    let checks: [SpotCheck]
+    let onDraw: (SpotCheck) -> Void
+
+    private var missing: SpotCheck? { checks.first { $0.outline == nil && $0.photo != nil } }
+
+    var body: some View {
+        if let missing {
+            Button { onDraw(missing) } label: {
+                Text(T("outline.missing", missing.date.dayAndMonth))
+                    .multilineTextAlignment(.leading)
+                    .font(Style.text(15, relativeTo: .subheadline, bold: true)).foregroundStyle(Style.accentText)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+/// Umriss auf einem gespeicherten Foto ziehen oder ändern.
+struct DrawOnCheck: View {
+    @Environment(\.modelContext) private var context
+    let check: SpotCheck
+
+    var body: some View {
+        if let image = check.photo.flatMap(UIImage.init(data:)) {
+            OutlineSheet(image: image, current: check.outline) { outline in
+                check.outline = outline
+                try? context.save()
+            }
+        }
     }
 }

@@ -4,6 +4,15 @@ Zweig: `claude/wandklar-leitbild` (von `claude/project-thread-hebc7k`). Chat: �
 Startauftrag `koordination/start/wandklar.md` auf `cznay1`). Startsatz für einen Nachfolger:
 „Lies Apps/Wandklar/UEBERGABE.md auf deinem Zweig claude/wandklar-leitbild und mach weiter.“
 
+## Stand 22.12.2026 (Funktions- und Gestaltungsrunde)
+
+- Größenvergleich ist nicht mehr geraten: Umriss mit dem Finger (`Sources/Outline.swift`), Reihenfolge und Schwellen in `Rules.swift` (`Growth`) und `APP.md`.
+- Erinnerungen an einer Stelle (`Sources/Reminding.swift`), Löschen an einer Stelle (`Sources/LocalData.swift`).
+- Durchgehend „Sie“ (Entscheidung des Inhabers), Sprachwahl setzt auch `AppleLanguages` (gemeinsame Seiten und KI ab dem nächsten Start).
+- Neue Gestaltung nach `design/Wandklar.md` (cznay1): Tinte statt Akzentknöpfe, Himmelblau nur für den Kringel, keine Pillen, keine Riesenzahlen.
+- Rezept `mold` geändert (Sprachen, Anrede, kein Anfassen/Riechen): wirkt erst nach neuem Veröffentlichen des Vermittlers (`proxy.yml`).
+- Nur am Gerät prüfbar: echte Mitteilungen samt Antippen, Kamera mit Vorlage, Qualität der KI-Antworten, Einkreisen mit dem Finger.
+
 ## Stand 17.12.2026 ca. 09:30 Wien (Konto 1, Besitzer)
 
 - Bildschirmfotos endlich da (6. Versuch, `docs/screenshots/Wandklar-*.jpg`, 17.12. 07:23 UTC).

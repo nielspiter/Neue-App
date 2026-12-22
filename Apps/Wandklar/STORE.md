@@ -6,6 +6,7 @@ Regeln für diesen Text:
 - Nur Funktionen, die es im Code gibt (`Sources`, 14.12.2026). Kein Gutachten, keine medizinische oder Rechtsberatung.
 - Keine Schimmelart, kein „giftig“, keine Genauigkeits- oder Erfolgsversprechen, keine erfundenen Zahlen oder Auszeichnungen.
 - Datenschutz nur so: Stellen, Fotoverlauf und Messwerte werden auf dem iPhone gespeichert; das Foto wird nur zur Auswertung gesendet und nicht gespeichert.
+- **Vor dem Einreichen anpassen:** Texte unten duzen noch; die App siezt seit 22.12.2026. Vergleich: „selbst gemessen oder mit dem Finger eingekreist“ statt pauschal „wächst“.
 - Bezahlmodell wie in `APP.md`: 3 Befunde gratis, Nachkontrollen gespeicherter Stellen frei, Abo monatlich oder jährlich (7 Tage gratis), kein Wochenabo.
 - Keine fremden Marken in Stichwörtern (Richtlinie 2.3.7).
 - Grenzen: Name 30, Untertitel 30, Werbetext 170 Zeichen, Stichwörter 100 Bytes, Beschreibung 4000 Zeichen.

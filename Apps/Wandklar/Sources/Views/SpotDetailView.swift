@@ -11,7 +11,7 @@ extension Spot {
             causeAnswered: CauseCheck.answeredCount(causeAnswers),
             topCause: rankedCauses.first?.cause,
             airingActive: airingActive,
-            diyAllowed: analysis.map { Rules.diyRemovalAllowed($0, sensitive: sensitive) } ?? false,
+            diyAllowed: analysis.map(AppRecipe.mayRemoveSelf) ?? false,
             needsPro: analysis.map { Rules.needsProfessional($0, sensitive: sensitive) } ?? false,
             isTenant: isTenant,
             landlordNotified: landlordNotifiedAt != nil,
@@ -27,6 +27,8 @@ struct SpotDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(BadgeStore.self) private var badges
+    @Environment(ReminderCenter.self) private var reminders
+    /// Nur damit sich der Fahrplan neu zeichnet, wenn der Lüftungsplan ein- oder ausgeschaltet wird.
     @AppStorage(AiringLog.activeKey) private var airingActive = false
 
     @Bindable var spot: Spot
@@ -39,9 +41,13 @@ struct SpotDetailView: View {
     @State private var showAir = false
     @State private var showGuide = false
     @State private var selected: SpotCheck?
+    @State private var showMeasure = false
+    @State private var drawOn: SpotCheck?
+    @State private var confirmDelete = false
+    @State private var confirmResolve = false
 
     private var facts: SpotPlanner.Facts {
-        spot.facts(isTenant: AppRecipe.isTenant, sensitive: AppRecipe.isSensitive, airingActive: airingActive)
+        spot.facts(isTenant: AppRecipe.isTenant, sensitive: AppRecipe.isSensitive, airingActive: airingActive || AiringLog.isInUse())
     }
 
     var body: some View {
@@ -49,21 +55,30 @@ struct SpotDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
-                timeline
                 if spot.checks.count >= 2, let first = spot.first, let last = spot.latest {
-                    // Tippen auf ein älteres Foto vergleicht dieses mit dem neuesten, sonst das erste mit dem neuesten.
-                    CompareCard(before: compareBase(first: first, last: last), after: last).id("compare")
-                    // Eine Kurve in cm² nur aus selbst gemessenen Werten; Schätzungen aus Fotos wären Scheinzahlen.
-                    if spot.checks.allSatisfy(\.isMeasured) { chart }
+                    // Tippen auf ein älteres Foto vergleicht dieses mit dem neuesten, sonst das vorige mit dem neuesten.
+                    let base = compareBase(last: last) ?? first
+                    CompareCard(before: ComparePhoto(check: base), after: ComparePhoto(check: last)).id("compare")
+                    OutlineRequest(checks: [base, last]) { drawOn = $0 }
+                } else if let only = spot.latest {
+                    KringelPhoto(image: only.photo.flatMap(UIImage.init(data:)), outline: only.outline, kind: spot.kind)
+                        .frame(height: 300)
+                        .clipShape(RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
+                    OutlineRequest(checks: [only]) { drawOn = $0 }
                 }
+                timeline
+                sizeCard
+                // Eine Kurve in cm² nur aus selbst gemessenen Werten; Schätzungen aus Fotos wären Scheinzahlen.
+                if spot.checks.count >= 2, spot.checks.allSatisfy(\.isMeasured) { chart }
                 causes
                 ReportLabel(text: T("spot.plan"))
                 RoadmapView(steps: roadmap)
                 if spot.isResolved {
-                    Button(T("spot.reopen")) { spot.resolvedAt = nil; persist() }
-                        .buttonStyle(.secondary)
+                    Button(T("spot.reopen"), action: reopen)
+                        .buttonStyle(.chalkOutline)
                 }
-                Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(T("result.disclaimer")).font(Style.text(13, relativeTo: .footnote)).foregroundStyle(Style.mute)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -85,19 +100,37 @@ struct SpotDetailView: View {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Button { showLetter = true } label: { Label(T("spot.letter"), systemImage: "envelope") }
-                    Button(role: .destructive) { delete() } label: { Label(T("spots.delete"), systemImage: "trash") }
+                    Button { spot.remindsMe.toggle(); persist(); replan(ask: spot.remindsMe) } label: {
+                        Label(spot.remindsMe ? T("spot.remind.off") : T("spot.remind.on"), systemImage: spot.remindsMe ? "bell.slash" : "bell")
+                    }
+                    Button(role: .destructive) { confirmDelete = true } label: { Label(T("spots.delete"), systemImage: "trash") }
                 } label: {
                     Image(systemName: "ellipsis.circle").accessibilityLabel(T("a11y.more"))
                 }
             }
         }
+        .confirmationDialog(T("spots.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("spots.delete"), role: .destructive, action: delete)
+        } message: { Text(T("spots.delete.message")) }
+        .confirmationDialog(T("resolve.title"), isPresented: $confirmResolve, titleVisibility: .visible) {
+            Button(T("step.resolve.cta"), action: resolve)
+        } message: { Text(T("resolve.message")) }
+        .sheet(isPresented: $showMeasure) {
+            MeasureSheet { width, height in
+                spot.latest?.setMeasured(widthCm: width, heightCm: height)
+                Haptics.success()
+                persist()
+            }
+            .presentationDetents([.medium])
+        }
+        .fullScreenCover(item: $drawOn) { check in DrawOnCheck(check: check) }
         .sheet(isPresented: $showCause) {
             CauseCheckView(spot: spot) { persist() }
         }
         .sheet(isPresented: $showLetter) {
             LetterView(spot: spot) { spot.landlordNotifiedAt = .now; persist() }
         }
-        .sheet(isPresented: $showAir) { AirView() }
+        .sheet(isPresented: $showAir) { AirView(closes: true) }
         .sheet(isPresented: $showGuide) { RemovalGuideView(analysis: spot.latestAnalysis) }
         .onAppear {
             selected = spot.latest
@@ -121,33 +154,33 @@ struct SpotDetailView: View {
         return Rules.urgencyTrendNote(Rules.urgency(analysis, sensitive: AppRecipe.isSensitive), trend: spot.trend)
     }
 
-    private func compareBase(first: SpotCheck, last: SpotCheck) -> SpotCheck {
+    private func compareBase(last: SpotCheck) -> SpotCheck? {
         if let selected, selected.id != last.id { return selected }
-        return first
+        return spot.timeline.dropLast().last
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if let photo = (selected ?? spot.latest)?.photo, let image = UIImage(data: photo) {
-                Image(uiImage: image).resizable().scaledToFill()
-                    .frame(maxWidth: .infinity).frame(height: 210)
-                    .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-                    .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 6) {
+            PageTitle(text: spot.label.isEmpty ? spot.kind.suspectedTitle : spot.label)
+            Text(spot.label.isEmpty ? spot.room.title : "\(spot.room.title) · \(spot.kind.suspectedTitle)")
+                .font(Style.text(16)).foregroundStyle(Style.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            if let analysis = spot.latestAnalysis, !spot.isResolved {
+                UrgencyLine(level: Rules.urgency(analysis, sensitive: AppRecipe.isSensitive),
+                            reason: Rules.urgencyReason(analysis, sensitive: AppRecipe.isSensitive), trendNote: trendNote)
+                    .padding(.top, 6)
             }
-            ReportLabel(text: spot.kind.suspectedTitle)
-            Text(spot.latestAnalysis?.finding.title ?? spot.title)
-                .font(theme.heading(.title2)).fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 12) {
-                Label(spot.title, systemImage: spot.room.symbol)
-                    .font(theme.font(.subheadline)).foregroundStyle(.secondary).lineLimit(1)
-                Spacer()
-                // Steht die Entwicklung schon im Satz zur Dringlichkeit, nicht noch einmal daneben.
-                if trendNote == nil { TrendTag(trend: spot.trend) }
-            }
-            if let analysis = spot.latestAnalysis {
-                let level = Rules.urgency(analysis, sensitive: AppRecipe.isSensitive)
-                UrgencyLine(level: level, reason: Rules.urgencyReason(analysis, sensitive: AppRecipe.isSensitive),
-                            trendNote: Rules.urgencyTrendNote(level, trend: spot.trend))
+        }
+    }
+
+    /// Größe des neuesten Fotos: grob geschätzt oder selbst gemessen; Messen geht auch später noch.
+    @ViewBuilder private var sizeCard: some View {
+        if let last = spot.latest, last.areaCm2 > 0 {
+            ReportCard(title: T("result.area")) {
+                AreaMeter(areaCm2: last.areaCm2, measured: last.isMeasured)
+                Button(last.isMeasured ? T("measure.again") : T("measure.open")) { showMeasure = true }
+                    .font(Style.text(15, relativeTo: .subheadline, bold: true)).tint(Style.accentText)
+                    .frame(minHeight: 44)
             }
         }
     }
@@ -161,20 +194,17 @@ struct SpotDetailView: View {
                     ForEach(spot.timeline) { check in
                         Button { selected = check; Haptics.tick() } label: {
                             VStack(alignment: .leading, spacing: 4) {
-                                SpotThumb(photo: check.photo, kind: spot.kind, size: 76)
+                                SpotThumb(check: check, kind: spot.kind, size: 76)
                                     .overlay {
                                         RoundedRectangle(cornerRadius: Style.smallCorner, style: .continuous)
-                                            .strokeBorder(selected?.id == check.id ? Style.accent : .clear, lineWidth: 2)
+                                            .strokeBorder(selected?.id == check.id ? Style.ink : .clear, lineWidth: 2)
                                     }
-                                Text(check.date.formatted(.dateTime.day().month(.abbreviated)))
+                                Text(check.date.shortDay)
                                     .font(theme.font(.caption, weight: .semibold))
-                                Text(check.areaText).font(theme.font(.caption2)).foregroundStyle(.secondary)
-                                Text(check.areaSource).font(theme.font(.caption2)).foregroundStyle(.secondary)
-                                    .frame(width: 76, alignment: .leading).fixedSize(horizontal: false, vertical: true)
                             }
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(T("a11y.check", check.date.formatted(date: .abbreviated, time: .omitted), check.areaText + ", " + check.areaSource))
+                        .accessibilityLabel(T("a11y.check", check.date.mediumDay, check.areaText + ", " + check.areaSource))
                     }
                     if !spot.isResolved {
                         Button(action: onRecheck) {
@@ -184,7 +214,7 @@ struct SpotDetailView: View {
                             }
                             .foregroundStyle(Style.accentText)
                             .frame(width: 76, height: 76)
-                            .background(Style.accentTint, in: RoundedRectangle(cornerRadius: Style.smallCorner, style: .continuous))
+                            .background(Style.soft, in: RoundedRectangle(cornerRadius: Style.smallCorner, style: .continuous))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("a11y.recheck", spot.title))
@@ -192,29 +222,36 @@ struct SpotDetailView: View {
                 }
             }
             if let next = spot.nextCheckAt, !spot.isResolved {
-                Label(T("spot.next", next.formatted(date: .abbreviated, time: .omitted)), systemImage: "calendar")
-                    .font(theme.font(.footnote)).foregroundStyle(spot.isCheckDue ? Style.accentText : .secondary)
+                Text(nextText(next))
+                    .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if spot.remindsMe, reminders.isDenied { ReminderHint() }
             }
         }
+    }
+
+    /// Erinnerung nur zusagen, wenn iOS sie auch zustellt.
+    private func nextText(_ date: Date) -> String {
+        if spot.isCheckDue { return T("spot.next.due") }
+        return spot.remindsMe && reminders.isAllowed ? T("spot.next.remind", date.dayAndMonth) : T("spot.next", date.dayAndMonth)
     }
 
     private var chart: some View {
         ReportCard(title: T("spot.chart")) {
             Chart(spot.timeline) { check in
                 AreaMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.area"), check.areaCm2))
-                    .foregroundStyle(theme.accent.opacity(0.15))
+                    .foregroundStyle(Style.kringel.opacity(0.15))
                 LineMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.area"), check.areaCm2))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(Style.kringel)
                 PointMark(x: .value(T("chart.date"), check.date), y: .value(T("chart.area"), check.areaCm2))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(Style.kringel)
             }
             .chartYAxisLabel("cm²")
             .frame(height: 150)
             if let first = spot.first, let last = spot.latest,
-               let change = Growth.percentChange(previous: first.areaCm2, latest: last.areaCm2,
-                                                 previousMeasured: first.isMeasured, latestMeasured: last.isMeasured) {
-                Text(T("spot.chart.since", change > 0 ? "+\(change)" : "\(change)", first.date.formatted(date: .abbreviated, time: .omitted)))
-                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+               let change = Growth.percentChange(first.sample, last.sample) {
+                Text(T("spot.chart.since", change > 0 ? "+\(change)" : "\(change)", first.date.mediumDay))
+                    .font(theme.font(.footnote)).foregroundStyle(Style.mute)
             }
         }
     }
@@ -224,7 +261,7 @@ struct SpotDetailView: View {
         let answered = CauseCheck.answeredCount(spot.causeAnswers)
         return ReportCard(title: T("result.causes")) {
             if ranked.isEmpty {
-                Text(T("spot.causes.none")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                Text(T("spot.causes.none")).font(theme.font(.subheadline)).foregroundStyle(Style.mute)
             } else {
                 CauseBars(ranked: ranked)
                 if let top = ranked.first {
@@ -232,11 +269,9 @@ struct SpotDetailView: View {
                 }
             }
             Text(answered >= CauseCheck.minimumAnswered ? T("spot.causes.checked", "\(answered)") : T("spot.causes.unchecked"))
-                .font(theme.font(.caption)).foregroundStyle(.secondary)
-            Button { showCause = true } label: {
-                Label(answered > 0 ? T("spot.causes.edit") : T("spot.causes.start"), systemImage: "checklist")
-            }
-            .buttonStyle(.secondary)
+                .font(theme.font(.caption)).foregroundStyle(Style.mute)
+            Button(answered > 0 ? T("spot.causes.edit") : T("spot.causes.start")) { showCause = true }
+                .buttonStyle(.chalkOutline)
         }
     }
 
@@ -250,7 +285,7 @@ struct SpotDetailView: View {
             switch id {
             case "photo":
                 return RoadmapStep(id: id, title: T("step.photo"),
-                                   detail: T("step.photo.d", spot.first?.date.formatted(date: .abbreviated, time: .omitted) ?? "–"), state: state)
+                                   detail: T("step.photo.d", spot.first?.date.mediumDay ?? "–"), state: state)
             case "cause":
                 return RoadmapStep(id: id, title: T("step.cause"), detail: T("step.cause.d"), state: state,
                                    actionTitle: T("step.cause.cta"), action: { showCause = true })
@@ -267,17 +302,17 @@ struct SpotDetailView: View {
                                    actionTitle: T("step.remove.cta"), action: { showGuide = true },
                                    secondaryTitle: T("step.done"), secondaryAction: { markDone(id) })
             case "landlord":
-                let detail = spot.landlordNotifiedAt.map { T("step.landlord.done", $0.formatted(date: .abbreviated, time: .omitted)) } ?? T("step.landlord.d")
+                let detail = spot.landlordNotifiedAt.map { T("step.landlord.done", $0.mediumDay) } ?? T("step.landlord.d")
                 return RoadmapStep(id: id, title: T("step.landlord"), detail: detail, state: state,
                                    actionTitle: T("step.landlord.cta"), action: { showLetter = true },
                                    secondaryTitle: T("step.landlord.already"), secondaryAction: { spot.landlordNotifiedAt = .now; persist() })
             case "recheck":
-                let next = spot.nextCheckAt?.formatted(date: .abbreviated, time: .omitted) ?? "–"
+                let next = spot.nextCheckAt?.mediumDay ?? "–"
                 return RoadmapStep(id: id, title: T("step.recheck"), detail: T("step.recheck.d", next), state: state,
                                    actionTitle: T("step.recheck.cta"), action: onRecheck)
             default:
                 return RoadmapStep(id: id, title: T("step.resolve"), detail: T("step.resolve.d"), state: state,
-                                   actionTitle: T("step.resolve.cta"), action: resolve)
+                                   actionTitle: T("step.resolve.cta"), action: { confirmResolve = true })
             }
         }
     }
@@ -293,9 +328,24 @@ struct SpotDetailView: View {
     private func resolve() {
         spot.resolvedAt = .now
         spot.nextCheckAt = nil
-        Reminders.cancel(["wandklar.recheck.\(spot.id.uuidString)"])
+        reminders.cancel(spot: spot.id)
         Haptics.success()
         persist()
+    }
+
+    /// Wieder öffnen heißt auch: wieder ein Kontrollfoto planen.
+    private func reopen() {
+        spot.resolvedAt = nil
+        let days = spot.latestAnalysis.map { Rules.recheckDays($0, sensitive: AppRecipe.isSensitive) } ?? 7
+        spot.nextCheckAt = Calendar.current.date(byAdding: .day, value: days, to: .now)
+        persist()
+        replan(ask: false)
+    }
+
+    private func replan(ask: Bool) {
+        let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+        let center = reminders
+        Task { if ask { await center.enable(spots: all) } else { await center.sync(spots: all) } }
     }
 
     private func persist() {
@@ -306,16 +356,19 @@ struct SpotDetailView: View {
     }
 
     private func delete() {
-        Reminders.cancel(["wandklar.recheck.\(spot.id.uuidString)"])
-        context.delete(spot)
-        try? context.save()
+        reminders.cancel(spot: spot.id)
+        // Erst schließen, dann löschen: Sonst zeichnet sich diese Seite noch einmal mit einer gelöschten Stelle.
+        let context = self.context, spot = self.spot
         dismiss()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            context.delete(spot)
+            try? context.save()
+        }
     }
 }
 
 /// Anleitung zum Entfernen einer kleinen Fläche (aus dem letzten Befund).
 struct RemovalGuideView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     let analysis: MoldAnalysis?
 
@@ -323,17 +376,11 @@ struct RemovalGuideView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    if let analysis, Rules.diyRemovalAllowed(analysis, sensitive: AppRecipe.isSensitive) {
-                        Text(T("result.remove.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        ReportCard(title: T("result.remove")) { NumberedList(items: analysis.removal.steps) }
-                        if !analysis.removal.materials.isEmpty {
-                            ReportCard(title: T("result.materials")) { BulletList(items: analysis.removal.materials, symbol: "bag") }
-                        }
-                        if !analysis.removal.avoid.isEmpty {
-                            ReportCard(title: T("result.avoid"), tint: .red) { BulletList(items: analysis.removal.avoid, symbol: "xmark", tint: .red) }
-                        }
+                    if let analysis, AppRecipe.mayRemoveSelf(analysis) {
+                        RemovalSteps(removal: analysis.removal)
                     } else {
-                        Text(T("guide.none")).font(theme.font(.body)).foregroundStyle(.secondary)
+                        Text(AppRecipe.householdKnown ? T("guide.none") : T("guide.unknownHousehold")).font(Style.text()).foregroundStyle(Style.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .padding(20)

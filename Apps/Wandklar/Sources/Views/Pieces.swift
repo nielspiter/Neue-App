@@ -4,17 +4,9 @@ import PhotoCore
 extension Urgency {
     var tint: Color {
         switch self {
-        case .observe: return Style.ok
+        case .observe: return Style.mute
         case .actSoon: return Style.warn
         case .actNow: return Style.bad
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .observe: return "eye.fill"
-        case .actSoon: return "clock.fill"
-        case .actNow: return "exclamationmark.triangle.fill"
         }
     }
 }
@@ -30,30 +22,26 @@ struct ReportLabel: View {
     }
 }
 
-/// Dringlichkeit als Stempel mit Stufen-Treppe, darunter Begründung und, falls nötig, ein Satz zur Entwicklung.
+/// Dringlichkeit in einer Zeile, darunter Begründung und, falls nötig, ein Satz zur Entwicklung.
 struct UrgencyLine: View {
     let level: Urgency
-    let reason: String
+    var reason: String? = nil
     var trendNote: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            UrgencyMark(level: level, large: true)
-            Text([reason, trendNote].compactMap { $0 }.joined(separator: " "))
-                .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
+            Text(level.line)
+                .font(Style.heading(17)).foregroundStyle(level.tint)
                 .fixedSize(horizontal: false, vertical: true)
+            let more = [reason, trendNote].compactMap { $0 }.joined(separator: " ")
+            if !more.isEmpty {
+                Text(more)
+                    .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Stufe als kleiner Stempel.
-struct UrgencyPill: View {
-    let level: Urgency
-
-    var body: some View {
-        Stamp(text: level.title, tint: level.tint)
     }
 }
 
@@ -72,23 +60,23 @@ struct AreaMeter: View {
                     .monospacedDigit()
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
-                Text(measured ? T("area.source.self") : T("area.source.photo")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(measured ? T("area.source.self") : T("area.source.photo")).font(theme.font(.caption)).foregroundStyle(Style.mute)
                 Spacer()
             }
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.secondary.opacity(0.14))
                     Capsule()
-                        .fill(areaCm2 >= Rules.proAreaCm2 ? Style.bad : Style.accent)
+                        .fill(areaCm2 >= Rules.proAreaCm2 ? Style.bad : Style.ink)
                         .frame(width: max(8, proxy.size.width * AreaText.shareOfLimit(areaCm2)))
                 }
             }
             .frame(height: 8)
             HStack {
-                Text(measured ? AreaText.comparison(areaCm2) : T("area.noScale")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(measured ? AreaText.comparison(areaCm2) : T("area.noScale")).font(theme.font(.footnote)).foregroundStyle(Style.mute)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
-                Text(T("area.limit")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                Text(T("area.limit")).font(theme.font(.caption2)).foregroundStyle(Style.mute)
             }
             if !measured && AreaText.mayExceedLimit(areaCm2) {
                 Label(T("area.nearLimit"), systemImage: "exclamationmark.triangle")
@@ -114,13 +102,13 @@ struct CauseBars: View {
                             .font(theme.font(.subheadline, weight: index == 0 ? .bold : .regular))
                         Spacer()
                         Text(item.level.title).font(theme.font(.subheadline, weight: .semibold))
-                            .foregroundStyle(item.level == .unlikely ? .secondary : .primary)
+                            .foregroundStyle(item.level == .unlikely ? Style.mute : Style.ink)
                     }
                     GeometryReader { proxy in
                         ZStack(alignment: .leading) {
                             Rectangle().fill(Color.secondary.opacity(0.12))
                             Rectangle()
-                                .fill(index == 0 ? Style.accent : Style.mute.opacity(0.6))
+                                .fill(index == 0 ? Style.ink : Style.mute.opacity(0.6))
                                 .frame(width: proxy.size.width * CGFloat(item.level.fraction))
                         }
                     }
@@ -189,7 +177,7 @@ struct BulletList: View {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Image(systemName: symbol)
                         .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(tint ?? Style.accent)
+                        .foregroundStyle(tint ?? Style.ink)
                         .frame(width: 14)
                     Text(item).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
                 }
@@ -198,14 +186,16 @@ struct BulletList: View {
     }
 }
 
-/// Vorschaubild einer Stelle mit feinem Kreidekreis.
+/// Vorschaubild einer Stelle mit dem selbst gezogenen Umriss.
 struct SpotThumb: View {
-    let photo: Data?
+    let check: SpotCheck?
     let kind: FindingKind
-    var size: CGFloat = 56
+    var size: CGFloat = 72
 
     var body: some View {
-        ChalkPhoto(photo: photo, kind: kind, width: size, height: size)
+        KringelPhoto(image: check?.photo.flatMap(UIImage.init(data:)), outline: check?.outline, kind: kind, lineWidth: 2)
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: Style.smallCorner, style: .continuous))
     }
 }
 
@@ -218,92 +208,71 @@ extension Growth.Trend {
         case .stable: return T("trend.word.stable")
         case .shrinking: return T("trend.word.shrinking")
         case .gone: return T("trend.word.gone")
+        case .unclear: return T("trend.word.unclear")
         case .notComparable: return T("trend.word.notComparable")
         }
     }
+
+    /// Nur „wirkt größer“ hat eine Warnfarbe; alles andere ist grau, weil es keine Entwarnung ist.
+    var tint: Color { self == .growing ? Style.warn : Style.mute }
 }
 
-/// Entwicklung in Worten (wirkt größer, unverändert, wirkt kleiner).
-struct TrendTag: View {
-    let trend: Growth.Trend
-
-    var tint: Color {
-        switch trend {
-        case .growing: return Style.bad
-        case .stable: return Style.warn
-        // Kleiner heißt nicht erledigt: nur „Verschwunden“ ist grün, sonst stünde Grün neben „Bald handeln“.
-        case .gone: return Style.ok
-        case .shrinking, .unknown, .notComparable: return Style.mute
-        }
-    }
-
-    var body: some View {
-        Text(trend.word)
-            .font(Style.text(14, relativeTo: .subheadline, bold: true))
-            .foregroundStyle(tint)
-    }
-}
-
-/// Raum groß, die Stelle klein darunter (bis zu zwei Zeilen statt abgeschnitten).
-struct SpotTitle: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    let spot: Spot
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(spot.room.title)
-                .font(Style.heading(17)).foregroundStyle(Style.ink).lineLimit(1)
-            Text(spot.label.isEmpty ? spot.kind.suspectedTitle : spot.label)
-                .font(Style.text(13, relativeTo: .footnote)).foregroundStyle(Style.mute)
-                .lineLimit(typeSize.isAccessibilitySize ? nil : 2).fixedSize(horizontal: false, vertical: true)
+extension Growth.Basis {
+    /// Worauf das Urteil beruht.
+    var note: String {
+        switch self {
+        case .measured: return T("compare.basis.measured")
+        case .outlines: return T("compare.basis.outlines")
+        case .estimate: return T("compare.basis.estimate")
+        case .none: return T("compare.basis.none")
         }
     }
 }
 
-/// Zeile der Wandliste: Foto mit feinem Kreidekreis, Raum und Stelle, Stufe als Pille mit Treppe;
-/// darunter die Entwicklung in Worten und seit wann die Stelle beobachtet wird. Keine Zentimeter.
+/// Zeile einer Stelle: Foto 72 pt, Name halbfett, Raum darunter, rechts ein Wort zur Entwicklung. Dringlichkeit steht nur im Befund.
 struct SpotRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let spot: Spot
+    var last = false
 
-    private var level: Urgency? {
-        guard !spot.isResolved, let analysis = spot.latestAnalysis else { return nil }
-        return Rules.urgency(analysis, sensitive: AppRecipe.isSensitive)
-    }
-
-    private var since: String {
-        T("spot.since", spot.createdAt.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale)))
-    }
-
-    /// Entwicklung, Datum und „Foto fällig“ in einer Zeile unter dem Titel (Blindtest 17.12.: rechte Spalte war zu eng).
-    @ViewBuilder private var status: some View {
-        let trend = spot.isResolved ? Text(T("spot.resolved")).foregroundColor(Style.ok)
-            : Text(spot.trend.word).foregroundColor(level?.tint ?? Style.mute)
-        let due = spot.isCheckDue && !spot.isResolved
-            ? Text(" · ") + Text(T("spot.due")).foregroundColor(Style.accentText) : Text("")
-        (trend.bold() + Text(" · " + since).foregroundColor(Style.mute) + due)
-            .font(Style.text(13, relativeTo: .footnote))
-            .fixedSize(horizontal: false, vertical: true)
-    }
+    private var name: String { spot.label.isEmpty ? spot.kind.suspectedTitle : spot.label }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 14) {
-            if !typeSize.isAccessibilitySize {
-                SpotThumb(photo: spot.latest?.photo, kind: spot.kind, size: 64)
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 6) { title; word }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(alignment: .center, spacing: 14) {
+                    SpotThumb(check: spot.latest, kind: spot.kind)
+                    title.frame(maxWidth: .infinity, alignment: .leading)
+                    word.multilineTextAlignment(.trailing).frame(maxWidth: 104, alignment: .trailing)
+                }
             }
-            VStack(alignment: .leading, spacing: 6) {
-                SpotTitle(spot: spot)
-                status
-                if let level { UrgencyMark(level: level) }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
         }
-        .padding(.vertical, 13)
-        .overlay(alignment: .bottom) { Hairline() }
+        .padding(.vertical, 12)
+        .overlay(alignment: .bottom) { if !last { Hairline() } }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private var title: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(name)
+                .font(Style.heading(17)).foregroundStyle(Style.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(spot.room.title)
+                .font(Style.text(14, relativeTo: .footnote)).foregroundStyle(Style.mute)
+                .lineLimit(1)
+        }
+    }
+
+    private var word: some View {
+        Text(spot.isResolved ? T("spot.resolved") : spot.trend.word)
+            .font(Style.text(14, relativeTo: .footnote, bold: true))
+            .foregroundStyle(spot.isResolved ? Style.mute : spot.trend.tint)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -331,6 +300,8 @@ struct MeasureSheet: View {
                     Text(T("measure.footer")).fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .wandBackground()
             .navigationTitle(T("measure.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

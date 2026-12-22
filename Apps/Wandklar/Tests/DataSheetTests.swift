@@ -59,7 +59,7 @@ final class DataSheetTests: XCTestCase {
 
     /// Erlaubte Felder laut Datenblatt.
     private let allowedTopLevel: Set<String> = ["app", "locale", "region", "context", "images"]
-    private let allowedContext: Set<String> = ["description", "user_question", "housing", "sensitive", "room", "previous_area"]
+    private let allowedContext: Set<String> = ["description", "user_question", "housing", "sensitive", "room"]
     private let allowedHeaders: Set<String> = ["Content-Type", "X-App-Secret", "X-Device-Id"]
 
     private func checkAnalysisRequest(expectImages: Int, file: StaticString = #filePath, line: UInt = #line) throws -> [String: String] {
@@ -90,7 +90,7 @@ final class DataSheetTests: XCTestCase {
         XCTAssertNil(sent["previous_area"])
     }
 
-    func testRecheckAddsOnlyRoomAndPreviousArea() async throws {
+    func testRecheckAddsOnlyTheRoom() async throws {
         let container = try ModelContainer(for: Spot.self, SpotCheck.self, ClimateReading.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let modelContext = ModelContext(container)
@@ -106,7 +106,8 @@ final class DataSheetTests: XCTestCase {
         _ = try? await client().analyze(MoldAnalysis.self, imagesJPEG: [image], context: context)
         let sent = try checkAnalysisRequest(expectImages: 1)
         XCTAssertEqual(sent["room"], "bathroom")
-        XCTAssertEqual(sent["previous_area"], String(Int(demo.areaCm2.rounded())))
+        // Die alte Fläche geht nicht mit: Sie würde die neue Schätzung in ihre Richtung ziehen.
+        XCTAssertNil(sent["previous_area"])
         // Die eigene Bezeichnung der Stelle und Messwerte vom Hygrometer gehen nie mit.
         XCTAssertFalse(sent.values.contains { $0.contains("Muster") })
     }

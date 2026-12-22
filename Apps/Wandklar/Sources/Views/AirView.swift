@@ -7,14 +7,17 @@ import PhotoCore
 struct AirView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
     @Environment(BadgeStore.self) private var badges
+    @Environment(ReminderCenter.self) private var reminders
     @Query(sort: \ClimateReading.date, order: .reverse) private var readings: [ClimateReading]
     @AppStorage(AiringLog.activeKey) private var active = false
     @AppStorage(AiringLog.peopleKey) private var people = 2
     @AppStorage(AiringLog.laundryKey) private var laundry = false
     @State private var refresh = 0
     @State private var showReading = false
-    @State private var permissionDenied = false
+    /// Aus dem Fahrplan einer Stelle als Blatt geöffnet: dann mit „Fertig“.
+    var closes = false
 
     private var plan: AiringPlan {
         AiringPlan.make(people: people, laundryInside: laundry, month: Calendar.current.component(.month, from: .now))
@@ -24,22 +27,21 @@ struct AirView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    // Projektstandard Design, Aufbau aus dem Entwurf „Lüft-Band des Tages“: heute zuerst, dann die Frage des Augenblicks und der Plan.
                     dayBand
-                    whyItWorks
+                    todayCard
                     airNowCard
                     planCard
-                    if active { todayCard }
                     climateCard
                     if readings.count >= 2 { humidityChart }
-                    tipsCard
+                    whyItWorks
                 }
                 .padding(.horizontal, Style.gutter)
                 .padding(.top, 6)
                 .padding(.bottom, 24)
             }
             .wandBackground()
-            .toolbar(.hidden, for: .navigationBar)
+            .toolbar(closes ? .visible : .hidden, for: .navigationBar)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { if closes { Button(T("common.done")) { dismiss() } } } }
             .sheet(isPresented: $showReading) {
                 ReadingSheet { reading in
                     context.insert(reading)
@@ -49,31 +51,22 @@ struct AirView: View {
                 }
                 .presentationDetents([.medium, .large])
             }
-            .onChange(of: people) { _, _ in reschedule() }
-            .onChange(of: laundry) { _, _ in reschedule() }
+            .onChange(of: people) { _, _ in replan() }
+            .onChange(of: laundry) { _, _ in replan() }
         }
     }
 
     // MARK: Lüft-Band des Tages
 
-    /// Große Zahl „2 von 3 Mal“, Tagesband 6 bis 24 Uhr mit den Lüftzeiten des Plans (gefüllt = erledigt,
-    /// gelber Kreidestrich = jetzt) und ein breiter Knopf „Jetzt gelüftet“.
+    /// Titel „Heute 2 von 3 Mal gelüftet“, Tagesband 6 bis 24 Uhr mit den Lüftzeiten des Plans (gefüllt = erledigt,
+    /// Strich = jetzt) und ein breiter Knopf „Jetzt gelüftet“.
     private var dayBand: some View {
         let _ = refresh
         let done = AiringLog.doneHours().intersection(plan.hours)
         let next = nextOpenSlot(done: done)
         return VStack(alignment: .leading, spacing: 0) {
-            SmallHeading(text: T("air.band.lab"))
-            HStack(alignment: .lastTextBaseline, spacing: 12) {
-                BigNumber(value: done.count, tint: Style.accent)
-                Text(T("air.band.of", "\(plan.perDay)"))
-                    .font(Style.display(30, relativeTo: .title2))
-                    .foregroundStyle(Style.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("air.band.a11y", "\(done.count)", "\(plan.perDay)"))
-            .padding(.top, 8)
+            PageTitle(text: T("air.band.title", "\(done.count)", "\(plan.perDay)"))
+                .padding(.top, 8)
             band(done: done)
                 .padding(.top, 14)
                 .padding(.bottom, 4)
@@ -82,11 +75,8 @@ struct AirView: View {
                 .padding(.bottom, 16)
             Button {
                 guard let next else { return }
-                AiringLog.toggle(hour: next, plan: plan)
+                toggle(next)
                 Haptics.success()
-                refresh += 1
-                let spots = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
-                Achievements.evaluate(spots: spots, readings: readings.count, badges: badges)
             } label: {
                 Text(next == nil ? T("air.band.allDone") : T("air.band.now"))
             }
@@ -113,9 +103,9 @@ struct AirView: View {
                 ForEach(plan.hours, id: \.self) { hour in
                     Group {
                         if done.contains(hour) {
-                            RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Style.accent)
+                            RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Style.kringel)
                         } else {
-                            RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Style.accentTint)
+                            RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Style.soft)
                         }
                     }
                     .frame(width: 14, height: 52)
@@ -142,82 +132,77 @@ struct AirView: View {
     private var whyItWorks: some View {
         VStack(alignment: .leading, spacing: 2) {
             SmallHeading(text: T("air.why"))
-            NumberedList(items: [T("air.why.1"), T("air.why.2"), T("air.why.3")])
+            NumberedList(items: [T("air.why.1"), T("air.why.2"), T("air.why.3"), T("air.tip.2"), T("air.tip.3")])
         }
+        .softCard()
     }
 
     private var planCard: some View {
         ReportCard(title: T("air.plan")) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("air.perDay", "\(plan.perDay)")).font(theme.heading(.title2))
-                Spacer()
-                Text(T("air.minutes", "\(plan.minutes)")).font(theme.font(.headline)).foregroundStyle(theme.accent)
-            }
-            Text(T("air.plan.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            Text(T("air.plan.line", "\(plan.perDay)", "\(plan.minutes)"))
+                .font(Style.heading(20, relativeTo: .title3)).foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
+            Text(T("air.plan.sub")).font(Style.text(14, relativeTo: .footnote)).foregroundStyle(Style.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            Hairline()
             Stepper(value: $people, in: 1...8) {
-                Label(T("air.people", "\(people)"), systemImage: "person.2.fill").font(theme.font(.subheadline))
+                Text(people == 1 ? T("air.people.one") : T("air.people", "\(people)")).font(Style.text()).foregroundStyle(Style.ink)
             }
-            Toggle(isOn: $laundry) {
-                Label(T("air.laundry"), systemImage: "tshirt.fill").font(theme.font(.subheadline))
-            }
-            Toggle(isOn: Binding(get: { active }, set: { setActive($0) })) {
-                Label(T("air.reminders"), systemImage: "bell.fill").font(theme.font(.subheadline, weight: .semibold))
-            }
-            if permissionDenied {
-                Text(T("air.permission")).font(theme.font(.caption)).foregroundStyle(.red)
-            }
+            Hairline()
+            Toggle(isOn: $laundry) { Text(T("air.laundry")).font(Style.text()).foregroundStyle(Style.ink) }
+                .tint(Style.kringel)
+            Hairline()
+            AiringReminderToggle()
         }
+    }
+
+    private func toggle(_ hour: Int) {
+        AiringLog.toggle(hour: hour, plan: plan)
+        refresh += 1
+        let spots = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+        Achievements.evaluate(spots: spots, readings: readings.count, badges: badges)
     }
 
     private var todayCard: some View {
         let done = AiringLog.doneHours()
         let _ = refresh
-        return ReportCard(title: T("air.today")) {
+        let streak = Streaks.compute(dates: AiringLog.fullDays()).current
+        return VStack(alignment: .leading, spacing: 0) {
             ForEach(plan.hours, id: \.self) { hour in
                 let isDone = done.contains(hour)
-                Button {
-                    AiringLog.toggle(hour: hour, plan: plan)
-                    Haptics.tick()
-                    refresh += 1
-                    let spots = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
-                    Achievements.evaluate(spots: spots, readings: readings.count, badges: badges)
-                } label: {
-                    HStack {
-                        Image(systemName: isDone ? "checkmark.square.fill" : "square")
-                            .font(.system(size: 20, weight: .semibold))
-                            .foregroundStyle(Style.accent)
-                        Text(String(format: "%02d:00", hour)).font(theme.font(.body, weight: .semibold)).monospacedDigit()
-                        Text(T("air.slot", "\(plan.minutes)")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        Spacer()
+                Button { toggle(hour); Haptics.tick() } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 22)).foregroundStyle(isDone ? Style.kringel : Style.mute)
+                        Text(String(format: "%d:00", hour)).font(Style.text(17, bold: true)).foregroundStyle(Style.ink).monospacedDigit()
+                        Text(T("air.slot", "\(plan.minutes)")).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
+                        Spacer(minLength: 0)
                     }
-                    .frame(minHeight: 36)
+                    .frame(minHeight: 48)
+                    .overlay(alignment: .bottom) { if hour != plan.hours.last || streak >= 2 { Hairline() } }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isDone ? .isSelected : [])
             }
-            let streak = Streaks.compute(dates: AiringLog.fullDays())
-            HStack(spacing: 10) {
-                StatTile(value: "\(streak.current)", label: T("air.streak"), systemImage: "flame.fill")
-                StatTile(value: "\(streak.best)", label: T("air.best"), systemImage: "trophy.fill")
+            if streak >= 2 {
+                Text(T("air.streak.line", "\(streak)")).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
+                    .frame(minHeight: 48, alignment: .leading)
             }
         }
+        .padding(.horizontal, 16)
+        .softCard(padding: 0)
     }
 
     /// „Bringt Lüften jetzt etwas?“ aus dem letzten Innenwert und den Außenwerten.
     private var airNowCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                if let latest = readings.first {
-                    OutsideCheck(insideTemperature: latest.temperature, insideHumidity: latest.humidity)
-                } else {
-                    Text(T("air.outside.title")).font(theme.font(.subheadline, weight: .bold))
-                    Text(T("air.now.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button { showReading = true } label: { Label(T("air.add"), systemImage: "plus") }
-                        .buttonStyle(.secondary)
-                }
+        ReportCard(title: T("air.outside.title")) {
+            if let latest = readings.first {
+                OutsideCheck(insideTemperature: latest.temperature, insideHumidity: latest.humidity)
+            } else {
+                Text(T("air.now.empty")).font(Style.text()).foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(T("air.add")) { showReading = true }.buttonStyle(.chalkOutline)
             }
         }
     }
@@ -232,28 +217,26 @@ struct AirView: View {
                     Text("\(latest.humidity.whole) %").font(theme.heading(.largeTitle)).monospacedDigit()
                     VStack(alignment: .leading) {
                         Text("\(latest.temperature.oneDecimal) °C").font(theme.font(.headline)).monospacedDigit()
-                        Text(latest.room.title).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        Text(latest.room.title).font(theme.font(.caption)).foregroundStyle(Style.mute)
                     }
                     Spacer()
                 }
-                Label(rating.title, systemImage: "circle.fill").font(theme.font(.subheadline, weight: .bold)).foregroundStyle(rating.tint)
+                Text(rating.title).font(Style.heading(17)).foregroundStyle(rating.tint)
                 Text(rating.detail).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
                 Divider()
                 KeyValueRow(T("air.dew"), value: "\(dew.oneDecimal) °C", systemImage: "drop.degreesign")
                 KeyValueRow(T("air.corner"), value: "\(corner.whole) %", systemImage: "thermometer.snowflake")
                 Text(corner >= Climate.moldSurfaceHumidity ? T("air.corner.risk") : T("air.corner.ok"))
-                    .font(theme.font(.caption)).foregroundStyle(corner >= Climate.moldSurfaceHumidity ? .red : .secondary)
+                    .font(theme.font(.caption)).foregroundStyle(corner >= Climate.moldSurfaceHumidity ? Style.warn : Style.mute)
                     .fixedSize(horizontal: false, vertical: true)
-                Label(T("air.limit", Climate.maxRoomHumidity(temperature: latest.temperature), latest.temperature.whole),
-                      systemImage: "target")
+                Text(T("air.limit", Climate.maxRoomHumidity(temperature: latest.temperature), latest.temperature.whole))
                     .font(theme.font(.subheadline, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text(T("air.climate.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                Text(T("air.climate.empty")).font(theme.font(.subheadline)).foregroundStyle(Style.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button { showReading = true } label: { Label(T("air.add"), systemImage: "plus") }
-                .buttonStyle(.secondary)
+            if !readings.isEmpty { Button(T("air.add")) { showReading = true }.buttonStyle(.chalkOutline) }
         }
     }
 
@@ -262,62 +245,60 @@ struct AirView: View {
         return ReportCard(title: T("air.chart")) {
             Chart {
                 RuleMark(y: .value("min", 40))
-                    .foregroundStyle(Color.green.opacity(0.6))
+                    .foregroundStyle(Style.mute.opacity(0.7))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 RuleMark(y: .value("max", 60))
-                    .foregroundStyle(Color.green.opacity(0.6))
+                    .foregroundStyle(Style.mute.opacity(0.7))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 ForEach(points) { reading in
                     LineMark(x: .value(T("chart.date"), reading.date), y: .value(T("chart.humidity"), reading.humidity))
-                        .foregroundStyle(theme.accent)
+                        .foregroundStyle(Style.kringel)
                     PointMark(x: .value(T("chart.date"), reading.date), y: .value(T("chart.humidity"), reading.humidity))
-                        .foregroundStyle(theme.accent)
+                        .foregroundStyle(Style.kringel)
                 }
             }
             .chartYScale(domain: 20...90)
             .chartYAxisLabel("%")
             .frame(height: 150)
-            Text(T("air.chart.sub")).font(theme.font(.caption)).foregroundStyle(.secondary)
+            Text(T("air.chart.sub")).font(theme.font(.caption)).foregroundStyle(Style.mute)
         }
     }
 
-    private var tipsCard: some View {
-        ReportCard(title: T("air.tips")) {
-            // Die übrigen Tipps stehen schon oben unter „So wirkt es“.
-            BulletList(items: [T("air.tip.2"), T("air.tip.3")], symbol: "checkmark")
-        }
-    }
-
-    private func setActive(_ on: Bool) {
-        guard on else {
-            active = false
-            Reminders.cancel(AiringLog.reminderIDs)
-            return
-        }
-        Task {
-            if await Reminders.requestPermission() {
-                permissionDenied = false
-                active = true
-                await schedule()
-            } else {
-                // Auch ohne Mitteilungen kann man den Plan abhaken.
-                permissionDenied = true
-                active = true
-            }
-        }
-    }
-
-    private func reschedule() {
+    private func replan() {
         guard active else { return }
-        Task { await schedule() }
+        let spots = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+        let center = reminders
+        Task { await center.sync(spots: spots) }
+    }
+}
+
+/// Schalter „Ans Lüften erinnern“. Er steht nur auf „an“, wenn iOS Mitteilungen erlaubt und die Zeiten wirklich geplant sind.
+struct AiringReminderToggle: View {
+    @Environment(\.modelContext) private var context
+    @Environment(ReminderCenter.self) private var reminders
+    @AppStorage(AiringLog.activeKey) private var active = false
+    var showsHint = true
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle(isOn: Binding(get: { active && reminders.isAllowed }, set: set)) {
+                Text(T("air.reminders")).font(Style.text()).foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .tint(Style.kringel)
+            .disabled(reminders.isDenied)
+            if showsHint, reminders.isDenied { ReminderHint() }
+        }
     }
 
-    private func schedule() async {
-        Reminders.cancel(AiringLog.reminderIDs)
-        let current = plan
-        for (index, hour) in current.hours.enumerated() {
-            await Reminders.scheduleDaily(id: AiringLog.reminderIDs[index], hour: hour, minute: 0,
-                                          title: AppRecipe.config.displayName, body: T("rem.air", "\(current.minutes)"))
+    private func set(_ on: Bool) {
+        let spots = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+        let center = reminders
+        active = on
+        Task {
+            guard on else { await center.sync(spots: spots); return }
+            // Ohne Erlaubnis bleibt der Schalter aus; der Hinweis zeigt den Weg in die Einstellungen.
+            if await !center.enable(spots: spots) { active = false }
         }
     }
 }
@@ -350,6 +331,8 @@ struct ReadingSheet: View {
                     Text("\(rating.title): \(rating.detail)")
                 }
             }
+            .scrollContentBackground(.hidden)
+            .wandBackground()
             .navigationTitle(T("reading.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -372,26 +355,27 @@ private struct OutsideCheck: View {
     @Environment(\.theme) private var theme
     let insideTemperature: Double
     let insideHumidity: Double
-    @State private var outsideTemperature = 5
-    @State private var outsideHumidity = 85
+    @State private var outsideTemperature: Int?
+    @State private var outsideHumidity: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("air.outside.title")).font(theme.heading(.title3))
             Text(T("air.now.inside", insideHumidity.whole, insideTemperature.oneDecimal))
-                .font(theme.font(.footnote)).foregroundStyle(.secondary)
-            Stepper(value: $outsideTemperature, in: -20...40) {
-                KeyValueRow(T("air.outside.temp"), value: "\(outsideTemperature) °C", systemImage: "thermometer.medium")
-            }
-            Stepper(value: $outsideHumidity, in: 10...100, step: 5) {
-                KeyValueRow(T("air.outside.humidity"), value: "\(outsideHumidity) %", systemImage: "humidity")
-            }
-            let helps = Climate.airingHelps(insideTemperature: insideTemperature, insideHumidity: insideHumidity,
-                                            outsideTemperature: Double(outsideTemperature), outsideHumidity: Double(outsideHumidity))
-            Label(helps ? T("air.outside.yes") : T("air.outside.no"), systemImage: helps ? "wind" : "xmark.circle")
-                .font(theme.font(.subheadline, weight: .semibold))
-                .foregroundStyle(helps ? Color.green : Color.orange)
+                .font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
+            Stepper(value: Binding(get: { outsideTemperature ?? 10 }, set: { outsideTemperature = $0 }), in: -20...40) {
+                KeyValueRow(T("air.outside.temp"), value: outsideTemperature.map { "\($0) °C" } ?? "–")
+            }
+            Stepper(value: Binding(get: { outsideHumidity ?? 70 }, set: { outsideHumidity = $0 }), in: 10...100, step: 5) {
+                KeyValueRow(T("air.outside.humidity"), value: outsideHumidity.map { "\($0) %" } ?? "–")
+            }
+            if let helps = Climate.outsideAnswer(insideTemperature: insideTemperature, insideHumidity: insideHumidity,
+                                                 outsideTemperature: outsideTemperature, outsideHumidity: outsideHumidity) {
+                Text(helps ? T("air.outside.yes") : T("air.outside.no"))
+                    .font(Style.text(16, bold: true))
+                    .foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 }

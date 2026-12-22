@@ -19,7 +19,7 @@ struct CauseCheckView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(T("cc.intro")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(T("cc.intro")).font(theme.font(.subheadline)).foregroundStyle(Style.mute)
                         .fixedSize(horizontal: false, vertical: true)
                     ForEach(Array(CauseCheck.questions.enumerated()), id: \.element.id) { index, question in
                         questionCard(index: index, question: question)
@@ -60,13 +60,13 @@ struct CauseCheckView: View {
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: question.systemImage)
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(theme.accent)
+                        .foregroundStyle(Style.mute)
                         .frame(width: 26)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("\(index + 1). \(question.title)").font(theme.font(.subheadline, weight: .semibold))
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(question.hint).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        Text(question.hint).font(theme.font(.caption)).foregroundStyle(Style.mute)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -88,8 +88,8 @@ struct CauseCheckView: View {
             Text(T("cc.answer.\(answer.rawValue)"))
                 .font(theme.font(.subheadline, weight: selected ? .bold : .regular))
                 .frame(maxWidth: .infinity, minHeight: 40)
-                .foregroundStyle(selected ? Style.accentText : Style.ink)
-                .background(Capsule().fill(selected ? Style.accentTint : Style.soft))
+                .foregroundStyle(selected ? Style.card : Style.ink)
+                .background(Capsule().fill(selected ? Style.ink : Style.soft))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -114,7 +114,7 @@ struct LetterView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(T("letter.intro.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(T("letter.intro.sub")).font(theme.font(.subheadline)).foregroundStyle(Style.mute)
                         .fixedSize(horizontal: false, vertical: true)
                     Picker(T("letter.deadline"), selection: $deadlineDays) {
                         Text(T("letter.days", "7")).tag(7)
@@ -122,55 +122,58 @@ struct LetterView: View {
                         Text(T("letter.days", "21")).tag(21)
                     }
                     .pickerStyle(.segmented)
-                    .onChange(of: deadlineDays) { _, _ in text = build() }
+                    .onChange(of: deadlineDays) { old, new in
+                        text = DefectLetter.replacing(deadlineText(old), with: deadlineText(new), in: text)
+                    }
                     TextEditor(text: $text)
-                        .font(.system(.callout, design: .serif))
+                        .font(Style.text(16))
+                        .foregroundStyle(Style.ink)
+                        .scrollContentBackground(.hidden)
                         .frame(minHeight: 380)
-                        .padding(8)
-                        .cardSurface()
+                        .softCard(padding: 12)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(T("letter.sender")).font(theme.font(.caption, weight: .bold)).foregroundStyle(.secondary)
+                        SmallHeading(text: T("letter.sender"))
                         TextField(T("letter.sender.name"), text: $senderName)
                             .textContentType(.name).textFieldStyle(.roundedBorder)
                         TextField(T("letter.sender.address"), text: $senderAddress, axis: .vertical)
                             .lineLimit(2...4).textContentType(.fullStreetAddress).textFieldStyle(.roundedBorder)
-                        Text(T("letter.sender.note")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        Text(T("letter.sender.note")).font(theme.font(.caption)).foregroundStyle(Style.mute)
                     }
                     if let pdf {
                         Button { showPreview = true } label: {
                             Label(T("letter.pdf.view"), systemImage: "doc.text.magnifyingglass")
                         }
-                        .buttonStyle(.primary)
+                        .buttonStyle(.chalkPrimary)
                         ShareLink(item: pdf) {
                             Label(T("letter.pdf.share"), systemImage: "square.and.arrow.up")
                         }
-                        .buttonStyle(.secondary)
+                        .buttonStyle(.chalkOutline)
                     } else {
                         Button {
                             pdf = makePDF()
                             Haptics.success()
                         } label: {
-                            Label(T("letter.pdf", spot.checks.count), systemImage: "doc.richtext")
+                            Text(spot.checks.count == 1 ? T("letter.pdf.one") : T("letter.pdf", spot.checks.count))
                         }
-                        .buttonStyle(.primary)
+                        .buttonStyle(.chalkPrimary)
                     }
                     ShareLink(item: text) {
                         Label(T("letter.share"), systemImage: "text.alignleft")
                     }
-                    .buttonStyle(.secondary)
+                    .buttonStyle(.chalkOutline)
                     if let photo = spot.latest?.photo, let image = UIImage(data: photo) {
                         ShareLink(item: Image(uiImage: image), preview: SharePreview(spot.title, image: Image(uiImage: image))) {
                             Label(T("letter.photo"), systemImage: "photo")
                         }
-                        .buttonStyle(.secondary)
+                        .buttonStyle(.chalkOutline)
                     }
                     Button(T("letter.markSent")) {
                         onSent()
                         Haptics.success()
                         dismiss()
                     }
-                    .buttonStyle(.secondary)
-                    Text(T("letter.legal")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .buttonStyle(.chalkOutline)
+                    Text(T("letter.legal")).font(theme.font(.caption)).foregroundStyle(Style.mute)
                 }
                 .padding(20)
             }
@@ -189,7 +192,11 @@ struct LetterView: View {
                 if let pdf { PDFPreview(url: pdf, title: T("letter.title")) }
             }
             .onChange(of: text) { _, _ in pdf = nil }
-            .onChange(of: senderName) { _, _ in pdf = nil }
+            .onChange(of: senderName) { old, new in
+                text = DefectLetter.replacingLine(DefectLetter.signature(old), with: DefectLetter.signature(new), in: text)
+                pdf = nil
+            }
+            .onDisappear { DefectPDF.removeFiles() }
             .onChange(of: senderAddress) { _, _ in pdf = nil }
         }
     }
@@ -203,6 +210,8 @@ struct LetterView: View {
                               fileName: T("pdf.filename"))
     }
 
+    private func deadlineText(_ days: Int) -> String { DefectLetter.deadline(from: .now, days: days).longDay }
+
     private func build() -> String {
         let analysis = spot.latestAnalysis
         let description = (analysis?.defectDescription.isEmpty == false ? analysis?.defectDescription : analysis?.finding.summary) ?? ""
@@ -212,10 +221,12 @@ struct LetterView: View {
             description: description,
             firstSeen: spot.first?.date ?? spot.createdAt,
             photoCount: spot.checks.count,
-            trend: spot.trend,
+            comparison: spot.trendSinceFirst,
+            lastSeen: spot.latest?.date ?? spot.createdAt,
             areaCm2: spot.latest?.areaCm2 ?? 0,
             areaMeasured: spot.latest?.isMeasured ?? false,
-            deadlineDays: deadlineDays
+            deadlineDays: deadlineDays,
+            senderName: senderName
         ))
     }
 }

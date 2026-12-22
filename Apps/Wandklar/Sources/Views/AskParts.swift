@@ -12,9 +12,9 @@ struct AnswerCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                Label(question, systemImage: "questionmark.bubble.fill")
+                Text(question)
                     .font(theme.font(.subheadline, weight: .semibold))
-                    .foregroundStyle(Style.accent)
+                    .foregroundStyle(Style.mute)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(answer)
                     .font(theme.font(.body))
@@ -38,20 +38,16 @@ struct AskCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                Label(T("ask.title"), systemImage: "bubble.left.and.text.bubble.right")
+                Text(T("ask.title"))
                     .font(theme.font(.headline, weight: .semibold))
                 if asksLeft > 0 {
-                    Text(T("ask.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(T("ask.body")).font(theme.font(.subheadline)).foregroundStyle(Style.mute)
                         .fixedSize(horizontal: false, vertical: true)
                     ForEach(suggestions, id: \.self) { suggestion in
                         Button { onAsk(suggestion) } label: {
-                            Label(suggestion, systemImage: "arrow.turn.down.right")
-                                .font(theme.font(.subheadline))
-                                .multilineTextAlignment(.leading)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                            LinkRow(title: suggestion, last: suggestion == suggestions.last)
                         }
-                        .buttonStyle(.bordered)
-                        .tint(Style.accent)
+                        .buttonStyle(.plain)
                     }
                     HStack(spacing: 8) {
                         TextField(T("ask.placeholder"), text: $text, axis: .vertical)
@@ -61,14 +57,14 @@ struct AskCard: View {
                             .onSubmit(send)
                             .textFieldStyle(.roundedBorder)
                         Button(action: send) {
-                            Image(systemName: "arrow.up.circle.fill").font(.title2)
+                            Image(systemName: "arrow.up.circle.fill").font(.largeTitle).foregroundStyle(Style.ink)
                         }
                         .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .accessibilityLabel(T("ask.send"))
                     }
-                    Text(T("ask.left", asksLeft)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    Text(T("ask.left", asksLeft)).font(theme.font(.caption)).foregroundStyle(Style.mute)
                 } else {
-                    Text(T("ask.none")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(T("ask.none")).font(theme.font(.subheadline)).foregroundStyle(Style.mute)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

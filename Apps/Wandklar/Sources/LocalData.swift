@@ -1,0 +1,24 @@
+import Foundation
+import SwiftData
+import PhotoCore
+
+/// Alles, was Murento auf dem iPhone ablegt, an einer Stelle: damit „Alle Daten löschen“ wirklich alles löscht.
+@MainActor
+enum LocalData {
+    /// Vorsatz aller eigenen Einstellungen (Lüftungsplan, Absender der Mängelanzeige, Sprache, Bereiche).
+    nonisolated static let prefix = "wandklar."
+
+    static func deleteAll(context: ModelContext, badges: BadgeStore, reminders: ReminderCenter, defaults: UserDefaults = .standard) {
+        let spots = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+        reminders.cancelAll(spots: spots.map(\.id))
+        for spot in spots { context.delete(spot) }
+        for check in (try? context.fetch(FetchDescriptor<SpotCheck>())) ?? [] { context.delete(check) }
+        for reading in (try? context.fetch(FetchDescriptor<ClimateReading>())) ?? [] { context.delete(reading) }
+        try? context.save()
+        badges.reset()
+        let hadLanguage = AppLanguage.selected(defaults: defaults) != nil
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(prefix) { defaults.removeObject(forKey: key) }
+        if hadLanguage { defaults.removeObject(forKey: "AppleLanguages") }
+        DefectPDF.removeFiles()
+    }
+}

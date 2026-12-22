@@ -43,6 +43,14 @@ enum Climate {
             < absoluteHumidity(temperature: insideTemperature, humidity: insideHumidity) * 0.9
     }
 
+    /// Antwort auf „Bringt Lüften jetzt etwas?“ erst, wenn beide Außenwerte eingetragen sind (nie aus angenommenen Werten).
+    static func outsideAnswer(insideTemperature: Double, insideHumidity: Double,
+                              outsideTemperature: Int?, outsideHumidity: Int?) -> Bool? {
+        guard let outsideTemperature, let outsideHumidity else { return nil }
+        return airingHelps(insideTemperature: insideTemperature, insideHumidity: insideHumidity,
+                           outsideTemperature: Double(outsideTemperature), outsideHumidity: Double(outsideHumidity))
+    }
+
     enum Rating: String {
         case dry, good, elevated, high
 
@@ -51,10 +59,9 @@ enum Climate {
 
         var tint: Color {
             switch self {
-            case .dry: return .orange
-            case .good: return .green
-            case .elevated: return .orange
-            case .high: return .red
+            case .dry, .elevated: return Style.warn
+            case .good: return Style.ok
+            case .high: return Style.bad
             }
         }
     }
@@ -124,7 +131,15 @@ struct AiringPlan: Equatable {
 /// Merkt sich, welche Lüftungs-Termine heute erledigt sind, und die Tage, an denen alle erledigt waren.
 /// Liegt nur auf dem Gerät (UserDefaults).
 enum AiringLog {
+    /// Lüftungsplan mit täglichen Erinnerungen gewünscht. Ob sie wirklich kommen, sagt `ReminderCenter.isAllowed`.
     static let activeKey = "wandklar.air.active"
+    static var isActive: Bool { UserDefaults.standard.bool(forKey: activeKey) }
+    /// Plan in Gebrauch: Erinnerungen an oder schon mindestens einmal gelüftet und abgehakt.
+    static func isInUse(defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: activeKey) || defaults.dictionaryRepresentation().contains { key, value in
+            key.hasPrefix("wandklar.air.done.") && !((value as? [Int]) ?? []).isEmpty
+        }
+    }
     static let peopleKey = "wandklar.air.people"
     static let laundryKey = "wandklar.air.laundry"
     private static let daysKey = "wandklar.air.days"
@@ -160,12 +175,6 @@ enum AiringLog {
             let parts = key.split(separator: "-").compactMap { Int($0) }
             guard parts.count == 3 else { return nil }
             return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
-        }
-    }
-
-    static func reset(defaults: UserDefaults = .standard) {
-        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("wandklar.air.") {
-            defaults.removeObject(forKey: key)
         }
     }
 

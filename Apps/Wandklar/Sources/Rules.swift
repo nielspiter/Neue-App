@@ -15,6 +15,9 @@ enum Rules {
         answers.list("household").contains { $0 != "none" }
     }
 
+    /// Hat jemand die Frage nach empfindlichen Menschen beantwortet? Ohne Antwort nimmt die App nicht an, dass niemand betroffen ist.
+    static func householdKnown(_ answers: OnboardingAnswers) -> Bool { !answers.list("household").isEmpty }
+
     /// Muss eine Fachfirma oder ein Fachmann ran?
     static func needsProfessional(_ analysis: MoldAnalysis, sensitive: Bool) -> Bool {
         if analysis.professional.needed { return true }
@@ -23,20 +26,29 @@ enum Rules {
         if analysis.areaCm2 >= proAreaCm2 || analysis.mayExceedAreaLimit { return true }
         if analysis.isIntoMaterial && (analysis.moldLikely || analysis.kind == .dampStain) { return true }
         if sensitive && analysis.moldLikely { return true }
-        if [.waterDamage, .crack].contains(analysis.kind) { return true }
+        if analysis.kind == .waterDamage { return true }
+        // Ein feiner Riss im Putz ist Alltag; erst wenn die Einschätzung zum Handeln rät, muss jemand vom Fach schauen.
+        if analysis.kind == .crack && analysis.aiUrgency >= .actSoon { return true }
         if let top = analysis.causes.max(by: { $0.likelihood < $1.likelihood }),
            ["leak", "rising_damp"].contains(top.cause), top.likelihood >= 40 { return true }
         return false
     }
 
     /// Darf die App eine Anleitung zum Selbst-Entfernen zeigen?
-    static func diyRemovalAllowed(_ analysis: MoldAnalysis, sensitive: Bool) -> Bool {
+    /// Nur im klaren Fall: klein, sicher nur oberflächlich, gut erkennbar, und die Frage nach empfindlichen Menschen ist beantwortet.
+    static func diyRemovalAllowed(_ analysis: MoldAnalysis, sensitive: Bool, householdKnown: Bool = true) -> Bool {
         analysis.moldLikely
+            && householdKnown
+            && analysis.depth == "surface"
+            && analysis.confidence != "low"
             && analysis.areaCm2 > 0 // ohne geschätzte Fläche keine Anleitung zum Selbst-Entfernen
             && analysis.removal.diyOk
             && !analysis.removal.steps.isEmpty
             && !needsProfessional(analysis, sensitive: sensitive)
     }
+
+    /// Diese Sätze stehen immer über der Anleitung, egal was die KI schreibt.
+    static var removalSafetyNotes: [String] { [T("guide.safety.fire"), T("guide.safety.people"), T("guide.safety.mix")] }
 
     /// Dringlichkeit nach KI, von der App nie nach unten, nur nach oben korrigiert.
     static func urgency(_ analysis: MoldAnalysis, sensitive: Bool) -> Urgency {
@@ -133,57 +145,66 @@ enum AreaText {
     static func shareOfLimit(_ cm2: Double) -> Double { min(max(cm2 / Rules.proAreaCm2, 0), 1) }
 }
 
-/// Wächst die Stelle?
+/// Wächst die Stelle? Die App misst nicht selbst. Es zählt, in dieser Reihenfolge:
+/// 1. zwei eigene Messungen (Breite mal Höhe), 2. zwei selbst gezogene Umrisse, 3. zwei grobe Schätzungen aus Fotos.
 enum Growth {
     enum Trend: Equatable {
         case unknown, growing, stable, shrinking, gone
-        /// Die beiden Flächen haben verschiedene Herkunft (eine geschätzt, eine nachgemessen): kein Vergleich.
+        /// Nur grobe Schätzungen, der Unterschied ist zu klein, um etwas zu sagen.
+        case unclear
+        /// Eine Fläche geschätzt, die andere nachgemessen: kein Vergleich.
         case notComparable
-
-        var title: String {
-            switch self {
-            case .unknown: return T("trend.unknown")
-            case .growing: return T("trend.growing")
-            case .stable: return T("trend.stable")
-            case .shrinking: return T("trend.shrinking")
-            case .gone: return T("trend.gone")
-            case .notComparable: return T("trend.notComparable")
-            }
-        }
-
-        var symbol: String {
-            switch self {
-            case .unknown: return "questionmark.circle"
-            case .growing: return "arrow.up.right.circle.fill"
-            case .stable: return "equal.circle.fill"
-            case .shrinking: return "arrow.down.right.circle.fill"
-            case .gone: return "checkmark.circle.fill"
-            case .notComparable: return "arrow.left.arrow.right.circle"
-            }
-        }
     }
 
-    /// Schätzungen aus Fotos schwanken: erst ab 20 % Unterschied gilt etwas als größer oder kleiner.
-    /// Wachsen oder Schrumpfen nur bei zwei Werten gleicher Herkunft (beide geschätzt oder beide nachgemessen, Messlatte Nr. 37).
-    /// Zwei Schätzungen aus Fotos zählen nur, wenn sich die Größenklasse ändert (z. B. von „etwa DIN A4“ auf „handgroß“).
-    static func trend(previous: Double, latest: Double, previousMeasured: Bool = false, latestMeasured: Bool = false) -> Trend {
-        if latest <= 0 { return previous > 0 ? .gone : .unknown }
-        if previous > 0, previousMeasured != latestMeasured { return .notComparable }
-        if previous > 0, !previousMeasured {
-            let before = AreaText.sizeClass(previous), now = AreaText.sizeClass(latest)
-            return now > before ? .growing : (now < before ? .shrinking : .stable)
-        }
-        guard previous > 0 else { return .growing }
-        let ratio = latest / previous
-        if ratio >= 1.2 { return .growing }
-        if ratio <= 0.8 { return .shrinking }
-        return .stable
+    /// Worauf das Urteil beruht (steht immer dabei).
+    enum Basis: Equatable { case measured, outlines, estimate, none }
+
+    struct Sample: Equatable {
+        var areaCm2: Double
+        var measured = false
+        var outline: Outline? = nil
     }
 
-    /// Veränderung in Prozent (gerundet), nil wenn kein Vergleich möglich.
-    static func percentChange(previous: Double, latest: Double, previousMeasured: Bool = false, latestMeasured: Bool = false) -> Int? {
-        // Prozent nur bei zwei selbst gemessenen Werten: Schätzungen aus Fotos sind dafür zu ungenau.
-        guard previous > 0, previousMeasured, latestMeasured else { return nil }
-        return Int(((latest - previous) / previous * 100).rounded())
+    struct Comparison: Equatable {
+        var trend: Trend
+        var basis: Basis
+    }
+
+    /// Eigene Messungen schwanken um einige Zentimeter: ab 20 %.
+    static let measuredFactor = 1.2
+    /// Umrisse hängen vom Abstand der Kamera ab: 20 % näher ergibt schon 44 % mehr Fläche im Bild. Darum erst ab dem 1,5-Fachen.
+    static let outlineFactor = 1.5
+    /// Schätzungen aus Fotos ohne Maßstab irren leicht um die Hälfte: erst ab dem Doppelten und mindestens 100 cm² Unterschied.
+    static let estimateFactor = 2.0
+    static let estimateMinimumDifference: Double = 100
+
+    static func compare(_ before: Sample, _ now: Sample) -> Comparison {
+        if before.measured, now.measured, before.areaCm2 > 0, now.areaCm2 > 0 {
+            return Comparison(trend: trend(now.areaCm2 / before.areaCm2, factor: measuredFactor, between: .stable), basis: .measured)
+        }
+        if let old = before.outline, let new = now.outline, old.isComparable(to: new) {
+            return Comparison(trend: trend(new.share / old.share, factor: outlineFactor, between: .stable), basis: .outlines)
+        }
+        if before.measured != now.measured, before.areaCm2 > 0, now.areaCm2 > 0 {
+            return Comparison(trend: .notComparable, basis: .none)
+        }
+        guard before.areaCm2 > 0 else { return Comparison(trend: .unknown, basis: .none) }
+        guard now.areaCm2 > 0 else { return Comparison(trend: .gone, basis: .estimate) }
+        guard abs(now.areaCm2 - before.areaCm2) >= estimateMinimumDifference else {
+            return Comparison(trend: .unclear, basis: .estimate)
+        }
+        return Comparison(trend: trend(now.areaCm2 / before.areaCm2, factor: estimateFactor, between: .unclear), basis: .estimate)
+    }
+
+    private static func trend(_ ratio: Double, factor: Double, between: Trend) -> Trend {
+        if ratio >= factor { return .growing }
+        if ratio <= 1 / factor { return .shrinking }
+        return between
+    }
+
+    /// Veränderung in Prozent (gerundet), nur bei zwei selbst gemessenen Werten. Schätzungen sind dafür zu ungenau.
+    static func percentChange(_ before: Sample, _ now: Sample) -> Int? {
+        guard before.measured, now.measured, before.areaCm2 > 0 else { return nil }
+        return Int(((now.areaCm2 - before.areaCm2) / before.areaCm2 * 100).rounded())
     }
 }

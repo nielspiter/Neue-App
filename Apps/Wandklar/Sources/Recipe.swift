@@ -5,12 +5,12 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "mold"
 
-    /// Projektstandard Design (koordination/DESIGN_STANDARD.md): hell und leicht, Himmelblau als einzige Akzentfarbe,
-    /// weiße Karten mit Radius 20, Systemschrift, Pillen-Knöpfe. Farben und Bausteine stehen zentral in `Style.swift`.
+    /// Heller, ruhiger Grund, weiße Karten, schwarzer Hauptknopf. Himmelblau gehört dem Kringel um den Fleck (`Style.kringel`).
+    /// Beide Akzente sind dieselbe Tinte, damit auf den Seiten des Kerns nirgends ein Verlauf entsteht.
     static let theme = Theme(
-        accent: Color(hex: 0x0EA5E9),
-        accentSecondary: Color(hex: 0xE6F6FD),
-        onAccent: .white,
+        accent: Style.ink,
+        accentSecondary: Style.ink,
+        onAccent: Style.card,
         fontDesign: .default,
         cornerRadius: 20,
         scanSymbol: "plus",
@@ -25,8 +25,8 @@ enum AppRecipe {
             onboardingOptions: .rows,
             onboardingCentered: false,
             entry: .straightToScan,
-            paywall: .comparison,
-            discovery: .beam,
+            paywall: .calm,
+            discovery: .calm,
             captureFrame: .none,
             roadmap: .timeline
         )
@@ -41,7 +41,10 @@ enum AppRecipe {
             yearlyID: "wandklar.premium.yearly",
             monthlyID: "wandklar.premium.monthly",
             // Bewusst kein Wochenabo (Messlatte A4, Soll V4).
-            trialDays: 7
+            trialDays: 7,
+            // Dieselben Preise wie im Datenblatt (APP.md); echte Käufer sehen immer die von Apple.
+            sampleYearlyPrice: 29.99,
+            sampleMonthlyPrice: 5.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/wandklar/privacy.html")!,
@@ -50,21 +53,33 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: true
+        showsMedicalDisclaimer: true,
+        texts: coreTexts
     )
 
-    /// Ehrlich: Ohne Abo geht alles außer unbegrenzten Einschätzungen.
+    /// Texte des Kerns, die Murento selbst sagt: mit „Sie“ und passend zu Wänden statt zu beliebigen Fotos.
+    static let coreTextKeys = [
+        "consent.title", "consent.what.title", "consent.what.lead", "consent.details.text", "settings.delete.message",
+        "capture.denied", "capture.unavailable", "capture.loadFailed", "error.offline", "error.rateLimited", "error.server",
+        "error.unreadable", "error.paused", "error.consentMissing", "disclaimer.medical", "paywall.unavailable",
+        "trial.reminder.detail", "trial.reminder.detail.ask", "trial.notification", "paywall.trialNote",
+        "paywall.trialNote.ask", "paywall.calm.free", "consent.fine", "consent.who.lead", "consent.stays.title",
+        "consent.stays.lead", "quality.dark.tip", "quality.blurry.tip", "settings.cancel.help", "settings.cancel.helpFree",
+        "settings.consent.none", "onboarding.price.free"
+    ]
+
+    static var coreTexts: [String: String] {
+        Dictionary(uniqueKeysWithValues: coreTextKeys.map { ($0, T("core.\($0)")) })
+    }
+
+    /// Ehrlich: Ohne Abo geht alles außer unbegrenzten Einschätzungen neuer Stellen.
     static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
         benefits: [
-            PaywallBenefit(systemImage: "viewfinder", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "photo.stack", text: T("paywall.b.history"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "checklist", text: T("paywall.b.cause"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "wind", text: T("paywall.b.air"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "envelope.fill", text: T("paywall.b.letter"), freeValue: "✓")
+            PaywallBenefit(systemImage: "viewfinder", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞")
         ],
-        symbol: "house.and.flag.fill"
+        symbol: "viewfinder",
+        freeNote: T("paywall.freeNote")
     ) }
 
     /// - Parameters:
@@ -72,7 +87,6 @@ enum AppRecipe {
     ///   - room: beim ersten Start vorher gewählter Raum (nur ohne `spot`); geht wie bei Kontrollfotos als `room` mit.
     static func scanConfig(spot: Spot?, room presetRoom: Room? = nil) -> ScanFlowConfig {
         let room = spot?.room ?? presetRoom
-        let previous = spot?.latest?.areaCm2
         return ScanFlowConfig(
             title: spot == nil ? T("scan.title") : T("scan.title.recheck"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3"), T("scan.tip.scale")],
@@ -89,7 +103,7 @@ enum AppRecipe {
             context: {
                 var values = AppRecipe.context(answers: OnboardingStore.load())
                 if let room { values["room"] = room.aiName }
-                if let previous, previous > 0 { values["previous_area"] = String(Int(previous.rounded())) }
+                // Die alte Fläche geht bewusst nicht mit: Sie würde die neue Schätzung in ihre Richtung ziehen.
                 return values
             }
         )
@@ -115,6 +129,12 @@ enum AppRecipe {
 
     static var isTenant: Bool { OnboardingStore.load()["housing"] == "rent" }
     static var isSensitive: Bool { Rules.isSensitive(OnboardingStore.load()) }
+    static var householdKnown: Bool { Rules.householdKnown(OnboardingStore.load()) }
+
+    /// Darf die Anleitung zum Selbst-Entfernen gezeigt werden (Regeln der App mit den Angaben aus dem Profil)?
+    static func mayRemoveSelf(_ analysis: MoldAnalysis) -> Bool {
+        Rules.diyRemovalAllowed(analysis, sensitive: isSensitive, householdKnown: householdKnown)
+    }
 
     static var badges: [Badge] { [
         Badge(id: "first_spot", title: T("badge.first_spot"), detail: T("badge.first_spot.d"), systemImage: "viewfinder"),
@@ -132,7 +152,11 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "viewfinder", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3"), T("q.welcome.b4")])
+                kind: .showcase(imageName: "welcome-kringel", lines: [
+                    ShowcaseLine(T("q.welcome.b1"), detail: T("q.welcome.b1.d")),
+                    ShowcaseLine(T("q.welcome.b2"), detail: T("q.welcome.b2.d")),
+                    ShowcaseLine(T("q.welcome.b3"), detail: T("q.welcome.b3.d"))
+                ], footnote: T("q.welcome.foot"))
             ),
             OnboardingQuestion(
                 id: "housing", title: T("q.housing.title"), subtitle: T("q.housing.sub"),
@@ -167,6 +191,6 @@ enum Achievements {
         badges.evaluate("hygrometer", when: readings >= 3)
         badges.evaluate("letter", when: spots.contains { $0.landlordNotifiedAt != nil })
         badges.evaluate("resolved", when: spots.contains(where: \.isResolved))
-        badges.evaluate("shrinking", when: spots.contains { $0.trend == .shrinking || $0.trend == .gone })
+        badges.evaluate("shrinking", when: spots.contains { $0.trend == .shrinking })
     }
 }

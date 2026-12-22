@@ -62,23 +62,75 @@ final class WandklarTests: XCTestCase {
         XCTAssertTrue(Rules.isSensitive(OnboardingAnswers(values: ["household": "kids,lungs"])))
     }
 
-    func testGrowthTrend() {
+    private func trend(_ before: Double, _ now: Double, measured: (Bool, Bool) = (false, false)) -> Growth.Trend {
+        Growth.compare(Growth.Sample(areaCm2: before, measured: measured.0), Growth.Sample(areaCm2: now, measured: measured.1)).trend
+    }
+
+    func testMeasuredTrend() {
         // Selbst gemessen: ab 20 % Unterschied größer oder kleiner, mit Prozent.
-        XCTAssertEqual(Growth.trend(previous: 500, latest: 650, previousMeasured: true, latestMeasured: true), .growing)
-        XCTAssertEqual(Growth.trend(previous: 500, latest: 540, previousMeasured: true, latestMeasured: true), .stable)
-        XCTAssertEqual(Growth.trend(previous: 500, latest: 300, previousMeasured: true, latestMeasured: true), .shrinking)
-        XCTAssertEqual(Growth.percentChange(previous: 400, latest: 500, previousMeasured: true, latestMeasured: true), 25)
-        // Aus Fotos geschätzt: nur ein Wechsel der Größenklasse zählt, nie eine Prozentzahl.
-        XCTAssertEqual(Growth.trend(previous: 500, latest: 650), .stable) // beide etwa DIN A4
-        XCTAssertEqual(Growth.trend(previous: 500, latest: 1500), .growing)
-        XCTAssertEqual(Growth.trend(previous: 500, latest: 100), .shrinking)
-        XCTAssertNil(Growth.percentChange(previous: 400, latest: 500))
-        XCTAssertEqual(Growth.trend(previous: 500, latest: 0), .gone)
-        XCTAssertEqual(Growth.trend(previous: 0, latest: 0), .unknown)
-        XCTAssertNil(Growth.percentChange(previous: 0, latest: 500, previousMeasured: true, latestMeasured: true))
+        XCTAssertEqual(trend(500, 650, measured: (true, true)), .growing)
+        XCTAssertEqual(trend(500, 540, measured: (true, true)), .stable)
+        XCTAssertEqual(trend(500, 300, measured: (true, true)), .shrinking)
+        XCTAssertEqual(Growth.percentChange(.init(areaCm2: 400, measured: true), .init(areaCm2: 500, measured: true)), 25)
+        XCTAssertNil(Growth.percentChange(.init(areaCm2: 0, measured: true), .init(areaCm2: 500, measured: true)))
         // Ohne Messung keine Zahl in cm², nur Worte.
         XCTAssertFalse(AreaText.label(560, measured: false).contains("cm"))
         XCTAssertTrue(AreaText.label(560, measured: true).contains("560"))
+    }
+
+    /// Dieselbe Wand, zweimal fotografiert: Die Schätzung schwankt. Kleine Unterschiede sind kein Wachstum.
+    func testEstimatesNeedClearChange() {
+        XCTAssertEqual(trend(120, 140), .unclear) // über die alte Klassengrenze, aber nichts passiert
+        XCTAssertEqual(trend(650, 750), .unclear)
+        XCTAssertEqual(trend(500, 900), .unclear)
+        XCTAssertEqual(trend(20, 60), .unclear) // das Dreifache, aber winzig
+        XCTAssertEqual(trend(500, 1500), .growing)
+        XCTAssertEqual(trend(500, 100), .shrinking)
+        XCTAssertEqual(trend(500, 0), .gone)
+        XCTAssertEqual(trend(0, 0), .unknown)
+        XCTAssertNil(Growth.percentChange(.init(areaCm2: 400), .init(areaCm2: 500)))
+        XCTAssertEqual(Growth.compare(.init(areaCm2: 500), .init(areaCm2: 1500)).basis, .estimate)
+    }
+
+    private func circle(_ radius: Double, aspect: Double = 0.75) -> Outline {
+        Outline(points: (0..<24).map { step in
+            let angle = Double(step) / 24 * 2 * .pi
+            return CGPoint(x: 0.5 + cos(angle) * radius, y: 0.5 + sin(angle) * radius)
+        }, aspect: aspect)
+    }
+
+    /// Zwei gezogene Umrisse schlagen die Schätzung der KI, eigene Messungen schlagen die Umrisse.
+    func testOutlinesDecideTheTrend() {
+        let small = circle(0.1), same = circle(0.11), big = circle(0.15)
+        func compare(_ a: Outline, _ b: Outline) -> Growth.Comparison {
+            Growth.compare(.init(areaCm2: 900, outline: a), .init(areaCm2: 100, outline: b))
+        }
+        XCTAssertEqual(compare(small, big), .init(trend: .growing, basis: .outlines))
+        XCTAssertEqual(compare(big, small), .init(trend: .shrinking, basis: .outlines))
+        XCTAssertEqual(compare(small, same), .init(trend: .stable, basis: .outlines))
+        // Anderer Ausschnitt (hoch statt quer): kein Vergleich der Umrisse.
+        XCTAssertNotEqual(compare(small, circle(0.15, aspect: 1.33)).basis, .outlines)
+        XCTAssertEqual(Growth.compare(.init(areaCm2: 400, measured: true, outline: small), .init(areaCm2: 400, measured: true, outline: big)),
+                       .init(trend: .stable, basis: .measured))
+        // Beispielbilder: Der Fleck ist auf dem neueren Foto deutlich größer eingekreist.
+        XCTAssertGreaterThan(DemoOutline.jointNow.share / DemoOutline.jointBefore.share, Growth.outlineFactor)
+    }
+
+    func testOutlineIsStoredAndBlended() throws {
+        let outline = circle(0.2)
+        let stored = try XCTUnwrap(Outline(encoded: outline.encoded))
+        XCTAssertEqual(stored.share, outline.share, accuracy: 0.001)
+        XCTAssertEqual(stored.aspect, 0.75, accuracy: 0.001)
+        XCTAssertNil(Outline(encoded: nil))
+        XCTAssertNil(Outline(encoded: "kaputt"))
+        // Ein Tupfer ist kein Umriss.
+        XCTAssertNil(Outline.fromStroke([CGPoint(x: 0.5, y: 0.5), CGPoint(x: 0.51, y: 0.5)], aspect: 1))
+        XCTAssertNotNil(Outline.fromStroke(outline.points, aspect: 0.75))
+        let middle = circle(0.1).blended(to: circle(0.2), amount: 0.5)
+        XCTAssertGreaterThan(middle.share, circle(0.12).share)
+        XCTAssertLessThan(middle.share, circle(0.18).share)
+        let check = SpotCheck(analysis: try demo(), photo: nil, outline: outline)
+        XCTAssertNotNil(check.sample.outline)
     }
 
     func testCauseCheckShiftsTheEstimate() {
@@ -167,7 +219,7 @@ final class WandklarTests: XCTestCase {
     func testDefectLetterContainsTheFacts() {
         let text = DefectLetter.text(DefectLetter.Input(
             roomTitle: "Schlafzimmer", label: "Ecke", description: "Dunkle Flecken auf der Tapete.",
-            firstSeen: Date(timeIntervalSince1970: 1_780_000_000), photoCount: 3, trend: .growing, areaCm2: 600
+            firstSeen: Date(timeIntervalSince1970: 1_780_000_000), photoCount: 3, areaCm2: 600
         ))
         XCTAssertTrue(text.contains("Schlafzimmer (Ecke)"))
         XCTAssertTrue(text.contains("Dunkle Flecken auf der Tapete."))
@@ -178,7 +230,7 @@ final class WandklarTests: XCTestCase {
         XCTAssertTrue(text.contains(T("letter.subject")))
         XCTAssertFalse(text.contains("600"))
         let measured = DefectLetter.text(DefectLetter.Input(
-            roomTitle: "Bad", label: "", description: "", firstSeen: .now, photoCount: 1, trend: .unknown,
+            roomTitle: "Bad", label: "", description: "", firstSeen: .now, photoCount: 1,
             areaCm2: 600, areaMeasured: true))
         XCTAssertTrue(measured.contains("600"))
         XCTAssertTrue(measured.contains(T("letter.reservation")))
@@ -264,13 +316,13 @@ final class WandklarTests: XCTestCase {
 
     /// Messlatte Nr. 37: „wird kleiner“ nur bei zwei Flächen gleicher Herkunft, sonst „nicht vergleichbar“.
     func testTrendNeedsTheSameAreaSource() throws {
-        XCTAssertEqual(Growth.trend(previous: 900, latest: 400, previousMeasured: false, latestMeasured: false), .shrinking)
-        XCTAssertEqual(Growth.trend(previous: 900, latest: 400, previousMeasured: true, latestMeasured: true), .shrinking)
-        XCTAssertEqual(Growth.trend(previous: 900, latest: 400, previousMeasured: false, latestMeasured: true), .notComparable)
-        XCTAssertEqual(Growth.trend(previous: 400, latest: 900, previousMeasured: true, latestMeasured: false), .notComparable)
-        XCTAssertNil(Growth.percentChange(previous: 900, latest: 400, previousMeasured: false, latestMeasured: true))
+        XCTAssertEqual(trend(900, 400, measured: (false, false)), .shrinking)
+        XCTAssertEqual(trend(900, 400, measured: (true, true)), .shrinking)
+        XCTAssertEqual(trend(900, 400, measured: (false, true)), .notComparable)
+        XCTAssertEqual(trend(400, 900, measured: (true, false)), .notComparable)
+        XCTAssertNil(Growth.percentChange(.init(areaCm2: 900), .init(areaCm2: 400, measured: true)))
         // Nichts mehr zu sehen bleibt „nicht mehr sichtbar“, egal woher die alte Zahl stammt.
-        XCTAssertEqual(Growth.trend(previous: 900, latest: 0, previousMeasured: true, latestMeasured: false), .gone)
+        XCTAssertEqual(trend(900, 0, measured: (true, false)), .gone)
 
         // Am gespeicherten Verlauf einer Stelle: zweites Foto nachgemessen, also kein Trend.
         let estimated = try demo()
@@ -304,5 +356,122 @@ final class WandklarTests: XCTestCase {
         XCTAssertNotNil(Rules.urgencyTrendNote(.observe, trend: .growing))
         XCTAssertNil(Rules.urgencyTrendNote(.observe, trend: .shrinking))
         XCTAssertNil(Rules.urgencyTrendNote(.actNow, trend: .stable))
+    }
+
+    // MARK: Sicherheit beim Selbst-Entfernen
+
+    /// Ohne Antwort auf „Wer wohnt bei Ihnen?“ nimmt die App nicht an, dass niemand betroffen ist.
+    func testUnansweredHouseholdBlocksGuide() throws {
+        XCTAssertFalse(Rules.householdKnown(OnboardingAnswers(values: [:])))
+        XCTAssertFalse(Rules.householdKnown(OnboardingAnswers(values: ["household": ""])))
+        XCTAssertTrue(Rules.householdKnown(OnboardingAnswers(values: ["household": "none"])))
+        XCTAssertFalse(Rules.diyRemovalAllowed(try demo(), sensitive: false, householdKnown: false))
+        XCTAssertTrue(Rules.diyRemovalAllowed(try demo(), sensitive: false, householdKnown: true))
+    }
+
+    func testGuideNeedsClearSurfaceCase() throws {
+        var unsure = try demo()
+        unsure.confidence = "low"
+        XCTAssertFalse(Rules.diyRemovalAllowed(unsure, sensitive: false))
+        var depth = try demo()
+        depth.depth = "unknown"
+        XCTAssertFalse(Rules.diyRemovalAllowed(depth, sensitive: false))
+    }
+
+    /// Feuer, empfindliche Menschen und Mischen von Reinigern stehen immer dabei, auch wenn die KI nichts dazu sagt.
+    func testGuideAlwaysCarriesSafetyNotes() {
+        XCTAssertEqual(Rules.removalSafetyNotes.count, 3)
+        XCTAssertEqual(Set(Rules.removalSafetyNotes), [T("guide.safety.fire"), T("guide.safety.people"), T("guide.safety.mix")])
+        XCTAssertFalse(Rules.removalSafetyNotes.contains { $0.hasPrefix("guide.") })
+    }
+
+    /// Profil: Der Schutz fällt nie still weg, „Nichts davon“ und die anderen Antworten schließen sich aus.
+    @MainActor
+    func testHouseholdAnswerIsNeverEmpty() {
+        XCTAssertEqual(AnswerPage.selection(["kids"], tapping: "kids", multiple: true), ["kids"])
+        XCTAssertEqual(AnswerPage.selection(["kids"], tapping: "lungs", multiple: true), ["kids", "lungs"])
+        XCTAssertEqual(AnswerPage.selection(["kids", "lungs"], tapping: "none", multiple: true), ["none"])
+        XCTAssertEqual(AnswerPage.selection(["none"], tapping: "kids", multiple: true), ["kids"])
+        XCTAssertEqual(AnswerPage.selection(["rent"], tapping: "own_flat", multiple: false), ["own_flat"])
+    }
+
+    // MARK: Mängelanzeige
+
+    private func letter(_ comparison: Growth.Comparison?) -> String {
+        DefectLetter.text(DefectLetter.Input(roomTitle: "Bad", label: "", description: "", firstSeen: Date(timeIntervalSince1970: 1_780_000_000),
+                                             photoCount: 2, comparison: comparison, lastSeen: Date(timeIntervalSince1970: 1_780_600_000), areaCm2: 600))
+    }
+
+    func testLetterClaimsOnlyWhatPhotosShow() {
+        let first = Date(timeIntervalSince1970: 1_780_000_000).longDay, last = Date(timeIntervalSince1970: 1_780_600_000).longDay
+        let grown = T("letter.trend.growing", first, last), still = T("letter.trend.still", last)
+        XCTAssertTrue(letter(.init(trend: .growing, basis: .outlines)).contains(grown))
+        XCTAssertTrue(letter(.init(trend: .growing, basis: .measured)).contains(T("letter.trend.measured", first, last)))
+        XCTAssertTrue(letter(.init(trend: .unclear, basis: .estimate)).contains(still))
+        XCTAssertFalse(letter(nil).contains(still))
+        XCTAssertFalse(letter(.init(trend: .notComparable, basis: .none)).contains(grown))
+        // Aus zwei groben Schätzungen wird im Brief kein Wachstum.
+        XCTAssertFalse(letter(.init(trend: .growing, basis: .estimate)).contains(grown))
+    }
+
+    func testDeadlineKeepsOwnText() {
+        let today = Date(timeIntervalSince1970: 1_780_000_000)
+        let old = DefectLetter.deadline(from: today, days: 14).longDay, new = DefectLetter.deadline(from: today, days: 21).longDay
+        var text = DefectLetter.text(DefectLetter.Input(roomTitle: "Bad", label: "", description: "", firstSeen: today, photoCount: 1,
+                                                        areaCm2: 0, deadlineDays: 14, today: today))
+        XCTAssertTrue(text.contains(old))
+        text += "\nEigener Satz."
+        text = DefectLetter.replacing(old, with: new, in: text)
+        XCTAssertTrue(text.contains(new))
+        XCTAssertFalse(text.contains(old))
+        XCTAssertTrue(text.hasSuffix("Eigener Satz."))
+        // Der Name ersetzt den Platzhalter und lässt sich weiter ändern.
+        text = DefectLetter.replacingLine(DefectLetter.signature(""), with: DefectLetter.signature("M"), in: text)
+        text = DefectLetter.replacingLine(DefectLetter.signature("M"), with: DefectLetter.signature("Mika Muster"), in: text)
+        XCTAssertTrue(text.contains("\nMika Muster\n"))
+        XCTAssertFalse(text.contains(T("letter.name")))
+    }
+
+    // MARK: Lüften
+
+    func testOutsideCheckNeedsBothValues() {
+        XCTAssertNil(Climate.outsideAnswer(insideTemperature: 20, insideHumidity: 60, outsideTemperature: nil, outsideHumidity: nil))
+        XCTAssertNil(Climate.outsideAnswer(insideTemperature: 20, insideHumidity: 60, outsideTemperature: 5, outsideHumidity: nil))
+        XCTAssertEqual(Climate.outsideAnswer(insideTemperature: 20, insideHumidity: 60, outsideTemperature: 5, outsideHumidity: 85), true)
+        XCTAssertEqual(Climate.outsideAnswer(insideTemperature: 20, insideHumidity: 40, outsideTemperature: 22, outsideHumidity: 70), false)
+    }
+
+    // MARK: Alles löschen
+
+    @MainActor
+    func testDeleteAllRemovesEverything() throws {
+        let container = try ModelContainer(for: Spot.self, SpotCheck.self, ClimateReading.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let spot = Spot(room: .bedroom, label: "Ecke", kind: .mold)
+        context.insert(spot)
+        let check = SpotCheck(analysis: try demo(), photo: Data([1, 2, 3]))
+        context.insert(check)
+        check.spot = spot
+        context.insert(ClimateReading(room: .bedroom, humidity: 60, temperature: 20))
+        try context.save()
+        let suite = "wandklar.tests.delete"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        for key in [DefectPDF.senderNameKey, DefectPDF.senderAddressKey, AiringLog.activeKey, AiringLog.peopleKey] { defaults.set("x", forKey: key) }
+        AppLanguage.choose("fr", defaults: defaults)
+        let url = try XCTUnwrap(DefectPDF.make(senderName: "Mika", senderAddress: "", text: "Text", photos: [], fileName: "Test"))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
+        let fake = FakeReminders(.sure)
+
+        LocalData.deleteAll(context: context, badges: BadgeStore(badges: AppRecipe.badges, storageKey: "tests.badges"),
+                            reminders: ReminderCenter(system: fake), defaults: defaults)
+
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Spot>()), 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<SpotCheck>()), 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<ClimateReading>()), 0)
+        XCTAssertTrue((defaults.persistentDomain(forName: suite) ?? [:]).isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+        XCTAssertTrue(Set(CheckReminder.ids(for: spot.id) + AiringLog.reminderIDs).isSubset(of: Set(fake.cancelled)))
     }
 }

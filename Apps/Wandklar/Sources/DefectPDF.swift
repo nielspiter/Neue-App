@@ -14,6 +14,11 @@ enum DefectPDF {
     static let senderNameKey = "wandklar.sender.name"
     static let senderAddressKey = "wandklar.sender.address"
 
+    /// Eigener Ordner für erzeugte PDFs. Er wird beim Schließen der Mängelanzeige, beim Start und beim Löschen geleert.
+    static var folder: URL { FileManager.default.temporaryDirectory.appendingPathComponent("wandklar-pdf", isDirectory: true) }
+
+    static func removeFiles() { try? FileManager.default.removeItem(at: folder) }
+
     static func make(senderName: String, senderAddress: String, text: String, photos: [Photo], fileName: String) -> URL? {
         let page = CGRect(x: 0, y: 0, width: 595.2, height: 841.8)
         let margin: CGFloat = 56
@@ -49,7 +54,7 @@ enum DefectPDF {
             let sender = [senderName.isEmpty ? T("pdf.sender.placeholder") : senderName,
                           senderAddress.isEmpty ? T("pdf.address.placeholder") : senderAddress].joined(separator: "\n")
             draw(sender, font: .systemFont(ofSize: 9), color: .darkGray, spacingAfter: 28)
-            draw(Date.now.formatted(date: .long, time: .omitted), font: .systemFont(ofSize: 11), spacingAfter: 18)
+            draw(Date.now.longDay, font: .systemFont(ofSize: 11), spacingAfter: 18)
             draw(text, font: .systemFont(ofSize: 11), spacingAfter: 16)
 
             guard !photos.isEmpty else { return }
@@ -63,7 +68,7 @@ enum DefectPDF {
                 if column == 0 { ensure(imageHeight + 40) }
                 let x = margin + CGFloat(column) * (columnWidth + 16)
                 photo.image.draw(in: CGRect(x: x, y: y, width: columnWidth, height: imageHeight))
-                var caption = photo.date.formatted(date: .abbreviated, time: .shortened)
+                var caption = photo.date.mediumDay
                 if photo.areaCm2 > 0 {
                     caption += " · " + (photo.measured ? T("pdf.area.measured", AreaText.value(photo.areaCm2))
                                                        : T("pdf.area", AreaText.sizeWord(photo.areaCm2)))
@@ -78,8 +83,9 @@ enum DefectPDF {
             ensure(30)
             draw(T("pdf.footer"), font: .systemFont(ofSize: 8), color: .gray, spacingAfter: 0)
         }
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(fileName).pdf")
+        let url = folder.appendingPathComponent("\(fileName).pdf")
         do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try data.write(to: url, options: .atomic)
             return url
         } catch {

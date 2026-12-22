@@ -6,6 +6,9 @@ struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(ReminderCenter.self) private var reminders
+    @AppStorage(AppLanguage.key) private var language = ""
     /// Bleibt beim Sprachwechsel (die App wird dann neu gezeichnet) auf dem offenen Bereich.
     @SceneStorage("wandklar.tab") private var tab = "home"
     @State private var showScan = false
@@ -21,7 +24,7 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "home", title: T("tab.home"), systemImage: "magnifyingglass") {
-                    HomeView(onScan: { startScan(nil) }, onScanRoom: { startScan(nil, room: $0) }, onRecheck: { startScan($0) }, onOpen: { open($0) }, onPhoto: { startScan(nil, photo: $0) })
+                    HomeView(onScanRoom: { startScan(nil, room: $0) }, onRecheck: { startScan($0) }, onOpen: { open($0) }, onPhoto: { startScan(nil, photo: $0) })
                 },
                 ShellTab(id: "spots", title: T("tab.spots"), systemImage: "clock.arrow.circlepath") {
                     SpotsView(openSpot: $openSpot, onScan: { startScan(nil) }, onRecheck: { startScan($0) })
@@ -40,7 +43,14 @@ struct RootView: View {
             onScan: { startScan(nil) }
         )
         .badgeCelebration(store: badges)
+        .task(id: "\(scenePhase == .active)\(language)") {
+            // Beim Start, beim Zurückkehren und nach einem Sprachwechsel: Erlaubnis neu lesen, Erinnerungen neu planen.
+            guard scenePhase == .active else { return }
+            await reminders.sync(spots: (try? context.fetch(FetchDescriptor<Spot>())) ?? [])
+        }
         .onAppear {
+            NotificationTap.shared.onTap = { openNotification($0) }
+            if let waiting = NotificationTap.shared.takeWaiting() { openNotification(waiting) }
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             if UserDefaults.standard.bool(forKey: "openSpot") {
@@ -52,6 +62,7 @@ struct RootView: View {
                     openSpot = all.max { $0.checks.count < $1.checks.count }
                 }
             }
+            ScreenshotSupport.scrollToBottomIfRequested()
         }
         .fullScreenCover(isPresented: $showScan, onDismiss: { scanTarget = nil; presetPhoto = nil; presetRoom = nil }) {
             ScanFlowView<MoldAnalysis, AnyView>(
@@ -88,6 +99,16 @@ struct RootView: View {
         showScan = true
     }
 
+    /// Angetippte Mitteilung: Kontrollfoto → die Stelle, Lüften → der Lüftungsplan.
+    private func openNotification(_ identifier: String) {
+        if let id = CheckReminder.spotID(from: identifier) {
+            let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+            if let spot = all.first(where: { $0.id == id }) { open(spot) }
+        } else if AiringLog.reminderIDs.contains(identifier) {
+            tab = "air"
+        }
+    }
+
     private func open(_ spot: Spot) {
         tab = "spots"
         openSpot = spot
@@ -102,6 +123,29 @@ enum ScreenshotSupport {
     static var openSheet: String? { UserDefaults.standard.string(forKey: "openSheet") }
     /// `-shotFocus compare`: in der Stelle zum Vergleich rollen.
     static var focus: String? { UserDefaults.standard.string(forKey: "shotFocus") }
+
+    /// `-openBlocks why,remove`: diese Blöcke im Befund aufklappen.
+    nonisolated static var openBlocks: Set<String> {
+        Set((UserDefaults.standard.string(forKey: "openBlocks") ?? "").split(separator: ",").map(String.init))
+    }
+
+    /// `-shotScroll bottom`: die größte Liste der Seite ganz nach unten rollen.
+    static func scrollToBottomIfRequested() {
+        guard UserDefaults.standard.string(forKey: "shotScroll") == "bottom" else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+            func scrollViews(_ view: UIView) -> [UIScrollView] {
+                ((view as? UIScrollView).map { [$0] } ?? []) + view.subviews.flatMap(scrollViews)
+            }
+            let visible = windows.flatMap { window in
+                scrollViews(window).filter { !$0.isHidden && $0.convert($0.bounds, to: window).intersects(window.bounds) }
+            }
+            guard let target = visible.max(by: { $0.contentSize.height - $0.bounds.height < $1.contentSize.height - $1.bounds.height }) else { return }
+            let bottom = max(-target.adjustedContentInset.top,
+                             target.contentSize.height + target.adjustedContentInset.bottom - target.bounds.height)
+            target.setContentOffset(CGPoint(x: 0, y: bottom), animated: false)
+        }
+    }
 
     nonisolated static func seedAnswersIfRequested() {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
@@ -129,7 +173,7 @@ enum ScreenshotSupport {
         let calendar = Calendar.current
         func daysAgo(_ days: Int) -> Date { calendar.date(byAdding: .day, value: -days, to: .now) ?? .now }
 
-        // 1. Schlafzimmer-Ecke: drei Fotos, wird kleiner, Ursachen-Check gemacht, Vermieter informiert.
+        // 1. Schlafzimmer-Ecke: drei Fotos, unverändert, Ursachen-Check gemacht, Vermieter informiert.
         let corner = Spot(room: .bedroom, label: T("demo.spot1"), kind: .mold)
         corner.createdAt = daysAgo(21)
         corner.causeAnswers = ["outer_wall": .yes, "windows_wet": .yes, "laundry": .yes, "furniture": .yes,
@@ -142,22 +186,23 @@ enum ScreenshotSupport {
             var analysis = demo
             analysis.areaCm2 = area
             let photo = DemoPhoto.data(["demo-scan"]) ?? DemoArt.wall(stain: area, seed: 1)
-            let check = SpotCheck(analysis: analysis, photo: photo, date: daysAgo(days))
+            let check = SpotCheck(analysis: analysis, photo: photo, date: daysAgo(days), outline: DemoOutline.corner)
             context.insert(check)
             check.spot = corner
         }
 
-        // 2. Bad-Fuge: zwei Fotos im Wochenabstand (weit und nah), das neuere Foto zeigt sichtbar mehr Belag, also eine Größenklasse höher („Wird größer“).
+        // 2. Bad-Fuge: zwei Fotos im Wochenabstand (weit und nah), das neuere zeigt sichtbar mehr Belag; die Umrisse sind auf den Fotos gezogen.
         let joint = Spot(room: .bathroom, label: T("demo.spot2"), kind: .mold)
         joint.createdAt = daysAgo(14)
         joint.nextCheckAt = daysAgo(0)
         context.insert(joint)
-        for (days, area, name) in [(14, 300.0, "demo-schimmel-fuge"), (7, 900.0, "demo-schimmel-fuge-vergleich")] {
+        for (days, area, name) in [(14, 300.0, "demo-schimmel-fuge-frueher"), (7, 900.0, "demo-schimmel-fuge-vergleich")] {
             var jointAnalysis = demo
             jointAnalysis.finding.title = T("demo.spot2.title")
             jointAnalysis.areaCm2 = area
             let photo = DemoPhoto.data([name]) ?? DemoArt.wall(stain: area, seed: 2, tiles: true)
-            let jointCheck = SpotCheck(analysis: jointAnalysis, photo: photo, date: daysAgo(days))
+            let jointCheck = SpotCheck(analysis: jointAnalysis, photo: photo, date: daysAgo(days),
+                                       outline: days == 14 ? DemoOutline.jointBefore : DemoOutline.jointNow)
             context.insert(jointCheck)
             jointCheck.spot = joint
         }
@@ -194,6 +239,19 @@ enum ScreenshotSupport {
         Achievements.evaluate(spots: all, readings: 7, badges: badges)
         badges.justUnlocked = nil
     }
+}
+
+/// Umrisse, von Hand auf die Beispielfotos gelegt (nur für Bildschirmfotos).
+enum DemoOutline {
+    static let corner = Outline(points: points([(0.70, 0.42), (0.735, 0.37), (0.79, 0.375), (0.825, 0.43), (0.838, 0.55), (0.83, 0.70),
+                                                (0.80, 0.80), (0.745, 0.81), (0.70, 0.74), (0.683, 0.60)]), aspect: 1200.0 / 745)
+    static let jointBefore = Outline(points: points([(0.49, 0.52), (0.53, 0.38), (0.60, 0.27), (0.68, 0.27), (0.76, 0.31), (0.76, 0.40),
+                                                     (0.67, 0.50), (0.60, 0.61), (0.52, 0.62)]), aspect: 720.0 / 541)
+    static let jointNow = Outline(points: points([(0.02, 0.47), (0.14, 0.46), (0.28, 0.48), (0.42, 0.46), (0.51, 0.36), (0.58, 0.24), (0.66, 0.17),
+                                                  (0.77, 0.24), (0.79, 0.38), (0.70, 0.50), (0.62, 0.62), (0.48, 0.64), (0.25, 0.64), (0.06, 0.64)]),
+                                  aspect: 720.0 / 541)
+
+    private static func points(_ pairs: [(Double, Double)]) -> [CGPoint] { pairs.map { CGPoint(x: $0.0, y: $0.1) } }
 }
 
 /// Freie Beispielfotos aus Resources/DemoPhotos (Herkunft in LIZENZEN.md); das erste vorhandene zählt.

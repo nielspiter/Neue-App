@@ -66,12 +66,16 @@ enum DefectLetter {
         var description: String
         var firstSeen: Date
         var photoCount: Int
-        var trend: Growth.Trend
+        /// Vergleich des ersten mit dem letzten Foto; nil bei nur einem Foto.
+        var comparison: Growth.Comparison?
+        var lastSeen: Date = .now
         var areaCm2: Double
         /// Fläche selbst gemessen (sonst nur grob aus Fotos).
         var areaMeasured: Bool = false
         var deadlineDays: Int = 14
         var today: Date = .now
+        /// Absender für die Unterschrift; leer = Platzhalter.
+        var senderName: String = ""
     }
 
     static func deadline(from today: Date, days: Int) -> Date {
@@ -79,16 +83,7 @@ enum DefectLetter {
     }
 
     static func text(_ input: Input) -> String {
-        let dates = DateFormatter()
-        dates.dateStyle = .long
-        dates.timeStyle = .none
         let place = input.label.isEmpty ? input.roomTitle : "\(input.roomTitle) (\(input.label))"
-        var trendLine = ""
-        switch input.trend {
-        case .growing: trendLine = T("letter.trend.growing")
-        case .stable: trendLine = T("letter.trend.stable")
-        default: break
-        }
         var parts: [String] = [
             T("letter.subject"),
             "",
@@ -96,7 +91,7 @@ enum DefectLetter {
             "",
             T("letter.intro", place),
             input.description,
-            T("letter.seen", dates.string(from: input.firstSeen), "\(input.photoCount)")
+            T("letter.seen", input.firstSeen.longDay, "\(input.photoCount)")
         ]
         if input.areaCm2 > 0 {
             parts.append(input.areaMeasured ? T("letter.size.measured", AreaText.value(input.areaCm2))
@@ -104,16 +99,46 @@ enum DefectLetter {
         }
         // Vorbehalt geht immer mit: Einschätzung aus Fotos, kein Gutachten (Messlatte Nr. 37).
         parts.append(T("letter.reservation"))
-        if !trendLine.isEmpty { parts.append(trendLine) }
+        if let line = trendLine(input) { parts.append(line) }
         parts.append(contentsOf: [
             "",
-            T("letter.request", dates.string(from: deadline(from: input.today, days: input.deadlineDays))),
+            T("letter.request", deadline(from: input.today, days: input.deadlineDays).longDay),
             T("letter.visit"),
             T("letter.photos"),
             "",
             T("letter.closing"),
-            T("letter.name")
+            signature(input.senderName)
         ])
         return parts.joined(separator: "\n")
+    }
+
+    /// Nur was die eigenen Fotos hergeben. Ob gelüftet und geheizt wurde, weiß die App nicht und schreibt es deshalb nicht.
+    private static func trendLine(_ input: Input) -> String? {
+        guard let comparison = input.comparison, comparison.basis != .none, comparison.trend != .gone else { return nil }
+        let from = input.firstSeen.longDay, to = input.lastSeen.longDay
+        // Aus zwei groben Schätzungen wird im Brief kein Wachstum, nur aus Messungen oder gezogenen Umrissen.
+        if comparison.trend == .growing, comparison.basis != .estimate {
+            return comparison.basis == .measured ? T("letter.trend.measured", from, to) : T("letter.trend.growing", from, to)
+        }
+        return input.areaCm2 > 0 ? T("letter.trend.still", to) : nil
+    }
+
+    static func signature(_ name: String) -> String {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? T("letter.name") : trimmed
+    }
+
+    /// Neuer Name: Nur die Zeile mit der bisherigen Unterschrift wird getauscht.
+    static func replacingLine(_ old: String, with new: String, in text: String) -> String {
+        var lines = text.components(separatedBy: "\n")
+        guard let index = lines.lastIndex(where: { $0.trimmingCharacters(in: .whitespaces) == old }) else { return text }
+        lines[index] = new
+        return lines.joined(separator: "\n")
+    }
+
+    /// Neue Frist, ohne den Text neu zu bauen: eigene Änderungen des Nutzers bleiben stehen.
+    static func replacing(_ old: String, with new: String, in text: String) -> String {
+        guard !old.isEmpty, old != new, let range = text.range(of: old, options: .backwards) else { return text }
+        return text.replacingCharacters(in: range, with: new)
     }
 }

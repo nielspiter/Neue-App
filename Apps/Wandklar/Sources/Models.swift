@@ -205,6 +205,8 @@ final class Spot {
     var landlordNotifiedAt: Date?
     var nextCheckAt: Date?
     var resolvedAt: Date?
+    /// Will der Nutzer für diese Stelle an das Kontrollfoto erinnert werden?
+    var remindsMe: Bool = true
     @Relationship(deleteRule: .cascade, inverse: \SpotCheck.spot) var checks: [SpotCheck] = []
 
     init(room: Room, label: String, kind: FindingKind) {
@@ -228,9 +230,13 @@ final class Spot {
     var trend: Growth.Trend {
         let points = timeline
         guard points.count >= 2 else { return .unknown }
-        let before = points[points.count - 2], now = points[points.count - 1]
-        return Growth.trend(previous: before.areaCm2, latest: now.areaCm2,
-                            previousMeasured: before.isMeasured, latestMeasured: now.isMeasured)
+        return Growth.compare(points[points.count - 2].sample, points[points.count - 1].sample).trend
+    }
+
+    /// Erstes gegen letztes Foto (für die Mängelanzeige).
+    var trendSinceFirst: Growth.Comparison? {
+        guard checks.count >= 2, let first, let latest else { return nil }
+        return Growth.compare(first.sample, latest.sample)
     }
 
     var causeAnswers: [String: CauseCheck.Answer] {
@@ -250,7 +256,7 @@ final class Spot {
 
     var isCheckDue: Bool {
         guard !isResolved, let nextCheckAt else { return false }
-        return nextCheckAt <= Calendar.current.startOfDay(for: .now).addingTimeInterval(86_400)
+        return Calendar.current.startOfDay(for: nextCheckAt) <= Calendar.current.startOfDay(for: .now)
     }
 }
 
@@ -262,13 +268,31 @@ final class SpotCheck {
     @Attribute(.externalStorage) var photo: Data?
     var analysisData: Data?
     var areaCm2: Double = 0
+    /// Umriss, den der Nutzer selbst um den Fleck gezogen hat (`Outline.encoded`); fehlt bei älteren Fotos.
+    var outlineRaw: String?
     var spot: Spot?
 
-    init(analysis: MoldAnalysis, photo: Data?, date: Date = .now) {
+    init(analysis: MoldAnalysis, photo: Data?, date: Date = .now, outline: Outline? = nil) {
         self.date = date
         self.photo = photo
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.areaCm2 = max(0, analysis.areaCm2)
+        self.outlineRaw = outline?.encoded
+    }
+
+    var outline: Outline? {
+        get { Outline(encoded: outlineRaw) }
+        set { outlineRaw = newValue?.encoded }
+    }
+
+    var sample: Growth.Sample { Growth.Sample(areaCm2: areaCm2, measured: isMeasured, outline: outline) }
+
+    /// Später nachgemessen: Die eigene Messung ersetzt die Schätzung aus dem Foto, auch für die Regeln.
+    func setMeasured(widthCm: Double, heightCm: Double) {
+        guard var changed = analysis else { return }
+        changed.setMeasured(widthCm: widthCm, heightCm: heightCm)
+        analysisData = try? JSONEncoder().encode(changed)
+        areaCm2 = changed.areaCm2
     }
 
     var analysis: MoldAnalysis? {

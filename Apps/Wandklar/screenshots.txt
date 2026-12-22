@@ -1,20 +1,44 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+# Reihenfolge: zuerst alles ohne Beispieldaten (leerer Zustand), danach mit `-seedDemo YES` (die Daten bleiben auf dem Simulator).
 1-fragebogen -shotStage 0
 1-fragebogen-haushalt -shotStage 0 -shotQuestion 2
+0-start-leer -shotStage 2 -shotNotifications on
+0-stellen-leer -shotStage 2 -startTab spots
+0-kamera-verboten -shotStage 2 -shotCamera denied
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 2-befund -shotStage 2 -seedDemo YES -shotScan YES
-3-start -shotStage 2 -seedDemo YES
-4-stellen -shotStage 2 -seedDemo YES -startTab spots
-5-verlauf -shotStage 2 -seedDemo YES -startTab spots -openSpot YES
-5b-vergleich -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bathroom -shotFocus compare
+2b-befund-offen -shotStage 2 -seedDemo YES -shotScan YES -openBlocks why,remove -shotScroll bottom
+2c-befund-einkreisen -shotStage 2 -seedDemo YES -shotScan YES -openSheet outline
+3-start -shotStage 2 -seedDemo YES -shotNotifications on
+4-stellen -shotStage 2 -seedDemo YES -startTab spots -shotNotifications on
+5-verlauf -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -shotNotifications on
+5a-stelle-mitteilungen-aus -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -shotNotifications off -shotScroll bottom
+5b-vergleich -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bathroom -shotFocus compare -shotMoment 0.5 -shotNotifications on
 5c-ursachen-fragen -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet cause
 5d-schritte-schutz -shotStage 2 -seedDemo YES -seedHousehold none -startTab spots -openSpot YES -openSheet guide
-5e-maengelanzeige-pdf -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet pdf
-6-lueften -shotStage 2 -seedDemo YES -startTab air
-7-profil -shotStage 2 -seedDemo YES -startTab profile
+5e-maengelanzeige -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet letter
+5f-maengelanzeige-pdf -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSheet pdf
+6-lueften -shotStage 2 -seedDemo YES -startTab air -shotNotifications on
+6b-lueften-mitteilungen-aus -shotStage 2 -seedDemo YES -startTab air -shotNotifications off
+6c-lueften-unten -shotStage 2 -seedDemo YES -startTab air -shotNotifications on -shotScroll bottom
+7-profil -shotStage 2 -seedDemo YES -startTab profile -shotNotifications on
+7a-profil-unten -shotStage 2 -seedDemo YES -startTab profile -shotNotifications on -shotScroll bottom
+7b-profil-haushalt -shotStage 2 -seedDemo YES -startTab profile -openProfile household
+7c-profil-erinnerungen-aus -shotStage 2 -seedDemo YES -startTab profile -openProfile reminders -shotNotifications off
+7d-profil-sprache -shotStage 2 -seedDemo YES -startTab profile -openProfile language
+7e-profil-abo -shotStage 2 -seedDemo YES -startTab profile -openProfile subscription
+7f-profil-daten-unten -shotStage 2 -seedDemo YES -startTab profile -openProfile data -shotScroll bottom
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-10-start-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+8b-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -wandklar.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+8c-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-start-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -shotNotifications on -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10b-stelle-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10c-befund-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10d-profil-groesste-schrift -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-start-franzoesisch -shotStage 2 -seedDemo YES -wandklar.language fr -AppleLanguages (fr) -AppleLocale fr_FR -shotNotifications on
 dark
-9-start-dunkel -shotStage 2 -seedDemo YES -startTab home
-11-start-franzoesisch -shotStage 2 -seedDemo YES -wandklar.language fr
+9-start-dunkel -shotStage 2 -seedDemo YES -startTab home -shotNotifications on
+9b-befund-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+9c-stelle-dunkel -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -openSpotRoom bathroom -shotNotifications on
+9d-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile -shotNotifications on
+9e-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

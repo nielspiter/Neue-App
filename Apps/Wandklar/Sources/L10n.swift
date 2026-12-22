@@ -12,6 +12,23 @@ enum AppLanguage {
         return code
     }
 
+    /// Wahl beim Start der App (einmal gelesen in `WandklarApp.init`).
+    static let atLaunch: String? = selected()
+    /// Seit dem Start gewechselt: Die gemeinsamen Seiten zeigen noch die alte Sprache.
+    static var needsRestart: Bool { selected() != atLaunch }
+
+    /// Wahl anwenden: Texte der App sofort; die gemeinsamen Seiten (Kamera, Bezahlseite, Zustimmung) und die Antworten der KI
+    /// folgen `AppleLanguages`, also ab dem nächsten Start der App.
+    static func choose(_ code: String, defaults: UserDefaults = .standard) {
+        if code.isEmpty {
+            defaults.removeObject(forKey: key)
+            defaults.removeObject(forKey: "AppleLanguages")
+        } else {
+            defaults.set(code, forKey: key)
+            defaults.set([code], forKey: "AppleLanguages")
+        }
+    }
+
     /// Bundle mit den Texten der gewählten Sprache; ohne Wahl das normale Bundle (Sprache des iPhones).
     static var bundle: Bundle {
         guard let code = selected(),
@@ -41,6 +58,17 @@ func T(_ key: String) -> String {
 
 func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: AppLanguage.locale, arguments: args)
+}
+
+extension Date {
+    /// Datum in der gewählten Sprache, z. B. „14. Dez. 2026“.
+    var mediumDay: String { formatted(.dateTime.day().month(.abbreviated).year().locale(AppLanguage.locale)) }
+    /// Ausgeschrieben, z. B. „14. Dezember 2026“.
+    var longDay: String { formatted(.dateTime.day().month(.wide).year().locale(AppLanguage.locale)) }
+    /// Ohne Jahr, z. B. „14. Dezember“.
+    var dayAndMonth: String { formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale)) }
+    /// Kurz ohne Jahr, z. B. „14. Dez.“.
+    var shortDay: String { formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale)) }
 }
 
 extension Double {
