@@ -151,7 +151,7 @@ struct BodyFatRange: Codable, Equatable {
     var shown: BodyFatRange {
         let ordered = low <= high ? self : BodyFatRange(low: high, high: low)
         let missing = max(0, Self.minimumWidth - (ordered.high - ordered.low))
-        let bottom = max(3, (ordered.low - missing / 2).rounded(.down))
+        let bottom = min(60 - Self.minimumWidth, max(3, (ordered.low - missing / 2).rounded(.down)))
         let top = min(60, max(bottom + Self.minimumWidth, (ordered.high + missing / 2).rounded()))
         return BodyFatRange(low: bottom, high: top)
     }
