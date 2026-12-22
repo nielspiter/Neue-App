@@ -260,7 +260,7 @@ struct Z2RangeIntroCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
-            Label(T("gp309.intro.title"), systemImage: "sparkles")
+            Label(T("gp309.intro.title"), systemImage: "target")
                 .font(.headline)
                 .foregroundColor(style.primaryText.color)
             Text(T("gp309.intro.text"))

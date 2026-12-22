@@ -13,6 +13,8 @@ struct NewBarcodeFlowView: View {
     @ScaledMetric(relativeTo: .title2) private var gramsFieldWidth: CGFloat = 100
     /// Nach dem Eintragen: auch das Blatt „Eintragen“ darunter schließen.
     var onFinished: () -> Void = {}
+    /// GP-0371 (P12): Tag, für den eingetragen wird (auf „Heute“ gewählt); nil = heute.
+    var day: Date? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -62,9 +64,10 @@ struct NewBarcodeFlowView: View {
     @State private var adjustSum: SheetDay?
     @FocusState private var codeFocused: Bool
 
-    init(onFinished: @escaping () -> Void = {}) {
+    init(day: Date? = nil, onFinished: @escaping () -> Void = {}) {
+        self.day = day
         self.onFinished = onFinished
-        _slotID = State(initialValue: BookingDraft().slotID)
+        _slotID = State(initialValue: Z2EntryDay.draft(day: day).slotID)
         // GP-0056: nur Bildschirmfotos (`-shotErrorState barcode|barcodeOffline`), ab Werk wirkungslos.
         if let failure = Z2ErrorStates.shotBarcodeFailure() {
             _phase = State(initialValue: .failed(code: "4001234567890", failure: failure))
@@ -143,6 +146,7 @@ struct NewBarcodeFlowView: View {
     private var scanning: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: style.spacing.m) {
+                Z2EntryDayNote(day: day)
                 camera
                 if introSeen {
                     Text(T("np11.scan.hint"))
@@ -338,6 +342,7 @@ struct NewBarcodeFlowView: View {
         let shown: NewBarcodeLogic.Amount = amount(of: source, grams: effective ?? 0)
         return ScrollView {
             VStack(alignment: .leading, spacing: style.spacing.m) {
+                Z2EntryDayNote(day: day)
                 VStack(alignment: .leading, spacing: style.spacing.s) {
                     Text(name(of: source))
                         .font(.title3.weight(.bold))
@@ -711,21 +716,21 @@ struct NewBarcodeFlowView: View {
     /// Wie im Blatt „Hinzufügen“: Doppeltipp bucht einmal, Konfliktfälle am Zieltag zuerst klären.
     private func requestBooking(_ source: Source) {
         guard let value = effectiveGrams else { return }
-        let target = BookingDraft(slotID: slotID)
-        let day: Date = target.day
+        let target = Z2EntryDay.draft(day: day, slotID: slotID)
+        let bookingDay: Date = target.day
         let meal: Meal = makeMeal(source, grams: value, date: target.date)
         guard BookingGuard.shared.claimTap(meal.bookingTapKey) else { return }
-        let kind: DayConflict = DayConflict.check(dayMeals: meals.on(day))
+        let kind: DayConflict = DayConflict.check(dayMeals: meals.on(bookingDay))
         if kind != .none {
             pendingMeal = meal
-            conflict = BookingConflict(kind: kind, day: day)
+            conflict = BookingConflict(kind: kind, day: bookingDay)
             return
         }
         book(meal, resolution: .none)
     }
 
     private func book(_ meal: Meal, resolution: Booking.Resolution) {
-        let draft = BookingDraft(slotID: slotID)
+        let draft = Z2EntryDay.draft(day: day, slotID: slotID)
         let booked: [Meal] = Booking.commit([meal], day: draft.day, slotID: draft.slotID, date: draft.date,
                                             resolution: resolution, context: context)
         guard !booked.isEmpty else { return }

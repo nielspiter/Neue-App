@@ -251,7 +251,7 @@ final class Z2Gp0355bMealsSearchTests: XCTestCase {
         let tab = try block(search, from: "private func tenDishes(typing: Bool) -> some View {", to: "private func tenSaved(")
         XCTAssertEqual(tab.components(separatedBy: "note(T(Z2Dishes.noteKey))").count - 1, 1)
         // Ein Tipp öffnet dieselbe Portions-Bestätigung wie bei eigenen Gerichten (Menge änderbar).
-        XCTAssertTrue(row.contains("portion = PortionDraft(meal: dish.meal(date: BookingDraft().date))"))
+        XCTAssertTrue(row.contains("portion = PortionDraft(meal: dish.meal(date: Z2EntryDay.draft(day: day).date))"))
         // Schutzfall und zahlenarm: keine Zahlen in der Zeile, stattdessen die Zutaten.
         XCTAssertTrue(row.contains("let detail: String = rowsShowNumbers"))
         XCTAssertTrue(row.contains(": dish.ingredientLine()"))

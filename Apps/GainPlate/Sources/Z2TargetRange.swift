@@ -248,8 +248,8 @@ extension Z2TargetRange {
 
     /// VORLÄUFIGE Stufen-Grenzen (noch nicht entschieden, einzige Stelle): Abstand außerhalb des Bereichs in kcal, ab dem
     /// die nächste Stufe gilt. Bis 100 hellgrün, bis 200 neutral, danach Stufen bis 400, 600, 800 und darüber. Die Namen
-    /// `yellow` … `red` sind nur Fall-Namen: seit GP-0347 zeigt die App diese Stufen in Grau (`SurfaceStyle.levelColors`),
-    /// ohne Warnfarbe. „Eng im Bereich“ = mittlere Hälfte des Bereichs.
+    /// `yellow` … `red` sind nur Fall-Namen; die Farben stehen in `SurfaceStyle.levelColors` (ab Werk ruhige Pastelltöne,
+    /// GP-0371). „Eng im Bereich“ = mittlere Hälfte des Bereichs.
     static let levelSteps: [Double] = [100, 200, 400, 600, 800]
     static let coreShare: Double = 0.5
 
@@ -473,7 +473,9 @@ extension Z2TargetRange {
     static let syncedKey = "gp.rangeTargetSynced"
 
     static func synced(plan: GainPlan, range: Range, protection: Bool) -> GainPlan? {
-        guard !protection, plan.style != .manual, !plan.isGoalLocked, plan.currentPhase == .gain else { return nil }
+        guard !protection, plan.style != .manual, !plan.isGoalLocked, plan.currentPhase == .gain else {
+            return lifted(plan: plan, range: range, protection: protection)
+        }
         guard plan.kcalTarget < range.low || plan.kcalTarget > range.high else { return nil }
         var next: GainPlan = plan
         next.kcalTarget = (((range.low + range.high) / 2) / 10).rounded() * 10
@@ -481,6 +483,36 @@ extension Z2TargetRange {
         // GP-0343 (H3): das Tempo folgt dem neuen Tagesziel (sonst passen kcal und „Ziel erreicht in …“ nicht zusammen).
         next.weeklyGainKg = pace(forKcal: next.kcalTarget, plan: plan)
         return next
+    }
+
+    /// GP-0371 (P16): Tagesziel unter dem Sollbereich (z. B. weil Untergrenze oder Bedarf mit dem Gewicht gestiegen sind):
+    /// auf die untere Grenze anheben, beim Zunehmen und beim Halten. Nie senken; manuell, gesperrt, Schutzfall, Abnehmen
+    /// und Definieren bleiben unberührt. `nil` = nichts zu tun.
+    static func lifted(plan: GainPlan, range: Range, protection: Bool) -> GainPlan? {
+        guard !protection, plan.style != .manual, !plan.isGoalLocked,
+              plan.currentPhase == .gain || plan.currentPhase == .maintain, plan.kcalTarget < range.low else { return nil }
+        var next: GainPlan = plan
+        next.kcalTarget = range.low
+        next.carbsTarget = GoalModes.carbs(kcal: next.kcalTarget, plan: plan)
+        if plan.currentPhase == .gain {
+            next.weeklyGainKg = pace(forKcal: next.kcalTarget, plan: plan)
+        } else if let start = plan.maintainStartKcal {
+            // Das Anheben ist keine Beobachtung des Wochen-Abgleichs: „Weiter zunehmen“ rechnet danach nicht mit ihm.
+            next.maintainStartKcal = start + next.kcalTarget - plan.kcalTarget
+        }
+        return next
+    }
+
+    /// GP-0371 (P16): Tagesziel aus dem Fragebogen und aus „Ziel neu berechnen“ gegen denselben Bereich, den die App danach
+    /// zeigt (Bedarf in den Programm-Grenzen, Untergrenze wie `KcalFloor`). Ohne Sollbereich gilt nur die Untergrenze.
+    static func fittedStartTarget(_ kcal: Double, goal: Goal, maintenance: Double, bmr: Double, sex: GainPlan.Sex,
+                                  protection: Bool, rangeOn: Bool) -> Double {
+        let floor: Double = max((bmr * KcalFloor.standard.factor / 10).rounded() * 10, LoseRules.absoluteFloor(sex))
+        guard rangeOn else { return max(kcal, floor) }
+        let limits: ClosedRange<Double> = ProgramRules.kcalRange
+        let need: Double = min(max((maintenance / 10).rounded() * 10, limits.lowerBound), limits.upperBound)
+        guard let band = Self.range(goal: goal, needKcal: need, floorKcal: floor, protection: protection) else { return max(kcal, floor) }
+        return min(max(kcal, band.low), band.high)
     }
 
     /// GP-0343 (H3): Meldung „Tagesziel an den Sollbereich angepasst“ steht an (bis „Verstanden“).
@@ -622,7 +654,9 @@ extension Z2TargetRange {
     /// Plan bringt seinen Merker `syncedKey` aus der Sicherung mit und wird darum nicht erneut angeglichen; fehlt der Merker
     /// (ältere Sicherung), räumt das Einlesen auch den Merker des Geräts ab, die Angleichung läuft und die Meldung kommt.
     static func syncStep(plan: GainPlan?, range: Range, protection: Bool, alreadySynced: Bool, isToday: Bool) -> SyncStep? {
-        guard !alreadySynced, isToday, let plan else { return nil }
+        guard isToday, let plan else { return nil }
+        // GP-0371 (P16): Nach der einmaligen Angleichung nur noch anheben, wenn das Ziel unter den Bereich geraten ist.
+        if alreadySynced { return lifted(plan: plan, range: range, protection: protection).map { SyncStep(plan: $0) } }
         return SyncStep(plan: synced(plan: plan, range: range, protection: protection))
     }
 }

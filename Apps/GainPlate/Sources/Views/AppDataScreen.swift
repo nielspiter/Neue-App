@@ -317,9 +317,10 @@ struct SimpleSettingsPage<Content: View>: View {
     var body: some View {
         List {
             Section {
+                // GP-0371 (P17): Luft oben und unten, damit die Listenzeile keine Unterlängen abschneidet.
                 PurposeHeader(text: page.purpose)
                     .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+                    .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 8, trailing: 4))
             }
             content()
         }
@@ -347,7 +348,7 @@ struct RemindersSettingsView: View {
     @State private var authorized: Bool?
     @AppStorage(WeeklyDigest.enabledKey) private var digestOn = WeeklyDigest.enabledDefault
     @Environment(\.scenePhase) private var phase
-    private var anyReminderOn: Bool { mealReminders || weightReminder || digestOn }
+    private var anyReminderOn: Bool { mealReminders || weightReminder || digestOn || Z2StoreShots.remindersBlocked() }
 
     var body: some View {
         page
@@ -359,6 +360,7 @@ struct RemindersSettingsView: View {
 
     /// Nur eine echte Ablehnung zählt; solange iOS noch nicht gefragt hat, steht kein Hinweis.
     private func allowed() async -> Bool {
+        if Z2StoreShots.remindersBlocked() { return false }
         if case .none = await Reminders.promise() { return false }
         return true
     }

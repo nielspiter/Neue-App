@@ -231,7 +231,8 @@ extension Meal {
     var originSymbol: String {
         if confirmed { return "person.fill.checkmark" }
         switch origin {
-        case .photo, .text: return "sparkles"
+        case .photo: return "camera"
+        case .text: return "text.bubble"
         case .package: return "barcode"
         case .list: return "function"
         case .own: return "person.fill"

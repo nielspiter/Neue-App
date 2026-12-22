@@ -78,7 +78,7 @@ enum NewProfileRows {
             case .reminders: return "bell"
             case .health: return "heart"
             case .settings: return "gearshape"
-            case .subscription: return "sparkles"
+            case .subscription: return "creditcard"
             case .data: return "tray.and.arrow.up"
             case .help: return "questionmark.circle"
             case .legal: return "doc.text"
@@ -317,6 +317,7 @@ struct NewProfileView: View {
                 if settingsTarget == nil, let page = ScreenshotSupport.appDataPageArgument { settingsTarget = SettingsRoute(page: page) }
                 // GP-0199: Belegfoto 5 (`-npRow subscription`), nur im Fotolauf.
                 if opened == nil, let row = Z2BelegShots.profileRow() { opened = row }
+                if Z2StoreShots.asksDelete() { confirmDelete = true }
             }
             .confirmationDialog(T("np13.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("np13.delete.confirm"), role: .destructive) { deleteEverything() }
@@ -388,29 +389,129 @@ struct NewProfileView: View {
     private var frequentContent: some View {
         ForEach(Z2ProfileTen.frequentSections(gate: gate, context: tenContext), id: \.group.id) { entry in
             VStack(alignment: .leading, spacing: style.spacing.s) {
+                // GP-0371 (D12): normale Schreibweise, 15 pt.
                 Text(T(entry.group.titleKey))
-                    .font(.footnote.weight(.semibold))
-                    .textCase(.uppercase)
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(style.secondaryText.color)
                     .padding(.horizontal, style.spacing.xs)
                     .padding(.top, style.spacing.s)
                     .accessibilityAddTraits(.isHeader)
-                ForEach(entry.entries) { item in
-                    if item == .nutritionGoals {
-                        tenRow(item, title: T("gp356.profile.goal"), purpose: T("gp356.profile.goal.d"), symbol: "target")
-                        if !Z2TargetRange.isOn(), !gate.numberFree {
-                            NavigationLink {
-                                Z2RecalculateView()
-                            } label: {
-                                Label(T("gp302.title"), systemImage: "arrow.clockwise")
+                let items: [Z2ProfileTen.Entry] = Z2ProfileTen.merged(entry.entries)
+                VStack(spacing: 0) {
+                    ForEach(items) { item in
+                        compactRow(item)
+                        // „Ziel neu berechnen“ steht mit Sollbereich auf dessen Seite, sonst direkt darunter.
+                        if item == .nutritionGoals {
+                            if !Z2TargetRange.isOn(), !gate.numberFree {
+                                Divider().padding(.leading, dividerInset)
+                                NavigationLink {
+                                    Z2RecalculateView()
+                                } label: {
+                                    compactLabel(title: T("gp302.title"), symbol: "arrow.clockwise", value: nil)
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(SurfaceSecondaryButtonStyle())
                         }
-                    } else {
-                        tenCard(item)
+                        if item != items.last { Divider().padding(.leading, dividerInset) }
                     }
                 }
+                .padding(.vertical, -style.spacing.s)
+                .surfaceCard()
+                // Die ehrliche Datenkarte (Nr. 20) bleibt, unter der Gruppe mit „Export und Sicherung“.
+                if items.contains(.data) { dataCard }
             }
+        }
+    }
+
+    /// Trennlinie beginnt unter dem Text (Symbolfeld und Abstand).
+    private var dividerInset: CGFloat { style.spacing.m + 28 }
+
+    /// GP-0371 (D12): eine Zeile von 52 pt ohne Untertext; was dahinter steht, sagt VoiceOver als Hinweis.
+    @ViewBuilder
+    private func compactRow(_ entry: Z2ProfileTen.Entry) -> some View {
+        let info = compactInfo(entry)
+        if entry == .language {
+            Menu {
+                languageChoices
+            } label: {
+                compactLabel(title: info.title, symbol: info.symbol, value: info.value)
+            }
+            .buttonStyle(.plain)
+        } else {
+            Button {
+                openCompact(entry)
+            } label: {
+                compactLabel(title: info.title, symbol: info.symbol, value: info.value, destructive: entry == .deleteAll)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(info.hint)
+        }
+    }
+
+    private func compactLabel(title: String, symbol: String, value: String?, destructive: Bool = false) -> some View {
+        HStack(spacing: style.spacing.m) {
+            Image(systemName: symbol)
+                .font(.body)
+                .foregroundStyle(destructive ? style.destructiveText.color : style.kcalAccent.color)
+                .z2IconSlot(28)
+            Text(title)
+                .font(.body)
+                .foregroundStyle(destructive ? style.destructiveText.color : style.primaryText.color)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: style.spacing.s)
+            if let value {
+                Text(value)
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(style.secondaryText.color)
+                    .multilineTextAlignment(.trailing)
+            }
+            if !destructive {
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(style.secondaryText.color)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
+    private func compactInfo(_ entry: Z2ProfileTen.Entry) -> (title: String, symbol: String, value: String?, hint: String) {
+        switch entry {
+        case .nutritionGoals:
+            // Das Zielgewicht nie im Schutzfall und nie in der zahlenarmen Ansicht.
+            let kg: Double? = gate.numberFree ? nil : planStore.plan?.targetWeight
+            return (T("gp371.profile.goal"), "target", kg.map { Units.localize("\($0.oneDecimal) kg") }, T("gp356.profile.goal.d"))
+        case .goalWeight: return (T("gp355c.profile.goalWeight"), "target", nil, T("gp355c.profile.goalWeight.d"))
+        case .units: return (T("bodyx.units.title"), "ruler", Z2ProfileTen.unitsValue(), T("gp355c.profile.units.d"))
+        case .language: return (T("ns.language"), "globe", Z2LanguageRow.currentName(), "")
+        case .fewNumbers:
+            return (Z2FewNumbersLink.page.title, Z2FewNumbersLink.page.symbol, nil, Z2FewNumbersLink.page.purpose)
+        case .moreSettings: return (T("gp194.title"), "slider.horizontal.3", nil, T("gp194.d"))
+        case .settingsExtras: return (T("gp355c.profile.extras"), "paintbrush", nil, T("gp355c.profile.extras.d"))
+        case .sources: return (T("np13.legal.sources"), "books.vertical", nil, T("gp355c.profile.sources.d"))
+        default:
+            if let extra = entry.extra { return (T(extra.titleKey), extra.symbol, nil, T(extra.purposeKey)) }
+            if let row = entry.row { return (T(row.titleKey), row.stage2Symbol, nil, T(row.purposeKey)) }
+            return (entry.rawValue, "circle", nil, "")
+        }
+    }
+
+    /// Seiten hinter „Mein Ziel“, nur die in diesem Zustand erlaubten (Schutz unverändert).
+    private var goalPages: [SettingsPage] {
+        let audience = SettingsAudience(gate: gate)
+        let pages: [SettingsPage] = [.dailyTargets, .goalEditor]
+        return pages.filter { NewProfileRows.pageShown($0, for: audience) }
+    }
+
+    private func openCompact(_ entry: Z2ProfileTen.Entry) {
+        switch entry {
+        case .units, .fewNumbers, .moreSettings, .settingsExtras, .nutritionGoals, .goalWeight, .sources: tenPage = entry
+        case .language: break
+        case .deleteAll: confirmDelete = true
+        default:
+            if let extra = entry.extra { openExtra(extra) } else if let row = entry.row { opened = row }
         }
     }
 
@@ -515,7 +616,13 @@ struct NewProfileView: View {
             if Z2TargetRange.isOn(), !gate.numberFree {
                 Z2GoalRangeView()
             } else {
-                SettingsDestination(page: .dailyTargets, anchor: nil)
+                let pages: [SettingsPage] = goalPages
+                if !archiveProfileTen, pages.count > 1 {
+                    // GP-0371: ohne Sollbereich führt „Mein Ziel“ zu Tagesmengen und Zielgewicht (eine Zeile weniger im Profil).
+                    NewProfileSubpage(title: T("gp371.profile.goal"), pages: pages)
+                } else {
+                    SettingsDestination(page: pages.first ?? .dailyTargets, anchor: nil)
+                }
             }
         case .goalWeight: SettingsDestination(page: .goalEditor, anchor: nil)
         case .sources: SettingsDestination(page: .sources, anchor: nil)
@@ -626,30 +733,36 @@ struct NewProfileView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Die Auswahl im Sprach-Menü: wie das iPhone oder eine der acht Sprachen.
+    @ViewBuilder
+    private var languageChoices: some View {
+        let chosen: String? = AppLanguage.chosen()
+        Button {
+            appLanguageCode = ""
+        } label: {
+            if chosen == nil { Label(T("gp357.language.system"), systemImage: "checkmark") } else { Text(T("gp357.language.system")) }
+        }
+        ForEach(AppLanguage.available(), id: \.self) { code in
+            Button {
+                appLanguageCode = code
+            } label: {
+                if chosen == code {
+                    Label(AppLanguage.ownName(code), systemImage: "checkmark")
+                } else {
+                    Text(AppLanguage.ownName(code))
+                }
+            }
+        }
+    }
+
     /// GP-0099 (D269): Zeile „Sprache“ mit der aktuellen App-Sprache (Stufe 2).
     /// GP-0357 (Inhaber 14.12.): wählt die Sprache direkt in der App, „Wie das iPhone“ oder eine der mitgelieferten Sprachen
     /// im eigenen Namen; wirkt sofort (`AppLanguage`, `.appLanguageRoot()`).
     @ViewBuilder
     private var languageCard: some View {
         let name: String = Z2LanguageRow.currentName()
-        let chosen: String? = AppLanguage.chosen()
         Menu {
-            Button {
-                appLanguageCode = ""
-            } label: {
-                if chosen == nil { Label(T("gp357.language.system"), systemImage: "checkmark") } else { Text(T("gp357.language.system")) }
-            }
-            ForEach(AppLanguage.available(), id: \.self) { code in
-                Button {
-                    appLanguageCode = code
-                } label: {
-                    if chosen == code {
-                        Label(AppLanguage.ownName(code), systemImage: "checkmark")
-                    } else {
-                        Text(AppLanguage.ownName(code))
-                    }
-                }
-            }
+            languageChoices
         } label: {
             HStack(spacing: style.spacing.m) {
                 Image(systemName: "globe")

@@ -55,6 +55,9 @@ struct RootView: View {
     @State private var pendingMoreWays = false
     /// GP-0245: in der Kamera gewählter Weg ohne Foto; wird nach dem Schließen der Kamera geöffnet.
     @State private var cameraRowChoice: NewEntryChoice?
+    /// GP-0371 (P12): auf „Heute“ gewählter Tag (nil = heute) und der Tag des gerade offenen Eintragen-Wegs.
+    @State private var todayDay: Date?
+    @State private var entryDay: Date?
     @State private var showExerciseAdd = false
     /// P14: schlanke Blätter der neuen Oberfläche (nur über „Eintragen“, nur bei `NewSurface.isOn`).
     @State private var showNewTraining = false
@@ -80,15 +83,17 @@ struct RootView: View {
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "house") {
                     // Neue Oberfläche (P3): schlankes Heute; die alte Seite bleibt für Fassung 1 (abschalten statt löschen).
                     if NewSurface.isOn {
-                        NewTodayView(onAdd: { showEntryChoice = true }, pendingMeals: pendingMeals,
+                        NewTodayView(onAdd: { openEntrySheet(day: todayDay) }, onDayChange: { todayDay = $0 }, pendingMeals: pendingMeals,
                                      onOpenPending: { pending in
                                          guard !pendingMeals.isBooked(pending.id), resumeScan == nil else { return }
                                          Z2CardBook.noteResumed(started: pending.started)
+                                         aimPhoto(at: pendingMeals.target(for: pending.id))
                                          resumeScan = pending
                                      },
                                      // GP-0266: Auftrag nur setzen, wenn die Ergebnis-Seite wirklich aufgeht (sonst bliebe er hängen).
                                      onBookPending: { pending in
                                          guard !pendingMeals.isBooked(pending.id), resumeScan == nil else { return }
+                                         aimPhoto(at: pendingMeals.target(for: pending.id))
                                          Z2CardBook.requestBooking()
                                          Z2CardBook.noteResumed(started: pending.started)
                                          resumeScan = pending
@@ -104,7 +109,7 @@ struct RootView: View {
                 },
                 // GP-0294: Reiter „Mahlzeiten“ (nur Stufe 2), damit der Foto-Knopf in der Mitte steht.
                 ShellTab(id: Z2MealsTab.tabID, title: T("gp294.tab"), systemImage: "fork.knife") {
-                    Z2MealsTabView(onAdd: { showEntryChoice = true })
+                    Z2MealsTabView(onAdd: { openEntrySheet(day: nil) })
                 },
                 ShellTab(id: "progress", title: T("tab.progress"), systemImage: "chart.line.uptrend.xyaxis") {
                     if NewSurface.isOn { NewProgressView() } else { ProgressScreen() }
@@ -132,6 +137,8 @@ struct RootView: View {
         }
         .fullScreenCover(isPresented: $showScan, onDismiss: {
             releaseHeldBadge()
+            // GP-0371: Kamera ohne Ergebnis geschlossen: das Ziel gilt für den Ersatzweg, nicht für das nächste Foto.
+            if let day = PhotoTarget.take().day { entryDay = Z2EntryDay.target(chosen: day) }
             // Erst wenn die Kamera ganz zu ist, das Blatt öffnen (sonst geht das zweite Blatt verloren).
             if let choice = cameraRowChoice {
                 // GP-0245: Weg aus der Reihe unter dem Auslöser (Strichcode, Suchen, Gemerkte).
@@ -160,7 +167,8 @@ struct RootView: View {
                 fallback: ScanFallback(title: T("pay5.manual"), action: { _ in manualAfterFailure() }),
                 // Neue Oberfläche: nach dem Foto zurück zu „Heute“, die Auswertung läuft dort als Karte weiter.
                 handOff: NewSurface.isOn ? { pending in
-                    pendingMeals.add(pending)
+                    let aim: (day: Date?, slotID: String?) = PhotoTarget.take()
+                    pendingMeals.add(pending, target: aim.day.map { PendingStore.Target(day: $0, slotID: aim.slotID) })
                     handedOff = true
                     tab = "today"
                 } : nil,
@@ -203,7 +211,7 @@ struct RootView: View {
             rescueDate = nil
             ScanRescue.shared.rescueKey = nil
         }) {
-            QuickAddView(rescueDate: rescueDate ?? .now)
+            QuickAddView(rescueDate: rescueDate ?? .now, day: Z2EntryDay.target(chosen: entryDay))
         }
         // „Eingetragen · Rückgängig“ und „Gelöscht · Rückgängig“ über allen Reitern (G-18).
         .overlay(alignment: .bottom) { MealUndoOverlay() }
@@ -211,6 +219,7 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
+            entryDay = nil
             openScan()
         }
         // Siri oder Kurzbefehl („Mahlzeit fotografieren“, „Heute in GainPlate“): auch nach einem Kaltstart,
@@ -218,6 +227,8 @@ struct RootView: View {
         .onChange(of: ShortcutRouter.shared.request, initial: true) { _, request in
             guard let request else { return }
             ShortcutRouter.shared.request = nil
+            // Von außen (Siri, Widget, App-Symbol) gilt immer heute.
+            entryDay = nil
             switch request {
             case .scan:
                 tab = "today"
@@ -255,7 +266,8 @@ struct RootView: View {
             NewEntrySheet(
                 choices: visibleEntryChoices,
                 onPick: { pendingEntryChoice = $0 },
-                onMoreWays: { pendingMoreWays = true })
+                onMoreWays: { pendingMoreWays = true },
+                day: entryDay)
         }
         .sheet(isPresented: $showExerciseAdd) {
             ExerciseAddSheet(day: .now, showsKcal: ExerciseRules.showsKcal(GateState.current(plan: planStore.plan)))
@@ -273,7 +285,7 @@ struct RootView: View {
             quickAddStart = .all
             openPhotoFromLogSheet()
         }) {
-            QuickAddView(start: quickAddStart)
+            QuickAddView(start: quickAddStart, day: Z2EntryDay.target(chosen: entryDay))
         }
         .sheet(isPresented: $showPlateAdd, onDismiss: {
             PlateDraft.shared.openRequested = false
@@ -284,7 +296,7 @@ struct RootView: View {
         // Kamera ist aus (V1): erlauben, ohne Foto eintragen oder ein Foto aus der Mediathek (im Foto-Ablauf).
         .sheet(isPresented: $showPhotoIntro, onDismiss: {
             // Erst wenn das Blatt zu ist, die Kamera öffnen (sonst geht die zweite Ansicht verloren).
-            if photoIntroDone { photoIntroDone = false; showScan = true }
+            if photoIntroDone { photoIntroDone = false; showScan = true } else { PhotoTarget.set(day: nil, slotID: nil) }
         }) {
             NewPhotoIntroView {
                 UserDefaults.standard.set(true, forKey: NewSurfacePrefs.photoIntroKey)
@@ -293,7 +305,7 @@ struct RootView: View {
             }
         }
         .sheet(isPresented: $showCameraOff) {
-            CameraOffSheet(onWithoutPhoto: { showQuickAdd = true }, onLibrary: { showScan = true })
+            CameraOffSheet(onWithoutPhoto: { showQuickAdd = true }, onLibrary: { aimChosenDay(); showScan = true })
         }
         // Zustand K (V1): neutral, kein Zähler, Kaufhinweis nur ohne Schutzfall.
         .sheet(isPresented: $showPhotoLimit) {
@@ -358,7 +370,7 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             ScreenshotSupport.emptyEntriesIfRequested(context: context)
             // Bildschirmfotos der nahen Fassung: Blatt „Eintragen“ gleich offen (`-shotEntryChoice YES`).
-            if NewSurface.isOn && UserDefaults.standard.bool(forKey: "shotEntryChoice") { showEntryChoice = true }
+            if NewSurface.isOn && UserDefaults.standard.bool(forKey: "shotEntryChoice") { openEntrySheet(day: Z2StoreShots.chosenDay()) }
             // D138: Bildschirmfotos: Training-Blatt gleich offen (`-shotNewTraining YES`).
             if NewSurface.isOn && UserDefaults.standard.bool(forKey: "shotNewTraining") { showNewTraining = true }
             // Paket P4: Beispiel-Bewegung für Bildschirmfotos (`-p4SeedExercise YES`).
@@ -376,6 +388,11 @@ struct RootView: View {
                 showWeightFromAction = true
             }
             if ScreenshotSupport.showsQuickAdd { showQuickAdd = true }
+            // GP-0371: `-shotMoreWays YES`: Seite hinter „Speisekarte, Packung oder Text“, wie nach dem Antippen.
+            if Z2StoreShots.showsMoreWays() {
+                quickAddStart = .estimate
+                showQuickAdd = true
+            }
             // Bilder 13k: Sonderzustände vor der Kamera (V1).
             if ScreenshotSupport.showsCameraOff { showCameraOff = true }
             if ScreenshotSupport.showsPhotoLimit { showPhotoLimit = true }
@@ -453,6 +470,24 @@ struct RootView: View {
         }
     }
 
+    /// GP-0371 (P12): Blatt „Eintragen“ für den Tag, den „Heute“ gerade zeigt (aus „Mahlzeiten“ immer heute).
+    private func openEntrySheet(day: Date?) {
+        entryDay = Z2EntryDay.target(chosen: day)
+        PhotoTarget.set(day: nil, slotID: nil)
+        showEntryChoice = true
+    }
+
+    /// Foto für den gewählten Tag; ein Ziel aus „Eintragen für …“ (Tag und Platz) bleibt unverändert.
+    private func aimChosenDay() {
+        guard PhotoTarget.day == nil, let day = Z2EntryDay.target(chosen: entryDay) else { return }
+        PhotoTarget.set(day: day, slotID: nil)
+    }
+
+    /// Fertige Karte öffnen: ihr eigener Tag und Platz, nie der eines anderen Fotos.
+    private func aimPhoto(at target: PendingStore.Target?) {
+        PhotoTarget.set(day: target?.day, slotID: target?.slotID)
+    }
+
     /// GP-0345: zurückgehaltenes Abzeichen zeigen, sobald Kamera oder Ergebnis-Seite zu ist.
     private func releaseHeldBadge() {
         guard let badge = heldBadge else { return }
@@ -497,6 +532,8 @@ struct RootView: View {
     /// GP-0245: Mitte der Menüleiste. Alte Oberfläche: Kamera; neue Oberfläche Stufe 1: Plus-Blatt; Stufe 2: Kamera mit
     /// Reihe der übrigen Wege, wenn eine Schätzung starten darf, sonst das Plus-Blatt (freie Wege nie hinter Kaufhinweis).
     private func middleTapped() {
+        entryDay = tab == "today" ? Z2EntryDay.target(chosen: todayDay) : nil
+        PhotoTarget.set(day: nil, slotID: nil)
         guard NewSurface.isOn else { openScan(); return }
         switch Z2MiddleCamera.middleAction(stage2: Z2MiddleCamera.isOn(), start: PremiumGate.estimateStart(core)) {
         case .camera: openScan()
@@ -524,6 +561,7 @@ struct RootView: View {
         }
         switch CameraGate.photoStart(access: CameraGate.access, canEstimate: core.gate.canScan) {
         case .open:
+            aimChosenDay()
             if NewSurfacePrefs.needsPhotoIntro() { showPhotoIntro = true } else { showScan = true }
         case .cameraOff: showCameraOff = true
         case .limitReached: showPhotoLimit = true

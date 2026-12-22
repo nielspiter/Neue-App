@@ -315,7 +315,18 @@ struct SurfaceStyle: Equatable {
         fatRingTrackOpacity: stage1.fatRingTrackOpacity,
         destructiveText: stage2.destructiveText,
         balanceGood: SurfaceColor(light: 0x1E7A3A, dark: 0x63C785),
-        levelColors: stage2Oat.levelColors,
+        // GP-0371 (D7): Reihenfolge des Inhabers (grün über gelb und orange bis rötlich) in ruhigen Pastelltönen, damit ein
+        // Tag mit wenig Essen nicht wie ein Alarm aussieht.
+        levelColors: [
+            SurfaceColor(light: 0x97D0A6, dark: 0x24563A),
+            SurfaceColor(light: 0xB5DDBF, dark: 0x2B6341),
+            SurfaceColor(light: 0xD5EBD9, dark: 0x355845),
+            SurfaceColor(light: 0xE9ECF2, dark: 0x2C3650),
+            SurfaceColor(light: 0xF7EBC6, dark: 0x504A30),
+            SurfaceColor(light: 0xF6E0C2, dark: 0x54432E),
+            SurfaceColor(light: 0xF4D5BE, dark: 0x573D30),
+            SurfaceColor(light: 0xF0CABB, dark: 0x593832),
+        ],
         tint: SurfaceColor(light: 0x2447D6, dark: 0x8AA2FF)
     )
 

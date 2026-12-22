@@ -148,6 +148,17 @@ enum Z2ProfileTen {
     /// Rechtliches und Löschen, „Alle Daten löschen“ zuletzt.
     static let legalOrder: [Entry] = [.legal, .deleteAll]
 
+    /// GP-0371 (D12): nur in der Anzeige zusammengelegt. „Mein Ziel“ führt zu Ziel, Sollbereich, Tagesmengen und Zielgewicht;
+    /// die zweite Ziel-Zeile entfällt darum, sobald die erste zu sehen ist. Die Liste selbst bleibt, wie der Inhaber sie wählte.
+    static func merged(_ entries: [Entry]) -> [Entry] {
+        entries.contains(.nutritionGoals) ? entries.filter { $0 != .goalWeight } : entries
+    }
+
+    /// Kurzwert der Zeile „Einheiten“, z. B. „kg, cm“.
+    static func unitsValue(mass: Units.Mass = Units.mass, length: Units.Length = Units.length) -> String {
+        Units.symbol(mass) + ", " + Units.symbol(length)
+    }
+
     static func group(of entry: Entry) -> Group {
         if frequentOrder.contains(entry) { return .frequent }
         if legalOrder.contains(entry) { return .legal }

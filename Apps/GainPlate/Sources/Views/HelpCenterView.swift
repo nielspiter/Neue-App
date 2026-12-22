@@ -178,7 +178,7 @@ struct HelpCenterView: View {
                 Button {
                     openURL(suggest)
                 } label: {
-                    Label(T("gp41.suggest"), systemImage: "sparkles")
+                    Label(T("gp41.suggest"), systemImage: "lightbulb")
                 }
                 .accessibilityHint(T("gp41.suggest.footer"))
             }
@@ -300,7 +300,7 @@ enum HelpTopics {
     static var all: [Topic] {
         [Topic(title: T("ns.help.topic.log"), word: T("ns.help.topic.log.q"), symbol: "plus.circle"),
          Topic(title: T("ns.help.topic.goals"), word: T("ns.help.topic.goals.q"), symbol: "scope"),
-         Topic(title: T("ns.help.topic.sub"), word: T("ns.help.topic.sub.q"), symbol: "sparkles"),
+         Topic(title: T("ns.help.topic.sub"), word: T("ns.help.topic.sub.q"), symbol: "creditcard"),
          Topic(title: T("ns.help.topic.data"), word: T("ns.help.topic.data.q"), symbol: "tray.and.arrow.up")]
     }
 }

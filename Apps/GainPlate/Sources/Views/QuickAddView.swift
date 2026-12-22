@@ -21,7 +21,7 @@ enum LogTab: String, CaseIterable, Identifiable {
         switch self {
         case .scan: return "barcode.viewfinder"
         case .search: return "magnifyingglass"
-        case .ai: return "sparkles"
+        case .ai: return "camera"
         case .quick: return "number"
         case .library: return "books.vertical"
         }

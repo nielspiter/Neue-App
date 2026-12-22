@@ -17,8 +17,13 @@ final class Z2Gp0325ReadabilityTests: XCTestCase {
     }
 
     func testBandsHaveEdge() throws {
-        for path in ["Sources/Views/Z2RangeViews.swift", "Sources/Views/Z2ProgressRangeCards.swift", "Sources/Views/Z2GoalRangeView.swift"] {
+        for path in ["Sources/Views/Z2RangeViews.swift", "Sources/Views/Z2GoalRangeView.swift"] {
             XCTAssertTrue(try source(path).contains(".overlay(Rectangle().strokeBorder(style.balanceGood.color, lineWidth: 1.5))"), path)
+        }
+        // GP-0371 (D7): Wochenleiste als EIN durchlaufendes Band; darum Kanten links und rechts in voller Farbe, keine oben/unten.
+        let week = try source("Sources/Views/Z2ProgressRangeCards.swift")
+        for side in ["leading", "trailing"] {
+            XCTAssertTrue(week.contains(".overlay(alignment: .\(side)) { Rectangle().fill(style.balanceGood.color).frame(width: 1.5) }"), side)
         }
     }
 }

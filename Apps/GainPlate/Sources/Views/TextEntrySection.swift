@@ -81,7 +81,7 @@ struct TextEntrySection: View {
                 Task { await estimate() }
             } label: {
                 HStack {
-                    Label(core.hasAIConsent ? T("text.estimate") : T("text.agreeEstimate"), systemImage: "sparkles")
+                    Label(core.hasAIConsent ? T("text.estimate") : T("text.agreeEstimate"), systemImage: "fork.knife")
                     if isLoading { Spacer(); ProgressView() }
                 }
             }
@@ -164,7 +164,7 @@ struct TextEntrySection: View {
             }
             Text(ApproxDisplay.textHint(kcal: shownKcal)).font(GPText.caption.font).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Label(T("origin.short.textEstimate"), systemImage: "sparkles")
+            Label(T("origin.short.textEstimate"), systemImage: "text.bubble")
                 .font(GPText.caption.font).foregroundStyle(.secondary)
             if !r.items.isEmpty {
                 Text(r.items.map { "\($0.name) (\($0.grams.whole) g)" }.joined(separator: ", "))

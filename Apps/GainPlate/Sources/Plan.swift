@@ -205,6 +205,11 @@ struct GainPlan: Codable, Equatable {
             // Nie unter Grundumsatz × 1,2 (Standard-Untergrenze) und nie unter dem Programm-Minimum.
             let floor: Double = (bmr(sex: sex, weight: weight, heightCm: height, age: age) * KcalFloor.standard.factor / 10).rounded() * 10
             kcal = max(kcal, floor, LoseRules.absoluteFloor(sex), ProgramRules.kcalRange.lowerBound)
+        } else {
+            // GP-0371 (P16): Untergrenze auch beim Halten und Zunehmen, nach derselben Regel wie der Sollbereich.
+            kcal = Z2TargetRange.fittedStartTarget(kcal, goal: goal.isGain ? .gain : .hold, maintenance: maintenance,
+                                                   bmr: bmr(sex: sex, weight: weight, heightCm: height, age: age), sex: sex,
+                                                   protection: bmi < EffectProtection.protectionBelowBMI || ed, rangeOn: rangeSurplus)
         }
         // Beim Abnehmen zählt Eiweiß je kg höchstens bis zum Gewicht bei BMI 25 (sonst unrealistisch hoch bei viel Gewicht).
         let proteinKg: Double = goal == .lose ? min(weight, 25 * pow(height / 100, 2)) : weight

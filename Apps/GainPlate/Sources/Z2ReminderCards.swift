@@ -46,10 +46,12 @@ struct Z2ReminderCardsSection: View {
             ForEach(Z2ReminderCards.kinds(gate: GateState.current(plan: planStore.plan)), id: \.rawValue) { kind in
                 card(kind)
                     .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                     .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
             }
         } footer: {
             Text(T("profile.reminders.footer") + " " + T("prot4.rem.defaults"))
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

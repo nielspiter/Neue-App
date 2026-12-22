@@ -2433,7 +2433,7 @@
 "plan3.page.sources" = "Quellen und Methoden";
 "plan3.page.sources.d" = "Woher die Zahlen kommen und wie Kalorama rechnet.";
 "plan3.page.reminders" = "Erinnerungen";
-"plan3.page.reminders.d" = "Essen am Mittag und Abend, Wiegen einmal pro Woche, zu deinen Uhrzeiten und pausierbar. Aus, bis du sie einschaltest.";
+"plan3.page.reminders.d" = "Erinnert dich ans Essen und Wiegen, zu deinen Uhrzeiten.";
 "plan3.page.health" = "Apple Health";
 "plan3.page.health.d" = "Gewicht, Körperfett und Schritte lesen, Essen und Gewicht schreiben.";
 "plan3.page.watch" = "Apple Watch";
@@ -3052,10 +3052,10 @@
 "pay5.free.title" = "Für immer gratis";
 "pay5.free.short" = "Immer gratis: Tagebuch, Eintragen von Hand, Suche, Strichcode, Gewicht und Verlauf.";
 "pay5.free.long" = "Tagebuch, Eintragen von Hand, Suche, Strichcode, Etikett, eigene Zahlen und Gerichte, Gewicht, Verlauf, Ziele, Erinnerungen, Export, Sicherung und Löschen. Schätzungen per Foto oder Text gibt es im Test und mit Premium.";
-"pay5.free.note" = "Für immer gratis, ohne Abo: Tagebuch, Eintragen von Hand, Suche, Strichcode, Etikett, eigene Zahlen, Gewicht, Verlauf, Ziele, Erinnerungen, Export, Sicherung und Löschen. Schätzungen per Foto oder Text gibt es im Test und mit Premium. Nach dem Test oder Abo-Ende kannst du alles Eingetragene weiter lesen.";
+"pay5.free.note" = "Tagebuch, Suche, Strichcode, Gewicht und Export bleiben immer gratis.";
 "pay5.headline" = "Bequemer erfassen, besser planen";
 "pay5.sub" = "Tagebuch, Eintragen von Hand, Strichcode und Gewicht sind immer kostenlos";
-"pay5.b.estimates" = "Essen per Foto oder Text schätzen, fair bis etwa %d am Tag";
+"pay5.b.estimates" = "Essen per Foto oder Text schätzen: im Test bis %1$d, mit Abo bis etwa %2$d am Tag";
 "pay5.b.weekplan" = "Wochenplan mit Einkaufsliste und festen Mahlzeiten";
 "pay5.b.weekly" = "Wochen-Abgleich, der dein Ziel an die Waage anpasst";
 "pay5.b.insights" = "Tiefe Auswertungen deiner Nährwerte";
@@ -5481,7 +5481,7 @@
 "gp300.progress.month" = "Kalorien im %@";
 "gp300.progress.cell.a11y" = "%1$@ kcal, %2$@";
 "gp300.progress.cell.none" = "nichts eingetragen";
-"gp300.progress.legend" = "Farben von dunkelgrün (mitten im Sollbereich) über gelb und orange bis rot (mehr Abstand zum Sollbereich). − heißt darunter, + darüber, ✓ im Sollbereich.";
+"gp300.progress.legend" = "Grün: im Sollbereich · − darunter · + darüber";
 "gp300.progress.numbers" = "Alle Zahlen";
 "gp300.numbers.range" = "%1$@–%2$@ kcal";
 "gp300.numbers.daysIn" = "Tage im Sollbereich (Woche)";
@@ -5869,3 +5869,18 @@
 "gp370.rem.off.open" = "In den Einstellungen einschalten";
 "gp370.pay.restore" = "Wiederherstellen";
 "gp370.pay.terms" = "Bedingungen";
+
+/* GP-0371: Nachprüfung (Tag des Eintrags, Sollbereich, Bezahlseite, Rezepte, Profil) */
+"gp371.entry.day" = "Eintrag für: %@";
+"gp371.intake.over" = "Über dem Sollbereich";
+"gp371.plate.inside" = "kcal · im Sollbereich";
+"gp371.plate.over" = "kcal über dem Sollbereich";
+"gp371.intake.ax.over" = "Zugeführt %1$@ kcal, %2$@ kcal über dem Sollbereich";
+"gp371.pay.charge" = "%1$d Tage gratis, heute 0 €. Erste Abbuchung: %2$@.";
+"gp371.pay.reminder" = "Tag %d: Erinnerung vor dem Ende";
+"gp371.pay.reminder.ask" = "Tag %d: Erinnerung (wenn du sie erlaubst)";
+"gp371.pay.cancel" = "Jederzeit bei Apple kündbar, auch im Test.";
+"gp371.week.more" = "%@: tauschen oder Rezept ansehen";
+"gp371.recipes.filter" = "Filter";
+"gp371.recipe.line" = "%1$@ kcal · %2$d Min.";
+"gp371.profile.goal" = "Mein Ziel";

@@ -12,6 +12,8 @@ struct NewEntrySheet: View {
     let onPick: (NewEntryChoice) -> Void
     /// GP-0370 (P8): „Speisekarte, Packung oder Text“ (Foto-Arten und Beschreiben, `QuickAddView` Reiter Foto/KI).
     var onMoreWays: (() -> Void)? = nil
+    /// GP-0371 (P12): auf „Heute“ gewählter Tag; nil = heute. Gilt für alle Wege aus diesem Blatt.
+    var day: Date? = nil
 
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
@@ -25,6 +27,10 @@ struct NewEntrySheet: View {
     @State private var showSearch = false
     /// D78: Reiter, mit dem das Suchen-Blatt startet („Gespeichert“ aus der gleichnamigen Zeile).
     @State private var searchTab: NewSearchTab = .all
+    /// GP-0371: „Oft/Zuletzt“ an einem Tag mit Tagessumme oder „nichts gegessen“ fragt nach wie jeder andere Weg.
+    @State private var conflict: BookingConflict?
+    @State private var waiting: Meal?
+    @State private var adjustSum: SheetDay?
 
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -34,6 +40,7 @@ struct NewEntrySheet: View {
             Text(T("np45.sheet.title"))
                 .font(.title2.weight(.bold))
                 .foregroundColor(style.primaryText.color)
+            Z2EntryDayNote(day: day)
             ScrollView {
                 if Z2PlusSheet.isOn() {
                     Z2PlusSheetContent(choices: choices, recentNames: z2RecentNames,
@@ -61,11 +68,22 @@ struct NewEntrySheet: View {
         .background(style.background.color)
         .presentationDetents([.large])
         .sheet(isPresented: $showBarcode) {
-            NewBarcodeFlowView(onFinished: { dismiss() })
+            NewBarcodeFlowView(day: day, onFinished: { dismiss() })
         }
         .sheet(isPresented: $showSearch) {
-            NewSearchSheet(onFinished: { dismiss() }, initialTab: searchTab)
+            NewSearchSheet(onFinished: { dismiss() }, initialTab: searchTab, day: day)
         }
+        .sheet(item: $adjustSum) { target in
+            DaySummarySheet(day: target.day)
+        }
+        .bookingConflictDialog($conflict, onBook: { resolution in
+            guard let meal = waiting else { return }
+            waiting = nil
+            bookAgain(meal, resolution: resolution)
+        }, onAdjustSum: { day in
+            waiting = nil
+            adjustSum = SheetDay(day: day)
+        })
         // Bildschirmfotos: Strichcode-Ablauf gleich offen (`-shotEntryChoice YES -shotBarcode YES`).
         .onAppear {
             if UserDefaults.standard.bool(forKey: "shotBarcode") { showBarcode = true }
@@ -96,17 +114,30 @@ struct NewEntrySheet: View {
                                                                fewNumbersChosen: fewNumbers))
         let items: [Z2PlusSheetContent.Quick] = picked.indices.map { index in
             Z2PlusSheetContent.Quick(id: meals[index].id, name: meals[index].name,
-                                     detail: showsNumbers ? meals[index].kcalText : nil)
+                                     detail: showsNumbers ? meals[index].kcalText : nil, photo: meals[index].photo)
         }
         return (items, picked.isOften)
     }
 
-    /// Dieselbe Mahlzeit noch einmal für jetzt; „Rückgängig“ steht danach auf „Heute“.
+    /// Dieselbe Mahlzeit noch einmal, für den gewählten Tag (ohne Wahl: jetzt); „Rückgängig“ steht danach auf „Heute“.
     private func logAgain(_ id: UUID) {
         guard let meal = meals.first(where: { $0.id == id }) else { return }
-        let copy: Meal = meal.repeated()
-        EntryService(context: context).logMeal(copy)
-        MealUndo.shared.registerSaved([copy])
+        let target: BookingDraft = Z2EntryDay.draft(day: day)
+        let copy: Meal = meal.repeated(at: target.date)
+        guard BookingGuard.shared.claimTap(copy.bookingTapKey) else { return }
+        let kind: DayConflict = DayConflict.check(dayMeals: meals.on(target.day))
+        guard kind == .none else {
+            waiting = copy
+            conflict = BookingConflict(kind: kind, day: target.day)
+            return
+        }
+        bookAgain(copy, resolution: .none)
+    }
+
+    private func bookAgain(_ copy: Meal, resolution: Booking.Resolution) {
+        let target: BookingDraft = Z2EntryDay.draft(day: day)
+        guard !Booking.commit([copy], day: target.day, slotID: target.slotID, date: target.date, resolution: resolution,
+                              context: context).isEmpty else { return }
         Haptics.success()
         dismiss()
     }

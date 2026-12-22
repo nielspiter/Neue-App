@@ -69,7 +69,6 @@ final class Z2Gp0106UniformityTests: XCTestCase {
         // Farben ohne Platz in SurfaceStyle.
         Exception(file: "Z2MicroRings.swift", snippet: "SurfaceColor(light: 0x", reason: "Zusatzfarben der Mikro-Ringe (Ballaststoffe, Zucker, Rest), SurfaceStyle hat nur drei Nährwert-Farben; Kontrast in Z2MicroRingsTests"),
         Exception(file: "NewProfileView.swift", snippet: "Color.red", reason: "Systemfarbe für Löschen (Warnfarbe), SurfaceStyle hat keine Fehlerfarbe"),
-        Exception(file: "NewNutritionGoalsSection.swift", snippet: ".foregroundStyle(.orange)", reason: "Hinweisfarbe bei begrenztem Wert, SurfaceStyle hat keine Hinweisfarbe"),
     ]
 
     // MARK: Prüflogik

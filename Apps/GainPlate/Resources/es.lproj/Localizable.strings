@@ -2434,7 +2434,7 @@
 "plan3.page.sources" = "Fuentes y métodos";
 "plan3.page.sources.d" = "De dónde salen las cifras y cómo hace los cálculos Kalorama.";
 "plan3.page.reminders" = "Recordatorios";
-"plan3.page.reminders.d" = "Recordatorios para comer y cenar y para pesarte una vez por semana. Elige la hora y páusalos cuando quieras. Están desactivados hasta que los actives.";
+"plan3.page.reminders.d" = "Te recuerda las comidas y el peso, a las horas que elijas.";
 "plan3.page.health" = "Apple Health";
 "plan3.page.health.d" = "Lee el peso, la grasa corporal y los pasos, y guarda las comidas y el peso.";
 "plan3.page.watch" = "Apple Watch";
@@ -3053,10 +3053,10 @@
 "pay5.free.title" = "Gratis para siempre";
 "pay5.free.short" = "Siempre gratis: diario, anotaciones a mano, búsqueda, lector de códigos de barras, peso e historial.";
 "pay5.free.long" = "Diario, anotaciones a mano, búsqueda, códigos de barras, etiquetas, tus propios valores y platos, peso, historial, objetivos, recordatorios, exportación, copias de seguridad y borrado de datos. Las estimaciones por foto o texto están disponibles durante la prueba y con Premium.";
-"pay5.free.note" = "Gratis para siempre, sin suscripción: diario, anotaciones a mano, búsqueda, códigos de barras, etiquetas, tus propios valores, peso, historial, objetivos, recordatorios, exportación, copias de seguridad y borrado de datos. Las estimaciones por foto o texto están disponibles durante la prueba y con Premium. Cuando termine la prueba o la suscripción, podrás seguir consultando todo lo que hayas anotado.";
+"pay5.free.note" = "El diario, la búsqueda, el código de barras, el peso y la exportación son siempre gratis.";
 "pay5.headline" = "Anota con menos esfuerzo y planifica mejor";
 "pay5.sub" = "El diario, las anotaciones a mano, el lector de códigos de barras y el registro de peso son siempre gratis";
-"pay5.b.estimates" = "Estima lo que comes por foto o texto: hasta unas %d estimaciones al día";
+"pay5.b.estimates" = "Estimaciones por foto o texto: hasta %1$d al día en la prueba y unas %2$d con la suscripción";
 "pay5.b.weekplan" = "Plan semanal con lista de la compra y comidas fijas";
 "pay5.b.weekly" = "Revisión semanal para ajustar tu objetivo según tu peso";
 "pay5.b.insights" = "Análisis detallados de tu ingesta de nutrientes";
@@ -5482,7 +5482,7 @@
 "gp300.progress.month" = "Calorías en %@";
 "gp300.progress.cell.a11y" = "%1$@ kcal, %2$@";
 "gp300.progress.cell.none" = "sin registros";
-"gp300.progress.legend" = "Los colores van del verde oscuro (en el centro de tu intervalo objetivo) al rojo (más lejos del intervalo), pasando por el amarillo y el naranja. − indica que estás por debajo, + por encima y ✓ dentro del intervalo.";
+"gp300.progress.legend" = "Verde: en el intervalo · − por debajo · + por encima";
 "gp300.progress.numbers" = "Todas las cifras";
 "gp300.numbers.range" = "%1$@–%2$@ kcal";
 "gp300.numbers.daysIn" = "Días dentro del intervalo objetivo (semana)";
@@ -5870,3 +5870,18 @@
 "gp370.rem.off.open" = "Activar en Ajustes";
 "gp370.pay.restore" = "Restaurar";
 "gp370.pay.terms" = "Condiciones";
+
+/* GP-0371: Nachprüfung (Tag des Eintrags, Sollbereich, Bezahlseite, Rezepte, Profil) */
+"gp371.entry.day" = "Anotación para: %@";
+"gp371.intake.over" = "Por encima del intervalo";
+"gp371.plate.inside" = "kcal · en el intervalo";
+"gp371.plate.over" = "kcal por encima del intervalo";
+"gp371.intake.ax.over" = "%1$@ kcal consumidas, %2$@ kcal por encima del intervalo objetivo";
+"gp371.pay.charge" = "%1$d días gratis, hoy no pagas nada. Primer cargo: %2$@.";
+"gp371.pay.reminder" = "Día %d: recordatorio antes del final";
+"gp371.pay.reminder.ask" = "Día %d: recordatorio (si lo permites)";
+"gp371.pay.cancel" = "Cancela cuando quieras en Apple, también durante la prueba.";
+"gp371.week.more" = "%@: cambiar o ver la receta";
+"gp371.recipes.filter" = "Filtros";
+"gp371.recipe.line" = "%1$@ kcal · %2$d min";
+"gp371.profile.goal" = "Mi objetivo";

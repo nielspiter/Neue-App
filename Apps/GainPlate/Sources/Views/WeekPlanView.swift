@@ -28,6 +28,9 @@ struct WeekPlanView: View {
     /// Kein passendes Gericht (G-39): die zwei Auswege „Filter ändern“ und „Eigenes Gericht“.
     @State private var showExclusions = false
     @State private var showOwnDish = false
+    /// GP-0371 (D8): für die Kerbe des Sollbereichs am Teller über dem Tagesplan.
+    @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// `initialTab`: welcher Teil sich öffnet (Plan › Mein Essen hat je eine Zeile für Plan, Rezepte und Einkauf).
     init(initialTab: Int? = nil) {
@@ -163,25 +166,38 @@ struct WeekPlanView: View {
         daySelector(plan, selected: index, today: todayIndex)
         SurfaceOrCard(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(day.date.formatted(.dateTime.weekday(.wide).day().month()))
-                        .font(theme.font(.headline, weight: .semibold))
-                    Spacer()
-                    if planStore.plan?.isTrainingDay(day.date) ?? false {
-                        Label(T("week.trainingDay"), systemImage: "figure.strengthtraining.traditional")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(theme.accent)
+                HStack(alignment: .center, spacing: 16) {
+                    // GP-0371 (D8): derselbe Teller wie auf „Heute“, hier mit den geplanten Gerichten.
+                    if let plate = dayPlate(day), !typeSize.isAccessibilitySize {
+                        Z2PlateRing(plate: plate, side: 88, ringWidth: 14)
+                            .padding(Z2PlateRing.outset(side: 88))
+                            .accessibilityHidden(true)
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(day.date.formatted(.dateTime.weekday(.wide).day().month()))
+                            .font(theme.font(.headline, weight: .semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                        if planStore.plan?.isTrainingDay(day.date) ?? false {
+                            Label(T("week.trainingDay"), systemImage: "figure.strengthtraining.traditional")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(theme.accent)
+                        }
+                        // Alltagssprache in ruhigem Grau statt „×0,9“ in Warnfarbe (Urteil Runde 1, Punkt 3).
+                        Group {
+                            if day.factor < 1 {
+                                Text(T("week.factor.smaller", day.target.whole))
+                            } else if day.factor > 1 {
+                                Text(T("week.factor.bigger", day.target.whole))
+                            } else {
+                                Text(T("week.dayTarget", day.target.whole))
+                            }
+                        }
+                        .font(.footnote)
+                        .foregroundStyle(Color.surfaceSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 PlanMacroRow(kcal: day.kcal, protein: day.protein, carbs: day.carbs, fat: day.fat)
-                // Alltagssprache in ruhigem Grau statt „×0,9“ in Warnfarbe (Urteil Runde 1, Punkt 3).
-                if day.factor < 1 {
-                    Text(T("week.factor.smaller", day.target.whole)).font(.caption).foregroundStyle(.secondary)
-                } else if day.factor > 1 {
-                    Text(T("week.factor.bigger", day.target.whole)).font(.caption).foregroundStyle(.secondary)
-                } else {
-                    Text(T("week.dayTarget", day.target.whole)).font(.caption).foregroundStyle(.secondary)
-                }
             }
         }
         missingSlotsCard
@@ -209,11 +225,26 @@ struct WeekPlanView: View {
         .font(.subheadline.weight(.semibold))
         .buttonStyle(.bordered)
         .tint(Color.primary)
-        Text(setupSummary).font(.caption).foregroundStyle(.secondary)
+        Text(setupSummary).font(.footnote).foregroundStyle(Color.surfaceSecondary)
             .fixedSize(horizontal: false, vertical: true)
-        Text(T("week.intro")).font(.footnote).foregroundStyle(.secondary)
+        Text(T("week.intro")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
             .fixedSize(horizontal: false, vertical: true)
         SourceNote(.calculated, source: T("week.source"))
+    }
+
+    /// Feste Kennungen der Bögen (Reihenfolge der Gerichte).
+    private static let ringIDs: [UUID] = (0..<8).map { _ in UUID() }
+
+    /// GP-0371 (D8): die geplanten Gerichte des Tags als Teller; ohne Tagesziel keiner. Den Sollbereich nur für heute: er
+    /// gilt für das heutige Ziel, und nie im Schutzfall.
+    private func dayPlate(_ day: WeekPlan.Day) -> Z2PlateDay? {
+        let portions: [Z2PlateDay.Portion] = zip(Self.ringIDs, day.dishes).map { id, dish in
+            Z2PlateDay.Portion(id: id, name: dish.id, kcal: dish.kcal * day.factor, protein: dish.protein * day.factor)
+        }
+        let showsRange: Bool = Z2TargetRange.isOn() && canLog && Calendar.current.isDateInToday(day.date)
+        let range: Z2TargetRange.Range? = showsRange
+            ? Z2TargetRange.current(plan: planStore.plan, latest: Z2TargetRange.weighing(weights.first), protection: false) : nil
+        return Z2PlateDay.make(portions: portions, shownEaten: day.kcal, goal: day.target, low: range?.low, high: range?.high)
     }
 
     /// Kein passendes Gericht für einen Platz (G-39): Grund nennen statt still weglassen, dazu zwei Auswege.
@@ -231,7 +262,7 @@ struct WeekPlanView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Text(T("plan3.fix.noDish.reason", reasons))
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 10) {
                         Button {
@@ -324,19 +355,14 @@ struct WeekPlanView: View {
                 } label: {
                     // GP-0370 (D6): ruhige Zeile mit Bildfeld, Name und einer Wertzeile; alles Weitere erst nach dem Antippen.
                     HStack(spacing: 12) {
-                        Image(systemName: PlanText.slotSymbol(dish.slot))
-                            .font(.title2)
-                            .foregroundStyle(SurfaceStyle.current.accentTint.color)
-                            .frame(width: 48, height: 48)
-                            .background(SurfaceStyle.current.accentTint.color.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            .accessibilityHidden(true)
+                        Z2FoodImage()
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(PlanText.slotTitle(dish.slot)).font(.caption).foregroundStyle(.secondary)
-                            Text(PlanText.dishName(dish.id)).font(.body.weight(.semibold))
+                            Text(PlanText.slotTitle(dish.slot)).font(.footnote).foregroundStyle(Color.surfaceSecondary)
+                            Z2WholeWords.text(PlanText.dishName(dish.id)).font(.body.weight(.semibold))
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(T("gp370.week.line", (dish.kcal * day.factor).whole, (dish.protein * day.factor).whole))
-                                .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                                .font(.footnote.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -346,14 +372,26 @@ struct WeekPlanView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(T("week.ingredients.hint"))
-                Button {
-                    swap(dish, dayIndex: dayIndex, plan: plan)
+                // GP-0371 (D11): Tauschen und Rezept im „…“-Menü, darunter das Plus: 44 pt mehr Breite für den Namen.
+                VStack(spacing: 0) {
+                Menu {
+                    Button {
+                        swap(dish, dayIndex: dayIndex, plan: plan)
+                    } label: {
+                        Label(T("week.swap"), systemImage: "arrow.triangle.2.circlepath")
+                    }
+                    Button {
+                        openRecipe = RecipeRoute(dish: dish, factor: day.factor, logsToday: isToday && canLog, forGoal: false)
+                    } label: {
+                        Label(T("recipe.show"), systemImage: "list.number")
+                    }
                 } label: {
-                    Image(systemName: "arrow.triangle.2.circlepath").font(.body.weight(.semibold))
+                    Image(systemName: "ellipsis").font(.body.weight(.semibold))
+                        .foregroundStyle(Color.surfaceSecondary)
                         .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
-                .foregroundStyle(.secondary)
-                .accessibilityLabel(T("week.swap"))
+                .accessibilityLabel(T("gp371.week.more", PlanText.dishName(dish.id)))
                 if isToday && canLog {
                     Button {
                         PlanText.log(dish, factor: day.factor, context: context)
@@ -365,15 +403,16 @@ struct WeekPlanView: View {
                     }
                     .accessibilityLabel(T("week.log"))
                 }
+                }
             }
             if open {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(PlanText.macroLine(kcal: dish.kcal * day.factor, protein: dish.protein * day.factor,
                                             carbs: dish.carbs * day.factor, fat: dish.fat * day.factor))
-                        .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                        .font(.footnote.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(RecipeText.infoLine(dish))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.surfaceSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.bottom, 4)
                     ForEach(dish.ingredients, id: \.id) { ing in
@@ -381,7 +420,7 @@ struct WeekPlanView: View {
                             Text(PlanText.ingredientName(ing.id)).font(.footnote)
                             Spacer()
                             Text(PlanText.amountText(ing.id, ing.grams * day.factor, exact: true))
-                                .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                                .font(.footnote.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                         }
                     }
                     Button {
@@ -403,22 +442,22 @@ struct WeekPlanView: View {
     @ViewBuilder
     private func shoppingList(_ plan: WeekPlan) -> some View {
         let checked = checkedSet(plan)
-        Text(T("week.shopping.intro")).font(.system(.subheadline)).foregroundStyle(.secondary)
+        Text(T("week.shopping.intro")).font(.system(.subheadline)).foregroundStyle(Color.surfaceSecondary)
         ForEach(plan.shoppingByArea, id: \.area) { group in
             let open = group.items.filter { !checked.contains($0.id) }
             if !open.isEmpty {
-                Text(group.area.title).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                Text(group.area.title).font(.footnote.weight(.semibold)).foregroundStyle(Color.surfaceSecondary)
                     .accessibilityAddTraits(.isHeader)
                 shoppingCard(open, checked: checked, plan: plan)
             }
         }
         let done = plan.shopping.filter { checked.contains($0.id) }
         if !done.isEmpty {
-            Text(T("week.shopping.done")).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+            Text(T("week.shopping.done")).font(.footnote.weight(.semibold)).foregroundStyle(Color.surfaceSecondary)
                 .accessibilityAddTraits(.isHeader)
             shoppingCard(done, checked: checked, plan: plan)
         }
-        Text(T("week.shopping.footer")).font(.caption).foregroundStyle(.secondary)
+        Text(T("week.shopping.footer")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
     }
 
     private func shoppingCard(_ items: [WeekPlan.ShoppingItem], checked: Set<String>, plan: WeekPlan) -> some View {
@@ -435,7 +474,7 @@ struct WeekPlanView: View {
                                 .strikethrough(checked.contains(item.id))
                                 .foregroundStyle(checked.contains(item.id) ? .secondary : .primary)
                             Spacer()
-                            Text(PlanText.amountText(item.id, item.grams)).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                            Text(PlanText.amountText(item.id, item.grams)).font(.subheadline.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                         }
                         .padding(.vertical, 10)
                         .contentShape(Rectangle())
@@ -519,7 +558,7 @@ struct PlanSetupSheet: View {
                     Text(T("setup.variety.footer"))
                 }
                 Section {
-                    Text(T(Stage2Wording.key("setup.exclude.body"))).font(.footnote).foregroundStyle(.secondary)
+                    Text(T(Stage2Wording.key("setup.exclude.body"))).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 } header: {
                     Text(T("setup.exclude"))
                 } footer: {

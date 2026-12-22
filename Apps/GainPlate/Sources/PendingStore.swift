@@ -5,11 +5,18 @@ import Foundation
 /// gesperrt ist. Gelöscht beim Eintragen, beim Entfernen der Karte, mit „Alle Daten löschen“ und nach `maxAge` ohne Öffnen.
 /// Nichts wird gesendet oder gezählt.
 struct PendingStore {
+    /// Zieltag und Mahlzeitenplatz eines Fotos (GP-0371); fehlt bei älteren Sicherungen und bei Fotos für heute.
+    struct Target: Codable, Equatable {
+        var day: Date
+        var slotID: String?
+    }
+
     struct Saved: Codable, Equatable {
         var id: UUID
         var started: Date
         var output: MealAnalysis
         var imageCount: Int
+        var target: Target? = nil
     }
 
     struct Loaded {
@@ -30,7 +37,7 @@ struct PendingStore {
     private func entryFolder(_ id: UUID) -> URL { folder.appendingPathComponent(id.uuidString, isDirectory: true) }
 
     @discardableResult
-    func save(id: UUID, started: Date, output: MealAnalysis, jpegs: [Data]) -> Bool {
+    func save(id: UUID, started: Date, output: MealAnalysis, jpegs: [Data], target: Target? = nil) -> Bool {
         let dir = entryFolder(id)
         do {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -41,7 +48,7 @@ struct PendingStore {
             for (index, jpeg) in jpegs.enumerated() {
                 try jpeg.write(to: dir.appendingPathComponent("\(index).jpg"), options: [.atomic, .completeFileProtection])
             }
-            let meta = Saved(id: id, started: started, output: output, imageCount: jpegs.count)
+            let meta = Saved(id: id, started: started, output: output, imageCount: jpegs.count, target: target)
             try JSONEncoder().encode(meta).write(to: dir.appendingPathComponent("meta.json"),
                                                   options: [.atomic, .completeFileProtection])
             return true

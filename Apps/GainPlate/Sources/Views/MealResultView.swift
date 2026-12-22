@@ -13,6 +13,8 @@ struct MealResultView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+    /// GP-0371 (D8): für die Kerbe des Sollbereichs am kleinen Teller neben der Zahl.
+    @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
 
     let scan: ScanResult<MealAnalysis>
 
@@ -406,7 +408,8 @@ struct MealResultView: View {
                 // Fester Rahmen, das Bild füllt ihn: ein breites Foto macht die Seite nie breiter als den Bildschirm.
                 Color.clear
                     .frame(maxWidth: .infinity)
-                    .frame(height: 280)
+                    // GP-0371 (D11): 220 statt 280 pt, damit Zahl und Spanne ganz über dem Knopf stehen.
+                    .frame(height: 220)
                     .overlay { Image(uiImage: image).resizable().scaledToFill() }
                     .clipShape(RoundedRectangle(cornerRadius: SurfaceStyle.current.cardRadius, style: .continuous))
                     // Ein hohes Foto ragt unsichtbar über den Rahmen und finge sonst Tipps auf „Schließen“ ab.
@@ -650,7 +653,14 @@ struct MealResultView: View {
 
     private var approxNumbers: some View {
         VStack(alignment: leadingHead ? .leading : .center, spacing: 6) {
-            approxFigure
+            HStack(alignment: .center, spacing: GPSpace.tight) {
+                approxFigure
+                if let plate = resultPlate {
+                    Z2PlateRing(plate: plate, side: 64, ringWidth: 11, highlighted: Self.newMealID)
+                        .padding(Z2PlateRing.outset(side: 64))
+                        .accessibilityHidden(true)
+                }
+            }
             // Stufe 2 (GP-0022, D197): Spanne und Herkunft aus den vorhandenen Werten; ohne Schalter nichts.
             if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()),
                ownHead || bigPhoto, let band = Z2ResultHead.band(kcal: scaled.kcal, low: range.low, high: range.high) {
@@ -667,6 +677,25 @@ struct MealResultView: View {
             if smallShown && eaten != .custom { amountYourselfButton }
             if bigPhoto { explanationButton }
         }
+    }
+
+    /// Kennung des neuen Bogens im kleinen Teller.
+    private static let newMealID = UUID()
+
+    /// GP-0371 (D8): der Teller des gewählten Tags mit dieser Mahlzeit als kräftigem Bogen. Nur neben der großen Zahl, nur
+    /// für Essen und mit Tagesziel; bei Bedienungshilfen-Größen gehört die Breite der Zahl.
+    private var resultPlate: Z2PlateDay? {
+        guard bigPhoto, analysis.isFood, !typeSize.isAccessibilitySize, let plan = planStore.plan else { return nil }
+        // Nach dem Eintragen steht die Mahlzeit schon im Tag: nicht doppelt zählen.
+        let before: [Meal] = meals.on(draft.day).filter { !savedIDs.contains($0.id) }.sorted { $0.date < $1.date }
+        var portions: [Z2PlateDay.Portion] = before.map { meal in
+            Z2PlateDay.Portion(id: meal.id, name: meal.name, kcal: meal.kcal, protein: meal.protein)
+        }
+        portions.append(Z2PlateDay.Portion(id: Self.newMealID, name: name, kcal: scaled.kcal, protein: scaled.protein))
+        let range: Z2TargetRange.Range? = Z2TargetRange.isOn()
+            ? Z2TargetRange.current(plan: plan, latest: Z2TargetRange.weighing(weights.first), protection: false) : nil
+        return Z2PlateDay.make(portions: portions, shownEaten: before.totals.kcal + scaled.kcal,
+                               goal: plan.kcalTarget(on: draft.day), low: range?.low, high: range?.high)
     }
 
     private var approxFigure: some View {

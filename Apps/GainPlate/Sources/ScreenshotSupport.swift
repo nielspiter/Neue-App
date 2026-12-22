@@ -87,6 +87,7 @@ enum ScreenshotSupport {
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
+        defer { seedShotMeals(context: context) }
         seedBody(context: context)
         seedP6Body(context: context)
         seedDiaryPlanning(context: context)
@@ -276,6 +277,45 @@ enum ScreenshotSupport {
             }
         }
         try? context.save()
+    }
+
+    /// Kennungen der Zusatz-Mahlzeiten eines Bilds; der nächste Start entfernt sie wieder.
+    private static let shotMealsKey = "shot.addedMeals"
+
+    /// GP-0371: `-shotMeals over` (Tag über dem Ziel), `many` (viele kleine Mahlzeiten), `often` (an den Vortagen um diese
+    /// Uhrzeit, für „Oft um diese Zeit“). Nur Bildschirmfotos (`seedDemo`).
+    static func seedShotMeals(context: ModelContext, now: Date = .now) {
+        let defaults = UserDefaults.standard
+        let old: Set<String> = Set(defaults.stringArray(forKey: shotMealsKey) ?? [])
+        if !old.isEmpty, let all = try? context.fetch(FetchDescriptor<Meal>()) {
+            for meal in all where old.contains(meal.id.uuidString) { context.delete(meal) }
+        }
+        defaults.removeObject(forKey: shotMealsKey)
+        let calendar = Calendar.current
+        var added: [Meal] = []
+        switch defaults.string(forKey: "shotMeals") {
+        case "over":
+            for (hour, name, kcal, protein) in [(18, "Lachs mit Kartoffeln", 980.0, 48.0), (20, "Nudeln mit Pesto", 1_100.0, 32.0)] {
+                let date: Date = calendar.date(bySettingHour: hour, minute: 10, second: 0, of: now) ?? now
+                added.append(Meal(date: date, name: name, kcal: kcal, protein: protein, carbs: kcal * 0.1, fat: kcal * 0.04))
+            }
+        case "many":
+            let names: [String] = ["Banane", "Joghurt", "Käsebrot", "Apfel", "Nüsse", "Milchkaffee", "Müsliriegel"]
+            for (index, name) in names.enumerated() {
+                let date: Date = calendar.date(bySettingHour: 9 + index, minute: 40, second: 0, of: now) ?? now
+                let kcal: Double = 90 + Double(index % 4) * 40
+                added.append(Meal(date: date, name: name, kcal: kcal, protein: 5, carbs: 15, fat: 4))
+            }
+        case "often":
+            for offset in 1...4 {
+                let date: Date = calendar.date(byAdding: .day, value: -offset, to: now) ?? now
+                added.append(Meal(date: date, name: "Vollkornbrot mit Käse", kcal: 380, protein: 18, carbs: 40, fat: 16))
+                if offset > 1 { added.append(Meal(date: date, name: "Milchkaffee", kcal: 90, protein: 5, carbs: 8, fat: 4)) }
+            }
+        default: return
+        }
+        added.forEach { context.insert($0) }
+        defaults.set(added.map(\.id.uuidString), forKey: shotMealsKey)
     }
 
     static func seedTodayIfEmpty(context: ModelContext) {

@@ -28,7 +28,7 @@ enum ProgramStyle: String, Codable, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
-        case .guided: return "sparkles"
+        case .guided: return "list.bullet.clipboard"
         case .cooperative: return "person.2.fill"
         case .manual: return "slider.horizontal.3"
         }

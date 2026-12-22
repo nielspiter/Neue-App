@@ -2434,7 +2434,7 @@
 "plan3.page.sources" = "Sources et méthodes";
 "plan3.page.sources.d" = "D’où viennent les chiffres et comment Kalorama les calcule.";
 "plan3.page.reminders" = "Rappels";
-"plan3.page.reminders.d" = "Des rappels pour le déjeuner, le dîner et la pesée hebdomadaire, aux heures de ton choix. Ils sont désactivés par défaut et tu peux les mettre en pause.";
+"plan3.page.reminders.d" = "Te rappelle les repas et la pesée, aux heures que tu choisis.";
 "plan3.page.health" = "Apple Health";
 "plan3.page.health.d" = "Lit ton poids, ta masse grasse et tes pas, et enregistre tes repas et ton poids.";
 "plan3.page.watch" = "Apple Watch";
@@ -3053,10 +3053,10 @@
 "pay5.free.title" = "Gratuit pour toujours";
 "pay5.free.short" = "Toujours gratuits : le journal, la saisie manuelle, la recherche, le scan de codes-barres, le suivi du poids et l’historique.";
 "pay5.free.long" = "Journal, saisie manuelle, recherche, scan de codes-barres et d’étiquettes, valeurs et plats perso, suivi du poids, historique, objectifs, rappels, export, sauvegarde et suppression des données. Les estimations par photo ou par texte sont incluses dans l’essai et dans Premium.";
-"pay5.free.note" = "Gratuit pour toujours, sans abonnement : journal, saisie manuelle, recherche, scan de codes-barres et d’étiquettes, valeurs perso, suivi du poids, historique, objectifs, rappels, export, sauvegarde et suppression des données. Les estimations par photo ou par texte sont incluses dans l’essai et dans Premium. À la fin de l’essai ou de l’abonnement, tu peux toujours consulter tout ce que tu as noté.";
+"pay5.free.note" = "Journal, recherche, code-barres, poids et export restent toujours gratuits.";
 "pay5.headline" = "Saisir plus facilement, mieux planifier";
 "pay5.sub" = "Le journal, la saisie manuelle, le scan de codes-barres et le suivi du poids restent gratuits";
-"pay5.b.estimates" = "Estimations par photo ou par texte, dans la limite d’environ %d par jour";
+"pay5.b.estimates" = "Estimations par photo ou texte : jusqu’à %1$d par jour pendant l’essai, environ %2$d avec l’abonnement";
 "pay5.b.weekplan" = "Plan de la semaine avec liste de courses et repas fixes";
 "pay5.b.weekly" = "Bilan hebdo qui ajuste ton objectif selon l’évolution de ton poids";
 "pay5.b.insights" = "Analyses détaillées de tes apports en nutriments";
@@ -5482,7 +5482,7 @@
 "gp300.progress.month" = "Calories · %@";
 "gp300.progress.cell.a11y" = "%1$@ kcal, %2$@";
 "gp300.progress.cell.none" = "rien dans le journal";
-"gp300.progress.legend" = "Les couleurs vont du vert foncé (au cœur de ta plage cible) au rouge (plus loin de ta plage cible), en passant par le jaune et l’orange. − indique un apport en dessous, + au-dessus et ✓ dans ta plage cible.";
+"gp300.progress.legend" = "Vert : dans la plage · − en dessous · + au-dessus";
 "gp300.progress.numbers" = "Tous les chiffres";
 "gp300.numbers.range" = "%1$@–%2$@ kcal";
 "gp300.numbers.daysIn" = "Jours dans la plage cible (semaine)";
@@ -5870,3 +5870,18 @@
 "gp370.rem.off.open" = "Activer dans Réglages";
 "gp370.pay.restore" = "Restaurer";
 "gp370.pay.terms" = "Conditions";
+
+/* GP-0371: Nachprüfung (Tag des Eintrags, Sollbereich, Bezahlseite, Rezepte, Profil) */
+"gp371.entry.day" = "Ajout pour : %@";
+"gp371.intake.over" = "Au-dessus de la plage cible";
+"gp371.plate.inside" = "kcal · dans la plage cible";
+"gp371.plate.over" = "kcal au-dessus de la plage";
+"gp371.intake.ax.over" = "%1$@ kcal consommées, soit %2$@ kcal au-dessus de la plage cible";
+"gp371.pay.charge" = "%1$d jours gratuits, rien à payer aujourd’hui. Premier prélèvement : %2$@.";
+"gp371.pay.reminder" = "Jour %d : rappel avant la fin";
+"gp371.pay.reminder.ask" = "Jour %d : rappel (si tu l’autorises)";
+"gp371.pay.cancel" = "Résiliable à tout moment auprès d’Apple, même pendant l’essai.";
+"gp371.week.more" = "%@ : remplacer ou voir la recette";
+"gp371.recipes.filter" = "Filtres";
+"gp371.recipe.line" = "%1$@ kcal · %2$d min";
+"gp371.profile.goal" = "Mon objectif";

@@ -32,7 +32,7 @@ struct RecipeListSection: View {
         let list = filter.apply(excluding: exclusions)
         let hidden = PlanDish.all.filter { $0.isExcluded(by: exclusions) }.count
         VStack(alignment: .leading, spacing: 14) {
-            Text(T("recipes.intro")).font(.subheadline).foregroundStyle(.secondary)
+            Text(T("recipes.intro")).font(.subheadline).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             chipRow {
                 PlanChip(title: T("recipes.filter.all"), selected: filter.slot == nil) { update { $0.slot = nil } }
@@ -42,32 +42,16 @@ struct RecipeListSection: View {
                     }
                 }
             }
-            chipRow {
-                if kcalTarget != nil {
-                    PlanChip(title: T("recipes.filter.fitsMe"), selected: filter.fitsMe) { update { $0.fitsMe.toggle() } }
-                }
-                PlanChip(title: T("recipes.filter.easy"), selected: filter.easyOnly) { update { $0.easyOnly.toggle() } }
-                PlanChip(title: T("recipes.filter.cheap"), selected: filter.cheapOnly) { update { $0.cheapOnly.toggle() } }
-                PlanChip(title: DishTag.vegetarian.title, selected: filter.vegetarianOnly) { update { $0.vegetarianOnly.toggle() } }
-                ForEach(RecipeFilter.minuteSteps, id: \.self) { minutes in
-                    PlanChip(title: T("recipes.filter.minutes", minutes), selected: filter.maxMinutes == minutes) {
-                        update { $0.maxMinutes = $0.maxMinutes == minutes ? nil : minutes }
-                    }
-                }
-                ForEach(RecipeFilter.excludable, id: \.self) { tag in
-                    PlanChip(title: T("recipes.filter.without", tag.title), selected: filter.excluded.contains(tag)) {
-                        update { $0.excluded.formSymmetricDifference([tag]) }
-                    }
-                }
-            }
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("recipes.count", list.count)).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+            HStack(alignment: .center) {
+                Text(T("recipes.count", list.count)).font(.footnote.weight(.semibold)).foregroundStyle(Color.surfaceSecondary)
                 Spacer()
                 if filter.isActive {
                     Button(T("recipes.reset")) { update { $0 = RecipeFilter() } }
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(theme.accent)
+                        .frame(minHeight: 44)
                 }
+                filterMenu
             }
             if list.isEmpty {
                 SurfaceOrCard(padding: GPSpace.outer) {
@@ -77,7 +61,7 @@ struct RecipeListSection: View {
             ForEach(PlanDish.Slot.allCases, id: \.self) { slot in
                 let items = list.filter { $0.slot == slot }
                 if !items.isEmpty {
-                    Text(PlanText.slotTitle(slot)).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                    Text(PlanText.slotTitle(slot)).font(.footnote.weight(.semibold)).foregroundStyle(Color.surfaceSecondary)
                         .accessibilityAddTraits(.isHeader)
                     SurfaceOrCard(padding: 0) {
                         VStack(spacing: 0) {
@@ -90,12 +74,44 @@ struct RecipeListSection: View {
                 }
             }
             if hidden > 0 {
-                Text(T(Stage2Wording.key("recipes.hidden"), hidden)).font(.caption).foregroundStyle(.secondary)
+                Text(T(Stage2Wording.key("recipes.hidden"), hidden)).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(T("recipe.tagsNote")).font(.caption).foregroundStyle(.secondary)
+            Text(T("recipe.tagsNote")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// GP-0371 (D9): alle übrigen Filter hinter einem Knopf statt in einer zweiten Reihe; Häkchen zeigen, was gilt.
+    private var filterMenu: some View {
+        Menu {
+            if kcalTarget != nil { filterToggle(T("recipes.filter.fitsMe"), \.fitsMe) }
+            filterToggle(T("recipes.filter.easy"), \.easyOnly)
+            filterToggle(T("recipes.filter.cheap"), \.cheapOnly)
+            filterToggle(DishTag.vegetarian.title, \.vegetarianOnly)
+            Divider()
+            ForEach(RecipeFilter.minuteSteps, id: \.self) { minutes in
+                Toggle(T("recipes.filter.minutes", minutes), isOn: Binding(
+                    get: { filter.maxMinutes == minutes },
+                    set: { on in update { $0.maxMinutes = on ? minutes : nil } }))
+            }
+            Divider()
+            ForEach(RecipeFilter.excludable, id: \.self) { tag in
+                Toggle(T("recipes.filter.without", tag.title), isOn: Binding(
+                    get: { filter.excluded.contains(tag) },
+                    set: { _ in update { $0.excluded.formSymmetricDifference([tag]) } }))
+            }
+        } label: {
+            Label(T("gp371.recipes.filter"), systemImage: "line.3.horizontal.decrease.circle")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(theme.accent)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+    }
+
+    private func filterToggle(_ title: String, _ path: WritableKeyPath<RecipeFilter, Bool>) -> some View {
+        Toggle(title, isOn: Binding(get: { filter[keyPath: path] }, set: { on in update { $0[keyPath: path] = on } }))
     }
 
     private func update(_ change: (inout RecipeFilter) -> Void) {
@@ -119,20 +135,15 @@ struct RecipeListSection: View {
             onOpen(dish, factor(dish))
         } label: {
             HStack(spacing: 12) {
+                Z2FoodImage()
+                // GP-0371 (D9): Name und eine Wertzeile; Hinweise (leicht, günstig, enthält …) stehen im Rezept.
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(PlanText.dishName(dish.id)).font(.subheadline.weight(.semibold))
+                    Z2WholeWords.text(PlanText.dishName(dish.id)).font(.body.weight(.semibold))
                         .foregroundStyle(Color.primary)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                    let f = factor(dish)
-                    Text(!filter.fitsMe || kcalTarget == nil
-                         ? T("week.dishValues", dish.kcal.whole, dish.protein.whole)
-                         : T("recipes.forGoal", (dish.kcal * f).whole, (dish.protein * f).whole))
-                        .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                    Text(RecipeText.infoLine(dish))
-                        .font(.caption).foregroundStyle(.secondary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text(T("gp371.recipe.line", (dish.kcal * factor(dish)).whole, dish.minutes))
+                        .font(.footnote.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
@@ -178,7 +189,7 @@ struct RecipeDetailView: View {
                 SurfaceOrCard(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(route.forGoal ? T("recipe.portionGoal") : (route.factor == 1 ? T("dish.perPortion") : T("recipe.portionPlan")))
-                            .font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                            .font(.footnote.weight(.semibold)).foregroundStyle(Color.surfaceSecondary)
                         PlanMacroRow(kcal: dish.kcal * route.factor, protein: dish.protein * route.factor,
                                      carbs: dish.carbs * route.factor, fat: dish.fat * route.factor)
                     }
@@ -192,11 +203,11 @@ struct RecipeDetailView: View {
                                 Text(PlanText.ingredientName(ing.id)).font(.subheadline)
                                 Spacer()
                                 Text(PlanText.amountText(ing.id, ing.grams * route.factor, exact: true))
-                                    .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                                    .font(.subheadline.monospacedDigit()).foregroundStyle(Color.surfaceSecondary)
                             }
                             .accessibilityElement(children: .combine)
                         }
-                        Text(T("recipe.spices")).font(.caption).foregroundStyle(.secondary)
+                        Text(T("recipe.spices")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     }
                 }
                 SurfaceOrCard(padding: GPSpace.outer) {
@@ -230,7 +241,7 @@ struct RecipeDetailView: View {
                     .surfacePrimaryButton()
                     .disabled(logged)
                 }
-                Text(T("recipe.tagsNote")).font(.caption).foregroundStyle(.secondary)
+                Text(T("recipe.tagsNote")).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 SourceNote(.calculated, source: T("week.source"))
             }
@@ -244,11 +255,11 @@ struct RecipeDetailView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(PlanText.slotTitle(dish.slot)).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+            Text(PlanText.slotTitle(dish.slot)).font(.footnote.weight(.semibold)).foregroundStyle(Color.surfaceSecondary)
             Text(PlanText.dishName(dish.id)).font(theme.font(.title2, weight: .bold))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            Text(RecipeText.infoLine(dish)).font(.footnote).foregroundStyle(.secondary)
+            Text(RecipeText.infoLine(dish)).font(.footnote).foregroundStyle(Color.surfaceSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 8)

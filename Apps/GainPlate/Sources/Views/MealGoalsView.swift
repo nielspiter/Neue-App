@@ -95,9 +95,9 @@ struct MealGoalsView: View {
         if sum == 100 {
             Text(T("p3.goals.sumOK"))
         } else if sum < 100 {
-            Text(T("p3.goals.sumLow", "\(100 - sum)")).foregroundStyle(.orange)
+            Text(T("p3.goals.sumLow", "\(100 - sum)")).foregroundStyle(Color.surfaceSecondary)
         } else {
-            Text(T("p3.goals.sumHigh", "\(sum - 100)")).foregroundStyle(.orange)
+            Text(T("p3.goals.sumHigh", "\(sum - 100)")).foregroundStyle(Color.surfaceSecondary)
         }
     }
 }

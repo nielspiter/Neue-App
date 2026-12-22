@@ -41,6 +41,11 @@ enum Z2MealsTab {
         return out
     }
 
+    /// GP-0371 (D9): Gerichte ohne die mit diesen (gefalteten) Namen, damit keins zweimal auf der Seite steht.
+    static func without(_ meals: [Meal], names: Set<String>) -> [Meal] {
+        meals.filter { !names.contains(key($0.name)) }
+    }
+
     /// Wie oft ein Gericht insgesamt eingetragen wurde (für die Zeile „3 ×“).
     static func count(of name: String, in meals: [Meal]) -> Int {
         let k: String = key(name)

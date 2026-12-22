@@ -128,7 +128,7 @@ struct NewGoalValueSheet: View {
                         // Außerhalb der Grenzen: vor dem Sichern sagen, welcher Wert gespeichert wird (nichts still ändern).
                         if let parsed, NutritionGoalEdit.clamp(parsed, field) != parsed {
                             Text(T("ns.goals.clamped", plain(NutritionGoalEdit.clamp(parsed, field))))
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(Color.surfaceSecondary)
                         }
                     }
                 }

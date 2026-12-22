@@ -164,6 +164,7 @@ struct NewProgressView: View {
                                 targetOn: { [book = dayTargetBook] in monthTarget($0, book: book) },
                                 protectionDays: Z2OneCount.protectionDays(),
                                 incomplete: DayCompleteness.incompleteDays(DayCompleteness.load())), month: .now)
+                                .id(Z2StoreShots.monthScrollID)
                         } else if Z2ProgressBoard.isOn(), data.showsWeekNumbers {
                             // GP-0349: „im Tagesziel“ nur nach `Z2ProgressBoard.targetWeek` (wie Wochenbericht, Ringe).
                             Z2KcalWeekCard(week: data.week, isBudget: Z2OneCount.isBudget(planStore.plan),
@@ -352,6 +353,7 @@ struct NewProgressView: View {
                     targetOn: { [book = dayTargetBook] in monthTarget($0, book: book) },
                     protectionDays: Z2OneCount.protectionDays(),
                     incomplete: DayCompleteness.incompleteDays(DayCompleteness.load())), month: .now)
+                    .id(Z2StoreShots.monthScrollID)
             } else if data.showsWeekNumbers {
                 Z2KcalWeekCard(week: data.week, isBudget: Z2OneCount.isBudget(planStore.plan), counted: targetWeek(data))
             } else {
@@ -663,8 +665,8 @@ struct NewProgressView: View {
         if let average = rated.average {
             rows.append((T("gp295.balance.intake"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(average))))
         }
-        // GP-0352 (Bündel 11, Punkt 8): kein „0 von 0“, solange noch kein Tag gezählt ist.
-        if rated.ratedCount > 0 {
+        // GP-0371 (P18): weder „0 von 0“ noch „0 von 5“; die Zeile steht ab dem ersten Tag im Bereich.
+        if rated.inside > 0 {
             rows.append((T("gp300.numbers.daysIn"), T("gp300.numbers.daysValue", rated.inside, rated.ratedCount)))
         }
         if let spent = currentExpenditure() {
@@ -704,8 +706,8 @@ struct NewProgressView: View {
         if let average = goal.average {
             rows.append((T("gp295.balance.intake"), Z2Units.sentence("gp300.range.eaten", Z2Balance.energy(average))))
         }
-        // GP-0352 (Bündel 11, Punkt 8): kein „0 von 0“, solange noch kein Tag gezählt ist.
-        if goal.rated > 0 {
+        // GP-0371 (P18): wie oben erst ab dem ersten Tag im Ziel.
+        if goal.inTarget > 0 {
             rows.append((T("gp351.numbers.daysIn"), T("gp300.numbers.daysValue", goal.inTarget, goal.rated)))
         }
         if let spent = currentExpenditure() {

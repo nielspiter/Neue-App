@@ -2,8 +2,8 @@ import Foundation
 import CoreGraphics
 
 /// GP-0370 (D1/D2, Markenzeichen „Teller“): Der Tag als Teller. Rundum steht das Tagesziel; jede Mahlzeit ist ein Stück des
-/// Tellerrands, so groß wie ihr Anteil, der kräftige Anfang des Stücks ist ihr Eiweiß. Liegt ein Sollbereich vor, zeigt ein
-/// schmaler grüner Bogen, wo er liegt. Reine Rechnung, damit Tests sie ohne Oberfläche prüfen; gezeichnet in `Z2PlateDayView`.
+/// Tellerrands, so groß wie ihr Anteil. Liegt ein Sollbereich vor, zeigt eine grüne Kerbe außen, wo er liegt.
+/// Reine Rechnung, damit Tests sie ohne Oberfläche prüfen; gezeichnet in `Z2PlateRing` (GP-0371: ohne Eiweiß-Teilung).
 /// Nur dort, wo „Heute“ Zahlen zeigt (nie im Schutzfall, nie in der zahlenarmen Ansicht).
 struct Z2PlateDay: Equatable {
     /// Eine Mahlzeit, wie sie in den Teller geht.

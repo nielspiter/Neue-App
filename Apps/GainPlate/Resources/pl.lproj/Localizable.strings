@@ -2434,7 +2434,7 @@
 "plan3.page.sources" = "Źródła i metody";
 "plan3.page.sources.d" = "Skąd biorą się liczby i jak liczy Kalorama.";
 "plan3.page.reminders" = "Przypomnienia";
-"plan3.page.reminders.d" = "Przypomnienia o obiedzie, kolacji i ważeniu raz w tygodniu. Ustaw godziny i wstrzymuj przypomnienia, kiedy chcesz. Domyślnie są wyłączone.";
+"plan3.page.reminders.d" = "Przypomina o posiłkach i ważeniu o wybranych przez Ciebie godzinach.";
 "plan3.page.health" = "Apple Health";
 "plan3.page.health.d" = "Odczyt masy ciała, tkanki tłuszczowej i kroków oraz zapis posiłków i masy ciała.";
 "plan3.page.watch" = "Apple Watch";
@@ -3053,10 +3053,10 @@
 "pay5.free.title" = "Zawsze za darmo";
 "pay5.free.short" = "Zawsze za darmo: dziennik, ręczne wpisy, wyszukiwanie, skanowanie kodów kreskowych, pomiary wagi i historia.";
 "pay5.free.long" = "Dziennik, ręczne wpisy, wyszukiwanie, skanowanie kodów i etykiet, własne wartości i dania, pomiary wagi, historia, cele, przypomnienia, eksport, kopie zapasowe i usuwanie danych. Szacowanie na podstawie zdjęcia lub opisu jest dostępne w okresie próbnym i w Premium.";
-"pay5.free.note" = "Zawsze za darmo, bez subskrypcji: dziennik, ręczne wpisy, wyszukiwanie, skanowanie kodów i etykiet, własne wartości, pomiary wagi, historia, cele, przypomnienia, eksport, kopie zapasowe i usuwanie danych. Szacowanie na podstawie zdjęcia lub opisu jest dostępne w okresie próbnym i w Premium. Po zakończeniu okresu próbnego lub subskrypcji nadal możesz przeglądać wszystkie swoje wpisy.";
+"pay5.free.note" = "Dziennik, wyszukiwanie, kody kreskowe, waga i eksport są zawsze za darmo.";
 "pay5.headline" = "Dodawaj wpisy łatwiej i planuj lepiej";
 "pay5.sub" = "Dziennik, ręczne wpisy, skanowanie kodów i pomiary wagi są zawsze za darmo";
-"pay5.b.estimates" = "Szacowanie wartości posiłków ze zdjęcia lub opisu: do ok. %d razy dziennie";
+"pay5.b.estimates" = "Szacowanie ze zdjęcia lub opisu: do %1$d dziennie w okresie próbnym, ok. %2$d z subskrypcją";
 "pay5.b.weekplan" = "Plan tygodnia z listą zakupów i stałymi posiłkami";
 "pay5.b.weekly" = "Cotygodniowa korekta celu na podstawie pomiarów wagi";
 "pay5.b.insights" = "Szczegółowe analizy wartości odżywczych";
@@ -5482,7 +5482,7 @@
 "gp300.progress.month" = "Kalorie: %@";
 "gp300.progress.cell.a11y" = "%1$@ kcal, %2$@";
 "gp300.progress.cell.none" = "brak wpisów";
-"gp300.progress.legend" = "Kolory zmieniają się od ciemnej zieleni (środek Twojego zakresu docelowego) przez żółty i pomarańczowy aż po czerwony (dalej od zakresu). − oznacza wynik poniżej zakresu, + powyżej, a ✓ w zakresie.";
+"gp300.progress.legend" = "Zielony: w zakresie · − poniżej · + powyżej";
 "gp300.progress.numbers" = "Wszystkie liczby";
 "gp300.numbers.range" = "%1$@–%2$@ kcal";
 "gp300.numbers.daysIn" = "Dni w zakresie docelowym (tydzień)";
@@ -5870,3 +5870,18 @@
 "gp370.rem.off.open" = "Włącz w Ustawieniach";
 "gp370.pay.restore" = "Przywróć zakupy";
 "gp370.pay.terms" = "Warunki";
+
+/* GP-0371: Nachprüfung (Tag des Eintrags, Sollbereich, Bezahlseite, Rezepte, Profil) */
+"gp371.entry.day" = "Wpis na dzień: %@";
+"gp371.intake.over" = "Powyżej zakresu";
+"gp371.plate.inside" = "kcal · w zakresie";
+"gp371.plate.over" = "kcal powyżej zakresu";
+"gp371.intake.ax.over" = "Spożyto %1$@ kcal, o %2$@ kcal powyżej zakresu docelowego";
+"gp371.pay.charge" = "Za darmo: %1$d dni, dziś nic nie płacisz. Pierwsza opłata: %2$@.";
+"gp371.pay.reminder" = "Dzień %d: przypomnienie przed końcem";
+"gp371.pay.reminder.ask" = "Dzień %d: przypomnienie (jeśli zezwolisz)";
+"gp371.pay.cancel" = "Zrezygnuj w Apple w każdej chwili, także w okresie próbnym.";
+"gp371.week.more" = "%@: zamień lub zobacz przepis";
+"gp371.recipes.filter" = "Filtry";
+"gp371.recipe.line" = "%1$@ kcal · %2$d min";
+"gp371.profile.goal" = "Mój cel";

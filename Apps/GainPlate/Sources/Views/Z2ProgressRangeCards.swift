@@ -81,6 +81,8 @@ struct Z2KcalBandWeekCard: View {
     /// Wertung, alte Tage mit dem damaligen Bereich). `nil` = wie bisher.
     var rated: Z2ProgressBoard.RatedWeek? = nil
     @ScaledMetric(relativeTo: .body) private var track: CGFloat = 10
+    /// GP-0371 (D7): Zeilen ohne Lücke, damit der Sollbereich als EIN senkrechtes Band durchläuft.
+    @ScaledMetric(relativeTo: .caption) private var rowHeight: CGFloat = 24
     @ScaledMetric(relativeTo: .caption) private var nameColumn: CGFloat = 44
     @ScaledMetric(relativeTo: .caption) private var valueColumn: CGFloat = 72
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -90,8 +92,10 @@ struct Z2KcalBandWeekCard: View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
             Text(T("gp295.kcal.title")).font(.headline).foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(Array(week.enumerated()), id: \.offset) { index, day in
-                row(day, position: position(index, day))
+            VStack(spacing: 0) {
+                ForEach(Array(week.enumerated()), id: \.offset) { index, day in
+                    row(day, position: position(index, day))
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -118,24 +122,25 @@ struct Z2KcalBandWeekCard: View {
                 let w: CGFloat = geo.size.width
                 let x: (Double) -> CGFloat = { CGFloat(min(max($0 / scaleMax, 0), 1)) * w }
                 ZStack(alignment: .leading) {
-                    Capsule().fill(style.cardBorder.color)
+                    Capsule().fill(style.cardBorder.color).frame(height: track / 2)
+                    // GP-0326: Kanten in voller Farbe, damit das Band auch gegen die Karte erkennbar ist; nur links und
+                    // rechts, so laufen die sieben Zeilen als ein Band durch (GP-0371).
                     Rectangle()
-                        .fill(style.balanceGood.color.opacity(0.35))
-                        .frame(width: max(x(range.high) - x(range.low), 2), height: track + style.spacing.xs)
-                        // GP-0326: Kante in voller Farbe, damit das Band auch gegen die Karte erkennbar ist (Fläche allein 1,98:1).
-                        .overlay(Rectangle().strokeBorder(style.balanceGood.color, lineWidth: 1.5))
+                        .fill(style.balanceGood.color.opacity(0.14))
+                        .overlay(alignment: .leading) { Rectangle().fill(style.balanceGood.color).frame(width: 1.5) }
+                        .overlay(alignment: .trailing) { Rectangle().fill(style.balanceGood.color).frame(width: 1.5) }
+                        .frame(width: max(x(range.high) - x(range.low), 3), height: rowHeight)
                         .offset(x: x(range.low))
                     if day.hasEntries {
                         Capsule().fill(color(position)).frame(width: max(x(day.shownEaten), 2), height: track / 2)
                     }
                 }
             }
-            .frame(height: track + style.spacing.xs)
+            .frame(height: rowHeight)
             .frame(maxWidth: .infinity)
             .layoutPriority(2)
-            // GP-0313: Zeichen neben der Zahl (−/✓/+), nicht nur Farbe.
-            Text(day.hasEntries ? (Z2Balance.energy(day.shownEaten) + " " + Z2Signs.sign(position))
-                                    .trimmingCharacters(in: .whitespaces) : "–")
+            // GP-0371 (D7): ohne Strich hinter der Zahl; die Lage zeigt das Band daneben, VoiceOver sagt sie als Wort.
+            Text(day.hasEntries ? Z2Balance.energy(day.shownEaten) : "–")
                 .font(.caption)
                 .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
@@ -153,8 +158,8 @@ struct Z2KcalBandWeekCard: View {
     private func color(_ position: Z2TargetRange.Position?) -> Color {
         switch position {
         case .inside: return style.balanceGood.color
-        case .above: return style.destructiveText.color
-        case .below: return style.kcalAccent.color
+        // GP-0371 (D7): kein Warnrot; beide Lagen im selben ruhigen Blau.
+        case .above, .below: return style.kcalAccent.color
         // GP-0343 (H5): nicht gewertet (laufender Tag, unvollständig): neutral, wie „unterwegs“ auf „Heute“.
         case .none: return style.secondaryText.color
         }
@@ -170,6 +175,33 @@ struct Z2KcalBandWeekCard: View {
     }
 }
 
+/// Felder des Monatsbilds: leere Felder vorn und die Tage in EINER Liste mit eindeutigen Kennungen.
+/// GP-0371 (D7): Vorher waren es zwei Listen, deren Kennungen beide bei 0 begannen. SwiftUI zeichnet jede Kennung nur einmal:
+/// so viele leere Felder vor dem 1. standen, so viele Tage fehlten am Monatsanfang (Dezember 2026: einer, der 1.; ein Monat
+/// ab Sonntag: sechs). Mit der Zeitzone hatte es nichts zu tun.
+enum Z2MonthCells {
+    struct Cell: Identifiable, Equatable {
+        /// Leere Felder −1, −2, …; Tage 1…31.
+        let id: Int
+        let day: Z2ProgressBoard.MonthDay?
+    }
+
+    static func make(days: [Z2ProgressBoard.MonthDay], calendar: Calendar) -> [Cell] {
+        guard let first = days.first else { return [] }
+        let leading: Int = (calendar.component(.weekday, from: first.date) - calendar.firstWeekday + 7) % 7
+        return (0..<leading).map { Cell(id: -1 - $0, day: nil) }
+            + days.enumerated().map { Cell(id: $0.offset + 1, day: $0.element) }
+    }
+
+    /// Kurze Wochentage ab dem ersten Tag der Woche.
+    static func weekdays(calendar: Calendar) -> [String] {
+        let symbols: [String] = calendar.shortWeekdaySymbols
+        guard symbols.count == 7 else { return symbols }
+        let start: Int = calendar.firstWeekday - 1
+        return (0..<7).map { symbols[(start + $0) % 7] }
+    }
+}
+
 /// Kalorien im Monat: ein Feld je Tag, Farbe nach acht Stufen und dazu ein Zeichen (Farbe allein reicht nicht).
 struct Z2MonthLevelsCard: View {
     let days: [Z2ProgressBoard.MonthDay]
@@ -178,8 +210,7 @@ struct Z2MonthLevelsCard: View {
     private var cal: Calendar { Z2CalendarZoom.calendar() }
 
     var body: some View {
-        let leading: Int = days.first.map { (cal.component(.weekday, from: $0.date) - cal.firstWeekday + 7) % 7 } ?? 0
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 7)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: style.spacing.xs), count: 7)
         VStack(alignment: .leading, spacing: style.spacing.s) {
             Text(T("gp300.progress.month", month.formatted(.dateTime.month(.wide))))
                 .font(.headline)
@@ -187,10 +218,24 @@ struct Z2MonthLevelsCard: View {
                 .accessibilityAddTraits(.isHeader)
                 // GP-0316: Gesamtansage für VoiceOver, bevor man die einzelnen Tage durchgeht.
                 .accessibilityValue(monthSummary)
-            LazyVGrid(columns: columns, spacing: 2) {
-                ForEach(0..<leading, id: \.self) { _ in Color.clear.aspectRatio(1, contentMode: .fit) }
-                ForEach(Array(days.enumerated()), id: \.offset) { _, day in
-                    cell(day)
+            HStack(spacing: style.spacing.xs) {
+                ForEach(Array(Z2MonthCells.weekdays(calendar: cal).enumerated()), id: \.offset) { _, name in
+                    Text(name)
+                        .font(.caption)
+                        .foregroundColor(style.secondaryText.color)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .accessibilityHidden(true)
+            LazyVGrid(columns: columns, spacing: style.spacing.xs) {
+                ForEach(Z2MonthCells.make(days: days, calendar: cal)) { item in
+                    if let day = item.day {
+                        cell(day)
+                    } else {
+                        Color.clear.aspectRatio(1, contentMode: .fit).accessibilityHidden(true)
+                    }
                 }
             }
             legend
@@ -207,7 +252,7 @@ struct Z2MonthLevelsCard: View {
     private func cell(_ day: Z2ProgressBoard.MonthDay) -> some View {
         let fill: Color = day.level.map { style.levelColors[$0.rawValue].color } ?? style.background.color
         return ZStack {
-            Rectangle().fill(fill)
+            RoundedRectangle(cornerRadius: style.spacing.s, style: .continuous).fill(fill)
             VStack(spacing: 0) {
                 Text("\(cal.component(.day, from: day.date))")
                     .font(.system(.caption2, design: style.numberDesign))
@@ -248,18 +293,11 @@ struct Z2MonthLevelsCard: View {
     }
 
     private var legend: some View {
-        VStack(alignment: .leading, spacing: style.spacing.xs) {
-            HStack(spacing: 2) {
-                ForEach(Z2TargetRange.Level.allCases, id: \.self) { level in
-                    Rectangle().fill(style.levelColors[level.rawValue].color).frame(height: 8)
-                }
-            }
-            .accessibilityHidden(true)
-            Text(T("gp300.progress.legend"))
-                .font(.caption)
-                .foregroundColor(style.secondaryText.color)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        // GP-0371 (D7): eine kurze Zeile statt Farbskala und Absatz.
+        Text(T("gp300.progress.legend"))
+            .font(.footnote)
+            .foregroundColor(style.secondaryText.color)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

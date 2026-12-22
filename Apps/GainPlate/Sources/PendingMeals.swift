@@ -15,6 +15,9 @@ final class PendingMeals {
     private(set) var scans: [PendingScan<MealAnalysis>] = []
     /// Beim Start weggefallene, zu alte Karten (ruhiger Hinweis auf „Heute“, bis weggetippt).
     var expiredCount = 0
+    /// GP-0371 (P12): Tag und Platz, für die das Foto gemacht wurde; ohne Eintrag gilt heute. Je Karte, damit ein Foto für
+    /// gestern nie eine andere Karte verschiebt. Übersteht mit dem Ergebnis einen Neustart (`PendingStore`).
+    private(set) var targets: [UUID: PendingStore.Target] = [:]
     @ObservationIgnored private let store: PendingStore
     @ObservationIgnored private var restored = false
 
@@ -22,11 +25,14 @@ final class PendingMeals {
         self.store = store
     }
 
-    func add(_ scan: PendingScan<MealAnalysis>) {
+    func add(_ scan: PendingScan<MealAnalysis>, target: PendingStore.Target? = nil) {
         guard !scans.contains(where: { $0.id == scan.id }) else { return }
+        targets[scan.id] = target
         scans.append(scan)
         keepWhenDone(scan)
     }
+
+    func target(for id: UUID) -> PendingStore.Target? { targets[id] }
 
     /// Nach einem Fehler noch einmal; ein dann fertiges Ergebnis wird ebenfalls gesichert.
     func retry(_ id: UUID) {
@@ -39,6 +45,7 @@ final class PendingMeals {
     func remove(_ id: UUID) {
         scans.first(where: { $0.id == id })?.cancel()
         scans.removeAll { $0.id == id }
+        targets[id] = nil
         store.remove(id)
     }
 
@@ -46,6 +53,7 @@ final class PendingMeals {
     func removeAll() {
         scans.forEach { $0.cancel() }
         scans = []
+        targets = [:]
         expiredCount = 0
         store.removeAll()
     }
@@ -59,6 +67,7 @@ final class PendingMeals {
         for entry in loaded.kept where !scans.contains(where: { $0.id == entry.saved.id }) {
             let images: [UIImage] = entry.jpegs.compactMap { UIImage(data: $0) }
             guard !images.isEmpty else { store.remove(entry.saved.id); continue }
+            targets[entry.saved.id] = entry.saved.target
             scans.append(PendingScan<MealAnalysis>.restored(id: entry.saved.id, images: images,
                                                              started: entry.saved.started, output: entry.saved.output))
         }
@@ -71,7 +80,7 @@ final class PendingMeals {
             guard let self, self.scans.contains(where: { $0.id == scan.id }) else { return }
             guard case .done(let output) = scan.state, output.isFood else { return }
             let jpegs: [Data] = scan.images.compactMap { $0.jpegData(compressionQuality: 0.8) }
-            store.save(id: scan.id, started: scan.started, output: output, jpegs: jpegs)
+            store.save(id: scan.id, started: scan.started, output: output, jpegs: jpegs, target: self.targets[scan.id])
         }
     }
 

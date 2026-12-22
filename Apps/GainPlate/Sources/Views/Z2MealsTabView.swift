@@ -151,7 +151,8 @@ struct Z2MealsTabView: View {
                     // beim Suchen nur die mit Treffern), je mit „Eintragen“ und den früheren Gerichten dieser Tageszeit.
                     ForEach(overviewGroups(lastEaten)) { group in
                         slotHeader(group.kind)
-                        if group.meals.isEmpty {
+                        // GP-0371: leer nur melden, wenn es zu dieser Tageszeit wirklich nichts gibt (nicht, wenn es oben steht).
+                        if group.meals.isEmpty, !hasAnyMeal(of: group.kind) {
                             Text(T("gp355b.meals.slotEmpty"))
                                 .font(.footnote)
                                 .foregroundColor(style.secondaryText.color)
@@ -262,8 +263,7 @@ struct Z2MealsTabView: View {
         }
         .pickerStyle(.segmented)
         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
-        let entries: [Z2MealsTab.Entry] = Z2MealsTab.entries(for: listTab, recent: shownRecent.map(\.name),
-                                                             saved: shownFavorites.map(\.name))
+        let entries: [Z2MealsTab.Entry] = listEntries
         if entries.isEmpty {
             Text(T(query.trimmingCharacters(in: .whitespaces).isEmpty ? listTab.emptyKey : "gp294.noMatch"))
                 .font(.footnote)
@@ -277,6 +277,14 @@ struct Z2MealsTabView: View {
         moreRow(Z2ShortList.moreCount(total: entries.count, expanded: listTabOpen)) {
             Z2Motion.change { listTabOpen = true }
         }
+    }
+
+    private var listEntries: [Z2MealsTab.Entry] {
+        Z2MealsTab.entries(for: listTab, recent: shownRecent.map(\.name), saved: shownFavorites.map(\.name))
+    }
+
+    private func hasAnyMeal(of kind: TodayTimeGroups.Kind) -> Bool {
+        shownRecent.contains { TodayTimeGroups.kind(for: $0.date) == kind }
     }
 
     /// Eine Zeile eines Reiters: frühere Mahlzeit (noch einmal eintragen) oder Gemerktes (eintragen).
@@ -372,6 +380,11 @@ struct Z2MealsTabView: View {
             let fitting: [Meal] = room.map { archiveFits ? Z2MealsTab.fitting(fittingSource, room: $0) : [] } ?? []
             return Z2MealsRecent.timeOfDaySource(shownRecent, lastEaten: lastEaten, fitting: fitting)
         }
+        // GP-0371 (D9): ab Werk steht eine Mahlzeit nur einmal auf der Seite: was der Reiter oben zeigt, fehlt unten.
+        if usesListTabs {
+            let above: Set<String> = Set(Z2ShortList.shown(listEntries, expanded: listTabOpen).map(\.id))
+            return Z2MealsTab.without(shownRecent, names: above)
+        }
         guard !lastEaten.isEmpty else { return shownRecent }
         let shown: Set<String> = Set(lastEaten.map { Z2MealsTab.key($0.name) })
         return shownRecent.filter { !shown.contains(Z2MealsTab.key($0.name)) }
@@ -413,7 +426,8 @@ struct Z2MealsTabView: View {
 
     private func row(name: String, detail: String?, count: Int?, kcal: Double? = nil,
                      log: @escaping () -> Void) -> some View {
-        HStack(alignment: .center, spacing: style.spacing.s) {
+        HStack(alignment: .center, spacing: style.spacing.m) {
+            Z2FoodImage(data: photo(of: name))
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Text(name)
                     .font(.body.weight(.semibold))
@@ -443,7 +457,7 @@ struct Z2MealsTabView: View {
                 Label(T("gp294.logAgain"), systemImage: "plus.circle.fill")
                     .labelStyle(.iconOnly)
                     .font(.title2)
-                    .foregroundColor(style.primaryText.color)
+                    .foregroundColor(style.accentTint.color)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -452,6 +466,13 @@ struct Z2MealsTabView: View {
         }
         .surfaceCard()
         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+    }
+
+    /// Eigenes Foto zu diesem Namen: das jüngste einer eingetragenen Mahlzeit, sonst das der gemerkten; ohne Foto nil.
+    private func photo(of name: String) -> Data? {
+        let key: String = Z2MealsTab.key(name)
+        return meals.first { $0.photo != nil && Z2MealsTab.key($0.name) == key }?.photo
+            ?? favorites.first { $0.photo != nil && Z2MealsTab.key($0.name) == key }?.photo
     }
 
     /// GP-0329: Band „Heute noch offen“ mit großer Zahl und kurzer Erklärung des Balkens.

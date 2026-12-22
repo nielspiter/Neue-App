@@ -10,6 +10,8 @@ struct NewTodayView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var gp214Big44: CGFloat = 44
     /// Öffnet das Blatt „Eintragen“ (wie der Mittelknopf); für den Knopf im leeren Zustand.
     var onAdd: (() -> Void)? = nil
+    /// GP-0371 (P12): meldet den gewählten Tag (nil = heute), damit jeder Eintragen-Weg auf diesem Tag bucht.
+    var onDayChange: ((Date?) -> Void)? = nil
     /// P4: Foto-Auswertungen im Hintergrund (Karten oben in „Heute eingetragen“) und Öffnen einer fertigen.
     var pendingMeals: PendingMeals? = nil
     var onOpenPending: ((PendingScan<MealAnalysis>) -> Void)? = nil
@@ -80,6 +82,8 @@ struct NewTodayView: View {
     /// D189: Wasser-Karte nur, wenn „Wasser erfassen“ eingeschaltet ist.
     @AppStorage(EverydaySettings.waterOnKey) private var waterOn = EverydaySettings.waterOn
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
+    /// GP-0371: an einem künftigen Tag wird geplant, nicht eingetragen (wie das kleine Plus je Mahlzeit).
+    private var dayAdd: (() -> Void)? { Z2MealGroups.showsPlus(day: day) ? onAdd : nil }
     /// D108: gelöschte Mahlzeit bleibt 5 Sekunden zurückholbar, bevor sie wirklich entfernt wird.
     @State private var pendingMealRemoval: Meal?
     /// D135: nur Bildschirmfotos (`-shotNewDetail YES`): erste Mahlzeit des Tages gleich im Detail offen.
@@ -188,7 +192,7 @@ struct NewTodayView: View {
                         .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
                 // GP-0294 (Soll-Video, Ergänzung): „Mahlzeit eintragen“ auf Heute, zusätzlich zum Foto-Knopf.
-                if Z2Balance.isOn(), let onAdd {
+                if Z2Balance.isOn(), Z2MealGroups.showsPlus(day: day), let onAdd {
                     Button(action: onAdd) {
                         Label(T("gp294.add"), systemImage: "plus")
                     }
@@ -260,7 +264,7 @@ struct NewTodayView: View {
                     // Leerer Zustand mit einem Satz und einem Knopf (Branchenstandard).
                     // D83: als Karte mit Symbol, wie die übrigen Karten auf Heute (GP-0143: gemeinsame Karte).
                     Z2EmptyStateCard(symbol: "fork.knife", sentence: T(Z2EmptyStates.todayKey(stage2: isStage2)),
-                                     buttonTitle: onAdd == nil ? nil : T("ns.today.add"), buttonSymbol: "plus", action: onAdd)
+                                     buttonTitle: dayAdd == nil ? nil : T("ns.today.add"), buttonSymbol: "plus", action: dayAdd)
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 } else {
                     if isStage2 {
@@ -294,6 +298,12 @@ struct NewTodayView: View {
             .surfaceStatusBarCover()
             .toolbar(.hidden, for: .navigationBar)
             .onDisappear { commitMealRemoval(); commitExerciseRemoval() }
+            .onAppear {
+                // GP-0371: nur Bildschirmfotos (`-shotDaysAgo 1`): „Gestern“ gewählt.
+                if selectedDay == nil, let shot = Z2StoreShots.chosenDay() { selectedDay = shot }
+                onDayChange?(selectedDay)
+            }
+            .onChange(of: selectedDay) { _, new in onDayChange?(new) }
             .navigationDestination(item: $shotMeal) { meal in MealDetailView(meal: meal) }
             .navigationDestination(item: $editMeal) { meal in MealDetailView(meal: meal) }
             .navigationDestination(isPresented: $showsGoalRange) { Z2GoalRangeView() }
@@ -1003,6 +1013,7 @@ struct NewTodayView: View {
         // GP-0270: direkt nur heute, mit Foto von heute und ohne wartendes anderes Ziel.
         let direct: Bool = summary != nil && onBookPending != nil
             && Z2CardBook.offersDirect(started: pending.started, viewingToday: isToday, targetPending: Z2CardBook.targetPending)
+            && store.target(for: pending.id) == nil
         return pendingRow(image: pending.images.first, card: PendingCard.make(pending.state), error: error, summary: summary,
                           hint: hint,
                           onOpen: { onOpenPending?(pending) },
@@ -1482,7 +1493,7 @@ struct NewTodayView: View {
                         .accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
-                    Text(NewTodayRows.displayName(meal.name, date: meal.date))
+                    Z2WholeWords.text(NewTodayRows.displayName(meal.name, date: meal.date))
                         .font(.body.weight(.semibold))
                         .foregroundColor(style.primaryText.color)
                         .lineLimit(3)
@@ -1496,14 +1507,14 @@ struct NewTodayView: View {
             }
         } trailing: {
             HStack(spacing: style.spacing.s) {
-                if NewTodayRows.isEstimated(meal) {
-                    Image(systemName: "sparkles")
+                // GP-0371 (D10): „ca.“ vor der geschätzten Zahl statt eines Funkel-Zeichens; ohne Zahlen das Wort.
+                if !rowsShowNumbers, NewTodayRows.isEstimated(meal) {
+                    Text(T("pd1.estimated"))
                         .font(.caption)
                         .foregroundColor(style.secondaryText.color)
-                        .accessibilityLabel(T("pd1.estimated"))
                 }
                 if rowsShowNumbers {
-                    Text(T("nt3.row.kcal", kcalString(meal.kcal, estimate: meal.isEstimate)))
+                    Text(T("nt3.row.kcal", ApproxDisplay.kcalNumber(meal.kcal, estimate: NewTodayRows.isEstimated(meal))))
                         .font(.subheadline.weight(.semibold))
                         .monospacedDigit()
                         .foregroundColor(style.primaryText.color)

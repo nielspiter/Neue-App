@@ -296,8 +296,8 @@ final class Z2Gp0352CountAndProgressTests: XCTestCase {
 
     func testNoZeroOfZero() throws {
         let progress = try source("Sources/Views/NewProgressView.swift")
-        XCTAssertTrue(progress.contains("if rated.ratedCount > 0 {\n            rows.append((T(\"gp300.numbers.daysIn\")"))
-        XCTAssertTrue(progress.contains("if goal.rated > 0 {\n            rows.append((T(\"gp351.numbers.daysIn\")"))
+        XCTAssertTrue(progress.contains("if rated.inside > 0 {\n            rows.append((T(\"gp300.numbers.daysIn\")"))
+        XCTAssertTrue(progress.contains("if goal.inTarget > 0 {\n            rows.append((T(\"gp351.numbers.daysIn\")"))
         let card = try source("Sources/Views/Z2TargetGoalSummaryCard.swift")
         XCTAssertTrue(card.contains("if let average = summary.average, let state = summary.state {"),
                       "Karte: Zähler nur mit Schnitt, also mit gezähltem Tag")

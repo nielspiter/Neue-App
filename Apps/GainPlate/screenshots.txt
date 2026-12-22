@@ -833,3 +833,30 @@ kalorama-19-wochenplan-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfac
 kalorama-20-rezepte -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -showWeekPlan YES -weekTab 2
 kalorama-21-einkauf-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -showWeekPlan YES -weekTab 1
 light
+# GP-0371 (22.12.): Nachprüfung. Zusatz-Mahlzeiten (-shotMeals) entfernt der nächste Start wieder; Bild 47 belegt es.
+kalorama-22-heute-gestern -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotDaysAgo 1
+kalorama-23-eintragen-gestern -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotDaysAgo 1
+kalorama-24-suche-treffer -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotSearch YES -foodSearch Banane
+kalorama-25-speisekarte-packung-text -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotMoreWays YES
+kalorama-26-erinnerungen-gesperrt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -adPage reminders -shotRemindersBlocked YES
+kalorama-27-erinnerungen-gross -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -adPage reminders -shotRemindersBlocked YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+kalorama-28-alles-loeschen -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -shotAskDelete YES
+kalorama-29-monat-farben -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress -scrollTo month
+kalorama-30-en-heute -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -AppleLanguages (en) -AppleLocale en_US
+kalorama-31-en-eintragen -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -AppleLanguages (en) -AppleLocale en_US
+kalorama-32-en-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -AppleLanguages (en) -AppleLocale en_US
+kalorama-33-en-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress -AppleLanguages (en) -AppleLocale en_US
+kalorama-34-en-profil -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -AppleLanguages (en) -AppleLocale en_US
+kalorama-35-en-rezepte -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -showWeekPlan YES -weekTab 2 -AppleLanguages (en) -AppleLocale en_US
+kalorama-36-en-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES -AppleLanguages (en) -AppleLocale en_US
+kalorama-37-pl-heute -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -AppleLanguages (pl) -AppleLocale pl_PL
+kalorama-38-pl-eintragen -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -AppleLanguages (pl) -AppleLocale pl_PL
+kalorama-39-pl-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -AppleLanguages (pl) -AppleLocale pl_PL
+kalorama-40-pl-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress -AppleLanguages (pl) -AppleLocale pl_PL
+kalorama-41-pl-profil -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -AppleLanguages (pl) -AppleLocale pl_PL
+kalorama-42-pl-rezepte -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -showWeekPlan YES -weekTab 2 -AppleLanguages (pl) -AppleLocale pl_PL
+kalorama-43-pl-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
+kalorama-44-oft-um-diese-zeit -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotEntryChoice YES -shotMeals often
+kalorama-45-ueber-dem-ziel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotMeals over
+kalorama-46-viele-mahlzeiten -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotMeals many
+kalorama-47-heute-danach -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES

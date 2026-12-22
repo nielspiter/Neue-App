@@ -382,3 +382,28 @@ Nachbesserung nach den ersten Fotos (22.12.2026): Verweise auf der Bezahlseite i
 kein Inhalt mehr unter der Uhrzeit („Heute“, „Fortschritt“), Ergebnis, Wochenplan und Rezepte mit demselben Seitenhintergrund wie die übrigen Seiten.
 Offen: Auf „Erinnerungen“ ist im Erklärsatz das „p“ von „pausierbar“ unten links weiter angeschnitten; größere Zeilenränder in `SimpleSettingsPage` haben laut Foto 11 nichts geändert, Ursache ungeklärt.
 Offen: Im Wochenplan wird ein langer Gerichtname getrennt („Nüs-sen“, Foto 10).
+
+## GP-0371 (22.12.2026): Nachprüfung, Lauf 2
+
+Auftrag aus den Prüfberichten Funktion (P12–P19 und Reste) und Aussehen (D7–D12). Umgesetzt wie dort beschrieben, bis auf:
+
+**Abweichungen von einer D-Aufgabe, mit Grund**
+- D7: „Kalorien im Monat“ bleibt farbig (Wahl des Inhabers 13.12.). Geändert: ruhige Pastelltöne in derselben Reihenfolge,
+  eine Zeile Legende, Wochentage darüber. Der fehlende 1. kam von doppelten Kennungen im Raster (`Z2MonthCells`): in jedem
+  Monat, der nicht am ersten Wochentag beginnt, fehlten so viele Tage, wie Leerfelder davor standen; unabhängig von der Zeitzone.
+- D12: Gruppen „Häufiges zuerst“ bleiben (Wahl 13.12.). Nur die zwei Ziel-Zeilen sind zu „Mein Ziel“ zusammengelegt.
+- D12, Fortschritt „Alle Zahlen“: unverändert, der Inhaber wollte die Statistik so behalten.
+- D12, Zeile „Mahlzeit eintragen“ auf Heute: bleibt, denn der Knopf in der Mitte öffnet die Kamera, nicht das Eintragen-Blatt.
+- D9: keine fotografierten Teller für Rezepte (keine Bilder kaufen, erzeugen oder laden); überall der selbst gezeichnete Teller.
+- D10: Kopfbild als Tellerring mit Foto und Plakette mit Monatspreis fehlen, weil die Bezahlseite im Kern liegt (siehe unten).
+
+**Wünsche an den Kern** (hier nichts geändert)
+- `PaywallView.calmTop`: statt eines Symbols eine eigene Ansicht der App erlauben (Tellerring).
+- `PaywallView`: Plakette am Jahresabo mit dem Monatspreis in Zahlen, aus StoreKit gerechnet, nie als fester Text.
+- `Components/Trust.swift` und `CoreSettingsView`: Funkel-Sterne durch ein neutrales Symbol ersetzen.
+
+**Offen**
+- Testmodus ist absichtlich an. Sperre: `tools/einreichung_pruefen.py` und Riegel-Zeile in `STORE.md` (roter Test, wenn
+  freigegeben und Testmodus noch an). `testflight.yml` prüft das nicht selbst; das wäre eine Änderung am gemeinsamen Ablauf.
+- Bilder aus einem Auslieferungs-Bau und ein Widget-Bild sind ohne Änderung an `.github/` oder `scripts/` nicht möglich.
+- Name und Anschrift auf der Datenschutzseite trägt der Inhaber ein.

@@ -2434,7 +2434,7 @@
 "plan3.page.sources" = "Bronnen en methoden";
 "plan3.page.sources.d" = "Waar de cijfers vandaan komen en hoe Kalorama ze berekent.";
 "plan3.page.reminders" = "Herinneringen";
-"plan3.page.reminders.d" = "Herinneringen voor lunch, avondeten en wekelijks wegen. Je kiest zelf de tijden en kunt ze pauzeren. Ze staan uit tot je ze aanzet.";
+"plan3.page.reminders.d" = "Herinnert je aan eten en wegen, op tijden die jij kiest.";
 "plan3.page.health" = "Apple Health";
 "plan3.page.health.d" = "Leest gewicht, lichaamsvet en stappen uit en schrijft voeding en gewicht weg.";
 "plan3.page.watch" = "Apple Watch";
@@ -3053,10 +3053,10 @@
 "pay5.free.title" = "Altijd gratis";
 "pay5.free.short" = "Altijd gratis: je dagboek, handmatig invoeren, zoeken, barcodes scannen en je gewicht en verloop bijhouden.";
 "pay5.free.long" = "Dagboek, handmatige invoer, zoeken, barcodes scannen, etiketten, eigen waarden en gerechten, gewicht, verloop, doelen, herinneringen, export, back-ups en gegevens wissen. Schatten via foto of tekst kan tijdens de proefperiode en met Premium.";
-"pay5.free.note" = "Altijd gratis, zonder abonnement: dagboek, handmatige invoer, zoeken, barcodes scannen, etiketten, eigen waarden, gewicht, verloop, doelen, herinneringen, export, back-ups en gegevens wissen. Schatten via foto of tekst kan tijdens de proefperiode en met Premium. Ook als je proefperiode of abonnement afloopt, kun je alles wat je hebt bijgehouden blijven bekijken.";
+"pay5.free.note" = "Dagboek, zoeken, barcode, gewicht en export blijven altijd gratis.";
 "pay5.headline" = "Makkelijker bijhouden, beter plannen";
 "pay5.sub" = "Je dagboek, handmatig invoeren, barcodes scannen en je gewicht bijhouden zijn altijd gratis";
-"pay5.b.estimates" = "Schat je maaltijden via foto of tekst, tot ongeveer %d schattingen per dag voor eerlijk gebruik";
+"pay5.b.estimates" = "Schatten via foto of tekst: tot %1$d per dag in de proefperiode, ongeveer %2$d met een abonnement";
 "pay5.b.weekplan" = "Weekmenu met boodschappenlijst en vaste maaltijden";
 "pay5.b.weekly" = "Wekelijkse check die je doel afstemt op je gewichtsverloop";
 "pay5.b.insights" = "Uitgebreide analyses van je voedingsinname";
@@ -5482,7 +5482,7 @@
 "gp300.progress.month" = "Calorieën in %@";
 "gp300.progress.cell.a11y" = "%1$@ kcal, %2$@";
 "gp300.progress.cell.none" = "niets bijgehouden";
-"gp300.progress.legend" = "De kleuren lopen van donkergroen (midden in je streefbereik) via geel en oranje naar rood (verder van je streefbereik). − betekent eronder, + erboven en ✓ erin.";
+"gp300.progress.legend" = "Groen: in bereik · − eronder · + erboven";
 "gp300.progress.numbers" = "Alle cijfers";
 "gp300.numbers.range" = "%1$@–%2$@ kcal";
 "gp300.numbers.daysIn" = "Dagen binnen je streefbereik (week)";
@@ -5870,3 +5870,18 @@
 "gp370.rem.off.open" = "Aanzetten in Instellingen";
 "gp370.pay.restore" = "Herstellen";
 "gp370.pay.terms" = "Voorwaarden";
+
+/* GP-0371: Nachprüfung (Tag des Eintrags, Sollbereich, Bezahlseite, Rezepte, Profil) */
+"gp371.entry.day" = "Invoer voor: %@";
+"gp371.intake.over" = "Boven het streefbereik";
+"gp371.plate.inside" = "kcal · in het streefbereik";
+"gp371.plate.over" = "kcal boven het streefbereik";
+"gp371.intake.ax.over" = "%1$@ kcal gegeten, %2$@ kcal boven het streefbereik";
+"gp371.pay.charge" = "%1$d dagen gratis, vandaag betaal je niets. Eerste afschrijving: %2$@.";
+"gp371.pay.reminder" = "Dag %d: herinnering voor het einde";
+"gp371.pay.reminder.ask" = "Dag %d: herinnering (als je dat toestaat)";
+"gp371.pay.cancel" = "Altijd opzegbaar bij Apple, ook in de proefperiode.";
+"gp371.week.more" = "%@: wisselen of recept bekijken";
+"gp371.recipes.filter" = "Filter";
+"gp371.recipe.line" = "%1$@ kcal · %2$d min";
+"gp371.profile.goal" = "Mijn doel";

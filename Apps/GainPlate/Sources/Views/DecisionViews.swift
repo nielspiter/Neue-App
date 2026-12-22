@@ -437,7 +437,7 @@ struct RecipeImportView: View {
                 Task { await estimate() }
             } label: {
                 HStack {
-                    Label(core.hasAIConsent ? T("dec5.recipe.text.go") : T("text.agreeEstimate"), systemImage: "sparkles")
+                    Label(core.hasAIConsent ? T("dec5.recipe.text.go") : T("text.agreeEstimate"), systemImage: "fork.knife")
                     if isLoading { Spacer(); ProgressView() }
                 }
             }

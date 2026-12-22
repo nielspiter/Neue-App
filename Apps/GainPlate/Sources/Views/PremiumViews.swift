@@ -345,7 +345,7 @@ struct PremiumSubscriptionSection: View {
             NavigationLink {
                 PremiumOverviewView()
             } label: {
-                PurposeRow(title: T("pay5.overview"), purpose: T("pay5.overview.d"), systemImage: "sparkles")
+                PurposeRow(title: T("pay5.overview"), purpose: T("pay5.overview.d"), systemImage: "creditcard")
             }
             if access || hints {
                 GiftCodeButton()

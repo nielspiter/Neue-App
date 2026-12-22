@@ -85,6 +85,8 @@ struct Z2PlusSheetContent: View {
         let name: String
         /// „520 kcal“; nil, wenn keine Zahlen gezeigt werden (Schutzfall, zahlenarm).
         let detail: String?
+        /// Eigenes Foto dieser Mahlzeit; nil = gezeichneter Teller (GP-0371, D9).
+        var photo: Data? = nil
     }
 
     /// GP-0340: Foto-Schätzung startet jetzt ohne Kauf- oder Tagesgrenzen-Hinweis.
@@ -197,7 +199,8 @@ struct Z2PlusSheetContent: View {
     }
 
     private func quickRow(_ item: Quick) -> some View {
-        HStack(spacing: style.spacing.s) {
+        HStack(spacing: style.spacing.m) {
+            Z2FoodImage(data: item.photo)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.name)
                     .font(.body)
@@ -220,6 +223,7 @@ struct Z2PlusSheetContent: View {
             .buttonStyle(.plain)
             .accessibilityLabel(T("gp294.logAgain.a11y", item.name))
         }
+        .padding(.vertical, style.spacing.xs)
         .frame(minHeight: 64)
     }
 

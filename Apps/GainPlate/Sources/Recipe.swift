@@ -82,7 +82,13 @@ enum Recipe {
             "capture.private": T("kern.capture.private"),
             // GP-0370: kurz, damit die drei Verweise unten auf der Bezahlseite in eine Zeile passen.
             "paywall.restore": T("gp370.pay.restore"),
-            "paywall.terms": T("gp370.pay.terms")
+            "paywall.terms": T("gp370.pay.terms"),
+            // GP-0371 (D10): der Test in drei kurzen Zeilen (heute, Erinnerung, erste Abbuchung); die vollständigen
+            // Bedingungen stehen weiter unverändert unter dem Knopf.
+            "paywall.calm.charge": T("gp371.pay.charge"),
+            "paywall.trialNote": T("gp371.pay.reminder"),
+            "paywall.trialNote.ask": T("gp371.pay.reminder.ask"),
+            "paywall.calm.cancel": T("gp371.pay.cancel")
         ]
     )
 
@@ -95,13 +101,15 @@ enum Recipe {
             // Speisekarte, Packungen und Rezept per Foto sind gebaut (`PhotoModes`, Entscheidung 30.11.2026) und gehen über
             // dieselbe Prüfung `PremiumGate.estimateStart`.
             benefits: [
-                PaywallBenefit(systemImage: "camera.viewfinder", text: T("pay5.b.estimates", PremiumGate.dailyCap)),
+                PaywallBenefit(systemImage: "camera.viewfinder", text: T("pay5.b.estimates", PremiumGate.trialDailyCap, PremiumGate.dailyCap)),
                 PaywallBenefit(systemImage: "menucard", text: T("pay5.b.menu")),
                 PaywallBenefit(systemImage: "slider.horizontal.3", text: T("paywall.b.range")),
                 PaywallBenefit(systemImage: "calendar", text: T("pay5.b.weekplan")),
                 PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("pay5.b.weekly")),
                 PaywallBenefit(systemImage: "chart.xyaxis.line", text: T("pay5.b.insights"))
             ],
+            // GP-0371 (D10): Besteck statt Funkel-Sterne. Den Tellerring selbst kann der Kern hier nicht zeigen (APP.md).
+            symbol: "fork.knife.circle.fill",
             // G-20: was ohne Abo für immer gratis bleibt; keine Gratis-Schätzungen außerhalb des Tests.
             freeNote: T("pay5.free.note")
         )
@@ -163,7 +171,7 @@ enum Recipe {
         var options: [OnboardingOption] = [
             OnboardingOption("muscle", title: T("q.goal.muscle"), subtitle: T("q.goal.muscle.sub"), systemImage: "dumbbell.fill"),
             OnboardingOption("gain", title: T("q.goal.gain"), subtitle: T("q.goal.gain.sub"), systemImage: "arrow.up.right"),
-            OnboardingOption("both", title: T("q.goal.both"), subtitle: T("q.goal.both.sub"), systemImage: "sparkles"),
+            OnboardingOption("both", title: T("q.goal.both"), subtitle: T("q.goal.both.sub"), systemImage: "equal.circle"),
             OnboardingOption("maintain", title: T("all1.q.goal.maintain"), subtitle: T("all1.q.goal.maintain.sub"),
                              systemImage: "equal"),
             // Paket Körperumbau (4.12.2026): rechnet wie Halten, immer angeboten (kein Abnehmen, `RecompGoal`).

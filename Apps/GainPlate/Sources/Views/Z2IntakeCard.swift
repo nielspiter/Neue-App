@@ -7,6 +7,8 @@ import SwiftUI
 /// Antippen öffnet die Tagesübersicht wie bisher, ein Stück des Tellers seine Mahlzeit. Nur dort, wo `NewTodayView` Zahlen zeigt (nie im Schutzfall).
 struct Z2IntakeCard: View {
     let values: Z2Intake.Values
+    /// GP-0371 (P18): mit dem Sollbereich; bis zu dessen Ende heißt es „im Sollbereich“, nicht „über dem Tagesziel“.
+    private var shown: Z2Intake.Values { Z2Intake.values(values, range: range) }
     var plate: Z2PlateDay? = nil
     var range: Z2TargetRange.Range? = nil
     var photos: [UUID: Data] = [:]
@@ -27,21 +29,17 @@ struct Z2IntakeCard: View {
     private func plateCard(_ plate: Z2PlateDay) -> some View {
         let eatenNumber: String = Z2Units.energyNumber(values.eaten)
         let eaten: String = values.hasEstimates ? Z2Units.sentence("gp291.approx", eatenNumber) : eatenNumber
-        let second: String = Z2Intake.secondNumber(values).map { Z2Units.energyNumber($0) } ?? "–"
+        let second: String = Z2Intake.secondNumber(shown).map { Z2Units.energyNumber($0) } ?? "–"
         return VStack(spacing: style.spacing.m) {
             Z2PlateDayView(plate: plate, number: second,
-                           label: Z2Units.sentence(Z2Intake.plateLabelKey(values)),
+                           label: Z2Units.sentence(Z2Intake.plateLabelKey(shown)),
                            photos: photos, onOpenMeal: { onOpenMeal?($0) }, onOpenDay: { onOpenDay?() })
             VStack(spacing: style.spacing.xs) {
                 Text(Z2Units.sentence("gp370.plate.eaten", eaten))
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(style.primaryText.color)
                     .monospacedDigit()
-                // Legende: nebeneinander, wenn es passt, sonst untereinander.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: style.spacing.m) { legend(plate) }
-                    VStack(spacing: style.spacing.xs) { legend(plate) }
-                }
+                legend(plate)
             }
             .multilineTextAlignment(.center)
         }
@@ -58,10 +56,8 @@ struct Z2IntakeCard: View {
         }
     }
 
+    /// GP-0371 (D8): nur noch der Sollbereich braucht eine Erklärung.
     @ViewBuilder private func legend(_ plate: Z2PlateDay) -> some View {
-        if !plate.segments.isEmpty {
-            legendItem(style.accent(for: .protein).color, T("gp291.macro.protein"))
-        }
         if plate.bandStart != nil, let range {
             legendItem(style.balanceGood.color,
                        Z2Units.sentence("gp300.range.band", Z2Units.energyNumber(range.low), Z2Units.energyNumber(range.high)))
@@ -80,24 +76,32 @@ struct Z2IntakeCard: View {
 
     /// Vorlesetext: beide Zahlen und, wenn gezeigt, der Sollbereich.
     private var spoken: String {
-        let base: String = Z2Intake.accessibilityText(values)
+        let base: String = Z2Intake.accessibilityText(shown)
         guard plate?.bandStart != nil, let range else { return base }
         return base + " " + Z2Units.sentence("gp300.range.band", Z2Units.energyNumber(range.low), Z2Units.energyNumber(range.high))
     }
 
     private var twoNumbers: some View {
-        let titles: [String] = Z2Intake.titleKeys(values)
-        let second: String = Z2Intake.secondNumber(values).map { Z2Units.energyNumber($0) } ?? "–"
+        let titles: [String] = Z2Intake.titleKeys(shown)
+        let second: String = Z2Intake.secondNumber(shown).map { Z2Units.energyNumber($0) } ?? "–"
         let eaten: String = Z2Units.energyNumber(values.eaten)
         return Z2XxlStack(alignment: .top, spacing: style.spacing.m) {
             column(T(titles[0]), values.hasEstimates ? Z2Units.sentence("gp291.approx", eaten) : eaten,
                    symbol: "fork.knife")
-            column(T(titles[1]), second, symbol: values.isOver ? "arrow.up.right" : "hourglass")
+            if shown.isInRange {
+                Label(T(titles[1]), systemImage: "checkmark.circle")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(style.balanceGood.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                column(T(titles[1]), second, symbol: shown.isOver ? "arrow.up.right" : "hourglass")
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceCard()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Z2Intake.accessibilityText(values))
+        .accessibilityLabel(Z2Intake.accessibilityText(shown))
         .accessibilityAddTraits(onOpenDay == nil ? [] : .isButton)
         .onTapGesture { onOpenDay?() }
     }

@@ -335,6 +335,11 @@ Lauf 46198174444). In TestFlight verlängert Apple stark beschleunigt, das Ende 
 - „Kurz definieren“ ist in der App schon da (begrenzte Zeit leicht unter dem Erhalt, nie im Schutzfall) und steht bewusst
   nicht im Store-Text (wie Abnehmen: in der App, nicht beworben).
 - Variante Abnehmen zum Start nicht verwenden (4.12.); nur bei späterer Entscheidung des Inhabers.
+- **Sperre (GP-0371):** Vor jeder Einreichung `python3 Apps/GainPlate/tools/einreichung_pruefen.py` laufen lassen. Das
+  Skript bricht ab, solange der Testmodus an ist oder auf der Datenschutzseite Platzhalter stehen. Die folgende Zeile ist
+  der Riegel: Wer sie auf „ja“ stellt, während der Testmodus noch an ist, bekommt in der CI einen roten Test
+  (`Z2Gp0371NachpruefungTests`).
+- Einreichung freigegeben: nein
 - Vor Einreichung: Vorschau und Testkarte aus, also `TestFeatures.inThisBuild = false` in
   `Sources/TestFeatures.swift` (GP-0320). Damit verschwinden die Seite „Vorschau“, die Testkarte „Fassung 1/Stufe 2“
   und der Testmodus Tiefe, unabhängig vom Beleg. Der Beleg „sandboxReceipt“ allein reicht nicht.

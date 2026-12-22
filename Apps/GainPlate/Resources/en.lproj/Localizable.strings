@@ -2433,7 +2433,7 @@
 "plan3.page.sources" = "Sources and methods";
 "plan3.page.sources.d" = "Where the numbers come from and how Kalorama calculates.";
 "plan3.page.reminders" = "Reminders";
-"plan3.page.reminders.d" = "Meals at lunch and dinner, weighing once a week, at your times and pausable. Off until you turn them on.";
+"plan3.page.reminders.d" = "Reminds you to eat and weigh in, at the times you choose.";
 "plan3.page.health" = "Apple Health";
 "plan3.page.health.d" = "Read weight, body fat and steps, write food and weight.";
 "plan3.page.watch" = "Apple Watch";
@@ -3052,10 +3052,10 @@
 "pay5.free.title" = "Free forever";
 "pay5.free.short" = "Always free: diary, logging by hand, search, barcode, weight and history.";
 "pay5.free.long" = "Diary, logging by hand, search, barcode, label, your own numbers and dishes, weight, history, goals, reminders, export, backup and deleting. Estimates by photo or text come with the trial and with Premium.";
-"pay5.free.note" = "Free forever, without a subscription: diary, logging by hand, search, barcode, label, your own numbers, weight, history, goals, reminders, export, backup and deleting. Estimates by photo or text come with the trial and with Premium. After the trial or the subscription ends, you can still read everything you logged.";
+"pay5.free.note" = "Diary, search, barcode, weight and export always stay free.";
 "pay5.headline" = "Log with less effort, plan better";
 "pay5.sub" = "Diary, logging by hand, barcode and weight are always free";
-"pay5.b.estimates" = "Estimate food by photo or text, fair use up to about %d a day";
+"pay5.b.estimates" = "Estimate food by photo or text: up to %1$d a day in the trial, about %2$d with a subscription";
 "pay5.b.weekplan" = "Week plan with shopping list and fixed meals";
 "pay5.b.weekly" = "Weekly check that adjusts your goal to the scale";
 "pay5.b.insights" = "In-depth analyses of your nutrients";
@@ -5481,7 +5481,7 @@
 "gp300.progress.month" = "Calories in %@";
 "gp300.progress.cell.a11y" = "%1$@ kcal, %2$@";
 "gp300.progress.cell.none" = "nothing logged";
-"gp300.progress.legend" = "Colours from dark green (right in your target range) through yellow and orange to red (further from your target range). − means below, + above, ✓ in your target range.";
+"gp300.progress.legend" = "Green: in range · − below · + above";
 "gp300.progress.numbers" = "All numbers";
 "gp300.numbers.range" = "%1$@–%2$@ kcal";
 "gp300.numbers.daysIn" = "Days in target range (week)";
@@ -5869,3 +5869,18 @@
 "gp370.rem.off.open" = "Turn on in Settings";
 "gp370.pay.restore" = "Restore purchases";
 "gp370.pay.terms" = "Terms";
+
+/* GP-0371: Nachprüfung (Tag des Eintrags, Sollbereich, Bezahlseite, Rezepte, Profil) */
+"gp371.entry.day" = "Logging for: %@";
+"gp371.intake.over" = "Above target range";
+"gp371.plate.inside" = "kcal · in target range";
+"gp371.plate.over" = "kcal above target range";
+"gp371.intake.ax.over" = "Eaten %1$@ kcal, %2$@ kcal above your target range";
+"gp371.pay.charge" = "%1$d days free, nothing due today. First charge: %2$@.";
+"gp371.pay.reminder" = "Day %d: reminder before it ends";
+"gp371.pay.reminder.ask" = "Day %d: reminder (if you allow it)";
+"gp371.pay.cancel" = "Cancel anytime with Apple, even during the trial.";
+"gp371.week.more" = "%@: swap or view recipe";
+"gp371.recipes.filter" = "Filter";
+"gp371.recipe.line" = "%1$@ kcal · %2$d min";
+"gp371.profile.goal" = "My goal";
