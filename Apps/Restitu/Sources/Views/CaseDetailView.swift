@@ -26,7 +26,7 @@ struct CaseDetailView: View {
                 if file.kind == .proceeding {
                     RegistrationBody(file: file, paying: $paying)
                 } else {
-                    if [.draft, .waitingFirst, .waitingSecond].contains(file.stage) { BallLine(file: file) }
+                    if file.activeDeadline != nil { BallLine(file: file) }
                     nextStep
                     if remindersOff, file.activeDeadline != nil { remindersHint }
                     if file.claimAmount > 0 { amountBlock }
@@ -229,7 +229,7 @@ struct RegistrationBody: View {
     private func editable(_ label: String, _ text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
-            TextField(T("reg.f.empty"), text: text, axis: .vertical)
+            TextField(T("reg.f.empty"), text: text, prompt: Text(T("reg.f.empty")).foregroundColor(Palette.placeholder), axis: .vertical)
                 .font(Typo.text(16, .regular, .body)).foregroundStyle(Palette.ink)
         }
         .padding(.vertical, 10)

@@ -107,6 +107,10 @@ struct RootView: View {
 
 /// Beispieldaten für Bildschirmfotos in der CI (`-seedDemo YES`), wie im Entwurf.
 enum DemoData {
+    /// Der eine Beispielfall aller Bildschirmfotos (LH 1172 FRA → LIS): Reisetag vor 40 Tagen, Anschreiben vor 26 Tagen
+    /// (Frist 1 endet in 4 Tagen). Prüfen-Ergebnis, Akte, Brief und Fristen zeigen dieselben Daten.
+    static func travelDate(now: Date = .now) -> Date { Calendar.current.date(byAdding: .day, value: -40, to: now) ?? now }
+
     @MainActor
     static func seed(into context: ModelContext) {
         let existing = (try? context.fetch(FetchDescriptor<CaseFile>())) ?? []
@@ -116,7 +120,7 @@ enum DemoData {
         func day(_ n: Int) -> Date { cal.date(byAdding: .day, value: n, to: now) ?? now }
 
         let lh = CaseFile(kind: .flight, counterparty: "Lufthansa", reference: "LH 1172", createdAt: day(-27))
-        lh.origin = "FRA"; lh.destination = "LIS"; lh.travelDate = day(-40)
+        lh.origin = "FRA"; lh.destination = "LIS"; lh.travelDate = travelDate(now: now)
         lh.amountLow = 400; lh.amountHigh = 400; lh.sourceKey = "src.eu261.art7"
         lh.reasonKeys = ["why.flight.scope", "why.flight.band400", "why.flight.over3h", "why.cause.unknown"]
         lh.passengerName = "Erika Mustermann"; lh.bookingCode = "X7KQ2P"

@@ -26,6 +26,12 @@ struct ProceedingsView: View {
                 freshness
                 if !mine.isEmpty { yours(mine) }
                 if ProceedingCatalog.countries(list).count > 1 { countryFilter(list) }
+                if list.contains(where: { !$0.verified }) {
+                    Label(T("proc.unverified.hint"), systemImage: "info.circle")
+                        .font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("unverifiedHint")
+                }
                 let groups = ProceedingCatalog.grouped(others)
                 ForEach(groups.indices, id: \.self) { i in
                     let kind = groups[i].0, items = groups[i].1
@@ -70,8 +76,8 @@ struct ProceedingsView: View {
             ForEach(items) { p in
                 Button { selected = p } label: {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(p.localTitle()).font(Typo.text(17, .medium, .body)).foregroundStyle(Palette.ink)
-                        statusLine(p).font(Typo.text(15, .regular, .subheadline))
+                        Text(p.localTitle()).font(Typo.text(17, .medium, .body)).foregroundStyle(Palette.ink).lineLimit(1)
+                        statusLine(p).font(Typo.text(15, .regular, .subheadline)).lineLimit(1)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
@@ -102,9 +108,10 @@ struct ProceedingsView: View {
         .buttonStyle(.plain)
     }
 
+    /// Lauf 2 D5: Stand allein (15 pt), Akzent nur bei „Anmeldung offen“, sonst grau. „Angaben prüfen“ steht einmal über der Liste.
     private func statusLine(_ p: Proceeding) -> Text {
-        Text(T("proc.reg.\(p.registrationState.rawValue)")).foregroundColor(Palette.accent)
-            + Text(p.verified ? "" : " · " + T("proc.unverified")).foregroundColor(Palette.muted)
+        Text(T("proc.reg.\(p.registrationState.rawValue)"))
+            .foregroundColor(p.registrationState == .open ? Palette.accent : Palette.muted)
     }
 
     private func row(_ p: Proceeding, divider: Bool) -> some View {
@@ -112,7 +119,7 @@ struct ProceedingsView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(p.localTitle()).font(Typo.text(17, .medium, .body)).foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.85)
-                statusLine(p).font(Typo.text(15, .regular, .subheadline))
+                statusLine(p).font(Typo.text(15, .regular, .subheadline)).lineLimit(1)
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Palette.muted)

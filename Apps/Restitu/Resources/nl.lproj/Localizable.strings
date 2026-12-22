@@ -280,3 +280,5 @@
 "check.noCamera" = "Scannen kan hier niet";
 "check.noCamera.sub" = "Dit apparaat kan geen streepjescode lezen. Typ de gegevens in.";
 "paywall.compare" = "Bij %1$@ houdt een claimbureau %2$@ in, Restitu %3$@.";
+"welcome.start" = "Beginnen";
+"proc.unverified.hint" = "Controleer de gegevens: deze lijst is gebaseerd op berichten van de consumentenorganisatie en is nog niet met het register vergeleken.";

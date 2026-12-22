@@ -280,3 +280,5 @@
 "check.noCamera" = "Scan indisponible ici";
 "check.noCamera.sub" = "Cet appareil ne peut pas lire de code-barres. Veuillez saisir les informations.";
 "paywall.compare" = "Sur %1$@, un portail garderait %2$@, Restitu %3$@.";
+"welcome.start" = "Commencer";
+"proc.unverified.hint" = "Vérifiez les informations : cette liste repose sur les communiqués de l’association de consommateurs et n’a pas encore été comparée au registre.";

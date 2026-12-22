@@ -280,3 +280,5 @@
 "check.noCamera" = "Scanning isn’t available here";
 "check.noCamera.sub" = "This device cannot read barcodes. Please type in the details.";
 "paywall.compare" = "On %1$@ a claims portal would keep %2$@, Restitu %3$@.";
+"welcome.start" = "Get started";
+"proc.unverified.hint" = "Check the details: this list is based on consumer association reports and has not yet been checked against the register.";

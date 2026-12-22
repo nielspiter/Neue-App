@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// Markenzeichen „Ball im Feld“ (Restitu-D1): links „Sie“, rechts die Gegenseite; der Punkt (18 pt, Akzent) liegt auf der Seite,
-/// die gerade am Zug ist. Darunter 14 Tagesstriche: verstrichene gefüllt, offene hohl. Ist die Frist um, rollt der Punkt zu „Sie“ zurück.
+/// Markenzeichen „Ball im Feld“ (Restitu-D1, Lauf 2 D2): EIN Balken aus 14 Tagesstücken (8 pt hoch, Radius 4) –
+/// verstrichene Tage in der Akzentfarbe, offene in der hellen Tönung. Ein Punkt (12 pt) sitzt genau an der Grenze heute/offen.
+/// Darüber links „Sie“, rechts die Gegenseite (13 pt); wer am Zug ist, steht in der Akzentfarbe.
 struct BallLine: View {
     let file: CaseFile
     var now: Date = .now
-    @State private var ballRight = false
 
     static let ticks = 14
 
@@ -14,53 +14,47 @@ struct BallLine: View {
     /// Die Gegenseite ist am Zug, solange ihre Frist läuft.
     static func theirTurn(daysLeft: Int?) -> Bool { (daysLeft ?? -1) >= 0 }
 
-    /// Offene (hohle) Tagesstriche: so viele, wie Tage übrig sind, höchstens 14.
+    /// Offene Tagesstücke: so viele, wie Tage übrig sind, höchstens 14.
     static func openTicks(daysLeft: Int?) -> Int { min(max(daysLeft ?? 0, 0), ticks) }
+
+    /// Lage des Punkts (0 = links, 1 = rechts): genau der gefüllte Anteil.
+    static func dotFraction(daysLeft: Int?) -> Double { Double(ticks - openTicks(daysLeft: daysLeft)) / Double(ticks) }
 
     var body: some View {
         let left = daysLeft
         let theirs = Self.theirTurn(daysLeft: left)
-        let open = Self.openTicks(daysLeft: left)
-        VStack(alignment: .leading, spacing: 10) {
+        let filled = Self.ticks - Self.openTicks(daysLeft: left)
+        let fraction = Self.dotFraction(daysLeft: left)
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(T("ball.you")).font(Typo.text(14, theirs ? .regular : .semibold, .footnote))
+                Text(T("ball.you")).font(Typo.text(13, theirs ? .regular : .semibold, .footnote))
                     .foregroundStyle(theirs ? Palette.muted : Palette.accent)
                 Spacer(minLength: 12)
-                Text(file.counterparty).font(Typo.text(14, theirs ? .semibold : .regular, .footnote))
+                Text(file.counterparty).font(Typo.text(13, theirs ? .semibold : .regular, .footnote))
                     .foregroundStyle(theirs ? Palette.accent : Palette.muted)
                     .lineLimit(1)
             }
             GeometryReader { geo in
+                let gap: CGFloat = 3
+                let w = geo.size.width
+                let segment = (w - gap * CGFloat(Self.ticks - 1)) / CGFloat(Self.ticks)
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Palette.line).frame(height: 2)
-                    Circle().fill(Palette.accent).frame(width: 18, height: 18)
-                        .offset(x: ballRight ? geo.size.width - 18 : 0)
-                }
-                .frame(height: 18)
-            }
-            .frame(height: 18)
-            if left != nil {
-                HStack(spacing: 4) {
-                    ForEach(0..<Self.ticks, id: \.self) { i in
-                        let filled = i < Self.ticks - open
-                        Capsule()
-                            .fill(filled ? Palette.accent : Color.clear)
-                            .overlay(Capsule().stroke(Palette.accent, lineWidth: 1.2))
-                            .frame(maxWidth: .infinity, minHeight: 10, maxHeight: 10)
+                    HStack(spacing: gap) {
+                        ForEach(0..<Self.ticks, id: \.self) { i in
+                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                .fill(i < filled ? Palette.accent : Palette.tint)
+                                .frame(width: segment, height: 8)
+                        }
                     }
+                    Circle().fill(Palette.accent)
+                        .overlay(Circle().stroke(Palette.paper, lineWidth: 2))
+                        .frame(width: 12, height: 12)
+                        .offset(x: min(max(CGFloat(fraction) * w - 6, 0), w - 12))
                 }
+                .frame(height: 12)
             }
+            .frame(height: 12)
         }
-        .onAppear {
-            if left != nil, !theirs {
-                // Frist um: Der Punkt rollt von der Gegenseite zurück zu „Sie“.
-                ballRight = true
-                withAnimation(.spring(response: 0.7, dampingFraction: 0.75).delay(0.25)) { ballRight = false }
-            } else {
-                ballRight = theirs
-            }
-        }
-        .onChange(of: theirs) { _, on in withAnimation(.spring(response: 0.7, dampingFraction: 0.75)) { ballRight = on } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(theirs ? T("ball.a11y.them", file.counterparty, left ?? 0) : T("ball.a11y.you"))
         .accessibilityIdentifier("ballLine")

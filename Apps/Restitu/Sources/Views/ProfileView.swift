@@ -56,6 +56,11 @@ struct ProfileView: View {
                     Text(T("me.local")).font(Typo.text(13, .regular, .footnote))
                 }
             }
+            // Lauf 2 D4: heller kühler Grund #F6F7F9 statt Systemgrau, weiße Karten, feine Linien #ECEDF0.
+            // Eckenradius der Listen-Karten legt iOS bzw. der Kern fest (nicht von der App einstellbar).
+            .scrollContentBackground(.hidden)
+            .background(Palette.card.ignoresSafeArea())
+            .listRowSeparatorTint(Palette.line)
         }
     }
 

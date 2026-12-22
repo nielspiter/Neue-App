@@ -95,7 +95,7 @@ enum Palette {
     static let accent = dynamic(0x1D3C8F, 0x8FA8F0)
     static let onAccent = dynamic(0xFFFFFF, 0x0B1430)
     /// Helle Tönung des Akzents (Restitu-D2/D3: Kamerafeld, „betrifft Sie“).
-    static let tint = dynamic(0xEEF3FA, 0x18213A)
+    static let tint = dynamic(0xEEF3FA, 0x2A2F45)
     static let ink = dynamic(0x111318, 0xF2F3F5)
     /// Nebentext (≥ 4,5:1 auf #F6F7F9, Auflage 4 Blindtest).
     static let muted = dynamic(0x4B5260, 0xA3A9B5)
@@ -103,6 +103,8 @@ enum Palette {
     static let paid = dynamic(0x15803D, 0x4ADE80)
     static let bad = dynamic(0xB91C1C, 0xF87171)
     static let line = dynamic(0xECEDF0, 0x26272E)
+    /// Platzhalter in Eingabefeldern (≥ 3:1 auf Weiß).
+    static let placeholder = dynamic(0x9CA3AF, 0x6B7280)
     static let paper = dynamic(0xFFFFFF, 0x0B0B0F)
     static let card = dynamic(0xF6F7F9, 0x16171C)
     static let radius: CGFloat = 20

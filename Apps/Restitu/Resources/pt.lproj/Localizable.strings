@@ -280,3 +280,5 @@
 "check.noCamera" = "Não é possível digitalizar aqui";
 "check.noCamera.sub" = "Este dispositivo não consegue ler códigos de barras. Introduza os dados à mão.";
 "paywall.compare" = "Em %1$@, um portal ficaria com %2$@; a Restitu, %3$@.";
+"welcome.start" = "Começar";
+"proc.unverified.hint" = "Verifique os dados: esta lista baseia-se em comunicados da associação de consumidores e ainda não foi comparada com o registo.";

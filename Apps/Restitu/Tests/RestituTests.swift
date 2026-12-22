@@ -87,6 +87,19 @@ final class RestituTests: XCTestCase {
         XCTAssertEqual(input.assess()?.high ?? 0, 44.95, accuracy: 0.001)
     }
 
+    /// Lauf 2 D6: kein doppelter Name („LUFTHANSA Lufthansa“), wenn der Name statt des Codes eingetippt wurde.
+    func testFlightLabelHasNoDuplicateName() {
+        XCTAssertEqual(Carriers.flightLabel("LH", "1172"), "Lufthansa LH 1172")
+        XCTAssertEqual(Carriers.flightLabel("Lufthansa", "1172"), "Lufthansa 1172")
+        XCTAssertEqual(Carriers.flightLabel("zz", "9"), "ZZ 9")
+        XCTAssertEqual(Carriers.name("Lufthansa"), "Lufthansa")
+        var input = CheckInput()
+        input.carrier = "Lufthansa"; input.flightNumber = "1172"; input.from = "FRA"; input.to = "LIS"; input.delayMinutes = 220
+        let c = input.makeCase(input.assess()!)
+        XCTAssertEqual(c.counterparty, "Lufthansa")
+        XCTAssertEqual(c.reference, "1172")
+    }
+
     func testEUCarrierList() {
         XCTAssertTrue(Carriers.isEU("lh"))
         XCTAssertTrue(Carriers.isEU("FR"))
@@ -416,6 +429,13 @@ final class RestituTests: XCTestCase {
         XCTAssertEqual(BallLine.openTicks(daysLeft: 4), 4)
         XCTAssertEqual(BallLine.openTicks(daysLeft: 25), 14)
         XCTAssertEqual(BallLine.openTicks(daysLeft: -3), 0)
+        // Punkt genau an der Grenze verstrichen/offen: 4 Tage offen → 10 von 14 gefüllt.
+        XCTAssertEqual(BallLine.dotFraction(daysLeft: 4), 10.0 / 14.0, accuracy: 0.0001)
+        XCTAssertEqual(BallLine.dotFraction(daysLeft: 25), 0, accuracy: 0.0001)
+        XCTAssertEqual(BallLine.dotFraction(daysLeft: -2), 1, accuracy: 0.0001)
+        for d in 0...14 {
+            XCTAssertEqual(BallLine.dotFraction(daysLeft: d) * Double(BallLine.ticks), Double(BallLine.ticks - BallLine.openTicks(daysLeft: d)), accuracy: 0.0001)
+        }
     }
 
     // MARK: Erinnerungen und Anschreiben

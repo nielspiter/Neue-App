@@ -280,3 +280,5 @@
 "check.noCamera" = "Skanowanie tu nie działa";
 "check.noCamera.sub" = "To urządzenie nie odczyta kodu kreskowego. Proszę wpisać dane ręcznie.";
 "paywall.compare" = "Przy %1$@ portal zatrzymałby %2$@, Restitu %3$@.";
+"welcome.start" = "Zaczynamy";
+"proc.unverified.hint" = "Proszę sprawdzić dane: lista opiera się na komunikatach organizacji konsumenckiej i nie została jeszcze porównana z rejestrem.";

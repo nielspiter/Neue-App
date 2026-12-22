@@ -86,7 +86,20 @@ enum Carriers {
         "TK": "Turkish Airlines", "EK": "Emirates", "UA": "United", "DL": "Delta", "AA": "American Airlines", "PC": "Pegasus"
     ]
 
-    static func name(_ code: String) -> String { names[code.uppercased()] ?? code.uppercased() }
+    /// Name zum Code; unbekannte kurze Codes groß, eingetippte Namen („Lufthansa“) unverändert.
+    static func name(_ code: String) -> String {
+        let raw = code.trimmingCharacters(in: .whitespaces)
+        if let known = names[raw.uppercased()] { return known }
+        return raw.count <= 3 ? raw.uppercased() : raw
+    }
+
+    /// „Lufthansa LH 1172“ bei bekanntem Code, sonst nur einmal der Name/Code („Condor 2024“, nicht „CONDOR Condor 2024“).
+    static func flightLabel(_ carrier: String, _ number: String) -> String {
+        let raw = carrier.trimmingCharacters(in: .whitespaces)
+        let parts: [String]
+        if let known = names[raw.uppercased()] { parts = [known, raw.uppercased(), number] } else { parts = [name(raw), number] }
+        return parts.filter { !$0.isEmpty }.joined(separator: " ")
+    }
 }
 
 // MARK: - Prüfung zusammensetzen
@@ -147,7 +160,8 @@ struct CheckInput: Equatable {
     func makeCase(_ a: Assessment) -> CaseFile {
         let kind: CaseKind = mode == .flight ? .flight : mode == .rail ? .rail : .bus
         let party = mode == .flight ? Carriers.name(carrier) : carrier
-        let ref = mode == .flight ? "\(carrier.uppercased()) \(flightNumber)".trimmingCharacters(in: .whitespaces) : flightNumber
+        let code = carrier.trimmingCharacters(in: .whitespaces)
+        let ref = mode == .flight ? (code.count <= 3 ? "\(code.uppercased()) \(flightNumber)" : flightNumber).trimmingCharacters(in: .whitespaces) : flightNumber
         let c = CaseFile(kind: kind, counterparty: party, reference: ref)
         c.origin = from.uppercased()
         c.destination = to.uppercased()

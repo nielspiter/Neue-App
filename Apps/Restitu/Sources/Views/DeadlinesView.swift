@@ -22,7 +22,7 @@ struct DeadlinesView: View {
                 ScreenHeader(title: T("tab.deadlines"))
                 if let c = lead { leadBlock(c) } else { emptyBlock }
                 if !rest.isEmpty { later }
-                Spacer(minLength: 12)
+                // Lauf 2 D3: zwischen „Danach“ und der Jahressumme nur der normale Abstand (32 pt).
                 footer
             }
             .padding(.horizontal, 20)
@@ -40,7 +40,7 @@ struct DeadlinesView: View {
             sentence(party: c.counterparty, days: left, amount: c.claimAmount, overdue: overdue)
                 .accessibilityIdentifier("leadSentence")
             // Restitu-D1: wer am Zug ist, direkt unter dem Satz.
-            BallLine(file: c).padding(.vertical, 4)
+            BallLine(file: c)
             Text(explain(c)).font(Typo.text(16, .regular, .callout)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 4) {
@@ -69,7 +69,7 @@ struct DeadlinesView: View {
     private func explain(_ c: CaseFile) -> String {
         let route = c.origin.isEmpty ? "" : " \(c.origin) → \(c.destination)"
         let end = c.activeDeadline.map { $0.shortDay } ?? ""
-        let sent = (c.stage == .waitingSecond ? c.remindedAt : c.sentAt).map { $0.formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)) } ?? ""
+        let sent = (c.stage == .waitingSecond ? c.remindedAt : c.sentAt).map { $0.formatted(.dateTime.day().month(.wide).locale(AppLang.locale)) } ?? ""
         return T("deadlines.explain", c.reference + route, sent, end)
     }
 

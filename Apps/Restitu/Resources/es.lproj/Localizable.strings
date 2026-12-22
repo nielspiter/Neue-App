@@ -280,3 +280,5 @@
 "check.noCamera" = "No se puede escanear aquí";
 "check.noCamera.sub" = "Este dispositivo no puede leer códigos de barras. Introduzca los datos a mano.";
 "paywall.compare" = "De %1$@, un portal se quedaría %2$@; Restitu, %3$@.";
+"welcome.start" = "Empezar";
+"proc.unverified.hint" = "Compruebe los datos: esta lista se basa en comunicados de la asociación de consumidores y aún no se ha cotejado con el registro.";

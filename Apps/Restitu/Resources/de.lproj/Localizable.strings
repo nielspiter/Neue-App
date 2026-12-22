@@ -65,7 +65,7 @@
 "check.follows" = "Was daraus folgt";
 "check.missing" = "Es fehlen noch Angaben, z. B. Flughäfen, Entfernung oder Ticketpreis.";
 "check.source" = "Grundlage: %1$@ · %2$@";
-"check.create" = "Anschreiben erstellen";
+"check.create" = "Brief erstellen";
 "check.create.note" = "Sie schreiben selbst – ein Portal würde davon etwa %@ behalten.";
 "check.again" = "Neu prüfen";
 "check.f.mode" = "Verkehrsmittel";
@@ -280,3 +280,5 @@
 "check.noCamera" = "Scannen geht hier nicht";
 "check.noCamera.sub" = "Dieses Gerät kann keinen Strichcode lesen. Bitte die Angaben eintippen.";
 "paywall.compare" = "Bei %1$@ behielte ein Portal %2$@, Restitu %3$@.";
+"welcome.start" = "Loslegen";
+"proc.unverified.hint" = "Angaben prüfen: Die Liste stammt aus Berichten der Verbraucherzentrale und ist noch nicht im Register nachgesehen.";

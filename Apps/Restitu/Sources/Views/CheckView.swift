@@ -30,6 +30,16 @@ struct CheckView: View {
             .padding(.bottom, 24)
         }
         .background(Palette.paper)
+        // Lauf 2 D3: „Brief erstellen“ fest über der Leiste (weißer Grund, feine Linie oben).
+        .safeAreaInset(edge: .bottom) {
+            if let r = result, r.high > 0 {
+                MainButton(title: T("check.create")) { create(r) }
+                    .accessibilityIdentifier("createCase")
+                    .padding(16)
+                    .background(Palette.paper)
+                    .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            }
+        }
         .sheet(isPresented: $editing) { CheckEditor(input: $input, hasInput: $hasInput) }
         .fullScreenCover(isPresented: $scanning) {
             PassScanner { raw in
@@ -54,7 +64,9 @@ struct CheckView: View {
         guard UserDefaults.standard.bool(forKey: "shotCheckDemo"), !hasInput else { return }
         input.mode = .flight; input.carrier = "LH"; input.flightNumber = "1172"
         input.from = "FRA"; input.to = "LIS"
-        input.date = Calendar.current.date(byAdding: .day, value: -12, to: .now) ?? .now
+        // Derselbe Beispielfall wie auf allen Bildschirmfotos (DemoData): gleicher Reisetag.
+        input.date = DemoData.travelDate()
+        input.passengerName = "Erika Mustermann"; input.bookingCode = "X7KQ2P"
         input.disruption = .delay; input.delayMinutes = 220
         hasInput = true
     }
@@ -175,7 +187,7 @@ struct CheckView: View {
         var rows: [(String, String)] = []
         switch input.mode {
         case .flight:
-            rows.append((T("check.f.flight"), "\(Carriers.name(input.carrier)) \(input.carrier) \(input.flightNumber)"))
+            rows.append((T("check.f.flight"), Carriers.flightLabel(input.carrier, input.flightNumber)))
             rows.append((T("check.f.route"), "\(input.from.uppercased()) → \(input.to.uppercased())"))
         case .rail, .bus:
             rows.append((T("check.f.company"), input.carrier.isEmpty ? "–" : input.carrier))
@@ -216,7 +228,6 @@ struct CheckView: View {
             Text(T("check.source", T(r.sourceKey), T("certainty.\(r.certainty.rawValue)")))
                 .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
             if r.high > 0 {
-                MainButton(title: T("check.create")) { create(r) }.accessibilityIdentifier("createCase")
                 Text(T("check.create.note", Commission.saved(on: r.high).money()))
                     .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
             }
@@ -268,6 +279,9 @@ struct Barcode: Shape {
 
 /// Eingabe Feld für Feld (auch zum Ändern des Gelesenen).
 struct CheckEditor: View {
+    /// Platzhalter in #9CA3AF (Lauf 2 D6).
+    private func hint(_ key: String) -> Text { Text(T(key)).foregroundColor(Palette.placeholder) }
+
     @Environment(\.dismiss) private var dismiss
     @Binding var input: CheckInput
     @Binding var hasInput: Bool
@@ -288,21 +302,21 @@ struct CheckEditor: View {
                 }
                 Section {
                     if draft.mode == .flight {
-                        TextField(T("check.f.carrier"), text: $draft.carrier).textInputAutocapitalization(.characters)
-                        TextField(T("check.f.number"), text: $draft.flightNumber).keyboardType(.numbersAndPunctuation)
-                        TextField(T("check.f.from"), text: $draft.from).textInputAutocapitalization(.characters)
-                        TextField(T("check.f.to"), text: $draft.to).textInputAutocapitalization(.characters)
+                        TextField(T("check.f.carrier"), text: $draft.carrier, prompt: hint("check.f.carrier")).textInputAutocapitalization(.characters)
+                        TextField(T("check.f.number"), text: $draft.flightNumber, prompt: hint("check.f.number")).keyboardType(.numbersAndPunctuation)
+                        TextField(T("check.f.from"), text: $draft.from, prompt: hint("check.f.from")).textInputAutocapitalization(.characters)
+                        TextField(T("check.f.to"), text: $draft.to, prompt: hint("check.f.to")).textInputAutocapitalization(.characters)
                         if Airports.find(draft.from) == nil || Airports.find(draft.to) == nil {
-                            TextField(T("check.f.distance"), value: $draft.distanceKm, format: .number).keyboardType(.numberPad)
+                            TextField(T("check.f.distance"), value: $draft.distanceKm, format: .number, prompt: hint("check.f.distance")).keyboardType(.numberPad)
                             Toggle(T("check.f.departsEU"), isOn: $draft.departsEU)
                             Toggle(T("check.f.arrivesEU"), isOn: $draft.arrivesEU)
                         }
                     } else {
-                        TextField(T("check.f.company"), text: $draft.carrier)
-                        TextField(T("check.f.train"), text: $draft.flightNumber)
-                        TextField(T("check.f.price"), value: $draft.ticketPrice, format: .number.precision(.fractionLength(2))).keyboardType(.decimalPad)
+                        TextField(T("check.f.company"), text: $draft.carrier, prompt: hint("check.f.company"))
+                        TextField(T("check.f.train"), text: $draft.flightNumber, prompt: hint("check.f.train"))
+                        TextField(T("check.f.price"), value: $draft.ticketPrice, format: .number.precision(.fractionLength(2)), prompt: hint("check.f.price")).keyboardType(.decimalPad)
                         if draft.mode == .bus {
-                            TextField(T("check.f.distance"), value: $draft.distanceKm, format: .number).keyboardType(.numberPad)
+                            TextField(T("check.f.distance"), value: $draft.distanceKm, format: .number, prompt: hint("check.f.distance")).keyboardType(.numberPad)
                         }
                     }
                     DatePicker(T("check.f.date"), selection: $draft.date, in: ...Date.now, displayedComponents: .date)
@@ -316,7 +330,7 @@ struct CheckEditor: View {
                         Stepper(T("check.f.minutes", minutes), value: $minutes, in: 0...55, step: 5)
                     }
                     if draft.disruption == .cancellation, draft.mode == .flight {
-                        TextField(T("check.f.notice"), value: Binding(get: { draft.noticeDays ?? 0 }, set: { draft.noticeDays = $0 }), format: .number)
+                        TextField(T("check.f.notice"), value: Binding(get: { draft.noticeDays ?? 0 }, set: { draft.noticeDays = $0 }), format: .number, prompt: hint("check.f.notice"))
                             .keyboardType(.numberPad)
                     }
                     if draft.mode == .bus {

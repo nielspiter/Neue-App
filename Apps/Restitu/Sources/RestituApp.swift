@@ -8,18 +8,19 @@ struct RestituApp: App {
     @State private var core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
+    /// Stand des Kerns (0 = Fragebogen, 2 = App). Restitu zeigt statt des Kern-Fragebogens eine eigene Begrüßung
+    /// (Lauf 2 D1: der Kern-Fragebogen blieb auf dem Bildschirmfoto weiß) und geht danach direkt in die App.
+    @AppStorage("core.stage") private var coreStage = 0
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    if let focus = answers["focus"] { UserDefaults.standard.set(focus, forKey: Prefs.focusKey) }
-                },
-                plan: { _, next in Color.clear.onAppear(perform: next) },
-                main: { RootView() }
-            )
+            Group {
+                if coreStage == 0 {
+                    WelcomeView { withAnimation(.easeInOut) { coreStage = 2 } }
+                } else {
+                    main
+                }
+            }
             .environment(core)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
@@ -29,6 +30,51 @@ struct RestituApp: App {
             }
         }
         .modelContainer(for: [CaseFile.self])
+    }
+
+    private var main: some View {
+            CoreRoot(
+                questions: AppRecipe.questions,
+                finishTitle: T("q.finish"),
+                onAnswers: { answers in
+                    if let focus = answers["focus"] { UserDefaults.standard.set(focus, forKey: Prefs.focusKey) }
+                },
+                plan: { _, next in Color.clear.onAppear(perform: next) },
+                main: { RootView() }
+            )
+    }
+}
+
+/// Eigene Begrüßung (Lauf 2 D1): Zeichen 64 pt, Titel 34 pt semibold, ein Satz 17 pt grau, Pillenknopf 56 pt, Rand 16 pt.
+struct WelcomeView: View {
+    let onStart: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Spacer(minLength: 24)
+            Image("Logo").resizable().scaledToFit()
+                .frame(width: 64, height: 64)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .accessibilityHidden(true)
+            Text(T("q.welcome.title")).font(Typo.head(34, .largeTitle)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 24)
+            Text(T("q.welcome.sub")).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 12)
+            Spacer(minLength: 24)
+            Button(action: onStart) {
+                Text(T("welcome.start")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.onAccent)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(Palette.accent, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("welcomeStart")
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(Palette.paper.ignoresSafeArea())
     }
 }
 
