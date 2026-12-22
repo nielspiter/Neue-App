@@ -117,3 +117,8 @@ Stand 37465e8ab (Zweig claude/hausaufgaben-leitbild). CI 50980276144 grün, head
 | D10 Plural | bestanden | follow.understand.d.one in 8 Sprachen |
 Neu: close.body „schon gezählt“ falsch bei Abo/Zwischenspeicher; Einzahl fehlt bei ask.left, result.practice.title, en text.count; Leseprüfung zeigt immer Seite 1 statt mark.page; SheetPhotoStrip-Höhe nur nach Seite 1; FolderAsk.perWork doppelt zu ScanLimits.reanalyses; ask.none verspricht Speichern vor dem Speichern; Risiko Speichern→Löschen→erneut Speichern ungetestet.
 → Lauf 4 (Bau), Design-Prüfung Lauf 3 folgt mit neuen Bildern.
+
+## Lauf 3 · 22.12.2026 · Design (neuer frischer Prüfer, Bilder ef032e0fb aus Stand 7b4aef7e5, Maßstab Cal AI)
+Noten vorher (Lauf 2): 7 · 6 · 5 · 8 · 6 → nachher: leicht/modern 7 · menschlich 7 · eigenständig 6 · Klarheit 6 · Handwerk 5. Ziel 9 nicht erreicht → Lauf 5 (Bau).
+Hauptbefunde: abgeschnitten „Ohne We…“ (4i), „Sachkun…“ (6/6b/10b), Achse „19.…“; Kindertext „mit Kreuz“ ohne Kreuz-Chip (4g/4k); doppelter Offen-Punkt (3-heute); Zählung dreifach (4-ergebnis); zwei Hauptknöpfe (6b); Kopfleiste mit 4 Teilen (4); Heute ohne große Zahl, 124 px leer; „Plus/|Minus“-Umbruch; Fragebogen-Zeilen nicht antippbar (Kern-Variante); Liste-Haken schwarz statt Koralle; Paywall-Symbol generisch; Untergrund uneinheitlich (7-profil, 2b, 4p); 215 px leer unter Korrekturbogen; Bilddaten uneinheitlich.
+Verbesserungen Rotstift-D13 … D30 (D26, D27, Teile von D23/D25/D28 liegen im Kern).
