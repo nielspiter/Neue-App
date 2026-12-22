@@ -8,7 +8,9 @@
   P7 Düngen + Pflegeverlauf (careLogData), P8 eigener Name/Standort, Lichtbedarf je Pflanze (Proxy care.light_level, care.fertilize_every_days).
   D1 Herbarblatt (SpecimenSheet), D2 Jadegrün #12805C, eine Knopffarbe, D3 Start: Frage + ein Knopf, kein Mittelknopf, D4 echte Fotos + ein Hauptknopf, D5 Garten ohne Doppelung, D6 Diagnose kurz + Abhakliste.
 - Beispielfotos: Resources/DemoPhotos (gemeinfrei, QUELLEN.md); Weihnachtsstern aus dem Beispielgarten entfernt (kein freies Foto).
-- Weiter: CI 50934408059 + Fotos abwarten, Fotos ansehen, Nachprüfer (frischer Unter-Agent, _AUFTRAG_FUNKTION + design/_AUFTRAG.md), Ergebnis nach koordination/pruefung-apps/nachpruefung/Blattkunde.md.
+- Lauf 1 Nachprüfung (cznay1 koordination/pruefung-apps/nachpruefung/Blattkunde.md): CI 50934408059 grün (18 Tests), Fotos f083b166; bestanden P1 P5 P8 D2 D4 D5 D6,
+  teilweise P2 P3 P4 P6 P7 D1 D3; Noten 8/7/7,5/7,5/6,5 → Lauf 2 mit D7–D12 + Rest P3/P4/P6/P7/D1 (Builder-Unteragent, Arbeitsbaum /tmp/claude-0/s/820204480767/scratchpad/wt-blatt).
+- (alt) Weiter: CI 50934408059 + Fotos abwarten, Fotos ansehen, Nachprüfer (frischer Unter-Agent, _AUFTRAG_FUNKTION + design/_AUFTRAG.md), Ergebnis nach koordination/pruefung-apps/nachpruefung/Blattkunde.md.
 
 ## Stand 19.12.2026 (Zugang 2 = Konto 2, besitzer seit 9:00 Wien) – neueste oben
 - Übernahme nach auftraege.md 18.12. 10:40 (projekte/pflanzen.json `besitzer: Zugang 2`). Konto 1 arbeitet hier nicht mehr.
