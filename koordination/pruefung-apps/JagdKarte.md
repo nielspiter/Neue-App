@@ -75,3 +75,8 @@ Offen: CI 50941661595 (wartet auf Mac), dann neuer Fotolauf + Design-Blindprüfu
 Alle R2-Befunde geschlossen außer Store-Text „gemacht für DE/AT/CH“ (8 Sprachen) → im selben Zug korrigiert (Rechtsangaben nach deutschem Recht, AT/CH eigene Regeln).
 **Endstand:** bestanden P1, P4, P6, P7, D2, D4, D5, D6, D9, D11, D12 · nur am Gerät P2, P3, D3 · braucht Inhaber P5 (Netzfreigabe Gesetzestexte), D1-Beige (Ladebild Apple-Karten) · Kern D7, D10 (gemeldet) · Rest D8: „— kg“ links vom Stepper (bewusst), Grau des gesperrten Knopfs ist Kern.
 Offen nur noch: Fotos Lauf 50944932473 (wartet auf Mac) + Design-Blindprüfung R3; TestFlight sobald App-Eintrag.
+
+### Abschluss 22.12. (Stand 63a1a89ce, CI 50958651921 grün, 15 Tests)
+Design-Blindprüfung R3 (8/7/8/7/6) → D13–D17 umgesetzt, Fotos neu (Läufe 50972296316, 50976373622) und von Hand kontrolliert.
+**Fertig im Sinne von ABLAUF Nr. 7:** alle Aufgaben bestanden oder „braucht Inhaber“ (P5 Jagdzeiten: Netzfreigabe; D1 Ladebild Apple-Karten) bzw. „nur am Gerät“ (P2, P3, D3) bzw. Kern (D7, D10 gemeldet).
+TestFlight-Fassung: hochladen, sobald der App-Eintrag „VentoMap“ (com.nielspiter.jagdkarte) besteht (zuletzt geprüft 21.12. 22:28 UTC: fehlt).

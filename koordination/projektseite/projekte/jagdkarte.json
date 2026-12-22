@@ -17,7 +17,7 @@
   },
   "ampel": "gelb",
   "fortschritt": 80,
-  "stand": "22.12.: Prüfauftrag Nr. 9 umgesetzt (P1–P4, P6, P7, D1–D6; CI 50927045073 grün, 15 Tests), Nachprüfung Runde 1 nachgebessert (7690cdd8f, 5891b8ea0), Kern in 8 Sprachen übernommen. Wartet auf Mac für CI und Fotos, dann Design-Blindprüfung und Nachprüfung Runde 2. P5 Jagdzeiten braucht Netzfreigabe von Niels; TestFlight wartet auf App-Eintrag bei Apple.",
+  "stand": "22.12.: Prüfauftrag Nr. 9 fertig: P1–P4, P6, P7 und Design D1–D17 umgesetzt, drei Nachprüfungen, CI grün (15 Tests), neue Fotos. Offen nur durch Niels: Jagdzeiten (Netzfreigabe Gesetzestexte) und App-Eintrag bei Apple für TestFlight.",
   "stand_datum": "2026-12-21",
   "soll_ist": "Kernfunktionen des Soll gebaut; Wind-Vorhersage und geprüfte Jagdzeiten fehlen noch.",
   "naechstes": "Sobald der App-Eintrag besteht: Testversion hochladen. Bis dahin Bildschirmfotos je Sprache und Feinschliff.",
