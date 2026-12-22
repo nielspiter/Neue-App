@@ -22,11 +22,11 @@ Kategorie: Dienstprogramme (Zweitkategorie Reisen) · Alter 4+ · Muttersprachle
   • Sie schicken ihn selbst – das Geld kommt direkt zu Ihnen
 
   FRISTEN IM BLICK
-  • Fristfaden: Geschickt → Frist 1 → Erinnerung → kostenlose Schlichtung
+  • Wer ist am Zug: Sie oder die Gesellschaft, mit den offenen Tagen; danach Erinnerung → kostenlose Schlichtung
   • Erinnerung am Morgen nach Fristende und vor der Verjährung
 
   SAMMELKLAGEN IN DEUTSCHLAND
-  • Laufende Verbandsklagen (Abhilfe- und Musterfeststellungsklagen) mit Stand der Anmeldung und Quelle
+  • Verbandsklagen (Abhilfe- und Musterfeststellungsklagen) mit Quelle und Stand laut Verband – vor der Anmeldung im Register prüfen
   • Weg zur Anmeldung im Verbandsklageregister des Bundesamts für Justiz
 
   EHRLICH
@@ -46,8 +46,8 @@ Kategorie: Dienstprogramme (Zweitkategorie Reisen) · Alter 4+ · Muttersprachle
   • Check flights (EU 261/2004), trains (EU 2021/782) and coaches (EU 181/2011); scan your boarding pass on the iPhone or type it in
   • Result with calculation and source: amount, what is met and what it still depends on
   • Your own claim letter to copy, share or email – the money goes straight to you
-  • Deadline thread with reminders and the free conciliation body
-  • Ongoing collective actions in Germany with registration status and the official path
+  • See whose turn it is – yours or the company’s – with the days left, reminders and the free conciliation body
+  • Collective actions in Germany with source and status as reported by the association – check the register before signing up
   • Free: checking, the list of actions and one open file. Restitu Plus: unlimited files and reminders, €2.99/month or €19.99/year (7-day free trial on yearly)
   • No account, no ads, no tracking
   General information, not legal advice. Restitu never files anything on your behalf.

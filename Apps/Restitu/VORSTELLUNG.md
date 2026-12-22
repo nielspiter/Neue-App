@@ -8,13 +8,15 @@ Entscheidungsweg: `koordination/entscheidungen/sammelklagen.md` (Zweig `claude/p
   wird auf dem iPhone erkannt – oder alles eintippen. Ergebnis mit Betrag, Rechenweg und Quelle; dazu, welche Voraussetzungen erfüllt sind und wovon es noch abhängt.
 - **Eigenes Anschreiben:** fertiger Brief an Fluggesellschaft oder Bahn in der gewählten Sprache, zum Kopieren, Teilen oder Mailen. Sie schicken ihn selbst –
   das Geld kommt direkt zu Ihnen, **ohne 20–35 % Provision** wie bei Flightright oder AirHelp.
-- **Fristen-Wache:** „Fristfaden“ Geschickt → Frist 1 → Erinnerung → kostenlose Schlichtung (Schlichtungsstelle Reise & Verkehr); Erinnerung am Morgen nach
+- **Fristen-Wache:** „Ball im Feld“ zeigt, wer am Zug ist (Sie oder die Gesellschaft) und wie viele Tage offen sind; danach Erinnerung → kostenlose Schlichtung (Schlichtungsstelle Reise & Verkehr); Erinnerung am Morgen nach
   Fristende und 60 Tage vor der Verjährung.
-- **Sammelklagen in Deutschland:** 7 laufende Verbandsklagen (z. B. 1&1, Vodafone, Meta, Fernwärme) mit Stand der Anmeldung, Land-Filter und dem Weg ins
-  Register des Bundesamts für Justiz.
+- **Sammelklagen in Deutschland:** eine Liste von Verbandsklagen (z. B. 1&1, Vodafone, Meta, Fernwärme) mit Gericht, Aktenzeichen und Stand der
+  Anmeldung laut Verbraucherzentrale. Die Angaben sind noch nicht im Register des Bundesamts für Justiz nachgesehen, deshalb steht bei jeder „Angaben prüfen“.
+  Die Liste lädt sich selbst neu; ist sie älter als 30 Tage, sagt die App das deutlich. Für die Anmeldung zeigt die App die Angaben zum Abschreiben und den Weg ins Register.
 - **Akten:** alle Fälle mit Stand; „Treppe übers Jahr“ zeigt, was schon zurückgeholt ist.
 - **8 Sprachen** (DE, EN, FR, ES, IT, PT, NL, PL) mit Sprachwahl unter „Ich“.
-- **Datenschutz:** nichts verlässt das iPhone – kein Konto, keine KI, kein Server, keine Werbung.
+- **Datenschutz:** Ihre Akten bleiben auf dem iPhone – kein Konto, keine KI, keine Werbung. Einzige Verbindung: die öffentliche Klagen-Liste wird
+  heruntergeladen; dabei wird nichts über Sie gesendet.
 
 ## Wichtigste Entscheidungen (alle umkehrbar, Alternativen in `BEGRUENDUNG.md`)
 | Thema | Entscheidung | Grund in einem Satz |
