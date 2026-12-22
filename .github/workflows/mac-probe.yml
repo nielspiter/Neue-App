@@ -1,0 +1,17 @@
+# Welche Mac-Sorte bei GitHub ist schnell verfügbar, und welche Xcode-Fassungen hat sie? Dauert je Mac unter einer Minute.
+name: Mac-Probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, macos-latest, macos-26]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 5
+    steps:
+      - run: |
+          sw_vers -productVersion; uname -m; sysctl -n hw.ncpu
+          ls -d /Applications/Xcode*.app; xcodebuild -version
+          xcrun simctl list runtimes | grep -i ios; xcrun simctl list devices available | grep -c iPhone
