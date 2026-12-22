@@ -19,11 +19,15 @@ enum TunnelBedienung {
         if tunnel.fehlerKey != nil { vonHandGestartet = false }
     }
 
-    static func loeschen(_ home: HomeTunnel, daten: AppDaten, tunnel: TunnelController) async {
+    /// War es das eingerichtete, übernimmt das nächste Zuhause den Auto-Schutz: Sonst stünde „an“ da, und iOS täte nichts.
+    static func loeschen(_ home: HomeTunnel, daten: AppDaten, tunnel: TunnelController, plus: PlusStore) async {
         let warEingerichtet = tunnel.eingerichteteID == home.id
         daten.entfernen(home)
         if warEingerichtet {
             await tunnel.entfernen()
+            if plus.hatPlus, daten.autoSchutz.aktiv, let naechstes = daten.aktivesZuhause {
+                await tunnel.uebernehmen(naechstes, autoSchutz: daten.autoSchutz)
+            }
         } else if home.art == .wireGuard {
             await tunnel.wireGuardAufraeumen(home.id)
         }
@@ -37,6 +41,35 @@ enum TunnelBedienung {
         await tunnel.uebernehmen(home, autoSchutz: daten.autoSchutz)
     }
 
+    /// Zu welchem Zuhause der Tunnel gerade wirklich führt: solange er steht, das eingerichtete, nicht das neu gewählte (N1).
+    static func laufendesZiel(_ zuhause: [HomeTunnel], gewaehlt: HomeTunnel?, eingerichtet: UUID?, zustand: TunnelZustand) -> HomeTunnel? {
+        switch zustand {
+        case .verbunden, .verbindet, .trennt: return zuhause.first { $0.id == eingerichtet } ?? gewaehlt
+        case .aus, .nichtEingerichtet: return gewaehlt
+        }
+    }
+
+    /// Was über den Auto-Schutz gesagt werden darf (N2).
+    enum AutoStand: Equatable {
+        case aus, pausiert, nichtEingerichtet, an
+
+        var key: String {
+            switch self {
+            case .aus: return "route.phone.autooff"
+            case .pausiert: return "route.phone.autopaused"
+            case .nichtEingerichtet: return "route.phone.automissing"
+            case .an: return "route.phone.autoon"
+            }
+        }
+    }
+
+    /// „an“ nur, wenn iOS die Regeln eines eingerichteten Zuhauses wirklich eingeschaltet hat.
+    static func autoStand(plus: Bool, schalter: Bool, eingerichtet: UUID?, regelnAktiv: Bool, pausiert: Bool) -> AutoStand {
+        guard plus, schalter else { return .aus }
+        if pausiert { return .pausiert }
+        return regelnAktiv && eingerichtet != nil ? .an : .nichtEingerichtet
+    }
+
     /// iOS verbindet von selbst noch zu einem anderen Zuhause als dem gewählten.
     static func autoSchutzZeigtAufAnderes(ziel: UUID?, eingerichtet: UUID?, autoAn: Bool) -> Bool {
         guard autoAn, let ziel, let eingerichtet else { return false }
@@ -48,117 +81,7 @@ enum TunnelBedienung {
     }
 }
 
-/// Wippschalter 72 pt: links die „aus“/„an“-Seite (74 pt), rechts Titel + Ziel. Ein Tipp schaltet um.
-struct Wippschalter: View {
-    let an: Bool
-    let seitenText: String
-    let seitenLeuchte: LeuchtenFarbe?
-    let titel: String
-    let unter: String
-    var aktiv = true
-    let aktion: () -> Void
-
-    var body: some View {
-        if HTStyle.aktiv.leicht {
-            leicht
-        } else {
-            schwer
-        }
-    }
-
-    /// Leichter Grundstil: aus = breiter Akzentknopf mit Ziel darunter; an = helle Fläche mit Statuspunkt und Wort, Tipp trennt.
-    private var leicht: some View {
-        Button(action: aktion) {
-            HStack(spacing: 12) {
-                if an {
-                    Circle()
-                        .fill(seitenLeuchte?.farbe ?? HTStyle.Farbe.gut)
-                        .frame(width: HTStyle.Mass.leuchte, height: HTStyle.Mass.leuchte)
-                }
-                VStack(alignment: an ? .leading : .center, spacing: 2) {
-                    Text(titel)
-                        .font(HTStyle.Schrift.wippe)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(unter)
-                        .font(HTStyle.Schrift.wippeUnter)
-                        .opacity(0.8)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .multilineTextAlignment(an ? .leading : .center)
-                .frame(maxWidth: .infinity, alignment: an ? .leading : .center)
-                if an {
-                    Text(seitenText)
-                        .font(HTStyle.Schrift.kleinStark)
-                        .foregroundStyle(HTStyle.Farbe.leise)
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: HTStyle.Mass.wippeHoehe)
-            .foregroundStyle(an ? HTStyle.Farbe.text : (aktiv ? HTStyle.Farbe.aufAkzent : HTStyle.Farbe.leise))
-            .background(an || !aktiv ? HTStyle.Farbe.flaeche : HTStyle.Farbe.akzent)
-            .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous))
-            .shadow(color: Color.black.opacity(an || !aktiv ? 0 : 0.08), radius: 12, x: 0, y: 6)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(!aktiv)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(titel))
-        .accessibilityHint(Text(unter))
-        .accessibilityValue(Text(seitenText))
-        .accessibilityAddTraits(.isButton)
-    }
-
-    private var schwer: some View {
-        Button(action: aktion) {
-            HStack(spacing: 0) {
-                VStack(spacing: 4) {
-                    if let l = seitenLeuchte { Leuchte(farbe: l) }
-                    Text(seitenText)
-                        .font(HTStyle.Schrift.kleinStark)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.horizontal, 4)
-                .frame(width: HTStyle.Mass.wippeAus)
-                .frame(maxHeight: .infinity)
-                .foregroundStyle(an ? HTStyle.Farbe.aufAkzent : HTStyle.Farbe.leise)
-                .background(an ? HTStyle.Farbe.akzent : HTStyle.Farbe.flaeche)
-                Rectangle().fill(HTStyle.Farbe.linie).frame(width: HTStyle.Mass.rahmen)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(titel)
-                        .font(HTStyle.Schrift.wippe)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(unter)
-                        .font(HTStyle.Schrift.wippeUnter)
-                        .opacity(0.85)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .multilineTextAlignment(.leading)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 10)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                .foregroundStyle(an ? HTStyle.Farbe.text : HTStyle.Farbe.aufAkzent)
-                .background(an ? HTStyle.Farbe.flaeche : (aktiv ? HTStyle.Farbe.akzent : HTStyle.Farbe.leise))
-            }
-            .frame(minHeight: HTStyle.Mass.wippeHoehe)
-            .fixedSize(horizontal: false, vertical: true)
-            .clipShape(RoundedRectangle(cornerRadius: HTStyle.Mass.radius))
-            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius).stroke(HTStyle.Farbe.linie, lineWidth: HTStyle.Mass.rahmen))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(!aktiv)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(titel))
-        .accessibilityHint(Text(unter))
-        .accessibilityValue(Text(seitenText))
-        .accessibilityAddTraits(.isButton)
-    }
-}
-
-/// Der Wippschalter „Nach Hause tunneln“ mit Zustand des Tunnels (Unterwegs und WLAN-Prüfung).
+/// Der Hauptknopf „Nach Hause tunneln“ mit Zustand des Tunnels (Unterwegs und WLAN-Prüfung). Das Ziel steht in der Röhre.
 struct TunnelWippe: View {
     @EnvironmentObject private var daten: AppDaten
     @EnvironmentObject private var tunnel: TunnelController
@@ -169,35 +92,42 @@ struct TunnelWippe: View {
         if let home = daten.aktivesZuhause {
             switch tunnel.zustand {
             case .verbunden:
-                Wippschalter(an: true, seitenText: T("common.on"), seitenLeuchte: .gruen,
-                             titel: T("start.button.off"), unter: unterzeileVerbunden(home)) {
-                    Task { await tunnel.trennen() }
-                }
+                Button(T("start.button.end")) { Task { await tunnel.trennen() } }
+                    .buttonStyle(HTTrennKnopf())
             case .verbindet:
-                Wippschalter(an: true, seitenText: T("common.on"), seitenLeuchte: .bernstein,
-                             titel: T("start.button.off"), unter: T("start.state.connecting")) {
-                    Task { await tunnel.trennen() }
-                }
+                Button(T("common.cancel")) { Task { await tunnel.trennen() } }
+                    .buttonStyle(HTTrennKnopf())
             case .trennt:
-                Wippschalter(an: false, seitenText: T("common.off"), seitenLeuchte: nil,
-                             titel: T("start.state.disconnecting"), unter: T("start.sub.target", home.name), aktiv: false) {}
+                Button(T("start.state.disconnecting")) {}
+                    .buttonStyle(HTTrennKnopf())
+                    .disabled(true)
             case .aus, .nichtEingerichtet:
-                Wippschalter(an: false, seitenText: T("common.off"), seitenLeuchte: nil,
-                             titel: T("start.button.on"), unter: T("start.sub.target", home.name)) {
+                Button(T("start.button.on")) {
                     Task { await TunnelBedienung.verbinden(home, daten: daten, tunnel: tunnel, plus: plus) }
                 }
+                .buttonStyle(HTHauptKnopf())
+                .accessibilityHint(Text(T("start.sub.target", home.name)))
             }
         } else {
             Button(T("start.button.setup"), action: zeigeEinrichten)
                 .buttonStyle(HTHauptKnopf())
         }
     }
+}
 
-    private func unterzeileVerbunden(_ home: HomeTunnel) -> String {
-        if let seit = tunnel.verbundenSeit {
-            return T("start.sub.since", home.name, Date().timeIntervalSince(seit).dauerText)
-        }
-        return T("start.sub.target", home.name)
+/// „Trennen“: weiße Fläche mit kräftigem Rand, damit er klar ein Knopf ist und keine Statuszeile.
+struct HTTrennKnopf: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(HTStyle.Schrift.taste)
+            .foregroundStyle(HTStyle.Farbe.text)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, HTStyle.Mass.abstand)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(configuration.isPressed ? HTStyle.Farbe.flaeche : HTStyle.Farbe.grund)
+            .overlay(RoundedRectangle(cornerRadius: HTStyle.Mass.radius, style: .continuous).stroke(HTStyle.Farbe.text, lineWidth: 1.5))
+            .contentShape(Rectangle())
     }
 }
 

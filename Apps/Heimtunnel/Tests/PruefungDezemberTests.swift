@@ -123,3 +123,104 @@ final class ZielUndHeimnetzTests: XCTestCase {
         XCTAssertEqual(HTStyle.aktiv.leise.hell, 0x5A636B)
     }
 }
+
+/// Nachprüfung 22.12.2026 (N1–N5).
+@MainActor
+final class NachpruefungTests: XCTestCase {
+    private let zehn = Date(timeIntervalSince1970: 1_800_000_000)
+    private func eintrag(_ von: TimeInterval, _ dauer: TimeInterval, unbekannt: Bool? = nil) -> TagebuchEintrag {
+        TagebuchEintrag(beginn: zehn.addingTimeInterval(von), wlanName: nil, dauer: dauer, geschuetzt: true, dauerUnbekannt: unbekannt)
+    }
+
+    /// N1: Verbunden mit A (nur Heimnetz), dann B gewählt: Gesagt wird weiter A.
+    func testStartNenntDasVerbundeneZuhause() {
+        var a = HomeTunnel(name: "A", art: .fritzIPSec, serverAdresse: "a.myfritz.net", konto: "x", gruppe: "x")
+        a.nurHeimnetz = true
+        let b = HomeTunnel(name: "B", art: .ikev2, serverAdresse: "b.dyndns.org", konto: "x", gruppe: "")
+        for zustand in [TunnelZustand.verbunden, .verbindet, .trennt] {
+            let ziel = TunnelBedienung.laufendesZiel([a, b], gewaehlt: b, eingerichtet: a.id, zustand: zustand)
+            XCTAssertEqual(ziel?.id, a.id)
+            XCTAssertEqual(ziel?.nurHeimnetz, true)
+        }
+        XCTAssertEqual(TunnelBedienung.laufendesZiel([a, b], gewaehlt: b, eingerichtet: a.id, zustand: .aus)?.id, b.id)
+        XCTAssertEqual(TunnelBedienung.laufendesZiel([a, b], gewaehlt: b, eingerichtet: nil, zustand: .verbunden)?.id, b.id)
+    }
+
+    /// N2: „an“ steht nur da, wenn iOS die Regeln wirklich hat.
+    func testAutoSchutzSagtNurAnWennIOSIhnHat() {
+        let id = UUID()
+        XCTAssertEqual(TunnelBedienung.autoStand(plus: true, schalter: true, eingerichtet: id, regelnAktiv: true, pausiert: false), .an)
+        XCTAssertEqual(TunnelBedienung.autoStand(plus: true, schalter: true, eingerichtet: nil, regelnAktiv: true, pausiert: false), .nichtEingerichtet)
+        XCTAssertEqual(TunnelBedienung.autoStand(plus: true, schalter: true, eingerichtet: id, regelnAktiv: false, pausiert: false), .nichtEingerichtet)
+        XCTAssertEqual(TunnelBedienung.autoStand(plus: true, schalter: true, eingerichtet: id, regelnAktiv: false, pausiert: true), .pausiert)
+        XCTAssertEqual(TunnelBedienung.autoStand(plus: true, schalter: false, eingerichtet: id, regelnAktiv: true, pausiert: false), .aus)
+        XCTAssertEqual(TunnelBedienung.autoStand(plus: false, schalter: true, eingerichtet: id, regelnAktiv: true, pausiert: false), .aus)
+        XCTAssertNotEqual(T(TunnelBedienung.AutoStand.nichtEingerichtet.key), T(TunnelBedienung.AutoStand.an.key))
+    }
+
+    /// N3: 20 Sekunden und gleich darauf eine Stunde sind zwei Verbindungen.
+    func testZweiKurzHintereinanderBleibenZwei() {
+        var t = Tagebuch()
+        t.eintragenOderErgaenzen(eintrag(0, 20))
+        t.eintragenOderErgaenzen(eintrag(40, 3600))
+        XCTAssertEqual(t.eintraege.count, 2)
+        XCTAssertEqual(t.geschuetzteDauer, 3620)
+        // Meldung ohne Ende, die mitten in einer bekannten Verbindung liegt, gehört dazu; eine danach nicht.
+        t.eintragenOderErgaenzen(eintrag(50, 0, unbekannt: true))
+        XCTAssertEqual(t.eintraege.count, 2)
+        t.eintragenOderErgaenzen(eintrag(4000, 0, unbekannt: true))
+        XCTAssertEqual(t.eintraege.count, 3)
+    }
+
+    /// N4: Netzwechsel während der Prüfung: Am Ende steht das zweite Netz, das erste erscheint nie.
+    func testWechselWaehrendDerPruefungZaehlt() async throws {
+        let ordner = FileManager.default.temporaryDirectory.appendingPathComponent("ht-\(UUID().uuidString)")
+        let daten = AppDaten(ablage: Ablage(ordner: ordner))
+        var netz = "Erstes"
+        var gemessen: [String] = []
+        daten.messen = { _, _ in
+            let name = netz
+            gemessen.append(name)
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            return WLANBefund(name: name, sicherheit: .offen, anmeldeseite: .keine, zuhause: .nichtGeprueft, vertraut: false)
+        }
+        let lauf = Task { await daten.wlanPruefen(tunnelAn: false, tagebuchAn: true) }
+        try await Task.sleep(nanoseconds: 150_000_000)
+        XCTAssertTrue(daten.pruefungLaeuft)
+        netz = "Zweites"
+        await daten.wlanPruefen(tunnelAn: false, tagebuchAn: true)
+        XCTAssertNil(daten.letzterBefund, "das alte Ergebnis erscheint nicht")
+        await lauf.value
+        XCTAssertEqual(daten.letzterBefund?.name, "Zweites")
+        XCTAssertEqual(gemessen, ["Erstes", "Zweites"])
+        XCTAssertEqual(daten.tagebuch.eintraege.map(\.wlanName), ["Zweites"])
+        XCTAssertFalse(daten.pruefungLaeuft)
+    }
+
+    /// N5: Die Notbremse gilt nicht, wo der Tunnel nur das Heimnetz annimmt (sonst kein Internet).
+    func testNotbremseNichtBeiNurHeimnetz() {
+        let e = AutoSchutzEinstellungen(notbremse: true)
+        XCTAssertTrue(TunnelVerkehr.aus(e).allesDurchTunnel)
+        XCTAssertFalse(TunnelVerkehr.aus(e, nurHeimnetz: true).allesDurchTunnel)
+    }
+
+    /// Titel und Grund versprechen nicht mehr, als der Tunnel tut.
+    func testGrundPasstZumTunnel() {
+        let offen = WLANBefund(name: "Café", sicherheit: .offen, anmeldeseite: .keine, zuhause: .adresseGefunden, vertraut: false)
+        XCTAssertTrue(StartAnsicht.lageText(offen).contains("Café"))
+        XCTAssertEqual(StartAnsicht.grundKey(offen, nurHeimnetz: false), "start.why.open")
+        XCTAssertEqual(StartAnsicht.grundKey(offen, nurHeimnetz: true), "start.why.homeonly")
+        XCTAssertNil(StartAnsicht.grundKey(nil, nurHeimnetz: false))
+    }
+
+    /// Alle Schriften bis 40 pt sind Textstile und wachsen mit der Systemeinstellung.
+    func testSchriftenWachsenMit() {
+        for groesse in [13, 14, 15, 16, 17, 19, 20, 24, 28, 34] as [CGFloat] { XCTAssertNotNil(HTStyle.Schrift.systemStil(groesse), "\(groesse)") }
+        XCTAssertNil(HTStyle.Schrift.systemStil(56))
+    }
+
+    func testZeichenOhneFarbeLesbar() {
+        let b = WLANBefund(name: "Café", sicherheit: .offen, anmeldeseite: .keine, zuhause: .nichtGeprueft, vertraut: false)
+        XCTAssertEqual(WLANBewertung.zeugnis(b).zeilen.map { Befundzeichen($0, befund: b) }, [.kreuz, .haken, .strich])
+    }
+}

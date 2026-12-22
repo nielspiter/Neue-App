@@ -64,8 +64,9 @@ struct TunnelVerkehr: Equatable {
 
     static let normal = TunnelVerkehr(allesDurchTunnel: false, lokalesNetzFrei: false)
 
-    static func aus(_ e: AutoSchutzEinstellungen?) -> TunnelVerkehr {
-        guard let e, e.notbremse else { return .normal }
+    /// `nurHeimnetz`: Der Tunnel nimmt nur das Heimnetz an. Die Notbremse schickte trotzdem alles hinein: kein Internet. Darum dort nie.
+    static func aus(_ e: AutoSchutzEinstellungen?, nurHeimnetz: Bool = false) -> TunnelVerkehr {
+        guard let e, e.notbremse, !nurHeimnetz else { return .normal }
         return TunnelVerkehr(allesDurchTunnel: true, lokalesNetzFrei: true)
     }
 

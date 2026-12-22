@@ -13,6 +13,13 @@ final class AppDaten: ObservableObject {
     @Published private(set) var letztePruefung: Date?
     @Published private(set) var pruefungLaeuft = false
 
+    /// Misst das WLAN; in Tests ersetzt.
+    var messen: (String?, AutoSchutzEinstellungen) async -> WLANBefund = { adresse, einstellungen in
+        await WLANPruefung.pruefen(zuhauseAdresse: adresse, einstellungen: einstellungen)
+    }
+    /// Während der laufenden Prüfung hat das Netz gewechselt: danach noch einmal messen (Wert = Tunnel an).
+    private var nochEinmal: Bool?
+
     private let ablage: Ablage
     private let keychain = KeychainStore()
 
@@ -139,10 +146,20 @@ final class AppDaten: ObservableObject {
     // MARK: WLAN-Prüfung
 
     /// Misst das aktuelle WLAN. Mit Tagebuch (Plus) wird ein fremdes WLAN ohne Tunnel als „ungeschützt“ vermerkt.
+    /// Kommt während der Messung ein Netzwechsel, gilt nur das Ergebnis des letzten Netzes.
     func wlanPruefen(tunnelAn: Bool, tagebuchAn: Bool) async {
-        guard !pruefungLaeuft else { return }
+        guard !pruefungLaeuft else {
+            nochEinmal = tunnelAn
+            return
+        }
         pruefungLaeuft = true
-        let befund = await WLANPruefung.pruefen(zuhauseAdresse: aktivesZuhause?.serverAdresse, einstellungen: autoSchutz)
+        var tunnelAn = tunnelAn
+        var befund = await messen(aktivesZuhause?.serverAdresse, autoSchutz)
+        while let neu = nochEinmal {
+            nochEinmal = nil
+            tunnelAn = neu
+            befund = await messen(aktivesZuhause?.serverAdresse, autoSchutz)
+        }
         letzterBefund = befund
         letztePruefung = Date()
         pruefungLaeuft = false
@@ -177,8 +194,9 @@ final class AppDaten: ObservableObject {
                               konto: "anna", gruppe: "anna", angelegt: Date(timeIntervalSinceNow: -86_400 * 40))
         let ferien = HomeTunnel(name: T("demo.home2"), art: .ikev2, serverAdresse: "ferien-attersee.dyndns.org",
                                 konto: "anna", gruppe: "", angelegt: Date(timeIntervalSinceNow: -86_400 * 10))
-        zuhause = [wien, ferien]
-        aktiveID = wien.id
+        // `-demoLeer YES`: Start, bevor ein Zuhause eingerichtet ist.
+        zuhause = UserDefaults.standard.bool(forKey: "demoLeer") ? [] : [wien, ferien]
+        aktiveID = zuhause.first?.id
         autoSchutz = AutoSchutzEinstellungen(aktiv: true, vertrauteWLANs: ["FRITZ!Box 7590 AN"], mobilfunkSchuetzen: false)
         let jetzt = Date()
         let beispiele: [(Double, String?, Double, Bool, Bool?)] = [

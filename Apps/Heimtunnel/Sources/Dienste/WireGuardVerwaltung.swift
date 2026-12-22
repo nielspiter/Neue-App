@@ -40,7 +40,7 @@ final class WireGuardVerwaltung {
         p.passwordReference = persistent
         // Für das Verbindungsprotokoll der Erweiterung (nur die Kennung, keine Zugangsdaten).
         p.providerConfiguration = ["id": home.id.uuidString]
-        TunnelVerkehr.aus(autoSchutz).anwenden(auf: p)
+        TunnelVerkehr.aus(autoSchutz, nurHeimnetz: home.nurHeimnetz == true).anwenden(auf: p)
         m.protocolConfiguration = p
         m.localizedDescription = KonfigName.text(fuer: home)
         m.isEnabled = true

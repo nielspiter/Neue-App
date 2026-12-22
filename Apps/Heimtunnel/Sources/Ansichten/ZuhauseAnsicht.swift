@@ -323,6 +323,6 @@ struct ZuhauseAnsicht: View {
     }
 
     private func loeschen(_ home: HomeTunnel) async {
-        await TunnelBedienung.loeschen(home, daten: daten, tunnel: tunnel)
+        await TunnelBedienung.loeschen(home, daten: daten, tunnel: tunnel, plus: plus)
     }
 }

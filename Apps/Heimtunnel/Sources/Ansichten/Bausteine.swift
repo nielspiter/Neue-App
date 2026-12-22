@@ -83,63 +83,6 @@ struct Haarlinie: View {
     }
 }
 
-/// Eine Prüf-Zeile: Statuspunkt, Befund als Satz, darunter die Herkunft als Wort (Grotesk, gut lesbar).
-struct PruefLeuchtenZeile: View {
-    let leuchte: LeuchtenFarbe
-    let text: String
-    let herkunft: String
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Leuchte(farbe: leuchte)
-                .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(text)
-                    .font(HTStyle.Schrift.zeilenTitel)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(herkunft)
-                    .font(HTStyle.Schrift.herkunft)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.vertical, 12)
-        .frame(minHeight: HTStyle.Mass.minZiel)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Herkunft einer Aussage als kleines Zeichen mit Wort: voll = gemessen, Ring = vermutet, gestrichelt = nicht prüfbar.
-struct HerkunftsMarke: View {
-    let herkunft: Herkunft
-
-    var body: some View {
-        HStack(spacing: 5) {
-            zeichen
-                .frame(width: 7, height: 7)
-                .accessibilityHidden(true)
-            Text(T(herkunft.textKey))
-                .font(HTStyle.Schrift.herkunft)
-                .foregroundStyle(HTStyle.Farbe.text)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    @ViewBuilder
-    private var zeichen: some View {
-        switch herkunft {
-        case .gemessen, .vonIOS:
-            Circle().fill(HTStyle.Farbe.text)
-        case .vermutet, .adresseOk:
-            Circle().stroke(HTStyle.Farbe.text, lineWidth: HTStyle.Mass.linie)
-        case .nichtPruefbar, .tagebuch:
-            Circle().stroke(HTStyle.Farbe.leise, style: StrokeStyle(lineWidth: HTStyle.Mass.linie, dash: [1.5, 1.5]))
-        }
-    }
-}
-
 /// Stand eines Halts auf der Schritt-Linie.
 enum SchrittStand: Equatable {
     case erledigt, jetzt, offen

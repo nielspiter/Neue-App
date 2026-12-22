@@ -114,7 +114,7 @@ struct RootView: View {
 
     /// Nach Netzwechsel oder Rückkehr in die App: Name, Befund und „geprüft um“ sollen zum jetzigen Ort gehören.
     private func neuPruefen() async {
-        guard !UserDefaults.standard.bool(forKey: "seedDemo"), daten.letztePruefung != nil else { return }
+        guard !UserDefaults.standard.bool(forKey: "seedDemo"), daten.letztePruefung != nil || daten.pruefungLaeuft else { return }
         await TunnelBedienung.pruefen(daten: daten, tunnel: tunnel, plus: plus)
     }
 

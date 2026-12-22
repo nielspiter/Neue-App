@@ -34,17 +34,21 @@ struct VPNDatenHinweisSeite: View {
                         .foregroundStyle(HTStyle.Farbe.text)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
-                    VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 28) {
                         ForEach(["vpninfo.short.1", "vpninfo.short.2", "vpninfo.short.3"], id: \.self) { key in
-                            Haarlinie()
-                            Text(T(key))
-                                .font(HTStyle.Schrift.aussage)
-                                .foregroundStyle(HTStyle.Farbe.text)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(T(key))
+                                    .font(HTStyle.Schrift.grosseAussage)
+                                    .foregroundStyle(HTStyle.Farbe.text)
+                                Text(T(key + ".why"))
+                                    .font(HTStyle.Schrift.zeile)
+                                    .foregroundStyle(HTStyle.Farbe.leise)
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityElement(children: .combine)
                         }
-                        Haarlinie()
                     }
+                    .padding(.top, 28)
                     Button(T(allesLesen ? "vpninfo.less" : "vpninfo.more")) { allesLesen.toggle() }
                         .font(HTStyle.Schrift.zeileMittel)
                         .foregroundStyle(HTStyle.Farbe.text)

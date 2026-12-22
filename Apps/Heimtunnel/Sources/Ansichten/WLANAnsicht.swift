@@ -1,8 +1,7 @@
 import SwiftUI
 
 /// WLAN-Prüfung, Entwurf „Zeugnis mit Herkunft je Aussage“ (Fassung 2): Prüfzeit klein, WLAN-Name groß und leicht,
-/// Urteil als ein Satz mit Statuspunkt, darunter Befunde an Haarlinien mit „Woher wir das wissen“ rechts (Grotesk statt Mono),
-/// Besuche als Satz, unten der Knopf mit festem Ziel. Bei vermuteter Anmeldeseite (Zweitprüfer: Entwurf 4) drei Schritte
+/// darunter das Urteil, dann je Prüfpunkt Zeichen und Befund; die Quelle steht erst beim Aufklappen. Unten der Knopf. Bei vermuteter Anmeldeseite (Zweitprüfer: Entwurf 4) drei Schritte
 /// an einer feinen Linie. Wird von „Unterwegs“ aus geöffnet.
 struct WLANAnsicht: View {
     @EnvironmentObject private var daten: AppDaten
@@ -150,18 +149,14 @@ struct WLANAnsicht: View {
 
     // MARK: Urteil
 
-    /// Urteil in einem Satz mit Statuspunkt, darunter der eine nächste Schritt.
+    /// Urteil direkt unter dem Ortsnamen, darunter der eine nächste Schritt.
     private func urteil(_ befund: WLANBefund) -> some View {
         let z = WLANBewertung.zeugnis(befund)
         return VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Leuchte(farbe: LeuchtenFarbe(z.ampel), groesse: 10)
-                    .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 2 }
-                Text(T("check.verdict", T(z.ampel.textKey)))
-                    .font(HTStyle.Schrift.urteil)
-                    .foregroundStyle(HTStyle.Farbe.text)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text(T(z.ampel.textKey))
+                .font(HTStyle.Schrift.urteil)
+                .foregroundStyle(HTStyle.Farbe.text)
+                .fixedSize(horizontal: false, vertical: true)
             Text(T(z.empfehlungKey))
                 .font(HTStyle.Schrift.zeile)
                 .foregroundStyle(HTStyle.Farbe.leise)
@@ -211,84 +206,42 @@ struct WLANAnsicht: View {
     private func protokoll(_ befund: WLANBefund) -> some View {
         let z = WLANBewertung.zeugnis(befund)
         return VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text(T("check.table.point"))
-                Spacer(minLength: HTStyle.Mass.eng)
-                Text(T("check.table.origin"))
-            }
-            .font(HTStyle.Schrift.abschnitt)
-            .foregroundStyle(HTStyle.Farbe.leise)
-            .padding(.bottom, 8)
-            .accessibilityHidden(true)
             ForEach(Array(z.zeilen.enumerated()), id: \.offset) { _, zeile in
                 Haarlinie()
-                protokollZeile(leuchte: LeuchtenFarbe(zeile.ampel),
-                               titel: T(WLANBewertung.titelKey(zeile.thema)),
-                               kurz: T(WLANBewertung.kurzKey(zeile)),
-                               text: T(zeile.textKey),
+                protokollZeile(zeichen: Befundzeichen(zeile, befund: befund), titel: T(WLANBewertung.titelKey(zeile.thema)),
+                               kurz: T(WLANBewertung.kurzKey(zeile)), text: T(zeile.textKey),
                                herkunft: WLANBewertung.herkunft(zeile, befund: befund))
             }
             Haarlinie()
-            protokollZeile(leuchte: .aus, titel: T("check.row.reading"), kurz: nil, text: T("check.row.reading.text"),
-                           herkunft: .nichtPruefbar)
+            protokollZeile(zeichen: .strich, titel: T("check.row.reading"), kurz: T("check.row.reading.short"),
+                           text: T("check.row.reading.text"), herkunft: .nichtPruefbar)
             Haarlinie()
-            besucheZeile(befund)
-                .padding(.top, 12)
         }
     }
 
-    /// Besuche als Satz unter den Befunden (Herkunft: Tagebuch).
-    @ViewBuilder
-    private func besucheZeile(_ befund: WLANBefund) -> some View {
-        if !plus.freischaltung.erlaubt(.tagebuch) {
-            besuchSatz(T("check.row.visits"), T("check.row.visits.plus"))
-        } else if let name = befund.name {
-            let b = daten.tagebuch.besuche(wlan: name)
-            if b.gesamt == 0 {
-                besuchSatz(T("check.row.visits.first"), T("check.row.visits.none"))
-            } else {
-                besuchSatz(T("check.row.visits.count", String(b.gesamt)), T("check.row.visits.protected", String(b.geschuetzt)))
-            }
-        } else {
-            besuchSatz(T("check.row.visits"), T("check.row.visits.noname"))
-        }
-    }
-
-    private func besuchSatz(_ titel: String, _ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(titel)
-                .font(HTStyle.Schrift.zeileMittel)
-                .foregroundStyle(HTStyle.Farbe.text)
-            Text(text)
-                .font(HTStyle.Schrift.zeile)
-                .foregroundStyle(HTStyle.Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Prüfpunkt mit kurzem Befund in einer Zeile; Antippen klappt die Erklärung auf.
-    private func protokollZeile(leuchte: LeuchtenFarbe, titel: String, kurz: String?, text: String, herkunft: Herkunft) -> some View {
+    /// Zeichen und Befund in einer Zeile; Antippen klappt Erklärung und Quelle auf.
+    private func protokollZeile(zeichen: Befundzeichen, titel: String, kurz: String, text: String, herkunft: Herkunft) -> some View {
         let auf = offen.contains(titel)
         return Button {
             withAnimation(.easeOut(duration: 0.2)) {
                 if auf { offen.remove(titel) } else { offen.insert(titel) }
             }
         } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Leuchte(farbe: leuchte)
-                    .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 1 }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(titel)
-                        .font(HTStyle.Schrift.zeilenTitel)
+            HStack(alignment: .center, spacing: 14) {
+                Image(systemName: zeichen.symbol)
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(zeichen.farbe)
+                    .frame(width: 26)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(kurz)
+                        .font(HTStyle.Schrift.satz)
                         .foregroundStyle(HTStyle.Farbe.text)
                     if auf {
                         Text(text)
-                            .font(HTStyle.Schrift.klein)
+                            .font(HTStyle.Schrift.zeile)
                             .foregroundStyle(HTStyle.Farbe.leise)
-                    } else if let kurz {
-                        Text(kurz)
+                        Text(verbatim: T("check.table.origin") + ": " + T(herkunft.textKey))
                             .font(HTStyle.Schrift.klein)
                             .foregroundStyle(HTStyle.Farbe.leise)
                     }
@@ -296,18 +249,18 @@ struct WLANAnsicht: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                HerkunftsMarke(herkunft: herkunft)
-                    .frame(maxWidth: 110, alignment: .trailing)
                 Image(systemName: auf ? "chevron.up" : "chevron.down")
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(HTStyle.Farbe.leise)
                     .accessibilityHidden(true)
             }
-            .padding(.vertical, 13)
+            .padding(.vertical, 10)
+            .frame(minHeight: 60)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(verbatim: titel + ": " + kurz + (auf ? ". " + text : "")))
     }
 
     // MARK: Erneut prüfen
@@ -362,5 +315,40 @@ struct WLANAnsicht: View {
             .foregroundStyle(HTStyle.Farbe.text)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 2)
+    }
+}
+
+/// Ergebnis eines Prüfpunkts als Zeichen: auch ohne Farbe lesbar.
+enum Befundzeichen: Equatable {
+    case kreuz, haken, achtung, strich
+
+    init(_ zeile: ZeugnisZeile, befund: WLANBefund) {
+        if WLANBewertung.herkunft(zeile, befund: befund) == .nichtPruefbar {
+            self = .strich
+            return
+        }
+        switch zeile.ampel {
+        case .rot: self = .kreuz
+        case .gruen: self = .haken
+        case .gelb: self = .achtung
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .kreuz: return "xmark"
+        case .haken: return "checkmark"
+        case .achtung: return "exclamationmark"
+        case .strich: return "minus"
+        }
+    }
+
+    var farbe: Color {
+        switch self {
+        case .kreuz: return HTStyle.Farbe.schlecht
+        case .haken: return HTStyle.Farbe.gut
+        case .achtung: return HTStyle.Farbe.warnung
+        case .strich: return HTStyle.Farbe.leise
+        }
     }
 }

@@ -38,7 +38,7 @@ struct Tagebuch: Codable, Equatable {
 
     /// Dieselbe Verbindung kann zweimal gemeldet werden (App und Tunnel-Erweiterung): dann ergänzen statt doppelt eintragen.
     mutating func eintragenOderErgaenzen(_ e: TagebuchEintrag) {
-        guard e.geschuetzt, let i = eintraege.firstIndex(where: { $0.geschuetzt && abs($0.beginn.timeIntervalSince(e.beginn)) < 60 }) else {
+        guard e.geschuetzt, let i = eintraege.firstIndex(where: { $0.geschuetzt && Self.istDieselbe($0, e) }) else {
             hinzufuegen(e)
             return
         }
@@ -55,6 +55,17 @@ struct Tagebuch: Codable, Equatable {
         alt.automatisch = alt.automatisch == false || e.automatisch == false ? false : (alt.automatisch ?? e.automatisch)
         alt.nurHeimnetz = alt.nurHeimnetz ?? e.nurHeimnetz
         eintraege[i] = alt
+    }
+
+    /// Zwei Meldungen derselben Verbindung: fast gleicher Beginn, oder eine kennt die Dauer nicht und liegt in der Zeit der anderen.
+    /// Zwei bekannte, nacheinander liegende Verbindungen bleiben zwei, auch wenn sie nur Sekunden auseinander liegen.
+    static func istDieselbe(_ a: TagebuchEintrag, _ b: TagebuchEintrag) -> Bool {
+        let spiel: TimeInterval = 5
+        if abs(a.beginn.timeIntervalSince(b.beginn)) <= spiel { return true }
+        guard (a.dauerUnbekannt == true) != (b.dauerUnbekannt == true) else { return false }
+        let (ohne, mit) = a.dauerUnbekannt == true ? (a, b) : (b, a)
+        let zeit = mit.beginn.addingTimeInterval(-spiel)...mit.beginn.addingTimeInterval(mit.dauer + spiel)
+        return zeit.contains(ohne.beginn)
     }
 
     mutating func leeren() { eintraege = [] }

@@ -29,6 +29,8 @@ final class TunnelController: ObservableObject {
     @Published var fehlerKey: String?
     /// Name der Konfiguration in den iOS-Einstellungen; enthält die ID des eingerichteten Zuhauses.
     @Published private(set) var eingerichteteID: UUID?
+    /// iOS hat die Regeln des Auto-Schutzes wirklich eingeschaltet. Nur dann darf die App „Auto-Schutz an“ sagen.
+    @Published private(set) var regelnAktiv = false
     /// Auto-Schutz nach Trennen von Hand pausiert (bis zum nächsten „Nach Hause tunneln“).
     @Published private(set) var autoPausiert = false
     /// Ende einer Pause mit Zeitwahl (nil = bis zum nächsten „Nach Hause tunneln“).
@@ -51,12 +53,18 @@ final class TunnelController: ObservableObject {
 
     /// Nur für Bildschirmfotos (`-demoVerbunden YES`): zeigt den verbundenen Zustand, ohne zu verbinden.
     private let demoVerbunden = UserDefaults.standard.bool(forKey: "demoVerbunden")
+    /// Weitere Belegbilder: `-demoZustand verbindet | fehler`.
+    private let demoZustand = UserDefaults.standard.string(forKey: "demoZustand")
+    private let beispiel = UserDefaults.standard.bool(forKey: "seedDemo")
 
     init() {
         if demoVerbunden {
             zustand = .verbunden
             verbundenSeit = Date(timeIntervalSinceNow: -42 * 60)
         }
+        if demoZustand == "verbindet" { zustand = .verbindet }
+        if demoZustand == "fehler" { fehlerKey = "error.server.noanswer" }
+        if beispiel { regelnAktiv = true }
         beobachter = NotificationCenter.default.addObserver(forName: .NEVPNStatusDidChange, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.statusUebernehmen() }
         }
@@ -82,7 +90,7 @@ final class TunnelController: ObservableObject {
 
     /// Liest die gespeicherte Konfiguration (beim Start und nach Rückkehr in die App).
     func laden() async {
-        guard !demoVerbunden else { return }
+        guard !demoVerbunden, !beispiel else { return }
         do {
             // Ist eine WireGuard-Konfiguration von Homevia eingeschaltet, gilt sie; sonst das iOS-eigene VPN.
             if let wg = try await wireGuard.eingeschaltet() {
@@ -97,6 +105,7 @@ final class TunnelController: ObservableObject {
             autoPausiert = AutoPause.istPausiert(regelnVorhanden: !(manager.onDemandRules ?? []).isEmpty,
                                                  eingeschaltet: manager.isOnDemandEnabled)
             if !autoPausiert { pauseSetzen(nil) }
+            regelnLesen()
             statusUebernehmen()
             protokollUebernehmen()
         } catch {
@@ -118,7 +127,7 @@ final class TunnelController: ObservableObject {
                 manager = NEVPNManager.shared()
                 try await ladenRoh()
                 guard let p = protokoll(fuer: home) else { return false }
-                TunnelVerkehr.aus(autoSchutz).anwenden(auf: p)
+                TunnelVerkehr.aus(autoSchutz, nurHeimnetz: home.nurHeimnetz == true).anwenden(auf: p)
                 manager.protocolConfiguration = p
                 manager.localizedDescription = KonfigName.text(fuer: home)
                 manager.isEnabled = true
@@ -132,6 +141,7 @@ final class TunnelController: ObservableObject {
             geladen = true
             eingerichteteID = home.id
             autoPausiert = false
+            regelnLesen()
             statusUebernehmen()
             return true
         } catch {
@@ -181,6 +191,8 @@ final class TunnelController: ObservableObject {
                 }
             }
             eingerichteteID = nil
+            regelnAktiv = false
+            autoPausiert = false
             manager = NEVPNManager.shared()
             statusUebernehmen()
         } catch {
@@ -218,6 +230,7 @@ final class TunnelController: ObservableObject {
                 try await ladenRoh()
             }
             autoPausiert = false
+            regelnLesen()
             pauseSetzen(nil)
             if manager is NETunnelProviderManager {
                 try manager.connection.startVPNTunnel(options: ["vonHand": NSNumber(value: true)])
@@ -237,6 +250,7 @@ final class TunnelController: ObservableObject {
             autoPausiert = true
             manager.isOnDemandEnabled = false
             do { try await speichernRoh() } catch { fehlerKey = Fehlertexte.schluessel(fuer: error) }
+            regelnLesen()
         }
         manager.connection.stopVPNTunnel()
     }
@@ -269,6 +283,7 @@ final class TunnelController: ObservableObject {
             try await speichernRoh()
             try await ladenRoh()
             autoPausiert = false
+            regelnLesen()
             pauseSetzen(nil)
         } catch {
             fehlerKey = Fehlertexte.schluessel(fuer: error)
@@ -287,8 +302,12 @@ final class TunnelController: ObservableObject {
 
     // MARK: Zustand
 
+    private func regelnLesen() {
+        regelnAktiv = eingerichteteID != nil && manager.isEnabled && manager.isOnDemandEnabled && !(manager.onDemandRules ?? []).isEmpty
+    }
+
     private func statusUebernehmen() {
-        guard !demoVerbunden else { return }
+        guard !demoVerbunden, !beispiel else { return }
         let vorher = zustand
         let neu = TunnelZustand(manager.connection.status)
         zustand = neu

@@ -84,7 +84,7 @@ extension HTStilSatz {
         feld: HTFarbPaar(0xF6F7F9, 0x16171C),
         linie: HTFarbPaar(0xE2E3E6, 0x2A2B31),
         haar: HTFarbPaar(0xECEDF0, 0x1F2026),
-        gut: HTFarbPaar(0x5FA80F, 0xB8E04A),
+        gut: HTFarbPaar(0x5AA50F, 0xB8E04A),
         vorsicht: HTFarbPaar(0xE8A33D, 0xF0B455),
         schlecht: HTFarbPaar(0xD92D2A, 0xFF6B6F),
         titelFett: "System-Semibold",
@@ -258,7 +258,8 @@ enum HTStyle {
         }
     }
 
-    /// Schriften wachsen mit Dynamic Type (`relativeTo`). Fehlt eine Datei, nimmt die App die Systemschrift.
+    /// Schriften wachsen mit Dynamic Type. Die Systemschrift tut das nur als Textstil: Eine feste Punktgröße blieb bei jeder
+    /// Einstellung gleich klein (Designprüfung 22.12.2026). Nur die sehr großen Zahlen (ab 40 pt) bleiben fest.
     enum Schrift {
         // Titel (Bai Jamjuree)
         static let ort = kopfSchrift(HTStyle.aktiv.titelFett, 22, .title2, .bold)
@@ -266,7 +267,6 @@ enum HTStyle {
         static let titelGross = kopfSchrift(HTStyle.aktiv.titelFett, 26, .title, .bold)
         static let frage = kopfSchrift(HTStyle.aktiv.titelFett, 23, .title2, .bold)
         static let zielName = kopfSchrift(HTStyle.aktiv.titelFett, 19, .title3, .bold)
-        static let wippe = kopfSchrift(HTStyle.aktiv.titelFett, 20, .title3, .bold)
         static let preis = kopfSchrift(HTStyle.aktiv.zahlLeicht ?? HTStyle.aktiv.titelFett, 52, .largeTitle, HTStyle.aktiv.leicht ? .light : .bold)
         static let taste = kopfSchrift(HTStyle.aktiv.titelFett, 19, .headline, .bold)
         static let knopf = kopfSchrift(HTStyle.aktiv.titelFett, 15, .subheadline, .bold)
@@ -288,7 +288,6 @@ enum HTStyle {
         static let streckenText = textSchrift(HTStyle.aktiv.textFett, 13, .footnote, .bold)
         static let reiter = textSchrift(HTStyle.aktiv.textMittel, 13, .caption2, .medium)
         static let reiterAktiv = textSchrift(HTStyle.aktiv.textFett, 13, .caption2, .bold)
-        static let wippeUnter = textSchrift(HTStyle.aktiv.textMittel, 13, .footnote, .medium)
 
         // Zahlen und Herkunft (Sometype Mono)
         static let etikett = monoSchrift(HTStyle.aktiv.monoNormal, 13, .caption2, .regular)
@@ -302,30 +301,53 @@ enum HTStyle {
         static let zielGross = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 46, .largeTitle, .light) } ?? titelGross
         /// Große leichte Ziffer der nummerierten Schritte beim Einrichten (Astra 4-a).
         static let schrittNummer = HTStyle.aktiv.zahlLeicht.map { kopfSchrift($0, 26, .title, .light) } ?? titel
-        /// Urteil in einem Satz (WLAN-Prüfung).
-        static let urteil = kopfSchrift(HTStyle.aktiv.titelHalbfett, 20, .title3, .semibold)
+        /// Urteil in einem Satz (WLAN-Prüfung) und die drei Aussagen vor dem Einrichten.
+        static let urteil = kopfSchrift(HTStyle.aktiv.titelHalbfett, 28, .title, .semibold)
+        static let grosseAussage = kopfSchrift(HTStyle.aktiv.titelHalbfett, 24, .title2, .semibold)
+        /// Dauer der laufenden Verbindung.
+        static let dauer = kopfSchrift(HTStyle.aktiv.zahlLeicht ?? HTStyle.aktiv.titelFett, 56, .largeTitle, .light)
         /// Titel einer Zeile (Befund, Schritt, weiteres Zuhause).
         static let aussage = textSchrift(HTStyle.aktiv.textFett, 17, .body, .bold)
         static let zeilenTitel = textSchrift(HTStyle.aktiv.textMittel, 16, .body, .medium)
         /// Herkunft einer Aussage („gemessen“, „vermutet“) in Grotesk statt Mono, gut lesbar.
         static let herkunft = textSchrift(HTStyle.aktiv.textMittel, 13, .footnote, .medium)
 
+        /// Textstil, der bei normaler Einstellung der gewünschten Größe am nächsten liegt; `nil` = große Zahl, feste Größe.
+        static func systemStil(_ groesse: CGFloat) -> Font.TextStyle? {
+            switch groesse {
+            case ..<14: return .footnote
+            case ..<16: return .subheadline
+            case ..<17: return .callout
+            case ..<19: return .body
+            case ..<22: return .title3
+            case ..<25: return .title2
+            case ..<31: return .title
+            case ..<40: return .largeTitle
+            default: return nil
+            }
+        }
+
+        private static func system(_ groesse: CGFloat, _ gewicht: Font.Weight, _ design: Font.Design = .default) -> Font {
+            guard let stil = systemStil(groesse) else { return .system(size: groesse, weight: gewicht, design: design) }
+            return .system(stil, design: design, weight: gewicht)
+        }
+
         private static func vorhanden(_ name: String) -> Bool {
             UIFont(name: name, size: 12) != nil
         }
 
         private static func kopfSchrift(_ name: String, _ groesse: CGFloat, _ stil: Font.TextStyle, _ gewicht: Font.Weight) -> Font {
-            vorhanden(name) ? Font.custom(name, size: groesse, relativeTo: stil) : Font.system(size: groesse, weight: gewicht)
+            vorhanden(name) ? Font.custom(name, size: groesse, relativeTo: stil) : system(groesse, gewicht)
         }
 
         private static func textSchrift(_ name: String, _ groesse: CGFloat, _ stil: Font.TextStyle, _ gewicht: Font.Weight) -> Font {
-            vorhanden(name) ? Font.custom(name, size: groesse, relativeTo: stil) : Font.system(size: groesse, weight: gewicht)
+            vorhanden(name) ? Font.custom(name, size: groesse, relativeTo: stil) : system(groesse, gewicht)
         }
 
         private static func monoSchrift(_ name: String, _ groesse: CGFloat, _ stil: Font.TextStyle, _ gewicht: Font.Weight) -> Font {
             vorhanden(name)
                 ? Font.custom(name, size: groesse, relativeTo: stil)
-                : Font.system(size: groesse, weight: gewicht, design: .monospaced)
+                : system(groesse, gewicht, .monospaced)
         }
     }
 
@@ -351,8 +373,6 @@ enum HTStyle {
         static let haltEinzug: CGFloat = 34
         /// Breite der nachgebauten iOS-Abfrage beim Einrichten.
         static let iosAbfrage: CGFloat = 270
-        static let wippeHoehe: CGFloat = 72
-        static let wippeAus: CGFloat = 74
         static let tastenUnterkante: CGFloat = HTStyle.aktiv.unterkante
         static let schalterBreite: CGFloat = HTStyle.aktiv.leicht ? 51 : 58
         static let schalterHoehe: CGFloat = HTStyle.aktiv.leicht ? 31 : 30

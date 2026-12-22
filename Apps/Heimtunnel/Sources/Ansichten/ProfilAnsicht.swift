@@ -121,7 +121,7 @@ struct ProfilAnsicht: View {
                 .toggleStyle(HTSchiebeschalter())
                 .padding(.vertical, 6)
                 if daten.autoSchutz.notbremse {
-                    Text(T("profile.auto.killswitch.help"))
+                    Text(T(daten.aktivesZuhause?.nurHeimnetz == true ? "profile.killswitch.homeonly" : "profile.auto.killswitch.help"))
                         .font(HTStyle.Schrift.mini)
                         .foregroundStyle(HTStyle.Farbe.leise)
                         .fixedSize(horizontal: false, vertical: true)

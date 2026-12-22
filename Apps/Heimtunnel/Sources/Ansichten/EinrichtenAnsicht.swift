@@ -83,7 +83,7 @@ struct EinrichtenAnsicht: View {
                 Button(T("homes.delete.confirm"), role: .destructive) {
                     guard let home = bearbeiten else { return }
                     Task {
-                        await TunnelBedienung.loeschen(home, daten: daten, tunnel: tunnel)
+                        await TunnelBedienung.loeschen(home, daten: daten, tunnel: tunnel, plus: plus)
                         schliessen()
                     }
                 }
@@ -480,6 +480,14 @@ struct EinrichtenAnsicht: View {
     // MARK: Bearbeiten
 
     private func vorbelegen() {
+        // Nur für Belegbilder: `-seedDemo YES -demoSchritt 1…3` zeigt die Dateneingabe.
+        let d = UserDefaults.standard
+        if d.bool(forKey: "seedDemo"), bearbeiten == nil, let s = Schritt(rawValue: d.integer(forKey: "demoSchritt")), s != .anleitung {
+            eingabe = EinrichtungsEingabe(name: "", art: .fritzIPSec, serverAdresse: "abc123xyz.myfritz.net", konto: "anna",
+                                          kennwort: "beispiel", gruppe: "anna", geheimnis: "beispiel")
+            schritt = s
+            return
+        }
         guard let home = bearbeiten, home.art != .wireGuard, schritt == .anleitung else { return }
         eingabe = daten.eingabe(fuer: home)
         schritt = .adresse

@@ -48,16 +48,6 @@ struct TagebuchAnsicht: View {
                 .font(HTStyle.Schrift.ortGross)
                 .foregroundStyle(HTStyle.Farbe.text)
                 .accessibilityAddTraits(.isHeader)
-            if plus.freischaltung.erlaubt(.tagebuch) {
-                Text(T("diary.saved.dot"))
-                    .font(HTStyle.Schrift.klein)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(T("diary.scope"))
-                    .font(HTStyle.Schrift.klein)
-                    .foregroundStyle(HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
     }
 
@@ -118,6 +108,14 @@ struct TagebuchAnsicht: View {
 
     private func tagesGruppe(_ g: TagesGruppe, gross: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
+            // Beim neuesten Tag zuerst die Dauer, direkt unter „Tagebuch“.
+            if gross, g.geschuetzteDauer > 0 {
+                Text(g.geschuetzteDauer.dauerText)
+                    .font(HTStyle.Schrift.zaehlwerk)
+                    .foregroundStyle(HTStyle.Farbe.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+            }
             HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
                 Text(tagTitel(g.tag))
                     .font(HTStyle.Schrift.zeilenTitel)
@@ -133,12 +131,6 @@ struct TagebuchAnsicht: View {
             }
             if gross {
                 if g.geschuetzteDauer > 0 {
-                    Text(g.geschuetzteDauer.dauerText)
-                        .font(HTStyle.Schrift.zaehlwerk)
-                        .foregroundStyle(HTStyle.Farbe.text)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .padding(.top, 10)
                     Text(dauerSatz(g))
                         .font(HTStyle.Schrift.zeile)
                         .foregroundStyle(HTStyle.Farbe.leise)
@@ -160,7 +152,7 @@ struct TagebuchAnsicht: View {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(g.eintraege) { e in
                     Haarlinie()
-                    eintragZeile(e)
+                    eintragZeile(e, laengste: g.eintraege.map(\.dauer).max() ?? 0)
                 }
             }
             .padding(.top, gross ? 18 : 8)
@@ -190,8 +182,16 @@ struct TagebuchAnsicht: View {
         return teile.joined(separator: " · ")
     }
 
-    private func eintragZeile(_ e: TagebuchEintrag) -> some View {
+    /// Länge der kleinen Röhre: Anteil an der längsten Verbindung des Tages. Ohne Tunnel oder ohne bekannte Dauer ein kurzes Stück.
+    static func anteil(_ e: TagebuchEintrag, laengste: TimeInterval) -> Double {
+        guard e.geschuetzt, e.dauerUnbekannt != true, laengste > 0 else { return 0.15 }
+        return max(0.05, min(1, e.dauer / laengste))
+    }
+
+    private func eintragZeile(_ e: TagebuchEintrag, laengste: TimeInterval) -> some View {
         VStack(alignment: .leading, spacing: 3) {
+            KleineRoehre(anteil: Self.anteil(e, laengste: laengste), geschuetzt: e.geschuetzt)
+                .padding(.bottom, 5)
             HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
                 Text(verbatim: zeitspanne(e))
                     .font(HTStyle.Schrift.uhrzeit)
@@ -210,9 +210,6 @@ struct TagebuchAnsicht: View {
                 .foregroundStyle(HTStyle.Farbe.text)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                if !e.geschuetzt {
-                    Leuchte(farbe: .rot, groesse: 6)
-                }
                 Text(unterzeile(e))
                     .font(HTStyle.Schrift.klein)
                     .foregroundStyle(HTStyle.Farbe.leise)
@@ -250,6 +247,10 @@ struct TagebuchAnsicht: View {
                         .accessibilityLabel(Text(T("diary.clear")))
                 }
             }
+            Text(T("diary.scope"))
+                .font(HTStyle.Schrift.mini)
+                .foregroundStyle(HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
             Text(T("diary.local"))
                 .font(HTStyle.Schrift.mini)
                 .foregroundStyle(HTStyle.Farbe.leise)
@@ -263,59 +264,21 @@ struct TagebuchAnsicht: View {
     }
 }
 
-/// Ein Tagesband 0–24 Uhr. Leicht: Haarlinie = ganzer Tag, 4-pt-Strecken mit runden Enden (grün mit Tunnel, rot ohne).
-/// Schwer (Fassung 1): Tunnel an = schwarzer Balken, ohne Tunnel = rot gestrichelt.
-struct TagesBand: View {
-    let abschnitte: [TagesAbschnitt]
+/// Die Röhre vom Start in klein: grün geschlossen mit Tunnel, rot gestrichelt ohne.
+struct KleineRoehre: View {
+    let anteil: Double
+    let geschuetzt: Bool
 
     var body: some View {
-        if HTStyle.aktiv.leicht {
-            ZStack {
-                Rectangle().fill(HTStyle.Farbe.haar).frame(height: 1)
-                BandStriche(abschnitte: abschnitte.filter(\.geschuetzt))
-                    .stroke(HTStyle.Farbe.gut, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                BandStriche(abschnitte: abschnitte.filter { !$0.geschuetzt })
-                    .stroke(HTStyle.Farbe.schlecht, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-            }
-        } else {
-            ZStack {
-                Rectangle().fill(HTStyle.Farbe.haar).frame(height: 2)
-                BandForm(abschnitte: abschnitte.filter(\.geschuetzt))
-                    .fill(HTStyle.Farbe.linie)
-                BandStriche(abschnitte: abschnitte.filter { !$0.geschuetzt })
-                    .stroke(HTStyle.Farbe.schlecht, style: StrokeStyle(lineWidth: 8, dash: [3, 3]))
+        GeometryReader { geo in
+            let breite = max(12, geo.size.width * anteil)
+            if geschuetzt {
+                Capsule().fill(HTStyle.Farbe.gut).frame(width: breite)
+            } else {
+                Capsule().strokeBorder(HTStyle.Farbe.schlecht, style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])).frame(width: breite)
             }
         }
-    }
-}
-
-/// Balken (8 pt hoch, Mitte) für die geschützten Abschnitte.
-struct BandForm: Shape {
-    let abschnitte: [TagesAbschnitt]
-
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        for a in abschnitte {
-            let x = rect.minX + rect.width * CGFloat(a.von)
-            let w = max(rect.width * CGFloat(a.bis - a.von), 4)
-            p.addRoundedRect(in: CGRect(x: x, y: rect.midY - 4, width: w, height: 8), cornerSize: CGSize(width: 2, height: 2))
-        }
-        return p
-    }
-}
-
-/// Mittellinien der ungeschützten Abschnitte (werden gestrichelt gezeichnet).
-struct BandStriche: Shape {
-    let abschnitte: [TagesAbschnitt]
-
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        for a in abschnitte {
-            let x = rect.minX + rect.width * CGFloat(a.von)
-            let w = max(rect.width * CGFloat(a.bis - a.von), 6)
-            p.move(to: CGPoint(x: x, y: rect.midY))
-            p.addLine(to: CGPoint(x: x + w, y: rect.midY))
-        }
-        return p
+        .frame(height: 6)
+        .accessibilityHidden(true)
     }
 }
