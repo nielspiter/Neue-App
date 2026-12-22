@@ -1,5 +1,74 @@
 # Nachprüfung Lichtung (FotoSaldo) · Zweig claude/speicher-leitbild
 
+## Lauf 2 · 22.12.2026 · Code 933b70cbf · App-Tests in 51036452343 grün (92 + 3), Kern-Tests ohne Mac abgebrochen · Fotos 51011918367
+Nachprüfer: neuer frischer Unter-Agent, hat nicht gebaut, kannte weder alte Noten noch Ziel.
+**Ergebnis: nicht bestanden → Lauf 3.** Design kommt mit Einzelkorrekturen kaum voran (Summe 39 → 40): in Lauf 3 Weg wechseln.
+
+| Note | vorher | Lauf 1 | Lauf 2 |
+|---|---|---|---|
+| leicht/modern | 7 | 8,5 | 8,5 |
+| menschlich statt KI | 6 | 8 | 8 |
+| eigenständig | 7 | 8 | 7,5 |
+| Klarheit | 7 | 7,5 | 8,5 |
+| Handwerk | 6 | 7 | 7,5 |
+
+Alle 37 Bilder einzeln angesehen, Noten vor Teil B festgelegt. A = Apps/Lichtung, S = A/Sources. „Nachbau“ = Ablauf-Regeln in Python nachgebaut; er liefert bei allen Beispielen aus ExpirySafetyTests dasselbe wie dort verlangt.
+**1. Noten**
+- Leicht/modern **8,5**: 3-start hat viel Luft, eine große Zahl, einen Knopf; 4-abgelaufen ist deutlich dichter.
+- Menschlich statt KI **8**: Kassenzettel (7-bilanz) und echte Fotos wirken gemacht; 9-ich und 1-fragebogen sind Standardware.
+- Eigenständig **7,5**: Der Zettel ist ein echtes Markenzeichen, kommt aber nur nach dem Löschen; Start und Ich ähneln den iOS-Einstellungen.
+- Klarheit **8,5**: 3-start und 6-durchgang versteht man sofort; 4-abgelaufen nennt „abgeholt?“ zugleich „sicher vorbei“.
+- Handwerk **7,5**: 5-serie-grosse-schrift hat eine leere weiße Fläche und keinen Grund am bleibenden Bild; 9-ich hat andere Ränder; 9g zeigt „GB“ auf Französisch.
+**2. Gestaltungsaufgaben**
+1. **3-start (Markenzeichen)**: Saldo als Auszug zeigen: Doppellinie (2 × 1,5 pt) unter „2,4 GB“, Zeilenkarte mit 6-pt-Zahnkante wie in 7-bilanz. Abnahme: Start ohne Namen als FotoSaldo erkennbar.
+2. **3-start**: Serien, Duplikate und Alte Screenshots haben denselben Punkt (#8DBDF8). Drei Stufen (#4A95F5, #8DBDF8, #B5D3FA), gleich im Balken. Abnahme: jede Zeile im Balken zuordenbar.
+3. **4-abgelaufen**: „Im Bild: 23.11. – abgeholt?“ ist vorgewählt und zählt zu „12 sicher vorbei“. Abholcodes nicht vorwählen oder „Abholfrist 23.11. – vorbei“ schreiben. Abnahme: keine Frage in einer blau angehakten Zeile.
+4. **5-serie-grosse-schrift**: Rund 75 pt Leere unter „Löschen …“ entfernen, dafür „Schärfstes“ ans große Bild. Abnahme: Grund sichtbar, keine Leerfläche.
+5. **9-ich**: Titel sitzt rund 30 pt tiefer und 5 pt weiter links als bei 4 und 5b; „Unbegrenzt löschen“ und „FotoSaldo Voll freischalten“ sind doppelt. Abnahme: gleiche Titelhöhe, ein Abo-Weg im ersten Bild.
+6. **9g**: Französisch „6,1 Go“ statt „GB“ (S/Engine/ByteFormat.swift:15). Abnahme: 9g zeigt Go/Mo.
+**3. Aufgaben**
+| ID | Urteil | Beleg |
+| --- | --- | --- |
+| G1, G3, G4 | bestanden | 3-start (20 MB + 1,0 + 1,0 + 0,36 = 2,4 GB), 5b, 4-abgelaufen |
+| G2 | bestanden | 5-serie-grosse-schrift: zwei Bilder mit Grund sichtbar |
+| G5 | halb | Grund gleich; Knopf in 1-fragebogen rund 49 pt, in 2-fotozugriff 54 pt (Kern) |
+| G6 | bestanden | 9b, 8-videos |
+| P1, Fehler 1 | **halb** | Genannte Sätze geschützt (ExpirySafetyTests), „0 falsch sicher“ erneut widerlegt (4.1); 20 echte Screenshots fehlen |
+| P2, Fehler 2 | bestanden | Test der genauen Reihenfolge, 120 Zufallsabläufe, UI-Test (98 s) passed. Rest: 4.3, 4.4 |
+| P3 | bestanden | testFirstOfMonthShowsLastMonth; Mitteilung öffnet den Durchgang (nur Quelltext) |
+| P4 | bestanden | testUnreadScreenshotIsMarked…, 8d; aber 4.2 |
+| P5 | bestanden | UI-Test spielt Video; über 100 MB und iCloud nur am Gerät |
+| P6 | bestanden | testSixThousandPhotosAreAllChecked, testMoreThanTwelveCopiesAreFound, testTimeLimitIsReported |
+| P7 | nur am Gerät prüfbar | Zeitgrenzen nur künstlich getestet |
+| P8 | bestanden | 9d, testMoreThanFreeLimitOffersPart, testUserCancelIsNoError |
+| D1–D6 | bestanden | 3-start, 6, 7, 5, 9c, auch 9c-französisch ohne angeschnittene Karte |
+| Fehler 3, 4 | bestanden | testKeptInPassIsInNoProposal, testOwnChoiceIsSaved… (mit Neustart) |
+| Fehler 5, 6 | bestanden | testCopiesNeedSameContent, testChainOfSimilarShotsIsNotOneSeries; echte Prüfsumme über alle Dateiteile |
+| Fehler 7 | bestanden | testNoPrivateInterfaces, eigene Suche ebenfalls leer |
+| Fehler 8, 9 | bestanden | testBigNumberIsTheSum…, testEstimatesAreAlwaysMarked; keine Stelle ohne „ca.“ gefunden |
+| Fehler 10–12 | bestanden | testParcelShowsDateFromImage; 9b ohne Beispielpreis (Preise nur von Apple, Quelltext) |
+| Fehler 13 | halb, **braucht Inhaber** | Speicherliste ergänzt; Name, Anschrift, Support-E-Mail sind Platzhalter; dazu 4.7 |
+| Fehler 14 | bestanden | 9a |
+| Fehler 15 | halb | Eigene Daten weg (testResetLeavesOnlyTheFreeCounter); Rest 4.6, 4.7 |
+| Fehler 16 | bestanden | 9f, 9g, 9h. Mangel im Kern: Abbuchungstag nur in iPhone-Sprache, daher fehlt er in 9f |
+| Fehler 17 | bestanden | testLastScanIsRemembered |
+**4. Fehler in der App, schwerster zuerst** (iOS fragt immer noch einmal, 30 Tage zurückholbar)
+1. **Noch gültige Tickets weiter „sicher“ und vorgewählt** (S/Engine/ExpiryParser.swift, Nachbau, Aufnahme 1.10.2026). Zeitraum: „Conference ticket / Event Oct 18–20, 2026“ gilt nur bis 18.10. Mehrtägig: „Hotel Reservierung / Anreise 18.10.2026 / drei Nächte“ und „Abreise Sonntag“. Weiter gültig: „Einlass 18.10.2026 / gültig 1 Jahr“, „Einlass ab 18.10.2026“, „Deutschlandticket / Beginn 01.10.2026“, „entfällt, Ticket behält Gültigkeit“. Geldwert: „Gutschein 25 € / gültig bis 31.10.2026“. Die Wortlisten fangen nur bekannte Sätze. Lösung: Vorwahl nur bei positiver Regel (z. B. Bordkarte mit genau einem Flugtag), alles andere „zum Prüfen“. Abnahme: diese Sätze als Test, nicht `isSure`.
+2. **„Kein Datum erkannt“ stimmt nicht**: „Garantie bis 12.03.2028“, „Arzttermin 12.03.2027“, „Vertrag Laufzeit bis 31.12.2027“ ergeben keinen Befund (evaluate, Zweig `.other`). Über 1 Jahr alt zählen sie zu „können weg“, und „Alle wählen“ nimmt sie mit. Abnahme: Datum in der Zukunft → nie in Alte Screenshots.
+3. **Rückgängig nach dem Löschen**: Der Verlauf wird nach „Je ein Bild behalten“ oder „Nur die ersten 112 löschen“ nicht geleert (PassView.swift:194). Der Pfeil holt Gelöschtes als „vorgemerkt“ zurück; der Start zählt es dauerhaft mit, weil sync es nicht mehr kennt. Das eben behaltene letzte Bild ist wieder vorgemerkt; nach neuer Durchsicht fragt nur noch iOS. Abnahme: Test, danach Vormerkungen leer und Bild behalten.
+4. **Favorit löschbar**: Im Durchgang vorgemerkt, danach in der Fotos-App zum Favoriten gemacht: DeletionGuard.swift:58–65 prüft Favoriten dort nicht. Abnahme: Test, App fragt oder nimmt ihn vom Stapel.
+5. **Durchgang ohne Fotozugriff** sagt „Hier gibt es keine Bilder. Wähle oben einen anderen Monat.“ (RootView ohne Zugriffsprüfung); ebenso während der ersten Durchsicht. Abnahme: Zugriffsseite bzw. Fortschritt, mit Bild.
+6. **„Alle Daten löschen“ während einer Durchsicht**: Die alte wird verworfen, eine neue startet nicht (LibraryStore.swift:255, 272). Der Start zeigt „sieht deine Mediathek durch …“, bis man die App verlässt und zurückkommt. Abnahme: Test, neue Durchsicht startet.
+7. **Webseiten**: privacy.html sagt, auch der Bewertungs-Merker werde gelöscht; `core.reviewAskedVersion` bleibt. support.html rät „Alle löschen“ in „Zuletzt gelöscht“, die App warnt genau davor.
+8. Klein: Blaue 14-pt-Schrift auf Weiß hat 4,2 : 1 (Ziel 4,5). „Wieder vorschlagen“ in Ich hebt alles Behaltene ohne Rückfrage auf.
+**5. Nicht geprüft oder nicht belegt**
+- „TEST SUCCEEDED“ steht im Protokoll; die 92 Einzeltests sind dort nicht namentlich belegt, Kern-Tests liefen nicht. Punkte 4.3–4.6 folgen aus dem Quelltext, nicht aus einem Lauf.
+- Ohne Bild: leerer Zustand, Durchsicht läuft, Fehler beim Löschen, Sprachen außer DE/EN/FR (Übersetzungen vollständig), Neustart nur als Test. Kein Netz ist kaum betroffen.
+- Nur am Gerät: iCloud „Speicher optimieren“, Tempo bei großer Mediathek, Serienaufnahmen der iPhone-Kamera und geteilte Mediathek (kommen im Quelltext nicht vor), nicht löschbare Bilder in einer Auswahl.
+- Größte fehlende Funktion (eigenes Wissen): Videos verkleinern statt löschen, wie es führende Aufräum-Apps anbieten.
+Urteil: Noch nicht freigeben. Die Lösch-Reihenfolgen vom letzten Mal sind behoben, aber gültige Tickets werden weiter als „sicher“ vorgewählt (4.1); danach 4.2 bis 4.6 beheben, und der Inhaber muss die Kontaktdaten eintragen.
+
+
 ## Lauf 1 · 22.12.2026 · Code 5f297bff8 · CI 50960147661 grün (65 + 2 Tests) · Fotos 50960683259
 Nachprüfer: frischer Unter-Agent, hat nicht gebaut, kannte weder alte Noten noch Ziel.
 **Ergebnis: nicht bestanden → Lauf 2.**
