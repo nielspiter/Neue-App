@@ -370,6 +370,10 @@ struct OtherDeadline: View {
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(isClosed ? Palette.ink : Letters.tint(days: plan.date.map { Letters.daysLeft(until: $0) }))
                 .fixedSize(horizontal: false, vertical: true)
+            if plan.date == nil {
+                Text(plan.missingQuote ? T("deadline.notFound.body") : T("deadline.noPeriod.body"))
+                    .font(.body).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
+            }
             if !deadline.description.isEmpty {
                 Text(deadline.description).font(.body).readingDirection(of: deadline.description)
             }

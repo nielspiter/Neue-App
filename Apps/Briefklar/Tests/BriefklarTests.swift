@@ -222,7 +222,15 @@ final class BriefklarTests: XCTestCase {
         let plan = DeadlineRules.plan(for: analysis, receivedAt: day("2026-11-24"), country: "DE", calendar: berlin)
         XCTAssertNil(plan.date)
         XCTAssertTrue(plan.missingQuote)
+        // Die klare Einspruchsfrist rückt nach vorn, die Zahlung bleibt als unklare Frist sichtbar, ohne Zahl.
+        let item = LetterCase(analysis: analysis, pages: [])
+        XCTAssertEqual(item.analysis?.deadline.kind, "objection")
+        XCTAssertEqual(item.dueDates.map(\.kind), ["objection"])
+        XCTAssertEqual(item.analysis?.otherDeadlines.map(\.kind), ["pay"])
+        // Ohne weitere Frist gibt es gar keine Zahl.
+        analysis.otherDeadlinesRaw = nil
         XCTAssertNil(LetterCase(analysis: analysis, pages: []).deadline)
+        XCTAssertTrue(LetterCase(analysis: analysis, pages: []).isUnclear)
     }
 
     /// Zahlung und Einspruch sind zwei Fristen, jede mit eigener Stelle und eigener Rechnung.
