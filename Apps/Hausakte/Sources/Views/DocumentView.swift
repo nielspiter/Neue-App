@@ -111,11 +111,12 @@ struct DocumentView: View {
                 if new?.remind == true { Task { await ReminderPlanner.askAndPlan(store: store); status = await ReminderStatus.current() } }
             }
         }
-        .confirmationDialog(T("doc.deleteConfirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
+        .alert(T("doc.deleteConfirm"), isPresented: $confirmDelete) {
             Button(T("doc.delete"), role: .destructive) {
                 store.delete(doc)
                 dismiss()
             }
+            Button(T("common.cancel"), role: .cancel) {}
         }
         .alert(T("doc.rename"), isPresented: $renaming) {
             TextField(T("filing.titlePlaceholder"), text: $newTitle)

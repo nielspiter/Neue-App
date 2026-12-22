@@ -29,7 +29,7 @@ struct FolderView: View {
 
                 if !folder.expectedKinds.isEmpty {
                     SectionLabel(title: T("folder.check"),
-                                 detail: check.isComplete ? T("folder.complete") : T("folder.gaps", check.missing.count))
+                                 detail: check.isComplete ? nil : T("folder.gaps", check.missing.count))
                         .padding(.top, 22)
                     VStack(spacing: 0) {
                         ForEach(Array(folder.expectedKinds.enumerated()), id: \.element.id) { i, kind in
@@ -98,13 +98,14 @@ struct FolderView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(doc.title).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
                 let person = store.person(doc.personID)?.name ?? T("person.household")
-                Text(doc.kind.title + " · " + person + " · " + T("doc.pages", doc.pageCount))
+                let kind = doc.kind.title == doc.title ? [] : [doc.kind.title]
+                Text((kind + [person, T("doc.pages", doc.pageCount)]).joined(separator: " · "))
                     .font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
                 if let d = doc.deadline {
                     Text(d.kind.label + " " + d.date.numeric).font(Typo.text(14, .semibold, .subheadline))
                         .foregroundStyle(daysUntil(d.date) <= 30 ? Palette.warn : Palette.quiet)
                 } else if doc.missingDeadline {
-                    Text(T("deadline.enter")).font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(Palette.warn)
+                    Text(T("deadline.enterRow")).font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(Palette.warn)
                 }
             }
             Spacer()

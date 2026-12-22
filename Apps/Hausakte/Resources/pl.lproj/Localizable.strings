@@ -303,3 +303,5 @@
 "access.error" = "Zakup nie został sfinalizowany";
 "access.none.title" = "Nie znaleziono zakupu";
 "access.none.body" = "To konto Apple nie ma aktywnej subskrypcji ani jednorazowego zakupu Folenda.";
+"tab.emergency.short" = "Teczka";
+"deadline.enterRow" = "Proszę podać termin";

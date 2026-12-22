@@ -97,7 +97,7 @@ enum DemoPaper {
             text("P<D<<BERGER<<TOBIAS<<<<<<<<<<<<<<<<<<", 60, 430, 18, .regular, ink, mono: true)
         case .registration:
             box(CGRect(x: 0, y: 0, width: a4.width, height: a4.height), UIColor(red: 0.89, green: 0.95, blue: 0.89, alpha: 1))
-            text(line(0), 50, 48, 16, .bold, UIColor(red: 0.10, green: 0.35, blue: 0.22, alpha: 1))
+            text(line(0), 50, 50, 14.5, .bold, UIColor(red: 0.10, green: 0.35, blue: 0.22, alpha: 1))
             for row in 0..<9 {
                 for col in 0..<3 {
                     frame(CGRect(x: 50 + CGFloat(col) * 165, y: 96 + CGFloat(row) * 46, width: 165, height: 46),
@@ -161,7 +161,7 @@ enum DemoPaper {
             }
         case .will:
             box(CGRect(x: 0, y: 0, width: 18, height: a4.height), UIColor(red: 0.18, green: 0.55, blue: 0.55, alpha: 1))
-            text(line(0), 60, 62, 27, .light, UIColor(red: 0.10, green: 0.40, blue: 0.42, alpha: 1))
+            text(line(0), 60, 64, 24, .regular, UIColor(red: 0.10, green: 0.40, blue: 0.42, alpha: 1))
             text(line(1), 60, 108, 14)
             paragraphs(9, x: 60, y: 150, width: 460)
             let sign = UIBezierPath()

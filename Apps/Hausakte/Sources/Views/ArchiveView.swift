@@ -94,7 +94,7 @@ struct ArchiveView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .surfaceBox()
         .padding(.horizontal, 20).padding(.top, 16)
-        .confirmationDialog(T("store.rebuildConfirm"), isPresented: $confirmRebuild, titleVisibility: .visible) {
+        .alert(T("store.rebuild"), isPresented: $confirmRebuild) {
             Button(T("store.rebuild")) {
                 do {
                     try store.rebuild()
@@ -103,6 +103,9 @@ struct ArchiveView: View {
                     store.saveFailed = true
                 }
             }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("store.rebuildConfirm"))
         }
     }
 

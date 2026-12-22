@@ -6,6 +6,7 @@
 3-fristen -shotStage 2 -seedDemo YES -startTab deadlines
 4-notfallmappe -shotStage 2 -seedDemo YES -startTab emergency
 5-ich -shotStage 2 -seedDemo YES -startTab me
+21-ich-mitte -shotStage 2 -seedDemo YES -startTab me -shotScreen ichmitte
 18-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotScreen ichunten
 6-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 11-papier -shotStage 2 -seedDemo YES -shotScreen papier
@@ -22,6 +23,7 @@
 9-en-fristen -shotStage 2 -seedDemo YES -startTab deadlines -app.language en
 16-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
 26-fr-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotScreen ichunten -app.language fr
+29-fristen-grosse-schrift -shotStage 2 -seedDemo YES -startTab deadlines -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 dark
 7-akte-dunkel -shotStage 2 -seedDemo YES -startTab archive
 27-begruessung-dunkel -shotStage 0

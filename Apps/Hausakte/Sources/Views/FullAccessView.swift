@@ -129,12 +129,10 @@ struct FullAccessView: View {
         let free: Cell
         let full: Cell
 
-        /// „Gratis: 15 · Voll: ohne Limit“.
-        var values: String {
-            let a: String = T("access.free") + ": " + free.spoken
-            let b: String = T("me.voll") + ": " + full.spoken
-            return [a, b].joined(separator: " · ")
-        }
+        var freeLine: String { T("access.free") + ": " + free.spoken }
+        var fullLine: String { T("me.voll") + ": " + full.spoken }
+        /// „Gratis: 15, Voll: ohne Limit“.
+        var values: String { [freeLine, fullLine].joined(separator: ", ") }
     }
 
     private var rows: [Row] {
@@ -154,15 +152,15 @@ struct FullAccessView: View {
                     }
             }
         }
-        .padding(.leading, 16).padding(.trailing, isLarge ? 16 : 6)
+        .padding(.horizontal, 16)
         .surfaceBox()
     }
 
     private var comparisonHead: some View {
         HStack(spacing: 0) {
             Spacer(minLength: 0)
-            Text(T("access.free")).foregroundStyle(Palette.sub).frame(width: 76)
-            Text(T("me.voll")).foregroundStyle(Palette.ink).frame(width: 84)
+            Text(T("access.free")).foregroundStyle(Palette.sub).frame(width: 72)
+            Text(T("me.voll")).foregroundStyle(Palette.ink).frame(width: 78)
         }
         .font(Typo.text(14, .semibold, .subheadline))
         .lineLimit(1).minimumScaleFactor(0.7)
@@ -241,7 +239,8 @@ struct FullAccessView: View {
             if isBuying {
                 ProgressView().tint(Palette.onTab)
             } else {
-                Text(buyTitle).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
+                Text(buyTitle).font(Typo.capped(17, limit: 23, .semibold, .headline))
+                    .lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
             }
         }
         .buttonStyle(.slab)
@@ -265,7 +264,7 @@ struct FullAccessView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) {
+                HStack(spacing: 0) {
                     restoreLink
                     Text("·").accessibilityHidden(true)
                     termsLink
@@ -290,7 +289,7 @@ struct FullAccessView: View {
     }
 
     private func linkLabel(_ title: String) -> some View {
-        Text(title).lineLimit(1).fixedSize().frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        Text(title).lineLimit(1).fixedSize().padding(.horizontal, 10).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
     }
 
     private var restoreLink: some View {
@@ -351,7 +350,8 @@ private struct ComparisonRow: View {
         if stacked {
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.title).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink)
-                Text(row.values).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                Text(row.freeLine).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                Text(row.fullLine).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -360,8 +360,8 @@ private struct ComparisonRow: View {
                 Text(row.title).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                cell(row.free, Palette.sub).frame(width: 76)
-                cell(row.full, Palette.ink).frame(width: 84)
+                cell(row.free, Palette.sub).frame(width: 72)
+                cell(row.full, Palette.ink).frame(width: 78)
             }
         }
     }

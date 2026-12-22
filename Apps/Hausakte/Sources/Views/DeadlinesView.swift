@@ -14,6 +14,12 @@ struct DeadlinesView: View {
     @State private var showDone = false
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Nebeneinander, bei sehr großer Schrift untereinander.
+    private var pair: AnyLayout {
+        typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+    }
 
     var body: some View {
         let upcoming = store.upcoming()
@@ -168,7 +174,7 @@ struct DeadlinesView: View {
 
     /// Deutlich, dass keine Erinnerung kommt, und der eine Schritt dagegen.
     private func remindersOff(_ status: ReminderStatus) -> some View {
-        HStack(spacing: 12) {
+        pair {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("deadlines.off")).font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
                 if status == .denied {
@@ -176,7 +182,7 @@ struct DeadlinesView: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
             Button {
                 Task {
                     switch status {
@@ -211,9 +217,9 @@ struct DeadlinesView: View {
         let urgent = isSoon(doc)
         let person = store.person(doc.personID)?.name
         return VStack(alignment: .leading, spacing: 8) {
-            HStack {
+            pair {
                 TagChip(text: daysLeftText(days), color: urgent ? Palette.warn : Palette.quiet)
-                Spacer()
+                if !typeSize.isAccessibilitySize { Spacer() }
                 Text(capitalized(d?.kind.label ?? "")).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.sub)
             }
             Text(d?.date.dayMonthShort ?? "")
@@ -235,7 +241,7 @@ struct DeadlinesView: View {
                 .accessibilityHint(T("doc.original"))
                 .padding(.top, 4)
             }
-            HStack(spacing: 10) {
+            pair {
                 Button(T("doc.editDeadline")) { editing = doc }
                 Button(T("deadline.markDone")) { markDone(doc) }
             }
@@ -291,12 +297,13 @@ struct DeadlinesView: View {
                 Text(d?.date.dayNumber ?? "").font(Typo.hero(30)).foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.6)
                 Text(d?.date.monthShort ?? "").font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.sub)
-                    .lineLimit(1)
+                    .lineLimit(1).minimumScaleFactor(0.6)
                 if otherYear {
                     Text(d?.date.yearString ?? "").font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.sub)
+                        .lineLimit(1).minimumScaleFactor(0.6)
                 }
             }
-            .frame(width: 48)
+            .frame(width: typeSize.isAccessibilitySize ? 72 : 48)
             VStack(alignment: .leading, spacing: 3) {
                 Text(doc.title).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)

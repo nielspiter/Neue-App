@@ -303,3 +303,5 @@
 "access.error" = "Kauf nicht abgeschlossen";
 "access.none.title" = "Kein Kauf gefunden";
 "access.none.body" = "Zu diesem Apple Account gibt es für Folenda kein aktives Abo und keinen Einmalkauf.";
+"tab.emergency.short" = "Notfallmappe";
+"deadline.enterRow" = "Frist bitte eintragen";

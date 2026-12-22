@@ -97,7 +97,8 @@ struct RootView: View {
     }
 
     private var screens: some View {
-        ZStack(alignment: .bottom) {
+        // Die Leiste steht unter dem Inhalt, nicht darüber: So ist auf jeder Seite auch das Ende ganz zu sehen.
+        VStack(spacing: 0) {
             Group {
                 switch nav.tab {
                 case .archive: ArchiveView()
@@ -110,8 +111,6 @@ struct RootView: View {
             .background(Palette.paper.ignoresSafeArea())
             // Beim Scrollen läuft nichts unter Uhrzeit und Akku hindurch.
             .overlay(alignment: .top) { Color.clear.frame(height: 0).background(Palette.paper.ignoresSafeArea(edges: .top)) }
-            // Platz für die Leiste, damit nichts verdeckt wird.
-            .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: Self.barHeight) }
 
             bar
         }
@@ -165,7 +164,7 @@ struct RootView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(T("tab.scan"))
             .accessibilityIdentifier("scanButton")
-            tabButton(.emergency, T("tab.emergency"), .emergency)
+            tabButton(.emergency, T("tab.emergency.short"), .emergency, spoken: T("tab.emergency"))
             tabButton(.me, T("tab.me"), .person)
         }
         .padding(.horizontal, 6)
@@ -175,7 +174,7 @@ struct RootView: View {
         .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: 1) }
     }
 
-    private func tabButton(_ tab: AppNav.Tab, _ title: String, _ glyph: Glyph) -> some View {
+    private func tabButton(_ tab: AppNav.Tab, _ title: String, _ glyph: Glyph, spoken: String? = nil) -> some View {
         let on = nav.tab == tab
         return Button {
             if !on { Haptics.tick() }
@@ -190,7 +189,7 @@ struct RootView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(title)
+        .accessibilityLabel(spoken ?? title)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
