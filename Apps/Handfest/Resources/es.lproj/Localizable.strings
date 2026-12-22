@@ -160,7 +160,7 @@
 "more.tax" = "Número fiscal y NIF-IVA";
 "more.bank" = "Datos bancarios";
 "more.smallBusiness" = "Pequeña empresa (sin IVA)";
-"more.smallBusiness.footer" = "Las pequeñas empresas no cobran IVA. Tu asesor fiscal puede decirte si esto te aplica.";
+"more.smallBusiness.footer" = "Las pequeñas empresas no cobran IVA. Tu asesor fiscal puede decirte si esto te aplica. Al cambiarlo se actualizan artículos, presupuestos y borradores; las facturas enviadas no cambian.";
 "more.paymentDays" = "Plazo de pago: %d días";
 "more.local" = "Presupuestos, facturas, clientes e historial permanecen en este iPhone. Solo se envía una foto a la IA, y solo cuando usas «Desde foto».";
 "company.footer" = "Estos datos aparecen en cada presupuesto y factura. La factura electrónica necesita una persona de contacto, correo electrónico y teléfono.";
@@ -198,9 +198,9 @@
 "check.buyerName" = "Nombre del cliente";
 "check.buyerName.fix" = "Elige un cliente en la parte superior del documento";
 "check.buyerAddress" = "Dirección del cliente";
-"check.buyerAddress.fix" = "Añade calle, código postal y ciudad al cliente";
+"check.buyerAddress.fix" = "Completa calle, código postal, ciudad y país del cliente";
 "check.number" = "Número correlativo";
-"check.number.fix" = "Introduce un número en el documento";
+"check.number.fix" = "Indica el número en el documento; cada número solo una vez";
 "check.serviceDate" = "Fecha del servicio";
 "check.serviceDate.fix" = "Elige la fecha del servicio en el documento";
 "check.items" = "Partidas revisadas";
@@ -213,8 +213,8 @@
 "check.sellerContact.fix" = "En Más › Empresa y contacto";
 "check.buyerReference" = "Referencia del comprador (administraciones: Leitweg-ID)";
 "check.buyerReference.fix" = "Pedírsela al cliente e introducirla aquí";
-"check.iban" = "IBAN (factura electrónica)";
-"check.iban.fix" = "En Más › Datos bancarios";
+"check.iban" = "IBAN";
+"check.iban.fix" = "En Más › Datos bancarios; la longitud y los dígitos de control deben ser correctos";
 "check.dueDate" = "Fecha de vencimiento (factura electrónica)";
 "check.dueDate.fix" = "Elige la fecha de vencimiento en el documento";
 "pdf.number" = "Número";
@@ -535,7 +535,7 @@
 /* Pflichtangaben, Schlussrechnung, Sperre (Prüfbericht P1–P5) */
 "note.reverseCharge" = "Steuerschuldnerschaft des Leistungsempfängers – inversión del sujeto pasivo (§ 13b UStG).";
 "note.insert" = "Insertar nota";
-"delete.message" = "Se borrarán de este iPhone: presupuestos, facturas, pagos, clientes, artículos, datos de la empresa con logotipo, fotos, firmas y tus respuestas del cuestionario. No se puede deshacer. Las facturas deben conservarse durante un plazo legal: guárdalas antes. Tu suscripción sigue activa.";
+"delete.message" = "Se borrarán de este iPhone: presupuestos, facturas, pagos, clientes, artículos, datos de la empresa con logotipo, fotos, firmas y tus respuestas del cuestionario. También se borran los archivos antiguos conservados y las copias de las facturas enviadas. No se puede deshacer. Las facturas deben conservarse durante un plazo legal: guárdalas antes. Tu suscripción sigue activa.";
 "sum.subtotal" = "Subtotal neto";
 "sum.restNet" = "Importe restante neto";
 "sum.restGross" = "Importe restante";
@@ -558,13 +558,13 @@
 "editor.sendAgain" = "Enviar de nuevo";
 "editor.copyAsNew" = "Copiar como factura nueva";
 "final.openDeduction" = "Anticipo descontado aún sin pagar: %@";
-"lock.sent" = "Enviada el %@ y, por tanto, cerrada. Para cambiarla, anúlala o haz una copia.";
+"lock.sent" = "Enviada el %@ y, por tanto, cerrada. Para cambiarla, anúlala y cópiala como factura nueva.";
 "lock.cancelled" = "Anulada por %@. Ambas se conservan.";
 "lock.storno" = "Anulación de %@. Debe coincidir exactamente con el original y no se puede cambiar.";
 "lock.gap" = "La factura ya está emitida. Para completarla, anúlala y haz una nueva.";
 "offer.openInvoice" = "Abrir factura";
 "offers.others" = "Otros presupuestos";
-"pay.draftHint" = "La factura aún no se ha enviado.";
+"pay.draftHint" = "Podrás registrar pagos cuando la factura esté marcada como enviada.";
 "paper.company.add" = "Tu membrete: añade la empresa";
 "paper.fromPhoto" = "Desde foto";
 "paper.fromArticles" = "De artículos";
@@ -573,7 +573,7 @@
 "send.ask.title" = "¿Se ha enviado al cliente?";
 "send.ask.no" = "Todavía no";
 "send.mark.title" = "¿Marcar como enviada?";
-"send.mark.message" = "Después la factura queda cerrada: solo se cambia anulándola o con una copia.";
+"send.mark.message" = "Después la factura queda cerrada. Para cambiarla tendrías que anularla y copiarla como factura nueva.";
 "send.button.offer" = "Enviar presupuesto";
 "send.button.invoice" = "Enviar factura";
 "send.button.storno" = "Enviar anulación";
@@ -591,3 +591,27 @@
 "due.planned" = "Activado. Recordatorios previstos: %d, a las 9 h del día de vencimiento.";
 "sample.reference" = "Pedido 118";
 "sample.note" = "Gracias por su encargo.";
+// Vorprüfung P9–P16: Ablage, Abschläge, Kleinunternehmer, Lesefehler
+"storage.damaged.title" = "No se pudieron leer los datos guardados";
+"storage.damaged.message" = "Metriva no pudo abrir el archivo con tus facturas y por eso empieza vacía. El archivo antiguo se conserva sin cambios. Compártelo con nuestro soporte y comprueba la numeración antes de la próxima factura.";
+"storage.damaged.share" = "Compartir archivo antiguo";
+"storage.damaged.ok" = "Entendido";
+"storage.unavailable.title" = "Tus datos no están disponibles ahora mismo";
+"storage.unavailable.message" = "No se ha perdido nada: Metriva no cambia el archivo mientras no se pueda leer. Desbloquea el iPhone, comprueba el espacio libre e inténtalo de nuevo.";
+"storage.unsaved.title" = "Último cambio sin guardar";
+"storage.unsaved.message" = "Probablemente no queda espacio. Libera algo y toca «Reintentar» antes de cerrar la app.";
+"storage.retry" = "Reintentar";
+"partial.tooMuch.title" = "Ahora toca la factura final";
+"partial.tooMuch.message" = "Con este anticipo ya se facturaría todo el presupuesto. Conviértelo mejor en factura; solo pedirá el resto.";
+"partial.tooLate" = "La factura %@ ya se ha enviado e incluye el importe de este anticipo. Borra el anticipo o anula antes la factura.";
+"editor.cancelInvoice.paid" = "Los pagos recibidos (%@) se quedan en la factura anulada.";
+"final.draftPartial" = "Aún sin enviar y por eso sin descontar: %@. En cuanto se envíe el anticipo, esta factura lo descuenta.";
+"final.mixedTax" = "El anticipo y la factura llevan distinto IVA porque cambió el ajuste de pequeña empresa. Se descuenta el importe total del anticipo. Consúltalo con tu asesor fiscal antes de enviar.";
+"copy.paidOriginal" = "Se pagaron %2$@ de la factura anulada %1$@. Ese dinero no se descuenta aquí.";
+"lock.paid" = "Hay un pago registrado, por lo que está cerrada. Márcala como enviada o quita antes el pago.";
+"check.partialTooLate" = "Anticipo antes de la factura final";
+"check.partialTooLate.fix" = "La factura final ya se ha enviado e incluye este importe. Borra este anticipo";
+"check.taxRate" = "Tipos de IVA acordes con la empresa";
+"check.taxRate.fix" = "Las pequeñas empresas no cobran IVA, las demás sí. Abre las líneas y comprueba el tipo";
+"note.contradiction" = "La nota dice «sin IVA según el § 19», pero la factura cobra IVA. Quita esa frase.";
+"party.country" = "País";

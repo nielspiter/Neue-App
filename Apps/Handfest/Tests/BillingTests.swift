@@ -118,13 +118,15 @@ final class BillingTests: XCTestCase {
 
     func testSmallBusinessUsesExemptCategory() {
         var c = company(); c.isSmallBusiness = true
-        let xml = XRechnungCII.xml(for: invoice(), company: c)
+        // Die Sätze gleicht der Speicher an (P11); die XML übernimmt sie nur, damit sie nie vom PDF abweicht.
+        var doc = invoice(); doc.applyTaxStatus(of: c)
+        let xml = XRechnungCII.xml(for: doc, company: c)
         XCTAssertTrue(xml.contains("<ram:CategoryCode>E</ram:CategoryCode>"))
         XCTAssertTrue(xml.contains("§ 19 UStG"))
         XCTAssertFalse(xml.contains("<ram:CategoryCode>S</ram:CategoryCode>"))
         // BR-CO-26 (gefunden mit dem Prüfprogramm Mustang 2.27, 16.12.2026): ohne USt-IdNr. eine Verkäufer-Kennung.
         var noVAT = company(); noVAT.isSmallBusiness = true; noVAT.party.vatID = ""; noVAT.party.taxNumber = "143/123/45678"
-        let xml2 = XRechnungCII.xml(for: invoice(), company: noVAT)
+        let xml2 = XRechnungCII.xml(for: doc, company: noVAT)
         XCTAssertTrue(xml2.contains("<ram:SellerTradeParty><ram:ID>143/123/45678</ram:ID>") || xml2.contains("<ram:ID>143/123/45678</ram:ID>"))
     }
 

@@ -160,7 +160,7 @@
 "more.tax" = "Belastingnummer en btw-id";
 "more.bank" = "Bankgegevens";
 "more.smallBusiness" = "Kleine ondernemer (geen btw)";
-"more.smallBusiness.footer" = "Kleine ondernemers berekenen geen btw. Je belastingadviseur kan zeggen of dit voor jou geldt.";
+"more.smallBusiness.footer" = "Kleine ondernemers berekenen geen btw. Je belastingadviseur kan zeggen of dit voor jou geldt. Bij omschakelen veranderen artikelen, offertes en concepten mee; verstuurde facturen blijven gelijk.";
 "more.paymentDays" = "Betaaltermijn: %d dagen";
 "more.local" = "Offertes, facturen, klanten en geschiedenis blijven op deze iPhone. Alleen een foto gaat naar de AI, en alleen als je “Via foto” gebruikt.";
 "company.footer" = "Deze gegevens staan op elke offerte en factuur. De e-factuur vereist een contactpersoon, e-mail en telefoon.";
@@ -198,9 +198,9 @@
 "check.buyerName" = "Naam van de klant";
 "check.buyerName.fix" = "Kies bovenaan het document een klant";
 "check.buyerAddress" = "Adres van de klant";
-"check.buyerAddress.fix" = "Voeg straat, postcode en plaats toe aan de klant";
+"check.buyerAddress.fix" = "Vul straat, postcode, plaats en land van de klant aan";
 "check.number" = "Doorlopend nummer";
-"check.number.fix" = "Voer een nummer in bij het document";
+"check.number.fix" = "Vul het nummer in het document in; elk nummer maar één keer";
 "check.serviceDate" = "Leveringsdatum";
 "check.serviceDate.fix" = "Kies de leveringsdatum in het document";
 "check.items" = "Regels gecontroleerd";
@@ -213,8 +213,8 @@
 "check.sellerContact.fix" = "Onder Meer › Bedrijf en contact";
 "check.buyerReference" = "Kopersreferentie (overheden: Leitweg-ID)";
 "check.buyerReference.fix" = "Bij de klant opvragen en hier invoeren";
-"check.iban" = "IBAN (e-factuur)";
-"check.iban.fix" = "Onder Meer › Bankgegevens";
+"check.iban" = "IBAN";
+"check.iban.fix" = "Onder Meer › Bankgegevens; lengte en controlecijfers moeten kloppen";
 "check.dueDate" = "Vervaldatum (e-factuur)";
 "check.dueDate.fix" = "Kies de vervaldatum in het document";
 "pdf.number" = "Nummer";
@@ -535,7 +535,7 @@
 /* Pflichtangaben, Schlussrechnung, Sperre (Prüfbericht P1–P5) */
 "note.reverseCharge" = "Steuerschuldnerschaft des Leistungsempfängers – btw verlegd (§ 13b UStG).";
 "note.insert" = "Opmerking invoegen";
-"delete.message" = "Van deze iPhone worden verwijderd: offertes, facturen, betalingen, klanten, artikelen, bedrijfsgegevens met logo, foto’s, handtekeningen en je antwoorden uit de vragenlijst. Dit kan niet ongedaan worden gemaakt. Voor facturen geldt een bewaarplicht: sla ze eerst op. Je abonnement blijft lopen.";
+"delete.message" = "Van deze iPhone worden verwijderd: offertes, facturen, betalingen, klanten, artikelen, bedrijfsgegevens met logo, foto’s, handtekeningen en je antwoorden uit de vragenlijst. Ook bewaarde oude bestanden en de kopieën van verstuurde facturen verdwijnen. Dit kan niet ongedaan worden gemaakt. Voor facturen geldt een bewaarplicht: sla ze eerst op. Je abonnement blijft lopen.";
 "sum.subtotal" = "Subtotaal netto";
 "sum.restNet" = "Restbedrag netto";
 "sum.restGross" = "Restbedrag";
@@ -558,13 +558,13 @@
 "editor.sendAgain" = "Opnieuw versturen";
 "editor.copyAsNew" = "Kopiëren als nieuwe factuur";
 "final.openDeduction" = "Afgetrokken termijn nog niet betaald: %@";
-"lock.sent" = "Verstuurd op %@ en daarmee definitief. Wijzigen kan alleen via een creditfactuur of een kopie.";
+"lock.sent" = "Verstuurd op %@ en daarmee definitief. Wijzigen: crediteren en dan als nieuwe factuur kopiëren.";
 "lock.cancelled" = "Gecrediteerd met %@. Beide blijven bewaard.";
 "lock.storno" = "Creditfactuur bij %@. Die moet precies bij het origineel passen en kan niet worden gewijzigd.";
 "lock.gap" = "De factuur is al uitgereikt. Aanvullen kan alleen met een creditfactuur en een nieuwe factuur.";
 "offer.openInvoice" = "Factuur openen";
 "offers.others" = "Andere offertes";
-"pay.draftHint" = "De factuur is nog niet verstuurd.";
+"pay.draftHint" = "Betalingen leg je vast zodra de factuur als verstuurd is gemarkeerd.";
 "paper.company.add" = "Je briefhoofd: bedrijf invullen";
 "paper.fromPhoto" = "Via foto";
 "paper.fromArticles" = "Uit artikelen";
@@ -573,7 +573,7 @@
 "send.ask.title" = "Is het document naar de klant?";
 "send.ask.no" = "Nog niet";
 "send.mark.title" = "Als verstuurd markeren?";
-"send.mark.message" = "Daarna staat de factuur vast: wijzigen kan alleen via een creditfactuur of een kopie.";
+"send.mark.message" = "Daarna staat de factuur vast. Om te wijzigen moet je haar crediteren en als nieuwe factuur kopiëren.";
 "send.button.offer" = "Offerte versturen";
 "send.button.invoice" = "Factuur versturen";
 "send.button.storno" = "Creditfactuur versturen";
@@ -591,3 +591,27 @@
 "due.planned" = "Aan. Geplande herinneringen: %d, om 9 uur op de vervaldag.";
 "sample.reference" = "Opdracht 118";
 "sample.note" = "Bedankt voor de opdracht.";
+// Vorprüfung P9–P16: Ablage, Abschläge, Kleinunternehmer, Lesefehler
+"storage.damaged.title" = "Opgeslagen gegevens niet leesbaar";
+"storage.damaged.message" = "Metriva kon het bestand met je facturen niet openen en begint daarom leeg. Het oude bestand is ongewijzigd bewaard. Deel het met onze helpdesk en controleer het factuurnummer vóór je volgende factuur.";
+"storage.damaged.share" = "Oud bestand delen";
+"storage.damaged.ok" = "Begrepen";
+"storage.unavailable.title" = "Je gegevens zijn nu niet bereikbaar";
+"storage.unavailable.message" = "Er is niets verloren: Metriva wijzigt het bestand niet zolang het niet leesbaar is. Ontgrendel je iPhone, controleer de vrije opslag en probeer het opnieuw.";
+"storage.unsaved.title" = "Laatste wijziging niet bewaard";
+"storage.unsaved.message" = "Waarschijnlijk is de opslag vol. Maak ruimte vrij en tik op ‘Opnieuw proberen’ voordat je de app sluit.";
+"storage.retry" = "Opnieuw proberen";
+"partial.tooMuch.title" = "Nu is de eindfactuur aan de beurt";
+"partial.tooMuch.message" = "Met deze termijn zou de hele offerte al gefactureerd zijn. Zet de offerte om in de factuur; die vraagt alleen nog de rest.";
+"partial.tooLate" = "Factuur %@ is al verstuurd en bevat ook het bedrag van deze termijn. Verwijder de termijn of crediteer eerst de factuur.";
+"editor.cancelInvoice.paid" = "Ontvangen betalingen (%@) blijven bij de gecrediteerde factuur.";
+"final.draftPartial" = "Nog niet verstuurd en daarom niet afgetrokken: %@. Zodra de termijn verstuurd is, trekt deze factuur hem af.";
+"final.mixedTax" = "Termijn en factuur hebben verschillende btw, omdat de instelling voor kleine ondernemer is gewijzigd. Het volledige bedrag van de termijn wordt afgetrokken. Overleg vóór het versturen met je belastingadviseur.";
+"copy.paidOriginal" = "Op de gecrediteerde factuur %1$@ is %2$@ ontvangen. Dat bedrag is hier niet afgetrokken.";
+"lock.paid" = "Er is een betaling vastgelegd, dus de factuur staat vast. Markeer haar als verstuurd of verwijder eerst de betaling.";
+"check.partialTooLate" = "Termijn vóór de eindfactuur";
+"check.partialTooLate.fix" = "De eindfactuur is al verstuurd en bevat dit bedrag ook. Verwijder deze termijn";
+"check.taxRate" = "Btw-tarieven passen bij je bedrijf";
+"check.taxRate.fix" = "Kleine ondernemers rekenen geen btw, anderen wel. Open de regels en controleer het tarief";
+"note.contradiction" = "De opmerking zegt ‘geen btw op grond van § 19’, maar de factuur rekent btw. Verwijder die zin.";
+"party.country" = "Land";

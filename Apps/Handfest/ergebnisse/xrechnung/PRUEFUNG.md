@@ -23,6 +23,13 @@ Derselbe Befehl läuft als Bauschritt vor den Tests (`project.yml`, Ziel Handfes
 | storno-schlussrechnung | hebt genau 149,94 auf | gültig |
 | storno-par13b | § 13b | gültig |
 | abzug-sonderzeichen | negative Position, Umlaute, Steuerzeichen, `<&>` | gültig |
+| kopie-schlussrechnung | Schlussrechnung storniert und kopiert: zieht 64,26 weiter ab, offen 149,94 | gültig |
+| abschlag-vor-kleinunternehmer | Abschlag mit 19 %, danach § 19: 180,00 − 64,26 = 115,74 | gültig |
+| abschlag-vor-regelbesteuerung | Abschlag ohne Steuer 54,00, danach 19 %: offen 160,20 | gültig |
+| kunde-oesterreich | Kunde mit Land AT und USt-IdNr. ATU… | gültig |
+
+Dazu 22 Grenzfälle (`EInvoiceCases.edgeCases`): 13 sind gültig, 9 sperrt die Prüfliste der App, zum Beispiel eine USt-IdNr. mit
+einem Land, das es nicht gibt, oder Felder nur aus unsichtbaren Zeichen.
 
 Gegenproben, die durchfallen müssen (sonst wird der Lauf ebenfalls rot): falsche Summe (BR-CO-16), falsches Element (Schema),
 ohne E-Mail des Kunden (PEPPOL-EN16931-R010), § 13b ohne USt-IdNr. des Kunden (BR-AE-02). Alle vier zu Recht abgelehnt.

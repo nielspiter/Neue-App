@@ -4,11 +4,11 @@ import CoreImage.CIFilterBuiltins
 /// Zahlcode (GiroCode, EPC-QR nach EPC069-12, Version 002) für Überweisungen: Banking-Apps lesen Empfänger, IBAN,
 /// Betrag und Verwendungszweck aus dem Bild. Entsteht nur auf dem Gerät (Abgleich mit 46 Videos, Verbesserung Nr. 5).
 enum GiroCode {
-    /// Text des Codes, oder `nil`, wenn eine Angabe fehlt (IBAN, Name, Betrag > 0).
+    /// Text des Codes, oder `nil`, wenn eine Angabe fehlt oder die IBAN nicht stimmen kann.
     static func payload(name: String, iban: String, bic: String, amountCents: Int, reference: String) -> String? {
-        let cleanIBAN = iban.replacingOccurrences(of: " ", with: "").uppercased()
+        let cleanIBAN = FieldFormat.compact(iban)
         let cleanName = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(70))
-        guard !cleanIBAN.isEmpty, !cleanName.isEmpty, amountCents > 0, amountCents <= 99_999_999_999 else { return nil }
+        guard FieldFormat.isIBAN(cleanIBAN), !cleanName.isEmpty, amountCents > 0, amountCents <= 99_999_999_999 else { return nil }
         let euros = amountCents / 100, cents = amountCents % 100
         let amount = "EUR\(euros).\(cents < 10 ? "0" : "")\(cents)"
         return [

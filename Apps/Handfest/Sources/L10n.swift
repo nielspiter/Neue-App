@@ -94,6 +94,14 @@ func T(_ key: String) -> String {
     return key
 }
 
+/// Derselbe Text in allen Sprachen der App (um einen früher eingesetzten Hinweis wiederzuerkennen).
+func allTexts(_ key: String) -> [String] {
+    AppLanguageChoice.allCases.compactMap { choice in
+        guard choice != .system, let path = Bundle.main.path(forResource: choice.rawValue, ofType: "lproj") else { return nil }
+        return Bundle(path: path)?.localizedString(forKey: key, value: nil, table: nil)
+    }
+}
+
 func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: LanguageSettings.shared.locale, arguments: args)
 }

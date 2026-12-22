@@ -15,6 +15,7 @@
 4-pdf -shotStage 2 -seedDemo YES -startTab invoices -shotOpen pdf
 4-pdf-schlussrechnung -shotStage 2 -seedDemo YES -startTab invoices -shotOpen pdfFinal
 4-pdf-storno -shotStage 2 -seedDemo YES -startTab invoices -shotOpen pdfStorno
+1-daten-unlesbar -shotStage 2 -seedDemo YES -startTab invoices -shotOpen damaged
 5-senden-fehlt -shotStage 2 -seedDemo YES -startTab invoices -shotOpen sendMissing
 6-angebot-umwandeln -shotStage 2 -seedDemo YES -startTab offers -shotOpen offerAccepted
 6-angebot-gesendet -shotStage 2 -seedDemo YES -startTab offers -shotOpen offer

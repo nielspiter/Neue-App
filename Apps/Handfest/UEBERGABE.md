@@ -9,6 +9,15 @@ je Bildschirm, danach mit Platz 1 als vorläufiger Wahl bauen (Vorbild: Fangbuch
 
 Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). Commits nur mit `[skip ci]`.
 
+## Stand 22.12.2026, Build 20 – NEUESTER STAND
+- Unabhängige Vorprüfung P9–P16 und kleinere Funde behoben, Tests `Tests/VorpruefungTests.swift` und `Tests/BlattTests.swift`.
+- Regeln im Speicher: Abschläge zählen nur gesendet und nicht storniert; nach der Schlussrechnung geht kein Abschlag mehr raus.
+  Kopie einer stornierten Rechnung tritt an ihre Stelle. Zahlung sperrt. „Kleinunternehmer“ umschalten zieht Artikel, Angebote
+  und Entwürfe mit. Was erlaubt ist, sagt `BillingStore.rights(for:)`; wohin „Senden“ führt, sagt `SendSituation`.
+- Gesendete PDF und XML liegen unverändert in Application Support/Handfest/Gesendet (`SentArchive`).
+- Unlesbare Datei: je Fall eine Kopie `handfest-billing.gesichert[-n].json`, Hinweis oben in der App (`StorageNotices.swift`).
+- Offen beim Inhaber: Platzhalter auf der Datenschutzseite; Übergang Abschlag mit Steuer → Kleinunternehmer dem Steuerberater zeigen.
+
 ## Stand (14.12.2026, Teil 2)
 - Teil 1 erledigt: `LEITBILD.md`, `SOLL.md`, Entwürfe Satz A/B, Rangliste, Entwurfsseite
   **https://claude.ai/artifact/3QgzBoV8aDph2KFRJavBgA** (Konto 2; sonst `entwuerfe/auswahl.html`), Rechenlogik + XRechnung + Tests.
@@ -34,7 +43,7 @@ Arbeitszweig: `claude/handfest-erechnung` (von `claude/project-thread-hebc7k`). 
     Handfest nicht gibt (kein `DataSheetTests`) → 0 echte Treffer.
 - Netz: `apps.apple.com`, `invoicesimple.com`, `download.swift.org` gesperrt; kein Swift-Compiler in der Umgebung.
 
-## Stand Konto 1 (16.12.2026, nach der Pause) – NEUESTER STAND
+## Stand Konto 1 (16.12.2026, nach der Pause)
 - Store-Texte `STORE.md` in 8 Sprachen von zweitem Modell gegengelesen (55 Korrekturen: Stichwort-Dopplungen, „ohne Anmeldung“,
   Datenschutz-Satz um Sprache/Region ergänzt). Offen: 7-Tage-Test nur beim Jahresabo in App Store Connect einstellen (Punkt 5 in STORE.md).
 - **E-Rechnung geprüft** mit Mustang-CLI 2.27.0 (EN 16931 + XRechnung 3.0 Schematron): Test `ZZXRechnungExportTests` schreibt drei

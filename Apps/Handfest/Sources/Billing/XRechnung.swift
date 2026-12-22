@@ -9,9 +9,7 @@ enum XRechnungCII {
     static func xml(for source: BillingDocument, company: Company) -> String {
         var doc = source
         doc.items = doc.items.filter { !$0.isSuggestion }.map(positivePrice)
-        if company.isSmallBusiness {
-            for i in doc.items.indices { doc.items[i].tax = .smallBusiness }
-        }
+        // Die Steuersätze kommen allein aus dem Dokument, damit PDF und XML nie verschiedene Beträge nennen.
         let totals = doc.totals
         let seller = company.party, buyer = doc.customer
         var x = XMLWriter()
@@ -28,7 +26,7 @@ enum XRechnungCII {
         x.close()
 
         x.open("rsm:ExchangedDocument")
-        x.leaf("ram:ID", doc.number)
+        x.leaf("ram:ID", trimmed(doc.number))
         // Storno-Rechnung als Gutschrift (UNTDID 1001: 381) mit Verweis auf die aufgehobene Rechnung.
         x.leaf("ram:TypeCode", doc.cancelsNumber == nil ? doc.kind.typeCode : "381")
         x.date("ram:IssueDateTime", doc.issueDate)
@@ -141,7 +139,8 @@ enum XRechnungCII {
         x.close()
         x.open("ram:SpecifiedTradeSettlementHeaderMonetarySummation")
         x.leaf("ram:LineTotalAmount", Money.xml(totals.lineNetCents))
-        if totals.allowanceCents != 0 { x.leaf("ram:AllowanceTotalAmount", Money.xml(totals.allowanceCents)) }
+        // Auch 0,00, wenn sich Rabatte je Steuersatz aufheben (Regel BR-CO-11).
+        if totals.breakdown.contains(where: { $0.allowanceCents != 0 }) { x.leaf("ram:AllowanceTotalAmount", Money.xml(totals.allowanceCents)) }
         x.leaf("ram:TaxBasisTotalAmount", Money.xml(totals.taxBasisCents))
         x.leaf("ram:TaxTotalAmount", Money.xml(totals.taxCents), attrs: [("currencyID", "EUR")])
         x.leaf("ram:GrandTotalAmount", Money.xml(totals.grossCents))
@@ -151,7 +150,7 @@ enum XRechnungCII {
         // Bezug auf eine frühere Rechnung: Storno → Original. Das Format erlaubt hier genau einen Verweis; bei mehreren
         // Abschlägen stehen Nummer, Netto und Steuer jedes Abschlags in den Hinweisen oben.
         let abschlaege = doc.deductions ?? []
-        if let reference = doc.cancelsNumber ?? (abschlaege.count == 1 ? abschlaege[0].number : nil) {
+        if let reference = doc.cancelsNumber.map(trimmed) ?? (abschlaege.count == 1 ? abschlaege[0].number : nil) {
             x.open("ram:InvoiceReferencedDocument"); x.leaf("ram:IssuerAssignedID", reference); x.close()
         }
         x.close()
@@ -192,7 +191,7 @@ enum XRechnungCII {
         return copy
     }
 
-    private static func trimmed(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private static func trimmed(_ text: String) -> String { FieldFormat.clean(text) }
 
     static func exemptionReason(_ category: TaxCategory) -> String? {
         switch category {
@@ -257,9 +256,7 @@ struct XMLWriter {
 
     static func escape(_ text: String) -> String {
         // Steuerzeichen (z. B. aus kopiertem Text) sind in XML verboten und machen die ganze Datei unlesbar.
-        let s = String(String.UnicodeScalarView(text.unicodeScalars.filter {
-            ($0.value >= 0x20 || $0 == "\n" || $0 == "\t") && $0.value != 0xFFFE && $0.value != 0xFFFF
-        }))
+        let s = String(String.UnicodeScalarView(text.unicodeScalars.filter(FieldFormat.isXMLCharacter)))
         return s.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
             .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;")
     }

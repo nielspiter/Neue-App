@@ -24,6 +24,9 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     return text.replacingOccurrences(of: "%%", with: "%")
 }
 
+/// Hier gibt es nur die deutschen Texte.
+func allTexts(_ key: String) -> [String] { [T(key)] }
+
 #if os(Linux)
 extension Data.WritingOptions { static var completeFileProtection: Data.WritingOptions { .atomic } }
 #endif
@@ -49,6 +52,16 @@ struct Erzeuger {
             }
             try Data(sample.xml.utf8).write(to: target.appendingPathComponent(sample.name + ".xml"))
         }
+        // Grenzfälle: Was die Prüfliste durchlässt, muss gültig sein; der Rest ist gesperrt und wird nur aufgezählt.
+        var blocked = ""
+        for edge in EInvoiceCases.edgeCases() {
+            if edge.gaps.isEmpty {
+                try Data(edge.sample.xml.utf8).write(to: target.appendingPathComponent("grenzfall-" + edge.sample.name + ".xml"))
+            } else {
+                blocked += "grenzfall-\(edge.sample.name) gesperrt (\(edge.gaps.map { "\($0)" }.joined(separator: ", ")))\n"
+            }
+        }
+        try Data(blocked.utf8).write(to: target.deletingLastPathComponent().appendingPathComponent("gesperrt.txt"))
         print(EInvoiceCases.all().count)
     }
 }

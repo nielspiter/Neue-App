@@ -158,7 +158,7 @@ final class PruefberichtTests: XCTestCase {
         XCTAssertEqual(final.remainder.map(\.taxCents), [2_394])
         XCTAssertEqual(final.totals.dueCents, 14_994)
 
-        let sums = DocumentSums(final, isSmallBusiness: false)
+        let sums = DocumentSums(final)
         XCTAssertEqual(sums.head.map(\.cents), [18_000, 3_420, 21_420])
         XCTAssertEqual(sums.rest.map(\.cents), [12_600, 2_394])
         XCTAssertEqual(sums.total, DocumentSums.Row(title: T("sum.due"), cents: 14_994))
@@ -187,7 +187,7 @@ final class PruefberichtTests: XCTestCase {
         ])
         XCTAssertEqual(final.claimCents, 49_672)                // 408,64 + 77,64 + 9,75 + 0,69
         XCTAssertEqual(final.totals.dueCents, 39_672)           // danach 100,00 gezahlt
-        let sums = DocumentSums(final, isSmallBusiness: false)
+        let sums = DocumentSums(final)
         XCTAssertEqual(sums.rest.map(\.cents), [41_839, 7_764, 69, 49_672, -10_000])
         XCTAssertEqual(sums.total.cents, 39_672)
     }
@@ -208,7 +208,7 @@ final class PruefberichtTests: XCTestCase {
         XCTAssertEqual(sample.document.totals.dueCents, 14_994)
         XCTAssertEqual(sample.document.deductions?.first?.grossCents, 6_426)
         XCTAssertTrue(sample.xml.contains("<ram:TypeCode>381</ram:TypeCode>"))
-        XCTAssertEqual(DocumentSums(sample.document, isSmallBusiness: false).total, DocumentSums.Row(title: T("sum.storno"), cents: 14_994))
+        XCTAssertEqual(DocumentSums(sample.document).total, DocumentSums.Row(title: T("sum.storno"), cents: 14_994))
     }
 
     /// Tabelle für den Steuerberater: Abschlag 64,26 + Schlussrechnung 149,94 = 214,20; nach Storno der Schlussrechnung 64,26.
@@ -325,7 +325,7 @@ final class PruefberichtTests: XCTestCase {
         XCTAssertNil(sent.deductions)
         XCTAssertEqual(sent.prepaidCents, 10_710)
         XCTAssertEqual(sent.totals.dueCents, 21_420 - 10_710 - 5_000)
-        XCTAssertEqual(DocumentSums(sent, isSmallBusiness: false).rest.map(\.cents), [-15_710], "wie bisher unter „Bereits bezahlt“")
+        XCTAssertEqual(DocumentSums(sent).rest.map(\.cents), [-15_710], "wie bisher unter „Bereits bezahlt“")
         XCTAssertNotNil(sent.issuer)
 
         // Neu gesichert und wieder geladen: nichts geht verloren.
@@ -352,8 +352,8 @@ final class PruefberichtTests: XCTestCase {
 
     func testEverySampleForTheOfficialCheckIsComplete() {
         let samples = Cases.all()
-        XCTAssertEqual(samples.count, 13)
-        XCTAssertEqual(Set(samples.map(\.name)).count, 13)
+        XCTAssertEqual(samples.count, 17)
+        XCTAssertEqual(Set(samples.map(\.name)).count, 17)
         for sample in samples {
             XCTAssertEqual(missing(sample.document, sample.company), [], sample.name)
             XCTAssertEqual(sample.document.totals.taxBasisCents + sample.document.totals.taxCents, sample.document.totals.grossCents, sample.name)

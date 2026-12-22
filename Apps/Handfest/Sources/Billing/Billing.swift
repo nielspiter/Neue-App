@@ -48,6 +48,19 @@ struct LineItem: Codable, Hashable, Identifiable, Sendable {
     var tax: TaxRate = .full
     /// Kam aus dem KI-Vorschlag „Aus Foto“ und ist noch nicht vom Nutzer bestätigt.
     var isSuggestion = false
+    /// Steuersatz, bevor der Betrieb Kleinunternehmer wurde; kommt beim Ausschalten zurück.
+    var regularTax: TaxRate?
+
+    /// Kleinunternehmer berechnen keine Umsatzsteuer; wer keiner (mehr) ist, berechnet wieder den früheren Satz (sonst 19 %).
+    mutating func setSmallBusiness(_ on: Bool) {
+        if on, tax.category != .exempt {
+            regularTax = tax
+            tax = .smallBusiness
+        } else if !on, tax.category == .exempt {
+            tax = regularTax ?? .full
+            regularTax = nil
+        }
+    }
 
     /// Netto der Zeile, kaufmännisch auf Cent gerundet.
     var netCents: Int { Money.roundDiv(quantityMilli * unitPriceCents, 1000) }
@@ -224,6 +237,20 @@ struct BillingDocument: Codable, Hashable, Identifiable, Sendable {
     /// Firmendaten zum Zeitpunkt des Versands (Astra Runde 2): ausgestellte Dokumente ändern sich nicht mehr,
     /// wenn später Firma, Bank oder Steuernummer geändert werden. nil = Entwurf, es gelten die aktuellen Firmendaten.
     var issuer: Company?
+    /// Zahlungen, die beim Versand schon auf der Rechnung standen. Spätere ändern die gesendete Rechnung nicht mehr.
+    var issuedPayments: [Payment]?
+    /// „Als neue Rechnung kopieren“: aus welcher Rechnung diese Kopie entstand.
+    var copiedFrom: UUID?
+
+    /// So, wie die Rechnung den Kunden erreicht hat: ohne spätere Zahlungen und ohne späteren Storno-Vermerk.
+    /// Entwürfe und Angebote bleiben, wie sie sind.
+    var asIssued: BillingDocument {
+        guard kind.isInvoice, let sentAt else { return self }
+        var copy = self
+        copy.payments = issuedPayments ?? payments.filter { $0.date < sentAt }
+        copy.cancelledByNumber = nil
+        return copy
+    }
 
     var totals: Totals { Totals(items: items.filter { !$0.isSuggestion }, discountBasisPoints: discountBasisPoints, prepaidCents: prepaidCents + paidCents) }
 
@@ -234,8 +261,40 @@ struct BillingDocument: Codable, Hashable, Identifiable, Sendable {
     var claimCents: Int { totals.grossCents - prepaidCents }
 
     /// Ausgestellte Rechnungen sind fest: nicht mehr ändern oder löschen, nur stornieren oder kopieren.
-    /// Auch eine Stornorechnung ist fest, denn sie muss genau zum Original passen. Angebote bleiben änderbar.
-    var isLocked: Bool { kind.isInvoice && (sentAt != nil || cancelsNumber != nil || cancelledByNumber != nil) }
+    /// Auch eine Stornorechnung ist fest, denn sie muss genau zum Original passen, und eine Rechnung, auf die schon Geld
+    /// eingegangen ist. Angebote bleiben änderbar.
+    var isLocked: Bool {
+        kind.isInvoice && (sentAt != nil || cancelsNumber != nil || cancelledByNumber != nil || !payments.isEmpty)
+    }
+
+    /// Wirklich ausgestellt (gesendet oder Teil eines Stornos), nicht nur durch eine Zahlung gesperrt.
+    var isIssued: Bool { sentAt != nil || cancelsNumber != nil || cancelledByNumber != nil }
+
+    /// Gleicht die Steuersätze an den Betrieb an (Kleinunternehmer an oder aus) und tauscht dabei die fertigen Steuerhinweise.
+    /// `updatesNote`: auch dann, wenn sich kein Satz geändert hat (beim Umschalten).
+    mutating func applyTaxStatus(of company: Company, updatesNote: Bool = false) {
+        let before = items
+        for index in items.indices { items[index].setSmallBusiness(company.isSmallBusiness) }
+        guard updatesNote || items != before else { return }
+        for note in TaxNote.allCases where !TaxNote.required(for: self, company: company).contains(note) { removeNote(note) }
+        for missing in TaxNote.missing(in: self, company: company) { addNote(T(missing.textKey)) }
+    }
+
+    /// Ein abgezogener Abschlag hat Umsatzsteuer berechnet, diese Rechnung nicht (oder umgekehrt), weil der Betrieb
+    /// inzwischen Kleinunternehmer wurde oder es nicht mehr ist.
+    var hasMixedTaxStatus: Bool {
+        guard let deductions, !isLocked else { return false }
+        let own = Set(items.filter { !$0.isSuggestion }.map { $0.tax.category == .exempt })
+        return deductions.flatMap(\.parts).contains { !own.contains($0.rate.category == .exempt) }
+    }
+
+    /// Entfernt den fertigen Hinweistext (in jeder Sprache der App); eigene Sätze des Nutzers bleiben stehen.
+    private mutating func removeNote(_ tax: TaxNote) {
+        let standard = Set(allTexts(tax.textKey))
+        let lines = note.components(separatedBy: "\n")
+        let kept = lines.filter { !standard.contains($0.trimmingCharacters(in: .whitespaces)) }
+        if kept.count != lines.count { note = kept.joined(separator: "\n") }
+    }
 
     /// Hängt einen Hinweis als eigene Zeile an die Notiz.
     mutating func addNote(_ text: String) {
@@ -326,7 +385,8 @@ enum Numbering {
     /// Nächste fortlaufende Nummer im Format PREFIX-JAHR-NNN (z. B. RE-2026-014). Lücken werden nie neu vergeben.
     static func next(prefix: String, year: Int, existing: [String]) -> String {
         let head = "\(prefix)-\(year)-"
-        let used = existing.compactMap { $0.hasPrefix(head) ? Int($0.dropFirst(head.count)) : nil }
+        let used = existing.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .compactMap { $0.hasPrefix(head) ? Int($0.dropFirst(head.count)) : nil }
         return head + String(format: "%03d", (used.max() ?? 0) + 1)
     }
 }
@@ -348,6 +408,8 @@ enum Conversion {
         invoice.deductions = nil
         invoice.convertedFrom = offer.id
         invoice.issuer = nil
+        invoice.issuedPayments = nil
+        invoice.copiedFrom = nil
         invoice.decision = nil
         // Die Unterschrift gehört zum Angebot (Datei je Dokument); Fotos werden mitgenommen.
         invoice.hasSignature = false
@@ -359,7 +421,7 @@ enum Conversion {
 /// Allgemeine Hilfe, keine Steuerberatung.
 struct ChecklistItem: Hashable, Sendable {
     enum Key: String, Sendable {
-        case sellerName, sellerAddress, sellerTaxID, buyerName, buyerAddress, number, serviceDate, items, taxNote,
+        case partialTooLate, sellerName, sellerAddress, sellerTaxID, buyerName, buyerAddress, number, serviceDate, items, taxRate, taxNote,
              sellerEmail, sellerContact, buyerEmail, buyerVatID, buyerReference, iban, dueDate
     }
     let key: Key
@@ -372,34 +434,45 @@ enum Checklist {
     /// `otherNumbers`: Nummern der übrigen Dokumente; eine doppelte Nummer gilt als fehlend.
     static func check(_ doc: BillingDocument, company: Company, otherNumbers: Set<String> = []) -> [ChecklistItem] {
         let s = company.party, b = doc.customer
-        func filled(_ v: String) -> Bool { !v.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        let filled = FieldFormat.isFilled
+        // Straße, PLZ und Ort; dazu ein Land, das es gibt (Regel BR-CL-14).
+        func address(_ p: Party) -> Bool { filled(p.street) && filled(p.postcode) && filled(p.city) && FieldFormat.isCountry(p.countryCode) }
+        let numbers = Set(otherNumbers.map(FieldFormat.compact))
         let vatOK = !filled(s.vatID) || FieldFormat.isVatID(s.vatID)
         // § 13b: Ohne USt-IdNr. des Kunden ist die E-Rechnung ungültig (EN 16931, Regel BR-AE-02).
         let reverse = !company.isSmallBusiness && doc.items.contains { !$0.isSuggestion && $0.tax.category == .reverseCharge }
         let buyerVatOK = filled(b.vatID) ? FieldFormat.isVatID(b.vatID) : !reverse
         return [
             ChecklistItem(key: .sellerName, ok: filled(s.name), eInvoiceOnly: false),
-            ChecklistItem(key: .sellerAddress, ok: filled(s.street) && filled(s.postcode) && filled(s.city), eInvoiceOnly: false),
+            ChecklistItem(key: .sellerAddress, ok: address(s), eInvoiceOnly: false),
             ChecklistItem(key: .sellerTaxID, ok: (filled(s.vatID) || filled(s.taxNumber)) && vatOK, eInvoiceOnly: false),
             ChecklistItem(key: .buyerName, ok: filled(b.name), eInvoiceOnly: false),
-            ChecklistItem(key: .buyerAddress, ok: filled(b.street) && filled(b.postcode) && filled(b.city), eInvoiceOnly: false),
-            ChecklistItem(key: .number, ok: filled(doc.number) && !otherNumbers.contains(doc.number), eInvoiceOnly: false),
+            ChecklistItem(key: .buyerAddress, ok: address(b), eInvoiceOnly: false),
+            ChecklistItem(key: .number, ok: filled(doc.number) && !numbers.contains(FieldFormat.compact(doc.number)), eInvoiceOnly: false),
             ChecklistItem(key: .serviceDate, ok: doc.serviceDate != nil, eInvoiceOnly: false),
             ChecklistItem(key: .items, ok: itemsOK(doc.items), eInvoiceOnly: false),
-            ChecklistItem(key: .taxNote, ok: TaxNote.missing(in: doc, company: company).isEmpty, eInvoiceOnly: false),
+            ChecklistItem(key: .taxRate, ok: ratesOK(doc.items, company: company), eInvoiceOnly: false),
+            ChecklistItem(key: .taxNote, ok: TaxNote.missing(in: doc, company: company).isEmpty && !TaxNote.contradicts(doc, company: company),
+                          eInvoiceOnly: false),
             ChecklistItem(key: .sellerEmail, ok: FieldFormat.isEmail(s.email), eInvoiceOnly: true),
             ChecklistItem(key: .sellerContact, ok: filled(s.contactPerson) && FieldFormat.isPhone(s.phone), eInvoiceOnly: true),
             // Elektronische Adresse des Empfängers: Pflicht der XRechnung (Regel PEPPOL-EN16931-R010).
             ChecklistItem(key: .buyerEmail, ok: FieldFormat.isEmail(b.email), eInvoiceOnly: true),
             ChecklistItem(key: .buyerVatID, ok: buyerVatOK, eInvoiceOnly: true),
             ChecklistItem(key: .buyerReference, ok: filled(doc.buyerReference), eInvoiceOnly: true),
-            ChecklistItem(key: .iban, ok: FieldFormat.isIBAN(company.iban), eInvoiceOnly: true),
+            // Ohne IBAN geht nur die E-Rechnung nicht; eine falsche IBAN darf auch auf kein PDF (samt Zahlcode).
+            ChecklistItem(key: .iban, ok: FieldFormat.isIBAN(company.iban), eInvoiceOnly: !filled(company.iban)),
             ChecklistItem(key: .dueDate, ok: doc.dueDate != nil, eInvoiceOnly: true)
         ]
     }
 
     private static func itemsOK(_ items: [LineItem]) -> Bool {
-        !items.isEmpty && items.allSatisfy { !$0.isSuggestion && !$0.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        !items.isEmpty && items.allSatisfy { !$0.isSuggestion && FieldFormat.isFilled($0.title) }
+    }
+
+    /// Kleinunternehmer: nur steuerfreie Positionen; alle anderen: keine.
+    private static func ratesOK(_ items: [LineItem], company: Company) -> Bool {
+        items.allSatisfy { ($0.tax.category == .exempt) == company.isSmallBusiness }
     }
 
     static func readyForPDF(_ doc: BillingDocument, company: Company) -> Bool {
@@ -417,6 +490,37 @@ enum FieldFormat {
         text.filter { !$0.isWhitespace }.uppercased()
     }
 
+    /// Ohne Steuerzeichen, die in XML verboten sind, und ohne Leerraum am Rand.
+    static func clean(_ text: String) -> String {
+        String(String.UnicodeScalarView(text.unicodeScalars.filter(isXMLCharacter))).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    static func isXMLCharacter(_ scalar: Unicode.Scalar) -> Bool {
+        (scalar.value >= 0x20 || scalar == "\n" || scalar == "\t") && scalar.value != 0xFFFE && scalar.value != 0xFFFF
+    }
+
+    /// Steht wirklich etwas Sichtbares da? Eingefügter Text kann nur aus unsichtbaren Zeichen bestehen.
+    static func isFilled(_ text: String) -> Bool {
+        text.unicodeScalars.contains { scalar in
+            switch scalar.properties.generalCategory {
+            case .control, .format, .spaceSeparator, .lineSeparator, .paragraphSeparator, .nonspacingMark, .unassigned, .privateUse, .surrogate: false
+            default: true
+            }
+        }
+    }
+
+    /// Länderkürzel der Regeln BR-CL-14 (ISO 3166-1); USt-IdNrn. dürfen dazu mit „EL“ (Griechenland) beginnen.
+    private static let countries = Set("""
+        1A AD AE AF AG AI AL AM AN AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI \
+        CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS \
+        GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY \
+        MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR \
+        PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ \
+        UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XI YE YT ZA ZM ZW
+        """.split(separator: " ").map(String.init))
+
+    static func isCountry(_ code: String) -> Bool { countries.contains(code) }
+
     static func isEmail(_ text: String) -> Bool {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
             .range(of: #"^[^@\s]+@([^@.\s]+\.)+[^@.\s]{2,}$"#, options: .regularExpression) != nil
@@ -425,9 +529,10 @@ enum FieldFormat {
     /// Mindestens drei Ziffern (Regel BR-DE-27).
     static func isPhone(_ text: String) -> Bool { text.filter { $0.isASCII && $0.isNumber }.count >= 3 }
 
-    /// Länderkürzel vorn (Regel BR-CO-09); bei „DE“ genau neun Ziffern.
+    /// Vorn ein Länderkürzel, das es gibt (Regel BR-CO-09); bei „DE“ genau neun Ziffern.
     static func isVatID(_ text: String) -> Bool {
         let id = compact(text)
+        guard id.hasPrefix("EL") || countries.contains(String(id.prefix(2))) else { return false }
         let pattern = id.hasPrefix("DE") ? "^DE[0-9]{9}$" : "^[A-Z]{2}[0-9A-Z+*]{2,13}$"
         return id.range(of: pattern, options: .regularExpression) != nil
     }
@@ -467,6 +572,13 @@ enum TaxNote: CaseIterable, Sendable {
     /// Welche davon noch nicht in der Notiz stehen (der Paragraf muss genannt sein, „Danke für den Auftrag“ genügt nicht).
     static func missing(in doc: BillingDocument, company: Company) -> [TaxNote] {
         required(for: doc, company: company).filter { !$0.isMentioned(in: doc.note) }
+    }
+
+    /// Die Notiz sagt „ohne Umsatzsteuer nach § 19“, berechnet wird sie aber (Kleinunternehmer ausgeschaltet).
+    static func contradicts(_ doc: BillingDocument, company: Company) -> Bool {
+        guard !company.isSmallBusiness else { return false }
+        let text = doc.note.lowercased().filter { !$0.isWhitespace }
+        return text.contains("section19") || (text.contains("ustg") && text.range(of: "§19(?![0-9])", options: .regularExpression) != nil)
     }
 
     private func isMentioned(in note: String) -> Bool {

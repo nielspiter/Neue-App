@@ -26,6 +26,7 @@ struct DocumentEditorView: View {
     @State private var confirmDelete = false
     @State private var confirmCancel = false
     @State private var blockedByFinal: BillingDocument?
+    @State private var partialTooMuch = false
     /// 0 = „Angebot“, 1 = zu „Rechnung“ umgeklappt.
     @State private var stampFlip: Double = 0
     @State private var isConverting = false
@@ -37,6 +38,11 @@ struct DocumentEditorView: View {
             } else {
                 ProgressView()
             }
+        }
+        .alert(T("partial.tooMuch.title"), isPresented: $partialTooMuch) {
+            Button(T("common.close"), role: .cancel) {}
+        } message: {
+            Text(T("partial.tooMuch.message"))
         }
         .onAppear {
             // Immer frisch laden: „Senden“ oder „Umwandeln“ ändern das Dokument im Speicher.
@@ -68,12 +74,13 @@ struct DocumentEditorView: View {
 
     private func editor(_ doc: Binding<BillingDocument>) -> some View {
         let value = doc.wrappedValue
+        let canEdit = store.rights(for: value).edit
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 notices(value)
                 PaperSheet(
-                    doc: value, company: store.issuer(for: value), stamp: stamp(value), stampFlip: stampFlip,
-                    actions: value.isLocked ? nil : PaperSheet.Actions(
+                    doc: value.asIssued, company: store.issuer(for: value), stamp: stamp(value), stampFlip: stampFlip,
+                    actions: !canEdit ? nil : PaperSheet.Actions(
                         company: { panel = .company },
                         customer: { panel = .customer },
                         details: { panel = .details },
@@ -121,7 +128,7 @@ struct DocumentEditorView: View {
                 }
             }
         } message: {
-            Text(T("editor.cancelInvoice.message"))
+            Text(cancelMessage(value))
         }
         .confirmationDialog(T("editor.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("editor.delete"), role: .destructive) {
@@ -196,7 +203,7 @@ struct DocumentEditorView: View {
         case .details:
             DocumentDetailsSheet(doc: doc)
         case .note:
-            NoteSheet(doc: doc, missing: TaxNote.missing(in: doc.wrappedValue, company: store.issuer(for: doc.wrappedValue)))
+            NoteSheet(doc: doc, company: store.issuer(for: doc.wrappedValue))
         case .attachments:
             PanelSheet(title: T("attach.title")) { Form { AttachmentsSection(doc: doc) } }
         case .payments:
@@ -211,7 +218,8 @@ struct DocumentEditorView: View {
     // MARK: Kopfleiste
 
     private func menu(_ value: BillingDocument) -> some View {
-        Menu {
+        let rights = store.rights(for: value)
+        return Menu {
             if primary(value) != .send {
                 Button(value.sentAt == nil ? T("editor.toSend") : T("editor.sendAgain"), systemImage: "paperplane") { showSend = true }
             }
@@ -226,6 +234,8 @@ struct DocumentEditorView: View {
                         if let invoice = store.partialInvoice(from: value.id, basisPoints: DepositSetting.basisPoints) {
                             reload()
                             navigator.open(invoice)
+                        } else {
+                            partialTooMuch = true
                         }
                     }
                     .disabled(value.totals.grossCents <= 0)
@@ -240,20 +250,20 @@ struct DocumentEditorView: View {
                 }
                 .pickerStyle(.menu)
             }
-            if canBePaid(value), primary(value) != .paid {
+            if rights.pay, primary(value) != .paid {
                 Button(T("pay.full"), systemImage: "checkmark.circle") { store.markPaid(value.id); reload() }
             }
-            Button(value.isLocked ? T("editor.copyAsNew") : T("editor.duplicate"), systemImage: "plus.square.on.square") {
+            Button(!rights.edit ? T("editor.copyAsNew") : T("editor.duplicate"), systemImage: "plus.square.on.square") {
                 if let copy = store.duplicate(value.id) { navigator.open(copy) }
             }
-            if value.kind.isInvoice, value.sentAt != nil, value.cancelledByNumber == nil, value.cancelsNumber == nil {
+            if rights.cancel {
                 Button(T("editor.cancelInvoice"), systemImage: "arrow.uturn.backward") {
                     blockedByFinal = store.finalInvoiceBlockingCancel(of: value.id)
                     if blockedByFinal == nil { confirmCancel = true }
                 }
             }
             // Ausgestellte Rechnungen lassen sich nicht löschen, nur stornieren (Prüfbericht P4).
-            if !value.isLocked {
+            if rights.delete {
                 Button(T("editor.delete"), systemImage: "trash", role: .destructive) { confirmDelete = true }
             }
         } label: {
@@ -267,18 +277,42 @@ struct DocumentEditorView: View {
 
     @ViewBuilder
     private func notices(_ value: BillingDocument) -> some View {
-        if value.isLocked {
+        if store.isLocked(value) {
             NoticeLine(symbol: "lock", text: lockText(value))
+        } else if let final = store.finalInvoiceBlockingSend(of: value) {
+            NoticeLine(symbol: "exclamationmark.circle", text: T("partial.tooLate", final.number))
         }
         let open = value.sentAt == nil ? store.openDeductions(of: value) : []
         if !open.isEmpty {
             NoticeLine(symbol: "exclamationmark.circle", text: T("final.openDeduction", open.map(\.number).joined(separator: ", ")))
         }
+        let drafts = store.undeductedPartials(of: value)
+        if !drafts.isEmpty {
+            NoticeLine(symbol: "exclamationmark.circle", text: T("final.draftPartial", drafts.map(\.number).joined(separator: ", ")))
+        }
+        let paid = store.paidCancelledInvoices(before: value)
+        if !paid.isEmpty {
+            let cents = paid.reduce(0) { $0 + $1.paidCents }
+            NoticeLine(symbol: "exclamationmark.circle", text: T("copy.paidOriginal", paid.map(\.number).joined(separator: ", "), cents.euro))
+        }
+        if value.hasMixedTaxStatus {
+            NoticeLine(symbol: "exclamationmark.circle", text: T("final.mixedTax"))
+        }
+    }
+
+    private func cancelMessage(_ value: BillingDocument) -> String {
+        let message = T("editor.cancelInvoice.message")
+        guard value.paidCents > 0 else { return message }
+        return message + " " + T("editor.cancelInvoice.paid", value.paidCents.euro)
     }
 
     private func lockText(_ value: BillingDocument) -> String {
         if let original = value.cancelsNumber { return T("lock.storno", original) }
         if let storno = value.cancelledByNumber { return T("lock.cancelled", storno) }
+        if value.sentAt == nil {
+            if let final = store.finalInvoiceBlockingCancel(of: value.id) { return T("cancel.blocked.message", final.number) }
+            return T("lock.paid")
+        }
         let date = (value.sentAt ?? value.issueDate).formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale))
         return T("lock.sent", date)
     }
@@ -297,7 +331,7 @@ struct DocumentEditorView: View {
     private func belowSheet(_ value: BillingDocument) -> some View {
         let attached = value.photoFileNames.count + (value.hasSignature ? 1 : 0)
         return VStack(spacing: 0) {
-            if !value.isLocked {
+            if store.rights(for: value).edit {
                 row(T("attach.title"), detail: attached == 0 ? "" : "\(attached)") { panel = .attachments }
             }
             if value.kind.isInvoice, value.cancelsNumber == nil, value.cancelledByNumber == nil {
@@ -336,23 +370,18 @@ struct DocumentEditorView: View {
 
     private enum Primary { case send, convert, openInvoice, remind, paid, sendAgain }
 
-    private func canBePaid(_ value: BillingDocument) -> Bool {
-        value.kind.isInvoice && value.sentAt != nil && value.totals.dueCents > 0
-            && value.cancelledByNumber == nil && value.cancelsNumber == nil
-    }
-
     private func primary(_ value: BillingDocument) -> Primary {
         if value.kind == .offer {
             if store.finalInvoice(for: value.id) != nil { return .openInvoice }
             // Gesendet oder angenommen: jetzt ist das Umwandeln dran; ein Entwurf wird erst gesendet.
             return value.decision == .accepted || (value.decision == nil && value.sentAt != nil) ? .convert : .send
         }
-        if canBePaid(value) { return DocumentStatus.of(value) == .overdue ? .remind : .paid }
+        if store.rights(for: value).pay { return DocumentStatus.of(value) == .overdue ? .remind : .paid }
         return value.sentAt == nil && value.cancelledByNumber == nil ? .send : .sendAgain
     }
 
     private func bottomBar(_ value: BillingDocument) -> some View {
-        let sums = DocumentSums(value, isSmallBusiness: store.issuer(for: value).isSmallBusiness)
+        let sums = DocumentSums(value)
         let isPartOfTotal = value.totals.dueCents != value.totals.grossCents
         return ActionBar {
             SumAndButton(title: isPartOfTotal || value.cancelsNumber != nil ? sums.total.title : T("sum.total"), amount: sums.total.cents.euro) {
@@ -443,14 +472,19 @@ struct PanelSheet<Content: View>: View {
 /// Notiz auf dem Dokument; fehlende Steuerhinweise (§ 19, § 13b) mit einem Tipp einsetzen.
 struct NoteSheet: View {
     @Binding var doc: BillingDocument
-    let missing: [TaxNote]
+    let company: Company
 
     var body: some View {
+        let missing = TaxNote.missing(in: doc, company: company)
         PanelSheet(title: T("editor.note")) {
             Form {
                 Section {
                     TextField(T("editor.note.placeholder"), text: $doc.note, axis: .vertical)
                         .lineLimit(3...10)
+                } footer: {
+                    if doc.kind.isInvoice, TaxNote.contradicts(doc, company: company) {
+                        Text(T("note.contradiction")).foregroundStyle(Palette.alert)
+                    }
                 }
                 if doc.kind.isInvoice {
                     ForEach(missing.filter { !doc.note.contains(T($0.textKey)) }, id: \.self) { note in
@@ -543,7 +577,8 @@ struct PaymentsView: View {
                     }
                 }
                 .onDelete { doc.payments.remove(atOffsets: $0) }
-                if doc.totals.dueCents > 0, doc.totals.grossCents > 0 {
+                // Erst senden, dann bezahlen: Vorher ist die Rechnung noch änderbar.
+                if doc.sentAt != nil, doc.totals.dueCents > 0, doc.totals.grossCents > 0 {
                     Button(T("pay.add"), systemImage: "eurosign.circle") { showPayment = true }
                     Button(T("pay.full"), systemImage: "checkmark.circle") {
                         doc.payments.append(Payment(date: .now, amountCents: doc.totals.dueCents))
@@ -869,7 +904,7 @@ struct PDFPreviewSheet: View {
 
     var body: some View {
         NavigationStack {
-            PDFKitView(data: DocumentPDF.data(for: doc, company: company))
+            PDFKitView(data: SendFiles.pdf(doc: doc, company: company).data)
                 .ignoresSafeArea(edges: .bottom)
                 .navigationTitle(DocumentPDF.title(doc) + " " + doc.number)
                 .navigationBarTitleDisplayMode(.inline)

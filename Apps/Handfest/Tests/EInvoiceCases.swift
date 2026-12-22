@@ -169,6 +169,86 @@ enum EInvoiceCases {
             s.save(d)
             result.append(sample("abzug-sonderzeichen", d.id, in: s))
         }
+        // 14 Schlussrechnung storniert und als neue Rechnung kopiert: zieht den Abschlag weiter ab
+        do {
+            let s = store()
+            let offer = document(.offer, in: s, items: simpleItems())
+            let partial = s.partialInvoice(from: offer.id, basisPoints: 3_000, date: date(2026, 12, 2))!
+            s.markSent(partial.id, date: date(2026, 12, 2))
+            let final = s.convertToInvoice(offer.id, date: date(2026, 12, 5))!
+            s.markSent(final.id, date: date(2026, 12, 5))
+            _ = s.cancel(final.id, date: date(2026, 12, 6))
+            result.append(sample("kopie-schlussrechnung", s.duplicate(final.id, date: date(2026, 12, 7))!.id, in: s))
+        }
+        // 15 Abschlag noch mit 19 %, danach Kleinunternehmer; 16 umgekehrt
+        for small in [false, true] {
+            let s = store(company(smallBusiness: small))
+            let offer = document(.offer, in: s, items: simpleItems())
+            let partial = s.partialInvoice(from: offer.id, basisPoints: 3_000, date: date(2026, 12, 2))!
+            s.markSent(partial.id, date: date(2026, 12, 2))
+            s.saveCompany(company(smallBusiness: !small))
+            let final = s.convertToInvoice(offer.id, date: date(2027, 1, 5))!
+            result.append(sample(small ? "abschlag-vor-regelbesteuerung" : "abschlag-vor-kleinunternehmer", final.id, in: s))
+        }
+        // 17 Kunde in Österreich mit seiner USt-IdNr.
+        do {
+            let s = store()
+            var d = document(.invoice, in: s, items: simpleItems())
+            d.customer = Party(name: "Bau Huber GmbH", street: "Ring 7", postcode: "5020", city: "Salzburg", countryCode: "AT",
+                               email: "rechnung@huber.example", vatID: "ATU12345678")
+            s.save(d)
+            result.append(sample("kunde-oesterreich", d.id, in: s))
+        }
+        return result
+    }
+
+    /// Eigenwillige Eingaben (Grenzfälle der Vorprüfung): Jede ist entweder gültig oder wird von der Prüfliste gesperrt.
+    struct EdgeCase {
+        var sample: Sample
+        /// Was die Prüfliste beanstandet; leer = darf raus und muss dann gültig sein.
+        var gaps: [ChecklistItem.Key]
+    }
+
+    static func edgeCases() -> [EdgeCase] {
+        let s = store()
+        var result: [EdgeCase] = []
+        func add(_ name: String, _ items: [LineItem], _ change: (inout BillingDocument) -> Void = { _ in }) {
+            var doc = document(.invoice, in: s, items: items)
+            change(&doc)
+            s.save(doc)
+            let gaps = s.checks(for: s.document(doc.id)!).filter { !$0.ok }.map(\.key)
+            result.append(EdgeCase(sample: sample(name, doc.id, in: s), gaps: gaps))
+        }
+        add("ustid-unbekanntes-land", simpleItems()) { $0.customer.vatID = "XX12345678" }
+        add("ustid-mit-text", simpleItems()) { $0.customer.vatID = "USt-IdNr. DE123456789" }
+        add("ustid-frankreich", simpleItems()) { $0.customer.vatID = "FR12345678901" }
+        add("ustid-griechenland", simpleItems()) { $0.customer.vatID = "EL123456789" }
+        add("titel-nur-steuerzeichen", [LineItem(title: "\u{0008}", unitPriceCents: 100)])
+        add("titel-unsichtbar", [LineItem(title: "\u{200B}\u{00A0}", unitPriceCents: 100)])
+        add("titel-sonderzeichen", [LineItem(title: "Tür 🚪 \u{2028} ok", detail: "a\r\nb", unitPriceCents: 100)])
+        add("ort-nur-steuerzeichen", simpleItems()) { $0.customer.city = "\u{0007}" }
+        add("kunde-nur-steuerzeichen", simpleItems()) { $0.customer.name = "\u{0007}" }
+        add("land-unbekannt", simpleItems()) { $0.customer.countryCode = "" }
+        add("referenz-unsichtbar", simpleItems()) { $0.buyerReference = "\u{200B}" }
+        add("rabatt-hebt-sich-auf", [LineItem(title: "a", unitPriceCents: 10_000), LineItem(title: "b", unitPriceCents: -10_000, tax: .reduced)]) {
+            $0.discountBasisPoints = 500
+        }
+        add("rabatt-teils-negativ", [LineItem(title: "a", unitPriceCents: 10_000), LineItem(title: "b", unitPriceCents: -2_000, tax: .reduced)]) {
+            $0.discountBasisPoints = 500
+        }
+        add("nullbetrag", [LineItem(title: "Kulanz", unitPriceCents: 0)])
+        add("menge-null", [LineItem(title: "Kulanz", quantityMilli: 0, unitPriceCents: 500)])
+        add("nur-gutschrift", [LineItem(title: "Gutschrift", unitPriceCents: -5_000)])
+        add("photovoltaik", [LineItem(title: "PV-Anlage", unitPriceCents: 1_000_000, tax: .zero), LineItem(title: "b", unitPriceCents: 2_000)])
+        add("par13b-gemischt", simpleItems(tax: .reverseCharge) + simpleItems()) {
+            $0.customer.vatID = "DE987654321"
+            $0.note = "§ 13b"
+        }
+        add("krumme-mengen", [LineItem(title: "a", quantityMilli: 333, unitPriceCents: 333), LineItem(title: "b", quantityMilli: 1, unitPriceCents: 4_999),
+                              LineItem(title: "c", quantityMilli: 7_777, unitPriceCents: 1, tax: .reduced)]) { $0.discountBasisPoints = 700 }
+        add("zu-viel-bezahlt", simpleItems()) { $0.payments = [Payment(date: date(2026, 12, 3), amountCents: 30_000)] }
+        add("faellig-vor-datum", simpleItems()) { $0.dueDate = date(2026, 1, 1) }
+        add("nummer-doppelt-mit-leerzeichen", simpleItems()) { $0.number = s.documents[0].number + " " }
         return result
     }
 }

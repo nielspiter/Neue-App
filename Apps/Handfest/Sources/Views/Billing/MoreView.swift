@@ -386,6 +386,7 @@ struct LanguageView: View {
 
 /// Firmenlogo für das PDF (oben rechts auf der ersten Seite).
 struct LogoSection: View {
+    @Environment(BillingStore.self) private var store
     @Binding var company: Company
     @State private var picked: PhotosPickerItem?
 
@@ -397,7 +398,7 @@ struct LogoSection: View {
                         .accessibilityLabel(T("logo.current"))
                     Spacer()
                     Button(T("logo.remove"), role: .destructive) {
-                        ImageStore.delete(company.logoFileName)
+                        store.discardLogo(company.logoFileName)
                         company.logoFileName = ""
                     }
                     .buttonStyle(.borderless)
@@ -417,7 +418,7 @@ struct LogoSection: View {
                 if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data),
                    let name = ImageStore.save(image, prefix: "logo", maxSide: 600, png: true) {
                     await MainActor.run {
-                        ImageStore.delete(company.logoFileName)
+                        store.discardLogo(company.logoFileName)
                         company.logoFileName = name
                         picked = nil
                     }

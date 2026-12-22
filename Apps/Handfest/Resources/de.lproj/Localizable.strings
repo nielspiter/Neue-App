@@ -160,7 +160,7 @@
 "more.tax" = "Steuernummer und USt-IdNr.";
 "more.bank" = "Bankverbindung";
 "more.smallBusiness" = "Kleinunternehmer (§ 19 UStG)";
-"more.smallBusiness.footer" = "Als Kleinunternehmer stellen Sie keine Umsatzsteuer in Rechnung. Ob das für Sie gilt, klärt Ihr Steuerberater.";
+"more.smallBusiness.footer" = "Als Kleinunternehmer stellen Sie keine Umsatzsteuer in Rechnung. Ob das für Sie gilt, klärt Ihr Steuerberater. Beim Umschalten ändern sich Artikel, Angebote und Entwürfe mit; gesendete Rechnungen bleiben gleich.";
 "more.paymentDays" = "Zahlungsziel: %d Tage";
 "more.local" = "Angebote, Rechnungen, Kunden und Verlauf bleiben auf diesem iPhone. Zur KI geht nur ein Foto, wenn Sie „Aus Foto“ nutzen.";
 "company.footer" = "Diese Angaben stehen auf jedem Angebot und jeder Rechnung. Ansprechpartner, E-Mail und Telefon braucht die E-Rechnung.";
@@ -198,9 +198,9 @@
 "check.buyerName" = "Name des Kunden";
 "check.buyerName.fix" = "Oben im Dokument einen Kunden wählen";
 "check.buyerAddress" = "Anschrift des Kunden";
-"check.buyerAddress.fix" = "Beim Kunden Straße, PLZ und Ort ergänzen";
+"check.buyerAddress.fix" = "Beim Kunden Straße, PLZ, Ort und Land ergänzen";
 "check.number" = "Fortlaufende Nummer";
-"check.number.fix" = "Nummer im Dokument eintragen";
+"check.number.fix" = "Nummer im Dokument eintragen; jede Nummer nur einmal";
 "check.serviceDate" = "Leistungsdatum";
 "check.serviceDate.fix" = "Leistungsdatum im Dokument wählen";
 "check.items" = "Positionen geprüft";
@@ -213,8 +213,8 @@
 "check.sellerContact.fix" = "Unter Mehr › Firma und Kontakt";
 "check.buyerReference" = "Käuferreferenz (bei Behörden: Leitweg-ID)";
 "check.buyerReference.fix" = "Beim Kunden erfragen und hier eintragen";
-"check.iban" = "IBAN (E-Rechnung)";
-"check.iban.fix" = "Unter Mehr › Bankverbindung";
+"check.iban" = "IBAN";
+"check.iban.fix" = "Unter Mehr › Bankverbindung eintragen; Länge und Prüfziffer müssen stimmen";
 "check.dueDate" = "Fälligkeitsdatum (E-Rechnung)";
 "check.dueDate.fix" = "Fällig am im Dokument wählen";
 "pdf.number" = "Nummer";
@@ -535,7 +535,7 @@
 /* Pflichtangaben, Schlussrechnung, Sperre (Prüfbericht P1–P5) */
 "note.reverseCharge" = "Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG).";
 "note.insert" = "Hinweis einsetzen";
-"delete.message" = "Gelöscht werden von diesem iPhone: Angebote, Rechnungen, Zahlungen, Kunden, Artikel, Firmendaten mit Logo, Fotos, Unterschriften und Ihre Antworten aus dem Fragebogen. Das lässt sich nicht rückgängig machen. Für Rechnungen gelten Aufbewahrungsfristen: Sichern Sie sie vorher. Ihr Abo bleibt bestehen.";
+"delete.message" = "Gelöscht werden von diesem iPhone: Angebote, Rechnungen, Zahlungen, Kunden, Artikel, Firmendaten mit Logo, Fotos, Unterschriften und Ihre Antworten aus dem Fragebogen. Auch gesicherte alte Dateien und die Kopien gesendeter Rechnungen verschwinden. Das lässt sich nicht rückgängig machen. Für Rechnungen gelten Aufbewahrungsfristen: Sichern Sie sie vorher. Ihr Abo bleibt bestehen.";
 "sum.subtotal" = "Zwischensumme netto";
 "sum.restNet" = "Restbetrag netto";
 "sum.restGross" = "Restbetrag";
@@ -558,13 +558,13 @@
 "editor.sendAgain" = "Erneut senden";
 "editor.copyAsNew" = "Als neue Rechnung kopieren";
 "final.openDeduction" = "Abgezogener Abschlag noch nicht bezahlt: %@";
-"lock.sent" = "Gesendet am %@ und damit fest. Ändern geht nur über Storno oder eine Kopie.";
+"lock.sent" = "Gesendet am %@ und damit fest. Zum Ändern stornieren und dann als neue Rechnung kopieren.";
 "lock.cancelled" = "Storniert durch %@. Beide bleiben gespeichert.";
 "lock.storno" = "Stornorechnung zu %@. Sie muss genau zum Original passen und lässt sich nicht ändern.";
 "lock.gap" = "Die Rechnung ist schon gestellt. Ergänzen geht nur mit Storno und neuer Rechnung.";
 "offer.openInvoice" = "Rechnung öffnen";
 "offers.others" = "Weitere Angebote";
-"pay.draftHint" = "Die Rechnung ist noch nicht gesendet.";
+"pay.draftHint" = "Zahlungen erfassen Sie, sobald die Rechnung als gesendet markiert ist.";
 "paper.company.add" = "Ihr Briefkopf: Firma eintragen";
 "paper.fromPhoto" = "Aus Foto";
 "paper.fromArticles" = "Aus Artikeln";
@@ -573,7 +573,7 @@
 "send.ask.title" = "Ist das Dokument beim Kunden?";
 "send.ask.no" = "Noch nicht";
 "send.mark.title" = "Als gesendet markieren?";
-"send.mark.message" = "Danach ist die Rechnung fest: Ändern geht nur noch über Storno oder eine Kopie.";
+"send.mark.message" = "Danach ist die Rechnung fest. Zum Ändern müssten Sie sie stornieren und als neue Rechnung kopieren.";
 "send.button.offer" = "Angebot senden";
 "send.button.invoice" = "Rechnung senden";
 "send.button.storno" = "Stornorechnung senden";
@@ -591,3 +591,27 @@
 "due.planned" = "An. Geplante Erinnerungen: %d, jeweils um 9 Uhr am Fälligkeitstag.";
 "sample.reference" = "Auftrag 118";
 "sample.note" = "Danke für den Auftrag.";
+// Vorprüfung P9–P16: Ablage, Abschläge, Kleinunternehmer, Lesefehler
+"storage.damaged.title" = "Gespeicherte Daten nicht lesbar";
+"storage.damaged.message" = "Metriva konnte die Datei mit Ihren Rechnungen nicht öffnen und beginnt deshalb leer. Die alte Datei ist unverändert gesichert. Teilen Sie sie mit unserer Hilfe und prüfen Sie vor der nächsten Rechnung die fortlaufende Nummer.";
+"storage.damaged.share" = "Alte Datei teilen";
+"storage.damaged.ok" = "Verstanden";
+"storage.unavailable.title" = "Ihre Daten sind gerade nicht erreichbar";
+"storage.unavailable.message" = "Es ist nichts verloren gegangen: Metriva ändert die Datei nicht, solange sie sich nicht lesen lässt. Entsperren Sie das iPhone, prüfen Sie den freien Speicherplatz und versuchen Sie es noch einmal.";
+"storage.unsaved.title" = "Letzte Änderung nicht gesichert";
+"storage.unsaved.message" = "Vermutlich ist der Speicher voll. Schaffen Sie Platz und tippen Sie auf „Erneut versuchen“, bevor Sie die App schließen.";
+"storage.retry" = "Erneut versuchen";
+"partial.tooMuch.title" = "Jetzt ist die Schlussrechnung dran";
+"partial.tooMuch.message" = "Mit diesem Abschlag wäre schon das ganze Angebot abgerechnet. Wandeln Sie es stattdessen in die Rechnung um; sie verlangt nur noch den Rest.";
+"partial.tooLate" = "Die Rechnung %@ ist schon gesendet und verlangt den Betrag dieses Abschlags mit. Löschen Sie den Abschlag oder stornieren Sie zuerst die Rechnung.";
+"editor.cancelInvoice.paid" = "Eingegangene Zahlungen (%@) bleiben bei der stornierten Rechnung.";
+"final.draftPartial" = "Noch nicht gesendet und deshalb nicht abgezogen: %@. Sobald der Abschlag gesendet ist, zieht diese Rechnung ihn ab.";
+"final.mixedTax" = "Abschlag und Rechnung haben verschiedene Umsatzsteuer, weil sich „Kleinunternehmer“ geändert hat. Abgezogen wird der volle Betrag des Abschlags. Bitte vor dem Senden mit dem Steuerberater klären.";
+"copy.paidOriginal" = "Auf die stornierte Rechnung %1$@ sind %2$@ eingegangen. Das Geld ist hier nicht abgezogen.";
+"lock.paid" = "Zahlung erfasst und damit fest. Markieren Sie die Rechnung als gesendet oder entfernen Sie zuerst die Zahlung.";
+"check.partialTooLate" = "Abschlag vor der Schlussrechnung";
+"check.partialTooLate.fix" = "Die Schlussrechnung ist schon gesendet und verlangt diesen Betrag mit. Diesen Abschlag bitte löschen";
+"check.taxRate" = "Steuersätze passen zum Betrieb";
+"check.taxRate.fix" = "Kleinunternehmer berechnen keine Umsatzsteuer, alle anderen schon. Positionen öffnen und Steuersatz prüfen";
+"note.contradiction" = "Die Notiz sagt „ohne Umsatzsteuer nach § 19“, die Rechnung berechnet aber Umsatzsteuer. Bitte den Satz entfernen.";
+"party.country" = "Land";

@@ -92,7 +92,7 @@ struct LetterPDF {
         }
 
         // Summen
-        let sums = DocumentSums(doc, isSmallBusiness: company.isSmallBusiness)
+        let sums = DocumentSums(doc)
         y += 14
         for row in sums.head {
             ensure(18)
@@ -113,7 +113,7 @@ struct LetterPDF {
                         index == 0 ? deduction.number : "",
                         index == 0 ? XRechnungCII.germanDate(deduction.issueDate) : "",
                         Money.germanText(part.netCents),
-                        company.isSmallBusiness || part.rate.category != .standard ? "–" : part.rate.percentText + " %",
+                        part.rate.category != .standard ? "–" : part.rate.percentText + " %",
                         Money.germanText(part.taxCents),
                         Money.germanText(part.netCents + part.taxCents)
                     ]
@@ -243,7 +243,7 @@ struct LetterPDF {
         [
             Input.text(milli: item.quantityMilli) + " " + DocumentPDF.unitText(item.unit),
             Money.germanText(item.unitPriceCents),
-            company.isSmallBusiness || item.tax.category != .standard ? (item.tax.category == .reverseCharge ? "§ 13b" : "–") : item.tax.percentText + " %",
+            item.tax.category != .standard ? (item.tax.category == .reverseCharge ? "§ 13b" : "–") : item.tax.percentText + " %",
             Money.germanText(item.netCents)
         ]
     }

@@ -5,6 +5,7 @@ import PhotoCore
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BillingStore.self) private var store
+    @Environment(\.scenePhase) private var scenePhase
     @State private var navigator = Navigator()
     @State private var showNew = false
     @State private var showScan = false
@@ -17,8 +18,19 @@ struct RootView: View {
     }
 
     var body: some View {
+        VStack(spacing: 0) {
+            StorageNotice()
+            shell
+        }
+        .background(Palette.canvas.ignoresSafeArea())
+        // Sind die Daten gerade nicht lesbar, wird nichts eingegeben und nichts überschrieben.
+        .overlay { if store.loadProblem == .unavailable { StorageUnavailableView() } }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { store.retryLoading() } }
+    }
+
+    private var shell: some View {
         @Bindable var navigator = navigator
-        MetrivaShell(
+        return MetrivaShell(
             selection: $navigator.tab,
             hidesBar: navigator.hidesBar,
             onNew: { showNew = true },
@@ -158,7 +170,7 @@ enum ScreenshotSupport {
 
     /// `-shotOpen`: editor (Entwurf), send (E-Rechnung vollständig), sendMissing (E-Mail des Kunden fehlt), locked (gesendet),
     /// final (Schlussrechnung mit Abschlag), storno, offer (gesendet), offerAccepted, converted (Stempel umgeklappt),
-    /// customer, pdf, pdfFinal, pdfStorno.
+    /// customer, pdf, pdfFinal, pdfStorno, damaged (gespeicherte Datei unlesbar).
     static func openIfRequested(store: BillingStore, navigator: Navigator) {
         func invoice(_ match: (BillingDocument) -> Bool) { if let doc = store.invoices.first(where: match) { navigator.open(doc) } }
         switch shotOpen {
@@ -178,6 +190,9 @@ enum ScreenshotSupport {
                 navigator.tab = "customers"
                 navigator.customerPath = [customer.id]
             }
+        case "damaged":
+            if let url = BillingStore.defaultURL { try? Data("{".utf8).write(to: url) }
+            store.load()
         default: break
         }
     }

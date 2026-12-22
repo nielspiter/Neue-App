@@ -241,7 +241,7 @@ struct InvoiceListView: View {
     /// Langer Druck auf eine offene Rechnung: als bezahlt markieren (Abgleich mit 46 Videos, 2 Tipps wie beim Leitbild).
     @ViewBuilder
     private func paidAction(_ doc: BillingDocument) -> some View {
-        if doc.sentAt != nil, doc.totals.dueCents > 0 {
+        if store.rights(for: doc).pay {
             Button(T("pay.full"), systemImage: "checkmark.circle") { store.markPaid(doc.id) }
         }
     }

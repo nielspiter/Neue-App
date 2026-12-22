@@ -160,7 +160,7 @@
 "more.tax" = "Tax number and VAT ID";
 "more.bank" = "Bank details";
 "more.smallBusiness" = "Small business (no VAT)";
-"more.smallBusiness.footer" = "Small businesses don't charge VAT. Your tax adviser can tell you whether this applies to you.";
+"more.smallBusiness.footer" = "Small businesses don't charge VAT. Your tax adviser can tell you whether this applies to you. Switching also updates items, quotes and drafts; sent invoices stay the same.";
 "more.paymentDays" = "Payment terms: %d days";
 "more.local" = "Quotes, invoices, clients and history stay on this iPhone. Only a photo goes to the AI, and only when you use “From photo”.";
 "company.footer" = "These details appear on every quote and invoice. The e-invoice needs a contact person, email and phone.";
@@ -198,9 +198,9 @@
 "check.buyerName" = "Client's name";
 "check.buyerName.fix" = "Choose a client at the top of the document";
 "check.buyerAddress" = "Client's address";
-"check.buyerAddress.fix" = "Add street, postcode and city to the client";
+"check.buyerAddress.fix" = "Add street, postcode, town and country for the customer";
 "check.number" = "Sequential number";
-"check.number.fix" = "Enter a number in the document";
+"check.number.fix" = "Enter the number in the document; use each number only once";
 "check.serviceDate" = "Date of service";
 "check.serviceDate.fix" = "Pick the date of service in the document";
 "check.items" = "Line items checked";
@@ -213,8 +213,8 @@
 "check.sellerContact.fix" = "Under More › Company and contact";
 "check.buyerReference" = "Buyer reference (public authorities: Leitweg-ID)";
 "check.buyerReference.fix" = "Ask your customer and enter it here";
-"check.iban" = "IBAN (e-invoice)";
-"check.iban.fix" = "Under More › Bank details";
+"check.iban" = "IBAN";
+"check.iban.fix" = "Enter it under More › Bank details; length and check digits must be correct";
 "check.dueDate" = "Due date (e-invoice)";
 "check.dueDate.fix" = "Pick the due date in the document";
 "pdf.number" = "Number";
@@ -535,7 +535,7 @@
 /* Pflichtangaben, Schlussrechnung, Sperre (Prüfbericht P1–P5) */
 "note.reverseCharge" = "Steuerschuldnerschaft des Leistungsempfängers – reverse charge (§ 13b UStG).";
 "note.insert" = "Insert note";
-"delete.message" = "This deletes from this iPhone: quotes, invoices, payments, customers, items, company details with logo, photos, signatures and your answers from the questionnaire. It cannot be undone. Invoices must be kept for a legal period: save them first. Your subscription remains active.";
+"delete.message" = "This deletes from this iPhone: quotes, invoices, payments, customers, items, company details with logo, photos, signatures and your answers from the questionnaire. Saved old files and the copies of sent invoices are removed too. It cannot be undone. Invoices must be kept for a legal period: save them first. Your subscription remains active.";
 "sum.subtotal" = "Subtotal (net)";
 "sum.restNet" = "Remaining net amount";
 "sum.restGross" = "Remaining amount";
@@ -558,13 +558,13 @@
 "editor.sendAgain" = "Send again";
 "editor.copyAsNew" = "Copy as new invoice";
 "final.openDeduction" = "Deducted partial invoice not yet paid: %@";
-"lock.sent" = "Sent on %@ and therefore final. To change it, cancel it or make a copy.";
+"lock.sent" = "Sent on %@ and therefore final. To change it, cancel it and then copy it as a new invoice.";
 "lock.cancelled" = "Cancelled by %@. Both are kept.";
 "lock.storno" = "Cancellation of %@. It must match the original exactly and cannot be changed.";
 "lock.gap" = "The invoice has already been issued. To add this, cancel it and write a new one.";
 "offer.openInvoice" = "Open invoice";
 "offers.others" = "Other quotes";
-"pay.draftHint" = "The invoice has not been sent yet.";
+"pay.draftHint" = "You can record payments once the invoice is marked as sent.";
 "paper.company.add" = "Your letterhead: add company";
 "paper.fromPhoto" = "From photo";
 "paper.fromArticles" = "From items";
@@ -573,7 +573,7 @@
 "send.ask.title" = "Has the customer received it?";
 "send.ask.no" = "Not yet";
 "send.mark.title" = "Mark as sent?";
-"send.mark.message" = "After that the invoice is final: changes only by cancelling it or making a copy.";
+"send.mark.message" = "After that the invoice is final. To change it you would have to cancel it and copy it as a new invoice.";
 "send.button.offer" = "Send quote";
 "send.button.invoice" = "Send invoice";
 "send.button.storno" = "Send cancellation";
@@ -591,3 +591,27 @@
 "due.planned" = "On. Reminders planned: %d, each at 9 am on the due date.";
 "sample.reference" = "Order 118";
 "sample.note" = "Thank you for your order.";
+// Vorprüfung P9–P16: Ablage, Abschläge, Kleinunternehmer, Lesefehler
+"storage.damaged.title" = "Saved data could not be read";
+"storage.damaged.message" = "Metriva could not open the file with your invoices and therefore starts empty. The old file is kept unchanged. Share it with our support and check the running number before your next invoice.";
+"storage.damaged.share" = "Share old file";
+"storage.damaged.ok" = "Got it";
+"storage.unavailable.title" = "Your data cannot be reached right now";
+"storage.unavailable.message" = "Nothing has been lost: Metriva does not change the file while it cannot be read. Unlock your iPhone, check the free storage and try again.";
+"storage.unsaved.title" = "Last change not saved";
+"storage.unsaved.message" = "Your storage is probably full. Free up some space and tap “Try again” before closing the app.";
+"storage.retry" = "Try again";
+"partial.tooMuch.title" = "Time for the final invoice";
+"partial.tooMuch.message" = "This partial invoice would bill the whole quote. Convert the quote into the invoice instead; it only asks for the remainder.";
+"partial.tooLate" = "Invoice %@ has already been sent and includes the amount of this partial invoice. Delete the partial invoice or cancel the invoice first.";
+"editor.cancelInvoice.paid" = "Payments received (%@) stay with the cancelled invoice.";
+"final.draftPartial" = "Not sent yet and therefore not deducted: %@. Once the partial invoice is sent, this invoice deducts it.";
+"final.mixedTax" = "Partial invoice and invoice have different VAT because the small-business setting changed. The full amount of the partial invoice is deducted. Please check with your tax adviser before sending.";
+"copy.paidOriginal" = "%2$@ was paid towards the cancelled invoice %1$@. That money is not deducted here.";
+"lock.paid" = "A payment is recorded, so the invoice is final. Mark it as sent or remove the payment first.";
+"check.partialTooLate" = "Partial invoice before the final invoice";
+"check.partialTooLate.fix" = "The final invoice has already been sent and includes this amount. Please delete this partial invoice";
+"check.taxRate" = "VAT rates match your business";
+"check.taxRate.fix" = "Small businesses charge no VAT, everyone else does. Open the items and check the VAT rate";
+"note.contradiction" = "The note says “no VAT under section 19”, but the invoice charges VAT. Please remove that sentence.";
+"party.country" = "Country";

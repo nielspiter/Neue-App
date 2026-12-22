@@ -160,7 +160,7 @@
 "more.tax" = "Numer podatkowy i numer VAT UE";
 "more.bank" = "Dane bankowe";
 "more.smallBusiness" = "Mały przedsiębiorca (bez VAT)";
-"more.smallBusiness.footer" = "Mali przedsiębiorcy nie naliczają VAT. Twój doradca podatkowy powie, czy dotyczy to Ciebie.";
+"more.smallBusiness.footer" = "Mali przedsiębiorcy nie naliczają VAT. Twój doradca podatkowy powie, czy dotyczy to Ciebie. Przełączenie zmienia też artykuły, oferty i szkice; wysłane faktury pozostają bez zmian.";
 "more.paymentDays" = "Termin płatności: %d dni";
 "more.local" = "Oferty, faktury, klienci i historia pozostają na tym iPhonie. Do AI trafia tylko zdjęcie, i to wyłącznie gdy używasz opcji „Ze zdjęcia”.";
 "company.footer" = "Te dane pojawiają się na każdej ofercie i fakturze. E-faktura wymaga osoby kontaktowej, e-maila i telefonu.";
@@ -198,9 +198,9 @@
 "check.buyerName" = "Nazwa klienta";
 "check.buyerName.fix" = "Wybierz klienta na górze dokumentu";
 "check.buyerAddress" = "Adres klienta";
-"check.buyerAddress.fix" = "Dodaj klientowi ulicę, kod pocztowy i miejscowość";
+"check.buyerAddress.fix" = "Uzupełnij ulicę, kod, miejscowość i kraj klienta";
 "check.number" = "Kolejny numer";
-"check.number.fix" = "Wpisz numer w dokumencie";
+"check.number.fix" = "Wpisz numer w dokumencie; każdy numer tylko raz";
 "check.serviceDate" = "Data wykonania usługi";
 "check.serviceDate.fix" = "Wybierz datę wykonania usługi w dokumencie";
 "check.items" = "Pozycje sprawdzone";
@@ -213,8 +213,8 @@
 "check.sellerContact.fix" = "W Więcej › Firma i kontakt";
 "check.buyerReference" = "Referencja nabywcy (urzędy: Leitweg-ID)";
 "check.buyerReference.fix" = "Zapytaj klienta i wpisz tutaj";
-"check.iban" = "IBAN (e-faktura)";
-"check.iban.fix" = "W Więcej › Dane bankowe";
+"check.iban" = "IBAN";
+"check.iban.fix" = "W Więcej › Dane bankowe; długość i cyfry kontrolne muszą się zgadzać";
 "check.dueDate" = "Termin płatności (e-faktura)";
 "check.dueDate.fix" = "Wybierz termin płatności w dokumencie";
 "pdf.number" = "Numer";
@@ -535,7 +535,7 @@
 /* Pflichtangaben, Schlussrechnung, Sperre (Prüfbericht P1–P5) */
 "note.reverseCharge" = "Steuerschuldnerschaft des Leistungsempfängers – odwrotne obciążenie (§ 13b UStG).";
 "note.insert" = "Wstaw uwagę";
-"delete.message" = "Z tego iPhone’a zostaną usunięte: oferty, faktury, płatności, klienci, artykuły, dane firmy z logo, zdjęcia, podpisy i odpowiedzi z ankiety. Tego nie można cofnąć. Faktury trzeba przechowywać przez okres wymagany prawem: najpierw je zapisz. Subskrypcja pozostaje aktywna.";
+"delete.message" = "Z tego iPhone’a zostaną usunięte: oferty, faktury, płatności, klienci, artykuły, dane firmy z logo, zdjęcia, podpisy i odpowiedzi z ankiety. Usuwane są także zachowane stare pliki i kopie wysłanych faktur. Tego nie można cofnąć. Faktury trzeba przechowywać przez okres wymagany prawem: najpierw je zapisz. Subskrypcja pozostaje aktywna.";
 "sum.subtotal" = "Suma częściowa netto";
 "sum.restNet" = "Pozostało netto";
 "sum.restGross" = "Pozostało brutto";
@@ -558,13 +558,13 @@
 "editor.sendAgain" = "Wyślij ponownie";
 "editor.copyAsNew" = "Kopiuj jako nową fakturę";
 "final.openDeduction" = "Odliczona zaliczka jeszcze nieopłacona: %@";
-"lock.sent" = "Wysłano %@, więc jest ostateczna. Zmiana tylko przez anulowanie lub kopię.";
+"lock.sent" = "Wysłano %@, więc jest ostateczna. Aby zmienić: anuluj i skopiuj jako nową fakturę.";
 "lock.cancelled" = "Anulowana przez %@. Obie pozostają zapisane.";
 "lock.storno" = "Anulowanie %@. Musi dokładnie odpowiadać oryginałowi i nie można jej zmienić.";
 "lock.gap" = "Faktura jest już wystawiona. Uzupełnienie tylko przez anulowanie i nową fakturę.";
 "offer.openInvoice" = "Otwórz fakturę";
 "offers.others" = "Pozostałe oferty";
-"pay.draftHint" = "Faktura nie została jeszcze wysłana.";
+"pay.draftHint" = "Płatności zapiszesz, gdy faktura będzie oznaczona jako wysłana.";
 "paper.company.add" = "Nagłówek: wpisz firmę";
 "paper.fromPhoto" = "Ze zdjęcia";
 "paper.fromArticles" = "Z artykułów";
@@ -573,7 +573,7 @@
 "send.ask.title" = "Czy dokument trafił do klienta?";
 "send.ask.no" = "Jeszcze nie";
 "send.mark.title" = "Oznaczyć jako wysłaną?";
-"send.mark.message" = "Potem faktura jest ostateczna: zmiana tylko przez anulowanie lub kopię.";
+"send.mark.message" = "Potem faktura jest ostateczna. Aby ją zmienić, trzeba ją anulować i skopiować jako nową.";
 "send.button.offer" = "Wyślij ofertę";
 "send.button.invoice" = "Wyślij fakturę";
 "send.button.storno" = "Wyślij anulowanie";
@@ -591,3 +591,27 @@
 "due.planned" = "Włączone. Zaplanowane przypomnienia: %d, o 9:00 w dniu płatności.";
 "sample.reference" = "Zlecenie 118";
 "sample.note" = "Dziękujemy za zlecenie.";
+// Vorprüfung P9–P16: Ablage, Abschläge, Kleinunternehmer, Lesefehler
+"storage.damaged.title" = "Nie można odczytać zapisanych danych";
+"storage.damaged.message" = "Metriva nie mogła otworzyć pliku z fakturami i dlatego zaczyna od zera. Stary plik zachowano bez zmian. Udostępnij go naszej pomocy i przed następną fakturą sprawdź kolejny numer.";
+"storage.damaged.share" = "Udostępnij stary plik";
+"storage.damaged.ok" = "Rozumiem";
+"storage.unavailable.title" = "Twoje dane są teraz niedostępne";
+"storage.unavailable.message" = "Nic nie zostało utracone: Metriva nie zmienia pliku, dopóki nie można go odczytać. Odblokuj iPhone’a, sprawdź wolne miejsce i spróbuj ponownie.";
+"storage.unsaved.title" = "Ostatnia zmiana niezapisana";
+"storage.unsaved.message" = "Prawdopodobnie brakuje miejsca. Zwolnij je i stuknij „Spróbuj ponownie”, zanim zamkniesz aplikację.";
+"storage.retry" = "Spróbuj ponownie";
+"partial.tooMuch.title" = "Teraz czas na fakturę końcową";
+"partial.tooMuch.message" = "Ta zaliczka objęłaby już całą ofertę. Zamień ofertę na fakturę; obejmie ona tylko resztę.";
+"partial.tooLate" = "Faktura %@ została już wysłana i obejmuje kwotę tej zaliczki. Usuń zaliczkę albo najpierw anuluj fakturę.";
+"editor.cancelInvoice.paid" = "Otrzymane płatności (%@) pozostają przy anulowanej fakturze.";
+"final.draftPartial" = "Jeszcze niewysłana, więc nieodliczona: %@. Po wysłaniu zaliczki ta faktura ją odliczy.";
+"final.mixedTax" = "Zaliczka i faktura mają różny VAT, bo zmieniono ustawienie małego przedsiębiorcy. Odliczana jest pełna kwota zaliczki. Przed wysłaniem wyjaśnij to z doradcą podatkowym.";
+"copy.paidOriginal" = "Na anulowaną fakturę %1$@ wpłynęło %2$@. Tej kwoty tu nie odliczono.";
+"lock.paid" = "Zapisano płatność, więc faktura jest ostateczna. Oznacz ją jako wysłaną albo najpierw usuń płatność.";
+"check.partialTooLate" = "Zaliczka przed fakturą końcową";
+"check.partialTooLate.fix" = "Faktura końcowa jest już wysłana i obejmuje tę kwotę. Usuń tę zaliczkę";
+"check.taxRate" = "Stawki VAT zgodne z firmą";
+"check.taxRate.fix" = "Mali przedsiębiorcy nie naliczają VAT, pozostali tak. Otwórz pozycje i sprawdź stawkę";
+"note.contradiction" = "Uwaga mówi „bez VAT na podstawie § 19”, a faktura nalicza VAT. Usuń to zdanie.";
+"party.country" = "Kraj";

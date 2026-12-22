@@ -11,7 +11,7 @@ final class ZZXRechnungExportTests: XCTestCase {
         for sample in samples {
             print("XRECHNUNG-EXPORT \(sample.name) \(Data(sample.xml.utf8).base64EncodedString())")
         }
-        XCTAssertEqual(samples.count, 13)
+        XCTAssertEqual(samples.count, 17)
     }
 
     /// Der Bauschritt legt seinen Beleg ins Testpaket. Fehlt er, lief die Prüfung nicht, und der Lauf wird rot.
@@ -20,5 +20,8 @@ final class ZZXRechnungExportTests: XCTestCase {
         let report = try String(contentsOf: url, encoding: .utf8)
         print(report)
         for sample in EInvoiceCases.all() { XCTAssertTrue(report.contains("\(sample.name) gültig"), sample.name) }
+        for edge in EInvoiceCases.edgeCases() {
+            XCTAssertTrue(report.contains("grenzfall-\(edge.sample.name) " + (edge.gaps.isEmpty ? "gültig" : "gesperrt")), edge.sample.name)
+        }
     }
 }

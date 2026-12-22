@@ -112,6 +112,55 @@ final class BlattTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: pdf[0].path))
     }
 
+    /// P15: Zahlung, neues Logo und andere Sprache ändern die gesendete Rechnung nicht; heraus kommen dieselben Bytes.
+    func testSentInvoiceComesOutAsItWasSent() throws {
+        let store = Cases.store()
+        let doc = Cases.document(.invoice, in: store, items: Cases.simpleItems())
+        defer {
+            SharedFiles.removeAll()
+            if let kept = SentArchive.directory?.appendingPathComponent(doc.id.uuidString) { try? FileManager.default.removeItem(at: kept) }
+        }
+        let files = SendFiles.write(doc: doc, company: store.company, includeXML: true)
+        let sent = try files.map { try Data(contentsOf: $0) }
+        store.markSent(doc.id, files: files)
+        store.addPayment(Payment(date: .now, amountCents: 10_000), to: doc.id)
+        var company = store.company
+        company.party.name = "Neuer Name"
+        store.saveCompany(company)
+        LanguageSettings.shared.select(.en)
+        let current = try XCTUnwrap(store.document(doc.id))
+        let again = SendFiles.write(doc: current, company: store.issuer(for: current), includeXML: true)
+        XCTAssertEqual(again.map(\.lastPathComponent), files.map(\.lastPathComponent))
+        XCTAssertEqual(try again.map { try Data(contentsOf: $0) }, sent)
+        XCTAssertEqual(SendFiles.pdf(doc: current, company: store.company).data, sent[0], "auch die Vorschau")
+    }
+
+    /// Ohne abgelegte Datei (von einer älteren Fassung gesendet) entsteht sie einmal mit den Beträgen vom Versand: 214,20 statt 114,20.
+    func testOldSentInvoiceIsRebuiltWithTheAmountsOfItsDay() throws {
+        let store = Cases.store()
+        let doc = Cases.document(.invoice, in: store, items: Cases.simpleItems())
+        defer { if let kept = SentArchive.directory?.appendingPathComponent(doc.id.uuidString) { try? FileManager.default.removeItem(at: kept) } }
+        store.markSent(doc.id, date: Cases.date(2026, 12, 2))
+        store.addPayment(Payment(date: Cases.date(2026, 12, 9), amountCents: 10_000), to: doc.id)
+        let current = try XCTUnwrap(store.document(doc.id))
+        let made = SendFiles.pdf(doc: current, company: store.company).data
+        let text = try XCTUnwrap(PDFDocument(data: made)?.string)
+        XCTAssertTrue(text.contains("214,20"))
+        XCTAssertFalse(text.contains("114,20"))
+        XCTAssertEqual(SendFiles.pdf(doc: current, company: store.company).data, made)
+    }
+
+    /// P11: Abschlag mit Steuer, Rechnung ohne. Im PDF stehen alle Zahlen, die 115,74 ergeben.
+    func testPDFExplainsPartialWithVATBeforeSmallBusiness() throws {
+        let text = try text(sample("abschlag-vor-kleinunternehmer"))
+        for amount in ["180,00", "54,00", "10,26", "64,26", "126,00", "115,74"] { XCTAssertTrue(text.contains(amount), amount) }
+    }
+
+    func testForeignCustomerShowsTheCountry() throws {
+        XCTAssertTrue(DocumentPDF.lines(try sample("kunde-oesterreich").document.customer).hasSuffix("Österreich"))
+        XCTAssertFalse(DocumentPDF.lines(Cases.customer()).contains("Deutschland"))
+    }
+
     func testDeleteAllAlsoClearsSharedFiles() throws {
         let sample = try sample("standard")
         let files = SendFiles.write(doc: sample.document, company: sample.company, includeXML: true)

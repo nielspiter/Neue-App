@@ -18,17 +18,16 @@ struct DocumentSums: Equatable, Sendable {
     /// Die letzte, große Zahl.
     var total: Row
 
-    init(_ doc: BillingDocument, isSmallBusiness: Bool) {
+    init(_ doc: BillingDocument) {
         let t = doc.totals
         if t.allowanceCents != 0 {
             head.append(Row(title: T("sum.subtotal"), cents: t.lineNetCents))
             head.append(Row(title: T("sum.discount", Input.text(milli: doc.discountBasisPoints * 10)), cents: -t.allowanceCents))
         }
         head.append(Row(title: T("sum.net"), cents: t.taxBasisCents))
-        if !isSmallBusiness {
-            for part in t.breakdown where part.rate.category == .standard {
-                head.append(Row(title: T("sum.vat", part.rate.percentText, Money.germanText(part.basisCents) + " €"), cents: part.taxCents))
-            }
+        // Jede berechnete Steuer steht da, auch wenn der Betrieb inzwischen Kleinunternehmer ist: Die Zeilen ergeben die Summe.
+        for part in t.breakdown where part.rate.category == .standard {
+            head.append(Row(title: T("sum.vat", part.rate.percentText, Money.germanText(part.basisCents) + " €"), cents: part.taxCents))
         }
         // Dokumente aus älteren Fassungen kennen nur die Summe der Abschläge; sie steht weiter unter „Bereits bezahlt“.
         let paid = doc.paidCents + (doc.deductions == nil ? doc.prepaidCents : 0)
@@ -39,10 +38,8 @@ struct DocumentSums: Equatable, Sendable {
         if !deductions.isEmpty {
             let parts = doc.remainder
             rest.append(Row(title: T("sum.restNet"), cents: parts.reduce(0) { $0 + $1.netCents }))
-            if !isSmallBusiness {
-                for part in parts where part.rate.category == .standard {
-                    rest.append(Row(title: T("sum.vat", part.rate.percentText, Money.germanText(part.netCents) + " €"), cents: part.taxCents))
-                }
+            for part in parts where part.rate.category == .standard {
+                rest.append(Row(title: T("sum.vat", part.rate.percentText, Money.germanText(part.netCents) + " €"), cents: part.taxCents))
             }
             if paid != 0 { rest.append(Row(title: T("sum.restGross"), cents: doc.claimCents, strong: true)) }
         }

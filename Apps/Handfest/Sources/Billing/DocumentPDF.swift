@@ -102,8 +102,13 @@ enum DocumentPDF {
     }
 
     static func lines(_ p: Party) -> String {
-        [p.name, p.contactPerson, p.street, [p.postcode, p.city].filter { !$0.isEmpty }.joined(separator: " ")]
+        let country = p.countryCode == "DE" || p.city.isEmpty ? "" : countryName(p.countryCode)
+        return [p.name, p.contactPerson, p.street, [p.postcode, p.city].filter { !$0.isEmpty }.joined(separator: " "), country]
             .filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+
+    static func countryName(_ code: String) -> String {
+        LanguageSettings.shared.locale.localizedString(forRegionCode: code) ?? code
     }
 
     static func euro(_ cents: Int) -> String { Money.germanText(cents) + " €" }

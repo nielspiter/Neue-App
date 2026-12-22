@@ -76,6 +76,7 @@ final class BillingStoreTests: XCTestCase {
         let store = BillingStore(fileURL: nil)
         let source = offer(in: store)
         let partial = try XCTUnwrap(store.partialInvoice(from: source.id, basisPoints: 3000, date: date(2026, 12, 5)))
+        store.markSent(partial.id, date: date(2026, 12, 5))  // nur gesendete Abschläge zählen (P10)
         let final = try XCTUnwrap(store.convertToInvoice(source.id, date: date(2026, 12, 20)))
         XCTAssertEqual(final.kind, .finalInvoice)
         XCTAssertEqual(final.prepaidCents, partial.totals.grossCents)

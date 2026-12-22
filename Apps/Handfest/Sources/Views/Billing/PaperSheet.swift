@@ -257,7 +257,7 @@ struct PaperSheet: View {
     // MARK: Summen
 
     private var totals: some View {
-        let sums = DocumentSums(doc, isSmallBusiness: company.isSmallBusiness)
+        let sums = DocumentSums(doc)
         return VStack(alignment: .leading, spacing: 7) {
             ForEach(Array(sums.head.enumerated()), id: \.offset) { _, row in sumRow(row) }
             if company.isSmallBusiness {
@@ -314,7 +314,7 @@ struct PaperSheet: View {
         return HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(T("sum.deduction.title", deduction.number, date))
-                Text(company.isSmallBusiness || deduction.taxCents == 0
+                Text(deduction.taxCents == 0
                      ? T("sum.deduction.net", deduction.netCents.euro)
                      : T("sum.deduction.parts", deduction.netCents.euro, deduction.taxCents.euro))
                     .font(.footnote)

@@ -178,6 +178,14 @@ struct PartyFields: View {
     @Binding var party: Party
     var showsTax = false
 
+    /// Deutschland zuerst, dann die Nachbarn und die übrige EU nach Namen; ein Land aus den Kontakten bleibt wählbar.
+    static func countries(with current: String) -> [String] {
+        let europe = ["AT", "BE", "BG", "CH", "CY", "CZ", "DK", "EE", "ES", "FI", "FR", "GB", "GR", "HR", "HU", "IE", "IT", "LI", "LT",
+                      "LU", "LV", "MT", "NL", "NO", "PL", "PT", "RO", "SE", "SI", "SK"]
+        let others = Set(europe + [current]).subtracting(["DE"])
+        return ["DE"] + others.sorted { DocumentPDF.countryName($0).localizedCaseInsensitiveCompare(DocumentPDF.countryName($1)) == .orderedAscending }
+    }
+
     var body: some View {
         TextField(T("party.name"), text: $party.name)
             .textContentType(.organizationName)
@@ -192,6 +200,11 @@ struct PartyFields: View {
                 .frame(maxWidth: 90)
             TextField(T("party.city"), text: $party.city)
                 .textContentType(.addressCity)
+        }
+        if showsTax {
+            Picker(T("party.country"), selection: $party.countryCode) {
+                ForEach(PartyFields.countries(with: party.countryCode), id: \.self) { Text(DocumentPDF.countryName($0)).tag($0) }
+            }
         }
         TextField(T("party.email"), text: $party.email)
             .textContentType(.emailAddress)

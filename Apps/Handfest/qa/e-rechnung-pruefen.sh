@@ -15,7 +15,7 @@ mkdir -p "$OUT" "$WORK/berichte"
 fail() { echo "error: E-Rechnung: $*" >&2; exit 1; }
 
 # 1. Beispiele mit dem echten Rechnungs-Code der App erzeugen (ohne Simulator).
-SRC=("$APP"/Sources/Billing/{Billing,BillingStore,XRechnung,SharedFiles}.swift "$APP/Tests/EInvoiceCases.swift" "$APP/qa/Erzeuger.swift")
+SRC=("$APP"/Sources/Billing/{Billing,BillingStore,XRechnung,SharedFiles,SentArchive}.swift "$APP/Tests/EInvoiceCases.swift" "$APP/qa/Erzeuger.swift")
 FLAGS=(-swift-version 5 -D EINVOICE_GENERATOR -parse-as-library -o "$WORK/erzeuger")
 if [ "$(uname)" = Darwin ]; then
   # Eigene, leere Umgebung: Xcode setzt im Bauschritt iPhone-Einstellungen (SDKROOT …), hier entsteht ein Mac-Programm.
@@ -26,7 +26,7 @@ else
 fi
 COUNT=$(env -i HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" "$WORK/erzeuger" "$OUT" "$APP/Resources/de.lproj/Localizable.strings") \
   || fail "Beispiele lassen sich nicht erzeugen"
-[ "$COUNT" -ge 13 ] || fail "nur $COUNT Beispiele erzeugt"
+[ "$COUNT" -ge 17 ] || fail "nur $COUNT Beispiele erzeugt"
 
 # 2. Prüfprogramm Saxon (liegt bei, siehe regelwerk/QUELLEN.md; kein Netz nötig).
 JAVA=java
@@ -84,10 +84,12 @@ for file in "$OUT"/*.xml; do
   else echo "error: E-Rechnung $(basename "$file" .xml): UNGÜLTIG"; echo "$text"; BAD=1; fi
 done
 [ "$BAD" = 0 ] || exit 1
-DONE="E-Rechnung: $COUNT Beispiele gültig nach Schema CII D16B, EN 16931 (CEN 1.3.16) und XRechnung 3.0.2"
+# Grenzfälle, die die Prüfliste der App gar nicht erst herauslässt.
+cat "$WORK/gesperrt.txt"
+DONE="E-Rechnung: $COUNT Beispiele und $(ls "$OUT"/grenzfall-*.xml | wc -l | tr -d ' ') Grenzfälle gültig, $(grep -c gesperrt "$WORK/gesperrt.txt") Grenzfälle von der Prüfliste gesperrt; geprüft nach Schema CII D16B, EN 16931 (CEN 1.3.16) und XRechnung 3.0.2"
 echo "$DONE"
 # Beleg ins Testpaket legen: `ZZXRechnungExportTests` verlangt ihn und schreibt ihn ins Protokoll.
 if [ -n "${UNLOCALIZED_RESOURCES_FOLDER_PATH:-}" ]; then
   mkdir -p "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
-  { ls "$OUT" | sed 's/\.xml$/ gültig/'; echo "$DONE"; } > "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/e-rechnung-pruefung.txt"
+  { ls "$OUT" | sed 's/\.xml$/ gültig/'; cat "$WORK/gesperrt.txt"; echo "$DONE"; } > "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/e-rechnung-pruefung.txt"
 fi

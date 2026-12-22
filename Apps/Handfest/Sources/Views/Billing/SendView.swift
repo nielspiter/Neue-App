@@ -6,6 +6,7 @@ import PhotoCore
 /// oder erinnern. „Nur PDF teilen“ und die Vorschau liegen im „…“-Menü.
 struct SendView: View {
     @Environment(BillingStore.self) private var store
+    @Environment(Navigator.self) private var navigator
     let documentID: UUID
 
     private struct ShareTarget: Identifiable {
@@ -29,6 +30,8 @@ struct SendView: View {
     @State private var fixing: FixTarget?
     @State private var askSent = false
     @State private var didShare = false
+    /// Genau die Dateien, die zuletzt ins Teilen-Blatt gingen; sie werden beim Markieren als gesendet aufbewahrt.
+    @State private var sharedFiles: [URL] = []
     @State private var confirmMark = false
     @Environment(\.dismiss) private var dismiss
 
@@ -40,41 +43,13 @@ struct SendView: View {
         }
     }
 
-    /// Was diese Seite gerade zeigt, einmal gerechnet.
-    private struct Situation {
-        var isInvoice: Bool
-        var checks: [ChecklistItem]
-        var withXML: Bool
-        /// Die gewählte Ausgabe ist vollständig; sonst führt der Hauptknopf zur Lücke.
-        var isBlocked: Bool
-        var isOverdue: Bool
-        /// Die XML-Datei geht nur mit, wenn wirklich alles da ist.
-        var shareXML: Bool
-    }
-
-    private func situation(_ doc: BillingDocument, _ company: Company) -> Situation {
-        let isInvoice = doc.kind.isInvoice
-        // XRechnung je Rechnung statt eines Schalters für alle: ohne eigene Wahl an, wenn der Kunde eine Firma oder
-        // Behörde ist (USt-IdNr. oder Käuferreferenz), sonst aus. Privatkunden brauchen nur das PDF.
-        let withXML = isInvoice && (doc.wantsEInvoice ?? EInvoiceDefault.suggested(for: doc))
-        let checks = isInvoice
-            ? Checklist.check(doc, company: company, otherNumbers: store.otherNumbers(than: doc.id)).filter { withXML || !$0.eInvoiceOnly }
-            : []
-        // Eine schon ausgestellte Rechnung ist gesperrt: Ihr PDF geht immer noch einmal raus, nur die XML braucht alles.
-        // Nachtragen lässt sich dort nur die E-Mail des Kunden.
-        let missing = checks.filter { !$0.ok }.map(\.key)
-        let blocked = doc.isLocked ? missing == [.buyerEmail] : !missing.isEmpty
-        return Situation(isInvoice: isInvoice, checks: checks, withXML: withXML, isBlocked: blocked,
-                         isOverdue: isInvoice && DocumentStatus.of(doc) == .overdue, shareXML: withXML && missing.isEmpty)
-    }
-
     private func content(_ doc: BillingDocument) -> some View {
         let company = store.issuer(for: doc)
-        let now = situation(doc, company)
+        let now = SendSituation(doc: doc, checks: store.checks(for: doc), hasSentXML: SentArchive.file("xml", for: doc.id) != nil)
         return ScrollView {
             VStack(spacing: 0) {
                 Button { showPreview = true } label: {
-                    MiniSheet(doc: doc, company: company, showsXML: now.shareXML)
+                    MiniSheet(doc: doc.asIssued, company: company, showsXML: now.shareXML)
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(T("send.preview.hint"))
@@ -122,10 +97,10 @@ struct SendView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button(T("editor.preview"), systemImage: "doc.richtext") { showPreview = true }
-                    if now.shareXML || now.isBlocked, !pdfOnly.isEmpty {
+                    if now.shareXML || now.isBlocked, now.allowsPDFOnly, !pdfOnly.isEmpty {
                         Button(T("send.share.pdfOnly"), systemImage: "doc") { startShare(pdfOnly, doc) }
                     }
-                    if !now.isBlocked, !files.isEmpty, MailComposer.canSend || now.isOverdue {
+                    if !now.isBlocked, !files.isEmpty, MailComposer.canSend || now.step == .remind {
                         Button(T("send.share.other"), systemImage: "square.and.arrow.up") { startShare(files, doc) }
                     }
                 } label: {
@@ -144,7 +119,7 @@ struct SendView: View {
         }
         .sheet(item: $mailDraft) { draft in
             MailComposer(draft: draft) { sent in
-                if sent, doc.sentAt == nil { store.markSent(doc.id) }
+                if sent, doc.sentAt == nil { store.markSent(doc.id, files: draft.attachments) }
                 mailDraft = nil
             }
             .ignoresSafeArea()
@@ -165,13 +140,13 @@ struct SendView: View {
             fixSheet(target.key, doc)
         }
         .confirmationDialog(T("send.ask.title"), isPresented: $askSent, titleVisibility: .visible) {
-            Button(T("send.markSent")) { store.markSent(doc.id) }
+            Button(T("send.markSent")) { store.markSent(doc.id, files: sharedFiles) }
             Button(T("send.ask.no"), role: .cancel) {}
         } message: {
             Text(now.isInvoice ? T("send.mark.message") : "")
         }
         .confirmationDialog(T("send.mark.title"), isPresented: $confirmMark, titleVisibility: .visible) {
-            Button(T("send.markSent")) { store.markSent(doc.id) }
+            Button(T("send.markSent")) { store.markSent(doc.id, files: files) }
         } message: {
             Text(T("send.mark.message"))
         }
@@ -183,12 +158,13 @@ struct SendView: View {
     @ScaledMetric(relativeTo: .footnote) private var adviceSize: CGFloat = 13
 
     private func startShare(_ items: [URL], _ doc: BillingDocument) {
+        sharedFiles = items
         share = ShareTarget(items: items, subject: DocumentPDF.title(doc) + " " + doc.number, message: nil)
     }
 
     // MARK: Pflichtangaben
 
-    private func checkCard(_ doc: BillingDocument, _ now: Situation) -> some View {
+    private func checkCard(_ doc: BillingDocument, _ now: SendSituation) -> some View {
         let missing = now.checks.filter { !$0.ok }
         let done = now.checks.count - missing.count
         return VStack(spacing: 0) {
@@ -221,12 +197,12 @@ struct SendView: View {
                     if item.ok {
                         checkLine(item)
                     } else {
-                        gapLine(item, more: 0, isLocked: doc.isLocked)
+                        gapLine(item, more: 0, doc)
                     }
                 }
             } else if let first = missing.first {
                 divider
-                gapLine(first, more: missing.count - 1, isLocked: doc.isLocked)
+                gapLine(first, more: missing.count - 1, doc)
             }
 
             if now.isInvoice {
@@ -263,15 +239,17 @@ struct SendView: View {
     }
 
     /// Fehlende Angabe: rot, mit dem Grund oder Weg darunter; ein Tipp öffnet genau das richtige Feld.
-    private func gapLine(_ item: ChecklistItem, more: Int, isLocked: Bool) -> some View {
+    private func gapLine(_ item: ChecklistItem, more: Int, _ doc: BillingDocument) -> some View {
         // Auf einer ausgestellten Rechnung ist nur die E-Mail des Kunden noch zu ergänzen.
-        let isFixed = isLocked && item.key != .buyerEmail
+        let isFixed = isHeldByPayment(doc)
+            ? !Self.companyKeys.contains(item.key) && item.key != .buyerEmail && item.key != .partialTooLate
+            : doc.isLocked && item.key != .buyerEmail
         return Button { fix(item.key) } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("send.missingItem", T("check.\(item.key.rawValue)")))
                         .foregroundStyle(Palette.alert)
-                    Text(isFixed ? T("lock.gap") : T("check.\(item.key.rawValue).fix"))
+                    Text(isFixed ? T(isHeldByPayment(doc) ? "lock.paid" : "lock.gap") : fixHint(item.key, doc))
                         .font(.subheadline)
                         .foregroundStyle(Palette.muted)
                     if more > 0 {
@@ -289,6 +267,11 @@ struct SendView: View {
         .disabled(isFixed)
     }
 
+    private func fixHint(_ key: ChecklistItem.Key, _ doc: BillingDocument) -> String {
+        if key == .taxNote, TaxNote.contradicts(doc, company: store.issuer(for: doc)) { return T("note.contradiction") }
+        return T("check.\(key.rawValue).fix")
+    }
+
     private var divider: some View {
         Rectangle().fill(Palette.line).frame(height: 1).padding(.horizontal, -16)
     }
@@ -296,14 +279,14 @@ struct SendView: View {
     // MARK: Hauptknopf
 
     @ViewBuilder
-    private func mainButton(_ doc: BillingDocument, company: Company, _ now: Situation) -> some View {
+    private func mainButton(_ doc: BillingDocument, company: Company, _ now: SendSituation) -> some View {
         if files.isEmpty {
             ProgressView().frame(maxWidth: .infinity, minHeight: 56)
-        } else if now.isBlocked, let first = now.checks.first(where: { !$0.ok }) {
+        } else if case .fix(let key) = now.step {
             // Die gewählte E-Rechnung bleibt gewählt; der Hauptknopf führt zur fehlenden Angabe.
-            Button(fixTitle(first.key)) { fix(first.key) }
+            Button(fixTitle(key, doc)) { fix(key) }
                 .buttonStyle(InkPillStyle())
-        } else if now.isOverdue {
+        } else if now.step == .remind {
             Button(MailComposer.canSend ? T("mail.reminder") : T("reminder.share")) {
                 let subject = T("reminder.subject", doc.number), text = reminderText(doc, company: company)
                 if MailComposer.canSend {
@@ -337,7 +320,8 @@ struct SendView: View {
     private static let companyKeys: Set<ChecklistItem.Key> = [.sellerName, .sellerAddress, .sellerTaxID, .sellerEmail, .sellerContact, .iban]
     private static let customerKeys: Set<ChecklistItem.Key> = [.buyerName, .buyerAddress, .buyerEmail, .buyerVatID]
 
-    private func fixTitle(_ key: ChecklistItem.Key) -> String {
+    private func fixTitle(_ key: ChecklistItem.Key, _ doc: BillingDocument) -> String {
+        if key == .partialTooLate, let final = store.finalInvoiceBlockingSend(of: doc) { return T("cancel.blocked.open", final.number) }
         if key == .buyerReference { return T("send.fixBuyerRef") }
         if Self.customerKeys.contains(key) { return T("send.fixCustomer") }
         return Self.companyKeys.contains(key) ? T("send.fixCompany") : T("send.fixMissing")
@@ -345,8 +329,22 @@ struct SendView: View {
 
     /// Führt genau dorthin, wo die Angabe fehlt: Kunde, Betrieb, Angaben oder Hinweis; nur Positionen gehen zurück aufs Blatt.
     private func fix(_ key: ChecklistItem.Key) {
-        if key == .items { dismiss() } else { fixing = FixTarget(key: key) }
+        // Schon bezahlt, aber nie gesendet: Das Blatt erklärt, dass zuerst die Zahlung weg muss.
+        if isHeldByPayment(store.document(documentID)), !Self.companyKeys.contains(key), key != .buyerEmail, key != .partialTooLate {
+            dismiss()
+            return
+        }
+        switch key {
+        case .items, .taxRate:
+            dismiss()
+        case .partialTooLate:
+            if let doc = store.document(documentID), let final = store.finalInvoiceBlockingSend(of: doc) { navigator.open(final) }
+        default:
+            fixing = FixTarget(key: key)
+        }
     }
+
+    private func isHeldByPayment(_ doc: BillingDocument?) -> Bool { doc.map { $0.isLocked && !$0.isIssued } ?? false }
 
     @ViewBuilder
     private func fixSheet(_ key: ChecklistItem.Key, _ doc: BillingDocument) -> some View {
@@ -356,7 +354,7 @@ struct SendView: View {
         } else if Self.customerKeys.contains(key) {
             CustomerFixSheet(doc: binding, key: key)
         } else if key == .taxNote {
-            NoteSheet(doc: binding, missing: TaxNote.missing(in: doc, company: store.issuer(for: doc)))
+            NoteSheet(doc: binding, company: store.issuer(for: doc))
         } else {
             DocumentDetailsSheet(doc: binding, focus: key)
         }
@@ -434,7 +432,7 @@ struct MiniSheet: View {
     private static let shown = 4
 
     var body: some View {
-        let sums = DocumentSums(doc, isSmallBusiness: company.isSmallBusiness)
+        let sums = DocumentSums(doc)
         VStack(alignment: .leading, spacing: 0) {
             Text(company.party.name.isEmpty ? " " : company.party.name)
                 .font(.system(size: 13, weight: .semibold))
@@ -538,18 +536,33 @@ private final class SharedFileItem: NSObject, UIActivityItemSource {
 }
 
 /// Schreibt PDF und XRechnung in den Ordner zum Teilen; frühere Fassungen dieses Dokuments werden ersetzt.
+/// Eine gesendete Rechnung kommt immer aus der Ablage, also genau so, wie sie verschickt wurde.
 enum SendFiles {
     static func write(doc: BillingDocument, company: Company, includeXML: Bool) -> [URL] {
         let folder = doc.id.uuidString
         try? FileManager.default.removeItem(at: SharedFiles.root.appendingPathComponent(folder, isDirectory: true))
-        var urls: [URL] = []
-        if let pdf = SharedFiles.write(DocumentPDF.data(for: doc, company: company), name: DocumentPDF.fileName(for: doc), folder: folder) {
-            urls.append(pdf)
+        let letter = pdf(doc: doc, company: company)
+        var urls = [SharedFiles.write(letter.data, name: letter.name, folder: folder)]
+        if includeXML {
+            let xml = kept("xml", doc) { (Data(XRechnungCII.xml(for: doc.asIssued, company: company).utf8), XRechnungCII.fileName(for: doc)) }
+            urls.append(SharedFiles.write(xml.data, name: xml.name, folder: folder))
         }
-        if includeXML, let xml = SharedFiles.write(Data(XRechnungCII.xml(for: doc, company: company).utf8),
-                                                   name: XRechnungCII.fileName(for: doc), folder: folder) {
-            urls.append(xml)
+        return urls.compactMap { $0 }
+    }
+
+    static func pdf(doc: BillingDocument, company: Company) -> (data: Data, name: String) {
+        kept("pdf", doc) { (DocumentPDF.data(for: doc.asIssued, company: company), DocumentPDF.fileName(for: doc)) }
+    }
+
+    /// Bei gesendeten Rechnungen die abgelegte Datei. Fehlt sie (ältere Fassung der App, XRechnung erst später gewählt),
+    /// entsteht sie einmal aus den festgeschriebenen Angaben und wird abgelegt.
+    private static func kept(_ type: String, _ doc: BillingDocument, make: () -> (Data, String)) -> (data: Data, name: String) {
+        let isSent = doc.kind.isInvoice && doc.sentAt != nil
+        if isSent, let file = SentArchive.file(type, for: doc.id), let data = try? Data(contentsOf: file) {
+            return (data, file.lastPathComponent)
         }
-        return urls
+        let made = make()
+        if isSent { SentArchive.keep(made.0, name: made.1, for: doc.id) }
+        return (made.0, made.1)
     }
 }
