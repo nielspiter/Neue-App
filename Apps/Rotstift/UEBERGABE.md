@@ -3,7 +3,9 @@
 ## Prüfrunde 22.12. (koordination/pruefung-apps/ABLAUF.md, Nr. 34), Teil 2 (Konto 2)
 - Funktionsbericht + Aufgaben: koordination/pruefung-apps/Rotstift.md (P1–P8), Design: design/Rotstift.md (D1–D6).
 - Umgesetzt (Commit „Prüfung 22.12.“): P1, P2, P4–P8, D2–D5; P3 ohne neues gesendetes Feld; D1 ohne rote Zeichen (keine Positionsdaten); D6 nur `.calm` (heller Warteschirm nur über den Kern).
-- Prüflauf 50935116498 (wartete auf Mac). Nächste Schritte: Kompilierfehler beheben, Bildschirmfotos (neu: 4p, 4q, 5e), frischer Nachprüfer (Funktion + Design-Noten, Ziel ≥ 9), Ergebnis nachpruefung/Rotstift.md, TestFlight.
+- Prüflauf 50935116498 grün; Knöpfe-Fix 16367f8 grün (50963788964). Nachprüfung Lauf 1 (koordination/pruefung-apps/nachpruefung/Rotstift.md): Funktion 5 bestanden, 3 teilweise; Design 7/6/4/8/4.
+- „Frag nach“ in der Mappe aus (FolderAsk.enabled = false), Entscheidung Datenblatt in FUER_NIELS_AM_ENDE.md.
+- Lauf 2 (Commit „Prüfung Lauf 2“): Akzent Koralle, Zeichen auf dem Foto (Proxy-Feld `mark`, Proxy muss neu veröffentlicht und nach hebc7k), große Schrift, Alert beim Schließen, Tests. CI 50980276144. Nächste Schritte: Kompilierfehler beheben, Bildschirmfotos (neu: 4p, 4q, 5e), frischer Nachprüfer (Funktion + Design-Noten, Ziel ≥ 9), Ergebnis nachpruefung/Rotstift.md, TestFlight.
 
 ## Teil 2 (Konto 2, besitzer seit 20.12.), Stand 2026-12-20 ca. 14:45 Wien
 - Auftrag Inhaber 20.12.: Zugang 2 übernimmt alle Apps. besitzer in projekte/hausaufgaben.json umgestellt.
