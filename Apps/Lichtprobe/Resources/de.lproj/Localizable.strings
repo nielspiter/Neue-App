@@ -24,9 +24,9 @@
 "ergebnis.sichern" = "In Fotos sichern";
 "ergebnis.teilen" = "Teilen";
 "ergebnis.vorher" = "Vorher";
-"fertig.dunkel" = "%@ Stufen zu dunkel – aufgehellt.";
-"fertig.gesicht" = "Gesicht %@ Stufen im Schatten – Schatten aufgehellt.";
-"fertig.hell" = "%@ Stufen zu hell – abgedunkelt.";
+"fertig.dunkel" = "%@ zu dunkel – aufgehellt.";
+"fertig.gesicht" = "Gesicht %@ im Schatten – Schatten aufgehellt.";
+"fertig.hell" = "%@ zu hell – abgedunkelt.";
 "fertig.horizont" = "Horizont %@° gekippt – gerade gerichtet.";
 "fertig.unscharf" = "Unscharf – lässt sich nicht retten, besser neu aufnehmen.";
 "fertig.zuBlau" = "Kühles Licht – wärmer gestellt.";
@@ -121,6 +121,7 @@
 "wert.grad" = "%@°";
 "wert.kuehler" = "kühler";
 "wert.stufen" = "%@ Stufen";
+"wert.stufe" = "%@ Stufe";
 "wert.unscharf" = "—";
 "wert.waermer" = "wärmer";
 "start.beispiel" = "Mit Beispielfoto ausprobieren";

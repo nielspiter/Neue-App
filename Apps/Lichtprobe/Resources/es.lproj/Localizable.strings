@@ -24,9 +24,9 @@
 "ergebnis.sichern" = "Guardar en Fotos";
 "ergebnis.teilen" = "Compartir";
 "ergebnis.vorher" = "Antes";
-"fertig.dunkel" = "%@ pasos demasiado oscura – aclarada.";
-"fertig.gesicht" = "Cara %@ pasos en sombra – sombras aclaradas.";
-"fertig.hell" = "%@ pasos demasiado clara – oscurecida.";
+"fertig.dunkel" = "%@ demasiado oscura – aclarada.";
+"fertig.gesicht" = "Cara %@ en sombra – sombras aclaradas.";
+"fertig.hell" = "%@ demasiado clara – oscurecida.";
 "fertig.horizont" = "Horizonte inclinado %@° – enderezado.";
 "fertig.unscharf" = "Desenfocada – no tiene arreglo, mejor repetirla.";
 "fertig.zuBlau" = "Luz fría – más cálida.";
@@ -121,6 +121,7 @@
 "wert.grad" = "%@°";
 "wert.kuehler" = "más fría";
 "wert.stufen" = "%@ pasos";
+"wert.stufe" = "%@ paso";
 "wert.unscharf" = "—";
 "wert.waermer" = "más cálida";
 "start.beispiel" = "Probar con una foto de ejemplo";

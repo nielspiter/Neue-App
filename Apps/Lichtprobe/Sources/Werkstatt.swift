@@ -59,12 +59,15 @@ enum BefundText {
     static func wert(_ b: Befund) -> String {
         switch b.art {
         case .horizont: return T("wert.grad", abs(b.wert).oneDecimal)
-        case .dunkel, .hell, .gesichtImSchatten: return T("wert.stufen", b.wert.stufe)
+        case .dunkel, .hell, .gesichtImSchatten: return blenden(b.wert)
         case .zuBlau: return T("wert.waermer")
         case .zuWarm: return T("wert.kuehler")
         case .unscharf: return T("wert.unscharf")
         }
     }
+
+    /// „½ Stufe“, „1 Stufe“, „1½ Stufen“.
+    static func blenden(_ wert: Double) -> String { T(wert <= 1 ? "wert.stufe" : "wert.stufen", wert.stufe) }
 
     /// Zeile im Ergebnis, z. B. „Horizont 2,4° gekippt – gerade gerichtet.“ Ehrlich „gelassen“, wenn die gewählte Stufe
     /// den Punkt gar nicht verändert hat.
@@ -91,9 +94,9 @@ enum BefundText {
     static func erledigt(_ b: Befund) -> String {
         switch b.art {
         case .horizont: return T("fertig.horizont", abs(b.wert).oneDecimal)
-        case .dunkel: return T("fertig.dunkel", b.wert.stufe)
-        case .hell: return T("fertig.hell", b.wert.stufe)
-        case .gesichtImSchatten: return T("fertig.gesicht", b.wert.stufe)
+        case .dunkel: return T("fertig.dunkel", blenden(b.wert))
+        case .hell: return T("fertig.hell", blenden(b.wert))
+        case .gesichtImSchatten: return T("fertig.gesicht", blenden(b.wert))
         case .zuBlau: return T("fertig.zuBlau")
         case .zuWarm: return T("fertig.zuWarm")
         case .unscharf: return T("fertig.unscharf")
@@ -264,6 +267,16 @@ enum Bildwerk {
         return CIImage(color: .gray).cropped(to: CGRect(x: 0, y: 0, width: 1200, height: 900))
     }
 
+    /// Nur für Bildschirmfotos (`-shotScan YES`): Kennzeichen „Ergebnis steht“, auf das `scripts/screenshots.sh` wartet.
+    static func fotoBereit() {
+        guard UserDefaults.standard.bool(forKey: "shotScan") else { return }
+        let datei = FileManager.default.temporaryDirectory.appendingPathComponent("shot-result-ready")
+        FileManager.default.createFile(atPath: datei.path, contents: Data())
+    }
+
+    /// Gemessene Lage des Beispielfotos (Tests: `testBeispielfotoHatBefund`), nur für Bildschirmfotos.
+    static let beispielLage = Messung(helligkeit: 0, horizontGrad: -2.5, gesichtHelligkeit: nil, blauRot: 1)
+
     /// Fünf Fassungen eines Bildes nebeneinander (Probestreifen).
     static func fassungen(_ stufen: [Korrektur], von bild: CIImage, kante: CGFloat) -> [UIImage] {
         let klein = verkleinert(bild, kante: kante)
@@ -316,14 +329,16 @@ final class Pruefung {
         lauf += 1
         arbeitet = true
         ladefehler = false
-        await pruefen(Bildwerk.beispiel(), quelle: nil, beispiel: true, dieser: lauf)
+        // Bildschirmfotos (`-seedDemo YES`): Horizont wie gemessen vorgeben, die Bilderkennung braucht im Simulator zu lange.
+        let lage = UserDefaults.standard.bool(forKey: "seedDemo") ? Bildwerk.beispielLage : nil
+        await pruefen(Bildwerk.beispiel(), quelle: nil, beispiel: true, dieser: lauf, lage: lage)
     }
 
     @discardableResult
-    private func pruefen(_ bild: CIImage, quelle: Data?, beispiel: Bool, dieser: Int) async -> Bool {
+    private func pruefen(_ bild: CIImage, quelle: Data?, beispiel: Bool, dieser: Int, lage: Messung? = nil) async -> Bool {
         let (klein, anzeige, m) = await Task.detached(priority: .userInitiated) {
             let klein = Bildwerk.verkleinert(bild, kante: 1400)
-            return (klein, Bildwerk.ui(klein), Bildwerk.labor.messen(bild))
+            return (klein, Bildwerk.ui(klein), Bildwerk.labor.messen(bild, lage: lage))
         }.value
         guard dieser == lauf else { return false }
         arbeitet = false

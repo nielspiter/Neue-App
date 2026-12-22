@@ -220,14 +220,15 @@ struct SerieView: View {
                 ("kaefer", 0, 0, 0), ("strick", 0, 0, 0), ("fruehstueck", 0, 0, 6), ("jeans", -1.2, 0, 0), ("uhr", 0, 0, 0), ("salat", 0.9, 8, 0)
             ]
             return liste.compactMap { b in
-                var bild = Bildwerk.beispiel(b.name)
+                var bild = Bildwerk.verkleinert(Bildwerk.beispiel(b.name), kante: 360)
                 let rand = bild.extent
                 bild = Bildwerk.labor.anwenden(Korrektur(drehungGrad: b.schief, belichtung: b.licht), auf: bild)
-                if b.weich > 0 { bild = bild.clampedToExtent().applyingGaussianBlur(sigma: b.weich).cropped(to: rand) }
+                if b.weich > 0 { bild = bild.clampedToExtent().applyingGaussianBlur(sigma: b.weich / 2).cropped(to: rand) }
                 let lage = Messung(helligkeit: 0, horizontGrad: b.schief == 0 ? nil : b.schief, gesichtHelligkeit: nil, blauRot: 1, kantenbreite: nil)
                 return SerienBild.pruefen(bild, mitFarbe: false, lage: lage)
             }
         }.value
+        Bildwerk.fotoBereit()
     }
 
     /// Jedes Foto bekommt seinen eigenen Befund und Vorschlag. Ladefehler werden gezählt und gemeldet.

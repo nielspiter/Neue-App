@@ -69,6 +69,13 @@ struct LichtView: View {
             }
             Spacer(minLength: 8)
             if pruefung.gerichtet != nil && !pruefung.arbeitet { teilen }
+            if !pruefung.hatFoto && !pruefung.arbeitet && !core.purchases.hasAccess {
+                Text(T("start.rest", WochenKontingent(defaults: .standard).uebrig()))
+                    .font(.footnote)
+                    .foregroundStyle(Farbe.leise)
+                    .multilineTextAlignment(.trailing)
+                    .padding(.top, 16)
+            }
         }
         .padding(.top, 12)
     }
@@ -116,20 +123,16 @@ struct LichtView: View {
                 punkt("drop", "start.leer.p3")
             }
             HauptKnopf(titel: T("scan.button"), aktion: onWaehlen)
-            HStack {
-                // Ein Beispielfoto zeigt sofort, was Gradino findet. Zählt nicht als Befund.
-                Button(T("start.beispiel")) { Task { await pruefung.beispielLaden() } }
+            // Ein Beispielfoto zeigt sofort, was Gradino findet. Zählt nicht als Befund.
+            Button { Task { await pruefung.beispielLaden() } } label: {
+                Text(T("start.beispiel"))
                     .font(.callout)
                     .foregroundStyle(Farbe.cyan)
-                    .frame(minHeight: 44)
-                Spacer(minLength: 8)
-                if !core.purchases.hasAccess {
-                    Text(T("start.rest", WochenKontingent(defaults: .standard).uebrig()))
-                        .font(.footnote)
-                        .foregroundStyle(Farbe.leise)
-                        .multilineTextAlignment(.trailing)
-                }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .padding(.top, -10)
         }
         .task {
             guard startBilder.isEmpty else { return }
@@ -192,7 +195,7 @@ struct LichtView: View {
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 14) {
                 Text("\(nr)")
-                    .font(.system(.footnote, design: .rounded, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold, design: .rounded)) // fest, sonst sprengt die Zahl den Kreis
                     .foregroundStyle(Farbe.grund)
                     .frame(width: 26, height: 26)
                     .background(Farbe.marke(b.art), in: Circle())
@@ -261,6 +264,7 @@ struct LichtView: View {
             let url = FileManager.default.temporaryDirectory
                 .appendingPathComponent("\(AppRecipe.displayName)-\(Int(Date().timeIntervalSince1970)).\(datei.endung)")
             if (try? datei.daten.write(to: url)) != nil { teilenURL = url }
+            Bildwerk.fotoBereit()
         }
     }
 
@@ -349,7 +353,7 @@ struct HaltenPille: View {
     }
 }
 
-/// Foto mit Markierungen: gestrichelte Horizont-Linie, Kreis um das Gesicht (beide in der Akzentfarbe bzw. Tinte der Liste).
+/// Foto mit Markierungen: gestrichelte Horizont-Linie, Kreis um das Gesicht (beide weiß).
 struct BefundBild: View {
     let bild: UIImage
     let befunde: [Befund]
@@ -363,11 +367,9 @@ struct BefundBild: View {
                 GeometryReader { geo in
                     let w = geo.size.width, h = geo.size.height
                     if let horizont = befunde.first(where: { $0.art == .horizont }) {
-                        // Weiß unterlegt, damit die Linie auch auf dunklen Fotos zu sehen ist.
-                        ZStack {
-                            linie(w, h).stroke(Color.white.opacity(0.85), style: StrokeStyle(lineWidth: 5, dash: [10, 6]))
-                            linie(w, h).stroke(Farbe.marke(.horizont), style: StrokeStyle(lineWidth: 3, dash: [10, 6]))
-                        }
+                        // Weiß mit leichtem Schatten: auf hellen und dunklen Fotos zu sehen.
+                        linie(w, h).stroke(Color.white, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [8, 7]))
+                            .shadow(color: .black.opacity(0.5), radius: 1.5)
                         // Positiv = steigt nach rechts; in SwiftUI dreht ein negativer Winkel gegen den Uhrzeigersinn.
                         .rotationEffect(.degrees(-horizont.wert))
                     }

@@ -48,9 +48,10 @@ struct ArchivView: View {
         guard UserDefaults.standard.bool(forKey: "seedDemo"), abzuege.isEmpty else { return }
         let paare = await Task.detached(priority: .userInitiated) {
             let liste: [(name: String, licht: Double)] = [("meer", 0), ("berge", -1.6), ("wiese", -1.8)]
+            let ohneHorizont = Messung(helligkeit: 0, horizontGrad: nil, gesichtHelligkeit: nil, blauRot: 1)
             return liste.compactMap { b -> (vor: Data, nach: Data, punkte: [String])? in
-                let bild = Bildwerk.labor.anwenden(Korrektur(belichtung: b.licht), auf: Bildwerk.beispiel(b.name))
-                let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(bild))
+                let bild = Bildwerk.labor.anwenden(Korrektur(belichtung: b.licht), auf: Bildwerk.verkleinert(Bildwerk.beispiel(b.name), kante: 800))
+                let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(bild, lage: b.name == "meer" ? Bildwerk.beispielLage : ohneHorizont))
                 let k = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
                 guard let vor = Bildwerk.jpeg(bild, qualitaet: 0.8),
                       let nach = Bildwerk.jpeg(Bildwerk.labor.anwenden(k, auf: bild), qualitaet: 0.8) else { return nil }
@@ -60,7 +61,10 @@ struct ArchivView: View {
         for (paar, tage) in zip(paare, [0.0, 1.1, 3.2]) {
             context.insert(Abzug(datum: .now.addingTimeInterval(-tage * 86_400), vorher: paar.vor, nachher: paar.nach, punkte: paar.punkte))
         }
-        if UserDefaults.standard.bool(forKey: "shotArchivOffen") { offen = abzuege.first }
+        if UserDefaults.standard.bool(forKey: "shotArchivOffen") {
+            try? await Task.sleep(for: .milliseconds(300))
+            offen = abzuege.first
+        }
     }
 
     private func zeile(_ abzug: Abzug) -> some View {

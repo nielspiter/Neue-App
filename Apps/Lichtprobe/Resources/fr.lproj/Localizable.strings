@@ -24,9 +24,9 @@
 "ergebnis.sichern" = "Enregistrer dans Photos";
 "ergebnis.teilen" = "Partager";
 "ergebnis.vorher" = "Avant";
-"fertig.dunkel" = "%@ IL trop sombre – éclaircie.";
-"fertig.gesicht" = "Visage %@ IL dans l'ombre – ombres éclaircies.";
-"fertig.hell" = "%@ IL trop claire – assombrie.";
+"fertig.dunkel" = "%@ trop sombre – éclaircie.";
+"fertig.gesicht" = "Visage %@ dans l'ombre – ombres éclaircies.";
+"fertig.hell" = "%@ trop claire – assombrie.";
 "fertig.horizont" = "Horizon penché de %@° – redressé.";
 "fertig.unscharf" = "Floue – impossible à sauver, mieux vaut la reprendre.";
 "fertig.zuBlau" = "Lumière froide – réchauffée.";
@@ -121,6 +121,7 @@
 "wert.grad" = "%@°";
 "wert.kuehler" = "plus froid";
 "wert.stufen" = "%@ IL";
+"wert.stufe" = "%@ IL";
 "wert.unscharf" = "—";
 "wert.waermer" = "plus chaud";
 "start.beispiel" = "Essayer avec une photo d’exemple";

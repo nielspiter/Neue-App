@@ -24,9 +24,9 @@
 "ergebnis.sichern" = "Zapisz w Zdjęciach";
 "ergebnis.teilen" = "Udostępnij";
 "ergebnis.vorher" = "Przed";
-"fertig.dunkel" = "%@ EV za ciemno – rozjaśnione.";
-"fertig.gesicht" = "Twarz %@ EV w cieniu – cienie rozjaśnione.";
-"fertig.hell" = "%@ EV za jasno – przyciemnione.";
+"fertig.dunkel" = "%@ za ciemno – rozjaśnione.";
+"fertig.gesicht" = "Twarz %@ w cieniu – cienie rozjaśnione.";
+"fertig.hell" = "%@ za jasno – przyciemnione.";
 "fertig.horizont" = "Horyzont przechylony o %@° – wyprostowany.";
 "fertig.unscharf" = "Nieostre – nie do uratowania, lepiej zrobić ponownie.";
 "fertig.zuBlau" = "Chłodne światło – ocieplone.";
@@ -121,6 +121,7 @@
 "wert.grad" = "%@°";
 "wert.kuehler" = "chłodniej";
 "wert.stufen" = "%@ EV";
+"wert.stufe" = "%@ EV";
 "wert.unscharf" = "—";
 "wert.waermer" = "cieplej";
 "start.beispiel" = "Wypróbuj na przykładowym zdjęciu";

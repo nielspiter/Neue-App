@@ -24,9 +24,9 @@
 "ergebnis.sichern" = "Salva in Foto";
 "ergebnis.teilen" = "Condividi";
 "ergebnis.vorher" = "Prima";
-"fertig.dunkel" = "%@ stop troppo scura – schiarita.";
-"fertig.gesicht" = "Viso %@ stop in ombra – ombre schiarite.";
-"fertig.hell" = "%@ stop troppo chiara – scurita.";
+"fertig.dunkel" = "%@ troppo scura – schiarita.";
+"fertig.gesicht" = "Viso %@ in ombra – ombre schiarite.";
+"fertig.hell" = "%@ troppo chiara – scurita.";
 "fertig.horizont" = "Orizzonte inclinato di %@° – raddrizzato.";
 "fertig.unscharf" = "Sfocata – non si salva, meglio rifarla.";
 "fertig.zuBlau" = "Luce fredda – riscaldata.";
@@ -121,6 +121,7 @@
 "wert.grad" = "%@°";
 "wert.kuehler" = "più fredda";
 "wert.stufen" = "%@ stop";
+"wert.stufe" = "%@ stop";
 "wert.unscharf" = "—";
 "wert.waermer" = "più calda";
 "start.beispiel" = "Prova con una foto di esempio";

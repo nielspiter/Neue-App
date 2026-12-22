@@ -24,9 +24,9 @@
 "ergebnis.sichern" = "Bewaren in Foto's";
 "ergebnis.teilen" = "Delen";
 "ergebnis.vorher" = "Voor";
-"fertig.dunkel" = "%@ stops te donker – lichter gemaakt.";
-"fertig.gesicht" = "Gezicht %@ stops in de schaduw – schaduwen lichter gemaakt.";
-"fertig.hell" = "%@ stops te licht – donkerder gemaakt.";
+"fertig.dunkel" = "%@ te donker – lichter gemaakt.";
+"fertig.gesicht" = "Gezicht %@ in de schaduw – schaduwen lichter gemaakt.";
+"fertig.hell" = "%@ te licht – donkerder gemaakt.";
 "fertig.horizont" = "Horizon %@° scheef – rechtgezet.";
 "fertig.unscharf" = "Onscherp – niet te redden, beter opnieuw maken.";
 "fertig.zuBlau" = "Koel licht – warmer gemaakt.";
@@ -121,6 +121,7 @@
 "wert.grad" = "%@°";
 "wert.kuehler" = "koeler";
 "wert.stufen" = "%@ stops";
+"wert.stufe" = "%@ stop";
 "wert.unscharf" = "—";
 "wert.waermer" = "warmer";
 "start.beispiel" = "Proberen met een voorbeeldfoto";

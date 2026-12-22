@@ -24,9 +24,9 @@
 "ergebnis.sichern" = "Save to Photos";
 "ergebnis.teilen" = "Share";
 "ergebnis.vorher" = "Before";
-"fertig.dunkel" = "%@ stops too dark – brightened.";
-"fertig.gesicht" = "Face %@ stops in shadow – shadows lifted.";
-"fertig.hell" = "%@ stops too bright – darkened.";
+"fertig.dunkel" = "%@ too dark – brightened.";
+"fertig.gesicht" = "Face %@ in shadow – shadows lifted.";
+"fertig.hell" = "%@ too bright – darkened.";
 "fertig.horizont" = "Horizon tilted %@° – straightened.";
 "fertig.unscharf" = "Blurry – can't be saved, better retake it.";
 "fertig.zuBlau" = "Cool light – warmed up.";
@@ -121,6 +121,7 @@
 "wert.grad" = "%@°";
 "wert.kuehler" = "cooler";
 "wert.stufen" = "%@ stops";
+"wert.stufe" = "%@ stop";
 "wert.unscharf" = "—";
 "wert.waermer" = "warmer";
 "start.beispiel" = "Try with a sample photo";

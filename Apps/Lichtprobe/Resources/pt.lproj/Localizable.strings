@@ -24,9 +24,9 @@
 "ergebnis.sichern" = "Guardar em Fotografias";
 "ergebnis.teilen" = "Partilhar";
 "ergebnis.vorher" = "Antes";
-"fertig.dunkel" = "%@ passos demasiado escura – clareada.";
-"fertig.gesicht" = "Rosto %@ passos na sombra – sombras clareadas.";
-"fertig.hell" = "%@ passos demasiado clara – escurecida.";
+"fertig.dunkel" = "%@ demasiado escura – clareada.";
+"fertig.gesicht" = "Rosto %@ na sombra – sombras clareadas.";
+"fertig.hell" = "%@ demasiado clara – escurecida.";
 "fertig.horizont" = "Horizonte inclinado %@° – endireitado.";
 "fertig.unscharf" = "Desfocada – não tem salvação, melhor tirar outra.";
 "fertig.zuBlau" = "Luz fria – aquecida.";
@@ -121,6 +121,7 @@
 "wert.grad" = "%@°";
 "wert.kuehler" = "mais fria";
 "wert.stufen" = "%@ passos";
+"wert.stufe" = "%@ passo";
 "wert.unscharf" = "—";
 "wert.waermer" = "mais quente";
 "start.beispiel" = "Experimentar com uma foto de exemplo";
