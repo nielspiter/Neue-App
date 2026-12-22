@@ -309,7 +309,7 @@
 "wind.asOf.apple" = "Tempo da Apple · às %@";
 "wind.unavailable.short" = "Vento desconhecido – escolher";
 "wind.unavailable" = "O Tempo da Apple não está disponível agora. Escolhe o vento à mão.";
-"wind.noPlace" = "Para o Tempo da Apple, desenha primeiro uma zona de caça ou permite a localização.";
+"wind.noPlace" = "Para o Tempo da Apple, desenha primeiro uma zona de caça – só é enviado o centro.";
 "wind.forecastHour" = "Tempo da Apple · previsão para as %@";
 "sit.windAtDusk" = "Vento no fim da luz";
 "sit.wind.unknownDay" = "Vento desconhecido para este dia";
@@ -334,3 +334,4 @@
 "form.place.short" = "Local e hora do posto – toca para alterar.";
 "law.short" = "Segundo o direito alemão; AT/CH têm regras próprias.";
 "sit.lightRing" = "Arco amarelo: luz de tiro que resta hoje";
+"place.zoom" = "Aproxima mais para escolher um local.";

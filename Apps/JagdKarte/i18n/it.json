@@ -311,7 +311,7 @@
  "wind.asOf.apple": "Meteo Apple · alle %@",
  "wind.unavailable.short": "Vento sconosciuto – scegli",
  "wind.unavailable": "Meteo Apple non è raggiungibile al momento. Scegli il vento a mano.",
- "wind.noPlace": "Per Meteo Apple, disegna prima una riserva o consenti la posizione.",
+ "wind.noPlace": "Per Meteo Apple, disegna prima una riserva – viene inviato solo il centro.",
  "wind.forecastHour": "Meteo Apple · previsione per le %@",
  "sit.windAtDusk": "Vento a fine luce",
  "sit.wind.unknownDay": "Vento sconosciuto per questo giorno",
@@ -335,5 +335,6 @@
  "me.backup.short": "Backup come file di testo, senza foto.",
  "form.place.short": "Luogo e ora presi dalla postazione – tocca per cambiare.",
  "law.short": "Secondo il diritto tedesco; AT/CH hanno regole proprie.",
- "sit.lightRing": "Arco giallo: luce di tiro rimasta oggi"
+ "sit.lightRing": "Arco giallo: luce di tiro rimasta oggi",
+ "place.zoom": "Ingrandisci di più per scegliere un luogo."
 }

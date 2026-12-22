@@ -309,7 +309,7 @@
 "wind.asOf.apple" = "Pogoda Apple · stan na %@";
 "wind.unavailable.short" = "Wiatr nieznany – wybierz";
 "wind.unavailable" = "Pogoda Apple jest teraz niedostępna. Wybierz wiatr ręcznie.";
-"wind.noPlace" = "Aby użyć Pogody Apple, najpierw narysuj łowisko lub zezwól na lokalizację.";
+"wind.noPlace" = "Aby użyć Pogody Apple, najpierw narysuj łowisko – wysyłany jest tylko jego środek.";
 "wind.forecastHour" = "Pogoda Apple · prognoza na %@";
 "sit.windAtDusk" = "Wiatr o zmierzchu";
 "sit.wind.unknownDay" = "Wiatr na ten dzień nieznany";
@@ -334,3 +334,4 @@
 "form.place.short" = "Miejsce i czas z ambony – dotknij, aby zmienić.";
 "law.short" = "Według prawa niemieckiego; AT/CH mają własne przepisy.";
 "sit.lightRing" = "Żółty łuk: pozostałe dziś światło do strzału";
+"place.zoom" = "Przybliż mapę, aby wybrać miejsce.";

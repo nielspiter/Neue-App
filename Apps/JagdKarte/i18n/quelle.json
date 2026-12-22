@@ -1240,8 +1240,8 @@
   "en": "Apple Weather can’t be reached right now. Please set the wind by hand."
  },
  "wind.noPlace": {
-  "de": "Für Apple Wetter zuerst ein Revier zeichnen oder den Standort freigeben.",
-  "en": "For Apple Weather, first draw a hunting ground or allow location."
+  "de": "Für Apple Wetter zuerst ein Revier zeichnen – gesendet wird nur dessen Mitte.",
+  "en": "For Apple Weather, first draw a hunting ground – only its centre is sent."
  },
  "wind.forecastHour": {
   "de": "Apple Wetter · Vorhersage für %@",
@@ -1338,6 +1338,10 @@
  "sit.lightRing": {
   "de": "Gelber Bogen: Büchsenlicht, das heute noch bleibt",
   "en": "Yellow arc: shooting light left today"
+ },
+ "place.zoom": {
+  "de": "Näher heranzoomen, um einen Ort zu wählen.",
+  "en": "Zoom in closer to choose a place."
  },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",

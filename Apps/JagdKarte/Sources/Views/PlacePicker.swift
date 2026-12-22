@@ -19,6 +19,8 @@ struct PlacePicker: View {
     @Query(sort: \Facility.name) private var facilities: [Facility]
     @State private var position: MapCameraPosition = .userLocation(fallback: .automatic)
     @State private var center: Coord?
+    /// Sichtbare Höhe in Grad: erst ab etwa 5 km Ausschnitt lässt sich ein Ort übernehmen (keine Mitte einer Landkarte).
+    @State private var span: Double = 1
 
     var body: some View {
         NavigationStack {
@@ -38,18 +40,21 @@ struct PlacePicker: View {
                 }
             }
             .mapStyle(.standard(elevation: .realistic, emphasis: .muted))
-            .onMapCameraChange(frequency: .continuous) { ctx in center = Coord(ctx.region.center) }
+            .onMapCameraChange(frequency: .continuous) { ctx in
+                center = Coord(ctx.region.center)
+                span = ctx.region.span.latitudeDelta
+            }
             .overlay { Crosshair().allowsHitTesting(false) }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: PremiumMetrics.tight) {
-                    Text(T("place.hint")).jkRole(.note).foregroundStyle(.secondary)
+                    Text(T(span < 0.05 ? "place.hint" : "place.zoom")).jkRole(.note).foregroundStyle(.secondary)
                     Button {
                         if let center { onPick(center); dismiss() }
                     } label: {
                         Label(T("place.take"), systemImage: "scope").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.primary)
-                    .disabled(center == nil)
+                    .disabled(center == nil || span >= 0.05)
                 }
                 .padding(PremiumMetrics.outer)
                 .background(.bar)

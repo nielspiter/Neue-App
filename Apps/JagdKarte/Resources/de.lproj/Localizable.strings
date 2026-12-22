@@ -309,7 +309,7 @@
 "wind.asOf.apple" = "Apple Wetter · Stand %@";
 "wind.unavailable.short" = "Wind unbekannt – wählen";
 "wind.unavailable" = "Apple Wetter ist gerade nicht erreichbar. Wähle den Wind bitte von Hand.";
-"wind.noPlace" = "Für Apple Wetter zuerst ein Revier zeichnen oder den Standort freigeben.";
+"wind.noPlace" = "Für Apple Wetter zuerst ein Revier zeichnen – gesendet wird nur dessen Mitte.";
 "wind.forecastHour" = "Apple Wetter · Vorhersage für %@";
 "sit.windAtDusk" = "Wind zum Lichtende";
 "sit.wind.unknownDay" = "Wind für diesen Tag unbekannt";
@@ -334,3 +334,4 @@
 "form.place.short" = "Ort und Zeit vom Sitz übernommen – tippen zum Ändern.";
 "law.short" = "Nach deutschem Recht; AT/CH eigene Regeln.";
 "sit.lightRing" = "Gelber Bogen: Büchsenlicht, das heute noch bleibt";
+"place.zoom" = "Näher heranzoomen, um einen Ort zu wählen.";

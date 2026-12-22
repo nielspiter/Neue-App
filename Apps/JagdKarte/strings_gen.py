@@ -177,7 +177,7 @@ S = {
  "wind.asOf.apple": ("Apple Wetter · Stand %@", "Apple Weather · as of %@"),
  "wind.unavailable.short": ("Wind unbekannt – wählen", "Wind unknown – set it"),
  "wind.unavailable": ("Apple Wetter ist gerade nicht erreichbar. Wähle den Wind bitte von Hand.", "Apple Weather can’t be reached right now. Please set the wind by hand."),
- "wind.noPlace": ("Für Apple Wetter zuerst ein Revier zeichnen oder den Standort freigeben.", "For Apple Weather, first draw a hunting ground or allow location."),
+ "wind.noPlace": ("Für Apple Wetter zuerst ein Revier zeichnen – gesendet wird nur dessen Mitte.", "For Apple Weather, first draw a hunting ground – only its centre is sent."),
  "wind.forecastHour": ("Apple Wetter · Vorhersage für %@", "Apple Weather · forecast for %@"),
  "sit.windAtDusk": ("Wind zum Lichtende", "Wind at last light"),
  "sit.wind.unknownDay": ("Wind für diesen Tag unbekannt", "Wind for this day unknown"),
@@ -202,6 +202,7 @@ S = {
  "form.place.short": ("Ort und Zeit vom Sitz übernommen – tippen zum Ändern.", "Place and time taken from the stand – tap to change."),
  "law.short": ("Nach deutschem Recht; AT/CH eigene Regeln.", "Per German law; AT/CH have their own rules."),
  "sit.lightRing": ("Gelber Bogen: Büchsenlicht, das heute noch bleibt", "Yellow arc: shooting light left today"),
+ "place.zoom": ("Näher heranzoomen, um einen Ort zu wählen.", "Zoom in closer to choose a place."),
 }
 
 PLIST = {

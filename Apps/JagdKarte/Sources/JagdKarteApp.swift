@@ -45,6 +45,6 @@ struct JagdKarteApp: App {
     @MainActor
     private func refreshWind() async {
         wind.revalidate()
-        if let place = wind.lastPlace ?? location.last { await wind.refresh(at: place) }
+        if let place = wind.lastPlace { await wind.refresh(at: place) }  // nur Reviermitte, nie der eigene Standort
     }
 }

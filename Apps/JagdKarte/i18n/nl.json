@@ -311,7 +311,7 @@
  "wind.asOf.apple": "Apple Weer · stand %@",
  "wind.unavailable.short": "Wind onbekend – kiezen",
  "wind.unavailable": "Apple Weer is nu niet bereikbaar. Kies de wind met de hand.",
- "wind.noPlace": "Teken voor Apple Weer eerst een jachtveld of sta locatie toe.",
+ "wind.noPlace": "Teken voor Apple Weer eerst een jachtveld – alleen het midden wordt verstuurd.",
  "wind.forecastHour": "Apple Weer · verwachting voor %@",
  "sit.windAtDusk": "Wind bij einde licht",
  "sit.wind.unknownDay": "Wind voor deze dag onbekend",
@@ -335,5 +335,6 @@
  "me.backup.short": "Back-up als tekstbestand, zonder foto’s.",
  "form.place.short": "Plaats en tijd van de hoogzit – tik om te wijzigen.",
  "law.short": "Volgens Duits recht; AT/CH hebben eigen regels.",
- "sit.lightRing": "Gele boog: resterend schietlicht vandaag"
+ "sit.lightRing": "Gele boog: resterend schietlicht vandaag",
+ "place.zoom": "Zoom verder in om een plaats te kiezen."
 }

@@ -189,7 +189,8 @@ struct MapScreen: View {
         }
         .mapScope(mapScope)
         .onAppear(perform: frameCamera)
-        .task { if let c = currentRevier?.center ?? location.last { await wind.refresh(at: c) } }
+        // Datenschutz: an Apple Wetter geht nur der gerundete Reviermittelpunkt, nie der eigene Standort.
+        .task { if let c = currentRevier?.center { await wind.refresh(at: c) } }
         .onChange(of: drawRequest) { _, _ in startDrawing() }
         .onChange(of: revierRaw) { _, _ in
             frameCamera()
@@ -535,7 +536,7 @@ struct WindPicker: View {
     @Environment(\.colorScheme) private var scheme
     @AppStorage("map.revier") private var revierRaw = ""
 
-    private var place: Coord? { (reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first)?.center ?? location.last }
+    private var place: Coord? { (reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first)?.center }
 
     var body: some View {
         NavigationStack {

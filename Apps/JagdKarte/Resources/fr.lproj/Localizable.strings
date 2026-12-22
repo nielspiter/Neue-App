@@ -309,7 +309,7 @@
 "wind.asOf.apple" = "Météo Apple · à %@";
 "wind.unavailable.short" = "Vent inconnu – choisir";
 "wind.unavailable" = "Météo Apple est injoignable pour le moment. Choisis le vent à la main.";
-"wind.noPlace" = "Pour Météo Apple, dessine d’abord un territoire ou autorise la localisation.";
+"wind.noPlace" = "Pour Météo Apple, dessine d’abord un territoire – seul son centre est envoyé.";
 "wind.forecastHour" = "Météo Apple · prévision pour %@";
 "sit.windAtDusk" = "Vent en fin de lumière";
 "sit.wind.unknownDay" = "Vent inconnu pour ce jour";
@@ -334,3 +334,4 @@
 "form.place.short" = "Lieu et heure repris du poste – touche pour modifier.";
 "law.short" = "Selon le droit allemand ; AT/CH ont leurs propres règles.";
 "sit.lightRing" = "Arc jaune : lumière de tir restante aujourd’hui";
+"place.zoom" = "Zoome davantage pour choisir un lieu.";
