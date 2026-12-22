@@ -4,6 +4,14 @@ Stand 15.12.2026 ca. 00:50 Wien · Konto 2 · Chat „… Sammelklagen (Teil 2)�
 Zweig `claude/sammelklagen-leitbild` (von hebc7k). Ordner bleibt `Apps/Sammelklagen` (für den Bau: `Apps/Restitu` anlegen).
 Wecker „Wecker › Sammelklagen (stündlich)“ neu: trig_018V1Zfa6vBo8bzPc73bYahn → Teil 2 (session_017o49zCK7JmW9FPBbFmLj6a). Der alte Wecker trig_01Dgvnmx5dXmgU1hBegHZKfp weckt noch Teil 1 (Löschen wurde nicht freigegeben); Teil 1 endet dann still. Verboten: send_message, send_later, ArtifactData, Workflow.
 
+## Stand 22.12.2026 ca. 13:00 Wien (Teil 2, Zugang 2 ist Besitzer)
+- Auftrag 22.12. „Alle Apps prüfen, verbessern, nachprüfen“ (cznay1 koordination/pruefung-apps/ABLAUF.md, Zeile 16 Restitu „in Arbeit Z2“).
+- Ablauf: Bau-Helfer setzt Aufgaben um → frischer Prüfer (Funktion) → frischer Prüfer (Design, Noten ohne Vorwissen, Ziel ≥ 9). Ergebnisse je Lauf in cznay1 koordination/pruefung-apps/nachpruefung/Sammelklagen.md.
+- Läufe 1–3 gebaut und grün (bis 6377f32f2, 67 Tests). Läufe 4+5 (b637308e6, 30de7e765) noch nie gebaut (Mac-Läufer knapp; bei „not acquired by Runner“ rerun-failed-jobs). Lauf 6 beauftragt (falscher Text „fällt unter EU-Recht“ bei Flügen außerhalb, Haken nur bei erfüllten Gründen, Mehrzahl IT/ES, Fristband-Vorlesetext, Fristen-Zeile Bahn/Bus).
+- Design-Noten: Lauf 1 8/7/6/7/5, Lauf 3 8/7/6/7/6. Kern-Wünsche (Bezahlseite, Einstellungen) an Steuerung gemeldet.
+- Klagen-Liste wird nachgeladen von hebc7k Apps/Restitu/Resources/verfahren.json (bei Änderung `updated` erhöhen). BfJ-Register von hier gesperrt → P2 teilweise.
+- TestFlight wartet auf App-Eintrag (koordination/APPLE_EINTRAEGE_ANLEITUNG.md Nr. 10). P7 (Rechtsprüfung) braucht Inhaber.
+
 ## Erledigt
 - Leitbild (Konto 1: Catch/Settlemate, Verbandsklagen DE; Konto 2: Settlemate-Klagen, Flugärger/Flightright) – `LEITBILD.md` §1–7 (inkl. 19 Videos).
 - Recherche-Mindestumfang Internet: `RECHERCHE.md` (73 Bewertungen, 61 Quellen, Funktionsliste mit Vergleich). Videos: 19 (docs/leitbild/videos/Mitklage/ auf cznay1).
