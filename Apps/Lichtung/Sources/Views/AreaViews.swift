@@ -1,8 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Große Videos (Entwurf 2 „Größenbalken am MB-Maßstab“): große Summe, jede Zeile mit Länge, Qualität, Datum
-/// und einem Balken am gemeinsamen MB-Maßstab. Nichts vorausgewählt: Videos wählt man selbst.
+/// Große Videos als Posten: Länge, Qualität, Datum und ein Balken am gemeinsamen Maßstab. Nichts vorausgewählt: Videos wählt man selbst.
 struct VideosView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
@@ -15,42 +14,29 @@ struct VideosView: View {
     private var maxBytes: Int64 { max(1, videos.first?.bytes ?? 1) }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    BackLabel()
-                    PageHead(kicker: nil, title: T("videos.title"))
-                    if !videos.isEmpty { HStack(alignment: .lastTextBaseline, spacing: 10) {
-                        Text(Fmt.size(videos)).lFont(.display(40)).foregroundStyle(LStyle.fg)
-                            .lineLimit(1).minimumScaleFactor(0.6)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("videos.count", videos.count)).textRole(.note).foregroundStyle(LStyle.fg)
-                            Text(T("videos.largest")).textRole(.note).foregroundStyle(LStyle.mute)
-                        }
-                    } }
-                    if videos.isEmpty {
-                        Text(T("videos.empty")).textRole(.body).foregroundStyle(LStyle.mute).padding(.vertical, 20)
-                    }
-                    ForEach(videos) { video in row(video) }
-                    if videos.contains(where: \.isEstimate) { Text(T("videos.icloud")).textRole(.note).foregroundStyle(LStyle.mute).padding(.top, 6) }
-                }
-                .padding(.horizontal, LStyle.gutter)
-                .padding(.top, 12)
-                .padding(.bottom, 20)
-            }
-            DeleteBar(title: selectionTitle(chosen),
-                      detail: T("videos.original"), enabled: !chosen.isEmpty && !busy) {
-                busy = true
-                Task {
-                    let ok = await deleteItems(chosen, area: .videos, store: store, core: core)
-                    if ok { selected = [] }
-                    busy = false
-                }
+        let videos = self.videos
+        StatementPage(title: T("videos.title"), pinned: videos.isEmpty ? nil : AnyView(SelectionTotal(items: chosen, note: T("videos.original"))),
+                      foot: videos.isEmpty ? nil : AnyView(button)) {
+            if videos.isEmpty {
+                Text(T("videos.empty")).textRole(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
+            } else {
+                Text(T("videos.count", videos.count) + " · " + Fmt.size(videos)).textRole(.note).foregroundStyle(LStyle.mute).padding(.bottom, 8)
+                ForEach(videos) { video in row(video) }
+                if videos.contains(where: \.isEstimate) { Text(T("videos.icloud")).textRole(.note).foregroundStyle(LStyle.mute).padding(.top, 6) }
             }
         }
-        .lichtBackground()
-        .toolbar(.hidden, for: .navigationBar)
         .mediaViewer($viewing)
+    }
+
+    private var button: some View {
+        DeleteButton(count: chosen.count, busy: busy) {
+            busy = true
+            Task {
+                let ok = await deleteItems(chosen, area: .videos, store: store, core: core)
+                if ok { selected = [] }
+                busy = false
+            }
+        }
     }
 
     private func row(_ video: LibItem) -> some View {
@@ -59,7 +45,7 @@ struct VideosView: View {
             Button { viewing = video } label: {
                 AssetThumb(item: video)
                     .frame(width: 72, height: 54)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: LStyle.thumbRadius, style: .continuous))
                     .overlay {
                         Image(systemName: "play.fill").font(.system(size: 12)).foregroundStyle(.white)
                             .frame(width: 28, height: 28).background(Circle().fill(Color.black.opacity(0.45)))
@@ -74,12 +60,7 @@ struct VideosView: View {
             } label: {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(VideoText.title(video)).textRole(.bodyStrong).foregroundStyle(LStyle.fg).lineLimit(1)
-                            Spacer(minLength: 4)
-                            Text(Fmt.size(video)).lFont(.mono(15, .semibold)).foregroundStyle(LStyle.fg)
-                        }
-                        Text(VideoText.detail(video)).textRole(.note).foregroundStyle(LStyle.mute)
+                        LedgerRow(title: VideoText.title(video), value: Fmt.size(video), note: VideoText.detail(video), minHeight: 0)
                         LengthBar(fraction: Double(video.bytes) / Double(maxBytes), color: on ? LStyle.ac : LStyle.mute.opacity(0.45), height: 4)
                     }
                     CheckBox(on: on)
@@ -90,8 +71,7 @@ struct VideosView: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(on ? .isSelected : [])
         }
-        .padding(.vertical, 8)
-        .overlay(alignment: .bottom) { ThinRule() }
+        .padding(.vertical, 5)
     }
 }
 
@@ -110,25 +90,6 @@ enum VideoText {
     }
 }
 
-/// Zurück-Knopf im Stil des Kontaktbogens.
-struct BackLabel: View {
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.isPresented) private var isPresented
-    var body: some View {
-        if isPresented {
-            backButton
-        }
-    }
-
-    private var backButton: some View {
-        Button { dismiss() } label: {
-            Text(T("nav.back")).lFont(.label).foregroundStyle(LStyle.fg)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(T("nav.back.label"))
-    }
-}
-
 /// Exakt gleiche Bilder: das älteste (oder der Favorit) bleibt, die Kopien können weg.
 struct DuplicatesView: View {
     @Environment(LibraryStore.self) private var store
@@ -140,41 +101,36 @@ struct DuplicatesView: View {
     private var extras: [LibItem] { groups.flatMap(\.extras) }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
+        let groups = self.groups, extras = self.extras
+        StatementPage(title: AreaKind.duplicates.title,
+                      pinned: groups.isEmpty ? nil : AnyView(SelectionTotal(items: extras, title: T("total.away", extras.count), note: T("dups.bar"))),
+                      foot: groups.isEmpty ? nil : AnyView(button)) {
+            if groups.isEmpty {
+                Text(T("dups.empty")).textRole(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
+            } else {
+                Text(T("viewer.hint.thumb")).textRole(.note).foregroundStyle(LStyle.mute)
                 LazyVStack(alignment: .leading, spacing: 12) {
-                    BackLabel()
-                    PageHead(kicker: nil, title: AreaKind.duplicates.title,
-                             detail: T("dups.detail", extras.count, Fmt.size(extras)))
-                    if groups.isEmpty {
-                        Text(T("dups.empty")).textRole(.body).foregroundStyle(LStyle.mute).padding(.vertical, 20)
-                    } else {
-                        Text(T("viewer.hint.thumb")).textRole(.note).foregroundStyle(LStyle.mute)
-                    }
                     ForEach(groups) { g in
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            LedgerRow(title: T("dups.same", g.items.count), value: Fmt.size(g.extras), minHeight: 40)
                             PhotoStrip(items: g.items, keep: 0) { viewing = $0 }
-                            Text(T("dups.row", g.items.count, g.extras.count, Fmt.size(g.extras)))
-                                .textRole(.note).foregroundStyle(LStyle.mute)
                         }
                     }
                 }
-                .padding(.horizontal, LStyle.gutter)
-                .padding(.top, 12)
-                .padding(.bottom, 20)
-            }
-            DeleteBar(title: selectionTitle(extras),
-                      detail: T("dups.bar"), enabled: !extras.isEmpty && !busy) {
-                busy = true
-                Task {
-                    _ = await deleteItems(extras, area: .duplicates, store: store, core: core)
-                    busy = false
-                }
+                .padding(.top, 4)
             }
         }
-        .lichtBackground()
-        .toolbar(.hidden, for: .navigationBar)
         .mediaViewer($viewing)
+    }
+
+    private var button: some View {
+        DeleteButton(count: extras.count, busy: busy) {
+            busy = true
+            Task {
+                _ = await deleteItems(extras, area: .duplicates, store: store, core: core)
+                busy = false
+            }
+        }
     }
 }
 
@@ -186,6 +142,7 @@ struct OldScreenshotsView: View {
     @State private var selected: Set<String> = []
     @State private var busy = false
     @State private var viewing: LibItem?
+    @State private var showsInfo = false
 
     private var shots: [LibItem] { store.report?.oldScreenshots ?? [] }
     private var unread: Set<String> { store.report?.unread ?? [] }
@@ -195,45 +152,38 @@ struct OldScreenshotsView: View {
         let unread = self.unread
         let read = shots.filter { !unread.contains($0.id) }.map(\.id)
         let allOn = !read.isEmpty && read.allSatisfy { selected.contains($0) }
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    BackLabel()
-                    HStack(alignment: .firstTextBaseline) {
-                        PageHead(kicker: nil, title: AreaKind.oldScreenshots.title)
-                        if !read.isEmpty {
-                            Button(allOn ? T("expired.selectNone") : T("expired.selectAll")) {
-                                if allOn { selected.subtract(read) } else { selected.formUnion(read) }
-                            }
-                            .textRole(.bodyStrong)
-                            .foregroundStyle(LStyle.ac)
-                            .buttonStyle(.plain)
-                            .lineLimit(1)
-                        }
-                    }
-                    Text(T("old.detail", shots.count)).textRole(.note).foregroundStyle(LStyle.mute).padding(.top, -8)
-                    if !unread.isEmpty { unreadNote(unread.count) }
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 74), spacing: 8)], spacing: 8) {
-                        ForEach(shots) { shot in cell(shot, isUnread: unread.contains(shot.id)) }
-                    }
-                }
-                .padding(.horizontal, LStyle.gutter)
-                .padding(.top, 12)
-                .padding(.bottom, 20)
+        let toggleAll = Button(allOn ? T("expired.selectNone") : T("expired.selectAll")) {
+            if allOn { selected.subtract(read) } else { selected.formUnion(read) }
+        }
+        .textRole(.bodyStrong).foregroundStyle(LStyle.link).buttonStyle(.plain).lineLimit(1).minimumScaleFactor(0.7)
+
+        StatementPage(title: AreaKind.oldScreenshots.title, trailing: read.isEmpty ? nil : AnyView(toggleAll),
+                      pinned: shots.isEmpty ? nil : AnyView(SelectionTotal(items: chosen, note: T("total.undo")) { showsInfo = true }),
+                      foot: shots.isEmpty ? nil : AnyView(button)) {
+            Text(T("old.detail", shots.count)).textRole(.note).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
+            if !unread.isEmpty { unreadNote(unread.count).padding(.top, 10) }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 74), spacing: 8)], spacing: 8) {
+                ForEach(shots) { shot in cell(shot, isUnread: unread.contains(shot.id)) }
             }
-            DeleteBar(title: selectionTitle(chosen),
-                      detail: T("bar.iosAsks"), enabled: !chosen.isEmpty && !busy) {
-                busy = true
-                Task {
-                    let ok = await deleteItems(chosen, area: .oldScreenshots, store: store, core: core)
-                    if ok { selected = [] }
-                    busy = false
-                }
+            .padding(.top, 12)
+        }
+        .mediaViewer($viewing)
+        .alert(T("expired.hint.short"), isPresented: $showsInfo) {
+            Button(T("action.ok"), role: .cancel) {}
+        } message: {
+            Text(T("expired.hint"))
+        }
+    }
+
+    private var button: some View {
+        DeleteButton(count: chosen.count, busy: busy) {
+            busy = true
+            Task {
+                let ok = await deleteItems(chosen, area: .oldScreenshots, store: store, core: core)
+                if ok { selected = [] }
+                busy = false
             }
         }
-        .lichtBackground()
-        .toolbar(.hidden, for: .navigationBar)
-        .mediaViewer($viewing)
     }
 
     /// „230 noch nicht gelesen“ und der Knopf zum Nachlesen.
@@ -245,7 +195,7 @@ struct OldScreenshotsView: View {
                 LengthBar(fraction: store.progress, color: LStyle.ac, height: 4)
             } else if next > 0 {
                 Button { Task { await store.readMoreScreenshots() } } label: {
-                    Text(T("old.readMore", next)).textRole(.bodyStrong).foregroundStyle(LStyle.ac).frame(minHeight: 32)
+                    Text(T("old.readMore", next)).textRole(.bodyStrong).foregroundStyle(LStyle.link).frame(minHeight: 32)
                 }
                 .buttonStyle(.plain)
                 .disabled(store.isScanning)
@@ -261,7 +211,7 @@ struct OldScreenshotsView: View {
         func toggle() { if on { selected.remove(shot.id) } else { selected.insert(shot.id) } }
         return AssetThumb(item: shot)
             .frame(height: 120)
-            .lEdge(on ? LStyle.ac : LStyle.line, width: on ? 2 : 1)
+            .lEdge(on ? LStyle.ac : LStyle.line, radius: LStyle.thumbRadius, width: on ? 2 : 1)
             .overlay(alignment: .topTrailing) { CheckBox(on: on).background(Circle().fill(LStyle.card.opacity(0.8))).padding(5) }
             .overlay(alignment: .bottom) {
                 if isUnread {

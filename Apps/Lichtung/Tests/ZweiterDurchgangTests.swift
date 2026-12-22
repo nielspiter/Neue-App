@@ -307,6 +307,8 @@ final class ReihenfolgenTests: XCTestCase {
         store.allowance = FreeAllowance(month: FreeAllowance.monthKey(.now), used: 7)
         store.allowance.save(defaults)
         defaults.set("fr", forKey: LichtLanguage.key)
+        // Bewertungs-Merker des Kerns: Die Datenschutzseite verspricht, dass auch er verschwindet (Fehler 4.7).
+        defaults.set("1.0.0", forKey: "core.reviewAskedVersion")
         defaults.set(true, forKey: LibraryStore.reminderKey)
         ReportArchive.save(try XCTUnwrap(store.report))
         ReadingCache.save(["a": ScreenshotReading()])

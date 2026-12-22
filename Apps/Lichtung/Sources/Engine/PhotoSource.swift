@@ -387,5 +387,9 @@ enum ReportArchive {
     }
 
     static func save(_ report: LibraryReport, to file: URL? = nil) { CacheFile.save(report, to: file ?? url) }
-    static func clear() { CacheFile.remove(url) }
+    static func clear() {
+        CacheFile.remove(url)
+        // Rest einer früheren Fassung
+        CacheFile.remove(CacheFile.url("durchsicht-v1-3.plist"))
+    }
 }

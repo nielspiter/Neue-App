@@ -1,7 +1,7 @@
 import Foundation
 
 /// Beispieldaten für Bildschirmfotos (`-seedDemo YES`), ohne Fotozugriff.
-/// Bordkarte VIE→BER 3.11., Abholcode Paketshop 418-22, Konzert Stadthalle 12.5., zusammen 2,4 GB.
+/// Bordkarte VIE→BER, Abholcode Paketshop 418-22, Konzert Stadthalle 12.5., zusammen 2,4 GB.
 enum DemoLibrary {
     static var isOn: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
 
@@ -36,29 +36,31 @@ enum DemoLibrary {
         r.passMonth = passStart
         func inPass(_ day: Int) -> Date { Calendar.current.date(byAdding: .day, value: day - 1, to: passStart) ?? passStart }
 
-        // Abgelaufene Screenshots (14)
-        let expired: [(String, String, ScreenshotKind, Date, Bool, Double, Int64)] = [
-            ("OS 211 VIE-BER", T("demo.boarding"), .boardingPass, inPass(3), true, 0.95, 2_100),
-            ("PAKETSHOP 418-22", T("demo.parcel"), .parcelCode, date(year, 11, 30), true, 0.9, 900),
-            ("STADTHALLE 12.5.", T("demo.concert"), .ticket, date(year, 5, 12), true, 0.95, 3_000),
-            ("HOTEL BERGEN", T("demo.hotel"), .reservation, date(year, 11, 6), true, 0.9, 1_400),
-            ("SENDUNG 00340", T("demo.tracking"), .parcelCode, date(year, 11, 21), true, 0.9, 1_100),
-            ("PARKSCHEIN A14", T("demo.parking"), .ticket, date(year, 9, 30), false, 0.55, 600),
-            ("CODE 482913", T("demo.code"), .oneTimeCode, inPass(4), false, 0.9, 400),
-            ("ÖBB WIEN-GRAZ", T("demo.train"), .ticket, date(year, 10, 18), true, 0.9, 1_800),
-            ("KINO 7 REIHE F", T("demo.cinema"), .ticket, date(year, 10, 4), true, 0.9, 2_200),
-            ("GUTSCHEIN -20 %", T("demo.voucher"), .voucher, date(year, 10, 31), true, 0.85, 1_300),
-            ("OS 212 BER-VIE", T("demo.boarding2"), .boardingPass, date(year, 11, 6), true, 0.95, 2_000),
-            ("PACKSTATION 105", T("demo.parcel2"), .parcelCode, date(year, 10, 12), true, 0.9, 900),
-            ("TISCH 19:30", T("demo.table"), .reservation, date(year, 11, 14), true, 0.9, 1_000),
-            ("MUSEUM 2 ERW.", T("demo.museum"), .ticket, date(year, 8, 22), true, 0.9, 1_900),
+        // Abgelaufene Screenshots (14). Art, Datum und „sicher“ kommen aus der echten Erkennung, nicht aus einer Vorgabe:
+        // Was hier „sicher vorbei“ heißt, würde die App bei einem gleichen Screenshot auch so sagen.
+        let expired: [(head: String, title: String, text: String, day: Date, kb: Int64)] = [
+            ("OS 211 VIE-BER", T("demo.boarding"), "Bordkarte\nFlug OS 211\nVIE nach BER\n#\nGate C36\nSitz 14A\n06:55", inPass(3), 2_100),
+            ("OS 212 BER-VIE", T("demo.boarding2"), "Bordkarte\nFlug OS 212\nBER nach VIE\n#\nGate B7\nSitz 9C\n18:20", date(year, 11, 6), 2_000),
+            ("ÖBB WIEN-GRAZ", T("demo.train"), "Fahrkarte\nWien nach Graz\nAbfahrt # 08:58\nWagen 23 Platz 61", date(year, 10, 18), 1_800),
+            ("KINO 7 REIHE F", T("demo.cinema"), "Kino Ticket\nVorstellung # 20:15\nSaal 7 Reihe F Platz 12", date(year, 10, 4), 2_200),
+            ("STADTHALLE 12.5.", T("demo.concert"), "Stadthalle Wien\nKonzert Ticket\nEinlass # 19:00\nReihe 7 Platz 12", date(year, 5, 12), 3_000),
+            ("CODE 482913", T("demo.code"), "Ihr Bestätigungscode lautet 482913", inPass(4), 400),
+            ("PAKETSHOP 418-22", T("demo.parcel"), "Paketshop\nAbholcode 418-22\nabholbereit bis #", date(year, 11, 23), 900),
+            ("SENDUNG 00340", T("demo.tracking"), "Sendungsnummer 00340\nAbholung bis #", date(year, 11, 14), 1_100),
+            ("TISCH 19:30", T("demo.table"), "Trattoria\nReservierung für 2\nTisch am # 19:30", date(year, 11, 14), 1_000),
+            ("HOTEL BERGEN", T("demo.hotel"), "Hotel Bergen\nReservierung\nAbreise #", date(year, 11, 6), 1_400),
+            ("GUTSCHEIN -20 %", T("demo.voucher"), "Gutschein Buchhandlung\n20 % Rabatt\neinlösbar bis #", date(year, 10, 31), 1_300),
+            ("PACKSTATION 105", T("demo.parcel2"), "Packstation 105\nAbholcode 4471\nLagerfrist bis #", date(year, 10, 5), 900),
+            ("PARKSCHEIN A14", T("demo.parking"), "Parkticket Altstadt", date(year, 4, 2), 600),
+            ("MUSEUM 2 ERW.", T("demo.museum"), "Museum Eintrittskarte\n#\n2 Erwachsene", date(year, 8, 22), 1_900),
         ]
-        r.expired = expired.enumerated().map { i, e in
-            let captured = Calendar.current.date(byAdding: .day, value: -2, to: e.3) ?? e.3
-            // Abholcodes: Im Bild steht das Datum, dazu kommen 7 Tage Puffer.
-            let read = e.2 == .parcelCode ? Calendar.current.date(byAdding: .day, value: -7, to: e.3) : e.3
-            return ExpiredShot(item: shot("demo-exp-\(i)", e.6, captured, head: e.0), kind: e.2, expiresOn: e.3,
-                               dateFromText: e.4, confidence: e.5, headline: e.1, readDate: e.4 ? read : nil)
+        r.expired = expired.enumerated().compactMap { i, e in
+            let captured = Calendar.current.date(byAdding: .day, value: -2, to: e.day) ?? e.day
+            let c = Calendar.current.dateComponents([.year, .month, .day], from: e.day)
+            let written = String(format: "%02d.%02d.%04d", c.day ?? 1, c.month ?? 1, c.year ?? 2026)
+            guard let f = ExpiryParser.evaluate(text: e.text.replacingOccurrences(of: "#", with: written), captured: captured) else { return nil }
+            return ExpiredShot(item: shot("demo-exp-\(i)", e.kb, captured, head: e.head), kind: f.kind, expiresOn: f.expiresOn,
+                               dateFromText: f.dateFromText, confidence: f.confidence, headline: e.title, readDate: f.readDate)
         }
 
         // 41 Serien, zusammen ca. 1,48 GB, die erste ist „Seeufer, 12. Okt.“ mit 7 Bildern.
@@ -130,7 +132,7 @@ enum DemoLibrary {
         }
 
         // Durchgang: 112 Bilder im Monat, Bordkarte und Code zuerst.
-        var month: [LibItem] = [r.expired[0].item, r.expired[6].item]
+        var month: [LibItem] = [r.expired[0].item, r.expired[5].item]
         // Gleichmäßig vom Monatsanfang bis jetzt (höchstens bis Monatsende), nichts in der Zukunft.
         let monthEnd = Calendar.current.date(byAdding: .month, value: 1, to: passStart) ?? now
         let step = min(now, monthEnd).timeIntervalSince(passStart) / 112
@@ -141,6 +143,18 @@ enum DemoLibrary {
         r.items += month
         r.scannedCount = 8_412
         r.scannedBytes = 38_000_000_000
+        r.scannedIsEstimate = true
+        r.scannedAt = now
+        return r
+    }
+
+    /// Aufgeräumte Mediathek ohne einen einzigen Vorschlag (Bildschirmfoto, `-shotState empty`).
+    static func empty(now: Date = .now) -> LibraryReport {
+        var r = LibraryReport()
+        r.passMonth = PassMonth.preset(now: now)
+        r.items = (0..<14).map { photo("demo-month-\($0)", 2_600_000, r.passMonth.addingTimeInterval(Double(14 - $0) * 3_600), tone: 0.4) }
+        r.scannedCount = 1_204
+        r.scannedBytes = 3_900_000_000
         r.scannedIsEstimate = true
         r.scannedAt = now
         return r

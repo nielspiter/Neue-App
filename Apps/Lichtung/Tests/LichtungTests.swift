@@ -23,6 +23,18 @@ final class ByteFormatTests: XCTestCase {
         XCTAssertEqual(ByteFormat.string(-5, locale: de), "0,0\u{00A0}MB")
     }
 
+    /// Nachprüfung 22.12.2026, Gestaltung 6: Französisch rechnet in Mo und Go.
+    func testFrenchUnits() {
+        let fr = Locale(identifier: "fr_FR")
+        XCTAssertEqual(ByteFormat.string(6_100_000_000, locale: fr), "6,1\u{00A0}Go")
+        XCTAssertEqual(ByteFormat.string(310_000_000, locale: fr), "310\u{00A0}Mo")
+        XCTAssertEqual(ByteFormat.zero(locale: fr), "0\u{00A0}Mo")
+        XCTAssertEqual(ByteFormat.zero(locale: de), "0\u{00A0}MB")
+        for other in ["de", "en", "es", "it", "pt", "nl", "pl"] {
+            XCTAssertTrue(ByteFormat.string(6_100_000_000, locale: Locale(identifier: other)).hasSuffix("GB"), other)
+        }
+    }
+
     func testLargeGigabytesWithoutDecimals() {
         XCTAssertEqual(ByteFormat.parts(118_000_000_000, locale: de).number, "118")
     }
@@ -173,6 +185,9 @@ final class ReportTests: XCTestCase {
         let gb = Double(report.proposedBytes) / 1_000_000_000
         XCTAssertEqual(gb, 2.4, accuracy: 0.05)
         XCTAssertEqual(report.expired.count, 14)
+        // Kommt aus der echten Erkennung: Nur Bordkarten und Sitzplatz-Tickets sind sicher.
+        XCTAssertEqual(report.expired.filter(\.isSure).count, 5)
+        XCTAssertTrue(report.expired.filter(\.isSure).allSatisfy { $0.kind == .boardingPass || $0.kind == .ticket })
         XCTAssertEqual(report.series.count, 41)
         XCTAssertEqual(report.monthItems.count, 112)
     }

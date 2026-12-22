@@ -6,13 +6,21 @@
 2b-zugriff-abgelehnt -shotStage 2 -seedDemo YES -shotAccess denied
 2c-zugriff-begrenzt -shotStage 2 -seedDemo YES -shotAccess limited
 3-start -shotStage 2 -seedDemo YES
+# Zustände: aufgeräumt, erste Durchsicht läuft, nichts sicher vorbei, Fehler beim Löschen (Nachprüfung 22.12.2026).
+3b-start-leer -shotStage 2 -seedDemo YES -shotState empty
+3c-durchsicht-laeuft -shotStage 2 -seedDemo YES -shotState scanning
+3d-start-nichts-sicher -shotStage 2 -seedDemo YES -shotState nothingSure
 4-abgelaufen -shotStage 2 -seedDemo YES -startTab expired
 4b-abgelaufen-unten -shotStage 2 -seedDemo YES -startTab expired -shotBottom YES
+4c-nichts-sicher -shotStage 2 -seedDemo YES -startTab expired -shotState nothingSure
+4d-loeschfehler -shotStage 2 -seedDemo YES -startTab expired -shotState failed
 5-serie -shotStage 2 -seedDemo YES -startTab serie
 5b-serien -shotStage 2 -seedDemo YES -startTab series
 6-durchgang -shotStage 2 -seedDemo YES -startTab pass -shotPassPhoto YES
 6b-durchgang-screenshot -shotStage 2 -seedDemo YES -startTab pass
 6c-kein-bild-uebrig -shotStage 2 -seedDemo YES -startTab pass -shotPassPhoto YES -shotWipe YES
+6d-durchgang-ohne-zugriff -shotStage 2 -seedDemo YES -startTab pass -shotAccess denied
+6e-durchgang-liest -shotStage 2 -seedDemo YES -startTab pass -shotState scanning
 7-bilanz -shotStage 2 -seedDemo YES -shotBalance YES
 8-videos -shotStage 2 -seedDemo YES -startTab videos
 8b-duplikate -shotStage 2 -seedDemo YES -startTab duplicates
@@ -32,10 +40,22 @@ dark
 3-start-dunkel -shotStage 2 -seedDemo YES
 5-serie-dunkel -shotStage 2 -seedDemo YES -startTab serie
 7-bilanz-dunkel -shotStage 2 -seedDemo YES -shotBalance YES
+4-abgelaufen-dunkel -shotStage 2 -seedDemo YES -startTab expired
 9-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
 light
 3-start-englisch -shotStage 2 -seedDemo YES -app.language en
 7-bilanz-englisch -shotStage 2 -seedDemo YES -shotBalance YES -app.language en
 5-serie-grosse-schrift -shotStage 2 -seedDemo YES -startTab serie -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+4-abgelaufen-grosse-schrift -shotStage 2 -seedDemo YES -startTab expired -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+9-ich-grosse-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 3-start-grosse-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 9c-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
+# Übrige Sprachen: Start mit den Posten, Abgelaufen mit den längsten Sätzen.
+3-start-franzoesisch -shotStage 2 -seedDemo YES -app.language fr
+3-start-spanisch -shotStage 2 -seedDemo YES -app.language es
+3-start-italienisch -shotStage 2 -seedDemo YES -app.language it
+3-start-portugiesisch -shotStage 2 -seedDemo YES -app.language pt
+3-start-niederlaendisch -shotStage 2 -seedDemo YES -app.language nl
+3-start-polnisch -shotStage 2 -seedDemo YES -app.language pl
+4-abgelaufen-polnisch -shotStage 2 -seedDemo YES -startTab expired -app.language pl
+1-fragebogen-spanisch -shotStage 0 -app.language es

@@ -23,12 +23,18 @@ final class LibraryStore {
     private(set) var reportVersion = 0
     /// Behalten, gewählt, vorgemerkt. Ändern nur über `decide`.
     private(set) var choices = Choices()
+    /// Durchgang: Stand vor jeder Entscheidung, zum Zurücknehmen. Nach jedem Löschen leer, denn Gelöschtes lässt sich hier nicht
+    /// zurückholen und darf nicht wieder als „vorgemerkt“ erscheinen (Nachprüfung 22.12.2026, Fehler 4.3).
+    private(set) var passHistory: [Choices] = []
     /// Größen, die erst beim Vormerken gemessen wurden.
     private(set) var measured: [String: Int64] = [:]
     /// Offener Reiter; bleibt beim Sprachwechsel erhalten.
     var tab = "start"
     /// Durchgang öffnen (Knopf in der Mitte, Zeile auf dem Start, Mitteilung am Monatsersten).
-    var showsPass = false
+    var showsPass = false {
+        // Rückgängig gilt nur innerhalb eines Durchgangs, sonst nähme es auch Entscheidungen aus anderen Ansichten zurück.
+        didSet { if showsPass != oldValue { passHistory = [] } }
+    }
     var isScanning = false
     /// Weitere Screenshots werden gerade gelesen.
     var isReading = false
@@ -61,9 +67,12 @@ final class LibraryStore {
     /// Steigt bei „Alle Daten löschen“: Eine noch laufende Durchsicht von davor wird dann verworfen statt wieder gespeichert.
     @ObservationIgnored private var epoch = 0
     @ObservationIgnored private let cancelReminder: () -> Void
+    /// Ersatz für die echte Durchsicht in den Tests.
+    @ObservationIgnored private let scanner: (() async -> LibraryReport)?
 
     init(demo: Bool = DemoLibrary.isOn, library: PhotoLibraryServing = SystemPhotoLibrary(), defaults: UserDefaults = .standard,
-         cancelReminder: @escaping () -> Void = LibraryStore.removeReminder) {
+         cancelReminder: @escaping () -> Void = LibraryStore.removeReminder, scanner: (() async -> LibraryReport)? = nil) {
+        self.scanner = scanner
         isDemo = demo
         self.library = library
         self.defaults = defaults
@@ -89,6 +98,21 @@ final class LibraryStore {
         case "limited": access = .limited
         case "denied": access = .denied
         case "ask": access = .notAsked
+        default: break
+        }
+        switch shot.string(forKey: "shotState") {
+        case "empty":
+            install(DemoLibrary.empty())
+            return
+        case "scanning":
+            install(nil)
+            isScanning = true
+            progress = 0.42
+            return
+        case "nothingSure":
+            base?.expired.removeAll(where: \.isSure)
+            rederive()
+        case "failed": deleteFailed = true
         default: break
         }
         guard let r = base else { return }
@@ -150,12 +174,29 @@ final class LibraryStore {
             case .expired: break
             }
         }
-        decide { $0.mark(id, because: others) }
+        let favorite = base?.items.first { $0.id == id }?.isFavorite == true
+        decide { $0.mark(id, because: others, favorite: favorite) }
         measure(id)
     }
 
+    /// Eine Entscheidung im Durchgang, die sich mit `undoPass` zurücknehmen lässt.
+    func decideInPass(_ id: String, keep stays: Bool) {
+        passHistory.append(choices)
+        if stays { keep(id) } else { mark(id) }
+    }
+
     /// Letzte Entscheidung im Durchgang zurücknehmen.
-    func restore(_ earlier: Choices) { decide { $0 = earlier } }
+    func undoPass() {
+        guard let earlier = passHistory.popLast() else { return }
+        restore(earlier)
+    }
+
+    /// Früheren Stand wiederherstellen. Vorgemerkt bleibt nur, was es noch gibt.
+    func restore(_ earlier: Choices) {
+        var next = earlier
+        if let known = base?.knownIDs { next.unmark(next.trashIDs.subtracting(known)) }
+        decide { $0 = next }
+    }
 
     /// Serie: Dieses Bild bleibt. Gilt auch für „alle Vorschläge löschen“ und nach einem Neustart.
     func choose(_ id: String, in series: PhotoSeries) {
@@ -182,6 +223,7 @@ final class LibraryStore {
 
     func choosePassMonth(_ month: Date) {
         chosenMonth = month
+        passHistory = []
         base?.passMonth = month
         rederive()
         reportVersion += 1
@@ -252,26 +294,34 @@ final class LibraryStore {
 
     func scan() async {
         // Eine nachgebaute Mediathek (Tests) hat keine Bilder zum Durchsehen.
-        guard !isDemo, hasAccess, !isScanning, library is SystemPhotoLibrary else { return }
+        guard !isDemo, hasAccess, !isScanning, library is SystemPhotoLibrary || scanner != nil else { return }
         isScanning = true
         progress = 0
         needsScan = false
         #if DEBUG
         await UITestSupport.seedIfAsked()
         #endif
-        startObserving()
+        if scanner == nil { startObserving() }
         let now = Date.now
         let update: @Sendable (Double) -> Void = { [weak self] value in
             Task { @MainActor [weak self] in self?.progress = value }
         }
         let limit = Self.videoLimit
         let started = epoch
-        var result = await Task.detached(priority: .userInitiated) { () -> LibraryReport in
-            await LibraryScanner(videoLimit: limit).scan(now: now, progress: update)
-        }.value
+        var result: LibraryReport
+        if let scanner {
+            result = await scanner()
+        } else {
+            result = await Task.detached(priority: .userInitiated) { () -> LibraryReport in
+                await LibraryScanner(videoLimit: limit).scan(now: now, progress: update)
+            }.value
+        }
         guard started == epoch else {
+            // Inzwischen „Alle Daten löschen“: Das alte Ergebnis verwerfen und gleich neu beginnen, sonst bliebe der Start bei
+            // „sieht deine Mediathek durch“ stehen (Nachprüfung 22.12.2026, Fehler 4.6).
             FileCache.clear()
             isScanning = false
+            await scan()
             return
         }
         // Der von Hand gewählte Monat bleibt.
@@ -281,13 +331,24 @@ final class LibraryStore {
         isScanning = false
         progress = 1
         // Für den nächsten Start merken (Zwischenspeicher auf diesem iPhone).
-        let saved = result
-        Task.detached(priority: .utility) {
-            ReadingCache.save(saved.readings)
-            ReportArchive.save(saved)
-        }
+        remember(result, readings: true)
         // Was während der Durchsicht gelöscht wurde, gleich wieder herausnehmen.
         await sync()
+    }
+
+    /// Speichert im Hintergrund. Kam „Alle Daten löschen“ dazwischen, wird gleich wieder aufgeräumt.
+    private func remember(_ report: LibraryReport, readings: Bool = false) {
+        guard scanner == nil else { return }
+        let started = epoch
+        Task { [weak self] in
+            await Task.detached(priority: .utility) {
+                if readings { ReadingCache.save(report.readings) }
+                ReportArchive.save(report)
+            }.value
+            guard let self, started != self.epoch else { return }
+            ReadingCache.clear()
+            ReportArchive.clear()
+        }
     }
 
     /// Nur in Prüf-Läufen kleiner, damit kein 100-MB-Video nötig ist.
@@ -363,12 +424,20 @@ final class LibraryStore {
         let missing = known.subtracting(status.keys)
         // Vormerkungen verschwundener Bilder fallen weg. „Behalten“ bleibt gemerkt: Bei begrenztem Zugriff sind Bilder nur nicht sichtbar.
         if choices.trash.contains(where: { missing.contains($0.id) }) {
-            choices.trash.removeAll { missing.contains($0.id) }
+            choices.unmark(missing)
             choices.save(defaults)
         }
+        // Nach dem Vormerken in der Fotos-App zum Favoriten gemacht: vom Stapel nehmen (Fehler 4.4).
+        let loved = Set(choices.trash.filter { $0.favorite != true && status[$0.id] == true }.map(\.id))
+        if !loved.isEmpty { dropFromStack(loved) }
         install(next)
         if let knownCount, count > knownCount - removed { needsScan = true }
         self.knownCount = count
+    }
+
+    private func dropFromStack(_ ids: Set<String>) {
+        decide { $0.unmark(ids) }
+        for i in passHistory.indices { passHistory[i].unmark(ids) }
     }
 
     // MARK: Löschen
@@ -401,6 +470,12 @@ final class LibraryStore {
             case .wipes(let keep):
                 isDeleting = false
                 wipe = WipeWarning(items: unique, keep: keep, premium: premium)
+                return false
+            case .favorites(let ids):
+                isDeleting = false
+                libraryChanged = true
+                dropFromStack(Set(ids))
+                await sync()
                 return false
             case .changed:
                 isDeleting = false
@@ -440,14 +515,12 @@ final class LibraryStore {
         let lines = Self.lines(for: deleted, in: before)
         let removed = gone.union(missing)
         choices.forget(removed)
+        passHistory = []
         if !isDemo { choices.save(defaults) }
         if var after = base {
             after.remove(removed)
             install(after)
-            if !isDemo {
-                let saved = after
-                Task.detached(priority: .utility) { ReportArchive.save(saved) }
-            }
+            if !isDemo { remember(after) }
         }
         if let knownCount { self.knownCount = knownCount - removed.count }
         pending = nil
@@ -555,13 +628,15 @@ final class LibraryStore {
         cancelReminder()
         ledger = Ledger()
         choices = Choices()
+        passHistory = []
         measured = [:]
         pending = nil
         wipe = nil
         lastDeletion = nil
         chosenMonth = nil
         tab = "start"
-        for key in [Ledger.key, Choices.key, "lichtung.pass.kept", "lichtung.series.kept", Self.reminderKey, LichtLanguage.key, "core.positiveMoments"] {
+        for key in [Ledger.key, Choices.key, "lichtung.pass.kept", "lichtung.series.kept", Self.reminderKey, LichtLanguage.key, "core.positiveMoments",
+                    "core.reviewAskedVersion"] {
             defaults.removeObject(forKey: key)
         }
         if isDemo { return }

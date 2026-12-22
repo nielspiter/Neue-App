@@ -3,7 +3,24 @@
 Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/speicher-leitbild` (von hebc7k) · Koordination auf `cznay1`
 (koordination/projektseite/projekte/speicher.json, entscheidungen/speicher.md, HUERDEN.md).
 
-## Stand 22.12.2026 abends (Zugang 2, zweiter Durchgang nach der Nachprüfung) – ZUERST LESEN
+## Stand 22.12.2026 nachts (Zugang 2, dritter Durchgang nach „Lauf 2“) – ZUERST LESEN
+- **„Sicher vorbei“ ist umgedreht** (`Engine/SureRule.swift`): nicht mehr „kein verdächtiges Wort gefunden“, sondern „alles verstanden“. Sicher ist nur eine
+  Bordkarte mit genau einer Flugnummer oder ein Ticket mit Sitzplatz, mit genau einem benannten Tag, und nach dem Streichen aller bekannten Angaben darf kein
+  Buchstabe und keine Ziffer übrig bleiben. Neue Wörter in `labels` nur, wenn sie nichts über Dauer, Gültigkeit, Preis, Umbuchung oder Rückweg sagen können.
+  Folge: wenige sichere Treffer, der Rest steht unter „Zum Prüfen“ und ist nie vorgewählt. Tests: `GegenbeispieleTests` (75 Gegenbeispiele, jede dritte Zeile
+  an jedes klare Ticket gehängt). Nach Änderungen `ReadingCache.version` erhöhen.
+- **Steht irgendwo im Bild ein Tag in der Zukunft** (`ExpiryParser.furthestDay`), wird der Screenshot nirgends zum Löschen angeboten.
+- **Formensprache „Auszug“** (`Style/Statement.swift`): jede Seite ist `StatementPage` (weiße Fläche, Titel immer in gleicher Höhe, Posten = `LedgerRow`,
+  Summe = `TotalRow`), darunter `TearEdge` und der eine Knopf. Gepunktet = gehört zum Betrag, gestrichelt = neuer Abschnitt, doppelt = fertige Summe.
+  Neue Seiten nur damit bauen; Ränder, Höhen und Radien stehen in `LStyle`.
+- **Akzent** #1069DB statt #1677F2 (gleiches Azur, eine Stufe dunkler): blaue Schrift auf Weiß 5,2 : 1, auf dem Grund 4,6 : 1.
+- **Am Kern vorbei, weil er nicht geändert wird:** eigene Begrüßung (`IntroView`, Schlüssel `core.stage`, geprüft in `EinstiegTests`) und eigenes „Ich“
+  (`MeView` statt `CoreSettingsView`). Kommt im Kern ein neuer Pflicht-Eintrag dazu (Abo, Datenschutz, Hilfe), muss er in `MeView` nachgezogen werden.
+  Die Bezahlseite ist weiter die des Kerns.
+- **Durchgang:** `LibraryStore.passHistory` (Rückgängig) ist nach jedem Löschen leer. Wird Vorgemerktes in der Fotos-App zum Favoriten, fällt es vom Stapel.
+- Braucht weiter den Inhaber: Name, Anschrift, Support-E-Mail auf den Webseiten.
+
+## Stand 22.12.2026 abends (Zugang 2, zweiter Durchgang nach der Nachprüfung)
 - Grundlage: `koordination/pruefung-apps/nachpruefung/Lichtung.md` (cznay1), Fehler 1–17, Gestaltung 1–6. Code 933b70cbf: App-Auftrag im CI-Lauf 51036452343 grün (92 Logik-Tests, 3 UI-Tests; die von Hand mitgestarteten Kern-Tests bekamen keinen Mac, der Kern ist unverändert), Bilder: Lauf 51011918367 (37 Bilder, alle durchgesehen).
 - **Grundregel:** im Zweifel nicht vorschlagen und nie vorwählen.
 - **Zwei Fassungen des Berichts:** `LibraryStore.base` = Ergebnis der Durchsicht, `report`/`shown` = `base.applying(choices)`. Entfernen und ergänzen nur
@@ -15,8 +32,6 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
 - **Größen:** nur öffentliche Schnittstellen, ohne Netz (`PhotoSource.swift`). Alles startet geschätzt; gemessen werden Videos und Vorschläge
   (je 90 s, `dateien-v1.plist` merkt Gemessenes). `ByteSum.isEstimate` → `Fmt.size` schreibt „ca.“. Nie `Fmt.bytes` für Größen aus der Mediathek.
 - **Kopien:** Vorauswahl über Vorschaubild, Entscheidung nur über SHA-256 des ganzen Inhalts. **Serien:** jedes Bild muss allen anderen ähneln.
-- **Ablauf:** `ExpiryParser` nennt nur „sicher“, wenn jede datumsähnliche Angabe verstanden ist (`Reading.doubt`). Neue Gegenbeispiele in
-  `ExpirySafetyTests.stillValid`. Nach Änderungen `ReadingCache.version` erhöhen.
 - **Rechenregel:** `LibraryReport.sum(_:)`/`proposed`: ohne große Videos, ohne ungelesene Screenshots, jedes Bild einmal. Start, Balken, Zeilen und Bilanz.
 - **Letzte Durchsicht** ist beim Start sofort da (`ReportArchive`), erneuert wird im Hintergrund. Bei Änderungen am Aufbau `version` erhöhen.
 - **Sprache:** Kern-Texte der App-Sprache kommen über `CoreStrings` in `texts:`; beim Wechsel entsteht `CoreServices` neu. Im Kern fehlt: Datum/Zahlen in der

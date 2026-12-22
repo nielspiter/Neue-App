@@ -10,7 +10,8 @@ final class ExpirySafetyTests: XCTestCase {
 
     struct Sample { let text: String; let y: Int; let m: Int; let d: Int }
 
-    /// Wirklich abgelaufen und eindeutig: Datum steht bei Flug, Einlass, „gültig bis“ …
+    /// Abgelaufen, das Datum muss gelesen werden. Ob es auch „sicher“ heißt, prüfen `sure` und `GegenbeispieleTests`: seit dem dritten
+    /// Durchgang gilt das nur noch für Bordkarten und Sitzplatz-Tickets, die die App vollständig versteht.
     static let expired: [Sample] = [
         Sample(text: "Bordkarte\nFlug OS 231\nVIE nach BER\n03.11.2026\nGate C36", y: 2026, m: 11, d: 3),
         Sample(text: "Boarding pass\nFlight BA 117\nDeparture 3 November 2026\nSeat 14A", y: 2026, m: 11, d: 3),
@@ -78,8 +79,10 @@ final class ExpirySafetyTests: XCTestCase {
         XCTAssertEqual(f?.expiresOn, day(2026, 10, 25))
         XCTAssertFalse(f!.isExpired(now: day(2026, 10, 19), calendar: cal))
         XCTAssertFalse(f!.isSure)
-        // Ohne Preis ist alles klar: beide Fahrten gelesen, die spätere zählt.
-        XCTAssertEqual(eval("Zugticket\nHinfahrt 18.10.2026\nRückfahrt 25.10.2026", day(2026, 10, 1))?.isSure, true)
+        // Auch ohne Preis: zwei Tage sind nie sicher, aber der spätere zählt.
+        let plain = eval("Zugticket\nHinfahrt 18.10.2026\nRückfahrt 25.10.2026", day(2026, 10, 1))
+        XCTAssertEqual(plain?.expiresOn, day(2026, 10, 25))
+        XCTAssertEqual(plain?.isSure, false)
     }
 
     /// Beispiel b: 04/03/2027 kann der 3. April sein.
@@ -107,7 +110,7 @@ final class ExpirySafetyTests: XCTestCase {
             let captured = cal.date(byAdding: .day, value: -10, to: day(s.y, s.m, s.d))!
             let f = eval(s.text, captured)
             XCTAssertEqual(f?.expiresOn, day(s.y, s.m, s.d), s.text)
-            XCTAssertEqual(f?.isSure, true, s.text)
+            if let kind = f?.kind, [ScreenshotKind.voucher, .parcelCode, .reservation].contains(kind) { XCTAssertEqual(f?.isSure, false, s.text) }
         }
     }
 
@@ -151,7 +154,7 @@ final class ExpirySafetyTests: XCTestCase {
         XCTAssertEqual(f?.isSure, false)
     }
 
-    /// Von Anfang bis Ende: gezeichneter Screenshot → Apples Texterkennung → Ablauf. SOLL V1: ≥ 80 % richtig, 0 falsch sicher.
+    /// Von Anfang bis Ende: gezeichneter Screenshot → Apples Texterkennung → Ablauf. SOLL V1: ≥ 80 % Datum richtig, 0 falsch sicher.
     func testDrawnScreenshotsThroughTextRecognition() throws {
         guard let probe = LibraryScanner.recognizeText(draw("Bordkarte Wien")), probe.lowercased().contains("bordkarte") else {
             return XCTFail("Texterkennung liefert im Simulator nichts")
@@ -162,14 +165,18 @@ final class ExpirySafetyTests: XCTestCase {
             let captured = cal.date(byAdding: .day, value: -10, to: day(s.y, s.m, s.d))!
             let text = LibraryScanner.recognizeText(draw(s.text)) ?? ""
             let f = eval(text, captured)
-            if f?.expiresOn == day(s.y, s.m, s.d), f?.isSure == true { right += 1 } else { wrong.append(text) }
+            if f?.expiresOn == day(s.y, s.m, s.d) { right += 1 } else { wrong.append(text) }
         }
         XCTAssertGreaterThanOrEqual(Double(right) / Double(Self.expired.count), 0.8, "Nicht erkannt: \(wrong)")
         for trap in Self.traps {
             let text = LibraryScanner.recognizeText(draw(trap)) ?? ""
             XCTAssertNotEqual(eval(text, day(2026, 9, 28))?.isSure, true, "Falsch sicher: \(text)")
         }
-        for sample in Self.stillValid {
+        // Klare Tickets sollen auch nach der Texterkennung noch erkannt werden, sonst wäre „sicher vorbei“ immer leer.
+        let clear = GegenbeispieleTests.clear
+        let sure = clear.filter { eval(LibraryScanner.recognizeText(draw($0)) ?? "", day(2026, 10, 1))?.isSure == true }
+        XCTAssertGreaterThanOrEqual(sure.count, clear.count / 2, "Nur erkannt: \(sure)")
+        for sample in Self.stillValid + GegenbeispieleTests.reviewer + GegenbeispieleTests.own.values.flatMap({ $0 }) {
             let text = LibraryScanner.recognizeText(draw(sample)) ?? ""
             XCTAssertNotEqual(eval(text, day(2026, 10, 1))?.isSure, true, "Falsch sicher: \(text)")
         }
@@ -178,7 +185,7 @@ final class ExpirySafetyTests: XCTestCase {
     private func draw(_ text: String) -> CGImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
-        let size = CGSize(width: 1000, height: 900)
+        let size = CGSize(width: 1000, height: 1100)
         return UIGraphicsImageRenderer(size: size, format: format).image { context in
             UIColor.white.setFill()
             context.fill(CGRect(origin: .zero, size: size))

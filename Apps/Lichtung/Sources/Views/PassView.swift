@@ -1,15 +1,13 @@
 import SwiftUI
 import PhotoCore
 
-/// Durchgang (Lichtung-D3): Monat wählbar, das Bild füllt die Karte, eine Unterzeile, zwei gleich große Knöpfe,
-/// darunter der Weg-Stapel als Textzeile. Zuerst Abgelaufenes, dann Serien, dann der Rest. Gelöscht wird gesammelt.
+/// Durchgang: Monat wählbar, das Bild füllt die Fläche, eine Unterzeile. Der Weg-Stapel steht als Summe über der Abrisskante, darunter
+/// zwei gleich große Knöpfe. Zuerst Abgelaufenes, dann Serien, dann der Rest. Gelöscht wird gesammelt.
 struct PassView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
     let onClose: () -> Void
     @State private var drag: CGSize = .zero
-    /// Stand vor jeder Entscheidung, zum Zurücknehmen.
-    @State private var history: [Choices] = []
     @State private var busy = false
     @State private var viewing: LibItem?
     // Einmal je Bericht und Monat berechnet, nicht bei jeder Bewegung des Fingers.
@@ -27,23 +25,16 @@ struct PassView: View {
     private var trashItems: [LibItem] { store.trashItems(byID) }
 
     var body: some View {
-        let queue = self.queue
-        VStack(spacing: 0) {
-            header(queue)
-            if let current = queue.first {
-                card(current)
-                    .padding(.horizontal, LStyle.gutter)
-                    .padding(.top, 14)
-                buttons(current)
-                    .padding(.horizontal, LStyle.gutter)
-                    .padding(.top, 14)
+        Group {
+            if !store.hasAccess {
+                AccessView(onClose: onClose)
+            } else if store.report == nil {
+                // Während der ersten Durchsicht gibt es noch nichts zu wischen (Nachprüfung 22.12.2026, Fehler 4.5).
+                StatementPage(title: T("tab.pass"), trailing: AnyView(closeButton), allowsBack: false) { ScanningBlock() }
             } else {
-                done
-                Spacer(minLength: 0)
+                pass
             }
-            trashLine
         }
-        .lichtBackground()
         .lichtSheets(active: true)
         .mediaViewer($viewing)
         .onAppear(perform: rebuild)
@@ -51,6 +42,59 @@ struct PassView: View {
         .onChange(of: store.reportVersion) { _, _ in rebuild() }
         // Nach jeder Entscheidung stimmen auch die Hinweise wieder: „ein besseres Bild bleibt“ steht nur da, wenn es noch so ist.
         .onChange(of: store.choices) { _, _ in hints = store.report?.passHints() ?? [:] }
+    }
+
+    private var pass: some View {
+        let queue = self.queue, trash = trashItems
+        return VStack(spacing: 0) {
+            VStack(spacing: 0) {
+                header(queue)
+                if let current = queue.first {
+                    card(current)
+                        .padding(.horizontal, LStyle.gutter)
+                        .padding(.top, 12)
+                } else {
+                    done(trash.isEmpty)
+                    Spacer(minLength: 0)
+                }
+                if !trash.isEmpty {
+                    VStack(spacing: 10) {
+                        DashRule()
+                        TotalRow(title: T("pass.marked", trash.count), value: Fmt.size(trash), note: T("action.delete"), action: { deleteStack(trash) }, isLink: true)
+                    }
+                    .padding(.horizontal, LStyle.gutter)
+                    .padding(.top, 12)
+                }
+                Color.clear.frame(height: 14)
+            }
+            .background(LStyle.card.ignoresSafeArea(edges: .top))
+            TearEdge()
+            StatementFoot(foot: queue.first.map { AnyView(buttons($0)) } ?? AnyView(finish))
+        }
+        .background(LStyle.bg.ignoresSafeArea())
+    }
+
+    /// Monat durch: Der eine Knopf führt zurück.
+    private var finish: some View {
+        Button(action: onClose) { Text(T("balance.done")).frame(maxWidth: .infinity) }.buttonStyle(LButtonStyle())
+    }
+
+    private func deleteStack(_ trash: [LibItem]) {
+        guard !busy else { return }
+        busy = true
+        Task {
+            _ = await deleteItems(trash, area: nil, store: store, core: core)
+            busy = false
+        }
+    }
+
+    private var closeButton: some View {
+        Button(action: onClose) {
+            Image(systemName: "xmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(LStyle.fg)
+                .frame(width: 44, height: 44, alignment: .trailing).contentShape(Rectangle())
+        }
+        .accessibilityLabel(T("action.close"))
+        .accessibilityIdentifier("pass.close")
     }
 
     private func rebuild() {
@@ -63,8 +107,8 @@ struct PassView: View {
     }
 
     private func header(_ queue: [LibItem]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center) {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 0) {
                 Menu {
                     ForEach(months, id: \.self) { m in
                         Button { choose(m) } label: {
@@ -73,31 +117,28 @@ struct PassView: View {
                     }
                 } label: {
                     HStack(spacing: 6) {
-                        Text(Fmt.month(month)).lFont(.head(28)).foregroundStyle(LStyle.fg)
+                        Text(Fmt.month(month)).lFont(.head(28)).foregroundStyle(LStyle.fg).lineLimit(1).minimumScaleFactor(0.7)
                         Image(systemName: "chevron.down").font(.system(size: 14, weight: .semibold)).foregroundStyle(LStyle.sub)
                     }
                 }
                 .accessibilityLabel(T("pass.month", Fmt.monthYear(month)))
                 .accessibilityIdentifier("pass.month")
                 Spacer()
-                if !history.isEmpty {
-                    Button { undo() } label: {
+                if !store.passHistory.isEmpty {
+                    Button { store.undoPass() } label: {
                         Image(systemName: "arrow.uturn.backward").font(.system(size: 16, weight: .semibold)).foregroundStyle(LStyle.fg)
                             .frame(width: 44, height: 44)
                     }
                     .accessibilityLabel(T("pass.undo"))
                 }
-                Button(action: onClose) {
-                    Image(systemName: "xmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(LStyle.fg)
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(T("action.close"))
+                closeButton
             }
-            Text(T("pass.progress", queue.count, all.count)).font(.system(.subheadline)).foregroundStyle(LStyle.sub)
-            LengthBar(fraction: all.isEmpty ? 1 : Double(all.count - queue.count) / Double(all.count), color: LStyle.ac, height: 4)
+            .frame(minHeight: 44)
+            Text(T("pass.progress", queue.count, all.count)).textRole(.note).foregroundStyle(LStyle.mute)
+            LengthBar(fraction: all.isEmpty ? 1 : Double(all.count - queue.count) / Double(all.count), color: LStyle.ac, height: 4).padding(.top, 8)
         }
         .padding(.horizontal, LStyle.gutter)
-        .padding(.top, 8)
+        .padding(.top, LStyle.titleTop)
     }
 
     /// Eine Zeile unter dem Bild: Datum, Größe und der Grund, falls es einen gibt.
@@ -118,7 +159,7 @@ struct PassView: View {
             AssetThumb(item: item, contentMode: .fill)
                 .frame(maxWidth: .infinity, minHeight: 180, maxHeight: .infinity)
                 .background(LStyle.tint)
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: LStyle.radius, style: .continuous))
                 .overlay {
                     if item.isVideo {
                         Image(systemName: "play.fill").font(.system(size: 22)).foregroundStyle(.white)
@@ -168,61 +209,20 @@ struct PassView: View {
         }
     }
 
-    private var done: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T(all.isEmpty ? "pass.none.title" : "pass.done.title")).lFont(.head(26)).foregroundStyle(LStyle.fg)
-            Text(T(all.isEmpty ? "pass.none.body" : (trashItems.isEmpty ? "pass.done.nothing" : "pass.done.body")))
-                .textRole(.body).foregroundStyle(LStyle.mute)
+    private func done(_ stackIsEmpty: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T(all.isEmpty ? "pass.none.title" : "pass.done.title")).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
+            Text(T(all.isEmpty ? "pass.none.body" : (stackIsEmpty ? "pass.done.nothing" : "pass.done.body")))
+                .textRole(.body).foregroundStyle(LStyle.sub).fixedSize(horizontal: false, vertical: true)
         }
-        .padding(LStyle.gutter)
-        .padding(.top, 12)
+        .padding(.horizontal, LStyle.gutter)
+        .padding(.top, 24)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Weg-Stapel: vorgemerkt, noch nichts gelöscht; gelöscht wird erst nach Tipp und iOS-Rückfrage.
-    @ViewBuilder private var trashLine: some View {
-        let trash = trashItems
-        if !trash.isEmpty {
-            HStack(spacing: 10) {
-                Text(T("pass.stackLine", trash.count, Fmt.size(trash)))
-                    .font(.system(.subheadline)).foregroundStyle(LStyle.sub)
-                Spacer(minLength: 8)
-                Button {
-                    busy = true
-                    Task {
-                        let ok = await deleteItems(trash, area: nil, store: store, core: core)
-                        if ok { history = [] }
-                        busy = false
-                    }
-                } label: {
-                    Text(T("action.delete")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(LStyle.ac)
-                        .frame(minHeight: 44).contentShape(Rectangle())
-                }
-                .disabled(busy)
-                .accessibilityIdentifier("pass.delete")
-            }
-            .monospacedDigit()
-            .padding(.horizontal, LStyle.gutter)
-            .padding(.vertical, 6)
-        } else {
-            Color.clear.frame(height: 12)
-        }
-    }
-
-    private func choose(_ month: Date) {
-        history = []
-        store.choosePassMonth(month)
-    }
+    private func choose(_ month: Date) { store.choosePassMonth(month) }
 
     private func decide(_ item: LibItem, keep: Bool) {
-        withAnimation(.easeOut(duration: 0.2)) {
-            history.append(store.choices)
-            if keep { store.keep(item.id) } else { store.mark(item.id) }
-        }
-    }
-
-    private func undo() {
-        guard let last = history.popLast() else { return }
-        store.restore(last)
+        withAnimation(.easeOut(duration: 0.2)) { store.decideInPass(item.id, keep: keep) }
     }
 }

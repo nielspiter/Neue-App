@@ -3,8 +3,8 @@ import UIKit
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Bilanz nach dem Löschen (Lichtung-D4): ein Kassenzettel mit gezahnter Unterkante. Die Posten laufen nacheinander ein,
-/// unten die doppelt unterstrichene Summe. Bewusst „Gelöscht“ und nicht „Frei“: Platz wird erst frei, wenn
+/// Bilanz nach dem Löschen: der Auszug mit allen Posten. Sie laufen nacheinander ein, unten die doppelt unterstrichene Summe und die
+/// Abrisskante, darunter, was danach kommt. Bewusst „Gelöscht“ und nicht „Frei“: Platz wird erst frei, wenn
 /// „Zuletzt gelöscht“ geleert ist (Entscheidung 15.12.2026).
 struct BalanceView: View {
     @Environment(LibraryStore.self) private var store
@@ -15,38 +15,40 @@ struct BalanceView: View {
     @State private var showsHelp = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack {
-                    Text(T("balance.title")).lFont(.head(28)).foregroundStyle(LStyle.fg)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    ShareLink(item: SharedReceipt(result: result), preview: SharePreview("FotoSaldo")) {
-                        Image(systemName: "square.and.arrow.up").font(.system(size: 19, weight: .medium)).foregroundStyle(LStyle.fg)
-                            .frame(width: 44, height: 44)
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(spacing: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        PageTitle(title: T("balance.title"), trailing: AnyView(share), allowsBack: false)
+                        Text(T("balance.kicker", Fmt.dayTime(result.date))).textRole(.note).foregroundStyle(LStyle.mute)
+                        ReceiptBody(result: result, revealed: revealed, animated: !reduceMotion).padding(.top, 14)
                     }
-                    .accessibilityLabel(T("balance.share"))
-                }
-                Receipt(result: result, revealed: revealed, animated: !reduceMotion)
-                    .shadow(color: Color.black.opacity(0.07), radius: 10, x: 0, y: 5)
-                help
-                if result.remaining.bytes > 0 {
-                    HStack {
-                        Text(T("balance.remaining")).foregroundStyle(LStyle.fg)
-                        Spacer(minLength: 8)
-                        Text(Fmt.size(result.remaining)).foregroundStyle(LStyle.sub)
+                    .padding(.horizontal, LStyle.gutter)
+                    .padding(.top, 16)
+                    .padding(.bottom, 20)
+                    // Beim Ziehen nach unten bleibt die Fläche oben weiß.
+                    .background(LStyle.card.padding(.top, -600))
+                    TearEdge()
+                    VStack(alignment: .leading, spacing: 0) {
+                        help
+                        if result.remaining.bytes > 0 {
+                            LedgerRow(title: T("balance.remaining"), value: Fmt.size(result.remaining)).padding(.top, 4)
+                        }
+                        history.padding(.top, 14)
                     }
-                    .textRole(.body)
-                    .accessibilityElement(children: .combine)
+                    .padding(.horizontal, LStyle.gutter)
+                    .padding(.top, 16)
+                    .padding(.bottom, 16)
                 }
-                history
-                Button { dismiss() } label: { Text(T("balance.done")).frame(maxWidth: .infinity) }
-                    .buttonStyle(LButtonStyle())
-                    .accessibilityIdentifier("balance.done")
             }
-            .padding(LStyle.gutter)
+            Button { dismiss() } label: { Text(T("balance.done")).frame(maxWidth: .infinity) }
+                .buttonStyle(LButtonStyle())
+                .accessibilityIdentifier("balance.done")
+                .padding(.horizontal, LStyle.gutter)
+                .padding(.top, 12)
+                .padding(.bottom, 14)
         }
-        .lichtBackground()
+        .background(LStyle.bg.ignoresSafeArea())
         .onAppear { revealed = true }
         .alert(T("balance.undoTitle"), isPresented: $showsHelp) {
             Button(T("action.ok"), role: .cancel) {}
@@ -56,13 +58,21 @@ struct BalanceView: View {
         }
     }
 
+    private var share: some View {
+        ShareLink(item: SharedReceipt(result: result), preview: SharePreview("FotoSaldo")) {
+            Image(systemName: "square.and.arrow.up").font(.system(size: 19, weight: .medium)).foregroundStyle(LStyle.fg)
+                .frame(width: 44, height: 44, alignment: .trailing)
+        }
+        .accessibilityLabel(T("balance.share"))
+    }
+
     /// Eine Zeile plus Verweis; die ganze Erklärung öffnet sich auf Tippen.
     private var help: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(T("balance.helpLine")).font(.system(.subheadline)).foregroundStyle(LStyle.sub)
                 .fixedSize(horizontal: false, vertical: true)
             Button { showsHelp = true } label: {
-                Text(T("balance.helpLink")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(LStyle.ac)
+                Text(T("balance.helpLink")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(LStyle.link)
                     .frame(minHeight: 32).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -79,17 +89,14 @@ struct BalanceView: View {
         }
         let top = max(1, months.map(\.1).max() ?? 1)
         return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("balance.sixMonths")).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
-                Spacer()
-                Text(Fmt.size(ByteSum(bytes: months.reduce(0) { $0 + $1.1 }, isEstimate: store.ledger.totalIsEstimate))).lFont(.mono(15, .semibold)).foregroundStyle(LStyle.fg)
-            }
+            SectionHead(title: T("balance.sixMonths"),
+                        value: Fmt.size(ByteSum(bytes: months.reduce(0) { $0 + $1.1 }, isEstimate: store.ledger.totalIsEstimate)))
             HStack(alignment: .bottom, spacing: 10) {
                 ForEach(Array(months.enumerated()), id: \.offset) { i, m in
                     VStack(spacing: 6) {
                         Spacer(minLength: 0)
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .fill(i == months.count - 1 ? LStyle.ac : LStyle.color(.videos))
+                        RoundedRectangle(cornerRadius: 3, style: .continuous)
+                            .fill(i == months.count - 1 ? LStyle.ac : LStyle.past)
                             .frame(height: max(4, 72 * CGFloat(Double(m.1) / Double(top))))
                         Text(Fmt.monthShort(m.0)).lFont(.mono(11, .medium)).foregroundStyle(LStyle.mute).lineLimit(1)
                     }
@@ -100,74 +107,49 @@ struct BalanceView: View {
             .accessibilityHidden(true)
             Text(T("balance.notMeasured")).textRole(.note).foregroundStyle(LStyle.mute)
         }
-        .lCard(padding: 16)
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Der Zettel selbst: Kopf, Posten, doppelt unterstrichene Summe. Wird auch als Bild geteilt.
-struct Receipt: View {
+/// Posten und Summe: laufen beim Öffnen nacheinander ein.
+struct ReceiptBody: View {
     let result: DeletionResult
     var revealed = true
     var animated = false
 
     var body: some View {
         VStack(spacing: 0) {
-            VStack(spacing: 2) {
-                Text("FotoSaldo").textRole(.bodyStrong).foregroundStyle(LStyle.fg)
-                Text(T("balance.kicker", Fmt.dayTime(result.date))).textRole(.note).foregroundStyle(LStyle.mute)
-            }
-            .padding(.top, 20)
-            .padding(.bottom, 14)
-            dashes
-            VStack(spacing: 10) {
+            DashRule()
+            VStack(spacing: 0) {
                 ForEach(Array(result.lines.enumerated()), id: \.offset) { i, line in
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(line.title).lineLimit(2)
-                        Spacer(minLength: 8)
-                        Text("−" + Fmt.size(ByteSum(bytes: line.bytes, isEstimate: line.isEstimate)))
-                    }
-                    .textRole(.body)
-                    .foregroundStyle(LStyle.fg)
-                    .accessibilityElement(children: .combine)
-                    .modifier(RunIn(index: i, revealed: revealed, animated: animated))
+                    LedgerRow(title: line.title, value: "−" + Fmt.size(ByteSum(bytes: line.bytes, isEstimate: line.isEstimate)), minHeight: 38)
+                        .modifier(RunIn(index: i, revealed: revealed, animated: animated))
                 }
             }
-            .padding(.vertical, 14)
-            dashes
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("balance.title")).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
-                    Text(T("balance.deleted", result.count)).textRole(.note).foregroundStyle(LStyle.mute)
-                        .accessibilityIdentifier("balance.count")
-                }
-                Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 3) {
-                    Text(Fmt.size(ByteSum(bytes: result.bytes, isEstimate: result.isEstimate))).lFont(.mono(28, .semibold)).foregroundStyle(LStyle.fg)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                    Rectangle().fill(LStyle.fg).frame(height: 1.5)
-                    Rectangle().fill(LStyle.fg).frame(height: 1.5)
-                }
-                .fixedSize(horizontal: true, vertical: false)
-            }
-            .padding(.top, 14)
-            .padding(.bottom, 28)
-            .modifier(RunIn(index: result.lines.count, revealed: revealed, animated: animated))
+            .padding(.vertical, 8)
+            DashRule()
+            TotalRow(title: T("balance.title"), value: Fmt.size(ByteSum(bytes: result.bytes, isEstimate: result.isEstimate)),
+                     note: T("balance.deleted", result.count), size: 28, countID: "balance.count")
+                .padding(.top, 14)
+                .modifier(RunIn(index: result.lines.count, revealed: revealed, animated: animated))
         }
-        .padding(.horizontal, 20)
-        .background(ReceiptShape(tooth: 6).fill(LStyle.card))
     }
+}
 
-    private var dashes: some View {
-        Line().stroke(LStyle.edge, style: StrokeStyle(lineWidth: 1, dash: [4, 4])).frame(height: 1).accessibilityHidden(true)
-    }
+/// Derselbe Auszug mit Kopf und Abrisskante als freistehendes Bild.
+struct Receipt: View {
+    let result: DeletionResult
 
-    private struct Line: Shape {
-        func path(in rect: CGRect) -> Path {
-            Path { p in
-                p.move(to: CGPoint(x: rect.minX, y: rect.midY))
-                p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("FotoSaldo").lFont(.head(22)).foregroundStyle(LStyle.fg)
+                Text(T("balance.kicker", Fmt.dayTime(result.date))).textRole(.note).foregroundStyle(LStyle.mute)
+                ReceiptBody(result: result).padding(.top, 14)
             }
+            .padding(20)
+            .background(LStyle.card)
+            TearEdge()
         }
     }
 }
@@ -203,29 +185,5 @@ private struct RunIn: ViewModifier {
             .opacity(revealed || !animated ? 1 : 0)
             .offset(y: revealed || !animated ? 0 : -10)
             .animation(animated ? .easeOut(duration: 0.28).delay(0.15 + 0.06 * Double(index)) : nil, value: revealed)
-    }
-}
-
-/// Streifen mit gezahnter Unterkante.
-struct ReceiptShape: Shape {
-    var tooth: CGFloat = 6
-
-    func path(in rect: CGRect) -> Path {
-        let count = max(1, Int((rect.width / (tooth * 2)).rounded()))
-        let step = rect.width / CGFloat(count)
-        let base = rect.maxY - tooth
-        return Path { p in
-            p.move(to: CGPoint(x: rect.minX, y: rect.minY + 4))
-            p.addQuadCurve(to: CGPoint(x: rect.minX + 4, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.minY))
-            p.addLine(to: CGPoint(x: rect.maxX - 4, y: rect.minY))
-            p.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + 4), control: CGPoint(x: rect.maxX, y: rect.minY))
-            p.addLine(to: CGPoint(x: rect.maxX, y: base))
-            for i in 0..<count {
-                let right = rect.maxX - CGFloat(i) * step
-                p.addLine(to: CGPoint(x: right - step / 2, y: rect.maxY))
-                p.addLine(to: CGPoint(x: right - step, y: base))
-            }
-            p.closeSubpath()
-        }
     }
 }

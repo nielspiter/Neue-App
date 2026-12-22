@@ -9,15 +9,18 @@ enum ByteFormat {
     /// Zahl und Einheit getrennt, z. B. ("2,4", "GB") – für die große Zahl im Kopf.
     static func parts(_ bytes: Int64, locale: Locale = LichtLanguage.locale) -> (number: String, unit: String) {
         let value = Double(max(0, bytes))
+        // Französisch schreibt Oktett: Mo und Go (Nachprüfung 22.12.2026, Gestaltung 6).
+        let french = locale.language.languageCode?.identifier == "fr"
+        let megabyte = french ? "Mo" : "MB", gigabyte = french ? "Go" : "GB"
         if value >= gb {
             let g = value / gb
             let digits = g >= 100 ? 0 : 1
-            return (number(g, digits: digits, locale: locale), "GB")
+            return (number(g, digits: digits, locale: locale), gigabyte)
         }
         let m = value / mb
-        if m >= 10 { return (number(m, digits: 0, locale: locale), "MB") }
-        if bytes > 0 && m < 0.1 { return (number(0.1, digits: 1, locale: locale), "MB") }
-        return (number(m, digits: 1, locale: locale), "MB")
+        if m >= 10 { return (number(m, digits: 0, locale: locale), megabyte) }
+        if bytes > 0 && m < 0.1 { return (number(0.1, digits: 1, locale: locale), megabyte) }
+        return (number(m, digits: 1, locale: locale), megabyte)
     }
 
     /// Zahl mit Einheit, z. B. "310 MB", "2,4 GB", "0,9 MB".
@@ -25,6 +28,9 @@ enum ByteFormat {
         let p = parts(bytes, locale: locale)
         return p.number + "\u{00A0}" + p.unit
     }
+
+    /// Glatte Null für den ausgeglichenen Auszug: „0 MB“.
+    static func zero(locale: Locale = LichtLanguage.locale) -> String { "0\u{00A0}" + parts(0, locale: locale).unit }
 
     static func number(_ value: Double, digits: Int, locale: Locale) -> String {
         let f = NumberFormatter()

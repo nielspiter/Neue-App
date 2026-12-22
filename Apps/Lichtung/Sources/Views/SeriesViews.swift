@@ -27,7 +27,7 @@ struct SeriesTab: View {
     }
 }
 
-/// Alle Serien als Filmstreifen, mit „alle Vorschläge löschen“.
+/// Alle Serien als Posten mit Bildstreifen, mit „alle Vorschläge löschen“.
 struct SeriesListView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
@@ -37,31 +37,25 @@ struct SeriesListView: View {
     private var proposal: [LibItem] { store.report?.proposal(.series) ?? [] }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    BackLabel()
-                    PageHead(kicker: nil, title: T("series.title"),
-                             detail: T("series.detail", series.count, Fmt.size(proposal)))
-                    if store.isScanning && series.isEmpty { ScanningCard() }
-                    if series.isEmpty && !store.isScanning {
-                        Text(T("series.empty")).textRole(.body).foregroundStyle(LStyle.mute).padding(.vertical, 20)
+        let series = self.series, proposal = self.proposal
+        StatementPage(title: T("series.title"),
+                      pinned: series.isEmpty ? nil : AnyView(SelectionTotal(items: proposal, title: T("total.away", proposal.count), note: T("bar.bestStays"))),
+                      foot: series.isEmpty ? nil : AnyView(button(proposal))) {
+            if store.report == nil {
+                ScanningBlock()
+            } else {
+                if let dups = store.report?.duplicates, !dups.isEmpty {
+                    NavigationLink(value: StartRoute.area(.duplicates)) {
+                        LedgerRow(title: AreaKind.duplicates.title, value: Fmt.size(store.report?.sum(.duplicates) ?? ByteSum()), opens: true)
                     }
-                    if let dups = store.report?.duplicates, !dups.isEmpty {
-                        NavigationLink(value: StartRoute.area(.duplicates)) {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(AreaKind.duplicates.title).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
-                                    Text(T("detail.duplicates", store.report?.count(.duplicates) ?? 0)).textRole(.note).foregroundStyle(LStyle.mute)
-                                }
-                                Spacer()
-                                Text(Fmt.size(store.report?.sum(.duplicates) ?? ByteSum())).textRole(.body).foregroundStyle(LStyle.sub)
-                                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(LStyle.edge)
-                            }
-                            .lCard(padding: 14)
-                        }
-                        .buttonStyle(.plain)
-                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 6)
+                    DashRule().padding(.bottom, 6)
+                }
+                if series.isEmpty {
+                    Text(T("series.empty")).textRole(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
+                }
+                LazyVStack(alignment: .leading, spacing: 12) {
                     ForEach(series) { s in
                         NavigationLink(value: StartRoute.series(s.id)) {
                             SeriesRow(series: s)
@@ -70,41 +64,38 @@ struct SeriesListView: View {
                         .accessibilityIdentifier("series.row")
                     }
                 }
-                .padding(.horizontal, LStyle.gutter)
-                .padding(.top, 12)
-                .padding(.bottom, 20)
-            }
-            DeleteBar(title: proposal.isEmpty ? T("bar.none") : T("series.bar", proposal.count, Fmt.size(proposal)),
-                      detail: T("bar.bestStays"), enabled: !proposal.isEmpty && !busy) {
-                busy = true
-                Task {
-                    _ = await deleteItems(proposal, area: .series, store: store, core: core)
-                    busy = false
-                }
             }
         }
-        .lichtBackground()
-        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private func button(_ proposal: [LibItem]) -> some View {
+        DeleteButton(count: proposal.count, busy: busy) {
+            busy = true
+            Task {
+                _ = await deleteItems(proposal, area: .series, store: store, core: core)
+                busy = false
+            }
+        }
     }
 }
 
-/// Eine Serie als Bildstreifen: das bleibende Bild voll, die anderen blass.
+/// Eine Serie als Posten: Tag, Anzahl, was weg kann; darunter der Bildstreifen, das bleibende Bild voll, die anderen blass.
 private struct SeriesRow: View {
     let series: PhotoSeries
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(series.date.map(Fmt.dayMonthShort) ?? "–").textRole(.bodyStrong).foregroundStyle(LStyle.fg)
-                Text(T("series.count", series.members.count)).textRole(.note).foregroundStyle(LStyle.mute)
-                Spacer()
-                Text(T("series.rowAway", series.deletable().count, Fmt.size(series.deletable().map(\.item))))
-                    .textRole(.note).foregroundStyle(LStyle.sub)
-            }
+        VStack(alignment: .leading, spacing: 0) {
+            LedgerRow(title: SeriesText.title(series), value: Fmt.size(series.deletable().map(\.item)), minHeight: 40)
             PhotoStrip(items: series.members.map(\.item), keep: series.keepIndex)
         }
-        .padding(.vertical, 6)
         .contentShape(Rectangle())
+    }
+}
+
+enum SeriesText {
+    /// „12. Okt. · 7 Bilder“
+    static func title(_ s: PhotoSeries) -> String {
+        [s.date.map(Fmt.dayMonthShort), T("series.count", s.members.count)].compactMap { $0 }.joined(separator: " · ")
     }
 }
 
@@ -130,7 +121,7 @@ struct PhotoStrip: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 64)
                     .opacity(stays ? 1 : 0.45)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: LStyle.thumbRadius, style: .continuous))
                     .overlay(alignment: .bottomTrailing) { if item.isFavorite { FavoriteMark() } }
                     .overlay {
                         if isLast {
@@ -183,6 +174,7 @@ struct SeriesDetailView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var busy = false
     @State private var viewing: LibItem?
+    @State private var showsInfo = false
 
     /// Bei Bedienhilfen-Schrift kleineres Bild, damit man auch sieht, was gelöscht wird (Nachprüfung 22.12.2026, Gestaltung 2).
     private var large: Bool { typeSize.isAccessibilitySize }
@@ -193,62 +185,59 @@ struct SeriesDetailView: View {
         if let s = series {
             // Die Wahl steht im Bericht selbst: Sie gilt auch für „alle Vorschläge löschen“ und bleibt gemerkt.
             let k = s.keepIndex
-            let away = s.deletable()
-            VStack(spacing: 0) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 14) {
-                        HStack {
-                            Button { dismiss() } label: {
-                                Text(T("series.back")).lFont(.label).foregroundStyle(LStyle.fg)
-                            }
-                            .buttonStyle(.plain)
-                            Spacer()
-                            let pos = (store.report?.series.firstIndex(where: { $0.id == s.id }) ?? 0) + 1
-                            Text(T("series.position", pos, store.report?.series.count ?? 0)).textRole(.note).foregroundStyle(LStyle.mute)
-                        }
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(T("series.ask")).lFont(.head(28)).foregroundStyle(LStyle.fg)
-                                .accessibilityAddTraits(.isHeader)
-                            if !large { Text([s.date.map(Fmt.dayMonthShort), T("series.count", s.members.count)].compactMap { $0 }.joined(separator: " · "))
-                                .font(.system(.subheadline)).foregroundStyle(LStyle.sub) }
-                        }
-                        keeper(s, k)
-                        others(s, k)
-                        if !large { Text(T("series.hint")).textRole(.note).foregroundStyle(LStyle.mute) }
-                        Button {
-                            store.keepSeries(s)
-                            dismiss()
-                        } label: {
-                            Text(T("series.keepAll")).frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(LButtonStyle(kind: .outline))
-                        meters(s, k).padding(.top, 4)
-                    }
-                    .padding(.horizontal, LStyle.gutter)
-                    .padding(.top, 12)
-                    .padding(.bottom, 20)
+            let away = s.deletable().map(\.item)
+            StatementPage(title: T("series.ask"), trailing: AnyView(position(s)),
+                          pinned: AnyView(SelectionTotal(items: away, title: T("total.away", away.count), note: large ? nil : T("total.undo")) { showsInfo = true }),
+                          foot: AnyView(button(away))) {
+                if !large {
+                    Text(SeriesText.title(s)).textRole(.note).foregroundStyle(LStyle.mute)
                 }
-                DeleteBar(title: away.isEmpty ? T("bar.none") : T("series.bar", away.count, Fmt.size(away.map(\.item))),
-                          detail: T("bar.iosAsks"), enabled: !away.isEmpty && !busy) {
-                    busy = true
-                    Task {
-                        let ok = await deleteItems(away.map(\.item), area: .series, store: store, core: core)
-                        busy = false
-                        if ok { dismiss() }
+                keeper(s, k).padding(.top, 12)
+                others(s, k).padding(.top, 12)
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    if !large { Text(T("series.hint")).textRole(.note).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true) }
+                    Spacer(minLength: 0)
+                    Button {
+                        store.keepSeries(s)
+                        dismiss()
+                    } label: {
+                        Text(T("series.keepAll")).textRole(.bodyStrong).foregroundStyle(LStyle.link).lineLimit(1)
+                            .frame(minHeight: 44).contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                 }
+                .padding(.top, 4)
+                DashRule().padding(.vertical, 4)
+                measures(s, k)
             }
-            .lichtBackground()
-            .toolbar(.hidden, for: .navigationBar)
             .mediaViewer($viewing)
-        } else {
-            VStack(spacing: 12) {
-                Text(T("series.gone")).textRole(.body).foregroundStyle(LStyle.mute)
-                Button(T("series.back")) { dismiss() }.textRole(.bodyStrong).foregroundStyle(LStyle.ac)
+            .alert(T("expired.hint.short"), isPresented: $showsInfo) {
+                Button(T("action.ok"), role: .cancel) {}
+            } message: {
+                Text(T("expired.hint"))
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .lichtBackground()
-            .toolbar(.hidden, for: .navigationBar)
+        } else {
+            StatementPage(title: T("series.title")) {
+                Text(T("series.gone")).textRole(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
+            }
+        }
+    }
+
+    private func position(_ s: PhotoSeries) -> some View {
+        let all = store.report?.series ?? []
+        let place = (all.firstIndex { $0.id == s.id } ?? 0) + 1
+        return Text(T("series.position", place, all.count)).textRole(.note).foregroundStyle(LStyle.mute).lineLimit(1)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    private func button(_ away: [LibItem]) -> some View {
+        DeleteButton(count: away.count, busy: busy) {
+            busy = true
+            Task {
+                let ok = await deleteItems(away, area: .series, store: store, core: core)
+                busy = false
+                if ok { dismiss() }
+            }
         }
     }
 
@@ -259,12 +248,14 @@ struct SeriesDetailView: View {
             Button { viewing = item } label: {
                 AssetThumb(item: item)
                     .frame(maxWidth: .infinity)
-                    .frame(height: large ? 180 : 260)
+                    .frame(height: large ? 170 : 250)
                     .clipShape(RoundedRectangle(cornerRadius: LStyle.radius, style: .continuous))
                     .overlay(alignment: .bottomTrailing) { if item.isFavorite { FavoriteMark().padding(6) } }
                     .overlay(alignment: .topLeading) {
                         if large {
-                            Text(T("series.keepBadge")).textRole(.bodyStrong).foregroundStyle(LStyle.ac)
+                            // Auch bei großer Schrift steht der Grund am Bild, nicht nur „Bleibt“ (Nachprüfung, Gestaltung 4).
+                            Text(([T("series.keepBadge")] + s.keepReasons.prefix(1).map(\.label)).joined(separator: " · "))
+                                .textRole(.bodyStrong).foregroundStyle(LStyle.link).lineLimit(1).minimumScaleFactor(0.5)
                                 .padding(.horizontal, 12).padding(.vertical, 4)
                                 .background(Capsule().fill(LStyle.card)).padding(10)
                         }
@@ -277,7 +268,7 @@ struct SeriesDetailView: View {
             .accessibilityIdentifier("series.keeper")
             if !large {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(T("series.keepBadge")).textRole(.bodyStrong).foregroundStyle(LStyle.ac)
+                    Text(T("series.keepBadge")).textRole(.bodyStrong).foregroundStyle(LStyle.link)
                     Text(why).textRole(.body).foregroundStyle(LStyle.sub)
                 }
             }
@@ -313,40 +304,19 @@ struct SeriesDetailView: View {
         }
     }
 
-    private func meters(_ s: PhotoSeries, _ k: Int) -> some View {
+    /// Messwerte des bleibenden Bildes, dahinter der Durchschnitt der Serie: warum gerade dieses bleibt.
+    private func measures(_ s: PhotoSeries, _ k: Int) -> some View {
         let m = s.members[k].metrics
         let all = s.members.map(\.metrics)
-        let maxSharp = max(1, all.map(\.sharpness).max() ?? 1)
-        let avgSharp = all.map(\.sharpness).reduce(0, +) / Double(max(1, all.count)) / maxSharp
-        let sharpScore = Int((m.sharpness / maxSharp * 100).rounded())
-        let eyesText = m.faces > 0 ? T("series.eyes.value", m.eyesOpen, m.faces) : T("series.eyes.none")
-        let avgEyes = all.map { $0.faces > 0 ? Double($0.eyesOpen) / Double($0.faces) : 1 }.reduce(0, +) / Double(max(1, all.count))
-        let exposure: String = m.brightness < 0.12 ? T("series.exp.dark") : (m.brightness > 0.92 ? T("series.exp.bright") : T("series.exp.good"))
-        return VStack(alignment: .leading, spacing: 8) {
-            Text(T("series.meters.note")).lFont(.mono(10, .medium)).foregroundStyle(LStyle.mute)
-            meter(T("series.sharpness"), value: m.sharpness / maxSharp, average: avgSharp, text: "\(sharpScore)")
-            meter(T("series.eyes"), value: m.faces > 0 ? Double(m.eyesOpen) / Double(m.faces) : 1, average: avgEyes, text: eyesText)
-            meter(T("series.exposure"), value: 1 - min(1, abs(m.brightness - 0.5) * 2), average: nil, text: exposure)
+        let best = max(1, all.map(\.sharpness).max() ?? 1)
+        let average = all.map(\.sharpness).reduce(0, +) / Double(max(1, all.count)) / best
+        let eyes = m.faces > 0 ? T("series.eyes.value", m.eyesOpen, m.faces) : T("series.eyes.none")
+        let exposure = m.brightness < 0.12 ? T("series.exp.dark") : (m.brightness > 0.92 ? T("series.exp.bright") : T("series.exp.good"))
+        return VStack(spacing: 0) {
+            LedgerRow(title: T("series.sharpness"),
+                      value: T("series.sharpness.value", Int((m.sharpness / best * 100).rounded()), Int((average * 100).rounded())), minHeight: 40)
+            LedgerRow(title: T("series.eyes"), value: eyes, minHeight: 40)
+            LedgerRow(title: T("series.exposure"), value: exposure, minHeight: 40)
         }
-    }
-
-    private func meter(_ title: String, value: Double, average: Double?, text: String) -> some View {
-        HStack(spacing: 10) {
-            Text(title).textRole(.note).foregroundStyle(LStyle.fg).frame(width: 96, alignment: .leading)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    LengthBar(fraction: value, color: LStyle.ac, height: 8)
-                    if let average {
-                        Rectangle().fill(LStyle.mute).frame(width: 2, height: 14)
-                            .offset(x: geo.size.width * min(1, max(0, average)) - 1)
-                    }
-                }
-                .frame(height: 14)
-            }
-            .frame(height: 14)
-            Text(text).lFont(.mono(12, .bold)).foregroundStyle(LStyle.fg).frame(minWidth: 52, alignment: .trailing)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title): \(text)")
     }
 }

@@ -7,13 +7,17 @@ import UIKit
 /// feste Fußleisten („3 löschen · 12 MB“) und das Ende langer Listen lagen hinter der Leiste. `dockPadded()` ergänzt innen nur,
 /// was fehlt: Kommt der Abstand doch an (sicherer Bereich unten größer als der des Fensters), wird nichts doppelt gezählt.
 private struct DockPadded: ViewModifier {
-    /// Höhe der Leiste über dem Home-Balken (gemessen ca. 79 pt), wächst mit der Schriftgröße der Beschriftung.
-    @ScaledMetric(relativeTo: .caption2) private var dock: CGFloat = 80
+    /// Höhe der Leiste über dem Home-Balken: rund 66 pt für die Symbole, dazu die Beschriftung, die mit der Schriftgröße wächst. Bei
+    /// Bedienhilfen-Schrift lässt der Kern die Beschriftung weg (gemessen 63 pt); mehr Abstand wäre eine leere Fläche
+    /// (Nachprüfung 22.12.2026, Gestaltung 4).
+    @ScaledMetric(relativeTo: .caption2) private var label: CGFloat = 14
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var dock: CGFloat { 66 + (typeSize.isAccessibilitySize ? 0 : label) }
 
     func body(content: Content) -> some View {
         GeometryReader { inner in
             let alreadyThere = max(0, inner.safeAreaInsets.bottom - Self.windowBottom)
-            let missing = max(0, min(dock, 130) - alreadyThere)
+            let missing = max(0, dock - alreadyThere)
             // Erst der Abstand, dann die Größe: so wird die Seite um `missing` kürzer, statt darüber hinauszuragen.
             content
                 .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -22,7 +26,7 @@ private struct DockPadded: ViewModifier {
                 .frame(width: inner.size.width, height: inner.size.height)
                 // Beim Rollen verschwindet der Inhalt unter der Statusleiste, statt durch Uhrzeit und Kamera hindurch lesbar zu bleiben.
                 .overlay(alignment: .top) {
-                    LStyle.bg.frame(height: inner.safeAreaInsets.top).offset(y: -inner.safeAreaInsets.top).allowsHitTesting(false)
+                    LStyle.card.frame(height: inner.safeAreaInsets.top).offset(y: -inner.safeAreaInsets.top).allowsHitTesting(false)
                 }
         }
     }

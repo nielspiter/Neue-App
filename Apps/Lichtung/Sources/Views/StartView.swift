@@ -8,12 +8,11 @@ enum StartRoute: Hashable {
     case series(String)
 }
 
-/// Start (Lichtung-D1/D2, zweiter Durchgang): große Zahl = Summe der Zeilen ohne Videos, darunter „+ … große Videos“, blau
-/// abgestufter Balken der Mediathek, der eine gefüllte Knopf und die Bereiche als ruhige Zeilen in den Farben des Balkens.
+/// Start als Auszug (dritter Durchgang, Entwurf B): große Zahl mit doppelter Linie, der Balken ihrer Posten, die Posten selbst, dann was
+/// nicht mitzählt (große Videos, Durchgang). Unter der Abrisskante der eine Knopf.
 struct StartView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.openURL) private var openURL
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var path: [StartRoute] = []
     @State private var showsInfo = false
     let onPass: () -> Void
@@ -24,14 +23,12 @@ struct StartView: View {
                 if !store.hasAccess {
                     AccessView()
                 } else if let report = store.report {
-                    content(report)
+                    statement(report)
                 } else {
-                    ScrollView { ScanningCard().padding(LStyle.gutter).padding(.top, 40) }
+                    StatementPage(title: "FotoSaldo") { ScanningBlock() }
                 }
             }
             .dockPadded()
-            .lichtBackground()
-            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: StartRoute.self) { route in
                 switch route {
                 case .area(let area): AreaScreen(area: area).dockPadded()
@@ -50,141 +47,152 @@ struct StartView: View {
         }
     }
 
-    /// Reihenfolge: das gewählte Ziel aus dem Fragebogen (falls etwas da ist), sonst Abgelaufenes, dann nach Größe;
-    /// große Videos zum Schluss (die wählt man selbst).
-    static func order(_ report: LibraryReport, goal: String?) -> [AreaKind] {
-        var counted = LibraryReport.counted.filter { report.count($0) > 0 }
-        counted.sort { a, b in
-            if a == .expired { return true }
-            if b == .expired { return false }
-            return report.bytes(a) > report.bytes(b)
-        }
-        var all = counted
-        if report.count(.videos) > 0 { all.append(.videos) }
-        let preferred: AreaKind? = {
+    /// Posten der großen Zahl, der größte zuerst: So stehen Zeilen und Balken in derselben Reihenfolge. Was noch keinen Betrag hat
+    /// („8 zum Prüfen“), steht am Ende.
+    static func rows(_ report: LibraryReport) -> [AreaKind] {
+        let areas = LibraryReport.counted.filter { report.count($0) > 0 }
+        return areas.enumerated().sorted { a, b in
+            let x = report.bytes(a.element), y = report.bytes(b.element)
+            return x == y ? a.offset < b.offset : x > y
+        }.map(\.element)
+    }
+
+    /// Anteile der Posten mit Betrag an der großen Zahl, in der Reihenfolge der Zeilen.
+    static func shares(_ report: LibraryReport) -> [Double] {
+        let bytes = rows(report).map { report.bytes($0) }.filter { $0 > 0 }
+        let whole = Double(max(1, bytes.reduce(0, +)))
+        return bytes.map { Double($0) / whole }
+    }
+
+    /// Beschriftung und Ziel des einen Hauptknopfs: was im Fragebogen gewählt wurde, sonst der größte Posten.
+    static func primary(_ report: LibraryReport, goal: String? = nil) -> (title: String, area: AreaKind)? {
+        let wanted: AreaKind? = {
             switch goal {
-            case "screenshots": return .expired
+            case "screenshots": return report.bytes(.expired) > 0 ? .expired : .oldScreenshots
             case "series": return .series
             case "videos": return .videos
             default: return nil
             }
         }()
-        if let p = preferred, let i = all.firstIndex(of: p) { all.insert(all.remove(at: i), at: 0) }
-        return all
-    }
-
-    /// Beschriftung und Ziel des einen Hauptknopfs: mit sicher Abgelaufenem anfangen, sonst mit dem größten Bereich.
-    static func primary(_ report: LibraryReport, order: [AreaKind]) -> (title: String, area: AreaKind)? {
-        let first: AreaKind? = report.bytes(.expired) > 0 ? .expired : order.first
-        guard let first else { return nil }
+        let first: AreaKind
+        if let wanted, report.bytes(wanted) > 0 {
+            first = wanted
+        } else if let top = rows(report).first {
+            first = top
+        } else if report.count(.videos) > 0 {
+            first = .videos
+        } else {
+            return nil
+        }
         let sum = report.sum(first)
         return (sum.bytes > 0 ? T("start.begin", first.title, Fmt.size(sum)) : T("start.checkArea", first.title), first)
     }
 
-    private func content(_ report: LibraryReport) -> some View {
-        let order = Self.order(report, goal: OnboardingStore.load()["goal"])
-        let rows = LibraryReport.counted.filter { report.count($0) > 0 }
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    Text("FotoSaldo").lFont(.label).foregroundStyle(LStyle.fg)
-                    Spacer()
-                    if store.isScanning {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Text(T("start.asOf", Fmt.stamp(report.scannedAt))).textRole(.note).foregroundStyle(LStyle.mute)
-                    }
-                }
-                .padding(.bottom, 14)
+    private func statement(_ report: LibraryReport) -> some View {
+        let primary = Self.primary(report, goal: OnboardingStore.load()["goal"])
+        let rows = Self.rows(report)
+        let hasVideos = report.count(.videos) > 0
+        let isEmpty = rows.isEmpty && !hasVideos
+        let foot = Button {
+            if let primary { path.append(.area(primary.area)) } else { onPass() }
+        } label: {
+            Text(primary?.title ?? T("start.passRow", Fmt.month(report.passMonth))).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+        }
+        .buttonStyle(LButtonStyle())
+        .accessibilityIdentifier("start.primary")
 
-                if store.access == .limited {
-                    limitedHint.padding(.bottom, 16)
-                }
-
-                if report.proposed.bytes == 0 && report.bytes(.videos) == 0 { emptyBlock } else { saldo(report, order: order) }
-
-                VStack(spacing: 0) {
-                    ForEach(rows, id: \.self) { area in areaRow(area, report); ThinRule() }
-                    // Nicht in der großen Zahl, darum mit Plus davor und zuletzt.
-                    if report.count(.videos) > 0 { areaRow(.videos, report); ThinRule() }
-                    Button(action: onPass) {
-                        let marked = store.choices.trash.count
-                        row(T("start.passRow", Fmt.month(report.passMonth)), Fmt.number(passCount(report)),
-                            detail: marked > 0 ? T("start.marked", marked) : nil, dot: nil)
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(.horizontal, 16)
-                .lCard(padding: 0)
-                .padding(.top, 20)
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("start.footer", Fmt.number(report.scannedCount)) + (report.scannedIsEstimate ? " " + T("start.footer.estimate") : ""))
-                    if report.seriesUnchecked > 0 { Text(T("start.seriesUnchecked", Fmt.number(report.seriesUnchecked))) }
-                    if report.copiesUnchecked > 0 { Text(T("start.copiesUnchecked", Fmt.number(report.copiesUnchecked))) }
-                }
-                .textRole(.note).foregroundStyle(LStyle.mute)
-                .padding(.top, 14)
+        return StatementPage(title: "FotoSaldo", trailing: AnyView(stamp(report)), foot: AnyView(foot)) {
+            if store.access == .limited { limitedHint.padding(.top, 8) }
+            if isEmpty { empty(report) } else { saldo(report) }
+            VStack(spacing: 0) {
+                ForEach(Array(rows.enumerated()), id: \.element) { i, area in areaRow(area, report, mark: LStyle.step(i)) }
             }
-            .padding(.horizontal, LStyle.gutter)
+            .padding(.top, 10)
+            if !isEmpty {
+                DashRule().padding(.vertical, 4)
+                // Zählt nicht in die große Zahl, darum unter der gestrichelten Linie und mit Plus davor.
+                if hasVideos { areaRow(.videos, report, mark: nil) }
+                Button(action: onPass) {
+                    let marked = store.choices.trash.count
+                    LedgerRow(title: T("start.passRow", Fmt.month(report.passMonth)), value: T("start.passOpen", passCount(report)),
+                              note: marked > 0 ? T("start.marked", marked) : nil, indented: true, opens: true)
+                }
+                .buttonStyle(.plain)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("start.footer", Fmt.number(report.scannedCount)) + (report.scannedIsEstimate ? " " + T("start.footer.estimate") : ""))
+                if report.seriesUnchecked > 0 { Text(T("start.seriesUnchecked", Fmt.number(report.seriesUnchecked))) }
+                if report.copiesUnchecked > 0 { Text(T("start.copiesUnchecked", Fmt.number(report.copiesUnchecked))) }
+            }
+            .textRole(.note).foregroundStyle(LStyle.mute)
             .padding(.top, 12)
-            .padding(.bottom, 24)
         }
         .refreshable { await store.scan() }
         .alert(T("start.info"), isPresented: $showsInfo) {
             Button(T("action.ok"), role: .cancel) {}
         } message: {
-            Text(T("start.saldo.note") + "\n\n" + T("start.info.bar"))
+            Text(T("start.saldo.note"))
         }
     }
 
-    /// Große Zahl = Summe der Zeilen darunter ohne Videos. Gibt es nur große Videos, steht deren Summe da und heißt auch so.
-    @ViewBuilder private func saldo(_ report: LibraryReport, order: [AreaKind]) -> some View {
+    @ViewBuilder private func stamp(_ report: LibraryReport) -> some View {
+        if store.isScanning {
+            ProgressView().controlSize(.small).accessibilityLabel(T("scan.running"))
+        } else {
+            Text(T("start.asOf", Fmt.stamp(report.scannedAt))).textRole(.note).foregroundStyle(LStyle.mute).lineLimit(1)
+        }
+    }
+
+    /// Große Zahl = Summe der Posten darunter ohne Videos. Gibt es nur große Videos, steht deren Summe da und heißt auch so.
+    @ViewBuilder private func saldo(_ report: LibraryReport) -> some View {
         let proposed = report.proposed, videos = report.sum(.videos)
         let onlyVideos = proposed.bytes == 0 && videos.bytes > 0
         let main = onlyVideos ? videos : proposed
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            if main.isEstimate { Text(T("size.circa")).lFont(.display(24)).foregroundStyle(LStyle.sub) }
-            Text(Fmt.bytes(main.bytes)).lFont(.display(60)).foregroundStyle(LStyle.fg)
-                .lineLimit(1).minimumScaleFactor(0.6)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("start.saldo.a11y", Fmt.size(main)))
-        HStack(spacing: 6) {
-            Text(T(onlyVideos ? "start.onlyVideos" : "start.canGo")).font(.system(.body)).foregroundStyle(LStyle.sub)
-            Button { showsInfo = true } label: {
-                Image(systemName: "info.circle").font(.system(size: 17)).foregroundStyle(LStyle.sub)
-                    .frame(width: 32, height: 32).contentShape(Rectangle())
+        let whole = Fmt.size(ByteSum(bytes: report.scannedBytes, isEstimate: report.scannedIsEstimate))
+        Saldo(number: main.bytes > 0 ? Fmt.bytes(main.bytes) : ByteFormat.zero(), circa: main.isEstimate)
+            .padding(.top, 14)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("start.saldo.a11y", Fmt.size(main)))
+        Button { showsInfo = true } label: {
+            HStack(spacing: 6) {
+                Text(onlyVideos ? T("start.onlyVideos") : T("start.canGoOf", whole)).textRole(.body).multilineTextAlignment(.leading)
+                Image(systemName: "info.circle").font(.system(size: 16))
             }
-            .accessibilityLabel(T("start.info"))
+            .foregroundStyle(LStyle.sub)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
-        if videos.bytes > 0 && !onlyVideos {
-            Text(T("start.plusVideos", Fmt.size(videos))).font(.system(.subheadline)).foregroundStyle(LStyle.sub)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        LibraryBar(report: report).padding(.top, 12)
-        Text(T("start.ofTotal", Fmt.size(ByteSum(bytes: report.scannedBytes, isEstimate: report.scannedIsEstimate))))
-            .textRole(.note).foregroundStyle(LStyle.mute)
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(.top, 6)
-        if let main = Self.primary(report, order: order) {
-            Button { path.append(.area(main.area)) } label: {
-                Text(main.title).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
-            }
-            .buttonStyle(LButtonStyle())
-            .padding(.top, 12)
-            .accessibilityIdentifier("start.primary")
+        .buttonStyle(.plain)
+        .accessibilityHint(T("start.info"))
+        if proposed.bytes > 0 { SaldoBar(shares: Self.shares(report)).padding(.top, 4) }
+    }
+
+    /// Nichts gefunden: Der Auszug steht auf null, und das ist ein gutes Ergebnis.
+    private func empty(_ report: LibraryReport) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Saldo(number: ByteFormat.zero()).padding(.top, 14).padding(.bottom, 14)
+            Text(T("start.empty.title")).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
+            Text(T("start.empty.body")).textRole(.body).foregroundStyle(LStyle.sub).fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private func areaRow(_ area: AreaKind, _ report: LibraryReport) -> some View {
+    private func areaRow(_ area: AreaKind, _ report: LibraryReport, mark: Color?) -> some View {
         let sum = report.sum(area)
-        // Alte Screenshots, von denen noch keiner gelesen ist, zählen nicht mit.
-        let value = sum.bytes == 0 && area == .oldScreenshots ? T("old.badge") : (area == .videos ? "+ " : "") + Fmt.size(sum)
-        return Button { path.append(.area(area)) } label: { row(area.title, value, detail: nil, dot: LStyle.color(area)) }
-            .buttonStyle(.plain)
-            .accessibilityHint(AreaText.detail(area, report))
-            .accessibilityIdentifier("start.area.\(area.rawValue)")
+        let value: String
+        if sum.bytes > 0 {
+            value = (area == .videos ? "+ " : "") + Fmt.size(sum)
+        } else if area == .expired {
+            // Nichts davon ist eindeutig vorbei: Dann steht da, was zu tun ist, und nicht „0 MB“.
+            value = T("expired.unsure", report.expired.count)
+        } else {
+            value = T("old.badge")
+        }
+        return Button { path.append(.area(area)) } label: {
+            LedgerRow(title: area.title, value: value, mark: sum.bytes > 0 ? mark : nil, indented: true, opens: true)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(AreaText.detail(area, report))
+        .accessibilityIdentifier("start.area.\(area.rawValue)")
     }
 
     /// Wie viele Bilder im Monat des Durchgangs noch zu entscheiden sind.
@@ -193,55 +201,17 @@ struct StartView: View {
         return report.monthItems.filter { !kept.contains($0.id) && !marked.contains($0.id) }.count
     }
 
-    /// Zeile von mindestens 56 Punkt Höhe: Punkt in der Farbe des Balkens, Name links, Größe rechts.
-    private func row(_ title: String, _ value: String, detail: String?, dot: Color?) -> some View {
-        // Bei Bedienhilfen-Schrift steht der Wert unter dem Namen, sonst werden lange Namen getrennt oder gekürzt.
-        let large = typeSize.isAccessibilitySize
-        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
-        return HStack(spacing: 12) {
-            Circle().fill(dot ?? Color.clear).frame(width: 9, height: 9).accessibilityHidden(true)
-            layout {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title).foregroundStyle(LStyle.fg)
-                    if let detail { Text(detail).textRole(.note).foregroundStyle(LStyle.mute) }
-                }
-                if !large { Spacer(minLength: 8) }
-                Text(value).foregroundStyle(LStyle.sub)
-            }
-            if large { Spacer(minLength: 8) }
-            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(LStyle.edge)
-                .accessibilityHidden(true)
-        }
-        .padding(.vertical, large ? 8 : 0)
-        .textRole(.body)
-        .lineLimit(1).minimumScaleFactor(0.7)
-        .frame(minHeight: 56)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
     private var limitedHint: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(T("start.limited")).textRole(.note).foregroundStyle(LStyle.fg)
-            Button(T("start.limited.change")) {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(T("start.limited")).textRole(.note).foregroundStyle(LStyle.sub).fixedSize(horizontal: false, vertical: true)
+            Button {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            } label: {
+                Text(T("start.limited.change")).font(.system(.footnote, weight: .semibold)).foregroundStyle(LStyle.link)
+                    .frame(minHeight: 32).contentShape(Rectangle())
             }
-            .textRole(.bodyStrong)
-            .foregroundStyle(LStyle.ac)
             .buttonStyle(.plain)
-            .frame(minHeight: 32)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: LStyle.smallRadius, style: .continuous).fill(LStyle.ac2))
-    }
-
-    private var emptyBlock: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("start.empty.title")).lFont(.head(26)).foregroundStyle(LStyle.fg)
-            Text(T("start.empty.body")).textRole(.body).foregroundStyle(LStyle.mute)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -256,10 +226,6 @@ enum AreaText {
         case .videos: return T("detail.videos", Fmt.size(r.sum(.videos)))
         }
     }
-}
-
-extension Array {
-    subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
 
 /// Bereichs-Ansicht hinter dem Start.

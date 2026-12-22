@@ -2,8 +2,7 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Grundstil „Saldo Karten“ (Entwürfe Fassung 2, Projektstandard Design 14.12.2026 23:25, Platz 1 blind):
-/// kühles Hellgrau, weiße Karten mit feinem Schatten, SF Pro, große Zahlen leicht, eine Akzentfarbe Azur #1677F2.
+/// Grundstil „Saldo“ (Projektstandard Design 14.12.2026 23:25): weiße Auszüge auf kühlem Hellgrau (`Statement.swift`), SF Pro, große Zahlen leicht, eine Akzentfarbe Azur.
 /// Alle Werte stehen nur hier, damit sich der Stil an einer Stelle tauschen lässt.
 enum LStyle {
     // MARK: Farben (hell / dunkel)
@@ -23,10 +22,11 @@ enum LStyle {
     static let fg = dynamic(0x0B0B0F, 0xF4F5F7)
     /// Nebentext (≥ 4,5:1 auf `bg` und `card`)
     static let mute = dynamic(0x5F6672, 0x9CA3AF)
-    /// Akzent Azur (einzige Markenfarbe)
-    static let ac = dynamic(0x1677F2, 0x4C9AFF)
-    /// Fläche gefüllter Knöpfe: auch im Dunkeln kräftig genug für weiße Schrift
-    static let acFill = dynamic(0x1677F2, 0x1F7DF0)
+    /// Akzent Azur (einzige Markenfarbe), eine Stufe dunkler als im Stilregister (#1D7CF2), damit blaue Schrift auf Weiß und weiße
+    /// Schrift auf Blau 4,5 : 1 erreichen (Nachprüfung 22.12.2026, Fehler 4.8). Überall derselbe Ton: Text, Knöpfe, Balken.
+    static let ac = dynamic(0x1069DB, 0x4C9AFF)
+    /// Fläche gefüllter Knöpfe, auch im Dunkeln kräftig genug für weiße Schrift
+    static let acFill = dynamic(0x1069DB, 0x1470E6)
     /// Helle Tönung des Akzents (Chips, Hinweisflächen)
     static let ac2 = dynamic(0xEAF3FE, 0x152437)
     static let card = Color(uiColor: .secondarySystemGroupedBackground)
@@ -36,6 +36,8 @@ enum LStyle {
 
     static let radius: CGFloat = 20
     static let smallRadius: CGFloat = 12
+    /// Kleine Vorschaubilder in Zeilen
+    static let thumbRadius: CGFloat = 8
     static let gutter: CGFloat = 20
 
     /// Unterzeile zur großen Zahl
@@ -43,16 +45,27 @@ enum LStyle {
     /// Rand heller Knöpfe
     static let edge = dynamic(0xD6DEE6, 0x3A3D46)
 
-    /// Farbe eines Bereichs im Balken: sicher weg kräftig, kurz prüfen heller, Videos am hellsten. Kein Schwarz.
-    static func color(_ area: AreaKind) -> Color {
-        switch area {
-        case .expired: return ac
-        case .series, .duplicates, .oldScreenshots: return dynamic(0x8DBDF8, 0x2F63A6)
-        case .videos: return dynamic(0xB9D4F6, 0x274160)
+    /// Akzent als Schrift
+    static let link = ac
+    /// Nur für „Alle Daten löschen“
+    static let danger = dynamic(0xC62828, 0xFF6B60)
+    /// Punkte der Führungslinie und Pfeile
+    static let leader = dynamic(0xBCC4CE, 0x4A4E59)
+    static let chevron = dynamic(0x9AA3AF, 0x6B7280)
+    /// Kopf jeder Seite: Abstand zum sicheren Bereich
+    static let titleTop: CGFloat = 4
+
+    /// Stufen des einen Akzents, kräftig nach hell. Der größte Posten ist der kräftigste, im Balken wie in den Zeilen.
+    static func step(_ index: Int) -> Color {
+        switch index {
+        case 0: return ac
+        case 1: return dynamic(0x5BA3F7, 0x3A78C4)
+        case 2: return dynamic(0x9CC8FA, 0x2C5B94)
+        default: return dynamic(0xCBE1FC, 0x24446B)
         }
     }
-    /// Rest der Mediathek im Balken
-    static let rest = dynamic(0xDDE3EA, 0x23252B)
+    /// Ruhige Stufe für frühere Monate
+    static let past = step(2)
 }
 
 // MARK: Schrift
@@ -90,18 +103,6 @@ private struct LFontModifier: ViewModifier {
 extension View {
     func lFont(_ role: LFont) -> some View { modifier(LFontModifier(role: role)) }
 
-    /// Hintergrund (kühles Hellgrau).
-    func lichtBackground() -> some View {
-        background(LStyle.bg.ignoresSafeArea())
-    }
-
-    /// Weiße Karte mit feinem Schatten (Projektstandard).
-    func lCard(padding: CGFloat = 16) -> some View {
-        self.padding(padding)
-            .background(RoundedRectangle(cornerRadius: LStyle.radius, style: .continuous).fill(LStyle.card))
-            .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 4)
-    }
-
     /// Feiner Rand statt der dicken Rahmen aus Fassung 1.
     func lEdge(_ color: Color = LStyle.line, radius: CGFloat = LStyle.smallRadius, width: CGFloat = 1) -> some View {
         clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
@@ -131,33 +132,6 @@ struct LengthBar: View {
             }
         }
         .frame(height: height)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Balken der Mediathek: was weg kann in Blau-Stufen, der Rest hellgrau.
-struct LibraryBar: View {
-    let report: LibraryReport
-
-    /// Sicher weg · kurz prüfen · groß, als Anteil an allem.
-    static func fractions(_ report: LibraryReport) -> [(area: AreaKind, share: Double)] {
-        let safe = report.bytes(.expired)
-        let parts: [(AreaKind, Int64)] = [(.expired, safe), (.series, report.proposed.bytes - safe), (.videos, report.bytes(.videos))]
-        let whole = max(1, report.scannedBytes, parts.reduce(0) { $0 + $1.1 })
-        return parts.filter { $0.1 > 0 }.map { ($0.0, Double($0.1) / Double(whole)) }
-    }
-
-    var body: some View {
-        GeometryReader { geo in
-            HStack(spacing: 2) {
-                ForEach(Self.fractions(report), id: \.area) { part in
-                    Rectangle().fill(LStyle.color(part.area)).frame(width: max(6, geo.size.width * part.share))
-                }
-                Rectangle().fill(LStyle.rest)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-        }
-        .frame(height: 12)
         .accessibilityHidden(true)
     }
 }
@@ -194,50 +168,14 @@ private struct LButtonBody: View {
     }
 }
 
-/// Untere Leiste mit Auswahl und Lösch-Knopf („5 gewählt · 8,5 MB“ / „iOS fragt danach noch einmal“ / „Löschen …“).
-struct DeleteBar: View {
-    let title: String
-    let detail: String
-    let enabled: Bool
-    let action: () -> Void
-
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        // Bei sehr großer Schrift steht der Knopf unter dem Text, sonst bricht „Löschen“ mitten im Wort um.
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
-        VStack(spacing: 0) {
-            ThinRule()
-            layout {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
-                    if !typeSize.isAccessibilitySize { Text(detail).textRole(.note).foregroundStyle(LStyle.mute) }
-                }
-                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-                Button(action: action) {
-                    Text(T("action.delete")).lineLimit(1).minimumScaleFactor(0.7)
-                        .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil)
-                }
-                .buttonStyle(LButtonStyle())
-                .disabled(!enabled)
-                .accessibilityIdentifier("bar.delete")
-            }
-            .padding(.horizontal, LStyle.gutter)
-            .padding(.vertical, 12)
-        }
-        .background(LStyle.card)
-    }
-}
-
 /// Auswahl-Kreis (gefüllt = gewählt), wie in iOS Fotos.
 struct CheckBox: View {
     let on: Bool
-    var dashed = false
 
     var body: some View {
         ZStack {
-            Circle().fill(on ? LStyle.ac : Color.clear)
-            Circle().strokeBorder(on ? LStyle.ac : LStyle.mute.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: dashed ? [3, 2] : []))
+            Circle().fill(on ? LStyle.acFill : Color.clear)
+            Circle().strokeBorder(on ? LStyle.acFill : LStyle.mute.opacity(0.6), lineWidth: 1.5)
             if on {
                 Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Color.white)
             }

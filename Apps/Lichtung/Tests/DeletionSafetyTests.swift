@@ -326,14 +326,29 @@ final class LibraryScopeTests: XCTestCase {
     @MainActor
     func testBarSharesAddUp() {
         let r = DemoLibrary.report()
-        let parts = LibraryBar.fractions(r)
-        XCTAssertEqual(parts.map(\.area), [.expired, .series, .videos])
-        let sum = parts.reduce(0) { $0 + $1.share } * Double(r.scannedBytes)
-        XCTAssertEqual(sum, Double(r.bytes(.expired) + r.bytes(.series) + r.bytes(.duplicates) + r.bytes(.oldScreenshots) + r.bytes(.videos)), accuracy: 10)
-        XCTAssertEqual(StartView.primary(r, order: [.expired])?.area, .expired)
-        var none = r
-        none.expired = []
-        XCTAssertEqual(StartView.primary(none, order: [.series])?.area, .series)
+        // Der Balken zeigt genau die Posten der großen Zahl, in der Reihenfolge der Zeilen, der größte zuerst.
+        let rows = StartView.rows(r), shares = StartView.shares(r)
+        XCTAssertEqual(Set(rows), Set(LibraryReport.counted))
+        XCTAssertEqual(shares.count, rows.count)
+        XCTAssertEqual(shares.reduce(0, +), 1, accuracy: 0.0001)
+        XCTAssertEqual(shares, shares.sorted(by: >))
+        for (area, share) in zip(rows, shares) { XCTAssertEqual(share * Double(r.proposedBytes), Double(r.bytes(area)), accuracy: 10) }
+        XCTAssertEqual(StartView.primary(r)?.area, rows.first)
+        XCTAssertEqual(StartView.primary(r, goal: "screenshots")?.area, .expired)
+        XCTAssertEqual(StartView.primary(r, goal: "videos")?.area, .videos)
+    }
+
+    /// Nichts ist sicher vorbei: Der Start fängt dann nicht mit „Abgelaufen · 0 MB“ an, sondern mit dem größten Posten.
+    @MainActor
+    func testStartWithoutAnythingSure() {
+        var r = DemoLibrary.report()
+        r.expired.removeAll(where: \.isSure)
+        XCTAssertGreaterThan(r.expired.count, 0)
+        XCTAssertEqual(StartView.rows(r).last, .expired)
+        XCTAssertEqual(StartView.shares(r).count, 3)
+        XCTAssertNotEqual(StartView.primary(r, goal: "screenshots")?.area, .expired)
+        XCTAssertNil(StartView.primary(DemoLibrary.empty()))
+        XCTAssertTrue(StartView.shares(LibraryReport()).isEmpty)
     }
 }
 

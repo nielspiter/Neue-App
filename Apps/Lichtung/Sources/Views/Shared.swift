@@ -45,22 +45,6 @@ enum Fmt {
 
 extension ScreenshotKind {
     var title: String { T("kind.\(rawValue)") }
-
-    /// Gruppe in der Liste „Abgelaufen“.
-    var group: ExpiredGroup {
-        switch self {
-        case .boardingPass, .reservation: return .travel
-        case .parcelCode: return .parcels
-        case .ticket, .voucher: return .tickets
-        case .oneTimeCode, .other: return .codes
-        }
-    }
-}
-
-enum ExpiredGroup: String, CaseIterable, Identifiable {
-    case travel, parcels, tickets, codes
-    var id: String { rawValue }
-    var title: String { T("group.\(rawValue)") }
 }
 
 extension ShotReason {
@@ -76,57 +60,46 @@ extension ExpiredShot {
     var reasonText: String {
         // Nur das Datum zeigen, das im Bild steht, nie eines mit zugerechneten Tagen.
         let day = Fmt.dayMonth(readDate ?? expiresOn)
-        if !dateFromText && kind != .oneTimeCode { return T("why.estimated", kind.title) }
-        if dateFromText && !isSure { return T("why.unsure", day) }
+        if kind == .oneTimeCode { return T("why.oneTimeCode") }
+        if !dateFromText { return T("why.estimated") }
+        // Nur Bordkarten und Tickets können sicher sein (`SureRule`). Alles andere sagt, was im Bild steht, ohne „vorbei“ zu behaupten.
+        guard isSure else { return T("why.unsure", day) }
         switch kind {
         case .boardingPass: return T("why.boardingPass", day)
-        case .parcelCode: return T("why.parcelCode", day)
         case .ticket: return T("why.ticket", day)
-        case .reservation: return T("why.reservation", day)
-        case .voucher: return T("why.voucher", day)
-        case .oneTimeCode: return T("why.oneTimeCode")
-        case .other: return T("why.other", day)
+        default: return T("why.unsure", day)
         }
     }
 
     var displayTitle: String { headline.isEmpty ? kind.title : headline }
+}
 
-    /// Woher die Einschätzung kommt: gelesenes Datum, unsicher gelesenes Datum oder gar kein Datum.
-    var sourceText: String {
-        let key = isSure ? "expired.source.text" : (dateFromText ? "expired.source.guess" : "expired.source.none")
-        return T(key, Fmt.size(item))
+/// Summe der Auswahl über der Abrisskante: „5 gewählt“, Hinweis mit Erklärung, Betrag mit doppelter Linie.
+struct SelectionTotal: View {
+    let items: [LibItem]
+    var title: String? = nil
+    var note: String? = nil
+    var onInfo: (() -> Void)? = nil
+
+    var body: some View {
+        TotalRow(title: title ?? (items.isEmpty ? T("bar.none") : T("total.selected", items.count)),
+                 value: items.isEmpty ? ByteFormat.zero() : Fmt.size(items), note: note, action: onInfo)
     }
 }
 
-/// Seitenkopf: kleine Zeile in Versalien und große Überschrift.
-struct PageHead: View {
-    let kicker: String?
-    let title: String
-    var detail: String? = nil
+/// Der eine Löschknopf unter der Abrisskante: „5 löschen …“. Die Punkte heißen: iOS fragt noch einmal.
+struct DeleteButton: View {
+    let count: Int
+    let busy: Bool
+    let action: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if let kicker { Text(kicker).lFont(.label).foregroundStyle(LStyle.mute) }
-            Text(title).lFont(.head(28)).foregroundStyle(LStyle.fg)
-                .accessibilityAddTraits(.isHeader)
-            if let detail { Text(detail).textRole(.note).foregroundStyle(LStyle.mute) }
+        Button(action: action) {
+            Text(count == 0 ? T("action.delete") : T("delete.n", Fmt.number(count))).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// Hinweis, solange die Mediathek gelesen wird.
-struct ScanningCard: View {
-    @Environment(LibraryStore.self) private var store
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(T("scan.running")).textRole(.bodyStrong).foregroundStyle(LStyle.fg)
-            LengthBar(fraction: store.progress, color: LStyle.ac, height: 6)
-            Text(T("scan.running.detail")).textRole(.note).foregroundStyle(LStyle.mute)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .lCard()
+        .buttonStyle(LButtonStyle())
+        .disabled(count == 0 || busy)
+        .accessibilityIdentifier("bar.delete")
     }
 }
 
@@ -183,11 +156,6 @@ extension LichtSheets {
             if await store.resolveWipe(warning, keepOne: keepOne) { core.notePositiveMoment() }
         }
     }
-}
-
-/// Titel der Löschleiste: „5 gewählt · 8,5 MB“ oder „Nichts gewählt“.
-func selectionTitle(_ chosen: [LibItem]) -> String {
-    chosen.isEmpty ? T("bar.none") : T("bar.selected", chosen.count, Fmt.size(chosen))
 }
 
 /// Gemeinsames Löschen aus allen Ansichten: Abo-Stand holen, löschen, Fehler melden.

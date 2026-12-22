@@ -3,9 +3,9 @@ import UIKit
 import PhotoCore
 import StoreKit
 
-/// Ich: Kopf, Karte „Gratis im Dezember – 112 von 150 frei“ mit einem Verweis auf FotoSaldo Voll, darunter die ruhigen
-/// Einstellungen (Sprache, Monatssaldo, Fotozugriff, Behaltenes) und die Kern-Blöcke (Abo, Datenschutz, Hilfe, Rechtliches).
-/// Abo verwalten, Wiederherstellen und Verlängerung stehen nur einmal, im Block des Kerns. Preise nur, wenn Apple sie geliefert hat.
+/// Ich, als schlichter Auszug im gleichen Raster wie die anderen Seiten: oben das Gratis-Konto des Monats (150, schon gelöscht, noch
+/// gratis), darunter Einstellungen, Abo, Datenschutz und Hilfe als Zeilen. Enthält alles aus `CoreSettingsView` des Kerns, was für diese
+/// App gilt: Abo verwalten, Wiederherstellen, Datenschutz, Daten löschen, Hilfe, Bedingungen, Begrüßung, Version, Testzugang.
 struct MeView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
@@ -13,70 +13,160 @@ struct MeView: View {
     @AppStorage(LichtLanguage.key) private var language = ""
     @AppStorage(LibraryStore.reminderKey) private var reminderOn = false
     @State private var reminderDenied = false
-    @State private var showsDeleteAsk = false
+    @State private var asksDelete = false
+    @State private var asksKept = false
+    @State private var showsManage = false
+    @State private var versionTaps = 0
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(appSectionFirst: true, onDeleteAllData: { store.resetLocalData() }) {
-                Section {
-                    VStack(alignment: .leading, spacing: 14) {
-                        header
-                        if !core.purchases.hasAccess { freeCard }
-                    }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 4, trailing: 0))
-                }
-                Section {
-                    Picker(selection: $language) {
-                        Text(T("me.language.system")).tag("")
-                        ForEach(LichtLanguage.codes, id: \.self) { Text(LichtLanguage.nativeName($0)).tag($0) }
-                    } label: {
-                        Text(T("me.language")).textRole(.body)
-                    }
-                    Toggle(isOn: Binding(get: { reminderOn }, set: setReminder)) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("me.reminder")).textRole(.body)
-                            Text(reminderDenied ? T("me.reminder.denied") : T("me.reminder.when")).textRole(.note).foregroundStyle(LStyle.mute)
-                        }
-                    }
-                    .tint(LStyle.ac)
-                    Button {
-                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                    } label: {
-                        LabeledContent {
-                            Text(accessText).textRole(.note).foregroundStyle(LStyle.mute)
-                        } label: {
-                            Text(T("me.access")).textRole(.body).foregroundStyle(LStyle.fg)
-                        }
-                    }
-                    if store.keptCount > 0 {
-                        Button { store.forgetKept() } label: {
-                            LabeledContent {
-                                Text(T("me.kept.reset")).textRole(.note).foregroundStyle(LStyle.ac)
-                            } label: {
-                                Text(T("me.kept", store.keptCount)).textRole(.body).foregroundStyle(LStyle.fg)
-                            }
-                        }
-                    }
-                }
+            StatementPage(title: T("tab.me")) {
+                Text(sinceText).textRole(.note).foregroundStyle(LStyle.mute)
+                account.padding(.top, 14)
+                settings
+                subscription
+                privacy
+                help
+                version
             }
-            .scrollContentBackground(.hidden)
             .dockPadded()
-            .lichtBackground()
-            .toolbar(.hidden, for: .navigationBar)
             .task { await core.purchases.loadProducts() }
             // Der Schalter zeigt nur „ein“, wenn die Erinnerung wirklich geplant ist und erscheinen darf.
             .task { if reminderOn, !(await LibraryStore.reminderIsActive()) { reminderOn = false } }
-            #if DEBUG
-            // Nur Bildschirmfoto: dieselbe Rückfrage mit denselben Kern-Texten, die sonst erst nach einem Tipp erscheint.
-            .confirmationDialog(CoreText.current("settings.delete.confirmTitle"), isPresented: $showsDeleteAsk, titleVisibility: .visible) {
-                Button(CoreText.current("settings.delete.confirm"), role: .destructive) {}
+            .manageSubscriptionsSheet(isPresented: $showsManage)
+            .confirmationDialog(CoreText.current("settings.delete.confirmTitle"), isPresented: $asksDelete, titleVisibility: .visible) {
+                Button(CoreText.current("settings.delete.confirm"), role: .destructive) {
+                    store.resetLocalData()
+                    core.resetOnboarding()
+                }
             } message: {
                 Text(CoreText.current("settings.delete.message"))
             }
-            .onAppear { showsDeleteAsk = UserDefaults.standard.bool(forKey: "shotDeleteAsk") }
+            .alert(T("me.kept.ask"), isPresented: $asksKept) {
+                Button(T("me.kept.yes")) { store.forgetKept() }
+                Button(T("action.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("me.kept.body", store.keptCount))
+            }
+            #if DEBUG
+            .onAppear { if UserDefaults.standard.bool(forKey: "shotDeleteAsk") { asksDelete = true } }
             #endif
         }
+    }
+
+    // MARK: Gratis-Konto
+
+    /// „Gratis im Dezember 150 · schon gelöscht −38 · noch gratis 112“, darunter der eine Weg zum Abo.
+    @ViewBuilder private var account: some View {
+        if core.purchases.hasAccess {
+            LedgerRow(title: T("paywall.headline"), value: T("me.unlimited"), minHeight: 40)
+        } else {
+            let left = store.freeLeft
+            VStack(spacing: 0) {
+                LedgerRow(title: T("me.free", Fmt.month(.now)), value: Fmt.number(FreeAllowance.limit), minHeight: 40)
+                LedgerRow(title: T("me.used"), value: "−" + Fmt.number(FreeAllowance.limit - left), minHeight: 40)
+                DashRule().padding(.vertical, 8)
+                TotalRow(title: T("me.left"), value: Fmt.number(left), note: T("me.free.short"), size: 28)
+            }
+            link(T("me.plus"), value: Offer(core).line, tint: LStyle.link) { core.isPaywallPresented = true }.padding(.top, 10)
+        }
+    }
+
+    // MARK: Zeilen
+
+    private func head(_ title: String) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            DashRule()
+            SectionHead(title: title)
+        }
+        .padding(.top, 10)
+        .padding(.bottom, 2)
+    }
+
+    private func link(_ title: String, value: String? = nil, tint: Color = LStyle.fg, action: @escaping () -> Void) -> some View {
+        Button(action: action) { SettingRow(title: title, value: value, tint: tint) }.buttonStyle(.plain)
+    }
+
+    @ViewBuilder private var settings: some View {
+        head(T("me.settings"))
+        Menu {
+            Picker(T("me.language"), selection: $language) {
+                Text(T("me.language.system")).tag("")
+                ForEach(LichtLanguage.codes, id: \.self) { Text(LichtLanguage.nativeName($0)).tag($0) }
+            }
+        } label: {
+            SettingRow(title: T("me.language"), value: language.isEmpty ? T("me.language.system") : LichtLanguage.nativeName(language))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("me.language")
+        Toggle(isOn: Binding(get: { reminderOn }, set: setReminder)) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("me.reminder")).textRole(.body).foregroundStyle(LStyle.fg)
+                Text(reminderDenied ? T("me.reminder.denied") : T("me.reminder.when")).textRole(.note).foregroundStyle(LStyle.mute)
+            }
+        }
+        .tint(LStyle.acFill)
+        .frame(minHeight: 52)
+        link(T("me.access"), value: accessText) { visit(UIApplication.openSettingsURLString) }
+        if store.keptCount > 0 {
+            link(T("me.kept", store.keptCount), value: T("me.kept.reset")) { asksKept = true }
+        }
+    }
+
+    @ViewBuilder private var subscription: some View {
+        head(CoreText.current("settings.subscription"))
+        if core.purchases.isPremium {
+            Text(CoreText.current("settings.premiumActive")).textRole(.body).foregroundStyle(LStyle.link).frame(minHeight: 44)
+        } else if core.purchases.developerUnlock {
+            link(CoreText.current("settings.devOff")) { core.purchases.setDeveloperUnlock(false) }
+        }
+        link(CoreText.current("settings.cancel")) { showsManage = true }
+        link(CoreText.current("paywall.restore")) { Task { await core.purchases.restore() } }
+        Text(CoreText.current(core.purchases.isPremium ? "settings.cancel.help" : "settings.cancel.helpFree"))
+            .textRole(.note).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 4).padding(.bottom, 8)
+    }
+
+    @ViewBuilder private var privacy: some View {
+        head(CoreText.current("settings.privacy"))
+        Text(CoreText.current("settings.privacy.title")).textRole(.body).foregroundStyle(LStyle.fg).padding(.top, 8)
+            .fixedSize(horizontal: false, vertical: true)
+        Text(String(format: CoreText.current("settings.privacy.body"), AppRecipe.onDevice.name)).textRole(.note).foregroundStyle(LStyle.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 4).padding(.bottom, 6)
+        link(T("me.privacyPage")) { openURL(core.config.legal.privacy) }
+        link(CoreText.current("settings.delete"), tint: LStyle.danger) { asksDelete = true }
+    }
+
+    @ViewBuilder private var help: some View {
+        head(CoreText.current("settings.help"))
+        if let support = core.config.legal.support {
+            link(CoreText.current("settings.support")) { openURL(support) }
+        }
+        link(T("me.terms")) { openURL(core.config.legal.terms) }
+        link(CoreText.current("settings.restartIntro")) { UserDefaults.standard.set(IntroStage.questions, forKey: IntroStage.key) }
+    }
+
+    /// Version; siebenmal tippen schaltet in Testfassungen den Testzugang um (wie im Kern).
+    private var version: some View {
+        let info = Bundle.main.infoDictionary
+        let text = "\(info?["CFBundleShortVersionString"] as? String ?? "1.0") (\(info?["CFBundleVersion"] as? String ?? "1"))"
+        return Text("FotoSaldo · " + String(format: CoreText.current("settings.version"), text)).textRole(.note).foregroundStyle(LStyle.mute)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                versionTaps += 1
+                guard versionTaps >= 7, core.purchases.canUseDeveloperUnlock else { return }
+                versionTaps = 0
+                core.purchases.setDeveloperUnlock(!core.purchases.developerUnlock)
+            }
+            .padding(.top, 6)
+    }
+
+    // MARK: Hilfen
+
+    private func visit(_ address: String) {
+        if let url = URL(string: address) { openURL(url) }
     }
 
     private func setReminder(_ on: Bool) {
@@ -86,46 +176,6 @@ struct MeView: View {
             reminderDenied = !ok
             if !ok { reminderOn = false }
         }
-    }
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("tab.me")).lFont(.head(28)).foregroundStyle(LStyle.fg).accessibilityAddTraits(.isHeader)
-            Text(sinceText).textRole(.note).foregroundStyle(LStyle.mute)
-        }
-        .padding(.vertical, 6)
-    }
-
-    /// „Gratis im Dezember – 112 von 150 frei“ mit feinem Balken, darunter der eine Weg zum Abo.
-    private var freeCard: some View {
-        let left = store.freeLeft
-        return VStack(alignment: .leading, spacing: 10) {
-            Text(T("me.free", Fmt.month(.now))).textRole(.note).foregroundStyle(LStyle.mute)
-            HStack(alignment: .lastTextBaseline, spacing: 8) {
-                Text("\(left)").lFont(.display(48)).foregroundStyle(LStyle.fg)
-                Text(T("me.free.value", FreeAllowance.limit)).textRole(.body).foregroundStyle(LStyle.mute)
-            }
-            .accessibilityElement(children: .combine)
-            LengthBar(fraction: Double(left) / Double(FreeAllowance.limit), color: LStyle.ac, height: 6)
-            Text(T("me.free.note")).textRole(.note).foregroundStyle(LStyle.mute)
-            ThinRule().padding(.top, 4)
-            Button { core.isPaywallPresented = true } label: {
-                HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("me.plus")).textRole(.bodyStrong).foregroundStyle(LStyle.ac)
-                        if let price = Offer(core).line { Text(price).textRole(.note).foregroundStyle(LStyle.mute) }
-                    }
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(LStyle.edge)
-                }
-                .frame(minHeight: 36)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .lCard(padding: 18)
     }
 
     private var sinceText: String {
@@ -140,6 +190,24 @@ struct MeView: View {
         case .denied: return T("me.access.denied")
         case .notAsked: return T("me.access.notAsked")
         }
+    }
+}
+
+/// Zeile zum Öffnen oder Einstellen: Name links, Stand rechts, ohne Führungslinie, denn hier steht kein Betrag.
+private struct SettingRow: View {
+    let title: String
+    var value: String? = nil
+    var tint: Color = LStyle.fg
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(title).textRole(.body).foregroundStyle(tint).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            if let value { Text(value).textRole(.body).foregroundStyle(LStyle.sub).multilineTextAlignment(.trailing) }
+            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(LStyle.chevron).accessibilityHidden(true)
+        }
+        .frame(minHeight: 48)
+        .contentShape(Rectangle())
     }
 }
 
@@ -168,48 +236,59 @@ struct LimitSheet: View {
     var body: some View {
         let canPart = store.freeLeft > 0 && store.pending != nil
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(canPart ? T("limit.title.partial", store.pending?.items.count ?? 0, store.freeLeft)
-                     : T("limit.title", FreeAllowance.limit - store.freeLeft, FreeAllowance.limit))
-                    .lFont(.head(24)).foregroundStyle(LStyle.fg)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(canPart ? T("limit.body.partial", Fmt.month(.now), store.freeLeft, Fmt.dayMonthShort(reset))
-                     : T("limit.body", Fmt.month(.now), FreeAllowance.limit - store.freeLeft, Fmt.dayMonthShort(reset)))
-                    .textRole(.body).foregroundStyle(LStyle.sub)
-                    .fixedSize(horizontal: false, vertical: true)
-                if canPart {
-                    Button {
-                        dismiss()
-                        // Erst das Blatt schließen, dann fragt iOS nach.
-                        Task {
-                            try? await Task.sleep(nanoseconds: 600_000_000)
-                            if await store.deletePendingWithinLimit() { core.notePositiveMoment() }
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(canPart ? T("limit.title.partial", store.pending?.items.count ?? 0, store.freeLeft)
+                         : T("limit.title", FreeAllowance.limit - store.freeLeft, FreeAllowance.limit))
+                        .lFont(.head(28)).foregroundStyle(LStyle.fg)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(canPart ? T("limit.body.partial", Fmt.month(.now), store.freeLeft, Fmt.dayMonthShort(reset))
+                         : T("limit.body", Fmt.month(.now), FreeAllowance.limit - store.freeLeft, Fmt.dayMonthShort(reset)))
+                        .textRole(.body).foregroundStyle(LStyle.sub)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, LStyle.gutter)
+                .padding(.top, 32)
+                .padding(.bottom, 20)
+                .background(LStyle.card.padding(.top, -600))
+                TearEdge()
+                VStack(spacing: 10) {
+                    if canPart {
+                        Button {
+                            dismiss()
+                            // Erst das Blatt schließen, dann fragt iOS nach.
+                            Task {
+                                try? await Task.sleep(nanoseconds: 600_000_000)
+                                if await store.deletePendingWithinLimit() { core.notePositiveMoment() }
+                            }
+                        } label: {
+                            Text(T("limit.partial", store.freeLeft)).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
                         }
-                    } label: {
-                        Text(T("limit.partial", store.freeLeft)).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
+                        .buttonStyle(LButtonStyle())
+                        .accessibilityIdentifier("limit.partial")
                     }
-                    .buttonStyle(LButtonStyle())
-                    .accessibilityIdentifier("limit.partial")
-                }
-                Button { showPaywall = true } label: {
-                    VStack(spacing: 2) {
-                        Text(T("limit.full")).textRole(.bodyStrong).lineLimit(1).minimumScaleFactor(0.7)
-                        if let price = Offer(core).line { Text(price).textRole(.note).lineLimit(1).minimumScaleFactor(0.7) }
+                    Button { showPaywall = true } label: {
+                        VStack(spacing: 2) {
+                            Text(T("limit.full")).textRole(.bodyStrong).lineLimit(1).minimumScaleFactor(0.7)
+                            if let price = Offer(core).line { Text(price).textRole(.note).lineLimit(1).minimumScaleFactor(0.7) }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+                    .buttonStyle(LButtonStyle(kind: canPart ? .outline : .filled))
+                    Button { dismiss() } label: {
+                        Text(T("limit.later", Fmt.dayMonthShort(reset))).textRole(.bodyStrong)
+                            .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(LStyle.link)
                 }
-                .buttonStyle(LButtonStyle(kind: canPart ? .outline : .filled))
-                Button { dismiss() } label: {
-                    Text(T("limit.later", Fmt.dayMonthShort(reset))).textRole(.bodyStrong)
-                        .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(LStyle.ac)
+                .padding(.horizontal, LStyle.gutter)
+                .padding(.top, 14)
+                .padding(.bottom, 12)
             }
-            .padding(.horizontal, LStyle.gutter)
-            .padding(.top, 32)
-            .padding(.bottom, 12)
             .background {
                 GeometryReader { geo in
                     Color.clear
@@ -219,7 +298,7 @@ struct LimitSheet: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .lichtBackground()
+        .background(LStyle.bg.ignoresSafeArea())
         .presentationDetents([.height(height)])
         .presentationDragIndicator(.visible)
         .fullScreenCover(isPresented: $showPaywall) {

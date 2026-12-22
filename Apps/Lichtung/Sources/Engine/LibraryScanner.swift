@@ -140,8 +140,10 @@ final class LibraryScanner {
         for (i, item) in items.enumerated() {
             if i % 5 == 0 { progress(Double(i) / Double(max(1, items.count))) }
             guard let text = await source.text(of: item.id) else { continue }
-            let finding = ExpiryParser.evaluate(text: text, captured: item.date ?? .now, calendar: calendar)
-            result[item.id] = ScreenshotReading(finding: finding, headline: finding == nil ? "" : Self.headline(text))
+            let captured = item.date ?? .now
+            let finding = ExpiryParser.evaluate(text: text, captured: captured, calendar: calendar)
+            result[item.id] = ScreenshotReading(finding: finding, headline: finding == nil ? "" : Self.headline(text),
+                                                latest: ExpiryParser.furthestDay(in: text, captured: captured, calendar: calendar))
         }
         return result
     }
@@ -244,7 +246,7 @@ final class LibraryScanner {
 /// Merkt sich gelesene Screenshots auf diesem iPhone (Zwischenspeicher, nicht im Backup), damit jeder nur einmal gelesen wird.
 enum ReadingCache {
     /// Bei jeder Änderung an `ExpiryParser` erhöhen, dann wird neu gelesen.
-    static let version = 3
+    static let version = 4
 
     static var url: URL? { CacheFile.url("gelesen-v\(version).plist") }
     static func load(from file: URL? = nil) -> [String: ScreenshotReading] { CacheFile.load([String: ScreenshotReading].self, from: file ?? url) ?? [:] }
@@ -253,6 +255,6 @@ enum ReadingCache {
     static func clear() {
         CacheFile.remove(url)
         // Reste früherer Fassungen
-        for old in ["gelesen-v1.json", "gelesen-v2.json"] { CacheFile.remove(CacheFile.url(old)) }
+        for old in ["gelesen-v1.json", "gelesen-v2.json", "gelesen-v3.plist"] { CacheFile.remove(CacheFile.url(old)) }
     }
 }

@@ -9,39 +9,36 @@ struct AccessView: View {
     /// Nach dem Fragebogen: weiter in die App. In den Bereichen: nil.
     var onContinue: (() -> Void)? = nil
 
+    /// Im Durchgang (Vollbild): Kreuz zum Schließen.
+    var onClose: (() -> Void)? = nil
+
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    PageHead(kicker: nil, title: T("access.title"))
-                    Text(T("access.body")).textRole(.body).foregroundStyle(LStyle.fg)
-                    VStack(alignment: .leading, spacing: 18) {
-                        row(T("access.b1")) { DemoThumb(look: DemoLook(head: "OS 211 VIE-BER")) }
-                        row(T("access.b2")) { DemoThumb(look: DemoLook(palette: 5)) }
-                        row(T("access.b3")) {
-                            Image(systemName: "checkmark").font(.system(size: 20, weight: .semibold)).foregroundStyle(LStyle.ac)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity).background(LStyle.ac2)
-                        }
-                    }
-                    if store.access == .denied {
-                        Text(T("access.denied")).textRole(.body).foregroundStyle(LStyle.fg)
-                            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: LStyle.smallRadius, style: .continuous).fill(LStyle.ac2))
-                    } else {
-                        Text(T("access.limited")).textRole(.note).foregroundStyle(LStyle.mute)
-                    }
-                }
-                .padding(.horizontal, LStyle.gutter)
-                .padding(.top, 32)
-                .padding(.bottom, 20)
+        StatementPage(title: T("access.title"), trailing: onClose.map { AnyView(close($0)) }, allowsBack: false, foot: AnyView(buttons)) {
+            Text(T("access.body")).textRole(.body).foregroundStyle(LStyle.sub).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
+            DashRule().padding(.top, 20)
+            row(T("access.b1")) { DemoThumb(look: DemoLook(head: "OS 211 VIE-BER")) }
+            DashRule()
+            row(T("access.b2")) { DemoThumb(look: DemoLook(palette: 5)) }
+            DashRule()
+            row(T("access.b3")) {
+                Image(systemName: "checkmark").font(.system(size: 20, weight: .semibold)).foregroundStyle(LStyle.link)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity).background(LStyle.ac2)
             }
-            // Knöpfe fest unten, wie auf den Seiten davor und danach.
-            buttons
-                .padding(.horizontal, LStyle.gutter)
-                .padding(.top, 10)
-                .padding(.bottom, 16)
+            DashRule()
+            Text(T(store.access == .denied ? "access.denied" : "access.limited"))
+                .textRole(store.access == .denied ? .bodyStrong : .note)
+                .foregroundStyle(store.access == .denied ? LStyle.fg : LStyle.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 16)
         }
-        .lichtBackground()
+    }
+
+    private func close(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: "xmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(LStyle.fg)
+                .frame(width: 44, height: 44, alignment: .trailing).contentShape(Rectangle())
+        }
+        .accessibilityLabel(T("action.close"))
     }
 
     private var buttons: some View {
@@ -71,11 +68,12 @@ struct AccessView: View {
     private func row<Picture: View>(_ text: String, @ViewBuilder picture: () -> Picture) -> some View {
         HStack(alignment: .center, spacing: 14) {
             picture()
-                .frame(width: 52, height: 64)
-                .clipShape(RoundedRectangle(cornerRadius: LStyle.smallRadius, style: .continuous))
+                .frame(width: 48, height: 60)
+                .clipShape(RoundedRectangle(cornerRadius: LStyle.thumbRadius, style: .continuous))
                 .accessibilityHidden(true)
             Text(text).textRole(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
+        .padding(.vertical, 14)
     }
 }

@@ -15,7 +15,9 @@ struct RootView: View {
                     StartView(onPass: { store.showsPass = true })
                 },
                 ShellTab(id: "expired", title: T("tab.expired"), systemImage: "doc.text") {
-                    NavigationStack { gated { ExpiredView() }.dockPadded() }
+                    NavigationStack {
+                        Group { if store.hasAccess { ExpiredView() } else { AccessView() } }.dockPadded()
+                    }
                 },
                 ShellTab(id: "series", title: T("tab.series"), systemImage: "square.stack") {
                     SeriesTab()
@@ -55,10 +57,5 @@ struct RootView: View {
             default: break
             }
         }
-    }
-
-    @ViewBuilder
-    private func gated<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        if store.hasAccess { content() } else { AccessView() }
     }
 }

@@ -2,10 +2,11 @@ import Foundation
 import Photos
 
 /// Die eine letzte Prüfung vor jedem Löschen, egal aus welchem Bereich. Sie verlässt sich nicht auf die gezeigte Liste, sondern
-/// sieht nach, was es in der Mediathek wirklich noch gibt und was in der App schon entschieden wurde. Drei Regeln:
+/// sieht nach, was es in der Mediathek wirklich noch gibt und was in der App schon entschieden wurde. Vier Regeln:
 /// 1. Von jedem Motiv (Serie und Kopien zusammen) bleibt ein Bild, das noch da und nicht selbst vorgemerkt ist.
 /// 2. Favoriten und bewusst Behaltenes werden aus keinem Vorschlag gelöscht.
-/// 3. Im Durchgang darf man jedes Bild selbst wegwischen; bliebe von einem Motiv nichts übrig, fragt die App vorher ausdrücklich.
+/// 3. Wer ein vorgemerktes Bild danach zum Favoriten macht, will es behalten: Es kommt vom Stapel.
+/// 4. Im Durchgang darf man jedes Bild selbst wegwischen; bliebe von einem Motiv nichts übrig, fragt die App vorher ausdrücklich.
 enum DeletionGuard {
     enum Verdict: Equatable {
         /// Diese Kennungen dürfen gelöscht werden (es gibt sie noch).
@@ -14,6 +15,8 @@ enum DeletionGuard {
         case changed
         /// Nur Durchgang: Von mindestens einem Motiv bliebe kein Bild. `keep` = je Motiv das Bild, das bleiben sollte.
         case wipes(keep: [String])
+        /// Nur Durchgang: Diese Bilder wurden nach dem Vormerken zum Favoriten gemacht. Nichts löschen, sondern vom Stapel nehmen.
+        case favorites([String])
     }
 
     private static func groups(_ report: LibraryReport?) -> [[String]] {
@@ -54,6 +57,11 @@ enum DeletionGuard {
             if area == .duplicates { touched += (report?.duplicates ?? []).map { $0.items.map(\.id) }.filter { $0.contains { wanted.contains($0) } } }
             return touched.allSatisfy(survives) ? .allowed(present) : .changed
         }
+
+        // Durchgang: Was seit dem Vormerken Favorit wurde, soll offenbar doch bleiben (Nachprüfung 22.12.2026, Fehler 4.4).
+        let chosen = Set(choices.trash.lazy.filter { $0.favorite == true }.map(\.id))
+        let newFavorites = present.filter { library[$0] == true && !chosen.contains($0) }
+        if !newFavorites.isEmpty { return .favorites(newFavorites) }
 
         // Durchgang: auch die Bilder, auf die sich der Hinweis beim Vormerken stützte.
         for mark in choices.trash where wanted.contains(mark.id) && !mark.because.isEmpty { touched.append(mark.because + [mark.id]) }

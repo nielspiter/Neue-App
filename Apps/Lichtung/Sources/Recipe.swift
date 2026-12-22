@@ -6,9 +6,9 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "lichtung"
 
-    /// Kern-Gestaltung „premium“ mit Azur #1677F2 als einziger Akzentfarbe (Grundstil „Saldo Karten“, DESIGN_STANDARD).
+    /// Kern-Gestaltung „premium“ mit Azur #1069DB als einziger Akzentfarbe (Grundstil „Saldo Karten“, DESIGN_STANDARD).
     static let theme: Theme = {
-        var theme = Theme.premium(accent: Color(hex: 0x1677F2), onAccent: .white, scanSymbol: "hand.draw", layout: layout)
+        var theme = Theme.premium(accent: Color(hex: 0x1069DB), onAccent: .white, scanSymbol: "hand.draw", layout: layout)
         // Pillen wie in der ganzen App, auch auf den Seiten des Kerns (Fragebogen, Bezahlseite).
         theme.buttonShape = .capsule
         return theme

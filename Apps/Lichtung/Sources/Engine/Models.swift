@@ -83,6 +83,8 @@ struct Choices: Codable, Equatable {
     struct Mark: Codable, Equatable {
         let id: String
         var because: [String] = []
+        /// War beim Vormerken schon Favorit, also bewusst entschieden. nil = nein (auch in Daten früherer Fassungen).
+        var favorite: Bool? = nil
     }
 
     /// „Behalten“ im Durchgang und „Alle behalten“ in einer Serie.
@@ -99,11 +101,11 @@ struct Choices: Codable, Equatable {
         kept.formUnion(ids)
     }
 
-    mutating func mark(_ id: String, because: [String]) {
+    mutating func mark(_ id: String, because: [String], favorite: Bool = false) {
         kept.remove(id)
         keepers.remove(id)
         trash.removeAll { $0.id == id }
-        trash.append(Mark(id: id, because: because))
+        trash.append(Mark(id: id, because: because, favorite: favorite ? true : nil))
     }
 
     /// Dieses Bild bleibt in seiner Serie; die frühere Wahl gilt nicht mehr.
@@ -112,6 +114,9 @@ struct Choices: Codable, Equatable {
         trash.removeAll { $0.id == id }
         keepers.insert(id)
     }
+
+    /// Vormerkung zurücknehmen, ohne etwas anderes zu entscheiden.
+    mutating func unmark(_ ids: Set<String>) { trash.removeAll { ids.contains($0.id) } }
 
     /// Gelöschte Bilder vergessen.
     mutating func forget(_ ids: Set<String>) {
@@ -161,6 +166,8 @@ struct ExpiredShot: Identifiable, Hashable, Codable {
 struct ScreenshotReading: Codable, Equatable {
     var finding: ExpiryFinding?
     var headline: String = ""
+    /// Der späteste Tag, der irgendwo im Bild steht. Liegt er in der Zukunft, ist es kein „alter Screenshot“ (Nachprüfung, Fehler 4.2).
+    var latest: Date? = nil
 }
 
 /// Ein Bild einer Serie mit Messwerten und Grund.
@@ -431,6 +438,8 @@ struct LibraryReport: Codable {
         unread = []
         for item in items where item.isScreenshot && !item.isVideo && !item.isFavorite {
             if let reading = readings[item.id] {
+                // Steht irgendwo im Bild noch ein Tag in der Zukunft, wird es nirgends zum Löschen angeboten.
+                if let latest = reading.latest, calendar.startOfDay(for: latest) >= calendar.startOfDay(for: now) { continue }
                 if let f = reading.finding {
                     if f.isExpired(now: now, calendar: calendar) {
                         expired.append(ExpiredShot(item: item, kind: f.kind, expiresOn: f.expiresOn, dateFromText: f.dateFromText,
