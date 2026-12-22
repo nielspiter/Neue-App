@@ -75,7 +75,19 @@ enum Carriers {
         "FB", "LG", "EC", "EJU", "WK", "2L", "FI", "HG", "4Y", "V7"
     ]
 
-    static func isEU(_ code: String) -> Bool { euCodes.contains(code.uppercased()) }
+    /// EU-Gesellschaft? Nimmt den Code („LH“) oder den eingetippten Namen („Lufthansa“, „easyJet Europe“).
+    static func isEU(_ code: String) -> Bool { euCodes.contains(self.code(for: code)) }
+
+    /// Code zu Code oder bekanntem Namen (Groß-/Kleinschreibung egal); sonst der Text in Großbuchstaben.
+    static func code(for raw: String) -> String {
+        let trimmed = raw.trimmingCharacters(in: .whitespaces)
+        if let hit = names.first(where: { $0.value.caseInsensitiveCompare(trimmed) == .orderedSame }) {
+            // Bei mehreren Codes mit gleichem Namen (z. B. easyJet) den EU-Code bevorzugen.
+            let all = names.filter { $0.value.caseInsensitiveCompare(trimmed) == .orderedSame }.map(\.key)
+            return all.first(where: { euCodes.contains($0) }) ?? hit.key
+        }
+        return trimmed.uppercased()
+    }
 
     /// Namen der häufigsten Gesellschaften (für Anschreiben und Liste); sonst bleibt der Code stehen.
     static let names: [String: String] = [
@@ -268,9 +280,11 @@ enum ProceedingCatalog {
         let proceedings: [Lossy]
     }
 
-    /// Nur Einträge mit https-Quelle.
+    /// Nur Einträge mit https-Quelle und eindeutiger Kennung.
     private static func usable(_ list: [Lossy]) -> [Proceeding] {
-        list.compactMap(\.value).filter { $0.source.scheme == "https" && !$0.id.isEmpty }
+        var seen = Set<String>()
+        // Doppelte Kennungen: nur der erste Eintrag zählt.
+        return list.compactMap(\.value).filter { $0.source.scheme == "https" && !$0.id.isEmpty && seen.insert($0.id).inserted }
     }
 
     static func load(bundle: Bundle = .main) -> [Proceeding] {

@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Markenzeichen „Ball im Feld“ (Restitu-D1, Lauf 2 D2): EIN Balken aus 14 Tagesstücken (8 pt hoch, Radius 4) –
-/// verstrichene Tage in der Akzentfarbe, offene in der hellen Tönung. Ein Punkt (12 pt) sitzt genau an der Grenze heute/offen.
-/// Darüber links „Sie“, rechts die Gegenseite (13 pt); wer am Zug ist, steht in der Akzentfarbe.
+/// Markenzeichen „Ball im Feld“ (Restitu-D1, Lauf 3): EIN Balken aus 14 Tagesstücken (8 pt hoch, Radius 4).
+/// Gefüllt (Akzent) sind die Tage, die die Gegenseite noch hat; der Punkt (12 pt) sitzt an der Grenze und wandert mit
+/// jedem Tag Richtung „Sie“. Mehr als 14 Tage: alles gefüllt, Punkt bei der Gegenseite. Frist um: Punkt bei „Sie“.
+/// Hervorgehoben ist immer die Seite, neben der der Punkt liegt (wer am Zug ist).
 struct BallLine: View {
     let file: CaseFile
     var now: Date = .now
@@ -11,19 +12,19 @@ struct BallLine: View {
 
     private var daysLeft: Int? { file.activeDeadline.map { Deadlines.daysLeft(until: $0, now: now) } }
 
-    /// Die Gegenseite ist am Zug, solange ihre Frist läuft.
-    static func theirTurn(daysLeft: Int?) -> Bool { (daysLeft ?? -1) >= 0 }
+    /// Die Gegenseite ist am Zug, solange sie noch mindestens einen Tag hat; sonst sind Sie am Zug.
+    static func theirTurn(daysLeft: Int?) -> Bool { openTicks(daysLeft: daysLeft) > 0 }
 
     /// Offene Tagesstücke: so viele, wie Tage übrig sind, höchstens 14.
     static func openTicks(daysLeft: Int?) -> Int { min(max(daysLeft ?? 0, 0), ticks) }
 
-    /// Lage des Punkts (0 = links, 1 = rechts): genau der gefüllte Anteil.
-    static func dotFraction(daysLeft: Int?) -> Double { Double(ticks - openTicks(daysLeft: daysLeft)) / Double(ticks) }
+    /// Lage des Punkts (0 = links bei „Sie“, 1 = rechts bei der Gegenseite): genau der gefüllte Anteil (verbleibende Tage).
+    static func dotFraction(daysLeft: Int?) -> Double { Double(openTicks(daysLeft: daysLeft)) / Double(ticks) }
 
     var body: some View {
         let left = daysLeft
         let theirs = Self.theirTurn(daysLeft: left)
-        let filled = Self.ticks - Self.openTicks(daysLeft: left)
+        let filled = Self.openTicks(daysLeft: left)
         let fraction = Self.dotFraction(daysLeft: left)
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {

@@ -142,9 +142,8 @@
 "proc.yours" = "le afecta";
 "proc.remedy" = "Acción de resarcimiento";
 "proc.model" = "Acción declarativa modelo";
-"proc.remedy.long" = "Acción de resarcimiento: el tribunal puede ordenar el pago directamente a todas las personas inscritas.";
+"proc.remedy.long" = "Acción de resarcimiento: el tribunal puede ordenar directamente una compensación para todas las personas inscritas.";
 "proc.model.long" = "Acción declarativa modelo: el tribunal resuelve la cuestión jurídica; después usted reclama el dinero por sí mismo.";
-"proc.unverified" = "compruebe los datos";
 "proc.unverified.long" = "Estos datos proceden de los comunicados de la asociación. Compruebe el número de expediente y el estado en el registro antes de inscribirse.";
 "proc.affected" = "Quién puede verse afectado";
 "proc.court" = "Tribunal";
@@ -281,4 +280,4 @@
 "check.noCamera.sub" = "Este dispositivo no puede leer códigos de barras. Introduzca los datos a mano.";
 "paywall.compare" = "De %1$@, un portal se quedaría %2$@; Restitu, %3$@.";
 "welcome.start" = "Empezar";
-"proc.unverified.hint" = "Compruebe los datos: esta lista se basa en comunicados de la asociación de consumidores y aún no se ha cotejado con el registro.";
+"proc.unverified.hint" = "Compruebe los datos: %1$d de %2$d entradas se basan en comunicados de la asociación de consumidores y aún no se han cotejado con el registro.";

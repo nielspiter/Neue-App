@@ -30,9 +30,11 @@ struct ProfileView: View {
                         Label(T("settings.language"), systemImage: "character.bubble")
                     }
                     .accessibilityIdentifier("languagePicker")
+                    .listRowSeparatorTint(Palette.line)
                     Toggle(isOn: $reminders) {
                         Label(T("settings.reminders"), systemImage: "bell")
                     }
+                    .listRowSeparatorTint(Palette.line)
                     .onChange(of: reminders) { _, on in
                         Task {
                             if on { _ = await Reminders.requestPermission() }
@@ -56,11 +58,10 @@ struct ProfileView: View {
                     Text(T("me.local")).font(Typo.text(13, .regular, .footnote))
                 }
             }
-            // Lauf 2 D4: heller kühler Grund #F6F7F9 statt Systemgrau, weiße Karten, feine Linien #ECEDF0.
-            // Eckenradius der Listen-Karten legt iOS bzw. der Kern fest (nicht von der App einstellbar).
+            // Lauf 2 D4: heller kühler Grund #F6F7F9 statt Systemgrau, weiße Karten. Feine Linien #ECEDF0 nur in den Zeilen
+            // der App (an der Liste selbst wirkt `listRowSeparatorTint` nicht); Kern-Zeilen und Eckenradius legt der Kern fest.
             .scrollContentBackground(.hidden)
             .background(Palette.card.ignoresSafeArea())
-            .listRowSeparatorTint(Palette.line)
         }
     }
 

@@ -51,7 +51,9 @@ enum AppRecipe {
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/restitu/privacy.html")!,
             terms: LegalLinks.appleStandardTerms,
             support: URL(string: "https://nielspiter.github.io/Neue-App/restitu/support.html")
-        )
+        ),
+        // Kern-Texte in Du-Form förmlich („Sie“ usw.) in der Sprache, in der der Kern zeigt (Nachprüfung Lauf 3).
+        texts: CoreTextsFormal.texts()
     )
 
     /// Bezahlseite V2 „Gratis zuerst“: Prüfen und eine Akte bleiben gratis; Plus ohne Provision auf das Geld.

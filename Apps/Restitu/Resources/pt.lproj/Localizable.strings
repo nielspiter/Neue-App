@@ -142,9 +142,8 @@
 "proc.yours" = "diz-lhe respeito";
 "proc.remedy" = "Ação de reparação";
 "proc.model" = "Ação declarativa modelo";
-"proc.remedy.long" = "Ação de reparação: o tribunal pode ordenar o pagamento diretamente a todas as pessoas inscritas.";
+"proc.remedy.long" = "Ação de reparação: o tribunal pode ordenar diretamente uma compensação para todas as pessoas inscritas.";
 "proc.model.long" = "Ação declarativa modelo: o tribunal decide a questão jurídica; depois, reclama o dinheiro por si.";
-"proc.unverified" = "verificar dados";
 "proc.unverified.long" = "Estes dados provêm de comunicados da associação. Verifique o número do processo e o estado no registo antes de se inscrever.";
 "proc.affected" = "Quem pode estar abrangido";
 "proc.court" = "Tribunal";
@@ -281,4 +280,4 @@
 "check.noCamera.sub" = "Este dispositivo não consegue ler códigos de barras. Introduza os dados à mão.";
 "paywall.compare" = "Em %1$@, um portal ficaria com %2$@; a Restitu, %3$@.";
 "welcome.start" = "Começar";
-"proc.unverified.hint" = "Verifique os dados: esta lista baseia-se em comunicados da associação de consumidores e ainda não foi comparada com o registo.";
+"proc.unverified.hint" = "Verifique os dados: %1$d de %2$d entradas baseiam-se em comunicados da associação de consumidores e ainda não foram comparadas com o registo.";

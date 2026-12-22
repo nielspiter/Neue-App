@@ -279,7 +279,7 @@ struct Barcode: Shape {
 
 /// Eingabe Feld für Feld (auch zum Ändern des Gelesenen).
 struct CheckEditor: View {
-    /// Platzhalter in #9CA3AF (Lauf 2 D6).
+    /// Platzhalter in `Palette.placeholder` (#8E8E93, Kontrast 3,3:1 auf Weiß).
     private func hint(_ key: String) -> Text { Text(T(key)).foregroundColor(Palette.placeholder) }
 
     @Environment(\.dismiss) private var dismiss

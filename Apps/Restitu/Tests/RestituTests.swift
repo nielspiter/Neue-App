@@ -93,6 +93,10 @@ final class RestituTests: XCTestCase {
         XCTAssertEqual(Carriers.flightLabel("Lufthansa", "1172"), "Lufthansa 1172")
         XCTAssertEqual(Carriers.flightLabel("zz", "9"), "ZZ 9")
         XCTAssertEqual(Carriers.name("Lufthansa"), "Lufthansa")
+        XCTAssertTrue(Carriers.isEU("Lufthansa"))
+        XCTAssertTrue(Carriers.isEU("ryanair"))
+        XCTAssertFalse(Carriers.isEU("Emirates"))
+        XCTAssertFalse(Carriers.isEU("Unbekannte Airline"))
         var input = CheckInput()
         input.carrier = "Lufthansa"; input.flightNumber = "1172"; input.from = "FRA"; input.to = "LIS"; input.delayMinutes = 220
         let c = input.makeCase(input.assess()!)
@@ -307,9 +311,10 @@ final class RestituTests: XCTestCase {
     /// Kein Text einer Verbandsklage-Akte spricht von Zahlung oder Konto – in allen 8 Sprachen und in jedem Stand.
     func testProceedingTextsHaveNoPaymentWordsInAllLanguages() {
         let forbidden: [String: [String]] = [
-            "de": ["zahlen", "konto"], "en": ["pay", "account"], "fr": ["payer", "payez", "compte"],
-            "es": ["pagar", "pague", "cuenta"], "it": ["pagare", "paghi", "conto"], "pt": ["pagar", "pague", "conta"],
-            "nl": ["betalen", "rekening"], "pl": ["zapłać", "zapłac", "konto", "rachunek"]
+            "de": ["zahlen", "zahlung", "konto"], "en": ["pay", "account"], "fr": ["payer", "payez", "paiement", "compte"],
+            "es": ["pagar", "pague", "pago", "cuenta"], "it": ["pagare", "paghi", "pagamento", "conto"],
+            "pt": ["pagar", "pague", "pagamento", "conta"], "nl": ["betalen", "betaling", "rekening"],
+            "pl": ["zapłać", "zapłac", "zapłat", "konto", "rachunek"]
         ]
         let defaults = UserDefaults.standard
         let previous = defaults.string(forKey: AppLang.key)
@@ -391,6 +396,36 @@ final class RestituTests: XCTestCase {
         let plain = try XCTUnwrap(ProceedingCatalog.snapshot(Data("[\(entries.joined(separator: ","))]".utf8)))
         XCTAssertEqual(plain.proceedings.map(\.id), ["good1", "good2"])
         XCTAssertNil(ProceedingCatalog.snapshot(Data("[\(item("x", kind: "nope"))]".utf8)))
+        let dup = try XCTUnwrap(ProceedingCatalog.snapshot(Data("[\(item("same")),\(item("same", kind: "data")),\(item("other"))]".utf8)))
+        XCTAssertEqual(dup.proceedings.map(\.id), ["same", "other"])
+        XCTAssertEqual(dup.proceedings.first?.kind, .energy)
+    }
+
+    /// Nachprüfung Lauf 3, Befund 3: Kern-Texte, die Restitu ersetzt, sind förmlich (keine Du-Form) und behalten ihre Platzhalter-Art.
+    func testCoreTextOverridesAreFormal() {
+        let informal: [String: String] = [
+            "de": #"\b(du|dich|dir|dein\w*|bist|hast|kannst|willst|musst|siehst|wirst)\b"#,
+            "fr": #"\b(tu|ton|ta|tes|toi|te)\b"#,
+            "es": #"\b(tú|tu|tus|te|puedes|tienes|quieres|comprueba)\b"#,
+            "it": #"\b(tuo|tua|tuoi|tue|ti|puoi|hai|vuoi|devi|controlla)\b"#,
+            "pt": #"\b(teu|tua|teus|tuas|tu|te|podes)\b"#,
+            "nl": #"\b(je|jouw|jij|jou)\b"#,
+            "pl": #"(twój|twoje|twoja|\bty\b|ciebie|tobie|\bcię\b|możesz|masz|chcesz|musisz)"#
+        ]
+        XCTAssertGreaterThanOrEqual(CoreTextsFormal.texts(for: "de").count, 40)
+        for lang in AppLang.codes {
+            let table = CoreTextsFormal.texts(for: lang)
+            XCTAssertNotNil(table["settings.privacy.body"], lang)
+            for (key, text) in table {
+                XCTAssertFalse(text.lowercased().contains("ki-dienst %@") && key == "settings.privacy.body", lang)
+                if let pattern = informal[lang] {
+                    XCTAssertNil(text.range(of: pattern, options: [.regularExpression, .caseInsensitive]), "\(lang) \(key): \(text)")
+                }
+            }
+        }
+        for key in ["paywall.trialNote", "paywall.trialNote.ask", "trial.reminder.detail", "trial.notification", "paywall.unavailable"] {
+            XCTAssertNotNil(CoreTextsFormal.texts(for: "de")[key], key)
+        }
     }
 
     // MARK: Abschließen nach Fristende (Sammelklagen-P5)
@@ -422,21 +457,27 @@ final class RestituTests: XCTestCase {
     // MARK: Ball im Feld (Restitu-D1)
 
     func testBallLineTurnAndTicks() {
+        // Gegenseite hat noch Zeit: Punkt auf ihrer Seite, sie ist hervorgehoben.
+        XCTAssertTrue(BallLine.theirTurn(daysLeft: 25))
+        XCTAssertEqual(BallLine.dotFraction(daysLeft: 25), 1, accuracy: 0.0001)
         XCTAssertTrue(BallLine.theirTurn(daysLeft: 4))
-        XCTAssertTrue(BallLine.theirTurn(daysLeft: 0))
-        XCTAssertFalse(BallLine.theirTurn(daysLeft: -1))
-        XCTAssertFalse(BallLine.theirTurn(daysLeft: nil))
         XCTAssertEqual(BallLine.openTicks(daysLeft: 4), 4)
-        XCTAssertEqual(BallLine.openTicks(daysLeft: 25), 14)
+        XCTAssertEqual(BallLine.dotFraction(daysLeft: 4), 4.0 / 14.0, accuracy: 0.0001)
+        // Frist um (oder heute letzter Tag): Punkt bei „Sie“, „Sie“ hervorgehoben.
+        XCTAssertFalse(BallLine.theirTurn(daysLeft: 0))
+        XCTAssertFalse(BallLine.theirTurn(daysLeft: -3))
+        XCTAssertFalse(BallLine.theirTurn(daysLeft: nil))
+        XCTAssertEqual(BallLine.dotFraction(daysLeft: -3), 0, accuracy: 0.0001)
         XCTAssertEqual(BallLine.openTicks(daysLeft: -3), 0)
-        // Punkt genau an der Grenze verstrichen/offen: 4 Tage offen → 10 von 14 gefüllt.
-        XCTAssertEqual(BallLine.dotFraction(daysLeft: 4), 10.0 / 14.0, accuracy: 0.0001)
-        XCTAssertEqual(BallLine.dotFraction(daysLeft: 25), 0, accuracy: 0.0001)
-        XCTAssertEqual(BallLine.dotFraction(daysLeft: -2), 1, accuracy: 0.0001)
-        for d in 0...14 {
-            XCTAssertEqual(BallLine.dotFraction(daysLeft: d) * Double(BallLine.ticks), Double(BallLine.ticks - BallLine.openTicks(daysLeft: d)), accuracy: 0.0001)
+        // Regel: Punkt = gefüllter Anteil; hervorgehoben ist die Seite, an der der Punkt liegt.
+        for d in -2...20 {
+            XCTAssertEqual(BallLine.dotFraction(daysLeft: d) * Double(BallLine.ticks), Double(BallLine.openTicks(daysLeft: d)), accuracy: 0.0001)
+            XCTAssertEqual(BallLine.theirTurn(daysLeft: d), BallLine.dotFraction(daysLeft: d) > 0, "\(d)")
         }
+        // Mit jedem Tag wandert der Punkt Richtung „Sie“.
+        XCTAssertGreaterThan(BallLine.dotFraction(daysLeft: 10), BallLine.dotFraction(daysLeft: 9))
     }
+
 
     // MARK: Erinnerungen und Anschreiben
 

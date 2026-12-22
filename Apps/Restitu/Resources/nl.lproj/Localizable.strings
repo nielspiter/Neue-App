@@ -142,9 +142,8 @@
 "proc.yours" = "betreft u";
 "proc.remedy" = "Herstelvordering";
 "proc.model" = "Modelvaststellingsvordering";
-"proc.remedy.long" = "Herstelvordering: de rechter kan betaling rechtstreeks aan alle aangemelde personen gelasten.";
+"proc.remedy.long" = "Herstelvordering: de rechter kan direct een vergoeding voor alle aangemelde personen opleggen.";
 "proc.model.long" = "Modelvaststellingsvordering: de rechter beslist over de juridische vraag; daarna vordert u het geld zelf.";
-"proc.unverified" = "gegevens controleren";
 "proc.unverified.long" = "Deze gegevens komen uit berichten van de organisatie. Controleer het zaaknummer en de stand van zaken in het register voordat u zich aanmeldt.";
 "proc.affected" = "Wie getroffen kan zijn";
 "proc.court" = "Rechtbank";
@@ -281,4 +280,4 @@
 "check.noCamera.sub" = "Dit apparaat kan geen streepjescode lezen. Typ de gegevens in.";
 "paywall.compare" = "Bij %1$@ houdt een claimbureau %2$@ in, Restitu %3$@.";
 "welcome.start" = "Beginnen";
-"proc.unverified.hint" = "Controleer de gegevens: deze lijst is gebaseerd op berichten van de consumentenorganisatie en is nog niet met het register vergeleken.";
+"proc.unverified.hint" = "Controleer de gegevens: %1$d van %2$d items zijn gebaseerd op berichten van de consumentenorganisatie en nog niet met het register vergeleken.";

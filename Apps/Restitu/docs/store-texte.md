@@ -7,7 +7,7 @@ Kategorie: Dienstprogramme (Zweitkategorie Reisen) · Alter 4+ · Muttersprachle
 ## Deutsch (Hauptsprache)
 - **Name:** Restitu: Fahrgastrechte
 - **Untertitel:** Geld zurück, ohne Provision
-- **Werbetext:** Flug verspätet, Zug ausgefallen? Restitu rechnet nach EU-Recht, schreibt Ihr Anschreiben und wacht über jede Frist. Ohne Provision, alles bleibt auf dem iPhone.
+- **Werbetext:** Flug verspätet, Zug ausgefallen? Restitu rechnet nach EU-Recht, schreibt Ihren Brief und wacht über jede Frist. Ohne Provision, alles bleibt auf dem iPhone.
 - **Schlüsselwörter:** Entschädigung,Verspätung,Flug,Bahn,Fluggastrechte,Sammelklage,Verbandsklage,Erstattung,Frist,Bus
 - **Beschreibung:**
   Restitu hilft Ihnen, Geld zurückzuholen, das Ihnen nach dem Gesetz zusteht – selbst, ohne Inkasso-Portal und ohne 20–35 % Provision.

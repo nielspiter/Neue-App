@@ -142,9 +142,8 @@
 "proc.yours" = "concerns you";
 "proc.remedy" = "Redress action";
 "proc.model" = "Model declaratory action";
-"proc.remedy.long" = "Redress action: the court can order the company to compensate everyone registered directly.";
+"proc.remedy.long" = "Redress action: the court can directly order compensation for everyone registered.";
 "proc.model.long" = "Model declaratory action: the court settles the legal question; you then claim the money yourself.";
-"proc.unverified" = "check details";
 "proc.unverified.long" = "These details come from the association's reports. Check the case number and status in the register before registering.";
 "proc.affected" = "Who may be affected";
 "proc.court" = "Court";
@@ -281,4 +280,4 @@
 "check.noCamera.sub" = "This device cannot read barcodes. Please type in the details.";
 "paywall.compare" = "On %1$@ a claims portal would keep %2$@, Restitu %3$@.";
 "welcome.start" = "Get started";
-"proc.unverified.hint" = "Check the details: this list is based on consumer association reports and has not yet been checked against the register.";
+"proc.unverified.hint" = "Check the details: %1$d of %2$d entries are based on consumer association reports and have not yet been checked against the register.";

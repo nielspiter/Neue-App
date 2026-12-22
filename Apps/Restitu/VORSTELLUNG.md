@@ -6,7 +6,7 @@ Entscheidungsweg: `koordination/entscheidungen/sammelklagen.md` (Zweig `claude/p
 ## Was die App kann
 - **Prüfen nach Gesetz:** Flug (EU-Verordnung 261/2004), Bahn (2021/782) und Fernbus (181/2011). Bordkarte mit der Kamera lesen – der Strichcode
   wird auf dem iPhone erkannt – oder alles eintippen. Ergebnis mit Betrag, Rechenweg und Quelle; dazu, welche Voraussetzungen erfüllt sind und wovon es noch abhängt.
-- **Eigenes Anschreiben:** fertiger Brief an Fluggesellschaft oder Bahn in der gewählten Sprache, zum Kopieren, Teilen oder Mailen. Sie schicken ihn selbst –
+- **Eigener Brief:** fertiger Brief an Fluggesellschaft oder Bahn in der gewählten Sprache, zum Kopieren, Teilen oder Mailen. Sie schicken ihn selbst –
   das Geld kommt direkt zu Ihnen, **ohne 20–35 % Provision** wie bei Flightright oder AirHelp.
 - **Fristen-Wache:** „Ball im Feld“ zeigt, wer am Zug ist (Sie oder die Gesellschaft) und wie viele Tage offen sind; danach Erinnerung → kostenlose Schlichtung (Schlichtungsstelle Reise & Verkehr); Erinnerung am Morgen nach
   Fristende und 60 Tage vor der Verjährung.

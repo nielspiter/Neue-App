@@ -26,8 +26,10 @@ struct ProceedingsView: View {
                 freshness
                 if !mine.isEmpty { yours(mine) }
                 if ProceedingCatalog.countries(list).count > 1 { countryFilter(list) }
-                if list.contains(where: { !$0.verified }) {
-                    Label(T("proc.unverified.hint"), systemImage: "info.circle")
+                let unverified = list.filter { !$0.verified }.count
+                if unverified > 0 {
+                    // Nur für die Einträge, die wirklich niemand im Register nachgesehen hat (Zahl statt Pauschalsatz).
+                    Label(T("proc.unverified.hint", unverified, list.count), systemImage: "info.circle")
                         .font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("unverifiedHint")

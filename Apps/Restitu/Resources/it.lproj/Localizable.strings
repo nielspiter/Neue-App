@@ -142,9 +142,8 @@
 "proc.yours" = "La riguarda";
 "proc.remedy" = "Azione risarcitoria";
 "proc.model" = "Azione di accertamento modello";
-"proc.remedy.long" = "Azione risarcitoria: il tribunale può disporre il pagamento direttamente a tutti gli iscritti.";
+"proc.remedy.long" = "Azione di risarcimento: il tribunale può disporre direttamente un indennizzo per tutti gli iscritti.";
 "proc.model.long" = "Azione di accertamento modello: il tribunale chiarisce la questione giuridica; poi Lei richiede il denaro da sé.";
-"proc.unverified" = "verificare i dati";
 "proc.unverified.long" = "Questi dati provengono dai comunicati dell’associazione. Verifichi il numero di ruolo e lo stato nel registro prima di iscriversi.";
 "proc.affected" = "Chi può essere interessato";
 "proc.court" = "Tribunale";
@@ -281,4 +280,4 @@
 "check.noCamera.sub" = "Questo dispositivo non può leggere codici a barre. Inserisca i dati a mano.";
 "paywall.compare" = "Su %1$@ un portale tratterrebbe %2$@, Restitu %3$@.";
 "welcome.start" = "Inizia";
-"proc.unverified.hint" = "Verifichi i dati: questo elenco si basa sui comunicati dell’associazione dei consumatori e non è ancora stato confrontato con il registro.";
+"proc.unverified.hint" = "Verifichi i dati: %1$d voci su %2$d si basano sui comunicati dell’associazione dei consumatori e non sono ancora state confrontate con il registro.";

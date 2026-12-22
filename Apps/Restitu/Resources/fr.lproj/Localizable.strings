@@ -142,9 +142,8 @@
 "proc.yours" = "vous concerne";
 "proc.remedy" = "Action en réparation";
 "proc.model" = "Action déclaratoire type";
-"proc.remedy.long" = "Action en réparation : le tribunal peut ordonner le paiement directement à toutes les personnes inscrites.";
+"proc.remedy.long" = "Action en réparation : le tribunal peut ordonner directement une indemnisation pour toutes les personnes inscrites.";
 "proc.model.long" = "Action déclaratoire type : le tribunal tranche la question juridique ; vous réclamez ensuite l’argent vous-même.";
-"proc.unverified" = "vérifier les informations";
 "proc.unverified.long" = "Ces informations proviennent des communiqués de l’association. Vérifiez le numéro d’affaire et l’état de la procédure dans le registre avant de vous inscrire.";
 "proc.affected" = "Personnes potentiellement concernées";
 "proc.court" = "Tribunal";
@@ -281,4 +280,4 @@
 "check.noCamera.sub" = "Cet appareil ne peut pas lire de code-barres. Veuillez saisir les informations.";
 "paywall.compare" = "Sur %1$@, un portail garderait %2$@, Restitu %3$@.";
 "welcome.start" = "Commencer";
-"proc.unverified.hint" = "Vérifiez les informations : cette liste repose sur les communiqués de l’association de consommateurs et n’a pas encore été comparée au registre.";
+"proc.unverified.hint" = "Vérifiez les informations : %1$d entrées sur %2$d reposent sur des communiqués de l’association de consommateurs et n’ont pas encore été comparées au registre.";

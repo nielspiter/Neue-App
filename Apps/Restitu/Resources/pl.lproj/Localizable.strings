@@ -142,9 +142,8 @@
 "proc.yours" = "dotyczy Pana/Pani";
 "proc.remedy" = "Powództwo o naprawienie szkody";
 "proc.model" = "Powództwo wzorcowe o ustalenie";
-"proc.remedy.long" = "Powództwo o naprawienie szkody: sąd może nakazać zapłatę bezpośrednio wszystkim zgłoszonym osobom.";
+"proc.remedy.long" = "Powództwo o naprawienie szkody: sąd może bezpośrednio nakazać rekompensatę dla wszystkich zgłoszonych.";
 "proc.model.long" = "Powództwo wzorcowe o ustalenie: sąd rozstrzyga kwestię prawną; następnie pieniądze dochodzi się samodzielnie.";
-"proc.unverified" = "sprawdź dane";
 "proc.unverified.long" = "Te dane pochodzą z komunikatów organizacji. Przed zgłoszeniem proszę sprawdzić sygnaturę akt i stan sprawy w rejestrze.";
 "proc.affected" = "Kogo może dotyczyć";
 "proc.court" = "Sąd";
@@ -281,4 +280,4 @@
 "check.noCamera.sub" = "To urządzenie nie odczyta kodu kreskowego. Proszę wpisać dane ręcznie.";
 "paywall.compare" = "Przy %1$@ portal zatrzymałby %2$@, Restitu %3$@.";
 "welcome.start" = "Zaczynamy";
-"proc.unverified.hint" = "Proszę sprawdzić dane: lista opiera się na komunikatach organizacji konsumenckiej i nie została jeszcze porównana z rejestrem.";
+"proc.unverified.hint" = "Proszę sprawdzić dane: %1$d z %2$d wpisów opiera się na komunikatach organizacji konsumenckiej i nie zostało jeszcze porównanych z rejestrem.";

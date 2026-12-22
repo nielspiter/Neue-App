@@ -50,48 +50,41 @@ struct WelcomeView: View {
     let onStart: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Spacer(minLength: 24)
-            Image("Logo").resizable().scaledToFit()
-                .frame(width: 64, height: 64)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .accessibilityHidden(true)
-            Text(T("q.welcome.title")).font(Typo.head(34, .largeTitle)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 24)
-            Text(T("q.welcome.sub")).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
-            Spacer(minLength: 24)
+        // Inhalt scrollt, der Knopf steht fest unten: auch bei sehr großer Schrift (iPhone SE) immer erreichbar.
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Image("Logo").resizable().scaledToFit()
+                    .frame(width: 64, height: 64)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .accessibilityHidden(true)
+                Text(T("q.welcome.title")).font(Typo.head(34, .largeTitle)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 24)
+                Text(T("q.welcome.sub")).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.top, 96)
+            .padding(.bottom, 16)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
             Button(action: onStart) {
                 Text(T("welcome.start")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.onAccent)
+                    .lineLimit(2).minimumScaleFactor(0.7)
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .background(Palette.accent, in: Capsule())
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("welcomeStart")
+            .padding(16)
+            .background(Palette.paper)
         }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(Palette.paper.ignoresSafeArea())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
-}
-
-/// Einstellungen der App (nur lokal).
-enum Prefs {
-    static let focusKey = "restitu.focus"
-    static let remindersKey = "restitu.reminders"
-    static let appearanceKey = "restitu.appearance"
-}
-
-/// Navigation zwischen den Reitern.
-@MainActor
-@Observable
-final class AppNav {
-    enum Tab: String, CaseIterable { case deadlines, check, proceedings, files, me }
-    var tab: Tab = .deadlines
-    var openCase: CaseFile?
 }
 
 /// Nach „Als gesendet“ (Sammelklagen-P3): beim ersten Mal die iOS-Abfrage für Mitteilungen zeigen, dann die Erinnerung planen.
