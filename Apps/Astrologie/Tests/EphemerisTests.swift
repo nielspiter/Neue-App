@@ -53,6 +53,5 @@ final class SkyTests: XCTestCase {
         let hits = Transits.today(natal: natal, at: Date(timeIntervalSince1970: 1_797_000_000))
         XCTAssertLessThanOrEqual(hits.count, 5)
         XCTAssertEqual(hits, hits.sorted { $0.weight > $1.weight })
-        XCTAssertTrue((-1...1).contains(Transits.tone(hits)))
     }
 }

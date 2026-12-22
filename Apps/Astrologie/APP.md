@@ -21,7 +21,8 @@ Abstand (gezählt 15.12.2026): Briefklar 7, Mitklage 8, Bibel 7, Grünteller ≥
 | Tagebuch-Foto (verkleinert) | ja, mit Zustimmung (3 gratis, danach Plus) | beim Tagebuch-Foto, Proxy → KI, nichts gespeichert | Stichworte/Stimmung |
 | Tagebuch-Satz, Stimmung, Transite | nein | – | Muster-Bericht auf dem Gerät |
 | Kamera-Bild Himmel, Lage-Sensoren | nein | – | Himmel-Ansicht (nicht gespeichert) |
-| Standort | nein | – | Himmel und Himmelsbogen; auf 0,1° gerundet auf dem iPhone gemerkt, „Alle Daten löschen“ entfernt ihn |
+| Standort | nein | – | Himmel und Himmelsbogen; auf 0,1° gerundet mit Zeitzone und Zeitpunkt gemerkt, nach 12 Stunden oder Zonenwechsel „letzter Standort“; entzogene Erlaubnis und „Alle Daten löschen“ entfernen ihn |
+| Sprache, Land des iPhones, Zufalls-Kennung | ja | nur mit dem Tagebuch-Foto, an den Proxy (Sprache auch an die KI) | Antwort-Sprache, Begrenzung je Minute. Kennung und Gratis-Zähler liegen im Schlüsselbund und überleben das Löschen der App; „Alle Daten löschen“ entfernt die Kennung |
 | Vergleichs-Personen | nein | – | Synastrie auf dem Gerät |
 
 ## Schutz
@@ -36,5 +37,16 @@ Worten im Tagebuch-Satz oder Foto (findahelpline.com), keine Aussagen zu Gesundh
 Lichtlaufzeit, Aberration, Nutation. Gegen Swiss Ephemeris (nur Prüfwerkzeug, AGPL, nicht in der App), 3000 Zufallszeitpunkte 1920–2050:
 alle Planeten ≤ 0,006°, Pluto ≤ 0,017°, Mond ≤ 0,003°, Aszendent und Häuser ≤ 0,001°. Auf-/Untergang Sonne und Mond: ≤ 12 s bis 60° Breite,
 ≤ 90 s bis 80°; in Polarnähe fehlten 2 von 550 Sonnen-Ereignissen, bei denen die Sonne den Horizont nur streift. Nachrechnen: `tools/pruefung/`, feste Werte in `Tests/ReferenzWerte.swift`.
-Muster-Bericht: Zufallsprobe gegen den stärksten Zufallsfund über alle Transite; Fehlalarm bei Zufallsstimmung gemessen 0–3,5 % (14–120 Tage),
-bei träger Stimmung 1–7,5 %. Ein deutliches echtes Muster wird nach 28 Tagen in rund 34 %, nach 60 in 71 %, nach 120 in 95 % der Fälle erkannt.
+
+## Tagessatz
+`Model/DailyText.swift`: Jeder Winkel des Mondes zum eigenen Horoskop zählt an dem Kalendertag, an dem er genau wird. Einer der drei gewichtigsten trägt den
+Tag; zu Geburtsplanet × Winkel gehört genau ein Satz (80 Sätze, dazu 3 ruhige). „Weil heute“ nennt diesen Winkel mit Uhrzeit. Ohne Mond-Winkel (4 % der Tage)
+trägt Sonne, Merkur, Venus oder Mars den Satz („Weil in diesen Tagen“). Gemessen an 200 Horoskopen über 90 Tage: 4,0 % Wiederholungen in 30 Tagen, im Mittel
+59 verschiedene Sätze in 90 Tagen, 0 Widersprüche zwischen Grund, Satz und Tipps. Sätze sind Anregungen, keine Vorhersagen. `clashes` hängt am Wortlaut:
+Wer einen Satz ändert, prüft dort mit.
+
+## Muster-Bericht
+Alle Transite jedes Tages, immer mit den heutigen Geburtsdaten neu gerechnet; gespeicherte Schlüssel gelten nur noch, wenn Geburtsdaten fehlen. Geprüft wird nach
+14, 28, 56, 112 … Tagebuch-Tagen (zusammen höchstens 5 % zugelassener Zufall) gegen den stärksten Zufallsfund über alle Transite.
+Gemessen über alle Berichte bis Tag 112, je 300 Läufe: Zufallsstimmung 1,7 %, träge Stimmung 2 %, Wochentags-Stimmung 3 % Fehlalarm. Ein deutliches echtes Muster
+wird nach 14 Tagen in 6–8 %, nach 28 in 88 %, nach 56 in 98 % der Fälle erkannt (100 Läufe).

@@ -7,7 +7,7 @@ struct RootContainer: View {
     @AppStorage(AspektaLanguage.key) private var language = ""
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// Liegt hier, damit ein Sprachwechsel im Profil nicht auf die Startseite springt.
+    /// Beginnt auf der im Einstieg gewählten Seite. Liegt hier, damit ein Sprachwechsel im Profil nicht auf die Startseite springt.
     @State private var tab = StartPage.current()
 
     var body: some View { RootView(tab: $tab).id("\(language)|\(typeSize)") }
@@ -23,6 +23,8 @@ struct RootView: View {
     @State private var showQuickEntry = false
     @State private var showBirth = false
     @State private var birth: BirthData? = BirthStore.load()
+    @State private var sensors = SkySensors()
+    @Environment(\.scenePhase) private var scenePhase
     @MainActor private static var didSeed = false
     @MainActor private static var usedStartTab = false
 
@@ -30,7 +32,7 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "sun.max") {
-                    TodayView(birth: birth, onPhoto: { showScan = true }, onText: { showQuickEntry = true },
+                    TodayView(birth: birth, sensors: sensors, onPhoto: { showScan = true }, onText: { showQuickEntry = true },
                               onSetup: { showBirth = true }, onOpenDiary: { tab = "diary" })
                 },
                 ShellTab(id: "chart", title: T("tab.chart"), systemImage: "circle.circle") {
@@ -40,7 +42,7 @@ struct RootView: View {
                     DiaryScreen(birth: birth, onPhoto: { showScan = true }, onText: { showQuickEntry = true })
                 },
                 ShellTab(id: "sky", title: T("tab.sky"), systemImage: "moon.stars") {
-                    SkyScreen(birth: birth, onSetup: { showBirth = true })
+                    SkyScreen(birth: birth, sensors: sensors, onSetup: { showBirth = true })
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
                     ProfileScreen(birth: birth, onEditBirth: { showBirth = true })
@@ -53,8 +55,10 @@ struct RootView: View {
         )
         .badgeCelebration(store: badges)
         .onAppear { seedForScreenshots() }
-        // Mitteilungen reichen 30 Tage voraus: bei jedem Öffnen und nach geänderten Geburtsdaten neu planen.
-        .task(id: birth) { _ = await DailyReminder.refresh(birth: birth) }
+        // Mitteilungen reichen 30 Tage voraus: bei jedem Öffnen (auch aus dem Hintergrund) und nach geänderten Geburtsdaten neu planen.
+        .task(id: PlanTrigger(birth: birth, isActive: scenePhase == .active)) {
+            if scenePhase == .active { _ = await DailyReminder.refresh(birth: birth) }
+        }
         .sheet(isPresented: $showBirth, onDismiss: { birth = BirthStore.load() }) {
             BirthSetupView(onDone: {
                 birth = BirthStore.load()
@@ -88,6 +92,11 @@ struct RootView: View {
             core.wantsImmediateScan = false
             showScan = true
         }
+    }
+
+    private struct PlanTrigger: Equatable {
+        let birth: BirthData?
+        let isActive: Bool
     }
 
     /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab chart`).

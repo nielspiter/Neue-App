@@ -1,4 +1,4 @@
-# Aspekta: App-Store-Texte in 8 Sprachen (Entwurf, Stand 18.12.2026)
+# Aspekta: App-Store-Texte in 8 Sprachen (Entwurf, Stand 22.12.2026)
 
 Name überall **Aspekta**. Apples Grenzen: Name 30, Untertitel 30, Werbetext 170, Stichwörter 100 Bytes, Beschreibung 4000 Zeichen.
 Regeln: nur gebaute Funktionen; keine Vorhersagen, keine Heils- oder Glücksversprechen; Hinweis „Unterhaltung und Selbstbeobachtung“;
@@ -9,10 +9,10 @@ Muttersprachler-Prüfung FR/ES/IT/PT/NL/PL empfohlen (FUER_NIELS_AM_ENDE.md).
 **Hinweis für die App-Prüfung (Review Notes, englisch):**
 ```
 Aspekta is a sky-and-journal app, not a fortune-telling app. Core features that are unique to it:
-1) Sky camera: hold the phone up and see where the Sun, Moon and planets are right now (computed on-device from our own ephemeris, Meeus/VSOP87, accuracy < 0.2°), including below the horizon, with the user's natal positions labelled.
-2) Photo journal with an honest pattern report: after 14+ days the app counts how often moods coincided with sky positions and openly says "no clear pattern" when there is none ("correlation, not proof").
-All birth data stays on the device; no account; no contacts access. Astrology is framed as entertainment and self-reflection (shown in onboarding and profile). No predictions about health, money or other people.
-Demo: on first launch tap "Try with example data" or enter any birth date.
+1) Sky camera (tab "Himmel / Sky"): hold the phone up and see where the Sun, Moon and planets are right now, including below the horizon, with the user's natal positions labelled. Everything is computed on the device from our own ephemeris (VSOP87 and Brown's lunar theory; checked against Swiss Ephemeris: planets within 0.02 degrees).
+2) Photo journal with an honest pattern report: after 14, 28, 56 ... journal days the app tests whether moods coincide with sky positions more often than chance and openly says so when no link is found ("a link, not proof").
+How to test: no account and no sign-in. On first launch answer one short question, then enter any birth date (16 years or older) and any city; the birth time can be switched off. Location, camera and notifications are optional: without location the sky is calculated for the birthplace and labelled as such. Three journal photos can be analysed for free after the consent screen. Free: chart, daily line, sky, journal, two comparisons. Aspekta Plus: unlimited photo analysis, pattern report, more than two comparisons.
+All birth data stays on the device; no contacts access. Only a journal photo is sent for analysis, after consent. The daily line is a suggestion for reflection, not a prediction, and names the sky position it is based on. Astrology is framed as entertainment and self-reflection (shown on the Today and Profile tabs). No statements about health, money or fate.
 ```
 
 ## Deutsch (de-DE)

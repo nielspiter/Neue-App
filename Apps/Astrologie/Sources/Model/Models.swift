@@ -18,9 +18,8 @@ enum BirthStore {
     static func clear() { UserDefaults.standard.removeObject(forKey: key) }
 
     /// Ort und Zeit aus Ortszeit-Angaben des Geburtsorts zu einem echten Zeitpunkt machen (Sommerzeit-Geschichte aus iOS).
-    static func instant(day: Date, time: Date?, timeZoneID: String) -> Date {
-        var local = Calendar(identifier: .gregorian)
-        local.timeZone = .current
+    /// `local`: Kalender, in dem `day` und `time` gemeint sind.
+    static func instant(day: Date, time: Date?, timeZoneID: String, local: Calendar = .gregorianHere) -> Date {
         let d = local.dateComponents([.year, .month, .day], from: day)
         let t = time.map { local.dateComponents([.hour, .minute], from: $0) }
         var place = Calendar(identifier: .gregorian)
@@ -50,8 +49,34 @@ struct PlaceChoice: Identifiable, Equatable {
     var timeZoneID: String?
 }
 
-/// Eingaben der Geburtsdaten-Seite (eigene Daten und Personen zum Vergleich).
+extension Calendar {
+    /// Gregorianisch in der Zeitzone des iPhones, auch wenn dort ein anderer Kalender eingestellt ist.
+    static var gregorianHere: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return calendar
+    }
+}
+
+/// Eingaben der Geburtsdaten-Seite (eigene Daten und Personen zum Vergleich). Datum und Uhrzeit sind reine Wanduhr-Angaben: Sie liegen in
+/// `wall` (gregorianisch, ohne Sommerzeit), damit keine Uhrzeit in eine Zeitumstellung des iPhones fällt.
 struct BirthDraft: Equatable {
+    static let wall: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar
+    }()
+
+    static func date(_ year: Int?, _ month: Int?, _ day: Int?, _ hour: Int? = 12, _ minute: Int? = 0) -> Date? {
+        wall.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))
+    }
+
+    /// Der Geburtstag als Tag im Kalender des iPhones (für die Altersgrenze).
+    var localDay: Date {
+        let c = Self.wall.dateComponents([.year, .month, .day], from: day)
+        return Calendar.gregorianHere.date(from: DateComponents(year: c.year, month: c.month, day: c.day, hour: 12)) ?? day
+    }
+
     var name = ""
     var day: Date
     var time: Date
@@ -59,20 +84,20 @@ struct BirthDraft: Equatable {
     var place: PlaceChoice?
 
     init(timeKnown: Bool = true) {
-        day = Calendar.current.date(from: DateComponents(year: 1995, month: 6, day: 15)) ?? .now
-        time = Calendar.current.date(from: DateComponents(year: 1995, month: 6, day: 15, hour: 12)) ?? .now
+        day = Self.date(1995, 6, 15) ?? .now
+        time = day
         self.timeKnown = timeKnown
     }
 
-    /// Gespeicherte Daten wieder zeigen: Ortszeit des Geburtsorts als Wanduhr-Zeit in der Zeitzone des iPhones.
+    /// Gespeicherte Daten wieder zeigen: Ortszeit des Geburtsorts als Wanduhr-Zeit.
     init(birth: BirthData) {
         self.init(timeKnown: birth.timeKnown)
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: birth.timeZoneID) ?? .gmt
         let c = cal.dateComponents([.year, .month, .day, .hour, .minute], from: birth.instant)
         name = birth.name
-        day = Calendar.current.date(from: DateComponents(year: c.year, month: c.month, day: c.day)) ?? day
-        time = Calendar.current.date(from: DateComponents(year: c.year, month: c.month, day: c.day, hour: c.hour, minute: c.minute)) ?? time
+        day = Self.date(c.year, c.month, c.day) ?? day
+        time = Self.date(c.year, c.month, c.day, c.hour, c.minute) ?? time
         if !birth.placeName.isEmpty {
             place = PlaceChoice(name: birth.placeName, detail: "", latitude: birth.latitude, longitude: birth.longitude, timeZoneID: birth.timeZoneID)
         }
@@ -83,12 +108,12 @@ struct BirthDraft: Equatable {
     func birthData(needsPlace: Bool) -> BirthData? {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if let place, let zone = place.timeZoneID {
-            let instant = BirthStore.instant(day: day, time: timeKnown ? time : nil, timeZoneID: zone)
+            let instant = BirthStore.instant(day: day, time: timeKnown ? time : nil, timeZoneID: zone, local: Self.wall)
             return BirthData(name: trimmed, instant: instant, timeKnown: timeKnown, latitude: place.latitude, longitude: place.longitude,
                              placeName: place.name, timeZoneID: zone)
         }
         guard !needsPlace, !timeKnown else { return nil }
-        return BirthData(name: trimmed, instant: BirthStore.instant(day: day, time: nil, timeZoneID: "GMT"), timeKnown: false,
+        return BirthData(name: trimmed, instant: BirthStore.instant(day: day, time: nil, timeZoneID: "GMT", local: Self.wall), timeKnown: false,
                          latitude: 0, longitude: 0, placeName: "", timeZoneID: "GMT")
     }
 }
@@ -115,11 +140,20 @@ enum DiaryStore {
     static func delete(_ entry: DiaryEntry, context: ModelContext) throws {
         context.delete(entry)
         try context.save()
+        // „Endgültig gelöscht“ gilt auch für das Vorschaubild und die KI-Stichworte im Zwischenspeicher.
+        Thumbnails.clear()
+        AnalysisCache.clear()
     }
 
-    /// Dieselben Transite, mit denen „Heute“ den Tagessatz begründet (Himmel von 12 Uhr).
-    static func transitKeys(birth: BirthData, date: Date) -> [String] {
+    /// Alle Transite dieses Tages, der wichtigste zuerst – dieselben wie auf „Heute“.
+    nonisolated static func transitKeys(birth: BirthData, date: Date) -> [String] {
         DailyReading(natal: NatalChart(birth: birth).reliable, date: date).hits.map(\.key)
+    }
+
+    /// Transite zu einem gespeicherten Eintrag. Immer neu gerechnet: Ältere Fassungen haben nur sechs je Tag gespeichert, und nach einer
+    /// berichtigten Geburtszeit wären die gespeicherten falsch. Ohne Geburtsdaten bleibt nur das Gespeicherte.
+    nonisolated static func transitKeys(of entry: DiaryEntry, birth: BirthData?) -> [String] {
+        birth.map { transitKeys(birth: $0, date: entry.createdAt) } ?? entry.transitKeys
     }
 
     /// Längste Seite 1600 Punkte; neu gezeichnet, also ohne Aufnahmeort und Kameradaten.
@@ -134,6 +168,19 @@ enum DiaryStore {
     }
 }
 
+/// Zwischenspeicher der Foto-Auswertungen (Ordner des Kerns, `ResultCache`). Er enthält die KI-Stichworte und lässt sich keinem Eintrag
+/// zuordnen, deshalb wird er beim Löschen eines Eintrags ganz geleert.
+enum AnalysisCache {
+    static var directory: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("PhotoCoreResults", isDirectory: true)
+    }
+
+    static func clear() {
+        if let directory { try? FileManager.default.removeItem(at: directory) }
+    }
+}
+
 /// Ein Tagebuch-Tag: Stimmung 1…5, Satz, optional Foto und was die KI darin gelesen hat; dazu die Transite dieses Tages
 /// (auf dem Gerät berechnet, für den Muster-Bericht).
 @Model
@@ -144,7 +191,8 @@ final class DiaryEntry {
     @Attribute(.externalStorage) var photo: Data?
     var keywords: [String]
     var reflection: String
-    /// Schlüssel wie "moon.square.sun" (Transit-Planet, Aspekt, Geburts-Planet).
+    /// Schlüssel wie "moon.square.sun" (Transit-Planet, Aspekt, Geburts-Planet), Stand beim Sichern. Gezeigt und ausgewertet wird die
+    /// Neuberechnung (`DiaryStore.transitKeys(of:birth:)`).
     var transitKeys: [String]
 
     init(createdAt: Date = .now, mood: Int, text: String, photo: Data? = nil, keywords: [String] = [], reflection: String = "", transitKeys: [String]) {

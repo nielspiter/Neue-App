@@ -13,7 +13,12 @@ struct BirthSetupView: View {
         _draft = State(initialValue: existing.map(BirthDraft.init(birth:)) ?? BirthDraft())
     }
 
-    private var isOldEnough: Bool { AgeRule.isOldEnough(day: draft.day) }
+    private var isOldEnough: Bool { AgeRule.isOldEnough(day: draft.localDay) }
+
+    /// Was der Knopf „Horoskop berechnen“ speichern würde; nil = gesperrt (Angaben fehlen oder unter 16).
+    static func savable(_ draft: BirthDraft, now: Date = .now) -> BirthData? {
+        AgeRule.isOldEnough(day: draft.localDay, now: now) ? draft.birthData(needsPlace: true) : nil
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -23,7 +28,7 @@ struct BirthSetupView: View {
         .background(Ink.sheet.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
             InkButton(title: T("birth.save"), action: save)
-                .disabled(draft.birthData(needsPlace: true) == nil || !isOldEnough)
+                .disabled(Self.savable(draft) == nil)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
                 .background(Ink.sheet.ignoresSafeArea())
@@ -31,7 +36,7 @@ struct BirthSetupView: View {
     }
 
     private func save() {
-        guard isOldEnough, let birth = draft.birthData(needsPlace: true) else { return }
+        guard let birth = Self.savable(draft) else { return }
         BirthStore.save(birth)
         onDone()
     }
@@ -75,6 +80,9 @@ struct BirthForm: View {
         }
         .scrollContentBackground(.hidden)
         .environment(\.locale, AspektaLanguage.locale)
+        // Datum und Uhrzeit sind Wanduhr-Angaben (siehe `BirthDraft`), unabhängig von Kalender und Zeitzone des iPhones.
+        .environment(\.calendar, BirthDraft.wall)
+        .environment(\.timeZone, BirthDraft.wall.timeZone)
     }
 }
 

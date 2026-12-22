@@ -133,7 +133,7 @@ struct ProfileScreen: View {
             dataRow(T("data.sky"), T("data.stays"))
             if !entries.isEmpty {
                 Button(T("profile.export")) {
-                    if let url = DiaryExport.write(entries) { export = ExportFile(url: url) } else { exportFailed = true }
+                    if let url = DiaryExport.write(entries, birth: birth) { export = ExportFile(url: url) } else { exportFailed = true }
                 }
                 .foregroundStyle(Ink.midnight)
             }

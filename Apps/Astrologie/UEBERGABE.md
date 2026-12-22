@@ -1,5 +1,11 @@
 # Übergabe Astrologie (Projekt-id „astrologie“)
 
+## Stand 22.12.2026, abends: Funde der Vorprüfung behoben (N1–N8 und kleinere)
+- Neu: Tagessatz aus dem tragenden Mond-Winkel (83 Sätze × 8 Sprachen), Muster-Bericht mit vollständigen Transiten und festen Prüftagen, Standort mit Zeitzone und
+  Zeitpunkt, Vergleich „viel gemeinsam“, Krisen-Hinweis in 8 Sprachen mit Link, Geburtsdaten unabhängig von Kalender und Sommerzeit des iPhones.
+- Datenschutz- und Hilfeseite, Bezahltext und Prüfnotiz passen zum Verhalten. Offen beim Inhaber: Name, Anschrift und E-Mail auf beiden Seiten.
+- Startargument für Fotos dazu: `-shotTransits YES` (öffnet „Tiefer schauen“).
+
 ## Stand 22.12.2026: Funktions- und Design-Aufgaben P1–P8, D1–D6
 - Rechnung neu (genaue Reihen), Auf-/Untergang minutengenau, Mondphase, Ortszeit des Geburtsorts, Häuser-System wählbar, Mondzeichen ohne Uhrzeit „A oder B“.
 - Muster-Bericht mit Zufallsprobe; Tagebuch als eigener Bereich (ansehen, ändern, löschen); Vergleich mit Zeit und Ort; Tagessatz gilt den ganzen Tag

@@ -55,7 +55,7 @@ struct SkyArcModel: Equatable {
     /// Ergebnis je Minute und Ort merken: Die Suche nach Auf- und Untergang läuft nicht bei jedem Neuzeichnen neu.
     @MainActor private static var cache: [String: SkyArcModel] = [:]
     @MainActor static func cached(date: Date, place: SkyPlace, withPlanets: Bool = false) -> SkyArcModel {
-        let key = "\(Int(date.timeIntervalSince1970 / 60))|\(place.latitude)|\(place.longitude)|\(place.timeZone.identifier)|\(withPlanets)"
+        let key = "\(Int(date.timeIntervalSince1970 / 60))|\(place.latitude)|\(place.longitude)|\(place.timeZone.identifier)|\(place.birthPlace ?? "")|\(place.lastSeen?.timeIntervalSince1970 ?? 0)|\(withPlanets)"
         if let known = cache[key] { return known }
         if cache.count > 8 { cache.removeAll() }
         let model = SkyArcModel(date: date, place: place, withPlanets: withPlanets)
@@ -173,7 +173,7 @@ struct SkyArc: View {
 
         var moonLayer = context
         moonLayer.opacity = model.moon.isUp ? 1 : 0.45
-        let radius: CGFloat = model.moon.isUp ? 14 : 10
+        let radius: CGFloat = 14   // 28 pt, über wie unter dem Horizont (D1)
         let gap = radius + 4
         moonLayer.fill(Path(ellipseIn: CGRect(x: moonAt.x - gap, y: moonAt.y - gap, width: 2 * gap, height: 2 * gap)), with: .color(Ink.sheet))
         MoonDisc.draw(in: moonLayer, center: moonAt, radius: radius, illuminated: model.phase.illuminated, brightSide: model.brightSide)

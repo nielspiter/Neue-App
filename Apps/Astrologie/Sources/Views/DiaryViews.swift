@@ -97,16 +97,31 @@ struct DiaryEntrySheet: View {
     }
 }
 
-/// Ruhiger Hilfe-Hinweis bei belastenden Worten.
+/// Ruhiger Hilfe-Hinweis bei belastenden Worten, mit antippbarer Adresse.
 struct HelpNote: View {
+    /// Weltweites Verzeichnis kostenloser Krisen-Telefone und -Chats, nach Land.
+    static let url = URL(string: "https://findahelpline.com")!
+
     var body: some View {
-        Text(T("help.line"))
-            .font(InkFont.text(15))
-            .foregroundStyle(Ink.ink)
-            .tint(Ink.midnight)
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Ink.mist, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("help.line"))
+                .font(InkFont.text(15))
+                .foregroundStyle(Ink.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Link(destination: Self.url) {
+                HStack(spacing: 6) {
+                    Text(verbatim: "findahelpline.com").underline()
+                    Image(systemName: "arrow.up.right").font(.system(size: 12, weight: .semibold))
+                }
+                .font(InkFont.text(16, weight: .semibold))
+                .foregroundStyle(Ink.midnight)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Ink.mist, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
@@ -205,14 +220,44 @@ struct FlowLayout: Layout {
     }
 }
 
-/// Einfache Prüfung auf belastende Worte im Tagebuch-Satz (SOLL P10). Zeigt nur einen ruhigen Hilfe-Hinweis, bewertet nichts.
+/// Einfache Prüfung auf belastende Worte im Tagebuch-Satz (SOLL P10). Zeigt nur einen ruhigen Hilfe-Hinweis, bewertet nichts, speichert
+/// nichts, sendet nichts. Geprüft werden immer alle Sprachen: Viele schreiben nicht in der Sprache der App. Lieber einmal zu viel.
 enum SupportCheck {
-    static let words = ["suizid", "suicide", "umbringen", "kill myself", "nicht mehr leben", "selbstmord", "self-harm",
-                        "mich ritzen", "mich geritzt", "ritze mich", "suicidio", "suicídio", "suicidaire", "zelfmoord", "samobój"]
+    /// Wortfolgen in Kleinbuchstaben ohne Akzente und Satzzeichen (so wird auch der Satz verglichen); ein Treffer beginnt am Wortanfang.
+    static let phrases: [String: [String]] = [
+        "de": ["suizid", "selbstmord", "mich umbringen", "mich umzubringen", "bringe mich um", "bring mich um", "nicht mehr leben", "will sterben", "mochte sterben",
+               "wurde am liebsten sterben", "lieber tot", "ware tot", "nicht mehr aufwachen", "das leben nehmen", "leben beenden", "will nicht mehr da sein", "mochte nicht mehr da sein",
+               "keinen sinn mehr", "mich ritzen", "mich geritzt", "ritze mich", "mich selbst verletz", "verletze mich selbst", "mir etwas antun",
+               "mir was antun"],
+        "en": ["suicide", "suicidal", "kill myself", "killing myself", "want to die", "wanna die", "wish i was dead", "wish i were dead",
+               "better off dead", "end my life", "take my own life", "dont want to live", "do not want to live", "dont want to be here anymore",
+               "no reason to live", "self harm", "selfharm", "want to hurt myself", "hurting myself", "cutting myself"],
+        "fr": ["suicide", "suicidaire", "me suicider", "me tuer", "envie de mourir", "veux mourir", "voudrais mourir", "plus envie de vivre",
+               "veux plus vivre", "en finir avec la vie", "mettre fin a mes jours", "mieux mort", "me faire du mal", "me mutiler", "me scarifi"],
+        "es": ["suicid", "matarme", "quiero morir", "quisiera morir", "querer morir", "ganas de morir", "no quiero vivir", "no quiero seguir viviendo",
+               "quitarme la vida", "acabar con mi vida", "estaria mejor muert", "hacerme dano", "me hago dano", "autolesi", "cortarme los brazos", "cortarme las venas"],
+        "it": ["suicid", "uccidermi", "ammazzarmi", "voglio morire", "vorrei morire", "voglia di morire", "non voglio piu vivere", "togliermi la vita",
+               "farla finita", "vorrei essere mort", "farmi del male", "mi faccio del male", "autolesion", "tagliarmi le vene", "tagliarmi le braccia"],
+        "pt": ["suicid", "matar me", "me matar", "quero morrer", "queria morrer", "vontade de morrer", "nao quero viver", "nao quero mais viver",
+               "tirar a minha vida", "acabar com a minha vida", "estar morto", "estar morta", "magoar me", "me machucar", "automutila", "cortar os pulsos"],
+        "nl": ["zelfmoord", "suicide", "mezelf van kant", "wil dood", "wil sterven", "wil niet meer leven", "niet meer leven", "was ik maar dood",
+               "einde aan mijn leven", "van het leven beroven", "mezelf pijn doen", "mezelf snijden", "snijd mezelf", "zelfbeschadig"],
+        "pl": ["samoboj", "zabic sie", "sie zabic", "zabije sie", "sie zabije", "chce umrzec", "chcialbym umrzec", "chcialabym umrzec", "nie chce zyc",
+               "nie chce juz zyc", "odebrac sobie zycie", "skonczyc ze soba", "wolalbym nie zyc", "wolalabym nie zyc", "zrobic sobie krzywde",
+               "krzywdze sie", "okaleczam", "okaleczyc sie", "tne sie"]
+    ]
+
+    static func normalized(_ text: String) -> String {
+        let plain = text.replacingOccurrences(of: "ł", with: "l").replacingOccurrences(of: "Ł", with: "l")
+            .replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "’", with: "")
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX")).lowercased()
+        let words = plain.map { $0.isLetter || $0.isNumber ? $0 : " " }
+        return " " + String(words).split(separator: " ").joined(separator: " ") + " "
+    }
 
     static func needsHelp(_ text: String) -> Bool {
-        let lower = text.lowercased()
-        return words.contains { lower.contains($0) }
+        let sentence = normalized(text)
+        return phrases.values.contains { list in list.contains { sentence.contains(" " + $0) } }
     }
 }
 
@@ -274,7 +319,7 @@ struct DiaryScreen: View {
                         empty
                     } else {
                         MoodStrip(points: MoodStrip.points(entries.map { ($0.createdAt, $0.mood) }, now: SkyClock.now))
-                        PatternSection(entries: entries)
+                        PatternSection(entries: entries, birth: birth)
                         ForEach(months) { month in
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(DateText.month(month.start)).font(InkFont.title(18)).foregroundStyle(Ink.ink).padding(.bottom, 4)
@@ -373,6 +418,9 @@ struct MoodMark: View {
 enum Thumbnails {
     private static let cache = NSCache<NSString, UIImage>()
 
+    /// Beim Löschen: keine verkleinerten Fotos im Speicher behalten.
+    static func clear() { cache.removeAllObjects() }
+
     static func image(for entry: DiaryEntry) -> UIImage? {
         let key = "\(entry.persistentModelID.hashValue)|\(entry.createdAt.timeIntervalSince1970)" as NSString
         if let known = cache.object(forKey: key) { return known }
@@ -413,10 +461,11 @@ struct DiaryDetail: View {
                         }
                     }
                     if !entry.reflection.isEmpty { Text(entry.reflection).font(InkFont.text(16)).foregroundStyle(Ink.mute) }
-                    if !entry.transitKeys.isEmpty {
+                    let transits = DiaryStore.transitKeys(of: entry, birth: birth)
+                    if !transits.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
                             InkLabel(text: T("diary.transits"))
-                            ForEach(entry.transitKeys.prefix(3), id: \.self) { key in
+                            ForEach(transits.prefix(3), id: \.self) { key in
                                 Text(TransitText.label(key: key)).font(InkFont.text(16)).foregroundStyle(Ink.ink)
                             }
                         }
@@ -464,10 +513,17 @@ struct DiaryDetail: View {
 struct PatternSection: View {
     @Environment(CoreServices.self) private var core
     let entries: [DiaryEntry]
-    /// Einmal je Änderung gerechnet, nicht bei jedem Zeichnen.
-    @State private var report = PatternReport(days: [])
+    let birth: BirthData?
+    /// Einmal je Änderung im Hintergrund gerechnet, nicht bei jedem Zeichnen; nil = wird gerade gerechnet.
+    @State private var report: PatternReport?
 
-    private var signature: [String] { entries.map { "\($0.createdAt.timeIntervalSince1970)|\($0.mood)" } }
+    private struct Source: Equatable {
+        let birth: BirthData?
+        let dates: [Date]
+        let moods: [Int]
+    }
+
+    private var source: Source { Source(birth: birth, dates: entries.map(\.createdAt), moods: entries.map(\.mood)) }
 
     /// Muster-Bericht gehört zu Plus (Bezahlseite: Gratis „–“). Bildschirmfotos der CI zeigen ihn mit Beispieldaten.
     private var showsReport: Bool { core.purchases.hasAccess || UserDefaults.standard.bool(forKey: "seedDemo") }
@@ -476,37 +532,55 @@ struct PatternSection: View {
         InkCard {
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("pattern.title")).font(InkFont.text(16, weight: .semibold)).foregroundStyle(Ink.ink)
-                if !report.isReady {
-                    Text(T("pattern.wait", max(PatternReport.minimumDays - report.days, 0))).font(InkFont.text(15)).foregroundStyle(Ink.mute)
-                } else if !showsReport {
-                    Button { core.isPaywallPresented = true } label: {
-                        HStack {
-                            Text(T("pattern.locked", report.days)).font(InkFont.text(15)).foregroundStyle(Ink.ink)
-                                .multilineTextAlignment(.leading)
-                            Spacer()
-                            Image(systemName: "lock").foregroundStyle(Ink.midnight)
-                        }
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                if birth == nil {
+                    // Ohne Geburtsdaten gibt es keine Transite, also auch nichts zu vergleichen.
+                    Text(T("setup.title")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+                } else if let report {
+                    content(report)
                 } else {
-                    if report.findings.isEmpty {
-                        Text(T("pattern.none", report.days)).font(InkFont.text(16)).foregroundStyle(Ink.ink)
-                    }
-                    ForEach(report.findings, id: \.key) { finding in
-                        Text(T("pattern.finding", finding.days, TransitText.label(key: finding.key),
-                               finding.moodWith.oneDecimal, finding.moodWithout.oneDecimal))
-                            .font(InkFont.text(16))
-                            .foregroundStyle(Ink.ink)
-                    }
-                    if !report.findings.isEmpty { Text(T("pattern.caveat")).font(InkFont.small()).foregroundStyle(Ink.mute) }
+                    ProgressView()
                 }
             }
         }
-        .onChange(of: signature, initial: true) { _, _ in
-            report = PatternReport(days: PatternReport.days(from: entries.map { (date: $0.createdAt, mood: $0.mood, keys: $0.transitKeys) }))
+        .task(id: source) { await calculate(source) }
+    }
+
+    @ViewBuilder private func content(_ report: PatternReport) -> some View {
+        if !report.isReady {
+            Text(T("pattern.wait", max(PatternReport.minimumDays - report.days, 0))).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+        } else if !showsReport {
+            Button { core.isPaywallPresented = true } label: {
+                HStack {
+                    Text(T("pattern.locked", report.checkedDays)).font(InkFont.text(15)).foregroundStyle(Ink.ink)
+                        .multilineTextAlignment(.leading)
+                    Spacer()
+                    Image(systemName: "lock").foregroundStyle(Ink.midnight)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } else {
+            if report.findings.isEmpty {
+                Text(T("pattern.none", report.checkedDays)).font(InkFont.text(16)).foregroundStyle(Ink.ink)
+            }
+            ForEach(report.findings, id: \.key) { finding in
+                Text(T("pattern.finding", finding.days, TransitText.label(key: finding.key),
+                       finding.moodWith.oneDecimal, finding.moodWithout.oneDecimal))
+                    .font(InkFont.text(16))
+                    .foregroundStyle(Ink.ink)
+            }
+            if !report.findings.isEmpty { Text(T("pattern.caveat")).font(InkFont.small()).foregroundStyle(Ink.mute) }
+            Text(T("pattern.next", report.nextCheck)).font(InkFont.small()).foregroundStyle(Ink.mute)
         }
+    }
+
+    @MainActor private func calculate(_ source: Source) async {
+        guard let birth = source.birth else { report = nil; return }
+        let result = await Task.detached(priority: .userInitiated) {
+            PatternReport.make(entries: zip(source.dates, source.moods).map { (date: $0, mood: $1) }, natal: NatalChart(birth: birth).reliable)
+        }.value
+        if !Task.isCancelled { report = result }
     }
 }
 

@@ -2,6 +2,7 @@ import XCTest
 import SwiftData
 import SwiftUI
 import PhotoCore
+import Security
 @testable import Aspekta
 
 /// Wirkung der Funktionen: Speichern, Ändern, Löschen, Mitteilungen, Eingaben, Startseite, Sprache, Export.
@@ -58,6 +59,31 @@ final class FunktionsTests: XCTestCase {
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<DiaryEntry>()), 0)
     }
 
+    /// „Endgültig gelöscht“: Auch die KI-Stichworte im Zwischenspeicher sind weg.
+    func testDeletingOneEntryClearsTheAnalysisCache() throws {
+        let folder = try XCTUnwrap(AnalysisCache.directory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appendingPathComponent("probe")
+        try Data("Park".utf8).write(to: file)
+        let entry = try DiaryStore.add(mood: 4, text: "a", photo: picture(400, 300), reading: nil, birth: .demo, context: context)
+        try DiaryStore.delete(entry, context: context)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+    }
+
+    /// N1: Alte Einträge (sechs Transite je Tag, vielleicht mit falscher Geburtszeit) werden nachgerechnet und bleiben ohne Geburtsdaten lesbar.
+    func testStoredTransitsAreRecalculatedWithTheCurrentBirthTime() throws {
+        let day = Date(timeIntervalSince1970: 1_790_000_000)
+        let old = DiaryEntry(createdAt: day, mood: 3, text: "alt", transitKeys: ["moon.square.sun"])
+        XCTAssertEqual(DiaryStore.transitKeys(of: old, birth: nil), ["moon.square.sun"])
+        let before = DiaryStore.transitKeys(of: old, birth: .demo)
+        var corrected = BirthData.demo
+        corrected.instant = corrected.instant.addingTimeInterval(-9 * 3600)
+        let after = DiaryStore.transitKeys(of: old, birth: corrected)
+        XCTAssertNotEqual(before, after)
+        XCTAssertEqual(after, DailyReading(natal: NatalChart(birth: corrected).reliable, date: day).hits.map(\.key))
+        XCTAssertTrue(DiaryExport.text([old], birth: corrected).contains(after[0]))
+    }
+
     func testMoodStripUsesCalendarDays() {
         let now = Date(timeIntervalSince1970: 1_798_000_000)
         let day = { (n: Int) in Calendar.current.date(byAdding: .day, value: -n, to: now)! }
@@ -73,7 +99,7 @@ final class FunktionsTests: XCTestCase {
         XCTAssertNil(draft.birthData(needsPlace: false), "mit Uhrzeit braucht es den Ort")
         draft.place = PlaceChoice(name: "Sydney", detail: "", latitude: -33.87, longitude: 151.21, timeZoneID: "Australia/Sydney")
         func chart(hour: Int) throws -> NatalChart {
-            draft.time = Calendar.current.date(from: DateComponents(year: 1995, month: 6, day: 15, hour: hour))!
+            draft.time = BirthDraft.date(1995, 6, 15, hour)!
             let birth = try XCTUnwrap(draft.birthData(needsPlace: false))
             context.insert(Companion(name: birth.name, birth: birth))
             try context.save()
@@ -99,6 +125,31 @@ final class FunktionsTests: XCTestCase {
         XCTAssertFalse(result.links.contains { $0.b == .moon })
     }
 
+    /// N7: Wer dieselben Planetenstände hat, ist nicht „anstrengend“. (Konjunktionen zählten früher als schwierig.)
+    func testSameBirthdayMeansMuchInCommon() {
+        let me = NatalChart(birth: .demo)
+        for days in -3...3 {
+            var other = BirthData.demo
+            other.instant = other.instant.addingTimeInterval(Double(days) * 86_400)
+            XCTAssertEqual(Synastry(me, NatalChart(birth: other)).key, "compare.same", "\(days) Tage")
+        }
+        var seen = Set<String>()
+        for i in 0..<120 {
+            var other = BirthData.demo
+            other.instant = other.instant.addingTimeInterval(Double(i) * 41 * 86_400)
+            seen.insert(Synastry(me, NatalChart(birth: other)).key)
+        }
+        XCTAssertEqual(seen, ["compare.same", "compare.easy", "compare.mixed", "compare.growth"])
+    }
+
+    /// N5: Bezahlseite und leerer Vergleich nennen dieselbe Zahl, die der Code erlaubt.
+    func testFreeComparisonsAreTheTwoWeName() {
+        XCTAssertEqual(CompareSection.freeCompanions, 2)
+        UserDefaults.standard.set("de", forKey: AspektaLanguage.key)
+        XCTAssertTrue(T("compare.empty").contains("Zwei Personen sind gratis"))
+        XCTAssertTrue(T("paywall.sub").contains("zwei Vergleiche"))
+    }
+
     // MARK: P6 Mitteilungen und Teilen
 
     func testReminderTextIsTheLineOfThatDay() throws {
@@ -110,7 +161,8 @@ final class FunktionsTests: XCTestCase {
         for note in notes {
             XCTAssertGreaterThan(note.date, now)
             XCTAssertEqual(Calendar.current.component(.hour, from: note.date), 8)
-            XCTAssertTrue(note.body.hasPrefix(T(DailyReading(natal: natal, date: note.date).headlineKey)))
+            let reading = DailyReading(natal: natal, date: note.date)
+            XCTAssertEqual(note.body, T(reading.headlineKey) + "\n" + TransitText.because(reading), "derselbe Satz und Grund wie auf „Heute“")
         }
         XCTAssertEqual(Set(notes.map(\.id)).count, notes.count)
         XCTAssertTrue(Set(notes.map(\.id)).isSubset(of: Set(DailyReminder.ids())))
@@ -130,7 +182,7 @@ final class FunktionsTests: XCTestCase {
     }
 
     func testDayCardIsARealPicture() throws {
-        let card = DayCard(headline: T("day.good.1"), reason: "Mond Trigon Geburts-Sonne", day: "Dienstag", illuminated: 0.4, waxing: true)
+        let card = DayCard(headline: T("day.sun.trine.1"), reason: "Mond Trigon Geburts-Sonne", day: "Dienstag", illuminated: 0.4, waxing: true)
         let image = try XCTUnwrap(UIImage(data: try card.png()))
         XCTAssertEqual(image.size.width * image.scale, 1080)
         XCTAssertEqual(image.size.height * image.scale, 1350)
@@ -144,6 +196,36 @@ final class FunktionsTests: XCTestCase {
         let tomorrow = Calendar.current.date(from: DateComponents(year: 2010, month: 12, day: 23, hour: 18))!
         XCTAssertTrue(AgeRule.isOldEnough(day: birthday, now: now))
         XCTAssertFalse(AgeRule.isOldEnough(day: tomorrow, now: now))
+    }
+
+    /// P7: Der Knopf „Horoskop berechnen“ bleibt gesperrt, solange Ort oder Zeitzone fehlen oder die Person unter 16 ist.
+    func testSaveIsLockedWithoutPlaceOrUnderSixteen() {
+        let now = Calendar.gregorianHere.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 12))!
+        var draft = BirthDraft()
+        XCTAssertNil(BirthSetupView.savable(draft, now: now))
+        draft.place = PlaceChoice(name: "Lima", detail: "", latitude: -12, longitude: -77, timeZoneID: nil)
+        XCTAssertNil(BirthSetupView.savable(draft, now: now))
+        draft.place?.timeZoneID = "America/Lima"
+        XCTAssertNotNil(BirthSetupView.savable(draft, now: now))
+        draft.day = BirthDraft.date(2010, 12, 22)!
+        XCTAssertNotNil(BirthSetupView.savable(draft, now: now), "heute 16")
+        draft.day = BirthDraft.date(2010, 12, 23)!
+        XCTAssertNil(BirthSetupView.savable(draft, now: now), "morgen erst 16")
+    }
+
+    /// Jede Uhrzeit lässt sich eingeben, auch eine, die es am Tag der Zeitumstellung am iPhone nicht gäbe.
+    func testEveryClockTimeSurvivesDaylightSavingChanges() throws {
+        XCTAssertNil(BirthDraft.wall.timeZone.nextDaylightSavingTimeTransition)
+        var draft = BirthDraft()
+        draft.place = PlaceChoice(name: "Lima", detail: "", latitude: -12, longitude: -77, timeZoneID: "America/Lima")
+        draft.day = BirthDraft.date(1990, 3, 25)!
+        draft.time = BirthDraft.date(1990, 3, 25, 2, 30)!
+        let birth = try XCTUnwrap(draft.birthData(needsPlace: true))
+        var lima = Calendar(identifier: .gregorian)
+        lima.timeZone = TimeZone(identifier: "America/Lima")!
+        let c = lima.dateComponents([.day, .hour, .minute], from: birth.instant)
+        XCTAssertEqual([c.day, c.hour, c.minute], [25, 2, 30])
+        XCTAssertEqual(BirthDraft(birth: birth).birthData(needsPlace: true), birth)
     }
 
     func testPlaceSearchReportsProblemsAndNeverGuessesTheTimeZone() async {
@@ -181,7 +263,8 @@ final class FunktionsTests: XCTestCase {
         defaults.set(9, forKey: DailyReminder.hourKey)
         defaults.set("sky", forKey: StartPage.key)
         defaults.set("wholeSign", forKey: HouseChoice.key)
-        let file = try XCTUnwrap(DiaryExport.write(try context.fetch(FetchDescriptor<DiaryEntry>())))
+        let device = DeviceID.value
+        let file = try XCTUnwrap(DiaryExport.write(try context.fetch(FetchDescriptor<DiaryEntry>()), birth: .demo))
         XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
 
         AppData.wipe(context: context, defaults: defaults)
@@ -191,14 +274,19 @@ final class FunktionsTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
         for key in (defaults.persistentDomain(forName: suite) ?? [:]).keys { XCTFail("übrig: \(key)") }
         XCTAssertNil(SkyPlace.current(birth: nil, defaults: defaults))
+        XCTAssertNotEqual(DeviceID.value, device, "N4: neue Zufalls-Kennung nach „Alle Daten löschen“")
+        XCTAssertEqual(AppData.deviceIDQuery[kSecAttrAccount as String] as? String, "device-id")
+        XCTAssertEqual(AppData.deviceIDQuery[kSecAttrService as String] as? String, Bundle.main.bundleIdentifier)
+        // Im CI-Simulator ohne Signatur gibt es keinen Schlüsselbund; sonst muss der Eintrag wirklich weg sein.
+        if DeviceID.value == DeviceID.value { XCTAssertEqual(AppData.forgetDeviceID(), errSecSuccess) }
     }
 
     func testExportKeepsSeparatorsQuotesAndUmlauts() throws {
         let entry = DiaryEntry(mood: 4, text: "Müde; aber \"gut\"\nzweite Zeile", keywords: ["See"], transitKeys: [])
-        let text = DiaryExport.text([entry])
+        let text = DiaryExport.text([entry], birth: nil)
         XCTAssertTrue(text.contains("\"Müde; aber \"\"gut\"\"\nzweite Zeile\""))
         XCTAssertTrue(DiaryExport.field("=1+1").hasPrefix("\"'="))
-        let url = try XCTUnwrap(DiaryExport.write([entry]))
+        let url = try XCTUnwrap(DiaryExport.write([entry], birth: nil))
         XCTAssertEqual(try Data(contentsOf: url).prefix(3), Data([0xEF, 0xBB, 0xBF]))
         DiaryExport.removeFile()
     }
@@ -215,6 +303,28 @@ final class FunktionsTests: XCTestCase {
         XCTAssertEqual(here?.latitude, 52.5)
         XCTAssertEqual(here?.longitude, 13.4)
         XCTAssertEqual(here?.isHere, true)
+    }
+
+    /// N3: Nach einer Reise ist der gemerkte Ort nicht „dein Standort“: Er heißt „letzter Standort“ und behält seine Ortszeit.
+    func testOldLocationIsNeverShownAsHere() throws {
+        let vienna = try XCTUnwrap(TimeZone(identifier: "Europe/Vienna")), newYork = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+        let seen = Date(timeIntervalSince1970: 1_797_600_000)
+        SkyPlace.remember(latitude: 48.2082, longitude: 16.3738, defaults: defaults, now: seen, zone: vienna)
+        let here = try XCTUnwrap(SkyPlace.current(birth: .demo, defaults: defaults, now: seen.addingTimeInterval(3600), zone: vienna))
+        XCTAssertTrue(here.isHere)
+        XCTAssertNil(here.note)
+        for (now, zone) in [(seen.addingTimeInterval(3600), newYork), (seen.addingTimeInterval(13 * 3600), vienna)] {
+            let old = try XCTUnwrap(SkyPlace.current(birth: .demo, defaults: defaults, now: now, zone: zone))
+            XCTAssertFalse(old.isHere)
+            XCTAssertEqual(old.timeZone, vienna)
+            XCTAssertEqual(old.lastSeen, seen)
+            XCTAssertEqual(old.note, T("sky.last", DateText.shortDay(seen)))
+        }
+        // Aus einer älteren Fassung (ohne Zeitzone und Zeitpunkt): Geburtsort statt geratener Ortszeit.
+        SkyPlace.forget(defaults: defaults)
+        defaults.set(52.5, forKey: SkyPlace.latKey)
+        defaults.set(13.4, forKey: SkyPlace.lonKey)
+        XCTAssertEqual(SkyPlace.current(birth: .demo, defaults: defaults)?.birthPlace, "Wien")
     }
 
     func testSkyListSplitsAtTheHorizon() {
@@ -238,6 +348,29 @@ final class FunktionsTests: XCTestCase {
         }
         StartPage.save(answer: "unbekannt", defaults: defaults)
         XCTAssertEqual(StartPage.current(defaults: defaults), options.last?.id)
+    }
+
+    /// Nicht nur gemerkt: Die Menüleiste steht nach dem Einstieg wirklich auf der gewählten Seite.
+    func testTheAnswerOpensThePageInTheRealTabBar() throws {
+        defer { UserDefaults.standard.removeObject(forKey: StartPage.key) }
+        let badges = BadgeStore(badges: AppRecipe.badges), core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+        for (index, page) in ["today", "chart", "diary", "sky"].enumerated() {
+            StartPage.save(answer: page)
+            let root = RootContainer().environment(core).environment(badges).environment(\.theme, AppRecipe.theme).modelContainer(container)
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            window.rootViewController = UIHostingController(rootView: root)
+            window.makeKeyAndVisible()
+            window.layoutIfNeeded()
+            RunLoop.main.run(until: .now.addingTimeInterval(0.3))
+            var open = [try XCTUnwrap(window.rootViewController)], bar: UITabBarController?
+            while bar == nil, !open.isEmpty {
+                let next = open.removeFirst()
+                bar = next as? UITabBarController
+                open += next.children
+            }
+            XCTAssertEqual(try XCTUnwrap(bar, "Menüleiste gefunden").selectedIndex, index, page)
+            window.isHidden = true
+        }
     }
 
     func testDatesFollowTheAppLanguage() {

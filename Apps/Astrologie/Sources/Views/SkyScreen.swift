@@ -8,22 +8,23 @@ import PhotoCore
 /// Lage kommt aus den Bewegungs-Sensoren, Planetenstand aus der eigenen Rechnung (Sky.swift). Kamera-Bild und Standort bleiben auf dem Gerät.
 struct SkyScreen: View {
     let birth: BirthData?
+    let sensors: SkySensors
     let onSetup: () -> Void
     @Environment(BadgeStore.self) private var badges
     @Environment(\.openURL) private var openURL
-    @State private var sensors = SkySensors()
+    @Environment(\.scenePhase) private var scenePhase
     @State private var cameraAllowed = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
     @State private var started = false
     @State private var showsBelow = false
     @State private var focus: Planet = .moon
 
-    /// Genauer Standort dieser Sitzung, sonst der gemerkte, sonst der Geburtsort; nil = unbekannt (dann kein erfundener Himmel).
+    /// Aktueller oder letzter Standort, sonst der Geburtsort; nil = unbekannt (dann kein erfundener Himmel).
     private var place: SkyPlace? {
-        if let c = sensors.location { return SkyPlace(latitude: c.latitude, longitude: c.longitude, timeZone: .current, birthPlace: nil) }
-        return SkyPlace.current(birth: birth)
+        SkyPlace.current(birth: birth)
     }
 
     var body: some View {
+        let _ = sensors.fixes
         ZStack {
             if started {
                 camera
@@ -32,6 +33,7 @@ struct SkyScreen: View {
             }
         }
         .background(Ink.sheet.ignoresSafeArea())
+        .task(id: scenePhase) { if scenePhase == .active { sensors.refreshIfStale() } }
         .onDisappear { sensors.stop(); started = false }
     }
 
@@ -62,14 +64,13 @@ struct SkyScreen: View {
         let sky = SkyArcModel.cached(date: now, place: place, withPlanets: true)
         let rows = SkyRow.all(at: now, place: place)
         VStack(alignment: .leading, spacing: 2) {
-            Text(place.birthPlace.map { T("arc.birthplace", $0) } ?? T("sky.here")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+            Text(place.note ?? T("sky.here")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
             Text(sky.phaseText).font(InkFont.text(15)).foregroundStyle(Ink.mute)
         }
         SkyArc(model: sky)
         InkButton(title: T("sky.start"), systemImage: "camera.viewfinder") { Task { await start() } }
-        if !place.isHere {
-            InkLink(title: T("sky.uselocation"), systemImage: "location") { sensors.locate() }.frame(maxWidth: .infinity)
-        }
+        InkLink(title: T(place.isHere ? "sky.updatelocation" : "sky.uselocation"), systemImage: "location") { sensors.locate() }
+            .frame(maxWidth: .infinity)
         VStack(spacing: 0) {
             ForEach(rows.filter(\.isUp)) { row($0) }
             let below = rows.filter { !$0.isUp }
@@ -125,7 +126,7 @@ struct SkyScreen: View {
     private var camera: some View {
         ZStack {
             if cameraAllowed { CameraPreview().ignoresSafeArea() } else { Color.black.ignoresSafeArea() }
-            if let place { SkyOverlay(sensors: sensors, place: place, natal: birth.map { NatalChart(birth: $0).positions }).ignoresSafeArea() }
+            if let place { SkyOverlay(sensors: sensors, place: place, chart: birth.map { NatalChart(birth: $0) }).ignoresSafeArea() }
             VStack(spacing: 10) {
                 HStack {
                     Spacer()
@@ -154,7 +155,7 @@ struct SkyScreen: View {
     /// Blatt unten in der Kamera (aus s3-v3): Planet wählen, Satz „steht gerade dort“ mit Höhe, Richtung und Geburtsstand.
     private var focusCard: some View {
         let item = place.flatMap { place in SkyRow.all(at: .now, place: place).first { $0.body == focus } }
-        let natal = birth.flatMap { NatalChart(birth: $0).reliable[focus] }
+        let natal = birth.flatMap { TransitText.birthPosition(NatalChart(birth: $0), focus) }
         return VStack(alignment: .leading, spacing: 10) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -180,7 +181,7 @@ struct SkyScreen: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let natal {
-                Text(T("sky.natal", TransitText.degree(natal.longitude)))
+                Text(T("sky.natal", natal))
                     .font(InkFont.small())
                     .foregroundStyle(Ink.mute)
             }
@@ -192,7 +193,8 @@ struct SkyScreen: View {
     private var statusText: String {
         if !cameraAllowed { return T("sky.camera.denied") }
         if !sensors.hasMotion { return T("sky.nomotion") }
-        return place?.isHere == true ? T("sky.hint") : T("sky.nolocation")
+        guard let place else { return T("sky.noplace") }
+        return place.isHere ? T("sky.hint") : (place.birthPlace == nil ? place.note ?? "" : T("sky.nolocation"))
     }
 
     private var statusLine: some View {
@@ -224,24 +226,49 @@ final class SkySensors: NSObject, CLLocationManagerDelegate {
     var azimuth: Double = 0
     var altitude: Double = 0
     var roll: Double = 0
-    var location: CLLocationCoordinate2D?
+    /// Zählt neue Standorte dieser Sitzung.
+    private(set) var fixes = 0
     private(set) var hasMotion = true
     enum Problem { case none, denied, failed }
     private(set) var problem: Problem = .none
 
     @ObservationIgnored private let motion = CMMotionManager()
     @ObservationIgnored private let locations = CLLocationManager()
+    @ObservationIgnored private var wantsLocation = false
 
     /// Standort einmal holen (fragt beim ersten Mal um Erlaubnis).
     func locate() {
         problem = .none
+        wantsLocation = true
         locations.delegate = self
         locations.desiredAccuracy = kCLLocationAccuracyKilometer
         switch locations.authorizationStatus {
         case .notDetermined: locations.requestWhenInUseAuthorization()
-        case .denied, .restricted: problem = .denied
+        case .denied, .restricted:
+            forgetPlace()
+            problem = .denied
         default: locations.requestLocation()
         }
+    }
+
+    /// Beim Öffnen von „Heute“ und „Himmel“: Ist der Standort erlaubt und nicht mehr aktuell, wird er still neu geholt. Fragt nie um
+    /// Erlaubnis. Wurde sie entzogen, vergisst die App den gemerkten Standort.
+    func refreshIfStale() {
+        switch locations.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways:
+            guard SkyPlace.current(birth: nil)?.isHere != true else { return }
+            locations.delegate = self
+            locations.desiredAccuracy = kCLLocationAccuracyKilometer
+            locations.requestLocation()
+        case .denied, .restricted: forgetPlace()
+        default: break
+        }
+    }
+
+    private func forgetPlace() {
+        guard SkyPlace.current(birth: nil) != nil else { return }
+        SkyPlace.forget()
+        fixes += 1
     }
 
     func start() {
@@ -266,20 +293,24 @@ final class SkySensors: NSObject, CLLocationManagerDelegate {
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let c = locations.last?.coordinate else { return }
-        location = c
         problem = .none
         // Für „Heute“ gemerkt: auf 0,1° gerundet (etwa 10 km), nur auf dem Gerät.
         SkyPlace.remember(latitude: c.latitude, longitude: c.longitude)
+        fixes += 1
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        guard wantsLocation else { return }
         problem = (error as? CLError)?.code == .denied ? .denied : .failed
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         switch manager.authorizationStatus {
-        case .authorizedWhenInUse, .authorizedAlways: manager.requestLocation()
-        case .denied, .restricted: problem = .denied
+        case .authorizedWhenInUse, .authorizedAlways: if wantsLocation { manager.requestLocation() }
+        case .denied, .restricted:
+            forgetPlace()
+            // Nur melden, wenn hier jemand den Standort wollte; beim stillen Auffrischen genügt der Ort in der Kopfzeile.
+            if wantsLocation { problem = .denied }
         default: break
         }
     }
@@ -323,7 +354,7 @@ struct SkyPose: Equatable {
 struct SkyOverlay: View {
     let sensors: SkySensors
     let place: SkyPlace
-    let natal: [Planet: EclipticPosition]?
+    let chart: NatalChart?
 
     /// Ein sichtbarer Himmelskörper mit Bildschirm-Position (0…1).
     private struct Placed: Identifiable {
@@ -404,8 +435,8 @@ struct SkyOverlay: View {
             Text(TransitText.body(body))
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.white)
-            if let natal, let p = natal[body] {
-                Text(T("sky.natal", TransitText.degree(p.longitude)))
+            if let natal = chart.flatMap({ TransitText.birthPosition($0, body) }) {
+                Text(T("sky.natal", natal))
                     .font(.system(size: 10))
                     .foregroundStyle(.white.opacity(0.8))
             }

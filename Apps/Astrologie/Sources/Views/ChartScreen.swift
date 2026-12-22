@@ -260,15 +260,22 @@ struct CompanionForm: View {
 /// Rechnung hinter einem Vergleich: die stärksten Winkel zwischen zwei Menschen. Fehlt eine Geburtszeit, bleibt deren Mond draußen.
 struct Synastry {
     let links: [Aspect]
-    /// Anteil leichter Verbindungen (0…1).
+    /// Anteil der Konjunktionen (0…1): Beide betonen dasselbe. Das ist weder leicht noch gegensätzlich, sondern ähnlich.
+    let sameness: Double
+    /// Anteil leichter Verbindungen unter den übrigen (0…1).
     let harmony: Double
 
     init(_ mine: NatalChart, _ theirs: NatalChart) {
         links = Array(Aspects.between(mine.reliable, theirs.reliable).filter { $0.a != .node && $0.b != .node }.prefix(8))
-        harmony = links.isEmpty ? 0.5 : Double(links.filter { $0.kind == .trine || $0.kind == .sextile }.count) / Double(links.count)
+        let others = links.filter { $0.kind != .conjunction }
+        sameness = links.isEmpty ? 0 : Double(links.count - others.count) / Double(links.count)
+        harmony = others.isEmpty ? 0.5 : Double(others.filter { !$0.kind.isTense }.count) / Double(others.count)
     }
 
-    var key: String { harmony >= 0.6 ? "compare.easy" : (harmony <= 0.3 ? "compare.growth" : "compare.mixed") }
+    var key: String {
+        if sameness >= 0.5 { return "compare.same" }
+        return harmony >= 0.6 ? "compare.easy" : (harmony <= 0.3 ? "compare.growth" : "compare.mixed")
+    }
 }
 
 /// Ergebnis eines Vergleichs: gemeinsamer Kreis, Sonne/Mond/Aszendent der Person und die stärksten Verbindungen mit Satz.
@@ -289,7 +296,7 @@ struct CompareDetail: View {
                 VStack(alignment: .leading, spacing: 20) {
                     Text(T(result.key, companion.displayName)).font(InkFont.lead(22)).foregroundStyle(Ink.ink)
                     VStack(spacing: 8) {
-                        BirthWheel(chart: me, other: them.positions, selected: $selected)
+                        BirthWheel(chart: me, other: them, selected: $selected)
                             .frame(maxWidth: 320)
                             .frame(maxWidth: .infinity)
                         Text(T("compare.rings", companion.displayName)).font(InkFont.small()).foregroundStyle(Ink.mute)

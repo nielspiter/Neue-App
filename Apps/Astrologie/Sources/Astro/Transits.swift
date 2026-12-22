@@ -1,11 +1,15 @@
 import Foundation
 
-/// Tagesdeutung: stärkste Transite (laufende Planeten zum Geburtshoroskop). Texte kommen aus Textbausteinen
-/// (Localizable: transit.<planet>.<aspekt>.<geburtsplanet>.*), nicht vom Server.
+/// Tagesdeutung: Transite (laufende Planeten zum Geburtshoroskop). Texte kommen aus Textbausteinen auf dem Gerät.
 public struct TransitHit: Equatable, Sendable {
     public var transiting: Body, natal: Body, kind: AspectKind
+    /// Abstand zum genauen Winkel in Grad (um 12 Uhr; beim Mond 0, weil er an diesem Tag genau wird).
     public var exactness: Double
     public var weight: Double
+    /// Sextil, Quadrat und Trigon gibt es je Umlauf zweimal: davor (false) und danach (true).
+    public var isSecond = false
+    /// Nur beim Mond: der Augenblick, in dem der Winkel genau ist.
+    public var exactAt: Date?
 }
 
 public enum Transits {
@@ -33,24 +37,50 @@ public enum Transits {
         let now = Ephemeris.positions(at: date)
         return Aspects.between(now, natal, orbFactor: 0.5)
             .filter { $0.a != .node }
-            .map { a in
+            .map { a -> TransitHit in
                 let tight = 1 - a.exactness / (a.kind.orb * 0.5)
                 return TransitHit(transiting: a.a, natal: a.b, kind: a.kind, exactness: a.exactness,
-                                  weight: speedWeight(a.a) * natalWeight(a.b) * (0.4 + 0.6 * tight))
+                                  weight: speedWeight(a.a) * natalWeight(a.b) * (0.4 + 0.6 * tight),
+                                  isSecond: a.kind.isDouble && Ephemeris.norm((now[a.a]?.longitude ?? 0) - (natal[a.b]?.longitude ?? 0)) > 180)
             }
             .sorted { $0.weight > $1.weight }
             .prefix(limit).map { $0 }
     }
 
-    /// Ton des Tages: harmonisch (Trigon/Sextil) gegen fordernd (Quadrat/Opposition); Konjunktion neutral.
-    public static func tone(_ hits: [TransitHit]) -> Double {
-        var s = 0.0, w = 0.0
-        for h in hits {
-            let v: Double
-            switch h.kind { case .trine, .sextile: v = 1; case .square, .opposition: v = -1; case .conjunction: v = 0 }
-            s += v * h.weight; w += h.weight
+    /// Alle Transite eines Kalendertags, vollständig: Der Mond (etwa 13° am Tag) zählt an dem Tag, an dem sein Winkel genau wird,
+    /// alle anderen, wenn sie um 12 Uhr im Orbis stehen. Zuerst der Mond nach Uhrzeit, dann die übrigen nach Gewicht.
+    public static func day(natal: [Body: EclipticPosition], start: Date, noon: Date, end: Date) -> [TransitHit] {
+        moonHits(natal: natal, from: start, to: end) + today(natal: natal, at: noon, limit: .max).filter { $0.transiting != .moon }
+    }
+
+    /// Jeder Winkel des Mondes zum Geburtshoroskop, der zwischen `from` (eingeschlossen) und `to` (ausgeschlossen) genau wird.
+    static func moonHits(natal: [Body: EclipticPosition], from: Date, to: Date) -> [TransitHit] {
+        func moon(_ t: Double) -> Double {
+            Ephemeris.position(of: .moon, jdUT: Ephemeris.julianDay(Date(timeIntervalSinceReferenceDate: t))).longitude
         }
-        return w > 0 ? s / w : 0
+        let first = from.timeIntervalSinceReferenceDate, last = to.timeIntervalSinceReferenceDate
+        let begin = moon(first), sweep = Ephemeris.norm(moon(last) - begin)
+        guard last > first, sweep > 0 else { return [] }
+        var out: [TransitHit] = []
+        for (body, position) in natal {
+            for kind in AspectKind.allCases {
+                for second in kind.isDouble ? [false, true] : [false] {
+                    let target = Ephemeris.norm(position.longitude + (second ? 360 - kind.rawValue : kind.rawValue))
+                    let ahead = Ephemeris.norm(target - begin)
+                    guard ahead < sweep else { continue }
+                    // Der Mond läuft fast gleichmäßig: Drei Schritte genügen für wenige Sekunden.
+                    var t = first + ahead / sweep * (last - first)
+                    for _ in 0..<3 {
+                        var off = Ephemeris.norm(target - moon(t))
+                        if off > 180 { off -= 360 }
+                        t = min(last, max(first, t + off / sweep * (last - first)))
+                    }
+                    out.append(TransitHit(transiting: .moon, natal: body, kind: kind, exactness: 0, weight: speedWeight(.moon) * natalWeight(body),
+                                          isSecond: second, exactAt: Date(timeIntervalSinceReferenceDate: t)))
+                }
+            }
+        }
+        return out.sorted { ($0.exactAt ?? from, $0.natal.rawValue) < ($1.exactAt ?? from, $1.natal.rawValue) }
     }
 
     /// Wie lange ein Transit wirkt: vom Eintritt in den Orbis bis zum Austritt (auf etwa ein Hundertstel der Schrittweite genau).

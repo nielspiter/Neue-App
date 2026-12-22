@@ -8,58 +8,112 @@ struct DailyHint: Equatable, Identifiable {
 }
 
 /// Tagestext auf dem Gerät: ein Satz + 3 Tun / 3 Lassen, jedes mit Transit. Rein regelbasiert aus der eigenen Rechnung,
-/// ohne KI und ohne Netz. Ton: warm, klug, nie ruppig, keine Angst-Aussagen (SOLL X1/X2).
-/// Gerechnet wird immer mit dem Himmel von 12 Uhr mittags: Der Satz gilt für den ganzen Tag und ändert sich nicht bis Mitternacht.
+/// ohne KI und ohne Netz. Ton: warm, klug, nie ruppig, keine Angst-Aussagen und keine Vorhersagen, sondern Anregungen (SOLL X1/X2).
+///
+/// So entsteht der Satz: Der Mond bildet an fast jedem Tag ein bis fünf genaue Winkel zum eigenen Horoskop. Einer davon trägt den Tag
+/// (`lead`), und zu jedem Geburtsplaneten und Winkel gehört genau ein Satz. „Weil heute …“ nennt also immer den Stand, aus dem der
+/// Satz kommt. Derselbe Mond-Winkel kehrt erst nach 27 Tagen wieder, deshalb wiederholt sich der Satz im Alltag kaum.
+/// Gerechnet wird für den ganzen Kalendertag: Der Text ändert sich nicht bis Mitternacht.
 struct DailyReading: Equatable {
     let headlineKey: String
+    /// Der Transit hinter dem Satz; nil nur an den seltenen Tagen, an denen kein schneller Planet das Horoskop berührt.
+    let lead: TransitHit?
+    /// Alle Transite des Tages: zuerst `lead`, dann die übrigen Mond-Winkel nach Uhrzeit, dann die längeren nach Stärke.
     let hits: [TransitHit]
-    let tone: Double
     let dos: [DailyHint]
     let donts: [DailyHint]
     /// Mittag des Tages, für den dieser Text gilt.
     let reference: Date
 
     static let bodies: [Body] = [.sun, .moon, .mercury, .venus, .mars, .jupiter, .saturn, .uranus, .neptune, .pluto]
+    /// Diese Planeten wechseln ihre Winkel in Stunden bis Tagen; nur sie dürfen Satz und Tipps begründen. Die langsamen stehen mit
+    /// Anfang und Ende unter „Tiefer schauen“.
+    static let fast: Set<Body> = [.moon, .sun, .mercury, .venus, .mars]
+    static let quietCount = 3
 
     /// Mittag des Kalendertags (12 Uhr Ortszeit).
     static func noon(of date: Date, calendar: Calendar = .current) -> Date {
         calendar.date(bySettingHour: 12, minute: 0, second: 0, of: date) ?? date
     }
 
+    /// Alle Transite eines Kalendertags (ohne Mondknoten). Eine Quelle für „Heute“, Tagebuch, Export und Muster-Bericht.
+    static func transits(natal: [Body: EclipticPosition], date: Date, calendar: Calendar = .current) -> [TransitHit] {
+        let start = calendar.startOfDay(for: date)
+        let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
+        return Transits.day(natal: natal.filter { $0.key != .node }, start: start, noon: noon(of: date, calendar: calendar), end: end)
+    }
+
     init(natal: [Body: EclipticPosition], date: Date, calendar: Calendar = .current) {
         let noon = Self.noon(of: date, calendar: calendar)
         reference = noon
-        let hits = Transits.today(natal: natal, at: noon, limit: 6)
-        self.hits = hits
-        tone = Transits.tone(hits)
         let day = calendar.ordinality(of: .day, in: .year, for: date) ?? 1
-        let variant = day % 4 + 1
-        let mood = tone > 0.25 ? "good" : (tone < -0.25 ? "hard" : "mixed")
-        headlineKey = "day.\(mood).\(variant)"
+        let all = Self.transits(natal: natal, date: date, calendar: calendar)
+        let lead = Self.lead(all, at: noon, day: day)
+        self.lead = lead
+        hits = (lead.map { [$0] } ?? []) + all.filter { $0 != lead }
+        headlineKey = lead.map(Self.key) ?? "day.quiet.\(day % Self.quietCount + 1)"
 
+        // Tipps nach dem berührten Geburtsplaneten, jeder nur einmal: So rät die App nie bei demselben Thema zu und ab.
         var dos: [DailyHint] = [], donts: [DailyHint] = []
-        func add(_ hit: TransitHit, to list: inout [DailyHint], _ prefix: String) -> Bool {
-            let key = "\(prefix).\(hit.transiting.rawValue)"
-            guard list.count < 3, !list.contains(where: { $0.key == key }) else { return false }
-            list.append(DailyHint(key: key, hit: hit))
-            return true
-        }
-        for hit in hits {
-            switch hit.kind {
-            case .trine, .sextile: _ = add(hit, to: &dos, "do")
-            case .square, .opposition: _ = add(hit, to: &donts, "dont")
-            case .conjunction: if !add(hit, to: &dos, "do") { _ = add(hit, to: &donts, "dont") }
-            }
+        var used = Set<Body>()
+        let blocked = Self.clashes[headlineKey] ?? []
+        // Mond-Winkel zuerst; Sonne bis Mars gelten Tage bis Wochen und kommen deshalb reihum dran.
+        let longer = hits.filter { Self.fast.contains($0.transiting) && $0.transiting != .moon && $0 != lead }
+        let turn = longer.isEmpty ? 0 : day % longer.count
+        let order = hits.filter { $0 == lead || $0.transiting == .moon } + longer[turn...] + longer[..<turn]
+        for hit in order where !used.contains(hit.natal) {
+            let good = !hit.kind.isTense
+            let key = "\(good ? "do" : "dont").\(hit.natal.rawValue)"
+            guard !blocked.contains(key), (good ? dos : donts).count < 3 else { continue }
+            used.insert(hit.natal)
+            if good { dos.append(DailyHint(key: key, hit: hit)) } else { donts.append(DailyHint(key: key, hit: hit)) }
         }
         // Auffüllen mit ruhigen Alltags-Tipps (wechseln täglich, damit sich nichts wiederholt: SOLL X3).
         func fill(_ list: inout [DailyHint], _ prefix: String) {
-            for n in 0..<6 where list.count < 3 { list.append(DailyHint(key: "\(prefix).generic.\((day + n) % 6 + 1)", hit: nil)) }
+            for n in 0..<6 where list.count < 3 {
+                let key = "\(prefix).generic.\((day * 2 + n) % 6 + 1)"
+                if !blocked.contains(key) { list.append(DailyHint(key: key, hit: nil)) }
+            }
         }
         fill(&dos, "do")
         fill(&donts, "dont")
         self.dos = dos
         self.donts = donts
     }
+
+    /// Der tragende Transit: einer der drei gewichtigsten Mond-Winkel des Tages. Welcher, wechselt mit jedem Mondumlauf, damit nicht jeden
+    /// Monat dieselben Sätze kommen. Ohne Mond-Winkel reihum einer von Sonne, Merkur, Venus und Mars.
+    static func lead(_ hits: [TransitHit], at noon: Date, day: Int) -> TransitHit? {
+        let moon = hits.filter { $0.transiting == .moon }
+            .sorted { $0.weight == $1.weight ? ($0.exactAt ?? noon) < ($1.exactAt ?? noon) : $0.weight > $1.weight }
+            .prefix(3)
+        guard !moon.isEmpty else {
+            let others = hits.filter { fast.contains($0.transiting) }
+            return others.isEmpty ? nil : others[day % others.count]
+        }
+        let orbit = Int((noon.timeIntervalSinceReferenceDate / (27.3217 * 86_400)).rounded(.down))
+        return moon[((orbit % moon.count) + moon.count) % moon.count]
+    }
+
+    /// Satz zum Transit, z. B. "day.venus.trine.2" (Geburts-Venus, zweites Trigon des Umlaufs).
+    static func key(_ hit: TransitHit) -> String {
+        "day.\(hit.natal.rawValue).\(hit.kind)" + (hit.kind.isDouble ? (hit.isSecond ? ".2" : ".1") : "")
+    }
+
+    /// Tipps, die dem Satz des Tages widersprechen würden.
+    static let clashes: [String: Set<String>] = [
+        "day.sun.opposition": ["do.saturn"],
+        "day.moon.square.1": ["do.saturn", "do.mercury"],
+        "day.mars.square.1": ["do.mercury"],
+        "day.neptune.square.2": ["do.saturn"],
+        "day.uranus.opposition": ["do.saturn"],
+        "day.saturn.trine.2": ["do.uranus"],
+        "day.mercury.trine.1": ["dont.generic.4"],
+        "day.pluto.sextile.2": ["dont.generic.4"],
+        "day.venus.trine.2": ["dont.generic.3"],
+        "day.jupiter.sextile.2": ["dont.generic.3"],
+        "day.jupiter.trine.1": ["dont.generic.3", "dont.jupiter"]
+    ]
 }
 
 extension TransitHit {
@@ -68,15 +122,17 @@ extension TransitHit {
 }
 
 /// Muster-Bericht aus dem Tagebuch (SOLL V2). Ehrlich heißt hier: Behauptet wird nur, was reiner Zufall fast nie schafft.
-/// Dafür mischt die App die Stimmungen 400-mal neu (in Blöcken von 3 bis 12 Tagen, weil gute und schlechte Tage oft zusammenhängen) und
+/// Dafür mischt die App die Stimmungen 2000-mal neu (in Blöcken von 3 bis 12 Tagen, weil gute und schlechte Tage oft zusammenhängen) und
 /// vergleicht jeden Fund mit dem STÄRKSTEN Zufallsfund über alle geprüften Transite. „Kein Zusammenhang“ ist ein gleichwertiges Ergebnis.
-struct PatternReport: Equatable {
-    struct Day: Equatable {
+/// Geprüft wird nur an festen Tagen (14, 28, 56, 112 …), nicht bei jedem Öffnen: Wer jeden Tag neu nachsieht, findet sonst irgendwann
+/// zufällig etwas. Die erlaubte Fehlerquote ist auf die Prüftage verteilt und ergibt zusammen höchstens 5 %.
+struct PatternReport: Equatable, Sendable {
+    struct Day: Equatable, Sendable {
         var mood: Double
         var keys: Set<String>
     }
 
-    struct Finding: Equatable {
+    struct Finding: Equatable, Sendable {
         let key: String
         let days: Int
         let moodWith: Double
@@ -87,19 +143,37 @@ struct PatternReport: Equatable {
     }
 
     static let minimumDays = 14
-    static let shuffles = 400
+    static let shuffles = 2000
+    /// Zugelassene Zufallsfunde je Prüftag; danach halbiert sich der Wert mit jeder Verdopplung. Summe über alle Prüftage ≤ 5 %.
+    static let limits = [0.005, 0.01, 0.015, 0.01]
+
+    /// Tagebuch-Tage insgesamt.
     let days: Int
+    /// So viele (die ersten) Tage sind ausgewertet; 0, solange es zu wenige sind.
+    let checkedDays: Int
     let average: Double
     let findings: [Finding]
-    var isReady: Bool { days >= Self.minimumDays }
+    var isReady: Bool { checkedDays > 0 }
+    /// Nächster Prüftag.
+    var nextCheck: Int { checkedDays == 0 ? Self.minimumDays : checkedDays * 2 }
 
-    /// Mehrere Einträge an einem Tag zählen als ein Tag (Mittel der Stimmung). Dazu kommt je Tag, ob leichte oder fordernde
-    /// Transite überwogen haben.
-    static func days(from entries: [(date: Date, mood: Int, keys: [String])], calendar: Calendar = .current) -> [Day] {
+    /// Letzter erreichter Prüftag und seine Grenze.
+    static func check(for days: Int) -> (days: Int, limit: Double)? {
+        guard days >= minimumDays else { return nil }
+        var at = minimumDays, step = 0
+        while at * 2 <= days { at *= 2; step += 1 }
+        let limit = step < limits.count ? limits[step] : (limits.last ?? 0) / pow(2, Double(step - limits.count + 1))
+        return (at, limit)
+    }
+
+    /// Mehrere Einträge an einem Tag zählen als ein Tag (Mittel der Stimmung). Die Transite werden für jeden Tag vollständig und mit dem
+    /// heutigen Geburtshoroskop gerechnet (`transits`), nicht aus alten Einträgen gelesen. Dazu kommt je Tag, ob leichte oder fordernde
+    /// überwogen haben.
+    static func days(from entries: [(date: Date, mood: Int)], calendar: Calendar = .current, transits: (Date) -> [String]) -> [Day] {
         let groups = Dictionary(grouping: entries) { calendar.startOfDay(for: $0.date) }
         return groups.keys.sorted().map { start in
             let list = groups[start] ?? []
-            var keys = Set(list.flatMap(\.keys))
+            var keys = Set(transits(start))
             let easy = keys.filter { $0.contains(".trine.") || $0.contains(".sextile.") }.count
             let hard = keys.filter { $0.contains(".square.") || $0.contains(".opposition.") }.count
             if easy >= hard + 2 { keys.insert("tone.good") }
@@ -108,15 +182,23 @@ struct PatternReport: Equatable {
         }
     }
 
-    init(days list: [Day]) {
+    /// Bericht für ein Tagebuch mit dem eigenen Horoskop.
+    static func make(entries: [(date: Date, mood: Int)], natal: [Body: EclipticPosition], calendar: Calendar = .current) -> PatternReport {
+        PatternReport(days: days(from: entries, calendar: calendar) { DailyReading.transits(natal: natal, date: $0, calendar: calendar).map(\.key) })
+    }
+
+    init(days all: [Day]) {
+        days = all.count
+        let check = Self.check(for: all.count)
+        checkedDays = check?.days ?? 0
+        let list = Array(all.prefix(checkedDays))
         let n = list.count
-        days = n
         let moods = list.map(\.mood)
         let total = moods.reduce(0, +)
         average = n == 0 ? 0 : total / Double(n)
         let mean = average
         let spread = n == 0 ? 0 : (moods.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(n)).squareRoot()
-        guard n >= Self.minimumDays, spread > 0.01 else { findings = []; return }
+        guard let check, spread > 0.01 else { findings = []; return }
 
         // Kandidaten: an mindestens 4 Tagen da, an mindestens 4 nicht, und mindestens dreimal neu aufgetreten.
         // (Ein langsamer Transit, der einmal drei Wochen am Stück gilt, ist eine Phase und kein Muster.)
@@ -154,7 +236,7 @@ struct PatternReport: Equatable {
             let chance = Double(1 + strongest.filter { $0 >= abs(s) - 1e-9 }.count) / Double(Self.shuffles + 1)
             let sum = at.map { moods[$0] }.reduce(0, +)
             let a = sum / Double(at.count), b = (total - sum) / Double(n - at.count)
-            if chance <= 0.05, abs(a - b) >= 0.5 {
+            if chance <= check.limit, abs(a - b) >= 0.5 {
                 found.append(Finding(key: key, days: at.count, moodWith: a, moodWithout: b, chance: chance))
             }
         }

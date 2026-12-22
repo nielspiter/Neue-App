@@ -1,6 +1,7 @@
 import Foundation
 import SwiftData
 import PhotoCore
+import Security
 import UserNotifications
 
 /// Altersgrenze 16 (SOLL P10): geprüft am eingegebenen Geburtsdatum.
@@ -46,8 +47,7 @@ enum DailyReminder {
             guard let day = calendar.date(byAdding: .day, value: offset, to: now),
                   let date = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day), date > now else { return nil }
             let reading = DailyReading(natal: natal, date: date, calendar: calendar)
-            var body = T(reading.headlineKey)
-            if let first = reading.hits.first { body += "\n" + T("today.because", TransitText.why(first)) }
+            let body = T(reading.headlineKey) + "\n" + TransitText.because(reading)
             return Note(id: "aspekta.day.\(offset)", date: date, title: T("reminder.title"), body: body)
         }
     }
@@ -87,12 +87,26 @@ enum AppData {
         for person in (try? context.fetch(FetchDescriptor<Companion>())) ?? [] { context.delete(person) }
         try? context.save()
         Reminders.cancel(DailyReminder.ids())
-        for key in [BirthStore.key, SkyPlace.latKey, SkyPlace.lonKey, DailyReminder.enabledKey, DailyReminder.hourKey,
+        for key in SkyPlace.keys + [BirthStore.key, DailyReminder.enabledKey, DailyReminder.hourKey,
                     StartPage.key, HouseChoice.key] {
             defaults.removeObject(forKey: key)
         }
         DiaryExport.removeFile()
+        Thumbnails.clear()
+        AnalysisCache.clear()
+        forgetDeviceID()
     }
+
+    /// Die zufällige Geräte-Kennung des Kerns (`DeviceID`) liegt im Schlüsselbund und überlebt dort sogar das Löschen der App.
+    /// Beim nächsten Auswerten entsteht eine neue. Der Zähler der Gratis-Auswertungen bleibt; das steht in der Rückfrage.
+    static let deviceIDQuery: [String: Any] = [
+        kSecClass as String: kSecClassGenericPassword,
+        kSecAttrService as String: Bundle.main.bundleIdentifier ?? "photocore",
+        kSecAttrAccount as String: "device-id"
+    ]
+
+    @discardableResult
+    static func forgetDeviceID() -> OSStatus { SecItemDelete(deviceIDQuery as CFDictionary) }
 }
 
 /// Häuser-System (SOLL P1): Placidus oder ganze Zeichen.
@@ -113,21 +127,21 @@ enum DiaryExport {
         return "\"" + safe.replacingOccurrences(of: "\"", with: "\"\"") + "\""
     }
 
-    static func text(_ entries: [DiaryEntry]) -> String {
+    static func text(_ entries: [DiaryEntry], birth: BirthData?) -> String {
         let formatter = ISO8601DateFormatter()
         formatter.timeZone = .current
         var lines = ["date;mood;text;keywords;photo_sentence;transits;photo"]
         for e in entries {
             lines.append([field(formatter.string(from: e.createdAt)), String(e.mood), field(e.text), field(e.keywords.joined(separator: ", ")),
-                          field(e.reflection), field(e.transitKeys.joined(separator: " ")), e.photo == nil ? "0" : "1"].joined(separator: ";"))
+                          field(e.reflection), field(DiaryStore.transitKeys(of: e, birth: birth).joined(separator: " ")), e.photo == nil ? "0" : "1"].joined(separator: ";"))
         }
         return lines.joined(separator: "\n") + "\n"
     }
 
-    static func write(_ entries: [DiaryEntry]) -> URL? {
+    static func write(_ entries: [DiaryEntry], birth: BirthData?) -> URL? {
         do {
             // BOM: Excel erkennt so die Umlaute.
-            try ("\u{FEFF}" + text(entries)).write(to: url, atomically: true, encoding: .utf8)
+            try ("\u{FEFF}" + text(entries, birth: birth)).write(to: url, atomically: true, encoding: .utf8)
             return url
         } catch {
             return nil

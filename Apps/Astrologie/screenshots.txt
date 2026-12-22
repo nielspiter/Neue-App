@@ -4,6 +4,7 @@
 3-heute -shotStage 2 -seedDemo YES -shotNow 1797602400
 3-heute-abend -shotStage 2 -seedDemo YES -shotNow 1797616800
 3-heute-unten -shotStage 2 -seedDemo YES -shotNow 1797602400 -shotBottom YES
+3-heute-tiefer -shotStage 2 -seedDemo YES -shotNow 1797602400 -shotTransits YES -shotBottom YES
 4-horoskop -shotStage 2 -seedDemo YES -startTab chart
 4-horoskop-alle -shotStage 2 -seedDemo YES -startTab chart -shotAllPositions YES -shotBottom YES
 4-vergleich -shotStage 2 -seedDemo YES -startTab chart -shotCompare YES

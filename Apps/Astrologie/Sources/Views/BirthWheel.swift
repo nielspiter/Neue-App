@@ -36,15 +36,16 @@ enum WheelLayout {
 
 /// Geburtsrad (D4): Kreis, zwölf Teilstriche mit den Tierkreiszeichen, Planeten als gezeichnete Zeichen;
 /// Sonne, Mond und Aszendent in Orange. Antippen wählt einen Planeten. Mit `other` steht die zweite Person im äußeren Ring.
+/// Gezeichnet wird nur, was sicher ist: Ohne Geburtszeit fehlt der Mond (auf beiden Seiten).
 struct BirthWheel: View {
     let chart: NatalChart
-    var other: [Planet: EclipticPosition]?
+    var other: NatalChart?
     @Binding var selected: Planet?
 
     private let glyph: CGFloat = 18
 
     private var offset: Double { chart.ascendant ?? 0 }
-    private var bodies: [Planet] { DailyReading.bodies.filter { chart.positions[$0] != nil } }
+    private var bodies: [Planet] { DailyReading.bodies.filter { chart.reliable[$0] != nil } }
 
     private struct Rings {
         let center: CGPoint, outer: CGFloat, signs: CGFloat, inner: CGFloat, others: CGFloat, planets: CGFloat, aspects: CGFloat
@@ -111,9 +112,9 @@ struct BirthWheel: View {
         }
 
         // Verbindungen: fein im Hintergrund, die des gewählten Planeten deutlich.
-        let links = other.map { Aspects.between(chart.reliable, $0) } ?? Aspects.between(chart.reliable, chart.reliable, sameChart: true)
+        let links = other.map { Aspects.between(chart.reliable, $0.reliable) } ?? Aspects.between(chart.reliable, chart.reliable, sameChart: true)
         for link in links where link.a != .node && link.b != .node && link.kind != .conjunction {
-            guard let a = chart.positions[link.a], let b = (other ?? chart.positions)[link.b] else { continue }
+            guard let a = chart.reliable[link.a], let b = (other ?? chart).reliable[link.b] else { continue }
             let active = selected == link.a || (other == nil && selected == link.b)
             if other != nil && !active { continue }
             let tense = link.kind == .square || link.kind == .opposition
@@ -131,7 +132,7 @@ struct BirthWheel: View {
         }
 
         if let other {
-            let longitudes = Dictionary(uniqueKeysWithValues: DailyReading.bodies.compactMap { body in other[body].map { (body, $0.longitude) } })
+            let longitudes = Dictionary(uniqueKeysWithValues: DailyReading.bodies.compactMap { body in other.reliable[body].map { (body, $0.longitude) } })
             let gap = Double(glyph + 4) / Double(rings.others) * 180 / .pi
             for (body, longitude) in WheelLayout.spread(longitudes, gap: gap) {
                 GlyphData.draw(GlyphData.planets[body] ?? "", in: context, at: point(longitude, rings.others), size: 16, color: Ink.mute, weight: 1.3)

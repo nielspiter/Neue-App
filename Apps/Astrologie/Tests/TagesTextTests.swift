@@ -13,17 +13,98 @@ final class TagesTextTests: XCTestCase {
         return c
     }
 
-    func testDailyReadingHasThreeDosAndDontsWithoutRepeats() {
-        let natal = natal(3)
-        var headlines = Set<String>()
-        for offset in 0..<30 {
-            let reading = DailyReading(natal: natal, date: Date(timeIntervalSince1970: 1_800_000_000 + Double(offset) * 86_400))
+    // MARK: Tagessatz (N2)
+
+    /// 12 Personen, je 60 Tage in Wien.
+    private func forEachDay(_ run: (_ natal: [Planet: EclipticPosition], _ noon: Date, _ reading: DailyReading) -> Void) {
+        for person in 0..<12 {
+            let n = natal(person * 5)
+            for day in 0..<60 {
+                let noon = vienna.date(from: DateComponents(year: 2027, month: 1, day: 1 + person * 20 + day, hour: 12))!
+                run(n, noon, DailyReading(natal: n, date: noon, calendar: vienna))
+            }
+        }
+    }
+
+    /// „Weil heute …“ nennt den Stand, aus dem der Satz kommt, und dieser Stand gilt an diesem Tag wirklich.
+    func testSentenceComesFromATransitThatIsRealOnThatDay() {
+        var moonDays = 0, days = 0
+        forEachDay { n, noon, reading in
+            days += 1
+            guard let lead = reading.lead else { return XCTAssertTrue(reading.headlineKey.hasPrefix("day.quiet.")) }
+            XCTAssertEqual(reading.headlineKey, DailyReading.key(lead))
+            XCTAssertTrue(reading.headlineKey.hasPrefix("day.\(lead.natal.rawValue).\(lead.kind)"))
+            XCTAssertEqual(reading.hits.first, lead)
+            let moment = lead.exactAt ?? noon
+            let sky = Ephemeris.position(of: lead.transiting, jdUT: Ephemeris.julianDay(moment)).longitude
+            let off = abs(Aspects.separation(sky, n[lead.natal]!.longitude) - lead.kind.rawValue)
+            if lead.transiting == .moon {
+                moonDays += 1
+                XCTAssertTrue(self.vienna.isDate(moment, inSameDayAs: noon))
+                XCTAssertLessThan(off, 0.01, "genau zum genannten Zeitpunkt")
+            } else {
+                XCTAssertLessThanOrEqual(off, lead.kind.orb * 0.5)
+            }
+        }
+        XCTAssertGreaterThan(Double(moonDays) / Double(days), 0.9)
+    }
+
+    /// SOLL X3: Im Alltag wiederholt sich der Satz kaum (vorher 12 Sätze, etwa 7 verschiedene in 30 Tagen).
+    func testSentencesHardlyRepeatWithinAMonth() {
+        var repeats = 0, days = 0
+        for person in 0..<20 {
+            let n = natal(person * 3)
+            let keys = (0..<30).map { DailyReading(natal: n, date: Date(timeIntervalSince1970: 1_800_000_000 + Double($0) * 86_400), calendar: vienna).headlineKey }
+            repeats += 30 - Set(keys).count
+            days += 30
+            XCTAssertGreaterThanOrEqual(Set(keys).count, 20, "Person \(person)")
+        }
+        XCTAssertLessThan(Double(repeats) / Double(days), 0.10)
+    }
+
+    /// Nie beim selben Thema zu- und abraten, nie gegen den Satz des Tages.
+    func testTipsNeverContradictEachOtherOrTheSentence() {
+        forEachDay { _, _, reading in
             XCTAssertEqual(Set(reading.dos.map(\.key)).count, 3)
             XCTAssertEqual(Set(reading.donts.map(\.key)).count, 3)
-            headlines.insert(reading.headlineKey)
+            let good = Set(reading.dos.compactMap { $0.hit?.natal }), bad = Set(reading.donts.compactMap { $0.hit?.natal })
+            XCTAssertTrue(good.isDisjoint(with: bad))
+            if let lead = reading.lead { XCTAssertFalse((lead.kind.isTense ? good : bad).contains(lead.natal)) }
+            let blocked = DailyReading.clashes[reading.headlineKey] ?? []
+            XCTAssertTrue(blocked.isDisjoint(with: Set((reading.dos + reading.donts).map(\.key))))
         }
-        // SOLL X3: über 30 Tage nicht immer derselbe Satz.
-        XCTAssertGreaterThan(headlines.count, 3)
+    }
+
+    /// Jeder mögliche Satz ist da und einmalig, in allen acht Sprachen.
+    func testEverySentenceExistsInEveryLanguage() throws {
+        var keys = (1...DailyReading.quietCount).map { "day.quiet.\($0)" }
+        for body in DailyReading.bodies {
+            for kind in AspectKind.allCases {
+                for second in kind.isDouble ? [false, true] : [false] {
+                    keys.append(DailyReading.key(TransitHit(transiting: .moon, natal: body, kind: kind, exactness: 0, weight: 1, isSecond: second)))
+                }
+            }
+        }
+        XCTAssertEqual(Set(keys).count, 83)
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let bundle = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:)))
+            let texts = keys.map { bundle.localizedString(forKey: $0, value: "fehlt", table: nil) }
+            XCTAssertFalse(texts.contains("fehlt"), language)
+            XCTAssertEqual(Set(texts).count, keys.count, language)
+        }
+    }
+
+    /// Der Mond wird jeden Winkel genau an einem Tag genau: keiner fehlt, keiner zählt doppelt.
+    func testMoonTransitsAreCompleteOverOneOrbit() {
+        let n = natal(2).filter { $0.key != .node }
+        let start = vienna.date(from: DateComponents(year: 2027, month: 3, day: 10))!
+        var seen: [Date] = []
+        for day in 0..<120 {
+            let from = vienna.date(byAdding: .day, value: day, to: start)!, to = vienna.date(byAdding: .day, value: day + 1, to: start)!
+            seen += Transits.moonHits(natal: n, from: from, to: to).filter { $0.natal == .sun && $0.kind == .square && !$0.isSecond }.compactMap(\.exactAt)
+        }
+        XCTAssertTrue((4...5).contains(seen.count))
+        for (a, b) in zip(seen, seen.dropFirst()) { XCTAssertEqual(b.timeIntervalSince(a) / 86_400, 27.3, accuracy: 1) }
     }
 
     /// Aufgabe P6: ein Satz für den ganzen Tag, auch an den Tagen der Zeitumstellung.
@@ -54,24 +135,24 @@ final class TagesTextTests: XCTestCase {
 
     // MARK: Muster-Bericht (Aufgabe P1)
 
-    /// Echte Transit-Tage, dazu eine Stimmung nach Vorgabe.
+    /// Echte, vollständige Transit-Tage, dazu eine Stimmung nach Vorgabe.
     private func diary(_ i: Int, days: Int, mood: (Set<String>) -> Double) -> [PatternReport.Day] {
         let n = natal(i)
-        let entries = (0..<days).map { d -> (date: Date, mood: Int, keys: [String]) in
-            let date = Date(timeIntervalSince1970: 1_790_000_000 + Double(i * 3 + d) * 86_400)
-            return (date: date, mood: 3, keys: Transits.today(natal: n, at: date, limit: 6).map(\.key))
-        }
-        return PatternReport.days(from: entries).map { PatternReport.Day(mood: mood($0.keys), keys: $0.keys) }
+        let entries = (0..<days).map { d in (date: Date(timeIntervalSince1970: 1_790_000_000 + Double(i * 3 + d) * 86_400), mood: 3) }
+        return PatternReport.days(from: entries, calendar: vienna) { DailyReading.transits(natal: n, date: $0, calendar: self.vienna).map(\.key) }
+            .map { PatternReport.Day(mood: mood($0.keys), keys: $0.keys) }
+    }
+
+    /// Alle Berichte eines Tagebuchs, wie sie über die Zeit erscheinen.
+    private func alarmEver(_ days: [PatternReport.Day]) -> Bool {
+        [14, 28, 56, 112].contains { $0 <= days.count && !PatternReport(days: Array(days.prefix($0))).findings.isEmpty }
     }
 
     func testRandomMoodsAlmostNeverBecomeAPattern() {
         var random = SeededRandom(seed: 42)
         var alarms = 0
-        for i in 0..<200 {
-            let days = diary(i, days: [14, 28, 60][i % 3]) { _ in Double(Int.random(in: 1...5, using: &random)) }
-            if !PatternReport(days: days).findings.isEmpty { alarms += 1 }
-        }
-        XCTAssertLessThanOrEqual(alarms, 14, "höchstens rund 5 % von 200 (mit Zufalls-Spielraum 7 %)")
+        for i in 0..<60 where alarmEver(diary(i, days: 112, mood: { _ in Double(Int.random(in: 1...5, using: &random)) })) { alarms += 1 }
+        XCTAssertLessThanOrEqual(alarms, 6, "höchstens rund 5 % über ALLE Berichte zusammen: 3 von 60 (mit Zufalls-Spielraum 6)")
     }
 
     func testClearPatternIsFound() {
@@ -85,6 +166,42 @@ final class TagesTextTests: XCTestCase {
             if !PatternReport(days: days).findings.isEmpty { found += 1 }
         }
         XCTAssertGreaterThanOrEqual(found, 16)
+    }
+
+    /// N1: Nur an festen Tagen wird geprüft; dazwischen bleibt der Bericht derselbe.
+    func testReportIsOnlyRecalculatedOnFixedDays() {
+        var random = SeededRandom(seed: 3)
+        let days = diary(1, days: 60) { _ in Double(Int.random(in: 1...5, using: &random)) }
+        for (count, checked, next) in [(13, 0, 14), (14, 14, 28), (27, 14, 28), (28, 28, 56), (55, 28, 56), (60, 56, 112)] {
+            let report = PatternReport(days: Array(days.prefix(count)))
+            XCTAssertEqual(report.checkedDays, checked)
+            XCTAssertEqual(report.nextCheck, next)
+        }
+        XCTAssertEqual(PatternReport(days: Array(days.prefix(28))).findings, PatternReport(days: Array(days.prefix(55))).findings)
+        let limits = (0..<20).compactMap { PatternReport.check(for: 14 << $0)?.limit }
+        XCTAssertLessThanOrEqual(limits.reduce(0, +), 0.0501)
+    }
+
+    /// N1: Ein Transit, der jeden Tag gilt, kann die Stimmung nicht erklären. (Mit sechs gespeicherten je Tag fiel er zeitweise heraus und
+    /// wurde als Muster gemeldet.)
+    func testPermanentTransitIsNeverReported() {
+        for i in 0..<20 {
+            let n = natal(i)
+            let start = vienna.date(from: DateComponents(year: 2027, month: 2, day: 1))!
+            let dates = (0..<28).map { vienna.date(byAdding: .day, value: $0, to: start)! }
+            let keys = dates.map { Set(DailyReading.transits(natal: n, date: $0, calendar: vienna).map(\.key)) }
+            let permanent = keys.reduce(keys[0]) { $0.intersection($1) }
+            // Die Stimmung hängt daran, wie voll der Tag ist: genau der Fall, in dem früher Transite aus der Liste fielen.
+            let counts = keys.map(\.count).sorted(), middle = counts[counts.count / 2]
+            let entries = zip(dates, keys).map { (date: $0, mood: $1.count > middle ? 1 : 5) }
+            let report = PatternReport.make(entries: entries, natal: n, calendar: vienna)
+            XCTAssertTrue(permanent.isDisjoint(with: Set(report.findings.map(\.key))))
+            // Alle an diesem Tag gültigen Transite sind gezählt, nicht nur sechs.
+            for (date, day) in zip(dates, keys) {
+                let all = Transits.today(natal: n.filter { $0.key != .node }, at: DailyReading.noon(of: date, calendar: vienna), limit: .max)
+                XCTAssertTrue(Set(all.filter { $0.transiting != .moon }.map(\.key)).isSubset(of: day))
+            }
+        }
     }
 
     func testPatternNamesTheRightTransitAndDirection() {
@@ -103,8 +220,8 @@ final class TagesTextTests: XCTestCase {
 
     func testEntriesOfOneDayCountOnce() {
         let start = vienna.date(from: DateComponents(year: 2026, month: 12, day: 1, hour: 8))!
-        let entries = (0..<30).map { i in (date: start.addingTimeInterval(Double(i) * 600), mood: i % 2 == 0 ? 2 : 4, keys: ["moon.square.sun"]) }
-        let days = PatternReport.days(from: entries, calendar: vienna)
+        let entries = (0..<30).map { i in (date: start.addingTimeInterval(Double(i) * 600), mood: i % 2 == 0 ? 2 : 4) }
+        let days = PatternReport.days(from: entries, calendar: vienna) { _ in ["moon.square.sun"] }
         XCTAssertEqual(days.count, 1)
         XCTAssertEqual(days[0].mood, 3)
         XCTAssertFalse(PatternReport(days: days).isReady)
@@ -135,5 +252,43 @@ final class TagesTextTests: XCTestCase {
         }
         // Der Mond wechselt etwa alle 2,3 Tage das Zeichen.
         XCTAssertEqual(Double(both) / 60, 0.44, accuracy: 0.12)
+    }
+
+    /// N6: Ohne Geburtsort ist auch die Zeitzone offen. Alle Zeichen, die irgendwo auf der Erde möglich waren, stehen da.
+    func testUnknownPlaceNamesEveryPossibleSign() throws {
+        for i in 0..<60 {
+            var draft = BirthDraft(timeKnown: false)
+            draft.day = draft.day.addingTimeInterval(Double(i) * 86_400)
+            let chart = NatalChart(birth: try XCTUnwrap(draft.birthData(needsPlace: false)))
+            let c = BirthDraft.wall.dateComponents([.year, .month, .day], from: draft.day)
+            for zone in ["Australia/Sydney", "Pacific/Honolulu"] {
+                for hour in [0, 12, 23] {
+                    var local = Calendar(identifier: .gregorian)
+                    local.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+                    let real = try XCTUnwrap(local.date(from: DateComponents(year: c.year, month: c.month, day: c.day, hour: hour)))
+                    let moon = Ephemeris.position(of: .moon, jdUT: Ephemeris.julianDay(real)).longitude
+                    XCTAssertTrue(chart.signs(of: .moon).contains(Sign(longitude: moon)), "\(zone) \(real)")
+                }
+            }
+        }
+    }
+
+    /// N6: Die Himmels-Ansicht nennt nie einen geratenen Mond-Grad.
+    func testBirthPositionIsOnlyAsPreciseAsKnown() {
+        var birth = BirthData.demo
+        XCTAssertNotNil(TransitText.birthPosition(NatalChart(birth: birth), .moon))
+        birth.timeKnown = false
+        var unsure = 0
+        for i in 0..<60 {
+            birth.instant = BirthData.demo.instant.addingTimeInterval(Double(i) * 86_400)
+            let chart = NatalChart(birth: birth)
+            XCTAssertNil(TransitText.birthPosition(chart, .moon))
+            if chart.uncertainSigns[.sun] != nil {
+                unsure += 1
+                XCTAssertEqual(TransitText.birthPosition(chart, .sun), TransitText.signs(chart.signs(of: .sun)))
+            }
+        }
+        XCTAssertGreaterThan(unsure, 0)
+        XCTAssertTrue(TransitText.signs([.cancer, .leo, .virgo]).contains(", "))
     }
 }

@@ -64,7 +64,15 @@ final class AspektaTests: XCTestCase {
     }
 
     func testSupportCheck() {
-        XCTAssertTrue(SupportCheck.needsHelp("Ich will nicht mehr leben"))
-        XCTAssertFalse(SupportCheck.needsHelp("Schöner Tag im Park"))
+        // N8: jede Sprache, auch wenn die App gerade eine andere zeigt; mit und ohne Akzente.
+        for text in ["Ich will nicht mehr leben", "ich will sterben", "I want to die", "I don’t want to live", "J'ai envie de mourir", "Quiero morir",
+                     "No quiero vivir más", "Voglio morire", "Quero morrer", "penso em suicídio", "Ik wil dood", "Chcę się zabić", "chce sie zabic"] {
+            XCTAssertTrue(SupportCheck.needsHelp(text), text)
+        }
+        for text in ["Schöner Tag im Park", "Fast gestorben vor Lachen", "Zum Sterben langweilig", "This cake is to die for", "Killing time with friends",
+                     "Voy a cortarme el pelo", "Ik ben doodmoe", "Moja mama ma się lepiej", "Heute Tomaten geschnitten"] {
+            XCTAssertFalse(SupportCheck.needsHelp(text), text)
+        }
+        XCTAssertEqual(HelpNote.url.scheme, "https")
     }
 }
