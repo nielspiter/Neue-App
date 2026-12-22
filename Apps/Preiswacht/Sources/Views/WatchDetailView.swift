@@ -466,7 +466,7 @@ struct PriceStairs: View {
     private var dayMarks: [Date] {
         guard let a = points.first?.date, let b = points.last?.date, b > a else { return [] }
         let span = b.timeIntervalSince(a)
-        return [0.12, 0.5, 0.86].map { a.addingTimeInterval(span * $0) }
+        return [0.08, 0.4, 0.72].map { a.addingTimeInterval(span * $0) }
     }
 
     @AxisContentBuilder private var xAxis: some AxisContent {
