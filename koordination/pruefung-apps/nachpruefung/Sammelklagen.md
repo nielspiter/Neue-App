@@ -34,3 +34,8 @@ A1 alte Klagen-Akten bestanden · A2 Datenschutzseite bestanden (support.html sa
 ## Lauf 3 · 22.12.2026 · 6377f32f2 · CI 50980813622 grün (67 Tests)
 Nachprüfung Funktion (frischer Prüfer): Begrüßung scrollt bestanden · förmliche Kern-Texte DE/ES/IT/NL bestanden, PL 4 Bezahlseiten-Texte noch Du-Form (durchgefallen) · Platzhalter alle passend · Bezahlwörter bestanden · „Brief“ statt „Anschreiben“ teilweise (Store-Text, privacy.html) · Hilfeseite bestanden · Liste/Doppel-IDs/EU-Erkennung bestanden · Fristbalken teilweise (bei 1–6 Tagen Punkt neben „Sie“, aber Gegenseite hervorgehoben; am Fristtag „Sie am Zug“).
 → Lauf 4 beauftragt. Design-Noten: warten auf Fotos-Lauf 50987416009.
+
+### Lauf 3 · Design (neuer frischer Prüfer, Fotos 453bf5791 von 6377f32f2)
+leicht/modern 8 · menschlich 7 · eigenständig 6 · Klarheit 7 · Handwerk 6 (Lauf 1: 8/7/6/7/5) → Ziel nicht erreicht.
+Neue D-Aufgaben → Lauf 5: D1 Fristband maßstäblich (1 Feld je Fristtag, Markenzeichen, Mini-Band in Akten) · D2 Begrüßung mit Beispielkarte statt Logo · D3 nichts hinter dem Hauptknopf · D4 Bezahlseite (teils Kern) · D5 Ich-Seite mit Summe, ohne Funkel-Symbol · D6 weniger Grautext (Verfahren, Fristen).
+Lauf 4 (b637308e6, Funktions-Rest) wartet auf CI 50998118684.
