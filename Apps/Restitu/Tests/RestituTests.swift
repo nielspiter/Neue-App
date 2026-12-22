@@ -310,6 +310,15 @@ final class RestituTests: XCTestCase {
             texts += RegistrationFields.screenTexts(c, p)
             c.markRejected(date(2026, 12, 2))
             texts += RegistrationFields.screenTexts(c, p)
+            // Alle Texte zu Verfahren und Anmeldung (proc.*, reg.*) dieser Sprache.
+            if let url = AppLang.bundle.url(forResource: "Localizable", withExtension: "strings"),
+               let table = NSDictionary(contentsOf: url) as? [String: String] {
+                let keyed = table.filter { $0.key.hasPrefix("proc.") || $0.key.hasPrefix("reg.") }
+                XCTAssertGreaterThan(keyed.count, 40, lang)
+                texts += keyed.values
+            } else {
+                XCTFail("Localizable.strings für \(lang) fehlt")
+            }
             XCTAssertGreaterThan(texts.count, 20)
             for text in texts {
                 for word in forbidden[lang] ?? [] {
@@ -317,6 +326,58 @@ final class RestituTests: XCTestCase {
                 }
             }
         }
+    }
+
+    /// Nachprüfung Lauf 2, Befund 1: Verbandsklage-Akten älterer Fassungen (Stand „wartet“) haben keine Frist und werden umgestellt.
+    func testLegacyProceedingCasesLoseDeadlineAndMigrate() {
+        let sent = CaseFile(kind: .proceeding, counterparty: "HanseWerk Natur GmbH")
+        sent.stage = .waitingFirst
+        sent.sentAt = date(2026, 11, 1)
+        XCTAssertNil(sent.activeDeadline)
+        XCTAssertTrue(ReminderPlanner.plans(cases: [sent], calendar: cal).isEmpty)
+        XCTAssertTrue(Ledger.byDeadline([sent]).isEmpty)
+        XCTAssertTrue(sent.migrateLegacyProceeding())
+        XCTAssertEqual(sent.stage, .registered)
+        XCTAssertEqual(sent.registeredAt, date(2026, 11, 1))
+        XCTAssertNil(sent.sentAt)
+
+        let reminded = CaseFile(kind: .proceeding, counterparty: "Vodafone")
+        reminded.stage = .waitingSecond
+        reminded.remindedAt = date(2026, 11, 20)
+        XCTAssertNil(reminded.activeDeadline)
+        XCTAssertTrue(reminded.migrateLegacyProceeding())
+        XCTAssertEqual(reminded.stage, .registered)
+
+        let never = CaseFile(kind: .proceeding, counterparty: "Debeka")
+        never.stage = .waitingFirst
+        XCTAssertTrue(never.migrateLegacyProceeding())
+        XCTAssertEqual(never.stage, .draft)
+
+        let flight = CaseFile(kind: .flight, counterparty: "Lufthansa")
+        flight.markSent(date(2026, 11, 1))
+        XCTAssertFalse(flight.migrateLegacyProceeding())
+        XCTAssertEqual(flight.stage, .waitingFirst)
+        XCTAssertNotNil(flight.activeDeadline)
+        let registered = CaseFile(kind: .proceeding, counterparty: "X")
+        registered.markRegistered(date(2026, 11, 1))
+        XCTAssertFalse(registered.migrateLegacyProceeding())
+    }
+
+    /// Nachprüfung Lauf 2, Befund 3: ein kaputter Eintrag verwirft nicht die ganze Datei.
+    func testCatalogSkipsBadEntries() throws {
+        func item(_ id: String, kind: String = "energy", registration: String = "open", source: String = "https://www.vzbv.de") -> String {
+            """
+            {"id":"\(id)","kind":"\(kind)","title":"T","plaintiff":"vzbv","defendant":"X","affected":"…","court":null,
+             "source":"\(source)","verified":false,"remedy":true,"registration":"\(registration)","asOf":"2026-12-01"}
+            """
+        }
+        let entries = [item("good1"), item("badKind", kind: "spaceflight"), item("badReg", registration: "maybe"),
+                       item("badSource", source: ""), item("httpSource", source: "http://example.com"), item("good2", kind: "data")]
+        let wrapped = try XCTUnwrap(ProceedingCatalog.snapshot(Data("{\"updated\":\"2026-12-21\",\"proceedings\":[\(entries.joined(separator: ","))]}".utf8)))
+        XCTAssertEqual(wrapped.proceedings.map(\.id), ["good1", "good2"])
+        let plain = try XCTUnwrap(ProceedingCatalog.snapshot(Data("[\(entries.joined(separator: ","))]".utf8)))
+        XCTAssertEqual(plain.proceedings.map(\.id), ["good1", "good2"])
+        XCTAssertNil(ProceedingCatalog.snapshot(Data("[\(item("x", kind: "nope"))]".utf8)))
     }
 
     // MARK: Abschließen nach Fristende (Sammelklagen-P5)

@@ -143,7 +143,7 @@
 "proc.remedy" = "Acción de resarcimiento";
 "proc.model" = "Acción declarativa modelo";
 "proc.remedy.long" = "Acción de resarcimiento: el tribunal puede ordenar el pago directamente a todas las personas inscritas.";
-"proc.model.long" = "Acción declarativa modelo: el tribunal resuelve la cuestión jurídica; después usted reclama el dinero por su cuenta.";
+"proc.model.long" = "Acción declarativa modelo: el tribunal resuelve la cuestión jurídica; después usted reclama el dinero por sí mismo.";
 "proc.unverified" = "compruebe los datos";
 "proc.unverified.long" = "Estos datos proceden de los comunicados de la asociación. Compruebe el número de expediente y el estado en el registro antes de inscribirse.";
 "proc.affected" = "Quién puede verse afectado";

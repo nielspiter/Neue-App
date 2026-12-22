@@ -236,13 +236,27 @@ struct ProceedingSnapshot: Equatable {
 enum ProceedingCatalog {
     static let registerURL = URL(string: "https://www.bundesjustizamt.de/DE/Themen/Buergerdienste/Verbandsklageregister/Verbandsklageregister_node.html")!
     /// Öffentliche Datei ohne Nutzerdaten; die App lädt sie nur herunter (GET ohne Zusatzangaben), gesendet wird nichts.
+    /// WICHTIG für alle, die verfahren.json auf hebc7k ändern: `updated` auf das Tagesdatum erhöhen. Die App übernimmt nur
+    /// einen strikt neueren Stand; eine geänderte Datei mit gleichem `updated` wird nicht geladen.
     static let remoteURL = URL(string: "https://raw.githubusercontent.com/nielspiter/Neue-App/claude/project-thread-hebc7k/Apps/Restitu/Resources/verfahren.json")!
     /// Ab so vielen Tagen gilt der Stand als alt und wird deutlich gezeigt.
     static let staleDays = 30
 
-    private struct FileForm: Codable {
+    /// Ein Eintrag, der sich nicht lesen lässt (unbekannte Art, unbekannter Stand, kaputte Quelle), wird übersprungen –
+    /// nicht die ganze Datei verworfen.
+    private struct Lossy: Decodable {
+        let value: Proceeding?
+        init(from decoder: Decoder) throws { value = try? Proceeding(from: decoder) }
+    }
+
+    private struct FileForm: Decodable {
         let updated: String?
-        let proceedings: [Proceeding]
+        let proceedings: [Lossy]
+    }
+
+    /// Nur Einträge mit https-Quelle.
+    private static func usable(_ list: [Lossy]) -> [Proceeding] {
+        list.compactMap(\.value).filter { $0.source.scheme == "https" && !$0.id.isEmpty }
     }
 
     static func load(bundle: Bundle = .main) -> [Proceeding] {
@@ -262,11 +276,15 @@ enum ProceedingCatalog {
     /// Liest beide Formen (Objekt mit `updated` + `proceedings` oder nur die Liste). Leere oder kaputte Dateien: nil.
     static func snapshot(_ data: Data) -> ProceedingSnapshot? {
         let decoder = JSONDecoder()
-        if let file = try? decoder.decode(FileForm.self, from: data), !file.proceedings.isEmpty {
-            let updated = file.updated.flatMap(day) ?? file.proceedings.compactMap { $0.asOf.flatMap(day) }.max()
-            return ProceedingSnapshot(updated: updated, proceedings: file.proceedings)
+        if let file = try? decoder.decode(FileForm.self, from: data) {
+            let list = usable(file.proceedings)
+            guard !list.isEmpty else { return nil }
+            let updated = file.updated.flatMap(day) ?? list.compactMap { $0.asOf.flatMap(day) }.max()
+            return ProceedingSnapshot(updated: updated, proceedings: list)
         }
-        if let list = try? decoder.decode([Proceeding].self, from: data), !list.isEmpty {
+        if let raw = try? decoder.decode([Lossy].self, from: data) {
+            let list = usable(raw)
+            guard !list.isEmpty else { return nil }
             return ProceedingSnapshot(updated: list.compactMap { $0.asOf.flatMap(day) }.max(), proceedings: list)
         }
         return nil

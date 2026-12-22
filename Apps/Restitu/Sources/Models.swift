@@ -85,6 +85,8 @@ final class CaseFile {
 
     /// Nächste Frist, die gerade läuft (nil, wenn noch nichts gesendet oder erledigt).
     var activeDeadline: Date? {
+        // Verbandsklagen haben nie eine Frist für die Gegenseite (auch nicht in Akten älterer Fassungen).
+        guard kind != .proceeding else { return nil }
         switch stage {
         case .waitingFirst: return sentAt.map { Deadlines.firstDeadline(sent: $0) }
         case .waitingSecond: return remindedAt.map { Deadlines.secondDeadline(reminded: $0) }
@@ -108,6 +110,17 @@ final class CaseFile {
         if kind == .proceeding { markRegistered(date); return }
         sentAt = date
         stage = .waitingFirst
+    }
+
+    /// Ältere Fassungen führten eine Verbandsklage nach „Als gesendet“ wie einen Brief mit Zahlfrist.
+    /// Solche Akten werden „angemeldet“ (mit dem damaligen Tag) bzw. wieder „vorbereiten“, wenn nie gesendet. Gibt zurück, ob sich etwas geändert hat.
+    @discardableResult
+    func migrateLegacyProceeding() -> Bool {
+        guard kind == .proceeding, [.waitingFirst, .waitingSecond, .conciliation].contains(stage) else { return false }
+        if let sent = sentAt ?? remindedAt { markRegistered(sent) } else { stage = .draft }
+        remindedAt = nil
+        conciliationAt = nil
+        return true
     }
 
     /// Im Verbandsklageregister angemeldet (nur Verbandsklagen): keine Frist für die Gegenseite.

@@ -142,7 +142,7 @@
 "proc.yours" = "concerns you";
 "proc.remedy" = "Redress action";
 "proc.model" = "Model declaratory action";
-"proc.remedy.long" = "Redress action: the court can order payment directly to everyone registered.";
+"proc.remedy.long" = "Redress action: the court can order the company to compensate everyone registered directly.";
 "proc.model.long" = "Model declaratory action: the court settles the legal question; you then claim the money yourself.";
 "proc.unverified" = "check details";
 "proc.unverified.long" = "These details come from the association's reports. Check the case number and status in the register before registering.";

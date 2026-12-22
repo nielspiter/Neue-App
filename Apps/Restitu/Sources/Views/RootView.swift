@@ -77,6 +77,9 @@ struct RootView: View {
     }
 
     private func start() {
+        // Akten älterer Fassungen: Verbandsklagen ohne Zahlfrist (Nachprüfung Lauf 2, Befund 1).
+        let stored = (try? context.fetch(FetchDescriptor<CaseFile>())) ?? []
+        if stored.map({ $0.migrateLegacyProceeding() }).contains(true) { try? context.save() }
         let defaults = UserDefaults.standard
         if let raw = defaults.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
         if defaults.bool(forKey: "seedDemo"), !Self.didSeed {

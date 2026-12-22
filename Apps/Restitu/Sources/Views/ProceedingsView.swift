@@ -56,15 +56,7 @@ struct ProceedingsView: View {
     @ViewBuilder private var freshness: some View {
         let day = store.updated.map { $0.formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale)) } ?? "–"
         if store.isStale {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Image(systemName: "exclamationmark.circle").foregroundStyle(Palette.accent)
-                Text(T("proc.stale", day)).font(Typo.text(15, .medium, .callout)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.tint, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .accessibilityIdentifier("catalogStale")
+            StaleListHint(updated: store.updated)
         } else {
             Text(T("proc.updated", day)).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
                 .accessibilityIdentifier("catalogUpdated")
@@ -131,18 +123,21 @@ struct ProceedingsView: View {
     }
 }
 
+@MainActor
 struct ProceedingDetail: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
     @Environment(AppNav.self) private var nav
     @Query private var cases: [CaseFile]
+    @State private var store = CatalogStore.shared
     let proceeding: Proceeding
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(proceeding.localTitle()).font(Typo.head(28)).foregroundStyle(Palette.ink)
+                if store.isStale { StaleListHint(updated: store.updated) }
                 Text("\(proceeding.plaintiff) ./. \(proceeding.defendant)").font(Typo.text(16, .regular, .callout)).foregroundStyle(Palette.muted)
                 Rectangle().fill(Palette.line).frame(height: 1)
                 labeled(T("proc.affected"), proceeding.localAffected())
@@ -206,5 +201,23 @@ struct ProceedingDetail: View {
         dismiss()
         nav.tab = .files
         nav.openCase = c
+    }
+}
+
+/// Hinweis „Liste älter als 30 Tage“ (Sammelklagen-P4), auf der Liste und im Einzelbild.
+struct StaleListHint: View {
+    let updated: Date?
+
+    var body: some View {
+        let day = updated.map { $0.formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale)) } ?? "–"
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: "exclamationmark.circle").foregroundStyle(Palette.accent)
+            Text(T("proc.stale", day)).font(Typo.text(15, .medium, .callout)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.tint, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityIdentifier("catalogStale")
     }
 }
