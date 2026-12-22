@@ -205,6 +205,7 @@ struct DeadlinesView: View {
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
+            .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
         }
         .padding(.leading, 18).padding(.trailing, 10).padding(.vertical, 8)
         .surfaceBox(16)
