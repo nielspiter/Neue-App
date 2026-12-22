@@ -94,7 +94,12 @@ final class WirkungTests: XCTestCase {
     /// Mittlerer Abstand zweier Bilder in Bildwerten (0 = gleich).
     private func abstand(_ a: Raster, _ b: Raster) -> Double {
         guard a.werte.count == b.werte.count, !a.werte.isEmpty else { return 1 }
-        return sqrt(zip(a.werte, b.werte).reduce(0) { $0 + Double(($1.0 - $1.1) * ($1.0 - $1.1)) } / Double(a.werte.count))
+        var summe = 0.0
+        for i in a.werte.indices {
+            let d = Double(a.werte[i]) - Double(b.werte[i])
+            summe += d * d
+        }
+        return (summe / Double(a.werte.count)).squareRoot()
     }
 
     private func arten(_ bild: CIImage) -> Set<BefundArt> { Set(BefundRegeln.befunde(aus: labor.messen(bild)).map(\.art)) }

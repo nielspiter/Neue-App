@@ -412,8 +412,12 @@ struct BefundBild: View {
 
     /// Ein Strich je Abschnitt mit sichtbarer Kante; vor Personen und Dingen bleibt eine Lücke.
     private func linie(_ h: Horizont, _ r: CGRect) -> Path {
-        let steigung = tan(h.grad * .pi / 180), feld = r.width / CGFloat(max(1, h.abschnitte.count))
-        func punkt(_ x: CGFloat) -> CGPoint { CGPoint(x: r.minX + x, y: r.minY + h.lage * r.height - (x - r.width / 2) * steigung) }
+        let steigung = CGFloat(tan(h.grad * Double.pi / 180)), feld = r.width / CGFloat(max(1, h.abschnitte.count))
+        let mitte: CGFloat = r.minY + CGFloat(h.lage) * r.height
+        func punkt(_ x: CGFloat) -> CGPoint {
+            let abstand: CGFloat = x - r.width / 2
+            return CGPoint(x: r.minX + x, y: mitte - abstand * steigung)
+        }
         return Path { p in
             var i = 0
             while i < h.abschnitte.count {
