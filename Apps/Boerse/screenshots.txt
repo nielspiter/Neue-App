@@ -1,16 +1,25 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 1-begruessung -shotStage 0
-2c-leer -shotStage 2 -startTab depot
 1-fragebogen-land -shotStage 0 -shotQuestion 1
 2-startplan -shotStage 1
+2c-leer -shotStage 2 -startTab depot
 3-depot -shotStage 2 -seedDemo YES
+3b-belegzeile -shotStage 2 -seedDemo YES -shotOpen belegzeile
+3c-depotwert -shotStage 2 -seedDemo YES -shotOpen summe
 4-erfassen -shotStage 2 -seedDemo YES -shotOpen erfassen
 5-ausschuettungen -shotStage 2 -seedDemo YES -startTab ausschuettungen
 6-wissen -shotStage 2 -seedDemo YES -startTab wissen
 7-ich -shotStage 2 -seedDemo YES -startTab ich
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-3-depot-oesterreich -shotStage 2 -seedDemo YES -depot.land at
+3-depot-oesterreich -shotStage 2 -seedDemo YES -depot.land at -shotScroll steuer
 7-ich-franzoesisch -shotStage 2 -seedDemo YES -startTab ich -app.language fr
+9-en-depot -shotStage 2 -seedDemo YES -app.language en
+9-pl-ich -shotStage 2 -seedDemo YES -startTab ich -app.language pl
+9-pl-erfassen -shotStage 2 -seedDemo YES -shotOpen erfassen -app.language pl
+10-depot-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-ertraege-groesste-schrift -shotStage 2 -seedDemo YES -startTab ausschuettungen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-ich-pl-groesste-schrift -shotStage 2 -seedDemo YES -startTab ich -app.language pl -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 3-depot-dunkel -shotStage 2 -seedDemo YES
+3b-belegzeile-dunkel -shotStage 2 -seedDemo YES -shotOpen belegzeile
 light

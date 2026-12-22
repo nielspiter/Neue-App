@@ -1,6 +1,7 @@
 import XCTest
 import SwiftUI
 import SwiftData
+import PhotoCore
 @testable import Boerse
 
 @MainActor
@@ -200,6 +201,179 @@ final class WirkungTests: XCTestCase {
         XCTAssertTrue(s.istAbgedeckt)
         s.wechsel(.active, aktiv: false)
         XCTAssertFalse(s.istAbgedeckt)
+    }
+
+    // N1: Geteilte Belege bleiben nie liegen.
+    private func eingang() throws -> Eingang {
+        let basis = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let e = Eingang(ordner: basis.appendingPathComponent("Inbox", isDirectory: true), export: basis.appendingPathComponent("Belego.csv"))
+        try FileManager.default.createDirectory(at: e.ordner, withIntermediateDirectories: true)
+        return e
+    }
+
+    private func dateien(_ e: Eingang) -> Int { (try? FileManager.default.contentsOfDirectory(atPath: e.ordner.path).count) ?? 0 }
+
+    func testSharedFileIsDeletedAsSoonAsItArrives() async throws {
+        let e = try eingang()
+        let pdf = e.ordner.appendingPathComponent("Abrechnung.pdf")
+        let papier = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 400, height: 400)).pdfData { kontext in
+            kontext.beginPage()
+            ("Wertpapierabrechnung Kauf\nISIN IE00BK5BQT80\nStück 10" as NSString).draw(at: CGPoint(x: 20, y: 20))
+        }
+        try papier.write(to: pdf)
+        XCTAssertEqual(dateien(e), 1)
+        let geteilt = try XCTUnwrap(e.hole(pdf))
+        XCTAssertEqual(dateien(e), 0, "Kopie muss schon vor dem Lesen weg sein (auch bei Abbruch oder ohne freien Zugang)")
+        XCTAssertTrue(geteilt.istPDF)
+        let gelesen = await geteilt.lies()
+        XCTAssertTrue(gelesen.text.contains("IE00BK5BQT80"), gelesen.text)
+        // Eine Datei des Nutzers außerhalb des Eingangsordners bleibt unberührt.
+        let fremd = e.ordner.deletingLastPathComponent().appendingPathComponent("meins.pdf")
+        try papier.write(to: fremd)
+        XCTAssertNotNil(e.hole(fremd))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: fremd.path))
+    }
+
+    func testDeleteAllEmptiesInboxAndExport() throws {
+        let e = try eingang()
+        try Data("x".utf8).write(to: e.ordner.appendingPathComponent("a.jpg"))
+        try Data("x".utf8).write(to: e.export)
+        e.leere()
+        XCTAssertEqual(dateien(e), 0)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: e.export.path))
+    }
+
+    // N2: Belege nennen nur den Tag. Kauf von Hand um 18 Uhr, Verkauf per Beleg (12 Uhr) am selben Tag.
+    func testSameDayPurchaseCountsBeforeSale() throws {
+        let start = Calendar.current.startOfDay(for: tag(5, 4))
+        let kauf = BuchungsDaten(datum: start.addingTimeInterval(18 * 3600), art: .kauf, isin: isin, stueck: 10, kurs: 100, betrag: 1000)
+        let verkauf = BuchungsDaten(datum: start.addingTimeInterval(12 * 3600), art: .verkauf, isin: isin, stueck: 10, kurs: 110, betrag: 1100)
+        for liste in [[kauf, verkauf], [verkauf, kauf]] {
+            XCTAssertNil(Rechner.position(aus: liste, isin: isin, name: "", art: .etf))
+            XCTAssertEqual(Rechner.verkaeufe(liste).first?.ergebnis ?? 0, 100, accuracy: 0.001)
+            XCTAssertTrue(Rechner.fehlendeKaeufe(liste).isEmpty)
+        }
+        // Nur ausdrücklich gesetzte Uhrzeiten zählen.
+        var frueh = verkauf, spaet = kauf
+        frueh.mitUhrzeit = true
+        spaet.mitUhrzeit = true
+        XCTAssertEqual(Rechner.position(aus: [frueh, spaet], isin: isin, name: "", art: .etf)?.stueck, 10)
+        XCTAssertEqual(Rechner.fehlendeKaeufe([frueh, spaet])[isin] ?? 0, 10, accuracy: 0.0001)
+    }
+
+    func testSellingMoreThanHeldIsReported() {
+        let kauf = BuchungsDaten(datum: tag(1, 5), art: .kauf, isin: isin, stueck: 4, kurs: 100, betrag: 400)
+        let verkauf = BuchungsDaten(datum: tag(2, 5), art: .verkauf, isin: isin, stueck: 10, kurs: 110, betrag: 1100)
+        XCTAssertEqual(Rechner.fehlendeKaeufe([kauf, verkauf])[isin] ?? 0, 6, accuracy: 0.0001)
+        // Ergebnis nur für die 4 Stück mit bekanntem Kauf: 440 − 400.
+        XCTAssertEqual(Rechner.verkaeufe([kauf, verkauf]).first?.ergebnis ?? 0, 40, accuracy: 0.001)
+    }
+
+    // N3
+    private func kaufUSD(_ zusatz: String) -> String {
+        "Wertpapierabrechnung Kauf\nISIN US0378331005\nStück 10\nKurs USD 100,00\nKurswert USD 1.000,00\nProvision USD 10,00\nSchlusstag 14.05.2026" + zusatz
+    }
+
+    func testForeignFeeIsConverted() {
+        let r = DokumentLeser.parse(text: kaufUSD("\nDevisenkurs EUR/USD 1,2500\nAusmachender Betrag EUR 808,00"), heim: "EUR")
+        XCTAssertEqual(r.gebuehren ?? 0, 8, accuracy: 0.001)
+        XCTAssertEqual(r.kurswert ?? 0, 800, accuracy: 0.001)
+        XCTAssertFalse(r.umrechnungUnsicher)
+        XCTAssertFalse(Entwurf(erkannt: r).offenePruefung.contains(.gebuehren))
+    }
+
+    func testForeignFeeWithoutRateBlocksSaving() {
+        let r = DokumentLeser.parse(text: kaufUSD(""), heim: "EUR")
+        XCTAssertNil(r.gebuehren)
+        var e = Entwurf(erkannt: r)
+        XCTAssertEqual(e.gebuehren, "")
+        XCTAssertTrue(e.offenePruefung.contains(.gebuehren))
+        e.betrag = "800"
+        e.bestaetigt = [.betrag, .kurs, .stueck]
+        XCTAssertEqual(e.offenePruefung, [.gebuehren])
+    }
+
+    func testForeignTaxWithoutRateStaysEmpty() {
+        let r = DokumentLeser.parse(text: "Dividendengutschrift\nISIN US0378331005\nZahltag 14.05.2026\nBruttobetrag USD 25,00\nKapitalertragsteuer USD 5,00", heim: "EUR")
+        XCTAssertEqual(r.steuern, 0)
+        XCTAssertTrue(Entwurf(erkannt: r).offenePruefung.contains(.steuern))
+    }
+
+    func testSwappedCurrencyPairAsksBack() {
+        let beleg = "Dividendengutschrift\nISIN US0378331005\nStück 100\nZahltag 14.05.2026\nBruttobetrag USD 25,00\n"
+            + "Umrechnungskurs USD/EUR 1,0850\nQuellensteuer 15,00 % USD 3,75\nAusmachender Betrag EUR 19,58"
+        let r = DokumentLeser.parse(text: beleg, heim: "EUR")
+        XCTAssertEqual(r.bruttobetrag ?? 0, 23.04, accuracy: 0.01)
+        XCTAssertTrue(r.umrechnungUnsicher)
+        XCTAssertTrue(Set(Entwurf(erkannt: r).offenePruefung).isSuperset(of: [.betrag, .quellensteuer]))
+    }
+
+    // N4
+    func testCorrectingNameAndTypeReachesThePosition() throws {
+        buche(.kauf, tag(1, 5), 10, 100, papier: .aktie)
+        buche(.kauf, tag(2, 5), 1, 100, papier: .aktie)
+        let b = try XCTUnwrap(try buchungen().first)
+        Verbuchung.aendere(b, auf: b.daten, name: "Richtiger Name", papierArt: .etf, in: context)
+        XCTAssertEqual(try positionen().first?.name, "Richtiger Name")
+        XCTAssertEqual(try positionen().first?.art, .etf)
+        XCTAssertTrue(try buchungen().allSatisfy { $0.name == "Richtiger Name" })
+        Verbuchung.benenne(try XCTUnwrap(try positionen().first), "Noch besser", in: context)
+        XCTAssertEqual(try positionen().first?.name, "Noch besser")
+    }
+
+    // N6: Dieselbe Gutschrift ist in beiden Jahren gleich hoch.
+    func testExpectedPayoutIsNetLikeReceivedOnes() {
+        let alt = BuchungsDaten(datum: DokumentLeser.kalender.date(from: DateComponents(year: 2025, month: 9, day: 20, hour: 12))!, art: .ausschuettung,
+                                isin: isin, betrag: 100, steuern: 26)
+        var neu = alt
+        neu.datum = tag(9, 20)
+        let k = DokumentLeser.kalender
+        let erwartet = Rechner.erwartetProMonat([alt], jahr: 2026, stichtag: tag(6, 30), calendar: k)[8]
+        let erhalten = Rechner.ausschuettungsJahr([neu], jahr: 2026, calendar: k).monate[8].reduce(0) { $0 + Rechner.netto($1) }
+        XCTAssertEqual(erwartet, 74, accuracy: 0.001)
+        XCTAssertEqual(JahresSaeulen.hoehe(erwartet, groesster: 74), JahresSaeulen.hoehe(erhalten, groesster: 74))
+    }
+
+    // D1: Belegzeile
+    func testOnlyFigureLinesAreKept() {
+        let beleg = "Max Mustermann\nMusterstraße 1\nIBAN DE02120300000000202051\nDepotnummer 123456\nWertpapierabrechnung Kauf\nISIN IE00BK5BQT80\n"
+            + "Stück 5\nKurs EUR 126,10\nKurswert EUR 630,50\nOrdergebühr EUR 1,50\nGutschrift auf Konto 4711\nAusmachender Betrag EUR 632,00"
+        let zeilen = DokumentLeser.belegZeilen(beleg, isin: "IE00BK5BQT80")
+        XCTAssertEqual(zeilen, ["ISIN IE00BK5BQT80", "Stück 5", "Kurs EUR 126,10", "Kurswert EUR 630,50", "Ordergebühr EUR 1,50", "Ausmachender Betrag EUR 632,00"])
+        XCTAssertEqual(Herkunft.index(von: 630.5, in: zeilen), 3)
+        XCTAssertEqual(Herkunft.index(von: 632, in: zeilen), 5)
+        XCTAssertEqual(Herkunft.teile("Kurswert EUR 630,50"), Herkunft.Zeile(links: "Kurswert", rechts: "EUR 630,50"))
+    }
+
+    func testHandEntryNeverShowsPaper() {
+        let hand = Buchung(datum: tag(1, 5), art: .kauf, isin: isin, name: "ETF", stueck: 1, kurs: 100, betrag: 100, quelle: .hand)
+        XCTAssertTrue(Herkunft.von(hand, wert: 100).zeilen.isEmpty)
+        let beleg = Buchung(datum: tag(1, 5), art: .kauf, isin: isin, name: "ETF", stueck: 1, kurs: 100, betrag: 100, quelle: .dokument)
+        beleg.belegZeilen = "Stück 1\nKurswert EUR 100,00"
+        XCTAssertEqual(Herkunft.von(beleg, wert: 100).markiert, 1)
+    }
+
+    // Beispieldaten: Jede Ausschüttung passt zur Stückzahl an ihrem Tag, Betrag = Stück × Betrag je Stück, kein Wochenende.
+    func testDemoPayoutsMatchHoldings() throws {
+        DemoDaten.insert(into: context)
+        let alle = try buchungen()
+        for b in alle {
+            XCTAssertFalse(Calendar.current.isDateInWeekend(b.datum))
+            XCTAssertEqual(b.betrag, b.stueck * b.kurs, accuracy: 0.011, b.name)
+            guard b.art == .ausschuettung else { continue }
+            let bestand = alle.filter { $0.isin == b.isin && $0.art == .kauf && $0.datum < b.datum }.reduce(0) { $0 + $1.stueck }
+            XCTAssertEqual(b.stueck, bestand, b.name)
+            XCTAssertNotNil(Herkunft.index(von: Rechner.netto(b.daten), in: b.belegZeilen.components(separatedBy: "\n")))
+        }
+    }
+
+    // Einstieg und Bezahlseite
+    func testSamplePlansAreConsistent() {
+        let tarife = Tarif.muster(AppRecipe.config.subscriptions)
+        XCTAssertEqual(tarife.count, 2)
+        XCTAssertTrue(tarife[0].guenstiger)
+        XCTAssertEqual(tarife[0].testTage, 7)
+        XCTAssertEqual(AppRecipe.fragen.map(\.id), ["land"])
     }
 
     // D1/D3

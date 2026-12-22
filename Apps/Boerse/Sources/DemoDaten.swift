@@ -39,21 +39,54 @@ enum DemoDaten {
         (490, .kauf, "DE0007236101", 10, 171.51, 1715.10, 4.90, 0),
         (480, .kauf, "DE0008430026", 3, 466.7333, 1400.20, 4.90, 0),
         (300, .kauf, "IE00BK5BQT80", 20, 118.42, 2368.40, 4.90, 0),
-        (240, .ausschuettung, "IE00BK5BQT80", 85, 0.21, 17.85, 0, 0),
+        (240, .ausschuettung, "IE00BK5BQT80", 80, 0.21, 16.80, 0, 0),
         (215, .ausschuettung, "DE0007236101", 10, 5.20, 52.00, 0, 0),
         (190, .kauf, "DE0008430026", 1, 470.00, 470.00, 4.90, 0),
         (160, .ausschuettung, "DE0008404005", 15, 15.40, 231.00, 0, 0),
-        (150, .ausschuettung, "IE00BK5BQT80", 85, 0.68, 57.80, 0, 0),
+        (150, .ausschuettung, "IE00BK5BQT80", 80, 0.68, 54.40, 0, 0),
         (148, .ausschuettung, "DE0008430026", 4, 20.00, 80.00, 0, 0),
         (120, .kauf, "IE00B4L5Y983", 10, 101.30, 1013.00, 4.90, 0),
-        (60, .ausschuettung, "IE00BK5BQT80", 85, 0.37, 31.45, 0, 0),
+        (60, .ausschuettung, "IE00BK5BQT80", 80, 0.37, 29.60, 0, 0),
         (35, .kauf, "IE00BK5BQT80", 5, 126.10, 630.50, 1.50, 0),
         (8, .ausschuettung, "IE00BK5BQT80", 85, 0.19, 16.15, 0, 0)
     ]
 
-    /// Stand der Beispielkurse: drei Tage vor heute.
-    static func stand(_ heute: Date = .now) -> Date {
-        Calendar.current.date(byAdding: .day, value: -3, to: heute) ?? heute
+    /// Stand der Beispielkurse: drei Tage vor heute, an einem Handelstag.
+    static func stand(_ heute: Date = .now) -> Date { handelstag(vor: 3, heute) }
+
+    /// Am Wochenende gibt es keine Abrechnung: dann der Freitag davor.
+    static func handelstag(vor tage: Int, _ heute: Date) -> Date {
+        var tag = Calendar.current.date(byAdding: .day, value: -tage, to: heute) ?? heute
+        while Calendar.current.isDateInWeekend(tag) { tag = Calendar.current.date(byAdding: .day, value: -1, to: tag) ?? tag }
+        return tag
+    }
+
+    /// Einbehaltene Steuer der Beispiel-Ausschüttungen: Deutschland mit Freistellungsauftrag keine, sonst nach dem Satz des Landes.
+    static func steuersatz(_ land: Steuerland) -> Double {
+        switch land {
+        case .de: return 0
+        case .at: return Rechner.kestAT
+        case .ch: return Rechner.verrechnungssteuerCH
+        }
+    }
+
+    /// Die Zeilen, die auf einer solchen Abrechnung stünden (nur Beispieldepot; dort steht „Beispiel“ darunter).
+    static func zeilen(_ b: BuchungsDaten, waehrung: String = Steuerland.aktuell.waehrung) -> String {
+        func zahl(_ wert: Double, _ stellen: ClosedRange<Int> = 2...2) -> String {
+            wert.formatted(.number.precision(.fractionLength(stellen)).locale(Locale(identifier: "de_DE")))
+        }
+        let tag = b.datum.formatted(Date.FormatStyle(date: .numeric, time: .omitted).locale(Locale(identifier: "de_DE")))
+        var liste = ["ISIN " + b.isin]
+        if b.art == .ausschuettung {
+            liste += ["Zahltag " + tag, "Stück " + zahl(b.stueck, 0...4), "Bruttobetrag \(waehrung) " + zahl(b.betrag)]
+            if b.steuern > 0 { liste.append("Kapitalertragsteuer \(waehrung) " + zahl(b.steuern)) }
+        } else {
+            liste += ["Schlusstag " + tag, "Stück " + zahl(b.stueck, 0...4), "Kurs \(waehrung) " + zahl(b.kurs, 2...4),
+                      "Kurswert \(waehrung) " + zahl(b.betrag), "Ordergebühr \(waehrung) " + zahl(b.gebuehren)]
+        }
+        let ende = b.art == .ausschuettung ? Rechner.netto(b) : b.betrag + b.gebuehren
+        liste.append("Ausmachender Betrag \(waehrung) " + zahl(ende))
+        return liste.joined(separator: "\n")
     }
 
     static var positionsDaten: [PositionsDaten] {
@@ -83,9 +116,11 @@ enum DemoDaten {
         }
         let namen = Dictionary(uniqueKeysWithValues: positionen.map { ($0.isin, $0.name) })
         for b in buchungen {
-            let datum = Calendar.current.date(byAdding: .day, value: -b.0, to: heute) ?? heute
+            let datum = handelstag(vor: b.0, heute)
+            let steuer = b.1 == .ausschuettung ? Rechner.runde(b.5 * steuersatz(.aktuell)) : b.7
             let buchung = Buchung(datum: datum, art: b.1, isin: b.2, name: namen[b.2] ?? "", stueck: b.3, kurs: b.4, betrag: b.5,
-                                  gebuehren: b.6, steuern: b.7, quelle: .dokument)
+                                  gebuehren: b.6, steuern: steuer, quelle: .dokument)
+            buchung.belegZeilen = zeilen(buchung.daten)
             buchung.beispiel = alsBeispiel
             context.insert(buchung)
         }

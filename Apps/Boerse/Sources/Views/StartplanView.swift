@@ -16,15 +16,6 @@ struct StartplanView: View {
         }
     }
 
-    private var zielZeile: String {
-        switch answers["ziel"] ?? "" {
-        case "kosten": return T("plan.goal.costs")
-        case "freibetrag": return T("plan.goal.allowance")
-        case "ausschuettungen": return T("plan.goal.payouts")
-        default: return T("plan.goal.overview")
-        }
-    }
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -37,7 +28,7 @@ struct StartplanView: View {
                     .font(stil.abschnitt)
                     .foregroundStyle(stil.tinte)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(zielZeile + " " + steuerZeile)
+                Text(steuerZeile)
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
                     .fixedSize(horizontal: false, vertical: true)
@@ -75,25 +66,23 @@ struct StartplanView: View {
 
 /// Stilisierte Abrechnung mit einer markierten Zeile: zeigt ohne Worte, was die App liest (Design-Abnahme D4).
 struct MusterBeleg: View {
+    var hoehe: CGFloat = 220
+
     var body: some View {
         VStack(alignment: .leading, spacing: 13) {
             strich(110, stark: true)
             strich(190)
             strich(150)
-            HStack {
-                Text(T("field.amount")).font(stil.textStark)
-                Spacer()
-                Text(2960.5.geldImmer).font(stil.textStark).monospacedDigit()
-            }
-            .foregroundStyle(stil.tinte)
-            .padding(.horizontal, 12).padding(.vertical, 10)
-            .background(stil.akzentHell, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(stil.akzent, lineWidth: 1.5))
+            PapierZeile(links: T("field.amount"), rechts: 2960.5.geldImmer, markiert: true)
             strich(170)
             strich(120)
+            if hoehe > 250 {
+                strich(200)
+                strich(90)
+            }
         }
         .padding(20)
-        .frame(maxWidth: .infinity, minHeight: 220, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: hoehe, alignment: .topLeading)
         .background(stil.grund, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(stil.linie, lineWidth: 1))
         .accessibilityHidden(true)

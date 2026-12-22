@@ -172,6 +172,10 @@ final class Buchung {
     var quelleRaw: String
     var quellensteuer: Double = 0
     var beispiel: Bool = false
+    /// Uhrzeit ausdrücklich gesetzt.
+    var mitUhrzeit: Bool = false
+    /// Die Zeilen des Belegs, aus denen die Zahlen stammen (nur diese, nie Name, Adresse oder IBAN). Leer bei Handeingabe.
+    var belegZeilen: String = ""
 
     init(datum: Date, art: BuchungsArt, isin: String, name: String, stueck: Double = 0, kurs: Double = 0, betrag: Double = 0,
          gebuehren: Double = 0, steuern: Double = 0, quellensteuer: Double = 0, quelle: Erfassung = .hand) {
@@ -200,7 +204,7 @@ final class Buchung {
 
     var daten: BuchungsDaten {
         BuchungsDaten(datum: datum, art: art, isin: isin, stueck: stueck, kurs: kurs, betrag: betrag, gebuehren: gebuehren, steuern: steuern,
-                      quellensteuer: quellensteuer)
+                      quellensteuer: quellensteuer, mitUhrzeit: mitUhrzeit)
     }
 
     /// Alle Werte aus einer korrigierten Buchung übernehmen (die Quelle bleibt).
@@ -215,6 +219,7 @@ final class Buchung {
         gebuehren = neu.gebuehren
         steuern = neu.steuern
         quellensteuer = neu.quellensteuer
+        mitUhrzeit = neu.mitUhrzeit
     }
 }
 
@@ -228,15 +233,18 @@ enum Verbuchung {
     /// Gibt `false` zurück, wenn ohne Plus eine elfte Position entstehen würde (dann nichts gespeichert).
     @discardableResult
     static func speichere(_ buchung: BuchungsDaten, name: String, papierArt: PapierArt, quelle: Erfassung,
-                          darfNeuePosition: Bool, in context: ModelContext) -> Bool {
+                          belegZeilen: String = "", darfNeuePosition: Bool, in context: ModelContext) -> Bool {
         let isin = buchung.isin.uppercased()
         let vorhanden = positionen(context).contains { !$0.beispiel && $0.isin.uppercased() == isin && !isin.isEmpty }
         if !vorhanden, buchung.art == .kauf || buchung.art == .kapitalmassnahme, !darfNeuePosition { return false }
         // Mit dem ersten eigenen Beleg verschwindet das Beispieldepot.
         DemoDaten.entferne(aus: context)
-        context.insert(Buchung(datum: buchung.datum, art: buchung.art, isin: isin, name: name, stueck: buchung.stueck, kurs: buchung.kurs,
-                               betrag: buchung.betrag, gebuehren: buchung.gebuehren, steuern: buchung.steuern,
-                               quellensteuer: buchung.quellensteuer, quelle: quelle))
+        let gebucht = Buchung(datum: buchung.datum, art: buchung.art, isin: isin, name: name, stueck: buchung.stueck, kurs: buchung.kurs,
+                              betrag: buchung.betrag, gebuehren: buchung.gebuehren, steuern: buchung.steuern,
+                              quellensteuer: buchung.quellensteuer, quelle: quelle)
+        gebucht.mitUhrzeit = buchung.mitUhrzeit
+        gebucht.belegZeilen = belegZeilen
+        context.insert(gebucht)
         if buchung.art.bewegtStuecke { rechneNeu(isin, papierArt: papierArt, in: context) }
         try? context.save()
         return true
@@ -254,9 +262,25 @@ enum Verbuchung {
     /// Gespeicherte Buchung korrigieren und beide betroffenen Bestände neu rechnen.
     static func aendere(_ buchung: Buchung, auf neu: BuchungsDaten, name: String, papierArt: PapierArt, in context: ModelContext) {
         let alt = buchung.isin
+        let altName = buchung.name
         buchung.uebernehme(neu, name: name)
+        // Falsch gelesener Name oder falsche Art: Die Korrektur gilt für das ganze Wertpapier, nicht nur für diese Buchung.
+        if alt.uppercased() == buchung.isin, let position = positionen(context).first(where: { $0.isin.uppercased() == buchung.isin }) {
+            let sauber = name.trimmingCharacters(in: .whitespaces)
+            if !sauber.isEmpty, sauber != altName || position.name.isEmpty { benenne(position, sauber, in: context) }
+            position.art = papierArt
+        }
         rechneNeu(alt, papierArt: papierArt, in: context)
         if alt.uppercased() != buchung.isin { rechneNeu(buchung.isin, papierArt: papierArt, in: context) }
+        try? context.save()
+    }
+
+    /// Neuer Name für das Wertpapier und alle seine Buchungen.
+    static func benenne(_ position: Position, _ name: String, in context: ModelContext) {
+        let sauber = name.trimmingCharacters(in: .whitespaces)
+        guard !sauber.isEmpty else { return }
+        position.name = sauber
+        for buchung in alle(context) where buchung.isin.uppercased() == position.isin.uppercased() { buchung.name = sauber }
         try? context.save()
     }
 

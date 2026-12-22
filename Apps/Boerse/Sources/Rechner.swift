@@ -30,6 +30,8 @@ struct BuchungsDaten: Equatable {
     var steuern: Double = 0
     /// Im Ausland einbehaltene Quellensteuer (getrennt von der heimischen Steuer).
     var quellensteuer: Double = 0
+    /// Uhrzeit ausdrücklich vom Nutzer gesetzt (Belege nennen oft nur den Tag).
+    var mitUhrzeit = false
 }
 
 /// Land für Steuer-Übersicht und Währung (Fragebogen und Profil).
@@ -68,8 +70,6 @@ enum DepotEinstellung {
     }
     /// Depotgebühr im Jahr.
     static let depotgebuehrKey = "depot.depotgebuehr"
-    static let zielKey = "depot.ziel"
-    static let erfahrungKey = "depot.erfahrung"
 }
 
 /// Alle Rechnungen der App. Rein und ohne Seiteneffekte. Ergebnisse sind Feststellungen, keine Empfehlungen.
@@ -211,7 +211,9 @@ enum Rechner {
                 guard var b = bestand[isin], b.stueck > 0 else { continue }
                 let anteil = min(1, buchung.stueck / b.stueck)
                 let einstand = b.einstand * anteil
-                let erloes = buchung.betrag - buchung.gebuehren
+                // Mehr verkauft als erfasst: nur für den Teil mit bekanntem Kauf gibt es ein Ergebnis.
+                let gedeckt = buchung.stueck > b.stueck ? b.stueck / buchung.stueck : 1
+                let erloes = (buchung.betrag - buchung.gebuehren) * gedeckt
                 ergebnis.append(Verkauf(datum: buchung.datum, isin: isin, erloes: runde(erloes), ergebnis: runde(erloes - einstand)))
                 b.einstand -= einstand
                 b.stueck = max(0, b.stueck - buchung.stueck)
@@ -341,11 +343,12 @@ enum Rechner {
         return monate
     }
 
-    /// Erwartete Ausschüttungen „wie im Vorjahr“: für das laufende Jahr die Vorjahresbeträge der noch kommenden Monate
+    /// Erwartete Ausschüttungen „wie im Vorjahr“: für das laufende Jahr die Nettobeträge des Vorjahrs in den noch kommenden Monaten
     /// (ab dem Monat nach `stichtag`), sonst null. Reine Annahme aus den eigenen Gutschriften, keine Marktdaten.
     static func erwartetProMonat(_ buchungen: [BuchungsDaten], jahr: Int, stichtag: Date, calendar: Calendar = .current) -> [Double] {
         guard calendar.component(.year, from: stichtag) == jahr else { return Array(repeating: 0, count: 12) }
-        let vorjahr = ausschuettungenProMonat(buchungen, jahr: jahr - 1, calendar: calendar)
+        // Netto wie die erhaltenen Zahlungen, sonst wirkte dieselbe Zahlung im Vorjahr höher.
+        let vorjahr = ausschuettungsJahr(buchungen, jahr: jahr - 1, calendar: calendar).monate.map { $0.reduce(0.0) { $0 + netto($1) } }
         let monat = calendar.component(.month, from: stichtag)
         return vorjahr.enumerated().map { $0.offset + 1 > monat ? $0.element : 0 }
     }
@@ -496,15 +499,40 @@ enum Rechner {
         return BestandsEntstehung(schritte: schritte, gebuehrenImEinstand: runde(gebuehren))
     }
 
+    /// Wertpapiere, von denen mehr verkauft als gekauft erfasst ist: Es fehlt ein Kaufbeleg. Wert = fehlende Stücke.
+    static func fehlendeKaeufe(_ buchungen: [BuchungsDaten]) -> [String: Double] {
+        var bestand: [String: Double] = [:]
+        var fehlt: [String: Double] = [:]
+        for buchung in zeitlich(buchungen) {
+            let isin = buchung.isin.uppercased()
+            switch buchung.art {
+            case .kauf: bestand[isin, default: 0] += buchung.stueck
+            case .kapitalmassnahme: bestand[isin] = max(0, buchung.stueck)
+            case .verkauf:
+                let rest = bestand[isin, default: 0] - buchung.stueck
+                if rest < -0.000_001 { fehlt[isin, default: 0] -= rest }
+                bestand[isin] = max(0, rest)
+            case .ausschuettung, .gebuehr, .steuer: continue
+            }
+        }
+        return fehlt
+    }
+
     // MARK: Buchen
 
-    /// Buchungen in zeitlicher Reihenfolge. Am selben Tag zählt der Kauf vor der Kapitalmaßnahme und dem Verkauf
-    /// (Belege nennen oft nur das Datum), sonst die Reihenfolge der Erfassung.
-    static func zeitlich(_ buchungen: [BuchungsDaten]) -> [BuchungsDaten] {
+    /// Buchungen in zeitlicher Reihenfolge nach Kalendertag. Am selben Tag zählt der Kauf vor der Kapitalmaßnahme und dem Verkauf,
+    /// denn Belege nennen meist nur das Datum. Nur wenn an einem Tag alle Uhrzeiten ausdrücklich gesetzt sind, zählen diese.
+    static func zeitlich(_ buchungen: [BuchungsDaten], calendar: Calendar = .current) -> [BuchungsDaten] {
         func rang(_ art: BuchungsArt) -> Int { art == .kauf ? 0 : art == .kapitalmassnahme ? 1 : 2 }
-        return buchungen.enumerated()
-            .sorted { ($0.element.datum, rang($0.element.art), $0.offset) < ($1.element.datum, rang($1.element.art), $1.offset) }
-            .map { $0.element }
+        let tage = Dictionary(grouping: Array(buchungen.enumerated())) { calendar.startOfDay(for: $0.element.datum) }
+        return tage.keys.sorted().flatMap { tag -> [BuchungsDaten] in
+            let liste = tage[tag] ?? []
+            let nachUhrzeit = liste.allSatisfy { $0.element.mitUhrzeit }
+            return liste.sorted { a, b in
+                if nachUhrzeit, a.element.datum != b.element.datum { return a.element.datum < b.element.datum }
+                return (rang(a.element.art), a.offset) < (rang(b.element.art), b.offset)
+            }.map { $0.element }
+        }
     }
 
     /// Bestand eines Wertpapiers allein aus seinen Buchungen, zeitlich nachgespielt. Die Reihenfolge des Erfassens spielt keine Rolle.

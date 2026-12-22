@@ -27,6 +27,12 @@ struct ErkannteAbrechnung: Equatable {
     var fremdwaehrung: String?
     /// Heimatwährung je Einheit der fremden Währung laut Beleg; `nil` = kein Umrechnungskurs gefunden.
     var umrechnung: Double?
+    /// Der Kurs passt nicht zum ausmachenden Betrag in Heimatwährung (oder erst umgekehrt gelesen): alle umgerechneten Felder prüfen.
+    var umrechnungUnsicher = false
+    /// Felder, die in fremder Währung dastehen, aber ohne Umrechnungskurs leer bleiben mussten.
+    var ohneKurs: Set<PruefFeld> = []
+    /// Der ausmachende Betrag steht ohne Umrechnung in Heimatwährung da.
+    var ausmachendInHeim = false
 
     var steuern: Double {
         (kapitalertragsteuer ?? 0) + (solidaritaetszuschlag ?? 0) + (kirchensteuer ?? 0)
@@ -128,7 +134,12 @@ enum DokumentLeser {
     /// Liest ein PDF. Der Text kommt wie bisher zuerst aus dem eingebetteten Text; Zeilen-Rahmen und Seitenbilder
     /// kommen immer aus den gerenderten ersten Seiten (Texterkennung auf dem Gerät).
     static func lies(ausPDF url: URL) async -> GelesenesDokument {
-        guard let dokument = PDFDocument(url: url) else { return .leer }
+        guard let daten = try? Data(contentsOf: url) else { return .leer }
+        return await lies(ausPDFDaten: daten)
+    }
+
+    static func lies(ausPDFDaten daten: Data) async -> GelesenesDokument {
+        guard let dokument = PDFDocument(data: daten) else { return .leer }
         var bilder: [UIImage] = []
         for index in 0..<min(dokument.pageCount, 4) {
             guard let seite = dokument.page(at: index) else { continue }
@@ -264,6 +275,39 @@ enum DokumentLeser {
     /// Beträge in fremder Währung werden mit dem Umrechnungskurs des Belegs umgerechnet; ohne Kurs bleiben sie leer,
     /// damit nie ein Dollar-Betrag als Euro erscheint.
     static func parse(text: String, heim: String = Steuerland.aktuell.waehrung) -> ErkannteAbrechnung {
+        let gelesen = parse(text: text, heim: heim, kurs: nil)
+        guard let kurs = gelesen.umrechnung, probe(gelesen) == false else { return gelesen }
+        // Manche Banken drucken „USD/EUR 1,0850“ und meinen Dollar je Euro. Passt nur der Kehrwert, gilt er, aber mit Rückfrage.
+        var andersherum = parse(text: text, heim: heim, kurs: 1 / kurs)
+        if probe(andersherum) == true {
+            andersherum.umrechnungUnsicher = true
+            return andersherum
+        }
+        var unklar = gelesen
+        unklar.umrechnungUnsicher = true
+        return unklar
+    }
+
+    /// Passt der umgerechnete Betrag zum ausmachenden Betrag, der in Heimatwährung auf dem Beleg steht? `nil` = nicht prüfbar.
+    static func probe(_ e: ErkannteAbrechnung) -> Bool? {
+        guard e.ausmachendInHeim, let ende = e.ausmachenderBetrag, ende > 0 else { return nil }
+        let abzug = e.steuern + (e.quellensteuer ?? 0), gebuehr = e.gebuehren ?? 0
+        let erwartet: Double
+        switch e.art ?? .kauf {
+        case .ausschuettung:
+            guard let brutto = e.bruttobetrag else { return nil }
+            erwartet = brutto - abzug - gebuehr
+        case .verkauf:
+            guard let wert = e.kurswert else { return nil }
+            erwartet = wert - abzug - gebuehr
+        default:
+            guard let wert = e.kurswert else { return nil }
+            erwartet = wert + gebuehr
+        }
+        return abs(erwartet - ende) <= max(0.05, ende * 0.01)
+    }
+
+    private static func parse(text: String, heim: String, kurs vorgabe: Double?) -> ErkannteAbrechnung {
         let zeilen = text
             .components(separatedBy: .newlines)
             .map { $0.trimmingCharacters(in: .whitespaces) }
@@ -277,14 +321,22 @@ enum DokumentLeser {
         // Neobroker-Tabellen: „0,5873 Stk. 102,16 EUR 60,00 EUR“ (Zahl vor „Stk.“, danach Kurs und Betrag).
         var fremd: String?
         var kursDevise: Double?
-        func inHeim(_ b: Betrag?) -> Double? {
+        var ohneKurs: Set<PruefFeld> = []
+        func inHeim(_ b: Betrag?, _ feld: PruefFeld? = nil) -> Double? {
             guard let b else { return nil }
             guard let code = b.waehrung, code != heim else { return b.wert }
             fremd = code
-            kursDevise = kursDevise ?? umrechnung(zeilen, von: code, nach: heim)
+            kursDevise = kursDevise ?? vorgabe ?? umrechnung(zeilen, von: code, nach: heim)
+            if kursDevise == nil, let feld { ohneKurs.insert(feld) }
             return kursDevise.map { b.wert * $0 }
         }
-        func inHeimGerundet(_ b: Betrag?) -> Double? { inHeim(b).map(Rechner.runde) }
+        func inHeimGerundet(_ b: Betrag?, _ feld: PruefFeld? = nil) -> Double? { inHeim(b, feld).map(Rechner.runde) }
+        /// Summe mehrerer Zeilen: Fehlt für eine der Kurs, bleibt das ganze Feld leer statt zu klein.
+        func summeInHeim(_ betraege: [Betrag], _ feld: PruefFeld) -> Double? {
+            guard !betraege.isEmpty else { return nil }
+            let teile = betraege.map { inHeim($0, feld) }
+            return teile.contains(nil) ? nil : Rechner.runde(teile.compactMap { $0 }.reduce(0, +))
+        }
         let tabelle = stueckVorZahl(zeilen)
         ergebnis.stueck = tabelle?.stueck
             ?? wert(nach: ["(?:^|\\s)(?:stück|stueck|stk\\.?|st\\.)(?=\\s|:|$)", "^nominale", "^anzahl\\b"], in: zeilen, letzte: false,
@@ -292,19 +344,21 @@ enum DokumentLeser {
         ergebnis.kurs = inHeim(betrag(nach: ["kurs\\b"], in: zeilen, letzte: false, ausser: ["devisen", "umrechnung", "wechselkurs"])
             ?? betrag(nach: ["(?:pro|je) (?:stück|stueck|anteil)"], in: zeilen, letzte: false))
         ergebnis.kurswert = inHeimGerundet(betrag(nach: ["kurswert"], in: zeilen, letzte: true))
-        ergebnis.quellensteuer = inHeimGerundet(betrag(nach: ["quellensteuer"], in: zeilen, letzte: true, ausser: ["bemessung", "grundlage", "anrechenbar"]))
-        ergebnis.gebuehren = summe(nach: ["provision", "ordergebühr", "orderentgelt", "transaktionsentgelt", "fremde spesen",
+        ergebnis.quellensteuer = inHeimGerundet(betrag(nach: ["quellensteuer"], in: zeilen, letzte: true, ausser: ["bemessung", "grundlage", "anrechenbar"]), .quellensteuer)
+        ergebnis.gebuehren = summeInHeim(betraege(nach: ["provision", "ordergebühr", "orderentgelt", "transaktionsentgelt", "fremde spesen",
                                           "fremdspesen", "börsengebühr", "handelsplatzgebühr", "maklercourtage", "xetra-entgelt",
                                           "abwicklungsentgelt", "fremdkostenzuschlag", "fremdkosten", "spesen", "courtage",
-                                          "umsatzabgabe", "handelsentgelt", "transaktionsgebühr"], in: zeilen)
+                                          "umsatzabgabe", "handelsentgelt", "transaktionsgebühr"], in: zeilen), .gebuehren)
         let ohneBemessung = ["bemessung", "grundlage"]
-        ergebnis.kapitalertragsteuer = wert(nach: ["kapitalertrags?steuer", "kapest", "\\bkest\\b", "verrechnungssteuer"], in: zeilen, letzte: true, ausser: ohneBemessung)
-        ergebnis.solidaritaetszuschlag = wert(nach: ["solidarit", "\\bsoli\\b"], in: zeilen, letzte: true, ausser: ohneBemessung)
-        ergebnis.kirchensteuer = wert(nach: ["kirchensteuer"], in: zeilen, letzte: true, ausser: ohneBemessung)
+        ergebnis.kapitalertragsteuer = inHeimGerundet(betrag(nach: ["kapitalertrags?steuer", "kapest", "\\bkest\\b", "verrechnungssteuer"], in: zeilen, letzte: true, ausser: ohneBemessung), .steuern)
+        ergebnis.solidaritaetszuschlag = inHeimGerundet(betrag(nach: ["solidarit", "\\bsoli\\b"], in: zeilen, letzte: true, ausser: ohneBemessung), .steuern)
+        ergebnis.kirchensteuer = inHeimGerundet(betrag(nach: ["kirchensteuer"], in: zeilen, letzte: true, ausser: ohneBemessung), .steuern)
         ergebnis.bruttobetrag = inHeimGerundet(betrag(nach: ["bruttobetrag", "\\bbrutto\\b", "ausschüttungsbetrag", "dividendenbetrag"], in: zeilen, letzte: true))
-        ergebnis.ausmachenderBetrag = inHeimGerundet(betrag(nach: ["ausmachender betrag", "endbetrag", "gutschriftsbetrag", "zu ihren lasten",
+        let ausmachend = betrag(nach: ["ausmachender betrag", "endbetrag", "gutschriftsbetrag", "zu ihren lasten",
                                                       "zu ihren gunsten", "^gesamt\\b", "gesamtbetrag", "^total\\b", "^gutschrift\\b"],
-                                                in: zeilen, letzte: true))
+                                                in: zeilen, letzte: true)
+        ergebnis.ausmachenderBetrag = inHeimGerundet(ausmachend)
+        ergebnis.ausmachendInHeim = ausmachend.map { $0.waehrung == heim } ?? false
         if let tabelle, tabelle.danach.count >= 2 {
             if ergebnis.kurs == nil { ergebnis.kurs = inHeim(tabelle.danach.first.map { Betrag(wert: $0, waehrung: tabelle.waehrungen.first) }) }
             let summe = inHeimGerundet(tabelle.danach.last.map { Betrag(wert: $0, waehrung: tabelle.waehrungen.last) })
@@ -316,6 +370,7 @@ enum DokumentLeser {
         }
         ergebnis.fremdwaehrung = fremd
         ergebnis.umrechnung = kursDevise
+        ergebnis.ohneKurs = ohneKurs
         // Kurs in fremder Währung, Betrag aber in Heimatwährung: Kurs je Stück aus dem Betrag.
         if fremd != nil, ergebnis.kurs == nil, let st = ergebnis.stueck, st > 0,
            let b = ergebnis.art == .ausschuettung ? ergebnis.bruttobetrag : ergebnis.kurswert {
@@ -549,19 +604,36 @@ enum DokumentLeser {
         return nil
     }
 
-    /// Summe der Beträge aller Zeilen mit einer der Beschriftungen (je Zeile einmal).
-    private static func summe(nach muster: [String], in zeilen: [String]) -> Double? {
-        var summe = 0.0
-        var gefunden = false
-        for zeile in zeilen {
+    /// Beträge aller Zeilen mit einer der Beschriftungen (je Zeile einmal), jeder mit seiner Währung.
+    private static func betraege(nach muster: [String], in zeilen: [String]) -> [Betrag] {
+        zeilen.compactMap { zeile in
             let klein = zeile.lowercased()
-            guard let m = muster.first(where: { klein.contains($0) }), let bereich = klein.range(of: m) else { continue }
-            if let z = zahlen(in: String(klein[bereich.upperBound...])).last {
-                summe += z
-                gefunden = true
-            }
+            guard let m = muster.first(where: { klein.contains($0) }), let bereich = klein.range(of: m) else { return nil }
+            let rest = String(klein[bereich.upperBound...])
+            return zahlen(in: rest).last.map { Betrag(wert: $0, waehrung: waehrungen(in: rest).last) }
         }
-        return gefunden ? Rechner.runde(summe) : nil
+    }
+
+    // MARK: Belegzeilen
+
+    /// Nur die Zeilen, aus denen die Zahlen stammen. Name, Adresse, Konto und IBAN kommen nie mit: erlaubt ist, was mit einer
+    /// bekannten Beschriftung beginnt oder die ISIN trägt, und nichts, was nach Konto oder Person aussieht.
+    static func belegZeilen(_ text: String, isin: String) -> [String] {
+        let erlaubt = "^(?:stück|stueck|stk|nominale|anzahl|kurs|kurswert|ausführungskurs|provision|ordergebühr|orderentgelt|transaktionsentgelt|"
+            + "fremde spesen|fremdspesen|börsengebühr|handelsplatzgebühr|maklercourtage|xetra-entgelt|abwicklungsentgelt|spesen|courtage|"
+            + "handelsentgelt|kapitalertrag|kapest|kest|solidarit|kirchensteuer|quellensteuer|verrechnungssteuer|brutto|dividende|ausschüttung|"
+            + "ausmachender|endbetrag|devisenkurs|umrechnungskurs|schlusstag|handelstag|zahltag|valuta|gesamt|gutschriftsbetrag)"
+        let verboten = "iban|bic|konto|depotinhaber|depot-?nr|depotnummer|kunde|inhaber|herrn|frau|strasse|straße|anschrift"
+        var liste: [String] = []
+        for roh in text.components(separatedBy: .newlines) {
+            let zeile = ersetze("\\s{2,}", in: roh.trimmingCharacters(in: .whitespaces), mit: " ")
+            let klein = zeile.lowercased()
+            guard !zeile.isEmpty, zeile.count <= 90, treffer(verboten, in: klein).isEmpty else { continue }
+            let kennung = !isin.isEmpty && zeile.contains(isin)
+            guard kennung || !treffer(erlaubt, in: klein).isEmpty, zeile.contains(where: \.isNumber), !liste.contains(zeile) else { continue }
+            liste.append(zeile)
+        }
+        return Array(liste.prefix(10))
     }
 
     private static func istBetragszeile(_ zeile: String) -> Bool {

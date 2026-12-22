@@ -53,9 +53,12 @@ struct Stil {
         Stil.farbe(0x00596B, 0x5CC3D6),
         Stil.farbe(0x2C7C8C, 0x47A2B3),
         Stil.farbe(0x64A3AF, 0x387F8D),
-        Stil.farbe(0x9BC5CD, 0x2C616C),
-        Stil.farbe(0xCDE3E7, 0x22474F)
+        Stil.farbe(0x9BC5CD, 0x7FA9B8),
+        Stil.farbe(0xCDE3E7, 0xB9D3DC)
     ]
+
+    /// Strich unter einer Zahl, die ihre Belegzeile zeigt.
+    var markenStrich: Color = Stil.farbe(0x9CCBDA, 0x2F6F7E)
 
     // MARK: Schriften (Sora für Zahlen/Titel, Figtree für Text; Rangordnung: Gesamtwert groß und leicht, Titel, Abschnitt, Text, Notiz)
 

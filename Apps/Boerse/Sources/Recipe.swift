@@ -24,7 +24,7 @@ enum AppRecipe {
         surface: .filled,
         buttonShape: .capsule,
         buttonFill: .solid,
-        backdrop: .grouped,
+        backdrop: .plain,
         headingWeight: .semibold,
         layout: LayoutVariants(
             shell: .dock,
@@ -70,7 +70,7 @@ enum AppRecipe {
     )
 
     /// Ehrliche Bezahlseite: was gratis bleibt, steht in der ersten Spalte.
-    static let paywall = PaywallContent(
+    static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
@@ -85,37 +85,17 @@ enum AppRecipe {
         ],
         symbol: "doc.text.magnifyingglass",
         freeNote: T("paywall.free")
-    )
+    ) }
 
-    static var questions: [OnboardingQuestion] {
+    /// Die eine Frage nach der Begrüßung; alles Weitere erklärt die App dort, wo es gebraucht wird.
+    static var fragen: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("disclaimer.first"),
-                kind: .info(systemImage: "doc.text.magnifyingglass", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
             OnboardingQuestion(
                 id: "land", title: T("q.land.title"), subtitle: T("q.land.sub"),
                 kind: .choice([
                     OnboardingOption("de", title: T("land.de")),
                     OnboardingOption("at", title: T("land.at")),
                     OnboardingOption("ch", title: T("land.ch"))
-                ])
-            ),
-            OnboardingQuestion(
-                id: "erfahrung", title: T("q.exp.title"),
-                kind: .choice([
-                    OnboardingOption("neu", title: T("q.exp.new"), systemImage: "leaf"),
-                    OnboardingOption("einige", title: T("q.exp.some"), systemImage: "calendar"),
-                    OnboardingOption("lange", title: T("q.exp.long"), systemImage: "clock")
-                ])
-            ),
-            OnboardingQuestion(
-                id: "ziel", title: T("q.goal.title"), subtitle: T("q.goal.sub"),
-                kind: .choice([
-                    OnboardingOption("kosten", title: T("q.goal.costs"), systemImage: "eurosign"),
-                    OnboardingOption("freibetrag", title: T("q.goal.allowance"), systemImage: "gauge.with.needle"),
-                    OnboardingOption("ausschuettungen", title: T("q.goal.payouts"), systemImage: "calendar"),
-                    OnboardingOption("ueberblick", title: T("q.goal.overview"), systemImage: "list.bullet.rectangle")
                 ])
             )
         ]
@@ -125,8 +105,6 @@ enum AppRecipe {
     static func apply(_ answers: OnboardingAnswers, defaults: UserDefaults = .standard) {
         let land = Steuerland(rawValue: answers["land"] ?? "") ?? .de
         defaults.set(land.rawValue, forKey: Steuerland.key)
-        defaults.set(answers["erfahrung"] ?? "", forKey: DepotEinstellung.erfahrungKey)
-        defaults.set(answers["ziel"] ?? "", forKey: DepotEinstellung.zielKey)
     }
 }
 

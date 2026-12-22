@@ -11,6 +11,7 @@ struct PositionView: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Buchung.datum, order: .reverse) private var alleBuchungen: [Buchung]
     @State private var loeschenFragen = false
+    @State private var herkunft: Herkunft?
 
     private var buchungsDaten: [BuchungsDaten] { alleBuchungen.map(\.daten) }
 
@@ -40,6 +41,7 @@ struct PositionView: View {
             .padding(stil.rand)
         }
         .grundFlaeche()
+        .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(T("position.delete.confirm"), isPresented: $loeschenFragen, titleVisibility: .visible) {
             Button(T("position.delete"), role: .destructive) {
@@ -101,6 +103,13 @@ struct PositionView: View {
                 .font(stil.notiz)
                 .foregroundStyle(stil.gedaempft)
                 .padding(.bottom, 14)
+            if let fehlt = Rechner.fehlendeKaeufe(buchungsDaten)[position.isin.uppercased()] {
+                Label(T("holding.missing", position.name, fehlt.eingabe), systemImage: "exclamationmark.circle")
+                    .font(stil.text)
+                    .foregroundStyle(stil.pruefen)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 10)
+            }
             if verlauf.schritte.isEmpty {
                 Text(T("position.history.none"))
                     .font(stil.notiz)
@@ -111,6 +120,7 @@ struct PositionView: View {
                 ForEach(Array(verlauf.schritte.enumerated()), id: \.offset) { eintrag in
                     ZeitleistenPunkt(letzter: false) {
                         BestandsSchrittZeile(schritt: eintrag.element)
+                            .herkunftAntippbar { zeige(eintrag.element) }
                     }
                 }
                 ZeitleistenPunkt(letzter: true) {
@@ -153,6 +163,7 @@ struct PositionView: View {
                          verlauf.gebuehrenImEinstand > 0 ? T("position.paid.fees", verlauf.gebuehrenImEinstand.geld) : nil,
                          position.einstand.geld)
             betragsZeile(T("position.value.asof", position.kursStand.local(date: .numeric, time: .omitted)), nil, position.wert.geld)
+                .herkunftAntippbar { herkunft = kursHerkunft }
             betragsZeile(T("position.diff"), T("position.diff.note"),
                          (unterschied >= 0 ? "+ " : "− ") + abs(unterschied).geld, nachrangig: true)
             if erhalten.anzahl > 0, let von = erhalten.von, let bis = erhalten.bis {
@@ -162,6 +173,24 @@ struct PositionView: View {
                              erhalten.netto.geld)
             }
         }
+    }
+
+    /// Buchung zu einem Schritt der Entstehung.
+    private func zeige(_ schritt: Rechner.BestandsSchritt) {
+        guard let buchung = alleBuchungen.first(where: {
+            $0.isin.uppercased() == position.isin.uppercased() && $0.art == schritt.art && $0.datum == schritt.datum
+                && (schritt.art == .kapitalmassnahme || abs($0.stueck - abs(schritt.aenderung)) < 0.000_01)
+        }) else { return }
+        herkunft = .von(buchung, wert: schritt.betrag)
+    }
+
+    /// Der Wert ist Stück × Kurs: gezeigt wird, woher der Kurs stammt.
+    private var kursHerkunft: Herkunft {
+        let tag = position.kursStand.local(date: .numeric, time: .omitted)
+        if !position.kursVonHand, let buchung = alleBuchungen.first(where: {
+            $0.isin.uppercased() == position.isin.uppercased() && $0.art.bewegtStuecke && $0.datum == position.kursStand
+        }) { return .von(buchung, wert: position.letzterKurs) }
+        return Herkunft(fuss: T("source.price.hand", position.letzterKurs.geld, tag))
     }
 
     private func betragsZeile(_ titel: String, _ zusatz: String?, _ wert: String, nachrangig: Bool = false) -> some View {
@@ -287,6 +316,7 @@ struct PositionAngabenView: View {
     @Query(sort: \Buchung.datum, order: .reverse) private var alleBuchungen: [Buchung]
     @State private var korrektur: Buchung?
     @State private var kursText = ""
+    @State private var nameText = ""
     @State private var terText = ""
 
     private var buchungen: [Buchung] { alleBuchungen.filter { $0.isin == position.isin } }
@@ -294,6 +324,12 @@ struct PositionAngabenView: View {
     var body: some View {
         List {
             Section {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("field.name")).font(stil.notiz).foregroundStyle(stil.gedaempft)
+                    TextField(T("field.name"), text: $nameText, axis: .vertical)
+                        .font(stil.zahl)
+                        .autocorrectionDisabled()
+                }
                 HStack {
                     Text(T("position.price"))
                     Spacer()
@@ -374,6 +410,7 @@ struct PositionAngabenView: View {
         }
         .onAppear {
             kursText = position.letzterKurs.eingabe
+            nameText = position.name
             terText = position.laufendeKostenProzent?.eingabe ?? ""
         }
     }
@@ -400,6 +437,7 @@ struct PositionAngabenView: View {
 
     private func speichern() {
         kursUebernehmen()
+        if nameText.trimmingCharacters(in: .whitespaces) != position.name { Verbuchung.benenne(position, nameText, in: context) }
         let ter = DokumentLeser.zahl(terText)
         position.laufendeKostenProzent = (ter ?? 0) > 0 ? ter : nil
         try? context.save()

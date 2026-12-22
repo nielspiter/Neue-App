@@ -15,6 +15,7 @@ struct WissenView: View {
     @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
     @State private var offen: Set<String> = []
     @State private var suche = ""
+    @State private var herkunft: Herkunft?
 
     private var begriffe: [Begriff] {
         [
@@ -67,6 +68,7 @@ struct WissenView: View {
                 .padding(stil.rand)
             }
             }
+            .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
             .grundFlaeche()
             .toolbar(.hidden, for: .navigationBar)
         }
@@ -128,6 +130,9 @@ struct WissenView: View {
         let erklaerung: String
         let rechnungTitel: String?
         let rechnung: String?
+        /// Buchung und Betrag dahinter, für die Belegzeile.
+        var buchung: Buchung?
+        var betrag = 0.0
     }
 
     /// Zuerst die Gebühr der neuesten Kauf- oder Verkaufsabrechnung, sonst die laufenden Kosten eines Fonds im Depot.
@@ -142,7 +147,7 @@ struct WissenView: View {
                             frage: T("glossary.own.fee.q", b.gebuehren.geld),
                             erklaerung: kauf ? T("glossary.own.fee.buy") : T("glossary.own.fee.sell"),
                             rechnungTitel: b.stueck > 0 ? T("glossary.own.fee.example", b.art.titel, b.stueck.eingabe) : nil,
-                            rechnung: rechnung)
+                            rechnung: rechnung, buchung: b, betrag: b.gebuehren)
         }
         if let p = positionen.filter({ ($0.laufendeKostenProzent ?? 0) > 0 && $0.wert > 0 }).max(by: { $0.wert < $1.wert }),
            let ter = p.laufendeKostenProzent {
@@ -164,19 +169,9 @@ struct WissenView: View {
             Text(b.herkunft)
                 .font(stil.notiz)
                 .foregroundStyle(stil.gedaempft)
-            HStack(alignment: .firstTextBaseline) {
-                Text(b.wort)
-                    .font(stil.textStark)
-                    .foregroundStyle(stil.akzent)
-                    .padding(.bottom, 2)
-                    .overlay(alignment: .bottom) { Rectangle().fill(stil.akzent).frame(height: 2) }
-                Spacer(minLength: 12)
-                Text(b.wert)
-                    .font(stil.zahl)
-                    .foregroundStyle(stil.tinte)
-            }
-            .padding(.bottom, 10)
-            .overlay(alignment: .bottom) { Rectangle().fill(stil.linie).frame(height: 1) }
+            PapierZeile(links: b.wort, rechts: b.wert, markiert: true)
+                .herkunftAntippbar { if let buchung = b.buchung { herkunft = .von(buchung, wert: b.betrag) } }
+                .disabled(b.buchung == nil)
             Text(b.frage)
                 .font(stil.titel)
                 .foregroundStyle(stil.tinte)
@@ -199,6 +194,6 @@ struct WissenView: View {
                 .padding(.top, 6)
             }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 }

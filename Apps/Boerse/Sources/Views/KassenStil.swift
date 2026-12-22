@@ -1,0 +1,30 @@
+import SwiftUI
+
+/// Aussehen von Einstieg und Bezahlseite: dieselben Farben und Schriften wie im Rest der App.
+struct KassenStil {
+    var grund, tinte, leise, linie, akzent, aufAkzent, auswahl: Color
+    var radius, knopfRadius: CGFloat
+    var titelGross, titel, text, textStark, klein, preis: Font
+
+    static var locale: Locale { AppSprache.locale }
+
+    static let app = KassenStil(
+        grund: stil.grund, tinte: stil.tinte, leise: stil.gedaempft, linie: stil.linie, akzent: stil.akzent, aufAkzent: stil.aufTaste,
+        auswahl: stil.karte, radius: 20, knopfRadius: stil.radiusTaste,
+        titelGross: Stil.schrift(.sora, .semibold, 32, .largeTitle), titel: stil.titel, text: Stil.schrift(.figtree, .regular, 17, .body),
+        textStark: Stil.schrift(.figtree, .semibold, 17, .body), klein: stil.notiz, preis: Stil.schrift(.sora, .semibold, 17, .body)
+    )
+}
+
+/// Erste Seite: das Papier mit der markierten Zeile, das Markenzeichen von Belego.
+struct WillkommensBild: View {
+    var body: some View { MusterBeleg(hoehe: 300) }
+}
+
+/// Bezahlseite: nur die markierte Zeile.
+struct KassenBild: View {
+    var body: some View {
+        PapierZeile(links: T("field.amount"), rechts: 2960.5.geldImmer, markiert: true)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+}

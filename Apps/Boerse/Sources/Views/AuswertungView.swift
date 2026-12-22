@@ -24,7 +24,7 @@ struct AuswertungView: View {
                     quelle
                 } else {
                     PlusHinweis(titel: T("analysis.locked.title"), text: T("analysis.locked.text")) {
-                        core.isPaywallPresented = true
+                        Kasse.shared.offen = true
                     }
                 }
                 Text(T("disclaimer.short"))

@@ -17,6 +17,9 @@ struct DepotView: View {
     @AppStorage(DepotEinstellung.depotgebuehrKey) private var depotgebuehr = 0.0
     @AppStorage(DepotEinstellung.freistellungKey) private var freistellung = 1000.0
 
+    @State private var herkunft: Herkunft?
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
+
     private var daten: [PositionsDaten] { positionen.map(\.daten) }
     private var buchungsDaten: [BuchungsDaten] { buchungen.map(\.daten) }
     private var land: Steuerland { Steuerland(rawValue: landRaw) ?? .de }
@@ -26,9 +29,11 @@ struct DepotView: View {
         NavigationStack {
             VStack(spacing: 0) {
             SeitenKopf(T("tab.depot")) { auge }
+            ScrollViewReader { rolle in
             ScrollView {
                 VStack(alignment: .leading, spacing: stil.abstandAbschnitt) {
                     if positionen.contains(where: \.beispiel) { beispielHinweis }
+                    fehlendeKaeufe
                     if positionen.isEmpty {
                         leer
                     } else {
@@ -39,17 +44,12 @@ struct DepotView: View {
                                                jahr: jahr, bis: erfasstBis, freistellung: freistellung,
                                                gebuehren: Rechner.kostenImJahr(positionen: daten, buchungen: buchungsDaten,
                                                                                depotgebuehr: depotgebuehr, stichtag: .now).ordergebuehren)
+                                .id("steuer")
                         } else {
                             PlusHinweis(titel: T("depot.locked.title"), text: T("depot.locked.text")) {
-                                core.isPaywallPresented = true
+                                Kasse.shared.offen = true
                             }
                         }
-                        Button(action: onErfassen) {
-                            Label(T("depot.photo"), systemImage: "camera")
-                                .font(stil.textStark)
-                                .foregroundStyle(stil.akzent)
-                        }
-                        .buttonStyle(.plain)
                     }
                     let anzahlVerkauft = Rechner.verkaeufe(buchungsDaten).count
                     if anzahlVerkauft > 0 {
@@ -73,7 +73,15 @@ struct DepotView: View {
                 }
                 .padding(stil.rand)
             }
+            .task {
+                // Nur für Bildschirmfotos: `-shotScroll steuer` rollt zur Steuerkarte.
+                guard UserDefaults.standard.string(forKey: "shotScroll") == "steuer" else { return }
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                rolle.scrollTo("steuer", anchor: .center)
             }
+            }
+            }
+            .sheet(item: $herkunft) { BelegBlatt(herkunft: $0) }
             .grundFlaeche()
             .toolbar(.hidden, for: .navigationBar)
             .tint(stil.tinte)
@@ -93,12 +101,12 @@ struct DepotView: View {
     }
 
     private var beispielHinweis: some View {
-        HStack(spacing: 12) {
+        anordnung {
             Text(T("demo.note"))
                 .font(stil.notiz)
                 .foregroundStyle(stil.tinte)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 4)
+            if !schriftgroesse.isAccessibilitySize { Spacer(minLength: 4) }
             Button(T("demo.remove")) { DemoDaten.entferne(aus: context) }
                 .font(stil.textStark)
                 .foregroundStyle(stil.akzent)
@@ -129,13 +137,30 @@ struct DepotView: View {
                 .foregroundStyle(stil.tinte)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+                .padding(.bottom, 2)
+                // Die Marke aus dem Beleg als Strich: Diese Zahl lässt sich antippen.
+                .overlay(alignment: .bottom) { Capsule().fill(stil.markenStrich).frame(height: 3) }
+                .herkunftAntippbar { herkunft = .summe(positionen) }
             if let stand = Rechner.stand(daten) {
                 Text(T(positionen.contains(where: \.beispiel) ? "depot.value.demo" : "depot.value.source", stand.local(date: .long, time: .omitted)))
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
             }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
+    }
+
+    /// Mehr verkauft als gekauft erfasst: sichtbar sagen, dass ein Kaufbeleg fehlt.
+    @ViewBuilder
+    private var fehlendeKaeufe: some View {
+        let fehlt = Rechner.fehlendeKaeufe(buchungsDaten).sorted { $0.key < $1.key }
+        ForEach(fehlt, id: \.key) { isin, stueck in
+            Label(T("holding.missing", buchungen.first { $0.isin.uppercased() == isin && !$0.name.isEmpty }?.name ?? isin, stueck.eingabe),
+                  systemImage: "exclamationmark.circle")
+                .font(stil.text)
+                .foregroundStyle(stil.pruefen)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     /// „Wie sich der Wert verteilt“: je Position Name, Wert, feiner Anteilsbalken, Stück und Anteil.
@@ -143,12 +168,12 @@ struct DepotView: View {
         let gesamt = Rechner.depotwert(daten)
         let sortiert = positionen.sorted { $0.wert == $1.wert ? $0.name < $1.name : $0.wert > $1.wert }
         return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
+            anordnung {
                 Text(T("depot.spread.title"))
                     .font(stil.marke)
                     .foregroundStyle(stil.tinte)
                     .accessibilityAddTraits(.isHeader)
-                Spacer()
+                if !schriftgroesse.isAccessibilitySize { Spacer() }
                 NavigationLink {
                     AuswertungView()
                 } label: {
@@ -176,23 +201,28 @@ struct DepotView: View {
         }
     }
 
+    private var anordnung: AnyLayout {
+        schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                                           : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+    }
+
     /// Ab der sechsten Position bleibt es bei der hellsten Stufe.
     static func bandFarbe(_ rang: Int) -> Color { stil.band[min(rang, stil.band.count - 1)] }
 
     private var leer: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(T("depot.empty.title"))
-                .font(stil.titel)
-                .foregroundStyle(stil.tinte)
+        VStack(alignment: .leading, spacing: 20) {
+            MusterBeleg()
             Text(T("depot.empty.text"))
-                .font(stil.text)
-                .foregroundStyle(stil.gedaempft)
+                .font(stil.abschnitt)
+                .foregroundStyle(stil.tinte)
+                .fixedSize(horizontal: false, vertical: true)
             Button(T("depot.empty.capture"), action: onErfassen)
                 .buttonStyle(HauptTaste())
             Button(T("depot.empty.demo")) { DemoDaten.insert(into: context) }
-                .buttonStyle(NebenTaste())
+                .font(stil.textStark)
+                .foregroundStyle(stil.akzent)
+                .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .depotKarte()
     }
 }
 
@@ -204,6 +234,7 @@ struct PositionsZeile: View {
 
     /// Farbe des Abschnitts im Band.
     let farbe: Color
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -212,25 +243,35 @@ struct PositionsZeile: View {
                 Text(position.name)
                     .font(stil.text)
                     .foregroundStyle(stil.tinte)
-                    .lineLimit(2)
+                    .lineLimit(schriftgroesse.isAccessibilitySize ? nil : 2)
                 Text(T("position.pieces", position.stueck.eingabe) + " · " + prozent.prozent)
                     .font(stil.notiz)
                     .monospacedDigit()
                     .foregroundStyle(stil.gedaempft)
+                if schriftgroesse.isAccessibilitySize { wert }
             }
-            Spacer(minLength: 8)
-            Text(position.wert.geld)
-                .font(stil.textStark)
-                .monospacedDigit()
-                .foregroundStyle(stil.tinte)
+            if !schriftgroesse.isAccessibilitySize {
+                Spacer(minLength: 8)
+                wert.fixedSize()
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 10)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Markenzeichen: das ganze Depot als EIN Band, jeder Abschnitt so breit wie sein wahrer Anteil (Design-Abnahme D1).
+extension PositionsZeile {
+    private var wert: some View {
+        Text(position.wert.geld)
+            .font(stil.textStark)
+            .monospacedDigit()
+            .foregroundStyle(stil.tinte)
+    }
+}
+
+/// Das ganze Depot als EIN Band, jeder Abschnitt so breit wie sein wahrer Anteil (Design-Abnahme D1).
 /// Tippen hebt einen Abschnitt an und zeigt Name und Betrag.
 struct DepotBand: View {
     struct Teil: Identifiable {
@@ -362,16 +403,20 @@ struct SteuerUndGebuehren: View {
     }
 
     private func kopfZeile(_ titel: String, _ wert: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(titel)
-                .font(stil.textStark)
-                .foregroundStyle(stil.tinte)
-            Spacer(minLength: 12)
-            Text(wert)
-                .font(stil.textStark)
-                .monospacedDigit()
-                .foregroundStyle(stil.tinte)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(titel)
+                Spacer(minLength: 12)
+                Text(wert).monospacedDigit().fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(titel).fixedSize(horizontal: false, vertical: true)
+                Text(wert).monospacedDigit()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .font(stil.textStark)
+        .foregroundStyle(stil.tinte)
         .accessibilityElement(children: .combine)
     }
 }
