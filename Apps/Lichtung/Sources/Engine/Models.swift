@@ -245,9 +245,10 @@ struct LibraryReport {
             case .series, .duplicate: return 1
             }
         }
-        return monthItems.enumerated().map { (rank($0.element), $0.offset, $0.element) }
-            .sorted { a, b in a.0 == b.0 ? a.1 < b.1 : a.0 < b.0 }
-            .map(\.2)
+        // Drei Töpfe statt Sortieren: Die Reihenfolge innerhalb jedes Topfes bleibt „neueste zuerst“.
+        var buckets: [[LibItem]] = [[], [], []]
+        for item in monthItems { buckets[rank(item)].append(item) }
+        return buckets[0] + buckets[1] + buckets[2]
     }
 
     /// Screenshots neu einordnen: abgelaufen, alt (über 1 Jahr) oder noch gültig. Ungelesene werden gekennzeichnet,
@@ -277,7 +278,7 @@ struct LibraryReport {
     /// Neue Lese-Ergebnisse übernehmen. `tried` = alle, die dafür geöffnet wurden.
     mutating func take(_ fresh: [String: ScreenshotReading], tried: [LibItem], now: Date, calendar: Calendar = .current) {
         readings.merge(fresh) { _, new in new }
-        unreadable.formUnion(tried.lazy.map(\.id).filter { fresh[$0] == nil })
+        for item in tried where fresh[item.id] == nil { unreadable.insert(item.id) }
         placeScreenshots(now: now, calendar: calendar)
     }
 
@@ -286,12 +287,19 @@ struct LibraryReport {
         Array(items.lazy.filter { unread.contains($0.id) && !unreadable.contains($0.id) }.prefix(limit))
     }
 
+    /// Alle Kennungen, die irgendwo im Bericht vorkommen.
+    var knownIDs: Set<String> {
+        var ids = Set<String>()
+        for item in items { ids.insert(item.id) }
+        for s in series { for m in s.members { ids.insert(m.id) } }
+        for g in duplicates { for item in g.items { ids.insert(item.id) } }
+        return ids
+    }
+
     /// Abgleich mit der Mediathek: Was dort fehlt, verschwindet; neue Favoriten werden nicht mehr vorgeschlagen.
     /// `library`: Kennung → Favorit, nur vorhandene Bilder.
     mutating func sync(with library: [String: Bool]) {
-        let missing = Set(items.lazy.map(\.id).filter { library[$0] == nil })
-            .union(series.flatMap { $0.members.map(\.id) }.filter { library[$0] == nil })
-            .union(duplicates.flatMap { $0.items.map(\.id) }.filter { library[$0] == nil })
+        let missing: Set<String> = knownIDs.filter { library[$0] == nil }
         func updated(_ item: LibItem) -> LibItem {
             var next = item
             next.isFavorite = library[item.id] ?? item.isFavorite

@@ -205,19 +205,18 @@ final class LibraryStore {
     /// Gelöschte Bilder und neue Favoriten aus den Vorschlägen nehmen.
     func sync() async {
         guard !isDemo, let current = report, !isDeleting else { return }
-        let ids = Array(Set(current.items.map(\.id) + current.series.flatMap { $0.members.map(\.id) }
-            + current.duplicates.flatMap { $0.items.map(\.id) }))
+        let known = current.knownIDs
+        let ids = Array(known)
         let library = self.library
         let (status, count) = await Task.detached(priority: .userInitiated) { (library.status(of: ids), library.assetCount()) }.value
         guard !isDeleting, var next = report else { return }
-        let known = Set(ids)
         // Zwischenzeitlich neu durchgesehen: Bilder, die nicht abgefragt wurden, gelten als vorhanden.
         var full = status
         for item in next.items where !known.contains(item.id) { full[item.id] = item.isFavorite }
         let removed = next.items.filter { full[$0.id] == nil }.count
         next.sync(with: full)
         report = next
-        let missing = Set(ids).subtracting(status.keys)
+        let missing = known.subtracting(status.keys)
         passTrash.removeAll { missing.contains($0) }
         if let knownCount, count > knownCount - removed { needsScan = true }
         self.knownCount = count

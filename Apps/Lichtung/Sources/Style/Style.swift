@@ -24,6 +24,8 @@ enum LStyle {
     static let mute = dynamic(0x6B7280, 0x9CA3AF)
     /// Akzent Azur (einzige Markenfarbe)
     static let ac = dynamic(0x1677F2, 0x4C9AFF)
+    /// Fläche gefüllter Knöpfe: auch im Dunkeln kräftig genug für weiße Schrift
+    static let acFill = dynamic(0x1677F2, 0x1F7DF0)
     /// Helle Tönung des Akzents (Chips, Hinweisflächen)
     static let ac2 = dynamic(0xEAF3FE, 0x152437)
     static let card = dynamic(0xFFFFFF, 0x16171C)
@@ -176,7 +178,7 @@ private struct LButtonBody: View {
 
     var body: some View {
         let fill: Color = !isEnabled && kind != .outline ? LStyle.tint
-            : kind == .filled ? LStyle.ac : LStyle.card
+            : kind == .filled ? LStyle.acFill : LStyle.card
         let text: Color = !isEnabled ? LStyle.mute : kind == .outline ? LStyle.fg : Color.white
         configuration.label
             .textRole(.bodyStrong)
