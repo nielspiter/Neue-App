@@ -13,16 +13,26 @@ struct StartView: View {
     @Query(sort: \Specimen.createdAt, order: .reverse) private var specimens: [Specimen]
     @Query(sort: \DoctorCase.createdAt, order: .reverse) private var cases: [DoctorCase]
     @State private var showsLight = false
+    /// Eben abgehakt (Blattkunde-D16): bleibt kurz mit „Gegossen ✓“ stehen, dann verschwindet die Zeile.
+    @State private var justWatered: [Specimen] = []
     @Environment(\.modelContext) private var context
 
     private func markWatered(_ plant: Specimen) {
         Watering.markWatered(plant)
         try? context.save()
-        Task { await Watering.schedule(for: plant) }
+        justWatered.append(plant)
+        Task {
+            await Watering.schedule(for: plant)
+            try? await Task.sleep(for: .seconds(1.6))
+            withAnimation(.easeOut(duration: 0.25)) { justWatered.removeAll { $0.id == plant.id } }
+        }
     }
 
-    /// Gartenpflanzen, die heute (oder überfällig) gegossen werden wollen.
-    private var dueToday: [Specimen] { Watering.dueToday(specimens) }
+    /// Gartenpflanzen, die heute (oder überfällig) gegossen werden wollen; eben abgehakte bleiben kurz stehen.
+    private var dueToday: [Specimen] {
+        let due = Watering.dueToday(specimens)
+        return due + justWatered.filter { plant in !due.contains { $0.id == plant.id } }
+    }
 
     var body: some View {
         ScrollView {
@@ -60,6 +70,11 @@ struct StartView: View {
                     }
                     .buttonStyle(.plain)
                 }
+                // Grundstil „Kühlbogen“ = hellgraue Flächen, „Haarlinie“ = nur Linien. Ohne diese Fläche sah der Start in beiden
+                // Stilen gleich aus (Nachprüfung Lauf 2: 9-start-haarlinie = 9-start-kuehlbogen).
+                .padding(.horizontal, Herb.style == .kuehlbogen ? 16 : 0)
+                .background(RoundedRectangle(cornerRadius: Herb.radius, style: .continuous)
+                    .fill(Herb.style == .kuehlbogen ? Herb.card : Color.clear))
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
@@ -95,26 +110,30 @@ struct StartView: View {
                 SectionHead(title: T("start.today"), trailing: T(dueToday.count == 1 ? "start.today.count.one" : "start.today.count", dueToday.count))
                     .padding(.bottom, 4)
                 ForEach(Array(dueToday.prefix(4).enumerated()), id: \.element.id) { index, plant in
-                    HStack(spacing: 12) {
+                    let done = justWatered.contains { $0.id == plant.id }
+                    HStack(alignment: .top, spacing: 12) {
                         SpecimenThumb(photo: plant.photo, size: 40)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(plant.displayName).font(.system(size: 15, weight: .medium)).foregroundStyle(Herb.ink).lineLimit(1)
-                            Text(Watering.dueLabel(lastWatered: plant.lastWatered, everyDays: plant.waterEveryDays))
+                            Text(done ? T("water.today.done") : Watering.dueLabel(lastWatered: plant.lastWatered, everyDays: plant.waterEveryDays))
                                 .font(.system(size: 14)).foregroundStyle(Herb.mute)
+                            // Abhaken wirkt wirklich: gegossen = jetzt, nächster Termin wird neu geplant (Blattkunde-P3).
+                            // Knopf sagt, was er tut (Blattkunde-D16); danach kurz „Gegossen ✓“.
+                            Button { markWatered(plant) } label: {
+                                Label(done ? T("watered.done") : T("watered.mark"), systemImage: done ? "checkmark" : "drop.fill")
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundStyle(Herb.water)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 7)
+                                    .background(Capsule().fill(Herb.water.opacity(0.12)))
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(done)
+                            .padding(.top, 6)
+                            .accessibilityLabel(done ? T("watered.done") : T("start.watered.a11y", plant.displayName))
+                            .accessibilityIdentifier("start.watered.\(plant.number)")
                         }
-                        Spacer()
-                        // Abhaken wirkt wirklich: gegossen = jetzt, nächster Termin wird neu geplant (Blattkunde-P3).
-                        Button { markWatered(plant) } label: {
-                            Label(T("start.watered"), systemImage: "drop.fill")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(Herb.water)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 7)
-                                .background(Capsule().fill(Herb.water.opacity(0.12)))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(T("start.watered.a11y", plant.displayName))
-                        .accessibilityIdentifier("start.watered.\(plant.number)")
+                        Spacer(minLength: 0)
                     }
                     .padding(.vertical, 8)
                     .contentShape(Rectangle())

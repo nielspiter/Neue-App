@@ -142,6 +142,65 @@ final class BlattkundeTests: XCTestCase {
         XCTAssertEqual(Set(Watering.reminderIDs(7)).count, 4)
     }
 
+    /// P4: zählt die geplanten Mitteilungen je Pflanze und ihre Kennungen (Gießen + 2 Nachfragen + Düngen).
+    func testPlannedRemindersCountAndIDs() {
+        let calendar = vienna
+        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 10))!
+        let overdue = calendar.date(byAdding: .day, value: -5, to: now)!
+        func plan(inGarden: Bool = true, on: Bool = true, neverWatered: Bool = false, fertilize: Int = 14) -> [Watering.PlannedReminder] {
+            Watering.plannedReminders(number: 7, displayName: "Fensterblatt", inGarden: inGarden, remindersOn: on, hour: 8,
+                                      lastWatered: neverWatered ? nil : overdue, waterEveryDays: 3, fertilizeAnchor: overdue, fertilizeEveryDays: fertilize,
+                                      now: now, calendar: calendar)
+        }
+        let full = plan()
+        XCTAssertEqual(full.count, 4)
+        XCTAssertEqual(full.map(\.id), Watering.reminderIDs(7))
+        XCTAssertEqual(Set(full.map(\.id)).count, 4)
+        XCTAssertTrue(full.allSatisfy { $0.date > now })
+        XCTAssertEqual(full.filter { $0.id.hasPrefix("pflanzen.water.7") }.count, 3)
+        // Ohne Düngebedarf: nur Gießen mit zwei Nachfragen.
+        let noFertilizer = plan(fertilize: 0)
+        XCTAssertEqual(noFertilizer.count, 3)
+        XCTAssertFalse(noFertilizer.contains { $0.id == "pflanzen.fert.7" })
+        // Erinnerungen aus oder nur im Herbar: nichts geplant.
+        XCTAssertEqual(plan(on: false).count, 0)
+        XCTAssertEqual(plan(inGarden: false).count, 0)
+        // Noch nie gegossen: nur der Düngetermin.
+        XCTAssertEqual(plan(neverWatered: true).map(\.id), ["pflanzen.fert.7"])
+        // Alles, was geplant wird, entfernt „Alle Daten löschen“ wieder (gleiche Kennungen).
+        XCTAssertTrue(Set(full.map(\.id)).isSubset(of: Set(Watering.reminderIDs(7))))
+    }
+
+    /// D13: Bezahlseite, Kamera, Fehler und Profil des Kerns sprechen auf Deutsch „Sie“ (eigene Wortlaute der App).
+    func testCoreTextsUseFormalAddress() throws {
+        let texts = AppRecipe.config.texts
+        for key in ["paywall.trialNote", "paywall.trialNote.ask", "trial.reminder.detail", "trial.reminder.detail.ask", "paywall.calm.free"] {
+            XCTAssertNotNil(texts[key], key)
+        }
+        let path = try XCTUnwrap(Bundle.main.path(forResource: "de", ofType: "lproj"))
+        let german = try XCTUnwrap(Bundle(path: path))
+        let informal = try NSRegularExpression(pattern: "\\b(du|dich|dir|dein|deine|deinen|deinem|deiner|deines)\\b", options: [.caseInsensitive])
+        for key in texts.keys {
+            let text = german.localizedString(forKey: "core." + key, value: nil, table: nil)
+            XCTAssertNotEqual(text, "core." + key, key)
+            XCTAssertEqual(informal.numberOfMatches(in: text, range: NSRange(text.startIndex..., in: text)), 0, "\(key): \(text)")
+        }
+        XCTAssertTrue(german.localizedString(forKey: "core.paywall.trialNote.ask", value: nil, table: nil).contains("Sie"))
+    }
+
+    /// D17: Nummer und Einheit bleiben zusammen (geschütztes Leerzeichen), in Begrüßung, Etikett und Beispiel.
+    func testNumbersKeepTheirUnit() throws {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: "de", ofType: "lproj"))
+        let german = try XCTUnwrap(Bundle(path: path))
+        for key in ["q.welcome.l1.d", "label.short", "label.number.full"] {
+            let text = german.localizedString(forKey: key, value: nil, table: nil)
+            XCTAssertTrue(text.contains("Nr.\u{00A0}"), "\(key): \(text)")
+        }
+        let demo = try XCTUnwrap(String(data: demoData(), encoding: .utf8))
+        XCTAssertTrue(demo.contains("3\u{00A0}cm"))
+        XCTAssertFalse(demo.contains("3 cm"))
+    }
+
     /// P4: Überfällig sagt „seit … fällig“ statt „heute“.
     func testOverdueLabel() {
         let now = Date()

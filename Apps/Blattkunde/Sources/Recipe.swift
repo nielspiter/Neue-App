@@ -77,7 +77,33 @@ enum AppRecipe {
             "consent.stays.lead": T("core.consent.stays.lead"),
             "consent.details.text": T("core.consent.details.text"),
             "consent.fine": T("core.consent.fine"),
-            "capture.private": T("core.capture.private")
+            "capture.private": T("core.capture.private"),
+            // Auch Bezahlseite, Kamera, Fehler und Profil des Kerns in „Sie“ (Blattkunde-D13); die Rückfrage zum Löschen
+            // nennt, was wirklich gelöscht wird.
+            "paywall.trialNote": T("core.paywall.trialNote"),
+            "paywall.trialNote.ask": T("core.paywall.trialNote.ask"),
+            "trial.reminder.detail": T("core.trial.reminder.detail"),
+            "trial.reminder.detail.ask": T("core.trial.reminder.detail.ask"),
+            "paywall.calm.free": T("core.paywall.calm.free"),
+            "trial.notification": T("core.trial.notification"),
+            "paywall.unavailable": T("core.paywall.unavailable"),
+            "capture.denied": T("core.capture.denied"),
+            "capture.unavailable": T("core.capture.unavailable"),
+            "capture.loadFailed": T("core.capture.loadFailed"),
+            "error.offline": T("core.error.offline"),
+            "error.rateLimited": T("core.error.rateLimited"),
+            "error.server": T("core.error.server"),
+            "error.unreadable": T("core.error.unreadable"),
+            "error.paused": T("core.error.paused"),
+            "error.consentMissing": T("core.error.consentMissing"),
+            "quality.dark.tip": T("core.quality.dark.tip"),
+            "quality.blurry.tip": T("core.quality.blurry.tip"),
+            "correction.footer": T("core.correction.footer"),
+            "trust.nextStep": T("core.trust.nextStep"),
+            "settings.delete.message": T("core.settings.delete.message"),
+            "settings.cancel.help": T("core.settings.cancel.help"),
+            "settings.cancel.helpFree": T("core.settings.cancel.helpFree"),
+            "settings.consent.none": T("core.settings.consent.none")
         ]
     )
 

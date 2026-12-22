@@ -240,7 +240,7 @@ struct DiagnosisResultView: View {
                     case .none: Stamp(text: T("stamp.off"), color: Herb.warn)
                     }
                 }
-                .task { promise = await Reminders.promise() }
+                .task { promise = await ReminderAccess.promise() }
                 Button(action: onRetake) {
                     Label(T("doc.retake"), systemImage: "camera")
                 }

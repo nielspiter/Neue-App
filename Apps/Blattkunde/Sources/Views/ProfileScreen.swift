@@ -13,6 +13,8 @@ struct ProfileScreen: View {
     @State private var household = Set(Household.members)
     /// iOS verbietet Mitteilungen (Blattkunde-P4): Hinweis mit Weg in die Einstellungen statt still „aus“.
     @State private var notificationsBlocked = false
+    /// Hinweis mit „×“ geschlossen; erscheint wieder, wenn man Erinnerungen erneut einschaltet und iOS sie verbietet.
+    @State private var hintDismissed = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -27,10 +29,9 @@ struct ProfileScreen: View {
                 } footer: {
                     Text(T("profile.household.footer"))
                 }
+                // Ohne eigene Überschrift (die Zeile heißt schon „Sprache“): So enden die Abzeichen über der Menüleiste (D14).
                 Section {
                     LanguagePicker()
-                } header: {
-                    Text(T("profile.language.header"))
                 }
                 Section {
                     Toggle(T("profile.reminders"), isOn: $reminders)
@@ -43,12 +44,13 @@ struct ProfileScreen: View {
                                     let step = ReminderAccess.afterToggle(granted: granted)
                                     reminders = step.remindersOn
                                     notificationsBlocked = step.showsHint
+                                    if step.showsHint { hintDismissed = false }
                                 }
                                 await rescheduleAll()
                             }
                         }
-                    if notificationsBlocked {
-                        NotificationsBlockedHint()
+                    if notificationsBlocked && !hintDismissed {
+                        NotificationsBlockedHint(onDismiss: { hintDismissed = true })
                             .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
                     }
                     if reminders {
@@ -89,7 +91,7 @@ struct ProfileScreen: View {
 
     /// Verbietet iOS Mitteilungen, darf der Schalter nie „an“ zeigen; der Hinweis erklärt, wo man es erlaubt.
     @MainActor private func checkNotifications() async {
-        let blocked = ReminderAccess.showsHint(promise: await Reminders.promise())
+        let blocked = ReminderAccess.showsHint(promise: await ReminderAccess.promise())
         notificationsBlocked = blocked
         if blocked && reminders { reminders = false }
         if !blocked { UserDefaults.standard.set(false, forKey: Household.blockedKey) }
@@ -129,43 +131,52 @@ enum ReminderAccess {
 
     /// Hinweis zeigen, solange iOS Mitteilungen verbietet.
     static func showsHint(promise: Reminders.Promise) -> Bool { promise == .none }
+
+    /// Nur für Bildschirmfotos (`-shotNotifDenied YES`): tut so, als hätte iOS Mitteilungen verboten (Blattkunde-P4).
+    static var simulatesDenied: Bool { UserDefaults.standard.bool(forKey: "shotNotifDenied") }
+
+    /// Was iOS für Mitteilungen erlaubt; beim Bildschirmfoto-Startargument „verboten“.
+    static func promise() async -> Reminders.Promise {
+        if simulatesDenied { return .none }
+        return await Reminders.promise()
+    }
 }
 
-/// Abzeichen als kleine Herbarblätter 56 pt (Blattkunde-D10) statt Verlaufskreise; Namen in zwei Zeilen, nichts abgeschnitten (D8).
+/// Abzeichen als kleine Herbarblätter (Blattkunde-D10) in EINER Zeile (Blattkunde-D14): Der Abschnitt ist flach genug, dass er
+/// über der Menüleiste endet, statt halb darunter zu liegen. Namen 11 pt einzeilig.
 struct BadgeSheets: View {
     let store: BadgeStore
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)],
-                  alignment: .center, spacing: 16) {
+        HStack(alignment: .top, spacing: 4) {
             ForEach(store.all) { badge in
                 let unlocked = store.isUnlocked(badge.id)
-                VStack(spacing: 8) {
+                VStack(spacing: 6) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        RoundedRectangle(cornerRadius: 3, style: .continuous)
                             .fill(unlocked ? Herb.paper : Herb.sheet)
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        RoundedRectangle(cornerRadius: 3, style: .continuous)
                             .strokeBorder(unlocked ? Herb.paperLine : Herb.line,
                                           style: StrokeStyle(lineWidth: 1, dash: unlocked ? [] : [4, 3]))
                         Image(systemName: unlocked ? badge.systemImage : "lock")
-                            .font(.system(size: unlocked ? 22 : 15, weight: .regular))
+                            .font(.system(size: unlocked ? 17 : 12, weight: .regular))
                             .foregroundStyle(unlocked ? Herb.violet : Herb.mute)
                     }
-                    .frame(width: 48, height: 56)
+                    .frame(width: 36, height: 42)
                     .modifier(TapeIf(on: unlocked))
                     Text(badge.title)
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(unlocked ? Herb.ink : Herb.mute)
                         .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(unlocked ? "\(badge.title). \(badge.detail)" : "\(badge.title), \(T("badge.locked")). \(badge.detail)")
             }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 6)
     }
 }
 
@@ -175,6 +186,6 @@ private struct TapeIf: ViewModifier {
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        if on { content.tapedCorners(width: 16) } else { content }
+        if on { content.tapedCorners(width: 18, height: 6) } else { content }
     }
 }

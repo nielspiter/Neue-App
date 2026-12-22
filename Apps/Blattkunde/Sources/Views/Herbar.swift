@@ -58,8 +58,9 @@ enum Herb {
     /// Gift-Kopf im Ergebnis als EINE Fläche (Blattkunde-D11): Grund und Trennlinie.
     static let warnSoft = dynamic(0xFFF6F4, 0x2E1A15)
     static let warnLine = dynamic(0xF3D9D3, 0x4A2A22)
-    /// Papierstreifen über den Fotoecken des Herbarblatts (Blattkunde-D1/D10).
-    static let tape = dynamic(0xE4ECE7, 0x34403A)
+    /// Papierstreifen über den Fotoecken des Herbarblatts (Blattkunde-D1/D10/D15): hell #DCE7DF, dunkel #4A5A51, je 85 % deckend.
+    static let tape = dynamic(0xDCE7DF, 0x4A5A51)
+    static let tapeOpacity: Double = 0.85
     static var radius: CGFloat { style == .kuehlbogen ? 24 : 20 }
 }
 
@@ -166,27 +167,29 @@ struct ConfidenceBars: View {
     }
 }
 
-/// Schmaler Papierstreifen 28×6 pt (Blattkunde-D1/D10), hält das Foto auf dem Herbarblatt.
+/// Papierstreifen 34×9 pt (Blattkunde-D15), hält das Foto auf dem Herbarblatt: #DCE7DF zu 85 %, dunkel #4A5A51.
 struct Tape: View {
-    var width: CGFloat = 28
+    static let size = CGSize(width: 34, height: 9)
+    var width: CGFloat = Tape.size.width
+    var height: CGFloat = Tape.size.height
     var angle: Double = -8
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 1, style: .continuous)
-            .fill(Herb.tape)
-            .frame(width: width, height: 6)
-            .overlay(RoundedRectangle(cornerRadius: 1, style: .continuous).strokeBorder(Color.black.opacity(0.06), lineWidth: 0.5))
-            .shadow(color: .black.opacity(0.12), radius: 1.5, y: 1)
+        RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+            .fill(Herb.tape.opacity(Herb.tapeOpacity))
+            .frame(width: width, height: height)
+            .overlay(RoundedRectangle(cornerRadius: 1.5, style: .continuous).strokeBorder(Color.black.opacity(0.08), lineWidth: 0.5))
+            .shadow(color: .black.opacity(0.14), radius: 1.5, y: 1)
             .rotationEffect(.degrees(angle))
             .accessibilityHidden(true)
     }
 }
 
 extension View {
-    /// Zwei Papierstreifen schräg (±8°) über den oberen Fotoecken.
-    func tapedCorners(width: CGFloat = 28) -> some View {
-        overlay(alignment: .topLeading) { Tape(width: width, angle: -8).offset(x: -8, y: -1) }
-            .overlay(alignment: .topTrailing) { Tape(width: width, angle: 8).offset(x: 8, y: -1) }
+    /// Zwei Papierstreifen schräg (±8°) über den oberen Fotoecken, je zur Hälfte über dem Fotorand (Blattkunde-D15).
+    func tapedCorners(width: CGFloat = Tape.size.width, height: CGFloat = Tape.size.height) -> some View {
+        overlay(alignment: .topLeading) { Tape(width: width, height: height, angle: -8).offset(x: -width * 0.25, y: -height / 2) }
+            .overlay(alignment: .topTrailing) { Tape(width: width, height: height, angle: 8).offset(x: width * 0.25, y: -height / 2) }
     }
 }
 

@@ -27,11 +27,11 @@
   },
   "care": {
     "water_every_days": 7,
-    "water": "Gießen, wenn die oberen 3 cm Erde trocken sind; kein Wasser im Übertopf stehen lassen.",
+    "water": "Gießen, wenn die oberen 3 cm Erde trocken sind; kein Wasser im Übertopf stehen lassen.",
     "light": "Hell, keine pralle Mittagssonne.",
     "soil": "Lockere Aronstab- oder Kübelpflanzenerde mit Rinde.",
-    "temperature": "Ab 15 °C, ideal 20–25 °C.",
-    "fertilize": "April bis September alle 2 Wochen flüssig düngen.",
+    "temperature": "Ab 15 °C, ideal 20–25 °C.",
+    "fertilize": "April bis September alle 2 Wochen flüssig düngen.",
     "fertilize_every_days": 14,
     "light_level": 2
   },
@@ -39,7 +39,7 @@
   "tip": "Luftwurzeln nicht abschneiden, lieber an einen Moosstab leiten.",
   "plant_name": "Fensterblatt",
   "problem": "Gelbe Blätter, braune Ränder",
-  "quick_fix": "2 Wochen nicht gießen",
+  "quick_fix": "2 Wochen nicht gießen",
   "causes": [
     {
       "title": "Zu nass – Wurzelfäule beginnt",
@@ -60,8 +60,8 @@
   "steps": [
     "Übertopf leeren, kein Wasser stehen lassen.",
     "Gelbe Blätter am Stiel abschneiden.",
-    "Fingerprobe: erst gießen, wenn die oberen 3 cm trocken sind.",
-    "Nach 14 Tagen ein Kontrollfoto machen."
+    "Fingerprobe: erst gießen, wenn die oberen 3 cm trocken sind.",
+    "Nach 14 Tagen ein Kontrollfoto machen."
   ],
   "recheck_days": 14,
   "severity": "mild"

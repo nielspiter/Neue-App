@@ -21,14 +21,23 @@ struct PlantResultView: View {
 
     private var nextNumber: Int { Ledger.nextNumber(existing: specimens.map(\.number)) }
 
+    /// Höhe des weichen Übergangs über dem Knopfblock (`bottomBarBackground`).
+    static let fadeHeight: CGFloat = 28
+
     var body: some View {
+        GeometryReader { viewport in
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 // Kopf in einer Fläche, Name höher (Blattkunde-D11): Gift, Foto 16:10 mit „Beispiel“-Marke, Name, dann Merkmale.
-                ToxicBand(toxicity: analysis.toxicity)
-                photo
-                nameBlock
-                features
+                // Der Kopf füllt die erste Bildschirmseite (Blattkunde-D14): Die nächste Karte beginnt erst unter dem Knopfblock,
+                // statt halb darunter zu liegen. Ist der Kopf höher (große Schrift), läuft er einfach weiter.
+                VStack(alignment: .leading, spacing: 16) {
+                    ToxicBand(toxicity: analysis.toxicity)
+                    photo
+                    nameBlock
+                    features
+                }
+                .frame(minHeight: max(0, viewport.size.height - 12 - 16), alignment: .top)
                 if analysis.asksForMorePhotos { morePhotoCard }
                 if !analysis.lookalikes.isEmpty { lookalikes }
                 careRow
@@ -44,7 +53,10 @@ struct PlantResultView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)
-            .padding(.bottom, 24)
+            // Unten so viel Platz wie der Übergang über dem Knopfblock plus 16 pt (der Knopfblock selbst ist über
+            // `safeAreaInset` schon abgezogen): Die letzte Zeile liegt am Ende ganz frei (Blattkunde-D14).
+            .padding(.bottom, Self.fadeHeight + 16)
+        }
         }
         .safeAreaInset(edge: .bottom) { actions }
         .herbSheet()
@@ -66,12 +78,15 @@ struct PlantResultView: View {
                 if isDemo { DemoMark(onPhoto: true).padding(10) }
             }
             .overlay(alignment: .bottomLeading) {
+                // Im Beispiel kein „Ihr Foto“: Das Foto ist keins des Nutzers, die Marke „Beispiel“ steht schon darauf.
+                if !isDemo {
                 Text(T("result.yourphoto"))
                     .font(HerbFont.mono(10))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 8).padding(.vertical, 4)
                     .background(Capsule().fill(.black.opacity(0.45)))
                     .padding(10)
+                }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(isDemo ? T("demo.pill") + ", " + T("result.photo.a11y") : T("result.photo.a11y"))
@@ -281,10 +296,10 @@ extension View {
         background {
             VStack(spacing: 0) {
                 LinearGradient(colors: [Herb.sheet.opacity(0), Herb.sheet], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 28)
+                    .frame(height: PlantResultView.fadeHeight)
                 Herb.sheet
             }
-            .padding(.top, -28)
+            .padding(.top, -PlantResultView.fadeHeight)
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
         }

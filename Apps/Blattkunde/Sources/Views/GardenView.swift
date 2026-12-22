@@ -13,6 +13,8 @@ struct GardenView: View {
     @State private var showsLight = false
     /// Mitteilungen in iOS verboten (Blattkunde-P4): ehrlicher Hinweis mit Weg in die Einstellungen.
     @AppStorage(Household.blockedKey) private var remindersBlocked = false
+    /// Nur für Bildschirmfotos (`-shotNotifDenied YES`): Hinweis zeigen, ohne etwas zu speichern.
+    @State private var shotHint = ReminderAccess.simulatesDenied
     @Environment(\.scenePhase) private var scenePhase
     /// Nur für Bildschirmfotos (`-shotDetail YES`): öffnet die Pflanze mit eigenem Namen.
     @State private var shotSpecimen: Specimen?
@@ -57,8 +59,8 @@ struct GardenView: View {
                             .foregroundStyle(Herb.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    if remindersBlocked {
-                        NotificationsBlockedHint(onDismiss: { remindersBlocked = false })
+                    if remindersBlocked || shotHint {
+                        NotificationsBlockedHint(onDismiss: { remindersBlocked = false; shotHint = false })
                     }
                     if !Household.members.filter({ $0 != "none" }).isEmpty {
                         Toggle(T("garden.filter.risky"), isOn: $onlyRisky)
@@ -117,7 +119,7 @@ struct GardenView: View {
             .onChange(of: scenePhase) { _, phase in
                 // Zurück aus den Einstellungen: ist es jetzt erlaubt, verschwindet der Hinweis.
                 guard phase == .active, remindersBlocked else { return }
-                Task { if await Reminders.promise() != .none { remindersBlocked = false } }
+                Task { if await ReminderAccess.promise() != .none { remindersBlocked = false } }
             }
         }
     }
@@ -353,6 +355,16 @@ struct SpecimenDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var confirmDelete = false
     @State private var showsLight = false
+    /// Kurze Bestätigung nach dem Abhaken (Blattkunde-D16): „Gegossen ✓“ bzw. „Gedüngt ✓“.
+    @State private var confirmed: CareEvent.Kind?
+
+    private func flash(_ kind: CareEvent.Kind) {
+        confirmed = kind
+        Task {
+            try? await Task.sleep(for: .seconds(1.6))
+            if confirmed == kind { withAnimation(.easeOut(duration: 0.2)) { confirmed = nil } }
+        }
+    }
 
     var body: some View {
         ScrollView {
@@ -456,22 +468,22 @@ struct SpecimenDetailView: View {
     private var waterBlock: some View {
         Sheet {
             FieldLabel(T("detail.water"), color: Herb.ink)
-            HStack {
-                Text(T("detail.water.next", Watering.dueLabel(lastWatered: specimen.lastWatered, everyDays: specimen.waterEveryDays)))
-                    .font(HerbFont.text(16, weight: .bold))
-                    .foregroundStyle(Herb.ink)
-                Spacer()
-                Button {
-                    Watering.markWatered(specimen)
-                    save()
-                } label: {
-                    Label(T("detail.watered"), systemImage: "drop.fill")
-                }
-                .buttonStyle(BlockButtonStyle())
-                .frame(maxWidth: 170)
-                .accessibilityIdentifier("detail.watered")
+            Text(T("detail.water.next", Watering.dueLabel(lastWatered: specimen.lastWatered, everyDays: specimen.waterEveryDays)))
+                .font(HerbFont.text(16, weight: .bold))
+                .foregroundStyle(Herb.ink)
+                .padding(.top, 4)
+            // Knopf sagt, was er tut (Blattkunde-D16), danach kurz „Gegossen ✓“.
+            Button {
+                Watering.markWatered(specimen)
+                save()
+                flash(.water)
+            } label: {
+                Label(confirmed == .water ? T("watered.done") : T("watered.mark"), systemImage: confirmed == .water ? "checkmark" : "drop.fill")
             }
-            .padding(.top, 4)
+            .buttonStyle(BlockButtonStyle())
+            .disabled(confirmed == .water)
+            .padding(.top, 10)
+            .accessibilityIdentifier("detail.watered")
             // Neuer Abstand plant die Erinnerung sofort neu (Blattkunde-P4).
             Stepper(value: Binding(get: { max(specimen.waterEveryDays, 1) }, set: { specimen.waterEveryDaysOverride = $0; save() }),
                     in: 1...60) {
@@ -482,26 +494,27 @@ struct SpecimenDetailView: View {
             .padding(.top, 8)
             HairLine().padding(.vertical, 10)
             // Düngen (Blattkunde-P7): nächster Termin aus dem Abstand der KI oder dem eigenen Abstand.
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    FieldLabel(T("detail.fertilize"))
-                    // Ohne Düngebedarf nie „fällig“ (Blattkunde-P7).
-                    Text(Watering.fertilizeLabel(lastFertilized: specimen.lastFertilized, createdAt: specimen.createdAt,
-                                                 everyDays: specimen.fertilizeEveryDays))
-                        .font(HerbFont.text(15, weight: .bold))
-                        .foregroundStyle(Herb.ink)
+            VStack(alignment: .leading, spacing: 2) {
+                FieldLabel(T("detail.fertilize"))
+                // Ohne Düngebedarf nie „fällig“ (Blattkunde-P7).
+                Text(Watering.fertilizeLabel(lastFertilized: specimen.lastFertilized, createdAt: specimen.createdAt,
+                                             everyDays: specimen.fertilizeEveryDays))
+                    .font(HerbFont.text(15, weight: .bold))
+                    .foregroundStyle(Herb.ink)
+            }
+            if specimen.fertilizeEveryDays > 0 {
+                Button {
+                    Watering.markFertilized(specimen)
+                    save()
+                    flash(.fertilize)
+                } label: {
+                    Label(confirmed == .fertilize ? T("fertilized.done") : T("fertilized.mark"),
+                          systemImage: confirmed == .fertilize ? "checkmark" : "leaf")
                 }
-                Spacer()
-                if specimen.fertilizeEveryDays > 0 {
-                    Button {
-                        Watering.markFertilized(specimen)
-                        save()
-                    } label: {
-                        Label(T("detail.fertilized"), systemImage: "leaf")
-                    }
-                    .buttonStyle(OutlineButtonStyle())
-                    .frame(maxWidth: 170)
-                }
+                .buttonStyle(OutlineButtonStyle())
+                .disabled(confirmed == .fertilize)
+                .padding(.top, 10)
+                .accessibilityIdentifier("detail.fertilized")
             }
             // Eigener Abstand; ohne Vorschlag der KI beginnt er bei „kein Dünger“ (0).
             Stepper(value: Binding(get: { max(specimen.fertilizeEveryDays, fertilizeRange.lowerBound) },

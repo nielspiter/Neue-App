@@ -136,21 +136,51 @@ enum Watering {
         specimen.careLog.append(CareEvent(kind: .fertilize, date: date))
     }
 
-    /// Erinnerungen je Pflanze (lokale Mitteilungen, nichts verlässt das Gerät): Gießen mit zwei Nachfragen, Düngen einmal.
+    /// Eine geplante Mitteilung (Kennung, Zeitpunkt, Text).
+    struct PlannedReminder: Equatable {
+        let id: String
+        let date: Date
+        let body: String
+    }
+
+    /// Welche Mitteilungen für diese Pflanze geplant werden (Blattkunde-P4, getestet): Gießen mit zwei Nachfragen, Düngen einmal
+    /// (nur mit Düngebedarf). Nicht im Garten oder Erinnerungen aus: keine. Alle Kennungen stammen aus `reminderIDs`,
+    /// damit Löschen und Neuplanen jede davon wieder entfernt.
+    static func plannedReminders(number: Int, displayName: String, inGarden: Bool, remindersOn: Bool, hour: Int,
+                                 lastWatered: Date?, waterEveryDays: Int, fertilizeAnchor: Date?, fertilizeEveryDays: Int,
+                                 now: Date = .now, calendar: Calendar = .current) -> [PlannedReminder] {
+        guard inGarden, remindersOn else { return [] }
+        let ids = reminderIDs(number)
+        var result: [PlannedReminder] = []
+        let dates = reminderDates(lastWatered: lastWatered, everyDays: waterEveryDays, hour: hour, now: now, calendar: calendar)
+        for (index, date) in dates.prefix(3).enumerated() {
+            let body = index == 0 ? T("rem.water", displayName) : T("rem.water.again", displayName)
+            result.append(PlannedReminder(id: ids[index], date: date, body: body))
+        }
+        if let fertDate = reminderDates(lastWatered: fertilizeAnchor, everyDays: fertilizeEveryDays, hour: hour, now: now,
+                                        followUps: 0, calendar: calendar).first {
+            result.append(PlannedReminder(id: ids[3], date: fertDate, body: T("rem.fertilize", displayName)))
+        }
+        return result
+    }
+
+    /// Geplante Mitteilungen einer gespeicherten Pflanze.
+    static func plannedReminders(for specimen: Specimen, now: Date = .now) -> [PlannedReminder] {
+        let defaults = UserDefaults.standard
+        return plannedReminders(number: specimen.number, displayName: specimen.displayName, inGarden: specimen.inGarden,
+                                remindersOn: defaults.bool(forKey: Household.remindersKey),
+                                hour: defaults.object(forKey: Household.reminderHourKey) as? Int ?? 8,
+                                lastWatered: specimen.lastWatered, waterEveryDays: specimen.waterEveryDays,
+                                fertilizeAnchor: specimen.lastFertilized ?? specimen.createdAt,
+                                fertilizeEveryDays: specimen.fertilizeEveryDays, now: now)
+    }
+
+    /// Erinnerungen je Pflanze (lokale Mitteilungen, nichts verlässt das Gerät): alte Kennungen entfernen, dann neu planen.
     @MainActor
     static func schedule(for specimen: Specimen) async {
         Reminders.cancel(reminderIDs(specimen.number))
-        guard specimen.inGarden, UserDefaults.standard.bool(forKey: Household.remindersKey) else { return }
-        let hour = UserDefaults.standard.object(forKey: Household.reminderHourKey) as? Int ?? 8
-        let ids = reminderIDs(specimen.number)
-        let dates = reminderDates(lastWatered: specimen.lastWatered, everyDays: specimen.waterEveryDays, hour: hour)
-        for (index, date) in dates.enumerated() {
-            let body = index == 0 ? T("rem.water", specimen.displayName) : T("rem.water.again", specimen.displayName)
-            await Reminders.scheduleOnce(id: ids[index], at: date, title: AppRecipe.displayName, body: body)
-        }
-        if let fertDate = reminderDates(lastWatered: specimen.lastFertilized ?? specimen.createdAt, everyDays: specimen.fertilizeEveryDays,
-                                        hour: hour, followUps: 0).first {
-            await Reminders.scheduleOnce(id: ids[3], at: fertDate, title: AppRecipe.displayName, body: T("rem.fertilize", specimen.displayName))
+        for reminder in plannedReminders(for: specimen) {
+            await Reminders.scheduleOnce(id: reminder.id, at: reminder.date, title: AppRecipe.displayName, body: reminder.body)
         }
     }
 
@@ -171,7 +201,7 @@ enum Watering {
     static func offerRemindersIfNeeded() async {
         let defaults = UserDefaults.standard
         let choice = defaults.object(forKey: Household.remindersKey) as? Bool
-        let step = gardenSaveStep(choice: choice, promise: await Reminders.promise())
+        let step = gardenSaveStep(choice: choice, promise: await ReminderAccess.promise())
         if step.ask {
             let granted = await Reminders.requestPermission()
             defaults.set(granted, forKey: Household.remindersKey)
