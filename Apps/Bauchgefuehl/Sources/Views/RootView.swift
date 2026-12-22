@@ -2,24 +2,12 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Hauptbereich: vier Reiter, solange die Begleitung läuft; danach nur noch die ruhige Abschluss-Seite.
-struct RootView: View {
-    @AppStorage(PregnancyPhase.key) private var phaseRaw = PregnancyPhase.active.rawValue
-
-    var body: some View {
-        let phase = PregnancyPhase(rawValue: phaseRaw) ?? .active
-        if phase.isClosed {
-            ClosingView(phase: phase)
-        } else {
-            MainTabs()
-        }
-    }
-}
-
+/// Hauptbereich: vier Reiter, solange die Begleitung läuft (danach `ClosingView`, siehe `AppRoute`).
 struct MainTabs: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
+    @Environment(DayClock.self) private var day
     @Query private var caffeine: [CaffeineEntry]
     /// Bleibt beim Sprachwechsel im selben Reiter.
     private static var lastTab = "home"
@@ -50,6 +38,8 @@ struct MainTabs: View {
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             showsShotSheet = ScreenshotSupport.sheet != nil
         }
+        // Beim Start und nach einem Sprachwechsel (dann entsteht diese Ansicht neu): geplante Termin-Mitteilungen in der jetzigen Sprache.
+        .task { await AppointmentReminder.refresh((try? context.fetch(FetchDescriptor<Appointment>())) ?? []) }
         .onChange(of: tab) { _, new in MainTabs.lastTab = new }
         .sheet(item: $opened) { CheckDetailSheet(check: $0) }
         .sheet(isPresented: $showsShotSheet) {
@@ -61,7 +51,7 @@ struct MainTabs: View {
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<FoodCheckAnalysis, FoodResultView>(
-                config: AppRecipe.scanConfig(caffeineToday: Caffeine.total(caffeine)),
+                config: AppRecipe.scanConfig(caffeineToday: Caffeine.total(caffeine, on: day.now)),
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in

@@ -104,11 +104,13 @@ struct ToolRow: View {
     @Environment(\.modelContext) private var context
     let tool: Tool
     var locked = false
+    @Environment(DayClock.self) private var day
     @State private var status = ""
 
     var body: some View {
         PassRow(symbol: tool.symbol, title: tool.title, value: locked ? T("tools.plus") : status, locked: locked)
-            .onAppear { status = ToolStatus.text(tool, context: context) }
+            .onAppear { status = ToolStatus.text(tool, context: context, now: day.now) }
+            .onChange(of: day.now) { _, now in status = ToolStatus.text(tool, context: context, now: now) }
     }
 }
 
@@ -116,7 +118,8 @@ struct ToolRow: View {
 struct ToolDestination: View {
     @AppStorage(RecentTools.key) private var recentRaw = ""
     let tool: Tool
-    let onScan: () -> Void
+    /// `nil` nach dem Ende der Begleitung: Dann bietet kein Werkzeug mehr eine neue Prüfung an.
+    let onScan: (() -> Void)?
     let onOpenCheck: (FoodCheck) -> Void
 
     var body: some View {
@@ -138,7 +141,7 @@ struct ToolDestination: View {
         case .plan: ChecklistView(list: "plan")
         case .names: ChecklistView(list: "names")
         case .bump: BumpPhotosView()
-        case .lexicon: LexiconView(onScan: onScan)
+        case .lexicon: LexiconView(onScan: onScan ?? {})
         case .checks: HistoryView(onScan: onScan, onOpen: onOpenCheck)
         case .report: ReportView()
         }

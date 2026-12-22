@@ -8,8 +8,13 @@ struct HistoryView: View {
     @Query(sort: \FoodCheck.date, order: .reverse) private var checks: [FoodCheck]
     @State private var filter: Verdict?
 
-    let onScan: () -> Void
+    /// `nil` nach dem Ende der Begleitung: kein Knopf, der ins Leere führt, und keine Aufforderung zu fotografieren.
+    let onScan: (() -> Void)?
     let onOpen: (FoodCheck) -> Void
+
+    static func emptyState(canScan: Bool) -> (message: String, action: String?) {
+        canScan ? ("history.empty.body", "home.scan.button") : ("closing.entries.none", nil)
+    }
 
     private var filtered: [FoodCheck] {
         guard let filter else { return checks }
@@ -31,8 +36,9 @@ struct HistoryView: View {
         Group {
             Group {
                 if checks.isEmpty {
+                    let empty = Self.emptyState(canScan: onScan != nil)
                     EmptyStateView(systemImage: "fork.knife.circle", title: T("history.empty.title"),
-                                   message: T("history.empty.body"), actionTitle: T("home.scan.button"), action: onScan)
+                                   message: T(empty.message), actionTitle: empty.action.map { T($0) }, action: onScan)
                         .frame(maxHeight: .infinity)
                 } else {
                     List {
@@ -113,6 +119,7 @@ struct HistoryView: View {
     private func delete(_ items: [FoodCheck], _ offsets: IndexSet) {
         for index in offsets { context.delete(items[index]) }
         try? context.save()
+        CachedResults.clear()
     }
 }
 
@@ -157,6 +164,7 @@ struct CheckDetailSheet: View {
                     Button(T("history.delete"), systemImage: "trash", role: .destructive) {
                         context.delete(check)
                         try? context.save()
+                        CachedResults.clear()
                         dismiss()
                     }
                 }

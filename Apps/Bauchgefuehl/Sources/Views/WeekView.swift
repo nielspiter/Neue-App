@@ -4,10 +4,11 @@ import PhotoCore
 /// Reiter „Woche“: Leiste 4–42 oben, darunter die gewählte Woche mit der Frucht. Beim Wischen wächst sie stufenlos mit.
 struct WeekView: View {
     @AppStorage(Pregnancy.dueDayKey) private var dueDay = ""
+    @Environment(DayClock.self) private var day
     @State private var selected: Int?
     @State private var editsDue = false
 
-    private var current: Int? { CalendarDay.date(dueDay).map { Pregnancy.progress(due: $0).week } }
+    private var current: Int? { CalendarDay.date(dueDay).map { Pregnancy.progress(due: $0, now: day.now).week } }
     /// Ohne Termin beginnt die Leiste vorn; keine Woche gilt dann als „jetzt“.
     private var shown: Int { selected ?? min(max(current ?? WeekInfo.first, WeekInfo.first), WeekInfo.last) }
 
@@ -71,6 +72,10 @@ struct WeekView: View {
             .onAppear { proxy.scrollTo(shown, anchor: .center) }
             .onChange(of: selected) { _, week in
                 if let week { withAnimation(.snappy) { proxy.scrollTo(week, anchor: .center) } }
+            }
+            // Neue Woche begonnen, während die App offen war.
+            .onChange(of: current) { _, _ in
+                if selected == nil { withAnimation(.snappy) { proxy.scrollTo(shown, anchor: .center) } }
             }
             .onChange(of: dueDay) { _, _ in
                 selected = nil

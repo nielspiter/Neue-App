@@ -175,7 +175,7 @@
 "lex.alcohol" = "Wein, Bier, Sekt, Cocktails";
 "lex.alcohol.d" = "Für Alkohol in der Schwangerschaft gibt es keine Menge ohne Risiko. Auch Desserts mit Alkohol meiden.";
 "lex.alcfreebeer" = "Alkoholfreies Bier";
-"lex.alcfreebeer.d" = "Darf bis zu 0,5 % Alkohol enthalten. Lieber Varianten mit 0,0 % wählen.";
+"lex.alcfreebeer.d" = "„Alkoholfrei“ darf bis zu 0,5 % Alkohol enthalten. Wenn, dann mit 0,0 % auf dem Etikett. Frauenärzte raten auch davon eher ab, weil Spuren möglich sind.";
 "lex.coffee" = "Kaffee, Espresso, schwarzer Tee";
 "lex.coffee.d" = "Bis 200 mg Koffein am Tag sind in Ordnung, das sind etwa zwei Tassen Kaffee. Der Zähler hilft dir.";
 "lex.energy" = "Energydrinks";
@@ -249,7 +249,7 @@
 "demo.s.tiramisu" = "Tiramisu";
 
 /* Runde 1 nach Messlatte */
-"q.welcome.b4" = "Fotos gehen erst nach deiner Zustimmung zur Auswertung an einen KI-Dienst, zusammen mit Woche, Ernährung, Toxoplasmose-Angabe und Koffein, ohne Namen. Der Dienst kann Anfragen kurz aufbewahren. Termin und Einträge speichert die App auf deinem iPhone.";
+"q.welcome.b4" = "Fotos gehen erst nach deiner Zustimmung zur Auswertung an einen KI-Dienst, zusammen mit Woche, Ernährung, Toxoplasmose-Angabe, Koffein, Sprache und Land, ohne Namen. Der Dienst kann Anfragen kurz aufbewahren. Termin und Einträge speichert die App auf deinem iPhone.";
 "result.correct" = "Stimmt etwas nicht? Ergänzen und neu prüfen";
 "result.label.title" = "Gelesener Text vom Etikett";
 "result.label.hint" = "Vergleiche den Text mit der Packung. Fehlt etwas, fotografiere das Etikett näher.";
@@ -299,7 +299,7 @@
 "risk.herbal" = "Risiko: Kräuter und Wirkstoffe";
 "risk.sweetener" = "Risiko: Süßstoff";
 "home.caffeine.source" = "Richtwert höchstens 200 mg am Tag (EFSA, Stand 2015, zu prüfen bis Ende 2027). Mengen je Getränk sind Durchschnittswerte.";
-"consent.note" = "Mit dem Foto gehen ohne Namen mit: deine Schwangerschaftswoche, deine Angaben zu Toxoplasmose und Ernährung und dein Koffein von heute. Wir speichern davon nichts. Der KI-Dienst kann Anfragen kurz aufbewahren.";
+"consent.note" = "Mit dem Foto gehen ohne Namen mit: deine Schwangerschaftswoche, deine Angaben zu Toxoplasmose und Ernährung, dein Koffein von heute, die Sprache der App, das Land deines iPhones und was du selbst dazuschreibst. Wir speichern davon nichts. Der KI-Dienst kann Anfragen kurz aufbewahren.";
 
 /* Runde 2: Funktionsvergleich */
 "verdict.moderate" = "In Maßen";
@@ -409,7 +409,7 @@
 "lex.eggliqueur" = "Eierlikör";
 "lex.eggliqueur.d" = "Enthält Alkohol. Für Alkohol gibt es in der Schwangerschaft keine Menge ohne Risiko.";
 "lex.alcfreewine" = "Alkoholfreier Wein und Sekt";
-"lex.alcfreewine.d" = "Kann noch geringe Mengen Alkohol enthalten. Lieber Saftschorle.";
+"lex.alcfreewine.d" = "Darf noch bis zu 0,5 % Alkohol enthalten. Wenn, dann mit 0,0 % auf dem Etikett, sonst lieber Saftschorle.";
 "lex.cocoa" = "Kakao, heiße Schokolade";
 "lex.cocoa.d" = "Passt, enthält nur wenig Koffein.";
 "lex.smoothie" = "Smoothie, frisch gepresster Saft";
@@ -646,7 +646,7 @@
 "ctr.avg.interval" = "Abstand im Mittel";
 "ctr.call" = "Die Wehen kommen regelmäßig und dicht. Ruf jetzt deine Klinik oder Hebamme an.";
 "ctr.safety" = "Bei Blutung, abgehendem Fruchtwasser, starken Schmerzen oder Sorge sofort Klinik oder Hebamme anrufen.";
-"ctr.rule" = "Faustregel, keine Diagnose: Kommen die Wehen seit einer Stunde etwa alle 5 Minuten und dauern sie je etwa 1 Minute, ist es Zeit anzurufen. Halte dich an das, was deine Klinik dir sagt. Vor der 37. Woche bei regelmäßigen Wehen bitte sofort anrufen.";
+"ctr.rule" = "Faustregel, keine Diagnose: Kommen die Wehen seit einer Stunde etwa alle 5 Minuten und dauern sie je etwa 1 Minute, ist es Zeit anzurufen. Halte dich an das, was deine Klinik dir sagt. Vor 37+0 (also bevor 37 volle Wochen vorbei sind) bei regelmäßigen Wehen bitte sofort anrufen.";
 "ctr.empty" = "Noch keine Wehe gemessen.";
 "ctr.row.duration" = "%@ lang";
 "ctr.row.interval" = "alle %@";
@@ -879,7 +879,7 @@
 "support.talk" = "Reden kann helfen, mit Menschen, denen du vertraust, oder mit einer Beratungsstelle für Schwangerschaft und Trauer.";
 "support.postnatal" = "Eine Hebamme hilft im Wochenbett bei Heilung, Stillen und allen Fragen zum Baby. Ruf auch wegen Kleinigkeiten an.";
 "support.mood" = "Hält Traurigkeit oder Leere länger als zwei Wochen an, sprich bitte mit deiner Ärztin oder Hebamme. Das ist häufig und behandelbar.";
-"support.leave.de" = "Mutterschutz: In Deutschland gibt es ihn seit 1. Juni 2025 auch nach einer Fehlgeburt ab der 13. Woche. Du entscheidest, ob du ihn nutzt. Auskunft gibt deine Krankenkasse.";
+"support.leave.de" = "Mutterschutz: In Deutschland gibt es ihn seit 1. Juni 2025 auch nach einer Fehlgeburt ab der 13. Schwangerschaftswoche (ab 12+0, also nach 12 vollen Wochen). Du entscheidest, ob du ihn nutzt. Auskunft gibt deine Krankenkasse.";
 "support.phone.de" = "TelefonSeelsorge in Deutschland: kostenlos, ohne Namen, Tag und Nacht.";
 "appt.edit" = "Termin ändern";
 "appt.reminder.today" = "Heute um %@";
@@ -887,8 +887,8 @@
 "rem.denied" = "Mitteilungen sind für Trinota ausgeschaltet. Darum kann dich die App nicht erinnern.";
 "rem.settings" = "In den iPhone-Einstellungen einschalten";
 "bump.delete.q" = "Dieses Bauchfoto löschen?";
-"ctr.early" = "Regelmäßige Wehen vor der 37. Woche: Ruf jetzt deine Klinik oder Hebamme an.";
-"measure.bp.hint" = "Allgemein gilt: Ab 140 zu 90 noch am selben Tag Praxis oder Hebamme anrufen, ab 160 zu 110 sofort. Mit starken Kopfschmerzen oder Flimmern vor den Augen immer sofort.";
+"ctr.early" = "Regelmäßige Wehen vor 37+0 (also bevor 37 volle Wochen vorbei sind): Ruf jetzt deine Klinik oder Hebamme an.";
+"measure.bp.hint" = "Ab 140 zu 90 gilt der Blutdruck als erhöht: noch am selben Tag Praxis oder Hebamme anrufen. Ab 160 zu 110 gilt er als stark erhöht: sofort anrufen. Hat dir deine Praxis andere Werte genannt, gelten die. Mit starken Kopfschmerzen oder Flimmern vor den Augen immer sofort, egal bei welchem Wert.";
 "measure.implausible" = "Der Wert sieht nach einem Tippfehler aus. Bitte noch einmal prüfen.";
 "sym.footer" = "Die App bewertet Beschwerden nicht. Bei starken oder neuen Beschwerden ruf bitte an.";
 "profile.food" = "Für die Foto-Prüfung";
@@ -900,6 +900,21 @@
 "tool.caffeine" = "Koffein";
 "tool.supplement" = "Folsäure und Jod";
 "core.consent.title" = "Bevor du dein erstes Essen prüfst";
-"core.settings.delete.message" = "Gelöscht werden: errechneter Termin, geprüftes Essen mit Fotos, Koffein, Folsäure-Haken, Tritte, Wehen, Werte, Beschwerden, Termine mit Erinnerungen, Listen, Bauchfotos, gespeicherte Rufnummer und Abzeichen. Das lässt sich nicht zurückholen. Dein Abo bleibt bestehen.";
+"core.settings.delete.message" = "Gelöscht werden: errechneter Termin, Ernährung, Toxoplasmose-Angabe, geprüftes Essen mit Fotos und zwischengespeicherten Ergebnissen, Koffein, Folsäure-Haken, abgehakte Vorsorge, Tritte, Wehen, Werte, Beschwerden, Termine mit Erinnerungen, Listen, Bauchfotos, gespeicherte Rufnummer und Abzeichen. Das lässt sich nicht zurückholen. Dein Abo bleibt bestehen.";
 "core.settings.language" = "iPhone-Einstellungen für Trinota";
 
+/* Nachbesserung nach der unabhängigen Vorprüfung */
+"ctr.noweek" = "Mehrere Wehen in einer Stunde. Ohne eingetragenen Termin kennt die App deine Woche nicht: Bist du vor 37+0 (37 volle Wochen noch nicht vorbei) oder unsicher, ruf jetzt deine Klinik oder Hebamme an.";
+"lexq.alcfreebeer" = "Steht „0,0 %“ auf dem Etikett?";
+"lexq.alcfreewine" = "Steht „0,0 %“ auf dem Etikett?";
+"act.zero" = "Nur mit 0,0 %";
+"lex.cinnamoncaps" = "Zimt-Kapseln";
+"lex.cinnamoncaps.d" = "Kapseln können viel Cumarin enthalten. In der Schwangerschaft nur nach Rücksprache mit Ärztin, Arzt oder Hebamme.";
+"source.bfr" = "Bundesinstitut für Risikobewertung (BfR), zu prüfen bis Ende 2027";
+"result.incomplete" = "Die Zutatenliste war nicht ganz zu lesen. Was fehlt, kann ich nicht beurteilen. Fotografiere sie bitte noch einmal vollständig.";
+"urgent.sos.region" = "Die Notrufnummer passt zum Land in deinen iPhone-Einstellungen: %@. Bist du gerade woanders, gilt die Nummer dort.";
+"closing.cleared.title" = "Alles gelöscht";
+"closing.cleared.body" = "Deine Einträge sind von diesem iPhone gelöscht. Du kannst die App jetzt entfernen. Ein laufendes Abo kündigst du unter Einstellungen.";
+"closing.restart.q" = "Neue Schwangerschaft eintragen?";
+"closing.restart.what" = "Danach fragt dich die App nach dem errechneten Termin und zeigt wieder Wochen und Texte zum Baby.";
+"closing.restart.yes" = "Ja, eintragen";

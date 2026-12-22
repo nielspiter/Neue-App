@@ -28,7 +28,7 @@ ETEN CHECKEN
 Maak een foto van een gerecht, een verpakking of een menukaart: Trinota toont per ingrediënt "Past", "Hangt ervan af" of "Liever niet", met de reden en een beter alternatief – volgens de Duitse aanbevelingen (Gesund ins Leben). Als een foto iets niet kan laten zien, vraagt de app door in plaats van te gokken. Daarbij een lijst met voedingsmiddelen die zonder internet werkt.
 
 TRINOTA PLUS
-Onbeperkt eten checken, verslag als pdf voor je verloskundige of arts, bevalplan, namenlijst en buikfoto's week voor week. 7 dagen gratis, daarna € 29,99 per jaar of € 5,99 per maand, op elk moment opzegbaar. Geen weekabonnement.
+Onbeperkt eten checken, verslag als pdf voor je verloskundige of arts, bevalplan, namenlijst en buikfoto's week voor week. 7 dagen gratis, daarna de jaar- of maandprijs die de App Store in jouw valuta toont, op elk moment opzegbaar. Geen weekabonnement.
 
 JOUW GEGEVENS
 Geen account, geen advertenties. Afspraken, waarden, notities en buikfoto's bewaart de app in zichzelf op je iPhone. Laat je eten checken, dan gaan de foto en nodige gegevens (week, voeding, toxoplasmose, cafeïne) na jouw toestemming en zonder naam naar een AI-dienst. Die kan aanvragen kort bewaren.

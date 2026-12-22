@@ -37,3 +37,13 @@ Zeit · Konto · Anweisung (wörtlich) · Ergebnis
 - Kein falsches Grün: strengeres Gesamturteil der KI bleibt, Tabelle in allen 8 Sprachen, Essig ist kein Alkohol, Beispiel wird nie gespeichert.
 - Frucht-Zeichnung als Markenzeichen, neue Reihenfolge auf „Heute“, Ergebnis mit einer Überschrift und einer Frage, Wehen-Balken erst ab Woche 36.
 - Geprüft auf Linux: Typprüfung gegen nachgebaute SwiftUI-Schnittstellen und Logik-Tests; Beweis am Gerät nur über CI und Fotos.
+
+## Fassung 3, Nachbesserung (22.12.2026): Funde der unabhängigen Vorprüfung
+- Eine Antwort hebt nur das Risiko auf, nach dem gefragt wurde; je Risiko eine eigene Frage. Der Gerichtsname zählt immer mit (Tiramisu, „Vino tinto“).
+  Nicht ganz gelesene Zutatenlisten bleiben Gelb. Fehlalarme behoben (Cocktailtomaten, Rote-Bete-Carpaccio, Zimtschnecke, Bier 0,0 %): `FoodText.swift`.
+- Wehen: „vor 37+0“ in Zahl und Worten; ohne Termin ein eigener Hinweis. Norwegen 113. Quellen: `QUELLEN.md`.
+- Woche und „heute“ wechseln auch bei offener App (`DayClock.swift`).
+- Nach dem Ende steht der ganze Einstieg des Kerns nicht mehr in der Ansicht: keine Terminfrage, kein Kaufangebot. Eigene Einstellungen; ein Neubeginn
+  nur auf ausdrücklichen Wunsch mit Rückfrage. Nach „Alles löschen“ bleibt nur der Vermerk, nicht wieder zu fragen.
+- Glocke nur bei wirklich geplanter Mitteilung; Sprachwechsel schreibt geplante Mitteilungen neu.
+- Datenschutzseite nennt Schlüsselbund und Zwischenspeicher; „Alles löschen“ wird im Test wirklich ausgeführt. Offen: Name, Anschrift, E-Mail (Inhaber).

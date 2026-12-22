@@ -18,6 +18,9 @@ enum ScreenshotSupport {
     /// `-shotSheet urgent|end|due` zeigt diese Seite.
     static var sheet: String? { UserDefaults.standard.string(forKey: "shotSheet") }
 
+    /// `-bauch.phase loss -shotClosedSettings YES` öffnet die Einstellungen nach dem Ende.
+    static var showsClosedSettings: Bool { UserDefaults.standard.bool(forKey: "shotClosedSettings") }
+
     /// Gemeinfreies Beispielfoto aus `Resources/DemoPhotos` (Herkunft in LIZENZEN.md). Nur für Beispielbilder.
     static func photo(_ name: String) -> UIImage? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
@@ -28,13 +31,13 @@ enum ScreenshotSupport {
         photo(name).flatMap { ImagePrep.thumbnailJPEG($0) }
     }
 
-    /// Termin und Folsäure-Tage für Beispielbilder (Woche 23+4 oder `-shotWeek 36`, Serie von 12 Tagen).
+    /// Termin und Folsäure-Tage für Beispielbilder (Woche 23+4 oder `-shotWeek 36 -shotDay 3`, Serie von 12 Tagen).
     static func prepareDefaults() {
         guard isActive else { return }
         let defaults = UserDefaults.standard
         let calendar = CalendarDay.calendar
         let week = defaults.integer(forKey: "shotWeek")
-        if let due = DueInput.week(week > 0 ? week : 23, 4).due() { Pregnancy.setDue(due) }
+        if let due = DueInput.week(week > 0 ? week : 23, defaults.object(forKey: "shotDay") == nil ? 4 : defaults.integer(forKey: "shotDay")).due() { Pregnancy.setDue(due) }
         defaults.set("vegetarian", forKey: Pregnancy.dietKey)
         defaults.set("us1,us2", forKey: CareStep.doneKey)
         defaults.set("measure,kicks", forKey: RecentTools.key)
@@ -107,7 +110,7 @@ enum ScreenshotSupport {
         let visit = calendar.date(bySettingHour: 9, minute: 30, second: 0, of: calendar.date(byAdding: .day, value: 3, to: .now) ?? .now) ?? .now
         context.insert(Appointment(date: visit, kind: "checkup", note: "", remind: false))
         // Wehen der letzten halben Stunde für das Bild des Wehen-Timers.
-        for (minutes, seconds) in [(29.0, 48.0), (22.0, 52.0), (15.0, 55.0)] {
+        for (minutes, seconds) in [(29.0, 48.0), (22.0, 52.0), (15.0, 55.0), (8.0, 50.0)] {
             let start = Date.now.addingTimeInterval(-minutes * 60)
             context.insert(Contraction(start: start, end: start.addingTimeInterval(seconds)))
         }

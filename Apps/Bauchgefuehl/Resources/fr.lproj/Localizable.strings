@@ -175,7 +175,7 @@
 "lex.alcohol" = "Vin, bière, champagne, cocktails";
 "lex.alcohol.d" = "Pour l'alcool pendant la grossesse, il n'existe aucune quantité sans risque. Évite aussi les desserts à l'alcool.";
 "lex.alcfreebeer" = "Bière sans alcool";
-"lex.alcfreebeer.d" = "Peut contenir jusqu'à 0,5 % d'alcool. Choisis plutôt les versions à 0,0 %.";
+"lex.alcfreebeer.d" = "« Sans alcool » peut encore contenir jusqu'à 0,5 % d'alcool. Si tu en bois, choisis 0,0 % sur l'étiquette. Des médecins le déconseillent aussi, car des traces sont possibles.";
 "lex.coffee" = "Café, espresso, thé noir";
 "lex.coffee.d" = "Jusqu'à 200 mg de caféine par jour, c'est bon : environ deux tasses de café. Le compteur t'aide.";
 "lex.energy" = "Boissons énergisantes";
@@ -249,7 +249,7 @@
 "demo.s.tiramisu" = "Tiramisu";
 
 /* Tour 1 selon l'étalon */
-"q.welcome.b4" = "Les photos ne partent vers un service d'IA qu'avec ton accord, avec ta semaine, ton alimentation, ta réponse sur la toxoplasmose et la caféine, sans ton nom. Le service peut garder les demandes un court moment. Le terme et tes saisies sont enregistrés sur ton iPhone.";
+"q.welcome.b4" = "Les photos ne partent vers un service d'IA qu'avec ton accord, avec ta semaine, ton alimentation, ta réponse sur la toxoplasmose, la caféine, la langue et le pays, sans ton nom. Le service peut garder les demandes un court moment. Le terme et tes saisies sont enregistrés sur ton iPhone.";
 "result.correct" = "Quelque chose ne va pas ? Compléter et revérifier";
 "result.label.title" = "Texte lu sur l'étiquette";
 "result.label.hint" = "Compare le texte avec l'emballage. S'il manque quelque chose, photographie l'étiquette de plus près.";
@@ -299,7 +299,7 @@
 "risk.herbal" = "Risque : plantes et substances actives";
 "risk.sweetener" = "Risque : édulcorant";
 "home.caffeine.source" = "Valeur indicative : 200 mg par jour au maximum (EFSA, état 2015, à vérifier d'ici fin 2027). Les quantités par boisson sont des moyennes.";
-"consent.note" = "Avec la photo partent, sans ton nom : ta semaine de grossesse, tes réponses sur la toxoplasmose et l'alimentation et ta caféine du jour. Nous n'enregistrons rien. Le service d'IA peut garder les demandes un court moment.";
+"consent.note" = "Avec la photo partent, sans ton nom : ta semaine de grossesse, tes réponses sur la toxoplasmose et l'alimentation, ta caféine du jour, la langue de l'appli, le pays de ton iPhone et ce que tu ajoutes toi-même. Nous n'enregistrons rien. Le service d'IA peut garder les demandes un court moment.";
 
 /* Tour 2 : comparaison des fonctions */
 "verdict.moderate" = "Avec modération";
@@ -409,7 +409,7 @@
 "lex.eggliqueur" = "Liqueur d'œuf (advocaat)";
 "lex.eggliqueur.d" = "Contient de l'alcool. Pour l'alcool pendant la grossesse, il n'existe aucune quantité sans risque.";
 "lex.alcfreewine" = "Vin et mousseux sans alcool";
-"lex.alcfreewine.d" = "Peut encore contenir de petites quantités d'alcool. Préfère un jus allongé d'eau.";
+"lex.alcfreewine.d" = "Peut encore contenir jusqu'à 0,5 % d'alcool. Choisis 0,0 % sur l'étiquette, sinon plutôt un jus allongé d'eau.";
 "lex.cocoa" = "Cacao, chocolat chaud";
 "lex.cocoa.d" = "Convient, ne contient que peu de caféine.";
 "lex.smoothie" = "Smoothie, jus fraîchement pressé";
@@ -646,7 +646,7 @@
 "ctr.avg.interval" = "Intervalle moyen";
 "ctr.call" = "Les contractions sont régulières et rapprochées. Appelle maintenant ta maternité ou ta sage-femme.";
 "ctr.safety" = "En cas de saignement, de perte des eaux, de fortes douleurs ou d'inquiétude, appelle tout de suite la maternité ou la sage-femme.";
-"ctr.rule" = "Règle approximative, pas un diagnostic : si les contractions reviennent depuis une heure environ toutes les 5 minutes et durent chacune environ 1 minute, il est temps d'appeler. Suis ce que ta maternité te dit. Avant la 37e semaine, appelle tout de suite en cas de contractions régulières.";
+"ctr.rule" = "Règle approximative, pas un diagnostic : si les contractions reviennent depuis une heure environ toutes les 5 minutes et durent chacune environ 1 minute, il est temps d'appeler. Suis ce que ta maternité te dit. Avant 37+0 (avant 37 semaines complètes), appelle tout de suite en cas de contractions régulières.";
 "ctr.empty" = "Aucune contraction mesurée pour l'instant.";
 "ctr.row.duration" = "%@ de durée";
 "ctr.row.interval" = "toutes les %@";
@@ -879,7 +879,7 @@
 "support.talk" = "Parler peut aider, avec des personnes de confiance ou un service d'écoute pour le deuil périnatal.";
 "support.postnatal" = "Une sage-femme t'aide après la naissance pour la récupération, l'allaitement et toutes les questions sur le bébé. Appelle aussi pour de petites choses.";
 "support.mood" = "Si la tristesse ou le vide dure plus de deux semaines, parles-en à ton médecin ou à ta sage-femme. C'est fréquent et cela se soigne.";
-"support.leave.de" = "Congé maternité : en Allemagne, depuis le 1er juin 2025, il existe aussi après une fausse couche à partir de la 13e semaine. C'est toi qui décides. Ta caisse d'assurance maladie te renseigne.";
+"support.leave.de" = "Congé maternité : en Allemagne, depuis le 1er juin 2025, il existe aussi après une fausse couche à partir de la 13e semaine de grossesse (dès 12+0, après 12 semaines complètes). C'est toi qui décides. Ta caisse d'assurance maladie te renseigne.";
 "support.phone.de" = "TelefonSeelsorge en Allemagne (en allemand) : gratuit, anonyme, jour et nuit.";
 "appt.edit" = "Modifier le rendez-vous";
 "appt.reminder.today" = "Aujourd'hui à %@";
@@ -887,8 +887,8 @@
 "rem.denied" = "Les notifications sont désactivées pour Trinota. L'appli ne peut donc rien te rappeler.";
 "rem.settings" = "Activer dans les réglages de l'iPhone";
 "bump.delete.q" = "Supprimer cette photo du ventre ?";
-"ctr.early" = "Contractions régulières avant la semaine 37 : appelle maintenant la maternité ou ta sage-femme.";
-"measure.bp.hint" = "En général : à partir de 140 sur 90, appelle le cabinet ou la sage-femme le jour même ; à partir de 160 sur 110, tout de suite. Avec un fort mal de tête ou une vision trouble, toujours tout de suite.";
+"ctr.early" = "Contractions régulières avant 37+0 (avant 37 semaines complètes) : appelle maintenant la maternité ou ta sage-femme.";
+"measure.bp.hint" = "À partir de 140 sur 90, la tension est considérée comme élevée : appelle le cabinet ou la sage-femme le jour même. À partir de 160 sur 110, comme très élevée : appelle tout de suite. Si ton cabinet t'a donné d'autres valeurs, ce sont elles qui comptent. Avec un fort mal de tête ou une vision trouble, toujours tout de suite, quelle que soit la valeur.";
 "measure.implausible" = "On dirait une faute de frappe. Vérifie, s'il te plaît.";
 "sym.footer" = "L'appli n'évalue pas les symptômes. S'ils sont forts ou nouveaux, appelle, s'il te plaît.";
 "profile.food" = "Pour l'analyse photo";
@@ -900,6 +900,21 @@
 "tool.caffeine" = "Caféine";
 "tool.supplement" = "Acide folique et iode";
 "core.consent.title" = "Avant de vérifier ton premier repas";
-"core.settings.delete.message" = "Seront supprimés : le terme, les repas vérifiés avec photos, la caféine, les coches d'acide folique, les coups de pied, les contractions, les valeurs, les symptômes, les rendez-vous avec rappels, les listes, les photos du ventre, le numéro enregistré et les badges. C'est irréversible. Ton abonnement reste actif.";
+"core.settings.delete.message" = "Seront supprimés : le terme, l'alimentation, la réponse sur la toxoplasmose, les repas vérifiés avec photos et résultats en mémoire, la caféine, les coches d'acide folique, les examens cochés, les coups de pied, les contractions, les valeurs, les symptômes, les rendez-vous avec rappels, les listes, les photos du ventre, le numéro enregistré et les badges. C'est irréversible. Ton abonnement reste actif.";
 "core.settings.language" = "Réglages iPhone pour Trinota";
 
+/* Nachbesserung nach der unabhängigen Vorprüfung */
+"ctr.noweek" = "Plusieurs contractions en une heure. Sans terme saisi, l'appli ne connaît pas ta semaine : si tu es avant 37+0 (37 semaines complètes pas encore passées) ou si tu as un doute, appelle maintenant la maternité ou ta sage-femme.";
+"lexq.alcfreebeer" = "L'étiquette indique-t-elle « 0,0 % » ?";
+"lexq.alcfreewine" = "L'étiquette indique-t-elle « 0,0 % » ?";
+"act.zero" = "Seulement à 0,0 %";
+"lex.cinnamoncaps" = "Gélules de cannelle";
+"lex.cinnamoncaps.d" = "Les gélules peuvent contenir beaucoup de coumarine. Pendant la grossesse, seulement après avis du médecin ou de la sage-femme.";
+"source.bfr" = "Institut fédéral allemand d'évaluation des risques (BfR), à vérifier d'ici fin 2027";
+"result.incomplete" = "La liste des ingrédients n'était pas entièrement lisible. Je ne peux pas juger ce qui manque. Photographie-la encore une fois en entier.";
+"urgent.sos.region" = "Le numéro d'urgence correspond au pays réglé sur ton iPhone : %@. Si tu es ailleurs en ce moment, c'est le numéro local qui compte.";
+"closing.cleared.title" = "Tout est supprimé";
+"closing.cleared.body" = "Tes saisies sont supprimées de cet iPhone. Tu peux maintenant enlever l'appli. Un abonnement en cours se résilie dans les réglages.";
+"closing.restart.q" = "Saisir une nouvelle grossesse ?";
+"closing.restart.what" = "L'appli te demandera ensuite le terme et affichera de nouveau les semaines et des textes sur le bébé.";
+"closing.restart.yes" = "Oui, saisir";

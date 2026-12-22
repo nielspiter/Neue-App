@@ -28,7 +28,7 @@ VÉRIFIER SON ASSIETTE
 Photographie un plat, un emballage ou un menu : Trinota indique pour chaque ingrédient « Ça passe », « Ça dépend » ou « Plutôt non », avec la raison et une meilleure alternative – selon les recommandations allemandes (Gesund ins Leben). Quand la photo ne permet pas de savoir, l'appli pose la question au lieu de deviner. Avec une liste d'aliments qui fonctionne sans internet.
 
 TRINOTA PLUS
-Vérifications d'aliments illimitées, bilan en PDF pour ta sage-femme ou ton médecin, projet de naissance, liste de prénoms et photos du ventre semaine après semaine. 7 jours gratuits, puis 29,99 € par an ou 5,99 € par mois, résiliable à tout moment. Pas d'abonnement hebdomadaire.
+Vérifications d'aliments illimitées, bilan en PDF pour ta sage-femme ou ton médecin, projet de naissance, liste de prénoms et photos du ventre semaine après semaine. 7 jours gratuits, puis le prix annuel ou mensuel affiché dans ta devise sur l'App Store, résiliable à tout moment. Pas d'abonnement hebdomadaire.
 
 TES DONNÉES
 Pas de compte, pas de publicité. L'appli enregistre en elle-même, sur ton iPhone, tes rendez-vous, mesures, notes et photos du ventre. Quand tu fais vérifier un repas, la photo et les données utiles (semaine, alimentation, réponse sur la toxoplasmose, caféine) partent avec ton accord et sans ton nom vers un service d'IA. Il peut garder les demandes un court moment.

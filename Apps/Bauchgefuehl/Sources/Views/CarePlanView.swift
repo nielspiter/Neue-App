@@ -3,10 +3,11 @@ import PhotoCore
 
 /// Vorsorge-Fahrplan: übliche Untersuchungen in Deutschland mit Zeitraum. Abhaken tut nur sie selbst.
 struct CarePlanView: View {
+    @Environment(DayClock.self) private var day
     @AppStorage(Pregnancy.dueDayKey) private var dueDay = ""
     @AppStorage(CareStep.doneKey) private var doneRaw = ""
 
-    private var week: Int? { CalendarDay.date(dueDay).map { Pregnancy.progress(due: $0).week } }
+    private var week: Int? { CalendarDay.date(dueDay).map { Pregnancy.progress(due: $0, now: day.now).week } }
 
     var body: some View {
         List {

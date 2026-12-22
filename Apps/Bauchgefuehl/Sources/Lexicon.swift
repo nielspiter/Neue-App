@@ -26,6 +26,8 @@ struct LexiconEntry: Identifiable, Hashable {
         case gil
         /// EFSA: Gutachten zur Sicherheit von Koffein, 2015 (höchstens 200 mg am Tag in der Schwangerschaft).
         case efsa
+        /// BfR: Fragen und Antworten zu Cumarin in Zimt und anderen Lebensmitteln.
+        case bfr
     }
 
     init(_ id: String, _ verdict: Verdict, _ category: Category, _ keywords: [String],
@@ -62,7 +64,7 @@ enum Lexicon {
         LexiconEntry("yogurt", .ok, .dairy, ["joghurt", "yogurt", "yoghurt"]),
         LexiconEntry("softice", .caution, .dairy, ["softeis", "soft serve"], yes: .ok, no: .caution),
         // Fleisch und Wurst
-        LexiconEntry("mett", .avoid, .meat, ["mett", "tatar", "tartare", "carpaccio", "hackepeter"]),
+        LexiconEntry("mett", .avoid, .meat, ["mett", "tatar", "tartare", "carpaccio", "hackepeter", "rindertatar", "mettbrötchen", "mettigel"]),
         LexiconEntry("salami", .caution, .meat, ["salami", "teewurst", "rohwurst", "chorizo", "pepperoni"], yes: .ok, no: .avoid),
         LexiconEntry("rawham", .avoid, .meat, ["parmaschinken", "serrano", "prosciutto", "rohschinken", "schwarzwälder schinken", "cured ham"]),
         LexiconEntry("cookedham", .ok, .meat, ["kochschinken", "putenbrust", "cooked ham"]),
@@ -71,7 +73,7 @@ enum Lexicon {
         LexiconEntry("liver", .avoid, .meat, ["leber", "liver", "leberwurst", "leberpastete", "pâté"]),
         LexiconEntry("doener", .caution, .meat, ["döner", "doener", "gyros", "kebab"], yes: .ok, no: .avoid),
         // Fisch
-        LexiconEntry("sushiraw", .avoid, .fish, ["sashimi", "roher fisch", "raw fish", "ceviche", "poke mit lachs"]),
+        LexiconEntry("sushiraw", .avoid, .fish, ["sashimi", "roher fisch", "raw fish", "ceviche", "poke mit lachs", "lachstatar", "thunfischtatar", "fischtatar"]),
         LexiconEntry("sushiveg", .ok, .fish, ["maki gurke", "avocado maki", "kappa maki", "inside out vegetarisch"]),
         LexiconEntry("smokedsalmon", .caution, .fish, ["räucherlachs", "raeucherlachs", "smoked salmon", "graved", "gravlax"], yes: .ok, no: .avoid),
         LexiconEntry("hotsmoked", .caution, .fish, ["räucherforelle", "makrele geräuchert", "stremellachs", "hot-smoked", "smoked mackerel"], yes: .ok, no: .avoid),
@@ -89,7 +91,7 @@ enum Lexicon {
         LexiconEntry("liquorice", .caution, .eggs, ["lakritz", "liquorice", "licorice"]),
         // Getränke
         LexiconEntry("alcohol", .avoid, .drinks, ["wein", "wine", "bier", "beer", "sekt", "prosecco", "cocktail", "likör", "schnaps"]),
-        LexiconEntry("alcfreebeer", .avoid, .drinks, ["alkoholfreies bier", "alcohol-free beer", "non-alcoholic beer"]),
+        LexiconEntry("alcfreebeer", .caution, .drinks, ["alkoholfreies bier", "alcohol-free beer", "non-alcoholic beer"], yes: .ok, no: .avoid),
         LexiconEntry("coffee", .caution, .drinks, ["kaffee", "coffee", "espresso", "cappuccino", "latte macchiato", "schwarztee", "black tea"], source: .efsa),
         LexiconEntry("energy", .avoid, .drinks, ["energydrink", "energy drink", "energy-drink"], source: .efsa),
         LexiconEntry("tonic", .avoid, .drinks, ["tonic", "bitter lemon"]),
@@ -139,11 +141,13 @@ enum Lexicon {
         LexiconEntry("surimi", .ok, .fish, ["surimi", "crab sticks", "krebsfleisch-sticks"]),
         LexiconEntry("whitefish", .ok, .fish, ["forelle gebraten", "kabeljau", "dorsch", "zander", "pangasius", "cod", "pollock"]),
         LexiconEntry("eggliqueur", .avoid, .drinks, ["eierlikör", "eggnog", "advocaat"]),
-        LexiconEntry("alcfreewine", .avoid, .drinks, ["alkoholfreier wein", "alkoholfreier sekt", "alcohol-free wine", "non-alcoholic wine"]),
+        LexiconEntry("alcfreewine", .caution, .drinks, ["alkoholfreier wein", "alkoholfreier sekt", "alcohol-free wine", "non-alcoholic wine"], yes: .ok, no: .avoid),
         LexiconEntry("cocoa", .ok, .drinks, ["kakao", "heiße schokolade", "hot chocolate", "cocoa"]),
         LexiconEntry("smoothie", .ok, .drinks, ["smoothie", "frisch gepresster saft", "fresh juice"]),
         LexiconEntry("seaweed", .caution, .plants, ["algen", "seetang", "algensalat", "kombu", "wakame", "seaweed"]),
-        LexiconEntry("cinnamon", .caution, .plants, ["zimt", "zimtschnecke", "cinnamon"]),
+        // Als Gewürz in üblicher Menge passt Zimt; Kapseln enthalten oft viel davon (BfR).
+        LexiconEntry("cinnamon", .ok, .plants, ["zimt", "zimtschnecke", "cinnamon"]),
+        LexiconEntry("cinnamoncaps", .caution, .plants, ["zimtkapsel", "zimt-kapsel", "zimtpräparat", "cinnamon capsule", "cinnamon supplement"], source: .bfr),
         LexiconEntry("sweetener", .caution, .plants, ["süßstoff", "aspartam", "sucralose", "saccharin", "sweetener"]),
         LexiconEntry("mushrooms", .ok, .plants, ["champignons", "pilze gebraten", "pfifferlinge", "mushrooms"]),
         LexiconEntry("avocado", .ok, .plants, ["avocado", "guacamole", "oliven", "olives", "pesto aus dem glas"]),
@@ -159,20 +163,64 @@ enum Lexicon {
         }
     }
 
-    /// Tabellen-Eintrag zu einer erkannten Zutat (strengster Treffer zuerst), oder `nil`.
-    static func match(_ text: String) -> LexiconEntry? {
-        let lower = text.lowercased()
-        guard !lower.isEmpty else { return nil }
-        let words = Set(lower.components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty })
-        let vinegar = AlcoholNet.isVinegar(text)
-        let hits = entries.filter { entry in
-            // Rotweinessig ist kein Wein.
-            if vinegar, entry.id == "alcohol" { return false }
-            return entry.keywords.contains { keyword in
-                // Kurze Wörter nur ganz ("Wein" nicht in "Weintrauben", "Mett" nicht in "Mettwurst-frei").
-                keyword.count < 6 && !keyword.contains(" ") ? words.contains(keyword) : lower.contains(keyword)
-            }
-        }
-        return hits.max { $0.verdict < $1.verdict }
+    /// Kurze Wörter nur ganz ("Mett" nicht in "Mettwurst-frei"), lange auch als Wortteil.
+    static func has(_ part: String, _ keyword: String) -> Bool {
+        keyword.count < 6 && !keyword.contains(" ") ? FoodText.words(part).contains(keyword) : part.contains(keyword)
     }
+
+    /// Alle Einträge zu einer erkannten Zutat, ohne die Fälle, in denen das Wort etwas anderes meint (`FoodText`).
+    static func hits(_ text: String) -> [LexiconEntry] {
+        if let known = cache.object(forKey: text as NSString) { return known.entries }
+        let found = search(hitsFor: text)
+        cache.setObject(Found(found), forKey: text as NSString)
+        return found
+    }
+
+    /// Dieselben Namen werden beim Zeichnen und Sortieren oft gefragt.
+    private final class Found {
+        let entries: [LexiconEntry]
+        init(_ entries: [LexiconEntry]) { self.entries = entries }
+    }
+    private static let cache = NSCache<NSString, Found>()
+
+    private static func search(hitsFor text: String) -> [LexiconEntry] {
+        let parts = FoodText.parts(text)
+        let whole = text.lowercased()
+        return entries.filter { entry in
+            if parts.contains(where: { hit(entry, part: $0, in: whole) }) { return true }
+            // Stichwörter, die über ein Bindewort gehen („poke mit lachs“).
+            return entry.keywords.contains { keyword in
+                keyword.contains(" ") && whole.contains(keyword) && !parts.contains { $0.contains(keyword) }
+            } && !FoodText.isExempt(entry, whole, in: whole)
+        }
+    }
+
+    private static func hit(_ entry: LexiconEntry, part: String, in whole: String) -> Bool {
+        switch entry.id {
+        case "alcohol":
+            if AlcoholNet.isAlcoholic(part: part) { return true }
+            return !AlcoholNet.isHarmless(part) && !AlcoholNet.isAlcoholFree(part)
+                && entry.keywords.contains { $0 != "cocktail" && has(part, $0) }
+        case "alcfreebeer", "alcfreewine":
+            return AlcoholNet.alcoholFreeEntry(part: part) == entry.id
+        default:
+            return entry.keywords.contains { has(part, $0) } && !FoodText.isExempt(entry, part, in: whole)
+        }
+    }
+
+    /// Strengster Eintrag zu einer erkannten Zutat, oder `nil`.
+    static func match(_ text: String) -> LexiconEntry? { hits(text).max { $0.verdict < $1.verdict } }
+}
+
+/// Nach welchen Risiken die Frage eines Eintrags wirklich fragt. Meint die KI ein anderes Risiko, bleibt es offen
+/// (Döner: „heiß abgeschnitten?“ sagt nichts über Listerien im Salat).
+enum LexiconRisks {
+    static let asked: [String: Set<String>] = [
+        "softcheese": ["listeria"], "bluecheese": ["listeria"], "feta": ["listeria"], "goatcheese": ["listeria"],
+        "softice": ["listeria", "salmonella"], "salami": ["toxoplasma", "listeria", "salmonella"], "doener": ["toxoplasma", "salmonella"],
+        "smokedsalmon": ["listeria"], "hotsmoked": ["listeria"], "tiramisu": ["raw_egg", "salmonella"], "hollandaise": ["raw_egg", "salmonella"],
+        "sprouts": ["listeria", "salmonella"], "frozenberries": ["listeria", "salmonella"], "delisalad": ["listeria"], "cutfruit": ["listeria", "salmonella"],
+        "sausage": ["listeria", "salmonella"], "leberkaese": ["listeria", "salmonella"], "bacon": ["toxoplasma", "listeria", "salmonella"],
+        "shrimp": ["listeria", "salmonella"], "mussels": ["listeria", "salmonella"], "alcfreebeer": ["alcohol"], "alcfreewine": ["alcohol"]
+    ]
 }

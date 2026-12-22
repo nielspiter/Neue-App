@@ -175,7 +175,7 @@
 "lex.alcohol" = "Wijn, bier, mousserende wijn, cocktails";
 "lex.alcohol.d" = "Bij alcohol in de zwangerschap is er geen hoeveelheid zonder risico. Vermijd ook desserts met alcohol.";
 "lex.alcfreebeer" = "Alcoholvrij bier";
-"lex.alcfreebeer.d" = "Mag tot 0,5 % alcohol bevatten. Kies liever varianten met 0,0 %.";
+"lex.alcfreebeer.d" = "‘Alcoholvrij’ mag tot 0,5 % alcohol bevatten. Als je het drinkt, kies dan 0,0 % op het etiket. Sommige artsen raden ook dat af, omdat er sporen in kunnen zitten.";
 "lex.coffee" = "Koffie, espresso, zwarte thee";
 "lex.coffee.d" = "Tot 200 mg cafeïne per dag is goed, dat is ongeveer twee koppen koffie. De teller helpt je.";
 "lex.energy" = "Energiedrankjes";
@@ -249,7 +249,7 @@
 "demo.s.tiramisu" = "Tiramisu";
 
 /* Runde 1 nach Messlatte */
-"q.welcome.b4" = "Foto's gaan pas na jouw toestemming naar een AI-dienst, samen met je week, voeding, toxoplasmose-antwoord en cafeïne, zonder naam. De dienst kan aanvragen kort bewaren. Je datum en invoer worden op je iPhone bewaard.";
+"q.welcome.b4" = "Foto's gaan pas na jouw toestemming naar een AI-dienst, samen met je week, voeding, toxoplasmose-antwoord, cafeïne, taal en land, zonder naam. De dienst kan aanvragen kort bewaren. Je datum en invoer worden op je iPhone bewaard.";
 "result.correct" = "Klopt er iets niet? Aanvullen en opnieuw checken";
 "result.label.title" = "Gelezen tekst van het etiket";
 "result.label.hint" = "Vergelijk de tekst met de verpakking. Ontbreekt er iets, fotografeer het etiket dan van dichterbij.";
@@ -299,7 +299,7 @@
 "risk.herbal" = "Risico: kruiden en werkzame stoffen";
 "risk.sweetener" = "Risico: zoetstof";
 "home.caffeine.source" = "Richtwaarde hooguit 200 mg per dag (EFSA, versie 2015, te herzien vóór eind 2027). Hoeveelheden per drankje zijn gemiddelden.";
-"consent.note" = "Met de foto gaan zonder naam mee: je zwangerschapsweek, je antwoorden over toxoplasmose en voeding en je cafeïne van vandaag. Wij bewaren daar niets van. De AI-dienst kan aanvragen kort bewaren.";
+"consent.note" = "Met de foto gaan zonder naam mee: je zwangerschapsweek, je antwoorden over toxoplasmose en voeding, je cafeïne van vandaag, de taal van de app, het land van je iPhone en wat je zelf toevoegt. Wij bewaren daar niets van. De AI-dienst kan aanvragen kort bewaren.";
 
 /* Runde 2: Funktionsvergleich */
 "verdict.moderate" = "Met mate";
@@ -409,7 +409,7 @@
 "lex.eggliqueur" = "Advocaat";
 "lex.eggliqueur.d" = "Bevat alcohol. Bij alcohol in de zwangerschap is er geen hoeveelheid zonder risico.";
 "lex.alcfreewine" = "Alcoholvrije wijn en mousserende wijn";
-"lex.alcfreewine.d" = "Kan nog kleine hoeveelheden alcohol bevatten. Kies liever appelsap met water.";
+"lex.alcfreewine.d" = "Kan nog tot 0,5 % alcohol bevatten. Kies dan 0,0 % op het etiket, of liever appelsap met water.";
 "lex.cocoa" = "Cacao, warme chocolademelk";
 "lex.cocoa.d" = "Past, bevat maar weinig cafeïne.";
 "lex.smoothie" = "Smoothie, vers geperst sap";
@@ -646,7 +646,7 @@
 "ctr.avg.interval" = "Gemiddelde tussentijd";
 "ctr.call" = "De weeën komen regelmatig en kort na elkaar. Bel nu je ziekenhuis of verloskundige.";
 "ctr.safety" = "Bij bloeding, vruchtwaterverlies, hevige pijn of zorgen meteen het ziekenhuis of je verloskundige bellen.";
-"ctr.rule" = "Vuistregel, geen diagnose: komen de weeën al een uur ongeveer elke 5 minuten en duren ze elk ongeveer 1 minuut, dan is het tijd om te bellen. Houd je aan wat je ziekenhuis je zegt. Vóór week 37: bel direct bij regelmatige weeën.";
+"ctr.rule" = "Vuistregel, geen diagnose: komen de weeën al een uur ongeveer elke 5 minuten en duren ze elk ongeveer 1 minuut, dan is het tijd om te bellen. Houd je aan wat je ziekenhuis je zegt. Vóór 37+0 (voordat 37 volle weken voorbij zijn): bel direct bij regelmatige weeën.";
 "ctr.empty" = "Nog geen wee gemeten.";
 "ctr.row.duration" = "%@ lang";
 "ctr.row.interval" = "elke %@";
@@ -879,7 +879,7 @@
 "support.talk" = "Praten kan helpen, met mensen die je vertrouwt of met een hulpdienst voor zwangerschap en rouw.";
 "support.postnatal" = "Een verloskundige of kraamzorg helpt je met herstel, voeding en alle vragen over de baby. Bel ook voor kleine dingen.";
 "support.mood" = "Houden somberheid of leegte langer dan twee weken aan, praat dan met je arts of verloskundige. Het komt vaak voor en is te behandelen.";
-"support.leave.de" = "Zwangerschapsverlof: in Duitsland bestaat dit sinds 1 juni 2025 ook na een miskraam vanaf week 13. Jij beslist of je het gebruikt. Je zorgverzekeraar geeft informatie.";
+"support.leave.de" = "Zwangerschapsverlof: in Duitsland bestaat dit sinds 1 juni 2025 ook na een miskraam vanaf de 13e zwangerschapsweek (vanaf 12+0, na 12 volle weken). Jij beslist of je het gebruikt. Je zorgverzekeraar geeft informatie.";
 "support.phone.de" = "TelefonSeelsorge in Duitsland (in het Duits): gratis, anoniem, dag en nacht.";
 "appt.edit" = "Afspraak wijzigen";
 "appt.reminder.today" = "Vandaag om %@";
@@ -887,8 +887,8 @@
 "rem.denied" = "Meldingen staan uit voor Trinota, dus de app kan je niet herinneren.";
 "rem.settings" = "Aanzetten in de iPhone-instellingen";
 "bump.delete.q" = "Deze buikfoto verwijderen?";
-"ctr.early" = "Regelmatige weeën vóór week 37: bel nu je ziekenhuis of verloskundige.";
-"measure.bp.hint" = "In het algemeen: vanaf 140 over 90 bel je dezelfde dag je praktijk of verloskundige, vanaf 160 over 110 meteen. Met hevige hoofdpijn of flikkeringen altijd meteen.";
+"ctr.early" = "Regelmatige weeën vóór 37+0 (voordat 37 volle weken voorbij zijn): bel nu je ziekenhuis of verloskundige.";
+"measure.bp.hint" = "Vanaf 140 over 90 geldt de bloeddruk als verhoogd: bel dezelfde dag je praktijk of verloskundige. Vanaf 160 over 110 geldt hij als sterk verhoogd: bel meteen. Heeft je praktijk andere waarden genoemd, dan gelden die. Met hevige hoofdpijn of flikkeringen altijd meteen, bij elke waarde.";
 "measure.implausible" = "Dit lijkt een typfout. Kijk het nog eens na.";
 "sym.footer" = "De app beoordeelt klachten niet. Bel bij hevige of nieuwe klachten.";
 "profile.food" = "Voor de fotocheck";
@@ -900,6 +900,21 @@
 "tool.caffeine" = "Cafeïne";
 "tool.supplement" = "Foliumzuur en jodium";
 "core.consent.title" = "Voordat je je eerste maaltijd checkt";
-"core.settings.delete.message" = "Dit wordt gewist: uitgerekende datum, gecheckt eten met foto's, cafeïne, foliumzuurvinkjes, schopjes, weeën, waarden, klachten, afspraken met herinneringen, lijsten, buikfoto's, het bewaarde telefoonnummer en badges. Dit kan niet ongedaan worden gemaakt. Je abonnement blijft lopen.";
+"core.settings.delete.message" = "Dit wordt gewist: uitgerekende datum, voeding, toxoplasmose-antwoord, gecheckt eten met foto's en tijdelijk bewaarde resultaten, cafeïne, foliumzuurvinkjes, afgevinkte controles, schopjes, weeën, waarden, klachten, afspraken met herinneringen, lijsten, buikfoto's, het bewaarde telefoonnummer en badges. Dit kan niet ongedaan worden gemaakt. Je abonnement blijft lopen.";
 "core.settings.language" = "iPhone-instellingen voor Trinota";
 
+/* Nachbesserung nach der unabhängigen Vorprüfung */
+"ctr.noweek" = "Meerdere weeën in een uur. Zonder uitgerekende datum kent de app je week niet: ben je vóór 37+0 (37 volle weken nog niet voorbij) of twijfel je, bel dan nu je ziekenhuis of verloskundige.";
+"lexq.alcfreebeer" = "Staat er ‘0,0 %’ op het etiket?";
+"lexq.alcfreewine" = "Staat er ‘0,0 %’ op het etiket?";
+"act.zero" = "Alleen met 0,0 %";
+"lex.cinnamoncaps" = "Kaneelcapsules";
+"lex.cinnamoncaps.d" = "Capsules kunnen veel coumarine bevatten. Tijdens de zwangerschap alleen na overleg met je arts of verloskundige.";
+"source.bfr" = "Duits federaal instituut voor risicobeoordeling (BfR), te herzien vóór eind 2027";
+"result.incomplete" = "De ingrediëntenlijst was niet helemaal leesbaar. Wat ontbreekt, kan ik niet beoordelen. Fotografeer de hele lijst nog een keer.";
+"urgent.sos.region" = "Het alarmnummer hoort bij het land in je iPhone-instellingen: %@. Ben je nu ergens anders, dan geldt het nummer daar.";
+"closing.cleared.title" = "Alles gewist";
+"closing.cleared.body" = "Je invoer is van deze iPhone gewist. Je kunt de app nu verwijderen. Een lopend abonnement zeg je op bij Instellingen.";
+"closing.restart.q" = "Nieuwe zwangerschap invoeren?";
+"closing.restart.what" = "Daarna vraagt de app naar je uitgerekende datum en toont weer weken en teksten over de baby.";
+"closing.restart.yes" = "Ja, invoeren";

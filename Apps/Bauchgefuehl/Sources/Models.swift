@@ -35,6 +35,14 @@ struct FoodCheckAnalysis: Codable, Equatable {
         return !(isLabel && confidence == "low")
     }
 
+    /// Zutatenliste nicht ganz gelesen. Der Dienst meldet „high“ nur, wenn die ganze Liste lesbar war. Solange etwas fehlt,
+    /// kann keine Antwort zu einer einzelnen Zutat das Ergebnis Grün machen.
+    var isListIncomplete: Bool {
+        guard confidence != "high" else { return false }
+        if photoKind == "label" { return true }
+        return Verdict(raw: verdict) != .ok && (photoKind == "packaged" || !labelText.isEmpty)
+    }
+
     /// Ein Foto vom Gericht zeigt nie alles (Garstufe, Rohmilch): höchstens "mittel".
     var shownConfidence: String {
         let known = ["high", "medium", "low"].contains(confidence) ? confidence : "low"

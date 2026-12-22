@@ -175,7 +175,7 @@
 "lex.alcohol" = "Vino, cerveza, cava, cócteles";
 "lex.alcohol.d" = "Con el alcohol en el embarazo no hay ninguna cantidad sin riesgo. Evita también los postres con alcohol.";
 "lex.alcfreebeer" = "Cerveza sin alcohol";
-"lex.alcfreebeer.d" = "Puede contener alcohol, hasta 0,5 %. Mejor elige las de 0,0 %.";
+"lex.alcfreebeer.d" = "«Sin alcohol» puede contener hasta 0,5 % de alcohol. Si la tomas, que ponga 0,0 % en la etiqueta. Hay médicos que tampoco la aconsejan, porque puede haber trazas.";
 "lex.coffee" = "Café, espresso, té negro";
 "lex.coffee.d" = "Hasta 200 mg de cafeína al día está bien, son unas dos tazas de café. El contador te ayuda.";
 "lex.energy" = "Bebidas energéticas";
@@ -249,7 +249,7 @@
 "demo.s.tiramisu" = "Tiramisú";
 
 /* Runde 1 nach Messlatte */
-"q.welcome.b4" = "Las fotos solo van a un servicio de IA si tú aceptas, junto con tu semana, alimentación, dato de toxoplasmosis y cafeína, sin tu nombre. El servicio puede guardar las consultas poco tiempo. La fecha y tus anotaciones se guardan en tu iPhone.";
+"q.welcome.b4" = "Las fotos solo van a un servicio de IA si tú aceptas, junto con tu semana, alimentación, dato de toxoplasmosis, cafeína, idioma y país, sin tu nombre. El servicio puede guardar las consultas poco tiempo. La fecha y tus anotaciones se guardan en tu iPhone.";
 "result.correct" = "¿Algo no cuadra? Completar y revisar de nuevo";
 "result.label.title" = "Texto leído de la etiqueta";
 "result.label.hint" = "Compara el texto con el envase. Si falta algo, haz la foto de la etiqueta más cerca.";
@@ -299,7 +299,7 @@
 "risk.herbal" = "Riesgo: hierbas y sustancias activas";
 "risk.sweetener" = "Riesgo: edulcorante";
 "home.caffeine.source" = "Valor orientativo: como máximo 200 mg al día (EFSA, versión de 2015, a revisar antes de finales de 2027). Las cantidades por bebida son valores medios.";
-"consent.note" = "Con la foto se envían, sin tu nombre: tu semana de embarazo, tus datos de toxoplasmosis y alimentación y la cafeína de hoy. No guardamos nada. El servicio de IA puede guardar las consultas poco tiempo.";
+"consent.note" = "Con la foto se envían, sin tu nombre: tu semana de embarazo, tus datos de toxoplasmosis y alimentación, la cafeína de hoy, el idioma de la app, el país de tu iPhone y lo que tú añadas. No guardamos nada. El servicio de IA puede guardar las consultas poco tiempo.";
 
 /* Runde 2: Funktionsvergleich */
 "verdict.moderate" = "Con moderación";
@@ -409,7 +409,7 @@
 "lex.eggliqueur" = "Licor de huevo";
 "lex.eggliqueur.d" = "Contiene alcohol. Con el alcohol en el embarazo no hay ninguna cantidad sin riesgo.";
 "lex.alcfreewine" = "Vino y cava sin alcohol";
-"lex.alcfreewine.d" = "Puede contener aún pequeñas cantidades de alcohol. Mejor zumo con agua.";
+"lex.alcfreewine.d" = "Puede contener hasta 0,5 % de alcohol. Si lo tomas, que ponga 0,0 % en la etiqueta; si no, mejor zumo con agua.";
 "lex.cocoa" = "Cacao, chocolate caliente";
 "lex.cocoa.d" = "Va bien, contiene poca cafeína.";
 "lex.smoothie" = "Batido de fruta, zumo recién exprimido";
@@ -646,7 +646,7 @@
 "ctr.avg.interval" = "Intervalo medio";
 "ctr.call" = "Las contracciones son regulares y muy seguidas. Llama ya a tu hospital o a tu matrona.";
 "ctr.safety" = "Si sangras, pierdes líquido amniótico, tienes dolores fuertes o estás preocupada, llama enseguida al hospital o a la matrona.";
-"ctr.rule" = "Regla orientativa, no un diagnóstico: si desde hace una hora las contracciones llegan más o menos cada 5 minutos y duran cada una más o menos 1 minuto, es hora de llamar. Sigue lo que te diga tu hospital. Antes de la semana 37, llama enseguida si las contracciones son regulares.";
+"ctr.rule" = "Regla orientativa, no un diagnóstico: si desde hace una hora las contracciones llegan más o menos cada 5 minutos y duran cada una más o menos 1 minuto, es hora de llamar. Sigue lo que te diga tu hospital. Antes de 37+0 (antes de cumplir 37 semanas completas), llama enseguida si las contracciones son regulares.";
 "ctr.empty" = "Todavía no has medido ninguna contracción.";
 "ctr.row.duration" = "duración: %@";
 "ctr.row.interval" = "cada %@";
@@ -879,7 +879,7 @@
 "support.talk" = "Hablar puede ayudar, con personas de confianza o con un servicio de apoyo al duelo perinatal.";
 "support.postnatal" = "Una matrona te ayuda en el posparto con la recuperación, la lactancia y todas las dudas sobre el bebé. Llama también por cosas pequeñas.";
 "support.mood" = "Si la tristeza o el vacío duran más de dos semanas, habla con tu médico o matrona. Es frecuente y tiene tratamiento.";
-"support.leave.de" = "Protección por maternidad: en Alemania, desde el 1 de junio de 2025, también existe tras una pérdida a partir de la semana 13. Tú decides si la usas. Tu seguro médico te informa.";
+"support.leave.de" = "Protección por maternidad: en Alemania, desde el 1 de junio de 2025, también existe tras una pérdida a partir de la 13.ª semana de embarazo (desde 12+0, tras 12 semanas completas). Tú decides si la usas. Tu seguro médico te informa.";
 "support.phone.de" = "TelefonSeelsorge en Alemania (en alemán): gratis, anónimo, día y noche.";
 "appt.edit" = "Cambiar la cita";
 "appt.reminder.today" = "Hoy a las %@";
@@ -887,8 +887,8 @@
 "rem.denied" = "Las notificaciones de Trinota están desactivadas, así que la app no puede recordarte nada.";
 "rem.settings" = "Activar en los ajustes del iPhone";
 "bump.delete.q" = "¿Borrar esta foto de la barriga?";
-"ctr.early" = "Contracciones regulares antes de la semana 37: llama ahora al hospital o a tu matrona.";
-"measure.bp.hint" = "En general: desde 140/90 llama a tu consulta o matrona el mismo día; desde 160/110, enseguida. Con dolor de cabeza fuerte o destellos en la vista, siempre enseguida.";
+"ctr.early" = "Contracciones regulares antes de 37+0 (antes de cumplir 37 semanas completas): llama ahora al hospital o a tu matrona.";
+"measure.bp.hint" = "Desde 140/90 la tensión se considera alta: llama a tu consulta o matrona el mismo día. Desde 160/110 se considera muy alta: llama enseguida. Si en tu consulta te dieron otros valores, valen esos. Con dolor de cabeza fuerte o destellos en la vista, siempre enseguida, sea cual sea el valor.";
 "measure.implausible" = "Parece un error al escribir. Revísalo, por favor.";
 "sym.footer" = "La app no valora las molestias. Si son fuertes o nuevas, llama, por favor.";
 "profile.food" = "Para la revisión con foto";
@@ -900,6 +900,21 @@
 "tool.caffeine" = "Cafeína";
 "tool.supplement" = "Ácido fólico y yodo";
 "core.consent.title" = "Antes de revisar tu primera comida";
-"core.settings.delete.message" = "Se borrará: fecha prevista, comidas revisadas con fotos, cafeína, marcas de ácido fólico, patadas, contracciones, valores, molestias, citas con recordatorios, listas, fotos de la barriga, el teléfono guardado e insignias. No se puede deshacer. Tu suscripción sigue activa.";
+"core.settings.delete.message" = "Se borrará: fecha prevista, alimentación, dato de toxoplasmosis, comidas revisadas con fotos y resultados guardados temporalmente, cafeína, marcas de ácido fólico, controles marcados, patadas, contracciones, valores, molestias, citas con recordatorios, listas, fotos de la barriga, el teléfono guardado e insignias. No se puede deshacer. Tu suscripción sigue activa.";
 "core.settings.language" = "Ajustes del iPhone para Trinota";
 
+/* Nachbesserung nach der unabhängigen Vorprüfung */
+"ctr.noweek" = "Varias contracciones en una hora. Sin fecha prevista, la app no sabe en qué semana estás: si estás antes de 37+0 (aún sin 37 semanas completas) o tienes dudas, llama ahora al hospital o a tu matrona.";
+"lexq.alcfreebeer" = "¿Pone «0,0 %» en la etiqueta?";
+"lexq.alcfreewine" = "¿Pone «0,0 %» en la etiqueta?";
+"act.zero" = "Solo con 0,0 %";
+"lex.cinnamoncaps" = "Cápsulas de canela";
+"lex.cinnamoncaps.d" = "Las cápsulas pueden contener mucha cumarina. En el embarazo, solo tras consultarlo con tu médico o matrona.";
+"source.bfr" = "Instituto Federal Alemán de Evaluación de Riesgos (BfR), a revisar antes de finales de 2027";
+"result.incomplete" = "La lista de ingredientes no se pudo leer entera. No puedo valorar lo que falta. Haz otra foto de la lista completa.";
+"urgent.sos.region" = "El número de emergencias es el del país de los ajustes de tu iPhone: %@. Si ahora estás en otro lugar, vale el número de allí.";
+"closing.cleared.title" = "Todo borrado";
+"closing.cleared.body" = "Tus anotaciones se han borrado de este iPhone. Ya puedes quitar la app. Si tienes una suscripción, cancélala en Ajustes.";
+"closing.restart.q" = "¿Registrar un nuevo embarazo?";
+"closing.restart.what" = "Después la app te preguntará la fecha prevista y volverá a mostrar semanas y textos sobre el bebé.";
+"closing.restart.yes" = "Sí, registrar";

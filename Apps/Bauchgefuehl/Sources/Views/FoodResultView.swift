@@ -7,6 +7,7 @@ struct FoodResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
+    @Environment(DayClock.self) private var day
     @Query private var caffeine: [CaffeineEntry]
 
     let images: [UIImage]
@@ -35,7 +36,7 @@ struct FoodResultView: View {
         return !(ScreenshotSupport.isActive && !UserDefaults.standard.bool(forKey: "shotConfirm"))
     }
 
-    private var caffeineToday: Int { Caffeine.total(caffeine) }
+    private var caffeineToday: Int { Caffeine.total(caffeine, on: day.now) }
     private var verdict: Verdict { SafetyRules.finalVerdict(analysis, caffeineToday: caffeineToday, answers: answers) }
 
     var body: some View {
@@ -166,7 +167,7 @@ struct FoodResultView: View {
 
     private func save() {
         guard canSave else { return }
-        let week = Pregnancy.currentWeek ?? 0
+        let week = Pregnancy.currentWeek() ?? 0
         let check = FoodCheck(analysis: analysis, verdict: verdict, week: week,
                               photo: images.first.flatMap { ImagePrep.thumbnailJPEG($0) })
         check.answers = answers
@@ -209,7 +210,7 @@ struct CheckDetailContent: View {
     /// Reihenfolge einmal ohne Antworten festlegen, damit Zeilen beim Antworten nicht springen.
     private var items: [FoodItem] { SafetyRules.sortedItems(analysis) }
     private var isMenu: Bool { analysis.photoKind == "menu" }
-    private var open: (item: FoodItem, text: String)? {
+    private var open: FoodQuestion? {
         verdict == .avoid ? nil : SafetyRules.openQuestion(analysis, answers: answers)
     }
 
@@ -256,7 +257,7 @@ struct CheckDetailContent: View {
             }
             if let open {
                 symbolLine(.caution, ResultHeadline.line(name: open.item.name, question: open.text))
-                if editable { answerButtons(open.item) }
+                if editable { answerButtons(open) }
             } else {
                 symbolLine(verdict, reason)
             }
@@ -266,7 +267,10 @@ struct CheckDetailContent: View {
 
     private var reason: String {
         if verdict == .ok { return answers.isEmpty ? T("result.ok.sub") : T("result.ok.answered") }
-        return analysis.containsAlcohol ? "\(T("result.alcohol")). \(analysis.verdictReason)" : analysis.verdictReason
+        // Nichts Einzelnes mehr offen, aber die Liste war nicht ganz zu lesen: das sagen, statt den alten Grund zu wiederholen.
+        if verdict == .caution, analysis.isListIncomplete, ResultHeadline.yellowItem(analysis, answers: answers) == nil { return T("result.incomplete") }
+        let why = SafetyRules.reason(analysis, verdict: verdict, answers: answers)
+        return analysis.containsAlcohol ? "\(T("result.alcohol")). \(why)" : why
     }
 
     private func symbolLine(_ level: Verdict, _ text: String) -> some View {
@@ -277,10 +281,10 @@ struct CheckDetailContent: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func answerButtons(_ item: FoodItem) -> some View {
+    private func answerButtons(_ question: FoodQuestion) -> some View {
         HStack(spacing: 10) {
-            answerButton(T("answer.yes"), selected: answers[item.name] == true) { set(item, true) }
-            answerButton(T("answer.no"), selected: answers[item.name] == false) { set(item, false) }
+            answerButton(T("answer.yes"), selected: answers[question.key] == true) { set(question.key, true) }
+            answerButton(T("answer.no"), selected: answers[question.key] == false) { set(question.key, false) }
         }
     }
 
@@ -296,10 +300,10 @@ struct CheckDetailContent: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    private func set(_ item: FoodItem, _ value: Bool) {
+    private func set(_ key: String, _ value: Bool) {
         Haptics.tick()
         withAnimation(.snappy) {
-            if answers[item.name] == value { answers[item.name] = nil } else { answers[item.name] = value }
+            if answers[key] == value { answers[key] = nil } else { answers[key] = value }
         }
     }
 
@@ -318,10 +322,11 @@ struct CheckDetailContent: View {
     }
 
     private func itemRow(_ item: FoodItem) -> some View {
-        let answer = answers[item.name]
-        let level = SafetyRules.itemVerdict(item, answer: answer)
-        let question = SafetyRules.decidingQuestion(item)
+        let level = SafetyRules.itemVerdict(item, answers: answers)
+        // Die oberste offene Frage steht schon im Kopf.
+        let questions = SafetyRules.questions(item).filter { $0.key != open?.key }
         let table = SafetyRules.fromTable(item)
+        let why = SafetyRules.reason(item, level: level)
         return HStack(alignment: .top, spacing: 12) {
             VerdictDot(verdict: level, size: 18)
             VStack(alignment: .leading, spacing: 4) {
@@ -329,24 +334,26 @@ struct CheckDetailContent: View {
                 if level != .ok, let risk = RiskName.text(item.risk) {
                     Text(risk).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(level.color)
                 }
-                if !item.reason.isEmpty { Text(item.reason).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.ink) }
+                if !why.isEmpty { Text(why).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.ink) }
                 if !item.saferOption.isEmpty {
                     Text(isMenu ? T("result.menu.ask", item.saferOption) : item.saferOption)
                         .font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
                 }
-                // Die oberste offene Frage steht schon im Kopf.
-                if let question, open?.item.name != item.name {
-                    Text(question.text).font(Pass.body(15, bold: true, relativeTo: .subheadline)).foregroundStyle(Pass.ink).padding(.top, 4)
-                    if editable {
-                        answerButtons(item)
-                    } else if let answer {
-                        Text(answer ? T("answer.was.yes") : T("answer.was.no")).font(Pass.caption).foregroundStyle(Pass.mute)
-                    }
-                }
+                ForEach(questions, id: \.key) { question in questionRow(question) }
                 Text(table.map { T("result.from.table", $0.sourceText) } ?? T("result.from.ai")).font(Pass.caption).foregroundStyle(Pass.mute)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func questionRow(_ question: FoodQuestion) -> some View {
+        Text(question.text).font(Pass.body(15, bold: true, relativeTo: .subheadline)).foregroundStyle(Pass.ink).padding(.top, 4)
+        if editable {
+            answerButtons(question)
+        } else if let answer = answers[question.key] {
+            Text(answer ? T("answer.was.yes") : T("answer.was.no")).font(Pass.caption).foregroundStyle(Pass.mute)
+        }
     }
 
     // MARK: Weitere Abschnitte

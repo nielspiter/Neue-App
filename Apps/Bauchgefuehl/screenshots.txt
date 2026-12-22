@@ -37,6 +37,7 @@ d-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 d-werkzeuge -shotStage 2 -seedDemo YES -startTab tools
 d-profil -shotStage 2 -seedDemo YES -startTab profile
 d-abschluss-verlust -shotStage 2 -seedDemo YES -bauch.phase loss
+d-verlust-einstellungen -shotStage 2 -seedDemo YES -bauch.phase loss -shotClosedSettings YES
 light
 # Große Schrift
 g-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
@@ -72,3 +73,10 @@ pl-heute -shotStage 2 -seedDemo YES -startTab home -app.language pl
 pl-woche -shotStage 2 -seedDemo YES -startTab week -app.language pl
 pl-werkzeuge -shotStage 2 -seedDemo YES -startTab tools -app.language pl
 pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
+# Nachbesserung: Wehen bei 36+3, Zustand nach dem Ende ohne Kaufangebot, geleerte App
+wehen-36-3 -shotStage 2 -seedDemo YES -shotWeek 36 -shotDay 3 -shotTool contractions
+g-wehen-36-3 -shotStage 2 -seedDemo YES -shotWeek 36 -shotDay 3 -shotTool contractions -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+verlust-einstellungen -shotStage 2 -seedDemo YES -bauch.phase loss -shotClosedSettings YES
+g-verlust-einstellungen -shotStage 2 -seedDemo YES -bauch.phase loss -shotClosedSettings YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+verlust-neubeginn -shotStage 2 -seedDemo YES -bauch.phase loss -shotClosedSettings YES -shotRestartAsk YES
+geloescht -shotStage 2 -bauch.phase cleared

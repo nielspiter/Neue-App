@@ -49,7 +49,7 @@ struct UrgentView: View {
             } header: {
                 heading(T("urgent.sos.title"))
             } footer: {
-                Text(T("urgent.source"))
+                Text((emergency == nil ? "" : T("urgent.sos.region", Warning.regionName(PhotoCore.AppLanguage.region)) + "\n\n") + T("urgent.source"))
             }
         }
         .passBackground()

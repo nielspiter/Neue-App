@@ -175,7 +175,7 @@
 "lex.alcohol" = "Wine, beer, sparkling wine, cocktails";
 "lex.alcohol.d" = "There is no amount of alcohol in pregnancy without risk. Avoid desserts with alcohol too.";
 "lex.alcfreebeer" = "Alcohol-free beer";
-"lex.alcfreebeer.d" = "May contain up to 0.5 % alcohol. Choose 0.0 % versions instead.";
+"lex.alcfreebeer.d" = "“Alcohol-free” may still contain up to 0.5 % alcohol. If at all, choose one with 0.0 % on the label. Some doctors advise against that too, because traces are possible.";
 "lex.coffee" = "Coffee, espresso, black tea";
 "lex.coffee.d" = "Up to 200 mg of caffeine a day is fine, about two cups of coffee. The counter helps you.";
 "lex.energy" = "Energy drinks";
@@ -249,7 +249,7 @@
 "demo.s.tiramisu" = "Tiramisu";
 
 /* Runde 1 nach Messlatte */
-"q.welcome.b4" = "Photos only go to an AI service for analysis once you agree, together with your week, diet, toxoplasmosis answer and caffeine, without your name. The service may keep requests for a short time. Due date and entries are saved on your iPhone.";
+"q.welcome.b4" = "Photos only go to an AI service for analysis once you agree, together with your week, diet, toxoplasmosis answer, caffeine, language and country, without your name. The service may keep requests for a short time. Due date and entries are saved on your iPhone.";
 "result.correct" = "Something wrong? Add details and check again";
 "result.label.title" = "Text read from the label";
 "result.label.hint" = "Compare the text with the package. If something is missing, take a closer photo of the label.";
@@ -299,7 +299,7 @@
 "risk.herbal" = "Risk: herbs and active substances";
 "risk.sweetener" = "Risk: sweetener";
 "home.caffeine.source" = "Guide: at most 200 mg a day (EFSA, as of 2015, to be reviewed by end of 2027). Amounts per drink are averages.";
-"consent.note" = "Sent with the photo, without your name: your week of pregnancy, your answers on toxoplasmosis and diet and today's caffeine. We store none of it. The AI service may keep requests for a short time.";
+"consent.note" = "Sent with the photo, without your name: your week of pregnancy, your answers on toxoplasmosis and diet, today's caffeine, the app's language, your iPhone's country and any note you type. We store none of it. The AI service may keep requests for a short time.";
 
 /* Runde 2: Funktionsvergleich */
 "verdict.moderate" = "In moderation";
@@ -409,7 +409,7 @@
 "lex.eggliqueur" = "Egg liqueur, eggnog";
 "lex.eggliqueur.d" = "Contains alcohol. There is no amount of alcohol in pregnancy without risk.";
 "lex.alcfreewine" = "Alcohol-free wine and sparkling wine";
-"lex.alcfreewine.d" = "May still contain small amounts of alcohol. Better a juice spritzer.";
+"lex.alcfreewine.d" = "May still contain up to 0.5 % alcohol. If at all, choose one with 0.0 % on the label, otherwise a juice spritzer.";
 "lex.cocoa" = "Cocoa, hot chocolate";
 "lex.cocoa.d" = "Fine, contains only a little caffeine.";
 "lex.smoothie" = "Smoothie, freshly squeezed juice";
@@ -646,7 +646,7 @@
 "ctr.avg.interval" = "Average gap";
 "ctr.call" = "Your contractions are regular and close together. Call your hospital or midwife now.";
 "ctr.safety" = "If you bleed, your waters break, you have strong pain or you are worried, call the hospital or your midwife straight away.";
-"ctr.rule" = "A rule of thumb, not a diagnosis: if contractions have come about every 5 minutes for an hour and each lasts about 1 minute, it is time to call. Follow what your hospital tells you. Before week 37, please call straight away if contractions are regular.";
+"ctr.rule" = "A rule of thumb, not a diagnosis: if contractions have come about every 5 minutes for an hour and each lasts about 1 minute, it is time to call. Follow what your hospital tells you. Before 37+0 (before 37 full weeks have passed), please call straight away if contractions are regular.";
 "ctr.empty" = "No contraction timed yet.";
 "ctr.row.duration" = "%@ long";
 "ctr.row.interval" = "every %@";
@@ -879,7 +879,7 @@
 "support.talk" = "Talking can help, with people you trust or with a pregnancy and bereavement counselling service.";
 "support.postnatal" = "A midwife can help in the first weeks with healing, feeding and all questions about the baby. Call about small things too.";
 "support.mood" = "If sadness or emptiness lasts longer than two weeks, please talk to your doctor or midwife. It is common and can be treated.";
-"support.leave.de" = "Maternity protection: in Germany, since 1 June 2025, it also applies after a miscarriage from week 13. You decide whether to use it. Your health insurer can tell you more.";
+"support.leave.de" = "Maternity protection: in Germany, since 1 June 2025, it also applies after a miscarriage from the 13th week of pregnancy (from 12+0, after 12 full weeks). You decide whether to use it. Your health insurer can tell you more.";
 "support.phone.de" = "TelefonSeelsorge in Germany (in German): free, anonymous, day and night.";
 "appt.edit" = "Edit appointment";
 "appt.reminder.today" = "Today at %@";
@@ -887,8 +887,8 @@
 "rem.denied" = "Notifications are turned off for Trinota, so the app cannot remind you.";
 "rem.settings" = "Turn on in iPhone Settings";
 "bump.delete.q" = "Delete this bump photo?";
-"ctr.early" = "Regular contractions before week 37: call your hospital or midwife now.";
-"measure.bp.hint" = "In general: from 140 over 90 call your practice or midwife the same day, from 160 over 110 call at once. With severe headache or flickering vision always at once.";
+"ctr.early" = "Regular contractions before 37+0 (before 37 full weeks have passed): call your hospital or midwife now.";
+"measure.bp.hint" = "From 140 over 90, blood pressure counts as high: call your practice or midwife the same day. From 160 over 110 it counts as severely high: call at once. If your practice gave you other values, those apply. With severe headache or flickering vision always at once, whatever the reading.";
 "measure.implausible" = "This looks like a typing error. Please check it again.";
 "sym.footer" = "The app does not assess symptoms. If they are strong or new, please call.";
 "profile.food" = "For the photo check";
@@ -900,6 +900,21 @@
 "tool.caffeine" = "Caffeine";
 "tool.supplement" = "Folic acid and iodine";
 "core.consent.title" = "Before you check your first meal";
-"core.settings.delete.message" = "This deletes: due date, checked food with photos, caffeine, folic acid ticks, kicks, contractions, readings, symptoms, appointments with reminders, lists, bump photos, your saved phone number and badges. This cannot be undone. Your subscription stays active.";
+"core.settings.delete.message" = "This deletes: due date, diet, toxoplasmosis answer, checked food with photos and temporarily stored results, caffeine, folic acid ticks, ticked check-ups, kicks, contractions, readings, symptoms, appointments with reminders, lists, bump photos, your saved phone number and badges. This cannot be undone. Your subscription stays active.";
 "core.settings.language" = "iPhone settings for Trinota";
 
+/* Nachbesserung nach der unabhängigen Vorprüfung */
+"ctr.noweek" = "Several contractions within an hour. Without a due date the app does not know your week: if you are before 37+0 (37 full weeks have not passed yet) or unsure, call your hospital or midwife now.";
+"lexq.alcfreebeer" = "Does the label say “0.0 %”?";
+"lexq.alcfreewine" = "Does the label say “0.0 %”?";
+"act.zero" = "Only with 0.0 %";
+"lex.cinnamoncaps" = "Cinnamon capsules";
+"lex.cinnamoncaps.d" = "Capsules can contain a lot of coumarin. During pregnancy only after checking with your doctor or midwife.";
+"source.bfr" = "German Federal Institute for Risk Assessment (BfR), to be reviewed by end of 2027";
+"result.incomplete" = "The ingredients list could not be read completely. I cannot judge what is missing. Please photograph the whole list again.";
+"urgent.sos.region" = "The emergency number matches the country in your iPhone settings: %@. If you are somewhere else right now, the local number applies.";
+"closing.cleared.title" = "Everything deleted";
+"closing.cleared.body" = "Your entries have been deleted from this iPhone. You can remove the app now. If you have a subscription, cancel it under Settings.";
+"closing.restart.q" = "Enter a new pregnancy?";
+"closing.restart.what" = "The app will then ask for your due date and show weeks and texts about the baby again.";
+"closing.restart.yes" = "Yes, enter it";

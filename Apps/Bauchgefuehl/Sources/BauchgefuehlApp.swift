@@ -6,6 +6,8 @@ import PhotoCore
 struct BauchgefuehlApp: App {
     @State private var core: CoreServices
     @State private var badges: BadgeStore
+    @State private var dayClock = DayClock()
+    @AppStorage(PregnancyPhase.key) private var phaseRaw = PregnancyPhase.active.rawValue
     @AppStorage(AppLanguage.storageKey) private var language = AppLanguage.system.rawValue
 
     init() {
@@ -24,14 +26,22 @@ struct BauchgefuehlApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { _ in },
-                plan: { _, next in DueDateSetupPage(onDone: next) },
-                main: { RootView() }
-            )
+            Group {
+                switch AppRoute.of(phaseRaw: phaseRaw) {
+                case .closed(let phase):
+                    ClosingView(phase: phase).tint(Pass.stamp)
+                case .tracking:
+                    CoreRoot(
+                        questions: AppRecipe.questions,
+                        finishTitle: T("q.finish"),
+                        onAnswers: { _ in },
+                        plan: { _, next in DueDateSetupPage(onDone: next) },
+                        main: { MainTabs() }
+                    )
+                }
+            }
             .environment(core)
+            .environment(dayClock)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLanguage.locale)
@@ -43,8 +53,27 @@ struct BauchgefuehlApp: App {
                 Task { await SupplementLog.refreshText() }
             }
         }
-        .modelContainer(for: [FoodCheck.self, CaffeineEntry.self, KickSession.self, Contraction.self, HealthValue.self,
-                              SymptomLog.self, Appointment.self, ListItem.self, BumpPhoto.self])
+        .modelContainer(for: Storage.models)
+    }
+}
+
+/// Alles, was die App in ihrer Datenbank speichert. „Alles löschen“ geht dieselbe Liste durch; so kann nichts fehlen.
+enum Storage {
+    static let models: [any PersistentModel.Type] = [
+        FoodCheck.self, CaffeineEntry.self, KickSession.self, Contraction.self, HealthValue.self,
+        SymptomLog.self, Appointment.self, ListItem.self, BumpPhoto.self
+    ]
+}
+
+/// Was die App zeigt. Nach dem Ende steht der ganze Kern-Einstieg nicht mehr in der Ansicht: Begrüßung, Terminfrage und
+/// Bezahlseite können dann von keiner Stelle aus erscheinen.
+enum AppRoute: Equatable {
+    case tracking
+    case closed(PregnancyPhase)
+
+    static func of(phaseRaw: String) -> AppRoute {
+        let phase = PregnancyPhase(rawValue: phaseRaw) ?? .active
+        return phase.isClosed ? .closed(phase) : .tracking
     }
 }
 

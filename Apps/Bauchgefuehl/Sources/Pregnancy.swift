@@ -97,7 +97,7 @@ enum Pregnancy {
         defaults.set(CalendarDay.string(Date(timeIntervalSince1970: raw).addingTimeInterval(12 * 3600), calendar: calendar), forKey: dueDayKey)
     }
 
-    static var currentWeek: Int? { storedDue.map { progress(due: $0).week } }
+    static func currentWeek(now: Date = .now) -> Int? { storedDue.map { progress(due: $0, now: now).week } }
 
     /// "SSW 23+4" bzw. "Week 23+4".
     static func label(week: Int, day: Int) -> String { T("week.label", week, day) }
@@ -144,6 +144,8 @@ enum DueInput: Equatable {
 /// Läuft die Begleitung, oder ist sie zu Ende (Geburt oder Verlust)? Nach dem Ende zeigt die App keine Baby-Inhalte mehr.
 enum PregnancyPhase: String {
     case active, born, loss
+    /// Nach dem Ende alles gelöscht. Merkt sich nur das, damit die App nicht von selbst wieder nach einem Termin fragt.
+    case cleared
 
     static let key = "bauch.phase"
     var isClosed: Bool { self != .active }
@@ -273,70 +275,120 @@ enum SupplementLog {
 
 // MARK: - Regeln der App
 
+/// Eine Ja/Nein-Frage zu einer Zutat: von der KI oder aus der Tabelle (`entryID`). Sie klärt nur das Risiko, nach dem sie fragt.
+struct FoodQuestion: Equatable {
+    /// Schlüssel der Antwort: Name der Zutat, bei jeder weiteren Frage zur selben Zutat ergänzt.
+    let key: String
+    let item: FoodItem
+    let text: String
+    let yes: Verdict
+    let no: Verdict
+    let entryID: String?
+
+    func level(_ answer: Bool?) -> Verdict {
+        guard let answer else { return .caution }
+        let decided = answer ? yes : no
+        return decided == .unclear ? .caution : decided
+    }
+}
+
 /// Ampel aus KI-Antwort, Tabelle auf dem Gerät und Antworten der Nutzerin.
 /// Rot nur bei belegtem Risiko; was von Zubereitung oder Herkunft abhängt, ist Gelb mit einer Frage.
 /// Unlesbar oder kein Essen ergibt kein Urteil ("bitte neu fotografieren").
 enum SafetyRules {
-    /// Antworten auf die Entscheidungsfragen, je Zutat-Name: `true` = ja.
+    /// Antworten auf die Entscheidungsfragen, je `FoodQuestion.key`: `true` = ja.
     typealias Answers = [String: Bool]
 
     static func finalVerdict(_ analysis: FoodCheckAnalysis, caffeineToday: Int = 0, answers: Answers = [:]) -> Verdict {
         guard analysis.isUsable else { return .unclear }
-        let items = effectiveItems(analysis)
-        var verdict = items.map { itemVerdict($0, answer: answers[$0.name]) }.max() ?? .caution
-        // Das Gesamturteil der KI zählt mit. Eine Antwort klärt nur das, wonach gefragt wurde: Ist das Gesamturteil strenger
-        // als jede einzelne Zutat, bleibt es auch nach allen Antworten bestehen.
+        var verdict = effectiveItems(analysis).map { itemVerdict($0, answers: answers) }.max() ?? .caution
+        // Ist das Gesamturteil der KI strenger als alles, was sie je Zutat gesagt hat, meint sie etwas anderes als die Zutaten.
+        // Danach wurde nicht gefragt, also bleibt es auch nach allen Antworten bestehen.
         let overall = Verdict(raw: analysis.verdict)
-        let strictestItem = items.map(baseVerdict).max() ?? .ok
-        if answers.isEmpty || overall > strictestItem { verdict = max(verdict, overall) }
-        if let table = Lexicon.match(analysis.dishName), table.ifYes == nil { verdict = max(verdict, table.verdict) }
+        let strictestByAI = analysis.items.map(aiStatus).max() ?? .ok
+        if answers.isEmpty || overall > strictestByAI { verdict = max(verdict, overall) }
         if analysis.containsAlcohol { verdict = max(verdict, .avoid) }
-        // Unsicher gelesen ist nie Grün (Messlatte A12).
-        if analysis.confidence == "low" { verdict = max(verdict, .caution) }
+        // Unsicher gelesen (Messlatte A12) oder nicht vollständig zu lesen ist nie Grün.
+        if analysis.confidence == "low" || analysis.isListIncomplete { verdict = max(verdict, .caution) }
         if analysis.caffeineMg > 0, caffeineToday + analysis.caffeineMg > Caffeine.dailyLimit {
             verdict = max(verdict, .caution)
         }
         return verdict
     }
 
-    /// Zutaten der KI. Sagt sie „passt“, obwohl das Gericht selbst eine offene Frage hat (Tiramisu: rohes Ei?),
-    /// kommt das Gericht mit der Frage aus der Tabelle dazu.
+    /// Zutaten der KI, dazu das Gericht selbst, wenn sein Name in der Tabelle etwas auslöst, das keine Zutat abdeckt
+    /// (Tiramisu: rohes Ei? „Vino tinto“: Alkohol). Bei einer Speisekarte zählt jedes Gericht für sich.
     static func effectiveItems(_ analysis: FoodCheckAnalysis) -> [FoodItem] {
-        guard analysis.photoKind != "menu", analysis.items.allSatisfy({ baseVerdict($0) == .ok }), Verdict(raw: analysis.verdict) == .ok,
-              let entry = Lexicon.match(analysis.dishName), entry.question != nil,
-              !analysis.items.contains(where: { $0.name == analysis.dishName }) else { return analysis.items }
-        let dish = FoodItem(name: analysis.dishName, status: Verdict.caution.rawValue, risk: "none", reason: entry.detail,
-                            saferOption: "", question: "", ifYes: Verdict.caution.rawValue, ifNo: Verdict.caution.rawValue)
+        let name = analysis.dishName
+        guard analysis.photoKind != "menu", !analysis.items.contains(where: { $0.name == name }) else { return analysis.items }
+        let known = Set(analysis.items.flatMap { concerns($0.name) }.map(\.id))
+        let missing = concerns(name).filter { !known.contains($0.id) }
+        let addsAlcohol = AlcoholNet.contains(name) && !analysis.items.contains(where: isAlcohol)
+        guard !missing.isEmpty || addsAlcohol else { return analysis.items }
+        let entry = addsAlcohol ? Lexicon.entries.first { $0.id == "alcohol" } : missing.max { $0.verdict < $1.verdict }
+        let dish = FoodItem(name: name, status: Verdict.ok.rawValue, risk: addsAlcohol ? "alcohol" : "none", reason: entry?.detail ?? "",
+                            saferOption: "", question: "", ifYes: Verdict.ok.rawValue, ifNo: Verdict.ok.rawValue)
         return [dish] + analysis.items
     }
 
-    /// Die Frage, die eine gelbe Zutat entscheidet (von der KI, sonst aus der Tabelle), mit den Stufen je Antwort.
-    static func decidingQuestion(_ item: FoodItem) -> (text: String, yes: Verdict, no: Verdict)? {
-        guard baseVerdict(item) == .caution, item.risk != "alcohol" else { return nil }
-        if !item.question.isEmpty {
-            return (item.question, Verdict(raw: item.ifYes), Verdict(raw: item.ifNo))
-        }
-        if let entry = Lexicon.match(item.name), let question = entry.question, let yes = entry.ifYes, let no = entry.ifNo {
-            return (question, yes, no)
-        }
-        return nil
+    /// Einträge der Tabelle zu einem Namen, die nicht einfach „passt“ sind.
+    private static func concerns(_ name: String) -> [LexiconEntry] { Lexicon.hits(name).filter { $0.verdict != .ok } }
+
+    /// Stufe der KI; unklar gilt als „kommt darauf an“.
+    private static func aiStatus(_ item: FoodItem) -> Verdict {
+        let status = Verdict(raw: item.status)
+        return status == .unclear ? .caution : status
     }
+
+    /// Alkohol ist in jeder Menge Rot. Ausdrücklich Alkoholfreies bewertet die Tabelle („0,0 %?“).
+    static func isAlcohol(_ item: FoodItem) -> Bool {
+        AlcoholNet.contains(item.name) || (item.risk == "alcohol" && !AlcoholNet.isAlcoholFree(item.name))
+    }
+
+    /// Fragt die Tabelle schon nach dem Risiko, das die KI meint? Dann gilt nur ihre geprüfte, vollständige Frage.
+    private static func tableAsks(_ item: FoodItem, _ entries: [LexiconEntry]) -> Bool {
+        entries.contains { entry in
+            guard entry.ifYes != nil else { return false }
+            return LexiconRisks.asked[entry.id]?.contains(item.risk) == true || (item.risk == "none" && item.question.isEmpty)
+        }
+    }
+
+    /// Alle Fragen zu einer Zutat. Je Risiko eine eigene: „aus der Dose?“ sagt nichts über Quecksilber.
+    static func questions(_ item: FoodItem) -> [FoodQuestion] {
+        let entries = concerns(item.name)
+        guard !isAlcohol(item), aiStatus(item) != .avoid, !entries.contains(where: { $0.verdict == .avoid }) else { return [] }
+        var out: [FoodQuestion] = []
+        if aiStatus(item) == .caution, !item.question.isEmpty, !tableAsks(item, entries) {
+            out.append(FoodQuestion(key: item.name, item: item, text: item.question,
+                                    yes: Verdict(raw: item.ifYes), no: Verdict(raw: item.ifNo), entryID: nil))
+        }
+        for entry in entries {
+            guard let text = entry.question, let yes = entry.ifYes, let no = entry.ifNo else { continue }
+            let key = out.isEmpty ? item.name : "\(item.name)|\(entry.id)"
+            out.append(FoodQuestion(key: key, item: item, text: text, yes: yes, no: no, entryID: entry.id))
+        }
+        return out
+    }
+
+    /// Die erste Frage zu einer gelben Zutat.
+    static func decidingQuestion(_ item: FoodItem) -> FoodQuestion? { questions(item).first }
 
     /// Stufe einer Zutat ohne Antwort: KI-Stufe, mindestens die Stufe aus der Tabelle; Alkohol immer Rot.
-    static func baseVerdict(_ item: FoodItem) -> Verdict {
-        var verdict = Verdict(raw: item.status)
-        if verdict == .unclear { verdict = .caution }
-        if let table = Lexicon.match(item.name) { verdict = max(verdict, table.verdict) }
-        if item.risk == "alcohol" || AlcoholNet.contains(item.name) { verdict = .avoid }
-        return verdict
-    }
+    static func baseVerdict(_ item: FoodItem) -> Verdict { itemVerdict(item) }
 
-    /// Stufe einer Zutat; eine Antwort auf die Entscheidungsfrage ersetzt Gelb durch das Ergebnis der Antwort.
-    static func itemVerdict(_ item: FoodItem, answer: Bool? = nil) -> Verdict {
-        let base = baseVerdict(item)
-        guard let answer, let question = decidingQuestion(item) else { return base }
-        let decided = answer ? question.yes : question.no
-        return decided == .unclear ? .caution : decided
+    /// Strengste Stufe aus allem, was offen oder beantwortet ist. Eine Antwort ersetzt nur die Stufe ihrer eigenen Frage.
+    static func itemVerdict(_ item: FoodItem, answers: Answers = [:]) -> Verdict {
+        if isAlcohol(item) { return .avoid }
+        let entries = concerns(item.name)
+        let asked = questions(item)
+        var level = asked.map { $0.level(answers[$0.key]) }.max() ?? .ok
+        for entry in entries where !asked.contains(where: { $0.entryID == entry.id }) { level = max(level, entry.verdict) }
+        let status = aiStatus(item)
+        let settledElsewhere = status == .caution && (tableAsks(item, entries) || asked.contains { $0.entryID == nil })
+        if !settledElsewhere { level = max(level, status) }
+        // Die KI sieht ein Alkohol-Risiko, der Name sagt „alkoholfrei“, die Tabelle weiß nichts dazu: nicht Grün.
+        if item.risk == "alcohol", entries.isEmpty, !AlcoholNet.isZeroPercent(item.name) { level = max(level, .caution) }
+        return level
     }
 
     /// Gelb ohne Frage bei einem Mengen-Risiko (Koffein, Quecksilber, Vitamin A, Kräuter, Süßstoff): „In Maßen“.
@@ -347,21 +399,34 @@ enum SafetyRules {
     }
 
     /// Die nächste unbeantwortete Frage (strengste Zutat zuerst).
-    static func openQuestion(_ analysis: FoodCheckAnalysis, answers: Answers = [:]) -> (item: FoodItem, text: String)? {
-        for item in sortedItems(analysis) where answers[item.name] == nil {
-            if let question = decidingQuestion(item) { return (item, question.text) }
-        }
-        return nil
+    static func openQuestion(_ analysis: FoodCheckAnalysis, answers: Answers = [:]) -> FoodQuestion? {
+        sortedItems(analysis).lazy.flatMap { questions($0) }.first { answers[$0.key] == nil }
     }
 
-    /// Kommt die Einstufung aus der Tabelle auf dem Gerät?
-    static func fromTable(_ item: FoodItem) -> LexiconEntry? { Lexicon.match(item.name) }
+    /// Kommt die Einstufung aus der Tabelle auf dem Gerät? Nicht, wenn die KI strenger war.
+    static func fromTable(_ item: FoodItem) -> LexiconEntry? {
+        Lexicon.match(item.name).flatMap { $0.verdict >= aiStatus(item) ? $0 : nil }
+    }
+
+    /// Grund zur gezeigten Stufe. Ist die Tabelle strenger als die KI, passt deren Satz nicht dazu („Passt gut“ unter Rot).
+    static func reason(_ analysis: FoodCheckAnalysis, verdict: Verdict, answers: Answers = [:]) -> String {
+        guard verdict == .caution || verdict == .avoid, verdict > Verdict(raw: analysis.verdict),
+              let item = sortedItems(analysis, answers: answers).first(where: { itemVerdict($0, answers: answers) == verdict }),
+              aiStatus(item) < verdict else { return analysis.verdictReason }
+        return reason(item, level: verdict)
+    }
+
+    /// Grund zu einer Zutat; aus der Tabelle, wenn sie strenger ist als die KI.
+    static func reason(_ item: FoodItem, level: Verdict) -> String {
+        guard level > aiStatus(item), let entry = Lexicon.match(item.name), entry.verdict != .ok else { return item.reason }
+        return entry.detail
+    }
 
     /// Zutaten nach Stufe sortiert (Rot zuerst).
     static func sortedItems(_ analysis: FoodCheckAnalysis, answers: Answers = [:]) -> [FoodItem] {
         effectiveItems(analysis).enumerated().sorted { lhs, rhs in
-            let left = itemVerdict(lhs.element, answer: answers[lhs.element.name])
-            let right = itemVerdict(rhs.element, answer: answers[rhs.element.name])
+            let left = itemVerdict(lhs.element, answers: answers)
+            let right = itemVerdict(rhs.element, answers: answers)
             return left == right ? lhs.offset < rhs.offset : left > right
         }.map(\.element)
     }
@@ -376,23 +441,28 @@ enum ResultHeadline {
         "leberkaese": "hot", "sausage": "hot", "bacon": "hot",
         "shrimp": "cook", "mussels": "cook", "sprouts": "cook", "frozenberries": "cook",
         "tiramisu": "egg", "hollandaise": "egg", "cutfruit": "fresh", "delisalad": "fresh", "softice": "packed",
-        "tuna": "little", "liquorice": "little", "herbaltea": "little", "seaweed": "little", "cinnamon": "little", "sweetener": "little",
-        "coffee": "caffeine", "greentea": "caffeine"
+        "tuna": "little", "liquorice": "little", "herbaltea": "little", "seaweed": "little", "sweetener": "little",
+        "coffee": "caffeine", "greentea": "caffeine", "alcfreebeer": "zero", "alcfreewine": "zero"
     ]
     /// Je Risiko, wenn die Frage von der KI kommt. Listerien haben viele Ursachen: dann nur „Erst kurz prüfen“.
     static let byRisk: [String: String] = [
         "toxoplasma": "cook", "salmonella": "cook", "raw_egg": "egg", "mercury": "little", "vitamin_a": "little",
         "herbal": "little", "sweetener": "little", "caffeine": "caffeine"
     ]
-    static let all = ["cook", "past", "hot", "egg", "fresh", "packed", "little", "caffeine", "check"]
+    static let all = ["cook", "past", "hot", "egg", "fresh", "packed", "little", "caffeine", "zero", "check"]
 
     static func key(_ analysis: FoodCheckAnalysis, verdict: Verdict, answers: SafetyRules.Answers = [:]) -> String {
         guard verdict == .caution else { return "verdict.\(verdict.rawValue)" }
-        let item = SafetyRules.openQuestion(analysis, answers: answers)?.item
-            ?? SafetyRules.sortedItems(analysis, answers: answers).first { SafetyRules.itemVerdict($0, answer: answers[$0.name]) == .caution }
-        guard let item else { return "act.check" }
-        if item.question.isEmpty, let entry = Lexicon.match(item.name), let action = byEntry[entry.id] { return "act.\(action)" }
-        return "act.\(byRisk[item.risk] ?? "check")"
+        if let question = SafetyRules.openQuestion(analysis, answers: answers) {
+            return "act.\(question.entryID.flatMap { byEntry[$0] } ?? byRisk[question.item.risk] ?? "check")"
+        }
+        guard let item = yellowItem(analysis, answers: answers) else { return "act.check" }
+        let entry = Lexicon.hits(item.name).first { $0.verdict == .caution && byEntry[$0.id] != nil }
+        return "act.\(entry.flatMap { byEntry[$0.id] } ?? byRisk[item.risk] ?? "check")"
+    }
+
+    static func yellowItem(_ analysis: FoodCheckAnalysis, answers: SafetyRules.Answers) -> FoodItem? {
+        SafetyRules.sortedItems(analysis, answers: answers).first { SafetyRules.itemVerdict($0, answers: answers) == .caution }
     }
 
     /// „Hackfleisch: innen nicht mehr rosa?“ – der Name nur, wenn er nicht schon in der Frage steht.
@@ -413,22 +483,47 @@ enum AlcoholNet {
         "birra", "spumante", "liquore", "grappa", "marsala", "limoncello",
         "vinho", "cerveja", "espumante",
         "wijn", "likeur", "jenever",
-        "wino", "wina", "piwo", "piwa", "wódka", "likier", "nalewka", "szampan"
+        "wino", "wina", "piwo", "piwa", "wódka", "likier", "nalewka", "szampan",
+        "mojito", "caipirinha", "radler", "shandy"
     ]
-    /// Essig aus Wein und ausdrücklich alkoholfreie Getränke sind kein Alkohol-Treffer (letztere bewertet die Tabelle).
-    private static let exempt = ["essig", "vinegar", "vinaigre", "vinagre", "aceto", "azijn", "ocet", "alkoholfrei", "alcohol-free",
-                                 "non-alcoholic", "sans alcool", "sin alcohol", "analcolic", "sem álcool", "alcoholvrij", "bezalkoholow"]
-    private static let vinegar = exempt.prefix(7)
+    /// Zusammengesetzte Wörter: Weizenbier, Glühwein, Kirschlikör; nicht Schwein, Malzbier oder zwijn.
+    private static let endings = ["wein", "bier", "likör", "schnaps", "wijn"]
+    private static let otherEndings = ["schwein", "zwijn", "malzbier"]
+    private static let beers: Set<String> = ["bier", "beer", "bière", "cerveza", "birra", "cerveja", "piwo", "piwa", "radler", "shandy"]
 
-    static func isVinegar(_ text: String) -> Bool {
-        let lower = text.lowercased()
-        return vinegar.contains { lower.contains($0) }
+    private static func isWord(_ word: String) -> Bool {
+        words.contains(word) || (endings.contains(where: word.hasSuffix) && !otherEndings.contains(where: word.hasSuffix))
     }
 
-    static func contains(_ text: String) -> Bool {
-        let lower = text.lowercased()
-        if exempt.contains(where: { lower.contains($0) }) { return false }
-        return lower.components(separatedBy: CharacterSet.letters.inverted).contains { words.contains($0) }
+    /// Essig aus Wein ist kein Alkohol-Treffer, Weingummi und Root Beer auch nicht.
+    static func isHarmless(_ part: String) -> Bool {
+        FoodText.has(part, "essig|vinegar|vinaigre|vinagre|aceto|azijn|ocet|root beer|wine gum|virgin (mojito|caipi)")
+    }
+
+    private static func isFree(_ part: String) -> Bool { FoodText.saysAlcoholFree(part) || FoodText.saysZeroPercent(part) }
+
+    static func isAlcoholic(part: String) -> Bool {
+        !isHarmless(part) && !isFree(part) && (FoodText.words(part).contains(where: isWord) || FoodText.isDrinkCocktail(part)
+            // Weißweinschorle, Rotweinsoße
+            || FoodText.has(part, "(rot|weiß|weiss|port|glüh)wein|weinschorle|(wein|bier)(soße|sosse|sauce)"))
+    }
+
+    static func contains(_ text: String) -> Bool { FoodText.parts(text).contains(where: isAlcoholic) }
+
+    /// Nennt sich ausdrücklich alkoholfrei (oder 0,0 %), ohne dass daneben noch Alkohol steht.
+    static func isAlcoholFree(_ text: String) -> Bool {
+        let parts = FoodText.parts(text)
+        return parts.contains(where: isFree) && !parts.contains(where: isAlcoholic)
+    }
+
+    static func isZeroPercent(_ text: String) -> Bool { isAlcoholFree(text) && FoodText.parts(text).contains(where: FoodText.saysZeroPercent) }
+
+    /// „Alkoholfrei“ darf bis zu 0,5 % enthalten: gehört zu diesem Eintrag der Tabelle, außer es steht 0,0 % dabei.
+    static func alcoholFreeEntry(part: String) -> String? {
+        guard FoodText.saysAlcoholFree(part), !FoodText.saysZeroPercent(part), !isHarmless(part) else { return nil }
+        let found = FoodText.words(part).filter(isWord)
+        guard !found.isEmpty else { return nil }
+        return found.contains { beers.contains($0) || $0.hasSuffix("bier") } ? "alcfreebeer" : "alcfreewine"
     }
 }
 
@@ -438,10 +533,12 @@ enum AlcoholNet {
 enum ShareSummary {
     static func text(_ analysis: FoodCheckAnalysis, verdict: Verdict, answers: SafetyRules.Answers = [:]) -> String {
         var lines = ["\(analysis.dishName): \(verdict.title)"]
-        if !analysis.verdictReason.isEmpty { lines.append(analysis.verdictReason) }
+        let reason = SafetyRules.reason(analysis, verdict: verdict, answers: answers)
+        if !reason.isEmpty { lines.append(reason) }
         for item in SafetyRules.sortedItems(analysis, answers: answers) {
-            let level = SafetyRules.itemVerdict(item, answer: answers[item.name])
-            lines.append("• \(item.name): \(level.short)" + (item.reason.isEmpty ? "" : " – \(item.reason)"))
+            let level = SafetyRules.itemVerdict(item, answers: answers)
+            let why = SafetyRules.reason(item, level: level)
+            lines.append("• \(item.name): \(level.short)" + (why.isEmpty ? "" : " – \(why)"))
         }
         lines.append("")
         lines.append(T("share.footer"))

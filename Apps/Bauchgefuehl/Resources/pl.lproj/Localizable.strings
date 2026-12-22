@@ -175,7 +175,7 @@
 "lex.alcohol" = "Wino, piwo, szampan, koktajle";
 "lex.alcohol.d" = "Dla alkoholu w ciąży nie ma ilości bez ryzyka. Unikaj też deserów z alkoholem.";
 "lex.alcfreebeer" = "Piwo bezalkoholowe";
-"lex.alcfreebeer.d" = "Może zawierać do 0,5 % alkoholu. Lepiej wybieraj warianty 0,0 %.";
+"lex.alcfreebeer.d" = "„Bezalkoholowe” może zawierać do 0,5 % alkoholu. Jeśli już, wybierz takie z 0,0 % na etykiecie. Część lekarzy odradza także je, bo możliwe są śladowe ilości.";
 "lex.coffee" = "Kawa, espresso, czarna herbata";
 "lex.coffee.d" = "Do 200 mg kofeiny dziennie jest w porządku, to mniej więcej dwie filiżanki kawy. Licznik ci pomoże.";
 "lex.energy" = "Napoje energetyczne";
@@ -249,7 +249,7 @@
 "demo.s.tiramisu" = "Tiramisu";
 
 /* Runde 1 nach Messlatte */
-"q.welcome.b4" = "Zdjęcia trafiają do usługi AI dopiero po twojej zgodzie, razem z tygodniem, dietą, odpowiedzią o toksoplazmozie i kofeiną, bez imienia. Usługa może krótko przechowywać zapytania. Termin i wpisy są zapisywane na twoim iPhonie.";
+"q.welcome.b4" = "Zdjęcia trafiają do usługi AI dopiero po twojej zgodzie, razem z tygodniem, dietą, odpowiedzią o toksoplazmozie, kofeiną, językiem i krajem, bez imienia. Usługa może krótko przechowywać zapytania. Termin i wpisy są zapisywane na twoim iPhonie.";
 "result.correct" = "Coś się nie zgadza? Uzupełnij i sprawdź ponownie";
 "result.label.title" = "Tekst odczytany z etykiety";
 "result.label.hint" = "Porównaj tekst z opakowaniem. Jeśli czegoś brakuje, zrób zdjęcie etykiety z bliska.";
@@ -299,7 +299,7 @@
 "risk.herbal" = "Ryzyko: zioła i substancje czynne";
 "risk.sweetener" = "Ryzyko: słodzik";
 "home.caffeine.source" = "Wartość orientacyjna najwyżej 200 mg dziennie (EFSA, stan z 2015 r., do sprawdzenia do końca 2027). Ilości w napojach to wartości średnie.";
-"consent.note" = "Ze zdjęciem bez imienia wysyłane są: tydzień ciąży, dane o toksoplazmozie i diecie oraz dzisiejsza kofeina. Niczego z tego nie zapisujemy. Usługa AI może krótko przechowywać zapytania.";
+"consent.note" = "Ze zdjęciem bez imienia wysyłane są: tydzień ciąży, dane o toksoplazmozie i diecie, dzisiejsza kofeina, język aplikacji, kraj twojego iPhone'a i to, co dopiszesz. Niczego z tego nie zapisujemy. Usługa AI może krótko przechowywać zapytania.";
 
 /* Runde 2: Funktionsvergleich */
 "verdict.moderate" = "W umiarze";
@@ -409,7 +409,7 @@
 "lex.eggliqueur" = "Adwokat (likier jajeczny)";
 "lex.eggliqueur.d" = "Zawiera alkohol. Dla alkoholu w ciąży nie ma ilości bez ryzyka.";
 "lex.alcfreewine" = "Wino i szampan bezalkoholowe";
-"lex.alcfreewine.d" = "Mogą jeszcze zawierać niewielkie ilości alkoholu. Lepiej sok z wodą.";
+"lex.alcfreewine.d" = "Mogą zawierać do 0,5 % alkoholu. Jeśli już, wybierz takie z 0,0 % na etykiecie, a najlepiej sok z wodą.";
 "lex.cocoa" = "Kakao, gorąca czekolada";
 "lex.cocoa.d" = "Pasuje, zawiera tylko trochę kofeiny.";
 "lex.smoothie" = "Smoothie, świeżo wyciskany sok";
@@ -646,7 +646,7 @@
 "ctr.avg.interval" = "Średni odstęp";
 "ctr.call" = "Skurcze są regularne i częste. Zadzwoń teraz do szpitala lub położnej.";
 "ctr.safety" = "Przy krwawieniu, odejściu wód płodowych, silnym bólu albo niepokoju od razu dzwoń do szpitala lub położnej.";
-"ctr.rule" = "Orientacyjna zasada, nie diagnoza: jeśli skurcze od godziny występują mniej więcej co 5 minut i trwają około minuty, czas zadzwonić. Stosuj się do tego, co mówi twój szpital. Przed 37. tygodniem przy regularnych skurczach zadzwoń od razu.";
+"ctr.rule" = "Orientacyjna zasada, nie diagnoza: jeśli skurcze od godziny występują mniej więcej co 5 minut i trwają około minuty, czas zadzwonić. Stosuj się do tego, co mówi twój szpital. Przed 37+0 (zanim minie 37 pełnych tygodni) przy regularnych skurczach zadzwoń od razu.";
 "ctr.empty" = "Nie zmierzono jeszcze żadnego skurczu.";
 "ctr.row.duration" = "trwa %@";
 "ctr.row.interval" = "co %@";
@@ -879,7 +879,7 @@
 "support.talk" = "Rozmowa może pomóc: z zaufanymi osobami albo z poradnią wsparcia po stracie.";
 "support.postnatal" = "Położna pomaga w połogu: w gojeniu, karmieniu i wszystkich pytaniach o dziecko. Dzwoń także z drobiazgami.";
 "support.mood" = "Jeśli smutek lub pustka trwa dłużej niż dwa tygodnie, porozmawiaj z lekarzem lub położną. To częste i można to leczyć.";
-"support.leave.de" = "Ochrona macierzyńska: w Niemczech od 1 czerwca 2025 przysługuje też po poronieniu od 13. tygodnia. Ty decydujesz, czy z niej skorzystasz. Informacji udzieli kasa chorych.";
+"support.leave.de" = "Ochrona macierzyńska: w Niemczech od 1 czerwca 2025 przysługuje też po poronieniu od 13. tygodnia ciąży (od 12+0, po 12 pełnych tygodniach). Ty decydujesz, czy z niej skorzystasz. Informacji udzieli kasa chorych.";
 "support.phone.de" = "TelefonSeelsorge w Niemczech (po niemiecku): bezpłatnie, anonimowo, całą dobę.";
 "appt.edit" = "Zmień wizytę";
 "appt.reminder.today" = "Dzisiaj o %@";
@@ -887,8 +887,8 @@
 "rem.denied" = "Powiadomienia Trinota są wyłączone, więc aplikacja nie może przypominać.";
 "rem.settings" = "Włącz w ustawieniach iPhone'a";
 "bump.delete.q" = "Usunąć to zdjęcie brzucha?";
-"ctr.early" = "Regularne skurcze przed 37. tygodniem: zadzwoń teraz do szpitala lub położnej.";
-"measure.bp.hint" = "Ogólnie: od 140/90 zadzwoń tego samego dnia do przychodni lub położnej, od 160/110 natychmiast. Przy silnym bólu głowy lub mroczkach zawsze natychmiast.";
+"ctr.early" = "Regularne skurcze przed 37+0 (zanim minie 37 pełnych tygodni): zadzwoń teraz do szpitala lub położnej.";
+"measure.bp.hint" = "Od 140/90 ciśnienie uznaje się za podwyższone: zadzwoń tego samego dnia do przychodni lub położnej. Od 160/110 uznaje się je za bardzo wysokie: zadzwoń natychmiast. Jeśli przychodnia podała ci inne wartości, obowiązują tamte. Przy silnym bólu głowy lub mroczkach zawsze natychmiast, bez względu na wynik.";
 "measure.implausible" = "To wygląda na literówkę. Sprawdź jeszcze raz.";
 "sym.footer" = "Aplikacja nie ocenia dolegliwości. Gdy są silne lub nowe, proszę zadzwoń.";
 "profile.food" = "Do sprawdzania zdjęć";
@@ -900,6 +900,21 @@
 "tool.caffeine" = "Kofeina";
 "tool.supplement" = "Kwas foliowy i jod";
 "core.consent.title" = "Zanim sprawdzisz pierwsze jedzenie";
-"core.settings.delete.message" = "Usunięte zostaną: termin, sprawdzone jedzenie ze zdjęciami, kofeina, zaznaczenia kwasu foliowego, kopnięcia, skurcze, wartości, dolegliwości, wizyty z przypomnieniami, listy, zdjęcia brzucha, zapisany numer i odznaki. Tego nie można cofnąć. Subskrypcja pozostaje aktywna.";
+"core.settings.delete.message" = "Usunięte zostaną: termin, dieta, odpowiedź o toksoplazmozie, sprawdzone jedzenie ze zdjęciami i tymczasowo zapisane wyniki, kofeina, zaznaczenia kwasu foliowego, odhaczone badania, kopnięcia, skurcze, wartości, dolegliwości, wizyty z przypomnieniami, listy, zdjęcia brzucha, zapisany numer i odznaki. Tego nie można cofnąć. Subskrypcja pozostaje aktywna.";
 "core.settings.language" = "Ustawienia iPhone'a dla Trinota";
 
+/* Nachbesserung nach der unabhängigen Vorprüfung */
+"ctr.noweek" = "Kilka skurczów w ciągu godziny. Bez wpisanego terminu aplikacja nie zna twojego tygodnia: jeśli to przed 37+0 (nie minęło jeszcze 37 pełnych tygodni) albo nie masz pewności, zadzwoń teraz do szpitala lub położnej.";
+"lexq.alcfreebeer" = "Czy na etykiecie jest „0,0 %”?";
+"lexq.alcfreewine" = "Czy na etykiecie jest „0,0 %”?";
+"act.zero" = "Tylko 0,0 %";
+"lex.cinnamoncaps" = "Kapsułki z cynamonem";
+"lex.cinnamoncaps.d" = "Kapsułki mogą zawierać dużo kumaryny. W ciąży tylko po rozmowie z lekarzem lub położną.";
+"source.bfr" = "Niemiecki Federalny Instytut Oceny Ryzyka (BfR), do sprawdzenia do końca 2027";
+"result.incomplete" = "Listy składników nie dało się odczytać w całości. Nie mogę ocenić tego, czego brakuje. Sfotografuj ją jeszcze raz w całości.";
+"urgent.sos.region" = "Numer alarmowy odpowiada krajowi w ustawieniach iPhone'a: %@. Jeśli jesteś teraz gdzie indziej, obowiązuje numer miejscowy.";
+"closing.cleared.title" = "Wszystko usunięte";
+"closing.cleared.body" = "Twoje wpisy zostały usunięte z tego iPhone'a. Możesz teraz usunąć aplikację. Trwającą subskrypcję anulujesz w Ustawieniach.";
+"closing.restart.q" = "Wpisać nową ciążę?";
+"closing.restart.what" = "Potem aplikacja zapyta o termin porodu i znów pokaże tygodnie oraz teksty o dziecku.";
+"closing.restart.yes" = "Tak, wpisz";

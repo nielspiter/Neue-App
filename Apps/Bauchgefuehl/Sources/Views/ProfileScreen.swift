@@ -11,21 +11,35 @@ enum DataEraser {
         Warning.numberKey, CareStep.doneKey, RecentTools.key
     ]
 
-    static func eraseAll(context: ModelContext, badges: BadgeStore, defaults: UserDefaults = .standard) {
-        try? context.delete(model: FoodCheck.self)
-        try? context.delete(model: CaffeineEntry.self)
-        try? context.delete(model: KickSession.self)
-        try? context.delete(model: Contraction.self)
-        try? context.delete(model: HealthValue.self)
-        try? context.delete(model: SymptomLog.self)
-        try? context.delete(model: Appointment.self)
-        try? context.delete(model: ListItem.self)
-        try? context.delete(model: BumpPhoto.self)
+    /// - Parameter phase: Zustand danach. Nach dem Ende `.cleared`, sonst neu wie am ersten Tag.
+    static func eraseAll(context: ModelContext, badges: BadgeStore, defaults: UserDefaults = .standard, phase: PregnancyPhase = .active) {
+        for model in Storage.models { erase(model, context) }
         try? context.save()
         badges.reset()
         keys.forEach { defaults.removeObject(forKey: $0) }
+        if phase.isClosed { defaults.set(phase.rawValue, forKey: PregnancyPhase.key) }
         ReportBuilder.cleanUp()
+        CachedResults.clear()
         Task { await OwnReminders.cancelAll() }
+    }
+
+    private static func erase<Model: PersistentModel>(_ model: Model.Type, _ context: ModelContext) {
+        try? context.delete(model: model)
+    }
+}
+
+/// Der Kern merkt sich Antworten des KI-Dienstes bis zu 14 Tage, damit dasselbe Foto dasselbe Ergebnis zeigt.
+/// Wer eine Prüfung löscht, meint auch diese Kopie. Sie lässt sich keiner Prüfung zuordnen, darum gehen alle.
+enum CachedResults {
+    /// Ordner wie im Kern (`ResultCache.directory`).
+    static var folder: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("PhotoCoreResults", isDirectory: true)
+    }
+
+    static func clear() {
+        guard let folder else { return }
+        try? FileManager.default.removeItem(at: folder)
     }
 }
 
@@ -36,6 +50,7 @@ struct ProfileScreen: View {
     @AppStorage(Pregnancy.dueDayKey) private var dueDay = ""
     @AppStorage(Pregnancy.dietKey) private var diet = "mixed"
     @AppStorage(Pregnancy.toxoKey) private var toxo = "unknown"
+    @Environment(DayClock.self) private var day
     @State private var editsDue = false
     @State private var asksEnd = false
 
@@ -52,7 +67,7 @@ struct ProfileScreen: View {
                             }
                         }
                         if let due = CalendarDay.date(dueDay) {
-                            let progress = Pregnancy.progress(due: due)
+                            let progress = Pregnancy.progress(due: due, now: day.now)
                             LabeledContent(T("profile.week"), value: Pregnancy.label(week: progress.week, day: progress.day))
                         }
                     } header: {
@@ -131,29 +146,6 @@ struct LanguageSection: View {
         } footer: {
             Text(T("profile.language.footer"))
         }
-    }
-}
-
-/// Einstellungen nach dem Ende: Abo, Daten, Hilfe. Ein Neubeginn steht hier und nirgends sonst.
-struct ClosedSettingsView: View {
-    @Environment(\.modelContext) private var context
-    @Environment(BadgeStore.self) private var badges
-    @State private var startsAgain = false
-
-    var body: some View {
-        CoreSettingsView(onDeleteAllData: { DataEraser.eraseAll(context: context, badges: badges) }) {
-            LanguageSection()
-            Section {
-                Button(T("closing.restart")) { startsAgain = true }.foregroundStyle(Pass.ink)
-            } footer: {
-                Text(T("closing.restart.footer"))
-            }
-        }
-        .passBackground()
-        .tint(Pass.stamp)
-        .navigationTitle(T("closing.settings"))
-        .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $startsAgain) { DueDateSheet() }
     }
 }
 

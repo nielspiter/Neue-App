@@ -230,13 +230,19 @@ struct AppointmentsView: View {
     @State private var showAdd = false
     @State private var edited: Appointment?
     @State private var notice: AppointmentReminder.Outcome?
+    /// Was iOS wirklich geplant hat; der gespeicherte Wunsch allein bringt keine Mitteilung.
+    @State private var scheduled: Set<String> = []
+    @State private var allowed = true
+    @Environment(DayClock.self) private var day
 
-    private var upcoming: [Appointment] { items.filter { $0.date >= .now } }
-    private var past: [Appointment] { items.filter { $0.date < .now }.reversed() }
+    private var now: Date { max(day.now, .now) }
+    private var upcoming: [Appointment] { items.filter { $0.date >= now } }
+    private var past: [Appointment] { items.filter { $0.date < now }.reversed() }
+    private var remindersOff: Bool { notice == .denied || (!allowed && upcoming.contains(where: \.remind)) }
 
     var body: some View {
         List {
-            if notice == .denied { Section { NotificationsOffHint() } }
+            if remindersOff { Section { NotificationsOffHint() } }
             if notice == .tooLate { Section { Text(T("appt.toolate")).font(Pass.body(15)).foregroundStyle(Pass.ink) } }
             Section(T("appt.upcoming")) {
                 if upcoming.isEmpty { Text(T("appt.empty")).foregroundStyle(Pass.mute) }
@@ -249,8 +255,22 @@ struct AppointmentsView: View {
         .passBackground()
         .navigationTitle(T("tool.appointments"))
         .toolbar { Button { showAdd = true } label: { Label(T("common.add"), systemImage: "plus") } }
-        .sheet(isPresented: $showAdd) { AppointmentSheet(item: nil) { notice = $0 } }
-        .sheet(item: $edited) { AppointmentSheet(item: $0) { notice = $0 } }
+        .sheet(isPresented: $showAdd) { AppointmentSheet(item: nil, onSaved: saved) }
+        .sheet(item: $edited) { AppointmentSheet(item: $0, onSaved: saved) }
+        // Beim Öffnen und bei jeder Rückkehr aus den iPhone-Einstellungen.
+        .task(id: day.now) { await check() }
+    }
+
+    private func saved(_ outcome: AppointmentReminder.Outcome?) {
+        notice = outcome == .scheduled ? nil : outcome
+        Task { await check() }
+    }
+
+    private func check() async {
+        await AppointmentReminder.refresh(items)
+        allowed = await Reminders.isAuthorized()
+        if allowed, notice == .denied { notice = nil }
+        scheduled = await OwnReminders.scheduledIDs()
     }
 
     private func rows(_ list: [Appointment]) -> some View {
@@ -271,7 +291,7 @@ struct AppointmentsView: View {
                 if !item.note.isEmpty { Text(item.note).font(Pass.caption).foregroundStyle(Pass.mute) }
             }
             Spacer(minLength: 8)
-            if item.remind, item.date > .now {
+            if AppointmentReminder.showsBell(id: AppointmentReminder.id(item), remind: item.remind, date: item.date, scheduled: scheduled, now: now) {
                 Image(systemName: "bell").foregroundStyle(Pass.mute).accessibilityLabel(T("appt.remind"))
             }
         }
@@ -301,7 +321,7 @@ private struct AppointmentSheet: View {
         self.onSaved = onSaved
         let calendar = CalendarDay.calendar
         let nextWeek = calendar.date(byAdding: .day, value: 7, to: .now) ?? .now
-        _kind = State(initialValue: item?.kindRaw ?? "checkup")
+        _kind = State(initialValue: item?.kindRaw ?? (PregnancyPhase.current().isClosed ? "other" : "checkup"))
         _date = State(initialValue: item?.date ?? calendar.date(bySettingHour: 9, minute: 0, second: 0, of: nextWeek) ?? nextWeek)
         _note = State(initialValue: item?.note ?? "")
         _remind = State(initialValue: item?.remind ?? true)
@@ -311,7 +331,7 @@ private struct AppointmentSheet: View {
         NavigationStack {
             Form {
                 Picker(T("appt.kind"), selection: $kind) {
-                    ForEach(Appointment.kinds, id: \.self) { Text(T("appt.\($0)")).tag($0) }
+                    ForEach(Appointment.kinds(closed: PregnancyPhase.current().isClosed, current: item?.kindRaw), id: \.self) { Text(T("appt.\($0)")).tag($0) }
                 }
                 DatePicker(T("appt.date"), selection: $date)
                 TextField(T("appt.note"), text: $note, axis: .vertical)
@@ -344,8 +364,8 @@ private struct AppointmentSheet: View {
                 if outcome != .scheduled {
                     saved.remind = false
                     try? context.save()
-                    onSaved(outcome)
                 }
+                onSaved(outcome)
             }
         }
         dismiss()
@@ -361,9 +381,10 @@ struct ChecklistView: View {
     let list: String
     @State private var newText = ""
 
-    private var items: [ListItem] { all.filter { $0.list == list } }
+    private let closed = PregnancyPhase.current().isClosed
+    private var items: [ListItem] { Checklists.shown(all, list: list, closed: closed) }
     /// Ohne Abo bleiben eigene Einträge lesbar, abhakbar und löschbar; Neues gehört bei Plus-Listen zum Abo.
-    private var canAdd: Bool { list == "bag" || core.purchases.hasAccess }
+    private var canAdd: Bool { !closed && (list == "bag" || core.purchases.hasAccess) }
 
     var body: some View {
         List {
@@ -396,12 +417,12 @@ struct ChecklistView: View {
             } header: {
                 Text(T("list.progress", items.filter(\.done).count, items.count))
             } footer: {
-                Text(T("list.footer.\(list)"))
+                if !closed { Text(T("list.footer.\(list)")) }
             }
         }
         .passBackground()
         .navigationTitle(T("tool.\(list)"))
-        .onAppear { Checklists.seedIfNeeded(context: context) }
+        .onAppear { if !closed { Checklists.seedIfNeeded(context: context) } }
         .toolbar {
             if list != "names" {
                 ShareLink(item: shareText) { Label(T("common.share"), systemImage: "square.and.arrow.up") }
@@ -477,7 +498,7 @@ struct BumpPhotosView: View {
             guard let item else { return }
             Task {
                 if let data = try? await item.loadTransferable(type: Data.self), let image = ImagePrep.downsampled(data: data, maxSide: 1600) {
-                    let week = Pregnancy.currentWeek ?? 0
+                    let week = Pregnancy.currentWeek() ?? 0
                     // Neu gezeichnet: Ort und Aufnahmedaten des Fotos werden nicht mit gespeichert.
                     context.insert(BumpPhoto(week: week, photo: image.jpegData(compressionQuality: 0.8)))
                     try? context.save()

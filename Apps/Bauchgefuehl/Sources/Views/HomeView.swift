@@ -8,6 +8,7 @@ struct HomeView: View {
     @Query(sort: \Appointment.date) private var appointments: [Appointment]
     @AppStorage(Pregnancy.dueDayKey) private var dueDay = ""
     @AppStorage(RecentTools.key) private var recentRaw = ""
+    @Environment(DayClock.self) private var day
     @State private var editsDue = false
     @State private var asksEnd = false
 
@@ -27,7 +28,7 @@ struct HomeView: View {
                         NavigationLink(value: Tool.lexicon) { Text(T("home.lexicon.button")) }
                             .buttonStyle(PassLinkStyle())
                     }
-                    if let due, Pregnancy.asksHowToContinue(due: due) { continueHint }
+                    if let due, Pregnancy.asksHowToContinue(due: due, now: day.now) { continueHint }
                     PassGroup {
                         NavigationLink(value: Tool.appointments) { appointmentRow }.buttonStyle(.plain)
                         ForEach(recent) { tool in
@@ -51,12 +52,12 @@ struct HomeView: View {
         .sheet(isPresented: $asksEnd) { EndPregnancySheet() }
     }
 
-    private var recent: [Tool] { RecentTools.two(recentRaw, week: due.map { Pregnancy.progress(due: $0).week }) }
+    private var recent: [Tool] { RecentTools.two(recentRaw, week: due.map { Pregnancy.progress(due: $0, now: day.now).week }) }
 
     // MARK: Kopf
 
     private func header(_ due: Date) -> some View {
-        let progress = Pregnancy.progress(due: due)
+        let progress = Pregnancy.progress(due: due, now: day.now)
         return HStack(alignment: .center, spacing: 12) {
             Button { editsDue = true } label: {
                 VStack(alignment: .leading, spacing: 2) {
@@ -65,7 +66,7 @@ struct HomeView: View {
                         .foregroundStyle(Pass.ink)
                         .lineLimit(1).minimumScaleFactor(0.5)
                         .accessibilityLabel(Pregnancy.label(week: progress.week, day: progress.day))
-                    Text(Pregnancy.countdown(due)).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
+                    Text(Pregnancy.countdown(due, now: day.now)).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
                     Text(T("home.duedate", due.formatted(.dateTime.day().month(.wide).locale(AppLanguage.locale))))
                         .font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
                 }
@@ -101,7 +102,7 @@ struct HomeView: View {
     // MARK: Nächster Termin
 
     private var appointmentRow: some View {
-        let next = appointments.first { $0.date >= .now }
+        let next = appointments.first { $0.date >= max(day.now, .now) }
         return HStack(spacing: 14) {
             Image(systemName: "calendar").font(.system(size: 20)).foregroundStyle(Pass.stamp).frame(width: 28).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
@@ -113,7 +114,7 @@ struct HomeView: View {
             }
             Spacer(minLength: 8)
             if let next {
-                Text(AppointmentText.days(until: next.date)).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
+                Text(AppointmentText.days(until: next.date, now: day.now)).font(Pass.body(15, relativeTo: .subheadline)).foregroundStyle(Pass.mute)
                     .multilineTextAlignment(.trailing)
             }
             Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Pass.mute).accessibilityHidden(true)

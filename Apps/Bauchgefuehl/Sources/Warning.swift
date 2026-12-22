@@ -12,7 +12,7 @@ enum Warning {
 
     static let numberKey = "bauch.callNumber"
 
-    /// Notrufnummer für das Land des iPhones; `nil`, wenn sie nicht sicher bekannt ist (dann steht nur „Notruf wählen“ da).
+    /// Medizinischer Notruf (Quellen: `QUELLEN.md`) für das Land des iPhones; `nil`, wenn sie nicht sicher bekannt ist (dann steht nur „Notruf wählen“ da).
     static func emergencyNumber(region: String) -> String? {
         switch region.uppercased() {
         case "US", "CA", "MX": return "911"
@@ -21,10 +21,17 @@ enum Warning {
         case "BR": return "192"
         case "GB": return "999"
         case "CH", "LI": return "144"
+        // 112 ist in Norwegen die Polizei und wird erst weitergeleitet.
+        case "NO": return "113"
         case "DE", "AT", "BE", "BG", "CY", "CZ", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL",
-             "PL", "PT", "RO", "SE", "SI", "SK", "IS", "NO": return "112"
+             "PL", "PT", "RO", "SE", "SI", "SK", "IS": return "112"
         default: return nil
         }
+    }
+
+    /// Für welches Land die Nummer gilt. Die App kennt nur die Region aus den iPhone-Einstellungen, nicht den Aufenthaltsort.
+    static func regionName(_ region: String) -> String {
+        AppLanguage.locale.localizedString(forRegionCode: region) ?? region
     }
 
     /// Verweis zum Anrufen aus einer frei eingetippten Nummer („030 / 123-45“ → tel:03012345).

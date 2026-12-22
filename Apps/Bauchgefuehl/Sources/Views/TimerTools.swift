@@ -140,6 +140,7 @@ private struct ManualKickSheet: View {
 // MARK: - Wehen-Timer (ein Knopf: Wehe beginnt / Wehe endet)
 
 struct ContractionTimerView: View {
+    @Environment(DayClock.self) private var day
     @Environment(\.modelContext) private var context
     @Query(sort: \Contraction.start, order: .reverse) private var all: [Contraction]
     private let closed = PregnancyPhase.current().isClosed
@@ -151,9 +152,10 @@ struct ContractionTimerView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                switch closed ? .none : ContractionMath.advice(all, week: Pregnancy.currentWeek) {
+                switch closed ? .none : ContractionMath.advice(all, week: Pregnancy.currentWeek(now: day.now), now: max(day.now, .now)) {
                 case .early: call(T("ctr.early"))
                 case .call: call(T("ctr.call"))
+                case .unknownWeek: call(T("ctr.noweek"))
                 case .none:
                     if !closed { Text(T("ctr.safety")).font(Pass.body(16)).foregroundStyle(Pass.ink) }
                 }

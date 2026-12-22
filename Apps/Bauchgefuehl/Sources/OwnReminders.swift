@@ -15,6 +15,12 @@ enum OwnReminders {
         center.removeDeliveredNotifications(withIdentifiers: shown)
     }
 
+    /// Kennungen, zu denen wirklich eine Mitteilung kommt. Leer, wenn Mitteilungen im iPhone ausgeschaltet sind.
+    static func scheduledIDs() async -> Set<String> {
+        guard await Reminders.isAuthorized() else { return [] }
+        return Set(await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier))
+    }
+
     static func isScheduled(_ id: String) async -> Bool {
         guard await Reminders.isAuthorized() else { return false }
         return await UNUserNotificationCenter.current().pendingNotificationRequests().contains { $0.identifier == id }
@@ -47,7 +53,40 @@ enum AppointmentReminder {
         guard let fire = fireDate(for: date) else { return .tooLate }
         guard await Reminders.requestPermission() else { return .denied }
         await Reminders.scheduleOnce(id: id, at: fire, title: title, body: body(for: date, fire: fire))
-        return .scheduled
+        // Nur melden, was iOS auch angenommen hat.
+        return await OwnReminders.isScheduled(id) ? .scheduled : .denied
+    }
+
+    /// Glocke nur, wenn zu diesem Termin wirklich noch eine Mitteilung kommt, nicht schon beim bloßen Wunsch.
+    static func showsBell(id: String, remind: Bool, date: Date, scheduled: Set<String>, now: Date = .now) -> Bool {
+        remind && date > now && scheduled.contains(id)
+    }
+
+    /// Wunsch gesetzt, aber es kommt nichts, obwohl die Zeit der Erinnerung noch bevorsteht: Das muss die App sagen.
+    static func isMissing(id: String, remind: Bool, date: Date, scheduled: Set<String>, now: Date = .now) -> Bool {
+        remind && !scheduled.contains(id) && eveningBefore(date, now: now) != nil
+    }
+
+    private static func eveningBefore(_ date: Date, now: Date) -> Date? {
+        fireDate(for: date, now: now).flatMap { CalendarDay.calendar.isDate($0, inSameDayAs: date) ? nil : $0 }
+    }
+
+    /// Welche Mitteilungen neu geschrieben werden: alle noch geplanten (Sprache) und die, die fehlen (z. B. neues iPhone).
+    /// War die Erinnerung am Vorabend schon da, kommt keine zweite.
+    static func needsRefresh(id: String, remind: Bool, date: Date, scheduled: Set<String>, now: Date = .now) -> Bool {
+        showsBell(id: id, remind: remind, date: date, scheduled: scheduled, now: now)
+            || isMissing(id: id, remind: remind, date: date, scheduled: scheduled, now: now)
+    }
+
+    /// Schreibt geplante Mitteilungen in der jetzigen Sprache der App neu. Fragt nie nach der Erlaubnis.
+    @MainActor static func refresh(_ items: [Appointment]) async {
+        guard await Reminders.isAuthorized() else { return }
+        let scheduled = await OwnReminders.scheduledIDs()
+        for item in items where needsRefresh(id: id(item), remind: item.remind, date: item.date, scheduled: scheduled) {
+            guard let fire = fireDate(for: item.date) else { continue }
+            // Gleiche Kennung: ersetzt die alte Mitteilung.
+            await Reminders.scheduleOnce(id: id(item), at: fire, title: item.title, body: body(for: item.date, fire: fire))
+        }
     }
 
     @MainActor static func cancel(_ item: Appointment) { Reminders.cancel([id(item)]) }

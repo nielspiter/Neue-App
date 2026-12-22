@@ -7,6 +7,7 @@ struct ToolsView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @AppStorage(Pregnancy.dueDayKey) private var dueDay = ""
+    @Environment(DayClock.self) private var day
     @State private var owned: Set<Tool> = []
     @State private var path = ScreenshotSupport.startPath
     let onScan: () -> Void
@@ -24,7 +25,7 @@ struct ToolsView: View {
     ]
 
     private var showsBar: Bool {
-        Tool.showsContractionBar(week: CalendarDay.date(dueDay).map { Pregnancy.progress(due: $0).week })
+        Tool.showsContractionBar(week: CalendarDay.date(dueDay).map { Pregnancy.progress(due: $0, now: day.now).week })
     }
 
     var body: some View {
@@ -112,12 +113,13 @@ struct ReportView: View {
 struct SupplementView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
+    @Environment(DayClock.self) private var day
     @State private var tick = 0
 
     var body: some View {
         let _ = tick
-        let taken = SupplementLog.isTaken()
-        let streak = SupplementLog.streak()
+        let taken = SupplementLog.isTaken(on: day.now)
+        let streak = SupplementLog.streak(now: day.now)
         List {
             Section {
                 Button {
@@ -151,12 +153,13 @@ struct SupplementView: View {
 struct SupplementReminderRows: View {
     @AppStorage(SupplementLog.reminderKey) private var isOn = false
     @AppStorage(SupplementLog.reminderHourKey) private var hour = 8
+    @Environment(DayClock.self) private var day
     @State private var denied = false
 
     var body: some View {
         Toggle(T("profile.reminder"), isOn: Binding(get: { isOn }, set: { set($0) }))
             .tint(Pass.fill)
-            .task { await check() }
+            .task(id: day.now) { await check() }
         if isOn {
             Picker(T("profile.reminder.time"), selection: Binding(get: { hour }, set: { hour = $0; set(true) })) {
                 ForEach([6, 7, 8, 9, 12, 18, 20, 21], id: \.self) { hour in
@@ -206,7 +209,9 @@ struct CaffeineView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \CaffeineEntry.date, order: .reverse) private var entries: [CaffeineEntry]
 
-    private var today: Int { Caffeine.total(entries) }
+    @Environment(DayClock.self) private var day
+
+    private var today: Int { Caffeine.total(entries, on: day.now) }
 
     var body: some View {
         List {
@@ -233,7 +238,7 @@ struct CaffeineView: View {
                     }
                     .accessibilityLabel(T("drink.add.a11y", T("drink.\(drink.rawValue)"), drink.mg))
                 }
-                if let last = entries.first, Calendar.current.isDateInToday(last.date) {
+                if let last = entries.first, Calendar.current.isDate(last.date, inSameDayAs: day.now) {
                     Button(T("home.caffeine.undo")) {
                         context.delete(last)
                         try? context.save()

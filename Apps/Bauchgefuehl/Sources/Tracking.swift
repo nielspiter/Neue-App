@@ -121,6 +121,11 @@ final class Appointment {
     }
 
     static let kinds = ["checkup", "ultrasound", "glucose", "midwife", "class", "other"]
+    /// Nach dem Ende keine Schwangerschafts-Termine mehr zur Auswahl; die Art eines alten Eintrags bleibt.
+    static func kinds(closed: Bool, current: String?) -> [String] {
+        closed ? kinds.filter { ["midwife", "other"].contains($0) || $0 == current } : kinds
+    }
+
     var title: String { T("appt.\(kindRaw)") }
 }
 
@@ -195,11 +200,15 @@ enum ContractionMath {
         case call
         /// Vor 37+0: mindestens vier Wehen in einer Stunde sind früh und gehören sofort abgeklärt.
         case early
+        /// Dasselbe ohne eingetragenen Termin: Die App weiß nicht, ob es zu früh ist, und sagt das.
+        case unknownWeek
     }
 
     static func advice(_ all: [Contraction], week: Int?, now: Date = .now) -> Advice {
-        if let week, week < 37, lastHour(all, now: now).count >= 4 { return .early }
-        return suggestsCalling(all, now: now) || isDense(all, now: now) ? .call : .none
+        let several = lastHour(all, now: now).count >= 4
+        if several, let week, week < 37 { return .early }
+        if suggestsCalling(all, now: now) || isDense(all, now: now) { return .call }
+        return several && week == nil ? .unknownWeek : .none
     }
 
     /// Mindestens sechs Wehen in 20 Minuten, im Mittel 45 Sekunden oder länger: nicht erst eine Stunde abwarten.
@@ -235,6 +244,11 @@ enum Checklists {
     /// Hat sie in einer Liste schon etwas Eigenes (abgehakt oder ergänzt)? Das bleibt auch ohne Abo offen.
     static func hasOwnEntries(_ items: [ListItem], list: String) -> Bool {
         items.contains { $0.list == list && ($0.done || $0.key.isEmpty) }
+    }
+
+    /// Nach dem Ende nur, was sie selbst abgehakt oder geschrieben hat. Die Vorschläge handeln vom Baby.
+    static func shown(_ items: [ListItem], list: String, closed: Bool) -> [ListItem] {
+        items.filter { $0.list == list && (!closed || $0.done || $0.key.isEmpty) }
     }
 
     /// Legt die Vorschläge einmal an.

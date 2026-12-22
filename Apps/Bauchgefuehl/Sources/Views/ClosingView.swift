@@ -64,9 +64,10 @@ struct EndPregnancySheet: View {
 /// Nach Geburt oder Verlust: wenige Worte, Hilfe, die eigenen Einträge. Keine Wochen, keine Baby-Inhalte, keine Werbung.
 struct ClosingView: View {
     @Environment(CoreServices.self) private var core
+    @Environment(BadgeStore.self) private var badges
+    @Environment(\.modelContext) private var context
     let phase: PregnancyPhase
-
-    private var isGermany: Bool { PhotoCore.AppLanguage.region == "DE" }
+    @State private var showsSettings = false
 
     var body: some View {
         NavigationStack {
@@ -80,22 +81,34 @@ struct ClosingView: View {
                     PassGroup {
                         NavigationLink { UrgentView(afterwards: true) } label: { PassRow(symbol: "phone", title: T("urgent.title")) }
                             .buttonStyle(.plain)
-                        PassRule()
-                        NavigationLink { SupportView(phase: phase) } label: { PassRow(symbol: "heart", title: T("closing.help")) }
-                            .buttonStyle(.plain)
+                        if phase != .cleared {
+                            PassRule()
+                            NavigationLink { SupportView(phase: phase) } label: { PassRow(symbol: "heart", title: T("closing.help")) }
+                                .buttonStyle(.plain)
+                        }
                     }
                     PassGroup {
-                        NavigationLink { ArchiveView() } label: { PassRow(symbol: "tray", title: T("closing.entries")) }.buttonStyle(.plain)
-                        PassRule()
-                        NavigationLink { AppointmentsView() } label: { PassRow(symbol: "calendar", title: T("tool.appointments")) }.buttonStyle(.plain)
-                        PassRule()
-                        NavigationLink { ClosedSettingsView() } label: { PassRow(symbol: "gearshape", title: T("closing.settings")) }.buttonStyle(.plain)
+                        if phase != .cleared {
+                            NavigationLink { ArchiveView() } label: { PassRow(symbol: "tray", title: T("closing.entries")) }.buttonStyle(.plain)
+                            PassRule()
+                            NavigationLink { AppointmentsView() } label: { PassRow(symbol: "calendar", title: T("tool.appointments")) }.buttonStyle(.plain)
+                            PassRule()
+                        }
+                        NavigationLink { ClosedSettingsView(phase: phase) } label: { PassRow(symbol: "gearshape", title: T("closing.settings")) }.buttonStyle(.plain)
                     }
                 }
                 .padding(20)
             }
             .passBackground()
             .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(isPresented: $showsSettings) { ClosedSettingsView(phase: phase) }
+        }
+        .onAppear {
+            // Ein noch offenes Angebot verfällt mit dem Ende.
+            core.isPaywallPresented = false
+            core.wantsImmediateScan = false
+            ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+            showsSettings = ScreenshotSupport.showsClosedSettings
         }
     }
 }
@@ -138,7 +151,7 @@ struct ArchiveView: View {
         List {
             if tools.isEmpty { Text(T("closing.entries.none")).foregroundStyle(Pass.mute) }
             ForEach(tools) { tool in
-                NavigationLink { ToolDestination(tool: tool, onScan: {}, onOpenCheck: { opened = $0 }) } label: {
+                NavigationLink { ToolDestination(tool: tool, onScan: nil, onOpenCheck: { opened = $0 }) } label: {
                     Label { Text(tool.title).foregroundStyle(Pass.ink) } icon: { Image(systemName: tool.symbol).foregroundStyle(Pass.stamp) }
                         .font(Pass.body(17)).frame(minHeight: 44)
                 }

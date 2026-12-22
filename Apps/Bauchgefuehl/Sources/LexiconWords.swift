@@ -67,6 +67,8 @@ enum LexiconWords {
                       "sałatka ziemniaczana"],
         "seaweed": ["algues", "algas", "alghe", "zeewier", "glony", "wodorosty"],
         "cinnamon": ["cannelle", "canela", "cannella", "kaneel", "cynamon"],
+        "cinnamoncaps": ["gélules de cannelle", "gélule de cannelle", "cápsulas de canela", "capsule di cannella", "capsule alla cannella",
+                         "kaneelcapsule", "capsules met kaneel", "kapsułki z cynamonem", "kapsułki cynamonowe"],
         "sweetener": ["édulcorant", "edulcorante", "dolcificante", "adoçante", "zoetstof", "słodzik"]
     ]
     /// In allen Sprachen gleich geschrieben und schon in `Lexicon` enthalten.
