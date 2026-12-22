@@ -75,6 +75,7 @@ final class AblaufTests: XCTestCase {
 
     /// Messfeld geöffnet, nichts getippt, gespeichert: Es bleibt die Schätzung.
     func testOpeningTheMeasureFieldIsNotAMeasurement() throws {
+        useProvenTables()
         let analysis = try demo()
         var measure = MeasureDraft()
         XCTAssertEqual(measure.info(for: analysis), analysis.lengthInfo)
@@ -98,6 +99,7 @@ final class AblaufTests: XCTestCase {
 
     /// Selbst getippte Zahl: gemessen, Grün und Rekord, auch nach dem Neustart.
     func testTypedLengthIsStoredAsMeasured() throws {
+        useProvenTables()
         let analysis = try demo()
         var measure = MeasureDraft()
         measure.isOn = true
@@ -153,6 +155,7 @@ final class AblaufTests: XCTestCase {
     // MARK: P2 Fang ohne Foto
 
     func testManualCatchReachesTheFile() throws {
+        useProvenTables()
         let picture = UIGraphicsImageRenderer(size: CGSize(width: 60, height: 40)).image { context in
             UIColor.green.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 60, height: 40))
@@ -297,6 +300,7 @@ final class AblaufTests: XCTestCase {
     // MARK: P10 Bodensee und Küste
 
     func testLakeConstanceAndCoastGetNoAnswer() {
+        useProvenTables()
         for water in ["Bodensee", "Obersee (Bodensee)", "Überlinger See", "ueberlinger see", "Lake Constance", "Lago di Costanza"] {
             for region in [FishingRegion.bw, .by] {
                 let result = outcome(.pike, region, day(1, 7), .measured(70), water: water)
@@ -333,6 +337,7 @@ final class AblaufTests: XCTestCase {
 
     /// Gewässer nachträglich eingetragen: Die gespeicherte Ampel folgt.
     func testStoredVerdictFollowsTheWater() {
+        useProvenTables()
         let item = manual(.pike, 70, date: day(15, 11))
         XCTAssertEqual(item.verdict, .legal)
         item.water = "Bodensee"
@@ -344,6 +349,7 @@ final class AblaufTests: XCTestCase {
 
     /// Die Tabellen gelten bis 31.12.2027: kein Termin für 2028.
     func testNoReminderBeyondTheTable() {
+        useProvenTables()
         let late = RuleCheck.upcomingSeasonEvents(targets: [.pike, .zander, .brown_trout], region: .by, after: day(1, 12, 2027),
                                                   calendar: calendar)
         XCTAssertTrue(late.isEmpty, "\(late)")
@@ -353,6 +359,7 @@ final class AblaufTests: XCTestCase {
     }
 
     func testNoReminderFromUnprovenRules() async {
+        useProvenTables()
         XCTAssertTrue(RuleCheck.upcomingSeasonEvents(targets: [.pike], region: .ni, after: day(1, 1, 2027), calendar: calendar).isEmpty)
         XCTAssertTrue(RuleCheck.upcomingSeasonEvents(targets: [.dace], region: .by, after: day(1, 1, 2027), calendar: calendar).isEmpty)
         let defaults = freshDefaults()
@@ -366,6 +373,7 @@ final class AblaufTests: XCTestCase {
 
     /// Ein alter Fang wird nicht mit einer Fassung beurteilt, die damals nicht galt.
     func testOldCatchIsNotJudgedByANewerVersion() {
+        useProvenTables()
         let old = outcome(.zander, .nw, day(15, 4, 2024), .measured(60))
         XCTAssertEqual(old.verdict, .notVerified)
         XCTAssertEqual(old.areaNote, "rules.before")
@@ -387,6 +395,7 @@ final class AblaufTests: XCTestCase {
 
     /// Neue Vereinsregel: Alle gespeicherten Fänge der Art werden sofort neu eingeordnet, beim Löschen der Regel zurück.
     func testClubRuleUpdatesStoredCatches() throws {
+        useProvenTables()
         let key = ClubRules.storageKey
         let before = UserDefaults.standard.string(forKey: key)
         defer { UserDefaults.standard.set(before, forKey: key) }
@@ -410,7 +419,14 @@ final class AblaufTests: XCTestCase {
     // MARK: P1, P15 Belegte und unbelegte Einträge
 
     /// Kein Eintrag ohne Beleg wird je grün, in keinem Land, an keinem Tag im Jahr, bei keiner Länge.
-    func testNoGreenWithoutProof() throws {
+    func testNoGreenWithoutProof() {
+        assertNoGreenWithoutProof()
+        // Auch neben belegten Einträgen derselben Tabelle.
+        useProvenTables()
+        assertNoGreenWithoutProof()
+    }
+
+    private func assertNoGreenWithoutProof() {
         for region in FishingRegion.allCases {
             guard let table = RulesTables.table(for: region, now: day(1, 1, 2027)) else { continue }
             for species in table.rules.keys where table.proof(for: species) == nil {
@@ -427,8 +443,10 @@ final class AblaufTests: XCTestCase {
     }
 
     func testProofsAreCompleteAndDated() throws {
+        XCTAssertEqual(FishingRegion.by.coverage, .unproven, "ausgeliefert: nichts belegt")
+        useProvenTables()
         for table in [RulesTables.bavaria, RulesTables.badenWuerttemberg, RulesTables.hesse, RulesTables.lowerSaxony,
-                      RulesTables.northRhineWestphalia] {
+                      RulesTables.northRhineWestphalia] + Array(ProvenTables.all.values) {
             XCTAssertNotNil(RegionTable.date(table.validFrom, endOfDay: false), table.source)
             for (species, proof) in table.proofs {
                 XCTAssertNotNil(table.rules[species], "Beleg ohne Eintrag: \(species)")
@@ -437,6 +455,8 @@ final class AblaufTests: XCTestCase {
             }
         }
         XCTAssertEqual(FishingRegion.by.coverage, .partial)
+        XCTAssertEqual(FishingRegion.nw.coverage, .full)
+        XCTAssertEqual(FishingRegion.nw.symbol, "checkmark.seal.fill")
         XCTAssertEqual(FishingRegion.bw.coverage, .unproven)
         XCTAssertEqual(FishingRegion.sh.coverage, .none)
         XCTAssertNotEqual(FishingRegion.by.symbol, "checkmark.seal.fill", "kein Siegel für teilweise belegte Regeln")
@@ -444,8 +464,10 @@ final class AblaufTests: XCTestCase {
 
     /// Prüftag nur für belegte Arten, unbelegte stehen mit Namen da.
     func testDateOnlyForProvenSpecies() {
-        let by = RulesTables.bavaria
-        XCTAssertEqual(SeasonToday.proofLines([.pike], table: by), [T("season.today.proven", "22.12.2026")])
+        let by = ProvenTables.bavaria
+        XCTAssertEqual(SeasonToday.proofLines([.pike], table: by), [T("season.today.proven", ProvenTables.checked)])
+        XCTAssertEqual(SeasonToday.footer([.pike], table: by), T("season.today.proven", ProvenTables.checked))
+        XCTAssertEqual(by.coverageText, T("rules.coverage", by.source, by.version, 8, 11))
         XCTAssertEqual(SeasonToday.proofLines([.dace], table: by), [T("season.today.unproven", FishSpecies.dace.title)])
         XCTAssertEqual(SeasonToday.proofLines([.pike, .dace], table: by).count, 2)
         XCTAssertEqual(SeasonToday.proofLines([.other], table: by), [])
@@ -453,10 +475,11 @@ final class AblaufTests: XCTestCase {
 
     /// „Keiner hat Schonzeit“ steht nur da, wenn alle gefragten Arten belegt sind.
     func testTodayNeverClearsUnprovenTargets() {
+        useProvenTables()
         let now = day(1, 8, 2027)
         XCTAssertEqual(SeasonToday.headline([], targets: [.pike], region: .by, now: now), SeasonToday.sentence([], targets: [.pike]))
-        XCTAssertEqual(SeasonToday.headline([], targets: [.pike, .perch], region: .by, now: now), T("season.today.noAnswer"))
-        XCTAssertEqual(SeasonToday.headline([], targets: [.pike], region: .ni, now: now), T("season.today.noAnswer"))
+        XCTAssertEqual(SeasonToday.headline([], targets: [.pike, .perch], region: .by, now: now), T("bite.seasons", FishingRegion.by.title))
+        XCTAssertEqual(SeasonToday.headline([], targets: [.pike], region: .ni, now: now), T("bite.seasons", FishingRegion.ni.title))
         XCTAssertEqual(SeasonToday.headline([.pike], targets: [.pike], region: .ni, now: now), SeasonToday.sentence([.pike]))
     }
 

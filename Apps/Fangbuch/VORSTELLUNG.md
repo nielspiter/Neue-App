@@ -7,19 +7,20 @@ Für Anglerinnen und Angler in Deutschland, Österreich und der Schweiz, vom Ein
 Der Hauptweg:
 1. **Foto** vom Fang machen (bis zu 4 Fotos, z. B. auf dem Maßband).
 2. Die App nennt die **Art** (mit Verwechslungsarten) und die **Länge als Spanne** auf einem digitalen Messbrett.
-3. Eine **Regel-Ampel** sagt, ob der Fisch laut Tabelle maßig ist und ob Schonzeit ist – gerechnet auf dem iPhone, nicht von der KI.
+3. Eine **Regel-Tabelle** zeigt Schonmaß und Schonzeit und warnt bei untermaßigen Fischen und in der Schonzeit – gerechnet auf dem iPhone, nicht von der KI.
 4. Mit einem Tipp **ins Fangbuch**, mit Gewässer, Köder, zurückgesetzt oder entnommen und Wetter.
 
-Dazu: Gewässer-Liste mit bestem Köder, Beißzeit aus den eigenen Fängen, Rekorde und Statistik, Schonzeit-Erinnerungen,
+Dazu: Gewässer-Liste mit bestem Köder, Beißzeit aus den eigenen Fängen, Rekorde und Statistik,
 Fangliste zum Teilen (z. B. für die Fangmeldung), Eintrag ohne Foto und ohne Netz, 8 Sprachen.
 
 ## Was sie anders macht als Fishbrain
 - **Privat:** kein Konto, keine Gemeinschaft, keine Karte mit fremden Fangplätzen. Alles bleibt auf dem iPhone; zur Auswertung geht nur das Foto (mit Bundesland, Zielfischen und einer getippten Notiz).
-- **Regeln für 5 Bundesländer:** geprüfte Tabellen für Bayern, Baden-Württemberg, Hessen, Niedersachsen und Nordrhein-Westfalen, mit Quelle und Stand.
+- **Regeln für 5 Bundesländer:** Tabellen für Bayern, Baden-Württemberg, Hessen, Niedersachsen und Nordrhein-Westfalen, mit Verweis auf die amtliche Stelle.
+  Sie sind noch nicht am amtlichen Text bestätigt; bis dahin gibt es kein Grün, kein Prüfdatum und keine Erinnerung.
   Andere Regionen zeigen ehrlich „nicht geprüft“. Fishbrain hat Regeln nur für US-Bundesstaaten.
 - **Messbrett:** Länge als Balken auf dem Maßband, Schonmaß als rote Linie – man sieht sofort, ob es knapp ist.
-- **Ehrliche Schätzungen:** Länge immer als Spanne; Grün nur mit bestätigter Art und selbst gemessener Länge; geschätzte Längen zählen nicht als Rekord.
-- **Faire Bezahlseite:** Fangbuch, Ampel und Statistik bleiben ohne Abo frei; kein Wochenabo; klare Obergrenze statt „unbegrenzt“.
+- **Ehrliche Schätzungen:** Länge immer als Spanne; geschätzte Längen zählen nicht als Rekord.
+- **Faire Bezahlseite:** Fangbuch, Regel-Tabelle und Statistik bleiben ohne Abo frei; kein Wochenabo; klare Obergrenze statt „unbegrenzt“.
 
 ## Die wichtigsten Entscheidungen (je eine Zeile)
 - **Name Finmetra** (Fisch + Messen): blind bewertet Platz 1 von 17 Namen (51 Punkte vor Pescanota 50).

@@ -114,7 +114,7 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                // Echtes Beispiel: gemeinfreies Hechtfoto, Ergebnis wie es die App für Bayern zeigt (Schonmaß 50 cm).
+                // Echtes Beispiel: gemeinfreies Hechtfoto, gemessene Länge und Schonmaß wie in der App für Bayern (50 cm).
                 kind: .showcase(imageName: "demo-hecht.jpg", lines: [
                     ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.detail"), systemImage: "ruler"),
                     ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.detail"), systemImage: "doc.text")

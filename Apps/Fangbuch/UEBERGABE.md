@@ -8,6 +8,8 @@ abgezweigt vom Sammelzweig `claude/project-thread-hebc7k`. Commits nur mit `[ski
 
 ## STAND 22.12. (Zugang 2) – hier anfangen
 - Funktionen P1–P6, P8 und Design D1–D5 umgesetzt (Tests: `Tests/LeitbildTests.swift`). P7 (Karte der eigenen Fangplätze) wartet auf den Inhaber.
+- **Kein Tabellenwert ist belegt** (nur Auszüge aus Suchtreffern gelesen): `proofs` ist überall leer, darum kein Grün, kein Prüfdatum, keine
+  Erinnerung und kein Schalter dafür (`Tests/LieferstandTests.swift`). Der Grün-Weg läuft in Tests über `Tests/ProvenTables.swift`.
 - Regel-Tabellen: welche Zeilen am Original noch zu bestätigen sind, steht in `APP.md`, „Stand der Prüfung“.
 - Am Gerät ungeprüft: Kamera, Ausfahren und Tippen des Maßbands, Mitteilungen, Dateifenster, Wetter.
 

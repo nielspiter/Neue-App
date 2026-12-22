@@ -288,7 +288,8 @@ struct SeasonBandTable: View {
                 }
                 VStack(spacing: 6) {
                     ForEach(Self.species(table: table, targets: targets), id: \.self) { species in
-                        row(species: species, rule: table.rule(for: species), proven: table.proof(for: species) != nil)
+                        row(species: species, rule: table.rule(for: species), proven: table.proof(for: species) != nil,
+                            tableHasProofs: table.hasProofs)
                     }
                 }
                 .padding(.vertical, 4)
@@ -337,12 +338,13 @@ struct SeasonBandTable: View {
         }
     }
 
-    /// `rule` = `nil`: Art steht nicht in der geprüften Tabelle.
-    private func row(species: FishSpecies, rule: FishRule?, proven: Bool) -> some View {
+    /// `rule` = `nil`: Art steht nicht in der Regel-Tabelle.
+    /// Marken „nicht bestätigt“ gibt es nur neben belegten Zeilen; ist nichts belegt, sagt es der Satz unter der Tabelle einmal.
+    private func row(species: FishSpecies, rule: FishRule?, proven: Bool, tableHasProofs: Bool) -> some View {
         let seasons = rule?.seasons ?? []
         let segments = SeasonBandMath.segments(seasons)
         let area = SeasonBandMath.areaSegments(seasons)
-        let empty: String? = rule == nil ? T("plan.status.unknown") : (seasons.isEmpty ? (proven ? T("calendar.noSeason") : T("plan.status.unproven")) : nil)
+        let empty: String? = rule == nil ? T("plan.status.unknown") : (seasons.isEmpty ? T(proven ? "calendar.noSeason" : "calendar.noSeason.table") : nil)
         return HStack(spacing: Self.spacing) {
             Text(species.title)
                 .font(FangStyle.text(.subheadline, bold: true))
@@ -350,7 +352,7 @@ struct SeasonBandTable: View {
                 .minimumScaleFactor(0.7)
                 .frame(width: Self.nameWidth, alignment: .leading)
             SeasonBand(segments: segments, areaSegments: area, height: 24, emptyText: empty)
-            Text(sizeText(rule, proven: proven))
+            Text(sizeText(rule, marked: !proven && tableHasProofs))
                 .font(FangStyle.display(17, relativeTo: .body))
                 .monospacedDigit()
                 .lineLimit(1)
@@ -359,23 +361,27 @@ struct SeasonBandTable: View {
         }
         .foregroundStyle(FangStyle.ink)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibility(species: species, rule: rule, proven: proven))
+        .accessibilityLabel(accessibility(species: species, rule: rule, proven: proven, marked: !proven && tableHasProofs))
     }
 
-    /// Unbelegte Maße stehen mit Fragezeichen da.
-    private func sizeText(_ rule: FishRule?, proven: Bool) -> String {
+    /// Unbelegte Maße neben belegten stehen mit Fragezeichen da.
+    private func sizeText(_ rule: FishRule?, marked: Bool) -> String {
         guard let rule else { return "?" }
-        let mark = proven ? "" : "?"
-        guard let min = rule.minSizeCm else { return proven ? "–" : "?" }
+        let mark = marked ? "?" : ""
+        guard let min = rule.minSizeCm else { return marked ? "?" : "–" }
         if let max = rule.maxSizeCm { return T("result.range.short", min.whole, max.whole) + mark }
         return min.whole + mark
     }
 
-    private func accessibility(species: FishSpecies, rule: FishRule?, proven: Bool) -> String {
+    private func accessibility(species: FishSpecies, rule: FishRule?, proven: Bool, marked: Bool) -> String {
         var parts = [species.title]
         guard let rule else { return species.title + ", " + T("plan.status.unknown") }
-        if !proven { parts.append(T("plan.status.unproven")) }
-        parts.append(rule.seasons.isEmpty ? (proven ? T("calendar.noSeason") : T("plan.status.unproven")) : rule.seasons.map { $0.area == nil ? $0.text : T("calendar.areaOnly", $0.text) }.joined(separator: ", "))
+        if marked { parts.append(T("plan.status.unproven")) }
+        if rule.seasons.isEmpty {
+            parts.append(T(proven ? "calendar.noSeason" : "calendar.noSeason.table"))
+        } else {
+            parts.append(rule.seasons.map { $0.area == nil ? $0.text : T("calendar.areaOnly", $0.text) }.joined(separator: ", "))
+        }
         if let min = rule.minSizeCm { parts.append(T("calendar.min", CatchInsights.cm(min))) }
         return parts.joined(separator: ", ")
     }

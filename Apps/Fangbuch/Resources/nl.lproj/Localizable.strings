@@ -12,7 +12,7 @@
 "q.welcome.sub" = "Fotografeer je vangst, de app doet de rest.";
 "q.welcome.b3" = "De foto wordt voor de controle verstuurd, niet door ons opgeslagen en niet gebruikt voor training; de AI-dienst kan verzoeken kort bewaren. Namen van wateren blijven op je iPhone; voor het weer gaat alleen de globale plaats naar Apple.";
 "q.state.title" = "Waar vis je meestal?";
-"q.state.sub" = "De regels verschillen per regio. Er zijn tabellen voor Beieren, Baden-Württemberg, Hessen, Nedersaksen en Noordrijn-Westfalen. Groen tonen we alleen bij regels die aan de hand van de officiële tekst zijn bevestigd, tot nu toe vooral in Beieren.";
+"q.state.sub" = "De regels verschillen per regio. Er zijn tabellen voor Beieren, Baden-Württemberg, Hessen, Nedersaksen en Noordrijn-Westfalen. Ze zijn nog niet bevestigd aan de hand van de officiële tekst; de link daarnaartoe staat er altijd bij.";
 "q.finish" = "Mijn logboek maken";
 "region.bw" = "Baden-Württemberg";
 "region.by" = "Beieren";
@@ -47,16 +47,16 @@
 "bait.fly" = "Vlieg";
 "bait.other" = "Anders";
 "plan.title" = "Je logboek is klaar";
-"plan.subtitle" = "Vangst, oordeel en logboek voor %@.";
+"plan.subtitle" = "Vangst, regels en logboek voor %@.";
 "plan.how" = "Zo werkt een vangst";
 "plan.how.1" = "Leg de vis plat neer, het liefst naast een liniaal, en maak een foto.";
-"plan.how.2" = "Het oordeel toetst lengte en datum aan de tabel van jouw regio. Voor groen zijn een bevestigde regel en een zelf gemeten lengte nodig.";
+"plan.how.2" = "Finmetra vergelijkt lengte en datum met de tabel van jouw regio en waarschuwt bij ondermaatse vis en in de gesloten tijd.";
 "plan.how.3" = "Terugzetten of houden, noteer daarna water en aas.";
 "plan.cta" = "Mijn logboek openen";
-"paywall.headline" = "Vis herkennen, maat controleren";
-"paywall.sub" = "Zonder abonnement laat je 3 vangsten gratis herkennen, zonder einddatum. Met een abonnement laat je per foto tot %d vangsten per dag en %d per maand herkennen. Noteren zonder foto en het oordeel hebben geen grens.";
+"paywall.headline" = "Soort en lengte uit de foto";
+"paywall.sub" = "Zonder abonnement laat je 3 vangsten gratis herkennen, zonder einddatum. Met een abonnement laat je per foto tot %d vangsten per dag en %d per maand herkennen. Noteren zonder foto en de regeltabel hebben geen grens.";
 "paywall.b.scans" = "Soort herkennen";
-"paywall.b.rules" = "Oordeel volgens de tabel";
+"paywall.b.rules" = "Minimummaat en gesloten tijd volgens tabel";
 "paywall.b.log" = "Logboek met water en aas";
 "paywall.b.records" = "Records en aasstatistieken";
 "paywall.b.export" = "Vangstlijst en back-up";
@@ -226,7 +226,7 @@
 "fish.sturgeon" = "Steur";
 "fish.other" = "Andere soorten";
 "q.targets.title" = "Welke vissen wil je vangen?";
-"q.targets.sub" = "We tonen hun gesloten tijden en kunnen je herinneren wanneer die beginnen en eindigen.";
+"q.targets.sub" = "We tonen hun gesloten tijd en minimummaat volgens de tabel, als die er voor jouw regio is.";
 "region.verified" = "Regels gecontroleerd";
 "region.notVerified" = "Regels nog niet gecontroleerd";
 "confidence.confirmed" = "Door jou bevestigd";
@@ -276,10 +276,10 @@
 "reminder.start.body" = "Vanaf vandaag volgens tabel beschermd voor %@. Waterregels kunnen afwijken.";
 "reminder.end.title" = "Gesloten tijd voorbij: %@";
 "reminder.end.body" = "De gesloten tijd volgens de tabel voor %@ is voorbij. Minimummaat en de regels van je water blijven gelden.";
-"profile.section.targets" = "Doelvissen en herinneringen";
+"profile.section.targets" = "Doelvissen";
 "profile.targets.footer" = "Herinneringen zijn er alleen voor gesloten tijden die aan de hand van de officiële tekst zijn bevestigd.";
 "profile.reminders.denied" = "Meldingen staan uit, dus er is niets gepland. Sta ze toe in de iPhone-instellingen en zet dit weer aan.";
-"plan.subtitle.other" = "Vangst, oordeel en logboek in één app.";
+"plan.subtitle.other" = "Vangst herkennen en noteren in één app.";
 "club.applied" = "Volgens je eigen verenigings- of waterregel.";
 "club.title" = "Eigen regel";
 "club.add" = "Verenigings- of waterregel toevoegen";
@@ -308,7 +308,7 @@
 "bite.insight" = "De meeste van je vangsten: %@. Alleen gebaseerd op je eigen invoer.";
 "calendar.title" = "Kalender gesloten tijden";
 "calendar.sub" = "Alle soorten in %@ per vandaag";
-"calendar.today" = "Per %@";
+"calendar.today" = "Vandaag, %@";
 "calendar.min" = "Minimummaat %@";
 "calendar.noSeason" = "geen gesloten tijd";
 "calendar.areaOnly" = "%@ (alleen in bepaalde wateren)";
@@ -357,9 +357,9 @@
 "records.measured" = "gemeten";
 "records.estimated" = "geschat, geen record";
 "q.welcome.l1" = "Snoek, 78 cm, zelf gemeten";
-"q.welcome.l1.detail" = "Minimummaat in Beieren 50 cm, buiten de gesloten tijd: volgens tabel maats";
-"q.welcome.l2" = "Regel met officiële bron";
-"q.welcome.l2.detail" = "Alleen groen als de regel is bevestigd aan de hand van de officiële tekst";
+"q.welcome.l1.detail" = "Minimummaat volgens de tabel voor Beieren: 50 cm";
+"q.welcome.l2" = "Met link naar de officiële tekst";
+"q.welcome.l2.detail" = "Onze tabel is nog niet bevestigd aan de hand van de officiële tekst, kijk het daar na";
 "q.welcome.privacy" = "Je vangstlogboek blijft op je iPhone. Voor de analyse sturen we de foto, je regio, je doelsoorten en een notitie als je die schrijft – wij bewaren ze niet en gebruiken ze niet voor training. Voor het weer gaat alleen je geschatte locatie naar Apple.";
 "calendar.status.area" = "afhankelijk van water";
 "detail.measure.confirm" = "Zelf gemeten?";
@@ -487,9 +487,9 @@
 "cap.hint" = "Vandaag nog %d herkenningen per foto";
 "cap.hint.one" = "Vandaag nog 1 herkenning per foto";
 "cap.title" = "Eerlijke grens bereikt";
-"cap.reached.day" = "De %d herkenningen per foto voor vandaag zijn op. Morgen kun je verder. Tot dan noteer je vangsten zonder foto, met het oordeel uit de tabel.";
-"cap.reached.month" = "De %d herkenningen per foto voor deze maand zijn op. Op de 1e van volgende maand kun je verder. Tot dan noteer je vangsten zonder foto, met het oordeel uit de tabel.";
-"cap.reached.trial" = "De %d herkenningen per foto van de proefweek zijn op. Met het abonnement kun je na de proefweek verder. Tot dan noteer je vangsten zonder foto, met het oordeel uit de tabel.";
+"cap.reached.day" = "De %d herkenningen per foto voor vandaag zijn op. Morgen kun je verder. Tot dan noteer je vangsten zonder foto, met de regels uit de tabel.";
+"cap.reached.month" = "De %d herkenningen per foto voor deze maand zijn op. Op de 1e van volgende maand kun je verder. Tot dan noteer je vangsten zonder foto, met de regels uit de tabel.";
+"cap.reached.trial" = "De %d herkenningen per foto van de proefweek zijn op. Met het abonnement kun je na de proefweek verder. Tot dan noteer je vangsten zonder foto, met de regels uit de tabel.";
 "cap.stillWorks" = "Logboek, records, beettijden en vangstlijst werken gewoon door. Er wordt alleen op deze iPhone geteld.";
 "core.terms" = "Voorwaarden";
 "core.delete.message" = "Vangsten, foto's, records, verenigingsregels, herinneringen en instellingen worden van deze iPhone verwijderd. Back-upbestanden die je zelf hebt bewaard blijven bestaan. Je abonnement en het aantal al gebruikte controles blijven staan.";
@@ -531,7 +531,7 @@
 
 /* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */
 "rules.proof" = "Bron: %@, %@. Vergeleken met de officiële tekst op %@.";
-"rules.unproven" = "Deze waarde is niet bevestigd aan de hand van de officiële tekst. Kijk het daar na.";
+"rules.unproven" = "Tabelwaarden, nog niet bevestigd aan de hand van de officiële tekst.";
 "rules.official" = "Naar de officiële tekst: %@, %@";
 "rules.coverage" = "Bron: %@, %@. Soorten bevestigd aan de hand van de officiële tekst: %d van %d.";
 "rules.before" = "Onze tabel gold niet op de dag van deze vangst, daarom geven we geen antwoord.";
@@ -542,13 +542,16 @@
 "scope.coast.here" = "Aan de kust gelden eigen regels, die wij niet hebben. Kijk het na bij de visserijinstantie.";
 "season.today.proven" = "Vergeleken met de officiële tekst op %@ · geen garantie";
 "season.today.unproven" = "Niet bevestigd aan de hand van de officiële tekst: %@";
-"season.today.noAnswer" = "Voor vandaag is er geen bevestigde informatie over de gesloten tijd.";
 "plan.status.unproven" = "niet bevestigd";
 "region.partial" = "Regels deels bevestigd";
-"region.unproven" = "Regels nog niet bevestigd";
+"region.unproven" = "met regeltabel";
 "measure.estimate" = "Schatting uit de foto: %@. Die telt niet als meting.";
 "measure.apply" = "Opslaan als gemeten";
 "backup.restore.failed" = "De back-up is leesbaar, maar kon niet worden opgeslagen. Is er nog ruimte op de iPhone? Je logboek is niet gewijzigd.";
 "delete.failed.title" = "Niet verwijderd";
 "delete.failed.body" = "Verwijderen is niet gelukt, je vangsten zijn er nog. Probeer het opnieuw.";
 "manual.photo.failed" = "De afbeelding kon niet worden geladen. Kies een andere.";
+"rules.table.unproven" = "Tabelwaarden, nog niet bevestigd aan de hand van de officiële tekst. Officiële bron: %@";
+"verdict.tableOnly" = "Kijk de officiële tekst na";
+"verdict.tableOnly.d" = "Vergelijk de minimummaat en gesloten tijd hieronder met de officiële bron voordat je beslist.";
+"calendar.noSeason.table" = "geen in de tabel";

@@ -87,7 +87,8 @@ struct ProfileScreen: View {
                     } label: {
                         Label(T("calendar.title"), systemImage: "calendar")
                     }
-                    SeasonReminderToggle(profile: profile)
+                    // Ohne belegte Schonzeit gibt es keine Erinnerung, also auch keinen Schalter.
+                    if profile.region.hasProvenRules { SeasonReminderToggle(profile: profile) }
                     ForEach(clubRules, id: \.0) { entry in
                         LabeledContent {
                             Text(entry.1.summary)
@@ -99,7 +100,9 @@ struct ProfileScreen: View {
                     Text(T("me.section.rules"))
                 } footer: {
                     if let table = RulesTables.table(for: profile.region) {
-                        Text(table.coverageText)
+                        Link(table.coverageText, destination: table.sourceURL)
+                            .font(.footnote)
+                            .multilineTextAlignment(.leading)
                     } else {
                         Text(T("rules.notVerified", profile.region.phrase))
                     }
@@ -133,7 +136,7 @@ struct ProfileScreen: View {
                 } header: {
                     Text(T("profile.section.targets"))
                 } footer: {
-                    Text(T("profile.targets.footer"))
+                    if profile.region.hasProvenRules { Text(T("profile.targets.footer")) }
                 }
                 Section {
                     ForEach(Bait.allCases.filter { $0 != .other }) { bait in
@@ -164,6 +167,10 @@ struct ProfileScreen: View {
                 var answers = OnboardingStore.load()
                 new.apply(to: &answers)
                 OnboardingStore.save(answers)
+                // Neues Bundesland ohne belegte Schonzeit: Der Schalter verschwindet, also auch die alten Termine.
+                if !new.region.hasProvenRules, UserDefaults.standard.bool(forKey: SeasonReminders.enabledKey) {
+                    Task { await SeasonReminders.reschedule(profile: new, port: .silent) }
+                }
             }
         }
     }

@@ -1,5 +1,8 @@
 # Finmetra (Ordner Fangbuch): Begründung je Bildschirm
 
+> **Stand 22.12.2026:** Kein Tabellenwert ist am amtlichen Volltext bestätigt. Bis dahin zeigt die App kein Grün, kein Prüfdatum und keine
+> Schonzeit-Erinnerung; Warnungen bleiben. Wo unten „geprüfte Tabelle“, Grün oder Erinnerungen stehen, ist der Zustand nach dem Vergleich gemeint.
+
 Stand 17.12.2026 · Regel: `koordination/ENTSCHEIDUNGSWEG.md` Punkte 8–11 (Zweig `claude/project-thread-cznay1`).
 Entscheidungsweg: [koordination/entscheidungen/fangbuch.md](https://github.com/nielspiter/Neue-App/blob/claude/project-thread-cznay1/koordination/entscheidungen/fangbuch.md).
 Alles unten ist „von Claude entschieden (Empfehlung)“, solange Niels nichts anderes wählt. Jede Wahl kann geändert werden;

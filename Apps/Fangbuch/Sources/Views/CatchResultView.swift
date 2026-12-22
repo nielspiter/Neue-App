@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Ergebnis "Fangkarte": oben eine klare Ampel-Zeile, darunter Art (mit Verwechslungsarten), digitales Messbrett,
-/// Regel aus der geprüften Tabelle mit Quelle und Stand, und unten der Eintrag ins Fangbuch.
+/// Regel aus der Regel-Tabelle mit Quelle und Stand, und unten der Eintrag ins Fangbuch.
 /// Die Einordnung rechnet das Gerät aus Tabelle, Datum und Länge. Die KI liefert nur Art und Länge.
 struct CatchResultView: View {
     @Environment(\.theme) private var theme
@@ -390,8 +390,8 @@ struct CatchResultView: View {
                         .buttonStyle(FangOutlineButtonStyle())
                 }
             } else {
-                if Self.asksForMeasure(verdict) && !measure.isOn {
-                    // Knapp oder Länge unklar: der eine Schritt zu Grün ist das Nachmessen (Prüfer v4).
+                if Self.asksForMeasure(outcome, length: lengthInfo) && !measure.isOn {
+                    // Knapp oder Länge unklar: der nächste Schritt ist das Nachmessen (Prüfer v4).
                     Button { withAnimation { measure.isOn = true } } label: {
                         Label(T("result.measure.primary"), systemImage: "ruler")
                     }
@@ -422,6 +422,13 @@ struct CatchResultView: View {
     /// Bei „knapp“ und „Länge unklar“ ist Nachmessen der Hauptknopf (reine Logik, getestet).
     static func asksForMeasure(_ verdict: Verdict) -> Bool {
         verdict == .measure || verdict == .borderline
+    }
+
+    /// Dazu ein unbelegter Tabellenwert mit Schonmaß: Ohne eigene Messung lässt sich auch amtlich nichts vergleichen.
+    static func asksForMeasure(_ outcome: RuleOutcome, length: LengthInfo) -> Bool {
+        if asksForMeasure(outcome.verdict) { return true }
+        if case .measured = length { return false }
+        return outcome.unproven && outcome.verdict == .notVerified && outcome.rule?.minSizeCm != nil
     }
 
     /// „Ammersee · Wobbler · Zurückgesetzt“ unter dem Knopf: wohin der Fang eingetragen wird und was mit ihm geschieht.
@@ -552,8 +559,8 @@ struct RulesSummary: View {
                 let proof = table.proof(for: species)
                 if proof == nil, table.rule(for: species) != nil {
                     Text(T("rules.unproven"))
-                        .font(FangStyle.text(.footnote, bold: true))
-                        .foregroundStyle(FangStyle.warn)
+                        .font(FangStyle.text(.footnote))
+                        .foregroundStyle(FangStyle.sub)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let scope = table.scopeNote {

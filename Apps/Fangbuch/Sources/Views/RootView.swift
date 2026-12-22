@@ -10,7 +10,6 @@ struct RootView: View {
     @State private var showScan = false
     @State private var shotCatch: Catch?
     @State private var shotCalendar = false
-    @State private var shotUnproven = false
     @State private var shotClub = false
     @State private var shotManual = false
     @State private var shotBackup = false
@@ -56,7 +55,6 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             switch ScreenshotSupport.shotOpen {
             case "calendar": shotCalendar = true
-            case "calendarUnproven": shotUnproven = true
             case "detail": shotCatch = ScreenshotSupport.newestCatch(of: .perch, context: context)
             case "confirm": shotCatch = ScreenshotSupport.estimatedCatch(context: context)
             case "club":
@@ -85,7 +83,6 @@ struct RootView: View {
         .sheet(isPresented: $shotManual) { ManualEntryView() }
         .sheet(isPresented: $shotBackup) { NavigationStack { BackupView() } }
         .sheet(isPresented: $shotClub) { ClubRuleEditor(species: .pike) }
-        .sheet(isPresented: $shotUnproven) { NavigationStack { SeasonCalendarView(region: .ni) } }
         .sheet(isPresented: $shotCalendar) {
             NavigationStack { SeasonCalendarView(region: AnglerProfile(answers: OnboardingStore.load()).region) }
         }
@@ -239,7 +236,7 @@ enum ScreenshotSupport {
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(CatchAnalysis.self, from: data).cleaned else { return }
         defaults.set("Ammersee", forKey: WaterView.waterKey)
-        // Beispiel-Profil für die Bildschirmfotos: Bayern (geprüfte Tabelle), ein paar Zielfische.
+        // Beispiel-Profil für die Bildschirmfotos: Bayern (mit Regel-Tabelle), ein paar Zielfische.
         var answers = OnboardingStore.load()
         if answers["state"] == nil {
             demoProfile.apply(to: &answers)

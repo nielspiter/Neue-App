@@ -12,7 +12,7 @@
 "q.welcome.sub" = "Fotografa a tua captura, a app faz o resto.";
 "q.welcome.b3" = "A foto é enviada para a verificação, não é guardada por nós nem usada para treino; o serviço de IA pode guardar os pedidos por pouco tempo. Os nomes dos locais ficam no teu iPhone; para o tempo só vai para a Apple o local aproximado.";
 "q.state.title" = "Onde costumas pescar?";
-"q.state.sub" = "As regras variam consoante a região. Há tabelas para a Baviera, Baden-Württemberg, Hesse, Baixa Saxónia e Renânia do Norte-Vestfália. Só mostramos verde em regras confirmadas no texto oficial, por agora sobretudo na Baviera.";
+"q.state.sub" = "As regras variam consoante a região. Há tabelas para a Baviera, Baden-Württemberg, Hesse, Baixa Saxónia e Renânia do Norte-Vestfália. Ainda não estão confirmadas no texto oficial; indicamos sempre a ligação.";
 "q.finish" = "Criar o meu diário";
 "region.bw" = "Baden-Württemberg";
 "region.by" = "Baviera";
@@ -47,16 +47,16 @@
 "bait.fly" = "Mosca";
 "bait.other" = "Outro";
 "plan.title" = "O teu diário está pronto";
-"plan.subtitle" = "Captura, veredicto e diário para %@.";
+"plan.subtitle" = "Captura, regras e diário para %@.";
 "plan.how" = "Como funciona uma captura";
 "plan.how.1" = "Põe o peixe deitado, de preferência ao lado de uma régua, e tira uma foto.";
-"plan.how.2" = "O veredicto compara o comprimento e a data com a tabela da tua região. Para o verde é preciso uma regra confirmada e um comprimento medido por ti.";
+"plan.how.2" = "O Finmetra compara o comprimento e a data com a tabela da tua região e avisa se o peixe não tiver o tamanho ou estiver em defeso.";
 "plan.how.3" = "Devolve ou guarda e depois regista o local e o isco.";
 "plan.cta" = "Abrir o meu diário";
-"paywall.headline" = "Identifica o peixe, verifica o tamanho";
-"paywall.sub" = "Sem subscrição identificas 3 capturas grátis, sem prazo. Com a subscrição identificas por foto até %d capturas por dia e %d por mês. Registar sem foto e o veredicto não têm limite.";
+"paywall.headline" = "Espécie e comprimento a partir da foto";
+"paywall.sub" = "Sem subscrição identificas 3 capturas grátis, sem prazo. Com a subscrição identificas por foto até %d capturas por dia e %d por mês. Registar sem foto e a tabela de regras não têm limite.";
 "paywall.b.scans" = "Identificar espécies";
-"paywall.b.rules" = "Veredicto pela tabela";
+"paywall.b.rules" = "Tamanho mínimo e defeso pela tabela";
 "paywall.b.log" = "Diário com local e isco";
 "paywall.b.records" = "Recordes e estatísticas de iscos";
 "paywall.b.export" = "Lista de capturas e cópia";
@@ -226,7 +226,7 @@
 "fish.sturgeon" = "Esturjão";
 "fish.other" = "Outras espécies";
 "q.targets.title" = "Que peixes queres pescar?";
-"q.targets.sub" = "Mostramos os defesos deles e podemos avisar-te quando começam e terminam.";
+"q.targets.sub" = "Mostramos o defeso e o tamanho mínimo segundo a tabela, se houver uma para a tua região.";
 "region.verified" = "Regras verificadas";
 "region.notVerified" = "Regras ainda não verificadas";
 "confidence.confirmed" = "Confirmado por ti";
@@ -276,10 +276,10 @@
 "reminder.start.body" = "A partir de hoje protegido pela tabela para %@. As regras do local podem ser diferentes.";
 "reminder.end.title" = "Defeso terminado: %@";
 "reminder.end.body" = "O defeso pela tabela para %@ terminou. O tamanho mínimo e as regras do teu local continuam a valer.";
-"profile.section.targets" = "Peixes-alvo e lembretes";
+"profile.section.targets" = "Peixes-alvo";
 "profile.targets.footer" = "Só há lembretes para defesos confirmados no texto oficial.";
 "profile.reminders.denied" = "As notificações estão desativadas, por isso nada está agendado. Permite-as nas Definições do iPhone e volta a ativar aqui.";
-"plan.subtitle.other" = "Captura, veredicto e diário numa só app.";
+"plan.subtitle.other" = "Identifica e regista a tua captura numa só app.";
 "club.applied" = "Segundo a tua própria regra de clube ou de local.";
 "club.title" = "Regra própria";
 "club.add" = "Adicionar regra de clube ou local";
@@ -308,7 +308,7 @@
 "bite.insight" = "A maioria das tuas capturas: %@. Baseado apenas nos teus registos.";
 "calendar.title" = "Calendário de defesos";
 "calendar.sub" = "Todas as espécies em %@ a partir de hoje";
-"calendar.today" = "A partir de %@";
+"calendar.today" = "Hoje, %@";
 "calendar.min" = "Tamanho mínimo %@";
 "calendar.noSeason" = "sem defeso";
 "calendar.areaOnly" = "%@ (só em certas águas)";
@@ -357,9 +357,9 @@
 "records.measured" = "medido";
 "records.estimated" = "estimado, sem recorde";
 "q.welcome.l1" = "Lúcio, 78 cm, medido por ti";
-"q.welcome.l1.detail" = "Tamanho mínimo na Baviera 50 cm, fora do defeso: medida legal pela tabela";
-"q.welcome.l2" = "Regra com a fonte oficial";
-"q.welcome.l2.detail" = "Verde só se a regra estiver confirmada no texto oficial";
+"q.welcome.l1.detail" = "Tamanho mínimo segundo a tabela para a Baviera: 50 cm";
+"q.welcome.l2" = "Com ligação ao texto oficial";
+"q.welcome.l2.detail" = "A nossa tabela ainda não está confirmada no texto oficial, consulta-o lá";
 "q.welcome.privacy" = "O teu diário de capturas fica no iPhone. Para a análise enviamos a fotografia, a tua região, as espécies-alvo e uma nota, se escreveres uma – não as guardamos nem as usamos para treino. Para a meteorologia, só a localização aproximada vai para a Apple.";
 "calendar.status.area" = "depende do local";
 "detail.measure.confirm" = "Mediste tu mesmo?";
@@ -487,9 +487,9 @@
 "cap.hint" = "Hoje ainda tens %d identificações por foto";
 "cap.hint.one" = "Hoje ainda tens 1 identificação por foto";
 "cap.title" = "Limite justo atingido";
-"cap.reached.day" = "As %d identificações por foto de hoje estão esgotadas. Amanhã podes continuar. Até lá, regista capturas sem foto, com o veredicto da tabela.";
-"cap.reached.month" = "As %d identificações por foto deste mês estão esgotadas. Podes continuar no dia 1 do próximo mês. Até lá, regista capturas sem foto, com o veredicto da tabela.";
-"cap.reached.trial" = "As %d identificações por foto da semana de teste estão esgotadas. Com a subscrição podes continuar depois da semana de teste. Até lá, regista capturas sem foto, com o veredicto da tabela.";
+"cap.reached.day" = "As %d identificações por foto de hoje estão esgotadas. Amanhã podes continuar. Até lá, regista capturas sem foto, com as regras da tabela.";
+"cap.reached.month" = "As %d identificações por foto deste mês estão esgotadas. Podes continuar no dia 1 do próximo mês. Até lá, regista capturas sem foto, com as regras da tabela.";
+"cap.reached.trial" = "As %d identificações por foto da semana de teste estão esgotadas. Com a subscrição podes continuar depois da semana de teste. Até lá, regista capturas sem foto, com as regras da tabela.";
 "cap.stillWorks" = "Diário, recordes, horas de picada e lista de capturas funcionam como sempre. A contagem é feita só neste iPhone.";
 "core.terms" = "Termos";
 "core.delete.message" = "As capturas, fotos, recordes, regras do clube, lembretes e definições serão apagados deste iPhone. Os ficheiros de cópia que guardaste ficam. A tua subscrição e o número de verificações já usadas mantêm-se.";
@@ -531,7 +531,7 @@
 
 /* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */
 "rules.proof" = "Fonte: %@, %@. Comparado com o texto oficial em %@.";
-"rules.unproven" = "Este valor não está confirmado no texto oficial. Consulta-o diretamente.";
+"rules.unproven" = "Valores da tabela, ainda por confirmar no texto oficial.";
 "rules.official" = "Abrir o texto oficial: %@, %@";
 "rules.coverage" = "Fonte: %@, %@. Espécies confirmadas no texto oficial: %d de %d.";
 "rules.before" = "A nossa tabela não era válida no dia desta captura, por isso não há resposta.";
@@ -542,13 +542,16 @@
 "scope.coast.here" = "A costa tem regras próprias que não temos. Consulta a autoridade das pescas.";
 "season.today.proven" = "Comparado com o texto oficial em %@ · sem garantia";
 "season.today.unproven" = "Não confirmado no texto oficial: %@";
-"season.today.noAnswer" = "Hoje não há informação confirmada sobre o defeso.";
 "plan.status.unproven" = "não confirmado";
 "region.partial" = "Regras confirmadas em parte";
-"region.unproven" = "Regras ainda por confirmar";
+"region.unproven" = "com tabela de regras";
 "measure.estimate" = "Estimativa pela foto: %@. Não conta como medida.";
 "measure.apply" = "Guardar como medido";
 "backup.restore.failed" = "A cópia é legível, mas não foi possível guardá-la. Ainda há espaço no iPhone? O teu diário não foi alterado.";
 "delete.failed.title" = "Não apagado";
 "delete.failed.body" = "Não foi possível apagar, as tuas capturas continuam aí. Tenta de novo.";
 "manual.photo.failed" = "Não foi possível carregar a imagem. Escolhe outra.";
+"rules.table.unproven" = "Valores da tabela, ainda por confirmar no texto oficial. Fonte oficial: %@";
+"verdict.tableOnly" = "Consulta o texto oficial";
+"verdict.tableOnly.d" = "Compara o tamanho mínimo e o defeso abaixo com a fonte oficial antes de decidires.";
+"calendar.noSeason.table" = "nenhum na tabela";

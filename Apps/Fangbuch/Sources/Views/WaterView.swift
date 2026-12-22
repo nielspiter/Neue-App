@@ -124,9 +124,12 @@ struct WaterView: View {
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
                 }
                 if let table {
-                    MonthInitialsRow()
-                    SeasonBand(segments: segments, areaSegments: SeasonToday.areaSegments(for: shown, region: region), today: SeasonBandMath.middle(MonthDay(date: .now)), height: 22)
-                        .accessibilityHidden(true)
+                    // Ohne Zielfische und ohne laufende Schonzeit gibt es nichts einzuzeichnen: Ein leeres Band sähe nach „frei“ aus.
+                    if !shown.isEmpty {
+                        MonthInitialsRow()
+                        SeasonBand(segments: segments, areaSegments: SeasonToday.areaSegments(for: shown, region: region), today: SeasonBandMath.middle(MonthDay(date: .now)), height: 22)
+                            .accessibilityHidden(true)
+                    }
                     ForEach(extra, id: \.self) { line in
                         Text(line)
                             .font(FangStyle.text(.footnote, bold: true))
@@ -292,7 +295,7 @@ enum TodayPage {
 /// Schonzeit-Hinweis auf „Heute“ (reine Logik, getestet).
 enum SeasonToday {
     /// Was die Aussage „keiner ist geschont“ einschränkt: Zielfische, deren Schonzeit heute nur in bestimmten Gewässern gilt,
-    /// und Zielfische, die gar nicht in der geprüften Tabelle stehen. Nie weglassen, sonst wirkt der Satz zu günstig.
+    /// und Zielfische, die gar nicht in der Regel-Tabelle stehen. Nie weglassen, sonst wirkt der Satz zu günstig.
     static func hints(targets: [FishSpecies], region: FishingRegion, now: Date = .now, calendar: Calendar = .current) -> [String] {
         guard let table = RulesTables.table(for: region, now: now) else { return [] }
         let area = targets.filter { SeasonCalendarView.status(species: $0, region: region, now: now, calendar: calendar) == .checkArea }
@@ -318,21 +321,22 @@ enum SeasonToday {
         return lines
     }
 
-    /// Fußzeile unter dem Band: Stand der Belege und wo die Tabelle nicht gilt.
+    /// Fußzeile unter dem Band: Stand der Belege und wo die Tabelle nicht gilt. Ist in der Tabelle gar nichts belegt, steht das
+    /// einmal für alle Werte da, mit der amtlichen Stelle, statt Art für Art.
     static func footer(_ species: [FishSpecies], table: RegionTable) -> String {
-        var lines = proofLines(species, table: table)
+        var lines = table.hasProofs ? proofLines(species, table: table) : [table.coverageText]
         if let scope = table.scopeNote { lines.append(T(scope)) }
         return lines.joined(separator: "\n")
     }
 
-    /// Satz über dem Band. „Keiner hat Schonzeit“ nur, wenn jede gefragte Art belegt ist; sonst gibt es keine Auskunft statt einer
-    /// zu günstigen.
+    /// Satz über dem Band. „Keiner hat Schonzeit“ nur, wenn jede gefragte Art belegt ist; sonst steht dort nur, was das Band zeigt
+    /// („Schonzeiten Bayern“), keine zu günstige Aussage.
     static func headline(_ closed: [FishSpecies], targets: [FishSpecies], region: FishingRegion, now: Date = .now) -> String {
         guard closed.isEmpty else { return sentence(closed, targets: targets) }
-        guard let table = RulesTables.table(for: region, now: now) else { return T("season.today.noAnswer") }
+        guard let table = RulesTables.table(for: region, now: now) else { return T("calendar.title") }
         let asked = targets.isEmpty ? Array(table.rules.keys) : targets
         let sure = asked.allSatisfy { table.proof(for: $0) != nil }
-        return sure ? sentence([], targets: targets) : T("season.today.noAnswer")
+        return sure ? sentence([], targets: targets) : T("bite.seasons", region.title)
     }
 
     static func names(_ species: [FishSpecies]) -> String {
@@ -344,8 +348,8 @@ enum SeasonToday {
         return SeasonBandMath.merged(species.compactMap { table.rule(for: $0) }.flatMap { SeasonBandMath.areaSegments($0.seasons) })
     }
 
-    /// Arten, die heute laut geprüfter Tabelle in Schonzeit sind. Mit Zielfischen nur diese (dann auch ganzjährig geschonte),
-    /// sonst alle Arten der Tabelle mit laufender Schonzeit. Ohne geprüfte Tabelle leer.
+    /// Arten, die heute laut Tabelle in Schonzeit sind. Mit Zielfischen nur diese (dann auch ganzjährig geschonte),
+    /// sonst alle Arten der Tabelle mit laufender Schonzeit. Ohne Tabelle leer.
     static func closed(targets: [FishSpecies], region: FishingRegion, now: Date = .now,
                        calendar: Calendar = .current) -> [FishSpecies] {
         guard let table = RulesTables.table(for: region, now: now) else { return [] }

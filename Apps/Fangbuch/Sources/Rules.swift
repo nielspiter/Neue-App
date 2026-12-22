@@ -2,8 +2,9 @@ import Foundation
 
 // MARK: - Regel-Tabellen (Schonzeit, Schonmaß) je Region
 //
-// Jeder Eintrag trägt, ob er am amtlichen Text belegt ist (`RegionTable.proofs`). Ohne Beleg gibt es nie Grün und kein
-// Prüfdatum, sondern den Hinweis „nicht am amtlichen Text bestätigt“ mit Verweis auf die amtliche Stelle.
+// Jeder Eintrag trägt, ob er am amtlichen Text belegt ist (`RegionTable.proofs`). Ohne Beleg gibt es nie Grün, kein
+// Prüfdatum und keine Erinnerung, sondern einmal den Hinweis „noch nicht am amtlichen Text bestätigt“ mit Verweis dorthin.
+// Stand 22.12.2026: In keiner ausgelieferten Tabelle ist ein Eintrag belegt. Auszüge aus Suchtreffern sind kein Beleg.
 // Regionen ohne Tabelle zeigen "nicht geprüft" statt einer Zahl. Die KI liefert keine Regeln.
 
 /// Eine Schonzeit. `from`/`to` = nil heißt ganzjährig geschont.
@@ -49,7 +50,8 @@ struct FishRule: Equatable {
 }
 
 /// Beleg eines Eintrags: Wann Schonzeit und Schonmaß mit dem Wortlaut auf der amtlichen Seite verglichen wurden und wo es dort steht.
-/// Presse, Vereinsseiten, ältere Fassungen und Gedächtnis sind kein Beleg.
+/// Verglichen heißt: der ganze amtliche Text lag vor. Auszüge aus Suchtreffern, Presse, Vereinsseiten, ältere Fassungen und
+/// Gedächtnis sind kein Beleg.
 struct RuleProof: Equatable {
     /// Tag des Vergleichs, z. B. "22.12.2026".
     let checked: String
@@ -104,7 +106,12 @@ struct RegionTable {
     func proof(for species: FishSpecies) -> RuleProof? { rules[species] == nil ? nil : proofs[species] }
 
     /// Quelle und Stand der Belege in einer Zeile.
-    var coverageText: String { T("rules.coverage", source, version, provenCount, rules.count) }
+    var coverageText: String {
+        hasProofs ? T("rules.coverage", source, version, provenCount, rules.count) : T("rules.table.unproven", source)
+    }
+
+    /// Ist überhaupt ein Eintrag belegt? Wenn nicht, sagt das ein Satz je Seite statt einer Marke an jeder Zeile.
+    var hasProofs: Bool { provenCount > 0 }
 
     /// Zahl der belegten Einträge.
     var provenCount: Int { rules.keys.filter { proof(for: $0) != nil }.count }
@@ -137,19 +144,31 @@ enum WaterScope {
 }
 
 enum RulesTables {
+    #if DEBUG
+    /// Nur für Tests: eigene Tabellen mit Beleg, um den Weg zu Grün, Prüftag und Erinnerung zu prüfen. In der App immer leer.
+    static var testTables: [FishingRegion: RegionTable] = [:]
+    #endif
+
     /// Tabelle der Region; eine abgelaufene Tabelle gibt keine Auskunft mehr.
     static func table(for region: FishingRegion, now: Date = .now) -> RegionTable? {
-        let table: RegionTable?
-        switch region {
-        case .by: table = bavaria
-        case .nw: table = northRhineWestphalia
-        case .ni: table = lowerSaxony
-        case .bw: table = badenWuerttemberg
-        case .he: table = hesse
-        default: table = nil
-        }
+        var table = shipped(region)
+        #if DEBUG
+        table = testTables[region] ?? table
+        #endif
         guard let table, table.isCurrent(at: now) else { return nil }
         return table
+    }
+
+    /// Ausgelieferte Tabelle der Region.
+    static func shipped(_ region: FishingRegion) -> RegionTable? {
+        switch region {
+        case .by: return bavaria
+        case .nw: return northRhineWestphalia
+        case .ni: return lowerSaxony
+        case .bw: return badenWuerttemberg
+        case .he: return hesse
+        default: return nil
+        }
     }
 
     /// Bayern: AVBayFiG, Anlage (zu §§ 11, 14, 22, 27, 32), Text gilt ab 01.06.2025.
@@ -193,28 +212,7 @@ enum RulesTables {
             .chub: .free, .brook_trout: .free, .bream: .free, .perch: .free, .prussian_carp: .free, .gudgeon: .free,
             .white_bream: .free, .ruffe: .free, .bleak: .free, .roach: .free, .rudd: .free, .catfish: .free, .vimba: .free
         ],
-        proofs: [
-            .grayling: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .brown_trout: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .barbel: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .pike: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .huchen: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .carp: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .nase: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .ide: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .rainbow_trout: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .burbot: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .asp: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .tench: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .lake_trout: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .char: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .zander: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .salmon: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .sea_trout: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .sturgeon: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .bitterling: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage"),
-            .crucian_carp: RuleProof(checked: "22.12.2026", place: "AVBayFiG, Anlage")
-        ]
+        proofs: [:]
     )
 
     /// Baden-Württemberg: LFischVO § 1 (landesrecht-bw.de), gültig ab 04.02.2022.
@@ -290,9 +288,7 @@ enum RulesTables {
             .tench: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(1, 5), MonthDay(30, 6))], maxSizeCm: 45),
             .zander: FishRule(minSizeCm: 50, seasons: [])
         ],
-        proofs: [
-            .pike: RuleProof(checked: "22.12.2026", place: "HFischV § 2, GVBl. 2023")
-        ]
+        proofs: [:]
     )
 
     /// Niedersachsen: Binnenfischereiordnung §§ 2–4 (NI-VORIS), zuletzt geändert 22.12.2005.
@@ -356,9 +352,7 @@ enum RulesTables {
             .ide: FishRule(minSizeCm: 25, seasons: []),
             .tench: FishRule(minSizeCm: 25, seasons: [])
         ],
-        proofs: [
-            .zander: RuleProof(checked: "22.12.2026", place: "LFischVO §§ 2–3")
-        ]
+        proofs: [:]
     )
 }
 

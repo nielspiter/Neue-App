@@ -1,5 +1,8 @@
 # Finmetra (Ordner Fangbuch): Prüfung gegen die Messlatte
 
+> **Nachtrag 22.12.2026:** Die unten genannten Prüfdaten der Regel-Tabellen gelten nicht mehr. Kein Eintrag ist am amtlichen Volltext
+> bestätigt; die App zeigt darum kein Grün, kein Prüfdatum und keine Erinnerung (`APP.md`, „Regel-Tabellen“). Sperrpunkt vor dem Einreichen.
+
 - **Datum:** 16.12.2026
 - **Geprüfter Stand:** Zweig `claude/fangbuch-leitbild`, App-Code `db7021a15` (16.12. 11:18 UTC, „faire Obergrenze“), Übergabe `6d0e80f07`.
   Prüflauf (Bau + Tests) grün: Lauf 49784187674. Testversion 6 auf TestFlight (Lauf 49790099241).

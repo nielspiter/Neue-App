@@ -87,6 +87,7 @@ enum SeasonReminders {
 }
 
 /// Schalter für die Schonzeit-Erinnerungen mit ehrlichem Stand darunter (Plan nach dem Fragebogen und „Ich“).
+/// Nur zeigen, wenn die Region belegte Einträge hat (`hasProvenRules`).
 struct SeasonReminderToggle: View {
     let profile: AnglerProfile
     @AppStorage(SeasonReminders.enabledKey) private var isOn = false
@@ -101,8 +102,7 @@ struct SeasonReminderToggle: View {
                 Text(T("plan.reminders")).font(FangStyle.text(.body))
             }
             .tint(FangStyle.chartreuse)
-            .disabled(!profile.region.hasProvenRules)
-            if let text = state?.text ?? (profile.region.hasProvenRules ? nil : T("profile.targets.footer")) {
+            if let text = state?.text {
                 Text(text)
                     .font(FangStyle.text(.footnote))
                     .foregroundStyle(FangStyle.sub)

@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Schonzeiten-Kalender: alle Arten der geprüften Tabelle des eigenen Bundeslands, mit Stand heute.
+/// Schonzeiten-Kalender: alle Arten der Regel-Tabelle des eigenen Bundeslands, mit Stand heute.
 struct SeasonCalendarView: View {
     @Environment(\.theme) private var theme
     let region: FishingRegion
@@ -14,6 +14,8 @@ struct SeasonCalendarView: View {
         let rule: FishRule
         let verdict: Verdict
         let proven: Bool
+        /// Nur in teilweise belegten Tabellen steht an unbelegten Zeilen eine Marke; sonst sagt es der Satz oben einmal.
+        let marked: Bool
         var id: String { species.rawValue }
     }
 
@@ -22,7 +24,8 @@ struct SeasonCalendarView: View {
         return table.rules.keys.sorted { $0.title < $1.title }.compactMap { species in
             guard let rule = table.rule(for: species) else { return nil }
             let verdict = Self.status(species: species, region: region, now: now)
-            return Row(species: species, rule: rule, verdict: verdict, proven: table.proof(for: species) != nil)
+            let proven = table.proof(for: species) != nil
+            return Row(species: species, rule: rule, verdict: verdict, proven: proven, marked: !proven && table.hasProofs)
         }
     }
 
@@ -41,12 +44,16 @@ struct SeasonCalendarView: View {
         List {
             if let table {
                 Section {
+                    Link(destination: table.sourceURL) {
+                        Label(table.coverageText, systemImage: "doc.text")
+                            .font(theme.font(.subheadline))
+                    }
+                }
+                Section {
                     ForEach(rows) { row in
                         HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: row.verdict == .protected || row.verdict == .closedSeason ? "calendar.badge.exclamationmark"
-                                  : row.verdict == .checkArea ? "map" : row.proven ? "checkmark.circle" : "questionmark.circle")
-                                .foregroundStyle(row.verdict == .protected || row.verdict == .closedSeason ? Color.red
-                                                 : row.verdict == .checkArea ? Color.orange : row.proven ? theme.accent : Color.secondary)
+                            Image(systemName: symbol(row))
+                                .foregroundStyle(tint(row))
                                 .frame(width: 22)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(row.species.title).font(theme.font(.body, weight: .semibold))
@@ -55,14 +62,13 @@ struct SeasonCalendarView: View {
                                     Text(row.rule.maxSizeCm.map { T("rules.window", min.whole, CatchInsights.cm($0)) } ?? T("calendar.min", CatchInsights.cm(min)))
                                         .font(theme.font(.subheadline)).foregroundStyle(.secondary)
                                 }
-                                if !row.proven {
+                                if row.marked {
                                     Text(T("plan.status.unproven")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                                 }
                             }
                             Spacer()
                             Text(statusText(row.verdict, proven: row.proven)).font(theme.font(.caption, weight: .semibold))
-                                .foregroundStyle(row.verdict == .protected || row.verdict == .closedSeason ? Color.red
-                                                 : row.verdict == .checkArea ? Color.orange : .secondary)
+                                .foregroundStyle(isCaution(row.verdict) ? tint(row) : Color.secondary)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -72,7 +78,6 @@ struct SeasonCalendarView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(T("calendar.unlisted"))
                         if let scope = table.scopeNote { Text(T(scope)) }
-                        Link(table.coverageText, destination: table.sourceURL)
                         Text(T("rules.stricter"))
                     }
                 }
@@ -87,8 +92,28 @@ struct SeasonCalendarView: View {
         .fangTopBar()
     }
 
+    private func isCaution(_ verdict: Verdict) -> Bool {
+        verdict == .protected || verdict == .closedSeason || verdict == .checkArea
+    }
+
+    private func symbol(_ row: Row) -> String {
+        switch row.verdict {
+        case .protected, .closedSeason: return "calendar.badge.exclamationmark"
+        case .checkArea: return "map"
+        default: return row.proven ? "checkmark.circle" : "calendar"
+        }
+    }
+
+    private func tint(_ row: Row) -> Color {
+        switch row.verdict {
+        case .protected, .closedSeason: return .red
+        case .checkArea: return .orange
+        default: return row.proven ? theme.accent : .secondary
+        }
+    }
+
     private func seasonText(_ rule: FishRule, proven: Bool) -> String {
-        guard !rule.seasons.isEmpty else { return proven ? T("calendar.noSeason") : "–" }
+        guard !rule.seasons.isEmpty else { return proven ? T("calendar.noSeason") : T("calendar.noSeason.table") }
         return rule.seasons.map { season in
             season.area == nil ? season.text : T("calendar.areaOnly", season.text)
         }.joined(separator: " · ")

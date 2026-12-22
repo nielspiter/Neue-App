@@ -115,8 +115,10 @@ struct VerdictBanner: View {
     var areaNote: String? = nil
     /// Verwechslungsart, deren Regel gerade gilt.
     var lookalike: FishSpecies? = nil
-    /// Die verwendete Regel ist nicht am amtlichen Text belegt: Das steht immer mit da.
+    /// Die verwendete Regel ist nicht am amtlichen Text belegt. Der Hinweis dazu steht einmal bei der Regel (`RulesSummary`).
     var unproven = false
+    /// Wir haben einen Tabellenwert, aber keine bestätigte Auskunft: kein Urteil, sondern der Weg zur amtlichen Stelle.
+    private var tableOnly: Bool { unproven && verdict == .notVerified }
 
     var tint: Color { Self.color(verdict) }
 
@@ -138,16 +140,13 @@ struct VerdictBanner: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verdict.decision)
                     .font(FangStyle.label(12)).foregroundStyle(tint)
-                Text(verdict.title).font(FangStyle.text(.headline, bold: true)).foregroundStyle(tint)
-                Text(verdict.detail).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.ink)
+                Text(tableOnly ? T("verdict.tableOnly") : verdict.title).font(FangStyle.text(.headline, bold: true)).foregroundStyle(tint)
+                Text(tableOnly ? T("verdict.tableOnly.d") : verdict.detail).font(FangStyle.text(.subheadline)).foregroundStyle(FangStyle.ink)
                 if let lookalike {
                     Text(T("verdict.lookalike", lookalike.title)).font(FangStyle.text(.footnote, bold: true)).foregroundStyle(tint)
                 }
                 if let areaNote {
                     Text(T(areaNote)).font(FangStyle.text(.footnote, bold: true)).foregroundStyle(tint)
-                }
-                if unproven {
-                    Text(T("rules.unproven")).font(FangStyle.text(.footnote, bold: true)).foregroundStyle(FangStyle.ink)
                 }
             }
             .padding(.vertical, 2)

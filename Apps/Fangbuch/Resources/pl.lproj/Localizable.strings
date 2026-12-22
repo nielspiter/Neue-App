@@ -12,7 +12,7 @@
 "q.welcome.sub" = "Zrób zdjęcie połowu, resztę zrobi aplikacja.";
 "q.welcome.b3" = "Zdjęcie jest wysyłane do sprawdzenia, nie jest przez nas zapisywane ani używane do trenowania; usługa AI może krótko przechowywać zapytania. Nazwy łowisk zostają na Twoim iPhonie; dla pogody do Apple trafia tylko przybliżone miejsce.";
 "q.state.title" = "Gdzie zwykle łowisz?";
-"q.state.sub" = "Przepisy różnią się w zależności od regionu. Tabele są dla Bawarii, Badenii-Wirtembergii, Hesji, Dolnej Saksonii i Nadrenii Północnej-Westfalii. Zielone pokazujemy tylko przy przepisach potwierdzonych w tekście urzędowym, na razie głównie w Bawarii.";
+"q.state.sub" = "Przepisy różnią się w zależności od regionu. Tabele są dla Bawarii, Badenii-Wirtembergii, Hesji, Dolnej Saksonii i Nadrenii Północnej-Westfalii. Nie są jeszcze potwierdzone w tekście urzędowym; link do niego jest zawsze podany.";
 "q.finish" = "Utwórz mój dziennik";
 "region.bw" = "Badenia-Wirtembergia";
 "region.by" = "Bawaria";
@@ -47,16 +47,16 @@
 "bait.fly" = "Mucha";
 "bait.other" = "Inna";
 "plan.title" = "Twój dziennik jest gotowy";
-"plan.subtitle" = "Połów, werdykt i dziennik dla: %@.";
+"plan.subtitle" = "Połów, przepisy i dziennik dla: %@.";
 "plan.how" = "Jak działa połów";
 "plan.how.1" = "Połóż rybę płasko, najlepiej obok miarki, i zrób zdjęcie.";
-"plan.how.2" = "Werdykt porównuje długość i datę z tabelą dla Twojego regionu. Zielone wymaga potwierdzonego przepisu i długości zmierzonej przez Ciebie.";
+"plan.how.2" = "Finmetra porównuje długość i datę z tabelą dla Twojego regionu i ostrzega przy rybach niewymiarowych i w okresie ochronnym.";
 "plan.how.3" = "Wypuść lub zatrzymaj, potem wpisz łowisko i przynętę.";
 "plan.cta" = "Otwórz mój dziennik";
-"paywall.headline" = "Rozpoznaj rybę, sprawdź wymiar";
-"paywall.sub" = "Bez subskrypcji rozpoznajesz 3 połowy za darmo, bez terminu ważności. Z subskrypcją rozpoznajesz ze zdjęcia do %d połowów dziennie i do %d miesięcznie. Zapis bez zdjęcia i werdykt są bez limitu.";
+"paywall.headline" = "Gatunek i długość ze zdjęcia";
+"paywall.sub" = "Bez subskrypcji rozpoznajesz 3 połowy za darmo, bez terminu ważności. Z subskrypcją rozpoznajesz ze zdjęcia do %d połowów dziennie i do %d miesięcznie. Zapis bez zdjęcia i tabela przepisów są bez limitu.";
 "paywall.b.scans" = "Rozpoznawanie gatunków";
-"paywall.b.rules" = "Werdykt według tabeli";
+"paywall.b.rules" = "Wymiar i okres ochronny według tabeli";
 "paywall.b.log" = "Dziennik z łowiskiem i przynętą";
 "paywall.b.records" = "Rekordy i statystyki przynęt";
 "paywall.b.export" = "Lista połowów i kopia";
@@ -226,7 +226,7 @@
 "fish.sturgeon" = "Jesiotr";
 "fish.other" = "Inne gatunki";
 "q.targets.title" = "Jakie ryby chcesz łowić?";
-"q.targets.sub" = "Pokażemy ich okresy ochronne i możemy przypomnieć, kiedy się zaczynają i kończą.";
+"q.targets.sub" = "Pokażemy ich okres i wymiar ochronny z tabeli, jeśli jest dla Twojego regionu.";
 "region.verified" = "Przepisy sprawdzone";
 "region.notVerified" = "Przepisy jeszcze niesprawdzone";
 "confidence.confirmed" = "Potwierdzone przez Ciebie";
@@ -276,10 +276,10 @@
 "reminder.start.body" = "Od dziś chroniony wg tabeli: %@. Przepisy łowiska mogą się różnić.";
 "reminder.end.title" = "Koniec okresu ochronnego: %@";
 "reminder.end.body" = "Okres ochronny według tabeli dla %@ minął. Wymiar ochronny i przepisy łowiska nadal obowiązują.";
-"profile.section.targets" = "Ryby docelowe i przypomnienia";
+"profile.section.targets" = "Ryby docelowe";
 "profile.targets.footer" = "Przypomnienia są tylko dla okresów ochronnych potwierdzonych w tekście urzędowym.";
 "profile.reminders.denied" = "Powiadomienia są wyłączone, więc nic nie zaplanowano. Włącz je w Ustawieniach iPhone'a, a potem ponownie tutaj.";
-"plan.subtitle.other" = "Połów, werdykt i dziennik w jednej aplikacji.";
+"plan.subtitle.other" = "Rozpoznaj i zapisz połów w jednej aplikacji.";
 "club.applied" = "Według Twojego własnego przepisu koła lub łowiska.";
 "club.title" = "Własny przepis";
 "club.add" = "Dodaj przepis koła lub łowiska";
@@ -308,7 +308,7 @@
 "bite.insight" = "Najwięcej Twoich połowów: %@. Tylko na podstawie Twoich własnych wpisów.";
 "calendar.title" = "Kalendarz okresów ochronnych";
 "calendar.sub" = "Wszystkie gatunki w regionie %@ na dziś";
-"calendar.today" = "Stan na %@";
+"calendar.today" = "Dzisiaj, %@";
 "calendar.min" = "Wymiar ochronny %@";
 "calendar.noSeason" = "brak okresu ochronnego";
 "calendar.areaOnly" = "%@ (tylko na niektórych wodach)";
@@ -357,9 +357,9 @@
 "records.measured" = "zmierzone";
 "records.estimated" = "szacunek, bez rekordu";
 "q.welcome.l1" = "Szczupak, 78 cm, zmierzony przez Ciebie";
-"q.welcome.l1.detail" = "Wymiar ochronny w Bawarii 50 cm, poza okresem ochronnym: wymiarowa według tabeli";
-"q.welcome.l2" = "Przepis z urzędowym źródłem";
-"q.welcome.l2.detail" = "Zielone tylko wtedy, gdy przepis jest potwierdzony w tekście urzędowym";
+"q.welcome.l1.detail" = "Wymiar ochronny według tabeli dla Bawarii: 50 cm";
+"q.welcome.l2" = "Z linkiem do tekstu urzędowego";
+"q.welcome.l2.detail" = "Nasza tabela nie jest jeszcze potwierdzona w tekście urzędowym, sprawdź tam";
 "q.welcome.privacy" = "Twój dziennik połowów zostaje na iPhonie. Do analizy wysyłamy zdjęcie, region, docelowe gatunki i notatkę, jeśli ją napiszesz – nie przechowujemy ich i nie używamy do trenowania. Na potrzeby pogody do Apple trafia tylko przybliżona lokalizacja.";
 "calendar.status.area" = "zależy od wody";
 "detail.measure.confirm" = "Zmierzone samodzielnie?";
@@ -487,9 +487,9 @@
 "cap.hint" = "Na dziś zostało rozpoznań ze zdjęcia: %d";
 "cap.hint.one" = "Na dziś zostało 1 rozpoznanie ze zdjęcia";
 "cap.title" = "Osiągnięto uczciwy limit";
-"cap.reached.day" = "Dzisiejszy limit rozpoznań ze zdjęcia (%d) został wykorzystany. Jutro możesz kontynuować. Do tego czasu zapisuj połowy bez zdjęcia, z werdyktem z tabeli.";
-"cap.reached.month" = "Limit rozpoznań ze zdjęcia na ten miesiąc (%d) został wykorzystany. Od 1. dnia następnego miesiąca możesz kontynuować. Do tego czasu zapisuj połowy bez zdjęcia, z werdyktem z tabeli.";
-"cap.reached.trial" = "Limit rozpoznań ze zdjęcia w tygodniu próbnym (%d) został wykorzystany. Z subskrypcją możesz kontynuować po tygodniu próbnym. Do tego czasu zapisuj połowy bez zdjęcia, z werdyktem z tabeli.";
+"cap.reached.day" = "Dzisiejszy limit rozpoznań ze zdjęcia (%d) został wykorzystany. Jutro możesz kontynuować. Do tego czasu zapisuj połowy bez zdjęcia, z przepisami z tabeli.";
+"cap.reached.month" = "Limit rozpoznań ze zdjęcia na ten miesiąc (%d) został wykorzystany. Od 1. dnia następnego miesiąca możesz kontynuować. Do tego czasu zapisuj połowy bez zdjęcia, z przepisami z tabeli.";
+"cap.reached.trial" = "Limit rozpoznań ze zdjęcia w tygodniu próbnym (%d) został wykorzystany. Z subskrypcją możesz kontynuować po tygodniu próbnym. Do tego czasu zapisuj połowy bez zdjęcia, z przepisami z tabeli.";
 "cap.stillWorks" = "Dziennik, rekordy, pory brań i lista połowów działają jak zwykle. Liczenie odbywa się tylko na tym iPhonie.";
 "core.terms" = "Warunki";
 "core.delete.message" = "Połowy, zdjęcia, rekordy, przepisy koła, przypomnienia i ustawienia zostaną usunięte z tego iPhone'a. Pliki kopii zapisane przez Ciebie pozostaną. Subskrypcja i liczba wykorzystanych sprawdzeń pozostają bez zmian.";
@@ -531,7 +531,7 @@
 
 /* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */
 "rules.proof" = "Źródło: %@, %@. Porównano z tekstem urzędowym dnia %@.";
-"rules.unproven" = "Ta wartość nie jest potwierdzona w tekście urzędowym. Sprawdź ją tam.";
+"rules.unproven" = "Wartości z tabeli, jeszcze niepotwierdzone w tekście urzędowym.";
 "rules.official" = "Otwórz tekst urzędowy: %@, %@";
 "rules.coverage" = "Źródło: %@, %@. Gatunki potwierdzone w tekście urzędowym: %d z %d.";
 "rules.before" = "Nasza tabela nie obowiązywała w dniu tego połowu, dlatego nie podajemy odpowiedzi.";
@@ -542,13 +542,16 @@
 "scope.coast.here" = "Na wybrzeżu obowiązują osobne przepisy, których nie mamy. Sprawdź je w urzędzie ds. rybactwa.";
 "season.today.proven" = "Porównano z tekstem urzędowym dnia %@ · bez gwarancji";
 "season.today.unproven" = "Niepotwierdzone w tekście urzędowym: %@";
-"season.today.noAnswer" = "Na dziś nie ma potwierdzonej informacji o okresie ochronnym.";
 "plan.status.unproven" = "niepotwierdzone";
 "region.partial" = "Przepisy częściowo potwierdzone";
-"region.unproven" = "Przepisy jeszcze niepotwierdzone";
+"region.unproven" = "z tabelą przepisów";
 "measure.estimate" = "Szacunek ze zdjęcia: %@. Nie liczy się jako pomiar.";
 "measure.apply" = "Zapisz jako zmierzone";
 "backup.restore.failed" = "Kopię da się odczytać, ale nie udało się jej zapisać. Czy na iPhonie jest jeszcze miejsce? Dziennik się nie zmienił.";
 "delete.failed.title" = "Nie usunięto";
 "delete.failed.body" = "Nie udało się usunąć, Twoje połowy nadal tu są. Spróbuj ponownie.";
 "manual.photo.failed" = "Nie udało się wczytać zdjęcia. Wybierz inne.";
+"rules.table.unproven" = "Wartości z tabeli, jeszcze niepotwierdzone w tekście urzędowym. Źródło urzędowe: %@";
+"verdict.tableOnly" = "Sprawdź w tekście urzędowym";
+"verdict.tableOnly.d" = "Zanim zdecydujesz, porównaj wymiar i okres ochronny poniżej ze źródłem urzędowym.";
+"calendar.noSeason.table" = "brak w tabeli";

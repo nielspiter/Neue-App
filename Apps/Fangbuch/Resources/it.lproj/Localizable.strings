@@ -12,7 +12,7 @@
 "q.welcome.sub" = "Fotografa la tua cattura, al resto pensa l'app.";
 "q.welcome.b3" = "La foto viene inviata per il controllo, non la conserviamo e non viene usata per l'addestramento; il servizio di IA può conservare brevemente le richieste. I nomi delle acque restano sul tuo iPhone; per il meteo va ad Apple solo il luogo approssimativo.";
 "q.state.title" = "Dove pesci di solito?";
-"q.state.sub" = "Le regole cambiano da regione a regione. Ci sono tabelle per Baviera, Baden-Württemberg, Assia, Bassa Sassonia e Renania Settentrionale-Vestfalia. Il verde compare solo per regole confermate sul testo ufficiale, finora soprattutto in Baviera.";
+"q.state.sub" = "Le regole cambiano da regione a regione. Ci sono tabelle per Baviera, Baden-Württemberg, Assia, Bassa Sassonia e Renania Settentrionale-Vestfalia. Non sono ancora confermate sul testo ufficiale; il link è sempre indicato.";
 "q.finish" = "Crea il mio diario";
 "region.bw" = "Baden-Württemberg";
 "region.by" = "Baviera";
@@ -47,16 +47,16 @@
 "bait.fly" = "Mosca";
 "bait.other" = "Altro";
 "plan.title" = "Il tuo diario è pronto";
-"plan.subtitle" = "Cattura, verdetto e diario per %@.";
+"plan.subtitle" = "Cattura, regole e diario per %@.";
 "plan.how" = "Come funziona una cattura";
 "plan.how.1" = "Appoggia il pesce in piano, possibilmente accanto a un righello, e scatta una foto.";
-"plan.how.2" = "Il verdetto confronta lunghezza e data con la tabella della tua regione. Per il verde servono una regola confermata e una lunghezza misurata da te.";
+"plan.how.2" = "Finmetra confronta lunghezza e data con la tabella della tua regione e ti avvisa se il pesce è sotto misura o in periodo di divieto.";
 "plan.how.3" = "Rilascialo o tienilo, poi annota acqua ed esca.";
 "plan.cta" = "Apri il mio diario";
-"paywall.headline" = "Riconosci il pesce, controlla la misura";
-"paywall.sub" = "Senza abbonamento riconosci 3 catture gratis, senza scadenza. Con l'abbonamento riconosci con la foto fino a %d catture al giorno e %d al mese. La registrazione senza foto e il verdetto non hanno limiti.";
+"paywall.headline" = "Specie e lunghezza dalla foto";
+"paywall.sub" = "Senza abbonamento riconosci 3 catture gratis, senza scadenza. Con l'abbonamento riconosci con la foto fino a %d catture al giorno e %d al mese. La registrazione senza foto e la tabella delle regole non hanno limiti.";
 "paywall.b.scans" = "Riconoscere le specie";
-"paywall.b.rules" = "Verdetto secondo la tabella";
+"paywall.b.rules" = "Misura minima e divieto secondo la tabella";
 "paywall.b.log" = "Diario con acqua ed esca";
 "paywall.b.records" = "Record e statistiche delle esche";
 "paywall.b.export" = "Elenco catture e backup";
@@ -226,7 +226,7 @@
 "fish.sturgeon" = "Storione";
 "fish.other" = "Altre specie";
 "q.targets.title" = "Quali pesci vuoi catturare?";
-"q.targets.sub" = "Mostriamo i loro periodi di divieto e possiamo ricordarti quando iniziano e finiscono.";
+"q.targets.sub" = "Mostriamo il periodo di divieto e la misura minima secondo la tabella, se ce n'è una per la tua regione.";
 "region.verified" = "Regole controllate";
 "region.notVerified" = "Regole non ancora controllate";
 "confidence.confirmed" = "Confermato da te";
@@ -276,10 +276,10 @@
 "reminder.start.body" = "Da oggi protetto secondo la tabella per %@. Le regole dell'acqua possono differire.";
 "reminder.end.title" = "Finito il divieto di pesca: %@";
 "reminder.end.body" = "Il divieto secondo la tabella per %@ è finito. Misura minima e regole delle tue acque restano valide.";
-"profile.section.targets" = "Pesci target e promemoria";
+"profile.section.targets" = "Pesci target";
 "profile.targets.footer" = "I promemoria ci sono solo per i divieti confermati sul testo ufficiale.";
 "profile.reminders.denied" = "Le notifiche sono disattivate, quindi nulla è in programma. Consentile nelle Impostazioni dell'iPhone e riattiva qui.";
-"plan.subtitle.other" = "Cattura, verdetto e diario in un'unica app.";
+"plan.subtitle.other" = "Riconosci e registra la tua cattura in un'unica app.";
 "club.applied" = "Secondo la regola del tuo club o della tua acqua.";
 "club.title" = "Regola personale";
 "club.add" = "Aggiungi regola del club o dell'acqua";
@@ -308,7 +308,7 @@
 "bite.insight" = "La maggior parte delle tue catture: %@. Solo in base alle tue registrazioni.";
 "calendar.title" = "Calendario dei divieti di pesca";
 "calendar.sub" = "Tutte le specie in %@ a oggi";
-"calendar.today" = "Al %@";
+"calendar.today" = "Oggi, %@";
 "calendar.min" = "Misura minima %@";
 "calendar.noSeason" = "nessun divieto di pesca";
 "calendar.areaOnly" = "%@ (solo in certe acque)";
@@ -357,9 +357,9 @@
 "records.measured" = "misurato";
 "records.estimated" = "stimato, nessun record";
 "q.welcome.l1" = "Luccio, 78 cm, misurato da te";
-"q.welcome.l1.detail" = "Misura minima in Baviera 50 cm, fuori dal divieto di pesca: a misura secondo la tabella";
-"q.welcome.l2" = "Regola con la fonte ufficiale";
-"q.welcome.l2.detail" = "Verde solo se la regola è confermata sul testo ufficiale";
+"q.welcome.l1.detail" = "Misura minima secondo la tabella per la Baviera: 50 cm";
+"q.welcome.l2" = "Con il link al testo ufficiale";
+"q.welcome.l2.detail" = "La nostra tabella non è ancora confermata sul testo ufficiale, controlla lì";
 "q.welcome.privacy" = "Il tuo diario delle catture resta sull’iPhone. Per l’analisi inviamo la foto, la tua regione, le specie obiettivo e una nota se ne scrivi una: non le conserviamo e non le usiamo per l’addestramento. Per il meteo, ad Apple va solo la posizione approssimativa.";
 "calendar.status.area" = "dipende dall'acqua";
 "detail.measure.confirm" = "Misurato da te?";
@@ -487,9 +487,9 @@
 "cap.hint" = "Oggi ancora %d riconoscimenti con la foto";
 "cap.hint.one" = "Oggi ancora 1 riconoscimento con la foto";
 "cap.title" = "Limite equo raggiunto";
-"cap.reached.day" = "I %d riconoscimenti con la foto di oggi sono esauriti. Domani puoi continuare. Fino ad allora registra le catture senza foto, con il verdetto dalla tabella.";
-"cap.reached.month" = "I %d riconoscimenti con la foto di questo mese sono esauriti. Puoi continuare dal 1° del mese prossimo. Fino ad allora registra le catture senza foto, con il verdetto dalla tabella.";
-"cap.reached.trial" = "I %d riconoscimenti con la foto della settimana di prova sono esauriti. Con l'abbonamento puoi continuare dopo la settimana di prova. Fino ad allora registra le catture senza foto, con il verdetto dalla tabella.";
+"cap.reached.day" = "I %d riconoscimenti con la foto di oggi sono esauriti. Domani puoi continuare. Fino ad allora registra le catture senza foto, con le regole della tabella.";
+"cap.reached.month" = "I %d riconoscimenti con la foto di questo mese sono esauriti. Puoi continuare dal 1° del mese prossimo. Fino ad allora registra le catture senza foto, con le regole della tabella.";
+"cap.reached.trial" = "I %d riconoscimenti con la foto della settimana di prova sono esauriti. Con l'abbonamento puoi continuare dopo la settimana di prova. Fino ad allora registra le catture senza foto, con le regole della tabella.";
 "cap.stillWorks" = "Diario, record, orari di abboccata e lista delle catture funzionano come sempre. Il conteggio avviene solo su questo iPhone.";
 "core.terms" = "Condizioni";
 "core.delete.message" = "Catture, foto, record, regole del club, promemoria e impostazioni verranno eliminati da questo iPhone. I file di backup che hai salvato tu restano. Il tuo abbonamento e il numero di controlli già usati restano invariati.";
@@ -531,7 +531,7 @@
 
 /* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */
 "rules.proof" = "Fonte: %@, %@. Confrontato con il testo ufficiale il %@.";
-"rules.unproven" = "Questo valore non è confermato sul testo ufficiale. Consultalo direttamente.";
+"rules.unproven" = "Valori della tabella, non ancora confermati sul testo ufficiale.";
 "rules.official" = "Apri il testo ufficiale: %@, %@";
 "rules.coverage" = "Fonte: %@, %@. Specie confermate sul testo ufficiale: %d su %d.";
 "rules.before" = "La nostra tabella non era valida il giorno di questa cattura, quindi non diamo una risposta.";
@@ -542,13 +542,16 @@
 "scope.coast.here" = "La costa ha regole proprie che non abbiamo. Informati presso l'ente competente per la pesca.";
 "season.today.proven" = "Confrontato con il testo ufficiale il %@ · senza garanzia";
 "season.today.unproven" = "Non confermato sul testo ufficiale: %@";
-"season.today.noAnswer" = "Per oggi non ci sono informazioni confermate sul divieto di pesca.";
 "plan.status.unproven" = "non confermato";
 "region.partial" = "Regole in parte confermate";
-"region.unproven" = "Regole non ancora confermate";
+"region.unproven" = "con tabella delle regole";
 "measure.estimate" = "Stima dalla foto: %@. Non conta come misura.";
 "measure.apply" = "Salva come misurata";
 "backup.restore.failed" = "Il backup è leggibile ma non è stato possibile salvarlo. C'è ancora spazio sull'iPhone? Il tuo diario non è cambiato.";
 "delete.failed.title" = "Non eliminato";
 "delete.failed.body" = "Eliminazione non riuscita, le tue catture ci sono ancora. Riprova.";
 "manual.photo.failed" = "Impossibile caricare l'immagine. Scegline un'altra.";
+"rules.table.unproven" = "Valori della tabella, non ancora confermati sul testo ufficiale. Fonte ufficiale: %@";
+"verdict.tableOnly" = "Controlla il testo ufficiale";
+"verdict.tableOnly.d" = "Confronta la misura minima e il periodo di divieto qui sotto con la fonte ufficiale prima di decidere.";
+"calendar.noSeason.table" = "nessuno nella tabella";

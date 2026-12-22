@@ -106,6 +106,7 @@ final class LeitbildTests: XCTestCase {
 
     /// Ohne eingetragene Länge ist sie unbekannt: kein Messwert, kein Rekord, keine Ampel in Grün.
     func testManualEntryNeverInventsALength() {
+        useProvenTables()
         let item = entry(.pike, 0, date: day(15, 11))
         XCTAssertFalse(item.measured)
         XCTAssertFalse(item.countsAsRecord)
@@ -253,6 +254,7 @@ final class LeitbildTests: XCTestCase {
     }
 
     func testRemindersArePlannedAndCounted() async {
+        useProvenTables()
         let defaults = freshDefaults()
         defaults.set(true, forKey: SeasonReminders.enabledKey)
         let box = Box()
@@ -271,6 +273,7 @@ final class LeitbildTests: XCTestCase {
     }
 
     func testReminderSwitchGoesBackWhenNothingIsPlanned() async {
+        useProvenTables()
         let defaults = freshDefaults()
         let box = Box()
         defaults.set(true, forKey: SeasonReminders.enabledKey)

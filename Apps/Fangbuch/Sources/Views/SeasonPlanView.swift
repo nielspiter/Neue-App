@@ -24,8 +24,9 @@ struct SeasonPlanView: View {
                 }
                 VStack(alignment: .leading, spacing: 20) {
                     SeasonBandTable(region: profile.region, targets: profile.targets)
+                    // Den Schalter gibt es nur, wo belegte Schonzeiten einen Termin hergeben. Sonst verspräche er etwas, das nie kommt.
                     if profile.region.hasTable {
-                        if !profile.targets.isEmpty { SeasonReminderToggle(profile: profile) }
+                        if !profile.targets.isEmpty, profile.region.hasProvenRules { SeasonReminderToggle(profile: profile) }
                     } else {
                         Text(T("plan.unverified.still"))
                             .font(FangStyle.text(.body))

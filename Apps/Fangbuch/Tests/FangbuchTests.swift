@@ -32,8 +32,8 @@ final class FangbuchTests: XCTestCase {
 
     /// Die Rechnung ergäbe Grün, aber der Eintrag ist nicht am amtlichen Text belegt: Angezeigt wird nie Grün.
     private func assertUnprovenGreen(_ species: FishSpecies, _ region: FishingRegion, _ date: Date, _ length: LengthInfo,
-                                     line: UInt = #line) throws {
-        XCTAssertEqual(try computed(species, region, date, length), .legal, line: line)
+                                     computes: Verdict = .legal, line: UInt = #line) throws {
+        XCTAssertEqual(try computed(species, region, date, length), computes, line: line)
         let shown = RuleCheck.evaluate(species: species, region: region, date: date, length: length, calendar: calendar)
         XCTAssertEqual(shown.verdict, .notVerified, line: line)
         XCTAssertTrue(shown.unproven, line: line)
@@ -108,21 +108,43 @@ final class FangbuchTests: XCTestCase {
         XCTAssertTrue(SeasonRule.allYear().contains(MonthDay(5, 8)))
     }
 
-    func testBavariaPike() {
-        XCTAssertEqual(verdict(.pike, .by, day(15, 11), .measured(64)), .legal)
+    /// Ausgelieferte Tabelle: Rechnung stimmt, gezeigt wird ohne Beleg nie Grün und nie „messen für Grün“.
+    func testBavariaPike() throws {
+        try assertUnprovenGreen(.pike, .by, day(15, 11), .measured(64))
         XCTAssertEqual(verdict(.pike, .by, day(1, 3), .measured(64)), .closedSeason)
         XCTAssertEqual(verdict(.pike, .by, day(15, 11), .measured(42)), .undersized)
         XCTAssertEqual(verdict(.pike, .by, day(15, 11), .measured(50.5)), .borderline)
         XCTAssertEqual(verdict(.pike, .by, day(15, 11), .estimated(low: 47, mid: 52, high: 57)), .borderline)
         XCTAssertEqual(verdict(.pike, .by, day(15, 11), .estimated(low: 40, mid: 45, high: 49)), .undersized)
         // An estimate above the minimum size is never green.
+        try assertUnprovenGreen(.pike, .by, day(15, 11), .estimated(low: 60, mid: 64, high: 68), computes: .measure)
+        try assertUnprovenGreen(.pike, .by, day(15, 11), .unknown, computes: .measure)
+    }
+
+    /// Der Weg zu Grün mit einer eigenen, belegten Test-Tabelle.
+    func testProvenRulesReachGreen() {
+        useProvenTables()
+        XCTAssertEqual(verdict(.pike, .by, day(15, 11), .measured(64)), .legal)
+        XCTAssertEqual(verdict(.pike, .by, day(1, 3), .measured(64)), .closedSeason)
+        XCTAssertEqual(verdict(.pike, .by, day(15, 11), .measured(42)), .undersized)
+        XCTAssertEqual(verdict(.pike, .by, day(15, 11), .measured(50.5)), .borderline)
+        XCTAssertEqual(verdict(.pike, .by, day(15, 11), .estimated(low: 47, mid: 52, high: 57)), .borderline)
+        // An estimate above the minimum size is never green.
         XCTAssertEqual(verdict(.pike, .by, day(15, 11), .estimated(low: 60, mid: 64, high: 68)), .measure)
         XCTAssertEqual(verdict(.pike, .by, day(15, 11), .unknown), .measure)
+        XCTAssertEqual(verdict(.brown_trout, .by, day(1, 1), .measured(40)), .closedSeason)
+        XCTAssertEqual(verdict(.brown_trout, .by, day(1, 6), .measured(40)), .legal)
+        XCTAssertEqual(verdict(.zander, .nw, day(15, 6, 2027), .measured(41)), .legal)
+        XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(70)), .legal)
+        XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(95)), .oversized)
+        // Unbelegter Eintrag in derselben Tabelle: nicht grün.
+        XCTAssertEqual(verdict(.perch, .by, day(1, 6), .measured(30)), .notVerified)
+        XCTAssertTrue(FishingRegion.by.hasProvenRules)
     }
 
     func testYearWrapAndProtected() throws {
         XCTAssertEqual(verdict(.brown_trout, .by, day(1, 1), .measured(40)), .closedSeason)
-        XCTAssertEqual(verdict(.brown_trout, .by, day(1, 6), .measured(40)), .legal)
+        try assertUnprovenGreen(.brown_trout, .by, day(1, 6), .measured(40))
         XCTAssertEqual(verdict(.sturgeon, .by, day(1, 6), .measured(100)), .protected)
         try assertUnprovenGreen(.perch, .by, day(1, 6), .unknown)
     }
@@ -145,7 +167,7 @@ final class FangbuchTests: XCTestCase {
     func testNorthRhineWestphalia() throws {
         // 2027: Die Fassung gilt erst ab 3.7.2026.
         XCTAssertEqual(verdict(.zander, .nw, day(15, 4, 2027), .measured(60)), .closedSeason)
-        XCTAssertEqual(verdict(.zander, .nw, day(15, 6, 2027), .measured(41)), .legal)
+        try assertUnprovenGreen(.zander, .nw, day(15, 6, 2027), .measured(41))
         XCTAssertEqual(verdict(.burbot, .nw, day(15, 6, 2027), .measured(41)), .protected)
         // Unlisted species are unknown to our table: never green.
         XCTAssertEqual(verdict(.perch, .nw, day(15, 6), .unknown), .notVerified)
@@ -182,7 +204,7 @@ final class FangbuchTests: XCTestCase {
     }
 
     func testHesseHarvestSlot() throws {
-        XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(70)), .legal)
+        try assertUnprovenGreen(.pike, .he, day(1, 7), .measured(70))
         XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(95)), .oversized)
         XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(89.5)), .borderline)
         XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(45)), .undersized)
@@ -192,6 +214,7 @@ final class FangbuchTests: XCTestCase {
     }
 
     func testUncertainSpeciesNeverGreen() {
+        useProvenTables()
         let low = RuleCheck.evaluate(species: .pike, confidence: "low", alternatives: [], region: .by,
                                      date: day(15, 11), length: .measured(64), calendar: calendar)
         XCTAssertEqual(low.verdict, .confirmSpecies)
@@ -222,6 +245,7 @@ final class FangbuchTests: XCTestCase {
     }
 
     func testClubRuleStricterWins() {
+        useProvenTables()
         var club = ClubRule()
         club.minSizeCm = 60
         // State says legal (min 50), club says 60: undersized by club rule.
@@ -244,6 +268,7 @@ final class FangbuchTests: XCTestCase {
     }
 
     func testUpcomingSeasonEvents() {
+        useProvenTables()
         let events = RuleCheck.upcomingSeasonEvents(targets: [.pike], region: .by, after: day(1, 1, 2027), calendar: calendar)
         XCTAssertEqual(events.count, 2)
         XCTAssertTrue(events[0].starts)
@@ -272,7 +297,7 @@ final class FangbuchTests: XCTestCase {
         var back = OnboardingAnswers()
         profile.apply(to: &back)
         XCTAssertEqual(AnglerProfile(answers: back), profile)
-        XCTAssertTrue(FishingRegion.by.hasProvenRules)
+        XCTAssertTrue(FishingRegion.by.hasTable)
         XCTAssertFalse(FishingRegion.sh.hasTable)
     }
 
@@ -367,6 +392,7 @@ final class FangbuchTests: XCTestCase {
 
     @MainActor
     func testVerdictStoredAndRefreshed() throws {
+        useProvenTables()
         let container = try ModelContainer(for: Catch.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let analysis = try demo()
         let date = day(15, 11)

@@ -12,7 +12,7 @@
 "q.welcome.sub" = "Photograph your catch, the app does the rest.";
 "q.welcome.b3" = "The photo is sent for the check, not stored by us and not used for training; the AI service may keep requests briefly. Water names stay on your iPhone; for the weather only the approximate place goes to Apple.";
 "q.state.title" = "Where do you usually fish?";
-"q.state.sub" = "Rules differ by region. There are tables for Bavaria, Baden-Württemberg, Hesse, Lower Saxony and North Rhine-Westphalia. We only show green for rules confirmed against the official text, so far mainly in Bavaria.";
+"q.state.sub" = "Rules differ by region. There are tables for Bavaria, Baden-Württemberg, Hesse, Lower Saxony and North Rhine-Westphalia. They are not yet confirmed against the official text; we always link to it.";
 "q.finish" = "Create my logbook";
 "region.bw" = "Baden-Württemberg";
 "region.by" = "Bavaria";
@@ -47,16 +47,16 @@
 "bait.fly" = "Fly";
 "bait.other" = "Other";
 "plan.title" = "Your logbook is ready";
-"plan.subtitle" = "Catch, verdict and logbook for %@.";
+"plan.subtitle" = "Catch, rules and logbook for %@.";
 "plan.how" = "How a catch works";
 "plan.how.1" = "Lay the fish flat, ideally next to a ruler, and take a photo.";
-"plan.how.2" = "The verdict checks length and date against the table for your region. Green needs a confirmed rule and a length you measured.";
+"plan.how.2" = "Finmetra compares length and date with the table for your region and warns you about undersized fish and closed seasons.";
 "plan.how.3" = "Release or keep, then log water and bait.";
 "plan.cta" = "Open my logbook";
-"paywall.headline" = "Identify the fish, check the size";
-"paywall.sub" = "Without a subscription you identify 3 catches for free, with no expiry. With a subscription you identify up to %d catches a day and %d a month by photo. Logging without a photo and the verdict have no limit.";
+"paywall.headline" = "Species and length from the photo";
+"paywall.sub" = "Without a subscription you identify 3 catches for free, with no expiry. With a subscription you identify up to %d catches a day and %d a month by photo. Logging without a photo and the rule table have no limit.";
 "paywall.b.scans" = "Identify species";
-"paywall.b.rules" = "Verdict from the state table";
+"paywall.b.rules" = "Minimum size and closed season per table";
 "paywall.b.log" = "Logbook with water and bait";
 "paywall.b.records" = "Records and bait stats";
 "paywall.b.export" = "Catch list and backup";
@@ -226,7 +226,7 @@
 "fish.sturgeon" = "Sturgeon";
 "fish.other" = "Other species";
 "q.targets.title" = "Which fish do you want to catch?";
-"q.targets.sub" = "We show their closed seasons and can remind you when they start and end.";
+"q.targets.sub" = "We show their closed season and minimum size from the table, if there is one for your region.";
 "region.verified" = "Rules checked";
 "region.notVerified" = "Rules not checked yet";
 "confidence.confirmed" = "Confirmed by you";
@@ -276,10 +276,10 @@
 "reminder.start.body" = "From today protected per table for %@. Water rules may differ.";
 "reminder.end.title" = "Closed season over: %@";
 "reminder.end.body" = "The closed season per table for %@ is over. Minimum size and the rules of your water still apply.";
-"profile.section.targets" = "Target fish and reminders";
+"profile.section.targets" = "Target fish";
 "profile.targets.footer" = "Reminders are only available for closed seasons confirmed against the official text.";
 "profile.reminders.denied" = "Notifications are off, so nothing is planned. You can allow them in iPhone Settings and switch this on again.";
-"plan.subtitle.other" = "Catch, verdict and logbook in one app.";
+"plan.subtitle.other" = "Identify and log your catch in one app.";
 "club.applied" = "According to your own club or water rule.";
 "club.title" = "Own rule";
 "club.add" = "Add club or water rule";
@@ -308,7 +308,7 @@
 "bite.insight" = "Most of your catches: %@. Based only on your own entries.";
 "calendar.title" = "Closed season calendar";
 "calendar.sub" = "All species in %@ as of today";
-"calendar.today" = "As of %@";
+"calendar.today" = "Today, %@";
 "calendar.min" = "Minimum size %@";
 "calendar.noSeason" = "no closed season";
 "calendar.areaOnly" = "%@ (only in certain waters)";
@@ -357,9 +357,9 @@
 "records.measured" = "measured";
 "records.estimated" = "estimated, no record";
 "q.welcome.l1" = "Pike, 78 cm, measured yourself";
-"q.welcome.l1.detail" = "Minimum size in Bavaria 50 cm, outside the closed season: legal size per table";
-"q.welcome.l2" = "Rule with its official source";
-"q.welcome.l2.detail" = "Green only if the rule is confirmed against the official text";
+"q.welcome.l1.detail" = "Minimum size per table for Bavaria: 50 cm";
+"q.welcome.l2" = "With a link to the official text";
+"q.welcome.l2.detail" = "Our table is not yet confirmed against the official text, please check there";
 "q.welcome.privacy" = "Your catch log stays on your iPhone. For the analysis we send the photo, your region, target species and a note if you write one – we don’t store them or use them for training. For the weather, only your approximate location goes to Apple.";
 "calendar.status.area" = "depends on water";
 "detail.measure.confirm" = "Measured yourself?";
@@ -487,9 +487,9 @@
 "cap.hint" = "%d photo identifications left today";
 "cap.hint.one" = "1 photo identification left today";
 "cap.title" = "Fair limit reached";
-"cap.reached.day" = "Today's %d photo identifications are used up. You can continue tomorrow. Until then, log catches without a photo, with the verdict from the table.";
-"cap.reached.month" = "This month's %d photo identifications are used up. You can continue on the 1st of next month. Until then, log catches without a photo, with the verdict from the table.";
-"cap.reached.trial" = "The %d photo identifications of the trial week are used up. With the subscription you can continue after the trial week. Until then, log catches without a photo, with the verdict from the table.";
+"cap.reached.day" = "Today's %d photo identifications are used up. You can continue tomorrow. Until then, log catches without a photo, with the rules from the table.";
+"cap.reached.month" = "This month's %d photo identifications are used up. You can continue on the 1st of next month. Until then, log catches without a photo, with the rules from the table.";
+"cap.reached.trial" = "The %d photo identifications of the trial week are used up. With the subscription you can continue after the trial week. Until then, log catches without a photo, with the rules from the table.";
 "cap.stillWorks" = "Logbook, records, bite times and catch list keep working as usual. Counting happens only on this iPhone.";
 "core.terms" = "Terms";
 "core.delete.message" = "Catches, photos, records, club rules, reminders and settings will be deleted from this iPhone. Backup files you stored yourself remain. Your subscription and the number of checks already used stay as they are.";
@@ -531,7 +531,7 @@
 
 /* Belegte Regeln, eigene Messung, Löschen (22.12.2026) */
 "rules.proof" = "Source: %@, %@. Compared with the official text on %@.";
-"rules.unproven" = "This value is not confirmed against the official text. Please look it up there.";
+"rules.unproven" = "Table values, not yet confirmed against the official text.";
 "rules.official" = "Open the official text: %@, %@";
 "rules.coverage" = "Source: %@, %@. Species confirmed against the official text: %d of %d.";
 "rules.before" = "Our table did not apply on the day of this catch, so there is no answer for it.";
@@ -542,13 +542,16 @@
 "scope.coast.here" = "The coast has its own rules, which we do not have. Please check with the fisheries authority.";
 "season.today.proven" = "Compared with the official text on %@ · no guarantee";
 "season.today.unproven" = "Not confirmed against the official text: %@";
-"season.today.noAnswer" = "No confirmed closed season information for today.";
 "plan.status.unproven" = "not confirmed";
 "region.partial" = "Rules partly confirmed";
-"region.unproven" = "Rules not confirmed yet";
+"region.unproven" = "with rule table";
 "measure.estimate" = "Estimate from the photo: %@. It does not count as a measurement.";
 "measure.apply" = "Save as measured";
 "backup.restore.failed" = "The backup is readable but could not be stored. Is there space left on the iPhone? Your logbook was not changed.";
 "delete.failed.title" = "Not deleted";
 "delete.failed.body" = "Deleting did not work, your catches are still there. Please try again.";
 "manual.photo.failed" = "The picture could not be loaded. Please choose another one.";
+"rules.table.unproven" = "Table values, not yet confirmed against the official text. Official source: %@";
+"verdict.tableOnly" = "Please check the official text";
+"verdict.tableOnly.d" = "Compare the minimum size and closed season below with the official source before you decide.";
+"calendar.noSeason.table" = "none in the table";
