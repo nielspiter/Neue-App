@@ -43,10 +43,6 @@
 "detail.open" = "Abrir na loja";
 "detail.removeMark" = "Apagar medição";
 "detail.target" = "O seu preço";
-"intro.1" = "Fotografe uma etiqueta na loja – ou uma captura de ecrã de uma oferta.";
-"intro.2" = "Ou cole o link de um produto – ou toque em Partilhar no Safari e escolha LimitBell.";
-"intro.3" = "Defina o seu preço. O LimitBell avisa na próxima verificação que o encontrar; grátis, a app verifica ao abrir.";
-"intro.title" = "Como pôr um preço sob vigilância";
 "manual.hint" = "Um preço lido está errado? Introduza o correto e apague a medição errada.";
 "me.datasheet" = "Ficha de dados";
 "me.saved" = "Poupado";
@@ -82,11 +78,10 @@
 "status.error.blocked" = "A loja não permite a verificação neste momento.";
 "status.error.network" = "Sem ligação na última verificação.";
 "status.error.noPrice" = "Nenhum preço encontrado na página.";
-"status.gap" = "faltam %1$@ até %2$@";
 "status.reached" = "Objetivo atingido";
 "tab.bought" = "Comprado";
 "tab.me" = "Eu";
-"tab.watch" = "Vigilância";
+"tab.watch" = "Preços";
 "list.next" = "Mais perto do objetivo";
 "bought.claim.message" = "Olá, comprei «%1$@» em %2$@ por %3$@. Hoje custa %4$@ na vossa loja. Peço o reembolso da diferença de %5$@. Obrigado!";
 "bought.claim.copied" = "O texto do pedido está na área de transferência – cole-o no apoio ao cliente da loja.";
@@ -123,7 +118,6 @@
 "add.fromPrice" = "A página só indica um preço «desde» para várias versões. Introduza o da sua.";
 "add.photo.short" = "Etiqueta de preço ou captura de uma oferta";
 "bought.add" = "Adicionar uma compra";
-"me.saved.next" = "Faltam %@ para a sua primeira poupança";
 "me.saved.none" = "A sua primeira poupança aparece aqui quando comprar mais barato.";
 "paywall.b.photos" = "Leitura de fotos";
 "shops.add" = "Adicionar outra loja";
@@ -200,3 +194,15 @@
 "ich.consent.privacy" = "Privacidade de %@";
 "ich.plus" = "Ver o Plus";
 "ich.delete.message" = "Todos os dados e definições desta app serão apagados deste iPhone. Uma subscrição mantém-se ativa.";
+"status.left" = "faltam %@";
+"status.currency" = "Loja em %@";
+"hit.title" = "%@ atingido";
+"hit.shop" = "Ir para a loja";
+"empty.title" = "O que deve ficar mais barato?";
+"empty.photo" = "Fotografar uma etiqueta";
+"empty.link" = "Colar um link";
+"tip.share" = "Mais rápido: no Safari, toque em Partilhar e depois em LimitBell.";
+"me.count" = "Preços vigiados: %d";
+"currency.title" = "Moeda";
+"currency.ask" = "A loja usa %1$@ e o seu preço está em %2$@. Assim não é possível comparar.";
+"currency.switch" = "O meu preço está em %@";

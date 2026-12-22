@@ -141,9 +141,13 @@ enum WatchService {
             link.error = f == .noPrice ? "noPrice" : f == .blocked ? "blocked" : f == .variants ? "variants" : "network"
         case .success(let found) where found.needsChoice:
             link.error = "variants"
+            let codes = Set(found.variants.compactMap { Currencies.code($0.currency) })
+            if codes.count == 1 { note(codes.first, link: &link, watch: watch) }
         case .success(let found) where found.isFromPrice:
             // „ab 79 €“ sagt nicht, was die gemeinte Ausführung kostet: kein Messpunkt, kein Alarm.
             link.error = "from"
+            // Die Währung stimmt trotzdem: Der Preis, den der Nutzer danach einträgt, steht dann richtig.
+            note(found.currency, link: &link, watch: watch)
             if watch.title.isEmpty, let t = found.title { watch.title = PriceParser.decodeEntities(t) }
         case .success(let found):
             link.error = ""
@@ -152,11 +156,7 @@ enum WatchService {
             link.inStock = found.inStock
             link.readAt = now
             if !found.variantKey.isEmpty { link.variantKey = found.variantKey }
-            if let cur = found.currency, cur.count == 3 {
-                link.currency = cur.uppercased()
-                // Die Währung der Wache steht mit dem ersten Preis fest und wechselt danach nicht mehr.
-                if watch.marks.isEmpty { watch.currency = cur.uppercased() }
-            }
+            note(found.currency, link: &link, watch: watch)
             if watch.title.isEmpty, let t = found.title { watch.title = PriceParser.decodeEntities(t) }
         }
         link.checkedAt = now
@@ -168,6 +168,22 @@ enum WatchService {
         guard ok, let best = settle(watch, now: now), best.id == id, let price = best.price else { return ok }
         if best.inStock != false { await notifyIfNeeded(watch, price: price, center: center) }
         return true
+    }
+
+    /// Währung einer Seite merken. Solange noch kein Preis da ist, übernimmt sie auch die Wache; danach wechselt sie nur der Nutzer.
+    private static func note(_ raw: String?, link: inout ShopLink, watch: Watch) {
+        guard let code = Currencies.code(raw) else { return }
+        link.currency = code
+        if watch.marks.isEmpty { watch.currency = code }
+    }
+
+    /// Der Nutzer stellt die Währung um: Schon gelesene Shop-Preise in dieser Währung zählen sofort, auch für den Alarm.
+    static func setCurrency(_ code: String, for watch: Watch, center: AlertCenter = SystemAlertCenter(), now: Date = Date()) async {
+        guard code != watch.currency, watch.canChangeCurrency else { return }
+        watch.currency = code
+        watch.notifiedPrice = nil
+        guard let best = settle(watch, now: now), let price = best.price, best.inStock != false else { return }
+        await notifyIfNeeded(watch, price: price, center: center)
     }
 
     /// Günstigsten Shop nach vorn holen und bei neuem Preis eine Stufe eintragen.
@@ -244,7 +260,8 @@ enum WatchService {
             if all.contains(where: { w in w.links.contains { $0.urlString == url.absoluteString } }) { continue }
             let active = all.filter { !$0.archived && !$0.isPurchased }.count
             guard PriceRules.canAdd(activeCount: active, hasAccess: hasAccess) else { waiting.append(text); continue }
-            let w = Watch(title: "", shop: url.host().map(PriceRules.shortHost) ?? "", urlString: url.absoluteString, price: nil, source: .web)
+            let w = Watch(title: "", shop: url.host().map(PriceRules.shortHost) ?? "", urlString: url.absoluteString,
+                          currency: Currencies.device, price: nil, source: .web)
             context.insert(w)
             added.append(w)
         }

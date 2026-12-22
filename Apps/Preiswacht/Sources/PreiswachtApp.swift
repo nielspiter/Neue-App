@@ -12,7 +12,9 @@ struct PreiswachtApp: App {
     @Environment(\.scenePhase) private var phase
 
     static let container: ModelContainer = {
-        do { return try ModelContainer(for: Watch.self) } catch { fatalError("Speicher nicht verfügbar: \(error)") }
+        // Bildschirmfotos beginnen immer mit leerem Speicher, unabhängig von der Reihenfolge.
+        let shot = UserDefaults.standard.object(forKey: "shotStage") != nil
+        do { return try ModelContainer(for: Watch.self, configurations: ModelConfiguration(isStoredInMemoryOnly: shot)) } catch { fatalError("Speicher nicht verfügbar: \(error)") }
     }()
 
     init() { UNUserNotificationCenter.current().delegate = AlertPresenter.shared }
@@ -64,6 +66,13 @@ enum Prefs {
     static let backgroundKey = "preis.background"
     /// Geteilte Links, für die gerade kein Gratis-Platz frei ist.
     static let waitingLinksKey = "preis.waitingLinks"
+    /// Die Goldlinie hat einmal gezeigt, dass sie sich ziehen lässt.
+    static let goldHintKey = "preis.goldHint"
+
+    /// „Alle Daten löschen“: Sprache, Aussehen, Mitteilungen und wartende Links wieder wie am ersten Tag.
+    static func reset(_ defaults: UserDefaults = .standard) {
+        for key in [AppLang.key, alarmsKey, appearanceKey, waitingLinksKey, goldHintKey] { defaults.removeObject(forKey: key) }
+    }
 }
 
 /// Navigation zwischen den Reitern.
@@ -73,4 +82,6 @@ final class AppNav {
     enum Tab: String, CaseIterable { case watch, bought, me }
     var tab: Tab = .watch
     var showAdd = false
+    /// „Preis bewachen“ gleich beim Link öffnen (leerer Anfang).
+    var addByLink = false
 }

@@ -43,10 +43,6 @@
 "detail.open" = "Ouvrir dans la boutique";
 "detail.removeMark" = "Supprimer le relevé";
 "detail.target" = "Votre prix";
-"intro.1" = "Photographiez une étiquette en magasin – ou une capture d'écran d'une offre.";
-"intro.2" = "Ou collez le lien d'une page produit, ou touchez Partager dans Safari puis LimitBell.";
-"intro.3" = "Fixez votre prix. LimitBell vous prévient à la prochaine vérification qui le trouve ; gratuitement, l’app vérifie à l’ouverture.";
-"intro.title" = "Comment mettre un prix sous surveillance";
 "manual.hint" = "Un prix lu est faux ? Saisissez le bon et supprimez le relevé erroné.";
 "me.datasheet" = "Fiche des données";
 "me.saved" = "Économisé";
@@ -82,11 +78,10 @@
 "status.error.blocked" = "La boutique n'autorise pas la vérification pour le moment.";
 "status.error.network" = "Pas de connexion lors de la dernière vérification.";
 "status.error.noPrice" = "Aucun prix trouvé sur la page.";
-"status.gap" = "encore %1$@ jusqu'à %2$@";
 "status.reached" = "Objectif atteint";
 "tab.bought" = "Achetés";
 "tab.me" = "Moi";
-"tab.watch" = "Surveillance";
+"tab.watch" = "Prix";
 "list.next" = "Le plus proche de l’objectif";
 "bought.claim.message" = "Bonjour, j’ai acheté « %1$@ » le %2$@ pour %3$@. Aujourd’hui, il coûte %4$@ chez vous. Merci de me rembourser la différence de %5$@.";
 "bought.claim.copied" = "Le texte de votre demande est dans le presse-papiers – collez-le au service client du magasin.";
@@ -123,7 +118,6 @@
 "add.fromPrice" = "La page n’indique qu’un prix « à partir de » pour plusieurs modèles. Saisissez le prix du vôtre.";
 "add.photo.short" = "Étiquette de prix ou capture d'écran d'une offre";
 "bought.add" = "Ajouter un achat";
-"me.saved.next" = "Encore %@ avant votre première économie";
 "me.saved.none" = "Votre première économie s'affichera ici dès que vous aurez acheté moins cher.";
 "paywall.b.photos" = "Lecture de photos";
 "shops.add" = "Ajouter une boutique";
@@ -200,3 +194,15 @@
 "ich.consent.privacy" = "Confidentialité chez %@";
 "ich.plus" = "Voir Plus";
 "ich.delete.message" = "Toutes les données et tous les réglages de cette app seront supprimés de cet iPhone. Un abonnement reste actif.";
+"status.left" = "encore %@";
+"status.currency" = "Boutique en %@";
+"hit.title" = "%@ atteint";
+"hit.shop" = "Aller à la boutique";
+"empty.title" = "Qu’est-ce qui doit baisser ?";
+"empty.photo" = "Photographier une étiquette";
+"empty.link" = "Coller un lien";
+"tip.share" = "Plus rapide : dans Safari, touchez Partager, puis LimitBell.";
+"me.count" = "Prix surveillés : %d";
+"currency.title" = "Devise";
+"currency.ask" = "La boutique affiche en %1$@, votre prix est en %2$@. Impossible de comparer.";
+"currency.switch" = "Mon prix est en %@";

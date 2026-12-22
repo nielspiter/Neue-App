@@ -43,10 +43,6 @@
 "detail.open" = "Openen in winkel";
 "detail.removeMark" = "Meting verwijderen";
 "detail.target" = "Uw prijs";
-"intro.1" = "Fotografeer een prijskaartje in de winkel – of een screenshot van een aanbieding.";
-"intro.2" = "Of plak een productlink – of tik in Safari op Deel en kies LimitBell.";
-"intro.3" = "Stel uw prijs in. LimitBell meldt zich bij de volgende controle die hem vindt; gratis controleert de app bij het openen.";
-"intro.title" = "Zo gaat een prijs onder bewaking";
 "manual.hint" = "Klopt een gelezen prijs niet? Vul de juiste in en verwijder de verkeerde meting.";
 "me.datasheet" = "Gegevensblad";
 "me.saved" = "Bespaard";
@@ -82,11 +78,10 @@
 "status.error.blocked" = "De winkel staat controleren nu niet toe.";
 "status.error.network" = "Geen verbinding bij de laatste controle.";
 "status.error.noPrice" = "Geen prijs gevonden op de pagina.";
-"status.gap" = "nog %1$@ tot %2$@";
 "status.reached" = "Doel bereikt";
 "tab.bought" = "Gekocht";
 "tab.me" = "Ik";
-"tab.watch" = "Bewaking";
+"tab.watch" = "Prijzen";
 "list.next" = "Het dichtst bij het doel";
 "bought.claim.message" = "Goedendag, ik heb ‘%1$@’ op %2$@ gekocht voor %3$@. Vandaag kost het bij u %4$@. Graag ontvang ik het verschil van %5$@ terug. Dank u!";
 "bought.claim.copied" = "De tekst voor uw verzoek staat op het klembord – plak hem bij de klantenservice van de winkel.";
@@ -123,7 +118,6 @@
 "add.fromPrice" = "De pagina toont alleen een vanaf-prijs voor meerdere uitvoeringen. Vul de prijs van uw uitvoering in.";
 "add.photo.short" = "Prijskaartje of schermafbeelding van een aanbieding";
 "bought.add" = "Aankoop toevoegen";
-"me.saved.next" = "Nog %@ tot uw eerste besparing";
 "me.saved.none" = "Uw eerste besparing verschijnt hier zodra u goedkoper hebt gekocht.";
 "paywall.b.photos" = "Foto's uitlezen";
 "shops.add" = "Nog een winkel toevoegen";
@@ -200,3 +194,15 @@
 "ich.consent.privacy" = "Privacy van %@";
 "ich.plus" = "Plus bekijken";
 "ich.delete.message" = "Alle gegevens en instellingen van deze app worden van deze iPhone verwijderd. Een abonnement blijft lopen.";
+"status.left" = "nog %@";
+"status.currency" = "Winkel rekent in %@";
+"hit.title" = "%@ bereikt";
+"hit.shop" = "Naar de winkel";
+"empty.title" = "Wat moet goedkoper worden?";
+"empty.photo" = "Prijskaartje fotograferen";
+"empty.link" = "Link plakken";
+"tip.share" = "Sneller: tik in Safari op Deel en dan op LimitBell.";
+"me.count" = "Bewaakte prijzen: %d";
+"currency.title" = "Valuta";
+"currency.ask" = "De winkel rekent in %1$@, uw prijs staat in %2$@. Zo valt er niets te vergelijken.";
+"currency.switch" = "Mijn prijs is in %@";

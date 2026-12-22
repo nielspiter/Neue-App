@@ -14,6 +14,8 @@ enum ShotDemo {
     /// `-shotDrag YES`: Goldlinie wie mitten im Ziehen. `-shotHand YES`: ausgefülltes Formular „Von Hand“.
     static var dragged: Bool { UserDefaults.standard.bool(forKey: "shotDrag") }
     static var fillHand: Bool { UserDefaults.standard.bool(forKey: "shotHand") }
+    /// `-shotHit YES`: Die Stehleuchte hat ihren Wunschpreis erreicht.
+    static var hit: Bool { UserDefaults.standard.bool(forKey: "shotHit") }
 
     /// Legt die Beispiele einmal an (nur wenn noch keine Wache existiert).
     static func seedIfNeeded(_ context: ModelContext) {
@@ -38,9 +40,10 @@ enum ShotDemo {
         let shoes = Watch(title: T("demo.w3"), shop: T("demo.store"), price: 129.95, source: .photo, targetPrice: 99, now: day(9))
         shoes.add(price: 119.95, source: .photo, at: day(2))
 
+        let lampPrice = hit ? 70.1 : 72.0
         let lamp = Watch(title: T("demo.w4"), shop: "shop-c.example", price: 89, source: .manual, targetPrice: 75, shipping: 4.9, now: day(36))
-        for (d, p) in [(28, 85.0), (17, 82.0), (9, 77.0), (2, 72.0)] { lamp.add(price: p, source: .web, at: day(d)) }
-        lamp.links = [ShopLink(urlString: "https://shop-c.example/p/4", shop: "shop-c.example", price: 72, shipping: 4.9, inStock: true, readAt: now, checkedAt: now),
+        for (d, p) in [(28, 85.0), (17, 82.0), (9, 77.0), (2, lampPrice)] { lamp.add(price: p, source: .web, at: day(d)) }
+        lamp.links = [ShopLink(urlString: "https://shop-c.example/p/4", shop: "shop-c.example", price: lampPrice, shipping: 4.9, inStock: true, readAt: now, checkedAt: now),
                       ShopLink(urlString: "https://shop-b.example/p/9", shop: "shop-b.example", price: 79, shipping: 4.9, inStock: true, readAt: now, checkedAt: now)]
         lamp.urlString = "https://shop-c.example/p/4"
         lamp.lastCheck = now

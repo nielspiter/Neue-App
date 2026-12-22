@@ -43,10 +43,6 @@
 "detail.open" = "Abrir en la tienda";
 "detail.removeMark" = "Eliminar medición";
 "detail.target" = "Tu precio";
-"intro.1" = "Fotografía una etiqueta en la tienda o haz una captura de una oferta.";
-"intro.2" = "O pega el enlace de un producto, o toca Compartir en Safari y elige LimitBell.";
-"intro.3" = "Fija tu precio. LimitBell te avisa en la próxima comprobación que lo encuentre; gratis, la app comprueba al abrirla.";
-"intro.title" = "Así se vigila un precio";
 "manual.hint" = "¿Un precio leído es incorrecto? Introduce el correcto y elimina la medición errónea.";
 "me.datasheet" = "Ficha de datos";
 "me.saved" = "Ahorrado";
@@ -82,11 +78,10 @@
 "status.error.blocked" = "La tienda no permite comprobarlo ahora mismo.";
 "status.error.network" = "Sin conexión en la última comprobación.";
 "status.error.noPrice" = "No se encontró precio en la página.";
-"status.gap" = "faltan %1$@ hasta %2$@";
 "status.reached" = "Objetivo alcanzado";
 "tab.bought" = "Comprado";
 "tab.me" = "Yo";
-"tab.watch" = "Vigilancia";
+"tab.watch" = "Precios";
 "list.next" = "Lo más cerca del objetivo";
 "bought.claim.message" = "Hola, compré «%1$@» el %2$@ por %3$@. Hoy cuesta %4$@ en su tienda. Por favor, devuélvanme la diferencia de %5$@. ¡Gracias!";
 "bought.claim.copied" = "El texto de su solicitud está en el portapapeles: péguelo en la atención al cliente de la tienda.";
@@ -123,7 +118,6 @@
 "add.fromPrice" = "La página solo da un precio «desde» para varias versiones. Introduce el de la tuya.";
 "add.photo.short" = "Etiqueta de precio o captura de una oferta";
 "bought.add" = "Añadir una compra";
-"me.saved.next" = "Faltan %@ para tu primer ahorro";
 "me.saved.none" = "Tu primer ahorro aparecerá aquí cuando compres más barato.";
 "paywall.b.photos" = "Lectura de fotos";
 "shops.add" = "Añadir otra tienda";
@@ -200,3 +194,15 @@
 "ich.consent.privacy" = "Privacidad de %@";
 "ich.plus" = "Ver Plus";
 "ich.delete.message" = "Se borrarán de este iPhone todos los datos y ajustes de esta app. Una suscripción seguirá activa.";
+"status.left" = "faltan %@";
+"status.currency" = "Tienda en %@";
+"hit.title" = "%@ alcanzado";
+"hit.shop" = "Ir a la tienda";
+"empty.title" = "¿Qué debe bajar de precio?";
+"empty.photo" = "Fotografiar una etiqueta";
+"empty.link" = "Pegar un enlace";
+"tip.share" = "Más rápido: en Safari, toca Compartir y luego LimitBell.";
+"me.count" = "Precios vigilados: %d";
+"currency.title" = "Moneda";
+"currency.ask" = "La tienda usa %1$@ y tu precio está en %2$@. Así no se puede comparar.";
+"currency.switch" = "Mi precio está en %@";

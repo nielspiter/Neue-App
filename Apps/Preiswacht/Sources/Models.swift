@@ -116,8 +116,32 @@ final class Watch {
 
     /// Preis plus Versand in einem Shop. Ein vom Nutzer eingetragener Versand gilt für alle Shops.
     func linkTotal(_ link: ShopLink) -> Double? {
-        let own = shipping != nil && !shippingFromShop
+        // Eigener Versand steht in der Währung der Wache und zählt nur dort.
+        let own = shipping != nil && !shippingFromShop && sameCurrency(link)
         return PriceRules.total(price: link.price, shipping: own ? shipping : link.shipping)
+    }
+
+    /// Die Währung ist wählbar, solange kein Shop-Preis mit eigener Währung in der Treppe steht.
+    var canChangeCurrency: Bool {
+        !marks.contains { $0.source == .web } || links.allSatisfy { $0.currency == nil }
+    }
+
+    /// Alle gelesenen Shops nennen dieselbe andere Währung als die Wache: Dann ist wohl der eigene Preis falsch ausgezeichnet.
+    var suggestedCurrency: String? {
+        let read = Set(links.compactMap(\.currency))
+        guard canChangeCurrency, !marks.isEmpty, read.count == 1, let code = read.first, code != currency else { return nil }
+        return code
+    }
+
+    /// Ein Kauf, der vorher nicht bewacht wurde.
+    static func purchase(title: String, shop: String, link: String, paid: Double, currency: String, date: Date, days: Int) -> Watch {
+        let url = PriceRules.normalizedURL(link)
+        let w = Watch(title: title, shop: shop.isEmpty ? (url?.host().map(PriceRules.shortHost) ?? "") : shop,
+                      urlString: url?.absoluteString ?? "", currency: currency, price: paid, source: .manual, now: date)
+        w.purchasedAt = date
+        w.purchasePrice = paid
+        w.deadline = Calendar.current.date(byAdding: .day, value: days, to: date)
+        return w
     }
 
     /// Wachen aus älteren Fassungen haben nur `urlString`: einmal in die Shop-Liste übernehmen.
@@ -250,7 +274,20 @@ enum PriceRules {
     /// Wie weit der Preis noch über dem Wunschpreis liegt (0 = erreicht). `nil` ohne Preis oder Ziel.
     static func gap(current: Double?, target: Double?) -> Double? {
         guard let current, let target else { return nil }
-        return max(0, current - target)
+        // Halbe Cent sind Rechenreste, kein Abstand („noch 0,00 €“).
+        return current - target < 0.005 ? 0 : current - target
+    }
+
+    /// Was in der Liste neben einer Wache steht: höchstens eine Aussage.
+    enum Status: Equatable { case soldOut, hint(String), currency(String), reached, left(Double), none }
+
+    static func status(_ w: Watch) -> Status {
+        if w.isSoldOut { return .soldOut }
+        // Ohne gewählte Ausführung wird nie geprüft. Beim „ab“-Preis zählt der selbst eingetragene Preis weiter.
+        if w.lastError == "variants" || (w.lastError == "from" && w.current == nil) { return .hint(w.lastError) }
+        if let code = w.suggestedCurrency { return .currency(code) }
+        if let gap = PriceRules.gap(current: w.currentTotal, target: w.targetPrice) { return gap == 0 ? .reached : .left(gap) }
+        return w.lastError.isEmpty ? .none : .hint(w.lastError)
     }
 
     /// Anteil für die Pegellatte: 1 = am Ziel, 0 = mindestens 50 % über dem Ziel.
@@ -334,5 +371,35 @@ enum PriceRules {
     /// „www.mediamarkt.de“ → „mediamarkt.de“.
     static func shortHost(_ host: String) -> String {
         host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+    }
+}
+
+/// Währungen für die Auswahl am Preisfeld.
+enum Currencies {
+    static let common = ["EUR", "CHF", "GBP", "PLN", "USD", "SEK", "DKK", "NOK", "CZK", "HUF", "RON", "BRL", "CAD", "AUD"]
+
+    /// Währung der iPhone-Region.
+    static var device: String { Locale.current.currency?.identifier ?? "EUR" }
+
+    /// Die Liste, mit der gerade geltenden Währung an erster Stelle, falls sie sonst fehlte.
+    static func choices(including code: String) -> [String] { common.contains(code) ? common : [code] + common }
+
+    static func name(_ code: String) -> String {
+        guard let name = AppLang.locale.localizedString(forCurrencyCode: code) else { return code }
+        return code + " · " + name
+    }
+
+    /// Angabe einer Seite → dreistelliges Kürzel. Unklares („$“, „kr“) bleibt unbekannt.
+    static func code(_ raw: String?) -> String? {
+        guard let text = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
+        switch text.lowercased() {
+        case "€": return "EUR"
+        case "£": return "GBP"
+        case "zł", "zl": return "PLN"
+        case "fr.", "sfr.": return "CHF"
+        default: break
+        }
+        let upper = text.uppercased()
+        return upper.count == 3 && upper.allSatisfy { $0.isASCII && $0.isLetter } ? upper : nil
     }
 }

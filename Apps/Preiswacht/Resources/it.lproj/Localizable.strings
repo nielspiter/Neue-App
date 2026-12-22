@@ -43,10 +43,6 @@
 "detail.open" = "Apri nel negozio";
 "detail.removeMark" = "Elimina rilevazione";
 "detail.target" = "Il tuo prezzo";
-"intro.1" = "Fotografa un cartellino in negozio – o uno screenshot di un'offerta.";
-"intro.2" = "Oppure incolla il link di un prodotto, o tocca Condividi in Safari e scegli LimitBell.";
-"intro.3" = "Imposta il tuo prezzo. LimitBell ti avvisa al prossimo controllo che lo trova; gratis, l’app controlla all’apertura.";
-"intro.title" = "Come mettere un prezzo sotto sorveglianza";
 "manual.hint" = "Un prezzo letto è sbagliato? Inserisci quello giusto ed elimina la rilevazione errata.";
 "me.datasheet" = "Scheda dati";
 "me.saved" = "Risparmiato";
@@ -82,11 +78,10 @@
 "status.error.blocked" = "Il negozio al momento non consente il controllo.";
 "status.error.network" = "Nessuna connessione all'ultimo controllo.";
 "status.error.noPrice" = "Nessun prezzo trovato sulla pagina.";
-"status.gap" = "mancano %1$@ a %2$@";
 "status.reached" = "Obiettivo raggiunto";
 "tab.bought" = "Acquistati";
 "tab.me" = "Io";
-"tab.watch" = "Sorveglianza";
+"tab.watch" = "Prezzi";
 "list.next" = "Il più vicino all’obiettivo";
 "bought.claim.message" = "Buongiorno, ho acquistato «%1$@» il %2$@ a %3$@. Oggi da voi costa %4$@. Vi chiedo il rimborso della differenza di %5$@. Grazie!";
 "bought.claim.copied" = "Il testo della richiesta è negli appunti: incollalo nel servizio clienti del negozio.";
@@ -123,7 +118,6 @@
 "add.fromPrice" = "La pagina indica solo un prezzo «da» per più versioni. Inserisci il prezzo della tua.";
 "add.photo.short" = "Cartellino o screenshot di un'offerta";
 "bought.add" = "Aggiungi un acquisto";
-"me.saved.next" = "Mancano %@ al primo risparmio";
 "me.saved.none" = "Il primo risparmio apparirà qui quando avrai comprato a meno.";
 "paywall.b.photos" = "Lettura di foto";
 "shops.add" = "Aggiungi un altro negozio";
@@ -200,3 +194,15 @@
 "ich.consent.privacy" = "Privacy di %@";
 "ich.plus" = "Vedi Plus";
 "ich.delete.message" = "Tutti i dati e le impostazioni di questa app verranno eliminati da questo iPhone. Un abbonamento resta attivo.";
+"status.left" = "mancano %@";
+"status.currency" = "Negozio in %@";
+"hit.title" = "%@ raggiunto";
+"hit.shop" = "Vai al negozio";
+"empty.title" = "Che cosa deve costare meno?";
+"empty.photo" = "Fotografa un cartellino";
+"empty.link" = "Incolla un link";
+"tip.share" = "Più veloce: in Safari tocca Condividi, poi LimitBell.";
+"me.count" = "Prezzi sorvegliati: %d";
+"currency.title" = "Valuta";
+"currency.ask" = "Il negozio usa %1$@, il tuo prezzo è in %2$@. Così non si può confrontare.";
+"currency.switch" = "Il mio prezzo è in %@";

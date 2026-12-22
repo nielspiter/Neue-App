@@ -1,6 +1,7 @@
 # LimitBell: Name und Startargumente (scripts/screenshots.sh). Beispiele ohne Shop-Link, kein Abruf im Netz.
 1-willkommen -shotStage 0
 2-wache -shotStage 2 -seedDemo YES -shotTab watch
+2d-wache-treffer -shotStage 2 -seedDemo YES -shotTab watch -shotHit YES
 2c-leer -shotStage 2 -shotTab watch
 3-hinzufuegen -shotStage 2 -seedDemo YES -shotTab watch -shotAdd YES
 3b-von-hand -shotStage 2 -seedDemo YES -shotTab watch -shotAdd YES -shotHand YES
@@ -15,6 +16,9 @@
 10-wache-groesste-schrift -shotStage 2 -seedDemo YES -shotTab watch -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-detail-groesste-schrift -shotStage 2 -seedDemo YES -shotTab watch -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-gekauft-groesste-schrift -shotStage 2 -seedDemo YES -shotTab bought -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-treffer-groesste-schrift -shotStage 2 -seedDemo YES -shotTab watch -shotHit YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-ich-groesste-schrift -shotStage 2 -seedDemo YES -shotTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-leer-pl -shotStage 2 -shotTab watch -app.language pl
 dark
 8-wache-dunkel -shotStage 2 -seedDemo YES -shotTab watch
 8-detail-dunkel -shotStage 2 -seedDemo YES -shotTab watch -shotDetail YES

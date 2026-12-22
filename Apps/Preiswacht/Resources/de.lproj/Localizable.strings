@@ -43,10 +43,6 @@
 "detail.open" = "Im Shop öffnen";
 "detail.removeMark" = "Messpunkt löschen";
 "detail.target" = "Wunschpreis";
-"intro.1" = "Preisschild im Laden fotografieren – oder ein Bildschirmfoto eines Angebots.";
-"intro.2" = "Oder den Link einer Produktseite einfügen – oder in Safari auf „Teilen“ und LimitBell tippen.";
-"intro.3" = "Wunschpreis festlegen. LimitBell meldet sich bei der nächsten Prüfung, die ihn findet; gratis prüft die App beim Öffnen.";
-"intro.title" = "So kommt ein Preis auf Wache";
 "manual.hint" = "Stimmt ein gelesener Preis nicht? Tragen Sie den richtigen ein und löschen Sie den falschen Messpunkt.";
 "me.datasheet" = "Datenblatt";
 "me.saved" = "Gespart";
@@ -82,7 +78,6 @@
 "status.error.blocked" = "Der Shop lässt die Prüfung gerade nicht zu.";
 "status.error.network" = "Keine Verbindung beim letzten Prüfen.";
 "status.error.noPrice" = "Kein Preis auf der Seite gefunden.";
-"status.gap" = "noch %1$@ bis %2$@";
 "status.reached" = "Ziel erreicht";
 "tab.bought" = "Gekauft";
 "tab.me" = "Ich";
@@ -123,7 +118,6 @@
 "add.fromPrice" = "Die Seite nennt nur einen „ab“-Preis für mehrere Ausführungen. Tragen Sie den Preis Ihrer Ausführung ein.";
 "add.photo.short" = "Preisschild oder Bildschirmfoto eines Angebots";
 "bought.add" = "Kauf hinzufügen";
-"me.saved.next" = "Noch %@ bis zur ersten Ersparnis";
 "me.saved.none" = "Ihre erste Ersparnis erscheint hier, sobald Sie günstiger gekauft haben.";
 "paywall.b.photos" = "Fotos auslesen";
 "shops.add" = "Weiteren Shop hinzufügen";
@@ -200,3 +194,15 @@
 "ich.consent.privacy" = "Datenschutz von %@";
 "ich.plus" = "Plus ansehen";
 "ich.delete.message" = "Alle Daten und Einstellungen dieser App werden von diesem iPhone gelöscht. Ein Abo bleibt bestehen.";
+"status.left" = "noch %@";
+"status.currency" = "Shop rechnet in %@";
+"hit.title" = "%@ erreicht";
+"hit.shop" = "Zum Shop";
+"empty.title" = "Was soll billiger werden?";
+"empty.photo" = "Preisschild fotografieren";
+"empty.link" = "Link einfügen";
+"tip.share" = "Schneller: in Safari auf „Teilen“ und dann auf LimitBell tippen.";
+"me.count" = "Preise auf Wache: %d";
+"currency.title" = "Währung";
+"currency.ask" = "Der Shop rechnet in %1$@, Ihr Preis steht in %2$@. So lässt sich nichts vergleichen.";
+"currency.switch" = "Mein Preis ist in %@";

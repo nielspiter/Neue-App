@@ -43,10 +43,6 @@
 "detail.open" = "Otwórz w sklepie";
 "detail.removeMark" = "Usuń pomiar";
 "detail.target" = "Twoja cena";
-"intro.1" = "Zrób zdjęcie metki w sklepie – albo zrzut ekranu oferty.";
-"intro.2" = "Albo wklej link do produktu – lub w Safari stuknij Udostępnij i wybierz LimitBell.";
-"intro.3" = "Po ustaleniu ceny LimitBell da znać przy najbliższym sprawdzeniu, które ją znajdzie; bezpłatnie aplikacja sprawdza przy otwarciu.";
-"intro.title" = "Jak zacząć pilnować ceny";
 "manual.hint" = "Odczytana cena jest błędna? Wpisz prawidłową i usuń błędny pomiar.";
 "me.datasheet" = "Karta danych";
 "me.saved" = "Zaoszczędzono";
@@ -82,11 +78,10 @@
 "status.error.blocked" = "Sklep obecnie nie pozwala na sprawdzenie.";
 "status.error.network" = "Brak połączenia przy ostatnim sprawdzeniu.";
 "status.error.noPrice" = "Nie znaleziono ceny na stronie.";
-"status.gap" = "jeszcze %1$@ do %2$@";
 "status.reached" = "Cel osiągnięty";
 "tab.bought" = "Kupione";
 "tab.me" = "Ja";
-"tab.watch" = "Straż";
+"tab.watch" = "Ceny";
 "list.next" = "Najbliżej celu";
 "bought.claim.message" = "Dzień dobry, kupiłem/kupiłam „%1$@” dnia %2$@ za %3$@. Dziś u Państwa kosztuje %4$@. Proszę o zwrot różnicy %5$@. Dziękuję!";
 "bought.claim.copied" = "Tekst prośby jest w schowku – wklej go w obsłudze klienta sklepu.";
@@ -123,7 +118,6 @@
 "add.fromPrice" = "Strona podaje tylko cenę „od” dla kilku wersji. Proszę wpisać cenę wybranej wersji.";
 "add.photo.short" = "Metka z ceną lub zrzut ekranu oferty";
 "bought.add" = "Dodaj zakup";
-"me.saved.next" = "Jeszcze %@ do pierwszej oszczędności";
 "me.saved.none" = "Pierwsza oszczędność pojawi się tutaj, gdy kupisz taniej.";
 "paywall.b.photos" = "Odczyt zdjęć";
 "shops.add" = "Dodaj kolejny sklep";
@@ -200,3 +194,15 @@
 "ich.consent.privacy" = "Prywatność w %@";
 "ich.plus" = "Zobacz Plus";
 "ich.delete.message" = "Wszystkie dane i ustawienia tej aplikacji zostaną usunięte z tego iPhone’a. Subskrypcja pozostanie aktywna.";
+"status.left" = "jeszcze %@";
+"status.currency" = "Sklep liczy w %@";
+"hit.title" = "%@ osiągnięte";
+"hit.shop" = "Do sklepu";
+"empty.title" = "Co ma potanieć?";
+"empty.photo" = "Sfotografuj cenę";
+"empty.link" = "Wklej link";
+"tip.share" = "Szybciej: w Safari stuknij Udostępnij, a potem LimitBell.";
+"me.count" = "Pilnowane ceny: %d";
+"currency.title" = "Waluta";
+"currency.ask" = "Sklep liczy w %1$@, a Twoja cena jest w %2$@. Nie da się ich porównać.";
+"currency.switch" = "Moja cena jest w %@";

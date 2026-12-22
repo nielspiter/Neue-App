@@ -285,7 +285,10 @@ final class WirkungTests: XCTestCase {
         XCTAssertLessThan(tiefer, 279)
         XCTAssertEqual(tiefer, tiefer.rounded(), accuracy: 0.0001)
         XCTAssertGreaterThan(g.price(atY: g.y(279) - 20), 279)
-        XCTAssertGreaterThanOrEqual(g.price(atY: 10_000), g.low.rounded(.down))
+        XCTAssertGreaterThanOrEqual(g.price(atY: 10_000), g.floor.rounded(.down))
+        XCTAssertLessThan(g.price(atY: 10_000), 279 - 20, "Tiefer als der jetzige Wunschpreis muss gehen")
+        // Unter der tiefsten Linie bleiben höchstens 5 pt, das Datum folgt nach weiteren 8.
+        XCTAssertLessThanOrEqual(170 - g.y(279), 12)
         XCTAssertLessThanOrEqual(g.price(atY: -10_000), g.high.rounded(.up))
         // Die Treppe hat keine schrägen Stücke und endet heute.
         for (a, b) in zip(g.corners, g.corners.dropFirst()) { XCTAssertTrue(a.x == b.x || a.y == b.y) }
@@ -400,6 +403,131 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(abstaende, abstaende.sorted())
         XCTAssertEqual(abstaende.first ?? 0, 1.9, accuracy: 0.001)
         XCTAssertTrue(offen.allSatisfy { w in w.links.isEmpty || w.rankedLinks.first?.price == w.current })
+    }
+
+    // M1: Kauf außerhalb des Euro meldet und zeigt die richtige Währung.
+    private func zloty(_ price: String) -> String { page(price).replacingOccurrences(of: "EUR", with: "PLN") }
+
+    func testPurchaseInZlotyRingsOnceInZloty() async {
+        let w = Watch.purchase(title: "Sauger", shop: "", link: "https://a.example/p", paid: 399, currency: "PLN", date: Date(), days: 14)
+        let center = FakeCenter(), f = fetcher(["https://a.example/p": zloty("349.00")])
+        await WatchService.check(w, fetcher: f, center: center)
+        await WatchService.check(w, fetcher: f, center: center)
+        let n = await center.delivered.count
+        XCTAssertEqual(n, 1)
+        XCTAssertEqual(w.currency, "PLN")
+        XCTAssertEqual(w.current, 349)
+        XCTAssertEqual(Claim.saving(w), 50)
+        XCTAssertFalse(w.canChangeCurrency)
+    }
+
+    /// Falsch als Euro eingetragen: nichts still umdeuten, aber fragen; nach dem Umstellen kommt die Meldung sofort.
+    func testWrongCurrencyIsAskedAndThenRings() async {
+        let w = Watch.purchase(title: "Sauger", shop: "", link: "https://a.example/p", paid: 399, currency: "EUR", date: Date(), days: 14)
+        let center = FakeCenter()
+        await WatchService.check(w, fetcher: fetcher(["https://a.example/p": zloty("349.00")]), center: center)
+        XCTAssertEqual(w.currency, "EUR")
+        XCTAssertEqual(w.current, 399)
+        XCTAssertEqual(w.suggestedCurrency, "PLN")
+        var n = await center.delivered.count
+        XCTAssertEqual(n, 0)
+        await WatchService.setCurrency("PLN", for: w, center: center)
+        n = await center.delivered.count
+        XCTAssertEqual(n, 1)
+        XCTAssertEqual(w.current, 349)
+        XCTAssertNil(w.suggestedCurrency)
+    }
+
+    func testCurrencyQuestionOnlyWhenItIsClear() async {
+        // Shop ohne Währungsangabe: keine Frage. Zwei verschiedene fremde Währungen: auch keine.
+        let ohne = Watch(title: "A", shop: "", urlString: "https://a.example/p", price: 120, source: .manual, targetPrice: 100)
+        await WatchService.check(ohne, fetcher: fetcher(["https://a.example/p": page("90.00").replacingOccurrences(of: "EUR", with: "")]), center: FakeCenter())
+        XCTAssertNil(ohne.suggestedCurrency)
+        XCTAssertEqual(ohne.current, 90)
+        let zwei = Watch(title: "B", shop: "", urlString: "https://a.example/p", price: 120, source: .manual, targetPrice: 100)
+        zwei.addLink("https://b.example/p")
+        let chf = page("95.00").replacingOccurrences(of: "EUR", with: "CHF")
+        await WatchService.check(zwei, fetcher: fetcher(["https://a.example/p": zloty("90.00"), "https://b.example/p": chf]), center: FakeCenter())
+        XCTAssertNil(zwei.suggestedCurrency)
+        XCTAssertEqual(zwei.current, 120)
+        // Eigener Versand in Euro wird nicht auf einen Franken-Preis gerechnet.
+        zwei.shipping = 5
+        XCTAssertEqual(zwei.links.first { $0.currency == "CHF" }.flatMap(zwei.linkTotal), 95)
+    }
+
+    func testCurrencyCodes() {
+        XCTAssertEqual(Currencies.code(" pln "), "PLN")
+        XCTAssertEqual(Currencies.code("zł"), "PLN")
+        XCTAssertEqual(Currencies.code("€"), "EUR")
+        for unklar in ["$", "kr", "", "Euro", "12€"] { XCTAssertNil(Currencies.code(unklar), unklar) }
+        XCTAssertNil(Currencies.code(nil))
+        XCTAssertEqual(Currencies.choices(including: "JPY").first, "JPY")
+        XCTAssertEqual(Currencies.choices(including: "EUR").filter { $0 == "EUR" }.count, 1)
+    }
+
+    /// Geteilter Link mit „ab“-Preis in Zloty: Der von Hand eingetragene Preis steht danach in Zloty.
+    func testSharedFromPriceKeepsItsCurrency() async throws {
+        let c = try container()
+        let html = #"<script type="application/ld+json">{"@type":"Product","name":"Schuh","offers":{"@type":"AggregateOffer","lowPrice":"79.00","highPrice":"129.00","priceCurrency":"PLN"}}</script>"#
+        _ = await WatchService.adoptShared(["https://a.example/p"], context: c.mainContext, hasAccess: false,
+                                           fetcher: fetcher(["https://a.example/p": html]), center: FakeCenter())
+        let w = try XCTUnwrap(try c.mainContext.fetch(FetchDescriptor<Watch>()).first)
+        XCTAssertEqual(PriceRules.status(w), .hint("from"))
+        w.add(price: 99, source: .manual)
+        XCTAssertEqual(w.currency, "PLN")
+        XCTAssertTrue(w.canChangeCurrency)
+    }
+
+    // M2: Der eigene Preis steht da, also zählt der Abstand.
+    func testFromPageWithOwnPriceShowsTheGap() async {
+        let html = #"<script type="application/ld+json">{"@type":"Product","name":"Schuh","offers":{"@type":"AggregateOffer","lowPrice":"79.00","highPrice":"129.00","priceCurrency":"EUR"}}</script>"#
+        let w = Watch(title: "Schuh", shop: "", urlString: "https://a.example/p", price: 120, source: .manual, targetPrice: 100)
+        await WatchService.check(w, fetcher: fetcher(["https://a.example/p": html]), center: FakeCenter())
+        XCTAssertEqual(w.lastError, "from")
+        XCTAssertEqual(PriceRules.status(w), .left(20))
+        w.targetPrice = 120
+        XCTAssertEqual(PriceRules.status(w), .reached)
+        XCTAssertEqual(PriceRules.gap(current: 70.1 + 4.9, target: 75), 0)
+        XCTAssertEqual(PriceRules.gap(current: 75.01, target: 75) ?? 0, 0.01, accuracy: 0.0001)
+    }
+
+    // M3: Löschen nimmt auch die Einstellungen mit.
+    func testDeleteAllClearsWatchesAndSettings() throws {
+        let c = try container()
+        c.mainContext.insert(Watch(title: "A", shop: "", price: 10, source: .manual))
+        try c.mainContext.save()
+        let suite = "test.reset.\(UUID().uuidString)"
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        store.set("pl", forKey: AppLang.key)
+        store.set(2, forKey: Prefs.appearanceKey)
+        store.set(false, forKey: Prefs.alarmsKey)
+        store.set(["https://a.example"], forKey: Prefs.waitingLinksKey)
+        ProfileView.erase(c.mainContext, defaults: store)
+        XCTAssertEqual(try c.mainContext.fetchCount(FetchDescriptor<Watch>()), 0)
+        for key in [AppLang.key, Prefs.appearanceKey, Prefs.alarmsKey, Prefs.waitingLinksKey] { XCTAssertNil(store.object(forKey: key), key) }
+    }
+
+    // D3: Solange etwas fehlt, liegt der Punkt sichtbar über der Linie; am Ziel liegt er darauf.
+    func testDotTouchesTheLineOnlyWhenReached() {
+        let size = CGSize(width: 100, height: 32)
+        for last in [279.01, 284, 340] {
+            let end = StairLine.corners([349, last], target: 279, in: size).last?.y ?? 0
+            XCTAssertGreaterThanOrEqual((StairLine.targetY([349, last], target: 279, in: size) ?? 0) - end, StairLine.clearance - 0.001)
+        }
+        XCTAssertEqual(StairLine.corners([349, 279], target: 279, in: size).last?.y ?? 0,
+                       StairLine.targetY([349, 279], target: 279, in: size) ?? 1, accuracy: 0.001)
+    }
+
+    func testSavingsAreNeverMixedAcrossCurrencies() {
+        func kauf(_ code: String, _ first: Double, _ paid: Double) -> Watch {
+            let w = Watch(title: code, shop: "", currency: code, price: first, source: .manual)
+            w.purchasedAt = Date()
+            w.purchasePrice = paid
+            return w
+        }
+        let s = ProfileView.saved([kauf("EUR", 100, 90), kauf("PLN", 400, 350), kauf("EUR", 50, 45), kauf("EUR", 10, 20)])
+        XCTAssertEqual(s, [.init(currency: "PLN", amount: 50), .init(currency: "EUR", amount: 15)])
     }
 
     // P8: Bezahlseite sagt, was wirklich gilt.

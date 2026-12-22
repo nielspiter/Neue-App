@@ -26,6 +26,8 @@ enum Palette {
     /// Kartenrand und knappe Frist (Design-Abnahme D4).
     static let border = dynamic(0xE1E8EE, 0x2C3740)
     static let soon = dynamic(0x8A5A00, 0xFFB45E)
+    /// Strichlinien: früherer Wunschpreis, leere Treppe.
+    static let dash = dynamic(0xC9CED6, 0x566471)
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -87,8 +89,12 @@ struct StairLine: View {
         guard let first = prices.first else { return [] }
         let all = prices + (target.map { [$0] } ?? [])
         let low = all.min() ?? first, high = all.max() ?? first
+        let line = targetY(prices, target: target, in: size, inset: inset)
         func y(_ v: Double) -> CGFloat {
-            high - low < 0.005 ? size.height / 2 : inset + CGFloat((high - v) / (high - low)) * (size.height - 2 * inset)
+            let raw = high - low < 0.005 ? size.height / 2 : inset + CGFloat((high - v) / (high - low)) * (size.height - 2 * inset)
+            // Solange etwas fehlt, bleibt zwischen Punkt und Linie immer Weiß sichtbar.
+            guard let line, let target, v > target + 0.004 else { return raw }
+            return max(1, min(raw, line - clearance))
         }
         let end = size.width - inset
         let step = end / CGFloat(prices.count)
@@ -100,6 +106,9 @@ struct StairLine: View {
         }
         return out
     }
+
+    /// Punkt (2,5) + 5 pt Weiß + halbe Linie (1).
+    static let clearance: CGFloat = 8.5
 
     static func targetY(_ prices: [Double], target: Double?, in size: CGSize, inset: CGFloat = 5) -> CGFloat? {
         guard let target, let first = prices.first else { return nil }
@@ -122,7 +131,7 @@ struct StairLine: View {
             stairs.move(to: start)
             for p in points.dropFirst() { stairs.addLine(to: p) }
             ctx.stroke(stairs, with: .color(Palette.accent), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-            ctx.fill(Path(ellipseIn: CGRect(x: end.x - 3.5, y: end.y - 3.5, width: 7, height: 7)), with: .color(Palette.accent))
+            ctx.fill(Path(ellipseIn: CGRect(x: end.x - 2.5, y: end.y - 2.5, width: 5, height: 5)), with: .color(Palette.accent))
         }
         .accessibilityHidden(true)
     }
@@ -210,18 +219,182 @@ struct BlockLabel: View {
     }
 }
 
-/// Wunschpreis-Schild: die einzige gelbe Fläche der App.
-struct TargetTag: View {
-    let text: String
-
-    var body: some View {
-        Text(text).font(Typo.label).foregroundStyle(Palette.onMark).lineLimit(1)
-            .padding(.horizontal, 6).padding(.vertical, 3)
-            .background(Palette.mark, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
-    }
-}
-
 extension String {
     /// Früher Großbuchstaben (schwere Fassung); im leichten Stil bleibt die normale Schreibweise.
     var upper: String { self }
+}
+
+/// Zeile, deren Teile bei sehr großer Schrift untereinander stehen statt sich zu quetschen.
+struct FlexRow<Content: View>: View {
+    var alignment: VerticalAlignment = .center
+    var spacing: CGFloat = 12
+    @ViewBuilder let content: () -> Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                                                  : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
+        layout(content).frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Dehnt sich nur nebeneinander aus, untereinander verschwindet es.
+struct FlexGap: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+    }
+}
+
+/// Große Zahlen beginnen an derselben Kante wie der Text darüber: Der Leerraum links der ersten Ziffer wird abgezogen.
+struct NumberEdge: ViewModifier {
+    let first: Character?
+    let size: CGFloat
+    @ScaledMetric(relativeTo: .largeTitle) private var unit: CGFloat = 1
+
+    /// Leerraum links je Ziffer in Onest Light mit gleich breiten Ziffern (Tausendstel der Schriftgröße).
+    static let bearing: [Character: CGFloat] = ["0": 61, "1": 174, "2": 93, "3": 86, "4": 59, "5": 90, "6": 73, "7": 111, "8": 84, "9": 99]
+
+    func body(content: Content) -> some View {
+        let gap = (first.flatMap { Self.bearing[$0] } ?? 0) / 1000 * size * unit
+        content.padding(.leading, -max(0, gap - 1))
+    }
+}
+
+extension View {
+    func numberEdge(_ text: String, size: CGFloat) -> some View { modifier(NumberEdge(first: text.first, size: size)) }
+}
+
+/// Währung neben einem Preisfeld: sichtbar und mit einem Tipp änderbar.
+struct CurrencyMenu: View {
+    @Binding var code: String
+
+    var body: some View {
+        Menu {
+            Picker(T("currency.title"), selection: $code) {
+                ForEach(Currencies.choices(including: code), id: \.self) { Text(Currencies.name($0)).tag($0) }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(code)
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .semibold))
+            }
+            .font(Typo.text(16, .medium)).foregroundStyle(Palette.accent)
+            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        }
+        .accessibilityLabel(T("currency.title"))
+        .accessibilityValue(code)
+        .accessibilityIdentifier("currencyMenu")
+    }
+}
+
+/// Eingabefeld mit gut lesbarem Platzhalter (der von iOS ist zu blass).
+struct ClearField: View {
+    let title: String
+    @Binding var text: String
+
+    init(_ title: String, text: Binding<String>) {
+        self.title = title
+        _text = text
+    }
+
+    var body: some View { TextField(title, text: $text, prompt: Text(title).foregroundStyle(Palette.muted)) }
+}
+
+/// Treffer: Die letzte Stufe fällt auf die Goldlinie, die Linie wird dick und schwingt einmal wie eine angeschlagene Glocke.
+struct HitStairs: View {
+    let id: UUID
+    let prices: [Double]
+    let target: Double
+    @State private var fall: CGFloat = 0
+    @State private var ring: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Je Wache einmal pro Start, nicht bei jedem Wechsel des Bereichs.
+    @MainActor private static var played: Set<UUID> = []
+
+    var body: some View {
+        GeometryReader { geo in
+            // Unter dem Ziel liegt die Stufe trotzdem auf der Linie; den genauen Preis sagt der Text.
+            let shown = prices.map { max($0, target) }
+            let points = StairLine.corners(shown, target: target, in: geo.size)
+            let line = StairLine.targetY(shown, target: target, in: geo.size) ?? geo.size.height / 2
+            let last = points.last ?? .zero
+            let before = points.count >= 4 ? points[points.count - 3].y : last.y
+            GoldString(y: line, phase: ring)
+                .stroke(Palette.mark, style: StrokeStyle(lineWidth: ring > 0 ? 6 : 2, lineCap: .round))
+            FallingStairs(points: points, before: before, fall: fall)
+                .stroke(Palette.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+            Circle().fill(Palette.accent).frame(width: 9, height: 9)
+                .position(x: last.x, y: before + (last.y - before) * fall)
+        }
+        .accessibilityHidden(true)
+        .task {
+            guard !reduceMotion, !ShotDemo.isOn, !Self.played.contains(id) else {
+                fall = 1
+                ring = 1
+                return
+            }
+            Self.played.insert(id)
+            withAnimation(.easeIn(duration: 0.6)) { fall = 1 }
+            try? await Task.sleep(for: .milliseconds(600))
+            Haptics.tap()
+            withAnimation(.linear(duration: 0.5)) { ring = 1 }
+        }
+    }
+}
+
+/// Die Goldlinie als Saite: schwingt mit 3 pt Ausschlag zweimal und kommt zur Ruhe.
+struct GoldString: Shape {
+    let y: CGFloat
+    var phase: CGFloat
+    var animatableData: CGFloat {
+        get { phase }
+        set { phase = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let swing = 3 * sin(phase * 4 * .pi) * (1 - phase)
+        var p = Path()
+        p.move(to: CGPoint(x: 0, y: y))
+        p.addQuadCurve(to: CGPoint(x: rect.width, y: y), control: CGPoint(x: rect.width / 2, y: y + 2 * swing))
+        return p
+    }
+}
+
+/// Treppe, deren letzte Stufe von der vorigen Höhe herunterfällt.
+struct FallingStairs: Shape {
+    let points: [CGPoint]
+    let before: CGFloat
+    var fall: CGFloat
+    var animatableData: CGFloat {
+        get { fall }
+        set { fall = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        var shown = points
+        for i in shown.indices.suffix(2) where shown.count >= 4 { shown[i].y = before + (shown[i].y - before) * fall }
+        p.addLines(shown)
+        return p
+    }
+}
+
+/// Noch kein Preis: die Treppe als Strichlinie über der Goldlinie, randlos.
+struct EmptyStairs: View {
+    var body: some View {
+        Canvas { ctx, size in
+            let prices: [Double] = [349, 329, 319, 299, 284]
+            let y = StairLine.targetY(prices, target: 265, in: size, inset: 12) ?? size.height - 12
+            var line = Path()
+            line.move(to: CGPoint(x: 0, y: y))
+            line.addLine(to: CGPoint(x: size.width, y: y))
+            ctx.stroke(line, with: .color(Palette.mark), lineWidth: 3)
+            var stairs = Path()
+            stairs.addLines(StairLine.corners(prices, target: 265, in: size, inset: 12))
+            ctx.stroke(stairs, with: .color(Palette.dash), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round, dash: [2, 8]))
+        }
+        .accessibilityHidden(true)
+    }
 }

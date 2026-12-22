@@ -43,10 +43,6 @@
 "detail.open" = "Open in shop";
 "detail.removeMark" = "Delete measurement";
 "detail.target" = "Your price";
-"intro.1" = "Snap a shelf tag in a store – or a screenshot of an offer.";
-"intro.2" = "Or paste a product page link – or tap Share in Safari and choose LimitBell.";
-"intro.3" = "Set your price. LimitBell tells you at the next check that finds it; free of charge, it checks when you open the app.";
-"intro.title" = "How a price goes on watch";
 "manual.hint" = "A read price is wrong? Enter the right one and delete the wrong measurement.";
 "me.datasheet" = "Data sheet";
 "me.saved" = "Saved";
@@ -82,11 +78,10 @@
 "status.error.blocked" = "The shop is not allowing checks right now.";
 "status.error.network" = "No connection at the last check.";
 "status.error.noPrice" = "No price found on the page.";
-"status.gap" = "%1$@ to go to %2$@";
 "status.reached" = "Target reached";
 "tab.bought" = "Bought";
 "tab.me" = "Me";
-"tab.watch" = "Watch";
+"tab.watch" = "Prices";
 "list.next" = "Closest to target";
 "bought.claim.message" = "Hello, I bought “%1$@” on %2$@ for %3$@. Today you sell it for %4$@. Please refund me the difference of %5$@. Thank you!";
 "bought.claim.copied" = "Your request text is on the clipboard – paste it into the shop’s customer service.";
@@ -123,7 +118,6 @@
 "add.fromPrice" = "The page only gives a “from” price for several versions. Please enter the price of yours.";
 "add.photo.short" = "Price tag or a screenshot of an offer";
 "bought.add" = "Add a purchase";
-"me.saved.next" = "%@ to go until your first saving";
 "me.saved.none" = "Your first saving appears here once you have bought for less.";
 "paywall.b.photos" = "Photos read for you";
 "shops.add" = "Add another shop";
@@ -200,3 +194,15 @@
 "ich.consent.privacy" = "Privacy at %@";
 "ich.plus" = "See Plus";
 "ich.delete.message" = "All data and settings of this app will be deleted from this iPhone. A subscription stays active.";
+"status.left" = "%@ to go";
+"status.currency" = "Shop uses %@";
+"hit.title" = "%@ reached";
+"hit.shop" = "Go to shop";
+"empty.title" = "What should get cheaper?";
+"empty.photo" = "Photograph a price tag";
+"empty.link" = "Paste a link";
+"tip.share" = "Faster: in Safari, tap Share, then LimitBell.";
+"me.count" = "Prices on watch: %d";
+"currency.title" = "Currency";
+"currency.ask" = "The shop uses %1$@, your price is in %2$@. They cannot be compared.";
+"currency.switch" = "My price is in %@";

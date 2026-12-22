@@ -19,13 +19,16 @@ struct AddWatchView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
+    @Environment(AppNav.self) private var nav
     @State private var way: Way = .photo
     @State private var title = ""
     @State private var shop = ""
     @State private var link = ""
     @State private var price = ""
     /// Bis eine Seite etwas anderes sagt: die Währung des iPhones.
-    @State private var currency = Locale.current.currency?.identifier ?? "EUR"
+    @State private var currency = Currencies.device
+    /// Währung, die die Shop-Seite genannt hat.
+    @State private var pageCurrency: String?
     @State private var showPaywall = false
     /// Die Seite nannte nur einen „ab“-Preis: Der eingetragene Preis stammt dann vom Nutzer.
     @State private var fromOnly = false
@@ -90,7 +93,7 @@ struct AddWatchView: View {
                 consent = AIConsent.isGiven(for: core.config.aiService)
                 // Nur prüfen, OB ein Link kopiert ist (ohne Einfüge-Rückfrage); gelesen wird erst beim Tippen auf „Einfügen“.
                 clipHasURL = !ShotDemo.isOn && UIPasteboard.general.hasURLs
-                if clipHasURL, !hasDraft { way = .link }
+                if (clipHasURL && !hasDraft) || nav.addByLink { way = .link }
             }
             .onChange(of: pickerItem) { _, item in
                 guard let item else { return }
@@ -156,11 +159,15 @@ struct AddWatchView: View {
                         Rectangle().fill(way == w ? Palette.accent : Palette.hair).frame(height: way == w ? 2 : 1)
                     }
                     .foregroundStyle(way == w ? Palette.ink : Palette.muted)
-                    .frame(maxWidth: .infinity)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .bottom)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(way == w ? .isSelected : [])
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     /// Reiter Foto: nur die Kamerafläche und der Knopf (Design-Abnahme D5).
@@ -206,33 +213,36 @@ struct AddWatchView: View {
     }
 
     private var consentSheet: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(T("consent.short.title", core.config.aiService.name)).font(Typo.head(24, .title)).foregroundStyle(Palette.ink)
-            Text(T("consent.short.body", core.config.aiService.name)).font(Typo.text(16)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            BlockButton(title: T("consent.short.agree")) {
-                core.giveAIConsent()
-                consent = true
-                showConsent = false
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(T("consent.short.title", core.config.aiService.name)).font(Typo.head(24, .title)).foregroundStyle(Palette.ink)
+                Text(T("consent.short.body", core.config.aiService.name)).font(Typo.text(16)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                BlockButton(title: T("consent.short.agree")) {
+                    core.giveAIConsent()
+                    consent = true
+                    showConsent = false
+                }
+                Button(T("action.cancel")) { showConsent = false }
+                    .font(Typo.text(15, .medium)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity, minHeight: 44)
             }
-            Button(T("action.cancel")) { showConsent = false }
-                .font(Typo.text(15, .medium)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity, minHeight: 44)
+            .padding(24)
         }
-        .padding(24)
+        .scrollBounceBehavior(.basedOnSize)
+        .background(Palette.paper)
         .presentationDetents([.medium, .large])
     }
 
     private var linkPart: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("add.link.hint")).font(Typo.text(14)).foregroundStyle(Palette.muted)
-            HStack(spacing: 10) {
-                TextField("https://", text: $link)
+            FlexRow(spacing: 10) {
+                TextField("https://", text: $link, prompt: Text(verbatim: "https://").foregroundStyle(Palette.muted))
                     .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .font(Typo.text(15)).padding(12)
                     .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)).overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
                 Button(T("add.paste")) { if let s = UIPasteboard.general.string { link = s } }
-                    .font(Typo.text(14, .bold)).foregroundStyle(Palette.accent)
+                    .font(Typo.text(15, .medium)).foregroundStyle(Palette.accent).frame(minHeight: 44)
             }
             BlockButton(title: working ? T("detail.checking") : T("add.fetch"), symbol: "arrow.down.doc", filled: false) {
                 Task { await fetchLink() }
@@ -245,9 +255,12 @@ struct AddWatchView: View {
         VStack(alignment: .leading, spacing: 12) {
             field(T("add.product"), text: $title)
             field(T("add.shop"), text: $shop)
-            HStack(spacing: 12) {
-                field(T("add.price"), text: $price, decimal: true)
-                    .onChange(of: price) { _, _ in suggestTarget() }
+            FlexRow(alignment: .bottom, spacing: 12) {
+                HStack(alignment: .bottom, spacing: 8) {
+                    field(T("add.price"), text: $price, decimal: true)
+                        .onChange(of: price) { _, _ in suggestTarget() }
+                    CurrencyMenu(code: $currency)
+                }
                 field(T("add.shipping"), text: $shipping, decimal: true, placeholder: T("add.shipping.placeholder"))
                     .onChange(of: shipping) { _, _ in suggestTarget() }
             }
@@ -256,7 +269,7 @@ struct AddWatchView: View {
                 GoldLine(steps: [.init(date: Calendar.current.startOfDay(for: .now), price: base)],
                          target: Binding(get: { PriceParser.number(target) ?? PriceRules.suggestedTarget(base) },
                                          set: { new in target = new.map(\.editable) ?? ""; targetEdited = true }),
-                         currency: currency, height: 150) { typing = true }
+                         currency: currency, height: 170) { typing = true }
                     .padding(.top, 6)
                     .alert(T("detail.target"), isPresented: $typing) {
                         TextField(T("detail.target"), text: $target).keyboardType(.decimalPad)
@@ -288,11 +301,11 @@ struct AddWatchView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label.upper).font(Typo.label)
                 .foregroundStyle(Palette.muted)
-            TextField(placeholder, text: text)
+            TextField(label, text: text, prompt: Text(placeholder).foregroundStyle(Palette.muted))
                 .keyboardType(decimal ? .decimalPad : url ? .URL : .default)
                 .textInputAutocapitalization(url ? .never : .sentences)
                 .font(decimal ? Typo.price(20) : Typo.text(17))
-                .padding(.vertical, 6)
+                .frame(minHeight: 44)
                 .overlay(alignment: .bottom) { Rectangle().fill(Palette.hair).frame(height: 1) }
         }
     }
@@ -313,7 +326,7 @@ struct AddWatchView: View {
             title = r.title
             shop = r.shop
             price = r.price.editable
-            if r.currency.count == 3 { currency = r.currency.uppercased() }
+            if let code = Currencies.code(r.currency) { currency = code }
             if !r.url.isEmpty, link.isEmpty { link = r.url }
             Haptics.success()
         } catch {
@@ -340,7 +353,7 @@ struct AddWatchView: View {
                 fromOnly = found.isFromPrice
                 if found.isFromPrice {
                     // Ein „ab“-Preis gehört vielleicht zu einer anderen Ausführung: nicht übernehmen, eintragen lassen.
-                    if let c = found.currency, c.count == 3 { currency = c.uppercased() }
+                    adopt(found.currency)
                     message = T("add.fromPrice")
                 } else {
                     take(price: found.price, currency: found.currency, shipping: found.shipping, stock: found.inStock)
@@ -352,10 +365,15 @@ struct AddWatchView: View {
         }
     }
 
+    private func adopt(_ raw: String?) {
+        pageCurrency = Currencies.code(raw)
+        if let pageCurrency { currency = pageCurrency }
+    }
+
     /// Gelesene Werte in die Felder übernehmen.
     private func take(price value: Double, currency code: String?, shipping ship: Double?, stock: Bool?) {
         price = value.editable
-        if let c = code, c.count == 3 { currency = c.uppercased() }
+        adopt(code)
         if shipping.isEmpty, let ship {
             shipping = ship.editable
             shopShipping = shipping
@@ -366,18 +384,20 @@ struct AddWatchView: View {
     private func save() {
         let p = PriceParser.number(price)
         let url = PriceRules.normalizedURL(link)
+        // Stellt der Nutzer die Währung um, ist der Preis seine Angabe und nicht mehr die der Seite.
+        let fromPage = way == .link && !fromOnly && (pageCurrency == nil || pageCurrency == currency)
         let w = Watch(title: title.trimmingCharacters(in: .whitespaces), shop: shop.trimmingCharacters(in: .whitespaces),
                       urlString: url?.absoluteString ?? "", currency: currency, price: p,
-                      source: way == .photo ? .photo : way == .link && !fromOnly ? .web : .manual,
+                      source: way == .photo ? .photo : fromPage ? .web : .manual,
                       targetPrice: PriceParser.number(target), shipping: PriceRules.shippingValue(shipping))
         w.shippingFromShop = !shopShipping.isEmpty && shipping == shopShipping
-        if url != nil, way == .link, p != nil {
+        if url != nil, way == .link, p != nil, fromPage || fromOnly {
             w.lastCheck = Date()
             if !w.links.isEmpty {
                 w.links[0].variantKey = variantKey
                 w.links[0].inStock = inStock
                 w.links[0].checkedAt = Date()
-                w.links[0].currency = currency
+                w.links[0].currency = pageCurrency
                 if fromOnly {
                     w.links[0].price = nil
                     w.links[0].error = "from"

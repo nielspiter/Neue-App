@@ -21,38 +21,8 @@ struct WatchListView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    header
-                    if watches.isEmpty {
-                        intro
-                    } else {
-                        if let top = watches.first {
-                            NavigationLink(value: top.uuid) { NextHitHero(watch: top) }
-                                .buttonStyle(.plain)
-                                .contextMenu {
-                                    Button(role: .destructive) { delete(top) } label: { Label(T("action.delete"), systemImage: "trash") }
-                                }
-                        }
-                        if watches.count > 1 {
-                            Spacer(minLength: 0).frame(height: 18)
-                            GaugeRule()
-                        }
-                        ForEach(watches.dropFirst()) { w in
-                            NavigationLink(value: w.uuid) { WatchRow(watch: w) }
-                                .buttonStyle(.plain)
-                                .contextMenu {
-                                    Button(role: .destructive) { delete(w) } label: { Label(T("action.delete"), systemImage: "trash") }
-                                }
-                            Rectangle().fill(Palette.hair).frame(height: 1)
-                        }
-                    }
-                }
-                .padding(.horizontal, 20)
-            }
-            .refreshable {
-                await WatchService.checkAll(watches, force: true) { try? context.save() }
-                try? context.save()
+            Group {
+                if watches.isEmpty { emptyStart } else { list }
             }
             .background(Palette.paper)
             .navigationDestination(for: UUID.self) { id in
@@ -71,6 +41,47 @@ struct WatchListView: View {
         }
     }
 
+    private var list: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                header
+                if let top = watches.first {
+                    NavigationLink(value: top.uuid) { NextHitHero(watch: top) }
+                        .buttonStyle(.plain)
+                        .contextMenu {
+                            Button(role: .destructive) { delete(top) } label: { Label(T("action.delete"), systemImage: "trash") }
+                        }
+                }
+                if let top = watches.first, PriceRules.status(top) == .reached, let url = top.url {
+                    BlockButton(title: T("hit.shop")) { openURL(url) }
+                        .padding(.top, 14)
+                        .accessibilityIdentifier("hitShop")
+                }
+                if watches.count == 1 {
+                    Text(T("tip.share")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 24)
+                }
+                if watches.count > 1 {
+                    Spacer(minLength: 0).frame(height: 18)
+                    GaugeRule()
+                }
+                ForEach(watches.dropFirst()) { w in
+                    NavigationLink(value: w.uuid) { WatchRow(watch: w) }
+                        .buttonStyle(.plain)
+                        .contextMenu {
+                            Button(role: .destructive) { delete(w) } label: { Label(T("action.delete"), systemImage: "trash") }
+                        }
+                    GaugeRule()
+                }
+            }
+            .padding(.horizontal, 20).padding(.bottom, 24)
+        }
+        .refreshable {
+            await WatchService.checkAll(watches, force: true) { try? context.save() }
+            try? context.save()
+        }
+    }
+
     @MainActor private func refreshNotificationState() async {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         notificationsOff = settings.authorizationStatus == .denied
@@ -78,16 +89,16 @@ struct WatchListView: View {
 
     /// Warnzeile: Mitteilungen sind aus. Ein Tipp öffnet die Mitteilungs-Einstellungen dieser App.
     private var notificationWarning: some View {
-        HStack(alignment: .center, spacing: 12) {
+        FlexRow {
             Image(systemName: "bell.slash").font(.system(size: 17, weight: .bold)).foregroundStyle(Palette.up)
             Text(T("list.notif.off")).font(Typo.text(14, .semibold)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 4)
+            FlexGap()
             Button {
                 if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
             } label: {
                 Text(T("list.notif.open").upper).font(Typo.label).foregroundStyle(Palette.onAccent)
-                    .padding(.horizontal, 10).padding(.vertical, 8).background(Palette.accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .padding(.horizontal, 12).padding(.vertical, 8).frame(minHeight: 44).background(Palette.accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("openNotificationSettings")
@@ -99,25 +110,37 @@ struct WatchListView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("tab.watch")).font(Typo.head(30)).foregroundStyle(Palette.ink)
+            ScreenTitle(T("tab.watch"))
             if notificationsOff && !watches.isEmpty { notificationWarning }
         }
         .padding(.top, 16)
     }
 
-    /// Kein zentrierter Leer-Zustand: drei Wege links ausgerichtet, wie eine Gebrauchsanleitung auf der Latte.
-    private var intro: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text(T("intro.title")).font(Typo.head(26, .title)).foregroundStyle(Palette.ink).padding(.top, 18)
-            ForEach(Array(["intro.1", "intro.2", "intro.3"].enumerated()), id: \.offset) { i, key in
-                HStack(alignment: .firstTextBaseline, spacing: 14) {
-                    Text("0\(i + 1)").font(Typo.price(20, .bold)).foregroundStyle(Palette.accent)
-                    Text(T(key)).font(Typo.text(16)).foregroundStyle(Palette.ink)
+    /// Leerer Anfang: die noch ungezeichnete Treppe, eine Frage und ein Knopf in Daumennähe.
+    private var emptyStart: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            header.padding(.horizontal, 20)
+            EmptyStairs().frame(maxWidth: .infinity, minHeight: 100, maxHeight: .infinity)
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("empty.title")).font(Typo.head(28, .title)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                BlockButton(title: T("empty.photo"), symbol: "camera") { open(byLink: false) }
+                Button { open(byLink: true) } label: {
+                    Text(T("empty.link")).font(Typo.text(16, .medium)).foregroundStyle(Palette.accent)
+                        .frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
-            BlockButton(title: T("add.title"), symbol: "plus") { nav.showAdd = true }
-                .padding(.top, 8)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .padding(.horizontal, 20).padding(.bottom, 12)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func open(byLink: Bool) {
+        nav.addByLink = byLink
+        nav.showAdd = true
     }
 
     private func delete(_ w: Watch) {
@@ -131,52 +154,56 @@ struct WatchRow: View {
     let watch: Watch
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var zeile: AnyLayout {
-        typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                                     : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-    }
+    private var big: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            zeile {
+            FlexRow {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(watch.displayShop).font(Typo.label).foregroundStyle(Palette.muted).lineLimit(1)
+                    Text(watch.displayShop).font(Typo.label).foregroundStyle(Palette.muted).lineLimit(big ? nil : 1)
                     Text(watch.title.isEmpty ? watch.displayShop : watch.title)
-                        .font(Typo.text(16, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                        .font(Typo.text(16, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(big ? nil : 2)
                 }
-                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-                VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
+                FlexGap()
+                VStack(alignment: big ? .leading : .trailing, spacing: 2) {
                     // Immer der Preis, der mit dem Wunschpreis verglichen wird, also samt Versand.
                     Text(watch.currentTotal.map { $0.money(watch.currency) } ?? "–")
                         .font(Typo.price(20)).foregroundStyle(Palette.ink)
                     ShippingNote(watch: watch)
                 }
             }
-            zeile {
+            FlexRow {
                 if watch.current != nil { StairLine(watch: watch).frame(width: 100, height: 32) }
-                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                status.multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+                FlexGap()
+                StatusText(watch: watch, size: 15).multilineTextAlignment(big ? .leading : .trailing)
             }
         }
         .padding(.vertical, 14)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
+}
 
-    @ViewBuilder private var status: some View {
-        if watch.isSoldOut {
-            Text(T("status.soldOut")).font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.up)
-        } else if ["variants", "from"].contains(watch.lastError) {
-            Text(PriceRules.errorText(watch.lastError)).font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.up)
-        } else if let gap = PriceRules.gap(current: watch.currentTotal, target: watch.targetPrice), let target = watch.targetPrice {
-            if gap == 0 {
-                Text(T("status.reached")).font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.down)
-            } else {
-                Text(T("status.gap", gap.money(watch.currency), target.money(watch.currency)))
-                    .font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.muted)
-            }
-        } else if !watch.lastError.isEmpty {
-            Text(PriceRules.errorText(watch.lastError)).font(Typo.text(13, .medium, .caption)).foregroundStyle(Palette.up)
+/// Die eine Aussage zu einer Wache: Abstand, erreicht oder was fehlt.
+struct StatusText: View {
+    let watch: Watch
+    let size: CGFloat
+
+    var body: some View {
+        if let (text, color) = content {
+            Text(text).font(Typo.text(size, .medium).monospacedDigit()).foregroundStyle(color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var content: (String, Color)? {
+        switch PriceRules.status(watch) {
+        case .soldOut: return (T("status.soldOut"), Palette.up)
+        case .hint(let code): return (PriceRules.errorText(code), Palette.up)
+        case .currency(let code): return (T("status.currency", code), Palette.up)
+        case .reached: return (T("status.reached"), Palette.down)
+        case .left(let gap): return (T("status.left", gap.money(watch.currency)), Palette.ink)
+        case .none: return nil
         }
     }
 }
@@ -188,39 +215,84 @@ struct ShippingNote: View {
     var body: some View {
         if let ship = watch.shipping, ship > 0, watch.current != nil {
             Text(T("price.withShipping", ship.money(watch.currency))).font(Typo.label).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
         }
+    }
+}
+
+/// Name des Bereichs oben, in jeder Schriftgröße höchstens 40 pt.
+struct ScreenTitle: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).font(Typo.head(30)).foregroundStyle(Palette.ink)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
 /// Entwurf „Nächster Treffer“: die Wache, die dem Wunschpreis am nächsten ist, riesig mit ihrer Treppe über die volle Breite;
 /// alle übrigen als schmale Zeilen darunter – bewusste Ungleichheit statt gleich großer Karten.
+/// Ist der Wunschpreis erreicht, wird daraus der Treffer: ein Satz und die angeschlagene Goldlinie.
 struct NextHitHero: View {
     let watch: Watch
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var reached: Bool { PriceRules.gap(current: watch.currentTotal, target: watch.targetPrice) == 0 }
+    private var hit: Bool { PriceRules.status(watch) == .reached }
+    private var price: String { watch.currentTotal.map { $0.money(watch.currency) } ?? "–" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T(reached ? "list.next.reached" : "list.next")).font(Typo.label).foregroundStyle(reached ? Palette.down : Palette.muted)
-            Text(watch.title.isEmpty ? watch.displayShop : watch.title)
-                .font(Typo.text(18, .semibold, .headline)).foregroundStyle(Palette.ink).lineLimit(2)
-            Text(watch.currentTotal.map { $0.money(watch.currency) } ?? "–")
-                .font(Typo.price(60, .bold, .largeTitle)).foregroundStyle(Palette.ink)
-                .minimumScaleFactor(0.5).lineLimit(1)
-            ShippingNote(watch: watch)
-            if watch.current != nil {
-                StairLine(watch: watch).frame(maxWidth: .infinity).frame(height: 96).padding(.vertical, 6)
+            if !hit, !typeSize.isAccessibilitySize {
+                Text(T("list.next")).font(Typo.label).foregroundStyle(Palette.muted)
             }
-            if watch.isSoldOut {
-                Text(T("status.soldOut")).font(Typo.text(15, .medium)).foregroundStyle(Palette.up)
-            } else if reached, let target = watch.targetPrice, let total = watch.currentTotal, target - total > 0.004 {
-                Text(T("list.next.below", (target - total).money(watch.currency))).font(Typo.text(15, .medium)).foregroundStyle(Palette.down)
-            } else if let target = watch.targetPrice, let gap = PriceRules.gap(current: watch.currentTotal, target: target), gap > 0 {
-                Text(T("status.gap", gap.money(watch.currency), target.money(watch.currency))).font(Typo.text(15, .medium)).foregroundStyle(Palette.ink)
+            Text(watch.title.isEmpty ? watch.displayShop : watch.title)
+                .font(Typo.text(18, .semibold, .headline)).foregroundStyle(Palette.ink)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+            if hit { hitPart } else if typeSize.isAccessibilitySize {
+                bigPrice
+                StatusText(watch: watch, size: 17)
+                stairs
+                ShippingNote(watch: watch)
+            } else {
+                bigPrice
+                ShippingNote(watch: watch)
+                stairs
+                StatusText(watch: watch, size: 17)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 18)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private var bigPrice: some View {
+        Text(price).font(Typo.price(60, .bold, .largeTitle)).foregroundStyle(Palette.ink)
+            .minimumScaleFactor(0.5).lineLimit(1)
+            .numberEdge(price, size: 60)
+    }
+
+    @ViewBuilder private var stairs: some View {
+        if watch.current != nil {
+            StairLine(watch: watch).frame(maxWidth: .infinity).frame(height: 96).padding(.vertical, 6)
+        }
+    }
+
+    @ViewBuilder private var hitPart: some View {
+        Text(T("hit.title", price)).font(Typo.price(34, .bold, .largeTitle)).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .numberEdge(price, size: 34)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        if let target = watch.targetPrice, let total = watch.currentTotal {
+            if target - total > 0.004 {
+                Text(T("list.next.below", (target - total).money(watch.currency))).font(Typo.text(15, .medium)).foregroundStyle(Palette.down)
+            }
+            ShippingNote(watch: watch)
+            HitStairs(id: watch.uuid, prices: watch.sortedMarks.suffix(10).map { $0.price + max(0, watch.shipping ?? 0) }, target: target)
+                .frame(maxWidth: .infinity).frame(height: 140).padding(.top, 10)
+        }
     }
 }

@@ -16,13 +16,13 @@ struct BoughtView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(T("tab.bought")).font(Typo.head(30)).foregroundStyle(Palette.ink).padding(.top, 16).padding(.bottom, 18)
+                    ScreenTitle(T("tab.bought")).padding(.top, 16).padding(.bottom, 18)
                     if bought.isEmpty {
                         Text(T("bought.empty")).font(Typo.text(17)).foregroundStyle(Palette.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     ForEach(bought) { w in
-                        ReceiptCard(watch: w)
+                        ReceiptCard(watch: w, alone: bought.count == 1)
                             .contextMenu {
                                 Button { w.archived = true; saveAndReplan() } label: { Label(T("bought.done"), systemImage: "checkmark") }
                                 Button(role: .destructive) { context.delete(w); saveAndReplan() } label: { Label(T("action.delete"), systemImage: "trash") }
@@ -93,12 +93,12 @@ struct ClaimButton: View {
                     openURL(url)
                 }
                 .accessibilityIdentifier("claimButton")
-                Text(T("bought.claim.copied")).font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted)
+                Text(T("bought.claim.copied")).font(Typo.label).foregroundStyle(Palette.muted)
             } else {
                 ShareLink(item: Claim.message(watch)) { BlockLabel(title: T("bought.back")) }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("claimButton")
-                Text(T("bought.claim.share")).font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted)
+                Text(T("bought.claim.share")).font(Typo.label).foregroundStyle(Palette.muted)
             }
         }
     }
@@ -107,40 +107,72 @@ struct ClaimButton: View {
 /// Ein Kauf: was es zurückzuholen gibt als größte Zahl, die Treppe mit dem Kaufpunkt, Frist und genau ein Knopf.
 struct ReceiptCard: View {
     let watch: Watch
+    /// Der einzige Kauf bekommt eine höhere Treppe.
+    var alone = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var saving: Double? { Claim.expired(watch) ? nil : Claim.saving(watch) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            NavigationLink(value: watch.uuid) { summary }.buttonStyle(.plain)
-            if saving != nil { ClaimButton(watch: watch) }
-        }
-    }
-
-    private var summary: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(saving.map { T("bought.claimable", $0.money(watch.currency)) } ?? watch.title)
-                .font(Typo.price(34, .bold, .largeTitle)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(zeile).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            BoughtStairs(watch: watch).frame(height: 120)
-            if let d = watch.deadline {
-                let left = PriceRules.daysLeft(until: d)
-                Text(left < 0 ? T("bought.expired") : left == 0 ? T("bought.lastDay") : left == 1 ? T("bought.left.one") : T("bought.left", left))
-                    .font(Typo.text(15, .medium)).foregroundStyle(left < 0 ? Palette.muted : Palette.soon)
+            if typeSize.isAccessibilitySize {
+                // Große Schrift: Betrag, Frist, Knopf passen auf eine Seite, Einzelheiten danach.
+                link { VStack(alignment: .leading, spacing: 8) { headline; deadline } }
+                claim
+                link { VStack(alignment: .leading, spacing: 8) { details; stairs } }
+            } else {
+                link { VStack(alignment: .leading, spacing: 8) { headline; details; stairs; deadline } }
+                claim
             }
         }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
     }
 
-    /// „Akku-Staubsauger · jetzt 369,00 €, bezahlt 399,00 €“.
-    private var zeile: String {
-        let now = (watch.current ?? watch.purchasePrice ?? 0).money(watch.currency)
-        let paid = (watch.purchasePrice ?? 0).money(watch.currency)
-        let preise = T("bought.prices", now, paid)
-        return saving == nil ? preise : watch.title + " · " + preise
+    private func link<Label: View>(@ViewBuilder _ label: () -> Label) -> some View {
+        NavigationLink(value: watch.uuid) {
+            label().frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle()).accessibilityElement(children: .combine)
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder private var claim: some View {
+        if saving != nil { ClaimButton(watch: watch) }
+    }
+
+    @ViewBuilder private var headline: some View {
+        if let saving {
+            let text = T("bought.claimable", saving.money(watch.currency))
+            Text(text).font(Typo.price(34, .bold, .largeTitle)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .numberEdge(text, size: 34)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        } else {
+            Text(watch.title).font(Typo.head(24, .title)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder private var details: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if saving != nil { Text(watch.title).foregroundStyle(Palette.ink) }
+            Text(T("bought.prices", (watch.current ?? watch.purchasePrice ?? 0).money(watch.currency),
+                   (watch.purchasePrice ?? 0).money(watch.currency)))
+        }
+        .font(Typo.text(15)).foregroundStyle(Palette.muted)
+        .fixedSize(horizontal: false, vertical: true)
+        if let code = watch.suggestedCurrency {
+            Text(T("status.currency", code)).font(Typo.text(15, .medium)).foregroundStyle(Palette.up)
+        }
+    }
+
+    private var stairs: some View { BoughtStairs(watch: watch).frame(height: alone ? 190 : 140) }
+
+    @ViewBuilder private var deadline: some View {
+        if let d = watch.deadline {
+            let left = PriceRules.daysLeft(until: d)
+            Text(left < 0 ? T("bought.expired") : left == 0 ? T("bought.lastDay") : left == 1 ? T("bought.left.one") : T("bought.left", left))
+                .font(Typo.text(15, .medium)).foregroundStyle(left < 0 ? Palette.muted : Palette.soon)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 
@@ -152,6 +184,8 @@ struct AddPurchaseSheet: View {
     @State private var shop = ""
     @State private var link = ""
     @State private var price = ""
+    /// Vorgabe ist die Währung des iPhones, am Preis sichtbar und änderbar.
+    @State private var currency = Currencies.device
     @State private var date = Date()
     @State private var days = PriceRules.defaultDeadlineDays
 
@@ -161,10 +195,13 @@ struct AddPurchaseSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(T("add.product"), text: $title)
-                    TextField(T("bought.price"), text: $price).keyboardType(.decimalPad)
-                    TextField(T("add.shop"), text: $shop)
-                    TextField(T("add.linkOptional"), text: $link).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    ClearField(T("add.product"), text: $title)
+                    HStack(spacing: 12) {
+                        ClearField(T("bought.price"), text: $price).keyboardType(.decimalPad)
+                        CurrencyMenu(code: $currency)
+                    }
+                    ClearField(T("add.shop"), text: $shop)
+                    ClearField(T("add.linkOptional"), text: $link).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                     DatePicker(T("bought.date"), selection: $date, in: ...Date(), displayedComponents: .date)
                     Stepper(T("bought.days", days), value: $days, in: 1...365)
                 } footer: {
@@ -182,13 +219,8 @@ struct AddPurchaseSheet: View {
 
     private func save() {
         guard let paid = PriceParser.number(price) else { return }
-        let url = PriceRules.normalizedURL(link)
-        let name = shop.trimmingCharacters(in: .whitespaces)
-        let w = Watch(title: title.trimmingCharacters(in: .whitespaces), shop: name.isEmpty ? (url?.host().map(PriceRules.shortHost) ?? "") : name,
-                      urlString: url?.absoluteString ?? "", price: paid, source: .manual, now: date)
-        w.purchasedAt = date
-        w.purchasePrice = paid
-        w.deadline = Calendar.current.date(byAdding: .day, value: days, to: date)
+        let w = Watch.purchase(title: title.trimmingCharacters(in: .whitespaces), shop: shop.trimmingCharacters(in: .whitespaces),
+                               link: link, paid: paid, currency: currency, date: date, days: days)
         context.insert(w)
         try? context.save()
         Haptics.success()
@@ -196,7 +228,7 @@ struct AddPurchaseSheet: View {
         Task {
             _ = await Reminders.requestPermission()
             await WatchService.replanDeadlines(context)
-            if url != nil {
+            if w.url != nil {
                 await WatchService.check(w)
                 try? context.save()
             }

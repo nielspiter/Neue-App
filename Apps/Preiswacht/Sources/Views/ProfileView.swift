@@ -10,12 +10,20 @@ struct ProfileView: View {
     @AppStorage(Prefs.alarmsKey) private var alarms = true
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
 
-    private var saved: Double {
-        watches.reduce(0) { sum, w in
-            guard let first = w.sortedMarks.first?.price else { return sum }
-            let paid = w.purchasePrice ?? 0
-            return w.isPurchased && paid > 0 && paid < first ? sum + (first - paid) : sum
+    /// Ersparnis je Währung; verschiedene Währungen werden nie zusammengezählt.
+    struct Saved: Identifiable, Equatable {
+        let currency: String
+        let amount: Double
+        var id: String { currency }
+    }
+
+    static func saved(_ watches: [Watch]) -> [Saved] {
+        var sums: [String: Double] = [:]
+        for w in watches where w.isPurchased {
+            guard let first = w.sortedMarks.first?.price, let paid = w.purchasePrice, paid > 0, paid < first else { continue }
+            sums[w.currency, default: 0] += first - paid
         }
+        return sums.sorted { $0.value > $1.value }.map { Saved(currency: $0.key, amount: $0.value) }
     }
 
     var body: some View {
@@ -34,12 +42,8 @@ struct ProfileView: View {
                         NavigationLink { DataSheetView() } label: { IchPfeilZeile(titel: T("me.datasheet")) }.buttonStyle(.plain)
                     }
                     IchTeil(T("me.settings")) {
-                        IchZeile(T("settings.language")) {
-                            Picker(T("settings.language"), selection: $language) {
-                                Text(T("settings.language.system")).tag("")
-                                ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
-                            }
-                            .labelsHidden()
+                        IchAuswahl(T("settings.language"), wahl: $language, werte: [""] + AppLang.codes) {
+                            $0.isEmpty ? T("settings.language.system") : AppLang.nativeName($0)
                         }
                         IchZeile(T("settings.alarms")) { Toggle(T("settings.alarms"), isOn: $alarms).labelsHidden() }
                             .onChange(of: alarms) { _, on in
@@ -48,13 +52,8 @@ struct ProfileView: View {
                                     await WatchService.planDeadlines(watches)
                                 }
                             }
-                        IchZeile(T("settings.appearance")) {
-                            Picker(T("settings.appearance"), selection: $appearance) {
-                                Text(T("settings.appearance.system")).tag(0)
-                                Text(T("settings.appearance.light")).tag(1)
-                                Text(T("settings.appearance.dark")).tag(2)
-                            }
-                            .labelsHidden()
+                        IchAuswahl(T("settings.appearance"), wahl: $appearance, werte: [0, 1, 2]) {
+                            T(["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"][$0])
                         }
                     }
                     IchAllgemein(datenschutz: T("sheet.out.1") + " " + T("sheet.out.2"), mitFotoDienst: true, onAllesLoeschen: deleteAll)
@@ -67,30 +66,27 @@ struct ProfileView: View {
         }
     }
 
-    /// Kleinster Abstand zu einem Wunschpreis: So weit ist die erste Ersparnis entfernt.
-    private var nextGap: (Double, String)? {
-        watches.filter { !$0.isPurchased && !$0.archived }.compactMap { w -> (Double, String)? in
-            guard let gap = PriceRules.gap(current: w.currentTotal, target: w.targetPrice), gap > 0 else { return nil }
-            return (gap, w.currency)
-        }
-        .min { $0.0 < $1.0 }
-    }
-
-    /// Kopf: „Gespart“ groß, sobald es etwas zu zeigen gibt; bei null der Weg dorthin statt „0,00 €“ (Design-Abnahme D6).
+    /// Kopf: „Gespart“ groß, sobald es etwas zu zeigen gibt; sonst, wie viele Preise bewacht werden.
     /// Gespart = erster gemessener Preis minus Kaufpreis, nur bei gekauften Wachen, die billiger als am Anfang gekauft wurden.
     private var savedHeader: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(T("tab.me")).font(Typo.head(28)).foregroundStyle(Palette.ink)
-            if saved > 0 {
+        let saved = Self.saved(watches)
+        let active = watches.filter { !$0.isPurchased && !$0.archived }.count
+        return VStack(alignment: .leading, spacing: 6) {
+            ScreenTitle(T("tab.me"))
+            if !saved.isEmpty {
                 Text(T("me.saved")).font(Typo.label).foregroundStyle(Palette.muted).padding(.top, 8)
-                Text(saved.money())
-                    .font(Typo.price(56, .bold, .largeTitle)).foregroundStyle(Palette.down)
-                    .minimumScaleFactor(0.5).lineLimit(1)
+                ForEach(saved) { s in
+                    let text = s.amount.money(s.currency)
+                    Text(text)
+                        .font(Typo.price(saved.count == 1 ? 56 : 34, .bold, .largeTitle)).foregroundStyle(Palette.down)
+                        .minimumScaleFactor(0.5).lineLimit(1)
+                        .numberEdge(text, size: saved.count == 1 ? 56 : 34)
+                }
                 Text(T("me.saved.hint")).font(Typo.text(13, .medium)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text(nextGap.map { T("me.saved.next", $0.0.money($0.1)) } ?? T("me.saved.none"))
-                    .font(Typo.head(24, .title)).foregroundStyle(Palette.ink)
+                Text(active > 0 ? T("me.count", active) : T("me.saved.none"))
+                    .font(Typo.head(active > 0 ? 28 : 20, .title)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
             }
@@ -105,10 +101,15 @@ struct ProfileView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func deleteAll() {
-        try? context.delete(model: Watch.self)
+    /// Alle Wachen und Käufe einzeln löschen, dazu die Einstellungen.
+    static func erase(_ context: ModelContext, defaults: UserDefaults = .standard) {
+        for w in (try? context.fetch(FetchDescriptor<Watch>())) ?? [] { context.delete(w) }
         try? context.save()
-        UserDefaults.standard.set([String](), forKey: Prefs.waitingLinksKey)
+        Prefs.reset(defaults)
+    }
+
+    private func deleteAll() {
+        Self.erase(context)
         _ = ShareInbox.shared.drain()
         Task { await WatchService.planDeadlines([]) }
     }
