@@ -24,7 +24,7 @@ export const recipe: AnalysisRecipe = {
 Rules:
 - plant_name: the common name of the plant in ${languageName(language)} (best guess, may be a genus).
 - problem: a short title of what is visible, at most 6 words (e.g. "Yellow leaves, brown edges").
-- quick_fix: the ONE thing that helps right now, one or two short sentences, concrete (what, how much, how often).
+- quick_fix: the ONE thing that helps right now, as a short imperative of at most six words, concrete (e.g. "Two weeks without watering"). Details belong in steps.
 - causes: up to 3 likely causes, most likely first, each with likelihood "high", "medium" or "low" and "check": how the user can confirm it in under a minute (e.g. "Soil smells musty, leaves yellow from the bottom up"). Common causes: overwatering and root rot, underwatering, too much or too little light, sunburn, cold or draught, nutrient deficiency, pests (spider mites, aphids, mealybugs, scale, fungus gnats, thrips), fungal or bacterial leaf spots, mildew, repotting stress, natural ageing of old leaves.
 - steps: 2 to 5 short steps in order. Prefer mechanical and household measures (isolate, cut off, wipe, shower, change watering, move). Do not give dosages of pesticides or fungicides; if one is really needed, say to follow the product label.
 - recheck_days: days until a follow-up photo makes sense (3 to 30).

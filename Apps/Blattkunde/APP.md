@@ -23,3 +23,5 @@ Begründung je Bildschirm (`BEGRUENDUNG.md`), Vorstellung (`VORSTELLUNG.md`).
 
 ## Wünsche an den Kern
 - Demo-Ergebnis je Rezept-ID (heute ein gemeinsames Demo-JSON für Bestimmen und Doktor).
+- Foto zum Ergebnis hinzufügen (Prüfung 22.12., Blattkunde-P2): „Noch ein Foto“ soll die ersten Fotos behalten und nicht als neue Auswertung zählen. Bis dahin sagt der Knopf ehrlich „Neu aufnehmen … zählt als neue Bestimmung“.
+- Sprache der Kern-Seiten sofort wechseln (Blattkunde-P6): heute erst nach Neustart; die App zeigt dazu einen Hinweis im Profil.

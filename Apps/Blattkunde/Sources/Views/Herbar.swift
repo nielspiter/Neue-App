@@ -2,7 +2,8 @@ import SwiftUI
 import PhotoCore
 
 /// Grundstil nach Projektstandard Design (koordination/DESIGN_STANDARD.md, 14.12.2026 23:25): weiß/kühles Hellgrau, feine Karten,
-/// iOS-Systemschrift, EINE frische Akzentfarbe (Veilchen-Violett; Petrol-Türkis war zuerst von Fangbuch reserviert). Ersetzt den Stil „Herbarbeleg“ (zu schwer).
+/// iOS-Systemschrift, EINE Akzentfarbe: Jadegrün #12805C (Prüfung 22.12., Blattkunde-D2: Violett wirkte wie KI-Standard und passte nicht zu Pflanzen).
+/// Ersetzt den Stil „Herbarbeleg“ (zu schwer).
 /// Alle Stil-Werte stehen hier zentral; die Namen (`violet`, `ochre`, `night`) bleiben aus der ersten Fassung, damit die Ansichten unverändert bleiben.
 ///
 /// Grundstil (Entscheidung 18.12.2026 nach Blindprüfung, koordination/entscheidungen/pflanzen.md): „Lichtblatt“ = kühles Hellgrau,
@@ -29,23 +30,28 @@ enum Herb {
     static let style = HerbStyle.current
 
     /// Hintergrund: Weiß (Haarlinie, Kühlbogen) bzw. kühles Hellgrau (Lichtblatt).
-    static let sheet = style == .lichtblatt ? dynamic(0xF6F7F9, 0x0B0B0F) : dynamic(0xFFFFFF, 0x0B0B0F)
+    static let sheet = style == .lichtblatt ? dynamic(0xF6FAF8, 0x0B0B0F) : dynamic(0xFFFFFF, 0x0B0B0F)
     /// Fläche: Weiß (Haarlinie, Lichtblatt) bzw. kühles Hellgrau (Kühlbogen).
     static let card = style == .kuehlbogen ? dynamic(0xF6F7F9, 0x1A1B21) : dynamic(0xFFFFFF, 0x16171C)
     /// Schrift.
-    static let ink = dynamic(0x111318, 0xF2F3F5)
+    static let ink = dynamic(0x10201A, 0xF2F3F5)
     /// Nebentext: etwas dunkler als Standardgrau, damit er auch auf Hellgrau gut lesbar bleibt (Kontrast > 5:1, Blindprüfung 18.12.).
     static let mute = dynamic(0x585E6B, 0xA7AEBA)
     /// Feine Linien.
     static let line = dynamic(0xECEDF0, 0x2A2C33)
-    /// Akzent Veilchen-Violett (Name aus Fassung 1).
-    static let violet = dynamic(0x6A4BE0, 0xA48BFF)
+    /// Akzent Jadegrün (Name `violet` aus Fassung 1; Weiß darauf 5,0:1).
+    static let violet = dynamic(0x12805C, 0x3FBF8F)
     /// Helle Tönung des Akzents (Name aus Fassung 1).
-    static let ochre = dynamic(0xF0ECFD, 0x241B45)
-    /// Hauptknopf: Schwarz (im Dunkelmodus hell).
-    static let night = dynamic(0x111318, 0xF2F3F5)
+    static let ochre = dynamic(0xE3F3EC, 0x12291F)
+    /// Hauptknopf: dieselbe Akzentfarbe, nur EINE Knopffarbe (D2).
+    static let night = dynamic(0x12805C, 0x3FBF8F)
     /// Schrift auf dem Hauptknopf.
-    static let onNight = dynamic(0xFFFFFF, 0x111318)
+    static let onNight = dynamic(0xFFFFFF, 0x0B1A14)
+    /// Herbarblatt (D1): weißes Blatt mit feinem grünlich-grauem Rand.
+    static let paper = dynamic(0xFFFFFF, 0x16171C)
+    static let paperLine = dynamic(0xDCE5E0, 0x2A2C33)
+    /// Gießtag-Tropfen (D5).
+    static let water = dynamic(0x1687C9, 0x5DB4E8)
     /// Warnfläche für Gift (sachlich: Ampel), sehr hell.
     static let warnTint = dynamic(0xFFF1EC, 0x3A1F18)
     static let warn = dynamic(0xD9480F, 0xFF8A5C)
@@ -222,17 +228,17 @@ struct Sheet<Content: View>: View {
     }
 }
 
-/// Hauptknopf in Pillenform: schwarz (Standard) oder Akzent.
+/// Hauptknopf in Pillenform, immer in der Akzentfarbe.
 struct BlockButtonStyle: ButtonStyle {
     var violet = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(violet ? Color.white : Herb.onNight)
+            .foregroundStyle(Herb.onNight)
             .padding(.horizontal, 18)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Capsule().fill(violet ? Herb.violet : Herb.night))
+            .background(Capsule().fill(Herb.night))
             .opacity(configuration.isPressed ? 0.85 : 1)
     }
 }
@@ -256,6 +262,10 @@ struct ToxicBand: View {
     let toxicity: Toxicity
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 10) { content }
+    }
+
+    @ViewBuilder private var content: some View {
         if let title = Household.warningTitle(toxicity) {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "exclamationmark.triangle.fill")
@@ -263,6 +273,9 @@ struct ToxicBand: View {
                     .foregroundStyle(Herb.warn)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Herb.ink)
+                    if let line = Household.householdLine(toxicity) {
+                        Text(line).font(.system(size: 14, weight: .medium)).foregroundStyle(Herb.warn)
+                    }
                     Text(detail).font(.system(size: 14)).foregroundStyle(Herb.mute)
                 }
                 Spacer(minLength: 0)
@@ -271,7 +284,14 @@ struct ToxicBand: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Herb.warnTint))
             .accessibilityElement(children: .combine)
+            // Raster bleibt immer sichtbar: „unbekannt“ und der eigene Haushalt dürfen nie verschwinden (Blattkunde-P1).
+            ToxicGrid(toxicity: toxicity)
         } else {
+            if let line = Household.householdLine(toxicity) {
+                Label(line, systemImage: "questionmark.circle")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Herb.warn)
+            }
             ToxicGrid(toxicity: toxicity)
         }
     }
@@ -309,10 +329,16 @@ struct ToxicGrid: View {
 
     private func cell(_ who: String, _ level: ToxicLevel, highlighted: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(who).font(.system(size: 13, weight: .medium)).foregroundStyle(highlighted ? Herb.violet : Herb.mute)
+            HStack(spacing: 4) {
+                Text(who).font(.system(size: 13, weight: highlighted ? .semibold : .medium)).foregroundStyle(highlighted ? Herb.ink : Herb.mute)
+                if highlighted {
+                    Image(systemName: "house.fill").font(.system(size: 10)).foregroundStyle(Herb.violet)
+                        .accessibilityLabel(T("tox.household.mark"))
+                }
+            }
             Text(level.label)
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(level.isHarmful ? Herb.warn : Herb.ink)
+                .foregroundStyle(level.isHarmful || (highlighted && level == .unknown) ? Herb.warn : Herb.ink)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -362,6 +388,54 @@ struct SpecimenThumb: View {
         .frame(width: size, height: size)
         .background(Herb.ochre)
         .clipShape(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
+    }
+}
+
+/// Markenzeichen: das Herbarblatt (Prüfung 22.12., Blattkunde-D1). Jede Pflanze mit ihrem eigenen Foto auf weißem Blatt
+/// (feiner Rand, kleiner Radius, Foto 3:4), darunter Name, lateinischer Name und Belegnummer.
+struct SpecimenSheet: View {
+    let specimen: Specimen
+    let analysis: PlantID?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Color.clear
+                .aspectRatio(3.0 / 4.0, contentMode: .fit)
+                .overlay {
+                    if let photo = specimen.photo, let image = UIImage(data: photo) {
+                        Image(uiImage: image).resizable().scaledToFill()
+                    } else {
+                        ZStack {
+                            Herb.ochre
+                            LeafGlyph().padding(28)
+                        }
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(analysis?.commonName ?? specimen.displayName)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Herb.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                if let botanical = analysis?.botanicalName, !botanical.isEmpty {
+                    Text(botanical)
+                        .font(.system(size: 13).italic())
+                        .foregroundStyle(Herb.mute)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                Text(T("label.short", Ledger.format(specimen.number)))
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundStyle(Herb.violet)
+                    .padding(.top, 2)
+            }
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Herb.paper))
+        .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Herb.paperLine, lineWidth: 1))
+        .shadow(color: .black.opacity(0.04), radius: 6, y: 3)
     }
 }
 

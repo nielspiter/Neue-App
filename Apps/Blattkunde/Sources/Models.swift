@@ -52,14 +52,22 @@ struct Care: Codable, Equatable {
     var soil: String
     var temperature: String
     var fertilize: String
+    /// Düngeabstand in Tagen (0 = nicht düngen / unbekannt), Prüfung 22.12. Blattkunde-P7.
+    var fertilizeEveryDays: Int = 0
+    /// Lichtbedarf 0–4 (wie der Lichtmesser: 0 dunkel … 4 volle Sonne), -1 = unbekannt. Blattkunde-P8.
+    var lightLevel: Int = -1
 
     enum CodingKeys: String, CodingKey {
         case waterEveryDays = "water_every_days", water, light, soil, temperature, fertilize
+        case fertilizeEveryDays = "fertilize_every_days", lightLevel = "light_level"
     }
 
     static let empty = Care(waterEveryDays: 0, water: "", light: "", soil: "", temperature: "", fertilize: "")
 
-    init(waterEveryDays: Int, water: String, light: String, soil: String, temperature: String, fertilize: String) {
+    init(waterEveryDays: Int, water: String, light: String, soil: String, temperature: String, fertilize: String,
+         fertilizeEveryDays: Int = 0, lightLevel: Int = -1) {
+        self.fertilizeEveryDays = fertilizeEveryDays
+        self.lightLevel = lightLevel
         self.waterEveryDays = waterEveryDays
         self.water = water
         self.light = light
@@ -76,6 +84,9 @@ struct Care: Codable, Equatable {
         soil = (try? c.decode(String.self, forKey: .soil)) ?? ""
         temperature = (try? c.decode(String.self, forKey: .temperature)) ?? ""
         fertilize = (try? c.decode(String.self, forKey: .fertilize)) ?? ""
+        fertilizeEveryDays = min(max((try? c.decode(Int.self, forKey: .fertilizeEveryDays)) ?? 0, 0), 120)
+        let level = (try? c.decode(Int.self, forKey: .lightLevel)) ?? -1
+        lightLevel = (0...4).contains(level) ? level : -1
     }
 }
 
@@ -250,6 +261,11 @@ final class Specimen {
     /// Eigener Name („Monstera im Flur“), leer = Name aus der Bestimmung.
     var nickname: String = ""
     var place: String = ""
+    /// Pflegeverlauf (Blattkunde-P7): Gieß- und Düngetage, als JSON gespeichert, damit ältere Daten ohne Umbau weiterlaufen.
+    var careLogData: Data?
+    var lastFertilized: Date?
+    /// Eigener Düngeabstand (Tage). 0 = Vorschlag der KI.
+    var fertilizeEveryDaysOverride: Int = 0
 
     init(number: Int, analysis: PlantID, photo: Data?, inGarden: Bool, createdAt: Date = .now) {
         self.number = number
@@ -270,6 +286,23 @@ final class Specimen {
     var waterEveryDays: Int {
         waterEveryDaysOverride > 0 ? waterEveryDaysOverride : (analysis?.care.waterEveryDays ?? 0)
     }
+
+    var fertilizeEveryDays: Int {
+        fertilizeEveryDaysOverride > 0 ? fertilizeEveryDaysOverride : (analysis?.care.fertilizeEveryDays ?? 0)
+    }
+
+    var careLog: [CareEvent] {
+        get { careLogData.flatMap { try? JSONDecoder().decode([CareEvent].self, from: $0) } ?? [] }
+        set { careLogData = try? JSONEncoder().encode(Array(newValue.sorted { $0.date > $1.date }.prefix(200))) }
+    }
+}
+
+/// Ein Eintrag im Pflegeverlauf.
+struct CareEvent: Codable, Equatable, Identifiable {
+    enum Kind: String, Codable { case water, fertilize }
+    var kind: Kind
+    var date: Date
+    var id: String { "\(kind.rawValue)-\(date.timeIntervalSince1970)" }
 }
 
 /// Fall des Pflanzen-Doktors mit Nachkontrolle.
@@ -281,6 +314,16 @@ final class DoctorCase {
     var diagnosisData: Data?
     var recheckAt: Date?
     var closedAt: Date?
+    /// Kontrollfoto der Nachkontrolle (Blattkunde-P5): zweites Foto mit Datum, vorher/nachher im Fall.
+    @Attribute(.externalStorage) var followUpPhoto: Data?
+    var followUpAt: Date?
+    /// Abgehakte Schritte (Nummern, durch Komma getrennt), Blattkunde-D6.
+    var doneStepsRaw: String = ""
+
+    var doneSteps: Set<Int> {
+        get { Set(doneStepsRaw.split(separator: ",").compactMap { Int($0) }) }
+        set { doneStepsRaw = newValue.sorted().map(String.init).joined(separator: ",") }
+    }
 
     init(number: Int, diagnosis: Diagnosis, photo: Data?, createdAt: Date = .now) {
         self.number = number

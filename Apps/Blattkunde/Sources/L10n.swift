@@ -81,6 +81,8 @@ extension Double {
 /// Zeile „Sprache“ im Profil.
 struct LanguagePicker: View {
     @AppStorage(PlantLanguage.key) private var language = ""
+    /// Sprache beim Start: Die allgemeinen Seiten (Bezahlseite, Zustimmung) wechseln erst nach einem Neustart (Blattkunde-P6).
+    private static let atLaunch = UserDefaults.standard.string(forKey: PlantLanguage.key) ?? ""
 
     var body: some View {
         Picker(T("profile.language"), selection: Binding(get: { language }, set: { PlantLanguage.choose($0); language = $0 })) {
@@ -88,6 +90,11 @@ struct LanguagePicker: View {
             ForEach(PlantLanguage.options, id: \.id) { option in
                 Text(option.name).tag(option.id)
             }
+        }
+        if language != Self.atLaunch {
+            Text(T("profile.language.restart"))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
         }
     }
 }

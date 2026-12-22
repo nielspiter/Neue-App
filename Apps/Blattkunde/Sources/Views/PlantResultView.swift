@@ -202,19 +202,23 @@ struct PlantResultView: View {
     // MARK: Aktionen
 
     private var actions: some View {
-        HStack(spacing: 0) {
+        // Ein Hauptknopf, „Ins Herbar“ als Textlink darunter (Prüfung 22.12., Blattkunde-D4).
+        VStack(spacing: 6) {
             Button { save(inGarden: true) } label: {
                 Label(T("result.garden"), systemImage: "plus")
             }
             .buttonStyle(BlockButtonStyle())
             Button { save(inGarden: false) } label: {
                 Text(T("result.herbar"))
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Herb.violet)
+                    .frame(maxWidth: .infinity, minHeight: 36)
             }
-            .buttonStyle(BlockButtonStyle(violet: true))
-            .frame(maxWidth: 150)
+            .buttonStyle(.plain)
         }
         .padding(.horizontal, 20)
-        .padding(.vertical, 10)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
         .background(Herb.sheet)
     }
 
@@ -224,7 +228,10 @@ struct PlantResultView: View {
         try? context.save()
         Achievements.evaluate(specimens: specimens + [specimen], cases: cases, badges: badges)
         core.notePositiveMoment()
-        Task { await Watering.schedule(for: specimen) }
+        Task {
+            if inGarden { await Watering.offerRemindersIfNeeded() }
+            await Watering.schedule(for: specimen)
+        }
         onDone(inGarden ? "garden" : "start")
     }
 

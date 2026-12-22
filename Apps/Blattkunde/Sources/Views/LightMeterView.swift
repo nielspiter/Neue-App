@@ -2,6 +2,9 @@ import SwiftUI
 
 /// Lichtmesser (Soll P7): große leichte Zahl, Stufe als fünf feine Balken, Einordnung in Worten. Ehrlich als Schätzwert.
 struct LightMeterView: View {
+    /// Lichtbedarf der Pflanze 0–4 (-1 = ohne Pflanze/unbekannt) und ihr Name, wenn aus dem Garten geöffnet.
+    var target: Int = -1
+    var plantName: String = ""
     @StateObject private var meter = LightMeter()
     @Environment(\.dismiss) private var dismiss
 
@@ -47,6 +50,12 @@ struct LightMeterView: View {
                     }
                     .accessibilityHidden(true)
                     Sheet {
+                        if let verdict = LightMath.fits(level: level, target: target), meter.lux > 0 {
+                            Text(T(verdict < 0 ? "light.plant.dark" : verdict > 0 ? "light.plant.bright" : "light.plant.fits", plantName))
+                                .font(HerbFont.text(16, weight: .bold))
+                                .foregroundStyle(verdict == 0 ? Herb.violet : Herb.warn)
+                                .padding(.bottom, 4)
+                        }
                         Text(T(Self.fitKeys[level]))
                             .font(HerbFont.text(15))
                             .foregroundStyle(Herb.ink)

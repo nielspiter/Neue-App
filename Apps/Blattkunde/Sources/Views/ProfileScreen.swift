@@ -9,6 +9,7 @@ struct ProfileScreen: View {
     @AppStorage(Household.remindersKey) private var reminders = false
     @AppStorage(Household.reminderHourKey) private var reminderHour = 8
     @Query private var specimens: [Specimen]
+    @Query private var cases: [DoctorCase]
     @State private var household = Set(Household.members)
 
     var body: some View {
@@ -82,7 +83,8 @@ struct ProfileScreen: View {
     }
 
     private func deleteAll() {
-        Reminders.cancel(specimens.map { "pflanzen.water.\($0.number)" })
+        // Alle Erinnerungen mit löschen: Gießen/Düngen je Pflanze und die Nachkontrolle je Fall (Blattkunde-P5).
+        Reminders.cancel(specimens.flatMap { Watering.reminderIDs($0.number) } + cases.map { "pflanzen.recheck.\($0.number)" })
         try? context.delete(model: Specimen.self)
         try? context.delete(model: DoctorCase.self)
         try? context.save()

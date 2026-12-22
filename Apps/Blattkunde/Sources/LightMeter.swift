@@ -23,6 +23,15 @@ enum LightMath {
     }
 
     /// Gerundet für die Anzeige (keine Scheingenauigkeit).
+    /// Passt der Platz zur Pflanze? (Blattkunde-P8) Bedarf 0–4 von der KI; eine Stufe heller ist noch gut.
+    /// -1 = zu dunkel, 0 = passt, 1 = zu hell, nil = Bedarf unbekannt.
+    static func fits(level: Int, target: Int) -> Int? {
+        guard (0...4).contains(target) else { return nil }
+        if level < target { return -1 }
+        if level > target + 1 { return 1 }
+        return 0
+    }
+
     static func rounded(_ lux: Double) -> Int {
         switch lux {
         case ..<100: return Int((lux / 10).rounded()) * 10

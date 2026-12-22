@@ -7,6 +7,7 @@
 4-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -doctorShot YES
 5-doktor -shotStage 2 -seedDemo YES -startTab doctor
 5-garten -shotStage 2 -seedDemo YES -startTab garden
+5-herbar -shotStage 2 -seedDemo YES -startTab garden -gardenRegister herbar
 6-profil -shotStage 2 -seedDemo YES -startTab profile
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 9-start-haarlinie -shotStage 2 -seedDemo YES -grundstil haarlinie

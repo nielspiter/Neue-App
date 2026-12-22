@@ -31,6 +31,8 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
+            // Start hat einen eigenen großen Knopf „Foto aufnehmen“: dort kein zweiter Kameraknopf (Blattkunde-D3).
+            hidesScanButtonOn: ["start"],
             labelsAllTabs: true,
             onScan: { showScan = true }
         )
@@ -112,6 +114,12 @@ struct RootView: View {
 /// Beispiel-Garten für Bildschirmfotos und den ersten Eindruck im Demo-Modus.
 @MainActor
 enum DemoGarden {
+    /// Gemeinfreies Beispielfoto aus Resources/DemoPhotos (Wikimedia Commons, CC0/gemeinfrei; Quellen in DemoPhotos/QUELLEN.md).
+    static func photo(_ name: String) -> Data? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
+        return try? Data(contentsOf: url)
+    }
+
     static func seed(context: ModelContext) {
         let calendar = Calendar.current
         func day(_ n: Int) -> Date { calendar.date(byAdding: .day, value: n, to: .now) ?? .now }
@@ -123,12 +131,14 @@ enum DemoGarden {
             let analysis = PlantID(
                 isPlant: true, commonName: entry[0], botanicalName: entry[1], family: entry[3], confidence: "high",
                 features: [], lookalikes: [],
-                toxicity: Toxicity(humans: index == 4 ? .mild : .safe, dogs: index == 0 || index == 4 ? .toxic : .safe,
-                                   cats: index == 0 || index == 4 ? .toxic : .safe, note: "", source: "ASPCA"),
-                care: Care(waterEveryDays: every, water: "", light: "", soil: "", temperature: "", fertilize: ""),
+                // Fensterblatt (0): giftig für Hund und Katze, leicht für Kinder; Farn (3): Gift unbekannt (zeigt „unbekannt“).
+                toxicity: Toxicity(humans: index == 0 ? .mild : (index == 3 ? .unknown : .safe), dogs: index == 0 ? .toxic : (index == 3 ? .unknown : .safe),
+                                   cats: index == 0 ? .toxic : (index == 3 ? .unknown : .safe), note: "", source: "ASPCA"),
+                care: Care(waterEveryDays: every, water: "", light: "", soil: "", temperature: "", fertilize: "",
+                           fertilizeEveryDays: 14, lightLevel: index == 1 ? 4 : 2),
                 kind: "houseplant"
             )
-            let specimen = Specimen(number: number, analysis: analysis, photo: nil, inGarden: true, createdAt: day(-30 + index))
+            let specimen = Specimen(number: number, analysis: analysis, photo: photo("garden-\(index)"), inGarden: true, createdAt: day(-30 + index))
             specimen.lastWatered = day(-((index * 2) % max(every, 1)))
             context.insert(specimen)
         }
@@ -137,14 +147,14 @@ enum DemoGarden {
             number += 1
             let analysis = PlantID(isPlant: true, commonName: entry[0], botanicalName: entry[1], family: entry[2], confidence: offset == 0 ? "high" : "medium",
                                    toxicity: Toxicity(humans: .safe, dogs: .safe, cats: .safe, note: "", source: ""), kind: "wild")
-            context.insert(Specimen(number: number, analysis: analysis, photo: nil, inGarden: false, createdAt: day(-2 - offset)))
+            context.insert(Specimen(number: number, analysis: analysis, photo: photo("herbar-\(offset)"), inGarden: false, createdAt: day(-2 - offset)))
         }
         let diagnosis = Diagnosis(
             isPlant: true, plantName: entries.first?.first ?? "", problem: T("demo.case.problem"), quickFix: T("demo.case.fix"),
             causes: [Cause(title: T("demo.case.c1"), likelihood: "high", check: T("demo.case.c1.check"))],
             steps: [], recheckDays: 14, severity: "mild"
         )
-        context.insert(DoctorCase(number: 7, diagnosis: diagnosis, photo: nil, createdAt: day(-3)))
+        context.insert(DoctorCase(number: 7, diagnosis: diagnosis, photo: photo("doctor-0"), createdAt: day(-3)))
         try? context.save()
     }
 }

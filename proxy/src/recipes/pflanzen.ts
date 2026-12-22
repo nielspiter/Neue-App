@@ -24,7 +24,7 @@ export const recipe: AnalysisRecipe = {
     features: arr(str),
     lookalikes: arr(obj({ common_name: str, botanical_name: str, difference: str })),
     toxicity: obj({ humans: level, dogs: level, cats: level, note: str, source: str }),
-    care: obj({ water_every_days: int, water: str, light: str, soil: str, temperature: str, fertilize: str }),
+    care: obj({ water_every_days: int, fertilize_every_days: int, light_level: int, water: str, light: str, soil: str, temperature: str, fertilize: str }),
     kind: oneOf("houseplant", "garden", "wild", "tree", "other"),
     tip: str,
   }),
@@ -37,7 +37,7 @@ Rules:
 - lookalikes: 1 or 2 plants it is often confused with, each with the ONE visible difference in one short sentence. Prefer look-alikes that differ in toxicity.
 - toxicity for humans (especially small children), dogs and cats: "safe", "mild" (irritation, stomach upset), "toxic" (serious poisoning possible) or "unknown". Base it on recognised references such as the ASPCA toxic plant list or national poison information centres and name the source in "source". If the species is uncertain and any likely candidate is toxic, rate it as toxic. Never rate a plant "safe" unless you are sure about the species. note: one short sentence on what happens (e.g. "sap irritates mouth and throat").
 - Never say a plant is edible, tasty or safe to eat, and never give medicinal or herbal uses, also not in tip or care.
-- care: water_every_days is the typical watering interval in days for an indoor or garden plant in summer (0 for wild plants that need no watering); water, light, soil, temperature and fertilize are each one short practical sentence. For wild plants and trees write what kind of place they grow in instead of care instructions.
+- care: water_every_days is the typical watering interval in days for an indoor or garden plant in summer (0 for wild plants that need no watering); fertilize_every_days is the typical fertilizing interval in days during the growing season (0 if it needs no fertilizer or for wild plants); light_level is the light the plant needs on a 0–4 scale (0 shade/dark corner, 1 low light, 2 bright indirect light, 3 some direct sun, 4 full sun), -1 if unknown; water, light, soil, temperature and fertilize are each one short practical sentence. For wild plants and trees write what kind of place they grow in instead of care instructions.
 - kind: "houseplant", "garden", "wild", "tree" or "other".
 - Mushrooms, lichens or other fungi: set is_fungus to true, is_plant to false, leave names empty and explain in tip that the app does not identify fungi. Never name a mushroom.
 - If the photos show no plant (an object, a person, an animal, a screen with a picture of nothing plant-like), set is_plant to false, leave names empty and say in tip what to photograph instead. Artificial plants: is_plant false and say so in tip.

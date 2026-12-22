@@ -13,6 +13,13 @@ struct StartView: View {
     @Query(sort: \Specimen.createdAt, order: .reverse) private var specimens: [Specimen]
     @Query(sort: \DoctorCase.createdAt, order: .reverse) private var cases: [DoctorCase]
     @State private var showsLight = false
+    @Environment(\.modelContext) private var context
+
+    private func markWatered(_ plant: Specimen) {
+        Watering.markWatered(plant)
+        try? context.save()
+        Task { await Watering.schedule(for: plant) }
+    }
 
     /// Gartenpflanzen, die heute (oder überfällig) gegossen werden wollen.
     private var dueToday: [Specimen] {
@@ -23,50 +30,40 @@ struct StartView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 24) {
                 header
-                Sheet { identifyBlock }
-                Sheet { todayBlock }
+                Button(action: onScan) {
+                    Label(T("start.photo"), systemImage: "camera")
+                }
+                .buttonStyle(BlockButtonStyle())
+                .accessibilityHint(T("start.scan.hint"))
+
+                todayBlock
 
                 if let latest = specimens.first, let analysis = latest.analysis {
                     VStack(alignment: .leading, spacing: 10) {
                         SectionHead(title: T("start.latest"), trailing: T("start.counts", specimens.count, specimens.filter(\.inGarden).count))
-                            .padding(.top, 4)
                         LatestSpecimenCard(specimen: latest, analysis: analysis)
-                        ToxicGrid(toxicity: analysis.toxicity)
                     }
                 } else {
                     EmptySpecimenCard(onScan: onScan)
                 }
 
-                if let open = cases.first(where: \.isOpen) {
-                    OpenCaseRow(doctorCase: open)
-                } else {
-                    Button(action: onDoctor) {
-                        Label(T("start.doctor"), systemImage: "stethoscope")
-                    }
-                    .buttonStyle(OutlineButtonStyle())
-                }
-
-                Button { showsLight = true } label: {
-                    HStack(alignment: .center, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("start.light")).font(.system(size: 16, weight: .medium)).foregroundStyle(Herb.ink)
-                            Text(T("start.light.body")).font(.system(size: 14)).foregroundStyle(Herb.mute)
+                VStack(spacing: 0) {
+                    if let open = cases.first(where: \.isOpen) {
+                        Button(action: onDoctor) { OpenCaseRow(doctorCase: open) }.buttonStyle(.plain)
+                    } else {
+                        Button(action: onDoctor) {
+                            StartRow(symbol: "stethoscope", title: T("start.doctor"), detail: T("start.doctor.body"))
                         }
-                        Spacer()
-                        Image(systemName: "sun.max").font(.system(size: 18, weight: .light)).foregroundStyle(Herb.violet)
-                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Herb.mute)
+                        .buttonStyle(.plain)
                     }
-                    .contentShape(Rectangle())
+                    HairLine()
+                    Button { showsLight = true } label: {
+                        StartRow(symbol: "sun.max", title: T("start.light"), detail: T("start.light.body"))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
-                .padding(Herb.style == .haarlinie ? 0 : 16)
-                .background(
-                    RoundedRectangle(cornerRadius: Herb.radius, style: .continuous)
-                        .fill(Herb.style == .haarlinie ? Color.clear : Herb.card)
-                        .shadow(color: .black.opacity(Herb.style == .lichtblatt ? 0.05 : 0), radius: 8, y: 4)
-                )
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
@@ -76,77 +73,31 @@ struct StartView: View {
         .sheet(isPresented: $showsLight) { LightMeterView() }
     }
 
+    /// Start: eine Frage, ein Knopf (Prüfung 22.12., Blattkunde-D3). Mehrere Fotos erklärt erst die Kamera.
     private var header: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(PlantLanguage.locale)))
                 .font(.system(size: 13))
                 .foregroundStyle(Herb.mute)
-            Text(AppRecipe.displayName)
-                .font(HerbFont.name(32, relativeTo: .largeTitle))
+            Text(T("start.question"))
+                .font(.system(size: 30, weight: .semibold))
                 .foregroundStyle(Herb.ink)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
         }
-    }
-
-    /// Bestimmen-Feld: vier Foto-Plätze zeigen, was die KI sicherer macht (Soll P1, bis zu 4 Fotos).
-    private var identifyBlock: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHead(title: T("start.identify.title"))
-            Text(T("start.identify.body"))
-                .font(.system(size: 15))
-                .foregroundStyle(Herb.mute)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 10) {
-                slot(T("start.slot.leaf"), filled: true)
-                slot(T("scan.extra.flower"), filled: false)
-                slot(T("start.slot.stem"), filled: false)
-                slot(T("scan.extra.whole"), filled: false)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("start.identify.body"))
-            .onTapGesture(perform: onScan)
-            Button(action: onScan) {
-                Label(T("start.photo"), systemImage: "camera")
-            }
-            .buttonStyle(BlockButtonStyle())
-            .accessibilityHint(T("start.scan.hint"))
-        }
-    }
-
-    private func slot(_ title: String, filled: Bool) -> some View {
-        VStack(spacing: 6) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(filled ? Herb.ochre : Color.clear)
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(Herb.line, style: StrokeStyle(lineWidth: 1, dash: filled ? [] : [4, 3]))
-                if filled {
-                    LeafGlyph().padding(14)
-                } else {
-                    Image(systemName: "plus").font(.system(size: 15, weight: .light)).foregroundStyle(Herb.mute)
-                }
-            }
-            .aspectRatio(1, contentMode: .fit)
-            Text(title)
-                .font(.system(size: 11))
-                .foregroundStyle(filled ? Herb.ink : Herb.mute)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-        .frame(maxWidth: .infinity)
+        .padding(.top, 12)
     }
 
     /// Nur die Aufgaben von heute (Gießen); tippen öffnet den Garten.
     private var todayBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionHead(title: T("start.today"), trailing: dueToday.isEmpty ? "" : T("start.today.count", dueToday.count))
-                .padding(.bottom, 8)
             if dueToday.isEmpty {
-                Text(T("start.today.none"))
+                Label(T("start.today.none"), systemImage: "drop")
                     .font(.system(size: 15))
                     .foregroundStyle(Herb.mute)
-                    .padding(.vertical, 4)
             } else {
+                SectionHead(title: T("start.today"), trailing: T("start.today.count", dueToday.count))
+                    .padding(.bottom, 4)
                 ForEach(Array(dueToday.prefix(4).enumerated()), id: \.element.id) { index, plant in
                     HStack(spacing: 12) {
                         SpecimenThumb(photo: plant.photo, size: 40)
@@ -156,13 +107,22 @@ struct StartView: View {
                                 .font(.system(size: 14)).foregroundStyle(Herb.mute)
                         }
                         Spacer()
-                        Circle().strokeBorder(Herb.line, lineWidth: 1.5).frame(width: 22, height: 22)
+                        // Abhaken wirkt wirklich: gegossen = jetzt, nächster Termin wird neu geplant (Blattkunde-P3).
+                        Button { markWatered(plant) } label: {
+                            Label(T("start.watered"), systemImage: "drop.fill")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(Herb.water)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 7)
+                                .background(Capsule().fill(Herb.water.opacity(0.12)))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("start.watered.a11y", plant.displayName))
+                        .accessibilityIdentifier("start.watered.\(plant.number)")
                     }
                     .padding(.vertical, 8)
                     .contentShape(Rectangle())
                     .onTapGesture(perform: onGarden)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isButton)
                     if index < min(dueToday.count, 4) - 1 { HairLine() }
                 }
             }
@@ -170,48 +130,73 @@ struct StartView: View {
     }
 }
 
-/// Letzter Beleg als Herbar-Etikett: gezeichnetes Blatt/Foto, Klebestreifen, Etikett mit Nummer, Name, Sicherheit.
+/// Zeile ohne Karte (Start: Doktor, Lichtmesser).
+struct StartRow: View {
+    let symbol: String
+    let title: String
+    let detail: String
+    var trailing: String = ""
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 14) {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .regular))
+                .foregroundStyle(Herb.violet)
+                .frame(width: 24)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(size: 16, weight: .medium)).foregroundStyle(Herb.ink)
+                Text(detail).font(.system(size: 14)).foregroundStyle(Herb.mute).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            if !trailing.isEmpty {
+                Text(trailing).font(.system(size: 13, weight: .medium)).foregroundStyle(Herb.violet)
+            }
+            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Herb.mute)
+        }
+        .padding(.vertical, 14)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Letzter Beleg als Herbarblatt (Blattkunde-D1): eigenes Foto auf weißem Blatt, daneben Sicherheit und Gift-Kurzinfo.
 struct LatestSpecimenCard: View {
     let specimen: Specimen
     let analysis: PlantID
 
     var body: some View {
-        Sheet {
-            HStack(alignment: .bottom, spacing: 14) {
-                ZStack(alignment: .bottomLeading) {
-                    SpecimenThumb(photo: specimen.photo, size: 104)
-                    Tape(width: 40).offset(x: 30, y: 6)
+        HStack(alignment: .top, spacing: 16) {
+            SpecimenSheet(specimen: specimen, analysis: analysis)
+                .frame(width: 176)
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 6) {
+                    FieldLabel(T("start.certainty"))
+                    ConfidenceBars(level: analysis.confidenceLevel)
+                }
+                if !analysis.features.isEmpty {
+                    Text(T("start.recognized", analysis.features.count))
+                        .font(.system(size: 14))
+                        .foregroundStyle(Herb.mute)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("label.number", Ledger.format(specimen.number), specimen.createdAt.formatted(.dateTime.day().month(.twoDigits).locale(PlantLanguage.locale))))
-                        .font(HerbFont.mono(11))
-                        .foregroundStyle(Herb.violet)
-                    Text(analysis.commonName)
-                        .font(HerbFont.name(22))
-                        .foregroundStyle(Herb.ink)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
-                    Text(analysis.botanicalName)
-                        .font(HerbFont.botanical(15))
-                        .foregroundStyle(Herb.mute)
-                    ConfidenceBars(level: analysis.confidenceLevel)
-                        .padding(.top, 4)
+                    toxLine(T("tox.kids"), analysis.toxicity.humans)
+                    toxLine(T("tox.cat.short"), analysis.toxicity.cats)
+                    toxLine(T("tox.dog.short"), analysis.toxicity.dogs)
                 }
-                .padding(10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Herb.line, lineWidth: 1))
             }
-            if !analysis.features.isEmpty {
-                Text(T("start.recognized", analysis.features.count))
-                    .font(HerbFont.mono(11))
-                    .foregroundStyle(Herb.violet)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Capsule().fill(Herb.ochre))
-                    .padding(.top, 8)
-            }
+            .padding(.top, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private func toxLine(_ who: String, _ level: ToxicLevel) -> some View {
+        HStack(spacing: 6) {
+            Circle().fill(level.isHarmful ? Herb.warn : Herb.line).frame(width: 7, height: 7)
+            Text(who).font(.system(size: 13)).foregroundStyle(Herb.mute)
+            Text(level.label).font(.system(size: 13, weight: .medium)).foregroundStyle(level.isHarmful ? Herb.warn : Herb.ink)
+        }
     }
 }
 
@@ -290,22 +275,11 @@ struct OpenCaseRow: View {
     let doctorCase: DoctorCase
 
     var body: some View {
-        Sheet(dashed: true) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("start.case", String(format: "%02d", doctorCase.number), doctorCase.diagnosis?.plantName ?? ""))
-                        .font(HerbFont.text(15, weight: .semibold))
-                        .foregroundStyle(Herb.ink)
-                    if let recheck = doctorCase.recheckAt {
-                        Text(T("start.case.recheck", recheck.formatted(.dateTime.day().month(.twoDigits).locale(PlantLanguage.locale))))
-                            .font(HerbFont.text(14))
-                            .foregroundStyle(Herb.mute)
-                    }
-                }
-                Spacer()
-                Stamp(text: T("stamp.open"))
-            }
-        }
-        .accessibilityElement(children: .combine)
+        StartRow(
+            symbol: "stethoscope",
+            title: T("start.case", String(format: "%02d", doctorCase.number), doctorCase.diagnosis?.plantName ?? ""),
+            detail: doctorCase.recheckAt.map { T("start.case.recheck", $0.formatted(.dateTime.day().month(.twoDigits).locale(PlantLanguage.locale))) } ?? "",
+            trailing: T("stamp.open")
+        )
     }
 }
