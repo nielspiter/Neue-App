@@ -65,7 +65,10 @@ enum AppRecipe {
     /// iPhones), darüber die eigenen dieser App (`core.<Schlüssel>`).
     static var coreTexts: [String: String] {
         var texts = CoreStrings.table(language: LupeLanguage.current)
-        for key in ownCoreKeys { texts[key] = T("core." + key) }
+        for key in ownCoreKeys {
+            let own = "core." + key
+            texts[key] = T(own)
+        }
         return texts
     }
 
