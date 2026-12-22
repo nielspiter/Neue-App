@@ -330,5 +330,7 @@
  "seat.more": "Więcej działań",
  "map.locate": "Moja lokalizacja",
  "list.or": "lub",
- "form.whichGame": "Jaka zwierzyna?"
+ "form.whichGame": "Jaka zwierzyna?",
+ "form.todayAt": "dziś %@",
+ "me.backup.short": "Kopia jako plik tekstowy, bez zdjęć."
 }

@@ -197,6 +197,8 @@ S = {
  "map.locate": ("Mein Standort", "My location"),
  "list.or": ("oder", "or"),
  "form.whichGame": ("Welches Wild?", "Which game?"),
+ "form.todayAt": ("heute %@", "today %@"),
+ "me.backup.short": ("Sicherung als Textdatei, ohne Fotos.", "Backup as a text file, without photos."),
 }
 
 PLIST = {

@@ -330,5 +330,7 @@
  "seat.more": "Autres actions",
  "map.locate": "Ma position",
  "list.or": "ou",
- "form.whichGame": "Quel gibier ?"
+ "form.whichGame": "Quel gibier ?",
+ "form.todayAt": "aujourd’hui %@",
+ "me.backup.short": "Sauvegarde en fichier texte, sans photos."
 }

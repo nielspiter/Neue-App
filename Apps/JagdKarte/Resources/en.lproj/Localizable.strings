@@ -329,3 +329,5 @@
 "map.locate" = "My location";
 "list.or" = "or";
 "form.whichGame" = "Which game?";
+"form.todayAt" = "today %@";
+"me.backup.short" = "Backup as a text file, without photos.";

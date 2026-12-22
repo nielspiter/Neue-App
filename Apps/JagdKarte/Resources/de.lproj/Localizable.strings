@@ -329,3 +329,5 @@
 "map.locate" = "Mein Standort";
 "list.or" = "oder";
 "form.whichGame" = "Welches Wild?";
+"form.todayAt" = "heute %@";
+"me.backup.short" = "Sicherung als Textdatei, ohne Fotos.";

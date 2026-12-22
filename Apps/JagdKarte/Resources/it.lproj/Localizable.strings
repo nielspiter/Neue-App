@@ -329,3 +329,5 @@
 "map.locate" = "La mia posizione";
 "list.or" = "o";
 "form.whichGame" = "Quale selvaggina?";
+"form.todayAt" = "oggi %@";
+"me.backup.short" = "Backup come file di testo, senza foto.";

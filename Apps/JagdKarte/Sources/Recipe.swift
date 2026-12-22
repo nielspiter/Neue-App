@@ -137,16 +137,12 @@ enum AppRecipe {
         freeNote: T("paywall.free")
     )
 
-    /// Fragebogen kurz: Begrüßung, Bundesland, wie viele Reviere.
+    /// Fragebogen kurz: Begrüßung, Rolle. Bundesland-Frage entfällt bis zu geprüften Jagdzeiten (Prüfung P6, Designprüfung D11); Auswahl unter „Ich“.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
                 kind: .info(systemImage: "map", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
-                id: "region", title: T("q.region.title"), subtitle: T("q.region.sub"),
-                kind: .choice(HuntingRegion.allCases.map { OnboardingOption($0.rawValue, title: $0.title) })
             ),
             OnboardingQuestion(
                 id: "role", title: T("q.role.title"), subtitle: T("q.role.sub"),

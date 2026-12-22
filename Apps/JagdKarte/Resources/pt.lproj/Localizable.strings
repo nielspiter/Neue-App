@@ -329,3 +329,5 @@
 "map.locate" = "A minha localização";
 "list.or" = "ou";
 "form.whichGame" = "Que caça?";
+"form.todayAt" = "hoje %@";
+"me.backup.short" = "Cópia em ficheiro de texto, sem fotos.";

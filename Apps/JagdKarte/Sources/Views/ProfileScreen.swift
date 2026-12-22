@@ -26,7 +26,8 @@ struct ProfileScreen: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section(T("me.section.reviere")) {
+                // Designprüfung D12: keine Etiketten über den Kästen, der Abstand trennt.
+                Section {
                     ForEach(reviere) { r in
                         Button {
                             newName = r.name
@@ -66,36 +67,25 @@ struct ProfileScreen: View {
                     Picker(T("me.region"), selection: $regionRaw) {
                         ForEach(HuntingRegion.allCases) { Text($0.title).tag($0.rawValue) }
                     }
-                    // Runde 3, Nr. 4: Sicherung als eine Zeile mit zwei Knöpfen.
-                    HStack {
-                        ShareLink(item: Backup.json(reviere: reviere, facilities: facilities, harvests: harvests, sightings: sightings),
-                                  preview: SharePreview(T("me.backup.name"))) {
-                            Label(T("me.backup"), systemImage: "square.and.arrow.up").lineLimit(1).frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
-                        Button { importing = true } label: {
-                            Label(T("me.import"), systemImage: "square.and.arrow.down").lineLimit(1).frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
+                    // D12: Sichern und Einlesen als Zeilen mit Pfeil statt Knöpfen im Kasten.
+                    ShareLink(item: Backup.json(reviere: reviere, facilities: facilities, harvests: harvests, sightings: sightings),
+                              preview: SharePreview(T("me.backup.name"))) {
+                        rowLabel(T("me.backup"))
                     }
-                    .minimumScaleFactor(0.8)
-                } header: {
-                    Text(T("me.section.hunt"))
+                    Button { importing = true } label: { rowLabel(T("me.import")) }
                 } footer: {
-                    Text(importNote ?? T("me.backup.footer"))
+                    Text(importNote ?? T("me.backup.short"))
                 }
                 Section {
                     if core.purchases.hasAccess {
                         Label(T("me.premium.active"), systemImage: "checkmark.seal")
                         Button(T("me.manage")) { manage = true }
                     } else {
-                        Button { core.isPaywallPresented = true } label: { Label(T("me.premium.show"), systemImage: "star") }
+                        Button(T("me.premium.show")) { core.isPaywallPresented = true }
                     }
                     Button(T("me.restore")) {
                         Task { restoreNote = await core.purchases.restore() ? T("me.restore.ok") : T("me.restore.none") }
                     }
-                } header: {
-                    Text(T("me.section.abo"))
                 } footer: {
                     Text(restoreNote ?? T("me.abo.footer"))
                 }
@@ -105,8 +95,6 @@ struct ProfileScreen: View {
                         Button { openURL(support) } label: { Label(T("me.support"), systemImage: "questionmark.circle") }
                     }
                     Button(T("me.deleteAll"), role: .destructive) { confirmDelete = true }
-                } header: {
-                    Text(T("me.section.privacy"))
                 } footer: {
                     Text(T("me.privacy.footer"))
                 }
@@ -137,6 +125,15 @@ struct ProfileScreen: View {
                 Button(T("common.cancel"), role: .cancel) { renaming = nil }
             }
         }
+    }
+
+    private func rowLabel(_ title: String) -> some View {
+        HStack {
+            Text(title).foregroundStyle(.primary)
+            Spacer()
+            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+        }
+        .contentShape(Rectangle())
     }
 
     private func deleteAll() {

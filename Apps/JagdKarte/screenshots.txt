@@ -1,6 +1,6 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 1-begruessung -shotStage 0
-1-fragebogen-region -shotStage 0 -shotQuestion 1
+1-fragebogen-rolle -shotStage 0 -shotQuestion 1
 2-plan -shotStage 1 -seedDemo YES
 3-karte -shotStage 2 -seedDemo YES -shotWind sw
 3-karte-sitz -shotStage 2 -seedDemo YES -shotWind sw -shotOpen seat
@@ -49,4 +49,4 @@ L-pl-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language pl -
 dark
 9-karte-dunkel -shotStage 2 -seedDemo YES -shotWind sw
 9-ansitz-dunkel -shotStage 2 -seedDemo YES -shotWind sw -startTab sit
-7-ich -shotStage 2 -seedDemo YES -startTab me
+9-ich-dunkel -shotStage 2 -seedDemo YES -startTab me

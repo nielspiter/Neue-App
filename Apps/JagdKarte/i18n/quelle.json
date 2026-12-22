@@ -1319,6 +1319,14 @@
   "de": "Welches Wild?",
   "en": "Which game?"
  },
+ "form.todayAt": {
+  "de": "heute %@",
+  "en": "today %@"
+ },
+ "me.backup.short": {
+  "de": "Sicherung als Textdatei, ohne Fotos.",
+  "en": "Backup as a text file, without photos."
+ },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
   "en": "VentoMap shows your location on the map and uses it for new entries. It is saved on your iPhone only."

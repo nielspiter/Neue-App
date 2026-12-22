@@ -329,3 +329,5 @@
 "map.locate" = "Mijn locatie";
 "list.or" = "of";
 "form.whichGame" = "Welk wild?";
+"form.todayAt" = "vandaag %@";
+"me.backup.short" = "Back-up als tekstbestand, zonder foto’s.";

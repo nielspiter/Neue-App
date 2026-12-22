@@ -70,13 +70,14 @@ struct HarvestForm: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(!speciesPicked ? T("form.whichGame")
                              : GameName.choices(for: species).first { $0.sex == sex && ($0.age == age || !species.isHoofed) }?.title
-                             ?? GameName.name(species, sex, age)).font(JKFont.display(34)).lineLimit(2).minimumScaleFactor(0.7)
+                             ?? GameName.name(species, sex, age)).font(JKFont.heading(28)).lineLimit(2).minimumScaleFactor(0.7)
                     }
                     .padding(.vertical, 4)
                     .listRowBackground(Color.clear)
                     .accessibilityElement(children: .combine)
                 }
-                Section(T("form.species")) {
+                // Designprüfung D8: kein Etikett „Wildart“ – die Frage steht schon groß darüber.
+                Section {
                     FlowLayout(spacing: 8) {
                         ForEach(Species.quick) { s in
                             SelectChip(title: s.title, selected: speciesPicked && species == s) { pick(s) }
@@ -105,7 +106,7 @@ struct HarvestForm: View {
                         HStack {
                             Text(T("form.weight"))
                             Spacer()
-                            Text(weight > 0 ? T("form.kg", weight.oneDecimal) : T("form.optional")).foregroundStyle(.secondary)
+                            Text(weight > 0 ? T("form.kg", weight.oneDecimal) : "— kg").foregroundStyle(.secondary).monospacedDigit()
                         }
                     }
                 }
@@ -122,10 +123,17 @@ struct HarvestForm: View {
                         }
                         PlaceRow(text: placeText) { pickPlace = true }
                     } label: {
-                        Text([Calendar.current.isDateInToday(date) ? date.clock
-                              : date.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(LanguageChoice.locale)),
-                              placeText ?? T("place.missing"), hunt.title].joined(separator: " · "))
-                            .jkRole(.bodyStrong).lineLimit(2)
+                        // D8: Sitzname und Zeit lesbar, Koordinaten nur klein darunter.
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text([seatName ?? (coord == nil ? T("place.missing") : T("form.place")),
+                                  Calendar.current.isDateInToday(date) ? T("form.todayAt", date.clock)
+                                  : date.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(LanguageChoice.locale))]
+                                .joined(separator: " · "))
+                                .font(.system(size: 17, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                            if seatName == nil, let c = coord {
+                                Text(coordText(c)).font(.system(size: 13)).foregroundStyle(.secondary)
+                            }
+                        }
                     }
                     if coord == nil { PlaceRow(text: nil) { pickPlace = true } }
                 } footer: {
@@ -152,7 +160,7 @@ struct HarvestForm: View {
                     .disabled(coord == nil || !speciesPicked)
                     .padding(.horizontal, PremiumMetrics.outer)
                     .padding(.vertical, PremiumMetrics.tight)
-                    .background(.bar)
+                    .background(Color(uiColor: .systemGroupedBackground))  // D8: nichts läuft sichtbar unter den Knopf
             }
             .sheet(isPresented: $showAll) { SpeciesPicker(selection: Binding(get: { species }, set: { pick($0) })) }
             .sheet(isPresented: $pickPlace) { PlacePicker(start: coord) { picked = $0 } }
@@ -191,6 +199,11 @@ struct HarvestForm: View {
         }
         if let seat, let f = facilities.first(where: { $0.id == seat }), start == nil { return f.coord }
         return startCoord(start, location: location, reviere: reviere)
+    }
+
+    private var seatName: String? {
+        guard let id = seat, let f = facilities.first(where: { $0.id == id }), picked == nil, coord == f.coord else { return nil }
+        return f.name
     }
 
     /// Sitzname, wenn der Ort der Sitz ist; sonst Koordinate; ohne Ort nil.
