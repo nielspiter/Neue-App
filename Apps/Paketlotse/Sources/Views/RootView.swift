@@ -196,7 +196,7 @@ enum DemoData {
         jacket.record(.pickupReady, at: day(-1))
         jacket.pickupCode = "482 913"
         jacket.pickupPlace = .packstation
-        jacket.pickupAddress = T("place.packstation") + " 127, Lindenstraße 4"
+        jacket.pickupAddress = "Packstation 127, Lindenstraße 4"
         jacket.pickupDeadline = day(6)
 
         let lamp = Shipment(number: "TBA123456789012", carrierID: "amazon", title: T("demo.lamp"), createdAt: day(-6))

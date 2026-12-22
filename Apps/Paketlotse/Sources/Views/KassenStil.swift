@@ -21,7 +21,7 @@ struct KassenStil {
 /// Erste Seite: ein Abholschein als Beispiel.
 struct WillkommensBild: View {
     var body: some View {
-        PickupSlip(place: T("place.packstation") + " 127", code: "482 913", title: T("demo.jacket"),
+        PickupSlip(place: "Packstation 127", code: "482 913", title: T("demo.jacket"),
                    stub: T("slip.days", 6), codeSize: 56, height: 280)
             .accessibilityHidden(true)
     }
