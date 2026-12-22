@@ -59,7 +59,9 @@ enum AppRecipe {
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/hausakte/privacy.html")!,
             terms: LegalLinks.appleStandardTerms,
             support: URL(string: "https://nielspiter.github.io/Neue-App/hausakte/support.html")
-        )
+        ),
+        // Es gibt keine Gratis-Tage; der Standardsatz des Kerns verspräche welche.
+        texts: ["paywall.calm.cancel": T("paywall.cancel")]
     )
 
     static var paywall: PaywallContent { PaywallContent(

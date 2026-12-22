@@ -43,7 +43,7 @@ enum Classifier {
                      "assurance habitation", "multirrisque habitation", "seguro de hogar", "multirriesgo hogar",
                      "assicurazione casa", "seguro de habitacao", "seguro multirriscos", "inboedelverzekering",
                      "ubezpieczenie mieszkania", "ubezpieczenie domu"]),
-        (.liability, ["haftpflichtversicherung", "privathaftpflicht", "privat-haftpflicht", "liability insurance",
+        (.liability, ["haftpflichtversicherung", "privathaftpflichtversicherung", "privathaftpflicht", "privat-haftpflicht", "liability insurance",
                       "personal liability", "responsabilite civile", "responsabilidad civil", "responsabilita civile",
                       "responsabilidade civil", "aansprakelijkheidsverzekering", "odpowiedzialnosci cywilnej"]),
         (.healthInsurance, ["krankenversicherung", "krankenkasse", "zahnzusatz", "health insurance", "medical insurance",
