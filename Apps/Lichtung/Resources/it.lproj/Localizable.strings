@@ -57,7 +57,7 @@
 "detail.old" = "oltre un anno, nessuna data rilevata";
 "detail.series" = "%d serie · resta la migliore di ognuna";
 "detail.videos" = "%@ in totale · scegli tu, non conteggiato";
-"dups.bar" = "stesso contenuto del file · l’originale resta";
+"dups.bar" = "stesso contenuto · resta l’originale";
 "dups.detail" = "%1$d copie · %2$@ · resta la foto più vecchia di ogni gruppo";
 "dups.empty" = "Nessuna copia esatta trovata.";
 "dups.row" = "%1$d uguali · da togliere: %2$d · %3$@";
@@ -98,7 +98,7 @@
 "me.reminder" = "Giro del mese";
 "me.reminder.denied" = "Notifiche disattivate (Impostazioni iOS)";
 "me.reminder.when" = "Promemoria il 1° alle 9:00";
-"me.since" = "%1$@ eliminati dal %2$@";
+"me.since" = "%1$@ eliminati da %2$@";
 "me.since.none" = "Ancora niente eliminato.";
 "nav.back" = "← Indietro";
 "nav.back.label" = "Indietro";
@@ -117,7 +117,7 @@
 "paywall.b.reasons" = "Revisione, megabyte, motivi";
 "paywall.free" = "Senza abbonamento: revisione, megabyte e motivi sempre gratis, fino a 150 foto eliminate al mese.";
 "paywall.headline" = "FotoSaldo Completo";
-"paywall.sub" = "Eliminazioni illimitate, mai settimanale.";
+"paywall.sub" = "Elimina quanto vuoi, nessun piano settimanale.";
 "q.finish" = "Continua";
 "q.goal.screenshots" = "Troppi screenshot vecchi";
 "q.goal.series" = "Dieci foto dello stesso momento";
@@ -179,7 +179,7 @@
 "videos.from" = "Video del %@";
 "videos.icloud" = "«circa» = dimensione stimata, perché il video è solo su iCloud. Eliminarlo fa risparmiare poco spazio sull’iPhone.";
 "videos.largest" = "prima i più grandi";
-"videos.original" = "Si elimina l’originale, non si riduce";
+"videos.original" = "eliminato, non ridotto";
 "videos.screenRecording" = "Registrazione schermo";
 "videos.title" = "Video grandi";
 "videos.video" = "Video";
@@ -212,7 +212,7 @@
 "expired.deleteN" = "Elimina %1$d · %2$@";
 "pass.progress" = "ancora %1$d su %2$d";
 "series.keepAll" = "Tieni tutte";
-"balance.helpLine" = "Lo spazio si libera solo quando svuoti «Eliminati di recente».";
+"balance.helpLine" = "Più spazio quando «Eliminati di recente» è vuoto.";
 "balance.helpLink" = "Recuperare o svuotare";
 "balance.share" = "Condividi estratto";
 "delete.changed.title" = "Non è stato eliminato nulla";
@@ -282,3 +282,11 @@
 "kern.price.unknown" = "La revisione è gratis, l’eliminazione fino a 150 foto al mese. Vedi il prezzo per averne di più prima di ogni addebito.";
 "kern.paywall.charge" = "%d giorni gratis, il primo addebito arriva solo dopo.";
 "kern.paywall.fine" = "%1$d giorni gratis, poi il prezzo sul pulsante. Si rinnova automaticamente. Disdici quando vuoi, al più tardi 24 ore prima della scadenza.";
+"kern.du.unavailable" = "Non è stato possibile caricare gli abbonamenti. Controlla la connessione a internet.";
+"kern.du.trialEnds" = "La tua prova gratuita termina domani. Se vuoi continuare, non devi fare nulla.";
+"kern.du.remind.ask" = "Se consenti le notifiche, ti avviseremo al giorno %d, prima che la prova gratuita termini.";
+"kern.du.remind" = "Ti avviseremo al giorno %d con una notifica, prima che la prova gratuita termini.";
+"kern.du.cancel" = "Puoi annullare in qualsiasi momento direttamente presso Apple, anche durante i giorni gratuiti.";
+"kern.du.fine" = "%1$d giorni gratis. Primo addebito il %2$@: %3$@ al %4$@. Si rinnova automaticamente. Annullabile in qualsiasi momento, almeno 24 ore prima della scadenza.";
+"kern.du.cancelHelp" = "Puoi annullare in qualsiasi momento direttamente presso Apple. Il pulsante apre la pagina giusta. In alternativa: Impostazioni dell'iPhone, il tuo nome, Abbonamenti. Dopo l'annullamento FotoSaldo Completo resta attivo fino alla fine del periodo pagato.";
+"kern.du.cancelHelpFree" = "Al momento non hai nessun abbonamento e non ti verrà addebitato nulla. Gli abbonamenti si sottoscrivono e si annullano sempre direttamente presso Apple: Impostazioni dell'iPhone, il tuo nome, Abbonamenti.";

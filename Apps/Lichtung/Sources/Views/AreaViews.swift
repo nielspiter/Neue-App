@@ -142,7 +142,7 @@ struct DuplicatesView: View {
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 18) {
+                LazyVStack(alignment: .leading, spacing: 12) {
                     BackLabel()
                     PageHead(kicker: nil, title: AreaKind.duplicates.title,
                              detail: T("dups.detail", extras.count, Fmt.size(extras)))

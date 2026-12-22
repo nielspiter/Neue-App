@@ -29,7 +29,7 @@ enum LStyle {
     static let acFill = dynamic(0x1677F2, 0x1F7DF0)
     /// Helle Tönung des Akzents (Chips, Hinweisflächen)
     static let ac2 = dynamic(0xEAF3FE, 0x152437)
-    static let card = dynamic(0xFFFFFF, 0x16171C)
+    static let card = Color(uiColor: .secondarySystemGroupedBackground)
     static let line = dynamic(0xECEDF0, 0x2A2C33)
     /// Neutrale Fläche für Bildplatzhalter und Balken-Grund
     static let tint = dynamic(0xE6E8EC, 0x23252B)

@@ -57,7 +57,7 @@
 "detail.old" = "mais de 1 ano, sem data detetada";
 "detail.series" = "%d séries · a melhor de cada fica";
 "detail.videos" = "%@ no total · escolhes tu, não contado";
-"dups.bar" = "mesmo conteúdo de ficheiro · o original fica";
+"dups.bar" = "mesmo conteúdo · fica o original";
 "dups.detail" = "%1$d cópias · %2$@ · a foto mais antiga de cada grupo fica";
 "dups.empty" = "Nenhuma cópia exata encontrada.";
 "dups.row" = "%1$d iguais · a apagar: %2$d · %3$@";
@@ -179,7 +179,7 @@
 "videos.from" = "Vídeo de %@";
 "videos.icloud" = "«aprox.» = tamanho estimado, porque o vídeo só está no iCloud. Apagá-lo poupa então pouco espaço no iPhone.";
 "videos.largest" = "maiores primeiro";
-"videos.original" = "O original é apagado, não reduzido";
+"videos.original" = "apagado, não reduzido";
 "videos.screenRecording" = "Gravação de ecrã";
 "videos.title" = "Vídeos grandes";
 "videos.video" = "Vídeo";
@@ -212,7 +212,7 @@
 "expired.deleteN" = "Apagar %1$d · %2$@";
 "pass.progress" = "faltam %1$d de %2$d";
 "series.keepAll" = "Manter todas";
-"balance.helpLine" = "O espaço só fica livre depois de esvaziares «Apagados recentemente».";
+"balance.helpLine" = "Mais espaço quando «Apagados recentemente» estiver vazio.";
 "balance.helpLink" = "Recuperar ou esvaziar";
 "balance.share" = "Partilhar extrato";
 "delete.changed.title" = "Nada foi apagado";
@@ -282,3 +282,11 @@
 "kern.price.unknown" = "Ver é grátis, apagar até 150 fotos por mês. Vês o preço para mais antes de qualquer cobrança.";
 "kern.paywall.charge" = "%d dias grátis, a primeira cobrança é só depois.";
 "kern.paywall.fine" = "%1$d dias grátis, depois o preço no botão. Renova-se automaticamente. Cancelável a qualquer momento, o mais tardar 24 horas antes do fim.";
+"kern.du.unavailable" = "Não foi possível carregar as subscrições neste momento. Verifica a ligação à internet.";
+"kern.du.trialEnds" = "O teu teste grátis termina amanhã. Se quiseres continuar, não precisas de fazer nada.";
+"kern.du.remind.ask" = "Se permitires notificações, lembramos-te no dia %d, antes de o teste grátis terminar.";
+"kern.du.remind" = "Enviamos-te uma notificação no dia %d, antes de o teste grátis terminar.";
+"kern.du.cancel" = "Podes cancelar a qualquer momento diretamente na Apple, também durante os dias grátis.";
+"kern.du.fine" = "%1$d dias grátis. Primeira cobrança em %2$@: %3$@ por %4$@. Renova automaticamente. Podes cancelar a qualquer momento, o mais tardar 24 horas antes do fim.";
+"kern.du.cancelHelp" = "Podes cancelar a qualquer momento diretamente na Apple. O botão abre a página certa. Outra forma: Definições do iPhone, o teu nome, Subscrições. Depois de cancelares, o FotoSaldo Completo mantém-se até ao fim do período pago.";
+"kern.du.cancelHelpFree" = "De momento não tens nenhuma subscrição, por isso nada te é cobrado. As subscrições são sempre contratadas e canceladas diretamente na Apple: Definições do iPhone, o teu nome, Subscrições.";

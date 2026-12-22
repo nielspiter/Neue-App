@@ -47,6 +47,7 @@ struct PassView: View {
         .lichtSheets(active: true)
         .mediaViewer($viewing)
         .onAppear(perform: rebuild)
+        .task { await store.showWipeForPhoto() }
         .onChange(of: store.reportVersion) { _, _ in rebuild() }
         // Nach jeder Entscheidung stimmen auch die Hinweise wieder: „ein besseres Bild bleibt“ steht nur da, wenn es noch so ist.
         .onChange(of: store.choices) { _, _ in hints = store.report?.passHints() ?? [:] }

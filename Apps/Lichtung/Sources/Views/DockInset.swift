@@ -20,6 +20,10 @@ private struct DockPadded: ViewModifier {
                     Color.clear.frame(height: missing).allowsHitTesting(false)
                 }
                 .frame(width: inner.size.width, height: inner.size.height)
+                // Beim Rollen verschwindet der Inhalt unter der Statusleiste, statt durch Uhrzeit und Kamera hindurch lesbar zu bleiben.
+                .overlay(alignment: .top) {
+                    LStyle.bg.frame(height: inner.safeAreaInsets.top).offset(y: -inner.safeAreaInsets.top).allowsHitTesting(false)
+                }
         }
     }
 

@@ -195,19 +195,26 @@ struct StartView: View {
 
     /// Zeile von mindestens 56 Punkt Höhe: Punkt in der Farbe des Balkens, Name links, Größe rechts.
     private func row(_ title: String, _ value: String, detail: String?, dot: Color?) -> some View {
-        HStack(spacing: 12) {
-            if let dot { Circle().fill(dot).frame(width: 9, height: 9).accessibilityHidden(true) }
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title).foregroundStyle(LStyle.fg)
-                if let detail { Text(detail).textRole(.note).foregroundStyle(LStyle.mute) }
+        // Bei Bedienhilfen-Schrift steht der Wert unter dem Namen, sonst werden lange Namen getrennt oder gekürzt.
+        let large = typeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
+        return HStack(spacing: 12) {
+            Circle().fill(dot ?? Color.clear).frame(width: 9, height: 9).accessibilityHidden(true)
+            layout {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).foregroundStyle(LStyle.fg)
+                    if let detail { Text(detail).textRole(.note).foregroundStyle(LStyle.mute) }
+                }
+                if !large { Spacer(minLength: 8) }
+                Text(value).foregroundStyle(LStyle.sub)
             }
-            Spacer(minLength: 8)
-            Text(value).foregroundStyle(LStyle.sub)
+            if large { Spacer(minLength: 8) }
             Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(LStyle.edge)
                 .accessibilityHidden(true)
         }
+        .padding(.vertical, large ? 8 : 0)
         .textRole(.body)
-        .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.8)
+        .lineLimit(1).minimumScaleFactor(0.7)
         .frame(minHeight: 56)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

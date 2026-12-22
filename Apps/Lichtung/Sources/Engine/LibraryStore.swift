@@ -106,7 +106,13 @@ final class LibraryStore {
             pending = PendingDeletion(items: Array(r.oldScreenshots.prefix(164)), area: .oldScreenshots)
             limitReached = true
         }
-        if shot.bool(forKey: "shotWipe") { wipe = WipeWarning(items: r.series[0].members.map(\.item), keep: [r.series[0].members[2].id], premium: false) }
+    }
+
+    /// Nur Bildschirmfoto (`-shotWipe YES`): die Rückfrage „Kein Bild bliebe übrig“, sobald der Durchgang offen ist.
+    func showWipeForPhoto() async {
+        guard isDemo, UserDefaults.standard.bool(forKey: "shotWipe"), let s = base?.series.first else { return }
+        try? await Task.sleep(nanoseconds: 900_000_000)
+        wipe = WipeWarning(items: s.members.map(\.item), keep: [s.members[s.keepIndex].id], premium: false)
     }
 
     // MARK: Bericht und Entscheidungen

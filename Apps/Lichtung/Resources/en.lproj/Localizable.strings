@@ -57,7 +57,7 @@
 "detail.old" = "over a year old, no date detected";
 "detail.series" = "%d series · best shot of each stays";
 "detail.videos" = "%@ together · you choose, not counted";
-"dups.bar" = "same file content · original stays";
+"dups.bar" = "same content · original stays";
 "dups.detail" = "%1$d copies · %2$@ · the oldest photo of each group stays";
 "dups.empty" = "No exact copies found.";
 "dups.row" = "%1$d identical · to remove: %2$d · %3$@";
@@ -179,7 +179,7 @@
 "videos.from" = "Video from %@";
 "videos.icloud" = "“about” = estimated size, because the video is only in iCloud. Deleting it then saves little space on the iPhone.";
 "videos.largest" = "largest first";
-"videos.original" = "The original is deleted, not compressed";
+"videos.original" = "deleted, not compressed";
 "videos.screenRecording" = "Screen recording";
 "videos.title" = "Large videos";
 "videos.video" = "Video";
@@ -212,7 +212,7 @@
 "expired.deleteN" = "Delete %1$d · %2$@";
 "pass.progress" = "%1$d of %2$d left";
 "series.keepAll" = "Keep all";
-"balance.helpLine" = "Space is only freed once “Recently Deleted” is emptied.";
+"balance.helpLine" = "Space returns once “Recently Deleted” is empty.";
 "balance.helpLink" = "Restore or empty";
 "balance.share" = "Share statement";
 "delete.changed.title" = "Nothing deleted";
@@ -282,3 +282,11 @@
 "kern.price.unknown" = "Browsing is free, deleting up to 150 photos a month. You see the price for more before anything is charged.";
 "kern.paywall.charge" = "%d days free, the first charge comes only after that.";
 "kern.paywall.fine" = "%1$d days free, then the price on the button. Renews automatically. Cancel anytime, at the latest 24 hours before the end.";
+"kern.du.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
+"kern.du.trialEnds" = "Your free trial ends tomorrow. If you'd like to continue, you don't need to do anything.";
+"kern.du.remind.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
+"kern.du.remind" = "We will remind you on day %d with a notification before the free trial ends.";
+"kern.du.cancel" = "Cancel anytime directly with Apple, also during the free days.";
+"kern.du.fine" = "%1$d days free. First charge on %2$@: %3$@ per %4$@. Renews automatically. Cancel anytime, at least 24 hours before it ends.";
+"kern.du.cancelHelp" = "You can cancel anytime directly with Apple. The button opens the right page. Another way: iPhone Settings, your name, Subscriptions. After cancelling, FotoSaldo Full stays active until the end of the paid period.";
+"kern.du.cancelHelpFree" = "You have no subscription right now and nothing is charged. Subscriptions are always started and cancelled directly with Apple: iPhone Settings, your name, Subscriptions.";

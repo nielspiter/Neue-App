@@ -57,7 +57,7 @@
 "detail.old" = "starsze niż rok, bez wykrytej daty";
 "detail.series" = "Serie: %d · najlepsze z każdej zostaje";
 "detail.videos" = "razem %@ · wybierasz sam, nie wliczone";
-"dups.bar" = "ta sama zawartość pliku · oryginał zostaje";
+"dups.bar" = "ta sama treść · oryginał zostaje";
 "dups.detail" = "Kopie: %1$d · %2$@ · najstarsze zdjęcie z grupy zostaje";
 "dups.empty" = "Nie znaleziono dokładnych kopii.";
 "dups.row" = "%1$d identyczne · do usunięcia: %2$d · %3$@";
@@ -179,7 +179,7 @@
 "videos.from" = "Film z %@";
 "videos.icloud" = "„ok.” = rozmiar szacowany, bo film jest tylko w iCloud. Usunięcie niewiele da na iPhonie.";
 "videos.largest" = "największe najpierw";
-"videos.original" = "Oryginał zostanie usunięty, nie zmniejszony";
+"videos.original" = "usunięty, nie zmniejszony";
 "videos.screenRecording" = "Nagranie ekranu";
 "videos.title" = "Duże filmy";
 "videos.video" = "Film";
@@ -212,7 +212,7 @@
 "expired.deleteN" = "Usuń %1$d · %2$@";
 "pass.progress" = "zostało %1$d z %2$d";
 "series.keepAll" = "Zachowaj wszystkie";
-"balance.helpLine" = "Miejsce zwolni się dopiero po opróżnieniu „Ostatnio usunięte”.";
+"balance.helpLine" = "Więcej miejsca, gdy „Ostatnio usunięte” będzie puste.";
 "balance.helpLink" = "Przywróć lub opróżnij";
 "balance.share" = "Udostępnij wyciąg";
 "delete.changed.title" = "Nic nie usunięto";
@@ -282,3 +282,11 @@
 "kern.price.unknown" = "Przeglądanie jest za darmo, usuwanie do 150 zdjęć miesięcznie. Cenę za więcej zobaczysz, zanim cokolwiek zostanie pobrane.";
 "kern.paywall.charge" = "%d dni za darmo, pierwsza opłata dopiero potem.";
 "kern.paywall.fine" = "%1$d dni za darmo, potem cena z przycisku. Odnawia się automatycznie. Zrezygnować możesz w każdej chwili, najpóźniej 24 godziny przed końcem.";
+"kern.du.unavailable" = "Nie udało się teraz wczytać subskrypcji. Sprawdź połączenie z internetem.";
+"kern.du.trialEnds" = "Twój bezpłatny okres próbny kończy się jutro. Jeśli chcesz kontynuować, nie musisz nic robić.";
+"kern.du.remind.ask" = "Jeśli zezwolisz na powiadomienia, przypomnimy Ci w dniu %d, zanim skończy się bezpłatny okres próbny.";
+"kern.du.remind" = "W dniu %d wyślemy Ci powiadomienie, zanim skończy się bezpłatny okres próbny.";
+"kern.du.cancel" = "Zrezygnować możesz w każdej chwili bezpośrednio w Apple, także w bezpłatnych dniach.";
+"kern.du.fine" = "Za darmo: %1$d dni. Pierwsza opłata %2$@: %3$@ za %4$@. Odnawia się automatycznie. Możesz zrezygnować w każdej chwili, najpóźniej 24 godziny przed końcem.";
+"kern.du.cancelHelp" = "Zrezygnować możesz w każdej chwili bezpośrednio w Apple. Przycisk otwiera właściwą stronę. Inna droga: Ustawienia iPhone'a, Twoje imię i nazwisko, Subskrypcje. Po rezygnacji FotoSaldo Pełny działa do końca opłaconego okresu.";
+"kern.du.cancelHelpFree" = "Nie masz teraz subskrypcji, więc nic nie zostanie pobrane. Subskrypcje zawierasz i anulujesz zawsze bezpośrednio w Apple: Ustawienia iPhone'a, Twoje imię i nazwisko, Subskrypcje.";

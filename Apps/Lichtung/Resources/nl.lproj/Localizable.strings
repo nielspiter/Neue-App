@@ -57,7 +57,7 @@
 "detail.old" = "ouder dan een jaar, geen datum herkend";
 "detail.series" = "%d series · beste foto per serie blijft";
 "detail.videos" = "%@ samen · jij kiest, niet meegeteld";
-"dups.bar" = "zelfde bestandsinhoud · origineel blijft";
+"dups.bar" = "zelfde inhoud · origineel blijft";
 "dups.detail" = "%1$d kopieën · %2$@ · de oudste foto van elke groep blijft";
 "dups.empty" = "Geen exacte kopieën gevonden.";
 "dups.row" = "%1$d gelijk · te verwijderen: %2$d · %3$@";
@@ -179,7 +179,7 @@
 "videos.from" = "Video van %@";
 "videos.icloud" = "‘ca.’ = geschatte grootte, omdat de video alleen in iCloud staat. Verwijderen scheelt dan weinig ruimte op de iPhone.";
 "videos.largest" = "grootste eerst";
-"videos.original" = "Het origineel wordt verwijderd, niet verkleind";
+"videos.original" = "verwijderd, niet verkleind";
 "videos.screenRecording" = "Schermopname";
 "videos.title" = "Grote video’s";
 "videos.video" = "Video";
@@ -212,7 +212,7 @@
 "expired.deleteN" = "%1$d verwijderen · %2$@";
 "pass.progress" = "nog %1$d van %2$d";
 "series.keepAll" = "Alles houden";
-"balance.helpLine" = "Ruimte komt pas vrij als ‘Recent verwijderd’ leeg is.";
+"balance.helpLine" = "Meer ruimte zodra ‘Recent verwijderd’ leeg is.";
 "balance.helpLink" = "Terughalen of legen";
 "balance.share" = "Overzicht delen";
 "delete.changed.title" = "Niets verwijderd";
@@ -282,3 +282,11 @@
 "kern.price.unknown" = "Bekijken is gratis, verwijderen tot 150 foto’s per maand. De prijs voor meer zie je voordat er iets wordt afgeschreven.";
 "kern.paywall.charge" = "%d dagen gratis, pas daarna de eerste afschrijving.";
 "kern.paywall.fine" = "%1$d dagen gratis, daarna de prijs op de knop. Wordt automatisch verlengd. Op elk moment opzegbaar, uiterlijk 24 uur voor het einde.";
+"kern.du.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer je internetverbinding.";
+"kern.du.trialEnds" = "Je gratis proefperiode loopt morgen af. Als je wilt doorgaan, hoef je niets te doen.";
+"kern.du.remind.ask" = "Als je meldingen toestaat, herinneren we je op dag %d voordat de gratis proefperiode afloopt.";
+"kern.du.remind" = "We herinneren je op dag %d met een melding voordat de gratis proefperiode afloopt.";
+"kern.du.cancel" = "Opzeggen kan altijd rechtstreeks bij Apple, ook tijdens de gratis dagen.";
+"kern.du.fine" = "%1$d dagen gratis. Eerste afschrijving op %2$@: %3$@ per %4$@. Wordt automatisch verlengd. Op elk moment opzegbaar, uiterlijk 24 uur voor het einde.";
+"kern.du.cancelHelp" = "Opzeggen kan altijd rechtstreeks bij Apple. De knop opent de juiste pagina. Andere route: iPhone-instellingen, je naam, Abonnementen. Na het opzeggen blijft FotoSaldo Volledig actief tot het einde van de betaalde periode.";
+"kern.du.cancelHelpFree" = "Je hebt op dit moment geen abonnement, er wordt niets afgeschreven. Een abonnement neem je altijd rechtstreeks bij Apple af en zeg je daar ook op: iPhone-instellingen, je naam, Abonnementen.";

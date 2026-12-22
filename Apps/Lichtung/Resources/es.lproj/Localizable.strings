@@ -57,7 +57,7 @@
 "detail.old" = "más de 1 año, sin fecha detectada";
 "detail.series" = "%d series · la mejor de cada una se queda";
 "detail.videos" = "%@ en total · eliges tú, no se cuenta";
-"dups.bar" = "mismo contenido de archivo · el original se queda";
+"dups.bar" = "mismo contenido · queda el original";
 "dups.detail" = "%1$d copias · %2$@ · la foto más antigua de cada grupo se queda";
 "dups.empty" = "No se encontraron copias exactas.";
 "dups.row" = "%1$d iguales · para borrar: %2$d · %3$@";
@@ -98,7 +98,7 @@
 "me.reminder" = "Repaso del mes";
 "me.reminder.denied" = "Notificaciones desactivadas (Ajustes de iOS)";
 "me.reminder.when" = "Aviso el día 1 a las 9:00";
-"me.since" = "%1$@ eliminados desde el %2$@";
+"me.since" = "%1$@ eliminados desde %2$@";
 "me.since.none" = "Aún no se ha borrado nada.";
 "nav.back" = "← Atrás";
 "nav.back.label" = "Atrás";
@@ -179,7 +179,7 @@
 "videos.from" = "Vídeo del %@";
 "videos.icloud" = "«aprox.» = tamaño estimado, porque el vídeo solo está en iCloud. Borrarlo ahorra entonces poco espacio en el iPhone.";
 "videos.largest" = "las más grandes primero";
-"videos.original" = "Se borra el original, no se comprime";
+"videos.original" = "se borra, no se comprime";
 "videos.screenRecording" = "Grabación de pantalla";
 "videos.title" = "Vídeos grandes";
 "videos.video" = "Vídeo";
@@ -212,7 +212,7 @@
 "expired.deleteN" = "Borrar %1$d · %2$@";
 "pass.progress" = "quedan %1$d de %2$d";
 "series.keepAll" = "Conservar todas";
-"balance.helpLine" = "El espacio se libera cuando vacías «Eliminado».";
+"balance.helpLine" = "Más espacio cuando «Eliminado» esté vacío.";
 "balance.helpLink" = "Recuperar o vaciar";
 "balance.share" = "Compartir extracto";
 "delete.changed.title" = "No se ha borrado nada";
@@ -282,3 +282,11 @@
 "kern.price.unknown" = "Revisar es gratis; borrar, hasta 150 fotos al mes. Verás el precio por más antes de que se cobre nada.";
 "kern.paywall.charge" = "%d días gratis; el primer cobro llega solo después.";
 "kern.paywall.fine" = "%1$d días gratis y después el precio del botón. Se renueva automáticamente. Cancelable en cualquier momento, como tarde 24 horas antes del final.";
+"kern.du.unavailable" = "No se pudieron cargar las suscripciones. Comprueba tu conexión a internet.";
+"kern.du.trialEnds" = "Tu prueba gratuita termina mañana. Si quieres continuar, no tienes que hacer nada.";
+"kern.du.remind.ask" = "Si permites las notificaciones, te avisaremos el día %d, antes de que termine la prueba gratuita.";
+"kern.du.remind" = "Te avisaremos el día %d con una notificación, antes de que termine la prueba gratuita.";
+"kern.du.cancel" = "Puedes cancelar en cualquier momento directamente con Apple, también durante los días gratuitos.";
+"kern.du.fine" = "%1$d días gratis. Primer cargo el %2$@: %3$@ al %4$@. Se renueva automáticamente. Puedes cancelar en cualquier momento, como mínimo 24 horas antes de que termine.";
+"kern.du.cancelHelp" = "Puedes cancelar en cualquier momento directamente con Apple. El botón abre la página correcta. Otra vía: Ajustes del iPhone, tu nombre, Suscripciones. Tras cancelar, FotoSaldo Completo sigue activo hasta el final del periodo pagado.";
+"kern.du.cancelHelpFree" = "Ahora mismo no tienes ninguna suscripción y no se te cobrará nada. Las suscripciones siempre se contratan y se cancelan directamente con Apple: Ajustes del iPhone, tu nombre, Suscripciones.";

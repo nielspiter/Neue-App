@@ -77,6 +77,15 @@ enum AppRecipe {
             "paywall.restore": T("kern.paywall.restore"),
             "paywall.terms": T("kern.paywall.terms"),
             "paywall.privacy": T("kern.paywall.privacy"),
+            // Der Kern siezt auf Französisch und Portugiesisch, die App duzt: hier einheitlich.
+            "paywall.unavailable": T("kern.du.unavailable"),
+            "trial.notification": T("kern.du.trialEnds"),
+            "paywall.trialNote.ask": T("kern.du.remind.ask"),
+            "paywall.trialNote": T("kern.du.remind"),
+            "paywall.calm.cancel": T("kern.du.cancel"),
+            "paywall.fine.trialDate": T("kern.du.fine"),
+            "settings.cancel.help": T("kern.du.cancelHelp"),
+            "settings.cancel.helpFree": T("kern.du.cancelHelpFree"),
             // Hier gehören keine „Auswertungen“ zum Abo: Durchsehen ist gratis, nur Löschen über 150 im Monat kostet.
             "onboarding.price.nofree": T("kern.price"),
             "onboarding.price.nofree.trial": T("kern.price.trial"),
@@ -101,7 +110,7 @@ enum AppRecipe {
                 PaywallBenefit(systemImage: "hand.draw", text: T("paywall.b.pass"), freeValue: "✓", premiumValue: "✓"),
                 PaywallBenefit(systemImage: "chart.bar", text: T("paywall.b.balance"), freeValue: "✓", premiumValue: "✓")
             ],
-            symbol: "chart.bar",
+            symbol: "chart.bar.doc.horizontal",
             freeNote: T("paywall.free")
         )
     }
