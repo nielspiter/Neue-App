@@ -59,3 +59,42 @@ Abnahme: drei gleich schwere Chips, Fußbereich weiß.
 
 **Rotstift-D6 Bezahlseite + Zustimmung leichter** – 8-bezahlseite, 3-zustimmung. Lösung: Squircle-Symbol durch Marke aus D1 (Haken in Koralle, 56 pt) ersetzen; Kleintext min. 13 pt #6B7280, höchstens 2 Absätze; 3-zustimmung runde Grau-Kästchen weg, Linien-Symbole 20 pt ohne Fläche. 5-mappe.jpg neu aufnehmen.
 Abnahme: keine Schrift unter 13 pt auf 8-bezahlseite, kein Symbol-Kästchen auf 3-zustimmung.
+
+## Lauf 2 · 22.12.2026 · Funktion + Design (neuer frischer Prüfer, Stand 37465e8ab, CI 50980276144 grün)
+Noten vorher (Lauf 1): 7 · 6 · 4 · 8 · 4 → nachher: 7 · 6 · 5 · 8 · 6. Ziel 9 nicht erreicht → Lauf 3.
+
+# Nachprüfung Margino (Apps/Rotstift), Lauf 2 – unabhängig
+Stand 37465e8ab (Zweig claude/hausaufgaben-leitbild). CI 50980276144 grün, headSha 0f8418a23; danach nur Bilder und UEBERGABE.md geändert. `cd proxy && npm test`: 93/93 bestanden.
+
+## a) Funktion
+| ID | Urteil | Beleg / Widerlegungsversuch |
+|---|---|---|
+| P1 | bestanden | SourceCompareSheet zeigt alle Seiten mit „Seite n von m“ (OpenCheck.swift:324-328); RootView.swift:44 gibt `scan.images` weiter; Bild Rotstift-4p-zwei-seiten.jpg zeigt Seite 1 von 2 und Seite 2 von 2. Die Mini-Vorschau in OpenCheckCard zeigt nur Seite 1 (:34), öffnet aber alle. |
+| P2 | bestanden | `merging(reply:)` + ResultDraft.save (ResultDraft.swift:47-67); Tests testReplyOnlyAddsTheAnswer, testSaveAskSaveGivesExactlyOneCorrection (genau 1 Arbeit, Entscheidung bleibt). |
+| P3 | aus (bestätigt) | `FolderAsk.enabled = false` (ResultDraft.swift:83); AskCard nur hinter diesem Schalter (CorrectionDetailView.swift:53), `ask()` sonst nicht erreichbar. Kein neues Feld: testFolderAskSendsOnlyTheDataSheetFields (kein `previous_result`, kein Name). Braucht Inhaber. |
+| P4 | bestanden | `pagesData` externalStorage (Models.swift:325); testAllPagesSurviveReload (2 Seiten nach Neuladen aus Datei); Knopf „Blatt ansehen“ auf Rotstift-5e-mappe-blatt.jpg. |
+| P4b | bestanden | testStoreFromBeforePagesOpensWithCurrentModel: alter Speicher (AlterSpeicher.Correction, ohne pagesData/asksUsed/lastQuestion/mark) öffnet, 6 Aufgaben, keine Zeichen, `hasStoredPages == false`; ehrlicher Hinweis `source.hint.preview` in allen 8 Sprachen, genutzt in CorrectionDetailView.swift:89. Kein Bild davon. |
+| P5 | teilweise | `scan.key` = „Seite 4 oder Lösungsblatt“ in 8 Sprachen; testFourthSlotIsPageFourOrAnswerKey. Abnahme-Bild „Kamera nach dem 3. Foto“ fehlt (nicht in screenshots.txt). |
+| P6 | teilweise | FollowUp.delete bestellt ab (Grading.swift:188-194, OtherViews.swift:62, CorrectionDetailView.swift:107), deleteAll → cancelAllReminders (OtherViews.swift:516-517). Tests nur mit eingespritztem `cancel`; der geforderte Simulator-Beleg über `pendingNotificationRequests` fehlt, der asynchrone Teil in Grading.swift:206-210 ist ungetestet. |
+| P7 | bestanden | Alert bei `saved == nil` (CorrectionResultView.swift:103-113, close() :150); Bild Rotstift-4q-schliessen-rueckfrage.jpg. |
+| P7b | teilweise | Text ohne „schon gezählt“ in 8 Sprachen (`close.body.demo`). Aber die neue Aussage „Hier wird nichts gezählt“ stimmt laut Kern nicht: im Beispiel-Modus liefert AnalysisClient.swift:116 `fromCache: false`, ScanFlow.swift:672-673 ruft `recordSuccessfulScan()` ohne isDemo-Prüfung → Gratis-Zähler sinkt (Purchases.swift:222). Nur ohne Proxy relevant; Text neutral fassen („Beispiel-Ergebnis. Ohne Speichern …“). |
+| P8 | bestanden | Stepper bei eigenem Schlüssel ersetzt durch Hinweis (OtherViews.swift:460-472); Linie aus Schlüssel (:274, Grading.swift:60); testCustomKeyIgnoresPassMarkAndDrivesThePassLine. |
+| mark | bestanden | Schema `mark {page,x,y}` + cleanMark (correction.ts:36, :146-162), Proxy-Test „mark im Schema und bereinigt“; App liest tolerant (Models.swift:172, page 0/außerhalb/Text → nil), testInvalidMarkIsIgnored, testMarksFollowTheSheetAndTheDecisions; Seite außerhalb der Fotos verworfen (OpenCheck.swift:183). Offen: Proxy noch nicht veröffentlicht (UEBERGABE.md), bis dahin keine Zeichen im echten Betrieb. |
+| Datenschutz | bestanden | Gesendet nur app/locale/region/context(description,user_question,role,level)/images + X-Device-Id (DataSheetTests, 4 Tests); `mark` kommt nur in der Antwort; gespeichert nur geschwärzte Seiten, lokal. Nichts über APP.md:49-57 hinaus. |
+
+## b) Design (Bilder docs/screenshots/Rotstift-*.jpg, 34 Stück angesehen)
+| Note | Wert | Begründung am Bild |
+|---|---|---|
+| leicht/modern | 7 | Weiß, SF Pro, eine schwarze Pille (4-ergebnis, 3-heute). Schwer: 2-pt-Schwarzrahmen um „Fehler verstehen“ (5e), graue Gruppenflächen im Profil (7-profil), grauer Sheet-Grund (2b). |
+| menschlich statt KI | 6 | Handgezogene Koralle-Haken/Kreuz/„?“ auf dem Blatt (4-ergebnis) wirken echt; Rest ist iOS-Standard: Symbole im grauen Kreis (3-heute „?“, Zielscheibe), Prozentringe 78/65, Liste an Liste. |
+| eigenständig | 5 | Graphit + Schwarz-Pille = Cal-AI-Kopie; Koralle nur im Foto. Gegen Gauth (blau/türkis, Chat-Lösungskarten) anders, aber ohne eigenes Wiedererkennungsbild außerhalb des Fotos. |
+| Klarheit | 8 | 4-ergebnis: „4 von 6 richtig“ → „Erst diese Stelle prüfen“ → 3 gleich schwere Chips → 1 Hauptknopf. Schwach: „Punkte stimmen so“ sieht deaktiviert aus (4j, 5e). |
+| Handwerk | 6 | Zeichen überdecken Antworten und einander (4-ergebnis: Haken b/d/f auf „162“, „155“, „54“, „?“ und Haken bei e/d berühren sich); „1 Aufgaben mit Fehlern“ (5e, follow.understand.d); ~48 pt tote Fläche zwischen „Blatt ansehen“ und „Punkte sind geschätzt“ (5e); Badge „Günstiger“ abgeschnitten (bezahlseite-groesste-schrift); drei Farbsysteme: Koralle #FF5A4E (Foto), Rot #D7263D/Grün #1F9D55 (Liste 4h), Bernstein (offen, 4b). |
+
+## Verbesserungen
+1. **Rotstift-D7 Zeichen am Rand (4-ergebnis, 4f, 4p).** Größe 26→18 pt, Strich 2,5→2 pt; x nicht „Antwort + 34 pt“, sondern eigene Randspalte rechts der längsten Antwort der Seite (max(mark.x)+0,06, OpenCheck.swift:207), Mindestabstand senkrecht 20 pt, sonst nach rechts versetzen. Abnahme: auf 4-ergebnis berührt kein Zeichen eine Ziffer oder ein anderes Zeichen.
+2. **Rotstift-D8 Markenzeichen „Rotstift-Note“ (3-heute, 5-mappe, 5e).** Prozentringe (80/78/65) ersetzen durch die handgezogene Koralle-Einkreisung (HandMark-Strich, #FF5A4E, 2 pt, 36 pt) um Note bzw. Punkte, leicht schief wie vom Lehrer; dieselbe Kreisform groß (72 pt) im Kopf von 5e statt leerer Fläche. Abnahme: auf 3-heute/5-mappe kein grauer Ring mehr, jede Zeile trägt die eingekreiste Zahl.
+3. **Rotstift-D9 Ein Farbsystem (4b, 4h, 4m).** Kreuz und „?“ in der Aufgabenliste in Koralle #FF5A4E, Haken Graphit #1C1C1E statt Grün #1F9D55/Rot #D7263D; offene Karte: Rand 1 pt #FF5A4E statt Bernstein-Fläche. Abnahme: auf 4h keine grünen/roten Symbole mehr, Liste und Foto gleiche Farbe.
+4. **Rotstift-D10 Mappe-Detail ruhiger (5e).** Lücke unter „Blatt ansehen“ auf 16 pt; aktueller Schritt: Rand 1 pt #ECEDF0 + 3 pt Koralle-Strich links statt 2 pt Schwarz; „Punkte stimmen so“ als Chip weiß, Rand 1 pt #D1D5DB, Text #111827; „%d Aufgabe(n)“ per Plural-Regel in 8 Sprachen. Abnahme: 5e zeigt „1 Aufgabe mit Fehlern“, kein schwarzer Kasten.
+5. **Rotstift-D11 Blatt zuschneiden (4-ergebnis).** Fotohöhe 300→220 pt und oben auf Inhalt zuschneiden (leere Heftlinien unten ~40 % der Fläche). Abnahme: „4 von 6 richtig“ und „Erst diese Stelle prüfen“ samt Chips ohne Rollen über dem Hauptknopf.
+6. **Rotstift-D12 Größte Schrift Bezahlseite.** Badge „Günstiger pro Monat“ unter den Titel, mehrzeilig. Abnahme: bezahlseite-groesste-schrift ohne abgeschnittenen Text.
