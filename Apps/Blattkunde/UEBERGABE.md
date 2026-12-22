@@ -1,5 +1,15 @@
 # Übergabe Blattkunde (Pflanzen bestimmen, Projekt-id „pflanzen“)
 
+## Stand 22.12.2026 (Zugang 2) – Prüfung nach koordination/pruefung-apps/ABLAUF.md (Zeile 23)
+- Funktionsbericht (frischer Unter-Agent): koordination/pruefung-apps/Blattkunde.md, Design: design/Blattkunde.md (cznay1).
+- Umgesetzt in Commit ea2b3a68: P1 Gift-Hinweis (Raster immer, Haushalt zuerst, „unbekannt“ zählt als Vorsicht), P2 ehrlicher Text „Neu aufnehmen“ (Kern-Wunsch in APP.md),
+  P3 „Gegossen“ auf Start wirkt, P4 Erinnerungen (Erlaubnis beim ersten Garten-Speichern, überfällig → nächster Morgen, 2 Nachfragen, Stepper plant neu, „seit 3 Tagen fällig“),
+  P5 Kontrollfoto vorher/nachher, „geplant“ nur bei erlaubten Mitteilungen, Löschen storniert Nachkontrollen, P6 Kern 8 Sprachen (Cherry-Pick 4e7bac5b8, nur Packages/) + Hinweis Neustart,
+  P7 Düngen + Pflegeverlauf (careLogData), P8 eigener Name/Standort, Lichtbedarf je Pflanze (Proxy care.light_level, care.fertilize_every_days).
+  D1 Herbarblatt (SpecimenSheet), D2 Jadegrün #12805C, eine Knopffarbe, D3 Start: Frage + ein Knopf, kein Mittelknopf, D4 echte Fotos + ein Hauptknopf, D5 Garten ohne Doppelung, D6 Diagnose kurz + Abhakliste.
+- Beispielfotos: Resources/DemoPhotos (gemeinfrei, QUELLEN.md); Weihnachtsstern aus dem Beispielgarten entfernt (kein freies Foto).
+- Weiter: CI 50934408059 + Fotos abwarten, Fotos ansehen, Nachprüfer (frischer Unter-Agent, _AUFTRAG_FUNKTION + design/_AUFTRAG.md), Ergebnis nach koordination/pruefung-apps/nachpruefung/Blattkunde.md.
+
 ## Stand 19.12.2026 (Zugang 2 = Konto 2, besitzer seit 9:00 Wien) – neueste oben
 - Übernahme nach auftraege.md 18.12. 10:40 (projekte/pflanzen.json `besitzer: Zugang 2`). Konto 1 arbeitet hier nicht mehr.
 - TestFlight: Uploads 50265594227 (18.12.) , 50466173104 (19.12. 09:38), 50557341040 (20.12. 01:08) und 50698542689 (21.12. 01:07) scheiterten an „Error Downloading App Information“ (App-Eintrag fehlt, steht in FUER_NIELS_AM_ENDE.md).
