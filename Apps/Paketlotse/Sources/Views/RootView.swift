@@ -147,19 +147,22 @@ struct RootView: View {
     private func start() {
         let defaults = UserDefaults.standard
         if let raw = defaults.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
-        // Nur mit den Startargumenten der Bildschirmfotos: jedes Foto beginnt leer, Beispiele stehen so in der gezeigten Sprache.
-        if defaults.object(forKey: "shotStage") != nil, !Self.didSeed {
+        if defaults.bool(forKey: "seedDemo"), !Self.didSeed {
             Self.didSeed = true
-            try? context.delete(model: Shipment.self)
-            try? context.delete(model: ReturnCase.self)
-            try? context.save()
-            if defaults.bool(forKey: "seedDemo") { DemoData.seed(into: context) }
+            DemoData.seed(into: context)
         }
         if core.wantsImmediateScan { openAdd() }
         // Nur für Bildschirmfotos (`-shotAdd YES`): Hinzufügen sofort öffnen.
         if defaults.bool(forKey: "shotAdd") { openAddShipment() }
         if defaults.bool(forKey: "shotReturn") { openAddReturn() }
         if defaults.bool(forKey: "shotPlus") { nav.showPlus = true }
+        // „Alle Daten löschen“ im Betrieb: Das Foto danach muss leere Listen zeigen.
+        if defaults.bool(forKey: "shotWipe") {
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 700_000_000)
+                Ledger.deleteAll(in: context)
+            }
+        }
         replan()
     }
 

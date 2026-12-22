@@ -84,9 +84,7 @@ struct ProfileView: View {
     }
 
     private func deleteAll() {
-        try? context.delete(model: Shipment.self)
-        try? context.delete(model: ReturnCase.self)
-        try? context.save()
+        Ledger.deleteAll(in: context)
         Task { await ReminderPlanner.refresh(shipments: [], returns: []) }
     }
 }

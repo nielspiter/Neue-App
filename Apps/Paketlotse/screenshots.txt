@@ -12,6 +12,7 @@
 5c-nummer-mehrdeutig -shotStage 2 -seedDemo YES -startTab shipments -shotAdd YES -shotNumber 01234567890123
 5d-plus -shotStage 2 -seedDemo YES -startTab shipments -shotPlus YES
 6-ich -shotStage 2 -seedDemo YES -startTab me
+6b-alles-geloescht -shotStage 2 -seedDemo YES -startTab shipments -shotWipe YES
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 9-sendungen-en -shotStage 2 -seedDemo YES -startTab shipments -app.language en
 9-retouren-pl -shotStage 2 -seedDemo YES -startTab returns -app.language pl

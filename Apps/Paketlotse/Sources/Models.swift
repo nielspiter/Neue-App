@@ -183,6 +183,16 @@ final class ReturnCase {
     var openAmount: Double { phase == .done ? 0 : amount }
 }
 
+extension Ledger {
+    /// „Alle Daten löschen“: einzeln, damit offene Listen jede Löschung mitbekommen.
+    @MainActor
+    static func deleteAll(in context: ModelContext) {
+        for s in (try? context.fetch(FetchDescriptor<Shipment>())) ?? [] { context.delete(s) }
+        for r in (try? context.fetch(FetchDescriptor<ReturnCase>())) ?? [] { context.delete(r) }
+        try? context.save()
+    }
+}
+
 /// Betrag aus einem Textfeld: „49,95“, „1.299,00“, „1299.00“. Gilt sofort beim Tippen, nicht erst beim Verlassen des Felds.
 enum MoneyInput {
     static func value(_ text: String) -> Double? {

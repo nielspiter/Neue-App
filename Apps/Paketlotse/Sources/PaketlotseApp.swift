@@ -28,7 +28,8 @@ struct PaketlotseApp: App {
                 core.paywall = AppRecipe.paywall
             }
         }
-        .modelContainer(for: [Shipment.self, ReturnCase.self])
+        // Bildschirmfotos der CI (`-shotStage`) beginnen jedes Mal leer und im Speicher; sonst liegt alles auf dem iPhone.
+        .modelContainer(for: [Shipment.self, ReturnCase.self], inMemory: UserDefaults.standard.object(forKey: "shotStage") != nil)
     }
 }
 

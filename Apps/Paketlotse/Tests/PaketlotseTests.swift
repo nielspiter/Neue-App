@@ -259,6 +259,16 @@ final class WirkungTests: XCTestCase {
         XCTAssertTrue(ReminderPlanner.plans(shipments: [s], returns: [r], calendar: cal, now: late).isEmpty)
     }
 
+    /// „Alle Daten löschen“ lässt keine Sendung und keine Rücksendung übrig.
+    func testDeleteAllLeavesNothing() throws {
+        let container = try ModelContainer(for: Shipment.self, ReturnCase.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        DemoData.seed(into: container.mainContext)
+        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Shipment>()), 5)
+        Ledger.deleteAll(in: container.mainContext)
+        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Shipment>()), 0)
+        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<ReturnCase>()), 0)
+    }
+
     /// N5: Der Betrag gilt so, wie er im Feld steht.
     func testAmountInput() {
         XCTAssertEqual(MoneyInput.value("49,95"), 49.95)
