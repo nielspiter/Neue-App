@@ -42,10 +42,10 @@ Muster: Wiederwert (Zweig claude/project-thread-e4wcma, `qa/boersen-formulare.js
 | Nr. | App | Zweig claude/… | Auffällig (automatische Zählung 22.12., kein Urteil) | Stand |
 |---|---|---|---|---|
 | 1 | Wiederwert | project-thread-e4wcma | 2 abgeschaltete Teile | **Z1** · Einstellen bei Börsen neu gebaut 22.12., Mac-Lauf 50922007132; Rest der Funktionen offen · Design bewertet ([Bericht](design/Wiederwert.md)) |
-| 2 | Startbahn | flugtracker-leitbild | – | **Z1** · geprüft 22.12. (Bericht [Startbahn.md](Startbahn.md)): 7 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Startbahn.md)) |
-| 3 | Paketlotse | paket-leitbild | wenig Tests (12) | **Z1** · geprüft 22.12. (Bericht [Paketlotse.md](Paketlotse.md)): 8 Aufgaben offen, umsetzen · Design offen (keine Bilder) |
-| 4 | Preiswacht | preisalarme-leitbild | – | **Z1** · geprüft 22.12. (Bericht [Preiswacht.md](Preiswacht.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Preiswacht.md)) |
-| 5 | Boerse | boerse-leitbild | – | **Z1** · geprüft 22.12. (Bericht [Boerse.md](Boerse.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Boerse.md)) |
+| 2 | Startbahn | flugtracker-leitbild | – | **Z1** · Lauf 1 umgesetzt (0750d8787, Mac-Lauf 50965197709 grün), Nachprüfung läuft · geprüft 22.12. (Bericht [Startbahn.md](Startbahn.md)): 7 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Startbahn.md)) |
+| 3 | Paketlotse | paket-leitbild | wenig Tests (12) | **Z1** · Lauf 1 umgesetzt (09088d2fe, Mac-Lauf 50928072617 grün), Nachprüfung läuft · geprüft 22.12. (Bericht [Paketlotse.md](Paketlotse.md)): 8 Aufgaben offen, umsetzen · Design offen (keine Bilder) |
+| 4 | Preiswacht | preisalarme-leitbild | – | **Z1** · Lauf 1 umgesetzt (f856523c2, Mac-Lauf 50931053200 grün, danach kleine Änderung), Nachprüfung läuft · geprüft 22.12. (Bericht [Preiswacht.md](Preiswacht.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Preiswacht.md)) |
+| 5 | Boerse | boerse-leitbild | – | **Z1** · Lauf 1 umgesetzt (bd773082c, Mac-Lauf 50960770748 grün), Nachprüfung läuft · geprüft 22.12. (Bericht [Boerse.md](Boerse.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Boerse.md)) |
 | 6 | Heimtunnel | vpn-leitbild | – | **Z1** · geprüft 22.12. (Bericht [Heimtunnel.md](Heimtunnel.md)): 7 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Heimtunnel.md)) |
 | 7 | Schaltpult | fernbedienung-leitbild | Text „noch nicht möglich“ | **Z1** · geprüft 22.12. (Bericht [Schaltpult.md](Schaltpult.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Schaltpult.md)) |
 | 8 | Hausrunde | laufen-leitbild | – | **Z1** · geprüft 22.12. (Bericht [Hausrunde.md](Hausrunde.md)): 8 Aufgaben offen, umsetzen · Design bewertet ([Bericht](design/Hausrunde.md)) |
