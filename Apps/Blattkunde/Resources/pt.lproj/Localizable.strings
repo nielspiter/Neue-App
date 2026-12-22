@@ -181,7 +181,7 @@
 "paywall.sub" = "3 análises são grátis. Toxicidade, cuidados, jardim e herbário são sempre grátis.";
 "profile.badges" = "Distintivos";
 "profile.household" = "Casa";
-"profile.household.footer" = "Destaca nos resultados o que é tóxico para a sua casa. Esta informação nunca é enviada.";
+"profile.household.footer" = "Para os avisos de toxicidade. Nunca é enviado.";
 "profile.language" = "Idioma";
 "profile.language.header" = "Idioma";
 "profile.language.restart" = "A página de pagamento e o consentimento mudam de idioma após reiniciar a app.";
@@ -214,7 +214,7 @@
 "q.welcome.l2.d" = "Aparece sempre primeiro em cada planta.";
 "q.welcome.l3" = "Dúvidas? A app diz qual foto falta.";
 "q.welcome.sub" = "Tire uma foto e receba o nome e os cuidados, com um nível de certeza honesto.";
-"q.welcome.title" = "Que planta é esta?";
+"q.welcome.title" = "Que planta é esta?";
 "reject.fungus.tip" = "Os cogumelos confundem-se com demasiada facilidade. Nunca os apanhe nem coma com base numa foto.";
 "reject.fungus.title" = "Não identificamos cogumelos";
 "reject.none.tip" = "Fotografe uma folha ou flor nítida, preenchendo o enquadramento.";
@@ -306,6 +306,7 @@
 "water.tomorrow" = "amanhã";
 "watered.done" = "Regada ✓";
 "watered.mark" = "Marcar como regada";
+"watered.mark.short" = "Marcar rega";
 "week.a11y" = "%@: próxima rega %@";
 "week.legend.due" = "regar";
 "week.legend.fertilize" = "adubar";

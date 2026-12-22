@@ -141,7 +141,7 @@
  "profile.language.system": "Zoals de iPhone",
  "profile.language.header": "Taal",
  "profile.household": "Huishouden",
- "profile.household.footer": "Markeert in resultaten wat giftig is voor uw huishouden. Deze instelling wordt nooit verstuurd.",
+ "profile.household.footer": "Voor giftigheidswaarschuwingen. Nooit verstuurd.",
  "profile.reminders.header": "Herinneringen",
  "profile.reminders": "Herinneren aan water geven",
  "profile.reminders.hour": "Tijd",
@@ -158,7 +158,7 @@
  "badge.garden5.d": "Vijf planten in uw tuin met een gietschema.",
  "badge.doctor": "Weer gezond",
  "badge.doctor.d": "Een doktersgeval met succes gesloten.",
- "q.welcome.title": "Welke plant is dit?",
+ "q.welcome.title": "Welke plant is dit?",
  "q.welcome.sub": "Maak een foto, krijg de naam en verzorging, eerlijk met een zekerheidsniveau.",
  "q.welcome.b1": "Giftig voor kinderen, honden of katten? Dat staat bovenaan.",
  "q.welcome.b2": "Onzeker? Dan zegt de app welke foto nog ontbreekt.",
@@ -311,5 +311,6 @@
  "watered.done": "Water gegeven ✓",
  "fertilized.mark": "Markeren als gevoed",
  "fertilized.done": "Gevoed ✓",
- "water.today.done": "net water gegeven"
+ "water.today.done": "net water gegeven",
+ "watered.mark.short": "Gieten afvinken"
 }

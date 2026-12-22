@@ -181,7 +181,7 @@
 "paywall.sub" = "3 analizy są bezpłatne. Toksyczność, pielęgnacja, ogród i zielnik zawsze pozostają bezpłatne.";
 "profile.badges" = "Odznaki";
 "profile.household" = "Domownicy";
-"profile.household.footer" = "Wyróżnia w wynikach to, co jest trujące dla domowników. To ustawienie nigdy nie jest wysyłane.";
+"profile.household.footer" = "Do ostrzeżeń o toksyczności. Nigdy nie jest wysyłane.";
 "profile.language" = "Język";
 "profile.language.header" = "Język";
 "profile.language.restart" = "Strona płatności i zgoda zmienią język po ponownym uruchomieniu aplikacji.";
@@ -214,7 +214,7 @@
 "q.welcome.l2.d" = "Zawsze na samej górze przy każdej roślinie.";
 "q.welcome.l3" = "Niepewne? Aplikacja powie, którego zdjęcia brakuje.";
 "q.welcome.sub" = "Zdjęcie, a potem nazwa i pielęgnacja, uczciwie z poziomem pewności.";
-"q.welcome.title" = "Co to za roślina?";
+"q.welcome.title" = "Co to za roślina?";
 "reject.fungus.tip" = "Grzyby zbyt łatwo pomylić. Nigdy nie zbierać ani nie jeść ich na podstawie zdjęcia.";
 "reject.fungus.title" = "Nie rozpoznajemy grzybów";
 "reject.none.tip" = "Proszę sfotografować liść lub kwiat ostro, na cały kadr.";
@@ -306,6 +306,7 @@
 "water.tomorrow" = "jutro";
 "watered.done" = "Podlano ✓";
 "watered.mark" = "Oznacz jako podlaną";
+"watered.mark.short" = "Odhacz podlanie";
 "week.a11y" = "%@: następne podlewanie %@";
 "week.legend.due" = "podlać";
 "week.legend.fertilize" = "nawozić";

@@ -181,7 +181,7 @@
 "paywall.sub" = "3 analyses zijn gratis. Giftigheid, verzorging, tuin en herbarium blijven altijd gratis.";
 "profile.badges" = "Badges";
 "profile.household" = "Huishouden";
-"profile.household.footer" = "Markeert in resultaten wat giftig is voor uw huishouden. Deze instelling wordt nooit verstuurd.";
+"profile.household.footer" = "Voor giftigheidswaarschuwingen. Nooit verstuurd.";
 "profile.language" = "Taal";
 "profile.language.header" = "Taal";
 "profile.language.restart" = "Betaalpagina en toestemming wisselen van taal na een herstart van de app.";
@@ -214,7 +214,7 @@
 "q.welcome.l2.d" = "Staat bij elke plant bovenaan.";
 "q.welcome.l3" = "Twijfel? De app zegt welke foto nog ontbreekt.";
 "q.welcome.sub" = "Maak een foto, krijg de naam en verzorging, eerlijk met een zekerheidsniveau.";
-"q.welcome.title" = "Welke plant is dit?";
+"q.welcome.title" = "Welke plant is dit?";
 "reject.fungus.tip" = "Paddenstoelen zijn te makkelijk te verwarren. Pluk of eet ze nooit op basis van een foto.";
 "reject.fungus.title" = "Paddenstoelen herkennen we niet";
 "reject.none.tip" = "Fotografeer een blad of bloem scherp en beeldvullend.";
@@ -306,6 +306,7 @@
 "water.tomorrow" = "morgen";
 "watered.done" = "Water gegeven ✓";
 "watered.mark" = "Markeren als water gegeven";
+"watered.mark.short" = "Gieten afvinken";
 "week.a11y" = "%@: volgende keer water %@";
 "week.legend.due" = "gieten";
 "week.legend.fertilize" = "voeden";

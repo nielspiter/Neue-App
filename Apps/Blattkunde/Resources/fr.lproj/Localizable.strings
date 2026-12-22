@@ -181,7 +181,7 @@
 "paywall.sub" = "3 analyses sont gratuites. Toxicité, entretien, jardin et herbier restent toujours gratuits.";
 "profile.badges" = "Badges";
 "profile.household" = "Foyer";
-"profile.household.footer" = "Met en évidence dans les résultats ce qui est toxique pour votre foyer. Ce réglage n'est jamais transmis.";
+"profile.household.footer" = "Pour les alertes de toxicité. Jamais transmis.";
 "profile.language" = "Langue";
 "profile.language.header" = "Langue";
 "profile.language.restart" = "La page de paiement et le consentement changent de langue après le redémarrage de l'app.";
@@ -214,7 +214,7 @@
 "q.welcome.l2.d" = "Toujours affiché en premier pour chaque plante.";
 "q.welcome.l3" = "Incertain ? L'app vous dit quelle photo manque.";
 "q.welcome.sub" = "Prenez une photo, obtenez le nom et l'entretien, honnêtement, avec un niveau de certitude.";
-"q.welcome.title" = "Quelle est cette plante ?";
+"q.welcome.title" = "Quelle est cette plante ?";
 "reject.fungus.tip" = "Les champignons se confondent trop facilement. Ne les cueillez et ne les mangez jamais sur la foi d'une photo.";
 "reject.fungus.title" = "Nous n'identifions pas les champignons";
 "reject.none.tip" = "Photographiez une feuille ou une fleur bien nette, qui remplit l'image.";
@@ -306,6 +306,7 @@
 "water.tomorrow" = "demain";
 "watered.done" = "Arrosée ✓";
 "watered.mark" = "Marquer comme arrosée";
+"watered.mark.short" = "Cocher l'arrosage";
 "week.a11y" = "%@ : prochain arrosage %@";
 "week.legend.due" = "arroser";
 "week.legend.fertilize" = "engrais";

@@ -181,7 +181,7 @@
 "paywall.sub" = "3 análisis son gratis. Toxicidad, cuidados, jardín y herbario siempre son gratis.";
 "profile.badges" = "Insignias";
 "profile.household" = "Hogar";
-"profile.household.footer" = "Destaca en los resultados lo que es tóxico para su hogar. Este ajuste nunca se envía.";
+"profile.household.footer" = "Para los avisos de toxicidad. Nunca se envía.";
 "profile.language" = "Idioma";
 "profile.language.header" = "Idioma";
 "profile.language.restart" = "La página de pago y el consentimiento cambian de idioma al reiniciar la app.";
@@ -214,7 +214,7 @@
 "q.welcome.l2.d" = "Siempre aparece primero en cada planta.";
 "q.welcome.l3" = "¿Dudas? La app le dice qué foto falta.";
 "q.welcome.sub" = "Haga una foto y obtenga el nombre y los cuidados, con un nivel de seguridad honesto.";
-"q.welcome.title" = "¿Qué planta es esta?";
+"q.welcome.title" = "¿Qué planta es esta?";
 "reject.fungus.tip" = "Las setas se confunden con demasiada facilidad. Nunca las recoja ni las coma basándose en una foto.";
 "reject.fungus.title" = "No identificamos setas";
 "reject.none.tip" = "Fotografíe una hoja o una flor nítida, llenando el encuadre.";
@@ -306,6 +306,7 @@
 "water.tomorrow" = "mañana";
 "watered.done" = "Regada ✓";
 "watered.mark" = "Marcar como regada";
+"watered.mark.short" = "Marcar riego";
 "week.a11y" = "%@: próximo riego %@";
 "week.legend.due" = "regar";
 "week.legend.fertilize" = "abonar";

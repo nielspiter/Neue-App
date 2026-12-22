@@ -181,7 +181,7 @@
 "paywall.sub" = "3 Auswertungen sind gratis. Gift-Einstufung, Pflege, Garten und Herbar bleiben immer gratis.";
 "profile.badges" = "Abzeichen";
 "profile.household" = "Haushalt";
-"profile.household.footer" = "Hebt im Ergebnis hervor, was für Ihren Haushalt giftig ist. Diese Angabe wird nicht übertragen.";
+"profile.household.footer" = "Für Gift-Hinweise. Wird nie übertragen.";
 "profile.language" = "Sprache";
 "profile.language.header" = "Sprache";
 "profile.language.restart" = "Bezahlseite und Zustimmung wechseln die Sprache nach einem Neustart der App.";
@@ -214,7 +214,7 @@
 "q.welcome.l2.d" = "Steht bei jeder Pflanze ganz oben.";
 "q.welcome.l3" = "Unsicher? Die App sagt, welches Foto noch fehlt.";
 "q.welcome.sub" = "Foto machen, Namen und Pflege bekommen, ehrlich mit Sicherheitsstufe.";
-"q.welcome.title" = "Welche Pflanze ist das?";
+"q.welcome.title" = "Welche Pflanze ist das?";
 "reject.fungus.tip" = "Pilze sind zu leicht zu verwechseln. Bitte nie nach einem Foto sammeln oder essen.";
 "reject.fungus.title" = "Pilze bestimmen wir nicht";
 "reject.none.tip" = "Bitte ein Blatt oder eine Blüte formatfüllend und scharf fotografieren.";
@@ -306,6 +306,7 @@
 "water.tomorrow" = "morgen";
 "watered.done" = "Gegossen ✓";
 "watered.mark" = "Als gegossen markieren";
+"watered.mark.short" = "Gießen abhaken";
 "week.a11y" = "%@: nächstes Gießen %@";
 "week.legend.due" = "gießen";
 "week.legend.fertilize" = "düngen";

@@ -220,8 +220,12 @@ struct DiagnosisResultView: View {
     private var nextNumber: Int { Ledger.nextNumber(existing: cases.map(\.number)) }
 
     var body: some View {
+        GeometryReader { viewport in
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                // Fallblatt und Nachkontrolle füllen die erste Seite (Blattkunde-D14): „Neu aufnehmen“ beginnt erst unter dem
+                // Knopfblock, statt halb darunter zu liegen.
+                VStack(alignment: .leading, spacing: 16) {
                 if isDemo { DemoMark() }
                 CaseSheet(diagnosis: diagnosis, number: nextNumber, date: .now, photo: image, doneSteps: $doneSteps)
                 // Hinweis über der Nachkontrolle (Blattkunde-D8), ganz lesbar statt halb unter dem Knopfblock.
@@ -241,6 +245,8 @@ struct DiagnosisResultView: View {
                     }
                 }
                 .task { promise = await ReminderAccess.promise() }
+                }
+                .frame(minHeight: max(0, viewport.size.height - 12 - 16), alignment: .top)
                 Button(action: onRetake) {
                     Label(T("doc.retake"), systemImage: "camera")
                 }
@@ -248,7 +254,8 @@ struct DiagnosisResultView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)
-            .padding(.bottom, 24)
+            .padding(.bottom, PlantResultView.fadeHeight + 16)
+        }
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 6) {

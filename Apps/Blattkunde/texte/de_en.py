@@ -154,7 +154,7 @@ T = {
 "profile.language.system": ("Wie das iPhone", "Same as iPhone"),
 "profile.language.header": ("Sprache", "Language"),
 "profile.household": ("Haushalt", "Household"),
-"profile.household.footer": ("Hebt im Ergebnis hervor, was für Ihren Haushalt giftig ist. Diese Angabe wird nicht übertragen.", "Highlights in results what is toxic to your household. This setting is never sent."),
+"profile.household.footer": ("Für Gift-Hinweise. Wird nie übertragen.", "For toxicity warnings. Never sent."),
 "profile.reminders.header": ("Erinnerungen", "Reminders"),
 "profile.reminders": ("Ans Gießen erinnern", "Remind me to water"),
 "profile.reminders.hour": ("Uhrzeit", "Time"),
@@ -171,7 +171,7 @@ T = {
 "badge.garden5.d": ("Fünf Pflanzen im Garten mit Gießplan.", "Five plants in your garden with a watering plan."),
 "badge.doctor": ("Wieder gesund", "Healthy again"),
 "badge.doctor.d": ("Einen Doktor-Fall erfolgreich geschlossen.", "Closed a doctor case successfully."),
-"q.welcome.title": ("Welche Pflanze ist das?", "Which plant is this?"),
+"q.welcome.title": ("Welche Pflanze ist das?", "Which plant is this?"),
 "q.welcome.sub": ("Foto machen, Namen und Pflege bekommen, ehrlich mit Sicherheitsstufe.", "Take a photo, get the name and care, honestly with a certainty level."),
 "q.welcome.b1": ("Giftig für Kind, Hund oder Katze? Steht ganz oben.", "Toxic to children, dogs or cats? It's right at the top."),
 "q.welcome.b2": ("Unsicher? Dann sagt die App, welches Foto noch fehlt.", "Unsure? The app tells you which photo is missing."),
@@ -313,4 +313,5 @@ T = {
 "fertilized.mark": ("Als gedüngt markieren", "Mark as fertilized"),
 "fertilized.done": ("Gedüngt ✓", "Fertilized ✓"),
 "water.today.done": ("gerade gegossen", "just watered"),
+"watered.mark.short": ("Gießen abhaken", "Mark watered"),
 }

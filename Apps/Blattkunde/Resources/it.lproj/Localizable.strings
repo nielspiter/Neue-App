@@ -181,7 +181,7 @@
 "paywall.sub" = "3 analisi sono gratuite. Tossicità, cure, giardino ed erbario restano sempre gratuiti.";
 "profile.badges" = "Distintivi";
 "profile.household" = "Casa";
-"profile.household.footer" = "Evidenzia nei risultati ciò che è tossico per la Sua casa. Questa impostazione non viene mai inviata.";
+"profile.household.footer" = "Per gli avvisi di tossicità. Mai inviato.";
 "profile.language" = "Lingua";
 "profile.language.header" = "Lingua";
 "profile.language.restart" = "La pagina di pagamento e il consenso cambiano lingua dopo il riavvio dell'app.";
@@ -214,7 +214,7 @@
 "q.welcome.l2.d" = "Sempre in cima per ogni pianta.";
 "q.welcome.l3" = "Incerto? L'app le dice quale foto manca.";
 "q.welcome.sub" = "Scatti una foto, riceva nome e cure, onestamente con un livello di sicurezza.";
-"q.welcome.title" = "Che pianta è questa?";
+"q.welcome.title" = "Che pianta è questa?";
 "reject.fungus.tip" = "I funghi si confondono troppo facilmente. Non li raccolga né li mangi mai in base a una foto.";
 "reject.fungus.title" = "Non identifichiamo funghi";
 "reject.none.tip" = "Fotografi una foglia o un fiore ben a fuoco, a tutto schermo.";
@@ -306,6 +306,7 @@
 "water.tomorrow" = "domani";
 "watered.done" = "Annaffiata ✓";
 "watered.mark" = "Segna come annaffiata";
+"watered.mark.short" = "Segna annaffiata";
 "week.a11y" = "%@: prossima annaffiatura %@";
 "week.legend.due" = "annaffiare";
 "week.legend.fertilize" = "concimare";

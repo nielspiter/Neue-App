@@ -141,7 +141,7 @@
  "profile.language.system": "Come l'iPhone",
  "profile.language.header": "Lingua",
  "profile.household": "Casa",
- "profile.household.footer": "Evidenzia nei risultati ciò che è tossico per la Sua casa. Questa impostazione non viene mai inviata.",
+ "profile.household.footer": "Per gli avvisi di tossicità. Mai inviato.",
  "profile.reminders.header": "Promemoria",
  "profile.reminders": "Ricorda di annaffiare",
  "profile.reminders.hour": "Ora",
@@ -158,7 +158,7 @@
  "badge.garden5.d": "Cinque piante in giardino con un piano di annaffiatura.",
  "badge.doctor": "Di nuovo sana",
  "badge.doctor.d": "Un caso del dottore chiuso con successo.",
- "q.welcome.title": "Che pianta è questa?",
+ "q.welcome.title": "Che pianta è questa?",
  "q.welcome.sub": "Scatti una foto, riceva nome e cure, onestamente con un livello di sicurezza.",
  "q.welcome.b1": "Tossica per bambini, cani o gatti? Lo trova in cima.",
  "q.welcome.b2": "Incerta? L'app Le dice quale foto manca.",
@@ -311,5 +311,6 @@
  "watered.done": "Annaffiata ✓",
  "fertilized.mark": "Segna come concimata",
  "fertilized.done": "Concimata ✓",
- "water.today.done": "annaffiata adesso"
+ "water.today.done": "annaffiata adesso",
+ "watered.mark.short": "Segna annaffiata"
 }

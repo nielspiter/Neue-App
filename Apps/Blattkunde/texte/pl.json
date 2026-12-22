@@ -141,7 +141,7 @@
  "profile.language.system": "Jak w iPhonie",
  "profile.language.header": "Język",
  "profile.household": "Domownicy",
- "profile.household.footer": "Wyróżnia w wynikach to, co jest trujące dla domowników. To ustawienie nigdy nie jest wysyłane.",
+ "profile.household.footer": "Do ostrzeżeń o toksyczności. Nigdy nie jest wysyłane.",
  "profile.reminders.header": "Przypomnienia",
  "profile.reminders": "Przypominaj o podlewaniu",
  "profile.reminders.hour": "Godzina",
@@ -158,7 +158,7 @@
  "badge.garden5.d": "Pięć roślin w ogrodzie z planem podlewania.",
  "badge.doctor": "Znów zdrowa",
  "badge.doctor.d": "Przypadek u doktora zamknięty z sukcesem.",
- "q.welcome.title": "Co to za roślina?",
+ "q.welcome.title": "Co to za roślina?",
  "q.welcome.sub": "Zdjęcie, a potem nazwa i pielęgnacja, uczciwie z poziomem pewności.",
  "q.welcome.b1": "Trująca dla dzieci, psów lub kotów? Informacja jest na samej górze.",
  "q.welcome.b2": "Niepewne? Aplikacja powie, którego zdjęcia brakuje.",
@@ -311,5 +311,6 @@
  "watered.done": "Podlano ✓",
  "fertilized.mark": "Oznacz jako nawiezioną",
  "fertilized.done": "Nawieziono ✓",
- "water.today.done": "podlana przed chwilą"
+ "water.today.done": "podlana przed chwilą",
+ "watered.mark.short": "Odhacz podlanie"
 }

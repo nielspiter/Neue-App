@@ -142,13 +142,14 @@ enum ReminderAccess {
     }
 }
 
-/// Abzeichen als kleine Herbarblätter (Blattkunde-D10) in EINER Zeile (Blattkunde-D14): Der Abschnitt ist flach genug, dass er
-/// über der Menüleiste endet, statt halb darunter zu liegen. Namen 11 pt einzeilig.
+/// Abzeichen als kleine Herbarblätter (Blattkunde-D10) in EINER Reihe zu fünf (Blattkunde-D14): Der Abschnitt ist flach genug,
+/// dass er über der Menüleiste endet, statt halb darunter zu liegen. Namen 11 pt, höchstens zwei Zeilen.
+/// Kein `minimumScaleFactor` in der Liste: Damit blieb das Profil im Simulator leer (Lauf 3, Foto-Lauf 50985178715).
 struct BadgeSheets: View {
     let store: BadgeStore
 
     var body: some View {
-        HStack(alignment: .top, spacing: 4) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 5), alignment: .center, spacing: 8) {
             ForEach(store.all) { badge in
                 let unlocked = store.isUnlocked(badge.id)
                 VStack(spacing: 6) {
@@ -159,17 +160,17 @@ struct BadgeSheets: View {
                             .strokeBorder(unlocked ? Herb.paperLine : Herb.line,
                                           style: StrokeStyle(lineWidth: 1, dash: unlocked ? [] : [4, 3]))
                         Image(systemName: unlocked ? badge.systemImage : "lock")
-                            .font(.system(size: unlocked ? 17 : 12, weight: .regular))
+                            .font(.system(size: unlocked ? 15 : 11, weight: .regular))
                             .foregroundStyle(unlocked ? Herb.violet : Herb.mute)
                     }
-                    .frame(width: 36, height: 42)
+                    .frame(width: 30, height: 36)
                     .modifier(TapeIf(on: unlocked))
                     Text(badge.title)
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(unlocked ? Herb.ink : Herb.mute)
                         .multilineTextAlignment(.center)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
@@ -186,6 +187,6 @@ private struct TapeIf: ViewModifier {
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        if on { content.tapedCorners(width: 18, height: 6) } else { content }
+        if on { content.tapedCorners(width: 16, height: 5) } else { content }
     }
 }

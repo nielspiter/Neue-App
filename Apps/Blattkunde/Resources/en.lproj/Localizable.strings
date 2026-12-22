@@ -181,7 +181,7 @@
 "paywall.sub" = "3 analyses are free. Toxicity, care, garden and herbarium always stay free.";
 "profile.badges" = "Badges";
 "profile.household" = "Household";
-"profile.household.footer" = "Highlights in results what is toxic to your household. This setting is never sent.";
+"profile.household.footer" = "For toxicity warnings. Never sent.";
 "profile.language" = "Language";
 "profile.language.header" = "Language";
 "profile.language.restart" = "The payment and consent screens switch language after the app restarts.";
@@ -214,7 +214,7 @@
 "q.welcome.l2.d" = "Always shown first for every plant.";
 "q.welcome.l3" = "Unsure? The app tells you which photo is missing.";
 "q.welcome.sub" = "Take a photo, get the name and care, honestly with a certainty level.";
-"q.welcome.title" = "Which plant is this?";
+"q.welcome.title" = "Which plant is this?";
 "reject.fungus.tip" = "Mushrooms are too easy to confuse. Never pick or eat them based on a photo.";
 "reject.fungus.title" = "We don't identify mushrooms";
 "reject.none.tip" = "Please photograph a leaf or flower sharply, filling the frame.";
@@ -306,6 +306,7 @@
 "water.tomorrow" = "tomorrow";
 "watered.done" = "Watered ✓";
 "watered.mark" = "Mark as watered";
+"watered.mark.short" = "Mark watered";
 "week.a11y" = "%@: next watering %@";
 "week.legend.due" = "water";
 "week.legend.fertilize" = "feed";

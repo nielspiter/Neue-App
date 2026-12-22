@@ -141,7 +141,7 @@
  "profile.language.system": "Comme l'iPhone",
  "profile.language.header": "Langue",
  "profile.household": "Foyer",
- "profile.household.footer": "Met en évidence dans les résultats ce qui est toxique pour votre foyer. Ce réglage n'est jamais transmis.",
+ "profile.household.footer": "Pour les alertes de toxicité. Jamais transmis.",
  "profile.reminders.header": "Rappels",
  "profile.reminders": "Rappel d'arrosage",
  "profile.reminders.hour": "Heure",
@@ -158,7 +158,7 @@
  "badge.garden5.d": "Cinq plantes au jardin avec un plan d'arrosage.",
  "badge.doctor": "Guérie",
  "badge.doctor.d": "Un cas du docteur clos avec succès.",
- "q.welcome.title": "Quelle est cette plante ?",
+ "q.welcome.title": "Quelle est cette plante ?",
  "q.welcome.sub": "Prenez une photo, obtenez le nom et l'entretien, honnêtement, avec un niveau de certitude.",
  "q.welcome.b1": "Toxique pour les enfants, les chiens ou les chats ? C'est tout en haut.",
  "q.welcome.b2": "Incertain ? L'app vous dit quelle photo manque.",
@@ -311,5 +311,6 @@
  "watered.done": "Arrosée ✓",
  "fertilized.mark": "Marquer comme fertilisée",
  "fertilized.done": "Fertilisée ✓",
- "water.today.done": "arrosée à l'instant"
+ "water.today.done": "arrosée à l'instant",
+ "watered.mark.short": "Cocher l'arrosage"
 }

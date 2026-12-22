@@ -141,7 +141,7 @@
  "profile.language.system": "Igual ao iPhone",
  "profile.language.header": "Idioma",
  "profile.household": "Casa",
- "profile.household.footer": "Destaca nos resultados o que é tóxico para a sua casa. Esta informação nunca é enviada.",
+ "profile.household.footer": "Para os avisos de toxicidade. Nunca é enviado.",
  "profile.reminders.header": "Lembretes",
  "profile.reminders": "Lembrar de regar",
  "profile.reminders.hour": "Hora",
@@ -158,7 +158,7 @@
  "badge.garden5.d": "Cinco plantas no jardim com plano de rega.",
  "badge.doctor": "Recuperada",
  "badge.doctor.d": "Um caso do doutor fechado com sucesso.",
- "q.welcome.title": "Que planta é esta?",
+ "q.welcome.title": "Que planta é esta?",
  "q.welcome.sub": "Tire uma foto e receba o nome e os cuidados, com um nível de certeza honesto.",
  "q.welcome.b1": "Tóxica para crianças, cães ou gatos? Aparece logo no topo.",
  "q.welcome.b2": "Incerta? A app diz que foto falta.",
@@ -311,5 +311,6 @@
  "watered.done": "Regada ✓",
  "fertilized.mark": "Marcar como adubada",
  "fertilized.done": "Adubada ✓",
- "water.today.done": "regada agora mesmo"
+ "water.today.done": "regada agora mesmo",
+ "watered.mark.short": "Marcar rega"
 }

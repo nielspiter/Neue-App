@@ -70,11 +70,6 @@ struct StartView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                // Grundstil „Kühlbogen“ = hellgraue Flächen, „Haarlinie“ = nur Linien. Ohne diese Fläche sah der Start in beiden
-                // Stilen gleich aus (Nachprüfung Lauf 2: 9-start-haarlinie = 9-start-kuehlbogen).
-                .padding(.horizontal, Herb.style == .kuehlbogen ? 16 : 0)
-                .background(RoundedRectangle(cornerRadius: Herb.radius, style: .continuous)
-                    .fill(Herb.style == .kuehlbogen ? Herb.card : Color.clear))
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
@@ -111,29 +106,30 @@ struct StartView: View {
                     .padding(.bottom, 4)
                 ForEach(Array(dueToday.prefix(4).enumerated()), id: \.element.id) { index, plant in
                     let done = justWatered.contains { $0.id == plant.id }
-                    HStack(alignment: .top, spacing: 12) {
+                    HStack(spacing: 12) {
                         SpecimenThumb(photo: plant.photo, size: 40)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(plant.displayName).font(.system(size: 15, weight: .medium)).foregroundStyle(Herb.ink).lineLimit(1)
                             Text(done ? T("water.today.done") : Watering.dueLabel(lastWatered: plant.lastWatered, everyDays: plant.waterEveryDays))
                                 .font(.system(size: 14)).foregroundStyle(Herb.mute)
-                            // Abhaken wirkt wirklich: gegossen = jetzt, nächster Termin wird neu geplant (Blattkunde-P3).
-                            // Knopf sagt, was er tut (Blattkunde-D16); danach kurz „Gegossen ✓“.
-                            Button { markWatered(plant) } label: {
-                                Label(done ? T("watered.done") : T("watered.mark"), systemImage: done ? "checkmark" : "drop.fill")
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundStyle(Herb.water)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 7)
-                                    .background(Capsule().fill(Herb.water.opacity(0.12)))
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(done)
-                            .padding(.top, 6)
-                            .accessibilityLabel(done ? T("watered.done") : T("start.watered.a11y", plant.displayName))
-                            .accessibilityIdentifier("start.watered.\(plant.number)")
                         }
-                        Spacer(minLength: 0)
+                        Spacer(minLength: 8)
+                        // Abhaken wirkt wirklich: gegossen = jetzt, nächster Termin wird neu geplant (Blattkunde-P3).
+                        // Knopf sagt, was er tut (Blattkunde-D16, kurz, damit die Zeile flach bleibt); danach kurz „Gegossen ✓“.
+                        Button { markWatered(plant) } label: {
+                            Label(done ? T("watered.done") : T("watered.mark.short"), systemImage: done ? "checkmark" : "drop.fill")
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(Herb.water)
+                                .lineLimit(1)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 7)
+                                .background(Capsule().fill(Herb.water.opacity(0.12)))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(done)
+                        .fixedSize()
+                        .accessibilityLabel(done ? T("watered.done") : T("start.watered.a11y", plant.displayName))
+                        .accessibilityIdentifier("start.watered.\(plant.number)")
                     }
                     .padding(.vertical, 8)
                     .contentShape(Rectangle())
@@ -201,7 +197,13 @@ struct LatestSpecimenCard: View {
                 }
             }
             .padding(.top, 4)
+            // Grundstil „Kühlbogen“ = hellgraue Flächen, „Haarlinie“ = nur Linien. Ohne diese Fläche sah der Start in beiden
+            // Stilen Pixel für Pixel gleich aus (Nachprüfung Lauf 2: 9-start-haarlinie = 9-start-kuehlbogen). Die Fläche liegt
+            // neben dem Herbarblatt und macht den Start nicht höher.
+            .padding(Herb.style == .kuehlbogen ? 12 : 0)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: Herb.radius, style: .continuous)
+                .fill(Herb.style == .kuehlbogen ? Herb.card : Color.clear))
         }
         .accessibilityElement(children: .combine)
     }
