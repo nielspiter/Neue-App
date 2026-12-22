@@ -12,6 +12,15 @@ struct RulerLayout {
         let fontSize: CGFloat
     }
 
+    /// Ein Wort an seiner Stelle: gedruckt oder noch Handschrift.
+    struct Place: Equatable {
+        let slot: Int
+        let x: CGFloat
+        let width: CGFloat
+        let isPrint: Bool
+        var end: CGFloat { x + width }
+    }
+
     let ink: InkLine
     /// Druckwörter je Platz.
     let printed: [String]
@@ -26,39 +35,57 @@ struct RulerLayout {
     init(ink: InkLine, printed: [String], kept: Set<Int>, width: CGFloat, height: CGFloat = StyleMetrics.line) {
         self.ink = ink; self.printed = printed; self.kept = kept; self.width = width
         let count = ink.words.count
+        // Jede Breite nur einmal messen.
+        let sizes = Self.fontSizes.map { size in (size: size, widths: printed.map { Self.width(of: $0, size: size) }) }
         var chosen: [Row] = []
         for parts in 1...3 {
-            let ranges = Self.split(ink.words, into: parts)
-            chosen = ranges.map { range in
-                let left = ink.words[range.lowerBound].start, right = ink.words[range.upperBound - 1].end
-                let scale = min(width / max(1, right - left + 0.12 * ink.height), height / ink.height)
-                let size = Self.fontSizes.first { Self.fits(range, ink: ink, printed: printed, kept: kept, scale: scale, width: width, size: $0) } ?? 0
-                return Row(slots: range, scale: scale, fontSize: size)
+            chosen = Self.split(ink.words, into: parts).map { range in
+                let length = ink.words[range.upperBound - 1].end - ink.words[range.lowerBound].start
+                let full = min(width / max(1, length + 0.12 * ink.height), height / ink.height)
+                var best = Row(slots: range, scale: full, fontSize: 0)
+                // Braucht die Druckschrift mehr Platz, wird die Handschrift bis zu 12 % kleiner.
+                for shrink in [1, 0.96, 0.92, 0.88] as [CGFloat] {
+                    let scale = full * shrink
+                    let size = sizes.first { item in
+                        (0...range.count).allSatisfy { passed in
+                            (Self.places(range, passed: passed, ink: ink, printed: item.widths, kept: kept, scale: scale, space: Self.space(item.size)).last?.end ?? 0) <= width
+                        }
+                    }?.size ?? 0
+                    if size > best.fontSize { best = Row(slots: range, scale: scale, fontSize: size) }
+                    if best.fontSize >= 16 { break }
+                }
+                return best
             }
             let readable = chosen.allSatisfy { $0.fontSize >= 15 && ink.height * $0.scale >= 24 }
-            if readable || count < parts * 4 { break }
+            if readable || count < (parts + 1) * 2 { break }
         }
         rows = chosen.map { Row(slots: $0.slots, scale: $0.scale, fontSize: max(Self.smallestFont, $0.fontSize)) }
     }
 
-    /// Passt die Druckschrift in dieser Größe bei jedem Stand des Lineals neben die Handschrift, die noch steht?
-    private static func fits(_ slots: Range<Int>, ink: InkLine, printed: [String], kept: Set<Int>, scale: CGFloat, width: CGFloat, size: CGFloat) -> Bool {
-        let left = ink.words[slots.lowerBound].start, gap = space(size)
-        let widths = slots.map { kept.contains($0) || printed[$0].isEmpty ? 0 : Self.width(of: printed[$0], size: size) }
-        // Vom letzten stehen gebliebenen Wort (oder Zeilenanfang) bis zum nächsten Wort der Handschrift.
-        var from: CGFloat = 0
-        var used: CGFloat = 0
-        for (offset, slot) in slots.enumerated() {
-            let next = (ink.words[slot].start - left) * scale - gap
-            if used > 0, used - gap > next - from { return false }
-            if kept.contains(slot) {
-                from = (ink.words[slot].end - left) * scale + gap
-                used = 0
-            } else if widths[offset] > 0 {
-                used += widths[offset] + gap
+    /// Wörter einer Reihe von links nach rechts: die ersten `passed` gedruckt, der Rest Handschrift. Jedes steht dort, wo es
+    /// geschrieben ist; ist ein Druckwort breiter, rücken die folgenden so weit wie nötig nach.
+    private static func places(_ slots: Range<Int>, passed: Int, ink: InkLine, printed widths: [CGFloat], kept: Set<Int>, scale: CGFloat, space: CGFloat) -> [Place] {
+        let left = ink.words[slots.lowerBound].start
+        var out: [Place] = []
+        for slot in slots {
+            let isPrint = slot - slots.lowerBound < passed && !kept.contains(slot)
+            if isPrint && widths[slot] == 0 { continue }
+            let natural = (ink.words[slot].start - left) * scale
+            var x = natural
+            if let last = out.last {
+                // Zwischen zwei Handschrift-Wörtern bleibt die Lücke höchstens so eng, wie sie geschrieben ist.
+                let written = slot > slots.lowerBound ? (ink.words[slot].start - ink.words[slot - 1].end) * scale : space
+                x = max(natural, last.end + (last.isPrint || isPrint ? space : min(space, max(1, written))))
             }
+            out.append(Place(slot: slot, x: x, width: isPrint ? widths[slot] : (ink.words[slot].end - ink.words[slot].start) * scale, isPrint: isPrint))
         }
-        return used <= 0 || used - gap <= width - from
+        return out
+    }
+
+    func places(row index: Int, passed: Int) -> [Place] {
+        let row = rows[index]
+        let widths = printed.indices.map { row.slots.contains($0) ? Self.width(of: printed[$0], size: row.fontSize) : 0 }
+        return Self.places(row.slots, passed: passed, ink: ink, printed: widths, kept: kept, scale: row.scale, space: Self.space(row.fontSize))
     }
 
     /// Nur Handschrift, auf eine feste Zahl Reihen verteilt (große Zeile auf dem Start).
@@ -132,40 +159,11 @@ struct RulerLayout {
     }
 
     /// Welches Wort liegt unter dem Finger?
-    func slot(at point: CGPoint) -> Int? {
+    func slot(at point: CGPoint, progress: Double) -> Int? {
         guard !rows.isEmpty else { return nil }
-        let row = rows[min(rows.count - 1, max(0, Int(point.y / StyleMetrics.line)))]
-        let x = point.x / row.scale + ink.words[row.slots.lowerBound].start
-        let reach = 6 / row.scale
-        return row.slots.first { ink.words[$0].start - reach <= x && x <= ink.words[$0].end + reach }
-    }
-
-    /// Lage der Druckwörter einer Reihe in Punkten, wenn `passed` Plätze überquert sind. Plätze, die Handschrift bleiben, fehlen.
-    func print(row index: Int, passed: Int) -> [(slot: Int, x: CGFloat)] {
-        let row = rows[index]
-        let left = ink.words[row.slots.lowerBound].start
-        func x(_ value: CGFloat) -> CGFloat { (value - left) * row.scale }
-        let space = Self.space(row.fontSize)
-        var out: [(slot: Int, x: CGFloat)] = []
-        var run: [Int] = []
-        var from: CGFloat = 0
-        func flush(limit: CGFloat) {
-            let places = PrintLayout.positions(starts: run.map { x(ink.words[$0].start) }, widths: run.map { Self.width(of: printed[$0], size: row.fontSize) },
-                                               space: space, from: from, limit: limit)
-            for (slot, place) in zip(run, places) { out.append((slot: slot, x: place)) }
-            run = []
-        }
-        for slot in row.slots {
-            let isPrinted = slot - row.slots.lowerBound < passed && !kept.contains(slot)
-            if isPrinted {
-                if !printed[slot].isEmpty { run.append(slot) }
-            } else {
-                flush(limit: x(ink.words[slot].start) - space)
-                from = x(ink.words[slot].end) + space
-            }
-        }
-        flush(limit: width)
-        return out
+        let index = min(rows.count - 1, max(0, Int(point.y / StyleMetrics.line)))
+        let reach: CGFloat = 6
+        return places(row: index, passed: passed(row: index, progress: progress)).first { $0.x - reach <= point.x && point.x <= $0.end + reach }?.slot
     }
 }
 
@@ -197,47 +195,51 @@ struct RulerLineCanvas: View, Animatable {
         let ink = layout.ink
         let left = ink.words[row.slots.lowerBound].start
         let passed = layout.passed(row: index, progress: progress)
+        let places = layout.places(row: index, passed: passed)
         let top = (size.height - ink.height * row.scale) / 2
-        func x(_ value: CGFloat) -> CGFloat { (value - left) * row.scale }
-
-        // Handschrift: alles rechts vom Lineal und die Wörter, die Handschrift bleiben. Schräg entlang der Schrift geschnitten.
-        var visible = Path()
         let lean = ink.slant * size.height / 2
-        for (offset, slot) in row.slots.enumerated() where offset >= passed || layout.kept.contains(slot) {
-            let from = slot == 0 ? -size.width : x((ink.words[slot - 1].end + ink.words[slot].start) / 2)
-            let to = slot == ink.words.count - 1 ? 2 * size.width : x((ink.words[slot].end + ink.words[slot + 1].start) / 2)
-            visible.move(to: CGPoint(x: from + lean, y: 0))
-            visible.addLine(to: CGPoint(x: to + lean, y: 0))
-            visible.addLine(to: CGPoint(x: to - lean, y: size.height))
-            visible.addLine(to: CGPoint(x: from - lean, y: size.height))
-            visible.closeSubpath()
-        }
-        if !visible.isEmpty {
+        func natural(_ value: CGFloat) -> CGFloat { (value - left) * row.scale }
+
+        var image = context.resolve(Image(uiImage: ink.image).renderingMode(.template))
+        image.shading = .color(Ink.text)
+        for place in places {
+            if place.isPrint {
+                // Druckschrift an der Stelle der Handschrift.
+                let text = Text(layout.printed[place.slot]).font(.system(size: row.fontSize)).foregroundColor(Ink.text)
+                context.draw(text, at: CGPoint(x: place.x, y: size.height / 2), anchor: .leading)
+                continue
+            }
+            // Handschrift: das Wort schräg entlang der Schrift ausgeschnitten, bis zur Mitte der Lücken links und rechts.
+            let slot = place.slot
+            let shift = place.x - natural(ink.words[slot].start)
+            let from = slot == 0 ? -size.width : natural((ink.words[slot - 1].end + ink.words[slot].start) / 2) + shift
+            let to = slot == ink.words.count - 1 ? 2 * size.width : natural((ink.words[slot].end + ink.words[slot + 1].start) / 2) + shift
+            var shape = Path()
+            shape.move(to: CGPoint(x: from + lean, y: 0))
+            shape.addLine(to: CGPoint(x: to + lean, y: 0))
+            shape.addLine(to: CGPoint(x: to - lean, y: size.height))
+            shape.addLine(to: CGPoint(x: from - lean, y: size.height))
+            shape.closeSubpath()
             var writing = context
-            writing.clip(to: visible)
-            var image = writing.resolve(Image(uiImage: ink.image).renderingMode(.template))
-            image.shading = .color(Ink.text)
-            writing.draw(image, in: CGRect(x: -left * row.scale, y: top, width: ink.width * row.scale, height: ink.height * row.scale))
+            writing.clip(to: shape)
+            writing.draw(image, in: CGRect(x: shift - left * row.scale, y: top, width: ink.width * row.scale, height: ink.height * row.scale))
+            if layout.kept.contains(slot) {
+                // Unsicher: gepunktete Linie unter dem Wort.
+                var line = Path()
+                line.move(to: CGPoint(x: place.x + 1, y: size.height - 3))
+                line.addLine(to: CGPoint(x: place.end, y: size.height - 3))
+                context.stroke(line, with: .color(Ink.unsure), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [0.01, 5.5]))
+            }
         }
 
-        // Druckschrift an den Stellen der Handschrift.
-        for item in layout.print(row: index, passed: passed) {
-            let text = Text(layout.printed[item.slot]).font(.system(size: row.fontSize)).foregroundColor(Ink.text)
-            context.draw(text, at: CGPoint(x: item.x, y: size.height / 2), anchor: .leading)
-        }
-
-        // Unsicher: gepunktete Linie unter dem Wort.
-        for slot in row.slots where layout.kept.contains(slot) {
-            var line = Path()
-            line.move(to: CGPoint(x: x(ink.words[slot].start) + 1, y: size.height - 4))
-            line.addLine(to: CGPoint(x: x(ink.words[slot].end), y: size.height - 4))
-            context.stroke(line, with: .color(Ink.unsure), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [0.01, 5.5]))
-        }
-
-        // Das Lineal selbst: schmale Kante mit Griff.
+        // Das Lineal selbst: schmale Kante mit Griff, immer rechts vom letzten gedruckten Wort.
         let edge = layout.edge(row: index, progress: progress)
         if showsRuler && edge.isHere {
-            let at = x(edge.x)
+            let next = places.first { $0.slot >= row.slots.lowerBound + passed }
+            let shift = next.map { $0.isPrint ? 0 : $0.x - natural(ink.words[$0.slot].start) } ?? 0
+            let done = places.last { $0.slot < row.slots.lowerBound + passed }?.end ?? -1
+            var at = max(natural(edge.x) + shift, done + 2)
+            if let next, natural(edge.x) <= natural(ink.words[next.slot].start) { at = min(at, (done + next.x) / 2 + 1) }
             context.fill(Path(roundedRect: CGRect(x: at - 1, y: 2, width: 2, height: size.height - 4), cornerRadius: 1), with: .color(Ink.accent))
             context.fill(Path(ellipseIn: CGRect(x: at - 4, y: size.height - 10, width: 8, height: 8)), with: .color(Ink.accent))
         }

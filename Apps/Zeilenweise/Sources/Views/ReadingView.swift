@@ -28,6 +28,20 @@ final class ReadingDesk {
     private var rulers: [String: RulerState] = [:]
     var tracker = ReadingTracker()
     var snapshot = ScrollSnapshot()
+    /// Liegt im Inhalt des Rollbereichs; darüber findet `jump` die Rollfläche.
+    weak var marker: UIView?
+
+    /// Rollt so, dass die Zeile oben steht. Gemessen an ihrer wirklichen Lage, darum auch bei vielen Seiten genau.
+    func jump(to id: String) {
+        guard let top = snapshot.frames.first(where: { $0.id == id })?.top else { return }
+        var view = marker?.superview
+        while let current = view, !(current is UIScrollView) { view = current.superview }
+        guard let scroll = view as? UIScrollView else { return }
+        scroll.layoutIfNeeded()
+        let inset = scroll.adjustedContentInset
+        let last = max(-inset.top, scroll.contentSize.height - scroll.bounds.height + inset.bottom)
+        scroll.setContentOffset(CGPoint(x: 0, y: min(last, scroll.contentOffset.y + top)), animated: false)
+    }
 
     func ruler(_ id: String) -> RulerState {
         if let known = rulers[id] { return known }
@@ -35,6 +49,19 @@ final class ReadingDesk {
         rulers[id] = new
         return new
     }
+}
+
+private struct ScrollMarker: UIViewRepresentable {
+    let desk: ReadingDesk
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        desk.marker = view
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) { desk.marker = view }
 }
 
 /// Lage der Zeilen im Rollbereich.
@@ -109,7 +136,7 @@ struct ReadingView: View {
     private var printsBelow: Bool { typeSize >= .xxLarge }
 
     var body: some View {
-        ScrollViewReader { reader in
+        Group {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     header
@@ -124,6 +151,7 @@ struct ReadingView: View {
                 }
                 .padding(.horizontal, StyleMetrics.margin)
                 .padding(.bottom, StyleMetrics.endPadding)
+                .background { ScrollMarker(desk: desk) }
                 .background {
                     GeometryReader { geo in
                         Color.clear.preference(key: ScrollKey.self, value: ScrollSnapshot(offset: -geo.frame(in: .named("reading")).minY))
@@ -137,7 +165,7 @@ struct ReadingView: View {
                     if let id = desk.tracker.line(offset: snapshot.offset, frames: snapshot.frames) { remember(id) }
                 }
             }
-            .task { await open(reader) }
+            .task { await open() }
         }
         .deskBackground()
         .safeAreaInset(edge: .bottom, spacing: 0) { actionBar }
@@ -178,7 +206,7 @@ struct ReadingView: View {
 
     // MARK: Öffnen
 
-    private func open(_ reader: ScrollViewProxy) async {
+    private func open() async {
         // Nur beim ersten Erscheinen, nicht nach der Rückkehr vom Wort-Detail.
         guard strips == nil else { return }
         strips = PageStrips(pages: pageImages)
@@ -192,7 +220,7 @@ struct ReadingView: View {
         let cache = strips, text = page
         let prepared = Task { @MainActor in await cache?.prepare(order, in: text) }
         try? await Task.sleep(for: .milliseconds(250))
-        if let start, start.id != reading.lines.first?.id { reader.scrollTo(start.id, anchor: .top) }
+        if let start, start.id != reading.lines.first?.id { desk.jump(to: start.id) }
         try? await Task.sleep(for: .milliseconds(350))
         desk.tracker.settle(at: desk.snapshot.offset)
         await openForScreenshot()
@@ -692,7 +720,8 @@ struct ReadingRow: View {
     }
 
     private func tap(_ layout: RulerLayout, _ point: CGPoint) {
-        if let slot = layout.slot(at: point), layout.kept.contains(slot) {
+        let progress = ruler.restsHalfway && ruler.progress == 0 ? layout.half : ruler.progress
+        if let slot = layout.slot(at: point, progress: progress), layout.kept.contains(slot) {
             let tokens = Words.tokens(line.original)
             if tokens.indices.contains(slot), let word = open.first(where: { Words.contains($0.placeInOriginal(of: line), in: tokens[slot]) || Words.contains(Words.bare(tokens[slot]), in: $0.placeInOriginal(of: line)) }) {
                 onWord(word)

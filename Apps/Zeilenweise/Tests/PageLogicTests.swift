@@ -346,19 +346,13 @@ final class ReadingViewTests: XCTestCase {
         XCTAssertLessThanOrEqual(printed, 6)
         for index in layout.rows.indices {
             let row = layout.rows[index]
-            let left = ink.words[row.slots.lowerBound].start
+            XCTAssertGreaterThanOrEqual(row.fontSize, 15)
             for passed in 0...row.slots.count {
-                let words = layout.print(row: index, passed: passed)
-                XCTAssertFalse(words.contains { line.uncertainWords[0].text == Words.bare(layout.printed[$0.slot]) }, "Unsicheres bleibt Handschrift")
-                // Druck und stehen gebliebene Handschrift überdecken sich nicht.
-                for (one, next) in zip(words, words.dropFirst()) {
-                    XCTAssertLessThanOrEqual(one.x + RulerLayout.width(of: layout.printed[one.slot], size: row.fontSize), next.x + 1)
-                }
-                let nextInk = row.slots.dropFirst(passed).first ?? row.slots.first { layout.kept.contains($0) }
-                if let last = words.last, let nextInk, nextInk > last.slot {
-                    let end = last.x + RulerLayout.width(of: layout.printed[last.slot], size: row.fontSize)
-                    XCTAssertLessThanOrEqual(end, (ink.words[nextInk].start - left) * row.scale + 2)
-                }
+                let places = layout.places(row: index, passed: passed)
+                XCTAssertFalse(places.contains { $0.isPrint && line.uncertainWords[0].text == Words.bare(layout.printed[$0.slot]) }, "Unsicheres bleibt Handschrift")
+                // Druck und stehen gebliebene Handschrift überdecken sich nie und bleiben im Bild.
+                for (one, next) in zip(places, places.dropFirst()) { XCTAssertLessThan(one.end, next.x) }
+                XCTAssertLessThanOrEqual(places.last?.end ?? 0, layout.width)
             }
         }
     }

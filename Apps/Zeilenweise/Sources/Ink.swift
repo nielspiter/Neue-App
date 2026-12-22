@@ -267,25 +267,8 @@ enum WordLayout {
     }
 }
 
-/// Setzt Druckwörter an die Stellen der handgeschriebenen: jedes möglichst dort, wo es steht, nie übereinander.
+/// Ordnet die Wörter der gedruckten Zeile den Plätzen der Handschrift zu.
 enum PrintLayout {
-    /// `starts`: gewünschte Anfänge, `widths`: Breiten der Druckwörter. Zurück kommen die Anfänge zwischen `from` und `limit`.
-    static func positions(starts: [CGFloat], widths: [CGFloat], space: CGFloat, from: CGFloat, limit: CGFloat) -> [CGFloat] {
-        var out: [CGFloat] = []
-        var x = from
-        for (start, width) in zip(starts, widths) {
-            let at = max(start, x)
-            out.append(at)
-            x = at + width + space
-        }
-        var end = limit
-        for i in out.indices.reversed() {
-            out[i] = max(from, min(out[i], end - widths[i]))
-            end = out[i] - space
-        }
-        return out
-    }
-
     /// Verteilt die Wörter der gedruckten Zeile auf die Plätze der Handschrift. Gleich viele: eins zu eins. Sonst nach Anteil,
     /// damit „d. J.“ → „des Jahres“ oder aufgelöste Kürzel trotzdem an der richtigen Stelle stehen.
     static func assign(_ printed: [String], to slots: Int) -> [String] {
