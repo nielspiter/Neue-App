@@ -77,3 +77,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 21.12. ~20:30 Wien: Apple-Prüfung (Lauf 50880732566): App-Eintrag fehlt weiter; keine neue Anweisung.
 - 21.12. ~23:30 Wien: Apple-Prüfung (Lauf 50914651604): App-Eintrag fehlt weiter; keine neue Anweisung.
 - 22.12. ~01:00–02:30 Wien: Prüfauftrag 22.12. (Nr. 9) übernommen; Kern 8 Sprachen eingemischt; P1–P4, P6, P7, D1–D6 umgesetzt (2f57862a8), CI 50927045073 grün (15 Tests); Fotolauf 50927059105 gestartet; Nachprüfer läuft.
+- 22.12. ~03:00 Wien: Nachprüfung Runde 1 (frischer Prüfer): D1/D6 durchgefallen, Lücken P2a/P3a/P4/P6/P7/D4/D5; nachgebessert 7690cdd8f, CI 50931571522 + Fotolauf 50927059105 warten auf Mac. Nächste Runde: Ergebnisse prüfen, Design-Blindprüfung, Nachprüfung Runde 2.

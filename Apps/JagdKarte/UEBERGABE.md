@@ -15,7 +15,7 @@ Regeln nur lesen: `git show origin/claude/project-thread-cznay1:<Pfad>`.
   Neu: Wind mit Uhrzeit/Verfall, Ortswahl auf der Karte (`PlacePicker.swift`, kein Beispiel-Ort mehr), Geruchsfahne (`ScentFlag`),
   neue Sitzkarte, Ansitz-Kompass 220 pt, Sicherung Fassung 2, Berechtigungs-Schritt in `testflight.yml` (+ `Config/archiv_berechtigungen.txt`).
 - Kern 22.12. (Bezahlseite und Kern-Texte in 8 Sprachen) übernommen (d68965cd5) – Befund „Bezahlseite nur DE/EN“ damit erledigt.
-- Offen: Nachprüfung durch frischen Prüfer, neue Bildschirmfotos (Lauf 50927059105) + Design-Blindprüfung; danach TestFlight, sobald der App-Eintrag da ist.
+- Nachprüfung Runde 1 erledigt, Nachbesserung 7690cdd8f (CI 50931571522). Offen: CI-Ergebnis, Fotos (Lauf 50927059105), Design-Blindprüfung, Nachprüfung Runde 2; danach TestFlight, sobald der App-Eintrag da ist.
 
 ## Stand 21.12.2026 (Zugang 2 = Besitzer seit Auftrag 20.12. „Zugang 1 Sparmodus“)
 - App fertig gebaut, Prüflauf grün (CI 50567630297), Design-Blindtest bestanden, BEGRUENDUNG.md und VORSTELLUNG.md fertig.
