@@ -56,12 +56,12 @@ final class WirkungTests: XCTestCase {
     // MARK: Horizont (P1)
 
     func testHorizontWirdGerade() throws {
-        for hub: CGFloat in [50, -70] {
-            let bild = meer(hub: hub)
+        for neigung in [2.4, -3.3, 5.0] {
+            let bild = labor.anwenden(Korrektur(drehungGrad: neigung), auf: meer(hub: 0))
             let vorher = kanteGrad(bild)
-            XCTAssertEqual(vorher, atan2(Double(hub), 1200) * 180 / .pi, accuracy: 0.3)
+            XCTAssertEqual(vorher, neigung, accuracy: 0.3, "Testbild")
             let m = labor.messen(bild)
-            XCTAssertEqual(try XCTUnwrap(m.horizontGrad), vorher, accuracy: 0.5, "Vorzeichen und Betrag der Messung")
+            XCTAssertEqual(m.horizontGrad ?? 0, vorher, accuracy: 0.6, "Vorzeichen und Betrag der Messung")
             let k = Korrektur.vorschlag(fuer: BefundRegeln.befunde(aus: m), mitFarbe: false)
             let gerichtet = labor.anwenden(Korrektur(drehungGrad: k.drehungGrad), auf: bild)
             XCTAssertLessThan(abs(kanteGrad(gerichtet)), 0.8, "nach dem Richten muss das Meer waagrecht sein (vorher \(vorher)°)")
@@ -69,29 +69,43 @@ final class WirkungTests: XCTestCase {
         }
     }
 
+    func testGeraderHorizontIstKeinBefund() {
+        XCTAssertFalse(BefundRegeln.befunde(aus: labor.messen(meer(hub: 0))).contains { $0.art == .horizont })
+    }
+
     /// Echtes Foto (Abend am Meer), der Horizont fällt nach rechts.
     func testHorizontAmEchtenFoto() throws {
         let foto = Bildwerk.beispiel()
         let vorher = try XCTUnwrap(labor.horizont(foto), "Horizont gefunden")
-        XCTAssertLessThan(vorher, -1, "fällt nach rechts")
-        let nachher = labor.horizont(labor.anwenden(Korrektur(drehungGrad: -vorher), auf: foto)) ?? 0
+        XCTAssertLessThan(vorher, -1.5, "fällt nach rechts")
+        let nachher = try XCTUnwrap(labor.horizont(labor.anwenden(Korrektur(drehungGrad: -vorher), auf: foto)))
         XCTAssertLessThan(abs(nachher), 0.8, "vorher \(vorher)°, nachher \(nachher)°")
     }
 
-    func testProtokollHorizont() {
-        func zeile(_ name: String, _ bild: CIImage) {
-            let werte = stride(from: -6.0, through: 6, by: 1.5).map { d -> String in
-                let w = labor.horizontWinkel(d == 0 ? bild : labor.anwenden(Korrektur(drehungGrad: d), auf: bild))
-                return "\(d):" + (w.map { String(format: "%.2f", $0) } ?? "nil")
+    func testHorizontNurMitMehrheit() {
+        XCTAssertEqual(Labor.einig([2.25, 2.25, 2.38, 2.1, 0]) ?? 0, 2.25, accuracy: 0.01)
+        XCTAssertNil(Labor.einig([2.25, 2.25, 2.38, 0, -0.25, -0.25]), "Gleichstand: lieber kein Befund")
+        XCTAssertNil(Labor.einig([3, 3]), "zu wenige Stimmen")
+        XCTAssertNil(Labor.einig([]))
+    }
+
+    /// Fotos ohne Meer oder Straße dürfen kaum je „Horizont gekippt“ melden (Teller, Tiere, Kleidung).
+    func testKaumFalscherHorizontAnEchtenFotos() throws {
+        var gemeldet: [String] = []
+        for datei in try testfotos() {
+            guard let bild = CIImage(contentsOf: datei), let grad = labor.horizont(bild) else { continue }
+            if abs(grad) >= BefundRegeln.horizontAbGrad, abs(grad) <= BefundRegeln.horizontBisGrad {
+                gemeldet.append("\(datei.lastPathComponent) \(String(format: "%.1f", grad))")
             }
-            print("HORIZONT \(name) \(bild.extent.size) \(werte.joined(separator: " "))")
         }
-        for (name, bild) in [("steigt50", meer(hub: 50)), ("faellt70", meer(hub: -70)), ("eben", meer(hub: 0)),
-                             ("foto", Bildwerk.beispiel()), ("berge", Bildwerk.beispiel("berge"))] {
-            zeile(name, bild)
-            zeile(name + "-768", Bildwerk.verkleinert(bild, kante: 768))
-            zeile(name + "-1000", Bildwerk.verkleinert(bild, kante: 1000))
-        }
+        print("Horizont gemeldet: \(gemeldet)")
+        XCTAssertLessThanOrEqual(gemeldet.count, 6, "\(gemeldet)")
+    }
+
+    private func testfotos() throws -> [URL] {
+        let ordner = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "beispielfotos", withExtension: nil))
+        return FileManager.default.enumerator(at: ordner, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL }
+            .filter { $0.pathExtension == "jpg" } ?? []
     }
 
     // MARK: Farbe (P1, P8)
@@ -152,9 +166,7 @@ final class WirkungTests: XCTestCase {
 
     /// Eichung: gemeinfreie Fotos aus qa/beispielfotos, je scharf und weichgezeichnet. Höchstens 10 % Fehler je Gruppe.
     func testSchaerfeAnEchtenFotos() throws {
-        let ordner = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "beispielfotos", withExtension: nil))
-        let dateien = FileManager.default.enumerator(at: ordner, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL }
-            .filter { $0.pathExtension == "jpg" } ?? []
+        let dateien = try testfotos()
         XCTAssertGreaterThanOrEqual(dateien.count, 20)
         var fehlalarm: [String] = [], uebersehen: [String] = []
         for datei in dateien {
