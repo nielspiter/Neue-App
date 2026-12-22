@@ -36,7 +36,8 @@ struct RootView: View {
             selection: $tab,
             scanLabel: T("start.label"),
             scanTitle: T("tab.start"),
-            hidesScanButtonOn: ["today"],
+            // Heute und Runden haben eigene Startknöpfe, auf „Ich“ stört er.
+            hidesScanButtonOn: ["today", "routes", "me"],
             onScan: { start(AppRecipe.mainSport, nil) }
         )
         .fullScreenCover(isPresented: $showRecord) {

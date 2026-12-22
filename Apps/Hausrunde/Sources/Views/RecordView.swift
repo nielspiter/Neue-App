@@ -87,6 +87,8 @@ struct RecordView: View {
                 VStack(spacing: 8) {
                     Text(Units.gapPlain(gap))
                         .font(S.num(96)).lineLimit(1).minimumScaleFactor(0.5).monospacedDigit()
+                        // Jost bringt viel Luft über und unter der Zahl mit: Zahl und Wort gehören zusammen.
+                        .padding(.vertical, -16)
                     Text(T(same ? "rec.even" : (gap > 0 ? "rec.behindYou" : "rec.aheadYou")))
                         .font(S.text(24, weight: .medium)).multilineTextAlignment(.center)
                 }

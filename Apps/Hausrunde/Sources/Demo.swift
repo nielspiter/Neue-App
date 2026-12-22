@@ -34,7 +34,8 @@ enum DemoData {
         for (d, h, pace) in [(-5, 7, 144.5), (-6, 17, 142.9), (-12, 7, 146), (-13, 17, 149), (-19, 7, 147)] as [(Int, Int, Double)] {
             add(context, commute, start: day(d, h), sport: .ride, secPerKm: pace, route: commuteID)
         }
-        // Freie Einheiten ohne Runde.
+        // Freie Einheiten ohne Runde (eine heute, damit die Woche nie leer aussieht).
+        add(context, loop(center: (47.991, 7.848), meters: 5000, wobble: 0.35, seed: 5), start: day(0, 6), sport: .run, secPerKm: 329, route: nil)
         add(context, loop(center: (47.996, 7.835), meters: 3200, wobble: 0.5, seed: 7), start: day(-3, 19), sport: .run, secPerKm: 332, route: nil)
         add(context, loop(center: (47.993, 7.852), meters: 1800, wobble: 0.4, seed: 9), start: day(-7, 12), sport: .walk, secPerKm: 739, route: nil)
         add(context, loop(center: (47.985, 7.82), meters: 10_400, wobble: 0.3, seed: 11), start: day(-25, 10), sport: .run, secPerKm: 334, route: nil)
