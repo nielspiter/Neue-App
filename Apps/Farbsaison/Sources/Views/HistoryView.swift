@@ -2,123 +2,96 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// "Verlauf": alle Selfies mit Licht und Ergebnis. Zeigt, wie oft der Typ bestätigt wurde
-/// und wo ein Selfie abwich (der Typ bleibt festgeschrieben, bis man selbst wechselt).
+/// Verlauf unter „Ich“: alle Selfies mit Licht und Ergebnis. Wischen löscht (mit Rückfrage), Teilen als Tabelle.
 struct HistoryView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \TypeReading.date, order: .reverse) private var readings: [TypeReading]
-    let onScan: () -> Void
+    @State private var toDelete: TypeReading?
+    @State private var payload: SharePayload?
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if let current = readings.first?.type {
-                        summary(current)
-                        SectionHeader(T("history.list"))
-                        ForEach(readings) { row($0, current: current) }
-                        SectionHeader(T("history.badges"))
-                        BadgeGrid(store: badges)
-                    } else {
-                        EmptyStateView(systemImage: "clock.arrow.circlepath", title: T("history.empty.title"),
-                                       message: T("history.empty.body"), actionTitle: T("welcome.start"), action: onScan)
-                            .padding(.top, 40)
+        List {
+            if let current = readings.first?.type {
+                Section {
+                    Text(ColorInsights.status(readings)).bodyText().listRowSeparator(.hidden)
+                    Text(T("history.hint")).bodyText(Ink.quiet).listRowSeparator(.hidden)
+                }
+                Section {
+                    ForEach(readings) { reading in
+                        row(reading, current: current)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                Button(T("common.delete"), role: .destructive) { toDelete = reading }
+                            }
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
-            }
-            .screenBackground()
-            .navigationTitle(T("tab.history"))
-            .toolbar {
-                if !readings.isEmpty {
-                    ToolbarItem(placement: .primaryAction) {
-                        ShareLink(item: exportText, preview: SharePreview(T("history.export.title"))) {
-                            Label(T("history.export"), systemImage: "square.and.arrow.up")
+                Section {
+                    ForEach(badges.all) { badge in
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(T("badge.\(badge.id).d")).bodyText(badges.isUnlocked(badge.id) ? Ink.text : Ink.quiet)
+                            Spacer()
+                            if badges.isUnlocked(badge.id) { Image(systemName: "checkmark").foregroundStyle(Ink.text) }
                         }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityValue(badges.isUnlocked(badge.id) ? T("history.done") : T("history.todo"))
                     }
+                } header: {
+                    Text(T("history.badges")).textCase(nil)
                 }
+            } else {
+                Text(T("history.empty")).bodyText(Ink.quiet).listRowSeparator(.hidden)
             }
         }
-    }
-
-    /// Verlauf als Text (Tabelle mit Semikolon), frei und ohne Abo (Messlatte A17: Daten nie eingesperrt).
-    private var exportText: String {
-        ColorInsights.exportCSV(readings)
-    }
-
-    private func summary(_ type: SeasonType) -> some View {
-        let confirmations = ColorInsights.confirmations(readings, for: type)
-        let selfies = readings.filter { !$0.isManual }.count
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                StatTile(value: "\(confirmations)", label: T("history.confirmed"), systemImage: "checkmark.seal.fill")
-                StatTile(value: "\(selfies)", label: T("history.selfies"), systemImage: "camera.fill")
+        .listStyle(.plain)
+        .navigationTitle(T("history.title"))
+        .toolbar {
+            if !readings.isEmpty {
+                Button(T("history.export"), systemImage: "square.and.arrow.up", action: export)
             }
-            Card {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(confirmations >= 2 ? T("history.steady", type.title) : T("history.open", type.title))
-                        .font(theme.font(.subheadline, weight: .semibold))
-                    Text(T("history.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    if confirmations < 2 {
-                        Button(action: onScan) { Label(T("next.confirm.go"), systemImage: "camera.fill") }
-                            .buttonStyle(.secondary)
-                        Button(T("next.remind")) { Task { await ConfirmReminder.schedule() } }
-                            .font(theme.font(.subheadline, weight: .semibold))
-                    }
-                }
+        }
+        .confirmationDialog(T("history.delete.title"), isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
+                            titleVisibility: .visible, presenting: toDelete) { reading in
+            Button(T("common.delete"), role: .destructive) { delete(reading) }
+        }
+        .sheet(item: $payload, onDismiss: nil) { payload in
+            ShareSheet(items: payload.items) { _ in
+                payload.cleanUp()
+                self.payload = nil
             }
+            .presentationDetents([.medium, .large])
+            .onDisappear { payload.cleanUp() }
         }
     }
 
     private func row(_ reading: TypeReading, current: SeasonType) -> some View {
-        Card(padding: 14) {
-            HStack(spacing: 12) {
-                Group {
-                    if let data = reading.photo, let image = UIImage(data: data) {
-                        Image(uiImage: image).resizable().scaledToFill()
-                    } else {
-                        LinearGradient(colors: reading.detected.bannerColors, startPoint: .topLeading, endPoint: .bottomTrailing)
-                    }
-                }
-                .frame(width: 48, height: 48)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(reading.detected.title).font(theme.font(.subheadline, weight: .semibold))
-                    Text(reading.date.formatted(date: .abbreviated, time: .omitted))
-                        .font(theme.font(.caption)).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-                status(reading, current: current)
+        HStack(spacing: 14) {
+            ColorFan(colors: reading.detected.palette, opens: false).frame(width: 64).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(reading.detected.title).bodyText(weight: .medium)
+                Text(detail(reading, current: current)).quietText(14)
             }
         }
         .accessibilityElement(children: .combine)
-        .contextMenu {
-            Button(T("history.delete"), systemImage: "trash", role: .destructive) {
-                context.delete(reading)
-                try? context.save()
-                Achievements.evaluate(context: context, badges: badges)
-            }
-        }
     }
 
-    @ViewBuilder
-    private func status(_ reading: TypeReading, current: SeasonType) -> some View {
-        if reading.isManual {
-            InfoPill(T("history.manual"), systemImage: "hand.point.up.left.fill", tint: .secondary)
-        } else if reading.detected == current {
-            VStack(alignment: .trailing, spacing: 4) {
-                InfoPill(T("history.match"), systemImage: "checkmark", tint: theme.accent)
-                Text(T("lighting.\(reading.lighting)")).font(theme.font(.caption2)).foregroundStyle(.secondary)
-            }
-        } else {
-            VStack(alignment: .trailing, spacing: 4) {
-                InfoPill(T("history.other"), systemImage: "arrow.left.arrow.right", tint: .secondary)
-                Text(T("lighting.\(reading.lighting)")).font(theme.font(.caption2)).foregroundStyle(.secondary)
-            }
-        }
+    private func detail(_ reading: TypeReading, current: SeasonType) -> String {
+        let day = reading.date.dayMonthYear
+        if reading.isManual { return "\(day) · \(T("palette.manual"))" }
+        let light = T("lighting.\(reading.lighting)")
+        return reading.detected == current ? "\(day) · \(light)" : "\(day) · \(light) · \(T("history.other"))"
+    }
+
+    private func delete(_ reading: TypeReading) {
+        context.delete(reading)
+        try? context.save()
+        Achievements.evaluate(context: context, badges: badges)
+    }
+
+    /// Verlauf als CSV-Datei, frei und ohne Abo. Die Zwischendatei wird nach dem Teilen gelöscht.
+    private func export() {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Farbsaison.csv")
+        guard let data = ("\u{FEFF}" + ColorInsights.exportCSV(readings)).data(using: .utf8),
+              (try? data.write(to: url, options: .atomic)) != nil else { return }
+        payload = SharePayload(items: [url], file: url)
     }
 }

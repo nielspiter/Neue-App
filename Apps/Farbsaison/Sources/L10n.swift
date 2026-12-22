@@ -1,17 +1,131 @@
 import Foundation
+import SwiftUI
+import PhotoCore
 
-/// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings).
+/// Sprachauswahl in der App: „Wie das iPhone“ oder eine der 8 Sprachen, sofort wirksam, nur lokal gespeichert.
+enum SeasonLanguage {
+    static let key = "farbsaison.language"
+    /// Kennung, eigener Name. Leere Kennung = wie das iPhone.
+    static let options: [(id: String, name: String)] = [
+        ("de", "Deutsch"), ("en", "English"), ("fr", "Français"), ("es", "Español"),
+        ("it", "Italiano"), ("pt", "Português"), ("nl", "Nederlands"), ("pl", "Polski")
+    ]
+
+    /// Gewählte Sprache ("" = wie das iPhone).
+    static var selected: String { UserDefaults.standard.string(forKey: key) ?? "" }
+
+    /// Sprache, die tatsächlich gezeigt wird.
+    static var effective: String {
+        let chosen = selected
+        let available = Set(options.map(\.id))
+        if available.contains(chosen) { return chosen }
+        for preferred in Locale.preferredLanguages {
+            let code = String(preferred.prefix(2))
+            if available.contains(code) { return code }
+        }
+        return "en"
+    }
+
+    /// Sprache der App mit dem Land des iPhones (Datum, Zahlen).
+    static var locale: Locale {
+        if let region = Locale.current.region?.identifier { return Locale(identifier: "\(effective)_\(region)") }
+        return Locale(identifier: effective)
+    }
+
+    /// Zusätzlich die bevorzugte Sprache dieser App setzen: Dann sprechen auch die Seiten des Kerns und die Antworten
+    /// der KI (Kern sendet `Locale.preferredLanguages`) diese Sprache, spätestens ab dem nächsten Start.
+    static func choose(_ code: String) {
+        let defaults = UserDefaults.standard
+        if code.isEmpty {
+            defaults.removeObject(forKey: "AppleLanguages")
+        } else {
+            defaults.set([code], forKey: "AppleLanguages")
+        }
+    }
+
+    /// Bundle der gezeigten Sprache; fehlt es, das Haupt-Bundle.
+    static var bundle: Bundle { BundleCache.shared.app(effective) }
+    static var coreBundle: Bundle? { BundleCache.shared.core(effective) }
+}
+
+/// Merkt sich die geladenen Sprach-Bundles (T() wird sehr oft aufgerufen).
+final class BundleCache: @unchecked Sendable {
+    static let shared = BundleCache()
+    private let lock = NSLock()
+    private var bundles: [String: Bundle] = [:]
+    private var coreBundles: [String: Bundle] = [:]
+
+    func app(_ code: String) -> Bundle {
+        lock.lock()
+        defer { lock.unlock() }
+        if let found = bundles[code] { return found }
+        let found = Bundle.main.path(forResource: code, ofType: "lproj").flatMap { Bundle(path: $0) } ?? .main
+        bundles[code] = found
+        return found
+    }
+
+    /// Texte des Kerns in der gewählten Sprache (für die eigene Bezahlseite).
+    func core(_ code: String) -> Bundle? {
+        lock.lock()
+        defer { lock.unlock() }
+        if let found = coreBundles[code] { return found }
+        guard let url = Bundle.main.url(forResource: "PhotoCore_PhotoCore", withExtension: "bundle"),
+              let package = Bundle(url: url),
+              let path = package.path(forResource: code, ofType: "lproj"),
+              let found = Bundle(path: path) else { return nil }
+        coreBundles[code] = found
+        return found
+    }
+}
+
+/// Übersetzter Text dieser App (Resources/<sprache>.lproj/Localizable.strings) in der gewählten Sprache.
 func T(_ key: String) -> String {
-    NSLocalizedString(key, comment: "")
+    let text = SeasonLanguage.bundle.localizedString(forKey: key, value: nil, table: nil)
+    if text == key {
+        // Fehlt ein Schlüssel in der gewählten Sprache, lieber Englisch zeigen als den Schlüssel.
+        return BundleCache.shared.app("en").localizedString(forKey: key, value: nil, table: nil)
+    }
+    return text
 }
 
 func T(_ key: String, _ args: CVarArg...) -> String {
-    String(format: NSLocalizedString(key, comment: ""), locale: Locale.current, arguments: args)
+    String(format: T(key), locale: SeasonLanguage.locale, arguments: args)
 }
 
-extension Double {
-    /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
-    var whole: String { formatted(.number.precision(.fractionLength(0))) }
-    /// Eine Nachkommastelle, z. B. "72,5".
-    var oneDecimal: String { formatted(.number.precision(.fractionLength(1))) }
+/// Text des Kerns in der gewählten Sprache (Preise, Kündigen, Wiederherstellen).
+func coreText(_ key: String) -> String {
+    if let text = SeasonLanguage.coreBundle?.localizedString(forKey: key, value: nil, table: nil), text != key { return text }
+    return CoreText.current(key)
+}
+
+func coreText(_ key: String, _ args: CVarArg...) -> String {
+    String(format: coreText(key), locale: SeasonLanguage.locale, arguments: args)
+}
+
+extension Date {
+    /// „22. Dez.“ in der Sprache der App.
+    var dayMonth: String { formatted(.dateTime.day().month(.abbreviated).locale(SeasonLanguage.locale)) }
+    /// „22. Dez. 2026“
+    var dayMonthYear: String { formatted(.dateTime.day().month(.abbreviated).year().locale(SeasonLanguage.locale)) }
+    /// „22. Dezember 2026“
+    var longDay: String { formatted(.dateTime.day().month(.wide).year().locale(SeasonLanguage.locale)) }
+}
+
+/// Zeile „Sprache“ unter „Ich“.
+struct LanguagePicker: View {
+    @AppStorage(SeasonLanguage.key) private var language = ""
+    /// Sprache beim Start: Zustimmung und Kamera (Kern) wechseln erst nach einem Neustart.
+    private static let atLaunch = UserDefaults.standard.string(forKey: SeasonLanguage.key) ?? ""
+
+    var body: some View {
+        Picker(T("profile.language"), selection: Binding(get: { language }, set: { SeasonLanguage.choose($0); language = $0 })) {
+            Text(T("profile.language.system")).tag("")
+            ForEach(SeasonLanguage.options, id: \.id) { option in
+                Text(option.name).tag(option.id)
+            }
+        }
+        if language != Self.atLaunch {
+            Text(T("profile.language.restart")).font(.footnote).foregroundStyle(.secondary)
+        }
+    }
 }

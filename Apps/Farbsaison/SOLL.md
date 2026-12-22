@@ -2,6 +2,9 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: nicht nach Fassung 3.0 bewertet (Selbstbewertung nach 1.2: 87, gibt nichts frei) · Code-Stand: Zweig claude/project-thread-npwn79
 
+> **Nachtrag 22.12.2026 (Umbau, Zweig `claude/pruefung-farbsaison`):** Aufbau, Menü, Farben und „Kleidung prüfen“ unten sind
+> überholt; es gilt `APP.md`. Bewertung und Prüfung unten beziehen sich auf den Stand vor dem Umbau.
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `1f41d02` (App-Code `2056924`, 19:42 UTC) · 15 Bildschirmfotos, 14 davon neuer als der Code (19:58 UTC), eines alt (Haar-Frage, 17:35 UTC, nicht gezählt)

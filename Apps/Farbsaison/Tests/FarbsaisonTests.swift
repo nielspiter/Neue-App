@@ -5,9 +5,21 @@ import PhotoCore
 @testable import Farbsaison
 
 final class FarbsaisonTests: XCTestCase {
+    /// Wie die App selbst: Das Beispiel geht einmal durch dasselbe JSON-Format wie eine echte Antwort.
     private func demo() throws -> ColorAnalysis {
-        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoColor", withExtension: "json"))
-        return try JSONDecoder().decode(ColorAnalysis.self, from: Data(contentsOf: url))
+        try JSONDecoder().decode(ColorAnalysis.self, from: JSONEncoder().encode(ColorAnalysis.example))
+    }
+
+    private func picture(width: Int = 100, height: Int = 100, _ draw: (UIGraphicsImageRendererContext) -> Void) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.preferredRange = .standard
+        return UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format).image(actions: draw)
+    }
+
+    private func uiColor(_ hex: UInt32) -> UIColor {
+        let (r, g, b) = ColorMath.rgb(hex)
+        return UIColor(red: r, green: g, blue: b, alpha: 1)
     }
 
     func testDemoDecodes() throws {
@@ -50,44 +62,129 @@ final class FarbsaisonTests: XCTestCase {
         }
         for type in SeasonType.allCases {
             XCTAssertEqual(type.palette.count, 12, type.rawValue)
-            XCTAssertEqual(Set(type.palette).count, 12, "doppelte Farbe in \(type.rawValue)")
+            XCTAssertEqual(Set(type.palette.map(\.hex)).count, 12, "doppelte Farbe in \(type.rawValue)")
+            XCTAssertEqual(Set(type.palette.map(\.name)).count, 12, "doppelter Name in \(type.rawValue)")
             XCTAssertEqual(type.avoid.count, 4, type.rawValue)
-            XCTAssertTrue(Set(type.palette).isDisjoint(with: type.avoid), type.rawValue)
-            XCTAssertLessThanOrEqual(type.paletteContext.count, 300)
+            XCTAssertTrue(Set(type.palette.map(\.hex)).isDisjoint(with: type.avoid.map(\.hex)), type.rawValue)
             XCTAssertNotEqual(T("type.\(type.rawValue)"), "type.\(type.rawValue)")
         }
     }
 
-    func testHexParsing() {
-        XCTAssertEqual(ColorMath.parseHex("#C0506A"), 0xC0506A)
-        XCTAssertEqual(ColorMath.parseHex("c0506a"), 0xC0506A)
-        XCTAssertEqual(ColorMath.parseHex(" #fff "), 0xFFFFFF)
-        XCTAssertNil(ColorMath.parseHex("#12"))
-        XCTAssertNil(ColorMath.parseHex("#GGGGGG"))
-        XCTAssertEqual(ColorMath.hexString(0x0A0B0C), "#0A0B0C")
+    /// Fachlich: Jede Palette muss zur Achse ihres Typs passen (warm/kühl, hell/dunkel, gedeckt/klar).
+    func testPalettesFollowTheirAxis() {
+        func mean(_ type: SeasonType, _ value: (LabColor) -> Double) -> Double {
+            type.palette.map { value(ColorMath.lab($0.hex)) }.reduce(0, +) / 12
+        }
+        let warmth: (SeasonType) -> Double = { mean($0) { $0.b } }
+        let light: (SeasonType) -> Double = { mean($0) { $0.l } }
+        let clear: (SeasonType) -> Double = { mean($0) { $0.chroma } }
+        XCTAssertGreaterThan(warmth(.warmSpring), warmth(.coolSummer) + 15)
+        XCTAssertGreaterThan(warmth(.warmAutumn), warmth(.coolWinter) + 15)
+        XCTAssertGreaterThan(warmth(.softAutumn), warmth(.softSummer) + 10)
+        XCTAssertGreaterThan(light(.lightSpring), light(.deepAutumn) + 30)
+        XCTAssertGreaterThan(light(.lightSummer), light(.deepWinter) + 30)
+        XCTAssertGreaterThan(clear(.brightSpring), clear(.softAutumn) + 20)
+        XCTAssertGreaterThan(clear(.brightWinter), clear(.softSummer) + 20)
+        for type in SeasonType.allCases {
+            let isWarm = type.season == .spring || type.season == .autumn
+            for other in SeasonType.allCases where (other.season == .spring || other.season == .autumn) != isWarm && isWarm {
+                XCTAssertGreaterThan(warmth(type), warmth(other), "\(type.rawValue) muss wärmer sein als \(other.rawValue)")
+            }
+        }
     }
 
-    func testLabDistance() {
+    /// Farben eines Fächers und zwei verschiedene Typen müssen sich sichtbar unterscheiden.
+    func testPalettesAreDistinct() {
+        for type in SeasonType.allCases {
+            for (index, first) in type.palette.enumerated() {
+                for second in type.palette.dropFirst(index + 1) {
+                    XCTAssertGreaterThan(ColorMath.distance(first.hex, second.hex), 5, "\(type.rawValue): \(first.key)/\(second.key)")
+                }
+                for bad in type.avoid {
+                    XCTAssertGreaterThan(ColorMath.distance(first.hex, bad.hex), 10, "\(type.rawValue): \(first.key)/\(bad.key)")
+                }
+            }
+        }
+        for (index, a) in SeasonType.allCases.enumerated() {
+            for b in SeasonType.allCases.dropFirst(index + 1) {
+                let own = a.palette.filter { (ColorMath.nearest(to: $0.hex, in: b.palette)?.distance ?? 0) > 8 }.count
+                let other = b.palette.filter { (ColorMath.nearest(to: $0.hex, in: a.palette)?.distance ?? 0) > 8 }.count
+                XCTAssertGreaterThanOrEqual(own + other, 8, "\(a.rawValue) und \(b.rawValue) sind zu ähnlich")
+            }
+        }
+    }
+
+    /// Veröffentlichte Prüfwerte zu CIEDE2000 (Sharma, Wu, Dalal 2005).
+    func testColourDistanceMatchesReference() {
+        XCTAssertEqual(ColorMath.distance(LabColor(l: 50, a: 2.6772, b: -79.7751), LabColor(l: 50, a: 0, b: -82.7485)), 2.0425, accuracy: 0.0005)
+        XCTAssertEqual(ColorMath.distance(LabColor(l: 50, a: 2.5, b: 0), LabColor(l: 73, a: 25, b: -18)), 27.1492, accuracy: 0.0005)
+        XCTAssertEqual(ColorMath.distance(LabColor(l: 2.0776, a: 0.0795, b: -1.1350), LabColor(l: 0.9033, a: -0.0636, b: -0.5514)), 0.9082, accuracy: 0.0005)
         XCTAssertEqual(ColorMath.distance(0x336699, 0x336699), 0, accuracy: 0.0001)
         XCTAssertEqual(ColorMath.lab(0xFFFFFF).l, 100, accuracy: 0.5)
         XCTAssertEqual(ColorMath.lab(0x000000).l, 0, accuracy: 0.5)
         XCTAssertEqual(ColorMath.distance(0x000000, 0xFFFFFF), 100, accuracy: 1)
         XCTAssertLessThan(ColorMath.distance(0x4682B4, 0x4A86B8), 3)
-        XCTAssertGreaterThan(ColorMath.distance(0xFF7F50, 0x4682B4), 50)
+        XCTAssertGreaterThan(ColorMath.distance(0xFF7F50, 0x4682B4), 40)
+        XCTAssertEqual(ColorMath.hexString(0x0A0B0C), "#0A0B0C")
     }
 
-    func testDistanceStage() {
+    func testVerdict() {
         XCTAssertEqual(DistanceStage.of(3), .near)
-        XCTAssertEqual(DistanceStage.of(20), .medium)
+        XCTAssertEqual(DistanceStage.of(14), .medium)
         XCTAssertEqual(DistanceStage.of(45), .far)
-        let close = DistanceStage.evaluate(0x8A9BAE, against: .softSummer)
-        XCTAssertEqual(close.nearest, 0x8C9DAD)
+        let close = ColorVerdict(0x8A9BAE, for: .softSummer)
+        XCTAssertEqual(close.nearest.hex, 0x8C9DAD)
         XCTAssertEqual(close.stage, .near)
-        // Leuchtendes Orange liegt weit weg vom Sanften Sommer
-        XCTAssertEqual(DistanceStage.evaluate(0xFF4A05, against: .softSummer).stage, .far)
-        // Eigene Palettenfarben liegen immer nah
+        XCTAssertNil(close.differenceText)
+        // Leuchtendes Orange liegt weit weg vom Sanften Sommer und nah an einer Meide-Farbe.
+        let orange = ColorVerdict(0xFF4A05, for: .softSummer)
+        XCTAssertEqual(orange.stage, .far)
+        XCTAssertEqual(orange.avoid?.key, "orangered")
+        XCTAssertNotNil(orange.differenceText)
         for type in SeasonType.allCases {
-            XCTAssertTrue(type.palette.allSatisfy { DistanceStage.evaluate($0, against: type).stage == .near })
+            for color in type.palette {
+                let verdict = ColorVerdict(color.hex, for: type)
+                XCTAssertEqual(verdict.stage, .near)
+                XCTAssertNil(verdict.avoid)
+            }
+            for color in type.avoid {
+                let verdict = ColorVerdict(color.hex, for: type)
+                XCTAssertNotEqual(verdict.stage, .near, "\(type.rawValue): \(color.key)")
+                XCTAssertEqual(verdict.avoid?.hex, color.hex)
+            }
+        }
+    }
+
+    /// Alltagsfarben, vor der Rechnung nach der Farbtyp-Lehre festgelegt: Was passt, darf keinen Fehlalarm geben;
+    /// was nicht passt, muss auffallen.
+    func testEverydayClothes() {
+        struct Case { let type: SeasonType; let good: [UInt32]; let bad: [UInt32] }
+        let cases = [
+            Case(type: .softSummer, good: [0x5B7A99, 0xBFC3C7, 0xB88A93, 0x8A8D91, 0xA3B1A0],
+                 bad: [0xFF6A13, 0xD9A022, 0xFF2D9B, 0x111111, 0xE3131B]),
+            Case(type: .warmAutumn, good: [0xBF9560, 0x6B6B2B, 0xAE4A1F, 0x9A5524, 0xF2E6C9, 0xD19B2A, 0x15706F],
+                 bad: [0xA5CDEF, 0xFF5FA8, 0xC4C9D0]),
+            Case(type: .deepWinter, good: [0x15151A, 0xFAFAFA, 0x1E2747, 0x64142E, 0x134B3A, 0x3A3F47],
+                 bad: [0xD4B88F, 0xFFC49A, 0xD19B2A]),
+            Case(type: .lightSpring, good: [0xFBF1DC, 0xFBC6A0, 0xA5CDEF, 0xB0E2C8, 0xD2A876, 0xF59A86],
+                 bad: [0x111111, 0x64142E, 0x4A4F57]),
+            Case(type: .coolWinter, good: [0x111111, 0xFFFFFF, 0x1249B0, 0x1E2747, 0xC21E80, 0xC4204C, 0xA0A8B2],
+                 bad: [0xD19B2A, 0xC19A6B, 0xFF8A1F]),
+            Case(type: .softAutumn, good: [0xD6C2A2, 0xF2E9D8, 0xBF9870, 0x77784F, 0x929C7C], bad: [0x111111, 0xFF2D9B, 0x1249D0]),
+            Case(type: .brightSpring, good: [0xFF7466, 0x27C9BE, 0xFFD21A, 0x1E2747, 0xEB2F3C], bad: [0x8E8070, 0xB98C8C]),
+            Case(type: .lightSummer, good: [0xAFC9E3, 0xF0C0CC, 0xB0A9D4, 0xC6CAD1, 0x86A3C3], bad: [0xFF8A1F, 0x111111, 0x7A4A22])
+        ]
+        for item in cases {
+            for color in item.good {
+                let verdict = ColorVerdict(color, for: item.type)
+                XCTAssertEqual(verdict.stage, .near, "Fehlalarm: \(ColorMath.hexString(color)) bei \(item.type.rawValue)")
+                XCTAssertNil(verdict.avoid)
+            }
+            for color in item.bad {
+                let verdict = ColorVerdict(color, for: item.type)
+                XCTAssertTrue(verdict.stage == .far || verdict.avoid != nil,
+                              "nicht erkannt: \(ColorMath.hexString(color)) bei \(item.type.rawValue)")
+            }
         }
     }
 
@@ -146,7 +243,7 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertNil(ColorInsights.lockedChoice(previous: .coolSummer, detected: .coolSummer))
         XCTAssertEqual(ColorInsights.lockedChoice(previous: .softSummer, detected: .softAutumn), .softSummer)
 
-        let container = try ModelContainer(for: TypeReading.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try ModelContainer(for: TypeReading.self, CheckedItem.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let first = TypeReading(analysis: try demo(), photoHash: "a")
         let again = TypeReading(analysis: try demo(), photoHash: "a")
         var other = try demo()
@@ -163,6 +260,8 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertFalse(manual.differs)
         // Dasselbe Foto zählt nur einmal, ein festgeschriebenes abweichendes Selfie und die eigene Wahl gar nicht.
         XCTAssertEqual(ColorInsights.confirmations([first, again, second, manual], for: .softSummer), 1)
+        again.date = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -3, to: first.date))
+        XCTAssertEqual(ColorInsights.confirmations([first, again], for: .softSummer), 1)
         XCTAssertTrue(ColorInsights.sameImage("a", in: [second, first]) === first)
         XCTAssertNil(ColorInsights.sameImage("", in: [first]))
         XCTAssertNil(ColorInsights.sameImage("c", in: [first, second]))
@@ -187,30 +286,79 @@ final class FarbsaisonTests: XCTestCase {
     }
 
     func testColourPickOnDevice() throws {
-        let image = UIGraphicsImageRenderer(size: CGSize(width: 100, height: 100), format: {
-            let format = UIGraphicsImageRendererFormat()
-            format.scale = 1
-            return format
-        }()).image { context in
-            UIColor(red: 1, green: 0, blue: 0, alpha: 1).setFill()
+        let image = picture { context in
+            uiColor(0xFF0000).setFill()
             context.fill(CGRect(x: 0, y: 0, width: 50, height: 100))
-            UIColor(red: 0, green: 0, blue: 1, alpha: 1).setFill()
+            uiColor(0x0000FF).setFill()
             context.fill(CGRect(x: 50, y: 0, width: 50, height: 100))
         }
         let cg = try XCTUnwrap(image.cgImage)
-        let left = try XCTUnwrap(ColorMath.averageColor(of: cg, around: CGPoint(x: 20, y: 50)))
-        let right = try XCTUnwrap(ColorMath.averageColor(of: cg, around: CGPoint(x: 80, y: 50)))
-        XCTAssertLessThan(ColorMath.distance(left, 0xFF0000), 5)
-        XCTAssertLessThan(ColorMath.distance(right, 0x0000FF), 5)
-        XCTAssertNil(ColorMath.averageColor(of: cg, around: CGPoint(x: 500, y: 500)))
-        // Leuchtendes Orange liegt beim Sanften Sommer näher an einer Meide-Farbe
-        XCTAssertTrue(DistanceStage.closerToAvoid(0xFF4A05, type: .softSummer))
-        XCTAssertFalse(DistanceStage.closerToAvoid(0x8C9DAD, type: .softSummer))
+        let left = try XCTUnwrap(ColorMath.sample(cg, at: CGPoint(x: 20, y: 50)))
+        let right = try XCTUnwrap(ColorMath.sample(cg, at: CGPoint(x: 80, y: 50)))
+        XCTAssertLessThan(ColorMath.distance(left.color, 0xFF0000), 3)
+        XCTAssertLessThan(ColorMath.distance(right.color, 0x0000FF), 3)
+        XCTAssertFalse(left.isMixed)
+        XCTAssertNil(ColorMath.sample(cg, at: CGPoint(x: 500, y: 500)))
+        // Auf der Kante liegen zwei Farben: Das wird gemeldet statt still gemittelt.
+        XCTAssertTrue(try XCTUnwrap(ColorMath.sample(cg, at: CGPoint(x: 50, y: 50))).isMixed)
+    }
+
+    /// Der ganze Weg mit bekannten Farben: Bild → Messung → Urteil, auch mit Falten und Glanz im Stoff.
+    func testMeasuresKnownClothInPicture() throws {
+        let cloth: [(UInt32, SeasonType, DistanceStage)] = [
+            (0x6F86A6, .softSummer, .near), (0xB7410E, .warmAutumn, .near), (0x191E4F, .deepWinter, .near), (0xFF8C00, .softSummer, .far)
+        ]
+        for (hex, type, stage) in cloth {
+            let image = picture(width: 600, height: 800) { context in
+                uiColor(0xEDEDED).setFill()
+                context.fill(CGRect(x: 0, y: 0, width: 600, height: 800))
+                uiColor(hex).setFill()
+                context.fill(CGRect(x: 100, y: 100, width: 400, height: 600))
+                // Schmale dunkle Falte und heller Glanz mitten im Messfeld
+                UIColor(white: 0, alpha: 0.5).setFill()
+                context.fill(CGRect(x: 296, y: 100, width: 2, height: 600))
+                UIColor(white: 1, alpha: 0.5).setFill()
+                context.fill(CGRect(x: 305, y: 100, width: 2, height: 600))
+            }
+            let sample = try XCTUnwrap(ColorMath.sample(try XCTUnwrap(image.cgImage), at: CGPoint(x: 300, y: 400)))
+            XCTAssertLessThan(ColorMath.distance(sample.color, hex), 4, ColorMath.hexString(sample.color))
+            XCTAssertFalse(sample.isMixed)
+            XCTAssertEqual(ColorVerdict(sample.color, for: type).stage, stage)
+        }
+    }
+
+    func testStripesAreReported() throws {
+        let image = picture(width: 400, height: 400) { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 400, height: 400))
+            uiColor(0x1D2B53).setFill()
+            stride(from: 0, to: 400, by: 10).forEach { context.fill(CGRect(x: 0, y: $0, width: 400, height: 5)) }
+        }
+        XCTAssertTrue(try XCTUnwrap(ColorMath.sample(try XCTUnwrap(image.cgImage), at: CGPoint(x: 200, y: 200))).isMixed)
+    }
+
+    /// Gelbes Ladenlicht: Mit einer weißen Stelle als Bezug kommt die echte Farbe wieder heraus.
+    func testLightCorrection() {
+        func underLamp(_ hex: UInt32) -> UInt32 {
+            let (r, g, b) = ColorMath.rgb(hex)
+            return ColorMath.hex(red: ColorMath.encoded(ColorMath.linear(r) * 0.95), green: ColorMath.encoded(ColorMath.linear(g) * 0.82),
+                                 blue: ColorMath.encoded(ColorMath.linear(b) * 0.55))
+        }
+        for hex in [UInt32(0x6F86A6), 0xB5838D, 0x9CAF9F] {
+            let seen = underLamp(hex)
+            let fixed = ColorMath.balanced(seen, white: underLamp(0xFFFFFF))
+            XCTAssertLessThan(ColorMath.distance(fixed, hex), ColorMath.distance(seen, hex))
+            XCTAssertEqual(ColorVerdict(fixed, for: .softSummer).stage, .near, ColorMath.hexString(fixed))
+        }
+        XCTAssertEqual(ColorMath.balanced(0x6F86A6, white: 0xC8C8C8), 0x6F86A6)
+        XCTAssertTrue(ColorMath.isUsableWhite(underLamp(0xFFFFFF)))
+        XCTAssertFalse(ColorMath.isUsableWhite(0x202020))
+        XCTAssertFalse(ColorMath.isUsableWhite(0xE2492F))
     }
 
     @MainActor
     func testExportHasHeaderAndRows() throws {
-        let container = try ModelContainer(for: TypeReading.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try ModelContainer(for: TypeReading.self, CheckedItem.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let first = TypeReading(analysis: try demo(), photoHash: "a")
         let manual = TypeReading(manual: .deepWinter)
         [first, manual].forEach { container.mainContext.insert($0) }
@@ -224,7 +372,7 @@ final class FarbsaisonTests: XCTestCase {
     /// Fester Testfall Messlatte Nr. 37: Ein Selfie mit KI-Sicherheit „hoch“ ist nirgends „bestätigt“ oder „hoch“.
     @MainActor
     func testUnconfirmedNeverLooksCertain() throws {
-        let container = try ModelContainer(for: TypeReading.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try ModelContainer(for: TypeReading.self, CheckedItem.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         var sure = try demo()
         sure.confidence = "high"
         let only = TypeReading(analysis: sure, photoHash: "x")
@@ -236,6 +384,9 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertEqual(ColorInsights.nextStep(confirmations: ColorInsights.confirmations([only], for: only.type), hasPhoto: true), .confirm)
         let second = TypeReading(analysis: sure, photoHash: "y")
         container.mainContext.insert(second)
+        // Zwei Selfies am selben Tag haben dasselbe Licht und bestätigen nichts.
+        XCTAssertEqual(ColorInsights.status([second, only]), T("status.open", Certainty.medium.title))
+        only.date = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -1, to: second.date))
         XCTAssertEqual(ColorInsights.status([second, only]), T("status.confirmed", 2, Certainty.high.title))
         let manual = TypeReading(manual: .coolWinter)
         XCTAssertEqual(ColorInsights.status([manual]), T("status.manual"))
@@ -245,5 +396,131 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertLessThan(ColorInsights.scale("cool"), 0.5)
         XCTAssertGreaterThan(ColorInsights.scale("warm"), 0.5)
         XCTAssertEqual(ColorInsights.scale("neutral"), 0.5)
+    }
+
+    // MARK: Berichtigen, Fächer, Tücher, Löschen, Sprachen
+
+    @MainActor
+    func testCorrectedPictureReplacesOldEntry() throws {
+        let container = try ModelContainer(for: TypeReading.self, CheckedItem.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let reading = TypeReading(analysis: try demo(), photoHash: "bild+alt", imageHash: "bild")
+        container.mainContext.insert(reading)
+        XCTAssertTrue(ColorInsights.samePicture("bild", in: [reading]) === reading)
+        XCTAssertNil(ColorInsights.samePicture("", in: [reading]))
+        XCTAssertNil(ColorInsights.sameImage("bild+neu", in: [reading]))
+        var other = try demo()
+        other.subtype = SeasonType.softAutumn.rawValue
+        reading.replace(with: other, photoHash: "bild+neu", previous: nil)
+        XCTAssertEqual(reading.type, .softAutumn)
+        reading.replace(with: other, photoHash: "bild+neu", previous: .softSummer)
+        XCTAssertEqual(reading.type, .softSummer)
+        XCTAssertTrue(reading.differs)
+    }
+
+    func testFanGeometry() {
+        let angles = (0..<12).map { FanGeometry.angle($0, of: 12) }
+        XCTAssertEqual(try XCTUnwrap(angles.first), -60, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(angles.last), 60, accuracy: 0.001)
+        XCTAssertEqual(angles, angles.sorted())
+        XCTAssertEqual(FanGeometry.angle(0, of: 1), 0)
+        // Der äußerste Streifen passt samt Ecke in die angegebene Fläche.
+        let radians = CGFloat.pi / 3
+        let corner = 196 * sin(radians) + 23 * cos(radians)
+        XCTAssertLessThanOrEqual(2 * corner, FanGeometry.size.width)
+        XCTAssertEqual(SeasonType.overview.count, 12)
+        XCTAssertEqual(Set(SeasonType.overview.map(\.hex)).count, 12)
+    }
+
+    func testDrapeSitsUnderChin() {
+        let view = CGSize(width: 390, height: 480)
+        let face = FaceSpot(chin: CGPoint(x: 0.5, y: 0.55), height: 0.25)
+        let layout = DrapeLayout(image: CGSize(width: 1050, height: 1400), view: view, face: face)
+        let chin = layout.imageFrame.minY + 0.55 * layout.imageFrame.height
+        XCTAssertGreaterThan(layout.clothTop, chin)
+        XCTAssertLessThan(layout.clothTop, chin + 20)
+        XCTAssertLessThan(layout.clothTop, view.height * 0.8)
+        // Das Foto füllt die Breite, links und rechts bleibt nichts frei.
+        XCTAssertLessThanOrEqual(layout.imageFrame.minX, 0.5)
+        XCTAssertGreaterThanOrEqual(layout.imageFrame.maxX, view.width - 0.5)
+        // Ohne Gesicht liegt das Tuch fest im unteren Teil.
+        XCTAssertEqual(DrapeLayout(image: CGSize(width: 1050, height: 1400), view: view, face: nil).clothTop, 480 * DrapeLayout.fallbackTop, accuracy: 0.5)
+        XCTAssertEqual(DrapeLayout(image: .zero, view: view, face: nil).imageFrame.size, view)
+    }
+
+    func testNoFaceInPlainPicture() async {
+        let plain = picture(width: 300, height: 300) { context in
+            UIColor.gray.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 300, height: 300))
+        }
+        let found = await FaceFinder.find(in: plain)
+        XCTAssertNil(found)
+    }
+
+    func testFavorites() {
+        let color = SeasonType.softSummer.palette[5]
+        let one = FavoriteColors.toggled(color, in: "")
+        XCTAssertTrue(FavoriteColors.contains(color, in: one))
+        let two = FavoriteColors.toggled(SeasonType.softSummer.palette[6], in: one)
+        XCTAssertTrue(FavoriteColors.contains(color, in: two))
+        XCTAssertFalse(FavoriteColors.contains(color, in: FavoriteColors.toggled(color, in: two)))
+    }
+
+    @MainActor
+    func testDeleteAllRemovesEverything() throws {
+        let container = try ModelContainer(for: TypeReading.self, CheckedItem.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let reading = TypeReading(analysis: try demo(), photoHash: "a")
+        reading.photo = Data([1, 2, 3])
+        context.insert(reading)
+        context.insert(CheckedItem(color: 0x6F86A6, thumbnail: Data([1])))
+        try context.save()
+        LocalData.keys.forEach { UserDefaults.standard.set("x", forKey: $0) }
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("Farbsaison.csv")
+        try Data([1]).write(to: file)
+        LocalData.deleteAll(context: context)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<TypeReading>()), 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<CheckedItem>()), 0)
+        LocalData.keys.forEach { XCTAssertNil(UserDefaults.standard.object(forKey: $0), $0) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+    }
+
+    func testCheckedItemKeepsColour() {
+        XCTAssertEqual(CheckedItem(color: 0xFFFFFF, thumbnail: nil).color, 0xFFFFFF)
+        XCTAssertEqual(CheckedItem(color: 0x6F86A6, thumbnail: nil).color, 0x6F86A6)
+    }
+
+    /// Alle zusammengesetzten Schlüssel gibt es in allen acht Sprachen, und die Sprachwahl wirkt sofort.
+    func testAllLanguagesAreComplete() {
+        let old = UserDefaults.standard.string(forKey: SeasonLanguage.key)
+        defer {
+            if let old { UserDefaults.standard.set(old, forKey: SeasonLanguage.key) } else { UserDefaults.standard.removeObject(forKey: SeasonLanguage.key) }
+        }
+        var keys = SeasonType.allCases.flatMap { ["type.\($0.rawValue)", "type.\($0.rawValue).short", "c.\($0.rawValue)"] }
+        keys += SeasonType.allCases.flatMap { $0.palette + $0.avoid }.map { "c.\($0.key)" }
+        keys += Season.allCases.flatMap { season in ["", ".rules", ".hair", ".makeup", ".metal"].map { "season.\(season.rawValue)\($0)" } }
+        keys += SeasonTab.allCases.map { "tab.\($0.rawValue)" } + DistanceStage.allCases.map { "distance.\($0.rawValue)" }
+        keys += AppRecipe.badges.map { "badge.\($0.id).d" }
+        keys += ["lighter", "darker", "stronger", "softer", "warmer", "cooler", "one", "two"].map { "diff.\($0)" }
+        keys += ["confirm", "drape", "colors"].flatMap { ["next.\($0)", "next.\($0).d"] }
+        keys += ["good", "ok", "poor"].map { "lighting.\($0)" } + ["gold", "silver", "both"].map { "metal.\($0)" }
+        keys += (1...4).flatMap { ["light.\($0)", "light.\($0).d"] } + (1...3).flatMap { ["plan.step.\($0)", "plan.step.\($0).d"] }
+        var titles = Set<String>()
+        for option in SeasonLanguage.options {
+            UserDefaults.standard.set(option.id, forKey: SeasonLanguage.key)
+            XCTAssertEqual(SeasonLanguage.effective, option.id)
+            for key in keys {
+                XCTAssertNotEqual(SeasonLanguage.bundle.localizedString(forKey: key, value: nil, table: nil), key, "\(option.id): \(key)")
+            }
+            XCTAssertNotNil(SeasonLanguage.coreBundle, option.id)
+            titles.insert(T("intro.title"))
+            // Reihenfolge der Platzhalter: Name der Farbe steht immer im Satz.
+            XCTAssertTrue(ColorVerdict(0xFF4A05, for: .softSummer).differenceText?.contains(ColorVerdict(0xFF4A05, for: .softSummer).nearest.name) ?? false)
+            XCTAssertFalse(T("status.confirmed", 2, "x").contains("%"))
+        }
+        XCTAssertEqual(titles.count, 8)
+    }
+
+    func testEnglishTypeNamesAreReplaced() {
+        XCTAssertEqual(SeasonType.localized("Das spricht für Soft Summer."), "Das spricht für \(SeasonType.softSummer.title).")
     }
 }

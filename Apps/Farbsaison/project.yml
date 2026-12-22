@@ -33,10 +33,11 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
-        CFBundleLocalizations: [de, en]
+        CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Farbsaison nutzt die Kamera für ein Selfie bei Tageslicht und für Fotos von Kleidung, um zu prüfen, welche Farben dir stehen."
+        NSCameraUsageDescription: "Farbsaison nutzt die Kamera für dein Selfie, für das Foto der Tücher und um Farben von Kleidung zu messen."
+        NSPhotoLibraryAddUsageDescription: "Farbsaison sichert deinen Farbfächer als Bild in deinen Fotos, wenn du das beim Teilen auswählst."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

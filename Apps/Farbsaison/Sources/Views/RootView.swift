@@ -2,43 +2,133 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Menü mit genau dem, was die App ausmacht: Typ, Palette, Tücher-Probe, Verlauf der Selfies, Profil.
+enum SeasonTab: String, CaseIterable, Identifiable {
+    case type, palette, drape, profile
+    var id: String { rawValue }
+    var title: String { T("tab.\(rawValue)") }
+}
+
+/// Einstieg: Begrüßung → Fragebogen → erste Richtung → App. Die Bezahlseite kommt nie von selbst, nur vor einem
+/// weiteren Selfie nach den Gratis-Auswertungen oder wenn man sie selbst öffnet.
+struct SeasonRoot: View {
+    /// Dieselbe Stufe wie im Kern: 0 Fragebogen, 1 Plan, 2 fertig.
+    static let stageKey = "core.stage"
+    static let welcomedKey = "farbsaison.welcomed"
+
+    @Environment(CoreServices.self) private var core
+    @AppStorage(SeasonRoot.stageKey) private var stage = 0
+    @AppStorage(SeasonRoot.welcomedKey) private var welcomed = false
+    @AppStorage(SeasonLanguage.key) private var language = ""
+    @State private var answers = OnboardingStore.load()
+    @State private var tab: SeasonTab = .type
+
+    private var showsWelcome: Bool { !welcomed && UserDefaults.standard.integer(forKey: "shotQuestion") == 0 }
+
+    var body: some View {
+        @Bindable var core = core
+        Group {
+            switch stage {
+            case 2:
+                RootView(tab: $tab)
+            case 1:
+                PlanView(answers: answers) { withAnimation { stage = 2 } }
+            default:
+                if showsWelcome {
+                    WelcomeView { withAnimation { welcomed = true } }
+                } else {
+                    OnboardingFlow(questions: AppRecipe.questions, minimumAge: core.config.minimumAge,
+                                   initial: answers, finishTitle: T("q.finish")) { result in
+                        answers = result
+                        OnboardingStore.save(result)
+                        withAnimation { stage = 1 }
+                    }
+                }
+            }
+        }
+        .id(language)
+        .transition(.opacity)
+        .tint(Ink.text)
+        .environment(\.theme, core.config.theme)
+        .environment(\.locale, SeasonLanguage.locale)
+        .onChange(of: stage) { _, new in
+            // „Begrüßung neu starten“ und „Alle Daten löschen“ beginnen wieder ganz vorn.
+            if new == 0 {
+                answers = OnboardingStore.load()
+                welcomed = false
+                tab = .type
+            }
+        }
+        .fullScreenCover(isPresented: $core.isPaywallPresented) {
+            SeasonPaywall { core.isPaywallPresented = false }
+                .environment(core)
+                .environment(\.locale, SeasonLanguage.locale)
+                .tint(Ink.text)
+        }
+    }
+}
+
+/// Begrüßung: der Fächer, eine Frage, ein Satz, ein Knopf.
+struct WelcomeView: View {
+    let onStart: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                ColorFan(colors: SeasonType.overview).frame(maxWidth: 460).frame(maxWidth: .infinity).padding(.horizontal, -14)
+                Text(T("intro.title")).heroText(40).padding(.top, 28)
+                Text(T("intro.sub")).bodyText(Ink.quiet)
+            }
+            .padding(.horizontal, Ink.margin)
+            .padding(.top, 72)
+            .padding(.bottom, 24)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .inkGround()
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 10) {
+                Button(T("intro.start"), action: onStart).buttonStyle(InkButtonStyle())
+                Text(T("intro.free")).quietText(14).multilineTextAlignment(.center)
+            }
+            .padding(.horizontal, Ink.margin)
+            .padding(.vertical, 12)
+            .background(Ink.ground.ignoresSafeArea())
+        }
+    }
+}
+
+/// Hauptbereich mit vier Textreitern; Kamera nur über Knöpfe im Inhalt.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
-    @State private var tab = "type"
+    @Query(sort: \TypeReading.date, order: .reverse) private var readings: [TypeReading]
+    @Binding var tab: SeasonTab
     @State private var showScan = false
     @State private var showLightCheck = false
     @State private var scanAfterLightCheck = false
+    @State private var showCheck = false
+    @State private var paywallAfterScan = false
 
     var body: some View {
-        TabShell(
-            tabs: [
-                ShellTab(id: "type", title: T("tab.type"), systemImage: "paintpalette") {
-                    TypeView(onScan: startScan, onShowDrape: { tab = "drape" }, onShowPalette: { tab = "palette" })
-                },
-                ShellTab(id: "palette", title: T("tab.palette"), systemImage: "swatchpalette") {
-                    PaletteView(onScan: startScan)
-                },
-                ShellTab(id: "drape", title: T("tab.drape"), systemImage: "person.crop.square") {
-                    DrapeScreen(onScan: startScan)
-                },
-                ShellTab(id: "history", title: T("tab.history"), systemImage: "clock.arrow.circlepath") {
-                    HistoryView(onScan: startScan)
-                },
-                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
-                    ProfileScreen(onScan: startScan)
+        VStack(spacing: 0) {
+            ZStack {
+                switch tab {
+                case .type: TypeView(onScan: startScan, onCheck: { showCheck = true }, onShow: { tab = $0 })
+                case .palette: PaletteView(onScan: startScan, onCheck: { showCheck = true })
+                case .drape: DrapeScreen(onScan: startScan)
+                case .profile: ProfileScreen(onScan: startScan)
                 }
-            ],
-            selection: $tab,
-            scanLabel: T("scan.button"),
-            onScan: startScan
-        )
-        .badgeCelebration(store: badges)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            TextTabBar(selection: $tab, marker: readings.first?.type.marker)
+        }
+        .inkGround()
+        .ignoresSafeArea(.keyboard)
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+            if ScreenshotSupport.opensCheck { showCheck = true }
+            if ScreenshotSupport.opensLightCheck { showLightCheck = true }
         }
         .sheet(isPresented: $showLightCheck, onDismiss: {
             // Kamera erst öffnen, wenn das Blatt ganz zu ist.
@@ -48,23 +138,14 @@ struct RootView: View {
                 scanAfterLightCheck = true
                 showLightCheck = false
             }
-            .presentationDetents([.large])
         }
-        .fullScreenCover(isPresented: $showScan) {
-            ScanFlowView<ColorAnalysis, ReadingResultView>(
-                config: AppRecipe.faceScan(answers: OnboardingStore.load()),
-                countsAsScan: { $0.isUsable },
-                onClose: { showScan = false }
-            ) { scan in
-                ReadingResultView(
-                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
-                    onRetake: scan.retake,
-                    onDone: { next in
-                        scan.close()
-                        if let next { tab = next }
-                    }
-                )
-            }
+        .sheet(isPresented: $showCheck) {
+            if let type = readings.first?.type { ColorCheckView(type: type) }
+        }
+        .fullScreenCover(isPresented: $showScan, onDismiss: {
+            if paywallAfterScan { paywallAfterScan = false; core.isPaywallPresented = true }
+        }) {
+            scanFlow
         }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
@@ -74,64 +155,124 @@ struct RootView: View {
         }
     }
 
-    /// Vor jedem Selfie zuerst der Licht-Check.
-    private func startScan() { showLightCheck = true }
+    private var scanFlow: some View {
+        ScanFlowView<ColorAnalysis, ReadingResultView>(
+            config: AppRecipe.faceScan(),
+            countsAsScan: { $0.isUsable },
+            onClose: { showScan = false }
+        ) { scan in
+            ReadingResultView(
+                image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                canReanalyse: scan.canReanalyze,
+                onReanalyse: { scan.reanalyze([:]) },
+                onRetake: {
+                    if core.gate.canScan {
+                        scan.retake()
+                    } else {
+                        paywallAfterScan = true
+                        scan.close()
+                    }
+                },
+                onDone: { next in
+                    scan.close()
+                    if let next { tab = next }
+                }
+            )
+        }
+    }
+
+    /// Vor jedem Selfie der Licht-Check; sind die Gratis-Auswertungen verbraucht, vorher die Bezahlseite.
+    private func startScan() {
+        if core.gate.canScan { showLightCheck = true } else { core.isPaywallPresented = true }
+    }
 }
 
-/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab history`).
+extension SeasonType {
+    /// Erste Palettenfarbe, die als Strich auf hellem und dunklem Grund gut zu sehen ist.
+    var marker: NamedColor {
+        palette.first { (0.25...0.72).contains(ColorMath.luminance($0.hex)) } ?? palette[0]
+    }
+}
+
+/// Menüleiste nur aus Wörtern; der offene Reiter trägt einen Strich in einer Farbe der eigenen Palette.
+struct TextTabBar: View {
+    @Binding var selection: SeasonTab
+    let marker: NamedColor?
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(SeasonTab.allCases) { tab in
+                let isOn = tab == selection
+                Button {
+                    if !isOn { Haptics.tick() }
+                    selection = tab
+                } label: {
+                    Text(tab.title)
+                        .font(.system(size: 15, weight: isOn ? .semibold : .regular))
+                        .foregroundStyle(isOn ? Ink.text : Ink.quiet)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .overlay(alignment: .top) {
+                            if isOn {
+                                Capsule().fill(marker.map { Color(hex: $0.hex) } ?? Ink.text).frame(width: 34, height: 3)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isOn ? [.isSelected] : [])
+                .accessibilityShowsLargeContentViewer { Text(tab.title) }
+            }
+        }
+        .padding(.horizontal, 8)
+        .background(Ink.ground.ignoresSafeArea())
+        .overlay(alignment: .top) { Rectangle().fill(Ink.line).frame(height: 0.5) }
+    }
+}
+
+/// Nur für automatische Bildschirmfotos in der CI (z. B. `-seedDemo YES -startTab palette`).
 @MainActor
 enum ScreenshotSupport {
-    static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    static var startTab: SeasonTab? { UserDefaults.standard.string(forKey: "startTab").flatMap { SeasonTab(rawValue: $0) } }
+    static var opensCheck: Bool { UserDefaults.standard.string(forKey: "shotCheck") != nil }
+    static var opensLightCheck: Bool { UserDefaults.standard.bool(forKey: "shotLight") }
+    static var isShot: Bool { UserDefaults.standard.string(forKey: "shotStage") != nil }
+
+    /// Für das Bildschirmfoto der Kleidungsprüfung: mitgeliefertes, gemeinfreies Foto eines grünen Pullovers.
+    static var checkPhoto: UIImage? {
+        guard UserDefaults.standard.string(forKey: "shotCheck") == "photo",
+              let url = Bundle.main.url(forResource: "beispiel-pullover", withExtension: "jpg") else { return nil }
+        return UIImage(contentsOfFile: url.path)
+    }
 
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
-        let defaults = UserDefaults.standard
-        guard defaults.bool(forKey: "seedDemo"),
-              ((try? context.fetchCount(FetchDescriptor<TypeReading>())) ?? 0) == 0,
-              let url = Bundle.main.url(forResource: "DemoColor", withExtension: "json"),
-              let data = try? Data(contentsOf: url),
-              let demo = try? JSONDecoder().decode(ColorAnalysis.self, from: data) else { return }
+        guard UserDefaults.standard.bool(forKey: "seedDemo"),
+              ((try? context.fetchCount(FetchDescriptor<TypeReading>())) ?? 0) == 0 else { return }
         // Ein Selfie bestätigt den Typ, eines bei Kunstlicht wich ab und wurde festgehalten.
-        // Das Demo-Ergebnis ist dann das zweite bestätigende Selfie: überall „Sicherheit: mittel“.
-        let samples: [(String, String, Int)] = [
-            ("soft_summer", "good", 6),
-            ("soft_autumn", "ok", 2)
-        ]
+        // Das Beispiel-Ergebnis ist dann das zweite bestätigende Selfie: überall „Sicherheit mittel“.
+        let samples: [(String, String, Int)] = [("soft_summer", "good", 6), ("soft_autumn", "ok", 2)]
         var previous: SeasonType?
         for (index, sample) in samples.enumerated() {
-            var analysis = demo
+            var analysis = ColorAnalysis.example
             analysis.subtype = sample.0
             analysis.lighting = sample.1
-            let reading = TypeReading(analysis: analysis, photoHash: "seed-\(index)")
+            if sample.0 == "soft_autumn" { analysis.runnerUp = "soft_summer" }
+            let reading = TypeReading(analysis: analysis, photoHash: "seed-\(index)", imageHash: "seed-\(index)")
             reading.date = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
             if let locked = ColorInsights.lockedChoice(previous: previous, detected: reading.detected) {
                 reading.chosenRaw = locked.rawValue
             }
             previous = reading.type
-            if index == 0 { reading.photo = demoPortrait().jpegData(compressionQuality: 0.85) }
             context.insert(reading)
+        }
+        for (index, color) in [UInt32(0x6E87A5), 0x9FB0A0, 0xD97B1E].enumerated() {
+            let item = CheckedItem(color: color, thumbnail: nil)
+            item.date = Calendar.current.date(byAdding: .day, value: -index, to: .now) ?? .now
+            context.insert(item)
         }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
         badges.justUnlocked = nil
-    }
-
-    /// Gezeichnetes Platzhalter-Porträt (kein echtes Gesicht) für das Bildschirmfoto der Tücher-Probe.
-    static func demoPortrait() -> UIImage {
-        let size = CGSize(width: 600, height: 800)
-        return UIGraphicsImageRenderer(size: size).image { ctx in
-            UIColor(red: 0.90, green: 0.90, blue: 0.88, alpha: 1).setFill()
-            ctx.fill(CGRect(origin: .zero, size: size))
-            UIColor(red: 0.62, green: 0.55, blue: 0.47, alpha: 1).setFill()
-            ctx.cgContext.fillEllipse(in: CGRect(x: 130, y: 90, width: 340, height: 420))
-            ctx.cgContext.fill(CGRect(x: 130, y: 300, width: 340, height: 300))
-            UIColor(red: 0.93, green: 0.80, blue: 0.74, alpha: 1).setFill()
-            ctx.cgContext.fill(CGRect(x: 250, y: 470, width: 100, height: 140))
-            ctx.cgContext.fillEllipse(in: CGRect(x: 175, y: 160, width: 250, height: 330))
-            UIColor(red: 0.42, green: 0.48, blue: 0.47, alpha: 1).setFill()
-            ctx.cgContext.fillEllipse(in: CGRect(x: 230, y: 290, width: 30, height: 20))
-            ctx.cgContext.fillEllipse(in: CGRect(x: 340, y: 290, width: 30, height: 20))
-            UIColor(red: 0.78, green: 0.55, blue: 0.56, alpha: 1).setFill()
-            ctx.cgContext.fillEllipse(in: CGRect(x: 265, y: 405, width: 70, height: 22))
-        }
     }
 }

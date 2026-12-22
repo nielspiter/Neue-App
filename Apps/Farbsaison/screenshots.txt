@@ -1,17 +1,26 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 1-begruessung -shotStage 0
-1-fragebogen-haar -shotStage 0 -shotQuestion 2
-1-fragebogen-adern -shotStage 0 -shotQuestion 5
+1-fragebogen-haar -shotStage 0 -shotQuestion 1
 2-plan -shotStage 1
 3-start-ohne-typ -shotStage 2
+3-vor-dem-selfie -shotStage 2 -seedDemo YES -shotLight YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 3-typ -shotStage 2 -seedDemo YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-5-palette -shotStage 2 -seedDemo YES -startTab palette
-5-tuecher-probe -shotStage 2 -seedDemo YES -startTab drape
-5-verlauf -shotStage 2 -seedDemo YES -startTab history
-6-profil -shotStage 2 -seedDemo YES -startTab profile
-7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+5-farben -shotStage 2 -seedDemo YES -startTab palette
+5-farben-leer -shotStage 2 -startTab palette
+5-tuecher -shotStage 2 -seedDemo YES -startTab drape
+6-kleidung-start -shotStage 2 -seedDemo YES -shotCheck YES
+6-kleidung-pruefen -shotStage 2 -seedDemo YES -shotCheck photo
+7-ich -shotStage 2 -seedDemo YES -startTab profile
+7-ich-abo -shotStage 2 -seedDemo YES -startTab profile -shotScrollTo subscription
+7-ich-unten -shotStage 2 -seedDemo YES -startTab profile -shotScrollTo bottom
+8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+9-typ-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-bezahlseite-pl -shotStage 2 -seedDemo YES -showPaywall YES -farbsaison.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+9-farben-fr -shotStage 2 -seedDemo YES -startTab palette -farbsaison.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+9-ich-nl -shotStage 2 -seedDemo YES -startTab profile -farbsaison.language nl -AppleLanguages (nl) -AppleLocale nl_NL
 dark
-8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
-8-palette-dunkel -shotStage 2 -seedDemo YES -startTab palette
+9-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+9-tuecher-dunkel -shotStage 2 -seedDemo YES -startTab drape

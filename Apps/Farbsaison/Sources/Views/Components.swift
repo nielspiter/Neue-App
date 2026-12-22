@@ -1,62 +1,45 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
-/// Ein Farbfeld. Antippen zeigt die Farbe groß (zum Danebenhalten im Laden).
-struct SwatchView: View {
-    let color: UInt32
-    var name: String? = nil
-    var size: CGFloat = 44
-    var marked = false
-    var onTap: (() -> Void)? = nil
+/// Eine Farbe als Fläche mit Namen darunter; antippen zeigt sie bildschirmfüllend.
+struct NamedSwatch: View {
+    @AppStorage(FavoriteColors.key) private var favorites = ""
+    let color: NamedColor
+    var height: CGFloat = 72
+    let onTap: () -> Void
 
     var body: some View {
-        if let onTap {
-            Button {
-                Haptics.tick()
-                onTap()
-            } label: { face }
-            .buttonStyle(.plain)
-            .accessibilityLabel(name ?? ColorMath.word(color))
-            .accessibilityHint(T("swatch.hint"))
-        } else {
-            face.accessibilityLabel(name ?? ColorMath.word(color))
-        }
-    }
-
-    private var face: some View {
-        let shape = RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-        return shape
-            .fill(Color(hex: color))
-            .frame(width: size, height: size)
-            .overlay { shape.strokeBorder(Color.primary.opacity(0.12), lineWidth: 1) }
-            .overlay {
-                if marked {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: size * 0.36, weight: .bold))
-                        .foregroundStyle(ColorMath.luminance(color) > 0.6 ? Color.black : Color.white)
-                }
+        let isFavorite = FavoriteColors.contains(color, in: favorites)
+        Button {
+            Haptics.tick()
+            onTap()
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                StripFace(color: color)
+                    .frame(height: height)
+                    .overlay(alignment: .topTrailing) {
+                        if isFavorite {
+                            Image(systemName: "heart.fill")
+                                .font(.footnote)
+                                .foregroundStyle(ColorMath.luminance(color.hex) > 0.6 ? Color.black : Color.white)
+                                .padding(8)
+                        }
+                    }
+                Text(color.name).quietText(14).lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.leading)
             }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement()
+        .accessibilityLabel(isFavorite ? "\(color.name), \(T("favorite.on"))" : color.name)
+        .accessibilityHint(T("swatch.hint"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(.default, onTap)
     }
 }
 
-/// Mehrere Farbfelder in einer umbrechenden Reihe.
-struct SwatchGrid: View {
-    let colors: [UInt32]
-    var size: CGFloat = 44
-    var onTap: ((UInt32) -> Void)? = nil
-
-    var body: some View {
-        FlowLayout(spacing: 8) {
-            ForEach(Array(colors.enumerated()), id: \.offset) { _, color in
-                SwatchView(color: color, size: size, onTap: onTap == nil ? nil : { onTap?(color) })
-            }
-        }
-    }
-}
-
-/// Merkmal als Skala zwischen zwei Polen (z. B. kühl – warm) mit Markierung.
+/// Merkmal in einer Zeile: Name, Wert und ein Punkt auf einer feinen Linie zwischen zwei Polen.
 struct TraitScale: View {
-    @Environment(\.theme) private var theme
     let title: String
     let left: String
     let right: String
@@ -64,302 +47,175 @@ struct TraitScale: View {
     let value: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(title).font(theme.font(.subheadline, weight: .semibold))
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).bodyText(weight: .medium)
                 Spacer()
-                Text(value).font(theme.font(.subheadline)).foregroundStyle(theme.accent)
+                Text(value).bodyText()
             }
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(theme.gradient).opacity(0.35).frame(height: 8)
-                    Circle()
-                        .fill(theme.accent)
-                        .overlay(Circle().stroke(Color.cardBackground, lineWidth: 3))
-                        .frame(width: 20, height: 20)
-                        .offset(x: max(0, min(proxy.size.width - 20, proxy.size.width * position - 10)))
+                    Capsule().fill(Ink.line).frame(height: 2)
+                    Circle().fill(Ink.text).frame(width: 12, height: 12)
+                        .offset(x: max(0, min(proxy.size.width - 12, proxy.size.width * position - 6)))
                 }
                 .frame(maxHeight: .infinity)
             }
-            .frame(height: 20)
+            .frame(height: 12)
             HStack {
                 Text(left)
                 Spacer()
                 Text(right)
             }
-            .font(theme.font(.caption))
-            .foregroundStyle(.secondary)
+            .quietText(13)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(title): \(value)")
     }
 }
 
-/// Farbe bildschirmfüllend: zum Vergleichen neben Stoff im Laden. Bildschirm bleibt dafür hell.
-struct ColorShowView: View {
-    let color: UInt32
-    let onClose: () -> Void
+/// Überschrift mit Text darunter, ohne Kasten.
+struct TextBlock: View {
+    let title: String
+    let text: String
 
     var body: some View {
-        let dark = ColorMath.luminance(color) < 0.6
-        ZStack(alignment: .bottom) {
-            Color(hex: color).ignoresSafeArea()
-            VStack(spacing: 8) {
-                Text(ColorMath.word(color)).font(.title2.weight(.bold))
-                Text(ColorMath.hexString(color)).font(.callout.monospaced())
-                Text(T("show.hint")).font(.footnote).multilineTextAlignment(.center).padding(.horizontal, 32)
-                Button(T("common.close"), action: onClose)
-                    .font(.headline)
-                    .padding(.horizontal, 28)
-                    .padding(.vertical, 12)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .padding(.top, 8)
-            }
-            .foregroundStyle(dark ? Color.white : Color.black)
-            .padding(.bottom, 40)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).bodyText(weight: .medium)
+            Text(text).bodyText(Ink.quiet)
         }
-        .onTapGesture(perform: onClose)
-        .accessibilityAddTraits(.isModal)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// Licht-Check vor dem Selfie: vier Punkte zum Abhaken. Nichts ist Pflicht, aber es macht das Ergebnis genauer.
+/// Licht-Check vor dem Selfie: vier kurze Punkte, ein Knopf.
 struct LightCheckSheet: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
-    @State private var checked: Set<Int> = []
     let onStart: () -> Void
 
-    private let items: [(String, String)] = [
-        ("sun.max.fill", "light.1"),
-        ("face.smiling", "light.2"),
-        ("tshirt.fill", "light.3"),
-        ("camera.filters", "light.4")
-    ]
-
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text(T("light.sub")).font(theme.font(.body)).foregroundStyle(.secondary)
-                    VStack(spacing: 10) {
-                        ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                            row(index: index, symbol: item.0, key: item.1)
-                        }
-                    }
-                    Label(T("light.privacy"), systemImage: "lock.fill")
-                        .font(theme.font(.footnote))
-                        .foregroundStyle(.secondary)
-                    Label(T("light.camera"), systemImage: "camera.rotate")
-                        .font(theme.font(.footnote))
-                        .foregroundStyle(.secondary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                Text(T("light.title")).heroText(34).padding(.top, 48)
+                Text(T("light.sub")).bodyText(Ink.quiet)
+                ForEach(1...4, id: \.self) { index in
+                    TextBlock(title: T("light.\(index)"), text: T("light.\(index).d"))
                 }
-                .padding(20)
+                Text(T("privacy.selfie")).quietText(13)
             }
-            .safeAreaInset(edge: .bottom) {
-                VStack(spacing: 6) {
-                    Button(action: onStart) {
-                        Label(checked.count == items.count ? T("light.start.ready") : T("light.start"), systemImage: "camera.fill")
-                    }
-                    .buttonStyle(.primary)
-                    Text(T("light.count", checked.count, items.count)).font(theme.font(.caption)).foregroundStyle(.secondary)
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(.bar)
-            }
-            .screenBackground()
-            .navigationTitle(T("light.title"))
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-            }
+            .padding(.horizontal, Ink.margin)
+            .padding(.bottom, 24)
         }
-    }
-
-    private func row(index: Int, symbol: String, key: String) -> some View {
-        let on = checked.contains(index)
-        return Button {
-            Haptics.tick()
-            if on { checked.remove(index) } else { checked.insert(index) }
-        } label: {
-            HStack(alignment: .top, spacing: 14) {
-                Image(systemName: symbol)
-                    .font(.title3)
-                    .foregroundStyle(theme.accent)
-                    .frame(width: 32)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(T(key)).font(theme.font(.headline, weight: .semibold))
-                    Text(T("\(key).d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
-                    .foregroundStyle(on ? theme.accent : Color.secondary.opacity(0.5))
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cardSurface(selected: on)
+        .inkGround()
+        .overlay(alignment: .topTrailing) { CloseButton { dismiss() }.padding(.top, 8) }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            BottomBar { Button(T("light.start"), action: onStart).buttonStyle(InkButtonStyle()) }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
-/// Farbpass zum Teilen oder Speichern (wird als Bild gerendert).
+/// Teilbild: derselbe Fächer, Name, Stand und die Farben zum Meiden auf Weiß.
 struct ColorPassCard: View {
     let type: SeasonType
     /// Stand des Typs (bestätigt oder nicht), immer aus `ColorInsights.status`.
     let status: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(T("pass.label")).font(.caption.weight(.semibold)).textCase(.uppercase).opacity(0.8)
-            Text(type.title).font(.system(size: 30, weight: .bold))
-            Text(type.season.title).font(.headline).opacity(0.85)
-            Text(status).font(.caption).opacity(0.85)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
-                ForEach(Array(type.palette.enumerated()), id: \.offset) { _, color in
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color(hex: color))
-                        .frame(height: 52)
-                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(.white.opacity(0.6), lineWidth: 1))
-                }
-            }
-            HStack(spacing: 6) {
-                Text(T("pass.avoid")).font(.caption.weight(.semibold))
-                ForEach(Array(type.avoid.enumerated()), id: \.offset) { _, color in
-                    Circle().fill(Color(hex: color)).frame(width: 18, height: 18)
-                        .overlay(Circle().stroke(.white.opacity(0.7), lineWidth: 1))
-                }
-            }
-            Text("Farbsaison").font(.caption2.weight(.semibold)).opacity(0.7)
-        }
-        .foregroundStyle(.white)
-        .padding(22)
-        .frame(width: 340)
-        .background(
-            LinearGradient(colors: [Color(hex: 0x3A1636), Color(hex: 0x7A2E6E)], startPoint: .topLeading, endPoint: .bottomTrailing)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-    }
-}
-
-/// Kennung für Farben, die bildschirmfüllend gezeigt werden.
-struct ShownColor: Identifiable {
-    let value: UInt32
-    var id: UInt32 { value }
-}
-
-/// Tücher-Probe: eine Farbe wie ein Tuch unter das eigene Gesicht legen und zwischen eigener Palette,
-/// Nachbartyp und Meide-Farben wechseln. Läuft ganz auf dem iPhone, ohne Netz und ohne KI.
-struct DrapeView: View {
-    enum Choice: String, CaseIterable, Identifiable {
-        case own, neighbour, avoid
-        var id: String { rawValue }
-    }
-
-    @Environment(\.theme) private var theme
-    @Environment(\.modelContext) private var context
-    @Environment(BadgeStore.self) private var badges
-    let image: UIImage
-    let type: SeasonType
-    var neighbour: SeasonType? = nil
-    @State private var choice: Choice = .own
-    @State private var selected: UInt32?
-
-    private var sets: [Choice] { neighbour == nil ? [.own, .avoid] : Choice.allCases }
-    private var colors: [UInt32] {
-        switch choice {
-        case .own: return type.palette
-        case .neighbour: return neighbour?.palette ?? type.palette
-        case .avoid: return type.avoid
-        }
-    }
-    private var current: UInt32 { selected ?? colors[0] }
-    private var distance: (nearest: UInt32, stage: DistanceStage) { DistanceStage.evaluate(current, against: type) }
-
-    private func title(_ value: Choice) -> String {
-        switch value {
-        case .own: return T("drape.own")
-        case .neighbour: return neighbour?.title ?? T("drape.own")
-        case .avoid: return T("drape.avoid")
-        }
-    }
-
-    var body: some View {
-        Card(padding: 14) {
-            VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("drape.title")).font(theme.font(.headline, weight: .semibold))
-                    Text(T("drape.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                }
-                ZStack(alignment: .bottom) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(height: 300)
-                        .frame(maxWidth: .infinity)
-                        .clipped()
-                    DrapeShape()
-                        .fill(Color(hex: current))
-                        .frame(height: 110)
-                        .shadow(color: .black.opacity(0.18), radius: 6, y: -2)
-                        .animation(.easeInOut(duration: 0.25), value: current)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("drape.a11y", ColorMath.word(current)))
-                Picker(T("drape.title"), selection: $choice) {
-                    ForEach(sets) { Text(title($0)).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .onChange(of: choice) { _, new in
-                    selected = nil
-                    if new == .neighbour { Achievements.mark(Achievements.neighbourKey, context: context, badges: badges) }
-                }
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(Array(colors.enumerated()), id: \.offset) { _, color in
-                            SwatchView(color: color, size: 40, marked: color == current) {
-                                selected = color
-                                Achievements.mark(Achievements.drapeKey, context: context, badges: badges)
-                            }
-                        }
+        VStack(alignment: .leading, spacing: 0) {
+            ColorFan(colors: type.palette, opens: false)
+                .frame(width: 344, height: 344 * FanGeometry.size.height / FanGeometry.size.width)
+            Text(type.title)
+                .font(.system(size: 34, weight: .semibold))
+                .tracking(-0.5)
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
+                .padding(.top, 20)
+            Text(status).font(.system(size: 13)).foregroundStyle(Color(hex: 0x5B6070)).padding(.top, 6)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .topLeading), count: 3), alignment: .leading, spacing: 6) {
+                ForEach(type.palette) { color in
+                    HStack(spacing: 6) {
+                        StripFace(color: color, radius: 3).frame(width: 10, height: 20)
+                        Text(color.name).font(.system(size: 11)).lineLimit(1).minimumScaleFactor(0.7)
                     }
-                    .padding(.vertical, 2)
                 }
-                HStack(spacing: 8) {
-                    SwatchView(color: distance.nearest, size: 22)
-                    Text(T("drape.distance", distance.stage.title)).font(theme.font(.footnote, weight: .semibold))
-                    Spacer(minLength: 0)
-                    Label(T("label.measured"), systemImage: "ruler").font(theme.font(.caption)).foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
             }
+            .padding(.top, 18)
+            Text(T("pass.avoid")).font(.system(size: 13, weight: .medium)).padding(.top, 20)
+            AvoidStrips(colors: type.avoid, height: 34).padding(.top, 8)
+            Text("Farbsaison").font(.system(size: 13, weight: .semibold)).padding(.top, 22)
         }
+        .foregroundStyle(Color(hex: 0x16161A))
+        .padding(18)
+        .frame(width: 380)
+        .background(Color.white)
+        .environment(\.colorScheme, .light)
+        .environment(\.dynamicTypeSize, .large)
     }
 }
 
-/// Form eines umgelegten Tuchs: unten breit, oben mit Ausschnitt in der Mitte.
-struct DrapeShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + rect.height * 0.25))
-        path.addQuadCurve(to: CGPoint(x: rect.midX - rect.width * 0.18, y: rect.minY + rect.height * 0.1),
-                          control: CGPoint(x: rect.width * 0.15, y: rect.minY))
-        path.addQuadCurve(to: CGPoint(x: rect.midX + rect.width * 0.18, y: rect.minY + rect.height * 0.1),
-                          control: CGPoint(x: rect.midX, y: rect.minY + rect.height * 0.75))
-        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.25),
-                          control: CGPoint(x: rect.width * 0.85, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        path.closeSubpath()
-        return path
+/// Apples Teilen-Blatt. Meldet, ob wirklich geteilt oder gesichert wurde.
+struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+    let onFinish: (Bool) -> Void
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        controller.completionWithItemsHandler = { _, completed, _, _ in onFinish(completed) }
+        return controller
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
+/// Was gerade geteilt wird.
+struct SharePayload: Identifiable {
+    let id = UUID()
+    let items: [Any]
+    /// Zwischendatei, die nach dem Teilen gelöscht wird.
+    var file: URL? = nil
+
+    func cleanUp() {
+        if let file { try? FileManager.default.removeItem(at: file) }
     }
 }
 
-/// Erkannte Haar- oder Augenfarbe berichtigen und danach neu auswerten (Messlatte A11).
-/// Weil die Angaben in den Fingerabdruck eingehen, wird auch dasselbe Foto neu ausgewertet.
+/// Einfaches Foto mit der Kamera von iOS. Das Bild bleibt in der App und wird nirgends hingeschickt.
+struct LocalCamera: UIViewControllerRepresentable {
+    @Environment(\.dismiss) private var dismiss
+    var front = false
+    let onPhoto: (UIImage) -> Void
+
+    static var isAvailable: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIViewController(context: Context) -> UIImagePickerController {
+        let picker = UIImagePickerController()
+        picker.delegate = context.coordinator
+        if Self.isAvailable {
+            picker.sourceType = .camera
+            picker.cameraDevice = front && UIImagePickerController.isCameraDeviceAvailable(.front) ? .front : .rear
+        }
+        return picker
+    }
+
+    func updateUIViewController(_ controller: UIImagePickerController, context: Context) {}
+
+    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+        private let parent: LocalCamera
+        init(_ parent: LocalCamera) { self.parent = parent }
+
+        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+            if let image = info[.originalImage] as? UIImage { parent.onPhoto(image) }
+            parent.dismiss()
+        }
+
+        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { parent.dismiss() }
+    }
+}
+
+/// Haar- und Augenfarbe berichtigen; danach wird dasselbe Foto mit den neuen Angaben noch einmal ausgewertet.
 struct HintCorrectionSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var hints = SelfHints(answers: OnboardingStore.load())
@@ -369,26 +225,17 @@ struct HintCorrectionSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker(T("q.hair.title"), selection: $hints.hair) {
-                        Text(T("profile.unset")).tag(HairHint?.none)
-                        ForEach(HairHint.allCases) { Text($0.title).tag(HairHint?.some($0)) }
-                    }
-                    Picker(T("q.dyed.title"), selection: $hints.dyed) {
-                        Text(T("profile.unset")).tag(DyedHint?.none)
-                        ForEach(DyedHint.allCases) { Text($0.title).tag(DyedHint?.some($0)) }
-                    }
-                    Picker(T("correct.eyes"), selection: $hints.eyes) {
-                        Text(T("profile.unset")).tag(EyeHint?.none)
-                        ForEach(EyeHint.allCases) { Text($0.title).tag(EyeHint?.some($0)) }
-                    }
+                    HintPickers(hints: $hints, onlyLooks: true)
                 } footer: {
                     Text(T("correct.footer"))
                 }
                 Section {
                     Button(T("correct.save")) {
-                        save()
+                        hints.store()
+                        dismiss()
                         onReanalyse()
                     }
+                    .fontWeight(.semibold)
                 }
             }
             .navigationTitle(T("correct.title"))
@@ -398,10 +245,44 @@ struct HintCorrectionSheet: View {
             }
         }
     }
+}
 
-    private func save() {
+/// Auswahlzeilen für die eigenen Angaben (Berichtigen und „Ich“).
+struct HintPickers: View {
+    @Binding var hints: SelfHints
+    var onlyLooks = false
+
+    var body: some View {
+        Picker(T("hint.hair"), selection: $hints.hair) {
+            Text(T("profile.unset")).tag(HairHint?.none)
+            ForEach(HairHint.allCases) { Text($0.title).tag(HairHint?.some($0)) }
+        }
+        Picker(T("hint.dyed"), selection: $hints.dyed) {
+            Text(T("profile.unset")).tag(DyedHint?.none)
+            ForEach(DyedHint.allCases) { Text($0.title).tag(DyedHint?.some($0)) }
+        }
+        Picker(T("hint.eyes"), selection: $hints.eyes) {
+            Text(T("profile.unset")).tag(EyeHint?.none)
+            ForEach(EyeHint.allCases) { Text($0.title).tag(EyeHint?.some($0)) }
+        }
+        if !onlyLooks {
+            Picker(T("hint.sun"), selection: $hints.sun) {
+                Text(T("profile.unset")).tag(SunHint?.none)
+                ForEach(SunHint.allCases) { Text($0.title).tag(SunHint?.some($0)) }
+            }
+            Picker(T("hint.veins"), selection: $hints.veins) {
+                Text(T("profile.unset")).tag(VeinHint?.none)
+                ForEach(VeinHint.allCases) { Text($0.title).tag(VeinHint?.some($0)) }
+            }
+        }
+    }
+}
+
+extension SelfHints {
+    /// Zu den Antworten des Fragebogens zurückschreiben (nur auf dem iPhone).
+    func store() {
         var answers = OnboardingStore.load()
-        hints.apply(to: &answers)
+        apply(to: &answers)
         OnboardingStore.save(answers)
     }
 }

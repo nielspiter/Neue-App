@@ -44,6 +44,17 @@ struct ColorAnalysis: Codable, Equatable {
     var isPoorLight: Bool { lighting == "poor" }
     /// Brauchbar: Gesicht, gültiger Typ, brauchbares Licht. Sonst kostet das Foto keine Gratis-Auswertung.
     var isUsable: Bool { faceFound && type != nil && !isPoorLight }
+
+    /// Beispiel-Ergebnis (Vorschau ohne eingerichtete Auswertung, Bildschirmfotos) in der Sprache der App.
+    static var example: ColorAnalysis {
+        ColorAnalysis(
+            faceFound: true, lighting: "good", lightingIssue: "", subtype: "soft_summer", confidence: "medium",
+            runnerUp: "soft_autumn", runnerUpConfidence: "low", runnerUpDifference: T("demo.difference"),
+            undertone: "cool", depth: "medium", chroma: "soft", contrast: "low",
+            skin: T("demo.skin"), eyes: T("demo.eyes"), hair: T("demo.hair"), contrastNote: T("demo.contrast"),
+            metal: "silver", why: T("demo.why"), tip: ""
+        )
+    }
 }
 
 /// Sicherheitsstufe in Worten.
@@ -194,17 +205,32 @@ final class TypeReading {
     /// Gültiger Typ, wenn er vom erkannten abweicht (festgeschrieben oder selbst gewählt); leer = der erkannte.
     var chosenRaw: String = ""
     var lighting: String = "good"
-    /// Fingerabdruck des Fotos: Dasselbe Foto ergibt immer dasselbe Ergebnis.
+    /// Fingerabdruck aus Foto und eigenen Angaben: Beides gleich ergibt immer dasselbe Ergebnis.
     var photoHash: String = ""
+    /// Fingerabdruck nur des Fotos: Dasselbe Foto zählt auch nach berichtigten Angaben nur einmal.
+    var imageHash: String = ""
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
 
-    init(analysis: ColorAnalysis, photoHash: String) {
+    init(analysis: ColorAnalysis, photoHash: String, imageHash: String = "") {
+        detectedRaw = analysis.subtype
+        lighting = analysis.lighting
+        self.photoHash = photoHash
+        self.imageHash = imageHash
+        analysisData = try? JSONEncoder().encode(analysis)
+    }
+
+    /// Dasselbe Foto wurde mit berichtigten Angaben neu ausgewertet: Das neue Ergebnis ersetzt das alte.
+    func replace(with analysis: ColorAnalysis, photoHash: String, previous: SeasonType?) {
         detectedRaw = analysis.subtype
         lighting = analysis.lighting
         self.photoHash = photoHash
         analysisData = try? JSONEncoder().encode(analysis)
+        chosenRaw = ColorInsights.lockedChoice(previous: previous, detected: detected)?.rawValue ?? ""
     }
+
+    /// Woran ein Foto wiedererkannt wird (ältere Einträge haben nur den gemeinsamen Fingerabdruck).
+    var pictureKey: String { imageHash.isEmpty ? photoHash : imageHash }
 
     /// Für Nutzer, die ihren Typ schon kennen (ohne Foto).
     init(manual type: SeasonType) {
@@ -223,6 +249,21 @@ final class TypeReading {
     var differs: Bool { !isManual && type != detected }
 }
 
+/// Ein geprüftes und gemerktes Teil: gemessene Farbe und kleines Vorschaubild, nur auf dem iPhone.
+@Model
+final class CheckedItem {
+    var date: Date = Date()
+    var hexValue: Int = 0
+    @Attribute(.externalStorage) var thumbnail: Data?
+
+    init(color: UInt32, thumbnail: Data?) {
+        hexValue = Int(color)
+        self.thumbnail = thumbnail
+    }
+
+    var color: UInt32 { UInt32(clamping: hexValue) }
+}
+
 // MARK: - Auswertungen (reine Rechenlogik, getestet)
 
 enum ColorInsights {
@@ -233,11 +274,19 @@ enum ColorInsights {
         return previous
     }
 
-    /// Wie viele verschiedene Selfies den Typ bestätigen (erkannter Typ gleich dem Typ, jedes Foto nur einmal).
-    static func confirmations(_ readings: [TypeReading], for type: SeasonType) -> Int {
-        let matching = readings.filter { !$0.isManual && $0.detectedRaw == type.rawValue }
-        let hashed = Set(matching.map(\.photoHash).filter { !$0.isEmpty })
-        return hashed.count + matching.filter { $0.photoHash.isEmpty }.count
+    /// Wie viele Selfies den Typ bestätigen: Es zählen nur verschiedene Fotos von verschiedenen Tagen, auf denen
+    /// derselbe Typ erkannt wurde. Zwei Fotos in einer Minute haben dasselbe Licht und bestätigen nichts.
+    static func confirmations(_ readings: [TypeReading], for type: SeasonType, calendar: Calendar = .current) -> Int {
+        var days = Set<Date>()
+        var pictures = Set<String>()
+        for reading in readings.sorted(by: { $0.date < $1.date }) where !reading.isManual && reading.detectedRaw == type.rawValue {
+            let day = calendar.startOfDay(for: reading.date)
+            let key = reading.pictureKey
+            guard !days.contains(day), key.isEmpty || !pictures.contains(key) else { continue }
+            days.insert(day)
+            pictures.insert(key)
+        }
+        return days.count
     }
 
     /// Sicherheit: "hoch" erst, wenn mindestens zwei Selfies den Typ bestätigen (Messlatte A12).
@@ -252,6 +301,12 @@ enum ColorInsights {
     static func sameImage(_ hash: String, in readings: [TypeReading]) -> TypeReading? {
         guard !hash.isEmpty else { return nil }
         return readings.first { !$0.isManual && $0.photoHash == hash && $0.analysis != nil }
+    }
+
+    /// Ein früherer Eintrag mit demselben Foto, aber anderen Angaben.
+    static func samePicture(_ imageHash: String, in readings: [TypeReading]) -> TypeReading? {
+        guard !imageHash.isEmpty else { return nil }
+        return readings.first { !$0.isManual && $0.imageHash == imageHash }
     }
 
     /// Fingerabdruck eines Bildes aus einer kleinen Fassung, damit dasselbe Foto wiedererkannt wird.
@@ -285,15 +340,23 @@ enum ColorInsights {
         return count >= 2 ? T("status.confirmed", count, level) : T("status.open", level)
     }
 
+    /// Kurzform für die Zeile unter dem Namen: „Bestätigt · Sicherheit mittel“.
+    static func shortStatus(_ readings: [TypeReading]) -> String {
+        guard let current = readings.first else { return T("status.none") }
+        if current.isManual { return T("palette.manual") }
+        let level = T("line.certainty", (currentCertainty(readings) ?? .low).title)
+        return (confirmations(readings, for: current.type) >= 2 ? T("line.confirmed") : T("line.open")) + " · " + level
+    }
+
     /// Verlauf als Tabelle zum Teilen (Semikolon getrennt, ohne Fotos).
     static func exportCSV(_ readings: [TypeReading]) -> String {
         var lines = readings.first.map { ["\(T("export.valid")): \($0.type.title) (\(status(readings)))"] } ?? []
         lines.append([T("export.date"), T("export.detected"), T("export.valid"), T("export.light"), T("export.certainty")].joined(separator: ";"))
         for reading in readings {
-            let certainty = reading.analysis.map { (Certainty(rawValue: $0.confidence) ?? .low).title } ?? T("history.manual")
+            let certainty = reading.analysis.map { (Certainty(rawValue: $0.confidence) ?? .low).title } ?? T("palette.manual")
             lines.append([
-                reading.date.formatted(date: .numeric, time: .omitted),
-                reading.isManual ? T("history.manual") : reading.detected.title,
+                reading.date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(SeasonLanguage.locale)),
+                reading.isManual ? T("palette.manual") : reading.detected.title,
                 reading.type.title,
                 reading.isManual ? "" : T("lighting.\(reading.lighting)"),
                 certainty

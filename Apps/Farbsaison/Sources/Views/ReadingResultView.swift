@@ -1,11 +1,11 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
+import UserNotifications
 
-/// Ergebnis des Selfies: erst groß der Typ mit Sicherheitsstufe, dann ob er bestätigt ist, der Nachbartyp mit dem
-/// Merkmal, das den Unterschied macht, die Begründung je Merkmal und die Tücher-Probe. Ein klarer nächster Schritt.
+/// Ergebnis des Selfies: der eigene Fächer schlägt auf, darunter Name, Stand, Begründung und die Farben zum Meiden.
+/// Ein Knopf führt zur Palette. Wer scrollt, findet Merkmale, Nachbartyp, Berichtigen und Datenschutz.
 struct ReadingResultView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
@@ -14,286 +14,208 @@ struct ReadingResultView: View {
     let image: UIImage
     let analysis: ColorAnalysis
     let isDemo: Bool
+    let canReanalyse: Bool
+    let onReanalyse: () -> Void
     let onRetake: () -> Void
     /// Schließen, optional mit Reiter, der danach offen sein soll.
-    let onDone: (String?) -> Void
+    let onDone: (SeasonTab?) -> Void
 
     @State private var reading: TypeReading?
     /// Typ vor diesem Selfie (für das Festschreiben).
     @State private var previousType: SeasonType?
-    /// Dasselbe Foto wurde schon einmal ausgewertet: gleiches Ergebnis wie damals.
-    @State private var sameAsBefore = false
+    /// Dasselbe Foto mit denselben Angaben wurde schon einmal ausgewertet: gleiches Ergebnis wie damals.
     @State private var stored: ColorAnalysis?
     @State private var keepPhoto = false
-    @State private var revealed = false
     @State private var showCorrection = false
+    @State private var showsAllReasons = false
 
-    /// Das gültige Ergebnis: bei bekanntem Foto das gespeicherte, sonst das neue.
     private var result: ColorAnalysis { stored ?? analysis }
     private var type: SeasonType { reading?.type ?? result.type ?? .softSummer }
-    private var confirmations: Int { ColorInsights.confirmations(readings, for: type) }
-    /// Gleicher Zustand wie Typ-Seite, Farbpass und Export (Messlatte Nr. 37).
-    private var certainty: Certainty {
-        ColorInsights.currentCertainty(readings) ?? ColorInsights.certainty(ai: result.confidence, confirmations: confirmations)
-    }
+    private var isSame: Bool { stored != nil }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if result.isUsable {
-                    content
-                } else if result.faceFound && result.isPoorLight {
-                    EmptyStateView(systemImage: "sun.haze", title: T("reading.poor.title"),
-                                   message: [T("reading.poor.body"), result.lightingIssue].filter { !$0.isEmpty }.joined(separator: "\n"),
-                                   actionTitle: T("reading.retake"), action: onRetake)
-                } else {
-                    EmptyStateView(systemImage: "face.dashed", title: T("reading.none.title"),
-                                   message: result.tip.isEmpty ? T("reading.none.body") : result.tip,
-                                   actionTitle: T("reading.retake"), action: onRetake)
-                }
-            }
-            .screenBackground()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { onDone(nil) } }
+        Group {
+            if result.isUsable {
+                content
+            } else if result.faceFound && result.isPoorLight {
+                problem(title: T("reading.poor.title"), text: T("reading.poor.body"), detail: result.lightingIssue)
+            } else {
+                problem(title: T("reading.none.title"), text: T("reading.none.body"), detail: result.tip)
             }
         }
+        .inkGround()
+        .overlay(alignment: .topTrailing) { CloseButton { onDone(nil) } }
         .onAppear(perform: save)
+        .sheet(isPresented: $showCorrection) {
+            HintCorrectionSheet(onReanalyse: onReanalyse)
+        }
+    }
+
+    /// Foto war nicht brauchbar: sagen warum und noch einmal.
+    private func problem(title: String, text: String, detail: String) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(title).heroText(34).padding(.top, 72)
+                Text(text).bodyText()
+                if !detail.isEmpty { Text(detail).bodyText(Ink.quiet) }
+                Text(T("reading.notcounted")).bodyText(Ink.quiet)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Ink.margin)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            BottomBar { Button(T("reading.retake"), action: onRetake).buttonStyle(InkButtonStyle()) }
+        }
     }
 
     private var content: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                reveal
-                if sameAsBefore { sameCard }
+            VStack(alignment: .leading, spacing: Ink.gap) {
+                top
                 stability
-                if result.lighting == "ok" { lightingNote }
-                if let other = result.runnerUpType { neighbour(other) }
-                reasons
-                DrapeView(image: image, type: type, neighbour: result.runnerUpType)
-                keepPhotoToggle
-                nextStepCard
-                Label(T("honest.note"), systemImage: "info.circle")
-                    .font(theme.font(.footnote))
-                    .foregroundStyle(.secondary)
-                if isDemo { DemoPill() }
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
-        }
-        .safeAreaInset(edge: .bottom) {
-            Button { onDone("type") } label: { Label(T("reading.done"), systemImage: "paintpalette.fill") }
-                .buttonStyle(.primary)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(.bar)
-        }
-        .onAppear {
-            withAnimation(.spring(response: 0.7, dampingFraction: 0.8).delay(0.2)) { revealed = true }
-        }
-    }
-
-    // MARK: Großer Moment
-
-    private var reveal: some View {
-        VStack(spacing: 14) {
-            ZStack {
-                Circle()
-                    .fill(AngularGradient(gradient: Gradient(colors: type.palette.map { Color(hex: $0) } + [Color(hex: type.palette[0])]), center: .center))
-                    .frame(width: 190, height: 190)
-                    .rotationEffect(.degrees(revealed ? 0 : -120))
-                    .scaleEffect(revealed ? 1 : 0.6)
-                Image(uiImage: image)
-                    .resizable().scaledToFill()
-                    .frame(width: 140, height: 140)
-                    .clipShape(Circle())
-                    .overlay(Circle().stroke(Color.cardBackground, lineWidth: 4))
-                    .accessibilityHidden(true)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 8)
-            VStack(spacing: 6) {
-                Text(T("reading.kicker", type.season.title)).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(theme.accent)
-                Text(type.title).font(theme.heading(.largeTitle)).multilineTextAlignment(.center)
-                Text(type.short).font(theme.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                HStack(spacing: 8) {
-                    InfoPill(T("certainty.label", certainty.title), systemImage: "scope", tint: theme.accent)
-                    InfoPill(T("label.ai"), systemImage: "sparkles", tint: .secondary)
+                if result.lighting == "ok" {
+                    TextBlock(title: T("lighting.ok"), text: [T("reading.light.ok"), result.lightingIssue].filter { !$0.isEmpty }.joined(separator: " "))
                 }
-                .padding(.top, 4)
+                traits
+                if let other = result.runnerUpType { neighbour(other) }
+                keepPhotoToggle
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T("honest.note")).quietText(13)
+                    Text(T("privacy.selfie")).quietText(13)
+                    Link(destination: core.config.legal.privacy) { Text(T("privacy.link")).quietText(13).underline() }
+                        .frame(minHeight: 44)
+                    if isDemo && ScreenshotSupport.isShot { Text(T("reading.demo")).quietText(13) }
+                }
             }
-            .frame(maxWidth: .infinity)
-            .opacity(revealed ? 1 : 0)
-            .offset(y: revealed ? 0 : 16)
-            if !result.why.isEmpty {
-                Text(result.why).font(theme.font(.body)).frame(maxWidth: .infinity, alignment: .leading)
-            }
-            Label(keepPhoto ? T("privacy.kept") : T("privacy.selfie"), systemImage: "lock.fill")
-                .font(theme.font(.caption))
-                .foregroundStyle(.secondary)
+            .padding(.horizontal, Ink.margin)
+            .padding(.top, 36)
+            .padding(.bottom, Ink.gap)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            BottomBar { Button(T("reading.done")) { onDone(.palette) }.buttonStyle(InkButtonStyle()) }
         }
     }
 
-    private var sameCard: some View {
-        Card {
-            Label(T("reading.same"), systemImage: "equal.circle.fill")
-                .font(theme.font(.subheadline, weight: .semibold))
-                .foregroundStyle(theme.accent)
+    private var top: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            InteractiveFan(colors: type.palette).id(type).padding(.horizontal, -14)
+            Text(type.title).heroText(40)
+            StatusLine(readings: readings)
+            // Ohne eingerichtete Auswertung muss das Beispiel sofort als Beispiel erkennbar sein.
+            if isDemo && !ScreenshotSupport.isShot { Text(T("reading.demo")).bodyText(weight: .medium) }
+            Text(SeasonType.localized(result.why.isEmpty ? type.short : result.why))
+                .bodyText()
+                .lineLimit(showsAllReasons ? nil : 2)
+            if !result.why.isEmpty, !showsAllReasons {
+                Button(T("reading.more")) { withAnimation { showsAllReasons = true } }.linkText()
+            }
+            AvoidStrips(colors: type.avoid, height: 36).padding(.top, 6)
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(T("palette.avoid"))
         }
     }
 
-    // MARK: Typ festschreiben
+    // MARK: Bestätigt, abweichend oder erstes Selfie
 
     @ViewBuilder
     private var stability: some View {
-        if let previousType, let detected = result.type, !sameAsBefore {
-            Card {
-                VStack(alignment: .leading, spacing: 8) {
-                    if detected == previousType {
-                        Label(T("reading.confirmed", confirmations), systemImage: "checkmark.seal.fill")
-                            .font(theme.font(.subheadline, weight: .semibold))
-                            .foregroundStyle(theme.accent)
-                        Text(T("reading.confirmed.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    } else {
-                        Label(T("reading.differs", detected.title, previousType.title), systemImage: "lock.fill")
-                            .font(theme.font(.subheadline, weight: .semibold))
-                        Text(T("reading.differs.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        let usingNew = reading?.chosenRaw.isEmpty ?? false
-                        Button(usingNew ? T("reading.keep.old", previousType.title) : T("reading.take.new", detected.title)) {
-                            guard let reading else { return }
-                            reading.chosenRaw = usingNew ? previousType.rawValue : ""
-                            try? context.save()
-                            Haptics.tick()
-                        }
-                        .font(theme.font(.footnote, weight: .semibold))
-                    }
+        if isSame {
+            TextBlock(title: T("reading.same"), text: T("reading.same.sub"))
+        } else if let previousType, let detected = result.type {
+            if detected == previousType {
+                let count = ColorInsights.confirmations(readings, for: type)
+                if count >= 2 {
+                    TextBlock(title: T("reading.confirmed", count), text: T("reading.confirmed.sub"))
+                } else {
+                    TextBlock(title: T("reading.sameday"), text: T("reading.sameday.sub"))
                 }
-            }
-        } else if previousType == nil, !sameAsBefore {
-            Card {
+            } else {
+                let usingNew = reading?.chosenRaw.isEmpty ?? false
                 VStack(alignment: .leading, spacing: 4) {
-                    Label(T("reading.first"), systemImage: "1.circle.fill")
-                        .font(theme.font(.subheadline, weight: .semibold))
-                    Text(T("reading.first.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    TextBlock(title: T("reading.differs", detected.title), text: T("reading.differs.sub", previousType.title))
+                    Button(usingNew ? T("reading.keep.old", previousType.title) : T("reading.take.new", detected.title)) {
+                        guard let reading else { return }
+                        reading.chosenRaw = usingNew ? previousType.rawValue : ""
+                        try? context.save()
+                        Haptics.tick()
+                    }
+                    .linkText()
                 }
             }
-        }
-    }
-
-    private var lightingNote: some View {
-        Label {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("reading.light.ok"))
-                if !result.lightingIssue.isEmpty { Text(result.lightingIssue).foregroundStyle(.secondary) }
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                TextBlock(title: T("reading.first"), text: T("reading.first.sub"))
+                ReminderRow()
             }
-        } icon: {
-            Image(systemName: "sun.haze.fill").foregroundStyle(.orange)
         }
-        .font(theme.font(.footnote))
     }
 
-    // MARK: Nachbartyp
+    // MARK: Merkmale
+
+    private var traits: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("reading.traits")).sectionText()
+                Text(T("reading.traits.sub")).quietText()
+            }
+            TraitScale(title: T("trait.undertone"), left: T("trait.cool"), right: T("trait.warm"),
+                       position: ColorInsights.scale(result.undertone), value: T("undertone.\(result.undertone)"))
+            TraitScale(title: T("trait.contrast"), left: T("trait.low"), right: T("trait.high"),
+                       position: ColorInsights.scale(result.contrast), value: T("contrast.\(result.contrast)"))
+            TraitScale(title: T("trait.depth"), left: T("trait.light"), right: T("trait.deep"),
+                       position: ColorInsights.scale(result.depth), value: T("depth.\(result.depth)"))
+            TraitScale(title: T("trait.chroma"), left: T("trait.soft"), right: T("trait.bright"),
+                       position: ColorInsights.scale(result.chroma), value: T("chroma.\(result.chroma)"))
+            ForEach(notes) { TextBlock(title: $0.title, text: $0.text) }
+            if canReanalyse && !isSame {
+                Button(T("correct.button")) { showCorrection = true }.linkText()
+            }
+        }
+    }
+
+    private struct Note: Identifiable {
+        let title: String
+        let text: String
+        var id: String { title }
+    }
+
+    private var notes: [Note] {
+        let all = [
+            Note(title: T("reading.skin"), text: result.skin),
+            Note(title: T("reading.eyes"), text: result.eyes),
+            Note(title: T("reading.hair"), text: result.hair),
+            Note(title: T("reading.contrast"), text: result.contrastNote),
+            Note(title: T("reading.metal"), text: T("metal.\(result.metal)"))
+        ]
+        return all.filter { !$0.text.isEmpty }.map { Note(title: $0.title, text: SeasonType.localized($0.text)) }
+    }
 
     private func neighbour(_ other: SeasonType) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 12) {
-                    HStack(spacing: -6) {
-                        ForEach(Array(other.palette.prefix(3).enumerated()), id: \.offset) { _, color in
-                            Circle().fill(Color(hex: color)).frame(width: 24, height: 24)
-                                .overlay(Circle().stroke(Color.cardBackground, lineWidth: 2))
-                        }
-                    }
-                    .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("reading.neighbour", other.title)).font(theme.font(.subheadline, weight: .semibold))
-                        Text(T("certainty.label", (Certainty(rawValue: result.runnerUpConfidence) ?? .low).title))
-                            .font(theme.font(.caption)).foregroundStyle(.secondary)
-                    }
-                }
-                if !result.runnerUpDifference.isEmpty {
-                    Text(result.runnerUpDifference).font(theme.font(.subheadline))
-                }
-                Text(T("reading.neighbour.drape")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("reading.neighbour", other.title)).sectionText()
+            Text(T("line.certainty", (Certainty(rawValue: result.runnerUpConfidence) ?? .low).title)).quietText()
+            if !result.runnerUpDifference.isEmpty { Text(SeasonType.localized(result.runnerUpDifference)).bodyText(Ink.quiet) }
+            Button(T("neighbour.compare")) { onDone(.drape) }.linkText()
         }
-    }
-
-    // MARK: Begründung je Merkmal
-
-    private var reasons: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack {
-                    Text(T("reading.traits")).font(theme.font(.headline, weight: .semibold))
-                    Spacer()
-                    InfoPill(T("label.ai"), systemImage: "sparkles", tint: .secondary)
-                }
-                TraitScale(title: T("trait.undertone"), left: T("trait.cool"), right: T("trait.warm"),
-                           position: ColorInsights.scale(result.undertone), value: T("undertone.\(result.undertone)"))
-                if !result.skin.isEmpty { feature(T("reading.skin"), result.skin, "hand.raised.fill") }
-                TraitScale(title: T("trait.contrast"), left: T("trait.low"), right: T("trait.high"),
-                           position: ColorInsights.scale(result.contrast), value: T("contrast.\(result.contrast)"))
-                if !result.contrastNote.isEmpty { feature(T("trait.contrast"), result.contrastNote, "circle.lefthalf.filled") }
-                TraitScale(title: T("trait.depth"), left: T("trait.light"), right: T("trait.deep"),
-                           position: ColorInsights.scale(result.depth), value: T("depth.\(result.depth)"))
-                TraitScale(title: T("trait.chroma"), left: T("trait.soft"), right: T("trait.bright"),
-                           position: ColorInsights.scale(result.chroma), value: T("chroma.\(result.chroma)"))
-                if !result.eyes.isEmpty { feature(T("reading.eyes"), result.eyes, "eye.fill") }
-                if !result.hair.isEmpty { feature(T("reading.hair"), result.hair, "scissors") }
-                feature(T("reading.metal"), T("metal.\(result.metal)"), "sparkle")
-                Button { showCorrection = true } label: {
-                    Label(T("correct.button"), systemImage: "pencil")
-                }
-                .font(theme.font(.subheadline, weight: .semibold))
-            }
-        }
-        .sheet(isPresented: $showCorrection) {
-            HintCorrectionSheet {
-                showCorrection = false
-                onRetake()
-            }
-        }
-    }
-
-    private func feature(_ title: String, _ text: String, _ symbol: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol).foregroundStyle(theme.accent).frame(width: 24)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                Text(text).font(theme.font(.subheadline))
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 
     private var keepPhotoToggle: some View {
         Toggle(isOn: $keepPhoto) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(T("reading.keepPhoto")).font(theme.font(.subheadline, weight: .semibold))
-                Text(T("reading.keepPhoto.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(T("reading.keepPhoto")).bodyText(weight: .medium)
+                Text(T("reading.keepPhoto.sub")).quietText(14)
             }
         }
-        .tint(theme.accent)
-        .padding(16)
-        .cardSurface()
+        .tint(Ink.quiet)
         .onChange(of: keepPhoto) { _, keep in
-            reading?.photo = keep ? ImagePrep.resized(image, maxSide: 1200).jpegData(compressionQuality: 0.8) : nil
-            try? context.save()
-        }
-    }
-
-    private var nextStepCard: some View {
-        let step = ColorInsights.nextStep(confirmations: confirmations, hasPhoto: keepPhoto)
-        return Card {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(T("next.label")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary).textCase(.uppercase)
-                Text(step.title).font(theme.font(.headline, weight: .semibold))
-                Text(step.detail).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                if step == .confirm {
-                    Button(T("next.remind")) { Task { await ConfirmReminder.schedule() } }
-                        .font(theme.font(.subheadline, weight: .semibold))
-                }
+            guard let reading else { return }
+            if keep {
+                readings.forEach { $0.photo = nil }
+                reading.photo = ImageTools.upright(image, maxSide: 1400).jpegData(compressionQuality: 0.85)
+            } else {
+                reading.photo = nil
             }
+            try? context.save()
         }
     }
 
@@ -301,36 +223,65 @@ struct ReadingResultView: View {
 
     private func save() {
         guard reading == nil, stored == nil else { return }
+        let picture = ColorInsights.fingerprint(image)
         let hash = ColorInsights.fingerprint(image, hints: SelfHints(answers: OnboardingStore.load()).promptValue)
         if let known = ColorInsights.sameImage(hash, in: readings), let old = known.analysis {
-            // Gleiches Foto, gleiches Ergebnis (Messlatte A9): nichts neu speichern.
+            // Gleiches Foto, gleiche Angaben, gleiches Ergebnis: nichts neu speichern.
             stored = old
             reading = known
-            sameAsBefore = true
+            keepPhoto = known.photo != nil
             return
         }
         guard analysis.isUsable, let detected = analysis.type else { return }
-        let previous = readings.first?.type
-        previousType = previous
-        let new = TypeReading(analysis: analysis, photoHash: hash)
-        if let locked = ColorInsights.lockedChoice(previous: previous, detected: detected) {
-            new.chosenRaw = locked.rawValue
+        if let known = ColorInsights.samePicture(picture, in: readings) {
+            // Dasselbe Foto mit berichtigten Angaben: ersetzt den alten Eintrag und zählt nicht doppelt.
+            let previous = readings.first { $0 !== known && $0.date < known.date }?.type
+            known.replace(with: analysis, photoHash: hash, previous: previous)
+            previousType = previous
+            reading = known
+            keepPhoto = known.photo != nil
+        } else {
+            let previous = readings.first?.type
+            previousType = previous
+            let new = TypeReading(analysis: analysis, photoHash: hash, imageHash: picture)
+            if let locked = ColorInsights.lockedChoice(previous: previous, detected: detected) {
+                new.chosenRaw = locked.rawValue
+            }
+            context.insert(new)
+            reading = new
         }
-        context.insert(new)
         try? context.save()
-        reading = new
         Haptics.success()
-        core.notePositiveMoment()
+        let all = (try? context.fetch(FetchDescriptor<TypeReading>())) ?? []
+        if ColorInsights.confirmations(all, for: type) >= 2 { ConfirmReminder.cancel() }
         Achievements.evaluate(context: context, badges: badges)
     }
 }
 
-/// Erinnerung an das Bestätigungs-Selfie (morgen, bei Tageslicht).
+/// Erinnerung an das Bestätigungs-Selfie (morgen um 11 Uhr, bei Tageslicht).
 enum ConfirmReminder {
     static let id = "farbsaison.confirm"
 
-    static func schedule() async {
-        guard await Reminders.requestPermission() else { return }
-        await Reminders.scheduleOnce(id: id, afterDays: 1, hour: 11, title: T("reminder.title"), body: T("reminder.body"))
+    enum State: Equatable {
+        case none
+        case planned(Date)
+        case denied
     }
+
+    static func schedule() async -> State {
+        guard await Reminders.requestPermission() else { return .denied }
+        await Reminders.scheduleOnce(id: id, afterDays: 1, hour: 11, title: T("reminder.title"), body: T("reminder.body"))
+        return await current()
+    }
+
+    /// Fragt iOS, ob die Mitteilung wirklich vorgemerkt ist und noch erlaubt.
+    static func current() async -> State {
+        guard await Reminders.isAuthorized() else { return .none }
+        let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
+        guard let request = pending.first(where: { $0.identifier == id }),
+              let date = (request.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() else { return .none }
+        return .planned(date)
+    }
+
+    static func cancel() { Reminders.cancel([id]) }
 }

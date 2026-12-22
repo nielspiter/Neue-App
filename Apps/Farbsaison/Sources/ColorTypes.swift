@@ -1,19 +1,24 @@
 import SwiftUI
 
+/// Eine Farbe mit Namen (Schlüssel `c.<name>` in den Texten).
+struct NamedColor: Hashable, Identifiable {
+    let key: String
+    let hex: UInt32
+    var id: String { "\(key)-\(hex)" }
+    var name: String { T("c.\(key)") }
+
+    init(_ key: String, _ hex: UInt32) {
+        self.key = key
+        self.hex = hex
+    }
+}
+
 // MARK: - Die zwölf Farbtypen (feste, kuratierte Paletten auf dem Gerät)
 
 enum Season: String, CaseIterable, Identifiable {
     case spring, summer, autumn, winter
     var id: String { rawValue }
     var title: String { T("season.\(rawValue)") }
-    var symbol: String {
-        switch self {
-        case .spring: return "camera.macro"
-        case .summer: return "sun.max.fill"
-        case .autumn: return "leaf.fill"
-        case .winter: return "snowflake"
-        }
-    }
     /// Grundregeln der Jahreszeit (kurzer Text).
     var rules: String { T("season.\(rawValue).rules") }
 }
@@ -38,127 +43,279 @@ enum SeasonType: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    /// Kuratierte Palette: zwölf Farben, die diesem Typ stehen (gleich für alle Nutzer dieses Typs).
-    var palette: [UInt32] {
-        switch self {
-        case .lightSpring: return [0xFFE5B4, 0xF9C9A0, 0xF7A08C, 0xF28C8C, 0xFFD966, 0xB5E1A5, 0x8FD3C1, 0x9CCBEB, 0xC3B1E1, 0xF5F0E1, 0xD8B48A, 0x7FA7C9]
-        case .warmSpring: return [0xFF7F50, 0xFFA62B, 0xF4C430, 0xE9967A, 0x9ACD32, 0x3CB371, 0x40B5AD, 0x00A88F, 0xF5DEB3, 0xC68E3F, 0xFFF1D6, 0x8B5A2B]
-        case .brightSpring: return [0xFF4F5E, 0xFF8C00, 0xFFD700, 0x00C08B, 0x00B7EB, 0x1F75FE, 0x7B68EE, 0xFF69B4, 0xFFFFF0, 0x1C2841, 0xF08080, 0x40E0D0]
-        case .lightSummer: return [0xB0C4DE, 0xAEC6CF, 0xC8A2C8, 0xF4C2C2, 0xE6A8B8, 0x98D7C2, 0x87AFC7, 0xB39EB5, 0xF8F8FF, 0xC0C0C0, 0x8EA9C1, 0x9DB4A0]
-        case .coolSummer: return [0x4682B4, 0x5B7DB1, 0x6A5ACD, 0xDB7093, 0xB03060, 0x9370DB, 0x708090, 0x5F9EA0, 0x2E5090, 0xE0B0FF, 0xF5F5F5, 0x3B7A78]
-        case .softSummer: return [0x8C9DAD, 0x9AA59A, 0xA8888E, 0xB5838D, 0x7D8CA3, 0x6E7F80, 0xD8C3C1, 0x9C8DA6, 0x5E6A7A, 0xE8E4E0, 0x85A0A9, 0xA89F91]
-        case .softAutumn: return [0xC8A27C, 0xA0785A, 0x8F9779, 0xB5A642, 0xD4A59A, 0x9C6B5E, 0x7B8C7D, 0x5F7470, 0xE6D5B8, 0x8B7765, 0xA67B5B, 0x6B7B5A]
-        case .warmAutumn: return [0xCC5500, 0xB7410E, 0xDAA520, 0x808000, 0x556B2F, 0x8B4513, 0xC19A6B, 0x008080, 0xE2725B, 0xF3E5AB, 0x704214, 0xA0522D]
-        case .deepAutumn: return [0x7B3F00, 0x8B0000, 0xA52A2A, 0x654321, 0x556B2F, 0x014D4E, 0xB8860B, 0xCC5500, 0x6B4226, 0x3B3C36, 0xEADDCA, 0x4B5320]
-        case .deepWinter: return [0x000000, 0xFFFFFF, 0x800020, 0x0B3D91, 0x006A4E, 0x4B0082, 0x8B008B, 0xDC143C, 0x2F4F4F, 0x36454F, 0x191970, 0x5D3954]
-        case .coolWinter: return [0x0047AB, 0x4169E1, 0x50C878, 0xC71585, 0xDE3163, 0x8A2BE2, 0x000000, 0xFFFFFF, 0x708090, 0x1C2841, 0xE0FFFF, 0x008B8B]
-        case .brightWinter: return [0xE0115F, 0xFF1493, 0x0051BA, 0x00A86B, 0x00CED1, 0x7F00FF, 0xFFF700, 0x000000, 0xFFFFFF, 0x2E2E5C, 0xC0C0C0, 0x9400D3]
+    /// Englischer Fachname, wie ihn die KI manchmal trotz anderer Sprache schreibt („Soft Summer“).
+    var englishName: String { rawValue.split(separator: "_").map { $0.capitalized }.joined(separator: " ") }
+
+    /// Ersetzt englische Typnamen in Texten der KI durch den Namen, den die App überall zeigt.
+    static func localized(_ text: String) -> String {
+        allCases.reduce(text) { result, type in
+            result.replacingOccurrences(of: type.englishName, with: type.title, options: .caseInsensitive)
         }
     }
 
-    /// Farben, die diesem Typ meist nicht stehen (vor allem nah am Gesicht).
-    var avoid: [UInt32] {
-        switch self {
-        case .lightSpring: return [0x000000, 0x4B0082, 0x800020, 0x5A5A5A]
-        case .warmSpring: return [0x000000, 0xB0C4DE, 0x8B008B, 0x2F4F4F]
-        case .brightSpring: return [0xA9A9A9, 0xBC8F8F, 0x8B7D6B, 0x556B2F]
-        case .lightSummer: return [0xFF8C00, 0x000000, 0x8B4513, 0xFFD700]
-        case .coolSummer: return [0xFF7F50, 0xDAA520, 0x8B4513, 0xFF8C00]
-        case .softSummer: return [0xFF4500, 0xFFD700, 0x000000, 0xFF1493]
-        case .softAutumn: return [0x000000, 0xFF00FF, 0x00BFFF, 0xFFFFFF]
-        case .warmAutumn: return [0xFF69B4, 0x87CEFA, 0xC0C0C0, 0xE6E6FA]
-        case .deepAutumn: return [0xFFB6C1, 0xE0FFFF, 0xC0C0C0, 0xB0E0E6]
-        case .deepWinter: return [0xF5DEB3, 0xFFDAB9, 0xD2B48C, 0xF0E68C]
-        case .coolWinter: return [0xFF8C00, 0xDAA520, 0xD2B48C, 0x8B4513]
-        case .brightWinter: return [0xBC8F8F, 0xC3B091, 0x8B7D6B, 0xD2B48C]
+    /// Je Typ eine typische Farbe: der Fächer auf der Begrüßung und vor dem ersten Selfie.
+    static var overview: [NamedColor] {
+        allCases.map { type in
+            NamedColor(type.rawValue, type.signature)
         }
     }
 
-    /// Zwei Farben für Verläufe (Kopf der Palette, Teilen-Bild).
-    var bannerColors: [Color] {
-        let p = palette
-        return [Color(hex: p[0]), Color(hex: p[2]), Color(hex: p[5])]
+    private var signature: UInt32 {
+        switch self {
+        case .lightSpring: return 0xFFCBA4
+        case .warmSpring: return 0xFF9A3C
+        case .brightSpring: return 0xFF6F61
+        case .lightSummer: return 0xE3A6B8
+        case .coolSummer: return 0x9A92D0
+        case .softSummer: return 0x8C9DAD
+        case .softAutumn: return 0x8F9A78
+        case .warmAutumn: return 0xD9A022
+        case .deepAutumn: return 0x7A1F2B
+        case .deepWinter: return 0x191E4F
+        case .coolWinter: return 0x0B47B8
+        case .brightWinter: return 0xFF1F8F
+        }
     }
 
-    /// Palette als Text für die KI, z. B. "#FFE5B4, #F9C9A0, …".
-    var paletteContext: String { palette.map(ColorMath.hexString).joined(separator: ", ") }
+    /// Kuratierte Palette: genau zwölf Farben (gleich für alle Menschen dieses Typs), hell nach dunkel gemischt.
+    var palette: [NamedColor] {
+        switch self {
+        case .lightSpring:
+            return [
+                NamedColor("ivory", 0xFFF6DF), NamedColor("peach", 0xFFCBA4), NamedColor("apricot", 0xF9B27C), NamedColor("coral", 0xF7A08C),
+                NamedColor("butter", 0xFBE08A), NamedColor("apple", 0xBFDC8A), NamedColor("mint", 0xA9DFC2), NamedColor("aqua", 0x93D6D2),
+                NamedColor("sky", 0x9CCBEB), NamedColor("periwinkle", 0xB5B6E8), NamedColor("honey", 0xD9B27C), NamedColor("pebble", 0xCFC7BB)
+            ]
+        case .warmSpring:
+            return [
+                NamedColor("cream", 0xFFF1D6), NamedColor("salmon", 0xF58F76), NamedColor("coral", 0xFF7F50), NamedColor("tomato", 0xE2492F),
+                NamedColor("mandarin", 0xFF9A3C), NamedColor("sun", 0xF9C432), NamedColor("may", 0x8CC63F), NamedColor("grass", 0x3FA55B),
+                NamedColor("turquoise", 0x26B5A8), NamedColor("aquablue", 0x2E93B8), NamedColor("camel", 0xC68E4A), NamedColor("cognac", 0x9A5B2C)
+            ]
+        case .brightSpring:
+            return [
+                NamedColor("warmwhite", 0xFFFDF3), NamedColor("poppy", 0xF5333F), NamedColor("coral", 0xFF6F61), NamedColor("orange", 0xFF8A1F),
+                NamedColor("sun", 0xFFD400), NamedColor("jade", 0x00B37A), NamedColor("turquoise", 0x1FCFC4), NamedColor("cyan", 0x00A9E0),
+                NamedColor("cobalt", 0x2463EB), NamedColor("violet", 0x7A5CE0), NamedColor("pink", 0xFF5FA2), NamedColor("navy", 0x1D2B53)
+            ]
+        case .lightSummer:
+            return [
+                NamedColor("pearl", 0xF4F5FA), NamedColor("rose", 0xF2C4CE), NamedColor("oldrose", 0xE3A6B8), NamedColor("raspberry", 0xE07A93),
+                NamedColor("lilac", 0xCDB4DB), NamedColor("lavender", 0xAFA8D6), NamedColor("powder", 0xB7CDE6), NamedColor("sky", 0x8FB8DC),
+                NamedColor("dove", 0x7D9CC0), NamedColor("seagreen", 0x84BDB2), NamedColor("mint", 0xB2DECF), NamedColor("silver", 0xC3C8D0)
+            ]
+        case .coolSummer:
+            return [
+                NamedColor("pearl", 0xF3F5F8), NamedColor("iceblue", 0xCFE3F0), NamedColor("rose", 0xE3A0BC), NamedColor("raspberry", 0xC2416C),
+                NamedColor("mauve", 0xA873A5), NamedColor("lavender", 0x9A92D0), NamedColor("cornflower", 0x5E7FC6), NamedColor("steel", 0x4479A8),
+                NamedColor("navy", 0x2E4272), NamedColor("bluegreen", 0x3B7F86), NamedColor("slate", 0x708090), NamedColor("plum", 0x6E3F6B)
+            ]
+        case .softSummer:
+            return [
+                NamedColor("mist", 0xE7E6E8), NamedColor("pearlrose", 0xD9C1C4), NamedColor("oldrose", 0xB5838D), NamedColor("grape", 0x7E4F63),
+                NamedColor("mauve", 0x9C7F99), NamedColor("smokeblue", 0x8C9DAD), NamedColor("dove", 0x6F86A6), NamedColor("slate", 0x5E6A7A),
+                NamedColor("eucalyptus", 0x7FA39E), NamedColor("sage", 0x9CAF9F), NamedColor("greygreen", 0x6E8583), NamedColor("stone", 0xA5A3A6)
+            ]
+        case .softAutumn:
+            return [
+                NamedColor("cream", 0xF0E6D2), NamedColor("sand", 0xD8C3A0), NamedColor("camel", 0xC19A6B), NamedColor("mustard", 0xC2A14D),
+                NamedColor("salmon", 0xD4A08E), NamedColor("terracotta", 0xC07D62), NamedColor("hazel", 0x9A7456), NamedColor("cocoa", 0x75574A),
+                NamedColor("sage", 0x8F9A78), NamedColor("olive", 0x7A7B4F), NamedColor("moss", 0x5F6B4A), NamedColor("petrol", 0x5C7F80)
+            ]
+        case .warmAutumn:
+            return [
+                NamedColor("vanilla", 0xF3E3B3), NamedColor("camel", 0xC79A5B), NamedColor("mustard", 0xD9A022), NamedColor("pumpkin", 0xD9691E),
+                NamedColor("terracotta", 0xD2694B), NamedColor("rust", 0xB7410E), NamedColor("brick", 0x9C3324), NamedColor("chestnut", 0x8A4518),
+                NamedColor("chocolate", 0x5C3A1E), NamedColor("olive", 0x808000), NamedColor("moss", 0x5A6B2A), NamedColor("petrol", 0x0F7C7A)
+            ]
+        case .deepAutumn:
+            return [
+                NamedColor("champagne", 0xEADDCA), NamedColor("amber", 0xC98A1B), NamedColor("copper", 0xB5602A), NamedColor("chili", 0xB3261E),
+                NamedColor("bordeaux", 0x7A1F2B), NamedColor("mahogany", 0x6B2F1C), NamedColor("espresso", 0x3B2A20), NamedColor("bronze", 0x8A6A2F),
+                NamedColor("darkolive", 0x4B5320), NamedColor("forest", 0x2C4A2E), NamedColor("darkpetrol", 0x0C4F54), NamedColor("aubergine", 0x4A2537)
+            ]
+        case .deepWinter:
+            return [
+                NamedColor("white", 0xFFFFFF), NamedColor("icerose", 0xF3DDE6), NamedColor("black", 0x0E0E12), NamedColor("anthracite", 0x36404A),
+                NamedColor("midnight", 0x191E4F), NamedColor("royal", 0x1F3F9E), NamedColor("petrol", 0x0B5A6B), NamedColor("fir", 0x0C5440),
+                NamedColor("burgundy", 0x6E1030), NamedColor("carmine", 0xC2143C), NamedColor("fuchsia", 0xA8186F), NamedColor("aubergine", 0x43204F)
+            ]
+        case .coolWinter:
+            return [
+                NamedColor("white", 0xFFFFFF), NamedColor("iceblue", 0xDCEFFB), NamedColor("silver", 0xA9B2BD), NamedColor("black", 0x000000),
+                NamedColor("navy", 0x1B2550), NamedColor("cobalt", 0x0B47B8), NamedColor("royal", 0x3A5BD9), NamedColor("violet", 0x6A35B5),
+                NamedColor("fuchsia", 0xC7187F), NamedColor("cherry", 0xC81E4A), NamedColor("emerald", 0x00875A), NamedColor("bluegreen", 0x007C84)
+            ]
+        case .brightWinter:
+            return [
+                NamedColor("white", 0xFFFFFF), NamedColor("iceviolet", 0xE5DDF8), NamedColor("lemon", 0xFFF044), NamedColor("turquoise", 0x00C2CF),
+                NamedColor("emerald", 0x00A470), NamedColor("royal", 0x0A52D6), NamedColor("ink", 0x1C1F5C), NamedColor("violet", 0x7A1FE0),
+                NamedColor("magenta", 0xD500A8), NamedColor("pink", 0xFF1F8F), NamedColor("ruby", 0xD9104A), NamedColor("black", 0x0A0A0C)
+            ]
+        }
+    }
+
+    /// Farben, die nach der Farbtyp-Lehre weit weg von diesem Typ liegen (vor allem nah am Gesicht).
+    var avoid: [NamedColor] {
+        switch self {
+        case .lightSpring:
+            return [
+                NamedColor("black", 0x000000), NamedColor("darkviolet", 0x4B0082), NamedColor("burgundy", 0x800020), NamedColor("graphite", 0x5A5A5A)
+            ]
+        case .warmSpring:
+            return [
+                NamedColor("black", 0x000000), NamedColor("pigeon", 0xB0C4DE), NamedColor("burgundy", 0x6E1030), NamedColor("mauve", 0x9C7F99)
+            ]
+        case .brightSpring:
+            return [
+                NamedColor("ash", 0xA9A9A9), NamedColor("dustyrose", 0xBC8F8F), NamedColor("taupe", 0x8B7D6B), NamedColor("darkolive", 0x556B2F)
+            ]
+        case .lightSummer:
+            return [
+                NamedColor("orange", 0xFF8C00), NamedColor("gold", 0xDAA520), NamedColor("brown", 0x7A4419), NamedColor("black", 0x000000)
+            ]
+        case .coolSummer:
+            return [
+                NamedColor("orange", 0xFF7F1F), NamedColor("gold", 0xDAA520), NamedColor("brown", 0x8B4513), NamedColor("olive", 0x808000)
+            ]
+        case .softSummer:
+            return [
+                NamedColor("orangered", 0xFF4500), NamedColor("neonyellow", 0xFFE100), NamedColor("neonpink", 0xFF1493), NamedColor("black", 0x000000)
+            ]
+        case .softAutumn:
+            return [
+                NamedColor("neonpink", 0xFF1493), NamedColor("cyan", 0x00AEEF), NamedColor("royal", 0x0A3FD6), NamedColor("black", 0x000000)
+            ]
+        case .warmAutumn:
+            return [
+                NamedColor("pink", 0xFF69B4), NamedColor("babyblue", 0x87CEFA), NamedColor("silver", 0xC0C8D2), NamedColor("lavender", 0xD9D6F5)
+            ]
+        case .deepAutumn:
+            return [
+                NamedColor("babypink", 0xFFB6C1), NamedColor("babyblue", 0xB0E0F6), NamedColor("silver", 0xC0C8D2), NamedColor("lavender", 0xDAD6F8)
+            ]
+        case .deepWinter:
+            return [
+                NamedColor("peach", 0xFFCBA4), NamedColor("beige", 0xD2B48C), NamedColor("mustard", 0xDAA520), NamedColor("sage", 0x9CAF88)
+            ]
+        case .coolWinter:
+            return [
+                NamedColor("orange", 0xFF8C00), NamedColor("mustard", 0xDAA520), NamedColor("beige", 0xD2B48C), NamedColor("brown", 0x8B4513)
+            ]
+        case .brightWinter:
+            return [
+                NamedColor("dustyrose", 0xBC8F8F), NamedColor("beige", 0xC3B091), NamedColor("sage", 0x8F9779), NamedColor("mustard", 0xC9A227)
+            ]
+        }
+    }
 }
 
-// MARK: - Farbrechnung (Lab-Abstand nach CIE76, reine Logik, getestet)
+// MARK: - Farbrechnung (reine Logik, getestet)
 
 struct LabColor: Equatable {
     var l: Double
     var a: Double
     var b: Double
+    var chroma: Double { (a * a + b * b).squareRoot() }
 }
 
 enum ColorMath {
-    /// "#c0506a", "C0506A" oder "#FFF" → Zahl; `nil` bei Unsinn.
-    static func parseHex(_ text: String) -> UInt32? {
-        var s = text.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        if s.hasPrefix("#") { s.removeFirst() }
-        if s.count == 3 { s = s.map { "\($0)\($0)" }.joined() }
-        guard s.count == 6, s.allSatisfy(\.isHexDigit) else { return nil }
-        return UInt32(s, radix: 16)
-    }
-
     static func hexString(_ value: UInt32) -> String { String(format: "#%06X", value & 0xFFFFFF) }
 
     static func rgb(_ value: UInt32) -> (Double, Double, Double) {
         (Double((value >> 16) & 0xFF) / 255, Double((value >> 8) & 0xFF) / 255, Double(value & 0xFF) / 255)
     }
 
+    static func linear(_ c: Double) -> Double { c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
+    static func encoded(_ c: Double) -> Double {
+        let v = min(max(c, 0), 1)
+        return v <= 0.0031308 ? v * 12.92 : 1.055 * pow(v, 1 / 2.4) - 0.055
+    }
+
+    static func hex(red: Double, green: Double, blue: Double) -> UInt32 {
+        func byte(_ v: Double) -> UInt32 { UInt32((min(max(v, 0), 1) * 255).rounded()) }
+        return byte(red) << 16 | byte(green) << 8 | byte(blue)
+    }
+
     static func lab(_ value: UInt32) -> LabColor {
-        func linear(_ c: Double) -> Double { c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
         let (r0, g0, b0) = rgb(value)
         let r = linear(r0), g = linear(g0), b = linear(b0)
         // sRGB → XYZ (D65), auf Weißpunkt normiert
         let x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047
-        let y = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 1.0
+        let y = 0.2126 * r + 0.7152 * g + 0.0722 * b
         let z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883
         func f(_ t: Double) -> Double { t > 0.008856 ? cbrt(t) : (7.787 * t + 16.0 / 116.0) }
         let fx = f(x), fy = f(y), fz = f(z)
         return LabColor(l: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz))
     }
 
-    /// Farbabstand (0 = gleich, ab etwa 10 deutlich anders, über 50 sehr verschieden).
-    static func distance(_ first: UInt32, _ second: UInt32) -> Double {
-        let p = lab(first), q = lab(second)
-        return ((p.l - q.l) * (p.l - q.l) + (p.a - q.a) * (p.a - q.a) + (p.b - q.b) * (p.b - q.b)).squareRoot()
+    static func distance(_ first: UInt32, _ second: UInt32) -> Double { distance(lab(first), lab(second)) }
+
+    /// Farbabstand nach CIEDE2000: passt besser zum Auge als der einfache Lab-Abstand (vor allem bei Blau und Grau).
+    /// 0 = gleich, um 2 kaum zu sehen, ab etwa 10 deutlich anders.
+    static func distance(_ p: LabColor, _ q: LabColor) -> Double {
+        let meanC = (p.chroma + q.chroma) / 2
+        let c7 = pow(meanC, 7)
+        let g = 0.5 * (1 - (c7 / (c7 + 6_103_515_625)).squareRoot())
+        let a1 = p.a * (1 + g), a2 = q.a * (1 + g)
+        let c1 = (a1 * a1 + p.b * p.b).squareRoot(), c2 = (a2 * a2 + q.b * q.b).squareRoot()
+        let h1 = hueAngle(a1, p.b), h2 = hueAngle(a2, q.b)
+        let colourless = c1 * c2 == 0
+
+        var dh = h2 - h1
+        if colourless { dh = 0 } else if dh > 180 { dh -= 360 } else if dh < -180 { dh += 360 }
+        let dL = q.l - p.l
+        let dC = c2 - c1
+        let dH = 2 * (c1 * c2).squareRoot() * sin(radians(dh / 2))
+
+        let meanL = (p.l + q.l) / 2
+        let meanCp = (c1 + c2) / 2
+        var meanH = h1 + h2
+        if !colourless {
+            if abs(h1 - h2) <= 180 { meanH /= 2 } else if meanH < 360 { meanH = (meanH + 360) / 2 } else { meanH = (meanH - 360) / 2 }
+        }
+        var t = 1 - 0.17 * cos(radians(meanH - 30))
+        t += 0.24 * cos(radians(2 * meanH))
+        t += 0.32 * cos(radians(3 * meanH + 6))
+        t -= 0.20 * cos(radians(4 * meanH - 63))
+        let l50 = (meanL - 50) * (meanL - 50)
+        let sL = 1 + 0.015 * l50 / (20 + l50).squareRoot()
+        let sC = 1 + 0.045 * meanCp
+        let sH = 1 + 0.015 * meanCp * t
+        let cp7 = pow(meanCp, 7)
+        let turn = (meanH - 275) / 25
+        let rotation = 60 * exp(-(turn * turn))
+        let rT = -2 * (cp7 / (cp7 + 6_103_515_625)).squareRoot() * sin(radians(rotation))
+        let x = dL / sL, y = dC / sC, z = dH / sH
+        return max(0, x * x + y * y + z * z + rT * y * z).squareRoot()
+    }
+
+    private static func radians(_ degrees: Double) -> Double { degrees * .pi / 180 }
+    private static func hueAngle(_ a: Double, _ b: Double) -> Double {
+        guard a != 0 || b != 0 else { return 0 }
+        let degrees = atan2(b, a) * 180 / .pi
+        return degrees < 0 ? degrees + 360 : degrees
     }
 
     /// Nächste Farbe aus einer Liste mit Abstand.
-    static func nearest(to color: UInt32, in list: [UInt32]) -> (color: UInt32, distance: Double)? {
-        list.map { ($0, distance(color, $0)) }.min { $0.1 < $1.1 }
+    static func nearest(to color: UInt32, in list: [NamedColor]) -> (color: NamedColor, distance: Double)? {
+        list.map { ($0, distance(color, $0.hex)) }.min { $0.1 < $1.1 }
     }
 
     /// Helligkeit 0 (schwarz) bis 1 (weiß), für lesbare Schrift auf Farbflächen.
-    /// Mittlere Farbe eines kleinen Bereichs um einen Bildpunkt (Pixel-Koordinaten). Auf dem Gerät gerechnet.
-    static func averageColor(of image: CGImage, around point: CGPoint, radius: Int = 6) -> UInt32? {
-        let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
-        let r = CGFloat(radius)
-        let area = CGRect(x: point.x - r, y: point.y - r, width: 2 * r, height: 2 * r).intersection(bounds)
-        guard !area.isNull, area.width >= 1, area.height >= 1, let crop = image.cropping(to: area.integral) else { return nil }
-        var pixel = [UInt8](repeating: 0, count: 4)
-        let drawn: Bool = pixel.withUnsafeMutableBytes { buffer in
-            guard let context = CGContext(data: buffer.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
-                                          space: CGColorSpaceCreateDeviceRGB(),
-                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
-            context.interpolationQuality = .medium
-            context.draw(crop, in: CGRect(x: 0, y: 0, width: 1, height: 1))
-            return true
-        }
-        guard drawn else { return nil }
-        return UInt32(pixel[0]) << 16 | UInt32(pixel[1]) << 8 | UInt32(pixel[2])
-    }
-
     static func luminance(_ value: UInt32) -> Double {
         let (r, g, b) = rgb(value)
         return 0.299 * r + 0.587 * g + 0.114 * b
     }
 
-    /// Grobes Farbwort für Bedienhilfen (VoiceOver), z. B. "Blau" oder "Helles Rosa".
+    /// Name einer gemessenen Farbe: ein Palettenname, wenn sie ihm sehr nahe kommt, sonst ein grobes Farbwort.
     static func word(_ value: UInt32) -> String {
+        let known = SeasonType.allCases.flatMap { $0.palette + $0.avoid }
+        if let hit = nearest(to: value, in: known), hit.distance < 5 { return hit.color.name }
+        return roughWord(value)
+    }
+
+    static func roughWord(_ value: UInt32) -> String {
         let (r, g, b) = rgb(value)
         let maxV = max(r, g, b), minV = min(r, g, b)
         let delta = maxV - minV
@@ -189,33 +346,140 @@ enum ColorMath {
         if light < 0.25 { return T("cw.dark", name) }
         return name
     }
+
+    // MARK: Messen im Foto
+
+    /// Ergebnis einer Messung an einer Stelle im Foto.
+    struct Sample: Equatable {
+        let color: UInt32
+        /// `true`, wenn an der Stelle deutlich verschiedene Farben liegen (Muster, Kante, Streifen).
+        let isMixed: Bool
+    }
+
+    /// Farbe um einen Bildpunkt (Pixel-Koordinaten), auf dem Gerät gerechnet. Die hellsten und dunkelsten Punkte
+    /// (Glanz, Falten) zählen nicht mit; liegen mehrere Farben an der Stelle, wird das gemeldet.
+    static func sample(_ image: CGImage, at point: CGPoint, radius: Int? = nil) -> Sample? {
+        let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        guard bounds.contains(point) else { return nil }
+        let r = CGFloat(radius ?? max(6, min(image.width, image.height) / 40))
+        let area = CGRect(x: point.x - r, y: point.y - r, width: 2 * r, height: 2 * r).intersection(bounds)
+        guard !area.isNull, area.width >= 1, area.height >= 1, let crop = image.cropping(to: area.integral) else { return nil }
+        let side = 16
+        guard let pixels = pixels(of: crop, side: side) else { return nil }
+        let sorted = pixels.map { (hex: $0, lab: lab($0)) }.sorted { $0.lab.l < $1.lab.l }
+        let cut = sorted.count / 5
+        let middle = Array(sorted[cut..<(sorted.count - cut)])
+        guard !middle.isEmpty else { return nil }
+        var red = 0.0, green = 0.0, blue = 0.0
+        for item in middle {
+            let (r0, g0, b0) = rgb(item.hex)
+            red += linear(r0)
+            green += linear(g0)
+            blue += linear(b0)
+        }
+        let n = Double(middle.count)
+        let color = hex(red: encoded(red / n), green: encoded(green / n), blue: encoded(blue / n))
+        // Muster: Ein spürbarer Teil aller Punkte liegt weit weg vom Mittelwert.
+        let mean = lab(color)
+        let far = sorted.filter { distance($0.lab, mean) > 20 }.count
+        return Sample(color: color, isMixed: Double(far) / Double(sorted.count) > 0.25)
+    }
+
+    /// Bildpunkte in sRGB auf ein kleines Quadrat gerechnet.
+    private static func pixels(of image: CGImage, side: Int) -> [UInt32]? {
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        var data = [UInt8](repeating: 0, count: side * side * 4)
+        let drawn: Bool = data.withUnsafeMutableBytes { buffer in
+            guard let context = CGContext(data: buffer.baseAddress, width: side, height: side, bitsPerComponent: 8,
+                                          bytesPerRow: side * 4, space: space,
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.interpolationQuality = .medium
+            context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+            return true
+        }
+        guard drawn else { return nil }
+        return stride(from: 0, to: data.count, by: 4).map { index in
+            UInt32(data[index]) << 16 | UInt32(data[index + 1]) << 8 | UInt32(data[index + 2])
+        }
+    }
+
+    /// Licht ausgleichen: `white` ist eine Stelle, die in Wirklichkeit weiß oder grau ist. Der Farbstich dieser Stelle
+    /// wird aus `color` herausgerechnet, die Helligkeit bleibt.
+    static func balanced(_ color: UInt32, white: UInt32) -> UInt32 {
+        let (wr, wg, wb) = rgb(white)
+        let w = (linear(wr), linear(wg), linear(wb))
+        let grey = (w.0 + w.1 + w.2) / 3
+        guard w.0 > 0.01, w.1 > 0.01, w.2 > 0.01 else { return color }
+        let (r, g, b) = rgb(color)
+        return hex(red: encoded(linear(r) * grey / w.0), green: encoded(linear(g) * grey / w.1), blue: encoded(linear(b) * grey / w.2))
+    }
+
+    /// Taugt die Stelle als Weiß oder Grau? Sehr dunkle oder kräftig bunte Stellen nicht.
+    static func isUsableWhite(_ color: UInt32) -> Bool {
+        let value = lab(color)
+        return value.l > 45 && value.chroma < 32
+    }
 }
 
 // MARK: - Abstand einer Farbe zur eigenen Palette (auf dem Gerät gerechnet, immer gleich)
 
-enum DistanceStage: String {
+enum DistanceStage: String, CaseIterable, Identifiable {
     case near, medium, far
+    var id: String { rawValue }
     var title: String { T("distance.\(rawValue)") }
 
-    /// Grenzen im Lab-Farbraum: bis 15 kaum zu unterscheiden, bis 30 verwandt, darüber deutlich anders.
+    /// Grenzen in CIEDE2000: bis 10 dieselbe Farbfamilie, bis 18 verwandt, darüber eine andere Farbe.
     static func of(_ distance: Double) -> DistanceStage {
-        switch distance {
-        case ..<15: return .near
-        case ..<30: return .medium
-        default: return .far
+        if distance <= 10 { return .near }
+        return distance <= 18 ? .medium : .far
+    }
+}
+
+/// Urteil über eine gemessene Farbe: nur Abstand zur Palette, nie über den Menschen.
+struct ColorVerdict: Equatable {
+    let color: UInt32
+    let nearest: NamedColor
+    let distance: Double
+    let stage: DistanceStage
+    /// Meide-Farbe, der die gemessene Farbe sehr nahe kommt. Nur gesetzt, wenn sie zugleich nicht nah an der Palette liegt.
+    let avoid: NamedColor?
+    /// Worin sie sich von der nächsten Palettenfarbe unterscheidet (höchstens zwei Schlüssel, z. B. `lighter`).
+    let differences: [String]
+
+    init(_ color: UInt32, for type: SeasonType) {
+        self.color = color
+        let own = ColorMath.nearest(to: color, in: type.palette) ?? (color: type.palette[0], distance: 100)
+        nearest = own.color
+        distance = own.distance
+        let stage = DistanceStage.of(own.distance)
+        self.stage = stage
+        if stage != .near, let other = ColorMath.nearest(to: color, in: type.avoid), other.distance < 10, other.distance < own.distance {
+            avoid = other.color
+        } else {
+            avoid = nil
         }
+        differences = stage == .near ? [] : Self.differences(color, own.color.hex)
     }
 
-    /// Liegt die Farbe näher an einer Meide-Farbe als an der Palette?
-    static func closerToAvoid(_ color: UInt32, type: SeasonType) -> Bool {
-        guard let own = ColorMath.nearest(to: color, in: type.palette),
-              let avoid = ColorMath.nearest(to: color, in: type.avoid) else { return false }
-        return avoid.distance < own.distance
+    private static func differences(_ color: UInt32, _ reference: UInt32) -> [String] {
+        let p = ColorMath.lab(color), q = ColorMath.lab(reference)
+        let lightness = p.l - q.l
+        let strength = p.chroma - q.chroma
+        let warmth = p.b - q.b
+        let candidates: [(key: String, weight: Double)] = [
+            (lightness > 0 ? "lighter" : "darker", abs(lightness) / 10),
+            (strength > 0 ? "stronger" : "softer", abs(strength) / 14),
+            (warmth > 0 ? "warmer" : "cooler", abs(warmth) / 14)
+        ]
+        return candidates.filter { $0.weight >= 1 }.sorted { $0.weight > $1.weight }.prefix(2).map(\.key)
     }
 
-    /// Nächste Farbe der Palette und Stufe.
-    static func evaluate(_ color: UInt32, against type: SeasonType) -> (nearest: UInt32, stage: DistanceStage) {
-        guard let hit = ColorMath.nearest(to: color, in: type.palette) else { return (color, .far) }
-        return (hit.color, of(hit.distance))
+    /// „Dunkler und kräftiger als Taubenblau.“
+    var differenceText: String? {
+        switch differences.count {
+        case 0: return nil
+        case 1: return T("diff.one", T("diff.\(differences[0])"), nearest.name)
+        default: return T("diff.two", T("diff.\(differences[0])"), T("diff.\(differences[1])"), nearest.name)
+        }
     }
 }

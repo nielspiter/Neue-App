@@ -8,24 +8,17 @@ struct FarbsaisonApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
 
     init() {
-        let demo = Bundle.main.url(forResource: "DemoColor", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        let demo = try? JSONEncoder().encode(ColorAnalysis.example)
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { _ in },
-                plan: { answers, next in PlanView(answers: answers, onContinue: next) },
-                main: { RootView() }
-            )
-            .environment(core)
-            .environment(badges)
-            .environment(\.theme, AppRecipe.theme)
+            SeasonRoot()
+                .environment(core)
+                .environment(badges)
         }
-        .modelContainer(for: TypeReading.self)
+        .modelContainer(for: [TypeReading.self, CheckedItem.self])
     }
 }
 

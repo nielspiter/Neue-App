@@ -1,24 +1,80 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Farbsaison: Datenschutz</title><style>body{font-family:-apple-system,system-ui,sans-serif;max-width:720px;margin:0 auto;padding:24px 16px;line-height:1.55;color:#1c1c1e;background:#fff}h1{font-size:1.6rem}h2{font-size:1.15rem;margin-top:1.8em}.todo{background:#fff3cd;padding:2px 6px;border-radius:4px}@media(prefers-color-scheme:dark){body{background:#000;color:#f2f2f7}.todo{background:#5c4a00}}</style></head><body>
 <h1>Datenschutzerklärung für Farbsaison</h1>
-<p>Stand: 28. November 2026</p>
+<p>Stand: 22. Dezember 2026</p>
 <h2>Verantwortlich</h2>
 <p><span class="todo">[Vor- und Nachname, Anschrift, E-Mail-Adresse eintragen]</span></p>
 <h2>Kurz gesagt</h2>
-<p>Farbsaison braucht kein Konto. Dein Selfie wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Antworten aus dem Fragebogen gehen als Hinweis mit. Dein Farbtyp und der Verlauf deiner Ergebnisse bleiben auf deinem iPhone. Wir betreiben keine Datenbank mit Nutzerdaten.</p>
-<h2>Dein Selfie</h2>
-<p>Für die Bestimmung deines Farbtyps machst du ein Foto deines Gesichts. Es wird nur für diese eine Auswertung übertragen und danach verworfen. Farbsaison speichert das Selfie nicht; auf deinem iPhone bleibt nur das Ergebnis (zum Beispiel „Sanfter Sommer“). Nur wenn du im Ergebnis ausdrücklich „Foto für die Tücher-Probe behalten“ einschaltest, wird das Foto auf deinem iPhone gespeichert (nie auf einem Server); du kannst es im Profil jederzeit löschen. Ausgewertet werden nur Farben (Hautunterton, Augen- und Haarfarbe, Kontrast). Es findet keine Gesichtserkennung oder Identifizierung statt, und es werden keine Rückschlüsse auf Alter, Herkunft oder Aussehen gezogen. Die App ist ab 16 Jahren. Für die Tücher-Probe kannst du auch ein Foto aus deiner Mediathek wählen; es wird nur auf deinem iPhone gespeichert und nie übertragen. Damit dasselbe Foto immer dasselbe Ergebnis zeigt, speichert die App einen kurzen Fingerabdruck des Fotos (eine Prüfsumme, aus der sich das Bild nicht wiederherstellen lässt), nur auf deinem iPhone.</p>
-<h2>Fotos und KI-Auswertung</h2>
-<p>Wenn du ein Foto auswerten lässt, wird das Bild verkleinert, ohne Standort- und Kameradaten über eine verschlüsselte Verbindung an unseren Vermittlungsdienst (Cloudflare Workers, Cloudflare Inc.) und von dort an einen KI-Dienst (derzeit OpenAI, L.L.C.) übertragen. Mitgeschickt werden die gewählte Sprache, deine freiwilligen Angaben aus dem Fragebogen (natürliche Haarfarbe, ob das Haar gefärbt ist, Reaktion auf Sonne, Farbe der Adern). Das Ergebnis wird an dein iPhone zurückgegeben. Wir speichern weder das Foto noch das Ergebnis. Beim KI-Dienst ist die Speicherung für Trainingszwecke abgeschaltet; der Anbieter kann Anfragen nach seinen Bedingungen kurzzeitig zur Missbrauchserkennung vorhalten. Eine Übermittlung in die USA findet dabei statt.</p>
-<h2>Gerätekennung</h2>
-<p>Zum Schutz vor Missbrauch schickt die App eine zufällig erzeugte Kennung mit, die keinen Bezug zu deiner Person hat. Sie wird nur für eine Begrenzung der Anfragen pro Minute verwendet und nicht gespeichert.</p>
+<p>Farbsaison braucht kein Konto. Dein Selfie und deine Angaben werden zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Ergebnisse, Verlauf und gemerkte Teile liegen auf deinem iPhone. Wir betreiben keine Datenbank mit Nutzerdaten.</p>
+<h2>Was zur Auswertung übertragen wird</h2>
+<ul>
+<li>dein Selfie und, wenn du eines machst, ein Foto der Innenseite deines Handgelenks, verkleinert und ohne Standort- und Kameradaten</li>
+<li>deine freiwilligen Angaben: natürliche Haarfarbe, ob das Haar gefärbt ist, Augenfarbe (falls du sie berichtigst), Reaktion der Haut auf Sonne, Farbe der Adern</li>
+<li>die Sprache für die Antwort und das Land, das im iPhone eingestellt ist</li>
+<li>eine zufällig erzeugte Kennung ohne Bezug zu deiner Person, nur zur Begrenzung der Anfragen</li>
+</ul>
+<p>Das passiert erst, nachdem du zugestimmt hast, und nur wenn du ein Selfie auswertest. Der Weg: verschlüsselt an unseren Vermittlungsdienst (Cloudflare Workers, Cloudflare Inc.) und von dort an einen KI-Dienst (derzeit OpenAI, L.L.C.). Wir speichern weder Fotos noch Angaben noch Ergebnisse. Beim KI-Dienst ist die Verwendung zum Training abgeschaltet; der Anbieter kann Anfragen nach seinen Bedingungen kurzzeitig zur Missbrauchserkennung vorhalten. Dabei findet eine Übermittlung in die USA statt. Deine Zustimmung kannst du unter „Ich“ jederzeit zurückziehen.</p>
+<p>Ausgewertet werden nur Farben (Hautunterton, Augen- und Haarfarbe, Kontrast). Niemand wird erkannt oder identifiziert, und es werden keine Rückschlüsse auf Alter, Herkunft oder Aussehen gezogen. Die App ist ab 16 Jahren.</p>
+<h2>Was nie übertragen wird</h2>
+<ul>
+<li><b>Fotos von Kleidung:</b> Die Farbe wird auf dem iPhone gemessen und dort mit deiner Palette verglichen.</li>
+<li><b>Tücher-Foto:</b> Ein Foto, das du für die Tücher machst, auswählst oder nach dem Selfie behältst. Damit das Tuch unter dem Kinn sitzt, sucht das iPhone die Lage des Gesichts im Bild (Apple Vision, nur auf dem Gerät). Es wird nur diese Lage verwendet, niemand wird wiedererkannt, und die Lage wird nicht gespeichert.</li>
+<li>Geburtsjahr, Verlauf, gemerkte Teile und gemerkte Farben</li>
+</ul>
+<h2>Was auf deinem iPhone gespeichert wird</h2>
+<ul>
+<li>deine Antworten aus dem Fragebogen, dein Geburtsjahr (für die Altersgrenze) und die gewählte Sprache</li>
+<li>je Selfie das Ergebnis mit Datum und Licht-Einschätzung und eine Prüfsumme des Fotos. Damit erkennt die App dasselbe Foto wieder; das Bild lässt sich daraus nicht herstellen</li>
+<li>die letzten Auswertungen als Zwischenspeicher, damit dasselbe Foto nicht noch einmal übertragen werden muss</li>
+<li>gemerkte Teile: gemessene Farbe, Datum und ein kleines Vorschaubild ohne Standort- und Kameradaten</li>
+<li>gemerkte Farben deiner Palette</li>
+<li>höchstens ein Tücher-Foto, nur wenn du eines auswählst oder nach dem Selfie behältst; das Selfie selbst wird sonst nicht gespeichert</li>
+<li>eine Erinnerung an das zweite Selfie, wenn du sie einschaltest (iOS-Mitteilung, ohne Server)</li>
+<li>die Zahl der genutzten Gratis-Selfies und deine Zustimmung zur KI-Auswertung</li>
+</ul>
+<p>Je nach deinen iPhone-Einstellungen können diese Daten Teil deines eigenen Geräte-Backups sein.</p>
+<h2>Teilen</h2>
+<p>Der Farbfächer als Bild und der Verlauf als Tabelle verlassen die App nur, wenn du sie selbst teilst. Beide enthalten kein Foto von dir und keinen Standort. Die Zwischendatei der Tabelle wird danach gelöscht. Die App darf Bilder in deinen Fotos sichern, wenn du das beim Teilen auswählst; lesen kann sie nur Fotos, die du selbst auswählst.</p>
 <h2>Käufe</h2>
 <p>Abos laufen vollständig über Apple. Wir erhalten keine Zahlungsdaten.</p>
 <h2>Keine Werbung, kein Tracking</h2>
 <p>Farbsaison enthält keine Werbung, keine Analyse-Werkzeuge und kein Tracking.</p>
 <h2>Löschen</h2>
-<p>Unter Profil, „Alle Daten löschen“ entfernst du alle Daten vom Gerät. Das Löschen der App entfernt sie ebenfalls.</p>
+<p>Unter „Ich“ entfernt „Alle Daten löschen“ Ergebnisse und Verlauf, Tücher-Foto, gemerkte Teile und Farben, deine Angaben, die Erinnerung, den Zwischenspeicher und deine Zustimmung. Die Zahl der genutzten Gratis-Selfies und dein Abo bei Apple bleiben. Einzelne Einträge und das Tücher-Foto kannst du auch einzeln löschen.</p>
 <h2>Deine Rechte</h2>
-<p>Du hast nach der DSGVO das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</p>
-<hr><h1 lang="en">Privacy policy (English)</h1>
-<p lang="en">Farbsaison needs no account. Your selfie is sent for the analysis, not stored by us and not used for training; the AI provider may keep requests briefly. Your questionnaire answers are sent along as hints. Your colour type and result history stay on your iPhone, unless you explicitly choose to keep the photo for the drape test (then on your iPhone only, deletable in Profile). Only colours are analysed; there is no face recognition or identification and no conclusions about age, origin or looks. The app is for ages 16 and up. When you analyse a photo, a resized copy without location or camera data, together with your optional answers (e.g. natural hair colour), is sent over an encrypted connection via our relay (Cloudflare Workers) to an AI provider (currently OpenAI) and the result is returned to your device. We do not store photos or results. No ads, no analytics, no tracking. Subscriptions are handled entirely by Apple. Delete all data anytime under Profile.</p>
-</body></html>
+<p>Du hast nach der DSGVO das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde. Rechtsgrundlage der Auswertung ist deine Einwilligung.</p>
+<hr><div lang="en"><h1>Privacy policy (English)</h1>
+<p>Last updated: 22 December 2026</p>
+<h2>In short</h2>
+<p>Farbsaison needs no account. Your selfie and your answers are sent for the analysis, are not stored by us and are not used for training; the AI service may keep requests briefly. Results, history and saved items are kept on your iPhone. We run no database of user data.</p>
+<h2>What is sent for the analysis</h2>
+<ul>
+<li>your selfie and, if you take one, a photo of the inside of your wrist, resized and without location or camera data</li>
+<li>your optional answers: natural hair colour, whether your hair is dyed, eye colour (if you correct it), how your skin reacts to sun, colour of your veins</li>
+<li>the language for the answer and the country set on your iPhone</li>
+<li>a random identifier that is not linked to you, only to limit the number of requests</li>
+</ul>
+<p>This happens only after you agree and only when you analyse a selfie. The data travels encrypted to our relay (Cloudflare Workers, Cloudflare Inc.) and from there to an AI service (currently OpenAI, L.L.C.) in the USA. We store neither photos nor answers nor results. Use for training is switched off; the provider may keep requests for a short time to detect abuse. You can withdraw your consent under “Me” at any time.</p>
+<p>Only colours are analysed. Nobody is recognised or identified, and no conclusions are drawn about age, origin or looks. The app is for ages 16 and up.</p>
+<h2>What is never sent</h2>
+<ul>
+<li><b>Photos of clothes:</b> the colour is measured and compared on your iPhone.</li>
+<li><b>Drape photo:</b> a photo you take, choose or keep for the drapes. Your iPhone looks for the position of the face (Apple Vision, on the device only) so the drape sits under the chin. Nobody is recognised and the position is not stored.</li>
+<li>year of birth, history, saved items and saved colours</li>
+</ul>
+<h2>What is stored on your iPhone</h2>
+<ul>
+<li>your answers, your year of birth (for the age limit) and the chosen language</li>
+<li>for each selfie the result with date and light, plus a checksum of the photo from which the picture cannot be restored</li>
+<li>recent analyses as a cache, so the same photo does not have to be sent again</li>
+<li>saved items: measured colour, date and a small preview without location or camera data; saved palette colours</li>
+<li>at most one drape photo, only if you choose or keep one; otherwise the selfie itself is not stored</li>
+<li>a reminder for the second selfie if you turn it on; the number of free selfies used; your consent</li>
+</ul>
+<p>Depending on your iPhone settings, this data can be part of your own device backup.</p>
+<h2>Sharing, purchases, tracking</h2>
+<p>The colour fan image and the history table leave the app only when you share them; neither contains a photo of you or a location. Subscriptions are handled entirely by Apple. No ads, no analytics, no tracking.</p>
+<h2>Deleting</h2>
+<p>Under “Me”, “Delete all data” removes results and history, the drape photo, saved items and colours, your answers, the reminder, the cache and your consent. The number of free selfies used and your subscription with Apple remain.</p>
+<h2>Your rights</h2>
+<p>Under the GDPR you have the right to access, rectification, erasure, restriction, data portability and objection, and the right to lodge a complaint with a supervisory authority. The legal basis for the analysis is your consent.</p>
+</div></body></html>
