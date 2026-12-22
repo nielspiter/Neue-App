@@ -100,3 +100,16 @@ Alte Wecker abgeschaltet (nicht gelöscht); neue zeigen auf den jüngsten Teil:
 | Angebote & E-Rechnung | Teil 4 session_017o49zAt49mvAUZNzm8Ebmg | trig_011vFUrk9xrt651vszEQcJmp | trig_01KCaofbrNNAF65HpncCUNno aus |
 | Blutdruck-Tagebuch | Teil 2 session_017o49zAi2eb2ncJkEEmj4eR | trig_01TG63BAQy1x7b3AQ7Jhsxwm | trig_01Gb11jPumiwLsJoQtkTMVHj aus |
 Hinweis: Hat ein Nachfolger schon selbst einen Wecker angelegt, kann er jetzt doppelt geweckt werden – dann den eigenen löschen (der Chat selbst).
+
+## Prüfung aller Apps (Inhaber 22.12., ABLAUF.md) – Konto 2
+| Chat | Sitzung | Apps (Nr.) |
+|---|---|---|
+| 3 Prüfung › Nr. 17–21 Zeilenweise bis Bauchgefühl (Konto 2) | session_017o49zC1PT4TgCiqCW5WgjN | 17–21 |
+| 3 Prüfung › Nr. 22–28 Bibel bis Kartenwert (Konto 2) | session_017o49zBBNwzdZDaKf4r8sch | 22, 24–28 |
+| 3 Prüfung › Nr. 35–43 Schlaf bis Zyklus (Konto 2) | session_017o49zAaN2gF2PfMdanqngR | 35–43 |
+| 3 Prüfung › Nr. 44–51 ältere Apps (Konto 2) | session_017o49zBwRaQPgT4wYfcLRMc | 44–51 |
+| 1 App-Programmierung › Jagd-Karte (Teil 2) | session_017o49zBNvUh2GMPoUM8JjRV | 9 fertig; 14, 15, 29, 30 |
+| 4 Technik › Alle Apps zu TestFlight (Konto 2) | session_017o49zDuTZtU6SstYX6vyBR | 10–13; 31–33 |
+| Pflanzen / Sammelklagen / Hausaufgaben (Teil 2) | B8Rb / CK7J / C27r | 23 / 16 / 34 |
+| 2 Business-Steuerung mit KI › Apotheken-Gehirn + KI-Baukasten | session_017o49zBUs9uVWsLNDTxvbe8 | weitere Projekte (apotheken-gehirn, aufgaben/ZUGANG2_AUFTRAG_2026-12-22.md) |
+Nr. 52–59: nehmen die Chats nach ihren eigenen Apps (von unten nach oben); die Stundenrunde startet bei Bedarf weitere.
