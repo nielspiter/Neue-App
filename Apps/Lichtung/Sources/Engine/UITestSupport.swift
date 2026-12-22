@@ -8,6 +8,10 @@ import UIKit
 /// Fotos-Mediathek des Simulators an, damit Durchsicht, Schutz des letzten Bildes und Löschen wirklich ausgeführt werden.
 @MainActor
 enum UITestSupport {
+    /// Wie oft die iOS-Abfrage angestoßen und beantwortet wurde.
+    static var asked = 0
+    static var answered = 0
+
     static var isOn: Bool { UserDefaults.standard.bool(forKey: "uiTestSeed") }
 
     static func seedIfAsked() async {
@@ -111,6 +115,7 @@ enum UITestSupport {
 struct UITestPanel: View {
     @Environment(LibraryStore.self) private var store
     @State private var count = 0
+    @State private var tick = 0
 
     var body: some View {
         HStack(spacing: 8) {
@@ -118,12 +123,14 @@ struct UITestPanel: View {
             Text("\(store.report?.series.count ?? -1)").accessibilityIdentifier("ui.series")
             Text("\(store.report?.duplicates.count ?? -1)").accessibilityIdentifier("ui.duplicates")
             Text(store.isScanning ? "liest" : (store.report == nil ? "leer" : "fertig")).accessibilityIdentifier("ui.state")
+            Text("F\(UITestSupport.asked)/\(UITestSupport.answered)/\(PHPhotoLibrary.authorizationStatus(for: .readWrite).rawValue)/\(tick)")
             Button("Außen löschen") { Task { await UITestSupport.deleteKeeperOutside(store) } }
                 .accessibilityIdentifier("ui.deleteKeeper")
         }
         .font(.system(size: 9))
         .task {
             while !Task.isCancelled {
+                tick += 1
                 if store.hasAccess { count = PHAsset.fetchAssets(with: nil).count }
                 try? await Task.sleep(nanoseconds: 500_000_000)
             }

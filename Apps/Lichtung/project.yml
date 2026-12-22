@@ -79,6 +79,14 @@ schemes:
         LichtungTests: [test]
         LichtungUITests: [test]
     test:
+      # Fotozugriff im Simulator vorab erlauben, damit der UI-Test mit echten Bildern arbeiten kann.
+      preActions:
+        - name: Fotozugriff im Simulator
+          settingsTarget: Lichtung
+          script: |
+            SIM="${TARGET_DEVICE_IDENTIFIER:-$("$SRCROOT/../../scripts/pick_simulator.sh")}"
+            xcrun simctl bootstatus "$SIM" -b
+            xcrun simctl privacy "$SIM" grant photos com.nielspiter.lichtung
       targets:
         - LichtungTests
         - LichtungUITests

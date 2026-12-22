@@ -71,13 +71,28 @@ final class EchteMediathekUITests: XCTestCase {
         add(shot)
     }
 
+    /// Fragt nach dem Zugriff und erlaubt ihn, falls er nicht schon vom Prüf-Lauf erteilt ist (Schema: `simctl privacy grant`).
+    private func allowAccess(_ app: XCUIApplication) {
+        let allow = app.buttons["Zugriff erlauben"]
+        guard allow.waitForExistence(timeout: 15) else { return }
+        allow.tap()
+        answer(["Allow Full Access", "Vollen Zugriff erlauben", "Allow Access to All Photos", "Zugriff auf alle Fotos erlauben"], in: app)
+    }
+
+    /// Läuft nach dem großen Ablauf: Zugriff zurücksetzen, „Zugriff erlauben“ muss die iOS-Abfrage zeigen und danach durchsehen.
+    func testZugriffWirdErfragt() {
+        let app = XCUIApplication()
+        app.resetAuthorizationStatus(for: .photos)
+        app.launchArguments = args
+        app.launch()
+        allowAccess(app)
+        wait("Durchsicht nach dem Erlauben", timeout: 180) { label("ui.state", app) == "fertig" }
+        XCTAssertGreaterThan(Int(label("ui.count", app)) ?? 0, 0)
+    }
+
     func testDurchsichtUndLoeschenMitEchtenBildern() throws {
         var app = launch()
-        let allow = app.buttons["Zugriff erlauben"]
-        if allow.waitForExistence(timeout: 20) {
-            allow.tap()
-            answer(["Allow Full Access", "Vollen Zugriff erlauben", "Allow Access to All Photos", "Zugriff auf alle Fotos erlauben"], in: app)
-        }
+        allowAccess(app)
         wait("Durchsicht wird nicht fertig", timeout: 180) { label("ui.state", app) == "fertig" && label("ui.series", app) != "-1" }
         XCTAssertGreaterThanOrEqual(Int(label("ui.series", app)) ?? 0, 2, "Zwei Serien angelegt")
         XCTAssertGreaterThanOrEqual(Int(label("ui.duplicates", app)) ?? 0, 1, "Eine exakte Kopie angelegt")

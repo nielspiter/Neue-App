@@ -95,7 +95,13 @@ final class LibraryStore {
 
     func requestAccess() async {
         guard !isDemo else { return }
+        #if DEBUG
+        UITestSupport.asked += 1
+        #endif
         let status = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
+        #if DEBUG
+        UITestSupport.answered += 1
+        #endif
         switch status {
         case .authorized: access = .full
         case .limited: access = .limited
