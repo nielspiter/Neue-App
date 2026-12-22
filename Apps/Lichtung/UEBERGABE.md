@@ -4,7 +4,7 @@ Chat „1 App-Programmierung › Handy-Speicher aufräumen“ · Zweig `claude/s
 (koordination/projektseite/projekte/speicher.json, entscheidungen/speicher.md, HUERDEN.md).
 
 ## Stand 22.12.2026 (Zugang 2, Umsetzung der Prüfung) – ZUERST LESEN
-- Umgesetzt: P1–P8 und D1–D6 aus `koordination/pruefung-apps/Lichtung.md` und `design/Lichtung.md` (cznay1). Lauf-Nummern: `git log`.
+- Umgesetzt: P1–P8 und D1–D6 aus `koordination/pruefung-apps/Lichtung.md` und `design/Lichtung.md` (cznay1). CI grün: Lauf 50960147661 (65 Logik-Tests, 2 UI-Tests), Bilder: Lauf 50960683259.
 - **Löschen** geht nur über `LibraryStore.delete`: Gratis-Grenze → `DeletionGuard.check` (bleibendes Bild noch da? kein neuer Favorit?) →
   iOS-Rückfrage → `PhotoLibraryServing.delete` gibt zurück, was wirklich weg ist. Bilanz und Zähler nur daraus. Nie an dieser Stelle vorbei löschen.
 - **Mediathek-Abgleich:** Beobachter + `refresh()` bei jeder Rückkehr. `sync` nimmt Gelöschtes und neue Favoriten heraus; neue Bilder → neue Durchsicht.
