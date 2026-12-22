@@ -13,11 +13,11 @@ struct SitView: View {
     @Query(sort: \Facility.name) private var facilities: [Facility]
     @Query private var harvests: [Harvest]
     @AppStorage("map.revier") private var revierRaw = ""
-    @AppStorage("region") private var regionRaw = OnboardingStore.load()["region"] ?? HuntingRegion.he.rawValue
     @State private var date = ScreenshotSupport.now
     /// Heute gewählt: die Uhr läuft mit (Restzeit zählt herunter, nach Mitternacht der neue Tag) – Nachprüfung P4/D5.
     @State private var followNow = true
     @State private var showWind = false
+    @Environment(\.scenePhase) private var scenePhase
     @State private var pickDay = false
 
     /// Ort für Licht und Mond: gewähltes Revier, sonst eigener Standort. Ohne Ort kein erfundener Ort (Prüfung 22.12., P2).
@@ -69,11 +69,16 @@ struct SitView: View {
             .sheet(isPresented: $showWind) { WindPicker().presentationDetents([.medium]) }
             .task {
                 while !Task.isCancelled {
-                    if followNow { date = ScreenshotSupport.now }
+                    // Nachprüfung R2: ein vorab gewählter Tag, der inzwischen heute ist, läuft ebenfalls mit.
+                    if followNow || Calendar.current.isDate(date, inSameDayAs: ScreenshotSupport.now) {
+                        followNow = true
+                        date = ScreenshotSupport.now
+                    }
                     try? await Task.sleep(for: .seconds(60))
                 }
             }
             .onChange(of: date) { _, d in followNow = Calendar.current.isDate(d, inSameDayAs: ScreenshotSupport.now) }
+            .onChange(of: scenePhase) { _, phase in if phase == .active, followNow { date = ScreenshotSupport.now } }
             .sheet(isPresented: $pickDay) {
                 DatePicker(T("sit.day.pick"), selection: $date, displayedComponents: .date)
                     .datePickerStyle(.graphical)
@@ -84,8 +89,8 @@ struct SitView: View {
     }
 
     private var footer: String {
-        let region = HuntingRegion(rawValue: regionRaw)
-        return [T("sit.footer"), region == .at || region == .ch ? T("law.deOnly") : nil].compactMap { $0 }.joined(separator: " ")
+        // Nachprüfung R2: ohne Bundesland-Wahl immer sagen, dass hier deutsches Recht gilt (AT/CH haben eigene Regeln).
+        return T("sit.footer") + " " + T("law.deOnly")
     }
 
     /// Anteil des Büchsenlichts, der heute noch bleibt (für den Bogen um den Kompass).

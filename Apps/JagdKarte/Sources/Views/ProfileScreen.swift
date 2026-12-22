@@ -14,7 +14,6 @@ struct ProfileScreen: View {
     @Query private var facilities: [Facility]
     @Query private var harvests: [Harvest]
     @Query private var sightings: [Sighting]
-    @AppStorage("region") private var regionRaw = OnboardingStore.load()["region"] ?? HuntingRegion.he.rawValue
     @State private var manage = false
     @State private var confirmDelete = false
     @State private var renaming: Revier?
@@ -64,9 +63,6 @@ struct ProfileScreen: View {
                     Text(T("me.language.footer"))
                 }
                 Section {
-                    Picker(T("me.region"), selection: $regionRaw) {
-                        ForEach(HuntingRegion.allCases) { Text($0.title).tag($0.rawValue) }
-                    }
                     // D12: Sichern und Einlesen als Zeilen mit Pfeil statt Knöpfen im Kasten.
                     ShareLink(item: Backup.json(reviere: reviere, facilities: facilities, harvests: harvests, sightings: sightings),
                               preview: SharePreview(T("me.backup.name"))) {
@@ -99,6 +95,7 @@ struct ProfileScreen: View {
                     Text(T("me.privacy.footer"))
                 }
             }
+            .tint(AppRecipe.ink)  // Designprüfung D12: Knöpfe in Tinte statt Orange
             .navigationTitle(T("tab.me"))
             .manageSubscriptionsSheet(isPresented: $manage)
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .plainText, .text]) { result in

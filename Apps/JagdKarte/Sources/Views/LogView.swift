@@ -14,7 +14,6 @@ struct LogView: View {
     @State private var year = HuntingYear.startYear(of: Date())
     @State private var filter: Species?
     @State private var editingHarvest: Harvest?
-    @AppStorage("region") private var regionRaw = OnboardingStore.load()["region"] ?? HuntingRegion.he.rawValue
 
     private var yearRange: Range<Date> { HuntingYear.range(startYear: year) }
     private var yearHarvests: [Harvest] { harvests.filter { yearRange.contains($0.date) && (filter == nil || $0.species == filter) } }
@@ -125,9 +124,7 @@ struct LogView: View {
             .padding(.vertical, 6)
         } footer: {
             // Nachprüfung P6: Jagdjahr nach deutschem Recht – für Österreich und die Schweiz kennzeichnen.
-            Text([T("log.year.footer", HuntingYear.title(startYear: year)),
-                  [HuntingRegion.at, .ch].contains(HuntingRegion(rawValue: regionRaw)) ? T("law.deOnly") : nil]
-                    .compactMap { $0 }.joined(separator: " "))
+            Text(T("log.year.footer", HuntingYear.title(startYear: year)) + " " + T("law.deOnly"))
         }
     }
 

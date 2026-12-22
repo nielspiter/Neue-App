@@ -48,7 +48,7 @@ struct HarvestForm: View {
     @State private var sex: Sex = .male
     @State private var age: AgeClass = .yearling
     @State private var weight: Double = 0
-    @State private var date = Date()
+    @State private var date = ScreenshotSupport.now
     @State private var seat: UUID?
     @State private var hunt: HuntType = .stand
     @State private var note = ""

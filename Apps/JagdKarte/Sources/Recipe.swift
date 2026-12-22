@@ -137,20 +137,12 @@ enum AppRecipe {
         freeNote: T("paywall.free")
     )
 
-    /// Fragebogen kurz: Begrüßung, Rolle. Bundesland-Frage entfällt bis zu geprüften Jagdzeiten (Prüfung P6, Designprüfung D11); Auswahl unter „Ich“.
+    /// Fragebogen nur Begrüßung: Bundesland- und Rollen-Frage hatten keine Wirkung (Prüfung P6, Nachprüfung R2) und kommen erst mit geprüften Jagdzeiten zurück.
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
                 kind: .info(systemImage: "map", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
-                id: "role", title: T("q.role.title"), subtitle: T("q.role.sub"),
-                kind: .choice([
-                    OnboardingOption("tenant", title: T("q.role.tenant"), systemImage: "key"),
-                    OnboardingOption("guest", title: T("q.role.guest"), systemImage: "person.badge.key"),
-                    OnboardingOption("new", title: T("q.role.new"), systemImage: "graduationcap")
-                ])
             )
         ]
     }

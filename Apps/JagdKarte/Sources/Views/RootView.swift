@@ -77,7 +77,9 @@ struct RootView: View {
             location.request()
             switch ScreenshotSupport.open {
             case "menu": showMenu = true
-            case "harvest": openEntry(.harvest, nil, nil)
+            // Foto zeigt den häufigsten Weg: Abschuss vom Sitz aus (Sitzname statt Koordinaten).
+            case "harvest":
+                if let f = facilities.first(where: { $0.name == "Bachsitz" }) { openEntry(.harvest, f.coord, f.id) } else { openEntry(.harvest, nil, nil) }
             case "sighting": openEntry(.sighting, nil, nil)
             case "facility": openEntry(.facility, nil, nil)
             case "draw": openEntry(.revier, nil, nil)

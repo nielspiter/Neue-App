@@ -23,8 +23,8 @@ Regeln für diesen Text:
   (`weeklyID: nil`), 7 Tage gratis nur beim Jahresabo für neue Abonnenten (`trialDays: 7`).
 - Keine Konkurrenten, keine fremden App- oder Markennamen in Stichwörtern und Bildern (Richtlinie 2.3.7), keine Sterne, keine
   Nutzerzahlen (Messlatte Nr. 38). „Apple-Karten“ steht nur als Quelle des Kartenbilds in der Beschreibung.
-- Die App ist für die Jagd in Deutschland, Österreich und der Schweiz gebaut (Bundesland/Land-Auswahl, § 19 BJagdG). Das steht
-  in jeder Sprache ehrlich dabei.
+- Rechtsangaben (Nachtzeit § 19, Jagdjahr § 11) folgen dem deutschen Bundesjagdgesetz; die App sagt das in jeder Sprache,
+  für Österreich und die Schweiz gelten eigene Regeln (Prüfung 22.12.). Eine Bundesland-Auswahl gibt es erst mit geprüften Jagdzeiten.
 - Stichwörter: höchstens 100 Zeichen, kommagetrennt ohne Leerzeichen nach Kommas, keine Wörter aus Name oder Untertitel doppelt.
 
 Längen sind am 14.12.2026 mit Python (`len()`) nachgezählt: Name und Untertitel höchstens 30, Werbetext höchstens 170,
@@ -454,7 +454,7 @@ PREMIUM
   übrigen Sprachen nicht verwenden.
 - Store-Texte FR, ES, IT, PT, NL, PL von einem zweiten Modell oder Muttersprachlern gegenlesen lassen (Jagd-Fachwörter, Stichwörter
   je Markt). Klären, ob die Store-Einträge außerhalb von DE/AT/CH überhaupt veröffentlicht werden sollen, da die App für die Jagd in
-  Deutschland, Österreich und der Schweiz gebaut ist (Bundesland/Land-Auswahl, § 19 BJagdG).
+  Deutschland gebaut ist (Rechtsangaben nach deutschem Bundesjagdgesetz; AT/CH haben eigene Regeln).
 - Name und Anschrift in `docs/jagdkarte/privacy.html`, Support-Adresse in `support.html` (Inhaber); Datenschutz-Link vorher prüfen.
 - Später, erst nach Bau und Bildschirmfotos bewerben: Wind-Vorhersage (WeatherKit), geprüfte Jagdzeiten je Land, Heatmap nach
   Tageszeit, Webversion mit iCloud-Abgleich.

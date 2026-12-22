@@ -122,7 +122,7 @@ gesetzt. Das ist der eigene Nutzen gegenüber dem Leitbild (dort Wind nur als Za
 **Nutzerziel:** Reviere verwalten, Sprache wählen, Daten sichern und einlesen, Abo, Rechtliches.
 
 **Warum so:** Oben die Reviere mit kleinem Umriss und Hektarzahl (erkennbar ohne Namen), dann Sprache, Sicherung als zwei Knöpfe
-nebeneinander (Sichern / Einlesen), dann Kern-Einstellungen. Restkritik Runde 5 („wirkt wie Vorlage“) ist bekannt; bewusst schlicht,
+als Zeilen (Sichern / Einlesen, seit 22.12.), dann Kern-Einstellungen. Restkritik Runde 5 („wirkt wie Vorlage“) ist bekannt; bewusst schlicht,
 weil die Seite selten geöffnet wird.
 
 **Alternativen:**
@@ -136,7 +136,7 @@ weil die Seite selten geöffnet wird.
 ![Begrüßung](../../docs/screenshots/JagdKarte-1-begruessung.jpg) ![Plan](../../docs/screenshots/JagdKarte-2-plan.jpg) ![Bezahlseite](../../docs/screenshots/JagdKarte-8-bezahlseite.jpg)
 
 Kern-Bausteine (`OnboardingFlow` Kacheln zentriert, Einstieg „Plan, dann App“, Bezahlseite „Zeitleiste“ mit ehrlicher Gratis-Zeile).
-Fragebogen kurz (Begrüßung, Bundesland, Anzahl Reviere), weil Jäger sofort zur Karte wollen. Alternativen sind die übrigen
+Fragebogen nur Begrüßung (Bundesland- und Rollen-Frage am 22.12. entfernt, weil ohne Wirkung), weil Jäger sofort zur Karte wollen. Alternativen sind die übrigen
 Kern-Ausführungen in `LayoutVariants` (`docs/VARIANTEN.md`).
 
 ## Offen / bekannt

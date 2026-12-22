@@ -305,7 +305,7 @@ enum HuntingYear {
     }
 }
 
-/// Bundesländer und Nachbarländer (für Altersklassen-Bezeichnungen und spätere Jagdzeiten-Tabellen).
+/// Bundesländer und Nachbarländer (für spätere, geprüfte Jagdzeiten-Tabellen; derzeit ohne Auswahl in der App).
 enum HuntingRegion: String, CaseIterable, Identifiable, Codable, Sendable {
     case bw, by, be, bb, hb, hh, he, mv, ni, nw, rp, sl, sn, st, sh, th, at, ch
 
