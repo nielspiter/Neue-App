@@ -87,6 +87,22 @@ struct WelcomeView: View {
     }
 }
 
+/// Einstellungen der App (nur lokal).
+enum Prefs {
+    static let focusKey = "restitu.focus"
+    static let remindersKey = "restitu.reminders"
+    static let appearanceKey = "restitu.appearance"
+}
+
+/// Navigation zwischen den Reitern.
+@MainActor
+@Observable
+final class AppNav {
+    enum Tab: String, CaseIterable { case deadlines, check, proceedings, files, me }
+    var tab: Tab = .deadlines
+    var openCase: CaseFile?
+}
+
 /// Nach „Als gesendet“ (Sammelklagen-P3): beim ersten Mal die iOS-Abfrage für Mitteilungen zeigen, dann die Erinnerung planen.
 enum SentFlow {
     static var remindersOn: Bool { UserDefaults.standard.object(forKey: Prefs.remindersKey) as? Bool ?? true }
