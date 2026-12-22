@@ -8,7 +8,9 @@ APP="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="${1:-${DERIVED_FILE_DIR:-$(mktemp -d)}}/e-rechnung"
 RULES="$APP/qa/regelwerk"
 OUT="$WORK/xml"
-rm -rf "$OUT" "$WORK/berichte"; mkdir -p "$OUT" "$WORK/berichte"
+rm -rf "$OUT" "$WORK/berichte"
+[ -z "${UNLOCALIZED_RESOURCES_FOLDER_PATH:-}" ] || rm -f "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/e-rechnung-pruefung.txt"
+mkdir -p "$OUT" "$WORK/berichte"
 
 fail() { echo "error: E-Rechnung: $*" >&2; exit 1; }
 
@@ -82,4 +84,10 @@ for file in "$OUT"/*.xml; do
   else echo "error: E-Rechnung $(basename "$file" .xml): UNGÜLTIG"; echo "$text"; BAD=1; fi
 done
 [ "$BAD" = 0 ] || exit 1
-echo "E-Rechnung: $COUNT Beispiele gültig nach Schema CII D16B, EN 16931 (CEN 1.3.16) und XRechnung 3.0.2"
+DONE="E-Rechnung: $COUNT Beispiele gültig nach Schema CII D16B, EN 16931 (CEN 1.3.16) und XRechnung 3.0.2"
+echo "$DONE"
+# Beleg ins Testpaket legen: `ZZXRechnungExportTests` verlangt ihn und schreibt ihn ins Protokoll.
+if [ -n "${UNLOCALIZED_RESOURCES_FOLDER_PATH:-}" ]; then
+  mkdir -p "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
+  { ls "$OUT" | sed 's/\.xml$/ gültig/'; echo "$DONE"; } > "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/e-rechnung-pruefung.txt"
+fi

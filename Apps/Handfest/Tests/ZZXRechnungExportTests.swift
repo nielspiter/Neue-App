@@ -13,4 +13,12 @@ final class ZZXRechnungExportTests: XCTestCase {
         }
         XCTAssertEqual(samples.count, 13)
     }
+
+    /// Der Bauschritt legt seinen Beleg ins Testpaket. Fehlt er, lief die Prüfung nicht, und der Lauf wird rot.
+    func testOfficialRuleCheckRanBeforeTheseTests() throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "e-rechnung-pruefung", withExtension: "txt"))
+        let report = try String(contentsOf: url, encoding: .utf8)
+        print(report)
+        for sample in EInvoiceCases.all() { XCTAssertTrue(report.contains("\(sample.name) gültig"), sample.name) }
+    }
 }
