@@ -8,7 +8,7 @@ Entscheidungsweg: `koordination/entscheidungen/sammelklagen.md` (Zweig `claude/p
   wird auf dem iPhone erkannt – oder alles eintippen. Ergebnis mit Betrag, Rechenweg und Quelle; dazu, welche Voraussetzungen erfüllt sind und wovon es noch abhängt.
 - **Eigener Brief:** fertiger Brief an Fluggesellschaft oder Bahn in der gewählten Sprache, zum Kopieren, Teilen oder Mailen. Sie schicken ihn selbst –
   das Geld kommt direkt zu Ihnen, **ohne 20–35 % Provision** wie bei Flightright oder AirHelp.
-- **Fristen-Wache:** „Ball im Feld“ zeigt, wer am Zug ist (Sie oder die Gesellschaft) und wie viele Tage offen sind; danach Erinnerung → kostenlose Schlichtung (Schlichtungsstelle Reise & Verkehr); Erinnerung am Morgen nach
+- **Fristen-Wache:** das „Fristband“ zeigt jeden Tag der Frist (verstrichene gefüllt, „heute“ markiert) mit Brief-Tag und Fristende; danach Erinnerung → kostenlose Schlichtung (Schlichtungsstelle Reise & Verkehr); Erinnerung am Morgen nach
   Fristende und 60 Tage vor der Verjährung.
 - **Sammelklagen in Deutschland:** eine Liste von Verbandsklagen (z. B. 1&1, Vodafone, Meta, Fernwärme) mit Gericht, Aktenzeichen und Stand der
   Anmeldung laut Verbraucherzentrale. Die Angaben sind noch nicht im Register des Bundesamts für Justiz nachgesehen, deshalb steht bei jeder „Angaben prüfen“.

@@ -279,8 +279,13 @@
 "band.sent" = "%@ · Lettera";
 "band.deadline" = "%@ · Scadenza";
 "band.a11y" = "Scadenza: giorno %1$d di %2$d, termina il %3$@.";
-"me.header.one" = "recuperato nel %1$@ · %2$d pratica, %3$d aperte";
-"me.header.other" = "recuperato nel %1$@ · %2$d pratiche, %3$d aperte";
 "proc.line.one" = "Aggiornato al %1$@ · %2$d voce non ancora verificata nel registro";
 "proc.line.other" = "Aggiornato al %1$@ · %2$d voci non ancora verificate nel registro";
 "proc.unverified.title" = "Non ancora verificato nel registro";
+"why.flight.outOfScope" = "Il volo non rientra nel diritto UE: né partenza dall’UE né arrivo nell’UE con una compagnia aerea UE.";
+"band.reminder" = "%@ · Sollecito";
+"band.a11y.today" = "Lettera inviata oggi, scadenza il %@.";
+"band.a11y.today.reminder" = "Sollecito inviato oggi, scadenza il %@.";
+"band.a11y.overdue" = "Scadenza superata dal %@.";
+"me.header" = "recuperato nel %1$@ · pratiche: %2$d · aperte: %3$d";
+"welcome.example.party" = "La compagnia aerea";

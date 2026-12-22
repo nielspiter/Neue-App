@@ -279,8 +279,13 @@
 "band.sent" = "%@ · Carta";
 "band.deadline" = "%@ · Prazo";
 "band.a11y" = "Prazo: dia %1$d de %2$d, termina a %3$@.";
-"me.header.one" = "recuperado em %1$@ · %2$d processo, %3$d em aberto";
-"me.header.other" = "recuperado em %1$@ · %2$d processos, %3$d em aberto";
 "proc.line.one" = "Dados de %1$@ · %2$d entrada ainda não verificada no registo";
 "proc.line.other" = "Dados de %1$@ · %2$d entradas ainda não verificadas no registo";
 "proc.unverified.title" = "Ainda não verificado no registo";
+"why.flight.outOfScope" = "O voo não está abrangido pelo direito da UE: não partiu da UE nem chegou à UE com uma companhia aérea da UE.";
+"band.reminder" = "%@ · Lembrete";
+"band.a11y.today" = "Carta enviada hoje, prazo até %@.";
+"band.a11y.today.reminder" = "Lembrete enviado hoje, prazo até %@.";
+"band.a11y.overdue" = "Prazo expirado desde %@.";
+"me.header" = "recuperado em %1$@ · processos: %2$d · em aberto: %3$d";
+"welcome.example.party" = "A companhia aérea";

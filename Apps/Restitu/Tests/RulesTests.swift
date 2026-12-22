@@ -51,7 +51,9 @@ final class RulesTests: XCTestCase {
 
     func testInboundNonEUCarrierNotCovered() {
         let r = flight(6200, 300, dep: false, arr: true, carrier: false)
-        XCTAssertEqual(r.verdict, .unlikely); XCTAssertEqual(r.reasonKeys, ["why.flight.scope"])
+        XCTAssertEqual(r.verdict, .unlikely); XCTAssertEqual(r.reasonKeys, ["why.flight.outOfScope"])
+        XCTAssertFalse(r.reasonKeys.contains("why.flight.scope"), "kein „fällt unter das EU-Recht“ außerhalb des Geltungsbereichs")
+        XCTAssertEqual(ReasonKind.of("why.flight.outOfScope"), .limit)
     }
 
     func testInboundEUCarrierCovered() { XCTAssertEqual(flight(6200, 300, dep: false, arr: true, carrier: true).low, 600) }

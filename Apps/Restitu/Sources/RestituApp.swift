@@ -87,13 +87,13 @@ struct WelcomeView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    /// Beispiel, wie die App eine Frist zeigt (fester Beispielfall, keine echten Daten).
+    /// Beispiel, wie die App eine Frist zeigt (fester Beispielfall ohne echte Marke, keine echten Daten).
     private var exampleCard: some View {
         let now = Date.now
         let start = Calendar.current.date(byAdding: .day, value: -26, to: now) ?? now
         let end = Calendar.current.date(byAdding: .day, value: 4, to: now) ?? now
         return VStack(alignment: .leading, spacing: 16) {
-            LeadSentence.text(party: "Lufthansa", days: 4, amount: 400, overdue: false, size: 20)
+            LeadSentence.text(party: T("welcome.example.party"), days: 4, amount: 400, overdue: false, size: 20)
                 .fixedSize(horizontal: false, vertical: true)
             Fristband(total: Deadlines.firstDays, elapsed: Deadlines.firstDays - 4, start: start, end: end)
         }

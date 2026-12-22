@@ -147,12 +147,9 @@ struct CaseDetailView: View {
     }
 
     private var reasons: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
             Text(T("case.why")).font(Typo.text(13, .medium, .footnote)).foregroundStyle(Palette.muted)
-            ForEach(file.reasonKeys, id: \.self) { k in
-                Text("– " + T(k)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            ForEach(Array(file.reasonKeys.enumerated()), id: \.element) { i, k in ReasonRow(key: k, divider: i > 0) }
             if !file.sourceKey.isEmpty {
                 Text(T(file.sourceKey)).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
             }

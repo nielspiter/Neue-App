@@ -41,8 +41,11 @@ struct DeadlinesView: View {
                 .accessibilityIdentifier("leadSentence")
             // Lauf 5 D1/D6: Fristband direkt unter dem Satz, darunter eine graue Zeile „LH 1172 · FRA → LIS“.
             if let band = Fristband(file: c) { band }
-            Text(routeLine(c)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.subtle)
-                .lineLimit(1).minimumScaleFactor(0.85)
+            let route = routeLine(c)
+            if !route.isEmpty {
+                Text(route).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.subtle)
+                    .lineLimit(1).minimumScaleFactor(0.85)
+            }
             VStack(spacing: 4) {
                 MainButton(title: T(overdue ? "deadlines.remind" : "deadlines.open")) {
                     if overdue { letterFor = c } else { nav.openCase = c }
@@ -176,9 +179,21 @@ enum LeadSentence {
             .foregroundColor(Palette.ink)
     }
 
+    /// „LH 1172 · FRA → LIS“. Flug ohne Nummer: keine Kennung (nicht nur „LH“); Strecke nur mit beiden Flughäfen.
+    /// Bahn/Bus: nur die Zugnummer („ICE 123“) oder nichts. Leer = Zeile entfällt.
     static func routeLine(_ c: CaseFile) -> String {
-        var parts = [c.reference]
-        if !c.origin.isEmpty { parts.append("\(c.origin) → \(c.destination)") }
-        return parts.filter { !$0.isEmpty }.joined(separator: " · ")
+        let ref = c.reference.trimmingCharacters(in: .whitespaces)
+        var parts: [String] = []
+        switch c.kind {
+        case .flight:
+            if ref.contains(where: \.isNumber) { parts.append(ref) }
+            let from = c.origin.trimmingCharacters(in: .whitespaces), to = c.destination.trimmingCharacters(in: .whitespaces)
+            if !from.isEmpty, !to.isEmpty { parts.append("\(from) → \(to)") }
+        case .rail, .bus:
+            if !ref.isEmpty { parts.append(ref) }
+        case .proceeding:
+            break
+        }
+        return parts.joined(separator: " · ")
     }
 }

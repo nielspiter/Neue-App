@@ -423,7 +423,7 @@ final class RestituTests: XCTestCase {
             "it": #"\b(tu|ti|tuo|tua|tuoi|tue)\b"#,
             "pt": #"\b(tu|teu|tua|teus|tuas|te)\b"#,
             "nl": #"\b(je|jij|jouw)\b"#,
-            "pl": #"(\b(ci|ty|twój|twoje|twoja|twoich|twoją|cię|tobie)\b|\w+(isz|esz)\b)"#
+            "pl": #"(\b(ci|ty|twój|twoje|twoja|twoich|twoją|cię|tobie|spróbuj|wybierz|sprawdź)\b|\w+(isz|esz)\b)"#
         ]
         let prefixes = ["paywall.", "trial.", "settings.", "common.", "plan.", "period."]
         XCTAssertGreaterThanOrEqual(CoreTextsFormal.texts(for: "de").count, 40)
@@ -510,17 +510,61 @@ final class RestituTests: XCTestCase {
         XCTAssertEqual(PluralRule.category(7, language: "pl"), "other")
         for lang in AppLang.codes {
             defaults.set(lang, forKey: AppLang.key)
-            for key in ["proc.line", "me.header"] {
-                let one = key == "proc.line" ? TPlural(key, count: 1, "21.12.", 1) : TPlural(key, count: 1, "2026", 1, 1)
-                XCTAssertFalse(one.contains(key), "\(lang) \(key)")
-            }
+            XCTAssertFalse(TPlural("proc.line", count: 1, "21.12.", 1).contains("proc.line"), lang)
+            // „Ich“-Kopf als Bezeichnung + Zahl: für (1,1), (4,1), (4,2) gleiche Form, nur die Zahlen ändern sich.
+            let a = T("me.header", "2026", 1, 1), b = T("me.header", "2026", 4, 1), c = T("me.header", "2026", 4, 2)
+            XCTAssertFalse(a.contains("me.header"), lang)
+            XCTAssertEqual(a.filter { !$0.isNumber }, b.filter { !$0.isNumber }, lang)
+            XCTAssertEqual(b.filter { !$0.isNumber }, c.filter { !$0.isNumber }, lang)
         }
         defaults.set("en", forKey: AppLang.key)
         XCTAssertTrue(TPlural("proc.line", count: 1, "12/21", 1).contains("1 entry not"))
         XCTAssertTrue(TPlural("proc.line", count: 7, "12/21", 7).contains("7 entries not"))
         defaults.set("de", forKey: AppLang.key)
-        XCTAssertEqual(TPlural("me.header", count: 4, "2026", 4, 2), "zurückgeholt 2026 · 4 Akten, 2 offen")
-        XCTAssertEqual(TPlural("me.header", count: 1, "2026", 1, 1), "zurückgeholt 2026 · 1 Akte, 1 offen")
+        XCTAssertEqual(T("me.header", "2026", 4, 2), "zurückgeholt 2026 · Akten: 4 · offen: 2")
+        XCTAssertEqual(T("me.header", "2026", 1, 1), "zurückgeholt 2026 · Akten: 1 · offen: 1")
+    }
+
+    /// Lauf 6: Gründe haben eine Art; einschränkende Gründe bekommen keinen Haken.
+    func testReasonKinds() {
+        for key in ReasonKind.limiting { XCTAssertNotEqual(T(key), key, key) }
+        XCTAssertEqual(ReasonKind.of("why.flight.over3h"), .met)
+        XCTAssertEqual(ReasonKind.of("why.flight.band400"), .met)
+        XCTAssertEqual(ReasonKind.of("why.flight.under3h"), .limit)
+        XCTAssertEqual(ReasonKind.of("why.cause.unknown"), .limit)
+        XCTAssertEqual(ReasonKind.of("why.flight.outOfScope"), .limit)
+        var input = CheckInput()
+        input.carrier = "EK"; input.from = "JFK"; input.to = "DXB"; input.distanceKm = 11000
+        input.departsEU = false; input.arrivesEU = false; input.delayMinutes = 300
+        let r = input.assess()
+        XCTAssertEqual(r?.reasonKeys, ["why.flight.outOfScope"])
+        XCTAssertFalse(r?.reasonKeys.contains("why.flight.scope") ?? true)
+    }
+
+    /// Lauf 6: Zeile unter dem Fristband nur mit echten Angaben.
+    func testRouteLine() {
+        let f = CaseFile(kind: .flight, counterparty: "Lufthansa", reference: "LH 1172")
+        f.origin = "FRA"; f.destination = "LIS"
+        XCTAssertEqual(LeadSentence.routeLine(f), "LH 1172 · FRA → LIS")
+        f.destination = ""
+        XCTAssertEqual(LeadSentence.routeLine(f), "LH 1172")
+        XCTAssertEqual(LeadSentence.routeLine(CaseFile(kind: .flight, counterparty: "Lufthansa", reference: "LH")), "")
+        XCTAssertEqual(LeadSentence.routeLine(CaseFile(kind: .rail, counterparty: "DB", reference: "ICE 123")), "ICE 123")
+        XCTAssertEqual(LeadSentence.routeLine(CaseFile(kind: .bus, counterparty: "Flix")), "")
+    }
+
+    /// Lauf 6: Vorlesetext des Fristbands am ersten Tag, nach Fristende und bei Frist 2.
+    func testFristbandAccessibility() {
+        let defaults = UserDefaults.standard
+        let previous = defaults.string(forKey: AppLang.key)
+        defer { defaults.set(previous, forKey: AppLang.key) }
+        defaults.set("de", forKey: AppLang.key)
+        let end = Date.now.addingTimeInterval(30 * 86_400)
+        XCTAssertTrue(Fristband.a11y(total: 30, elapsed: 0, end: end, isReminder: false, overdue: false).hasPrefix("Brief heute gesendet"))
+        XCTAssertTrue(Fristband.a11y(total: 14, elapsed: 0, end: end, isReminder: true, overdue: false).hasPrefix("Erinnerung heute gesendet"))
+        XCTAssertTrue(Fristband.a11y(total: 30, elapsed: 30, end: end, isReminder: false, overdue: true).hasPrefix("Frist seit"))
+        XCTAssertTrue(Fristband.a11y(total: 30, elapsed: 26, end: end, isReminder: false, overdue: false).hasPrefix("Frist: Tag 26 von 30"))
+        XCTAssertFalse(Fristband.a11y(total: 30, elapsed: 0, end: end, isReminder: false, overdue: false).contains("Tag 0"))
     }
 
     /// Lauf 5 D1: Fristband verhältnisgleich – ein Stück je Fristtag, verstrichene Tage gefüllt, „heute“ an der Grenze.

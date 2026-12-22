@@ -279,8 +279,13 @@
 "band.sent" = "%@ · Brief";
 "band.deadline" = "%@ · Termijn";
 "band.a11y" = "Termijn: dag %1$d van %2$d, eindigt op %3$@.";
-"me.header.one" = "teruggekregen in %1$@ · %2$d dossier, %3$d open";
-"me.header.other" = "teruggekregen in %1$@ · %2$d dossiers, %3$d open";
 "proc.line.one" = "Stand %1$@ · %2$d item nog niet in het register gecontroleerd";
 "proc.line.other" = "Stand %1$@ · %2$d items nog niet in het register gecontroleerd";
 "proc.unverified.title" = "Nog niet in het register gecontroleerd";
+"why.flight.outOfScope" = "De vlucht valt niet onder het EU-recht: geen vertrek uit de EU en geen aankomst in de EU met een EU-luchtvaartmaatschappij.";
+"band.reminder" = "%@ · Herinnering";
+"band.a11y.today" = "Brief vandaag verstuurd, termijn tot %@.";
+"band.a11y.today.reminder" = "Herinnering vandaag verstuurd, termijn tot %@.";
+"band.a11y.overdue" = "Termijn verlopen sinds %@.";
+"me.header" = "teruggekregen in %1$@ · dossiers: %2$d · open: %3$d";
+"welcome.example.party" = "De luchtvaartmaatschappij";

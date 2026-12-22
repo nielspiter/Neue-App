@@ -62,16 +62,22 @@ struct ProceedingsView: View {
         let day = store.updated.map { $0.formatted(.dateTime.day(.twoDigits).month(.twoDigits).locale(AppLang.locale)) } ?? "–"
         let unverified = list.filter { !$0.verified }.count
         let text = unverified > 0 ? TPlural("proc.line", count: unverified, day, unverified) : T("proc.updated", day)
-        return Button { if unverified > 0 { explainUnverified = true } } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(text).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.subtle)
-                    .fixedSize(horizontal: false, vertical: true)
-                if unverified > 0 {
-                    Image(systemName: "info.circle").font(.footnote).foregroundStyle(Palette.subtle)
-                }
+        let line = HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(text).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.subtle)
+                .fixedSize(horizontal: false, vertical: true)
+            if unverified > 0 {
+                Image(systemName: "info.circle").font(.footnote).foregroundStyle(Palette.subtle)
             }
         }
-        .buttonStyle(.plain)
+        // Nur antippbar, wenn es etwas zu erklären gibt; sonst einfacher Text (kein Knopf für VoiceOver).
+        return Group {
+            if unverified > 0 {
+                Button { explainUnverified = true } label: { line }
+                    .buttonStyle(.plain)
+            } else {
+                line
+            }
+        }
         .accessibilityIdentifier("catalogLine")
         .alert(T("proc.unverified.title"), isPresented: $explainUnverified) {
             Button(T("common.done"), role: .cancel) {}

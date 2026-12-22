@@ -32,6 +32,21 @@ enum Cause: String, Codable, CaseIterable {
     case extraordinary
 }
 
+/// Art eines Grundes: erfüllt (Haken) oder einschränkend/verneinend (neutrales Zeichen).
+enum ReasonKind: Equatable {
+    case met, limit
+
+    /// Einschränkende oder verneinende Gründe; alle übrigen gelten als erfüllt.
+    static let limiting: Set<String> = [
+        "why.flight.outOfScope", "why.flight.under3h", "why.flight.notice14", "why.flight.longhaulHalf",
+        "why.flight.cancelUnknownNotice", "why.cause.extraordinary", "why.cause.unknown",
+        "why.rail.under60", "why.rail.min4", "why.rail.forceMajeure",
+        "why.bus.under250", "why.bus.under120", "why.bus.choiceOffered"
+    ]
+
+    static func of(_ key: String) -> ReasonKind { limiting.contains(key) ? .limit : .met }
+}
+
 struct Assessment: Equatable {
     var verdict: Verdict
     var certainty: Certainty
@@ -162,7 +177,7 @@ enum FlightRules {
         let applies = f.departsInScope || (f.arrivesInScope && f.carrierInScope)
         guard applies else {
             return Assessment(verdict: .unlikely, certainty: .high, low: 0, high: 0, sourceKey: source,
-                              reasonKeys: ["why.flight.scope"], distanceKm: f.distanceKm)
+                              reasonKeys: ["why.flight.outOfScope"], distanceKm: f.distanceKm)
         }
         let full = band(distanceKm: f.distanceKm, bothInScope: f.departsInScope && f.arrivesInScope)
 

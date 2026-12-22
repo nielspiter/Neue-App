@@ -218,19 +218,9 @@ struct CheckView: View {
                     .font(Typo.value(48, .largeTitle)).foregroundStyle(Palette.ink)
                     .accessibilityIdentifier("resultAmount")
             }
-            // Lauf 5 D3: Gründe als Zeilen mit Haken (16 pt, Akzent), Text 15 pt.
+            // Gründe als Zeilen: Haken nur für Erfülltes, neutrales Zeichen für Einschränkungen (Lauf 6).
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(r.reasonKeys.enumerated()), id: \.element) { i, key in
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Image(systemName: "checkmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.accent)
-                            .accessibilityHidden(true)
-                        Text(T(key)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.vertical, 10)
-                    .overlay(alignment: .top) { if i > 0 { Rectangle().fill(Palette.line).frame(height: 1) } }
-                }
+                ForEach(Array(r.reasonKeys.enumerated()), id: \.element) { i, key in ReasonRow(key: key, divider: i > 0) }
             }
             Text(T("check.source", T(r.sourceKey), T("certainty.\(r.certainty.rawValue)")))
                 .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)

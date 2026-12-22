@@ -78,9 +78,9 @@ struct ProfileView: View {
     private var year: Int { Calendar.current.component(.year, from: .now) }
     private var recovered: Double { Ledger.recovered(cases, year: year) }
 
-    /// „zurückgeholt 2026 · 4 Akten, 2 offen“
+    /// „zurückgeholt 2026 · Akten: 4 · offen: 2“ (Bezeichnung + Zahl: keine Ein-/Mehrzahl-Fehler)
     private var summary: String {
-        TPlural("me.header", count: cases.count, String(year), cases.count, cases.filter(\.isOpen).count)
+        T("me.header", String(year), cases.count, cases.filter(\.isOpen).count)
     }
 
     private func deleteAll() {

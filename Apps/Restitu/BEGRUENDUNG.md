@@ -51,7 +51,7 @@ Grundstile `…/v2/bilder/grundstil-1..5.png`, umschaltbare Vorschau `…/v2/aus
 
 ## 4 Fall (Akte) und Brief – `Restitu-6-fall.jpg`, `Restitu-6b-brief.jpg`
 - **Ziel:** wissen, wo der Fall steht, und mit einem Tipp den nächsten Schritt tun (Brief, Erinnerung, Schlichtung, „Geld ist da“).
-- **Warum so (V2 „Fristfaden über dem eigenen Brief“; Fristfaden inzwischen ersetzt durch „Ball im Feld“):** 94 Punkte, höchster Wert. Markenzeichen Fristfaden Geschickt → Frist 1 → Frist 2 → Schlichtung.
+- **Warum so (V2 „Fristfaden über dem eigenen Brief“; Fristfaden inzwischen ersetzt durch das „Fristband“: ein Stück je Fristtag, verstrichene Tage gefüllt, „heute“ als Kreis, darunter Brief-Tag und Fristende):** 94 Punkte, höchster Wert. Markenzeichen Fristfaden Geschickt → Frist 1 → Frist 2 → Schlichtung.
   Brief als eigener Vollbildschirm mit feiner Unterstreichung der zu prüfenden Felder (Auflage 2), IBAN nur als Platzhalter (wird nie gespeichert, Astra-Einwand).
   Ein breiter Hauptknopf + Textlink „Geld ist da“ (Auflage 3). Schlichtung: Schlichtungsstelle Reise & Verkehr (früher söp, Name 2024 geändert, Link angepasst).
 - **Alternativen:** V3 Amtsformular Feld für Feld (`4-3.jpg`, besser für die BfJ-Anmeldung), V4 Ein Schritt pro Seite (`4-4.jpg`, besser für Ungeübte); Marktführer `4-1.jpg`.

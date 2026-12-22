@@ -8,6 +8,10 @@ struct Fristband: View {
     let elapsed: Int
     let start: Date
     let end: Date
+    /// Frist 2: Start ist die Erinnerung, nicht der Brief.
+    var isReminder = false
+    /// Frist schon abgelaufen (nicht nur letzter Tag).
+    var overdue = false
 
     /// Tage der laufenden Frist und davon verstrichene (heute mitgezählt bis gestern). Ohne laufende Frist: nil.
     static func days(_ c: CaseFile, now: Date = .now) -> (total: Int, elapsed: Int)? {
@@ -20,18 +24,28 @@ struct Fristband: View {
     /// Lage von „heute“ (0 = Brief, 1 = Fristende): genau der verstrichene Anteil.
     static func fraction(total: Int, elapsed: Int) -> Double { total > 0 ? Double(min(max(elapsed, 0), total)) / Double(total) : 0 }
 
-    init(total: Int, elapsed: Int, start: Date, end: Date) {
+    init(total: Int, elapsed: Int, start: Date, end: Date, isReminder: Bool = false, overdue: Bool = false) {
         self.total = max(total, 1)
         self.elapsed = min(max(elapsed, 0), max(total, 1))
         self.start = start
         self.end = end
+        self.isReminder = isReminder
+        self.overdue = overdue
     }
 
     /// Für eine Akte mit laufender Frist.
     init?(file: CaseFile, now: Date = .now) {
         guard let d = Self.days(file, now: now), let end = file.activeDeadline,
               let start = (file.stage == .waitingSecond ? file.remindedAt : file.sentAt) else { return nil }
-        self.init(total: d.total, elapsed: d.elapsed, start: start, end: end)
+        self.init(total: d.total, elapsed: d.elapsed, start: start, end: end, isReminder: file.stage == .waitingSecond,
+                  overdue: Deadlines.daysLeft(until: end, now: now) < 0)
+    }
+
+    /// Vorlesetext: am ersten Tag „Brief heute gesendet …“, nach Fristende „Frist seit … abgelaufen“, sonst „Tag x von y“.
+    static func a11y(total: Int, elapsed: Int, end: Date, isReminder: Bool, overdue: Bool) -> String {
+        if overdue { return T("band.a11y.overdue", end.shortDay) }
+        if elapsed == 0 { return T(isReminder ? "band.a11y.today.reminder" : "band.a11y.today", end.shortDay) }
+        return T("band.a11y", elapsed, total, end.shortDay)
     }
 
     var body: some View {
@@ -62,13 +76,13 @@ struct Fristband: View {
             }
             .frame(height: 34)
             HStack {
-                Text(T("band.sent", day(start))).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.subtle)
+                Text(T(isReminder ? "band.reminder" : "band.sent", day(start))).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.subtle)
                 Spacer(minLength: 8)
                 Text(T("band.deadline", day(end))).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.subtle)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("band.a11y", elapsed, total, end.shortDay))
+        .accessibilityLabel(Self.a11y(total: total, elapsed: elapsed, end: end, isReminder: isReminder, overdue: overdue))
         .accessibilityIdentifier("fristband")
     }
 
@@ -122,6 +136,28 @@ struct Staircase: View {
         .frame(height: 120)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("files.chart.a11y", (values.last ?? 0).money()))
+    }
+}
+
+/// Ein Grund als Zeile: Haken (16 pt, Akzent) für Erfülltes, neutrales Zeichen (16 pt, grau) für Einschränkungen.
+struct ReasonRow: View {
+    let key: String
+    var divider = false
+
+    var body: some View {
+        let met = ReasonKind.of(key) == .met
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: met ? "checkmark" : "minus.circle")
+                .font(.system(size: 16, weight: met ? .semibold : .regular))
+                .foregroundStyle(met ? Palette.accent : Palette.subtle)
+                .accessibilityHidden(true)
+            Text(T(key)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 10)
+        .overlay(alignment: .top) { if divider { Rectangle().fill(Palette.line).frame(height: 1) } }
+        .accessibilityElement(children: .combine)
     }
 }
 

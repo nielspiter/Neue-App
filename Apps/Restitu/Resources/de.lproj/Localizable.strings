@@ -279,8 +279,13 @@
 "band.sent" = "%@ · Brief";
 "band.deadline" = "%@ · Frist";
 "band.a11y" = "Frist: Tag %1$d von %2$d, endet am %3$@.";
-"me.header.one" = "zurückgeholt %1$@ · %2$d Akte, %3$d offen";
-"me.header.other" = "zurückgeholt %1$@ · %2$d Akten, %3$d offen";
 "proc.line.one" = "Stand %1$@ · %2$d Eintrag noch nicht im Register geprüft";
 "proc.line.other" = "Stand %1$@ · %2$d Einträge noch nicht im Register geprüft";
 "proc.unverified.title" = "Noch nicht im Register geprüft";
+"why.flight.outOfScope" = "Der Flug fällt nicht unter das EU-Recht: weder Abflug in der EU noch Ankunft in der EU mit einer EU-Fluggesellschaft.";
+"band.reminder" = "%@ · Erinnerung";
+"band.a11y.today" = "Brief heute gesendet, Frist bis %@.";
+"band.a11y.today.reminder" = "Erinnerung heute gesendet, Frist bis %@.";
+"band.a11y.overdue" = "Frist seit %@ abgelaufen.";
+"me.header" = "zurückgeholt %1$@ · Akten: %2$d · offen: %3$d";
+"welcome.example.party" = "Die Airline";

@@ -279,8 +279,13 @@
 "band.sent" = "%@ · Lettre";
 "band.deadline" = "%@ · Délai";
 "band.a11y" = "Délai : jour %1$d sur %2$d, se termine le %3$@.";
-"me.header.one" = "récupéré en %1$@ · %2$d dossier, %3$d en cours";
-"me.header.other" = "récupéré en %1$@ · %2$d dossiers, %3$d en cours";
 "proc.line.one" = "Au %1$@ · %2$d entrée pas encore vérifiée dans le registre";
 "proc.line.other" = "Au %1$@ · %2$d entrées pas encore vérifiées dans le registre";
 "proc.unverified.title" = "Pas encore vérifié dans le registre";
+"why.flight.outOfScope" = "Le vol n’est pas couvert par le droit de l’UE : ni départ de l’UE, ni arrivée dans l’UE avec une compagnie de l’UE.";
+"band.reminder" = "%@ · Relance";
+"band.a11y.today" = "Lettre envoyée aujourd’hui, délai jusqu’au %@.";
+"band.a11y.today.reminder" = "Relance envoyée aujourd’hui, délai jusqu’au %@.";
+"band.a11y.overdue" = "Délai expiré depuis le %@.";
+"me.header" = "récupéré en %1$@ · dossiers : %2$d · en cours : %3$d";
+"welcome.example.party" = "La compagnie aérienne";

@@ -279,8 +279,13 @@
 "band.sent" = "%@ · Pismo";
 "band.deadline" = "%@ · Termin";
 "band.a11y" = "Termin: dzień %1$d z %2$d, kończy się %3$@.";
-"me.header.one" = "odzyskano w %1$@ · spraw: %2$d, otwartych: %3$d";
-"me.header.other" = "odzyskano w %1$@ · spraw: %2$d, otwartych: %3$d";
 "proc.line.one" = "Stan %1$@ · niesprawdzone w rejestrze: %2$d";
 "proc.line.other" = "Stan %1$@ · niesprawdzone w rejestrze: %2$d";
 "proc.unverified.title" = "Jeszcze niesprawdzone w rejestrze";
+"why.flight.outOfScope" = "Lot nie podlega prawu UE: ani wylot z UE, ani przylot do UE liniami z UE.";
+"band.reminder" = "%@ · Ponaglenie";
+"band.a11y.today" = "Pismo wysłane dziś, termin do %@.";
+"band.a11y.today.reminder" = "Ponaglenie wysłane dziś, termin do %@.";
+"band.a11y.overdue" = "Termin minął %@.";
+"me.header" = "odzyskano w %1$@ · sprawy: %2$d · otwarte: %3$d";
+"welcome.example.party" = "Linia lotnicza";

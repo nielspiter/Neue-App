@@ -279,8 +279,13 @@
 "band.sent" = "%@ · Letter";
 "band.deadline" = "%@ · Deadline";
 "band.a11y" = "Deadline: day %1$d of %2$d, ends on %3$@.";
-"me.header.one" = "recovered in %1$@ · %2$d file, %3$d open";
-"me.header.other" = "recovered in %1$@ · %2$d files, %3$d open";
 "proc.line.one" = "As of %1$@ · %2$d entry not yet checked in the register";
 "proc.line.other" = "As of %1$@ · %2$d entries not yet checked in the register";
 "proc.unverified.title" = "Not yet checked in the register";
+"why.flight.outOfScope" = "The flight is not covered by EU law: it neither departed from the EU nor arrived in the EU with an EU airline.";
+"band.reminder" = "%@ · Reminder";
+"band.a11y.today" = "Letter sent today, deadline %@.";
+"band.a11y.today.reminder" = "Reminder sent today, deadline %@.";
+"band.a11y.overdue" = "Deadline passed on %@.";
+"me.header" = "recovered in %1$@ · files: %2$d · open: %3$d";
+"welcome.example.party" = "The airline";
