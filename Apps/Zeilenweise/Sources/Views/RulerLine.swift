@@ -26,6 +26,9 @@ struct RulerLayout {
     let printed: [String]
     /// Plätze, die Handschrift bleiben (unsicher oder unlesbar).
     let kept: Set<Int>
+    /// Plätze entschiedener Wörter in der Handschrift und im Druck (feine Linie, weiter antippbar).
+    var decided: Set<Int> = []
+    var decidedPrint: Set<Int> = []
     let rows: [Row]
     let width: CGFloat
 
@@ -161,11 +164,11 @@ struct RulerLayout {
     }
 
     /// Welches Wort liegt unter dem Finger?
-    func slot(at point: CGPoint, progress: Double) -> Int? {
+    func place(at point: CGPoint, progress: Double) -> Place? {
         guard !rows.isEmpty else { return nil }
         let index = min(rows.count - 1, max(0, Int(point.y / StyleMetrics.line)))
         let reach: CGFloat = 6
-        return places(row: index, passed: passed(row: index, progress: progress)).first { $0.x - reach <= point.x && point.x <= $0.end + reach }?.slot
+        return places(row: index, passed: passed(row: index, progress: progress)).first { $0.x - reach <= point.x && point.x <= $0.end + reach }
     }
 }
 
@@ -204,6 +207,11 @@ struct RulerLineCanvas: View, Animatable {
         var image = context.resolve(Image(uiImage: ink.image).renderingMode(.template))
         image.shading = .color(Ink.text)
         for place in places {
+            if (place.isPrint ? layout.decidedPrint : layout.decided).contains(place.slot) {
+                var line = Path()
+                line.move(to: CGPoint(x: place.x, y: size.height - 3)); line.addLine(to: CGPoint(x: place.end, y: size.height - 3))
+                context.stroke(line, with: .color(Ink.muted), lineWidth: 1)
+            }
             if place.isPrint {
                 // Druckschrift an der Stelle der Handschrift.
                 let text = Text(layout.printed[place.slot]).font(.system(size: row.fontSize)).foregroundColor(Ink.text)

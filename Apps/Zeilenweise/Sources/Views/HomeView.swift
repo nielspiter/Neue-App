@@ -49,7 +49,7 @@ struct HomeView: View {
             RulerLegend(lines: page.reading.lines).padding(.top, 8)
             if let line {
                 LargeLine(strips: strips?.key == key(document, line) ? strips?.cache : nil, line: line).padding(.top, 20)
-                MarkedLineText(text: page.modern(line), line: line, words: page.openWords(line), font: Typo.reading).padding(.top, 10)
+                MarkedLineText(text: page.modern(line), marks: page.marks(line, .modern), font: Typo.reading).padding(.top, 10)
                 Button { opened = document } label: {
                     Text(Self.continueTitle(line, pages: page.reading.pageCount)).frame(maxWidth: .infinity)
                 }
@@ -59,6 +59,7 @@ struct HomeView: View {
                     // Schon fertig ausgeschnitten (Rückkehr von einer Seite): nichts neu rechnen.
                     if let strips, strips.key == key(document, line), strips.cache.isReady(line) { return }
                     let cache = PageStrips(pages: document.images)
+                    cache.showsPhotos = page.edits.showsPhotoStrips
                     strips = (key(document, line), cache)
                     await cache.prepare([line], in: page)
                 }
@@ -68,7 +69,7 @@ struct HomeView: View {
 
     /// Ändert sich die Zeile oder ihre Lage, wird neu ausgeschnitten.
     private func key(_ document: SavedDocument, _ line: ReadLine) -> String {
-        "\(document.persistentModelID.hashValue)|\(line.id)|\(document.edits.offsets[line.id] ?? 0)"
+        "\(document.persistentModelID.hashValue)|\(line.id)|\(document.edits.offsets[line.id] ?? 0)|\(document.edits.showsPhotoStrips)"
     }
 
     static func continueTitle(_ line: ReadLine, pages: Int) -> String {
@@ -287,7 +288,8 @@ struct DemoReadingScreen: View {
         NavigationStack {
             Group {
                 if let reading = ScreenshotSupport.demoReading() {
-                    ReadingView(reading: reading, images: [], isDemo: true, target: ScreenshotSupport.demoLanguage)
+                    let sample = LineTranslator.sampleReading(reading, in: TargetLanguage.current)
+                    ReadingView(reading: sample.reading, images: [], isDemo: true, target: sample.language)
                 }
             }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }

@@ -39,17 +39,13 @@ struct RootView: View {
             // Reste eines abgebrochenen Teilens vom letzten Mal.
             ExportFolder.clear()
         }
-        .alert(T("limit.title", MonthlyPages.limit), isPresented: $showLimit) {
-            Button(T("common.close"), role: .cancel) {}
-        } message: {
-            Text(T("limit.text", MonthlyPages().renewal.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))))
-        }
+        .limitAlert($showLimit)
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<HandwritingReading, AnyView>(
                 config: AppRecipe.scanConfig(),
                 countsAsScan: { output in
                     // Im Abo zählt die App selbst (der Kern zählt nur Gratis- und Paket-Seiten).
-                    if output.isUsable, core.purchases.hasAccess { MonthlyPages().note(output.fingerprint) }
+                    if output.isUsable, core.purchases.hasAccess { PageAllowance.record(output.fingerprint, month: .own, pack: .own) }
                     return output.isUsable
                 },
                 rejection: { output in
@@ -57,7 +53,7 @@ struct RootView: View {
                 },
                 onClose: { showScan = false }
             ) { scan in
-                AnyView(ResultScreen(scan: scan, onSaved: { tab = "home" }, onLimit: { showScan = false; limitReached() }))
+                AnyView(ResultScreen(scan: scan, onSaved: { tab = "home" }))
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)
@@ -68,24 +64,38 @@ struct RootView: View {
         }
     }
 
-    /// Im Abo sind 300 Seiten im Monat enthalten. Danach öffnet sich statt der Kamera ein Hinweis mit dem nächsten Termin.
+    /// Im Abo sind 300 Seiten im Monat enthalten, danach gelten gekaufte Paket-Seiten. Sind auch die verbraucht, öffnet sich statt
+    /// der Kamera ein Hinweis mit dem nächsten Termin.
     private func scan() {
-        if MonthlyPages.blocks(core) { showLimit = true } else { showScan = true }
-    }
-
-    private func limitReached() {
-        Task { @MainActor in
-            // Warten, bis der Foto-Ablauf geschlossen ist.
-            try? await Task.sleep(for: .milliseconds(700))
-            showLimit = true
-        }
+        if PageAllowance.isBlocked(core) { showLimit = true } else { showScan = true }
     }
 }
 
 extension MonthlyPages {
-    /// Abo aktiv und Monatsmenge verbraucht. Seiten aus einem gekauften Paket gelten nur ohne Abo.
+    static var own: MonthlyPages { MonthlyPages(store: .keychain) }
+}
+
+extension PackPages {
+    static var own: PackPages { PackPages(store: .keychain) }
+}
+
+extension PageAllowance {
+    /// Abo aktiv, Monatsmenge verbraucht und keine Paket-Seite mehr übrig.
     @MainActor
-    static func blocks(_ core: CoreServices) -> Bool { core.purchases.hasAccess && MonthlyPages().isUsedUp }
+    static func isBlocked(_ core: CoreServices) -> Bool {
+        isBlocked(hasPlan: core.purchases.hasAccess, month: .own, packLeft: PackPages.own.left(of: core.gate.paidScansLeft))
+    }
+}
+
+private extension View {
+    /// Hinweis, wenn die Monatsmenge verbraucht ist, mit dem nächsten Termin.
+    func limitAlert(_ isPresented: Binding<Bool>) -> some View {
+        alert(T("limit.title", MonthlyPages.limit), isPresented: isPresented) {
+            Button(T("common.close"), role: .cancel) {}
+        } message: {
+            Text(T("limit.text", MonthlyPages.own.renewal.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))))
+        }
+    }
 }
 
 /// Frisches Ergebnis im Foto-Ablauf: Lesung zeilenweise, „In Mappe“ legt die Seite ab.
@@ -95,14 +105,15 @@ struct ResultScreen: View {
     @Environment(CoreServices.self) private var core
     let scan: ScanResult<HandwritingReading>
     let onSaved: () -> Void
-    let onLimit: () -> Void
     @State private var target = TargetLanguage.current
     @State private var isSaved = false
     @State private var asksToClose = false
+    @State private var asksToRetake = false
+    @State private var showsLimit = false
 
     var body: some View {
         NavigationStack {
-            ReadingView(reading: scan.output, images: scan.images, isDemo: scan.isDemo, target: scan.isDemo ? ScreenshotSupport.demoLanguage : target,
+            ReadingView(reading: shown.reading, images: scan.images, isDemo: scan.isDemo, target: shown.language,
                         onSave: save, onRetake: retake, onDone: scan.close, onSavedChange: { isSaved = $0 })
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -115,17 +126,34 @@ struct ResultScreen: View {
                 } message: {
                     Text(T("result.close.text"))
                 }
+                .confirmationDialog(T("result.close.title"), isPresented: $asksToRetake, titleVisibility: .visible) {
+                    Button(T("result.close.retake"), role: .destructive) { scan.retake() }
+                    Button(T("common.cancel"), role: .cancel) {}
+                } message: {
+                    Text(T("result.close.text"))
+                }
+                .limitAlert($showsLimit)
         }
     }
 
+    /// Die Beispielseite zeigt ihre mitgelieferte Übersetzung in der gewählten Zielsprache.
+    private var shown: (reading: HandwritingReading, language: String) {
+        scan.isDemo ? LineTranslator.sampleReading(scan.output, in: target) : (reading: scan.output, language: target)
+    }
+
     private func retake() {
-        if MonthlyPages.blocks(core) { onLimit() } else { scan.retake() }
+        switch RetakeStep.next(isSaved: isSaved, isBlocked: PageAllowance.isBlocked(core)) {
+        case .ask: asksToRetake = true
+        case .retake: scan.retake()
+        // Das Ergebnis bleibt offen: Es darf nicht verloren gehen, nur weil keine neue Seite mehr frei ist.
+        case .showLimit: showsLimit = true
+        }
     }
 
     private func save(_ edits: PageEdits) -> SavedDocument? {
         let pages = (scan.isDemo ? [UIImage(named: "demo-feldpost.jpg")].compactMap { $0 } : scan.images)
             .compactMap { ImagePrep.uploadJPEG(ImagePrep.resized($0, maxSide: 2048), fine: true) }
-        let document = SavedDocument(reading: scan.output, pages: pages, targetLanguage: scan.isDemo ? ScreenshotSupport.demoLanguage : target, edits: edits)
+        let document = SavedDocument(reading: shown.reading, pages: pages, targetLanguage: shown.language, edits: edits)
         context.insert(document)
         guard (try? context.save()) != nil else { return nil }
         let all = (try? context.fetch(FetchDescriptor<SavedDocument>())) ?? []
@@ -151,6 +179,10 @@ enum ScreenshotSupport {
     static var opensPage: Bool { UserDefaults.standard.bool(forKey: "shotOpen") }
     /// `-shotTranslation fr`: Übersetzung in dieser Sprache zeigen.
     static var translation: String? { UserDefaults.standard.string(forKey: "shotTranslation") }
+    /// `-shotStrips YES`: Zeilen als Ausschnitt aus dem Foto zeigen.
+    static var showsStrips: Bool { UserDefaults.standard.bool(forKey: "shotStrips") }
+    /// `-shotIntro YES`: Das Lineal läuft von selbst los und bleibt für das Foto in der fünften Zeile stehen.
+    static var stopsIntro: Bool { UserDefaults.standard.bool(forKey: "shotIntro") }
     /// `-shotEnd YES`: „Ich“ gleich ganz nach unten rollen.
     static var scrollsToEnd: Bool { UserDefaults.standard.bool(forKey: "shotEnd") }
     /// `-shotSettings YES`: „Abo, Rechtliches, Daten löschen“ öffnen, ganz unten.

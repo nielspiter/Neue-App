@@ -9,6 +9,7 @@ struct WordDetailView: View {
     let strips: PageStrips?
     let page: PageText
     let onChoose: (String) -> Void
+    let onUndo: () -> Void
 
     @State private var ownReading = ""
     @FocusState private var isTyping: Bool
@@ -24,6 +25,10 @@ struct WordDetailView: View {
                 RuleLabel(text: T("word.question")).padding(.top, 28).padding(.bottom, 4)
                 ForEach(options) { option in row(option) }
                 ownField.padding(.top, 14)
+                if chosen != nil {
+                    Button(T("word.undo")) { Haptics.tick(); onUndo() }
+                        .font(Typo.medium(17)).foregroundStyle(Ink.accentText).frame(minHeight: 44).padding(.top, 6)
+                }
                 preview.padding(.top, 28)
                 if let explanation { explained(explanation).padding(.top, 28) }
             }
@@ -37,12 +42,8 @@ struct WordDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// Lesarten der KI, dazu die selbst eingetippte, falls gewählt.
-    private var options: [WordReading] {
-        var list = word.readings.isEmpty ? [WordReading(text: word.text, confidence: "low")] : word.readings
-        if let chosen, !list.contains(where: { $0.text == chosen }) { list.append(WordReading(text: chosen, confidence: "own")) }
-        return list
-    }
+    /// Lesarten der KI, immer mit dem zuerst gelesenen Wort, dazu die selbst eingetippte, falls gewählt.
+    private var options: [WordReading] { word.options(in: line, chosen: chosen) }
 
     // MARK: Ausschnitt
 
@@ -60,10 +61,7 @@ struct WordDetailView: View {
     }
 
     private var slot: Int? {
-        guard let place = Words.range(of: word.placeInOriginal(of: line), nth: word.nthOriginal, in: line.original) else { return nil }
-        let before = Words.tokens(String(line.original[..<place.lowerBound])).count
-        let glued = place.lowerBound > line.original.startIndex && !line.original[line.original.index(before: place.lowerBound)].isWhitespace
-        return glued ? max(0, before - 1) : before
+        PageText.place(word, of: line, in: .original) == nil ? nil : ReadingRow.slots(of: word, in: line, count: .max).first
     }
 
     // MARK: Lesarten
@@ -79,7 +77,7 @@ struct WordDetailView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(option.text).font(Typo.bold(24, .title2)).foregroundStyle(Ink.text)
                             .lineLimit(1).minimumScaleFactor(0.75)
-                        Text(T("word.confidence.\(["high", "medium", "own"].contains(option.confidence) ? option.confidence : "low")"))
+                        Text(T("word.confidence.\(["high", "medium", "own", "first"].contains(option.confidence) ? option.confidence : "low")"))
                             .font(Typo.small).foregroundStyle(Ink.muted).lineLimit(1).minimumScaleFactor(0.75)
                     }
                     Spacer(minLength: 8)
@@ -128,10 +126,18 @@ struct WordDetailView: View {
     private var preview: some View {
         VStack(alignment: .leading, spacing: 6) {
             RuleLabel(text: T("word.preview"))
-            MarkedLineText(text: page.modern(line), line: line, words: page.openWords(line), font: Typo.reading)
+            MarkedLineText(text: layer == .modern ? page.modern(line) : page.original(line), marks: page.marks(line, layer), font: Typo.reading)
+            // Lässt sich die Stelle nur in einer der beiden Zeilen sicher bestimmen, ändert sich auch nur diese.
+            if page.layers(line, word).count == 1 {
+                Text(T(layer == .modern ? "word.onlyModern" : "word.onlyOriginal")).font(Typo.small).foregroundStyle(Ink.unsureText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .accessibilityElement(children: .combine)
     }
+
+    /// Die Zeile, in der die Wahl wirkt.
+    private var layer: TextLayer { page.layers(line, word) == [.original] ? .original : .modern }
 
     private var explanation: (String, String, String?)? {
         let texts = word.readings.map(\.text) + [word.text]

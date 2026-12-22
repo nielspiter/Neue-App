@@ -103,7 +103,8 @@ enum InkMask {
         return drawn ? pixels : nil
     }
 
-    /// Deckkraft der Tinte je Bildpunkt (0 = Papier, 255 = Tinte); `nil`, wenn sich keine Schrift abhebt.
+    /// Deckkraft der Tinte je Bildpunkt (0 = Papier, 255 = Tinte); `nil`, wenn sich keine Schrift sauber abhebt (dann zeigt die App
+    /// den Ausschnitt aus dem Foto).
     static func alpha(_ gray: inout [UInt8], width: Int, height: Int) -> [UInt8]? {
         let radius = max(6, height / 8)
         let kernel = 2 * radius + 1
@@ -130,19 +131,23 @@ enum InkMask {
         }
         guard !failed else { return nil }
 
-        // Abstand zum Papier (0…255) und seine Verteilung.
+        // Abstand zum Papier (0…255).
+        for i in 0..<gray.count { gray[i] = UInt8(max(0, 255 - 255 * Int(gray[i]) / max(1, Int(paperSmooth[i])))) }
+        guard separate(&gray, width: width, height: height) else { return nil }
+        return gray
+    }
+
+    /// Macht aus dem Abstand zum Papier die Deckkraft der Tinte. `false`, wenn das Ergebnis schlechter lesbar wäre als das Foto:
+    /// zu blass, körniges Papier, Flecken oder Hilfslinien, die genauso kräftig würden wie die Schrift.
+    static func separate(_ gray: inout [UInt8], width: Int, height: Int) -> Bool {
         var histogram = [Int](repeating: 0, count: 256)
-        for i in 0..<gray.count {
-            let base = max(1, Int(paperSmooth[i]))
-            let value = max(0, 255 - 255 * Int(gray[i]) / base)
-            gray[i] = UInt8(value)
-            histogram[value] += 1
-        }
+        for value in gray { histogram[Int(value)] += 1 }
         let strength = Double(percentile(0.985, of: histogram, count: gray.count)) / 255
         // Hebt sich fast nichts ab, ist die Zeile leer oder unlesbar blass.
-        guard strength >= 0.06 else { return nil }
-        let ink = max(strength, 0.16)
-        let low = 0.26 * ink, high = 0.72 * ink
+        guard strength >= 0.06 else { return false }
+        // Körnung: Vier von fünf Bildpunkten sind Papier. Kommen sie der Tinte zu nahe, bliebe Grieß statt Schrift.
+        guard Double(percentile(0.8, of: histogram, count: gray.count)) / 255 <= 0.33 * strength else { return false }
+        let low = 0.26 * strength, high = 0.72 * strength
         var table = [UInt8](repeating: 0, count: 256)
         for value in 0..<256 {
             let t = min(1, max(0, (Double(value) / 255 - low) / (high - low)))
@@ -154,8 +159,51 @@ enum InkMask {
             gray[i] = value
             if value > 127 { covered += 1 }
         }
-        guard covered > 0, Double(covered) / Double(gray.count) < maxCoverage else { return nil }
-        return gray
+        guard covered > 0, Double(covered) / Double(gray.count) < maxCoverage else { return false }
+        return !hasBlots(gray, width: width, height: height, covered: covered) && !hasRuling(gray, width: width, height: height)
+    }
+
+    /// Flecken: Flächen, die viel dicker sind als jeder Federstrich (Ränder von Wasserflecken, Kleckse).
+    static func hasBlots(_ mask: [UInt8], width: Int, height: Int, covered: Int) -> Bool {
+        let k = max(5, height / 11) | 1
+        guard width > k, height > k else { return false }
+        // Summen über Spalten von oben, damit jedes Quadrat mit vier Zugriffen geprüft ist.
+        var sums = [Int32](repeating: 0, count: (width + 1) * (height + 1))
+        for y in 0..<height {
+            var row: Int32 = 0
+            for x in 0..<width {
+                if mask[y * width + x] > 127 { row += 1 }
+                sums[(y + 1) * (width + 1) + x + 1] = sums[y * (width + 1) + x + 1] + row
+            }
+        }
+        var thick = 0
+        let full = Int32(k * k)
+        for y in 0...(height - k) {
+            let top = y * (width + 1), bottom = (y + k) * (width + 1)
+            for x in 0...(width - k) where sums[bottom + x + k] - sums[bottom + x] - sums[top + x + k] + sums[top + x] == full { thick += 1 }
+        }
+        return Double(thick) > 0.02 * Double(covered)
+    }
+
+    /// Hilfslinien des Papiers: In mindestens vier von acht Abschnitten der Breite läuft ein Strich fast ganz durch.
+    static func hasRuling(_ mask: [UInt8], width: Int, height: Int) -> Bool {
+        let part = width / 8
+        guard part >= 12, height > 4 else { return false }
+        var ruled = 0
+        for index in 0..<8 {
+            let from = index * part
+            for y in 1..<(height - 1) {
+                var run = 0, best = 0
+                for x in from..<(from + part) {
+                    // Drei Zeilen zusammen: Die Linie darf leicht schräg liegen.
+                    let isInk = mask[y * width + x] > 127 || mask[(y - 1) * width + x] > 127 || mask[(y + 1) * width + x] > 127
+                    run = isInk ? run + 1 : 0
+                    best = max(best, run)
+                }
+                if best * 10 >= part * 9 { ruled += 1; break }
+            }
+        }
+        return ruled >= 4
     }
 
     private static func percentile(_ share: Double, of histogram: [Int], count: Int) -> Int {
@@ -324,9 +372,14 @@ enum PrintLayout {
         if printed.count == slots { return printed }
         var out = [String](repeating: "", count: slots)
         for (i, word) in printed.enumerated() {
-            let slot = min(slots - 1, i * slots / max(1, printed.count))
+            let slot = Self.slot(of: i, tokens: printed.count, slots: slots)
             out[slot] += out[slot].isEmpty ? word : " " + word
         }
         return out
+    }
+
+    /// Platz des i-ten gedruckten Worts.
+    static func slot(of index: Int, tokens: Int, slots: Int) -> Int {
+        tokens == slots ? index : max(0, min(slots - 1, index * slots / max(1, tokens)))
     }
 }

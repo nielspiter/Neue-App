@@ -7,7 +7,7 @@ import PhotoCore
 struct WordFocus: Identifiable, Hashable {
     let line: ReadLine
     let word: UncertainWord
-    var id: String { line.id + "|" + word.text }
+    var id: String { PageText.key(line, word) }
     static func == (a: WordFocus, b: WordFocus) -> Bool { a.id == b.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
@@ -30,17 +30,55 @@ final class ReadingDesk {
     var snapshot = ScrollSnapshot()
     /// Liegt im Inhalt des Rollbereichs; darüber findet `jump` die Rollfläche.
     weak var marker: UIView?
+    /// Alle Zeilen sind freigestellt, die Seite wächst nicht mehr.
+    private(set) var isComplete = false
+    /// Wohin die App zuletzt selbst gerollt hat; steht die Seite woanders, hat der Nutzer gerollt.
+    private var ownOffset: CGFloat?
+
+    private var scroll: UIScrollView? {
+        var view = marker?.superview
+        while let current = view, !(current is UIScrollView) { view = current.superview }
+        return view as? UIScrollView
+    }
+
+    private var userMoved: Bool {
+        guard let scroll, let ownOffset else { return true }
+        return scroll.isTracking || scroll.isDecelerating || abs(scroll.contentOffset.y - ownOffset) > 2
+    }
+
+    /// Neue Lage der Zeilen. Wächst über der Leseposition etwas, rückt die Seite mit: Die Zeile unter dem Auge bleibt, wo sie ist.
+    /// Rückgabe: die Zeile, die jetzt oben steht, wenn der Nutzer gerollt hat.
+    func update(_ new: ScrollSnapshot) -> String? {
+        let growth = ScrollAnchor.growth(from: snapshot, to: new)
+        snapshot = new
+        guard growth != 0, let scroll else { return tracker.line(offset: new.offset, frames: new.frames) }
+        let own = !userMoved
+        let y = max(-scroll.adjustedContentInset.top, scroll.contentOffset.y + growth)
+        tracker.shift(by: y - scroll.contentOffset.y)
+        scroll.contentOffset.y = y
+        if own { ownOffset = y }
+        return nil
+    }
+
+    /// Fertig freigestellt: Die gemerkte Zeile noch einmal genau nach oben, falls der Nutzer noch nicht gerollt hat.
+    func complete(at id: String?) {
+        isComplete = true
+        guard !userMoved, let id, let scroll else { return }
+        let before = scroll.contentOffset.y, seen = snapshot.offset
+        jump(to: id)
+        tracker.settle(at: seen + scroll.contentOffset.y - before)
+    }
 
     /// Rollt so, dass die Zeile oben steht. Gemessen an ihrer wirklichen Lage, darum auch bei vielen Seiten genau.
     func jump(to id: String) {
         guard let top = snapshot.frames.first(where: { $0.id == id })?.top else { return }
-        var view = marker?.superview
-        while let current = view, !(current is UIScrollView) { view = current.superview }
-        guard let scroll = view as? UIScrollView else { return }
+        guard let scroll else { return }
         scroll.layoutIfNeeded()
         let inset = scroll.adjustedContentInset
         let last = max(-inset.top, scroll.contentSize.height - scroll.bounds.height + inset.bottom)
-        scroll.setContentOffset(CGPoint(x: 0, y: min(last, scroll.contentOffset.y + top)), animated: false)
+        let y = max(-inset.top, min(last, scroll.contentOffset.y + top))
+        scroll.setContentOffset(CGPoint(x: 0, y: y), animated: false)
+        ownOffset = y
     }
 
     func ruler(_ id: String) -> RulerState {
@@ -62,12 +100,6 @@ private struct ScrollMarker: UIViewRepresentable {
     }
 
     func updateUIView(_ view: UIView, context: Context) { desk.marker = view }
-}
-
-/// Lage der Zeilen im Rollbereich.
-struct ScrollSnapshot: Equatable {
-    var offset: CGFloat = 0
-    var frames: [LineFrame] = []
 }
 
 private struct ScrollKey: PreferenceKey {
@@ -117,7 +149,11 @@ struct ReadingView: View {
     @State private var saved: SavedDocument?
     @State private var copied = false
     @State private var isTranslating = false
+    @State private var translating: Task<Void, Never>?
     @State private var problem: String?
+    @State private var asksConsent = false
+    /// „Zeile ändern“ öffnet sich, weil die Stelle eines Worts nicht eindeutig ist.
+    @State private var editsUnclearWord = false
     @State private var intro: Task<Void, Never>?
 
     init(reading: HandwritingReading, images: [UIImage], isDemo: Bool, document: SavedDocument? = nil, target: String = TargetLanguage.current,
@@ -127,7 +163,9 @@ struct ReadingView: View {
         self.onSave = onSave; self.onRetake = onRetake; self.onDone = onDone; self.onSavedChange = onSavedChange
         _desk = State(initialValue: desk ?? ReadingDesk())
         _page = State(initialValue: PageText(reading, edits: document?.edits ?? PageEdits(), baseLanguage: target))
-        _language = State(initialValue: document?.shownLanguage ?? "")
+        let shown = document?.shownLanguage ?? ""
+        let known = PageText(reading, edits: document?.edits ?? PageEdits(), baseLanguage: target).translatedLanguages
+        _language = State(initialValue: LineTranslator.isSwitchedOn || known.contains(shown) ? shown : "")
     }
 
     private var source: String { String(reading.sourceLanguage.prefix(2)).lowercased() }
@@ -161,8 +199,7 @@ struct ReadingView: View {
             .coordinateSpace(name: "reading")
             .onPreferenceChange(ScrollKey.self) { snapshot in
                 MainActor.assumeIsolated {
-                    desk.snapshot = snapshot
-                    if let id = desk.tracker.line(offset: snapshot.offset, frames: snapshot.frames) { remember(id) }
+                    if let id = desk.update(snapshot) { remember(id) }
                 }
             }
             .task { await open() }
@@ -172,22 +209,28 @@ struct ReadingView: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $focus) { item in
-            WordDetailView(title: page.renamed(reading.title), line: item.line, word: item.word, strips: strips, page: page) { pick in
-                choose(pick, line: item.line, word: item.word)
-            }
+            WordDetailView(title: page.renamed(reading.title), line: item.line, word: item.word, strips: strips, page: page,
+                           onChoose: { choose($0, line: item.line, word: item.word) }, onUndo: { undo(line: item.line, word: item.word) })
         }
-        .sheet(item: $editing) { line in
-            LineEditView(line: line, page: page, language: shownLanguage, photo: pagePhoto(line)) { edited in
+        .sheet(item: $editing, onDismiss: { editsUnclearWord = false }) { line in
+            LineEditView(line: line, page: page, language: shownLanguage, photo: pagePhoto(line), note: editsUnclearWord ? T("line.unclearWord") : nil) { edited in
                 commit(edited)
             }
         }
         .sheet(item: $share) { item in
             ShareSheet(items: item.items) { ExportFolder.clear() }.ignoresSafeArea()
         }
+        .alert(T("translation.consent.title", core.config.aiService.name), isPresented: $asksConsent) {
+            Button(T("translation.consent.agree")) { core.giveAIConsent(); startTranslation(language) }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("translation.consent.text", core.config.aiService.name))
+        }
         .fullScreenCover(isPresented: $showsPhoto) { OriginalPhotoView(images: pageImages) }
         .onDisappear {
             speaker.stop()
             intro?.cancel()
+            stopTranslation()
             if document != nil { try? context.save() }
         }
         .onChange(of: scenePhase) { _, phase in if phase != .active, document != nil { try? context.save() } }
@@ -210,21 +253,26 @@ struct ReadingView: View {
         // Nur beim ersten Erscheinen, nicht nach der Rückkehr vom Wort-Detail.
         guard strips == nil else { return }
         strips = PageStrips(pages: pageImages)
+        strips?.showsPhotos = page.edits.showsPhotoStrips
         document?.lastOpened = .now
         let start = document.flatMap { SavedDocument.current(in: reading.lines, page: $0.lastPage, line: $0.lastLine) }
         rest(at: start ?? reading.lines.first)
-        if let shot = ScreenshotSupport.translation { toggleTranslation(to: shot) }
+        if let shot = ScreenshotSupport.translation, languages.contains(shot) { toggleTranslation(to: shot) }
         // Zuerst die Zeilen, die gleich zu sehen sind, dann der Rest.
         let first = reading.lines.firstIndex { $0.id == start?.id } ?? 0
         let order = Array(reading.lines[first...]) + Array(reading.lines[..<first])
         let cache = strips, text = page
         let prepared = Task { @MainActor in await cache?.prepare(order, in: text) }
         try? await Task.sleep(for: .milliseconds(250))
-        if let start, start.id != reading.lines.first?.id { desk.jump(to: start.id) }
+        let resumed = start?.id == reading.lines.first?.id ? nil : start?.id
+        if let resumed { desk.jump(to: resumed) }
         try? await Task.sleep(for: .milliseconds(350))
         desk.tracker.settle(at: desk.snapshot.offset)
         await openForScreenshot()
         await prepared.value
+        // Einen Bildaufbau abwarten: Erst dann stehen die letzten Zeilen in ihrer endgültigen Höhe.
+        try? await Task.sleep(for: .milliseconds(150))
+        desk.complete(at: resumed)
         if document == nil { runIntro() }
     }
 
@@ -234,6 +282,7 @@ struct ReadingView: View {
         }
         if ScreenshotSupport.opensEditor { editing = reading.lines.first { !$0.uncertainWords.isEmpty } ?? reading.lines.first }
         if ScreenshotSupport.opensPhoto { showsPhoto = true }
+        if ScreenshotSupport.showsStrips { toggleStrips() }
     }
 
     /// Ruhezustand: Gelesenes ist Druckschrift, die aktuelle Zeile steht halb unter dem Lineal, der Rest ist Handschrift.
@@ -250,13 +299,16 @@ struct ReadingView: View {
 
     /// Frisches Ergebnis: Das Lineal läuft einmal selbst über die ersten Zeilen und zeigt so, wie es geht.
     private func runIntro() {
-        guard !reduceMotion, !ScreenshotSupport.isShot, intro == nil else { return }
+        let stops = ScreenshotSupport.stopsIntro
+        guard !reduceMotion, !ScreenshotSupport.isShot || stops, intro == nil else { return }
         intro = Task { @MainActor in
             let lines = Array(reading.lines.prefix(10))
             if let first = lines.first { desk.ruler(first.id).restsHalfway = false }
-            for line in lines {
+            for (index, line) in lines.enumerated() {
                 guard !Task.isCancelled else { break }
                 let ruler = desk.ruler(line.id)
+                // Nur für das Bildschirmfoto: mitten im Lauf stehen bleiben.
+                if stops, index == 4 { ruler.restsHalfway = true; return }
                 withAnimation(.linear(duration: 0.4)) { ruler.progress = 1 }
                 try? await Task.sleep(for: .milliseconds(430))
             }
@@ -325,20 +377,30 @@ struct ReadingView: View {
             .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    /// Übersetzung nur auf Wunsch, in jede der acht Sprachen (außer der des Briefs).
-    private var translationMenu: some View {
-        Menu {
-            if !language.isEmpty { Button(T("translation.off"), systemImage: "xmark") { toggleTranslation(to: "") } }
-            ForEach(AppLang.codes.filter { $0 != source }, id: \.self) { code in
-                Button { toggleTranslation(to: code) } label: {
-                    if code == language { Label(AppLang.name(code), systemImage: "checkmark") } else { Text(AppLang.name(code)) }
+    /// Sprachen, die sich zeigen lassen. Ist das Übersetzen gelesener Seiten abgeschaltet, nur die schon vorhandenen Übersetzungen.
+    private var languages: [String] {
+        LineTranslator.languages(for: page)
+    }
+
+    /// Übersetzung nur auf Wunsch. Gibt es genau eine, genügt ein Schalter; sonst eine Auswahl.
+    @ViewBuilder private var translationMenu: some View {
+        if languages.count == 1, let only = languages.first {
+            pill(T("translation.title"), selected: !language.isEmpty) { toggleTranslation(to: language.isEmpty ? only : "") }
+                .accessibilityValue(language.isEmpty ? T("translation.off") : AppLang.name(only))
+        } else if !languages.isEmpty {
+            Menu {
+                if !language.isEmpty { Button(T("translation.off"), systemImage: "xmark") { toggleTranslation(to: "") } }
+                ForEach(languages, id: \.self) { code in
+                    Button { toggleTranslation(to: code) } label: {
+                        if code == language { Label(AppLang.name(code), systemImage: "checkmark") } else { Text(AppLang.name(code)) }
+                    }
                 }
+            } label: {
+                PillLabel(title: language.isEmpty ? T("translation.title") : AppLang.name(language), selected: !language.isEmpty, opens: true)
             }
-        } label: {
-            PillLabel(title: language.isEmpty ? T("translation.title") : AppLang.name(language), selected: !language.isEmpty, opens: true)
+            .accessibilityLabel(T("translation.title"))
+            .accessibilityValue(language.isEmpty ? T("translation.off") : AppLang.name(language))
         }
-        .accessibilityLabel(T("translation.title"))
-        .accessibilityValue(language.isEmpty ? T("translation.off") : AppLang.name(language))
     }
 
     /// Unter den Schaltern: läuft, gescheitert, oder Übersetzungen, die noch zum alten Wortlaut gehören.
@@ -349,13 +411,13 @@ struct ReadingView: View {
                 Text(T("translation.running")).font(Typo.small).foregroundStyle(Ink.muted)
             }
             .padding(.top, 12)
-        } else if !language.isEmpty {
+        } else if !language.isEmpty, LineTranslator.isSwitchedOn {
             let open = page.untranslated(in: language).count
             if problem != nil || open > 0 {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(problem ?? T("translation.outdated", open)).font(Typo.small).foregroundStyle(Ink.unsureText)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button(T("translation.renew")) { Task { await translate(language) } }
+                    Button(T("translation.renew")) { startTranslation(language) }
                         .font(Typo.bold(15, .subheadline)).foregroundStyle(Ink.accentText).frame(minHeight: 44)
                 }
                 .padding(.top, 10)
@@ -369,15 +431,27 @@ struct ReadingView: View {
 
     private func row(_ line: ReadLine) -> some View {
         let now = page.line(line, language: shownLanguage)
-        return ReadingRow(line: line, now: now, open: page.openWords(line), showsOriginal: showsOriginal, showsTranslation: !language.isEmpty,
+        return ReadingRow(line: line, now: now, open: page.openWords(line), decided: page.decidedWords(line),
+                          marks: page.marks(line, showsOriginal ? .original : .modern), showsOriginal: showsOriginal, showsTranslation: !language.isEmpty,
                           printsBelow: printsBelow, ruler: desk.ruler(line.id), strips: strips,
-                          onUse: { used(line) }, onWord: { focus = WordFocus(line: line, word: $0) }, onEdit: { stopIntro(); editing = line })
+                          onUse: { used(line) }, onWord: { open($0, in: line) }, onEdit: { stopIntro(); editing = line })
             .background {
                 GeometryReader { geo in
                     let frame = geo.frame(in: .named("reading"))
                     Color.clear.preference(key: ScrollKey.self, value: ScrollSnapshot(frames: [LineFrame(id: line.id, top: frame.minY, bottom: frame.maxY)]))
                 }
             }
+    }
+
+    /// Wort-Detail öffnen. Ist nicht eindeutig, welche Stelle gemeint ist, berichtigt der Nutzer die Zeile selbst.
+    private func open(_ word: UncertainWord, in line: ReadLine) {
+        stopIntro()
+        if page.layers(line, word).isEmpty {
+            editsUnclearWord = true
+            editing = line
+        } else {
+            focus = WordFocus(line: line, word: word)
+        }
     }
 
     /// Das Lineal wurde über eine Zeile geführt: Hier liest der Nutzer gerade.
@@ -479,6 +553,7 @@ struct ReadingView: View {
             Button(T("action.pdf"), systemImage: "doc.richtext") { Task { await sharePDF() } }
             Divider()
             Button(T("photo.original"), systemImage: "photo") { showsPhoto = true }
+            Button(T(page.edits.showsPhotoStrips ? "photo.strips.off" : "photo.strips.on"), systemImage: page.edits.showsPhotoStrips ? "pencil.line" : "photo.on.rectangle") { toggleStrips() }
             if let onRetake, document == nil { Button(T("reading.retake"), systemImage: "camera", action: onRetake) }
         } label: {
             Image(systemName: "ellipsis")
@@ -511,32 +586,61 @@ struct ReadingView: View {
         badges.evaluate("word_decided", when: true)
     }
 
+    private func undo(line: ReadLine, word: UncertainWord) {
+        var edited = page
+        edited.unchoose(line: line, word: word)
+        commit(edited)
+    }
+
+    /// Freigestellte Tinte oder Ausschnitte aus dem Foto, je Seite gemerkt.
+    private func toggleStrips() {
+        stopIntro()
+        var edited = page
+        edited.edits.showsPhotoStrips.toggle()
+        strips?.showsPhotos = edited.edits.showsPhotoStrips
+        commit(edited)
+    }
+
     private func toggleTranslation(to code: String) {
+        stopTranslation()
         problem = nil
         language = code
         if let target = document ?? saved { target.shownLanguage = code; try? context.save() }
-        guard !code.isEmpty else { return }
+        guard !code.isEmpty, LineTranslator.isSwitchedOn else { return }
         // Andere Sprache als die der Lesung: gleich übersetzen. Nur Überholtes erneuert der Nutzer selbst.
         let open = page.untranslated(in: code)
-        if open.count == reading.lines.filter({ !page.modern($0).isEmpty }).count, !open.isEmpty { Task { await translate(code) } }
+        if open.count == reading.lines.filter({ !page.modern($0).isEmpty }).count, !open.isEmpty { startTranslation(code) }
+    }
+
+    private func stopTranslation() {
+        translating?.cancel()
+        isTranslating = false
+    }
+
+    /// Eine laufende Anfrage für eine andere Sprache wird abgelöst, nicht abgewartet.
+    private func startTranslation(_ code: String) {
+        stopTranslation()
+        guard isDemo || core.analysis.isDemo || core.hasAIConsent else { asksConsent = true; return }
+        translating = Task { await translate(code) }
     }
 
     private func translate(_ code: String) async {
-        guard !isTranslating else { return }
         let lines = page.untranslated(in: code).map { LineTranslator.Line(id: $0.id, text: page.modern($0)) }
-        guard !lines.isEmpty else { problem = nil; return }
+        guard !lines.isEmpty else { isTranslating = false; problem = nil; return }
         isTranslating = true
         problem = nil
-        defer { isTranslating = false }
+        // Abgelöst: Die neue Anfrage führt die Anzeige weiter.
+        defer { if !Task.isCancelled { isTranslating = false } }
         do {
             let found = try await LineTranslator.translate(lines, from: source, to: code, client: core.analysis, isSample: isDemo)
+            guard !Task.isCancelled else { return }
             var edited = page
             edited.store(found, language: code)
             commit(edited)
         } catch is CancellationError {
             return
         } catch {
-            problem = error.localizedDescription
+            if !Task.isCancelled, language == code { problem = error.localizedDescription }
         }
     }
 
@@ -614,6 +718,10 @@ struct ReadingRow: View {
     let line: ReadLine
     let now: EffectiveLine
     let open: [UncertainWord]
+    /// Schon entschieden: weiter antippbar, mit feiner durchgezogener Linie.
+    let decided: [UncertainWord]
+    /// Dieselben Wörter an ihrer Stelle im gezeigten Text.
+    let marks: [WordMark]
     let showsOriginal: Bool
     let showsTranslation: Bool
     let printsBelow: Bool
@@ -633,7 +741,7 @@ struct ReadingRow: View {
             }
             Group {
                 if showsPrintBelow {
-                    MarkedLineText(text: text, line: line, words: showsOriginal ? [] : open, font: Typo.reading).padding(.top, 2)
+                    MarkedLineText(text: text, marks: marks, font: Typo.reading, onWord: onWord).padding(.top, 2)
                 }
                 if showsTranslation && !now.translation.isEmpty {
                     Text(now.translation).font(Typo.body).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
@@ -652,7 +760,7 @@ struct ReadingRow: View {
         .accessibilityAction { reveal() }
         .accessibilityAction(named: T("line.edit")) { onEdit() }
         .accessibilityActions {
-            ForEach(open) { word in Button(T("word.a11y.open", word.text)) { onWord(word) } }
+            ForEach(Array((open + decided).enumerated()), id: \.offset) { _, word in Button(T("word.a11y.open", word.text)) { onWord(word) } }
         }
     }
 
@@ -668,8 +776,13 @@ struct ReadingRow: View {
                                onTap: { point, _ in tap(layout, point) }, onHold: { Haptics.tap(); onEdit() })
                 }
         } else {
-            HandwritingStrip(strips: strips, line: line)
-                .frame(width: width)
+            Group {
+                if case .photo(let photo) = strips?.state(of: line) {
+                    PhotoStrip(photo: photo, width: width)
+                } else {
+                    HandwritingStrip(strips: strips, line: line).frame(width: width)
+                }
+            }
                 .overlay {
                     RulerTouch(onDrag: { _, _ in }, onDragEnd: {}, onTap: { _, _ in reveal() }, onHold: { Haptics.tap(); onEdit() })
                 }
@@ -689,22 +802,39 @@ struct ReadingRow: View {
 
     private var layout: RulerLayout? {
         guard let ink = strips?.ink(of: line), !ink.words.isEmpty else { return nil }
-        return Self.layout(ink: ink, line: line, now: now, open: open, showsOriginal: showsOriginal, width: width)
+        var layout = Self.layout(ink: ink, line: line, now: now, open: open, showsOriginal: showsOriginal, width: width)
+        layout.decided = Set(decided.flatMap { Self.slots(of: $0, in: line, count: ink.words.count) })
+        layout.decidedPrint = Set(marks.filter { !$0.isOpen }.flatMap { Self.printSlots(of: $0, in: text, count: ink.words.count) })
+        return layout
+    }
+
+    /// Plätze eines Worts in der Handschrift (gezählt wird in der unveränderten Abschrift). Ist die Stelle nicht eindeutig, alle
+    /// infrage kommenden.
+    static func slots(of word: UncertainWord, in line: ReadLine, count: Int) -> [Int] {
+        PageText.candidates(word, of: line, in: .original).flatMap { place -> [Int] in
+            let before = Words.tokens(String(line.original[..<place.lowerBound])).count
+            // Beginnt das Wort mitten in einem Stück („(Hansen“), gehört es zu diesem Stück.
+            let glued = place.lowerBound > line.original.startIndex && !line.original[line.original.index(before: place.lowerBound)].isWhitespace
+            let first = glued ? max(0, before - 1) : before
+            return Array(first..<(first + max(1, Words.tokens(String(line.original[place])).count))).filter { $0 < count }
+        }
+    }
+
+    /// Plätze, an denen ein Wort des gezeigten Texts gedruckt steht.
+    static func printSlots(of mark: WordMark, in text: String, count: Int) -> [Int] {
+        let tokens = Words.tokens(text).count
+        let before = String(text.prefix(mark.range.lowerBound))
+        let glued = before.last.map { !$0.isWhitespace } ?? false
+        let first = max(0, Words.tokens(before).count - (glued ? 1 : 0))
+        let length = max(1, Words.tokens(String(text.dropFirst(mark.range.lowerBound).prefix(mark.range.count))).count)
+        return (first..<(first + length)).filter { $0 < tokens }.map { PrintLayout.slot(of: $0, tokens: tokens, slots: count) }
     }
 
     static func layout(ink: InkLine, line: ReadLine, now: EffectiveLine, open: [UncertainWord], showsOriginal: Bool, width: CGFloat) -> RulerLayout {
         let slots = Words.tokens(line.original)
         let printed = PrintLayout.assign(Words.tokens(showsOriginal ? now.original : now.modern), to: ink.words.count)
         var kept = Set<Int>()
-        for word in open {
-            guard let place = Words.range(of: word.placeInOriginal(of: line), nth: word.nthOriginal, in: line.original) else { continue }
-            let before = Words.tokens(String(line.original[..<place.lowerBound])).count
-            // Beginnt das Wort mitten in einem Stück („(Hansen“), gehört es zu diesem Stück.
-            let glued = place.lowerBound > line.original.startIndex && !line.original[line.original.index(before: place.lowerBound)].isWhitespace
-            let count = max(1, Words.tokens(String(line.original[place])).count)
-            let first = glued ? max(0, before - 1) : before
-            for slot in first..<(first + count) where slot < ink.words.count { kept.insert(slot) }
-        }
+        for word in open { kept.formUnion(Self.slots(of: word, in: line, count: ink.words.count)) }
         // Unlesbare Stellen bleiben Handschrift, bis der Nutzer die Zeile berichtigt hat.
         if !now.isEdited { for (slot, token) in slots.enumerated() where token.contains("[") && slot < ink.words.count { kept.insert(slot) } }
         return RulerLayout(ink: ink, printed: printed, kept: kept, width: width)
@@ -726,16 +856,19 @@ struct ReadingRow: View {
 
     private func tap(_ layout: RulerLayout, _ point: CGPoint) {
         let progress = ruler.restsHalfway && ruler.progress == 0 ? layout.half : ruler.progress
-        if let slot = layout.slot(at: point, progress: progress), layout.kept.contains(slot) {
-            let tokens = Words.tokens(line.original)
-            if tokens.indices.contains(slot), let word = open.first(where: { Words.contains($0.placeInOriginal(of: line), in: tokens[slot]) || Words.contains(Words.bare(tokens[slot]), in: $0.placeInOriginal(of: line)) }) {
-                onWord(word)
-                return
-            }
+        if let place = layout.place(at: point, progress: progress) {
+            if let hit = touched(place, slots: layout.ink.words.count) { onWord(hit); return }
             // Unlesbare Stelle: von Hand ergänzen.
-            if tokens.indices.contains(slot), tokens[slot].contains("[") { onEdit(); return }
+            let tokens = Words.tokens(line.original)
+            if layout.kept.contains(place.slot), tokens.indices.contains(place.slot), tokens[place.slot].contains("[") { onEdit(); return }
         }
         reveal()
+    }
+
+    /// Das unsichere oder entschiedene Wort unter dem Finger: bei Handschrift nach der Abschrift, bei Druck nach dem gedruckten Text.
+    private func touched(_ place: RulerLayout.Place, slots: Int) -> UncertainWord? {
+        if place.isPrint { return marks.first { Self.printSlots(of: $0, in: text, count: slots).contains(place.slot) }?.word }
+        return (open + decided).first { Self.slots(of: $0, in: line, count: slots).contains(place.slot) }
     }
 
     private func reveal() {

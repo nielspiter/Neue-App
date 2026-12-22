@@ -15,11 +15,11 @@ Großeltern lesen möchten.
 |---|---|
 | Ordner / Anzeigename | `Apps/Zeilenweise` / „Zeilenweise“ |
 | Bundle-ID (Vorschlag) | `com.nielspiter.zeilenweise` |
-| Proxy-Rezepte | `proxy/src/recipes/zeilenweise.ts` (Fassung 2: genaue Wortstellen, Zeile je Ereignis) und `zeilenweise_uebersetzen.ts` (nur Text, kein Foto) |
+| Proxy-Rezepte | `proxy/src/recipes/zeilenweise.ts` (Fassung 2: genaue Wortstellen, Zeile je Ereignis) und `zeilenweise_uebersetzen.ts` (nur Text, kein Foto; abgeschaltet, **nicht veröffentlichen** ohne Ja des Inhabers) |
 | Abos (Annahme A4) | `zeilenweise.premium.monthly` 6,99 €, `zeilenweise.premium.yearly` 39,99 €, 7 Tage gratis; kein Wochenabo |
 | Einmalkauf | `zeilenweise.pages100`: 100 Seiten, 9,99 € (für Erben, die einmal eine Kiste lesen) |
 | Gratis | 3 Seiten |
-| Abo-Menge | bis 300 Seiten je Kalendermonat, auf dem iPhone gezählt (`MonthlyPages`); eine Lesung mit bis zu 4 Fotos = 1 Seite |
+| Abo-Menge | bis 300 Seiten je Kalendermonat, im Schlüsselbund gezählt (`Sources/PageCount.swift`), danach gelten gekaufte Paket-Seiten; eine Lesung mit bis zu 4 Fotos = 1 Seite |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL mit Sprachauswahl im Profil |
 
 ## Aufbau-Variante (Vorschlag für docs/VARIANTEN.md, Eintrag durch die Steuerung)
@@ -32,9 +32,12 @@ Scan-Strahl passt zum zeilenweisen Lesen; Kombination ist in VARIANTEN.md noch f
 
 ## Bau (Stand 22.12.2026)
 Grundstil zentral in `Sources/Style.swift` (Weiß, SF Pro, UV-Orchidee). Rechenlogik ohne Oberfläche in `Sources/PageLogic.swift`
-(ganze Wörter tauschen, Handänderungen, Verschiebung, Übersetzungen je Sprache, Lesestand, Monatsmenge).
+(ganze Wörter tauschen, Handänderungen, Verschiebung, Übersetzungen je Sprache, Lesestand); Zähler in `Sources/PageCount.swift`.
+Eine Wortwahl gilt nur für genau eine Stelle (Schlüssel mit Nummer); ist die Stelle nicht eindeutig, ändert sich nichts von selbst.
+Hebt sich die Tinte nicht sauber ab (blass, Flecken, Hilfslinien), zeigt die Zeile den Ausschnitt aus dem Foto.
 Handschrift freistellen und Wörter finden: `Sources/Ink.swift` (läuft auf dem iPhone). Leselineal: `Sources/Views/RulerLine.swift`.
-Zeile ändern und Originalfoto: `Sources/Views/LineEditView.swift`. Neu übersetzen: `Sources/LineTranslator.swift`
+Zeile ändern und Originalfoto: `Sources/Views/LineEditView.swift`. Gelesene Seite in eine andere Sprache übersetzen: `Sources/LineTranslator.swift`,
+**abgeschaltet** über `LineTranslator.isSwitchedOn = false`, weil gelesener Text zusätzlich an den KI-Dienst ginge (Ja des Inhabers fehlt)
 (Beispielseite: `Resources/DemoTranslations.json`). Kern-Texte in der gewählten Sprache, Deutsch in Sie-Form: `CoreWording` in `L10n.swift`
 und `Resources/core-sie.json`. Beispielseite „Feldpost 1916“ erfunden, erzeugt mit `beispielseite.py`.
 

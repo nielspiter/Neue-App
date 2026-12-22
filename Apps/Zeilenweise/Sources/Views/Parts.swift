@@ -135,17 +135,23 @@ final class PageStrips {
 
     private var states: [String: State] = [:]
     let pages: [UIImage]
+    /// Der Nutzer möchte die Ausschnitte aus dem Foto sehen, nicht die freigestellte Tinte.
+    var showsPhotos = false
     /// Lage je Zeile (mit der Verschiebung des Nutzers).
     @ObservationIgnored private var positions: [String: (top: Double, bottom: Double)] = [:]
 
     init(pages: [UIImage]) { self.pages = pages.map(LineGeometry.upright) }
 
-    func state(of line: ReadLine) -> State { states[line.id] ?? .loading }
+    func state(of line: ReadLine) -> State {
+        let state = states[line.id] ?? .loading
+        if showsPhotos, case .ink = state, let photo = photo(of: line) { return .photo(photo) }
+        return state
+    }
 
     func isReady(_ line: ReadLine) -> Bool { states[line.id] != nil }
 
     func ink(of line: ReadLine) -> InkLine? {
-        if case .ink(let ink) = states[line.id] { return ink }
+        if case .ink(let ink) = state(of: line) { return ink }
         return nil
     }
 
@@ -254,33 +260,75 @@ struct KindMark: View {
     }
 }
 
-/// Druckschrift-Zeile mit gepunktet unterstrichenen unsicheren Wörtern (nicht nur Farbe).
+/// Druckschrift-Zeile mit markierten Wörtern: gepunktet = unsicher, durchgezogen = entschieden (nicht nur Farbe). Mit `onWord`
+/// lassen sie sich antippen.
 struct MarkedLineText: View {
     let text: String
-    let line: ReadLine
-    let words: [UncertainWord]
+    let marks: [WordMark]
     let font: Font
+    var onWord: ((UncertainWord) -> Void)? = nil
 
     var body: some View {
         Text(attributed)
             .font(font)
             .foregroundStyle(Ink.text)
+            .tint(Ink.text)
             .fixedSize(horizontal: false, vertical: true)
+            .environment(\.openURL, OpenURLAction { url in
+                guard let onWord, let index = Int(url.lastPathComponent), marks.indices.contains(index) else { return .discarded }
+                onWord(marks[index].word)
+                return .handled
+            })
     }
 
     private var attributed: AttributedString {
-        let places = words.compactMap { Words.range(of: $0.placeInModern(of: line), nth: $0.nthModern, in: text) }
-            .sorted { $0.lowerBound < $1.lowerBound }
+        let letters = Array(text)
         var out = AttributedString()
-        var from = text.startIndex
-        for place in places where place.lowerBound >= from {
-            out += AttributedString(String(text[from..<place.lowerBound]))
-            var marked = AttributedString(String(text[place]))
-            marked.underlineStyle = Text.LineStyle(pattern: .dot, color: Ink.unsure)
+        var from = 0
+        for (index, mark) in marks.enumerated() where mark.range.lowerBound >= from && mark.range.upperBound <= letters.count {
+            out += AttributedString(String(letters[from..<mark.range.lowerBound]))
+            var marked = AttributedString(String(letters[mark.range]))
+            marked.underlineStyle = mark.isOpen ? Text.LineStyle(pattern: .dot, color: Ink.unsure) : Text.LineStyle(pattern: .solid, color: Ink.muted)
+            if onWord != nil { marked.link = URL(string: "manulinea-word:/\(index)") }
             out += marked
-            from = place.upperBound
+            from = mark.range.upperBound
         }
-        out += AttributedString(String(text[from...]))
+        out += AttributedString(String(letters[from...]))
         return out
+    }
+}
+
+/// Ausschnitt aus dem Foto, wenn sich die Tinte nicht sauber freistellen lässt oder der Nutzer das Foto sehen will. Flache Zeilen
+/// werden auf zwei oder drei Reihen verteilt, damit die Schrift lesbar groß ist; die Reihen überlappen sich etwas.
+struct PhotoStrip: View {
+    let photo: UIImage
+    let width: CGFloat
+    static let wanted: CGFloat = 40
+    static let overlap: CGFloat = 0.05
+
+    /// Abschnitte als Anteil der Breite.
+    static func parts(size: CGSize, width: CGFloat) -> [ClosedRange<CGFloat>] {
+        let natural = width * size.height / max(1, size.width)
+        let count = min(3, max(1, Int((wanted / max(1, natural)).rounded(.up))))
+        guard count > 1 else { return [0...1] }
+        let step = 1 / CGFloat(count)
+        return (0..<count).map { max(0, CGFloat($0) * step - overlap)...min(1, CGFloat($0 + 1) * step + overlap) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(Array(Self.parts(size: photo.size, width: width).enumerated()), id: \.offset) { _, part in
+                let share = part.upperBound - part.lowerBound
+                let full = width / share
+                Image(uiImage: photo).resizable()
+                    .frame(width: full, height: full * photo.size.height / max(1, photo.size.width))
+                    .offset(x: -part.lowerBound * full)
+                    .frame(width: width, alignment: .leading)
+                    .clipped()
+            }
+        }
+        .saturation(0)
+        .frame(minHeight: StyleMetrics.line)
+        .accessibilityHidden(true)
     }
 }

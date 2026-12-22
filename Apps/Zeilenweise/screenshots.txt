@@ -6,22 +6,28 @@
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-feldpost.jpg
 4b-wort -shotStage 2 -seedDemo YES -shotScan YES -shotWord YES -qaPhoto demo-feldpost.jpg
 4c-gespeichert -shotStage 2 -seedDemo YES -shotOpen YES
-4d-uebersetzung -shotStage 2 -seedDemo YES -shotScan YES -shotTranslation fr -qaPhoto demo-feldpost.jpg
+4d-uebersetzung -shotStage 2 -seedDemo YES -shotScan YES -shotTranslation en -qaPhoto demo-feldpost.jpg
 4e-zeile-aendern -shotStage 2 -seedDemo YES -shotScan YES -shotEdit YES -qaPhoto demo-feldpost.jpg
 4f-originalfoto -shotStage 2 -seedDemo YES -shotScan YES -shotPhoto YES -qaPhoto demo-feldpost.jpg
+4g-fotozeilen -shotStage 2 -seedDemo YES -shotScan YES -shotStrips YES -qaPhoto demo-feldpost.jpg
+4h-lineal-selbstlauf -shotStage 2 -seedDemo YES -shotScan YES -shotIntro YES -qaPhoto demo-feldpost.jpg
 5-mappe -shotStage 2 -seedDemo YES -startTab folder
 6-woerterbuch -shotStage 2 -seedDemo YES -startTab dictionary
 7-ich -shotStage 2 -seedDemo YES -startTab me
 7b-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotEnd YES
 7c-ich-daten -shotStage 2 -seedDemo YES -startTab me -shotSettings YES
-7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -zeilenweise.appLanguage de
 7d-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -zeilenweise.appLanguage pl
 0-start-leer -shotStage 2
 9-start-grosse-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-seite-grosse-schrift -shotStage 2 -seedDemo YES -shotOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+9-bezahlseite-grosse-schrift -shotStage 2 -seedDemo YES -showPaywall YES -zeilenweise.appLanguage de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-ich-grosse-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 8-start-dunkel -shotStage 2 -seedDemo YES -startTab home
 8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-feldpost.jpg
 8-wort-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotWord YES -qaPhoto demo-feldpost.jpg
 8-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
+8-ich-unten-dunkel -shotStage 2 -seedDemo YES -startTab me -shotEnd YES
+8-originalfoto-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotPhoto YES -qaPhoto demo-feldpost.jpg
+8-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES -zeilenweise.appLanguage de

@@ -1,12 +1,14 @@
 # Übergabe Zeilenweise (Übersetzer, Projekt-id uebersetzer)
 
-## Stand 22.12.2026 (gilt vor allem Älteren unten)
-- Prüfbericht P2–P6 und Designbericht D1–D6 programmiert, Einzelheiten in `APP.md` („Bau“). Tests: `Tests/PageLogicTests.swift`.
-- Zuletzt grün gebaut und getestet: `1a6becd66` (CI 51004664740, 29 Tests). Der Stand danach (`6b8119f4a`) ist **noch nie gebaut**: CI 51065252907
-  bekam zweimal keinen Mac. Nächster Schritt: diesen Lauf neu starten, bei Grün alle Fotos machen (Workflow „Bildschirmfotos“) und ansehen.
-- Offen, braucht den Inhaber: Erkennungstest mit echten Seiten (P1), App-Eintrag (P7).
-- Die Proxy-Rezepte (`zeilenweise.ts` Fassung 2, neu `zeilenweise_uebersetzen.ts`) müssen auf den Sammelzweig und veröffentlicht werden.
-  Bis dahin liest die App wie bisher; „Übersetzung in andere Sprache“ meldet einen Fehler.
+## Stand 22.12.2026, Lauf 1b (gilt vor allem Älteren unten)
+- Funde der Vorprüfung P8–P15, Lücken P2–P6 und N1–N3, N5, N6 behoben, je mit Test (`Tests/CorrectionTests.swift`, `Tests/PageLogicTests.swift`).
+  N4 (`detail: "high"`) bewusst nicht: kostet mehr je Seite, Entscheidung des Inhabers steht aus.
+- **Übersetzen gelesener Seiten ist abgeschaltet** (`LineTranslator.isSwitchedOn = false`): Es schickt gelesenen Text zusätzlich an den KI-Dienst
+  und braucht das Ja des Inhabers. Vor dem Einschalten: Ja einholen, Rezept `zeilenweise_uebersetzen` veröffentlichen, dann Zustimmungsseite
+  (`consent.note`), „Ich“ (`me.data.text`), `docs/zeilenweise/privacy.html`, `STORE.md` und `PrivacyInfo.xcprivacy` (gelesener Text) ergänzen
+  und `testNothingIsSentWhileTheSwitchIsOff` anpassen.
+- Offen, braucht den Inhaber: Erkennungstest mit echten Seiten (P1), App-Eintrag (P7), das Übersetzen (oben), Anbieter-Angaben auf der Datenschutzseite.
+- Das Proxy-Rezept `zeilenweise.ts` (Fassung 2) muss auf den Sammelzweig und veröffentlicht werden. Bis dahin liest die App wie bisher.
 
 Stand 15.12.2026 ca. 03:45 Wien · Konto 2 · Chat „1 App-Programmierung › Übersetzer (Teil 4)“ (session_017o49zDpHGbiZ7AWfKZoS9p) · Zweig `claude/uebersetzer-leitbild` (von hebc7k)
 

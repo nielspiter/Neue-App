@@ -14,6 +14,8 @@ struct ZeilenweiseApp: App {
     }
 
     private static func makeCore() -> CoreServices {
+        // Paket-Seiten, die im Abo gelesen wurden, abziehen, bevor der Kern seinen Vorrat liest.
+        PackPages.own.settle()
         let demo = Bundle.main.url(forResource: "DemoReading", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
     }

@@ -125,7 +125,7 @@ struct MeView: View {
     private var pagesAndPlan: some View {
         VStack(alignment: .leading, spacing: 12) {
             if core.purchases.hasAccess {
-                let pages = MonthlyPages()
+                let pages = MonthlyPages.own
                 meter(used: pages.used, of: MonthlyPages.limit, text: T("me.pages.month", pages.used, MonthlyPages.limit))
                 note(T("me.pages.rule", pages.renewal.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))))
             } else {
@@ -135,8 +135,10 @@ struct MeView: View {
                 Button { core.isPaywallPresented = true } label: { Text(T("me.offers")).frame(maxWidth: .infinity) }
                     .buttonStyle(BlockButtonStyle())
             }
-            if core.gate.paidScansLeft > 0 {
-                Text(T("me.pages.pack", core.gate.paidScansLeft)).font(Typo.body).foregroundStyle(Ink.text)
+            let pack = PackPages.own.left(of: core.gate.paidScansLeft)
+            if pack > 0 {
+                Text(T("me.pages.pack", pack)).font(Typo.body).foregroundStyle(Ink.text)
+                if core.purchases.hasAccess { note(T("me.pages.pack.rule", MonthlyPages.limit)) }
             }
         }
     }

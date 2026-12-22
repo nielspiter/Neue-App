@@ -26,7 +26,7 @@ gegenüber Apple (Regel 4.3).
 | Aussehen | „UV-Licht“: weiß und leicht, eine Akzentfarbe UV-Orchidee – wie die UV-Lampe, unter der Archive verblasste Tinte lesen |
 | Markenzeichen | Bildstreifen der Originalzeile über jeder Lesung · Lesbarkeits-Lineal |
 | Preis | 3 Seiten gratis vor jeder Bezahlseite · 6,99 €/Monat oder 39,99 €/Jahr (bis 300 Seiten/Monat, 7 Tage gratis) · 100 Seiten einmalig 9,99 € · kein Wochenabo |
-| Daten | Kein Konto. Nur das Foto geht – nach Zustimmung, verschlüsselt – zum Lesen an OpenAI und wird nicht gespeichert; alles andere bleibt auf dem iPhone |
+| Daten | Kein Konto. Das Foto geht mit Hinweis, Sprachen, Land und zufälliger Kennung – nach Zustimmung, verschlüsselt – zum Lesen an OpenAI. Wir speichern es nicht, OpenAI kann Anfragen kurz vorhalten; Mappe und Ergebnisse bleiben auf dem iPhone |
 
 Alle Gründe und die vorbereiteten Alternativen je Bildschirm (mit Bildern): **[BEGRUENDUNG.md](BEGRUENDUNG.md)**.
 Jede einzelne Entscheidung mit Datum: `koordination/entscheidungen/uebersetzer.md` (Zweig `claude/project-thread-cznay1`).

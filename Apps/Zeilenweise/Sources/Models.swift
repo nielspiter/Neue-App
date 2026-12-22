@@ -32,12 +32,22 @@ struct HandwritingReading: Codable, Equatable {
         documentKind = (try? c.decodeIfPresent(String.self, forKey: .documentKind)) ?? "other"
         approximateYear = (try? c.decodeIfPresent(String.self, forKey: .approximateYear)) ?? ""
         title = (try? c.decodeIfPresent(String.self, forKey: .title)) ?? ""
-        lines = (try? c.decodeIfPresent([ReadLine].self, forKey: .lines)) ?? []
+        lines = Self.numbered((try? c.decodeIfPresent([ReadLine].self, forKey: .lines)) ?? [])
         people = (try? c.decodeIfPresent([Person].self, forKey: .people)) ?? []
         events = (try? c.decodeIfPresent([LifeEvent].self, forKey: .events)) ?? []
         terms = (try? c.decodeIfPresent([Term].self, forKey: .terms)) ?? []
         summary = (try? c.decodeIfPresent(String.self, forKey: .summary)) ?? ""
         note = (try? c.decodeIfPresent(String.self, forKey: .note)) ?? ""
+    }
+
+    private static func numbered(_ lines: [ReadLine]) -> [ReadLine] {
+        var seen: [String: Int] = [:]
+        return lines.map { line in
+            var out = line
+            out.copy = seen["\(line.page)-\(line.line)", default: 0]
+            seen["\(line.page)-\(line.line)"] = out.copy + 1
+            return out
+        }
     }
 
     /// Prüfsumme der Lesung: Dieselbe Seite aus dem Zwischenspeicher zählt nur einmal.
@@ -84,7 +94,11 @@ struct ReadLine: Codable, Equatable, Identifiable {
     var legibility: Legibility
     var uncertainWords: [UncertainWord]
 
-    var id: String { "\(page)-\(line)" }
+    /// Nennt die KI eine Zeilennummer zweimal (z. B. eine Randnotiz), bekommt die zweite Zeile hier eine Nummer, damit Änderungen
+    /// nie beide treffen. Wird nicht gespeichert, sondern beim Lesen aus der Reihenfolge bestimmt.
+    var copy = 0
+
+    var id: String { copy == 0 ? "\(page)-\(line)" : "\(page)-\(line)-\(copy)" }
 
     enum CodingKeys: String, CodingKey {
         case page, line, top, bottom, original, modern, translation, legibility, uncertainWords = "uncertain_words"
@@ -121,7 +135,7 @@ struct UncertainWord: Codable, Equatable, Identifiable {
     var nthOriginal = 1
     var textModern = ""
     var nthModern = 1
-    var id: String { text }
+    var id: String { "\(text)|\(nthOriginal)" }
 
     init(text: String, readings: [WordReading], term: String, textOriginal: String = "", nthOriginal: Int = 1,
          textModern: String = "", nthModern: Int = 1) {
@@ -147,11 +161,26 @@ struct UncertainWord: Codable, Equatable, Identifiable {
         return text
     }
 
+    /// Ist das die zuerst gelesene Fassung des Worts?
+    func isFirstReading(_ pick: String, in line: ReadLine) -> Bool { pick == text || pick == placeInOriginal(of: line) }
+
     /// Heutige Schreibweise einer gewählten Lesart.
-    func modern(for pick: String) -> String {
-        if pick == text { return textModern.isEmpty ? pick : textModern }
+    func modern(for pick: String, in line: ReadLine) -> String {
+        if isFirstReading(pick, in: line) { return placeInModern(of: line) }
         guard let own = readings.first(where: { $0.text == pick })?.modern, !own.isEmpty else { return pick }
         return own
+    }
+
+    /// Lesarten zur Auswahl. Das zuerst gelesene Wort steht immer dabei, auch wenn die KI es nicht unter den Lesarten nennt.
+    func options(in line: ReadLine, chosen: String?) -> [WordReading] {
+        var list = readings
+        if !list.contains(where: { isFirstReading($0.text, in: line) }) {
+            list.insert(WordReading(text: placeInOriginal(of: line), confidence: "first"), at: 0)
+        }
+        if let chosen, !list.contains(where: { $0.text == chosen }), !isFirstReading(chosen, in: line) {
+            list.append(WordReading(text: chosen, confidence: "own"))
+        }
+        return list
     }
 
     init(from decoder: Decoder) throws {

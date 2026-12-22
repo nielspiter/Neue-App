@@ -71,7 +71,7 @@ final class PageLogicTests: XCTestCase {
         let line = page.lines[3]
         let old = SavedDocument(reading: page, pages: [], targetLanguage: "en")
         old.editsData = nil
-        old.chosenReadings = [PageText.key(line, line.uncertainWords[0]): "Paradiesplatz"]
+        old.chosenReadings = ["1-4|Paradeplatz": "Paradiesplatz"]
         XCTAssertTrue(try XCTUnwrap(old.page).modern(line).contains("Paradiesplatz"))
     }
 
@@ -120,6 +120,36 @@ final class PageLogicTests: XCTestCase {
         XCTAssertLessThanOrEqual(text.position(line).bottom, 1.0001)
     }
 
+    /// Der verschobene Streifen zeigt wirklich eine andere Stelle des Fotos.
+    func testMovedStripShowsAnotherPartOfThePhoto() async throws {
+        let size = CGSize(width: 200, height: 1000)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let photo = UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+            UIColor.white.setFill(); ctx.fill(CGRect(origin: .zero, size: size))
+            UIColor.black.setFill(); ctx.fill(CGRect(x: 0, y: 500, width: 200, height: 500))
+        }
+        func brightness(_ image: UIImage) throws -> UInt8 {
+            var pixel: [UInt8] = [128]
+            let cg = try XCTUnwrap(image.cgImage)
+            pixel.withUnsafeMutableBytes { raw in
+                CGContext(data: raw.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 1, space: CGColorSpaceCreateDeviceGray(),
+                          bitmapInfo: CGImageAlphaInfo.none.rawValue)?.draw(cg, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            }
+            return pixel[0]
+        }
+        var page = try demo()
+        page.lines = [ReadLine(page: 1, line: 1, top: 0.2, bottom: 0.3, original: "a", modern: "a", translation: "", legibility: .sure)]
+        let line = page.lines[0]
+        var text = PageText(page, baseLanguage: "en")
+        let strips = PageStrips(pages: [photo])
+        await strips.prepare(page.lines, in: text)
+        XCTAssertGreaterThan(try brightness(XCTUnwrap(strips.photo(of: line))), 200)
+        text.move(line, to: 0.5, withLinesBelow: false)
+        await strips.prepare(page.lines, in: text)
+        XCTAssertLessThan(try brightness(XCTUnwrap(strips.photo(of: line))), 50)
+    }
+
     // MARK: P6 – Übersetzung
 
     private final class Relay: URLProtocol {
@@ -157,7 +187,7 @@ final class PageLogicTests: XCTestCase {
         let client = AnalysisClient(appID: "zeilenweise", proxy: ProxyConfig(baseURL: URL(string: "https://proxy.invalid"), sharedSecret: "x"),
                                     session: URLSession(configuration: configuration))
         Relay.bodies = []
-        let found = try await LineTranslator.translate(open, from: "de", to: "fr", client: client, isSample: false)
+        let found = try await LineTranslator.translate(open, from: "de", to: "fr", client: client, isSample: false, isSwitchedOn: true)
         XCTAssertEqual(Relay.bodies.first?["app"] as? String, "zeilenweise_uebersetzen")
         XCTAssertEqual((Relay.bodies.first?["images"] as? [String])?.count, 0, "Es geht kein Foto hinaus")
         XCTAssertEqual((Relay.bodies.first?["context"] as? [String: String])?["target_language"], "fr")
@@ -169,13 +199,69 @@ final class PageLogicTests: XCTestCase {
         XCTAssertEqual(text.line(page.lines[2], language: "en").translation, page.lines[2].translation)
     }
 
+    private func relayClient(consent: AIService? = nil) -> AnalysisClient {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [Relay.self]
+        Relay.bodies = []
+        return AnalysisClient(appID: "zeilenweise", proxy: ProxyConfig(baseURL: URL(string: "https://proxy.invalid"), sharedSecret: "x"),
+                              consentService: consent, session: URLSession(configuration: configuration))
+    }
+
+    /// Der Schalter ist aus (Ja des Inhabers fehlt): nichts wird verschickt und nichts angeboten.
+    func testNothingIsSentWhileTheSwitchIsOff() async throws {
+        XCTAssertFalse(LineTranslator.isSwitchedOn, "Einschalten nur mit dem Ja des Inhabers")
+        let client = relayClient()
+        let lines = [LineTranslator.Line(id: "1-1", text: "Liebe Mutter \(UUID().uuidString)")]
+        do {
+            _ = try await LineTranslator.translate(lines, from: "de", to: "fr", client: client, isSample: false)
+            XCTFail("hätte abbrechen müssen")
+        } catch { XCTAssertEqual(error as? LineTranslator.Problem, .switchedOff) }
+        XCTAssertTrue(Relay.bodies.isEmpty)
+        let page = PageText(try demo(), baseLanguage: "en")
+        XCTAssertEqual(LineTranslator.languages(for: page), ["en"], "Nur die Übersetzung aus der Lesung ist wählbar")
+        XCTAssertEqual(LineTranslator.languages(for: page, isSwitchedOn: true).count, AppLang.codes.count - 1)
+    }
+
+    func testNothingIsSentWithoutConsent() async throws {
+        let service = AIService(name: "Testdienst \(UUID().uuidString)", privacy: URL(string: "https://example.invalid")!)
+        let client = relayClient(consent: service)
+        let lines = [LineTranslator.Line(id: "1-1", text: "Liebe Mutter \(UUID().uuidString)")]
+        do {
+            _ = try await LineTranslator.translate(lines, from: "de", to: "fr", client: client, isSample: false, isSwitchedOn: true)
+            XCTFail("hätte abbrechen müssen")
+        } catch {
+            guard case AnalysisError.consentMissing = error else { return XCTFail("\(error)") }
+        }
+        XCTAssertTrue(Relay.bodies.isEmpty)
+    }
+
+    /// Der Vermittler kürzt jeden Wert auf 300 Zeichen: Längere Zeilen gehen darum in Stücken hinaus.
+    func testLongLinesAreTranslatedCompletely() async throws {
+        let long = (0..<90).map { "Wort\($0)" }.joined(separator: " ") + " " + UUID().uuidString
+        XCTAssertGreaterThan(long.count, 600)
+        let found = try await LineTranslator.translate([LineTranslator.Line(id: "1-1", text: long), LineTranslator.Line(id: "1-2", text: "Ende")],
+                                                       from: "de", to: "fr", client: relayClient(), isSample: false, isSwitchedOn: true)
+        let context = try XCTUnwrap(Relay.bodies.first?["context"] as? [String: String])
+        XCTAssertTrue(context.values.allSatisfy { $0.count <= 300 })
+        XCTAssertEqual(found["1-1"]?.text.replacingOccurrences(of: "FR ", with: ""), long)
+        XCTAssertEqual(found["1-2"]?.text, "FR Ende")
+    }
+
+    func testSamplePageSpeaksTheChosenLanguage() throws {
+        let page = try demo()
+        let french = LineTranslator.sampleReading(page, in: "fr")
+        XCTAssertEqual(french.language, "fr")
+        XCTAssertEqual(french.reading.lines[1].translation, LineTranslator.samples["fr"]?["Liebe Mutter!"])
+        XCTAssertEqual(LineTranslator.sampleReading(page, in: "de").language, "en")
+    }
+
     func testSampleTranslationsMatchTheSamplePage() async throws {
         let page = try demo()
         let text = PageText(page, baseLanguage: "en")
         let client = AnalysisClient(appID: "zeilenweise", proxy: ProxyConfig(baseURL: nil, sharedSecret: ""), demoResult: Data())
         for code in AppLang.codes {
             let lines = page.lines.map { LineTranslator.Line(id: $0.id, text: text.modern($0)) }
-            let found = try await LineTranslator.translate(lines, from: "de", to: code, client: client, isSample: true)
+            let found = try await LineTranslator.translate(lines, from: "de", to: code, client: client, isSample: true, isSwitchedOn: true)
             XCTAssertEqual(found.count, 9, code)
         }
     }
@@ -185,21 +271,37 @@ final class PageLogicTests: XCTestCase {
         XCTAssertNil(LineTranslator.index(of: "a1"))
     }
 
-    // MARK: Monatsmenge
+    // MARK: P13 – überall dieselbe Aussage
 
-    func testMonthlyPagesCountOnceAndStopAtTheLimit() throws {
-        let store = try XCTUnwrap(UserDefaults(suiteName: "zeilenweise.test.\(UUID().uuidString)"))
-        var day = try XCTUnwrap(Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 5, day: 30, hour: 12)))
-        let pages = MonthlyPages(store: store, now: { day })
-        pages.note("a"); pages.note("a")
-        XCTAssertEqual(pages.used, 1, "Dieselbe Seite aus dem Zwischenspeicher zählt einmal")
-        for i in 1..<MonthlyPages.limit { pages.note("p\(i)") }
-        XCTAssertEqual(pages.used, MonthlyPages.limit)
-        XCTAssertTrue(pages.isUsedUp)
-        XCTAssertEqual(Calendar(identifier: .gregorian).component(.month, from: pages.renewal), 6)
-        day = day.addingTimeInterval(3 * 86400)
-        XCTAssertEqual(pages.used, 0)
-        XCTAssertFalse(pages.isUsedUp)
+    private func texts(_ code: String) throws -> [String: String] {
+        let bundle = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj").flatMap(Bundle.init(path:)), code)
+        let url = try XCTUnwrap(bundle.url(forResource: "Localizable", withExtension: "strings"))
+        return try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String])
+    }
+
+    func testPrivacyTextsSayTheSameInEveryLanguage() throws {
+        let country = ["de": "Land", "en": "country", "fr": "pays", "es": "país", "it": "Paese", "pt": "país", "nl": "land", "pl": "kraj"]
+        let briefly = ["de": "kurz vorhalten", "en": "briefly", "fr": "brièvement", "es": "brevemente", "it": "per breve tempo", "pt": "breves instantes",
+                       "nl": "kort bewaren", "pl": "krótko przechowywać"]
+        for code in AppLang.codes {
+            let all = try texts(code)
+            for key in ["q.welcome.foot", "scan.privacy", "me.data.text", "core.settings.privacy.body"] {
+                XCTAssertTrue(try XCTUnwrap(all[key]).contains(try XCTUnwrap(briefly[code])), "\(code) \(key): Der Dienst kann Anfragen kurz vorhalten")
+            }
+            for key in ["consent.note", "me.data.text", "core.settings.privacy.body"] {
+                XCTAssertTrue(try XCTUnwrap(all[key]).contains(try XCTUnwrap(country[code])), "\(code) \(key): Das Land geht mit")
+            }
+            // Solange der Schalter aus ist, verspricht kein sichtbarer Text ein Neu-Übersetzen.
+            let renew = try XCTUnwrap(all["translation.renew"]).lowercased()
+            for (key, text) in all where !key.hasPrefix("translation.") { XCTAssertFalse(text.lowercased().contains(renew), "\(code) \(key)") }
+        }
+    }
+
+    func testPrivacyManifestNamesEverythingSent() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let types = try XCTUnwrap(NSDictionary(contentsOf: url)?["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
+        let names = Set(types.compactMap { $0["NSPrivacyCollectedDataType"] as? String })
+        XCTAssertEqual(names, ["NSPrivacyCollectedDataTypePhotosorVideos", "NSPrivacyCollectedDataTypeOtherUserContent", "NSPrivacyCollectedDataTypeDeviceID"])
     }
 
     // MARK: Sprache der Kern-Texte
@@ -211,6 +313,7 @@ final class PageLogicTests: XCTestCase {
         let french = CoreWording.texts(for: AppLang.effective)
         XCTAssertGreaterThan(french.count, 200)
         XCTAssertEqual(french["settings.delete.message"], T("core.settings.delete.message"))
+        XCTAssertEqual(french["settings.privacy.body"], T("core.settings.privacy.body"))
         AppLang.choose("de")
         let german = CoreWording.texts(for: AppLang.effective)
         XCTAssertEqual(german["consent.control.title"], "Sie entscheiden")
@@ -245,9 +348,17 @@ final class ReadingViewTests: XCTestCase {
 
     private func wait(_ seconds: TimeInterval) async throws { try await Task.sleep(for: .seconds(seconds)) }
 
-    private func show(_ reading: HandwritingReading, page: Int, line: Int) async throws -> Stage {
+    private func show(_ reading: HandwritingReading, page: Int, line: Int, photoWidth: CGFloat? = nil) async throws -> Stage {
         let container = try ModelContainer(for: SavedDocument.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-        let photo = try XCTUnwrap(UIImage(named: "demo-feldpost.jpg")?.jpegData(compressionQuality: 0.8))
+        var image = try XCTUnwrap(UIImage(named: "demo-feldpost.jpg"))
+        if let photoWidth {
+            let size = CGSize(width: photoWidth, height: photoWidth * image.size.height / image.size.width)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let source = image
+            image = UIGraphicsImageRenderer(size: size, format: format).image { _ in source.draw(in: CGRect(origin: .zero, size: size)) }
+        }
+        let photo = try XCTUnwrap(image.jpegData(compressionQuality: 0.8))
         let document = SavedDocument(reading: reading, pages: [Data](repeating: photo, count: reading.pageCount), targetLanguage: "en")
         document.lastPage = page
         document.lastLine = line
@@ -265,7 +376,10 @@ final class ReadingViewTests: XCTestCase {
         window.rootViewController = UIHostingController(rootView: view)
         window.isHidden = false
         window.layoutIfNeeded()
-        try await wait(2.5)
+        // Warten, bis alle Zeilen freigestellt sind; bis dahin kann die Seite noch wachsen.
+        for _ in 0..<240 where !desk.isComplete { try await wait(0.25) }
+        XCTAssertTrue(desk.isComplete)
+        try await wait(0.5)
         let scroll = try XCTUnwrap(Self.scrollView(in: window))
         return Stage(window: window, scroll: scroll, desk: desk, document: document, container: container)
     }
@@ -301,6 +415,84 @@ final class ReadingViewTests: XCTestCase {
         XCTAssertEqual(stage.document.lastPage, 2)
         XCTAssertEqual(Double(stage.document.lastLine), 5, accuracy: 1)
         stage.window.isHidden = true
+    }
+
+    /// Vier Seiten mit langen Zeilen: Sie wachsen erst beim Freistellen, also nach dem ersten Sprung zur gemerkten Zeile.
+    func testReadingPositionOnFourthPageWithLongLines() async throws {
+        var reading = try demo()
+        reading.lines = (1...4).flatMap { page in
+            (1...30).map { line in
+                let text = "Seite \(page) Zeile \(line) wir sind gestern abend spät in der großen Kaserne angekommen und schreiben"
+                return ReadLine(page: page, line: line, top: Double(line - 1) / 31, bottom: Double(line) / 31 + 0.01, original: text, modern: text,
+                                translation: "", legibility: .sure)
+            }
+        }
+        XCTAssertTrue(reading.lines.allSatisfy { $0.original.count > 70 })
+        let stage = try await show(reading, page: 4, line: 10, photoWidth: 500)
+        XCTAssertEqual(stage.document.lastLineID, "4-10", "Öffnen allein ändert den Lesestand nicht")
+        let top = try XCTUnwrap(stage.desk.snapshot.frames.sorted { $0.top < $1.top }.first { ($0.top + $0.bottom) / 2 >= 0 }?.id)
+        XCTAssertTrue(["4-9", "4-10", "4-11"].contains(top), "Oben steht \(top)")
+        try await scroll(stage, to: "4-14")
+        XCTAssertEqual(stage.document.lastPage, 4)
+        XCTAssertEqual(Double(stage.document.lastLine), 14, accuracy: 1)
+        stage.window.isHidden = true
+    }
+
+    // MARK: P8 – antippen
+
+    func testEachOfTheSameWordsHasItsOwnPlace() throws {
+        func word(_ nth: Int) -> UncertainWord {
+            UncertainWord(text: "N.", readings: [], term: "", textOriginal: "N.", nthOriginal: nth, textModern: "N.", nthModern: nth)
+        }
+        let line = ReadLine(page: 1, line: 1, top: 0.1, bottom: 0.2, original: "N. N. und N. Meyer", modern: "N. N. und N. Meyer", translation: "",
+                            legibility: .unsure, uncertainWords: [word(1), word(3)])
+        XCTAssertEqual(ReadingRow.slots(of: line.uncertainWords[0], in: line, count: 5), [0])
+        XCTAssertEqual(ReadingRow.slots(of: line.uncertainWords[1], in: line, count: 5), [3])
+        XCTAssertNotEqual(WordFocus(line: line, word: line.uncertainWords[0]).id, WordFocus(line: line, word: line.uncertainWords[1]).id)
+        var reading = try demo()
+        reading.lines = [line]
+        let marks = PageText(reading, baseLanguage: "en").marks(line, .modern)
+        XCTAssertEqual(marks.map { ReadingRow.printSlots(of: $0, in: line.modern, count: 5) }, [[0], [3]])
+    }
+
+    // MARK: P14 – Foto, wenn das Freistellen schadet
+
+    /// Papier 215 mit senkrechten Strichen; `ink`: Helligkeit der Striche.
+    private func paper(ink: UInt8, _ change: (inout [UInt8], Int, Int) -> Void = { _, _, _ in }) -> [UInt8]? {
+        let width = 400, height = 80
+        var gray = [UInt8](repeating: 215, count: width * height)
+        change(&gray, width, height)
+        for y in 25..<60 { for x in stride(from: 40, to: 360, by: 40) { for d in 0..<4 { gray[y * width + x + d] = min(gray[y * width + x + d], ink) } } }
+        return InkMask.alpha(&gray, width: width, height: height)
+    }
+
+    func testPaleInkIsStrongOrShownAsPhoto() {
+        // 7 % Kontrast: 215 → 200. Früher kam hier ein blasser Rest heraus.
+        if let mask = paper(ink: 200) { XCTAssertGreaterThan(mask[40 * 400 + 41], 200) }
+        XCTAssertNil(paper(ink: 210), "Unter 6 %: Foto")
+        XCTAssertNotNil(paper(ink: 70))
+    }
+
+    func testStainsAndRuledPaperShowThePhoto() {
+        XCTAssertNil(paper(ink: 110) { gray, width, _ in for y in 10..<70 { for x in 120..<260 { gray[y * width + x] = 150 } } }, "Fleck")
+        XCTAssertNil(paper(ink: 110) { gray, width, _ in for y in 61..<63 { for x in 0..<width { gray[y * width + x] = 150 } } }, "Hilfslinie")
+    }
+
+    func testPhotoSwitchShowsTheOriginalCut() async throws {
+        let reading = try demo()
+        let line = reading.lines[3]
+        let strips = PageStrips(pages: [try XCTUnwrap(UIImage(named: "demo-feldpost.jpg"))])
+        await strips.prepare([line], in: PageText(reading, baseLanguage: "en"))
+        XCTAssertNotNil(strips.ink(of: line))
+        strips.showsPhotos = true
+        XCTAssertNil(strips.ink(of: line))
+        guard case .photo = strips.state(of: line) else { return XCTFail("Foto erwartet") }
+        // Flache Zeilen stehen auf mehreren Reihen, ohne dass etwas fehlt.
+        let parts = PhotoStrip.parts(size: CGSize(width: 1200, height: 80), width: 327)
+        XCTAssertGreaterThan(parts.count, 1)
+        XCTAssertEqual(parts.first?.lowerBound, 0)
+        XCTAssertEqual(parts.last?.upperBound, 1)
+        for (one, next) in zip(parts, parts.dropFirst()) { XCTAssertGreaterThan(one.upperBound, next.lowerBound) }
     }
 
     // MARK: D1 / D3 – Tinte und Leselineal

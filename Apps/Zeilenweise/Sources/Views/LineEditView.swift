@@ -9,6 +9,8 @@ struct LineEditView: View {
     let page: PageText
     let language: String
     let photo: UIImage?
+    /// Grund, warum sich „Zeile ändern“ von selbst geöffnet hat.
+    let note: String?
     let onSave: (PageText) -> Void
 
     @State private var original: String
@@ -16,28 +18,30 @@ struct LineEditView: View {
     @State private var translation: String
     @State private var offset: Double
     @State private var movesBelow = false
+    @State private var asksToReset = false
 
-    init(line: ReadLine, page: PageText, language: String, photo: UIImage?, onSave: @escaping (PageText) -> Void) {
-        self.line = line; self.page = page; self.language = language; self.photo = photo; self.onSave = onSave
+    init(line: ReadLine, page: PageText, language: String, photo: UIImage?, note: String? = nil, onSave: @escaping (PageText) -> Void) {
+        self.line = line; self.page = page; self.language = language; self.photo = photo; self.note = note; self.onSave = onSave
         let now = page.line(line, language: language)
         _original = State(initialValue: now.original)
         _modern = State(initialValue: now.modern)
         _translation = State(initialValue: now.translation)
-        _offset = State(initialValue: page.edits.offsets[line.id] ?? 0)
+        _offset = State(initialValue: LineGeometry.limited(offset: page.edits.offsets[line.id] ?? 0, top: line.top, bottom: line.bottom))
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
+                    if let note { Text(note).font(Typo.body).foregroundStyle(Ink.unsureText).fixedSize(horizontal: false, vertical: true) }
                     if let photo { position(photo) }
                     field(T("layer.original"), $original)
                     field(T(page.reading.sourceLanguage.lowercased().hasPrefix("la") ? "layer.resolved" : "layer.modern"), $modern)
                     if String(page.reading.sourceLanguage.prefix(2)).lowercased() != language {
                         field(T("translation.in", AppLang.name(language)), $translation)
                     }
-                    if canReset {
-                        Button(T("line.reset")) { reset() }
+                    if page.isChanged(line) {
+                        Button(T("line.reset")) { asksToReset = true }
                             .font(Typo.medium(17)).foregroundStyle(Ink.accentText).frame(minHeight: 44)
                     }
                 }
@@ -46,6 +50,10 @@ struct LineEditView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .deskBackground()
+            .confirmationDialog(T("line.reset.confirm"), isPresented: $asksToReset, titleVisibility: .visible) {
+                Button(T("line.reset"), role: .destructive) { reset() }
+                Button(T("common.cancel"), role: .cancel) {}
+            }
             .navigationTitle(T("line.number", line.line))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -68,7 +76,7 @@ struct LineEditView: View {
                 nudge("chevron.up", T("line.move.up"), -step)
                 nudge("chevron.down", T("line.move.down"), step)
             }
-            if page.reading.lines.contains(where: { $0.page == line.page && $0.line > line.line }) {
+            if page.reading.lines.drop(while: { $0.id != line.id }).dropFirst().contains(where: { $0.page == line.page }) {
                 Toggle(isOn: $movesBelow) { Text(T("line.move.below")).font(Typo.body).foregroundStyle(Ink.text) }.tint(Ink.accent)
             }
         }
@@ -100,8 +108,6 @@ struct LineEditView: View {
                 .accessibilityLabel(title)
         }
     }
-
-    private var canReset: Bool { page.edits.lines[line.id] != nil || page.edits.offsets[line.id] != nil }
 
     private func reset() {
         var edited = page
