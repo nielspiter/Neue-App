@@ -2,7 +2,18 @@
 
 Stand 14.12.2026 ca. 20:00 Wien · Konto 2 · Chat „1 App-Programmierung › Scanner & PDF“ · Zweig `claude/scanner-leitbild`
 
-## Stand 22.12.2026 (Prüfaufgaben P1–P8, D1–D5) – ZUERST LESEN
+## Stand 22.12.2026, zweiter Durchgang (Nachprüfung koordination/pruefung-apps/nachpruefung/Hausakte.md) – ZUERST LESEN
+- Begrüßung (`WelcomeView`), Bezahlseite (`FullAccessView`) und „Ich“ (`MeView`) sind jetzt eigene Ansichten; Einstieg `AppRoot` statt `CoreRoot`.
+  Grund: Die Kern-Fassungen zeigen ihre Texte in der iPhone-Sprache und nennen einen KI-Dienst; beides lässt sich von der App aus nicht abstellen.
+  Im Kern fehlt dafür: Sprache für `CoreText` von außen setzbar (auch nach dem Start) und ein Schalter „App ohne KI-Auswertung“ in `CoreSettingsView`
+  (ohne `settings.privacy.*`, Zustimmungszeile und Verweis auf den Dienst) sowie im Preis-Satz der Begrüßung (`onboarding.price.nofree*`).
+- Fristen (`DeadlineFinder`): Zwischen Schlüsselwort und Datum dürfen nur Bezugs- und Füllwörter stehen (`link`), nach einer Zeitspanne nur
+  Bezugswort + Artikel + Vertragsende (`isBound`). Neue Wörter dort eintragen, Gegenbeispiele in `testOtherTargetThanDateGivesNothing`.
+- Erinnerungs-Anzeigen fragen immer `ReminderStatus` (Schalter und Erlaubnis); Planen über `ReminderPlanner.refresh(store:)`.
+- „Alle Daten löschen“ läuft über `Cleanup.eraseEverything`; Teilen-Kopien liegen in tmp/Export und tmp/Notfallmappe und werden danach entfernt.
+- Offen (Inhaber): Name, Anschrift, E-Mail auf docs/hausakte/privacy.html und support.html; Unterschrift.
+
+## Stand 22.12.2026 (Prüfaufgaben P1–P8, D1–D5)
 - Umgesetzt laut koordination/pruefung-apps/Hausakte.md und design/Hausakte.md (cznay1): Fristen-Rechnung, Erinnerung sofort und nachgeholt, Sperre als eigenes Fenster, Schutz vor Datenverlust mit Neuaufbau, Erkennung nachholen, Einlesen aus Fotos/Dateien, ZIP-Export, Ausschnitt mit Klammer.
 - Offen: Unterschrift (braucht den Inhaber); mehrere Fristen je Papier, Seiten nachträglich ändern und Schwärzen haben keine Aufgabe und fehlen weiter.
 - Prüfläufe weiter über `claude/scanner-lauf`: diesen Zweig dorthin mergen. Grün: CI 50950355855 (39 Tests); Fotos 50939004747 (alle), 50954122475 (nach Feinschliff).
