@@ -48,6 +48,8 @@ final class WindStore {
     private(set) var hourly: [HourWind] = []
     /// Zuletzt für Apple Wetter benutzter Ort (gerundet), damit beim Zurückkehren in die App neu gefragt werden kann.
     private(set) var lastPlace: Coord?
+    /// Zeitpunkt der letzten Stundenwerte (auch bei Handwind holen, damit andere Tage nicht „unbekannt“ bleiben).
+    private var hourlyFetched: Date?
     /// Pflicht-Hinweis von Apple Wetter (Logo + Rechtliches), sobald eine Vorhersage geladen wurde.
     private(set) var attribution: WeatherAttribution?
 
@@ -118,14 +120,16 @@ final class WindStore {
         lastPlace = place
         revalidate()
         guard forecastEnabled, !pinned else { return }
-        if !force, !needsRefresh() { return }
+        let wantCurrent = force || needsRefresh()
+        let wantHourly = hourlyFetched.map { Date().timeIntervalSince($0) > Self.forecastMaxAge } ?? true
+        guard wantCurrent || wantHourly else { return }
         let loc = CLLocation(latitude: place.lat, longitude: place.lon)
         let start = Date()
         do {
             let (current, hours) = try await WeatherService.shared.weather(
                 for: loc, including: .current, .hourly(startDate: start, endDate: start.addingTimeInterval(9 * 86_400)))
             // Hand-Eingabe während des Abrufs hat Vorrang.
-            if force || direction == nil || fromForecast {
+            if wantCurrent, force || direction == nil || fromForecast {
                 applyForecast(WindDir.nearest(current.wind.direction.converted(to: .degrees).value),
                               strength: Self.beaufort(current.wind.speed.converted(to: .metersPerSecond).value), at: current.date)
             }
@@ -133,12 +137,20 @@ final class WindStore {
                 HourWind(date: $0.date, direction: WindDir.nearest($0.wind.direction.converted(to: .degrees).value),
                          strength: Self.beaufort($0.wind.speed.converted(to: .metersPerSecond).value))
             }
+            hourlyFetched = Date()
             forecastFailed = false
             attribution = try? await WeatherService.shared.attribution
         } catch {
             // Ohne Netz oder ohne Berechtigung bleibt die Hand-Eingabe; die Wind-Auswahl sagt es (P3).
             forecastFailed = true
         }
+    }
+
+    /// Apple Wetter ausgeschaltet: alte Fehlermeldung nicht weiter zeigen.
+    func forecastSwitchedOff() {
+        forecastFailed = false
+        hourly = []
+        hourlyFetched = nil
     }
 
     /// Übernimmt einen Apple-Wert (auch für Tests).

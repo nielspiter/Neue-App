@@ -158,15 +158,15 @@ enum Backup {
         var harvests: [H]
         var sightings: [S]
     }
-    struct R: Codable { var id: UUID; var name: String; var boundary: [Coord] }
-    struct F: Codable { var id: UUID; var name: String; var kind: String; var lat: Double; var lon: Double; var goodWinds: String; var note: String; var revierID: UUID?; var lastCheck: Date? }
+    struct R: Codable { var id: UUID; var name: String; var boundary: [Coord]; var created: Date? }
+    struct F: Codable { var id: UUID; var name: String; var kind: String; var lat: Double; var lon: Double; var goodWinds: String; var note: String; var revierID: UUID?; var lastCheck: Date?; var created: Date? }
     struct H: Codable { var species: String; var sex: String; var age: String; var weightKg: Double?; var date: Date; var lat: Double; var lon: Double; var facilityID: UUID?; var hunt: String; var note: String; var wind: String?; var revierID: UUID? }
     struct S: Codable { var species: String; var count: Int; var date: Date; var lat: Double; var lon: Double; var facilityID: UUID?; var note: String; var revierID: UUID? }
 
     static func json(reviere: [Revier], facilities: [Facility], harvests: [Harvest], sightings: [Sighting]) -> String {
         let p = Payload(
-            reviere: reviere.map { R(id: $0.id, name: $0.name, boundary: $0.boundary) },
-            facilities: facilities.map { F(id: $0.id, name: $0.name, kind: $0.kindRaw, lat: $0.lat, lon: $0.lon, goodWinds: $0.goodWindsRaw, note: $0.note, revierID: $0.revierID, lastCheck: $0.lastCheck) },
+            reviere: reviere.map { R(id: $0.id, name: $0.name, boundary: $0.boundary, created: $0.created) },
+            facilities: facilities.map { F(id: $0.id, name: $0.name, kind: $0.kindRaw, lat: $0.lat, lon: $0.lon, goodWinds: $0.goodWindsRaw, note: $0.note, revierID: $0.revierID, lastCheck: $0.lastCheck, created: $0.created) },
             harvests: harvests.map { H(species: $0.speciesRaw, sex: $0.sexRaw, age: $0.ageRaw, weightKg: $0.weightKg, date: $0.date, lat: $0.lat, lon: $0.lon, facilityID: $0.facilityID, hunt: $0.huntRaw, note: $0.note, wind: $0.windRaw, revierID: $0.revierID) },
             sightings: sightings.map { S(species: $0.speciesRaw, count: $0.count, date: $0.date, lat: $0.lat, lon: $0.lon, facilityID: $0.facilityID, note: $0.note, revierID: $0.revierID) }
         )
@@ -191,6 +191,7 @@ enum Backup {
         for r in p.reviere where !reviere.contains(r.id) {
             let n = Revier(name: r.name, boundary: r.boundary)
             n.id = r.id
+            if let c = r.created { n.created = c }  // Reihenfolge der Reviere bleibt (erstes Revier = Ort für Wind und Licht)
             context.insert(n); added += 1
         }
         for f in p.facilities where !facilities.contains(f.id) {
@@ -199,6 +200,7 @@ enum Backup {
             n.goodWindsRaw = f.goodWinds
             n.note = f.note
             n.lastCheck = f.lastCheck
+            if let c = f.created { n.created = c }
             context.insert(n); added += 1
         }
         for h in p.harvests where !harvests.contains(key(h.species, h.date, h.lat, h.lon)) {

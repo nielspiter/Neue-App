@@ -370,8 +370,9 @@ struct MapScreen: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, -14)
             HStack(spacing: 8) {
-                Button { onEntry(.harvest, f.coord, f.id) } label: {
-                    Label(T("seat.harvest"), systemImage: "scope").font(.body.weight(.semibold))
+                // Nachprüfung D4: „Abschuss hier“ nur an Sitzen; an Kirrung oder Wildkamera ist der Hauptknopf „Sichtung hier“ (ohne Sitz).
+                Button { f.kind.isSeat ? onEntry(.harvest, f.coord, f.id) : onEntry(.sighting, f.coord, nil) } label: {
+                    Label(T(f.kind.isSeat ? "seat.harvest" : "seat.sighting"), systemImage: f.kind.isSeat ? "scope" : "eye").font(.body.weight(.semibold))
                         .lineLimit(1).minimumScaleFactor(0.75)
                         .frame(maxWidth: .infinity, minHeight: 52)
                         .foregroundStyle(AppRecipe.onInk)
@@ -382,7 +383,9 @@ struct MapScreen: View {
                     if f.kind.isSeat {
                         Toggle(isOn: $showRings) { Label(T("seat.rings"), systemImage: "circle.circle") }
                     }
-                    Button { onEntry(.sighting, f.coord, f.id) } label: { Label(T("seat.sighting"), systemImage: "eye") }
+                    if f.kind.isSeat {
+                        Button { onEntry(.sighting, f.coord, f.id) } label: { Label(T("seat.sighting"), systemImage: "eye") }
+                    }
                     Button { moving = f; selectedID = nil } label: { Label(T("move.button"), systemImage: "arrow.up.and.down.and.arrow.left.and.right") }
                     Button { editing = f } label: { Label(T("facility.edit"), systemImage: "pencil") }
                 } label: {
@@ -542,6 +545,7 @@ struct WindPicker: View {
                     Toggle(T("wind.forecast"), isOn: $forecast)
                         .onChange(of: forecast) { _, on in
                             if on, let c = place { Task { await wind.refresh(at: c, force: true) } }
+                            if !on { wind.forecastSwitchedOff() }
                         }
                     // Prüfung 22.12. (P3): nicht still scheitern – sagen, warum kein Apple-Wind kommt.
                     if forecast, place == nil {

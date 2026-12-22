@@ -148,7 +148,8 @@ struct HarvestForm: View {
             .safeAreaInset(edge: .bottom) {
                 Button(action: save) { Text(editing == nil ? T("form.save.harvest") : T("form.update")).frame(maxWidth: .infinity) }
                     .buttonStyle(.primary)
-                    .disabled(coord == nil)
+                    // Nachprüfung D6: erst Wildart wählen, dann speichern (keine stille Vorbelegung „Rehbock“).
+                    .disabled(coord == nil || !speciesPicked)
                     .padding(.horizontal, PremiumMetrics.outer)
                     .padding(.vertical, PremiumMetrics.tight)
                     .background(.bar)
@@ -183,7 +184,11 @@ struct HarvestForm: View {
 
     private var coord: Coord? {
         if let picked { return picked }
-        if let h = editing, seat == h.facilityID { return h.coord }
+        if let h = editing {
+            // Nachprüfung: beim Bearbeiten bleibt der Ort, außer man wählt einen anderen Sitz (nie still der eigene Standort).
+            if let seat, seat != h.facilityID, let f = facilities.first(where: { $0.id == seat }) { return f.coord }
+            return h.coord
+        }
         if let seat, let f = facilities.first(where: { $0.id == seat }), start == nil { return f.coord }
         return startCoord(start, location: location, reviere: reviere)
     }

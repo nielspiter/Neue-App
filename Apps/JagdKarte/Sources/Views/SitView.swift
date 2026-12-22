@@ -15,6 +15,8 @@ struct SitView: View {
     @AppStorage("map.revier") private var revierRaw = ""
     @AppStorage("region") private var regionRaw = OnboardingStore.load()["region"] ?? HuntingRegion.he.rawValue
     @State private var date = ScreenshotSupport.now
+    /// Heute gewählt: die Uhr läuft mit (Restzeit zählt herunter, nach Mitternacht der neue Tag) – Nachprüfung P4/D5.
+    @State private var followNow = true
     @State private var showWind = false
     @State private var pickDay = false
 
@@ -65,6 +67,13 @@ struct SitView: View {
                 }
             }
             .sheet(isPresented: $showWind) { WindPicker().presentationDetents([.medium]) }
+            .task {
+                while !Task.isCancelled {
+                    if followNow { date = ScreenshotSupport.now }
+                    try? await Task.sleep(for: .seconds(60))
+                }
+            }
+            .onChange(of: date) { _, d in followNow = Calendar.current.isDate(d, inSameDayAs: ScreenshotSupport.now) }
             .sheet(isPresented: $pickDay) {
                 DatePicker(T("sit.day.pick"), selection: $date, displayedComponents: .date)
                     .datePickerStyle(.graphical)
