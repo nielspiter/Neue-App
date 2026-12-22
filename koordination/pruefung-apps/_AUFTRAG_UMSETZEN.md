@@ -31,3 +31,5 @@ Zuerst lesen (auf origin/claude/project-thread-cznay1, mit `git show`): koordina
 - Geteilte Dateien ohne Aufnahmeort (oder mit Schalter); Zwischendateien wieder löschen; sagen, was beim Sichern verloren geht.
 - Fragen im Fragebogen nur, wenn die Antwort in der App etwas ändert.
 - Beispielpreise auf der Bezahlseite stimmig (Einmalkauf nie billiger als das Jahr, nur weil der Kern-Beispielwert stehen blieb).
+- Bei jeder App mit Test oder Bild belegen: leer, kein Netz, verweigerte Berechtigung, Neustart, lange Texte, 8 Sprachen, dunkel, große Schrift, Bezahlseite. Quelltext allein gilt höchstens als „halb“.
+- Soll-Liste = jede Funktion des Marktführers + 1–2 der besten von Nr. 2 und 3 + ausdrückliche Wünsche aus entscheidungen/<id>.md. Höchstens 8 P- und 6 D-Aufgaben je Lauf; Akzentfarbe laut Stilregister, ein eigenes Markenzeichen.
