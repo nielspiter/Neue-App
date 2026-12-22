@@ -32,12 +32,8 @@
 "routes.summary" = "%1$d detectadas · %2$d salidas";
 "routes.all" = "Todas";
 "routes.empty" = "Aún no hay rutas. Haz el mismo recorrido dos veces y aparecerá aquí con tu mejor tiempo.";
-"routes.count" = "%1$@ · %2$d×";
 "routes.best" = "Mejor tiempo";
 "routes.last" = "última %@";
-"routes.start.run" = "Correr esta ruta";
-"routes.start.ride" = "Pedalear esta ruta";
-"routes.history" = "Historial ›";
 "routes.footer" = "Un recorrido se convierte en ruta de casa cuando lo haces dos veces. La diferencia en directo con tu mejor tiempo es parte de Plus.";
 "route.name" = "Nombre de la ruta";
 "route.runs" = "%d salidas";
@@ -49,14 +45,12 @@
 "rec.behind.a11y" = "%d segundos detrás de tu mejor tiempo";
 "rec.ahead.a11y" = "%d segundos por delante de tu mejor tiempo";
 "rec.legend.you" = "Tú";
-"rec.legend.best" = "Tú en tu mejor día";
 "rec.time" = "Tiempo";
 "rec.pace" = "Ritmo";
 "rec.speed" = "Velocidad";
 "rec.distance" = "Distancia";
 "rec.livePlus" = "Ruta detectada – diferencia en directo con Plus";
 "rec.autoPaused" = "Pausa automática – sigue cuando te mueves.";
-"rec.nextHint" = "Siguiente tramo en tu mejor: %@";
 "rec.pause" = "Pausa";
 "rec.resume" = "Seguir";
 "rec.end" = "Fin";
@@ -67,7 +61,6 @@
 "sum.today" = "hoy";
 "sum.gap" = "Dif.";
 "sum.best" = "Mejor";
-"sum.splits" = "Parciales";
 "sum.noSplits" = "Aún no hay un parcial completo.";
 "sum.plusTeaser" = "Ya conoces esta ruta. Con Plus ves en cada tramo dónde ganaste o perdiste tiempo frente a tu mejor marca.";
 "sum.elevation" = "Perfil";
@@ -82,7 +75,7 @@
 "history.week" = "Semana";
 "history.month" = "Mes";
 "history.year" = "Año";
-"history.empty" = "Aún no hay nada. Toca Salir y empieza.";
+"history.empty" = "Aún no hay nada grabado. Empieza tu primera carrera en «Hoy».";
 "history.plusTeaser" = "Los resúmenes mensual y anual son parte de Plus: distancia, tiempo y rutas por mes y año. La semana sigue gratis.";
 "history.kw" = "Sem %d";
 "history.kwRange" = "Semana %1$d · %2$@ – %3$@";
@@ -119,7 +112,7 @@
 "me.terms" = "Condiciones";
 "me.support" = "Ayuda";
 "me.notMedical" = "No es un producto sanitario. Los valores son estimaciones a partir del GPS.";
-"paywall.headline" = "Más rápido que la última vez";
+"paywall.headline" = "Más rápido que\nla última vez";
 "paywall.sub" = "Plus te muestra en directo si vas por delante o por detrás de tu mejor tiempo en tu ruta.";
 "paywall.b.record" = "Grabar, historial, exportar";
 "paywall.b.routes" = "Rutas con mejor tiempo";
@@ -152,7 +145,7 @@
 "share.image" = "Compartir como imagen";
 "share.zone" = "Sin mapa y sin los primeros y últimos 200 m: así no se ve dónde vives.";
 "share.mark" = "Lapio · solo comparado conmigo";
-"sum.shape.a11y" = "Silueta del recorrido";
+"sum.shape.a11y" = "Ruta coloreada por tramo según la diferencia con tu mejor tiempo";
 
 /* Sperrbildschirm-Anzeige (Live-Aktivität) */
 "live.paused" = "En pausa";
@@ -229,3 +222,26 @@
 "today.running" = "Volver a la grabación";
 "today.goal.left" = "faltan %1$@ %2$@ hasta el %3$@";
 "today.goal.done" = "Objetivo semanal cumplido";
+"plus.close" = "Cerrar";
+"plus.loading" = "Cargando precios …";
+"plus.unavailable" = "El App Store no ofrece precios ahora mismo.";
+"plus.retry" = "Reintentar";
+"plus.test" = "Desbloquear Plus en esta versión de prueba";
+"plus.year" = "Anual";
+"plus.month" = "Mensual";
+"plus.perMonth" = "%@ al mes";
+"plus.try" = "%d días de prueba gratis";
+"plus.buy" = "Suscribirse a Plus";
+"plus.amount.year" = "%@ al año";
+"plus.amount.month" = "%@ al mes";
+"plus.fine" = "%@. Se renueva hasta que canceles.";
+"plus.fine.trial" = "Primer cargo el %1$@: %2$@. Cancelable hasta 24 horas antes.";
+"plus.pending" = "La compra espera aprobación.";
+"plus.restore" = "Restaurar";
+"plus.terms" = "Condiciones";
+"sum.all.km" = "Todos los kilómetros";
+"sum.all.mi" = "Todas las millas";
+"routes.last.best" = "última: récord";
+"history.units.one" = "1 sesión";
+"history.periodLine.one" = "%1$d sesión · tiempo %2$@ · %3$d en rutas de casa";
+"loc.lost" = "Se ha retirado el acceso a la ubicación. La sesión está en pausa y guardada. Tras permitirlo, toca «Seguir».";

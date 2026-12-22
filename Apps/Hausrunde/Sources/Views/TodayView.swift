@@ -34,7 +34,7 @@ struct TodayView: View {
         return VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 12) {
                 if let route {
-                    RouteGlyph(points: route.shape, lineWidth: 4).frame(maxWidth: .infinity).frame(height: 140)
+                    RouteGlyph(points: route.shape, lineWidth: 4).frame(maxWidth: .infinity).frame(height: 130)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(route?.name ?? sport.title).font(S.head(28)).foregroundStyle(S.ink).lineLimit(2)
@@ -85,7 +85,6 @@ struct TodayView: View {
     private var week: some View {
         let band = Library.weekBand(activities)
         let cal = WeekBand.isoCalendar
-        let todayIndex = (cal.component(.weekday, from: .now) + 5) % 7
         let sunday = cal.dateInterval(of: .weekOfYear, for: .now)?.end.addingTimeInterval(-3600) ?? .now
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
@@ -95,7 +94,16 @@ struct TodayView: View {
                     .font(S.num(20, bold: false)).foregroundStyle(S.ink)
                     .monospacedDigit()
             }
-            WeekBandView(band: band, today: todayIndex)
+            GeometryReader { geo in
+                Capsule().fill(S.track.opacity(0.6))
+                    .overlay(alignment: .leading) {
+                        if band.goalShare > 0 { Capsule().fill(S.flag).frame(width: max(8, geo.size.width * band.goalShare)) }
+                    }
+            }
+            .frame(height: 8)
+            .accessibilityElement()
+            .accessibilityLabel(T("week.a11y", Units.distance(band.total * Units.unitMeters), Units.distanceUnit,
+                                  Units.distance(band.goalKm * Units.unitMeters)))
             Text(band.missing < 0.05 ? T("today.goal.done")
                  : T("today.goal.left", Units.distance(band.missing * Units.unitMeters), Units.distanceUnit,
                      sunday.formatted(.dateTime.weekday(.wide).locale(LanguageChoice.locale))))
@@ -127,7 +135,7 @@ struct TodayView: View {
 
     private func tableRow(_ route: HomeRoute) -> some View {
         let runs = Library.runs(of: route, in: activities)
-        let best = runs.min { $0.moving < $1.moving }
+        let best = Library.best(of: route, in: activities)
         return Button { onStart(route.sport, route) } label: {
             HStack(spacing: 10) {
                 RouteGlyph(points: route.shape, lineWidth: 2, showsStart: false)

@@ -32,12 +32,8 @@
 "routes.summary" = "%1$d herkend · %2$d keer gedaan";
 "routes.all" = "Alle";
 "routes.empty" = "Nog geen thuisronde. Doe dezelfde route twee keer en hij verschijnt hier met je beste tijd.";
-"routes.count" = "%1$@ · %2$d×";
 "routes.best" = "Beste tijd";
-"routes.last" = "laatste %@";
-"routes.start.run" = "Deze ronde lopen";
-"routes.start.ride" = "Deze ronde fietsen";
-"routes.history" = "Geschiedenis ›";
+"routes.last" = "laatst %@";
 "routes.footer" = "Een route wordt een thuisronde zodra je hem twee keer hebt gedaan. Het live verschil met je beste tijd hoort bij Plus.";
 "route.name" = "Naam van de ronde";
 "route.runs" = "%d keer";
@@ -49,14 +45,12 @@
 "rec.behind.a11y" = "%d seconden achter je beste tijd";
 "rec.ahead.a11y" = "%d seconden voor op je beste tijd";
 "rec.legend.you" = "Jij";
-"rec.legend.best" = "Jij op je best";
 "rec.time" = "Tijd";
 "rec.pace" = "Tempo";
 "rec.speed" = "Snelheid";
 "rec.distance" = "Afstand";
 "rec.livePlus" = "Thuisronde herkend – live verschil met Plus";
 "rec.autoPaused" = "Automatisch gepauzeerd – gaat verder zodra je beweegt.";
-"rec.nextHint" = "Volgend stuk in je beste tijd: %@";
 "rec.pause" = "Pauze";
 "rec.resume" = "Verder";
 "rec.end" = "Stop";
@@ -67,7 +61,6 @@
 "sum.today" = "nu";
 "sum.gap" = "Verschil";
 "sum.best" = "Beste";
-"sum.splits" = "Splits";
 "sum.noSplits" = "Nog geen volledig stuk.";
 "sum.plusTeaser" = "Deze ronde ken je al. Met Plus zie je per stuk waar je tijd won of verloor tegenover je beste tijd.";
 "sum.elevation" = "Hoogteprofiel";
@@ -82,7 +75,7 @@
 "history.week" = "Week";
 "history.month" = "Maand";
 "history.year" = "Jaar";
-"history.empty" = "Nog niets opgenomen. Tik op Start en ga.";
+"history.empty" = "Nog niets opgenomen. Start je eerste run bij ‘Vandaag’.";
 "history.plusTeaser" = "Maand- en jaaroverzicht horen bij Plus: afstand, tijd en thuisrondes per maand en jaar. De week blijft gratis.";
 "history.kw" = "Wk %d";
 "history.kwRange" = "Week %1$d · %2$@ – %3$@";
@@ -119,7 +112,7 @@
 "me.terms" = "Voorwaarden";
 "me.support" = "Hulp";
 "me.notMedical" = "Geen medisch hulpmiddel. Waarden zijn schattingen uit GPS-gegevens.";
-"paywall.headline" = "Sneller dan de vorige keer";
+"paywall.headline" = "Sneller dan\nje laatste keer";
 "paywall.sub" = "Plus laat live zien of je voor of achter je beste tijd ligt op je ronde.";
 "paywall.b.record" = "Opnemen, geschiedenis, export";
 "paywall.b.routes" = "Thuisrondes met beste tijd";
@@ -152,7 +145,7 @@
 "share.image" = "Delen als afbeelding";
 "share.zone" = "Zonder kaart en zonder de eerste en laatste 200 m – zo blijft verborgen waar je woont.";
 "share.mark" = "Lapio · alleen met mezelf vergeleken";
-"sum.shape.a11y" = "Omtrek van de route";
+"sum.shape.a11y" = "Rondje, per stuk gekleurd naar het verschil met je beste tijd";
 
 /* Sperrbildschirm-Anzeige (Live-Aktivität) */
 "live.paused" = "Gepauzeerd";
@@ -229,3 +222,26 @@
 "today.running" = "Naar de lopende opname";
 "today.goal.left" = "nog %1$@ %2$@ tot en met %3$@";
 "today.goal.done" = "Weekdoel gehaald";
+"plus.close" = "Sluiten";
+"plus.loading" = "Prijzen laden …";
+"plus.unavailable" = "De App Store geeft nu geen prijzen.";
+"plus.retry" = "Opnieuw proberen";
+"plus.test" = "Plus in deze testversie ontgrendelen";
+"plus.year" = "Jaarlijks";
+"plus.month" = "Maandelijks";
+"plus.perMonth" = "%@ per maand";
+"plus.try" = "%d dagen gratis proberen";
+"plus.buy" = "Abonneren op Plus";
+"plus.amount.year" = "%@ per jaar";
+"plus.amount.month" = "%@ per maand";
+"plus.fine" = "%@. Wordt verlengd tot je opzegt.";
+"plus.fine.trial" = "Eerste afschrijving op %1$@: %2$@. Opzegbaar tot 24 uur ervoor.";
+"plus.pending" = "De aankoop wacht op goedkeuring.";
+"plus.restore" = "Herstellen";
+"plus.terms" = "Voorwaarden";
+"sum.all.km" = "Alle kilometers";
+"sum.all.mi" = "Alle mijlen";
+"routes.last.best" = "laatst beste tijd";
+"history.units.one" = "1 sessie";
+"history.periodLine.one" = "%1$d sessie · tijd %2$@ · %3$d op vaste rondjes";
+"loc.lost" = "Locatietoegang is uitgezet. Je sessie is gepauzeerd en bewaard. Tik na het toestaan op ‘Verder’.";

@@ -14,6 +14,7 @@ struct RootView: View {
     @State private var showRecord = false
     @State private var finished: Recording?
     @State private var showLocationHint = false
+    @State private var showsPlus = false
     /// Unterbrochene Einheit (App war beendet), die noch gespeichert oder fortgesetzt werden kann.
     @State private var interrupted: Recording?
 
@@ -36,8 +37,8 @@ struct RootView: View {
             selection: $tab,
             scanLabel: T("start.label"),
             scanTitle: T("tab.start"),
-            // Heute und Runden haben eigene Startknöpfe, auf „Ich“ stört er.
-            hidesScanButtonOn: ["today", "routes", "me"],
+            // Gestartet wird auf „Heute“ und in jeder Runde; ein schwebender Knopf verdeckte nur Zeilen.
+            hidesScanButtonOn: ["today", "routes", "history", "me"],
             onScan: { start(AppRecipe.mainSport, nil) }
         )
         .fullScreenCover(isPresented: $showRecord) {
@@ -71,6 +72,7 @@ struct RootView: View {
         } message: { draft in
             Text(T("draft.body", draft.sport.title, "\(Units.distance(draft.distance)) \(Units.distanceUnit)", RouteMath.durationText(draft.moving)))
         }
+        .fullScreenCover(isPresented: $showsPlus) { PlusView() }
         .onAppear(perform: prepare)
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { importFromHealth() }
@@ -123,6 +125,11 @@ struct RootView: View {
                 recorder.showDemo(target: snap.0, sofar: snap.1)
                 showRecord = true
             }
+        case "plus":
+            showsPlus = true
+        case "locationOff":
+            recorder.forcedAccess = .denied
+            showLocationHint = true
         case "summary":
             let all = (try? context.fetch(FetchDescriptor<Activity>(sortBy: [SortDescriptor(\.start, order: .reverse)]))) ?? []
             let routes = (try? context.fetch(FetchDescriptor<HomeRoute>())) ?? []

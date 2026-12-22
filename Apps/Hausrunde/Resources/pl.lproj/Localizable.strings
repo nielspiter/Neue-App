@@ -32,12 +32,8 @@
 "routes.summary" = "%1$d wykryte · %2$d razy";
 "routes.all" = "Wszystkie";
 "routes.empty" = "Brak pętli. Pokonaj tę samą trasę dwa razy, a pojawi się tu z rekordem.";
-"routes.count" = "%1$@ · %2$d×";
 "routes.best" = "Rekord";
-"routes.last" = "ostatni %@";
-"routes.start.run" = "Biegnij tę pętlę";
-"routes.start.ride" = "Jedź tę pętlę";
-"routes.history" = "Historia ›";
+"routes.last" = "ostatnio %@";
 "routes.footer" = "Trasa staje się domową pętlą, gdy pokonasz ją dwa razy. Różnica na żywo do rekordu jest w Plus.";
 "route.name" = "Nazwa pętli";
 "route.runs" = "%d treningów";
@@ -49,14 +45,12 @@
 "rec.behind.a11y" = "%d sekund za rekordem";
 "rec.ahead.a11y" = "%d sekund przed rekordem";
 "rec.legend.you" = "Ty";
-"rec.legend.best" = "Ty z rekordu";
 "rec.time" = "Czas";
 "rec.pace" = "Tempo";
 "rec.speed" = "Prędkość";
 "rec.distance" = "Dystans";
 "rec.livePlus" = "Pętla rozpoznana – różnica na żywo w Plus";
 "rec.autoPaused" = "Auto-pauza – wznowi, gdy ruszysz.";
-"rec.nextHint" = "Następny odcinek w rekordzie: %@";
 "rec.pause" = "Pauza";
 "rec.resume" = "Wznów";
 "rec.end" = "Koniec";
@@ -67,7 +61,6 @@
 "sum.today" = "dziś";
 "sum.gap" = "Różnica";
 "sum.best" = "Rekord";
-"sum.splits" = "Odcinki";
 "sum.noSplits" = "Brak pełnego odcinka.";
 "sum.plusTeaser" = "Znasz tę pętlę. Z Plus zobaczysz na każdym odcinku, gdzie zyskujesz lub tracisz czas względem rekordu.";
 "sum.elevation" = "Profil wysokości";
@@ -82,7 +75,7 @@
 "history.week" = "Tydzień";
 "history.month" = "Miesiąc";
 "history.year" = "Rok";
-"history.empty" = "Nic jeszcze nie nagrano. Stuknij Start i ruszaj.";
+"history.empty" = "Nic jeszcze nie nagrano. Zacznij pierwszy bieg w zakładce „Dziś”.";
 "history.plusTeaser" = "Podsumowania miesięczne i roczne są w Plus: dystans, czas i pętle w miesiącu i roku. Tydzień zostaje za darmo.";
 "history.kw" = "Tydz. %d";
 "history.kwRange" = "Tydzień %1$d · %2$@ – %3$@";
@@ -119,7 +112,7 @@
 "me.terms" = "Warunki";
 "me.support" = "Pomoc";
 "me.notMedical" = "To nie wyrób medyczny. Wartości to szacunki z GPS.";
-"paywall.headline" = "Szybciej niż ostatnio";
+"paywall.headline" = "Szybciej niż\nostatnim razem";
 "paywall.sub" = "Plus pokazuje na żywo, czy jesteś przed czy za swoim rekordem na pętli.";
 "paywall.b.record" = "Zapis, historia, eksport";
 "paywall.b.routes" = "Pętle z rekordem";
@@ -152,7 +145,7 @@
 "share.image" = "Udostępnij jako obraz";
 "share.zone" = "Bez mapy i bez pierwszych i ostatnich 200 m – nie widać, gdzie mieszkasz.";
 "share.mark" = "Lapio · porównuję tylko z sobą";
-"sum.shape.a11y" = "Kształt trasy";
+"sum.shape.a11y" = "Trasa, odcinki w kolorze różnicy do rekordu";
 
 /* Sperrbildschirm-Anzeige (Live-Aktivität) */
 "live.paused" = "Pauza";
@@ -229,3 +222,26 @@
 "today.running" = "Wróć do nagrywania";
 "today.goal.left" = "jeszcze %1$@ %2$@ (do: %3$@)";
 "today.goal.done" = "Cel tygodnia osiągnięty";
+"plus.close" = "Zamknij";
+"plus.loading" = "Wczytywanie cen …";
+"plus.unavailable" = "App Store nie podaje teraz cen.";
+"plus.retry" = "Spróbuj ponownie";
+"plus.test" = "Odblokuj Plus w tej wersji testowej";
+"plus.year" = "Rocznie";
+"plus.month" = "Miesięcznie";
+"plus.perMonth" = "%@ miesięcznie";
+"plus.try" = "%d dni za darmo";
+"plus.buy" = "Subskrybuj Plus";
+"plus.amount.year" = "%@ rocznie";
+"plus.amount.month" = "%@ miesięcznie";
+"plus.fine" = "%@. Odnawia się, dopóki nie zrezygnujesz.";
+"plus.fine.trial" = "Pierwsza opłata %1$@: %2$@. Rezygnacja do 24 godzin wcześniej.";
+"plus.pending" = "Zakup czeka na zatwierdzenie.";
+"plus.restore" = "Przywróć";
+"plus.terms" = "Warunki";
+"sum.all.km" = "Wszystkie kilometry";
+"sum.all.mi" = "Wszystkie mile";
+"routes.last.best" = "ostatnio rekord";
+"history.units.one" = "1 trening";
+"history.periodLine.one" = "%1$d trening · czas %2$@ · %3$d na stałych trasach";
+"loc.lost" = "Dostęp do lokalizacji został wyłączony. Trening jest wstrzymany i zapisany. Po zezwoleniu dotknij „Wznów”.";

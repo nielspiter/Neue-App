@@ -32,12 +32,8 @@
 "routes.summary" = "%1$d riconosciuti · %2$d uscite";
 "routes.all" = "Tutti";
 "routes.empty" = "Ancora nessun giro. Fai lo stesso percorso due volte e comparirà qui con il tuo record.";
-"routes.count" = "%1$@ · %2$d×";
 "routes.best" = "Record";
-"routes.last" = "ultimo %@";
-"routes.start.run" = "Corri questo giro";
-"routes.start.ride" = "Pedala questo giro";
-"routes.history" = "Storico ›";
+"routes.last" = "ultima %@";
 "routes.footer" = "Un percorso diventa un giro di casa quando lo fai due volte. Il distacco in diretta dal record fa parte di Plus.";
 "route.name" = "Nome del giro";
 "route.runs" = "%d uscite";
@@ -49,14 +45,12 @@
 "rec.behind.a11y" = "%d secondi dietro il tuo record";
 "rec.ahead.a11y" = "%d secondi davanti al tuo record";
 "rec.legend.you" = "Tu";
-"rec.legend.best" = "Tu al record";
 "rec.time" = "Tempo";
 "rec.pace" = "Passo";
 "rec.speed" = "Velocità";
 "rec.distance" = "Distanza";
 "rec.livePlus" = "Giro riconosciuto – distacco in diretta con Plus";
 "rec.autoPaused" = "In pausa automatica – riprende quando riparti.";
-"rec.nextHint" = "Prossimo tratto nel tuo record: %@";
 "rec.pause" = "Pausa";
 "rec.resume" = "Riprendi";
 "rec.end" = "Fine";
@@ -67,7 +61,6 @@
 "sum.today" = "oggi";
 "sum.gap" = "Distacco";
 "sum.best" = "Record";
-"sum.splits" = "Parziali";
 "sum.noSplits" = "Ancora nessun parziale completo.";
 "sum.plusTeaser" = "Conosci già questo giro. Con Plus vedi, tratto per tratto, dove hai guadagnato o perso tempo rispetto al record.";
 "sum.elevation" = "Altimetria";
@@ -82,7 +75,7 @@
 "history.week" = "Settimana";
 "history.month" = "Mese";
 "history.year" = "Anno";
-"history.empty" = "Ancora nulla registrato. Tocca Via e parti.";
+"history.empty" = "Ancora niente. Inizia la prima corsa in «Oggi».";
 "history.plusTeaser" = "I riepiloghi mensili e annuali sono in Plus: distanza, tempo e giri per mese e anno. La settimana resta gratuita.";
 "history.kw" = "Sett %d";
 "history.kwRange" = "Settimana %1$d · %2$@ – %3$@";
@@ -119,7 +112,7 @@
 "me.terms" = "Termini";
 "me.support" = "Assistenza";
 "me.notMedical" = "Non è un dispositivo medico. I valori sono stime dal GPS.";
-"paywall.headline" = "Più veloce dell’ultima volta";
+"paywall.headline" = "Più veloce\ndell’ultima volta";
 "paywall.sub" = "Plus ti mostra in diretta se sei davanti o dietro il tuo record sul tuo giro.";
 "paywall.b.record" = "Registrazione, storico, esportazione";
 "paywall.b.routes" = "Giri con record";
@@ -152,7 +145,7 @@
 "share.image" = "Condividi come immagine";
 "share.zone" = "Senza mappa e senza i primi e ultimi 200 m: così non si vede dove abiti.";
 "share.mark" = "Lapio · confrontato solo con me stesso";
-"sum.shape.a11y" = "Profilo del percorso";
+"sum.shape.a11y" = "Percorso colorato per tratto in base al distacco dal record";
 
 /* Sperrbildschirm-Anzeige (Live-Aktivität) */
 "live.paused" = "In pausa";
@@ -229,3 +222,26 @@
 "today.running" = "Torna alla registrazione";
 "today.goal.left" = "ancora %1$@ %2$@ entro %3$@";
 "today.goal.done" = "Obiettivo settimanale raggiunto";
+"plus.close" = "Chiudi";
+"plus.loading" = "Caricamento prezzi …";
+"plus.unavailable" = "L’App Store al momento non fornisce prezzi.";
+"plus.retry" = "Riprova";
+"plus.test" = "Sblocca Plus in questa versione di prova";
+"plus.year" = "Annuale";
+"plus.month" = "Mensile";
+"plus.perMonth" = "%@ al mese";
+"plus.try" = "%d giorni di prova gratis";
+"plus.buy" = "Abbonati a Plus";
+"plus.amount.year" = "%@ all’anno";
+"plus.amount.month" = "%@ al mese";
+"plus.fine" = "%@. Si rinnova finché non disdici.";
+"plus.fine.trial" = "Primo addebito il %1$@: %2$@. Disdetta fino a 24 ore prima.";
+"plus.pending" = "L’acquisto attende l’approvazione.";
+"plus.restore" = "Ripristina";
+"plus.terms" = "Condizioni";
+"sum.all.km" = "Tutti i chilometri";
+"sum.all.mi" = "Tutte le miglia";
+"routes.last.best" = "ultima: record";
+"history.units.one" = "1 sessione";
+"history.periodLine.one" = "%1$d sessione · tempo %2$@ · %3$d su percorsi di casa";
+"loc.lost" = "L’accesso alla posizione è stato tolto. La sessione è in pausa e salvata. Dopo averlo consentito, tocca «Riprendi».";

@@ -32,12 +32,8 @@
 "routes.summary" = "%1$d trouvées · %2$d sorties";
 "routes.all" = "Toutes";
 "routes.empty" = "Pas encore de boucle. Faites deux fois le même parcours et il apparaît ici avec votre record.";
-"routes.count" = "%1$@ · %2$d×";
 "routes.best" = "Record";
-"routes.last" = "dernier %@";
-"routes.start.run" = "Courir cette boucle";
-"routes.start.ride" = "Rouler cette boucle";
-"routes.history" = "Historique ›";
+"routes.last" = "dernière %@";
 "routes.footer" = "Un parcours devient une boucle maison dès que vous l’avez fait deux fois. L’écart en direct avec votre record fait partie de Plus.";
 "route.name" = "Nom de la boucle";
 "route.runs" = "%d sorties";
@@ -49,14 +45,12 @@
 "rec.behind.a11y" = "%d secondes derrière votre record";
 "rec.ahead.a11y" = "%d secondes devant votre record";
 "rec.legend.you" = "Vous";
-"rec.legend.best" = "Vous au record";
 "rec.time" = "Temps";
 "rec.pace" = "Allure";
 "rec.speed" = "Vitesse";
 "rec.distance" = "Distance";
 "rec.livePlus" = "Boucle reconnue – écart en direct avec Plus";
 "rec.autoPaused" = "Pause auto – reprend dès que vous repartez.";
-"rec.nextHint" = "Prochain tronçon lors du record : %@";
 "rec.pause" = "Pause";
 "rec.resume" = "Reprendre";
 "rec.end" = "Fin";
@@ -67,7 +61,6 @@
 "sum.today" = "auj.";
 "sum.gap" = "Écart";
 "sum.best" = "Record";
-"sum.splits" = "Tronçons";
 "sum.noSplits" = "Pas encore de tronçon complet.";
 "sum.plusTeaser" = "Vous connaissez cette boucle. Avec Plus, vous voyez par tronçon où vous gagnez ou perdez du temps face à votre record.";
 "sum.elevation" = "Profil";
@@ -82,7 +75,7 @@
 "history.week" = "Semaine";
 "history.month" = "Mois";
 "history.year" = "Année";
-"history.empty" = "Rien d’enregistré. Touchez Départ et c’est parti.";
+"history.empty" = "Rien d’enregistré. Lance ta première course dans « Aujourd’hui ».";
 "history.plusTeaser" = "Les bilans mensuels et annuels font partie de Plus : distance, temps et boucles par mois et par an. La semaine reste gratuite.";
 "history.kw" = "S%d";
 "history.kwRange" = "Semaine %1$d · %2$@ – %3$@";
@@ -119,7 +112,7 @@
 "me.terms" = "Conditions";
 "me.support" = "Aide";
 "me.notMedical" = "Pas un dispositif médical. Valeurs estimées à partir du GPS.";
-"paywall.headline" = "Plus rapide que la dernière fois";
+"paywall.headline" = "Plus rapide que\nla dernière fois";
 "paywall.sub" = "Plus vous montre en direct si vous êtes devant ou derrière votre record sur votre boucle.";
 "paywall.b.record" = "Enregistrement, historique, export";
 "paywall.b.routes" = "Boucles avec record";
@@ -152,7 +145,7 @@
 "share.image" = "Partager en image";
 "share.zone" = "Sans carte et sans les 200 premiers et derniers mètres – votre domicile reste caché.";
 "share.mark" = "Lapio · comparé seulement à moi-même";
-"sum.shape.a11y" = "Tracé du parcours";
+"sum.shape.a11y" = "Boucle colorée par section selon l’écart au record";
 
 /* Sperrbildschirm-Anzeige (Live-Aktivität) */
 "live.paused" = "En pause";
@@ -229,3 +222,26 @@
 "today.running" = "Revenir à l’enregistrement";
 "today.goal.left" = "encore %1$@ %2$@ d’ici %3$@";
 "today.goal.done" = "Objectif de la semaine atteint";
+"plus.close" = "Fermer";
+"plus.loading" = "Chargement des prix …";
+"plus.unavailable" = "L’App Store ne fournit pas de prix pour l’instant.";
+"plus.retry" = "Réessayer";
+"plus.test" = "Débloquer Plus dans cette version test";
+"plus.year" = "Par an";
+"plus.month" = "Par mois";
+"plus.perMonth" = "%@ par mois";
+"plus.try" = "%d jours d’essai gratuit";
+"plus.buy" = "S’abonner à Plus";
+"plus.amount.year" = "%@ par an";
+"plus.amount.month" = "%@ par mois";
+"plus.fine" = "%@. Renouvelé jusqu’à résiliation.";
+"plus.fine.trial" = "Premier débit le %1$@ : %2$@. Résiliable jusqu’à 24 heures avant.";
+"plus.pending" = "L’achat attend une autorisation.";
+"plus.restore" = "Restaurer";
+"plus.terms" = "Conditions";
+"sum.all.km" = "Tous les kilomètres";
+"sum.all.mi" = "Tous les miles";
+"routes.last.best" = "record au dernier";
+"history.units.one" = "1 séance";
+"history.periodLine.one" = "%1$d séance · temps %2$@ · %3$d sur boucles";
+"loc.lost" = "L’accès à la position a été retiré. La séance est en pause et enregistrée. Après l’autorisation, touche « Reprendre ».";

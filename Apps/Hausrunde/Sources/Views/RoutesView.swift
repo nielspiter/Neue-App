@@ -2,13 +2,13 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Runden (Platz 1 „Runden-2“): je Hausrunde eine Startnummer mit Bestzeit groß, letzter Zeit, Mini-Strichen der letzten
-/// Einheiten und Start direkt aus der Zeile.
+/// Runden: je Hausrunde eine Zeile mit großer Form, Name und Bestzeit. Antippen öffnet die Runde mit Start und Verlauf.
 struct RoutesView: View {
     let onStart: (Sport, HomeRoute?) -> Void
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
     @Query(sort: \HomeRoute.created) private var routes: [HomeRoute]
     @State private var filter = "all"
+    @Environment(\.dynamicTypeSize) private var size
 
     private var shown: [HomeRoute] {
         routes.filter { filter == "all" || $0.sportRaw == filter }
@@ -31,8 +31,11 @@ struct RoutesView: View {
                             Text(T("routes.empty")).font(S.text(15)).foregroundStyle(S.sub)
                         }
                     }
-                    ForEach(shown) { route in
-                        card(route)
+                    VStack(spacing: 0) {
+                        ForEach(shown) { route in
+                            row(route)
+                            Rectangle().fill(S.hair).frame(height: 1)
+                        }
                     }
                     Text(T("routes.footer")).font(S.text(13)).foregroundStyle(S.sub)
                 }
@@ -40,76 +43,53 @@ struct RoutesView: View {
             }
             .hrScreen()
             .navigationDestination(for: UUID.self) { id in
-                if let route = routes.first(where: { $0.id == id }) { RouteDetailView(route: route) }
+                if let route = routes.first(where: { $0.id == id }) { RouteDetailView(route: route, onStart: onStart) }
             }
         }
     }
 
-    private func card(_ route: HomeRoute) -> some View {
+    private func row(_ route: HomeRoute) -> some View {
         let runs = Library.runs(of: route, in: activities)
-        let best = runs.min { $0.moving < $1.moving }
+        let best = Library.best(of: route, in: activities)
         let last = runs.first
-        return Bib(header: "\(route.name) · \(Units.distance(route.length)) \(Units.distanceUnit)") {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("routes.count", route.sport.title, runs.count)).font(S.text(13)).foregroundStyle(S.sub)
-                HStack(alignment: .center, spacing: 14) {
-                    RouteGlyph(points: route.shape, lineWidth: 2.5).frame(width: 64, height: 52)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(best.map { RouteMath.durationText($0.moving) } ?? "–")
-                            .font(S.num(46)).foregroundStyle(S.ink).monospacedDigit()
-                        Text(T("routes.best")).font(S.text(12)).foregroundStyle(S.sub)
+        // Bei sehr großer Schrift steht die Zeit unter dem Namen statt daneben.
+        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                                              : AnyLayout(HStackLayout(alignment: .center, spacing: 8))
+        return NavigationLink(value: route.id) {
+            HStack(spacing: 16) {
+                RouteGlyph(points: route.shape, lineWidth: 3, showsStart: false).frame(width: 72, height: 72)
+                layout {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(route.name).font(S.text(20, weight: .semibold)).foregroundStyle(S.ink)
+                            .lineLimit(2).multilineTextAlignment(.leading)
+                        Text("\(Units.distance(route.length)) \(Units.distanceUnit) · \(runs.count)×")
+                            .font(S.text(13)).foregroundStyle(S.sub)
                     }
-                    Spacer()
-                    if let last, let best {
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(T("routes.last", RouteMath.durationText(last.moving))).font(S.text(13)).foregroundStyle(S.sub)
-                            Text(Units.gap(last.moving - best.moving)).font(S.num(20))
-                                .foregroundStyle(last.moving > best.moving ? S.warn : S.ok).monospacedDigit()
+                    if !size.isAccessibilitySize { Spacer(minLength: 0) }
+                    VStack(alignment: size.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
+                        Text(best.map { RouteMath.durationText($0.moving) } ?? "–")
+                            .font(.custom("Jost-Light", size: 32, relativeTo: .title)).foregroundStyle(S.ink).monospacedDigit()
+                            .lineLimit(1).fixedSize()
+                        if let last, let best {
+                            Text(last.id == best.id ? T("routes.last.best") : T("routes.last", Units.gap(last.moving - best.moving)))
+                                .font(S.text(13)).foregroundStyle(S.sub).monospacedDigit()
                         }
                     }
                 }
-                Strokes(times: runs.prefix(12).reversed().map(\.moving))
-                    .frame(height: 26)
-                HStack {
-                    Button { onStart(route.sport, route) } label: {
-                        Label(T(route.sport == .ride ? "routes.start.ride" : "routes.start.run"), systemImage: "play.fill")
-                            .font(S.text(15, weight: .semibold)).foregroundStyle(S.ac)
-                    }
-                    .buttonStyle(.plain)
-                    Spacer()
-                    NavigationLink(value: route.id) {
-                        Text(T("routes.history")).font(S.text(15, weight: .medium)).foregroundStyle(S.ink)
-                    }
-                }
             }
+            .frame(minHeight: 104)
+            .contentShape(Rectangle())
         }
-    }
-}
-
-/// Mini-Striche: je Einheit ein senkrechter Strich, Höhe = Tempo (höher = schneller), schnellster Strich in Reflexgelb.
-struct Strokes: View {
-    let times: [TimeInterval]
-
-    var body: some View {
-        GeometryReader { geo in
-            let lo = times.min() ?? 0, hi = times.max() ?? 1
-            HStack(alignment: .bottom, spacing: 4) {
-                ForEach(Array(times.enumerated()), id: \.offset) { _, t in
-                    let f = hi > lo ? 1 - (t - lo) / (hi - lo) : 1
-                    Rectangle()
-                        .fill(t == lo ? S.flag : S.ac.opacity(0.3))
-                        .frame(width: 5, height: max(4, geo.size.height * (0.3 + 0.7 * f)))
-                }
-            }
-            .frame(maxHeight: .infinity, alignment: .bottom)
-        }
-        .accessibilityHidden(true)
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("today.row.a11y", route.name, best.map { RouteMath.durationText($0.moving) } ?? "–",
+                              last.map { RouteMath.durationText($0.moving) } ?? "–"))
     }
 }
 
 /// Eine Hausrunde: alle Einheiten, umbenennen, auflösen.
 struct RouteDetailView: View {
     @Bindable var route: HomeRoute
+    let onStart: (Sport, HomeRoute?) -> Void
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \Activity.start, order: .reverse) private var activities: [Activity]
@@ -118,8 +98,18 @@ struct RouteDetailView: View {
 
     var body: some View {
         let runs = Library.runs(of: route, in: activities)
-        let best = runs.min { $0.moving < $1.moving }
+        let best = Library.best(of: route, in: activities)
         List {
+            Section {
+                VStack(spacing: 18) {
+                    RouteGlyph(points: route.shape, lineWidth: 4).frame(maxWidth: .infinity).frame(height: 180)
+                    Button { onStart(route.sport, route) } label: { Text(T("today.start.\(route.sport.rawValue)")) }
+                        .buttonStyle(StartButtonStyle(height: 56))
+                }
+                .padding(.vertical, 8)
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
             Section {
                 TextField(T("route.name"), text: $route.name)
                     .font(S.text(17, weight: .semibold))

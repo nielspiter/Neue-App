@@ -63,6 +63,10 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     @ObservationIgnored var forcedAccess: Access?
     /// Einheit wartet auf die Antwort zur Standort-Freigabe; erst danach läuft die Uhr.
     private var waitsForPermission = false
+    /// Nach Pause oder Fortsetzen: Der nächste Punkt beginnt einen neuen Abschnitt, der Weg dorthin zählt nicht (N1).
+    private var startsNewPiece = false
+    /// Orte der letzten Sekunden, um das Tempo zu bestimmen, wenn iOS keins liefert (N3).
+    private var recent: [Fix] = []
     private var draftAt = Date.distantPast
     private var draftMeters = 0.0
 
@@ -125,6 +129,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         distance = 0
         movingBefore = 0
         lastMatchCheck = 0
+        startsNewPiece = false
+        recent = []
         startDate = now()
         slowSince = nil
         waitsForPermission = access == .ask
@@ -149,6 +155,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         lastMatchCheck = draft.distance
         startDate = draft.start
         slowSince = nil
+        startsNewPiece = !draft.points.isEmpty
+        recent = []
         waitsForPermission = access == .ask
         resumedAt = waitsForPermission ? nil : now()
         phase = waitsForPermission ? .paused : .running
@@ -180,9 +188,11 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     }
 
     func resume() {
-        guard phase == .paused || phase == .autoPaused, !waitsForPermission else { return }
+        guard phase == .paused || phase == .autoPaused, !waitsForPermission, !isBlocked else { return }
+        if phase == .paused, !points.isEmpty { startsNewPiece = true }
         resumedAt = now()
         slowSince = nil
+        recent = []
         phase = .running
         LiveRun.sync(self)
     }
@@ -236,6 +246,8 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         movingBefore = 0
         isDemo = false
         waitsForPermission = false
+        startsNewPiece = false
+        recent = []
         LiveRun.end()
     }
 
@@ -271,6 +283,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         Task { @MainActor in
             self.authorization = status
             self.reducedAccuracy = reduced
+            self.accessChanged()
             if self.waitsForPermission, self.access == .ready {
                 self.waitsForPermission = false
                 if self.points.isEmpty { self.startDate = self.now() }
@@ -282,6 +295,13 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
                 self.manager.startUpdatingLocation()
             }
         }
+    }
+
+    /// Freigabe unterwegs entzogen: Ohne Strecke darf auch die Uhr nicht weiterlaufen. Die Einheit bleibt gesichert (N2).
+    func accessChanged() {
+        guard isActive, isBlocked else { return }
+        pause()
+        saveDraft()
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
@@ -309,11 +329,19 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
             guard fix.accuracy >= 0, fix.accuracy <= 40 else { continue }
             // Alte, zwischengespeicherte Orte von vor dem Start verwerfen.
             if points.isEmpty, let startDate, fix.time < startDate.addingTimeInterval(-2) { continue }
-            autoPause(speed: fix.speed, at: fix.time)
+            let pausedBefore = phase == .autoPaused
+            autoPause(speed: speed(of: fix), at: fix.time)
             guard phase == .running else { continue }
-            let p = GeoPoint(lat: fix.lat, lon: fix.lon, time: max(points.last?.time ?? 0, moving(at: fix.time)), altitude: fix.alt)
+            var p = GeoPoint(lat: fix.lat, lon: fix.lon, time: max(points.last?.time ?? 0, moving(at: fix.time)), altitude: fix.alt)
             if let last = points.last {
                 let d = last.distance(to: p)
+                // Während der Auto-Pause weggegangen (z. B. geschoben): Dieser Weg wurde nicht gemessen.
+                if startsNewPiece || (pausedBefore && d > 30) {
+                    startsNewPiece = false
+                    p.gap = true
+                    points.append(p)
+                    continue
+                }
                 guard d >= 3 else { continue }
                 // Sprünge (> 60 m/s) verwerfen.
                 if p.time > last.time, d / (p.time - last.time) > 60 { continue }
@@ -326,13 +354,24 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         if isActive { LiveRun.sync(self) }
     }
 
-    private func autoPause(speed: Double, at time: Date) {
-        guard speed >= 0 else { return }
-        let slow = speed < sport.autoPauseSpeed
+    /// Tempo dieses Orts; liefert iOS keins (negativ), aus Weg und Zeit der letzten 6 s. `nil` = noch nicht bestimmbar.
+    private func speed(of fix: Fix) -> (value: Double, since: Date)? {
+        recent.append(fix)
+        while recent.count > 1, fix.time.timeIntervalSince(recent[1].time) >= 6 { recent.removeFirst() }
+        if fix.speed >= 0 { return (fix.speed, fix.time) }
+        guard let first = recent.first, fix.time.timeIntervalSince(first.time) >= 5 else { return nil }
+        let way = GeoPoint(lat: first.lat, lon: first.lon).distance(to: GeoPoint(lat: fix.lat, lon: fix.lon))
+        return (way / fix.time.timeIntervalSince(first.time), first.time)
+    }
+
+    private func autoPause(speed: (value: Double, since: Date)?, at time: Date) {
+        guard let speed else { return }
+        let slow = speed.value < sport.autoPauseSpeed
         switch phase {
         case .running:
             if slow {
-                if slowSince == nil { slowSince = time }
+                // Nie vor dem letzten Weiterlaufen beginnen.
+                if slowSince == nil { slowSince = max(speed.since, resumedAt ?? speed.since) }
                 if let since = slowSince, time.timeIntervalSince(since) >= 6 {
                     stopClock(at: since)
                     phase = .autoPaused

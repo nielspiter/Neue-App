@@ -6,10 +6,15 @@ struct GeoPoint: Codable, Hashable {
     var lon: Double
     var time: TimeInterval   // Sekunden seit Start der Einheit
     var altitude: Double?
+    /// Erster Punkt nach einer Unterbrechung (Pause, App beendet): Der Weg dorthin wurde nicht aufgezeichnet und zählt nicht.
+    var gap: Bool?
 
-    init(lat: Double, lon: Double, time: TimeInterval = 0, altitude: Double? = nil) {
-        self.lat = lat; self.lon = lon; self.time = time; self.altitude = altitude
+    init(lat: Double, lon: Double, time: TimeInterval = 0, altitude: Double? = nil, gap: Bool? = nil) {
+        self.lat = lat; self.lon = lon; self.time = time; self.altitude = altitude; self.gap = gap
     }
+
+    /// Aufgezeichneter Weg bis zum nächsten Punkt der Spur: 0 über eine Unterbrechung hinweg.
+    func step(to next: GeoPoint) -> Double { next.gap == true ? 0 : distance(to: next) }
 
     /// Abstand in Metern (Haversine).
     func distance(to other: GeoPoint) -> Double {
@@ -27,7 +32,7 @@ enum RouteMath {
     static func length(_ pts: [GeoPoint]) -> Double {
         guard pts.count > 1 else { return 0 }
         var sum = 0.0
-        for i in 1..<pts.count { sum += pts[i - 1].distance(to: pts[i]) }
+        for i in 1..<pts.count { sum += pts[i - 1].step(to: pts[i]) }
         return sum
     }
 
@@ -38,6 +43,11 @@ enum RouteMath {
         var carry = 0.0
         for i in 1..<pts.count {
             let a = pts[i - 1], b = pts[i]
+            if b.gap == true {
+                out.append(b)
+                carry = 0
+                continue
+            }
             let seg = a.distance(to: b)
             guard seg > 0 else { continue }
             var pos = step - carry
@@ -61,7 +71,7 @@ enum RouteMath {
         var dist = 0.0, mark = meters, lastTime = pts[0].time
         for i in 1..<pts.count {
             let a = pts[i - 1], b = pts[i]
-            let seg = a.distance(to: b)
+            let seg = a.step(to: b)
             // 0,5 m Toleranz gegen Rundungsfehler (sonst fehlt der letzte volle Abschnitt).
             while seg > 0 && dist + seg >= mark - 0.5 {
                 let f = min(1, (mark - dist) / seg)
@@ -124,7 +134,7 @@ enum RouteMatcher {
         guard best.count > 1, meters > 0 else { return nil }
         var dist = 0.0
         for i in 1..<best.count {
-            let seg = best[i - 1].distance(to: best[i])
+            let seg = best[i - 1].step(to: best[i])
             if dist + seg >= meters, seg > 0 {
                 let f = (meters - dist) / seg
                 let t = best[i - 1].time + (best[i].time - best[i - 1].time) * f

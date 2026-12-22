@@ -95,6 +95,89 @@ final class RecorderTests: XCTestCase {
         XCTAssertNil(RunDraft.load())
     }
 
+    /// N1: Nach „Fortsetzen“ zählt der Weg dazwischen nicht, weder als Strecke noch als schneller Kilometer.
+    func testFortsetzenZaehltDenWegDazwischenNicht() throws {
+        let r = recorder()
+        r.start(sport: .run, target: nil, candidates: [])
+        run(r, seconds: 400)
+        let first = r.distance
+        r.pause()
+        let draft = try XCTUnwrap(RunDraft.load())
+        clock += 900
+        meters += 1200
+        let second = recorder()
+        XCTAssertTrue(second.resume(from: draft, candidates: []))
+        run(second, seconds: 300)
+        let result = try XCTUnwrap(second.finish())
+        XCTAssertEqual(result.distance, first + 300 * 3.2, accuracy: 10)
+        XCTAssertEqual(RouteMath.length(result.points), result.distance, accuracy: 10, "auch aus der Spur gerechnet")
+        // 3,2 m/s: 1000 m in 312,5 s. Ein Stück ist höchstens 1280 m lang.
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(RouteBook.bestEffort(result.points, meters: 1000)), 305)
+        XCTAssertNil(RouteBook.bestEffort(result.points, meters: 2000), "nicht über die Unterbrechung hinweg")
+        XCTAssertEqual(RouteMath.length(RouteBook.shape(of: result.points)), result.distance, accuracy: 30)
+        XCTAssertEqual(result.points.filter { $0.gap == true }.count, 1)
+        r.discard()
+    }
+
+    func testPauseUndWeiterZaehltDenWegDazwischenNicht() {
+        let r = recorder()
+        r.start(sport: .run, target: nil, candidates: [])
+        run(r, seconds: 400)
+        let first = r.distance
+        r.pause()
+        clock += 120
+        meters += 1200
+        r.resume()
+        run(r, seconds: 300)
+        XCTAssertEqual(r.distance, first + 960, accuracy: 10)
+        XCTAssertGreaterThanOrEqual(RouteBook.bestEffort(r.points, meters: 1000) ?? 0, 305)
+        XCTAssertEqual(r.moving, 700, accuracy: 3)
+        r.discard()
+    }
+
+    /// N2: Freigabe unterwegs entzogen: Die Uhr steht, die Einheit bleibt gesichert, „Weiter“ geht erst wieder mit Freigabe.
+    func testFreigabeUnterwegsEntzogenHaeltDieUhrAn() {
+        let r = recorder()
+        r.start(sport: .run, target: nil, candidates: [])
+        run(r, seconds: 60)
+        r.forcedAccess = .denied
+        r.accessChanged()
+        XCTAssertEqual(r.phase, .paused)
+        let stopped = r.moving
+        clock += 120
+        r.onTick()
+        XCTAssertEqual(r.moving, stopped)
+        XCTAssertNotNil(RunDraft.load())
+        r.resume()
+        XCTAssertEqual(r.phase, .paused, "ohne Freigabe kein Weiter")
+        r.forcedAccess = .ready
+        r.resume()
+        XCTAssertEqual(r.phase, .running)
+        r.discard()
+    }
+
+    /// N3: Liefert iOS kein Tempo (−1), greift die Auto-Pause trotzdem.
+    func testAutoPauseOhneTempoVonIOS() {
+        let r = recorder()
+        r.start(sport: .run, target: nil, candidates: [])
+        func go(_ seconds: Int, _ step: Double) {
+            for _ in 0..<seconds {
+                clock += 1
+                meters += step
+                r.handle([fix(speed: -1)])
+                r.onTick()
+            }
+        }
+        go(60, 3.2)
+        XCTAssertEqual(r.phase, .running, "Laufen ohne Tempoangabe ist kein Stillstand")
+        go(60, 0)
+        XCTAssertEqual(r.phase, .autoPaused)
+        go(60, 3.2)
+        XCTAssertEqual(r.phase, .running)
+        XCTAssertEqual(r.moving, 120, accuracy: 6)
+        r.discard()
+    }
+
     func testOhneFreigabeLaeuftKeineUhr() {
         let r = recorder(.denied)
         XCTAssertFalse(r.start(sport: .run, target: nil, candidates: []))

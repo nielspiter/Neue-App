@@ -4,9 +4,13 @@ import SwiftData
 /// Speichern und Auswerten auf dem Gerät (SwiftData).
 @MainActor
 enum Library {
-    /// Bestzeit einer Runde: schnellste Einheit.
+    /// Bestzeit einer Runde: schnellste Einheit über die ganze Runde. Wer abkürzt (mehr als 2 % kürzer), hat keine Bestzeit;
+    /// die 2 % sind die Ungenauigkeit des GPS. Gibt es nur kürzere, zählt die mit der besten Zeit auf die Rundenlänge gerechnet.
     static func best(of route: HomeRoute, in activities: [Activity]) -> Activity? {
-        activities.filter { $0.routeID == route.id }.min { $0.moving < $1.moving }
+        let mine = activities.filter { $0.routeID == route.id }
+        let full = mine.filter { $0.distance >= route.length * 0.98 }
+        if !full.isEmpty { return full.min { $0.moving < $1.moving } }
+        return mine.filter { $0.distance > 0 }.min { $0.moving / $0.distance < $1.moving / $1.distance }
     }
 
     static func runs(of route: HomeRoute, in activities: [Activity]) -> [Activity] {
@@ -104,6 +108,7 @@ enum Export {
 
         """
         for p in a.points {
+            if p.gap == true { s += "</trkseg><trkseg>\n" }
             let ele = p.altitude.map { "<ele>\(String(format: "%.1f", $0))</ele>" } ?? ""
             s += "<trkpt lat=\"\(String(format: "%.6f", p.lat))\" lon=\"\(String(format: "%.6f", p.lon))\">\(ele)<time>\(iso.string(from: a.start.addingTimeInterval(p.time)))</time></trkpt>\n"
         }

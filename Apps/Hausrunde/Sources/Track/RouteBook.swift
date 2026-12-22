@@ -52,7 +52,7 @@ enum RouteBook {
         var prefix: [GeoPoint] = [shape[0]]
         var dist = 0.0
         for i in 1..<shape.count {
-            dist += shape[i - 1].distance(to: shape[i])
+            dist += shape[i - 1].step(to: shape[i])
             prefix.append(shape[i])
             if dist > done * 1.2 + 100 { break }
         }
@@ -61,7 +61,17 @@ enum RouteBook {
     }
 
     /// Bestleistung über eine Teilstrecke (z. B. 5000 m): schnellste zusammenhängende Strecke dieser Länge in Sekunden.
+    /// Nie über eine Unterbrechung hinweg: Zwei schnelle Stücke mit einer Pause dazwischen sind keine Bestleistung.
     static func bestEffort(_ pts: [GeoPoint], meters: Double) -> TimeInterval? {
+        var parts: [[GeoPoint]] = [[]]
+        for p in pts {
+            if p.gap == true { parts.append([]) }
+            parts[parts.count - 1].append(p)
+        }
+        return parts.compactMap { bestEffortInOnePiece($0, meters: meters) }.min()
+    }
+
+    private static func bestEffortInOnePiece(_ pts: [GeoPoint], meters: Double) -> TimeInterval? {
         guard pts.count > 1, meters > 0 else { return nil }
         var cum = [0.0]
         cum.reserveCapacity(pts.count)
@@ -88,6 +98,7 @@ enum RouteBook {
         var total = 0.0
         var anchor: Double?
         for p in pts {
+            if p.gap == true { anchor = nil }
             guard let alt = p.altitude else { continue }
             guard let a = anchor else { anchor = alt; continue }
             if alt - a >= 3 { total += alt - a; anchor = alt } else if a - alt >= 3 { anchor = alt }
@@ -100,7 +111,7 @@ enum RouteBook {
         var out: [(Double, Double)] = []
         var dist = 0.0
         for (i, p) in pts.enumerated() {
-            if i > 0 { dist += pts[i - 1].distance(to: p) }
+            if i > 0 { dist += pts[i - 1].step(to: p) }
             if let a = p.altitude { out.append((dist, a)) }
         }
         guard out.count > samples, samples > 1 else { return out.map { (meters: $0.0, altitude: $0.1) } }
@@ -132,6 +143,15 @@ enum RouteBook {
         return s
     }
 
+    /// Zu welchem Abschnitt (0 = erster) das Wegstück ab jedem Punkt gehört, für die Farben auf der Runde.
+    static func splitIndex(_ pts: [GeoPoint], every meters: Double) -> [Int] {
+        var dist = 0.0
+        return pts.indices.map { i in
+            if i > 0 { dist += pts[i - 1].step(to: pts[i]) }
+            return Int((dist + 0.5) / meters)
+        }
+    }
+
     /// Länge des letzten, unvollständigen Abschnitts in Metern (für die Zeile „0,4“).
     static func restMeters(_ pts: [GeoPoint], every meters: Double) -> Double {
         let total = RouteMath.length(pts)
@@ -143,7 +163,7 @@ enum RouteBook {
         guard pts.count > 1 else { return 0 }
         var dist = 0.0
         for i in 1..<pts.count {
-            let seg = pts[i - 1].distance(to: pts[i])
+            let seg = pts[i - 1].step(to: pts[i])
             if pts[i].time >= time {
                 let span = pts[i].time - pts[i - 1].time
                 let f = span > 0 ? max(0, min(1, (time - pts[i - 1].time) / span)) : 1

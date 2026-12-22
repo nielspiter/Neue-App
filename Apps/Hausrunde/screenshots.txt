@@ -8,7 +8,20 @@
 7-runden -shotStage 2 -seedDemo YES -startTab routes
 8-verlauf -shotStage 2 -seedDemo YES -startTab history
 9-ich -shotStage 2 -seedDemo YES -startTab me
-10-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+10-bezahlseite -shotStage 2 -seedDemo YES -shotOpen plus
+13-standort-aus -shotStage 2 -seedDemo YES -shotOpen locationOff
+14-erster-tag -shotStage 2 -shotEmpty YES
+15-heute-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+16-aufzeichnen-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen record -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-auswertung-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen summary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18-runden-groesste-schrift -shotStage 2 -seedDemo YES -startTab routes -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+19-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen plus -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-heute-en -shotStage 2 -seedDemo YES -AppleLanguages (en) -AppleLocale en_US
+21-auswertung-en -shotStage 2 -seedDemo YES -shotOpen summary -AppleLanguages (en) -AppleLocale en_US
+22-aufzeichnen-pl -shotStage 2 -seedDemo YES -shotOpen record -AppleLanguages (pl) -AppleLocale pl_PL
+23-bezahlseite-pl -shotStage 2 -seedDemo YES -shotOpen plus -AppleLanguages (pl) -AppleLocale pl_PL
 dark
 11-heute-dunkel -shotStage 2 -seedDemo YES
 12-aufzeichnen-dunkel -shotStage 2 -seedDemo YES -shotOpen record
+24-auswertung-dunkel -shotStage 2 -seedDemo YES -shotOpen summary
+25-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotOpen plus

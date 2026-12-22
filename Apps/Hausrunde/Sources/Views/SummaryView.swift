@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Auswertung (Platz 1 „Heute gegen Bestzeit“): Gesamtzeit groß, Abstand zur Bestzeit, Tafel je Abschnitt mit
-/// Abweichungsbalken, Höhenprofil, Speichern-Block. Auch für gespeicherte Einheiten (ohne Speichern-Knopf).
+/// Auswertung „Die Runde ist die Auswertung“: Gesamtzeit groß, Abstand zur Bestzeit, die Runde je Kilometer gefärbt,
+/// Zahlen je Kilometer eingeklappt, Höhenprofil, Speichern-Block. Auch für gespeicherte Einheiten (ohne Speichern-Knopf).
 struct SummaryView: View {
     enum Mode {
         case new(Recording)
@@ -19,6 +19,9 @@ struct SummaryView: View {
     @State private var savedNote: String?
     @State private var confirmDelete = false
     @State private var shareURL: URL?
+    @State private var selected: Int?
+    @State private var showsAll = false
+    @State private var showsPlus = false
 
     private var sport: Sport {
         switch mode {
@@ -73,17 +76,9 @@ struct SummaryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     header(target)
-                    routeShape
-                    if let target {
-                        if core.purchases.hasAccess || DemoData.requested {
-                            splitTable(target)
-                        } else {
-                            plusTeaser
-                            plainSplits
-                        }
-                    } else {
-                        plainSplits
-                    }
+                    result(target)
+                    if target != nil, !compares { plusTeaser }
+                    allSplits(target)
                     elevation
                     if case .new = mode { saveBlock } else { savedActions }
                 }
@@ -91,6 +86,7 @@ struct SummaryView: View {
             }
             .hrScreen()
             .task { makeShareImage() }
+            .fullScreenCover(isPresented: $showsPlus) { PlusView() }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     if case .saved = mode { Button(T("common.done")) { onDone() } }
@@ -104,14 +100,14 @@ struct SummaryView: View {
             Text("\(target?.name ?? sport.title) · \(start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(LanguageChoice.locale)))")
                 .font(S.text(15, weight: .semibold)).foregroundStyle(S.sub)
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(RouteMath.durationText(moving)).font(S.num(72)).foregroundStyle(S.ink).monospacedDigit()
+                Text(RouteMath.durationText(moving)).font(S.num(64)).foregroundStyle(S.ink).monospacedDigit()
                     .minimumScaleFactor(0.6).lineLimit(1)
-                if let target, core.purchases.hasAccess || DemoData.requested {
+                if let target, compares {
                     let d = moving - target.bestTime
                     Text(Units.gap(d)).font(S.num(30)).foregroundStyle(d > 0 ? S.behind : S.ahead).monospacedDigit()
                 }
             }
-            HStack(spacing: 14) {
+            FlowLayout(spacing: 14) {
                 Text("\(Units.distance(distance)) \(Units.distanceUnit)")
                 Text(sport.showsSpeed ? "\(Units.speed(seconds: moving, meters: distance)) \(Units.speedUnit)"
                                       : "\(Units.pace(seconds: moving, meters: distance)) \(Units.paceUnit)")
@@ -119,6 +115,79 @@ struct SummaryView: View {
             }
             .font(S.text(15, weight: .medium)).foregroundStyle(S.ink)
         }
+    }
+
+    /// Vergleich mit der Bestzeit ist frei (Plus oder Beispieldaten).
+    private var compares: Bool { core.purchases.hasAccess || DemoData.requested }
+
+    /// Die Runde selbst zeigt, wo Zeit gewonnen oder verloren ging. Finger auf der Linie = dieser Kilometer.
+    @ViewBuilder private func result(_ target: RouteTarget?) -> some View {
+        if points.count > 2 {
+            let pts = points
+            let index = RouteBook.splitIndex(pts, every: Units.unitMeters)
+            let rows = RouteBook.compareSplits(today: pts, best: compares ? target?.best ?? [] : [], every: Units.unitMeters)
+            let gaps = rows.map { row in row.best.map { row.today - $0 } }
+            let shown = selected ?? RouteResult.widest(gaps)
+            VStack(alignment: .leading, spacing: 8) {
+                GeometryReader { geo in
+                    RouteResult(points: pts, index: index, gaps: gaps, selected: selected)
+                        .contentShape(Rectangle())
+                        // Erst waagrecht ziehen oder tippen: Senkrecht scrollt die Seite weiter.
+                        .onTapGesture { select(RouteResult.hit($0, points: pts, index: index, size: geo.size), of: rows.count) }
+                        .gesture(DragGesture(minimumDistance: 12).onChanged { drag in
+                            guard abs(drag.translation.width) > abs(drag.translation.height) || selected != nil else { return }
+                            select(RouteResult.hit(drag.location, points: pts, index: index, size: geo.size), of: rows.count)
+                        })
+                }
+                .frame(height: 280)
+                if let shown, shown < rows.count {
+                    splitLine(shown, row: rows[shown])
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("sum.shape.a11y"))
+            .accessibilityValue(shown.map { $0 < rows.count ? splitText($0, row: rows[$0]) : "" } ?? "")
+            .accessibilityAdjustableAction { direction in
+                let now = shown ?? 0
+                select(direction == .increment ? now + 1 : now - 1, of: rows.count)
+            }
+        }
+    }
+
+    private func select(_ split: Int?, of count: Int) {
+        guard let split, (0..<count).contains(split), split != selected else { return }
+        selected = split
+        Haptics.tick()
+    }
+
+    private func splitText(_ i: Int, row: (today: TimeInterval, best: TimeInterval?)) -> String {
+        "\(Units.distanceUnit) \(i + 1) · \(RouteMath.durationText(row.today))" + (row.best.map { " · " + Units.gap(row.today - $0) } ?? "")
+    }
+
+    private func splitLine(_ i: Int, row: (today: TimeInterval, best: TimeInterval?)) -> some View {
+        let gap = row.best.map { row.today - $0 }
+        return FlowLayout(spacing: 10) {
+            Text("\(Units.distanceUnit) \(i + 1)").foregroundStyle(S.sub)
+            Text(RouteMath.durationText(row.today)).foregroundStyle(S.ink)
+            if let gap {
+                Text(Units.gap(gap)).foregroundStyle(RouteVerdict.of(gap) == .even ? S.ink : (gap > 0 ? S.behind : S.ahead))
+            }
+        }
+        .font(S.num(28)).monospacedDigit()
+    }
+
+    /// Die Zahlen zu jedem Kilometer, erst auf Wunsch.
+    @ViewBuilder private func allSplits(_ target: RouteTarget?) -> some View {
+        DisclosureGroup(isExpanded: $showsAll) {
+            Group {
+                if let target, compares { splitTable(target) } else { plainSplits }
+            }
+            .padding(.top, 10)
+        } label: {
+            Text(T(Prefs.miles ? "sum.all.mi" : "sum.all.km")).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
+                .frame(minHeight: 44)
+        }
+        .tint(S.ink)
     }
 
     /// Tafel: Abschnitt · heute · Abstand · Bestzeit.
@@ -142,7 +211,7 @@ struct SummaryView: View {
                          : "\(i + 1)")
                         .font(S.num(17, bold: false)).frame(width: 34, alignment: .leading)
                     Text(RouteMath.durationText(rows[i].today)).font(S.num(17)).frame(width: 52, alignment: .trailing)
-                    DeviationBar(seconds: rows[i].best.map { rows[i].today - $0 } ?? 0).frame(maxWidth: .infinity).padding(.horizontal, 8)
+                    Text(rows[i].best.map { Units.gap(rows[i].today - $0) } ?? "–").font(S.num(17)).frame(maxWidth: .infinity)
                     Text(rows[i].best.map { RouteMath.durationText($0) } ?? "–").font(S.num(17, bold: false))
                         .foregroundStyle(S.sub).frame(width: 52, alignment: .trailing)
                 }
@@ -159,7 +228,6 @@ struct SummaryView: View {
     private var plainSplits: some View {
         let s = RouteMath.splits(points, every: Units.unitMeters)
         return VStack(alignment: .leading, spacing: 6) {
-            SectionLabel(text: T("sum.splits"))
             if s.isEmpty {
                 Text(T("sum.noSplits")).font(S.text(14)).foregroundStyle(S.sub)
             } else {
@@ -169,7 +237,7 @@ struct SummaryView: View {
     }
 
     private var plusTeaser: some View {
-        Button { core.isPaywallPresented = true } label: {
+        Button { showsPlus = true } label: {
             Bib(header: T("plus.title"), holes: false) {
                 Text(T("sum.plusTeaser")).font(S.text(15)).foregroundStyle(S.ink).multilineTextAlignment(.leading)
             }
@@ -177,23 +245,15 @@ struct SummaryView: View {
         .buttonStyle(.plain)
     }
 
-    /// Streckenumriss ohne Kartenkacheln: Nichts wird für die Anzeige an einen Kartendienst geschickt.
-    @ViewBuilder private var routeShape: some View {
-        if points.count > 2 {
-            RouteGlyph(points: points, lineWidth: 3.5)
-                .frame(height: 150)
-                .padding(12)
-                .background(S.card)
-                .hrCardEdge()
-                .accessibilityLabel(T("sum.shape.a11y"))
-        }
-    }
-
     @MainActor private func makeShareImage() {
         guard shareURL == nil, points.count > 2 else { return }
         let t = target
-        let card = ShareCard(title: t?.name ?? sport.title, date: start, points: points, moving: moving, distance: distance,
-                             sport: sport, gap: (core.purchases.hasAccess || DemoData.requested) ? t.map { moving - $0.bestTime } : nil)
+        let pts = points
+        let rows = RouteBook.compareSplits(today: pts, best: compares ? t?.best ?? [] : [], every: Units.unitMeters)
+        let card = ShareCard(title: t?.name ?? sport.title, date: start, points: pts, moving: moving, distance: distance,
+                             sport: sport, gap: compares ? t.map { moving - $0.bestTime } : nil,
+                             index: RouteBook.splitIndex(pts, every: Units.unitMeters),
+                             gaps: rows.map { row in row.best.map { row.today - $0 } })
         shareURL = card.fileURL()
     }
 

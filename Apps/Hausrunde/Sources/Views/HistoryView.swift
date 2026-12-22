@@ -9,6 +9,7 @@ struct HistoryView: View {
     @Query(sort: \HomeRoute.created) private var routes: [HomeRoute]
     @State private var scope = "week"
     @State private var open: Activity?
+    @State private var showsPlus = false
 
     private var cal: Calendar {
         var c = Calendar(identifier: .iso8601)
@@ -37,7 +38,7 @@ struct HistoryView: View {
                 } else if core.purchases.hasAccess || DemoData.requested {
                     periods(scope == "month" ? .month : .year)
                 } else {
-                    Button { core.isPaywallPresented = true } label: {
+                    Button { showsPlus = true } label: {
                         Bib(header: T("plus.title"), holes: false) {
                             Text(T("history.plusTeaser")).font(S.text(15)).foregroundStyle(S.ink).multilineTextAlignment(.leading)
                         }
@@ -45,9 +46,10 @@ struct HistoryView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 16).padding(.vertical, 12)
+            .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 24)
         }
         .hrScreen()
+        .fullScreenCover(isPresented: $showsPlus) { PlusView() }
         .sheet(item: $open) { a in SummaryView(mode: .saved(a)) { open = nil } }
     }
 
@@ -61,8 +63,18 @@ struct HistoryView: View {
     private var weeks: some View {
         let strongest = weekStarts.prefix(6).flatMap { Library.weekBand(activities, weekOf: $0).kmPerDay }.max()
         return VStack(alignment: .leading, spacing: 18) {
-            // Gestapelte Bänder der letzten Wochen
+            // Gestapelte Bänder der letzten Wochen, die Wochentage stehen einmal darüber.
             VStack(spacing: 6) {
+                HStack(spacing: 8) {
+                    Color.clear.frame(width: 44, height: 1)
+                    HStack(spacing: 0) {
+                        ForEach(Array(WeekBandView.dayLetters.enumerated()), id: \.offset) { _, letter in
+                            Text(letter).font(S.text(11)).foregroundStyle(S.sub).frame(maxWidth: .infinity)
+                        }
+                    }
+                    Color.clear.frame(width: 40, height: 1)
+                }
+                .accessibilityHidden(true)
                 ForEach(weekStarts.prefix(6), id: \.self) { start in
                     HStack(spacing: 8) {
                         Text(T("history.kw", cal.component(.weekOfYear, from: start)))
@@ -81,7 +93,7 @@ struct HistoryView: View {
             ForEach(weekStarts, id: \.self) { start in
                 let items = activities.filter { cal.isDate($0.start, equalTo: start, toGranularity: .weekOfYear) }
                 VStack(alignment: .leading, spacing: 0) {
-                    SectionLabel(text: weekTitle(start), trailing: T("history.units", items.count))
+                    SectionLabel(text: weekTitle(start), trailing: items.count == 1 ? T("history.units.one") : T("history.units", items.count))
                         .padding(.bottom, 6)
                     ForEach(items) { a in
                         row(a)
@@ -150,7 +162,7 @@ struct HistoryView: View {
                         Capsule().fill(S.ac.opacity(0.7)).frame(width: geo.size.width * total / max(maxKm, 1), height: 6)
                     }
                     .frame(height: 8)
-                    Text(T("history.periodLine", items.count, RouteMath.durationText(items.reduce(0) { $0 + $1.moving }),
+                    Text(T(items.count == 1 ? "history.periodLine.one" : "history.periodLine", items.count, RouteMath.durationText(items.reduce(0) { $0 + $1.moving }),
                            items.filter { $0.routeID != nil }.count))
                         .font(S.text(12)).foregroundStyle(S.sub)
                 }

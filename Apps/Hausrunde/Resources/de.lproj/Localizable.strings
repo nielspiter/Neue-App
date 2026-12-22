@@ -32,12 +32,8 @@
 "routes.summary" = "%1$d erkannt · %2$d-mal gelaufen oder gefahren";
 "routes.all" = "Alle";
 "routes.empty" = "Noch keine Hausrunde. Lauf oder fahr eine Strecke zweimal – dann erscheint sie hier mit Bestzeit.";
-"routes.count" = "%1$@ · %2$d×";
 "routes.best" = "Bestzeit";
-"routes.last" = "letzte %@";
-"routes.start.run" = "Lauf auf dieser Runde starten";
-"routes.start.ride" = "Fahrt auf dieser Runde starten";
-"routes.history" = "Verlauf ›";
+"routes.last" = "zuletzt %@";
 "routes.footer" = "Eine Strecke wird zur Hausrunde, sobald du sie zweimal gleich gelaufen oder gefahren bist. Der Live-Abstand zur Bestzeit gehört zu Plus.";
 "route.name" = "Name der Runde";
 "route.runs" = "%d Einheiten";
@@ -49,14 +45,12 @@
 "rec.behind.a11y" = "%d Sekunden hinter deiner Bestzeit";
 "rec.ahead.a11y" = "%d Sekunden vor deiner Bestzeit";
 "rec.legend.you" = "Du";
-"rec.legend.best" = "Bestzeit-Ich";
 "rec.time" = "Zeit";
 "rec.pace" = "Tempo";
 "rec.speed" = "Tempo";
 "rec.distance" = "Strecke";
 "rec.livePlus" = "Hausrunde erkannt – Live-Abstand zur Bestzeit mit Plus";
 "rec.autoPaused" = "Automatisch pausiert – geht weiter, sobald du losläufst.";
-"rec.nextHint" = "Nächster Abschnitt in deiner Bestzeit: %@";
 "rec.pause" = "Pause";
 "rec.resume" = "Weiter";
 "rec.end" = "Ende";
@@ -67,7 +61,6 @@
 "sum.today" = "heute";
 "sum.gap" = "Abstand";
 "sum.best" = "Bestzeit";
-"sum.splits" = "Abschnitte";
 "sum.noSplits" = "Noch kein ganzer Abschnitt.";
 "sum.plusTeaser" = "Diese Runde kennst du schon. Mit Plus siehst du je Abschnitt, wo du gegenüber deiner Bestzeit Zeit gewonnen oder verloren hast.";
 "sum.elevation" = "Höhenprofil";
@@ -82,7 +75,7 @@
 "history.week" = "Woche";
 "history.month" = "Monat";
 "history.year" = "Jahr";
-"history.empty" = "Noch nichts aufgezeichnet. Tippe auf Start und lauf los.";
+"history.empty" = "Noch nichts aufgezeichnet. Starte auf „Heute“ deinen ersten Lauf.";
 "history.plusTeaser" = "Monats- und Jahresbilanz gehören zu Plus: Kilometer, Zeit und Hausrunden je Monat und Jahr. Die Woche bleibt gratis.";
 "history.kw" = "KW %d";
 "history.kwRange" = "KW %1$d · %2$@ – %3$@";
@@ -119,7 +112,7 @@
 "me.terms" = "Nutzungsbedingungen";
 "me.support" = "Hilfe";
 "me.notMedical" = "Kein Medizinprodukt. Werte sind Schätzungen aus GPS-Daten.";
-"paywall.headline" = "Schneller als dein letztes Mal";
+"paywall.headline" = "Schneller als\ndein letztes Mal";
 "paywall.sub" = "Plus zeigt dir live, ob du auf deiner Runde vor oder hinter deiner Bestzeit liegst.";
 "paywall.b.record" = "Aufzeichnen, Verlauf, Export";
 "paywall.b.routes" = "Hausrunden mit Bestzeit";
@@ -152,7 +145,7 @@
 "share.image" = "Als Bild teilen";
 "share.zone" = "Ohne Karte und ohne die ersten und letzten 200 m – so bleibt verborgen, wo du wohnst.";
 "share.mark" = "Lapio · nur mit mir selbst verglichen";
-"sum.shape.a11y" = "Umriss der Strecke";
+"sum.shape.a11y" = "Runde, je Abschnitt gefärbt nach dem Abstand zur Bestzeit";
 
 /* Sperrbildschirm-Anzeige (Live-Aktivität) */
 "live.paused" = "Pausiert";
@@ -229,3 +222,26 @@
 "today.running" = "Zur laufenden Aufzeichnung";
 "today.goal.left" = "noch %1$@ %2$@ bis %3$@";
 "today.goal.done" = "Wochenziel geschafft";
+"plus.close" = "Schließen";
+"plus.loading" = "Preise werden geladen …";
+"plus.unavailable" = "Der App Store liefert gerade keine Preise.";
+"plus.retry" = "Noch einmal versuchen";
+"plus.test" = "Plus in dieser Testfassung freischalten";
+"plus.year" = "Jährlich";
+"plus.month" = "Monatlich";
+"plus.perMonth" = "%@ im Monat";
+"plus.try" = "%d Tage gratis testen";
+"plus.buy" = "Plus abonnieren";
+"plus.amount.year" = "%@ im Jahr";
+"plus.amount.month" = "%@ im Monat";
+"plus.fine" = "%@. Verlängert sich, bis du kündigst.";
+"plus.fine.trial" = "Erste Abbuchung am %1$@: %2$@. Kündbar bis 24 Stunden vorher.";
+"plus.pending" = "Der Kauf wartet noch auf eine Freigabe.";
+"plus.restore" = "Wiederherstellen";
+"plus.terms" = "Bedingungen";
+"sum.all.km" = "Alle Kilometer";
+"sum.all.mi" = "Alle Meilen";
+"routes.last.best" = "zuletzt Bestzeit";
+"history.units.one" = "1 Einheit";
+"history.periodLine.one" = "%1$d Einheit · Zeit %2$@ · %3$d auf Hausrunden";
+"loc.lost" = "Der Standort ist nicht mehr freigegeben. Die Einheit ist pausiert und gesichert. Nach dem Erlauben auf „Weiter“ tippen.";

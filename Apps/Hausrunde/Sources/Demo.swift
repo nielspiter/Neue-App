@@ -11,6 +11,10 @@ enum DemoData {
     static let commuteID = UUID(uuidString: "6B1E6F0A-0000-4000-8000-000000000003")!
 
     static func seedIfRequested(context: ModelContext) {
+        #if DEBUG
+        // Belegbild „erster Tag“: Beispieldaten der vorigen Bilder entfernen.
+        if UserDefaults.standard.bool(forKey: "shotEmpty") { Library.deleteAll(context: context) }
+        #endif
         guard requested, ((try? context.fetchCount(FetchDescriptor<Activity>())) ?? 0) == 0 else { return }
         if UserDefaults.standard.object(forKey: Prefs.goalKey) == nil { Prefs.weekGoalKm = 30 }
         let lake = loop(center: (47.990, 7.860), meters: 7400, wobble: 0.22, seed: 1)
@@ -24,7 +28,9 @@ enum DemoData {
                                  created: day(-45), shape: RouteBook.shape(of: timed(commute, secPerKm: 143))))
 
         // (Tage zurück, Stunde, Runde, Tempo s/km)
-        let lakeRuns: [(Int, Int, Double)] = [(-2, 9, 316.3), (-9, 8, 310.3), (-16, 18, 318), (-23, 9, 321), (-30, 18, 324), (-37, 9, 327)]
+        // Die letzte Seerunde ist je Kilometer verschieden schnell, damit die Auswertung etwas zu zeigen hat.
+        add(context, lake, start: day(-2, 9), sport: .run, secPerKm: 312, route: lakeID, perKm: [1.02, 0.97, 0.99, 1.0, 1.04, 1.07, 0.98, 1.0])
+        let lakeRuns: [(Int, Int, Double)] = [(-9, 8, 310.3), (-16, 18, 318), (-23, 9, 321), (-30, 18, 324), (-37, 9, 327)]
         for (d, h, pace) in lakeRuns {
             add(context, lake, start: day(d, h), sport: .run, secPerKm: pace, route: lakeID)
         }
@@ -61,24 +67,27 @@ enum DemoData {
     }
 
     private static func add(_ context: ModelContext, _ shape: [(Double, Double, Double)], start: Date, sport: Sport,
-                            secPerKm: Double, route: UUID?) {
-        let pts = timed(shape, secPerKm: secPerKm)
+                            secPerKm: Double, route: UUID?, perKm: [Double] = []) {
+        let pts = timed(shape, secPerKm: secPerKm, perKm: perKm)
         let a = Activity(start: start, sport: sport, distance: RouteMath.length(pts), moving: pts.last?.time ?? 0,
                          ascent: RouteBook.ascent(pts), routeID: route, points: pts)
         context.insert(a)
     }
 
     /// Zeiten vergeben: Tempo mit leichtem Auf und Ab (Anstieg langsamer).
-    static func timed(_ shape: [(Double, Double, Double)], secPerKm: Double) -> [GeoPoint] {
+    static func timed(_ shape: [(Double, Double, Double)], secPerKm: Double, perKm: [Double] = []) -> [GeoPoint] {
         var out: [GeoPoint] = []
-        var t = 0.0
+        var t = 0.0, dist = 0.0
         for (i, p) in shape.enumerated() {
             if i > 0 {
                 let a = GeoPoint(lat: shape[i - 1].0, lon: shape[i - 1].1)
                 let b = GeoPoint(lat: p.0, lon: p.1)
                 let climb = max(0, p.2 - shape[i - 1].2)
                 let wave = 1 + 0.03 * sin(Double(i) / 37)
-                t += a.distance(to: b) / 1000 * secPerKm * wave + climb * 1.5
+                let km = Int(dist / 1000)
+                let own = km < perKm.count ? perKm[km] : 1
+                dist += a.distance(to: b)
+                t += a.distance(to: b) / 1000 * secPerKm * wave * own + climb * 1.5
             }
             out.append(GeoPoint(lat: p.0, lon: p.1, time: t, altitude: p.2))
         }

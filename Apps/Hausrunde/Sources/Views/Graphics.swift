@@ -14,7 +14,7 @@ struct WeekBandView: View {
         return min(1, band.kmPerDay[i] / maxKm)
     }
 
-    private var dayLetters: [String] {
+    static var dayLetters: [String] {
         var cal = Calendar(identifier: .iso8601)
         cal.locale = LanguageChoice.locale
         let symbols = cal.veryShortStandaloneWeekdaySymbols // So, Mo, …
@@ -40,7 +40,7 @@ struct WeekBandView: View {
             if showsDays {
                 HStack(spacing: 0) {
                     ForEach(0..<7, id: \.self) { i in
-                        Text(dayLetters[i]).font(S.text(11, weight: i == today ? .bold : .regular))
+                        Text(Self.dayLetters[i]).font(S.text(11, weight: i == today ? .bold : .regular))
                             .foregroundStyle(i == today ? S.ink : S.sub)
                             .frame(maxWidth: .infinity)
                     }
@@ -63,11 +63,9 @@ struct RouteGlyph: View {
     var body: some View {
         Canvas { ctx, size in
             guard points.count > 1 else { return }
-            let mapped = Self.fit(points, in: size, inset: lineWidth + 3)
-            var path = Path()
-            path.addLines(mapped)
-            ctx.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
-            if showsStart, let s = mapped.first {
+            guard let place = Self.projector(points, in: size, inset: lineWidth + 3) else { return }
+            ctx.stroke(Self.path(points, place: place), with: .color(color), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+            if showsStart, let s = points.first.map(place) {
                 let r = lineWidth * 1.8
                 let dot = Path(ellipseIn: CGRect(x: s.x - r, y: s.y - r, width: 2 * r, height: 2 * r))
                 ctx.fill(dot, with: .color(S.flag))
@@ -76,11 +74,14 @@ struct RouteGlyph: View {
         .accessibilityHidden(true)
     }
 
-    static func fit(_ pts: [GeoPoint], in size: CGSize, inset: CGFloat) -> [CGPoint] {
-        guard let place = projector(pts, in: size, inset: inset) else { return [] }
-        // Jeden n-ten Punkt nehmen, damit die Fläche schnell zeichnet.
+    /// Linie der Spur; nach einer Unterbrechung beginnt sie neu. Jeder n-te Punkt genügt, damit die Fläche schnell zeichnet.
+    static func path(_ pts: [GeoPoint], place: (GeoPoint) -> CGPoint) -> Path {
+        var path = Path()
         let step = max(1, pts.count / 300)
-        return stride(from: 0, to: pts.count, by: step).map { place(pts[$0]) }
+        for (i, p) in pts.enumerated() {
+            if i == 0 || p.gap == true { path.move(to: place(p)) } else if i % step == 0 || i == pts.count - 1 { path.addLine(to: place(p)) }
+        }
+        return path
     }
 
     /// Abbildung von Ort auf Fläche, passend zu dieser Strecke.
@@ -128,6 +129,9 @@ struct RouteRace: View {
     /// Gelaufene Strecke und Strecke des Bestzeit-Ichs in Metern.
     let mine: Double
     let best: Double
+    /// Namen direkt an den Punkten statt einer Legende darunter.
+    var names: (mine: String, best: String)?
+    @ScaledMetric(relativeTo: .caption) private var nameSize = 13.0
 
     var body: some View {
         Canvas { ctx, size in
@@ -145,16 +149,25 @@ struct RouteRace: View {
             guard abs(mine - best) < 50 else {
                 Self.dot(&ctx, at: b, radius: 11, fill: S.flag)
                 Self.dot(&ctx, at: a, radius: 11, fill: S.ink)
+                if let names {
+                    let font = Font.custom("Jost-Medium", fixedSize: min(nameSize, 17))
+                    for (name, p) in [(names.best, b), (names.mine, a)] {
+                        let text = ctx.resolve(Text(name).font(font).foregroundStyle(S.ink))
+                        let w = text.measure(in: size).width / 2
+                        // Zur Mitte der Fläche hin, damit der Name nicht auf der Linie liegt oder abgeschnitten wird.
+                        ctx.draw(text, at: CGPoint(x: min(size.width - w, max(w, p.x + (p.x < size.width / 2 ? w + 18 : -w - 18))), y: p.y))
+                    }
+                }
                 return
             }
             // Lupe: Mitte zwischen beiden, zur Flächenmitte hin versetzt.
             let mid = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
             Self.dot(&ctx, at: mid, radius: 6, fill: S.ink)
-            let r: CGFloat = 44
+            let r: CGFloat = names == nil ? 44 : 58
             let dx = size.width / 2 - mid.x, dy = size.height / 2 - mid.y
             let len = max(hypot(dx, dy), 1)
-            let center = CGPoint(x: min(size.width - r - 2, max(r + 2, mid.x + dx / len * 74)),
-                                 y: min(size.height - r - 2, max(r + 2, mid.y + dy / len * 74)))
+            let center = CGPoint(x: min(size.width - r - 2, max(r + 2, mid.x + dx / len * (r + 30))),
+                                 y: min(size.height - r - 2, max(r + 2, mid.y + dy / len * (r + 30))))
             var stem = Path()
             stem.move(to: mid)
             stem.addLine(to: center)
@@ -175,6 +188,13 @@ struct RouteRace: View {
             let side: CGFloat = mine >= best ? 17 : -17
             Self.dot(&inside, at: CGPoint(x: center.x - ux * side, y: center.y - uy * side), radius: 11, fill: S.flag)
             Self.dot(&inside, at: CGPoint(x: center.x + ux * side, y: center.y + uy * side), radius: 11, fill: S.ink)
+            if let names {
+                // Namen über und unter den Punkten, auf der Seite, auf der ihr Punkt liegt.
+                let meUp = uy * side < 0 || (uy * side == 0 && side > 0)
+                let font = Font.custom("Jost-Medium", fixedSize: min(nameSize, 17))
+                ctx.draw(Text(names.mine).font(font).foregroundStyle(S.ink), at: CGPoint(x: center.x, y: center.y + (meUp ? -39 : 39)))
+                ctx.draw(Text(names.best).font(font).foregroundStyle(S.ink), at: CGPoint(x: center.x, y: center.y + (meUp ? 39 : -39)))
+            }
             ctx.stroke(circle, with: .color(S.ink), lineWidth: 1.5)
         }
         .accessibilityHidden(true)
@@ -196,7 +216,7 @@ struct RouteRace: View {
         var dist = 0.0
         guard meters > 0 else { return out }
         for i in 1..<pts.count {
-            let seg = pts[i - 1].distance(to: pts[i])
+            let seg = pts[i - 1].step(to: pts[i])
             if seg > 0, dist + seg >= meters {
                 let f = (meters - dist) / seg
                 out.append(GeoPoint(lat: pts[i - 1].lat + (pts[i].lat - pts[i - 1].lat) * f,
@@ -210,25 +230,90 @@ struct RouteRace: View {
     }
 }
 
-/// Abweichungsbalken je Abschnitt: links schneller (grün), rechts langsamer (rot), Mitte = Bestzeit.
-struct DeviationBar: View {
-    let seconds: TimeInterval
-    var maxSeconds: TimeInterval = 20
+/// Markenzeichen „Die Runde ist die Auswertung“: je Kilometer Farbe und Strichstärke nach dem Abstand zur Bestzeit.
+/// Schneller = breit in Reflexgelb, gleichauf = dünn schwarz, langsamer = rot. Die Farbe ist nie allein: Die Breite unterscheidet mit.
+enum RouteVerdict: Equatable {
+    case faster, even, slower
+
+    /// Unter 2 s ist es GPS-Ungenauigkeit, kein Unterschied.
+    static func of(_ gap: TimeInterval?) -> RouteVerdict {
+        guard let gap, abs(gap) >= 2 else { return .even }
+        return gap < 0 ? .faster : .slower
+    }
+
+    var color: Color { self == .faster ? S.flag : (self == .even ? S.ink : S.behind) }
+    var width: CGFloat { self == .faster ? 10 : (self == .even ? 4 : 7) }
+}
+
+struct RouteResult: View {
+    let points: [GeoPoint]
+    /// Abschnitt je Punkt (`RouteBook.splitIndex`) und Abstand je Abschnitt; leer = ohne Vergleich.
+    let index: [Int]
+    let gaps: [TimeInterval?]
+    /// Gewählter Abschnitt (Finger auf der Linie).
+    var selected: Int?
+    var showsNumbers = true
+    var showsStart = true
+    @ScaledMetric(relativeTo: .caption) private var numberSize = 13.0
+
+    static let inset: CGFloat = 26
 
     var body: some View {
-        GeometryReader { geo in
-            let half = geo.size.width / 2
-            let f = CGFloat(max(-1, min(1, seconds / maxSeconds)))
-            ZStack(alignment: .leading) {
-                Rectangle().fill(S.hair).frame(width: 1.5).offset(x: half)
-                Rectangle()
-                    .fill(seconds > 0 ? S.warn.opacity(0.8) : S.ok.opacity(0.8))
-                    .frame(width: abs(f) * half, height: 6)
-                    .offset(x: f > 0 ? half : half + f * half)
+        Canvas { ctx, size in
+            guard points.count > 1, index.count == points.count,
+                  let place = RouteGlyph.projector(points, in: size, inset: Self.inset) else { return }
+            let mapped = points.map(place)
+            // Stück für Stück, damit Farbe und Breite am Abschnitt wechseln.
+            var from = 0
+            while from < points.count - 1 {
+                var to = from + 1
+                while to < points.count - 1, index[to] == index[from] { to += 1 }
+                var path = Path()
+                path.move(to: mapped[from])
+                for i in (from + 1)...to {
+                    if points[i].gap == true { path.move(to: mapped[i]) } else { path.addLine(to: mapped[i]) }
+                }
+                let verdict = RouteVerdict.of(index[from] < gaps.count ? gaps[index[from]] : nil)
+                let quiet = selected != nil && selected != index[from]
+                ctx.stroke(path, with: .color(verdict.color.opacity(quiet ? 0.35 : 1)),
+                           style: StrokeStyle(lineWidth: verdict.width, lineCap: .round, lineJoin: .round))
+                from = to
             }
-            .frame(maxHeight: .infinity)
+            if showsNumbers { numbers(ctx, mapped: mapped, size: size) }
+            if showsStart, let s = mapped.first {
+                ctx.fill(Path(ellipseIn: CGRect(x: s.x - 8, y: s.y - 8, width: 16, height: 16)), with: .color(S.bg))
+                ctx.fill(Path(ellipseIn: CGRect(x: s.x - 5.5, y: s.y - 5.5, width: 11, height: 11)), with: .color(S.ink))
+            }
         }
-        .frame(height: 14)
-        .accessibilityHidden(true)
+    }
+
+    /// Kilometerzahl neben der Stelle, an der der Kilometer voll ist, nach außen versetzt.
+    private func numbers(_ ctx: GraphicsContext, mapped: [CGPoint], size: CGSize) {
+        let full = (index.last ?? 0)
+        guard full > 0 else { return }
+        // Lange Einheiten: nur jede zweite, fünfte … Zahl, sonst liegen sie übereinander.
+        let every = [1, 2, 5, 10, 20].first { full / $0 <= 12 } ?? 50
+        for i in 1..<mapped.count where index[i] != index[i - 1] && index[i] % every == 0 {
+            let p = mapped[i]
+            let dx = p.x - size.width / 2, dy = p.y - size.height / 2
+            let len = max(hypot(dx, dy), 1)
+            ctx.draw(Text(verbatim: "\(index[i])").font(.custom("Jost-Medium", fixedSize: min(numberSize, 18))).foregroundStyle(S.sub),
+                     at: CGPoint(x: p.x + dx / len * 17, y: p.y + dy / len * 17))
+        }
+    }
+
+    /// Abschnitt unter dem Finger.
+    static func hit(_ location: CGPoint, points: [GeoPoint], index: [Int], size: CGSize) -> Int? {
+        guard points.count == index.count, let place = RouteGlyph.projector(points, in: size, inset: inset) else { return nil }
+        let near = points.indices.min { a, b in
+            let p = place(points[a]), q = place(points[b])
+            return hypot(p.x - location.x, p.y - location.y) < hypot(q.x - location.x, q.y - location.y)
+        }
+        return near.map { index[$0] }
+    }
+
+    /// Der auffälligste Abschnitt: Er steht da, bevor ein Finger die Linie berührt.
+    static func widest(_ gaps: [TimeInterval?]) -> Int? {
+        gaps.indices.filter { gaps[$0] != nil }.max { abs(gaps[$0] ?? 0) < abs(gaps[$1] ?? 0) }
     }
 }

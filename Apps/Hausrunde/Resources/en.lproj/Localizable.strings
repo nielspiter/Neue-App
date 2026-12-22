@@ -32,12 +32,8 @@
 "routes.summary" = "%1$d found · done %2$d times";
 "routes.all" = "All";
 "routes.empty" = "No home loop yet. Do the same route twice and it shows up here with your best time.";
-"routes.count" = "%1$@ · %2$d×";
 "routes.best" = "Best time";
 "routes.last" = "last %@";
-"routes.start.run" = "Run this loop";
-"routes.start.ride" = "Ride this loop";
-"routes.history" = "History ›";
 "routes.footer" = "A route becomes a home loop once you have done it twice. The live gap to your best time is part of Plus.";
 "route.name" = "Loop name";
 "route.runs" = "%d workouts";
@@ -49,14 +45,12 @@
 "rec.behind.a11y" = "%d seconds behind your best";
 "rec.ahead.a11y" = "%d seconds ahead of your best";
 "rec.legend.you" = "You";
-"rec.legend.best" = "Best-time you";
 "rec.time" = "Time";
 "rec.pace" = "Pace";
 "rec.speed" = "Speed";
 "rec.distance" = "Distance";
 "rec.livePlus" = "Home loop found – live gap to your best with Plus";
 "rec.autoPaused" = "Auto-paused – resumes when you move.";
-"rec.nextHint" = "Next split in your best: %@";
 "rec.pause" = "Pause";
 "rec.resume" = "Resume";
 "rec.end" = "Finish";
@@ -67,7 +61,6 @@
 "sum.today" = "today";
 "sum.gap" = "Gap";
 "sum.best" = "Best";
-"sum.splits" = "Splits";
 "sum.noSplits" = "No full split yet.";
 "sum.plusTeaser" = "You know this loop. With Plus you see, split by split, where you gained or lost time against your best.";
 "sum.elevation" = "Elevation";
@@ -82,7 +75,7 @@
 "history.week" = "Week";
 "history.month" = "Month";
 "history.year" = "Year";
-"history.empty" = "Nothing recorded yet. Tap Start and go.";
+"history.empty" = "Nothing recorded yet. Start your first run on “Today”.";
 "history.plusTeaser" = "Monthly and yearly totals are part of Plus: distance, time and home loops per month and year. The week view stays free.";
 "history.kw" = "Wk %d";
 "history.kwRange" = "Week %1$d · %2$@ – %3$@";
@@ -119,7 +112,7 @@
 "me.terms" = "Terms";
 "me.support" = "Support";
 "me.notMedical" = "Not a medical device. Values are estimates from GPS data.";
-"paywall.headline" = "Faster than your last time";
+"paywall.headline" = "Faster than\nyour last time";
 "paywall.sub" = "Plus shows you live whether you are ahead of or behind your best on your loop.";
 "paywall.b.record" = "Recording, history, export";
 "paywall.b.routes" = "Home loops with best time";
@@ -152,7 +145,7 @@
 "share.image" = "Share as image";
 "share.zone" = "No map, and without the first and last 200 m – so where you live stays hidden.";
 "share.mark" = "Lapio · only compared with myself";
-"sum.shape.a11y" = "Route outline";
+"sum.shape.a11y" = "Route, each split coloured by the gap to your best";
 
 /* Sperrbildschirm-Anzeige (Live-Aktivität) */
 "live.paused" = "Paused";
@@ -229,3 +222,26 @@
 "today.running" = "Back to the recording";
 "today.goal.left" = "%1$@ %2$@ to go by %3$@";
 "today.goal.done" = "Weekly goal reached";
+"plus.close" = "Close";
+"plus.loading" = "Loading prices …";
+"plus.unavailable" = "The App Store is not providing prices right now.";
+"plus.retry" = "Try again";
+"plus.test" = "Unlock Plus in this test version";
+"plus.year" = "Yearly";
+"plus.month" = "Monthly";
+"plus.perMonth" = "%@ a month";
+"plus.try" = "Try %d days free";
+"plus.buy" = "Subscribe to Plus";
+"plus.amount.year" = "%@ a year";
+"plus.amount.month" = "%@ a month";
+"plus.fine" = "%@. Renews until you cancel.";
+"plus.fine.trial" = "First charge on %1$@: %2$@. Cancel up to 24 hours before.";
+"plus.pending" = "The purchase is waiting for approval.";
+"plus.restore" = "Restore";
+"plus.terms" = "Terms";
+"sum.all.km" = "All kilometres";
+"sum.all.mi" = "All miles";
+"routes.last.best" = "last was best";
+"history.units.one" = "1 session";
+"history.periodLine.one" = "%1$d session · time %2$@ · %3$d on home routes";
+"loc.lost" = "Location access was turned off. Your session is paused and saved. After allowing it, tap “Resume”.";

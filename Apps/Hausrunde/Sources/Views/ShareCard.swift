@@ -7,13 +7,18 @@ enum PrivacyZone {
     static let meters: Double = 200
 
     static func trim(_ pts: [GeoPoint], meters: Double = PrivacyZone.meters) -> [GeoPoint] {
-        guard pts.count > 2 else { return [] }
+        range(pts, meters: meters).map { Array(pts[$0]) } ?? []
+    }
+
+    /// Die Punkte, die im Bild bleiben dürfen.
+    static func range(_ pts: [GeoPoint], meters: Double = PrivacyZone.meters) -> ClosedRange<Int>? {
+        guard pts.count > 2 else { return nil }
         var head = 0, run = 0.0
-        while head < pts.count - 1, run < meters { run += pts[head].distance(to: pts[head + 1]); head += 1 }
+        while head < pts.count - 1, run < meters { run += pts[head].step(to: pts[head + 1]); head += 1 }
         var tail = pts.count - 1; run = 0
-        while tail > head, run < meters { run += pts[tail].distance(to: pts[tail - 1]); tail -= 1 }
-        guard tail - head >= 1 else { return [] }
-        return Array(pts[head...tail])
+        while tail > head, run < meters { run += pts[tail - 1].step(to: pts[tail]); tail -= 1 }
+        guard tail - head >= 1 else { return nil }
+        return head...tail
     }
 }
 
@@ -27,13 +32,18 @@ struct ShareCard: View {
     let distance: Double
     let sport: Sport
     let gap: TimeInterval?
+    /// Abschnitt je Punkt und Abstand je Abschnitt (`RouteResult`).
+    let index: [Int]
+    let gaps: [TimeInterval?]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("\(title) · \(date.formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)))")
                 .font(S.text(17, weight: .semibold)).foregroundStyle(Color(white: 0.42))
-            RouteGlyph(points: PrivacyZone.trim(points), lineWidth: 5, color: Color(white: 0.07), showsStart: false)
-                .frame(height: 300)
+            if let shown = PrivacyZone.range(points), index.count == points.count {
+                RouteResult(points: Array(points[shown]), index: Array(index[shown]), gaps: gaps, showsStart: false)
+                    .frame(height: 320)
+            }
             HStack(alignment: .firstTextBaseline, spacing: 14) {
                 Text(RouteMath.durationText(moving)).font(.custom("Jost-Light", size: 76)).monospacedDigit()
                 if let gap {

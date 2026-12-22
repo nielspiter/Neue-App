@@ -32,12 +32,8 @@
 "routes.summary" = "%1$d reconhecidas · %2$d saídas";
 "routes.all" = "Todas";
 "routes.empty" = "Ainda sem voltas. Faça o mesmo percurso duas vezes e ele aparece aqui com o seu melhor tempo.";
-"routes.count" = "%1$@ · %2$d×";
 "routes.best" = "Melhor tempo";
 "routes.last" = "última %@";
-"routes.start.run" = "Correr esta volta";
-"routes.start.ride" = "Pedalar esta volta";
-"routes.history" = "Histórico ›";
 "routes.footer" = "Um percurso vira volta de casa quando você o faz duas vezes. A diferença ao vivo para o melhor tempo faz parte do Plus.";
 "route.name" = "Nome da volta";
 "route.runs" = "%d treinos";
@@ -49,14 +45,12 @@
 "rec.behind.a11y" = "%d segundos atrás do seu melhor";
 "rec.ahead.a11y" = "%d segundos à frente do seu melhor";
 "rec.legend.you" = "Você";
-"rec.legend.best" = "Você no recorde";
 "rec.time" = "Tempo";
 "rec.pace" = "Ritmo";
 "rec.speed" = "Velocidade";
 "rec.distance" = "Distância";
 "rec.livePlus" = "Volta reconhecida – diferença ao vivo com Plus";
 "rec.autoPaused" = "Pausa automática – continua quando você se mover.";
-"rec.nextHint" = "Próximo trecho no seu melhor: %@";
 "rec.pause" = "Pausa";
 "rec.resume" = "Continuar";
 "rec.end" = "Fim";
@@ -67,7 +61,6 @@
 "sum.today" = "hoje";
 "sum.gap" = "Dif.";
 "sum.best" = "Melhor";
-"sum.splits" = "Parciais";
 "sum.noSplits" = "Ainda sem parcial completo.";
 "sum.plusTeaser" = "Você já conhece esta volta. Com o Plus vê, trecho a trecho, onde ganhou ou perdeu tempo em relação ao melhor.";
 "sum.elevation" = "Altimetria";
@@ -82,7 +75,7 @@
 "history.week" = "Semana";
 "history.month" = "Mês";
 "history.year" = "Ano";
-"history.empty" = "Nada gravado ainda. Toque em Iniciar e vá.";
+"history.empty" = "Ainda nada gravado. Começa a primeira corrida em «Hoje».";
 "history.plusTeaser" = "Os resumos mensal e anual fazem parte do Plus: distância, tempo e voltas por mês e ano. A semana continua grátis.";
 "history.kw" = "Sem %d";
 "history.kwRange" = "Semana %1$d · %2$@ – %3$@";
@@ -119,7 +112,7 @@
 "me.terms" = "Termos";
 "me.support" = "Suporte";
 "me.notMedical" = "Não é um dispositivo médico. Os valores são estimativas do GPS.";
-"paywall.headline" = "Mais rápido que da última vez";
+"paywall.headline" = "Mais rápido do que\nda última vez";
 "paywall.sub" = "O Plus mostra ao vivo se você está à frente ou atrás do seu melhor tempo na sua volta.";
 "paywall.b.record" = "Gravação, histórico, exportação";
 "paywall.b.routes" = "Voltas com melhor tempo";
@@ -152,7 +145,7 @@
 "share.image" = "Compartilhar como imagem";
 "share.zone" = "Sem mapa e sem os primeiros e últimos 200 m – assim ninguém vê onde você mora.";
 "share.mark" = "Lapio · comparado só comigo";
-"sum.shape.a11y" = "Contorno do percurso";
+"sum.shape.a11y" = "Percurso colorido por troço segundo a diferença para o recorde";
 
 /* Sperrbildschirm-Anzeige (Live-Aktivität) */
 "live.paused" = "Em pausa";
@@ -229,3 +222,26 @@
 "today.running" = "Voltar à gravação";
 "today.goal.left" = "faltam %1$@ %2$@ até %3$@";
 "today.goal.done" = "Objetivo semanal atingido";
+"plus.close" = "Fechar";
+"plus.loading" = "A carregar preços …";
+"plus.unavailable" = "A App Store não está a fornecer preços.";
+"plus.retry" = "Tentar de novo";
+"plus.test" = "Desbloquear Plus nesta versão de teste";
+"plus.year" = "Anual";
+"plus.month" = "Mensal";
+"plus.perMonth" = "%@ por mês";
+"plus.try" = "%d dias grátis";
+"plus.buy" = "Subscrever Plus";
+"plus.amount.year" = "%@ por ano";
+"plus.amount.month" = "%@ por mês";
+"plus.fine" = "%@. Renova até cancelares.";
+"plus.fine.trial" = "Primeira cobrança a %1$@: %2$@. Cancela até 24 horas antes.";
+"plus.pending" = "A compra aguarda aprovação.";
+"plus.restore" = "Restaurar";
+"plus.terms" = "Condições";
+"sum.all.km" = "Todos os quilómetros";
+"sum.all.mi" = "Todas as milhas";
+"routes.last.best" = "última: recorde";
+"history.units.one" = "1 sessão";
+"history.periodLine.one" = "%1$d sessão · tempo %2$@ · %3$d em percursos de casa";
+"loc.lost" = "O acesso à localização foi retirado. A sessão está em pausa e guardada. Depois de permitir, toca em «Continuar».";

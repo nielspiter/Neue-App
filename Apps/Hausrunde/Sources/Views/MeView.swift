@@ -17,6 +17,7 @@ struct MeView: View {
     @AppStorage(HealthLink.defaultsKey) private var health = false
     @State private var healthNote: String?
     @State private var showManage = false
+    @State private var showsPlus = false
     @State private var confirmDelete = false
     @State private var restoreNote: String?
 
@@ -40,10 +41,11 @@ struct MeView: View {
                     account
                     legal
                 }
-                .padding(.horizontal, 16).padding(.vertical, 12)
+                .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 24)
             }
             .hrScreen()
             .manageSubscriptionsSheet(isPresented: $showManage)
+            .fullScreenCover(isPresented: $showsPlus) { PlusView() }
             .confirmationDialog(T("me.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("me.delete"), role: .destructive) { Library.deleteAll(context: context) }
             }
@@ -179,12 +181,17 @@ struct MeView: View {
                         price(core.purchases.yearly?.displayPrice ?? samplePrice(core.config.subscriptions.sampleYearlyPrice), T("me.plus.year"))
                         price(core.purchases.monthly?.displayPrice ?? samplePrice(core.config.subscriptions.sampleMonthlyPrice), T("me.plus.month"))
                     }
-                    Button { core.isPaywallPresented = true } label: { Text(T("me.plus.try")) }
+                    Button { showsPlus = true } label: { Text(trialDays > 0 ? T("plus.try", trialDays) : T("plus.buy")) }
                         .buttonStyle(StartButtonStyle())
                 }
                 Text(T("me.plus.fair")).font(S.text(13)).foregroundStyle(S.sub)
             }
         }
+    }
+
+    /// Gratis-Tage nur nennen, wenn Apple sie diesem Nutzer auch gibt.
+    private var trialDays: Int {
+        core.purchases.yearly.map { core.purchases.trialDays(for: $0) } ?? core.config.subscriptions.trialDays
     }
 
     private func samplePrice(_ value: Double) -> String {
