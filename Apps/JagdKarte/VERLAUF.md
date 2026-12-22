@@ -83,3 +83,4 @@ Format: Zeit (Wien) · Konto · Anweisung (wörtlich, wenn vom Inhaber oder der 
 - 22.12. ~06:00 Wien: CI 50958651921 grün (D13–D17); Fotos 50972296316 ok bis auf 4-abschuss (Blatt öffnete zu früh) → Foto-Start verzögert, Lauf 50976373622 wartet auf Mac.
 - 22.12. ~06:30 Wien: Abschuss-Foto korrekt (Lauf 50976373622); Prüfauftrag Nr. 9 abgeschlossen, Tabelle/Bericht/Projektseite nachgezogen.
 - 22.12. ~08:30 Wien: Steuerung: fertig erst bei allen fünf Design-Noten ≥ 9 → Lauf 4. Datenschutz-Lücke (eigener Standort an Apple Wetter) behoben (308bb2d7d, privacy.html ergänzt). Blinde Nachprüfung Lauf 4 läuft. Folgeauftrag Monatsrest/Notenpult/MedizinWissen/Nachgefragt nicht übernommen (nur eigener Zweig freigegeben).
+- 22.12. ~21:00 Wien: CI 51000890219 grün (Lauf 4, 15 Tests); Fotos für Lauf 5 dreimal vom Mac-Engpass abgebrochen (51061999004, 51091308007, 51123291789), neu angefordert.
