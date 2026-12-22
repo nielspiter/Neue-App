@@ -183,7 +183,7 @@ struct GarageView: View {
 
     private func links(_ car: Car, _ inspection: Inspection?) -> some View {
         VStack(spacing: 0) {
-            LinkRow(title: T("garage.vin"), value: car.vin.isEmpty ? nil : "…" + car.vin.suffix(6)) { sheet = .vin }
+            LinkRow(title: T("garage.vin"), value: car.vin.isEmpty ? nil : "…" + String(car.vin.suffix(6))) { sheet = .vin }
             if let inspection {
                 LupeRule()
                 if inspection.isComplete {
