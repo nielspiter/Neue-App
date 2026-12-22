@@ -75,6 +75,7 @@ struct StartAnsicht: View {
     private var kopfLeiste: some View {
         HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
             Text(verbatim: "Homevia")
+                .lineLimit(1).fixedSize()
                 .font(HTStyle.Schrift.zielName)
                 .foregroundStyle(HTStyle.Farbe.text)
                 .accessibilityAddTraits(.isHeader)
@@ -100,6 +101,8 @@ struct StartAnsicht: View {
             }
             .buttonStyle(.plain)
         }
+        // Kopfzeile bleibt eine Zeile; die Aussage darunter wächst voll mit.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var autoStand: TunnelBedienung.AutoStand {

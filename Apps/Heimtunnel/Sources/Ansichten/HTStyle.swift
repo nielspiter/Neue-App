@@ -395,6 +395,7 @@ struct HTHauptKnopf: ButtonStyle {
         if HTStyle.aktiv.leicht {
             return AnyView(configuration.label
                 .font(HTStyle.Schrift.taste)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(aktiv ? HTStyle.Farbe.aufAkzent : HTStyle.Farbe.leise)
                 .padding(.horizontal, HTStyle.Mass.abstand)

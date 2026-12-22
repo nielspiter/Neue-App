@@ -116,12 +116,12 @@ struct TagebuchAnsicht: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
             }
-            HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
+            HTZeileOderStapel {
                 Text(tagTitel(g.tag))
                     .font(HTStyle.Schrift.zeilenTitel)
                     .foregroundStyle(HTStyle.Farbe.text)
                     .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: HTStyle.Mass.eng)
+                Spacer(minLength: 0)
                 if !gross && g.geschuetzteDauer > 0 {
                     Text(g.geschuetzteDauer.dauerText)
                         .font(HTStyle.Schrift.klein)
@@ -192,12 +192,12 @@ struct TagebuchAnsicht: View {
         VStack(alignment: .leading, spacing: 3) {
             KleineRoehre(anteil: Self.anteil(e, laengste: laengste), geschuetzt: e.geschuetzt)
                 .padding(.bottom, 5)
-            HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng) {
+            HTZeileOderStapel {
                 Text(verbatim: zeitspanne(e))
                     .font(HTStyle.Schrift.uhrzeit)
                     .foregroundStyle(HTStyle.Farbe.leise)
-                    .lineLimit(1)
-                Spacer(minLength: HTStyle.Mass.eng)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
                 if e.geschuetzt {
                     Text(e.dauerUnbekannt == true ? T("diary.duration.unknown") : e.dauer.dauerText)
                         .font(HTStyle.Schrift.klein)

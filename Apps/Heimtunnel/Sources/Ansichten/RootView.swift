@@ -43,6 +43,8 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             MenueLeiste(auswahl: $tab, eintraege: reiter)
+                // Wie Apples Menüleiste fast fest: Vier Wörter nebeneinander würden sonst abgeschnitten.
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
         .background(HTStyle.Farbe.grund.ignoresSafeArea())
         .tint(HTStyle.Farbe.text)

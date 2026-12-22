@@ -115,11 +115,26 @@ struct TunnelWippe: View {
     }
 }
 
+/// Zwei Angaben in einer Zeile; bei sehr großer Schrift untereinander, damit keine abgeschnitten wird.
+struct HTZeileOderStapel<Inhalt: View>: View {
+    @Environment(\.dynamicTypeSize) private var schrift
+    @ViewBuilder let inhalt: () -> Inhalt
+
+    var body: some View {
+        if schrift.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 2, content: inhalt).frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: HTStyle.Mass.eng, content: inhalt)
+        }
+    }
+}
+
 /// „Trennen“: weiße Fläche mit kräftigem Rand, damit er klar ein Knopf ist und keine Statuszeile.
 struct HTTrennKnopf: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(HTStyle.Schrift.taste)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .foregroundStyle(HTStyle.Farbe.text)
             .multilineTextAlignment(.center)
             .padding(.horizontal, HTStyle.Mass.abstand)
