@@ -1,5 +1,5 @@
 # Hausrunde (Lapio) – Ergebnis
-Zweig `claude/laufen-leitbild`, Commit 30ac136268344870f16f2e144ab7145e3750ca59 · Mac-Läufe CI 50926613820 und 50939148732 **grün** (35 Tests) · Bilder 50926858062
+Zweig `claude/laufen-leitbild`, Commit 30ac136268344870f16f2e144ab7145e3750ca59 · Mac-Läufe CI 50926613820 und 50939148732 **grün** (35 Tests) · Bilder 50926858062, 50939305734
 
 | ID | Stand | Beleg | Rest |
 |---|---|---|---|
