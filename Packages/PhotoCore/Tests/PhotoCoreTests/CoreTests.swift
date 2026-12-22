@@ -862,6 +862,24 @@ final class ReportPDFTests: XCTestCase {
     }
 }
 
+final class CoreLanguageAndReminderTests: XCTestCase {
+    func testOnceReminderKeepsSeconds() throws {
+        let soon = Date().addingTimeInterval(2)
+        let planned = try XCTUnwrap(Calendar.current.date(from: Reminders.onceComponents(soon)))
+        XCTAssertEqual(planned.timeIntervalSince(soon), 0, accuracy: 1)
+    }
+
+    func testCoreTextsExistInAllEightLanguages() throws {
+        func keys(_ language: String) throws -> Set<String> {
+            let url = try XCTUnwrap(CoreText.bundle.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language), language)
+            return Set(try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String], language).keys)
+        }
+        let german = try keys("de")
+        XCTAssertGreaterThan(german.count, 100)
+        for language in ["en", "fr", "es", "it", "pt", "nl", "pl"] { XCTAssertEqual(try keys(language), german, language) }
+    }
+}
+
 final class DueRemindersTests: XCTestCase {
     private var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
