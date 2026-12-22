@@ -12,14 +12,15 @@ import Accelerate
 /// Fehlalarme, weichgezeichnet 114 von 116 erkannt, stark verwackelt 48 von 58. Starkes Bildrauschen verdeckt Unschärfe:
 /// dann schweigt die Messung lieber, als ein gutes Foto schlechtzureden.
 enum Schaerfe {
-    /// Ab dieser Kantenbreite (Tausendstel der langen Bildkante) gilt ein Foto als unscharf.
+    /// Ab dieser Kantenbreite (Tausendstel der langen Bildkante, mindestens Pixel) gilt ein Foto als unscharf.
     static let unscharfAb = 0.7
     /// Längste Kante, auf die für die Messung verkleinert wird.
     static let messkante = 2400.0
 
     /// Graustufen 0…1 zeilenweise. Ergebnis in Tausendsteln der langen Kante; nil = keine Kanten im Bild (z. B. Nebel, leere Wand).
     static func kantenbreite(_ grau: [Float], breite w: Int, hoehe h: Int) -> Double? {
-        let lang = Double(max(w, h)) / 1000
+        // Unter 1000 px zählt die Breite in Pixeln: Auch eine perfekte Kante ist gut einen halben Pixel breit, sonst gälte jedes kleine Bild als unscharf.
+        let lang = Double(max(w, h, 1000)) / 1000
         let kachel = min(max(48, Int(Double(max(w, h)) / 8)), min(w, h) - 1)
         guard kachel >= 16, grau.count == w * h else { return nil }
         let sigma = 1.5 * lang

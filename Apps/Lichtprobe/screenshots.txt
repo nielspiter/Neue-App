@@ -1,7 +1,7 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 1-fragebogen -shotStage 0
 2-start-leer -shotStage 2
-3-befund -shotStage 2 -seedDemo YES -shotScan YES
+3-befund-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 4-probestreifen -shotStage 2 -seedDemo YES -openStreifen YES -shotScan YES
 5-ergebnis -shotStage 2 -seedDemo YES -shotRichten YES -shotScan YES
 6-serie-ergebnis -shotStage 2 -seedDemo YES -startTab serien -core.devUnlock YES -shotScan YES

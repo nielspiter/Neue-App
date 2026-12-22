@@ -407,7 +407,10 @@ struct LichtStreifen: View {
                 guard let vorschau = pruefung.vorschau else { return }
                 let stufen = Korrektur.probestreifen(pruefung.korrektur, art: pruefung.lichtArt)
                 let neu = await Task.detached(priority: .userInitiated) { Bildwerk.fassungen(stufen, von: vorschau, kante: 300) }.value
-                if !Task.isCancelled { bilder = neu }
+                if !Task.isCancelled {
+                    bilder = neu
+                    if !UserDefaults.standard.bool(forKey: "shotRichten") { Bildwerk.fotoBereit() }
+                }
             }
     }
 }

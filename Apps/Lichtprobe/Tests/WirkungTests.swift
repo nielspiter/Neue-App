@@ -189,6 +189,22 @@ final class WirkungTests: XCTestCase {
         XCTAssertLessThanOrEqual(uebersehen.count * 10, dateien.count, "übersehen: \(uebersehen)")
     }
 
+    /// Kleine Bilder (z. B. aus Nachrichten): Bis 21.12. galt jedes Bild unter etwa 600 px als unscharf.
+    func testSchaerfeAnKleinenBildern() throws {
+        var fehlalarm: [String] = [], uebersehen: [String] = []
+        let dateien = try testfotos()
+        for datei in dateien {
+            autoreleasepool {
+                guard let gross = CIImage(contentsOf: datei) else { return XCTFail(datei.lastPathComponent) }
+                let bild = Bildwerk.verkleinert(gross, kante: 400)
+                if (labor.kantenbreite(bild) ?? 0) > Schaerfe.unscharfAb { fehlalarm.append(datei.lastPathComponent) }
+                if (labor.kantenbreite(weich(bild, 2)) ?? 0) <= Schaerfe.unscharfAb { uebersehen.append(datei.lastPathComponent) }
+            }
+        }
+        XCTAssertLessThanOrEqual(fehlalarm.count * 10, dateien.count, "Fehlalarm: \(fehlalarm)")
+        XCTAssertLessThanOrEqual(uebersehen.count * 10, dateien.count, "übersehen: \(uebersehen)")
+    }
+
     // MARK: Serie (P4, P5)
 
     func testSerieLaesstFarbeOhneSchalter() throws {
