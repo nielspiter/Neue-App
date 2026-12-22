@@ -25,7 +25,7 @@
 "flea.scan.tip.1" = "Una foto rápida del objeto entero es suficiente.";
 "flea.scan.tip.2" = "Si te dejan: dale la vuelta un momento y fotografía la marca.";
 "flea.scan.extra.hint" = "Opcional, pero a menudo decisivo para el valor.";
-"q.welcome.title" = "¿Cuánto vale tu hallazgo?";
+"q.welcome.title" = "¿Cuánto vale?";
 "q.welcome.sub" = "Estimaro valora antigüedades y arte a partir de una foto.";
 "q.welcome.b1" = "Estimar época y estilo, leer marcas y firmas: qué es o a qué se parece";
 "q.welcome.b2" = "Rango de valor aproximado y un consejo honesto cuando merece la pena un tasador";
@@ -256,9 +256,9 @@
 "profile.app" = "Estimaro";
 "profile.independent" = "Estimaro es independiente y no está vinculado a casas de subastas, anticuarios ni mercados. Todos los valores son estimaciones, no tasaciones oficiales.";
 "sample.1" = "Jarrón con tapa al estilo del siglo XVIII, porcelana con dorados";
-"sample.1.p" = "hacia 1880 a 1900";
-"sample.2" = "Silla de madera curvada con asiento de rejilla";
-"sample.2.p" = "hacia 1910";
+"sample.1.p" = "hacia 1870 a 1900";
+"sample.2" = "Silla de bistró con rejilla";
+"sample.2.p" = "hacia 1970";
 "sample.3" = "Candelabros de plata modernistas, pareja";
 "sample.3.p" = "hacia 1905";
 "sample.4" = "Reloj de bolsillo de saboneta con cadena (mecanismo de cuarzo)";
@@ -969,7 +969,8 @@
 "inv.basis.private" = "Venta particular estimada";
 "inv.result.addphoto" = "Añadir una foto de la base";
 "inv.result.period" = "Probablemente %@";
-"inv.ask.field" = "¿Qué quieres saber de esta pieza?";
+"inv.ask.field" = "Tu pregunta sobre esta pieza";
+"core.paywall.restore" = "Restaurar";
 "inv.ask.other" = "Elegir otra pieza";
 "inv.shot.2" = "Foto 2 · opcional: base o parte trasera";
 "inv.shot.2.hint" = "Porcelana: marca de la base · Mueble: trasera y uniones · Cuadro: reverso con etiquetas.";

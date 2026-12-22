@@ -25,7 +25,7 @@
 "flea.scan.tip.1" = "Basta uma foto rápida do objeto inteiro.";
 "flea.scan.tip.2" = "Se for possível: vira-o por um momento e fotografa a marca.";
 "flea.scan.extra.hint" = "Opcional, mas muitas vezes decisivo para o valor.";
-"q.welcome.title" = "Quanto vale a tua descoberta?";
+"q.welcome.title" = "Quanto vale?";
 "q.welcome.sub" = "O Estimaro avalia antiguidades e arte a partir de uma foto.";
 "q.welcome.b1" = "Estima a época e o estilo, lê marcas e assinaturas: o que é ou com o que se parece";
 "q.welcome.b2" = "Intervalo de valor aproximado e uma dica honesta sobre quando compensa chamar um avaliador";
@@ -256,9 +256,9 @@
 "profile.app" = "Estimaro";
 "profile.independent" = "O Estimaro é independente e não está ligado a casas de leilões, comerciantes ou plataformas. Todos os valores são estimativas, não avaliações periciais.";
 "sample.1" = "Vaso com tampa em estilo do século XVIII, porcelana com douramentos";
-"sample.1.p" = "por volta de 1880 a 1900";
-"sample.2" = "Cadeira de madeira curvada com assento de palhinha";
-"sample.2.p" = "por volta de 1910";
+"sample.1.p" = "por volta de 1870 a 1900";
+"sample.2" = "Cadeira de bistrô com palhinha";
+"sample.2.p" = "por volta de 1970";
 "sample.3" = "Castiçais de prata Arte Nova, par";
 "sample.3.p" = "por volta de 1905";
 "sample.4" = "Relógio de bolso de caixa fechada com corrente (movimento de quartzo)";
@@ -969,7 +969,8 @@
 "inv.basis.private" = "Venda particular estimada";
 "inv.result.addphoto" = "Adicionar uma foto da base";
 "inv.result.period" = "Provavelmente %@";
-"inv.ask.field" = "O que queres saber sobre esta peça?";
+"inv.ask.field" = "A tua pergunta sobre esta peça";
+"core.paywall.restore" = "Restaurar";
 "inv.ask.other" = "Escolher outra peça";
 "inv.shot.2" = "Foto 2 · opcional: base ou traseira";
 "inv.shot.2.hint" = "Porcelana: marca na base · Móvel: traseira e junções · Quadro: verso com etiquetas.";

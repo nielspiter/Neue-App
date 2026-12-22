@@ -25,7 +25,7 @@
 "flea.scan.tip.1" = "Wystarczy szybkie zdjęcie całego przedmiotu.";
 "flea.scan.tip.2" = "Jeśli wolno: obróć go na chwilę i sfotografuj cechę.";
 "flea.scan.extra.hint" = "Opcjonalnie, ale często decyduje o wartości.";
-"q.welcome.title" = "Ile jest warte twoje znalezisko?";
+"q.welcome.title" = "Ile to jest warte?";
 "q.welcome.sub" = "Estimaro ocenia antyki i sztukę na podstawie zdjęcia.";
 "q.welcome.b1" = "Szacuje epokę i styl, odczytuje cechy i sygnatury: czym jest przedmiot lub co przypomina";
 "q.welcome.b2" = "Orientacyjny przedział wartości i uczciwa wskazówka, kiedy warto iść do rzeczoznawcy";
@@ -256,9 +256,9 @@
 "profile.app" = "Estimaro";
 "profile.independent" = "Estimaro jest niezależny i nie jest powiązany z domami aukcyjnymi, antykwariuszami ani platformami handlowymi. Wszystkie wartości to szacunki, nie wyceny.";
 "sample.1" = "Waza z pokrywką w stylu XVIII wieku, porcelana ze złoceniami";
-"sample.1.p" = "około 1880 do 1900";
-"sample.2" = "Krzesło gięte z plecionym siedziskiem";
-"sample.2.p" = "około 1910";
+"sample.1.p" = "około 1870 do 1900";
+"sample.2" = "Krzesło bistro z plecionką";
+"sample.2.p" = "około 1970";
 "sample.3" = "Secesyjne srebrne świeczniki, para";
 "sample.3.p" = "około 1905";
 "sample.4" = "Zegarek kieszonkowy z dekielkiem i łańcuszkiem (mechanizm kwarcowy)";
@@ -969,7 +969,8 @@
 "inv.basis.private" = "Szacowana sprzedaż prywatna";
 "inv.result.addphoto" = "Dodaj zdjęcie spodu";
 "inv.result.period" = "Prawdopodobnie %@";
-"inv.ask.field" = "Co chcesz wiedzieć o tym przedmiocie?";
+"inv.ask.field" = "Twoje pytanie o ten przedmiot";
+"core.paywall.restore" = "Przywróć";
 "inv.ask.other" = "Wybierz inny przedmiot";
 "inv.shot.2" = "Zdjęcie 2 · opcjonalne: spód lub tył";
 "inv.shot.2.hint" = "Porcelana: sygnatura na spodzie · Mebel: tył i połączenia · Obraz: tył z etykietami.";

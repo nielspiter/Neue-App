@@ -30,8 +30,21 @@ struct AppraisalResultView: View {
     private var photoCount: Int { images.count }
 
     init(images: [UIImage], analysis: FurnitureAppraisal, isDemo: Bool, onRetake: @escaping () -> Void, onDone: @escaping (Bool) -> Void) {
+        #if DEBUG
+        // Nur Bildschirmfotos: Zum Möbel-Beispiel gehört das Stuhlfoto, nicht die Vase der Demo-Kamera.
+        if ScreenshotSupport.furnitureShot, let chair = ScreenshotSupport.demoPhoto("demo-stuhl").flatMap(UIImage.init(data:)) {
+            var sample = analysis
+            sample.piece.title = T("mw.seed.chair")
+            self.images = [chair]
+            self.analysis = sample
+        } else {
+            self.images = images
+            self.analysis = analysis
+        }
+        #else
         self.images = images
         self.analysis = analysis
+        #endif
         self.isDemo = isDemo
         self.onRetake = onRetake
         self.onDone = onDone
@@ -91,7 +104,7 @@ struct AppraisalResultView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                StueckFoto(image: images[0], height: 260)
+                StueckFoto(image: images[0], height: 212)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(analysis.piece.title).font(InvFont.head(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
                         .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)

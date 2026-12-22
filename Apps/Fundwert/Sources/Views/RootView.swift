@@ -284,7 +284,7 @@ private struct Sample {
     /// Nur Stücke mit echtem freiem Foto (keine Farbflächen in Bildschirmfotos).
     static let all: [Sample] = [
         Sample(title: T("sample.1"), category: "porcelain_ceramics", period: T("sample.1.p"), from: 1870, to: 1900, low: 150, typical: 250, high: 400, checked: 3, photo: "demo-vase"),
-        Sample(title: T("sample.2"), category: "furniture", period: T("sample.2.p"), from: 1900, to: 1920, low: 60, typical: 90, high: 150, checked: 1, photo: "demo-stuhl"),
+        Sample(title: T("sample.2"), category: "furniture", period: T("sample.2.p"), from: 1965, to: 1980, low: 60, typical: 90, high: 150, checked: 1, photo: "demo-stuhl"),
         Sample(title: T("sample.4"), category: "clock_watch", period: T("sample.4.p"), from: 1970, to: 1990, low: 15, typical: 25, high: 40, asking: 15, paid: 15, photo: "demo-uhr")
     ]
 }

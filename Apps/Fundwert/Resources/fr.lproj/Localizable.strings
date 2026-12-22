@@ -25,7 +25,7 @@
 "flea.scan.tip.1" = "Une photo rapide de l'objet entier suffit.";
 "flea.scan.tip.2" = "Si c'est permis : retourne-le un instant et photographie la marque.";
 "flea.scan.extra.hint" = "Facultatif, mais souvent décisif pour la valeur.";
-"q.welcome.title" = "Combien vaut ta trouvaille ?";
+"q.welcome.title" = "Combien ça vaut ?";
 "q.welcome.sub" = "Estimaro estime antiquités et objets d'art à partir d'une photo.";
 "q.welcome.b1" = "Estimer époque et style, lire marques et signatures : ce que c'est ou ce que ça ressemble";
 "q.welcome.b2" = "Fourchette de valeur approximative et un conseil honnête quand un expert vaut le coup";
@@ -256,9 +256,9 @@
 "profile.app" = "Estimaro";
 "profile.independent" = "Estimaro est indépendant et n'est lié à aucune maison de ventes, aucun antiquaire ni aucune place de marché. Toutes les valeurs sont des estimations, pas des expertises.";
 "sample.1" = "Vase à couvercle de style XVIIIe siècle, porcelaine dorée";
-"sample.1.p" = "vers 1880 à 1900";
-"sample.2" = "Chaise en bois courbé avec assise cannée";
-"sample.2.p" = "vers 1910";
+"sample.1.p" = "vers 1870 à 1900";
+"sample.2" = "Chaise bistrot, assise cannée";
+"sample.2.p" = "vers 1970";
 "sample.3" = "Chandeliers Art nouveau en argent, la paire";
 "sample.3.p" = "vers 1905";
 "sample.4" = "Montre de poche à savonnette avec chaîne (mouvement à quartz)";
@@ -969,7 +969,8 @@
 "inv.basis.private" = "Vente entre particuliers estimée";
 "inv.result.addphoto" = "Ajouter une photo du dessous";
 "inv.result.period" = "Probablement %@";
-"inv.ask.field" = "Que veux-tu savoir sur cet objet ?";
+"inv.ask.field" = "Ta question sur cet objet";
+"core.paywall.restore" = "Restaurer";
 "inv.ask.other" = "Choisir un autre objet";
 "inv.shot.2" = "Photo 2 · facultative : dessous ou dos";
 "inv.shot.2.hint" = "Porcelaine : marque sous la base · Meuble : dos et assemblages · Tableau : dos avec étiquettes.";

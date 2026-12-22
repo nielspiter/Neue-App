@@ -69,6 +69,7 @@ struct CollectionView: View {
             }
             .background(Inv.paper.ignoresSafeArea())
             .navigationTitle(T("tab.collection"))
+            .navigationBarTitleDisplayMode(.inline)
             .solidHeader()
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic), prompt: T("search.prompt"))
             .sheet(item: $exportItem, onDismiss: Ablage.clear) { item in ShareSheet(items: [item.url]) }
@@ -398,9 +399,16 @@ struct ProfileScreen: View {
     @Environment(BadgeStore.self) private var badges
     @State private var deleteFailed = false
 
+    /// Nur für automatische Bildschirmfotos: `-shotBottom YES` stellt die unteren Abschnitte nach oben (eine Liste lässt sich
+    /// beim Start nicht zuverlässig ans Ende rollen).
+    private static var order: [CoreSettingsLayout.Block] {
+        UserDefaults.standard.bool(forKey: "shotBottom") ? [.privacy, .help, .legal, .app, .subscription]
+            : [.subscription, .app, .privacy, .help, .legal]
+    }
+
     var body: some View {
         NavigationStack {
-            CoreSettingsView(layout: CoreSettingsLayout(order: [.subscription, .app, .privacy, .help, .legal], titles: [.legal: ""]),
+            CoreSettingsView(layout: CoreSettingsLayout(order: Self.order, titles: [.legal: ""]),
                              onDeleteAllData: deleteAll) {
                 Section {
                     LanguagePicker()
@@ -419,9 +427,8 @@ struct ProfileScreen: View {
             }
             .scrollContentBackground(.hidden)
             .background(Inv.paper.ignoresSafeArea())
-            // Nur für automatische Bildschirmfotos: `-shotBottom YES` zeigt das Ende der Seite.
-            .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotBottom") ? .bottom : nil)
             .navigationTitle(T("tab.profile"))
+            .navigationBarTitleDisplayMode(.inline)
             .solidHeader()
             .alert(T("delete.failed"), isPresented: $deleteFailed) { Button(T("common.ok")) {} }
         }

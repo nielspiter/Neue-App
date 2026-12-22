@@ -105,13 +105,11 @@ struct StueckFoto: View {
                     .overlay { marks { free.place($0) } }
                     .frame(maxWidth: .infinity).frame(height: height)
             } else if let image {
-                Color.clear
-                    .overlay {
-                        Image(uiImage: image).resizable().scaledToFill()
-                            .overlay { marks { CGPoint(x: $0.x, y: $0.y) } }
-                    }
-                    .frame(maxWidth: .infinity).frame(height: height)
+                // Ganz zeigen, nie beschneiden: Beine, Fuß oder Marke gehören zur Einschätzung.
+                Image(uiImage: image).resizable().scaledToFit()
                     .clipShape(RoundedRectangle.invCard)
+                    .overlay { marks { CGPoint(x: $0.x, y: $0.y) } }
+                    .frame(maxWidth: .infinity).frame(height: height)
             } else {
                 RoundedRectangle.invCard.fill(Inv.card)
                     .frame(maxWidth: .infinity).frame(height: height)

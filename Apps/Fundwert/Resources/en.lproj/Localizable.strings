@@ -25,7 +25,7 @@
 "flea.scan.tip.1" = "A quick photo of the whole object is enough.";
 "flea.scan.tip.2" = "If allowed: turn it over briefly and photograph the mark.";
 "flea.scan.extra.hint" = "Optional, but often decisive for the value.";
-"q.welcome.title" = "What is your find worth?";
+"q.welcome.title" = "What is it worth?";
 "q.welcome.sub" = "Estimaro assesses antiques and art from a photo.";
 "q.welcome.b1" = "Estimate period and style, read marks and signatures: what it is or what it resembles";
 "q.welcome.b2" = "Rough value range and an honest hint when an appraiser is worth it";
@@ -256,9 +256,9 @@
 "profile.app" = "Estimaro";
 "profile.independent" = "Estimaro is independent and not affiliated with auction houses, dealers or marketplaces. All values are estimates, not appraisals.";
 "sample.1" = "Lidded vase in 18th-century style, porcelain with gilding";
-"sample.1.p" = "around 1880 to 1900";
-"sample.2" = "Bentwood chair with cane seat";
-"sample.2.p" = "around 1910";
+"sample.1.p" = "around 1870 to 1900";
+"sample.2" = "Bistro chair with cane seat";
+"sample.2.p" = "around 1970";
 "sample.3" = "Art Nouveau silver candlesticks, pair";
 "sample.3.p" = "around 1905";
 "sample.4" = "Hunter-case pocket watch with chain (quartz movement)";
@@ -969,7 +969,8 @@
 "inv.basis.private" = "Estimated private sale";
 "inv.result.addphoto" = "Add a photo of the base";
 "inv.result.period" = "Probably %@";
-"inv.ask.field" = "What would you like to know about this piece?";
+"inv.ask.field" = "Your question about this piece";
+"core.paywall.restore" = "Restore";
 "inv.ask.other" = "Choose another piece";
 "inv.shot.2" = "Photo 2 · optional: underside or back";
 "inv.shot.2.hint" = "Porcelain: base mark · Furniture: back panel and joints · Painting: back with labels.";

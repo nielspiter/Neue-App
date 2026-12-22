@@ -25,7 +25,7 @@
 "flea.scan.tip.1" = "Basta una foto veloce dell’intero oggetto.";
 "flea.scan.tip.2" = "Se possibile: giralo un attimo e fotografa il marchio.";
 "flea.scan.extra.hint" = "Facoltativo, ma spesso decisivo per il valore.";
-"q.welcome.title" = "Quanto vale il tuo ritrovamento?";
+"q.welcome.title" = "Quanto vale?";
 "q.welcome.sub" = "Estimaro valuta antiquariato e arte da una foto.";
 "q.welcome.b1" = "Stima di epoca e stile, lettura di marchi e firme: cos’è o a cosa assomiglia";
 "q.welcome.b2" = "Fascia di valore approssimativa e un consiglio onesto su quando conviene un perito";
@@ -256,9 +256,9 @@
 "profile.app" = "Estimaro";
 "profile.independent" = "Estimaro è indipendente e non è affiliata a case d’asta, commercianti o piattaforme. Tutti i valori sono stime, non perizie.";
 "sample.1" = "Vaso con coperchio in stile Settecento, porcellana con dorature";
-"sample.1.p" = "intorno al 1880–1900";
-"sample.2" = "Sedia in legno curvato con seduta in paglia di Vienna";
-"sample.2.p" = "intorno al 1910";
+"sample.1.p" = "intorno al 1870–1900";
+"sample.2" = "Sedia da bistrot con paglia di Vienna";
+"sample.2.p" = "intorno al 1970";
 "sample.3" = "Candelieri in argento Art Nouveau, coppia";
 "sample.3.p" = "intorno al 1905";
 "sample.4" = "Orologio da tasca a cassa chiusa con catena (movimento al quarzo)";
@@ -969,7 +969,8 @@
 "inv.basis.private" = "Vendita tra privati stimata";
 "inv.result.addphoto" = "Aggiungi una foto del fondo";
 "inv.result.period" = "Probabilmente %@";
-"inv.ask.field" = "Che cosa vuoi sapere di questo oggetto?";
+"inv.ask.field" = "La tua domanda su questo oggetto";
+"core.paywall.restore" = "Ripristina";
 "inv.ask.other" = "Scegli un altro oggetto";
 "inv.shot.2" = "Foto 2 · facoltativa: fondo o retro";
 "inv.shot.2.hint" = "Porcellana: marchio sul fondo · Mobile: schienale e giunzioni · Quadro: retro con etichette.";

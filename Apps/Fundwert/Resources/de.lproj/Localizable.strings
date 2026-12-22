@@ -25,7 +25,7 @@
 "flea.scan.tip.1" = "Ein schnelles Foto vom ganzen Stück reicht.";
 "flea.scan.tip.2" = "Wenn du darfst: kurz umdrehen und die Marke fotografieren.";
 "flea.scan.extra.hint" = "Optional, aber oft entscheidend für den Wert.";
-"q.welcome.title" = "Was ist dein Fundstück wert?";
+"q.welcome.title" = "Was ist es wert?";
 "q.welcome.sub" = "Estimaro schätzt Antiquitäten und Kunst nach einem Foto ein.";
 "q.welcome.b1" = "Zeit und Stil einschätzen, Marken und Signaturen lesen: was es ist oder wem es ähnelt";
 "q.welcome.b2" = "Grobe Wertspanne und ehrlicher Hinweis, wann ein Gutachter lohnt";
@@ -256,9 +256,9 @@
 "profile.app" = "Estimaro";
 "profile.independent" = "Estimaro ist unabhängig und nicht mit Auktionshäusern, Händlern oder Marktplätzen verbunden. Alle Werte sind Schätzungen, keine Gutachten.";
 "sample.1" = "Deckelvase im Stil des 18. Jahrhunderts, Porzellan mit Gold";
-"sample.1.p" = "um 1880 bis 1900";
-"sample.2" = "Bugholzstuhl mit Rohrgeflecht";
-"sample.2.p" = "um 1910";
+"sample.1.p" = "um 1870 bis 1900";
+"sample.2" = "Bistrostuhl mit Rohrgeflecht";
+"sample.2.p" = "um 1970";
 "sample.3" = "Jugendstil-Leuchter aus Silber, Paar";
 "sample.3.p" = "um 1905";
 "sample.4" = "Taschenuhr mit Sprungdeckel und Kette (Quarzwerk)";
@@ -969,7 +969,8 @@
 "inv.basis.private" = "Geschätzter Privatverkauf";
 "inv.result.addphoto" = "Bodenfoto ergänzen";
 "inv.result.period" = "Vermutlich %@";
-"inv.ask.field" = "Was möchtest du zu diesem Stück wissen?";
+"inv.ask.field" = "Deine Frage zu diesem Stück";
+"core.paywall.restore" = "Wiederherstellen";
 "inv.ask.other" = "Anderes Stück wählen";
 "inv.shot.2" = "Foto 2 · freiwillig: Unterseite oder Rückseite";
 "inv.shot.2.hint" = "Porzellan: Bodenmarke · Möbel: Rückwand und Verbindungen · Bild: Rückseite mit Etiketten.";

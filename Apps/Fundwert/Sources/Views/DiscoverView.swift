@@ -76,9 +76,9 @@ struct DiscoverView: View {
     /// Erster Start ohne Funde: ein Beispielfoto (gekennzeichnet) und die Frage, die die App beantwortet. Keine erfundenen Werte.
     private var firstStart: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let data = ScreenshotSupport.demoData("demo-scan-frei", "png"), let vase = UIImage(data: data) {
-                Image(uiImage: vase).resizable().scaledToFill()
-                    .frame(maxWidth: .infinity).frame(height: 280).clipped()
+            if let data = ScreenshotSupport.demoData("demo-scan-frei", "png"), let vase = UIImage(data: data)?.cgImage.flatMap(Freisteller.cropped)?.image {
+                Image(uiImage: vase).resizable().scaledToFit()
+                    .frame(maxWidth: .infinity).frame(height: 236)
                     .accessibilityHidden(true)
                 Text(T("home.example")).font(InvFont.text(13, relativeTo: .footnote)).foregroundStyle(Inv.blue)
                     .frame(maxWidth: .infinity)

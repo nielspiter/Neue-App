@@ -8,7 +8,14 @@ struct QuestionsView: View {
     @Query(sort: \Find.createdAt, order: .reverse) private var finds: [Find]
     let onScan: () -> Void
 
-    @State private var asking: Find?
+    /// Geöffnetes Gespräch: Stück und, wenn angetippt, eine vorgeschlagene Frage.
+    private struct Asking: Identifiable {
+        let find: Find
+        var question = ""
+        var id: UUID { find.id }
+    }
+
+    @State private var asking: Asking?
     @State private var choosing = false
     @State private var showGuides = false
 
@@ -26,11 +33,14 @@ struct QuestionsView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     if let current = withQuestions.first ?? collection.first {
                         composer(current)
+                        if current.questions.isEmpty {
+                            FlowChips(keys: AskSheet.suggestions) { key in asking = Asking(find: current, question: T(key)) }
+                        }
                         if !withQuestions.isEmpty {
                             VStack(alignment: .leading, spacing: 0) {
                                 CatalogHeading(T("questions.recent"))
                                 ForEach(withQuestions) { find in
-                                    Button { asking = find } label: { row(find) }.buttonStyle(.plain)
+                                    Button { asking = Asking(find: find) } label: { row(find) }.buttonStyle(.plain)
                                 }
                             }
                         }
@@ -50,9 +60,10 @@ struct QuestionsView: View {
             }
             .background(Inv.paper.ignoresSafeArea())
             .navigationTitle(T("tab.questions"))
+            .navigationBarTitleDisplayMode(.inline)
             .solidHeader()
             .navigationDestination(isPresented: $showGuides) { AntiqueGuidesView() }
-            .sheet(item: $asking) { AskSheet(find: $0) }
+            .sheet(item: $asking) { AskSheet(find: $0.find, question: $0.question) }
             .sheet(isPresented: $choosing) { chooser }
             .onAppear {
                 // Nur für automatische Bildschirmfotos: `-shotGuides YES` öffnet die Leitfäden.
@@ -74,7 +85,7 @@ struct QuestionsView: View {
                 }
                 Spacer(minLength: 4)
             }
-            Button { asking = find } label: {
+            Button { asking = Asking(find: find) } label: {
                 Text(T("inv.ask.field")).font(InvFont.text(17)).foregroundStyle(Inv.blue)
                     .multilineTextAlignment(.leading)
                     .padding(.horizontal, 18)
@@ -113,7 +124,7 @@ struct QuestionsView: View {
                     ForEach(collection) { find in
                         Button {
                             choosing = false
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { asking = find }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { asking = Asking(find: find) }
                         } label: { FindRow(find: find) }
                         .buttonStyle(.plain)
                     }

@@ -25,7 +25,7 @@
 "flea.scan.tip.1" = "Een snelle foto van het hele voorwerp is genoeg.";
 "flea.scan.tip.2" = "Als het mag: draai het even om en fotografeer het merkteken.";
 "flea.scan.extra.hint" = "Optioneel, maar vaak doorslaggevend voor de waarde.";
-"q.welcome.title" = "Wat is je vondst waard?";
+"q.welcome.title" = "Wat is het waard?";
 "q.welcome.sub" = "Estimaro beoordeelt antiek en kunst aan de hand van een foto.";
 "q.welcome.b1" = "Periode en stijl schatten, merktekens en signaturen lezen: wat het is of waar het op lijkt";
 "q.welcome.b2" = "Ruwe waardebandbreedte en een eerlijke tip wanneer een taxateur de moeite waard is";
@@ -256,9 +256,9 @@
 "profile.app" = "Estimaro";
 "profile.independent" = "Estimaro is onafhankelijk en niet verbonden aan veilinghuizen, handelaren of marktplaatsen. Alle waarden zijn schattingen, geen taxaties.";
 "sample.1" = "Dekselvaas in stijl van de 18e eeuw, porselein met vergulding";
-"sample.1.p" = "rond 1880 tot 1900";
-"sample.2" = "Gebogen houten stoel met rieten zitting";
-"sample.2.p" = "rond 1910";
+"sample.1.p" = "rond 1870 tot 1900";
+"sample.2" = "Bistrostoel met rieten zitting";
+"sample.2.p" = "rond 1970";
 "sample.3" = "Art-nouveau zilveren kandelaars, paar";
 "sample.3.p" = "rond 1905";
 "sample.4" = "Savonnette zakhorloge met ketting (quartzwerk)";
@@ -969,7 +969,8 @@
 "inv.basis.private" = "Geschatte particuliere verkoop";
 "inv.result.addphoto" = "Foto van de onderkant toevoegen";
 "inv.result.period" = "Waarschijnlijk %@";
-"inv.ask.field" = "Wat wil je over dit stuk weten?";
+"inv.ask.field" = "Je vraag over dit stuk";
+"core.paywall.restore" = "Herstellen";
 "inv.ask.other" = "Ander stuk kiezen";
 "inv.shot.2" = "Foto 2 · optioneel: onderkant of achterkant";
 "inv.shot.2.hint" = "Porselein: merk op de bodem · Meubel: achterwand en verbindingen · Schilderij: achterkant met etiketten.";

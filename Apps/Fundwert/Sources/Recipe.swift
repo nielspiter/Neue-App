@@ -54,6 +54,8 @@ enum AppRecipe {
             "onboarding.price": T("core.onboarding.price"),
             "onboarding.price.free": T("core.onboarding.price.free"),
             "trial.today.detail": T("core.trial.today", FairUse.dailyCap, FairUse.monthlyCap),
+            // Kurz, damit die drei Verweise der Bezahlseite in einer Zeile stehen.
+            "paywall.restore": T("core.paywall.restore"),
             "settings.delete.message": T("core.delete.message")
         ]
     }

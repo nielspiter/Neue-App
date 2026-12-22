@@ -15,10 +15,16 @@ struct AskSheet: View {
     @Environment(CoreServices.self) private var core
     @Bindable var find: Find
 
-    @State private var question = ""
+    @State private var question: String
     @State private var isWorking = false
     @State private var errorText: String?
     @FocusState private var focused: Bool
+
+    /// `question`: Vorschlag, der schon im Eingabefeld steht.
+    init(find: Find, question: String = "") {
+        self.find = find
+        _question = State(initialValue: question)
+    }
 
     static let suggestions = ["ask.s.clean", "ask.s.sell", "ask.s.copy", "ask.s.history", "ask.s.appraiser"]
 

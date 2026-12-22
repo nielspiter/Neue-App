@@ -163,7 +163,7 @@ struct FindDetailView: View {
     /// Großes Foto, Name und Wert mit demselben Regler wie im Ergebnis. Ein eigener Wert ersetzt die Schätzung.
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
-            StueckFoto(image: find.photo.flatMap(UIImage.init(data:)), height: 260,
+            StueckFoto(image: find.photo.flatMap(UIImage.init(data:)), height: 224,
                        spots: find.analysis?.visibleSpots ?? [], showsSpots: stage == "damaged", key: find.id.uuidString)
             Text(find.title).font(InvFont.head(20, relativeTo: .title3)).foregroundStyle(Inv.ink)
                 .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
