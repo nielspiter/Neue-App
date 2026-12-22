@@ -17,7 +17,7 @@ Schlüsselwörter: kommagetrennt ohne Leerzeichen, kein Wort aus Name oder Unter
 
 **Ehrlichkeit:** keine Superlative, keine fremden Markennamen, keine Aussage „geprüft“; Daten genau benannt (Notizen,
 Markierungen, Lesezeichen, Gebete, Pläne nur auf diesem iPhone, kein Konto, keine Übertragung an uns, Teilen nur durch den
-Nutzer). NL und PL sagen offen, dass die voreingestellten Texte (Statenvertaling 1888, Biblia Gdańska 1881) alt sind und in historischer Sprache stehen. PT nennt das brasilianische Portugiesisch.
+Nutzer). NL und PL sagen offen, dass die voreingestellten Texte (Statenvertaling 1888, Biblia Gdańska 1881) alt sind und in historischer Sprache stehen. PT nennt die alte Sprache der Almeida 1911 (Umbau 22.12.: ersetzt die maschinell übersetzte Bíblia Portuguesa Mundial).
 EN und PL nennen keinen Euro-Preis (Pfund bzw. Złoty setzt Apple je Land).
 
 
@@ -51,7 +51,7 @@ Bibel lesen, still & privat
 
 Jeden Tag ein Stück Bibel: Tagesvers, Leseplan mit Erinnerung, Markierungen und Notizen. Ohne Konto, ohne Werbung, auch ohne Internet lesbar.
 
-**Beschreibung** (3026/4000 Zeichen)
+**Beschreibung** (3021/4000 Zeichen)
 
 ```text
 Lucevia hilft dir, jeden Tag ein Stück in der Bibel zu lesen. In Ruhe und in deinem Tempo.
@@ -62,7 +62,7 @@ Beim Öffnen siehst du den Tagesvers und deinen heutigen Plan-Tag. Hake jedes Ka
 LESEN
 • Die ganze Bibel mit allen 66 Büchern, auch ohne Internet
 • Auf Deutsch die Lutherbibel 1912 (gemeinfrei, in der alten Schreibweise)
-• Außerdem wählbar: Berean Standard Bible (Englisch), Louis Segond 1910 (Französisch), Reina-Valera 1909 (Spanisch), Riveduta 1927 (Italienisch), Bíblia Portuguesa Mundial (Portugiesisch), Statenvertaling 1888 (Niederländisch) und Biblia Gdańska 1881 (Polnisch)
+• Außerdem wählbar: Berean Standard Bible (Englisch), Louis Segond 1910 (Französisch), Reina-Valera 1909 (Spanisch), Riveduta 1927 (Italienisch), Almeida Revista e Corrigida 1911 (Portugiesisch), Statenvertaling 1888 (Niederländisch) und Biblia Gdańska 1881 (Polnisch)
 • Stelle schnell wählen: Buch und Kapitel antippen oder zum Beispiel „Joh 3,16“ eingeben
 • Schriftgröße einstellen, hell oder dunkel lesen
 • Suche im ganzen Bibeltext
@@ -91,7 +91,7 @@ LUCEVIA PLUS
 Plus gibt es als Abo für 24,99 € im Jahr oder 3,99 € im Monat, mit 7 Tagen kostenlosem Test. Die Zahlung wird bei Bestätigung des Kaufs über deinen Apple-Account abgerechnet. Das Abo verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor Ende des laufenden Zeitraums kündigst. Kündigst du während des Tests nicht, beginnt danach das bezahlte Abo. Verwalten und kündigen kannst du es in den Einstellungen deines Apple-Accounts.
 
 GUT ZU WISSEN
-Die Bibeltexte sind gemeinfreie Ausgaben in unverändertem Wortlaut; Druckfehler der Vorlage sind möglich. Die Lesepläne und Themen sind schlichte Zusammenstellungen ohne eigene Auslegung.
+Die Bibeltexte sind vollständige, gemeinfreie Ausgaben; Druckfehler der Vorlage sind möglich. Die Lesepläne und Themen sind schlichte Zusammenstellungen ohne eigene Auslegung.
 
 Datenschutz: https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html
 Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -130,7 +130,7 @@ Quiet, private Bible reading
 
 A little Bible every day: verse of the day, reading plans with reminders, highlights and notes. No account, no ads, and you can read offline.
 
-**Beschreibung** (2878/4000 Zeichen)
+**Beschreibung** (2871/4000 Zeichen)
 
 ```text
 Lucevia helps you read a little of the Bible every day. Quietly, at your own pace.
@@ -141,7 +141,7 @@ When you open the app, you see the verse of the day and today's reading in your 
 READ
 • The whole Bible, all 66 books, even without internet
 • In English: the Berean Standard Bible (public domain)
-• Also available: Lutherbibel 1912 (German), Louis Segond 1910 (French), Reina-Valera 1909 (Spanish), Riveduta 1927 (Italian), Bíblia Portuguesa Mundial (Portuguese), Statenvertaling 1888 (Dutch) and Biblia Gdańska 1881 (Polish)
+• Also available: Lutherbibel 1912 (German), Louis Segond 1910 (French), Reina-Valera 1909 (Spanish), Riveduta 1927 (Italian), Almeida Revista e Corrigida 1911 (Portuguese), Statenvertaling 1888 (Dutch) and Biblia Gdańska 1881 (Polish)
 • Find a passage quickly: tap the book and chapter, or type something like "John 3:16"
 • Adjust the text size, read in light or dark mode
 • Search the whole Bible text
@@ -170,7 +170,7 @@ LUCEVIA PLUS
 Plus is a yearly or monthly subscription with a 7-day free trial. The price in your currency is shown in the app and in the App Store before you confirm. Payment is charged to your Apple Account when you confirm the purchase. The subscription renews automatically unless you cancel it at least 24 hours before the end of the current period. If you don't cancel during the trial, the paid subscription starts afterwards. You can manage and cancel it in your Apple Account settings.
 
 GOOD TO KNOW
-The Bible texts are public domain editions with unchanged wording; printing errors in the source may remain. The reading plans and topics are simple selections without commentary.
+The Bible texts are complete public domain editions; printing errors in the source may remain. The reading plans and topics are simple selections without commentary.
 
 Privacy: https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html
 Terms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -209,7 +209,7 @@ Lire la Bible en toute paix
 
 Un peu de Bible chaque jour : verset du jour, plan de lecture avec rappel, surlignages et notes. Sans compte, sans publicité, lisible même hors connexion.
 
-**Beschreibung** (3075/4000 Zeichen)
+**Beschreibung** (3074/4000 Zeichen)
 
 ```text
 Lucevia t'aide à lire un peu de la Bible chaque jour. Au calme, à ton rythme.
@@ -220,7 +220,7 @@ AUJOURD'HUI
 LIRE
 • Toute la Bible, les 66 livres, même sans Internet
 • En français : la Bible Louis Segond 1910 (domaine public)
-• Également disponibles : Berean Standard Bible (anglais), Lutherbibel 1912 (allemand), Reina-Valera 1909 (espagnol), Riveduta 1927 (italien), Bíblia Portuguesa Mundial (portugais), Statenvertaling 1888 (néerlandais) et Biblia Gdańska 1881 (polonais)
+• Également disponibles : Berean Standard Bible (anglais), Lutherbibel 1912 (allemand), Reina-Valera 1909 (espagnol), Riveduta 1927 (italien), Almeida Revista e Corrigida 1911 (portugais), Statenvertaling 1888 (néerlandais) et Biblia Gdańska 1881 (polonais)
 • Trouver un passage rapidement : touche le livre et le chapitre, ou tape par exemple « Jean 3:16 »
 • Taille du texte réglable, lecture en mode clair ou sombre
 • Recherche dans tout le texte biblique
@@ -249,7 +249,7 @@ LUCEVIA PLUS
 Plus est un abonnement à 24,99 € par an ou 3,99 € par mois, avec 7 jours d'essai gratuit. Le paiement est débité sur ton compte Apple à la confirmation de l'achat. L'abonnement se renouvelle automatiquement, sauf si tu le résilies au moins 24 heures avant la fin de la période en cours. Si tu ne résilies pas pendant l'essai, l'abonnement payant commence ensuite. Tu peux le gérer et le résilier dans les réglages de ton compte Apple.
 
 BON À SAVOIR
-Les textes bibliques sont des éditions du domaine public au texte inchangé ; des coquilles de l'original peuvent subsister. Les plans et les thèmes sont de simples sélections, sans commentaire.
+Les textes bibliques sont des éditions complètes du domaine public ; des coquilles de l'original peuvent subsister. Les plans et les thèmes sont de simples sélections, sans commentaire.
 
 Confidentialité : https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html
 Conditions d'utilisation : https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -288,7 +288,7 @@ Leer la Biblia con calma
 
 Un poco de Biblia cada día: versículo del día, plan de lectura con recordatorio, subrayados y notas. Sin cuenta, sin anuncios y también sin conexión.
 
-**Beschreibung** (2892/4000 Zeichen)
+**Beschreibung** (2884/4000 Zeichen)
 
 ```text
 Lucevia te ayuda a leer un poco de la Biblia cada día. Con calma y a tu ritmo.
@@ -299,7 +299,7 @@ Al abrir la app ves el versículo del día y la lectura de hoy de tu plan. Marca
 LEER
 • Toda la Biblia, los 66 libros, también sin internet
 • En español: Reina-Valera 1909 (dominio público)
-• También disponibles: Berean Standard Bible (inglés), Lutherbibel 1912 (alemán), Louis Segond 1910 (francés), Riveduta 1927 (italiano), Bíblia Portuguesa Mundial (portugués), Statenvertaling 1888 (neerlandés) y Biblia Gdańska 1881 (polaco)
+• También disponibles: Berean Standard Bible (inglés), Lutherbibel 1912 (alemán), Louis Segond 1910 (francés), Riveduta 1927 (italiano), Almeida Revista e Corrigida 1911 (portugués), Statenvertaling 1888 (neerlandés) y Biblia Gdańska 1881 (polaco)
 • Encuentra un pasaje con rapidez: toca el libro y el capítulo o escribe, por ejemplo, «Juan 3:16»
 • Ajusta el tamaño de letra y lee en modo claro u oscuro
 • Búsqueda en todo el texto bíblico
@@ -328,7 +328,7 @@ LUCEVIA PLUS
 Plus es una suscripción de 24,99 € al año o 3,99 € al mes, con 7 días de prueba gratis. El pago se carga en tu cuenta de Apple al confirmar la compra. La suscripción se renueva automáticamente salvo que la canceles al menos 24 horas antes de que termine el periodo actual. Si no cancelas durante la prueba, después empieza la suscripción de pago. Puedes gestionarla y cancelarla en los ajustes de tu cuenta de Apple.
 
 BUENO SABER
-Los textos bíblicos son ediciones de dominio público con el texto sin cambios; pueden quedar erratas del original. Los planes y temas son selecciones sencillas, sin comentarios.
+Los textos bíblicos son ediciones completas de dominio público; pueden quedar erratas del original. Los planes y temas son selecciones sencillas, sin comentarios.
 
 Privacidad: https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html
 Condiciones de uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -367,7 +367,7 @@ Leggere la Bibbia in pace
 
 Un po' di Bibbia ogni giorno: versetto del giorno, piano di lettura con promemoria, evidenziazioni e note. Senza account, senza pubblicità, anche offline.
 
-**Beschreibung** (2979/4000 Zeichen)
+**Beschreibung** (2972/4000 Zeichen)
 
 ```text
 Lucevia ti aiuta a leggere un po' di Bibbia ogni giorno. Con calma, con i tuoi tempi.
@@ -378,7 +378,7 @@ Quando apri l'app vedi il versetto del giorno e la lettura di oggi del tuo piano
 LEGGERE
 • Tutta la Bibbia, tutti i 66 libri, anche senza internet
 • In italiano: la Riveduta 1927 di Giovanni Luzzi (pubblico dominio)
-• Disponibili anche: Berean Standard Bible (inglese), Lutherbibel 1912 (tedesco), Louis Segond 1910 (francese), Reina-Valera 1909 (spagnolo), Bíblia Portuguesa Mundial (portoghese), Statenvertaling 1888 (olandese) e Biblia Gdańska 1881 (polacco)
+• Disponibili anche: Berean Standard Bible (inglese), Lutherbibel 1912 (tedesco), Louis Segond 1910 (francese), Reina-Valera 1909 (spagnolo), Almeida Revista e Corrigida 1911 (portoghese), Statenvertaling 1888 (olandese) e Biblia Gdańska 1881 (polacco)
 • Trova un passo in fretta: tocca libro e capitolo oppure scrivi per esempio «Gv 3:16»
 • Dimensione del testo regolabile, lettura in modalità chiara o scura
 • Ricerca in tutto il testo biblico
@@ -407,7 +407,7 @@ LUCEVIA PLUS
 Plus è un abbonamento da 24,99 € all'anno o 3,99 € al mese, con 7 giorni di prova gratuita. Il pagamento viene addebitato sul tuo account Apple alla conferma dell'acquisto. L'abbonamento si rinnova automaticamente, a meno che tu non lo disdica almeno 24 ore prima della fine del periodo in corso. Se non disdici durante la prova, dopo inizia l'abbonamento a pagamento. Puoi gestirlo e disdirlo nelle impostazioni del tuo account Apple.
 
 DA SAPERE
-I testi biblici sono edizioni di pubblico dominio con il testo invariato; possono restare refusi dell'originale. I piani e i temi sono semplici raccolte, senza commento.
+I testi biblici sono edizioni complete di pubblico dominio; possono restare refusi dell'originale. I piani e i temi sono semplici raccolte, senza commento.
 
 Privacy: https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html
 Condizioni d'uso: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -446,7 +446,7 @@ Ler a Bíblia com calma
 
 Um pouco da Bíblia todos os dias: versículo do dia, plano de leitura com lembrete, destaques e notas. Sem conta, sem anúncios e também sem internet.
 
-**Beschreibung** (2929/4000 Zeichen)
+**Beschreibung** (2939/4000 Zeichen)
 
 ```text
 A app Lucevia ajuda-te a ler um pouco da Bíblia todos os dias. Com calma, ao teu ritmo.
@@ -456,7 +456,7 @@ Ao abrir a app, vês o versículo do dia e a leitura de hoje do teu plano. Marca
 
 LER
 • A Bíblia inteira, os 66 livros, também sem internet
-• Em português: a Bíblia Portuguesa Mundial (domínio público). Atenção: está escrita em português do Brasil
+• Em português: a Almeida Revista e Corrigida 1911 (domínio público). Atenção: está em linguagem antiga, com a ortografia da época
 • Também disponíveis: Berean Standard Bible (inglês), Lutherbibel 1912 (alemão), Louis Segond 1910 (francês), Reina-Valera 1909 (espanhol), Riveduta 1927 (italiano), Statenvertaling 1888 (neerlandês) e Biblia Gdańska 1881 (polaco)
 • Encontra uma passagem depressa: toca no livro e no capítulo ou escreve, por exemplo, «João 3:16»
 • Ajusta o tamanho do texto e lê em modo claro ou escuro
@@ -486,7 +486,7 @@ LUCEVIA PLUS
 O Plus é uma subscrição de 24,99 € por ano ou 3,99 € por mês, com 7 dias de teste gratuito. O pagamento é cobrado na tua conta Apple quando confirmas a compra. A subscrição renova-se automaticamente, a não ser que a canceles pelo menos 24 horas antes do fim do período atual. Se não cancelares durante o teste, a subscrição paga começa a seguir. Podes gerir e cancelar a subscrição nas definições da tua conta Apple.
 
 É BOM SABER
-Os textos bíblicos são edições de domínio público com o texto inalterado; podem existir gralhas do original. Os planos e os temas são seleções simples, sem comentários.
+Os textos bíblicos são edições completas de domínio público; podem existir gralhas do original. Os planos e os temas são seleções simples, sem comentários.
 
 Privacidade: https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html
 Termos de utilização: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -525,13 +525,13 @@ Rustig de Bijbel lezen
 
 De Bijbel in de Statenvertaling (1888): oude, vertrouwde taal. Met tekst van de dag, leesplannen, herinnering en notities. Zonder account, ook offline.
 
-**Beschreibung** (3212/4000 Zeichen)
+**Beschreibung** (3206/4000 Zeichen)
 
 ```text
 Lucevia helpt je om elke dag een stukje in de Bijbel te lezen. Rustig en in je eigen tempo.
 
 DE BIJBELTEKST
-Standaard lees je de Statenvertaling (spelling van 1888, publiek domein). Het is een oude vertaling in historische taal, met woorden en zinsbouw van vroeger. Veel lezers kennen en waarderen die taal, maar ze leest anders dan hedendaags Nederlands. Een moderne Nederlandse vertaling zit er niet in. Liever een andere vertaling? Kies dan de Berean Standard Bible (Engels), Lutherbibel 1912 (Duits), Louis Segond 1910 (Frans), Reina-Valera 1909 (Spaans), Riveduta 1927 (Italiaans) of Bíblia Portuguesa Mundial (Portugees).
+Standaard lees je de Statenvertaling (spelling van 1888, publiek domein). Het is een oude vertaling in historische taal, met woorden en zinsbouw van vroeger. Veel lezers kennen en waarderen die taal, maar ze leest anders dan hedendaags Nederlands. Een moderne Nederlandse vertaling zit er niet in. Liever een andere vertaling? Kies dan de Berean Standard Bible (Engels), Lutherbibel 1912 (Duits), Louis Segond 1910 (Frans), Reina-Valera 1909 (Spaans), Riveduta 1927 (Italiaans) of Almeida Revista e Corrigida 1911 (Portugees).
 
 VANDAAG
 Als je de app opent, zie je de tekst van de dag en de lezing van vandaag uit je plan. Vink elk hoofdstuk af zodra je het gelezen hebt. Is de dag klaar, dan kun je een gedachte als notitie bewaren, als je wilt.
@@ -566,7 +566,7 @@ LUCEVIA PLUS
 Plus is een abonnement van € 24,99 per jaar of € 3,99 per maand, met 7 dagen gratis proefperiode. De betaling wordt bij bevestiging van de aankoop via je Apple Account afgerekend. Het abonnement wordt automatisch verlengd, tenzij je het minstens 24 uur voor het einde van de lopende periode opzegt. Zeg je tijdens de proefperiode niet op, dan begint daarna het betaalde abonnement. Beheren en opzeggen doe je in de instellingen van je Apple Account.
 
 GOED OM TE WETEN
-De bijbelteksten zijn uitgaven uit het publieke domein met ongewijzigde tekst, in historische taal en spelling; drukfouten uit het origineel zijn mogelijk. De leesplannen en thema's zijn eenvoudige selecties, zonder uitleg.
+De bijbelteksten zijn volledige uitgaven uit het publieke domein, in historische taal en spelling; drukfouten uit het origineel zijn mogelijk. De leesplannen en thema's zijn eenvoudige selecties, zonder uitleg.
 
 Privacy: https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html
 Gebruiksvoorwaarden: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -605,13 +605,13 @@ Czytaj Biblię w spokoju
 
 Biblia Gdańska (wyd. 1881): stary przekład, historyczny język. Werset dnia, plany czytania, przypomnienie i notatki. Bez konta, także offline.
 
-**Beschreibung** (3294/4000 Zeichen)
+**Beschreibung** (3280/4000 Zeichen)
 
 ```text
 Lucevia pomaga ci codziennie przeczytać fragment Biblii. Spokojnie, we własnym tempie.
 
 O TEKŚCIE BIBLII
-Domyślnie czytasz Biblię Gdańską (wydanie z 1881 roku, domena publiczna). To stary przekład w historycznym języku, ze starszym słownictwem i dawną pisownią. Wielu czytelników zna i ceni to brzmienie, ale czyta się je inaczej niż współczesną polszczyznę. Współczesnego polskiego przekładu w aplikacji nie ma. Wolisz inny przekład? Wybierz Berean Standard Bible (angielski), Lutherbibel 1912 (niemiecki), Louis Segond 1910 (francuski), Reina-Valera 1909 (hiszpański), Riveduta 1927 (włoski) lub Bíblia Portuguesa Mundial (portugalski).
+Domyślnie czytasz Biblię Gdańską (wydanie z 1881 roku, domena publiczna). To stary przekład w historycznym języku, ze starszym słownictwem i dawną pisownią. Wielu czytelników zna i ceni to brzmienie, ale czyta się je inaczej niż współczesną polszczyznę. Współczesnego polskiego przekładu w aplikacji nie ma. Wolisz inny przekład? Wybierz Berean Standard Bible (angielski), Lutherbibel 1912 (niemiecki), Louis Segond 1910 (francuski), Reina-Valera 1909 (hiszpański), Riveduta 1927 (włoski) lub Almeida Revista e Corrigida 1911 (portugalski).
 
 DZIŚ
 Po otwarciu aplikacji widzisz werset dnia i dzisiejszy fragment z twojego planu. Odhacz każdy rozdział, gdy go przeczytasz. Kiedy dzień jest zaliczony, możesz zapisać myśl jako notatkę, jeśli chcesz.
@@ -646,7 +646,7 @@ LUCEVIA PLUS
 Plus to subskrypcja roczna lub miesięczna z 7-dniowym bezpłatnym okresem próbnym. Cena w twojej walucie jest widoczna w aplikacji i w App Store przed potwierdzeniem. Płatność zostanie pobrana z twojego konta Apple po potwierdzeniu zakupu. Subskrypcja odnawia się automatycznie, chyba że anulujesz ją co najmniej 24 godziny przed końcem bieżącego okresu. Jeśli nie anulujesz w czasie okresu próbnego, potem zaczyna się płatna subskrypcja. Możesz nią zarządzać i ją anulować w ustawieniach swojego konta Apple.
 
 DOBRZE WIEDZIEĆ
-Teksty Biblii to wydania z domeny publicznej z niezmienionym brzmieniem, w historycznym języku i pisowni; mogą zdarzyć się błędy drukarskie oryginału. Plany i tematy to proste zestawienia, bez komentarza.
+Teksty Biblii to pełne wydania z domeny publicznej, w historycznym języku i pisowni; mogą zdarzyć się błędy drukarskie oryginału. Plany i tematy to proste zestawienia, bez komentarza.
 
 Prywatność: https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html
 Warunki korzystania: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/

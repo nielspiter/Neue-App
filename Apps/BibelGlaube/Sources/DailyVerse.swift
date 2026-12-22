@@ -1,8 +1,9 @@
 import Foundation
+import PhotoCore
 
 /// Vers des Tages: feste, eigene Auswahl; jeder Tag des Jahres zeigt einen anderen Vers.
 enum DailyVerse {
-    static func ref(for date: Date = .now, calendar: Calendar = .current) -> VerseRef {
+    static func ref(for date: Date = CoreClock.now, calendar: Calendar = .current) -> VerseRef {
         let day = calendar.ordinality(of: .day, in: .year, for: date) ?? 1
         let year = calendar.component(.year, from: date)
         // Jahr mischt die Reihenfolge leicht, damit nicht jedes Jahr am gleichen Tag derselbe Vers kommt.

@@ -31,6 +31,10 @@ struct DiscoverView: View {
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
         }
+        .onAppear {
+            // Bildschirmfotos: `-seedDemo YES -showDiscover YES` öffnet die Suche.
+            if ShotArgs.once("showDiscover") { section = 1 }
+        }
     }
 }
 
@@ -83,8 +87,8 @@ struct TopicDetail: View {
                 ForEach(topic.refs, id: \.self) { ref in
                     Button { nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) } label: {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(Bible.text(translation)?.text(ref) ?? "")
-                                .font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                            Text(Bible.quote(Bible.text(translation)?.text(ref) ?? ""))
+                                .font(AppFont.scripture(17)).foregroundStyle(Palette.ink)
                                 .multilineTextAlignment(.leading)
                             Text(ref.label).font(.footnote.weight(.semibold)).foregroundStyle(Palette.accent)
                         }
@@ -127,22 +131,28 @@ struct PrayerList: View {
             if !openOnes.isEmpty {
                 Section(T("prayer.open")) {
                     ForEach(openOnes) { p in row(p) }
-                        .onDelete { idx in idx.forEach { context.delete(openOnes[$0]) } }
+                        .onDelete { idx in remove(idx, from: openOnes) }
                 }
             }
             if !answered.isEmpty {
                 Section(T("prayer.answered")) {
                     ForEach(answered) { p in row(p) }
-                        .onDelete { idx in idx.forEach { context.delete(answered[$0]) } }
+                        .onDelete { idx in remove(idx, from: answered) }
                 }
             }
         }
         .scrollContentBackground(.hidden)
     }
 
+    private func remove(_ offsets: IndexSet, from list: [Prayer]) {
+        for i in offsets { context.delete(list[i]) }
+        try? context.save()
+    }
+
     private func row(_ p: Prayer) -> some View {
         Button {
             p.answeredAt = p.answeredAt == nil ? .now : nil
+            try? context.save()
             Haptics.tick()
         } label: {
             HStack(alignment: .top, spacing: 12) {
@@ -160,7 +170,7 @@ struct PrayerList: View {
     }
 
     private func add() {
-        if !core.purchases.hasAccess && !prayers.isEmpty {
+        if !core.purchases.hasAccess && prayers.count >= FreeLimits.prayers {
             core.isPaywallPresented = true
             return
         }

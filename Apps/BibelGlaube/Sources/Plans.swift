@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Ein Tag eines Leseplans: welche Kapitel gelesen werden.
 struct PlanDay: Hashable, Sendable {
@@ -107,7 +108,7 @@ struct PlanProgress: Sendable {
     var fraction: Double { length == 0 ? 0 : Double(doneCount) / Double(length) }
 
     /// Welcher Tag nach Kalender heute dran wäre (0-basiert, höchstens der letzte Tag).
-    func scheduledDay(now: Date = .now, calendar: Calendar = .current) -> Int {
+    func scheduledDay(now: Date = CoreClock.now, calendar: Calendar = .current) -> Int {
         let start = calendar.startOfDay(for: startDate)
         let today = calendar.startOfDay(for: now)
         let days = calendar.dateComponents([.day], from: start, to: today).day ?? 0
@@ -115,7 +116,7 @@ struct PlanProgress: Sendable {
     }
 
     /// Wie viele Tage bis heute noch offen sind.
-    func behind(now: Date = .now, calendar: Calendar = .current) -> Int {
+    func behind(now: Date = CoreClock.now, calendar: Calendar = .current) -> Int {
         guard length > 0 else { return 0 }
         let upTo = scheduledDay(now: now, calendar: calendar)
         // Der heutige Tag selbst zählt nicht als Rückstand.
@@ -124,13 +125,13 @@ struct PlanProgress: Sendable {
 
     /// „Heute fällig“: Der nächste offene Tag ist nach Kalender heute oder früher dran.
     /// Wer schon vorgelesen hat, hat heute nichts mehr offen; ein fertiger Plan ist nie fällig.
-    func isDue(now: Date = .now, calendar: Calendar = .current) -> Bool {
+    func isDue(now: Date = CoreClock.now, calendar: Calendar = .current) -> Bool {
         guard let day = currentDay else { return false }
         return day <= scheduledDay(now: now, calendar: calendar)
     }
 
     /// Neues Startdatum für „Aufholen“: Der nächste offene Tag wird der heutige Tag.
-    func caughtUpStart(now: Date = .now, calendar: Calendar = .current) -> Date {
+    func caughtUpStart(now: Date = CoreClock.now, calendar: Calendar = .current) -> Date {
         let day = currentDay ?? max(0, length - 1)
         let today = calendar.startOfDay(for: now)
         return calendar.date(byAdding: .day, value: -day, to: today) ?? today
@@ -175,41 +176,50 @@ extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
 
-/// Buchrücken-Fortschritt (Markenzeichen „Heute“ und „Tag geschafft“): je Plan-Tag ein Buchrücken, bei langen Plänen
-/// höchstens `maxSlots` Rücken, die gleich große Abschnitte zusammenfassen. Reine Rechnung, getestet.
-enum Spines {
-    static let maxSlots = 10
-
-    /// Wie viele Buchrücken gezeichnet werden.
-    static func slots(length: Int) -> Int { min(max(length, 1), maxSlots) }
-
-    /// Ist der Rücken `slot` gefüllt? Kurze Pläne: genau dieser Tag ist gelesen. Lange Pläne: Anteil der gelesenen Tage.
-    static func isFilled(slot: Int, completed: Set<Int>, length: Int) -> Bool {
-        guard length > 0, slot >= 0, slot < slots(length: length) else { return false }
-        if length <= maxSlots { return completed.contains(slot) }
-        let done = completed.filter { $0 >= 0 && $0 < length }.count
-        let filled = Int((Double(done) / Double(length) * Double(maxSlots)).rounded(.down))
-        return slot < filled
-    }
-
-    /// Rücken, zu dem ein Plan-Tag gehört.
-    static func slot(ofDay day: Int, length: Int) -> Int {
-        guard length > maxSlots else { return min(max(day, 0), max(length - 1, 0)) }
-        return min(maxSlots - 1, max(0, day) * maxSlots / length)
+/// Wochenreihe eines Plans: sieben Tage, in denen der nächste offene Tag liegt. Reine Rechnung, getestet.
+enum PlanWeek {
+    static func days(length: Int, current: Int?) -> Range<Int> {
+        guard length > 0 else { return 0..<0 }
+        let focus = min(max(current ?? (length - 1), 0), length - 1)
+        let start = (focus / 7) * 7
+        return start..<min(length, start + 7)
     }
 }
 
-/// Tagesraster „Kalender je Plan“: kurze Pläne zeigen alle Tage, lange einen Ausschnitt von 30 Tagen um den
-/// nächsten offenen Tag. Reine Rechnung, getestet.
-enum PlanCalendar {
-    static let page = 30
+/// Das Regal mit den 66 Büchern der Bibel (Markenzeichen „Heute“ und „Tag geschafft“). Reine Rechnung, getestet.
+enum Shelf {
+    static let minWidth: Double = 3
+    static let maxWidth: Double = 14
+    static let gap: Double = 1
 
-    /// Angezeigte Tage (0-basiert).
-    static func window(length: Int, current: Int?) -> Range<Int> {
-        guard length > 0 else { return 0..<0 }
-        guard length > page + 5 else { return 0..<length }
-        let focus = min(max(current ?? (length - 1), 0), length - 1)
-        let start = (focus / page) * page
-        return start..<min(length, start + page)
+    /// Länge jedes Buchs in tausend Zeichen (Lutherbibel 1912, gezählt aus der Textdatei ohne Psalm-Überschriften; Reihenfolge wie `Bible.books`).
+    static let lengths: [Double] = [
+        190, 152, 115, 155, 140, 92, 95, 13, 125, 102, 121, 115, 103, 131, 37, 53, 29, 95, 213, 77, 27, 14, 189, 218,
+        18, 194, 60, 27, 10, 22, 3, 6, 16, 7, 8, 8, 6, 32, 9,
+        126, 79, 135, 101, 131, 54, 52, 34, 17, 17, 12, 11, 10, 6, 13, 9, 5, 2, 38, 13, 14, 9, 13, 2, 2, 4, 61
+    ]
+
+    /// Breiten aller Rücken, die mit je 1 pt Abstand genau in `total` passen: 3 bis 14 pt, nach Länge des Buchs.
+    /// Lange Bücher wachsen etwas überproportional, sonst wären auf 350 pt fast alle Rücken gleich dünn.
+    static func widths(total: Double) -> [Double] {
+        let room = total - gap * Double(lengths.count - 1)
+        guard room > minWidth * Double(lengths.count) else {
+            return Array(repeating: max(1, room / Double(lengths.count)), count: lengths.count)
+        }
+        func widths(_ k: Double) -> [Double] { lengths.map { min(maxWidth, minWidth + pow($0, 1.5) * k) } }
+        var low = 0.0
+        var high = 1.0
+        for _ in 0..<60 {
+            let mid = (low + high) / 2
+            if widths(mid).reduce(0, +) > room { high = mid } else { low = mid }
+        }
+        return widths(low)
+    }
+
+    /// Gelesener Anteil je Buch (0 bis 1), Reihenfolge wie `Bible.books`.
+    static func fractions(read: Set<ChapterRef>) -> [Double] {
+        var counts: [String: Int] = [:]
+        for ref in read { counts[ref.book, default: 0] += 1 }
+        return Bible.books.map { min(1, Double(counts[$0.code] ?? 0) / Double($0.chapters)) }
     }
 }

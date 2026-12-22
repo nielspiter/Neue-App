@@ -1,15 +1,17 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
 /// Hauptbereich: fünf Reiter wie beim Leitbild (Heute · Bibel · Pläne · Entdecken · Ich).
 /// Eigene Leiste „Lesebändchen“ (Entwurf Menüleiste, Empfehlung): über dem aktiven Platz hängt ein Band wie das
-/// Lesebändchen einer Bibel; darüber die Zeile „Weiterlesen“. Beim Lesen blendet sich beides aus (Entwurf „Leiste im Text“).
+/// Lesebändchen einer Bibel; darüber auf „Pläne“ und „Entdecken“ die Zeile „Weiterlesen“. Beim Lesen blendet sich beides aus (Entwurf „Leiste im Text“).
 /// Eigene Leiste, weil `TabShell` des Kerns immer einen Kamera-Knopf hat (Wunsch an den Kern in APP.md).
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
     @State private var nav = AppNav()
     @AppStorage("bibel.appearance") private var appearance = 0
     @MainActor private static var didSeed = false
@@ -41,7 +43,8 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             if nav.tab != "bible" {
-                continueRow
+                // Nur wo kein eigener Hauptknopf zum Lesen steht (Design-Aufgabe D2).
+                if nav.tab == "plans" || nav.tab == "discover" { continueRow }
                 bar
             }
         }
@@ -49,11 +52,20 @@ struct RootView: View {
         .paperBackground()
         .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)
         .badgeCelebration(store: badges)
-        .reviewPrompt(core: core, isBusy: false)
+        .reviewPrompt(core: core, isBusy: nav.isCelebrating)
         .onAppear {
             seedForScreenshots()
             Achievements.evaluate(context: context, badges: badges)
             Task { await ReminderPlanner.refresh() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            nav.refreshToday()
+            // Mitteilungen könnten in den iPhone-Einstellungen inzwischen erlaubt oder verboten worden sein.
+            Task { await ReminderPlanner.refresh() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            nav.refreshToday()
         }
     }
 
@@ -180,6 +192,7 @@ enum DemoData {
         year.completedDays = Array(0..<40)
         [psalms, john, year].forEach { context.insert($0) }
 
+        for c in 1...3 { context.insert(ReadChapter(ChapterRef(book: "PSA", chapter: c))) }
         for n in 0..<6 { context.insert(ReadingDay(day: daysAgo(n))) }
 
         let m14 = VerseMark(ref: VerseRef(book: "JHN", chapter: 3, verse: 14)); m14.colorIndex = 0
@@ -190,24 +203,5 @@ enum DemoData {
 
         context.insert(Prayer(text: T("demo.prayer")))
         Prefs.setLastChapter(ChapterRef(book: "JHN", chapter: 3))
-    }
-}
-
-/// Tägliche Erinnerung zum Lesen (nur lokal auf dem iPhone).
-enum ReminderPlanner {
-    static let id = "bibel.daily"
-
-    static func refresh() async {
-        let d = UserDefaults.standard
-        guard d.bool(forKey: Prefs.reminderOnKey) else {
-            Reminders.cancel([id])
-            return
-        }
-        var allowed = await Reminders.isAuthorized()
-        if !allowed { allowed = await Reminders.requestPermission() }
-        guard allowed else { return }
-        let hour = d.object(forKey: Prefs.reminderHourKey) as? Int ?? 7
-        let minute = d.object(forKey: Prefs.reminderMinuteKey) as? Int ?? 0
-        await Reminders.scheduleDaily(id: id, hour: hour, minute: minute, title: T("reminder.title"), body: T("reminder.body"))
     }
 }

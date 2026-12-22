@@ -125,21 +125,6 @@
   "en": "Continue reading"
  },
  {
-  "key": "today.streak.detail",
-  "de": "Serie",
-  "en": "Streak"
- },
- {
-  "key": "today.prayer.label",
-  "de": "Gebetsanliegen",
-  "en": "Prayer request"
- },
- {
-  "key": "today.prayer.empty",
-  "de": "Ein Anliegen notieren",
-  "en": "Write down a request"
- },
- {
   "key": "today.noPlan",
   "de": "Wähle einen Leseplan. Jeden Tag ein kleines Stück, in deinem Tempo.",
   "en": "Choose a reading plan. A small part each day, at your own pace."
@@ -178,11 +163,6 @@
   "key": "reader.next",
   "de": "Weiter: %@",
   "en": "Next: %@"
- },
- {
-  "key": "reader.verse",
-  "de": "Vers %d",
-  "en": "Verse %d"
  },
  {
   "key": "reader.verses",
@@ -225,11 +205,6 @@
   "en": "Recently read"
  },
  {
-  "key": "picker.chapters",
-  "de": "%d Kapitel",
-  "en": "%d chapters"
- },
- {
   "key": "search.title",
   "de": "Suche",
   "en": "Search"
@@ -250,16 +225,6 @@
   "en": "%d results"
  },
  {
-  "key": "plans.mine",
-  "de": "Meine Pläne",
-  "en": "My plans"
- },
- {
-  "key": "plans.discover",
-  "de": "Entdecken nach Themen",
-  "en": "Discover by topic"
- },
- {
   "key": "plans.finished",
   "de": "Abgeschlossen",
   "en": "Finished"
@@ -275,24 +240,9 @@
   "en": "%d days"
  },
  {
-  "key": "plan.ofDays",
-  "de": "%1$d von %2$d",
-  "en": "%1$d of %2$d"
- },
- {
   "key": "plan.dayOf",
   "de": "Tag %1$d von %2$d",
   "en": "Day %1$d of %2$d"
- },
- {
-  "key": "plan.behind",
-  "de": "%d Tage im Rückstand",
-  "en": "%d days behind"
- },
- {
-  "key": "plan.catchUp",
-  "de": "Aufholen",
-  "en": "Catch up"
  },
  {
   "key": "plan.start",
@@ -470,34 +420,9 @@
   "en": "From Genesis to Revelation, three to four chapters a day."
  },
  {
-  "key": "done.title",
-  "de": "Tag %d geschafft",
-  "en": "Day %d done"
- },
- {
   "key": "done.planTitle",
   "de": "Plan geschafft",
   "en": "Plan finished"
- },
- {
-  "key": "done.sub",
-  "de": "%@ gelesen. Schön, dass du dabei bist.",
-  "en": "You read %@. Good to have you here."
- },
- {
-  "key": "done.week",
-  "de": "Diese Woche",
-  "en": "This week"
- },
- {
-  "key": "done.tomorrow",
-  "de": "Morgen: %@",
-  "en": "Tomorrow: %@"
- },
- {
-  "key": "done.reminder",
-  "de": "Erinnerung täglich um %@",
-  "en": "Daily reminder at %@"
  },
  {
   "key": "done.noReminder",
@@ -695,11 +620,6 @@
   "en": "Dark (night mode)"
  },
  {
-  "key": "about.footer",
-  "de": "Alle Übersetzungen sind gemeinfrei. Der Wortlaut ist unverändert übernommen; Fehler der Vorlage bleiben möglich.",
-  "en": "All translations are in the public domain. The wording is unchanged; errors in the source remain possible."
- },
- {
   "key": "about.plans",
   "de": "Lesepläne, Themen und der Tagesvers sind eigene Zusammenstellungen von Bibelstellen ohne Auslegung.",
   "en": "Reading plans, topics and the verse of the day are our own selections of passages, without commentary."
@@ -730,19 +650,9 @@
   "en": "Notes on verses"
  },
  {
-  "key": "paywall.b.prayers",
-  "de": "Gebetsliste mit „erhört“",
-  "en": "Prayer list with “answered”"
- },
- {
   "key": "paywall.b.export",
   "de": "Notizen als Text teilen",
   "en": "Share notes as text"
- },
- {
-  "key": "paywall.free",
-  "de": "Gratis bleiben: Bibel lesen, Suche, Tagesvers, Markieren, Lesezeichen, ein Plan und fünf Notizen.",
-  "en": "Always free: reading, search, verse of the day, highlights, bookmarks, one plan and five notes."
  },
  {
   "key": "q.welcome.title",
@@ -1000,11 +910,6 @@
   "en": "Longer"
  },
  {
-  "key": "done.stamp",
-  "de": "Gelesen",
-  "en": "Read"
- },
- {
   "key": "picker.goto",
   "de": "Stelle eingeben, z. B. Joh 3,16",
   "en": "Type a passage, e.g. John 3:16"
@@ -1018,11 +923,6 @@
   "key": "picker.notFound",
   "de": "Diese Stelle gibt es nicht. Beispiel: Psalm 23 oder Röm 8,28",
   "en": "Passage not found. Example: Psalm 23 or Rom 8:28"
- },
- {
-  "key": "done.read",
-  "de": "Tag %1$d von %2$d gelesen",
-  "en": "Day %1$d of %2$d read"
  },
  {
   "key": "done.keep",
@@ -1075,11 +975,6 @@
   "en": "%1$d · %2$d answered"
  },
  {
-  "key": "me.settingsDetail",
-  "de": "Schrift, Sprache, Nachtmodus",
-  "en": "Text, language, night mode"
- },
- {
   "key": "me.aboutShort",
   "de": "Über die Texte",
   "en": "About the texts"
@@ -1093,11 +988,6 @@
   "key": "me.local",
   "de": "Gespeichert nur auf diesem iPhone · ohne Konto",
   "en": "Saved only on this iPhone · no account"
- },
- {
-  "key": "today.ofDays",
-  "de": "von %d Tagen",
-  "en": "of %d days"
  },
  {
   "key": "today.daysRead",
@@ -1120,19 +1010,9 @@
   "en": "Prayer list · %d requests"
  },
  {
-  "key": "plans.calendarSub",
-  "de": "%1$d geschafft · als Nächstes Tag %2$d · noch %3$d",
-  "en": "%1$d done · next: day %2$d · %3$d to go"
- },
- {
   "key": "plans.window",
   "de": "Tage %1$d–%2$d von %3$d",
   "en": "Days %1$d–%2$d of %3$d"
- },
- {
-  "key": "plans.calm",
-  "de": "Ausgelassene Tage bleiben einfach offen und lassen sich nachholen.",
-  "en": "Missed days simply stay open, and you can catch up on them later."
  },
  {
   "key": "done.headline",
@@ -1213,6 +1093,216 @@
   "key": "plans.backlog1",
   "de": "Kein Druck: Verschieben rückt den Plan um %d Tag nach hinten, oder du liest den offenen Tag nach.",
   "en": "No pressure: moving the plan pushes it back by %d day, or you can read the open day."
+ },
+ {
+  "key": "shelf.label",
+  "de": "%1$d von %2$d Büchern der Bibel gelesen",
+  "en": "%1$d of %2$d books of the Bible read"
+ },
+ {
+  "key": "shelf.value",
+  "de": "%1$@: %2$d von %3$d Kapiteln",
+  "en": "%1$@: %2$d of %3$d chapters"
+ },
+ {
+  "key": "reader.localRange",
+  "de": "Zählung der Ausgabe „%1$@“: %2$@",
+  "en": "Numbering in “%1$@”: %2$@"
+ },
+ {
+  "key": "audio.start",
+  "de": "Kapitel vorlesen",
+  "en": "Read chapter aloud"
+ },
+ {
+  "key": "audio.stop",
+  "de": "Vorlesen beenden",
+  "en": "Stop reading aloud"
+ },
+ {
+  "key": "audio.pause",
+  "de": "Pause",
+  "en": "Pause"
+ },
+ {
+  "key": "audio.resume",
+  "de": "Weiter vorlesen",
+  "en": "Resume"
+ },
+ {
+  "key": "audio.back",
+  "de": "Einen Vers zurück",
+  "en": "Back one verse"
+ },
+ {
+  "key": "audio.forward",
+  "de": "Einen Vers weiter",
+  "en": "Forward one verse"
+ },
+ {
+  "key": "audio.rate",
+  "de": "Tempo",
+  "en": "Speed"
+ },
+ {
+  "key": "audio.verse",
+  "de": "Vers %@",
+  "en": "Verse %@"
+ },
+ {
+  "key": "audio.noVoice",
+  "de": "Auf diesem iPhone fehlt eine Stimme für diese Sprache. Du kannst sie unter Einstellungen, Bedienungshilfen, Gesprochene Inhalte laden.",
+  "en": "This iPhone has no voice for this language. You can download one in Settings, Accessibility, Spoken Content."
+ },
+ {
+  "key": "action.compare",
+  "de": "Vergleichen",
+  "en": "Compare"
+ },
+ {
+  "key": "search.open",
+  "de": "%@ öffnen",
+  "en": "Open %@"
+ },
+ {
+  "key": "search.countOf",
+  "de": "%1$d von %2$d Treffern",
+  "en": "%1$d of %2$d results"
+ },
+ {
+  "key": "demo.search",
+  "de": "Glaube Liebe Hoffnung",
+  "en": "faith hope love"
+ },
+ {
+  "key": "plans.switch",
+  "de": "Plan wechseln, jetzt %@",
+  "en": "Switch plan, now %@"
+ },
+ {
+  "key": "plans.whole",
+  "de": "Ganzer Plan",
+  "en": "Whole plan"
+ },
+ {
+  "key": "plans.doneLeft",
+  "de": "%1$d geschafft · noch %2$d",
+  "en": "%1$d done · %2$d to go"
+ },
+ {
+  "key": "plan.tickDay",
+  "de": "Tag %d abhaken",
+  "en": "Mark day %d as read"
+ },
+ {
+  "key": "plan.reopenDay",
+  "de": "Tag %d wieder öffnen",
+  "en": "Reopen day %d"
+ },
+ {
+  "key": "reminder.blocked",
+  "de": "Mitteilungen sind für Lucevia nicht erlaubt. Deshalb ist keine Erinnerung geplant.",
+  "en": "Notifications are not allowed for Lucevia, so no reminder is scheduled."
+ },
+ {
+  "key": "reminder.openSettings",
+  "de": "In den iPhone-Einstellungen erlauben",
+  "en": "Allow in iPhone Settings"
+ },
+ {
+  "key": "about.footer",
+  "de": "Alle Übersetzungen sind gemeinfrei. Der Wortlaut ist nicht verändert. Bereinigt sind nur Druckfehler der Vorlage und Leerzeichen; Psalm-Überschriften stehen getrennt vom ersten Vers.",
+  "en": "All translations are in the public domain. The wording has not been changed. Only typing errors in the source and spacing were cleaned up; Psalm headings are shown separately from the first verse."
+ },
+ {
+  "key": "about.numbering",
+  "de": "Manche Ausgaben zählen Verse anders, vor allem in den Psalmen. Die App zeigt immer die Nummern der gewählten Ausgabe. Deine Markierungen bleiben beim Wechsel auf demselben Vers.",
+  "en": "Some editions number verses differently, mostly in the Psalms. The app always shows the numbers of the chosen edition. Your highlights stay on the same verse when you switch."
+ },
+ {
+  "key": "paywall.b.prayers",
+  "de": "Gebetsanliegen mit „erhört“",
+  "en": "Prayer requests with “answered”"
+ },
+ {
+  "key": "paywall.free",
+  "de": "Gratis bleiben: ganze Bibel, Vorlesen, Suche, Tagesvers, Markieren, Lesezeichen, ein Plan, fünf Notizen und ein Gebetsanliegen.",
+  "en": "Always free: the whole Bible, reading aloud, search, verse of the day, highlights, bookmarks, one plan, five notes and one prayer request."
+ },
+ {
+  "key": "core.settings.privacy.title",
+  "de": "Kein Konto, keine Übertragung",
+  "en": "No account, nothing sent"
+ },
+ {
+  "key": "core.settings.privacy.body",
+  "de": "Die App sendet nichts an uns. Notizen, Markierungen, Gebete, Pläne, Lesetage und zuletzt gelesene Stellen sind nur auf diesem iPhone gespeichert. Käufe laufen über Apple.",
+  "en": "The app sends nothing to us. Notes, highlights, prayers, plans, reading days and recently read passages are stored only on this iPhone. Purchases are handled by Apple."
+ },
+ {
+  "key": "core.settings.consent.none",
+  "de": "Keine KI, keine Werbung, keine Auswertung deines Verhaltens",
+  "en": "No AI, no ads, no tracking"
+ },
+ {
+  "key": "core.consent.privacyOf",
+  "de": "Datenschutzerklärung lesen",
+  "en": "Read the privacy policy"
+ },
+ {
+  "key": "core.settings.delete.message",
+  "de": "Gelöscht werden Markierungen, Notizen, Lesezeichen, Gebete, Pläne, Lesetage, gelesene Kapitel, Abzeichen, zuletzt gelesene Stellen und deine Einstellungen samt Erinnerung. Die Sprache der App und dein Abo bleiben. Das lässt sich nicht rückgängig machen.",
+  "en": "This deletes highlights, notes, bookmarks, prayers, plans, reading days, chapters read, badges, recently read passages and your settings, including the reminder. The app language and your subscription stay. This cannot be undone."
+ },
+ {
+  "key": "core.settings.noFree",
+  "de": "Lesen, Suchen und Markieren bleiben gratis",
+  "en": "Reading, search and highlights stay free"
+ },
+ {
+  "key": "core.settings.getPremium",
+  "de": "Lucevia Plus ansehen",
+  "en": "See Lucevia Plus"
+ },
+ {
+  "key": "core.settings.language",
+  "de": "iPhone-Einstellungen der App öffnen",
+  "en": "Open the app’s iPhone settings"
+ },
+ {
+  "key": "core.trial.today.detail",
+  "de": "Pläne, Notizen und Gebete ohne Grenze.",
+  "en": "Plans, notes and prayers without limits."
+ },
+ {
+  "key": "core.onboarding.price.nofree",
+  "de": "Die ganze Bibel ist gratis. Lucevia Plus kostet %1$@ pro %2$@, ist freiwillig und jederzeit kündbar.",
+  "en": "The whole Bible is free. Lucevia Plus is optional: %1$@ per %2$@, cancel anytime."
+ },
+ {
+  "key": "core.onboarding.price.nofree.trial",
+  "de": "Die ganze Bibel ist gratis. Lucevia Plus ist freiwillig: %3$d Tage gratis testen, danach %1$@ pro %2$@, jederzeit kündbar.",
+  "en": "The whole Bible is free. Lucevia Plus is optional: %3$d days free, then %1$@ per %2$@, cancel anytime."
+ },
+ {
+  "key": "core.onboarding.price.nofree.unknown",
+  "de": "Die ganze Bibel ist gratis. Lucevia Plus ist freiwillig; den Preis siehst du, bevor etwas abgebucht wird.",
+  "en": "The whole Bible is free. Lucevia Plus is optional; you see the price before anything is charged."
+ },
+ {
+  "key": "core.settings.consent.withdraw",
+  "de": "Keine KI, keine Werbung, keine Auswertung deines Verhaltens",
+  "en": "No AI, no ads, no tracking"
+ },
+ {
+  "key": "core.settings.getPremium.card",
+  "de": "Lucevia Plus ansehen",
+  "en": "See Lucevia Plus"
+ },
+ {
+  "key": "core.settings.premiumActive",
+  "de": "Lucevia Plus ist aktiv",
+  "en": "Lucevia Plus is active"
  },
  {
   "key": "demo.note",

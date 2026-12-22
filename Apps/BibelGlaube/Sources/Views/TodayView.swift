@@ -3,8 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Startseite „Heute“ (Design-Abstimmung v2, Sieger „Das offene Tagesblatt“, vorläufig nach Claude-Urteil):
-/// Kopf mit großer Tageszahl, Tagesvers links gesetzt in Literata, darunter der Leseplan mit dem Buchrücken-Fortschritt
-/// als Markenzeichen, die Kapitel des Plan-Tags zum Abhaken (Plan-Tag in 2 Tipps erledigt) und ein Hauptknopf
+/// Kopf mit großer Tageszahl, Tagesvers links gesetzt in Literata, darunter der Leseplan mit dem Bücherregal
+/// (die echten 66 Bücher) als Markenzeichen, die Kapitel des Plan-Tags zum Abhaken (Plan-Tag in 2 Tipps erledigt) und ein Hauptknopf
 /// „Psalm 24 lesen →“ für das nächste offene Kapitel. Gebete nur als eine Zeile „Gebetsliste · n Anliegen“.
 struct TodayView: View {
     @Environment(AppNav.self) private var nav
@@ -14,6 +14,7 @@ struct TodayView: View {
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
     @Query(sort: \PlanEnrollment.startDate) private var enrollments: [PlanEnrollment]
     @Query private var readingDays: [ReadingDay]
+    @Query private var readChapters: [ReadChapter]
     @Query(filter: #Predicate<Prayer> { $0.answeredAt == nil }, sort: \Prayer.created, order: .reverse) private var openPrayers: [Prayer]
     @State private var finished: ReaderView.FinishedDay?
 
@@ -21,7 +22,7 @@ struct TodayView: View {
     /// Der Plan für das Tagesblatt: zuerst einer, der heute fällig ist, sonst der erste laufende.
     private var activePlan: PlanEnrollment? {
         let running = enrollments.filter { $0.finishedAt == nil && $0.plan != nil }
-        return running.first { $0.progress.isDue() } ?? running.first
+        return running.first { $0.progress.isDue(now: nav.today) } ?? running.first
     }
 
     var body: some View {
@@ -37,8 +38,9 @@ struct TodayView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 6)
-            .padding(.bottom, 16)
+            .padding(.bottom, 24)
         }
+        .onChange(of: finished?.id) { _, id in nav.isCelebrating = id != nil }
         .fullScreenCover(item: $finished) { done in
             DayDoneView(planID: done.planID, day: done.day) { finished = nil }
         }
@@ -51,8 +53,8 @@ struct TodayView: View {
     // MARK: Kopf mit großer Tageszahl
 
     private var header: some View {
-        let now = Date.now
-        let streak = ReadingStats.streak(readingDays)
+        let now = nav.today
+        let streak = ReadingStats.streak(readingDays, now: now)
         return HStack(alignment: .center, spacing: 14) {
             Text(now.formatted(.dateTime.day().locale(AppLang.locale)))
                 .font(AppFont.head(64, relativeTo: .largeTitle).weight(.bold))
@@ -84,8 +86,8 @@ struct TodayView: View {
     // MARK: Tagesvers (links gesetzt, Literata)
 
     private var dailyVerse: some View {
-        let ref = DailyVerse.ref()
-        let text = Bible.text(translation)?.text(ref) ?? ""
+        let ref = DailyVerse.ref(for: nav.today)
+        let text = Bible.quote(Bible.text(translation)?.text(ref) ?? "")
         return VStack(alignment: .leading, spacing: 10) {
             SectionLabel(T("today.verse"))
             Text(text)
@@ -128,7 +130,7 @@ struct TodayView: View {
         if let enrollment = activePlan, let plan = enrollment.plan, let day = enrollment.progress.currentDay,
            let planDay = plan.days[safe: day] {
             let progress = enrollment.progress
-            let due = progress.isDue()
+            let due = progress.isDue(now: nav.today)
             let next = planDay.chapters.first { !enrollment.isPartDone(day: day, $0) }
             VStack(alignment: .leading, spacing: 0) {
                 SectionLabel(due ? T("today.inPlan", day + 1, plan.length) : T("today.nextInPlan", day + 1, plan.length))
@@ -137,21 +139,8 @@ struct TodayView: View {
                     .font(AppFont.head(24, relativeTo: .title2).weight(.semibold))
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(alignment: .bottom, spacing: 16) {
-                    BookSpines(completed: Set(enrollment.completedDays), length: plan.length, height: 80, maxSpineWidth: 22)
-                    Spacer(minLength: 8)
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(T("plan.day", day + 1))
-                            .font(AppFont.head(26, relativeTo: .title).weight(.bold))
-                            .foregroundStyle(Palette.ink)
-                        Text(T("today.ofDays", plan.length))
-                            .font(.subheadline)
-                            .foregroundStyle(Palette.muted)
-                    }
-                    .layoutPriority(1)
-                    .accessibilityElement(children: .combine)
-                }
-                .padding(.top, 14)
+                shelf(current: next?.book ?? planDay.chapters.last?.book)
+                    .padding(.top, 16)
                 Text("\(T(progress.doneCount == 1 ? "today.dayRead" : "today.daysRead", progress.doneCount)) · \(planDay.label)")
                     .font(.subheadline)
                     .foregroundStyle(Palette.muted)
@@ -177,9 +166,17 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 10) {
                 SectionLabel(T("today.plan"))
                 Text(T("today.noPlan")).font(AppFont.text(17)).foregroundStyle(Palette.ink)
-                Button(T("today.choosePlan")) { nav.go("plans") }.buttonStyle(.ink)
+                shelf(current: nav.reader.book).padding(.vertical, 8)
+                Button { nav.go("plans") } label: {
+                    Text(T("today.choosePlan")).frame(maxWidth: .infinity, minHeight: 52)
+                }
+                .buttonStyle(.ink)
             }
         }
+    }
+
+    private func shelf(current: String?) -> some View {
+        BookShelf(read: ReadingLog.allRead(chapters: readChapters, enrollments: enrollments), current: current)
     }
 
     /// Ein Kapitel des Plan-Tags: Kreis abhaken, Titel antippen zum Lesen.
@@ -219,14 +216,13 @@ struct TodayView: View {
 
     private func toggle(_ enrollment: PlanEnrollment, plan: ReadingPlan, day: Int, chapter: ChapterRef) {
         Haptics.tick()
+        let wasDone = enrollment.isPartDone(day: day, chapter)
         let dayDone = enrollment.togglePart(day: day, chapter)
-        try? context.save()
+        if wasDone { ReadingLog.unread([chapter], in: context) } else { ReadingLog.read([chapter], in: context) }
+        Achievements.evaluate(context: context, badges: badges)
         guard dayDone else { return }
-        ReadingDay.markToday(in: context)
-        try? context.save()
         Haptics.success()
         core.notePositiveMoment()
-        Achievements.evaluate(context: context, badges: badges)
         finished = ReaderView.FinishedDay(planID: plan.id, day: day)
     }
 

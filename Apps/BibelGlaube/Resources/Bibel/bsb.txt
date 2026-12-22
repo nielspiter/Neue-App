@@ -75,7 +75,7 @@ GEN	3	18	Both thorns and thistles it will yield for you, and you will eat the pl
 GEN	3	19	By the sweat of your brow you will eat your bread, until you return to the ground— because out of it were you taken. For dust you are, and to dust you shall return.”
 GEN	3	20	And Adam named his wife Eve, because she would be the mother of all the living.
 GEN	3	21	And the LORD God made garments of skin for Adam and his wife, and He clothed them.
-GEN	3	22	Then the LORD God said, “Behold, the man has become like one of Us, knowing good and evil. And now, lest he reach out his hand and take also from the tree of life, and eat, and live forever...”
+GEN	3	22	Then the LORD God said, “Behold, the man has become like one of Us, knowing good and evil. And now, lest he reach out his hand and take also from the tree of life, and eat, and live forever…”
 GEN	3	23	Therefore the LORD God banished him from the Garden of Eden to work the ground from which he had been taken.
 GEN	3	24	So He drove out the man and stationed cherubim on the east side of the Garden of Eden, along with a whirling sword of flame to guard the way to the tree of life.
 GEN	4	1	And Adam had relations with his wife Eve, and she conceived and gave birth to Cain. “With the help of the LORD I have brought forth a man,” she said.
@@ -926,6 +926,7 @@ GEN	31	51	Laban also said to Jacob, “Here is the mound, and here is the pillar
 GEN	31	52	This mound is a witness, and this pillar is a witness, that I will not go past this mound to harm you, and you will not go past this mound and pillar to harm me.
 GEN	31	53	May the God of Abraham and the God of Nahor, the God of their father, judge between us.” So Jacob swore by the Fear of his father Isaac.
 GEN	31	54	Then Jacob offered a sacrifice on the mountain and invited his relatives to eat a meal. And after they had eaten, they spent the night on the mountain.
+GEN	31	55	Early the next morning, Laban got up and kissed his grandchildren and daughters and blessed them. Then he left to return home.
 GEN	32	1	Jacob also went on his way, and the angels of God met him.
 GEN	32	2	When Jacob saw them, he said, “This is the camp of God.” So he named that place Mahanaim.
 GEN	32	3	Jacob sent messengers ahead of him to his brother Esau in the land of Seir, the country of Edom.
@@ -1736,6 +1737,10 @@ EXO	8	25	Then Pharaoh summoned Moses and Aaron and said, “Go, sacrifice to you
 EXO	8	26	But Moses replied, “It would not be right to do that, because the sacrifices we offer to the LORD our God would be detestable to the Egyptians. If we offer sacrifices that are detestable before the Egyptians, will they not stone us?
 EXO	8	27	We must make a three-day journey into the wilderness and sacrifice to the LORD our God as He commands us.”
 EXO	8	28	Pharaoh answered, “I will let you go and sacrifice to the LORD your God in the wilderness, but you must not go very far. Now pray for me.”
+EXO	8	29	“As soon as I leave you,” Moses said, “I will pray to the LORD, so that tomorrow the swarms of flies will depart from Pharaoh and his officials and his people. But Pharaoh must not act deceitfully again by refusing to let the people go and sacrifice to the LORD.”
+EXO	8	30	Then Moses left Pharaoh and prayed to the LORD,
+EXO	8	31	and the LORD did as Moses requested. He removed the swarms of flies from Pharaoh and his officials and his people; not one fly remained.
+EXO	8	32	But Pharaoh hardened his heart this time as well, and he would not let the people go.
 EXO	9	1	Then the LORD said to Moses, “Go to Pharaoh and tell him that this is what the LORD, the God of the Hebrews, says: ‘Let My people go, so that they may worship Me.
 EXO	9	2	But if you continue to restrain them and refuse to let them go,
 EXO	9	3	then the hand of the LORD will bring a severe plague on your livestock in the field—on your horses, donkeys, camels, herds, and flocks.
@@ -2137,6 +2142,7 @@ EXO	22	27	because his cloak is the only covering he has for his body. What else 
 EXO	22	28	You must not blaspheme God or curse the ruler of your people.
 EXO	22	29	You must not hold back offerings from your granaries or vats. You are to give Me the firstborn of your sons.
 EXO	22	30	You shall do likewise with your cattle and your sheep. Let them stay with their mothers for seven days, but on the eighth day you are to give them to Me.
+EXO	22	31	You are to be My holy people. You must not eat the meat of a mauled animal found in the field; you are to throw it to the dogs.
 EXO	23	1	“You shall not spread a false report. Do not join the wicked by being a malicious witness.
 EXO	23	2	You shall not follow the crowd in wrongdoing. When you testify in a lawsuit, do not pervert justice by siding with the crowd.
 EXO	23	3	And do not show favoritism to a poor man in his lawsuit.
@@ -2462,7 +2468,7 @@ EXO	32	28	The Levites did as Moses commanded, and that day about three thousand 
 EXO	32	29	Afterward, Moses said, “Today you have been ordained for service to the LORD, since each man went against his son and his brother; so the LORD has bestowed a blessing on you this day.”
 EXO	32	30	The next day Moses said to the people, “You have committed a great sin. Now I will go up to the LORD; perhaps I can make atonement for your sin.”
 EXO	32	31	So Moses returned to the LORD and said, “Oh, what a great sin these people have committed! They have made gods of gold for themselves.
-EXO	32	32	Yet now, if You would only forgive their sin.... But if not, please blot me out of the book that You have written.”
+EXO	32	32	Yet now, if You would only forgive their sin…. But if not, please blot me out of the book that You have written.”
 EXO	32	33	The LORD replied to Moses, “Whoever has sinned against Me, I will blot out of My book.
 EXO	32	34	Now go, lead the people to the place I described. Behold, My angel shall go before you. But on the day I settle accounts, I will punish them for their sin.”
 EXO	32	35	And the LORD sent a plague on the people because of what they had done with the calf that Aaron had made.
@@ -2865,6 +2871,13 @@ LEV	6	20	“This is the offering that Aaron and his sons must present to the LOR
 LEV	6	21	It shall be prepared with oil on a griddle; you are to bring it well-kneaded and present it as a grain offering broken in pieces, a pleasing aroma to the LORD.
 LEV	6	22	The priest, who is one of Aaron’s sons and will be anointed to take his place, is to prepare it. As a permanent portion for the LORD, it must be burned completely.
 LEV	6	23	Every grain offering for a priest shall be burned completely; it is not to be eaten.”
+LEV	6	24	And the LORD said to Moses,
+LEV	6	25	“Tell Aaron and his sons that this is the law of the sin offering: In the place where the burnt offering is slaughtered, the sin offering shall be slaughtered before the LORD; it is most holy.
+LEV	6	26	The priest who offers it shall eat it; it must be eaten in a holy place, in the courtyard of the Tent of Meeting.
+LEV	6	27	Anything that touches its flesh will become holy, and if any of the blood is spattered on a garment, you must wash it in a holy place.
+LEV	6	28	The clay pot in which the sin offering is boiled must be broken; if it is boiled in a bronze pot, the pot must be scoured and rinsed with water.
+LEV	6	29	Any male among the priests may eat it; it is most holy.
+LEV	6	30	But no sin offering may be eaten if its blood has been brought into the Tent of Meeting to make atonement in the Holy Place; it must be burned.
 LEV	7	1	“Now this is the law of the guilt offering, which is most holy:
 LEV	7	2	The guilt offering must be slaughtered in the place where the burnt offering is slaughtered, and the priest shall sprinkle its blood on all sides of the altar.
 LEV	7	3	And all the fat from it shall be offered: the fat tail, the fat that covers the entrails,
@@ -4215,6 +4228,21 @@ NUM	16	32	and the earth opened its mouth and swallowed them and their households
 NUM	16	33	They went down alive into Sheol with all they owned. The earth closed over them, and they vanished from the assembly.
 NUM	16	34	At their cries, all the people of Israel who were around them fled, saying, “The earth may swallow us too!”
 NUM	16	35	And fire came forth from the LORD and consumed the 250 men who were offering the incense.
+NUM	16	36	Then the LORD said to Moses,
+NUM	16	37	“Tell Eleazar son of Aaron the priest to remove the censers from the flames and to scatter the coals far away, because the censers are holy.
+NUM	16	38	As for the censers of those who sinned at the cost of their own lives, hammer them into sheets to overlay the altar, for these were presented before the LORD, and so have become holy. They will serve as a sign to the Israelites.”
+NUM	16	39	So Eleazar the priest took the bronze censers brought by those who had been burned up, and he had them hammered out to overlay the altar,
+NUM	16	40	just as the LORD commanded him through Moses. This was to be a reminder to the Israelites that no outsider who is not a descendant of Aaron should approach to offer incense before the LORD, lest he become like Korah and his followers.
+NUM	16	41	The next day the whole congregation of Israel grumbled against Moses and Aaron, saying, “You have killed the LORD’s people!”
+NUM	16	42	But when the congregation gathered against them, Moses and Aaron turned toward the Tent of Meeting, and suddenly the cloud covered it and the glory of the LORD appeared.
+NUM	16	43	Then Moses and Aaron went to the front of the Tent of Meeting,
+NUM	16	44	and the LORD said to Moses,
+NUM	16	45	“Get away from this congregation so that I may consume them in an instant.” And Moses and Aaron fell facedown.
+NUM	16	46	Moses said to Aaron, “Take your censer, place fire from the altar in it, and add incense. Go quickly to the congregation and make atonement for them, because wrath has come out from the LORD; the plague has begun.”
+NUM	16	47	So Aaron took the censer as Moses had ordered and ran into the midst of the assembly. And seeing that the plague had begun among the people, he offered the incense and made atonement for the people.
+NUM	16	48	He stood between the living and the dead, and the plague was halted.
+NUM	16	49	But those who died from the plague numbered 14,700, in addition to those who had died on account of Korah.
+NUM	16	50	Then Aaron returned to Moses at the entrance to the Tent of Meeting, since the plague had been halted.
 NUM	17	1	And the LORD said to Moses,
 NUM	17	2	“Speak to the Israelites and take from them twelve staffs, one from the leader of each tribe. Write each man’s name on his staff,
 NUM	17	3	and write Aaron’s name on the staff of Levi, because there must be one staff for the head of each tribe.
@@ -4618,6 +4646,7 @@ NUM	29	36	As a pleasing aroma to the LORD, you are to present an offering made b
 NUM	29	37	along with the grain and drink offerings for the bulls, rams, and lambs, according to the number prescribed.
 NUM	29	38	Include one male goat as a sin offering, in addition to the regular burnt offering with its grain offering and drink offering.
 NUM	29	39	You are to present these offerings to the LORD at your appointed times, in addition to your vow and freewill offerings, whether burnt offerings, grain offerings, drink offerings, or peace offerings.”
+NUM	29	40	So Moses spoke all this to the Israelites just as the LORD had commanded him.
 NUM	30	1	Then Moses said to the heads of the tribes of Israel, “This is what the LORD has commanded:
 NUM	30	2	If a man makes a vow to the LORD or swears an oath to obligate himself by a pledge, he must not break his word; he must do everything he has promised.
 NUM	30	3	And if a woman in her father’s house during her youth makes a vow to the LORD or obligates herself by a pledge,
@@ -5241,6 +5270,7 @@ DEU	12	28	Be careful to obey all these things I command you, so that it may alwa
 DEU	12	29	When the LORD your God cuts off before you the nations you are entering to dispossess, and you drive them out and live in their land,
 DEU	12	30	be careful not to be ensnared by their ways after they have been destroyed before you. Do not inquire about their gods, asking, “How do these nations serve their gods? I will do likewise.”
 DEU	12	31	You must not worship the LORD your God in this way, because they practice for their gods every abomination which the LORD hates. They even burn their sons and daughters in the fire as sacrifices to their gods.
+DEU	12	32	See that you do everything I command you; do not add to it or subtract from it.
 DEU	13	1	If a prophet or dreamer of dreams arises among you and proclaims a sign or wonder to you,
 DEU	13	2	and if the sign or wonder he has spoken to you comes about, but he says, “Let us follow other gods (which you have not known) and let us worship them,”
 DEU	13	3	you must not listen to the words of that prophet or dreamer. For the LORD your God is testing you to find out whether you love Him with all your heart and with all your soul.
@@ -5468,6 +5498,7 @@ DEU	22	26	Do nothing to the young woman, because she has committed no sin worthy
 DEU	22	27	When he found her in the field, the betrothed woman cried out, but there was no one to save her.
 DEU	22	28	If a man encounters a virgin who is not pledged in marriage, and he seizes her and lies with her, and they are discovered,
 DEU	22	29	then the man who lay with her must pay the young woman’s father fifty shekels of silver, and she must become his wife because he has violated her. He must not divorce her as long as he lives.
+DEU	22	30	A man is not to marry his father’s wife, so that he will not dishonor his father’s marriage bed.
 DEU	23	1	No man with crushed or severed genitals may enter the assembly of the LORD.
 DEU	23	2	No one of illegitimate birth may enter the assembly of the LORD, nor may any of his descendants, even to the tenth generation.
 DEU	23	3	No Ammonite or Moabite or any of their descendants may enter the assembly of the LORD, even to the tenth generation.
@@ -5675,6 +5706,7 @@ DEU	29	25	And the people will answer, ‘It is because they abandoned the covena
 DEU	29	26	They went and served other gods, and they worshiped gods they had not known—gods that the LORD had not given to them.
 DEU	29	27	Therefore the anger of the LORD burned against this land, and He brought upon it every curse written in this book.
 DEU	29	28	The LORD uprooted them from their land in His anger, rage, and great wrath, and He cast them into another land, where they are today.’
+DEU	29	29	The secret things belong to the LORD our God, but the things revealed belong to us and to our children forever, so that we may follow all the words of this law.
 DEU	30	1	“When all these things come upon you—the blessings and curses I have set before you—and you call them to mind in all the nations to which the LORD your God has banished you,
 DEU	30	2	and when you and your children return to the LORD your God and obey His voice with all your heart and all your soul according to everything I am giving you today,
 DEU	30	3	then He will restore you from captivity and have compassion on you and gather you from all the nations to which the LORD your God has scattered you.
@@ -7805,6 +7837,7 @@ RUT	4	22	Obed was the father of Jesse, and Jesse was the father of David.
 1SA	23	26	Saul was proceeding along one side of the mountain, and David and his men along the other side. Even though David was hurrying to get away, Saul and his men were closing in on David and his men to capture them.
 1SA	23	27	Then a messenger came to Saul, saying, “Come quickly, for the Philistines have raided the land!”
 1SA	23	28	So Saul broke off his pursuit of David and went to meet the Philistines. That is why that place is called Sela-hammahlekoth.
+1SA	23	29	And David went up from there and lived in the strongholds of En-gedi.
 1SA	24	1	After Saul had returned from pursuing the Philistines, he was told, “David is in the wilderness of En-gedi.”
 1SA	24	2	So Saul took three thousand chosen men from all Israel and went to look for David and his men in the region of the Rocks of the Wild Goats.
 1SA	24	3	Soon Saul came to the sheepfolds along the road, where there was a cave, and he went in to relieve himself. And David and his men were hiding in the recesses of the cave.
@@ -8476,6 +8509,7 @@ RUT	4	22	Obed was the father of Jesse, and Jesse was the father of David.
 2SA	18	30	“Move aside,” said the king, “and stand here.” So he stepped aside.
 2SA	18	31	Just then the Cushite came and said, “May my lord the king hear the good news: Today the LORD has avenged you of all who rose up against you!”
 2SA	18	32	The king asked the Cushite, “Is the young man Absalom all right?” And the Cushite replied, “May what has become of the young man happen to the enemies of my lord the king and to all who rise up against you to harm you.”
+2SA	18	33	The king was shaken and went up to the gate chamber and wept. And as he walked, he cried out, “O my son Absalom! My son, my son Absalom! If only I had died instead of you, O Absalom, my son, my son!”
 2SA	19	1	Then it was reported to Joab, “The king is weeping and mourning over Absalom.”
 2SA	19	2	And that day’s victory was turned into mourning for all the people, because on that day they were told, “The king is grieving over his son.”
 2SA	19	3	So they returned to the city quietly that day, as people steal away in humiliation after fleeing a battle.
@@ -8829,6 +8863,20 @@ RUT	4	22	Obed was the father of Jesse, and Jesse was the father of David.
 1KI	4	18	Shimei son of Ela in Benjamin;
 1KI	4	19	Geber son of Uri in the land of Gilead, including the territories of Sihon king of the Amorites and of Og king of Bashan. There was also one governor in the land of Judah.
 1KI	4	20	The people of Judah and Israel were as numerous as the sand on the seashore, and they were eating and drinking and rejoicing.
+1KI	4	21	And Solomon reigned over all the kingdoms from the Euphrates to the land of the Philistines, as far as the border of Egypt. These kingdoms offered tribute and served Solomon all the days of his life.
+1KI	4	22	Solomon’s provisions for a single day were thirty cors of fine flour, sixty cors of meal,
+1KI	4	23	ten fat oxen, twenty range oxen, and a hundred sheep, as well as deer, gazelles, roebucks, and fattened poultry.
+1KI	4	24	For Solomon had dominion over everything west of the Euphrates —over all the kingdoms from Tiphsah to Gaza—and he had peace on all sides.
+1KI	4	25	Throughout the days of Solomon, Judah and Israel dwelt securely from Dan to Beersheba, each man under his own vine and his own fig tree.
+1KI	4	26	Solomon had 4,000 stalls for his chariot horses and 12,000 horses.
+1KI	4	27	Each month the governors in turn provided food for King Solomon and all who came to his table. They saw to it that nothing was lacking.
+1KI	4	28	Each one also brought to the required place their quotas of barley and straw for the chariot horses and other horses.
+1KI	4	29	And God gave Solomon wisdom, exceedingly deep insight, and understanding beyond measure, like the sand on the seashore.
+1KI	4	30	Solomon’s wisdom was greater than that of all the men of the East, greater than all the wisdom of Egypt.
+1KI	4	31	He was wiser than all men—wiser than Ethan the Ezrahite, and wiser than Heman, Calcol, and Darda, the sons of Mahol. And his fame spread throughout the surrounding nations.
+1KI	4	32	Solomon composed three thousand proverbs, and his songs numbered a thousand and five.
+1KI	4	33	He spoke of trees, from the cedar in Lebanon to the hyssop growing in the wall, and he taught about animals, birds, reptiles, and fish.
+1KI	4	34	So men of all nations came to listen to Solomon’s wisdom, sent by all the kings of the earth, who had heard of his wisdom.
 1KI	5	1	Now when Hiram king of Tyre heard that Solomon had been anointed king in his father’s place, he sent envoys to Solomon; for Hiram had always been a friend of David.
 1KI	5	2	And Solomon relayed this message to Hiram:
 1KI	5	3	“As you are well aware, due to the wars waged on all sides against my father David, he could not build a house for the Name of the LORD his God until the LORD had put his enemies under his feet.
@@ -9800,6 +9848,7 @@ RUT	4	22	Obed was the father of Jesse, and Jesse was the father of David.
 2KI	11	18	So all the people of the land went to the temple of Baal and tore it down. They smashed the altars and idols to pieces, and they killed Mattan the priest of Baal in front of the altars. And Jehoiada the priest posted guards for the house of the LORD.
 2KI	11	19	He took with him the commanders of hundreds, the Carites, the guards, and all the people of the land, and they brought the king down from the house of the LORD and entered the royal palace by way of the Gate of the Guards. Then Joash took his seat on the royal throne,
 2KI	11	20	and all the people of the land rejoiced. And the city was quiet, because Athaliah had been put to the sword at the royal palace.
+2KI	11	21	Joash was seven years old when he became king.
 2KI	12	1	In the seventh year of Jehu, Joash became king, and he reigned in Jerusalem forty years. His mother’s name was Zibiah; she was from Beersheba.
 2KI	12	2	And Joash did what was right in the eyes of the LORD all the days he was instructed by Jehoiada the priest.
 2KI	12	3	Nevertheless, the high places were not removed; the people continued sacrificing and burning incense there.
@@ -10470,6 +10519,21 @@ RUT	4	22	Obed was the father of Jesse, and Jesse was the father of David.
 1CH	6	64	So the Israelites gave to the Levites these cities and their pasturelands.
 1CH	6	65	They assigned by lot the cities named above from the tribes of Judah, Simeon, and Benjamin.
 1CH	6	66	And some of the clans of the Kohathites were given cities from the tribe of Ephraim for their territory:
+1CH	6	67	They were given Shechem (a city of refuge) with its pasturelands in the hill country of Ephraim, and Gezer,
+1CH	6	68	Jokmeam, Beth-horon,
+1CH	6	69	Aijalon, and Gath-rimmon, together with their pasturelands.
+1CH	6	70	And from the half-tribe of Manasseh the remaining clans of the Kohathites were given Aner and Bileam, together with their pasturelands.
+1CH	6	71	The Gershomites received the following: From the clan of the half-tribe of Manasseh they were given Golan in Bashan and also Ashtaroth, together with their pasturelands.
+1CH	6	72	From the tribe of Issachar they were given Kedesh, Daberath,
+1CH	6	73	Ramoth, and Anem, together with their pasturelands.
+1CH	6	74	From the tribe of Asher they were given Mashal, Abdon,
+1CH	6	75	Hukok, and Rehob, together with their pasturelands.
+1CH	6	76	And from the tribe of Naphtali they were given Kedesh in Galilee, Hammon, and Kiriathaim, together with their pasturelands.
+1CH	6	77	The Merarites (the rest of the Levites) received the following: From the tribe of Zebulun they were given Rimmono and Tabor, together with their pasturelands.
+1CH	6	78	From the tribe of Reuben east of the Jordan opposite Jericho they were given Bezer in the wilderness, Jahzah,
+1CH	6	79	Kedemoth, and Mephaath, together with their pasturelands.
+1CH	6	80	And from the tribe of Gad they were given Ramoth in Gilead, Mahanaim,
+1CH	6	81	Heshbon, and Jazer, together with their pasturelands.
 1CH	7	1	The sons of Issachar: Tola, Puah, Jashub, and Shimron—four in all.
 1CH	7	2	The sons of Tola: Uzzi, Rephaiah, Jeriel, Jahmai, Ibsam, and Shemuel, the heads of their families. In the days of David, 22,600 descendants of Tola were numbered in their genealogies as mighty men of valor.
 1CH	7	3	The son of Uzzi: Izrahiah. The sons of Izrahiah: Michael, Obadiah, Joel, and Isshiah. All five of them were chiefs.
@@ -11163,6 +11227,7 @@ RUT	4	22	Obed was the father of Jesse, and Jesse was the father of David.
 2CH	2	15	Now let my lord send to his servants the wheat, barley, olive oil, and wine he promised.
 2CH	2	16	We will cut logs from Lebanon, as many as you need, and we will float them to you as rafts by sea down to Joppa. Then you can take them up to Jerusalem.”
 2CH	2	17	Solomon numbered all the foreign men in the land of Israel following the census his father David had conducted, and there were found to be 153,600 in all.
+2CH	2	18	Solomon made 70,000 of them porters, 80,000 stonecutters in the mountains, and 3,600 supervisors.
 2CH	3	1	Then Solomon began to build the house of the LORD in Jerusalem on Mount Moriah, where the LORD had appeared to his father David. This was the place that David had prepared on the threshing floor of Ornan the Jebusite.
 2CH	3	2	Solomon began construction on the second day of the second month in the fourth year of his reign.
 2CH	3	3	The foundation that Solomon laid for the house of God was sixty cubits long and twenty cubits wide, according to the old standard.
@@ -11423,6 +11488,7 @@ RUT	4	22	Obed was the father of Jesse, and Jesse was the father of David.
 2CH	14	12	So the LORD struck down the Cushites before Asa and Judah, and the Cushites fled.
 2CH	14	13	Then Asa and his army pursued them as far as Gerar. The Cushites fell and could not recover, for they were crushed before the LORD and His army. So the people of Judah carried off a great amount of plunder
 2CH	14	14	and attacked all the cities around Gerar, because the terror of the LORD had fallen upon them. They plundered all the cities, since there was much plunder there.
+2CH	14	15	They also attacked the tents of the herdsmen and carried off many sheep and camels. Then they returned to Jerusalem.
 2CH	15	1	Now the Spirit of God came upon Azariah son of Oded.
 2CH	15	2	So he went out to meet Asa and said to him, “Listen to me, Asa and all Judah and Benjamin. The LORD is with you when you are with Him. If you seek Him, He will be found by you, but if you forsake Him, He will forsake you.
 2CH	15	3	For many years Israel has been without the true God, without a priest to instruct them, and without the law.
@@ -12309,6 +12375,12 @@ NEH	4	14	After I had made an inspection, I stood up and said to the nobles, the 
 NEH	4	15	When our enemies heard that we were aware of their scheme and that God had frustrated it, each of us returned to his own work on the wall.
 NEH	4	16	And from that day on, half of my servants did the work while the other half held spears, shields, bows, and armor. The officers stationed themselves behind all the people of Judah
 NEH	4	17	who were rebuilding the wall. The laborers who carried materials worked with one hand and held a weapon with the other.
+NEH	4	18	And each of the builders worked with his sword strapped at his side. But the trumpeter stayed beside me.
+NEH	4	19	Then I said to the nobles, the officials, and the rest of the people: “The work is great and extensive, and we are spread out far from one another along the wall.
+NEH	4	20	Wherever you hear the sound of the horn, rally to us there. Our God will fight for us!”
+NEH	4	21	So we continued the work, while half of the men held spears from the break of dawn until the stars came out.
+NEH	4	22	At that time I also said to the people, “Let every man and his servant spend the night inside Jerusalem, so that they can stand guard by night and work by day.”
+NEH	4	23	So neither I nor my brothers nor my servants nor the guards with me changed out of our clothes; each carried his weapon, even to go for water.
 NEH	5	1	About that time there was a great outcry from the people and their wives against their fellow Jews.
 NEH	5	2	Some were saying, “We and our sons and daughters are numerous. We must get grain in order to eat and stay alive.”
 NEH	5	3	Others were saying, “We are mortgaging our fields, our vineyards, and our homes to get grain during the famine.”
@@ -12419,6 +12491,7 @@ NEH	7	69	435 camels, and 6,720 donkeys.
 NEH	7	70	Some of the heads of the families contributed to the project. The governor gave to the treasury 1,000 darics of gold, 50 bowls, and 530 priestly garments.
 NEH	7	71	And some of the heads of the families gave to the treasury for the project 20,000 darics of gold and 2,200 minas of silver.
 NEH	7	72	The rest of the people gave a total of 20,000 darics of gold, 2,000 minas of silver, and 67 priestly garments.
+NEH	7	73	So the priests, Levites, gatekeepers, singers, and temple servants, along with some of the people and the rest of the Israelites, settled in their own towns. And by the seventh month the Israelites had settled in their towns.
 NEH	8	1	At that time all the people gathered together in the square before the Water Gate, and they asked Ezra the scribe to bring out the Book of the Law of Moses, which the LORD had commanded for Israel.
 NEH	8	2	On the first day of the seventh month, Ezra the priest brought the Law before the assembly of men and women and all who could listen and understand.
 NEH	8	3	So Ezra read it aloud from daybreak until noon as he faced the square before the Water Gate, in front of the men and women and those who could understand. And all the people listened attentively to the Book of the Law.
@@ -12474,6 +12547,7 @@ NEH	9	34	Our kings and leaders and priests and fathers did not obey Your law or 
 NEH	9	35	For even while they were in their kingdom, with the abundant goodness that You had given them, and in the spacious and fertile land that You had set before them, they would not serve You or turn from their wicked ways.
 NEH	9	36	So here we are today as slaves in the land You gave our fathers to enjoy its fruit and goodness— here we are as slaves!
 NEH	9	37	Its abundant harvest goes to the kings You have set over us because of our sins. And they rule over our bodies and our livestock as they please. We are in great distress.
+NEH	9	38	In view of all this, we make a binding agreement, putting it in writing and sealing it with the names of our leaders, Levites, and priests.”
 NEH	10	1	Now these were the ones who sealed the document: Nehemiah the governor, son of Hacaliah, and also Zedekiah,
 NEH	10	2	Seraiah, Azariah, Jeremiah,
 NEH	10	3	Pashhur, Amariah, Malchijah,
@@ -13839,6 +13913,14 @@ JOB	41	23	The folds of his flesh are tightly joined; they are firm and immovable
 JOB	41	24	His chest is as hard as a rock, as hard as a lower millstone!
 JOB	41	25	When Leviathan rises up, the mighty are terrified; they withdraw before his thrashing.
 JOB	41	26	The sword that reaches him has no effect, nor does the spear or dart or arrow.
+JOB	41	27	He regards iron as straw and bronze as rotten wood.
+JOB	41	28	No arrow can make him flee; slingstones become like chaff to him.
+JOB	41	29	A club is regarded as straw, and he laughs at the sound of the lance.
+JOB	41	30	His undersides are jagged potsherds, spreading out the mud like a threshing sledge.
+JOB	41	31	He makes the depths seethe like a cauldron; he makes the sea like a jar of ointment.
+JOB	41	32	He leaves a glistening wake behind him; one would think the deep had white hair!
+JOB	41	33	Nothing on earth is his equal— a creature devoid of fear!
+JOB	41	34	He looks down on all the haughty; he is king over all the proud.”
 JOB	42	1	Then Job replied to the LORD:
 JOB	42	2	“I know that You can do all things and that no plan of Yours can be thwarted.
 JOB	42	3	You asked, ‘Who is this who conceals My counsel without knowledge?’ Surely I spoke of things I did not understand, things too wonderful for me to know.
@@ -13874,6 +13956,7 @@ PSA	2	9	You will break them with an iron scepter; You will shatter them like pot
 PSA	2	10	Therefore be wise, O kings; be admonished, O judges of the earth.
 PSA	2	11	Serve the LORD with fear, and rejoice with trembling.
 PSA	2	12	Kiss the Son, lest He be angry and you perish in your rebellion, when His wrath ignites in an instant. Blessed are all who take refuge in Him.
+PSA	3	0	A Psalms of David, when he fled from his son Absalom.
 PSA	3	1	O LORD, how my foes have increased! How many rise up against me!
 PSA	3	2	Many say of me, “God will not deliver him.” Selah
 PSA	3	3	But You, O LORD, are a shield around me, my glory, and the One who lifts my head.
@@ -13882,6 +13965,7 @@ PSA	3	5	I lie down and sleep; I wake again, for the LORD sustains me.
 PSA	3	6	I will not fear the myriads set against me on every side.
 PSA	3	7	Arise, O LORD! Save me, O my God! Strike all my enemies on the jaw; break the teeth of the wicked.
 PSA	3	8	Salvation belongs to the LORD; may Your blessing be on Your people. Selah
+PSA	4	0	For the choirmaster. With stringed instruments. A Psalm of David.
 PSA	4	1	Answer me when I call, O God of my righteousness! You have relieved my distress; show me grace and hear my prayer.
 PSA	4	2	How long, O men, will my honor be maligned? How long will you love vanity and seek after lies ? Selah
 PSA	4	3	Know that the LORD has set apart the godly for Himself; the LORD hears when I call to Him.
@@ -13890,6 +13974,7 @@ PSA	4	5	Offer the sacrifices of the righteous and trust in the LORD.
 PSA	4	6	Many ask, “Who can show us the good?” Shine the light of Your face upon us, O LORD.
 PSA	4	7	You have filled my heart with more joy than when grain and new wine abound.
 PSA	4	8	I will lie down and sleep in peace, for You alone, O LORD, make me dwell in safety.
+PSA	5	0	For the choirmaster, to be accompanied by flutes. A Psalm of David.
 PSA	5	1	Give ear to my words, O LORD; consider my groaning.
 PSA	5	2	Attend to the sound of my cry, my King and my God, for to You I pray.
 PSA	5	3	In the morning, O LORD, You hear my voice; at daybreak I lay my plea before You and wait in expectation.
@@ -13902,6 +13987,7 @@ PSA	5	9	For not a word they speak can be trusted; destruction lies within them. 
 PSA	5	10	Declare them guilty, O God; let them fall by their own devices. Drive them out for their many transgressions, for they have rebelled against You.
 PSA	5	11	But let all who take refuge in You rejoice; let them ever shout for joy. May You shelter them, that those who love Your name may rejoice in You.
 PSA	5	12	For surely You, O LORD, bless the righteous; You surround them with the shield of Your favor.
+PSA	6	0	For the choirmaster. With stringed instruments, according to Sheminith. A Psalm of David.
 PSA	6	1	O LORD, do not rebuke me in Your anger or discipline me in Your wrath.
 PSA	6	2	Be merciful to me, O LORD, for I am frail; heal me, O LORD, for my bones are in agony.
 PSA	6	3	My soul is deeply distressed. How long, O LORD, how long?
@@ -13912,6 +13998,7 @@ PSA	6	7	My eyes fail from grief; they grow dim because of all my foes.
 PSA	6	8	Depart from me, all you workers of iniquity, for the LORD has heard my weeping.
 PSA	6	9	The LORD has heard my cry for mercy; the LORD accepts my prayer.
 PSA	6	10	All my enemies will be ashamed and dismayed; they will turn back in sudden disgrace.
+PSA	7	0	A Shiggaion of David, which he sang to the LORD concerning the words of Cush, a Benjamite.
 PSA	7	1	O LORD my God, I take refuge in You; save me and deliver me from all my pursuers,
 PSA	7	2	or they will shred my soul like a lion and tear me to pieces with no one to rescue me.
 PSA	7	3	O LORD my God, if I have done this, if injustice is on my hands,
@@ -13929,6 +14016,7 @@ PSA	7	14	Behold, the wicked man travails with evil; he conceives trouble and bir
 PSA	7	15	He has dug a hole and hollowed it out; he has fallen into a pit of his own making.
 PSA	7	16	His trouble recoils on himself, and his violence falls on his own head.
 PSA	7	17	I will thank the LORD for His righteousness and sing praise to the name of the LORD Most High.
+PSA	8	0	For the choirmaster. According to Gittith. A Psalm of David.
 PSA	8	1	O LORD, our Lord, how majestic is Your name in all the earth! You have set Your glory above the heavens.
 PSA	8	2	From the mouths of children and infants You have ordained praise on account of Your adversaries, to silence the enemy and avenger.
 PSA	8	3	When I behold Your heavens, the work of Your fingers, the moon and the stars, which You have set in place—
@@ -13938,6 +14026,7 @@ PSA	8	6	You made him ruler of the works of Your hands; You have placed everythin
 PSA	8	7	all sheep and oxen, and even the beasts of the field,
 PSA	8	8	the birds of the air and the fish of the sea, all that swim the paths of the seas.
 PSA	8	9	O LORD, our Lord, how majestic is Your name in all the earth!
+PSA	9	0	For the choirmaster. To the tune of “The Death of the Son.” A Psalm of David.
 PSA	9	1	I will give thanks to the LORD with all my heart; I will recount all Your wonders.
 PSA	9	2	I will be glad and rejoice in You; I will sing praise to Your name, O Most High.
 PSA	9	3	When my enemies retreat, they stumble and perish before You.
@@ -13976,6 +14065,7 @@ PSA	10	15	Break the arm of the wicked and evildoer; call him to account for his 
 PSA	10	16	The LORD is King forever and ever; the nations perish from His land.
 PSA	10	17	You have heard, O LORD, the desire of the humble; You will strengthen their hearts. You will incline Your ear,
 PSA	10	18	to vindicate the fatherless and oppressed, that the men of the earth may strike terror no more.
+PSA	11	0	For the choirmaster. Of David.
 PSA	11	1	In the LORD I take refuge. How then can you say to me: “Flee like a bird to your mountain!
 PSA	11	2	For behold, the wicked bend their bows. They set their arrow on the string to shoot from the shadows at the upright in heart.
 PSA	11	3	If the foundations are destroyed, what can the righteous do?”
@@ -13983,6 +14073,7 @@ PSA	11	4	The LORD is in His holy temple; the LORD is on His heavenly throne. His
 PSA	11	5	The LORD tests the righteous and the wicked; His soul hates the lover of violence.
 PSA	11	6	On the wicked He will rain down fiery coals and sulfur; a scorching wind will be their portion.
 PSA	11	7	For the LORD is righteous; He loves justice. The upright will see His face.
+PSA	12	0	For the choirmaster. According to Sheminith. A Psalm of David.
 PSA	12	1	Help, O LORD, for the godly are no more; the faithful have vanished from among men.
 PSA	12	2	They lie to one another; they speak with flattering lips and a double heart.
 PSA	12	3	May the LORD cut off all flattering lips and every boastful tongue.
@@ -13991,12 +14082,14 @@ PSA	12	5	“For the cause of the oppressed and for the groaning of the needy, I 
 PSA	12	6	The words of the LORD are flawless, like silver refined in a furnace, like gold purified sevenfold.
 PSA	12	7	You, O LORD, will keep us; You will forever guard us from this generation.
 PSA	12	8	The wicked wander freely, and vileness is exalted among men.
+PSA	13	0	For the choirmaster. A Psalm of David.
 PSA	13	1	How long, O LORD? Will You forget me forever? How long will You hide Your face from me?
 PSA	13	2	How long must I wrestle in my soul, with sorrow in my heart each day? How long will my enemy dominate me?
 PSA	13	3	Consider me and respond, O LORD my God. Give light to my eyes, lest I sleep in death,
 PSA	13	4	lest my enemy say, “I have overcome him,” and my foes rejoice when I fall.
 PSA	13	5	But I have trusted in Your loving devotion; my heart will rejoice in Your salvation.
 PSA	13	6	I will sing to the LORD, for He has been good to me.
+PSA	14	0	For the choirmaster. Of David.
 PSA	14	1	The fool says in his heart, “There is no God.” They are corrupt; their acts are vile. There is no one who does good.
 PSA	14	2	The LORD looks down from heaven upon the sons of men to see if any understand, if any seek God.
 PSA	14	3	All have turned away, they have together become corrupt; there is no one who does good, not even one.
@@ -14004,11 +14097,13 @@ PSA	14	4	Will the workers of iniquity never learn? They devour my people like br
 PSA	14	5	There they are, overwhelmed with dread, for God is in the company of the righteous.
 PSA	14	6	You sinners frustrate the plans of the oppressed, yet the LORD is their shelter.
 PSA	14	7	Oh, that the salvation of Israel would come from Zion! When the LORD restores His captive people, let Jacob rejoice, let Israel be glad!
+PSA	15	0	A Psalm of David.
 PSA	15	1	O LORD, who may abide in Your tent? Who may dwell on Your holy mountain?
 PSA	15	2	He who walks with integrity and practices righteousness, who speaks the truth from his heart,
 PSA	15	3	who has no slander on his tongue, who does no harm to his neighbor, who casts no scorn on his friend,
 PSA	15	4	who despises the vile but honors those who fear the LORD, who does not revise a costly oath,
 PSA	15	5	who lends his money without interest and refuses a bribe against the innocent. He who does these things will never be shaken.
+PSA	16	0	A Miktam of David.
 PSA	16	1	Preserve me, O God, for in You I take refuge.
 PSA	16	2	I said to the LORD, “You are my Lord; apart from You I have no good thing.”
 PSA	16	3	As for the saints in the land, they are the excellence in whom all my delight resides.
@@ -14020,6 +14115,7 @@ PSA	16	8	I have set the LORD always before me. Because He is at my right hand, I
 PSA	16	9	Therefore my heart is glad and my tongue rejoices; my body also will dwell securely.
 PSA	16	10	For You will not abandon my soul to Sheol, nor will You let Your Holy One see decay.
 PSA	16	11	You have made known to me the path of life; You will fill me with joy in Your presence, with eternal pleasures at Your right hand.
+PSA	17	0	A prayer of David.
 PSA	17	1	Hear, O LORD, my righteous plea; listen to my cry. Give ear to my prayer— it comes from lips free of deceit.
 PSA	17	2	May my vindication come from Your presence; may Your eyes see what is right.
 PSA	17	3	You have tried my heart; You have visited me in the night. You have tested me and found no evil; I have resolved not to sin with my mouth.
@@ -14035,6 +14131,7 @@ PSA	17	12	like a lion greedy for prey, like a young lion lurking in ambush.
 PSA	17	13	Arise, O LORD, confront them! Bring them to their knees; deliver me from the wicked by Your sword,
 PSA	17	14	from such men, O LORD, by Your hand— from men of the world whose portion is in this life. May You fill the bellies of Your treasured ones and satisfy their sons, so they leave their abundance to their children.
 PSA	17	15	As for me, I will behold Your face in righteousness; when I awake, I will be satisfied in Your presence.
+PSA	18	0	For the choirmaster. Of David the servant of the LORD, who sang this song to the LORD on the day the LORD had delivered him from the hand of all his enemies and from the hand of Saul. He said:
 PSA	18	1	I love You, O LORD, my strength.
 PSA	18	2	The LORD is my rock, my fortress, and my deliverer. My God is my rock, in whom I take refuge, my shield, and the horn of my salvation, my stronghold.
 PSA	18	3	I will call upon the LORD, who is worthy to be praised; so shall I be saved from my enemies.
@@ -14085,6 +14182,7 @@ PSA	18	47	the God who avenges me and subdues nations beneath me,
 PSA	18	48	who delivers me from my enemies. You exalt me above my foes; You rescue me from violent men.
 PSA	18	49	Therefore I will praise You, O LORD, among the nations; I will sing praises to Your name.
 PSA	18	50	Great salvation He brings to His king. He shows loving devotion to His anointed, to David and his descendants forever.
+PSA	19	0	For the choirmaster. A Psalm of David.
 PSA	19	1	The heavens declare the glory of God; the skies proclaim the work of His hands.
 PSA	19	2	Day after day they pour forth speech; night after night they reveal knowledge.
 PSA	19	3	Without speech or language, without a sound to be heard,
@@ -14099,6 +14197,7 @@ PSA	19	11	By them indeed Your servant is warned; in keeping them is great reward
 PSA	19	12	Who can discern his own errors? Cleanse me from my hidden faults.
 PSA	19	13	Keep Your servant also from willful sins; may they not rule over me. Then I will be blameless and cleansed of great transgression.
 PSA	19	14	May the words of my mouth and the meditation of my heart be pleasing in Your sight, O LORD, my Rock and my Redeemer.
+PSA	20	0	For the choirmaster. A Psalm of David.
 PSA	20	1	May the LORD answer you in the day of trouble; may the name of the God of Jacob protect you.
 PSA	20	2	May He send you help from the sanctuary and sustain you from Zion.
 PSA	20	3	May He remember all your gifts and look favorably on your burnt offerings. Selah
@@ -14108,6 +14207,7 @@ PSA	20	6	Now I know that the LORD saves His anointed; He answers him from His ho
 PSA	20	7	Some trust in chariots and others in horses, but we trust in the name of the LORD our God.
 PSA	20	8	They collapse and fall, but we rise up and stand firm.
 PSA	20	9	O LORD, save the king. Answer us on the day we call.
+PSA	21	0	For the choirmaster. A Psalm of David.
 PSA	21	1	O LORD, the king rejoices in Your strength. How greatly he exults in Your salvation!
 PSA	21	2	You have granted his heart’s desire and have not withheld the request of his lips. Selah
 PSA	21	3	For You welcomed him with rich blessings; You placed on his head a crown of pure gold.
@@ -14121,6 +14221,7 @@ PSA	21	10	You will wipe their descendants from the earth, and their offspring fr
 PSA	21	11	Though they intend You harm, the schemes they devise will not prevail.
 PSA	21	12	For You will put them to flight when Your bow is trained upon them.
 PSA	21	13	Be exalted, O LORD, in Your strength; we will sing and praise Your power.
+PSA	22	0	For the choirmaster. To the tune of “The Doe of the Dawn.” A Psalm of David.
 PSA	22	1	My God, my God, why have You forsaken me? Why are You so far from saving me, so far from my words of groaning?
 PSA	22	2	I cry out by day, O my God, but You do not answer, and by night, but I have no rest.
 PSA	22	3	Yet You are holy, enthroned on the praises of Israel.
@@ -14152,12 +14253,14 @@ PSA	22	28	For dominion belongs to the LORD and He rules over the nations.
 PSA	22	29	All the rich of the earth will feast and worship; all who go down to the dust will kneel before Him— even those unable to preserve their lives.
 PSA	22	30	Posterity will serve Him; they will declare the Lord to a new generation.
 PSA	22	31	They will come and proclaim His righteousness to a people yet unborn— all that He has done.
+PSA	23	0	A Psalm of David.
 PSA	23	1	The LORD is my shepherd; I shall not want.
 PSA	23	2	He makes me lie down in green pastures; He leads me beside quiet waters.
 PSA	23	3	He restores my soul; He guides me in the paths of righteousness for the sake of His name.
 PSA	23	4	Even though I walk through the valley of the shadow of death, I will fear no evil, for You are with me; Your rod and Your staff, they comfort me.
 PSA	23	5	You prepare a table before me in the presence of my enemies. You anoint my head with oil; my cup overflows.
 PSA	23	6	Surely goodness and mercy will follow me all the days of my life, and I will dwell in the house of the LORD forever.
+PSA	24	0	A Psalm of David.
 PSA	24	1	The earth is the LORD’s, and the fullness thereof, the world and all who dwell therein.
 PSA	24	2	For He has founded it upon the seas and established it upon the waters.
 PSA	24	3	Who may ascend the hill of the LORD? Who may stand in His holy place?
@@ -14168,6 +14271,7 @@ PSA	24	7	Lift up your heads, O gates! Be lifted up, O ancient doors, that the Ki
 PSA	24	8	Who is this King of Glory? The LORD strong and mighty, the LORD mighty in battle.
 PSA	24	9	Lift up your heads, O gates! Be lifted up, O ancient doors, that the King of Glory may enter!
 PSA	24	10	Who is He, this King of Glory? The LORD of Hosts— He is the King of Glory. Selah
+PSA	25	0	Of David.
 PSA	25	1	To You, O LORD, I lift up my soul;
 PSA	25	2	in You, my God, I trust. Do not let me be put to shame; do not let my enemies exult over me.
 PSA	25	3	Surely none who wait for You will be put to shame; but those who are faithless without cause will be disgraced.
@@ -14190,6 +14294,7 @@ PSA	25	19	Consider my enemies, for they are many, and they hate me with vicious 
 PSA	25	20	Guard my soul and deliver me; let me not be put to shame, for I take refuge in You.
 PSA	25	21	May integrity and uprightness preserve me, because I wait for You.
 PSA	25	22	Redeem Israel, O God, from all its distress.
+PSA	26	0	Of David.
 PSA	26	1	Vindicate me, O LORD! For I have walked with integrity; I have trusted in the LORD without wavering.
 PSA	26	2	Test me, O LORD, and try me; examine my heart and mind.
 PSA	26	3	For Your loving devotion is before my eyes, and I have walked in Your truth.
@@ -14202,6 +14307,7 @@ PSA	26	9	Do not take my soul away with sinners, or my life with men of bloodshed
 PSA	26	10	in whose hands are wicked schemes, whose right hands are full of bribes.
 PSA	26	11	But I will walk with integrity; redeem me and be merciful to me.
 PSA	26	12	My feet stand on level ground; in the congregations I will bless the LORD.
+PSA	27	0	Of David.
 PSA	27	1	The LORD is my light and my salvation— whom shall I fear? The LORD is the stronghold of my life— whom shall I dread?
 PSA	27	2	When the wicked came upon me to devour my flesh, my enemies and foes stumbled and fell.
 PSA	27	3	Though an army encamps around me, my heart will not fear; though a war breaks out against me, I will keep my trust.
@@ -14216,6 +14322,7 @@ PSA	27	11	Teach me Your way, O LORD, and lead me on a level path, because of my 
 PSA	27	12	Do not hand me over to the will of my foes, for false witnesses rise up against me, breathing out violence.
 PSA	27	13	Still I am certain to see the goodness of the LORD in the land of the living.
 PSA	27	14	Wait patiently for the LORD; be strong and courageous. Wait patiently for the LORD!
+PSA	28	0	Of David.
 PSA	28	1	To You, O LORD, I call; be not deaf to me, O my Rock. For if You remain silent, I will be like those descending to the Pit.
 PSA	28	2	Hear my cry for mercy when I call to You for help, when I lift up my hands toward Your holy sanctuary.
 PSA	28	3	Do not drag me away with the wicked, and with the workers of iniquity, who speak peace to their neighbors while malice is in their hearts.
@@ -14225,6 +14332,7 @@ PSA	28	6	Blessed be the LORD, for He has heard my cry for mercy.
 PSA	28	7	The LORD is my strength and my shield; my heart trusts in Him, and I am helped. Therefore my heart rejoices, and I give thanks to Him with my song.
 PSA	28	8	The LORD is the strength of His people, a stronghold of salvation for His anointed.
 PSA	28	9	Save Your people and bless Your inheritance; shepherd them and carry them forever.
+PSA	29	0	A Psalm of David.
 PSA	29	1	Ascribe to the LORD, O heavenly beings, ascribe to the LORD glory and strength.
 PSA	29	2	Ascribe to the LORD the glory due His name; worship the LORD in the splendor of His holiness.
 PSA	29	3	The voice of the LORD is over the waters; the God of glory thunders; the LORD is heard over many waters.
@@ -14236,6 +14344,7 @@ PSA	29	8	The voice of the LORD shakes the wilderness; the LORD shakes the Wilder
 PSA	29	9	The voice of the LORD twists the oaks and strips the forests bare. And in His temple all cry, “Glory!”
 PSA	29	10	The LORD sits enthroned over the flood; the LORD is enthroned as King forever.
 PSA	29	11	The LORD gives His people strength; the LORD blesses His people with peace.
+PSA	30	0	A Psalm. A song for the dedication of the temple. Of David.
 PSA	30	1	I will exalt You, O LORD, for You have lifted me up and have not allowed my foes to rejoice over me.
 PSA	30	2	O LORD my God, I cried to You for help, and You healed me.
 PSA	30	3	O LORD, You pulled me up from Sheol; You spared me from descending into the Pit.
@@ -14248,6 +14357,7 @@ PSA	30	9	“What gain is there in my bloodshed, in my descent to the Pit? Will t
 PSA	30	10	Hear me, O LORD, and have mercy; O LORD, be my helper.”
 PSA	30	11	You turned my mourning into dancing; You peeled off my sackcloth and clothed me with joy,
 PSA	30	12	that my heart may sing Your praises and not be silent. O LORD my God, I will give thanks forever.
+PSA	31	0	For the choirmaster. A Psalm of David.
 PSA	31	1	In You, O LORD, I have taken refuge; let me never be put to shame; save me by Your righteousness.
 PSA	31	2	Incline Your ear to me; come quickly to my rescue. Be my rock of refuge, the stronghold of my deliverance.
 PSA	31	3	For You are my rock and my fortress; lead me and guide me for the sake of Your name.
@@ -14272,6 +14382,7 @@ PSA	31	21	Blessed be the LORD, for He has shown me His loving devotion in a city
 PSA	31	22	In my alarm I said, “I am cut off from Your sight!” But You heard my plea for mercy when I called to You for help.
 PSA	31	23	Love the LORD, all His saints. The LORD preserves the faithful, but fully repays the arrogant.
 PSA	31	24	Be strong and courageous, all you who hope in the LORD.
+PSA	32	0	Of David. A Maskil.
 PSA	32	1	Blessed is he whose transgressions are forgiven, whose sins are covered.
 PSA	32	2	Blessed is the man whose iniquity the LORD does not count against him, in whose spirit there is no deceit.
 PSA	32	3	When I kept silent, my bones became brittle from my groaning all day long.
@@ -14305,6 +14416,7 @@ PSA	33	19	to deliver them from death and keep them alive in famine.
 PSA	33	20	Our soul waits for the LORD; He is our help and our shield.
 PSA	33	21	For our hearts rejoice in Him, since we trust in His holy name.
 PSA	33	22	May Your loving devotion rest on us, O LORD, as we put our hope in You.
+PSA	34	0	Of David, when he pretended to be insane before Abimelech, so that the king drove him away.
 PSA	34	1	I will bless the LORD at all times; His praise will always be on my lips.
 PSA	34	2	My soul boasts in the LORD; let the oppressed hear and rejoice.
 PSA	34	3	Magnify the LORD with me; let us exalt His name together.
@@ -14327,6 +14439,7 @@ PSA	34	19	Many are the afflictions of the righteous, but the LORD delivers him f
 PSA	34	20	He protects all his bones; not one of them will be broken.
 PSA	34	21	Evil will slay the wicked, and the haters of the righteous will be condemned.
 PSA	34	22	The LORD redeems His servants, and none who take refuge in Him will be condemned.
+PSA	35	0	Of David.
 PSA	35	1	Contend with my opponents, O LORD; fight against those who fight against me.
 PSA	35	2	Take up Your shield and buckler; arise and come to my aid.
 PSA	35	3	Draw the spear and javelin against my pursuers; say to my soul: “I am your salvation.”
@@ -14355,6 +14468,7 @@ PSA	35	25	Let them not say in their hearts, “Aha, just what we wanted!” Let 
 PSA	35	26	May those who gloat in my distress be ashamed and confounded; may those who exalt themselves over me be clothed in shame and reproach.
 PSA	35	27	May those who favor my vindication shout for joy and gladness; may they always say, “Exalted be the LORD who delights in His servant’s well-being.”
 PSA	35	28	Then my tongue will proclaim Your righteousness and Your praises all day long.
+PSA	36	0	For the choirmaster. A Psalm of David, the servant of the LORD.
 PSA	36	1	An oracle is in my heart regarding the transgression of the wicked man: There is no fear of God before his eyes.
 PSA	36	2	For his eyes are too full of conceit to detect or hate his own sin.
 PSA	36	3	The words of his mouth are wicked and deceitful; he has ceased to be wise and well-doing.
@@ -14367,6 +14481,7 @@ PSA	36	9	For with You is the fountain of life; in Your light we see light.
 PSA	36	10	Extend Your loving devotion to those who know You, and Your righteousness to the upright in heart.
 PSA	36	11	Let not the foot of the proud come against me, nor the hand of the wicked drive me away.
 PSA	36	12	There the evildoers lie fallen, thrown down and unable to rise.
+PSA	37	0	Of David.
 PSA	37	1	Do not fret over those who do evil; do not envy those who do wrong.
 PSA	37	2	For they wither quickly like grass and wilt like tender plants.
 PSA	37	3	Trust in the LORD and do good; dwell in the land and cultivate faithfulness.
@@ -14407,6 +14522,7 @@ PSA	37	37	Consider the blameless and observe the upright, for posterity awaits t
 PSA	37	38	But the transgressors will all be destroyed; the future of the wicked will be cut off.
 PSA	37	39	The salvation of the righteous is from the LORD; He is their stronghold in time of trouble.
 PSA	37	40	The LORD helps and delivers them; He rescues and saves them from the wicked, because they take refuge in Him.
+PSA	38	0	A Psalm of David, for remembrance.
 PSA	38	1	O LORD, do not rebuke me in Your anger or discipline me in Your wrath.
 PSA	38	2	For Your arrows have pierced me deeply, and Your hand has pressed down on me.
 PSA	38	3	There is no soundness in my body because of Your anger; there is no rest in my bones because of my sin.
@@ -14429,6 +14545,7 @@ PSA	38	19	Many are my enemies without cause, and many hate me without reason.
 PSA	38	20	Those who repay my good with evil attack me for pursuing the good.
 PSA	38	21	Do not forsake me, O LORD; be not far from me, O my God.
 PSA	38	22	Come quickly to help me, O Lord my Savior.
+PSA	39	0	For the choirmaster. For Jeduthun. A Psalm of David.
 PSA	39	1	I said, “I will watch my ways so that I will not sin with my tongue; I will guard my mouth with a muzzle as long as the wicked are present.”
 PSA	39	2	I was speechless and still; I remained silent, even from speaking good, and my sorrow was stirred.
 PSA	39	3	My heart grew hot within me; as I mused, the fire burned. Then I spoke with my tongue:
@@ -14442,6 +14559,7 @@ PSA	39	10	Remove Your scourge from me; I am perishing by the force of Your hand.
 PSA	39	11	You discipline and correct a man for his iniquity, consuming like a moth what he holds dear; surely each man is but a vapor. Selah
 PSA	39	12	Hear my prayer, O LORD, and give ear to my cry for help; do not be deaf to my weeping. For I am a foreigner dwelling with You, a stranger like all my fathers.
 PSA	39	13	Turn Your gaze away from me, that I may again be cheered before I depart and am no more.”
+PSA	40	0	For the choirmaster. A Psalm of David.
 PSA	40	1	I waited patiently for the LORD; He inclined to me and heard my cry.
 PSA	40	2	He lifted me up from the pit of despair, out of the miry clay; He set my feet upon a rock, and made my footsteps firm.
 PSA	40	3	He put a new song in my mouth, a hymn of praise to our God. Many will see and fear and put their trust in the LORD.
@@ -14459,6 +14577,7 @@ PSA	40	14	May those who seek my life be ashamed and confounded; may those who wi
 PSA	40	15	May those who say to me, “Aha, aha!” be appalled at their own shame.
 PSA	40	16	May all who seek You rejoice and be glad in You; may those who love Your salvation always say, “The LORD be magnified!”
 PSA	40	17	But I am poor and needy; may the Lord think of me. You are my helper and deliverer; O my God, do not delay.
+PSA	41	0	For the choirmaster. A Psalm of David.
 PSA	41	1	Blessed is the one who cares for the poor; the LORD will deliver him in the day of trouble.
 PSA	41	2	The LORD will protect and preserve him; He will bless him in the land and refuse to surrender him to the will of his foes.
 PSA	41	3	The LORD will sustain him on his bed of illness and restore him from his bed of sickness.
@@ -14472,6 +14591,7 @@ PSA	41	10	But You, O LORD, be gracious to me and raise me up, that I may repay t
 PSA	41	11	By this I know that You delight in me, for my enemy does not triumph over me.
 PSA	41	12	In my integrity You uphold me and set me in Your presence forever.
 PSA	41	13	Blessed be the LORD, the God of Israel, from everlasting to everlasting. Amen and Amen.
+PSA	42	0	For the choirmaster. A Maskil of the sons of Korah.
 PSA	42	1	As the deer pants for streams of water, so my soul longs after You, O God.
 PSA	42	2	My soul thirsts for God, the living God. When shall I come and appear in God’s presence?
 PSA	42	3	My tears have been my food both day and night, while men ask me all day long, “Where is your God?”
@@ -14488,6 +14608,7 @@ PSA	43	2	For You are the God of my refuge. Why have You rejected me? Why must I 
 PSA	43	3	Send out Your light and Your truth; let them lead me. Let them bring me to Your holy mountain, and to the place where You dwell.
 PSA	43	4	Then I will go to the altar of God, to God, my greatest joy. I will praise You with the harp, O God, my God.
 PSA	43	5	Why are you downcast, O my soul? Why the unease within me? Put your hope in God, for I will yet praise Him, my Savior and my God.
+PSA	44	0	For the choirmaster. A Maskil of the sons of Korah.
 PSA	44	1	We have heard with our ears, O God; our fathers have told us the work You did in their days, in the days of old.
 PSA	44	2	With Your hand You drove out the nations and planted our fathers there; You crushed the peoples and cast them out.
 PSA	44	3	For it was not by their sword that they took the land; their arm did not bring them victory. It was by Your right hand, Your arm, and the light of Your face, because You favored them.
@@ -14514,6 +14635,7 @@ PSA	44	23	Wake up, O Lord! Why are You sleeping? Arise! Do not reject us forever
 PSA	44	24	Why do You hide Your face and forget our affliction and oppression?
 PSA	44	25	For our soul has sunk to the dust; our bodies cling to the earth.
 PSA	44	26	Rise up; be our help! Redeem us on account of Your loving devotion.
+PSA	45	0	For the choirmaster. To the tune of “The Lilies.” A Maskil of the sons of Korah. A love song.
 PSA	45	1	My heart is stirred by a noble theme as I recite my verses to the king; my tongue is the pen of a skillful writer.
 PSA	45	2	You are the most handsome of men; grace has anointed your lips, since God has blessed you forever.
 PSA	45	3	Strap your sword at your side, O mighty warrior; appear in your majesty and splendor.
@@ -14531,6 +14653,7 @@ PSA	45	14	In colorful garments she is led to the king; her virgin companions are
 PSA	45	15	They are led in with joy and gladness; they enter the palace of the king.
 PSA	45	16	Your sons will succeed your fathers; you will make them princes throughout the land.
 PSA	45	17	I will commemorate your name through all generations; therefore the nations will praise you forever and ever.
+PSA	46	0	For the choirmaster. Of the sons of Korah. According to Alamoth. A song.
 PSA	46	1	God is our refuge and strength, an ever-present help in times of trouble.
 PSA	46	2	Therefore we will not fear, though the earth is transformed and the mountains are toppled into the depths of the seas,
 PSA	46	3	though their waters roar and foam and the mountains quake in the surge. Selah
@@ -14542,6 +14665,7 @@ PSA	46	8	Come, see the works of the LORD, who brings devastation upon the earth.
 PSA	46	9	He makes wars to cease throughout the earth; He breaks the bow and shatters the spear; He burns the shields in the fire.
 PSA	46	10	“Be still and know that I am God; I will be exalted among the nations, I will be exalted over the earth.”
 PSA	46	11	The LORD of Hosts is with us; the God of Jacob is our fortress. Selah
+PSA	47	0	For the choirmaster. A Psalm of the sons of Korah.
 PSA	47	1	Clap your hands, all you peoples; shout unto God with a voice of triumph.
 PSA	47	2	How awesome is the LORD Most High, the great King over all the earth!
 PSA	47	3	He subdues nations beneath us, and peoples under our feet.
@@ -14551,6 +14675,7 @@ PSA	47	6	Sing praises to God, sing praises; sing praises to our King, sing prais
 PSA	47	7	For God is King of all the earth; sing profound praises to Him.
 PSA	47	8	God reigns over the nations; God is seated on His holy throne.
 PSA	47	9	The nobles of the nations have assembled as the people of the God of Abraham; for the shields of the earth belong to God; He is highly exalted.
+PSA	48	0	A song. A Psalm of the sons of Korah.
 PSA	48	1	Great is the LORD, and greatly to be praised in the city of our God, His holy mountain.
 PSA	48	2	Beautiful in loftiness, the joy of all the earth, like the peaks of Zaphon is Mount Zion, the city of the great King.
 PSA	48	3	God is in her citadels; He has shown Himself to be a fortress.
@@ -14565,6 +14690,7 @@ PSA	48	11	Mount Zion is glad, the daughters of Judah rejoice, on account of Your
 PSA	48	12	March around Zion, encircle her, count her towers,
 PSA	48	13	consider her ramparts, tour her citadels, that you may tell the next generation.
 PSA	48	14	For this God is our God forever and ever; He will be our guide even till death.
+PSA	49	0	For the choirmaster. A Psalm of the sons of Korah.
 PSA	49	1	Hear this, all you peoples; listen, all inhabitants of the world,
 PSA	49	2	both low and high, rich and poor alike.
 PSA	49	3	My mouth will impart wisdom, and the meditation of my heart will bring understanding.
@@ -14585,6 +14711,7 @@ PSA	49	17	For when he dies, he will carry nothing away; his abundance will not f
 PSA	49	18	Though in his lifetime he blesses his soul— and men praise you when you prosper—
 PSA	49	19	he will join the generation of his fathers, who will never see the light of day.
 PSA	49	20	A man who has riches without understanding is like the beasts that perish.
+PSA	50	0	A Psalm of Asaph.
 PSA	50	1	The Mighty One, God the LORD, speaks and summons the earth from where the sun rises to where it sets.
 PSA	50	2	From Zion, perfect in beauty, God shines forth.
 PSA	50	3	Our God approaches and will not be silent! Consuming fire precedes Him, and a tempest rages around Him.
@@ -14608,6 +14735,7 @@ PSA	50	20	You sit and malign your brother; you slander your own mother’s son.
 PSA	50	21	You have done these things, and I kept silent; you thought I was just like you. But now I rebuke you and accuse you to your face.
 PSA	50	22	Now consider this, you who forget God, lest I tear you to pieces, with no one to rescue you:
 PSA	50	23	He who sacrifices a thank offering honors Me, and to him who rights his way, I will show the salvation of God.”
+PSA	51	0	For the choirmaster. A Psalm of David. When Nathan the prophet came to him after his adultery with Bathsheba.
 PSA	51	1	Have mercy on me, O God, according to Your loving devotion; according to Your great compassion, blot out my transgressions.
 PSA	51	2	Wash me clean of my iniquity and cleanse me from my sin.
 PSA	51	3	For I know my transgressions, and my sin is always before me.
@@ -14627,6 +14755,7 @@ PSA	51	16	For You do not delight in sacrifice, or I would bring it; You take no 
 PSA	51	17	The sacrifices of God are a broken spirit; a broken and a contrite heart, O God, You will not despise.
 PSA	51	18	In Your good pleasure, cause Zion to prosper; build up the walls of Jerusalem.
 PSA	51	19	Then You will delight in righteous sacrifices, in whole burnt offerings; then bulls will be offered on Your altar.
+PSA	52	0	For the choirmaster. A Maskil of David. After Doeg the Edomite went to Saul and told him, “David has gone to the house of Ahimelech.”
 PSA	52	1	Why do you boast of evil, O mighty man? The loving devotion of God endures all day long.
 PSA	52	2	Your tongue devises destruction like a sharpened razor, O worker of deceit.
 PSA	52	3	You love evil more than good, falsehood more than speaking truth. Selah
@@ -14636,12 +14765,14 @@ PSA	52	6	The righteous will see and fear; they will mock the evildoer, saying,
 PSA	52	7	“Look at the man who did not make God his refuge, but trusted in the abundance of his wealth and strengthened himself by destruction.”
 PSA	52	8	But I am like an olive tree flourishing in the house of God; I trust in the loving devotion of God forever and ever.
 PSA	52	9	I will praise You forever, because You have done it. I will wait on Your name— for it is good— in the presence of Your saints.
+PSA	53	0	For the choirmaster. According to Mahalath. A Maskil of David.
 PSA	53	1	The fool says in his heart, “There is no God.” They are corrupt; their ways are vile. There is no one who does good.
 PSA	53	2	God looks down from heaven upon the sons of men to see if any understand, if any seek God.
 PSA	53	3	All have turned away, they have together become corrupt; there is no one who does good, not even one.
 PSA	53	4	Will the workers of iniquity never learn? They devour my people like bread; they refuse to call upon God.
 PSA	53	5	There they are, overwhelmed with dread, where there was nothing to fear. For God has scattered the bones of those who besieged you. You put them to shame, for God has despised them.
 PSA	53	6	Oh, that the salvation of Israel would come from Zion! When God restores His captive people, let Jacob rejoice, let Israel be glad!
+PSA	54	0	For the choirmaster. With stringed instruments. A Maskil of David. When the Ziphites went to Saul and said, “Is David not hiding among us?”
 PSA	54	1	Save me, O God, by Your name, and vindicate me by Your might!
 PSA	54	2	Hear my prayer, O God; listen to the words of my mouth.
 PSA	54	3	For strangers rise up against me, and ruthless men seek my life— men with no regard for God. Selah
@@ -14649,6 +14780,7 @@ PSA	54	4	Surely God is my helper; the Lord is the sustainer of my soul.
 PSA	54	5	He will reward my enemies with evil. In Your faithfulness, destroy them.
 PSA	54	6	Freely I will sacrifice to You; I will praise Your name, O LORD, for it is good.
 PSA	54	7	For He has delivered me from every trouble, and my eyes have stared down my foes.
+PSA	55	0	For the choirmaster. With stringed instruments. A Maskil of David.
 PSA	55	1	Listen to my prayer, O God, and do not ignore my plea.
 PSA	55	2	Attend to me and answer me. I am restless in my complaint, and distraught
 PSA	55	3	at the voice of the enemy, at the pressure of the wicked. For they release disaster upon me and revile me in their anger.
@@ -14672,6 +14804,7 @@ PSA	55	20	My companion attacks his friends; he violates his covenant.
 PSA	55	21	His speech is smooth as butter, but war is in his heart. His words are softer than oil, yet they are swords unsheathed.
 PSA	55	22	Cast your burden upon the LORD and He will sustain you; He will never let the righteous be shaken.
 PSA	55	23	But You, O God, will bring them down to the Pit of destruction; men of bloodshed and deceit will not live out half their days. But I will trust in You.
+PSA	56	0	For the choirmaster. To the tune of “A Dove on Distant Oaks.” A Miktam of David, when the Philistines seized him in Gath.
 PSA	56	1	Be merciful to me, O God, for men are hounding me; all day they press their attack.
 PSA	56	2	My enemies pursue me all day long, for many proudly assail me.
 PSA	56	3	When I am afraid, I put my trust in You.
@@ -14685,6 +14818,7 @@ PSA	56	10	In God, whose word I praise, in the LORD, whose word I praise,
 PSA	56	11	in God I trust; I will not be afraid. What can man do to me?
 PSA	56	12	Your vows are upon me, O God; I will render thank offerings to You.
 PSA	56	13	For You have delivered my soul from death, and my feet from stumbling, that I may walk before God in the light of life.
+PSA	57	0	For the choirmaster. To the tune of “Do Not Destroy.” A Miktam of David, when he fled from Saul into the cave.
 PSA	57	1	Have mercy on me, O God, have mercy, for in You my soul takes refuge. In the shadow of Your wings I will take shelter until the danger has passed.
 PSA	57	2	I cry out to God Most High, to God who fulfills His purpose for me.
 PSA	57	3	He reaches down from heaven and saves me; He rebukes those who trample me. Selah God sends forth His loving devotion and His truth.
@@ -14696,6 +14830,7 @@ PSA	57	8	Awake, my glory! Awake, O harp and lyre! I will awaken the dawn.
 PSA	57	9	I will praise You, O Lord, among the nations; I will sing Your praises among the peoples.
 PSA	57	10	For Your loving devotion reaches to the heavens, and Your faithfulness to the clouds.
 PSA	57	11	Be exalted, O God, above the heavens; may Your glory cover all the earth.
+PSA	58	0	For the choirmaster. To the tune of “Do Not Destroy.” A Miktam of David.
 PSA	58	1	Do you indeed speak justly, O rulers? Do you judge uprightly, O sons of men?
 PSA	58	2	No, in your hearts you devise injustice; with your hands you mete out violence on the earth.
 PSA	58	3	The wicked are estranged from the womb; the liars go astray from birth.
@@ -14707,6 +14842,7 @@ PSA	58	8	Like a slug that dissolves in its slime, like a woman’s stillborn chi
 PSA	58	9	Before your pots can feel the burning thorns— whether green or dry— He will sweep them away.
 PSA	58	10	The righteous will rejoice when they see they are avenged; they will wash their feet in the blood of the wicked.
 PSA	58	11	Then men will say, “There is surely a reward for the righteous! There is surely a God who judges the earth!”
+PSA	59	0	For the choirmaster. To the tune of “Do Not Destroy.” A Miktam of David, when Saul sent men to watch David’s house in order to kill him.
 PSA	59	1	Deliver me from my enemies, O my God; protect me from those who rise against me.
 PSA	59	2	Deliver me from workers of iniquity, and save me from men of bloodshed.
 PSA	59	3	See how they lie in wait for me. Fierce men conspire against me for no transgression or sin of my own, O LORD.
@@ -14724,6 +14860,7 @@ PSA	59	14	They return in the evening, snarling like dogs and prowling around the
 PSA	59	15	They scavenge for food, and growl if they are not satisfied.
 PSA	59	16	But I will sing of Your strength and proclaim Your loving devotion in the morning. For You are my fortress, my refuge in times of trouble.
 PSA	59	17	To You, O my strength, I sing praises, for You, O God, are my fortress, my God of loving devotion.
+PSA	60	0	For the choirmaster. To the tune of “The Lily of the Covenant.” A Miktam of David for instruction. When he fought Aram-naharaim and Aram-zobah, and Joab returned and struck down 12,000 Edomites in the Valley of Salt.
 PSA	60	1	You have rejected us, O God; You have broken us; You have been angry; restore us!
 PSA	60	2	You have shaken the land and torn it open. Heal its fractures, for it is quaking.
 PSA	60	3	You have shown Your people hardship; we are staggered from the wine You made us drink.
@@ -14736,6 +14873,7 @@ PSA	60	9	Who will bring me to the fortified city? Who will lead me to Edom?
 PSA	60	10	Have You not rejected us, O God? Will You no longer march out, O God, with our armies?
 PSA	60	11	Give us aid against the enemy, for the help of man is worthless.
 PSA	60	12	With God we will perform with valor, and He will trample our enemies.
+PSA	61	0	For the choirmaster. With stringed instruments. Of David.
 PSA	61	1	Hear my cry, O God; attend to my prayer.
 PSA	61	2	From the ends of the earth I call out to You whenever my heart is faint. Lead me to the rock that is higher than I.
 PSA	61	3	For You have been my refuge, a tower of strength against the enemy.
@@ -14744,6 +14882,7 @@ PSA	61	5	For You have heard my vows, O God; You have given me the inheritance re
 PSA	61	6	Increase the days of the king’s life; may his years span many generations.
 PSA	61	7	May he sit enthroned in God’s presence forever; appoint Your loving devotion and Your faithfulness to guard him.
 PSA	61	8	Then I will ever sing praise to Your name and fulfill my vows day by day.
+PSA	62	0	For the choirmaster. According to Jeduthun. A Psalm of David.
 PSA	62	1	In God alone my soul finds rest; my salvation comes from Him.
 PSA	62	2	He alone is my rock and my salvation. He is my fortress; I will never be shaken.
 PSA	62	3	How long will you threaten a man? Will all of you throw him down like a leaning wall or a tottering fence?
@@ -14756,6 +14895,7 @@ PSA	62	9	Lowborn men are but a vapor, the exalted but a lie. Weighed on the scal
 PSA	62	10	Place no trust in extortion, or false hope in stolen goods. If your riches increase, do not set your heart upon them.
 PSA	62	11	God has spoken once; I have heard this twice: that power belongs to God,
 PSA	62	12	and loving devotion to You, O Lord. For You will repay each man according to his deeds.
+PSA	63	0	A Psalm of David, when he was in the Wilderness of Judah.
 PSA	63	1	O God, You are my God. Earnestly I seek You; my soul thirsts for You. My body yearns for You in a dry and weary land without water.
 PSA	63	2	So I have seen You in the sanctuary and beheld Your power and glory.
 PSA	63	3	Because Your loving devotion is better than life, my lips will glorify You.
@@ -14767,6 +14907,7 @@ PSA	63	8	My soul clings to You; Your right hand upholds me.
 PSA	63	9	But those who seek my life to destroy it will go into the depths of the earth.
 PSA	63	10	They will fall to the power of the sword; they will become a portion for foxes.
 PSA	63	11	But the king will rejoice in God; all who swear by Him will exult, for the mouths of liars will be shut.
+PSA	64	0	For the choirmaster. A Psalm of David.
 PSA	64	1	Hear, O God, my voice of complaint; preserve my life from dread of the enemy.
 PSA	64	2	Hide me from the scheming of the wicked, from the mob of workers of iniquity,
 PSA	64	3	who sharpen their tongues like swords and aim their bitter words like arrows,
@@ -14777,6 +14918,7 @@ PSA	64	7	But God will shoot them with arrows; suddenly they will be wounded.
 PSA	64	8	They will be made to stumble, their own tongues turned against them. All who see will shake their heads.
 PSA	64	9	Then all mankind will fear and proclaim the work of God; so they will ponder what He has done.
 PSA	64	10	Let the righteous rejoice in the LORD and take refuge in Him; let all the upright in heart exult.
+PSA	65	0	For the choirmaster. A Psalm of David. A song.
 PSA	65	1	Praise awaits You, O God, in Zion; to You our vows will be fulfilled.
 PSA	65	2	O You who listen to prayer, all people will come to You.
 PSA	65	3	When iniquities prevail against me, You atone for our transgressions.
@@ -14790,6 +14932,7 @@ PSA	65	10	You soak its furrows and level its ridges; You soften it with showers 
 PSA	65	11	You crown the year with Your bounty, and Your paths overflow with plenty.
 PSA	65	12	The pastures of the wilderness overflow; the hills are robed with joy.
 PSA	65	13	The pastures are clothed with flocks, and the valleys are decked with grain. They shout in triumph; indeed, they sing.
+PSA	66	0	For the choirmaster. A song. A Psalm.
 PSA	66	1	Make a joyful noise to God, all the earth!
 PSA	66	2	Sing the glory of His name; make His praise glorious.
 PSA	66	3	Say to God, “How awesome are Your deeds! So great is Your power that Your enemies cower before You.
@@ -14810,6 +14953,7 @@ PSA	66	17	I cried out to Him with my mouth and praised Him with my tongue.
 PSA	66	18	If I had cherished iniquity in my heart, the Lord would not have listened.
 PSA	66	19	But God has surely heard; He has attended to the sound of my prayer.
 PSA	66	20	Blessed be God, who has not rejected my prayer or withheld from me His loving devotion!
+PSA	67	0	For the choirmaster. With stringed instruments. A Psalm. A song.
 PSA	67	1	May God be gracious to us and bless us, and cause His face to shine upon us, Selah
 PSA	67	2	that Your ways may be known on earth, Your salvation among all nations.
 PSA	67	3	Let the peoples praise You, O God; let all the peoples praise You.
@@ -14817,6 +14961,7 @@ PSA	67	4	Let the nations be glad and sing for joy, for You judge the peoples jus
 PSA	67	5	Let the peoples praise You, O God; let all the peoples praise You.
 PSA	67	6	The earth has yielded its harvest; God, our God, blesses us.
 PSA	67	7	God blesses us, that all the ends of the earth shall fear Him.
+PSA	68	0	For the choirmaster. A Psalm of David. A song.
 PSA	68	1	God arises. His enemies are scattered, and those who hate Him flee His presence.
 PSA	68	2	As smoke is blown away, You will drive them out; as wax melts before the fire, the wicked will perish in the presence of God.
 PSA	68	3	But the righteous will be glad and rejoice before God; they will celebrate with joy.
@@ -14852,6 +14997,7 @@ PSA	68	32	Sing to God, O kingdoms of the earth; sing praises to the Lord— Sela
 PSA	68	33	to Him who rides upon the highest heavens of old; behold, His mighty voice resounds.
 PSA	68	34	Ascribe the power to God, whose majesty is over Israel, whose strength is in the skies.
 PSA	68	35	O God, You are awesome in Your sanctuary; the God of Israel Himself gives strength and power to His people. Blessed be God!
+PSA	69	0	For the choirmaster. To the tune of “Lilies.” Of David.
 PSA	69	1	Save me, O God, for the waters are up to my neck.
 PSA	69	2	I have sunk into the miry depths, where there is no footing; I have drifted into deep waters, where the flood engulfs me.
 PSA	69	3	I am weary from my crying; my throat is parched. My eyes fail, looking for my God.
@@ -14888,6 +15034,7 @@ PSA	69	33	For the LORD listens to the needy and does not despise His captive peo
 PSA	69	34	Let heaven and earth praise Him, the seas and everything that moves in them.
 PSA	69	35	For God will save Zion and rebuild the cities of Judah, that they may dwell there and possess it.
 PSA	69	36	The descendants of His servants will inherit it, and those who love His name will settle in it.
+PSA	70	0	For the choirmaster. Of David. To bring remembrance.
 PSA	70	1	Make haste, O God, to deliver me! Hurry, O LORD, to help me!
 PSA	70	2	May those who seek my life be ashamed and confounded; may those who wish me harm be repelled and humiliated.
 PSA	70	3	May those who say, “Aha, aha!” retreat because of their shame.
@@ -14917,6 +15064,7 @@ PSA	71	21	You will increase my honor and comfort me once again.
 PSA	71	22	So I will praise You with the harp for Your faithfulness, O my God; I will sing praise to You with the lyre, O Holy One of Israel.
 PSA	71	23	When I sing praise to You my lips will shout for joy, along with my soul, which You have redeemed.
 PSA	71	24	My tongue will indeed proclaim Your righteousness all day long, for those who seek my harm are disgraced and confounded.
+PSA	72	0	Of Solomon.
 PSA	72	1	Endow the king with Your justice, O God, and the son of the king with Your righteousness.
 PSA	72	2	May he judge Your people with righteousness and Your afflicted with justice.
 PSA	72	3	May the mountains bring peace to the people, and the hills bring righteousness.
@@ -14937,6 +15085,7 @@ PSA	72	17	May his name endure forever; may his name continue as long as the sun 
 PSA	72	18	Blessed be the LORD God, the God of Israel, who alone does marvelous deeds.
 PSA	72	19	And blessed be His glorious name forever; may all the earth be filled with His glory. Amen and amen.
 PSA	72	20	Thus conclude the prayers of David son of Jesse.
+PSA	73	0	A Psalm of Asaph.
 PSA	73	1	Surely God is good to Israel, to those who are pure in heart.
 PSA	73	2	But as for me, my feet had almost stumbled; my steps had nearly slipped.
 PSA	73	3	For I envied the arrogant when I saw the prosperity of the wicked.
@@ -14965,6 +15114,7 @@ PSA	73	25	Whom have I in heaven but You? And on earth I desire no one besides Yo
 PSA	73	26	My flesh and my heart may fail, but God is the strength of my heart and my portion forever.
 PSA	73	27	Those far from You will surely perish; You destroy all who are unfaithful to You.
 PSA	73	28	But as for me, it is good to draw near to God. I have made the Lord GOD my refuge, that I may proclaim all Your works.
+PSA	74	0	A Maskil of Asaph.
 PSA	74	1	Why have You rejected us forever, O God? Why does Your anger smolder against the sheep of Your pasture?
 PSA	74	2	Remember Your congregation, which You purchased long ago and redeemed as the tribe of Your inheritance— Mount Zion where You dwell.
 PSA	74	3	Turn Your steps to the everlasting ruins, to everything in the sanctuary the enemy has destroyed.
@@ -14988,6 +15138,7 @@ PSA	74	20	Consider Your covenant, for haunts of violence fill the dark places of
 PSA	74	21	Do not let the oppressed retreat in shame; may the poor and needy praise Your name.
 PSA	74	22	Rise up, O God; defend Your cause! Remember how the fool mocks You all day long.
 PSA	74	23	Do not disregard the clamor of Your adversaries, the uproar of Your enemies that ascends continually.
+PSA	75	0	For the choirmaster: To the tune of “Do Not Destroy.” A Psalm of Asaph. A song.
 PSA	75	1	We give thanks to You, O God; we give thanks, for Your Name is near. The people declare Your wondrous works.
 PSA	75	2	“When I choose a time, I will judge fairly.
 PSA	75	3	When the earth and all its dwellers quake, it is I who bear up its pillars. Selah
@@ -14998,6 +15149,7 @@ PSA	75	7	but it is God who judges; He brings down one and exalts another.
 PSA	75	8	For a cup is in the hand of the LORD, full of foaming wine mixed with spices. He pours from His cup, and all the wicked of the earth drink it down to the dregs.
 PSA	75	9	But I will proclaim Him forever; I will sing praise to the God of Jacob.
 PSA	75	10	“All the horns of the wicked I will cut off, but the horns of the righteous will be exalted.”
+PSA	76	0	For the choirmaster. With stringed instruments. A Psalm of Asaph. A song.
 PSA	76	1	God is known in Judah; His name is great in Israel.
 PSA	76	2	His tent is in Salem, His dwelling place in Zion.
 PSA	76	3	There He shattered the flaming arrows, the shield and sword and weapons of war. Selah
@@ -15010,6 +15162,7 @@ PSA	76	9	when God rose up to judge, to save all the lowly of the earth. Selah
 PSA	76	10	Even the wrath of man shall praise You; with the survivors of wrath You will clothe Yourself.
 PSA	76	11	Make and fulfill your vows to the LORD your God; let all the neighboring lands bring tribute to Him who is to be feared.
 PSA	76	12	He breaks the spirits of princes; He is feared by the kings of the earth.
+PSA	77	0	For the choirmaster. According to Jeduthun. A Psalm of Asaph.
 PSA	77	1	I cried out to God; I cried aloud to God to hear me.
 PSA	77	2	In the day of trouble I sought the Lord; through the night my outstretched hands did not grow weary; my soul refused to be comforted.
 PSA	77	3	I remembered You, O God, and I groaned; I mused and my spirit grew faint. Selah
@@ -15030,6 +15183,7 @@ PSA	77	17	The clouds poured down water; the skies resounded with thunder; Your a
 PSA	77	18	Your thunder resounded in the whirlwind; the lightning lit up the world; the earth trembled and quaked.
 PSA	77	19	Your path led through the sea, Your way through the mighty waters, but Your footprints were not to be found.
 PSA	77	20	You led Your people like a flock by the hand of Moses and Aaron.
+PSA	78	0	A Maskil of Asaph.
 PSA	78	1	Give ear, O my people, to my instruction; listen to the words of my mouth.
 PSA	78	2	I will open my mouth in parables; I will utter things hidden from the beginning,
 PSA	78	3	that we have heard and known and our fathers have relayed to us.
@@ -15102,6 +15256,7 @@ PSA	78	69	He built His sanctuary like the heights, like the earth He has establi
 PSA	78	70	He chose David His servant and took him from the sheepfolds;
 PSA	78	71	from tending the ewes He brought him to be shepherd of His people Jacob, of Israel His inheritance.
 PSA	78	72	So David shepherded them with integrity of heart and guided them with skillful hands.
+PSA	79	0	A Psalm of Asaph.
 PSA	79	1	The nations, O God, have invaded Your inheritance; they have defiled Your holy temple and reduced Jerusalem to rubble.
 PSA	79	2	They have given the corpses of Your servants as food to the birds of the air, the flesh of Your saints to the beasts of the earth.
 PSA	79	3	They have poured out their blood like water all around Jerusalem, and there is no one to bury the dead.
@@ -15115,6 +15270,7 @@ PSA	79	10	Why should the nations ask, “Where is their God?” Before our eyes,
 PSA	79	11	May the groans of the captives reach You; by the strength of Your arm preserve those condemned to death.
 PSA	79	12	Pay back into the laps of our neighbors sevenfold the reproach they hurled at You, O Lord.
 PSA	79	13	Then we Your people, the sheep of Your pasture, will thank You forever; from generation to generation we will declare Your praise.
+PSA	80	0	For the choirmaster. To the tune of “The Lilies of the Covenant.” A Psalm of Asaph.
 PSA	80	1	Hear us, O Shepherd of Israel, who leads Joseph like a flock; You who sit enthroned between the cherubim, shine forth
 PSA	80	2	before Ephraim, Benjamin, and Manasseh. Rally Your mighty power and come to save us.
 PSA	80	3	Restore us, O God, and cause Your face to shine upon us, that we may be saved.
@@ -15134,6 +15290,7 @@ PSA	80	16	Your vine has been cut down and burned; they perish at the rebuke of Y
 PSA	80	17	Let Your hand be upon the man at Your right hand, on the son of man You have raised up for Yourself.
 PSA	80	18	Then we will not turn away from You; revive us, and we will call on Your name.
 PSA	80	19	Restore us, O LORD God of Hosts; cause Your face to shine upon us, that we may be saved.
+PSA	81	0	For the choirmaster. According to Gittith. Of Asaph.
 PSA	81	1	Sing for joy to God our strength; make a joyful noise to the God of Jacob.
 PSA	81	2	Lift up a song, strike the tambourine, play the sweet-sounding harp and lyre.
 PSA	81	3	Sound the ram’s horn at the New Moon, and at the full moon on the day of our Feast.
@@ -15150,6 +15307,7 @@ PSA	81	13	If only My people would listen to Me, if Israel would follow My ways,
 PSA	81	14	how soon I would subdue their enemies and turn My hand against their foes!
 PSA	81	15	Those who hate the LORD would feign obedience, and their doom would last forever.
 PSA	81	16	But I would feed you the finest wheat; with honey from the rock I would satisfy you.”
+PSA	82	0	A Psalm of Asaph.
 PSA	82	1	God presides in the divine assembly; He renders judgment among the gods:
 PSA	82	2	“How long will you judge unjustly and show partiality to the wicked? Selah
 PSA	82	3	Defend the cause of the weak and fatherless; uphold the rights of the afflicted and oppressed.
@@ -15158,6 +15316,7 @@ PSA	82	5	They do not know or understand; they wander in the darkness; all the fo
 PSA	82	6	I have said, ‘You are gods; you are all sons of the Most High.’
 PSA	82	7	But like mortals you will die, and like rulers you will fall.”
 PSA	82	8	Arise, O God, judge the earth, for all the nations are Your inheritance.
+PSA	83	0	A song. A Psalm of Asaph.
 PSA	83	1	O God, be not silent; be not speechless; be not still, O God.
 PSA	83	2	See how Your enemies rage, how Your foes have reared their heads.
 PSA	83	3	With cunning they scheme against Your people and conspire against those You cherish,
@@ -15176,6 +15335,7 @@ PSA	83	15	so pursue them with Your tempest, and terrify them with Your storm.
 PSA	83	16	Cover their faces with shame, that they may seek Your name, O LORD.
 PSA	83	17	May they be ever ashamed and terrified; may they perish in disgrace.
 PSA	83	18	May they know that You alone, whose name is the LORD, are Most High over all the earth.
+PSA	84	0	For the choirmaster. According to Gittith. A Psalm of the sons of Korah.
 PSA	84	1	How lovely is Your dwelling place, O LORD of Hosts!
 PSA	84	2	My soul longs, even faints, for the courts of the LORD; my heart and my flesh cry out for the living God.
 PSA	84	3	Even the sparrow has found a home, and the swallow a nest for herself, where she places her young near Your altars, O LORD of Hosts, my King and my God.
@@ -15188,6 +15348,7 @@ PSA	84	9	Take notice of our shield, O God, and look with favor on the face of Yo
 PSA	84	10	For better is one day in Your courts than a thousand elsewhere. I would rather be a doorkeeper in the house of my God than dwell in the tents of the wicked.
 PSA	84	11	For the LORD God is a sun and a shield; the LORD gives grace and glory; He withholds no good thing from those who walk with integrity.
 PSA	84	12	O LORD of Hosts, how blessed is the man who trusts in You!
+PSA	85	0	For the choirmaster. A Psalm of the sons of Korah.
 PSA	85	1	You showed favor to Your land, O LORD; You restored Jacob from captivity.
 PSA	85	2	You forgave the iniquity of Your people; You covered all their sin. Selah
 PSA	85	3	You withheld all Your fury; You turned from Your burning anger.
@@ -15201,6 +15362,7 @@ PSA	85	10	Loving devotion and faithfulness have joined together; righteousness a
 PSA	85	11	Faithfulness sprouts from the earth, and righteousness looks down from heaven.
 PSA	85	12	The LORD will indeed provide what is good, and our land will yield its increase.
 PSA	85	13	Righteousness will go before Him to prepare the way for His steps.
+PSA	86	0	A prayer of David.
 PSA	86	1	Incline Your ear, O LORD, and answer me, for I am poor and needy.
 PSA	86	2	Preserve my soul, for I am godly. You are my God; save Your servant who trusts in You.
 PSA	86	3	Be merciful to me, O Lord, for I call to You all day long.
@@ -15218,6 +15380,7 @@ PSA	86	14	The arrogant rise against me, O God; a band of ruthless men seeks my l
 PSA	86	15	But You, O Lord, are a compassionate and gracious God, slow to anger, abounding in loving devotion and faithfulness.
 PSA	86	16	Turn to me and have mercy; grant Your strength to Your servant; save the son of Your maidservant.
 PSA	86	17	Show me a sign of Your goodness, that my enemies may see and be ashamed; for You, O LORD, have helped me and comforted me.
+PSA	87	0	A Psalm of the sons of Korah. A song.
 PSA	87	1	He has founded His city on the holy mountains.
 PSA	87	2	The LORD loves the gates of Zion more than all the dwellings of Jacob.
 PSA	87	3	Glorious things are ascribed to you, O city of God. Selah
@@ -15225,6 +15388,7 @@ PSA	87	4	“I will mention Rahab and Babylon among those who know Me— along wi
 PSA	87	5	And it will be said of Zion: “This one and that one were born in her, and the Most High Himself will establish her.”
 PSA	87	6	The LORD will record in the register of the peoples: “This one was born in Zion.” Selah
 PSA	87	7	Singers and pipers will proclaim, “All my springs of joy are in You.”
+PSA	88	0	A song. A Psalm of the sons of Korah. For the choirmaster. According to Mahalath Leannoth. A Maskil of Heman the Ezrahite.
 PSA	88	1	O LORD, the God of my salvation, day and night I cry out before You.
 PSA	88	2	May my prayer come before You; incline Your ear to my cry.
 PSA	88	3	For my soul is full of troubles, and my life draws near to Sheol.
@@ -15243,6 +15407,7 @@ PSA	88	15	From my youth I was afflicted and near death. I have borne Your terror
 PSA	88	16	Your wrath has swept over me; Your terrors have destroyed me.
 PSA	88	17	All day long they engulf me like water; they enclose me on every side.
 PSA	88	18	You have removed my beloved and my friend; darkness is my closest companion.
+PSA	89	0	A Maskil of Ethan the Ezrahite.
 PSA	89	1	I will sing of the loving devotion of the LORD forever; with my mouth I will proclaim Your faithfulness to all generations.
 PSA	89	2	For I have said, “Loving devotion is built up forever; in the heavens You establish Your faithfulness.”
 PSA	89	3	You said, “I have made a covenant with My chosen one, I have sworn to David My servant:
@@ -15295,6 +15460,7 @@ PSA	89	49	Where, O Lord, is Your loving devotion of old, which You faithfully sw
 PSA	89	50	Remember, O Lord, the reproach of Your servants, which I bear in my heart from so many people—
 PSA	89	51	how Your enemies have taunted, O LORD, and have mocked every step of Your anointed one!
 PSA	89	52	Blessed be the LORD forever! Amen and amen.
+PSA	90	0	A prayer of Moses the man of God.
 PSA	90	1	Lord, You have been our dwelling place through all generations.
 PSA	90	2	Before the mountains were born or You brought forth the earth and the world, from everlasting to everlasting You are God.
 PSA	90	3	You return man to dust, saying, “Return, O sons of mortals.”
@@ -15328,6 +15494,7 @@ PSA	91	13	You will tread on the lion and cobra; you will trample the young lion 
 PSA	91	14	“Because he loves Me, I will deliver him; because he knows My name, I will protect him.
 PSA	91	15	When he calls out to Me, I will answer him; I will be with him in trouble. I will deliver him and honor him.
 PSA	91	16	With long life I will satisfy him and show him My salvation.”
+PSA	92	0	A Psalm. A song for the Sabbath day.
 PSA	92	1	It is good to praise the LORD, and to sing praises to Your name, O Most High,
 PSA	92	2	to proclaim Your loving devotion in the morning and Your faithfulness at night
 PSA	92	3	with the ten-stringed harp and the melody of the lyre.
@@ -15407,6 +15574,7 @@ PSA	97	9	For You, O LORD, are Most High over all the earth; You are exalted far 
 PSA	97	10	Hate evil, O you who love the LORD! He preserves the souls of His saints; He delivers them from the hand of the wicked.
 PSA	97	11	Light shines on the righteous, gladness on the upright in heart.
 PSA	97	12	Rejoice in the LORD, you righteous ones, and praise His holy name.
+PSA	98	0	A Psalm.
 PSA	98	1	Sing to the LORD a new song, for He has done wonders; His right hand and holy arm have gained Him the victory.
 PSA	98	2	The LORD has proclaimed His salvation and revealed His righteousness to the nations.
 PSA	98	3	He has remembered His love and faithfulness to the house of Israel; all the ends of the earth have seen the salvation of our God.
@@ -15425,11 +15593,13 @@ PSA	99	6	Moses and Aaron were among His priests; Samuel was among those who call
 PSA	99	7	He spoke to them from the pillar of cloud; they kept His decrees and the statutes He gave them.
 PSA	99	8	O LORD our God, You answered them. You were a forgiving God to them, yet an avenger of their misdeeds.
 PSA	99	9	Exalt the LORD our God and worship at His holy mountain, for the LORD our God is holy.
+PSA	100	0	A Psalm of thanksgiving.
 PSA	100	1	Make a joyful noise to the LORD, all the earth.
 PSA	100	2	Serve the LORD with gladness; come into His presence with joyful songs.
 PSA	100	3	Know that the LORD is God. It is He who made us, and we are His; we are His people, and the sheep of His pasture.
 PSA	100	4	Enter His gates with thanksgiving and His courts with praise; give thanks to Him and bless His name.
 PSA	100	5	For the LORD is good, and His loving devotion endures forever; His faithfulness continues to all generations.
+PSA	101	0	A Psalm of David.
 PSA	101	1	I will sing of Your loving devotion and justice; to You, O LORD, I will sing praises.
 PSA	101	2	I will ponder the way that is blameless— when will You come to me? I will walk in my house with integrity of heart.
 PSA	101	3	I will set no worthless thing before my eyes. I hate the work of those who fall away; it shall not cling to me.
@@ -15438,6 +15608,7 @@ PSA	101	5	Whoever slanders his neighbor in secret, I will put to silence; the on
 PSA	101	6	My eyes favor the faithful of the land, that they may dwell with me; he who walks in the way of integrity shall minister to me.
 PSA	101	7	No one who practices deceit shall dwell in my house; no one who tells lies shall stand in my presence.
 PSA	101	8	Every morning I will remove all the wicked of the land, that I may cut off every evildoer from the city of the LORD.
+PSA	102	0	A prayer of one who is afflicted, when he grows faint and pours out his lament before the LORD.
 PSA	102	1	Hear my prayer, O LORD; let my cry for help come before You.
 PSA	102	2	Do not hide Your face from me in my day of distress. Incline Your ear to me; answer me quickly when I call.
 PSA	102	3	For my days vanish like smoke, and my bones burn like glowing embers.
@@ -15466,6 +15637,7 @@ PSA	102	25	In the beginning You laid the foundations of the earth, and the heave
 PSA	102	26	They will perish, but You remain; they will all wear out like a garment. Like clothing You will change them, and they will be passed on.
 PSA	102	27	But You remain the same, and Your years will never end.
 PSA	102	28	The children of Your servants will dwell securely, and their descendants will be established before You.”
+PSA	103	0	Of David.
 PSA	103	1	Bless the LORD, O my soul; all that is within me, bless His holy name.
 PSA	103	2	Bless the LORD, O my soul, and do not forget all His kind deeds—
 PSA	103	3	He who forgives all your iniquities and heals all your diseases,
@@ -15659,6 +15831,7 @@ PSA	107	40	He pours out contempt on the nobles and makes them wander in a trackl
 PSA	107	41	But He lifts the needy from affliction and increases their families like flocks.
 PSA	107	42	The upright see and rejoice, and all iniquity shuts its mouth.
 PSA	107	43	Let him who is wise pay heed to these things and consider the loving devotion of the LORD.
+PSA	108	0	A song. A Psalm of David.
 PSA	108	1	My heart is steadfast, O God; I will sing and make music with all my being.
 PSA	108	2	Awake, O harp and lyre! I will awaken the dawn.
 PSA	108	3	I will praise You, O LORD, among the nations; I will sing Your praises among the peoples.
@@ -15672,6 +15845,7 @@ PSA	108	10	Who will bring me to the fortified city? Who will lead me to Edom?
 PSA	108	11	Have You not rejected us, O God? Will You no longer march out, O God, with our armies?
 PSA	108	12	Give us aid against the enemy, for the help of man is worthless.
 PSA	108	13	With God we will perform with valor, and He will trample our enemies.
+PSA	109	0	For the choirmaster. A Psalm of David.
 PSA	109	1	O God of my praise, be not silent.
 PSA	109	2	For wicked and deceitful mouths open against me; they speak against me with lying tongues.
 PSA	109	3	They surround me with hateful words and attack me without cause.
@@ -15703,6 +15877,7 @@ PSA	109	28	Though they curse, You will bless. When they rise up, they will be pu
 PSA	109	29	May my accusers be clothed with disgrace; may they wear their shame like a robe.
 PSA	109	30	With my mouth I will thank the LORD profusely; I will praise Him in the presence of many.
 PSA	109	31	For He stands at the right hand of the needy one, to save him from the condemners of his soul.
+PSA	110	0	A Psalm of David.
 PSA	110	1	The LORD said to my Lord: “Sit at My right hand until I make Your enemies a footstool for Your feet.”
 PSA	110	2	The LORD extends Your mighty scepter from Zion: “Rule in the midst of Your enemies.”
 PSA	110	3	Your people shall be willing on Your day of battle. Arrayed in holy splendor, from the womb of the dawn, to You belongs the dew of Your youth.
@@ -15991,6 +16166,7 @@ PSA	119	173	May Your hand be ready to help me, for I have chosen Your precepts.
 PSA	119	174	I long for Your salvation, O LORD, and Your law is my delight.
 PSA	119	175	Let me live to praise You; may Your judgments sustain me.
 PSA	119	176	I have strayed like a lost sheep; seek Your servant, for I have not forgotten Your commandments.
+PSA	120	0	A song of ascents.
 PSA	120	1	In my distress I cried to the LORD, and He answered me.
 PSA	120	2	Deliver my soul, O LORD, from lying lips and a deceitful tongue.
 PSA	120	3	What will He do to you, and what will be added to you, O deceitful tongue?
@@ -15998,6 +16174,7 @@ PSA	120	4	Sharp arrows will come from the warrior, with burning coals of the bro
 PSA	120	5	Woe to me that I dwell in Meshech, that I live among the tents of Kedar!
 PSA	120	6	Too long have I dwelt among those who hate peace.
 PSA	120	7	I am in favor of peace; but when I speak, they want war.
+PSA	121	0	A song of ascents.
 PSA	121	1	I lift up my eyes to the hills. From where does my help come?
 PSA	121	2	My help comes from the LORD, the Maker of heaven and earth.
 PSA	121	3	He will not allow your foot to slip; your Protector will not slumber.
@@ -16006,6 +16183,7 @@ PSA	121	5	The LORD is your keeper; the LORD is the shade on your right hand.
 PSA	121	6	The sun will not strike you by day, nor the moon by night.
 PSA	121	7	The LORD will guard you from all evil; He will preserve your soul.
 PSA	121	8	The LORD will watch over your coming and going, both now and forevermore.
+PSA	122	0	A song of ascents. Of David.
 PSA	122	1	I was glad when they said to me, “Let us go to the house of the LORD.”
 PSA	122	2	Our feet are standing in your gates, O Jerusalem.
 PSA	122	3	Jerusalem is built up as a city united together,
@@ -16015,10 +16193,12 @@ PSA	122	6	Pray for the peace of Jerusalem: “May those who love you prosper.
 PSA	122	7	May there be peace within your walls, and prosperity inside your fortresses.”
 PSA	122	8	For the sake of my brothers and friends, I will say, “Peace be within you.”
 PSA	122	9	For the sake of the house of the LORD our God, I will seek your prosperity.
+PSA	123	0	A song of ascents.
 PSA	123	1	I lift up my eyes to You, the One enthroned in heaven.
 PSA	123	2	As the eyes of servants look to the hand of their master, as the eyes of a maidservant look to the hand of her mistress, so our eyes are on the LORD our God until He shows us mercy.
 PSA	123	3	Have mercy on us, O LORD, have mercy, for we have endured much contempt.
 PSA	123	4	We have endured much scorn from the arrogant, much contempt from the proud.
+PSA	124	0	A song of ascents. Of David.
 PSA	124	1	If the LORD had not been on our side— let Israel now declare—
 PSA	124	2	if the LORD had not been on our side when men attacked us,
 PSA	124	3	when their anger flared against us, then they would have swallowed us alive,
@@ -16027,28 +16207,33 @@ PSA	124	5	then the raging waters would have swept us away.
 PSA	124	6	Blessed be the LORD, who has not given us as prey to their teeth.
 PSA	124	7	We have escaped like a bird from the snare of the fowler; the net is torn, and we have slipped away.
 PSA	124	8	Our help is in the name of the LORD, the Maker of heaven and earth.
+PSA	125	0	A song of ascents.
 PSA	125	1	Those who trust in the LORD are like Mount Zion. It cannot be moved; it abides forever.
 PSA	125	2	As the mountains surround Jerusalem, so the LORD surrounds His people, both now and forevermore.
 PSA	125	3	For the scepter of the wicked will not rest upon the land allotted to the righteous, so that the righteous will not put forth their hands to injustice.
 PSA	125	4	Do good, O LORD, to those who are good, and to the upright in heart.
 PSA	125	5	But those who turn to crooked ways the LORD will banish with the evildoers. Peace be upon Israel.
+PSA	126	0	A song of ascents.
 PSA	126	1	When the LORD restored the captives of Zion, we were like dreamers.
 PSA	126	2	Then our mouths were filled with laughter, our tongues with shouts of joy. Then it was said among the nations, “The LORD has done great things for them.”
 PSA	126	3	The LORD has done great things for us; we are filled with joy.
 PSA	126	4	Restore our captives, O LORD, like streams in the Negev.
 PSA	126	5	Those who sow in tears will reap with shouts of joy.
 PSA	126	6	He who goes out weeping, bearing a trail of seed, will surely return with shouts of joy, carrying sheaves of grain.
+PSA	127	0	A song of ascents. Of Solomon.
 PSA	127	1	Unless the LORD builds the house, its builders labor in vain; unless the LORD protects the city, its watchmen stand guard in vain.
 PSA	127	2	In vain you rise early and stay up late, toiling for bread to eat— for He gives sleep to His beloved.
 PSA	127	3	Children are indeed a heritage from the LORD, and the fruit of the womb is His reward.
 PSA	127	4	Like arrows in the hand of a warrior, so are children born in one’s youth.
 PSA	127	5	Blessed is the man whose quiver is full of them. He will not be put to shame when he confronts the enemies at the gate.
+PSA	128	0	A song of ascents.
 PSA	128	1	Blessed are all who fear the LORD, who walk in His ways!
 PSA	128	2	For when you eat the fruit of your labor, blessings and prosperity will be yours.
 PSA	128	3	Your wife will be like a fruitful vine flourishing within your house, your sons like olive shoots sitting around your table.
 PSA	128	4	In this way indeed shall blessing come to the man who fears the LORD.
 PSA	128	5	May the LORD bless you from Zion, that you may see the prosperity of Jerusalem all the days of your life,
 PSA	128	6	that you may see your children’s children. Peace be upon Israel!
+PSA	129	0	A song of ascents.
 PSA	129	1	Many a time they have persecuted me from my youth— let Israel now declare—
 PSA	129	2	many a time they have persecuted me from my youth, but they have not prevailed against me.
 PSA	129	3	The plowmen plowed over my back; they made their furrows long.
@@ -16057,6 +16242,7 @@ PSA	129	5	May all who hate Zion be turned back in shame.
 PSA	129	6	May they be like grass on the rooftops, which withers before it can grow,
 PSA	129	7	unable to fill the hands of the reaper, or the arms of the binder of sheaves.
 PSA	129	8	May none who pass by say to them, “The blessing of the LORD be on you; we bless you in the name of the LORD.”
+PSA	130	0	A song of ascents.
 PSA	130	1	Out of the depths I cry to You, O LORD!
 PSA	130	2	O Lord, hear my voice; let Your ears be attentive to my plea for mercy.
 PSA	130	3	If You, O LORD, kept track of iniquities, then who, O Lord, could stand?
@@ -16065,9 +16251,11 @@ PSA	130	5	I wait for the LORD; my soul does wait, and in His word I put my hope.
 PSA	130	6	My soul waits for the Lord more than watchmen wait for the morning— more than watchmen wait for the morning.
 PSA	130	7	O Israel, put your hope in the LORD, for with the LORD is loving devotion, and with Him is redemption in abundance.
 PSA	130	8	And He will redeem Israel from all iniquity.
+PSA	131	0	A song of ascents. Of David.
 PSA	131	1	My heart is not proud, O LORD, my eyes are not haughty. I do not aspire to great things or matters too lofty for me.
 PSA	131	2	Surely I have stilled and quieted my soul; like a weaned child with his mother, like a weaned child is my soul within me.
 PSA	131	3	O Israel, put your hope in the LORD, both now and forevermore.
+PSA	132	0	A song of ascents.
 PSA	132	1	O LORD, remember on behalf of David all the hardships he endured,
 PSA	132	2	how he swore an oath to the LORD, and vowed to the Mighty One of Jacob:
 PSA	132	3	“I will not enter my house or get into my bed,
@@ -16086,9 +16274,11 @@ PSA	132	15	I will bless her with abundant provisions; I will satisfy her poor wi
 PSA	132	16	I will clothe her priests with salvation, and her saints will sing out in joy.
 PSA	132	17	There I will make a horn grow for David; I have prepared a lamp for My anointed one.
 PSA	132	18	I will clothe his enemies with shame, but the crown upon him will gleam.”
+PSA	133	0	A song of ascents. Of David.
 PSA	133	1	Behold, how good and pleasant it is when brothers live together in harmony!
 PSA	133	2	It is like fine oil on the head, running down on the beard, running down Aaron’s beard over the collar of his robes.
 PSA	133	3	It is like the dew of Hermon falling on the mountains of Zion. For there the LORD has bestowed the blessing of life forevermore.
+PSA	134	0	A song of ascents.
 PSA	134	1	Come, bless the LORD, all you servants of the LORD who serve by night in the house of the LORD!
 PSA	134	2	Lift up your hands to the sanctuary and bless the LORD!
 PSA	134	3	May the LORD, the Maker of heaven and earth, bless you from Zion.
@@ -16148,6 +16338,7 @@ PSA	137	6	May my tongue cling to the roof of my mouth if I do not remember you, 
 PSA	137	7	Remember, O LORD, the sons of Edom on the day Jerusalem fell: “Destroy it,” they said, “tear it down to its foundations!”
 PSA	137	8	O Daughter of Babylon, doomed to destruction, blessed is he who repays you as you have done to us.
 PSA	137	9	Blessed is he who seizes your infants and dashes them against the rocks.
+PSA	138	0	Of David.
 PSA	138	1	I give You thanks with all my heart; before the gods I sing Your praises.
 PSA	138	2	I bow down toward Your holy temple and give thanks to Your name for Your loving devotion and Your faithfulness; You have exalted Your name and Your word above all else.
 PSA	138	3	On the day I called, You answered me; You emboldened me and strengthened my soul.
@@ -16156,6 +16347,7 @@ PSA	138	5	They will sing of the ways of the LORD, for the glory of the LORD is g
 PSA	138	6	Though the LORD is on high, He attends to the lowly; but the proud He knows from afar.
 PSA	138	7	If I walk in the midst of trouble, You preserve me from the anger of my foes; You extend Your hand, and Your right hand saves me.
 PSA	138	8	The LORD will fulfill His purpose for me. O LORD, Your loving devotion endures forever— do not abandon the works of Your hands.
+PSA	139	0	For the choirmaster. A Psalm of David.
 PSA	139	1	O LORD, You have searched me and known me.
 PSA	139	2	You know when I sit and when I rise; You understand my thoughts from afar.
 PSA	139	3	You search out my path and my lying down; You are aware of all my ways.
@@ -16180,6 +16372,7 @@ PSA	139	21	Do I not hate those who hate You, O LORD, and detest those who rise a
 PSA	139	22	I hate them with perfect hatred; I count them as my enemies.
 PSA	139	23	Search me, O God, and know my heart; test me and know my concerns.
 PSA	139	24	See if there is any offensive way in me; lead me in the way everlasting.
+PSA	140	0	For the choirmaster. A Psalm of David.
 PSA	140	1	Rescue me, O LORD, from evil men. Protect me from men of violence,
 PSA	140	2	who devise evil in their hearts and stir up war all day long.
 PSA	140	3	They sharpen their tongues like snakes; the venom of vipers is on their lips. Selah
@@ -16193,6 +16386,7 @@ PSA	140	10	May burning coals fall on them; may they be thrown into the fire, int
 PSA	140	11	May no slanderer be established in the land; may calamity hunt down the man of violence.
 PSA	140	12	I know that the LORD upholds justice for the poor and defends the cause of the needy.
 PSA	140	13	Surely the righteous will praise Your name; the upright will dwell in Your presence.
+PSA	141	0	A Psalm of David.
 PSA	141	1	I call upon You, O LORD; come quickly to me. Hear my voice when I call to You.
 PSA	141	2	May my prayer be set before You like incense, my uplifted hands like the evening offering.
 PSA	141	3	Set a guard, O LORD, over my mouth; keep watch at the door of my lips.
@@ -16203,6 +16397,7 @@ PSA	141	7	As when one plows and breaks up the soil, so our bones have been scatt
 PSA	141	8	But my eyes are fixed on You, O GOD the Lord. In You I seek refuge; do not leave my soul defenseless.
 PSA	141	9	Keep me from the snares they have laid for me, and from the lures of evildoers.
 PSA	141	10	Let the wicked fall into their own nets, while I pass by in safety.
+PSA	142	0	A Maskil of David, when he was in the cave. A prayer.
 PSA	142	1	I cry aloud to the LORD; I lift my voice to the LORD for mercy.
 PSA	142	2	I pour out my complaint before Him; I reveal my trouble to Him.
 PSA	142	3	Although my spirit grows faint within me, You know my way. Along the path I travel they have hidden a snare for me.
@@ -16210,6 +16405,7 @@ PSA	142	4	Look to my right and see; no one attends to me. There is no refuge for
 PSA	142	5	I cry to You, O LORD: “You are my refuge, my portion in the land of the living.”
 PSA	142	6	Listen to my cry, for I am brought quite low. Rescue me from my pursuers, for they are too strong for me.
 PSA	142	7	Free my soul from prison, that I may praise Your name. The righteous will gather around me because of Your goodness to me.
+PSA	143	0	A Psalm of David.
 PSA	143	1	O LORD, hear my prayer. In Your faithfulness, give ear to my plea; in Your righteousness, answer me.
 PSA	143	2	Do not bring Your servant into judgment, for no one alive is righteous before You.
 PSA	143	3	For the enemy has pursued my soul, crushing my life to the ground, making me dwell in darkness like those long since dead.
@@ -16222,6 +16418,7 @@ PSA	143	9	Deliver me from my enemies, O LORD; I flee to You for refuge.
 PSA	143	10	Teach me to do Your will, for You are my God. May Your good Spirit lead me on level ground.
 PSA	143	11	For the sake of Your name, O LORD, revive me. In Your righteousness, bring my soul out of trouble.
 PSA	143	12	And in Your loving devotion, cut off my enemies. Destroy all who afflict me, for I am Your servant.
+PSA	144	0	Of David.
 PSA	144	1	Blessed be the LORD, my Rock, who trains my hands for war, my fingers for battle.
 PSA	144	2	He is my steadfast love and my fortress, my stronghold and my deliverer. He is my shield, in whom I take refuge, who subdues peoples under me.
 PSA	144	3	O LORD, what is man, that You regard him, the son of man that You think of him?
@@ -16237,6 +16434,7 @@ PSA	144	12	Then our sons will be like plants nurtured in their youth, our daught
 PSA	144	13	Our storehouses will be full, supplying all manner of produce; our flocks will bring forth thousands, tens of thousands in our fields.
 PSA	144	14	Our oxen will bear great loads. There will be no breach in the walls, no going into captivity, and no cry of lament in our streets.
 PSA	144	15	Blessed are the people of whom this is so; blessed are the people whose God is the LORD.
+PSA	145	0	A Psalm of praise. Of David.
 PSA	145	1	I will exalt You, my God and King; I will bless Your name forever and ever.
 PSA	145	2	Every day I will bless You, and I will praise Your name forever and ever.
 PSA	145	3	Great is the LORD and greatly to be praised; His greatness is unsearchable.
@@ -17333,6 +17531,7 @@ ECC	5	16	This too is a grievous evil: Exactly as a man is born, so he will depar
 ECC	5	17	Moreover, all his days he eats in darkness, with much sorrow, sickness, and anger.
 ECC	5	18	Here is what I have seen to be good and fitting: to eat and drink, and to find satisfaction in all the labor one does under the sun during the few days of life that God has given him—for this is his lot.
 ECC	5	19	Furthermore, God has given riches and wealth to every man, and He has enabled him to enjoy them, to accept his lot, and to rejoice in his labor. This is a gift from God.
+ECC	5	20	For a man seldom considers the days of his life, because God keeps him occupied with the joy of his heart.
 ECC	6	1	There is another evil I have seen under the sun, and it weighs heavily upon mankind:
 ECC	6	2	God gives a man riches, wealth, and honor, so that he lacks nothing his heart desires; but God does not allow him to enjoy them. Instead, a stranger will enjoy them. This is futile and a grievous affliction.
 ECC	6	3	A man may father a hundred children and live for many years; yet no matter how long he lives, if he is unsatisfied with his prosperity and does not even receive a proper burial, I say that a stillborn child is better off than he.
@@ -17542,6 +17741,7 @@ SNG	6	9	but my dove, my perfect one, is unique, the favorite of the mother who b
 SNG	6	10	Who is this who shines like the dawn, as fair as the moon, as bright as the sun, as majestic as the stars in procession?
 SNG	6	11	I went down to the walnut grove to see the blossoms of the valley, to see if the vines were budding or the pomegranates were in bloom.
 SNG	6	12	Before I realized it, my desire had set me among the royal chariots of my people.
+SNG	6	13	Come back, come back, O Shulammite! Come back, come back, that we may gaze upon you. Why do you look at the Shulammite, as on the dance of Mahanaim ?
 SNG	7	1	How beautiful are your sandaled feet, O daughter of the prince! The curves of your thighs are like jewels, the handiwork of a master.
 SNG	7	2	Your navel is a rounded goblet; it never lacks blended wine. Your waist is a mound of wheat encircled by the lilies.
 SNG	7	3	Your breasts are like two fawns, twins of a gazelle.
@@ -17764,6 +17964,7 @@ ISA	9	17	Therefore the Lord takes no pleasure in their young men; He has no comp
 ISA	9	18	For wickedness burns like a fire that consumes the thorns and briers and kindles the forest thickets which roll upward in billows of smoke.
 ISA	9	19	By the wrath of the LORD of Hosts the land is scorched, and the people are fuel for the fire. No man even spares his brother.
 ISA	9	20	They carve out what is on the right, but they are still hungry; they eat what is on the left, but they are still not satisfied. Each one devours the flesh of his own offspring.
+ISA	9	21	Manasseh devours Ephraim, and Ephraim Manasseh; together they turn against Judah. Despite all this, His anger is not turned away; His hand is still upraised.
 ISA	10	1	Woe to those who enact unjust statutes and issue oppressive decrees,
 ISA	10	2	to deprive the poor of fair treatment and withhold justice from the oppressed of My people, to make widows their prey and orphans their plunder.
 ISA	10	3	What will you do on the day of reckoning when devastation comes from afar? To whom will you flee for help? Where will you leave your wealth?
@@ -18810,6 +19011,7 @@ ISA	64	8	But now, O LORD, You are our Father; we are the clay, and You are the p
 ISA	64	9	Do not be angry, O LORD, beyond measure; do not remember our iniquity forever. Oh, look upon us, we pray; we are all Your people!
 ISA	64	10	Your holy cities have become a wilderness. Zion has become a wasteland and Jerusalem a desolation.
 ISA	64	11	Our holy and beautiful temple, where our fathers praised You, has been burned with fire, and all that was dear to us lies in ruins.
+ISA	64	12	After all this, O LORD, will You restrain Yourself? Will You keep silent and afflict us beyond measure?
 ISA	65	1	“I revealed Myself to those who did not ask for Me; I was found by those who did not seek Me. To a nation that did not call My name, I said, ‘Here I am! Here I am!’
 ISA	65	2	All day long I have held out My hands to an obstinate people who walk in the wrong path, who follow their own imaginations,
 ISA	65	3	to a people who continually provoke Me to My face, sacrificing in the gardens and burning incense on altars of brick,
@@ -19113,6 +19315,7 @@ JER	9	22	Declare that this is what the LORD says: “The corpses of men will fal
 JER	9	23	This is what the LORD says: “Let not the wise man boast in his wisdom, nor the strong man in his strength, nor the wealthy man in his riches.
 JER	9	24	But let him who boasts boast in this, that he understands and knows Me, that I am the LORD, who exercises loving devotion, justice and righteousness on the earth— for I delight in these things,” declares the LORD.
 JER	9	25	“Behold, the days are coming,” declares the LORD, “when I will punish all who are circumcised yet uncircumcised:
+JER	9	26	Egypt, Judah, Edom, Ammon, Moab, and all the inhabitants of the desert who clip the hair of their temples. For all these nations are uncircumcised, and the whole house of Israel is uncircumcised in heart.”
 JER	10	1	Hear the word that the LORD speaks to you, O house of Israel.
 JER	10	2	This is what the LORD says: “Do not learn the ways of the nations or be terrified by the signs in the heavens, though the nations themselves are terrified by them.
 JER	10	3	For the customs of the peoples are worthless; they cut down a tree from the forest; it is shaped with a chisel by the hands of a craftsman.
@@ -20851,6 +21054,11 @@ EZK	20	41	When I bring you from the peoples and gather you from the lands to whi
 EZK	20	42	Then you will know that I am the LORD, when I bring you into the land of Israel, the land that I swore to give your fathers.
 EZK	20	43	There you will remember your ways and all the deeds with which you have defiled yourselves, and you will loathe yourselves for all the evils you have done.
 EZK	20	44	Then you will know, O house of Israel, that I am the LORD, when I have dealt with you for the sake of My name and not according to your wicked ways and corrupt acts, declares the Lord GOD.”
+EZK	20	45	Now the word of the LORD came to me, saying,
+EZK	20	46	“Son of man, set your face toward the south, preach against it, and prophesy against the forest of the Negev.
+EZK	20	47	Say to the forest of the Negev: Hear the word of the LORD! This is what the Lord GOD says: I am about to ignite in you a fire, and it will devour all your trees, both green and dry. The blazing flame will not be quenched, and by it every face from south to north will be scorched.
+EZK	20	48	Then all people will see that I, the LORD, have kindled it; it will not be quenched.”
+EZK	20	49	Then I said, “Ah, Lord GOD, they are saying of me, ‘Is he not just telling parables?’”
 EZK	21	1	And the word of the LORD came to me, saying,
 EZK	21	2	“Son of man, set your face against Jerusalem and preach against the sanctuaries. Prophesy against the land of Israel
 EZK	21	3	and tell her that this is what the LORD says: ‘I am against you, and I will draw My sword from its sheath and cut off from you both the righteous and the wicked.
@@ -21778,6 +21986,9 @@ DAN	4	31	While the words were still in the king’s mouth, a voice came from hea
 DAN	4	32	You will be driven away from mankind to live with the beasts of the field, and you will feed on grass like an ox. And seven times will pass you by, until you acknowledge that the Most High rules over the kingdom of mankind and gives it to whom He wishes.”
 DAN	4	33	At that moment the sentence against Nebuchadnezzar was fulfilled. He was driven away from mankind. He ate grass like an ox, and his body was drenched with the dew of heaven, until his hair grew like the feathers of an eagle and his nails like the claws of a bird.
 DAN	4	34	But at the end of those days I, Nebuchadnezzar, looked up to heaven, and my sanity was restored to me. Then I praised the Most High, and I honored and glorified Him who lives forever: “For His dominion is an everlasting dominion, and His kingdom endures from generation to generation.
+DAN	4	35	All the peoples of the earth are counted as nothing, and He does as He pleases with the army of heaven and the peoples of the earth. There is no one who can restrain His hand or say to Him, ‘What have You done?’”
+DAN	4	36	At the same time my sanity was restored, my honor and splendor returned to me for the glory of my kingdom. My advisers and nobles sought me out, and I was restored to my throne, and surpassing greatness was added to me.
+DAN	4	37	Now I, Nebuchadnezzar, praise and exalt and glorify the King of heaven, for all His works are true and all His ways are just. And He is able to humble those who walk in pride.
 DAN	5	1	Later, King Belshazzar held a great feast for a thousand of his nobles, and he drank wine with them.
 DAN	5	2	Under the influence of the wine, Belshazzar gave orders to bring in the gold and silver vessels that Nebuchadnezzar his father had taken from the temple in Jerusalem, so that the king could drink from them, along with his nobles, his wives, and his concubines.
 DAN	5	3	Thus they brought in the gold vessels that had been taken from the temple, the house of God in Jerusalem, and the king drank from them, along with his nobles, his wives, and his concubines.
@@ -21808,6 +22019,7 @@ DAN	5	27	TEKEL means that you have been weighed on the scales and found deficien
 DAN	5	28	PERES means that your kingdom has been divided and given over to the Medes and Persians.”
 DAN	5	29	Then Belshazzar gave the command, and they clothed Daniel in purple, placed a gold chain around his neck, and proclaimed him the third highest ruler in the kingdom.
 DAN	5	30	That very night Belshazzar king of the Chaldeans was slain,
+DAN	5	31	and Darius the Mede received the kingdom at the age of sixty-two.
 DAN	6	1	Now it pleased Darius to appoint 120 satraps to rule throughout the kingdom,
 DAN	6	2	and over them three administrators, including Daniel, to whom these satraps were accountable so that the king would not suffer loss.
 DAN	6	3	Soon, by his extraordinary spirit, Daniel distinguished himself among the administrators and satraps. So the king planned to set him over the whole kingdom.
@@ -22006,6 +22218,8 @@ HOS	1	6	Gomer again conceived and gave birth to a daughter, and the LORD said to
 HOS	1	7	Yet I will have compassion on the house of Judah, and I will save them—not by bow or sword or war, not by horses and cavalry, but by the LORD their God.”
 HOS	1	8	After she had weaned Lo-ruhamah, Gomer conceived and gave birth to a son.
 HOS	1	9	And the LORD said, “Name him Lo-ammi, for you are not My people, and I am not your God.
+HOS	1	10	Yet the number of the Israelites will be like the sand of the sea, which cannot be measured or counted. And it will happen that in the very place where it was said to them, ‘You are not My people,’ they will be called ‘sons of the living God.’
+HOS	1	11	Then the people of Judah and of Israel will be gathered together, and they will appoint for themselves one leader, and will go up out of the land. For great will be the day of Jezreel.
 HOS	2	1	“Say of your brothers, ‘My people,’ and of your sisters, ‘My loved one.’
 HOS	2	2	Rebuke your mother, rebuke her, for she is not My wife, and I am not her husband. Let her remove the adultery from her face and the unfaithfulness from between her breasts.
 HOS	2	3	Otherwise, I will strip her naked and expose her like the day of her birth. I will make her like a desert and turn her into a parched land, and I will let her die of thirst.
@@ -22152,6 +22366,7 @@ HOS	11	8	How could I give you up, O Ephraim? How could I surrender you, O Israel
 HOS	11	9	I will not execute the full fury of My anger; I will not turn back to destroy Ephraim. For I am God and not man— the Holy One among you— and I will not come in wrath.
 HOS	11	10	They will walk after the LORD; He will roar like a lion. When He roars, His children will come trembling from the west.
 HOS	11	11	They will come trembling like birds from Egypt and like doves from the land of Assyria. Then I will settle them in their homes, declares the LORD.
+HOS	11	12	Ephraim surrounds Me with lies, the house of Israel with deceit; but Judah still walks with God and is faithful to the Holy One.
 HOS	12	1	Ephraim chases the wind and pursues the east wind all day long; he multiplies lies and violence; he makes a covenant with Assyria and sends olive oil to Egypt.
 HOS	12	2	The LORD also brings a charge against Judah. He will punish Jacob according to his ways and repay him according to his deeds.
 HOS	12	3	In the womb he grasped his brother’s heel, and in his vigor he wrestled with God.
@@ -22181,6 +22396,7 @@ HOS	13	12	The iniquity of Ephraim is bound up; his sin is stored up.
 HOS	13	13	Labor pains come upon him, but he is an unwise son. When the time arrives, he fails to present himself at the opening of the womb.
 HOS	13	14	I will ransom them from the power of Sheol; I will redeem them from Death. Where, O Death, are your plagues? Where, O Sheol, is your sting? Compassion is hidden from My eyes.
 HOS	13	15	Although he flourishes among his brothers, an east wind will come— a wind from the LORD rising up from the desert. His fountain will fail, and his spring will run dry. The wind will plunder his treasury of every precious article.
+HOS	13	16	Samaria will bear her guilt because she has rebelled against her God. They will fall by the sword; their little ones will be dashed to pieces, and their pregnant women ripped open.
 HOS	14	1	Return, O Israel, to the LORD your God, for you have stumbled by your iniquity.
 HOS	14	2	Bring your confessions and return to the LORD. Say to Him: “Take away all our iniquity and receive us graciously, that we may present the fruit of our lips.
 HOS	14	3	Assyria will not save us, nor will we ride on horses. We will never again say, ‘Our gods!’ to the work of our own hands. For in You the fatherless find compassion.”
@@ -22237,11 +22453,32 @@ JOL	2	24	The threshing floors will be full of grain, and the vats will overflow 
 JOL	2	25	I will repay you for the years eaten by locusts— the swarming locust, the young locust, the destroying locust, and the devouring locust — My great army that I sent against you.
 JOL	2	26	You will have plenty to eat, until you are satisfied. You will praise the name of the LORD your God, who has worked wonders for you. My people will never again be put to shame.
 JOL	2	27	Then you will know that I am present in Israel and that I am the LORD your God, and there is no other. My people will never again be put to shame.
+JOL	2	28	And afterward, I will pour out My Spirit on all people. Your sons and daughters will prophesy, your old men will dream dreams, your young men will see visions.
+JOL	2	29	Even on My menservants and maidservants, I will pour out My Spirit in those days.
+JOL	2	30	I will show wonders in the heavens and on the earth, blood and fire and columns of smoke.
+JOL	2	31	The sun will be turned to darkness and the moon to blood before the coming of the great and awesome Day of the LORD.
+JOL	2	32	And everyone who calls on the name of the LORD will be saved; for on Mount Zion and in Jerusalem there will be deliverance, as the LORD has promised, among the remnant called by the LORD.
 JOL	3	1	“Yes, in those days and at that time, when I restore Judah and Jerusalem from captivity,
 JOL	3	2	I will gather all the nations and bring them down to the Valley of Jehoshaphat. There I will enter into judgment against them concerning My people, My inheritance, Israel, whom they have scattered among the nations as they divided up My land.
 JOL	3	3	They cast lots for My people; they bartered a boy for a prostitute and sold a girl for wine to drink.
 JOL	3	4	Now what do you have against Me, O Tyre, Sidon, and all the regions of Philistia? Are you rendering against Me a recompense? If you retaliate against Me, I will swiftly and speedily return your recompense upon your heads.
 JOL	3	5	For you took My silver and gold and carried off My finest treasures to your temples.
+JOL	3	6	You sold the people of Judah and Jerusalem to the Greeks, to send them far from their homeland.
+JOL	3	7	Behold, I will rouse them from the places to which you sold them; I will return your recompense upon your heads.
+JOL	3	8	I will sell your sons and daughters into the hands of the people of Judah, and they will sell them to the Sabeans—to a distant nation.” Indeed, the LORD has spoken.
+JOL	3	9	Proclaim this among the nations: “Prepare for war; rouse the mighty men; let all the men of war advance and attack!
+JOL	3	10	Beat your plowshares into swords and your pruning hooks into spears. Let the weak say, ‘I am strong!’
+JOL	3	11	Come quickly, all you surrounding nations, and gather yourselves. Bring down Your mighty ones, O LORD.
+JOL	3	12	Let the nations be roused and advance to the Valley of Jehoshaphat, for there I will sit down to judge all the nations on every side.
+JOL	3	13	Swing the sickle, for the harvest is ripe. Come, trample the grapes, for the winepress is full; the wine vats overflow because their wickedness is great.
+JOL	3	14	Multitudes, multitudes in the valley of decision! For the Day of the LORD is near in the valley of decision.
+JOL	3	15	The sun and moon will grow dark, and the stars will no longer shine.
+JOL	3	16	The LORD will roar from Zion and raise His voice from Jerusalem; heaven and earth will tremble. But the LORD will be a refuge for His people, a stronghold for the people of Israel.
+JOL	3	17	Then you will know that I am the LORD your God, who dwells in Zion, My holy mountain. Jerusalem will be holy, never again to be overrun by foreigners.
+JOL	3	18	And in that day the mountains will drip with sweet wine, and the hills will flow with milk. All the streams of Judah will run with water, and a spring will flow from the house of the LORD to water the Valley of Acacias.
+JOL	3	19	Egypt will become desolate, and Edom a desert wasteland, because of the violence done to the people of Judah, in whose land they shed innocent blood.
+JOL	3	20	But Judah will be inhabited forever, and Jerusalem from generation to generation.
+JOL	3	21	For I will avenge their blood, which I have not yet avenged.” For the LORD dwells in Zion.
 AMO	1	1	These are the words of Amos, who was among the sheepherders of Tekoa—what he saw concerning Israel two years before the earthquake, in the days when Uzziah was king of Judah and Jeroboam son of Jehoash was king of Israel.
 AMO	1	2	He said: “The LORD roars from Zion and raises His voice from Jerusalem; the pastures of the shepherds mourn, and the summit of Carmel withers.”
 AMO	1	3	This is what the LORD says: “For three transgressions of Damascus, even four, I will not revoke My judgment, because they threshed Gilead with sledges of iron.
@@ -22425,6 +22662,7 @@ JON	1	13	Nevertheless, the men rowed hard to get back to dry land, but they coul
 JON	1	14	So they cried out to the LORD: “Please, O LORD, do not let us perish on account of this man’s life! Do not charge us with innocent blood! For You, O LORD, have done as You pleased.”
 JON	1	15	At this, they picked up Jonah and cast him into the sea, and the raging sea grew calm.
 JON	1	16	Then the men feared the LORD greatly, and they offered a sacrifice to the LORD and made vows to Him.
+JON	1	17	Now the LORD had appointed a great fish to swallow Jonah, and Jonah spent three days and three nights in the belly of the fish.
 JON	2	1	From inside the fish, Jonah prayed to the LORD his God,
 JON	2	2	saying: “In my distress I called to the LORD, and He answered me. From the belly of Sheol I called for help, and You heard my voice.
 JON	2	3	For You cast me into the deep, into the heart of the seas, and the current swirled about me; all Your breakers and waves swept over me.
@@ -22524,6 +22762,7 @@ MIC	5	11	I will remove the cities of your land and tear down all your stronghold
 MIC	5	12	I will cut the sorceries from your hand, and you will have no fortune-tellers.
 MIC	5	13	I will also cut off the carved images and sacred pillars from among you, so that you will no longer bow down to the work of your own hands.
 MIC	5	14	I will root out the Asherah poles from your midst and demolish your cities.
+MIC	5	15	I will take vengeance in anger and wrath upon the nations that have not obeyed Me.”
 MIC	6	1	Hear now what the LORD says: “Arise, plead your case before the mountains, and let the hills hear your voice.
 MIC	6	2	Hear, O mountains, the LORD’s indictment, you enduring foundations of the earth. For the LORD has a case against His people, and He will argue it against Israel:
 MIC	6	3	‘My people, what have I done to you? Testify against Me how I have wearied you!
@@ -22574,6 +22813,7 @@ NAM	1	11	From you, O Nineveh, comes forth a plotter of evil against the LORD, a 
 NAM	1	12	This is what the LORD says: “Though they are allied and numerous, yet they will be cut down and pass away. Though I have afflicted you, O Judah, I will afflict you no longer.
 NAM	1	13	For I will now break their yoke from your neck and tear away your shackles.”
 NAM	1	14	The LORD has issued a command concerning you, O Nineveh: “There will be no descendants to carry on your name. I will cut off the carved image and cast idol from the house of your gods; I will prepare your grave, for you are contemptible.”
+NAM	1	15	Look to the mountains— the feet of one who brings good news, who proclaims peace! Celebrate your feasts, O Judah; fulfill your vows. For the wicked will never again march through you; they will be utterly cut off.
 NAM	2	1	One who scatters advances against you, O Nineveh. Guard the fortress! Watch the road! Brace yourselves! Summon all your strength!
 NAM	2	2	For the LORD will restore the splendor of Jacob like the splendor of Israel, though destroyers have laid them waste and ruined the branches of their vine.
 NAM	2	3	The shields of his mighty men are red; the valiant warriors are dressed in scarlet. The fittings of the chariots flash like fire on the day they are prepared, and the spears of cypress have been brandished.
@@ -22770,6 +23010,10 @@ ZEC	1	14	Then the angel who was speaking with me said, “Proclaim this word: Th
 ZEC	1	15	but I am fiercely angry with the nations that are at ease. For I was a little angry, but they have added to the calamity.’
 ZEC	1	16	Therefore this is what the LORD says: ‘I will return to Jerusalem with mercy, and there My house will be rebuilt, declares the LORD of Hosts, and a measuring line will be stretched out over Jerusalem.’
 ZEC	1	17	Proclaim further that this is what the LORD of Hosts says: ‘My cities will again overflow with prosperity; the LORD will again comfort Zion and choose Jerusalem.’”
+ZEC	1	18	Then I looked up and saw four horns.
+ZEC	1	19	So I asked the angel who was speaking with me, “What are these?” And he told me, “These are the horns that have scattered Judah, Israel, and Jerusalem.”
+ZEC	1	20	Then the LORD showed me four craftsmen.
+ZEC	1	21	“What are these coming to do?” I asked. And He replied, “These are the horns that scattered Judah so that no one could raise his head; but the craftsmen have come to terrify them and throw down these horns of the nations that have lifted up their horns against the land of Judah to scatter it.”
 ZEC	2	1	Then I lifted up my eyes and saw a man with a measuring line in his hand.
 ZEC	2	2	“Where are you going?” I asked. “To measure Jerusalem,” he replied, “and to determine its width and length.”
 ZEC	2	3	Then the angel who was speaking with me went out, and another angel came out to meet him
@@ -23009,6 +23253,12 @@ MAL	3	15	So now we call the arrogant blessed. Not only do evildoers prosper, the
 MAL	3	16	At that time those who feared the LORD spoke with one another, and the LORD listened and heard them. So a scroll of remembrance was written before Him regarding those who feared the LORD and honored His name.
 MAL	3	17	“They will be Mine,” says the LORD of Hosts, “on the day when I prepare My treasured possession. And I will spare them as a man spares his own son who serves him.
 MAL	3	18	So you will again distinguish between the righteous and the wicked, between those who serve God and those who do not.”
+MAL	4	1	“For behold, the day is coming, burning like a furnace, when all the arrogant and every evildoer will be stubble; the day is coming when I will set them ablaze,” says the LORD of Hosts. “Not a root or branch will be left to them.”
+MAL	4	2	“But for you who fear My name, the sun of righteousness will rise with healing in its wings, and you will go out and leap like calves from the stall.
+MAL	4	3	Then you will trample the wicked, for they will be ashes under the soles of your feet on the day I am preparing,” says the LORD of Hosts.
+MAL	4	4	“Remember the law of My servant Moses, the statutes and ordinances I commanded him for all Israel at Horeb.
+MAL	4	5	Behold, I will send you Elijah the prophet before the coming of the great and awesome Day of the LORD.
+MAL	4	6	And he will turn the hearts of the fathers to their children, and the hearts of the children to their fathers. Otherwise, I will come and strike the land with a curse.”
 MAT	1	1	This is the record of the genealogy of Jesus Christ, the son of David, the son of Abraham:
 MAT	1	2	Abraham was the father of Isaac, Isaac the father of Jacob, and Jacob the father of Judah and his brothers.
 MAT	1	3	Judah was the father of Perez and Zerah by Tamar, Perez the father of Hezron, and Hezron the father of Ram.
@@ -23249,7 +23499,7 @@ MAT	9	2	Just then some men brought to Him a paralytic lying on a mat. When Jesus
 MAT	9	3	On seeing this, some of the scribes said to themselves, “This man is blaspheming!”
 MAT	9	4	But Jesus knew what they were thinking and said, “Why do you harbor evil in your hearts?
 MAT	9	5	Which is easier: to say, ‘Your sins are forgiven,’ or to say, ‘Get up and walk?’
-MAT	9	6	But so that you may know that the Son of Man has authority on earth to forgive sins...” Then He said to the paralytic, “Get up, pick up your mat, and go home.”
+MAT	9	6	But so that you may know that the Son of Man has authority on earth to forgive sins…” Then He said to the paralytic, “Get up, pick up your mat, and go home.”
 MAT	9	7	And the man got up and went home.
 MAT	9	8	When the crowds saw this, they were filled with awe and glorified God, who had given such authority to men.
 MAT	9	9	As Jesus went on from there, He saw a man named Matthew sitting at the tax booth. “Follow Me,” He told him, and Matthew got up and followed Him.
@@ -24131,7 +24381,7 @@ MRK	2	6	But some of the scribes were sitting there and thinking in their hearts,
 MRK	2	7	“Why does this man speak like this? He is blaspheming! Who can forgive sins but God alone?”
 MRK	2	8	At once Jesus knew in His spirit that they were thinking this way within themselves. “Why are you thinking these things in your hearts?” He asked.
 MRK	2	9	“Which is easier: to say to a paralytic, ‘Your sins are forgiven,’ or to say, ‘Get up, pick up your mat, and walk’?
-MRK	2	10	But so that you may know that the Son of Man has authority on earth to forgive sins...” He said to the paralytic,
+MRK	2	10	But so that you may know that the Son of Man has authority on earth to forgive sins…” He said to the paralytic,
 MRK	2	11	“I tell you, get up, pick up your mat, and go home.”
 MRK	2	12	And immediately the man got up, picked up his mat, and walked out in front of them all. As a result, they were all astounded and glorified God, saying, “We have never seen anything like this!”
 MRK	2	13	Once again Jesus went out beside the sea. All the people came to Him, and He taught them there.
@@ -24529,7 +24779,7 @@ MRK	11	28	“By what authority are You doing these things?” they asked. “And
 MRK	11	29	“I will ask you one question,” Jesus replied, “and if you answer Me, I will tell you by what authority I am doing these things.
 MRK	11	30	John’s baptism—was it from heaven or from men? Answer Me!”
 MRK	11	31	They deliberated among themselves what they should answer: “If we say, ‘From heaven,’ He will ask, ‘Why then did you not believe him?’
-MRK	11	32	But if we say, ‘From men’...” they were afraid of the people, for they all held that John truly was a prophet.
+MRK	11	32	But if we say, ‘From men’…” they were afraid of the people, for they all held that John truly was a prophet.
 MRK	11	33	So they answered, “We do not know.” And Jesus replied, “Neither will I tell you by what authority I am doing these things.”
 MRK	12	1	Then Jesus began to speak to them in parables: “A man planted a vineyard. He put a wall around it, dug a wine vat, and built a watchtower. Then he rented it out to some tenants and went away on a journey.
 MRK	12	2	At harvest time, he sent a servant to the tenants to collect his share of the fruit of the vineyard.
@@ -24987,7 +25237,7 @@ LUK	5	20	When Jesus saw their faith, He said, “Friend, your sins are forgiven.
 LUK	5	21	But the scribes and Pharisees began thinking to themselves, “Who is this man who speaks blasphemy? Who can forgive sins but God alone?”
 LUK	5	22	Knowing what they were thinking, Jesus replied, “Why are you thinking these things in your hearts?
 LUK	5	23	Which is easier: to say, ‘Your sins are forgiven,’ or to say, ‘Get up and walk?’
-LUK	5	24	But so that you may know that the Son of Man has authority on the earth to forgive sins...” He said to the paralytic, “I tell you, get up, pick up your mat, and go home.”
+LUK	5	24	But so that you may know that the Son of Man has authority on the earth to forgive sins…” He said to the paralytic, “I tell you, get up, pick up your mat, and go home.”
 LUK	5	25	And immediately the man stood up before them, took what he had been lying on, and went home glorifying God.
 LUK	5	26	Everyone was taken with amazement and glorified God. They were filled with awe and said, “We have seen remarkable things today.”
 LUK	5	27	After this, Jesus went out and saw a tax collector named Levi sitting at the tax booth. “Follow Me,” He told him,
@@ -27477,6 +27727,7 @@ ACT	19	37	For you have brought these men here, though they have neither robbed o
 ACT	19	38	So if Demetrius and his fellow craftsmen have a complaint against anyone, the courts are open and proconsuls are available. Let them bring charges against one another there.
 ACT	19	39	But if you are seeking anything beyond this, it must be settled in a legal assembly.
 ACT	19	40	For we are in jeopardy of being charged with rioting for today’s events, and we have no justification to account for this commotion.”
+ACT	19	41	After he had said this, he dismissed the assembly.
 ACT	20	1	When the uproar had ended, Paul sent for the disciples. And after encouraging them, he said goodbye to them and left for Macedonia.
 ACT	20	2	After traveling through that area and speaking many words of encouragement, he arrived in Greece,
 ACT	20	3	where he stayed three months. And when the Jews formed a plot against him as he was about to sail for Syria, he decided to go back through Macedonia.
@@ -28904,6 +29155,7 @@ ROM	16	27	to the only wise God be glory forever through Jesus Christ! Amen.
 2CO	13	11	Finally, brothers, rejoice! Aim for perfect harmony, encourage one another, be of one mind, live in peace. And the God of love and peace will be with you.
 2CO	13	12	Greet one another with a holy kiss.
 2CO	13	13	All the saints send you greetings.
+2CO	13	14	The grace of the Lord Jesus Christ, and the love of God, and the fellowship of the Holy Spirit be with all of you.
 GAL	1	1	Paul, an apostle—sent not from men nor by man, but by Jesus Christ and God the Father, who raised Him from the dead—
 GAL	1	2	and all the brothers with me, To the churches of Galatia:
 GAL	1	3	Grace and peace to you from God our Father and the Lord Jesus Christ,
@@ -29098,7 +29350,7 @@ EPH	2	19	Therefore you are no longer strangers and foreigners, but fellow citize
 EPH	2	20	built on the foundation of the apostles and prophets, with Christ Jesus Himself as the cornerstone.
 EPH	2	21	In Him the whole building is fitted together and grows into a holy temple in the Lord.
 EPH	2	22	And in Him you too are being built together into a dwelling place for God in His Spirit.
-EPH	3	1	For this reason I, Paul, the prisoner of Christ Jesus for the sake of you Gentiles...
+EPH	3	1	For this reason I, Paul, the prisoner of Christ Jesus for the sake of you Gentiles…
 EPH	3	2	Surely you have heard about the stewardship of God’s grace that was given to me for you,
 EPH	3	3	that is, the mystery made known to me by revelation, as I have already written briefly.
 EPH	3	4	In reading this, then, you will be able to understand my insight into the mystery of Christ,
@@ -29111,7 +29363,7 @@ EPH	3	10	His purpose was that now, through the church, the manifold wisdom of Go
 EPH	3	11	according to the eternal purpose that He accomplished in Christ Jesus our Lord.
 EPH	3	12	In Him and through faith in Him we may enter God’s presence with boldness and confidence.
 EPH	3	13	So I ask you not to be discouraged because of my sufferings for you, which are your glory.
-EPH	3	14	... for this reason I bow my knees before the Father,
+EPH	3	14	… for this reason I bow my knees before the Father,
 EPH	3	15	from whom every family in heaven and on earth derives its name.
 EPH	3	16	I ask that out of the riches of His glory He may strengthen you with power through His Spirit in your inner being,
 EPH	3	17	so that Christ may dwell in your hearts through faith. Then you, being rooted and grounded in love,

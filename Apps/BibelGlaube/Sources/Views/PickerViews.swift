@@ -5,7 +5,7 @@ import PhotoCore
 /// zuletzt gelesenen Stellen; jede Stelle in 2 Tipps, ohne Auf- und Zuklappen.
 struct BookPickerView: View {
     let current: ChapterRef
-    let onPick: (ChapterRef) -> Void
+    let onPick: (ChapterRef, Int?) -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var newTestament: Bool
@@ -15,7 +15,7 @@ struct BookPickerView: View {
     @State private var typed = ""
     @State private var typedFailed = false
 
-    init(current: ChapterRef, onPick: @escaping (ChapterRef) -> Void) {
+    init(current: ChapterRef, onPick: @escaping (ChapterRef, Int?) -> Void) {
         self.current = current
         self.onPick = onPick
         _newTestament = State(initialValue: Bible.book(current.book)?.isNewTestament ?? true)
@@ -55,7 +55,7 @@ struct BookPickerView: View {
             }
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
-            .overlay(Rectangle().stroke(typedFailed ? Palette.accent : Palette.line, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(typedFailed ? Palette.accent : Palette.line, lineWidth: 1))
             .padding(.horizontal, 18)
             .padding(.top, 8)
             if typedFailed {
@@ -244,11 +244,11 @@ struct BookPickerView: View {
     }
 
     private func goToTyped() {
-        if let hit = RefParser.parse(typed) { pick(hit.chapter) } else { typedFailed = true }
+        if let hit = RefParser.existing(typed) { pick(hit.chapter, verse: hit.verse) } else { typedFailed = true }
     }
 
-    private func pick(_ ref: ChapterRef) {
-        onPick(ref)
+    private func pick(_ ref: ChapterRef, verse: Int? = nil) {
+        onPick(ref, verse)
         dismiss()
     }
 }
@@ -278,7 +278,7 @@ struct SearchContent: View {
     let onOpen: (VerseRef) -> Void
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
     @State private var query = ""
-    @State private var hits: [(VerseRef, String)] = []
+    @State private var result = BibleText.SearchResult()
     @State private var searched = ""
 
     private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
@@ -295,14 +295,24 @@ struct SearchContent: View {
                 }
                 .frame(minHeight: 44)
             }
-            if !searched.isEmpty {
-                Section(hits.isEmpty ? T("search.none") : T(hits.count == 1 ? "search.count1" : "search.count", hits.count)) {
-                    ForEach(hits.indices, id: \.self) { i in
-                        let hit = hits[i]
+            // Wer eine Stelle statt eines Wortes tippt („Joh 3,16“), kommt direkt hin.
+            if let place = typedPlace {
+                Section {
+                    Button { onOpen(place) } label: {
+                        Label(T("search.open", place.label), systemImage: "book")
+                            .foregroundStyle(Palette.accent)
+                            .frame(minHeight: 44)
+                    }
+                }
+            }
+            if !searched.isEmpty && !(typedPlace != nil && result.hits.isEmpty) {
+                Section(countText) {
+                    ForEach(result.hits.indices, id: \.self) { i in
+                        let hit = result.hits[i]
                         Button { onOpen(hit.0) } label: {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(hit.0.label).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.accent)
-                                Text(hit.1).font(AppFont.text(17)).foregroundStyle(Palette.ink).lineLimit(3)
+                                Text(hit.1).font(AppFont.scripture(17)).foregroundStyle(Palette.ink).lineLimit(3)
                             }
                             .padding(.vertical, 4)
                         }
@@ -313,18 +323,36 @@ struct SearchContent: View {
         .scrollContentBackground(.hidden)
         .paperBackground()
         .onChange(of: query) { _, new in
-            if new.trimmingCharacters(in: .whitespaces).count >= 3 { run() }
+            if new.trimmingCharacters(in: .whitespaces).count >= 3 {
+                run()
+            } else {
+                searched = ""
+                result = BibleText.SearchResult()
+            }
         }
+        .onAppear { if ShotArgs.once("showSearchDemo") { query = T("demo.search"); run() } }
+    }
+
+    private var typedPlace: VerseRef? {
+        guard query.rangeOfCharacter(from: .decimalDigits) != nil, let hit = RefParser.existing(query) else { return nil }
+        return VerseRef(book: hit.chapter.book, chapter: hit.chapter.chapter, verse: hit.verse ?? 1)
+    }
+
+    /// Ehrliche Anzahl: auch, wenn nur die ersten Treffer gezeigt werden.
+    private var countText: String {
+        if result.total == 0 { return T("search.none") }
+        if result.total > result.hits.count { return T("search.countOf", result.hits.count, result.total) }
+        return T(result.total == 1 ? "search.count1" : "search.count", result.total)
     }
 
     private func run() {
         let q = query
         let t = translation
         Task.detached(priority: .userInitiated) {
-            let result = Bible.text(t)?.search(q) ?? []
+            let found = Bible.text(t)?.search(q) ?? BibleText.SearchResult()
             await MainActor.run {
                 if q == query {
-                    hits = result
+                    result = found
                     searched = q
                 }
             }

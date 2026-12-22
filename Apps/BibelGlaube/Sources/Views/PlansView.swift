@@ -1,13 +1,14 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
-/// Pläne (Design-Abstimmung v2, Sieger „Kalender je Plan“, vorläufig nach Claude-Urteil): oben die laufenden Pläne als
-/// Auswahl, darunter für den gewählten Plan ein Tagesraster (gelesen gefüllt, nächster Tag umrandet, offene ruhig),
-/// eine Karte „Heute lesen“ mit einem Hauptknopf und der ehrliche Satz, dass ausgelassene Tage einfach offen bleiben.
+/// Pläne: oben der gewählte laufende Plan (Wechsel über den Titel), gleich darunter die Karte „Heute lesen“ mit einem
+/// Hauptknopf, dann die Woche als Reihe von sieben Kreisen; der ganze Plan öffnet sich nach Antippen (Design-Aufgabe D3).
 /// Rückstand ohne Druck mit zwei Wegen (verschieben oder nachlesen); weitere heute fällige Pläne; neue Pläne nach Länge.
 struct PlansView: View {
     @Environment(AppNav.self) private var nav
+    @Environment(\.modelContext) private var context
     @Query(sort: \PlanEnrollment.startDate) private var enrollments: [PlanEnrollment]
     @State private var path: [String] = []
     @State private var length: PlanLength = .week
@@ -19,11 +20,11 @@ struct PlansView: View {
     private var finished: [PlanEnrollment] { enrollments.filter { $0.finishedAt != nil } }
     /// Gewählter Plan: die Wahl des Nutzers, sonst der erste heute fällige, sonst der erste laufende.
     private var selected: PlanEnrollment? {
-        active.first { $0.planID == selectedID } ?? active.first { $0.progress.isDue() } ?? active.first
+        active.first { $0.planID == selectedID } ?? active.first { $0.progress.isDue(now: nav.today) } ?? active.first
     }
     /// Andere Pläne, die heute dran sind.
     private var otherDue: [PlanEnrollment] {
-        active.filter { $0.planID != selected?.planID && $0.progress.isDue() }
+        active.filter { $0.planID != selected?.planID && $0.progress.isDue(now: nav.today) }
     }
 
     var body: some View {
@@ -39,9 +40,8 @@ struct PlansView: View {
                     if active.isEmpty {
                         Text(T("plans.none")).font(AppFont.text(17)).foregroundStyle(Palette.muted).padding(.top, 12)
                     } else {
-                        if active.count > 1 { planChips.padding(.top, 14) }
                         if let e = selected, let plan = e.plan {
-                            calendarSection(e, plan: plan).padding(.top, 16)
+                            planSection(e, plan: plan).padding(.top, 14)
                         }
                     }
                     if !otherDue.isEmpty {
@@ -72,7 +72,7 @@ struct PlansView: View {
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 20)
+                .padding(.bottom, 24)
             }
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
@@ -80,117 +80,133 @@ struct PlansView: View {
                 if let plan = PlanCatalog.plan(id) { PlanDetailView(plan: plan) }
             }
         }
+        .onAppear {
+            // Bildschirmfoto „Ganzer Plan“ (`-seedDemo YES -showPlan bibel365`).
+            let d = UserDefaults.standard
+            if d.bool(forKey: "seedDemo"), path.isEmpty, let id = d.string(forKey: "showPlan") { path = [id] }
+        }
     }
 
-    // MARK: Plan-Auswahl oben
+    // MARK: Gewählter Plan
 
-    private var planChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+    /// Titel des Plans; bei mehreren laufenden Plänen wechselt ein Tipp darauf den Plan.
+    @ViewBuilder
+    private func planTitle(_ plan: ReadingPlan) -> some View {
+        let title = Text(plan.title)
+            .font(AppFont.head(22, relativeTo: .title2).weight(.bold))
+            .foregroundStyle(Palette.ink)
+            .multilineTextAlignment(.leading)
+        if active.count > 1 {
+            Menu {
                 ForEach(active) { e in
-                    let on = e.planID == selected?.planID
                     Button {
                         Haptics.tick()
                         selectedID = e.planID
                     } label: {
-                        Text(e.plan?.title ?? e.planID)
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(1)
-                            .foregroundStyle(on ? Palette.onAccent : Palette.ink)
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 40)
-                            .background(on ? Palette.accent : Color.clear, in: Capsule())
-                            .overlay(Capsule().stroke(on ? Color.clear : Palette.line, lineWidth: 1))
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
+                        if e.planID == plan.id {
+                            Label(e.plan?.title ?? e.planID, systemImage: "checkmark")
+                        } else {
+                            Text(e.plan?.title ?? e.planID)
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
                 }
-            }
-        }
-    }
-
-    // MARK: Kalender je Plan
-
-    private func calendarSection(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
-        let progress = e.progress
-        let current = progress.currentDay
-        let scheduled = progress.scheduledDay()
-        let window = PlanCalendar.window(length: plan.length, current: current)
-        let left = plan.length - progress.doneCount
-        let columns = Array(repeating: GridItem(.flexible(minimum: 40), spacing: 8), count: 6)
-        return VStack(alignment: .leading, spacing: 0) {
-            Button { path.append(plan.id) } label: {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(plan.title)
-                        .font(AppFont.head(26, relativeTo: .title).weight(.bold))
-                        .foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.leading)
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+            } label: {
+                HStack(spacing: 6) {
+                    title
+                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
                         .accessibilityHidden(true)
                 }
+                .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            Text(current.map { T("plans.calendarSub", progress.doneCount, $0 + 1, left) } ?? T("done.planTitle"))
-                .font(.subheadline)
-                .foregroundStyle(Palette.muted)
-                .padding(.top, 4)
-            if window.count < plan.length {
-                Text(T("plans.window", window.lowerBound + 1, window.upperBound, plan.length))
-                    .font(.footnote)
-                    .foregroundStyle(Palette.muted)
-                    .padding(.top, 10)
-            }
-            LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(Array(window), id: \.self) { day in
-                    dayCell(day, plan: plan, done: e.completedDays.contains(day), isCurrent: day == current,
-                            missed: day < scheduled && !e.completedDays.contains(day))
-                }
-            }
-            .padding(.top, 14)
-
-            if let day = current, let planDay = plan.days[safe: day] {
-                todayCard(e, plan: plan, day: day, planDay: planDay).padding(.top, 16)
-            }
-            if progress.behind() > 0 {
-                backlogCard(e, plan: plan).padding(.top, 12)
-            }
-            Text(T("plans.calm"))
-                .font(.subheadline)
-                .foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
+            .accessibilityLabel(T("plans.switch", plan.title))
+        } else {
+            title.frame(minHeight: 44, alignment: .leading)
         }
     }
 
-    /// Ein Tag im Raster: gelesen = Indigo gefüllt, nächster Tag = Indigo umrandet, offen = hellgrau mit dunkler Zahl.
-    private func dayCell(_ day: Int, plan: ReadingPlan, done: Bool, isCurrent: Bool, missed: Bool) -> some View {
+    private func planSection(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
+        let progress = e.progress
+        let current = progress.currentDay
+        let left = plan.length - progress.doneCount
+        let week = PlanWeek.days(length: plan.length, current: current)
+        return VStack(alignment: .leading, spacing: 0) {
+            planTitle(plan)
+            if let day = current, let planDay = plan.days[safe: day] {
+                todayCard(e, plan: plan, day: day, planDay: planDay).padding(.top, 8)
+            }
+            HStack {
+                Text(week.count > 1 ? T("plans.window", week.lowerBound + 1, week.upperBound, plan.length) : T("plan.dayOf", week.upperBound, plan.length))
+                    .font(.subheadline)
+                    .foregroundStyle(Palette.muted)
+                Spacer(minLength: 8)
+                Button { path.append(plan.id) } label: {
+                    HStack(spacing: 4) {
+                        Text(T("plans.whole"))
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Palette.accent)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.top, 14)
+            HStack(spacing: 0) {
+                ForEach(0..<7, id: \.self) { i in
+                    let day = week.lowerBound + i
+                    Group {
+                        if week.contains(day) {
+                            dayCircle(day, plan: plan, done: e.completedDays.contains(day), isCurrent: day == current)
+                        } else {
+                            Color.clear.frame(width: 40, height: 44)
+                        }
+                    }
+                    if i < 6 { Spacer(minLength: 0) }
+                }
+            }
+            Text(T("plans.doneLeft", progress.doneCount, left))
+                .font(.subheadline)
+                .foregroundStyle(Palette.muted)
+                .padding(.top, 8)
+            if progress.behind(now: nav.today) > 0 {
+                backlogCard(e, plan: plan).padding(.top, 16)
+            }
+        }
+    }
+
+    /// Ein Tag der Woche (Kreis, 40 pt): gelesen gefüllt mit Haken, nächster Tag umrandet, sonst ruhig.
+    private func dayCircle(_ day: Int, plan: ReadingPlan, done: Bool, isCurrent: Bool) -> some View {
         Button { open(plan, day: day) } label: {
-            Text("\(day + 1)")
-                .font(.body.weight(done || isCurrent ? .semibold : .regular))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .foregroundStyle(done ? Palette.onAccent : Palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(done ? Palette.accent : (missed ? Palette.tint : Palette.card),
-                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(isCurrent ? Palette.accent : Color.clear, lineWidth: 2))
-                .contentShape(Rectangle())
+            ZStack {
+                Circle().fill(done ? Palette.accent : (isCurrent ? Palette.tint : Palette.card))
+                if isCurrent { Circle().strokeBorder(Palette.accent, lineWidth: 2) }
+                if done {
+                    Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundStyle(Palette.onAccent)
+                } else {
+                    Text("\(day + 1)")
+                        .font(.system(size: 15, weight: isCurrent ? .bold : .regular))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .foregroundStyle(Palette.ink)
+                        .padding(.horizontal, 3)
+                }
+            }
+            .frame(width: 40, height: 40)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("plan.day", day + 1))
         .accessibilityValue(done ? T("week.read") : "")
-        .accessibilityAddTraits(done ? .isSelected : [])
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
 
     /// Karte für den nächsten Tag: Abschnitt, Umfang und ein Hauptknopf „Tag 5 lesen“.
     private func todayCard(_ e: PlanEnrollment, plan: ReadingPlan, day: Int, planDay: PlanDay) -> some View {
-        let due = e.progress.isDue()
+        let due = e.progress.isDue(now: nav.today)
         let verses = planDay.chapters.reduce(0) { $0 + (Bible.text(translation)?.verses($1.book, $1.chapter).count ?? 0) }
         return VStack(alignment: .leading, spacing: 4) {
             SectionLabel(due ? T("plans.due") : T("plans.doneToday"))
@@ -262,7 +278,7 @@ struct PlansView: View {
     /// Rückstand ohne Druck: verschieben (Startdatum rückt nach) oder die offenen Tage nachlesen.
     private func backlogCard(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
         let progress = e.progress
-        let openDays = progress.behind()
+        let openDays = progress.behind(now: nav.today)
         return VStack(alignment: .leading, spacing: 4) {
             Text(T(openDays == 1 ? "plans.open1" : "plans.open", plan.title, openDays)).font(.body.weight(.bold)).foregroundStyle(Palette.ink)
             Text(T(openDays == 1 ? "plans.backlog1" : "plans.backlog", openDays)).font(.subheadline).foregroundStyle(Palette.ink)
@@ -270,7 +286,8 @@ struct PlansView: View {
                 .padding(.bottom, 6)
             HStack(spacing: 8) {
                 Button(T("plans.shift")) {
-                    e.startDate = progress.caughtUpStart()
+                    e.startDate = progress.caughtUpStart(now: nav.today)
+                    try? context.save()
                     Haptics.tap()
                 }
                 .buttonStyle(.line)
@@ -296,6 +313,7 @@ struct PlanDetailView: View {
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
+    @Environment(BadgeStore.self) private var badges
     @Query private var enrollments: [PlanEnrollment]
     @State private var confirmStop = false
 
@@ -314,32 +332,22 @@ struct PlanDetailView: View {
                     let progress = e.progress
                     ThinProgress(value: progress.fraction)
                     if let day = progress.currentDay {
-                        Button(T("plan.readDay", day + 1)) { open(day) }.buttonStyle(.ink)
+                        Button { open(day) } label: {
+                            Text(T("plan.readDay", day + 1)).frame(maxWidth: .infinity, minHeight: 48)
+                        }
+                        .buttonStyle(.ink)
                     }
                 } else {
-                    Button(T("plan.start")) { start() }.buttonStyle(.ink)
+                    Button(action: start) {
+                        Text(T("plan.start")).frame(maxWidth: .infinity, minHeight: 48)
+                    }
+                    .buttonStyle(.ink)
                     Text(T("plan.private")).font(.footnote).foregroundStyle(Palette.muted)
                 }
 
                 SectionLabel(T("plan.days")).padding(.top, 8)
-                VStack(spacing: 0) {
-                    ForEach(plan.days, id: \.index) { day in
-                        let done = enrollment?.completedDays.contains(day.index) ?? false
-                        Button { open(day.index) } label: {
-                            HStack(spacing: 12) {
-                                CheckCircle(done: done, size: 22)
-                                Text(T("plan.day", day.index + 1)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
-                                    .frame(width: 70, alignment: .leading)
-                                Text(day.label).font(AppFont.text(15)).foregroundStyle(Palette.muted)
-                                Spacer()
-                            }
-                            .frame(minHeight: 46)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(enrollment == nil)
-                        Rectangle().fill(Palette.line).frame(height: 1)
-                    }
+                LazyVStack(spacing: 0) {
+                    ForEach(plan.days, id: \.index) { day in dayRow(day) }
                 }
                 if enrollment != nil {
                     Button(T("plan.stop"), role: .destructive) { confirmStop = true }
@@ -348,6 +356,7 @@ struct PlanDetailView: View {
                 }
             }
             .padding(20)
+            .padding(.bottom, 4)
         }
         .paperBackground()
         .navigationBarTitleDisplayMode(.inline)
@@ -356,6 +365,46 @@ struct PlanDetailView: View {
                 if let e = enrollment { context.delete(e) }
                 try? context.save()
             }
+        }
+    }
+
+    /// Eine Zeile je Tag: Kreis hakt den Tag ab oder öffnet ihn wieder, der Text führt zum Lesen.
+    private func dayRow(_ day: PlanDay) -> some View {
+        let done = enrollment?.completedDays.contains(day.index) ?? false
+        return HStack(spacing: 4) {
+            Button { toggle(day, done: done) } label: {
+                CheckCircle(done: done, size: 22).frame(width: 44, height: 46).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(enrollment == nil)
+            .accessibilityLabel(T(done ? "plan.reopenDay" : "plan.tickDay", day.index + 1))
+            Button { open(day.index) } label: {
+                HStack(spacing: 12) {
+                    Text(T("plan.day", day.index + 1)).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                        .frame(minWidth: 70, alignment: .leading)
+                    Text(day.label).font(AppFont.text(15)).foregroundStyle(Palette.muted).multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                }
+                .frame(minHeight: 46)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(enrollment == nil)
+        }
+        .padding(.leading, -11)
+        .hairlineBelow()
+    }
+
+    private func toggle(_ day: PlanDay, done: Bool) {
+        guard let e = enrollment else { return }
+        Haptics.tick()
+        if done {
+            e.reopen(day: day.index)
+            ReadingLog.unread(day.chapters, in: context)
+        } else {
+            e.complete(day: day.index)
+            ReadingLog.read(day.chapters, in: context)
+            Achievements.evaluate(context: context, badges: badges)
         }
     }
 
@@ -375,8 +424,7 @@ struct PlanDetailView: View {
     }
 }
 
-/// „Tag geschafft“ (Design-Abstimmung v2, Sieger „Die fünfte Pfeife“, vorläufig nach Claude-Urteil): große Schlagzeile,
-/// die wachsenden Buchrücken mit dem eben geschafften Tag (Haken), „5 von 7 Tagen gelesen · Noch 2 Tage“, ein Vers zum
+/// „Tag geschafft“: große Schlagzeile, das Bücherregal groß, „5 von 7 Tagen gelesen · Noch 2 Tage“, ein Vers zum
 /// Mitnehmen in Literata, die Serie nur klein, Ausblick auf morgen. „Fertig“ ist der Hauptknopf; eine Notiz ist freiwillig.
 struct DayDoneView: View {
     let planID: String
@@ -384,6 +432,8 @@ struct DayDoneView: View {
     let onClose: () -> Void
     @Query private var enrollments: [PlanEnrollment]
     @Query private var readingDays: [ReadingDay]
+    @Query private var readChapters: [ReadChapter]
+    @AppStorage(Prefs.reminderBlockedKey) private var reminderBlocked = false
     @AppStorage(Prefs.reminderOnKey) private var reminderOn = false
     @AppStorage(Prefs.reminderHourKey) private var reminderHour = 7
     @AppStorage(Prefs.reminderMinuteKey) private var reminderMinute = 0
@@ -426,25 +476,11 @@ struct DayDoneView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    // Kopf: Plan links, Datum rechts, Haarlinie.
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(plan?.title ?? "")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Palette.ink)
-                        Spacer(minLength: 8)
-                        Text(Date.now.formatted(.dateTime.day().month(.wide).locale(AppLang.locale)))
-                            .font(.subheadline)
-                            .foregroundStyle(Palette.muted)
-                    }
-                    .padding(.top, 24)
-                    .padding(.bottom, 12)
-                    .hairlineBelow()
-
                     Text(progress?.isFinished == true ? T("done.planHeadline") : T("done.headline", day + 1))
                         .font(AppFont.head(38, relativeTo: .largeTitle).weight(.bold))
                         .foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 22)
+                        .padding(.top, 28)
                         .accessibilityAddTraits(.isHeader)
                     if let label = plan?.days[safe: day]?.label {
                         Text(T("done.isRead", label))
@@ -453,11 +489,9 @@ struct DayDoneView: View {
                             .padding(.top, 6)
                     }
 
-                    // Die fünfte Pfeife: wachsende Buchrücken, der eben geschaffte Tag mit Haken.
-                    BookSpines(completed: Set(enrollment?.completedDays ?? []), length: length,
-                               highlight: Spines.slot(ofDay: day, length: length), height: 180, maxSpineWidth: 40)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, 26)
+                    BookShelf(read: ReadingLog.allRead(chapters: readChapters, enrollments: enrollments),
+                              current: plan?.days[safe: day]?.chapters.last?.book, height: 150)
+                        .padding(.top, 22)
                     HStack(alignment: .firstTextBaseline) {
                         Text(T("done.ofDays", doneCount, length))
                             .font(.body.weight(.semibold))
@@ -473,17 +507,35 @@ struct DayDoneView: View {
                     // Vers zum Mitnehmen (Literata).
                     if let ref = takeaway, let text = Bible.text(translation)?.text(ref) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("„\(text)“")
+                            Text("„\(Bible.quote(text))“")
                                 .font(AppFont.scripture(20, relativeTo: .title3))
                                 .lineSpacing(4)
                                 .foregroundStyle(Palette.ink)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text("\(ref.label) · \(translation.title)")
-                                .font(.subheadline)
-                                .foregroundStyle(Palette.muted)
+                            HStack(spacing: 8) {
+                                Text("\(ref.label) · \(translation.title)")
+                                    .font(.subheadline)
+                                    .foregroundStyle(Palette.muted)
+                                Spacer(minLength: 0)
+                                if !showThought {
+                                    Button { withAnimation { showThought = true } } label: {
+                                        Image(systemName: "square.and.pencil")
+                                            .font(.body.weight(.semibold))
+                                            .foregroundStyle(Palette.accent)
+                                            .frame(width: 44, height: 44)
+                                            .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.plain)
+                                    .accessibilityLabel(T("done.addThought"))
+                                }
+                            }
                         }
-                        .paperCard(padding: 18)
-                        .padding(.top, 24)
+                        .padding(.leading, 18)
+                        .padding(.trailing, 8)
+                        .padding(.top, 16)
+                        .padding(.bottom, showThought ? 16 : 6)
+                        .paperCard(padding: 0)
+                        .padding(.top, 18)
                     }
 
                     // Serie klein.
@@ -491,7 +543,7 @@ struct DayDoneView: View {
                         Text(streakLine(streak))
                             .font(.subheadline)
                             .foregroundStyle(Palette.muted)
-                            .padding(.top, 16)
+                            .padding(.top, 14)
                     }
 
                     // Für morgen.
@@ -506,7 +558,7 @@ struct DayDoneView: View {
                         }
                         .padding(.top, 14)
                         .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
-                        .padding(.top, 18)
+                        .padding(.top, 14)
                         .accessibilityElement(children: .combine)
                     }
                     reminderRow.padding(.top, 6)
@@ -523,21 +575,10 @@ struct DayDoneView: View {
                             .padding(12)
                             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Palette.line, lineWidth: 1))
                             .padding(.top, 8)
-                    } else if takeaway != nil {
-                        Button {
-                            withAnimation { showThought = true }
-                        } label: {
-                            Label(T("done.addThought"), systemImage: "square.and.pencil")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Palette.accent)
-                                .frame(minHeight: 44)
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.top, 8)
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 16)
+                .padding(.bottom, 24)
             }
             Button(action: finish) {
                 HStack {
@@ -558,7 +599,7 @@ struct DayDoneView: View {
     private func streakLine(_ streak: Int) -> String {
         let base = T(streak == 1 ? "streak.days1" : "streak.days", streak)
         guard streak > 1,
-              let since = Calendar.current.date(byAdding: .day, value: -(streak - 1), to: Calendar.current.startOfDay(for: .now))
+              let since = Calendar.current.date(byAdding: .day, value: -(streak - 1), to: Calendar.current.startOfDay(for: CoreClock.now))
         else { return base }
         return "\(base) · \(T("done.since", since.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))))"
     }
@@ -589,11 +630,13 @@ struct DayDoneView: View {
                 DatePicker(T("settings.reminder"), selection: reminderDate, displayedComponents: .hourAndMinute)
                     .font(AppFont.text(17))
                     .foregroundStyle(Palette.ink)
+            } else if reminderBlocked {
+                ReminderBlockedNote()
             } else {
                 Text(T("done.noReminder")).font(AppFont.text(17)).foregroundStyle(Palette.ink)
                 Spacer(minLength: 8)
                 Button(T("done.reminderOn")) {
-                    reminderOn = true
+                    ReminderPlanner.set(true)
                     Task { await ReminderPlanner.refresh() }
                 }
                 .font(.subheadline.weight(.bold))
@@ -602,6 +645,28 @@ struct DayDoneView: View {
             }
         }
         .frame(minHeight: 48)
+    }
+}
+
+/// Mitteilungen sind in iOS verboten: sagt es offen und führt in die iPhone-Einstellungen.
+struct ReminderBlockedNote: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(T("reminder.blocked"))
+                .font(.subheadline)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("reminder.openSettings")) {
+                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+            }
+            .font(.subheadline.weight(.bold))
+            .foregroundStyle(Palette.accent)
+            .frame(minHeight: 44)
+            .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -632,7 +697,7 @@ struct FirstPlanView: View {
             Text(T("first.privacy")).font(.footnote).foregroundStyle(Palette.muted)
             Spacer()
             Button {
-                if enrollments.isEmpty { context.insert(PlanEnrollment(planID: plan.id)) }
+                if !enrollments.contains(where: { $0.finishedAt == nil }) { context.insert(PlanEnrollment(planID: plan.id)) }
                 try? context.save()
                 Task { await ReminderPlanner.refresh() }
                 onContinue()

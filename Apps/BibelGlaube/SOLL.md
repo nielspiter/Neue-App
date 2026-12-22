@@ -16,7 +16,7 @@ und Scroll The Bible im Abo (ca. 20–40 $/Jahr). Kaufart: Abo Jahr/Monat, 7 Tag
 Rangliste „in DE wenig Nachfrage“). Zurückstellen, wenn nach 3 Monaten unter 1 % der Nutzer zahlen.
 
 ## 3. Freigabetest (statt Foto-Test)
-- Bibeltext: 66 Bücher vollständig, Wortlaut unverändert (Prüfsumme der Quelldatei in `LIZENZ.md`, Test zählt die Verse).
+- Bibeltext: 66 Bücher vollständig, Wortlaut der Ausgabe (Prüfsumme der Quelldatei und Bereinigung in `LIZENZ.md`, Test zählt jeden Vers).
 - Pläne: jeder Plan-Tag verweist nur auf vorhandene Kapitel (Test).
 - Sperrfehler: falscher oder fehlender Vers; Daten verlassen das Gerät; Bibeltext hinter der Bezahlseite.
 - Keine KI-Auswertung in Fassung 1 (heikel: Lehrfragen).

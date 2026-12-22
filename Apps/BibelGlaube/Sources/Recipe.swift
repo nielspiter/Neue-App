@@ -39,7 +39,8 @@ enum AppRecipe {
         return theme
     }()
 
-    static let config = AppConfig(
+    /// Wird bei jedem Sprachwechsel neu gelesen, damit auch die Texte des Kerns (Bezahlseite, Datenschutz) mitwechseln.
+    static var config: AppConfig { AppConfig(
         id: appID,
         displayName: "Lucevia",
         theme: theme,
@@ -55,8 +56,33 @@ enum AppRecipe {
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html")!,
             terms: LegalLinks.appleStandardTerms,
             support: URL(string: "https://nielspiter.github.io/Neue-App/bibelglaube/support.html")
-        )
-    )
+        ),
+        // Es gibt keinen KI-Dienst: Der Kern nennt hier sonst OpenAI. Der Verweis führt auf die eigene Datenschutzseite.
+        aiService: AIService(name: "Lucevia", privacy: URL(string: "https://nielspiter.github.io/Neue-App/bibelglaube/privacy.html")!),
+        texts: coreTexts()
+    ) }
+
+    /// Eigene Wortlaute für Kern-Texte, die von Fotos und Auswertungen sprechen (Schlüssel „core.<Kern-Schlüssel>“).
+    static let ownCoreKeys = [
+        "settings.privacy.title", "settings.privacy.body", "settings.consent.none", "settings.consent.withdraw", "consent.privacyOf",
+        "settings.delete.message", "settings.noFree", "settings.getPremium", "settings.getPremium.card", "settings.language",
+        "settings.premiumActive", "trial.today.detail",
+        "onboarding.price.nofree", "onboarding.price.nofree.trial", "onboarding.price.nofree.unknown"
+    ]
+
+    /// Alle Kern-Texte in der Sprache der App. Der Kern selbst folgt nur der iPhone-Sprache; ohne diesen Schritt stünde die
+    /// Bezahlseite nach einem Sprachwechsel in der App weiter in der alten Sprache (Wunsch an den Kern in APP.md).
+    static func coreTexts(_ language: String = AppLang.current) -> [String: String] {
+        var texts: [String: String] = [:]
+        if let core = Bundle.main.url(forResource: "PhotoCore_PhotoCore", withExtension: "bundle").flatMap(Bundle.init(url:)),
+           let url = core.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language),
+           let all = NSDictionary(contentsOf: url) as? [String: String] {
+            // Das Abo heißt in dieser App überall „Lucevia Plus“.
+            texts = all.mapValues { $0.replacingOccurrences(of: "Premium", with: "Lucevia Plus") }
+        }
+        for key in ownCoreKeys { texts[key] = T("core.\(key)") }
+        return texts
+    }
 
     static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
@@ -65,7 +91,7 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "book", text: T("paywall.b.read"), freeValue: "✓", premiumValue: "✓"),
             PaywallBenefit(systemImage: "calendar", text: T("paywall.b.plans"), freeValue: "1", premiumValue: "∞"),
             PaywallBenefit(systemImage: "note.text", text: T("paywall.b.notes"), freeValue: "\(FreeLimits.notes)", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "hands.sparkles", text: T("paywall.b.prayers")),
+            PaywallBenefit(systemImage: "hands.sparkles", text: T("paywall.b.prayers"), freeValue: "\(FreeLimits.prayers)", premiumValue: "∞"),
             PaywallBenefit(systemImage: "square.and.arrow.up", text: T("paywall.b.export"))
         ],
         symbol: "book.closed",
@@ -110,9 +136,13 @@ enum AppRecipe {
     static func suggestedPlan(_ answers: OnboardingAnswers) -> ReadingPlan {
         let id: String
         switch (answers["experience"], answers["minutes"]) {
+        // Umfang am Tag: anfang5, markus16 und johannes21 je ein Kapitel, evangelien40 gut zwei, nt90 drei, psalmen30 fünf Psalmen.
+        case ("new", "20"): id = "markus16"
         case ("new", _): id = "anfang5"
         case (_, "20"): id = "nt90"
+        case ("daily", "5"): id = "johannes21"
         case ("daily", _): id = "evangelien40"
+        case (_, "5"): id = "markus16"
         default: id = "psalmen30"
         }
         return PlanCatalog.plan(id) ?? PlanCatalog.all[0]
@@ -149,6 +179,8 @@ enum Palette {
     static let accent = dynamic(0x2D3A9E, 0x8E9BFF)
     /// Schrift auf Indigo (--onac).
     static let onAccent = dynamic(0xFFFFFF, 0x0B0B0F)
+    /// Rand eines noch ungelesenen Buchs im Regal.
+    static let spine = dynamic(0xC9CFEA, 0x3A3F66)
     /// Sonnengold (--ac2): nur Serie und Markierung, nie für Text.
     static let gold = dynamic(0xE2A23B, 0xE9B45A)
     /// Gewählter Vers (Indigo 16 % auf Grund).

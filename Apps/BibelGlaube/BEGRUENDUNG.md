@@ -122,7 +122,7 @@ Eintrag in `screenshots.txt`); dort steht der Hinweis „Foto fehlt“.
 | FR | **Louis Segond 1910** | Standard der gemeinfreien französischen Bibeln | – |
 | ES | **Reina-Valera 1909** | gemeinfrei (nicht RVR 1960, die ist geschützt) | RVR 1960 – *besser* für Vertrautheit, nur mit Lizenz. |
 | IT | **Riveduta 1927** (Luzzi) | gemeinfrei seit 2019 | – |
-| PT | **Bíblia Portuguesa Mundial** | vom Herausgeber gemeinfrei, brasilianisches Portugiesisch | Almeida-Fassungen – *besser für* Portugal; gemeinfreie Fassung erst belegen. |
+| PT | **Almeida Revista e Corrigida 1911** (seit 22.12.2026) | gemeinfrei, bekannteste portugiesische Tradition, vollständig | Bíblia Portuguesa Mundial – *war gewählt*, ist aber maschinell übersetzt (Ps 42,1 „Como as calças de veado“). |
 | NL | **Statenvertaling** (Fassung 1888) | klassische NL-Bibel, CrossWire Public Domain | bis 16.12.: englische BSB als Notlösung; Leidse Vertaling 1917 (gemeinfrei, Datei fehlte). |
 | PL | **Biblia Gdańska** (Ausgabe 1881) | klassische PL-Bibel, gemeinfrei | bis 16.12.: englische BSB; Uwspółcześniona Biblia Gdańska nur mit Lizenz (© 2018). |
 

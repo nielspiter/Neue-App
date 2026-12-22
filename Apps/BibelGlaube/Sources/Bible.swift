@@ -19,7 +19,9 @@ struct BookInfo: Identifiable, Hashable, Sendable {
     }
 }
 
-/// Eine Stelle: Buch, Kapitel, Vers.
+/// Eine Stelle: Buch, Kapitel, Vers. Gezählt wird in allen Übersetzungen gleich (englische Zählung), damit Markierungen,
+/// Tagesvers und Themen beim Wechsel der Übersetzung auf demselben Vers bleiben. Die Zählung, die in der jeweiligen
+/// Ausgabe gedruckt ist (z. B. Psalm 51,12 statt 51,10), kommt für die Anzeige aus `Numbering`.
 struct VerseRef: Hashable, Codable, Sendable, Comparable {
     let book: String
     let chapter: Int
@@ -28,10 +30,13 @@ struct VerseRef: Hashable, Codable, Sendable, Comparable {
     var bookInfo: BookInfo? { Bible.book(book) }
     var bookOrder: Int { Bible.order[book] ?? 999 }
 
-    /// z. B. „Johannes 3,16“ bzw. „John 3:16“.
-    var label: String {
+    /// z. B. „Johannes 3,16“ bzw. „John 3:16“, gezählt wie in der gewählten Übersetzung.
+    var label: String { label(in: Prefs.translation) }
+
+    func label(in translation: Translation) -> String {
         let name = bookInfo?.name ?? book
-        return Bible.commaSeparator ? "\(name) \(chapter),\(verse)" : "\(name) \(chapter):\(verse)"
+        let local = Numbering.local(self, in: translation)
+        return "\(name) \(local.chapter)\(Bible.separator)\(local.verse)"
     }
 
     static func < (a: VerseRef, b: VerseRef) -> Bool {
@@ -54,7 +59,7 @@ enum Translation: String, CaseIterable, Identifiable, Sendable {
     case segond1910
     case rv1909
     case riveduta1927
-    case bpm
+    case arc1911
     case statenvertaling
     case gdanska1881
 
@@ -67,7 +72,7 @@ enum Translation: String, CaseIterable, Identifiable, Sendable {
         case .segond1910: return "LSG"
         case .rv1909: return "RV1909"
         case .riveduta1927: return "RIV"
-        case .bpm: return "BPM"
+        case .arc1911: return "ARC"
         case .statenvertaling: return "SV"
         case .gdanska1881: return "BG"
         }
@@ -79,21 +84,35 @@ enum Translation: String, CaseIterable, Identifiable, Sendable {
         case .segond1910: return "Louis Segond 1910"
         case .rv1909: return "Reina-Valera 1909"
         case .riveduta1927: return "Riveduta 1927"
-        case .bpm: return "Bíblia Portuguesa Mundial"
+        case .arc1911: return "Almeida Revista e Corrigida 1911"
         case .statenvertaling: return "Statenvertaling"
         case .gdanska1881: return "Biblia Gdańska (1881)"
         }
     }
     var source: String {
         switch self {
-        case .luther1912: return "Lutherbibel 1912 – gemeinfrei, Text: eBible.org"
+        case .luther1912: return "Lutherbibel 1912 – gemeinfrei, Text: open-bibles"
         case .bsb: return "Berean Standard Bible – gemeinfrei (CC0), berean.bible"
-        case .segond1910: return "Louis Segond 1910 – domaine public, texte : eBible.org"
-        case .rv1909: return "Reina-Valera 1909 – dominio público, texto: eBible.org"
-        case .riveduta1927: return "Riveduta 1927 (Luzzi) – pubblico dominio, testo: eBible.org"
-        case .bpm: return "Bíblia Portuguesa Mundial – domínio público, texto: eBible.org"
-        case .statenvertaling: return "Statenvertaling (spelling 1888) – publiek domein, tekst: CrossWire"
-        case .gdanska1881: return "Biblia Gdańska (wyd. 1881) – domena publiczna, tekst: CrossWire"
+        case .segond1910: return "Louis Segond 1910 – domaine public"
+        case .rv1909: return "Reina-Valera 1909 – dominio público, texto: open-bibles"
+        case .riveduta1927: return "Riveduta 1927 (Luzzi) – pubblico dominio, testo: open-bibles"
+        case .arc1911: return "Almeida Revista e Corrigida 1911 – domínio público, texto: open-bibles"
+        case .statenvertaling: return "Statenvertaling (spelling 1888) – publiek domein, tekst: open-bibles"
+        case .gdanska1881: return "Biblia Gdańska (wyd. 1881) – domena publiczna, tekst: open-bibles"
+        }
+    }
+
+    /// Sprache, in der eine Stimme diesen Text vorlesen muss.
+    var speechLanguage: String {
+        switch self {
+        case .luther1912: return "de-DE"
+        case .bsb: return "en-US"
+        case .segond1910: return "fr-FR"
+        case .rv1909: return "es-ES"
+        case .riveduta1927: return "it-IT"
+        case .arc1911: return "pt-BR"
+        case .statenvertaling: return "nl-NL"
+        case .gdanska1881: return "pl-PL"
         }
     }
 
@@ -104,7 +123,7 @@ enum Translation: String, CaseIterable, Identifiable, Sendable {
         case "fr": return .segond1910
         case "es": return .rv1909
         case "it": return .riveduta1927
-        case "pt": return .bpm
+        case "pt": return .arc1911
         case "nl": return .statenvertaling
         case "pl": return .gdanska1881
         default: return .bsb
@@ -112,11 +131,14 @@ enum Translation: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// Text einer Übersetzung, aus der Datei im App-Paket geladen (eine Zeile je Vers: Buch, Kapitel, Vers, Text).
+/// Text einer Übersetzung, aus der Datei im App-Paket geladen (eine Zeile je Vers: Buch, Kapitel, Vers,
+/// Text; Vers 0 ist die Überschrift eines Psalms).
 final class BibleText: @unchecked Sendable {
     let translation: Translation
     /// [Buch: [Kapitel: [(Vers, Text)]]]
     private(set) var chapters: [String: [Int: [(Int, String)]]] = [:]
+    /// Psalm-Überschriften („Ein Psalm Davids.“), getrennt vom ersten Vers.
+    private(set) var titles: [String: [Int: String]] = [:]
     private(set) var verseCount = 0
 
     init(translation: Translation, contents: String) {
@@ -132,14 +154,20 @@ final class BibleText: @unchecked Sendable {
 
     private func parse(_ contents: String) {
         var result: [String: [Int: [(Int, String)]]] = [:]
+        var heads: [String: [Int: String]] = [:]
         var count = 0
         contents.enumerateLines { line, _ in
             let parts = line.split(separator: "\t", maxSplits: 3, omittingEmptySubsequences: false)
             guard parts.count == 4, let c = Int(parts[1]), let v = Int(parts[2]) else { return }
+            if v == 0 {
+                heads[String(parts[0]), default: [:]][c] = String(parts[3])
+                return
+            }
             result[String(parts[0]), default: [:]][c, default: []].append((v, String(parts[3])))
             count += 1
         }
         chapters = result
+        titles = heads
         verseCount = count
     }
 
@@ -151,25 +179,154 @@ final class BibleText: @unchecked Sendable {
         verses(ref.book, ref.chapter).first { $0.0 == ref.verse }?.1
     }
 
+    /// Überschrift des Kapitels (nur Psalmen), sonst `nil`.
+    func title(_ book: String, _ chapter: Int) -> String? { titles[book]?[chapter] }
+
     func chapterCount(_ book: String) -> Int {
         chapters[book]?.keys.max() ?? 0
     }
 
-    /// Volltextsuche (Groß/Klein und Umlaute egal), höchstens `limit` Treffer in Bibel-Reihenfolge.
-    func search(_ query: String, limit: Int = 200) -> [(VerseRef, String)] {
-        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard needle.count >= 2 else { return [] }
+    /// Treffer einer Suche: `hits` ist auf `limit` begrenzt, `total` zählt alle.
+    struct SearchResult: Sendable {
         var hits: [(VerseRef, String)] = []
+        var total = 0
+    }
+
+    /// Volltextsuche (Groß/Klein und Akzente egal): der ganze Satz oder alle Wörter in beliebiger Reihenfolge.
+    /// Verse mit dem genauen Wortlaut stehen vorn, sonst gilt die Bibel-Reihenfolge.
+    func search(_ query: String, limit: Int = 300) -> SearchResult {
+        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard needle.count >= 2 else { return SearchResult() }
+        let words = needle.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
+        guard !words.isEmpty else { return SearchResult() }
+        func contains(_ text: String, _ part: String) -> Bool {
+            text.range(of: part, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+        }
+        var exact: [(VerseRef, String)] = []
+        var loose: [(VerseRef, String)] = []
+        var total = 0
         for book in Bible.books {
             guard let byChapter = chapters[book.code] else { continue }
             for c in byChapter.keys.sorted() {
-                for (v, t) in byChapter[c] ?? [] where t.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil {
-                    hits.append((VerseRef(book: book.code, chapter: c, verse: v), t))
-                    if hits.count >= limit { return hits }
+                for (v, t) in byChapter[c] ?? [] where words.allSatisfy({ contains(t, $0) }) {
+                    total += 1
+                    let hit = (VerseRef(book: book.code, chapter: c, verse: v), t)
+                    if words.count == 1 || contains(t, needle) {
+                        if exact.count < limit { exact.append(hit) }
+                    } else if loose.count < limit {
+                        loose.append(hit)
+                    }
                 }
             }
         }
-        return hits
+        return SearchResult(hits: Array((exact + loose).prefix(limit)), total: total)
+    }
+
+    /// Ein einzelner Vers, ohne die ganze Übersetzung zu laden (für „Vergleichen“ mit allen acht Texten).
+    static func peek(_ ref: VerseRef, in translation: Translation, bundle: Bundle = .main) -> String? {
+        guard let url = bundle.url(forResource: translation.file, withExtension: "txt"),
+              let data = try? Data(contentsOf: url, options: .mappedIfSafe) else { return nil }
+        let key = Data("\(ref.book)\t\(ref.chapter)\t\(ref.verse)\t".utf8)
+        let start: Data.Index
+        if data.starts(with: key) {
+            start = data.startIndex + key.count
+        } else if let hit = data.range(of: Data("\n".utf8) + key) {
+            start = hit.upperBound
+        } else {
+            return nil
+        }
+        let end = data[start...].firstIndex(of: 0x0A) ?? data.endIndex
+        return String(data: data[start..<end], encoding: .utf8)
+    }
+}
+
+/// Zählung der gedruckten Ausgaben. Mehrere Übersetzungen zählen Psalm-Überschriften als Vers 1 oder teilen Kapitel anders
+/// (Joel, Maleachi, 4. Mose ...). `Resources/Bibel/stellen.txt` nennt je Übersetzung nur die abweichenden Bereiche.
+enum Numbering {
+    struct Span: Sendable {
+        let chapter: Int
+        let first: Int
+        let last: Int
+        let localChapter: Int
+        let localFirst: Int
+    }
+
+    private static let table: [String: [Span]] = load()
+
+    private static func key(_ t: Translation, _ book: String) -> String { "\(t.rawValue).\(book)" }
+
+    static func load(bundle: Bundle = .main) -> [String: [Span]] {
+        guard let url = bundle.url(forResource: "stellen", withExtension: "txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return [:] }
+        var result: [String: [Span]] = [:]
+        text.enumerateLines { line, _ in
+            let p = line.split(separator: "\t")
+            let n = p.dropFirst(2).compactMap { Int($0) }
+            guard p.count == 7, n.count == 5 else { return }
+            result["\(p[0]).\(p[1])", default: []].append(
+                Span(chapter: n[0], first: n[1], last: n[2], localChapter: n[3], localFirst: n[4]))
+        }
+        return result
+    }
+
+    /// Kapitel und Vers, wie sie in dieser Übersetzung gedruckt sind.
+    static func local(_ ref: VerseRef, in t: Translation) -> (chapter: Int, verse: Int) {
+        for s in table[key(t, ref.book)] ?? [] where s.chapter == ref.chapter && ref.verse >= s.first && ref.verse <= s.last {
+            return (s.localChapter, s.localFirst + ref.verse - s.first)
+        }
+        return (ref.chapter, ref.verse)
+    }
+
+    /// Gegenrichtung: getippte Stelle der Ausgabe → gemeinsame Zählung. `nil`, wenn der gedruckte Vers eine Überschrift ist.
+    static func shared(_ book: String, _ chapter: Int, _ verse: Int, in t: Translation) -> VerseRef? {
+        var hits: [VerseRef] = []
+        for s in table[key(t, book)] ?? [] where s.localChapter == chapter {
+            let v = s.first + verse - s.localFirst
+            if v >= s.first && v <= s.last { hits.append(VerseRef(book: book, chapter: s.chapter, verse: v)) }
+        }
+        let same = VerseRef(book: book, chapter: chapter, verse: verse)
+        let printed = local(same, in: t)
+        if printed.chapter == chapter && printed.verse == verse { hits.append(same) }
+        // Wo die Ausgabe zwei Verse unter einer Nummer druckt, gilt der erste.
+        return hits.min()
+    }
+
+    /// Druckt die Ausgabe diesen Vers noch unter der Nummer des vorigen (z. B. 2. Korinther 13,12 in der Lutherbibel)?
+    static func continuesPrevious(_ ref: VerseRef, in t: Translation) -> Bool {
+        guard ref.verse > 1 else { return false }
+        return local(VerseRef(book: ref.book, chapter: ref.chapter, verse: ref.verse - 1), in: t) == local(ref, in: t)
+    }
+
+    /// Nummer am Vers im Leser: „12“, bei anderem Kapitel „3,1“.
+    static func shortLabel(_ ref: VerseRef, in t: Translation) -> String {
+        let l = local(ref, in: t)
+        return l.chapter == ref.chapter ? "\(l.verse)" : "\(l.chapter)\(Bible.separator)\(l.verse)"
+    }
+
+    /// Mehrere Verse eines Kapitels als eine Angabe: „Johannes 3,16–17, 19“.
+    static func label(_ refs: [VerseRef], in t: Translation) -> String {
+        let sorted = refs.sorted()
+        guard let first = sorted.first else { return "" }
+        let name = first.bookInfo?.name ?? first.book
+        var parts: [String] = []
+        var chapter = -1
+        var i = 0
+        while i < sorted.count {
+            var j = i
+            let from = local(sorted[i], in: t)
+            while j + 1 < sorted.count {
+                let a = local(sorted[j], in: t)
+                let b = local(sorted[j + 1], in: t)
+                guard sorted[j + 1].verse == sorted[j].verse + 1, a.chapter == b.chapter, (0...1).contains(b.verse - a.verse) else { break }
+                j += 1
+            }
+            var part = from.chapter == chapter ? "\(from.verse)" : "\(from.chapter)\(Bible.separator)\(from.verse)"
+            chapter = from.chapter
+            if j > i { part += "–\(local(sorted[j], in: t).verse)" }
+            parts.append(part)
+            i = j + 1
+        }
+        return "\(name) " + parts.joined(separator: ", ")
     }
 }
 
@@ -180,6 +337,15 @@ enum Bible {
 
     /// Stellenangabe mit Komma (Johannes 3,16) statt Doppelpunkt (John 3:16).
     static var commaSeparator: Bool { ["de", "it", "pl"].contains(AppLang.current) }
+    static var separator: String { commaSeparator ? "," : ":" }
+
+    /// Bibelvers für sich allein (Tagesvers, Bild zum Mitnehmen): ohne den hebräischen Buchstaben, den Statenvertaling und
+    /// Reina-Valera in den alphabetischen Psalmen vor den Vers setzen („Gimel. Wentel uw weg …“).
+    static func quote(_ text: String) -> String {
+        text.replacingOccurrences(
+            of: #"^(Aleph|Beth|Gimel|Daleth|He|Vau|Zain|Cheth|Heth|Teth|Jod|Caph|Lamed|Mem|Nun|Samech|Ain|Pe|Tsade|Tzaddi|Koph|Coph|Resch|Resh|Res|Schin|Sin|Thau|Tau)\.\s+"#,
+            with: "", options: .regularExpression)
+    }
 
     /// Lädt eine Übersetzung einmal und hält sie im Speicher.
     static func text(_ translation: Translation) -> BibleText? {
@@ -242,7 +408,7 @@ enum Bible {
         BookInfo(code: "ZEP", german: "Zefanja", english: "Zephaniah", chapters: 3),
         BookInfo(code: "HAG", german: "Haggai", english: "Haggai", chapters: 2),
         BookInfo(code: "ZEC", german: "Sacharja", english: "Zechariah", chapters: 14),
-        BookInfo(code: "MAL", german: "Maleachi", english: "Malachi", chapters: 3),
+        BookInfo(code: "MAL", german: "Maleachi", english: "Malachi", chapters: 4),
         BookInfo(code: "MAT", german: "Matthäus", english: "Matthew", chapters: 28),
         BookInfo(code: "MRK", german: "Markus", english: "Mark", chapters: 16),
         BookInfo(code: "LUK", german: "Lukas", english: "Luke", chapters: 24),
@@ -283,6 +449,8 @@ final class BibleCache: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         if let t = cache[translation] { return t }
+        // Ein Text braucht viel Speicher: höchstens drei behalten.
+        if cache.count >= 3 { cache.removeAll() }
         let t = BibleText(translation: translation)
         cache[translation] = t
         return t
@@ -300,7 +468,7 @@ enum RefParser {
     }
 
     /// Kapitel (und Vers, falls angegeben); `nil`, wenn kein Buch passt oder das Kapitel nicht existiert.
-    static func parse(_ input: String) -> (chapter: ChapterRef, verse: Int?)? {
+    static func parse(_ input: String, translation: Translation = Prefs.translation) -> (chapter: ChapterRef, verse: Int?)? {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return nil }
         // Zahlen am Ende abtrennen: „<Buch> <Kapitel>[,:.]<Vers>“; eine führende Ziffer gehört zum Buch („1 Kor“).
@@ -313,10 +481,30 @@ enum RefParser {
             // Nur ein Buchname: Kapitel 1.
             return book(for: text).map { (ChapterRef(book: $0.code, chapter: 1), nil) }
         }
-        guard let info = book(for: String(text[bookRange])), chapter >= 1, chapter <= info.chapters else { return nil }
-        var verse: Int?
-        if let vRange = Range(m.range(at: 3), in: text) { verse = Int(text[vRange]) }
-        return (ChapterRef(book: info.code, chapter: chapter), verse)
+        guard let info = book(for: String(text[bookRange])), chapter >= 1 else { return nil }
+        // Getippt wird, wie es in der gewählten Ausgabe gedruckt ist: „Mal 3,20“ oder „Joel 4“ in der Lutherbibel.
+        if let vRange = Range(m.range(at: 3), in: text), let typed = Int(text[vRange]) {
+            guard typed >= 1 else { return nil }
+            if let ref = Numbering.shared(info.code, chapter, typed, in: translation) {
+                return ref.chapter <= info.chapters ? (ChapterRef(book: info.code, chapter: ref.chapter), ref.verse) : nil
+            }
+            // Gedruckter Vers ist die Psalm-Überschrift: das Kapitel von oben zeigen.
+            return chapter <= info.chapters ? (ChapterRef(book: info.code, chapter: chapter), nil) : nil
+        }
+        let top = VerseRef(book: info.code, chapter: chapter, verse: 1)
+        if chapter <= info.chapters, Numbering.local(top, in: translation).chapter == chapter {
+            return (ChapterRef(book: info.code, chapter: chapter), nil)
+        }
+        guard let start = Numbering.shared(info.code, chapter, 1, in: translation), start.chapter <= info.chapters else { return nil }
+        return (ChapterRef(book: info.code, chapter: start.chapter), start.verse > 1 ? start.verse : nil)
+    }
+
+    /// Wie `parse`, aber nur, wenn es den Vers in der gewählten Übersetzung auch gibt („Joh 3,99“ nicht).
+    static func existing(_ input: String, translation: Translation = Prefs.translation) -> (chapter: ChapterRef, verse: Int?)? {
+        guard let hit = parse(input, translation: translation) else { return nil }
+        guard let verse = hit.verse else { return hit }
+        let ref = VerseRef(book: hit.chapter.book, chapter: hit.chapter.chapter, verse: verse)
+        return Bible.text(translation)?.text(ref) == nil ? nil : hit
     }
 
     /// Übliche Abkürzungen, die kein Namensanfang sind (Loccumer Richtlinien / englische Gewohnheit).

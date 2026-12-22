@@ -5,7 +5,8 @@ import PhotoCore
 
 /// Bibel lesen (Entwurf „Leiste im Text“, Empfehlung): Die Menüleiste blendet sich aus; oben Zurück, Stelle und
 /// Werkzeuge, unten nur Kapitel vor/zurück. Vers antippen → die Werkzeuge (fünf Farben, Notiz · Lesezeichen ·
-/// Kopieren · Teilen) öffnen sich direkt unter dem Vers im Text und verdecken nichts.
+/// Kopieren · Vergleichen · Teilen) öffnen sich direkt unter dem Vers im Text und verdecken nichts. Der Lautsprecher oben
+/// liest das Kapitel vor. Wer ein Kapitel bis zum Ende liest oder hört, hat heute gelesen, auch ohne Leseplan.
 struct ReaderView: View {
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
@@ -24,6 +25,12 @@ struct ReaderView: View {
     @State private var noteTarget: VerseRef?
     @State private var finished: FinishedDay?
     @State private var copied = false
+    @State private var compareTarget: VerseRef?
+    @State private var audio = ReadAloud()
+    /// Kapitel, dessen Ende zu sehen war, und Kapitel, das lange genug offen war. Beides zusammen heißt gelesen.
+    @State private var endSeen: ChapterRef?
+    @State private var stayedIn: ChapterRef?
+    @AppStorage(Prefs.speechRateKey) private var speechRate = 1.0
 
     struct FinishedDay: Identifiable {
         let planID: String
@@ -39,45 +46,134 @@ struct ReaderView: View {
     }
 
     var body: some View {
+        column
+            .animation(.easeOut(duration: 0.2), value: selected)
+            .sheet(isPresented: $showPicker) { BookPickerView(current: ref) { nav.open($0, verse: $1) } }
+            .sheet(isPresented: $showSearch) { SearchSheet() }
+            .sheet(item: $noteTarget) { target in NoteEditor(ref: target, translation: translation) }
+            .sheet(item: $compareTarget) { target in CompareView(ref: target) }
+            .fullScreenCover(item: $finished) { done in
+                DayDoneView(planID: done.planID, day: done.day) { finished = nil }
+            }
+            .onAppear {
+                audio.onChapterEnd = { heard($0) }
+                openForScreenshots()
+            }
+            .onDisappear {
+                audio.stop()
+                UIApplication.shared.isIdleTimerDisabled = false
+            }
+    }
+
+    private var column: some View {
         VStack(spacing: 0) {
             header
             if let plan = planBanner { plan }
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 4) {
-                        translationMenu.id("top")
-                        let marksNow = chapterMarks
-                        let lines = verses
-                        let toolsAfter = selected.max()
-                        ForEach(lines.indices, id: \.self) { i in
-                            verseRow(lines[i].0, lines[i].1, mark: marksNow[lines[i].0]).id(lines[i].0)
-                            if lines[i].0 == toolsAfter {
-                                inlineTools.transition(.opacity)
-                            }
-                        }
-                    }
+            textArea
+                .task(id: ref) {
+                    let opened = ref
+                    stayedIn = nil
+                    try? await Task.sleep(nanoseconds: 15_000_000_000)
+                    guard !Task.isCancelled else { return }
+                    stayedIn = opened
+                    noteReadIfDone()
+                }
+            if audio.missingVoice {
+                Text(T("audio.noVoice"))
+                    .font(.footnote)
+                    .foregroundStyle(Palette.ink)
                     .padding(.horizontal, 20)
-                    .padding(.bottom, 24)
-                }
-                .onChange(of: nav.reader, initial: true) { _, newRef in
-                    selected = []
-                    Prefs.setLastChapter(newRef)
-                    RecentChapters.add(newRef)
-                    withAnimation { proxy.scrollTo(nav.focusVerse ?? -1, anchor: .center) }
-                    if nav.focusVerse == nil { proxy.scrollTo("top", anchor: .top) }
-                }
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Palette.tint)
             }
+            if audio.state != .idle { audioBar }
             chapterBar
         }
-        .animation(.easeOut(duration: 0.2), value: selected)
-        .sheet(isPresented: $showPicker) { BookPickerView(current: ref) { nav.open($0) } }
-        .onAppear { if ShotArgs.once("showPicker") { showPicker = true } }
-        .sheet(isPresented: $showSearch) { SearchSheet() }
-        .sheet(item: $noteTarget) { target in
-            NoteEditor(ref: target, translation: translation)
+        .onChange(of: audio.state) { _, state in UIApplication.shared.isIdleTimerDisabled = state == .playing }
+        .onChange(of: translationRaw) { _, _ in audio.stop() }
+        .onChange(of: speechRate) { _, rate in audio.setRate(rate) }
+        .onChange(of: finished?.id) { _, id in nav.isCelebrating = id != nil }
+    }
+
+    private var textArea: some View {
+        ScrollViewReader { proxy in
+            ScrollView { chapterText }
+                .id(ref)
+                .onChange(of: nav.openCount, initial: true) { _, _ in
+                    selected = []
+                    Prefs.setLastChapter(ref)
+                    RecentChapters.add(ref)
+                    if audio.state != .idle && audio.chapter != ref { audio.stop() }
+                    guard let verse = nav.focusVerse else {
+                        proxy.scrollTo("top", anchor: .top)
+                        return
+                    }
+                    // Erst zeichnen lassen, dann springen: weit unten liegende Verse gibt es vorher noch nicht.
+                    Task {
+                        try? await Task.sleep(nanoseconds: 60_000_000)
+                        withAnimation { proxy.scrollTo("v\(verse)", anchor: .center) }
+                    }
+                }
+                .onChange(of: audio.verse) { _, verse in
+                    if let verse { withAnimation { proxy.scrollTo("v\(verse)", anchor: .center) } }
+                }
         }
-        .fullScreenCover(item: $finished) { done in
-            DayDoneView(planID: done.planID, day: done.day) { finished = nil }
+    }
+
+    private var chapterText: some View {
+        LazyVStack(alignment: .leading, spacing: 4) {
+            translationMenu.id("top")
+            if let range = localRange {
+                Text(T("reader.localRange", translation.title, range))
+                    .font(.footnote)
+                    .foregroundStyle(Palette.muted)
+                    .padding(.leading, 4)
+                    .padding(.bottom, 6)
+            }
+            if let title = Bible.text(translation)?.title(ref.book, ref.chapter) {
+                Text(title)
+                    .font(AppFont.scripture(max(15, fontSize - 3)))
+                    .foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 4)
+                    .padding(.bottom, 8)
+            }
+            let marksNow = chapterMarks
+            let lines = verses
+            let toolsAfter = selected.max()
+            ForEach(lines.indices, id: \.self) { i in
+                verseRow(lines[i].0, lines[i].1, mark: marksNow[lines[i].0]).id("v\(lines[i].0)")
+                if lines[i].0 == toolsAfter {
+                    inlineTools.transition(.opacity)
+                }
+            }
+            // Ende des Kapitels erreicht (zusammen mit etwas Lesezeit = gelesen).
+            Color.clear.frame(height: 1)
+                .onAppear { endSeen = ref; noteReadIfDone() }
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 20)
+        .padding(.bottom, 24)
+    }
+
+    /// Nur für Bildschirmfotos (`-seedDemo YES` und `-showPicker`, `-showTools`, `-showCompare`, `-showAudio YES`).
+    private func openForScreenshots() {
+        if ShotArgs.once("showPicker") { showPicker = true }
+        let tools = ShotArgs.once("showTools")
+        let compare = ShotArgs.once("showCompare")
+        let listen = ShotArgs.once("showAudio")
+        let place = UserDefaults.standard.string(forKey: "showPlace")
+        guard tools || compare || listen || place != nil else { return }
+        Task {
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            // `-showPlace PSA:51`: ein bestimmtes Kapitel zeigen.
+            if UserDefaults.standard.bool(forKey: "seedDemo"), let p = place?.split(separator: ":"), p.count == 2, let c = Int(p[1]) {
+                nav.open(ChapterRef(book: String(p[0]), chapter: c))
+            }
+            if tools { selected = [16] }
+            if compare { compareTarget = VerseRef(book: ref.book, chapter: ref.chapter, verse: 16) }
+            if listen { startAudio() }
         }
     }
 
@@ -116,11 +212,16 @@ struct ReaderView: View {
                 Button { fontSize = min(28, fontSize + 2) } label: { Label(T("reader.font.bigger"), systemImage: "plus") }
                 Button { fontSize = max(15, fontSize - 2) } label: { Label(T("reader.font.smaller"), systemImage: "minus") }
             } label: {
-                Text("Aa").font(.body.weight(.bold)).frame(width: 40, height: 44)
+                Text("Aa").font(.body.weight(.bold)).frame(width: 38, height: 44)
             }
             .accessibilityLabel(T("settings.font"))
+            Button { if audio.state == .idle { startAudio() } else { audio.stop() } } label: {
+                Image(systemName: audio.state == .idle ? "speaker.wave.2" : "speaker.slash")
+                    .font(.body.weight(.semibold)).frame(width: 38, height: 44)
+            }
+            .accessibilityLabel(T(audio.state == .idle ? "audio.start" : "audio.stop"))
             Button { showSearch = true } label: {
-                Image(systemName: "magnifyingglass").font(.body.weight(.semibold)).frame(width: 40, height: 44)
+                Image(systemName: "magnifyingglass").font(.body.weight(.semibold)).frame(width: 38, height: 44)
             }
             .accessibilityLabel(T("search.title"))
         }
@@ -155,7 +256,11 @@ struct ReaderView: View {
         guard let ctx = nav.planContext, let plan = PlanCatalog.plan(ctx.planID), ctx.day < plan.length else { return nil }
         let chapters = plan.days[ctx.day].chapters
         guard let index = chapters.firstIndex(of: ref) else { return nil }
-        let isLast = index == chapters.count - 1
+        // Weiter geht es mit dem nächsten offenen Kapitel des Tages, auch wenn ein früheres übersprungen wurde.
+        guard let enrollment = enrollments.first(where: { $0.planID == ctx.planID && $0.finishedAt == nil }) else { return nil }
+        let order = Array(chapters[(index + 1)...]) + Array(chapters[..<index])
+        let nextOpen = order.first { !enrollment.isPartDone(day: ctx.day, $0) }
+        let dayDone = enrollment.completedDays.contains(ctx.day)
         return AnyView(
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -163,14 +268,19 @@ struct ReaderView: View {
                     Text(T("reader.planStep", ctx.day + 1, index + 1, chapters.count)).font(.footnote).foregroundStyle(Palette.muted)
                 }
                 Spacer()
-                if isLast {
-                    Button(T("reader.done")) { completeDay(ctx) }.buttonStyle(.ink)
-                } else {
-                    Button(T("reader.next", chapters[index + 1].label)) {
+                if dayDone {
+                    Label(T("week.read"), systemImage: "checkmark")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Palette.accent)
+                } else if let nextOpen {
+                    Button(T("reader.next", nextOpen.label)) {
                         markPart(ctx)
-                        nav.open(chapters[index + 1], plan: ctx)
+                        nav.open(nextOpen, plan: ctx)
                     }
                     .buttonStyle(.ink)
+                    .lineLimit(1)
+                } else {
+                    Button(T("reader.done")) { markPart(ctx) }.buttonStyle(.ink)
                 }
             }
             .padding(.horizontal, 16)
@@ -181,28 +291,105 @@ struct ReaderView: View {
     }
 
     private func activeEnrollment(_ ctx: AppNav.PlanContext) -> PlanEnrollment? {
-        enrollments.first { $0.planID == ctx.planID && $0.finishedAt == nil }
+        // Frisch aus dem Speicher: Das Vorlesen ruft hier an, lange nachdem die Ansicht gezeichnet wurde.
+        ((try? context.fetch(FetchDescriptor<PlanEnrollment>())) ?? []).first { $0.planID == ctx.planID && $0.finishedAt == nil }
     }
 
-    /// Kapitel im Plan abhaken, bevor es zum nächsten geht (das Kalenderblatt auf „Heute“ zeigt es dann als gelesen).
+    /// Hakt genau dieses Kapitel ab. Erst wenn alle Kapitel des Tages gelesen sind, ist der Tag geschafft.
     private func markPart(_ ctx: AppNav.PlanContext) {
         guard let enrollment = activeEnrollment(ctx) else { return }
-        if enrollment.markPart(day: ctx.day, ref) {
-            completeDay(ctx)
-        } else {
-            try? context.save()
-        }
-    }
-
-    private func completeDay(_ ctx: AppNav.PlanContext) {
-        activeEnrollment(ctx)?.complete(day: ctx.day)
-        ReadingDay.markToday(in: context)
-        try? context.save()
+        let dayDone = enrollment.markPart(day: ctx.day, ref)
+        ReadingLog.read([ref], in: context)
+        Achievements.evaluate(context: context, badges: badges)
+        guard dayDone else { return }
         Haptics.success()
         core.notePositiveMoment()
-        Achievements.evaluate(context: context, badges: badges)
         nav.planContext = nil
         finished = FinishedDay(planID: ctx.planID, day: ctx.day)
+    }
+
+    // MARK: Gelesen ohne Plan
+
+    private func noteReadIfDone() {
+        guard endSeen == ref, stayedIn == ref else { return }
+        ReadingLog.read([ref], in: context)
+        Achievements.evaluate(context: context, badges: badges)
+    }
+
+    // MARK: Vorlesen
+
+    private func startAudio() {
+        selected = []
+        let lines = verses.map { ($0.0, Bible.quote($0.1)) }
+        audio.start(ref, lines: lines, from: nav.focusVerse, language: translation.speechLanguage, rate: speechRate)
+    }
+
+    /// Kapitel zu Ende gehört: zählt als gelesen; weiter mit dem nächsten Kapitel des Plan-Tags oder des Buchs.
+    private func heard(_ chapter: ChapterRef) {
+        ReadingLog.read([chapter], in: context)
+        Achievements.evaluate(context: context, badges: badges)
+        if let ctx = nav.planContext {
+            let next = PlanCatalog.plan(ctx.planID)?.days[safe: ctx.day]?.chapters.drop { $0 != chapter }.dropFirst().first
+            markPart(ctx)
+            // Tag geschafft: Die Feier steht im Bild, nicht weiterlesen.
+            guard let next, finished == nil else { return }
+            nav.open(next, plan: ctx)
+        } else {
+            guard let next = neighbour(1), next.book == chapter.book else { return }
+            nav.open(next)
+        }
+        startAudio()
+    }
+
+    private var audioBar: some View {
+        HStack(spacing: 4) {
+            Text(audio.verse.map { T("audio.verse", Numbering.shortLabel(VerseRef(book: ref.book, chapter: ref.chapter, verse: $0), in: translation)) } ?? "")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Palette.ink)
+                .monospacedDigit()
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            audioButton("backward.fill", T("audio.back")) { audio.skip(-1) }
+            audioButton(audio.state == .playing ? "pause.fill" : "play.fill", T(audio.state == .playing ? "audio.pause" : "audio.resume")) {
+                audio.togglePause()
+            }
+            audioButton("forward.fill", T("audio.forward")) { audio.skip(1) }
+            Menu {
+                Picker(T("audio.rate"), selection: $speechRate) {
+                    ForEach([0.8, 0.9, 1.0, 1.1, 1.2], id: \.self) { Text("\($0.oneDecimal)×").tag($0) }
+                }
+            } label: {
+                Text("\(speechRate.oneDecimal)×")
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.accent)
+                    .frame(minWidth: 48, minHeight: 44)
+            }
+            .accessibilityLabel(T("audio.rate"))
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 2)
+        .background(Palette.tint)
+        .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+    }
+
+    private func audioButton(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Palette.accent)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+
+    /// Angabe wie in der gedruckten Ausgabe, wenn sie dieses Kapitel anders zählt („Joel 4,1–21“).
+    private var localRange: String? {
+        let refs = verses.map { VerseRef(book: ref.book, chapter: ref.chapter, verse: $0.0) }
+        guard refs.contains(where: { Numbering.local($0, in: translation).chapter != ref.chapter }) else { return nil }
+        return Numbering.label(refs, in: translation)
     }
 
     // MARK: Verse
@@ -210,7 +397,10 @@ struct ReaderView: View {
     private func verseRow(_ number: Int, _ text: String, mark: VerseMark?) -> some View {
         let isSelected = selected.contains(number)
         let color = mark.flatMap { $0.isHighlighted ? MarkColor.all[min($0.colorIndex, MarkColor.all.count - 1)] : nil }
-        let numberText = Text("\(number) ").font(.system(size: 12 * scale, weight: .bold)).baselineOffset(6 * scale).foregroundColor(Palette.accent)
+        let place = VerseRef(book: ref.book, chapter: ref.chapter, verse: number)
+        let shown = Numbering.continuesPrevious(place, in: translation) ? "" : Numbering.shortLabel(place, in: translation) + " "
+        let isSpoken = audio.verse == number
+        let numberText = Text(shown).font(.system(size: 12 * scale, weight: .bold)).baselineOffset(6 * scale).foregroundColor(Palette.accent)
         var line = numberText + Text(text).font(AppFont.scripture(fontSize)).foregroundColor(Palette.ink)
         if mark?.hasNote == true {
             line = line + Text("  ") + Text(Image(systemName: "note.text")).foregroundColor(Palette.accent)
@@ -228,7 +418,7 @@ struct ReaderView: View {
             .overlay(alignment: .leading) {
                 if isSelected { Rectangle().fill(Palette.accent).frame(width: 4) }
             }
-            .background(nav.focusVerse == number ? Palette.selection.opacity(0.6) : Color.clear)
+            .background(isSpoken || nav.focusVerse == number ? Palette.selection.opacity(0.6) : Color.clear)
             .contentShape(Rectangle())
             .onTapGesture {
                 Haptics.tick()
@@ -300,13 +490,10 @@ struct ReaderView: View {
     }
 
     private var selectedText: String {
-        let lines = selected.sorted().compactMap { n in verses.first { $0.0 == n }.map { "\(n) \($0.1)" } }
-        let first = selected.min() ?? 1
-        let last = selected.max() ?? first
-        let label = first == last
-            ? VerseRef(book: ref.book, chapter: ref.chapter, verse: first).label
-            : VerseRef(book: ref.book, chapter: ref.chapter, verse: first).label + "–\(last)"
-        return lines.joined(separator: " ") + "\n— \(label) (\(translation.title))"
+        let lines = selectedRefs.compactMap { r in
+            Bible.text(translation)?.text(r).map { "\(Numbering.shortLabel(r, in: translation)) \($0)" }
+        }
+        return lines.joined(separator: " ") + "\n— \(Numbering.label(selectedRefs, in: translation)) (\(translation.title))"
     }
 
     private var inlineTools: some View {
@@ -332,7 +519,9 @@ struct ReaderView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("color.none"))
                 Spacer(minLength: 4)
-                Text(selected.count == 1 ? T("reader.verse", selected.first ?? 0) : T("reader.verses", selected.count))
+                Text(selected.count == 1
+                     ? T("audio.verse", selectedRefs.first.map { Numbering.shortLabel($0, in: translation) } ?? "")
+                     : T("reader.verses", selected.count))
                     .font(.footnote)
                     .foregroundStyle(Palette.muted)
                     .lineLimit(1)
@@ -350,6 +539,9 @@ struct ReaderView: View {
                     copied = true
                     Haptics.success()
                     Task { try? await Task.sleep(nanoseconds: 1_200_000_000); copied = false }
+                }
+                if selected.count == 1 {
+                    barAction("rectangle.split.1x2", T("action.compare")) { compareTarget = selectedRefs.first }
                 }
                 ShareLink(item: selectedText) {
                     actionLabel("square.and.arrow.up", T("action.share"))
@@ -377,7 +569,7 @@ struct ReaderView: View {
             Text(title).font(.footnote).lineLimit(1).minimumScaleFactor(0.8)
         }
         .foregroundStyle(Palette.ink)
-        .frame(minWidth: 60, minHeight: 48)
+        .frame(minWidth: 52, minHeight: 48)
         .contentShape(Rectangle())
     }
 
@@ -401,8 +593,9 @@ struct ReaderView: View {
             m.colorIndex = index
             cleanUp(m)
         }
-        try? context.save()
+        // Wer markiert, liest gerade: Der Tag zählt für die Serie.
         ReadingDay.markToday(in: context)
+        try? context.save()
         selected = []
     }
 
@@ -470,9 +663,9 @@ struct NoteEditor: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 14) {
                 Text(Bible.text(translation)?.text(ref) ?? "")
-                    .font(AppFont.text(17))
+                    .font(AppFont.scripture(17))
                     .foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(6)
                 TextEditor(text: $draft)
                     .focused($focused)
                     .scrollContentBackground(.hidden)
@@ -512,5 +705,54 @@ struct NoteEditor: View {
         try? context.save()
         Achievements.evaluate(context: context, badges: badges)
         dismiss()
+    }
+}
+
+/// Ein Vers in allen acht Übersetzungen untereinander, jede mit ihrer eigenen Stellenangabe.
+struct CompareView: View {
+    let ref: VerseRef
+    @Environment(\.dismiss) private var dismiss
+    @State private var rows: [(Translation, String)] = []
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(rows, id: \.0) { translation, text in
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(translation.title).font(.subheadline.weight(.semibold)).foregroundStyle(Palette.ink)
+                            Text(text)
+                                .font(AppFont.scripture(18))
+                                .lineSpacing(4)
+                                .foregroundStyle(Palette.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .textSelection(.enabled)
+                            Text(ref.label(in: translation)).font(.footnote).foregroundStyle(Palette.muted)
+                        }
+                        .padding(.vertical, 16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .hairlineBelow()
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
+            }
+            .paperBackground()
+            .navigationTitle(ref.label)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
+        }
+        .tint(Palette.accent)
+        .task {
+            let target = ref
+            rows = await Task.detached(priority: .userInitiated) { CompareView.load(target) }.value
+        }
+    }
+
+    /// Die gewählte Übersetzung zuerst; Verse, die eine Ausgabe nicht enthält, fehlen einfach.
+    nonisolated static func load(_ ref: VerseRef, first: Translation = Prefs.translation) -> [(Translation, String)] {
+        ([first] + Translation.allCases.filter { $0 != first }).compactMap { t in
+            BibleText.peek(ref, in: t).map { (t, $0) }
+        }
     }
 }

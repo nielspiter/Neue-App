@@ -46,7 +46,7 @@ Bibel, die frei verwendet werden darf, weil ihre Rechte abgelaufen oder freigege
 | Französisch | Louis Segond 1910 |
 | Spanisch | Reina-Valera 1909 |
 | Italienisch | Riveduta 1927 |
-| Portugiesisch | Bíblia Portuguesa Mundial |
+| Portugiesisch | Almeida Revista e Corrigida 1911 |
 | Niederländisch | Statenvertaling |
 | Polnisch | Biblia Gdańska (1881) |
 

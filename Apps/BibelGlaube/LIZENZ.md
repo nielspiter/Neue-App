@@ -1,4 +1,41 @@
-# Lizenz der Bibeltexte · Bibel & Glaube
+# Lizenz der Bibeltexte · Lucevia
+
+## Gültiger Stand seit 22.12.2026 (ersetzt die Dateien und Verszahlen in den älteren Abschnitten unten)
+
+**Anlass:** Die bisherigen Dateien (Spiegel BibleNLP/ebible) waren unvollständig: In sechs von acht Texten fehlten 136 Verse, darunter
+Maleachi 4, Joel 2,28–32 und 3,6–21, 4. Mose 16,36–50. Dazu standen fremde Marken im Text („[32:2]“, „(H9-5)“), und die „Bíblia
+Portuguesa Mundial“ ist erkennbar maschinell übersetzt. Alle acht Texte sind aus vollständigen Quellen neu erzeugt.
+
+| Text | Datei der Quelle (SHA-256) | Datei in der App | Verse |
+| --- | --- | --- | --- |
+| Lutherbibel 1912 | deu-luther1912.osis.xml (`5df33f4bf3e086b6490b467cf8ddbf4cf95126b2826efaddf17b223ddd07f92b`) | `luther1912.txt` | 31.102 |
+| Berean Standard Bible | eng-bsb.usfx.xml (`7bf75004ecbc8901f179bd36078cf48fa4eb34cb2894791342ac840bcbf586fb`) | `bsb.txt` | 31.086 (16 textkritische Verse lässt die Ausgabe selbst weg) |
+| Louis Segond 1910 | French.xml, github.com/christos-c/bible-corpus (`6910aa9541efcf27b5a1b34fd5d6ce5dc58037ed766351f2b069ed8141f72d77`) | `segond1910.txt` | 31.102 |
+| Reina-Valera 1909 | spa-rv1909.usfx.xml (`b59592def67de45f223da447ea376627e586c6568531171019084117df503151`) | `rv1909.txt` | 31.102 |
+| Riveduta 1927 (Luzzi) | ita-riveduta.osis.xml (`bdf01bc8e3d7b6a14b4f013e070a2b42e3689ba1febf1bce236290965e08472e`) | `riveduta1927.txt` | 31.102 |
+| **Almeida Revista e Corrigida 1911** (neu, statt Bíblia Portuguesa Mundial) | por-arc1911.usfx.xml (`5b0aa2ed605a467e24c09855d46652478f537d31cbcf3fbae0db29c7f91af02e`) | `arc1911.txt` | 31.102 |
+| Statenvertaling (Rechtschreibung 1888) | dut-statenvertaling.zefania.xml (`d2d2359a88179e308103b9cfca8b9cce101fcc321747700baa494672a562e752`) | `statenvertaling.txt` | 31.102 |
+| Biblia Gdańska (1881) | pol-gdanska.osis.xml (`d1d44b3c1dec732897c7043865530958f60f04f471e147bbe0525981c301b9ae`) | `gdanska1881.txt` | 31.102 |
+
+Quelle, wo nicht anders genannt: github.com/seven1m/open-bibles (Sammlung gemeinfreier Bibeln, jede Datei dort als „Public Domain“
+geführt), geladen über raw.githubusercontent.com am 22.12.2026. Begründung „gemeinfrei“ je Ausgabe: siehe unten. **Almeida 1911:** João Ferreira de Almeida
+† 1691, Revision vor über 110 Jahren; nicht verwechseln mit den geschützten Fassungen von 1969, 1995, 2009 (Sociedade Bíblica do Brasil).
+
+**Was bearbeitet wurde (der Wortlaut bleibt):**
+- Zählung vereinheitlicht: Der Schlüssel ist in allen Texten derselbe (englische Zählung), damit Markierungen, Tagesvers und Vergleich denselben Vers
+  treffen. Die gedruckte Nummer der Ausgabe steht in `stellen.txt` und wird in der App angezeigt (Luther: Psalm 51,12; Joel 3,1; Maleachi 3,20).
+- Psalm-Überschriften stehen getrennt (Vers 0 in der Datei), nicht mehr im ersten Vers. 116 Überschriften je Text.
+- Zusammengezogene Verse der Quelle sind an der Satzgrenze geteilt (z. B. Psalm 13, Apostelgeschichte 19,40–41).
+- Bereinigt: fehlende Leerzeichen nach Satzzeichen, Zeichenfehler der Quelle, GROSS gedruckte Anfangswörter (Spanisch), Anführungszeichen
+  (Deutsch), ein Druckfehler der Quelle in Psalm 119,105 („meine Fußes“ → „meines Fußes“). Fußnoten und fremde Überschriften entfallen.
+- Erzeuger: `werkzeuge/bibel_vollstaendig/` (`fertig.py` mit den Hilfen `lib.py`, `titel.py`, `de2.py`, `bau.py`; zuletzt `stellen.py`). Prüfung:
+  `BibelGlaubeTests` zählt Bücher, Kapitel und jeden Vers und prüft bekannte Stellen in allen acht Texten.
+
+Offen: Eine Prüfung Wort für Wort gegen eine gedruckte Ausgabe hat niemand gemacht; Druckfehler der Quellen bleiben möglich.
+
+---
+
+# Ältere Abschnitte (Herkunft und Rechtslage; Dateien und Verszahlen überholt)
 
 Stand 14.12.2026 · Recherche, keine Rechtsberatung. Vorgabe der Steuerung: nur gemeinfreie oder frei lizenzierte Texte.
 

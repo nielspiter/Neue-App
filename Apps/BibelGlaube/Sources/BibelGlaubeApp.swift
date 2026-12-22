@@ -8,6 +8,8 @@ struct BibelGlaubeApp: App {
     @State private var badges = BadgeStore(badges: Achievements.badges)
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
+    /// Steigt erst, wenn auch die Kern-Texte in der neuen Sprache geladen sind.
+    @State private var textVersion = 0
 
     var body: some Scene {
         WindowGroup {
@@ -15,12 +17,15 @@ struct BibelGlaubeApp: App {
                 questions: AppRecipe.questions,
                 finishTitle: T("q.finish"),
                 onAnswers: { answers in
-                    if let time = AppRecipe.reminderTime(answers) {
+                    let time = AppRecipe.reminderTime(answers)
+                    if let time {
                         let d = UserDefaults.standard
-                        d.set(true, forKey: Prefs.reminderOnKey)
                         d.set(time.hour, forKey: Prefs.reminderHourKey)
                         d.set(time.minute, forKey: Prefs.reminderMinuteKey)
                     }
+                    // „Ohne Erinnerung“ schaltet eine früher gewählte auch wirklich aus.
+                    ReminderPlanner.set(time != nil)
+                    if time == nil { Task { await ReminderPlanner.refresh() } }
                 },
                 plan: { answers, next in
                     FirstPlanView(plan: AppRecipe.suggestedPlan(answers), onContinue: next)
@@ -31,14 +36,15 @@ struct BibelGlaubeApp: App {
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, AppLang.locale)
-            .id(language)
+            .id(textVersion)
             .onChange(of: language) { _, _ in
                 badges = BadgeStore(badges: Achievements.badges)
-                core.paywall = AppRecipe.paywall
+                core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+                textVersion += 1
                 Task { await ReminderPlanner.refresh() }
             }
         }
-        .modelContainer(for: [VerseMark.self, Prayer.self, PlanEnrollment.self, ReadingDay.self])
+        .modelContainer(for: [VerseMark.self, Prayer.self, PlanEnrollment.self, ReadingDay.self, ReadChapter.self])
     }
 }
 

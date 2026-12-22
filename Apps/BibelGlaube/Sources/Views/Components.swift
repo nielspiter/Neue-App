@@ -10,6 +10,17 @@ final class AppNav {
     var reader: ChapterRef = Prefs.lastChapter
     /// Vers, der nach dem Öffnen kurz hervorgehoben wird.
     var focusVerse: Int?
+    /// Zählt jedes Öffnen, damit auch ein zweiter Sprung ins selbe Kapitel ankommt.
+    private(set) var openCount = 0
+    /// Der heutige Tag. Wechselt um Mitternacht und beim Zurückkommen in die App, damit nichts von gestern stehen bleibt.
+    private(set) var today: Date = Calendar.current.startOfDay(for: CoreClock.now)
+    /// Die Feier „Tag geschafft“ ist offen (danach darf die App nach einer Bewertung fragen).
+    var isCelebrating = false
+
+    func refreshToday(now: Date = CoreClock.now, calendar: Calendar = .current) {
+        let day = calendar.startOfDay(for: now)
+        if day != today { today = day }
+    }
     /// Plan-Tag, der beim Lesen abgehakt werden kann.
     var planContext: PlanContext?
 
@@ -28,7 +39,15 @@ final class AppNav {
         reader = ref
         focusVerse = verse
         planContext = plan
+        openCount += 1
         go("bible")
+    }
+
+    /// Nach „Alle Daten löschen“: keine alte Stelle und kein alter Plan-Tag mehr.
+    func forgetPlace() {
+        reader = Prefs.lastChapter
+        focusVerse = nil
+        planContext = nil
     }
 
     /// Zurück aus dem Leser.
@@ -305,8 +324,8 @@ struct Chip: View {
 
 /// Lesetage für Serie und Wochenstreifen.
 enum ReadingStats {
-    static func streak(_ days: [ReadingDay]) -> Int {
-        Streaks.compute(dates: days.map(\.day)).current
+    static func streak(_ days: [ReadingDay], now: Date = CoreClock.now) -> Int {
+        Streaks.compute(dates: days.map(\.day), now: now).current
     }
 
     static func daySet(_ days: [ReadingDay]) -> Set<Date> {
@@ -314,77 +333,85 @@ enum ReadingStats {
     }
 }
 
-/// Ein Buchrücken: oben leicht schräg, wie ein Band im Regal.
-struct SpineShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let slant = min(rect.width * 0.25, 6)
-        var p = Path()
-        p.move(to: CGPoint(x: rect.minX, y: rect.maxY))
-        p.addLine(to: CGPoint(x: rect.minX, y: rect.minY + slant))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        p.closeSubpath()
-        return p
+/// Das Bücherregal (Markenzeichen): die echten 66 Bücher der Bibel, so dick, wie sie lang sind. Gelesene sind gefüllt,
+/// angefangene von unten her, offene nur umrandet; das aktuelle Buch ist ein Stück herausgezogen und trägt seinen Namen.
+struct BookShelf: View {
+    let read: Set<ChapterRef>
+    /// Kürzel des Buchs, in dem gerade gelesen wird.
+    let current: String?
+    var height: CGFloat = 72
+    /// So weit steht das aktuelle Buch heraus.
+    private let pull: CGFloat = 10
+
+    var body: some View {
+        let fractions = Shelf.fractions(read: read)
+        let index = current.flatMap { Bible.order[$0] }
+        VStack(alignment: .leading, spacing: 5) {
+            Canvas { context, size in
+                let widths = Shelf.widths(total: Double(size.width))
+                var x = 0.0
+                for i in widths.indices {
+                    let isCurrent = i == index
+                    // Auf ganze Bildpunkte (1/3 pt) legen, damit die schmalen Rücken scharf bleiben.
+                    let left = (x * 3).rounded() / 3
+                    let right = ((x + widths[i]) * 3).rounded() / 3
+                    let book = CGRect(x: left, y: isCurrent ? 0 : Double(pull), width: right - left, height: Double(height))
+                    let corner = min(2, book.width / 3)
+                    let shape = Path(roundedRect: book, cornerRadius: corner)
+                    let share = fractions[i]
+                    if share >= 1 {
+                        context.fill(shape, with: .color(Palette.accent))
+                    } else {
+                        if isCurrent { context.fill(shape, with: .color(Palette.tint)) }
+                        if share > 0 {
+                            let filled = max(4, book.height * share)
+                            context.drawLayer { layer in
+                                layer.clip(to: shape)
+                                layer.fill(Path(CGRect(x: book.minX, y: book.maxY - filled, width: book.width, height: filled)),
+                                           with: .color(Palette.accent))
+                            }
+                        }
+                        let border = Path(roundedRect: book.insetBy(dx: 0.5, dy: 0.5), cornerRadius: corner)
+                        context.stroke(border, with: .color(isCurrent ? Palette.accent : Palette.spine), lineWidth: 1)
+                    }
+                    x += widths[i] + Shelf.gap
+                }
+            }
+            .frame(height: height + pull)
+            if let index {
+                UnderBook(index: index) {
+                    Text(Bible.books[index].name)
+                        .font(.system(.footnote).weight(.semibold))
+                        .foregroundStyle(Palette.accent)
+                        .lineLimit(1)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("shelf.label", fractions.filter { $0 >= 1 }.count, Bible.books.count))
+        .accessibilityValue(index.map { i in
+            T("shelf.value", Bible.books[i].name, Int((fractions[i] * Double(Bible.books[i].chapters)).rounded()), Bible.books[i].chapters)
+        } ?? "")
     }
 }
 
-/// Buchrücken-Fortschritt (Markenzeichen): wachsende Rücken, gelesene gefüllt in Indigo, offene nur umrandet.
-/// `highlight` hebt einen Rücken mit Haken hervor (der eben geschaffte Tag).
-struct BookSpines: View {
-    let completed: Set<Int>
-    let length: Int
-    var highlight: Int? = nil
-    var height: CGFloat = 80
-    var maxSpineWidth: CGFloat = 22
+/// Setzt den Namen genau unter das herausgezogene Buch, am Rand so weit eingerückt, dass er nicht abgeschnitten wird.
+private struct UnderBook: Layout {
+    let index: Int
 
-    var body: some View {
-        let slots = Spines.slots(length: length)
-        HStack(alignment: .bottom, spacing: maxSpineWidth * 0.3) {
-            ForEach(0..<slots, id: \.self) { slot in
-                spine(slot: slot)
-                    .frame(minWidth: 6, maxWidth: maxSpineWidth)
-                    .frame(height: height * (0.4 + 0.6 * CGFloat(slot + 1) / CGFloat(slots)))
-            }
-        }
-        .frame(height: height, alignment: .bottom)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("done.ofDays", completed.filter { $0 >= 0 && $0 < length }.count, length))
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let label = subviews.first?.sizeThatFits(.unspecified) ?? .zero
+        return CGSize(width: proposal.width ?? label.width, height: label.height)
     }
 
-    @ViewBuilder
-    private func spine(slot: Int) -> some View {
-        let lineWidth: CGFloat = maxSpineWidth > 30 ? 2.5 : 1.5
-        if slot == highlight {
-            ZStack {
-                SpineShape().fill(Palette.tint)
-                SpineShape().stroke(Palette.accent, lineWidth: lineWidth)
-                VStack(spacing: 0) {
-                    band(Palette.accent).padding(.top, maxSpineWidth * 0.55)
-                    Spacer(minLength: 4)
-                    Image(systemName: "checkmark")
-                        .font(.system(size: max(10, maxSpineWidth * 0.5), weight: .bold))
-                        .foregroundStyle(Palette.accent)
-                        .padding(.bottom, maxSpineWidth * 0.5)
-                }
-            }
-        } else if Spines.isFilled(slot: slot, completed: completed, length: length) {
-            ZStack(alignment: .top) {
-                SpineShape().fill(Palette.accent)
-                band(Palette.paper).padding(.top, maxSpineWidth * 0.55)
-            }
-        } else {
-            ZStack(alignment: .top) {
-                SpineShape().stroke(Palette.accent, lineWidth: lineWidth)
-                band(Palette.accent).padding(.top, maxSpineWidth * 0.55)
-            }
-        }
-    }
-
-    /// Kleines Rückenschild (Querstrich).
-    private func band(_ color: Color) -> some View {
-        Rectangle()
-            .fill(color)
-            .frame(height: maxSpineWidth > 30 ? 3 : 2)
-            .padding(.horizontal, maxSpineWidth * 0.2)
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let label = subviews.first else { return }
+        let size = label.sizeThatFits(.unspecified)
+        let widths = Shelf.widths(total: Double(bounds.width))
+        let left = widths.prefix(index).reduce(0) { $0 + $1 + Shelf.gap }
+        let center = CGFloat(left + widths[index] / 2)
+        let x = min(max(0, center - size.width / 2), max(0, bounds.width - size.width))
+        label.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY), proposal: .unspecified)
     }
 }

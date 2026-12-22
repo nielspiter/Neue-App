@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Markierung, Notiz und Lesezeichen zu einem Vers (gilt für jede Übersetzung, gespeichert nur auf dem iPhone).
 @Model
@@ -50,7 +51,7 @@ final class PlanEnrollment {
     /// Einzeln abgehakte Kapitel („Tag:Buch:Kapitel“), damit ein Plan-Tag auf „Heute“ stückweise abgehakt werden kann.
     var doneParts: [String] = []
 
-    init(planID: String, startDate: Date = .now) {
+    init(planID: String, startDate: Date = CoreClock.now) {
         self.planID = planID
         self.startDate = startDate
     }
@@ -64,6 +65,25 @@ final class PlanEnrollment {
     func complete(day: Int) {
         if !completedDays.contains(day) { completedDays.append(day) }
         if progress.isFinished { finishedAt = .now }
+    }
+
+    /// Nimmt einen abgehakten Tag zurück (falsch getippt); der Plan läuft damit weiter.
+    func reopen(day: Int) {
+        completedDays.removeAll { $0 == day }
+        doneParts.removeAll { $0.hasPrefix("\(day):") }
+        finishedAt = nil
+    }
+
+    /// Alle Kapitel, die in diesem Plan schon gelesen sind.
+    var readChapters: Set<ChapterRef> {
+        guard let plan else { return [] }
+        var result: Set<ChapterRef> = []
+        for d in completedDays { result.formUnion(plan.days[safe: d]?.chapters ?? []) }
+        for part in doneParts {
+            let p = part.split(separator: ":")
+            if p.count == 3, let c = Int(p[2]) { result.insert(ChapterRef(book: String(p[1]), chapter: c)) }
+        }
+        return result
     }
 
     /// Ist dieses Kapitel des Tages gelesen (einzeln abgehakt oder der ganze Tag fertig)?
@@ -105,10 +125,71 @@ final class ReadingDay {
     }
 
     /// Heute als Lesetag eintragen (einmal je Tag).
-    static func markToday(in context: ModelContext, now: Date = .now) {
+    static func markToday(in context: ModelContext, now: Date = CoreClock.now) {
         let start = Calendar.current.startOfDay(for: now)
         let existing = (try? context.fetch(FetchDescriptor<ReadingDay>(predicate: #Predicate { $0.day == start }))) ?? []
         if existing.isEmpty { context.insert(ReadingDay(day: start)) }
+    }
+}
+
+/// Ein gelesenes (oder gehörtes) Kapitel: füllt das Bücherregal auf „Heute“, auch ohne Leseplan.
+@Model
+final class ReadChapter {
+    var book: String = ""
+    var chapter: Int = 0
+    var readAt: Date = Date.now
+
+    init(_ ref: ChapterRef, readAt: Date = CoreClock.now) {
+        book = ref.book
+        chapter = ref.chapter
+        self.readAt = readAt
+    }
+
+    var ref: ChapterRef { ChapterRef(book: book, chapter: chapter) }
+}
+
+/// Alles, was beim Lesen gespeichert wird, an einer Stelle: Kapitel, Lesetag, Speichern.
+@MainActor
+enum ReadingLog {
+    /// Kapitel gelesen: zählt für das Regal und macht den Tag zum Lesetag.
+    static func read(_ refs: [ChapterRef], in context: ModelContext, now: Date = CoreClock.now) {
+        let known = Set(((try? context.fetch(FetchDescriptor<ReadChapter>())) ?? []).map(\.ref))
+        for ref in refs where !known.contains(ref) { context.insert(ReadChapter(ref, readAt: now)) }
+        ReadingDay.markToday(in: context, now: now)
+        try? context.save()
+    }
+
+    /// Haken zurückgenommen: Das Kapitel gilt wieder als ungelesen. Der Lesetag bleibt.
+    static func unread(_ refs: [ChapterRef], in context: ModelContext) {
+        let gone = Set(refs)
+        for item in (try? context.fetch(FetchDescriptor<ReadChapter>())) ?? [] where gone.contains(item.ref) {
+            context.delete(item)
+        }
+        try? context.save()
+    }
+
+    /// Gelesene Kapitel aus dem Verlauf und aus allen Plänen.
+    static func allRead(chapters: [ReadChapter], enrollments: [PlanEnrollment]) -> Set<ChapterRef> {
+        enrollments.reduce(into: Set(chapters.map(\.ref))) { $0.formUnion($1.readChapters) }
+    }
+}
+
+/// „Alle Daten löschen“: jeder Eintrag und jede Einstellung der App. Es bleiben nur Sprache der App und das Abo (bei Apple).
+@MainActor
+enum AppReset {
+    static func deleteEverything(in context: ModelContext, defaults: UserDefaults = .standard) {
+        func wipe<T: PersistentModel>(_ type: T.Type) {
+            for item in (try? context.fetch(FetchDescriptor<T>())) ?? [] { context.delete(item) }
+        }
+        wipe(VerseMark.self)
+        wipe(Prayer.self)
+        wipe(PlanEnrollment.self)
+        wipe(ReadingDay.self)
+        wipe(ReadChapter.self)
+        try? context.save()
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("bibel.") {
+            defaults.removeObject(forKey: key)
+        }
     }
 }
 
@@ -121,12 +202,20 @@ enum Prefs {
     static let reminderOnKey = "bibel.reminderOn"
     static let reminderHourKey = "bibel.reminderHour"
     static let reminderMinuteKey = "bibel.reminderMinute"
+    /// Erinnerung gewünscht, aber Mitteilungen sind in iOS verboten.
+    static let reminderBlockedKey = "bibel.reminderBlocked"
+    static let speechRateKey = "bibel.speechRate"
+
+    static var translation: Translation {
+        UserDefaults.standard.string(forKey: translationKey).flatMap(Translation.init(rawValue:)) ?? .standard
+    }
 
     static var lastChapter: ChapterRef {
         let d = UserDefaults.standard
         let book = d.string(forKey: lastBookKey) ?? "JHN"
         let chapter = d.integer(forKey: lastChapterKey)
-        return ChapterRef(book: Bible.book(book) == nil ? "JHN" : book, chapter: max(1, chapter == 0 ? 1 : chapter))
+        guard let info = Bible.book(book) else { return ChapterRef(book: "JHN", chapter: 1) }
+        return ChapterRef(book: book, chapter: min(max(1, chapter), info.chapters))
     }
 
     static func setLastChapter(_ ref: ChapterRef) {
@@ -139,4 +228,5 @@ enum Prefs {
 enum FreeLimits {
     static let notes = 5
     static let activePlans = 1
+    static let prayers = 1
 }

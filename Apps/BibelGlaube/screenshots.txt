@@ -1,4 +1,5 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+3-heute-ohne-plan -shotStage 2 -startTab today
 1-fragebogen -shotStage 0
 1-fragebogen-auswahl -shotStage 0 -shotQuestion 1
 2-erster-plan -shotStage 1
@@ -13,6 +14,16 @@
 10-stelle-waehlen-grosse-schrift -shotStage 2 -seedDemo YES -startTab bible -showPicker YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-tag-geschafft -shotStage 2 -seedDemo YES -startTab today -showDayDone YES
 12-einstellungen-sprache -shotStage 2 -seedDemo YES -startTab me -showSettings YES
+13-plan-ganz -shotStage 2 -seedDemo YES -startTab plans -showPlan bibel365
+14-vers-werkzeuge -shotStage 2 -seedDemo YES -startTab bible -showTools YES
+15-vergleichen -shotStage 2 -seedDemo YES -startTab bible -showCompare YES
+16-vorlesen -shotStage 2 -seedDemo YES -startTab bible -showAudio YES
+17-psalm-51 -shotStage 2 -seedDemo YES -startTab bible -showPlace PSA:51
+18-suche -shotStage 2 -seedDemo YES -startTab discover -showDiscover YES -showSearchDemo YES
+19-einstellungen-abo -shotStage 2 -seedDemo YES -startTab me -showSettings YES -shotScrollTo subscription
+21-heute-grosse-schrift -shotStage 2 -seedDemo YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+# Sprache der App anders als die des iPhones: Bezahlseite muss mitwechseln
+sfr-8-bezahlseite-iphone-deutsch -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (de)
 # Sprachen (App-Store-Fotos je Sprache): -app.language setzt die Sprachwahl der App, -AppleLanguages die der Kern-Bildschirme
 sen-3-heute -shotStage 2 -seedDemo YES -startTab today -app.language en -AppleLanguages (en)
 sen-4-lesen -shotStage 2 -seedDemo YES -startTab bible -app.language en -AppleLanguages (en)
@@ -44,3 +55,7 @@ spl-5-plaene -shotStage 2 -seedDemo YES -startTab plans -app.language pl -AppleL
 spl-7-ich -shotStage 2 -seedDemo YES -startTab me -app.language pl -AppleLanguages (pl)
 dark
 9-lesen-dunkel -shotStage 2 -seedDemo YES -startTab bible
+9-heute-dunkel -shotStage 2 -seedDemo YES -startTab today
+9-plaene-dunkel -shotStage 2 -seedDemo YES -startTab plans
+9-tag-geschafft-dunkel -shotStage 2 -seedDemo YES -startTab today -showDayDone YES
+9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

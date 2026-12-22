@@ -33,7 +33,8 @@ struct ProfileView: View {
                         .padding(.bottom, 10)
                     searchField
                     if trimmedQuery.isEmpty {
-                        groupingChips.padding(.top, 10)
+                        // Ordnen lohnt sich erst bei einer größeren Sammlung (Design-Aufgabe D3).
+                        if marks.count >= 10 { groupingChips.padding(.top, 10) }
                         collection
                     } else {
                         searchResults
@@ -48,7 +49,7 @@ struct ProfileView: View {
                     .padding(.top, 12)
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 20)
+                .padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.interactively)
             .paperBackground()
@@ -123,7 +124,7 @@ struct ProfileView: View {
         if marks.isEmpty {
             Text(T("me.empty")).font(AppFont.text(15)).foregroundStyle(Palette.muted).padding(.vertical, 14)
         } else {
-            switch grouping {
+            switch marks.count >= 10 ? grouping : .book {
             case .book: byBook
             case .date: byDate
             case .color: byColor
@@ -222,7 +223,7 @@ struct ProfileView: View {
             .buttonStyle(.plain)
             .hairlineBelow()
             NavigationLink { SettingsPage() } label: {
-                LineRow(symbol: "gearshape", title: T("me.settings"), value: T("me.settingsDetail"))
+                LineRow(symbol: "gearshape", title: T("me.settings"))
             }
             .buttonStyle(.plain)
             .hairlineBelow()
@@ -360,7 +361,9 @@ struct SettingsPage: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
+    @Environment(AppNav.self) private var nav
     @Query private var marks: [VerseMark]
+    @AppStorage(Prefs.reminderBlockedKey) private var reminderBlocked = false
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
     @AppStorage(Prefs.fontSizeKey) private var fontSize = 18.0
     @AppStorage(Prefs.reminderOnKey) private var reminderOn = false
@@ -400,10 +403,13 @@ struct SettingsPage: View {
                 Stepper(value: $fontSize, in: 15...28, step: 1) {
                     Label(T("settings.fontSize", Int(fontSize)), systemImage: "textformat.size")
                 }
-                Toggle(isOn: $reminderOn) {
+                Toggle(isOn: Binding(get: { reminderOn }, set: { on in
+                    ReminderPlanner.set(on)
+                    Task { await ReminderPlanner.refresh() }
+                })) {
                     Label(T("settings.reminder"), systemImage: "bell")
                 }
-                .onChange(of: reminderOn) { _, _ in Task { await ReminderPlanner.refresh() } }
+                if reminderBlocked && !reminderOn { ReminderBlockedNote() }
                 if reminderOn {
                     DatePicker(T("settings.reminderTime"), selection: reminderDate, displayedComponents: .hourAndMinute)
                 }
@@ -449,13 +455,9 @@ struct SettingsPage: View {
     }
 
     private func deleteAll() {
-        try? context.delete(model: VerseMark.self)
-        try? context.delete(model: Prayer.self)
-        try? context.delete(model: PlanEnrollment.self)
-        try? context.delete(model: ReadingDay.self)
-        try? context.save()
+        AppReset.deleteEverything(in: context)
         badges.reset()
-        reminderOn = false
+        nav.forgetPlace()
         Task { await ReminderPlanner.refresh() }
     }
 }
@@ -549,7 +551,7 @@ struct AboutTextsView: View {
             Section {
                 ForEach(Translation.allCases) { t in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(t.title).font(.headline)
+                        Text(t.title).font(.body.weight(.semibold))
                         Text(t.source).font(.subheadline).foregroundStyle(Palette.muted)
                     }
                     .padding(.vertical, 4)
@@ -559,6 +561,7 @@ struct AboutTextsView: View {
             }
             .listRowBackground(Palette.card)
             Section {
+                Text(T("about.numbering"))
                 Text(T("about.plans"))
             }
             .listRowBackground(Palette.card)
