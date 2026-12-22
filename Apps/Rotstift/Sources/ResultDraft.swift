@@ -76,6 +76,9 @@ final class ResultDraft {
 /// noch einmal gesendet. Es gehen dieselben Felder wie bei der Rückfrage im Ergebnis hinaus (Datenblatt in APP.md),
 /// kein neues Feld. Die Antwort ersetzt nichts, sie kommt nur dazu (`merging(reply:)`).
 enum FolderAsk {
+    /// Aus, bis der Inhaber entscheidet (Prüfung 22.12., P3b): Das Datenblatt (APP.md) verspricht,
+    /// dass Fotos aus dem Verlauf nicht gesendet werden; „Frag nach“ in der Mappe müsste sie erneut senden.
+    static let enabled = false
     /// Rückfragen je Arbeit, insgesamt (gleich wie `ScanLimits.reanalyses` im Kern).
     static let perWork = 3
 

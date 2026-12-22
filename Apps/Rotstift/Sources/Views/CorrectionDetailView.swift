@@ -50,7 +50,7 @@ struct CorrectionDetailView: View {
                                 StrengthsCard(strengths: analysis.strengths, focus: analysis.practiceFocus)
                             }
                             // Frag nach wie im Ergebnis, mit den hier gespeicherten geschwärzten Seiten (ältere Arbeiten haben nur die Vorschau).
-                            if !correction.pages.isEmpty {
+                            if FolderAsk.enabled && !correction.pages.isEmpty {
                                 AskCard(asksLeft: correction.asksLeft, suggestions: askSuggestions(analysis), onAsk: ask,
                                         intro: T("folder.ask.intro"), busy: asking)
                                 if let askError {
