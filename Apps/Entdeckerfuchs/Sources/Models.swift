@@ -626,7 +626,8 @@ enum QuizLog {
         day.asked += 1
         if right { day.correct += 1 }
         log[DailyAllowance.dayStamp(now)] = day
-        let keep = Set((0..<30).compactMap { Calendar.current.date(byAdding: .day, value: -$0, to: now) }.map { DailyAllowance.dayStamp($0) })
+        // Auch spätere Tage behalten, falls die Uhr des iPhones einmal zurückgestellt wurde.
+        let keep = Set((-30..<30).compactMap { Calendar.current.date(byAdding: .day, value: -$0, to: now) }.map { DailyAllowance.dayStamp($0) })
         log = log.filter { keep.contains($0.key) }
         if let data = try? JSONEncoder().encode(log) { defaults.set(data, forKey: key) }
     }
