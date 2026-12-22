@@ -17,8 +17,8 @@ struct PickupView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if items.isEmpty {
-                        Headline(meta: "", title: T("tab.pickup"))
-                        EmptyHint(symbol: "building.2", title: T("pickup.empty.title"), text: T("pickup.empty.text"))
+                        Headline(meta: "", title: T("pickup.empty.title"))
+                        EmptyHint(text: T("pickup.empty.text"))
                     } else {
                         Headline(meta: items.count == 1 ? T("pickup.count.one") : T("pickup.count", items.count), title: T("pickup.head"))
                     }
@@ -47,14 +47,15 @@ struct PickupCard: View {
     let shipment: Shipment
     let onPickedUp: () -> Void
     @State private var torn = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 12) {
             PickupSlip(place: shipment.placeLine, code: shipment.pickupCode.isEmpty ? T("ticket.noCode") : shipment.pickupCode,
-                       title: "\(shipment.displayTitle) · \(shipment.carrier.displayName)", stub: shipment.deadlineLine, torn: torn)
+                       title: "\(shipment.displayTitle) · \(shipment.carrier.displayName)", stub: shipment.deadlineLine(stacked: typeSize.isAccessibilitySize), torn: torn)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(shipment.displayTitle + ", " + shipment.placeLine)
-                .accessibilityValue(T("pickup.code") + " " + shipment.pickupCode.map { String($0) }.joined(separator: " ") + ", " + shipment.deadlineLine)
+                .accessibilityValue(T("pickup.code") + " " + shipment.pickupCode.map { String($0) }.joined(separator: " ") + ", " + shipment.deadlineLine())
                 .zIndex(1)
             Button(T("pickup.done")) {
                 Haptics.success()
@@ -86,12 +87,12 @@ extension Shipment {
         return named ? address : place + " · " + address
     }
 
-    /// „Noch 6 Tage · bis Mo., 28. Dez.“
-    var deadlineLine: String {
+    /// „Noch 6 Tage · bis Mo., 28. Dez.“, bei sehr großer Schrift in zwei Zeilen ohne den Punkt.
+    func deadlineLine(stacked: Bool = false) -> String {
         guard let d = pickupDeadline else { return T("slip.noDeadline") }
         let days = Ledger.daysUntil(d)
         if days < 0 { return T("pickup.overdue", d.shortDay) }
         let rest = days == 0 ? T("slip.today") : days == 1 ? T("slip.day") : T("slip.days", days)
-        return rest + " · " + T("ticket.until", d.shortDay)
+        return rest + (stacked ? "\n" : " · ") + T("ticket.until", d.shortDay)
     }
 }

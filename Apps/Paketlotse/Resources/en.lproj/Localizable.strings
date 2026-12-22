@@ -35,7 +35,6 @@
 "group.problem" = "Problem";
 "group.onTheWay" = "In transit";
 "group.delivered" = "Delivered";
-"empty.title" = "No shipments yet";
 "empty.text" = "Scan the label or paste the number from the shipping email. The app recognizes the carrier by itself.";
 
 "add.title" = "Add shipment";
@@ -254,3 +253,4 @@
 "me.count.shipments" = "Open parcels";
 "me.count.returns" = "Open returns";
 "q.welcome.line" = "Plus all parcels and returns in one list. Up to 5 open parcels free, no account.";
+"detail.number.short" = "Number";

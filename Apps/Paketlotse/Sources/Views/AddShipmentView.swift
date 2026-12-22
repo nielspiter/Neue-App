@@ -41,7 +41,7 @@ struct AddShipmentView: View {
                             LabelScanner { text in take(text) }
                                 .frame(height: 240)
                                 .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                            Text(T("add.scan.footer")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+                            Text(T("add.scan.footer")).font(Typo.text(13, .regular)).foregroundStyle(Palette.muted)
                         }
                     }
                     numberField
@@ -62,7 +62,7 @@ struct AddShipmentView: View {
                         }
                     } else {
                         carrierSection
-                        TextField(T("add.name"), text: $title)
+                        ClearField(T("add.name"), text: $title)
                             .font(Typo.text(17))
                             .padding(.vertical, 12)
                             .overlay(alignment: .bottom) { Rectangle().fill(Palette.slipEdge).frame(height: 1) }
@@ -83,6 +83,8 @@ struct AddShipmentView: View {
                 // Erst fragen, dann prüfen: Ohne Erlaubnis meldet der Scanner immer „nicht verfügbar“.
                 camera = DataScannerViewController.isSupported ? await CameraAccess.request() : .denied
                 scanning = scannerAvailable && number.isEmpty
+                // Ohne Scanner gleich tippen lassen, sonst bliebe die halbe Seite leer.
+                if !scannerAvailable, number.isEmpty { numberFocused = true }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("action.cancel")) { dismiss() } }
@@ -91,8 +93,8 @@ struct AddShipmentView: View {
     }
 
     private var numberField: some View {
-        TextField(T("add.number"), text: $number)
-            .font(Typo.value(22, .title2))
+        ClearField(T("add.number"), text: $number)
+            .font(Typo.value(22))
             .textInputAutocapitalization(.characters)
             .autocorrectionDisabled()
             .submitLabel(.done)
@@ -110,11 +112,15 @@ struct AddShipmentView: View {
     private var carrierSection: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let c = chosen {
-                HStack(spacing: 10) {
-                    Circle().fill(Palette.hex(c.hue)).frame(width: 10, height: 10)
-                    Text(carrierID == nil ? T("add.detected", c.displayName) : c.displayName).font(Typo.text(17)).foregroundStyle(Palette.ink)
-                    Spacer(minLength: 8)
+                FlexRow(spacing: 10) {
+                    HStack(spacing: 10) {
+                        Circle().fill(Palette.hex(c.hue)).frame(width: 10, height: 10)
+                        Text(carrierID == nil ? T("add.detected", c.displayName) : c.displayName).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
                     Menu(T("action.change")) { carrierMenu }.font(Typo.text(15, .semibold)).foregroundStyle(Palette.accent)
+                        .frame(minHeight: 44)
                 }
                 .frame(minHeight: 52)
             } else {

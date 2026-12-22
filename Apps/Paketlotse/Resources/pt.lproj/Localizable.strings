@@ -35,7 +35,6 @@
 "group.problem" = "Problema";
 "group.onTheWay" = "A caminho";
 "group.delivered" = "Entregues";
-"empty.title" = "Ainda sem encomendas";
 "empty.text" = "Digitalize a etiqueta ou cole o número do e-mail de envio. O app reconhece a transportadora sozinho.";
 
 "add.title" = "Adicionar encomenda";
@@ -254,3 +253,4 @@
 "me.count.shipments" = "Encomendas em aberto";
 "me.count.returns" = "Devoluções em aberto";
 "q.welcome.line" = "E todas as encomendas e devoluções numa lista. Até 5 encomendas em aberto grátis, sem conta.";
+"detail.number.short" = "Número";

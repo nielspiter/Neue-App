@@ -22,18 +22,27 @@ struct KassenStil {
 struct WillkommensBild: View {
     var body: some View {
         PickupSlip(place: "Packstation 127", code: "482 913", title: T("demo.jacket"),
-                   stub: T("slip.days", 6), codeSize: 56, height: 280)
+                   stub: T("slip.days", 6), codeSize: 64, height: UIScreen.main.bounds.height * 0.46)
             .accessibilityHidden(true)
     }
 }
 
-/// Bezahlseite: das Paket flach in Pink, ohne Verlauf und Leuchten.
+/// Bezahlseite: der Abholschein klein und quer.
 struct KassenBild: View {
     var body: some View {
-        Image(systemName: "shippingbox")
-            .font(.system(size: 26, weight: .regular))
-            .foregroundStyle(Palette.onAccent)
-            .frame(width: 56, height: 56)
-            .background(Palette.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        HStack(spacing: 16) {
+            Text(verbatim: "482 913").font(.system(size: 28, weight: .bold, design: .rounded)).monospacedDigit()
+                .foregroundStyle(Palette.ink).frame(maxWidth: .infinity)
+            Path { p in
+                p.move(to: CGPoint(x: 0, y: 4))
+                p.addLine(to: CGPoint(x: 0, y: 72))
+            }
+            .stroke(Palette.slipEdge, style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [0.01, 8]))
+            .frame(width: 1, height: 72)
+            Text(T("slip.days", 6)).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.accent)
+                .lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center).frame(width: 110)
+        }
+        .frame(height: 72)
+        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.slipEdge, lineWidth: 1))
     }
 }

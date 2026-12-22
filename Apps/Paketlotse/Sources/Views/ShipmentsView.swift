@@ -32,8 +32,7 @@ struct ShipmentsView: View {
                     }
                     weekBand { s in withAnimation { proxy.scrollTo(s.uuid, anchor: .center) } }
                     if shipments.isEmpty {
-                        EmptyHint(symbol: "shippingbox", title: T("empty.title"), text: T("empty.text"),
-                                  button: T("add.title")) { nav.showAdd = true; nav.addReturn = false }
+                        EmptyHint(text: T("empty.text"), button: T("add.title")) { nav.addReturn = false; nav.showAdd = true }
                     }
                     section(.overdue, T("group.overdue"), tint: Palette.signal)
                     section(.today, T("group.today"), tint: Palette.accent)

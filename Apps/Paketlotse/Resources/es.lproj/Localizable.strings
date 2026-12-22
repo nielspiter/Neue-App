@@ -35,7 +35,6 @@
 "group.problem" = "Problema";
 "group.onTheWay" = "En camino";
 "group.delivered" = "Entregados";
-"empty.title" = "Aún no hay envíos";
 "empty.text" = "Escanea la etiqueta o pega el número del correo de envío. La app reconoce la empresa de transporte sola.";
 
 "add.title" = "Añadir envío";
@@ -254,3 +253,4 @@
 "me.count.shipments" = "Paquetes pendientes";
 "me.count.returns" = "Devoluciones pendientes";
 "q.welcome.line" = "Y todos tus paquetes y devoluciones en una lista. Hasta 5 paquetes pendientes gratis, sin cuenta.";
+"detail.number.short" = "Número";

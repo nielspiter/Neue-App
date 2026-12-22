@@ -191,6 +191,12 @@ extension Ledger {
         for r in (try? context.fetch(FetchDescriptor<ReturnCase>())) ?? [] { context.delete(r) }
         try? context.save()
     }
+
+    /// Dazu die Einstellungen: Sprache, Aussehen und alle Erinnerungs-Schalter wie am ersten Tag.
+    static func resetSettings(_ defaults: UserDefaults = .standard) {
+        let keys = [AppLang.key, Prefs.appearanceKey, Prefs.remindersKey] + ReminderPlanner.Kind.allCases.map(\.key)
+        for key in keys { defaults.removeObject(forKey: key) }
+    }
 }
 
 /// Betrag aus einem Textfeld: „49,95“, „1.299,00“, „1299.00“. Gilt sofort beim Tippen, nicht erst beim Verlassen des Felds.
@@ -271,7 +277,9 @@ enum Ledger {
         if s.needsPickup { return .pickup }
         // Heute als „In Zustellung“ eingetragen: Es kommt heute, auch wenn der alte Termin gestern war.
         if s.status == .outForDelivery, let last = s.events.last(where: { $0.status == .outForDelivery }) {
-            return daysUntil(last.date, from: now, calendar: calendar) == 0 ? .today : .overdue
+            if daysUntil(last.date, from: now, calendar: calendar) == 0 { return .today }
+            // Älterer Eintrag: Ein neuer Termin (heute oder später) geht vor, sonst ist das Paket überfällig.
+            guard let e = s.expectedDate, daysUntil(e, from: now, calendar: calendar) >= 0 else { return .overdue }
         }
         // Ein verstrichener Termin zählt nicht als heute: Der Nutzer soll den Stand nachsehen.
         if let e = s.expectedDate {

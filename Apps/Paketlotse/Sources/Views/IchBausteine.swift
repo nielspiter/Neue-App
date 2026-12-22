@@ -50,7 +50,7 @@ struct IchZeile<Wert: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 wert.font(s.text)
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, schriftgroesse.isAccessibilitySize ? 12 : 6)
             .frame(minHeight: 52)
             Rectangle().fill(s.linie).frame(height: 1)
         }
@@ -81,8 +81,57 @@ struct IchPfeilZeile: View {
     private let s = KassenStil.app
 
     var body: some View {
+        // Der Pfeil bleibt in jeder Schriftgröße rechts neben dem Text.
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Text(titel).font(s.text).foregroundStyle(s.tinte).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(warnt ? s.tinte : s.leise)
+            }
+            .padding(.vertical, 6)
+            .frame(minHeight: 52)
+            Rectangle().fill(s.linie).frame(height: 1)
+        }
+        .contentShape(Rectangle())
+    }
+}
+
+/// Zeile mit Auswahl (Sprache, Aussehen): der Wert steht ganz da, auch bei sehr großer Schrift, und beginnt an derselben Kante.
+struct IchAuswahl<Wert: Hashable>: View {
+    let titel: String
+    @Binding var wahl: Wert
+    let werte: [Wert]
+    let name: (Wert) -> String
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
+    private let s = KassenStil.app
+
+    init(_ titel: String, wahl: Binding<Wert>, werte: [Wert], name: @escaping (Wert) -> String) {
+        self.titel = titel
+        _wahl = wahl
+        self.werte = werte
+        self.name = name
+    }
+
+    var body: some View {
+        let gross = schriftgroesse.isAccessibilitySize
         IchZeile(titel) {
-            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(warnt ? s.tinte : s.leise)
+            Menu {
+                Picker(titel, selection: $wahl) {
+                    ForEach(werte, id: \.self) { Text(name($0)).tag($0) }
+                }
+            } label: {
+                HStack(spacing: gross ? 12 : 6) {
+                    Text(name(wahl)).font(s.text).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: gross ? 20 : 12, weight: .semibold))
+                }
+                .foregroundStyle(s.akzent)
+                .frame(minHeight: gross ? 0 : 40)
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel(titel)
+            .accessibilityValue(name(wahl))
         }
     }
 }

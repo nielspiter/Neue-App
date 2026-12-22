@@ -20,25 +20,20 @@ struct ProfileView: View {
                     Text(T("tab.me")).font(Typo.head(32)).foregroundStyle(Palette.ink).padding(.top, 22)
                         .accessibilityAddTraits(.isHeader)
                     IchTeil {
-                        IchZeile(T("me.count.shipments")) { Text("\(shipments.filter(\.isOpen).count)").foregroundStyle(Palette.muted) }
-                        IchZeile(T("me.count.returns")) { Text("\(returns.filter { $0.phase != .done }.count)").foregroundStyle(Palette.muted) }
-                        if !core.purchases.hasAccess { planRow.padding(.top, 14) }
+                        // Ohne Plus nennt schon der Gratis-Stand die offenen Sendungen.
+                        if core.purchases.hasAccess {
+                            IchZeile(T("me.count.shipments")) { Text(verbatim: "\(shipments.filter(\.isOpen).count)").foregroundStyle(Palette.muted).monospacedDigit() }
+                        } else {
+                            planRow.padding(.bottom, 10)
+                        }
+                        IchZeile(T("me.count.returns")) { Text(verbatim: "\(returns.filter { $0.phase != .done }.count)").foregroundStyle(Palette.muted).monospacedDigit() }
                     }
                     IchTeil(T("me.settings")) {
-                        IchZeile(T("settings.language")) {
-                            Picker(T("settings.language"), selection: $language) {
-                                Text(T("settings.language.system")).tag("")
-                                ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
-                            }
-                            .labelsHidden()
+                        IchAuswahl(T("settings.language"), wahl: $language, werte: [""] + AppLang.codes) {
+                            $0.isEmpty ? T("settings.language.system") : AppLang.nativeName($0)
                         }
-                        IchZeile(T("settings.appearance")) {
-                            Picker(T("settings.appearance"), selection: $appearance) {
-                                Text(T("settings.appearance.system")).tag(0)
-                                Text(T("settings.appearance.light")).tag(1)
-                                Text(T("settings.appearance.dark")).tag(2)
-                            }
-                            .labelsHidden()
+                        IchAuswahl(T("settings.appearance"), wahl: $appearance, werte: [0, 1, 2]) {
+                            T(["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"][$0])
                         }
                         IchZeile(T("settings.reminders")) { Toggle(T("settings.reminders"), isOn: $reminders).labelsHidden() }
                             .onChange(of: reminders) { _, on in
@@ -73,18 +68,20 @@ struct ProfileView: View {
         let open = shipments.filter(\.isOpen).count
         return VStack(alignment: .leading, spacing: 8) {
             Text(T("me.plan.count", min(open, Ledger.freeOpenShipments), Ledger.freeOpenShipments))
-                .font(Typo.text(16, .semibold, .headline)).foregroundStyle(Palette.ink)
+                .font(Typo.text(16, .semibold)).foregroundStyle(Palette.ink)
             ProgressView(value: Double(min(open, Ledger.freeOpenShipments)), total: Double(Ledger.freeOpenShipments))
                 .tint(open >= Ledger.freeOpenShipments ? Palette.signal : Palette.accent)
             Text(T(open >= Ledger.freeOpenShipments ? "me.plan.full" : "me.plan.free"))
-                .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+                .font(Typo.text(13, .regular)).foregroundStyle(Palette.muted)
         }
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, 4)
         .accessibilityElement(children: .contain)
     }
 
     private func deleteAll() {
         Ledger.deleteAll(in: context)
+        Ledger.resetSettings()
         Task { await ReminderPlanner.refresh(shipments: [], returns: []) }
     }
 }

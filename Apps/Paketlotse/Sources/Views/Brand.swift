@@ -2,56 +2,29 @@ import SwiftUI
 import PhotoCore
 
 /// Schriften nach DESIGN_STANDARD.md: iOS-Systemschrift (SF Pro), Zahlen in SF Pro Rounded; Titel semibold, große Zahlen leicht.
-/// Die Grundgröße wächst mit der Textgröße des iPhones mit (UIFontMetrics der passenden Textrolle).
+/// Immer Apples Textstile: Nur sie wachsen in jeder Ansicht mit und beachten zugleich eine Obergrenze (`dynamicTypeSize`).
 enum Typo {
-    static func head(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
-        make(size, .semibold, style, rounded: false)
-    }
+    static func head(_ size: CGFloat) -> Font { .system(style(size), weight: .semibold) }
 
-    static func text(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
-        make(size, weight, style, rounded: false)
-    }
+    static func text(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font { .system(style(size), weight: weight) }
 
-    /// Wertziffern (Codes, Beträge, Tage): SF Pro Rounded, gleich breite Ziffern; große Zahlen leicht.
-    static func value(_ size: CGFloat, _ style: Font.TextStyle = .title) -> Font {
-        make(size, size >= 40 ? .regular : .semibold, style, rounded: true).monospacedDigit()
-    }
+    /// Wertziffern (Codes, Beträge, Tage): SF Pro Rounded, gleich breite Ziffern.
+    static func value(_ size: CGFloat) -> Font { .system(style(size), design: .rounded, weight: .semibold).monospacedDigit() }
 
-    static let label = text(14, .medium, .footnote)
+    static let label = text(13, .medium)
 
-    private static func make(_ size: CGFloat, _ weight: Font.Weight, _ style: Font.TextStyle, rounded: Bool) -> Font {
-        var font = UIFont.systemFont(ofSize: size, weight: uiWeight(weight))
-        if rounded, let d = font.fontDescriptor.withDesign(.rounded) { font = UIFont(descriptor: d, size: size) }
-        return Font(UIFontMetrics(forTextStyle: uiStyle(style)).scaledFont(for: font))
-    }
-
-    private static func uiWeight(_ w: Font.Weight) -> UIFont.Weight {
-        switch w {
-        case .ultraLight: return .ultraLight
-        case .thin: return .thin
-        case .light: return .light
-        case .medium: return .medium
-        case .semibold: return .semibold
-        case .bold: return .bold
-        case .heavy: return .heavy
-        case .black: return .black
-        default: return .regular
-        }
-    }
-
-    private static func uiStyle(_ s: Font.TextStyle) -> UIFont.TextStyle {
-        switch s {
-        case .largeTitle: return .largeTitle
-        case .title: return .title1
-        case .title2: return .title2
-        case .title3: return .title3
-        case .headline: return .headline
-        case .subheadline: return .subheadline
-        case .callout: return .callout
-        case .footnote: return .footnote
-        case .caption: return .caption1
-        case .caption2: return .caption2
-        default: return .body
+    /// Entwurfsgröße in pt → nächster Textstil (Standardgrößen 34, 28, 22, 20, 17, 16, 15, 13, 12).
+    static func style(_ size: CGFloat) -> Font.TextStyle {
+        switch size {
+        case 31...: return .largeTitle
+        case 25...: return .title
+        case 21...: return .title2
+        case 18.5...: return .title3
+        case 16.5...: return .body
+        case 15.5...: return .callout
+        case 14...: return .subheadline
+        case 12.5...: return .footnote
+        default: return .caption
         }
     }
 }
@@ -61,12 +34,15 @@ enum Typo {
 struct Headline: View {
     let meta: String
     let title: String
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if !meta.isEmpty { Text(meta).font(Typo.text(15)).foregroundStyle(Palette.muted) }
+            // Bei sehr großer Schrift zählt der Satz; Datum und Anzahl stehen darunter ohnehin noch einmal.
+            if !meta.isEmpty, !typeSize.isAccessibilitySize { Text(meta).font(Typo.text(15)).foregroundStyle(Palette.muted) }
             Text(title).font(Typo.head(32)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 22)
@@ -98,7 +74,8 @@ struct ArrivalBand: View {
                 let list = Self.items(shipments, on: day, calendar: calendar)
                 Button { if let first = list.first { onTap(first) } } label: { DayColumn(day: day, today: i == 0, count: list.count) }
                     .buttonStyle(.plain)
-                    .disabled(list.isEmpty)
+                    // Nicht `disabled`: Das macht Tag und Datum zu blass zum Lesen.
+                    .allowsHitTesting(!list.isEmpty)
                     .accessibilityLabel(day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)))
                     .accessibilityValue("\(list.count)")
             }
@@ -139,6 +116,7 @@ struct ArrivalBand: View {
 /// Abholschein (Markenzeichen 2): auf dem Start klein, mit Code, Lochkante und Frist.
 struct PickupTicket: View {
     let shipment: Shipment
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -146,7 +124,7 @@ struct PickupTicket: View {
                 Text(shipment.placeLine).font(Typo.text(15)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(shipment.pickupCode.isEmpty ? T("ticket.noCode") : shipment.pickupCode)
-                    .font(Typo.value(34, .largeTitle)).foregroundStyle(Palette.ink)
+                    .font(Typo.value(34)).foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.5)
                 Text("\(shipment.displayTitle) · \(shipment.carrier.displayName)")
                     .font(Typo.text(15)).foregroundStyle(Palette.ink)
@@ -156,7 +134,7 @@ struct PickupTicket: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Palette.paper, in: SlipPart(side: .top, corner: 20, notch: 8))
             .overlay(SlipPart(side: .top, corner: 20, notch: 8, closed: false).stroke(Palette.slipEdge, lineWidth: 1))
-            Text(shipment.deadlineLine).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
+            Text(shipment.deadlineLine(stacked: typeSize.isAccessibilitySize)).font(Typo.text(15, .semibold)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 14).padding(.vertical, 11)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -220,12 +198,13 @@ struct RouteStations: View {
                     }
                     .frame(height: 14)
                     // Nur die aktuelle Station beschriftet (Blindtest „Leicht“ Nr. 1: lange Wörter in 8 Sprachen).
-                    Text(i == n - 1 ? (status == .pickupReady ? T(status.titleKey) : T(keys[i])) : " ").font(Typo.text(12, .semibold, .caption)).foregroundStyle(Palette.accent)
+                    Text(i == n - 1 ? (status == .pickupReady ? T(status.titleKey) : T(keys[i])) : " ").font(Typo.text(12, .semibold)).foregroundStyle(Palette.accent)
                         .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity)
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T(status.titleKey))
     }

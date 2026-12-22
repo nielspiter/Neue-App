@@ -35,7 +35,6 @@
 "group.problem" = "Probleem";
 "group.onTheWay" = "Onderweg";
 "group.delivered" = "Bezorgd";
-"empty.title" = "Nog geen zendingen";
 "empty.text" = "Scan het etiket of plak het nummer uit de verzendmail. De app herkent de vervoerder zelf.";
 
 "add.title" = "Zending toevoegen";
@@ -254,3 +253,4 @@
 "me.count.shipments" = "Open pakketten";
 "me.count.returns" = "Open retouren";
 "q.welcome.line" = "En al je pakketten en retouren in één lijst. Tot 5 open pakketten gratis, zonder account.";
+"detail.number.short" = "Nummer";

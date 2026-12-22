@@ -81,12 +81,12 @@ enum Carriers {
         guard n.count >= 8, n.count <= 35 else { return [] }
 
         // Eindeutige Muster
-        if matches(n, #"^1Z[0-9A-Z]{16}$"#) { return [ups] }
+        if matches(n, #"^1Z[0-9A-Z]{8}[0-9]{8}$"#) { return [ups] }
         if matches(n, #"^TBA[0-9]{9,15}$"#) || matches(n, #"^DE[0-9]{10}$"#) { return [amazon] }
         if matches(n, #"^H[0-9]{19}$"#) { return [hermes] }
         if matches(n, #"^JJD[0-9]{14,}$"#) || matches(n, #"^JVGL[0-9]{8,}$"#) || matches(n, #"^00340434[0-9]{12}$"#) { return [dhl] }
         if matches(n, #"^99[0-9]{16}$"#) { return [postCH] }
-        if matches(n, #"^3S[0-9A-Z]{11,13}$"#) { return [postNL] }
+        if matches(n, #"^3S[0-9A-Z]{2,6}[0-9]{7,9}$"#), (13...15).contains(n.count) { return [postNL] }
 
         // Weltpost-Muster (UPU S10): zwei Buchstaben, neun Ziffern, Länderkennung
         if matches(n, #"^[A-Z]{2}[0-9]{9}[A-Z]{2}$"#) {
@@ -122,7 +122,21 @@ enum Carriers {
         let n = normalize(raw)
         guard detect(n).count == 1 else { return false }
         if n.allSatisfy(\.isNumber) { return matches(n, #"^00340434[0-9]{12}$"#) || matches(n, #"^99[0-9]{16}$"#) }
+        // Diese Vorspänne kommen auch in Adressen, Umsatzsteuer- und Kontonummern vor: Dann nur mit strengerem Aufbau sicher.
+        if matches(n, #"^[A-Z]{2}[0-9]{9}[A-Z]{2}$"#) { return hasValidS10Check(n) }
+        if n.hasPrefix("3S") { return matches(n, #"^3S[A-Z][0-9A-Z]{1,3}[0-9]{9}$"#) }
+        if n.hasPrefix("1Z") { return n.dropFirst(2).prefix(8).filter(\.isNumber).count >= 2 }
+        if matches(n, #"^DE[0-9]{10}$"#) { return false }
         return n.count > 8
+    }
+
+    /// Prüfziffer der Weltpost-Nummer (S10): Gewichte 8 6 4 2 3 5 9 7, Rest von 11.
+    static func hasValidS10Check(_ n: String) -> Bool {
+        let digits = n.compactMap(\.wholeNumberValue)
+        guard digits.count == 9 else { return false }
+        let sum = zip(digits, [8, 6, 4, 2, 3, 5, 9, 7]).reduce(0) { $0 + $1.0 * $1.1 }
+        let check = 11 - sum % 11
+        return digits[8] == (check == 10 ? 0 : check == 11 ? 5 : check)
     }
 
     /// Was der Scanner ohne Tippen übernehmen darf: einen Strichcode mit passender Nummer oder eine eindeutige Nummer im Text.
@@ -140,14 +154,15 @@ enum Carriers {
     }
 
     /// Muster der Dienste, wie sie auf Etiketten und in Mails stehen: mit Leerzeichen, Punkten oder Strichen dazwischen.
+    /// Das Kürzel am Anfang (1Z, 3S, JJD …) steht immer zusammen, sonst wird aus „3 Stiege 2 Top 14“ eine Nummer.
     private static let spaced: [String] = {
         let s = "[ \\-.\u{00A0}]{0,2}"
         func digits(_ n: String) -> String { "(?:" + s + "[0-9])" + n }
         func signs(_ n: String) -> String { "(?:" + s + "[0-9A-Z])" + n }
         let dhl = "00340434".map { String($0) }.joined(separator: s)
-        return ["1" + s + "Z" + signs("{16}"), "J" + s + "J" + s + "D" + digits("{14,20}"), "J" + s + "V" + s + "G" + s + "L" + digits("{8,20}"),
-                dhl + digits("{12}"), "[A-Z]{2}" + digits("{9}") + s + "[A-Z]{2}", "3" + s + "S" + signs("{11,13}"),
-                "9" + s + "9" + digits("{16}"), "H" + digits("{19}"), "TBA" + digits("{9,15}")]
+        return ["1Z" + signs("{8}") + digits("{8}"), "JJD" + digits("{14,20}"), "JVGL" + digits("{8,20}"),
+                dhl + digits("{12}"), "[A-Z]{2}" + digits("{9}") + s + "[A-Z]{2}", "3S" + signs("{2,4}") + digits("{9}"),
+                "99" + digits("{16}"), "H" + digits("{19}"), "TBA" + digits("{9,15}")]
             .map { "(?<![A-Za-z0-9])" + $0 + "(?![A-Za-z0-9])" }
     }()
 
@@ -172,7 +187,8 @@ enum Carriers {
                 if !out.contains(token) { out.append(token) }
             }
         }
-        let pattern = #"[A-Za-z0-9]{2,}(?:[ \-.][0-9]{2,})*"#
+        // Der erste Block enthält immer eine Ziffer: Ein Wort davor („Sendungsnummer 0123 …“) klebt nicht mit an.
+        let pattern = "(?=[A-Za-z]*[0-9])[A-Za-z0-9]{2,}(?:[ \\-.\u{00A0}][0-9]{2,})*"
         guard let re = try? NSRegularExpression(pattern: pattern) else { return [] }
         let ns = text as NSString
         for m in re.matches(in: text, range: NSRange(location: 0, length: ns.length)) {

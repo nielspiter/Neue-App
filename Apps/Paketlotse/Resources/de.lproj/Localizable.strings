@@ -35,7 +35,6 @@
 "group.problem" = "Problem";
 "group.onTheWay" = "Unterwegs";
 "group.delivered" = "Zugestellt";
-"empty.title" = "Noch keine Sendung";
 "empty.text" = "Scanne das Etikett oder füge die Nummer aus der Versandmail ein. Den Paketdienst erkennt die App selbst.";
 
 "add.title" = "Sendung hinzufügen";
@@ -254,3 +253,4 @@
 "me.count.shipments" = "Offene Sendungen";
 "me.count.returns" = "Offene Rücksendungen";
 "q.welcome.line" = "Dazu alle Pakete und Retouren in einer Liste. Bis zu 5 offene Sendungen gratis, ohne Konto.";
+"detail.number.short" = "Nummer";

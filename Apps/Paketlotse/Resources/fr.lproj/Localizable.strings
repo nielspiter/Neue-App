@@ -35,7 +35,6 @@
 "group.problem" = "Problème";
 "group.onTheWay" = "En route";
 "group.delivered" = "Livrés";
-"empty.title" = "Aucun colis pour l’instant";
 "empty.text" = "Scanne l’étiquette ou colle le numéro de l’e-mail d’expédition. L’app reconnaît le transporteur toute seule.";
 
 "add.title" = "Ajouter un colis";
@@ -254,3 +253,4 @@
 "me.count.shipments" = "Colis en cours";
 "me.count.returns" = "Retours en cours";
 "q.welcome.line" = "Et tous tes colis et retours dans une liste. Jusqu’à 5 colis en cours gratuits, sans compte.";
+"detail.number.short" = "Numéro";

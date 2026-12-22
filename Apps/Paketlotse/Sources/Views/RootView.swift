@@ -11,6 +11,7 @@ struct RootView: View {
     @Query private var returns: [ReturnCase]
     @State private var nav = AppNav()
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
     @MainActor private static var didSeed = false
 
     private var openCount: Int { shipments.filter(\.isOpen).count }
@@ -44,7 +45,7 @@ struct RootView: View {
                 addShipment: { nav.showPlus = false; openAddShipment() },
                 addReturn: { nav.showPlus = false; openAddReturn() }
             )
-            .presentationDetents([.height(250)])
+            .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(262)])
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(28)
         }
@@ -80,6 +81,8 @@ struct RootView: View {
         .frame(maxWidth: .infinity)
         .background(Palette.paper.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Rectangle().fill(Palette.frame).frame(height: 1) }
+        // Feste Größe wie in Apples Leisten, auch für die Zahl am Symbol.
+        .dynamicTypeSize(.large)
     }
 
     private func tabButton(_ tab: AppNav.Tab, _ key: String, _ symbol: String, _ filled: String, badge: Int) -> some View {
@@ -95,7 +98,7 @@ struct RootView: View {
                     .frame(height: 24)
                     .overlay(alignment: .topTrailing) {
                         if badge > 0 {
-                            Text("\(badge)").font(.system(size: 11, weight: .bold)).foregroundStyle(Palette.onAccent)
+                            Text(verbatim: "\(badge)").font(.system(size: 11, weight: .bold)).foregroundStyle(Palette.onAccent)
                                 .padding(.horizontal, 5).padding(.vertical, 1)
                                 .background(Palette.accent, in: Capsule())
                                 .offset(x: 10, y: -6)
@@ -225,15 +228,18 @@ struct PlusSheet: View {
     let addReturn: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(T("plus.title")).font(Typo.head(20, .title3)).foregroundStyle(Palette.ink)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+            Text(T("plus.title")).font(Typo.head(20)).foregroundStyle(Palette.ink)
                 .padding(.bottom, 4)
             row("barcode.viewfinder", T("plus.shipment"), T("plus.shipment.sub"), addShipment)
                 .accessibilityIdentifier("plusShipment")
             row("arrow.uturn.backward", T("plus.return"), T("plus.return.sub"), addReturn)
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .scrollBounceBehavior(.basedOnSize)
         .background(Palette.paper)
     }
 
@@ -243,8 +249,8 @@ struct PlusSheet: View {
                 Image(systemName: symbol).font(.system(size: 20, weight: .regular)).foregroundStyle(Palette.accent)
                     .frame(width: 28)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
-                    Text(sub).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                    Text(title).font(Typo.text(17, .semibold)).foregroundStyle(Palette.ink)
+                    Text(sub).font(Typo.text(15)).foregroundStyle(Palette.muted)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)

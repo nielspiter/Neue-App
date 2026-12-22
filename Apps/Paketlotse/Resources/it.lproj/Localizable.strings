@@ -35,7 +35,6 @@
 "group.problem" = "Problema";
 "group.onTheWay" = "In arrivo";
 "group.delivered" = "Consegnate";
-"empty.title" = "Ancora nessuna spedizione";
 "empty.text" = "Scansiona l’etichetta o incolla il numero dell’e-mail di spedizione. L’app riconosce il corriere da sola.";
 
 "add.title" = "Aggiungi spedizione";
@@ -254,3 +253,4 @@
 "me.count.shipments" = "Pacchi in sospeso";
 "me.count.returns" = "Resi in sospeso";
 "q.welcome.line" = "E tutti i pacchi e i resi in un elenco. Fino a 5 pacchi in sospeso gratis, senza account.";
+"detail.number.short" = "Numero";

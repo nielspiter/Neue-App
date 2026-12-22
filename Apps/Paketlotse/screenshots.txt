@@ -20,6 +20,9 @@
 10-sendungen-groesste-schrift -shotStage 2 -seedDemo YES -startTab shipments -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-abholen-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 10-retouren-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-sendung-groesste-schrift -shotStage 2 -seedDemo YES -startTab shipments -shotDetail today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-leer-groesste-schrift -shotStage 2 -startTab shipments -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 8-sendungen-dunkel -shotStage 2 -seedDemo YES -startTab shipments
 8-abholen-dunkel -shotStage 2 -seedDemo YES -startTab pickup

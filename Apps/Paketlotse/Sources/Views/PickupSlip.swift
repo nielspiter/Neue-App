@@ -98,7 +98,7 @@ struct PinkButtonStyle: ButtonStyle {
 
         var body: some View {
             configuration.label
-                .font(Typo.text(17, .semibold, .headline))
+                .font(Typo.text(17, .semibold))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 16).padding(.vertical, 8)
                 .frame(maxWidth: .infinity, minHeight: 56)

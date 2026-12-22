@@ -19,8 +19,7 @@ struct ReturnsView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     sumCard
                     if cases.isEmpty {
-                        EmptyHint(symbol: "arrow.uturn.backward.circle", title: T("returns.empty.title"),
-                                  text: T("returns.empty.text"), button: T("returns.add")) { add() }
+                        EmptyHint(text: T("returns.empty.text"), button: T("returns.add")) { add() }
                     }
                     if !open.isEmpty {
                         GroupHeader(title: T("returns.open"))
@@ -44,13 +43,15 @@ struct ReturnsView: View {
     private var sumCard: some View {
         let pending = Ledger.refundPendingSum(cases), toSend = Ledger.toSendSum(cases)
         return VStack(alignment: .leading, spacing: 6) {
-            Text(T("tab.returns")).font(Typo.head(32)).foregroundStyle(Palette.ink).padding(.bottom, 10)
+            Text(T(cases.isEmpty ? "returns.empty.title" : "tab.returns")).font(Typo.head(32)).foregroundStyle(Palette.ink)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .padding(.bottom, cases.isEmpty ? 0 : 10)
                 .accessibilityAddTraits(.isHeader)
             if pending > 0 {
-                Text(T("returns.sum.pending", pending.money())).font(Typo.value(28, .title)).foregroundStyle(Palette.ink)
+                Text(T("returns.sum.pending", pending.money())).font(Typo.value(28)).foregroundStyle(Palette.ink)
             }
             if toSend > 0 {
-                Text(T("returns.sum.send", toSend.money())).font(pending > 0 ? Typo.text(17) : Typo.value(28, .title))
+                Text(T("returns.sum.send", toSend.money())).font(pending > 0 ? Typo.text(17) : Typo.value(28))
                     .foregroundStyle(pending > 0 ? Palette.muted : Palette.ink)
             }
         }
@@ -109,7 +110,7 @@ struct ReturnRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline) { name; Spacer(minLength: 12); amount.fixedSize() }
+                HStack(alignment: .top) { name; Spacer(minLength: 12); amount.fixedSize() }
                 VStack(alignment: .leading, spacing: 2) { name; amount }
             }
             HStack(spacing: 0) {
@@ -133,13 +134,13 @@ struct ReturnRow: View {
 
     private var name: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(item.title).font(Typo.text(16, .bold, .headline)).foregroundStyle(Palette.ink)
-            if !item.shop.isEmpty { Text(item.shop).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted) }
+            Text(item.title).font(Typo.text(16, .bold)).foregroundStyle(Palette.ink)
+            if !item.shop.isEmpty { Text(item.shop).font(Typo.text(13, .regular)).foregroundStyle(Palette.muted) }
         }
     }
 
     private var amount: some View {
-        Text(item.amount.money(item.currency)).font(Typo.value(20, .headline)).foregroundStyle(Palette.ink)
+        Text(item.amount.money(item.currency)).font(Typo.value(20)).foregroundStyle(Palette.ink)
     }
 }
 
@@ -164,9 +165,9 @@ struct ReturnEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(T("returns.field.title"), text: $title)
-                    TextField(T("returns.field.shop"), text: $shop)
-                    TextField(T("returns.field.amount"), text: $amount)
+                    ClearField(T("returns.field.title"), text: $title)
+                    ClearField(T("returns.field.shop"), text: $shop)
+                    ClearField(T("returns.field.amount"), text: $amount)
                         .keyboardType(.decimalPad)
                 }
                 Section {
@@ -180,7 +181,7 @@ struct ReturnEditor: View {
                     if sent {
                         DatePicker(T("returns.step.sent"), selection: $sentAt, displayedComponents: .date)
                             .onChange(of: sentAt) { _, new in refundBy = Ledger.defaultRefundBy(sentAt: new) }
-                        TextField(T("returns.field.number"), text: $number)
+                        ClearField(T("returns.field.number"), text: $number)
                             .font(.body.monospaced()).textInputAutocapitalization(.characters)
                         DatePicker(T("returns.field.refundBy"), selection: $refundBy, displayedComponents: .date)
                         Toggle(T("returns.field.refunded"), isOn: $refunded)

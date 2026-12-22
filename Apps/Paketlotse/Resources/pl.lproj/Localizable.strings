@@ -35,7 +35,6 @@
 "group.problem" = "Problem";
 "group.onTheWay" = "W drodze";
 "group.delivered" = "Dostarczone";
-"empty.title" = "Jeszcze brak przesyłek";
 "empty.text" = "Zeskanuj etykietę lub wklej numer z maila o wysyłce. Aplikacja sama rozpozna przewoźnika.";
 
 "add.title" = "Dodaj przesyłkę";
@@ -254,3 +253,4 @@
 "me.count.shipments" = "Otwarte przesyłki";
 "me.count.returns" = "Otwarte zwroty";
 "q.welcome.line" = "A do tego wszystkie paczki i zwroty na jednej liście. Do 5 otwartych przesyłek za darmo, bez konta.";
+"detail.number.short" = "Numer";

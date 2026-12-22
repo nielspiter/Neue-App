@@ -15,8 +15,8 @@ struct ShipmentDetailView: View {
         Form {
             Section {
                 VStack(alignment: .leading, spacing: 12) {
-                    TextField(T("add.name.placeholder"), text: $shipment.title)
-                        .font(Typo.head(28, .title))
+                    ClearField(T("add.name.placeholder"), text: $shipment.title)
+                        .font(Typo.head(28))
                         .foregroundStyle(Palette.ink)
                     labelBox
                     sourceLine
@@ -25,7 +25,8 @@ struct ShipmentDetailView: View {
                     }
                 }
                 .listRowBackground(Palette.paper)
-                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 8, trailing: 16))
+                .listRowSeparator(.hidden)
                 if let url = shipment.carrier.trackingURL(for: shipment.number) {
                     Button {
                         // Zeigt der Dienst nur seine Startseite, ist die Nummer schon zum Einfügen bereit.
@@ -37,6 +38,7 @@ struct ShipmentDetailView: View {
                     }
                     .buttonStyle(PinkButtonStyle())
                     .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    .listRowSeparator(.hidden)
                 }
                 if shipment.isOpen {
                     Button {
@@ -45,35 +47,21 @@ struct ShipmentDetailView: View {
                         try? context.save()
                     } label: {
                         Label(T("detail.markReceived"), systemImage: "checkmark")
-                            .font(Typo.text(15, .semibold, .subheadline))
-                            .frame(maxWidth: .infinity)
+                            .font(Typo.text(15, .semibold))
+                            .frame(maxWidth: .infinity, minHeight: 32)
                     }
                     .foregroundStyle(Palette.ink)
+                    .listRowSeparator(.hidden)
                 }
             } footer: {
                 Text(T("detail.open.footer"))
             }
 
-            Section(T("detail.setStatus")) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(ShipmentStatus.selectable) { st in
-                            Button {
-                                Haptics.tap()
-                                withAnimation { shipment.record(st) }
-                                try? context.save()
-                            } label: {
-                                Label(T(st.titleKey), systemImage: st.symbol)
-                                    .font(.subheadline.weight(.semibold))
-                                    .padding(.horizontal, 12).padding(.vertical, 8)
-                                    .background(shipment.status == st ? Palette.accent : Color.clear, in: Capsule())
-                                    .overlay(Capsule().stroke(Palette.line, lineWidth: 1))
-                                    .foregroundStyle(shipment.status == st ? Palette.onAccent : Color.primary)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.vertical, 2)
+            Section {
+                // Eine Zeile statt einer Reihe, die rechts aus dem Bild läuft.
+                Picker(T("detail.setStatus"), selection: statusChoice) {
+                    if !ShipmentStatus.selectable.contains(shipment.status) { Text(T(shipment.status.titleKey)).tag(shipment.status) }
+                    ForEach(ShipmentStatus.selectable) { Text(T($0.titleKey)).tag($0) }
                 }
                 expectedRow
             }
@@ -92,13 +80,15 @@ struct ShipmentDetailView: View {
                 Picker(T("detail.carrier"), selection: $shipment.carrierID) {
                     ForEach(Carriers.all) { Text($0.displayName).tag($0.id) }
                 }
-                TextField(T("detail.note"), text: $shipment.note, axis: .vertical)
+                ClearField(T("detail.note"), text: $shipment.note, axis: .vertical)
                 Button(T("action.delete"), role: .destructive) { confirmDelete = true }
             }
         }
         .scrollContentBackground(.hidden)
         .background(Palette.card)
-        .navigationTitle(shipment.displayTitle)
+        .tint(Palette.accent)
+        // Der Name steht schon groß im ersten Kasten.
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(T("delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("action.delete"), role: .destructive) {
@@ -108,6 +98,15 @@ struct ShipmentDetailView: View {
             }
         }
         .onDisappear { try? context.save() }
+    }
+
+    private var statusChoice: Binding<ShipmentStatus> {
+        Binding(get: { shipment.status }, set: { new in
+            guard new != shipment.status else { return }
+            Haptics.tap()
+            withAnimation { shipment.record(new) }
+            try? context.save()
+        })
     }
 
     /// Etikett-Kasten: Sendungsnummer (Tippen kopiert) und Paketdienst, darunter der erwartete Tag.
@@ -120,10 +119,10 @@ struct ShipmentDetailView: View {
             } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(T("detail.number")) · \(shipment.carrier.displayName)").font(Typo.label)
-                            .foregroundStyle(Palette.ink.opacity(0.8))
-                        Text(copied ? T("detail.copied") : shipment.number).font(Typo.value(17, .body))
-                            .foregroundStyle(Palette.ink).lineLimit(2).minimumScaleFactor(0.7)
+                        Text(shipment.carrier.displayName + " · " + T("detail.number.short")).font(Typo.label).foregroundStyle(Palette.muted)
+                        Text(copied ? T("detail.copied") : shipment.number).font(Typo.value(17))
+                            .foregroundStyle(Palette.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer()
                     Image(systemName: copied ? "checkmark" : "doc.on.doc").foregroundStyle(Palette.ink)
@@ -134,8 +133,8 @@ struct ShipmentDetailView: View {
             if shipment.isOpen && !shipment.needsPickup {
                 Rectangle().fill(Palette.line).frame(height: 1)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("detail.expected")).font(Typo.label).foregroundStyle(Palette.ink.opacity(0.8))
-                    Text(expectedText).font(Typo.head(20, .title3))
+                    Text(T("detail.expected")).font(Typo.label).foregroundStyle(Palette.muted)
+                    Text(expectedText).font(Typo.head(20))
                         .foregroundStyle(shipment.expectedDate == nil ? Palette.muted : Palette.ink)
                 }
                 .padding(12)
@@ -159,9 +158,7 @@ struct ShipmentDetailView: View {
         let text = last?.source == .carrier
             ? T("detail.source.carrier", shipment.carrier.displayName, when)
             : T("detail.source.user", when)
-        return Label(text, systemImage: last?.source == .carrier ? "antenna.radiowaves.left.and.right" : "hand.tap")
-            .font(Typo.text(13, .medium, .footnote))
-            .foregroundStyle(Palette.muted)
+        return Text(text).font(Typo.text(13)).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
     }
 
     private var expectedRow: some View {
@@ -191,13 +188,13 @@ struct ShipmentDetailView: View {
             set: { shipment.pickupDeadline = $0 }
         )
         return Section {
-            TextField(T("pickup.code"), text: $shipment.pickupCode)
-                .font(.title2.monospaced().weight(.heavy))
+            ClearField(T("pickup.code"), text: $shipment.pickupCode)
+                .font(Typo.value(22))
                 .textInputAutocapitalization(.characters)
             Picker(T("pickup.place"), selection: Binding(get: { shipment.pickupPlace }, set: { shipment.pickupPlace = $0 })) {
                 ForEach(PickupPlace.allCases) { Label(T($0.titleKey), systemImage: $0.symbol).tag($0) }
             }
-            TextField(T("pickup.address"), text: $shipment.pickupAddress, axis: .vertical)
+            ClearField(T("pickup.address"), text: $shipment.pickupAddress, axis: .vertical)
             DatePicker(T("pickup.deadline"), selection: deadline, displayedComponents: .date)
                 .onAppear { if shipment.pickupDeadline == nil { shipment.pickupDeadline = deadline.wrappedValue } }
         } header: {
@@ -214,20 +211,20 @@ struct TimelineRow: View {
     let event: TrackEvent
     let isFirst: Bool
     let isLast: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(event.date.dayAndTime).font(Typo.text(12.5, .medium, .caption))
-                .foregroundStyle(Palette.ink.opacity(0.8))
-                .frame(width: 96, alignment: .leading)
+        FlexRow(alignment: .firstTextBaseline) {
+            Text(event.date.dayAndTime).font(Typo.text(13).monospacedDigit())
+                .foregroundStyle(Palette.muted)
+                .frame(minWidth: typeSize.isAccessibilitySize ? 0 : 112, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(T(event.status.titleKey)).font(Typo.text(15, isFirst ? .bold : .regular))
                     .foregroundStyle(isFirst ? Palette.accent : Palette.ink)
-                Text(T(event.source == .user ? "source.user" : "source.carrier")).font(Typo.text(12, .regular, .caption2))
-                    .foregroundStyle(Palette.muted)
-                if !event.note.isEmpty { Text(event.note).font(Typo.text(13, .regular, .footnote)) }
+                // „von dir eingetragen“ steht schon oben; hier nur, was vom Dienst kam.
+                if event.source == .carrier { Text(T("source.carrier")).font(Typo.text(13)).foregroundStyle(Palette.muted) }
+                if !event.note.isEmpty { Text(event.note).font(Typo.text(13)) }
             }
-            Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
     }

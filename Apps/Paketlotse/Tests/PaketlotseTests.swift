@@ -235,6 +235,66 @@ final class WirkungTests: XCTestCase {
         XCTAssertNil(Carriers.extractNumber(from: "Lieferung am 21.12.2026"))
     }
 
+    /// M1: Aus Adressen, Telefon-, Konto- und Umsatzsteuernummern wird nie von selbst eine Sendung.
+    func testAddressLinesAreNeverTaken() {
+        for line in ["HAUPTSTRASSE 3 STIEGE 2 TOP 14", "3 STUTTGART WEST", "WEG 3 SALZBURG 5020 TOP 12", "1 ZIMMERMANNSTRASSE 12",
+                     "HAUS 1Z WOHNUNG 12 3456 789", "TOP 3S 12 34 56 78 90 12", "99084 ERFURT 0361 1234567", "DE 10115 BERLIN",
+                     "AT-1010 WIEN STIEGE 3 TOP 12", "UST DE 811128135 HR 1234", "IBAN DE12 3456 7890", "H 12 GARTENHAUS 3",
+                     "NR 123456789 DE", "99 STUFEN 1234 5678 9012 3456 78", "30 SEESTRASSE 3 SEEBACH 77889 12345"] {
+            XCTAssertNil(Carriers.autoPick(line, isBarcode: false), line)
+        }
+        for line in ["HAUPTSTRASSE 3 STIEGE 2 TOP 14", "3 STUTTGART WEST"] { XCTAssertNil(Carriers.extractNumber(from: line), line) }
+    }
+
+    /// M1: Das Wort davor klebt nicht mehr an der Nummer; je Dienst eine Nummer mit Text davor.
+    func testLabelWordsAreSeparatedFromTheNumber() {
+        let cases: [(String, String, String)] = [
+            ("Sendungsnummer 0123 4567 8901 23", "01234567890123", "dpd"),
+            ("Paketnummer 0034 0434 1612 3456 7890", "00340434161234567890", "dhl"),
+            ("Sendung RR 123 456 785 DE", "RR123456785DE", "dpag"),
+            ("Hermes H 1001 2345 6789 0123 456", "H1001234567890123456", "hermes"),
+            ("GLS Track ID ZT4X1A2B", "ZT4X1A2B", "gls"),
+            ("UPS 1Z 999 AA1 01 2345 6784", "1Z999AA10123456784", "ups"),
+            ("FedEx 1234 5678 9012 345", "123456789012345", "fedex"),
+            ("Amazon TBA 123 456 789 012", "TBA123456789012", "amazon"),
+            ("Post RR123456785AT", "RR123456785AT", "postat"),
+            ("Die Post 99.60.123456.12345678", "996012345612345678", "postch"),
+            ("PostNL 3S ABCD 123 456 789", "3SABCD123456789", "postnl"),
+            ("Tracking LX123456785CN", "LX123456785CN", "other")]
+        for (text, number, service) in cases {
+            XCTAssertEqual(Carriers.extractNumber(from: text), number, text)
+            XCTAssertEqual(Carriers.detect(number).first?.id, service, text)
+        }
+        XCTAssertTrue(Carriers.isCertain("3SABCD123456789"))
+        XCTAssertFalse(Carriers.isCertain("3SDEVC1234567"))
+        XCTAssertTrue(Carriers.hasValidS10Check("RR123456785DE"))
+        XCTAssertFalse(Carriers.hasValidS10Check("RR123456789DE"))
+    }
+
+    /// M2: Ein neuer Termin geht einem alten „In Zustellung“ vor.
+    func testNewDateBeatsOldOutForDelivery() {
+        let s = Shipment(number: "1Z999AA10123456784", carrierID: "ups")
+        s.record(.outForDelivery, at: day(-1))
+        XCTAssertEqual(Ledger.group(of: s), .overdue)
+        s.expectedDate = day(0)
+        XCTAssertEqual(Ledger.group(of: s), .today)
+        s.expectedDate = day(1)
+        XCTAssertEqual(Ledger.group(of: s), .onTheWay)
+        s.expectedDate = day(-1)
+        XCTAssertEqual(Ledger.group(of: s), .overdue)
+    }
+
+    /// M4: „Alle Daten löschen“ setzt auch die Einstellungen zurück.
+    func testDeleteAllResetsSettings() throws {
+        let suite = "test.reset.\(UUID().uuidString)"
+        let store = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { store.removePersistentDomain(forName: suite) }
+        let keys = [AppLang.key, Prefs.appearanceKey, Prefs.remindersKey] + ReminderPlanner.Kind.allCases.map(\.key)
+        for key in keys { store.set("x", forKey: key) }
+        Ledger.resetSettings(store)
+        for key in keys { XCTAssertNil(store.object(forKey: key), key) }
+    }
+
     /// N3: Frist morgen, jetzt 15 Uhr: Die Vortags-Erinnerung um 9 Uhr ist vorbei, es bleibt genau eine in der Zukunft.
     func testShortDeadlineStillGetsReminder() throws {
         let cal = Calendar.current
