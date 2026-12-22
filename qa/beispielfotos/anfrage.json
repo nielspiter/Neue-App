@@ -207,5 +207,39 @@
    "name": "demo-ring",
    "search": "gold ring jewelry"
   }
+ ],
+ "Blattkunde": [
+  {
+   "name": "demo-monstera",
+   "search": "Monstera deliciosa leaf"
+  },
+  {
+   "name": "demo-basilikum",
+   "search": "Ocimum basilicum basil pot"
+  },
+  {
+   "name": "demo-zitrone",
+   "search": "Citrus limon lemon tree fruit"
+  },
+  {
+   "name": "demo-farn",
+   "search": "Adiantum raddianum maidenhair fern"
+  },
+  {
+   "name": "demo-weihnachtsstern",
+   "search": "Euphorbia pulcherrima poinsettia"
+  },
+  {
+   "name": "demo-ahorn",
+   "search": "Acer platanoides leaf"
+  },
+  {
+   "name": "demo-salbei",
+   "search": "Salvia pratensis flower"
+  },
+  {
+   "name": "demo-gelbe-blaetter",
+   "search": "yellow leaves houseplant overwatering"
+  }
  ]
 }
