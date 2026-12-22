@@ -73,7 +73,9 @@ final class FarbsaisonTests: XCTestCase {
     /// Fachlich: Jede Palette muss zur Achse ihres Typs passen (warm/kühl, hell/dunkel, gedeckt/klar).
     func testPalettesFollowTheirAxis() {
         func mean(_ type: SeasonType, _ value: (LabColor) -> Double) -> Double {
-            type.palette.map { value(ColorMath.lab($0.hex)) }.reduce(0, +) / 12
+            var sum = 0.0
+            for color in type.palette { sum += value(ColorMath.lab(color.hex)) }
+            return sum / 12
         }
         let warmth: (SeasonType) -> Double = { mean($0) { $0.b } }
         let light: (SeasonType) -> Double = { mean($0) { $0.l } }
@@ -87,7 +89,8 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertGreaterThan(clear(.brightWinter), clear(.softSummer) + 20)
         for type in SeasonType.allCases {
             let isWarm = type.season == .spring || type.season == .autumn
-            for other in SeasonType.allCases where (other.season == .spring || other.season == .autumn) != isWarm && isWarm {
+            guard isWarm else { continue }
+            for other in SeasonType.allCases where other.season == .summer || other.season == .winter {
                 XCTAssertGreaterThan(warmth(type), warmth(other), "\(type.rawValue) muss wärmer sein als \(other.rawValue)")
             }
         }
@@ -425,7 +428,7 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertEqual(FanGeometry.angle(0, of: 1), 0)
         // Der äußerste Streifen passt samt Ecke in die angegebene Fläche.
         let radians = CGFloat.pi / 3
-        let corner = 196 * sin(radians) + 23 * cos(radians)
+        let corner: CGFloat = 196 * CGFloat(sin(Double(radians))) + 23 * CGFloat(cos(Double(radians)))
         XCTAssertLessThanOrEqual(2 * corner, FanGeometry.size.width)
         XCTAssertEqual(SeasonType.overview.count, 12)
         XCTAssertEqual(Set(SeasonType.overview.map(\.hex)).count, 12)
@@ -495,15 +498,23 @@ final class FarbsaisonTests: XCTestCase {
         defer {
             if let old { UserDefaults.standard.set(old, forKey: SeasonLanguage.key) } else { UserDefaults.standard.removeObject(forKey: SeasonLanguage.key) }
         }
-        var keys = SeasonType.allCases.flatMap { ["type.\($0.rawValue)", "type.\($0.rawValue).short", "c.\($0.rawValue)"] }
-        keys += SeasonType.allCases.flatMap { $0.palette + $0.avoid }.map { "c.\($0.key)" }
-        keys += Season.allCases.flatMap { season in ["", ".rules", ".hair", ".makeup", ".metal"].map { "season.\(season.rawValue)\($0)" } }
-        keys += SeasonTab.allCases.map { "tab.\($0.rawValue)" } + DistanceStage.allCases.map { "distance.\($0.rawValue)" }
-        keys += AppRecipe.badges.map { "badge.\($0.id).d" }
-        keys += ["lighter", "darker", "stronger", "softer", "warmer", "cooler", "one", "two"].map { "diff.\($0)" }
-        keys += ["confirm", "drape", "colors"].flatMap { ["next.\($0)", "next.\($0).d"] }
-        keys += ["good", "ok", "poor"].map { "lighting.\($0)" } + ["gold", "silver", "both"].map { "metal.\($0)" }
-        keys += (1...4).flatMap { ["light.\($0)", "light.\($0).d"] } + (1...3).flatMap { ["plan.step.\($0)", "plan.step.\($0).d"] }
+        var keys: [String] = []
+        for type in SeasonType.allCases {
+            keys.append(contentsOf: ["type.\(type.rawValue)", "type.\(type.rawValue).short", "c.\(type.rawValue)"])
+            for color in type.palette + type.avoid { keys.append("c.\(color.key)") }
+        }
+        for season in Season.allCases {
+            for part in ["", ".rules", ".hair", ".makeup", ".metal"] { keys.append("season.\(season.rawValue)\(part)") }
+        }
+        for tab in SeasonTab.allCases { keys.append("tab.\(tab.rawValue)") }
+        for stage in DistanceStage.allCases { keys.append("distance.\(stage.rawValue)") }
+        for badge in AppRecipe.badges { keys.append("badge.\(badge.id).d") }
+        for word in ["lighter", "darker", "stronger", "softer", "warmer", "cooler", "one", "two"] { keys.append("diff.\(word)") }
+        for step in ["confirm", "drape", "colors"] { keys.append(contentsOf: ["next.\(step)", "next.\(step).d"]) }
+        for value in ["good", "ok", "poor"] { keys.append("lighting.\(value)") }
+        for value in ["gold", "silver", "both"] { keys.append("metal.\(value)") }
+        for index in 1...4 { keys.append(contentsOf: ["light.\(index)", "light.\(index).d"]) }
+        for index in 1...3 { keys.append(contentsOf: ["plan.step.\(index)", "plan.step.\(index).d"]) }
         var titles = Set<String>()
         for option in SeasonLanguage.options {
             UserDefaults.standard.set(option.id, forKey: SeasonLanguage.key)

@@ -223,7 +223,10 @@ enum ColorMath {
     static func hexString(_ value: UInt32) -> String { String(format: "#%06X", value & 0xFFFFFF) }
 
     static func rgb(_ value: UInt32) -> (Double, Double, Double) {
-        (Double((value >> 16) & 0xFF) / 255, Double((value >> 8) & 0xFF) / 255, Double(value & 0xFF) / 255)
+        let red = Double((value >> 16) & 0xFF) / 255
+        let green = Double((value >> 8) & 0xFF) / 255
+        let blue = Double(value & 0xFF) / 255
+        return (red, green, blue)
     }
 
     static func linear(_ c: Double) -> Double { c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
@@ -234,7 +237,9 @@ enum ColorMath {
 
     static func hex(red: Double, green: Double, blue: Double) -> UInt32 {
         func byte(_ v: Double) -> UInt32 { UInt32((min(max(v, 0), 1) * 255).rounded()) }
-        return byte(red) << 16 | byte(green) << 8 | byte(blue)
+        let r: UInt32 = byte(red) << 16
+        let g: UInt32 = byte(green) << 8
+        return r | g | byte(blue)
     }
 
     static func lab(_ value: UInt32) -> LabColor {
@@ -398,9 +403,15 @@ enum ColorMath {
             return true
         }
         guard drawn else { return nil }
-        return stride(from: 0, to: data.count, by: 4).map { index in
-            UInt32(data[index]) << 16 | UInt32(data[index + 1]) << 8 | UInt32(data[index + 2])
+        var result: [UInt32] = []
+        result.reserveCapacity(side * side)
+        for index in stride(from: 0, to: data.count, by: 4) {
+            let red = UInt32(data[index]) << 16
+            let green = UInt32(data[index + 1]) << 8
+            let blue = UInt32(data[index + 2])
+            result.append(red | green | blue)
         }
+        return result
     }
 
     /// Licht ausgleichen: `white` ist eine Stelle, die in Wirklichkeit weiß oder grau ist. Der Farbstich dieser Stelle
