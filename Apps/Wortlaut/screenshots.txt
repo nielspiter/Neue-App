@@ -13,49 +13,75 @@
 7-ich -shotStage 2 -seedDemo YES -startTab me
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES
+# Zweiter Durchgang: Zustände, die echte Nutzer sehen
+3-start-gratis -shotStage 2 -seedDemo YES -demoCount 2
+3-start-gerettet -shotStage 2 -seedDemo YES -demoCount 2 -shotRescue done
+3-start-ton-wartet -shotStage 2 -seedDemo YES -demoCount 2 -shotRescue waiting
+4-abschrift-frisch -shotStage 2 -seedDemo YES -openFirst YES -demoFresh YES
+4-abschrift-luecken -shotStage 2 -seedDemo YES -openFirst YES -demoGap YES
+4-abschrift-namen -shotStage 2 -seedDemo YES -openFirst YES -demoFresh YES -shotSheet speaker
+4-abschrift-neu-erstellen -shotStage 2 -seedDemo YES -openFirst YES -shotSheet redo
+4-abschrift-loeschen -shotStage 2 -seedDemo YES -openFirst YES -shotSheet delete
+4-zusammenfassung-fehler -shotStage 2 -seedDemo YES -openFirst YES -shotTab summary -shotSheet summaryError
+2-aufnahme-anruf -shotStage 2 -seedDemo YES -shotRecord YES -shotState call
+2-aufnahme-speicher-voll -shotStage 2 -seedDemo YES -shotRecord YES -shotState full
+2-aufnahme-kein-platz -shotStage 2 -seedDemo YES -qaRecord YES -qaMic tone -qaStorage full
+2-aufnahme-mikrofon-abgelehnt -shotStage 2 -seedDemo YES -qaRecord YES -qaMic denied
+2-aufnahme-erkennung-abgelehnt -shotStage 2 -seedDemo YES -qaRecord YES -qaMic tone -qaSpeech denied
+7-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotEnd YES
+7-ich-loeschen -shotStage 2 -seedDemo YES -startTab me -shotSheet deleteAll
+8-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -wortlaut.appLanguage fr
+8-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -wortlaut.appLanguage pl
+1-einstieg-franzoesisch -shotStage 0 -wortlaut.appLanguage fr
+gross-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+gross-abschrift -shotStage 2 -seedDemo YES -openFirst YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+gross-start -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 dark
+9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+9-luecken-dunkel -shotStage 2 -seedDemo YES -openFirst YES -demoGap YES
 9-start-dunkel -shotStage 2 -seedDemo YES -startTab home
 9-abschrift-dunkel -shotStage 2 -seedDemo YES -openFirst YES
 9-aufnahme-dunkel -shotStage 2 -seedDemo YES -shotRecord YES
 light
-# App-Store-Fotos je Sprache (Sprache der App über die eigene Auswahl; Kern-Texte folgen dem iPhone)
-store-de-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage de -wortlaut.language de-DE
-store-de-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage de -wortlaut.language de-DE
-store-de-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage de -wortlaut.language de-DE
-store-de-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage de -wortlaut.language de-DE -shotSearch Freitag
-store-de-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage de -wortlaut.language de-DE
-store-en-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage en -wortlaut.language en-GB
-store-en-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage en -wortlaut.language en-GB
-store-en-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage en -wortlaut.language en-GB
-store-en-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage en -wortlaut.language en-GB -shotSearch Friday
-store-en-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage en -wortlaut.language en-GB
-store-fr-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
-store-fr-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
-store-fr-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
-store-fr-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage fr -wortlaut.language fr-FR -shotSearch vendredi
-store-fr-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage fr -wortlaut.language fr-FR
-store-es-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage es -wortlaut.language es-ES
-store-es-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage es -wortlaut.language es-ES
-store-es-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage es -wortlaut.language es-ES
-store-es-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage es -wortlaut.language es-ES -shotSearch viernes
-store-es-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage es -wortlaut.language es-ES
-store-it-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage it -wortlaut.language it-IT
-store-it-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage it -wortlaut.language it-IT
-store-it-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage it -wortlaut.language it-IT
-store-it-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage it -wortlaut.language it-IT -shotSearch venerdì
-store-it-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage it -wortlaut.language it-IT
-store-pt-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage pt -wortlaut.language pt-PT
-store-pt-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage pt -wortlaut.language pt-PT
-store-pt-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage pt -wortlaut.language pt-PT
-store-pt-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage pt -wortlaut.language pt-PT -shotSearch sexta
-store-pt-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage pt -wortlaut.language pt-PT
-store-nl-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage nl -wortlaut.language nl-NL
-store-nl-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage nl -wortlaut.language nl-NL
-store-nl-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage nl -wortlaut.language nl-NL
-store-nl-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage nl -wortlaut.language nl-NL -shotSearch vrijdag
-store-nl-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage nl -wortlaut.language nl-NL
-store-pl-1-start -shotStage 2 -seedDemo YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
-store-pl-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
-store-pl-3-abschrift -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
-store-pl-4-suche -shotStage 2 -seedDemo YES -startTab search -wortlaut.appLanguage pl -wortlaut.language pl-PL -shotSearch piąt
-store-pl-5-ich -shotStage 2 -seedDemo YES -startTab me -wortlaut.appLanguage pl -wortlaut.language pl-PL
+# App-Store-Fotos je Sprache (Sprache der App über die eigene Auswahl). `-demoFresh YES`: Das neueste Gespräch ist noch ohne
+# Namen, damit kein Bild eine automatische Sprecher-Erkennung nahelegt; Namen vergibt man von Hand.
+store-de-1-start -shotStage 2 -seedDemo YES -demoFresh YES -wortlaut.appLanguage de -wortlaut.language de-DE
+store-de-2-aufnahme -shotStage 2 -seedDemo YES -demoFresh YES -shotRecord YES -wortlaut.appLanguage de -wortlaut.language de-DE
+store-de-3-abschrift -shotStage 2 -seedDemo YES -demoFresh YES -openFirst YES -wortlaut.appLanguage de -wortlaut.language de-DE
+store-de-4-suche -shotStage 2 -seedDemo YES -demoFresh YES -startTab search -wortlaut.appLanguage de -wortlaut.language de-DE -shotSearch Freitag
+store-de-5-ich -shotStage 2 -seedDemo YES -demoFresh YES -startTab me -wortlaut.appLanguage de -wortlaut.language de-DE
+store-en-1-start -shotStage 2 -seedDemo YES -demoFresh YES -wortlaut.appLanguage en -wortlaut.language en-GB
+store-en-2-aufnahme -shotStage 2 -seedDemo YES -demoFresh YES -shotRecord YES -wortlaut.appLanguage en -wortlaut.language en-GB
+store-en-3-abschrift -shotStage 2 -seedDemo YES -demoFresh YES -openFirst YES -wortlaut.appLanguage en -wortlaut.language en-GB
+store-en-4-suche -shotStage 2 -seedDemo YES -demoFresh YES -startTab search -wortlaut.appLanguage en -wortlaut.language en-GB -shotSearch Friday
+store-en-5-ich -shotStage 2 -seedDemo YES -demoFresh YES -startTab me -wortlaut.appLanguage en -wortlaut.language en-GB
+store-fr-1-start -shotStage 2 -seedDemo YES -demoFresh YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
+store-fr-2-aufnahme -shotStage 2 -seedDemo YES -demoFresh YES -shotRecord YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
+store-fr-3-abschrift -shotStage 2 -seedDemo YES -demoFresh YES -openFirst YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
+store-fr-4-suche -shotStage 2 -seedDemo YES -demoFresh YES -startTab search -wortlaut.appLanguage fr -wortlaut.language fr-FR -shotSearch vendredi
+store-fr-5-ich -shotStage 2 -seedDemo YES -demoFresh YES -startTab me -wortlaut.appLanguage fr -wortlaut.language fr-FR
+store-es-1-start -shotStage 2 -seedDemo YES -demoFresh YES -wortlaut.appLanguage es -wortlaut.language es-ES
+store-es-2-aufnahme -shotStage 2 -seedDemo YES -demoFresh YES -shotRecord YES -wortlaut.appLanguage es -wortlaut.language es-ES
+store-es-3-abschrift -shotStage 2 -seedDemo YES -demoFresh YES -openFirst YES -wortlaut.appLanguage es -wortlaut.language es-ES
+store-es-4-suche -shotStage 2 -seedDemo YES -demoFresh YES -startTab search -wortlaut.appLanguage es -wortlaut.language es-ES -shotSearch viernes
+store-es-5-ich -shotStage 2 -seedDemo YES -demoFresh YES -startTab me -wortlaut.appLanguage es -wortlaut.language es-ES
+store-it-1-start -shotStage 2 -seedDemo YES -demoFresh YES -wortlaut.appLanguage it -wortlaut.language it-IT
+store-it-2-aufnahme -shotStage 2 -seedDemo YES -demoFresh YES -shotRecord YES -wortlaut.appLanguage it -wortlaut.language it-IT
+store-it-3-abschrift -shotStage 2 -seedDemo YES -demoFresh YES -openFirst YES -wortlaut.appLanguage it -wortlaut.language it-IT
+store-it-4-suche -shotStage 2 -seedDemo YES -demoFresh YES -startTab search -wortlaut.appLanguage it -wortlaut.language it-IT -shotSearch venerdì
+store-it-5-ich -shotStage 2 -seedDemo YES -demoFresh YES -startTab me -wortlaut.appLanguage it -wortlaut.language it-IT
+store-pt-1-start -shotStage 2 -seedDemo YES -demoFresh YES -wortlaut.appLanguage pt -wortlaut.language pt-PT
+store-pt-2-aufnahme -shotStage 2 -seedDemo YES -demoFresh YES -shotRecord YES -wortlaut.appLanguage pt -wortlaut.language pt-PT
+store-pt-3-abschrift -shotStage 2 -seedDemo YES -demoFresh YES -openFirst YES -wortlaut.appLanguage pt -wortlaut.language pt-PT
+store-pt-4-suche -shotStage 2 -seedDemo YES -demoFresh YES -startTab search -wortlaut.appLanguage pt -wortlaut.language pt-PT -shotSearch sexta
+store-pt-5-ich -shotStage 2 -seedDemo YES -demoFresh YES -startTab me -wortlaut.appLanguage pt -wortlaut.language pt-PT
+store-nl-1-start -shotStage 2 -seedDemo YES -demoFresh YES -wortlaut.appLanguage nl -wortlaut.language nl-NL
+store-nl-2-aufnahme -shotStage 2 -seedDemo YES -demoFresh YES -shotRecord YES -wortlaut.appLanguage nl -wortlaut.language nl-NL
+store-nl-3-abschrift -shotStage 2 -seedDemo YES -demoFresh YES -openFirst YES -wortlaut.appLanguage nl -wortlaut.language nl-NL
+store-nl-4-suche -shotStage 2 -seedDemo YES -demoFresh YES -startTab search -wortlaut.appLanguage nl -wortlaut.language nl-NL -shotSearch vrijdag
+store-nl-5-ich -shotStage 2 -seedDemo YES -demoFresh YES -startTab me -wortlaut.appLanguage nl -wortlaut.language nl-NL
+store-pl-1-start -shotStage 2 -seedDemo YES -demoFresh YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+store-pl-2-aufnahme -shotStage 2 -seedDemo YES -demoFresh YES -shotRecord YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+store-pl-3-abschrift -shotStage 2 -seedDemo YES -demoFresh YES -openFirst YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+store-pl-4-suche -shotStage 2 -seedDemo YES -demoFresh YES -startTab search -wortlaut.appLanguage pl -wortlaut.language pl-PL -shotSearch piąt
+store-pl-5-ich -shotStage 2 -seedDemo YES -demoFresh YES -startTab me -wortlaut.appLanguage pl -wortlaut.language pl-PL

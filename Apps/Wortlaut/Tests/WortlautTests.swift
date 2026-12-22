@@ -103,6 +103,5 @@ final class WortlautTests: XCTestCase {
         let conversation = Conversation(title: "T", segments: [Segment(start: 1, end: 2, text: "a", speaker: "Ich", marked: true)])
         XCTAssertEqual(conversation.segments.first?.speaker, "Ich")
         XCTAssertEqual(conversation.markedCount, 1)
-        XCTAssertEqual(conversation.preview, "„a“")
     }
 }

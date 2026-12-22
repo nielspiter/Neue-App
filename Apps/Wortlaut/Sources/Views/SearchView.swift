@@ -8,7 +8,10 @@ import PhotoCore
 struct SearchView: View {
     @Query(sort: \Conversation.createdAt, order: .reverse) private var conversations: [Conversation]
     @State private var query = ""
-    @State private var path: [SearchTarget] = []
+    @State private var path = NavigationPath()
+    /// Namen aus den Abschriften mit der Zahl ihrer Gespräche, häufigste zuerst.
+    @State private var people: [SearchSuggestions.Person] = []
+    @Query(sort: \Folder.createdAt) private var folders: [Folder]
     @State private var recent: [String] = RecentSearches.load()
     @FocusState private var fieldFocused: Bool
 
@@ -19,7 +22,16 @@ struct SearchView: View {
             .onAppear {
                 // Nur für automatische Bildschirmfotos (`-shotSearch <Begriff>`).
                 if query.isEmpty, let term = UserDefaults.standard.string(forKey: "shotSearch") { query = term }
+                refresh()
             }
+            .onChange(of: conversations.count) { _, _ in refresh() }
+            .onReceive(NotificationCenter.default.publisher(for: Removal.willDelete)) { _ in path = NavigationPath() }
+            .onReceive(NotificationCenter.default.publisher(for: RecentSearches.didChange)) { _ in query = ""; refresh() }
+    }
+
+    private func refresh() {
+        recent = RecentSearches.load()
+        people = SearchSuggestions.people(in: conversations.map(\.segments), me: T("speaker.me"))
     }
 
     private var content: some View {
@@ -35,6 +47,8 @@ struct SearchView: View {
                 .listRowSeparator(.hidden)
                 .listRowBackground(P.paper)
                 .listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 6, trailing: 20))
+
+                if trimmed.count < 2 { suggestions }
 
                 ForEach(groups, id: \.id) { group in
                     Section {
@@ -63,12 +77,66 @@ struct SearchView: View {
             .scrollDismissesKeyboard(.interactively)
             .background(P.paper)
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Folder.self) { folder in
+                ConversationList(title: folder.name, items: conversations.filter { $0.folder?.id == folder.id })
+            }
+            .navigationDestination(for: Conversation.self) { TranscriptView(conversation: $0) }
             .navigationDestination(for: SearchTarget.self) { target in
                 if let conversation = conversations.first(where: { $0.id == target.id }) {
                     TranscriptView(conversation: conversation, startAt: target.time)
                 }
             }
         }
+    }
+
+    /// Einstieg ohne Tippen: wer vorkommt, welche Ordner es gibt und die letzten Gespräche.
+    @ViewBuilder
+    private var suggestions: some View {
+        if !people.isEmpty {
+            suggestionTitle(T("search.people"))
+            ForEach(people.prefix(5), id: \.name) { person in
+                suggestionRow(person.name, person.count) { query = person.name }
+            }
+        }
+        let used = folders.filter { !$0.conversations.isEmpty }
+        if !used.isEmpty {
+            suggestionTitle(T("tab.folders"))
+            ForEach(used.prefix(4)) { folder in
+                suggestionRow(folder.name, folder.conversations.count) { path.append(folder) }
+            }
+        }
+        if people.isEmpty, used.isEmpty, !conversations.isEmpty {
+            suggestionTitle(T("home.title"))
+            ForEach(conversations.prefix(5)) { conversation in
+                suggestionRow(conversation.title, nil) { path.append(conversation) }
+            }
+        }
+    }
+
+    private func suggestionTitle(_ text: String) -> some View {
+        Text(text)
+            .font(AppRecipe.Typo.gantari(15, .semibold, relativeTo: .subheadline))
+            .foregroundStyle(P.ink)
+            .accessibilityAddTraits(.isHeader)
+            .plainRow(top: 18, bottom: 2)
+    }
+
+    private func suggestionRow(_ title: String, _ count: Int?, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(title).font(.body).foregroundStyle(P.ink).lineLimit(1)
+                Spacer(minLength: 8)
+                if let count {
+                    Text(count == 1 ? T("folders.count.one") : T("folders.count", count)).font(.subheadline).foregroundStyle(P.muted)
+                }
+            }
+            .frame(minHeight: 44)
+            .overlay(alignment: .bottom) { Rectangle().fill(P.line).frame(height: 1) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .plainRow()
+        .accessibilityIdentifier("search.suggestion")
     }
 
     private var trimmed: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -156,7 +224,7 @@ struct SearchView: View {
     private func open(_ hit: TranscriptSearch.Hit) {
         remember(trimmed)
         fieldFocused = false
-        path = [SearchTarget(id: hit.conversationID, time: hit.time)]
+        path.append(SearchTarget(id: hit.conversationID, time: hit.time))
     }
 
     private func remember(_ term: String) {
@@ -187,6 +255,7 @@ struct HitGroup {
 /// Die letzten fünf Suchbegriffe, nur auf diesem Gerät (UserDefaults).
 enum RecentSearches {
     static let storageKey = "wortlaut.recentSearches"
+    static let didChange = Notification.Name("wortlaut.recentSearches.didChange")
     static let limit = 5
 
     static func load(defaults: UserDefaults = .standard) -> [String] {

@@ -7,6 +7,7 @@ import PhotoCore
 struct FoldersView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
+    @Environment(\.openPlus) private var openPlus
     @Query(sort: \Folder.createdAt) private var folders: [Folder]
     @Query(sort: \Conversation.createdAt, order: .reverse) private var conversations: [Conversation]
     @State private var naming = false
@@ -63,6 +64,7 @@ struct FoldersView: View {
             .environment(\.defaultMinListRowHeight, 1)
             .scrollContentBackground(.hidden)
             .background(P.paper)
+            .onReceive(NotificationCenter.default.publisher(for: Removal.willDelete)) { _ in path = NavigationPath() }
             .environment(\.editMode, $editMode)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Folder.self) { folder in
@@ -120,7 +122,7 @@ struct FoldersView: View {
     /// Letzte Zeile der Liste: „+ Neuer Ordner“ (gratis bis 2 Ordner, sonst Bezahlseite).
     private var newFolderRow: some View {
         Button {
-            guard core.purchases.hasAccess || folders.count < 2 else { core.isPaywallPresented = true; return }
+            guard core.purchases.hasAccess || folders.count < 2 else { openPlus(); return }
             newName = ""
             naming = true
         } label: {

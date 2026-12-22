@@ -8,8 +8,7 @@ import PhotoCore
 /// Eigene Seite statt `CoreSettingsView`, weil deren Datenschutz-Block von Fotos und einem KI-Dienst spricht
 /// (Wunsch an den Kern in APP.md).
 struct ProfileView: View {
-    /// Schließt offene Abschriften, bevor alles gelöscht wird.
-    var onBeforeDeleteAll: () -> Void = {}
+    @Environment(\.openPlus) private var openPlus
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
@@ -28,6 +27,7 @@ struct ProfileView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             List {
                 Section {
                     Text(T("me.title")).paperTitle()
@@ -95,7 +95,7 @@ struct ProfileView: View {
                         }
                         Button(T("me.manage")) { showManage = true }
                     } else {
-                        Button { core.isPaywallPresented = true } label: {
+                        Button(action: openPlus) {
                             HStack {
                                 Label {
                                     VStack(alignment: .leading, spacing: 2) {
@@ -136,8 +136,19 @@ struct ProfileView: View {
                     Button(role: .destructive) { confirmDelete = true } label: {
                         Label(T("me.delete"), systemImage: "trash").foregroundStyle(P.danger)
                     }
+                    .accessibilityIdentifier("me.delete")
+                    .id("end")
                 }
                 .listRowBackground(P.card)
+            }
+            // Nur für Bildschirmfotos: `-shotEnd YES` zeigt das Ende der Seite, `-shotSheet deleteAll` die Rückfrage.
+            .task {
+                let defaults = UserDefaults.standard
+                guard defaults.bool(forKey: "shotEnd") || defaults.string(forKey: "shotSheet") == "deleteAll" else { return }
+                try? await Task.sleep(for: .milliseconds(500))
+                proxy.scrollTo("end", anchor: .bottom)
+                if defaults.string(forKey: "shotSheet") == "deleteAll" { confirmDelete = true }
+            }
             }
             .listStyle(.insetGrouped)
             .contentMargins(.horizontal, AppRecipe.margin, for: .scrollContent)
@@ -176,6 +187,7 @@ struct ProfileView: View {
                 sheetRow(T("me.sheet.stored"), T("me.sheet.stored.value"))
                 sheetRow(T("me.sheet.size"), sizeText)
                 sheetRow(T("me.sheet.account"), T("me.sheet.account.value"))
+                sheetRow(T("me.sheet.backup"), T("me.sheet.backup.value"))
             }
             .font(.subheadline)
         }
@@ -227,21 +239,17 @@ struct ProfileView: View {
         SFSpeechRecognizer(locale: Locale(identifier: code))?.supportsOnDeviceRecognition ?? false
     }
 
+    /// Schließt erst alle offenen Abschriften, löscht dann wirklich alles und sagt, ob es gelungen ist.
     private func deleteAll() {
-        onBeforeDeleteAll()
+        NotificationCenter.default.post(name: Player.stopAll, object: nil)
+        NotificationCenter.default.post(name: Removal.willDelete, object: nil)
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 600_000_000)
-            reallyDeleteAll()
+            let done = Removal.deleteEverything(context: context)
+            NotificationCenter.default.post(name: RecentSearches.didChange, object: nil)
+            bytes = Storage.usedBytes()
+            restoreMessage = done ? T("me.delete.done") : T("me.delete.failed")
         }
-    }
-
-    private func reallyDeleteAll() {
-        try? context.delete(model: Conversation.self)
-        try? context.delete(model: Folder.self)
-        try? context.save()
-        Storage.deleteAll()
-        bytes = 0
-        UserDefaults.standard.removeObject(forKey: "wortlaut.firstOfferShown")
     }
 }
 
@@ -253,9 +261,13 @@ struct DataSheetView: View {
                 Text(T("data.stored.audio"))
                 Text(T("data.stored.text"))
                 Text(T("data.stored.settings"))
+                Text(T("data.stored.count"))
             }
             Section(T("data.sent")) {
                 Text(T("data.sent.nothing"))
+            }
+            Section(T("data.backup")) {
+                Text(T("data.backup.body"))
             }
             Section(T("data.speech")) {
                 Text(T("data.speech.body"))

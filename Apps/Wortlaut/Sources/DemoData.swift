@@ -3,6 +3,13 @@ import SwiftData
 
 /// Beispiel-Gespräche nur für automatische Bildschirmfotos (`-seedDemo YES`). Ohne Ton; Texte aus Localizable.strings.
 enum DemoData {
+    /// Welche Beispieldaten gewünscht sind; ändert sich das, werden sie neu angelegt. `-demoFresh YES`: das neueste Gespräch
+    /// ist frisch aufgenommen (ohne Namen, ohne Ordner), `-demoGap YES`: mit Lücken, `-demoCount 2`: nur die ersten zwei.
+    static func signature(_ language: String) -> String {
+        let defaults = UserDefaults.standard
+        return "\(language)-\(defaults.bool(forKey: "demoFresh"))-\(defaults.bool(forKey: "demoGap"))-\(defaults.integer(forKey: "demoCount"))"
+    }
+
     /// Legt Ordner und Gespräche an und gibt das neueste Gespräch zurück.
     @MainActor
     @discardableResult
@@ -25,17 +32,35 @@ enum DemoData {
             (T("demo.2.title"), -159.5, 1985, work, "demo.2")
         ]
         var newest: Conversation?
-        for (number, item) in items.enumerated() {
+        let defaults = UserDefaults.standard
+        let count = defaults.integer(forKey: "demoCount")
+        for (number, item) in items.prefix(count > 0 ? count : items.count).enumerated() {
             let (title, hours, duration, folder, key) = item
             let conversation = Conversation(title: title, createdAt: ago(hours: hours), duration: duration,
                                             segments: segments(key: key, duration: duration, seed: UInt64(number + 1)),
                                             languageCode: Recorder.preferredLanguage, folder: folder)
             if key == "demo.1" { conversation.summary = T("demo.1.summary") }
+            if number == 0, defaults.bool(forKey: "demoFresh") {
+                conversation.segments = conversation.segments.map { var plain = $0; plain.speaker = nil; return plain }
+                conversation.title = TitleSuggestion.make(from: conversation.segments, date: conversation.createdAt, fallback: title)
+                conversation.folder = nil
+                conversation.summary = nil
+            }
+            if number == 0, defaults.bool(forKey: "demoGap") { addGaps(to: conversation) }
             context.insert(conversation)
             if newest == nil { newest = conversation }
         }
         try? context.save()
         return newest
+    }
+
+    /// Ein Anruf nach dem zweiten Satz und eine Stelle, an der die Erkennung ausgesetzt hat.
+    private static func addGaps(to conversation: Conversation) {
+        let segments = conversation.segments
+        guard segments.count > 8 else { return }
+        let from = segments[4].start, to = segments[7].start - 1
+        conversation.segments = segments.filter { $0.start < from || $0.start > to }
+        conversation.gaps = [Gap(kind: .interruption, start: segments[1].end, missing: 134), Gap(kind: .text, start: from, end: to)]
     }
 
     /// Zuerst die geschriebenen Sätze in Sprechtempo, danach kurze Füllwörter bis zum Ende, damit Länge und

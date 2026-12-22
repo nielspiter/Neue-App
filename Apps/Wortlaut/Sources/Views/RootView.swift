@@ -12,8 +12,11 @@ struct RootView: View {
     @State private var showRecorder = false
     @State private var showConsentNote = false
     @State private var homePath: [Conversation] = []
-    @State private var rescued = 0
+    @State private var rescued = Rescue.Report()
     @State private var askAlerts = false
+    @State private var offersPlusNext = false
+    @State private var showPlus = false
+    @State private var saveFailed = false
     @MainActor private static var didSeed = false
     @MainActor private static var didRescue = false
 
@@ -21,7 +24,8 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "home", title: T("tab.home"), systemImage: "text.bubble") {
-                    ConversationsView(path: $homePath, rescued: rescued, onDismissRescued: { rescued = 0 })
+                    ConversationsView(path: $homePath, rescued: rescued, onRetryRescue: { Task { await rescue() } },
+                                      onDismissRescued: { rescued = Rescue.Report() })
                 },
                 ShellTab(id: "folders", title: T("tab.folders"), systemImage: "folder") {
                     FoldersView()
@@ -30,7 +34,7 @@ struct RootView: View {
                     SearchView()
                 },
                 ShellTab(id: "me", title: T("tab.me"), systemImage: "person") {
-                    ProfileView(onBeforeDeleteAll: { homePath = [] })
+                    ProfileView()
                 }
             ],
             selection: $tab,
@@ -38,6 +42,9 @@ struct RootView: View {
             onScan: startRecording
         )
         .tint(AppRecipe.Palette.brick)
+        .environment(\.openPlus, { showPlus = true })
+        .onReceive(NotificationCenter.default.publisher(for: Removal.willDelete)) { _ in homePath = [] }
+        .fullScreenCover(isPresented: $showPlus) { PlusView { showPlus = false } }
         .fullScreenCover(isPresented: $showRecorder) {
             RecordView(onFinish: { result in
                 showRecorder = false
@@ -51,12 +58,14 @@ struct RootView: View {
             Text(T("consent.alert.body"))
         }
         .alert(T("alerts.ask.title"), isPresented: $askAlerts) {
-            Button(T("alerts.ask.go")) { Task { await Reminders.requestPermission() } }
-            Button(T("alerts.ask.later"), role: .cancel) {}
+            Button(T("alerts.ask.go")) { Task { await Reminders.requestPermission(); offerPlusIfNext() } }
+            Button(T("alerts.ask.later"), role: .cancel) { offerPlusIfNext() }
         } message: {
             Text(T("alerts.ask.body"))
         }
-        .task { await rescueOnce() }
+        .alert(T("save.failed"), isPresented: $saveFailed) { Button(T("common.ok")) {} }
+        // Auch nachholen, wenn die App mit einer Aufnahme begonnen hat.
+        .task(id: showRecorder) { if !showRecorder { await rescueOnce() } }
         .reviewPrompt(core: core, isBusy: showRecorder)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -70,9 +79,9 @@ struct RootView: View {
 
     /// Prüft die Gratis-Grenze und fragt vor jeder Aufnahme nach der Einwilligung (unter „Ich“ abschaltbar).
     private func startRecording() {
-        let dates = conversations.map(\.createdAt)
+        let dates = Allowance.counted(conversations.map(\.createdAt), logged: Allowance.logged())
         guard Allowance.canRecord(dates: dates, hasAccess: core.purchases.hasAccess) else {
-            core.isPaywallPresented = true
+            showPlus = true
             return
         }
         if ConsentNote.isOn { showConsentNote = true } else { openRecorder() }
@@ -82,48 +91,66 @@ struct RootView: View {
         // Ein gerade abgespieltes Gespräch würde sonst mit aufgenommen.
         NotificationCenter.default.post(name: Player.stopAll, object: nil)
         showRecorder = true
+        if !UserDefaults.standard.bool(forKey: "shotRecord") { Task { await AlertPermission.allowQuietly() } }
     }
 
     private func save(_ result: RecordingResult) {
         let conversation = Conversation.make(from: result.draft, duration: result.duration)
         context.insert(conversation)
-        // Der Absturzschutz verschwindet erst, wenn das Gespräch wirklich gespeichert ist.
-        if (try? context.save()) != nil { RescueStore.standard.clear(result.draft.id) }
+        conversation.gaps = result.draft.gaps ?? []
+        Allowance.note(result.draft.startedAt)
+        if (try? context.save()) != nil {
+            // Der Absturzschutz verschwindet erst, wenn die Tondatei nachweislich lesbar und vollständig ist.
+            Task { @MainActor in
+                let done = await Rescue.settle(result.draft, conversation: conversation, store: .standard, context: context)
+                if !done { rescued.waiting = max(1, rescued.waiting) }
+            }
+        } else {
+            // Ton und Text liegen weiter im Absturzschutz; beim nächsten Start wird das Gespräch daraus angelegt.
+            saveFailed = true
+        }
         core.notePositiveMoment()
         tab = "home"
         homePath = [conversation]
-        if !offerPaywallOnce() { offerAlertsOnce() }
+        offerOnce()
     }
 
     /// Gespräche, die durch Absturz oder leeren Akku nicht gespeichert wurden, einmal je Start der App retten.
     private func rescueOnce() async {
         guard !Self.didRescue, !showRecorder else { return }
         Self.didRescue = true
+        await rescue()
+    }
+
+    private func rescue() async {
         rescued = await Rescue.run(store: .standard, context: context)
     }
 
-    /// Nach der zweiten Aufnahme einmal fragen, ob eine Mitteilung kommen darf, wenn die Aufnahme anhält.
-    private func offerAlertsOnce() {
-        let key = "wortlaut.alertsAsked"
-        guard !UserDefaults.standard.bool(forKey: key) else { return }
+    /// Nach der ersten fertigen Abschrift je einmal, nacheinander: Mitteilung „angehalten“ und danach die Bezahlseite.
+    private func offerOnce() {
+        let defaults = UserDefaults.standard
+        offersPlusNext = !core.purchases.hasAccess && !defaults.bool(forKey: "wortlaut.firstOfferShown")
         Task { @MainActor in
-            guard case .ifAllowed = await Reminders.promise() else { return }
-            try? await Task.sleep(for: .seconds(1))
-            UserDefaults.standard.set(true, forKey: key)
-            askAlerts = true
+            let asks = await AlertPermission.status() == .open && !defaults.bool(forKey: "wortlaut.alertsAsked")
+            try? await Task.sleep(for: .seconds(2.5))
+            guard !showRecorder else { return }
+            if asks {
+                defaults.set(true, forKey: "wortlaut.alertsAsked")
+                askAlerts = true
+            } else {
+                offerPlusIfNext()
+            }
         }
     }
 
-    /// Bezahlseite genau einmal von selbst: nach der ersten fertigen Abschrift (Messlatte A1).
-    private func offerPaywallOnce() -> Bool {
-        let key = "wortlaut.firstOfferShown"
-        guard !core.purchases.hasAccess, !UserDefaults.standard.bool(forKey: key) else { return false }
-        UserDefaults.standard.set(true, forKey: key)
+    private func offerPlusIfNext() {
+        guard offersPlusNext, !showRecorder, !core.purchases.hasAccess else { return }
+        offersPlusNext = false
+        UserDefaults.standard.set(true, forKey: "wortlaut.firstOfferShown")
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 2_500_000_000)
-            if !core.purchases.hasAccess { core.isPaywallPresented = true }
+            try? await Task.sleep(for: .seconds(0.8))
+            if !showRecorder { showPlus = true }
         }
-        return true
     }
 
     private func createStarterFolders() {
@@ -139,12 +166,18 @@ struct RootView: View {
     private func prepareForScreenshots() {
         let defaults = UserDefaults.standard
         if let start = defaults.string(forKey: "startTab") { tab = start }
-        if defaults.bool(forKey: "shotRecord") { showRecorder = true }
+        if defaults.bool(forKey: "shotRecord") || defaults.bool(forKey: "qaRecord") { showRecorder = true }
+        if defaults.bool(forKey: "showPaywall") { showPlus = true }
+        switch defaults.string(forKey: "shotRescue") {
+        case "waiting": rescued = Rescue.Report(rescued: 0, waiting: 1, lost: 0)
+        case "done": rescued = Rescue.Report(rescued: 1, waiting: 0, lost: 0)
+        default: break
+        }
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
         // Store-Fotos je Sprache: Beispieldaten in der Sprache der App neu anlegen, wenn sie in einer anderen Sprache vorliegen.
         let language = AppLanguageChoice.effective
         if !conversations.isEmpty {
-            guard defaults.string(forKey: "wortlaut.demoLanguage") != language else {
+            guard defaults.string(forKey: "wortlaut.demoLanguage") != DemoData.signature(language) else {
                 // Beispieldaten passen schon: nur noch das neueste Gespräch öffnen.
                 if defaults.bool(forKey: "openFirst"), let first = conversations.first { homePath = [first] }
                 return
@@ -155,7 +188,7 @@ struct RootView: View {
             try? context.save()
         }
         Self.didSeed = true
-        defaults.set(language, forKey: "wortlaut.demoLanguage")
+        defaults.set(DemoData.signature(language), forKey: "wortlaut.demoLanguage")
         let first = DemoData.seed(into: context)
         if defaults.bool(forKey: "openFirst"), let first { homePath = [first] }
     }

@@ -11,10 +11,17 @@ struct TranscriptView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openPlus) private var openPlus
     @Query(sort: \Folder.createdAt) private var folders: [Folder]
     @State private var player = Player()
     /// Einmal gelesen statt bei jedem Zeichnen (die Absätze liegen als JSON im Gespräch).
     @State private var segments: [Segment] = []
+    @State private var gaps: [Gap] = []
+    /// Der Ton liegt noch in Teilstücken (Absturzschutz) und ist noch nicht zusammengesetzt.
+    @State private var audioWaits = false
+    @State private var isRestoring = false
+    /// Lücke, die gerade nachgeholt wird.
+    @State private var filling: UUID?
     @State private var tab = Tab.text
     @State private var speakerFor: Segment?
     @State private var editing: Segment?
@@ -37,6 +44,8 @@ struct TranscriptView: View {
     /// Läuft gerade etwas Längeres? `share` = Fortschritt 0…1.
     struct Work {
         var task: Task<Void, Never>?
+        /// Nachholen einer einzelnen Lücke.
+        var fill: Task<Void, Never>?
         var share: Double = 0
         var isRunning: Bool { task != nil }
     }
@@ -51,6 +60,7 @@ struct TranscriptView: View {
                     Section {
                         VStack(alignment: .leading, spacing: 0) {
                             if redo.isRunning { redoProgress }
+                            if audioWaits { waitingNote }
                             switch tab {
                             case .text: textList
                             case .marked: markedList
@@ -74,9 +84,12 @@ struct TranscriptView: View {
             // Deckt den Bereich unter Uhr und Navigation ab, sonst scheint der Text dort beim Blättern durch.
             .overlay(alignment: .top) { Color.clear.frame(height: 0).background(P.paper, ignoresSafeAreaEdges: .top) }
             .onAppear {
-                segments = conversation.segments
+                reload()
                 player.load(conversation.audioURL, fallbackDuration: conversation.duration)
-                if UserDefaults.standard.string(forKey: "shotTab") == "summary" { tab = .summary }
+                // Direkt nach „Stopp“ liegen die Teilstücke noch kurz da; gewartet wird nur, wenn die Tondatei selbst nicht lesbar ist.
+                audioWaits = (conversation.recordingID.map { RescueStore.standard.hasParts($0) } ?? false)
+                    && conversation.audioURL.flatMap { RescueStore.readableLength(of: $0) } == nil
+                prepareForScreenshots()
                 // `-shotTime <Sekunden>` nur für Bildschirmfotos.
                 let shot = UserDefaults.standard.double(forKey: "shotTime")
                 if let target = startAt ?? (shot > 0 ? shot : nil) {
@@ -84,7 +97,8 @@ struct TranscriptView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { jump(to: target, proxy) }
                 }
             }
-            .onChange(of: conversation.segmentsData) { _, _ in segments = conversation.segments }
+            .onChange(of: conversation.segmentsData) { _, _ in reload() }
+            .onChange(of: conversation.gapsData) { _, _ in reload() }
         }
         .background(P.paper.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
@@ -93,6 +107,7 @@ struct TranscriptView: View {
         .onDisappear {
             player.stop()
             redo.task?.cancel()
+            redo.fill?.cancel()
             summary.task?.cancel()
             UIApplication.shared.isIdleTimerDisabled = false
         }
@@ -100,13 +115,12 @@ struct TranscriptView: View {
         .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
             Button(T("common.ok")) {}
         }
-        .confirmationDialog(T("transcript.redo.title"), isPresented: $confirmRedo, titleVisibility: .visible) {
-            Button(T("transcript.redo.go")) { transcribeAgain() }
-        } message: {
-            Text(T("transcript.redo.body"))
+        .sheet(isPresented: $confirmRedo) {
+            RedoSheet(current: conversation.languageCode) { language in transcribeAgain(language) }
+                .presentationDetents([.large])
         }
         .sheet(item: $speakerFor) { segment in
-            SpeakerPicker(current: segment.speaker, known: knownSpeakers) { name, scope in
+            SpeakerPicker(segment: segment, known: knownSpeakers) { name, scope in
                 save(SpeakerScope.assign(name, to: segment.id, scope: scope, in: segments))
             }
             .presentationDetents([.medium])
@@ -119,7 +133,7 @@ struct TranscriptView: View {
             TextField(T("transcript.rename.placeholder"), text: $newTitle)
             Button(T("common.save")) {
                 let trimmed = newTitle.trimmingCharacters(in: .whitespaces)
-                if !trimmed.isEmpty { conversation.title = trimmed; try? context.save() }
+                if !trimmed.isEmpty { conversation.title = trimmed; persist() }
             }
             Button(T("common.cancel"), role: .cancel) {}
         }
@@ -165,7 +179,7 @@ struct TranscriptView: View {
         VStack(alignment: .leading, spacing: 10) {
             PlayerBand(player: player, band: BandCache.band(for: conversation)) { jump(to: $0, proxy) }
             if !player.hasAudio {
-                Text(conversation.audioFile.isEmpty ? T("player.noAudio") : T("player.missing"))
+                Text(conversation.audioFile.isEmpty ? T("player.noAudio") : audioWaits ? T("player.waiting") : T("player.missing"))
                     .font(.footnote).foregroundStyle(P.muted)
             }
             tabBar
@@ -203,13 +217,21 @@ struct TranscriptView: View {
     /// Reiter als Wörter, der gewählte fast schwarz und unterstrichen; darunter eine Haarlinie.
     private var tabBar: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 20) {
-                tabButton(T("transcript.tab.text"), .text)
-                tabButton(T("transcript.tab.summary"), .summary)
-                tabButton(markedTitle, .marked)
-                Spacer(minLength: 0)
+            // Bei großer Schrift passen drei Wörter nicht nebeneinander: dann seitlich schieben statt kürzen.
+            ViewThatFits(in: .horizontal) {
+                tabButtons
+                ScrollView(.horizontal, showsIndicators: false) { tabButtons }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             Rectangle().fill(P.line).frame(height: 1)
+        }
+    }
+
+    private var tabButtons: some View {
+        HStack(spacing: 20) {
+            tabButton(T("transcript.tab.text"), .text)
+            tabButton(T("transcript.tab.summary"), .summary)
+            tabButton(markedTitle, .marked)
         }
     }
 
@@ -222,7 +244,7 @@ struct TranscriptView: View {
                 .font(AppRecipe.Typo.gantari(16, .semibold, relativeTo: .subheadline))
                 .foregroundStyle(selected ? P.ink : P.muted)
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .fixedSize()
                 .padding(.vertical, 8)
                 .overlay(alignment: .bottom) {
                     Rectangle().fill(selected ? P.ink : Color.clear).frame(height: 2)
@@ -244,38 +266,71 @@ struct TranscriptView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("transcript.empty")).foregroundStyle(P.muted)
                 if player.hasAudio {
-                    Button(T("transcript.redo")) { transcribeAgain() }.buttonStyle(.primary)
+                    Button(T("transcript.redo")) { confirmRedo = true }.buttonStyle(.primary)
                 }
             }
             .padding(.top, 12)
         }
-        paragraphs(segments)
+        if !segments.isEmpty, !hasNames { whoSpeaks }
+        paragraphs(TranscriptEntry.list(segments, gaps: gaps))
     }
 
-    private func paragraphs(_ shown: [Segment]) -> some View {
+    private var hasNames: Bool { segments.contains { !($0.speaker ?? "").isEmpty } }
+
+    /// Frisch aufgenommen: Eine Zeile statt „Wer?“ an jedem Absatz. Sobald ein Name vergeben ist, färbt sich das Band.
+    private var whoSpeaks: some View {
+        Button { speakerFor = segments.first } label: {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { whoSpeaksTexts }
+                VStack(alignment: .leading, spacing: 2) { whoSpeaksTexts }
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.bottom, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("transcript.whoSpeaks")
+    }
+
+    @ViewBuilder
+    private var whoSpeaksTexts: some View {
+        Text(T("transcript.whoSpeaks")).foregroundStyle(P.ink)
+        Text(T("transcript.giveNames")).fontWeight(.semibold).foregroundStyle(P.brick)
+    }
+
+    private func paragraphs(_ shown: [TranscriptEntry]) -> some View {
+        let named = hasNames
         let voices = Band.voices(in: segments, me: T("speaker.me"))
         // Eigener LazyVStack: Bei stundenlangen Gesprächen wird nur gezeichnet, was zu sehen ist.
         return LazyVStack(alignment: .leading, spacing: 0) {
-            ForEach(shown) { segment in
-                ParagraphRow(segment: segment, voice: voices[segment.speaker ?? ""] ?? .unknown, player: player,
-                             onSpeaker: { speakerFor = segment })
-                    .background(GeometryReader { geo in
-                        let frame = geo.frame(in: .named(Self.space))
-                        Color.clear.preference(key: ParagraphFrames.self, value: ParagraphFrames.Value(offset: 0, frames: [
-                            ParagraphFrames.Item(start: segment.start, end: segment.end, top: frame.minY, height: frame.height)
-                        ]))
-                    })
-                    .id(segment.id)
-                    .contextMenu {
-                        Button(segment.marked ? T("transcript.unmark") : T("transcript.mark"), systemImage: "flag") {
-                            update(segment) { $0.marked.toggle() }
-                        }
-                        Button(T("transcript.speaker"), systemImage: "person.crop.circle") { speakerFor = segment }
-                        Button(T("transcript.edit"), systemImage: "pencil") { editing = segment }
-                        Button(T("transcript.copy"), systemImage: "doc.on.doc") { UIPasteboard.general.string = segment.text }
-                    }
+            ForEach(shown) { entry in
+                switch entry {
+                case .paragraph(let segment): paragraph(segment, voice: Band.voice(of: segment, in: voices), named: named)
+                case .gap(let gap):
+                    GapRow(gap: gap, isFilling: filling == gap.id, canFill: player.hasAudio && !redo.isRunning && filling == nil) { fill(gap) }
+                }
             }
         }
+    }
+
+    private func paragraph(_ segment: Segment, voice: Band.Voice, named: Bool) -> some View {
+        ParagraphRow(segment: segment, voice: voice, showsWho: named, player: player, onSpeaker: { speakerFor = segment })
+            .background(GeometryReader { geo in
+                let frame = geo.frame(in: .named(Self.space))
+                Color.clear.preference(key: ParagraphFrames.self, value: ParagraphFrames.Value(offset: 0, frames: [
+                    ParagraphFrames.Item(start: segment.start, end: segment.end, top: frame.minY, height: frame.height)
+                ]))
+            })
+            .id(segment.id)
+            .contextMenu {
+                Button(segment.marked ? T("transcript.unmark") : T("transcript.mark"), systemImage: "flag") {
+                    update(segment) { $0.marked.toggle() }
+                }
+                Button(T("transcript.speaker"), systemImage: "person.crop.circle") { speakerFor = segment }
+                Button(T("transcript.edit"), systemImage: "pencil") { editing = segment }
+                Button(T("transcript.copy"), systemImage: "doc.on.doc") { UIPasteboard.general.string = segment.text }
+            }
     }
 
     /// Zeit in der Randspalte mit zweistelligen Minuten („07:36“), ab einer Stunde „1:07:36“.
@@ -291,8 +346,24 @@ struct TranscriptView: View {
         if marked.isEmpty {
             Text(T("transcript.marked.empty")).foregroundStyle(P.muted).padding(.top, 12)
         } else {
-            paragraphs(marked)
+            paragraphs(marked.map(TranscriptEntry.paragraph))
         }
+    }
+
+    /// Nach einem Absturz bei vollem Speicher: Der Ton ist sicher, aber noch nicht abspielbar.
+    private var waitingNote: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("rescue.waiting.title")).font(.headline).foregroundStyle(P.ink)
+            Text(T("rescue.waiting.body")).font(.subheadline).foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(isRestoring ? T("rec.state.finishing") : T("common.retry")) { restoreAudio() }
+                .font(.subheadline.weight(.semibold)).foregroundStyle(P.brick)
+                .frame(minHeight: 36)
+                .disabled(isRestoring)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .paperCard()
+        .padding(.vertical, 10)
     }
 
     private var redoProgress: some View {
@@ -390,10 +461,13 @@ struct TranscriptView: View {
                 if player.hasAudio, !redo.isRunning {
                     Button(T("transcript.redo"), systemImage: "arrow.clockwise") { confirmRedo = true }
                 }
+                if conversation.previousData != nil, !redo.isRunning {
+                    Button(T("transcript.previous"), systemImage: "arrow.uturn.backward") { bringBackPrevious() }
+                }
                 Menu(T("transcript.moveTo")) {
-                    Button(T("folders.none")) { conversation.folder = nil; try? context.save() }
+                    Button(T("folders.none")) { conversation.folder = nil; persist() }
                     ForEach(folders) { folder in
-                        Button(folder.name) { conversation.folder = folder; try? context.save() }
+                        Button(folder.name) { conversation.folder = folder; persist() }
                     }
                 }
                 Button(T("transcript.delete"), systemImage: "trash", role: .destructive) { confirmDelete = true }
@@ -428,13 +502,64 @@ struct TranscriptView: View {
     private func save(_ changed: [Segment]) {
         segments = changed
         conversation.segments = changed
-        try? context.save()
+        persist()
+    }
+
+    /// Speichert und sagt es, wenn das nicht geht.
+    @discardableResult
+    private func persist() -> Bool {
+        do { try context.save(); return true } catch { problem = T("save.failed"); return false }
+    }
+
+    private func reload() {
+        segments = conversation.segments
+        gaps = conversation.gaps
+    }
+
+    /// Setzt eine neue Fassung ein. Lässt sie sich nicht speichern, bleibt die bisherige.
+    private func replace(with version: TranscriptVersion) {
+        conversation.replaceTranscript(with: version)
+        if (try? context.save()) == nil {
+            context.rollback()
+            problem = T("save.failed")
+        }
+        reload()
+    }
+
+    private func bringBackPrevious() {
+        guard let previous = conversation.previous else { return }
+        replace(with: previous)
+    }
+
+    private func restoreAudio() {
+        guard !isRestoring else { return }
+        isRestoring = true
+        Task { @MainActor in
+            let done = await Rescue.retry(conversation, context: context)
+            isRestoring = false
+            audioWaits = !done
+            if done { player.load(conversation.audioURL, fallbackDuration: conversation.duration) } else { problem = T("rescue.waiting.body") }
+            reload()
+        }
+    }
+
+    /// Nur für automatische Bildschirmfotos.
+    private func prepareForScreenshots() {
+        let defaults = UserDefaults.standard
+        if defaults.string(forKey: "shotTab") == "summary" { tab = .summary }
+        switch defaults.string(forKey: "shotSheet") {
+        case "redo": confirmRedo = true
+        case "speaker": speakerFor = segments.first
+        case "delete": confirmDelete = true
+        case "summaryError": problem = OnDeviceSummary.message(for: OnDeviceSummary.Failure.failed)
+        default: break
+        }
     }
 
     private func share(_ format: ExportFormat) {
         // Text und Ton immer gratis; PDF und Untertitel gehören zum Abo.
         if (format == .pdf || format == .srt) && !core.purchases.hasAccess {
-            core.isPaywallPresented = true
+            openPlus()
             return
         }
         if let url = Exporter.file(format, conversation: conversation, options: .saved) {
@@ -445,7 +570,7 @@ struct TranscriptView: View {
     }
 
     private func makeSummary() {
-        guard core.purchases.hasAccess else { core.isPaywallPresented = true; return }
+        guard core.purchases.hasAccess else { openPlus(); return }
         guard !summary.isRunning else { return }
         let paragraphs = segments.map { ($0.speaker.map { "\($0): " } ?? "") + $0.text }
         let language = conversation.languageCode
@@ -456,14 +581,10 @@ struct TranscriptView: View {
                     summary.share = Double(step - 1) / Double(max(steps, 1))
                 }
                 conversation.summary = text
-                try? context.save()
+                persist()
             } catch is CancellationError {
             } catch {
-                switch error as? OnDeviceSummary.Failure {
-                case .language: problem = T("summary.error.language")
-                case .unavailable: problem = T("summary.error.unavailable")
-                default: problem = T("summary.error.failed")
-                }
+                problem = OnDeviceSummary.message(for: error)
             }
             summary.task = nil
         }
@@ -473,45 +594,79 @@ struct TranscriptView: View {
         summary.share > 0 ? T("summary.working.share", Int((summary.share * 100).rounded())) : T("summary.working")
     }
 
-    /// Schreibt den Text aus der Tondatei neu, nur auf dem iPhone. Namen und Markierungen bleiben.
-    private func transcribeAgain() {
-        guard !redo.isRunning, let url = conversation.audioURL else { return }
+    /// Schreibt den Text aus der Tondatei neu, nur auf dem iPhone. Namen und Markierungen bleiben. Ersetzt wird nur, was
+    /// wirklich neu erkannt wurde; die bisherige Fassung lässt sich zurückholen.
+    private func transcribeAgain(_ language: String) {
+        guard !redo.isRunning, filling == nil, let url = conversation.audioURL else { return }
         player.pause()
         tab = .text
         redo.share = 0
         UIApplication.shared.isIdleTimerDisabled = true
         redo.task = Task { @MainActor in
             do {
-                let fresh = try await FileTranscriber.run(url: url, languageCode: conversation.languageCode) { redo.share = $0 }
-                if fresh.isEmpty {
-                    problem = T("transcript.redo.nothing")
+                let result = try await FileTranscriber.run(url: url, languageCode: language) { redo.share = $0 }
+                if result.hasText {
+                    var merged = result.merge(into: conversation.segments, gaps: conversation.gaps)
+                    merged.segments = Marks.apply(conversation.markTimes, to: merged.segments)
+                    replace(with: TranscriptVersion(segments: merged.segments, gaps: merged.gaps, languageCode: language))
+                    if problem == nil, !result.isComplete { problem = T("transcript.redo.partly") }
                 } else {
-                    save(Marks.apply(conversation.markTimes, to: Paragraphs.carryOver(from: segments, to: fresh)))
+                    problem = T("transcript.redo.nothing")
                 }
             } catch is CancellationError {
             } catch {
-                switch error as? FileTranscriber.Failure {
-                case .notAllowed: problem = T("rec.speechNotAllowed")
-                case .unsupported: problem = T("transcript.redo.unsupported")
-                default: problem = T("transcript.redo.failed")
-                }
+                problem = Self.message(for: error)
             }
             UIApplication.shared.isIdleTimerDisabled = false
             redo.task = nil
         }
     }
 
+    /// Holt den Text einer einzelnen Lücke nach; der übrige Text bleibt unberührt.
+    private func fill(_ gap: Gap) {
+        guard filling == nil, !redo.isRunning, let url = conversation.audioURL else { return }
+        player.pause()
+        filling = gap.id
+        redo.fill = Task { @MainActor in
+            do {
+                let result = try await FileTranscriber.run(url: url, languageCode: conversation.languageCode, range: gap.start...max(gap.end, gap.start + 0.5))
+                if result.isComplete {
+                    let fresh = Marks.apply(conversation.markTimes.filter { $0 >= gap.start && $0 <= gap.end }, to: result.segments)
+                    conversation.segments = (conversation.segments + fresh).sorted { $0.start < $1.start }
+                    conversation.gaps = conversation.gaps.filter { $0.id != gap.id }
+                    persist()
+                    if fresh.isEmpty, problem == nil { problem = T("gap.silent") }
+                } else {
+                    problem = T("gap.failed")
+                }
+                reload()
+            } catch is CancellationError {
+            } catch {
+                problem = Self.message(for: error)
+            }
+            filling = nil
+            redo.fill = nil
+        }
+    }
+
+    static func message(for error: Error) -> String {
+        switch error as? FileTranscriber.Failure {
+        case .notAllowed: return T("rec.speechNotAllowed")
+        case .unsupported: return T("transcript.redo.unsupported")
+        default: return T("transcript.redo.failed")
+        }
+    }
+
     /// Erst die Ansicht schließen, dann löschen: SwiftData stürzt ab, wenn eine sichtbare Ansicht ein gelöschtes Objekt liest.
     private func deleteConversation() {
         player.stop()
-        let audio = conversation.audioURL
         let target = conversation
+        let context = context
         dismiss()
+        NotificationCenter.default.post(name: Removal.willDelete, object: nil)
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 600_000_000)
-            if let audio { try? FileManager.default.removeItem(at: audio) }
-            context.delete(target)
-            try? context.save()
+            _ = Removal.delete([target], context: context)
         }
     }
 }
@@ -533,7 +688,7 @@ struct ShareSheet: UIViewControllerRepresentable {
 /// Auswahl des Sprechers: bekannte Namen, neuer Name und wen der Name noch betrifft
 /// (alle Absätze dieses Sprechers oder alle folgenden ohne Namen).
 struct SpeakerPicker: View {
-    let current: String?
+    let segment: Segment
     let known: [String]
     let onPick: (String?, SpeakerScope) -> Void
     @Environment(\.dismiss) private var dismiss
@@ -541,6 +696,7 @@ struct SpeakerPicker: View {
     /// Bei schon benannten Absätzen meist eine Umbenennung (an), bei unbenannten nur auf Wunsch (aus).
     @State private var everywhere: Bool?
 
+    private var current: String? { segment.speaker }
     private var isNamed: Bool { !(current ?? "").isEmpty }
     private var isEverywhere: Bool { everywhere ?? isNamed }
     private var scope: SpeakerScope { !isEverywhere ? .one : isNamed ? .sameName : .unnamedAfter }
@@ -548,6 +704,16 @@ struct SpeakerPicker: View {
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    // Damit klar ist, um welchen Satz es geht: Die App erkennt Stimmen nicht selbst.
+                    Text(AppLanguageChoice.quoted(TranscriptSearch.opening(segment.text, limit: 110)))
+                        .foregroundStyle(AppRecipe.Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                } header: {
+                    Text(TranscriptView.columnTime(segment.start)).monospacedDigit()
+                } footer: {
+                    Text(T("speaker.byHand"))
+                }
                 Section {
                     ForEach(known, id: \.self) { name in
                         Button {
@@ -584,8 +750,122 @@ struct SpeakerPicker: View {
                     }
                 }
             }
-            .navigationTitle(T("transcript.speaker"))
+            .navigationTitle(T("transcript.whoSpeaks"))
             .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
+
+/// „Abschrift neu erstellen“: was dabei passiert und in welcher Sprache erkannt wird (falls sie bei der Aufnahme falsch war).
+struct RedoSheet: View {
+    let onStart: (String) -> Void
+    @State private var language: String
+    @Environment(\.dismiss) private var dismiss
+    private typealias P = AppRecipe.Palette
+
+    init(current: String, onStart: @escaping (String) -> Void) {
+        self.onStart = onStart
+        _language = State(initialValue: current)
+    }
+
+    private var languages: [String] {
+        ProfileView.languages.contains(language) ? ProfileView.languages : [language] + ProfileView.languages
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Text(T("transcript.redo.body")).foregroundStyle(P.ink).fixedSize(horizontal: false, vertical: true)
+                }
+                Section(T("transcript.redo.language")) {
+                    ForEach(languages, id: \.self) { code in
+                        Button { language = code } label: {
+                            HStack {
+                                Text(ProfileView.languageName(code)).foregroundStyle(P.ink)
+                                Spacer()
+                                if code == language { Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(P.brick) }
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .accessibilityAddTraits(code == language ? AccessibilityTraits.isSelected : AccessibilityTraits())
+                    }
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                Button(T("transcript.redo.go")) { dismiss(); onStart(language) }
+                    .buttonStyle(.primary)
+                    .padding(.horizontal, AppRecipe.margin)
+                    .padding(.vertical, 12)
+                    .background(P.paper)
+                    .accessibilityIdentifier("redo.go")
+            }
+            .scrollContentBackground(.hidden)
+            .background(P.paper)
+            .navigationTitle(T("transcript.redo"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+            }
+        }
+    }
+}
+
+/// Eine Lücke in der Abschrift: Zeit, was fehlt und warum. Fehlt nur der Text, lässt er sich hier nachholen.
+struct GapRow: View {
+    let gap: Gap
+    let isFilling: Bool
+    let canFill: Bool
+    let onFill: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private typealias P = AppRecipe.Palette
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+        layout {
+            Text(TranscriptView.columnTime(gap.start))
+                .font(.footnote).monospacedDigit()
+                .foregroundStyle(P.muted)
+                .lineLimit(1)
+                .frame(width: typeSize.isAccessibilitySize ? nil : 52, alignment: .leading)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(GapText.title(gap)).font(.system(.subheadline, weight: .semibold)).foregroundStyle(P.ink)
+                Text(GapText.reason(gap)).font(.subheadline).foregroundStyle(P.muted)
+                if gap.kind == .text {
+                    Button(action: onFill) {
+                        HStack(spacing: 8) {
+                            if isFilling { ProgressView() }
+                            Text(isFilling ? T("gap.filling") : T("gap.fill")).fontWeight(.semibold)
+                        }
+                        .font(.subheadline)
+                        .foregroundStyle(P.brick)
+                        .frame(minHeight: 36)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!canFill)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 14)
+            .overlay(alignment: .leading) {
+                // Gestrichelt statt durchgezogen: Hier spricht niemand.
+                Line().stroke(P.muted, style: StrokeStyle(lineWidth: 1.5, dash: [3, 4])).frame(width: 3)
+            }
+        }
+        .padding(.vertical, 8)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("transcript.gap")
+    }
+
+    private struct Line: Shape {
+        func path(in rect: CGRect) -> Path {
+            var path = Path()
+            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+            return path
         }
     }
 }
@@ -617,8 +897,11 @@ struct EditSegmentView: View {
 struct ParagraphRow: View {
     let segment: Segment
     let voice: Band.Voice
+    /// „Wer?“ zeigen, solange erst ein Teil benannt ist.
+    var showsWho = true
     let player: Player
     let onSpeaker: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private typealias P = AppRecipe.Palette
     private var name: String { segment.speaker ?? "" }
@@ -628,7 +911,9 @@ struct ParagraphRow: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
+        // Bei sehr großer Schrift steht die Zeit über dem Absatz, sonst bliebe für den Text zu wenig Breite.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+        layout {
             Button {
                 player.seek(to: segment.start)
                 if !player.isPlaying { player.toggle() }
@@ -638,28 +923,32 @@ struct ParagraphRow: View {
                     .foregroundStyle(P.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .frame(width: 52, alignment: .leading)
+                    .frame(width: typeSize.isAccessibilitySize ? nil : 52, alignment: .leading)
                     .frame(minHeight: 28, alignment: .top)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("transcript.playFrom", TimeText.clock(segment.start)))
             VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 8) {
-                    Button(action: onSpeaker) {
-                        Text(name.isEmpty ? T("transcript.who") : name)
-                            .font(.system(.footnote, weight: .semibold))
-                            .foregroundStyle(name.isEmpty ? P.muted : P.ink)
-                            .lineLimit(1)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(name.isEmpty ? T("speaker.choose") : T("transcript.speaker") + ": " + name)
-                    if segment.marked {
-                        Image(systemName: "flag.fill")
-                            .font(.caption2)
-                            .foregroundStyle(P.ink)
-                            .accessibilityLabel(T("transcript.marked"))
+                if showsWho || !name.isEmpty || segment.marked {
+                    HStack(spacing: 8) {
+                        if showsWho || !name.isEmpty {
+                            Button(action: onSpeaker) {
+                                Text(name.isEmpty ? T("transcript.who") : name)
+                                    .font(.system(.footnote, weight: .semibold))
+                                    .foregroundStyle(name.isEmpty ? P.muted : P.ink)
+                                    .lineLimit(1)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(name.isEmpty ? T("speaker.choose") : T("transcript.speaker") + ": " + name)
+                        }
+                        if segment.marked {
+                            Image(systemName: "flag.fill")
+                                .font(.caption2)
+                                .foregroundStyle(P.ink)
+                                .accessibilityLabel(T("transcript.marked"))
+                        }
                     }
                 }
                 Text(segment.text)

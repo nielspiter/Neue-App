@@ -42,11 +42,17 @@ enum Exporter {
         return parts.joined(separator: " · ")
     }
 
-    static func plainText(title: String, date: String, segments: [Segment], options: ExportOptions) -> String {
+    /// Lücken stehen auch im geteilten Text: Wer ihn liest, soll wissen, dass dort etwas fehlt.
+    static func plainText(title: String, date: String, segments: [Segment], gaps: [Gap] = [], options: ExportOptions) -> String {
         var lines = [title, date, ""]
-        for segment in segments {
-            let label = label(segment, options: options)
-            lines.append(label.isEmpty ? segment.text : "\(label): \(segment.text)")
+        for entry in TranscriptEntry.list(segments, gaps: gaps) {
+            switch entry {
+            case .paragraph(let segment):
+                let label = label(segment, options: options)
+                lines.append(label.isEmpty ? segment.text : "\(label): \(segment.text)")
+            case .gap(let gap):
+                lines.append(GapText.line(gap))
+            }
             lines.append("")
         }
         return lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines) + "\n"
@@ -104,7 +110,7 @@ enum Exporter {
         return result
     }
 
-    static func pdf(title: String, date: String, summary: String?, segments: [Segment], options: ExportOptions) -> Data {
+    static func pdf(title: String, date: String, summary: String?, segments: [Segment], gaps: [Gap] = [], options: ExportOptions) -> Data {
         var blocks: [ReportBlock] = []
         if let summary, !summary.isEmpty {
             blocks.append(.heading(T("transcript.tab.summary")))
@@ -112,10 +118,15 @@ enum Exporter {
             blocks.append(.spacer(8))
             blocks.append(.heading(T("transcript.tab.text")))
         }
-        for segment in segments {
-            let label = label(segment, options: options)
-            if !label.isEmpty { blocks.append(.note(label)) }
-            blocks.append(.paragraph(segment.text))
+        for entry in TranscriptEntry.list(segments, gaps: gaps) {
+            switch entry {
+            case .paragraph(let segment):
+                let label = label(segment, options: options)
+                if !label.isEmpty { blocks.append(.note(label)) }
+                blocks.append(.paragraph(segment.text))
+            case .gap(let gap):
+                blocks.append(.note(GapText.line(gap)))
+            }
         }
         return ReportPDF(title: title, subtitle: date, blocks: blocks, footerNote: T("export.footer")).data()
     }
@@ -132,13 +143,13 @@ enum Exporter {
             try? FileManager.default.removeItem(at: target)
             return (try? FileManager.default.copyItem(at: source, to: target)) != nil ? target : nil
         case .txt:
-            return write(Data(plainText(title: conversation.title, date: date, segments: conversation.segments, options: options).utf8),
+            return write(Data(plainText(title: conversation.title, date: date, segments: conversation.segments, gaps: conversation.gaps, options: options).utf8),
                          to: folder.appendingPathComponent(safe + ".txt"))
         case .srt:
             return write(Data(srt(segments: conversation.segments, options: options).utf8), to: folder.appendingPathComponent(safe + ".srt"))
         case .pdf:
             return write(pdf(title: conversation.title, date: date, summary: conversation.summary,
-                             segments: conversation.segments, options: options),
+                             segments: conversation.segments, gaps: conversation.gaps, options: options),
                          to: folder.appendingPathComponent(safe + ".pdf"))
         }
     }

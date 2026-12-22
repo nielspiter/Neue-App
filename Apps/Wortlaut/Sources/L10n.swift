@@ -23,11 +23,14 @@ enum AppLanguageChoice {
         return codes.contains(short) ? short : "en"
     }
 
-    /// Für Zahlen und Datum: gewählte Sprache mit der Region des iPhones (z. B. fr_AT).
-    static var locale: Locale {
-        guard !chosen.isEmpty else { return .current }
-        if let region = Locale.current.region?.identifier { return Locale(identifier: "\(chosen)_\(region)") }
-        return Locale(identifier: chosen)
+    /// Für Zahlen und Datum. Wer eine andere Sprache als die des iPhones wählt, bekommt auch deren Schreibweise
+    /// („Saturday 19 December“). Sprache mit fremder Region ergäbe sonst „Saturday, 19. December“.
+    static var locale: Locale { resolve(chosen: chosen, device: .current) }
+
+    static func resolve(chosen: String, device: Locale) -> Locale {
+        guard !chosen.isEmpty, device.language.languageCode?.identifier != chosen else { return device }
+        let regions = ["de": "DE", "en": "GB", "fr": "FR", "es": "ES", "it": "IT", "pt": "PT", "nl": "NL", "pl": "PL"]
+        return Locale(identifier: regions[chosen].map { "\(chosen)_\($0)" } ?? chosen)
     }
 
     /// Name der Sprache in ihr selbst, z. B. „Français“, „Polski“.

@@ -5,7 +5,7 @@ import XCTest
 
 /// Nachgebautes Mikrofon: Die Tests schicken Ton hinein, das echte Mikrofon wird nie berührt.
 @MainActor
-private final class FakeInput: AudioInput {
+final class FakeInput: AudioInput {
     var onConfigurationChange: (@MainActor () -> Void)?
     var isHealthy = true
     var allowed = true
@@ -27,23 +27,23 @@ private final class FakeInput: AudioInput {
     func stop() { handler = nil }
 
     /// Schickt `seconds` Ton in Stücken von 0,1 s; kommt nichts an, wenn das Mikrofon steht.
-    func play(_ seconds: Double, sampleRate: Double = 48_000, channels: AVAudioChannelCount = 1) {
-        for _ in 0..<Int((seconds * 10).rounded()) { handler?(Self.tone(0.1, sampleRate: sampleRate, channels: channels)) }
+    func play(_ seconds: Double, sampleRate: Double = 48_000, channels: AVAudioChannelCount = 1, loudness: Float = 0.3) {
+        for _ in 0..<Int((seconds * 10).rounded()) { handler?(Self.tone(0.1, sampleRate: sampleRate, channels: channels, loudness: loudness)) }
     }
 
-    static func tone(_ seconds: Double, sampleRate: Double, channels: AVAudioChannelCount) -> AVAudioPCMBuffer {
+    static func tone(_ seconds: Double, sampleRate: Double, channels: AVAudioChannelCount, loudness: Float = 0.3) -> AVAudioPCMBuffer {
         let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: sampleRate, channels: channels, interleaved: false)!
         let frames = AVAudioFrameCount(seconds * sampleRate)
         let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
         buffer.frameLength = frames
         for channel in 0..<Int(channels) {
-            for frame in 0..<Int(frames) { buffer.floatChannelData![channel][frame] = 0.3 * sin(Float(frame) * 2 * .pi * 440 / Float(sampleRate)) }
+            for frame in 0..<Int(frames) { buffer.floatChannelData![channel][frame] = loudness * sin(Float(frame) * 2 * .pi * 440 / Float(sampleRate)) }
         }
         return buffer
     }
 }
 
-private final class FakeSession: SpeechSession, @unchecked Sendable {
+final class FakeSession: SpeechSession, @unchecked Sendable {
     let needsRotation = true
     let offset: Double
     let send: @Sendable (RecognitionUpdate) -> Void
@@ -72,7 +72,7 @@ private final class FakeSession: SpeechSession, @unchecked Sendable {
 }
 
 @MainActor
-private final class FakeSpeech: SpeechEngine {
+final class FakeSpeech: SpeechEngine {
     var allowed = true
     var supported = true
     private(set) var sessions: [FakeSession] = []
@@ -90,7 +90,7 @@ private final class FakeSpeech: SpeechEngine {
 }
 
 @MainActor
-private final class FakeAlerts: StopAlerts {
+final class FakeAlerts: StopAlerts {
     private(set) var scheduled: [Double] = []
     private(set) var cancels = 0
     func schedule(after seconds: Double) { scheduled.append(seconds) }
@@ -305,16 +305,17 @@ final class RecorderTests: XCTestCase {
         XCTAssertNil(RescueStore.length(of: crashed.audioURL(recorder.draft)).flatMap { $0 > 1 ? $0 : nil }, "Die offene Datei ist unlesbar")
 
         let container = try ModelContainer(for: Conversation.self, Folder.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-        let count = await Rescue.run(store: crashed, context: container.mainContext)
-        XCTAssertEqual(count, 1)
+        let report = await Rescue.run(store: crashed, context: container.mainContext)
+        XCTAssertEqual(report, Rescue.Report(rescued: 1, waiting: 0, lost: 0))
         let rescued = try XCTUnwrap(container.mainContext.fetch(FetchDescriptor<Conversation>()).first)
         XCTAssertGreaterThanOrEqual(rescued.duration, 19.5)
         XCTAssertEqual(RescueStore.length(of: crashed.audioURL(recorder.draft)) ?? 0, rescued.duration, accuracy: 0.1)
         XCTAssertEqual(rescued.fullText, "Die Blutwerte sind gut")
         XCTAssertEqual(rescued.markedCount, 1)
+        XCTAssertEqual(rescued.gaps.last?.kind, .crash, "Das offene Ende steht in der Abschrift")
         XCTAssertTrue(crashed.pending().isEmpty)
         let again = await Rescue.run(store: crashed, context: container.mainContext)
-        XCTAssertEqual(again, 0)
+        XCTAssertEqual(again, Rescue.Report())
         await recorder.stop()
     }
 
@@ -327,10 +328,11 @@ final class RecorderTests: XCTestCase {
         speech = FakeSpeech()
         speech.onEnd = { session in session.say("Stück ab \(Int(session.offset.rounded()))", kind: .final) }
         var shares: [Double] = []
-        let segments = try await FileTranscriber.run(url: store.audioURL(recorder.draft), languageCode: "de-DE", speech: speech,
+        let result = try await FileTranscriber.run(url: store.audioURL(recorder.draft), languageCode: "de-DE", speech: speech,
                                                      pieceSeconds: 1, finalTimeout: 2) { shares.append($0) }
         XCTAssertEqual(speech.sessions.count, 2)
-        XCTAssertEqual(segments.map(\.text), ["Stück ab 0", "Stück ab 11"])
+        XCTAssertEqual(result.segments.map(\.text), ["Stück ab 0", "Stück ab 11"])
+        XCTAssertTrue(result.isComplete)
         XCTAssertEqual(speech.sessions.reduce(0) { $0 + $1.seconds }, 12, accuracy: 0.4)
         XCTAssertEqual(shares.last ?? 0, 1, accuracy: 0.01)
     }

@@ -1,0 +1,482 @@
+import AVFoundation
+import SwiftData
+import XCTest
+@testable import Wortlaut
+
+/// Grundregel: Ton und Text werden nie gelöscht oder ersetzt, bevor das Neue nachweislich lesbar gespeichert ist, und jede
+/// Lücke steht sichtbar in der Abschrift.
+@MainActor
+final class SafetyTests: XCTestCase {
+    private var input: FakeInput!
+    private var speech: FakeSpeech!
+    private var store: RescueStore!
+    private var root: URL!
+    private var container: ModelContainer!
+    private let clock = Clock()
+
+    private final class Clock { var now = Date(timeIntervalSince1970: 1_800_000_000) }
+
+    override func setUp() async throws {
+        input = FakeInput()
+        speech = FakeSpeech()
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("safe-" + UUID().uuidString)
+        store = RescueStore(base: root.appendingPathComponent("Rescue"), recordings: root.appendingPathComponent("Recordings"))
+        try FileManager.default.createDirectory(at: store.recordings, withIntermediateDirectories: true)
+        container = try ModelContainer(for: Conversation.self, Folder.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: root)
+        container = nil
+    }
+
+    private func recorder(freeBytes: @escaping () -> Int64? = { nil }, write: @escaping AudioTap.Write = { try $0.write(from: $1) }) -> Recorder {
+        let timing = Recorder.Timing(final: 0.3, resumeDelays: [0, 0.05], quietBase: 0.01, quietMax: 0.05, draftEvery: 0.1, tick: 0.05,
+                                     silenceOfInput: 600, settle: 0.02)
+        let clock = clock
+        return Recorder(languageCode: "de-DE", input: input, speech: speech, store: store, alerts: FakeAlerts(), timing: timing,
+                        now: { clock.now }, freeBytes: freeBytes, write: write)
+    }
+
+    private func wait(_ what: String, until condition: () -> Bool, line: UInt = #line) async {
+        let end = Date.now.addingTimeInterval(5)
+        while !condition(), Date.now < end { try? await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertTrue(condition(), what, line: line)
+    }
+
+    private func parts(_ id: UUID) -> [URL] {
+        ((try? FileManager.default.contentsOfDirectory(at: store.folder(id), includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.lastPathComponent.hasPrefix("part-") }.sorted { $0.path < $1.path }
+    }
+
+    /// Eine fertige Aufnahme mit Text, die Teilstücke liegen noch da.
+    private func recorded(_ seconds: Double, text: String = "Der Vertrag endet im März") async -> RecordingDraft {
+        let recorder = recorder()
+        await recorder.start()
+        input.play(seconds)
+        speech.sessions.last?.say(text, at: 1)
+        await wait("Text") { !recorder.liveText.isEmpty }
+        await recorder.stop()
+        var draft = recorder.draft
+        draft.segments = recorder.segments
+        await wait("Zwischenstand") { self.store.pending().first?.segments.isEmpty == false }
+        return draft
+    }
+
+    private func conversations() throws -> [Conversation] { try container.mainContext.fetch(FetchDescriptor<Conversation>()) }
+
+    // MARK: Fehler 1 – Rettung
+
+    func testFailedJoiningKeepsEveryPart() async throws {
+        let draft = await recorded(25)
+        // Wie nach einem Absturz bei vollem Speicher: Hauptdatei unlesbar, Zusammensetzen scheitert.
+        try Data("kaputt".utf8).write(to: store.audioURL(draft))
+        let before = parts(draft.id)
+        XCTAssertGreaterThanOrEqual(before.count, 2)
+        var full = store!
+        full.join = { _, _ in nil }
+
+        let report = await Rescue.run(store: full, context: container.mainContext)
+        XCTAssertEqual(report, Rescue.Report(rescued: 0, waiting: 1, lost: 0), "Die App sagt, dass der Ton noch wartet")
+        XCTAssertEqual(parts(draft.id), before, "Kein Teilstück ist weg")
+        let conversation = try XCTUnwrap(conversations().first)
+        XCTAssertEqual(conversation.fullText, "Der Vertrag endet im März", "Der Text ist sofort lesbar")
+        XCTAssertEqual(conversation.audioFile, draft.fileName)
+
+        // Platz geschaffen: Beim nächsten Versuch ist der Ton da, und erst dann wird aufgeräumt.
+        let done = await Rescue.retry(conversation, store: store, context: container.mainContext)
+        XCTAssertTrue(done)
+        XCTAssertEqual(RescueStore.readableLength(of: store.audioURL(draft)) ?? 0, 25, accuracy: 0.6)
+        XCTAssertTrue(store.pending().isEmpty)
+        XCTAssertEqual(try conversations().count, 1)
+    }
+
+    func testDamagedMainFileIsNeverTrusted() async throws {
+        let draft = await recorded(25)
+        let conversation = Conversation.make(from: draft, duration: 25)
+        container.mainContext.insert(conversation)
+        try container.mainContext.save()
+        try Data(count: 4_000).write(to: store.audioURL(draft))
+
+        var full = store!
+        full.join = { _, _ in nil }
+        let kept = await Rescue.settle(draft, conversation: conversation, store: full, context: container.mainContext)
+        XCTAssertFalse(kept)
+        XCTAssertFalse(parts(draft.id).isEmpty, "Ohne lesbare Hauptdatei bleiben die Teilstücke")
+
+        let repaired = await Rescue.settle(draft, conversation: conversation, store: store, context: container.mainContext)
+        XCTAssertTrue(repaired)
+        XCTAssertEqual(RescueStore.readableLength(of: store.audioURL(draft)) ?? 0, 25, accuracy: 0.6)
+        XCTAssertTrue(parts(draft.id).isEmpty)
+    }
+
+    func testTooShortJoinIsRejected() async throws {
+        let draft = await recorded(25)
+        try FileManager.default.removeItem(at: store.audioURL(draft))
+        var half = store!
+        half.join = { parts, target in RescueStore.joinParts(Array(parts.prefix(1)), into: target) }
+        XCTAssertEqual(half.restoreAudio(draft), .blocked)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: store.audioURL(draft).path))
+    }
+
+    func testUnreadablePartLeavesGapAndKeepsTimes() async throws {
+        let draft = await recorded(35)
+        try FileManager.default.removeItem(at: store.audioURL(draft))
+        let all = parts(draft.id)
+        XCTAssertGreaterThanOrEqual(all.count, 3)
+        try Data("kaputt".utf8).write(to: all[1])
+        guard case .ready(let length, let gaps) = store.restoreAudio(draft) else { return XCTFail("Ton erwartet") }
+        XCTAssertEqual(length, 35, accuracy: 0.8, "Die Zeiten danach stimmen weiter")
+        XCTAssertEqual(gaps.map(\.kind), [.damaged])
+        XCTAssertEqual(gaps.first?.start ?? 0, 10, accuracy: 0.5)
+    }
+
+    func testDraftOfOlderVersionIsStillReadable() throws {
+        let json = #"{"id":"6B29FC40-CA47-1067-B31D-00DD010662DA","startedAt":0,"languageCode":"de-DE","elapsed":12,"segments":[],"marks":[3]}"#
+        let draft = try JSONDecoder().decode(RecordingDraft.self, from: Data(json.utf8))
+        XCTAssertNil(draft.gaps)
+        XCTAssertEqual(draft.marks, [3])
+    }
+
+    /// Eine ungültige Zeit ließ sonst die ganze Abschrift beim Speichern verschwinden.
+    func testBrokenTimesDoNotEraseTheTranscript() {
+        let conversation = Conversation(title: "T", segments: [Segment(start: .nan, end: .infinity, text: "Wichtig")])
+        XCTAssertEqual(conversation.fullText, "Wichtig")
+        conversation.segments = [Segment(start: 1, end: .nan, text: "Auch wichtig")]
+        XCTAssertEqual(conversation.fullText, "Auch wichtig")
+    }
+
+    // MARK: Fehler 2 – Abschrift neu erstellen
+
+    /// Datei aus 34 s Ton; die Stücke sind je etwa 11 s lang. Das Stück ab etwa 11 s scheitert immer.
+    private func rewriteWithFailingPiece() async throws -> Rewrite {
+        let recorder = recorder()
+        await recorder.start()
+        input.play(34)
+        await recorder.stop()
+        speech = FakeSpeech()
+        speech.onEnd = { session in
+            if (9...14).contains(session.offset) {
+                session.send(RecognitionUpdate(words: [], kind: .failed))
+            } else {
+                session.say("Neu ab \(Int(session.offset.rounded()))", kind: .final)
+            }
+        }
+        return try await FileTranscriber.run(url: store.audioURL(recorder.draft), languageCode: "de-DE", speech: speech, pieceSeconds: 1, finalTimeout: 2)
+    }
+
+    func testFailedPieceKeepsOldText() async throws {
+        let result = try await rewriteWithFailingPiece()
+        XCTAssertEqual(result.pieces.filter { $0.state == .failed }.count, 1)
+        let old = [Segment(start: 0, end: 4, text: "Alt eins", speaker: "Ich"), Segment(start: 14, end: 18, text: "Die Dosis ist zehn Milligramm", speaker: "Dr. Brandt")]
+        let merged = result.merge(into: old, gaps: [])
+        XCTAssertTrue(merged.segments.contains { $0.text == "Die Dosis ist zehn Milligramm" && $0.speaker == "Dr. Brandt" }, "Alter Text bleibt")
+        XCTAssertFalse(merged.segments.contains { $0.text == "Alt eins" }, "Gelungene Stücke sind neu")
+        XCTAssertEqual(merged.kept, 1)
+        XCTAssertEqual(merged.segments.map(\.start), merged.segments.map(\.start).sorted())
+    }
+
+    func testFailedPieceWithoutOldTextLeavesGap() async throws {
+        let merged = try await rewriteWithFailingPiece().merge(into: [], gaps: [Gap(kind: .interruption, start: 5, missing: 60)])
+        XCTAssertEqual(merged.gaps.map(\.kind), [.interruption, .text], "Bekannte Lücken im Ton bleiben, die neue kommt dazu")
+        XCTAssertEqual(merged.gaps.last?.start ?? 0, 11, accuracy: 0.6)
+        XCTAssertEqual(merged.gaps.last?.missing ?? 0, 11, accuracy: 0.6)
+    }
+
+    func testSilentPieceDoesNotEraseOldText() {
+        let rewrite = Rewrite(segments: [Segment(start: 0, end: 5, text: "Neu")],
+                              pieces: [Rewrite.Piece(start: 0, end: 10, state: .text), Rewrite.Piece(start: 10, end: 20, state: .silent)])
+        let merged = rewrite.merge(into: [Segment(start: 12, end: 15, text: "Leise, aber wichtig")], gaps: [])
+        XCTAssertEqual(merged.segments.map(\.text), ["Neu", "Leise, aber wichtig"])
+        XCTAssertTrue(merged.gaps.isEmpty)
+    }
+
+    /// Ein Versuch, der nach ein paar Wörtern scheitert, darf beim zweiten Mal nichts verdoppeln.
+    func testRetriedPieceIsNotDoubled() async throws {
+        let recorder = recorder()
+        await recorder.start()
+        input.play(8)
+        await recorder.stop()
+        speech = FakeSpeech()
+        speech.onStart = { session, number in
+            guard number == 1 else { return }
+            session.say("Guten Morgen", kind: .chunk)
+            session.send(RecognitionUpdate(words: [], kind: .failed))
+        }
+        speech.onEnd = { session in session.say("Guten Morgen zusammen", kind: .final) }
+        let result = try await FileTranscriber.run(url: store.audioURL(recorder.draft), languageCode: "de-DE", speech: speech, finalTimeout: 2)
+        XCTAssertEqual(result.segments.map(\.text), ["Guten Morgen zusammen"])
+    }
+
+    func testPreviousTranscriptComesBack() {
+        let conversation = Conversation(title: "T", segments: [Segment(start: 0, end: 1, text: "Von Hand korrigiert")], languageCode: "de-DE")
+        conversation.replaceTranscript(with: TranscriptVersion(segments: [Segment(start: 0, end: 1, text: "Written again")], gaps: [], languageCode: "en-GB"))
+        XCTAssertEqual(conversation.languageCode, "en-GB")
+        XCTAssertEqual(conversation.previous?.segments.first?.text, "Von Hand korrigiert")
+        conversation.replaceTranscript(with: conversation.previous!)
+        XCTAssertEqual(conversation.fullText, "Von Hand korrigiert")
+        XCTAssertEqual(conversation.languageCode, "de-DE")
+    }
+
+    /// Eine Lücke nachholen liest nur diese Stelle der Datei.
+    func testOnlyTheGapIsRead() async throws {
+        let recorder = recorder()
+        await recorder.start()
+        input.play(20)
+        await recorder.stop()
+        speech = FakeSpeech()
+        speech.onEnd = { session in session.say("Nachgeholt", kind: .final) }
+        let result = try await FileTranscriber.run(url: store.audioURL(recorder.draft), languageCode: "de-DE", range: 8...13, speech: speech, finalTimeout: 2)
+        XCTAssertEqual(speech.sessions.map(\.offset), [8])
+        XCTAssertEqual(speech.sessions.first?.seconds ?? 0, 5, accuracy: 0.05)
+        XCTAssertEqual(result.segments.first?.start ?? 0, 8, accuracy: 0.05)
+    }
+
+    // MARK: Fehler 3 – Alles löschen
+
+    func testDeleteEverythingLeavesNothing() async throws {
+        let context = container.mainContext
+        let draft = await recorded(12)
+        let folder = Folder(name: "Gesundheit", colorIndex: 0)
+        let conversation = Conversation.make(from: draft, duration: 12)
+        conversation.folder = folder
+        context.insert(folder)
+        context.insert(conversation)
+        try context.save()
+        // Eine zweite, noch nicht gerettete Aufnahme, Suchbegriffe und eine geteilte Datei.
+        try store.open(RecordingDraft(id: UUID(), startedAt: .now, languageCode: "de-DE"))
+        let suite = "wortlaut.tests.delete"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        _ = RecentSearches.add("Schilddrüse", to: [], defaults: defaults)
+        defaults.set("health", forKey: "wortlaut.use")
+        let temporary = root.appendingPathComponent("tmp")
+        try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
+        try Data("PDF".utf8).write(to: temporary.appendingPathComponent("Arzttermin.pdf"))
+        XCTAssertEqual(store.pending().count, 2)
+
+        XCTAssertTrue(Removal.deleteEverything(store: store, context: context, defaults: defaults, temporary: temporary))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Conversation>()), 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Folder>()), 0)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: store.recordings.path), [])
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: temporary.path), [])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: store.base.path))
+        XCTAssertTrue(store.pending().isEmpty)
+        XCTAssertTrue(RecentSearches.load(defaults: defaults).isEmpty)
+        XCTAssertNil(defaults.string(forKey: "wortlaut.use"))
+        let report = await Rescue.run(store: store, context: context)
+        XCTAssertEqual(report, Rescue.Report(), "Beim nächsten Start kommt nichts zurück")
+    }
+
+    /// Ein gelöschtes Gespräch darf nicht aus dem Absturzschutz wieder auftauchen.
+    func testDeletedConversationDoesNotComeBack() async throws {
+        let draft = await recorded(12)
+        let conversation = Conversation.make(from: draft, duration: 12)
+        container.mainContext.insert(conversation)
+        try container.mainContext.save()
+        XCTAssertTrue(Removal.delete([conversation], store: store, context: container.mainContext))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: store.audioURL(draft).path))
+        let report = await Rescue.run(store: store, context: container.mainContext)
+        XCTAssertEqual(report, Rescue.Report())
+        XCTAssertEqual(try conversations().count, 0)
+    }
+
+    // MARK: Fehler 4 – Lücken
+
+    func testCallLeavesVisibleGap() async {
+        let recorder = recorder()
+        await recorder.start()
+        input.play(2)
+        await wait("läuft") { recorder.elapsed > 1.8 }
+        NotificationCenter.default.post(name: AVAudioSession.interruptionNotification, object: nil,
+                                        userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue])
+        await wait("unterbrochen") { recorder.phase == .interrupted }
+        clock.now += 134
+        NotificationCenter.default.post(name: AVAudioSession.interruptionNotification, object: nil,
+                                        userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.ended.rawValue])
+        await wait("läuft wieder") { recorder.phase == .recording }
+        input.play(2)
+        await wait("Zeit läuft") { recorder.elapsed > 3.8 }
+        await recorder.stop()
+        let gap = recorder.gaps.first { $0.kind == .interruption }
+        XCTAssertEqual(gap?.start ?? 0, 2, accuracy: 0.2)
+        XCTAssertEqual(gap?.missing ?? 0, 134, accuracy: 0.1)
+        XCTAssertEqual(recorder.draft.gaps?.contains { $0.kind == .interruption }, true)
+        XCTAssertTrue(Conversation.make(from: recorder.draft, duration: 4).gaps.contains { $0.kind == .interruption })
+    }
+
+    func testStoppingDuringACallLeavesGapAtTheEnd() async {
+        let recorder = recorder()
+        await recorder.start()
+        input.play(2)
+        NotificationCenter.default.post(name: AVAudioSession.interruptionNotification, object: nil,
+                                        userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue])
+        await wait("unterbrochen") { recorder.phase == .interrupted }
+        clock.now += 300
+        await recorder.stop()
+        XCTAssertEqual(recorder.gaps.first { $0.kind == .interruption }?.missing ?? 0, 300, accuracy: 0.1)
+    }
+
+    func testOutageOfRecognitionLeavesTextGap() async {
+        let recorder = recorder()
+        await recorder.start()
+        speech.sessions[0].say("Zuerst geht alles", at: 0)
+        input.play(6)
+        speech.sessions[0].send(RecognitionUpdate(words: [], kind: .failed))
+        await wait("neue Erkennung") { self.speech.sessions.count == 2 }
+        speech.sessions[1].say("Danach geht es weiter", at: 0)
+        input.play(2)
+        speech.sessions[1].say("Danach geht es weiter wie gewohnt", at: 0, kind: .final)
+        await wait("dritte Erkennung") { self.speech.sessions.count == 3 }
+        await recorder.stop()
+        let gaps = recorder.gaps.filter { $0.kind == .text }
+        XCTAssertEqual(gaps.count, 1)
+        XCTAssertLessThan(gaps.first?.start ?? 99, 1.5)
+        XCTAssertEqual(gaps.first?.end ?? 0, 6, accuracy: 0.3)
+    }
+
+    /// Eine stille Pause ist keine Lücke, auch wenn die Erkennung dabei einen Fehler meldet.
+    func testSilenceIsNoGap() async {
+        let recorder = recorder()
+        await recorder.start()
+        input.play(6, loudness: 0.0005)
+        speech.sessions[0].send(RecognitionUpdate(words: [], kind: .failed))
+        await wait("neue Erkennung") { self.speech.sessions.count == 2 }
+        await recorder.stop()
+        XCTAssertTrue(recorder.gaps.isEmpty)
+    }
+
+    func testGapsAppearInOrderAndInSharedText() {
+        let segments = [Segment(start: 0, end: 5, text: "Eins"), Segment(start: 5, end: 9, text: "Zwei")]
+        let gaps = [Gap(kind: .interruption, start: 5, missing: 180)]
+        XCTAssertEqual(TranscriptEntry.list(segments, gaps: gaps), [.paragraph(segments[0]), .gap(gaps[0]), .paragraph(segments[1])])
+        let text = Exporter.plainText(title: "T", date: "D", segments: segments, gaps: gaps, options: ExportOptions(speakers: false, timestamps: false))
+        XCTAssertTrue(text.contains(GapText.line(gaps[0])))
+        XCTAssertTrue(GapText.title(gaps[0]).contains("3"))
+        XCTAssertEqual(Band.make(segments: segments, duration: 9, me: "Ich", gaps: gaps).holes, [Band.Hole(start: 5, end: 5)])
+    }
+
+    // MARK: Speicher voll (P7)
+
+    func testNoSpaceIsReportedBeforeRecording() async {
+        let recorder = recorder(freeBytes: { 10_000_000 })
+        await recorder.start()
+        XCTAssertEqual(recorder.phase, .failed(.space))
+        XCTAssertTrue(store.pending().isEmpty)
+    }
+
+    func testFullStorageStopsInTimeAndContinues() async {
+        final class Disk: @unchecked Sendable { var isFull = false }
+        let disk = Disk()
+        let recorder = recorder(write: { file, buffer in
+            if disk.isFull { throw CocoaError(.fileWriteOutOfSpace) }
+            try file.write(from: buffer)
+        })
+        await recorder.start()
+        input.play(12)
+        await wait("Zeit läuft") { recorder.elapsed > 11.8 }
+        disk.isFull = true
+        input.play(3)
+        await wait("angehalten") { recorder.phase == .interrupted }
+        XCTAssertTrue(recorder.storageFull)
+        XCTAssertEqual(recorder.elapsed, 12, accuracy: 0.2, "Die Uhr zählt nur, was gesichert ist")
+        disk.isFull = false
+        clock.now += 45
+        recorder.resume()
+        XCTAssertEqual(recorder.phase, .recording)
+        input.play(2)
+        await wait("Zeit läuft weiter") { recorder.elapsed > 13.8 }
+        await recorder.stop()
+        XCTAssertEqual(recorder.gaps.first { $0.kind == .storage }?.missing ?? 0, 45, accuracy: 0.1)
+        XCTAssertEqual(RescueStore.readableLength(of: store.audioURL(recorder.draft)) ?? 0, 14, accuracy: 0.3)
+    }
+
+    func testRecordingStopsWhileThereIsStillRoomToCloseTheFile() async {
+        final class Disk { var free: Int64 = 900_000_000 }
+        let disk = Disk()
+        let recorder = recorder(freeBytes: { disk.free })
+        await recorder.start()
+        input.play(3)
+        disk.free = 5_000_000
+        await wait("angehalten") { recorder.phase == .interrupted && recorder.storageFull }
+        await recorder.stop()
+        XCTAssertEqual(RescueStore.readableLength(of: store.audioURL(recorder.draft)) ?? 0, 3, accuracy: 0.3)
+    }
+}
+
+/// Sprache, Preise und Kleinigkeiten, die ein Nutzer sofort merkt.
+final class LanguageAndPlusTests: XCTestCase {
+    private var savedLanguage: String?
+
+    override func setUp() { savedLanguage = UserDefaults.standard.string(forKey: AppLanguageChoice.storageKey) }
+    override func tearDown() { UserDefaults.standard.set(savedLanguage, forKey: AppLanguageChoice.storageKey) }
+
+    /// Fehler 5: Nach dem Wechsel auf Französisch ist die Bezahlseite sofort ganz französisch, auch das Datum.
+    func testPlusPageFollowsTheChosenLanguage() {
+        UserDefaults.standard.set("de", forKey: AppLanguageChoice.storageKey)
+        XCTAssertEqual(T("plus.title"), "Unbegrenzt mitschreiben")
+        UserDefaults.standard.set("fr", forKey: AppLanguageChoice.storageKey)
+        XCTAssertEqual(T("plus.title"), "Transcrire sans limite")
+        let today = Date(timeIntervalSince1970: 1_797_940_800) // 22.12.2026
+        let fine = PlusPlan.finePrint(priceLine: T("plus.perYear", "29,99 €"), trialDays: 7, today: today)
+        XCTAssertTrue(fine.contains("décembre 2026"), fine)
+        XCTAssertTrue(fine.contains("29,99 € par an"), fine)
+        XCTAssertFalse(PlusPlan.finePrint(priceLine: "29,99 €", trialDays: 0).contains("7"), "Ohne Anspruch keine Gratis-Tage")
+    }
+
+    func testDatesUseTheHabitsOfTheLanguage() {
+        let german = Locale(identifier: "de_DE")
+        XCTAssertEqual(AppLanguageChoice.resolve(chosen: "en", device: german).identifier, "en_GB")
+        XCTAssertEqual(AppLanguageChoice.resolve(chosen: "de", device: Locale(identifier: "de_AT")).identifier, "de_AT")
+        XCTAssertEqual(AppLanguageChoice.resolve(chosen: "", device: german).identifier, "de_DE")
+        let day = Date(timeIntervalSince1970: 1_797_681_600) // Samstag, 19.12.2026
+        let text = day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguageChoice.resolve(chosen: "en", device: german)))
+        XCTAssertFalse(text.contains("19."), text)
+        XCTAssertTrue(text.contains("19 December"), text)
+    }
+
+    func testEveryGapHasWordsInEveryLanguage() {
+        for code in AppLanguageChoice.codes {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            for kind in [Gap.Kind.pause, .interruption, .storage, .crash, .damaged, .text] {
+                let line = GapText.line(Gap(kind: kind, start: 10, end: 100, missing: 90))
+                XCTAssertFalse(line.contains("gap."), "\(code): \(line)")
+                XCTAssertFalse(line.contains("%"), "\(code): \(line)")
+            }
+        }
+    }
+
+    func testSummaryErrorsAreExplained() {
+        let texts = [OnDeviceSummary.Failure.language, .unavailable, .failed].map { OnDeviceSummary.message(for: $0) }
+        XCTAssertEqual(Set(texts).count, 3)
+        XCTAssertFalse(texts.contains { $0.hasPrefix("summary.") })
+    }
+
+    /// Fehler 8: Löschen gibt das Gratis-Kontingent nicht zurück.
+    func testDeletingDoesNotRefillTheFreeWeek() throws {
+        let suite = "wortlaut.tests.allowance"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        let now = Date(timeIntervalSince1970: 1_797_940_800)
+        for minutes in [0.0, 10, 20] { Allowance.note(now.addingTimeInterval(minutes * 60), defaults: defaults) }
+        let logged = Allowance.logged(defaults: defaults)
+        XCTAssertFalse(Allowance.canRecord(dates: Allowance.counted([], logged: logged), hasAccess: false, now: now))
+        XCTAssertEqual(Allowance.counted([now], logged: logged).count, 3, "Vorhandene Gespräche zählen nicht doppelt")
+        Allowance.note(now.addingTimeInterval(20 * 86_400), defaults: defaults)
+        XCTAssertEqual(Allowance.logged(defaults: defaults).count, 1, "Alte Zeitpunkte werden vergessen")
+    }
+
+    func testBandIsTintedUntilNamesAreGiven() {
+        var segments = [Segment(start: 0, end: 5, text: "a"), Segment(start: 5, end: 9, text: "b")]
+        XCTAssertEqual(Band.make(segments: segments, duration: 9, me: "Ich").spans.map(\.voice), [.first, .first])
+        segments[0].speaker = "Ich"
+        XCTAssertEqual(Band.make(segments: segments, duration: 9, me: "Ich").spans.map(\.voice), [.me, .unknown])
+    }
+
+    func testSearchSuggestsPeople() {
+        let one = [Segment(start: 0, end: 1, text: "a", speaker: "Frau Köhler"), Segment(start: 1, end: 2, text: "b", speaker: "Ich")]
+        let two = [Segment(start: 0, end: 1, text: "a", speaker: "Dr. Brandt")]
+        XCTAssertEqual(SearchSuggestions.people(in: [one, one, two], me: "Ich"),
+                       [SearchSuggestions.Person(name: "Frau Köhler", count: 2), SearchSuggestions.Person(name: "Dr. Brandt", count: 1)])
+    }
+}

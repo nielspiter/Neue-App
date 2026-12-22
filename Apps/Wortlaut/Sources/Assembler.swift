@@ -16,6 +16,8 @@ struct TranscriptAssembler {
     /// Anfang der laufenden Erkennung, sobald ein Rücksprung gesichert wurde (erkennt ein spätes Gesamt-Ergebnis).
     private var headOfTask: [String] = []
     private var savedInTask = 0
+    /// Wörter seit `beginTask`, nur zum Nachschlagen eines gescheiterten Stücks.
+    private var recent: [Word] = []
 
     private let pause: Double
     private let maxWords: Int
@@ -39,6 +41,12 @@ struct TranscriptAssembler {
         return copy.segments
     }
 
+    /// Zahl aller gesicherten Wörter.
+    private(set) var wordCount = 0
+
+    /// Absätze nur aus den Wörtern, die nach den ersten `count` gesichert wurden.
+    func words(after count: Int) -> [Segment] { Paragraphs.build(Array(recent.suffix(max(0, wordCount - count)))) }
+
     var liveText: String { pending.map(\.text).joined(separator: " ") }
     var isEmpty: Bool { closed.isEmpty && open.isEmpty && pending.isEmpty }
 
@@ -47,6 +55,7 @@ struct TranscriptAssembler {
         commitPending()
         headOfTask = []
         savedInTask = 0
+        recent = []
     }
 
     /// Zwischenergebnis: ersetzt den offenen Satz. `now` = aufgenommene Sekunden beim Eintreffen.
@@ -74,6 +83,8 @@ struct TranscriptAssembler {
 
     mutating func commitPending() {
         for word in pending { append(word) }
+        wordCount += pending.count
+        recent += pending
         pending = []
     }
 

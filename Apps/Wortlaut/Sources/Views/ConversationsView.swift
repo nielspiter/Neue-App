@@ -6,11 +6,16 @@ import PhotoCore
 /// Alles steht an einer linken Kante (20 pt). Aufgenommen wird nur über den großen Knopf in der Menüleiste.
 struct ConversationsView: View {
     @Binding var path: [Conversation]
-    /// Anzahl der Gespräche, die nach einem Absturz gerettet wurden (0 = kein Hinweis).
-    var rescued = 0
+    /// Was nach einem Absturz gerettet wurde (leer = kein Hinweis).
+    var rescued = Rescue.Report()
+    var onRetryRescue: () -> Void = {}
     var onDismissRescued: () -> Void = {}
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
+    @Environment(\.openPlus) private var openPlus
+    /// Vor dem Löschen wird gefragt: Der Ton lässt sich nicht zurückholen.
+    @State private var toDelete: Conversation?
+    @State private var deleteFailed = false
     @Query(sort: \Conversation.createdAt, order: .reverse) private var conversations: [Conversation]
 
     private typealias P = AppRecipe.Palette
@@ -19,12 +24,12 @@ struct ConversationsView: View {
         NavigationStack(path: $path) {
             List {
                 header.plainRow(top: 12, bottom: 6)
-                if rescued > 0 { rescuedNote.plainRow(top: 6, bottom: 8) }
-                if !core.purchases.hasAccess, !UserDefaults.standard.bool(forKey: "seedDemo") {
+                if rescued != Rescue.Report() { rescuedNote.plainRow(top: 6, bottom: 8) }
+                if showsAllowance {
                     allowanceLine.plainRow(bottom: 6)
                 }
                 if conversations.isEmpty {
-                    emptyState.plainRow(top: 60)
+                    emptyState.plainRow(top: 44)
                 }
                 let longest = conversations.map(\.duration).max() ?? 1
                 ForEach(days, id: \.day) { group in
@@ -39,8 +44,11 @@ struct ConversationsView: View {
                         }
                         .buttonStyle(.plain)
                         .plainRow()
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button { toDelete = conversation } label: { Label(T("transcript.delete"), systemImage: "trash") }
+                                .tint(P.danger)
+                        }
                     }
-                    .onDelete { offsets in delete(offsets.map { group.items[$0] }) }
                 }
             }
             .listStyle(.plain)
@@ -49,6 +57,11 @@ struct ConversationsView: View {
             .background(P.paper)
             .navigationDestination(for: Conversation.self) { TranscriptView(conversation: $0) }
             .toolbar(.hidden, for: .navigationBar)
+            .confirmationDialog(T("transcript.delete.title"), isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
+                                titleVisibility: .visible, presenting: toDelete) { item in
+                Button(T("transcript.delete.confirm"), role: .destructive) { delete(item) }
+            }
+            .alert(T("me.delete.failed"), isPresented: $deleteFailed) { Button(T("common.ok")) {} }
         }
     }
 
@@ -76,10 +89,18 @@ struct ConversationsView: View {
 
     private var rescuedNote: some View {
         HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(rescued == 1 ? T("home.rescued.one") : T("home.rescued", rescued))
-                    .font(.headline).foregroundStyle(P.ink)
-                Text(T("home.rescued.body")).font(.subheadline).foregroundStyle(P.muted)
+            VStack(alignment: .leading, spacing: 10) {
+                if rescued.rescued > 0 {
+                    note(rescued.rescued == 1 ? T("home.rescued.one") : T("home.rescued", rescued.rescued), T("home.rescued.body"))
+                }
+                if rescued.waiting > 0 {
+                    note(T("rescue.waiting.title"), T("rescue.waiting.body"))
+                    Button(T("common.retry"), action: onRetryRescue)
+                        .buttonStyle(.plain)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(P.brick)
+                        .frame(minHeight: 36)
+                }
+                if rescued.lost > 0 { note(T("rescue.lost.title"), T("rescue.lost.body")) }
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -93,6 +114,13 @@ struct ConversationsView: View {
         .paperCard()
     }
 
+    private func note(_ title: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title).font(.headline).foregroundStyle(P.ink)
+            Text(detail).font(.subheadline).foregroundStyle(P.muted)
+        }
+    }
+
     /// Leerer Start: ein leeres Band und der Hinweis auf den Aufnahmeknopf.
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -102,13 +130,31 @@ struct ConversationsView: View {
             Text(T("home.empty.title")).paperHeading()
             Text(T("home.empty.body")).font(.body).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
+            // Drei Handgriffe, die über eine gute Abschrift entscheiden.
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("home.tips")).font(AppRecipe.Typo.gantari(15, .semibold, relativeTo: .subheadline)).foregroundStyle(P.ink)
+                    .padding(.bottom, 4)
+                ForEach(Array([T("home.tip.1"), T("home.tip.2"), T("home.tip.3")].enumerated()), id: \.offset) { index, tip in
+                    if index > 0 { Rectangle().fill(P.line).frame(height: 1) }
+                    Text(tip).font(.body).foregroundStyle(P.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 12)
+                }
+            }
+            .padding(.top, 26)
         }
     }
 
+    /// In den vollen Beispieldaten hätte der Nutzer Plus, dort fehlt die Zeile. `-demoCount 2` zeigt sie.
+    private var showsAllowance: Bool {
+        let defaults = UserDefaults.standard
+        return !core.purchases.hasAccess && (!defaults.bool(forKey: "seedDemo") || defaults.integer(forKey: "demoCount") > 0)
+    }
+
     private var allowanceLine: some View {
-        let left = Allowance.leftThisWeek(dates: conversations.map(\.createdAt))
-        return Button { core.isPaywallPresented = true } label: {
-            Text(left == 1 ? T("home.left.one") : T("home.left", left))
+        let left = Allowance.leftThisWeek(dates: Allowance.counted(conversations.map(\.createdAt), logged: Allowance.logged()))
+        return Button(action: openPlus) {
+            Text(left == 0 ? T("home.left.none") : left == 1 ? T("home.left.one") : T("home.left", left))
                 .font(.subheadline).foregroundStyle(P.muted)
                 .underline()
                 .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
@@ -131,12 +177,13 @@ struct ConversationsView: View {
         }
     }
 
-    private func delete(_ items: [Conversation]) {
-        for item in items {
-            if let url = item.audioURL { try? FileManager.default.removeItem(at: url) }
-            context.delete(item)
+    private func delete(_ item: Conversation) {
+        // Dasselbe Gespräch kann in einem anderen Bereich offen sein.
+        NotificationCenter.default.post(name: Removal.willDelete, object: nil)
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(300))
+            deleteFailed = !Removal.delete([item], context: context)
         }
-        try? context.save()
     }
 }
 

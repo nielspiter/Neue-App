@@ -63,12 +63,27 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+  # Wege durch die laufende App (Erlaubnisse, Menüs, Löschen); laufen in der CI mit.
+  WortlautUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: Wortlaut
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        TEST_TARGET_NAME: Wortlaut
 schemes:
   Wortlaut:
     build:
       targets:
         Wortlaut: all
         WortlautTests: [test]
+        WortlautUITests: [test]
     test:
       targets:
         - WortlautTests
+        - WortlautUITests

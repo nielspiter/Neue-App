@@ -37,6 +37,22 @@ struct ConversationBand: View {
             let rect = CGRect(x: CGFloat(run.from) * step, y: top, width: CGFloat(run.to - run.from) * step - 1.5, height: Self.height)
             context.fill(Path(roundedRect: rect, cornerRadius: min(3, rect.width / 2)), with: .color(Self.color(run.voice)))
         }
+        // Lücken: ein Schnitt, wo Ton fehlt; ein leerer Rahmen, wo es Ton, aber keinen Text gibt.
+        for hole in band.holes {
+            let from = size.width * CGFloat(hole.start / band.duration)
+            let to = size.width * CGFloat(min(hole.end, band.duration) / band.duration)
+            if to - from < 4 {
+                let x = min(size.width - 4, max(4, from))
+                context.fill(Path(CGRect(x: x - 4, y: top - 1, width: 8, height: Self.height + 2)), with: .color(P.paper))
+                for edge in [x - 3, x + 2] {
+                    context.fill(Path(CGRect(x: edge, y: top - 2, width: 1, height: Self.height + 4)), with: .color(P.muted))
+                }
+            } else {
+                let frame = CGRect(x: from + 0.5, y: top + 0.5, width: to - from - 2, height: Self.height - 1)
+                context.fill(Path(roundedRect: frame, cornerRadius: 3), with: .color(P.paper))
+                context.stroke(Path(roundedRect: frame, cornerRadius: 3), with: .color(P.muted), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+            }
+        }
         for mark in band.marks {
             let x = min(size.width - 8, max(0, size.width * CGFloat(mark / band.duration)))
             var flag = Path()
@@ -68,15 +84,18 @@ struct ConversationBand: View {
 /// Merkt sich die Bänder: Die Absätze liegen als JSON im Gespräch und sollen beim Blättern nicht jedes Mal neu gelesen werden.
 @MainActor
 enum BandCache {
-    private static var stored: [UUID: (data: Data, duration: Double, me: String, band: Band)] = [:]
+    private static var stored: [UUID: (data: Data, gaps: Data?, duration: Double, me: String, band: Band)] = [:]
+
+    static func forget(_ id: UUID) { stored[id] = nil }
+    static func forgetAll() { stored = [:] }
 
     static func band(for conversation: Conversation) -> Band {
         let me = T("speaker.me")
-        if let hit = stored[conversation.id], hit.data == conversation.segmentsData, hit.duration == conversation.duration, hit.me == me {
+        if let hit = stored[conversation.id], hit.data == conversation.segmentsData, hit.gaps == conversation.gapsData, hit.duration == conversation.duration, hit.me == me {
             return hit.band
         }
-        let band = Band.make(segments: conversation.segments, duration: conversation.duration, me: me)
-        stored[conversation.id] = (conversation.segmentsData, conversation.duration, me, band)
+        let band = Band.make(segments: conversation.segments, duration: conversation.duration, me: me, gaps: conversation.gaps)
+        stored[conversation.id] = (conversation.segmentsData, conversation.gapsData, conversation.duration, me, band)
         return band
     }
 }
@@ -86,16 +105,19 @@ struct ConversationRow: View {
     let conversation: Conversation
     /// Dauer des längsten Gesprächs der Liste: Maßstab der Bänder.
     let longest: Double
+    @Environment(\.dynamicTypeSize) private var typeSize
     private typealias P = AppRecipe.Palette
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
+        // Bei sehr großer Schrift steht die Uhrzeit über dem Titel.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 0))
+        layout {
             Text(conversation.createdAt.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguageChoice.locale)))
                 .font(.subheadline).monospacedDigit()
                 .foregroundStyle(P.muted)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .frame(width: 58, alignment: .leading)
+                .frame(width: typeSize.isAccessibilitySize ? nil : 58, alignment: .leading)
             VStack(alignment: .leading, spacing: 3) {
                 Text(conversation.title)
                     .font(AppRecipe.Typo.gantari(18, .semibold, relativeTo: .headline))

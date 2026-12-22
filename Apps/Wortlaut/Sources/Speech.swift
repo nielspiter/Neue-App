@@ -163,8 +163,10 @@ final class AnalyzerSession: SpeechSession, @unchecked Sendable {
         for run in text.runs {
             let pieces = String(text[run.range].characters).split(whereSeparator: \.isWhitespace).map(String.init)
             guard !pieces.isEmpty else { continue }
-            let start = offset + (run.audioTimeRange?.start.seconds ?? 0)
-            let length = run.audioTimeRange?.duration.seconds ?? 0
+            // Eine ungültige Zeit ist „keine Zahl“ und ließe sich nicht speichern.
+            func number(_ value: Double?) -> Double { value.flatMap { $0.isFinite ? $0 : nil } ?? 0 }
+            let start = offset + number(run.audioTimeRange?.start.seconds)
+            let length = number(run.audioTimeRange?.duration.seconds)
             for (index, piece) in pieces.enumerated() {
                 let step = length / Double(pieces.count)
                 words.append(Word(text: piece, start: start + Double(index) * step, end: start + Double(index + 1) * step))

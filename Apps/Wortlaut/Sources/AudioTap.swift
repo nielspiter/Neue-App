@@ -82,40 +82,51 @@ final class AudioTap: @unchecked Sendable {
     private var didFail = false
     private let onLevel: @Sendable (Float, Double) -> Void
     private let onFailure: @Sendable () -> Void
+    private let write: Write
+    /// Bis hierher hat eine Erkennung den Ton bekommen.
+    private var delivered: AVAudioFramePosition = 0
 
-    static let backlogSeconds: Double = 12
+    /// Schreibt ein Stück Ton; in Tests ersetzt, um einen vollen Speicher nachzustellen.
+    typealias Write = @Sendable (AVAudioFile, AVAudioPCMBuffer) throws -> Void
 
-    init(url: URL, partsFolder: URL, partSeconds: Double = 10,
+    /// Länger als die größte Wartezeit bis zur nächsten Erkennung (24 s), damit dabei nichts verloren geht.
+    static let backlogSeconds: Double = 30
+
+    init(url: URL, partsFolder: URL, partSeconds: Double = 10, write: @escaping Write = { try $0.write(from: $1) },
          onLevel: @escaping @Sendable (Float, Double) -> Void, onFailure: @escaping @Sendable () -> Void = {}) throws {
         self.partsFolder = partsFolder
         self.partSeconds = partSeconds
         self.onLevel = onLevel
         self.onFailure = onFailure
+        self.write = write
         file = try AVAudioFile(forWriting: url, settings: Self.fileSettings, commonFormat: .pcmFormatFloat32, interleaved: false)
     }
 
     func handle(_ buffer: AVAudioPCMBuffer) {
         lock.lock()
         guard let file, let mono = converter.convert(buffer) else { lock.unlock(); return }
-        var failedNow = false
+        // Nach einem Schreibfehler wird nicht weitergeschrieben: Zeit und Text zählen nur, was wirklich gesichert ist.
+        guard !didFail else { lock.unlock(); return }
         do {
-            try file.write(from: mono)
+            try write(file, mono)
         } catch {
-            failedNow = !didFail
             didFail = true
+            lock.unlock()
+            onFailure()
+            return
         }
-        if !didFail { writePart(mono) }
+        writePart(mono)
+        frames += AVAudioFramePosition(mono.frameLength)
         if let session {
             session.append(mono)
+            delivered = frames
         } else {
             remember(mono)
         }
-        frames += AVAudioFramePosition(mono.frameLength)
         let seconds = Double(frames) / Self.sampleRate
         let report = seconds - lastReport >= 0.1
         if report { lastReport = seconds }
         lock.unlock()
-        if failedNow { onFailure() }
         if report { onLevel(Self.level(of: mono), seconds) }
     }
 
@@ -123,6 +134,7 @@ final class AudioTap: @unchecked Sendable {
         if part == nil {
             let url = partsFolder.appendingPathComponent(RescueStore.partName(partIndex))
             part = try? AVAudioFile(forWriting: url, settings: Self.fileSettings, commonFormat: .pcmFormatFloat32, interleaved: false)
+            guard part != nil else { return }
             partIndex += 1
             partFrames = 0
         }
@@ -151,6 +163,7 @@ final class AudioTap: @unchecked Sendable {
     func attach(_ new: any SpeechSession) {
         lock.lock(); defer { lock.unlock() }
         backlog.forEach { new.append($0) }
+        if !backlog.isEmpty { delivered = frames }
         backlog = []
         backlogFrames = 0
         holdsBacklog = false
@@ -162,6 +175,12 @@ final class AudioTap: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         session = nil
         holdsBacklog = false
+    }
+
+    /// Bis zu dieser Sekunde hat eine Erkennung den Ton bekommen.
+    var deliveredSeconds: Double {
+        lock.lock(); defer { lock.unlock() }
+        return Double(delivered) / Self.sampleRate
     }
 
     /// Nach „Speicher voll“ beim Fortsetzen: Der nächste Schreibfehler soll wieder gemeldet werden.

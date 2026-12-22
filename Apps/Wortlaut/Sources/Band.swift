@@ -18,15 +18,28 @@ struct Band: Equatable {
         var voice: Voice
     }
 
+    /// Stelle, an der etwas fehlt. Ohne Länge = der Ton selbst fehlt (Schnitt), mit Länge = Ton ohne Text (leerer Rahmen).
+    struct Hole: Equatable {
+        var start: Double
+        var end: Double
+    }
+
     var spans: [Span]
     var marks: [Double]
     var duration: Double
+    var holes: [Hole] = []
 
-    static func make(segments: [Segment], duration: Double, me: String) -> Band {
+    static func make(segments: [Segment], duration: Double, me: String, gaps: [Gap] = []) -> Band {
         let voices = voices(in: segments, me: me)
-        return Band(spans: segments.map { Span(start: $0.start, end: $0.end, voice: voices[$0.speaker ?? ""] ?? .unknown) },
+        return Band(spans: segments.map { Span(start: $0.start, end: $0.end, voice: voice(of: $0, in: voices)) },
                     marks: segments.filter(\.marked).map(\.start),
-                    duration: max(duration, segments.last?.end ?? 0, 1))
+                    duration: max(duration, segments.last?.end ?? 0, 1),
+                    holes: gaps.filter { $0.kind != .crash }.map { Hole(start: $0.start, end: $0.end) })
+    }
+
+    /// Solange noch niemand benannt ist, trägt das ganze Band die Farbe der App. Danach bleiben nur Unbenannte grau.
+    static func voice(of segment: Segment, in voices: [String: Voice]) -> Voice {
+        voices.isEmpty ? .first : voices[segment.speaker ?? ""] ?? .unknown
     }
 
     /// Welche Stimme gehört zu welchem Namen.
@@ -49,6 +62,7 @@ struct Band: Equatable {
             if index > 0 { result.duration += gap }
             result.spans += band.spans.map { Span(start: $0.start + result.duration, end: $0.end + result.duration, voice: $0.voice) }
             result.marks += band.marks.map { $0 + result.duration }
+            result.holes += band.holes.map { Hole(start: $0.start + result.duration, end: $0.end + result.duration) }
             result.duration += band.duration
         }
         return result

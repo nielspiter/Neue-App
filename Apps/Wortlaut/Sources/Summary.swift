@@ -46,6 +46,15 @@ enum OnDeviceSummary {
         return false
     }
 
+    /// Was der Nutzer liest, wenn es nicht klappt.
+    static func message(for error: Error) -> String {
+        switch error as? Failure {
+        case .language: return T("summary.error.language")
+        case .unavailable: return T("summary.error.unavailable")
+        default: return T("summary.error.failed")
+        }
+    }
+
     /// Zeichen je Abschnitt; mit Anweisung und Antwort passt das sicher in das kleine Modell.
     static let sectionLength = 5_000
 

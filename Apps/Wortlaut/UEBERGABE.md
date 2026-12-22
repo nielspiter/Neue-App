@@ -1,7 +1,18 @@
 # Übergabe Wortlaut (Gesprächs-Mitschrift) · Stand 14.12.2026 ~18:05 Wien
 
 ---
-## Stand 22.12.2026 (Zugang 2, Umsetzung der Prüfung) – ZUERST LESEN
+## Stand 22.12.2026, zweiter Durchgang (Zugang 2, nach der Nachprüfung) – ZUERST LESEN
+- Grundregel im Quelltext: Ton und Text werden nie gelöscht oder ersetzt, bevor das Neue nachweislich lesbar gespeichert ist; jede Lücke
+  steht sichtbar in Abschrift, Band und geteiltem Text (`Gaps.swift`, `Rescue.swift`, `FileTranscriber.swift`, Tests `SafetyTests.swift`).
+- Löschen nur über `Removal` (Rescue.swift). Vorher kommt die Meldung `Removal.willDelete`, damit keine Ansicht ein gelöschtes Objekt liest.
+- Bezahlseite `Views/PlusView.swift` und Einstieg `Views/WelcomeView.swift` gehören der App: Der Kern formatiert Datum und Texte immer in
+  der iPhone-Sprache. Käufe, Preise und Zugang kommen weiter aus `core.purchases`. Geöffnet wird mit `openPlus` (Umgebung), nicht mit
+  `core.isPaywallPresented`. Der Einstieg setzt `core.stage` selbst auf 2 (Schlüssel des Kerns).
+- Wunsch an den Kern: Sprache für `L()` und Datumsangaben von außen setzbar; Bezahlseite mit Vorteilen oberhalb der Preise und eigener Schrift.
+- UI-Tests (`UITests/`) laufen in der CI mit. Startargumente für Bilder und Tests stehen in `QASupport.swift`, `DemoData.swift`, `screenshots.txt`.
+- Die reine Logik (Recorder, Lücken, Neuschreiben) lässt sich ohne Mac mit Swift für Linux und nachgebautem AVFoundation prüfen.
+
+## Stand 22.12.2026 (Zugang 2, Umsetzung der Prüfung)
 - Aufgaben: `koordination/pruefung-apps/Wortlaut.md` und `design/Wortlaut.md` auf `cznay1`. P1–P8 und D1–D6 sind gebaut,
   Tests in `Tests/AssemblerTests.swift` und `Tests/RecorderTests.swift` (Mikrofon und Erkennung nachgebaut).
 - Offen: Gerätetest (Anruf, 60 Min., Kopfhörer), Live-Aktivität/Widget/Kurzbefehl, App-Eintrag bei Apple.

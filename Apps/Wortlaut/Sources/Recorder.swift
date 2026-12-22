@@ -37,6 +37,8 @@ final class Recorder {
         /// Neustart der Erkennung: ab hier in der nächsten Sprechpause, spätestens am zweiten Wert.
         var rotateAfter: Double = 55
         var rotateLatest: Double = 240
+        /// Weniger freier Speicher (Bytes): anhalten, solange sich die Tondatei noch ordentlich abschließen lässt.
+        var reserve: Int64 = 20_000_000
     }
 
     private(set) var phase: Phase = .idle
@@ -49,6 +51,8 @@ final class Recorder {
     private(set) var liveText = ""
     /// Zeitpunkte der Markierungen (Sekunden).
     private(set) var marks: [Double] = []
+    /// Stellen, an denen Ton oder Text fehlt.
+    private(set) var gaps: [Gap] = []
     private(set) var transcription: Transcription = .on
     /// Der Speicher ist voll: Die Aufnahme hält an, alles bis hierher ist gesichert.
     private(set) var storageFull = false
@@ -75,15 +79,26 @@ final class Recorder {
     @ObservationIgnored private var ticker: Task<Void, Never>?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
     @ObservationIgnored private var lastSound = Date.now
+    @ObservationIgnored private var coverage = TextCoverage()
+    /// Seit wann und warum gerade kein Ton aufgenommen wird.
+    @ObservationIgnored private var halted: (kind: Gap.Kind, since: Date)?
+    @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private let freeBytes: () -> Int64?
+    @ObservationIgnored private let write: AudioTap.Write
 
     init(languageCode: String = Recorder.preferredLanguage, input: (any AudioInput)? = nil, speech: (any SpeechEngine)? = nil,
-         store: RescueStore = .standard, alerts: (any StopAlerts)? = nil, timing: Timing = Timing()) {
+         store: RescueStore = .standard, alerts: (any StopAlerts)? = nil, timing: Timing = Timing(),
+         now: @escaping () -> Date = { .now }, freeBytes: @escaping () -> Int64? = { Storage.freeBytes() },
+         write: @escaping AudioTap.Write = { try $0.write(from: $1) }) {
         self.languageCode = languageCode
         self.input = input ?? MicrophoneInput()
         self.speech = speech ?? SystemSpeech()
         self.store = store
         self.alerts = alerts ?? SystemStopAlerts()
         self.timing = timing
+        self.now = now
+        self.freeBytes = freeBytes
+        self.write = write
         draft = RecordingDraft(id: UUID(), startedAt: .now, languageCode: languageCode)
     }
 
@@ -100,6 +115,7 @@ final class Recorder {
     var isActive: Bool { phase == .recording || phase == .paused || phase == .interrupted }
 
     /// Nur für Bildschirmfotos (`-shotRecord YES`): zeigt eine laufende Beispiel-Aufnahme ohne Mikrofon.
+    /// `-shotState full|call` zeigt sie angehalten.
     static func demo() -> Recorder {
         let recorder = Recorder()
         let lines = T("demo.1.lines").split(separator: "|").map { line in
@@ -113,6 +129,11 @@ final class Recorder {
             Segment(start: Double(index) * 120, end: Double(index) * 120 + 100, text: text)
         }
         recorder.liveText = lines.last ?? ""
+        switch UserDefaults.standard.string(forKey: "shotState") {
+        case "full": recorder.phase = .interrupted; recorder.storageFull = true
+        case "call": recorder.phase = .interrupted
+        default: break
+        }
         return recorder
     }
 
@@ -135,12 +156,12 @@ final class Recorder {
         } else {
             transcription = .notAllowed
         }
-        if let free = Storage.freeBytes(), free > 0, free < 50_000_000 { phase = .failed(.space); return }
+        if let free = freeBytes(), free > 0, free < 50_000_000 { phase = .failed(.space); return }
         do {
             draft.startedAt = .now
             try input.activate()
             try store.open(draft)
-            let tap = try AudioTap(url: store.audioURL(draft), partsFolder: store.folder(draft.id), onLevel: { [weak self] level, seconds in
+            let tap = try AudioTap(url: store.audioURL(draft), partsFolder: store.folder(draft.id), write: write, onLevel: { [weak self] level, seconds in
                 onMain { self?.update(level: level, seconds: seconds) }
             }, onFailure: { [weak self] in
                 onMain { self?.handleFullStorage() }
@@ -148,7 +169,7 @@ final class Recorder {
             self.tap = tap
             input.onConfigurationChange = { [weak self] in self?.inputMayHaveChanged() }
             try input.start { tap.handle($0) }
-            lastSound = .now
+            lastSound = now()
             phase = .recording
             observeSystem()
             startTicker()
@@ -164,7 +185,7 @@ final class Recorder {
     func pause() {
         guard phase == .recording else { return }
         phase = .paused
-        halt()
+        halt(.pause)
     }
 
     /// Weiter nach Pause oder Unterbrechung. Ist das Mikrofon noch belegt, bleibt es angehalten.
@@ -198,6 +219,10 @@ final class Recorder {
         closeSession()
         tearDown()
         assembler.commitPending()
+        // Hört die Aufnahme während einer Unterbrechung auf, fehlt der Rest bis jetzt. Eine eigene Pause am Ende nicht.
+        if halted?.kind == .pause { halted = nil }
+        closeHalt()
+        noteMissingText(before: elapsed)
         segments = Marks.apply(marks, to: assembler.segments)
         liveText = ""
         saveDraft()
@@ -230,12 +255,33 @@ final class Recorder {
     }
 
     /// Hält Ton und Erkennung an; alles bis hierher wird gesichert.
-    private func halt() {
+    private func halt(_ kind: Gap.Kind, since: Date? = nil) {
+        if halted == nil { halted = (kind, since ?? now()) }
         input.stop()
         restartTask?.cancel()
         endSession()
         tap?.closePart()
         saveDraft()
+    }
+
+    /// Es geht weiter: Was in der Zwischenzeit nicht aufgenommen wurde, steht als Lücke im Gespräch.
+    private func closeHalt() {
+        guard let halted else { return }
+        self.halted = nil
+        noteMissingAudio(halted.kind, since: halted.since)
+    }
+
+    private func noteMissingAudio(_ kind: Gap.Kind, since: Date) {
+        let missing = now().timeIntervalSince(since)
+        guard missing >= (kind == .pause ? 5 : 1.5) else { return }
+        Gap.add(Gap(kind: kind, start: elapsed, missing: missing), to: &gaps)
+    }
+
+    /// Hörbarer Ton ohne Text: Diese Stelle lässt sich später nachholen.
+    private func noteMissingText(before seconds: Double) {
+        guard transcription == .on || transcription == .stalled else { return }
+        if let gap = coverage.gap(before: seconds) { Gap.add(gap, to: &gaps) }
+        coverage.cover(until: seconds)
     }
 
     @discardableResult
@@ -250,7 +296,8 @@ final class Recorder {
         }
         storageFull = false
         tap.forgetFailure()
-        lastSound = .now
+        closeHalt()
+        lastSound = now()
         phase = .recording
         alerts.cancel()
         startSession()
@@ -286,10 +333,10 @@ final class Recorder {
     }
 
     /// Anruf, Siri, Wecker: anhalten und sichern. Die Mitteilung kommt nur, wenn es nicht von selbst weitergeht.
-    private func interruptionBegan() {
+    private func interruptionBegan(since: Date? = nil) {
         guard phase == .recording else { return }
         phase = .interrupted
-        halt()
+        halt(.interruption, since: since)
         alerts.schedule(after: 60)
     }
 
@@ -323,11 +370,13 @@ final class Recorder {
 
     private func restartInput() {
         guard phase == .recording, let tap else { return }
+        let silentSince = lastSound
         do {
             try input.start { tap.handle($0) }
-            lastSound = .now
+            noteMissingAudio(.interruption, since: silentSince)
+            lastSound = now()
         } catch {
-            interruptionBegan()
+            interruptionBegan(since: silentSince)
             continueWhenPossible()
         }
     }
@@ -336,7 +385,7 @@ final class Recorder {
         guard phase == .recording else { return }
         storageFull = true
         phase = .interrupted
-        halt()
+        halt(.storage)
         alerts.schedule(after: 1)
     }
 
@@ -353,7 +402,8 @@ final class Recorder {
                     lastDraft = .now
                     self.saveDraft()
                 }
-                if Date.now.timeIntervalSince(self.lastSound) >= timing.silenceOfInput { self.restartInput() }
+                if let free = self.freeBytes(), free > 0, free < timing.reserve { self.handleFullStorage(); continue }
+                if self.now().timeIntervalSince(self.lastSound) >= timing.silenceOfInput { self.restartInput() }
             }
         }
     }
@@ -362,6 +412,8 @@ final class Recorder {
         draft.elapsed = elapsed
         draft.segments = assembler.snapshot
         draft.marks = marks
+        // Auch was gerade noch ohne Text ist, soll nach einem Absturz sichtbar sein.
+        draft.gaps = gaps + [phase == .recording ? coverage.gap(before: elapsed) : nil].compactMap { $0 }
         store.save(draft)
     }
 
@@ -382,6 +434,7 @@ final class Recorder {
             startSession(after: timing.quietMax)
             return
         }
+        noteMissingText(before: offset)
         session = new
         sessionStart = offset
         isEnding = false
@@ -409,6 +462,8 @@ final class Recorder {
             } else {
                 assembler.update(update.words, now: elapsed, detectsReset: session.needsRotation)
             }
+            let end = assembler.pending.last?.end ?? update.words.last?.end ?? 0
+            coverage.cover(until: min(end, elapsed))
         }
         let wasEnding = isEnding
         switch update.kind {
@@ -416,9 +471,11 @@ final class Recorder {
             break
         case .final:
             closeSession()
+            coverage.cover(until: tap?.deliveredSeconds ?? 0)
             // Lange Gespräche: Die Erkennung endet nach Pausen von selbst; dann gleich weiter.
             startSession(after: update.words.isEmpty && !wasEnding ? nextQuietDelay() : 0)
         case .noSpeech:
+            coverage.cover(until: tap?.deliveredSeconds ?? 0)
             // Stille ist kein Fehler: mit wachsendem Abstand weiter versuchen. Der Ton dazwischen wird nachgeholt.
             closeSession()
             startSession(after: nextQuietDelay())
@@ -469,8 +526,9 @@ final class Recorder {
     }
 
     private func update(level: Float, seconds: Double) {
-        lastSound = .now
+        lastSound = now()
         elapsed = seconds
+        coverage.heard(level: level, at: seconds)
         levels.removeFirst()
         levels.append(level)
         rotateIfUseful(level: level)

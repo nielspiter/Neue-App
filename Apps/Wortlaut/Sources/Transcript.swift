@@ -175,6 +175,26 @@ enum Allowance {
     }
 }
 
+extension Allowance {
+    /// Jede Aufnahme zählt für ihre Woche, auch wenn das Gespräch danach gelöscht wird. Gemerkt wird nur der Zeitpunkt.
+    static let logKey = "wortlaut.recordedAt"
+
+    static func note(_ date: Date, defaults: UserDefaults = .standard) {
+        let limit = date.addingTimeInterval(-14 * 86_400)
+        let kept = logged(defaults: defaults).filter { $0 > limit }
+        defaults.set((kept + [date]).map(\.timeIntervalSince1970), forKey: logKey)
+    }
+
+    static func logged(defaults: UserDefaults = .standard) -> [Date] {
+        ((defaults.array(forKey: logKey) as? [Double]) ?? []).map(Date.init(timeIntervalSince1970:))
+    }
+
+    /// Vorhandene Gespräche und gemerkte Aufnahmen zusammen, jede nur einmal.
+    static func counted(_ conversations: [Date], logged: [Date]) -> [Date] {
+        logged + conversations.filter { date in !logged.contains { abs($0.timeIntervalSince(date)) < 1 } }
+    }
+}
+
 /// Vorschlag für einen Titel aus den ersten Wörtern, sonst Datum.
 enum TitleSuggestion {
     static func make(from segments: [Segment], date: Date, fallback: String) -> String {

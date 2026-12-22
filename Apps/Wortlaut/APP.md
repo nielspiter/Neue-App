@@ -13,7 +13,7 @@ Ton und Text werden von der App nie übertragen.
   Ordner (über die 2 Start-Ordner hinaus), Teilen als PDF und Untertitel, Zusammenfassung (nur wo das iPhone sie kann).
   Bezahlseite erscheint von selbst genau einmal: nach der ersten fertigen Abschrift.
 - Aufbau-Variante (vorläufig, Platz 1 der Entwurfsseite): Menü `dock` (Mittelknopf Aufnehmen, Symbol `mic.fill`) ·
-  Fragebogen `counter` + `tiles` · Einstieg `straightToScan` (3 kurze Seiten, dann sofort Aufnahme) · Bezahlseite `calm` ·
+  Fragebogen `counter` + `tiles` · Einstieg `straightToScan` (3 kurze eigene Seiten `WelcomeView`, dann sofort Aufnahme) · eigene Bezahlseite `PlusView` ·
   Fahrplan `stepper` · Karten `outlined` · Knöpfe `capsule, solid` · Hintergrund `plain` · Schrift `serif, semibold` ·
   System `premium`. Farbwelt „Tinte & Papier“ (Papier #F6F0E4, Tinte #1F2A26, Ziegel #B8452A, Tanne #2F5D50).
 - Technik: `AVAudioEngine` → m4a (mono, 44,1 kHz, 64 kbit/s, bleibt bei Kopfhörer-Wechsel gleich); Abschrift nur auf dem Gerät:

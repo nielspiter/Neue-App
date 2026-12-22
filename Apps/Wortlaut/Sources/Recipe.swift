@@ -45,7 +45,7 @@ enum AppRecipe {
         /// Dritte benannte Stimme: helle Kopiertinte.
         static let voiceThird = AppRecipe.dynamic(0xD9A3E0, 0x8A4A95)
         /// Ältere Zeilen der Live-Abschrift.
-        static let faded = AppRecipe.dynamic(0x8B93A0, 0x7C828E)
+        static let faded = AppRecipe.dynamic(0x6A7280, 0x8A909C)
         /// Löschen: Rot, nie Kopiertinte.
         static let danger = AppRecipe.dynamic(0xD92D20, 0xFF6B5E)
     }
@@ -88,9 +88,7 @@ enum AppRecipe {
                 onboardingProgress: .counter,
                 onboardingOptions: .tiles,
                 entry: .straightToScan,
-                // Bezahl-Platz 1 (Entwurf v5): ruhig, ohne Farbverlauf, Preis und „was gratis bleibt“ oben, kurze Vorteil-Liste.
-                // .spotlight hätte die Preise nebeneinander, aber ein dunkles Farbband (Design-Standard: verboten).
-                // Alternativen bereit: .comparison (Gratis/Plus Zeile für Zeile, Entwurf v2), .timeline.
+                // Die Bezahlseite ist `PlusView` (eigene Sprache und Schrift); dieser Wert gilt nur, falls der Kern seine zeigt.
                 paywall: .calm,
                 discovery: .calm,
                 captureFrame: .none,
@@ -121,60 +119,11 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false,
-        // Kern-Texte, die von „Auswertungen“ sprechen oder duzen, in der Sprache dieser App.
-        texts: [
-            "onboarding.price": T("kern.onboarding.price"),
-            "onboarding.price.trial": T("kern.onboarding.price.trial"),
-            "onboarding.price.free": T("kern.onboarding.price.free"),
-            "paywall.calm.free": T("kern.paywall.calm.free"),
-            "paywall.calm.charge": T("kern.paywall.calm.charge"),
-            "paywall.calm.cancel": T("kern.paywall.calm.cancel"),
-            "paywall.trialNote": T("kern.paywall.trialNote"),
-            "paywall.trialNote.ask": T("kern.paywall.trialNote.ask")
-        ]
+        showsMedicalDisclaimer: false
     )
 
-    /// Bezahlseite nach Bezahl-Empfehlung (Variante 3): Gratis und Plus Zeile für Zeile nebeneinander.
-    /// Die Gratis-Spalte muss stimmen: 3 Gespräche je Woche (`Allowance`), 2 eigene Ordner (`FoldersView`),
-    /// PDF, Untertitel und Zusammenfassung nur mit Plus (`TranscriptView`).
-    static let paywall = PaywallContent(
-        headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
-        benefits: [
-            PaywallBenefit(systemImage: "mic", text: T("paywall.b.unlimited"), freeValue: T("paywall.free.week"), premiumValue: T("paywall.all")),
-            PaywallBenefit(systemImage: "clock", text: T("paywall.b.length"), freeValue: T("paywall.any"), premiumValue: T("paywall.any")),
-            PaywallBenefit(systemImage: "magnifyingglass", text: T("paywall.b.search"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "doc.richtext", text: T("paywall.b.export")),
-            PaywallBenefit(systemImage: "folder", text: T("paywall.b.folders"), freeValue: "2", premiumValue: T("paywall.all")),
-            PaywallBenefit(systemImage: "sparkles", text: T("paywall.b.summary"))
-        ],
-        symbol: "text.bubble",
-        freeNote: T("paywall.freeNote")
-    )
-
-    /// Kurzer Einstieg (`.straightToScan`): Begrüßung, Hinweis zur Einwilligung, dann sofort die erste Aufnahme.
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "text.bubble.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
-                id: "use", title: T("q.use.title"),
-                kind: .choice([
-                    OnboardingOption("health", title: T("q.use.health"), systemImage: "stethoscope"),
-                    OnboardingOption("school", title: T("q.use.school"), systemImage: "graduationcap.fill"),
-                    OnboardingOption("work", title: T("q.use.work"), systemImage: "briefcase.fill"),
-                    OnboardingOption("other", title: T("q.use.other"), systemImage: "ellipsis.bubble.fill")
-                ])
-            ),
-            OnboardingQuestion(
-                id: "consent", title: T("q.consent.title"), subtitle: T("q.consent.sub"),
-                kind: .info(systemImage: "person.2.wave.2.fill", bullets: [T("q.consent.b1"), T("q.consent.b2")])
-            )
-        ]
-    }
+    /// Der Kern verlangt einen Inhalt für seine eigene Bezahlseite. Gezeigt wird immer `PlusView`.
+    static let paywall = PaywallContent(headline: "Fonotinta Plus", benefits: [])
 
     /// Ordner, die nach dem Einstieg passend zur Antwort angelegt werden.
     static func starterFolders(for use: String?) -> [String] {

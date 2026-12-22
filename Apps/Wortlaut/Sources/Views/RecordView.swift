@@ -12,16 +12,18 @@ struct RecordingResult {
 /// unten direkt über dem Pegel mit, ältere Zeilen wandern nach oben und werden blasser. Darunter Markieren, Pause, Stopp.
 struct RecordView: View {
     let onFinish: (RecordingResult?) -> Void
-    @State private var recorder = UserDefaults.standard.bool(forKey: "shotRecord") ? Recorder.demo() : Recorder()
+    @State private var recorder = Recorder.forScreen()
     @State private var confirmDiscard = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private typealias P = AppRecipe.Palette
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
+            if typeSize.isAccessibilitySize { languageLabel }
             Text(T("rec.consentAsk"))
                 .font(.subheadline)
                 .foregroundStyle(P.muted)
@@ -43,8 +45,8 @@ struct RecordView: View {
             if isFailed {
                 failureKeys.padding(.top, 16)
             } else {
-                controls.padding(.top, 16)
-                stopField.padding(.top, 10)
+                controls.padding(.top, 16).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                stopField.padding(.top, 10).dynamicTypeSize(...DynamicTypeSize.accessibility2)
             }
         }
         .padding(.horizontal, AppRecipe.margin)
@@ -92,11 +94,8 @@ struct RecordView: View {
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 8)
-            Text(languageLine)
-                .font(.subheadline)
-                .foregroundStyle(P.muted)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+            // Bei sehr großer Schrift steht die Sprache in der Zeile darunter.
+            if !typeSize.isAccessibilitySize { languageLabel }
             Menu {
                 Button(T("rec.discard"), systemImage: "trash", role: .destructive) { confirmDiscard = true }
             } label: {
@@ -108,6 +107,15 @@ struct RecordView: View {
             }
             .accessibilityLabel(T("common.more"))
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    private var languageLabel: some View {
+        Text(languageLine)
+            .font(.subheadline)
+            .foregroundStyle(P.muted)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
     }
 
     private var statusText: String {
@@ -143,6 +151,8 @@ struct RecordView: View {
             .foregroundStyle(P.ink)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
+            // Schon in der Grundgröße riesig; weiter wachsen würde nur den Text darunter verdrängen.
+            .dynamicTypeSize(...DynamicTypeSize.large)
             .accessibilityLabel(T("rec.elapsed.a11y", TimeText.clock(recorder.elapsed)))
     }
 
@@ -166,6 +176,7 @@ struct RecordView: View {
                     .font(.body.weight(.semibold))
                     .foregroundStyle(P.brick)
                     .frame(minHeight: 44)
+                    .accessibilityIdentifier("rec.openSettings")
                 }
             }
         } else if recorder.segments.isEmpty && recorder.liveText.isEmpty {
@@ -302,6 +313,7 @@ struct RecordView: View {
             }
             var draft = recorder.draft
             draft.segments = recorder.segments
+            draft.gaps = recorder.gaps
             onFinish(RecordingResult(draft: draft, duration: recorder.elapsed))
         }
     }
@@ -324,6 +336,7 @@ struct OutlineKey: View {
     let symbol: String
     let action: () -> Void
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button {
@@ -331,7 +344,7 @@ struct OutlineKey: View {
             action()
         } label: {
             HStack(spacing: 10) {
-                Image(systemName: symbol).font(.body.weight(.semibold))
+                if !typeSize.isAccessibilitySize { Image(systemName: symbol).font(.body.weight(.semibold)) }
                 Text(title)
                     .font(AppRecipe.Typo.gantari(17, .semibold, relativeTo: .headline))
                     .lineLimit(1)
