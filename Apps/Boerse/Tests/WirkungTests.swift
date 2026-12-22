@@ -161,6 +161,11 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(DepotEinstellung.freistellung(nachUmschalten: true, bisher: 300), 300)
     }
 
+    func testNumberWithNarrowSpaces() {
+        XCTAssertEqual(DokumentLeser.zahl("1\u{202F}000"), 1000)
+        XCTAssertEqual(DokumentLeser.zahl("1\u{00A0}234,50"), 1234.5)
+    }
+
     // P7
     func testExportKeepsFractions() {
         let p = PositionsDaten(isin: isin, name: "ETF", art: .etf, stueck: 0.5873, einstand: 60, kurs: 102.1635, kursStand: .now)

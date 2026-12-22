@@ -50,6 +50,7 @@ struct StartplanView: View {
                     .font(stil.notiz)
                     .foregroundStyle(stil.gedaempft)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Button(T("plan.start.first")) {
                     UserDefaults.standard.set(true, forKey: StartplanView.gleichErfassenKey)
                     onContinue()

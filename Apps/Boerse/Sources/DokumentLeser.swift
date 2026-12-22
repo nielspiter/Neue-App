@@ -463,7 +463,8 @@ enum DokumentLeser {
 
     /// Deutsche Zahl in Double: "1.234,56" → 1234.56, "0,22" → 0.22, "2.960" → 2960, "118.42" → 118.42.
     static func zahl(_ text: String) -> Double? {
-        var t = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: " ", with: "")
+        // Auch schmale und geschützte Leerzeichen (französische Tausender-Trennung „1 000“).
+        var t = text.filter { !$0.isWhitespace }
         t = t.replacingOccurrences(of: "€", with: "").replacingOccurrences(of: "EUR", with: "")
         guard !t.isEmpty else { return nil }
         if t.contains(",") {
