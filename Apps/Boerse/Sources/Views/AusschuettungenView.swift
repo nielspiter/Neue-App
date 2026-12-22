@@ -5,6 +5,7 @@ import PhotoCore
 /// Ausschüttungen (Runde 3, astra-y „Monatslauf“): Jahr mit Pfeilen, netto erhalten groß und einbehaltene Steuer,
 /// Monat für Monat die erfassten Gutschriften. Kommende Monate gestrichelt nach dem Vorjahr, klar als Annahme.
 struct AusschuettungenView: View {
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
     @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
     @Environment(CoreServices.self) private var core
     @Query(sort: \Buchung.datum, order: .reverse) private var buchungen: [Buchung]
@@ -161,9 +162,11 @@ struct AusschuettungenView: View {
     /// Nur Monate mit Zahlung, darunter die Kennzahlen der letzten zwölf Monate.
     private func monatsListe(_ daten: Rechner.AusschuettungsJahr, namen: [String: String]) -> some View {
         let kennzahlen = Rechner.ausschuettungsKennzahlen(buchungen.map(\.daten), positionen: positionen.map(\.daten), stichtag: .now)
+        // Bei sehr großer Schrift steht der Monat über seinen Zahlungen statt daneben.
+        let reihe = schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(daten.monate.enumerated()).filter { !$0.element.isEmpty }, id: \.offset) { index, liste in
-                HStack(alignment: .top, spacing: 12) {
+                reihe {
                     Text(monatsName(index, kurz: false))
                         .font(stil.notiz)
                         .foregroundStyle(stil.gedaempft)
@@ -196,9 +199,10 @@ struct AusschuettungenView: View {
     }
 
     private func kennzahl(_ titel: String, _ wert: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        let reihe = schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        return reihe {
             Text(titel).font(stil.text).foregroundStyle(stil.tinte).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 12)
+            if !schriftgroesse.isAccessibilitySize { Spacer(minLength: 12) }
             Text(wert).font(stil.textStark).monospacedDigit().foregroundStyle(stil.tinte)
         }
         .padding(.vertical, 8)
@@ -262,14 +266,17 @@ struct JahresSaeulen: View {
 struct GutschriftZeile: View {
     let buchung: BuchungsDaten
     let name: String
+    @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        let gross = schriftgroesse.isAccessibilitySize
+        let reihe = gross ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+        reihe {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
                     .font(stil.text)
                     .foregroundStyle(stil.tinte)
-                    .lineLimit(2)
+                    .lineLimit(gross ? nil : 2)
                 let steuer = max(0, buchung.steuern) + max(0, buchung.quellensteuer)
                 let tag = buchung.datum.local(.dateTime.day(.twoDigits).month(.twoDigits))
                 Text(steuer > 0 ? T("payouts.row.tax", tag, steuer.geld) : tag)
@@ -277,7 +284,7 @@ struct GutschriftZeile: View {
                     .monospacedDigit()
                     .foregroundStyle(stil.gedaempft)
             }
-            Spacer(minLength: 8)
+            if !gross { Spacer(minLength: 8) }
             Text(Rechner.netto(buchung).geld)
                 .font(stil.textStark)
                 .monospacedDigit()
