@@ -170,6 +170,12 @@ final class SummaryTests: XCTestCase {
         XCTAssertTrue(log.all.allSatisfy { $0.instructions.contains("German") })
     }
 
+    func testSummaryLines() {
+        XCTAssertEqual(SummaryLine.parse("• Eisen niedrig\n- Bei Schwindel anrufen\n\nAufgabe: Termin"), [
+            SummaryLine(text: "Eisen niedrig", isBullet: true), SummaryLine(text: "Bei Schwindel anrufen", isBullet: true),
+            SummaryLine(text: "Aufgabe: Termin", isBullet: false)])
+    }
+
     func testFailureIsReported() async {
         do {
             _ = try await OnDeviceSummary.summarize(["Text"], languageCode: "pl-PL", ask: { _, _ in throw OnDeviceSummary.Failure.language })

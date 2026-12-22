@@ -71,6 +71,8 @@ struct TranscriptView: View {
                 .onPreferenceChange(ParagraphFrames.self) { value in follow(value) }
             }
             .coordinateSpace(name: Self.space)
+            // Deckt den Bereich unter Uhr und Navigation ab, sonst scheint der Text dort beim Blättern durch.
+            .overlay(alignment: .top) { Color.clear.frame(height: 0).background(P.paper, ignoresSafeAreaEdges: .top) }
             .onAppear {
                 segments = conversation.segments
                 player.load(conversation.audioURL, fallbackDuration: conversation.duration)
@@ -308,8 +310,21 @@ struct TranscriptView: View {
     private var summaryBlock: some View {
         if let text = conversation.summary, !text.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Text(text).textRole(.body).foregroundStyle(P.ink).textSelection(.enabled)
+                ForEach(Array(SummaryLine.parse(text).enumerated()), id: \.offset) { _, line in
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        if line.isBullet {
+                            Circle().fill(P.brick).frame(width: 6, height: 6).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }
+                        }
+                        Text(line.text)
+                            .textRole(.body)
+                            .fontWeight(line.isBullet ? .regular : .semibold)
+                            .foregroundStyle(P.ink)
+                            .textSelection(.enabled)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 Label(T("summary.onDevice"), systemImage: "lock").font(.footnote).foregroundStyle(P.muted)
+                    .padding(.top, 8)
                 if OnDeviceSummary.isAvailable {
                     Button(summary.isRunning ? summaryProgress : T("summary.again")) { makeSummary() }
                         .font(.subheadline.weight(.semibold)).foregroundStyle(P.brick)

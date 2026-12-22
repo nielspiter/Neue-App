@@ -31,6 +31,7 @@ struct ProfileView: View {
             List {
                 Section {
                     Text(T("me.title")).paperTitle()
+                        .padding(.leading, 1)
                         .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 10, trailing: 0))
                     Button { showDataSheet = true } label: { dataSheetCard }
                         .buttonStyle(.plain)
@@ -51,11 +52,13 @@ struct ProfileView: View {
                     NavigationLink {
                         RecognitionLanguageView(selection: languageBinding)
                     } label: {
-                        LabeledContent {
-                            Text(Self.shortLanguageName(languageBinding.wrappedValue))
-                        } label: {
-                            Label(T("me.language"), systemImage: "mic")
+                        HStack(spacing: 8) {
+                            Label(T("me.language"), systemImage: "mic").layoutPriority(1)
+                            Spacer(minLength: 0)
+                            Text(Self.shortLanguageName(languageBinding.wrappedValue)).foregroundStyle(P.muted)
                         }
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                     }
                     NavigationLink {
                         ExportSettingsView(options: $options)
@@ -137,6 +140,8 @@ struct ProfileView: View {
                 .listRowBackground(P.card)
             }
             .listStyle(.insetGrouped)
+            .contentMargins(.horizontal, AppRecipe.margin, for: .scrollContent)
+            .contentMargins(.top, 12, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .background(P.paper)
             .tint(P.ink)

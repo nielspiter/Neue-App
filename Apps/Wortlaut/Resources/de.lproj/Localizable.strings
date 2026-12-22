@@ -174,7 +174,7 @@
 "demo.2.title" = "Team-Besprechung Montag";
 "demo.2.lines" = "Frau Köhler#Die Angebote für den Neukunden gehen bis Freitag raus.|Ich#Übernimmst du die Preise, ich mache den Text?|Frau Köhler#Ja, und die Lieferung planen wir für Kalenderwoche drei.";
 "demo.3.title" = "Vorlesung Arbeitsrecht";
-"demo.3.lines" = "Die Vorlesung beginnt heute mit dem Kündigungsschutzgesetz.|Wichtig: Das Gesetz gilt erst, wenn das Arbeitsverhältnis länger als sechs Monate besteht.|Und es gilt nur in Betrieben mit mehr als zehn Beschäftigten, Teilzeitkräfte zählen anteilig.";
+"demo.3.lines" = "Prof. Adler#Die Vorlesung beginnt heute mit dem Kündigungsschutzgesetz.|Prof. Adler#Wichtig: Das Gesetz gilt erst, wenn das Arbeitsverhältnis länger als sechs Monate besteht.|Prof. Adler#Und es gilt nur in Betrieben mit mehr als zehn Beschäftigten, Teilzeitkräfte zählen anteilig.|M. Yilmaz#Gilt das auch für befristete Verträge?";
 "demo.4.title" = "Elterngespräch Klasse 3b";
 "demo.4.lines" = "Frau Lindner#Lena arbeitet im Unterricht sehr konzentriert. Beim lauten Lesen würde ich sie gern mehr ermutigen.|Ich#Zu Hause lesen wir jeden Abend zehn Minuten. Gibt es dafür Übungsblätter?|Frau Lindner#Ja, die gebe ich Ihnen am Freitag mit.";
 /* Graphit (Entwurfs-Empfehlung) */

@@ -28,9 +28,16 @@ struct RecordView: View {
                 .fixedSize(horizontal: false, vertical: true)
             bigTime
                 .padding(.top, 10)
-            liveText
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            // Nimmt genau den freien Platz; längerer Text läuft oben hinaus und blendet dort aus.
+            Color.clear
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .overlay(alignment: .bottomLeading) { liveText }
                 .clipped()
+                .mask(VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 44)
+                    Color.black
+                })
+                .padding(.top, 8)
                 .padding(.bottom, 24)
             levelBlock
             if isFailed {

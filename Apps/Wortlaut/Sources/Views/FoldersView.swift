@@ -175,7 +175,7 @@ struct FolderRow: View {
             Text(countText).font(.subheadline).foregroundStyle(P.muted).lineLimit(1)
             ConversationBand(band: band)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 14)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)

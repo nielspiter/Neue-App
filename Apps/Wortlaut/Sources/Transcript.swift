@@ -143,7 +143,9 @@ enum TranscriptSearch {
 
     /// Satzstück um den Treffer, höchstens etwa 40 Zeichen davor und 60 danach, an Wortgrenzen.
     static func snippet(_ text: String, around range: Range<String.Index>) -> String {
-        let start = text.index(range.lowerBound, offsetBy: -40, limitedBy: text.startIndex) ?? text.startIndex
+        var start = text.index(range.lowerBound, offsetBy: -40, limitedBy: text.startIndex) ?? text.startIndex
+        // Fehlen nur wenige Zeichen bis zum Anfang, den ganzen Anfang zeigen.
+        if text.distance(from: text.startIndex, to: start) <= 20 { start = text.startIndex }
         let end = text.index(range.upperBound, offsetBy: 60, limitedBy: text.endIndex) ?? text.endIndex
         var from = start, to = end
         if from > text.startIndex, let space = text[from..<range.lowerBound].firstIndex(of: " ") { from = text.index(after: space) }

@@ -57,17 +57,21 @@ enum DemoData {
             let text = parts.last ?? ""
             if let speaker, !speakers.contains(speaker) { speakers.append(speaker) }
             let length = Double(text.count) / 13
-            result.append(Segment(start: time, end: time + length, text: text, speaker: speaker, marked: result.count == 2))
+            result.append(Segment(start: time, end: time + length, text: text, speaker: speaker,
+                                  marked: key == "demo.1" && result.count == 2))
             time += length + next(0.8...2.5)
         }
+        // Die Vorlesung: eine Stimme trägt vor, ab und zu eine Frage aus dem Saal.
+        let isLecture = key == "demo.3"
         let fillers = T("demo.fill").split(separator: "|").map(String.init)
         var turn = 0
         while time < duration - 20 {
             // Der eine spricht länger, der andere antwortet kurz.
-            let length = min(turn % 2 == 0 ? next(25...130) : next(8...60), duration - time - 4)
-            let speaker = speakers.isEmpty ? nil : speakers[turn % speakers.count]
+            let asks = isLecture ? turn % 3 == 2 : turn % 2 == 1
+            let length = min(asks ? next(15...70) : next(isLecture ? 120...480 : 30...150), duration - time - 4)
+            let speaker = speakers.isEmpty ? nil : speakers[asks ? 1 % speakers.count : 0]
             result.append(Segment(start: time, end: time + length, text: fillers[turn % fillers.count], speaker: speaker,
-                                  marked: turn % 9 == 6))
+                                  marked: turn % 23 == 9))
             time += length + (next(0...10) > 8 ? next(12...40) : 1)
             turn += 1
         }

@@ -3,6 +3,22 @@ import Foundation
 import FoundationModels
 #endif
 
+/// Eine Zeile der Zusammenfassung: Stichpunkt oder eigene Zeile (z. B. eine Aufgabe).
+struct SummaryLine: Equatable {
+    var text: String
+    var isBullet: Bool
+
+    static func parse(_ summary: String) -> [SummaryLine] {
+        summary.split(whereSeparator: \.isNewline).compactMap { raw in
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            for sign in ["• ", "- ", "* ", "– "] where line.hasPrefix(sign) {
+                return SummaryLine(text: line.dropFirst(sign.count).trimmingCharacters(in: .whitespaces), isBullet: true)
+            }
+            return line.isEmpty ? nil : SummaryLine(text: line, isBullet: false)
+        }
+    }
+}
+
 /// Zusammenfassung nur mit Apples Sprachmodell **auf diesem iPhone** (iOS 26 und Apple Intelligence).
 /// Ohne dieses Modell gibt es keine Zusammenfassung; die App zeigt dann ehrlich die markierten Stellen.
 ///

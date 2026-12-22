@@ -31,7 +31,7 @@ struct ConversationBand: View {
         let middle = top + Self.height / 2
         context.fill(Path(CGRect(x: 0, y: middle - 1, width: size.width, height: 2)), with: .color(P.line))
 
-        let fields = max(1, Int(size.width / 4))
+        let fields = max(1, Int(size.width / 6))
         let step = size.width / CGFloat(fields)
         for run in band.runs(fields: fields) {
             let rect = CGRect(x: CGFloat(run.from) * step, y: top, width: CGFloat(run.to - run.from) * step - 1.5, height: Self.height)

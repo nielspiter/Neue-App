@@ -72,8 +72,9 @@ enum AppRecipe {
     static let theme: Theme = {
         var theme = Theme(
             accent: Palette.brick,
-            accentSecondary: Palette.fir,
-            onAccent: .white,
+            // Dieselbe Farbe: Verläufe des Kerns werden so zu einer ruhigen Fläche.
+            accentSecondary: Palette.brick,
+            onAccent: Palette.onBrick,
             fontDesign: .default,
             cornerRadius: 18,
             scanSymbol: "mic.fill",
