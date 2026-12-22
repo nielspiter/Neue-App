@@ -251,6 +251,7 @@
 "start.slot.stem" = "Łodyga";
 "start.today" = "Dziś";
 "start.today.count" = "Zadania: %d";
+"start.today.count.one" = "Zadania: %d";
 "start.today.none" = "Dziś nic nie trzeba podlewać.";
 "start.watered" = "Podlana";
 "start.watered.a11y" = "Oznacz %@ jako podlaną";

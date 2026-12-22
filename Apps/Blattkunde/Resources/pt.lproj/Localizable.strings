@@ -251,6 +251,7 @@
 "start.slot.stem" = "Caule";
 "start.today" = "Hoje";
 "start.today.count" = "%d tarefas";
+"start.today.count.one" = "%d tarefa";
 "start.today.none" = "Hoje não é preciso regar nada.";
 "start.watered" = "Regada";
 "start.watered.a11y" = "Marcar %@ como regada";

@@ -284,5 +284,6 @@
  "core.consent.stays.title": "Jardín y herbario se quedan en su iPhone",
  "core.consent.stays.lead": "Sin cuenta. Puede retirarlo cuando quiera en el perfil.",
  "core.consent.details.text": "Solo se envía lo que necesita el análisis, por ejemplo dónde está la planta. Su hogar se queda en su iPhone. Según las condiciones del servicio, las solicitudes no se usan para entrenar la IA. Cuánto tiempo las conserva el servicio figura en su política de privacidad.",
- "core.consent.fine": "Sin su consentimiento no se envía ninguna foto."
+ "core.consent.fine": "Sin su consentimiento no se envía ninguna foto.",
+ "start.today.count.one": "%d tarea"
 }

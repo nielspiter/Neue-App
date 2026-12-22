@@ -251,6 +251,7 @@
 "start.slot.stem" = "Tige";
 "start.today" = "Aujourd’hui";
 "start.today.count" = "%d tâches";
+"start.today.count.one" = "%d tâche";
 "start.today.none" = "Rien à arroser aujourd’hui.";
 "start.watered" = "Arrosée";
 "start.watered.a11y" = "Marquer %@ comme arrosée";

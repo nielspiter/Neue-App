@@ -284,5 +284,6 @@
  "core.consent.stays.title": "Tuin en herbarium blijven op uw iPhone",
  "core.consent.stays.lead": "Geen account. Altijd in te trekken via het profiel.",
  "core.consent.details.text": "Alleen wat de analyse nodig heeft wordt meegestuurd, bijvoorbeeld waar de plant staat. Uw huishouden blijft op uw iPhone. Volgens de voorwaarden van de dienst worden verzoeken niet gebruikt om de AI te trainen. Hoe lang de dienst verzoeken bewaart, staat in zijn privacybeleid.",
- "core.consent.fine": "Zonder uw toestemming wordt geen foto verstuurd."
+ "core.consent.fine": "Zonder uw toestemming wordt geen foto verstuurd.",
+ "start.today.count.one": "%d taak"
 }

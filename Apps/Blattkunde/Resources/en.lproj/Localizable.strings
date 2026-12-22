@@ -251,6 +251,7 @@
 "start.slot.stem" = "Stem";
 "start.today" = "Today";
 "start.today.count" = "%d tasks";
+"start.today.count.one" = "%d task";
 "start.today.none" = "Nothing needs watering today.";
 "start.watered" = "Watered";
 "start.watered.a11y" = "Mark %@ as watered";

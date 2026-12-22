@@ -92,7 +92,7 @@ struct StartView: View {
                     .font(.system(size: 15))
                     .foregroundStyle(Herb.mute)
             } else {
-                SectionHead(title: T("start.today"), trailing: T("start.today.count", dueToday.count))
+                SectionHead(title: T("start.today"), trailing: T(dueToday.count == 1 ? "start.today.count.one" : "start.today.count", dueToday.count))
                     .padding(.bottom, 4)
                 ForEach(Array(dueToday.prefix(4).enumerated()), id: \.element.id) { index, plant in
                     HStack(spacing: 12) {

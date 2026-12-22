@@ -284,5 +284,6 @@
  "core.consent.stays.title": "Ogród i zielnik zostają na iPhonie",
  "core.consent.stays.lead": "Bez konta. Wycofanie w każdej chwili w profilu.",
  "core.consent.details.text": "Wysyłane jest tylko to, czego potrzebuje analiza, np. gdzie rośnie roślina. Dane o domownikach zostają na iPhonie. Zgodnie z warunkami usługi zapytania nie służą do trenowania AI. Jak długo usługa je przechowuje, opisuje jej polityka prywatności.",
- "core.consent.fine": "Bez zgody żadne zdjęcie nie zostanie wysłane."
+ "core.consent.fine": "Bez zgody żadne zdjęcie nie zostanie wysłane.",
+ "start.today.count.one": "Zadania: %d"
 }

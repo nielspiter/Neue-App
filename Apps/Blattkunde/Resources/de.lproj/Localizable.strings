@@ -251,6 +251,7 @@
 "start.slot.stem" = "Stamm";
 "start.today" = "Heute";
 "start.today.count" = "%d Aufgaben";
+"start.today.count.one" = "%d Aufgabe";
 "start.today.none" = "Heute muss nichts gegossen werden.";
 "start.watered" = "Gegossen";
 "start.watered.a11y" = "%@ als gegossen markieren";

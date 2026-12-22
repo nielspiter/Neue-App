@@ -251,6 +251,7 @@
 "start.slot.stem" = "Stam";
 "start.today" = "Vandaag";
 "start.today.count" = "%d taken";
+"start.today.count.one" = "%d taak";
 "start.today.none" = "Vandaag hoeft er niets water te krijgen.";
 "start.watered" = "Water gegeven";
 "start.watered.a11y" = "%@ markeren als water gegeven";

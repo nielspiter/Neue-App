@@ -251,6 +251,7 @@
 "start.slot.stem" = "Fusto";
 "start.today" = "Oggi";
 "start.today.count" = "%d attività";
+"start.today.count.one" = "%d attività";
 "start.today.none" = "Oggi non c’è niente da annaffiare.";
 "start.watered" = "Annaffiata";
 "start.watered.a11y" = "Segna %@ come annaffiata";

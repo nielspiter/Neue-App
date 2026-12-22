@@ -50,6 +50,7 @@ T = {
 "start.photo": ("Foto aufnehmen", "Take photo"),
 "start.today": ("Heute", "Today"),
 "start.today.count": ("%d Aufgaben", "%d tasks"),
+"start.today.count.one": ("%d Aufgabe", "%d task"),
 "start.today.none": ("Heute muss nichts gegossen werden.", "Nothing needs watering today."),
 "start.latest": ("Zuletzt bestimmt", "Last identified"),
 "start.light": ("Lichtmesser", "Light meter"),

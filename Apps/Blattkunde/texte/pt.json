@@ -284,5 +284,6 @@
  "core.consent.stays.title": "Jardim e herbário ficam no seu iPhone",
  "core.consent.stays.lead": "Sem conta. Pode retirar a qualquer momento no perfil.",
  "core.consent.details.text": "Só é enviado o que a análise precisa, por exemplo onde está a planta. O seu agregado fica no iPhone. Segundo as condições do serviço, os pedidos não são usados para treinar a IA. Quanto tempo o serviço os guarda consta da sua política de privacidade.",
- "core.consent.fine": "Sem o seu consentimento nenhuma foto é enviada."
+ "core.consent.fine": "Sem o seu consentimento nenhuma foto é enviada.",
+ "start.today.count.one": "%d tarefa"
 }

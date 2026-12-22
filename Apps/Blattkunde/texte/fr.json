@@ -284,5 +284,6 @@
  "core.consent.stays.title": "Jardin et herbier restent sur votre iPhone",
  "core.consent.stays.lead": "Sans compte. Retrait à tout moment dans le profil.",
  "core.consent.details.text": "Seul ce dont l'analyse a besoin est envoyé, par exemple l'endroit où pousse la plante. Votre foyer reste sur votre iPhone. Selon les conditions du service, les requêtes ne servent pas à entraîner l'IA. La durée de conservation est décrite dans sa politique de confidentialité.",
- "core.consent.fine": "Aucune photo n'est envoyée sans votre accord."
+ "core.consent.fine": "Aucune photo n'est envoyée sans votre accord.",
+ "start.today.count.one": "%d tâche"
 }

@@ -284,5 +284,6 @@
  "core.consent.stays.title": "Giardino ed erbario restano sull'iPhone",
  "core.consent.stays.lead": "Senza account. Revoca in qualsiasi momento nel profilo.",
  "core.consent.details.text": "Viene inviato solo ciò che serve all'analisi, ad esempio dove si trova la pianta. Il suo nucleo familiare resta sull'iPhone. Secondo le condizioni del servizio, le richieste non vengono usate per addestrare l'IA. Per quanto tempo il servizio le conserva è indicato nella sua informativa sulla privacy.",
- "core.consent.fine": "Senza il suo consenso non viene inviata nessuna foto."
+ "core.consent.fine": "Senza il suo consenso non viene inviata nessuna foto.",
+ "start.today.count.one": "%d attività"
 }

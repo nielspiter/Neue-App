@@ -173,9 +173,10 @@ struct Tape: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: 1, style: .continuous)
-            .fill(Herb.tape.opacity(0.94))
+            .fill(Herb.tape)
             .frame(width: width, height: 6)
-            .shadow(color: .black.opacity(0.06), radius: 1, y: 0.5)
+            .overlay(RoundedRectangle(cornerRadius: 1, style: .continuous).strokeBorder(Color.black.opacity(0.06), lineWidth: 0.5))
+            .shadow(color: .black.opacity(0.12), radius: 1.5, y: 1)
             .rotationEffect(.degrees(angle))
             .accessibilityHidden(true)
     }
@@ -328,7 +329,8 @@ struct ToxicBand: View {
 
     private var detail: String {
         let help = T("tox.band.help")
-        guard !toxicity.note.isEmpty else { return help }
+        // Steht der Hinweis allein, beginnt er groß („Im Zweifel …“).
+        guard !toxicity.note.isEmpty else { return help.prefix(1).uppercased() + help.dropFirst() }
         // Nach einem ganzen Satz beginnt der Hinweis groß („… Rachen. Im Zweifel …“).
         let note = toxicity.note.trimmingCharacters(in: .whitespaces)
         let endsSentence = note.last.map { ".!?".contains($0) } ?? false
