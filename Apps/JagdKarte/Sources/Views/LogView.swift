@@ -45,6 +45,7 @@ struct LogView: View {
                     .listRowBackground(Color.clear)
                 }
             }
+            .listSectionSpacing(.compact)  // Lauf 4 (D14): keine Lücke zwischen Umschalter und Karte
             .navigationTitle(T("tab.log"))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

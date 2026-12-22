@@ -948,8 +948,8 @@
   "en": "My hunting grounds"
  },
  "me.facilityCount": {
-  "de": "Einrichtungen: %d",
-  "en": "Facilities: %d"
+  "de": "%d Sitze und Einrichtungen",
+  "en": "%d stands and facilities"
  },
  "me.hectares": {
   "de": "%@ ha",

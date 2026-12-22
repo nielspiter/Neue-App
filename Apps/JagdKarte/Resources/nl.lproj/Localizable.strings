@@ -236,7 +236,7 @@
 "me.facilities" = "Voorzieningen";
 "me.entries" = "Invoer";
 "me.section.reviere" = "Mijn jachtvelden";
-"me.facilityCount" = "Voorzieningen: %d";
+"me.facilityCount" = "%d hoogzitten en voorzieningen";
 "me.hectares" = "%@ ha";
 "me.noReviere" = "Nog geen jachtveld. Teken het op de kaart.";
 "me.rename" = "Jachtveld hernoemen";

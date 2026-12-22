@@ -236,7 +236,7 @@
 "me.facilities" = "Instalações";
 "me.entries" = "Registos";
 "me.section.reviere" = "As minhas zonas de caça";
-"me.facilityCount" = "Instalações: %d";
+"me.facilityCount" = "%d postos e instalações";
 "me.hectares" = "%@ ha";
 "me.noReviere" = "Ainda sem zona de caça. Desenha-a no mapa.";
 "me.rename" = "Mudar nome da zona de caça";

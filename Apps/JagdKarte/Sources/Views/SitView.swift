@@ -38,6 +38,7 @@ struct SitView: View {
                 VStack(alignment: .leading, spacing: PremiumMetrics.section) {
                     bestSeatDial
                     headline
+                    weatherAttribution
                     seatSection
                     if day != nil {
                         lightCard
@@ -108,13 +109,13 @@ struct SitView: View {
             VStack(spacing: 12) {
                 ZStack {
                     // Büchsenlicht als Außenbogen 6 pt in #FFC400: so viel Licht bleibt heute noch.
-                    Circle().stroke(AppRecipe.hairline, lineWidth: 6).frame(width: 244, height: 244)
+                    Circle().stroke(AppRecipe.hairline, lineWidth: 6).frame(width: 220, height: 220)
                     Circle().trim(from: 0, to: lightLeft)
                         .stroke(Color(red: 1, green: 0xC4 / 255, blue: 0), style: StrokeStyle(lineWidth: 6, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                        .frame(width: 244, height: 244)
+                        .frame(width: 220, height: 220)
                         .accessibilityHidden(true)
-                    WindCompass(good: best.goodWinds, wind: dir, size: 220)
+                    WindCompass(good: best.goodWinds, wind: dir, size: 196)  // Lauf 4 (D21): weitere Sitze ohne Scrollen sichtbar
                 }
                 .padding(.top, 8)
                 VStack(spacing: 4) {
@@ -187,6 +188,17 @@ struct SitView: View {
         if !isToday { return T("wind.forecastHour", shown.date.clock) }
         let source = wind.fromForecast ? T("wind.bft.apple", shown.strength) : T("wind.bft", shown.strength)
         return wind.updatedAt.map { source + " · " + $0.clock } ?? source  // D15: einzeilig, keine Uhrzeit-Waise
+    }
+
+    /// Pflichthinweis Apple Wetter dort, wo Apple-Wind gezeigt wird.
+    @ViewBuilder private var weatherAttribution: some View {
+        if wind.fromForecast, let a = wind.attribution {
+            HStack {
+                AsyncImage(url: a.combinedMarkLightURL) { $0.resizable().scaledToFit() } placeholder: { Color.clear }.frame(height: 12)
+                Spacer()
+                Link(T("wind.legal"), destination: a.legalPageURL).font(.system(size: 13))
+            }
+        }
     }
 
     // MARK: Licht

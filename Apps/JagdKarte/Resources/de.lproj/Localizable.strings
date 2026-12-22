@@ -236,7 +236,7 @@
 "me.facilities" = "Einrichtungen";
 "me.entries" = "Einträge";
 "me.section.reviere" = "Meine Reviere";
-"me.facilityCount" = "Einrichtungen: %d";
+"me.facilityCount" = "%d Sitze und Einrichtungen";
 "me.hectares" = "%@ ha";
 "me.noReviere" = "Noch kein Revier. Zeichne es auf der Karte.";
 "me.rename" = "Revier umbenennen";

@@ -61,6 +61,8 @@ struct HarvestForm: View {
     @State private var pickPlace = false
     /// Designprüfung D6: je Schritt eine Frage – Geschlecht und Alter erst nach der Wildart.
     @State private var speciesPicked = false
+    /// Vom Formular selbst vorgeschlagener Sitz (Umkreis 150 m); ein anders gewählter Sitz bestimmt den Ort (Lauf 4, P2).
+    @State private var autoSeat: UUID?
 
     var body: some View {
         NavigationStack {
@@ -137,7 +139,7 @@ struct HarvestForm: View {
                     }
                     if coord == nil { PlaceRow(text: nil) { pickPlace = true } }
                 } footer: {
-                    Text(T("form.place.short"))  // Designprüfung D13: eine Zeile statt drei
+                    Text(seatName != nil ? T("form.place.short") : "")  // D13: eine Zeile, nur wenn der Ort wirklich vom Sitz kommt
                 }
                 Section {
                     PhotosPicker(selection: $photoItem, matching: .images) {
@@ -148,6 +150,7 @@ struct HarvestForm: View {
                     Text(T("form.photo.footer"))
                 }
             }
+            .listSectionSpacing(.compact)  // Lauf 4 (D13): weniger Leerraum bis „Welches Wild?“
             .navigationTitle(editing == nil ? T("entry.harvest") : T("form.edit.harvest"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -176,6 +179,7 @@ struct HarvestForm: View {
         loaded = true
         guard let h = editing else {
             seat = facilityID ?? nearestSeat()?.id
+            autoSeat = facilityID == nil ? seat : nil
             return
         }
         speciesPicked = true
@@ -197,7 +201,8 @@ struct HarvestForm: View {
             if let seat, seat != h.facilityID, let f = facilities.first(where: { $0.id == seat }) { return f.coord }
             return h.coord
         }
-        if let seat, let f = facilities.first(where: { $0.id == seat }), start == nil { return f.coord }
+        // Lauf 4 (P2): ein im Formular gewählter Sitz bestimmt den Ort – auch wenn [+] einen Startpunkt mitgab.
+        if let seat, let f = facilities.first(where: { $0.id == seat }), start == nil || seat != autoSeat || seat == facilityID { return f.coord }
         return startCoord(start, location: location, reviere: reviere)
     }
 
@@ -301,12 +306,12 @@ struct SightingForm: View {
 
     private var coord: Coord? {
         if let picked { return picked }
-        if start == nil, let seat, let f = facilities.first(where: { $0.id == seat }) { return f.coord }
+        if let seat, let f = facilities.first(where: { $0.id == seat }) { return f.coord }  // Lauf 4 (P2): gewählter Sitz bestimmt den Ort
         return startCoord(start, location: location, reviere: reviere)
     }
 
     private var placeText: String? {
-        if picked == nil, start == nil, let id = seat, let f = facilities.first(where: { $0.id == id }) { return f.name }
+        if picked == nil, let id = seat, let f = facilities.first(where: { $0.id == id }) { return f.name }
         return coord.map(coordText)
     }
 

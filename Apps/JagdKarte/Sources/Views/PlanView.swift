@@ -7,7 +7,7 @@ import PhotoCore
 struct PlanView: View {
     let onContinue: () -> Void
 
-    private let steps = ["plan.s1", "plan.s2", "plan.s3", "plan.s4"]
+    private let steps = ["plan.s1", "plan.s2", "plan.s3", "plan.s4"]  // Unterzeile je Schritt: <Schlüssel>.d (Lauf 4, D23)
 
     var body: some View {
         VStack(alignment: .leading, spacing: PremiumMetrics.section) {
@@ -15,7 +15,7 @@ struct PlanView: View {
                 .padding(.top, PremiumMetrics.section)
             PlanMap()
                 .frame(maxWidth: .infinity)
-                .frame(height: 220)
+                .frame(height: 260)
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 14) {
@@ -23,7 +23,10 @@ struct PlanView: View {
                     HStack(alignment: .firstTextBaseline, spacing: 14) {
                         Text("\(item.offset + 1)").font(.system(size: 15, weight: .semibold)).monospacedDigit()
                             .foregroundStyle(AppRecipe.ink).frame(width: 18, alignment: .leading)
-                        Text(T(item.element)).font(.system(size: 17))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T(item.element)).font(.system(size: 17))
+                            Text(T(item.element + ".d")).font(.system(size: 15)).foregroundStyle(.secondary)
+                        }
                     }
                 }
             }

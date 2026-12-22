@@ -7,8 +7,7 @@ Fachwörter je Sprache sind aus den App-Texten übernommen (`strings_gen.py` fü
 damit Store und App gleich heißen.
 
 Regeln für diesen Text:
-- Nur beschreiben, was in `Sources/` gebaut ist. Nicht gebaut und darum nicht beworben: Wind-Vorhersage (Wind wird von Hand
-  gesetzt, `WindStore.swift`), Jagdzeiten (erst mit geprüfter Tabelle je Land), Heatmap nach Tageszeit, Abschussplan, Teilen mit
+- Nur beschreiben, was in `Sources/` gebaut ist. Wind aus Apple Wetter ist gebaut (auf Wunsch, `WindStore.swift`, Prüfung 22.12.). Nicht gebaut und darum nicht beworben: Jagdzeiten (erst mit geprüfter Tabelle je Land), Heatmap nach Tageszeit, Abschussplan, Teilen mit
   Mitjägern, Webversion, Abgleich zwischen Geräten.
 - Daten nur auf dem iPhone: kein Konto, keine Analyse-Dienste, keine KI, nichts an eigene Server. Das Kartenbild lädt Apple-Karten
   (braucht Netz). Nie „Offline-Karten“ versprechen; erlaubt ist „Deine Einträge gehen auch ohne Netz“.
@@ -61,7 +60,7 @@ DIE KARTE
 • Tipp auf einen Sitz: wohin dein Geruch beim heutigen Wind zieht, Entfernungsringe 100–300 m, letzte Erlegung und Sichtung.
 
 WELCHER SITZ PASST HEUTE?
-Für jeden Sitz wählst du die guten Windrichtungen, den Wind des Tages setzt du von Hand. Die Karte zeigt jeden Sitz grün, gelb oder rot, mit Begründung. Eine Wind-Vorhersage ist noch nicht eingebaut.
+Für jeden Sitz wählst du die guten Windrichtungen, den Wind des Tages setzt du von Hand. Die Karte zeigt jeden Sitz grün, gelb oder rot, mit Begründung. Auf Wunsch kommt der Wind aus Apple Wetter, auch für die nächsten Tage (dazu geht nur die gerundete Reviermitte an Apple).
 
 ANSITZ HEUTE
 Sonnenauf- und -untergang, Büchsenlicht als Richtwert (bürgerliche Dämmerung), Nachtzeit nach § 19 BJagdG als Hinweis und die Mondphase. Auf dem iPhone gerechnet, auch ohne Netz. Maßgeblich sind Sicht und Landesrecht.
@@ -109,7 +108,7 @@ THE MAP
 • Tap a stand: where your scent drifts in today's wind, rings at 100–300 m, last harvest and sighting.
 
 WHICH STAND FITS TODAY?
-For each stand you choose the good wind directions; you set today's wind by hand. The map shows every stand in green, yellow or red, with the reason. A wind forecast is not built in yet.
+For each stand you choose the good wind directions; you set today's wind by hand. The map shows every stand in green, yellow or red, with the reason. If you like, the wind comes from Apple Weather, also for the coming days (only the rounded centre of your ground is sent to Apple).
 
 HUNT TODAY
 Sunrise and sunset, shooting light as a guide (civil twilight), night time under German hunting law (§ 19 BJagdG) as a note, and the moon phase. Calculated on your iPhone, even offline. Visibility and local law decide.
@@ -157,7 +156,7 @@ LA CARTE
 • Touche un poste : où part ton odeur avec le vent du jour, cercles 100–300 m, dernier prélèvement et dernière observation.
 
 QUEL POSTE CONVIENT AUJOURD'HUI ?
-Pour chaque poste, tu choisis les bonnes directions du vent ; le vent du jour, tu le règles à la main. La carte montre chaque poste en vert, jaune ou rouge, avec la raison. Les prévisions de vent ne sont pas encore intégrées.
+Pour chaque poste, tu choisis les bonnes directions du vent ; le vent du jour, tu le règles à la main. La carte montre chaque poste en vert, jaune ou rouge, avec la raison. Si tu le souhaites, le vent vient de Météo Apple, aussi pour les jours suivants (seul le centre arrondi du territoire est envoyé à Apple).
 
 AFFÛT DU JOUR
 Lever et coucher du soleil, lumière de tir indicative (crépuscule civil), nuit selon le § 19 BJagdG (loi allemande) à titre indicatif et phase de lune. Calculé sur l'iPhone, même hors ligne. La visibilité et le droit local font foi.
@@ -205,7 +204,7 @@ EL MAPA
 • Toca un puesto: hacia dónde va tu olor con el viento de hoy, anillos de 100–300 m, última captura y último avistamiento.
 
 ¿QUÉ PUESTO ENCAJA HOY?
-Para cada puesto eliges los vientos favorables; el viento del día lo fijas a mano. El mapa muestra cada puesto en verde, amarillo o rojo, con el motivo. La previsión del viento aún no está incluida.
+Para cada puesto eliges los vientos favorables; el viento del día lo fijas a mano. El mapa muestra cada puesto en verde, amarillo o rojo, con el motivo. Si quieres, el viento llega de El Tiempo de Apple, también para los próximos días (solo se envía a Apple el centro redondeado del coto).
 
 ESPERA DE HOY
 Salida y puesta del sol, luz de tiro orientativa (crepúsculo civil), noche según el § 19 BJagdG (ley alemana) como aviso y fase lunar. Calculado en el iPhone, también sin conexión. Mandan la visibilidad y la normativa local.
@@ -253,7 +252,7 @@ LA MAPPA
 • Tocca una postazione: dove va il tuo odore con il vento di oggi, cerchi 100–300 m, ultimo abbattimento e avvistamento.
 
 QUALE POSTAZIONE VA BENE OGGI?
-Per ogni postazione scegli i venti favorevoli; il vento del giorno lo imposti a mano. La mappa mostra ogni postazione in verde, giallo o rosso, con il motivo. Le previsioni del vento non sono ancora incluse.
+Per ogni postazione scegli i venti favorevoli; il vento del giorno lo imposti a mano. La mappa mostra ogni postazione in verde, giallo o rosso, con il motivo. Se vuoi, il vento arriva da Meteo Apple, anche per i giorni successivi (ad Apple va solo il centro arrotondato della riserva).
 
 ASPETTO DI OGGI
 Alba e tramonto, luce di tiro indicativa (crepuscolo civile), notte secondo il § 19 BJagdG (legge tedesca) come indicazione e fase lunare. Calcolato sull'iPhone, anche offline. Contano la visibilità e la legge locale.
@@ -301,7 +300,7 @@ O MAPA
 • Toca num posto: para onde vai o teu cheiro com o vento de hoje, anéis de 100–300 m, último abate e avistamento.
 
 QUE POSTO SERVE HOJE?
-Para cada posto escolhes as direções de vento boas; o vento do dia defines à mão. O mapa mostra cada posto a verde, amarelo ou vermelho, com o motivo. A previsão do vento ainda não está incluída.
+Para cada posto escolhes as direções de vento boas; o vento do dia defines à mão. O mapa mostra cada posto a verde, amarelo ou vermelho, com o motivo. Se quiseres, o vento vem do Tempo da Apple, também para os próximos dias (só o centro arredondado da zona vai para a Apple).
 
 ESPERA HOJE
 Nascer e pôr do sol, luz de tiro indicativa (crepúsculo civil), noite segundo o § 19 BJagdG (lei alemã) como nota e fase da lua. Calculado no iPhone, também sem rede. Decidem a visibilidade e a lei local.
@@ -349,7 +348,7 @@ DE KAART
 • Tik op een hoogzit: waar je geur bij de wind van vandaag heen trekt, ringen 100–300 m, laatste afschot en waarneming.
 
 WELKE HOOGZIT PAST VANDAAG?
-Per hoogzit kies je de goede windrichtingen; de wind van vandaag stel je met de hand in. De kaart toont elke hoogzit groen, geel of rood, met de reden. Een windvoorspelling zit er nog niet in.
+Per hoogzit kies je de goede windrichtingen; de wind van vandaag stel je met de hand in. De kaart toont elke hoogzit groen, geel of rood, met de reden. Als je wilt, komt de wind van Apple Weer, ook voor de komende dagen (alleen het afgeronde midden van je jachtveld gaat naar Apple).
 
 AANZIT VANDAAG
 Zonsopgang en zonsondergang, schietlicht als richtwaarde (burgerlijke schemering), nachttijd volgens § 19 BJagdG (Duitse jachtwet) als hint en de maanfase. Berekend op je iPhone, ook zonder internet. Doorslaggevend zijn zicht en de plaatselijke wet.
@@ -397,7 +396,7 @@ MAPA
 • Stuknij ambonę: dokąd idzie twój zapach przy dzisiejszym wietrze, pierścienie 100–300 m, ostatni odstrzał i obserwacja.
 
 KTÓRA AMBONA PASUJE DZIŚ?
-Dla każdej ambony wybierasz dobre kierunki wiatru; dzisiejszy wiatr ustawiasz ręcznie. Mapa pokazuje każdą ambonę na zielono, żółto lub czerwono, z uzasadnieniem. Prognozy wiatru jeszcze nie ma w aplikacji.
+Dla każdej ambony wybierasz dobre kierunki wiatru; dzisiejszy wiatr ustawiasz ręcznie. Mapa pokazuje każdą ambonę na zielono, żółto lub czerwono, z uzasadnieniem. Na życzenie wiatr pochodzi z Pogody Apple, także na kolejne dni (do Apple trafia tylko zaokrąglony środek łowiska).
 
 ZASIADKA DZIŚ
 Wschód i zachód słońca, światło do strzału orientacyjnie (zmierzch cywilny), pora nocna wg § 19 BJagdG (niemieckie prawo łowieckie) jako wskazówka i faza księżyca. Liczone na iPhonie, także bez sieci. Decydują widoczność i prawo lokalne.

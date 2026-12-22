@@ -223,7 +223,7 @@
  "me.facilities": "Installations",
  "me.entries": "Entrées",
  "me.section.reviere": "Mes territoires",
- "me.facilityCount": "Installations : %d",
+ "me.facilityCount": "%d postes et installations",
  "me.hectares": "%@ ha",
  "me.noReviere": "Pas encore de territoire. Dessine-le sur la carte.",
  "me.rename": "Renommer le territoire",

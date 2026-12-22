@@ -150,7 +150,7 @@ struct MapScreen: View {
                     let c = Coord(ctx.region.center)
                     mapCenter = c
                     span = ctx.region.span.latitudeDelta
-                    focus.center = span < 0.5 ? c : nil
+                    focus.center = span < 0.05 ? c : nil  // Lauf 4: nur nah genug (etwa 5 km) gilt die Kartenmitte als Ort
                 }
                 .overlay {
                     if drawing || moving != nil { Crosshair().allowsHitTesting(false) }
@@ -288,11 +288,8 @@ struct MapScreen: View {
         let second = [dusk.map { "\(T("sit.lightUntil")) \($0.clock)" }, stamp].compactMap { $0 }.joined(separator: " · ")
         return Button { showWind = true } label: {
             HStack(spacing: 12) {
-                Image(systemName: "wind")
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(AppRecipe.onSignal)
-                    .frame(width: 44, height: 44)
-                    .background(AppRecipe.signal, in: Circle())
+                // Designprüfung D18: Markenzeichen Windfahne statt Wetter-Symbol im gelben Kreis.
+                WindFlagBadge(wind: wind.direction, fit: seatsGood > 0 ? .good : (wind.direction == nil ? .unknown : .bad), size: 44)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     if let w = wind.direction {
@@ -408,12 +405,17 @@ struct MapScreen: View {
     /// Nachprüfung D3: Namen, die sich auf dem Bildschirm überdecken würden, ausblenden – passende Sitze haben Vorrang.
     private func hiddenNames(_ proxy: MapProxy) -> Set<UUID> {
         let order = facilities.sorted { ($0.kind.isSeat ? 0 : 1, $0.fit(wind.direction)) < ($1.kind.isSeat ? 0 : 1, $1.fit(wind.direction)) }
-        var placed: [CGRect] = []
+        // Lauf 4 (D19): Pins und der Auswahlring zählen als Hindernis, Abstand 6 pt.
+        var placed: [CGRect] = facilities.compactMap { f in
+            guard let p = proxy.convert(f.coord.clCoordinate, to: .local) else { return nil }
+            let r: CGFloat = f.id == selectedID ? 34 : (f.kind.isSeat ? 19 : 15)
+            return CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)
+        }
         var hidden: Set<UUID> = []
         for f in order {
             guard let p = proxy.convert(f.coord.clCoordinate, to: .local) else { continue }
             let w = CGFloat(f.name.count) * 7.5 + 16
-            let box = CGRect(x: p.x - w / 2, y: p.y + 16, width: w, height: 18)
+            let box = CGRect(x: p.x - w / 2, y: p.y + (f.kind.isSeat ? 19 : 15) + 6, width: w, height: 18).insetBy(dx: -3, dy: -3)
             if placed.contains(where: { $0.intersects(box) }) { hidden.insert(f.id) } else { placed.append(box) }
         }
         return hidden

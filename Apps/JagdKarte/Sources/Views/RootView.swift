@@ -141,7 +141,7 @@ struct EntryMenu: View {
                         HStack(spacing: 14) {
                             // Designprüfung D17: Symbole frei stehend 22 pt statt im runden Kästchen; Abschuss als einziges in Akzentfarbe.
                             Image(systemName: kind.symbol).font(.system(size: 22, weight: .medium))
-                                .foregroundStyle(kind == .harvest ? Color(red: 0xB8 / 255, green: 0x86 / 255, blue: 0x0B / 255) : AppRecipe.ink)
+                                .foregroundStyle(AppRecipe.ink)  // Lauf 4 (D20): eine Akzentfarbe, kein Gold
                                 .frame(width: 32)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(kind.title).jkRole(.bodyStrong).foregroundStyle(.primary)

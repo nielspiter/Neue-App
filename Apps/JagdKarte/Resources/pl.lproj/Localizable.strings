@@ -236,7 +236,7 @@
 "me.facilities" = "Urządzenia";
 "me.entries" = "Wpisy";
 "me.section.reviere" = "Moje łowiska";
-"me.facilityCount" = "Urządzenia: %d";
+"me.facilityCount" = "%d ambon i urządzeń";
 "me.hectares" = "%@ ha";
 "me.noReviere" = "Brak łowiska. Narysuj je na mapie.";
 "me.rename" = "Zmień nazwę łowiska";

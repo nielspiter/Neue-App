@@ -89,9 +89,7 @@ struct ProfileScreen: View {
                         Button { openURL(support) } label: { Label(T("me.support"), systemImage: "questionmark.circle") }
                     }
                     Button(T("me.deleteAll"), role: .destructive) { confirmDelete = true }
-                } footer: {
-                    Text(T("me.privacy.footer"))
-                }
+                }  // Lauf 4 (D16): eine Fußnote weniger
             }
             .tint(AppRecipe.ink)  // Designprüfung D12: Knöpfe in Tinte statt Orange
             .navigationTitle(T("tab.me"))

@@ -250,7 +250,7 @@ struct WindCompass: View {
                 let tip = CGPoint(x: c.x + cos(a) * r * 0.8, y: c.y + sin(a) * r * 0.8)
                 let tail = CGPoint(x: c.x - cos(a) * r * 0.55, y: c.y - sin(a) * r * 0.55)
                 var shaft = Path(); shaft.move(to: tail); shaft.addLine(to: tip)
-                ctx.stroke(shaft, with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: max(2, r * 0.05), lineCap: .round))
+                ctx.stroke(shaft, with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: min(max(2, r * 0.05), 2.5), lineCap: .round))
                 let l = a + .pi * 0.82, rr = r * 0.32
                 var head = Path()
                 head.move(to: tip)
@@ -262,5 +262,33 @@ struct WindCompass: View {
         }
         .frame(width: size, height: size)
         .accessibilityLabel(fit.title)
+    }
+}
+
+/// Markenzeichen Windfahne (Designprüfung D18): weißer Kreis mit 40°-Keil in die Richtung, in die die Witterung zieht.
+struct WindFlagBadge: View {
+    let wind: WindDir?
+    var fit: WindFit = .good
+    var size: CGFloat = 44
+
+    var body: some View {
+        Canvas { ctx, sz in
+            let c = CGPoint(x: sz.width / 2, y: sz.height / 2), r = min(sz.width, sz.height) / 2 - 1
+            let ring = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
+            ctx.fill(ring, with: .color(Color(uiColor: .systemBackground)))
+            ctx.stroke(ring, with: .color(Color(uiColor: .separator)), lineWidth: 1)
+            if let wind {
+                let a = Angle.degrees(wind.scentDegrees - 90).radians, half = Angle.degrees(20).radians
+                for (outer, alpha) in [(0.92, 0.28), (0.6, 0.6)] {
+                    var p = Path()
+                    p.move(to: c)
+                    p.addArc(center: c, radius: r * outer, startAngle: .radians(a - half), endAngle: .radians(a + half), clockwise: false)
+                    p.closeSubpath()
+                    ctx.fill(p, with: .color(AppRecipe.flagColor(fit == .unknown ? .good : fit).opacity(alpha)))
+                }
+            }
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x - 3, y: c.y - 3, width: 6, height: 6)), with: .color(AppRecipe.ink))
+        }
+        .frame(width: size, height: size)
     }
 }
