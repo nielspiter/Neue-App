@@ -210,36 +210,92 @@
  ],
  "Blattkunde": [
   {
-   "name": "demo-monstera",
-   "search": "Monstera deliciosa leaf"
+   "name": "demo-monstera2",
+   "search": "Monstera"
   },
   {
-   "name": "demo-basilikum",
-   "search": "Ocimum basilicum basil pot"
+   "name": "demo-monstera3",
+   "search": "Swiss cheese plant houseplant"
+  },
+  {
+   "name": "demo-monstera4",
+   "search": "Monstera deliciosa"
+  },
+  {
+   "name": "demo-basilikum2",
+   "search": "basil plant"
+  },
+  {
+   "name": "demo-basilikum3",
+   "search": "Ocimum basilicum"
   },
   {
    "name": "demo-zitrone",
-   "search": "Citrus limon lemon tree fruit"
+   "search": "lemon tree"
+  },
+  {
+   "name": "demo-zitrone2",
+   "search": "Citrus limon"
+  },
+  {
+   "name": "demo-zitrone3",
+   "search": "lemon tree pot"
   },
   {
    "name": "demo-farn",
-   "search": "Adiantum raddianum maidenhair fern"
+   "search": "Adiantum"
+  },
+  {
+   "name": "demo-farn2",
+   "search": "maidenhair fern"
+  },
+  {
+   "name": "demo-farn3",
+   "search": "fern houseplant"
   },
   {
    "name": "demo-weihnachtsstern",
-   "search": "Euphorbia pulcherrima poinsettia"
+   "search": "poinsettia"
+  },
+  {
+   "name": "demo-weihnachtsstern2",
+   "search": "Euphorbia pulcherrima"
   },
   {
    "name": "demo-ahorn",
-   "search": "Acer platanoides leaf"
+   "search": "Norway maple"
+  },
+  {
+   "name": "demo-ahorn2",
+   "search": "maple leaf"
+  },
+  {
+   "name": "demo-ahorn3",
+   "search": "Acer platanoides"
   },
   {
    "name": "demo-salbei",
-   "search": "Salvia pratensis flower"
+   "search": "Salvia pratensis"
+  },
+  {
+   "name": "demo-salbei2",
+   "search": "meadow sage"
+  },
+  {
+   "name": "demo-salbei3",
+   "search": "sage flowers"
   },
   {
    "name": "demo-gelbe-blaetter",
-   "search": "yellow leaves houseplant overwatering"
+   "search": "yellowing leaves"
+  },
+  {
+   "name": "demo-gelbe-blaetter2",
+   "search": "chlorosis leaf"
+  },
+  {
+   "name": "demo-gelbe-blaetter3",
+   "search": "yellow leaf houseplant"
   }
  ]
 }
