@@ -99,7 +99,7 @@ Muster: Wiederwert (Zweig claude/project-thread-e4wcma, `qa/boersen-formulare.js
 | 56 | Rasenrat | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Rasenrat.md)) |
 | 57 | Restlos | project-thread-hebc7k | nur DE/EN, wenig Tests (12), alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Restlos.md)) |
 | 58 | Spurenfrei | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Spurenfrei.md)) |
-| 59 | Stilfaden | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · offen · Design bewertet ([Bericht](design/Stilfaden.md)) |
+| 59 | Stilfaden | project-thread-hebc7k | nur DE/EN, alter Aufbau, nie nach neuem Maßstab überarbeitet | **Z2** · **in Arbeit Z2 seit 22.12. 18:57 Wien (3 Prüfung › Nr. 17–21, vorgezogen beim Warten auf Macs; Zweig claude/pruefung-stilfaden)** · Design bewertet ([Bericht](design/Stilfaden.md)) |
 
 Verkaufsklar ist in Wiederwert aufgegangen (PORTFOLIO.md) und wird nicht einzeln geprüft.
 
