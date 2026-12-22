@@ -1327,6 +1327,18 @@
   "de": "Sicherung als Textdatei, ohne Fotos.",
   "en": "Backup as a text file, without photos."
  },
+ "form.place.short": {
+  "de": "Ort und Zeit vom Sitz übernommen – tippen zum Ändern.",
+  "en": "Place and time taken from the stand – tap to change."
+ },
+ "law.short": {
+  "de": "Nach deutschem Recht; AT/CH eigene Regeln.",
+  "en": "Per German law; AT/CH have their own rules."
+ },
+ "sit.lightRing": {
+  "de": "Gelber Bogen: Büchsenlicht, das heute noch bleibt",
+  "en": "Yellow arc: shooting light left today"
+ },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
   "en": "VentoMap shows your location on the map and uses it for new entries. It is saved on your iPhone only."

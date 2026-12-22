@@ -136,13 +136,13 @@ struct EntryMenu: View {
                 ForEach([EntryKind.harvest, .sighting, .facility, .revier]) { kind in
                     Button { onPick(kind) } label: {
                         HStack(spacing: 14) {
-                            Image(systemName: kind.symbol).font(.body.weight(.semibold))
-                                .foregroundStyle(kind == .harvest ? AppRecipe.onSignal : AppRecipe.ink)
-                                .frame(width: 40, height: 40)
-                                .background(kind == .harvest ? AnyShapeStyle(AppRecipe.signal) : AnyShapeStyle(Color(uiColor: .tertiarySystemFill)), in: Circle())
+                            // Designprüfung D17: Symbole frei stehend 22 pt statt im runden Kästchen; Abschuss als einziges in Akzentfarbe.
+                            Image(systemName: kind.symbol).font(.system(size: 22, weight: .medium))
+                                .foregroundStyle(kind == .harvest ? Color(red: 0xB8 / 255, green: 0x86 / 255, blue: 0x0B / 255) : AppRecipe.ink)
+                                .frame(width: 32)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(kind.title).jkRole(.bodyStrong).foregroundStyle(.primary)
-                                Text(kind.detail).jkRole(.note).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.85)
+                                Text(kind.detail).font(.system(size: 13)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.85)
                             }
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right").foregroundStyle(.tertiary).accessibilityHidden(true)
@@ -151,7 +151,7 @@ struct EntryMenu: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    if kind != .revier { Divider().padding(.leading, 70) }
+                    if kind != .revier { Divider().padding(.leading, 62) }
                 }
             }
             .jkCard()

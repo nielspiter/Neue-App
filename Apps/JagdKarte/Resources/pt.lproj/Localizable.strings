@@ -331,3 +331,6 @@
 "form.whichGame" = "Que caça?";
 "form.todayAt" = "hoje %@";
 "me.backup.short" = "Cópia em ficheiro de texto, sem fotos.";
+"form.place.short" = "Local e hora do posto – toca para alterar.";
+"law.short" = "Segundo o direito alemão; AT/CH têm regras próprias.";
+"sit.lightRing" = "Arco amarelo: luz de tiro que resta hoje";

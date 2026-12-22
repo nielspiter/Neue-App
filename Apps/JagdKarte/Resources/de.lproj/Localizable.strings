@@ -331,3 +331,6 @@
 "form.whichGame" = "Welches Wild?";
 "form.todayAt" = "heute %@";
 "me.backup.short" = "Sicherung als Textdatei, ohne Fotos.";
+"form.place.short" = "Ort und Zeit vom Sitz übernommen – tippen zum Ändern.";
+"law.short" = "Nach deutschem Recht; AT/CH eigene Regeln.";
+"sit.lightRing" = "Gelber Bogen: Büchsenlicht, das heute noch bleibt";

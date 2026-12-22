@@ -47,7 +47,7 @@ struct LogView: View {
             }
             .navigationTitle(T("tab.log"))
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Picker(T("log.year"), selection: $year) {
                             ForEach(years, id: \.self) { Text(HuntingYear.title(startYear: $0)).tag($0) }
@@ -94,8 +94,9 @@ struct LogView: View {
             // Balken mit der Aufschlüsselung nach Geschlecht und Altersklasse (Vorlage für die Meldung, Verbesserung aus der Bewertung).
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("\(yearHarvests.count)").font(JKFont.display(56)).monospacedDigit()
-                    Text(T("log.pieces")).jkRole(.bodyStrong).foregroundStyle(.secondary)
+                    // Designprüfung D14: eine Zahlenschrift (Semibold) wie die Zahlen je Wildart.
+                    Text("\(yearHarvests.count)").font(JKFont.heading(44)).monospacedDigit()
+                    Text(T("log.pieces")).font(.system(size: 17)).foregroundStyle(.secondary)
                 }
                 ForEach(perSpecies) { item in
                     VStack(alignment: .leading, spacing: 6) {
@@ -124,7 +125,7 @@ struct LogView: View {
             .padding(.vertical, 6)
         } footer: {
             // Nachprüfung P6: Jagdjahr nach deutschem Recht – für Österreich und die Schweiz kennzeichnen.
-            Text(T("log.year.footer", HuntingYear.title(startYear: year)) + " " + T("law.deOnly"))
+            Text(T("log.year.footer", HuntingYear.title(startYear: year)) + " · " + T("law.short"))
         }
     }
 

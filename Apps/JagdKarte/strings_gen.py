@@ -199,6 +199,9 @@ S = {
  "form.whichGame": ("Welches Wild?", "Which game?"),
  "form.todayAt": ("heute %@", "today %@"),
  "me.backup.short": ("Sicherung als Textdatei, ohne Fotos.", "Backup as a text file, without photos."),
+ "form.place.short": ("Ort und Zeit vom Sitz übernommen – tippen zum Ändern.", "Place and time taken from the stand – tap to change."),
+ "law.short": ("Nach deutschem Recht; AT/CH eigene Regeln.", "Per German law; AT/CH have their own rules."),
+ "sit.lightRing": ("Gelber Bogen: Büchsenlicht, das heute noch bleibt", "Yellow arc: shooting light left today"),
 }
 
 PLIST = {

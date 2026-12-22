@@ -137,7 +137,7 @@ struct HarvestForm: View {
                     }
                     if coord == nil { PlaceRow(text: nil) { pickPlace = true } }
                 } footer: {
-                    Text(T("form.place.footer"))
+                    Text(T("form.place.short"))  // Designprüfung D13: eine Zeile statt drei
                 }
                 Section {
                     PhotosPicker(selection: $photoItem, matching: .images) {

@@ -135,7 +135,7 @@ struct MapScreen: View {
                             Annotation(f.name, coordinate: f.coord.clCoordinate) {
                                 Button { selectedID = f.id } label: {
                                     FacilityPin(facility: f, wind: wind.direction, selected: f.id == selectedID,
-                                                showName: f.id == selectedID || ((f.kind.isSeat || near) && !hidden.contains(f.id)))
+                                                showName: f.id == selectedID || !hidden.contains(f.id))  // D17: jedes Zeichen beschriftet, Überdeckung blendet aus
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -185,7 +185,7 @@ struct MapScreen: View {
             }
             .padding(.horizontal, PremiumMetrics.outer)
             // D1: untere Karten 12 pt über dem Karten-Logo von Apple, damit es ganz lesbar bleibt.
-            .padding(.bottom, 34)
+            .padding(.bottom, 46)
         }
         .mapScope(mapScope)
         .onAppear(perform: frameCamera)

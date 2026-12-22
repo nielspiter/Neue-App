@@ -59,8 +59,6 @@ struct ProfileScreen: View {
                 }
                 Section {
                     LanguagePicker()
-                } footer: {
-                    Text(T("me.language.footer"))
                 }
                 Section {
                     // D12: Sichern und Einlesen als Zeilen mit Pfeil statt Knöpfen im Kasten.
@@ -247,7 +245,7 @@ struct RevierOutline: View {
                 if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
             }
             path.closeSubpath()
-            ctx.fill(path, with: .color(AppRecipe.signalTint))
+            ctx.fill(path, with: .color(AppRecipe.revierFill))  // Designprüfung D16: kühles Grün statt Creme
             ctx.stroke(path, with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
             let dot = max(4, min(size.width, size.height) * 0.07)
             for p in seats {
@@ -255,6 +253,6 @@ struct RevierOutline: View {
                 ctx.fill(Path(ellipseIn: CGRect(x: pt.x - dot / 2, y: pt.y - dot / 2, width: dot, height: dot)), with: .color(AppRecipe.ink))
             }
         }
-        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(AppRecipe.previewGround, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }

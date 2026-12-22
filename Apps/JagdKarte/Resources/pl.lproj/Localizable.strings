@@ -331,3 +331,6 @@
 "form.whichGame" = "Jaka zwierzyna?";
 "form.todayAt" = "dziś %@";
 "me.backup.short" = "Kopia jako plik tekstowy, bez zdjęć.";
+"form.place.short" = "Miejsce i czas z ambony – dotknij, aby zmienić.";
+"law.short" = "Według prawa niemieckiego; AT/CH mają własne przepisy.";
+"sit.lightRing" = "Żółty łuk: pozostałe dziś światło do strzału";

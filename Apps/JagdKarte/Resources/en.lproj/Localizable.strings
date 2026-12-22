@@ -331,3 +331,6 @@
 "form.whichGame" = "Which game?";
 "form.todayAt" = "today %@";
 "me.backup.short" = "Backup as a text file, without photos.";
+"form.place.short" = "Place and time taken from the stand – tap to change.";
+"law.short" = "Per German law; AT/CH have their own rules.";
+"sit.lightRing" = "Yellow arc: shooting light left today";

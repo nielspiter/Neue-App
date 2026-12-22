@@ -332,5 +332,8 @@
  "list.or": "of",
  "form.whichGame": "Welk wild?",
  "form.todayAt": "vandaag %@",
- "me.backup.short": "Back-up als tekstbestand, zonder foto’s."
+ "me.backup.short": "Back-up als tekstbestand, zonder foto’s.",
+ "form.place.short": "Plaats en tijd van de hoogzit – tik om te wijzigen.",
+ "law.short": "Volgens Duits recht; AT/CH hebben eigen regels.",
+ "sit.lightRing": "Gele boog: resterend schietlicht vandaag"
 }

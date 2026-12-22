@@ -47,7 +47,7 @@ private struct PlanMap: View {
             var border = Path()
             border.addLines([pt(0.18, 0.18), pt(0.62, 0.10), pt(0.84, 0.36), pt(0.78, 0.84), pt(0.34, 0.90), pt(0.12, 0.56)])
             border.closeSubpath()
-            ctx.fill(border, with: .color(AppRecipe.signal.opacity(0.08)))
+            ctx.fill(border, with: .color(AppRecipe.revierFill))
             ctx.stroke(border, with: .color(AppRecipe.ink), lineWidth: 2.5)
             let seats: [(CGPoint, WindFit)] = [(pt(0.32, 0.36), .good), (pt(0.58, 0.62), .good), (pt(0.66, 0.28), .bad)]
             // Wind aus Südwest: Witterung zieht nach Nordosten (45°, Bildschirm: nach rechts oben).

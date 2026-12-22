@@ -90,7 +90,7 @@ struct SitView: View {
 
     private var footer: String {
         // Nachprüfung R2: ohne Bundesland-Wahl immer sagen, dass hier deutsches Recht gilt (AT/CH haben eigene Regeln).
-        return T("sit.footer") + " " + T("law.deOnly")
+        return T("sit.footer") + " " + T("law.short")
     }
 
     /// Anteil des Büchsenlichts, der heute noch bleibt (für den Bogen um den Kompass).
@@ -118,7 +118,7 @@ struct SitView: View {
                 }
                 .padding(.top, 8)
                 VStack(spacing: 4) {
-                    Text(T("sit.best")).jkRole(.note).foregroundStyle(.secondary)
+                    Text(T("sit.best")).font(.system(size: 15, weight: .medium)).foregroundStyle(.secondary)
                     Text(best.name).font(JKFont.heading(30)).lineLimit(1).minimumScaleFactor(0.6)
                     if let symbol = fit.symbol {
                         Label(fit.title, systemImage: symbol).jkRole(.bodyStrong).foregroundStyle(AppRecipe.color(fit))
@@ -126,7 +126,11 @@ struct SitView: View {
                         Text(isToday ? T("sit.reason.noWind") : T("sit.wind.unknownDay")).jkRole(.bodyStrong).foregroundStyle(.secondary)
                     }
                 }
-                .padding(.bottom, 8)
+                // Designprüfung R3: der gelbe Bogen braucht eine Erklärung.
+                if day != nil {
+                    Label(T("sit.lightRing"), systemImage: "circle.dashed").font(.system(size: 13)).foregroundStyle(.secondary)
+                }
+                Spacer().frame(height: 4)
             }
             .frame(maxWidth: .infinity)
             .padding(16)
@@ -182,7 +186,7 @@ struct SitView: View {
         guard let shown else { return isToday ? T("sit.wind.manual") : T("sit.wind.unknownDay.note") }
         if !isToday { return T("wind.forecastHour", shown.date.clock) }
         let source = wind.fromForecast ? T("wind.bft.apple", shown.strength) : T("wind.bft", shown.strength)
-        return wind.updatedAt.map { source + " · " + T("wind.asOf", $0.clock) } ?? source
+        return wind.updatedAt.map { source + " · " + $0.clock } ?? source  // D15: einzeilig, keine Uhrzeit-Waise
     }
 
     // MARK: Licht

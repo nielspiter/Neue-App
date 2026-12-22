@@ -38,6 +38,12 @@ enum AppRecipe {
     static let bad = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 1.0, green: 0.45, blue: 0.47, alpha: 1) : UIColor(red: 0xAD / 255, green: 0x0A / 255, blue: 0x22 / 255, alpha: 1) })
 
+    /// Revierfläche in Vorschauen #E6F0E9 (dunkel #1E2B23) und deren Grund #F2F4F3 – Designprüfung D16, kein Creme.
+    static let revierFill = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x1E / 255, green: 0x2B / 255, blue: 0x23 / 255, alpha: 1) : UIColor(red: 0xE6 / 255, green: 0xF0 / 255, blue: 0xE9 / 255, alpha: 1) })
+    static let previewGround = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x1C / 255, green: 0x1C / 255, blue: 0x1E / 255, alpha: 1) : UIColor(red: 0xF2 / 255, green: 0xF4 / 255, blue: 0xF3 / 255, alpha: 1) })
+
     /// Feine Linie unausgewählter Auswahl-Knöpfe #D5DADD (Designprüfung D6).
     static let chipLine = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0x3A / 255, green: 0x3C / 255, blue: 0x42 / 255, alpha: 1) : UIColor(red: 0xD5 / 255, green: 0xDA / 255, blue: 0xDD / 255, alpha: 1) })

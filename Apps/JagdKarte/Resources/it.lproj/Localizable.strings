@@ -331,3 +331,6 @@
 "form.whichGame" = "Quale selvaggina?";
 "form.todayAt" = "oggi %@";
 "me.backup.short" = "Backup come file di testo, senza foto.";
+"form.place.short" = "Luogo e ora presi dalla postazione – tocca per cambiare.";
+"law.short" = "Secondo il diritto tedesco; AT/CH hanno regole proprie.";
+"sit.lightRing" = "Arco giallo: luce di tiro rimasta oggi";

@@ -331,3 +331,6 @@
 "form.whichGame" = "¿Qué pieza?";
 "form.todayAt" = "hoy %@";
 "me.backup.short" = "Copia en archivo de texto, sin fotos.";
+"form.place.short" = "Lugar y hora tomados del puesto: toca para cambiar.";
+"law.short" = "Según el derecho alemán; AT/CH tienen sus propias normas.";
+"sit.lightRing" = "Arco amarillo: luz de tiro que queda hoy";

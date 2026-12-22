@@ -331,3 +331,6 @@
 "form.whichGame" = "Quel gibier ?";
 "form.todayAt" = "aujourd’hui %@";
 "me.backup.short" = "Sauvegarde en fichier texte, sans photos.";
+"form.place.short" = "Lieu et heure repris du poste – touche pour modifier.";
+"law.short" = "Selon le droit allemand ; AT/CH ont leurs propres règles.";
+"sit.lightRing" = "Arc jaune : lumière de tir restante aujourd’hui";
