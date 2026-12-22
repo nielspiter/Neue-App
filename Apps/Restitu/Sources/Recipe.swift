@@ -104,7 +104,7 @@ enum Palette {
     static let bad = dynamic(0xB91C1C, 0xF87171)
     static let line = dynamic(0xECEDF0, 0x26272E)
     /// Platzhalter in Eingabefeldern (≥ 3:1 auf Weiß).
-    static let placeholder = dynamic(0x9CA3AF, 0x6B7280)
+    static let placeholder = dynamic(0x8E8E93, 0x8E8E93)  // ≥3:1 auf Weiß (3,3:1) und auf Dunkel
     static let paper = dynamic(0xFFFFFF, 0x0B0B0F)
     static let card = dynamic(0xF6F7F9, 0x16171C)
     static let radius: CGFloat = 20
