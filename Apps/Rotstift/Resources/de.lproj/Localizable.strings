@@ -150,6 +150,7 @@
 "follow.discuss.action" = "Haben wir besprochen";
 "follow.understand" = "Fehler verstehen";
 "follow.understand.d" = "%d Aufgaben mit Fehlern: Erklärung fürs Kind gemeinsam lesen.";
+"follow.understand.d.one" = "1 Aufgabe mit Fehlern: Erklärung fürs Kind gemeinsam lesen.";
 "follow.understand.none" = "Keine Fehler, nur loben!";
 "follow.understand.action" = "Verstanden";
 "follow.practice" = "Üben";
@@ -444,7 +445,7 @@
 "source.page" = "Seite %d von %d";
 "close.title" = "Arbeit speichern?";
 "close.body" = "Diese Korrektur ist schon gezählt. Ohne Speichern sind Ergebnis und deine Entscheidungen weg.";
-"close.body.demo" = "Beispiel-Ergebnis: Hier wird nichts gezählt. Ohne Speichern sind Ergebnis und deine Entscheidungen weg.";
+"close.body.demo" = "Beispiel-Ergebnis. Ohne Speichern sind dieses Ergebnis und deine Entscheidungen weg.";
 "close.save" = "Speichern";
 "close.discard" = "Verwerfen";
 "close.keep" = "Weiter ansehen";

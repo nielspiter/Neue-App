@@ -150,6 +150,7 @@
 "follow.discuss.action" = "Hebben we besproken";
 "follow.understand" = "Fouten begrijpen";
 "follow.understand.d" = "%d opdrachten met fouten: lees de uitleg voor het kind samen.";
+"follow.understand.d.one" = "1 opdracht met fouten: lees de uitleg voor het kind samen.";
 "follow.understand.none" = "Geen fouten, alleen prijzen!";
 "follow.understand.action" = "Begrepen";
 "follow.practice" = "Oefenen";
@@ -444,7 +445,7 @@
 "source.page" = "Pagina %d van %d";
 "close.title" = "Dit werk bewaren?";
 "close.body" = "Deze correctie is al geteld. Zonder bewaren zijn het resultaat en je beslissingen weg.";
-"close.body.demo" = "Voorbeeldresultaat: hier wordt niets geteld. Zonder bewaren zijn het resultaat en je beslissingen weg.";
+"close.body.demo" = "Voorbeeldresultaat. Zonder bewaren zijn dit resultaat en je beslissingen weg.";
 "close.save" = "Bewaren";
 "close.discard" = "Weggooien";
 "close.keep" = "Verder bekijken";

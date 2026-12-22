@@ -150,6 +150,7 @@
 "follow.discuss.action" = "Já falámos";
 "follow.understand" = "Perceber os erros";
 "follow.understand.d" = "%d exercícios com erros: leiam juntos a explicação para a criança.";
+"follow.understand.d.one" = "1 exercício com erros: leiam juntos a explicação para a criança.";
 "follow.understand.none" = "Sem erros, só elogios!";
 "follow.understand.action" = "Percebido";
 "follow.practice" = "Praticar";
@@ -444,7 +445,7 @@
 "source.page" = "Página %d de %d";
 "close.title" = "Guardar este trabalho?";
 "close.body" = "Esta correção já foi contada. Sem guardar, o resultado e as tuas decisões perdem-se.";
-"close.body.demo" = "Resultado de exemplo: aqui nada é contado. Sem guardar, o resultado e as tuas decisões perdem-se.";
+"close.body.demo" = "Resultado de exemplo. Sem guardar, este resultado e as tuas decisões perdem-se.";
 "close.save" = "Guardar";
 "close.discard" = "Descartar";
 "close.keep" = "Continuar a ver";

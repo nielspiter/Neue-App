@@ -99,13 +99,27 @@ struct OpenCheckCard: View {
 struct SheetPhotoStrip: View {
     let images: [UIImage]
     var height: CGFloat = 300
+    /// Gesetzt: das Blatt wird unten auf den Inhalt zugeschnitten (bis zum letzten Zeichen), höchstens `height`,
+    /// mindestens dieser Wert (Rotstift-D11: leere Heftlinien kosten sonst Platz über dem Hauptknopf).
+    var minHeight: CGFloat? = nil
     /// Zeichen je Aufgabe; leer = keine (ältere Arbeiten, Beispiel-Modus mit eigenem Foto).
     var marks: [PhotoMark] = []
     /// Tippen auf ein Zeichen: Index der Aufgabe.
     var onMarkTap: (Int) -> Void = { _ in }
     let onTap: () -> Void
+    @State private var width: CGFloat = 0
+
+    /// Gezeigte Höhe: ohne `minHeight` fest, sonst bis knapp unter das tiefste Zeichen (ohne Zeichen `minHeight`).
+    private var shownHeight: CGFloat {
+        guard let minHeight else { return height }
+        guard width > 0, let first = images.first, first.size.width > 0, !marks.isEmpty else { return min(height, minHeight) }
+        let fullHeight = width * first.size.height / first.size.width
+        let bottom = CGFloat(marks.map(\.y).max() ?? 0) * fullHeight + PhotoMarkLayout.size + 16
+        return min(height, max(minHeight, bottom))
+    }
 
     var body: some View {
+        let height = shownHeight
         Group {
             if images.count > 1 {
                 TabView {
@@ -128,6 +142,13 @@ struct SheetPhotoStrip: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: height)
+        .background {
+            GeometryReader { geo in
+                Color.clear
+                    .onAppear { width = geo.size.width }
+                    .onChange(of: geo.size.width) { _, newWidth in width = newWidth }
+            }
+        }
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.secondary.opacity(0.2)))
         .overlay(alignment: .bottomTrailing) {
@@ -148,7 +169,7 @@ struct SheetPhotoStrip: View {
     private func page(_ image: UIImage, index: Int) -> some View {
         Color.white
             .frame(maxWidth: .infinity)
-            .frame(height: height)
+            .frame(height: shownHeight)
             .overlay(alignment: .top) {
                 Image(uiImage: image).resizable().scaledToFill()
             }
@@ -194,7 +215,74 @@ struct PhotoMark: Identifiable, Equatable {
     }
 }
 
-/// Legt die Zeichen genau so über das Foto, wie `page` es zeigt (füllend, oben bündig, waagerecht mittig).
+/// Wo die Zeichen auf einer Seite stehen (Rotstift-D7): in einer eigenen Randspalte neben der längsten Antwort,
+/// nie auf einer Antwort, und mit mindestens `minGap` pt senkrechtem Abstand zueinander.
+enum PhotoMarkLayout {
+    /// Ein gesetztes Zeichen und sein Mittelpunkt in der Ansicht.
+    struct Placed: Identifiable {
+        let mark: PhotoMark
+        let point: CGPoint
+        var id: Int { mark.id }
+    }
+
+    /// Zeichengröße und Mindestabstand (Mitte zu Mitte, senkrecht) in pt.
+    static let size: CGFloat = 18
+    static let minGap: CGFloat = 20
+
+    /// Position jedes sichtbaren Zeichens in der Ansicht (`view` groß), wenn das Bild füllend, oben bündig und waagerecht
+    /// mittig gezeigt wird. Zeichen, die unterhalb oder oberhalb des sichtbaren Ausschnitts lägen, fehlen im Ergebnis.
+    static func positions(_ marks: [PhotoMark], imageSize: CGSize, view: CGSize) -> [Placed] {
+        guard !marks.isEmpty, imageSize.width > 0, imageSize.height > 0, view.width > 0, view.height > 0 else { return [] }
+        let scale = max(view.width / imageSize.width, view.height / imageSize.height)
+        let shownWidth = imageSize.width * scale
+        let shownHeight = imageSize.height * scale
+        let left = (view.width - shownWidth) / 2
+        let half = size / 2
+        let minX = half + 4
+        let maxX = view.width - half - 4
+        let step = size + 6
+
+        // Randspalte rechts der längsten Antwort; passt sie dort nicht hin, links vor der am weitesten links stehenden.
+        let rightmost = marks.map(\.x).max() ?? 0
+        let leftmost = marks.map(\.x).min() ?? 0
+        var column = left + CGFloat(rightmost + 0.06) * shownWidth + half
+        var direction: CGFloat = 1
+        if column > maxX {
+            let leftColumn = left + CGFloat(leftmost - 0.06) * shownWidth - half
+            if leftColumn >= minX {
+                column = leftColumn
+                direction = -1
+            } else {
+                column = maxX
+                direction = -1
+            }
+        }
+        column = min(max(column, minX), maxX)
+
+        var placed: [Placed] = []
+        func free(_ point: CGPoint) -> Bool {
+            placed.allSatisfy { abs($0.point.x - point.x) >= size + 2 || abs($0.point.y - point.y) >= minGap }
+        }
+        for mark in marks.sorted(by: { $0.y == $1.y ? $0.order < $1.order : $0.y < $1.y }) {
+            let wanted = CGFloat(mark.y) * shownHeight
+            // Erst in der Spalte, dann eine Spalte weiter nach außen; geht beides nicht, rutscht das Zeichen nach unten.
+            let options = [column, column + direction * step].filter { $0 >= minX && $0 <= maxX }
+            var point = CGPoint(x: column, y: wanted)
+            if let x = options.first(where: { free(CGPoint(x: $0, y: wanted)) }) {
+                point.x = x
+            } else {
+                var y = wanted
+                while !free(CGPoint(x: column, y: y)) { y += minGap / 2 }
+                point.y = y
+            }
+            guard point.y > half && point.y < view.height - half else { continue }
+            placed.append(Placed(mark: mark, point: point))
+        }
+        return placed
+    }
+}
+
+/// Legt die Zeichen über das Foto, wie `page` es zeigt (füllend, oben bündig, waagerecht mittig), Lage aus `PhotoMarkLayout`.
 struct PhotoMarksOverlay: View {
     let marks: [PhotoMark]
     let imageSize: CGSize
@@ -203,41 +291,48 @@ struct PhotoMarksOverlay: View {
     /// Bildschirmfotos zeigen die Zeichen gleich fertig (sonst hielte das Foto einen halben Strich fest).
     @State private var drawn = UserDefaults.standard.bool(forKey: "shotScan")
 
-    private let size: CGFloat = 26
-
     var body: some View {
         GeometryReader { geo in
-            let width = geo.size.width
-            let height = geo.size.height
-            let scale: CGFloat = (imageSize.width > 0 && imageSize.height > 0)
-                ? max(width / imageSize.width, height / imageSize.height) : 0
-            let shownWidth = imageSize.width * scale
-            let shownHeight = imageSize.height * scale
-            let left = (width - shownWidth) / 2
+            let placed = PhotoMarkLayout.positions(marks, imageSize: imageSize, view: geo.size)
             ZStack(alignment: .topLeading) {
-                ForEach(marks) { mark in
-                    // Rechts neben die Antwort, wie ein Lehrer am Rand der Zeile; nie über den Rand hinaus.
-                    let answerX: CGFloat = left + CGFloat(mark.x) * shownWidth
-                    let x: CGFloat = min(max(answerX + size * 1.3, size / 2 + 4), width - size / 2 - 4)
-                    let y: CGFloat = CGFloat(mark.y) * shownHeight
-                    if scale > 0 && y > size / 2 && y < height - size / 2 {
-                        Button { Haptics.tick(); onTap(mark.task) } label: {
-                            HandMark(kind: mark.kind, variant: mark.task % 3)
-                                .trim(from: 0, to: drawn ? 1 : 0)
-                                .stroke(AppRecipe.coral, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                                .frame(width: size, height: size)
-                                .animation(reduceMotion ? nil : Animation.easeOut(duration: 0.3).delay(0.2 + Double(mark.order) * 0.25), value: drawn)
-                                .frame(width: 44, height: 44)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .position(x: x, y: y)
+                ForEach(placed) { item in
+                    Button { Haptics.tick(); onTap(item.mark.task) } label: {
+                        HandMark(kind: item.mark.kind, variant: item.mark.task % 3)
+                            .trim(from: 0, to: drawn ? 1 : 0)
+                            .stroke(AppRecipe.coral, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                            .frame(width: PhotoMarkLayout.size, height: PhotoMarkLayout.size)
+                            .animation(reduceMotion ? nil : Animation.easeOut(duration: 0.3).delay(0.2 + Double(item.mark.order) * 0.25), value: drawn)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .position(x: item.point.x, y: item.point.y)
                 }
             }
-            .frame(width: width, height: height, alignment: .topLeading)
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
         .onAppear { drawn = true }
+    }
+}
+
+/// Handgezogene Einkreisung wie vom Lehrer um die Note (Markenzeichen „Rotstift-Note“, Rotstift-D8):
+/// leicht schief, offen mit kleinem Überstand. Strich in Koralle, 2 pt.
+struct HandCircle: Shape {
+    var variant = 0
+
+    func path(in rect: CGRect) -> Path {
+        let offsets: [CGFloat] = [0, 0.03, -0.025]
+        let j = offsets[abs(variant) % 3]
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height)
+        }
+        var path = Path()
+        path.move(to: p(0.7, 0.06 + j))
+        path.addCurve(to: p(0.03, 0.52), control1: p(0.36, -0.04), control2: p(0.02, 0.18 + j))
+        path.addCurve(to: p(0.54, 0.98), control1: p(0.04, 0.86), control2: p(0.28, 1.0))
+        path.addCurve(to: p(0.98, 0.46 - j), control1: p(0.84, 0.96), control2: p(1.0, 0.72))
+        path.addCurve(to: p(0.42, 0.04), control1: p(0.96, 0.18), control2: p(0.7, 0.0 + j))
+        return path
     }
 }
 

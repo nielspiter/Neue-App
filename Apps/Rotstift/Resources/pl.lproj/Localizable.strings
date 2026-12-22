@@ -150,6 +150,7 @@
 "follow.discuss.action" = "Omówione";
 "follow.understand" = "Zrozumieć błędy";
 "follow.understand.d" = "Zadania z błędami: %d. Przeczytajcie razem wyjaśnienie dla dziecka.";
+"follow.understand.d.one" = "Zadania z błędami: 1. Przeczytajcie razem wyjaśnienie dla dziecka.";
 "follow.understand.none" = "Bez błędów, tylko chwalić!";
 "follow.understand.action" = "Zrozumiane";
 "follow.practice" = "Ćwiczyć";
@@ -444,7 +445,7 @@
 "source.page" = "Strona %d z %d";
 "close.title" = "Zapisać tę pracę?";
 "close.body" = "Ta korekta została już policzona. Bez zapisania wynik i twoje decyzje przepadną.";
-"close.body.demo" = "Przykładowy wynik: tutaj nic nie jest liczone. Bez zapisania wynik i twoje decyzje przepadną.";
+"close.body.demo" = "Przykładowy wynik. Bez zapisania ten wynik i twoje decyzje przepadną.";
 "close.save" = "Zapisz";
 "close.discard" = "Odrzuć";
 "close.keep" = "Oglądaj dalej";

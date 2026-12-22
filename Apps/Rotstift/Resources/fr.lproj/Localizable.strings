@@ -150,6 +150,7 @@
 "follow.discuss.action" = "On en a parlé";
 "follow.understand" = "Comprendre les erreurs";
 "follow.understand.d" = "%d exercices avec erreurs : lisez ensemble l'explication pour l'enfant.";
+"follow.understand.d.one" = "1 exercice avec erreurs : lisez ensemble l'explication pour l'enfant.";
 "follow.understand.none" = "Aucune erreur, que des félicitations !";
 "follow.understand.action" = "Compris";
 "follow.practice" = "S'entraîner";
@@ -444,7 +445,7 @@
 "source.page" = "Page %d sur %d";
 "close.title" = "Enregistrer ce devoir ?";
 "close.body" = "Cette correction est déjà comptée. Sans enregistrer, le résultat et vos décisions sont perdus.";
-"close.body.demo" = "Résultat d'exemple : rien n'est compté ici. Sans enregistrer, le résultat et vos décisions sont perdus.";
+"close.body.demo" = "Résultat d'exemple. Sans enregistrer, ce résultat et vos décisions sont perdus.";
 "close.save" = "Enregistrer";
 "close.discard" = "Supprimer";
 "close.keep" = "Continuer à regarder";

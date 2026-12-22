@@ -46,7 +46,7 @@ struct FolderView: View {
                             } header: {
                                 Label(T("folder.open", open.count), systemImage: "questionmark.circle")
                                     .font(.system(.footnote, weight: .semibold))
-                                    .foregroundStyle(Color(hex: 0xB86E00))
+                                    .foregroundStyle(Color.coralText)
                             }
                         }
                         ForEach(subjects, id: \.self) { subject in
@@ -120,7 +120,7 @@ struct CorrectionRow: View {
                     Text(correction.createdAt.shortDay)
                     if !large { Text("·") }
                     if FollowUp.isComplete(correction) {
-                        Label(T("row.done"), systemImage: "checkmark.circle.fill").foregroundStyle(Color(hex: 0x2E8B57))
+                        Label(T("row.done"), systemImage: "checkmark.circle.fill").foregroundStyle(Color.verdictRight)
                     } else {
                         Text(T("row.open"))
                     }
@@ -145,7 +145,7 @@ struct CorrectionRow: View {
     private var trailingText: some View {
         Text(correction.isSettled ? T("task.points", correction.pointsAwarded.points, correction.pointsMax.points) : T("state.open.read"))
             .font(.system(.caption, weight: .semibold)).monospacedDigit()
-            .foregroundStyle(correction.isSettled ? Color.secondary : Color(hex: 0xB86E00))
+            .foregroundStyle(correction.isSettled ? Color.secondary : Color.coralText)
     }
 }
 
@@ -353,7 +353,7 @@ struct ProgressScreen: View {
                                     Text("·")
                                     Label(trend > 0 ? T("progress.trend.up", abs(trend).points) : T("progress.trend.down", abs(trend).points),
                                           systemImage: trend > 0 ? "arrow.up.right" : "arrow.down.right")
-                                        .foregroundStyle(trend > 0 ? Color(hex: 0x2E8B57) : Color(hex: 0xD9822B))
+                                        .foregroundStyle(trend > 0 ? Color.verdictRight : Color.coralText)
                                 }
                             }
                             .font(.system(.caption))

@@ -196,7 +196,7 @@ struct HomeView: View {
     }
 }
 
-/// Was links in einer Zeile auf „Heute“ steht: das Ergebnis als Ring oder ein Zeichen im Kreis.
+/// Was links in einer Zeile auf „Heute“ steht: das Ergebnis eingekreist (Rotstift-D8) oder ein Zeichen im Kreis.
 enum HomeRowLeading {
     case score(Correction)
     case symbol(String, open: Bool)
@@ -280,27 +280,26 @@ struct HomeRow: View {
     }
 }
 
-/// Ergebnis einer Arbeit als Ring (Rotstift-D4): Note oder Prozent in der Mitte, Füllstand als Bogen in Graphit;
-/// noch offen (unsicher gelesen): nur ein Punkt in Koralle.
+/// Ergebnis einer Arbeit als eingekreiste Zahl (Markenzeichen „Rotstift-Note“, Rotstift-D8): Note oder Prozent,
+/// handgezogen in Koralle umkreist wie vom Lehrer (statt Prozentring); noch offen (unsicher gelesen): nur ein Punkt in Koralle.
+/// Name bleibt `ScoreRing`, damit alle Aufrufer gleich bleiben.
 struct ScoreRing: View {
     let correction: Correction
     var size: CGFloat = 40
 
     var body: some View {
         ZStack {
-            Circle().strokeBorder(Color.hairline, lineWidth: 1.5)
             if correction.isSettled {
-                Circle()
-                    .inset(by: 0.75)
-                    .trim(from: 0, to: max(0.02, min(1, correction.percent / 100)))
-                    .stroke(Color.primary, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
+                HandCircle(variant: Int(correction.createdAt.timeIntervalSinceReferenceDate.rounded()) % 3)
+                    .stroke(AppRecipe.coral, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .rotationEffect(.degrees(-6))
+                    .padding(1)
                 Text(label)
                     .font(.system(size: 16, weight: .semibold, design: .rounded))
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                    .padding(5)
+                    .padding(6)
             } else {
                 Circle().fill(Color.verdictOpen).frame(width: 10, height: 10)
             }
@@ -361,7 +360,7 @@ struct PaperCard: View {
                 } else {
                     Text(correction.isSettled ? correction.percent.percentText : T("state.open"))
                         .font(.system(.subheadline, weight: .semibold)).monospacedDigit()
-                        .foregroundStyle(correction.isSettled ? Color.secondary : Color(hex: 0xB86E00))
+                        .foregroundStyle(correction.isSettled ? Color.secondary : Color.coralText)
                 }
             }
             Spacer(minLength: 0)

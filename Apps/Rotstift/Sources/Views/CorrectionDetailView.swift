@@ -31,16 +31,6 @@ struct CorrectionDetailView: View {
                             if !correction.lastQuestion.isEmpty && !analysis.answer.isEmpty {
                                 AnswerCard(question: correction.lastQuestion, answer: analysis.answer)
                             }
-                            if let hold = analysis.gradeHold {
-                                Card {
-                                    GradeHoldCard(hold: hold) {
-                                        var changed = analysis
-                                        changed.pointsConfirmed = true
-                                        correction.update(changed)
-                                        try? context.save()
-                                    }
-                                }
-                            }
                             SectionHeader(T("follow.title"))
                             RoadmapView(steps: steps(analysis, proxy: proxy))
                             if let review = analysis.shownTextReview { TextReviewCard(review: review) }
@@ -143,6 +133,17 @@ struct CorrectionDetailView: View {
                 }
                 .foregroundStyle(Color.primary)
             }
+            // Warum (noch) keine Note: in derselben Karte direkt unter „Blatt ansehen“ statt einer eigenen Karte
+            // mit großer Lücke davor (Rotstift-D10).
+            if let hold = analysis.gradeHold {
+                Divider()
+                GradeHoldCard(hold: hold) {
+                    var changed = analysis
+                    changed.pointsConfirmed = true
+                    correction.update(changed)
+                    try? context.save()
+                }
+            }
             }
         }
     }
@@ -211,7 +212,8 @@ struct CorrectionDetailView: View {
             ),
             RoadmapStep(
                 id: "understand", title: T("follow.understand"),
-                detail: analysis.mistakes.isEmpty ? T("follow.understand.none") : T("follow.understand.d", analysis.mistakes.count),
+                detail: analysis.mistakes.isEmpty ? T("follow.understand.none")
+                    : analysis.mistakes.count == 1 ? T("follow.understand.d.one") : T("follow.understand.d", analysis.mistakes.count),
                 state: state(.understand),
                 actionTitle: T("follow.understand.action"),
                 action: {

@@ -51,7 +51,8 @@ struct CorrectionSheetPage: View {
     let analysis: CorrectionAnalysis
     let date: Date
 
-    private let red = Color(hex: 0xC62F3A)
+    /// Koralle in Schriftstärke (Rotstift-D9), fest hell wie Papier.
+    private let red = Color(hex: 0xC8372D)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -80,7 +81,7 @@ struct CorrectionSheetPage: View {
                 let task = analysis.tasks[index]
                 HStack(alignment: .top, spacing: 10) {
                     Text(task.excluded ? "–" : task.needsCheck ? "?" : mark(task.verdict)).font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(task.needsCheck ? Color(hex: 0x8A5200) : red).frame(width: 18)
+                        .foregroundStyle(task.needsCheck ? Color(hex: 0xC8372D) : red).frame(width: 18)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("\(task.number)  \(task.question)").font(.system(size: 12, weight: .semibold))
                         Text(T("sheet.answer", task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer)).font(.system(size: 11))
@@ -88,7 +89,7 @@ struct CorrectionSheetPage: View {
                             Text(T("excluded.short")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(white: 0.35))
                         } else if task.needsCheck {
                             // Offen: weder Kreuz noch Punkte noch Fehlerursache.
-                            Text(T("sheet.open")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(hex: 0x8A5200))
+                            Text(T("sheet.open")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(hex: 0xC8372D))
                         } else {
                         if task.verdict != .correct && !task.correctAnswer.isEmpty {
                             Text(T("sheet.correct", task.correctAnswer)).font(.system(size: 11))

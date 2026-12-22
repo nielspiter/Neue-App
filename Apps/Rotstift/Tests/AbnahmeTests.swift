@@ -193,6 +193,43 @@ final class AbnahmeTests: XCTestCase {
         XCTAssertTrue(PhotoMark.from(analysis.tasks, pageCount: 0).isEmpty)
     }
 
+    // MARK: D7: Zeichen in eigener Randspalte, nie auf einer Antwort, nie aufeinander
+
+    func testPhotoMarksSitInAMarginColumnAndNeverTouch() throws {
+        let view = CGSize(width: 350, height: 300)
+        let image = CGSize(width: 1000, height: 1400)   // gezeigt 350 × 490, oben bündig
+        // Zwei Paare fast auf gleicher Höhe (wie b/d und d/e auf dem Bild 4-ergebnis).
+        let spots: [(Double, Double)] = [(0.30, 0.20), (0.35, 0.22), (0.25, 0.40), (0.32, 0.41)]
+        let marks = spots.enumerated().map { index, spot in
+            PhotoMark(task: index, page: 0, x: spot.0, y: spot.1, kind: .check, order: index)
+        }
+        let placed = PhotoMarkLayout.positions(marks, imageSize: image, view: view)
+        XCTAssertEqual(placed.count, 4, "alle sichtbar")
+        let rightmostAnswer = 0.35 * view.width
+        for item in placed {
+            XCTAssertGreaterThan(item.point.x - PhotoMarkLayout.size / 2, rightmostAnswer, "Zeichen steht rechts neben den Antworten, nicht darauf")
+            XCTAssertLessThanOrEqual(item.point.x + PhotoMarkLayout.size / 2, view.width, "nie über den Rand")
+        }
+        for (i, a) in placed.enumerated() {
+            for b in placed[(i + 1)...] {
+                let apart = abs(a.point.x - b.point.x) >= PhotoMarkLayout.size + 2
+                    || abs(a.point.y - b.point.y) >= PhotoMarkLayout.minGap
+                XCTAssertTrue(apart, "Zeichen \(a.mark.task) und \(b.mark.task) berühren sich")
+            }
+        }
+        // Echte Demo-Arbeit: dieselben Regeln.
+        let demo = PhotoMark.from(try rechnen().tasks, pageCount: 1)
+        let shown = PhotoMarkLayout.positions(demo, imageSize: image, view: CGSize(width: 350, height: 700))
+        XCTAssertEqual(shown.count, demo.count)
+        for (i, a) in shown.enumerated() {
+            for b in shown[(i + 1)...] {
+                XCTAssertTrue(abs(a.point.x - b.point.x) >= PhotoMarkLayout.size + 2
+                              || abs(a.point.y - b.point.y) >= PhotoMarkLayout.minGap)
+            }
+        }
+        XCTAssertTrue(PhotoMarkLayout.positions([], imageSize: image, view: view).isEmpty)
+    }
+
     func testInvalidMarkIsIgnored() throws {
         let json = #"{"number": "1", "question": "q", "mark": {"page": 0, "x": 0, "y": 0}}"#
         XCTAssertNil(try JSONDecoder().decode(TaskResult.self, from: Data(json.utf8)).mark)
@@ -227,6 +264,40 @@ final class AbnahmeTests: XCTestCase {
         XCTAssertEqual(cancelled, [FollowUp.repeatReminderID(for: gone)])
         XCTAssertFalse(cancelled.contains(FollowUp.repeatReminderID(for: keep)))
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Correction>()), 1)
+    }
+
+    /// P6b: über die austauschbare Hülle des Mitteilungs-Centers – genau die Kennung der gelöschten Arbeit geht an
+    /// `removePendingNotificationRequests`, die der behaltenen nicht.
+    @MainActor
+    func testDeletingSendsExactlyTheDeletedIDsToTheNotificationCenter() throws {
+        let container = try memoryContainer()
+        let context = container.mainContext
+        let keep = Correction(analysis: try rechnen(), photo: nil, learner: .hare)
+        let gone = Correction(analysis: try rechnen(), photo: nil, learner: .hare)
+        let alsoGone = Correction(analysis: try rechnen(), photo: nil, learner: .cat)
+        [keep, gone, alsoGone].forEach(context.insert)
+        try context.save()
+        let center = FakeReminderCenter()
+        FollowUp.delete([gone, alsoGone], in: context, center: center)
+        XCTAssertEqual(center.removed, [[FollowUp.repeatReminderID(for: gone), FollowUp.repeatReminderID(for: alsoGone)]])
+        XCTAssertFalse(center.removed.joined().contains(FollowUp.repeatReminderID(for: keep)))
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Correction>()), 1)
+    }
+
+    /// P6b: „Alle Daten löschen“ – der asynchrone Teil fragt das Center und bestellt nur Margino-Wiederholungen ab.
+    @MainActor
+    func testDeleteAllRemovesEveryPendingRepeatReminderFromTheCenter() async {
+        let center = FakeReminderCenter()
+        center.pending = ["rotstift.repeat.A", "core.trial", "rotstift.repeat.B", "hare|math|ie"]
+        let ids = await FollowUp.cancelPendingRepeatReminders(in: center)
+        XCTAssertEqual(ids, ["rotstift.repeat.A", "rotstift.repeat.B"])
+        XCTAssertEqual(center.removed, [["rotstift.repeat.A", "rotstift.repeat.B"]])
+
+        let empty = FakeReminderCenter()
+        empty.pending = ["core.trial"]
+        let none = await FollowUp.cancelPendingRepeatReminders(in: empty)
+        XCTAssertTrue(none.isEmpty)
+        XCTAssertTrue(empty.removed.isEmpty, "nichts abbestellen, wenn nichts von Margino geplant ist")
     }
 
     @MainActor
@@ -303,4 +374,16 @@ enum AlterSpeicher {
             self.openTasks = 1
         }
     }
+}
+
+/// Attrappe des Mitteilungs-Centers (Rotstift-P6b): schreibt mit, was abbestellt wird.
+private final class FakeReminderCenter: RepeatReminderCenter {
+    var pending: [String] = []
+    var removed: [[String]] = []
+
+    func removePendingNotificationRequests(withIdentifiers identifiers: [String]) {
+        removed.append(identifiers)
+    }
+
+    func pendingReminderIDs() async -> [String] { pending }
 }

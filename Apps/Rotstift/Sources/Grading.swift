@@ -151,6 +151,19 @@ struct Grade: Equatable {
     }
 }
 
+/// Dünne Hülle um das Mitteilungs-Center (Rotstift-P6b): Im Betrieb ist es `UNUserNotificationCenter`,
+/// in Tests eine Attrappe, die mitschreibt, welche Kennungen abbestellt werden.
+protocol RepeatReminderCenter: AnyObject {
+    func removePendingNotificationRequests(withIdentifiers identifiers: [String])
+    func pendingReminderIDs() async -> [String]
+}
+
+extension UNUserNotificationCenter: RepeatReminderCenter {
+    func pendingReminderIDs() async -> [String] {
+        await pendingNotificationRequests().map(\.identifier)
+    }
+}
+
 /// Nachbereitung einer Arbeit: besprechen, Fehler verstehen, üben, nach einer Woche wiederholen.
 enum FollowUp {
     static let repeatAfterDays = 7
@@ -182,11 +195,18 @@ enum FollowUp {
         Reminders.cancel([repeatReminderID(for: correction)])
     }
 
-    /// Arbeiten löschen und vorher ihre Erinnerungen abbestellen (Rotstift-P6): Nach dem Löschen kommt keine
-    /// Erinnerung mehr für eine Arbeit, die es nicht mehr gibt. `cancel` ist nur für Tests austauschbar.
+    /// Arbeiten löschen und vorher ihre Erinnerungen beim Mitteilungs-Center abbestellen (Rotstift-P6, P6b):
+    /// genau die Kennungen der gelöschten Arbeiten gehen an `removePendingNotificationRequests`.
+    /// Im Betrieb das echte Center, in Tests eine Attrappe.
     @MainActor
     static func delete(_ corrections: [Correction], in context: ModelContext,
-                       cancel: ([String]) -> Void = { Reminders.cancel($0) }) {
+                       center: RepeatReminderCenter = UNUserNotificationCenter.current()) {
+        delete(corrections, in: context, cancel: { center.removePendingNotificationRequests(withIdentifiers: $0) })
+    }
+
+    /// Wie oben, Abbestellen über eine frei wählbare Funktion (nur für Tests).
+    @MainActor
+    static func delete(_ corrections: [Correction], in context: ModelContext, cancel: ([String]) -> Void) {
         guard !corrections.isEmpty else { return }
         cancel(corrections.map { repeatReminderID(for: $0) })
         corrections.forEach { context.delete($0) }
@@ -204,10 +224,19 @@ enum FollowUp {
         cancel(GoalLog.ids)
         GoalLog.clear()
         Task { @MainActor in
-            let pending = await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier)
-            let ids = repeatReminderIDs(in: pending)
-            if !ids.isEmpty { cancel(ids) }
+            await cancelPendingRepeatReminders(in: UNUserNotificationCenter.current(), cancel: cancel)
         }
+    }
+
+    /// Alle noch geplanten Wiederhol-Erinnerungen des Centers abbestellen (auch zu längst gelöschten Arbeiten).
+    /// Ohne `cancel` geht die Liste direkt an `removePendingNotificationRequests` des Centers. Gibt die Kennungen zurück.
+    @MainActor @discardableResult
+    static func cancelPendingRepeatReminders(in center: RepeatReminderCenter,
+                                             cancel: (([String]) -> Void)? = nil) async -> [String] {
+        let ids = repeatReminderIDs(in: await center.pendingReminderIDs())
+        guard !ids.isEmpty else { return [] }
+        if let cancel { cancel(ids) } else { center.removePendingNotificationRequests(withIdentifiers: ids) }
+        return ids
     }
 
     static func isDone(_ step: FollowUpStep, _ c: Correction) -> Bool {

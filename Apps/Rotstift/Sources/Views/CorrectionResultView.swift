@@ -222,7 +222,7 @@ struct CorrectionResultView: View {
 
                 if analysis.legibility != "good" && analysis.tasksToCheck.isEmpty {
                     Label(T("result.legibility"), systemImage: "eye.trianglebadge.exclamationmark")
-                        .font(.system(.footnote)).foregroundStyle(.orange)
+                        .font(.system(.footnote)).foregroundStyle(Color.coralText)
                 }
 
                 if let question, !analysis.answer.isEmpty {
@@ -305,7 +305,7 @@ struct CorrectionResultView: View {
     /// Auf dem Blatt: Haken, Kreuz oder „?“ in Koralle neben jeder Antwort, deren Stelle die KI angegeben hat.
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SheetPhotoStrip(images: images, height: 300,
+            SheetPhotoStrip(images: images, height: 300, minHeight: 220,
                             marks: showsMarks ? PhotoMark.from(analysis.tasks, pageCount: images.count) : [],
                             onMarkTap: jump(toTask:)) { showSource = true }
                 .padding(.top, 8)
@@ -318,7 +318,7 @@ struct CorrectionResultView: View {
             if analysis.openCount > 0 {
                 Label(T("result.score.open", analysis.openCount), systemImage: "questionmark")
                     .font(.system(.subheadline, weight: .semibold))
-                    .foregroundStyle(Color(hex: 0x8A5200))
+                    .foregroundStyle(Color.coralText)
             }
             Text(analysis.topic.isEmpty ? analysis.subjectKind.title : analysis.topic)
                 .font(theme.heading(.title3))
@@ -441,7 +441,7 @@ struct CorrectionResultView: View {
                 }
                 if analysis.openCount > 0 {
                     Label(T("child.open.summary"), systemImage: "questionmark.circle")
-                        .font(.system(.subheadline)).foregroundStyle(Color(hex: 0x8A5200))
+                        .font(.system(.subheadline)).foregroundStyle(Color.coralText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text(T("result.child.tap")).font(.system(.footnote)).foregroundStyle(Color.subtleText)

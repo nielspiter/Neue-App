@@ -142,11 +142,11 @@ struct MistakeCollectionView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                             if !task.studentAnswer.isEmpty {
                                 Text(T("collection.wrote", task.studentAnswer)).font(.system(.footnote))
-                                    .foregroundStyle(Color(hex: 0xC62F3A))
+                                    .foregroundStyle(Color.coralText)
                             }
                             if !task.correctAnswer.isEmpty {
                                 Text(T("collection.right", task.correctAnswer)).font(.system(.footnote))
-                                    .foregroundStyle(Color(hex: 0x2E8B57))
+                                    .foregroundStyle(Color.verdictRight)
                             }
                             if !task.explanationChild.isEmpty {
                                 Text(task.explanationChild).font(.system(.footnote)).foregroundStyle(Color.subtleText)
@@ -158,9 +158,9 @@ struct MistakeCollectionView: View {
                         if !analysis.mistakes.isEmpty { Divider() }
                         ForEach(Array(review.corrections.enumerated()), id: \.offset) { _, item in
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                Text(item.original).strikethrough().foregroundStyle(Color(hex: 0xC62F3A))
+                                Text(item.original).strikethrough().foregroundStyle(Color.coralText)
                                 Image(systemName: "arrow.right").font(.caption).foregroundStyle(Color.subtleText)
-                                Text(item.corrected).bold().foregroundStyle(Color(hex: 0x2E8B57))
+                                Text(item.corrected).bold().foregroundStyle(Color.verdictRight)
                                 if !item.rule.isEmpty {
                                     Text("· " + item.rule).foregroundStyle(Color.subtleText)
                                 }

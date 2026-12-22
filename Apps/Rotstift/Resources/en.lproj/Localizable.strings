@@ -150,6 +150,7 @@
 "follow.discuss.action" = "We talked about it";
 "follow.understand" = "Understand the mistakes";
 "follow.understand.d" = "%d tasks with mistakes: read the explanation for the child together.";
+"follow.understand.d.one" = "1 task with mistakes: read the explanation for the child together.";
 "follow.understand.none" = "No mistakes, just praise!";
 "follow.understand.action" = "Understood";
 "follow.practice" = "Practise";
@@ -444,7 +445,7 @@
 "source.page" = "Page %d of %d";
 "close.title" = "Save this work?";
 "close.body" = "This correction has already been counted. Without saving, the result and your decisions are lost.";
-"close.body.demo" = "Sample result: nothing is counted here. Without saving, the result and your decisions are lost.";
+"close.body.demo" = "Sample result. Without saving, this result and your decisions are lost.";
 "close.save" = "Save";
 "close.discard" = "Discard";
 "close.keep" = "Keep looking";

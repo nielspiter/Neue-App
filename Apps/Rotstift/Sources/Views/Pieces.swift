@@ -24,7 +24,7 @@ struct HalfCheck: Shape {
     }
 }
 
-/// Notenvorschlag als feiner Ring (Design-Standard 23:25: leicht, kein Stempel).
+/// Notenvorschlag, handgezogen in Koralle eingekreist wie vom Lehrer (Markenzeichen „Rotstift-Note“, Rotstift-D8).
 struct GradeStamp: View {
     @Environment(\.theme) private var theme
     let grade: Grade
@@ -32,8 +32,10 @@ struct GradeStamp: View {
 
     var body: some View {
         ZStack {
-            Circle()
-                .strokeBorder(Color.primary.opacity(0.15), lineWidth: max(1.5, size * 0.014))
+            HandCircle()
+                .stroke(AppRecipe.coral, style: StrokeStyle(lineWidth: size >= 80 ? 2.5 : 2, lineCap: .round, lineJoin: .round))
+                .rotationEffect(.degrees(-6))
+                .padding(2)
             VStack(spacing: 0) {
                 Text(grade.short)
                     .font(.system(size: size * (grade.short.count > 2 ? 0.32 : 0.4), weight: .light, design: .rounded))
@@ -120,17 +122,25 @@ struct SheetThumb: View {
     }
 }
 
-/// Farben für Urteile (Design-Standard: kleine Akzente, nie als Fläche oder Hintergrund).
+/// Farben für Urteile (Rotstift-D9, ein Farbsystem): Haken in Graphit, Kreuz und „?“ in Koralle – in der Liste wie auf dem Foto.
+/// Richtig und falsch unterscheiden sich immer auch durch die Form (Haken, Kreuz, Fragezeichen), nie nur durch die Farbe.
+/// Kleine Akzente, nie als Fläche oder Hintergrund.
 extension Color {
-    /// Richtig: Häkchen.
-    static let verdictRight = Color(hex: 0x1F9D55)
-    /// Falsch: Kreuz.
-    static let verdictWrong = Color(hex: 0xD7263D)
-    /// Offen: Fragezeichen, Warnpunkt – in der Akzentfarbe der App (Koralle, Rotstift-D1).
+    /// Richtig: Häkchen in Graphit #1C1C1E, im Dunkelmodus hell.
+    static let verdictRight = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0.94, green: 0.94, blue: 0.95, alpha: 1)
+        : UIColor(red: 0x1C / 255, green: 0x1C / 255, blue: 0x1E / 255, alpha: 1) })
+    /// Falsch: Kreuz in Koralle (Rotstift-D1).
+    static let verdictWrong = AppRecipe.coral
+    /// Offen: Fragezeichen, Warnpunkt – ebenfalls Koralle.
     static let verdictOpen = AppRecipe.coral
+    /// Koralle für kleine Schrift („offen“, Hinweise): dunkler (#C8372D, Kontrast über 4,5 : 1 auf Weiß), im Dunkelmodus #FF8A7F.
+    static let coralText = Color(UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0xFF / 255, green: 0x8A / 255, blue: 0x7F / 255, alpha: 1)
+        : UIColor(red: 0xC8 / 255, green: 0x37 / 255, blue: 0x2D / 255, alpha: 1) })
 }
 
-/// Zeichen in der Randspalte (Markenzeichen, Rotstift-D4): Häkchen grün, Kreuz rot, Fragezeichen Koralle, 22 pt, ohne Kreisfläche.
+/// Zeichen in der Randspalte (Markenzeichen, Rotstift-D4/D9): Häkchen Graphit, Kreuz und Fragezeichen Koralle, 22 pt, ohne Kreisfläche.
 struct VerdictMark: View {
     let verdict: Verdict
     /// Offen (unsicher gelesen, noch nicht bewertet): Fragezeichen statt Haken oder Kreuz.
@@ -212,7 +222,7 @@ struct TaskCard: View {
                             Label(audience == .adult ? (task.unreadable ? T("task.unreadable.badge") : T("task.check.badge")) : T("child.open"),
                                   systemImage: "questionmark.circle.fill")
                                 .font(.system(.caption, weight: .semibold))
-                                .foregroundStyle(Color(hex: 0xB86E00))
+                                .foregroundStyle(Color.coralText)
                         }
                     }
                     Spacer(minLength: 6)
@@ -220,7 +230,7 @@ struct TaskCard: View {
                     Text(task.excluded ? T("excluded.short") : task.needsCheck ? T("state.notGraded.short") : T("task.points", task.pointsAwarded.points, task.pointsMax.points))
                         .font(theme.font(.subheadline, weight: .semibold))
                         .monospacedDigit()
-                        .foregroundStyle(task.needsCheck ? Color(hex: 0xB86E00) : .secondary)
+                        .foregroundStyle(task.needsCheck ? Color.coralText : .secondary)
                     Image(systemName: "chevron.down")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(.tertiary)
@@ -242,7 +252,7 @@ struct TaskCard: View {
         .overlay {
             if task.needsCheck {
                 RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous)
-                    .strokeBorder(Color(hex: 0xB86E00).opacity(0.7), lineWidth: 1.5)
+                    .strokeBorder(AppRecipe.coral, lineWidth: 1)
             }
         }
     }
@@ -259,7 +269,7 @@ struct TaskCard: View {
             if audience == .adult {
                 if !task.readingNote.isEmpty && showsReadingNote {
                     Label(T("task.reading", task.readingNote), systemImage: "eye.trianglebadge.exclamationmark")
-                        .font(theme.font(.subheadline)).foregroundStyle(Color(hex: 0xB86E00))
+                        .font(theme.font(.subheadline)).foregroundStyle(Color.coralText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 answerLine(task.needsCheck ? T("task.answer.read") : T("task.answer"),
@@ -418,15 +428,16 @@ struct GradeHoldCard: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: symbol).font(.title2).foregroundStyle(Color(hex: 0xB86E00))
+            Image(systemName: symbol).font(.title2).foregroundStyle(Color.coralText)
             VStack(alignment: .leading, spacing: 6) {
                 Text(title).font(theme.font(.headline, weight: .semibold))
                 Text(message).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
                 if hold == .estimatedPoints, let onConfirmPoints {
+                    // Weißer Chip mit feiner Linie (Rotstift-D10): sieht nicht mehr deaktiviert aus.
                     Button(T("hold.points.confirm"), action: onConfirmPoints)
-                        .buttonStyle(.bordered)
-                        .tint(theme.accentSecondary)
+                        .font(.system(.subheadline, weight: .semibold))
+                        .buttonStyle(DecisionChipStyle())
                         .padding(.top, 2)
                 }
             }
@@ -489,7 +500,7 @@ struct PracticeCard: View {
                     } label: {
                         Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
                             .font(.title2)
-                            .foregroundStyle(isDone ? Color(hex: 0x2E8B57) : Color.secondary.opacity(0.5))
+                            .foregroundStyle(isDone ? Color.verdictRight : Color.secondary.opacity(0.5))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(isDone ? T("practice.undo") : T("practice.done"))
@@ -501,7 +512,7 @@ struct PracticeCard: View {
             }
             if showAnswer {
                 Label(item.answer, systemImage: "checkmark.seal.fill")
-                    .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(Color(hex: 0x2E8B57))
+                    .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(Color.verdictRight)
             }
             HStack(spacing: 16) {
                 if !item.hint.isEmpty && !showHint {
@@ -529,7 +540,7 @@ struct StrengthsCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 14) {
-                column(T("result.strengths"), items: strengths, symbol: "hand.thumbsup.fill", color: Color(hex: 0x2E8B57))
+                column(T("result.strengths"), items: strengths, symbol: "hand.thumbsup.fill", color: Color.verdictRight)
                 if !focus.isEmpty {
                     Divider()
                     column(T("result.focus"), items: focus, symbol: "target", color: theme.accentSecondary)
@@ -574,7 +585,7 @@ struct TextReviewCard: View {
     let review: TextReview
     @State private var copied: String?
 
-    private let red = Color.verdictWrong
+    private let red = Color.coralText
     private let green = Color.verdictRight
 
     var body: some View {
@@ -586,7 +597,7 @@ struct TextReviewCard: View {
                         .font(theme.font(.subheadline, weight: .bold)).foregroundStyle(red)
                     // Ehrlich und vor dem Text: Bei Handschrift kann die KI beim Lesen einzelne Fehler „glätten“ und übersehen.
                     Label(T("text.limit"), systemImage: "exclamationmark.circle")
-                        .font(.system(.footnote, weight: .semibold)).foregroundStyle(Color(hex: 0xB86E00))
+                        .font(.system(.footnote, weight: .semibold)).foregroundStyle(Color.coralText)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(marked)
                         .font(.system(.body, design: .default))
