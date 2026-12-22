@@ -76,7 +76,7 @@ GUT ZU WISSEN
 • Kein Konto, keine Analyse-Dienste, keine KI. Alle Einträge, Fotos und dein Standort bleiben nur auf diesem iPhone. Sicherung als Datei.
 • Das Kartenbild kommt von Apple-Karten und braucht Netz. Deine Einträge gehen immer auch ohne Netz.
 • Keine Flurstücke, keine Eigentümer- oder Katasterdaten.
-• 8 Sprachen, wählbar unter Ich → Sprache. Gemacht für die Jagd in Deutschland, Österreich und der Schweiz.
+• 8 Sprachen, wählbar unter Ich → Sprache. Rechtsangaben (Nachtzeit, Jagdjahr) nach deutschem Bundesjagdgesetz; in Österreich und der Schweiz gelten eigene Regeln.
 
 PREMIUM
 • Gratis ohne Ablauf: 1 Revier, 8 Einrichtungen, Strecke und Sichtungen unbegrenzt, „Welcher Sitz passt heute?“, Büchsenlicht und Mond.
@@ -124,7 +124,7 @@ GOOD TO KNOW
 • No account, no analytics, no AI. All entries, photos and your location stay on this iPhone only. Backup as a file.
 • Map imagery comes from Apple Maps and needs a connection. Your entries always work offline.
 • No land parcels, no owner or land registry data.
-• 8 languages, chosen under Me → Language. Made for hunting in Germany, Austria and Switzerland.
+• 8 languages, chosen under Me → Language. Legal times (night time, hunting year) follow German federal hunting law; Austria and Switzerland have their own rules.
 
 PREMIUM
 • Free with no expiry: 1 hunting ground, 8 facilities, unlimited harvests and sightings, "Which stand fits today?", shooting light and moon.
@@ -172,7 +172,7 @@ BON À SAVOIR
 • Pas de compte, pas de services d'analyse, pas d'IA. Entrées, photos et position restent uniquement sur cet iPhone. Sauvegarde dans un fichier.
 • Le fond de carte vient d'Apple Plans et nécessite une connexion. Tes entrées fonctionnent toujours hors ligne.
 • Pas de parcelles, pas de données de propriétaires ni de cadastre.
-• 8 langues, au choix sous Moi → Langue. Conçue pour la chasse en Allemagne, en Autriche et en Suisse.
+• 8 langues, au choix sous Moi → Langue. Heure de nuit et année de chasse selon la loi fédérale allemande ; l’Autriche et la Suisse ont leurs propres règles.
 
 PREMIUM
 • Gratuit sans limite de durée : 1 territoire, 8 installations, tableau et observations illimités, « Quel poste convient aujourd'hui ? », lumière de tir et lune.
@@ -220,7 +220,7 @@ CONVIENE SABER
 • Sin cuenta, sin servicios de análisis, sin IA. Entradas, fotos y ubicación se quedan solo en este iPhone. Copia de seguridad en un archivo.
 • La imagen del mapa viene de Mapas de Apple y necesita conexión. Tus entradas funcionan siempre sin conexión.
 • Sin parcelas catastrales ni datos de propietarios.
-• 8 idiomas, a elegir en Yo → Idioma. Pensada para la caza en Alemania, Austria y Suiza.
+• 8 idiomas, a elegir en Yo → Idioma. Hora nocturna y año cinegético según la ley federal alemana de caza; Austria y Suiza tienen sus propias normas.
 
 PREMIUM
 • Gratis y sin caducidad: 1 coto, 8 instalaciones, capturas y avistamientos ilimitados, «¿Qué puesto encaja hoy?», luz de tiro y luna.
@@ -268,7 +268,7 @@ BUONO A SAPERSI
 • Nessun account, nessun servizio di analisi, nessuna IA. Voci, foto e posizione restano solo su questo iPhone. Backup in un file.
 • L'immagine della mappa viene da Mappe di Apple e richiede la rete. Le tue voci funzionano sempre anche offline.
 • Nessuna particella catastale, nessun dato sui proprietari.
-• 8 lingue, a scelta in Io → Lingua. Pensata per la caccia in Germania, Austria e Svizzera.
+• 8 lingue, a scelta in Io → Lingua. Ora notturna e anno venatorio secondo la legge federale tedesca; Austria e Svizzera hanno regole proprie.
 
 PREMIUM
 • Gratis e senza scadenza: 1 riserva, 8 strutture, carniere e avvistamenti illimitati, «Quale postazione va bene oggi?», luce di tiro e luna.
@@ -316,7 +316,7 @@ BOM SABER
 • Sem conta, sem serviços de análise, sem IA. Registos, fotos e localização ficam só neste iPhone. Cópia num ficheiro.
 • A imagem do mapa vem do Mapas da Apple e precisa de rede. Os teus registos funcionam sempre sem rede.
 • Sem parcelas cadastrais nem dados de proprietários.
-• 8 idiomas, à escolha em Eu → Idioma. Feita para a caça na Alemanha, Áustria e Suíça.
+• 8 idiomas, à escolha em Eu → Idioma. Hora noturna e ano cinegético segundo a lei federal alemã da caça; a Áustria e a Suíça têm regras próprias.
 
 PREMIUM
 • Grátis e sem prazo: 1 zona de caça, 8 instalações, abates e avistamentos ilimitados, «Que posto serve hoje?», luz de tiro e lua.
@@ -364,7 +364,7 @@ GOED OM TE WETEN
 • Geen account, geen analysediensten, geen AI. Invoer, foto's en locatie blijven alleen op deze iPhone. Back-up als bestand.
 • Het kaartbeeld komt van Apple Kaarten en heeft internet nodig. Je invoer werkt altijd ook zonder internet.
 • Geen kadastrale percelen, geen eigenaarsgegevens.
-• 8 talen, te kiezen onder Ik → Taal. Gemaakt voor de jacht in Duitsland, Oostenrijk en Zwitserland.
+• 8 talen, te kiezen onder Ik → Taal. Nachttijd en jachtjaar volgens de Duitse federale jachtwet; Oostenrijk en Zwitserland hebben eigen regels.
 
 PREMIUM
 • Gratis zonder einddatum: 1 jachtveld, 8 voorzieningen, onbeperkt afschot en waarnemingen, ‘Welke hoogzit past vandaag?’, schietlicht en maan.
@@ -412,7 +412,7 @@ DOBRZE WIEDZIEĆ
 • Bez konta, bez usług analitycznych, bez AI. Wpisy, zdjęcia i lokalizacja zostają tylko na tym iPhonie. Kopia zapasowa w pliku.
 • Obraz mapy pochodzi z Map Apple i wymaga sieci. Twoje wpisy działają zawsze także bez sieci.
 • Bez działek ewidencyjnych, bez danych właścicieli.
-• 8 języków do wyboru w Ja → Język. Stworzona do polowań w Niemczech, Austrii i Szwajcarii.
+• 8 języków do wyboru w Ja → Język. Pora nocna i rok łowiecki według niemieckiej federalnej ustawy łowieckiej; Austria i Szwajcaria mają własne przepisy.
 
 PREMIUM
 • Za darmo bez limitu czasu: 1 łowisko, 8 urządzeń, nieograniczony pokot i obserwacje, „Która ambona pasuje dziś?”, światło do strzału i księżyc.
