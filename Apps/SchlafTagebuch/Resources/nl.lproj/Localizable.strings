@@ -105,7 +105,6 @@
 "night.noalarm" = "Geen wekker, alleen dagboek";
 "night.safety.none" = "Geen reserve: alleen de geopende app wekt je. Sluit Tintono niet af.";
 "night.safety.notification" = "Melding als reserve gepland om %@. Sluit Tintono niet af.";
-"night.safety.system" = "Systeemwekker als reserve gezet op %@";
 "night.snooze" = "Sluimeren (%d min)";
 "night.stop" = "Opstaan";
 "night.wake.confirm" = "De wekker van %@ gaat dan niet meer af.";

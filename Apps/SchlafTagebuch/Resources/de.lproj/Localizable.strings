@@ -105,7 +105,6 @@
 "night.noalarm" = "Ohne Wecker, nur Tagebuch";
 "night.safety.none" = "Keine Sicherung: Nur die geöffnete App weckt Sie. Tintono nicht beenden.";
 "night.safety.notification" = "Mitteilung als Sicherung um %@ geplant. Tintono nicht beenden.";
-"night.safety.system" = "System-Wecker als Sicherung um %@ gestellt";
 "night.snooze" = "Schlummern (%d Min)";
 "night.stop" = "Aufstehen";
 "night.wake.confirm" = "Der Wecker um %@ klingelt dann nicht mehr.";

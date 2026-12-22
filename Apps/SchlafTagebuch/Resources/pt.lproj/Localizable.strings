@@ -105,7 +105,6 @@
 "night.noalarm" = "Sem alarme, só diário";
 "night.safety.none" = "Sem reserva: só toca com a app aberta. Não feche o Tintono.";
 "night.safety.notification" = "Notificação de reserva às %@. Não feche o Tintono.";
-"night.safety.system" = "Alarme do sistema de reserva às %@";
 "night.snooze" = "Adiar (%d min)";
 "night.stop" = "Levantar";
 "night.wake.confirm" = "O alarme das %@ já não vai tocar.";

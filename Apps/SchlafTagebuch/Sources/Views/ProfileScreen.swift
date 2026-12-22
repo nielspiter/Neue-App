@@ -44,7 +44,7 @@ struct ProfileScreen: View {
                 }
                 .padding(.horizontal, Metrics.side)
                 .padding(.top, 12)
-                .padding(.bottom, 20)
+                .padding(.bottom, 28)
             }
             .onAppear {
                 // Nur für Bildschirmfotos: `-shotScroll bottom` zeigt das Ende der Seite.
@@ -53,6 +53,7 @@ struct ProfileScreen: View {
                 }
             }
         }
+        .softBottom()
         .nachtBackground()
         .manageSubscriptionsSheet(isPresented: $showManage)
         .confirmationDialog(T("profile.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {

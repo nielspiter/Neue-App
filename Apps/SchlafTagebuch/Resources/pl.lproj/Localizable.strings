@@ -105,7 +105,6 @@
 "night.noalarm" = "Bez budzika, tylko dziennik";
 "night.safety.none" = "Brak zabezpieczenia: obudzi cię tylko otwarta aplikacja. Nie zamykaj Tintono.";
 "night.safety.notification" = "Zapasowe powiadomienie o %@. Nie zamykaj Tintono.";
-"night.safety.system" = "Zapasowy budzik systemowy ustawiony na %@";
 "night.snooze" = "Drzemka (%d min)";
 "night.stop" = "Wstaję";
 "night.wake.confirm" = "Budzik na %@ już nie zadzwoni.";

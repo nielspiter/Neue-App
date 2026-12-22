@@ -12,7 +12,6 @@ struct NightHomeView: View {
     @AppStorage(AlarmSettings.minuteKey) private var minute = 0
     @AppStorage(AlarmSettings.windowKey) private var window = 20
     @AppStorage(AlarmSettings.enabledKey) private var enabled = true
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showSettings = false
 
     private var alarm: Date { AlarmPlan.nextAlarm(hour: hour, minute: minute) }
@@ -59,14 +58,7 @@ struct NightHomeView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            PageTitle(T("tab.night"))
-            Spacer()
-            if !typeSize.isAccessibilitySize {
-                Text(Date.now.local(.dateTime.weekday(.abbreviated).day().month(.wide)))
-                    .font(Typo.text(15)).foregroundStyle(Palette.muted)
-            }
-        }
+        PageTitle(T("tab.night"))
     }
 
     private var alarmBlock: some View {

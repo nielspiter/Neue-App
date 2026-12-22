@@ -105,7 +105,6 @@
 "night.noalarm" = "Nessuna sveglia, solo diario";
 "night.safety.none" = "Nessuna riserva: ti sveglia solo l’app aperta. Non chiudere Tintono.";
 "night.safety.notification" = "Notifica di riserva alle %@. Non chiudere Tintono.";
-"night.safety.system" = "Sveglia di sistema di riserva alle %@";
 "night.snooze" = "Posticipa (%d min)";
 "night.stop" = "Alzarsi";
 "night.wake.confirm" = "La sveglia delle %@ non suonerà più.";

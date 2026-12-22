@@ -252,7 +252,7 @@ struct NightScreen: View {
             if engine.volumeTooLow, !isShot { notice("speaker.slash", T("night.warn.volume"), warning: true) }
             if engine.playsElsewhere, !isShot { notice("headphones", T("night.warn.route"), warning: true) }
             if let system = engine.safety.system {
-                notice("alarm", T("night.safety.system", system.local(date: .omitted, time: .shortened)))
+                notice("alarm", T("safety.system", system.local(date: .omitted, time: .shortened)))
             } else if let message = engine.safety.notification {
                 notice("bell", T("night.safety.notification", message.local(date: .omitted, time: .shortened)))
             } else if engine.safety.checked {

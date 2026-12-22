@@ -119,7 +119,24 @@ extension View {
                 .padding(.bottom, 10)
                 .frame(maxWidth: .infinity)
                 .background(Palette.ground)
+                .overlay(alignment: .top) { SoftEdge().offset(y: -SoftEdge.height) }
         }
+    }
+
+    /// Inhalt läuft vor der Menüleiste weich aus statt mitten in einer Zeile abgeschnitten zu werden.
+    func softBottom() -> some View {
+        overlay(alignment: .bottom) { SoftEdge() }
+    }
+}
+
+struct SoftEdge: View {
+    static let height: CGFloat = 28
+
+    var body: some View {
+        LinearGradient(colors: [Palette.ground.opacity(0), Palette.ground], startPoint: .top, endPoint: .bottom)
+            .frame(height: Self.height)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

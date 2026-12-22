@@ -68,7 +68,7 @@ struct RampEditor: View {
                     .accessibilityAdjustableAction { direction in
                         setWindow(window + (direction == .increment ? 2 : -2))
                     }
-                handle.position(x: inset + width + pull, y: height / 2)
+                handle.position(x: inset + width + 5 + pull, y: height / 2)
                     .gesture(endGesture)
                     .accessibilityElement()
                     .accessibilityLabel(T("home.ramp.full"))

@@ -144,7 +144,7 @@ struct MorningEntryView: View {
                 let on = draft.feeling == value
                 Button { draft.feeling = value } label: {
                     HStack(spacing: 18) {
-                        Text("\(value)").font(Typo.book(22)).frame(minWidth: 18)
+                        Text("\(value)").font(Typo.book(22)).monospacedDigit()
                         Text(Feeling.title(value)).font(Typo.text(18, bold: on))
                         Spacer()
                         if on { Image(systemName: "checkmark").font(.body.weight(.semibold)) }

@@ -105,7 +105,6 @@
 "night.noalarm" = "Sans réveil, journal seul";
 "night.safety.none" = "Aucun secours : seule l’app ouverte vous réveille. Ne fermez pas Tintono.";
 "night.safety.notification" = "Notification de secours prévue à %@. Ne fermez pas Tintono.";
-"night.safety.system" = "Réveil système de secours réglé à %@";
 "night.snooze" = "Répéter (%d min)";
 "night.stop" = "Se lever";
 "night.wake.confirm" = "Le réveil de %@ ne sonnera plus.";

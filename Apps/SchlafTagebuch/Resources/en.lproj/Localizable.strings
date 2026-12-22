@@ -105,7 +105,6 @@
 "night.noalarm" = "No alarm, diary only";
 "night.safety.none" = "No backup: only the open app will wake you. Don’t close Tintono.";
 "night.safety.notification" = "Backup notification planned for %@. Don’t close Tintono.";
-"night.safety.system" = "Backup system alarm set for %@";
 "night.snooze" = "Snooze (%d min)";
 "night.stop" = "Get up";
 "night.wake.confirm" = "The %@ alarm will then no longer ring.";

@@ -82,11 +82,14 @@ struct RootView: View {
         if defaults.bool(forKey: "seedDemo"), ((try? context.fetchCount(FetchDescriptor<Night>())) ?? 0) == 0 {
             DemoNights.insert(into: context)
         }
+        if defaults.bool(forKey: "seedDemo") {
+            // Reste einer früheren Aufnahme entfernen (offene oder nur Minuten lange Nächte).
+            for night in (try? context.fetch(FetchDescriptor<Night>())) ?? [] where (night.inBed ?? 0) < 3600 { context.delete(night) }
+            try? context.save()
+            NightState.clear()
+        }
         switch defaults.string(forKey: "shotOpen") {
         case "night", "ringing", "evening":
-            // Reste einer früheren Aufnahme entfernen.
-            for night in (try? context.fetch(FetchDescriptor<Night>(predicate: #Predicate { $0.wakeTime == nil }))) ?? [] { context.delete(night) }
-            NightState.clear()
             evening = NightEntry()
         case "morning":
             let latest = try? context.fetch(FetchDescriptor<Night>(sortBy: [SortDescriptor(\.bedtime, order: .reverse)])).first
@@ -96,10 +99,7 @@ struct RootView: View {
         case "empty":
             try? context.delete(model: Night.self)
         default:
-            if defaults.bool(forKey: "seedDemo") {
-                for night in (try? context.fetch(FetchDescriptor<Night>(predicate: #Predicate { $0.wakeTime == nil }))) ?? [] { context.delete(night) }
-                NightState.clear()
-            }
+            break
         }
     }
 }
