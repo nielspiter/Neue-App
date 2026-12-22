@@ -41,7 +41,14 @@ Stand 15.12.2026 ca. 03:35 Wien · Konto 2 · Chat „1 App-Programmierung › F
   Farbe nur auf grauen Flächen gemessen, Serie ändert Farbe nur mit Schalter „Farbe mitrichten“ und hat Trotzdem sichern/Weglassen/Probestreifen,
   Kopien behalten Datum, Ort, Farbraum und HEIC, Rechnen im Hintergrund, Ladefehler mit „Erneut versuchen“. EIN Baustein `Views/Streifen.swift`
   (lebender Probestreifen) auf Start und beim Bearbeiten; echte Beispielfotos (docs/beispielfotos-lizenzen.md). Neue Tests: `Tests/WirkungTests.swift`
-  wenden Korrekturen wirklich an und messen nach. Offen: HDR-Zusatzbild geht beim Sichern verloren, Bearbeitung direkt am Original (SOLL 1.6), Video (1.1).
+  wenden Korrekturen wirklich an und messen nach. Offen: Bearbeitung direkt am Original (SOLL 1.6), Video (1.1).
+
+- 22.12. Lauf 2 (Zugang 2, Auftrag koordination/pruefung-apps/nachpruefung/Lichtprobe.md): Messung neu. `Sources/Raster.swift` (Licht nach Verteilung statt
+  Mittelwert, Farbe nur bei einigen Grauflächen), `Sources/Horizont.swift` (eigene Linien-Messung statt Vision), Gesicht nur bei Gegenlicht. Geeicht und
+  getrennt geprüft: `docs/messung.md` (Zahlen, Grenzen), Prüfsatz in `Tests/Pruefsatz`. HDR-Zusatzbild bleibt erhalten (`Bildwerk.hdrBild`), Verluste (Live, Porträt,
+  RAW, anderes HDR) stehen vor dem Sichern da. Teilen: Datei ohne Ort, entsteht erst beim Tippen, danach gelöscht. Sprachwechsel: Kern-Texte kommen über
+  `AppRecipe.kernTexte`, Foto/Serie/Reiter liegen in `LichtprobeApp`. Beispielfotos haben ihren Befund wirklich (keine vorgegebenen Werte mehr).
+  Bezahlseite: Beispiel „Für immer“ steht im Kern fest auf 19,99 €; Jahr/Monat im Rezept sind deshalb nur Platzhalter im selben Verhältnis. Kern bräuchte `sampleLifetimePrice`.
 
 ## Nächste Schritte (in dieser Reihenfolge)
 0. ERLEDIGT 15.12. ~04:00: Astra-Runde 1 abgeholt, Einigung „Stufenlicht/Peillinie“ v2.1 (#006F91, Cyan-Knopf, Gelb nur Symbol) eingebaut – CI-Lauf prüfen!

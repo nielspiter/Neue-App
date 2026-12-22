@@ -19,7 +19,12 @@ struct Horizont: Equatable, Sendable {
     static func suchen(_ bild: Raster) -> Horizont? {
         let r = bild.verkleinert(auf: 512), w = r.breite, h = r.hoehe
         guard w >= 64, h >= 64 else { return nil }
-        let g = weich((0..<r.anzahl).map { 0.299 * r.werte[$0 * 3] + 0.587 * r.werte[$0 * 3 + 1] + 0.114 * r.werte[$0 * 3 + 2] }, w, h)
+        var grau = [Float](repeating: 0, count: w * h)
+        for i in 0..<(w * h) {
+            let a: Float = 0.299 * r.werte[i * 3], b: Float = 0.587 * r.werte[i * 3 + 1], c: Float = 0.114 * r.werte[i * 3 + 2]
+            grau[i] = a + b + c
+        }
+        let g: [Float] = weich(grau, w, h)
         // Dunkle Fotos haben schwächere Kanten: alle Schwellen wachsen mit der hellsten Stelle.
         let hoch = Float(min(1, max(0.25, Raster.anteil(g, 0.98))))
         let schwelle = 0.012 * hoch
@@ -30,10 +35,10 @@ struct Horizont: Equatable, Sendable {
         for x in 1..<(w - 1) {
             for y in 2..<(h - 2) {
                 let i = y * w + x
-                let gy = (g[i + w] - g[i - w]) / 2, m = abs(gy)
+                let gy: Float = (g[i + w] - g[i - w]) / 2, m: Float = abs(gy)
                 guard m >= schwelle, m >= abs(g[i] - g[i - 2 * w]) / 2, m > abs(g[i + 2 * w] - g[i]) / 2 else { continue }
-                let gx = (g[i + 1] - g[i - 1]) / 2
-                let neigung = atan2(gy < 0 ? -gx : gx, m) * 180 / .pi
+                let gx: Float = (g[i + 1] - g[i - 1]) / 2
+                let neigung = Float(atan2(Double(gy < 0 ? -gx : gx), Double(m)) * 180 / Double.pi)
                 guard abs(neigung) <= 22 else { continue }
                 let p = Punkt(x: Float(x) - Float(w) / 2, y: Float(y), neigung: neigung)
                 if gy < 0 { punkte.append(p) } else { gegen.append(p) }
@@ -97,7 +102,8 @@ struct Horizont: Equatable, Sendable {
                     let d = Double(y) - linie
                     guard abs(d) > 4 else { continue }
                     let i = y * w + x
-                    let u = Double((x + 1 < w ? abs(g[i + 1] - g[i]) : 0) + (y + 1 < h ? abs(g[i + w] - g[i]) : 0))
+                    let quer: Float = x + 1 < w ? abs(g[i + 1] - g[i]) : 0, hoch: Float = y + 1 < h ? abs(g[i + w] - g[i]) : 0
+                    let u = Double(quer + hoch)
                     if d < 0 { unruheOben += u; zahlOben += 1 } else { unruheUnten += u; zahlUnten += 1 }
                     guard abs(d) < nah else { continue }
                     if d < 0 { a += Double(g[i]); na += 1 } else { b += Double(g[i]); nb += 1 }

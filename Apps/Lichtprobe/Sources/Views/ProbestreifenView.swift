@@ -12,6 +12,7 @@ struct StreifenZiel: Identifiable, Equatable {
 /// Mehrere Punkte folgen im selben Blatt aufeinander; erst am Ende wird übernommen. Feinregler nur auf Wunsch.
 struct ProbestreifenView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var schrift
     let vorschau: CIImage
     let befunde: [Befund]
     /// Bekommt die gewählte Korrektur, wenn alle Punkte durch sind.
@@ -92,6 +93,8 @@ struct ProbestreifenView: View {
                 .padding(.vertical, 12)
         }
         .laborGrund()
+        // Nur so hoch wie nötig; bei großer Schrift und mit Feinregler die ganze Höhe.
+        .presentationDetents(schrift.isAccessibilitySize || fein ? [.large] : [.height(hoehe + 320)])
         .task(id: Auftrag(art: art, fein: feinWert)) { await berechnen() }
     }
 

@@ -1,6 +1,6 @@
 # Wie Gradino misst und wie die Regeln geeicht sind
 
-Stand 22.12.2026. Gerechnet am Rechner in Python mit denselben Formeln wie `Sources/Raster.swift`, `Sources/Horizont.swift`; ein Teil davon läuft als Test in der App (`Tests/WirkungTests.swift`).
+Stand 22.12.2026. Gerechnet am Rechner in Python mit denselben Formeln wie `Sources/Raster.swift`, `Sources/Horizont.swift`; Licht, Farbe und Horizont im Prüfsatz und Eichsatz außerdem mit dem übersetzten Swift-Code selbst. Ein Teil läuft als Test in der App (`Tests/WirkungTests.swift`).
 
 ## Sätze
 - **Eichsatz** (184): 29 Alltagsfotos aus `qa/beispielfotos` und 155 Handyfotos aus imazen-26, Teil „train“.
@@ -28,13 +28,13 @@ Eine lange Gerade über mindestens 45 % der Breite, oben fast überall heller un
 
 | | gemeldet | davon falsch |
 |---|---|---|
-| Eichsatz (184) | 4 | 0 |
-| **Prüfsatz (184)** | 4 | **1** (Unterkante einer bemalten Wand, −4,6°; in der Serie nur „ansehen“) |
+| Eichsatz (184) | 6 | 0 |
+| **Prüfsatz (184)** | 5 | **2** (Unterkante einer bemalten Wand, −4,6°, in der Serie nur „ansehen“; Wolkenrand vor einem Berg, 1,3°) |
 
 Von 26 Fotos mit Meer, See oder weitem Land, künstlich um 2 bis 5° gedreht, findet Gradino 6 bis 9; die Abweichung liegt dann unter 0,1°. Die übrigen meldet es als „nicht zu beurteilen“.
 
 ## Farbe
-Nur fast graue Flächen; neun Zehntel davon müssen in dieselbe Richtung zeigen. „Wirkt kühl/warm“ steht im Prüfsatz bei 16 von 184 Fotos (Eis, Berge im Dunst, Lampenlicht) und wird nie ungefragt geändert.
+Nur fast graue Flächen; neun Zehntel davon müssen in dieselbe Richtung zeigen. „Wirkt kühl/warm“ steht im Prüfsatz bei 15 bis 16 von 184 Fotos (Eis, Berge im Dunst, Lampenlicht) und wird nie ungefragt geändert.
 Künstliche Stiche von 20 bis 35 % werden je nach Motiv nur bei etwa 10 bis 22 % der Fotos erkannt; nach dem Ausgleich war kein einziger mehr da.
 
 ## Gesicht
